@@ -1,12 +1,12 @@
 .SUFFIXES: .o .f90
 #
-F90 = ifort
-LD  = ifort
+F90 = g95
+LD  = g95
 F90FLAGS = -pg
 LDFLAGS = -pg
 #
 #-------------------------------------------------------------------------------
-# Rules for compilation
+# Rules
 #-------------------------------------------------------------------------------
 #
 default: all
@@ -16,11 +16,32 @@ test_quicksort: test_quicksort.o
 test_bisection: test_bisection.o
 test_overlap:   test_overlap.o
 #
-test_quicksort.o: test_quicksort.f90 quicksort.o quicksort_index.o
+#-------------------------------------------------------------------------------
+# Test programms
+#-------------------------------------------------------------------------------
+#
+test_quicksort.o: test_quicksort.f90
 	$(F90) $(F90FLAGS) -c test_quicksort.f90 
 #
-test_bisection.o: test_bisection.f90 bisection_search.f90
+test_bisection.o: test_bisection.f90
 	$(F90) $(F90FLAGS) -c test_bisection.f90
+#
+test_overlap.o: test_overlap.F90 coupham_structs.o test_macros.inc
+	$(F90) $(F90FLAGS) -c test_overlap.F90
+#
+test_transrot.o: test_transrot.F90 coupham_structs.o test_macros.inc
+	$(F90) $(F90FLAGS) -c test_transrot.F90
+#
+#-------------------------------------------------------------------------------
+# Modules
+#-------------------------------------------------------------------------------
+#
+coupham_structs.o: coupham_structs.f90
+	$(F90) $(F90FLAGS) -c coupham_structs.f90
+#
+#-------------------------------------------------------------------------------
+# Subroutines
+#-------------------------------------------------------------------------------
 #
 quicksort.o: quicksort.f90
 	$(F90) $(F90FLAGS) -c quicksort.f90
@@ -31,6 +52,15 @@ quicksort_index.o: quicksort_index.f90
 bisection_search..o: bisection_search.f90
 	$(F90) $(F90FLAGS) -c bisection_search.f90
 #
+check_overlap.o: check_overlap.F90 coupham_structs.o
+	$(F90) $(F90FLAGS) -c check_overlap.F90
+#
+transrot.o: transrot.f90 coupham_structs.o
+	$(F90) $(F90FLAGS) -c transrot.f90
+#
+transrot_back.o: transrot.f90 coupham_structs.o
+	$(F90) $(F90FLAGS) -c transrot_back.f90
+#
 #-------------------------------------------------------------------------------
 # Rules for executables
 #-------------------------------------------------------------------------------
@@ -40,6 +70,12 @@ test_quicksort: test_quicksort.o quicksort.o quicksort_index.o
 #
 test_bisection: test_bisection.o bisection_search..o
 	$(LD) *.o -o test_bisection.x
+#
+test_overlap: test_overlap.o test_macros.inc
+	$(LD) *.o -o test_overlap.x
+#
+test_transrot: test_transrot.o test_macros.inc transrot.o transrot_back.o
+	$(LD) *.o -o test_transrot.x
 #
 #-------------------------------------------------------------------------------
 # Clean directory

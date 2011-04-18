@@ -5,6 +5,8 @@
 
 subroutine check_overlap ( n_corners_src, src, n_corners_tgt, tgt, overlap )
   !
+  use coupham_structs, only : line_dble
+  !
   implicit none
   !
   ! !INPUT PARAMETERS:
@@ -70,7 +72,7 @@ end subroutine check_overlap
 
 logical function intersect_dble ( line1, line2 )
 
-  use PSMILe, only : shlon, line_dble, zero, one
+  use coupham_structs, only : shlon, line_dble, zero, one
   implicit none
 
   type(line_dble) :: line1
@@ -125,7 +127,7 @@ end function intersect_dble
 
 logical function inside_dble ( nbr_corners_src, nbr_corners_tgt, src, tgt )
 
-  use PSMILe, only : shlon, line_dble
+  use coupham_structs, only : shlon, line_dble
   implicit none
 
   Integer, Intent(In)           :: nbr_corners_src
@@ -243,7 +245,7 @@ end function inside_dble
 
 logical function exact_dble ( nbr_corners, src, tgt )
 
-  use PSMILe, only : shlon, line_dble
+  use coupham_structs, only : shlon, line_dble
   implicit none
 
   Integer, Intent(In)           :: nbr_corners

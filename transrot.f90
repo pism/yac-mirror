@@ -1,4 +1,6 @@
 SUBROUTINE transrot ( flong, flati, rmlon, rmlat )
+
+  use coupham_structs, only : wp
   !
   ! !INPUT PARAMETERS:
   !
@@ -59,14 +61,14 @@ SUBROUTINE transrot ( flong, flati, rmlon, rmlat )
   !
   !   Longitude
   !
-  IF ( cosphi .NE. 0.0 ) THEN
+  IF ( cosphi /= 0.0 ) THEN
      coslam = SIN( fLati*pif )/cosphi
-     IF ( ABS(coslam) .GT. 1.0 .AND. ABS(coslam)-1.0 .LE .1.e-14 ) &
+     IF ( ABS(coslam) > 1.0 .AND. ABS(coslam)-1.0 <= 1.e-14 ) &
           coslam = SIGN(1.0d0,coslam)
      rmlon = ACOS( coslam )/pif
   ELSE
      rmlon = 0.0
-     IF ( phi .LT. 0.0 ) rmlon=180.0
+     IF ( phi < 0.0 ) rmlon=180.0
   ENDIF
   !
   !     preserve sign when crossing the greenwich meridian
