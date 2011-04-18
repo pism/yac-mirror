@@ -1,5 +1,5 @@
 
-subroutine psmile_quicksort_index(a, n, index)
+subroutine quicksort_index(a, n, index)
 
   implicit none
   !
@@ -161,4 +161,4 @@ subroutine psmile_quicksort_index(a, n, index)
      enddo ! while (l <  r)
   enddo ! while (s /= 0)
 
-end subroutine PSMILe_Quicksort_index
+end subroutine quicksort_index
