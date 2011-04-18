@@ -2,19 +2,19 @@
 #
 F90 = g95
 LD  = g95
-F90FLAGS = -pg
-LDFLAGS = -pg
+F90FLAGS = -p
+LDFLAGS = -p
 #
 #-------------------------------------------------------------------------------
 # Rules
 #-------------------------------------------------------------------------------
 #
-default: all
-all: test_quicksort test_bisect test_overlap
+default:
 #
 test_quicksort: test_quicksort.o
 test_bisection: test_bisection.o
 test_overlap:   test_overlap.o
+test_transrot:  test_transrot.o
 #
 #-------------------------------------------------------------------------------
 # Test programms
@@ -66,16 +66,16 @@ transrot_back.o: transrot.f90 coupham_structs.o
 #-------------------------------------------------------------------------------
 #
 test_quicksort: test_quicksort.o quicksort.o quicksort_index.o
-	$(LD) *.o -o test_quicksort.x
+	$(LD) $(LDFLAGS) *.o -o test_quicksort.x
 #
 test_bisection: test_bisection.o bisection_search..o
-	$(LD) *.o -o test_bisection.x
+	$(LD) $(LDFLAGS) *.o -o test_bisection.x
 #
 test_overlap: test_overlap.o test_macros.inc
-	$(LD) *.o -o test_overlap.x
+	$(LD) $(LDFLAGS) *.o -o test_overlap.x
 #
 test_transrot: test_transrot.o test_macros.inc transrot.o transrot_back.o
-	$(LD) *.o -o test_transrot.x
+	$(LD) $(LDFLAGS) *.o -o test_transrot.x
 #
 #-------------------------------------------------------------------------------
 # Clean directory
@@ -85,3 +85,4 @@ clean:
 	-rm -f *.o *.x *.mod *.MOD
 	-rm -f i.*.F90
 	-rm -f fort.10 fort.11
+	-rm -f gmon.out
