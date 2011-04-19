@@ -14,18 +14,21 @@ program bisection_search_test
 
   real               :: frac
   real               :: test(ndim)
-  real               :: test1(5)
+  real               :: test1(8)
   real               :: axis(idim)
 
   ! ---------------------------------------------------------------------
   ! Test boundaries and one point
   ! ---------------------------------------------------------------------
 
-  test1(1) = float(1)-1.0
+  test1(1) = float(1)-0.5
   test1(2) = float(1) 
-  test1(3) = 40.0
-  test1(4) = float(idim) 
-  test1(5) = float(idim)+1.0 
+  test1(3) = float(1)+0.5
+  test1(4) = 40.5
+  test1(5) = 250.5  
+  test1(6) = float(idim)-0.5 
+  test1(7) = float(idim) 
+  test1(8) = float(idim)+0.5 
 
   do i = 1, idim
      axis (i) = float(idim-i+1)
@@ -33,7 +36,7 @@ program bisection_search_test
 
   print *, ' ----- backward bisection_search_2dir ------ '
 
-  do n = 1, 5
+  do n = 1, size(test1)
      call bisection_search_2dir ( test1(n), 1, axis, idim, position, found )
 
      if ( found(1) ) then
@@ -51,7 +54,7 @@ program bisection_search_test
      axis (i) = float(i)
   enddo
 
-  do n = 1, 5
+  do n = 1, size(test1)
 
      call bisection_search ( test1(n), 1, axis, idim, position, found )
 
@@ -66,7 +69,7 @@ program bisection_search_test
 
   print *, ' ------ forward bisection_search ------------- '
 
-  do n = 1, 5
+  do n = 1, size(test1)
      call bisection_search_2dir ( test1(n), 1, axis, idim, position, found )
 
      if ( found(1) ) then
