@@ -5,16 +5,16 @@
 
 subroutine check_overlap ( n_corners_src, src, n_corners_tgt, tgt, overlap )
   !
-  use coupham_structs, only : line_dble
+  use coupham_structs, only : line
   !
   implicit none
   !
   ! !INPUT PARAMETERS:
   !
-  Integer, Intent(In)           :: n_corners_src
-  Integer, Intent(In)           :: n_corners_tgt
-  Type (line_dble), Intent(In)  :: src(n_corners_src)
-  Type (line_dble), Intent(In)  :: tgt(n_corners_tgt)
+  Integer, Intent(In)      :: n_corners_src
+  Integer, Intent(In)      :: n_corners_tgt
+  Type (line), Intent(In)  :: src(n_corners_src)
+  Type (line), Intent(In)  :: tgt(n_corners_tgt)
   !
   ! !OUTPUT PARAMETERS:
   !
@@ -24,9 +24,9 @@ subroutine check_overlap ( n_corners_src, src, n_corners_tgt, tgt, overlap )
   !
   Integer                       :: i, j
 
-  Logical                       :: intersect_dble
-  Logical                       :: inside_dble
-  Logical                       :: exact_dble
+  Logical                       :: intersect
+  Logical                       :: inside
+  Logical                       :: exact
   !
   ! !DESCRIPTION:
   !
@@ -51,32 +51,32 @@ subroutine check_overlap ( n_corners_src, src, n_corners_tgt, tgt, overlap )
   !
   do j = 1, n_corners_tgt
      do i = 1, n_corners_src
-        overlap = intersect_dble ( src(i), tgt(j) )
+        overlap = intersect ( src(i), tgt(j) )
         if ( overlap ) return
      enddo
   enddo
   !
   !  Test whether one point is inside the cell
   !
-  overlap = inside_dble ( n_corners_src, n_corners_tgt, src, tgt )
+  overlap = inside ( n_corners_src, n_corners_tgt, src, tgt )
   if ( overlap ) return
   !
   !  Test whether source and target cell have an exact match
   !
   if ( n_corners_src == n_corners_tgt ) &
-       overlap = exact_dble ( n_corners_src, src, tgt )
+       overlap = exact ( n_corners_src, src, tgt )
 
 end subroutine check_overlap
 
 
 
-logical function intersect_dble ( line1, line2 )
+logical function intersect ( line1, line2 )
 
-  use coupham_structs, only : shlon, line_dble, zero, one
+  use coupham_structs, only : shlon, line, zero, one
   implicit none
 
-  type(line_dble) :: line1
-  type(line_dble) :: line2
+  type(line) :: line1
+  type(line) :: line2
 
   Double Precision, Parameter :: tol = 1.0d-12
 
@@ -89,7 +89,7 @@ logical function intersect_dble ( line1, line2 )
   ! For calculating the intersection of two lines see e.g.
   ! http://local.wasp.uwa.edu.au/~pbourke/geometry/lineline2d/index.html
 
-  intersect_dble = .false.
+  intersect = .false.
 
   determinant = ( line2%p2%y - line2%p1%y ) * ( line1%p2%x - line1%p1%x ) - &
                 ( line2%p2%x - line2%p1%x ) * ( line1%p2%y - line1%p1%y )
@@ -100,7 +100,7 @@ logical function intersect_dble ( line1, line2 )
   ! the two points belonging to line 1 in addition to the
   ! standard case
 
-  do i = 0, 2
+  do i = 1, 3
 
      numer1 = ( line2%p2%x - line2%p1%x                ) * &
               ( line1%p1%y - line2%p1%y                ) - &
@@ -114,26 +114,25 @@ logical function intersect_dble ( line1, line2 )
 
      if ( ( numer1/determinant >= zero .and. numer1/determinant <= one ) .and. &
           ( numer2/determinant >= zero .and. numer2/determinant <= one ) ) then
-        intersect_dble = .true.
-
+        intersect = .true.
         return
      endif
 
   enddo
 
-end function intersect_dble
+end function intersect
 
 
 
-logical function inside_dble ( nbr_corners_src, nbr_corners_tgt, src, tgt )
+logical function inside ( nbr_corners_src, nbr_corners_tgt, src, tgt )
 
-  use coupham_structs, only : shlon, line_dble
+  use coupham_structs, only : shlon, line
   implicit none
 
-  Integer, Intent(In)           :: nbr_corners_src
-  Integer, Intent(In)           :: nbr_corners_tgt
-  Type (line_dble), Intent(In)  :: src(nbr_corners_src)
-  Type (line_dble), Intent(In)  :: tgt(nbr_corners_tgt)
+  Integer, Intent(In)      :: nbr_corners_src
+  Integer, Intent(In)      :: nbr_corners_tgt
+  Type (line), Intent(In)  :: src(nbr_corners_src)
+  Type (line), Intent(In)  :: tgt(nbr_corners_tgt)
 
   Double Precision :: nominator, denominator, xinters
 
@@ -143,12 +142,12 @@ logical function inside_dble ( nbr_corners_src, nbr_corners_tgt, src, tgt )
   ! http://en.wikipedia.org/wiki/Point_in_polygon
   ! http://local.wasp.uwa.edu.au/~pbourke/geometry/insidepoly/
 
-  inside_dble = .false.
+  inside = .false.
 
   ! We add or subtract 360.0 deg from the x-coordinates of the element
   ! for which we do the investigation in the n-loop
 
-  do n = 0, 2
+  do n = 1, 3
 
      ! First we check whether any of the target corners falls
      ! into the source element. In case of dealing with parallel
@@ -189,7 +188,7 @@ logical function inside_dble ( nbr_corners_src, nbr_corners_tgt, src, tgt )
         enddo
 
         if ( mod(counter,2) /= 0 ) then
-           inside_dble = .true.
+           inside = .true.
            return
         endif
 
@@ -231,7 +230,7 @@ logical function inside_dble ( nbr_corners_src, nbr_corners_tgt, src, tgt )
         enddo
 
         if ( mod(counter,2) /= 0 ) then
-           inside_dble = .true.
+           inside = .true.
            return
         endif
 
@@ -239,24 +238,24 @@ logical function inside_dble ( nbr_corners_src, nbr_corners_tgt, src, tgt )
 
   enddo
 
-end function inside_dble
+end function inside
 
 
 
-logical function exact_dble ( nbr_corners, src, tgt )
+logical function exact ( nbr_corners, src, tgt )
 
-  use coupham_structs, only : shlon, line_dble
+  use coupham_structs, only : shlon, line
   implicit none
 
   Integer, Intent(In)           :: nbr_corners
-  Type (line_dble), Intent(In)  :: src(nbr_corners)
-  Type (line_dble), Intent(In)  :: tgt(nbr_corners)
+  Type (line), Intent(In)  :: src(nbr_corners)
+  Type (line), Intent(In)  :: tgt(nbr_corners)
 
   Double Precision :: tol = 1.0d-12
 
   integer          :: i, j, k, n
 
-  exact_dble = .false.
+  exact = .false.
 
   ! We add or subtract 360.0 deg from the x-coordinates of
   ! the two points belonging the source point 1 in addition
@@ -273,8 +272,8 @@ logical function exact_dble ( nbr_corners, src, tgt )
            endif
         enddo
      enddo
-     exact_dble = ( n > 2 ) ! this may not detect all cases
-     if ( exact_dble ) return
+     exact = ( n > 2 ) ! this may not detect all cases
+     if ( exact ) return
   enddo
 
-end function exact_dble
+end function exact

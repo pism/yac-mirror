@@ -71,7 +71,7 @@ test_quicksort: test_quicksort.o quicksort.o quicksort_index.o
 test_bisection: test_bisection.o bisection_search..o
 	$(LD) $(LDFLAGS) *.o -o test_bisection.x
 #
-test_overlap: test_overlap.o test_macros.inc
+test_overlap: test_overlap.o test_macros.inc check_overlap.o
 	$(LD) $(LDFLAGS) *.o -o test_overlap.x
 #
 test_transrot: test_transrot.o test_macros.inc transrot.o transrot_back.o

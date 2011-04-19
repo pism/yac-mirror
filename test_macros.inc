@@ -70,7 +70,9 @@ contains
       character(len=*), intent(in) :: file
 
       utest_testcount = utest_testcount + 1
-      if (.not. arg) then
+      if (arg) then
+         print *, "- test", utest_testcount, "succeeded"
+      else
          utest_errorcount = utest_errorcount + 1
          print *, "- test", utest_testcount, "failed (",file," :", line, ")"
       endif

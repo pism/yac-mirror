@@ -13,7 +13,7 @@ Module coupham_structs
   Real(wp), Parameter :: common_grid_range(2,3) = &
       Reshape( (/-180, 180, -90, 90, 0, 0/), (/2, 3/) )
 
-  Real(wp) :: shlon(3)
+  Real(wp), Parameter :: shlon(3) = (/0.0, -360.0, 360.0/)
 
   Type memo
      Integer :: i

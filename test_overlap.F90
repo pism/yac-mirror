@@ -7,17 +7,14 @@
 
 program overlap_test
 
-   use coupham_structs, only : line_dble, shlon
+   use coupham_structs, only : line, shlon
    use utest
 
    implicit none
 
-   type(line_dble)  :: A(4), B(4)
-   logical          :: has_overlap
-   integer          :: i
-
-   ! initating global variable needed by overlap_dble :(
-   shlon = (/0.0, -360.0, 360.0/)
+   type(line)  :: A(4), B(4)
+   logical     :: has_overlap
+   integer     :: i
 
    call start_test("cells overlap")
 
@@ -63,10 +60,10 @@ program overlap_test
          B(3)%p2%y = 43.3361511230468750
          B(4)%p2%y = 42.9113769531250000
 
-         call check_overlap (4, 4, A, B, has_overlap)
+         call check_overlap (4, A, 4, B, has_overlap)
          call test (has_overlap)
 
-         call check_overlap (4, 4, B, A, has_overlap)
+         call check_overlap (4, A, 4, B, has_overlap)
          call test (has_overlap)
       enddo ! i
 
