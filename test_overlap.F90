@@ -7,18 +7,19 @@
 
 program overlap_test
 
-   use coupham_structs, only : line, shlon
+   use coupham_structs, only : line, wp
    use utest
 
    implicit none
 
-   type(line)  :: A(4), B(4)
-   logical     :: has_overlap
-   integer     :: i
+   type(line)          :: A(4), B(4)
+   logical             :: has_overlap
+   integer             :: i
+   real(wp), parameter :: shlon(5) = (/-720, -360, 0, 360, 720/)
 
    call start_test("cells overlap")
 
-      do i = lbound(shlon,1), ubound(shlon,1)
+      do i = 1, size(shlon)
          ! B is within A
          A(1)%p1%x = -16.9189067783954670
          A(2)%p1%x = -14.8983498405395949

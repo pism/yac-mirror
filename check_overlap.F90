@@ -97,7 +97,7 @@ end subroutine check_overlap
 
 logical function intersect ( line1, line2 )
 
-  use coupham_structs, only : shlon, line, zero, one
+  use coupham_structs, only : line, zero, one
   implicit none
 
   type(line) :: line1
@@ -125,25 +125,21 @@ logical function intersect ( line1, line2 )
   ! the two points belonging to line 1 in addition to the
   ! standard case
 
-  do i = 1, 3
+  numer1 = ( line2%p2%x - line2%p1%x) * &
+           ( line1%p1%y - line2%p1%y) - &
+           ( line2%p2%y - line2%p1%y) * &
+           ( line1%p1%x - line2%p1%x)
 
-     numer1 = ( line2%p2%x - line2%p1%x                ) * &
-              ( line1%p1%y - line2%p1%y                ) - &
-              ( line2%p2%y - line2%p1%y                ) * &
-              ( line1%p1%x - line2%p1%x +     shlon(i) )
+  numer2 = ( line1%p2%x - line1%p1%x) * &
+           ( line1%p1%y - line2%p1%y) - &
+           ( line1%p2%y - line1%p1%y) * &
+           ( line1%p1%x - line2%p1%x)
 
-     numer2 = ( line1%p2%x - line1%p1%x                ) * &
-              ( line1%p1%y - line2%p1%y                ) - &
-              ( line1%p2%y - line1%p1%y                ) * &
-              ( line1%p1%x - line2%p1%x +     shlon(i) )
-
-     if ( ( numer1/determinant >= zero .and. numer1/determinant <= one ) .and. &
-          ( numer2/determinant >= zero .and. numer2/determinant <= one ) ) then
-        intersect = .true.
-        return
-     endif
-
-  enddo
+  if ( ( numer1/determinant >= zero .and. numer1/determinant <= one ) .and. &
+       ( numer2/determinant >= zero .and. numer2/determinant <= one ) ) then
+     intersect = .true.
+     return
+  endif
 
 end function intersect
 
@@ -151,7 +147,7 @@ end function intersect
 
 logical function inside ( nbr_corners_src, nbr_corners_tgt, src, tgt )
 
-  use coupham_structs, only : shlon, line
+  use coupham_structs, only : line
   implicit none
 
   Integer, Intent(In)      :: nbr_corners_src
@@ -193,18 +189,18 @@ logical function inside ( nbr_corners_src, nbr_corners_tgt, src, tgt )
               nominator   = (src(i)%p2%x-src(i)%p1%x) * (tgt(k)%p1%y-src(i)%p1%y)
               denominator =  src(i)%p2%y-src(i)%p1%y
               xinters     = nominator/denominator + src(i)%p1%x
-              if ( tgt(k)%p1%x + shlon(n) < xinters ) counter = counter + 1
+              if ( tgt(k)%p1%x < xinters ) counter = counter + 1
            endif
 #else
            if ( tgt(k)%p1%y > min(src(i)%p1%y,src(i)%p2%y) ) then
               if ( tgt(k)%p1%y <= max(src(i)%p1%y,src(i)%p2%y) ) then
-                 if ( tgt(k)%p1%x + shlon(n) <= max(src(i)%p1%x,src(i)%p2%x) ) then 
+                 if ( tgt(k)%p1%x <= max(src(i)%p1%x,src(i)%p2%x) ) then 
                     if ( src(i)%p1%y /= src(i)%p2%y ) then
                        nominator   = (tgt(k)%p1%y-src(i)%p1%y) * (src(i)%p2%x-src(i)%p1%x)
                        denominator = (src(i)%p2%y-src(i)%p1%y)
                        xinters     = nominator / denominator + src(i)%p1%x
                        if ( src(i)%p1%x == src(i)%p2%x .or. &
-                            tgt(k)%p1%x + shlon(n) <= xinters ) counter = counter + 1
+                            tgt(k)%p1%x <= xinters ) counter = counter + 1
                     endif
                  endif
               endif
@@ -235,18 +231,18 @@ logical function inside ( nbr_corners_src, nbr_corners_tgt, src, tgt )
               nominator   = (tgt(i)%p2%x-tgt(i)%p1%x) * (src(k)%p1%y-tgt(i)%p1%y)
               denominator =  tgt(i)%p2%y-tgt(i)%p1%y
               xinters     = nominator/denominator + tgt(i)%p1%x
-              if ( src(k)%p1%x + shlon(n) < xinters ) counter = counter + 1
+              if ( src(k)%p1%x < xinters ) counter = counter + 1
            endif
 #else
            if ( src(k)%p1%y > min(tgt(i)%p1%y,tgt(i)%p2%y) ) then
               if ( src(k)%p1%y <= max(tgt(i)%p1%y,tgt(i)%p2%y) ) then
-                 if ( src(k)%p1%x + shlon(n) <= max(tgt(i)%p1%x,tgt(i)%p2%x) ) then 
+                 if ( src(k)%p1%x <= max(tgt(i)%p1%x,tgt(i)%p2%x) ) then 
                     if ( tgt(i)%p1%y /= tgt(i)%p2%y ) then
                        nominator   = (src(k)%p1%y-tgt(i)%p1%y) * (tgt(i)%p2%x-tgt(i)%p1%x)
                        denominator = (tgt(i)%p2%y-tgt(i)%p1%y)
                        xinters     = nominator / denominator + tgt(i)%p1%x
                        if ( tgt(i)%p1%x == tgt(i)%p2%x .or. &
-                            src(k)%p1%x + shlon(n) <= xinters ) counter = counter + 1
+                            src(k)%p1%x <= xinters ) counter = counter + 1
                     endif
                  endif
               endif
@@ -269,7 +265,7 @@ end function inside
 
 logical function exact ( nbr_corners, src, tgt )
 
-  use coupham_structs, only : shlon, line
+  use coupham_structs, only : line
   implicit none
 
   Integer, Intent(In)           :: nbr_corners
@@ -290,8 +286,8 @@ logical function exact ( nbr_corners, src, tgt )
      n = 0
      do i = 1, nbr_corners
         do j = 1, nbr_corners
-           if ( abs(src(i)%p1%x + shlon(k) - tgt(j)%p1%x) < tol .and. &
-                abs(src(i)%p1%y            - tgt(j)%p1%y) < tol ) then
+           if ( abs(src(i)%p1%x - tgt(j)%p1%x) < tol .and. &
+                abs(src(i)%p1%y - tgt(j)%p1%y) < tol ) then
               n = n + 1
               exit
            endif

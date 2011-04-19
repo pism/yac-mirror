@@ -130,10 +130,6 @@ SUBROUTINE find_overlapping_cells ( )
 
   gp => Grids(grid_id)
 
-  shlon(0) =    0.0
-  shlon(1) = -360.0
-  shlon(2) =  360.0
-
   ! set an increment close to ncpl but an
   ! integer multiple of some power of two
 
