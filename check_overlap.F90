@@ -27,6 +27,8 @@ subroutine check_overlap ( n_corners_src, src, n_corners_tgt, tgt, overlap )
   Logical                       :: intersect
   Logical                       :: inside
   Logical                       :: exact
+
+  Type (line)                   :: tgt_shifted(n_corners_tgt)
   !
   ! !DESCRIPTION:
   !
@@ -46,29 +48,52 @@ subroutine check_overlap ( n_corners_src, src, n_corners_tgt, tgt, overlap )
   !  Initialization
   !
   overlap = .false.
+  tgt_shifted = shift_into_common_range(src(1)%p1%x, tgt, n_corners_tgt)
   !
   !  Test intersection of two edges
   !
   do j = 1, n_corners_tgt
      do i = 1, n_corners_src
-        overlap = intersect ( src(i), tgt(j) )
+        overlap = intersect ( src(i), tgt_shifted(j) )
         if ( overlap ) return
      enddo
   enddo
   !
   !  Test whether one point is inside the cell
   !
-  overlap = inside ( n_corners_src, n_corners_tgt, src, tgt )
+  overlap = inside ( n_corners_src, n_corners_tgt, src, tgt_shifted )
   if ( overlap ) return
   !
   !  Test whether source and target cell have an exact match
   !
   if ( n_corners_src == n_corners_tgt ) &
-       overlap = exact ( n_corners_src, src, tgt )
+       overlap = exact ( n_corners_src, src, tgt_shifted )
+
+contains
+
+   function shift_into_common_range(ref_point, tgt, n_corners_tgt)
+
+      use coupham_structs, only : line, common_grid_range, wp
+      implicit none
+
+      real(wp), intent(in)    :: ref_point ! reference x coordinate of the source cell
+      integer, intent(in)     :: n_corners_tgt
+      type (line), intent(In) :: tgt(n_corners_tgt)
+
+      type (line) :: shift_into_common_range (n_corners_tgt)
+
+      real(wp) :: shift
+      real(wp), parameter :: grid_range = common_grid_range(2,1) - common_grid_range(1,1)
+
+      shift = anint ((ref_point - tgt(1)%p1%x)/grid_range)*grid_range
+
+      shift_into_common_range(:)%p1%x = tgt(:)%p1%x + shift
+      shift_into_common_range(:)%p1%y = tgt(:)%p1%y
+      shift_into_common_range(:)%p2%x = tgt(:)%p2%x + shift
+      shift_into_common_range(:)%p2%y = tgt(:)%p2%y
+   end function shift_into_common_range
 
 end subroutine check_overlap
-
-
 
 logical function intersect ( line1, line2 )
 
