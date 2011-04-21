@@ -109,8 +109,6 @@ logical function intersect ( line1, line2 )
   Double Precision :: numer1
   Double Precision :: numer2
 
-  integer          :: i
-
   ! For calculating the intersection of two lines see e.g.
   ! http://local.wasp.uwa.edu.au/~pbourke/geometry/lineline2d/index.html
 
@@ -120,10 +118,6 @@ logical function intersect ( line1, line2 )
                 ( line2%p2%x - line2%p1%x ) * ( line1%p2%y - line1%p1%y )
 
   if ( abs(determinant) < tol ) return ! lines are parallel
-
-  ! We add or subtract 360.0 deg from the x-coordinates of
-  ! the two points belonging to line 1 in addition to the
-  ! standard case
 
   numer1 = ( line2%p2%x - line2%p1%x) * &
            ( line1%p1%y - line2%p1%y) - &
@@ -157,7 +151,7 @@ logical function inside ( nbr_corners_src, nbr_corners_tgt, src, tgt )
 
   Double Precision :: nominator, denominator, xinters
 
-  integer          :: i, k, n, counter
+  integer          :: i, k, counter
 
   ! Here we use a ray casting algorithm, see e.g.
   ! http://en.wikipedia.org/wiki/Point_in_polygon
@@ -165,97 +159,90 @@ logical function inside ( nbr_corners_src, nbr_corners_tgt, src, tgt )
 
   inside = .false.
 
-  ! We add or subtract 360.0 deg from the x-coordinates of the element
-  ! for which we do the investigation in the n-loop
+  ! First we check whether any of the target corners falls
+  ! into the source element. In case of dealing with parallel
+  ! edges between source and target cells this test is more
+  ! robust than the above (testing for intersection between any
+  ! two edges).
 
-  do n = 1, 3
+  do k = 1, nbr_corners_tgt
 
-     ! First we check whether any of the target corners falls
-     ! into the source element. In case of dealing with parallel
-     ! edges between source and target cells this test is more
-     ! robust than the above (testing for intersection between any
-     ! two edges).
+     counter = 0
 
-     do k = 1, nbr_corners_tgt
-
-        counter = 0
-
-        do i = 1, nbr_corners_src
+     do i = 1, nbr_corners_src
 #if 0
-           if ( (src(i)%p1%y <= tgt(k)%p1%y  .and. &
-                 tgt(k)%p1%y <  src(i)%p2%y) .or.  &
-                (src(i)%p2%y <= tgt(k)%p1%y  .and. &
-                 tgt(k)%p1%y <  src(i)%p1%y) ) then
-              nominator   = (src(i)%p2%x-src(i)%p1%x) * (tgt(k)%p1%y-src(i)%p1%y)
-              denominator =  src(i)%p2%y-src(i)%p1%y
-              xinters     = nominator/denominator + src(i)%p1%x
-              if ( tgt(k)%p1%x < xinters ) counter = counter + 1
-           endif
+        if ( (src(i)%p1%y <= tgt(k)%p1%y  .and. &
+             tgt(k)%p1%y <  src(i)%p2%y) .or.  &
+             (src(i)%p2%y <= tgt(k)%p1%y  .and. &
+             tgt(k)%p1%y <  src(i)%p1%y) ) then
+           nominator   = (src(i)%p2%x-src(i)%p1%x) * (tgt(k)%p1%y-src(i)%p1%y)
+           denominator =  src(i)%p2%y-src(i)%p1%y
+           xinters     = nominator/denominator + src(i)%p1%x
+           if ( tgt(k)%p1%x < xinters ) counter = counter + 1
+        endif
 #else
-           if ( tgt(k)%p1%y > min(src(i)%p1%y,src(i)%p2%y) ) then
-              if ( tgt(k)%p1%y <= max(src(i)%p1%y,src(i)%p2%y) ) then
-                 if ( tgt(k)%p1%x <= max(src(i)%p1%x,src(i)%p2%x) ) then 
-                    if ( src(i)%p1%y /= src(i)%p2%y ) then
-                       nominator   = (tgt(k)%p1%y-src(i)%p1%y) * (src(i)%p2%x-src(i)%p1%x)
-                       denominator = (src(i)%p2%y-src(i)%p1%y)
-                       xinters     = nominator / denominator + src(i)%p1%x
-                       if ( src(i)%p1%x == src(i)%p2%x .or. &
-                            tgt(k)%p1%x <= xinters ) counter = counter + 1
-                    endif
+        if ( tgt(k)%p1%y > min(src(i)%p1%y,src(i)%p2%y) ) then
+           if ( tgt(k)%p1%y <= max(src(i)%p1%y,src(i)%p2%y) ) then
+              if ( tgt(k)%p1%x <= max(src(i)%p1%x,src(i)%p2%x) ) then 
+                 if ( src(i)%p1%y /= src(i)%p2%y ) then
+                    nominator   = (tgt(k)%p1%y-src(i)%p1%y) * (src(i)%p2%x-src(i)%p1%x)
+                    denominator = (src(i)%p2%y-src(i)%p1%y)
+                    xinters     = nominator / denominator + src(i)%p1%x
+                    if ( src(i)%p1%x == src(i)%p2%x .or. &
+                         tgt(k)%p1%x <= xinters ) counter = counter + 1
                  endif
               endif
            endif
-#endif
-        enddo
-
-        if ( mod(counter,2) /= 0 ) then
-           inside = .true.
-           return
         endif
-
+#endif
      enddo
 
-     ! Second we check whether any of the source corners falls
-     ! into the target element.
+     if ( mod(counter,2) /= 0 ) then
+        inside = .true.
+        return
+     endif
 
-     do k = 1, nbr_corners_src
+  enddo
 
-        counter = 0
+  ! Second we check whether any of the source corners falls
+  ! into the target element.
 
-        do i = 1, nbr_corners_tgt
+  do k = 1, nbr_corners_src
+
+     counter = 0
+
+     do i = 1, nbr_corners_tgt
 #if 0
-           if ( (tgt(i)%p1%y <= src(k)%p1%y  .and. &
-                 src(k)%p1%y <  tgt(i)%p2%y) .or.  &
-                (tgt(i)%p2%y <= src(k)%p1%y  .and. &
-                 src(k)%p1%y <  tgt(i)%p1%y) ) then
-              nominator   = (tgt(i)%p2%x-tgt(i)%p1%x) * (src(k)%p1%y-tgt(i)%p1%y)
-              denominator =  tgt(i)%p2%y-tgt(i)%p1%y
-              xinters     = nominator/denominator + tgt(i)%p1%x
-              if ( src(k)%p1%x < xinters ) counter = counter + 1
-           endif
+        if ( (tgt(i)%p1%y <= src(k)%p1%y  .and. &
+             src(k)%p1%y <  tgt(i)%p2%y) .or.  &
+             (tgt(i)%p2%y <= src(k)%p1%y  .and. &
+             src(k)%p1%y <  tgt(i)%p1%y) ) then
+           nominator   = (tgt(i)%p2%x-tgt(i)%p1%x) * (src(k)%p1%y-tgt(i)%p1%y)
+           denominator =  tgt(i)%p2%y-tgt(i)%p1%y
+           xinters     = nominator/denominator + tgt(i)%p1%x
+           if ( src(k)%p1%x < xinters ) counter = counter + 1
+        endif
 #else
-           if ( src(k)%p1%y > min(tgt(i)%p1%y,tgt(i)%p2%y) ) then
-              if ( src(k)%p1%y <= max(tgt(i)%p1%y,tgt(i)%p2%y) ) then
-                 if ( src(k)%p1%x <= max(tgt(i)%p1%x,tgt(i)%p2%x) ) then 
-                    if ( tgt(i)%p1%y /= tgt(i)%p2%y ) then
-                       nominator   = (src(k)%p1%y-tgt(i)%p1%y) * (tgt(i)%p2%x-tgt(i)%p1%x)
-                       denominator = (tgt(i)%p2%y-tgt(i)%p1%y)
-                       xinters     = nominator / denominator + tgt(i)%p1%x
-                       if ( tgt(i)%p1%x == tgt(i)%p2%x .or. &
-                            src(k)%p1%x <= xinters ) counter = counter + 1
-                    endif
+        if ( src(k)%p1%y > min(tgt(i)%p1%y,tgt(i)%p2%y) ) then
+           if ( src(k)%p1%y <= max(tgt(i)%p1%y,tgt(i)%p2%y) ) then
+              if ( src(k)%p1%x <= max(tgt(i)%p1%x,tgt(i)%p2%x) ) then 
+                 if ( tgt(i)%p1%y /= tgt(i)%p2%y ) then
+                    nominator   = (src(k)%p1%y-tgt(i)%p1%y) * (tgt(i)%p2%x-tgt(i)%p1%x)
+                    denominator = (tgt(i)%p2%y-tgt(i)%p1%y)
+                    xinters     = nominator / denominator + tgt(i)%p1%x
+                    if ( tgt(i)%p1%x == tgt(i)%p2%x .or. &
+                         src(k)%p1%x <= xinters ) counter = counter + 1
                  endif
               endif
            endif
-#endif
-        enddo
-
-        if ( mod(counter,2) /= 0 ) then
-           inside = .true.
-           return
         endif
-
+#endif
      enddo
+
+     if ( mod(counter,2) /= 0 ) then
+        inside = .true.
+        return
+     endif
 
   enddo
 
@@ -268,33 +255,27 @@ logical function exact ( nbr_corners, src, tgt )
   use coupham_structs, only : line
   implicit none
 
-  Integer, Intent(In)           :: nbr_corners
+  Integer, Intent(In)      :: nbr_corners
   Type (line), Intent(In)  :: src(nbr_corners)
   Type (line), Intent(In)  :: tgt(nbr_corners)
 
   Double Precision :: tol = 1.0d-12
 
-  integer          :: i, j, k, n
+  integer          :: k, i, n
 
   exact = .false.
 
-  ! We add or subtract 360.0 deg from the x-coordinates of
-  ! the two points belonging the source point 1 in addition
-  ! to the standard case.
-
-  do k = 0, 2
-     n = 0
+  n = 0
+  do k = 1, nbr_corners
      do i = 1, nbr_corners
-        do j = 1, nbr_corners
-           if ( abs(src(i)%p1%x - tgt(j)%p1%x) < tol .and. &
-                abs(src(i)%p1%y - tgt(j)%p1%y) < tol ) then
-              n = n + 1
-              exit
-           endif
-        enddo
+        if ( abs(src(k)%p1%x - tgt(i)%p1%x) < tol .and. &
+             abs(src(k)%p1%y - tgt(i)%p1%y) < tol ) then
+           n = n + 1
+           exit
+        endif
      enddo
-     exact = ( n > 2 ) ! this may not detect all cases
-     if ( exact ) return
   enddo
+  exact = ( n > 2 ) ! this may not detect all cases
+  if ( exact ) return
 
 end function exact
