@@ -94,14 +94,14 @@ program bisection_search_test
      call bisection_search      ( test, ndim, axis, idim, position, found )
   enddo
 
-  ! too prevent form being optimized away write result to file
+  ! to prevent from being optimized away write result to file
   write ( unit = 10 )  position
 
   do n = 1, iter
      call bisection_search_2dir ( test, ndim, axis, idim, position, found )
   enddo
 
-  ! too prevent form being optimized away write result to file
+  ! to prevent from being optimized away write result to file
   write ( unit = 11 )  position
 
 9980 format (f6.1,a8,i4,a3,f6.1,a3,f6.1,l2)
