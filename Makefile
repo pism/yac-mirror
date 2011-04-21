@@ -1,9 +1,12 @@
 .SUFFIXES: .o .f90
 #
-F90 = g95
-LD  = g95
-F90FLAGS = -p
-LDFLAGS = -p
+CC      = gcc
+CFLAGS  = -Wall -g
+
+F90 = nagfor
+LD  = nagfor
+F90FLAGS = -pg
+LDFLAGS = -pg
 #
 #-------------------------------------------------------------------------------
 # Rules
@@ -15,6 +18,35 @@ test_quicksort: test_quicksort.o
 test_bisection: test_bisection.o
 test_overlap:   test_overlap.o
 test_transrot:  test_transrot.o
+#
+#-------------------------------------------------------------------------------
+# C rules
+#-------------------------------------------------------------------------------
+#
+
+# Objects
+BITEST_OBJ  = bisection_search_c.o test_bisection_c.o
+OVTEST_OBJ  = check_overlap_c.o test_overlap_c.o
+
+# general rules
+
+%_c.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# targets
+
+all: test_bisection_c.x test_overlap_c.x
+
+test_bisection_c.x: $(BITEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
+test_overlap_c.x: $(OVTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
+# dependencies
+
+test_bisection_c.o test_overlap_c.o check_overlap_c.o: coupham.h 
+
 #
 #-------------------------------------------------------------------------------
 # Test programms
