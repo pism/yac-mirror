@@ -32,6 +32,9 @@ test_overlap.o: test_overlap.F90 coupham_structs.o test_macros.inc
 test_transrot.o: test_transrot.F90 coupham_structs.o test_macros.inc
 	$(F90) $(F90FLAGS) -c test_transrot.F90
 #
+test_polecover.o: test_polecover.F90 coupham_structs.o test_macros.inc
+	$(F90) $(F90FLAGS) -c test_polecover.F90
+#
 #-------------------------------------------------------------------------------
 # Modules
 #-------------------------------------------------------------------------------
@@ -61,6 +64,9 @@ transrot.o: transrot.f90 coupham_structs.o
 transrot_back.o: transrot.f90 coupham_structs.o
 	$(F90) $(F90FLAGS) -c transrot_back.f90
 #
+cell_covers_pole.o: cell_covers_pole.f90 coupham_structs.o
+	$(F90) $(F90FLAGS) -c cell_covers_pole.f90
+#
 #-------------------------------------------------------------------------------
 # Rules for executables
 #-------------------------------------------------------------------------------
@@ -76,6 +82,9 @@ test_overlap: test_overlap.o test_macros.inc check_overlap.o
 #
 test_transrot: test_transrot.o test_macros.inc transrot.o transrot_back.o
 	$(LD) $(LDFLAGS) *.o -o test_transrot.x
+#
+test_polecover: test_polecover.o test_macros.inc cell_covers_pole.o coupham_structs.o
+	$(LD) $(LDFLAGS) *.o -o test_polecover.x
 #
 #-------------------------------------------------------------------------------
 # Clean directory
