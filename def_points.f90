@@ -1,4 +1,9 @@
-subroutine def_points ( grid_id, nbr_points, location, x_points, y_points, point_id )
+subroutine def_points ( grid_id,    &
+                        nbr_points, &
+                        location,   &
+                        x_points,   &
+                        y_points,   &
+                        point_id )
 
    integer, intent(in)  :: grid_id
    integer, intent(in)  :: nbr_points
