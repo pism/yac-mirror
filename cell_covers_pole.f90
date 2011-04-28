@@ -37,11 +37,11 @@ function cell_covers_pole (nbr_corners, corners_x, corners_y)
 
   do edge = 1, nbr_corners - 1
      angle = corners_x(edge+1) - corners_x(edge)
-     sense = sense + sign(1.0d0,mod(angle-180.0d0,360.0d0)+180.0d0)
+     sense = sense + sign(1.0_wp,mod(angle-180.0_wp,360.0_wp)+180.0_wp)
   enddo
 
   angle = corners_x(1) - corners_x(nbr_corners)
-  sense = sense + sign(1.0d0,mod(angle-180.0d0,360.0d0)+180.0d0)
+  sense = sense + sign(1.0_wp,mod(angle-180.0_wp,360.0_wp)+180.0_wp)
 
   cell_covers_pole = abs(sense) == nbr_corners
 

@@ -62,6 +62,9 @@ contains
 
   subroutine create_buckets
 
+    real(wp) :: vertices_x(src%nbr_corners)
+    real(wp) :: vertices_y(src%nbr_corners)
+
     ! Determine resolution of the bucket grid
 
     bct%x_min = minval(src%vertices_x)
@@ -69,6 +72,23 @@ contains
 
     bct%y_min = minval(src%vertices_y)
     bct%y_max = maxval(src%vertices_y)
+
+    ! Check whether any pole is contained in local domain
+    ! and adjust range of bucket grid accordingly.
+
+    do i = 1, src%nbr_cells
+       do n = 1, src%nbr_corners
+          cell_vertices_x(n)=src%vertices_x(connectivity(i,n))
+          cell_vertices_y(n)=src%vertices_y(connectivity(i,n))
+       enddo
+       if ( cell_covers_pole( src%nbr_corners, cell_vertices_x(n), cell_vertices_y(n) ) ) then
+          if ( cell_vertices_y(n) > 0 ) then
+             bct%y_max =  90.0_wp
+          else
+             bct%y_min = -90.0_wp
+          endif
+       endif
+    enddo
 
     bct%nbr_vertices_i = 256
     bct%nbr_vertices_j = 256
