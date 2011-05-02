@@ -1,10 +1,10 @@
 .SUFFIXES: .o .f90
 #
-CC      = gcc
-CFLAGS  = -Wall -g
+CC      = gcc -pg
+CFLAGS  = -Wall
 
-F90 = nagfor
-LD  = nagfor
+F90 = ifort
+LD  = ifort
 F90FLAGS = -pg
 LDFLAGS = -pg
 #

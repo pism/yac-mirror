@@ -6,9 +6,14 @@ int main (void) {
 
    unsigned const axis_length = 511;
    unsigned const data_length = 8;
+   unsigned const test_length = 1000000;
+   unsigned const nbr_tests   = 10;
 
    double axis_data[axis_length];
    double search_data[data_length];
+   double test_data[test_length];
+
+   double frac;
 
    int position[data_length], found[data_length];
 
@@ -56,6 +61,19 @@ int main (void) {
          printf("%6.1f in box %3d : %6.1f - %6.1f %c\n", search_data[i], position[i], axis_data[position[i]], axis_data[position[i]+1], found[i]?'T':'F');
       else
          printf("%6.1f                              F\n", search_data[i]);
+   }
+
+
+   // do some longer test for performance analysis
+
+   frac = (double)(axis_length) / (double)(test_length);
+
+   for (i=0; i < test_length;  ++i) {
+     test_data[i] = (double)(i+1) * frac;
+   }
+
+   for (i = 0; i < nbr_tests; ++i) {
+     bisection_search(test_data, test_length, axis_data, axis_length, position, found);
    }
 
    return (EXIT_SUCCESS);
