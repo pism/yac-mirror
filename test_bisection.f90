@@ -36,16 +36,15 @@ program bisection_search_test
 
   print *, ' ----- backward bisection_search_2dir ------ '
 
+  call bisection_search_2dir ( test1, 8, axis, idim, position, found )
+
   do n = 1, size(test1)
-     call bisection_search_2dir ( test1(n), 1, axis, idim, position, found )
-
-     if ( found(1) ) then
-        print 9980 , test1(n), ' in box ', position(1), ':', &
-             axis(position(1)), ' - ', axis(position(1)+1), found(1)
+     if ( found(n) ) then
+        print 9980 , test1(n), ' in box ', position(n), ':', &
+             axis(position(n)), ' - ', axis(position(n)+1), found(n)
      else
-        print 9990 , test1(n), ' in box ', position(1), ':', found(1)
+        print 9990 , test1(n), ' in box ', position(n), ':', found(n)
      endif
-
   enddo
 
   print *, ' ----- forward bisection_search ------------ '
@@ -54,31 +53,28 @@ program bisection_search_test
      axis (i) = float(i)
   enddo
 
+  call bisection_search ( test1, 8, axis, idim, position, found )
+
   do n = 1, size(test1)
-
-     call bisection_search ( test1(n), 1, axis, idim, position, found )
-
-     if ( found(1) ) then
-        print 9980 , test1(n), ' in box ', position(1), ':', &
-             axis(position(1)), ' - ', axis(position(1)+1), found(1)
+     if ( found(n) ) then
+        print 9980 , test1(n), ' in box ', position(n), ':', &
+             axis(position(n)), ' - ', axis(position(n)+1), found(n)
      else
-        print 9990 , test1(n), ' in box ', position(1), ':', found(1)
+        print 9990 , test1(n), ' in box ', position(1), ':', found(n)
      endif
-
   enddo
 
   print *, ' ------ forward bisection_search ------------- '
 
+  call bisection_search_2dir ( test1(n), 1, axis, idim, position, found )
+
   do n = 1, size(test1)
-     call bisection_search_2dir ( test1(n), 1, axis, idim, position, found )
-
-     if ( found(1) ) then
-        print 9980 , test1(n), ' in box ', position(1), ':', &
-             axis(position(1)), ' - ', axis(position(1)+1), found(1)
+     if ( found(n) ) then
+        print 9980 , test1(n), ' in box ', position(n), ':', &
+             axis(position(n)), ' - ', axis(position(n)+1), found(n)
      else
-        print 9990 , test1(n), ' in box ', position(1), ':', found(1)
+        print 9990 , test1(n), ' in box ', position(n), ':', found(n)
      endif
-
   enddo
 
   ! ---------------------------------------------------------------------

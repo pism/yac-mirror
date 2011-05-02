@@ -33,7 +33,6 @@ int main (void) {
    
    // generate the axis data
    for (i = 0; i < axis_length; ++i) {
-
       axis_data[i] = (double)i;
    }
 
@@ -68,6 +67,11 @@ int main (void) {
 
    frac = (double)(axis_length) / (double)(test_length);
 
+   // re-generate the axis data
+   for (i = 0; i < axis_length; ++i) {
+      axis_data[i] = (double)i;
+   }
+   // generate the test data
    for (i=0; i < test_length;  ++i) {
      test_data[i] = (double)(i+1) * frac;
    }
