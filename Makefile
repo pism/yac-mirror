@@ -19,9 +19,10 @@ default: all
 BITEST_OBJ      = bisection_search.o test_bisection.o
 BIPERFTEST_OBJ  = bisection_search.o test_perf_bisection.o
 OVTEST_OBJ      = check_overlap.o test_overlap.o
-BSTEST_OBJ      = bucket_search.o test_bucket_search.o
+BSTEST_OBJ      = bucket_search.o cell_covers_pole.o bisection_search.o test_bucket_search.o
 DEFGRIDTEST_OBJ = def_grid.o test_def_grid.o
 DEFELEMTEST_OBJ = def_elements_.o mo_interfaces.o def_elements.o test_def_elements.o
+PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
 
 # general rules
 
@@ -31,9 +32,10 @@ DEFELEMTEST_OBJ = def_elements_.o mo_interfaces.o def_elements.o test_def_elemen
 # targets
 
 all: test_bisection.x test_overlap.x test_perf_bisection.x \
-     test_bucket_search.x test_polecover.x
+     test_bucket_search.x test_polecover.x test_def_grid.x \
+     test_def_elements.x
 
-test_bisection_c.x: $(BITEST_OBJ)
+test_bisection.x: $(BITEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_perf_bisection.x: $(BIPERFTEST_OBJ)
