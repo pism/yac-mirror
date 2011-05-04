@@ -1,6 +1,6 @@
 void bisection_search (double const * data, unsigned data_length, 
                        double const * axis_data, unsigned axis_length, 
-                       int * position, int * found) {
+                       int * restrict position, int * restrict found) {
 
    int upper, lower, middle;
    int i;
