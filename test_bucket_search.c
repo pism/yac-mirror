@@ -1,0 +1,52 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include "coupham.h"
+
+int main (void) {
+
+   unsigned cell_vertices[16] = {1,2,5,4, 2,3,6,5, 4,5,8,7, 5,6,9,8}; 
+   double vertex_coordintes_x[9] = {0,1,2, 0,1,2, 0,1,2};
+   double vertex_coordintes_y[9] = {0,1,2, 0,1,2, 0,1,2};
+
+   struct unstruct_grid grid_data_a, grid_data_b;
+
+   unsigned search_id;
+   struct dep_list deps;
+
+   unsigned i;
+
+   // set up grid data
+   grid_data_a.num_vertices         = 9;
+   grid_data_a.num_corners_per_cell = 4;
+   grid_data_a.num_cells            = 4;
+   grid_data_a.cell_vertices = cell_vertices;
+   grid_data_a.vertex_coordintes_x = vertex_coordintes_x;
+   grid_data_a.vertex_coordintes_y = vertex_coordintes_y;
+
+   grid_data_b.num_vertices         = 9;
+   grid_data_b.num_corners_per_cell = 4;
+   grid_data_b.num_cells            = 4;
+   grid_data_b.cell_vertices = cell_vertices;
+   grid_data_b.vertex_coordintes_x = vertex_coordintes_x;
+   grid_data_b.vertex_coordintes_y = vertex_coordintes_y;
+
+   for (i = 0; i < sizeof (vertex_coordintes_x) / sizeof(vertex_coordintes_x[0]); ++i) {
+      vertex_coordintes_x[i] = vertex_coordintes_x[i] + 0.5;
+      vertex_coordintes_y[i] = vertex_coordintes_y[i] + 0.5;
+   }
+
+   search_id = search_init(grid_data_a);
+
+   deps.num_elements = 0;
+   deps.num_deps_per_element = NULL;
+   deps.dependencies = NULL;
+
+   do_search(grid_data_b, search_id, &deps);
+
+   // test whether the search returned something in deps
+   if (deps.num_elements == 0 || deps.num_deps_per_element == NULL || 
+       deps.dependencies == NULL)
+      puts("do_search returned no result\n");
+
+   return (EXIT_SUCCESS);
+}
