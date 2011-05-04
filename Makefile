@@ -2,10 +2,6 @@
 #
 CC      = gcc -pg
 CFLAGS  = -Wall -pg
-
-F90 = ifort
-LD  = ifort
-F90FLAGS = -pg
 LDFLAGS = -pg
 #
 #-------------------------------------------------------------------------------
@@ -14,125 +10,34 @@ LDFLAGS = -pg
 #
 default:
 #
-test_quicksort: test_quicksort.o
-test_bisection: test_bisection.o
-test_perf_bisection: test_perf_bisection.o
-test_overlap:   test_overlap.o
-test_transrot:  test_transrot.o
-#
-#-------------------------------------------------------------------------------
-# C rules
-#-------------------------------------------------------------------------------
-#
 
 # Objects
-BITEST_OBJ  = bisection_search_c.o test_bisection_c.o
-BIPERFTEST_OBJ  = bisection_search_c.o test_perf_bisection_c.o
-OVTEST_OBJ  = check_overlap_c.o test_overlap_c.o
+BITEST_OBJ  = bisection_search.o test_bisection.o
+BIPERFTEST_OBJ  = bisection_search.o test_perf_bisection.o
+OVTEST_OBJ  = check_overlap.o test_overlap.o
 
 # general rules
 
-%_c.o: %.c
+%.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # targets
 
-all: test_bisection_c.x test_overlap_c.x
+all: test_bisection.x test_overlap.x test_perf_bisection.x
 
-test_bisection_c.x: $(BITEST_OBJ)
+test_bisection.x: $(BITEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
-test_perf_bisection_c.x: $(BIPERFTEST_OBJ)
+test_perf_bisection.x: $(BIPERFTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
-test_overlap_c.x: $(OVTEST_OBJ)
+test_overlap.x: $(OVTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 # dependencies
 
-test_bisection_c.o test_perf_bisection_c.o test_overlap_c.o check_overlap_c.o: coupham.h 
+test_bisection.o test_perf_bisection.o test_overlap.o check_overlap.o: coupham.h 
 
-#
-#-------------------------------------------------------------------------------
-# Test programms
-#-------------------------------------------------------------------------------
-#
-test_quicksort.o: test_quicksort.f90
-	$(F90) $(F90FLAGS) -c test_quicksort.f90 
-#
-test_bisection.o: test_bisection.f90
-	$(F90) $(F90FLAGS) -c test_bisection.f90
-test_perf_bisection.o: test_perf_bisection.f90
-	$(F90) $(F90FLAGS) -c test_perf_bisection.f90
-#
-test_overlap.o: test_overlap.F90 coupham_structs.o test_macros.inc
-	$(F90) $(F90FLAGS) -c test_overlap.F90
-#
-test_transrot.o: test_transrot.F90 coupham_structs.o test_macros.inc
-	$(F90) $(F90FLAGS) -c test_transrot.F90
-#
-test_polecover.o: test_polecover.F90 coupham_structs.o test_macros.inc
-	$(F90) $(F90FLAGS) -c test_polecover.F90
-#
-#-------------------------------------------------------------------------------
-# Modules
-#-------------------------------------------------------------------------------
-#
-coupham_structs.o: coupham_structs.f90
-	$(F90) $(F90FLAGS) -c coupham_structs.f90
-#
-#-------------------------------------------------------------------------------
-# Subroutines
-#-------------------------------------------------------------------------------
-#
-quicksort.o: quicksort.f90
-	$(F90) $(F90FLAGS) -c quicksort.f90
-#
-quicksort_index.o: quicksort_index.f90
-	$(F90) $(F90FLAGS) -c quicksort_index.f90
-#
-bisection_search.o: bisection_search.f90
-	$(F90) $(F90FLAGS) -c bisection_search.f90
-#
-check_overlap.o: check_overlap.F90 coupham_structs.o
-	$(F90) $(F90FLAGS) -c check_overlap.F90
-#
-transrot.o: transrot.f90 coupham_structs.o
-	$(F90) $(F90FLAGS) -c transrot.f90
-#
-transrot_back.o: transrot.f90 coupham_structs.o
-	$(F90) $(F90FLAGS) -c transrot_back.f90
-#
-cell_covers_pole.o: cell_covers_pole.f90 coupham_structs.o
-	$(F90) $(F90FLAGS) -c cell_covers_pole.f90
-#
-#-------------------------------------------------------------------------------
-# Rules for executables
-#-------------------------------------------------------------------------------
-#
-test_quicksort: test_quicksort.o quicksort.o quicksort_index.o
-	$(LD) $(LDFLAGS) *.o -o test_quicksort.x
-#
-test_bisection: test_bisection.o bisection_search.o
-	$(LD) $(LDFLAGS) *.o -o test_bisection.x
-test_perf_bisection: test_perf_bisection.o bisection_search.o
-	$(LD) $(LDFLAGS) *.o -o test_perf_bisection.x
-#
-test_overlap: test_overlap.o test_macros.inc check_overlap.o
-	$(LD) $(LDFLAGS) *.o -o test_overlap.x
-#
-test_transrot: test_transrot.o test_macros.inc transrot.o transrot_back.o
-	$(LD) $(LDFLAGS) *.o -o test_transrot.x
-#
-test_polecover: test_polecover.o test_macros.inc cell_covers_pole.o coupham_structs.o
-	$(LD) $(LDFLAGS) *.o -o test_polecover.x
-#
-#-------------------------------------------------------------------------------
-# Clean directory
-#-------------------------------------------------------------------------------
-#
 clean:
 	-rm -f *.o *.x *.mod *.MOD
-	-rm -f i.*.F90
-	-rm -f fort.10 fort.11
 	-rm -f gmon.out
