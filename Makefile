@@ -30,7 +30,8 @@ DEFELEMTEST_OBJ = def_elements_.o mo_interfaces.o def_elements.o test_def_elemen
 
 # targets
 
-all: test_bisection.x test_overlap.x test_perf_bisection.x test_bucket_search.x
+all: test_bisection.x test_overlap.x test_perf_bisection.x \
+     test_bucket_search.x test_polecover.x
 
 test_bisection_c.x: $(BITEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
@@ -50,9 +51,13 @@ test_def_grid.x: $(DEFGRIDTEST_OBJ)
 test_def_elements.x: $(DEFELEMTEST_OBJ)
 	$(FC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
+test_polecover.x: $(PCTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
 # dependencies
 
-test_bisection.o test_perf_bisection.o test_overlap.o test_bucket_search.o bucket_search.o check_overlap.o: coupham.h 
+test_bisection.o test_perf_bisection.o test_overlap.o test_bucket_search.o \
+test_polecover.o bucket_search.o check_overlap.o: coupham.h 
 
 #
 #-------------------------------------------------------------------------------
