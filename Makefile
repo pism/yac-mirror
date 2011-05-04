@@ -1,7 +1,7 @@
 .SUFFIXES: .o .f90
 #
 CC      = gcc -pg
-CFLAGS  = -Wall
+CFLAGS  = -Wall -pg
 
 F90 = ifort
 LD  = ifort
@@ -16,6 +16,7 @@ default:
 #
 test_quicksort: test_quicksort.o
 test_bisection: test_bisection.o
+test_perf_bisection: test_perf_bisection.o
 test_overlap:   test_overlap.o
 test_transrot:  test_transrot.o
 #
@@ -26,6 +27,7 @@ test_transrot:  test_transrot.o
 
 # Objects
 BITEST_OBJ  = bisection_search_c.o test_bisection_c.o
+BIPERFTEST_OBJ  = bisection_search_c.o test_perf_bisection_c.o
 OVTEST_OBJ  = check_overlap_c.o test_overlap_c.o
 
 # general rules
@@ -40,12 +42,15 @@ all: test_bisection_c.x test_overlap_c.x
 test_bisection_c.x: $(BITEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
+test_perf_bisection_c.x: $(BIPERFTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
 test_overlap_c.x: $(OVTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 # dependencies
 
-test_bisection_c.o test_overlap_c.o check_overlap_c.o: coupham.h 
+test_bisection_c.o test_perf_bisection_c.o test_overlap_c.o check_overlap_c.o: coupham.h 
 
 #
 #-------------------------------------------------------------------------------
@@ -57,6 +62,8 @@ test_quicksort.o: test_quicksort.f90
 #
 test_bisection.o: test_bisection.f90
 	$(F90) $(F90FLAGS) -c test_bisection.f90
+test_perf_bisection.o: test_perf_bisection.f90
+	$(F90) $(F90FLAGS) -c test_perf_bisection.f90
 #
 test_overlap.o: test_overlap.F90 coupham_structs.o test_macros.inc
 	$(F90) $(F90FLAGS) -c test_overlap.F90
@@ -84,7 +91,7 @@ quicksort.o: quicksort.f90
 quicksort_index.o: quicksort_index.f90
 	$(F90) $(F90FLAGS) -c quicksort_index.f90
 #
-bisection_search..o: bisection_search.f90
+bisection_search.o: bisection_search.f90
 	$(F90) $(F90FLAGS) -c bisection_search.f90
 #
 check_overlap.o: check_overlap.F90 coupham_structs.o
@@ -106,8 +113,10 @@ cell_covers_pole.o: cell_covers_pole.f90 coupham_structs.o
 test_quicksort: test_quicksort.o quicksort.o quicksort_index.o
 	$(LD) $(LDFLAGS) *.o -o test_quicksort.x
 #
-test_bisection: test_bisection.o bisection_search..o
+test_bisection: test_bisection.o bisection_search.o
 	$(LD) $(LDFLAGS) *.o -o test_bisection.x
+test_perf_bisection: test_perf_bisection.o bisection_search.o
+	$(LD) $(LDFLAGS) *.o -o test_perf_bisection.x
 #
 test_overlap: test_overlap.o test_macros.inc check_overlap.o
 	$(LD) $(LDFLAGS) *.o -o test_overlap.x
