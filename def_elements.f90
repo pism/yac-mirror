@@ -1,31 +1,61 @@
-subroutine def_elements ( grid_id,      &
-                          nbr_vertices, &
-                          nbr_cells,    &
-                          x_vertices,   &
-                          y_vertices,   &
-                          vertex_to_cell )
 
-   integer, intent(in)  :: grid_id
-   integer, intent(in)  :: nbr_vertices
-   integer, intent(in)  :: nbr_cells
+subroutine def_elements_real ( grid_id,         &
+                               nbr_vertices,    &
+                               nbr_cells,       &
+                               x_vertices_real, &
+                               y_vertices_real, &
+                               vertex_to_cell )
 
-   real(wp), intent(in) :: x_vertices(nbr_vertices)
-   real(wp), intent(in) :: y_vertices(nbr_vertices)
+  use mo_interfaces
 
-   real(wp), intent(in) :: vertex_to_cell(nbr_cells,nbr_vertices)
+  integer, intent(in) :: grid_id
+  integer, intent(in) :: nbr_vertices
+  integer, intent(in) :: nbr_cells
 
-   gptr => grids(grid_id)
+  real, intent(in)    :: x_vertices_real(nbr_vertices)
+  real, intent(in)    :: y_vertices_real(nbr_vertices)
 
-   gptr%nbr_vertices   = nbr_vertices
-   gptr%nbr_cells      = nbr_cells
+  integer, intent(in) :: vertex_to_cell(nbr_cells,nbr_vertices)
 
-   allocate(gptr%x_vertices(nbr_vertices), &
-            gptr%y_vertices(nbr_vertices))
+  double precision    ::  x_vertices(nbr_vertices)
+  double precision    ::  y_vertices(nbr_vertices)
 
-   allocate(gptr%vertex_to_cell(nbr_cells,nbr_vertices))
+  x_vertices(:) = dble(x_vertices_real(:))
+  y_vertices(:) = dble(y_vertices_real(:))
 
-   gptr%x_vertices     = x_vertices
-   gptr%y_vertices     = y_vertices
-   gptr%vertex_to_cell = vertex_to_cell
+  call def_elements_ ( grid_id,      &
+                       nbr_vertices, &
+                       nbr_cells,    &
+                       x_vertices,   &
+                       y_vertices,   &
+                       vertex_to_cell )  
 
-end subroutine def_elements
+end subroutine def_elements_real
+
+subroutine def_elements_dble ( grid_id,      &
+                               nbr_vertices, &
+                               nbr_cells,    &
+                               x_vertices,   &
+                               y_vertices,   &
+                               vertex_to_cell )
+
+  use mo_interfaces
+
+  integer, intent(in)          :: grid_id
+  integer, intent(in)          :: nbr_vertices
+  integer, intent(in)          :: nbr_cells
+
+  double precision, intent(in) :: x_vertices(nbr_vertices)
+  double precision, intent(in) :: y_vertices(nbr_vertices)
+
+  integer, intent(in)          :: vertex_to_cell(nbr_cells,nbr_vertices)
+
+  call def_elements_ ( grid_id,      &
+                       nbr_vertices, &
+                       nbr_cells,    &
+                       x_vertices,   &
+                       y_vertices,   &
+                       vertex_to_cell )  
+
+end subroutine def_elements_dble
+

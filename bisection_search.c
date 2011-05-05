@@ -1,9 +1,3 @@
-#include "cfortran.h"
-
-FCALLSCSUB6 (bisection_search, BISECTION_SEARCH, bisection_search, DOUBLEV, INT, DOUBLEV, INT, INTV, LOGICALV)
-
-/* Dann geht aber kein void *data und man muss Routinen für double und float implementieren was lästig ist. */
-
 void bisection_search (double const * data, unsigned data_length, 
                        double const * axis_data, unsigned axis_length, 
                        int * position, int * found) {
