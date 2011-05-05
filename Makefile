@@ -1,10 +1,10 @@
 .SUFFIXES: .o .f90
 #
 CC      = gcc -pg
-CFLAGS  = -Wall -pg
+CFLAGS  = -Wall -pg -Df2cFortran
 
-F90 = ifort
-LD  = ifort
+F90 = gfortran
+LD  = gfortran
 F90FLAGS = -pg
 LDFLAGS = -pg
 #
@@ -40,13 +40,13 @@ OVTEST_OBJ  = check_overlap_c.o test_overlap_c.o
 all: test_bisection_c.x test_overlap_c.x
 
 test_bisection_c.x: $(BITEST_OBJ)
-	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+	$(CC) $(CFLAGS) $^ -o $@.x $(LDFLAGS)
 
 test_perf_bisection_c.x: $(BIPERFTEST_OBJ)
-	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+	$(CC) $(CFLAGS) $^ -o $@.x $(LDFLAGS)
 
 test_overlap_c.x: $(OVTEST_OBJ)
-	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+	$(CC) $(CFLAGS) $^ -o $@.x $(LDFLAGS)
 
 # dependencies
 
@@ -57,11 +57,18 @@ test_bisection_c.o test_perf_bisection_c.o test_overlap_c.o check_overlap_c.o: c
 # Test programms
 #-------------------------------------------------------------------------------
 #
+test_def_elements.o: test_def_elements.F90
+	$(F90) $(F90FLAGS) -c test_def_elements.F90
+# 
+test_def_grid.o: test_def_grid.F90
+	$(F90) $(F90FLAGS) -c test_def_grid.F90
+# 
 test_quicksort.o: test_quicksort.f90
 	$(F90) $(F90FLAGS) -c test_quicksort.f90 
 #
 test_bisection.o: test_bisection.f90
 	$(F90) $(F90FLAGS) -c test_bisection.f90
+#
 test_perf_bisection.o: test_perf_bisection.f90
 	$(F90) $(F90FLAGS) -c test_perf_bisection.f90
 #
@@ -82,7 +89,7 @@ coupham_structs.o: coupham_structs.f90
 	$(F90) $(F90FLAGS) -c coupham_structs.f90
 #
 #-------------------------------------------------------------------------------
-# Subroutines
+# Fortran Subroutines
 #-------------------------------------------------------------------------------
 #
 quicksort.o: quicksort.f90
@@ -106,6 +113,22 @@ transrot_back.o: transrot.f90 coupham_structs.o
 cell_covers_pole.o: cell_covers_pole.f90 coupham_structs.o
 	$(F90) $(F90FLAGS) -c cell_covers_pole.f90
 #
+def_elements.o: def_elements.f90 mo_interfaces.o
+	$(F90) $(F90FLAGS) -c def_elements.f90
+#
+mo_interfaces.o: mo_interfaces.f90
+	$(F90) $(F90FLAGS) -c mo_interfaces.f90
+#
+#-------------------------------------------------------------------------------
+# C Subroutines
+#-------------------------------------------------------------------------------
+#
+def_grid.o: def_grid.c cfortran.h
+	$(CC) $(CFLAGS) -c def_grid.c
+#
+def_elements_.o: def_elements_.c cfortran.h
+	$(CC) $(CFLAGS) -c def_elements_.c
+#
 #-------------------------------------------------------------------------------
 # Rules for executables
 #-------------------------------------------------------------------------------
@@ -114,18 +137,25 @@ test_quicksort: test_quicksort.o quicksort.o quicksort_index.o
 	$(LD) $(LDFLAGS) *.o -o test_quicksort.x
 #
 test_bisection: test_bisection.o bisection_search.o
-	$(LD) $(LDFLAGS) *.o -o test_bisection.x
+	$(LD) $(LDFLAGS) *.o -o $@.x
+#
 test_perf_bisection: test_perf_bisection.o bisection_search.o
-	$(LD) $(LDFLAGS) *.o -o test_perf_bisection.x
+	$(LD) $(LDFLAGS) *.o -o $@.x
 #
 test_overlap: test_overlap.o test_macros.inc check_overlap.o
-	$(LD) $(LDFLAGS) *.o -o test_overlap.x
+	$(LD) $(LDFLAGS) *.o -o $@.x
 #
 test_transrot: test_transrot.o test_macros.inc transrot.o transrot_back.o
-	$(LD) $(LDFLAGS) *.o -o test_transrot.x
+	$(LD) $(LDFLAGS) *.o -o $@.x
 #
 test_polecover: test_polecover.o test_macros.inc cell_covers_pole.o coupham_structs.o
-	$(LD) $(LDFLAGS) *.o -o test_polecover.x
+	$(LD) $(LDFLAGS) *.o -o $@.x
+#
+test_def_elements:  coupham_structs.o def_elements_.o def_elements.o test_def_elements.o 
+	$(LD) $(LDFLAGS) coupham_structs.o def_elements_.o def_elements.o test_def_elements.o -o $@.x
+#
+test_def_grid: def_grid.o test_def_grid.o 
+	$(LD) $(LDFLAGS) def_grid.o test_def_grid.o -o $@.x
 #
 #-------------------------------------------------------------------------------
 # Clean directory
