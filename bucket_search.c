@@ -2,9 +2,8 @@
 #include <stdlib.h>
 
 struct {
-   unsigned num_buckets_x, num_buckets_y;
+   struct reg2d_grid bucket_grid;
    struct dep_list bucket_to_cell;
-   double * bucket_corners_x, * bucket_corners_y;
 } * search_structures = NULL;
 
 unsigned get_new_search_handle() {
@@ -19,38 +18,34 @@ unsigned get_new_search_handle() {
 void init_buckets(unsigned search_id, double grid_extent[2][2]) {
 
    double dx, dy;
+   unsigned const bucket_cells[2] = {255,255};
    unsigned i;
 
-   search_structures[search_id].num_buckets_x = 255;
-   search_structures[search_id].num_buckets_y = 255;
+   search_structures[search_id].bucket_grid.num_cells[0] = bucket_cells[0];
+   search_structures[search_id].bucket_grid.num_cells[1] = bucket_cells[1];
 
-   search_structures[search_id].bucket_corners_x = 
-      malloc((search_structures[search_id].num_buckets_x+1)*sizeof(double));
-   search_structures[search_id].bucket_corners_y = 
-      malloc((search_structures[search_id].num_buckets_y+1)*sizeof(double));
+   search_structures[search_id].bucket_grid.coordintes_x = malloc((bucket_cells[0]+1)*sizeof(double));
+   search_structures[search_id].bucket_grid.coordintes_y = malloc((bucket_cells[1]+1)*sizeof(double));
 
-   dx = (grid_extent[0][1] - grid_extent[0][0]) / 
-      (double)(search_structures[search_id].num_buckets_x+1);
-   dy = (grid_extent[1][1] - grid_extent[1][0]) / 
-      (double)(search_structures[search_id].num_buckets_y+1);
+   dx = (grid_extent[0][1] - grid_extent[0][0]) / (double)(bucket_cells[0]+1);
+   dy = (grid_extent[1][1] - grid_extent[1][0]) / (double)(bucket_cells[1]+1);
 
-   for (i = 0; i < search_structures[search_id].num_buckets_x; ++i) {
-      search_structures[search_id].bucket_corners_x[i] =
+   for (i = 0; i < bucket_cells[0]; ++i) {
+      search_structures[search_id].bucket_grid.coordintes_x[i] =
          grid_extent[0][0] + dx * i;
    }
-   search_structures[search_id].bucket_corners_x[search_structures[search_id].num_buckets_x] =
+   search_structures[search_id].bucket_grid.coordintes_x[bucket_cells[0]] =
       grid_extent[0][1];
 
-   for (i = 0; i < search_structures[search_id].num_buckets_y; ++i) {
-      search_structures[search_id].bucket_corners_y[i] =
+   for (i = 0; i < bucket_cells[1]; ++i) {
+      search_structures[search_id].bucket_grid.coordintes_y[i] =
          grid_extent[1][0] + dy * i;
    }
-   search_structures[search_id].bucket_corners_y[search_structures[search_id].num_buckets_y] =
+   search_structures[search_id].bucket_grid.coordintes_y[bucket_cells[1]] =
       grid_extent[1][1];
 
    search_structures[search_id].bucket_to_cell.num_elements = 
-      search_structures[search_id].num_buckets_x * 
-      search_structures[search_id].num_buckets_y;
+      bucket_cells[0] * bucket_cells[1];
 
    search_structures[search_id].bucket_to_cell.num_deps_per_element = 
       calloc(search_structures[search_id].bucket_to_cell.num_elements, sizeof(unsigned));
@@ -80,7 +75,7 @@ void count_num_cells_per_bucket(unsigned search_id, struct unstruct_grid grid_da
          if (found_x[curr_vertex] && found_y[curr_vertex]) {
 
             ++num_cells_per_bucket[position_x[curr_vertex] + position_y[curr_vertex] * 
-                                   search_structures[search_id].num_buckets_y];
+                                   search_structures[search_id].bucket_grid.num_cells[1]];
          }
       }
    }
@@ -148,13 +143,13 @@ unsigned search_init (struct unstruct_grid grid_data) {
    init_buckets (search_id, grid_extent);
 
    bisection_search(grid_data.vertex_coordintes_x, grid_data.num_vertices, 
-                    search_structures[search_id].bucket_corners_x, 
-                    search_structures[search_id].num_buckets_x+1, 
+                    search_structures[search_id].bucket_grid.coordintes_x, 
+                    search_structures[search_id].bucket_grid.num_cells[0]+1, 
                     position_x, found_x);
 
    bisection_search(grid_data.vertex_coordintes_y, grid_data.num_vertices, 
-                    search_structures[search_id].bucket_corners_y, 
-                    search_structures[search_id].num_buckets_y+1, 
+                    search_structures[search_id].bucket_grid.coordintes_y, 
+                    search_structures[search_id].bucket_grid.num_cells[1]+1, 
                     position_y, found_y);
 
    count_num_cells_per_bucket(search_id, grid_data, found_x, position_x, 

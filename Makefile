@@ -23,6 +23,7 @@ BSTEST_OBJ      = bucket_search.o cell_covers_pole.o bisection_search.o test_buc
 DEFGRIDTEST_OBJ = def_grid.o test_def_grid.o
 DEFELEMTEST_OBJ = def_elements_.o mo_interfaces.o def_elements.o test_def_elements.o
 PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
+FOCTEST_OBJ     = find_overlapping_cells.o test_find_overlap.o
 
 # general rules
 
@@ -56,10 +57,14 @@ test_def_elements.x: $(DEFELEMTEST_OBJ)
 test_polecover.x: $(PCTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
+test_find_overlap.x: $(FOCTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
 # dependencies
 
 test_bisection.o test_perf_bisection.o test_overlap.o test_bucket_search.o \
-test_polecover.o bucket_search.o check_overlap.o: coupham.h 
+test_polecover.o bucket_search.o check_overlap.o find_overlapping_cells.o  \
+test_find_overlap.o : coupham.h
 
 #
 #-------------------------------------------------------------------------------

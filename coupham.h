@@ -21,6 +21,21 @@ struct unstruct_grid {
    double * vertex_coordintes_x, * vertex_coordintes_y;
 };
 
+struct reg2d_grid {
+   unsigned num_cells[2];
+   double * coordintes_x, * coordintes_y; 
+};
+
+enum grid_type {
+   UNSTRUCT,
+   REG2D,
+};
+
+struct grid_cell {
+   double * coordintes_x, * coordintes_y; 
+   unsigned num_corners;
+};
+
 void bisection_search (double const * data, unsigned data_length,
                        double const * axis_data, unsigned axis_length,
                        int * position, int * found);
@@ -35,3 +50,8 @@ void do_search (struct unstruct_grid const grid_data, unsigned const search_id,
 
 unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon, 
                                                  double * const corners_lat);
+
+void find_overlapping_cells (void * const src_grid, enum grid_type src_grid_type, 
+                             void * const tgt_grid, enum grid_type tgt_grid_type,
+                             struct dep_list initial_src_to_tgt_dep, 
+                             struct dep_list * src_to_tgt_dep);
