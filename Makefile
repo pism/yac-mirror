@@ -35,10 +35,10 @@ all: test_bisection.x test_overlap.x test_perf_bisection.x test_bucket_search.x
 test_bisection_c.x: $(BITEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
-test_perf_bisection_c.x: $(BIPERFTEST_OBJ)
+test_perf_bisection.x: $(BIPERFTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
-test_overlap_c.x: $(OVTEST_OBJ)
+test_overlap.x: $(OVTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_bucket_search.x: $(BSTEST_OBJ)
