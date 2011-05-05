@@ -2,7 +2,6 @@
 
 program test_def_elements
 
-  use coupham_structs, only : sp, dp, wp
   use utest
 
   implicit none
@@ -12,8 +11,13 @@ program test_def_elements
   integer, parameter :: nbr_vertices = 5
   integer, parameter :: nbr_cells    = 20
 
-  real(sp) :: x_vertices(nbr_vertices)
-  real(sp) :: y_vertices(nbr_vertices)
+#ifdef __use_REAL
+  real :: x_vertices(nbr_vertices)
+  real :: y_vertices(nbr_vertices)
+#else
+  double precision :: x_vertices(nbr_vertices)
+  double precision :: y_vertices(nbr_vertices)
+#endif
 
   integer  :: vertex_to_cell(nbr_cells,nbr_vertices)
 

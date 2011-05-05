@@ -8,9 +8,27 @@ struct line {
    struct point p1, p2;
 };
 
+// dependency list
+struct dep_list {
+   unsigned num_elements;
+   unsigned * num_deps_per_element;
+   unsigned * dependencies;
+};
+
+struct unstruct_grid {
+   unsigned num_vertices, num_corners_per_cell, num_cells;
+   unsigned * cell_vertices;
+   double * vertex_coordintes_x, * vertex_coordintes_y;
+};
+
 void bisection_search (double const * data, unsigned data_length,
                        double const * axis_data, unsigned axis_length,
                        int * position, int * found);
 
 int check_overlap (int n_corners_src, struct line * const src, 
                    int n_corners_tgt, struct line * const tgt);
+
+unsigned search_init (struct unstruct_grid grid_data);
+
+void do_search (struct unstruct_grid const grid_data, unsigned const search_id, 
+                struct dep_list * deps);
