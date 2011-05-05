@@ -51,7 +51,7 @@ test_def_grid.x: $(DEFGRIDTEST_OBJ)
 	$(FC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_def_elements.x: $(DEFELEMTEST_OBJ)
-	$(FC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+	$(FC) $(FFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_polecover.x: $(PCTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
