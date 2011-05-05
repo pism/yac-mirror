@@ -6,7 +6,7 @@ subroutine def_elements_real ( grid_id,         &
                                y_vertices_real, &
                                vertex_to_cell )
 
-  use mo_interfaces
+  use mo_interfaces, dummy => def_elements_real
 
   integer, intent(in) :: grid_id
   integer, intent(in) :: nbr_vertices
@@ -39,7 +39,7 @@ subroutine def_elements_dble ( grid_id,      &
                                y_vertices,   &
                                vertex_to_cell )
 
-  use mo_interfaces
+  use mo_interfaces, dummy => def_elements_dble
 
   integer, intent(in)          :: grid_id
   integer, intent(in)          :: nbr_vertices
