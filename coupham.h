@@ -18,12 +18,12 @@ struct dep_list {
 struct unstruct_grid {
    unsigned num_vertices, num_corners_per_cell, num_cells;
    unsigned * cell_vertices;
-   double * vertex_coordintes_x, * vertex_coordintes_y;
+   double * vertex_coordinates_x, * vertex_coordinates_y;
 };
 
 struct reg2d_grid {
    unsigned num_cells[2];
-   double * coordintes_x, * coordintes_y; 
+   double * coordinates_x, * coordinates_y; 
 };
 
 enum grid_type {
@@ -32,7 +32,7 @@ enum grid_type {
 };
 
 struct grid_cell {
-   double * coordintes_x, * coordintes_y; 
+   double * coordinates_x, * coordinates_y; 
    unsigned num_corners;
 };
 

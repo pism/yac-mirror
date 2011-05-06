@@ -5,8 +5,8 @@
 int main (void) {
 
    unsigned cell_vertices[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7}; 
-   double vertex_coordintes_x[2][9] = {{0,1,2, 0,1,2, 0,1,2}, {0,1,2, 0,1,2, 0,1,2}};
-   double vertex_coordintes_y[2][9] = {{0,0,0, 1,1,1, 2,2,2}, {0,0,0, 1,1,1, 2,2,2}};
+   double vertex_coordinates_x[2][9] = {{0,1,2, 0,1,2, 0,1,2}, {0,1,2, 0,1,2, 0,1,2}};
+   double vertex_coordinates_y[2][9] = {{0,0,0, 1,1,1, 2,2,2}, {0,0,0, 1,1,1, 2,2,2}};
 
    struct unstruct_grid grid_data_a, grid_data_b;
 
@@ -20,19 +20,19 @@ int main (void) {
    grid_data_a.num_corners_per_cell = 4;
    grid_data_a.num_cells            = 4;
    grid_data_a.cell_vertices = cell_vertices;
-   grid_data_a.vertex_coordintes_x = vertex_coordintes_x[0];
-   grid_data_a.vertex_coordintes_y = vertex_coordintes_y[0];
+   grid_data_a.vertex_coordinates_x = vertex_coordinates_x[0];
+   grid_data_a.vertex_coordinates_y = vertex_coordinates_y[0];
 
    grid_data_b.num_vertices         = 9;
    grid_data_b.num_corners_per_cell = 4;
    grid_data_b.num_cells            = 4;
    grid_data_b.cell_vertices = cell_vertices;
-   grid_data_b.vertex_coordintes_x = vertex_coordintes_x[1];
-   grid_data_b.vertex_coordintes_y = vertex_coordintes_y[1];
+   grid_data_b.vertex_coordinates_x = vertex_coordinates_x[1];
+   grid_data_b.vertex_coordinates_y = vertex_coordinates_y[1];
 
-   for (i = 0; i < sizeof (vertex_coordintes_x) / sizeof(vertex_coordintes_x[0]); ++i) {
-      vertex_coordintes_x[1][i] = vertex_coordintes_x[1][i] + 0.5;
-      vertex_coordintes_y[1][i] = vertex_coordintes_y[1][i] + 0.5;
+   for (i = 0; i < sizeof (vertex_coordinates_x) / sizeof(vertex_coordinates_x[0]); ++i) {
+      vertex_coordinates_x[1][i] = vertex_coordinates_x[1][i] + 0.5;
+      vertex_coordinates_y[1][i] = vertex_coordinates_y[1][i] + 0.5;
    }
 
    search_id = search_init(grid_data_a);

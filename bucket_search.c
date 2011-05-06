@@ -24,24 +24,24 @@ void init_buckets(unsigned search_id, double grid_extent[2][2]) {
    search_structures[search_id].bucket_grid.num_cells[0] = bucket_cells[0];
    search_structures[search_id].bucket_grid.num_cells[1] = bucket_cells[1];
 
-   search_structures[search_id].bucket_grid.coordintes_x = malloc((bucket_cells[0]+1)*sizeof(double));
-   search_structures[search_id].bucket_grid.coordintes_y = malloc((bucket_cells[1]+1)*sizeof(double));
+   search_structures[search_id].bucket_grid.coordinates_x = malloc((bucket_cells[0]+1)*sizeof(double));
+   search_structures[search_id].bucket_grid.coordinates_y = malloc((bucket_cells[1]+1)*sizeof(double));
 
    dx = (grid_extent[0][1] - grid_extent[0][0]) / (double)(bucket_cells[0]+1);
    dy = (grid_extent[1][1] - grid_extent[1][0]) / (double)(bucket_cells[1]+1);
 
    for (i = 0; i < bucket_cells[0]; ++i) {
-      search_structures[search_id].bucket_grid.coordintes_x[i] =
+      search_structures[search_id].bucket_grid.coordinates_x[i] =
          grid_extent[0][0] + dx * i;
    }
-   search_structures[search_id].bucket_grid.coordintes_x[bucket_cells[0]] =
+   search_structures[search_id].bucket_grid.coordinates_x[bucket_cells[0]] =
       grid_extent[0][1];
 
    for (i = 0; i < bucket_cells[1]; ++i) {
-      search_structures[search_id].bucket_grid.coordintes_y[i] =
+      search_structures[search_id].bucket_grid.coordinates_y[i] =
          grid_extent[1][0] + dy * i;
    }
-   search_structures[search_id].bucket_grid.coordintes_y[bucket_cells[1]] =
+   search_structures[search_id].bucket_grid.coordinates_y[bucket_cells[1]] =
       grid_extent[1][1];
 
    search_structures[search_id].bucket_to_cell.num_elements = 
@@ -102,19 +102,19 @@ unsigned search_init (struct unstruct_grid grid_data) {
       return -1;
 
    // determine the extent of the provided grid data
-   grid_extent[X][0] = grid_extent[X][1] = grid_data.vertex_coordintes_x[0];
-   grid_extent[Y][0] = grid_extent[Y][1] = grid_data.vertex_coordintes_y[0];
+   grid_extent[X][0] = grid_extent[X][1] = grid_data.vertex_coordinates_x[0];
+   grid_extent[Y][0] = grid_extent[Y][1] = grid_data.vertex_coordinates_y[0];
 
    for (i = 1; i < grid_data.num_vertices; ++i) {
 
-      if (grid_extent[X][0] > grid_data.vertex_coordintes_x[i])
-            grid_extent[X][0] = grid_data.vertex_coordintes_x[i];
-      if (grid_extent[X][1] < grid_data.vertex_coordintes_x[i])
-            grid_extent[X][1] = grid_data.vertex_coordintes_x[i];
-      if (grid_extent[Y][0] > grid_data.vertex_coordintes_y[i])
-            grid_extent[Y][0] = grid_data.vertex_coordintes_y[i];
-      if (grid_extent[Y][1] < grid_data.vertex_coordintes_y[i])
-            grid_extent[Y][1] = grid_data.vertex_coordintes_y[i];
+      if (grid_extent[X][0] > grid_data.vertex_coordinates_x[i])
+            grid_extent[X][0] = grid_data.vertex_coordinates_x[i];
+      if (grid_extent[X][1] < grid_data.vertex_coordinates_x[i])
+            grid_extent[X][1] = grid_data.vertex_coordinates_x[i];
+      if (grid_extent[Y][0] > grid_data.vertex_coordinates_y[i])
+            grid_extent[Y][0] = grid_data.vertex_coordinates_y[i];
+      if (grid_extent[Y][1] < grid_data.vertex_coordinates_y[i])
+            grid_extent[Y][1] = grid_data.vertex_coordinates_y[i];
    }
 
    // test whether the grid data includes the pole
@@ -123,8 +123,8 @@ unsigned search_init (struct unstruct_grid grid_data) {
         
       // get the current cell
       for (j = 0; j < grid_data.num_corners_per_cell; ++j) {
-         cell_coords_x[j] = grid_data.vertex_coordintes_x[grid_data.cell_vertices[i+j]];
-         cell_coords_y[j] = grid_data.vertex_coordintes_y[grid_data.cell_vertices[i+j]];
+         cell_coords_x[j] = grid_data.vertex_coordinates_x[grid_data.cell_vertices[i+j]];
+         cell_coords_y[j] = grid_data.vertex_coordinates_y[grid_data.cell_vertices[i+j]];
       }
 
       // check the cell
@@ -142,13 +142,13 @@ unsigned search_init (struct unstruct_grid grid_data) {
 
    init_buckets (search_id, grid_extent);
 
-   bisection_search(grid_data.vertex_coordintes_x, grid_data.num_vertices, 
-                    search_structures[search_id].bucket_grid.coordintes_x, 
+   bisection_search(grid_data.vertex_coordinates_x, grid_data.num_vertices, 
+                    search_structures[search_id].bucket_grid.coordinates_x, 
                     search_structures[search_id].bucket_grid.num_cells[0]+1, 
                     position_x, found_x);
 
-   bisection_search(grid_data.vertex_coordintes_y, grid_data.num_vertices, 
-                    search_structures[search_id].bucket_grid.coordintes_y, 
+   bisection_search(grid_data.vertex_coordinates_y, grid_data.num_vertices, 
+                    search_structures[search_id].bucket_grid.coordinates_y, 
                     search_structures[search_id].bucket_grid.num_cells[1]+1, 
                     position_y, found_y);
 
