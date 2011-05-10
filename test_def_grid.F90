@@ -25,7 +25,7 @@ program test_def_grid
   call def_grid ( comp_id,    &
                   ndim,       &
                   grid_shape, &
-                  &grid_id )
+                  grid_id )
   
   result = ( grid_id == 1 )
 
