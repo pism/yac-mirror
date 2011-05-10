@@ -1,3 +1,5 @@
+#include "utils.h"
+
 static double const common_grid_range[3][2] = {{-180,180},{-90,90},{0,0}};
 
 struct point {
@@ -8,22 +10,16 @@ struct line {
    struct point p1, p2;
 };
 
-// dependency list
-struct dep_list {
-   unsigned num_elements;
-   unsigned * num_deps_per_element;
-   unsigned * dependencies;
-};
-
 struct unstruct_grid {
-   unsigned num_vertices, num_corners_per_cell, num_cells;
-   unsigned * cell_vertices;
-   double * vertex_coordintes_x, * vertex_coordintes_y;
+   struct dep_list cell_to_vertex;
+   unsigned num_vertices;
+   double * vertex_coordinates_x, * vertex_coordinates_y;
 };
 
 struct reg2d_grid {
    unsigned num_cells[2];
-   double * coordintes_x, * coordintes_y; 
+   double * coordinates_x, * coordinates_y;
+   unsigned cyclic[2];
 };
 
 enum grid_type {
@@ -32,7 +28,7 @@ enum grid_type {
 };
 
 struct grid_cell {
-   double * coordintes_x, * coordintes_y; 
+   double * coordinates_x, * coordinates_y; 
    unsigned num_corners;
 };
 
@@ -42,6 +38,9 @@ void bisection_search (double const * data, unsigned data_length,
 
 int check_overlap (int n_corners_src, struct line * const src, 
                    int n_corners_tgt, struct line * const tgt);
+
+int check_overlap_cells (struct grid_cell const cell_a, 
+                         struct grid_cell const cell_b);
 
 unsigned search_init (struct unstruct_grid grid_data);
 
