@@ -1,0 +1,98 @@
+#include "utils.h"
+#include <stdlib.h>
+
+void init_dep_list (struct dep_list * list) {
+
+   list->num_elements = 0;
+   list->num_deps_per_element = NULL;
+   list->dependencies = NULL;
+   list->prescan = NULL;
+}
+
+void set_dependencies (struct dep_list * list, unsigned num_elements,
+                       unsigned * num_deps_per_element, unsigned * dependencies) {
+
+   list->num_elements         = num_elements;
+   list->num_deps_per_element = num_deps_per_element;
+   list->dependencies         = dependencies;
+}
+
+void generate_prescan (struct dep_list * list) {
+
+   unsigned i, num_total_deps;
+
+   num_total_deps = 0;
+
+   if (list->prescan == NULL) {
+
+      list->prescan = malloc(list->num_elements * sizeof(list->prescan[0]));
+
+      for (i = 0; i < list->num_elements; ++i) {
+
+         list->prescan[i] = num_total_deps;
+         num_total_deps += list->num_deps_per_element[i];
+      }
+   }
+}
+
+void invert_dep_list(struct const_dep_list dep, struct dep_list * inv_dep) {
+
+   unsigned i, j, num_total_deps;
+   unsigned max_index;
+   unsigned const * curr_element_deps;
+   unsigned * curr_num_deps_per_element;
+
+   init_dep_list(inv_dep);
+
+   if (dep.num_elements == 0) return;
+
+   // compute the total number of dependencies in dep
+   num_total_deps = 0;
+   for (i = 0; i < dep.num_elements; ++i)
+      num_total_deps += dep.num_deps_per_element[i];
+
+   if (num_total_deps == 0) return;
+
+   // determine the maximal index in the dependency list of dep
+   max_index = dep.dependencies[0];
+   for (i = 1; i < num_total_deps; ++i)
+      if (dep.dependencies[i] > max_index) max_index = dep.dependencies[i];
+
+   inv_dep->num_elements = max_index+1;
+   inv_dep->num_deps_per_element = calloc (max_index+1,
+      sizeof (inv_dep->num_deps_per_element[0]));
+
+   // compute the number of dependencies per element in dep_inv
+   curr_element_deps = dep.dependencies;
+   num_total_deps = 0;
+   for (i = 0; i < dep.num_elements; ++i) {
+
+      for (j = 0; j < dep.num_deps_per_element[i]; ++j) {
+
+         ++inv_dep->num_deps_per_element[curr_element_deps[j]];
+      }
+      num_total_deps += dep.num_deps_per_element[i];
+      curr_element_deps += dep.num_deps_per_element[i];
+   }
+
+   // generate prescan data
+   generate_prescan (inv_dep);
+
+   // set the dependencies
+   inv_dep->dependencies = malloc (num_total_deps * sizeof (inv_dep->dependencies[0]));
+   curr_num_deps_per_element = calloc (inv_dep->num_elements, sizeof (inv_dep->num_deps_per_element[0]));
+   curr_element_deps = dep.dependencies;
+   for (i = 0; i < dep.num_elements; ++i) {
+
+      for (j = 0; j < dep.num_deps_per_element[i]; ++j) {
+
+         inv_dep->dependencies[inv_dep->prescan[curr_element_deps[j]] + 
+                               curr_num_deps_per_element[curr_element_deps[j]]] = i;
+
+         ++curr_num_deps_per_element[curr_element_deps[j]];
+      }
+      curr_element_deps += dep.num_deps_per_element[i];
+   }
+
+   free (curr_num_deps_per_element);
+}

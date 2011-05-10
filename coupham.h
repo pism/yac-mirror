@@ -1,3 +1,5 @@
+#include "utils.h"
+
 static double const common_grid_range[3][2] = {{-180,180},{-90,90},{0,0}};
 
 struct point {
@@ -6,15 +8,6 @@ struct point {
 
 struct line {
    struct point p1, p2;
-};
-
-// dependency list
-struct dep_list {
-   unsigned num_elements;
-   unsigned * num_deps_per_element;
-   unsigned * dependencies;
-   unsigned * prescan; //exclusive prefix sum ([0]=0, [1]=num_dep[0], 
-                       //                      [2]=num_dep[0]+num_dep[1], ...)
 };
 
 struct unstruct_grid {

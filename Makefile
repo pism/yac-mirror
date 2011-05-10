@@ -15,7 +15,12 @@ LDFLAGS =
 default: all
 #
 
+# Header
+COUPHAM_HEADER  = utils.h coupham.h
+
 # Objects
+UTILS_OBJ       = utils.o
+
 BITEST_OBJ      = bisection_search.o test_bisection.o
 BIPERFTEST_OBJ  = bisection_search.o test_perf_bisection.o
 OVTEST_OBJ      = check_overlap.o test_overlap.o
@@ -26,7 +31,7 @@ DEFPOINTEST_OBJ = def_points_.o mo_interfaces.o def_points.o test_def_points.o
 PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
 FOCTEST_OBJ     = find_overlapping_cells.o test_find_overlap.o check_overlap.o
 ROUTINES_OBJ    = def_point_mask.o def_cell_mask.o def_point_connectivity.o
- 
+DPTEST_OBJ      = utils.o test_dep_list.o
 # general rules
 
 %.o: %.c
@@ -36,7 +41,8 @@ ROUTINES_OBJ    = def_point_mask.o def_cell_mask.o def_point_connectivity.o
 
 all: test_bisection.x test_overlap.x test_perf_bisection.x \
      test_bucket_search.x test_polecover.x test_def_grid.x \
-     test_def_elements.x test_find_overlap.x test_def_points.x \ ROUTINES
+     test_def_elements.x test_find_overlap.x test_def_points.x \
+     test_dep_list.x ROUTINES
 
 test_bisection.x: $(BITEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
@@ -65,14 +71,18 @@ test_polecover.x: $(PCTEST_OBJ)
 test_find_overlap.x: $(FOCTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
+test_dep_list.x: $(DPTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
 ROUTINES: $(ROUTINES_OBJ)
 
 # dependencies
 
 test_bisection.o test_perf_bisection.o test_overlap.o test_bucket_search.o \
 test_polecover.o bucket_search.o check_overlap.o find_overlapping_cells.o  \
-test_find_overlap.o : coupham.h
+test_find_overlap.o : $(COUPHAM_HEADER)
 
+utils.h : utils.o
 #
 #-------------------------------------------------------------------------------
 # Fortran API Test programms
