@@ -7,7 +7,7 @@ unsigned get_num_grid_cells (void * const grid, enum grid_type type) {
          return ((struct reg2d_grid *)grid)->num_cells[0] * 
                 ((struct reg2d_grid *)grid)->num_cells[1];
       case UNSTRUCT:
-         return ((struct unstruct_grid *)grid)->num_cells;
+         return ((struct unstruct_grid *)grid)->cell_to_vertex.num_elements;
       default:
          return -1;
    }
@@ -86,7 +86,7 @@ void get_grid_cell (void * const grid, enum grid_type type,
          break;
       case UNSTRUCT:
 
-         num_corners = ((struct unstruct_grid *)grid)->num_corners_per_cell;
+         num_corners = ((struct unstruct_grid *)grid)->cell_to_vertex.num_deps_per_element[cell_index];
          break;
       default:
          break;
@@ -123,9 +123,13 @@ void get_grid_cell (void * const grid, enum grid_type type,
       {
          unsigned i, curr_vertex;
 
+         if (((struct unstruct_grid *)grid)->cell_to_vertex.prescan == NULL)
+            generate_prescan(&(((struct unstruct_grid *)grid)->cell_to_vertex));
+         
          for (i = 0; i < cell->num_corners; ++i) {
 
-            curr_vertex = ((struct unstruct_grid *)grid)->cell_vertices[cell_index * cell->num_corners + i];
+            curr_vertex = ((struct unstruct_grid *)grid)->cell_to_vertex.dependencies[
+               ((struct unstruct_grid *)grid)->cell_to_vertex.prescan[cell_index]+ i];
 
             cell->coordinates_x[i] = ((struct unstruct_grid *)grid)->vertex_coordinates_x[curr_vertex];
             cell->coordinates_y[i] = ((struct unstruct_grid *)grid)->vertex_coordinates_y[curr_vertex];

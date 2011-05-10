@@ -4,6 +4,7 @@
 
 int main (void) {
 
+   unsigned num_corners_per_cell[4] = {4,4,4,4};
    unsigned cell_vertices[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7}; 
    double vertex_coordinates_x[2][9] = {{0,1,2, 0,1,2, 0,1,2}, {0,1,2, 0,1,2, 0,1,2}};
    double vertex_coordinates_y[2][9] = {{0,0,0, 1,1,1, 2,2,2}, {0,0,0, 1,1,1, 2,2,2}};
@@ -16,17 +17,19 @@ int main (void) {
    unsigned i;
 
    // set up grid data
+   init_dep_list(&(grid_data_a.cell_to_vertex));
+
+   set_dependencies(&(grid_data_a.cell_to_vertex), 4,
+                    num_corners_per_cell, cell_vertices);
    grid_data_a.num_vertices         = 9;
-   grid_data_a.num_corners_per_cell = 4;
-   grid_data_a.num_cells            = 4;
-   grid_data_a.cell_vertices = cell_vertices;
    grid_data_a.vertex_coordinates_x = vertex_coordinates_x[0];
    grid_data_a.vertex_coordinates_y = vertex_coordinates_y[0];
 
-   grid_data_b.num_vertices         = 9;
-   grid_data_b.num_corners_per_cell = 4;
-   grid_data_b.num_cells            = 4;
-   grid_data_b.cell_vertices = cell_vertices;
+   init_dep_list(&(grid_data_b.cell_to_vertex));
+
+   set_dependencies(&(grid_data_b.cell_to_vertex), 4,
+                    num_corners_per_cell, cell_vertices);
+   grid_data_a.num_vertices         = 9;
    grid_data_b.vertex_coordinates_x = vertex_coordinates_x[1];
    grid_data_b.vertex_coordinates_y = vertex_coordinates_y[1];
 

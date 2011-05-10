@@ -11,8 +11,8 @@ struct line {
 };
 
 struct unstruct_grid {
-   unsigned num_vertices, num_corners_per_cell, num_cells;
-   unsigned * cell_vertices;
+   struct dep_list cell_to_vertex;
+   unsigned num_vertices;
    double * vertex_coordinates_x, * vertex_coordinates_y;
 };
 

@@ -53,14 +53,88 @@ void init_buckets(unsigned search_id, double grid_extent[2][2]) {
       calloc(search_structures[search_id].bucket_to_cell.num_elements, sizeof(unsigned));
 }
 
+void init_grid_cell(struct grid_cell * cell) {
+
+   cell->coordinates_x = NULL;
+   cell->coordinates_y = NULL;
+   cell->num_corners = 0;
+}
+
+void get_grid_cell (void * const grid, enum grid_type type,
+                    unsigned cell_index, struct grid_cell * cell) {
+
+   unsigned num_corners;
+
+   // get the number of corners per cell for the current cell index
+   switch (type) {
+      case REG2D:
+
+         num_corners = 4;
+         break;
+      case UNSTRUCT:
+
+         num_corners = ((struct unstruct_grid *)grid)->cell_to_vertex.num_deps_per_element[cell_index];
+         break;
+      default:
+         break;
+   }
+
+   // if the memory for the coordintes needs to be reallocated
+   if (num_corners != cell->num_corners) {
+      cell->coordinates_x = realloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
+      cell->coordinates_y = realloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
+   }
+
+   cell->num_corners = num_corners;
+
+   switch (type) {
+      case REG2D:
+      {
+         unsigned x_index, y_index;
+
+         x_index = cell_index % ((struct reg2d_grid *)grid)->num_cells[1];
+         y_index = cell_index / ((struct reg2d_grid *)grid)->num_cells[1];
+
+         cell->coordinates_x[0] = ((struct reg2d_grid *)grid)->coordinates_x[x_index];
+         cell->coordinates_x[1] = ((struct reg2d_grid *)grid)->coordinates_x[x_index+1];
+         cell->coordinates_x[2] = ((struct reg2d_grid *)grid)->coordinates_x[x_index+1];
+         cell->coordinates_x[3] = ((struct reg2d_grid *)grid)->coordinates_x[x_index];
+
+         cell->coordinates_y[0] = ((struct reg2d_grid *)grid)->coordinates_y[y_index];
+         cell->coordinates_y[1] = ((struct reg2d_grid *)grid)->coordinates_y[y_index];
+         cell->coordinates_y[2] = ((struct reg2d_grid *)grid)->coordinates_y[y_index+1];
+         cell->coordinates_y[3] = ((struct reg2d_grid *)grid)->coordinates_y[y_index+1];
+         break;
+      }
+      case UNSTRUCT:
+      {
+         unsigned i, curr_vertex;
+
+         if (((struct unstruct_grid *)grid)->cell_to_vertex.prescan == NULL)
+            generate_prescan(&(((struct unstruct_grid *)grid)->cell_to_vertex));
+         
+         for (i = 0; i < cell->num_corners; ++i) {
+
+            curr_vertex = ((struct unstruct_grid *)grid)->cell_to_vertex.dependencies[
+               ((struct unstruct_grid *)grid)->cell_to_vertex.prescan[cell_index]+ i];
+
+            cell->coordinates_x[i] = ((struct unstruct_grid *)grid)->vertex_coordinates_x[curr_vertex];
+            cell->coordinates_y[i] = ((struct unstruct_grid *)grid)->vertex_coordinates_y[curr_vertex];
+         }
+         break;
+      }
+      default:
+         break;
+   }
+}
+
 // this routine initialises the search structure for the given grid and
 // returns a handle to it
 // in case of an error it return -1
 unsigned search_init (struct unstruct_grid grid_data) {
 
    double grid_extent[2][2];
-   double cell_coords_x[grid_data.num_corners_per_cell];
-   double cell_coords_y[grid_data.num_corners_per_cell];
+   struct grid_cell cell;
 
    unsigned const X = 0, Y = 1;
 
@@ -68,7 +142,7 @@ unsigned search_init (struct unstruct_grid grid_data) {
    int found_x[grid_data.num_vertices], position_x[grid_data.num_vertices];
    int found_y[grid_data.num_vertices], position_y[grid_data.num_vertices];
 
-   unsigned i, j;
+   unsigned i;
 
    if (grid_data.num_vertices == 0)
       return -1;
@@ -89,21 +163,18 @@ unsigned search_init (struct unstruct_grid grid_data) {
             grid_extent[Y][1] = grid_data.vertex_coordinates_y[i];
    }
 
+   init_grid_cell(&cell);
+
    // test whether the grid data includes the pole
-   for (i = 0; i < grid_data.num_cells * grid_data.num_corners_per_cell; 
-        i+=grid_data.num_corners_per_cell) {
+   for (i = 0; i < grid_data.cell_to_vertex.num_elements; ++i) {
         
       // get the current cell
-      for (j = 0; j < grid_data.num_corners_per_cell; ++j) {
-         cell_coords_x[j] = grid_data.vertex_coordinates_x[grid_data.cell_vertices[i+j]];
-         cell_coords_y[j] = grid_data.vertex_coordinates_y[grid_data.cell_vertices[i+j]];
-      }
+      get_grid_cell(&grid_data, UNSTRUCT, i, &cell);
 
       // check the cell
-      if (cell_covers_pole(grid_data.num_corners_per_cell, 
-                           cell_coords_x, cell_coords_y)) {
+      if (cell_covers_pole(cell.num_corners, cell.coordinates_x, cell.coordinates_y)) {
 
-         if (cell_coords_y[0] > 0)
+         if (cell.coordinates_y[0] > 0)
             grid_extent[Y][1] = 90.0;
          else
             grid_extent[Y][0] = -90.0;
