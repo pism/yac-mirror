@@ -22,12 +22,13 @@ BITEST_OBJ      = bisection_search.o test_bisection.o
 BIPERFTEST_OBJ  = bisection_search.o test_perf_bisection.o
 OVTEST_OBJ      = check_overlap.o test_overlap.o
 BSTEST_OBJ      = bucket_search.o cell_covers_pole.o bisection_search.o \
-                  utils.o test_bucket_search.o
+                  utils.o grid.o test_bucket_search.o
 DEFGRIDTEST_OBJ = def_grid.o test_def_grid.o
 DEFELEMTEST_OBJ = def_elements_.o mo_interfaces.o def_elements.o test_def_elements.o
 DEFPOINTEST_OBJ = def_points_.o mo_interfaces.o def_points.o test_def_points.o
 PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
-FOCTEST_OBJ     = find_overlapping_cells.o utils.o check_overlap.o test_find_overlap.o
+FOCTEST_OBJ     = find_overlapping_cells.o utils.o check_overlap.o grid.o \
+                  test_find_overlap.o
 ROUTINES_OBJ    = def_point_mask.o def_cell_mask.o def_point_connectivity.o
 DPTEST_OBJ      = utils.o test_dep_list.o
 # general rules
