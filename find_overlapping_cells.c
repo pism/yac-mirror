@@ -40,10 +40,10 @@ void generate_cell_neigh_dep (void * const grid, enum grid_type type,
    // generate num_deps_per_element and prescan
    switch (type) {
 
-      case (UNSTRUCT, REG2d) :
+      case UNSTRUCT :
 
 
-      case (REG2d) :
+      case REG2D :
 
          for (i = 0; i < cell_neigh_dep->num_elements; ++i) {
             cell_neigh_dep->num_deps_per_element[i] = 4;
@@ -56,11 +56,11 @@ void generate_cell_neigh_dep (void * const grid, enum grid_type type,
    // set up neighbour dependencies
    switch (type) {
 
-      case (UNSTRUCT) :
+      case UNSTRUCT :
 
          break;
 
-      case (REG2D) :
+      case REG2D :
 
          break;
    }
