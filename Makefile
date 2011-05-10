@@ -22,7 +22,7 @@ BITEST_OBJ      = bisection_search.o test_bisection.o
 BIPERFTEST_OBJ  = bisection_search.o test_perf_bisection.o
 OVTEST_OBJ      = check_overlap.o test_overlap.o
 BSTEST_OBJ      = bucket_search.o cell_covers_pole.o bisection_search.o \
-                  utils.o test_bucket_search.o
+                  grid.o utils.o test_bucket_search.o
 DEFGRIDTEST_OBJ = interface.o test_def_grid.o
 DEFELEMTEST_OBJ = interface.o mo_interface.o def_elements.o test_def_elements.o
 DEFPOINTEST_OBJ = interface.o mo_interface.o def_points.o test_def_points.o
