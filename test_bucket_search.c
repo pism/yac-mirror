@@ -40,6 +40,7 @@ int main (void) {
    deps.num_elements = 0;
    deps.num_deps_per_element = NULL;
    deps.dependencies = NULL;
+   deps.prescan = NULL;
 
    do_search(grid_data_b, search_id, &deps);
 

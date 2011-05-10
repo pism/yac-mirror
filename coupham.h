@@ -13,6 +13,8 @@ struct dep_list {
    unsigned num_elements;
    unsigned * num_deps_per_element;
    unsigned * dependencies;
+   unsigned * prescan; //exclusive prefix sum ([0]=0, [1]=num_dep[0], 
+                       //                      [2]=num_dep[0]+num_dep[1], ...)
 };
 
 struct unstruct_grid {
@@ -23,7 +25,8 @@ struct unstruct_grid {
 
 struct reg2d_grid {
    unsigned num_cells[2];
-   double * coordinates_x, * coordinates_y; 
+   double * coordinates_x, * coordinates_y;
+   unsigned cyclic[2];
 };
 
 enum grid_type {
@@ -42,6 +45,9 @@ void bisection_search (double const * data, unsigned data_length,
 
 int check_overlap (int n_corners_src, struct line * const src, 
                    int n_corners_tgt, struct line * const tgt);
+
+int check_overlap_cells (struct grid_cell const cell_a, 
+                         struct grid_cell const cell_b);
 
 unsigned search_init (struct unstruct_grid grid_data);
 

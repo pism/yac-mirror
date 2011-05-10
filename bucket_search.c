@@ -1,7 +1,7 @@
 #include "coupham.h"
 #include <stdlib.h>
 
-struct {
+static struct {
    struct reg2d_grid bucket_grid;
    struct dep_list bucket_to_cell;
 } * search_structures = NULL;
@@ -44,41 +44,13 @@ void init_buckets(unsigned search_id, double grid_extent[2][2]) {
    search_structures[search_id].bucket_grid.coordinates_y[bucket_cells[1]] =
       grid_extent[1][1];
 
+   search_structures[search_id].bucket_grid.cyclic[0] = 0;
+   search_structures[search_id].bucket_grid.cyclic[1] = 0;
    search_structures[search_id].bucket_to_cell.num_elements = 
       bucket_cells[0] * bucket_cells[1];
 
    search_structures[search_id].bucket_to_cell.num_deps_per_element = 
       calloc(search_structures[search_id].bucket_to_cell.num_elements, sizeof(unsigned));
-}
-
-void count_num_cells_per_bucket(unsigned search_id, struct unstruct_grid grid_data, 
-                                int * restrict found_x, int * restrict position_x, 
-                                int * restrict found_y, int * restrict position_y) {
-
-   unsigned * num_cells_per_bucket;
-   unsigned curr_vertex;
-
-   unsigned i, j;
-
-   num_cells_per_bucket = search_structures[search_id].bucket_to_cell.num_deps_per_element;
-
-   // if we have vertices->cells this could be done much easier
-
-   // for all cells
-   for (i = 0; i < grid_data.num_cells * grid_data.num_corners_per_cell; 
-        i+=grid_data.num_corners_per_cell) {
-
-      // for all corners of the current cell
-      for (j = 0; j < grid_data.num_corners_per_cell; ++j) {
-
-         curr_vertex = grid_data.cell_vertices[i+j];
-         if (found_x[curr_vertex] && found_y[curr_vertex]) {
-
-            ++num_cells_per_bucket[position_x[curr_vertex] + position_y[curr_vertex] * 
-                                   search_structures[search_id].bucket_grid.num_cells[1]];
-         }
-      }
-   }
 }
 
 // this routine initialises the search structure for the given grid and
@@ -152,9 +124,9 @@ unsigned search_init (struct unstruct_grid grid_data) {
                     search_structures[search_id].bucket_grid.num_cells[1]+1, 
                     position_y, found_y);
 
-   count_num_cells_per_bucket(search_id, grid_data, found_x, position_x, 
-                              found_y, position_y);
-   // generate bucket->cell dependency
+   // generate inital bucket->cell dependency list
+
+   // generate bucket->cell dependency list
    return 0;
 }
 

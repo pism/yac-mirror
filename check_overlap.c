@@ -16,7 +16,45 @@ int inside (int n_corners_a, struct line * const A,
 int exact (int n_corners_a, struct line * const A, 
            int n_corners_b, struct line * const B);
 
+int check_overlap_cells (struct grid_cell const cell_a, 
+                   struct grid_cell const cell_b) {
 
+   struct line lines_a[cell_a.num_corners];
+   struct line lines_b[cell_b.num_corners];
+
+   unsigned i;
+
+   lines_a[0].p1.x = cell_a.coordinates_x[cell_a.num_corners-1];
+   lines_a[0].p1.y = cell_a.coordinates_y[cell_a.num_corners-1];
+
+   lines_a[0].p2.x = cell_a.coordinates_x[0];
+   lines_a[0].p2.y = cell_a.coordinates_y[0];
+
+   for (i = 1; i < cell_a.num_corners; ++i) {
+      lines_a[i].p1.x = cell_a.coordinates_x[i-1];
+      lines_a[i].p1.y = cell_a.coordinates_y[i-1];
+
+      lines_a[i].p2.x = cell_a.coordinates_x[i];
+      lines_a[i].p2.y = cell_a.coordinates_y[i];
+   }
+
+   lines_b[0].p1.x = cell_b.coordinates_x[cell_b.num_corners-1];
+   lines_b[0].p1.y = cell_b.coordinates_y[cell_b.num_corners-1];
+
+   lines_b[0].p2.x = cell_b.coordinates_x[0];
+   lines_b[0].p2.y = cell_b.coordinates_y[0];
+
+   for (i = 1; i < cell_b.num_corners; ++i) {
+      lines_b[i].p1.x = cell_b.coordinates_x[i-1];
+      lines_b[i].p1.y = cell_b.coordinates_y[i-1];
+
+      lines_b[i].p2.x = cell_b.coordinates_x[i];
+      lines_b[i].p2.y = cell_b.coordinates_y[i];
+   }
+
+   return check_overlap(cell_a.num_corners, lines_a,
+                        cell_b.num_corners, lines_b);
+}
 
 int check_overlap (int n_corners_src, struct line * const src, 
                    int n_corners_tgt, struct line * const tgt) {
