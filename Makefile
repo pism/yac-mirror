@@ -14,10 +14,7 @@ LDFLAGS =
 #
 default: all
 #
-
-# Header
-COUPHAM_HEADER  = utils.h coupham.h
-
+SRCS = $(shell find -name "*.c")
 # Objects
 UTILS_OBJ       = utils.o
 
@@ -35,8 +32,14 @@ ROUTINES_OBJ    = def_point_mask.o def_cell_mask.o def_point_connectivity.o
 DPTEST_OBJ      = utils.o test_dep_list.o
 # general rules
 
+-include $(SRCS:%.c=%.P)
+
 %.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -MD -c $< -o $@
+	@cp -f $*.d $*.P; \
+      sed -e 's/#.*//' -e 's/^[^:]*: *//' -e 's/ *\\$$//' \
+          -e '/^$$/ d' -e 's/$$/ :/' < $*.d >> $*.P; \
+	rm -f $*.d
 
 # targets
 
@@ -76,14 +79,6 @@ test_dep_list.x: $(DPTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 ROUTINES: $(ROUTINES_OBJ)
-
-# dependencies
-
-test_bisection.o test_perf_bisection.o test_overlap.o test_bucket_search.o \
-test_polecover.o bucket_search.o check_overlap.o find_overlapping_cells.o  \
-test_find_overlap.o : $(COUPHAM_HEADER)
-
-utils.h : utils.o
 #
 #-------------------------------------------------------------------------------
 # Fortran API Test programms
@@ -131,5 +126,5 @@ def_points_.o: def_points_.c cfortran.h
 #-------------------------------------------------------------------------------
 #
 clean:
-	-rm -f *.o *.x *.mod *.MOD
+	-rm -f *.o *.x *.mod *.MOD *.P
 	-rm -f gmon.out
