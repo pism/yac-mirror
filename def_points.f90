@@ -23,7 +23,7 @@ subroutine def_points_real ( grid_id,       &
   x_points(:) = dble(x_points_real(:))
   y_points(:) = dble(y_points_real(:))
 
-  call def_points_ ( grid_id,    &
+  call def_points  ( grid_id,    &
                      nbr_points, &
                      location,   &
                      x_points,   &
@@ -50,7 +50,7 @@ subroutine def_points_dble ( grid_id,    &
 
   integer, intent(in)          :: point_id
 
-  call def_points_ ( grid_id,    &
+  call def_points  ( grid_id,    &
                      nbr_points, &
                      location,   &
                      x_points,   &

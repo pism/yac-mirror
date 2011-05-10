@@ -23,7 +23,7 @@ subroutine def_elements_real ( grid_id,         &
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
-  call def_elements_ ( grid_id,      &
+  call def_elements  ( grid_id,      &
                        nbr_vertices, &
                        nbr_cells,    &
                        x_vertices,   &
@@ -50,7 +50,7 @@ subroutine def_elements_dble ( grid_id,      &
 
   integer, intent(in)          :: vertex_to_cell(nbr_cells,nbr_vertices)
 
-  call def_elements_ ( grid_id,      &
+  call def_elements  ( grid_id,      &
                        nbr_vertices, &
                        nbr_cells,    &
                        x_vertices,   &
