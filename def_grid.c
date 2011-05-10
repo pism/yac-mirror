@@ -1,7 +1,7 @@
 #include "cfortran.h"
 
-void def_grid ( int comp_id,
-                int ndim,
+void def_grid ( int const comp_id,
+                int const ndim,
                 int * grid_shape,
                 int * grid_id ) {
 
