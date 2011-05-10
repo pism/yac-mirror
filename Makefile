@@ -14,10 +14,7 @@ LDFLAGS =
 #
 default: all
 #
-
-# Header
-COUPHAM_HEADER  = utils.h coupham.h
-
+SRCS = $(shell find -name "*.c")
 # Objects
 UTILS_OBJ       = utils.o
 
@@ -30,13 +27,23 @@ DEFGRIDTEST_OBJ = interface.o test_def_grid.o
 DEFELEMTEST_OBJ = interface.o mo_interface.o def_elements.o test_def_elements.o
 DEFPOINTEST_OBJ = interface.o mo_interface.o def_points.o test_def_points.o
 PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
-FOCTEST_OBJ     = find_overlapping_cells.o utils.o check_overlap.o test_find_overlap.o
+FOCTEST_OBJ     = find_overlapping_cells.o utils.o check_overlap.o test_find_overlap.o \
+		  utils.o grid.o test_bucket_search.o
+PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
+FOCTEST_OBJ     = find_overlapping_cells.o utils.o check_overlap.o grid.o \
+                  test_find_overlap.o
 DPTEST_OBJ      = utils.o test_dep_list.o
 
 # general rules
 
+-include $(SRCS:%.c=%.P)
+
 %.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -MD -c $< -o $@
+	@cp -f $*.d $*.P; \
+      sed -e 's/#.*//' -e 's/^[^:]*: *//' -e 's/ *\\$$//' \
+          -e '/^$$/ d' -e 's/$$/ :/' < $*.d >> $*.P; \
+	rm -f $*.d
 
 # targets
 
@@ -123,5 +130,5 @@ interface.o: interface.c interface.h cfortran.h
 #-------------------------------------------------------------------------------
 #
 clean:
-	-rm -f *.o *.x *.mod *.MOD
+	-rm -f *.o *.x *.mod *.MOD *.P
 	-rm -f gmon.out

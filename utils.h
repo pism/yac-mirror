@@ -1,3 +1,5 @@
+#ifndef UTILS_H
+#define UTILS_H
 // dependency list
 struct dep_list {
    unsigned num_elements;
@@ -27,3 +29,4 @@ void generate_prescan (struct dep_list * list); // generates prescan if
                                                 // are available
 void invert_dep_list(struct const_dep_list dep, struct dep_list * inv_dep); // generates an inverted
                                                                             // dependency list
+#endif // UTILS_H

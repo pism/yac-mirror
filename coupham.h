@@ -1,6 +1,5 @@
 #include "utils.h"
-
-static double const common_grid_range[3][2] = {{-180,180},{-90,90},{0,0}};
+#include "grid.h"
 
 struct point {
    double x, y;
@@ -8,28 +7,6 @@ struct point {
 
 struct line {
    struct point p1, p2;
-};
-
-struct unstruct_grid {
-   struct dep_list cell_to_vertex;
-   unsigned num_vertices;
-   double * vertex_coordinates_x, * vertex_coordinates_y;
-};
-
-struct reg2d_grid {
-   unsigned num_cells[2];
-   double * coordinates_x, * coordinates_y;
-   unsigned cyclic[2];
-};
-
-enum grid_type {
-   UNSTRUCT,
-   REG2D,
-};
-
-struct grid_cell {
-   double * coordinates_x, * coordinates_y; 
-   unsigned num_corners;
 };
 
 void bisection_search (double const * data, unsigned data_length,
