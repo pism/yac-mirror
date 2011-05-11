@@ -41,14 +41,83 @@ void test_grid (struct grid grid, char * grid_name) {
    }
 }
 
+// this test assumes that the underlying grid data is based on a regular
+// 2d grid with x coords == {0,1,2,3} and y coord == {0,1,2,3} and cyclic == {0,0}
+// cell indices:
+//  6  7  8
+//  3  4  5
+//  0  1  2
+void test_grid_cell_neigh_dep_3x3_0x0 (struct grid grid, char * grid_name) {
+
+   unsigned cell_neigh_dependencies[9][8] = {{1,4,3,-1,-1,-1,-1,-1}, // neighs of cell 0
+                                             {2,5,4,3,0,-1,-1,-1}, // neighs of cell 1
+                                             {5,4,1,-1,-1,-1,-1,-1}, // ...
+                                             {0,1,4,7,6,-1,-1,-1},
+                                             {1,2,5,8,7,6,3,0},
+                                             {2,8,7,4,1,-1,-1,-1},
+                                             {3,4,7,-1,-1,-1,-1,-1},
+                                             {4,5,8,6,3,-1,-1,-1},
+                                             {5,7,4,-1,-1,-1,-1,-1}};
+   unsigned num_neigh[9] = {3,5,3,5,8,5,3,5,3};
+
+   unsigned ref_num_deps;
+   unsigned i, j, k;
+   unsigned num_matching_neighs;
+   unsigned const * curr_neighs;
+
+   struct const_dep_list cell_neigh_dep = get_cell_neigh_dep_list(&grid);
+
+   printf("testing grid: %s\n", grid_name);
+
+   ref_num_deps = 40;
+
+   if (get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
+      puts("error in get_total_num_dependencies");
+
+   if (cell_neigh_dep.num_elements != 9)
+      puts("wrong number of elements in cell_neigh_dep");
+      
+   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+
+      if (cell_neigh_dep.num_deps_per_element[i] != num_neigh[i])
+         puts("wrong number neighbours in cell_neigh_dep.num_deps_per_element");
+   }
+
+   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+
+      num_matching_neighs = 0;
+
+      curr_neighs = get_dependencies_of_element(*((struct dep_list*)&cell_neigh_dep),i);
+
+      for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
+         for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
+
+            if (cell_neigh_dependencies[i][j] == curr_neighs[k]) ++num_matching_neighs;
+         }
+      }
+      if (num_neigh[i] != num_matching_neighs) {
+
+         puts("wrong dependency in cell_neigh_dep.dependencies");
+         printf("cell index: %d\n", i);
+         puts("expected neighs :");
+         for (j = 0; j < num_neigh[i]; ++j)
+            printf("%d ", cell_neigh_dependencies[i][j]);
+         puts("\nneighs in cell_neigh_dep:");
+         for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
+            printf("%d ", curr_neighs[j]);
+         puts("\n");
+      }
+   }
+}
+
 int main (void) {
 
-   { // test 2d regular grids
+   { // test setting up of 2d regular grids
 
       double coord_x[3] = {0,1,2};
       double coord_y[3] = {0,1,2};
       unsigned num_cells[2] = {2,2};
-      unsigned cyclic[2] = {2,2};
+      unsigned cyclic[2] = {0,0};
       struct grid reg_grid;
 
       init_reg2d_grid(&reg_grid, coord_x, coord_y, num_cells, cyclic);
@@ -58,7 +127,7 @@ int main (void) {
       test_grid(reg_grid, "regular 2d grid");
    }
 
-   { // test unstructured grids
+   { // test setting up of unstructured grids
 
       double coord_x[9] = {0,1,2,0,1,2,0,1,2};
       double coord_y[9] = {0,0,0,1,1,1,2,2,2};
@@ -78,5 +147,39 @@ int main (void) {
       test_grid(unstruct_grid, "unstructured grid");
    }
 
+   { // test neighbour dependencies of 2d regular grids
+
+      double coord_x[] = {0,1,2,3};
+      double coord_y[] = {0,1,2,3};
+      unsigned num_cells[] = {3,3};
+      unsigned cyclic[] = {0,0};
+      struct grid reg_grid;
+
+      init_reg2d_grid(&reg_grid, coord_x, coord_y, num_cells, cyclic);
+
+      test_grid_cell_neigh_dep_3x3_0x0(reg_grid, "regular 2d grid");
+   }
+
+   { // test neighbour dependencies of unstructured grids
+
+      double coord_x[16] = {0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3};
+      double coord_y[16] = {0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3};
+      unsigned num_corners = 16;
+      unsigned num_cells = 9;
+      unsigned num_corners_per_cell[9] = {4,4,4,4,4,4,4,4,4};
+      unsigned cell_to_corner_dep[36] = {0,1,5,4, 1,2,6,5, 2,3,7,6,
+                                         4,5,9,8, 5,6,10,9, 6,7,11,10,
+                                         8,9,13,12, 9,10,14,13, 10,11,15,14};
+      struct dep_list cell_to_vertex;
+      struct grid unstruct_grid;
+
+      init_dep_list(&cell_to_vertex);
+      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+                       cell_to_corner_dep);
+
+      init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners, cell_to_vertex);
+
+      test_grid_cell_neigh_dep_3x3_0x0(unstruct_grid, "unstructured grid");
+   }
    return EXIT_SUCCESS;
 }

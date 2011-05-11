@@ -141,49 +141,227 @@ unsigned get_num_grid_corners (struct grid const grid) {
    }
 }
 
-void generate_cell_neigh_dep (struct grid const grid,
-                              struct dep_list * cell_neigh_dep) {
+void generate_cell_neigh_dep (struct grid * grid) {
 
-   unsigned total_num_neighs = 0;
-   unsigned i;
+   unsigned total_num_neighs;
+   unsigned num_cells;
+   unsigned * num_neigh_per_cell;
+   unsigned * cell_neigh_dependencies;
+   unsigned * curr_cell_neigh_dep;
+   unsigned curr_cell_index;
 
-   cell_neigh_dep->num_elements = get_num_grid_cells(grid);
-   cell_neigh_dep->num_deps_per_element = calloc (cell_neigh_dep->num_elements, 
-      sizeof (cell_neigh_dep->num_deps_per_element[0]));
-   cell_neigh_dep->dependencies = NULL;
-   cell_neigh_dep->prescan = malloc (cell_neigh_dep->num_elements *
-      sizeof (cell_neigh_dep->prescan[0]));
+   unsigned i, j, k;
 
-   // generate num_deps_per_element and prescan
-   switch (grid.type) {
+   total_num_neighs = 0;
 
-      case UNSTRUCT :
+   num_cells = get_num_grid_cells(*grid);
+   num_neigh_per_cell = calloc (num_cells, sizeof (num_neigh_per_cell[0]));
 
+   switch (grid->type) {
 
-      case REG2D :
+      case UNSTRUCT:
 
-         for (i = 0; i < cell_neigh_dep->num_elements; ++i) {
-            cell_neigh_dep->num_deps_per_element[i] = 4;
-            cell_neigh_dep->prescan[i] = total_num_neighs;
-            total_num_neighs += 4;
+         {
+            char * cell_neigh_matrix;
+            char * curr_neigh_vector;
+            unsigned curr_neigh_index;
+         
+            struct dep_list vertex_to_cell;
+            unsigned const * curr_vertex_to_cell;
+
+            // generate a vertex to cell mapping
+            invert_dep_list(*((struct const_dep_list *)&grid->type_dep_data.unstruct.cell_to_vertex),
+                            &vertex_to_cell);
+
+            cell_neigh_matrix = calloc (num_cells * num_cells, sizeof(cell_neigh_matrix[0]));
+
+            // fill cell neigh matrix and count the number of neighbours per cell
+            for (i = 0; i < vertex_to_cell.num_elements; ++i) {
+
+               curr_vertex_to_cell = get_dependencies_of_element(vertex_to_cell, i);
+
+               for (j = 0; j < vertex_to_cell.num_deps_per_element[i]; ++j) {
+
+                  curr_cell_index = curr_vertex_to_cell[j];
+
+                  for (k = 0; k < vertex_to_cell.num_deps_per_element[i]; ++k) {
+
+                     if (k == j) continue;
+
+                     curr_neigh_index = curr_vertex_to_cell[k];
+
+                     if (cell_neigh_matrix[curr_cell_index +
+                                           curr_neigh_index*num_cells] == 0) {
+
+                        ++num_neigh_per_cell[curr_cell_index];
+                        ++num_neigh_per_cell[curr_neigh_index];
+                        total_num_neighs += 2;
+
+                        cell_neigh_matrix[curr_cell_index +
+                                          curr_neigh_index*num_cells] = 1;
+                        cell_neigh_matrix[curr_neigh_index +
+                                          curr_cell_index*num_cells] = 1;
+                     }
+                  }
+               }
+            }
+
+            cell_neigh_dependencies = malloc (total_num_neighs * 
+                                              sizeof(cell_neigh_dependencies[0]));
+
+            // set cell_neigh_dependencies
+            curr_neigh_vector = cell_neigh_matrix;
+            curr_cell_neigh_dep = cell_neigh_dependencies;
+            for (i = 0; i < num_cells; ++i) {
+
+               for (j = 0; j < num_cells; ++j) {
+
+                  if (curr_neigh_vector[j]) {
+
+                     *(curr_cell_neigh_dep++) = j;
+                  }
+               }
+               curr_neigh_vector += num_cells;
+            }
+            free_dep_list(&vertex_to_cell);
+            free(cell_neigh_matrix);
+         }
+         break;
+
+      case REG2D:
+
+         // compute the number of total neighbours
+         total_num_neighs = 0;
+         // if there are inner cells (which always have 8 neighbours)
+         if (grid->type_dep_data.reg2d.num_cells[0] > 2 &&
+             grid->type_dep_data.reg2d.num_cells[1] > 2)
+            total_num_neighs = (grid->type_dep_data.reg2d.num_cells[0]-2) *
+                               (grid->type_dep_data.reg2d.num_cells[1]-2) * 8;
+         // if the right and left boundary contains cells
+         if (grid->type_dep_data.reg2d.num_cells[1] > 2) {
+
+            // if this boundary is cyclic
+            if (grid->type_dep_data.reg2d.cyclic[0])
+               total_num_neighs += 2 * 8 * (grid->type_dep_data.reg2d.num_cells[1]-2);
+            else
+               total_num_neighs += 2 * 5 * (grid->type_dep_data.reg2d.num_cells[1]-2);
+         }
+         // if the upper and lower boundary contains cells
+         if (grid->type_dep_data.reg2d.num_cells[0] > 2) {
+
+            // if this boundary is cyclic
+            if (grid->type_dep_data.reg2d.cyclic[1])
+               total_num_neighs += 2 * 8 * (grid->type_dep_data.reg2d.num_cells[0]-2);
+            else
+               total_num_neighs += 2 * 5 * (grid->type_dep_data.reg2d.num_cells[0]-2);
+         }
+         // add the number of neighbours for the four corners
+         total_num_neighs += 4 * 3;
+         if (grid->type_dep_data.reg2d.cyclic[0]) total_num_neighs += 4 * 2;
+         if (grid->type_dep_data.reg2d.cyclic[1]) total_num_neighs += 4 * 2;
+         if (grid->type_dep_data.reg2d.cyclic[0] && grid->type_dep_data.reg2d.cyclic[1])
+            total_num_neighs += 4 * 1;
+
+         //as an upper estimate we assume that there are 4 neighbours per cell
+         cell_neigh_dependencies = malloc (total_num_neighs * sizeof(cell_neigh_dependencies[0]));
+
+         enum position {
+            LOW   = 1 << 0,
+            LORI  = 1 << 1, // lower right
+            RIGHT = 1 << 2,
+            UPRI  = 1 << 3, // upper right
+            UP    = 1 << 4,
+            UPLE  = 1 << 5, // upper left
+            LEFT  = 1 << 6, 
+            LOLE  = 1 << 7, // lower left
+            FULL  = 255
+         };
+
+         unsigned valid_neigh, temp_vaid_neigh;
+         unsigned neigh_offset[8];
+
+         // set the neighbours
+         curr_cell_neigh_dep = cell_neigh_dependencies;
+         for (i = 0; i < grid->type_dep_data.reg2d.num_cells[1]; ++i) {
+
+            neigh_offset[0] =     - grid->type_dep_data.reg2d.num_cells[1];
+            neigh_offset[1] =   1 - grid->type_dep_data.reg2d.num_cells[1];
+            neigh_offset[2] =   1;
+            neigh_offset[3] =   1 + grid->type_dep_data.reg2d.num_cells[1];
+            neigh_offset[4] =       grid->type_dep_data.reg2d.num_cells[1];
+            neigh_offset[5] = - 1 + grid->type_dep_data.reg2d.num_cells[1];
+            neigh_offset[6] = - 1;
+            neigh_offset[7] = - 1 - grid->type_dep_data.reg2d.num_cells[1];
+
+            temp_vaid_neigh = FULL;
+
+            // if the grid is not cyclic in vertical direction
+            if (!grid->type_dep_data.reg2d.cyclic[1]) {
+               // if we are at the lower boundary of the grid
+               if (i == 0) temp_vaid_neigh &= ~(LOW + LOLE + LORI); // deactivates the 3 left neighs
+               // if we are at the upper boundary of the grid
+               else if (i == grid->type_dep_data.reg2d.num_cells[0]-1)
+                  temp_vaid_neigh &= ~(UP + UPRI + UPLE); // deactivates the 3 right neighs
+            } else {
+               // if we are at the lower boundary of the grid
+               if (i == 0) {
+                  neigh_offset[0] += num_cells;
+                  neigh_offset[1] += num_cells;
+                  neigh_offset[7] += num_cells;
+                      // if we are at the upper boundary of the grid
+               } else if (i == grid->type_dep_data.reg2d.num_cells[0]-1) {
+                  neigh_offset[1] -= num_cells;
+                  neigh_offset[2] -= num_cells;
+                  neigh_offset[3] -= num_cells;
+               }
+            }
+
+            for (j = 0; j < grid->type_dep_data.reg2d.num_cells[0]; ++j) {
+
+               valid_neigh = temp_vaid_neigh;
+               // if the grid is not cyclic in horizontal direction
+               if (!grid->type_dep_data.reg2d.cyclic[0]) {
+                  // if we are at the left boundary of the grid
+                  if (j == 0) valid_neigh &= ~(LEFT + LOLE + UPLE); // deactivates the 3 lower neighs
+                  // if we are at the right boundary of the grid
+                  else if (j == grid->type_dep_data.reg2d.num_cells[1]-1)
+                     valid_neigh &= ~(RIGHT + UPRI + LORI); // deactivates the 3 upper neighs
+               } else {
+               // if we are at the left boundary of the grid
+               if (j == 0) {
+                  neigh_offset[5] += grid->type_dep_data.reg2d.num_cells[1];
+                  neigh_offset[6] += grid->type_dep_data.reg2d.num_cells[1];
+                  neigh_offset[7] += grid->type_dep_data.reg2d.num_cells[1];
+                      // if we are at the right boundary of the grid
+               } else if (j == grid->type_dep_data.reg2d.num_cells[1]-1) {
+                  neigh_offset[1] -= grid->type_dep_data.reg2d.num_cells[1];
+                  neigh_offset[2] -= grid->type_dep_data.reg2d.num_cells[1];
+                  neigh_offset[3] -= grid->type_dep_data.reg2d.num_cells[1];
+               }
+            }
+
+               curr_cell_index = j + i * grid->type_dep_data.reg2d.num_cells[1];
+
+               // for all neighbours
+               for (k = 0; k < 8; ++k) {
+
+                  if (valid_neigh & (1 << k)) {
+
+                     ++num_neigh_per_cell[curr_cell_index];
+                     *(curr_cell_neigh_dep++) = curr_cell_index + neigh_offset[k];
+                  }
+               }
+            }
          }
          break;
    }
 
-   // set up neighbour dependencies
-   switch (grid.type) {
-
-      case UNSTRUCT :
-
-         break;
-
-      case REG2D :
-
-         break;
-   }
+   set_dependencies (&(grid->cell_to_neigh), num_cells, num_neigh_per_cell,
+                     cell_neigh_dependencies);
 }
 
-struct const_dep_list get_cell_neigh_dep_list(struct grid const grid) {
+struct const_dep_list get_cell_neigh_dep_list(struct grid * grid) {
 
-   return *((struct const_dep_list *)&grid.cell_to_neigh);
+   if (grid->cell_to_neigh.num_elements == 0) generate_cell_neigh_dep(grid);
+   return *((struct const_dep_list *)&grid->cell_to_neigh);
 }
