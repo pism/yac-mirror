@@ -103,3 +103,8 @@ unsigned const * get_dependencies_of_element (struct dep_list list, unsigned ind
 
    return list.dependencies + list.prescan[index];
 }
+
+unsigned get_total_num_dependencies(struct dep_list list) {
+
+   return list.prescan[list.num_elements-1] + list.num_deps_per_element[list.num_elements-1];
+}
