@@ -1,5 +1,14 @@
-
-
+! ----------------------------------------------------------------------
+!
+!                      Fortran User API
+!
+! - fdef_grid
+! - fdef_points
+! - fdef_elements
+! - fdef_cell_mask
+! - fdef_point_mask
+! - fdef_point_connectivity
+!
 ! ------------------------ def_grid ------------------------------------
 
 subroutine fdef_grid ( comp_id,    &
@@ -7,7 +16,7 @@ subroutine fdef_grid ( comp_id,    &
                        grid_shape, &
                        grid_id )
 
-  use mo_interface, dummy => fdef_grid
+  use mo_finterface, dummy => fdef_grid
 
   integer, intent(in)  :: comp_id
   integer, intent(in)  :: ndim
@@ -30,7 +39,7 @@ subroutine fdef_points_real ( grid_id,       &
                               y_points_real, &
                               point_id )
 
-  use mo_interface, dummy => fdef_points_real
+  use mo_finterface, dummy => fdef_points_real
 
   integer, intent(in)  :: grid_id
   integer, intent(in)  :: nbr_points
@@ -63,7 +72,7 @@ subroutine fdef_points_dble ( grid_id,    &
                               y_points,   &
                               point_id )
 
-  use mo_interface, dummy => fdef_points_dble
+  use mo_finterface, dummy => fdef_points_dble
 
   integer, intent(in)           :: grid_id
   integer, intent(in)           :: nbr_points
@@ -92,7 +101,7 @@ subroutine fdef_elements_real ( grid_id,         &
                                 y_vertices_real, &
                                 vertex_to_cell )
 
-  use mo_interface, dummy => fdef_elements_real
+  use mo_finterface, dummy => fdef_elements_real
 
   integer, intent(in) :: grid_id
   integer, intent(in) :: nbr_vertices
@@ -125,7 +134,7 @@ subroutine fdef_elements_dble ( grid_id,      &
                                 y_vertices,   &
                                 vertex_to_cell )
 
-  use mo_interface, dummy => fdef_elements_dble
+  use mo_finterface, dummy => fdef_elements_dble
 
   integer, intent(in)          :: grid_id
   integer, intent(in)          :: nbr_vertices
@@ -152,7 +161,7 @@ subroutine fdef_point_lmask ( grid_id,     &
                               point_lmask, &
                               mask_id )
 
-  use mo_interface, dummy => fdef_point_lmask
+  use mo_finterface, dummy => fdef_point_lmask
 
   integer, intent(in)  :: grid_id
   integer, intent(in)  :: nbr_points
@@ -182,7 +191,7 @@ subroutine fdef_point_imask ( grid_id,     &
                               point_imask, &
                               mask_id )
 
-  use mo_interface, dummy => fdef_point_imask
+  use mo_finterface, dummy => fdef_point_imask
 
   integer, intent(in)  :: grid_id
   integer, intent(in)  :: nbr_points
@@ -203,7 +212,7 @@ subroutine fdef_cell_lmask ( grid_id,    &
                              cell_lmask, &
                              mask_id )
 
-  use mo_interface, dummy => fdef_cell_lmask
+  use mo_finterface, dummy => fdef_cell_lmask
 
   integer, intent(in)  :: grid_id
   integer, intent(in)  :: nbr_cells
@@ -233,7 +242,7 @@ subroutine fdef_cell_imask ( grid_id,    &
                              cell_imask, &
                              mask_id )
 
-  use mo_interface, dummy => fdef_cell_imask
+  use mo_finterface, dummy => fdef_cell_imask
 
   integer, intent(in)  :: grid_id
   integer, intent(in)  :: nbr_cells
@@ -255,7 +264,7 @@ subroutine fdef_point_connectivity ( point_id,            &
                                      nbr_entries,         &
                                      point_connectivity )
 
-  implicit none
+  use mo_finterface, dummy => fdef_point_connectivity
 
   ! Store the connectivity between points
   !

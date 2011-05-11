@@ -3,7 +3,7 @@
 program test_def_elements
 
   use utest
-  use mo_interface, only : fdef_elements
+  use mo_finterface, only : fdef_elements
 
   implicit none
 

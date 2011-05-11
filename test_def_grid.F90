@@ -3,7 +3,7 @@
 program test_def_grid
 
   use utest
-  use mo_interface, only : fdef_grid
+  use mo_finterface, only : fdef_grid
 
   implicit none
 

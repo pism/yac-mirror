@@ -1,4 +1,4 @@
-module mo_interface
+module mo_finterface
 
   interface fdef_grid
 
@@ -179,4 +179,4 @@ module mo_interface
 
   end interface
 
-end module mo_interface
+end module mo_finterface

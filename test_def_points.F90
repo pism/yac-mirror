@@ -3,7 +3,7 @@
 program test_def_points
 
   use utest
-  use mo_interface, only : fdef_points
+  use mo_finterface, only : fdef_points
 
   implicit none
 

@@ -26,9 +26,9 @@ BIPERFTEST_OBJ  = bisection_search.o test_perf_bisection.o
 OVTEST_OBJ      = check_overlap.o test_overlap.o
 BSTEST_OBJ      = bucket_search.o cell_covers_pole.o bisection_search.o \
                   grid.o utils.o test_bucket_search.o
-DEFGRIDTEST_OBJ = interface.o finterface.o mo_interface.o test_def_grid.o
-DEFELEMTEST_OBJ = interface.o finterface.o mo_interface.o test_def_elements.o
-DEFPOINTEST_OBJ = interface.o finterface.o mo_interface.o test_def_points.o
+DEFGRIDTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_grid.o
+DEFELEMTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_elements.o
+DEFPOINTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_points.o
 PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
 FOCTEST_OBJ     = find_overlapping_cells.o utils.o grid.o check_overlap.o \
                   test_find_overlap.o
@@ -108,11 +108,11 @@ test_def_grid.o: test_def_grid.F90
 # Fortran User API
 #-------------------------------------------------------------------------------
 #
-finterface.o: finterface.f90 mo_interface.o
+finterface.o: finterface.f90 mo_finterface.o
 	$(FC) $(FFLAGS) -c finterface.f90
 #
-mo_interface.o: mo_interface.f90
-	$(FC) $(FFLAGS) -c mo_interface.f90
+mo_finterface.o: mo_finterface.f90
+	$(FC) $(FFLAGS) -c mo_finterface.f90
 #
 #-------------------------------------------------------------------------------
 # C User API and internal C interfaces
