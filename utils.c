@@ -108,3 +108,10 @@ unsigned get_total_num_dependencies(struct dep_list list) {
 
    return list.prescan[list.num_elements-1] + list.num_deps_per_element[list.num_elements-1];
 }
+
+void free_dep_list(struct dep_list * list) {
+
+   if (list->num_deps_per_element != NULL) free (list->num_deps_per_element);
+   if (list->dependencies != NULL) free (list->dependencies);
+   if (list->prescan != NULL) free (list->prescan);
+}
