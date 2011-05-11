@@ -3,6 +3,7 @@
 program test_def_grid
 
   use utest
+  use mo_interface, only : fdef_grid
 
   implicit none
 
@@ -22,10 +23,10 @@ program test_def_grid
   grid_shape(1,:) = 1
   grid_shape(2,:) = 10
 
-  call def_grid ( comp_id,    &
-                  ndim,       &
-                  grid_shape, &
-                  grid_id )
+  call fdef_grid ( comp_id,    &
+                   ndim,       &
+                   grid_shape, &
+                   grid_id )
   
   result = ( grid_id == 1 )
 

@@ -3,6 +3,7 @@
 program test_def_elements
 
   use utest
+  use mo_interface, only : fdef_elements
 
   implicit none
 
@@ -24,7 +25,7 @@ program test_def_elements
   integer  :: i, j
   logical  :: result
 
-  call start_test("def_elements")
+  call start_test("fdef_elements")
 
   grid_id = 1
 
@@ -39,12 +40,12 @@ program test_def_elements
      enddo
   enddo
 
-  call def_elements ( grid_id,      &
-                      nbr_vertices, &
-                      nbr_cells,    &
-                      x_vertices,   &
-                      y_vertices,   &
-                      vertex_to_cell )
+  call fdef_elements ( grid_id,      &
+                       nbr_vertices, &
+                       nbr_cells,    &
+                       x_vertices,   &
+                       y_vertices,   &
+                       vertex_to_cell )
   
   result = grid_id == 1
 
@@ -52,6 +53,6 @@ program test_def_elements
 
   call stop_test
 
-  print *, ' def_elements returned grid_id ', grid_id
+  print *, ' fdef_elements returned grid_id ', grid_id
 
 end program test_def_elements

@@ -23,7 +23,7 @@ BIPERFTEST_OBJ  = bisection_search.o test_perf_bisection.o
 OVTEST_OBJ      = check_overlap.o test_overlap.o
 BSTEST_OBJ      = bucket_search.o cell_covers_pole.o bisection_search.o \
                   grid.o utils.o test_bucket_search.o
-DEFGRIDTEST_OBJ = interface.o test_def_grid.o
+DEFGRIDTEST_OBJ = interface.o def_grid.o test_def_grid.o
 DEFELEMTEST_OBJ = interface.o mo_interface.o def_elements.o test_def_elements.o
 DEFPOINTEST_OBJ = interface.o mo_interface.o def_points.o test_def_points.o
 PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
@@ -88,7 +88,7 @@ test_bisection.o test_perf_bisection.o test_overlap.o test_bucket_search.o \
 test_polecover.o bucket_search.o check_overlap.o find_overlapping_cells.o  \
 test_find_overlap.o : $(COUPHAM_HEADER)
 
-utils.h : utils.o
+# utils.h : utils.o
 #
 #-------------------------------------------------------------------------------
 # Fortran API Test programms
@@ -108,6 +108,9 @@ test_def_grid.o: test_def_grid.F90
 #-------------------------------------------------------------------------------
 # Fortran Subroutines
 #-------------------------------------------------------------------------------
+#
+def_grid.o: def_grid.f90 mo_interface.o
+	$(FC) $(FFLAGS) -c def_grid.f90
 #
 def_elements.o: def_elements.f90 mo_interface.o
 	$(FC) $(FFLAGS) -c def_elements.f90
