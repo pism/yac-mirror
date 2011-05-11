@@ -30,13 +30,11 @@ DEFGRIDTEST_OBJ = interface.o test_def_grid.o
 DEFELEMTEST_OBJ = interface.o mo_interface.o def_elements.o test_def_elements.o
 DEFPOINTEST_OBJ = interface.o mo_interface.o def_points.o test_def_points.o
 PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
-FOCTEST_OBJ     = find_overlapping_cells.o utils.o check_overlap.o test_find_overlap.o \
-		  utils.o grid.o test_bucket_search.o
-PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
-FOCTEST_OBJ     = find_overlapping_cells.o utils.o check_overlap.o grid.o \
+FOCTEST_OBJ     = find_overlapping_cells.o utils.o grid.o check_overlap.o \
                   test_find_overlap.o
+PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
 DPTEST_OBJ      = utils.o test_dep_list.o
-
+GRTEST_OBJ      = grid.o utils.o test_grid.o
 # general rules
 
 -include $(SRCS:%.c=%.P)
@@ -82,13 +80,8 @@ test_find_overlap.x: $(FOCTEST_OBJ)
 test_dep_list.x: $(DPTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
-# dependencies
-
-test_bisection.o test_perf_bisection.o test_overlap.o test_bucket_search.o \
-test_polecover.o bucket_search.o check_overlap.o find_overlapping_cells.o  \
-test_find_overlap.o : $(COUPHAM_HEADER)
-
-utils.h : utils.o
+test_grid.x: $(GRTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 #
 #-------------------------------------------------------------------------------
 # Fortran API Test programms

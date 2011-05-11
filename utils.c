@@ -15,6 +15,8 @@ void set_dependencies (struct dep_list * list, unsigned num_elements,
    list->num_elements         = num_elements;
    list->num_deps_per_element = num_deps_per_element;
    list->dependencies         = dependencies;
+
+   generate_prescan(list);
 }
 
 void generate_prescan (struct dep_list * list) {
