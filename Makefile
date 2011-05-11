@@ -15,6 +15,9 @@ LDFLAGS =
 default: all
 #
 SRCS = $(shell find -name "*.c")
+TESTS = $(patsubst %.c,%.x,$(shell ls test_*.c 2> /dev/null))
+TESTS += $(patsubst %.f90,%.x,$(shell ls test_*.f90 2> /dev/null))
+TESTS += $(patsubst %.F90,%.x,$(shell ls test_*.F90 2> /dev/null))
 # Objects
 UTILS_OBJ       = utils.o
 
@@ -27,13 +30,11 @@ DEFGRIDTEST_OBJ = interface.o def_grid.o test_def_grid.o
 DEFELEMTEST_OBJ = interface.o mo_interface.o def_elements.o test_def_elements.o
 DEFPOINTEST_OBJ = interface.o mo_interface.o def_points.o test_def_points.o
 PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
-FOCTEST_OBJ     = find_overlapping_cells.o utils.o check_overlap.o test_find_overlap.o \
-		  utils.o grid.o test_bucket_search.o
-PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
-FOCTEST_OBJ     = find_overlapping_cells.o utils.o check_overlap.o grid.o \
+FOCTEST_OBJ     = find_overlapping_cells.o utils.o grid.o check_overlap.o \
                   test_find_overlap.o
+PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
 DPTEST_OBJ      = utils.o test_dep_list.o
-
+GRTEST_OBJ      = grid.o utils.o test_grid.o
 # general rules
 
 -include $(SRCS:%.c=%.P)
@@ -47,10 +48,7 @@ DPTEST_OBJ      = utils.o test_dep_list.o
 
 # targets
 
-all: test_bisection.x test_overlap.x test_perf_bisection.x \
-     test_bucket_search.x test_polecover.x test_def_grid.x \
-     test_def_elements.x test_find_overlap.x test_def_points.x \
-     test_dep_list.x
+all: $(TESTS)
 
 test_bisection.x: $(BITEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
@@ -88,7 +86,10 @@ test_bisection.o test_perf_bisection.o test_overlap.o test_bucket_search.o \
 test_polecover.o bucket_search.o check_overlap.o find_overlapping_cells.o  \
 test_find_overlap.o : $(COUPHAM_HEADER)
 
-# utils.h : utils.o
+utils.h : utils.o
+
+test_grid.x: $(GRTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 #
 #-------------------------------------------------------------------------------
 # Fortran API Test programms

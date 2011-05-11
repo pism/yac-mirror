@@ -1,5 +1,6 @@
 #ifndef UTILS_H
 #define UTILS_H
+
 // dependency list
 struct dep_list {
    unsigned num_elements;
@@ -24,6 +25,7 @@ struct const_dep_list {
 void init_dep_list (struct dep_list * list); // initlizes a dependency list
 void set_dependencies (struct dep_list * list, unsigned num_elements,
                        unsigned * num_deps_per_element, unsigned * dependencies);
+unsigned const * get_dependencies_of_element (struct dep_list list, unsigned index);
 void generate_prescan (struct dep_list * list); // generates prescan if
                                                 // num_deps_per_element and dependencies
                                                 // are available

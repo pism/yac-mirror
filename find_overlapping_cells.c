@@ -12,50 +12,7 @@ void check_array_size(unsigned ** array, unsigned * curr_array_size, unsigned re
    }
 }
 
-void generate_cell_neigh_dep (void * const grid, enum grid_type type, 
-                              struct dep_list * cell_neigh_dep) {
-
-   unsigned total_num_neighs = 0;
-   unsigned i;
-
-   cell_neigh_dep->num_elements = get_num_grid_cells(grid, type);
-   cell_neigh_dep->num_deps_per_element = calloc (cell_neigh_dep->num_elements, 
-      sizeof (cell_neigh_dep->num_deps_per_element[0]));
-   cell_neigh_dep->dependencies = NULL;
-   cell_neigh_dep->prescan = malloc (cell_neigh_dep->num_elements *
-      sizeof (cell_neigh_dep->prescan[0]));
-
-   // generate num_deps_per_element and prescan
-   switch (type) {
-
-      case UNSTRUCT :
-
-
-      case REG2D :
-
-         for (i = 0; i < cell_neigh_dep->num_elements; ++i) {
-            cell_neigh_dep->num_deps_per_element[i] = 4;
-            cell_neigh_dep->prescan[i] = total_num_neighs;
-            total_num_neighs += 4;
-         }
-         break;
-   }
-
-   // set up neighbour dependencies
-   switch (type) {
-
-      case UNSTRUCT :
-
-         break;
-
-      case REG2D :
-
-         break;
-   }
-}
-
-void find_overlapping_cells (void * const src_grid, enum grid_type src_grid_type, 
-                             void * const tgt_grid, enum grid_type tgt_grid_type,
+void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_grid,
                              struct dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep) {
 
@@ -73,10 +30,8 @@ void find_overlapping_cells (void * const src_grid, enum grid_type src_grid_type
    unsigned * top_of_stack;
    unsigned curr_stack_size = 0;
 
-   struct dep_list tgt_cell_neigh_dep;
-
-   num_tgt_cells = get_num_grid_cells (tgt_grid, tgt_grid_type);
-   num_src_cells = get_num_grid_cells (src_grid, src_grid_type);
+   num_tgt_cells = get_num_grid_cells (tgt_grid);
+   num_src_cells = get_num_grid_cells (src_grid);
 
    // initialise src_to_tgt_dep
    src_to_tgt_dep->num_elements = num_src_cells;
@@ -92,12 +47,12 @@ void find_overlapping_cells (void * const src_grid, enum grid_type src_grid_type
    init_grid_cell (&tgt_grid_cell);
    init_grid_cell (&src_grid_cell);
 
-   generate_cell_neigh_dep(tgt_grid, tgt_grid_type, &tgt_cell_neigh_dep);
+   struct const_dep_list tgt_cell_neigh_dep = get_cell_neigh_dep_list(tgt_grid);
 
    // for all src cells
    for (src_index = 0; src_index < num_src_cells; ++src_index) {
 
-      get_grid_cell (src_grid, src_grid_type, src_index, &src_grid_cell);
+      get_grid_cell (src_grid, src_index, &src_grid_cell);
 
       //check whether the current stack can hold the inital number of tgt cells
       check_array_size (&stack, &curr_stack_size, 
@@ -116,7 +71,7 @@ void find_overlapping_cells (void * const src_grid, enum grid_type src_grid_type
          // pop top element of stack
          tgt_index = *(--top_of_stack);
 
-         get_grid_cell (tgt_grid, tgt_grid_type, tgt_index, &tgt_grid_cell);
+         get_grid_cell (tgt_grid, tgt_index, &tgt_grid_cell);
 
          // check overlap between src and tgt cell
          // TODO: this check needs to be revisited because it has problems at the
