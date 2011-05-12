@@ -50,21 +50,23 @@ FCALLSCSUB6 ( cdef_points, CDEF_POINTS, cdef_points, INT, INT, INT, DOUBLEV, DOU
         Definition of a set of elements
         -------------------------------
 
-     grid_id        - handle to the grid struct (returned from cdef_grid)
-     nbr_points     - number of points
-     nbr_cells      - number of cells
-     x_vertices     - array of vertex longitudes
-     y_vertices     - array of vertex latitudes
-     vertex_to_cell - connectivity of vertices belonging to cells
+     grid_id               - handle to the grid struct (returned from cdef_grid)
+     nbr_points            - number of points
+     nbr_cells             - number of cells
+     num_vertices_per_cell - array containing the number of vertices for each cell
+     x_vertices            - array of vertex longitudes
+     y_vertices            - array of vertex latitudes
+     vertex_to_cell        - connectivity of vertices belonging to cells
 */
      void cdef_elements ( int const grid_id,
 			  int const nbr_vertices,
 			  int const nbr_cells,
-			  double const *x_vertices,
-			  double const *y_vertices,
-			  double const *vertex_to_cell );
+                          int *num_vertices_per_cell,
+			  double *x_vertices,
+			  double *y_vertices,
+			  int *cell_to_vertex_dep );
 
-FCALLSCSUB6 ( cdef_elements, CDEF_ELEMENTS, cdef_elements, INT, INT, INT, DOUBLEV, DOUBLEV, INTVV )
+FCALLSCSUB7 ( cdef_elements, CDEF_ELEMENTS, cdef_elements, INT, INT, INT, INTV, DOUBLEV, DOUBLEV, INTVV )
 
 /* --------------------------------------------------------------------------------
 

@@ -26,9 +26,9 @@ BIPERFTEST_OBJ  = bisection_search.o test_perf_bisection.o
 OVTEST_OBJ      = check_overlap.o test_overlap.o
 BSTEST_OBJ      = bucket_search.o cell_covers_pole.o bisection_search.o \
                   grid.o utils.o test_bucket_search.o
-DEFGRIDTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_grid.o
-DEFELEMTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_elements.o
-DEFPOINTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_points.o
+DEFGRIDTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_grid.o utils.o grid.o
+DEFELEMTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_elements.o utils.o grid.o
+DEFPOINTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_points.o utils.o grid.o
 PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
 FOCTEST_OBJ     = find_overlapping_cells.o utils.o grid.o check_overlap.o \
                   test_find_overlap.o
@@ -118,7 +118,7 @@ mo_finterface.o: mo_finterface.f90
 # C User API and internal C interfaces
 #-------------------------------------------------------------------------------
 #
-interface.o: interface.c interface.h cfortran.h
+interface.o: interface.c interface.h cfortran.h grid.c utils.c
 	$(CC) $(CFLAGS) -c interface.c
 #
 #-------------------------------------------------------------------------------

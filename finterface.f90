@@ -94,23 +94,25 @@ end subroutine fdef_points_dble
 
 ! ------------------------- def_elements -------------------------------
 
-subroutine fdef_elements_real ( grid_id,         &
-                                nbr_vertices,    &
-                                nbr_cells,       &
-                                x_vertices_real, &
-                                y_vertices_real, &
-                                vertex_to_cell )
+subroutine fdef_elements_real ( grid_id,               &
+                                nbr_vertices,          &
+                                nbr_cells,             &
+                                nbr_vertices_per_cell, &
+                                x_vertices_real,       &
+                                y_vertices_real,       &
+                                cell_to_vertex )
 
   use mo_finterface, dummy => fdef_elements_real
 
   integer, intent(in) :: grid_id
   integer, intent(in) :: nbr_vertices
   integer, intent(in) :: nbr_cells
+  integer, intent(in) :: nbr_vertices_per_cell(nbr_cells)
 
   real, intent(in)    :: x_vertices_real(nbr_vertices)
   real, intent(in)    :: y_vertices_real(nbr_vertices)
 
-  integer, intent(in) :: vertex_to_cell(nbr_cells,nbr_vertices)
+  integer, intent(in) :: cell_to_vertex(nbr_cells,nbr_vertices)
 
   double precision    ::  x_vertices(nbr_vertices)
   double precision    ::  y_vertices(nbr_vertices)
@@ -118,39 +120,43 @@ subroutine fdef_elements_real ( grid_id,         &
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
-  call cdef_elements  ( grid_id,      &
-                        nbr_vertices, &
-                        nbr_cells,    &
-                        x_vertices,   &
-                        y_vertices,   &
-                        vertex_to_cell )  
+  call cdef_elements  ( grid_id,               &
+                        nbr_vertices,          &
+                        nbr_cells,             &
+                        nbr_vertices_per_cell, &
+                        x_vertices,            &
+                        y_vertices,            &
+                        cell_to_vertex )  
 
 end subroutine fdef_elements_real
 
-subroutine fdef_elements_dble ( grid_id,      &
-                                nbr_vertices, &
-                                nbr_cells,    &
-                                x_vertices,   &
-                                y_vertices,   &
-                                vertex_to_cell )
+subroutine fdef_elements_dble ( grid_id,               &
+                                nbr_vertices,          &
+                                nbr_cells,             &
+                                nbr_vertices_per_cell, &
+                                x_vertices,            &
+                                y_vertices,            &
+                                cell_to_vertex )
 
   use mo_finterface, dummy => fdef_elements_dble
 
   integer, intent(in)          :: grid_id
   integer, intent(in)          :: nbr_vertices
   integer, intent(in)          :: nbr_cells
+  integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells)
 
   double precision, intent(in) :: x_vertices(nbr_vertices)
   double precision, intent(in) :: y_vertices(nbr_vertices)
 
-  integer, intent(in)          :: vertex_to_cell(nbr_cells,nbr_vertices)
+  integer, intent(in)          :: cell_to_vertex(nbr_cells,nbr_vertices)
 
-  call cdef_elements  ( grid_id,      &
-                        nbr_vertices, &
-                        nbr_cells,    &
-                        x_vertices,   &
-                        y_vertices,   &
-                        vertex_to_cell )  
+  call cdef_elements  ( grid_id,               &
+                        nbr_vertices,          &
+                        nbr_cells,             &
+                        nbr_vertices_per_cell, &
+                        x_vertices,            &
+                        y_vertices,            &
+                        cell_to_vertex )  
 
 end subroutine fdef_elements_dble
 
