@@ -9,6 +9,11 @@ void init_grid_cell(struct grid_cell * cell) {
    cell->num_corners = 0;
 }
 
+void init_grid(struct grid * grid) {
+
+   init_dep_list(&grid->cell_to_neigh);
+}
+
 void init_reg2d_grid(struct grid * grid, double * coordinates_x, 
                      double * coordinates_y, unsigned const num_cells[2],
                      unsigned const cyclic[2]) {
@@ -18,12 +23,12 @@ void init_reg2d_grid(struct grid * grid, double * coordinates_x,
 
    grid->type = REG2D;
 
-   init_dep_list(&grid->cell_to_neigh);
-
    grid->type_dep_data.reg2d.num_cells[0] = num_cells[0];
    grid->type_dep_data.reg2d.num_cells[1] = num_cells[1];
    grid->type_dep_data.reg2d.cyclic[0] = cyclic[0];
    grid->type_dep_data.reg2d.cyclic[1] = cyclic[1];
+
+   init_grid(grid);
 }
 
 void init_unstruct_grid(struct grid * grid, double * coordinates_x, 
@@ -35,10 +40,10 @@ void init_unstruct_grid(struct grid * grid, double * coordinates_x,
 
    grid->type = UNSTRUCT;
 
-   init_dep_list(&grid->cell_to_neigh);
-
    grid->type_dep_data.unstruct.cell_to_vertex = cell_to_vertex;
    grid->type_dep_data.unstruct.num_vertices = num_vertices;
+
+   init_grid(grid);
 }
 
 void get_grid_cell (struct grid const grid, unsigned cell_index,
