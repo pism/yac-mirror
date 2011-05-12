@@ -27,6 +27,6 @@ void do_search (struct grid const grid_data, unsigned const search_id,
 unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon, 
                                                  double * const corners_lat);
 
-void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_grid,
+void find_overlapping_cells (struct grid src_grid, struct grid tgt_grid,
                              struct dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep);

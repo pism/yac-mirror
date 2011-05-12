@@ -12,7 +12,7 @@ void check_array_size(unsigned ** array, unsigned * curr_array_size, unsigned re
    }
 }
 
-void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_grid,
+void find_overlapping_cells (struct grid src_grid, struct grid tgt_grid,
                              struct dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep) {
 
@@ -45,7 +45,7 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
    init_grid_cell (&tgt_grid_cell);
    init_grid_cell (&src_grid_cell);
 
-   struct const_dep_list tgt_cell_neigh_dep = get_cell_neigh_dep_list(tgt_grid);
+   struct const_dep_list tgt_cell_neigh_dep = get_cell_neigh_dep_list(&tgt_grid);
 
    // for all src cells
    for (src_index = 0; src_index < num_src_cells; ++src_index) {
@@ -60,7 +60,9 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
       {
          unsigned const * initial_src_deps = 
             get_dependencies_of_element(initial_src_to_tgt_dep, src_index);
+
          for (i = 0; i < initial_src_to_tgt_dep.num_deps_per_element[src_index]; ++i) {
+
             *top_of_stack = initial_src_deps[i];
             ++top_of_stack;
          }
@@ -80,10 +82,13 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
          //       unstructured grids into accout
          if (check_overlap_cells(src_grid_cell, tgt_grid_cell)) {
 
+            //check whether the current dependency list can hold another dependency
             check_array_size (&src_tgt_dependencies, &curr_dependency_size,
                               num_total_deps+1);
 
+            // set dependency
             src_tgt_dependencies[num_total_deps++] = tgt_index;
+            //increase the count of dependencies for the current source cell
             ++(num_tgt_per_src_cell[src_index]);
 
             // check size of stack
