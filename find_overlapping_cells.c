@@ -13,7 +13,7 @@ void check_array_size(unsigned ** array, unsigned * curr_array_size, unsigned re
 }
 
 void find_overlapping_cells (struct grid src_grid, struct grid tgt_grid,
-                             struct dep_list initial_src_to_tgt_dep, 
+                             struct const_dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep) {
 
    unsigned i;

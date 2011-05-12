@@ -178,7 +178,8 @@ void generate_cell_neigh_dep (struct grid * grid) {
             // fill cell neigh matrix and count the number of neighbours per cell
             for (i = 0; i < vertex_to_cell.num_elements; ++i) {
 
-               curr_vertex_to_cell = get_dependencies_of_element(vertex_to_cell, i);
+               curr_vertex_to_cell = get_dependencies_of_element(
+                  *(struct const_dep_list*)&vertex_to_cell, i);
 
                for (j = 0; j < vertex_to_cell.num_deps_per_element[i]; ++j) {
 

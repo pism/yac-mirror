@@ -28,7 +28,8 @@ int main (void) {
                     &inital_dependencies);
 
    find_overlapping_cells(reg_src_grid, reg_tgt_grid,
-                          inital_src_to_tgt, &src_to_tgt);
+                          *(struct const_dep_list *)&inital_src_to_tgt,
+                          &src_to_tgt);
 
    return EXIT_SUCCESS;
 }

@@ -99,7 +99,7 @@ void invert_dep_list(struct const_dep_list dep, struct dep_list * inv_dep) {
    free (curr_num_deps_per_element);
 }
 
-unsigned const * get_dependencies_of_element (struct dep_list list, unsigned index) {
+unsigned const * get_dependencies_of_element (struct const_dep_list list, unsigned index) {
 
    return list.dependencies + list.prescan[index];
 }
