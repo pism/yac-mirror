@@ -26,11 +26,14 @@ void find_overlapping_cells (struct grid src_grid, struct grid tgt_grid,
    unsigned curr_dependency_size;
 
    unsigned * stack = NULL;
-   unsigned * top_of_stack;
+   unsigned num_elements_on_stack;
    unsigned curr_stack_size = 0;
+   unsigned const * curr_tgt_neighs;
 
    unsigned * num_tgt_per_src_cell;
    unsigned * src_tgt_dependencies;
+
+   unsigned * tgts_already_touched;
 
    num_tgt_cells = get_num_grid_cells (tgt_grid);
    num_src_cells = get_num_grid_cells (src_grid);
@@ -39,6 +42,8 @@ void find_overlapping_cells (struct grid src_grid, struct grid tgt_grid,
    num_tgt_per_src_cell = calloc (num_src_cells, sizeof (num_tgt_per_src_cell[0]));
    curr_dependency_size = 0;
    src_tgt_dependencies = NULL;
+
+   tgts_already_touched = calloc (num_tgt_cells, sizeof (tgts_already_touched[0]));
 
    num_total_deps = 0;
 
@@ -56,23 +61,23 @@ void find_overlapping_cells (struct grid src_grid, struct grid tgt_grid,
       check_array_size (&stack, &curr_stack_size,
                         initial_src_to_tgt_dep.num_deps_per_element[src_index]);
       // add inital results to stack
-      top_of_stack = stack;
+      num_elements_on_stack = 0;
       {
          unsigned const * initial_src_deps = 
             get_dependencies_of_element(initial_src_to_tgt_dep, src_index);
 
          for (i = 0; i < initial_src_to_tgt_dep.num_deps_per_element[src_index]; ++i) {
 
-            *top_of_stack = initial_src_deps[i];
-            ++top_of_stack;
+            stack[num_elements_on_stack++] = initial_src_deps[i];
+            tgts_already_touched[initial_src_deps[i]] = src_index + 1;
          }
       }
 
       // while there are still elements on the stack
-      while (top_of_stack != stack) {
+      while (num_elements_on_stack > 0) {
 
          // pop top element of stack
-         tgt_index = *(--top_of_stack);
+         tgt_index = stack[--num_elements_on_stack];
 
          get_grid_cell (tgt_grid, tgt_index, &tgt_grid_cell);
 
@@ -92,13 +97,21 @@ void find_overlapping_cells (struct grid src_grid, struct grid tgt_grid,
             ++(num_tgt_per_src_cell[src_index]);
 
             // check size of stack
+            check_array_size(&stack, &curr_stack_size, curr_stack_size + 
+                             tgt_cell_neigh_dep.num_deps_per_element[tgt_index]);
             // add neighbours to stack
-         }
-      }
-   }
+            curr_tgt_neighs = get_dependencies_of_element(tgt_cell_neigh_dep, tgt_index);
+            for (i = 0; i < tgt_cell_neigh_dep.num_deps_per_element[tgt_index]; ++i) {
 
-   // compute prescan
-   
+               if (tgts_already_touched[curr_tgt_neighs[i]] != src_index + 1) {
+                  stack[num_elements_on_stack++] = curr_tgt_neighs[i];
+                  tgts_already_touched[curr_tgt_neighs[i]] = src_index + 1;
+               }
+            }
+         } // if (check_overlap_cells(src_grid_cell, tgt_grid_cell))
+      } // while (num_elements_on_stack > 0)
+   } // for (src_index = 0; src_index < num_src_cells; ++src_index)
+
    src_tgt_dependencies = realloc (src_tgt_dependencies,
       num_total_deps * sizeof (src_tgt_dependencies[0]));
 
@@ -106,5 +119,6 @@ void find_overlapping_cells (struct grid src_grid, struct grid tgt_grid,
    set_dependencies(src_to_tgt_dep, num_src_cells, num_tgt_per_src_cell,
                     src_tgt_dependencies);
 
-   free (stack);
+   free(stack);
+   free(tgts_already_touched);
 }
