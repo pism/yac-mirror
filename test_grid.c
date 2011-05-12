@@ -87,7 +87,7 @@ void test_grid_cell_neigh_dep_3x3_0x0 (struct grid grid, char * grid_name) {
 
       num_matching_neighs = 0;
 
-      curr_neighs = get_dependencies_of_element(*((struct dep_list*)&cell_neigh_dep),i);
+      curr_neighs = get_dependencies_of_element(cell_neigh_dep,i);
 
       for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
          for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
