@@ -56,6 +56,6 @@ unsigned get_num_grid_cells (struct grid const grid); // returns the total numbe
                                                       // grid cells in the given  grid
 unsigned get_num_grid_corners (struct grid const grid); // returns the total number of
                                                         // corners in the grid
-struct const_dep_list get_cell_neigh_dep_list(struct grid const grid);
+struct const_dep_list get_cell_neigh_dep_list(struct grid * grid);
                                               // returns a cell to neighbours dependency
                                               // list

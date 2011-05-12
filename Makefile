@@ -80,14 +80,6 @@ test_find_overlap.x: $(FOCTEST_OBJ)
 test_dep_list.x: $(DPTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
-# dependencies
-
-test_bisection.o test_perf_bisection.o test_overlap.o test_bucket_search.o \
-test_polecover.o bucket_search.o check_overlap.o find_overlapping_cells.o  \
-test_find_overlap.o : $(COUPHAM_HEADER)
-
-utils.h : utils.o
-
 test_grid.x: $(GRTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 #

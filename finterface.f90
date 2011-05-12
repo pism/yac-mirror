@@ -201,7 +201,7 @@ subroutine fdef_point_imask ( grid_id,     &
 
   integer, intent(in)  :: grid_id
   integer, intent(in)  :: nbr_points
-  logical, intent(in)  :: point_imask(nbr_points)
+  integer, intent(in)  :: point_imask(nbr_points)
   integer, intent(out) :: mask_id
 
   call cdef_point_mask ( grid_id,     &
@@ -252,7 +252,7 @@ subroutine fdef_cell_imask ( grid_id,    &
 
   integer, intent(in)  :: grid_id
   integer, intent(in)  :: nbr_cells
-  logical, intent(in)  :: cell_imask(nbr_cells)
+  integer, intent(in)  :: cell_imask(nbr_cells)
   integer, intent(out) :: mask_id
 
   call cdef_cell_mask ( grid_id,     &
