@@ -14,6 +14,8 @@ int main (void) {
    struct grid grid_data_a, grid_data_b;
    struct dep_list cell_to_vertex_a, cell_to_vertex_b;
 
+   unsigned i, j, k;
+
    unsigned search_id;
    struct dep_list deps;
 
@@ -27,12 +29,10 @@ int main (void) {
    init_dep_list(&cell_to_vertex_b);
    set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
 
-   init_unstruct_grid(&grid_data_a, vertex_coordinates_x[1], vertex_coordinates_y[1], 
+   init_unstruct_grid(&grid_data_b, vertex_coordinates_x[1], vertex_coordinates_y[1], 
                       9, cell_to_vertex_b);
 
    search_id = search_init(grid_data_a);
-
-   init_dep_list(&deps);
 
    do_search(grid_data_b, search_id, &deps);
 
@@ -40,6 +40,39 @@ int main (void) {
    if (deps.num_elements == 0 || deps.num_deps_per_element == NULL || 
        deps.dependencies == NULL)
       puts("do_search returned no result\n");
+
+   if (deps.num_elements != 4)
+      puts("wrong number of elements in deps");
+
+   {
+      unsigned ref_num_deps_per_element[4] = {4,2,2,1};
+
+      for (i = 0; i < 4; ++i)
+         if (deps.num_deps_per_element[i] != ref_num_deps_per_element[i])
+            puts("wrong number of matching cells in deps.num_deps_per_element[i]");
+   }
+   {
+      unsigned ref_dependencies[4][4] = {{0,1,2,3}, {1,3,-1,-1},
+                                       {2,3,-1,-1}, {3,-1,-1,-1}};
+      unsigned curr_num_deps;
+      unsigned const * curr_deps;
+
+      for (i = 0; i < 4; ++i) {
+
+         curr_num_deps = 0;
+         curr_deps = get_dependencies_of_element(*(struct const_dep_list*)&deps, i);
+
+         for (j = 0; j < deps.num_deps_per_element[i]; ++j) {
+            for (k = 0; k < deps.num_deps_per_element[i]; ++k) {
+
+               if (curr_deps[j] == ref_dependencies[i][k]) ++curr_num_deps;
+            }
+         }
+
+         if (curr_num_deps != deps.num_deps_per_element[i])
+            puts("wrong dependencies in deps");
+      }
+   }
 
    return (EXIT_SUCCESS);
 }

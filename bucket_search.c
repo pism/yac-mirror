@@ -3,6 +3,7 @@
 
 static struct {
    struct grid bucket_grid;
+   struct grid grid_data;
    struct dep_list bucket_to_cell;
 } * search_structures = NULL;
 
@@ -45,90 +46,239 @@ void init_buckets(unsigned search_id, double grid_extent[2][2]) {
    init_dep_list(&search_structures[search_id].bucket_to_cell);
 }
 
+void search_on_bucket_grid (struct grid const grid_data, unsigned const search_id, 
+                            struct dep_list * cell_to_bucket) {
+
+   //------------------------------------------------------------------
+   // search for the grid cells on the bucket grid
+   //------------------------------------------------------------------
+   // because of the poperties of the bucket grid this search is being
+   // optimised by usage of the function bisection_search
+   //------------------------------------------------------------------
+
+   unsigned num_x_coords, num_y_coords;
+   int * found_x, * position_x, * found_y, * position_y;
+
+   num_x_coords = get_size_x_coords(grid_data);
+   num_y_coords = get_size_y_coords(grid_data);
+
+   found_x    = malloc (num_x_coords * sizeof(*found_x));
+   found_y    = malloc (num_y_coords * sizeof(*found_y));
+   position_x = malloc (num_x_coords * sizeof(*position_x));
+   position_y = malloc (num_y_coords * sizeof(*position_y));
+
+   bisection_search(grid_data.coordinates_x, num_x_coords, 
+            search_structures[search_id].bucket_grid.coordinates_x, 
+            search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[0]+1, 
+            position_x, found_x);
+
+   bisection_search(grid_data.coordinates_y, num_y_coords, 
+            search_structures[search_id].bucket_grid.coordinates_y, 
+            search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[1]+1, 
+            position_y, found_y);
+
+   //----------------------------------------------
+   // generate inital cell->bucket dependency list
+   //----------------------------------------------
+
+   unsigned curr_cell_x_corner, curr_cell_y_corner;
+   unsigned num_cells;
+   unsigned * cell_to_bucket_dependencies;
+   unsigned * num_buckets_per_cell;
+   struct dep_list initial_cell_to_bucket;
+
+   unsigned i;
+
+   num_cells = get_num_grid_cells(grid_data);
+   cell_to_bucket_dependencies = malloc (num_cells * 
+                                         sizeof (cell_to_bucket_dependencies[0]));
+   num_buckets_per_cell = malloc (num_cells * sizeof (num_buckets_per_cell[0]));
+   // for all cells
+   for (i = 0; i < num_cells; ++i) {
+
+      if (get_num_cell_corners(grid_data, i) == 0) continue;
+
+      curr_cell_x_corner = get_cell_x_coords(grid_data, i)[0];
+      curr_cell_y_corner = get_cell_y_coords(grid_data, i)[0];
+
+      //TODO: introduce proper error handling
+      if (!found_x[curr_cell_x_corner] || !found_y[curr_cell_y_corner]) return; 
+
+      cell_to_bucket_dependencies[i] = (unsigned)position_x[curr_cell_x_corner] +
+         (unsigned)position_y[curr_cell_y_corner] *
+         search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[1];
+
+      num_buckets_per_cell[i] = 1;
+   }
+
+   init_dep_list(&initial_cell_to_bucket);
+   set_dependencies(&initial_cell_to_bucket, num_cells, num_buckets_per_cell,
+                    cell_to_bucket_dependencies);
+
+   //----------------------------------------------
+   // generate cell->bucket dependency list
+   //----------------------------------------------
+
+   init_dep_list(cell_to_bucket);
+   find_overlapping_cells (grid_data, search_structures[search_id].bucket_grid,
+                           *(struct const_dep_list*)&initial_cell_to_bucket, 
+                           cell_to_bucket);
+   //-------------
+   // free memory
+   //-------------
+
+   free_dep_list(&initial_cell_to_bucket);
+   free(found_x); free(found_y); free(position_x); free(position_y);
+}
+
 // this routine initialises the search structure for the given grid and
 // returns a handle to it
 // in case of an error it return -1
 unsigned search_init (struct grid grid_data) {
 
    double grid_extent[2][2];
-   struct grid_cell cell;
-
-   unsigned const X = 0, Y = 1;
-   unsigned i;
-
-
    unsigned search_id;
-   unsigned num_vertices;
-   int * found_x, * position_x, * found_y, * position_y;
 
-   num_vertices = get_num_grid_corners(grid_data);
-   if (num_vertices == 0)
+   if (get_num_grid_corners(grid_data) == 0)
       return -1;
 
-   found_x = malloc (num_vertices * sizeof(*found_x));
-   found_y = malloc (num_vertices * sizeof(*found_y));
-   position_x = malloc (num_vertices * sizeof(*position_x));
-   position_y = malloc (num_vertices * sizeof(*position_y));
+   //-----------------------------------
+   // initial the search data structure
+   //-----------------------------------
 
-   // determine the extent of the provided grid data
-   grid_extent[X][0] = grid_extent[X][1] = grid_data.coordinates_x[0];
-   grid_extent[Y][0] = grid_extent[Y][1] = grid_data.coordinates_y[0];
-
-   for (i = 1; i < num_vertices; ++i) {
-
-      if (grid_extent[X][0] > grid_data.coordinates_x[i])
-            grid_extent[X][0] = grid_data.coordinates_x[i];
-      if (grid_extent[X][1] < grid_data.coordinates_x[i])
-            grid_extent[X][1] = grid_data.coordinates_x[i];
-      if (grid_extent[Y][0] > grid_data.coordinates_y[i])
-            grid_extent[Y][0] = grid_data.coordinates_y[i];
-      if (grid_extent[Y][1] < grid_data.coordinates_y[i])
-            grid_extent[Y][1] = grid_data.coordinates_y[i];
-   }
-
-   init_grid_cell(&cell);
-
-   // test whether the grid data includes the pole
-   for (i = 0; i < get_num_grid_cells(grid_data); ++i) {
-        
-      // get the current cell
-      get_grid_cell(grid_data, i, &cell);
-
-      // check the cell
-      if (cell_covers_pole(cell.num_corners, cell.coordinates_x, cell.coordinates_y)) {
-
-         if (cell.coordinates_y[0] > 0)
-            grid_extent[Y][1] = 90.0;
-         else
-            grid_extent[Y][0] = -90.0;
-      }
-   } // i
+   get_2d_grid_extent(grid_data, grid_extent);
 
    search_id = get_new_search_handle();
 
+   search_structures[search_id].grid_data = grid_data;
+
    init_buckets (search_id, grid_extent);
 
-   bisection_search(grid_data.coordinates_x, num_vertices, 
-            search_structures[search_id].bucket_grid.coordinates_x, 
-            search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[0]+1, 
-            position_x, found_x);
+   //----------------------------------------------
+   // generate cell->bucket dependency list
+   //----------------------------------------------
 
-   bisection_search(grid_data.coordinates_y, num_vertices, 
-            search_structures[search_id].bucket_grid.coordinates_y, 
-            search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[1]+1, 
-            position_y, found_y);
+   struct dep_list cell_to_bucket;
 
-   // generate inital bucket->cell dependency list
+   search_on_bucket_grid (grid_data, search_id, &cell_to_bucket);
 
+   //----------------------------------------------
    // generate bucket->cell dependency list
+   //----------------------------------------------
 
-   free(found_x); free(found_y); free(position_x); free(position_y);
+   invert_dep_list(*(struct const_dep_list*)&cell_to_bucket,
+                   &search_structures[search_id].bucket_to_cell);
+
+   //-------------
+   // free memory
+   //-------------
+   
+   free_dep_list(&cell_to_bucket);
 
    return 0;
+}
+
+static void check_array_size(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
+
+   unsigned const array_inc_size = 1024 / sizeof(array[0]);
+
+   if (requested_size > *curr_array_size) {
+
+      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
+      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
+   }
 }
 
 // this routine search the given grid data in the data associated with the search
 // handle and returns a list of dependencies between the grids
 void do_search (struct grid const grid_data, unsigned const search_id, 
                 struct dep_list * deps) {
+
+   //--------------------------------
+   // find grid cells on bucket grid
+   //--------------------------------
+
+   struct dep_list tgt_to_bucket;
+
+   search_on_bucket_grid (grid_data, search_id, &tgt_to_bucket);
+
+   //----------------------------------------------------------
+   // use inital cell-to-bucket-results to fill initial result
+   // for src to tgt grid dependencies
+   //----------------------------------------------------------
+
+   struct dep_list initial_tgt_to_src;
+   unsigned * initial_num_srcs_per_tgt;
+   unsigned * initial_tgt_to_src_dependencies;
+   unsigned curr_size_tgt_to_src_dependencies;
+   unsigned num_total_initial_tgt_to_src_deps;
+   unsigned * src_cell_mask; // array that helps double entries of the same tgt-to-src
+                             // dependency in initial_tgt_to_src_dependencies
+   unsigned const * curr_buckets;
+   unsigned curr_bucket;
+   unsigned const * curr_src_cells;
+   unsigned num_tgt_grid_cells;
+   unsigned num_src_grid_cells;
+
+   unsigned i, j, k;
+
+   num_tgt_grid_cells = get_num_grid_cells(grid_data);
+   initial_num_srcs_per_tgt = calloc(num_tgt_grid_cells, sizeof(initial_num_srcs_per_tgt[0]));
+   num_src_grid_cells = get_num_grid_cells(search_structures[search_id].grid_data);
+   src_cell_mask = calloc(num_src_grid_cells, sizeof(src_cell_mask[0]));
+
+   num_total_initial_tgt_to_src_deps = 0;
+   curr_size_tgt_to_src_dependencies = 0;
+   initial_tgt_to_src_dependencies = NULL;
+
+   // for all target grid cells
+   for (i = 0; i < num_tgt_grid_cells; ++i) {
+
+      curr_buckets = get_dependencies_of_element(*(struct const_dep_list*)&tgt_to_bucket, i);
+
+      // for all matching bucket grid cells of the current tgt grid cell
+      for (j = 0; j < tgt_to_bucket.num_deps_per_element[i]; ++j) {
+
+         curr_bucket = curr_buckets[j];
+         curr_src_cells = get_dependencies_of_element(
+            *(struct const_dep_list*)&(search_structures[search_id].bucket_to_cell),
+            curr_bucket);
+
+         // for all src grid cells that overlap with the current bucket cell
+         for (k = 0; k < search_structures[search_id].bucket_to_cell.num_deps_per_element[curr_bucket]; ++k) {
+
+            // check for double src entries
+            if (src_cell_mask[curr_src_cells[k]] != i + 1) {
+
+               check_array_size(&initial_tgt_to_src_dependencies,
+                                &curr_size_tgt_to_src_dependencies,
+                                num_total_initial_tgt_to_src_deps+1);
+               initial_tgt_to_src_dependencies[num_total_initial_tgt_to_src_deps++] =
+                  curr_src_cells[k];
+               initial_num_srcs_per_tgt[i]++;
+               src_cell_mask[curr_src_cells[k]] = i + 1;
+            }
+         } // (k = 0; k < search_structures[search_id].bucket_to_cell.num_deps_per_element[curr_bucket], ++k)
+      } // (j = 0; j < tgt_to_bucket.num_deps_per_element[i]; ++j)
+   } // (i = 0; i < num_tgt_grid_cells; ++i)
+
+   init_dep_list(&initial_tgt_to_src);
+   set_dependencies(&initial_tgt_to_src, num_tgt_grid_cells, initial_num_srcs_per_tgt,
+                    initial_tgt_to_src_dependencies);
+
+   //----------------------------------------------
+   // generate actual src to tgt grid dependencies
+   //----------------------------------------------
+
+   find_overlapping_cells(grid_data, search_structures[search_id].grid_data,
+                          *(struct const_dep_list*)&initial_tgt_to_src,
+                          deps);
+   //-------------
+   // free memory
+   //-------------
+
+   free(src_cell_mask);
+
+   free_dep_list(&tgt_to_bucket);
+   free_dep_list(&initial_tgt_to_src);
 }

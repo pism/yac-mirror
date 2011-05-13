@@ -1,7 +1,7 @@
 #include "coupham.h"
 #include <stdlib.h>
 
-void check_array_size(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
+static void check_array_size(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
 
    unsigned const array_inc_size = 1024 / sizeof(array[0]);
 
