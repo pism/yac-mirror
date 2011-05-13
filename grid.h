@@ -79,3 +79,6 @@ struct const_dep_list get_cell_neigh_dep_list(struct grid * grid);
 
 void free_grid_cell(struct grid_cell * cell); // frees the memory allocated within the
                                               // given cell
+
+unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon, 
+                                                 double * const corners_lat);

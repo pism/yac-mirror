@@ -24,15 +24,14 @@ UTILS_OBJ       = utils.o
 BITEST_OBJ      = bisection_search.o test_bisection.o
 BIPERFTEST_OBJ  = bisection_search.o test_perf_bisection.o
 OVTEST_OBJ      = check_overlap.o test_overlap.o
-BSTEST_OBJ      = bucket_search.o cell_covers_pole.o bisection_search.o \
-                  grid.o utils.o test_bucket_search.o
+BSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
+                  find_overlapping_cells.o check_overlap.o test_bucket_search.o
 DEFGRIDTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_grid.o utils.o grid.o
 DEFELEMTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_elements.o utils.o grid.o
 DEFPOINTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_points.o utils.o grid.o
-PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
+PCTEST_OBJ      = grid.o utils.o test_polecover.o
 FOCTEST_OBJ     = find_overlapping_cells.o utils.o grid.o check_overlap.o \
                   test_find_overlap.o
-PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
 DPTEST_OBJ      = utils.o test_dep_list.o
 GRTEST_OBJ      = grid.o utils.o test_grid.o
 # general rules
