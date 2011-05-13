@@ -91,7 +91,8 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
       }
       case UNSTRUCT:
       {
-         unsigned i, * curr_vertex;
+         unsigned i;
+         unsigned const * curr_vertex;
 
          curr_vertex = get_dependencies_of_element (
             *(struct const_dep_list*)&(grid.type_dep_data.unstruct.cell_to_vertex),
