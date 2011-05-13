@@ -4,9 +4,9 @@
 #include "grid.h"
 
      void cdef_grid ( int const comp_id,
-		      int const ndim,
-		      int * grid_shape,
-		      int * grid_id ) {
+                      int const ndim,
+                      int * grid_shape,
+                      int * grid_id ) {
 
        struct grid * grid;
 
@@ -20,11 +20,11 @@
 /* -------------------------------------------------------------------------------- */
 
      void cdef_points  ( int const grid_id,
-		  	 int const nbr_points,
-			 int const nbr_cells,
-			 double const *x_points,
-			 double const *y_points,
-			 int *point_id ) {
+                         int const nbr_points,
+                         int const nbr_cells,
+                         double const *x_points,
+                         double const *y_points,
+                         int *point_id ) {
 
        *point_id = 1;
        return;
@@ -33,12 +33,12 @@
 /* -------------------------------------------------------------------------------- */
 
      void cdef_elements ( int const grid_id,
-			  int const nbr_vertices,
-			  int const nbr_cells,
+                          int const nbr_vertices,
+                          int const nbr_cells,
                           int *num_vertices_per_cell,
-			  double *x_vertices,
-			  double *y_vertices,
-			  int *cell_to_vertex_in ) {
+                          double *x_vertices,
+                          double *y_vertices,
+                          int *cell_to_vertex_in ) {
 
        unsigned int *nbr_vertices_per_cell;
        unsigned int *cell_to_vertex_dep;
@@ -49,13 +49,13 @@
        /*  This causes compiler warnings. How do we get from signed to
            unsigned int as this is what set_dependencies requires? */
 
-       nbr_vertices_per_cell = num_vertices_per_cell;
-       cell_to_vertex_dep = &cell_to_vertex_in;
+       nbr_vertices_per_cell = (unsigned *)num_vertices_per_cell;
+       cell_to_vertex_dep = (unsigned *)cell_to_vertex_in;
 
        init_dep_list ( &cell_to_vertex );
 
        set_dependencies ( &cell_to_vertex,
-			  nbr_cells,
+                          nbr_cells,
                           nbr_vertices_per_cell,
                           cell_to_vertex_dep );
 
