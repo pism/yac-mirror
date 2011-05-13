@@ -12,12 +12,20 @@ void test_grid (struct grid grid, char * grid_name) {
    double ref_cell_coords_y[4][4] = {{0,0,1,1},{0,0,1,1},{1,1,2,2},{1,1,2,2}};
 
    unsigned i, j;
+   double ref_grid_extent[2][2] = {{0,2},{0,2}};
+   double grid_extent[2][2];
 
    printf("testing grid: %s\n", grid_name);
 
    if (get_num_grid_corners(grid) != 9) puts("error in get_num_grid_corners");
    if (get_num_grid_cells(grid) != 4) puts("error in get_num_grid_cells");
 
+   get_2d_grid_extent(grid, grid_extent);
+   for (i = 0; i < 4; ++i) {
+      if (ref_grid_extent[i>>1][i&1] != grid_extent[i>>1][i&1])
+         puts("error in get_2d_grid_extent");
+   }
+   
    init_grid_cell(&cell);
    ref_cell.num_corners = 4;
    for (i = 0; i < 4; ++i) {

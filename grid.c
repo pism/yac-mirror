@@ -9,6 +9,14 @@ void init_grid_cell(struct grid_cell * cell) {
    cell->num_corners = 0;
 }
 
+void free_grid_cell(struct grid_cell * cell) {
+
+   if (cell->coordinates_x != NULL) free(cell->coordinates_x);
+   if (cell->coordinates_y != NULL) free(cell->coordinates_y);
+
+   init_grid_cell(cell);
+}
+
 void init_grid(struct grid * grid) {
 
    init_dep_list(&grid->cell_to_neigh);
@@ -51,19 +59,7 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
 
    unsigned num_corners;
 
-   // get the number of corners per cell for the current cell index
-   switch (grid.type) {
-      case REG2D:
-
-         num_corners = 4;
-         break;
-      case UNSTRUCT:
-
-         num_corners = grid.type_dep_data.unstruct.cell_to_vertex.num_deps_per_element[cell_index];
-         break;
-      default:
-         break;
-   }
+   num_corners = get_num_cell_corners(grid, cell_index);
 
    // if the memory for the coordintes needs to be reallocated
    if (num_corners != cell->num_corners) {
@@ -78,8 +74,8 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
       {
          unsigned x_index, y_index;
 
-         x_index = cell_index % grid.type_dep_data.reg2d.num_cells[1];
          y_index = cell_index / grid.type_dep_data.reg2d.num_cells[1];
+         x_index = cell_index - y_index * grid.type_dep_data.reg2d.num_cells[1];
 
          cell->coordinates_x[0] = grid.coordinates_x[x_index];
          cell->coordinates_x[1] = grid.coordinates_x[x_index+1];
@@ -95,25 +91,97 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
       case UNSTRUCT:
       {
          unsigned i, * curr_vertex;
-         struct dep_list const * cell_to_vertex;
 
-         cell_to_vertex = &(grid.type_dep_data.unstruct.cell_to_vertex);
-
-         // TODO: it needs to be ensured that prescan is always available
-
-         curr_vertex = grid.type_dep_data.unstruct.cell_to_vertex.dependencies +
-            grid.type_dep_data.unstruct.cell_to_vertex.prescan[cell_index];
+         curr_vertex = get_dependencies_of_element (
+            *(struct const_dep_list*)&(grid.type_dep_data.unstruct.cell_to_vertex),
+            cell_index);
 
          for (i = 0; i < cell->num_corners; ++i) {
 
-            cell->coordinates_x[i] = grid.coordinates_x[*curr_vertex];
-            cell->coordinates_y[i] = grid.coordinates_y[*curr_vertex];
-            ++curr_vertex;
+            cell->coordinates_x[i] = grid.coordinates_x[curr_vertex[i]];
+            cell->coordinates_y[i] = grid.coordinates_y[curr_vertex[i]];
          }
          break;
       }
       default:
          break;
+   }
+}
+
+void get_2d_grid_extent(struct grid const grid, double (* extent)[2]) {
+
+   unsigned i;
+
+   //--------------------------------
+   // compute the extent of the grid
+   //--------------------------------
+
+   if (get_num_grid_corners(grid) == 0) return;
+   if (extent == NULL) return;
+
+   extent[0][0] = extent[0][1] = grid.coordinates_x[0];
+   extent[1][0] = extent[1][1] = grid.coordinates_y[0];
+
+   for (i = 1; i < get_size_x_coords(grid); ++i) {
+
+      if (extent[0][0] > grid.coordinates_x[i]) extent[0][0] = grid.coordinates_x[i];
+      if (extent[0][1] < grid.coordinates_x[i]) extent[0][1] = grid.coordinates_x[i];
+   }
+
+   for (i = 1; i < get_size_y_coords(grid); ++i) {
+
+      if (extent[1][0] > grid.coordinates_y[i]) extent[1][0] = grid.coordinates_y[i];
+      if (extent[1][1] < grid.coordinates_y[i]) extent[1][1] = grid.coordinates_y[i];
+   }
+
+   //----------------------
+   // check for pole cells
+   //----------------------
+
+   struct grid_cell cell;
+
+   init_grid_cell(&cell);
+
+   // test whether the grid data includes the pole
+   for (i = 0; i < get_num_grid_cells(grid); ++i) {
+        
+      // get the current cell
+      get_grid_cell(grid, i, &cell);
+
+      // check the cell
+      if (cell_covers_pole(cell.num_corners, cell.coordinates_x, cell.coordinates_y)) {
+
+         if (cell.coordinates_y[0] > 0)
+            extent[0][1] = 90.0;
+         else
+            extent[1][0] = -90.0;
+      }
+   } // i
+
+   free_grid_cell(&cell);
+}
+
+unsigned get_size_x_coords(struct grid const grid) {
+
+   switch (grid.type) {
+      case REG2D:
+         return grid.type_dep_data.reg2d.num_cells[0] + 1; 
+      case UNSTRUCT:
+         return grid.type_dep_data.unstruct.num_vertices;
+      default:
+         return -1;
+   }
+}
+
+unsigned get_size_y_coords(struct grid const grid) {
+
+   switch (grid.type) {
+      case REG2D:
+         return grid.type_dep_data.reg2d.num_cells[1] + 1; 
+      case UNSTRUCT:
+         return grid.type_dep_data.unstruct.num_vertices;
+      default:
+         return -1;
    }
 }
 
@@ -138,6 +206,72 @@ unsigned get_num_grid_corners (struct grid const grid) {
          return grid.type_dep_data.unstruct.num_vertices;
       default:
          return -1;
+   }
+}
+
+unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index) {
+   switch (grid.type) {
+      case REG2D:
+         return 4;
+      case UNSTRUCT:
+         return grid.type_dep_data.unstruct.cell_to_vertex.num_deps_per_element[cell_index];
+      default:
+         return -1;
+   }
+}
+
+unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index) {
+
+   switch (grid.type) {
+      case REG2D:
+         {
+            static unsigned cell_corners[4];
+            unsigned x_index, y_index;
+
+            y_index = cell_index / grid.type_dep_data.reg2d.num_cells[1];
+            x_index = cell_index - y_index * grid.type_dep_data.reg2d.num_cells[1];
+
+            cell_corners[0] = x_index;
+            cell_corners[1] = x_index + 1;
+            cell_corners[2] = x_index + 1;
+            cell_corners[3] = x_index;
+
+            return cell_corners;
+         }
+      case UNSTRUCT:
+
+         return get_dependencies_of_element(
+            *(struct const_dep_list*)&grid.type_dep_data.unstruct.cell_to_vertex,
+            cell_index);
+      default:
+         return NULL;
+   }
+}
+
+unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index) {
+
+   switch (grid.type) {
+      case REG2D:
+         {
+            static unsigned cell_corners[4];
+            unsigned y_index;
+
+            y_index = cell_index / grid.type_dep_data.reg2d.num_cells[1];
+
+            cell_corners[0] = y_index;
+            cell_corners[1] = y_index;
+            cell_corners[2] = y_index + 1;
+            cell_corners[3] = y_index + 1;
+
+            return cell_corners;
+         }
+      case UNSTRUCT:
+
+         return get_dependencies_of_element(
+            *(struct const_dep_list*)&grid.type_dep_data.unstruct.cell_to_vertex,
+            cell_index);
+      default:
+         return NULL;
    }
 }
 

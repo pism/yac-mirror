@@ -49,13 +49,33 @@ void init_reg2d_grid(struct grid * grid, double * coordinates_x,
 // routine declaration
 void init_grid_cell(struct grid_cell * cell); // initiates a grid_cell struct
 
+void get_2d_grid_extent(struct grid const grid, double (* extent)[2]);
+                                             // returns the extent of the grid
+
 void get_grid_cell (struct grid const grid, unsigned cell_index, 
                     struct grid_cell * cell); // returns a grid cell
+
+unsigned get_size_x_coords(struct grid const grid); // returns the size of the coordinates_x array
+unsigned get_size_y_coords(struct grid const grid); // returns the size of the coordinates_y array
 
 unsigned get_num_grid_cells (struct grid const grid); // returns the total number of
                                                       // grid cells in the given  grid
 unsigned get_num_grid_corners (struct grid const grid); // returns the total number of
                                                         // corners in the grid
+unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index);
+                                             // returns the number of corners
+                                             // for the given cell index
+unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index);
+                                             // returns an array that contais the indices
+                                             // of the x coords of all corners of the
+                                             // given cell
+unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index);
+                                             // returns an array that contais the indices
+                                             // of the y coords of all corners of the
+                                             // given cell
 struct const_dep_list get_cell_neigh_dep_list(struct grid * grid);
                                               // returns a cell to neighbours dependency
                                               // list
+
+void free_grid_cell(struct grid_cell * cell); // frees the memory allocated within the
+                                              // given cell
