@@ -114,4 +114,6 @@ void free_dep_list(struct dep_list * list) {
    if (list->num_deps_per_element != NULL) free (list->num_deps_per_element);
    if (list->dependencies != NULL) free (list->dependencies);
    if (list->prescan != NULL) free (list->prescan);
+
+   init_dep_list(list);
 }
