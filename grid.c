@@ -528,7 +528,7 @@ unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon,
          --sense;
    }
 
-   angle = corners_lon[1] - corners_lon[num_corners];
+   angle = corners_lon[0] - corners_lon[num_corners-1];
    if (angle - (double)((int)((angle - 180.0)/360.0))*360.0 >= 0.0)
       ++sense;
    else 
