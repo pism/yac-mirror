@@ -1,0 +1,46 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include "coupham.h"
+
+int main (void) {
+
+   struct grid_cell A, B;
+   double A_x [] = {-16.9189067783954670,
+                    -14.8983498405395949,
+                    -14.8663077006549429,
+                    -16.8935456207927928};
+   double A_y [] = {42.6693139217827593,
+                    42.6505696135177459,
+                    44.1537492302363717,
+                    44.1757425575779052};
+   double B_x [] = {-15.6117753982543945,
+                    -15.0301752090454102,
+                    -15.2238006591796875,
+                    -15.8087253570556641};
+   double B_y [] = {42.9113769531250000,
+                    43.0533523559570312,
+                    43.4789505004882812,
+                    43.3361511230468750};
+   int err_count;
+
+   err_count = 0;
+
+   A.coordinates_x = A_x;
+   A.coordinates_y = A_y;
+   A.num_corners = 4;
+   B.coordinates_x = B_x;
+   B.coordinates_y = B_y;
+   B.num_corners = 4;
+
+   if (!new_check_overlap_cells(A,A)) ++err_count, printf("error in line %d\n", __LINE__);
+   if (!new_check_overlap_cells(B,B)) ++err_count, printf("error in line %d\n", __LINE__);
+   if (!new_check_overlap_cells(A,B)) ++err_count, printf("error in line %d\n", __LINE__);
+   if (!new_check_overlap_cells(B,A)) ++err_count, printf("error in line %d\n", __LINE__);
+
+   if (err_count)
+      printf("%d errors occurred.\n", err_count);
+   else
+      puts("No error occurred");
+
+   return EXIT_SUCCESS;
+}

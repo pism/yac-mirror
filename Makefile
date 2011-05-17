@@ -24,6 +24,7 @@ UTILS_OBJ       = utils.o
 BITEST_OBJ      = bisection_search.o test_bisection.o
 BIPERFTEST_OBJ  = bisection_search.o test_perf_bisection.o
 OVTEST_OBJ      = check_overlap.o test_overlap.o
+NOVTEST_OBJ     = new_check_overlap.o test_new_check_overlap.o
 BSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
                   find_overlapping_cells.o check_overlap.o test_bucket_search.o
 DEFGRIDTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_grid.o utils.o grid.o
@@ -56,6 +57,9 @@ test_perf_bisection.x: $(BIPERFTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_overlap.x: $(OVTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
+test_new_check_overlap.x: $(NOVTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_bucket_search.x: $(BSTEST_OBJ)

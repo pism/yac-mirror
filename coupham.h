@@ -18,6 +18,8 @@ int check_overlap (int n_corners_src, struct line * const src,
 
 int check_overlap_cells (struct grid_cell const cell_a, 
                          struct grid_cell const cell_b);
+int new_check_overlap_cells (struct grid_cell const cell_a, 
+                             struct grid_cell const cell_b);
 
 unsigned search_init (struct grid grid_data);
 
