@@ -1,12 +1,10 @@
 #include "utils.h"
 #include "grid.h"
 
-struct point {
-   double x, y;
-};
-
 struct line {
-   struct point p1, p2;
+   struct {
+      double x, y;
+   } p1, p2;
 };
 
 void bisection_search (double const * data, unsigned data_length,
@@ -29,3 +27,17 @@ void do_search (struct grid const grid_data, unsigned const search_id,
 void find_overlapping_cells (struct grid src_grid, struct grid tgt_grid,
                              struct const_dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep);
+
+// compute the intersection points of two great circles
+// if p and q are != NULL they contain the intersection points
+// the return value is : 0 if the intersection points are neither on edge a or b
+//                      -1 if the great circles are identically
+//                         (p, q will not be set in this case)
+//                       1st bit will be set if p is on edge a
+//                       2nd bit will be set if q is on edge a
+//                       3rd bit will be set if p is on edge b
+//                       4th bit will be set if q is on edge b
+// based on http://www.geoclub.de/viewtopic.php?f=54&t=29689
+int gcxgc (struct edge edge_a, struct edge edge_b,
+           struct point * p, struct point * q);
+
