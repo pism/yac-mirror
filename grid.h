@@ -31,8 +31,14 @@ struct grid {
    } type_dep_data;
 };
 
+enum edge_type {
+   GREAT_CIRCLE,
+   LAT_CIRCLE,
+};
+
 struct grid_cell {
-   double * coordinates_x, * coordinates_y; 
+   double * coordinates_x, * coordinates_y;
+   enum edge_type * edge_type;
    unsigned num_corners;
 };
 

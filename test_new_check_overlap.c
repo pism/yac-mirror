@@ -21,6 +21,7 @@ int main (void) {
                     43.0533523559570312,
                     43.4789505004882812,
                     43.3361511230468750};
+   enum edge_type edge_type[4] = {GREAT_CIRCLE};
    int err_count;
 
    err_count = 0;
@@ -28,9 +29,11 @@ int main (void) {
    A.coordinates_x = A_x;
    A.coordinates_y = A_y;
    A.num_corners = 4;
+   A.edge_type = edge_type;
    B.coordinates_x = B_x;
    B.coordinates_y = B_y;
    B.num_corners = 4;
+   B.edge_type = edge_type;
 
    if (!new_check_overlap_cells(A,A)) ++err_count, printf("error in line %d\n", __LINE__);
    if (!new_check_overlap_cells(B,B)) ++err_count, printf("error in line %d\n", __LINE__);

@@ -7,6 +7,7 @@ void init_grid_cell(struct grid_cell * cell) {
 
    cell->coordinates_x = NULL;
    cell->coordinates_y = NULL;
+   cell->edge_type = NULL;
    cell->num_corners = 0;
 }
 
@@ -14,6 +15,7 @@ void free_grid_cell(struct grid_cell * cell) {
 
    if (cell->coordinates_x != NULL) free(cell->coordinates_x);
    if (cell->coordinates_y != NULL) free(cell->coordinates_y);
+   if (cell->edge_type != NULL) free(cell->edge_type);
 
    init_grid_cell(cell);
 }
@@ -66,6 +68,7 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
    if (num_corners != cell->num_corners) {
       cell->coordinates_x = realloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
       cell->coordinates_y = realloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
+      cell->edge_type = realloc (cell->edge_type, num_corners * sizeof(cell->edge_type[0]));
    }
 
    cell->num_corners = num_corners;
@@ -87,6 +90,11 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
          cell->coordinates_y[1] = grid.coordinates_y[y_index];
          cell->coordinates_y[2] = grid.coordinates_y[y_index+1];
          cell->coordinates_y[3] = grid.coordinates_y[y_index+1];
+
+         cell->edge_type[0] = LAT_CIRCLE;
+         cell->edge_type[1] = GREAT_CIRCLE;
+         cell->edge_type[2] = LAT_CIRCLE;
+         cell->edge_type[3] = GREAT_CIRCLE;
          break;
       }
       case UNSTRUCT:
@@ -102,6 +110,7 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
 
             cell->coordinates_x[i] = grid.coordinates_x[curr_vertex[i]];
             cell->coordinates_y[i] = grid.coordinates_y[curr_vertex[i]];
+            cell->edge_type[i] = GREAT_CIRCLE;
          }
          break;
       }
