@@ -41,3 +41,17 @@ void find_overlapping_cells (struct grid src_grid, struct grid tgt_grid,
 int gcxgc (struct edge edge_a, struct edge edge_b,
            struct point * p, struct point * q);
 
+// compute the intersection points of a great circles (defined by edge a)
+// and a circle of latitude (defined by edge b)
+// if p and q are != NULL they contain the intersection points
+// the return value is : 0 if the intersection points are neither on edge a or b
+//                      -1 if the two circles do not intersect
+//                       1st bit will be set if p is on edge a
+//                       2nd bit will be set if q is on edge a
+//                       3rd bit will be set if p is on edge b
+//                       4th bit will be set if q is on edge b
+// based on http://www.rainerstumpe.de/HTML/kurse3.html
+// and http://www.naviuser.at/forum/showpost.php?p=2107&postcount=1
+int gcxlatc (struct edge edge_a, struct edge edge_b,
+             struct point * p, struct point * q);
+

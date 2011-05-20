@@ -36,6 +36,7 @@ FOCTEST_OBJ     = find_overlapping_cells.o utils.o grid.o check_overlap.o \
 DPTEST_OBJ      = utils.o test_dep_list.o
 GRTEST_OBJ      = grid.o utils.o test_grid.o
 GXGTEST_OBJ     = new_check_overlap.o test_gcxgc.o
+GXLTEST_OBJ     = new_check_overlap.o test_gcxlatc.o
 # general rules
 
 -include $(SRCS:%.c=%.P)
@@ -88,6 +89,8 @@ test_grid.x: $(GRTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_gcxgc.x: $(GXGTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+test_gcxlatc.x: $(GXLTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 #
 #-------------------------------------------------------------------------------

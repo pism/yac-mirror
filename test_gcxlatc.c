@@ -1,0 +1,126 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include <math.h>
+#include "coupham.h"
+
+int test_points(struct point p, struct point ref_p) {
+
+   double const shift [3] = {-360, 0, 360};
+   double const tol = 1.0e-12;
+
+   if (fabs(p.lat - ref_p.lat) < tol) {
+
+      // for lat == 90 lon does not matter
+      if (fabs(abs(p.lat) - 90.0) > tol) {
+
+         if (!(fabs(p.lon - ref_p.lon + shift[0]) < tol ||
+               fabs(p.lon - ref_p.lon + shift[1]) < tol ||
+               fabs(p.lon - ref_p.lon + shift[2]) < tol)) {
+
+            return 0;
+         }
+      }
+   } else
+      return 0;
+
+   return 1;
+}
+
+void test_results(struct point p,     struct point q,     int ret_val,
+                  struct point ref_p, struct point ref_q,
+                  unsigned ref_ret_value) {
+
+   unsigned num_matching_points;
+   unsigned const mask_p = 1 + 4;
+   unsigned const mask_q = 2 + 8;
+   unsigned const shift_p_to_q = 1, shift_q_to_p = -1;
+
+   if (ref_ret_value == -1) {
+
+      if (ret_val != -1) puts("error in return value (does not indicate identically great circles)");
+
+      return;
+   }
+
+   if (test_points(p, q)) puts("error p and q are identically");
+
+   num_matching_points = 0;
+   if (test_points(p, ref_p)) {
+
+      ++num_matching_points;
+      if ((ret_val & mask_p)                 != (ref_ret_value & mask_p)) {
+         puts("error in ret_val (a)");
+      }
+   }
+   if (test_points(q, ref_p)) {
+
+      ++num_matching_points;
+      if ((ret_val & mask_q) << shift_q_to_p != (ref_ret_value & mask_p)) {
+         puts("error in ret_val (b)");
+      }
+   }
+   if (test_points(p, ref_q)) {
+
+      ++num_matching_points;
+      if ((ret_val & mask_p) << shift_p_to_q != (ref_ret_value & mask_q)) {
+         puts("error in ret_val (c)");
+      }
+   }
+   if (test_points(q, ref_q)) {
+
+      ++num_matching_points;
+      if ((ret_val & mask_q)                 != (ref_ret_value & mask_q)) {
+         puts("error in ret_val (d)");
+      }
+   }
+
+   if (num_matching_points != 2) {
+      puts("p and/or q did not match");
+      printf("ref points (%.2f, %.2f) (%.2f, %.2f)\n", ref_p.lon, ref_p.lat, ref_q.lon, ref_q.lat);
+      printf("    points (%.2f, %.2f) (%.2f, %.2f)\n", p.lon, p.lat, q.lon, q.lat);
+   }
+
+   if (ref_ret_value == 0 && ret_val != 0) puts("error in return value (e)");
+}
+
+int main (void) {
+
+   struct point p, q, ref_p, ref_q;
+   struct edge edge_a, edge_b;
+   int ret_val, ref_ret_value;
+
+   unsigned const p_between_ab = 1 << 0;
+   unsigned const q_between_ab = 1 << 1;
+   unsigned const p_between_cd = 1 << 2;
+   unsigned const q_between_cd = 1 << 3;
+
+   // simple example
+   edge_a.points[0].lon = -10, edge_a.points[0].lat =  10;
+   edge_a.points[1].lon =  10, edge_a.points[1].lat =  10;
+   edge_b.points[0].lon = -10, edge_b.points[0].lat =   0;
+   edge_b.points[1].lon =  10, edge_b.points[1].lat =   0;
+
+   ref_p.lon =  90, ref_p.lat = 0;
+   ref_q.lon =  90, ref_q.lat = 0;
+   ref_ret_value = 0;
+
+   ret_val = gcxlatc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   // simple example
+   edge_a.points[0].lon = -10, edge_a.points[0].lat =  10;
+   edge_a.points[1].lon =  10, edge_a.points[1].lat =  10;
+   edge_b.points[0].lon = -10, edge_b.points[0].lat =   0;
+   edge_b.points[1].lon =  10, edge_b.points[1].lat =   0;
+
+   ref_p.lon =  90, ref_p.lat = 0;
+   ref_q.lon =  90, ref_q.lat = 0;
+   ref_ret_value = 0;
+
+   ret_val = gcxlatc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   return EXIT_SUCCESS;
+}
