@@ -2,6 +2,9 @@
 #include <math.h>
 #include "coupham.h"
 
+// very interesting literature:
+// http://geospatialmethods.org/spheres/GCIntersect.html
+
 static double const tol = 1.0e-12;
 static double const pi = 3.14159265358979323846;
 static double const rad = 3.14159265358979323846 / 180.0;
@@ -320,20 +323,86 @@ int gcxlatc (struct edge edge_a, struct edge edge_b,
    return result;
 }
 
-static int intersect (struct grid_cell const cell_a, unsigned edge_a,
-                      struct grid_cell const cell_b, unsigned edge_b) {
+static void get_edge(struct grid_cell const cell, unsigned edge_index,
+                     struct edge * edge) {
 
-   // transform points into cartesian coordinates
+   edge->points[0].lon = cell.coordinates_x[edge_index];
+   edge->points[0].lat = cell.coordinates_y[edge_index];
+   if (edge_index < cell.num_corners - 1) {
+      edge->points[1].lon = cell.coordinates_x[edge_index+1];
+      edge->points[1].lat = cell.coordinates_y[edge_index+1];
+   } else {
+      edge->points[1].lon = cell.coordinates_x[0];
+      edge->points[1].lat = cell.coordinates_y[0];
+   }
+   edge->edge_type = cell.edge_type[edge_index];
+}
 
-   // compute surface norms
+static int intersect (struct edge const edge_a, struct edge const edge_b,
+                      struct point * intersection) {
 
-   // compute intersection line vector
+   // if both edges are no circles of latitude then they to not intersect
+   if (edge_a.edge_type == LAT_CIRCLE && edge_b.edge_type == LAT_CIRCLE)
+      return 0;
 
-   // compute intersection point
+   int switch_edges;
 
-   // transform back into lon lat coordinates
+   switch_edges = 0;
 
-   
+   int (*intersect_func)(struct edge, struct edge, struct point *, struct point *);
+
+   // if both edges are on great circles
+   if (edge_a.edge_type == GREAT_CIRCLE &&
+       edge_b.edge_type == GREAT_CIRCLE) {
+
+      intersect_func = gcxgc;
+
+   // if one edge a is on a great circle and edge b on a circle of latitude
+   } else if (edge_a.edge_type == GREAT_CIRCLE &&
+              edge_b.edge_type == LAT_CIRCLE) {
+
+      intersect_func = gcxlatc;
+
+   // if one edge a is on a circle of latitude and edge b on a great circle
+   } else if (edge_a.edge_type == LAT_CIRCLE &&
+              edge_b.edge_type == GREAT_CIRCLE ) {
+
+      switch_edges = 1;
+      intersect_func = gcxlatc;
+
+   } else {
+      // the edge type is unknown....
+      return 0;
+   }
+
+   unsigned const p_on_a = 1 << 0;
+   unsigned const q_on_a = 1 << 1;
+   unsigned const p_on_b = 1 << 2;
+   unsigned const q_on_b = 1 << 3;
+
+   int ret_value;
+
+   struct point p, q;
+
+   // compute the intersection between both circles
+   if (switch_edges) ret_value = intersect_func(edge_b, edge_a, &p, &q);
+   else              ret_value = intersect_func(edge_a, edge_b, &p, &q);
+
+   // check whether the circles defined by the edges intersect
+   if (ret_value > 0) {
+
+      // check for intersection of the edges
+      if (ret_value & p_on_a && ret_value & p_on_b) {
+
+         if (intersection != NULL) *intersection = p;
+         return 1;
+
+      } else if (ret_value & q_on_a && ret_value & q_on_b) {
+
+         if (intersection != NULL) *intersection = q;
+         return 1;
+      }
+   }
    return 0;
 }
 
@@ -365,23 +434,33 @@ static int exact (struct grid_cell const cell_a,
    return 0;
 }
 
+// checks whether two cells overlap
+// the cells can be concave but the extents of the cells should be below 90 degree
+// in lon and lat direction
 int new_check_overlap_cells (struct grid_cell const cell_a, 
                              struct grid_cell const cell_b) {
 
    unsigned i, j;
 
-   // Test intersection of two edges
-   for (i = 0; i < cell_a.num_corners; ++i) {
-      for (j = 0; j < cell_b.num_corners; ++j) {
-         if (intersect (cell_a, i, cell_b, j)) return 1;
-      }
-   }
+   // Test for exact matches
+   if (exact (cell_a, cell_b)) return 1;
 
    // Test whether one point is inside the cell
    if (inside (cell_a, cell_b)) return 1;
+   if (inside (cell_b, cell_a)) return 1;
 
-   // Test for exact matches
-   if (exact (cell_a, cell_b)) return 1;
+   struct edge edge_a, edge_b;
+
+   // Test intersection of two edges
+   for (i = 0; i < cell_a.num_corners; ++i) {
+      for (j = 0; j < cell_b.num_corners; ++j) {
+
+         get_edge(cell_a, i, &edge_a);
+         get_edge(cell_b, j, &edge_b);
+
+         if (intersect (edge_a, edge_b, NULL)) return 1;
+      }
+   }
 
    return 0;
 }
