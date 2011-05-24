@@ -175,7 +175,7 @@ unsigned search_init (struct grid grid_data) {
    
    free_dep_list(&cell_to_bucket);
 
-   return 0;
+   return search_id;
 }
 
 static void check_array_size(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
