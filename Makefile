@@ -3,7 +3,7 @@
 CC      = gcc -pg
 CFLAGS  = -Wall -std=c99 -g -pg -Df2cFortran
 
-FC = nagfor
+FC = gfortran
 LD  = gfortran
 FFLAGS = -pg
 LDFLAGS = -lm

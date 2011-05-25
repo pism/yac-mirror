@@ -3,7 +3,7 @@
 program test_def_elements
 
   use utest
-  use mo_finterface, only : fdef_elements
+  use mo_finterface, only : cham_fdef_elements
 
   implicit none
 
@@ -29,7 +29,7 @@ program test_def_elements
   integer  :: i, j
   logical  :: result
 
-  call start_test("fdef_elements")
+  call start_test("cham_fdef_elements")
 
   comp_id = 1
   grid_id = 0
@@ -53,20 +53,20 @@ program test_def_elements
   grid_shape(1,:) = 1
   grid_shape(2,:) = 10
 
-  call fdef_grid ( comp_id,    &
-                   ndim,       &
-                   grid_shape, &
-                   grid_id )
+  call cham_fdef_grid ( comp_id,    &
+                        ndim,       &
+                        grid_shape, &
+                        grid_id )
 
-  print *, ' fdef_elements works with grid_id ', grid_id
+  print *, ' cham_fdef_elements works with grid_id ', grid_id
 
-  call fdef_elements ( grid_id,               &
-                       nbr_vertices,          &
-                       nbr_cells,             &
-                       nbr_vertices_per_cell, &
-                       x_vertices,            &
-                       y_vertices,            &
-                       cell_to_vertex )
+  call cham_fdef_elements ( grid_id,               &
+                            nbr_vertices,          &
+                            nbr_cells,             &
+                            nbr_vertices_per_cell, &
+                            x_vertices,            &
+                            y_vertices,            &
+                            cell_to_vertex )
   
   result = grid_id /= 0
 
@@ -74,6 +74,6 @@ program test_def_elements
 
   call stop_test
 
-  print *, ' fdef_elements worked with grid_id ', grid_id
+  print *, ' cham_fdef_elements worked with grid_id ', grid_id
 
 end program test_def_elements

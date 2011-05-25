@@ -3,3 +3,5 @@
 gmon.out
 *.mod
 *.P
+/html
+Doxyfile

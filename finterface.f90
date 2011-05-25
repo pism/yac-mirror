@@ -2,44 +2,44 @@
 !
 !                      Fortran User API
 !
-! - fdef_grid
-! - fdef_points
-! - fdef_elements
-! - fdef_cell_mask
-! - fdef_point_mask
-! - fdef_point_connectivity
+! - cham_fdef_grid
+! - cham_fdef_points
+! - cham_fdef_elements
+! - cham_fdef_cell_mask
+! - cham_fdef_point_mask
+! - cham_fdef_point_connectivity
 !
 ! ------------------------ def_grid ------------------------------------
 
-subroutine fdef_grid ( comp_id,    &
-                       ndim,       &
-                       grid_shape, &
-                       grid_id )
+subroutine cham_fdef_grid ( comp_id,    &
+                            ndim,       &
+                            grid_shape, &
+                            grid_id )
 
-  use mo_finterface, dummy => fdef_grid
+  use mo_finterface, dummy => cham_fdef_grid
 
   integer, intent(in)  :: comp_id
   integer, intent(in)  :: ndim
   integer, intent(in)  :: grid_shape(2,ndim)
   integer, intent(out) :: grid_id
 
-  call cdef_grid ( comp_id,    &
-                   ndim,       &
-                   grid_shape, &
-                   grid_id )  
+  call cham_cdef_grid ( comp_id,    &
+                        ndim,       &
+                        grid_shape, &
+                        grid_id )  
 
-end subroutine fdef_grid
+end subroutine cham_fdef_grid
 
 ! ------------------------- def_points ----------------------------------
 
-subroutine fdef_points_real ( grid_id,       &
-                              nbr_points,    &
-                              location,      &
-                              x_points_real, &
-                              y_points_real, &
-                              point_id )
+subroutine cham_fdef_points_real ( grid_id,       &
+                                   nbr_points,    &
+                                   location,      &
+                                   x_points_real, &
+                                   y_points_real, &
+                                   point_id )
 
-  use mo_finterface, dummy => fdef_points_real
+  use mo_finterface, dummy => cham_fdef_points_real
 
   integer, intent(in)  :: grid_id
   integer, intent(in)  :: nbr_points
@@ -56,23 +56,23 @@ subroutine fdef_points_real ( grid_id,       &
   x_points(:) = dble(x_points_real(:))
   y_points(:) = dble(y_points_real(:))
 
-  call cdef_points  ( grid_id,    &
-                      nbr_points, &
-                      location,   &
-                      x_points,   &
-                      y_points,   &
-                      point_id )  
+  call cham_cdef_points  ( grid_id,    &
+                           nbr_points, &
+                           location,   &
+                           x_points,   &
+                           y_points,   &
+                           point_id )  
 
-end subroutine fdef_points_real
+end subroutine cham_fdef_points_real
 
-subroutine fdef_points_dble ( grid_id,    &
-                              nbr_points, &
-                              location,   &
-                              x_points,   &
-                              y_points,   &
-                              point_id )
+subroutine cham_fdef_points_dble ( grid_id,    &
+                                   nbr_points, &
+                                   location,   &
+                                   x_points,   &
+                                   y_points,   &
+                                   point_id )
 
-  use mo_finterface, dummy => fdef_points_dble
+  use mo_finterface, dummy => cham_fdef_points_dble
 
   integer, intent(in)           :: grid_id
   integer, intent(in)           :: nbr_points
@@ -83,26 +83,26 @@ subroutine fdef_points_dble ( grid_id,    &
 
   integer, intent(out)          :: point_id
 
-  call cdef_points  ( grid_id,    &
-                      nbr_points, &
-                      location,   &
-                      x_points,   &
-                      y_points,   &
-                      point_id )  
+  call cham_cdef_points  ( grid_id,    &
+                           nbr_points, &
+                           location,   &
+                           x_points,   &
+                           y_points,   &
+                           point_id )  
 
-end subroutine fdef_points_dble
+end subroutine cham_fdef_points_dble
 
 ! ------------------------- def_elements -------------------------------
 
-subroutine fdef_elements_real ( grid_id,               &
-                                nbr_vertices,          &
-                                nbr_cells,             &
-                                nbr_vertices_per_cell, &
-                                x_vertices_real,       &
-                                y_vertices_real,       &
-                                cell_to_vertex )
+subroutine cham_fdef_elements_real ( grid_id,               &
+                                     nbr_vertices,          &
+                                     nbr_cells,             &
+                                     nbr_vertices_per_cell, &
+                                     x_vertices_real,       &
+                                     y_vertices_real,       &
+                                     cell_to_vertex )
 
-  use mo_finterface, dummy => fdef_elements_real
+  use mo_finterface, dummy => cham_fdef_elements_real
 
   integer, intent(in) :: grid_id
   integer, intent(in) :: nbr_vertices
@@ -120,25 +120,25 @@ subroutine fdef_elements_real ( grid_id,               &
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
-  call cdef_elements  ( grid_id,               &
-                        nbr_vertices,          &
-                        nbr_cells,             &
-                        nbr_vertices_per_cell, &
-                        x_vertices,            &
-                        y_vertices,            &
-                        cell_to_vertex )  
+  call cham_cdef_elements  ( grid_id,               &
+                             nbr_vertices,          &
+                             nbr_cells,             &
+                             nbr_vertices_per_cell, &
+                             x_vertices,            &
+                             y_vertices,            &
+                             cell_to_vertex )  
 
-end subroutine fdef_elements_real
+end subroutine cham_fdef_elements_real
 
-subroutine fdef_elements_dble ( grid_id,               &
-                                nbr_vertices,          &
-                                nbr_cells,             &
-                                nbr_vertices_per_cell, &
-                                x_vertices,            &
-                                y_vertices,            &
-                                cell_to_vertex )
+subroutine cham_fdef_elements_dble ( grid_id,               &
+                                     nbr_vertices,          &
+                                     nbr_cells,             &
+                                     nbr_vertices_per_cell, &
+                                     x_vertices,            &
+                                     y_vertices,            &
+                                     cell_to_vertex )
 
-  use mo_finterface, dummy => fdef_elements_dble
+  use mo_finterface, dummy => cham_fdef_elements_dble
 
   integer, intent(in)          :: grid_id
   integer, intent(in)          :: nbr_vertices
@@ -150,24 +150,24 @@ subroutine fdef_elements_dble ( grid_id,               &
 
   integer, intent(in)          :: cell_to_vertex(nbr_cells,nbr_vertices)
 
-  call cdef_elements  ( grid_id,               &
-                        nbr_vertices,          &
-                        nbr_cells,             &
-                        nbr_vertices_per_cell, &
-                        x_vertices,            &
-                        y_vertices,            &
-                        cell_to_vertex )  
+  call cham_cdef_elements  ( grid_id,               &
+                             nbr_vertices,          &
+                             nbr_cells,             &
+                             nbr_vertices_per_cell, &
+                             x_vertices,            &
+                             y_vertices,            &
+                             cell_to_vertex )  
 
-end subroutine fdef_elements_dble
+end subroutine cham_fdef_elements_dble
 
 ! ------------------------- def_point_mask ------------------------------
 
-subroutine fdef_point_lmask ( grid_id,     &
-                              nbr_points,  &
-                              point_lmask, &
-                              mask_id )
+subroutine cham_fdef_point_lmask ( grid_id,     &
+                                   nbr_points,  &
+                                   point_lmask, &
+                                   mask_id )
 
-  use mo_finterface, dummy => fdef_point_lmask
+  use mo_finterface, dummy => cham_fdef_point_lmask
 
   integer, intent(in)  :: grid_id
   integer, intent(in)  :: nbr_points
@@ -185,40 +185,40 @@ subroutine fdef_point_lmask ( grid_id,     &
      endif
   enddo
 
-  call cdef_point_mask ( grid_id,    &
-                         nbr_points, &
-                         point_mask, &
-                         mask_id )  
+  call cham_cdef_point_mask ( grid_id,    &
+                              nbr_points, &
+                              point_mask, &
+                              mask_id )  
 
-end subroutine fdef_point_lmask
+end subroutine cham_fdef_point_lmask
 
-subroutine fdef_point_imask ( grid_id,     &
-                              nbr_points,  &
-                              point_imask, &
-                              mask_id )
+subroutine cham_fdef_point_imask ( grid_id,     &
+                                   nbr_points,  &
+                                   point_imask, &
+                                   mask_id )
 
-  use mo_finterface, dummy => fdef_point_imask
+  use mo_finterface, dummy => cham_fdef_point_imask
 
   integer, intent(in)  :: grid_id
   integer, intent(in)  :: nbr_points
   integer, intent(in)  :: point_imask(nbr_points)
   integer, intent(out) :: mask_id
 
-  call cdef_point_mask ( grid_id,     &
-                         nbr_points,  &
-                         point_imask, &
-                         mask_id )  
+  call cham_cdef_point_mask ( grid_id,     &
+                              nbr_points,  &
+                              point_imask, &
+                              mask_id )  
 
-end subroutine fdef_point_imask
+end subroutine cham_fdef_point_imask
 
 ! ------------------------- def_cell_mask -------------------------------
 
-subroutine fdef_cell_lmask ( grid_id,    &
-                             nbr_cells,  &
-                             cell_lmask, &
-                             mask_id )
+subroutine cham_fdef_cell_lmask ( grid_id,    &
+                                  nbr_cells,  &
+                                  cell_lmask, &
+                                  mask_id )
 
-  use mo_finterface, dummy => fdef_cell_lmask
+  use mo_finterface, dummy => cham_fdef_cell_lmask
 
   integer, intent(in)  :: grid_id
   integer, intent(in)  :: nbr_cells
@@ -236,41 +236,41 @@ subroutine fdef_cell_lmask ( grid_id,    &
      endif
   enddo
 
-  call cdef_cell_mask ( grid_id,    &
-                        nbr_cells,  &
-                        cell_mask,  &
-                        mask_id )  
-
-end subroutine fdef_cell_lmask
-
-subroutine fdef_cell_imask ( grid_id,    &
+  call cham_cdef_cell_mask ( grid_id,    &
                              nbr_cells,  &
-                             cell_imask, &
-                             mask_id )
+                             cell_mask,  &
+                             mask_id )  
 
-  use mo_finterface, dummy => fdef_cell_imask
+end subroutine cham_fdef_cell_lmask
+
+subroutine cham_fdef_cell_imask ( grid_id,    &
+                                  nbr_cells,  &
+                                  cell_imask, &
+                                  mask_id )
+
+  use mo_finterface, dummy => cham_fdef_cell_imask
 
   integer, intent(in)  :: grid_id
   integer, intent(in)  :: nbr_cells
   integer, intent(in)  :: cell_imask(nbr_cells)
   integer, intent(out) :: mask_id
 
-  call cdef_cell_mask ( grid_id,     &
-                        nbr_cells,   &
-                        cell_imask,  &
-                        mask_id )  
+  call cham_cdef_cell_mask ( grid_id,     &
+                             nbr_cells,   &
+                             cell_imask,  &
+                             mask_id )  
 
-end subroutine fdef_cell_imask
+end subroutine cham_fdef_cell_imask
 
 ! ------------------------- def_point_connectivity ----------------------
 
-subroutine fdef_point_connectivity ( point_id,            &
-                                     nbr_points,          &
-                                     nbr_connections,     &
-                                     nbr_entries,         &
-                                     point_connectivity )
+subroutine cham_fdef_point_connectivity ( point_id,            &
+                                          nbr_points,          &
+                                          nbr_connections,     &
+                                          nbr_entries,         &
+                                          point_connectivity )
 
-  use mo_finterface, dummy => fdef_point_connectivity
+  use mo_finterface, dummy => cham_fdef_point_connectivity
 
   ! Store the connectivity between points
   !
@@ -285,12 +285,12 @@ subroutine fdef_point_connectivity ( point_id,            &
   integer, intent (in) :: nbr_entries
   integer, intent (in) :: point_connectivity(nbr_entries)
 
-  call cdef_point_connectivity ( point_id,            &
-                                 nbr_points,          &
-                                 nbr_connections,     &
-                                 nbr_entries,         &
-                                 point_connectivity )
+  call cham_cdef_point_connectivity ( point_id,            &
+                                      nbr_points,          &
+                                      nbr_connections,     &
+                                      nbr_entries,         &
+                                      point_connectivity )
 
-end subroutine fdef_point_connectivity
+end subroutine cham_fdef_point_connectivity
 
 ! ----------------------------------------------------------------------
