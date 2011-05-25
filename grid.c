@@ -3,6 +3,17 @@
 #include "math.h"
 #include <stdlib.h>
 
+unsigned get_new_grid_handle() {
+
+  struct grid * grid;
+  unsigned static num_grid_handles = 0;
+
+  ++num_grid_handles;
+  grid = realloc(grid, num_grid_handles * sizeof(*grid));
+
+  return num_grid_handles-1;
+}
+
 void init_grid_cell(struct grid_cell * cell) {
 
    cell->coordinates_x = NULL;

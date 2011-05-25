@@ -18,7 +18,7 @@ program test_def_grid
   call start_test("def_grid")
 
   comp_id = 1
-  grid_id = 0
+  grid_id = -99
 
   grid_shape(1,:) = 1
   grid_shape(2,:) = 10
@@ -28,7 +28,7 @@ program test_def_grid
                         grid_shape, &
                         grid_id )
   
-  result = ( grid_id /= 0 )
+  result = ( grid_id /= -99 )
 
   call test ( result )
 
@@ -39,7 +39,7 @@ program test_def_grid
                         grid_shape, &
                         grid_id )
   
-  result = ( grid_id /= 0 )
+  result = ( grid_id /= -99 )
 
   call test ( result )
 

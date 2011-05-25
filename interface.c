@@ -10,9 +10,7 @@
 
        struct grid * grid;
 
-       grid = malloc (1 * sizeof(grid[0]));
-
-       *grid_id = (unsigned)grid;
+       *grid_id = get_new_grid_handle();
 
        return;
 }
@@ -45,6 +43,8 @@
 
        struct dep_list cell_to_vertex;
        struct grid unstruct_grid;
+
+       /* TODO: We need to digest the grid_id here in order to be able to store more than just one grid. */
 
        nbr_vertices_per_cell = (unsigned *)num_vertices_per_cell;
        cell_to_vertex_dep = (unsigned *)cell_to_vertex_in;
@@ -99,4 +99,3 @@
 
        return;
      }
-
