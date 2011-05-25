@@ -1,13 +1,32 @@
-! ----------------------------------------------------------------------
-!
-!                      Fortran User API
-!
-! - cham_fdef_grid
-! - cham_fdef_points
-! - cham_fdef_elements
-! - cham_fdef_cell_mask
-! - cham_fdef_point_mask
-! - cham_fdef_point_connectivity
+!>
+!! Implementation of the cham Fortran user interface 
+!!
+!! @file finterface.f90
+!!
+!! @par Copyright
+!!
+!! 2010-20011 by DKRZ and MPI-M
+!!
+!! @par Warranty
+!!
+!! This code has been tested up to a certain level. Defects and weaknesses,
+!! which may be included in the code, do not establish any warranties by the
+!! authors. The authors do not make any warranty, express or implied, or assume any
+!! liability or responsibility for the use, acquisition or application of this
+!! software.
+!!
+!! @par Fortran User API
+!!
+!! - cham_fdef_grid
+!! - cham_fdef_points
+!! - cham_fdef_elements
+!! - cham_fdef_cell_mask
+!! - cham_fdef_point_mask
+!! - cham_fdef_point_connectivity
+!!
+!! For a detailed description of the interface please see mo_interface.f90
+!!
+!<
 !
 ! ------------------------ def_grid ------------------------------------
 

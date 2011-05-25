@@ -1,6 +1,6 @@
 
 !  ---------------------------------------------------------------------
-!> Fortran user interface for CHAM
+!> Fortran user interface for CHAM.
 !>
 !>  Interface descriptions for
 !>
@@ -10,19 +10,19 @@
 !>  - cham_fdef_point_connectivity
 !>  - cham_fdef_cell_mask
 !>  - cham_fdef_point_mask
-!
+!<
 !  ---------------------------------------------------------------------
 
 module mo_finterface
 
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the grid definition
+  !!
+  !-----------------------------------------------------------------------
+  
   interface cham_fdef_grid
-
-!-----------------------------------------------------------------------
-!>
-!!   Fortran interface for Grid definition
-!!
-!-----------------------------------------------------------------------
-
+     
      subroutine cham_fdef_grid ( comp_id,    &
        &                         ndim,       &
        &                         grid_shape, &
@@ -37,7 +37,12 @@ module mo_finterface
 
   end interface
 
-
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the definition of grid elements
+  !!
+  !-----------------------------------------------------------------------
+  
   interface cham_fdef_elements
 
      subroutine cham_fdef_elements_real ( grid_id,               &
@@ -68,21 +73,25 @@ module mo_finterface
                                           y_vertices,            &
                                           vertex_to_cell )
 
-       integer, intent(in)          :: grid_id
-       integer, intent(in)          :: nbr_vertices
-       integer, intent(in)          :: nbr_cells
-       integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells)
+       integer, intent(in)          :: grid_id                           !< [IN]  grid identifier
+       integer, intent(in)          :: nbr_vertices                      !< [IN]  number of vertices
+       integer, intent(in)          :: nbr_cells                         !< [IN]  number of cells
+       integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells)  !< [IN]  number of vertices for each cell
 
-       double precision, intent(in) :: x_vertices(nbr_vertices)
-       double precision, intent(in) :: y_vertices(nbr_vertices)
+       double precision, intent(in) :: x_vertices(nbr_vertices)          !< [IN]  longitudes of vertices
+       double precision, intent(in) :: y_vertices(nbr_vertices)          !< [IN]  latitudes of vertices
 
-       integer, intent(in)          :: vertex_to_cell(nbr_cells,nbr_vertices)
+       integer, intent(in)          :: vertex_to_cell(nbr_cells,nbr_vertices) !< [IN] connectivity between vertices and cells
 
      end subroutine cham_fdef_elements_dble
 
   end interface
 
-  ! --------------------------------------------------------------------
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the definition of points
+  !!
+  !-----------------------------------------------------------------------
   
   interface cham_fdef_points
 
@@ -93,14 +102,14 @@ module mo_finterface
                                         y_points_real, &
                                         point_id )
 
-       integer, intent(in)  :: grid_id
-       integer, intent(in)  :: nbr_points
-       integer, intent(in)  :: location
+       integer, intent(in)  :: grid_id                   !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points                !< [IN]  number of points
+       integer, intent(in)  :: location                  !< [IN]  location, one of center/edge/vertex
 
-       real, intent(in)     :: x_points_real(nbr_points)
-       real, intent(in)     :: y_points_real(nbr_points)
+       real, intent(in)     :: x_points_real(nbr_points) !< [IN]  longitudes of points
+       real, intent(in)     :: y_points_real(nbr_points) !< [IN]  latitudes of points
 
-       integer, intent(out) :: point_id
+       integer, intent(out) :: point_id                  !< [OUT] point identifier
 
      end subroutine cham_fdef_points_real
 
@@ -111,21 +120,25 @@ module mo_finterface
                                         y_points_real, &
                                         point_id )
 
-       integer, intent(in)  :: grid_id
-       integer, intent(in)  :: nbr_points
-       integer, intent(in)  :: location
+       integer, intent(in)  :: grid_id                   !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points                !< [IN]  number of points
+       integer, intent(in)  :: location                  !< [IN]  location, one of center/edge/vertex
 
-       double precision, intent(in) :: x_points_real(nbr_points)
-       double precision, intent(in) :: y_points_real(nbr_points)
+       double precision, intent(in) :: x_points_real(nbr_points) !< [IN]  longitudes of points
+       double precision, intent(in) :: y_points_real(nbr_points) !< [IN]  latitudes of points
 
-       integer, intent(out) :: point_id
+       integer, intent(out) :: point_id                  !< [OUT] point identifier
 
      end subroutine cham_fdef_points_dble
 
   end interface
 
-  ! --------------------------------------------------------------------
-
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the definition of cell or element masks
+  !!
+  !-----------------------------------------------------------------------
+  
   interface cham_fdef_cell_mask
 
      subroutine cham_fdef_cell_imask ( grid_id,    &
@@ -145,17 +158,21 @@ module mo_finterface
                                        cell_lmask, &
                                        mask_id )
 
-       integer, intent(in)  :: grid_id
-       integer, intent(in)  :: nbr_cells
-       logical, intent(in)  :: cell_lmask(nbr_cells)
-       integer, intent(out) :: mask_id
+       integer, intent(in)  :: grid_id               !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_cells             !< [IN]  number of cells
+       logical, intent(in)  :: cell_lmask(nbr_cells) !< [IN]  mask array
+       integer, intent(out) :: mask_id               !< [OUT] mask identifier
 
      end subroutine cham_fdef_cell_lmask
 
   end interface
 
-  ! --------------------------------------------------------------------
-
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the definition of point masks
+  !!
+  !-----------------------------------------------------------------------
+  
   interface cham_fdef_point_mask
 
      subroutine cham_fdef_point_imask ( grid_id,     &
@@ -175,17 +192,21 @@ module mo_finterface
                                         point_lmask, &
                                         mask_id )
 
-       integer, intent(in)  :: grid_id
-       integer, intent(in)  :: nbr_cells
-       logical, intent(in)  :: point_lmask(nbr_cells)
-       integer, intent(out) :: mask_id
+       integer, intent(in)  :: grid_id                !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_cells              !< [IN]  number of cells
+       logical, intent(in)  :: point_lmask(nbr_cells) !< [IN]  mask array
+       integer, intent(out) :: mask_id                !< [OUT] mask identifier
 
      end subroutine cham_fdef_point_lmask
 
   end interface
 
-  ! --------------------------------------------------------------------
-
+  !-----------------------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the definition of connectivity between vertices and cells
+  !!
+  !-----------------------------------------------------------------------------------
+  
   interface cham_fdef_point_connectivity
 
      subroutine cham_fdef_point_connectivity ( point_id,            &
@@ -194,11 +215,11 @@ module mo_finterface
                                                nbr_entries,         &
                                                point_connectivity )
 
-       integer, intent (in) :: point_id
-       integer, intent (in) :: nbr_points
-       integer, intent (in) :: nbr_connections(nbr_points)
-       integer, intent (in) :: nbr_entries
-       integer, intent (in) :: point_connectivity(nbr_entries)
+       integer, intent (in) :: point_id                        !< [IN] point identifier
+       integer, intent (in) :: nbr_points                      !< [IN] number of points
+       integer, intent (in) :: nbr_connections(nbr_points)     !< [IN] number of connections for each point
+       integer, intent (in) :: nbr_entries                     !< [IN] sum nbr_points in nbr_connections
+       integer, intent (in) :: point_connectivity(nbr_entries) !< [IN] connetivity between points
 
      end subroutine cham_fdef_point_connectivity
 
