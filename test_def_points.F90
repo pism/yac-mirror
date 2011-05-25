@@ -3,6 +3,7 @@
 program test_def_points
 
   use utest
+  use mo_finterface, only : cham_fdef_points
 
   implicit none
 
@@ -35,12 +36,12 @@ program test_def_points
   grid_id  = 1
   point_id = 99
 
-  call def_points ( grid_id,    &
-                    nbr_points, &
-                    location,   &
-                    x_points,   &
-                    y_points,   &
-                    point_id )
+  call cham_fdef_points ( grid_id,    &
+                          nbr_points, &
+                          location,   &
+                          x_points,   &
+                          y_points,   &
+                          point_id )
   
   result = point_id == 1
 

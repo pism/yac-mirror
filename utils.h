@@ -1,0 +1,36 @@
+#ifndef UTILS_H
+#define UTILS_H
+
+// dependency list
+struct dep_list {
+   unsigned num_elements;
+   unsigned * num_deps_per_element;
+   unsigned * dependencies;
+
+   unsigned * prescan; //exclusive prefix sum ([0]=0, [1]=num_dep[0], 
+                       //                      [2]=num_dep[0]+num_dep[1], ...)
+};
+
+// const_dep_list has the same memory layout as dep_list, 
+// however the contents is constant
+struct const_dep_list {
+   unsigned const num_elements;
+   unsigned const * const num_deps_per_element;
+   unsigned const * const dependencies;
+
+   unsigned const * const prescan; //exclusive prefix sum ([0]=0, [1]=num_dep[0], 
+                                   //                      [2]=num_dep[0]+num_dep[1], ...)
+};
+
+void init_dep_list (struct dep_list * list); // initlizes a dependency list
+void set_dependencies (struct dep_list * list, unsigned num_elements,
+                       unsigned * num_deps_per_element, unsigned * dependencies);
+unsigned const * get_dependencies_of_element (struct const_dep_list list, unsigned index);
+unsigned get_total_num_dependencies(struct dep_list list);
+void generate_prescan (struct dep_list * list); // generates prescan if
+                                                // num_deps_per_element and dependencies
+                                                // are available
+void invert_dep_list(struct const_dep_list dep, struct dep_list * inv_dep); // generates an inverted
+                                                                            // dependency list
+void free_dep_list(struct dep_list * list);
+#endif // UTILS_H

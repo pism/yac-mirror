@@ -3,6 +3,7 @@
 program test_def_grid
 
   use utest
+  use mo_finterface, only : cham_fdef_grid
 
   implicit none
 
@@ -17,22 +18,33 @@ program test_def_grid
   call start_test("def_grid")
 
   comp_id = 1
-  grid_id = 99
+  grid_id = 0
 
   grid_shape(1,:) = 1
   grid_shape(2,:) = 10
 
-  call def_grid ( comp_id,    &
-                  ndim,       &
-                  grid_shape, &
-                  grid_id )
+  call cham_fdef_grid ( comp_id,    &
+                        ndim,       &
+                        grid_shape, &
+                        grid_id )
   
-  result = ( grid_id == 1 )
+  result = ( grid_id /= 0 )
 
   call test ( result )
 
-  call stop_test
+  print *, ' def_grid returned grid_id ', grid_id
+
+  call cham_fdef_grid ( comp_id,    &
+                        ndim,       &
+                        grid_shape, &
+                        grid_id )
+  
+  result = ( grid_id /= 0 )
+
+  call test ( result )
 
   print *, ' def_grid returned grid_id ', grid_id
+
+  call stop_test
 
 end program test_def_grid

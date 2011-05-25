@@ -1,103 +1,124 @@
 #include "coupham.h"
 #include <stdlib.h>
 
-unsigned get_num_tgt_cells (void * const grid, enum grid_type type) {
-   switch (type) {
-      case REG2D:
-         return ((struct reg2d_grid *)grid)->num_cells[0] * 
-                ((struct reg2d_grid *)grid)->num_cells[1];
-      case UNSTRUCT:
-         return ((struct unstruct_grid *)grid)->num_cells;
-      default:
-         return -1;
+static void check_array_size(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
+
+   unsigned const array_inc_size = 1024 / sizeof(array[0]);
+
+   if (requested_size > *curr_array_size) {
+
+      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
+      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
    }
 }
 
-void init_grid_cell(struct grid_cell * cell) {
-
-   cell->coordintes_x = NULL;
-   cell->coordintes_y = NULL;
-   cell->num_corners = 0;
-}
-
-void get_grid_cell (void * const grid, enum grid_type type,
-                    unsigned cell_index, struct grid_cell * cell) {
-
-   unsigned num_corners;
-
-   // get the number of corners per cell for the current cell index
-   switch (type) {
-      case REG2D:
-
-         num_corners = 4;
-         break;
-      case UNSTRUCT:
-
-         num_corners = ((struct unstruct_grid *)grid)->num_corners_per_cell;
-         break;
-      default:
-         break;
-   }
-
-   // if the memory for the coordintes needs to be reallocated
-   if (num_corners != cell->num_corners) {
-      cell->coordintes_x = realloc (cell->coordintes_x, num_corners * sizeof(cell->coordintes_x[0]));
-      cell->coordintes_y = realloc (cell->coordintes_y, num_corners * sizeof(cell->coordintes_y[0]));
-   }
-
-   cell->num_corners = num_corners;
-
-   switch (type) {
-      case REG2D:
-      {
-         unsigned x_index, y_index;
-
-         x_index = cell_index % ((struct reg2d_grid *)grid)->num_cells[1];
-         y_index = cell_index / ((struct reg2d_grid *)grid)->num_cells[1];
-
-         cell->coordintes_x[0] = ((struct reg2d_grid *)grid)->coordintes_x[x_index];
-         cell->coordintes_x[1] = ((struct reg2d_grid *)grid)->coordintes_x[x_index+1];
-         cell->coordintes_x[2] = ((struct reg2d_grid *)grid)->coordintes_x[x_index+1];
-         cell->coordintes_x[3] = ((struct reg2d_grid *)grid)->coordintes_x[x_index];
-
-         cell->coordintes_y[0] = ((struct reg2d_grid *)grid)->coordintes_y[y_index];
-         cell->coordintes_y[1] = ((struct reg2d_grid *)grid)->coordintes_y[y_index];
-         cell->coordintes_y[2] = ((struct reg2d_grid *)grid)->coordintes_y[y_index+1];
-         cell->coordintes_y[3] = ((struct reg2d_grid *)grid)->coordintes_y[y_index+1];
-         break;
-      }
-      case UNSTRUCT:
-      {
-         unsigned i, curr_vertex;
-
-         for (i = 0; i < cell->num_corners; ++i) {
-
-            curr_vertex = ((struct unstruct_grid *)grid)->cell_vertices[cell_index * cell->num_corners + i];
-
-            cell->coordintes_x[i] = ((struct unstruct_grid *)grid)->vertex_coordintes_x[curr_vertex];
-            cell->coordintes_y[i] = ((struct unstruct_grid *)grid)->vertex_coordintes_y[curr_vertex];
-         }
-         break;
-      }
-      default:
-         break;
-   }
-}
-
-void find_overlapping_cells (void * const src_grid, enum grid_type src_grid_type, 
-                             void * const tgt_grid, enum grid_type tgt_grid_type,
-                             struct dep_list initial_src_to_tgt_dep, 
+void find_overlapping_cells (struct grid src_grid, struct grid tgt_grid,
+                             struct const_dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep) {
 
-   unsigned tgt_index;
+   unsigned i;
+
+   unsigned tgt_index, src_index;
+   unsigned num_tgt_cells, num_src_cells;
    struct grid_cell tgt_grid_cell, src_grid_cell;
+   unsigned num_total_deps;
+
+   unsigned curr_dependency_size;
+
+   unsigned * stack = NULL;
+   unsigned num_elements_on_stack;
+   unsigned curr_stack_size = 0;
+   unsigned const * curr_tgt_neighs;
+
+   unsigned * num_tgt_per_src_cell;
+   unsigned * src_tgt_dependencies;
+
+   unsigned * tgts_already_touched;
+
+   num_tgt_cells = get_num_grid_cells (tgt_grid);
+   num_src_cells = get_num_grid_cells (src_grid);
+
+   // allocates memory and initialises it with 0
+   num_tgt_per_src_cell = calloc (num_src_cells, sizeof (num_tgt_per_src_cell[0]));
+   curr_dependency_size = 0;
+   src_tgt_dependencies = NULL;
+
+   tgts_already_touched = calloc (num_tgt_cells, sizeof (tgts_already_touched[0]));
+
+   num_total_deps = 0;
 
    init_grid_cell (&tgt_grid_cell);
    init_grid_cell (&src_grid_cell);
 
-   for (tgt_index = 0; tgt_index < get_num_tgt_cells(tgt_grid, tgt_grid_type); 
-        ++tgt_index) {
+   struct const_dep_list tgt_cell_neigh_dep = get_cell_neigh_dep_list(&tgt_grid);
 
-      get_grid_cell (tgt_grid, tgt_grid_type, tgt_index, &tgt_grid_cell);
-   }
+   // for all src cells
+   for (src_index = 0; src_index < num_src_cells; ++src_index) {
+
+      get_grid_cell (src_grid, src_index, &src_grid_cell);
+
+      //check whether the current stack can hold the inital number of tgt cells
+      check_array_size (&stack, &curr_stack_size,
+                        initial_src_to_tgt_dep.num_deps_per_element[src_index]);
+      // add inital results to stack
+      num_elements_on_stack = 0;
+      {
+         unsigned const * initial_src_deps = 
+            get_dependencies_of_element(initial_src_to_tgt_dep, src_index);
+
+         for (i = 0; i < initial_src_to_tgt_dep.num_deps_per_element[src_index]; ++i) {
+
+            stack[num_elements_on_stack++] = initial_src_deps[i];
+            tgts_already_touched[initial_src_deps[i]] = src_index + 1;
+         }
+      }
+
+      // while there are still elements on the stack
+      while (num_elements_on_stack > 0) {
+
+         // pop top element of stack
+         tgt_index = stack[--num_elements_on_stack];
+
+         get_grid_cell (tgt_grid, tgt_index, &tgt_grid_cell);
+
+         // check overlap between src and tgt cell
+         // TODO: this check needs to be revisited because it has problems at the
+         //       poles and does not take different properties of regular and
+         //       unstructured grids into accout
+         if (check_overlap_cells(src_grid_cell, tgt_grid_cell)) {
+
+            //check whether the current dependency list can hold another dependency
+            check_array_size (&src_tgt_dependencies, &curr_dependency_size,
+                              num_total_deps+1);
+
+            // set dependency
+            src_tgt_dependencies[num_total_deps++] = tgt_index;
+            //increase the count of dependencies for the current source cell
+            ++(num_tgt_per_src_cell[src_index]);
+
+            // check size of stack
+            check_array_size(&stack, &curr_stack_size, curr_stack_size + 
+                             tgt_cell_neigh_dep.num_deps_per_element[tgt_index]);
+            // add neighbours to stack
+            curr_tgt_neighs = get_dependencies_of_element(tgt_cell_neigh_dep, tgt_index);
+            for (i = 0; i < tgt_cell_neigh_dep.num_deps_per_element[tgt_index]; ++i) {
+
+               if (tgts_already_touched[curr_tgt_neighs[i]] != src_index + 1) {
+                  stack[num_elements_on_stack++] = curr_tgt_neighs[i];
+                  tgts_already_touched[curr_tgt_neighs[i]] = src_index + 1;
+               }
+            }
+         } // if (check_overlap_cells(src_grid_cell, tgt_grid_cell))
+      } // while (num_elements_on_stack > 0)
+   } // for (src_index = 0; src_index < num_src_cells; ++src_index)
+
+   src_tgt_dependencies = realloc (src_tgt_dependencies,
+      num_total_deps * sizeof (src_tgt_dependencies[0]));
+
+   init_dep_list(src_to_tgt_dep);
+   set_dependencies(src_to_tgt_dep, num_src_cells, num_tgt_per_src_cell,
+                    src_tgt_dependencies);
+
+   free(stack);
+   free(tgts_already_touched);
 }

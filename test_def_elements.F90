@@ -3,13 +3,17 @@
 program test_def_elements
 
   use utest
+  use mo_finterface, only : cham_fdef_elements
 
   implicit none
 
-  integer :: grid_id
-
+  integer, parameter :: ndim = 2
   integer, parameter :: nbr_vertices = 5
   integer, parameter :: nbr_cells    = 20
+
+  integer :: grid_id
+  integer :: comp_id
+  integer :: grid_shape(2,ndim)
 
 #ifdef __use_REAL
   real :: x_vertices(nbr_vertices)
@@ -19,14 +23,18 @@ program test_def_elements
   double precision :: y_vertices(nbr_vertices)
 #endif
 
-  integer  :: vertex_to_cell(nbr_cells,nbr_vertices)
+  integer  :: cell_to_vertex(nbr_cells,nbr_vertices)
+  integer  :: nbr_vertices_per_cell(nbr_cells)
 
   integer  :: i, j
   logical  :: result
 
-  call start_test("def_elements")
+  call start_test("cham_fdef_elements")
 
-  grid_id = 1
+  comp_id = 1
+  grid_id = 0
+
+  nbr_vertices_per_cell(:) = 4
 
   do i = 1, nbr_vertices
       x_vertices(i) = 170.0
@@ -35,23 +43,37 @@ program test_def_elements
 
   do j = 1, nbr_vertices
      do i = 1, nbr_cells
-         vertex_to_cell(i,j) = 1
+         cell_to_vertex(i,j) = 1
      enddo
   enddo
 
-  call def_elements ( grid_id,      &
-                      nbr_vertices, &
-                      nbr_cells,    &
-                      x_vertices,   &
-                      y_vertices,   &
-                      vertex_to_cell )
+  !
+  ! Get a grid_id
+  !
+  grid_shape(1,:) = 1
+  grid_shape(2,:) = 10
+
+  call cham_fdef_grid ( comp_id,    &
+                        ndim,       &
+                        grid_shape, &
+                        grid_id )
+
+  print *, ' cham_fdef_elements works with grid_id ', grid_id
+
+  call cham_fdef_elements ( grid_id,               &
+                            nbr_vertices,          &
+                            nbr_cells,             &
+                            nbr_vertices_per_cell, &
+                            x_vertices,            &
+                            y_vertices,            &
+                            cell_to_vertex )
   
-  result = grid_id == 1
+  result = grid_id /= 0
 
   call test ( result )
 
   call stop_test
 
-  print *, ' def_elements returned grid_id ', grid_id
+  print *, ' cham_fdef_elements worked with grid_id ', grid_id
 
 end program test_def_elements

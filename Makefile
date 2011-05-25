@@ -1,12 +1,12 @@
 .SUFFIXES: .o .f90
 #
 CC      = gcc -pg
-CFLAGS  = -Wall -std=c99 -pg -Df2cFortran
+CFLAGS  = -Wall -std=c99 -g -pg -Df2cFortran
 
 FC = gfortran
 LD  = gfortran
 FFLAGS = -pg
-LDFLAGS =
+LDFLAGS = -lm
 #
 #-------------------------------------------------------------------------------
 # Rules
@@ -14,29 +14,43 @@ LDFLAGS =
 #
 default: all
 #
-
+SRCS = $(shell find -name "*.c")
+TESTS = $(patsubst %.c,%.x,$(shell ls test_*.c 2> /dev/null))
+TESTS += $(patsubst %.f90,%.x,$(shell ls test_*.f90 2> /dev/null))
+TESTS += $(patsubst %.F90,%.x,$(shell ls test_*.F90 2> /dev/null))
 # Objects
+UTILS_OBJ       = utils.o
+
 BITEST_OBJ      = bisection_search.o test_bisection.o
 BIPERFTEST_OBJ  = bisection_search.o test_perf_bisection.o
 OVTEST_OBJ      = check_overlap.o test_overlap.o
-BSTEST_OBJ      = bucket_search.o cell_covers_pole.o bisection_search.o test_bucket_search.o
-DEFGRIDTEST_OBJ = def_grid.o test_def_grid.o
-DEFELEMTEST_OBJ = def_elements_.o mo_interfaces.o def_elements.o test_def_elements.o
-DEFPOINTEST_OBJ = def_points_.o mo_interfaces.o def_points.o test_def_points.o
-PCTEST_OBJ      = cell_covers_pole.o test_polecover.o
-FOCTEST_OBJ     = find_overlapping_cells.o test_find_overlap.o
-ROUTINES_OBJ    = def_point_mask.o def_cell_mask.o def_point_connectivity.o
- 
+NOVTEST_OBJ     = new_check_overlap.o test_new_check_overlap.o
+BSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
+                  find_overlapping_cells.o check_overlap.o test_bucket_search.o
+DEFGRIDTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_grid.o utils.o grid.o
+DEFELEMTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_elements.o utils.o grid.o
+DEFPOINTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_points.o utils.o grid.o
+PCTEST_OBJ      = grid.o utils.o test_polecover.o
+FOCTEST_OBJ     = find_overlapping_cells.o utils.o grid.o check_overlap.o \
+                  test_find_overlap.o
+DPTEST_OBJ      = utils.o test_dep_list.o
+GRTEST_OBJ      = grid.o utils.o test_grid.o
+GXGTEST_OBJ     = new_check_overlap.o test_gcxgc.o
+GXLTEST_OBJ     = new_check_overlap.o test_gcxlatc.o
 # general rules
 
+-include $(SRCS:%.c=%.P)
+
 %.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -MD -c $< -o $@
+	@cp -f $*.d $*.P; \
+      sed -e 's/#.*//' -e 's/^[^:]*: *//' -e 's/ *\\$$//' \
+          -e '/^$$/ d' -e 's/$$/ :/' < $*.d >> $*.P; \
+	rm -f $*.d
 
 # targets
 
-all: test_bisection.x test_overlap.x test_perf_bisection.x \
-     test_bucket_search.x test_polecover.x test_def_grid.x \
-     test_def_elements.x test_def_points.x ROUTINES
+all: $(TESTS)
 
 test_bisection.x: $(BITEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
@@ -47,11 +61,14 @@ test_perf_bisection.x: $(BIPERFTEST_OBJ)
 test_overlap.x: $(OVTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
+test_new_check_overlap.x: $(NOVTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
 test_bucket_search.x: $(BSTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_def_grid.x: $(DEFGRIDTEST_OBJ)
-	$(FC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+	$(FC) $(FFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_def_elements.x: $(DEFELEMTEST_OBJ)
 	$(FC) $(FFLAGS) $^ -o $@ $(LDFLAGS)
@@ -65,14 +82,16 @@ test_polecover.x: $(PCTEST_OBJ)
 test_find_overlap.x: $(FOCTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
-ROUTINES: $(ROUTINES_OBJ)
+test_dep_list.x: $(DPTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
-# dependencies
+test_grid.x: $(GRTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
-test_bisection.o test_perf_bisection.o test_overlap.o test_bucket_search.o \
-test_polecover.o bucket_search.o check_overlap.o find_overlapping_cells.o  \
-test_find_overlap.o : coupham.h
-
+test_gcxgc.x: $(GXGTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+test_gcxlatc.x: $(GXLTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 #
 #-------------------------------------------------------------------------------
 # Fortran API Test programms
@@ -88,37 +107,26 @@ test_def_grid.o: test_def_grid.F90
 	$(FC) $(FFLAGS) -c test_def_grid.F90
 # 
 #-------------------------------------------------------------------------------
-#                     User API
-#-------------------------------------------------------------------------------
-# Fortran Subroutines
+# Fortran User API
 #-------------------------------------------------------------------------------
 #
-def_elements.o: def_elements.f90 mo_interfaces.o
-	$(FC) $(FFLAGS) -c def_elements.f90
+finterface.o: finterface.f90 mo_finterface.o
+	$(FC) $(FFLAGS) -c finterface.f90
 #
-def_points.o: def_points.f90 mo_interfaces.o
-	$(FC) $(FFLAGS) -c def_points.f90
-#
-mo_interfaces.o: mo_interfaces.f90
-	$(FC) $(FFLAGS) -c mo_interfaces.f90
+mo_finterface.o: mo_finterface.f90
+	$(FC) $(FFLAGS) -c mo_finterface.f90
 #
 #-------------------------------------------------------------------------------
-# C Subroutines
+# C User API and internal C interfaces
 #-------------------------------------------------------------------------------
 #
-def_grid.o: def_grid.c cfortran.h
-	$(CC) $(CFLAGS) -c def_grid.c
-#
-def_elements_.o: def_elements_.c cfortran.h
-	$(CC) $(CFLAGS) -c def_elements_.c
-#
-def_points_.o: def_points_.c cfortran.h
-	$(CC) $(CFLAGS) -c def_points_.c
+interface.o: interface.c interface.h cfortran.h grid.c utils.c
+	$(CC) $(CFLAGS) -c interface.c
 #
 #-------------------------------------------------------------------------------
 # Clean directory
 #-------------------------------------------------------------------------------
 #
 clean:
-	-rm -f *.o *.x *.mod *.MOD
+	-rm -f *.o *.x *.mod *.MOD *.P
 	-rm -f gmon.out

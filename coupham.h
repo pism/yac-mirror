@@ -1,39 +1,10 @@
-static double const common_grid_range[3][2] = {{-180,180},{-90,90},{0,0}};
-
-struct point {
-   double x, y;
-};
+#include "utils.h"
+#include "grid.h"
 
 struct line {
-   struct point p1, p2;
-};
-
-// dependency list
-struct dep_list {
-   unsigned num_elements;
-   unsigned * num_deps_per_element;
-   unsigned * dependencies;
-};
-
-struct unstruct_grid {
-   unsigned num_vertices, num_corners_per_cell, num_cells;
-   unsigned * cell_vertices;
-   double * vertex_coordintes_x, * vertex_coordintes_y;
-};
-
-struct reg2d_grid {
-   unsigned num_cells[2];
-   double * coordintes_x, * coordintes_y; 
-};
-
-enum grid_type {
-   UNSTRUCT,
-   REG2D,
-};
-
-struct grid_cell {
-   double * coordintes_x, * coordintes_y; 
-   unsigned num_corners;
+   struct {
+      double x, y;
+   } p1, p2;
 };
 
 void bisection_search (double const * data, unsigned data_length,
@@ -43,15 +14,44 @@ void bisection_search (double const * data, unsigned data_length,
 int check_overlap (int n_corners_src, struct line * const src, 
                    int n_corners_tgt, struct line * const tgt);
 
-unsigned search_init (struct unstruct_grid grid_data);
+int check_overlap_cells (struct grid_cell const cell_a, 
+                         struct grid_cell const cell_b);
+int new_check_overlap_cells (struct grid_cell const cell_a, 
+                             struct grid_cell const cell_b);
 
-void do_search (struct unstruct_grid const grid_data, unsigned const search_id, 
+unsigned search_init (struct grid grid_data);
+
+void do_search (struct grid const grid_data, unsigned const search_id, 
                 struct dep_list * deps);
 
-unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon, 
-                                                 double * const corners_lat);
-
-void find_overlapping_cells (void * const src_grid, enum grid_type src_grid_type, 
-                             void * const tgt_grid, enum grid_type tgt_grid_type,
-                             struct dep_list initial_src_to_tgt_dep, 
+void find_overlapping_cells (struct grid src_grid, struct grid tgt_grid,
+                             struct const_dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep);
+
+// compute the intersection points of two great circles
+// if p and q are != NULL they contain the intersection points
+// the return value is : 0 if the intersection points are neither on edge a or b
+//                      -1 if the great circles are identically
+//                         (p, q will not be set in this case)
+//                       1st bit will be set if p is on edge a
+//                       2nd bit will be set if q is on edge a
+//                       3rd bit will be set if p is on edge b
+//                       4th bit will be set if q is on edge b
+// based on http://www.geoclub.de/viewtopic.php?f=54&t=29689
+int gcxgc (struct edge edge_a, struct edge edge_b,
+           struct point * p, struct point * q);
+
+// compute the intersection points of a great circles (defined by edge a)
+// and a circle of latitude (defined by edge b)
+// if p and q are != NULL they contain the intersection points
+// the return value is : 0 if the intersection points are neither on edge a or b
+//                      -1 if the two circles do not intersect
+//                       1st bit will be set if p is on edge a
+//                       2nd bit will be set if q is on edge a
+//                       3rd bit will be set if p is on edge b
+//                       4th bit will be set if q is on edge b
+// based on http://www.rainerstumpe.de/HTML/kurse3.html
+// and http://www.naviuser.at/forum/showpost.php?p=2107&postcount=1
+int gcxlatc (struct edge edge_a, struct edge edge_b,
+             struct point * p, struct point * q);
+

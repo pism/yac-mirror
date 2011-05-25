@@ -1,0 +1,99 @@
+#include "utils.h"
+
+struct unstruct_grid {
+   struct dep_list cell_to_vertex;
+   unsigned num_vertices;
+};
+
+struct reg2d_grid {
+   unsigned num_cells[2];
+   unsigned cyclic[2];
+};
+
+// names for all available grid types
+enum grid_type {
+   UNSTRUCT,
+   REG2D,
+};
+
+// general grid struct
+struct grid {
+
+   // general grid data
+   struct dep_list cell_to_neigh;
+   enum grid_type type;
+   double * coordinates_x, * coordinates_y;
+
+   // grid data depending on grid type
+   union {
+      struct unstruct_grid unstruct;
+      struct reg2d_grid reg2d;
+   } type_dep_data;
+};
+
+enum edge_type {
+   GREAT_CIRCLE,
+   LAT_CIRCLE,
+};
+
+struct grid_cell {
+   double * coordinates_x, * coordinates_y;
+   enum edge_type * edge_type;
+   unsigned num_corners;
+};
+
+struct point {
+   double lon, lat;
+};
+
+struct edge {
+   struct point points[2];
+   enum edge_type edge_type;
+};
+
+static double const common_grid_range[3][2] = {{-180,180},{-90,90},{0,0}};
+
+void init_unstruct_grid(struct grid * grid, double * coordinates_x, 
+                        double * coordinates_y, unsigned num_vertices,
+                        struct dep_list cell_to_vertex);
+
+void init_reg2d_grid(struct grid * grid, double * coordinates_x, 
+                     double * coordinates_y, unsigned const num_cells[2],
+                     unsigned const cyclic[2]);
+
+// routine declaration
+void init_grid_cell(struct grid_cell * cell); // initiates a grid_cell struct
+
+void get_2d_grid_extent(struct grid const grid, double (* extent)[2]);
+                                             // returns the extent of the grid
+
+void get_grid_cell (struct grid const grid, unsigned cell_index, 
+                    struct grid_cell * cell); // returns a grid cell
+
+unsigned get_size_x_coords(struct grid const grid); // returns the size of the coordinates_x array
+unsigned get_size_y_coords(struct grid const grid); // returns the size of the coordinates_y array
+
+unsigned get_num_grid_cells (struct grid const grid); // returns the total number of
+                                                      // grid cells in the given  grid
+unsigned get_num_grid_corners (struct grid const grid); // returns the total number of
+                                                        // corners in the grid
+unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index);
+                                             // returns the number of corners
+                                             // for the given cell index
+unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index);
+                                             // returns an array that contais the indices
+                                             // of the x coords of all corners of the
+                                             // given cell
+unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index);
+                                             // returns an array that contais the indices
+                                             // of the y coords of all corners of the
+                                             // given cell
+struct const_dep_list get_cell_neigh_dep_list(struct grid * grid);
+                                              // returns a cell to neighbours dependency
+                                              // list
+
+void free_grid_cell(struct grid_cell * cell); // frees the memory allocated within the
+                                              // given cell
+
+unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon, 
+                                                 double * const corners_lat);

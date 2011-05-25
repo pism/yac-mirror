@@ -1,0 +1,547 @@
+#include "grid.h"
+#include "utils.h"
+#include "math.h"
+#include <stdlib.h>
+
+void init_grid_cell(struct grid_cell * cell) {
+
+   cell->coordinates_x = NULL;
+   cell->coordinates_y = NULL;
+   cell->edge_type = NULL;
+   cell->num_corners = 0;
+}
+
+void free_grid_cell(struct grid_cell * cell) {
+
+   if (cell->coordinates_x != NULL) free(cell->coordinates_x);
+   if (cell->coordinates_y != NULL) free(cell->coordinates_y);
+   if (cell->edge_type != NULL) free(cell->edge_type);
+
+   init_grid_cell(cell);
+}
+
+void init_grid(struct grid * grid) {
+
+   init_dep_list(&grid->cell_to_neigh);
+}
+
+void init_reg2d_grid(struct grid * grid, double * coordinates_x, 
+                     double * coordinates_y, unsigned const num_cells[2],
+                     unsigned const cyclic[2]) {
+
+   grid->coordinates_x = coordinates_x;
+   grid->coordinates_y = coordinates_y;
+
+   grid->type = REG2D;
+
+   grid->type_dep_data.reg2d.num_cells[0] = num_cells[0];
+   grid->type_dep_data.reg2d.num_cells[1] = num_cells[1];
+   grid->type_dep_data.reg2d.cyclic[0] = cyclic[0];
+   grid->type_dep_data.reg2d.cyclic[1] = cyclic[1];
+
+   init_grid(grid);
+}
+
+void init_unstruct_grid(struct grid * grid, double * coordinates_x, 
+                        double * coordinates_y, unsigned num_vertices,
+                        struct dep_list cell_to_vertex) {
+
+   grid->coordinates_x = coordinates_x;
+   grid->coordinates_y = coordinates_y;
+
+   grid->type = UNSTRUCT;
+
+   grid->type_dep_data.unstruct.cell_to_vertex = cell_to_vertex;
+   grid->type_dep_data.unstruct.num_vertices = num_vertices;
+
+   init_grid(grid);
+}
+
+void get_grid_cell (struct grid const grid, unsigned cell_index,
+                    struct grid_cell * cell) {
+
+   unsigned num_corners;
+
+   num_corners = get_num_cell_corners(grid, cell_index);
+
+   // if the memory for the coordintes needs to be reallocated
+   if (num_corners != cell->num_corners) {
+      cell->coordinates_x = realloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
+      cell->coordinates_y = realloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
+      cell->edge_type = realloc (cell->edge_type, num_corners * sizeof(cell->edge_type[0]));
+   }
+
+   cell->num_corners = num_corners;
+
+   switch (grid.type) {
+      case REG2D:
+      {
+         unsigned x_index, y_index;
+
+         y_index = cell_index / grid.type_dep_data.reg2d.num_cells[1];
+         x_index = cell_index - y_index * grid.type_dep_data.reg2d.num_cells[1];
+
+         cell->coordinates_x[0] = grid.coordinates_x[x_index];
+         cell->coordinates_x[1] = grid.coordinates_x[x_index+1];
+         cell->coordinates_x[2] = grid.coordinates_x[x_index+1];
+         cell->coordinates_x[3] = grid.coordinates_x[x_index];
+
+         cell->coordinates_y[0] = grid.coordinates_y[y_index];
+         cell->coordinates_y[1] = grid.coordinates_y[y_index];
+         cell->coordinates_y[2] = grid.coordinates_y[y_index+1];
+         cell->coordinates_y[3] = grid.coordinates_y[y_index+1];
+
+         cell->edge_type[0] = LAT_CIRCLE;
+         cell->edge_type[1] = GREAT_CIRCLE;
+         cell->edge_type[2] = LAT_CIRCLE;
+         cell->edge_type[3] = GREAT_CIRCLE;
+         break;
+      }
+      case UNSTRUCT:
+      {
+         unsigned i;
+         unsigned const * curr_vertex;
+
+         curr_vertex = get_dependencies_of_element (
+            *(struct const_dep_list*)&(grid.type_dep_data.unstruct.cell_to_vertex),
+            cell_index);
+
+         for (i = 0; i < cell->num_corners; ++i) {
+
+            cell->coordinates_x[i] = grid.coordinates_x[curr_vertex[i]];
+            cell->coordinates_y[i] = grid.coordinates_y[curr_vertex[i]];
+            cell->edge_type[i] = GREAT_CIRCLE;
+         }
+         break;
+      }
+      default:
+         break;
+   }
+}
+
+void get_2d_grid_extent(struct grid const grid, double (* extent)[2]) {
+
+   unsigned i;
+
+   //--------------------------------
+   // compute the extent of the grid
+   //--------------------------------
+
+   if (get_num_grid_corners(grid) == 0) return;
+   if (extent == NULL) return;
+
+   extent[0][0] = extent[0][1] = grid.coordinates_x[0];
+   extent[1][0] = extent[1][1] = grid.coordinates_y[0];
+
+   for (i = 1; i < get_size_x_coords(grid); ++i) {
+
+      if (extent[0][0] > grid.coordinates_x[i]) extent[0][0] = grid.coordinates_x[i];
+      if (extent[0][1] < grid.coordinates_x[i]) extent[0][1] = grid.coordinates_x[i];
+   }
+
+   for (i = 1; i < get_size_y_coords(grid); ++i) {
+
+      if (extent[1][0] > grid.coordinates_y[i]) extent[1][0] = grid.coordinates_y[i];
+      if (extent[1][1] < grid.coordinates_y[i]) extent[1][1] = grid.coordinates_y[i];
+   }
+
+   //----------------------
+   // check for pole cells
+   //----------------------
+
+   struct grid_cell cell;
+
+   init_grid_cell(&cell);
+
+   // test whether the grid data includes the pole
+   for (i = 0; i < get_num_grid_cells(grid); ++i) {
+        
+      // get the current cell
+      get_grid_cell(grid, i, &cell);
+
+      // check the cell
+      if (cell_covers_pole(cell.num_corners, cell.coordinates_x, cell.coordinates_y)) {
+
+         if (cell.coordinates_y[0] > 0)
+            extent[0][1] = 90.0;
+         else
+            extent[1][0] = -90.0;
+      }
+   } // i
+
+   free_grid_cell(&cell);
+}
+
+unsigned get_size_x_coords(struct grid const grid) {
+
+   switch (grid.type) {
+      case REG2D:
+         return grid.type_dep_data.reg2d.num_cells[0] + 1; 
+      case UNSTRUCT:
+         return grid.type_dep_data.unstruct.num_vertices;
+      default:
+         return -1;
+   }
+}
+
+unsigned get_size_y_coords(struct grid const grid) {
+
+   switch (grid.type) {
+      case REG2D:
+         return grid.type_dep_data.reg2d.num_cells[1] + 1; 
+      case UNSTRUCT:
+         return grid.type_dep_data.unstruct.num_vertices;
+      default:
+         return -1;
+   }
+}
+
+unsigned get_num_grid_cells (struct grid const grid) {
+   switch (grid.type) {
+      case REG2D:
+         return grid.type_dep_data.reg2d.num_cells[0] * 
+                grid.type_dep_data.reg2d.num_cells[1];
+      case UNSTRUCT:
+         return grid.type_dep_data.unstruct.cell_to_vertex.num_elements;
+      default:
+         return -1;
+   }
+}
+
+unsigned get_num_grid_corners (struct grid const grid) {
+   switch (grid.type) {
+      case REG2D:
+         return (grid.type_dep_data.reg2d.num_cells[0]+1) * 
+                (grid.type_dep_data.reg2d.num_cells[1]+1);
+      case UNSTRUCT:
+         return grid.type_dep_data.unstruct.num_vertices;
+      default:
+         return -1;
+   }
+}
+
+unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index) {
+   switch (grid.type) {
+      case REG2D:
+         return 4;
+      case UNSTRUCT:
+         return grid.type_dep_data.unstruct.cell_to_vertex.num_deps_per_element[cell_index];
+      default:
+         return -1;
+   }
+}
+
+unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index) {
+
+   switch (grid.type) {
+      case REG2D:
+         {
+            static unsigned cell_corners[4];
+            unsigned x_index, y_index;
+
+            y_index = cell_index / grid.type_dep_data.reg2d.num_cells[1];
+            x_index = cell_index - y_index * grid.type_dep_data.reg2d.num_cells[1];
+
+            cell_corners[0] = x_index;
+            cell_corners[1] = x_index + 1;
+            cell_corners[2] = x_index + 1;
+            cell_corners[3] = x_index;
+
+            return cell_corners;
+         }
+      case UNSTRUCT:
+
+         return get_dependencies_of_element(
+            *(struct const_dep_list*)&grid.type_dep_data.unstruct.cell_to_vertex,
+            cell_index);
+      default:
+         return NULL;
+   }
+}
+
+unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index) {
+
+   switch (grid.type) {
+      case REG2D:
+         {
+            static unsigned cell_corners[4];
+            unsigned y_index;
+
+            y_index = cell_index / grid.type_dep_data.reg2d.num_cells[1];
+
+            cell_corners[0] = y_index;
+            cell_corners[1] = y_index;
+            cell_corners[2] = y_index + 1;
+            cell_corners[3] = y_index + 1;
+
+            return cell_corners;
+         }
+      case UNSTRUCT:
+
+         return get_dependencies_of_element(
+            *(struct const_dep_list*)&grid.type_dep_data.unstruct.cell_to_vertex,
+            cell_index);
+      default:
+         return NULL;
+   }
+}
+
+void generate_cell_neigh_dep (struct grid * grid) {
+
+   unsigned total_num_neighs;
+   unsigned num_cells;
+   unsigned * num_neigh_per_cell;
+   unsigned * cell_neigh_dependencies;
+   unsigned * curr_cell_neigh_dep;
+   unsigned curr_cell_index;
+
+   unsigned i, j, k;
+
+   total_num_neighs = 0;
+
+   num_cells = get_num_grid_cells(*grid);
+   num_neigh_per_cell = calloc (num_cells, sizeof (num_neigh_per_cell[0]));
+
+   switch (grid->type) {
+
+      case UNSTRUCT:
+
+         {
+            char * cell_neigh_matrix;
+            char * curr_neigh_vector;
+            unsigned curr_neigh_index;
+         
+            struct dep_list vertex_to_cell;
+            unsigned const * curr_vertex_to_cell;
+
+            // generate a vertex to cell mapping
+            invert_dep_list(*((struct const_dep_list *)&grid->type_dep_data.unstruct.cell_to_vertex),
+                            &vertex_to_cell);
+
+            cell_neigh_matrix = calloc (num_cells * num_cells, sizeof(cell_neigh_matrix[0]));
+
+            // fill cell neigh matrix and count the number of neighbours per cell
+            for (i = 0; i < vertex_to_cell.num_elements; ++i) {
+
+               curr_vertex_to_cell = get_dependencies_of_element(
+                  *(struct const_dep_list*)&vertex_to_cell, i);
+
+               for (j = 0; j < vertex_to_cell.num_deps_per_element[i]; ++j) {
+
+                  curr_cell_index = curr_vertex_to_cell[j];
+
+                  for (k = 0; k < vertex_to_cell.num_deps_per_element[i]; ++k) {
+
+                     if (k == j) continue;
+
+                     curr_neigh_index = curr_vertex_to_cell[k];
+
+                     if (cell_neigh_matrix[curr_cell_index +
+                                           curr_neigh_index*num_cells] == 0) {
+
+                        ++num_neigh_per_cell[curr_cell_index];
+                        ++num_neigh_per_cell[curr_neigh_index];
+                        total_num_neighs += 2;
+
+                        cell_neigh_matrix[curr_cell_index +
+                                          curr_neigh_index*num_cells] = 1;
+                        cell_neigh_matrix[curr_neigh_index +
+                                          curr_cell_index*num_cells] = 1;
+                     }
+                  }
+               }
+            }
+
+            cell_neigh_dependencies = malloc (total_num_neighs * 
+                                              sizeof(cell_neigh_dependencies[0]));
+
+            // set cell_neigh_dependencies
+            curr_neigh_vector = cell_neigh_matrix;
+            curr_cell_neigh_dep = cell_neigh_dependencies;
+            for (i = 0; i < num_cells; ++i) {
+
+               for (j = 0; j < num_cells; ++j) {
+
+                  if (curr_neigh_vector[j]) {
+
+                     *(curr_cell_neigh_dep++) = j;
+                  }
+               }
+               curr_neigh_vector += num_cells;
+            }
+            free_dep_list(&vertex_to_cell);
+            free(cell_neigh_matrix);
+         }
+         break;
+
+      case REG2D:
+
+         // compute the number of total neighbours
+         total_num_neighs = 0;
+         // if there are inner cells (which always have 8 neighbours)
+         if (grid->type_dep_data.reg2d.num_cells[0] > 2 &&
+             grid->type_dep_data.reg2d.num_cells[1] > 2)
+            total_num_neighs = (grid->type_dep_data.reg2d.num_cells[0]-2) *
+                               (grid->type_dep_data.reg2d.num_cells[1]-2) * 8;
+         // if the right and left boundary contains cells
+         if (grid->type_dep_data.reg2d.num_cells[1] > 2) {
+
+            // if this boundary is cyclic
+            if (grid->type_dep_data.reg2d.cyclic[0])
+               total_num_neighs += 2 * 8 * (grid->type_dep_data.reg2d.num_cells[1]-2);
+            else
+               total_num_neighs += 2 * 5 * (grid->type_dep_data.reg2d.num_cells[1]-2);
+         }
+         // if the upper and lower boundary contains cells
+         if (grid->type_dep_data.reg2d.num_cells[0] > 2) {
+
+            // if this boundary is cyclic
+            if (grid->type_dep_data.reg2d.cyclic[1])
+               total_num_neighs += 2 * 8 * (grid->type_dep_data.reg2d.num_cells[0]-2);
+            else
+               total_num_neighs += 2 * 5 * (grid->type_dep_data.reg2d.num_cells[0]-2);
+         }
+         // add the number of neighbours for the four corners
+         total_num_neighs += 4 * 3;
+         if (grid->type_dep_data.reg2d.cyclic[0]) total_num_neighs += 4 * 2;
+         if (grid->type_dep_data.reg2d.cyclic[1]) total_num_neighs += 4 * 2;
+         if (grid->type_dep_data.reg2d.cyclic[0] && grid->type_dep_data.reg2d.cyclic[1])
+            total_num_neighs += 4 * 1;
+
+         //as an upper estimate we assume that there are 4 neighbours per cell
+         cell_neigh_dependencies = malloc (total_num_neighs * sizeof(cell_neigh_dependencies[0]));
+
+         enum position {
+            LOW   = 1 << 0,
+            LORI  = 1 << 1, // lower right
+            RIGHT = 1 << 2,
+            UPRI  = 1 << 3, // upper right
+            UP    = 1 << 4,
+            UPLE  = 1 << 5, // upper left
+            LEFT  = 1 << 6, 
+            LOLE  = 1 << 7, // lower left
+            FULL  = 255
+         };
+
+         unsigned valid_neigh, temp_vaid_neigh;
+         unsigned neigh_offset[8];
+
+         // set the neighbours
+         curr_cell_neigh_dep = cell_neigh_dependencies;
+         for (i = 0; i < grid->type_dep_data.reg2d.num_cells[1]; ++i) {
+
+            neigh_offset[0] =     - grid->type_dep_data.reg2d.num_cells[1];
+            neigh_offset[1] =   1 - grid->type_dep_data.reg2d.num_cells[1];
+            neigh_offset[2] =   1;
+            neigh_offset[3] =   1 + grid->type_dep_data.reg2d.num_cells[1];
+            neigh_offset[4] =       grid->type_dep_data.reg2d.num_cells[1];
+            neigh_offset[5] = - 1 + grid->type_dep_data.reg2d.num_cells[1];
+            neigh_offset[6] = - 1;
+            neigh_offset[7] = - 1 - grid->type_dep_data.reg2d.num_cells[1];
+
+            temp_vaid_neigh = FULL;
+
+            // if the grid is not cyclic in vertical direction
+            if (!grid->type_dep_data.reg2d.cyclic[1]) {
+               // if we are at the lower boundary of the grid
+               if (i == 0) temp_vaid_neigh &= ~(LOW + LOLE + LORI); // deactivates the 3 left neighs
+               // if we are at the upper boundary of the grid
+               else if (i == grid->type_dep_data.reg2d.num_cells[0]-1)
+                  temp_vaid_neigh &= ~(UP + UPRI + UPLE); // deactivates the 3 right neighs
+            } else {
+               // if we are at the lower boundary of the grid
+               if (i == 0) {
+                  neigh_offset[0] += num_cells;
+                  neigh_offset[1] += num_cells;
+                  neigh_offset[7] += num_cells;
+                      // if we are at the upper boundary of the grid
+               } else if (i == grid->type_dep_data.reg2d.num_cells[0]-1) {
+                  neigh_offset[1] -= num_cells;
+                  neigh_offset[2] -= num_cells;
+                  neigh_offset[3] -= num_cells;
+               }
+            }
+
+            for (j = 0; j < grid->type_dep_data.reg2d.num_cells[0]; ++j) {
+
+               valid_neigh = temp_vaid_neigh;
+               // if the grid is not cyclic in horizontal direction
+               if (!grid->type_dep_data.reg2d.cyclic[0]) {
+                  // if we are at the left boundary of the grid
+                  if (j == 0) valid_neigh &= ~(LEFT + LOLE + UPLE); // deactivates the 3 lower neighs
+                  // if we are at the right boundary of the grid
+                  else if (j == grid->type_dep_data.reg2d.num_cells[1]-1)
+                     valid_neigh &= ~(RIGHT + UPRI + LORI); // deactivates the 3 upper neighs
+               } else {
+               // if we are at the left boundary of the grid
+               if (j == 0) {
+                  neigh_offset[5] += grid->type_dep_data.reg2d.num_cells[1];
+                  neigh_offset[6] += grid->type_dep_data.reg2d.num_cells[1];
+                  neigh_offset[7] += grid->type_dep_data.reg2d.num_cells[1];
+                      // if we are at the right boundary of the grid
+               } else if (j == grid->type_dep_data.reg2d.num_cells[1]-1) {
+                  neigh_offset[1] -= grid->type_dep_data.reg2d.num_cells[1];
+                  neigh_offset[2] -= grid->type_dep_data.reg2d.num_cells[1];
+                  neigh_offset[3] -= grid->type_dep_data.reg2d.num_cells[1];
+               }
+            }
+
+               curr_cell_index = j + i * grid->type_dep_data.reg2d.num_cells[1];
+
+               // for all neighbours
+               for (k = 0; k < 8; ++k) {
+
+                  if (valid_neigh & (1 << k)) {
+
+                     ++num_neigh_per_cell[curr_cell_index];
+                     *(curr_cell_neigh_dep++) = curr_cell_index + neigh_offset[k];
+                  }
+               }
+            }
+         }
+         break;
+   }
+
+   set_dependencies (&(grid->cell_to_neigh), num_cells, num_neigh_per_cell,
+                     cell_neigh_dependencies);
+}
+
+struct const_dep_list get_cell_neigh_dep_list(struct grid * grid) {
+
+   if (grid->cell_to_neigh.num_elements == 0) generate_cell_neigh_dep(grid);
+   return *((struct const_dep_list *)&grid->cell_to_neigh);
+}
+
+unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon, 
+                                                 double * const corners_lat) {
+
+   unsigned i;
+
+   int sense;
+   double angle;
+
+   // test if any corner is directly on the pole
+   for (i = 0; i < num_corners; ++i)
+      if (fabs(corners_lat[i]) == 90.0) return 1;
+
+   sense = 0;
+
+   // for all edges
+
+   for (i = 0; i < num_corners-1; ++i) {
+
+      angle = corners_lon[i+1] - corners_lon[i];
+      if (angle - (double)((int)((angle - 180.0)/360.0))*360.0 >= 0.0)
+         ++sense;
+      else 
+         --sense;
+   }
+
+   angle = corners_lon[0] - corners_lon[num_corners-1];
+   if (angle - (double)((int)((angle - 180.0)/360.0))*360.0 >= 0.0)
+      ++sense;
+   else 
+      --sense;
+
+   return abs(sense) == num_corners;
+}
