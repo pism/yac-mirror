@@ -117,3 +117,24 @@ void free_dep_list(struct dep_list * list) {
 
    init_dep_list(list);
 }
+
+static void ** pointer_lookup_table = NULL;
+static unsigned pointer_lookup_table_size = 0;
+
+unsigned pointer_to_unique_id(void * pointer) {
+
+   pointer_lookup_table = realloc (pointer_lookup_table,
+      ++pointer_lookup_table_size * sizeof(pointer_lookup_table[0]));
+
+   pointer_lookup_table[pointer_lookup_table_size-1] = pointer;
+
+   return pointer_lookup_table_size - 1;
+}
+
+void * unique_id_to_pointer(unsigned id) {
+
+   if (id < pointer_lookup_table_size)
+      return pointer_lookup_table[id];
+   else
+      return NULL;
+}
