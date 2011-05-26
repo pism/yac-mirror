@@ -14,6 +14,7 @@ struct reg2d_grid {
 enum grid_type {
    UNSTRUCT,
    REG2D,
+   UNDEFINED,
 };
 
 // general grid struct
@@ -53,12 +54,10 @@ struct edge {
 
 static double const common_grid_range[3][2] = {{-180,180},{-90,90},{0,0}};
 
-// grid ID and allocation of memory to store grid info
-
-unsigned get_new_grid_handle(); // grid ID and allocation of memory to store grid info
-
 // initialisation of grids
- 
+
+void init_undef_grid(struct grid * grid);
+
 void init_unstruct_grid(struct grid * grid, double * coordinates_x, 
                         double * coordinates_y, unsigned num_vertices,
                         struct dep_list cell_to_vertex);

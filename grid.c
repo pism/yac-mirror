@@ -3,15 +3,12 @@
 #include "math.h"
 #include <stdlib.h>
 
-unsigned get_new_grid_handle() {
+void init_undef_grid(struct grid * grid) {
 
-  struct grid * grid;
-  unsigned static num_grid_handles = 0;
-
-  ++num_grid_handles;
-  grid = realloc(grid, num_grid_handles * sizeof(*grid));
-
-  return num_grid_handles-1;
+   init_dep_list(&(grid->cell_to_neigh));
+   grid->type = UNDEFINED;
+   grid->coordinates_x = NULL;
+   grid->coordinates_y = NULL;
 }
 
 void init_grid_cell(struct grid_cell * cell) {
@@ -511,6 +508,11 @@ void generate_cell_neigh_dep (struct grid * grid) {
             }
          }
          break;
+
+      default :
+
+         // TODO: we need some error handling here
+         return;
    }
 
    set_dependencies (&(grid->cell_to_neigh), num_cells, num_neigh_per_cell,
