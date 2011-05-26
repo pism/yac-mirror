@@ -12,9 +12,9 @@ struct reg2d_grid {
 
 // names for all available grid types
 enum grid_type {
-   UNSTRUCT,
-   REG2D,
-   UNDEFINED,
+   UNDEFINED = 0,
+   UNSTRUCT  = 1,
+   REG2D     = 2,
 };
 
 // general grid struct
