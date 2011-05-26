@@ -4,6 +4,7 @@
 #include "grid.h"
 
      void cham_cdef_grid ( int const comp_id,
+                           int const grid_type,
                            int const ndim,
                            int * grid_shape,
                            int * grid_id ) {
@@ -45,6 +46,11 @@
                                double *x_vertices,
                                double *y_vertices,
                                int *cell_to_vertex_in ) {
+       int i;
+       int len;
+
+       double *user_x_vertices;
+       double *user_y_vertices;
 
        unsigned int *nbr_vertices_per_cell;
        unsigned int *cell_to_vertex_dep;
@@ -55,10 +61,21 @@
 
        unstruct_grid = unique_id_to_pointer(grid_id);
 
-       /* TODO: We need to digest the grid_id here in order to be able to store more than just one grid. */
-
+       /* store connectivity data data */
+ 
        nbr_vertices_per_cell = (unsigned *)num_vertices_per_cell;
-       cell_to_vertex_dep = (unsigned *)cell_to_vertex_in;
+
+       len = 0;
+
+       for ( i=0; i < nbr_cells; i++ ) {
+	 len = len + num_vertices_per_cell[i];
+       }
+
+       cell_to_vertex_dep = malloc ( len * sizeof (cell_to_vertex_dep) );
+
+       for ( i=0; i < len; i++ ) {
+	 cell_to_vertex_dep  = cell_to_vertex_in[i];
+       }
 
        init_dep_list ( &cell_to_vertex );
 
@@ -67,9 +84,19 @@
                           nbr_vertices_per_cell,
                           cell_to_vertex_dep );
 
+       /* store vertex coordinates */
+
+       user_x_vertices = malloc( nbr_vertices * sizeof (*user_x_vertices) );
+       user_y_vertices = malloc( nbr_vertices * sizeof (*user_y_vertices) );
+
+       for ( i=0; i < nbr_cells; i++ ) {
+	 user_x_vertices[i] = x_vertices[i];
+	 user_y_vertices[i] = y_vertices[i];
+       }
+
        init_unstruct_grid ( unstruct_grid,
-                            x_vertices,
-                            y_vertices,
+                            user_x_vertices,
+                            user_y_vertices,
                             nbr_vertices,
                             cell_to_vertex);
        return;

@@ -11,9 +11,19 @@
 !>  - cham_fdef_cell_mask
 !>  - cham_fdef_point_mask
 !<
-!  ---------------------------------------------------------------------
+!  ----------------------------------------------------------------------
 
 module mo_finterface
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Grid types
+  !!
+  !----------------------------------------------------------------------
+
+  integer, parameter :: CHAM_UNDEFINED = 0
+  integer, parameter :: CHAM_UNSTRUCT  = 1
+  integer, parameter :: CHAM_REG2D     = 2
 
   !-----------------------------------------------------------------------
   !>
@@ -24,11 +34,13 @@ module mo_finterface
   interface cham_fdef_grid
      
      subroutine cham_fdef_grid ( comp_id,    &
+       &                         grid_type,  &
        &                         ndim,       &
        &                         grid_shape, &
        &                         grid_id )
 
        integer, intent(in)  :: comp_id            !< [IN]  component identifier 
+       integer, intent(in)  :: grid_type          !< [IN]  grid type
        integer, intent(in)  :: ndim               !< [IN]  number of dimensions
        integer, intent(in)  :: grid_shape(2,ndim) !< [IN]  shape of grid array
        integer, intent(out) :: grid_id            !< [OUT] grid ID

@@ -9,17 +9,19 @@
 /** Elementary definition of the grid.
 
      \param comp_id     - component Id
+     \param grid_type   - grid type (unstructured | regular) 
      \param ndim        - number of dimensions
      \param grid_shape  - dimension(s) of the grid
      \param grid_id     - returned handle to the grid struct
 */
 
      void cham_cdef_grid ( int const comp_id,
+                           int const grid_type,
                            int const ndim,
                            int * grid_shape,
                            int * grid_id );
 
-FCALLSCSUB4 ( cham_cdef_grid, CHAM_CDEF_GRID, cham_cdef_grid, INT, INT, INTV, PINT )
+FCALLSCSUB5 ( cham_cdef_grid, CHAM_CDEF_GRID, cham_cdef_grid, INT, INT, INT, INTV, PINT )
 
 /* -------------------------------------------------------------------------------- */
 
