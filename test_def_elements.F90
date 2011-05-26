@@ -32,7 +32,7 @@ program test_def_elements
   call start_test("cham_fdef_elements")
 
   comp_id = 1
-  grid_id = 0
+  grid_id = -99 
 
   nbr_vertices_per_cell(:) = 4
 
@@ -58,6 +58,10 @@ program test_def_elements
                         grid_shape, &
                         grid_id )
 
+  result = grid_id /= -99
+
+  call test ( result )
+
   print *, ' cham_fdef_elements works with grid_id ', grid_id
 
   call cham_fdef_elements ( grid_id,               &
@@ -67,10 +71,12 @@ program test_def_elements
                             x_vertices,            &
                             y_vertices,            &
                             cell_to_vertex )
-  
-  result = grid_id /= 0
 
-  call test ( result )
+  ! perform another reasonable test for def_elements
+
+  ! result = grid_id /= -99
+  
+  ! call test ( result )
 
   call stop_test
 
