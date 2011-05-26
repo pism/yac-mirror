@@ -89,11 +89,6 @@ int main (void) {
    struct edge edge_a, edge_b;
    int ret_val, ref_ret_value;
 
-   unsigned const p_between_ab = 1 << 0;
-   unsigned const q_between_ab = 1 << 1;
-   unsigned const p_between_cd = 1 << 2;
-   unsigned const q_between_cd = 1 << 3;
-
    // simple example
    edge_a.points[0].lon = -10, edge_a.points[0].lat =  10;
    edge_a.points[1].lon =  10, edge_a.points[1].lat =  10;
