@@ -1,7 +1,7 @@
 .SUFFIXES: .o .f90
 #
 CC      = gcc -pg
-CFLAGS  = -Wall -std=c99 -g -pg -Df2cFortran
+CFLAGS  = -Wall -std=c99 -pg -Df2cFortran
 
 FC = gfortran
 LD  = gfortran
