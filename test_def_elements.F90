@@ -7,13 +7,11 @@ program test_def_elements
 
   implicit none
 
-  integer, parameter :: ndim = 2
   integer, parameter :: nbr_vertices = 5
   integer, parameter :: nbr_cells    = 20
 
   integer :: grid_id
   integer :: comp_id
-  integer :: grid_shape(2,ndim)
   integer :: grid_type
 
   character(len=12)  :: test_name
@@ -62,14 +60,10 @@ program test_def_elements
   !
   ! Get a grid_id
   !
-  grid_shape(1,:) = 1
-  grid_shape(2,:) = 10
 
   call cham_fdef_grid ( comp_id,    &
                         grid_type,  &
                         test_name,  &
-                        ndim,       &
-                        grid_shape, &
                         grid_id )
 
   result = grid_id /= -99

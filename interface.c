@@ -33,8 +33,6 @@
      void cham_cdef_grid ( int const comp_id,
                            int const grid_type,
                            const char * grid_name,
-                           int const ndim,
-                           int * grid_shape,
                            int * grid_id ) {
 
        struct grid * grid;
@@ -49,14 +47,6 @@
 
        grid->status    = DECLARED;
        grid->type      = grid_type;
-       grid->dimension = ndim;
-
-       grid->shape = malloc ( 2 * ndim *sizeof(grid_shape) );
-
-       for ( i=0; i < ndim; i++ ) {
-          grid->shape[2*i] = grid_shape[2*i];     // start index for dimension i+1
-          grid->shape[2*i+1] = grid_shape[2*i+1]; // end index for dimension i+1
-       }
 
        // initialise the rest of the grid structure
 

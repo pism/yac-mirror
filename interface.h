@@ -14,7 +14,7 @@
      void cham_cdef_comp ( const char * comp_name,
                            int * comp_id );
 
-     FCALLSCSUB2 ( cham_cdef_comp, CHAM_CDEF_COMP, cham_cdef_comp, PSTRING, PINT )
+     FCALLSCSUB2 ( cham_cdef_comp, CHAM_CDEF_COMP, cham_cdef_comp, STRING, PINT )
 
 /* -------------------------------------------------------------------------------- */
 
@@ -22,19 +22,16 @@
 
      \param comp_id     - component Id
      \param grid_type   - grid type (unstructured | regular) 
-     \param ndim        - number of dimensions
-     \param grid_shape  - dimension(s) of the grid
+     \param grid_name   - name of the grid
      \param grid_id     - returned handle to the grid struct
 */
 
      void cham_cdef_grid ( int const comp_id,
                            int const grid_type,
                            const char * grid_name,
-                           int const ndim,
-                           int * grid_shape,
                            int * grid_id );
 
-     FCALLSCSUB6 ( cham_cdef_grid, CHAM_CDEF_GRID, cham_cdef_grid, INT, INT, PSTRING, INT, INTV, PINT )
+     FCALLSCSUB4 ( cham_cdef_grid, CHAM_CDEF_GRID, cham_cdef_grid, INT, INT, STRING, PINT )
 
 /* -------------------------------------------------------------------------------- */
 
