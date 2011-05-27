@@ -23,4 +23,5 @@ void add_grid_to_component (struct component * component, struct grid * grid) {
    ++component->numOfGrids;
    component->grids = realloc(component->grids, component->numOfGrids * 
                               sizeof (component->grids[0]));
+   component->grids[component->numOfGrids-1] = grid;
 }

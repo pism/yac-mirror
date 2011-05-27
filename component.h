@@ -7,7 +7,7 @@ struct component {
 
   char * name;
   int numOfGrids;
-  struct grid * grids;
+  struct grid ** grids;
 };
 
 void init_component (struct component * component, char const * name);
