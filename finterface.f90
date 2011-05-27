@@ -1,5 +1,5 @@
 !>
-!! Implementation of the cham Fortran user interface 
+!! Implementation of the cham Fortran user interface
 !!
 !! @file finterface.f90
 !!
@@ -59,7 +59,7 @@ subroutine cham_fdef_grid ( comp_id,    &
   call cham_cdef_grid ( comp_id,    &
                         grid_type,  &
                         grid_name,  &
-                        grid_id )  
+                        grid_id )
 
 end subroutine cham_fdef_grid
 
@@ -94,7 +94,7 @@ subroutine cham_fdef_points_real ( grid_id,       &
                            location,   &
                            x_points,   &
                            y_points,   &
-                           point_id )  
+                           point_id )
 
 end subroutine cham_fdef_points_real
 
@@ -121,21 +121,21 @@ subroutine cham_fdef_points_dble ( grid_id,    &
                            location,   &
                            x_points,   &
                            y_points,   &
-                           point_id )  
+                           point_id )
 
 end subroutine cham_fdef_points_dble
 
 ! ------------------------- def_elements -------------------------------
 
-subroutine cham_fdef_elements_real ( grid_id,               &
-                                     nbr_vertices,          &
-                                     nbr_cells,             &
-                                     nbr_vertices_per_cell, &
-                                     x_vertices_real,       &
-                                     y_vertices_real,       &
-                                     cell_to_vertex )
+subroutine cham_fdef_elements_u_real ( grid_id,               &
+                                       nbr_vertices,          &
+                                       nbr_cells,             &
+                                       nbr_vertices_per_cell, &
+                                       x_vertices_real,       &
+                                       y_vertices_real,       &
+                                       cell_to_vertex )
 
-  use mo_finterface, dummy => cham_fdef_elements_real
+  use mo_finterface, dummy => cham_fdef_elements_u_real
 
   integer, intent(in) :: grid_id
   integer, intent(in) :: nbr_vertices
@@ -153,25 +153,25 @@ subroutine cham_fdef_elements_real ( grid_id,               &
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
-  call cham_cdef_elements  ( grid_id,               &
-                             nbr_vertices,          &
-                             nbr_cells,             &
-                             nbr_vertices_per_cell, &
-                             x_vertices,            &
-                             y_vertices,            &
-                             cell_to_vertex )  
+  call cham_cdef_elements_unstruct  ( grid_id,               &
+                                      nbr_vertices,          &
+                                      nbr_cells,             &
+                                      nbr_vertices_per_cell, &
+                                      x_vertices,            &
+                                      y_vertices,            &
+                                      cell_to_vertex )
 
-end subroutine cham_fdef_elements_real
+end subroutine cham_fdef_elements_u_real
 
-subroutine cham_fdef_elements_dble ( grid_id,               &
-                                     nbr_vertices,          &
-                                     nbr_cells,             &
-                                     nbr_vertices_per_cell, &
-                                     x_vertices,            &
-                                     y_vertices,            &
-                                     cell_to_vertex )
+subroutine cham_fdef_elements_u_dble ( grid_id,               &
+                                       nbr_vertices,          &
+                                       nbr_cells,             &
+                                       nbr_vertices_per_cell, &
+                                       x_vertices,            &
+                                       y_vertices,            &
+                                       cell_to_vertex )
 
-  use mo_finterface, dummy => cham_fdef_elements_dble
+  use mo_finterface, dummy => cham_fdef_elements_u_dble
 
   integer, intent(in)          :: grid_id
   integer, intent(in)          :: nbr_vertices
@@ -183,15 +183,67 @@ subroutine cham_fdef_elements_dble ( grid_id,               &
 
   integer, intent(in)          :: cell_to_vertex(nbr_cells,nbr_vertices)
 
-  call cham_cdef_elements  ( grid_id,               &
-                             nbr_vertices,          &
-                             nbr_cells,             &
-                             nbr_vertices_per_cell, &
-                             x_vertices,            &
-                             y_vertices,            &
-                             cell_to_vertex )  
+  call cham_cdef_elements_unstruct  ( grid_id,               &
+                                      nbr_vertices,          &
+                                      nbr_cells,             &
+                                      nbr_vertices_per_cell, &
+                                      x_vertices,            &
+                                      y_vertices,            &
+                                      cell_to_vertex )
 
-end subroutine cham_fdef_elements_dble
+end subroutine cham_fdef_elements_u_dble
+
+subroutine cham_fdef_elements_2dreg_real ( grid_id,               &
+                                           nbr_cells,             &
+                                           cyclic,                &
+                                           x_vertices_real,       &
+                                           y_vertices_real )
+
+  use mo_finterface, dummy => cham_fdef_elements_2dreg_real
+
+  integer, intent(in)  :: grid_id
+  integer, intent(in)  :: nbr_cells(2)
+  integer, intent(in)  :: cyclic(2)
+
+  real, intent(in)     :: x_vertices_real((nbr_cells(1)+1)*(nbr_cells(2)+1))
+  real, intent(in)     :: y_vertices_real((nbr_cells(1)+1)*(nbr_cells(2)+1))
+
+  double precision    ::  x_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1))
+  double precision    ::  y_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1))
+
+  x_vertices(:) = dble(x_vertices_real(:))
+  y_vertices(:) = dble(y_vertices_real(:))
+
+  call cham_cdef_elements_reg2d ( grid_id,               &
+                                  nbr_cells,             &
+                                  cyclic,                &
+                                  x_vertices,            &
+                                  y_vertices )
+
+end subroutine cham_fdef_elements_2dreg_real
+
+subroutine cham_fdef_elements_2dreg_dble ( grid_id,               &
+                                           nbr_cells,             &
+                                           cyclic,                &
+                                           x_vertices,            &
+                                           y_vertices )
+
+  use mo_finterface, dummy => cham_fdef_elements_2dreg_dble
+
+  integer, intent(in)          :: grid_id
+  integer, intent(in)          :: nbr_cells(2)
+  integer, intent(in)          :: cyclic(2)
+
+  double precision, intent(in) :: x_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1))
+  double precision, intent(in) :: y_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1))
+
+  call cham_cdef_elements_reg2d ( grid_id,               &
+                                  nbr_cells,             &
+                                  cyclic,                &
+                                  x_vertices,            &
+                                  y_vertices )
+
+end subroutine cham_fdef_elements_2dreg_dble
 
 ! ------------------------- def_point_mask ------------------------------
 
@@ -221,7 +273,7 @@ subroutine cham_fdef_point_lmask ( grid_id,     &
   call cham_cdef_point_mask ( grid_id,    &
                               nbr_points, &
                               point_mask, &
-                              mask_id )  
+                              mask_id )
 
 end subroutine cham_fdef_point_lmask
 
@@ -240,7 +292,7 @@ subroutine cham_fdef_point_imask ( grid_id,     &
   call cham_cdef_point_mask ( grid_id,     &
                               nbr_points,  &
                               point_imask, &
-                              mask_id )  
+                              mask_id )
 
 end subroutine cham_fdef_point_imask
 
@@ -272,7 +324,7 @@ subroutine cham_fdef_cell_lmask ( grid_id,    &
   call cham_cdef_cell_mask ( grid_id,    &
                              nbr_cells,  &
                              cell_mask,  &
-                             mask_id )  
+                             mask_id )
 
 end subroutine cham_fdef_cell_lmask
 
@@ -291,7 +343,7 @@ subroutine cham_fdef_cell_imask ( grid_id,    &
   call cham_cdef_cell_mask ( grid_id,     &
                              nbr_cells,   &
                              cell_imask,  &
-                             mask_id )  
+                             mask_id )
 
 end subroutine cham_fdef_cell_imask
 

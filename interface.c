@@ -37,8 +37,6 @@
 
        struct grid * grid;
 
-       unsigned i;
-
        // allocate memory for one grid
 
        grid = malloc(1 * sizeof (*grid));
@@ -80,7 +78,7 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void cham_cdef_elements ( int const grid_id,
+     void cham_cdef_elements_unstruct ( int const grid_id,
                                int const nbr_vertices,
                                int const nbr_cells,
                                int *num_vertices_per_cell_in,
@@ -97,13 +95,13 @@
        unsigned int *cell_to_vertex_dep;
 
        struct dep_list cell_to_vertex;
-       
+
        struct grid * unstruct_grid;
 
        unstruct_grid = unique_id_to_pointer(grid_id);
 
        /* store connectivity data data */
- 
+
        num_vertices_per_cell = (unsigned *)num_vertices_per_cell_in;
 
        len = 0;
@@ -142,6 +140,46 @@
                             user_y_vertices,
                             nbr_vertices,
                             cell_to_vertex);
+       return;
+}
+
+/* -------------------------------------------------------------------------------- */
+
+     void cham_cdef_elements_reg2d ( int const grid_id,
+                               int const nbr_cells[2],
+                               int const cyclic[2],
+                               double *x_vertices,
+                               double *y_vertices ) {
+
+       unsigned nbr_vertices;
+
+       double *user_x_vertices;
+       double *user_y_vertices;
+       unsigned user_nbr_cells[2];
+       unsigned user_cyclic[2];
+
+       user_nbr_cells[0] = (unsigned)nbr_cells[0];
+       user_nbr_cells[1] = (unsigned)nbr_cells[1];
+       user_cyclic[0] = (unsigned)cyclic[0];
+       user_cyclic[1] = (unsigned)cyclic[1];
+
+       /* store vertex coordinates */
+
+       nbr_vertices = (nbr_cells[0] + 1) * (nbr_cells[1] + 1);
+
+       user_x_vertices = malloc( nbr_vertices * sizeof (*user_x_vertices) );
+       user_y_vertices = malloc( nbr_vertices * sizeof (*user_y_vertices) );
+
+       memcpy(user_x_vertices, x_vertices,
+              nbr_vertices * sizeof (user_x_vertices[0]));
+       memcpy(user_y_vertices, y_vertices,
+              nbr_vertices * sizeof (user_y_vertices[0]));
+
+       init_reg2d_grid ( unique_id_to_pointer(grid_id),
+                         user_x_vertices,
+                         user_y_vertices,
+                         user_nbr_cells,
+                         user_cyclic);
        return;
 }
 

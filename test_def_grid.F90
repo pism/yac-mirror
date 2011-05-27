@@ -25,7 +25,7 @@ program test_def_grid
   comp_name = 'test_comp'
 
   call cham_fdef_comp ( comp_name, comp_id )
- 
+
   grid_type = CHAM_UNSTRUCT
   grid_name = 'Test_Grid'
 
@@ -33,7 +33,7 @@ program test_def_grid
                         grid_type,  &
                         grid_name,  &
                         grid_id )
-  
+
   result = ( grid_id /= -99 )
 
   call test ( result )
@@ -44,7 +44,7 @@ program test_def_grid
                         grid_type,  &
                         grid_name,  &
                         grid_id )
-  
+
   result = ( grid_id /= -99 )
 
   call test ( result )

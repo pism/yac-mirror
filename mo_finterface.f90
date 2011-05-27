@@ -72,7 +72,7 @@ module mo_finterface
   
   interface cham_fdef_elements
 
-     subroutine cham_fdef_elements_real ( grid_id,               &
+     subroutine cham_fdef_elements_u_real ( grid_id,               &
                                           nbr_vertices,          &
                                           nbr_cells,             &
                                           nbr_vertices_per_cell, &
@@ -90,9 +90,9 @@ module mo_finterface
 
        integer, intent(in)  :: vertex_to_cell(nbr_cells,nbr_vertices) !< [IN] connectivity between vertices and cells
 
-     end subroutine cham_fdef_elements_real
+     end subroutine cham_fdef_elements_u_real
 
-     subroutine cham_fdef_elements_dble ( grid_id,               &
+     subroutine cham_fdef_elements_u_dble ( grid_id,               &
                                           nbr_vertices,          &
                                           nbr_cells,             &
                                           nbr_vertices_per_cell, &
@@ -110,7 +110,37 @@ module mo_finterface
 
        integer, intent(in)          :: vertex_to_cell(nbr_cells,nbr_vertices) !< [IN] connectivity between vertices and cells
 
-     end subroutine cham_fdef_elements_dble
+     end subroutine cham_fdef_elements_u_dble
+
+     subroutine cham_fdef_elements_2dreg_real ( grid_id,               &
+                                                nbr_cells,             &
+                                                cyclic,                &
+                                                x_vertices,            &
+                                                y_vertices )
+
+       integer, intent(in)  :: grid_id                                       !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_cells(2)                                  !< [IN]  number of cells in each dimension
+       integer, intent(in)  :: cyclic(2)                                     !< [IN]  cyclic behaviorcells in each dimension
+
+       real, intent(in)     :: x_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1)) !< [IN]  longitudes of vertices
+       real, intent(in)     :: y_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1)) !< [IN]  latitudes of vertices
+
+     end subroutine cham_fdef_elements_2dreg_real
+
+     subroutine cham_fdef_elements_2dreg_dble ( grid_id,               &
+                                                nbr_cells,             &
+                                                cyclic,                &
+                                                x_vertices,            &
+                                                y_vertices )
+
+       integer, intent(in)          :: grid_id                                       !< [IN]  grid identifier
+       integer, intent(in)          :: nbr_cells(2)                                  !< [IN]  number of cells in each dimension
+       integer, intent(in)          :: cyclic(2)                                     !< [IN]  cyclic behaviorcells in each dimension
+
+       double precision, intent(in) :: x_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1)) !< [IN]  longitudes of vertices
+       double precision, intent(in) :: y_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1)) !< [IN]  latitudes of vertices
+
+     end subroutine cham_fdef_elements_2dreg_dble
 
   end interface
 

@@ -56,7 +56,7 @@ program test_def_elements
   ! Get a comp_id
   !
   call cham_fdef_comp ( test_name, comp_id )
-  
+
   !
   ! Get a grid_id
   !
@@ -83,7 +83,7 @@ program test_def_elements
   ! perform another reasonable test for def_elements
 
   ! result = grid_id /= -99
-  
+
   ! call test ( result )
 
   call stop_test
