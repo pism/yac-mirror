@@ -1,21 +1,99 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "interface.h"
+#include "component.h"
 #include "grid.h"
+
+
+     void cham_cdef_comp ( const char * comp_name,
+                           int * comp_id ) {
+
+       struct component * component;
+       int * grid_ids;
+       int id;
+
+       // allocate memory for one component
+
+       component = malloc(1 * sizeof (*component) );
+
+       component->name = malloc ( sizeof(char) * strlen(comp_name) );
+ 
+       // store user data
+
+       strcpy(component->name,comp_name);
+
+       // get a pointer to the component struct
+
+       *comp_id = pointer_to_unique_id(component);
+
+       id = *comp_id;
+
+       component->numOfGrids = 1;
+
+       grid_ids = malloc ( component[id].numOfGrids * sizeof(int) );
+
+       grid_ids[0] = 0;
+
+       component->grid_ids[0] = grid_ids[0];
+
+       component[id].numOfGrids = 1;
+     }
+
+/* -------------------------------------------------------------------------------- */
 
      void cham_cdef_grid ( int const comp_id,
                            int const grid_type,
+                           const char * grid_name,
                            int const ndim,
                            int * grid_shape,
                            int * grid_id ) {
 
+       struct component * component;
        struct grid * grid;
+       int * grid_ids;
+
+       int numOfGrids;
+       int i;
+
+       // allocate memory for one grid
 
        grid = malloc(1 * sizeof (*grid));
 
+       // store user data
+
+       grid->comp_id   = comp_id;
+       grid->status    = DECLARED;
+       grid->type      = grid_type;
+       grid->dimension = ndim;
+
+       grid->shape = malloc ( 2 * ndim *sizeof(grid_shape) );
+
+       for ( i=0; i < ndim; i++ ) {
+	 grid->shape[2*i] = grid_shape[2*i];     // start index for dimension i+1
+	 grid->shape[2*i+1] = grid_shape[2*i+1]; // end index for dimension i+1
+       }
+
+       // initialise the rest of the grid structure
+
        init_undef_grid(grid);
 
+       // get a pointer to the grid struct and add grid handle to the list
+
        *grid_id = pointer_to_unique_id(grid);
+
+       numOfGrids = &component[comp_id].numOfGrids;
+
+       if ( numOfGrids != 1 ) {
+	 numOfGrids ++;
+	 grid_ids = realloc ( &component[comp_id].grid_ids, numOfGrids * sizeof(grid_id) );
+       }
+
+       grid_ids[numOfGrids] = *grid_id;
+
+       component[comp_id].grid_ids[numOfGrids] = grid_ids[numOfGrids];
+
+       component[comp_id].numOfGrids = numOfGrids;
 
        return;
 }
@@ -74,7 +152,7 @@
        cell_to_vertex_dep = malloc ( len * sizeof (cell_to_vertex_dep) );
 
        for ( i=0; i < len; i++ ) {
-	 cell_to_vertex_dep  = cell_to_vertex_in[i];
+	 cell_to_vertex_dep[i]  = cell_to_vertex_in[i];
        }
 
        init_dep_list ( &cell_to_vertex );

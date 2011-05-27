@@ -17,12 +17,22 @@ enum grid_type {
    REG2D     = 2,
 };
 
+// possible status of definition 
+enum status_type {
+   UNDECLARED = 0,
+   DECLARED   = 1,
+};
+
 // general grid struct
 struct grid {
 
    // general grid data
    struct dep_list cell_to_neigh;
    enum grid_type type;
+   enum status_type status;
+   int comp_id;
+   int dimension;
+   int * shape;
    double * coordinates_x, * coordinates_y;
 
    // grid data depending on grid type

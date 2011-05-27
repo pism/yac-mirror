@@ -6,7 +6,9 @@
 void init_undef_grid(struct grid * grid) {
 
    init_dep_list(&(grid->cell_to_neigh));
-   grid->type = UNDEFINED;
+   if ( grid->status == UNDECLARED ) {
+   grid->type         = UNDEFINED;
+   }
    grid->coordinates_x = NULL;
    grid->coordinates_y = NULL;
 }
@@ -40,7 +42,10 @@ void init_reg2d_grid(struct grid * grid, double * coordinates_x,
    grid->coordinates_x = coordinates_x;
    grid->coordinates_y = coordinates_y;
 
+   if ( grid->status == UNDECLARED ) {
    grid->type = REG2D;
+   grid->status = DECLARED;
+   } 
 
    grid->type_dep_data.reg2d.num_cells[0] = num_cells[0];
    grid->type_dep_data.reg2d.num_cells[1] = num_cells[1];
@@ -57,7 +62,10 @@ void init_unstruct_grid(struct grid * grid, double * coordinates_x,
    grid->coordinates_x = coordinates_x;
    grid->coordinates_y = coordinates_y;
 
+   if ( grid->status == UNDECLARED ) {
    grid->type = UNSTRUCT;
+   grid->status = DECLARED;
+   } 
 
    grid->type_dep_data.unstruct.cell_to_vertex = cell_to_vertex;
    grid->type_dep_data.unstruct.num_vertices = num_vertices;
