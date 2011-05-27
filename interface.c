@@ -70,8 +70,8 @@
        grid->shape = malloc ( 2 * ndim *sizeof(grid_shape) );
 
        for ( i=0; i < ndim; i++ ) {
-	 grid->shape[2*i] = grid_shape[2*i];     // start index for dimension i+1
-	 grid->shape[2*i+1] = grid_shape[2*i+1]; // end index for dimension i+1
+          grid->shape[2*i] = grid_shape[2*i];     // start index for dimension i+1
+          grid->shape[2*i+1] = grid_shape[2*i+1]; // end index for dimension i+1
        }
 
        // initialise the rest of the grid structure
@@ -86,21 +86,21 @@
 
        if ( numOfGrids != 1 ) {
 
-	 grid_ids = malloc (numOfGrids);
+          grid_ids = malloc (numOfGrids);
 
-	 for ( i=0; i < numOfGrids; i++ ) {
-	   grid_ids[i] = component[comp_id].grid_ids[i];
-	 }
+          for ( i=0; i < numOfGrids; i++ ) {
+            grid_ids[i] = component[comp_id].grid_ids[i];
+          }
+         
+          numOfGrids ++;
+         
+          grid_ids = realloc ( grid_ids, numOfGrids * sizeof(grid_id) );
+         
+          for ( i=0; i < numOfGrids-1; i++ ) {
+            component[comp_id].grid_ids[i] = grid_ids[i];
+          }
 
-	 numOfGrids ++;
-
-	 grid_ids = realloc ( grid_ids, numOfGrids * sizeof(grid_id) );
-
-	 for ( i=0; i < numOfGrids-1; i++ ) {
-	   component[comp_id].grid_ids[i] = grid_ids[i];
-	 }
-
-       component[comp_id].numOfGrids = numOfGrids;
+          component[comp_id].numOfGrids = numOfGrids;
 
        }
 
@@ -158,13 +158,13 @@
        len = 0;
 
        for ( i=0; i < nbr_cells; i++ ) {
-	 len = len + num_vertices_per_cell[i];
+          len = len + num_vertices_per_cell[i];
        }
 
        cell_to_vertex_dep = malloc ( len * sizeof (cell_to_vertex_dep) );
 
        for ( i=0; i < len; i++ ) {
-	 cell_to_vertex_dep[i]  = cell_to_vertex_in[i];
+          cell_to_vertex_dep[i]  = cell_to_vertex_in[i];
        }
 
        init_dep_list ( &cell_to_vertex );
@@ -180,8 +180,8 @@
        user_y_vertices = malloc( nbr_vertices * sizeof (*user_y_vertices) );
 
        for ( i=0; i < nbr_cells; i++ ) {
-	 user_x_vertices[i] = x_vertices[i];
-	 user_y_vertices[i] = y_vertices[i];
+          user_x_vertices[i] = x_vertices[i];
+          user_y_vertices[i] = y_vertices[i];
        }
 
        init_unstruct_grid ( unstruct_grid,
