@@ -75,6 +75,21 @@ void init_unstruct_grid(struct grid * grid, double * coordinates_x,
    init_grid(grid);
 }
 
+unsigned add_points_to_grid(struct grid * grid, double * coordinates_x, 
+                        double * coordinates_y) {
+
+   grid->num_points++;
+   grid->cell_points_x = realloc(grid->cell_points_x,
+                                 grid->num_points * sizeof (grid->cell_points_x[0]));
+   grid->cell_points_y = realloc(grid->cell_points_y,
+                                 grid->num_points * sizeof (grid->cell_points_y[0]));
+
+   grid->cell_points_x[grid->num_points-1] = coordinates_x;
+   grid->cell_points_y[grid->num_points-1] = coordinates_y;
+
+   return (grid->num_points - 1);
+}
+
 void get_grid_cell (struct grid const grid, unsigned cell_index,
                     struct grid_cell * cell) {
 

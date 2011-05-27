@@ -80,6 +80,9 @@ void init_reg2d_grid(struct grid * grid, double * coordinates_x,
                      double * coordinates_y, unsigned const num_cells[2],
                      unsigned const cyclic[2]);
 
+unsigned add_points_to_grid(struct grid * grid, double * coordinates_x, 
+                            double * coordinates_y); // adds a new set of points to a grid
+
 // routine declaration
 
 void init_grid_cell(struct grid_cell * cell); // initiates a grid_cell struct

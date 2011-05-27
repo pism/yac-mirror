@@ -66,7 +66,18 @@
 
        grid = unique_id_to_pointer(grid_id);
 
-       *point_id = 1;
+       double * user_x_points;
+       double * user_y_points;
+
+       unsigned num_cells;
+
+       num_cells = get_num_grid_cells(*grid);
+
+       user_x_points = malloc(num_cells * sizeof (user_x_points[0]));
+       user_y_points = malloc(num_cells * sizeof (user_y_points[0]));
+
+       *point_id = add_points_to_grid(grid, user_x_points, user_y_points);
+
        return;
 }
 
