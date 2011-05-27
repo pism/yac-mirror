@@ -67,13 +67,13 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
    position_x = malloc (num_x_coords * sizeof(*position_x));
    position_y = malloc (num_y_coords * sizeof(*position_y));
 
-   bisection_search(grid_data.coordinates_x, num_x_coords, 
-            search_structures[search_id].bucket_grid.coordinates_x, 
+   bisection_search(grid_data.cell_corners_x, num_x_coords, 
+            search_structures[search_id].bucket_grid.cell_corners_x, 
             search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[0]+1, 
             position_x, found_x);
 
-   bisection_search(grid_data.coordinates_y, num_y_coords, 
-            search_structures[search_id].bucket_grid.coordinates_y, 
+   bisection_search(grid_data.cell_corners_y, num_y_coords, 
+            search_structures[search_id].bucket_grid.cell_corners_y, 
             search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[1]+1, 
             position_y, found_y);
 

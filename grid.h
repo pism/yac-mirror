@@ -33,8 +33,11 @@ struct grid {
    struct dep_list cell_to_neigh;
    enum grid_type type;
    enum status_type status;
-   int dimension;
-   double * coordinates_x, * coordinates_y;
+
+   double * cell_corners_x, * cell_corners_y;
+
+   unsigned num_points;
+   double ** cell_points_x, ** cell_points_y;
 
    // grid data depending on grid type
    union {
