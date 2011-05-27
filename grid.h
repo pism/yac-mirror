@@ -33,7 +33,6 @@ struct grid {
    struct dep_list cell_to_neigh;
    enum grid_type type;
    enum status_type status;
-   int comp_id;
    int dimension;
    int * shape;
    double * coordinates_x, * coordinates_y;

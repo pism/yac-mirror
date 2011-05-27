@@ -26,6 +26,10 @@
 
 /* -------------------------------------------------------------------------------- */
 
+/* TODO: Get rid of grid_type here and differentiate between several grid_type
+         via specific calls to def_elements. Do the interfaces really differ
+         for all grid types ? */
+
      void cham_cdef_grid ( int const comp_id,
                            int const grid_type,
                            const char * grid_name,
@@ -43,7 +47,6 @@
 
        // store user data
 
-       grid->comp_id   = comp_id;
        grid->status    = DECLARED;
        grid->type      = grid_type;
        grid->dimension = ndim;
@@ -62,6 +65,8 @@
        // add component - grid link
 
        add_grid_to_component(unique_id_to_pointer(comp_id), grid);
+
+       *grid_id = pointer_to_unique_id(grid);
 
        return;
 }

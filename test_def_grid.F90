@@ -28,9 +28,6 @@ program test_def_grid
 
   call cham_fdef_comp ( comp_name, comp_id )
  
-  print *, ' def_comp returned comp_id ', comp_id
-  call flush()
-
   grid_type = CHAM_UNSTRUCT
   grid_shape(1,:) = 1
   grid_shape(2,:) = 10
@@ -49,16 +46,16 @@ program test_def_grid
 
   print *, ' def_grid returned grid_id ', grid_id
 
-!!$  call cham_fdef_grid ( comp_id,    &
-!!$                        grid_type,  &
-!!$                        grid_name,  &
-!!$                        ndim,       &
-!!$                        grid_shape, &
-!!$                        grid_id )
-!!$  
-!!$  result = ( grid_id /= -99 )
-!!$
-!!$  call test ( result )
+  call cham_fdef_grid ( comp_id,    &
+                        grid_type,  &
+                        grid_name,  &
+                        ndim,       &
+                        grid_shape, &
+                        grid_id )
+  
+  result = ( grid_id /= -99 )
+
+  call test ( result )
 
   print *, ' def_grid returned grid_id ', grid_id
 

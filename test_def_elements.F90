@@ -3,7 +3,7 @@
 program test_def_elements
 
   use utest
-  use mo_finterface, only : cham_fdef_elements
+  use mo_finterface, only : cham_fdef_comp, cham_fdef_grid, cham_fdef_elements, CHAM_UNSTRUCT
 
   implicit none
 
@@ -14,6 +14,9 @@ program test_def_elements
   integer :: grid_id
   integer :: comp_id
   integer :: grid_shape(2,ndim)
+  integer :: grid_type
+
+  character(len=12)  :: test_name
 
 #ifdef __use_REAL
   real :: x_vertices(nbr_vertices)
@@ -31,8 +34,12 @@ program test_def_elements
 
   call start_test("cham_fdef_elements")
 
-  comp_id = 1
-  grid_id = -99 
+  comp_id = -99
+  grid_id = -99
+
+  grid_type = CHAM_UNSTRUCT
+
+  test_name = 'dummy'
 
   nbr_vertices_per_cell(:) = 4
 
@@ -48,12 +55,19 @@ program test_def_elements
   enddo
 
   !
+  ! Get a comp_id
+  !
+  call cham_fdef_comp ( test_name, comp_id )
+  
+  !
   ! Get a grid_id
   !
   grid_shape(1,:) = 1
   grid_shape(2,:) = 10
 
   call cham_fdef_grid ( comp_id,    &
+                        grid_type,  &
+                        test_name,  &
                         ndim,       &
                         grid_shape, &
                         grid_id )
