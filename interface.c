@@ -209,6 +209,7 @@
                                  int * mask_id ) {
 
        *mask_id = 1;
+
        return;
      }
 

@@ -27,6 +27,9 @@ void init_grid(struct grid * grid) {
    grid->num_points = 0;
    grid->cell_points_x = NULL;
    grid->cell_points_y = NULL;
+
+   grid->num_masks = 0;
+   grid->masks = NULL;
 }
 
 void init_undef_grid(struct grid * grid) {
@@ -88,6 +91,16 @@ unsigned add_points_to_grid(struct grid * grid, double * coordinates_x,
    grid->cell_points_y[grid->num_points-1] = coordinates_y;
 
    return (grid->num_points - 1);
+}
+
+unsigned add_mask_to_grid(struct grid * grid, int * mask) {
+
+   grid->num_masks++;
+   grid->masks = realloc(grid->masks, grid->num_masks * sizeof (grid->masks[0]));
+
+   grid->masks[grid->num_masks-1] = mask;
+
+   return (grid->num_masks - 1);
 }
 
 void get_grid_cell (struct grid const grid, unsigned cell_index,
