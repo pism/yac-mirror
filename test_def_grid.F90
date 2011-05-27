@@ -3,7 +3,7 @@
 program test_def_grid
 
   use utest
-  use mo_finterface, only : cham_fdef_grid, CHAM_UNSTRUCT
+  use mo_finterface, only : cham_fdef_comp, cham_fdef_grid, CHAM_UNSTRUCT
 
   implicit none
 
@@ -12,6 +12,7 @@ program test_def_grid
 
   integer, parameter :: ndim = 3
 
+  character(len=12) :: comp_name
   character(len=12) :: grid_name
 
   integer  :: grid_type
@@ -20,8 +21,15 @@ program test_def_grid
 
   call start_test("def_grid")
 
-  comp_id = 1
+  comp_id = -99
   grid_id = -99
+
+  comp_name = 'test_comp'
+
+  call cham_fdef_comp ( comp_name, comp_id )
+ 
+  print *, ' def_comp returned comp_id ', comp_id
+  call flush()
 
   grid_type = CHAM_UNSTRUCT
   grid_shape(1,:) = 1

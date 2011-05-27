@@ -17,6 +17,7 @@
 !!
 !! @par Fortran User API
 !!
+!! - cham_fdef_comp
 !! - cham_fdef_grid
 !! - cham_fdef_points
 !! - cham_fdef_elements
@@ -28,6 +29,19 @@
 !!
 !<
 !
+! ------------------------ def_comp ------------------------------------
+
+subroutine cham_fdef_comp ( comp_name, comp_id )
+
+  use mo_finterface, dummy => cham_fdef_comp
+
+  character(len=*), intent(in) :: comp_name  !< [IN]  grid type
+  integer, intent(out)         :: comp_id    !< [OUT] component identifier
+
+  call cham_cdef_comp ( comp_name, comp_id )
+
+end subroutine cham_fdef_comp
+
 ! ------------------------ def_grid ------------------------------------
 
 subroutine cham_fdef_grid ( comp_id,    &

@@ -27,6 +27,23 @@ module mo_finterface
 
   !-----------------------------------------------------------------------
   !>
+  !!   Fortran interface for the component definition
+  !!
+  !-----------------------------------------------------------------------
+
+  interface cham_fdef_comp
+     
+     subroutine cham_fdef_comp ( comp_name, comp_id )
+
+       character(len=*), intent(in) :: comp_name !< [IN]  grid type
+       integer, intent(out)  :: comp_id          !< [IN]  component identifier 
+
+     end subroutine cham_fdef_comp
+
+  end interface
+
+  !-----------------------------------------------------------------------
+  !>
   !!   Fortran interface for the grid definition
   !!
   !-----------------------------------------------------------------------
