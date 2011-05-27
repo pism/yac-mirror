@@ -88,7 +88,7 @@
      void cham_cdef_elements ( int const grid_id,
                                int const nbr_vertices,
                                int const nbr_cells,
-                               int *num_vertices_per_cell,
+                               int *num_vertices_per_cell_in,
                                double *x_vertices,
                                double *y_vertices,
                                int *cell_to_vertex_in ) {
@@ -98,7 +98,7 @@
        double *user_x_vertices;
        double *user_y_vertices;
 
-       unsigned int *nbr_vertices_per_cell;
+       unsigned int *num_vertices_per_cell;
        unsigned int *cell_to_vertex_dep;
 
        struct dep_list cell_to_vertex;
@@ -109,25 +109,27 @@
 
        /* store connectivity data data */
  
-       nbr_vertices_per_cell = (unsigned *)num_vertices_per_cell;
+       num_vertices_per_cell = (unsigned *)num_vertices_per_cell_in;
 
        len = 0;
 
        for ( i=0; i < nbr_cells; i++ ) {
-          len = len + num_vertices_per_cell[i];
+          len = len + num_vertices_per_cell_in[i];
        }
 
-       cell_to_vertex_dep = malloc ( len * sizeof (cell_to_vertex_dep) );
+       num_vertices_per_cell = malloc ( nbr_cells * sizeof (num_vertices_per_cell[0]) );
+       cell_to_vertex_dep = malloc ( len * sizeof (cell_to_vertex_dep[0]) );
 
-       for ( i=0; i < len; i++ ) {
-          cell_to_vertex_dep[i]  = cell_to_vertex_in[i];
-       }
+       memcpy(cell_to_vertex_dep, cell_to_vertex_in,
+              len * sizeof (cell_to_vertex_dep[0]));
+       memcpy(num_vertices_per_cell, num_vertices_per_cell_in,
+              nbr_cells * sizeof (num_vertices_per_cell[0]));
 
        init_dep_list ( &cell_to_vertex );
 
        set_dependencies ( &cell_to_vertex,
                           nbr_cells,
-                          nbr_vertices_per_cell,
+                          num_vertices_per_cell,
                           cell_to_vertex_dep );
 
        /* store vertex coordinates */
@@ -135,10 +137,10 @@
        user_x_vertices = malloc( nbr_vertices * sizeof (*user_x_vertices) );
        user_y_vertices = malloc( nbr_vertices * sizeof (*user_y_vertices) );
 
-       for ( i=0; i < nbr_cells; i++ ) {
-          user_x_vertices[i] = x_vertices[i];
-          user_y_vertices[i] = y_vertices[i];
-       }
+       memcpy(user_x_vertices, x_vertices,
+              nbr_vertices * sizeof (user_x_vertices[0]));
+       memcpy(user_y_vertices, y_vertices,
+              nbr_vertices * sizeof (user_y_vertices[0]));
 
        init_unstruct_grid ( unstruct_grid,
                             user_x_vertices,

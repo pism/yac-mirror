@@ -72,7 +72,7 @@ FCALLSCSUB6 ( cham_cdef_points, CHAM_CDEF_POINTS, cham_cdef_points, INT, INT, IN
      void cham_cdef_elements ( int const grid_id,
                                int const nbr_vertices,
                                int const nbr_cells,
-                               int *num_vertices_per_cell,
+                               int *num_vertices_per_cell_in,
                                double *x_vertices,
                                double *y_vertices,
                                int *cell_to_vertex_dep );
