@@ -1,5 +1,6 @@
 #include "utils.h"
 #include "grid.h"
+#include "component.h"
 
 struct line {
    struct {

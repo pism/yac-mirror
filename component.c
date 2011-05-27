@@ -1,0 +1,26 @@
+#include <string.h>
+#include <stdlib.h>
+#include "component.h"
+
+void init_component (struct component * component, char const * name) {
+
+   unsigned name_length;
+
+   name_length = strlen(name);
+
+   component->name = malloc ((name_length + 1) * sizeof(component->name[0]));
+
+   // store user data
+
+   strcpy(component->name,name);
+
+   component->numOfGrids = 0;
+   component->grids = NULL;
+}
+
+void add_grid_to_component (struct component * component, struct grid * grid) {
+
+   ++component->numOfGrids;
+   component->grids = realloc(component->grids, component->numOfGrids * 
+                              sizeof (component->grids[0]));
+}

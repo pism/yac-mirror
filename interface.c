@@ -1,6 +1,5 @@
 #include <stdlib.h>
 #include <stdio.h>
-#include <string.h>
 #include "interface.h"
 #include "component.h"
 #include "grid.h"
@@ -10,34 +9,19 @@
                            int * comp_id ) {
 
        struct component * component;
-       int * grid_ids;
-       int id;
 
        // allocate memory for one component
 
        component = malloc(1 * sizeof (*component) );
 
-       component->name = malloc ( sizeof(char) * strlen(comp_name) );
- 
-       // store user data
+       // initialises component
 
-       strcpy(component->name,comp_name);
+       init_component(component, comp_name);
 
-       // get a pointer to the component struct
+       // generate a comp_id
 
        *comp_id = pointer_to_unique_id(component);
 
-       id = *comp_id;
-
-       component->numOfGrids = 1;
-
-       grid_ids = malloc ( component[id].numOfGrids * sizeof(int) );
-
-       grid_ids[0] = 0;
-
-       component->grid_ids[0] = grid_ids[0];
-
-       component[id].numOfGrids = 1;
      }
 
 /* -------------------------------------------------------------------------------- */
@@ -49,12 +33,9 @@
                            int * grid_shape,
                            int * grid_id ) {
 
-       struct component * component;
        struct grid * grid;
-       int * grid_ids;
 
-       int numOfGrids;
-       int i;
+       unsigned i;
 
        // allocate memory for one grid
 
@@ -78,34 +59,9 @@
 
        init_undef_grid(grid);
 
-       // get a pointer to the grid struct and add grid handle to the list
+       // add component - grid link
 
-       *grid_id = pointer_to_unique_id(grid);
-
-       numOfGrids = component[comp_id].numOfGrids;
-
-       if ( numOfGrids != 1 ) {
-
-          grid_ids = malloc (numOfGrids);
-
-          for ( i=0; i < numOfGrids; i++ ) {
-            grid_ids[i] = component[comp_id].grid_ids[i];
-          }
-         
-          numOfGrids ++;
-         
-          grid_ids = realloc ( grid_ids, numOfGrids * sizeof(grid_id) );
-         
-          for ( i=0; i < numOfGrids-1; i++ ) {
-            component[comp_id].grid_ids[i] = grid_ids[i];
-          }
-
-          component[comp_id].numOfGrids = numOfGrids;
-
-       }
-
-       component[comp_id].grid_ids[numOfGrids] = *grid_id;
-
+       add_grid_to_component(unique_id_to_pointer(comp_id), grid);
 
        return;
 }

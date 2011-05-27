@@ -1,3 +1,6 @@
+#ifndef GRID_H
+#define GRID_H
+
 #include "utils.h"
 
 struct unstruct_grid {
@@ -113,3 +116,4 @@ void free_grid_cell(struct grid_cell * cell); // frees the memory allocated with
 
 unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon, 
                                                  double * const corners_lat);
+#endif // GRID_H
