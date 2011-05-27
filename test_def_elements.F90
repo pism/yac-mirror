@@ -3,7 +3,7 @@
 program test_def_elements
 
   use utest
-  use mo_finterface, only : cham_fdef_comp, cham_fdef_grid, cham_fdef_elements, CHAM_UNSTRUCT
+  use mo_finterface, only : cham_fdef_comp, cham_fdef_grid, cham_fdef_elements
 
   implicit none
 
@@ -12,7 +12,6 @@ program test_def_elements
 
   integer :: grid_id
   integer :: comp_id
-  integer :: grid_type
 
   character(len=12)  :: test_name
 
@@ -34,8 +33,6 @@ program test_def_elements
 
   comp_id = -99
   grid_id = -99
-
-  grid_type = CHAM_UNSTRUCT
 
   test_name = 'dummy'
 
@@ -62,7 +59,6 @@ program test_def_elements
   !
 
   call cham_fdef_grid ( comp_id,    &
-                        grid_type,  &
                         test_name,  &
                         grid_id )
 

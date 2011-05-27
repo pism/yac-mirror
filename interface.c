@@ -26,12 +26,7 @@
 
 /* -------------------------------------------------------------------------------- */
 
-/* TODO: Get rid of grid_type here and differentiate between several grid_type
-         via specific calls to def_elements. Do the interfaces really differ
-         for all grid types ? */
-
      void cham_cdef_grid ( int const comp_id,
-                           int const grid_type,
                            const char * grid_name,
                            int * grid_id ) {
 
@@ -44,7 +39,6 @@
        // store user data
 
        grid->status    = DECLARED;
-       grid->type      = grid_type;
 
        // initialise the rest of the grid structure
 

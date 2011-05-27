@@ -21,17 +21,15 @@
 /** Elementary definition of the grid.
 
      \param comp_id     - component Id
-     \param grid_type   - grid type (unstructured | regular)
      \param grid_name   - name of the grid
      \param grid_id     - returned handle to the grid struct
 */
 
      void cham_cdef_grid ( int const comp_id,
-                           int const grid_type,
                            const char * grid_name,
                            int * grid_id );
 
-     FCALLSCSUB4 ( cham_cdef_grid, CHAM_CDEF_GRID, cham_cdef_grid, INT, INT, STRING, PINT )
+     FCALLSCSUB3 ( cham_cdef_grid, CHAM_CDEF_GRID, cham_cdef_grid, INT, STRING, PINT )
 
 /* -------------------------------------------------------------------------------- */
 

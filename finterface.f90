@@ -45,19 +45,16 @@ end subroutine cham_fdef_comp
 ! ------------------------ def_grid ------------------------------------
 
 subroutine cham_fdef_grid ( comp_id,    &
-                            grid_type,  &
                             grid_name,  &
                             grid_id )
 
   use mo_finterface, dummy => cham_fdef_grid
 
   integer, intent(in)  :: comp_id
-  integer, intent(in)  :: grid_type
   character(len=*), intent(in) :: grid_name
   integer, intent(out) :: grid_id
 
   call cham_cdef_grid ( comp_id,    &
-                        grid_type,  &
                         grid_name,  &
                         grid_id )
 

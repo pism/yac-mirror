@@ -51,12 +51,10 @@ module mo_finterface
   interface cham_fdef_grid
      
      subroutine cham_fdef_grid ( comp_id,    &
-       &                         grid_type,  &
        &                         grid_name,  &
        &                         grid_id )
 
        integer, intent(in)  :: comp_id            !< [IN]  component identifier 
-       integer, intent(in)  :: grid_type          !< [IN]  grid type
        character(len=*), intent(in) :: grid_name  !< [IN]  grid name
        integer, intent(out) :: grid_id            !< [OUT] grid ID
 
