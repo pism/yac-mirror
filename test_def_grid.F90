@@ -12,6 +12,8 @@ program test_def_grid
 
   integer, parameter :: ndim = 3
 
+  character(len=12) :: grid_name
+
   integer  :: grid_type
   integer  :: grid_shape(2, ndim)
   logical  :: result
@@ -24,9 +26,11 @@ program test_def_grid
   grid_type = CHAM_UNSTRUCT
   grid_shape(1,:) = 1
   grid_shape(2,:) = 10
+  grid_name = 'Test_Grid'
 
   call cham_fdef_grid ( comp_id,    &
                         grid_type,  &
+                        grid_name,  &
                         ndim,       &
                         grid_shape, &
                         grid_id )
@@ -37,15 +41,16 @@ program test_def_grid
 
   print *, ' def_grid returned grid_id ', grid_id
 
-  call cham_fdef_grid ( comp_id,    &
-                        grid_type,  &
-                        ndim,       &
-                        grid_shape, &
-                        grid_id )
-  
-  result = ( grid_id /= -99 )
-
-  call test ( result )
+!!$  call cham_fdef_grid ( comp_id,    &
+!!$                        grid_type,  &
+!!$                        grid_name,  &
+!!$                        ndim,       &
+!!$                        grid_shape, &
+!!$                        grid_id )
+!!$  
+!!$  result = ( grid_id /= -99 )
+!!$
+!!$  call test ( result )
 
   print *, ' def_grid returned grid_id ', grid_id
 

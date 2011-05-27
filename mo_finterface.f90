@@ -35,12 +35,14 @@ module mo_finterface
      
      subroutine cham_fdef_grid ( comp_id,    &
        &                         grid_type,  &
+       &                         grid_name,  &
        &                         ndim,       &
        &                         grid_shape, &
        &                         grid_id )
 
        integer, intent(in)  :: comp_id            !< [IN]  component identifier 
        integer, intent(in)  :: grid_type          !< [IN]  grid type
+       character(len=*), intent(in) :: grid_name  !< [IN]  grid type
        integer, intent(in)  :: ndim               !< [IN]  number of dimensions
        integer, intent(in)  :: grid_shape(2,ndim) !< [IN]  shape of grid array
        integer, intent(out) :: grid_id            !< [OUT] grid ID

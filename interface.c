@@ -82,18 +82,30 @@
 
        *grid_id = pointer_to_unique_id(grid);
 
-       numOfGrids = &component[comp_id].numOfGrids;
+       numOfGrids = component[comp_id].numOfGrids;
 
        if ( numOfGrids != 1 ) {
+
+	 grid_ids = malloc (numOfGrids);
+
+	 for ( i=0; i < numOfGrids; i++ ) {
+	   grid_ids[i] = component[comp_id].grid_ids[i];
+	 }
+
 	 numOfGrids ++;
-	 grid_ids = realloc ( &component[comp_id].grid_ids, numOfGrids * sizeof(grid_id) );
-       }
 
-       grid_ids[numOfGrids] = *grid_id;
+	 grid_ids = realloc ( grid_ids, numOfGrids * sizeof(grid_id) );
 
-       component[comp_id].grid_ids[numOfGrids] = grid_ids[numOfGrids];
+	 for ( i=0; i < numOfGrids-1; i++ ) {
+	   component[comp_id].grid_ids[i] = grid_ids[i];
+	 }
 
        component[comp_id].numOfGrids = numOfGrids;
+
+       }
+
+       component[comp_id].grid_ids[numOfGrids] = *grid_id;
+
 
        return;
 }
