@@ -104,12 +104,12 @@
 /* -------------------------------------------------------------------------------- */
 
      void cham_cdef_elements_unstruct ( int const grid_id,
-                               int const nbr_vertices,
-                               int const nbr_cells,
-                               int *num_vertices_per_cell_in,
-                               double *x_vertices,
-                               double *y_vertices,
-                               int *cell_to_vertex_in ) {
+                                        int const nbr_vertices,
+                                        int const nbr_cells,
+                                        int *num_vertices_per_cell_in,
+                                        double *x_vertices,
+                                        double *y_vertices,
+                                        int *cell_to_vertex_in ) {
        int i;
        int len;
 
