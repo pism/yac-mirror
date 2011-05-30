@@ -21,20 +21,15 @@
 /** Elementary definition of the grid.
 
      \param comp_id     - component Id
-     \param grid_type   - grid type (unstructured | regular) 
-     \param ndim        - number of dimensions
-     \param grid_shape  - dimension(s) of the grid
+     \param grid_name   - name of the grid
      \param grid_id     - returned handle to the grid struct
 */
 
      void cham_cdef_grid ( int const comp_id,
-                           int const grid_type,
                            const char * grid_name,
-                           int const ndim,
-                           int * grid_shape,
                            int * grid_id );
 
-     FCALLSCSUB6 ( cham_cdef_grid, CHAM_CDEF_GRID, cham_cdef_grid, INT, INT, STRING, INT, INTV, PINT )
+     FCALLSCSUB3 ( cham_cdef_grid, CHAM_CDEF_GRID, cham_cdef_grid, INT, STRING, PINT )
 
 /* -------------------------------------------------------------------------------- */
 
@@ -59,7 +54,7 @@ FCALLSCSUB6 ( cham_cdef_points, CHAM_CDEF_POINTS, cham_cdef_points, INT, INT, IN
 
 /* -------------------------------------------------------------------------------- */
 
-/** Definition of a set of elements.
+/** Definition of a set of elements for an unstructured grid.
 
      \param grid_id               - handle to the grid struct (returned from cham_cdef_grid)
      \param nbr_points            - number of points
@@ -69,7 +64,7 @@ FCALLSCSUB6 ( cham_cdef_points, CHAM_CDEF_POINTS, cham_cdef_points, INT, INT, IN
      \param y_vertices            - array of vertex latitudes
      \param cell_to_vertex_dep    - connectivity of vertices belonging to cells
 */
-     void cham_cdef_elements ( int const grid_id,
+     void cham_cdef_elements_unstruct ( int const grid_id,
                                int const nbr_vertices,
                                int const nbr_cells,
                                int *num_vertices_per_cell_in,
@@ -77,7 +72,25 @@ FCALLSCSUB6 ( cham_cdef_points, CHAM_CDEF_POINTS, cham_cdef_points, INT, INT, IN
                                double *y_vertices,
                                int *cell_to_vertex_dep );
 
-FCALLSCSUB7 ( cham_cdef_elements, CHAM_CDEF_ELEMENTS, cham_cdef_elements, INT, INT, INT, INTV, DOUBLEV, DOUBLEV, INTVV )
+FCALLSCSUB7 ( cham_cdef_elements_unstruct, CHAM_CDEF_ELEMENTS_UNSTRUCT, cham_cdef_elements_unstruct, INT, INT, INT, INTV, DOUBLEV, DOUBLEV, INTV )
+
+/* -------------------------------------------------------------------------------- */
+
+/** Definition of a set of elements for a 2d regular grid.
+
+     \param grid_id               - handle to the grid struct (returned from cham_cdef_grid)
+     \param nbr_cells             - 2d array containing the number of cells in each dimension
+     \param cyclic                - 2d array containing information about cyclic behavior in each dimension
+     \param x_vertices            - array of vertex longitudes
+     \param y_vertices            - array of vertex latitudes
+*/
+     void cham_cdef_elements_reg2d ( int const grid_id,
+                               int const nbr_cells[2],
+                               int const cyclic[2],
+                               double *x_vertices,
+                               double *y_vertices );
+
+FCALLSCSUB5 ( cham_cdef_elements_reg2d, CHAM_CDEF_ELEMENTS_REG2D, cham_cdef_elements_reg2d, INT, INTV, INTV, DOUBLEV, DOUBLEV )
 
 /* -------------------------------------------------------------------------------- */
 
@@ -120,7 +133,7 @@ FCALLSCSUB4 ( cham_cdef_point_mask, CHAM_CDEF_POINT_MASK, cham_cdef_point_mask, 
      \param point_id           - handle to the point struct (returned from cham_cdef_points)
      \param nbr_points         - number of points
      \param nbr_connections    - array containing number of connections for each point
-     \param nbr_entries        - size of point_connectivity 
+     \param nbr_entries        - size of point_connectivity
      \param point_connectivity - connectivity of points
 */
 

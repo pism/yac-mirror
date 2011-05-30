@@ -3,16 +3,6 @@
 #include "math.h"
 #include <stdlib.h>
 
-void init_undef_grid(struct grid * grid) {
-
-   init_dep_list(&(grid->cell_to_neigh));
-   if ( grid->status == UNDECLARED ) {
-   grid->type         = UNDEFINED;
-   }
-   grid->coordinates_x = NULL;
-   grid->coordinates_y = NULL;
-}
-
 void init_grid_cell(struct grid_cell * cell) {
 
    cell->coordinates_x = NULL;
@@ -33,19 +23,36 @@ void free_grid_cell(struct grid_cell * cell) {
 void init_grid(struct grid * grid) {
 
    init_dep_list(&grid->cell_to_neigh);
+
+   grid->num_points = 0;
+   grid->cell_points_x = NULL;
+   grid->cell_points_y = NULL;
+
+   grid->num_masks = 0;
+   grid->masks = NULL;
+}
+
+void init_undef_grid(struct grid * grid) {
+
+   init_dep_list(&(grid->cell_to_neigh));
+
+   grid->type         = UNDEFINED;
+
+   grid->cell_corners_x = NULL;
+   grid->cell_corners_y = NULL;
+
+   init_grid(grid);
 }
 
 void init_reg2d_grid(struct grid * grid, double * coordinates_x, 
                      double * coordinates_y, unsigned const num_cells[2],
                      unsigned const cyclic[2]) {
 
-   grid->coordinates_x = coordinates_x;
-   grid->coordinates_y = coordinates_y;
+   grid->cell_corners_x = coordinates_x;
+   grid->cell_corners_y = coordinates_y;
 
-   if ( grid->status == UNDECLARED ) {
    grid->type = REG2D;
    grid->status = DECLARED;
-   } 
 
    grid->type_dep_data.reg2d.num_cells[0] = num_cells[0];
    grid->type_dep_data.reg2d.num_cells[1] = num_cells[1];
@@ -59,18 +66,41 @@ void init_unstruct_grid(struct grid * grid, double * coordinates_x,
                         double * coordinates_y, unsigned num_vertices,
                         struct dep_list cell_to_vertex) {
 
-   grid->coordinates_x = coordinates_x;
-   grid->coordinates_y = coordinates_y;
+   grid->cell_corners_x = coordinates_x;
+   grid->cell_corners_y = coordinates_y;
 
-   if ( grid->status == UNDECLARED ) {
    grid->type = UNSTRUCT;
    grid->status = DECLARED;
-   } 
 
    grid->type_dep_data.unstruct.cell_to_vertex = cell_to_vertex;
    grid->type_dep_data.unstruct.num_vertices = num_vertices;
 
    init_grid(grid);
+}
+
+unsigned add_points_to_grid(struct grid * grid, double * coordinates_x, 
+                        double * coordinates_y) {
+
+   grid->num_points++;
+   grid->cell_points_x = realloc(grid->cell_points_x,
+                                 grid->num_points * sizeof (grid->cell_points_x[0]));
+   grid->cell_points_y = realloc(grid->cell_points_y,
+                                 grid->num_points * sizeof (grid->cell_points_y[0]));
+
+   grid->cell_points_x[grid->num_points-1] = coordinates_x;
+   grid->cell_points_y[grid->num_points-1] = coordinates_y;
+
+   return (grid->num_points - 1);
+}
+
+unsigned add_mask_to_grid(struct grid * grid, int * mask) {
+
+   grid->num_masks++;
+   grid->masks = realloc(grid->masks, grid->num_masks * sizeof (grid->masks[0]));
+
+   grid->masks[grid->num_masks-1] = mask;
+
+   return (grid->num_masks - 1);
 }
 
 void get_grid_cell (struct grid const grid, unsigned cell_index,
@@ -97,15 +127,15 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
          y_index = cell_index / grid.type_dep_data.reg2d.num_cells[1];
          x_index = cell_index - y_index * grid.type_dep_data.reg2d.num_cells[1];
 
-         cell->coordinates_x[0] = grid.coordinates_x[x_index];
-         cell->coordinates_x[1] = grid.coordinates_x[x_index+1];
-         cell->coordinates_x[2] = grid.coordinates_x[x_index+1];
-         cell->coordinates_x[3] = grid.coordinates_x[x_index];
+         cell->coordinates_x[0] = grid.cell_corners_x[x_index];
+         cell->coordinates_x[1] = grid.cell_corners_x[x_index+1];
+         cell->coordinates_x[2] = grid.cell_corners_x[x_index+1];
+         cell->coordinates_x[3] = grid.cell_corners_x[x_index];
 
-         cell->coordinates_y[0] = grid.coordinates_y[y_index];
-         cell->coordinates_y[1] = grid.coordinates_y[y_index];
-         cell->coordinates_y[2] = grid.coordinates_y[y_index+1];
-         cell->coordinates_y[3] = grid.coordinates_y[y_index+1];
+         cell->coordinates_y[0] = grid.cell_corners_y[y_index];
+         cell->coordinates_y[1] = grid.cell_corners_y[y_index];
+         cell->coordinates_y[2] = grid.cell_corners_y[y_index+1];
+         cell->coordinates_y[3] = grid.cell_corners_y[y_index+1];
 
          cell->edge_type[0] = LAT_CIRCLE;
          cell->edge_type[1] = GREAT_CIRCLE;
@@ -124,8 +154,8 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
 
          for (i = 0; i < cell->num_corners; ++i) {
 
-            cell->coordinates_x[i] = grid.coordinates_x[curr_vertex[i]];
-            cell->coordinates_y[i] = grid.coordinates_y[curr_vertex[i]];
+            cell->coordinates_x[i] = grid.cell_corners_x[curr_vertex[i]];
+            cell->coordinates_y[i] = grid.cell_corners_y[curr_vertex[i]];
             cell->edge_type[i] = GREAT_CIRCLE;
          }
          break;
@@ -146,19 +176,19 @@ void get_2d_grid_extent(struct grid const grid, double (* extent)[2]) {
    if (get_num_grid_corners(grid) == 0) return;
    if (extent == NULL) return;
 
-   extent[0][0] = extent[0][1] = grid.coordinates_x[0];
-   extent[1][0] = extent[1][1] = grid.coordinates_y[0];
+   extent[0][0] = extent[0][1] = grid.cell_corners_x[0];
+   extent[1][0] = extent[1][1] = grid.cell_corners_y[0];
 
    for (i = 1; i < get_size_x_coords(grid); ++i) {
 
-      if (extent[0][0] > grid.coordinates_x[i]) extent[0][0] = grid.coordinates_x[i];
-      if (extent[0][1] < grid.coordinates_x[i]) extent[0][1] = grid.coordinates_x[i];
+      if (extent[0][0] > grid.cell_corners_x[i]) extent[0][0] = grid.cell_corners_x[i];
+      if (extent[0][1] < grid.cell_corners_x[i]) extent[0][1] = grid.cell_corners_x[i];
    }
 
    for (i = 1; i < get_size_y_coords(grid); ++i) {
 
-      if (extent[1][0] > grid.coordinates_y[i]) extent[1][0] = grid.coordinates_y[i];
-      if (extent[1][1] < grid.coordinates_y[i]) extent[1][1] = grid.coordinates_y[i];
+      if (extent[1][0] > grid.cell_corners_y[i]) extent[1][0] = grid.cell_corners_y[i];
+      if (extent[1][1] < grid.cell_corners_y[i]) extent[1][1] = grid.cell_corners_y[i];
    }
 
    //----------------------

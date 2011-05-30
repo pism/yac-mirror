@@ -33,9 +33,14 @@ struct grid {
    struct dep_list cell_to_neigh;
    enum grid_type type;
    enum status_type status;
-   int dimension;
-   int * shape;
-   double * coordinates_x, * coordinates_y;
+
+   double * cell_corners_x, * cell_corners_y;
+
+   unsigned num_points;
+   double ** cell_points_x, ** cell_points_y;
+
+   unsigned num_masks;
+   int ** masks;
 
    // grid data depending on grid type
    union {
@@ -77,6 +82,10 @@ void init_unstruct_grid(struct grid * grid, double * coordinates_x,
 void init_reg2d_grid(struct grid * grid, double * coordinates_x, 
                      double * coordinates_y, unsigned const num_cells[2],
                      unsigned const cyclic[2]);
+
+unsigned add_points_to_grid(struct grid * grid, double * coordinates_x, 
+                            double * coordinates_y); // adds a new set of points to a grid and returns a mask id
+unsigned add_mask_to_grid(struct grid * grid, int * mask); // adds a new mask to a grid and returns a mask id
 
 // routine declaration
 
