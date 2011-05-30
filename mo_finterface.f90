@@ -71,12 +71,12 @@ module mo_finterface
   interface cham_fdef_elements
 
      subroutine cham_fdef_elements_u_real ( grid_id,               &
-                                          nbr_vertices,          &
-                                          nbr_cells,             &
-                                          nbr_vertices_per_cell, &
-                                          x_vertices,            &
-                                          y_vertices,            &
-                                          vertex_to_cell )
+                                            nbr_vertices,          &
+                                            nbr_cells,             &
+                                            nbr_vertices_per_cell, &
+                                            x_vertices,            &
+                                            y_vertices,            &
+                                            vertex_to_cell )
 
        integer, intent(in)  :: grid_id                           !< [IN]  grid identifier
        integer, intent(in)  :: nbr_vertices                      !< [IN]  number of vertices
@@ -91,52 +91,52 @@ module mo_finterface
      end subroutine cham_fdef_elements_u_real
 
      subroutine cham_fdef_elements_u_dble ( grid_id,               &
-                                          nbr_vertices,          &
-                                          nbr_cells,             &
-                                          nbr_vertices_per_cell, &
-                                          x_vertices,            &
-                                          y_vertices,            &
-                                          vertex_to_cell )
+                                            nbr_vertices,          &
+                                            nbr_cells,             &
+                                            nbr_vertices_per_cell, &
+                                            x_vertices,            &
+                                            y_vertices,            &
+                                            vertex_to_cell )
 
-       integer, intent(in)          :: grid_id                           !< [IN]  grid identifier
-       integer, intent(in)          :: nbr_vertices                      !< [IN]  number of vertices
-       integer, intent(in)          :: nbr_cells                         !< [IN]  number of cells
-       integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells)  !< [IN]  number of vertices for each cell
+       integer, intent(in)          :: grid_id                          !< [IN]  grid identifier
+       integer, intent(in)          :: nbr_vertices                     !< [IN]  number of vertices
+       integer, intent(in)          :: nbr_cells                        !< [IN]  number of cells
+       integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells) !< [IN]  number of vertices for each cell
 
-       double precision, intent(in) :: x_vertices(nbr_vertices)          !< [IN]  longitudes of vertices
-       double precision, intent(in) :: y_vertices(nbr_vertices)          !< [IN]  latitudes of vertices
+       double precision, intent(in) :: x_vertices(nbr_vertices)         !< [IN]  longitudes of vertices
+       double precision, intent(in) :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
 
        integer, intent(in)          :: vertex_to_cell(nbr_cells,nbr_vertices) !< [IN] connectivity between vertices and cells
 
      end subroutine cham_fdef_elements_u_dble
 
      subroutine cham_fdef_elements_2dreg_real ( grid_id,               &
-                                                nbr_cells,             &
+                                                nbr_vertices,          &
                                                 cyclic,                &
                                                 x_vertices,            &
                                                 y_vertices )
 
-       integer, intent(in)  :: grid_id                                       !< [IN]  grid identifier
-       integer, intent(in)  :: nbr_cells(2)                                  !< [IN]  number of cells in each dimension
-       integer, intent(in)  :: cyclic(2)                                     !< [IN]  cyclic behaviorcells in each dimension
+       integer, intent(in)  :: grid_id                                 !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_vertices(2)                         !< [IN]  number of cells in each dimension
+       integer, intent(in)  :: cyclic(2)                               !< [IN]  cyclic behavior of cells in each dimension
 
-       real, intent(in)     :: x_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1)) !< [IN]  longitudes of vertices
-       real, intent(in)     :: y_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1)) !< [IN]  latitudes of vertices
+       real, intent(in)     :: x_vertices(nbr_vertices(1))             !< [IN]  longitudes of vertices
+       real, intent(in)     :: y_vertices(nbr_vertices(2))             !< [IN]  latitudes of vertices
 
      end subroutine cham_fdef_elements_2dreg_real
 
      subroutine cham_fdef_elements_2dreg_dble ( grid_id,               &
-                                                nbr_cells,             &
+                                                nbr_vertices,          &
                                                 cyclic,                &
                                                 x_vertices,            &
                                                 y_vertices )
 
-       integer, intent(in)          :: grid_id                                       !< [IN]  grid identifier
-       integer, intent(in)          :: nbr_cells(2)                                  !< [IN]  number of cells in each dimension
-       integer, intent(in)          :: cyclic(2)                                     !< [IN]  cyclic behaviorcells in each dimension
+       integer, intent(in)          :: grid_id                         !< [IN]  grid identifier
+       integer, intent(in)          :: nbr_vertices(2)                 !< [IN]  number of cells in each dimension
+       integer, intent(in)          :: cyclic(2)                       !< [IN]  cyclic behavior of cells in each dimension
 
-       double precision, intent(in) :: x_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1)) !< [IN]  longitudes of vertices
-       double precision, intent(in) :: y_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1)) !< [IN]  latitudes of vertices
+       double precision, intent(in) :: x_vertices(nbr_vertices(1))     !< [IN]  longitudes of vertices
+       double precision, intent(in) :: y_vertices(nbr_vertices(2))     !< [IN]  latitudes of vertices
 
      end subroutine cham_fdef_elements_2dreg_dble
 

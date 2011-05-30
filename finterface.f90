@@ -191,7 +191,7 @@ subroutine cham_fdef_elements_u_dble ( grid_id,               &
 end subroutine cham_fdef_elements_u_dble
 
 subroutine cham_fdef_elements_2dreg_real ( grid_id,               &
-                                           nbr_cells,             &
+                                           nbr_vertices,          &
                                            cyclic,                &
                                            x_vertices_real,       &
                                            y_vertices_real )
@@ -199,20 +199,20 @@ subroutine cham_fdef_elements_2dreg_real ( grid_id,               &
   use mo_finterface, dummy => cham_fdef_elements_2dreg_real
 
   integer, intent(in)  :: grid_id
-  integer, intent(in)  :: nbr_cells(2)
+  integer, intent(in)  :: nbr_vertices(2)
   integer, intent(in)  :: cyclic(2)
 
-  real, intent(in)     :: x_vertices_real((nbr_cells(1)+1)*(nbr_cells(2)+1))
-  real, intent(in)     :: y_vertices_real((nbr_cells(1)+1)*(nbr_cells(2)+1))
+  real, intent(in)     :: x_vertices_real(nbr_vertices(1))
+  real, intent(in)     :: y_vertices_real(nbr_vertices(2))
 
-  double precision    ::  x_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1))
-  double precision    ::  y_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1))
+  double precision    ::  x_vertices(nbr_vertices(1))
+  double precision    ::  y_vertices(nbr_vertices(1))
 
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
   call cham_cdef_elements_reg2d ( grid_id,               &
-                                  nbr_cells,             &
+                                  nbr_vertices,          &
                                   cyclic,                &
                                   x_vertices,            &
                                   y_vertices )
@@ -220,7 +220,7 @@ subroutine cham_fdef_elements_2dreg_real ( grid_id,               &
 end subroutine cham_fdef_elements_2dreg_real
 
 subroutine cham_fdef_elements_2dreg_dble ( grid_id,               &
-                                           nbr_cells,             &
+                                           nbr_vertices,          &
                                            cyclic,                &
                                            x_vertices,            &
                                            y_vertices )
@@ -228,14 +228,14 @@ subroutine cham_fdef_elements_2dreg_dble ( grid_id,               &
   use mo_finterface, dummy => cham_fdef_elements_2dreg_dble
 
   integer, intent(in)          :: grid_id
-  integer, intent(in)          :: nbr_cells(2)
+  integer, intent(in)          :: nbr_vertices(2)
   integer, intent(in)          :: cyclic(2)
 
-  double precision, intent(in) :: x_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1))
-  double precision, intent(in) :: y_vertices((nbr_cells(1)+1)*(nbr_cells(2)+1))
+  double precision, intent(in) :: x_vertices(nbr_vertices(1))
+  double precision, intent(in) :: y_vertices(nbr_vertices(2))
 
   call cham_cdef_elements_reg2d ( grid_id,               &
-                                  nbr_cells,             &
+                                  nbr_vertices,          &
                                   cyclic,                &
                                   x_vertices,            &
                                   y_vertices )
