@@ -14,7 +14,7 @@
      void cham_cdef_comp ( const char * comp_name,
                            int * comp_id );
 
-     FCALLSCSUB2 ( cham_cdef_comp, CHAM_CDEF_COMP, cham_cdef_comp, PSTRING, PINT )
+     FCALLSCSUB2 ( cham_cdef_comp, CHAM_CDEF_COMP, cham_cdef_comp, STRING, PINT )
 
 /* -------------------------------------------------------------------------------- */
 
@@ -34,7 +34,7 @@
                            int * grid_shape,
                            int * grid_id );
 
-     FCALLSCSUB6 ( cham_cdef_grid, CHAM_CDEF_GRID, cham_cdef_grid, INT, INT, PSTRING, INT, INTV, PINT )
+     FCALLSCSUB6 ( cham_cdef_grid, CHAM_CDEF_GRID, cham_cdef_grid, INT, INT, STRING, INT, INTV, PINT )
 
 /* -------------------------------------------------------------------------------- */
 
