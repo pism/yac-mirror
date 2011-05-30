@@ -70,13 +70,13 @@ module mo_finterface
   
   interface cham_fdef_elements
 
-     subroutine cham_fdef_elements_u_real ( grid_id,               &
-                                            nbr_vertices,          &
-                                            nbr_cells,             &
-                                            nbr_vertices_per_cell, &
-                                            x_vertices,            &
-                                            y_vertices,            &
-                                            vertex_to_cell )
+     subroutine cham_fdef_elements_unstruct_real ( grid_id,               &
+                                                   nbr_vertices,          &
+                                                   nbr_cells,             &
+                                                   nbr_vertices_per_cell, &
+                                                   x_vertices,            &
+                                                   y_vertices,            &
+                                                   vertex_to_cell )
 
        integer, intent(in)  :: grid_id                           !< [IN]  grid identifier
        integer, intent(in)  :: nbr_vertices                      !< [IN]  number of vertices
@@ -88,15 +88,15 @@ module mo_finterface
 
        integer, intent(in)  :: vertex_to_cell(nbr_cells,nbr_vertices) !< [IN] connectivity between vertices and cells
 
-     end subroutine cham_fdef_elements_u_real
+     end subroutine cham_fdef_elements_unstruct_real
 
-     subroutine cham_fdef_elements_u_dble ( grid_id,               &
-                                            nbr_vertices,          &
-                                            nbr_cells,             &
-                                            nbr_vertices_per_cell, &
-                                            x_vertices,            &
-                                            y_vertices,            &
-                                            vertex_to_cell )
+     subroutine cham_fdef_elements_unstruct_dble ( grid_id,               &
+                                                   nbr_vertices,          &
+                                                   nbr_cells,             &
+                                                   nbr_vertices_per_cell, &
+                                                   x_vertices,            &
+                                                   y_vertices,            &
+                                                   vertex_to_cell )
 
        integer, intent(in)          :: grid_id                          !< [IN]  grid identifier
        integer, intent(in)          :: nbr_vertices                     !< [IN]  number of vertices
@@ -108,7 +108,7 @@ module mo_finterface
 
        integer, intent(in)          :: vertex_to_cell(nbr_cells,nbr_vertices) !< [IN] connectivity between vertices and cells
 
-     end subroutine cham_fdef_elements_u_dble
+     end subroutine cham_fdef_elements_unstruct_dble
 
      subroutine cham_fdef_elements_2dreg_real ( grid_id,               &
                                                 nbr_vertices,          &
@@ -150,12 +150,48 @@ module mo_finterface
   
   interface cham_fdef_points
 
-     subroutine cham_fdef_points_real ( grid_id,       &
-                                        nbr_points,    &
-                                        location,      &
-                                        x_points_real, &
-                                        y_points_real, &
-                                        point_id )
+     subroutine cham_fdef_points_2dreg_real ( grid_id,       &
+                                              nbr_points,    &
+                                              location,      &
+                                              x_points_real, &
+                                              y_points_real, &
+                                              point_id )
+
+       integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points(2)                !< [IN]  number of points
+       integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
+
+       real, intent(in)     :: x_points_real(nbr_points(1)) !< [IN]  longitudes of points
+       real, intent(in)     :: y_points_real(nbr_points(2)) !< [IN]  latitudes of points
+
+       integer, intent(out) :: point_id                     !< [OUT] point identifier
+
+     end subroutine cham_fdef_points_2dreg_real
+
+     subroutine cham_fdef_points_2dreg_dble ( grid_id,       &
+                                              nbr_points,    &
+                                              location,      &
+                                              x_points_real, &
+                                              y_points_real, &
+                                              point_id )
+
+       integer, intent(in)  :: grid_id                              !< [IN]  grid identifier
+       integer, intent(in)  :: nbr_points(2)                        !< [IN]  number of points
+       integer, intent(in)  :: location                             !< [IN]  location, one of center/edge/vertex
+
+       double precision, intent(in) :: x_points_real(nbr_points(1)) !< [IN]  longitudes of points
+       double precision, intent(in) :: y_points_real(nbr_points(2)) !< [IN]  latitudes of points
+
+       integer, intent(out) :: point_id                             !< [OUT] point identifier
+
+     end subroutine cham_fdef_points_2dreg_dble
+
+     subroutine cham_fdef_points_unstruct_real ( grid_id,       &
+                                                 nbr_points,    &
+                                                 location,      &
+                                                 x_points_real, &
+                                                 y_points_real, &
+                                                 point_id )
 
        integer, intent(in)  :: grid_id                   !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points                !< [IN]  number of points
@@ -166,14 +202,14 @@ module mo_finterface
 
        integer, intent(out) :: point_id                  !< [OUT] point identifier
 
-     end subroutine cham_fdef_points_real
+     end subroutine cham_fdef_points_unstruct_real
 
-     subroutine cham_fdef_points_dble ( grid_id,       &
-                                        nbr_points,    &
-                                        location,      &
-                                        x_points_real, &
-                                        y_points_real, &
-                                        point_id )
+     subroutine cham_fdef_points_unstruct_dble ( grid_id,       &
+                                                 nbr_points,    &
+                                                 location,      &
+                                                 x_points_real, &
+                                                 y_points_real, &
+                                                 point_id )
 
        integer, intent(in)  :: grid_id                   !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points                !< [IN]  number of points
@@ -184,7 +220,7 @@ module mo_finterface
 
        integer, intent(out) :: point_id                  !< [OUT] point identifier
 
-     end subroutine cham_fdef_points_dble
+     end subroutine cham_fdef_points_unstruct_dble
 
   end interface
 

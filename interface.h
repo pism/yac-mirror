@@ -33,24 +33,44 @@
 
 /* -------------------------------------------------------------------------------- */
 
-/** Definition of a set of points.
+/** Definition of a set of points for 2D regular grids.
 
      \param grid_id      - handle to the grid struct (returned from cham_cdef_grid)
      \param nbr_points   - number of points
-     \param nbr_cells    - number of cells
+     \param location     - location of points [edge|vertex|center]
      \param x_points     - array of point longitudes
      \param y_points     - array of point latitudes
      \param point_id     - returned handle to the points struct
 */
 
-     void cham_cdef_points  ( int const grid_id,   /**< handle to the grid struct (returned from cham_cdef_grid) */
-                              int const nbr_points,
-                              int const nbr_cells,
-                              double const *x_points,
-                              double const *y_points,
-                              int *point_id );
+     void cham_cdef_points_2dreg ( int const grid_id,
+                                   int const *nbr_points,
+                                   int const location,
+                                   double const *x_points,
+                                   double const *y_points,
+                                   int *point_id );
 
-FCALLSCSUB6 ( cham_cdef_points, CHAM_CDEF_POINTS, cham_cdef_points, INT, INT, INT, DOUBLEV, DOUBLEV, PINT )
+FCALLSCSUB6 ( cham_cdef_points_2dreg, CHAM_CDEF_POINTS_2DREG, cham_cdef_points_2dreg, INT, INTV, INT, DOUBLEV, DOUBLEV, PINT )
+
+/* -------------------------------------------------------------------------------- */
+/** Definition of a set of points for 2D unstructured grids.
+
+     \param grid_id      - handle to the grid struct (returned from cham_cdef_grid)
+     \param nbr_points   - number of points
+     \param location     - location of points [edge|vertex|center]
+     \param x_points     - array of point longitudes
+     \param y_points     - array of point latitudes
+     \param point_id     - returned handle to the points struct
+*/
+
+     void cham_cdef_points_unstruct ( int const grid_id,
+                                      int const nbr_points,
+                                      int const location,
+                                      double const *x_points,
+                                      double const *y_points,
+                                      int *point_id );
+
+FCALLSCSUB6 ( cham_cdef_points_unstruct, CHAM_CDEF_POINTS_UNSTRUCT, cham_cdef_points_unstruct, INT, INT, INT, DOUBLEV, DOUBLEV, PINT )
 
 /* -------------------------------------------------------------------------------- */
 
@@ -65,12 +85,12 @@ FCALLSCSUB6 ( cham_cdef_points, CHAM_CDEF_POINTS, cham_cdef_points, INT, INT, IN
      \param cell_to_vertex_dep    - connectivity of vertices belonging to cells
 */
      void cham_cdef_elements_unstruct ( int const grid_id,
-                               int const nbr_vertices,
-                               int const nbr_cells,
-                               int *num_vertices_per_cell_in,
-                               double *x_vertices,
-                               double *y_vertices,
-                               int *cell_to_vertex_dep );
+                                        int const nbr_vertices,
+                                        int const nbr_cells,
+                                        int *num_vertices_per_cell_in,
+                                        double *x_vertices,
+                                        double *y_vertices,
+                                        int *cell_to_vertex_dep );
 
 FCALLSCSUB7 ( cham_cdef_elements_unstruct, CHAM_CDEF_ELEMENTS_UNSTRUCT, cham_cdef_elements_unstruct, INT, INT, INT, INTV, DOUBLEV, DOUBLEV, INTV )
 
@@ -85,10 +105,10 @@ FCALLSCSUB7 ( cham_cdef_elements_unstruct, CHAM_CDEF_ELEMENTS_UNSTRUCT, cham_cde
      \param y_vertices            - array of vertex latitudes
 */
      void cham_cdef_elements_reg2d ( int const grid_id,
-                               int const nbr_cells[2],
-                               int const cyclic[2],
-                               double *x_vertices,
-                               double *y_vertices );
+                                     int const nbr_cells[2],
+                                     int const cyclic[2],
+                                     double *x_vertices,
+                                     double *y_vertices );
 
 FCALLSCSUB5 ( cham_cdef_elements_reg2d, CHAM_CDEF_ELEMENTS_REG2D, cham_cdef_elements_reg2d, INT, INTV, INTV, DOUBLEV, DOUBLEV )
 

@@ -55,12 +55,12 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void cham_cdef_points ( int const grid_id,
-                             int const nbr_points,
-                             int const nbr_cells,
-                             double const *x_points,
-                             double const *y_points,
-                             int *point_id ) {
+     void cham_cdef_points_2dreg ( int const grid_id,
+                                   int const *nbr_points,
+                                   int const location,
+                                   double const *x_points,
+                                   double const *y_points,
+                                   int *point_id ) {
 
        struct grid * grid;
 
@@ -69,12 +69,32 @@
        double * user_x_points;
        double * user_y_points;
 
-       unsigned num_cells;
+       user_x_points = malloc(nbr_points[0] * sizeof (user_x_points[0]));
+       user_y_points = malloc(nbr_points[1] * sizeof (user_y_points[0]));
 
-       num_cells = get_num_grid_cells(*grid);
+       *point_id = add_points_to_grid(grid, user_x_points, user_y_points);
 
-       user_x_points = malloc(num_cells * sizeof (user_x_points[0]));
-       user_y_points = malloc(num_cells * sizeof (user_y_points[0]));
+       return;
+}
+
+/* -------------------------------------------------------------------------------- */
+
+     void cham_cdef_points_unstruct ( int const grid_id,
+                                      int const nbr_points,
+                                      int const location,
+                                      double const *x_points,
+                                      double const *y_points,
+                                      int *point_id ) {
+
+       struct grid * grid;
+
+       grid = unique_id_to_pointer(grid_id);
+
+       double * user_x_points;
+       double * user_y_points;
+
+       user_x_points = malloc(nbr_points * sizeof (user_x_points[0]));
+       user_y_points = malloc(nbr_points * sizeof (user_y_points[0]));
 
        *point_id = add_points_to_grid(grid, user_x_points, user_y_points);
 
