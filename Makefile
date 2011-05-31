@@ -42,6 +42,7 @@ DPTEST_OBJ      = utils.o test_dep_list.o
 GRTEST_OBJ      = grid.o utils.o test_grid.o
 GXGTEST_OBJ     = new_check_overlap.o test_gcxgc.o
 GXLTEST_OBJ     = new_check_overlap.o test_gcxlatc.o
+PICTEST_OBJ     = check_overlap.o test_point_in_cell.o
 
 # general rules
 
@@ -99,7 +100,11 @@ test_grid.x: $(GRTEST_OBJ)
 
 test_gcxgc.x: $(GXGTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
 test_gcxlatc.x: $(GXLTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
+test_point_in_cell.x: $(PICTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 #
 #-------------------------------------------------------------------------------

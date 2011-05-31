@@ -19,6 +19,7 @@ int check_overlap_cells (struct grid_cell const cell_a,
                          struct grid_cell const cell_b);
 int new_check_overlap_cells (struct grid_cell const cell_a, 
                              struct grid_cell const cell_b);
+int point_in_cell (struct point point, struct grid_cell cell);
 
 unsigned search_init (struct grid grid_data);
 
@@ -55,4 +56,3 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
 // and http://www.naviuser.at/forum/showpost.php?p=2107&postcount=1
 int gcxlatc (struct edge edge_a, struct edge edge_b,
              struct point * p, struct point * q);
-
