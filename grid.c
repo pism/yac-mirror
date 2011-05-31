@@ -332,6 +332,41 @@ unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index)
    }
 }
 
+unsigned get_corner_x_coord (struct grid const grid, unsigned corner_index) {
+
+   switch (grid.type) {
+      case REG2D:
+         {
+            unsigned y_index;
+
+            y_index = corner_index / (grid.type_dep_data.reg2d.num_cells[0] + 1);
+            return corner_index - y_index * (grid.type_dep_data.reg2d.num_cells[0] + 1);
+         }
+      case UNSTRUCT:
+
+         return corner_index;
+
+      default:
+         return -1;
+   }
+}
+
+unsigned get_corner_y_coord (struct grid const grid, unsigned corner_index) {
+
+   switch (grid.type) {
+      case REG2D:
+
+            return corner_index / grid.type_dep_data.reg2d.num_cells[0];
+
+      case UNSTRUCT:
+
+         return corner_index;
+
+      default:
+         return -1;
+   }
+}
+
 void generate_cell_neigh_dep (struct grid * grid) {
 
    unsigned total_num_neighs;

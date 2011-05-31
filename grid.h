@@ -108,13 +108,20 @@ unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index);
                                              // returns the number of corners
                                              // for the given cell index
 unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index);
-                                             // returns an array that contais the indices
+                                             // returns an array that contains the indices
                                              // of the x coords of all corners of the
                                              // given cell
 unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index);
-                                             // returns an array that contais the indices
+                                             // returns an array that contains the indices
                                              // of the y coords of all corners of the
                                              // given cell
+unsigned get_corner_x_coord (struct grid const grid, unsigned corner_index);
+                                             // returns the indices of the x coord
+                                             // of the given corners
+unsigned get_corner_y_coord (struct grid const grid, unsigned corner_index);
+                                             // returns the indices of the y coord
+                                             // of the given corners
+
 struct const_dep_list get_cell_neigh_dep_list(struct grid * grid);
                                               // returns a cell to neighbours dependency
                                               // list
