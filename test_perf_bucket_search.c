@@ -1,0 +1,50 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include "coupham.h"
+
+int main (void) {
+
+   struct grid grid_data_a, grid_data_b;
+
+   double * coords_x_a, * coords_x_b;
+   double * coords_y_a, * coords_y_b;
+   unsigned num_cells[2] = {2048,1024};
+   unsigned cylcic[2] = {0,0};
+
+   unsigned i;
+   double dx, dy;
+   double const x_min = -90, y_min = -45;
+   double const x_max =  90, y_max =  45;
+
+   dx = (x_max - x_min) / (double) num_cells[0];
+   dy = (y_max - y_min) / (double) num_cells[1];
+
+   coords_x_a = malloc((num_cells[0] + 1) * sizeof(*coords_x_a));
+   coords_y_a = malloc((num_cells[1] + 1) * sizeof(*coords_y_a));
+   coords_x_b = malloc((num_cells[0] + 1) * sizeof(*coords_x_b));
+   coords_y_b = malloc((num_cells[1] + 1) * sizeof(*coords_y_b));
+
+   for (i = 0; i <= num_cells[0]; ++i) {
+
+      coords_x_a[i] = x_min            + dx * (double)i;
+      coords_x_b[i] = x_min + dx * 0.5 + dx * (double)i;
+   }
+
+   for (i = 0; i <= num_cells[1]; ++i) {
+
+      coords_y_a[i] = y_min            + dy * (double)i;
+      coords_y_b[i] = y_min + dy * 0.5 + dy * (double)i;
+   }
+
+   init_reg2d_grid(&grid_data_a, coords_x_a, coords_y_a, num_cells, cylcic);
+   init_reg2d_grid(&grid_data_b, coords_x_b, coords_y_b, num_cells, cylcic);
+
+   unsigned search_id;
+   struct dep_list deps;
+
+   search_id = search_init(grid_data_a);
+
+   do_search(grid_data_b, search_id, &deps);
+
+   return (EXIT_SUCCESS);
+}
