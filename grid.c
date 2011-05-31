@@ -285,8 +285,8 @@ unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index)
             static unsigned cell_corners[4];
             unsigned x_index, y_index;
 
-            y_index = cell_index / grid.type_dep_data.reg2d.num_cells[1];
-            x_index = cell_index - y_index * grid.type_dep_data.reg2d.num_cells[1];
+            y_index = cell_index / grid.type_dep_data.reg2d.num_cells[0];
+            x_index = cell_index - y_index * grid.type_dep_data.reg2d.num_cells[0];
 
             cell_corners[0] = x_index;
             cell_corners[1] = x_index + 1;
@@ -313,7 +313,7 @@ unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index)
             static unsigned cell_corners[4];
             unsigned y_index;
 
-            y_index = cell_index / grid.type_dep_data.reg2d.num_cells[1];
+            y_index = cell_index / grid.type_dep_data.reg2d.num_cells[0];
 
             cell_corners[0] = y_index;
             cell_corners[1] = y_index;
@@ -492,7 +492,7 @@ void generate_cell_neigh_dep (struct grid * grid) {
                // if we are at the lower boundary of the grid
                if (i == 0) temp_vaid_neigh &= ~(LOW + LOLE + LORI); // deactivates the 3 left neighs
                // if we are at the upper boundary of the grid
-               else if (i == grid->type_dep_data.reg2d.num_cells[0]-1)
+               else if (i == grid->type_dep_data.reg2d.num_cells[1]-1)
                   temp_vaid_neigh &= ~(UP + UPRI + UPLE); // deactivates the 3 right neighs
             } else {
                // if we are at the lower boundary of the grid
@@ -516,7 +516,7 @@ void generate_cell_neigh_dep (struct grid * grid) {
                   // if we are at the left boundary of the grid
                   if (j == 0) valid_neigh &= ~(LEFT + LOLE + UPLE); // deactivates the 3 lower neighs
                   // if we are at the right boundary of the grid
-                  else if (j == grid->type_dep_data.reg2d.num_cells[1]-1)
+                  else if (j == grid->type_dep_data.reg2d.num_cells[0]-1)
                      valid_neigh &= ~(RIGHT + UPRI + LORI); // deactivates the 3 upper neighs
                } else {
                // if we are at the left boundary of the grid
@@ -532,7 +532,7 @@ void generate_cell_neigh_dep (struct grid * grid) {
                }
             }
 
-               curr_cell_index = j + i * grid->type_dep_data.reg2d.num_cells[1];
+               curr_cell_index = j + i * grid->type_dep_data.reg2d.num_cells[0];
 
                // for all neighbours
                for (k = 0; k < 8; ++k) {
