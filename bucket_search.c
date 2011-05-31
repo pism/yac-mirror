@@ -109,12 +109,7 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
       curr_cell_y_corner = get_cell_y_coords(grid_data, i)[0];
 
       //TODO: introduce proper error handling
-      if (!found_x[curr_cell_x_corner] || !found_y[curr_cell_y_corner]) {
-         unsigned test;
-         test = curr_cell_x_corner;
-         test = curr_cell_y_corner;
-         return; 
-      }
+      if (!found_x[curr_cell_x_corner] || !found_y[curr_cell_y_corner]) return;
 
       cell_to_bucket_dependencies[i] = (unsigned)position_x[curr_cell_x_corner] +
          (unsigned)position_y[curr_cell_y_corner] *
