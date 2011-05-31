@@ -1,5 +1,6 @@
 #include "coupham.h"
 #include <stdlib.h>
+#include <math.h>
 
 static struct {
    struct grid bucket_grid;
@@ -16,13 +17,19 @@ unsigned get_new_search_handle() {
    return num_search_handles-1;
 }
 
-void init_buckets(unsigned search_id, double grid_extent[2][2]) {
+void init_buckets(unsigned search_id, double grid_extent[2][2], unsigned num_cells) {
 
    double dx, dy;
    double * coordinates_x, * coordinates_y;
-   unsigned const bucket_cells[2] = {255,255};
+   unsigned bucket_cells[2];
    unsigned const cyclic[2] = {0,0};
    unsigned i;
+
+   bucket_cells[0] = sqrt((double)num_cells * 
+                          (grid_extent[0][1] - grid_extent[0][0]) / 
+                          (grid_extent[1][1] - grid_extent[1][0]));
+
+   bucket_cells[1] = num_cells / bucket_cells[0];
 
    coordinates_x = malloc((bucket_cells[0]+1)*sizeof(double));
    coordinates_y = malloc((bucket_cells[1]+1)*sizeof(double));
@@ -102,7 +109,12 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
       curr_cell_y_corner = get_cell_y_coords(grid_data, i)[0];
 
       //TODO: introduce proper error handling
-      if (!found_x[curr_cell_x_corner] || !found_y[curr_cell_y_corner]) return; 
+      if (!found_x[curr_cell_x_corner] || !found_y[curr_cell_y_corner]) {
+         unsigned test;
+         test = curr_cell_x_corner;
+         test = curr_cell_y_corner;
+         return; 
+      }
 
       cell_to_bucket_dependencies[i] = (unsigned)position_x[curr_cell_x_corner] +
          (unsigned)position_y[curr_cell_y_corner] *
@@ -152,7 +164,7 @@ unsigned search_init (struct grid grid_data) {
 
    search_structures[search_id].grid_data = grid_data;
 
-   init_buckets (search_id, grid_extent);
+   init_buckets (search_id, grid_extent, get_num_grid_cells(grid_data));
 
    //----------------------------------------------
    // generate cell->bucket dependency list
