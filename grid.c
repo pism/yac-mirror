@@ -124,8 +124,8 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
       {
          unsigned x_index, y_index;
 
-         y_index = cell_index / grid.type_dep_data.reg2d.num_cells[1];
-         x_index = cell_index - y_index * grid.type_dep_data.reg2d.num_cells[1];
+         y_index = cell_index / grid.type_dep_data.reg2d.num_cells[0];
+         x_index = cell_index - y_index * grid.type_dep_data.reg2d.num_cells[0];
 
          cell->coordinates_x[0] = grid.cell_corners_x[x_index];
          cell->coordinates_x[1] = grid.cell_corners_x[x_index+1];
