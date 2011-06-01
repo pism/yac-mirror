@@ -7,25 +7,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "coupham.h"
+#include "champ.h"
 #include "mpi.h"
 
-#define MAX(a,b) (a) > (b) ? (a) : (b)
-
-#define ASSERT(c) \
-if (!(c)) {\
-   fprintf(stderr, "### Assertion violation: %s in %s:%d\n",\
-           #c, __FILE__, __LINE__);\
-   abort ();\
-}
-
-#   define ASSERT2(c, a, b) \
-if (!(c)) {\
-   fprintf(stderr, "### Assertion violation: %s (%s = %d, %s = %d) in %s:%d\n", #c, #a, a, #b, b, __FILE__, __LINE__);\
-   abort();\
-}
-
 /* -----------------------------------------------------------------------
+
    Local parameters :
  
    n_to_free = Number of message buffers from which is freed
@@ -44,6 +30,7 @@ if (!(c)) {\
 #define N_HASH 16 /* Test these value with OpenMPI */
 
 /* -----------------------------------------------------------------------
+
    Local variables :
  
    requests  = List of MPI_Isend requests
@@ -84,30 +71,13 @@ static int           *dbsend = NULL;
 static int           *dbtype = NULL;
 static int           *dblen  = NULL;
 
-/* -----------------------------------------------------------------------
-   Internal functions
-   ----------------------------------------------------------------------- */
-
-void psmile_bsend_init ( int *ierror );
-
-void psmile_bsend (void *buf, int *lenbuf, int *dtype,
-		   int *dest, int *tag, int *comm,
-		   int *ierror);
-
-static	void	error_in_testany (int imin, int ind, int error);
-static	int 	free_buffers (long long len_bytes, int free_memory);
-static 	int  	release_buffer (int i, long long len_bytes, int *imin,
-                                int free_memory);
-
 /* ----------------------------------------------------------------------- */
  
 void psmile_bsend (void *buf, int *lenbuf, int *dtype,
                    int *dest, int *tag, int *comm,
 		   int *ierror)
 
-/*
-
-  Input parameters:
+/* Input parameters:
  
       void, Intent (In)               :: buf (*)  Message buffer to be sent
  
@@ -342,13 +312,11 @@ allocate_buffer:
    Initialize datatype information for "psmile_bsend"
 
    ========================================================================= */
- 
 
 void psmile_bsend_init ( int * ierror )
 
 {
    register int i, j, k, ndbsnd;
-   register int noDatatypes;
    int *num = NULL;
    int cham_error_class; 
    int cham_error_alloc;
@@ -363,8 +331,6 @@ void psmile_bsend_init ( int * ierror )
 
    /* Define supported datatypes and set the size of datatypes */
 
-   noDatatypes = 7;
-   
    datatypes2mpi   = malloc ( noDatatypes * sizeof ( datatypes2mpi[0]   ) );
    length_of_types = malloc ( noDatatypes * sizeof ( length_of_types[0] ) );
 
@@ -636,7 +602,7 @@ static int release_buffer (int i, long long len_bytes, int *imin,
       ASSERT (*imin >= 0)
       ASSERT (lengths[*imin] >= len_bytes)
       ASSERT (requests [*imin] == MPI_REQUEST_NULL)
-      ASSERT (requests [i]    == MPI_REQUEST_NULL)
+      ASSERT (requests [i]     == MPI_REQUEST_NULL)
  
       FREE (buffers[*imin]);
 
