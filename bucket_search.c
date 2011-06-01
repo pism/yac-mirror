@@ -109,12 +109,7 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
       curr_cell_y_corner = get_cell_y_coords(grid_data, i)[0];
 
       //TODO: introduce proper error handling
-      if (!found_x[curr_cell_x_corner] || !found_y[curr_cell_y_corner]) {
-         unsigned test;
-         test = curr_cell_x_corner;
-         test = curr_cell_y_corner;
-         return; 
-      }
+      if (!found_x[curr_cell_x_corner] || !found_y[curr_cell_y_corner]) return;
 
       cell_to_bucket_dependencies[i] = (unsigned)position_x[curr_cell_x_corner] +
          (unsigned)position_y[curr_cell_y_corner] *
@@ -294,3 +289,92 @@ void do_search (struct grid const grid_data, unsigned const search_id,
    free_dep_list(&tgt_to_bucket);
    free_dep_list(&initial_tgt_to_src);
 }
+
+// this routine search the given grid data in the data associated with the search
+// handle and returns a list of dependencies between the grids
+void do_point_search (struct grid const grid_data, unsigned const search_id, 
+                      unsigned * deps) {
+
+   //--------------------------------
+   // find grid cells on bucket grid
+   //--------------------------------
+
+   unsigned num_x_coords, num_y_coords;
+   int * found_x, * position_x, * found_y, * position_y;
+
+   num_x_coords = get_size_x_coords(grid_data);
+   num_y_coords = get_size_y_coords(grid_data);
+
+   found_x    = malloc (num_x_coords * sizeof(*found_x));
+   found_y    = malloc (num_y_coords * sizeof(*found_y));
+   position_x = malloc (num_x_coords * sizeof(*position_x));
+   position_y = malloc (num_y_coords * sizeof(*position_y));
+
+   bisection_search(grid_data.cell_corners_x, num_x_coords, 
+            search_structures[search_id].bucket_grid.cell_corners_x, 
+            search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[0]+1, 
+            position_x, found_x);
+
+   bisection_search(grid_data.cell_corners_y, num_y_coords, 
+            search_structures[search_id].bucket_grid.cell_corners_y, 
+            search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[1]+1, 
+            position_y, found_y);
+
+   //----------------------------------------------------------
+   // use inital cell-to-bucket-results to find the find the
+   // actual tgt point to src cell dependency
+   //----------------------------------------------------------
+
+   unsigned i, j;
+   unsigned curr_bucket;
+   unsigned curr_corner_index_x, curr_corner_index_y;
+   unsigned const * curr_src_cells;
+   struct grid_cell src_cell;
+   struct point tgt_point;
+
+   init_grid_cell(&src_cell);
+
+   // for all corners of the target grid
+   for (i = 0; i < get_num_grid_corners(grid_data); ++i) {
+
+      deps[i] = (unsigned)-1; // set deps to "not found"
+
+      curr_corner_index_x = get_corner_x_coord(grid_data, i);
+      curr_corner_index_y = get_corner_y_coord(grid_data, i);
+
+      // if the current target corner was not found on the source grid
+      if (!found_x[curr_corner_index_x] || !found_y[curr_corner_index_y]) continue; // continue with next corner
+
+      // compute the current bucket cell index
+      curr_bucket = (unsigned)position_x[curr_corner_index_x] +
+         (unsigned)position_y[curr_corner_index_y] *
+         search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[1];
+
+      curr_src_cells = get_dependencies_of_element(
+         *(struct const_dep_list*)&(search_structures[search_id].bucket_to_cell),
+         curr_bucket);
+      // for all source cells associated with the current bucket cell
+      for (j = 0; j < search_structures[search_id].bucket_to_cell.num_deps_per_element[curr_bucket]; ++j) {
+
+         get_grid_cell(search_structures[search_id].grid_data, curr_src_cells[j],
+                       &src_cell);
+
+         tgt_point.lon = grid_data.cell_corners_x[curr_corner_index_x];
+         tgt_point.lat = grid_data.cell_corners_y[curr_corner_index_y];
+
+         // if the target point is within the current source cell
+         if (point_in_cell(tgt_point, src_cell)) {
+
+            deps[i] = curr_src_cells[j];
+            break; // continue with next target point
+         }
+      } // for j
+   } // for i
+
+   //-------------
+   // free memory
+   //-------------
+
+   free(found_x); free(found_y); free(position_x); free(position_y);
+}
+

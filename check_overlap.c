@@ -164,6 +164,60 @@ int inside (int n_corners_a, struct line * const A,
    return inside_(n_corners_b, B, n_corners_a, A);
 }
 
+// MoHa: I only have a general idea how this algorithm works. I hope the
+//       I copied it correctly from the routine inside_.
+int point_in_cell (struct point point, struct grid_cell cell) {
+
+
+   double nominator, denominator, xinters;
+  
+   int i, counter;
+
+  
+      counter = 0;
+
+   for (i = 0; i < cell.num_corners-1; ++i) {
+
+      if (( point.lat >  MIN(cell.coordinates_y[i] , cell.coordinates_y[i+1]) ) &&
+          ( point.lat <= MAX(cell.coordinates_y[i] , cell.coordinates_y[i+1]) ) &&
+          ( point.lon <= MAX(cell.coordinates_x[i] , cell.coordinates_x[i+1]) )) { 
+
+         if ( cell.coordinates_y[i] != cell.coordinates_y[i+1] ) {
+
+            nominator   = (point.lat-cell.coordinates_y[i]) *
+                          (cell.coordinates_x[i+1]-cell.coordinates_x[i]);
+            denominator = (cell.coordinates_y[i+1]-cell.coordinates_y[i]);
+            xinters     = nominator / denominator + cell.coordinates_x[i];
+
+            if ( cell.coordinates_x[i] == cell.coordinates_x[i+1] ||
+                 point.lon <= xinters )
+               counter = counter + 1;
+         }
+      }
+   }
+
+   i = cell.num_corners-1;
+
+   if (( point.lat >  MIN(cell.coordinates_y[i] , cell.coordinates_y[0]) ) &&
+       ( point.lat <= MAX(cell.coordinates_y[i] , cell.coordinates_y[0]) ) &&
+       ( point.lon <= MAX(cell.coordinates_x[i] , cell.coordinates_x[0]) )) { 
+
+      if ( cell.coordinates_y[i] != cell.coordinates_y[0] ) {
+
+         nominator   = (point.lat-cell.coordinates_y[i]) *
+                       (cell.coordinates_x[0]-cell.coordinates_x[i]);
+         denominator = (cell.coordinates_y[0]-cell.coordinates_y[i]);
+         xinters     = nominator / denominator + cell.coordinates_x[i];
+
+         if ( cell.coordinates_x[i] == cell.coordinates_x[0] ||
+              point.lon <= xinters )
+            counter = counter + 1;
+      }
+   }
+
+   return counter & 1;
+}
+
 int exact ( int n_corners_a, struct line * const A, 
             int n_corners_b, struct line * const B ) {
 

@@ -28,6 +28,8 @@ OVTEST_OBJ      = check_overlap.o test_overlap.o
 NOVTEST_OBJ     = new_check_overlap.o test_new_check_overlap.o
 BSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
                   find_overlapping_cells.o check_overlap.o test_bucket_search.o
+PSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
+                  find_overlapping_cells.o check_overlap.o test_point_search.o
 BSPERFTEST_OBJ  = bucket_search.o bisection_search.o grid.o utils.o \
                   find_overlapping_cells.o check_overlap.o test_perf_bucket_search.o
 DEFGRIDTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_grid.o utils.o grid.o\
@@ -43,6 +45,7 @@ DPTEST_OBJ      = utils.o test_dep_list.o
 GRTEST_OBJ      = grid.o utils.o test_grid.o
 GXGTEST_OBJ     = new_check_overlap.o test_gcxgc.o
 GXLTEST_OBJ     = new_check_overlap.o test_gcxlatc.o
+PICTEST_OBJ     = check_overlap.o test_point_in_cell.o
 
 # general rules
 
@@ -74,6 +77,9 @@ test_new_check_overlap.x: $(NOVTEST_OBJ)
 test_bucket_search.x: $(BSTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
+test_point_search.x: $(PSTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
 test_perf_bucket_search.x: $(BSPERFTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
@@ -100,7 +106,11 @@ test_grid.x: $(GRTEST_OBJ)
 
 test_gcxgc.x: $(GXGTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
 test_gcxlatc.x: $(GXLTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
+test_point_in_cell.x: $(PICTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 #
 #-------------------------------------------------------------------------------
