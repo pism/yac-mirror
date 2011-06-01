@@ -56,3 +56,10 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
 int gcxlatc (struct edge edge_a, struct edge edge_b,
              struct point * p, struct point * q);
 
+int CHAM_Character        = 0;
+int CHAM_Integer          = 1;
+int CHAM_LogicaL          = 2;
+int CHAM_Real             = 3;
+int CHAM_Double_precision = 4;
+int CHAM_Complex          = 5;
+int CHAM_Double_complex   = 6;
