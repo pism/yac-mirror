@@ -1,3 +1,6 @@
+#define DEBUG
+#define VERBOSE_COMM
+
 /* ---------------------------------------------------------------------
    Copyright 2006-2010, NEC Europe Ltd., London, UK.
    All rights reserved. Use is subject to OASIS4 license terms.
@@ -6,7 +9,6 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
-
 #include "champ.h"
 #include "mpi.h"
 
@@ -46,16 +48,6 @@
 
    dalloc    = Total number of allocated data in Bytes.
 
-   min_type  = Minimum index of supported datatypes
-   max_type  = Maximum index of supported datatypes
-   dbsend    = Lengths of supported datatypes in bytes if use_hash == 0.
-               Dimension: dbsend [max_type-mintype+1]
-               Set in psmile_bsend_init ().
-
-   use_hash  = Use hash table to translate supported datatypes
-   dbtype    = Hashed list   of supported datatypes
-   dblen     = Hashed length of supported datatypes
-
    ----------------------------------------------------------------------- */
 
 static double dalloc = 0.0;
@@ -64,18 +56,16 @@ static MPI_Request   *requests = NULL;
 static void         **buffers = NULL;
 static long long     *lengths = NULL;
 static int           nalloc = 0, max_alloc = 0;
+static int           ierror  = 0;
 
-static int           use_hash = 0;
-static int           max_type = -1, min_type = 0;
-static int           *dbsend = NULL;
-static int           *dbtype = NULL;
-static int           *dblen  = NULL;
+int length_of_type;
+
+   MPI_Datatype * datatypes2mpi;
 
 /* ----------------------------------------------------------------------- */
  
-void psmile_bsend (void *buf, int *lenbuf, int *dtype,
-                   int *dest, int *tag, int *comm,
-		   int *ierror)
+int cham_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
+		    int dest, int tag, MPI_Comm comm )
 
 /* Input parameters:
  
@@ -97,7 +87,7 @@ void psmile_bsend (void *buf, int *lenbuf, int *dtype,
   
       Integer, Intent (Out)           :: ierror
  
-      Returns the error code of psmile_bsend:
+      Returns the error code of cham_bsend:
               ierror = 0 : No error
               ierror > 0 : Severe error
  
@@ -130,42 +120,23 @@ void psmile_bsend (void *buf, int *lenbuf, int *dtype,
 {
    long long len_bytes; /* Message length in Bytes */
 
-   MPI_Datatype dtypec = MPI_Type_f2c(*dtype);
+   MPI_Type_size ( dtype, &length_of_type );
 
-   MPI_Comm commc  = MPI_Comm_f2c(*comm);
-   
-   /* Internal control */
-
-   ASSERT (*dtype >= min_type && *dtype <= max_type)
-
-   if (use_hash) {
-      register int i, j = (*dtype) % N_HASH;
-#pragma vdir vector
-      for (i = dbsend[j]; i < dbsend[j+1]; j++) {
-         if (dbtype[i] == (*dtype)) break;
-
-	 ASSERT (i < dbsend[j+1])
-	 len_bytes = *lenbuf * dblen[i];
-      }
-   }
-   else {
-     ASSERT (dbsend [*dtype-min_type] > 0)
-     len_bytes = *lenbuf * dbsend [*dtype-min_type];
-   }
+   len_bytes = lenbuf * length_of_type;
 
 #ifdef VERBOSE_COMM
 #define VERBOSE_COMM
    fprintf (stdout, "-> %d; tag %d comm %d lenbuf %d %lld\n", 
-	            *dest, *tag, *comm, *lenbuf, len_bytes);
+	    dest, tag, (int) comm, lenbuf, len_bytes);
    fflush (stdout);
 #else /* VERBOSE_COMM */
  
 #ifdef DEBUG
-   if (*lenbuf < 1) {
+   if (lenbuf < 1) {
       int rank;
-      MPI_Comm_rank (commc, &rank);
-      fprintf (stderr, "(%d)-> psmile_bsend: dest = %d, tag = %d, comm %d, lenbuf %d\n",
-	       rank, *dest, *tag, *comm, *lenbuf);
+      MPI_Comm_rank (comm, &rank);
+      fprintf (stderr, "(%d)-> cham_bsend: dest = %d, tag = %d, comm %d, lenbuf %d\n",
+	       rank, dest, tag, comm, lenbuf);
    }
 #endif /* DEBUG */
 #endif /* VERBOSE_COMM */
@@ -177,10 +148,10 @@ void psmile_bsend (void *buf, int *lenbuf, int *dtype,
 #ifdef HAVE_SEND_LENBUF
  
    if (len_bytes <= HAVE_SEND_LENBUF) {
-      *ierror = MPI_Send (buf, (int) *lenbuf, dtypec,
-	                       (int) *dest,   (int) *tag,   commc);
+      ierror = MPI_Send (buf, lenbuf, dtype,
+                              dest,   tag,   comm);
 
-      return;
+      return ierror;
    }
  
 #else  /* HAVE_SEND_LENBUF */
@@ -189,15 +160,15 @@ void psmile_bsend (void *buf, int *lenbuf, int *dtype,
    Special case : Empty message
    ======================================================================= */
 
-   if (*lenbuf <= 0) {
+   if (lenbuf <= 0) {
       MPI_Request lrequest;
 
-      *ierror = MPI_Isend (buf, (int) *lenbuf, dtypec,
-	                   (int) *dest, (int) *tag, commc, &lrequest);
-      if (*ierror != MPI_SUCCESS) return;
+      ierror = MPI_Isend (buf, (int) lenbuf, dtype,
+                          dest, tag, comm, &lrequest);
+      if (ierror != MPI_SUCCESS) return;
  
-      *ierror = MPI_Request_free (&lrequest);
-      return;
+      ierror = MPI_Request_free (&lrequest);
+      return ierror;
    }
 #endif /* HAVE_SEND_LENBUF */
 
@@ -234,9 +205,9 @@ void psmile_bsend (void *buf, int *lenbuf, int *dtype,
 	    register int i;
 	    max_alloc += 32;
 	    if (nalloc == 0) {
-	       requests = (MPI_Request *) MALLOC (max_alloc * sizeof(MPI_Request));
-	       buffers  = (void **)     MALLOC (max_alloc * sizeof(void *));
-	       lengths  = (long long *) MALLOC (max_alloc * sizeof(long long));
+	       requests = (MPI_Request *) malloc (max_alloc * sizeof(MPI_Request));
+	       buffers  = (void **)     malloc (max_alloc * sizeof(void *));
+	       lengths  = (long long *) malloc (max_alloc * sizeof(long long));
 	    }
 	    else {
 	       requests = (MPI_Request *) realloc (requests, max_alloc * sizeof(MPI_Request));
@@ -247,7 +218,7 @@ void psmile_bsend (void *buf, int *lenbuf, int *dtype,
 	    if (! requests || ! buffers || ! lengths) {
 	       fprintf (stderr, "pmsile_bsend: Cannot allocate %d bytes in order to allocate requests\n",
 		       max_alloc*(sizeof(MPI_Request)+sizeof(void *)+sizeof(long long)));
-               *ierror = MAX (1307, MPI_ERR_LASTCODE+10);
+               ierror = MAX (1307, MPI_ERR_LASTCODE+10);
 	       return;
 	    }
 
@@ -263,7 +234,7 @@ void psmile_bsend (void *buf, int *lenbuf, int *dtype,
          /* Allocate a new buffer */
  
 allocate_buffer:
-	 buffers [nalloc] = (void *) MALLOC (len_bytes);
+	 buffers [nalloc] = (void *) malloc (len_bytes);
 	 if (buffers [nalloc] == NULL) {
             if (! free_memory) {
 	       /* Try to free buffers */
@@ -275,7 +246,7 @@ allocate_buffer:
 	    else {
 	       fprintf (stderr, "pmsile_bsend: Cannot allocate %lld bytes in order to send buffer\n",
 		       len_bytes);
-               *ierror = MAX (1307, MPI_ERR_LASTCODE+10);
+               ierror = MAX (1307, MPI_ERR_LASTCODE+10);
 	       return;
 	    }
 	 }
@@ -300,170 +271,13 @@ allocate_buffer:
 
       memcpy (buffers[imin], buf, (size_t) len_bytes);
  
-      *ierror = MPI_Isend (buffers[imin], *lenbuf, dtypec,
-                           *dest, *tag, commc, &requests[imin]);
+      ierror = MPI_Isend (buffers[imin], lenbuf, dtype,
+                          dest, tag, comm, &requests[imin]);
 
       return;
    }
 }
 
-/* =========================================================================
-
-   Initialize datatype information for "psmile_bsend"
-
-   ========================================================================= */
-
-void psmile_bsend_init ( int * ierror )
-
-{
-   register int i, j, k, ndbsnd;
-   int *num = NULL;
-   int cham_error_class; 
-   int cham_error_alloc;
-   int * datatypes2mpi;
-   int * length_of_types;
-
-   /* Define a new MPI error handler for internal failure */
-
-   mpi_add_error_class  ( &cham_error_class );
-   mpi_add_error_code   ( cham_error_class, &cham_error_alloc );
-   mpi_add_error_string ( cham_error_alloc, "error in buffered_send when allocating memory" );
-
-   /* Define supported datatypes and set the size of datatypes */
-
-   datatypes2mpi   = malloc ( noDatatypes * sizeof ( datatypes2mpi[0]   ) );
-   length_of_types = malloc ( noDatatypes * sizeof ( length_of_types[0] ) );
-
-   for ( i=0; i<noDatatypes; i++ ) {
-     datatypes2mpi[i] = MPI_DATATYPE_NULL;
-   }
-
-   datatypes2mpi [CHAM_Character]        = MPI_CHARACTER;
-   datatypes2mpi [CHAM_Integer]          = MPI_INTEGER;
-   datatypes2mpi [CHAM_LogicaL]          = MPI_LOGICAL;
-   datatypes2mpi [CHAM_Real]             = MPI_REAL;
-   datatypes2mpi [CHAM_Double_precision] = MPI_DOUBLE_PRECISION;
-   datatypes2mpi [CHAM_Complex]          = MPI_COMPLEX;
-   datatypes2mpi [CHAM_Double_complex]   = MPI_DOUBLE_COMPLEX;
-
-   for ( i=0; i<noDatatypes; i++ ) {
-     *ierror = MPI_Type_size ( datatypes2mpi[i], &length_of_types[i] );
-   }
-
-   max_type = min_type = datatypes2mpi[0];
-#pragma vdir vector
-   for (i=1; i < noDatatypes; i++) 
-      max_type = datatypes2mpi[i] > max_type ? datatypes2mpi [i] : max_type;
-
-#pragma vdir vector
-   for (i=1; i < noDatatypes; i++) 
-      min_type = datatypes2mpi[i] < min_type ? datatypes2mpi [i] : min_type;
-
-   use_hash = max_type - min_type > 64;
-   if (! use_hash) {
-      /* Small datatype range */
-      ndbsnd = max_type - min_type + 1;
-      dbsend = (int *) MALLOC (ndbsnd*sizeof(int));
-      if (! dbsend) {
-         fprintf (stderr, "Error in psmile_bsend_init: Cannot allocate %d bytes\n",
-	                  ndbsnd*sizeof(int));
-         *ierror = cham_error_alloc;
-         return;
-      }
-
-#pragma vdir vector
-      for (i = 0; i < ndbsnd; i++) dbsend [i] = 0;
-
-#pragma vdir vector
-      for (i = 0; i < noDatatypes; i++)
-         dbsend [datatypes2mpi[i]-min_type] = length_of_types[i];
-   }
-   else {
-      /* Large datatype range; generate simple hash table */
-      ndbsnd = N_HASH + 1;
-
-      dbsend = (int *) MALLOC ((ndbsnd+2*noDatatypes)*sizeof(int));
-      if (! dbsend) {
-         fprintf (stderr, "Error in psmile_bsend_init: Cannot allocate %d bytes\n",
-	                  (ndbsnd+2*noDatatypes)*sizeof(int));
-         *ierror = cham_error_alloc;
-         return;
-      }
-
-      num = (int *) MALLOC (ndbsnd*sizeof(int));
-      if (! num) {
-         fprintf (stderr, "Error in psmile_bsend_init: Cannot allocate %d bytes\n",
-	                  ndbsnd*sizeof(int));
-         *ierror = cham_error_alloc;
-         return;
-      }
-
-      dbtype = dbsend + ndbsnd;
-      dblen  = dbtype + noDatatypes;
-
-#pragma vdir vector
-      for (j = 0; j < ndbsnd; j++) 
-         dbsend [j] = 0;
-
-#pragma vdir vector
-      for (i = 0; i < noDatatypes; i++) {
-         j = datatypes2mpi[i] % N_HASH;
-         dbsend[j+1] ++;
-      }
-
-      /* dbsend[j] = start index of datatypes2mpi, where datatypes2mpi[i]%N_HASH == j
-                     end index is dbsend[j+1]-1 */
-
-#pragma vdir vector
-      for (j = 1; j < ndbsnd; j++) {
-         dbsend[j] += dbsend[j-1];
-      }
-
-#pragma vdir vector
-      for (j = 0; j < ndbsnd; j++) {
-         num[j] = 0;
-      }
-
-#pragma vdir vector
-      for (i = 0; i < noDatatypes; i++) {
-         j = datatypes2mpi[i] % N_HASH;
-	 k = dbsend[j] + num[j]; /* Index in dbtype and dblen */
-         num[j] ++;
-
-         dbtype[k] = datatypes2mpi[i];
-         dblen [k] = length_of_types[i];
-      }
-
-#ifdef DEBUGXX
-      fprintf (stderr, "datatypes2mpi:");
-      for (i = 0; i < noDatatypes; i++) fprintf (stderr, "%d ", datatypes2mpi[i]);
-      fprintf (stderr, "\n");
-
-      fprintf (stderr, "length_of_types:");
-      for (i = 0; i < noDatatypes; i++) fprintf (stderr, "%d ", length_of_types[i]);
-      fprintf (stderr, "\n");
-
-      fprintf (stderr, "dbsend:");
-      for (i = 0; i < ndbsnd; i++) fprintf (stderr, "%d ", dbsend[i]);
-      fprintf (stderr, "\n");
-
-      fprintf (stderr, "dbtype:");
-      for (i = 0; i < noDatatypes; i++) fprintf (stderr, "%d ", dbtype[i]);
-      fprintf (stderr, "\n");
-
-      fprintf (stderr, "dblen:");
-      for (i = 0; i < noDatatypes; i++) fprintf (stderr, "%d ", dblen[i]);
-      fprintf (stderr, "\n");
-#endif /* DEBUGXX */
-
-      /* Free temporary space */
-
-      FREE (num);
-   }
-
-   *ierror = 0;
-   return;
-}
 
 /* =========================================================================
    Look for an appropriate buffer and free buffers.
@@ -577,7 +391,7 @@ static int release_buffer (int i, long long len_bytes, int *imin,
       /* Buffer is too small or too large */
  
       if (free_memory) {
-         FREE (buffers[i]);
+         free (buffers[i]);
  
          dalloc -= lengths [i];
          nalloc --;
@@ -604,7 +418,7 @@ static int release_buffer (int i, long long len_bytes, int *imin,
       ASSERT (requests [*imin] == MPI_REQUEST_NULL)
       ASSERT (requests [i]     == MPI_REQUEST_NULL)
  
-      FREE (buffers[*imin]);
+      free (buffers[*imin]);
 
       dalloc -= lengths [*imin];
       nalloc --;
@@ -645,14 +459,14 @@ static int release_buffer (int i, long long len_bytes, int *imin,
 static void error_in_testany (int ibeg, int ind, int error)
 {
    register int i;
-   fprintf (stderr, "\nError in MPI_Testany () called form psmile_bsend: error %d\n",
+   fprintf (stderr, "\nError in MPI_Testany () called form cham_bsend: error %d\n",
 	           error);
    fprintf (stderr, "ind %d request %d nalloc %d ibeg %d:\n",
-	             ind, requests[ind], nalloc, ibeg);
+	    ind, (int) requests[ind], nalloc, ibeg);
  
    for (i=0; i < nalloc; i++) {
       fprintf (stderr, "i = %d, start 0x%p len %lld, request %d\n",
-	               i, buffers [i], lengths [i], requests[i]);
+	       i, buffers [i], lengths [i], (int) requests[i]);
    }
  
    /* Set ``requests [i]'' to NULL to avoid indefinite loop */
