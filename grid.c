@@ -78,6 +78,24 @@ void init_unstruct_grid(struct grid * grid, double * coordinates_x,
    init_grid(grid);
 }
 
+void init_curve2d_grid(struct grid * grid, double * coordinates_x, 
+                       double * coordinates_y, unsigned const num_cells[2],
+                       unsigned const cyclic[2]) {
+
+   grid->cell_corners_x = coordinates_x;
+   grid->cell_corners_y = coordinates_y;
+
+   grid->type = CURVE2D;
+   grid->status = DECLARED;
+
+   grid->type_dep_data.reg2d.num_cells[0] = num_cells[0];
+   grid->type_dep_data.reg2d.num_cells[1] = num_cells[1];
+   grid->type_dep_data.reg2d.cyclic[0] = cyclic[0];
+   grid->type_dep_data.reg2d.cyclic[1] = cyclic[1];
+
+   init_grid(grid);
+}
+
 unsigned add_points_to_grid(struct grid * grid, double * coordinates_x, 
                         double * coordinates_y) {
 
@@ -119,28 +137,21 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
 
    cell->num_corners = num_corners;
 
+   // set the corners for of the cell
    switch (grid.type) {
       case REG2D:
+      case CURVE2D:
       {
-         unsigned x_index, y_index;
+         unsigned const * x_indices, * y_indices;
+         unsigned i;
 
-         y_index = cell_index / grid.type_dep_data.reg2d.num_cells[0];
-         x_index = cell_index - y_index * grid.type_dep_data.reg2d.num_cells[0];
+         x_indices = get_cell_x_coords(grid, cell_index);
+         y_indices = get_cell_y_coords(grid, cell_index);
 
-         cell->coordinates_x[0] = grid.cell_corners_x[x_index];
-         cell->coordinates_x[1] = grid.cell_corners_x[x_index+1];
-         cell->coordinates_x[2] = grid.cell_corners_x[x_index+1];
-         cell->coordinates_x[3] = grid.cell_corners_x[x_index];
-
-         cell->coordinates_y[0] = grid.cell_corners_y[y_index];
-         cell->coordinates_y[1] = grid.cell_corners_y[y_index];
-         cell->coordinates_y[2] = grid.cell_corners_y[y_index+1];
-         cell->coordinates_y[3] = grid.cell_corners_y[y_index+1];
-
-         cell->edge_type[0] = LAT_CIRCLE;
-         cell->edge_type[1] = GREAT_CIRCLE;
-         cell->edge_type[2] = LAT_CIRCLE;
-         cell->edge_type[3] = GREAT_CIRCLE;
+         for (i = 0; i < 4; ++i) {
+            cell->coordinates_x[i] = grid.cell_corners_x[x_indices[i]];
+            cell->coordinates_y[i] = grid.cell_corners_y[y_indices[i]];
+         }
          break;
       }
       case UNSTRUCT:
@@ -156,8 +167,32 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
 
             cell->coordinates_x[i] = grid.cell_corners_x[curr_vertex[i]];
             cell->coordinates_y[i] = grid.cell_corners_y[curr_vertex[i]];
-            cell->edge_type[i] = GREAT_CIRCLE;
          }
+         break;
+      }
+      default:
+         break;
+   }
+
+   // set the edge type for the cell
+   switch (grid.type) {
+      case REG2D:
+      {
+
+         cell->edge_type[0] = LAT_CIRCLE;
+         cell->edge_type[1] = GREAT_CIRCLE;
+         cell->edge_type[2] = LAT_CIRCLE;
+         cell->edge_type[3] = GREAT_CIRCLE;
+         break;
+      }
+      case UNSTRUCT:
+      case CURVE2D:
+      {
+         unsigned i;
+
+         for (i = 0; i < cell->num_corners; ++i)
+            cell->edge_type[i] = GREAT_CIRCLE;
+
          break;
       }
       default:
@@ -223,6 +258,9 @@ unsigned get_size_x_coords(struct grid const grid) {
    switch (grid.type) {
       case REG2D:
          return grid.type_dep_data.reg2d.num_cells[0] + 1; 
+      case CURVE2D:
+         return (grid.type_dep_data.reg2d.num_cells[0] + 1) *
+                (grid.type_dep_data.reg2d.num_cells[1] + 1);
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.num_vertices;
       default:
@@ -234,7 +272,10 @@ unsigned get_size_y_coords(struct grid const grid) {
 
    switch (grid.type) {
       case REG2D:
-         return grid.type_dep_data.reg2d.num_cells[1] + 1; 
+         return grid.type_dep_data.reg2d.num_cells[1] + 1;
+      case CURVE2D:
+         return (grid.type_dep_data.reg2d.num_cells[0] + 1) *
+                (grid.type_dep_data.reg2d.num_cells[1] + 1);
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.num_vertices;
       default:
@@ -245,6 +286,7 @@ unsigned get_size_y_coords(struct grid const grid) {
 unsigned get_num_grid_cells (struct grid const grid) {
    switch (grid.type) {
       case REG2D:
+      case CURVE2D:
          return grid.type_dep_data.reg2d.num_cells[0] * 
                 grid.type_dep_data.reg2d.num_cells[1];
       case UNSTRUCT:
@@ -257,6 +299,7 @@ unsigned get_num_grid_cells (struct grid const grid) {
 unsigned get_num_grid_corners (struct grid const grid) {
    switch (grid.type) {
       case REG2D:
+      case CURVE2D:
          return (grid.type_dep_data.reg2d.num_cells[0]+1) * 
                 (grid.type_dep_data.reg2d.num_cells[1]+1);
       case UNSTRUCT:
@@ -269,6 +312,7 @@ unsigned get_num_grid_corners (struct grid const grid) {
 unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index) {
    switch (grid.type) {
       case REG2D:
+      case CURVE2D:
          return 4;
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.cell_to_vertex.num_deps_per_element[cell_index];
@@ -292,6 +336,24 @@ unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index)
             cell_corners[1] = x_index + 1;
             cell_corners[2] = x_index + 1;
             cell_corners[3] = x_index;
+
+            return cell_corners;
+         }
+      case CURVE2D:
+         {
+            static unsigned cell_corners[4];
+            unsigned cell_x_index, cell_y_index;
+            unsigned offset;
+
+            cell_y_index = cell_index / grid.type_dep_data.reg2d.num_cells[0];
+            cell_x_index = cell_index - cell_y_index * grid.type_dep_data.reg2d.num_cells[0];
+
+            offset = cell_x_index + cell_y_index * (grid.type_dep_data.reg2d.num_cells[0]+1);
+
+            cell_corners[0] = offset;
+            cell_corners[1] = offset+1;
+            cell_corners[2] = offset+1+(grid.type_dep_data.reg2d.num_cells[0]+1);
+            cell_corners[3] = offset  +(grid.type_dep_data.reg2d.num_cells[0]+1);
 
             return cell_corners;
          }
@@ -322,11 +384,11 @@ unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index)
 
             return cell_corners;
          }
+      case CURVE2D:
       case UNSTRUCT:
 
-         return get_dependencies_of_element(
-            *(struct const_dep_list*)&grid.type_dep_data.unstruct.cell_to_vertex,
-            cell_index);
+         return get_cell_x_coords(grid, cell_index);
+
       default:
          return NULL;
    }
@@ -342,6 +404,7 @@ unsigned get_corner_x_coord (struct grid const grid, unsigned corner_index) {
             y_index = corner_index / (grid.type_dep_data.reg2d.num_cells[0] + 1);
             return corner_index - y_index * (grid.type_dep_data.reg2d.num_cells[0] + 1);
          }
+      case CURVE2D:
       case UNSTRUCT:
 
          return corner_index;
@@ -356,8 +419,9 @@ unsigned get_corner_y_coord (struct grid const grid, unsigned corner_index) {
    switch (grid.type) {
       case REG2D:
 
-            return corner_index / grid.type_dep_data.reg2d.num_cells[0];
+            return corner_index / (grid.type_dep_data.reg2d.num_cells[0] + 1);
 
+      case CURVE2D:
       case UNSTRUCT:
 
          return corner_index;
@@ -455,6 +519,7 @@ void generate_cell_neigh_dep (struct grid * grid) {
          }
          break;
 
+      case CURVE2D:
       case REG2D:
 
          // compute the number of total neighbours

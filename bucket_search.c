@@ -150,7 +150,7 @@ unsigned search_init (struct grid grid_data) {
       return -1;
 
    //-----------------------------------
-   // initial the search data structure
+   // initiate the search data structure
    //-----------------------------------
 
    get_2d_grid_extent(grid_data, grid_extent);

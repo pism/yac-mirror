@@ -8,6 +8,7 @@ struct unstruct_grid {
    unsigned num_vertices;
 };
 
+// this is used for grids of type REG2D and CURVE2D
 struct reg2d_grid {
    unsigned num_cells[2];
    unsigned cyclic[2];
@@ -18,6 +19,7 @@ enum grid_type {
    UNDEFINED = 0,
    UNSTRUCT  = 1,
    REG2D     = 2,
+   CURVE2D   = 3,
 };
 
 // possible status of definition 
@@ -82,6 +84,10 @@ void init_unstruct_grid(struct grid * grid, double * coordinates_x,
 void init_reg2d_grid(struct grid * grid, double * coordinates_x, 
                      double * coordinates_y, unsigned const num_cells[2],
                      unsigned const cyclic[2]);
+
+void init_curve2d_grid(struct grid * grid, double * coordinates_x, 
+                       double * coordinates_y, unsigned const num_cells[2],
+                       unsigned const cyclic[2]);
 
 unsigned add_points_to_grid(struct grid * grid, double * coordinates_x, 
                             double * coordinates_y); // adds a new set of points to a grid and returns a mask id

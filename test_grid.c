@@ -155,6 +155,19 @@ int main (void) {
       test_grid(unstruct_grid, "unstructured grid");
    }
 
+   { // test setting up of curvilinear grids
+
+      double coord_x[9] = {0,1,2,0,1,2,0,1,2};
+      double coord_y[9] = {0,0,0,1,1,1,2,2,2};
+      unsigned num_cells[2] = {2,2};
+      unsigned cyclic[2] = {0,0};
+      struct grid curvi_grid;
+
+      init_curve2d_grid(&curvi_grid, coord_x, coord_y, num_cells, cyclic);
+
+      test_grid(curvi_grid, "curvilinear grid");
+   }
+
    { // test neighbour dependencies of 2d regular grids
 
       double coord_x[] = {0,1,2,3};
@@ -188,6 +201,19 @@ int main (void) {
       init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners, cell_to_vertex);
 
       test_grid_cell_neigh_dep_3x3_0x0(unstruct_grid, "unstructured grid");
+   }
+
+   { // test neighbour dependencies of curvilinear grids
+
+      double coord_x[16] = {0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3};
+      double coord_y[16] = {0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3};
+      unsigned num_cells[] = {3,3};
+      unsigned cyclic[] = {0,0};
+      struct grid curvi_grid;
+
+      init_curve2d_grid(&curvi_grid, coord_x, coord_y, num_cells, cyclic);
+
+      test_grid_cell_neigh_dep_3x3_0x0(curvi_grid, "curvilinear grid");
    }
    return EXIT_SUCCESS;
 }
