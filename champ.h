@@ -16,15 +16,15 @@
    ----------------------------------------------------------------------- */
 
 int cham_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
-	         int dest, int tag, MPI_Comm comm );
+                 int dest, int tag, MPI_Comm comm );
 
 /* -----------------------------------------------------------------------
    - routines used by buffered send
    ----------------------------------------------------------------------- */
 
-static	void	error_in_testany (int imin, int ind, int error);
-static	int 	free_buffers (long long len_bytes, int free_memory);
-static 	int  	release_buffer (int i, long long len_bytes, int *imin,
+static   void   error_in_testany (int imin, int ind, int error);
+static   int    free_buffers (long long len_bytes, int free_memory);
+static   int    release_buffer (int i, long long len_bytes, int *imin,
                                 int free_memory);
 
 /* =======================================================================

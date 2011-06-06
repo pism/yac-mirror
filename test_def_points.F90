@@ -3,15 +3,30 @@
 program test_def_points
 
   use utest
-  use mo_finterface, only : cham_fdef_points
+  use mo_finterface, only : cham_fdef_comp, cham_fdef_grid, cham_fdef_elements, &
+                            cham_fdef_points
 
   implicit none
 
+  integer :: comp_id
   integer :: grid_id
   integer :: point_id
   integer :: location
 
   integer, parameter :: nbr_points = 5
+
+  integer, parameter :: nbr_vertices = 5
+  integer, parameter :: nbr_cells    = 20
+  integer            :: nbr_vertices_per_cell(nbr_cells)
+  integer            :: cell_to_vertex(nbr_cells,nbr_vertices)
+
+#ifdef __use_REAL
+  real :: x_vertices(nbr_vertices)
+  real :: y_vertices(nbr_vertices)
+#else
+  double precision :: x_vertices(nbr_vertices)
+  double precision :: y_vertices(nbr_vertices)
+#endif
 
 #ifdef __use_REAL
   real :: x_points(nbr_points)
@@ -21,31 +36,58 @@ program test_def_points
   double precision :: y_points(nbr_points)
 #endif
 
-  integer  :: i
+  integer  :: i, j
   logical  :: result
+
+  ! set up dummy component
+  call cham_fdef_comp ( "dummy comp", comp_id )
+
+  ! set up dummy grid
+  call cham_fdef_grid ( comp_id,       &
+                        "dummy grid",  &
+                        grid_id )
+
+  ! add dummy element data
+  nbr_vertices_per_cell(:) = 4
+
+  do i = 1, nbr_vertices
+      x_vertices(i) = 170.0
+      y_vertices(i) = -80.0
+      do j = 1, nbr_cells
+         cell_to_vertex(j,i) = 1
+     enddo
+  enddo
+
+  call cham_fdef_elements ( grid_id,               &
+                            nbr_vertices,          &
+                            nbr_cells,             &
+                            nbr_vertices_per_cell, &
+                            x_vertices,            &
+                            y_vertices,            &
+                            cell_to_vertex )
+
 
   call start_test("def_points")
 
-  location = 0
+     location = 0
 
-  do i = 1, nbr_points
-      x_points(i) = 170.0 + float(i)
-      y_points(i) =  10.0 + float(i)
-  enddo
+     do i = 1, nbr_points
+         x_points(i) = 170.0 + float(i)
+         y_points(i) =  10.0 + float(i)
+     enddo
 
-  grid_id  = 1
-  point_id = 99
+     point_id = 99
 
-  call cham_fdef_points ( grid_id,    &
-                          nbr_points, &
-                          location,   &
-                          x_points,   &
-                          y_points,   &
-                          point_id )
-  
-  result = point_id == 1
+     call cham_fdef_points ( grid_id,    &
+                             nbr_points, &
+                             location,   &
+                             x_points,   &
+                             y_points,   &
+                             point_id )
+     
+     result = point_id /= 99
 
-  call test ( result )
+     call test ( result )
 
   call stop_test
 
