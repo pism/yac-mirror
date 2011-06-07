@@ -36,10 +36,6 @@
 
        grid = malloc(1 * sizeof (*grid));
 
-       // store user data
-
-       grid->status    = DECLARED;
-
        // initialise the rest of the grid structure
 
        init_undef_grid(grid);
