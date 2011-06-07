@@ -62,6 +62,10 @@ PICTEST_OBJ     = check_overlap.o test_point_in_cell.o
 
 all: $(TESTS)
 
+tests:
+	make all
+	find . -name "test_*.x" -exec sh -c "echo \"---running test {}---\" && {}" \;
+
 test_bisection.x: $(BITEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
