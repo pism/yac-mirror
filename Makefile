@@ -143,8 +143,8 @@ test_def_grid.o: test_def_grid.F90
 finterface.o: finterface.f90 mo_finterface.o
 	$(FC) $(FFLAGS) -c finterface.f90
 #
-mo_finterface.o: mo_finterface.f90
-	$(FC) $(FFLAGS) -c mo_finterface.f90
+mo_finterface.o: mo_finterface.F90
+	$(FC) $(FFLAGS) -c mo_finterface.F90
 #
 #-------------------------------------------------------------------------------
 # C User API and internal C interfaces

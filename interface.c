@@ -51,7 +51,7 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void cham_cdef_points_2dreg ( int const grid_id,
+     void cham_cdef_points_reg2d ( int const grid_id,
                                    int const *nbr_points,
                                    int const location,
                                    double const *x_points,

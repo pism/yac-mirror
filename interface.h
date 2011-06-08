@@ -14,7 +14,9 @@
      void cham_cdef_comp ( const char * comp_name,
                            int * comp_id );
 
+#ifdef __WITHOUT_ISO_C_BINDING
      FCALLSCSUB2 ( cham_cdef_comp, CHAM_CDEF_COMP, cham_cdef_comp, STRING, PINT )
+#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -29,7 +31,9 @@
                            const char * grid_name,
                            int * grid_id );
 
+#ifdef __WITHOUT_ISO_C_BINDING
      FCALLSCSUB3 ( cham_cdef_grid, CHAM_CDEF_GRID, cham_cdef_grid, INT, STRING, PINT )
+#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -43,14 +47,15 @@
      \param point_id     - returned handle to the points struct
 */
 
-     void cham_cdef_points_2dreg ( int const grid_id,
+     void cham_cdef_points_reg2d ( int const grid_id,
                                    int const *nbr_points,
                                    int const location,
                                    double const *x_points,
                                    double const *y_points,
                                    int *point_id );
-
-FCALLSCSUB6 ( cham_cdef_points_2dreg, CHAM_CDEF_POINTS_2DREG, cham_cdef_points_2dreg, INT, INTV, INT, DOUBLEV, DOUBLEV, PINT )
+#ifdef __WITHOUT_ISO_C_BINDING
+     FCALLSCSUB6 ( cham_cdef_points_reg2d, CHAM_CDEF_POINTS_REG2D, cham_cdef_points_reg2d, INT, INTV, INT, DOUBLEV, DOUBLEV, PINT )
+#endif
 
 /* -------------------------------------------------------------------------------- */
 /** Definition of a set of points for 2D unstructured grids.
@@ -70,7 +75,9 @@ FCALLSCSUB6 ( cham_cdef_points_2dreg, CHAM_CDEF_POINTS_2DREG, cham_cdef_points_2
                                       double const *y_points,
                                       int *point_id );
 
-FCALLSCSUB6 ( cham_cdef_points_unstruct, CHAM_CDEF_POINTS_UNSTRUCT, cham_cdef_points_unstruct, INT, INT, INT, DOUBLEV, DOUBLEV, PINT )
+#ifdef __WITHOUT_ISO_C_BINDING
+     FCALLSCSUB6 ( cham_cdef_points_unstruct, CHAM_CDEF_POINTS_UNSTRUCT, cham_cdef_points_unstruct, INT, INT, INT, DOUBLEV, DOUBLEV, PINT )
+#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -92,7 +99,9 @@ FCALLSCSUB6 ( cham_cdef_points_unstruct, CHAM_CDEF_POINTS_UNSTRUCT, cham_cdef_po
                                         double *y_vertices,
                                         int *cell_to_vertex_dep );
 
-FCALLSCSUB7 ( cham_cdef_elements_unstruct, CHAM_CDEF_ELEMENTS_UNSTRUCT, cham_cdef_elements_unstruct, INT, INT, INT, INTV, DOUBLEV, DOUBLEV, INTV )
+#ifdef __WITHOUT_ISO_C_BINDING
+     FCALLSCSUB7 ( cham_cdef_elements_unstruct, CHAM_CDEF_ELEMENTS_UNSTRUCT, cham_cdef_elements_unstruct, INT, INT, INT, INTV, DOUBLEV, DOUBLEV, INTV )
+#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -110,7 +119,9 @@ FCALLSCSUB7 ( cham_cdef_elements_unstruct, CHAM_CDEF_ELEMENTS_UNSTRUCT, cham_cde
                                      double *x_vertices,
                                      double *y_vertices );
 
-FCALLSCSUB5 ( cham_cdef_elements_reg2d, CHAM_CDEF_ELEMENTS_REG2D, cham_cdef_elements_reg2d, INT, INTV, INTV, DOUBLEV, DOUBLEV )
+#ifdef __WITHOUT_ISO_C_BINDING
+     FCALLSCSUB5 ( cham_cdef_elements_reg2d, CHAM_CDEF_ELEMENTS_REG2D, cham_cdef_elements_reg2d, INT, INTV, INTV, DOUBLEV, DOUBLEV )
+#endif
 
 /* -------------------------------------------------------------------------------- */
 

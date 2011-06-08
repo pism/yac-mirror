@@ -25,6 +25,8 @@ program test_def_grid
 
   call cham_fdef_comp ( comp_name, comp_id )
 
+  print *, ' def_comp returned comp_id ', comp_id
+
   grid_name = 'Test_Grid'
 
   call cham_fdef_grid ( comp_id,    &

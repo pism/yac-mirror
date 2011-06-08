@@ -42,6 +42,28 @@ module mo_finterface
 
   end interface
 
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interface for the component definition
+  !!
+  !-----------------------------------------------------------------------
+
+  interface cham_cdef_comp
+
+     subroutine cham_cdef_comp ( comp_name, comp_id ) bind( c )
+       use, intrinsic :: iso_c_binding
+    
+       character ( kind=c_char ) :: comp_name
+       integer   ( kind=c_int )  :: comp_id
+
+     end subroutine cham_cdef_comp
+
+  end interface
+
+#endif
+
   !-----------------------------------------------------------------------
   !>
   !!   Fortran interface for the grid definition
@@ -62,12 +84,35 @@ module mo_finterface
 
   end interface
 
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interface for the grid definition
+  !!
+  !-----------------------------------------------------------------------
+
+  interface cham_cdef_grid
+
+     subroutine cham_cdef_grid ( comp_id, grid_name, grid_id ) bind( c )
+       use, intrinsic :: iso_c_binding
+    
+       integer   ( kind=c_int ), value :: comp_id
+       character ( kind=c_char )       :: grid_name
+       integer   ( kind=c_int )        :: grid_id
+
+     end subroutine cham_cdef_grid
+
+  end interface
+
+#endif
+
   !-----------------------------------------------------------------------
   !>
   !!   Fortran interface for the definition of grid elements
   !!
   !-----------------------------------------------------------------------
-  
+
   interface cham_fdef_elements
 
      subroutine cham_fdef_elements_unstruct_r4 ( grid_id,               &
@@ -110,7 +155,7 @@ module mo_finterface
 
      end subroutine cham_fdef_elements_unstruct_r8
 
-     subroutine cham_fdef_elements_2dreg_r4 ( grid_id,               &
+     subroutine cham_fdef_elements_reg2d_r4 ( grid_id,               &
                                               nbr_vertices,          &
                                               cyclic,                &
                                               x_vertices,            &
@@ -123,9 +168,9 @@ module mo_finterface
        real, intent(in)     :: x_vertices(nbr_vertices(1))             !< [IN]  longitudes of vertices
        real, intent(in)     :: y_vertices(nbr_vertices(2))             !< [IN]  latitudes of vertices
 
-     end subroutine cham_fdef_elements_2dreg_r4
+     end subroutine cham_fdef_elements_reg2d_r4
 
-     subroutine cham_fdef_elements_2dreg_r8 ( grid_id,               &
+     subroutine cham_fdef_elements_reg2d_r8 ( grid_id,               &
                                               nbr_vertices,          &
                                               cyclic,                &
                                               x_vertices,            &
@@ -138,19 +183,73 @@ module mo_finterface
        double precision, intent(in) :: x_vertices(nbr_vertices(1))     !< [IN]  longitudes of vertices
        double precision, intent(in) :: y_vertices(nbr_vertices(2))     !< [IN]  latitudes of vertices
 
-     end subroutine cham_fdef_elements_2dreg_r8
+     end subroutine cham_fdef_elements_reg2d_r8
 
   end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interfaces for the definition of grid elements
+  !!
+  !-----------------------------------------------------------------------
+
+  interface cham_cdef_elements_reg2d
+
+     subroutine cham_cdef_elements_reg2d ( grid_id,      &
+                                           nbr_vertices, &
+                                           cyclic,       &
+                                           x_vertices,   &
+                                           y_vertices ) bind( c )
+
+       use, intrinsic :: iso_c_binding
+    
+       integer ( kind=c_int    ), value :: grid_id
+       integer ( kind=c_int    )        :: nbr_vertices(2)
+       integer ( kind=c_int    )        :: cyclic(2)
+       real    ( kind=c_double )        :: x_vertices(nbr_vertices(1))
+       real    ( kind=c_double )        :: y_vertices(nbr_vertices(2))
+
+     end subroutine cham_cdef_elements_reg2d
+
+  end interface
+
+  interface cham_cdef_elements_unstruct
+
+     subroutine cham_cdef_elements_unstruct ( grid_id,               &
+                                              nbr_vertices,          &
+                                              nbr_cells,             &
+                                              nbr_vertices_per_cell, &
+                                              x_vertices,            &
+                                              y_vertices,            &
+                                              vertex_to_cell ) bind( c )
+
+       use, intrinsic :: iso_c_binding
+    
+       integer ( kind=c_int    ), value :: grid_id
+       integer ( kind=c_int    ), value :: nbr_vertices
+       integer ( kind=c_int    ), value :: nbr_cells
+       integer ( kind=c_int    )        :: nbr_vertices_per_cell(nbr_cells)
+       real    ( kind=c_double )        :: x_vertices(nbr_vertices)
+       real    ( kind=c_double )        :: y_vertices(nbr_vertices)
+       integer ( kind=c_int    )        :: vertex_to_cell(nbr_cells,nbr_vertices)
+
+     end subroutine cham_cdef_elements_unstruct
+
+  end interface
+
+#endif
 
   !-----------------------------------------------------------------------
   !>
   !!   Fortran interface for the definition of points
   !!
   !-----------------------------------------------------------------------
-  
+
   interface cham_fdef_points
 
-     subroutine cham_fdef_points_2dreg_r4 ( grid_id,       &
+     subroutine cham_fdef_points_reg2d_r4 ( grid_id,       &
                                             nbr_points,    &
                                             location,      &
                                             x_points_real, &
@@ -166,9 +265,9 @@ module mo_finterface
 
        integer, intent(out) :: point_id                     !< [OUT] point identifier
 
-     end subroutine cham_fdef_points_2dreg_r4
+     end subroutine cham_fdef_points_reg2d_r4
 
-     subroutine cham_fdef_points_2dreg_r8 ( grid_id,       &
+     subroutine cham_fdef_points_reg2d_r8 ( grid_id,       &
                                             nbr_points,    &
                                             location,      &
                                             x_points_real, &
@@ -184,7 +283,7 @@ module mo_finterface
 
        integer, intent(out) :: point_id                             !< [OUT] point identifier
 
-     end subroutine cham_fdef_points_2dreg_r8
+     end subroutine cham_fdef_points_reg2d_r8
 
      subroutine cham_fdef_points_unstruct_r4 ( grid_id,       &
                                                nbr_points,    &
@@ -223,6 +322,64 @@ module mo_finterface
      end subroutine cham_fdef_points_unstruct_r8
 
   end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interfaces for the definition of points
+  !!
+  !-----------------------------------------------------------------------
+
+  interface cham_cdef_points_reg2d
+
+     subroutine cham_cdef_points_reg2d ( grid_id,    &
+                                         nbr_points, &
+                                         location,   &
+                                         x_points,   &
+                                         y_points,   &
+                                         point_id ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int ), value :: grid_id
+       integer ( kind=c_int )        :: nbr_points(2)
+       integer ( kind=c_int ), value :: location
+
+       real    ( kind=c_double )     :: x_points(nbr_points(1))
+       real    ( kind=c_double )     :: y_points(nbr_points(2))
+
+       integer ( kind=c_int )        :: point_id
+
+     end subroutine cham_cdef_points_reg2d
+
+  end interface
+
+  interface cham_cdef_points_unstruct
+
+     subroutine cham_cdef_points_unstruct ( grid_id,    &
+                                            nbr_points, &
+                                            location,   &
+                                            x_points,   &
+                                            y_points,   &
+                                            point_id ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer (kind=c_int), value :: grid_id
+       integer (kind=c_int), value :: nbr_points
+       integer (kind=c_int), value :: location
+
+       real    (kind=c_double)     :: x_points(nbr_points)
+       real    (kind=c_double)     :: y_points(nbr_points)
+
+       integer (kind=c_int)        :: point_id
+
+     end subroutine cham_cdef_points_unstruct
+
+  end interface
+
+#endif
 
   !-----------------------------------------------------------------------
   !>
