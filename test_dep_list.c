@@ -60,5 +60,24 @@ int main (void) {
       }
    }
 
+   // test dependency index <--> index + element index conversion
+   {
+
+      unsigned ref_idx_element_pair[9][2] = {{0,0}, {1,0},{1,1}, {2,0},{2,2},
+                                             {3,0},{3,1},{3,2},{3,3}};
+      unsigned index, element;
+
+      for (i = 0; i < 9; ++i) {
+
+         if (get_dependency_index(list, ref_idx_element_pair[i][0], ref_idx_element_pair[i][1])
+             != i) puts("error get_dependency_index");
+
+         get_dependency (list, i, &index, &element);
+
+         if (index != ref_idx_element_pair[i][0] || element != ref_idx_element_pair[i][1])
+            puts("error get_dependency");
+      }
+   }
+
    return (EXIT_SUCCESS);
 }

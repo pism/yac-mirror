@@ -138,3 +138,35 @@ void * unique_id_to_pointer(unsigned id) {
    else
       return NULL;
 }
+
+unsigned get_dependency_index(struct dep_list list, unsigned index, unsigned element) {
+
+   unsigned i;
+
+   if (index >= list.num_elements) return -1;
+   
+   for (i = 0; i < list.num_deps_per_element[index]; ++i)
+      if (list.dependencies[list.prescan[index]+i] == element)
+         return list.prescan[index]+i;
+
+   return -1;
+}
+
+void get_dependency(struct dep_list list, unsigned dep_index, unsigned * index,
+                    unsigned * element) {
+
+   unsigned i;
+
+   if (dep_index >= get_total_num_dependencies(list)) {
+      *index = -1;
+      *element = -1;
+   }
+   
+   for (i = 1; i < list.num_elements; ++i) {
+
+      if (list.prescan[i] > dep_index) break;
+   }
+
+   *index = i-1;
+   *element = list.dependencies[dep_index];
+}
