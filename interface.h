@@ -138,7 +138,9 @@
                                 int * const cell_mask,
                                 int * mask_id );
 
-FCALLSCSUB4 ( cham_cdef_cell_mask, CHAM_CDEF_CELL_MASK, cham_cdef_cell_mask, INT, INT, INTV, PINT )
+#ifdef __WITHOUT_ISO_C_BINDING
+    FCALLSCSUB4 ( cham_cdef_cell_mask, CHAM_CDEF_CELL_MASK, cham_cdef_cell_mask, INT, INT, INTV, PINT )
+#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -155,7 +157,9 @@ FCALLSCSUB4 ( cham_cdef_cell_mask, CHAM_CDEF_CELL_MASK, cham_cdef_cell_mask, INT
                                  int * const point_mask,
                                  int * mask_id );
 
-FCALLSCSUB4 ( cham_cdef_point_mask, CHAM_CDEF_POINT_MASK, cham_cdef_point_mask, INT, INT, INTV, PINT )
+#ifdef __WITHOUT_ISO_C_BINDING
+     FCALLSCSUB4 ( cham_cdef_point_mask, CHAM_CDEF_POINT_MASK, cham_cdef_point_mask, INT, INT, INTV, PINT )
+#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -174,5 +178,7 @@ FCALLSCSUB4 ( cham_cdef_point_mask, CHAM_CDEF_POINT_MASK, cham_cdef_point_mask, 
                                          int const nbr_entries,
                                          int * const point_connectivity );
 
-FCALLSCSUB5 ( cham_cdef_point_connectivity, CHAM_CDEF_POINT_CONNECTIVITY, cham_cdef_point_connectivity, INT, INT, INTV, INT, INTV )
+#ifdef __WITHOUT_ISO_C_BINDING
+     FCALLSCSUB5 ( cham_cdef_point_connectivity, CHAM_CDEF_POINT_CONNECTIVITY, cham_cdef_point_connectivity, INT, INT, INTV, INT, INTV )
+#endif
 

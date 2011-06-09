@@ -415,6 +415,34 @@ module mo_finterface
 
   end interface
 
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interfaces for the definition of masks for cells
+  !!
+  !-----------------------------------------------------------------------
+
+  interface cham_cdef_cell_mask
+
+     subroutine cham_cdef_cell_mask ( grid_id,    &
+                                      nbr_cells,  &
+                                      mask,       &
+                                      mask_id ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int ), value :: grid_id
+       integer ( kind=c_int ), value :: nbr_cells
+       integer ( kind=c_int )        :: mask(nbr_cells)
+       integer ( kind=c_int )        :: mask_id
+
+     end subroutine cham_cdef_cell_mask
+
+  end interface
+
+#endif
+
   !-----------------------------------------------------------------------
   !>
   !!   Fortran interface for the definition of point masks
@@ -449,6 +477,34 @@ module mo_finterface
 
   end interface
 
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interfaces for the definition of masks for cells
+  !!
+  !-----------------------------------------------------------------------
+
+  interface cham_cdef_point_mask
+
+     subroutine cham_cdef_point_mask ( grid_id,    &
+                                       nbr_points, &
+                                       mask,       &
+                                       mask_id ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int ), value :: grid_id
+       integer ( kind=c_int ), value :: nbr_points
+       integer ( kind=c_int )        :: mask(nbr_points)
+       integer ( kind=c_int )        :: mask_id
+
+     end subroutine cham_cdef_point_mask
+
+  end interface
+
+#endif
+
   !-----------------------------------------------------------------------------------
   !>
   !!   Fortran interface for the definition of connectivity between vertices and cells
@@ -473,4 +529,35 @@ module mo_finterface
 
   end interface
 
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interfaces for the definition of connectivity
+  !!
+  !-----------------------------------------------------------------------
+
+  interface cham_cdef_point_connectivity
+
+     subroutine cham_cdef_point_connectivity ( point_id,        &
+                                               nbr_points,      &
+                                               nbr_connections, &
+                                               nbr_entries,     &
+                                               point_connectivity ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int ), value :: point_id
+       integer ( kind=c_int ), value :: nbr_points
+       integer ( kind=c_int )        :: nbr_connections(nbr_points)
+       integer ( kind=c_int )        :: nbr_entries
+       integer ( kind=c_int )        :: point_connectivity(nbr_entries)
+
+     end subroutine cham_cdef_point_connectivity
+
+  end interface
+
+#endif
+
 end module mo_finterface
+
