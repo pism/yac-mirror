@@ -3,7 +3,9 @@
     C and Fortran description of the user API
 
    ----------------------------------------------------------------------------- */
+#ifdef __WITHOUT_ISO_C_BINDING
 #include "cfortran.h"
+#endif
 
 /** Elementary definition of the component.
 
