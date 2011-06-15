@@ -886,3 +886,99 @@ unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon,
 
    return abs(sense) == num_corners;
 }
+
+void get_boundary_corners (struct grid * grid, unsigned * bnd_corners,
+                           unsigned * num_bnd_corners) {
+
+   unsigned i, j, k;
+
+   switch (grid->type) {
+
+      case REG2D:
+      case CURVE2D:
+      {
+
+         *num_bnd_corners = 2 * grid->type_dep_data.reg2d.num_cells[0] +
+                            2 * grid->type_dep_data.reg2d.num_cells[1];
+
+         for (i = 0; i <= grid->type_dep_data.reg2d.num_cells[0]; ++i) {
+
+            bnd_corners[2*i]   = i;
+            bnd_corners[2*i+1] = i + (grid->type_dep_data.reg2d.num_cells[0]+1) *
+                                 grid->type_dep_data.reg2d.num_cells[1];
+         }
+
+         for (i = 1; i < grid->type_dep_data.reg2d.num_cells[1]; ++i) {
+
+            bnd_corners[2*(i+grid->type_dep_data.reg2d.num_cells[0])]   =
+               i * (grid->type_dep_data.reg2d.num_cells[0]+1);
+            bnd_corners[2*(i+grid->type_dep_data.reg2d.num_cells[0])+1] =
+               i * (grid->type_dep_data.reg2d.num_cells[0]+1) +
+               grid->type_dep_data.reg2d.num_cells[0];
+         }
+         break;
+      }
+      case UNSTRUCT:
+      {
+
+         unsigned * num_cells_per_edge; // contains the number cell associated with each edge
+
+         num_cells_per_edge = calloc (get_num_grid_edges(grid),
+                                      sizeof (num_cells_per_edge[0]));
+
+         //---------------------------------------------
+         // each inner edges belongs to two edges
+         // outer edges belong to only on local cell ->
+         // corners of outer edges are boundary corners
+         //---------------------------------------------
+
+         unsigned const * curr_cell_corners;
+         
+         // for all cells
+         for (i = 0; i < get_num_grid_cells(*grid); ++i) {
+
+            curr_cell_corners = get_dependencies_of_element(*(struct const_dep_list *)&(grid->type_dep_data.unstruct.cell_to_vertex), i);
+
+            k = grid->type_dep_data.unstruct.cell_to_vertex.num_deps_per_element[i] - 1;
+            // for all corners of the current cell
+            for (j = 0; j < grid->type_dep_data.unstruct.cell_to_vertex.num_deps_per_element[i]; k = j++) {
+
+               if (curr_cell_corners[k] < curr_cell_corners[j]) {
+
+                  ++num_cells_per_edge[get_dependency_index (grid->type_dep_data.unstruct.corner_to_corner,
+                                                             curr_cell_corners[k], curr_cell_corners[j])];
+               } else {
+
+                  ++num_cells_per_edge[get_dependency_index (grid->type_dep_data.unstruct.corner_to_corner,
+                                                             curr_cell_corners[j], curr_cell_corners[k])];
+               }
+            }
+         }
+
+         unsigned temp_num_bnd_corners, corner_a, corner_b;
+
+         temp_num_bnd_corners = 0;
+         // for all edges
+         for (i = 0; i < get_num_grid_edges(grid); ++i) {
+
+            if (num_cells_per_edge[i] == 1) {
+
+               get_dependency(grid->type_dep_data.unstruct.corner_to_corner, i,
+                              &corner_a, &corner_b);
+
+               insertion_sort(corner_a, bnd_corners, &temp_num_bnd_corners);
+               insertion_sort(corner_b, bnd_corners, &temp_num_bnd_corners);
+            }
+         }
+
+         *num_bnd_corners = temp_num_bnd_corners;
+
+         free (num_cells_per_edge);
+
+         break;
+      }
+      default:
+   
+         *num_bnd_corners = -1;
+   }
+}

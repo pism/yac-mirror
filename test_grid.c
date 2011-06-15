@@ -15,6 +15,10 @@ void test_grid_2x2 (struct grid grid, char * grid_name) {
    double ref_grid_extent[2][2] = {{0,2},{0,2}};
    double grid_extent[2][2];
 
+   unsigned ref_bnd_corners[8] = {0,1,2,3,5,6,7,8};
+   unsigned bnd_corners[9], num_bnd_corners;
+   unsigned num_matching_bnd_corners;
+
    printf("testing grid: %s\n", grid_name);
 
    if (get_num_grid_corners(grid) != 9) puts("error in get_num_grid_corners");
@@ -48,6 +52,24 @@ void test_grid_2x2 (struct grid grid, char * grid_name) {
             puts("error in get_grid_cell (coordinates_y)");
       }
    }
+
+   num_matching_bnd_corners = 0;
+
+   get_boundary_corners (&grid, bnd_corners, &num_bnd_corners);
+
+   if (num_bnd_corners != 8)
+      puts("error in get_boundary_corners (num_bnd_corners)");
+
+   for (i = 0; i < 8; ++i) {
+   
+      for (j = 0; j < 8; ++j) {
+
+         if (bnd_corners[i] == ref_bnd_corners[j]) ++num_matching_bnd_corners;
+      }
+   }
+
+   if (num_matching_bnd_corners != num_bnd_corners)
+      puts("error in get_boundary_corners (bnd_corners)");
 }
 
 // this test assumes that the underlying grid data is based on a regular
@@ -62,6 +84,10 @@ void test_grid_2x3 (struct grid grid, char * grid_name) {
    unsigned i, j;
    double ref_grid_extent[2][2] = {{0,2},{0,3}};
    double grid_extent[2][2];
+
+   unsigned ref_bnd_corners[10] = {0,1,2,3,5,6,8,9,10,11};
+   unsigned bnd_corners[12], num_bnd_corners;
+   unsigned num_matching_bnd_corners;
 
    printf("testing grid: %s\n", grid_name);
 
@@ -96,6 +122,24 @@ void test_grid_2x3 (struct grid grid, char * grid_name) {
             puts("error in get_grid_cell (coordinates_y)");
       }
    }
+
+   num_matching_bnd_corners = 0;
+
+   get_boundary_corners (&grid, bnd_corners, &num_bnd_corners);
+
+   if (num_bnd_corners != 10)
+      puts("error in get_boundary_corners (num_bnd_corners)");
+
+   for (i = 0; i < 10; ++i) {
+   
+      for (j = 0; j < 10; ++j) {
+
+         if (bnd_corners[i] == ref_bnd_corners[j]) ++num_matching_bnd_corners;
+      }
+   }
+
+   if (num_matching_bnd_corners != num_bnd_corners)
+      puts("error in get_boundary_corners (bnd_corners)");
 }
 
 // this test assumes that the underlying grid data is based on a regular

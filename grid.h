@@ -143,4 +143,15 @@ void free_grid_cell(struct grid_cell * cell); // frees the memory allocated with
 
 unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon, 
                                                  double * const corners_lat);
+
+void get_boundary_corners (struct grid * grid, unsigned * bnd_corners,
+                           unsigned * num_bnd_corners);
+                                              // returns a list of indices with all boundary
+                                              // corners and the number of these corners
+                                              // (the array associated with bnd_corners
+                                              // must be at least as big as the total
+                                              // number of corners in the grid, the bnd
+                                              // corner indices will be stored in the
+                                              // first num_bnd_corners elements of this
+                                              // array)
 #endif // GRID_H
