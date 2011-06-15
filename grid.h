@@ -6,6 +6,10 @@
 struct unstruct_grid {
    struct dep_list cell_to_vertex;
    unsigned num_vertices;
+
+   // dependency list that contains for each corner the other corners that are connected via an edge
+   // it only stores each edge once (for the point with the lowerest id)
+   struct dep_list corner_to_corner;
 };
 
 // this is used for grids of type REG2D and CURVE2D
@@ -37,10 +41,6 @@ struct grid {
    enum status_type status;
 
    double * cell_corners_x, * cell_corners_y;
-
-   // dependency list that contains for each corner the other corners that are connected via an edge
-   // it only stores each edge once (for the point with the lowerest id)
-   struct dep_list edges;
 
    unsigned num_points;
    double ** cell_points_x, ** cell_points_y;
@@ -117,8 +117,7 @@ unsigned get_num_grid_corners (struct grid const grid); // returns the total num
 unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index);
                                              // returns the number of corners
                                              // for the given cell index
-unsigned get_num_grid_edges (struct grid const grid); // returns the total number of
-                                                 // edges in the grid
+unsigned get_num_grid_edges (struct grid * grid);
 
 unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index);
                                              // returns an array that contains the indices

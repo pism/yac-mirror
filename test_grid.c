@@ -19,7 +19,7 @@ void test_grid_2x2 (struct grid grid, char * grid_name) {
 
    if (get_num_grid_corners(grid) != 9) puts("error in get_num_grid_corners");
    if (get_num_grid_cells(grid) != 4) puts("error in get_num_grid_cells");
-   if (get_num_grid_edges(grid) != 12) puts("error in get_num_grid_edges");
+   if (get_num_grid_edges(&grid) != 12) puts("error in get_num_grid_edges");
 
    get_2d_grid_extent(grid, grid_extent);
    for (i = 0; i < 4; ++i) {
@@ -67,7 +67,7 @@ void test_grid_2x3 (struct grid grid, char * grid_name) {
 
    if (get_num_grid_corners(grid) != 12) puts("error in get_num_grid_corners");
    if (get_num_grid_cells(grid) != 6) puts("error in get_num_grid_cells");
-   if (get_num_grid_edges(grid) != 17) puts("error in get_num_grid_edges");
+   if (get_num_grid_edges(&grid) != 17) puts("error in get_num_grid_edges");
 
    get_2d_grid_extent(grid, grid_extent);
    for (i = 0; i < 4; ++i) {
