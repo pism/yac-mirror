@@ -1,44 +1,116 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#include "coupham.h"
+
 #include "utils.h"
 #include "grid.h"
 
 #include "interpolation.h"
 
 void gen_grid_2x2 (struct grid * grid, double offset[2]);
-void test_interpolation_2x2_a (double * result);
+void test_interpolation_2x2_avg_a (double * result);
+void test_interpolation_2x2_avg_b (double * result);
 
 int main (void) {
 
    struct grid src_grid, tgt_grid;
    double src_offset[2] = {0,0}, tgt_offset[2] = {0.5,0.5};
 
-   unsigned tgt_to_src_corner[18] = {0,8,1,7,2,6,3,5,4,4,5,3,6,2,7,1,8,0};
-   unsigned num_src_per_tgt[9] = {2,2,2,2,2,2,2,2,2};
-   struct dep_list tgt_src_relation;
+   unsigned i, j;
 
-   struct interpolation interpolation;
+   gen_grid_2x2 (&src_grid, src_offset);
+   gen_grid_2x2 (&tgt_grid, tgt_offset);
 
-   double src_points[9] = {0,1,2,3,4,5,6,7,8};
-   double tgt_points[9];
+   { // a simple test in which the interpolation result for all target points is supposed to be 4
+      unsigned tgt_to_src_corner[18] = {0,8,1,7,2,6,3,5,4,4,5,3,6,2,7,1,8,0};
+      unsigned num_src_per_tgt[9] = {2,2,2,2,2,2,2,2,2};
+      struct dep_list tgt_src_relation;
 
-   { // setting up some required data
+      struct interpolation interpolation;
 
-      gen_grid_2x2 (&src_grid, src_offset);
-      gen_grid_2x2 (&tgt_grid, tgt_offset);
+      double src_points[9] = {0,1,2,3,4,5,6,7,8};
+      double tgt_points[9];
 
-      init_dep_list(&tgt_src_relation);
-      set_dependencies(&tgt_src_relation, 9, num_src_per_tgt, tgt_to_src_corner);
+      { // setting up some required data
+
+         init_dep_list(&tgt_src_relation);
+         set_dependencies(&tgt_src_relation, 9, num_src_per_tgt, tgt_to_src_corner);
+      }
+
+      init_interpolation (&interpolation, src_grid, tgt_grid,
+                          *(struct const_dep_list *)&tgt_src_relation,
+                          AVERAGE);
+
+      do_interpolation (interpolation, src_points, tgt_points);
+
+      test_interpolation_2x2_avg_a(tgt_points);
    }
 
-   init_interpolation (&interpolation, src_grid, tgt_grid,
-                       *(struct const_dep_list *)&tgt_src_relation,
-                       AVERAGE);
+   { // a test which uses the results of a point search (not all points are interpolated)
 
-   do_interpolation (interpolation, src_points, tgt_points);
+      unsigned tgt_corner_to_src_cell[9];
 
-   test_interpolation_2x2_a(tgt_points);
+      // get for each target point the matching source cell
+      do_point_search(tgt_grid, search_init(src_grid), tgt_corner_to_src_cell);
+
+      unsigned num_src_corners_per_tgt[9];
+      unsigned total_num_deps;
+
+      total_num_deps = 0;
+
+      for (i = 0; i < 9; ++i) {
+      
+         if (tgt_corner_to_src_cell[i] != -1) {
+
+            num_src_corners_per_tgt[i] =
+               get_num_cell_corners(src_grid, tgt_corner_to_src_cell[i]);
+
+         } else {
+
+            num_src_corners_per_tgt[i] = 0;
+         }
+         total_num_deps += num_src_corners_per_tgt[i];
+      }
+
+      unsigned * tgt_to_src_corner;
+      unsigned const * curr_src_corners;
+      unsigned * curr_tgt_to_src_corner;
+
+      tgt_to_src_corner = malloc (total_num_deps * sizeof (tgt_to_src_corner[0]));
+      curr_tgt_to_src_corner = tgt_to_src_corner;
+
+      for (i = 0; i < 9; ++i) {
+
+         if (tgt_corner_to_src_cell[i] == -1) continue;
+
+         curr_src_corners = get_cell_corner_indices(src_grid, tgt_corner_to_src_cell[i]);
+
+         for (j = 0; j < num_src_corners_per_tgt[i]; ++j) {
+
+            *curr_tgt_to_src_corner = curr_src_corners[j];
+            ++curr_tgt_to_src_corner;
+         }
+      }
+
+      struct dep_list tgt_src_relation;
+
+      init_dep_list(&tgt_src_relation);
+      set_dependencies(&tgt_src_relation, 9, num_src_corners_per_tgt, tgt_to_src_corner);
+
+      struct interpolation interpolation;
+
+      double src_points[9] = {0,1,2,3,4,5,6,7,8};
+      double tgt_points[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
+
+      init_interpolation(&interpolation, src_grid, tgt_grid, 
+                         *(struct const_dep_list *)&tgt_src_relation,
+                         AVERAGE);
+
+      do_interpolation (interpolation, src_points, tgt_points);
+
+      test_interpolation_2x2_avg_b(tgt_points);
+   }
 
    return (EXIT_SUCCESS);
 }
@@ -62,13 +134,25 @@ void gen_grid_2x2 (struct grid * grid, double offset[2]) {
    init_reg2d_grid(grid, x, y, num_cells, cyclic);
 }
 
-void test_interpolation_2x2_a (double * result) {
+void test_interpolation_2x2_avg_a (double * result) {
 
    unsigned i;
 
    for (i = 0; i < 9; ++i) {
 
       if (result[i] != 4)
+         puts("error in do_interpolation (result)");
+   }
+}
+
+void test_interpolation_2x2_avg_b (double * result) {
+
+   unsigned i;
+   double ref[9] = {2, 3, -1, 5, 6, -1, -1, -1, -1};
+
+   for (i = 0; i < 9; ++i) {
+
+      if (result[i] != ref[i])
          puts("error in do_interpolation (result)");
    }
 }

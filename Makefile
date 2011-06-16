@@ -46,7 +46,9 @@ GRTEST_OBJ      = grid.o utils.o test_grid.o
 GXGTEST_OBJ     = new_check_overlap.o test_gcxgc.o
 GXLTEST_OBJ     = new_check_overlap.o test_gcxlatc.o
 PICTEST_OBJ     = check_overlap.o test_point_in_cell.o
-INTTEST_OBJ     = grid.o utils.o interpolation.o avg_interpolation.o test_interpolation.o
+INTTEST_OBJ     = grid.o utils.o interpolation.o avg_interpolation.o bucket_search.o \
+                  bisection_search.o grid.o utils.o find_overlapping_cells.o \
+                  check_overlap.o test_interpolation.o
 
 # general rules
 

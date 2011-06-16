@@ -14,7 +14,7 @@ void do_avg_interpolation (struct avg_interpolation interpolation,
 
    unsigned i, j;
 
-   unsigned * curr_src_corners;
+   unsigned const * curr_src_corners;
    unsigned curr_num_src_corners;
 
    double accu;
@@ -22,17 +22,21 @@ void do_avg_interpolation (struct avg_interpolation interpolation,
    // for all target points
    for (i = 0; i < interpolation.tgt_to_src.num_elements; ++i) {
 
-      curr_src_corners = get_dependencies_of_element(
-         *(struct const_dep_list *)&(interpolation.tgt_to_src), i);
       curr_num_src_corners = interpolation.tgt_to_src.num_deps_per_element[i];
 
-      accu = 0;
+      if (curr_num_src_corners > 0) {
 
-      for (j = 0; j < curr_num_src_corners; ++j) {
+         curr_src_corners = get_dependencies_of_element(
+            *(struct const_dep_list *)&(interpolation.tgt_to_src), i);
 
-         accu += src_data_points[curr_src_corners[j]];
+         accu = 0;
+
+         for (j = 0; j < curr_num_src_corners; ++j) {
+
+            accu += src_data_points[curr_src_corners[j]];
+         }
+
+         tgt_data_points[i] = accu / (double)curr_num_src_corners;
       }
-
-      tgt_data_points[i] = accu / (double)curr_num_src_corners;
    }
 }
