@@ -1,5 +1,6 @@
 #include "utils.h"
 #include <stdlib.h>
+#include <string.h>
 
 void init_dep_list (struct dep_list * list) {
 
@@ -109,36 +110,6 @@ unsigned get_total_num_dependencies(struct dep_list list) {
    return list.prescan[list.num_elements-1] + list.num_deps_per_element[list.num_elements-1];
 }
 
-void free_dep_list(struct dep_list * list) {
-
-   if (list->num_deps_per_element != NULL) free (list->num_deps_per_element);
-   if (list->dependencies != NULL) free (list->dependencies);
-   if (list->prescan != NULL) free (list->prescan);
-
-   init_dep_list(list);
-}
-
-static void ** pointer_lookup_table = NULL;
-static unsigned pointer_lookup_table_size = 0;
-
-unsigned pointer_to_unique_id(void * pointer) {
-
-   pointer_lookup_table = realloc (pointer_lookup_table,
-      ++pointer_lookup_table_size * sizeof(pointer_lookup_table[0]));
-
-   pointer_lookup_table[pointer_lookup_table_size-1] = pointer;
-
-   return pointer_lookup_table_size - 1;
-}
-
-void * unique_id_to_pointer(unsigned id) {
-
-   if (id < pointer_lookup_table_size)
-      return pointer_lookup_table[id];
-   else
-      return NULL;
-}
-
 unsigned get_dependency_index(struct dep_list list, unsigned index, unsigned element) {
 
    unsigned i;
@@ -169,4 +140,55 @@ void get_dependency(struct dep_list list, unsigned dep_index, unsigned * index,
 
    *index = i-1;
    *element = list.dependencies[dep_index];
+}
+
+void copy_dep_list(struct const_dep_list src, struct dep_list * tgt) {
+
+   unsigned num_total_deps;
+
+   unsigned * num_deps_per_element;
+   unsigned * dependencies;
+
+   num_total_deps = src.prescan[src.num_elements-1] +
+                    src.num_deps_per_element[src.num_elements-1];
+
+   num_deps_per_element = malloc (src.num_elements * sizeof (num_deps_per_element[0]));
+   dependencies = malloc (num_total_deps * sizeof (dependencies[0]));
+
+   memcpy(num_deps_per_element, src.num_deps_per_element,
+          src.num_elements * sizeof (num_deps_per_element[0]));
+   memcpy(dependencies, src.dependencies, 
+          num_total_deps * sizeof (dependencies[0]));
+
+   set_dependencies(tgt, src.num_elements, num_deps_per_element, dependencies);
+}
+
+void free_dep_list(struct dep_list * list) {
+
+   if (list->num_deps_per_element != NULL) free (list->num_deps_per_element);
+   if (list->dependencies != NULL) free (list->dependencies);
+   if (list->prescan != NULL) free (list->prescan);
+
+   init_dep_list(list);
+}
+
+static void ** pointer_lookup_table = NULL;
+static unsigned pointer_lookup_table_size = 0;
+
+unsigned pointer_to_unique_id(void * pointer) {
+
+   pointer_lookup_table = realloc (pointer_lookup_table,
+      ++pointer_lookup_table_size * sizeof(pointer_lookup_table[0]));
+
+   pointer_lookup_table[pointer_lookup_table_size-1] = pointer;
+
+   return pointer_lookup_table_size - 1;
+}
+
+void * unique_id_to_pointer(unsigned id) {
+
+   if (id < pointer_lookup_table_size)
+      return pointer_lookup_table[id];
+   else
+      return NULL;
 }

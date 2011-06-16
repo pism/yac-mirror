@@ -35,6 +35,7 @@ void generate_prescan (struct dep_list * list); // generates prescan if
                                                 // are available
 void invert_dep_list(struct const_dep_list dep, struct dep_list * inv_dep); // generates an inverted
                                                                             // dependency list
+void copy_dep_list(struct const_dep_list src, struct dep_list * tgt);
 void free_dep_list(struct dep_list * list);
 
 unsigned pointer_to_unique_id(void * pointer);
