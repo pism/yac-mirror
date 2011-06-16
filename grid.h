@@ -119,20 +119,32 @@ unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index);
                                              // for the given cell index
 unsigned get_num_grid_edges (struct grid * grid);
 
+unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_index);
+
 unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index);
                                              // returns an array that contains the indices
                                              // of the x coords of all corners of the
-                                             // given cell
+                                             // given cell (these are indices that can be
+                                             // used to access the actual coordinates in
+                                             // cell_corners_x, these are not the general
+                                             // corner indices (see get_cell_corner_indices))
 unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index);
                                              // returns an array that contains the indices
                                              // of the y coords of all corners of the
-                                             // given cell
+                                             // given cell (these are indices that can be
+                                             // used to access the actual coordinates in
+                                             // cell_corners_y, these are not the general
+                                             // corner indices (see get_cell_corner_indices))
 unsigned get_corner_x_coord (struct grid const grid, unsigned corner_index);
                                              // returns the indices of the x coord
-                                             // of the given corners
+                                             // of the given corners (this index can be
+                                             // used to access the coordinate information
+                                             // in cell_corners_x)
 unsigned get_corner_y_coord (struct grid const grid, unsigned corner_index);
                                              // returns the indices of the y coord
-                                             // of the given corners
+                                             // of the given corners (this index can be
+                                             // used to access the coordinate information
+                                             // in cell_corners_y)
 
 struct const_dep_list get_cell_neigh_dep_list(struct grid * grid);
                                               // returns a cell to neighbours dependency

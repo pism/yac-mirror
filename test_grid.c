@@ -15,6 +15,9 @@ void test_grid_2x2 (struct grid grid, char * grid_name) {
    double ref_grid_extent[2][2] = {{0,2},{0,2}};
    double grid_extent[2][2];
 
+   unsigned ref_cell_corner_indices[4][4] = {{0,1,4,3}, {1,2,5,4}, {3,4,7,6}, {4,5,8,7}};
+   unsigned const * cell_corner_indices;
+
    unsigned ref_bnd_corners[8] = {0,1,2,3,5,6,7,8};
    unsigned bnd_corners[9], num_bnd_corners;
    unsigned num_matching_bnd_corners;
@@ -53,6 +56,17 @@ void test_grid_2x2 (struct grid grid, char * grid_name) {
       }
    }
 
+   for (i = 0; i < 4; ++i) {
+
+      cell_corner_indices = get_cell_corner_indices(grid, i);
+   
+      for (j = 0; j < 4; ++j) {
+
+         if (cell_corner_indices[j] != ref_cell_corner_indices[i][j])
+            puts("error in get_cell_corner_indices");
+      }
+   }
+
    num_matching_bnd_corners = 0;
 
    get_boundary_corners (&grid, bnd_corners, &num_bnd_corners);
@@ -84,6 +98,10 @@ void test_grid_2x3 (struct grid grid, char * grid_name) {
    unsigned i, j;
    double ref_grid_extent[2][2] = {{0,2},{0,3}};
    double grid_extent[2][2];
+
+   unsigned ref_cell_corner_indices[6][4] = {{0,1,4,3}, {1,2,5,4}, {3,4,7,6},
+                                             {4,5,8,7}, {6,7,10,9}, {7,8,11,10}};
+   unsigned const * cell_corner_indices;
 
    unsigned ref_bnd_corners[10] = {0,1,2,3,5,6,8,9,10,11};
    unsigned bnd_corners[12], num_bnd_corners;
@@ -120,6 +138,17 @@ void test_grid_2x3 (struct grid grid, char * grid_name) {
 
          if (cell.coordinates_y[j] != ref_cell.coordinates_y[j])
             puts("error in get_grid_cell (coordinates_y)");
+      }
+   }
+
+   for (i = 0; i < 6; ++i) {
+
+      cell_corner_indices = get_cell_corner_indices(grid, i);
+   
+      for (j = 0; j < 4; ++j) {
+
+         if (cell_corner_indices[j] != ref_cell_corner_indices[i][j])
+            puts("error in get_cell_corner_indices");
       }
    }
 

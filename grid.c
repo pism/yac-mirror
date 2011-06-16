@@ -348,6 +348,35 @@ unsigned get_num_grid_edges (struct grid * grid) {
    }
 }
 
+unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_index) {
+
+   switch (grid.type) {
+      case REG2D:
+      case CURVE2D:
+         {
+            static unsigned cell_corners[4];
+            unsigned x_index, y_index;
+
+            y_index = cell_index / grid.type_dep_data.reg2d.num_cells[0];
+            x_index = cell_index - y_index * grid.type_dep_data.reg2d.num_cells[0];
+
+            cell_corners[0] =  y_index      * (grid.type_dep_data.reg2d.num_cells[0] + 1) + x_index;
+            cell_corners[1] =  y_index      * (grid.type_dep_data.reg2d.num_cells[0] + 1) + x_index + 1;
+            cell_corners[2] = (y_index + 1) * (grid.type_dep_data.reg2d.num_cells[0] + 1) + x_index + 1;
+            cell_corners[3] = (y_index + 1) * (grid.type_dep_data.reg2d.num_cells[0] + 1) + x_index;
+
+            return cell_corners;
+         }
+      case UNSTRUCT:
+
+         return get_dependencies_of_element(
+            *(struct const_dep_list*)&grid.type_dep_data.unstruct.cell_to_vertex,
+            cell_index);
+      default:
+         return NULL;
+   }
+}
+
 unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index) {
 
    switch (grid.type) {
