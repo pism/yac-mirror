@@ -1,5 +1,6 @@
 #include "interpolation.h"
 #include "avg_interpolation.h"
+#include "wavg_interpolation.h"
 
 void init_interpolation (struct interpolation * interpolation,
                          struct grid src_grid, struct grid tgt_grid,
@@ -11,6 +12,11 @@ void init_interpolation (struct interpolation * interpolation,
       case (AVERAGE) :
          interpolation->type = type;
          init_avg_interpolation(&(interpolation->type_dep_data.avg), deps);
+         break;
+      case (WAVERAGE) :
+         interpolation->type = type;
+         init_wavg_interpolation(&(interpolation->type_dep_data.wavg),
+                                 src_grid, tgt_grid, deps);
          break;
       default:
          //TODO: requires error handling
@@ -28,6 +34,11 @@ void do_interpolation (struct interpolation interpolation,
       case (AVERAGE):
          do_avg_interpolation(interpolation.type_dep_data.avg,
                               src_data_points, tgt_data_points);
+         break;
+
+      case (WAVERAGE):
+         do_wavg_interpolation(interpolation.type_dep_data.wavg,
+                               src_data_points, tgt_data_points);
          break;
 
       default:

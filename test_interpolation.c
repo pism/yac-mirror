@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <math.h>
 
 #include "coupham.h"
 
@@ -11,6 +12,7 @@
 void gen_grid_2x2 (struct grid * grid, double offset[2]);
 void test_interpolation_2x2_avg_a (double * result);
 void test_interpolation_2x2_avg_b (double * result);
+void test_interpolation_2x2_wavg_b (double * result);
 
 int main (void) {
 
@@ -98,18 +100,32 @@ int main (void) {
       init_dep_list(&tgt_src_relation);
       set_dependencies(&tgt_src_relation, 9, num_src_corners_per_tgt, tgt_to_src_corner);
 
-      struct interpolation interpolation;
+      struct interpolation avg_interpolation;
 
       double src_points[9] = {0,1,2,3,4,5,6,7,8};
       double tgt_points[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-      init_interpolation(&interpolation, src_grid, tgt_grid, 
+      init_interpolation(&avg_interpolation, src_grid, tgt_grid, 
                          *(struct const_dep_list *)&tgt_src_relation,
                          AVERAGE);
 
-      do_interpolation (interpolation, src_points, tgt_points);
+      do_interpolation (avg_interpolation, src_points, tgt_points);
 
       test_interpolation_2x2_avg_b(tgt_points);
+
+      struct interpolation wavg_interpolation;
+      
+      for (i = 0; i < 9; ++i) {
+         tgt_points[i] = -1;
+      }
+
+      init_interpolation(&wavg_interpolation, src_grid, tgt_grid, 
+                         *(struct const_dep_list *)&tgt_src_relation,
+                         WAVERAGE);
+
+      do_interpolation (wavg_interpolation, src_points, tgt_points);
+
+      test_interpolation_2x2_wavg_b(tgt_points);
    }
 
    return (EXIT_SUCCESS);
@@ -153,6 +169,19 @@ void test_interpolation_2x2_avg_b (double * result) {
    for (i = 0; i < 9; ++i) {
 
       if (result[i] != ref[i])
+         puts("error in do_interpolation (result)");
+   }
+}
+
+void test_interpolation_2x2_wavg_b (double * result) {
+
+   unsigned i;
+   double const e = 1e-4; // trigonometric functions are very inaccurate ;)
+   double ref[9] = {2, 3, -1, 5, 6, -1, -1, -1, -1};
+
+   for (i = 0; i < 9; ++i) {
+
+      if (fabs(result[i] - ref[i]) > e)
          puts("error in do_interpolation (result)");
    }
 }
