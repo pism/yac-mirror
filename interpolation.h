@@ -10,27 +10,13 @@ enum interpolation_type {
    WAVERAGE, // target value is the weighted average of source points associated with it
 };
 
-struct avg_interpolation {
-
-   struct dep_list tgt_to_src; // contains for each target point the source points
-                               // that are to be used for its interpolation
-};
-
-struct wavg_interpolation {
-
-   struct dep_list tgt_to_src; // contains for each target point the source points
-                               // that are to be used for its interpolation
-   double * weights;
-};
-
 struct interpolation {
 
    enum interpolation_type type;
 
-   union {
-      struct avg_interpolation avg;
-      struct wavg_interpolation wavg;
-   } type_dep_data;
+   struct dep_list tgt_to_src; // contains for each target point the source points
+                               // that are to be used for its interpolation
+   double * weights;
 };
 
 // generates interpolation weights

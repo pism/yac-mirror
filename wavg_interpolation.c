@@ -8,7 +8,7 @@
 // computes the great circle distance (radian) of two points
 double gc_distance(double lon_a, double lat_a, double lon_b, double lat_b);
 
-void init_wavg_interpolation (struct wavg_interpolation * interpolation,
+void init_wavg_interpolation (struct interpolation * interpolation,
                               struct grid src_grid, struct grid tgt_grid,
                               struct const_dep_list deps) {
 
@@ -65,43 +65,6 @@ void init_wavg_interpolation (struct wavg_interpolation * interpolation,
 
          *curr_weight = distances[j] / distance_sum;
          ++curr_weight;
-      }
-   }
-}
-
-void do_wavg_interpolation (struct wavg_interpolation interpolation,
-                            double * src_data_points,
-                            double * tgt_data_points) {
-
-   unsigned i, j;
-
-   unsigned const * curr_src_corners;
-   unsigned curr_num_src_corners;
-
-   double accu;
-   double * curr_weight;
-
-   curr_weight = interpolation.weights;
-
-   // for all target points
-   for (i = 0; i < interpolation.tgt_to_src.num_elements; ++i) {
-
-      curr_num_src_corners = interpolation.tgt_to_src.num_deps_per_element[i];
-
-      if (curr_num_src_corners > 0) {
-
-         curr_src_corners = get_dependencies_of_element(
-            *(struct const_dep_list *)&(interpolation.tgt_to_src), i);
-
-         accu = 0;
-
-         for (j = 0; j < curr_num_src_corners; ++j) {
-
-            accu += src_data_points[curr_src_corners[j]] * curr_weight[0];
-            ++curr_weight;
-         }
-
-         tgt_data_points[i] = accu;
       }
    }
 }

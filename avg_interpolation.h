@@ -3,9 +3,5 @@
 
 // the dependencies contain for each target corner index the source coordinates
 // that to be used for its interpolation
-void init_avg_interpolation (struct avg_interpolation * interpolation,
+void init_avg_interpolation (struct interpolation * interpolation,
                              struct const_dep_list deps);
-
-void do_avg_interpolation (struct avg_interpolation interpolation,
-                           double * src_data_points,
-                           double * tgt_data_points);

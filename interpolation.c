@@ -11,12 +11,11 @@ void init_interpolation (struct interpolation * interpolation,
 
       case (AVERAGE) :
          interpolation->type = type;
-         init_avg_interpolation(&(interpolation->type_dep_data.avg), deps);
+         init_avg_interpolation(interpolation, deps);
          break;
       case (WAVERAGE) :
          interpolation->type = type;
-         init_wavg_interpolation(&(interpolation->type_dep_data.wavg),
-                                 src_grid, tgt_grid, deps);
+         init_wavg_interpolation(interpolation, src_grid, tgt_grid, deps);
          break;
       default:
          //TODO: requires error handling
@@ -32,15 +31,41 @@ void do_interpolation (struct interpolation interpolation,
    switch (interpolation.type) {
 
       case (AVERAGE):
-         do_avg_interpolation(interpolation.type_dep_data.avg,
-                              src_data_points, tgt_data_points);
-         break;
-
       case (WAVERAGE):
-         do_wavg_interpolation(interpolation.type_dep_data.wavg,
-                               src_data_points, tgt_data_points);
-         break;
+      {
+         unsigned i, j;
 
+         unsigned const * curr_src_corners;
+         unsigned curr_num_src_corners;
+
+         double accu;
+         double * curr_weight;
+
+         curr_weight = interpolation.weights;
+
+         // for all target points
+         for (i = 0; i < interpolation.tgt_to_src.num_elements; ++i) {
+
+            curr_num_src_corners = interpolation.tgt_to_src.num_deps_per_element[i];
+
+            if (curr_num_src_corners > 0) {
+
+               curr_src_corners = get_dependencies_of_element(
+                  *(struct const_dep_list *)&(interpolation.tgt_to_src), i);
+
+               accu = 0;
+
+               for (j = 0; j < curr_num_src_corners; ++j) {
+
+                  accu += src_data_points[curr_src_corners[j]] * curr_weight[0];
+                  ++curr_weight;
+               }
+
+               tgt_data_points[i] = accu;
+            }
+         }
+         break;
+      }
       default:
          //TODO: requires error handling
          break;
