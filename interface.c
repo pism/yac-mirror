@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "interface.h"
 #include "component.h"
 #include "grid.h"
