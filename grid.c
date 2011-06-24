@@ -11,6 +11,27 @@ void init_grid_cell(struct grid_cell * cell) {
    cell->num_corners = 0;
 }
 
+void copy_grid(struct grid source, struct grid * target) {
+
+   *target = source;
+
+   if (source.cell_to_neigh.num_elements != 0) {
+
+      copy_dep_list(*((struct const_dep_list*)&(source.cell_to_neigh)),
+                    &(target->cell_to_neigh));
+   }
+
+   switch (source.type) {
+
+      case (UNSTRUCT):
+         copy_dep_list(*((struct const_dep_list*)&(source.type_dep_data.unstruct.cell_to_vertex)),
+                       &(target->type_dep_data.unstruct.cell_to_vertex));
+
+      default:
+         break;
+   };
+}
+
 void free_grid_cell(struct grid_cell * cell) {
 
    if (cell->coordinates_x != NULL) free(cell->coordinates_x);

@@ -242,6 +242,8 @@ void test_grid_cell_neigh_dep_3x3_0x0 (struct grid grid, char * grid_name) {
 
 int main (void) {
 
+   struct grid grid_copy;
+
    { // test setting up of 2d regular 2x2 grids
 
       double coord_x[3] = {0,1,2};
@@ -253,6 +255,11 @@ int main (void) {
       init_reg2d_grid(&reg_grid, coord_x, coord_y, num_cells, cyclic);
 
       test_grid_2x2(reg_grid, "regular 2d grid");
+
+      init_undef_grid(&grid_copy);
+      copy_grid(reg_grid,&grid_copy);
+
+      test_grid_2x2(grid_copy, "regular 2d grid");
    }
 
    { // test setting up of unstructured 2x2 grids
@@ -273,6 +280,11 @@ int main (void) {
       init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners, cell_to_vertex);
 
       test_grid_2x2(unstruct_grid, "unstructured grid");
+
+      init_undef_grid(&grid_copy);
+      copy_grid(unstruct_grid,&grid_copy);
+
+      test_grid_2x2(grid_copy, "unstructured grid");
    }
 
    { // test setting up of curvilinear 2x2 grids
@@ -286,6 +298,11 @@ int main (void) {
       init_curve2d_grid(&curvi_grid, coord_x, coord_y, num_cells, cyclic);
 
       test_grid_2x2(curvi_grid, "curvilinear grid");
+
+      init_undef_grid(&grid_copy);
+      copy_grid(curvi_grid,&grid_copy);
+
+      test_grid_2x2(grid_copy, "curvilinear grid");
    }
 
    { // test setting up of 2d regular 2x2 grids
@@ -299,6 +316,11 @@ int main (void) {
       init_reg2d_grid(&reg_grid, coord_x, coord_y, num_cells, cyclic);
 
       test_grid_2x3(reg_grid, "regular 2d grid");
+
+      init_undef_grid(&grid_copy);
+      copy_grid(reg_grid,&grid_copy);
+
+      test_grid_2x3(grid_copy, "regular 2d grid");
    }
 
    { // test setting up of unstructured 2x2 grids
@@ -319,6 +341,11 @@ int main (void) {
       init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners, cell_to_vertex);
 
       test_grid_2x3(unstruct_grid, "unstructured grid");
+
+      init_undef_grid(&grid_copy);
+      copy_grid(unstruct_grid,&grid_copy);
+
+      test_grid_2x3(grid_copy, "unstructured grid");
    }
 
    { // test setting up of curvilinear 2x2 grids
@@ -332,6 +359,11 @@ int main (void) {
       init_curve2d_grid(&curvi_grid, coord_x, coord_y, num_cells, cyclic);
 
       test_grid_2x3(curvi_grid, "curvilinear grid");
+
+      init_undef_grid(&grid_copy);
+      copy_grid(curvi_grid,&grid_copy);
+
+      test_grid_2x3(grid_copy, "curvilinear grid");
    }
 
    { // test neighbour dependencies of 2d regular grids
@@ -345,6 +377,11 @@ int main (void) {
       init_reg2d_grid(&reg_grid, coord_x, coord_y, num_cells, cyclic);
 
       test_grid_cell_neigh_dep_3x3_0x0(reg_grid, "regular 2d grid");
+
+      init_undef_grid(&grid_copy);
+      copy_grid(reg_grid,&grid_copy);
+
+      test_grid_cell_neigh_dep_3x3_0x0(grid_copy, "regular 2d grid");
    }
 
    { // test neighbour dependencies of unstructured grids
@@ -367,6 +404,11 @@ int main (void) {
       init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners, cell_to_vertex);
 
       test_grid_cell_neigh_dep_3x3_0x0(unstruct_grid, "unstructured grid");
+
+      init_undef_grid(&grid_copy);
+      copy_grid(unstruct_grid,&grid_copy);
+
+      test_grid_cell_neigh_dep_3x3_0x0(grid_copy, "unstructured grid");
    }
 
    { // test neighbour dependencies of curvilinear grids
@@ -380,6 +422,11 @@ int main (void) {
       init_curve2d_grid(&curvi_grid, coord_x, coord_y, num_cells, cyclic);
 
       test_grid_cell_neigh_dep_3x3_0x0(curvi_grid, "curvilinear grid");
+
+      init_undef_grid(&grid_copy);
+      copy_grid(curvi_grid,&grid_copy);
+
+      test_grid_cell_neigh_dep_3x3_0x0(grid_copy, "curvilinear grid");
    }
    return EXIT_SUCCESS;
 }
