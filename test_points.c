@@ -1,0 +1,56 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include "grid.h"
+#include "points.h"
+
+int main (void) {
+
+   { // testing points that are defined on the corners of the base grid
+
+      double grid_coord_x[3] = {0,1,2};
+      double grid_coord_y[3] = {0,1,2};
+      double points_coord_x[3] = {0.1,1.1,2.1};
+      double points_coord_y[3] = {0.1,1.1,2.1};
+      unsigned num_cells[2] = {2,2};
+      unsigned cyclic[2] = {0,0};
+      struct grid reg_grid;
+      struct points points;
+      struct grid * point_grid;
+
+      init_reg2d_grid(&reg_grid, grid_coord_x, grid_coord_y, num_cells, cyclic);
+
+      init_points(&points, &reg_grid, CORNER, points_coord_x, points_coord_y);
+
+      point_grid = get_point_grid(&points);
+
+      if (get_num_grid_corners(*point_grid) != 9) puts("error in get_num_grid_corners");
+      if (get_num_grid_cells(*point_grid) != 4) puts("error in get_num_grid_cells");
+      if (get_num_grid_edges(point_grid) != 12) puts("error in get_num_grid_edges");
+   }
+
+   { // testing points that are defined in the cells of the base grid
+
+      double grid_coord_x[3] = {0,1,2};
+      double grid_coord_y[3] = {0,1,2};
+      double points_coord_x[2] = {0.5,1.5};
+      double points_coord_y[2] = {0.5,1.5};
+      unsigned num_cells[2] = {2,2};
+      unsigned cyclic[2] = {0,0};
+      struct grid reg_grid;
+      struct points points;
+      struct grid * point_grid;
+
+      init_reg2d_grid(&reg_grid, grid_coord_x, grid_coord_y, num_cells, cyclic);
+
+      init_points(&points, &reg_grid, CELL, points_coord_x, points_coord_y);
+
+      point_grid = get_point_grid(&points);
+
+      if (get_num_grid_corners(*point_grid) != 4) puts("error in get_num_grid_corners");
+      if (get_num_grid_cells(*point_grid) != 1) puts("error in get_num_grid_cells");
+      if (get_num_grid_edges(point_grid) != 4) puts("error in get_num_grid_edges");
+   }
+
+   return EXIT_SUCCESS;
+}
+

@@ -1,0 +1,25 @@
+#include "grid.h"
+
+enum location {
+
+   CELL,
+   EDGE,
+   CORNER,
+};
+
+struct points {
+
+   enum location location;
+
+   double * coordinates_x, * coordinates_y;
+
+   struct grid * base_grid;
+
+   struct grid point_grid;
+};
+
+void init_points(struct points * points, struct grid * base_grid, enum location location,
+                 double * coordinates_x, double * coordinates_y);
+
+struct grid * get_point_grid(struct points * points);
+struct grid * get_base_grid(struct points * points);
