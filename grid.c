@@ -402,6 +402,75 @@ unsigned get_num_corner_edges (struct grid * grid, unsigned corner_index) {
    }
 }
 
+unsigned const * get_corner_edges (struct grid * grid, unsigned corner_index) {
+
+   switch (grid->type) {
+      case REG2D:
+      case CURVE2D:
+      {
+         static unsigned corners[4];
+         unsigned row, column;
+         unsigned edge_idx;
+
+         row = corner_index / (grid->type_dep_data.reg2d.num_cells[0] + 1);
+         column = corner_index - (grid->type_dep_data.reg2d.num_cells[0] + 1) * row;
+
+         edge_idx = 0;
+
+         if (row != 0)
+            corners[edge_idx++] = corner_index - grid->type_dep_data.reg2d.num_cells[0] - 1;
+
+         if (column != 0)
+            corners[edge_idx++] = corner_index - 1;
+
+         if (column != grid->type_dep_data.reg2d.num_cells[0])
+            corners[edge_idx++] = corner_index + 1;
+
+         if (row != grid->type_dep_data.reg2d.num_cells[1])
+            corners[edge_idx] = corner_index + grid->type_dep_data.reg2d.num_cells[0] + 1;
+
+         return corners;
+      }
+      case UNSTRUCT:
+      {
+         static unsigned * corners = NULL;
+         static unsigned size_corners = 0;
+
+         if (grid->type_dep_data.unstruct.corner_to_corner.num_elements == 0)
+            generate_unstruct_edges (grid);
+
+         unsigned num_edges = grid->type_dep_data.unstruct.corner_to_corner.num_deps_per_element[corner_index] +
+                              grid->type_dep_data.unstruct.inv_corner_to_corner.num_deps_per_element[corner_index];
+
+         if (num_edges > size_corners) {
+
+            corners = realloc (corners, num_edges * sizeof (corners[0]));
+            size_corners = num_edges;
+         }
+
+         unsigned i, j;
+         unsigned const * curr_edges;
+         unsigned curr_num_edges;
+
+         curr_num_edges = grid->type_dep_data.unstruct.inv_corner_to_corner.num_deps_per_element[corner_index];
+         curr_edges = get_dependencies_of_element(*(struct const_dep_list*)&(grid->type_dep_data.unstruct.inv_corner_to_corner), corner_index);
+
+         for (i = 0; i < curr_num_edges; ++i)
+            corners[i] = curr_edges[i];
+
+         curr_num_edges = grid->type_dep_data.unstruct.corner_to_corner.num_deps_per_element[corner_index];
+         curr_edges = get_dependencies_of_element(*(struct const_dep_list*)&(grid->type_dep_data.unstruct.corner_to_corner), corner_index);
+
+         for (j = 0; j < curr_num_edges; ++j)
+            corners[i+j] = curr_edges[j];
+
+         return corners;
+      }
+      default:
+         return NULL;
+   }
+}
+
 unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_index) {
 
    switch (grid.type) {

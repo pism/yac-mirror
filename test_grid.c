@@ -11,7 +11,7 @@ void test_grid_2x2 (struct grid grid, char * grid_name) {
    double ref_cell_coords_x[4][4] = {{0,1,1,0},{1,2,2,1},{0,1,1,0},{1,2,2,1}};
    double ref_cell_coords_y[4][4] = {{0,0,1,1},{0,0,1,1},{1,1,2,2},{1,1,2,2}};
 
-   unsigned i, j;
+   unsigned i, j, k;
    double ref_grid_extent[2][2] = {{0,2},{0,2}};
    double grid_extent[2][2];
 
@@ -23,6 +23,12 @@ void test_grid_2x2 (struct grid grid, char * grid_name) {
    unsigned num_matching_bnd_corners;
 
    unsigned ref_num_edges[9] = {2,3,2,3,4,3,2,3,2};
+   unsigned ref_edge_corners[9][4] = {{1,3,-1,-1},{0,2,4,-1},{1,5,-1,-1},
+                                      {0,4,6,-1},{1,3,5,7},{2,4,8,-1},
+                                      {3,7,-1,-1},{4,6,8,-1},{5,7,-1,-1}};
+   unsigned const * curr_edge_corners;
+   unsigned matching_edges;
+
 
    printf("testing grid: %s\n", grid_name);
 
@@ -91,6 +97,21 @@ void test_grid_2x2 (struct grid grid, char * grid_name) {
 
       if (get_num_corner_edges(&grid, i) != ref_num_edges[i])
          puts("error in get_num_corner_edges");
+
+      curr_edge_corners = get_corner_edges(&grid, i);
+
+      matching_edges = 0;
+
+      for (j = 0; j < ref_num_edges[i]; ++j) {
+         for (k = 0; k < ref_num_edges[i]; ++k) {
+
+            if (curr_edge_corners[j] == ref_edge_corners[i][k])
+               ++matching_edges;
+         }
+      }
+
+      if (matching_edges != ref_num_edges[i])
+         puts("error in get_corner_edges");
    }
 }
 
@@ -103,7 +124,7 @@ void test_grid_2x3 (struct grid grid, char * grid_name) {
    double ref_cell_coords_x[6][4] = {{0,1,1,0},{1,2,2,1},{0,1,1,0},{1,2,2,1},{0,1,1,0},{1,2,2,1}};
    double ref_cell_coords_y[6][4] = {{0,0,1,1},{0,0,1,1},{1,1,2,2},{1,1,2,2},{2,2,3,3},{2,2,3,3}};
 
-   unsigned i, j;
+   unsigned i, j, k;
    double ref_grid_extent[2][2] = {{0,2},{0,3}};
    double grid_extent[2][2];
 
@@ -116,6 +137,12 @@ void test_grid_2x3 (struct grid grid, char * grid_name) {
    unsigned num_matching_bnd_corners;
 
    unsigned ref_num_edges[12] = {2,3,2,3,4,3,3,4,3,2,3,2};
+   unsigned ref_edge_corners[12][4] = {{1,3,-1,-1},{0,2,4,-1},{1,5,-1,-1},
+                                       {0,4,6,-1},{1,3,5,7},{2,4,8,-1},
+                                       {3,7,9,-1},{4,6,8,10},{5,7,11,-1},
+                                       {6,10,-1,-1},{7,9,11,-1},{8,10,-1,-1}};
+   unsigned const * curr_edge_corners;
+   unsigned matching_edges;
 
    printf("testing grid: %s\n", grid_name);
 
@@ -184,6 +211,21 @@ void test_grid_2x3 (struct grid grid, char * grid_name) {
 
       if (get_num_corner_edges(&grid, i) != ref_num_edges[i])
          puts("error in get_num_corner_edges");
+
+      curr_edge_corners = get_corner_edges(&grid, i);
+
+      matching_edges = 0;
+
+      for (j = 0; j < ref_num_edges[i]; ++j) {
+         for (k = 0; k < ref_num_edges[i]; ++k) {
+
+            if (curr_edge_corners[j] == ref_edge_corners[i][k])
+               ++matching_edges;
+         }
+      }
+
+      if (matching_edges != ref_num_edges[i])
+         puts("error in get_corner_edges");
    }
 }
 
