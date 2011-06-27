@@ -179,4 +179,11 @@ void get_boundary_corners (struct grid * grid, unsigned * bnd_corners,
                                               // corner indices will be stored in the
                                               // first num_bnd_corners elements of this
                                               // array)
+
+void generate_cell_grid(struct grid * grid, double * coordinates_x, 
+                        double * coordinates_y, struct grid * cell_grid);
+                                              // generates a grid that contains a corner
+                                              // for every cell of the original grid, these
+                                              // corners are ordered in the same order as the
+                                              // cells of the original grid
 #endif // GRID_H
