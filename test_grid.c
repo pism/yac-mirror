@@ -22,6 +22,8 @@ void test_grid_2x2 (struct grid grid, char * grid_name) {
    unsigned bnd_corners[9], num_bnd_corners;
    unsigned num_matching_bnd_corners;
 
+   unsigned ref_num_edges[9] = {2,3,2,3,4,3,2,3,2};
+
    printf("testing grid: %s\n", grid_name);
 
    if (get_num_grid_corners(grid) != 9) puts("error in get_num_grid_corners");
@@ -84,6 +86,12 @@ void test_grid_2x2 (struct grid grid, char * grid_name) {
 
    if (num_matching_bnd_corners != num_bnd_corners)
       puts("error in get_boundary_corners (bnd_corners)");
+
+   for (i = 0; i < 9; ++i) {
+
+      if (get_num_corner_edges(&grid, i) != ref_num_edges[i])
+         puts("error in get_num_corner_edges");
+   }
 }
 
 // this test assumes that the underlying grid data is based on a regular
@@ -106,6 +114,8 @@ void test_grid_2x3 (struct grid grid, char * grid_name) {
    unsigned ref_bnd_corners[10] = {0,1,2,3,5,6,8,9,10,11};
    unsigned bnd_corners[12], num_bnd_corners;
    unsigned num_matching_bnd_corners;
+
+   unsigned ref_num_edges[12] = {2,3,2,3,4,3,3,4,3,2,3,2};
 
    printf("testing grid: %s\n", grid_name);
 
@@ -169,6 +179,12 @@ void test_grid_2x3 (struct grid grid, char * grid_name) {
 
    if (num_matching_bnd_corners != num_bnd_corners)
       puts("error in get_boundary_corners (bnd_corners)");
+
+   for (i = 0; i < 11; ++i) {
+
+      if (get_num_corner_edges(&grid, i) != ref_num_edges[i])
+         puts("error in get_num_corner_edges");
+   }
 }
 
 // this test assumes that the underlying grid data is based on a regular

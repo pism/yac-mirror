@@ -369,6 +369,39 @@ unsigned get_num_grid_edges (struct grid * grid) {
    }
 }
 
+unsigned get_num_corner_edges (struct grid * grid, unsigned corner_index) {
+
+   switch (grid->type) {
+      case REG2D:
+      case CURVE2D:
+      {
+         unsigned num_edges = 4;
+
+         unsigned temp;
+
+         temp = corner_index / (grid->type_dep_data.reg2d.num_cells[0] + 1);
+         if (temp == 0 || temp == grid->type_dep_data.reg2d.num_cells[1])
+            --num_edges;
+
+         temp = corner_index - (grid->type_dep_data.reg2d.num_cells[0] + 1) * temp;
+         if (temp == 0 || temp == grid->type_dep_data.reg2d.num_cells[0])
+            --num_edges;
+
+         return num_edges;
+      }
+      case UNSTRUCT:
+      {
+       if (grid->type_dep_data.unstruct.corner_to_corner.num_elements == 0)
+         generate_unstruct_edges (grid);
+
+         return grid->type_dep_data.unstruct.corner_to_corner.num_deps_per_element[corner_index] +
+                grid->type_dep_data.unstruct.inv_corner_to_corner.num_deps_per_element[corner_index];
+      }
+      default:
+         return -1;
+   }
+}
+
 unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_index) {
 
    switch (grid.type) {
@@ -669,6 +702,8 @@ void generate_unstruct_edges(struct grid * grid) {
    }
 
    set_dependencies(&(grid->type_dep_data.unstruct.corner_to_corner), num_corners, num_edges_per_corner, edge_list);
+   invert_dep_list(*(struct const_dep_list*)&(grid->type_dep_data.unstruct.corner_to_corner),
+                   &(grid->type_dep_data.unstruct.inv_corner_to_corner));
 }
 
 void generate_cell_neigh_dep (struct grid * grid) {
