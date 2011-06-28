@@ -306,6 +306,36 @@ unsigned get_size_y_coords(struct grid const grid) {
    }
 }
 
+unsigned get_size_cell_grid_x_coords(struct grid const grid) {
+
+   switch (grid.type) {
+      case REG2D:
+         return grid.type_dep_data.reg2d.num_cells[0]; 
+      case CURVE2D:
+         return grid.type_dep_data.reg2d.num_cells[0] *
+                grid.type_dep_data.reg2d.num_cells[1];
+      case UNSTRUCT:
+         return grid.type_dep_data.unstruct.cell_to_vertex.num_elements;
+      default:
+         return -1;
+   }
+}
+
+unsigned get_size_cell_grid_y_coords(struct grid const grid) {
+
+   switch (grid.type) {
+      case REG2D:
+         return grid.type_dep_data.reg2d.num_cells[1];
+      case CURVE2D:
+         return grid.type_dep_data.reg2d.num_cells[0] *
+                grid.type_dep_data.reg2d.num_cells[1];
+      case UNSTRUCT:
+         return grid.type_dep_data.unstruct.cell_to_vertex.num_elements;
+      default:
+         return -1;
+   }
+}
+
 unsigned get_num_grid_cells (struct grid const grid) {
    switch (grid.type) {
       case REG2D:

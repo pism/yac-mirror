@@ -111,6 +111,15 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
 unsigned get_size_x_coords(struct grid const grid); // returns the size of the coordinates_x array
 unsigned get_size_y_coords(struct grid const grid); // returns the size of the coordinates_y array
 
+unsigned get_size_cell_grid_x_coords(struct grid const grid);
+                                             // returns the size of the coordinates_x
+                                             // array for the associated cell grid
+                                             // (see generate_cell_grid)
+unsigned get_size_cell_grid_y_coords(struct grid const grid);
+                                             // returns the size of the coordinates_y
+                                             // array for the associated cell grid
+                                             // (see generate_cell_grid)
+
 unsigned get_num_grid_cells (struct grid const grid); // returns the total number of
                                                       // grid cells in the given  grid
 unsigned get_num_grid_corners (struct grid const grid); // returns the total number of

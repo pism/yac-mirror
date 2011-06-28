@@ -366,6 +366,11 @@ int main (void) {
 
       test_grid_2x2(reg_grid, "regular 2d grid");
 
+      if (get_size_cell_grid_x_coords(reg_grid) != 2)
+         puts("error in get_size_cell_grid_x_coords");
+      if (get_size_cell_grid_y_coords(reg_grid) != 2)
+         puts("error in get_size_cell_grid_y_coords");
+
       init_undef_grid(&grid_copy);
       copy_grid(reg_grid,&grid_copy);
 
@@ -391,6 +396,11 @@ int main (void) {
 
       test_grid_2x2(unstruct_grid, "unstructured grid");
 
+      if (get_size_cell_grid_x_coords(unstruct_grid) != 4)
+         puts("error in get_size_cell_grid_x_coords");
+      if (get_size_cell_grid_y_coords(unstruct_grid) != 4)
+         puts("error in get_size_cell_grid_y_coords");
+
       init_undef_grid(&grid_copy);
       copy_grid(unstruct_grid,&grid_copy);
 
@@ -409,6 +419,11 @@ int main (void) {
 
       test_grid_2x2(curvi_grid, "curvilinear grid");
 
+      if (get_size_cell_grid_x_coords(curvi_grid) != 4)
+         puts("error in get_size_cell_grid_x_coords");
+      if (get_size_cell_grid_y_coords(curvi_grid) != 4)
+         puts("error in get_size_cell_grid_y_coords");
+
       init_undef_grid(&grid_copy);
       copy_grid(curvi_grid,&grid_copy);
 
@@ -426,6 +441,11 @@ int main (void) {
       init_reg2d_grid(&reg_grid, coord_x, coord_y, num_cells, cyclic);
 
       test_grid_2x3(reg_grid, "regular 2d grid");
+
+      if (get_size_cell_grid_x_coords(reg_grid) != 2)
+         puts("error in get_size_cell_grid_x_coords");
+      if (get_size_cell_grid_y_coords(reg_grid) != 3)
+         puts("error in get_size_cell_grid_y_coords");
 
       init_undef_grid(&grid_copy);
       copy_grid(reg_grid,&grid_copy);
@@ -452,6 +472,11 @@ int main (void) {
 
       test_grid_2x3(unstruct_grid, "unstructured grid");
 
+      if (get_size_cell_grid_x_coords(unstruct_grid) != 6)
+         puts("error in get_size_cell_grid_x_coords");
+      if (get_size_cell_grid_y_coords(unstruct_grid) != 6)
+         puts("error in get_size_cell_grid_y_coords");
+
       init_undef_grid(&grid_copy);
       copy_grid(unstruct_grid,&grid_copy);
 
@@ -469,6 +494,11 @@ int main (void) {
       init_curve2d_grid(&curvi_grid, coord_x, coord_y, num_cells, cyclic);
 
       test_grid_2x3(curvi_grid, "curvilinear grid");
+
+      if (get_size_cell_grid_x_coords(curvi_grid) != 6)
+         puts("error in get_size_cell_grid_x_coords");
+      if (get_size_cell_grid_y_coords(curvi_grid) != 6)
+         puts("error in get_size_cell_grid_y_coords");
 
       init_undef_grid(&grid_copy);
       copy_grid(curvi_grid,&grid_copy);
