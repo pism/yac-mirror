@@ -46,3 +46,28 @@ struct grid * get_point_grid(struct points * points) {
 
    return &(points->point_grid);
 }
+
+void get_coordinate_array_sizes (struct grid grid, enum location location, unsigned * sizes) {
+
+   switch (location) {
+
+      case (CELL):
+      {
+         sizes[0] = get_size_cell_grid_x_coords(grid);
+         sizes[1] = get_size_cell_grid_y_coords(grid);
+
+         break;
+      }
+      case (CORNER):
+      {
+         sizes[0] = get_size_x_coords(grid);
+         sizes[1] = get_size_y_coords(grid);
+
+         break;
+      }
+      case (EDGE):
+      default:
+         //TODO: proper error handling
+         exit(-1);
+   };
+}

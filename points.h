@@ -23,3 +23,5 @@ void init_points(struct points * points, struct grid * base_grid, enum location 
 
 struct grid * get_point_grid(struct points * points);
 struct grid * get_base_grid(struct points * points);
+
+void get_coordinate_array_sizes (struct grid grid, enum location location, unsigned * sizes);

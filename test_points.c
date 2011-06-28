@@ -16,6 +16,8 @@ int main (void) {
       struct grid reg_grid;
       struct points points;
       struct grid * point_grid;
+      unsigned coordinate_array_sizes[2];
+      unsigned ref_coordinate_array_sizes[2] = {3, 3};
 
       init_reg2d_grid(&reg_grid, grid_coord_x, grid_coord_y, num_cells, cyclic);
 
@@ -26,6 +28,11 @@ int main (void) {
       if (get_num_grid_corners(*point_grid) != 9) puts("error in get_num_grid_corners");
       if (get_num_grid_cells(*point_grid) != 4) puts("error in get_num_grid_cells");
       if (get_num_grid_edges(point_grid) != 12) puts("error in get_num_grid_edges");
+
+      get_coordinate_array_sizes(reg_grid, CORNER, coordinate_array_sizes);
+      if (coordinate_array_sizes[0] != ref_coordinate_array_sizes[0] ||
+          coordinate_array_sizes[1] != ref_coordinate_array_sizes[1])
+         puts("error in get_coordinate_array_sizes");
    }
 
    { // testing points that are defined in the cells of the base grid
@@ -39,6 +46,8 @@ int main (void) {
       struct grid reg_grid;
       struct points points;
       struct grid * point_grid;
+      unsigned coordinate_array_sizes[2];
+      unsigned ref_coordinate_array_sizes[2] = {2, 2};
 
       init_reg2d_grid(&reg_grid, grid_coord_x, grid_coord_y, num_cells, cyclic);
 
@@ -49,6 +58,11 @@ int main (void) {
       if (get_num_grid_corners(*point_grid) != 4) puts("error in get_num_grid_corners");
       if (get_num_grid_cells(*point_grid) != 1) puts("error in get_num_grid_cells");
       if (get_num_grid_edges(point_grid) != 4) puts("error in get_num_grid_edges");
+
+      get_coordinate_array_sizes(reg_grid, CELL, coordinate_array_sizes);
+      if (coordinate_array_sizes[0] != ref_coordinate_array_sizes[0] ||
+          coordinate_array_sizes[1] != ref_coordinate_array_sizes[1])
+         puts("error in get_coordinate_array_sizes");
    }
 
    return EXIT_SUCCESS;
