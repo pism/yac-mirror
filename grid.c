@@ -45,10 +45,6 @@ void init_grid(struct grid * grid) {
 
    init_dep_list(&grid->cell_to_neigh);
 
-   grid->num_points = 0;
-   grid->cell_points_x = NULL;
-   grid->cell_points_y = NULL;
-
    grid->num_masks = 0;
    grid->masks = NULL;
 }
@@ -117,21 +113,6 @@ void init_curve2d_grid(struct grid * grid, double * coordinates_x,
    grid->type_dep_data.reg2d.cyclic[1] = cyclic[1];
 
    init_grid(grid);
-}
-
-unsigned add_points_to_grid(struct grid * grid, double * coordinates_x, 
-                        double * coordinates_y) {
-
-   grid->num_points++;
-   grid->cell_points_x = realloc(grid->cell_points_x,
-                                 grid->num_points * sizeof (grid->cell_points_x[0]));
-   grid->cell_points_y = realloc(grid->cell_points_y,
-                                 grid->num_points * sizeof (grid->cell_points_y[0]));
-
-   grid->cell_points_x[grid->num_points-1] = coordinates_x;
-   grid->cell_points_y[grid->num_points-1] = coordinates_y;
-
-   return (grid->num_points - 1);
 }
 
 unsigned add_mask_to_grid(struct grid * grid, int * mask) {
