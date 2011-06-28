@@ -1,6 +1,9 @@
+#include <stdlib.h>
+#include <string.h>
 #include "interpolation.h"
 #include "avg_interpolation.h"
 #include "wavg_interpolation.h"
+#include "utils.h"
 
 void init_interpolation (struct interpolation * interpolation,
                          struct grid src_grid, struct grid tgt_grid,
@@ -23,6 +26,20 @@ void init_interpolation (struct interpolation * interpolation,
    };
 }
 
+void copy_interpolation (struct interpolation source, struct interpolation * destination) {
+
+   destination->type = source.type;
+
+   init_dep_list(&(destination->tgt_to_src));
+   copy_dep_list(*(struct const_dep_list*)&(source.tgt_to_src), &(destination->tgt_to_src));
+
+   unsigned num_weights;
+
+   num_weights = get_total_num_dependencies(destination->tgt_to_src);
+   destination->weights = malloc(num_weights * sizeof(destination->weights[0]));
+
+   memcpy(destination->weights, source.weights, num_weights * sizeof(destination->weights[0]));
+}
 
 void do_interpolation (struct interpolation interpolation,
                        double * src_data_points,

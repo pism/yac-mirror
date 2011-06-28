@@ -19,6 +19,8 @@ int main (void) {
    struct grid src_grid, tgt_grid;
    double src_offset[2] = {0,0}, tgt_offset[2] = {0.5,0.5};
 
+   struct interpolation interpolation_copy;
+
    unsigned i, j;
 
    gen_grid_2x2 (&src_grid, src_offset);
@@ -44,8 +46,15 @@ int main (void) {
                           *(struct const_dep_list *)&tgt_src_relation,
                           AVERAGE);
 
-      do_interpolation (interpolation, src_points, tgt_points);
+      for (i = 0; i < 9; ++i) tgt_points[i] = -1;
 
+      do_interpolation (interpolation, src_points, tgt_points);
+      test_interpolation_2x2_avg_a(tgt_points);
+
+      for (i = 0; i < 9; ++i) tgt_points[i] = -1;
+
+      copy_interpolation(interpolation, &interpolation_copy);
+      do_interpolation (interpolation_copy, src_points, tgt_points);
       test_interpolation_2x2_avg_a(tgt_points);
    }
 
@@ -109,22 +118,32 @@ int main (void) {
                          *(struct const_dep_list *)&tgt_src_relation,
                          AVERAGE);
 
-      do_interpolation (avg_interpolation, src_points, tgt_points);
+      for (i = 0; i < 9; ++i) tgt_points[i] = -1;
 
+      do_interpolation (avg_interpolation, src_points, tgt_points);
+      test_interpolation_2x2_avg_b(tgt_points);
+
+      for (i = 0; i < 9; ++i) tgt_points[i] = -1;
+
+      copy_interpolation(avg_interpolation, &interpolation_copy);
+      do_interpolation (interpolation_copy, src_points, tgt_points);
       test_interpolation_2x2_avg_b(tgt_points);
 
       struct interpolation wavg_interpolation;
-      
-      for (i = 0; i < 9; ++i) {
-         tgt_points[i] = -1;
-      }
 
       init_interpolation(&wavg_interpolation, src_grid, tgt_grid, 
                          *(struct const_dep_list *)&tgt_src_relation,
                          WAVERAGE);
 
-      do_interpolation (wavg_interpolation, src_points, tgt_points);
+      for (i = 0; i < 9; ++i) tgt_points[i] = -1;
 
+      do_interpolation (wavg_interpolation, src_points, tgt_points);
+      test_interpolation_2x2_wavg_b(tgt_points);
+
+      for (i = 0; i < 9; ++i) tgt_points[i] = -1;
+
+      copy_interpolation(wavg_interpolation, &interpolation_copy);
+      do_interpolation (interpolation_copy, src_points, tgt_points);
       test_interpolation_2x2_wavg_b(tgt_points);
    }
 
