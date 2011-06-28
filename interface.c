@@ -4,6 +4,7 @@
 #include "interface.h"
 #include "component.h"
 #include "grid.h"
+#include "points.h"
 
 
      void cham_cdef_comp ( const char * comp_name,
@@ -63,13 +64,26 @@
 
        grid = unique_id_to_pointer(grid_id);
 
+       unsigned point_array_size[2];
+
+       get_coordinate_array_sizes(*grid, location, point_array_size);
+
        double * user_x_points;
        double * user_y_points;
 
-       user_x_points = malloc(nbr_points[0] * sizeof (user_x_points[0]));
-       user_y_points = malloc(nbr_points[1] * sizeof (user_y_points[0]));
+       user_x_points = malloc(point_array_size[0] * sizeof (user_x_points[0]));
+       user_y_points = malloc(point_array_size[1] * sizeof (user_y_points[0]));
 
-       *point_id = add_points_to_grid(grid, user_x_points, user_y_points);
+       memcpy(user_x_points, x_points, point_array_size[0] * sizeof(user_x_points[0]));
+       memcpy(user_y_points, y_points, point_array_size[1] * sizeof(user_y_points[0]));
+
+       struct points * points;
+
+       points = malloc(1 * sizeof(points[0]));
+
+       init_points(points, grid, location, user_x_points, user_y_points);
+
+       *point_id = pointer_to_unique_id(points);
 
        return;
 }
@@ -87,13 +101,26 @@
 
        grid = unique_id_to_pointer(grid_id);
 
+       unsigned point_array_size[2];
+
+       get_coordinate_array_sizes(*grid, location, point_array_size);
+
        double * user_x_points;
        double * user_y_points;
 
-       user_x_points = malloc(nbr_points * sizeof (user_x_points[0]));
-       user_y_points = malloc(nbr_points * sizeof (user_y_points[0]));
+       user_x_points = malloc(point_array_size[0] * sizeof (user_x_points[0]));
+       user_y_points = malloc(point_array_size[1] * sizeof (user_y_points[0]));
 
-       *point_id = add_points_to_grid(grid, user_x_points, user_y_points);
+       memcpy(user_x_points, x_points, point_array_size[0] * sizeof(user_x_points[0]));
+       memcpy(user_y_points, y_points, point_array_size[1] * sizeof(user_y_points[0]));
+
+       struct points * points;
+
+       points = malloc(1 * sizeof(points[0]));
+
+       init_points(points, grid, location, user_x_points, user_y_points);
+
+       *point_id = pointer_to_unique_id(points);
 
        return;
 }

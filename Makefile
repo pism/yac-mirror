@@ -33,11 +33,11 @@ PSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
 BSPERFTEST_OBJ  = bucket_search.o bisection_search.o grid.o utils.o \
                   find_overlapping_cells.o check_overlap.o test_perf_bucket_search.o
 DEFGRIDTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_grid.o utils.o grid.o\
-                  component.o
+                  component.o points.o
 DEFELEMTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_elements.o utils.o \
-                  grid.o component.o
+                  grid.o component.o points.o
 DEFPOINTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_points.o utils.o grid.o \
-                  component.o
+                  component.o points.o
 PCTEST_OBJ      = grid.o utils.o test_polecover.o
 FOCTEST_OBJ     = find_overlapping_cells.o utils.o grid.o check_overlap.o \
                   test_find_overlap.o

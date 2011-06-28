@@ -50,6 +50,8 @@ program test_def_points
   ! add dummy element data
   nbr_vertices_per_cell(:) = 4
 
+  ! MoHa: this is no valid grid data, therefore it is not guaranteed that
+  !       everything works fine...
   do i = 1, nbr_vertices
       x_vertices(i) = 170.0
       y_vertices(i) = -80.0
@@ -69,7 +71,7 @@ program test_def_points
 
   call start_test("def_points")
 
-     location = 0
+     location = 0 ! one point per cell (see definition of enum location in points.h)
 
      do i = 1, nbr_points
          x_points(i) = 170.0 + float(i)

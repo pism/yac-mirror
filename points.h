@@ -2,9 +2,9 @@
 
 enum location {
 
-   CELL,
-   EDGE,
-   CORNER,
+   CELL =   0,
+   CORNER = 1,
+   EDGE =   2,
 };
 
 struct points {
