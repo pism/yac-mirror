@@ -71,3 +71,19 @@ void get_coordinate_array_sizes (struct grid grid, enum location location, unsig
          exit(-1);
    };
 }
+
+unsigned get_data_size(struct points points) {
+
+   switch (points.location) {
+
+      case (CELL):
+         return get_num_grid_cells(*(points.base_grid));
+      case (CORNER):
+         return get_num_grid_corners(*(points.base_grid));
+      case (EDGE):
+         return get_num_grid_edges(points.base_grid);
+      default:
+         //TODO: proper error handling
+         exit(-1);
+   };
+}

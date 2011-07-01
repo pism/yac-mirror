@@ -33,6 +33,8 @@ int main (void) {
       if (coordinate_array_sizes[0] != ref_coordinate_array_sizes[0] ||
           coordinate_array_sizes[1] != ref_coordinate_array_sizes[1])
          puts("error in get_coordinate_array_sizes");
+      if (get_data_size(points) != 9)
+         puts("error in get_data_size");
    }
 
    { // testing points that are defined in the cells of the base grid
@@ -63,6 +65,8 @@ int main (void) {
       if (coordinate_array_sizes[0] != ref_coordinate_array_sizes[0] ||
           coordinate_array_sizes[1] != ref_coordinate_array_sizes[1])
          puts("error in get_coordinate_array_sizes");
+      if (get_data_size(points) != 4)
+         puts("error in get_data_size");
    }
 
    return EXIT_SUCCESS;

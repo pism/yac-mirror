@@ -29,4 +29,6 @@ struct grid * get_base_grid(struct points * points);
 
 void get_coordinate_array_sizes (struct grid grid, enum location location, unsigned * sizes);
 
+unsigned get_data_size(struct points points);
+
 #endif // POINTS_H
