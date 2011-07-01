@@ -13,6 +13,7 @@ void gen_grid_2x2 (struct grid * grid, double offset[2]);
 void test_interpolation_2x2_avg_a (double * result);
 void test_interpolation_2x2_avg_b (double * result);
 void test_interpolation_2x2_wavg_b (double * result);
+int callback_function(void * user_data, double * dummy1, double * dummy2);
 
 int main (void) {
 
@@ -147,6 +148,39 @@ int main (void) {
       test_interpolation_2x2_wavg_b(tgt_points);
    }
 
+   { // tests the callback funtionallity
+      unsigned tgt_to_src_corner[18] = {0,8,1,7,2,6,3,5,4,4,5,3,6,2,7,1,8,0};
+      unsigned num_src_per_tgt[9] = {2,2,2,2,2,2,2,2,2};
+      struct dep_list tgt_src_relation;
+
+      struct interpolation interpolation;
+
+      double src_points[9] = {0,1,2,3,4,5,6,7,8};
+      double tgt_points[9];
+
+      { // setting up some required data
+
+         init_dep_list(&tgt_src_relation);
+         set_dependencies(&tgt_src_relation, 9, num_src_per_tgt, tgt_to_src_corner);
+      }
+
+      init_interpolation (&interpolation, src_grid, tgt_grid,
+                          *(struct const_dep_list *)&tgt_src_relation,
+                          AVERAGE);
+
+      int callback_test;
+
+      register_interpolation_adjustment(&interpolation, callback_function,
+                                        &callback_test);
+
+      callback_test = 0;
+
+      do_interpolation (interpolation, src_points, tgt_points);
+
+      if (callback_test != 1)
+         puts("error in do_interpolation (callback function was not called)");
+   }
+
    return (EXIT_SUCCESS);
 }
 
@@ -203,4 +237,11 @@ void test_interpolation_2x2_wavg_b (double * result) {
       if (fabs(result[i] - ref[i]) > e)
          puts("error in do_interpolation (result)");
    }
+}
+
+int callback_function(void * user_data, double * dummy1, double * dummy2) {
+
+   (*(int*)user_data)++;
+
+   return 0;
 }

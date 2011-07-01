@@ -10,6 +10,9 @@ void init_interpolation (struct interpolation * interpolation,
                          struct const_dep_list deps,
                          enum interpolation_type type) {
 
+   interpolation->callback = NULL;
+   interpolation->callback_user_data = NULL;
+
    switch (type) {
 
       case (AVERAGE) :
@@ -39,6 +42,9 @@ void copy_interpolation (struct interpolation source, struct interpolation * des
    destination->weights = malloc(num_weights * sizeof(destination->weights[0]));
 
    memcpy(destination->weights, source.weights, num_weights * sizeof(destination->weights[0]));
+
+   destination->callback = source.callback;
+   destination->callback_user_data = source.callback_user_data;
 }
 
 void do_interpolation (struct interpolation interpolation,
@@ -86,5 +92,32 @@ void do_interpolation (struct interpolation interpolation,
       default:
          //TODO: requires error handling
          break;
+   };
+
+   // if a callback function is registered
+   if (interpolation.callback != NULL) {
+
+      int ret = interpolation.callback(interpolation.callback_user_data,
+                                       src_data_points, tgt_data_points);
+
+      if (ret) {
+
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
+      }
    }
+}
+
+void register_interpolation_adjustment(struct interpolation * interpolation, 
+                                       interpolation_callback callback,
+                                       void * user_data) {
+
+   if (interpolation->callback != NULL) {
+
+      // TODO: requires proper error handling
+      // (currently only one callback function supported
+      exit(EXIT_FAILURE);
+   }
+   interpolation->callback = callback;
+   interpolation->callback_user_data = user_data;
 }
