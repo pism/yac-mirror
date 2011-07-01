@@ -44,6 +44,9 @@ FOCTEST_OBJ     = find_overlapping_cells.o utils.o grid.o check_overlap.o \
 DPTEST_OBJ      = utils.o test_dep_list.o
 GRTEST_OBJ      = grid.o utils.o test_grid.o
 POTEST_OBJ      = grid.o utils.o points.o test_points.o
+MATEST_OBJ      = utils.o grid.o points.o mask.o interpolation.o avg_interpolation.o \
+                  wavg_interpolation.o bucket_search.o bisection_search.o \
+                  find_overlapping_cells.o check_overlap.o test_mask.o
 GXGTEST_OBJ     = new_check_overlap.o test_gcxgc.o
 GXLTEST_OBJ     = new_check_overlap.o test_gcxlatc.o
 PICTEST_OBJ     = check_overlap.o test_point_in_cell.o
@@ -113,6 +116,9 @@ test_grid.x: $(GRTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_points.x: $(POTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
+test_mask.x: $(MATEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_gcxgc.x: $(GXGTEST_OBJ)

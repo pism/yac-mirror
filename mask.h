@@ -1,0 +1,49 @@
+#include "utils.h"
+#include "grid.h"
+#include "points.h"
+#include "interpolation.h"
+
+enum mask_handling {
+
+   NOVALUE, // target points for which at least one source point is masked get
+            // the undef value, which is set by set_undef_value (default is DBL_MAX)
+   NEARNEIGH, // target points for which at least one source point is masked get
+              // the value of the nearest non mask point
+   TNEARNEIGH, // target points for which at least one source point is masked get
+               // the weightened average of the remaining non mask source points, if
+               // all associated source points are masked it gets the undef value,
+               // which is set by set_undef_value (default is DBL_MAX)
+};
+
+enum mask_type {
+   SOURCE,
+   TARGET
+};
+
+struct mask {
+
+   enum location location;
+
+   unsigned * mask;    // array that contains entry for each data point on the grid
+                       // (!= 0 => points is masked)
+
+   struct grid * base_grid;
+
+   enum mask_type type;
+
+   double undef_value;
+};
+
+// different versions for initialising a mask
+
+void init_mask (struct mask * mask, enum mask_type type, struct grid * grid,
+                enum location location, unsigned * points);
+      // initialises mask data structur
+      // points contains an entry for every point o the grid
+      // points[n] != 0 => point n is masked
+
+// adjust the interpolation results in "interpolation" according to the provided mask data
+void apply_mask(struct mask mask, enum mask_handling handling, struct points src_points,
+                struct points tgt_points, struct interpolation * interpolation);
+
+void set_undef_value(struct mask * mask, double undef);
