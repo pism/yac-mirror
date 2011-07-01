@@ -192,3 +192,88 @@ void * unique_id_to_pointer(unsigned id) {
    else
       return NULL;
 }
+
+void remove_dependencies_of_elements(struct dep_list * dep, unsigned * element_indices,
+                                     unsigned num_elements) {
+
+   unsigned i, j;
+
+   unsigned * old_prescan;
+
+   old_prescan = dep->prescan;
+   dep->prescan = NULL;
+
+   for (i = 0; i < num_elements; ++ i) {
+
+      dep->num_deps_per_element[element_indices[i]] = 0;
+   }
+
+   generate_prescan(dep);
+
+   unsigned * curr_dep;
+
+   curr_dep = dep->dependencies;
+
+   for (i = 0; i < dep->num_elements; ++i) {
+
+      for (j = 0; j < dep->num_deps_per_element[i]; ++j) {
+
+         *curr_dep = dep->dependencies[old_prescan[i]+j];
+         ++curr_dep;
+      }
+   }
+
+   dep->dependencies = realloc(dep->dependencies, get_total_num_dependencies(*dep) *
+                               sizeof(dep->dependencies[0]));
+
+   free(old_prescan);
+}
+
+void remove_dependencies_of_indices(struct dep_list * dep, unsigned * indices,
+                                     unsigned num_indices) {
+
+   unsigned i, j, k, l;
+   unsigned num_total_deps;
+   unsigned curr_num_deps_per_element;
+
+   num_total_deps = get_total_num_dependencies(*dep);
+
+   for (i = 0; i < num_indices; ++i) {
+      if (indices[i] == (unsigned)-1)
+         continue;
+
+      l = 0;
+
+      for (j = 0; j < dep->num_elements; ++j) {
+         curr_num_deps_per_element = dep->num_deps_per_element[j];
+         for (k = 0; k < curr_num_deps_per_element; ++k, ++l) {
+
+            if (dep->dependencies[l] == indices[i]) {
+
+               dep->num_deps_per_element[j]--;
+               dep->dependencies[l] = (unsigned)-1;
+            }
+         }
+      }
+   }
+
+   unsigned * curr_dep;
+
+   curr_dep = dep->dependencies;
+
+   for (i = 0; i < num_total_deps; ++i) {
+
+      if (dep->dependencies[i] != (unsigned)-1) {
+
+         *curr_dep = dep->dependencies[i];
+         ++curr_dep;
+      }
+   }
+
+   free (dep->prescan);
+   dep->prescan = NULL;
+   generate_prescan(dep);
+
+   dep->dependencies = realloc(dep->dependencies, get_total_num_dependencies(*dep) *
+                               sizeof(dep->dependencies[0]));
+}

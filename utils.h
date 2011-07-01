@@ -35,6 +35,10 @@ void generate_prescan (struct dep_list * list); // generates prescan if
                                                 // are available
 void invert_dep_list(struct const_dep_list dep, struct dep_list * inv_dep); // generates an inverted
                                                                             // dependency list
+void remove_dependencies_of_elements(struct dep_list * dep, unsigned * element_indices,
+                                     unsigned num_elements);
+void remove_dependencies_of_indices(struct dep_list * dep, unsigned * indices,
+                                     unsigned num_indices);
 void copy_dep_list(struct const_dep_list src, struct dep_list * tgt);
 void free_dep_list(struct dep_list * list);
 

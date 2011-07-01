@@ -79,5 +79,57 @@ int main (void) {
       }
    }
 
+   { // test remove_dependencies_of_elements
+      struct dep_list temp_list;
+      unsigned element_to_remove = 2;
+
+      init_dep_list(&temp_list);
+      copy_dep_list(*(struct const_dep_list*)&list, &temp_list);
+
+      remove_dependencies_of_elements(&temp_list, &element_to_remove, 1);
+
+      unsigned ref_num_deps_per_element[4] = {1,2,0,4};
+      unsigned ref_dependencies[7] = {0, 0,1, 0,1,2,3};
+
+      if (temp_list.num_elements != 4)
+         puts("wrong num_elements after removing element");
+
+      for (i = 0; i < 4; ++i)
+         if (temp_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
+            puts("wrong num_deps_per_element after removing element");
+
+      for (i = 0; i < 7; ++i)
+         if (temp_list.dependencies[i] != ref_dependencies[i])
+            puts("wrong dependencies after removing element");
+
+      free_dep_list(&temp_list);
+   }
+
+   { // test remove_dependencies_of_elements
+      struct dep_list temp_list;
+      unsigned index_to_remove = 0;
+
+      init_dep_list(&temp_list);
+      copy_dep_list(*(struct const_dep_list*)&list, &temp_list);
+
+      remove_dependencies_of_indices(&temp_list, &index_to_remove, 1);
+
+      unsigned ref_num_deps_per_element[4] = {0,1,1,3};
+      unsigned ref_dependencies[5] = {1, 2, 1,2,3};
+
+      if (temp_list.num_elements != 4)
+         puts("wrong num_elements after removing element");
+
+      for (i = 0; i < 4; ++i)
+         if (temp_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
+            puts("wrong num_deps_per_element after removing element");
+
+      for (i = 0; i < 5; ++i)
+         if (temp_list.dependencies[i] != ref_dependencies[i])
+            puts("wrong dependencies after removing element");
+
+      free_dep_list(&temp_list);
+   }
+
    return (EXIT_SUCCESS);
 }
