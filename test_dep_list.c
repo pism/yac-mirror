@@ -105,7 +105,7 @@ int main (void) {
       free_dep_list(&temp_list);
    }
 
-   { // test remove_dependencies_of_elements
+   { // test remove_dependencies_of_indices
       struct dep_list temp_list;
       unsigned index_to_remove = 0;
 
@@ -118,15 +118,15 @@ int main (void) {
       unsigned ref_dependencies[5] = {1, 2, 1,2,3};
 
       if (temp_list.num_elements != 4)
-         puts("wrong num_elements after removing element");
+         puts("wrong num_elements after removing indices");
 
       for (i = 0; i < 4; ++i)
          if (temp_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
-            puts("wrong num_deps_per_element after removing element");
+            puts("wrong num_deps_per_element after removing indices");
 
       for (i = 0; i < 5; ++i)
          if (temp_list.dependencies[i] != ref_dependencies[i])
-            puts("wrong dependencies after removing element");
+            puts("wrong dependencies after removing indices");
 
       free_dep_list(&temp_list);
    }

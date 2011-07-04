@@ -123,6 +123,11 @@ unsigned get_dependency_index(struct dep_list list, unsigned index, unsigned ele
    return -1;
 }
 
+unsigned get_dependency_offset(struct dep_list list, unsigned index) {
+
+   return list.prescan[index];
+}
+
 void get_dependency(struct dep_list list, unsigned dep_index, unsigned * index,
                     unsigned * element) {
 
@@ -131,6 +136,7 @@ void get_dependency(struct dep_list list, unsigned dep_index, unsigned * index,
    if (dep_index >= get_total_num_dependencies(list)) {
       *index = -1;
       *element = -1;
+      return;
    }
    
    for (i = 1; i < list.num_elements; ++i) {

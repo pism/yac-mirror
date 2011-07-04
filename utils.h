@@ -28,6 +28,7 @@ void set_dependencies (struct dep_list * list, unsigned num_elements,
 unsigned const * get_dependencies_of_element (struct const_dep_list list, unsigned index);
 unsigned get_total_num_dependencies(struct dep_list list);
 unsigned get_dependency_index(struct dep_list list, unsigned index, unsigned element);
+unsigned get_dependency_offset(struct dep_list list, unsigned index);
 void get_dependency(struct dep_list list, unsigned dep_index,
                     unsigned * index, unsigned * element);
 void generate_prescan (struct dep_list * list); // generates prescan if
