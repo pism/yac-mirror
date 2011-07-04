@@ -5,8 +5,10 @@
 
 enum mask_handling {
 
-   NOVALUE, // target points for which at least one source point is masked get
-            // the undef value, which is set by set_undef_value (default is DBL_MAX)
+   NOVALUE, // target points for which at least one source point is masked keep
+            // their initial value
+   UNDEF, // target points for which at least one source point is masked get
+          // the undef value, which is set by set_undef_value (default is DBL_MAX)
    NEARNEIGH, // target points for which at least one source point is masked get
               // the value of the nearest non mask point
    TNEARNEIGH, // target points for which at least one source point is masked get

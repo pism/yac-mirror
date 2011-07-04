@@ -94,7 +94,7 @@ int main (void) {
 
       set_undef_value(&mask, 1337);
 
-      apply_mask(mask, NOVALUE, src_points, tgt_points, &interpolation);
+      apply_mask(mask, UNDEF, src_points, tgt_points, &interpolation);
 
       do_interpolation(interpolation, src_points_data, tgt_points_data);
 
