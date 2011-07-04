@@ -20,8 +20,8 @@ struct interpolation {
                                // that are to be used for its interpolation
    double * weights;
 
-   interpolation_callback callback;
-   void * callback_user_data;
+   interpolation_callback * callback;
+   void ** callback_user_data;
 };
 
 // generates interpolation weights

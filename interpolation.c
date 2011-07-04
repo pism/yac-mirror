@@ -45,6 +45,7 @@ void copy_interpolation (struct interpolation source, struct interpolation * des
 
    memcpy(destination->weights, source.weights, num_weights * sizeof(destination->weights[0]));
 
+   //TODO: deep copy
    destination->callback = source.callback;
    destination->callback_user_data = source.callback_user_data;
 }
@@ -99,13 +100,24 @@ void do_interpolation (struct interpolation interpolation,
    // if a callback function is registered
    if (interpolation.callback != NULL) {
 
-      int ret = interpolation.callback(interpolation.callback_user_data,
-                                       src_data_points, tgt_data_points);
+      interpolation_callback * curr_callback;
+      void ** curr_callback_user_data;
 
-      if (ret) {
+      curr_callback = interpolation.callback;
+      curr_callback_user_data = interpolation.callback_user_data;
 
-         // TODO: requires proper error handling
-         exit(EXIT_FAILURE);
+      while (*curr_callback != NULL) {
+
+         int ret = (*curr_callback)(*curr_callback_user_data,
+                                    src_data_points, tgt_data_points);
+
+         ++curr_callback, ++curr_callback_user_data;
+
+         if (ret) {
+
+            // TODO: requires proper error handling
+            exit(EXIT_FAILURE);
+         }
       }
    }
 }
@@ -114,14 +126,21 @@ void register_interpolation_adjustment(struct interpolation * interpolation,
                                        interpolation_callback callback,
                                        void * user_data) {
 
-   if (interpolation->callback != NULL) {
+   unsigned num_callbacks;
 
-      // TODO: requires proper error handling
-      // (currently only one callback function supported
-      exit(EXIT_FAILURE);
-   }
-   interpolation->callback = callback;
-   interpolation->callback_user_data = user_data;
+   num_callbacks = 0;
+   if (interpolation->callback != NULL)
+      while (interpolation->callback[num_callbacks] != NULL) ++num_callbacks;
+
+   interpolation->callback = realloc (interpolation->callback,
+      (num_callbacks+2) * sizeof (interpolation->callback[0]));
+   interpolation->callback_user_data = realloc (interpolation->callback_user_data,
+      (num_callbacks+2) * sizeof (interpolation->callback_user_data[0]));
+
+   interpolation->callback[num_callbacks] = callback;
+   interpolation->callback_user_data[num_callbacks] = user_data;
+   interpolation->callback[num_callbacks+1] = NULL;
+   interpolation->callback_user_data[num_callbacks+1] = NULL;
 }
 
 void clear_target_points(struct interpolation * interpolation,
