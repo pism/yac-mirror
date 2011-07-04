@@ -42,4 +42,7 @@ void register_interpolation_adjustment(struct interpolation * interpolation,
                                        interpolation_callback callback,
                                        void * user_data);
 
+void clear_target_points(struct interpolation * interpolation,
+                         unsigned * target_point_indices, unsigned num_target_points);
+
 #endif // INTERPOLATION_H

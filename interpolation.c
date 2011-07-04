@@ -1,5 +1,7 @@
 #include <stdlib.h>
 #include <string.h>
+#include <float.h>
+
 #include "interpolation.h"
 #include "avg_interpolation.h"
 #include "wavg_interpolation.h"
@@ -120,4 +122,46 @@ void register_interpolation_adjustment(struct interpolation * interpolation,
    }
    interpolation->callback = callback;
    interpolation->callback_user_data = user_data;
+}
+
+void clear_target_points(struct interpolation * interpolation,
+                         unsigned * target_point_indices, unsigned num_target_points) {
+
+   unsigned i, j, offset;
+   unsigned curr_target_point;
+   unsigned num_deps_to_remove;
+
+   num_deps_to_remove = 0;
+
+   // adjust the weights
+   for (i = 0; i < num_target_points; ++i) {
+
+      curr_target_point = target_point_indices[i];
+      offset = get_dependency_offset(interpolation->tgt_to_src, curr_target_point);
+
+      num_deps_to_remove += interpolation->tgt_to_src.num_deps_per_element[curr_target_point];
+
+      for (j = 0; j < interpolation->tgt_to_src.num_deps_per_element[curr_target_point]; ++j) {
+
+         interpolation->weights[offset + j] = DBL_MAX;
+      }
+   }
+
+   double * new_weights;
+
+   new_weights = malloc ((get_total_num_dependencies(interpolation->tgt_to_src) -
+                         num_deps_to_remove) * sizeof (new_weights[0]));
+
+   for (i = 0, j = 0; i < get_total_num_dependencies(interpolation->tgt_to_src); ++i) {
+
+      if (interpolation->weights[i] != DBL_MAX)
+         new_weights[j++] = interpolation->weights[i];
+   }
+
+   free(interpolation->weights);
+   interpolation->weights = new_weights;
+
+   // adjust the dependency list
+   remove_dependencies_of_elements(&(interpolation->tgt_to_src),
+                                   target_point_indices, num_target_points);
 }
