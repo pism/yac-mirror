@@ -14,6 +14,7 @@ void test_interpolation_2x2_avg_a (double * result);
 void test_interpolation_2x2_avg_b (double * result);
 void test_interpolation_2x2_wavg_b (double * result);
 void test_interpolation_3x3_clear_tgt (double * result);
+void test_interpolation_3x3_clear_src (double * result);
 int callback_function(void * user_data, double * dummy1, double * dummy2);
 
 int main (void) {
@@ -211,6 +212,35 @@ int main (void) {
       test_interpolation_3x3_clear_tgt(tgt_points);
    }
 
+   { // tests routine clear_target_points
+      unsigned tgt_to_src_corner[18] = {0,8,1,7,2,6,3,5,4,4,5,3,6,2,7,1,8,0};
+      unsigned num_src_per_tgt[9] = {2,2,2,2,2,2,2,2,2};
+      struct dep_list tgt_src_relation;
+
+      struct interpolation interpolation;
+
+      double src_points[9] = {0,1,2,3,4,5,6,7,8};
+      double tgt_points[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
+
+      { // setting up some required data
+
+         init_dep_list(&tgt_src_relation);
+         set_dependencies(&tgt_src_relation, 9, num_src_per_tgt, tgt_to_src_corner);
+      }
+
+      init_interpolation (&interpolation, src_grid, tgt_grid,
+                          *(struct const_dep_list *)&tgt_src_relation,
+                          AVERAGE);
+
+      unsigned src_points_to_clear[3] = {0,1,2};
+
+      clear_source_points (&interpolation, src_points_to_clear, 3);
+
+      do_interpolation (interpolation, src_points, tgt_points);
+
+      test_interpolation_3x3_clear_src(tgt_points);
+   }
+
    return (EXIT_SUCCESS);
 }
 
@@ -277,7 +307,19 @@ void test_interpolation_3x3_clear_tgt (double * result) {
    for (i = 0; i < 9; ++i) {
 
       if (result[i] != ref[i])
-         puts("error in do_interpolation (result)");
+         puts("error in clear_target_points (result)");
+   }
+}
+
+void test_interpolation_3x3_clear_src (double * result) {
+
+   unsigned i;
+   double ref[9] = {4,3.5,3,4,4,4,3,3.5,4};
+
+   for (i = 0; i < 9; ++i) {
+
+      if (result[i] != ref[i])
+         puts("error in clear_source_points (result)");
    }
 }
 

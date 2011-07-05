@@ -155,6 +155,8 @@ void clear_target_points(struct interpolation * interpolation,
    // adjust the weights
    for (i = 0; i < num_target_points; ++i) {
 
+      if (target_point_indices[i] == (unsigned)-1) continue;
+
       curr_target_point = target_point_indices[i];
       offset = get_dependency_offset(interpolation->tgt_to_src, curr_target_point);
 
@@ -183,4 +185,57 @@ void clear_target_points(struct interpolation * interpolation,
    // adjust the dependency list
    remove_dependencies_of_elements(&(interpolation->tgt_to_src),
                                    target_point_indices, num_target_points);
+}
+
+void clear_source_points(struct interpolation * interpolation,
+                         unsigned * source_point_indices, unsigned num_source_points) {
+
+   unsigned i, j, k;
+
+   unsigned const * curr_src_points;
+   unsigned num_curr_src_points;
+   unsigned offset;
+   unsigned num_deps_to_remove;
+
+   num_deps_to_remove = 0;
+
+   // adjust the weights
+   for (i = 0; i < num_source_points; ++i) {
+
+      if (source_point_indices[i] == (unsigned)-1) continue;
+
+      for (j = 0; j < interpolation->tgt_to_src.num_elements; ++j) {
+
+         curr_src_points = get_dependencies_of_element(*(struct const_dep_list*)&(interpolation->tgt_to_src), j);
+         num_curr_src_points = interpolation->tgt_to_src.num_deps_per_element[j];
+         offset = get_dependency_offset(interpolation->tgt_to_src, j);
+
+         for (k = 0; k < num_curr_src_points; ++k) {
+
+            if (curr_src_points[k] == source_point_indices[i]) {
+
+               interpolation->weights[offset + k] = DBL_MAX;
+               num_deps_to_remove++;
+            }
+         }
+      }
+   }
+
+   double * new_weights;
+
+   new_weights = malloc ((get_total_num_dependencies(interpolation->tgt_to_src) -
+                         num_deps_to_remove) * sizeof (new_weights[0]));
+
+   for (i = 0, j = 0; i < get_total_num_dependencies(interpolation->tgt_to_src); ++i) {
+
+      if (interpolation->weights[i] != DBL_MAX)
+         new_weights[j++] = interpolation->weights[i];
+   }
+
+   free(interpolation->weights);
+   interpolation->weights = new_weights;
+
+   // adjust the dependency list
+   remove_dependencies_of_indices(&(interpolation->tgt_to_src), source_point_indices,
+                                  num_source_points);
 }
