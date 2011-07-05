@@ -45,9 +45,29 @@ void copy_interpolation (struct interpolation source, struct interpolation * des
 
    memcpy(destination->weights, source.weights, num_weights * sizeof(destination->weights[0]));
 
-   //TODO: deep copy
-   destination->callback = source.callback;
-   destination->callback_user_data = source.callback_user_data;
+   if (source.callback == NULL) {
+
+      destination->callback = source.callback;
+      destination->callback_user_data = source.callback_user_data;
+
+   } else {
+      unsigned num_callbacks;
+
+      num_callbacks = 0;
+
+      while (destination->callback[num_callbacks] != NULL) ++num_callbacks;
+
+      destination->callback = malloc ((num_callbacks+1) * sizeof (destination->callback[0]));
+      destination->callback_user_data = malloc ((num_callbacks+1) * sizeof (destination->callback_user_data[0]));
+
+      unsigned i;
+
+      for (i = 0; i <= num_callbacks; ++i) {
+
+         destination->callback[i] = source.callback[i];
+         destination->callback_user_data[i] = source.callback_user_data[i];
+      }
+   }
 }
 
 void do_interpolation (struct interpolation interpolation,
@@ -238,4 +258,16 @@ void clear_source_points(struct interpolation * interpolation,
    // adjust the dependency list
    remove_dependencies_of_indices(&(interpolation->tgt_to_src), source_point_indices,
                                   num_source_points);
+}
+
+void free_interpolation(struct interpolation * interpolation) {
+
+   free_dep_list(&(interpolation->tgt_to_src));
+   init_dep_list(&(interpolation->tgt_to_src));
+   free(interpolation->weights);
+   interpolation->weights = NULL;
+   free(interpolation->callback);
+   interpolation->callback = NULL;
+   free(interpolation->callback_user_data);
+   interpolation->callback_user_data = NULL;
 }

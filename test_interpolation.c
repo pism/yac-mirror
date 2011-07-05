@@ -59,6 +59,7 @@ int main (void) {
       copy_interpolation(interpolation, &interpolation_copy);
       do_interpolation (interpolation_copy, src_points, tgt_points);
       test_interpolation_2x2_avg_a(tgt_points);
+      free_interpolation(&interpolation_copy);
    }
 
    { // a test which uses the results of a point search (not all points are interpolated)
@@ -131,6 +132,7 @@ int main (void) {
       copy_interpolation(avg_interpolation, &interpolation_copy);
       do_interpolation (interpolation_copy, src_points, tgt_points);
       test_interpolation_2x2_avg_b(tgt_points);
+      free_interpolation(&interpolation_copy);
 
       struct interpolation wavg_interpolation;
 
@@ -148,6 +150,7 @@ int main (void) {
       copy_interpolation(wavg_interpolation, &interpolation_copy);
       do_interpolation (interpolation_copy, src_points, tgt_points);
       test_interpolation_2x2_wavg_b(tgt_points);
+      free_interpolation(&interpolation_copy);
    }
 
    { // tests the callback funtionallity

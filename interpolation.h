@@ -48,4 +48,6 @@ void clear_target_points(struct interpolation * interpolation,
 void clear_source_points(struct interpolation * interpolation,
                          unsigned * source_point_indices, unsigned num_source_points);
 
+void free_interpolation(struct interpolation * interpolation);
+
 #endif // INTERPOLATION_H

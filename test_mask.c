@@ -326,6 +326,8 @@ void test_mask_3x3_to_2x2 (struct interpolation interpolation,
    for (i = 0; i < 4; ++i)
       if (tgt_data[i] != ref_tgt_data[i])
          puts("error in interpolation result after applying mask");
+
+   free_interpolation(&interpolation_copy);
 }
 
 void test_masks_3x3_to_2x2 (struct interpolation interpolation,
@@ -365,4 +367,6 @@ void test_masks_3x3_to_2x2 (struct interpolation interpolation,
    for (i = 0; i < 4; ++i)
       if (tgt_data[i] != ref_tgt_data[i])
          puts("error in interpolation result after applying mask");
+
+   free_interpolation(&interpolation_copy);
 }
