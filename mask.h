@@ -5,6 +5,18 @@
 
 enum mask_handling {
 
+   PARTIAL_NO, // target points for which at least one but not all associated source
+               // points are masked get the value of the remaining none masked source
+               // points
+               // target points for which all associated source points are masked keep
+               // their initial value
+               // (this option works for target grids, but is in this case the same as
+               // NOVALUE)
+   PARTIAL_UN, // same as PARITIAL_NO but:
+               // target points for which all associated source points are masked get the
+               // undef value, which is set by set_undef_value (default is DBL_MAX)
+               // (this option works for target grids, but is in this case the same as
+               // UNDEF)
    NOVALUE, // target points for which at least one source point is masked keep
             // their initial value
    UNDEF, // target points for which at least one source point is masked get
