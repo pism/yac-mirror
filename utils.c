@@ -246,15 +246,16 @@ void remove_dependencies_of_indices(struct dep_list * dep, unsigned * indices,
 
    num_total_deps = get_total_num_dependencies(*dep);
 
-   for (i = 0; i < num_indices; ++i) {
-      if (indices[i] == (unsigned)-1)
-         continue;
+   l = 0;
 
-      l = 0;
+   for (j = 0; j < dep->num_elements; ++j) {
+      curr_num_deps_per_element = dep->num_deps_per_element[j];
+      for (k = 0; k < curr_num_deps_per_element; ++k, ++l) {
 
-      for (j = 0; j < dep->num_elements; ++j) {
-         curr_num_deps_per_element = dep->num_deps_per_element[j];
-         for (k = 0; k < curr_num_deps_per_element; ++k, ++l) {
+         for (i = 0; i < num_indices; ++i) {
+
+            if (indices[i] == (unsigned)-1)
+               continue;
 
             if (dep->dependencies[l] == indices[i]) {
 
