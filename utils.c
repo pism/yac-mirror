@@ -211,6 +211,8 @@ void remove_dependencies_of_elements(struct dep_list * dep, unsigned * element_i
 
    for (i = 0; i < num_elements; ++ i) {
 
+      if (element_indices[i] == (unsigned)-1) continue;
+
       dep->num_deps_per_element[element_indices[i]] = 0;
    }
 
