@@ -1381,3 +1381,31 @@ void generate_cell_grid(struct grid * grid, double * coordinates_x,
       break;
    };
 }
+
+void free_grid(struct grid * grid) {
+
+   if (grid->status == UNDECLARED)
+      return;
+
+   switch (grid->type) {
+      case REG2D:
+      case CURVE2D:
+      case UNDEFINED:
+         break;
+      case UNSTRUCT:
+      {
+         init_dep_list(&(grid->type_dep_data.unstruct.cell_to_vertex));
+               // this is provided by the user -> he needs to take care of it
+         free_dep_list(&(grid->type_dep_data.unstruct.corner_to_corner));
+         free_dep_list(&(grid->type_dep_data.unstruct.inv_corner_to_corner));
+         init_dep_list(&(grid->type_dep_data.unstruct.corner_to_corner));
+         init_dep_list(&(grid->type_dep_data.unstruct.inv_corner_to_corner));
+         grid->type_dep_data.unstruct.num_vertices = 0;
+         break;
+      }
+   }
+
+   free_dep_list(&(grid->cell_to_neigh));
+   grid->type = UNDEFINED;
+   grid->status = UNDECLARED;
+}

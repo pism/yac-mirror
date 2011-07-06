@@ -190,4 +190,6 @@ void generate_cell_grid(struct grid * grid, double * coordinates_x,
                                               // for every cell of the original grid, these
                                               // corners are ordered in the same order as the
                                               // cells of the original grid
+
+void free_grid(struct grid * grid);
 #endif // GRID_H
