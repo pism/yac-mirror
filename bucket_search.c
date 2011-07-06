@@ -17,6 +17,14 @@ unsigned get_new_search_handle() {
    return num_search_handles-1;
 }
 
+void free_search(unsigned search_id) {
+
+   free(search_structures[search_id].bucket_grid.cell_corners_x);
+   free(search_structures[search_id].bucket_grid.cell_corners_y);
+   free_grid(&(search_structures[search_id].bucket_grid));
+   free_dep_list(&(search_structures[search_id].bucket_to_cell));
+}
+
 void init_buckets(unsigned search_id, double grid_extent[2][2], unsigned num_cells) {
 
    double dx, dy;
@@ -375,6 +383,7 @@ void do_point_search (struct grid const grid_data, unsigned const search_id,
    // free memory
    //-------------
 
+   free_grid_cell(&src_cell);
    free(found_x); free(found_y); free(position_x); free(position_y);
 }
 
