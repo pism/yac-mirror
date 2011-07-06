@@ -155,18 +155,28 @@ void copy_dep_list(struct const_dep_list src, struct dep_list * tgt) {
    unsigned * num_deps_per_element;
    unsigned * dependencies;
 
-   num_total_deps = src.prescan[src.num_elements-1] +
-                    src.num_deps_per_element[src.num_elements-1];
+   if (src.num_elements == 0) {
 
-   num_deps_per_element = malloc (src.num_elements * sizeof (num_deps_per_element[0]));
-   dependencies = malloc (num_total_deps * sizeof (dependencies[0]));
+      tgt->num_elements = 0;
+      tgt->num_deps_per_element = NULL;
+      tgt->dependencies = NULL;
+      tgt->prescan = NULL;
 
-   memcpy(num_deps_per_element, src.num_deps_per_element,
-          src.num_elements * sizeof (num_deps_per_element[0]));
-   memcpy(dependencies, src.dependencies, 
-          num_total_deps * sizeof (dependencies[0]));
+   } else {
 
-   set_dependencies(tgt, src.num_elements, num_deps_per_element, dependencies);
+      num_total_deps = src.prescan[src.num_elements-1] +
+                       src.num_deps_per_element[src.num_elements-1];
+
+      num_deps_per_element = malloc (src.num_elements * sizeof (num_deps_per_element[0]));
+      dependencies = malloc (num_total_deps * sizeof (dependencies[0]));
+
+      memcpy(num_deps_per_element, src.num_deps_per_element,
+             src.num_elements * sizeof (num_deps_per_element[0]));
+      memcpy(dependencies, src.dependencies, 
+             num_total_deps * sizeof (dependencies[0]));
+
+      set_dependencies(tgt, src.num_elements, num_deps_per_element, dependencies);
+   }
 }
 
 void free_dep_list(struct dep_list * list) {
