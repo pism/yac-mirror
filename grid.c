@@ -11,7 +11,7 @@ void init_grid_cell(struct grid_cell * cell) {
    cell->num_corners = 0;
 }
 
-void copy_grid(struct grid source, struct grid * target) {
+void copy_grid(struct grid const source, struct grid * target) {
 
    *target = source;
 

@@ -165,7 +165,7 @@ struct const_dep_list get_cell_neigh_dep_list(struct grid * grid);
                                               // returns a cell to neighbours dependency
                                               // list
 
-void copy_grid(struct grid source, struct grid * target);
+void copy_grid(struct grid const source, struct grid * target);
 
 void free_grid_cell(struct grid_cell * cell); // frees the memory allocated within the
                                               // given cell
