@@ -13,6 +13,7 @@ void init_dep_list (struct dep_list * list) {
 void set_dependencies (struct dep_list * list, unsigned num_elements,
                        unsigned * num_deps_per_element, unsigned * dependencies) {
 
+   init_dep_list(list);
    list->num_elements         = num_elements;
    list->num_deps_per_element = num_deps_per_element;
    list->dependencies         = dependencies;
