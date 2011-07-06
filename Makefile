@@ -54,6 +54,9 @@ INTTEST_OBJ     = grid.o utils.o interpolation.o avg_interpolation.o bucket_sear
                   bisection_search.o grid.o utils.o find_overlapping_cells.o \
                   check_overlap.o wavg_interpolation.o test_interpolation.o
 
+USE_CASE_OBJ    = utils.o grid.o points.o mask.o interpolation.o avg_interpolation.o \
+                  wavg_interpolation.o bucket_search.o bisection_search.o \
+                  find_overlapping_cells.o check_overlap.o use_case.o
 # general rules
 
 -include $(SRCS:%.c=%.P)
@@ -67,11 +70,14 @@ INTTEST_OBJ     = grid.o utils.o interpolation.o avg_interpolation.o bucket_sear
 
 # targets
 
-all: $(TESTS)
+all: $(TESTS) use_case.x
 
 tests:
 	make all
 	find . -name "test_*.x" -exec sh -c "echo \"---running test {}---\" && {}" \;
+
+use_case.x: $(USE_CASE_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_bisection.x: $(BITEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
