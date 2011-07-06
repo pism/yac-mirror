@@ -30,7 +30,7 @@ void do_point_search (struct grid const grid_data, unsigned const search_id,
 
 void free_search(unsigned search_id);
 
-void find_overlapping_cells (struct grid src_grid, struct grid tgt_grid,
+void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_grid,
                              struct const_dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep);
 
