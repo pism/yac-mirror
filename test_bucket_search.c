@@ -39,17 +39,17 @@ int main (void) {
    // test whether the search returned something in deps
    if (deps.num_elements == 0 || deps.num_deps_per_element == NULL || 
        deps.dependencies == NULL)
-      puts("do_search returned no result\n");
+      fputs("do_search returned no result\n\n",stderr);
 
    if (deps.num_elements != 4)
-      puts("wrong number of elements in deps");
+      fputs("wrong number of elements in deps\n",stderr);
 
    {
       unsigned ref_num_deps_per_element[4] = {4,2,2,1};
 
       for (i = 0; i < 4; ++i)
          if (deps.num_deps_per_element[i] != ref_num_deps_per_element[i])
-            puts("wrong number of matching cells in deps.num_deps_per_element[i]");
+            fputs("wrong number of matching cells in deps.num_deps_per_element[i]\n",stderr);
    }
    {
       unsigned ref_dependencies[4][4] = {{0,1,2,3}, {1,3,-1,-1},
@@ -70,7 +70,7 @@ int main (void) {
          }
 
          if (curr_num_deps != deps.num_deps_per_element[i])
-            puts("wrong dependencies in deps");
+            fputs("wrong dependencies in deps\n",stderr);
       }
    }
 

@@ -20,7 +20,7 @@ int main (void) {
       cell.num_corners = 4;
 
       if (!point_in_cell(point, cell))
-         printf("error in line %d\n", __LINE__);
+         fprintf(stderr,"error in line %d\n", __LINE__);
    }
 
    { // simple outside test
@@ -36,7 +36,7 @@ int main (void) {
       cell.num_corners = 4;
 
       if (point_in_cell(point, cell))
-         printf("error in line %d\n", __LINE__);
+         fprintf(stderr,"error in line %d\n", __LINE__);
    }
 
    { // test point on edge
@@ -52,7 +52,7 @@ int main (void) {
       cell.num_corners = 4;
 
       if (!point_in_cell(point, cell))
-         printf("error in line %d\n", __LINE__);
+         fprintf(stderr,"error in line %d\n", __LINE__);
    }
 
    { // test point on corner
@@ -68,7 +68,7 @@ int main (void) {
       cell.num_corners = 4;
 
       if (!point_in_cell(point, cell))
-         printf("error in line %d\n", __LINE__);
+         fprintf(stderr,"error in line %d\n", __LINE__);
    }
 
    return (EXIT_SUCCESS);

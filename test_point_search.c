@@ -40,7 +40,7 @@ int main (void) {
 
       for (i = 0; i < 9; ++i)
          if (deps[i] != ref_deps[i])
-            printf("wrong cell for corner %d\n", i);
+            fprintf(stderr,"wrong cell for corner %d\n", i);
    }
 
    return (EXIT_SUCCESS);

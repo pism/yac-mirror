@@ -42,11 +42,11 @@ int main (void) {
                           &src_to_tgt);
 
    if (src_to_tgt.num_elements != 4)
-      puts("wrong number of elements in src_to_tgt");
+      fputs("wrong number of elements in src_to_tgt\n",stderr);
 
    for (i = 0; i < 4; ++i)
       if (src_to_tgt.num_deps_per_element[i] != ref_num_overlap_per_cell[i])
-         puts("wrong number of overlaps per cell in src_to_tgt");
+         fputs("wrong number of overlaps per cell in src_to_tgt\n",stderr);
 
    for (i = 0; i < 4; ++i) {
 
@@ -60,7 +60,7 @@ int main (void) {
          }
       }
       if (num_matching_overlaps != ref_num_overlap_per_cell[i])
-         puts("wrong overlaps in src_to_tgt");
+         fputs("wrong overlaps in src_to_tgt\n",stderr);
    }
 
    return EXIT_SUCCESS;

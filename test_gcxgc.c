@@ -37,50 +37,50 @@ void test_results(struct point p,     struct point q,     int ret_val,
 
    if (ref_ret_value == -1) {
 
-      if (ret_val != -1) puts("error in return value (does not indicate identically great circles)");
+      if (ret_val != -1) fputs("error in return value (does not indicate identically great circles)\n",stderr);
 
       return;
    }
 
-   if (test_points(p, q)) puts("error p and q are identically");
+   if (test_points(p, q)) fputs("error p and q are identically\n",stderr);
 
    num_matching_points = 0;
    if (test_points(p, ref_p)) {
 
       ++num_matching_points;
       if ((ret_val & mask_p)                 != (ref_ret_value & mask_p)) {
-         puts("error in ret_val (a)");
+         fputs("error in ret_val (a)\n",stderr);
       }
    }
    if (test_points(q, ref_p)) {
 
       ++num_matching_points;
       if ((ret_val & mask_q) << shift_q_to_p != (ref_ret_value & mask_p)) {
-         puts("error in ret_val (b)");
+         fputs("error in ret_val (b)\n",stderr);
       }
    }
    if (test_points(p, ref_q)) {
 
       ++num_matching_points;
       if ((ret_val & mask_p) << shift_p_to_q != (ref_ret_value & mask_q)) {
-         puts("error in ret_val (c)");
+         fputs("error in ret_val (c)\n",stderr);
       }
    }
    if (test_points(q, ref_q)) {
 
       ++num_matching_points;
       if ((ret_val & mask_q)                 != (ref_ret_value & mask_q)) {
-         puts("error in ret_val (d)");
+         fputs("error in ret_val (d)\n",stderr);
       }
    }
 
    if (num_matching_points != 2) {
-      puts("p and/or q did not match");
+      fputs("p and/or q did not match\n",stderr);
       printf("ref points (%.2f, %.2f) (%.2f, %.2f)\n", ref_p.lon, ref_p.lat, ref_q.lon, ref_q.lat);
       printf("    points (%.2f, %.2f) (%.2f, %.2f)\n", p.lon, p.lat, q.lon, q.lat);
    }
 
-   if (ref_ret_value == 0 && ret_val != 0) puts("error in return value (e)");
+   if (ref_ret_value == 0 && ret_val != 0) fputs("error in return value (e)\n",stderr);
 }
 
 int main (void) {

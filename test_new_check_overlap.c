@@ -41,7 +41,7 @@ int main (void) {
    if (!new_check_overlap_cells(B,A)) ++err_count, printf("error in line %d\n", __LINE__);
 
    if (err_count)
-      printf("%d errors occurred.\n", err_count);
+      fprintf(stderr, "%d errors occurred.\n", err_count);
    else
       puts("No error occurred");
 

@@ -19,11 +19,15 @@ SRCS = $(shell find -name "*.c")
 TESTS = $(patsubst %.c,%.x,$(shell ls test_*.c 2> /dev/null))
 TESTS += $(patsubst %.f90,%.x,$(shell ls test_*.f90 2> /dev/null))
 TESTS += $(patsubst %.F90,%.x,$(shell ls test_*.F90 2> /dev/null))
+
+PERF = $(patsubst %.c,%.x,$(shell ls perf_*.c 2> /dev/null))
+PERF += $(patsubst %.f90,%.x,$(shell ls perf_*.f90 2> /dev/null))
+PERF += $(patsubst %.F90,%.x,$(shell ls perf_*.F90 2> /dev/null))
 # Objects
 UTILS_OBJ       = utils.o
 
 BITEST_OBJ      = bisection_search.o test_bisection.o
-BIPERFTEST_OBJ  = bisection_search.o test_perf_bisection.o
+BIPERFTEST_OBJ  = bisection_search.o perf_test_bisection.o
 OVTEST_OBJ      = check_overlap.o test_overlap.o
 NOVTEST_OBJ     = new_check_overlap.o test_new_check_overlap.o
 BSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
@@ -31,7 +35,7 @@ BSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
 PSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
                   find_overlapping_cells.o check_overlap.o test_point_search.o
 BSPERFTEST_OBJ  = bucket_search.o bisection_search.o grid.o utils.o \
-                  find_overlapping_cells.o check_overlap.o test_perf_bucket_search.o
+                  find_overlapping_cells.o check_overlap.o perf_test_bucket_search.o
 DEFGRIDTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_grid.o utils.o grid.o\
                   component.o points.o
 DEFELEMTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_elements.o utils.o \
@@ -70,11 +74,15 @@ USE_CASE_OBJ    = utils.o grid.o points.o mask.o interpolation.o avg_interpolati
 
 # targets
 
-all: $(TESTS) use_case.x
+all: $(TESTS) $(PERF) use_case.x
 
 tests:
 	make all
-	find . -name "test_*.x" -exec sh -c "echo \"---running test {}---\" && {}" \;
+	rm -f tests.log
+	find . -name "test_*.x" -exec bash -c "(echo \"running test {}\" && \
+                                           echo \"running test {}\" >> tests.log && {} >> tests.log) && \
+                                          echo -e \"  \E[34mOK\033[0m\" || \
+                                          echo -e \"  \E[31m\033[1mERROR\033[0m\"" \;
 
 use_case.x: $(USE_CASE_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
@@ -82,7 +90,7 @@ use_case.x: $(USE_CASE_OBJ)
 test_bisection.x: $(BITEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
-test_perf_bisection.x: $(BIPERFTEST_OBJ)
+perf_test_bisection.x: $(BIPERFTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_overlap.x: $(OVTEST_OBJ)
@@ -97,7 +105,7 @@ test_bucket_search.x: $(BSTEST_OBJ)
 test_point_search.x: $(PSTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
-test_perf_bucket_search.x: $(BSPERFTEST_OBJ)
+perf_test_bucket_search.x: $(BSPERFTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_def_grid.x: $(DEFGRIDTEST_OBJ)

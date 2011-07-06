@@ -31,8 +31,8 @@ contains
       if (utest_errorcount == 0) then
          print *, "all",utest_testcount, "test(s) succeeded"
       else
-         print *, utest_errorcount, " out of ", &
-                  utest_testcount, " test(s) failed"
+         write(0,*) utest_errorcount, " out of ", &
+                    utest_testcount, " test(s) failed"
       endif
    end subroutine stop_test
 
@@ -58,7 +58,7 @@ contains
          print *, "- test", utest_testcount, "succeeded"
       else
          utest_errorcount = utest_errorcount + 1
-         print *, "- test", utest_testcount, "failed (",file," :", line, ")"
+         write(0,*) "- test", utest_testcount, "failed (",file," :", line, ")"
       endif
 
    end subroutine test_v_r
@@ -74,7 +74,7 @@ contains
          print *, "- test", utest_testcount, "succeeded"
       else
          utest_errorcount = utest_errorcount + 1
-         print *, "- test", utest_testcount, "failed (",file," :", line, ")"
+         write(0,*) "- test", utest_testcount, "failed (",file," :", line, ")"
       endif
 
    end subroutine test_r

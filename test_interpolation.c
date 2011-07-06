@@ -183,7 +183,7 @@ int main (void) {
       do_interpolation (interpolation, src_points, tgt_points);
 
       if (callback_test != 1)
-         puts("error in do_interpolation (callback function was not called)");
+         fputs("error in do_interpolation (callback function was not called)\n",stderr);
    }
 
    { // tests routine clear_target_points
@@ -273,7 +273,7 @@ void test_interpolation_2x2_avg_a (double * result) {
    for (i = 0; i < 9; ++i) {
 
       if (result[i] != 4)
-         puts("error in do_interpolation (result)");
+         fputs("error in do_interpolation (result)\n",stderr);
    }
 }
 
@@ -285,7 +285,7 @@ void test_interpolation_2x2_avg_b (double * result) {
    for (i = 0; i < 9; ++i) {
 
       if (result[i] != ref[i])
-         puts("error in do_interpolation (result)");
+         fputs("error in do_interpolation (result)\n",stderr);
    }
 }
 
@@ -298,7 +298,7 @@ void test_interpolation_2x2_wavg_b (double * result) {
    for (i = 0; i < 9; ++i) {
 
       if (fabs(result[i] - ref[i]) > e)
-         puts("error in do_interpolation (result)");
+         fputs("error in do_interpolation (result)\n",stderr);
    }
 }
 
@@ -310,7 +310,7 @@ void test_interpolation_3x3_clear_tgt (double * result) {
    for (i = 0; i < 9; ++i) {
 
       if (result[i] != ref[i])
-         puts("error in clear_target_points (result)");
+         fputs("error in clear_target_points (result)\n",stderr);
    }
 }
 
@@ -322,7 +322,7 @@ void test_interpolation_3x3_clear_src (double * result) {
    for (i = 0; i < 9; ++i) {
 
       if (result[i] != ref[i])
-         puts("error in clear_source_points (result)");
+         fputs("error in clear_source_points (result)\n",stderr);
    }
 }
 

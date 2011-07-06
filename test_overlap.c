@@ -58,7 +58,7 @@ int main (void) {
    }
 
    if (err_count)
-      printf("%d errors occurred.\n", err_count);
+      fprintf(stderr, "%d errors occurred.\n", err_count);
    else
       puts("No error occurred");
 

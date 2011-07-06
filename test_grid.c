@@ -108,14 +108,14 @@ void test_grid_2x2 (struct grid * grid, char * grid_name) {
 
    printf("testing grid: %s\n", grid_name);
 
-   if (get_num_grid_corners(*grid) != 9) puts("error in get_num_grid_corners");
-   if (get_num_grid_cells(*grid) != 4) puts("error in get_num_grid_cells");
-   if (get_num_grid_edges(grid) != 12) puts("error in get_num_grid_edges");
+   if (get_num_grid_corners(*grid) != 9) fputs("error in get_num_grid_corners\n",stderr);
+   if (get_num_grid_cells(*grid) != 4) fputs("error in get_num_grid_cells\n",stderr);
+   if (get_num_grid_edges(grid) != 12) fputs("error in get_num_grid_edges\n",stderr);
 
    get_2d_grid_extent(*grid, grid_extent);
    for (i = 0; i < 4; ++i) {
       if (ref_grid_extent[i>>1][i&1] != grid_extent[i>>1][i&1])
-         puts("error in get_2d_grid_extent");
+         fputs("error in get_2d_grid_extent\n",stderr);
    }
    
    init_grid_cell(&cell);
@@ -128,7 +128,7 @@ void test_grid_2x2 (struct grid * grid, char * grid_name) {
       get_grid_cell(*grid, i, &cell);
 
       if (!test_grid_cell (ref_cell, cell))
-         puts("error in get_grid_cell");
+         fputs("error in get_grid_cell\n",stderr);
    }
 
    for (i = 0; i < 4; ++i) {
@@ -136,7 +136,7 @@ void test_grid_2x2 (struct grid * grid, char * grid_name) {
       cell_corner_indices = get_cell_corner_indices(*grid, i);
 
       if (!test_corner_indices(cell_corner_indices, ref_cell_corner_indices[i],4))
-         puts("error in get_cell_corner_indices");
+         fputs("error in get_cell_corner_indices\n",stderr);
    }
 
    num_matching_bnd_corners = 0;
@@ -144,7 +144,7 @@ void test_grid_2x2 (struct grid * grid, char * grid_name) {
    get_boundary_corners (grid, bnd_corners, &num_bnd_corners);
 
    if (num_bnd_corners != 8)
-      puts("error in get_boundary_corners (num_bnd_corners)");
+      fputs("error in get_boundary_corners (num_bnd_corners)\n",stderr);
 
    for (i = 0; i < 8; ++i) {
    
@@ -155,12 +155,12 @@ void test_grid_2x2 (struct grid * grid, char * grid_name) {
    }
 
    if (num_matching_bnd_corners != num_bnd_corners)
-      puts("error in get_boundary_corners (bnd_corners)");
+      fputs("error in get_boundary_corners (bnd_corners)\n",stderr);
 
    for (i = 0; i < 9; ++i) {
 
       if (get_num_corner_edges(grid, i) != ref_num_edges[i])
-         puts("error in get_num_corner_edges");
+         fputs("error in get_num_corner_edges\n",stderr);
 
       curr_edge_corners = get_corner_edges(grid, i);
 
@@ -175,7 +175,7 @@ void test_grid_2x2 (struct grid * grid, char * grid_name) {
       }
 
       if (matching_edges != ref_num_edges[i])
-         puts("error in get_corner_edges");
+         fputs("error in get_corner_edges\n",stderr);
    }
 
    free_grid_cell(&cell);
@@ -212,14 +212,14 @@ void test_grid_2x3 (struct grid * grid, char * grid_name) {
 
    printf("testing grid: %s\n", grid_name);
 
-   if (get_num_grid_corners(*grid) != 12) puts("error in get_num_grid_corners");
-   if (get_num_grid_cells(*grid) != 6) puts("error in get_num_grid_cells");
-   if (get_num_grid_edges(grid) != 17) puts("error in get_num_grid_edges");
+   if (get_num_grid_corners(*grid) != 12) fputs("error in get_num_grid_corners\n",stderr);
+   if (get_num_grid_cells(*grid) != 6) fputs("error in get_num_grid_cells\n",stderr);
+   if (get_num_grid_edges(grid) != 17) fputs("error in get_num_grid_edges\n",stderr);
 
    get_2d_grid_extent(*grid, grid_extent);
    for (i = 0; i < 4; ++i) {
       if (ref_grid_extent[i>>1][i&1] != grid_extent[i>>1][i&1])
-         puts("error in get_2d_grid_extent");
+         fputs("error in get_2d_grid_extent\n",stderr);
    }
    
    init_grid_cell(&cell);
@@ -232,7 +232,7 @@ void test_grid_2x3 (struct grid * grid, char * grid_name) {
       get_grid_cell(*grid, i, &cell);
 
       if (!test_grid_cell (ref_cell, cell))
-         puts("error in get_grid_cell");
+         fputs("error in get_grid_cell\n",stderr);
    }
 
    for (i = 0; i < 6; ++i) {
@@ -240,7 +240,7 @@ void test_grid_2x3 (struct grid * grid, char * grid_name) {
       cell_corner_indices = get_cell_corner_indices(*grid, i);
    
       if (!test_corner_indices(cell_corner_indices, ref_cell_corner_indices[i],4))
-         puts("error in get_cell_corner_indices");
+         fputs("error in get_cell_corner_indices\n",stderr);
    }
 
    num_matching_bnd_corners = 0;
@@ -248,7 +248,7 @@ void test_grid_2x3 (struct grid * grid, char * grid_name) {
    get_boundary_corners (grid, bnd_corners, &num_bnd_corners);
 
    if (num_bnd_corners != 10)
-      puts("error in get_boundary_corners (num_bnd_corners)");
+      fputs("error in get_boundary_corners (num_bnd_corners)\n",stderr);
 
    for (i = 0; i < 10; ++i) {
    
@@ -259,12 +259,12 @@ void test_grid_2x3 (struct grid * grid, char * grid_name) {
    }
 
    if (num_matching_bnd_corners != num_bnd_corners)
-      puts("error in get_boundary_corners (bnd_corners)");
+      fputs("error in get_boundary_corners (bnd_corners)\n",stderr);
 
    for (i = 0; i < 11; ++i) {
 
       if (get_num_corner_edges(grid, i) != ref_num_edges[i])
-         puts("error in get_num_corner_edges");
+         fputs("error in get_num_corner_edges\n",stderr);
 
       curr_edge_corners = get_corner_edges(grid, i);
 
@@ -279,7 +279,7 @@ void test_grid_2x3 (struct grid * grid, char * grid_name) {
       }
 
       if (matching_edges != ref_num_edges[i])
-         puts("error in get_corner_edges");
+         fputs("error in get_corner_edges\n",stderr);
    }
 
    free_grid_cell(&cell);
@@ -316,15 +316,15 @@ void test_grid_cell_neigh_dep_3x3_0x0 (struct grid * grid, char * grid_name) {
    ref_num_deps = 40;
 
    if (get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
-      puts("error in get_total_num_dependencies");
+      fputs("error in get_total_num_dependencies\n",stderr);
 
    if (cell_neigh_dep.num_elements != 9)
-      puts("wrong number of elements in cell_neigh_dep");
+      fputs("wrong number of elements in cell_neigh_dep\n",stderr);
       
    for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
 
       if (cell_neigh_dep.num_deps_per_element[i] != num_neigh[i])
-         puts("wrong number neighbours in cell_neigh_dep.num_deps_per_element");
+         fputs("wrong number neighbours in cell_neigh_dep.num_deps_per_element\n",stderr);
    }
 
    for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
@@ -341,15 +341,15 @@ void test_grid_cell_neigh_dep_3x3_0x0 (struct grid * grid, char * grid_name) {
       }
       if (num_neigh[i] != num_matching_neighs) {
 
-         puts("wrong dependency in cell_neigh_dep.dependencies");
+         fputs("wrong dependency in cell_neigh_dep.dependencies\n",stderr);
          printf("cell index: %d\n", i);
-         puts("expected neighs :");
+         fputs("expected neighs :\n",stderr);
          for (j = 0; j < num_neigh[i]; ++j)
             printf("%d ", cell_neigh_dependencies[i][j]);
-         puts("\nneighs in cell_neigh_dep:");
+         fputs("\nneighs in cell_neigh_dep:\n",stderr);
          for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
             printf("%d ", curr_neighs[j]);
-         puts("\n");
+         fputs("\n\n",stderr);
       }
    }
 }
@@ -371,9 +371,9 @@ int main (void) {
       test_grid_2x2(&reg_grid, "regular 2d grid");
 
       if (get_size_cell_grid_x_coords(reg_grid) != 2)
-         puts("error in get_size_cell_grid_x_coords");
+         fputs("error in get_size_cell_grid_x_coords\n",stderr);
       if (get_size_cell_grid_y_coords(reg_grid) != 2)
-         puts("error in get_size_cell_grid_y_coords");
+         fputs("error in get_size_cell_grid_y_coords\n",stderr);
 
       init_undef_grid(&grid_copy);
       copy_grid(reg_grid,&grid_copy);
@@ -404,9 +404,9 @@ int main (void) {
       test_grid_2x2(&unstruct_grid, "unstructured grid");
 
       if (get_size_cell_grid_x_coords(unstruct_grid) != 4)
-         puts("error in get_size_cell_grid_x_coords");
+         fputs("error in get_size_cell_grid_x_coords\n",stderr);
       if (get_size_cell_grid_y_coords(unstruct_grid) != 4)
-         puts("error in get_size_cell_grid_y_coords");
+         fputs("error in get_size_cell_grid_y_coords\n",stderr);
 
       init_undef_grid(&grid_copy);
       copy_grid(unstruct_grid,&grid_copy);
@@ -430,9 +430,9 @@ int main (void) {
       test_grid_2x2(&curvi_grid, "curvilinear grid");
 
       if (get_size_cell_grid_x_coords(curvi_grid) != 4)
-         puts("error in get_size_cell_grid_x_coords");
+         fputs("error in get_size_cell_grid_x_coords\n",stderr);
       if (get_size_cell_grid_y_coords(curvi_grid) != 4)
-         puts("error in get_size_cell_grid_y_coords");
+         fputs("error in get_size_cell_grid_y_coords\n",stderr);
 
       init_undef_grid(&grid_copy);
       copy_grid(curvi_grid,&grid_copy);
@@ -456,9 +456,9 @@ int main (void) {
       test_grid_2x3(&reg_grid, "regular 2d grid");
 
       if (get_size_cell_grid_x_coords(reg_grid) != 2)
-         puts("error in get_size_cell_grid_x_coords");
+         fputs("error in get_size_cell_grid_x_coords\n",stderr);
       if (get_size_cell_grid_y_coords(reg_grid) != 3)
-         puts("error in get_size_cell_grid_y_coords");
+         fputs("error in get_size_cell_grid_y_coords\n",stderr);
 
       init_undef_grid(&grid_copy);
       copy_grid(reg_grid,&grid_copy);
@@ -489,9 +489,9 @@ int main (void) {
       test_grid_2x3(&unstruct_grid, "unstructured grid");
 
       if (get_size_cell_grid_x_coords(unstruct_grid) != 6)
-         puts("error in get_size_cell_grid_x_coords");
+         fputs("error in get_size_cell_grid_x_coords\n",stderr);
       if (get_size_cell_grid_y_coords(unstruct_grid) != 6)
-         puts("error in get_size_cell_grid_y_coords");
+         fputs("error in get_size_cell_grid_y_coords\n",stderr);
 
       init_undef_grid(&grid_copy);
       copy_grid(unstruct_grid,&grid_copy);
@@ -515,9 +515,9 @@ int main (void) {
       test_grid_2x3(&curvi_grid, "curvilinear grid");
 
       if (get_size_cell_grid_x_coords(curvi_grid) != 6)
-         puts("error in get_size_cell_grid_x_coords");
+         fputs("error in get_size_cell_grid_x_coords\n",stderr);
       if (get_size_cell_grid_y_coords(curvi_grid) != 6)
-         puts("error in get_size_cell_grid_y_coords");
+         fputs("error in get_size_cell_grid_y_coords\n",stderr);
 
       init_undef_grid(&grid_copy);
       copy_grid(curvi_grid,&grid_copy);

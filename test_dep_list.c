@@ -25,7 +25,7 @@ int main (void) {
 
       for (i = 0; i < 4; ++i)
          if (list.prescan[i] != ref_prescan[i])
-            puts("error in prescan generation");
+            fputs("error in prescan generation\n",stderr);
    }
 
    // test inversion of dependency list
@@ -40,15 +40,15 @@ int main (void) {
       invert_dep_list(*(struct const_dep_list *)&list, &inv_list);
 
       if (inv_list.num_elements != ref_num_elements)
-         puts("wrong num_elements after inversion");
+         fputs("wrong num_elements after inversion\n",stderr);
 
       for (i = 0; i < 4; ++i)
          if (inv_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
-            puts("wrong num_deps_per_element after inversion");
+            fputs("wrong num_deps_per_element after inversion\n",stderr);
 
       for (i = 0; i < 9; ++i)
          if (inv_list.dependencies[i] != ref_dependencies[i])
-            puts("wrong dependencies after inversion");
+            fputs("wrong dependencies after inversion\n",stderr);
 
       // test generation of prescan of inverted list
       {
@@ -56,7 +56,7 @@ int main (void) {
 
          for (i = 0; i < 4; ++i)
             if (inv_list.prescan[i] != ref_prescan[i])
-               puts("error in prescan generation");
+               fputs("error in prescan generation\n",stderr);
       }
    }
 
@@ -70,12 +70,12 @@ int main (void) {
       for (i = 0; i < 9; ++i) {
 
          if (get_dependency_index(list, ref_idx_element_pair[i][0], ref_idx_element_pair[i][1])
-             != i) puts("error get_dependency_index");
+             != i) fputs("error get_dependency_index\n",stderr);
 
          get_dependency (list, i, &index, &element);
 
          if (index != ref_idx_element_pair[i][0] || element != ref_idx_element_pair[i][1])
-            puts("error get_dependency");
+            fputs("error get_dependency\n",stderr);
       }
    }
 
@@ -92,15 +92,15 @@ int main (void) {
       unsigned ref_dependencies[7] = {0, 0,1, 0,1,2,3};
 
       if (temp_list.num_elements != 4)
-         puts("wrong num_elements after removing element");
+         fputs("wrong num_elements after removing element\n",stderr);
 
       for (i = 0; i < 4; ++i)
          if (temp_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
-            puts("wrong num_deps_per_element after removing element");
+            fputs("wrong num_deps_per_element after removing element\n",stderr);
 
       for (i = 0; i < 7; ++i)
          if (temp_list.dependencies[i] != ref_dependencies[i])
-            puts("wrong dependencies after removing element");
+            fputs("wrong dependencies after removing element\n",stderr);
 
       free_dep_list(&temp_list);
    }
@@ -118,15 +118,15 @@ int main (void) {
       unsigned ref_dependencies[5] = {1, 2, 1,2,3};
 
       if (temp_list.num_elements != 4)
-         puts("wrong num_elements after removing indices");
+         fputs("wrong num_elements after removing indices\n",stderr);
 
       for (i = 0; i < 4; ++i)
          if (temp_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
-            puts("wrong num_deps_per_element after removing indices");
+            fputs("wrong num_deps_per_element after removing indices\n",stderr);
 
       for (i = 0; i < 5; ++i)
          if (temp_list.dependencies[i] != ref_dependencies[i])
-            puts("wrong dependencies after removing indices");
+            fputs("wrong dependencies after removing indices\n",stderr);
 
       free_dep_list(&temp_list);
    }

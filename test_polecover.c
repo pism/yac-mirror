@@ -28,7 +28,7 @@ int main (void) {
    clat[4] = 89.0; clon[4] =  45.0;
 
    if (cell_covers_pole(5, clon, clat))
-      printf("an error occured in line %d\n", __LINE__);
+      fprintf(stderr,"an error occured in line %d\n", __LINE__);
    else
       puts("test was successful");
 

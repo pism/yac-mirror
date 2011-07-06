@@ -73,5 +73,4 @@ void bisection_search (double const * data, unsigned data_length,
       } // ( curr_item <= lower_bound || curr_item >= upper_bound )
 
    } // i
-
 }
