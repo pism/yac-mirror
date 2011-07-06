@@ -87,3 +87,8 @@ unsigned get_data_size(struct points points) {
          exit(-1);
    };
 }
+
+void free_points(struct points * points) {
+
+   free_grid(&(points->point_grid));
+}
