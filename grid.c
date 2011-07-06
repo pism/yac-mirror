@@ -754,8 +754,6 @@ void generate_unstruct_edges(struct grid * grid) {
                         num_edges_per_corner + curr_cell_corners[j]);
    }
 
-   free(temp_edge_list);
-
    //---------------------------------
    // count the acutal number of edges
    //---------------------------------
@@ -785,6 +783,8 @@ void generate_unstruct_edges(struct grid * grid) {
          ++curr_edge;
       }
    }
+
+   free(temp_edge_list);
 
    set_dependencies(&(grid->type_dep_data.unstruct.corner_to_corner), num_corners, num_edges_per_corner, edge_list);
    invert_dep_list(*(struct const_dep_list*)&(grid->type_dep_data.unstruct.corner_to_corner),
