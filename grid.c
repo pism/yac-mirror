@@ -23,11 +23,15 @@ void copy_grid(struct grid const source, struct grid * target) {
 
    switch (source.type) {
 
-      case (UNSTRUCT):
-         copy_dep_list(*((struct const_dep_list*)&(source.type_dep_data.unstruct.cell_to_vertex)),
-                       &(target->type_dep_data.unstruct.cell_to_vertex));
+      case UNSTRUCT:
+         copy_dep_list(*((struct const_dep_list*)&(source.type_dep_data.unstruct.corner_to_corner)),
+                       &(target->type_dep_data.unstruct.corner_to_corner));
+         copy_dep_list(*((struct const_dep_list*)&(source.type_dep_data.unstruct.inv_corner_to_corner)),
+                       &(target->type_dep_data.unstruct.inv_corner_to_corner));
 
-      default:
+      case CURVE2D:
+      case REG2D:
+      case UNDEFINED:
          break;
    };
 }
@@ -93,6 +97,7 @@ void init_unstruct_grid(struct grid * grid, double * coordinates_x,
    grid->type_dep_data.unstruct.num_vertices = num_vertices;
 
    init_dep_list(&(grid->type_dep_data.unstruct.corner_to_corner));
+   init_dep_list(&(grid->type_dep_data.unstruct.inv_corner_to_corner));
 
    init_grid(grid);
 }
