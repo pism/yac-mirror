@@ -15,11 +15,8 @@ void copy_grid(struct grid const source, struct grid * target) {
 
    *target = source;
 
-   if (source.cell_to_neigh.num_elements != 0) {
-
-      copy_dep_list(*((struct const_dep_list*)&(source.cell_to_neigh)),
-                    &(target->cell_to_neigh));
-   }
+   copy_dep_list(*((struct const_dep_list*)&(source.cell_to_neigh)),
+                 &(target->cell_to_neigh));
 
    switch (source.type) {
 
@@ -98,6 +95,8 @@ void init_unstruct_grid(struct grid * grid, double * coordinates_x,
 
    init_dep_list(&(grid->type_dep_data.unstruct.corner_to_corner));
    init_dep_list(&(grid->type_dep_data.unstruct.inv_corner_to_corner));
+
+   grid->type_dep_data.unstruct.cell_to_vertex_by_user = 1 == 1;
 
    init_grid(grid);
 }
@@ -1195,10 +1194,6 @@ void generate_cell_grid(struct grid * grid, double * coordinates_x,
          if (grid->cell_to_neigh.num_elements == 0) generate_cell_neigh_dep(grid);
          cell_to_neigh = &(grid->cell_to_neigh);
 
-         unsigned * cell_corners, size_cell_corner_array;
-         size_cell_corner_array = 0;
-         cell_corners = NULL;
-
          unsigned i, j, k;
 
          unsigned * num_corners_per_cell;
@@ -1234,14 +1229,6 @@ void generate_cell_grid(struct grid * grid, double * coordinates_x,
             // of a new cell of the cell grid
             if (corner_to_cell.num_deps_per_element[i] <= 2)
                continue;
-
-            // check whether cell_corners array is big enough
-            if (size_cell_corner_array < corner_to_cell.num_deps_per_element[i] + 1) {
-
-               size_cell_corner_array = corner_to_cell.num_deps_per_element[i] + 1;
-               free(cell_corners);
-               cell_corners = malloc (size_cell_corner_array * sizeof (cell_corners[0]));
-            }
 
             num_adjacent_corners = get_num_corner_edges(grid, i);
             adjacent_corners = get_corner_edges(grid, i);
@@ -1365,6 +1352,9 @@ void generate_cell_grid(struct grid * grid, double * coordinates_x,
             }
          } // (i = 0; i < get_num_grid_corners(*grid); ++i)
 
+         free(num_cell_per_edge);
+         free(edge_to_cell);
+
          struct dep_list cell_to_vertex;
 
          num_corners_per_cell = realloc(num_corners_per_cell, num_total_cells *
@@ -1379,6 +1369,10 @@ void generate_cell_grid(struct grid * grid, double * coordinates_x,
 
          init_unstruct_grid(cell_grid, coordinates_x, coordinates_y,
                             get_num_grid_cells(*grid), cell_to_vertex);
+
+         cell_grid->type_dep_data.unstruct.cell_to_vertex_by_user = 1 == 0;
+
+         free_dep_list(&corner_to_cell);
 
          break;
       }
@@ -1399,8 +1393,9 @@ void free_grid(struct grid * grid) {
          break;
       case UNSTRUCT:
       {
+         if (!grid->type_dep_data.unstruct.cell_to_vertex_by_user)
+            free_dep_list(&(grid->type_dep_data.unstruct.cell_to_vertex));
          init_dep_list(&(grid->type_dep_data.unstruct.cell_to_vertex));
-               // this is provided by the user -> he needs to take care of it
          free_dep_list(&(grid->type_dep_data.unstruct.corner_to_corner));
          free_dep_list(&(grid->type_dep_data.unstruct.inv_corner_to_corner));
          init_dep_list(&(grid->type_dep_data.unstruct.corner_to_corner));
