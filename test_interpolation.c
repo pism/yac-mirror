@@ -15,7 +15,7 @@ void test_interpolation_2x2_avg_b (double * result);
 void test_interpolation_2x2_wavg_b (double * result);
 void test_interpolation_3x3_clear_tgt (double * result);
 void test_interpolation_3x3_clear_src (double * result);
-int callback_function(void * user_data, double * dummy1, double * dummy2);
+int callback_function(void * user_data, double ** dummy1, double * dummy2);
 
 int main (void) {
 
@@ -37,6 +37,7 @@ int main (void) {
       struct interpolation interpolation;
 
       double src_points[9] = {0,1,2,3,4,5,6,7,8};
+      double * p_src_points = src_points;
       double tgt_points[9];
 
       { // setting up some required data
@@ -45,19 +46,19 @@ int main (void) {
          set_dependencies(&tgt_src_relation, 9, num_src_per_tgt, tgt_to_src_corner);
       }
 
-      init_interpolation (&interpolation, src_grid, tgt_grid,
-                          *(struct const_dep_list *)&tgt_src_relation,
-                          AVERAGE);
+      init_interpolation_g (&interpolation, src_grid, tgt_grid,
+                            *(struct const_dep_list *)&tgt_src_relation,
+                            AVERAGE);
 
       for (i = 0; i < 9; ++i) tgt_points[i] = -1;
 
-      do_interpolation (interpolation, src_points, tgt_points);
+      do_interpolation (interpolation, &p_src_points, tgt_points);
       test_interpolation_2x2_avg_a(tgt_points);
 
       for (i = 0; i < 9; ++i) tgt_points[i] = -1;
 
       copy_interpolation(interpolation, &interpolation_copy);
-      do_interpolation (interpolation_copy, src_points, tgt_points);
+      do_interpolation (interpolation_copy, &p_src_points, tgt_points);
       test_interpolation_2x2_avg_a(tgt_points);
       free_interpolation(&interpolation_copy);
    }
@@ -116,39 +117,40 @@ int main (void) {
       struct interpolation avg_interpolation;
 
       double src_points[9] = {0,1,2,3,4,5,6,7,8};
+      double * p_src_points = src_points;
       double tgt_points[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-      init_interpolation(&avg_interpolation, src_grid, tgt_grid, 
-                         *(struct const_dep_list *)&tgt_src_relation,
-                         AVERAGE);
+      init_interpolation_g(&avg_interpolation, src_grid, tgt_grid, 
+                           *(struct const_dep_list *)&tgt_src_relation,
+                           AVERAGE);
 
       for (i = 0; i < 9; ++i) tgt_points[i] = -1;
 
-      do_interpolation (avg_interpolation, src_points, tgt_points);
+      do_interpolation (avg_interpolation, &p_src_points, tgt_points);
       test_interpolation_2x2_avg_b(tgt_points);
 
       for (i = 0; i < 9; ++i) tgt_points[i] = -1;
 
       copy_interpolation(avg_interpolation, &interpolation_copy);
-      do_interpolation (interpolation_copy, src_points, tgt_points);
+      do_interpolation (interpolation_copy, &p_src_points, tgt_points);
       test_interpolation_2x2_avg_b(tgt_points);
       free_interpolation(&interpolation_copy);
 
       struct interpolation wavg_interpolation;
 
-      init_interpolation(&wavg_interpolation, src_grid, tgt_grid, 
-                         *(struct const_dep_list *)&tgt_src_relation,
-                         WAVERAGE);
+      init_interpolation_g(&wavg_interpolation, src_grid, tgt_grid, 
+                           *(struct const_dep_list *)&tgt_src_relation,
+                           WAVERAGE);
 
       for (i = 0; i < 9; ++i) tgt_points[i] = -1;
 
-      do_interpolation (wavg_interpolation, src_points, tgt_points);
+      do_interpolation (wavg_interpolation, &p_src_points, tgt_points);
       test_interpolation_2x2_wavg_b(tgt_points);
 
       for (i = 0; i < 9; ++i) tgt_points[i] = -1;
 
       copy_interpolation(wavg_interpolation, &interpolation_copy);
-      do_interpolation (interpolation_copy, src_points, tgt_points);
+      do_interpolation (interpolation_copy, &p_src_points, tgt_points);
       test_interpolation_2x2_wavg_b(tgt_points);
       free_interpolation(&interpolation_copy);
    }
@@ -161,6 +163,7 @@ int main (void) {
       struct interpolation interpolation;
 
       double src_points[9] = {0,1,2,3,4,5,6,7,8};
+      double * p_src_points = src_points;
       double tgt_points[9];
 
       { // setting up some required data
@@ -169,9 +172,9 @@ int main (void) {
          set_dependencies(&tgt_src_relation, 9, num_src_per_tgt, tgt_to_src_corner);
       }
 
-      init_interpolation (&interpolation, src_grid, tgt_grid,
-                          *(struct const_dep_list *)&tgt_src_relation,
-                          AVERAGE);
+      init_interpolation_g (&interpolation, src_grid, tgt_grid,
+                            *(struct const_dep_list *)&tgt_src_relation,
+                            AVERAGE);
 
       int callback_test;
 
@@ -180,7 +183,7 @@ int main (void) {
 
       callback_test = 0;
 
-      do_interpolation (interpolation, src_points, tgt_points);
+      do_interpolation (interpolation, &p_src_points, tgt_points);
 
       if (callback_test != 1)
          fputs("error in do_interpolation (callback function was not called)\n",stderr);
@@ -194,6 +197,7 @@ int main (void) {
       struct interpolation interpolation;
 
       double src_points[9] = {0,1,2,3,4,5,6,7,8};
+      double * p_src_points = src_points;
       double tgt_points[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
       { // setting up some required data
@@ -202,15 +206,15 @@ int main (void) {
          set_dependencies(&tgt_src_relation, 9, num_src_per_tgt, tgt_to_src_corner);
       }
 
-      init_interpolation (&interpolation, src_grid, tgt_grid,
-                          *(struct const_dep_list *)&tgt_src_relation,
-                          AVERAGE);
+      init_interpolation_g (&interpolation, src_grid, tgt_grid,
+                            *(struct const_dep_list *)&tgt_src_relation,
+                            AVERAGE);
 
       unsigned tgt_points_to_clear[3] = {2,5,8};
 
       clear_target_points (&interpolation, tgt_points_to_clear, 3);
 
-      do_interpolation (interpolation, src_points, tgt_points);
+      do_interpolation (interpolation, &p_src_points, tgt_points);
 
       test_interpolation_3x3_clear_tgt(tgt_points);
    }
@@ -223,6 +227,7 @@ int main (void) {
       struct interpolation interpolation;
 
       double src_points[9] = {0,1,2,3,4,5,6,7,8};
+      double * p_src_points = src_points;
       double tgt_points[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
       { // setting up some required data
@@ -231,15 +236,15 @@ int main (void) {
          set_dependencies(&tgt_src_relation, 9, num_src_per_tgt, tgt_to_src_corner);
       }
 
-      init_interpolation (&interpolation, src_grid, tgt_grid,
-                          *(struct const_dep_list *)&tgt_src_relation,
-                          AVERAGE);
+      init_interpolation_g (&interpolation, src_grid, tgt_grid,
+                            *(struct const_dep_list *)&tgt_src_relation,
+                            AVERAGE);
 
       unsigned src_points_to_clear[3] = {0,1,2};
 
-      clear_source_points (&interpolation, src_points_to_clear, 3);
+      clear_source_points (&interpolation, src_points_to_clear, 3, 0);
 
-      do_interpolation (interpolation, src_points, tgt_points);
+      do_interpolation (interpolation, &p_src_points, tgt_points);
 
       test_interpolation_3x3_clear_src(tgt_points);
    }
@@ -326,7 +331,7 @@ void test_interpolation_3x3_clear_src (double * result) {
    }
 }
 
-int callback_function(void * user_data, double * dummy1, double * dummy2) {
+int callback_function(void * user_data, double ** dummy1, double * dummy2) {
 
    (*(int*)user_data)++;
 

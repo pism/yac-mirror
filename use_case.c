@@ -58,10 +58,10 @@ int main (void) {
    do_point_search2(*get_point_grid(&target_points),
                     search_id, &search_result_dep_list);
 
-   init_interpolation(&interpolation, *get_point_grid(&source_points),
-                      *get_point_grid(&target_points),
-                      *(struct const_dep_list*)&search_result_dep_list,
-                      AVERAGE);
+   init_interpolation_g(&interpolation, *get_point_grid(&source_points),
+                        *get_point_grid(&target_points),
+                        *(struct const_dep_list*)&search_result_dep_list,
+                        AVERAGE);
 
    //--------------------------------------------
    // define mask
@@ -87,8 +87,8 @@ int main (void) {
    // apply mask
    //--------------------------------------------
 
-   apply_mask(source_mask, PARTIAL_NO, source_points, target_points, &interpolation);
-   apply_mask(target_mask, NOVALUE, source_points, target_points, &interpolation);
+   apply_mask(source_mask, PARTIAL_NO, source_points, 0, target_points, &interpolation);
+   apply_mask(target_mask, NOVALUE, source_points, 0, target_points, &interpolation);
 
    //--------------------------------------------
    // interpolate data
@@ -99,7 +99,7 @@ int main (void) {
 
    set_source_data((double*)source_data, 0.1, 11, 11);
 
-   do_interpolation(interpolation, (double*)source_data, (double*)target_data);
+   do_interpolation(interpolation, (double**)&source_data, (double*)target_data);
 
    free_search(search_id);
    free_interpolation(&interpolation);

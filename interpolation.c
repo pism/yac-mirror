@@ -2,48 +2,144 @@
 #include <string.h>
 #include <float.h>
 
+#include "utils.h"
+#include "points.h"
 #include "interpolation.h"
+
 #include "avg_interpolation.h"
 #include "wavg_interpolation.h"
-#include "utils.h"
+#include "cce_interpolation.h"
 
-void init_interpolation (struct interpolation * interpolation,
-                         struct grid src_grid, struct grid tgt_grid,
-                         struct const_dep_list deps,
-                         enum interpolation_type type) {
+void init_interpolation(struct interpolation * interpolation,
+                        enum interpolation_type type) {
 
    interpolation->callback = NULL;
    interpolation->callback_user_data = NULL;
+   interpolation->type = type;
+   interpolation->weights = NULL;
+   interpolation->size_tgt_to_src = 0;
+   interpolation->tgt_to_src = NULL;
+}
+
+void init_interpolation_g (struct interpolation * interpolation,
+                           struct grid src_grid, struct grid tgt_grid,
+                           struct const_dep_list deps,
+                           enum interpolation_type type) {
+
+   init_interpolation(interpolation, type);
 
    switch (type) {
 
       case (AVERAGE) :
-         interpolation->type = type;
          init_avg_interpolation(interpolation, deps);
          break;
       case (WAVERAGE) :
-         interpolation->type = type;
          init_wavg_interpolation(interpolation, src_grid, tgt_grid, deps);
          break;
       default:
          //TODO: requires error handling
+         exit(EXIT_FAILURE);
+   };
+}
+
+void init_interpolation_ps (struct interpolation * interpolation,
+                            struct points * src_points,
+                            unsigned size_tgt_to_src,
+                            struct points tgt_points,
+                            struct const_dep_list deps,
+                            enum interpolation_type type) {
+
+   init_interpolation(interpolation, type);
+
+   interpolation->size_tgt_to_src = size_tgt_to_src;
+
+   switch (type) {
+
+      case AVERAGE:
+      case WAVERAGE:
+      {
+         if (interpolation->size_tgt_to_src != 1) {
+
+            //TODO: requires error handling
+            exit(EXIT_FAILURE);
+         }
+         init_interpolation_g(interpolation,
+                              *get_point_grid(src_points),
+                              *get_point_grid(&tgt_points),
+                              deps, type);
          break;
+      }
+      case CORNER_CELL_EDGE_AVG:
+      {
+         if (interpolation->size_tgt_to_src != 3) {
+
+            //TODO: requires error handling
+            exit(EXIT_FAILURE);
+         }
+
+         unsigned num_matching_point_type[3] = {0,0,0};
+         for (unsigned i = 0; i < 3; ++i) {
+            if (src_points[i].location == CELL)
+               num_matching_point_type[0]++;
+            else if (src_points[i].location == CORNER)
+               num_matching_point_type[1]++;
+            else if (src_points[i].location == EDGE)
+               num_matching_point_type[2]++;
+         }
+
+         if ((!num_matching_point_type[0]) || (!num_matching_point_type[1]) ||
+             (!num_matching_point_type[2])) {
+
+            //TODO: requires error handling
+            exit(EXIT_FAILURE);
+         }
+
+         init_cce_interpolation(interpolation, src_points, tgt_points, deps);
+
+         break;
+      }
+      default:
+         //TODO: requires error handling
+         exit(EXIT_FAILURE);
    };
 }
 
 void copy_interpolation (struct interpolation source, struct interpolation * destination) {
 
-   destination->type = source.type;
 
-   init_dep_list(&(destination->tgt_to_src));
-   copy_dep_list(*(struct const_dep_list*)&(source.tgt_to_src), &(destination->tgt_to_src));
+   unsigned i;
 
-   unsigned num_weights;
 
-   num_weights = get_total_num_dependencies(destination->tgt_to_src);
-   destination->weights = malloc(num_weights * sizeof(destination->weights[0]));
+   *destination = source;
 
-   memcpy(destination->weights, source.weights, num_weights * sizeof(destination->weights[0]));
+   if (source.size_tgt_to_src != 0) {
+
+      destination->tgt_to_src = malloc (source.size_tgt_to_src *
+                                        sizeof (destination->tgt_to_src[0]));
+   
+      for (i = 0; i < source.size_tgt_to_src; ++i) {
+
+         copy_dep_list(*(struct const_dep_list*)(source.tgt_to_src+i), destination->tgt_to_src+i);
+      }
+
+      if (source.weights != NULL) {
+
+         unsigned num_weights;
+
+         
+         destination->weights = malloc (source.size_tgt_to_src *
+                                        sizeof (destination->weights[0]));
+
+         for (i = 0; i < source.size_tgt_to_src; ++i) {
+
+            num_weights = get_total_num_dependencies(destination->tgt_to_src[i]);
+            destination->weights[i] = malloc(num_weights * sizeof(destination->weights[0][0]));
+
+            memcpy(destination->weights[i], source.weights[i],
+                   num_weights * sizeof(destination->weights[0][0]));
+         }
+      }
+   }
 
    if (source.callback == NULL) {
 
@@ -71,45 +167,64 @@ void copy_interpolation (struct interpolation source, struct interpolation * des
 }
 
 void do_interpolation (struct interpolation interpolation,
-                       double * src_data_points,
+                       double ** src_data_points,
                        double * tgt_data_points) {
 
    switch (interpolation.type) {
 
-      case (AVERAGE):
-      case (WAVERAGE):
+      case AVERAGE:
+      case WAVERAGE:
+      case CORNER_CELL_EDGE_AVG:
       {
-         unsigned i, j;
+         if (interpolation.weights == NULL)
+            break;
+
+         unsigned i, j, k;
 
          unsigned const * curr_src_corners;
          unsigned curr_num_src_corners;
 
          double accu;
-         double * curr_weight;
+         unsigned accu_was_set;
+         double ** curr_weights;
 
-         curr_weight = interpolation.weights;
+         curr_weights = malloc(interpolation.size_tgt_to_src *
+                               sizeof (curr_weights[0]));
+
+         for (i = 0; i < interpolation.size_tgt_to_src; ++i)
+            curr_weights[i] = interpolation.weights[i];
 
          // for all target points
-         for (i = 0; i < interpolation.tgt_to_src.num_elements; ++i) {
+         for (i = 0; i < interpolation.tgt_to_src[0].num_elements; ++i) {
 
-            curr_num_src_corners = interpolation.tgt_to_src.num_deps_per_element[i];
+            accu = 0;
+            accu_was_set = 1 == 0;
 
-            if (curr_num_src_corners > 0) {
+            // for all source point assemblies
+            for (j = 0; j < interpolation.size_tgt_to_src; ++j) {
+               
+               curr_num_src_corners = interpolation.tgt_to_src[j].num_deps_per_element[i];
 
-               curr_src_corners = get_dependencies_of_element(
-                  *(struct const_dep_list *)&(interpolation.tgt_to_src), i);
+               if (curr_num_src_corners > 0) {
 
-               accu = 0;
+                  accu_was_set = 1 == 1;
 
-               for (j = 0; j < curr_num_src_corners; ++j) {
+                  curr_src_corners = get_dependencies_of_element(
+                     *(struct const_dep_list *)&(interpolation.tgt_to_src[j]), i);
 
-                  accu += src_data_points[curr_src_corners[j]] * curr_weight[0];
-                  ++curr_weight;
+                  for (k = 0; k < curr_num_src_corners; ++k) {
+
+                     accu += src_data_points[j][curr_src_corners[k]] * curr_weights[j][0];
+                     ++curr_weights[j];
+                  }
                }
-
-               tgt_data_points[i] = accu;
             }
+
+            if (accu_was_set)
+               tgt_data_points[i] = accu;
          }
+         
+         free(curr_weights);
          break;
       }
       default:
@@ -166,11 +281,12 @@ void register_interpolation_adjustment(struct interpolation * interpolation,
 void clear_target_points(struct interpolation * interpolation,
                          unsigned * target_point_indices, unsigned num_target_points) {
 
-   unsigned i, j, offset;
+   unsigned i, j, k, offset;
    unsigned curr_target_point;
-   unsigned num_deps_to_remove;
+   unsigned * num_deps_to_remove;
 
-   num_deps_to_remove = 0;
+   num_deps_to_remove = calloc (interpolation->size_tgt_to_src,
+                                sizeof (num_deps_to_remove[0]));
 
    // adjust the weights
    for (i = 0; i < num_target_points; ++i) {
@@ -178,37 +294,47 @@ void clear_target_points(struct interpolation * interpolation,
       if (target_point_indices[i] == (unsigned)-1) continue;
 
       curr_target_point = target_point_indices[i];
-      offset = get_dependency_offset(interpolation->tgt_to_src, curr_target_point);
 
-      num_deps_to_remove += interpolation->tgt_to_src.num_deps_per_element[curr_target_point];
+      for (j = 0; j < interpolation->size_tgt_to_src; ++j) {
 
-      for (j = 0; j < interpolation->tgt_to_src.num_deps_per_element[curr_target_point]; ++j) {
+         offset = get_dependency_offset(interpolation->tgt_to_src[j], curr_target_point);
 
-         interpolation->weights[offset + j] = DBL_MAX;
+         num_deps_to_remove[j] += interpolation->tgt_to_src[j].num_deps_per_element[curr_target_point];
+
+         for (k = 0; k < interpolation->tgt_to_src[j].num_deps_per_element[curr_target_point]; ++k) {
+
+            interpolation->weights[j][offset + k] = DBL_MAX;
+         }
       }
    }
 
    double * new_weights;
 
-   new_weights = malloc ((get_total_num_dependencies(interpolation->tgt_to_src) -
-                         num_deps_to_remove) * sizeof (new_weights[0]));
+   for (i = 0; i < interpolation->size_tgt_to_src; ++i) {
 
-   for (i = 0, j = 0; i < get_total_num_dependencies(interpolation->tgt_to_src); ++i) {
+      new_weights = malloc ((get_total_num_dependencies(interpolation->tgt_to_src[i]) -
+                            num_deps_to_remove[i]) * sizeof (new_weights[0]));
 
-      if (interpolation->weights[i] != DBL_MAX)
-         new_weights[j++] = interpolation->weights[i];
+      for (j = 0, k = 0; j < get_total_num_dependencies(interpolation->tgt_to_src[i]); ++j) {
+
+         if (interpolation->weights[i][j] != DBL_MAX)
+            new_weights[k++] = interpolation->weights[i][j];
+      }
+
+      free(interpolation->weights[i]);
+      interpolation->weights[i] = new_weights;
+
+      // adjust the dependency list
+      remove_dependencies_of_elements(&(interpolation->tgt_to_src[i]),
+                                      target_point_indices, num_target_points);
    }
-
-   free(interpolation->weights);
-   interpolation->weights = new_weights;
-
-   // adjust the dependency list
-   remove_dependencies_of_elements(&(interpolation->tgt_to_src),
-                                   target_point_indices, num_target_points);
+   
+   free(num_deps_to_remove);
 }
 
 void clear_source_points(struct interpolation * interpolation,
-                         unsigned * source_point_indices, unsigned num_source_points) {
+                         unsigned * source_point_indices, unsigned num_source_points,
+                         unsigned source_point_assembly_index) {
 
    unsigned i, j, k;
 
@@ -224,17 +350,17 @@ void clear_source_points(struct interpolation * interpolation,
 
       if (source_point_indices[i] == (unsigned)-1) continue;
 
-      for (j = 0; j < interpolation->tgt_to_src.num_elements; ++j) {
+      for (j = 0; j < interpolation->tgt_to_src[source_point_assembly_index].num_elements; ++j) {
 
-         curr_src_points = get_dependencies_of_element(*(struct const_dep_list*)&(interpolation->tgt_to_src), j);
-         num_curr_src_points = interpolation->tgt_to_src.num_deps_per_element[j];
-         offset = get_dependency_offset(interpolation->tgt_to_src, j);
+         curr_src_points = get_dependencies_of_element(*(struct const_dep_list*)&(interpolation->tgt_to_src[source_point_assembly_index]), j);
+         num_curr_src_points = interpolation->tgt_to_src[source_point_assembly_index].num_deps_per_element[j];
+         offset = get_dependency_offset(interpolation->tgt_to_src[source_point_assembly_index], j);
 
          for (k = 0; k < num_curr_src_points; ++k) {
 
             if (curr_src_points[k] == source_point_indices[i]) {
 
-               interpolation->weights[offset + k] = DBL_MAX;
+               interpolation->weights[source_point_assembly_index][offset + k] = DBL_MAX;
                num_deps_to_remove++;
             }
          }
@@ -243,27 +369,39 @@ void clear_source_points(struct interpolation * interpolation,
 
    double * new_weights;
 
-   new_weights = malloc ((get_total_num_dependencies(interpolation->tgt_to_src) -
+   new_weights = malloc ((get_total_num_dependencies(interpolation->tgt_to_src[source_point_assembly_index]) -
                          num_deps_to_remove) * sizeof (new_weights[0]));
 
-   for (i = 0, j = 0; i < get_total_num_dependencies(interpolation->tgt_to_src); ++i) {
+   for (i = 0, j = 0; i < get_total_num_dependencies(interpolation->tgt_to_src[source_point_assembly_index]); ++i) {
 
-      if (interpolation->weights[i] != DBL_MAX)
-         new_weights[j++] = interpolation->weights[i];
+      if (interpolation->weights[source_point_assembly_index][i] != DBL_MAX)
+         new_weights[j++] = interpolation->weights[source_point_assembly_index][i];
    }
 
-   free(interpolation->weights);
-   interpolation->weights = new_weights;
+   free(interpolation->weights[source_point_assembly_index]);
+   interpolation->weights[source_point_assembly_index] = new_weights;
 
    // adjust the dependency list
-   remove_dependencies_of_indices(&(interpolation->tgt_to_src), source_point_indices,
-                                  num_source_points);
+   remove_dependencies_of_indices(&(interpolation->tgt_to_src[source_point_assembly_index]),
+                                  source_point_indices, num_source_points);
 }
 
 void free_interpolation(struct interpolation * interpolation) {
 
-   free_dep_list(&(interpolation->tgt_to_src));
-   init_dep_list(&(interpolation->tgt_to_src));
+   unsigned i;
+
+   for (i = 0; i < interpolation->size_tgt_to_src; ++i) {
+
+      free_dep_list(&(interpolation->tgt_to_src[i]));
+      init_dep_list(&(interpolation->tgt_to_src[i]));
+   }
+   if (interpolation->weights != NULL) {
+
+      for (i = 0; i < interpolation->size_tgt_to_src; ++i) {
+         free(interpolation->weights[i]);
+         interpolation->weights[i] = NULL;
+      }
+   }
    free(interpolation->weights);
    interpolation->weights = NULL;
    free(interpolation->callback);

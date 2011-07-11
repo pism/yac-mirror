@@ -49,18 +49,25 @@ DPTEST_OBJ      = utils.o test_dep_list.o
 GRTEST_OBJ      = grid.o utils.o test_grid.o
 POTEST_OBJ      = grid.o utils.o points.o test_points.o
 MATEST_OBJ      = utils.o grid.o points.o mask.o interpolation.o avg_interpolation.o \
-                  wavg_interpolation.o bucket_search.o bisection_search.o \
-                  find_overlapping_cells.o check_overlap.o test_mask.o
+                  wavg_interpolation.o cce_interpolation.o bucket_search.o \
+                  bisection_search.o find_overlapping_cells.o check_overlap.o \
+                  test_mask.o
 GXGTEST_OBJ     = new_check_overlap.o test_gcxgc.o
 GXLTEST_OBJ     = new_check_overlap.o test_gcxlatc.o
 PICTEST_OBJ     = check_overlap.o test_point_in_cell.o
 INTTEST_OBJ     = grid.o utils.o interpolation.o avg_interpolation.o bucket_search.o \
                   bisection_search.o grid.o utils.o find_overlapping_cells.o \
-                  check_overlap.o wavg_interpolation.o test_interpolation.o
+                  check_overlap.o wavg_interpolation.o cce_interpolation.o points.o \
+                  test_interpolation.o
 
 USE_CASE_OBJ    = utils.o grid.o points.o mask.o interpolation.o avg_interpolation.o \
-                  wavg_interpolation.o bucket_search.o bisection_search.o \
-                  find_overlapping_cells.o check_overlap.o use_case.o
+                  wavg_interpolation.o cce_interpolation.o bucket_search.o \
+                  bisection_search.o find_overlapping_cells.o check_overlap.o \
+                  use_case.o
+USE_CASE2_OBJ   = utils.o grid.o points.o mask.o interpolation.o avg_interpolation.o \
+                  wavg_interpolation.o cce_interpolation.o bucket_search.o \
+                  bisection_search.o find_overlapping_cells.o check_overlap.o \
+                  use_case2.o
 # general rules
 
 -include $(SRCS:%.c=%.P)
@@ -74,7 +81,7 @@ USE_CASE_OBJ    = utils.o grid.o points.o mask.o interpolation.o avg_interpolati
 
 # targets
 
-all: $(TESTS) $(PERF) use_case.x
+all: $(TESTS) $(PERF) use_case.x use_case2.x
 
 tests:
 	make all
@@ -85,6 +92,9 @@ tests:
                                           echo -e \"  \E[31m\033[1mERROR\033[0m\"" \;
 
 use_case.x: $(USE_CASE_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
+use_case2.x: $(USE_CASE2_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_bisection.x: $(BITEST_OBJ)

@@ -58,6 +58,7 @@ void init_mask (struct mask * mask, enum mask_type type, struct grid * grid,
 
 // adjust the interpolation results in "interpolation" according to the provided mask data
 void apply_mask(struct mask mask, enum mask_handling handling, struct points src_points,
-                struct points tgt_points, struct interpolation * interpolation);
+                unsigned source_point_assembly_index, struct points tgt_points,
+                struct interpolation * interpolation);
 
 void set_undef_value(struct mask * mask, double undef);

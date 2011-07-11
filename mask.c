@@ -11,7 +11,7 @@ struct no_value_mask {
    double undef_value;
 };
 
-int no_value_callback(void * no_value_data, double * dummy, double * tgt_points) {
+int no_value_callback(void * no_value_data, double ** dummy, double * tgt_points) {
 
    unsigned i;
    struct no_value_mask * mask;
@@ -28,7 +28,8 @@ int no_value_callback(void * no_value_data, double * dummy, double * tgt_points)
 }
 
 void apply_mask(struct mask mask, enum mask_handling handling, struct points src_points,
-                struct points tgt_points, struct interpolation * interpolation) {
+                unsigned source_point_assembly_index, struct points tgt_points,
+                struct interpolation * interpolation) {
 
    unsigned i, j;
 
@@ -85,8 +86,8 @@ void apply_mask(struct mask mask, enum mask_handling handling, struct points src
 
       for (i = 0; i < get_data_size(tgt_points); ++i) {
 
-         num_curr_src_points = interpolation->tgt_to_src.num_deps_per_element[i];
-         curr_src_points = get_dependencies_of_element(*(struct const_dep_list*)&(interpolation->tgt_to_src), i);
+         num_curr_src_points = interpolation->tgt_to_src[source_point_assembly_index].num_deps_per_element[i];
+         curr_src_points = get_dependencies_of_element(*(struct const_dep_list*)&(interpolation->tgt_to_src[source_point_assembly_index]), i);
          num_curr_masked_src_points = 0;
 
          for (j = 0; j < num_curr_src_points; ++j) {
@@ -131,7 +132,8 @@ void apply_mask(struct mask mask, enum mask_handling handling, struct points src
 
       if ((handling == PARTIAL_NO) || (handling == PARTIAL_UN)) {
 
-         clear_source_points(interpolation, masked_src_points, num_masked_src_points);
+         clear_source_points(interpolation, masked_src_points, num_masked_src_points,
+                             source_point_assembly_index);
 
          free(masked_src_points);
          masked_src_points = NULL;
