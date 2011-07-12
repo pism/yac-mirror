@@ -48,7 +48,6 @@ int main (void) {
    // initialise interpolation
    //--------------------------------------------
 
-   unsigned search_result[100];
    struct dep_list search_result_dep_list;
    unsigned search_id;
 
@@ -56,11 +55,8 @@ int main (void) {
 
    search_id = search_init(*get_point_grid(&source_points));
 
-   do_point_search(*get_point_grid(&target_points),
-                   search_id, search_result);
-
-   convert_cell_to_corner(search_result, &source_grid, &target_grid,
-                          &search_result_dep_list);
+   do_point_search2(*get_point_grid(&target_points),
+                    search_id, &search_result_dep_list);
 
    init_interpolation(&interpolation, *get_point_grid(&source_points),
                       *get_point_grid(&target_points),
@@ -122,52 +118,4 @@ void set_source_data(double * source_data, double init_value,
    for (unsigned i = 0; i < size_x; ++i)
       for (unsigned j = 0; j < size_y; ++j)
          source_data[i + j * size_x] = init_value;
-}
-
-void convert_cell_to_corner(unsigned * search_result, struct grid * src_grid,
-                            struct grid * tgt_grid,
-                            struct dep_list * search_result_dep_list) {
-
-   unsigned i, j;
-   unsigned * num_src_per_tgt;
-   unsigned num_target_corners;
-   unsigned num_total_src_deps;
-
-   num_target_corners = get_num_grid_corners(*tgt_grid);
-
-   num_src_per_tgt = calloc (num_target_corners, sizeof(num_src_per_tgt[0]));
-
-   num_total_src_deps = 0;
-
-   for (i = 0; i < num_target_corners; ++i) {
-      if (search_result[i] != (unsigned)-1) {
-      
-         num_src_per_tgt[i] = get_num_cell_corners(*src_grid, search_result[i]);
-         num_total_src_deps += num_src_per_tgt[i];
-      } else {
-         num_src_per_tgt[i] = 0;
-      }
-   }
-
-   unsigned * tgt_to_src;
-   unsigned const * curr_src_corners;
-
-   tgt_to_src = malloc (num_total_src_deps * sizeof (tgt_to_src[0]));
-   num_total_src_deps = 0;
-
-   for (i = 0; i < num_target_corners; ++i) {
-
-      if (search_result[i] != (unsigned)-1) {
-
-         curr_src_corners = get_cell_corner_indices (*src_grid, search_result[i]);
-         for (j = 0; j < num_src_per_tgt[i]; ++j) {
-
-            tgt_to_src[num_total_src_deps++] = curr_src_corners[j];
-         }
-      }
-   }
-
-   init_dep_list(search_result_dep_list);
-   set_dependencies(search_result_dep_list, num_target_corners,
-                    num_src_per_tgt, tgt_to_src);
 }
