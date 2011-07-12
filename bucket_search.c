@@ -387,3 +387,64 @@ void do_point_search (struct grid const grid_data, unsigned const search_id,
    free(found_x); free(found_y); free(position_x); free(position_y);
 }
 
+void do_point_search2 (struct grid const grid_data, unsigned const search_id, 
+                       struct dep_list * deps) {
+
+
+   unsigned num_target_corners;
+   // determine the number of target points
+   num_target_corners = get_num_grid_corners(grid_data);
+
+   unsigned * tgt_corner_to_src_cell;
+   // allocate memory for the point search
+   tgt_corner_to_src_cell = malloc (num_target_corners * sizeof (tgt_corner_to_src_cell[0]));
+
+   // do the actual point search
+   do_point_search(grid_data, search_id, tgt_corner_to_src_cell);
+
+   unsigned i;
+   unsigned * num_src_per_tgt;
+   unsigned num_total_src_deps;
+
+   // compute the number of src corners per cell und the total number of
+   // "target corner to source corner"-dependencies
+   num_src_per_tgt = calloc (num_target_corners, sizeof(num_src_per_tgt[0]));
+   num_total_src_deps = 0;
+
+   for (i = 0; i < num_target_corners; ++i) {
+      if (tgt_corner_to_src_cell[i] != (unsigned)-1) {
+      
+         num_src_per_tgt[i] = get_num_cell_corners(search_structures[search_id].grid_data,
+                                                   tgt_corner_to_src_cell[i]);
+         num_total_src_deps += num_src_per_tgt[i];
+      } else {
+         num_src_per_tgt[i] = 0;
+      }
+   }
+
+   unsigned j;
+   unsigned * tgt_to_src;
+   unsigned const * curr_src_corners;
+
+   // generate dependency array
+   tgt_to_src = malloc (num_total_src_deps * sizeof (tgt_to_src[0]));
+   num_total_src_deps = 0;
+
+   for (i = 0; i < num_target_corners; ++i) {
+
+      if (tgt_corner_to_src_cell[i] != (unsigned)-1) {
+
+         curr_src_corners = get_cell_corner_indices (search_structures[search_id].grid_data,
+                                                     tgt_corner_to_src_cell[i]);
+         for (j = 0; j < num_src_per_tgt[i]; ++j) {
+
+            tgt_to_src[num_total_src_deps++] = curr_src_corners[j];
+         }
+      }
+   }
+
+   init_dep_list(deps);
+   set_dependencies(deps, num_target_corners, num_src_per_tgt, tgt_to_src);
+
+   free(tgt_corner_to_src_cell);
+}

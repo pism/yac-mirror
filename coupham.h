@@ -27,6 +27,8 @@ void do_search (struct grid const grid_data, unsigned const search_id,
                 struct dep_list * deps);
 void do_point_search (struct grid const grid_data, unsigned const search_id, 
                       unsigned * deps);
+void do_point_search2 (struct grid const grid_data, unsigned const search_id, 
+                       struct dep_list * deps);
 
 void free_search(unsigned search_id);
 

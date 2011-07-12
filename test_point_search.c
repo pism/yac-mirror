@@ -14,10 +14,7 @@ int main (void) {
    struct grid grid_data_a, grid_data_b;
    struct dep_list cell_to_vertex_a, cell_to_vertex_b;
 
-   unsigned search_id;
-   unsigned deps[9];
-
-   // set up grid data
+   { // set up grid data
    init_dep_list(&cell_to_vertex_a);
    set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
 
@@ -29,19 +26,74 @@ int main (void) {
 
    init_unstruct_grid(&grid_data_b, vertex_coordinates_x[1], vertex_coordinates_y[1], 
                       9, cell_to_vertex_b);
-
-   search_id = search_init(grid_data_a);
-
-   do_point_search(grid_data_b, search_id, deps);
-
-   {
-      unsigned ref_deps[9] = {0,1,-1,2,3,-1,-1,-1,-1};
-      unsigned i;
-
-      for (i = 0; i < 9; ++i)
-         if (deps[i] != ref_deps[i])
-            fprintf(stderr,"wrong cell for corner %d\n", i);
    }
 
-   return (EXIT_SUCCESS);
+   { // test do_point_search
+      unsigned search_id;
+      unsigned deps[9];
+
+      search_id = search_init(grid_data_a);
+
+      do_point_search(grid_data_b, search_id, deps);
+
+      {
+         unsigned ref_deps[9] = {0,1,-1,2,3,-1,-1,-1,-1};
+         unsigned i;
+
+         for (i = 0; i < 9; ++i)
+            if (deps[i] != ref_deps[i])
+               {fprintf(stderr,"wrong cell for corner %d\n", i); return EXIT_FAILURE;}
+      }
+   }
+
+   { // test do_point_search2
+      unsigned search_id;
+      struct dep_list deps;
+
+      search_id = search_init(grid_data_a);
+
+      do_point_search2(grid_data_b, search_id, &deps);
+
+      {
+         unsigned ref_num_deps[9] = {4,4,0,4,4,0,0,0,0};
+         unsigned ref_deps[9][4] = {{0,1,4,3}, {1,2,5,4}, {0,0,0,0},
+                                    {3,4,7,6}, {4,5,8,7}, {0,0,0,0},
+                                    {0,0,0,0}, {0,0,0,0}, {0,0,0,0}};
+         unsigned i, j, k;
+
+         if (get_total_num_dependencies(deps) != 16) {
+            fputs("error in do_point_search(get_total_num_dependencies(deps))\n", stderr);
+            return EXIT_FAILURE;
+         }
+
+         for (i = 0; i < 9; ++i) {
+            if (deps.num_deps_per_element[i] != ref_num_deps[i]) {
+               fputs("error in do_point_search(deps.num_deps_per_element[i])\n", stderr);
+               return EXIT_FAILURE;
+            }
+         }
+
+         unsigned const * curr_src_corners;
+         unsigned num_matches;
+         for (i = 0; i < 9; ++i) {
+
+            curr_src_corners = get_dependencies_of_element(*(struct const_dep_list*)&deps,i);
+
+            num_matches = 0;
+
+            for (j = 0; j < ref_num_deps[i]; ++j)
+               for (k = 0; k < ref_num_deps[i]; ++k)
+                  if (ref_deps[i][j] == curr_src_corners[k])
+                     ++num_matches;
+
+            if (num_matches != ref_num_deps[i]) {
+               fputs("error in do_point_search(get_dependencies_of_element)\n", stderr);
+               return EXIT_FAILURE;
+            }
+         }
+      }
+
+      free_dep_list(&deps);
+   }
+   return EXIT_SUCCESS;
 }
