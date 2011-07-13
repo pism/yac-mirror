@@ -437,3 +437,13 @@ subroutine cham_fdef_point_connectivity ( point_id,            &
 end subroutine cham_fdef_point_connectivity
 
 ! ----------------------------------------------------------------------
+
+subroutine cham_fget_localcomm ( local_communicator )
+
+   use mo_finterface, dummy => cham_fget_localcomm
+
+   integer, intent (out) :: local_communicator
+
+   call cham_cget_localcomm ( local_communicator )
+
+end subroutine cham_fget_localcomm

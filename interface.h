@@ -7,6 +7,29 @@
 #include "cfortran.h"
 #endif
 
+
+/** Elementary definition of the whole system
+
+*/
+     void cham_init ();
+
+#ifdef __WITHOUT_ISO_C_BINDING
+     FCALLSCSUB0 ( cham_cinit, CHAM_CINIT, cham_cinit, )
+#endif
+
+/* -------------------------------------------------------------------------------- */
+
+/** Finalisation
+
+*/
+     void cham_cfinalize ();
+
+#ifdef __WITHOUT_ISO_C_BINDING
+     FCALLSCSUB0 ( cham_cfinalize, CHAM_CFINALIZE, cham_cfinalize, )
+#endif
+
+/* -------------------------------------------------------------------------------- */
+
 /** Elementary definition of the component.
 
      \param comp_name   - name of the component
@@ -18,6 +41,22 @@
 
 #ifdef __WITHOUT_ISO_C_BINDING
      FCALLSCSUB2 ( cham_cdef_comp, CHAM_CDEF_COMP, cham_cdef_comp, STRING, PINT )
+#endif
+
+/* -------------------------------------------------------------------------------- */
+
+#ifndef __with_MPI
+
+/** Providing the local MPI communicator
+
+*/
+
+      void cham_cget_localcomm ( int * local_communicator );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+     FCALLSCSUB1 ( cham_cget_localcomm, CHAM_CGET_LOCALCOMM, cham_cget_localcomm, PINT )
+#endif
+
 #endif
 
 /* -------------------------------------------------------------------------------- */
@@ -184,3 +223,17 @@
      FCALLSCSUB5 ( cham_cdef_point_connectivity, CHAM_CDEF_POINT_CONNECTIVITY, cham_cdef_point_connectivity, INT, INT, INTV, INT, INTV )
 #endif
 
+
+/* -------------------------------------------------------------------------------- */
+
+/** Get the local MPI communicator for the component
+
+     \param local_communicator - MPI communicator for component local communication
+
+*/
+
+	  void cham_cdf_localcomm ( local_communicator );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+     FCALLSCSUB1 ( cham_cget, CHAM_CGET_LOCALCOMM, cham_cget_localcomm, INTV )
+#endif

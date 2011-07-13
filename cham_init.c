@@ -28,6 +28,10 @@ void cham_init ( ) {
 
   ierr = MPI_Initialized ( MPI_is_initialized );
 
+  if ( ierr != MPI_SUCCESS ) {
+    ierror = MPI_Error_string ( ierr, err_string, err_len );
+    fprint  ( 'Error in MPI_Inititialized', %d \n, err_string );
+
   if ( MPI_is_initialized == 0 ) {
 
     ierr = MPI_Init ( &argc, &argv );
@@ -67,12 +71,12 @@ void cham_init ( ) {
     fprint ( 'Error in getting global rank ', %s , err_string );
   }
 
-  ierr = MPI_Comm_size ( global_comm, global_size )
+  ierr = MPI_Comm_size ( global_comm, global_size );
 
-    if ( ierr /= MPI_SUCCESS ) {
-      ierr = MPI_Error_string ( ierr, err_string, err_len );
-      fprint ( 'Error in getting global rank ' %s \n, err_string );
-    }
+  if ( ierr /= MPI_SUCCESS ) {
+    ierr = MPI_Error_string ( ierr, err_string, err_len );
+    fprint ( 'Error in getting global rank ' %s \n, err_string );
+  }
 
   if ( l_debug == 1 )
     filename = 'global_rank.log';

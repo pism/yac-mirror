@@ -559,5 +559,43 @@ module mo_finterface
 
 #endif
 
+  !-----------------------------------------------------------------------------------
+  !>
+  !!   Fortran interface for getting back a local MPI communicator
+  !!
+  !-----------------------------------------------------------------------------------
+  
+  interface cham_fget_localcomm
+
+     subroutine cham_fget_localcomm ( local_communicator )
+
+       integer, intent (out) :: local_communicator             !< [IN] point identifier
+
+     end subroutine cham_fget_localcomm
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interface for getting back a local MPI communicator
+  !!
+  !-----------------------------------------------------------------------
+
+  interface cham_cget_localcomm
+
+     subroutine cham_cget_localcomm ( local_communicator ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int ), value :: local_communicator
+
+     end subroutine cham_cget_localcomm
+
+  end interface
+
+#endif
+
 end module mo_finterface
 

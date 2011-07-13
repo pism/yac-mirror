@@ -5,7 +5,42 @@
 #include "component.h"
 #include "grid.h"
 #include "points.h"
+#ifdef __with_MPI
+#include <mpi.h>
+#endif
 
+
+     void cham_init () {
+#ifdef __with_MPI
+#else
+#endif
+       return;
+     }
+
+/* -------------------------------------------------------------------------------- */
+
+     void cham_cfinalize () {
+#ifdef __with_MPI
+#else
+#endif
+       return;
+     }
+
+/* -------------------------------------------------------------------------------- */
+
+#ifdef __with_MPI
+     void cham_cget_localcomm ( Fint * local_communicator ) {
+       local_communicator = 0;
+       return;
+     }
+#else
+     void cham_cget_localcomm ( int * local_communicator ) {
+       local_communicator = 0;
+       return;
+     }
+#endif
+
+/* -------------------------------------------------------------------------------- */
 
      void cham_cdef_comp ( const char * comp_name,
                            int * comp_id ) {
@@ -49,7 +84,7 @@
        *grid_id = pointer_to_unique_id(grid);
 
        return;
-}
+     }
 
 /* -------------------------------------------------------------------------------- */
 
@@ -86,7 +121,7 @@
        *point_id = pointer_to_unique_id(points);
 
        return;
-}
+     }
 
 /* -------------------------------------------------------------------------------- */
 
@@ -123,7 +158,7 @@
        *point_id = pointer_to_unique_id(points);
 
        return;
-}
+     }
 
 /* -------------------------------------------------------------------------------- */
 
@@ -190,7 +225,7 @@
                             nbr_vertices,
                             cell_to_vertex);
        return;
-}
+     }
 
 /* -------------------------------------------------------------------------------- */
 
@@ -226,7 +261,7 @@
                          user_nbr_cells,
                          user_cyclic);
        return;
-}
+     }
 
 /* -------------------------------------------------------------------------------- */
 
@@ -264,3 +299,4 @@
 
        return;
      }
+
