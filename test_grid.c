@@ -105,6 +105,8 @@ void test_grid_2x2 (struct grid * grid, char * grid_name) {
    unsigned const * curr_edge_corners;
    unsigned matching_edges;
 
+   unsigned const * curr_cell_edges;
+   unsigned ref_cell_edges [4][4] = {{0,3,5,1},{2,4,7,3},{5,8,10,6},{7,9,11,8}};
 
    printf("testing grid: %s\n", grid_name);
 
@@ -178,6 +180,27 @@ void test_grid_2x2 (struct grid * grid, char * grid_name) {
          fputs("error in get_corner_edges\n",stderr);
    }
 
+   for (i = 0; i < 4; ++i) {
+
+      if (get_num_cell_edges(*grid,i) != 4)
+         fputs("error in get_num_cell_edges\n",stderr);
+
+      curr_cell_edges = get_cell_edge_indices(grid, i);
+
+      matching_edges = 0;
+
+      for (j = 0; j < 4; ++j) {
+         for (k = 0; k < 4; ++k) {
+
+            if (curr_cell_edges[j] == ref_cell_edges[i][k])
+               ++matching_edges;
+         }
+      }
+
+      if (matching_edges != 4)
+         fputs("error in get_cell_edge_indices\n",stderr);
+   }
+
    free_grid_cell(&cell);
 }
 
@@ -209,6 +232,10 @@ void test_grid_2x3 (struct grid * grid, char * grid_name) {
                                        {6,10,-1,-1},{7,9,11,-1},{8,10,-1,-1}};
    unsigned const * curr_edge_corners;
    unsigned matching_edges;
+
+   unsigned const * curr_cell_edges;
+   unsigned ref_cell_edges [6][4] = {{0,3,5,1},{2,4,7,3},{5,8,10,6},
+                                     {7,9,12,8},{10,13,15,11},{12,14,16,13}};
 
    printf("testing grid: %s\n", grid_name);
 
@@ -280,6 +307,27 @@ void test_grid_2x3 (struct grid * grid, char * grid_name) {
 
       if (matching_edges != ref_num_edges[i])
          fputs("error in get_corner_edges\n",stderr);
+   }
+
+   for (i = 0; i < 6; ++i) {
+
+      if (get_num_cell_edges(*grid,i) != 4)
+         fputs("error in get_num_cell_edges\n",stderr);
+
+      curr_cell_edges = get_cell_edge_indices(grid, i);
+
+      matching_edges = 0;
+
+      for (j = 0; j < 4; ++j) {
+         for (k = 0; k < 4; ++k) {
+
+            if (curr_cell_edges[j] == ref_cell_edges[i][k])
+               ++matching_edges;
+         }
+      }
+
+      if (matching_edges != 4)
+         fputs("error in get_cell_edge_indices\n",stderr);
    }
 
    free_grid_cell(&cell);

@@ -131,11 +131,17 @@ unsigned get_num_grid_edges (struct grid * grid);
 unsigned get_num_corner_edges (struct grid * grid, unsigned corner_index);
                                              // returns the number of edges in the grid
                                              // that are associated to the given corner
+unsigned get_num_cell_edges (struct grid const grid, unsigned cell_index);
+                                             // returns the number of edges
+                                             // for the given cell index
 
 unsigned const * get_corner_edges (struct grid * grid, unsigned corner_index);
                                              // returns an array that contains the corner
                                              // indices that are connected to the given
                                              // corner by an edge
+unsigned const * get_cell_edge_indices (struct grid * grid, unsigned cell_index);
+                                             // returns an array that contains the edge
+                                             // indices for the given cell index
 
 unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_index);
 

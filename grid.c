@@ -359,6 +359,10 @@ unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index) {
    }
 }
 
+unsigned get_num_cell_edges (struct grid const grid, unsigned cell_index) {
+   return get_num_cell_corners(grid, cell_index);
+}
+
 void generate_unstruct_edges (struct grid * grid);
 
 unsigned get_num_grid_edges (struct grid * grid) {
@@ -480,6 +484,84 @@ unsigned const * get_corner_edges (struct grid * grid, unsigned corner_index) {
             corners[i+j] = curr_edges[j];
 
          return corners;
+      }
+      default:
+         return NULL;
+   }
+}
+
+unsigned const * get_cell_edge_indices (struct grid * grid, unsigned cell_index) {
+
+   switch (grid->type) {
+      case REG2D:
+      case CURVE2D:
+      {
+         static unsigned edges[4];
+         unsigned row, column;
+
+         row = cell_index / grid->type_dep_data.reg2d.num_cells[0];
+         column = cell_index - grid->type_dep_data.reg2d.num_cells[0] * row;
+
+         edges[0] = (2 * grid->type_dep_data.reg2d.num_cells[0] + 1) * row + 2 * column;
+         if (column+1 == grid->type_dep_data.reg2d.num_cells[0])
+            edges[1] = edges[0] + 2;
+         else
+            edges[1] = edges[0] + 3;
+         if (row+1 == grid->type_dep_data.reg2d.num_cells[1])
+            edges[2] = (2 * grid->type_dep_data.reg2d.num_cells[0] + 1) * (row + 1) +
+                       column;
+         else
+            edges[2] = edges[0] + 2 * grid->type_dep_data.reg2d.num_cells[0] + 1;
+         edges[3] = edges[0] + 1;
+
+         return edges;
+      }
+      case UNSTRUCT:
+      {
+         static unsigned * edges = NULL;
+         static unsigned size_edges = 0;
+
+         if (grid->type_dep_data.unstruct.corner_to_corner.num_elements == 0)
+            generate_unstruct_edges (grid);
+
+         unsigned num_edges;
+
+         num_edges = get_num_cell_edges(*grid, cell_index);
+
+         if (size_edges < num_edges) {
+
+            edges = realloc (edges, num_edges * sizeof (edges[0]));
+            size_edges = num_edges;
+         }
+
+         unsigned const * curr_cell_corners;
+
+         curr_cell_corners = get_cell_corner_indices(*grid, cell_index);
+
+         unsigned i;
+
+         for (i = 0; i < num_edges-1; ++i) {
+
+            if (curr_cell_corners[i] > curr_cell_corners[i+1])
+               edges[i] = get_dependency_index(grid->type_dep_data.unstruct.corner_to_corner,
+                                               curr_cell_corners[i+1],
+                                               curr_cell_corners[i]);
+            else
+               edges[i] = get_dependency_index(grid->type_dep_data.unstruct.corner_to_corner,
+                                               curr_cell_corners[i],
+                                               curr_cell_corners[i+1]);
+         }
+
+         if (curr_cell_corners[num_edges-1] > curr_cell_corners[0])
+            edges[num_edges-1] = get_dependency_index(grid->type_dep_data.unstruct.corner_to_corner,
+                                                      curr_cell_corners[0],
+                                                      curr_cell_corners[num_edges-1]);
+         else
+            edges[num_edges-1] = get_dependency_index(grid->type_dep_data.unstruct.corner_to_corner,
+                                                      curr_cell_corners[num_edges-1],
+                                                      curr_cell_corners[0]);
+
+         return edges;
       }
       default:
          return NULL;
