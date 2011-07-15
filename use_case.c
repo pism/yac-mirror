@@ -100,8 +100,8 @@ int main (void) {
 
    set_source_data((double*)source_data, 0.1, 11, 11);
 
-   p_source_data = &source_data;
-   do_interpolation(interpolation, &p_source_data, &target_data);
+   p_source_data = &(source_data[0][0]);
+   do_interpolation(interpolation, &p_source_data, &(target_data[0][0]));
 
    free_search(search_id);
    free_interpolation(&interpolation);

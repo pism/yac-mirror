@@ -85,7 +85,7 @@ int main (void) {
    source_data[1] = &(source_data_cell[0][0]);
    source_data[2] = &(source_data_edge[0]);
 
-   do_interpolation(interpolation, (double**)source_data, (double*)target_data);
+   do_interpolation(interpolation, &(source_data[0]), &(target_data[0][0]));
 
    free_search(search_id);
    free_interpolation(&interpolation);

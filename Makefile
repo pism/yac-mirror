@@ -30,12 +30,12 @@ BITEST_OBJ      = bisection_search.o test_bisection.o
 BIPERFTEST_OBJ  = bisection_search.o perf_test_bisection.o
 OVTEST_OBJ      = check_overlap.o test_overlap.o
 NOVTEST_OBJ     = new_check_overlap.o test_new_check_overlap.o
-BSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
-                  find_overlapping_cells.o check_overlap.o test_bucket_search.o
+CSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
+                  find_overlapping_cells.o check_overlap.o test_cell_search.o
 PSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
                   find_overlapping_cells.o check_overlap.o test_point_search.o
-BSPERFTEST_OBJ  = bucket_search.o bisection_search.o grid.o utils.o \
-                  find_overlapping_cells.o check_overlap.o perf_test_bucket_search.o
+CSPERFTEST_OBJ  = bucket_search.o bisection_search.o grid.o utils.o \
+                  find_overlapping_cells.o check_overlap.o perf_test_cell_search.o
 DEFGRIDTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_grid.o utils.o grid.o\
                   component.o points.o
 DEFELEMTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_elements.o utils.o \
@@ -109,13 +109,13 @@ test_overlap.x: $(OVTEST_OBJ)
 test_new_check_overlap.x: $(NOVTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
-test_bucket_search.x: $(BSTEST_OBJ)
+test_cell_search.x: $(CSTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_point_search.x: $(PSTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
-perf_test_bucket_search.x: $(BSPERFTEST_OBJ)
+perf_test_cell_search.x: $(CSPERFTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_def_grid.x: $(DEFGRIDTEST_OBJ)
