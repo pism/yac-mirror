@@ -95,11 +95,13 @@ int main (void) {
    //--------------------------------------------
 
    double source_data[11][11];
+   double * p_source_data;
    double target_data[10][10];
 
    set_source_data((double*)source_data, 0.1, 11, 11);
 
-   do_interpolation(interpolation, (double**)&source_data, (double*)target_data);
+   p_source_data = &source_data;
+   do_interpolation(interpolation, &p_source_data, &target_data);
 
    free_search(search_id);
    free_interpolation(&interpolation);
