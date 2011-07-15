@@ -44,7 +44,7 @@ int main (void) {
 
    search_id = search_init(grid_data_a);
 
-   do_search(grid_data_b, search_id, &deps);
+   do_cell_search(grid_data_b, search_id, &deps);
 
    return (EXIT_SUCCESS);
 }

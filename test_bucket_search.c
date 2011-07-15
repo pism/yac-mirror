@@ -34,12 +34,12 @@ int main (void) {
 
    search_id = search_init(grid_data_a);
 
-   do_search(grid_data_b, search_id, &deps);
+   do_cell_search(grid_data_b, search_id, &deps);
 
    // test whether the search returned something in deps
    if (deps.num_elements == 0 || deps.num_deps_per_element == NULL || 
        deps.dependencies == NULL)
-      fputs("do_search returned no result\n\n",stderr);
+      fputs("do_cell_search returned no result\n\n",stderr);
 
    if (deps.num_elements != 4)
       fputs("wrong number of elements in deps\n",stderr);

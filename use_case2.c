@@ -53,25 +53,18 @@ int main (void) {
    // initialise interpolation
    //--------------------------------------------
 
-   unsigned tgt_to_src_cell[10][10];
-   unsigned num_src_cells_per_tgt[10][10];
-   struct dep_list search_result_dep_list;
+   struct dep_list tgt_to_src_cell;
    unsigned search_id;
 
    struct interpolation interpolation;
 
    search_id = search_init(source_grid);
 
-   do_point_search(*get_point_grid(&target_points),
-                    search_id, (unsigned*)tgt_to_src_cell);
-
-   for (unsigned i = 0; i < 10 * 10; ++i)
-      ((unsigned*)&num_src_cells_per_tgt[0][0])[i] = 1;
-   set_dependencies(&search_result_dep_list, 10*10, (unsigned*)num_src_cells_per_tgt,
-                    (unsigned*)tgt_to_src_cell);
+   do_point_search_c(*get_point_grid(&target_points),
+                     search_id, &tgt_to_src_cell);
 
    init_interpolation_ps(&interpolation, source_points, 3, target_points,
-                         *(struct const_dep_list*)&search_result_dep_list,
+                         *(struct const_dep_list*)&tgt_to_src_cell,
                          CORNER_CELL_EDGE_AVG);
 
    //--------------------------------------------
@@ -96,7 +89,7 @@ int main (void) {
 
    free_search(search_id);
    free_interpolation(&interpolation);
-   free_dep_list(&search_result_dep_list);
+   free_dep_list(&tgt_to_src_cell);
    free_points(&source_points_corner);
    free_points(&source_points_cell);
    free_points(&source_points_edge);

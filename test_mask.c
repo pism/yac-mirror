@@ -51,9 +51,9 @@ int main (void) {
       init_points(&tgt_points, &tgt_grid, CELL, tgt_points_coord_x, tgt_points_coord_y);
 
       // do the search
-      do_point_search2(*get_point_grid(&tgt_points),
-                       search_init(*get_point_grid(&src_points)),
-                       &search_results_dep_list);
+      do_point_search_p(*get_point_grid(&tgt_points),
+                        search_init(*get_point_grid(&src_points)),
+                        &search_results_dep_list);
 
       // do the interpolation
       init_interpolation_g(&interpolation, *get_point_grid(&src_points),

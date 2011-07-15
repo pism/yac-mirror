@@ -24,7 +24,7 @@ int main (void) {
 
    struct interpolation interpolation_copy;
 
-   unsigned i, j;
+   unsigned i;
 
    gen_grid_2x2 (&src_grid, src_offset);
    gen_grid_2x2 (&tgt_grid, tgt_offset);
@@ -65,54 +65,10 @@ int main (void) {
 
    { // a test which uses the results of a point search (not all points are interpolated)
 
-      unsigned tgt_corner_to_src_cell[9];
+      struct dep_list tgt_corner_to_src_cell;
 
       // get for each target point the matching source cell
-      do_point_search(tgt_grid, search_init(src_grid), tgt_corner_to_src_cell);
-
-      unsigned num_src_corners_per_tgt[9];
-      unsigned total_num_deps;
-
-      total_num_deps = 0;
-
-      for (i = 0; i < 9; ++i) {
-      
-         if (tgt_corner_to_src_cell[i] != -1) {
-
-            num_src_corners_per_tgt[i] =
-               get_num_cell_corners(src_grid, tgt_corner_to_src_cell[i]);
-
-         } else {
-
-            num_src_corners_per_tgt[i] = 0;
-         }
-         total_num_deps += num_src_corners_per_tgt[i];
-      }
-
-      unsigned * tgt_to_src_corner;
-      unsigned const * curr_src_corners;
-      unsigned * curr_tgt_to_src_corner;
-
-      tgt_to_src_corner = malloc (total_num_deps * sizeof (tgt_to_src_corner[0]));
-      curr_tgt_to_src_corner = tgt_to_src_corner;
-
-      for (i = 0; i < 9; ++i) {
-
-         if (tgt_corner_to_src_cell[i] == -1) continue;
-
-         curr_src_corners = get_cell_corner_indices(src_grid, tgt_corner_to_src_cell[i]);
-
-         for (j = 0; j < num_src_corners_per_tgt[i]; ++j) {
-
-            *curr_tgt_to_src_corner = curr_src_corners[j];
-            ++curr_tgt_to_src_corner;
-         }
-      }
-
-      struct dep_list tgt_src_relation;
-
-      init_dep_list(&tgt_src_relation);
-      set_dependencies(&tgt_src_relation, 9, num_src_corners_per_tgt, tgt_to_src_corner);
+      do_point_search_p(tgt_grid, search_init(src_grid), &tgt_corner_to_src_cell);
 
       struct interpolation avg_interpolation;
 
@@ -121,7 +77,7 @@ int main (void) {
       double tgt_points[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
       init_interpolation_g(&avg_interpolation, src_grid, tgt_grid, 
-                           *(struct const_dep_list *)&tgt_src_relation,
+                           *(struct const_dep_list *)&tgt_corner_to_src_cell,
                            AVERAGE);
 
       for (i = 0; i < 9; ++i) tgt_points[i] = -1;
@@ -139,7 +95,7 @@ int main (void) {
       struct interpolation wavg_interpolation;
 
       init_interpolation_g(&wavg_interpolation, src_grid, tgt_grid, 
-                           *(struct const_dep_list *)&tgt_src_relation,
+                           *(struct const_dep_list *)&tgt_corner_to_src_cell,
                            WAVERAGE);
 
       for (i = 0; i < 9; ++i) tgt_points[i] = -1;
@@ -153,6 +109,7 @@ int main (void) {
       do_interpolation (interpolation_copy, &p_src_points, tgt_points);
       test_interpolation_2x2_wavg_b(tgt_points);
       free_interpolation(&interpolation_copy);
+      free_dep_list(&tgt_corner_to_src_cell);
    }
 
    { // tests the callback funtionallity

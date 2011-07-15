@@ -55,8 +55,8 @@ int main (void) {
 
    search_id = search_init(*get_point_grid(&source_points));
 
-   do_point_search2(*get_point_grid(&target_points),
-                    search_id, &search_result_dep_list);
+   do_point_search_p(*get_point_grid(&target_points),
+                     search_id, &search_result_dep_list);
 
    init_interpolation_g(&interpolation, *get_point_grid(&source_points),
                         *get_point_grid(&target_points),
