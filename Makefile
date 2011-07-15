@@ -29,7 +29,7 @@ UTILS_OBJ       = utils.o
 BITEST_OBJ      = bisection_search.o test_bisection.o
 BIPERFTEST_OBJ  = bisection_search.o perf_test_bisection.o
 OVTEST_OBJ      = check_overlap.o test_overlap.o
-NOVTEST_OBJ     = new_check_overlap.o test_new_check_overlap.o
+NOVTEST_OBJ     = new_check_overlap.o check_overlap.o test_new_check_overlap.o
 CSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
                   find_overlapping_cells.o check_overlap.o test_cell_search.o
 PSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
