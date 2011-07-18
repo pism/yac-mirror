@@ -1,0 +1,125 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "communicator.h"
+#include "communicator_local.h"
+#include "utils.h"
+
+
+unsigned get_comm_size(struct communicator const comm) {
+
+   if (comm.type == LOCAL)
+      return get_comm_size_local(comm);
+
+   return -1;
+}
+
+unsigned get_comm_rank(struct communicator const comm) {
+
+   if (comm.type == LOCAL)
+      return get_comm_rank_local(comm);
+
+   return -1;
+}
+
+void comm_bsend(void * send_buffer, unsigned count, enum comm_data_type data_type,
+                unsigned dest, unsigned tag, struct communicator * comm) {
+
+#ifdef DEBUG
+   fprintf(stderr, "communicator comm_besend: count %d src %d dest %d, tag %d\n",
+           count, get_comm_rank(*comm), dest, tag);
+#endif
+
+   switch (comm->type) {
+
+      case LOCAL: {
+
+         comm_bsend_local(send_buffer, count, data_type, dest, tag, comm);
+         break;
+      }
+   };
+}
+
+void comm_recv_callback(unsigned count, enum comm_data_type data_type,
+                        unsigned source, unsigned tag,
+                        struct communicator * comm, void * user_data,
+                        func_recv_callback recv_callback,
+                        func_recv_callback_cancel recv_callback_cancel) {
+
+#ifdef DEBUG
+   fprintf(stderr, "communicator comm_recv_callback: count %d src %d dest %d, tag %d\n",
+           count, source, get_comm_rank(*comm), tag);
+#endif
+
+   switch (comm->type) {
+
+      case LOCAL: {
+
+         comm_recv_callback_local(count, data_type, source, tag,
+                                  comm, user_data, recv_callback,
+                                  recv_callback_cancel);
+         break;
+      }
+   };
+}
+
+void comm_recv(void * recv_buffer, unsigned * count,
+               enum comm_data_type data_type, unsigned source,
+               unsigned tag, struct communicator * comm) {
+
+#ifdef DEBUG
+   fprintf(stderr, "communicator comm_recv: count %d src %d dest %d, tag %d\n",
+           *count, source, get_comm_rank(*comm), tag);
+#endif
+
+   switch (comm->type) {
+
+      case LOCAL: {
+
+         comm_recv_local(recv_buffer, count, data_type, source, tag, comm);
+         break;
+      }
+   };
+}
+
+void comm_wait(struct communicator * comm, unsigned tag) {
+
+   switch (comm->type) {
+
+      case LOCAL: {
+
+         comm_wait_local(comm, tag);
+         break;
+      }
+   };
+}
+
+void comm_cancel_recv(struct communicator * comm, unsigned tag) {
+
+   switch (comm->type) {
+
+      case LOCAL: {
+
+         comm_cancel_recv_local(comm, tag);
+         break;
+      }
+   };
+}
+
+unsigned get_unique_comm_tag(struct communicator comm, char * identifier_string) {
+
+   return hash(identifier_string);
+}
+
+void free_communicator(struct communicator * comm) {
+
+   switch (comm->type) {
+
+      case LOCAL: {
+
+         free_communicator_local(comm);
+         break;
+      }
+   };
+}

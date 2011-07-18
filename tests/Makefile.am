@@ -2,6 +2,7 @@ noinst_PROGRAMS =							\
 	test_bsend.x							\
 	test_bisection.x                                                \
 	test_cell_search.x						\
+	test_communicator.x						\
 	test_def_elements.x						\
 	test_def_grid.x							\
 	test_def_points.x						\
@@ -61,6 +62,8 @@ test_new_check_overlap_x_SOURCES = test_new_check_overlap.c
 test_overlap_x_SOURCES = test_overlap.c
 
 test_quicksort_x_SOURCES = test_quicksort.c
+
+test_communicator_x_SOURCES = test_communicator.c
 
 AM_CFLAGS = -I$(srcdir)/../src
 

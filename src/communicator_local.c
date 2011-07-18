@@ -1,0 +1,430 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "communicator.h"
+#include "communicator_local.h"
+#include "utils.h"
+
+static struct communicator ** local_comms = NULL;
+static unsigned num_local_comms = 0;
+
+struct local_comm_message {
+
+   struct local_comm_message * next;
+   func_recv_callback recv_callback;
+   func_recv_callback_cancel recv_callback_cancel;
+   void * user_data;
+
+   struct comm_message message;
+};
+
+struct local_comm {
+
+   unsigned rank; // there is only one rank per local comm
+                  // but multiple local comms can communicate with each other
+                  // this is a little hack in order to simulate multiple processes
+
+   struct local_comm_message * open_receives;
+   struct local_comm_message * open_sends;
+   struct local_comm_message * free_messages;
+};
+
+void remove_local_comm_message_from_list(struct local_comm_message ** list,
+                                         struct local_comm_message * message) {
+
+   if (message == *list) {
+
+      *list = message->next;
+   } else {
+
+      struct local_comm_message * temp;
+
+      temp = *list;
+
+      while (temp->next != message)
+         temp = temp->next;
+
+      temp->next = message->next;
+   }
+}
+
+void add_local_comm_message_to_end_of_list(struct local_comm_message ** list,
+                                           struct local_comm_message * message) {
+
+   if (*list == NULL) {
+
+      *list = message;
+   } else {
+
+      struct local_comm_message * temp;
+
+      temp = *list;
+
+      while (temp->next != NULL)
+         temp = temp->next;
+
+      temp->next = message;
+   }
+}
+
+void init_local_comm(struct communicator * comm) {
+
+   comm->type = LOCAL;
+   struct local_comm * local_comm_data;
+   local_comm_data = malloc(1 * sizeof(*local_comm_data));
+   comm->derived_type_data = local_comm_data;
+   local_comm_data->open_receives = NULL;
+   local_comm_data->open_sends = NULL;
+   local_comm_data->free_messages = NULL;
+
+   local_comm_data->rank = num_local_comms;
+
+   local_comms = realloc(local_comms, ++num_local_comms * sizeof(*local_comms));
+   local_comms[num_local_comms-1] = comm;
+}
+
+unsigned get_comm_size_local(struct communicator const comm) {
+
+   return num_local_comms;
+}
+
+unsigned get_comm_rank_local(struct communicator const comm) {
+
+   return ((struct local_comm*)(comm.derived_type_data))->rank;
+}
+
+struct local_comm_message * get_free_local_comm_message(struct communicator * comm) {
+
+   struct local_comm_message * msg;
+
+   if (((struct local_comm*)(comm->derived_type_data))->free_messages == NULL) {
+
+      msg = malloc(1 * sizeof(*msg));
+   } else {
+
+      msg = ((struct local_comm*)(comm->derived_type_data))->free_messages;
+      ((struct local_comm*)(comm->derived_type_data))->free_messages = msg->next;
+      msg->next = NULL;
+   }
+
+   return msg;
+}
+
+void init_local_comm_message(struct local_comm_message * msg, void * buffer,
+                             unsigned tag, unsigned count, enum comm_data_type type,
+                             unsigned dst_rank, unsigned src_rank, void * user_data,
+                             func_recv_callback recv_callback,
+                             func_recv_callback_cancel recv_callback_cancel) {
+
+   msg->message.buffer = buffer;
+   msg->message.tag = tag;
+   msg->message.count = count;
+   msg->message.type = type;
+   msg->message.dst_rank = dst_rank;
+   msg->message.src_rank = src_rank;
+   msg->user_data = user_data;
+   msg->recv_callback = recv_callback;
+   msg->recv_callback_cancel = recv_callback_cancel;
+   msg->next = NULL;
+}
+
+void free_comm_message_local(struct local_comm_message * msg,
+                             struct local_comm * comm) {
+
+   free(msg->message.buffer);
+
+   msg->next = comm->free_messages;
+   comm->free_messages = msg;
+}
+
+void comm_bsend_local(void * send_buffer, unsigned count, enum comm_data_type data_type,
+                unsigned dest, unsigned tag, struct communicator * comm) {
+
+   // make a copy of the buffer
+   void * buffer;
+   unsigned buffer_size;
+
+   switch (data_type) {
+      case COMM_UINT: {
+      
+         buffer_size = sizeof(unsigned);
+         break;
+      }
+      case COMM_DBLE: {
+
+         buffer_size = sizeof(double);
+         break;
+      }
+   };
+
+   buffer_size *= count;
+
+   buffer = malloc(buffer_size);
+
+   memcpy(buffer, send_buffer, buffer_size);
+
+   // get the comm of the receiver rank
+
+   struct communicator * recv_comm;
+
+   recv_comm = local_comms[dest];
+
+   struct local_comm_message * recv_msg, * send_msg;
+
+   // generate a send message
+
+   unsigned source = get_comm_rank_local(*comm);
+
+   send_msg = get_free_local_comm_message(comm);
+
+   init_local_comm_message(send_msg, buffer, tag, count, data_type, dest,
+                           source, NULL, NULL, NULL);
+
+   // check whether there is matching receive
+
+   recv_msg = ((struct local_comm*)(recv_comm->derived_type_data))->open_receives;
+
+   while(recv_msg != NULL && ((recv_msg->message.tag != tag) ||
+         (recv_msg->message.src_rank != source &&
+          recv_msg->message.src_rank != COMM_ANYSOURCE)))
+      recv_msg = recv_msg->next;
+
+   // if there was a matching receive
+   if (recv_msg != NULL) {
+
+      // remove receive message from list of open receives
+      remove_local_comm_message_from_list(
+         &(((struct local_comm*)(recv_comm->derived_type_data))->open_receives),
+         recv_msg);
+
+      // deliver message
+      if (recv_msg->recv_callback != NULL)
+         recv_msg->recv_callback(recv_comm, send_msg->message, recv_msg->user_data);
+
+      // free messages
+      free_comm_message_local(send_msg, comm->derived_type_data);
+      free_comm_message_local(recv_msg, recv_comm->derived_type_data);
+   } else {
+
+      struct local_comm_message * temp;
+
+      temp = ((struct local_comm*)(recv_comm->derived_type_data))->open_sends;
+
+      if (temp == NULL) {
+
+         ((struct local_comm*)(recv_comm->derived_type_data))->open_sends = send_msg;
+      } else {
+         while(temp->next != NULL)
+            temp = temp->next;
+
+         temp->next = send_msg;
+      }
+   }
+}
+
+void comm_recv_callback_local(unsigned count, enum comm_data_type data_type,
+                              unsigned source, unsigned tag,
+                              struct communicator * comm, void * user_data,
+                              func_recv_callback recv_callback,
+                              func_recv_callback_cancel recv_callback_cancel) {
+
+   struct local_comm_message * send_msg;
+
+   // check whether there is already a matching message in the send buffer
+   send_msg = ((struct local_comm*)(comm->derived_type_data))->open_sends;
+   while (send_msg != NULL && ((send_msg->message.tag != tag) || 
+          (send_msg->message.src_rank != source && source != COMM_ANYSOURCE)))
+      send_msg = send_msg->next;
+
+   // if there is a matching message
+   if (send_msg != NULL) {
+
+      // remove send message from list of open sends
+      remove_local_comm_message_from_list(
+         &(((struct local_comm*)(comm->derived_type_data))->open_sends),
+         send_msg);
+
+      // call callback routine
+      if (recv_callback != NULL)
+       recv_callback(comm, send_msg->message, user_data);
+
+      // free message
+      free_comm_message_local(send_msg, comm->derived_type_data);
+
+   } else {
+
+      struct local_comm_message * recv_msg;
+
+      recv_msg = get_free_local_comm_message(comm);
+
+      unsigned dest;
+
+      dest = get_comm_rank(*comm);
+
+      init_local_comm_message(recv_msg, NULL, tag, count, data_type, dest, 
+                              source, user_data, recv_callback,
+                              recv_callback_cancel);
+
+      add_local_comm_message_to_end_of_list(
+         &(((struct local_comm*)(comm->derived_type_data))->open_receives),
+         recv_msg);
+   }
+}
+
+void comm_recv_local(void * recv_buffer, unsigned * count,
+                     enum comm_data_type data_type, unsigned source,
+                     unsigned tag, struct communicator * comm) {
+
+   struct local_comm_message * send_msg;
+
+   // search for a matching message in the send buffer
+   send_msg = ((struct local_comm*)(comm->derived_type_data))->open_sends;
+   while (send_msg != NULL && ((send_msg->message.tag != tag) ||
+          (send_msg->message.src_rank != source && source != COMM_ANYSOURCE)))
+      send_msg = send_msg->next;
+
+   // if there is a matching message
+   if (send_msg != NULL) {
+
+      if (send_msg->message.count > *count) {
+
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
+      }
+
+      *count = send_msg->message.count;
+
+      unsigned buffer_size;
+
+      switch (data_type) {
+         case COMM_UINT: {
+         
+            buffer_size = sizeof(unsigned);
+            break;
+         }
+         case COMM_DBLE: {
+
+            buffer_size = sizeof(double);
+            break;
+         }
+      };
+
+      buffer_size *= send_msg->message.count;
+
+      memcpy(recv_buffer, send_msg->message.buffer, buffer_size);
+
+      // remove send message from list of open sends
+      remove_local_comm_message_from_list(
+         &(((struct local_comm*)(comm->derived_type_data))->open_sends),
+         send_msg);
+
+      // free message
+      free_comm_message_local(send_msg, comm->derived_type_data);
+
+   } else {
+      //TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+}
+
+void comm_wait_local(struct communicator * comm, unsigned tag) {
+
+   struct local_comm * local_comm;
+
+   local_comm = (struct local_comm*)(comm->derived_type_data);
+
+   struct local_comm_message * msg;
+
+   msg = local_comm->open_receives;
+
+   while (msg != NULL)
+      if (msg->message.tag == tag)
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
+      else
+         msg = msg->next;
+
+   msg = local_comm->open_sends;
+
+   while (msg != NULL)
+      if (msg->message.tag == tag)
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
+      else
+         msg = msg->next;
+}
+
+void comm_cancel_recv_local(struct communicator * comm, unsigned tag) {
+
+   struct local_comm * local_comm;
+
+   local_comm = (struct local_comm*)(comm->derived_type_data);
+
+   struct local_comm_message * msg, * temp;
+
+   msg = local_comm->open_receives;
+
+   while (msg != NULL && msg->message.tag == tag) {
+
+      temp = msg->next;
+      if (msg->recv_callback_cancel != NULL)
+         msg->recv_callback_cancel(comm, msg->user_data);
+      free_comm_message_local(msg, comm->derived_type_data);
+      msg = temp;
+   }
+
+   if (msg != local_comm->open_receives)
+      local_comm->open_receives = msg;
+
+   while (msg != NULL && msg->next != NULL) {
+   
+      if (msg->next->message.tag == tag) {
+
+         temp = msg;
+         msg = msg->next;
+         temp->next = msg->next;
+         if (msg->recv_callback_cancel != NULL)
+            msg->recv_callback_cancel(comm, msg->user_data);
+         free_comm_message_local(msg, comm->derived_type_data);
+         msg = temp->next;
+      } else
+         msg = msg->next;
+   }
+}
+
+void free_communicator_local(struct communicator * comm) {
+
+   struct local_comm_message *curr_msg, *next_msg;
+
+   curr_msg = ((struct local_comm*)(comm->derived_type_data))->free_messages;
+
+   while (curr_msg != NULL) {
+      next_msg = curr_msg->next;
+      free(curr_msg);
+      curr_msg = next_msg;
+   }
+   
+   curr_msg = ((struct local_comm*)(comm->derived_type_data))->open_receives;
+
+   while (curr_msg != NULL) {
+      next_msg = curr_msg->next;
+      free(curr_msg);
+      curr_msg = next_msg;
+   }
+
+   curr_msg = ((struct local_comm*)(comm->derived_type_data))->open_sends;
+
+   while (curr_msg != NULL) {
+      next_msg = curr_msg->next;
+      free(curr_msg->message.buffer);
+      free(curr_msg);
+      curr_msg = next_msg;
+   }
+
+   free(comm->derived_type_data);
+
+   free(local_comms);
+   local_comms = NULL;
+   num_local_comms = 0;
+}
