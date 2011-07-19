@@ -109,6 +109,35 @@ int main (void) {
       if (!check_overlap_cells(A,B)) ++err_count, printf("error in line %d\n", __LINE__);
       if (!check_overlap_cells(B,A)) ++err_count, printf("error in line %d\n", __LINE__);
    }
+
+   { // checks a cyclic problem case
+      struct grid_cell A, B;
+      double A_x [] = {-5, 5, 5, -5};
+      double A_y [] = {-5, -5, 5, 5};
+      double B_x [] = {350, 10, 10, 350}; // 10, -10, -10, 10
+      double B_y [] = {-10, -10, 10, 10};
+
+      enum edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
+                                     GREAT_CIRCLE, GREAT_CIRCLE};
+
+      A.coordinates_x = A_x;
+      A.coordinates_y = A_y;
+      A.num_corners = 4;
+      A.edge_type = edge_type;
+      B.coordinates_x = B_x;
+      B.coordinates_y = B_y;
+      B.num_corners = 4;
+      B.edge_type = edge_type;
+
+      if (!new_check_overlap_cells(A,A)) ++err_count, printf("error in line %d\n", __LINE__);
+      if (!new_check_overlap_cells(B,B)) ++err_count, printf("error in line %d\n", __LINE__);
+      if (!new_check_overlap_cells(A,B)) ++err_count, printf("error in line %d\n", __LINE__);
+      if (!new_check_overlap_cells(B,A)) ++err_count, printf("error in line %d\n", __LINE__);
+      if (!check_overlap_cells(A,A)) ++err_count, printf("error in line %d\n", __LINE__);
+      if (!check_overlap_cells(B,B)) ++err_count, printf("error in line %d\n", __LINE__);
+      if (!check_overlap_cells(A,B)) ++err_count, printf("error in line %d\n", __LINE__);
+      if (!check_overlap_cells(B,A)) ++err_count, printf("error in line %d\n", __LINE__);
+   }
    if (err_count)
       fprintf(stderr, "%d errors occurred.\n", err_count);
    else

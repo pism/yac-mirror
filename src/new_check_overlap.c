@@ -10,6 +10,22 @@ static double const pi = 3.14159265358979323846;
 static double const rad = 3.14159265358979323846 / 180.0;
 static double const deg = 180.0 / 3.14159265358979323846;
 
+static double get_angle_rad(double a_lon, double b_lon) {
+
+   while (a_lon - b_lon >   pi) b_lon += 2 * pi;
+   while (a_lon - b_lon < - pi) b_lon -= 2 * pi;
+
+   return a_lon - b_lon;
+}
+
+static double get_angle_deg(double a_lon, double b_lon) {
+
+   while (a_lon - b_lon >   180) b_lon += 360.0;
+   while (a_lon - b_lon < - 180) b_lon -= 360.0;
+
+   return a_lon - b_lon;
+}
+
 // taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
 static void LLtoXYZ(struct point p_in, double p_out[]) {
    
@@ -92,7 +108,7 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
 
    double a_[3], b_[3], c_[3], d_[3], e_ab[3], e_cd[3];
 
-   // TODO check for check for special case: meridian
+   // TODO check for special case: meridian
 
    LLtoXYZ(edge_a.points[0], a_);
    LLtoXYZ(edge_a.points[1], b_);
@@ -176,7 +192,7 @@ int get_vertex_of_gc(struct point a, struct point b, struct point * vertex) {
    double dist_a_b;
 
    // if a and b are identically -> cannot define a great circle
-   if (fabs (a.lat - b.lat) < tol && fabs(a.lon - b.lon) < tol) return 0;
+   if (fabs (a.lat - b.lat) < tol && fabs(get_angle_rad(a.lon, b.lon)) < tol) return 0;
    dist_a_b = acos (sin(a.lat) * sin(b.lat) +
                     cos(a.lat) * cos(b.lat) * cos (b.lon - a.lon));
 
@@ -210,22 +226,6 @@ int get_vertex_of_gc(struct point a, struct point b, struct point * vertex) {
    }
 
    return 1;
-}
-
-static double get_angle_rad(double a_lon, double b_lon) {
-
-   while (a_lon - b_lon >   pi) b_lon += 2 * pi;
-   while (a_lon - b_lon < - pi) b_lon -= 2 * pi;
-
-   return a_lon - b_lon;
-}
-
-static double get_angle_deg(double a_lon, double b_lon) {
-
-   while (a_lon - b_lon >   180) b_lon += 360.0;
-   while (a_lon - b_lon < - 180) b_lon -= 360.0;
-
-   return a_lon - b_lon;
 }
 
 // compute the intersection points of a great circles (defined by a and b)
@@ -341,7 +341,7 @@ static void get_edge(struct grid_cell const cell, unsigned edge_index,
 static int intersect (struct edge const edge_a, struct edge const edge_b,
                       struct point * intersection) {
 
-   // if both edges are no circles of latitude then they to not intersect
+   // if both edges are circles of latitude then they to not intersect
    if (edge_a.edge_type == LAT_CIRCLE && edge_b.edge_type == LAT_CIRCLE)
       return 0;
 
@@ -372,6 +372,8 @@ static int intersect (struct edge const edge_a, struct edge const edge_b,
 
    } else {
       // the edge type is unknown....
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
       return 0;
    }
 
@@ -415,7 +417,7 @@ static int edge_direction(struct edge edge) {
    // check if the edge is a meridian
    if (fabs(90.0 - fabs(edge.points[0].lat)) < tol ||
        fabs(90.0 - fabs(edge.points[1].lat)) < tol ||
-       fabs(edge.points[0].lon - edge.points[1].lon) < tol)
+       fabs(get_angle_deg(edge.points[0].lon, edge.points[1].lon)) < tol)
       return 0;
 
    return (get_angle_deg(edge.points[0].lon, edge.points[1].lon) > 0.0) ? 1 : -1;
@@ -425,7 +427,7 @@ static int edge_direction2(struct point a, struct point b) {
    // check if the edge is a meridian
    if (fabs(90.0 - fabs(a.lat)) < tol ||
        fabs(90.0 - fabs(b.lat)) < tol ||
-       fabs(a.lon - b.lon) < tol)
+       fabs(get_angle_deg(a.lon, b.lon)) < tol)
       return 0;
 
    return (get_angle_deg(a.lon, b.lon) > 0.0) ? 1 : -1;
@@ -438,6 +440,7 @@ static int inside (struct grid_cell const cell_a,
    unsigned i, j;
 
    struct point cell_bounding_box[2];
+   double curr_angle[2], max_angle;
    int closer_to_north_pole;
 
    struct point intersection;
@@ -445,17 +448,25 @@ static int inside (struct grid_cell const cell_a,
 
    point_edge.edge_type = GREAT_CIRCLE;
 
-   // compute bounding box of cell
+   // compute bounding box of cell a
    cell_bounding_box[0].lon = cell_a.coordinates_x[0];
    cell_bounding_box[0].lat = cell_a.coordinates_y[0];
    cell_bounding_box[1].lon = cell_a.coordinates_x[0];
    cell_bounding_box[1].lat = cell_a.coordinates_y[0];
+   curr_angle[0] = 0; curr_angle[1] = 0; max_angle = 0;
+
    for (i = 1; i < cell_a.num_corners; ++i) {
 
-      if (cell_bounding_box[0].lon > cell_a.coordinates_x[i])
+      curr_angle[0] = get_angle_deg(cell_bounding_box[0].lon, cell_a.coordinates_x[i]);
+      curr_angle[1] = get_angle_deg(cell_a.coordinates_x[i], cell_bounding_box[1].lon);
+
+      if (curr_angle[0] > curr_angle[1] && curr_angle[0] > max_angle) {
          cell_bounding_box[0].lon = cell_a.coordinates_x[i];
-      if (cell_bounding_box[1].lon < cell_a.coordinates_x[i])
+         max_angle = curr_angle[0];
+      } else if (curr_angle[1] > curr_angle[0] && curr_angle[1] > max_angle) {
          cell_bounding_box[1].lon = cell_a.coordinates_x[i];
+         max_angle = curr_angle[1];
+      }
 
       if (cell_bounding_box[0].lat > cell_a.coordinates_y[i])
          cell_bounding_box[0].lat = cell_a.coordinates_y[i];
@@ -503,7 +514,7 @@ static int inside (struct grid_cell const cell_a,
 
       } else { // point is at pole
       
-         // use a point on the equator that is as far away as possible from cell a
+         // use a point on the equator, which is as far away as possible from cell a,
          // as the outside point
          point_edge.points[1].lat = 0;
          point_edge.points[1].lon = 180 + cell_bounding_box[1].lon -
@@ -563,7 +574,7 @@ static int inside (struct grid_cell const cell_a,
 
             if (matching_endpoint >= 0 &&
                 (fabs(90.0 - fabs(intersection.lat)) < tol ||
-                 fabs(cell_edge.points[matching_endpoint].lon - intersection.lon) < tol)) {
+                 fabs(get_angle_deg(cell_edge.points[matching_endpoint].lon, intersection.lon)) < tol)) {
 
                // check the direction of the cell edge (edge can have a positive or
                // negative direction in terms of longitues)
@@ -601,7 +612,7 @@ static int exact (struct grid_cell const cell_a,
    for (i = 0; i < cell_a.num_corners; ++i) {
       for (j = 0; j < cell_b.num_corners; ++j) {
 
-         if (fabs(cell_a.coordinates_x[i] - cell_b.coordinates_x[j]) < tol &&
+         if (fabs(get_angle_deg(cell_a.coordinates_x[i], cell_b.coordinates_x[j])) < tol &&
              fabs(cell_a.coordinates_y[i] - cell_b.coordinates_y[j]) < tol) {
 
             if (++n > 2) return 1;
