@@ -46,9 +46,6 @@ struct grid {
 
    double * cell_corners_x, * cell_corners_y;
 
-   unsigned num_masks;
-   int ** masks;
-
    // connectivity
    int * glob_index_rank;
    int * grid_glob_index;
@@ -97,8 +94,6 @@ void init_reg2d_grid(struct grid * grid, double * coordinates_x,
 void init_curve2d_grid(struct grid * grid, double * coordinates_x, 
                        double * coordinates_y, unsigned const num_cells[2],
                        unsigned const cyclic[2]);
-
-unsigned add_mask_to_grid(struct grid * grid, int * mask); // adds a new mask to a grid and returns a mask id
 
 // routine declaration
 
