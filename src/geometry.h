@@ -16,6 +16,9 @@ int new_check_overlap_cells (struct grid_cell const cell_a,
                              struct grid_cell const cell_b);
 int point_in_cell (struct point point, struct grid_cell cell);
 
+double get_angle_rad(double a_lon, double b_lon);
+double get_angle_deg(double a_lon, double b_lon);
+
 void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_grid,
                              struct const_dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep);

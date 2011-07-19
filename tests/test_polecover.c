@@ -32,5 +32,15 @@ int main (void) {
    else
       puts("test was successful");
 
+   clat[0] = -10; clon[0] =  300;
+   clat[1] = -10; clon[1] =   60; // 420
+   clat[2] =  10; clon[2] =   60; // 420
+   clat[3] =  10; clon[3] =  300;
+
+   if (cell_covers_pole(4, clon, clat))
+      fprintf(stderr,"an error occured in line %d\n", __LINE__);
+   else
+      puts("test was successful");
+
    return (EXIT_SUCCESS);
 }

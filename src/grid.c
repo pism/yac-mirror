@@ -1,7 +1,9 @@
+#include <stdlib.h>
+
 #include "grid.h"
 #include "utils.h"
 #include "math.h"
-#include <stdlib.h>
+#include "geometry.h"
 
 void init_grid_cell(struct grid_cell * cell) {
 
@@ -1104,7 +1106,6 @@ unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon,
    unsigned i;
 
    int sense;
-   double angle;
 
    // test if any corner is directly on the pole
    for (i = 0; i < num_corners; ++i)
@@ -1116,15 +1117,13 @@ unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon,
 
    for (i = 0; i < num_corners-1; ++i) {
 
-      angle = corners_lon[i+1] - corners_lon[i];
-      if (angle - (double)((int)((angle - 180.0)/360.0))*360.0 >= 0.0)
+      if (get_angle_deg(corners_lon[i+1], corners_lon[i]) >= 0.0)
          ++sense;
       else 
          --sense;
    }
 
-   angle = corners_lon[0] - corners_lon[num_corners-1];
-   if (angle - (double)((int)((angle - 180.0)/360.0))*360.0 >= 0.0)
+   if (get_angle_deg(corners_lon[0], corners_lon[num_corners-1]) >= 0.0)
       ++sense;
    else 
       --sense;
