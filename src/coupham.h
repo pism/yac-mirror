@@ -15,7 +15,7 @@ void location (int const * data, unsigned data_length,
 	       int const * axis_data, unsigned axis_length,
 	       int * position, int * found);
 
-unsigned search_init (struct grid * grid_data);
+unsigned search_init (struct grid grid_data);
 
 void do_cell_search (struct grid const grid_data, unsigned const search_id, 
                      struct dep_list * tgt_to_src_cells);
