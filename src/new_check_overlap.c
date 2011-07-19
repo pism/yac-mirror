@@ -10,7 +10,7 @@ static double const pi = 3.14159265358979323846;
 static double const rad = 3.14159265358979323846 / 180.0;
 static double const deg = 180.0 / 3.14159265358979323846;
 
-static double get_angle_rad(double a_lon, double b_lon) {
+double get_angle_rad(double a_lon, double b_lon) {
 
    while (a_lon - b_lon >   pi) b_lon += 2 * pi;
    while (a_lon - b_lon < - pi) b_lon -= 2 * pi;
@@ -18,7 +18,7 @@ static double get_angle_rad(double a_lon, double b_lon) {
    return a_lon - b_lon;
 }
 
-static double get_angle_deg(double a_lon, double b_lon) {
+double get_angle_deg(double a_lon, double b_lon) {
 
    while (a_lon - b_lon >   180) b_lon += 360.0;
    while (a_lon - b_lon < - 180) b_lon -= 360.0;
