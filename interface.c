@@ -10,26 +10,29 @@
 #endif
 
 
-     void cham_init () {
-#ifdef __with_MPI
-#else
-#endif
+     void cham_cinit () {
+       cham_init();
        return;
      }
 
 /* -------------------------------------------------------------------------------- */
 
      void cham_cfinalize () {
-#ifdef __with_MPI
-#else
-#endif
+       cham_finalize();
+       return;
+     }
+
+/* -------------------------------------------------------------------------------- */
+
+     void cham_csearch () {
+       cham_search();
        return;
      }
 
 /* -------------------------------------------------------------------------------- */
 
 #ifdef __with_MPI
-     void cham_cget_localcomm ( Fint * local_communicator ) {
+     void cham_cget_localcomm ( int * local_communicator ) {
        local_communicator = 0;
        return;
      }

@@ -4,6 +4,10 @@
 !>
 !>  Interface descriptions for
 !>
+!>  - cham_init
+!>  - cham_finalize
+!>  - cham_search
+!>
 !>  - cham_fdef_grid
 !>  - cham_fdef_elements
 !>  - cham_fdef_points
@@ -24,6 +28,49 @@ module mo_finterface
   integer, parameter :: CHAM_UNDEFINED = 0
   integer, parameter :: CHAM_UNSTRUCT  = 1
   integer, parameter :: CHAM_REG2D     = 2
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interface for cham collective routines
+  !!
+  !-----------------------------------------------------------------------
+
+  interface cham_finit
+     subroutine cham_finit ()
+     end subroutine cham_finit
+  end interface
+
+  interface cham_fsearch
+     subroutine cham_fsearch
+     end subroutine cham_fsearch
+  end interface
+
+  interface cham_ffinalize
+     subroutine cham_ffinalize ()
+     end subroutine cham_ffinalize
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  interface cham_cinit
+     subroutine cham_cinit () bind( c )
+       use, intrinsic :: iso_c_binding
+     end subroutine cham_cinit
+  end interface
+
+  interface cham_csearch
+     subroutine cham_csearch () bind( c )
+       use, intrinsic :: iso_c_binding
+     end subroutine cham_csearch
+  end interface
+
+  interface cham_cfinalize
+     subroutine cham_cfinalize () bind( c )
+       use, intrinsic :: iso_c_binding
+     end subroutine cham_cfinalize
+  end interface
+
+#endif
 
   !-----------------------------------------------------------------------
   !>

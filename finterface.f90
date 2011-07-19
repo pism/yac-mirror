@@ -29,6 +29,36 @@
 !!
 !<
 !
+! -------------------------- init -------------------------------------
+
+subroutine cham_finit ( )
+
+  use mo_finterface, dummy => cham_finit
+
+  call cham_cinit ( )
+
+end subroutine cham_finit
+
+! -------------------------- final -------------------------------------
+
+subroutine cham_ffinalize ( )
+
+  use mo_finterface, dummy => cham_ffinalize
+
+  call cham_cfinalize ( )
+
+end subroutine cham_ffinalize
+
+! -------------------------- search -------------------------------------
+
+subroutine cham_fsearch ( )
+
+  use mo_finterface, dummy => cham_fsearch
+
+  call cham_csearch ( )
+
+end subroutine cham_fsearch
+
 ! ------------------------ def_comp ------------------------------------
 
 subroutine cham_fdef_comp ( comp_name, comp_id )

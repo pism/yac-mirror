@@ -1,6 +1,11 @@
 #include "champ.h"
 
-void cham_cfinalize ( ) {
+void cham_finalize ( ) {
+
+#ifdef __with_MPI
+
+  char filename[132];
+  int l_debug;
 
   int argc;
   char **argv;
@@ -10,11 +15,6 @@ void cham_cfinalize ( ) {
 
   int global_size;
   int global_rank;
-
-  char filename[132];
-  int l_debug;
-
-#ifndef NOMPI
 
   /* -------------------------------------------------------------------
      Check MPI Finalization
@@ -48,8 +48,6 @@ void cham_cfinalize ( ) {
   /* -------------------------------------------------------------------
      Initialise variables
      ------------------------------------------------------------------- */
-
-  ierr = 0;
 
   MPI_is_finalized  = 0;
 

@@ -3,19 +3,19 @@
 
 void cham_init ( ) {
 
-  int argc;
-  char **argv;
+  char filename[132];
+  int l_debug;
 
-  int ierror;
+#ifdef __with_MPI 
+
   int ierr;
+  int ierror;
 
   int global_size;
   int global_rank;
 
-  char filename[132];
-  int l_debug;
-
-#ifndef NOMPI
+  int argc;
+  char **argv;
 
   l_debug = 1;
 
@@ -25,6 +25,8 @@ void cham_init ( ) {
   /* -------------------------------------------------------------------
      Check MPI Initialization
      ------------------------------------------------------------------- */
+
+  printf ("Hello Rene \n");
 
   MPI_is_initialized_by_cham = 0;
 
@@ -96,7 +98,7 @@ void cham_init ( ) {
      Initialise variables
      ------------------------------------------------------------------- */
 
-  ierr = 0;
+  l_debug = 1;
 
   MPI_is_initialized_by_cham = 0;
   MPI_is_initialized         = 0;

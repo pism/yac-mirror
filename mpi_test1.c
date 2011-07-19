@@ -63,5 +63,5 @@ main()
    if ( !flag )
      ierror = MPI_Finalize();
 
-   cham_cfinalize ();
+   cham_finalize ();
 }

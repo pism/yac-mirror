@@ -12,9 +12,10 @@
 
 */
      void cham_init ();
+     void cham_cinit ();
 
 #ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB0 ( cham_cinit, CHAM_CINIT, cham_cinit, )
+     FCALLSCSUB0 ( cham_init, CHAM_INIT, cham_init )
 #endif
 
 /* -------------------------------------------------------------------------------- */
@@ -22,10 +23,23 @@
 /** Finalisation
 
 */
+     void cham_finalize ();
      void cham_cfinalize ();
 
 #ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB0 ( cham_cfinalize, CHAM_CFINALIZE, cham_cfinalize, )
+     FCALLSCSUB0 ( cham_finalize, CHAM_FINALIZE, cham_finalize )
+#endif
+
+/* -------------------------------------------------------------------------------- */
+
+/** Search
+
+*/
+     void cham_search ();
+     void cham_csearch ();
+
+#ifdef __WITHOUT_ISO_C_BINDING
+     FCALLSCSUB0 ( cham_search, CHAM_SEARCH, cham_search )
 #endif
 
 /* -------------------------------------------------------------------------------- */
@@ -45,8 +59,6 @@
 
 /* -------------------------------------------------------------------------------- */
 
-#ifndef __with_MPI
-
 /** Providing the local MPI communicator
 
 */
@@ -55,8 +67,6 @@
 
 #ifdef __WITHOUT_ISO_C_BINDING
      FCALLSCSUB1 ( cham_cget_localcomm, CHAM_CGET_LOCALCOMM, cham_cget_localcomm, PINT )
-#endif
-
 #endif
 
 /* -------------------------------------------------------------------------------- */
@@ -221,19 +231,4 @@
 
 #ifdef __WITHOUT_ISO_C_BINDING
      FCALLSCSUB5 ( cham_cdef_point_connectivity, CHAM_CDEF_POINT_CONNECTIVITY, cham_cdef_point_connectivity, INT, INT, INTV, INT, INTV )
-#endif
-
-
-/* -------------------------------------------------------------------------------- */
-
-/** Get the local MPI communicator for the component
-
-     \param local_communicator - MPI communicator for component local communication
-
-*/
-
-	  void cham_cdef_localcomm ( local_communicator );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB1 ( cham_cget, CHAM_CGET_LOCALCOMM, cham_cget_localcomm, INTV )
 #endif

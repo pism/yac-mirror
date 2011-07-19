@@ -1,7 +1,8 @@
 .SUFFIXES: .o .f90
 #
 CC      = gcc
-CFLAGS  = -Wall -std=c99 -pg -Df2cFortran
+CFLAGS  = -Wall -std=c99 -pg -D__WITHOUT_ISO_C_BINDING -Df2cFortran
+#CFLAGS  = -Wall -std=c99 -pg
 
 FC      = gfortran
 FFLAGS  = -pg
@@ -36,12 +37,14 @@ PSTEST_OBJ      = bucket_search.o bisection_search.o grid.o utils.o \
                   find_overlapping_cells.o check_overlap.o test_point_search.o
 CSPERFTEST_OBJ  = bucket_search.o bisection_search.o grid.o utils.o \
                   find_overlapping_cells.o check_overlap.o perf_test_cell_search.o
+INITFINTEST_OBJ = interface.o finterface.o mo_finterface.o test_init_final.o utils.o grid.o \
+                  component.o points.o cham_init.o cham_finalize.o cham_search.o
 DEFGRIDTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_grid.o utils.o grid.o\
-                  component.o points.o
+                  component.o points.o cham_init.o cham_finalize.o  cham_search.o 
 DEFELEMTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_elements.o utils.o \
-                  grid.o component.o points.o
+                  grid.o component.o points.o cham_init.o cham_finalize.o  cham_search.o 
 DEFPOINTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_points.o utils.o grid.o \
-                  component.o points.o
+                  component.o points.o cham_init.o cham_finalize.o  cham_search.o 
 PCTEST_OBJ      = grid.o utils.o test_polecover.o
 FOCTEST_OBJ     = find_overlapping_cells.o utils.o grid.o check_overlap.o \
                   test_find_overlap.o
@@ -127,6 +130,9 @@ test_def_elements.x: $(DEFELEMTEST_OBJ)
 test_def_points.x: $(DEFPOINTEST_OBJ)
 	$(FC) $(FFLAGS) $^ -o $@ $(LDFLAGS)
 
+test_init_final.x: $(INITFINTEST_OBJ)
+	$(FC) $(FFLAGS) $^ -o $@ $(LDFLAGS)
+
 test_polecover.x: $(PCTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
@@ -161,6 +167,9 @@ test_interpolation.x: $(INTTEST_OBJ)
 # Fortran API Test programms
 #-------------------------------------------------------------------------------
 #
+test_init_final.o: test_init_final.F90
+	$(FC) $(FFLAGS) -c test_init_final.F90
+#
 test_def_elements.o: test_def_elements.F90
 	$(FC) $(FFLAGS) -c test_def_elements.F90
 # 
@@ -184,8 +193,14 @@ mo_finterface.o: mo_finterface.F90
 # C User API and internal C interfaces
 #-------------------------------------------------------------------------------
 #
-interface.o: interface.c interface.h cfortran.h grid.c utils.c
+interface.o: interface.c interface.h cfortran.h grid.c utils.c cham_init.o cham_finalize.o cham_search.o
 	$(CC) $(CFLAGS) -c interface.c
+cham_finalize.o: cham_finalize.c
+	$(CC) $(CFLAGS) -c cham_finalize.c
+cham_init.o: cham_init.c
+	$(CC) $(CFLAGS) -c cham_init.c
+cham_search.o: cham_search.c
+	$(CC) $(CFLAGS) -c cham_search.c
 #
 #-------------------------------------------------------------------------------
 # Clean directory
