@@ -177,5 +177,19 @@ int main (void) {
 
    test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
 
+   // normal case + some heavier cyclic stuff + shifted end of edge b
+   edge_a.points[0].lon = 67.5, edge_a.points[0].lat =  40;
+   edge_a.points[1].lon = 67.5, edge_a.points[1].lat = -13;
+   edge_b.points[0].lon =   45, edge_b.points[0].lat =   0;
+   edge_b.points[1].lon =  450, edge_b.points[1].lat =   0; //90, 0
+
+   ref_p.lon = -112.5, ref_p.lat = 0;
+   ref_q.lon = 67.5, ref_q.lat = 0;
+   ref_ret_value = q_between_ab + q_between_cd;
+
+   ret_val = gcxgc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
    return EXIT_SUCCESS;
 }
