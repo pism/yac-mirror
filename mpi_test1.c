@@ -11,6 +11,8 @@ main()
   int rank;
   int npes;
   int argc;
+  int flag;
+
   double *send_buffer;
   double *recv_buffer;
   MPI_Status lstatus;
@@ -21,6 +23,8 @@ main()
    
    char **argv;
 
+   cham_init ();
+
    send_buffer = malloc ( num * sizeof(send_buffer[0]) );
    recv_buffer = malloc ( num * sizeof(recv_buffer[0]) );
 
@@ -29,7 +33,10 @@ main()
      recv_buffer[i] = 0;
    }
 
-   ierror = MPI_Init ( &argc, &argv );
+   ierror = MPI_Initialized ( &flag );
+
+   if ( flag == 0 )
+     ierror = MPI_Init ( &argc, &argv );
       
    ierror = MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
    ierror = MPI_Comm_size ( MPI_COMM_WORLD, &npes );
@@ -53,5 +60,8 @@ main()
      }
    }
 
-   ierror = MPI_Finalize();
+   if ( !flag )
+     ierror = MPI_Finalize();
+
+   cham_cfinalize ();
 }

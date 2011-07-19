@@ -1,10 +1,21 @@
+#ifndef NOMPI
 #include "mpi.h"
+#endif
 
 /* Stuff for the parallelisation of the coupler
    --------------------------------------------
-
-   - routines
+   - variables
+   - interfaces
    - macros
+*/
+
+  int err_len;
+
+  char err_string[MPI_MAX_ERROR_STRING];
+
+  int MPI_is_initialized;
+  int MPI_is_initialized_by_cham;
+  int MPI_is_finalized;
 
 /* =======================================================================
    Interfaces

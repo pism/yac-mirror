@@ -1,3 +1,5 @@
+#include <string.h>
+#include "champ.h"
 
 void cham_init ( ) {
 
@@ -7,40 +9,41 @@ void cham_init ( ) {
   int ierror;
   int ierr;
 
-  int err_len;
-  char * err_string;
-
-  int MPI_is_initialized;
-  int MPI_was_initialized;
-
-  MPI_comm global_comm;
-
   int global_size;
   int global_rank;
 
+  char filename[132];
+  int l_debug;
+
 #ifndef NOMPI
+
+  l_debug = 1;
+
+  char err_string[MPI_MAX_ERROR_STRING];
+  MPI_Comm global_comm;
 
   /* -------------------------------------------------------------------
      Check MPI Initialization
      ------------------------------------------------------------------- */
 
-  MPI_was_initialized = 0;
+  MPI_is_initialized_by_cham = 0;
 
-  ierr = MPI_Initialized ( MPI_is_initialized );
+  ierr = MPI_Initialized ( &MPI_is_initialized );
 
   if ( ierr != MPI_SUCCESS ) {
-    ierror = MPI_Error_string ( ierr, err_string, err_len );
-    fprint  ( 'Error in MPI_Inititialized', %d \n, err_string );
-
+    ierror = MPI_Error_string ( ierr, err_string, &err_len );
+    printf  ( "Error in MPI_Inititialized %s \n", err_string );
+  }
+  
   if ( MPI_is_initialized == 0 ) {
 
     ierr = MPI_Init ( &argc, &argv );
 
     if ( ierr != MPI_SUCCESS ) {
-      ierror = MPI_Error_string ( ierr, err_string, err_len );
-      fprint  ( 'Error in MPI_Init', %d \n, err_string );
+      ierror = MPI_Error_string ( ierr, err_string, &err_len );
+      printf  ( "Error in MPI_Init %s \n", err_string );
     } else
-      MPI_was_initialized = 1;
+      MPI_is_initialized_by_cham = 1;
   }
 
   /* -------------------------------------------------------------------
@@ -53,33 +56,33 @@ void cham_init ( ) {
      Create own communicator for coupling
      ------------------------------------------------------------------- */
 
-  ierr = MPI_Comm_dup (MPI_COMM_WORLD, global_comm);
+  ierr = MPI_Comm_dup (MPI_COMM_WORLD, &global_comm);
 
   if ( ierr != MPI_SUCCESS ) {
-    ierror = MPI_Error_string ( ierr, err_string, err_len );
-    fprint  ( 'Error in MPI_Comm_dub ', %s \n, err_string );
+    ierror = MPI_Error_string ( ierr, err_string, &err_len );
+    printf  ( "Error in MPI_Comm_dub %s \n", err_string );
   }
 
   /* -------------------------------------------------------------------
      Size of coupled application and rank in the coupled system
      ------------------------------------------------------------------- */
 
-  ierr = MPI_Comm_rank ( global_comm, global_rank );
+  ierr = MPI_Comm_rank ( global_comm, &global_rank );
 
   if ( ierr != MPI_SUCCESS ) {
-    ierror = MPI_Error_string ( ierr, err_string, err_len  );
-    fprint ( 'Error in getting global rank ', %s , err_string );
+    ierror = MPI_Error_string ( ierr, err_string, &err_len  );
+    printf ( "Error in getting global rank %s \n", err_string );
   }
 
-  ierr = MPI_Comm_size ( global_comm, global_size );
+  ierr = MPI_Comm_size ( global_comm, &global_size );
 
-  if ( ierr /= MPI_SUCCESS ) {
-    ierr = MPI_Error_string ( ierr, err_string, err_len );
-    fprint ( 'Error in getting global rank ' %s \n, err_string );
+  if ( ierr != MPI_SUCCESS ) {
+    ierr = MPI_Error_string ( ierr, err_string, &err_len );
+    printf ( "Error in getting global rank %s \n", err_string );
   }
 
   if ( l_debug == 1 )
-    filename = 'global_rank.log';
+    strcpy (filename, "global_rank.log");
 
   /* -------------------------------------------------------------------
      Initialise list of events (move to some other place later)
@@ -95,8 +98,11 @@ void cham_init ( ) {
 
   ierr = 0;
 
+  MPI_is_initialized_by_cham = 0;
+  MPI_is_initialized         = 0;
+
   if ( l_debug == 1 )
-    filename = 'global_rank.log';
+    strcpy (filename, "global_rank.log");
 
 #endif
 

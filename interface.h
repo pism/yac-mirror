@@ -232,7 +232,7 @@
 
 */
 
-	  void cham_cdf_localcomm ( local_communicator );
+	  void cham_cdef_localcomm ( local_communicator );
 
 #ifdef __WITHOUT_ISO_C_BINDING
      FCALLSCSUB1 ( cham_cget, CHAM_CGET_LOCALCOMM, cham_cget_localcomm, INTV )
