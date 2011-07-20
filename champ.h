@@ -14,14 +14,17 @@
   int MPI_is_finalized;
 
 #ifdef __with_MPI
+  MPI_Comm global_comm;
+
   int err_len;
 
   char err_string[MPI_MAX_ERROR_STRING];
 
-
 /* =======================================================================
    Interfaces
    ======================================================================= */
+
+MPI_Comm split ( int global_comp_id );
 
 /* -----------------------------------------------------------------------
    - buffered send

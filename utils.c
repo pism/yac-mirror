@@ -297,3 +297,16 @@ void remove_dependencies_of_indices(struct dep_list * dep, unsigned * indices,
    dep->dependencies = realloc(dep->dependencies, get_total_num_dependencies(*dep) *
                                sizeof(dep->dependencies[0]));
 }
+
+unsigned int hash(char *str) {
+
+        unsigned int hash = 5381;
+        int c;
+
+        while (c = *str++)
+            hash = ((hash << 5) + hash) + c; /* hash * 33 + c */
+
+        return hash;
+    }
+
+

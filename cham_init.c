@@ -21,7 +21,6 @@ void cham_init ( ) {
   l_debug = 1;
 
   char err_string[MPI_MAX_ERROR_STRING];
-  MPI_Comm global_comm;
 
   /* -------------------------------------------------------------------
      Check MPI Initialization

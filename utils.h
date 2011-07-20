@@ -49,4 +49,21 @@ void free_dep_list(struct dep_list * list);
 
 unsigned pointer_to_unique_id(void * pointer);
 void *   unique_id_to_pointer(unsigned id);
+
+/* --------------------------------------------------------------------
+
+   Hash function
+
+   This algorithm (k=33) was first reported by dan bernstein many
+   years ago in comp.lang.c. another version of this algorithm (now
+   favored by bernstein) uses xor: hash(i) = hash(i - 1) * 33 ^
+   str[i]; the magic of number 33 (why it works better than many other
+   constants, prime or not) has never been adequately explained.
+
+   Source: http://www.cse.yorku.ca/~oz/hash.html 
+
+   --------------------------------------------------------------------- */
+
+unsigned int hash(char *str);
+
 #endif // UTILS_H

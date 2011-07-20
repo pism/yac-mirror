@@ -23,6 +23,7 @@ $CC $CFLAGS $CPPKEY grid.c
 $CC $CFLAGS $CPPKEY mask.c
 $CC $CFLAGS $CPPKEY points.c
 $CC $CFLAGS $CPPKEY utils.c
+$CC $CFLAGS $CPPKEY split.c
 $CC $CFLAGS $CPPKEY avg_interpolation.c
 $CC $CFLAGS $CPPKEY wavg_interpolation.c
 $CC $CFLAGS $CPPKEY cce_interpolation.c
@@ -34,4 +35,4 @@ $FC $FFLAGS $CPPKEY mo_finterface.F90
 $FC $FFLAGS $CPPKEY finterface.f90
 $FC $FFLAGS $CPPKEY test_init_final.F90
 
-$LD $LDFLAGS cham_init.o cham_search.o cham_finalize.o component.o grid.o mask.o points.o avg_interpolation.o wavg_interpolation.o cce_interpolation.o interpolation.o utils.o mo_finterface.o interface.o finterface.o test_init_final.o -o test_init_final
+$LD $LDFLAGS cham_init.o cham_search.o cham_finalize.o split.o component.o grid.o mask.o points.o avg_interpolation.o wavg_interpolation.o cce_interpolation.o interpolation.o utils.o mo_finterface.o interface.o finterface.o test_init_final.o -o test_init_final

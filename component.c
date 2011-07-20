@@ -14,8 +14,16 @@ void init_component (struct component * component, char const * name) {
 
    strcpy(component->name,name);
 
-   component->numOfGrids = 0;
-   component->grids = NULL;
+   component->numOfGrids     = 0;
+   component->grids          = NULL;
+   component->global_comp_id = hash(component->name);
+
+#ifdef __with_MPI
+   component->communicator = split (component->global_comp_id);
+#else
+   component->communicator = 0;
+#endif
+
 }
 
 void add_grid_to_component (struct component * component, struct grid * grid) {
@@ -25,3 +33,4 @@ void add_grid_to_component (struct component * component, struct grid * grid) {
                               sizeof (component->grids[0]));
    component->grids[component->numOfGrids-1] = grid;
 }
+

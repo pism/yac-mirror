@@ -1,4 +1,8 @@
+#ifdef __with_MPI
+#include "champ.h"
+#endif
 #include "grid.h"
+#include "utils.h"
 
 // general component struct
 struct component {
@@ -7,7 +11,14 @@ struct component {
 
   char * name;
   int numOfGrids;
+  unsigned int global_comp_id;
   struct grid ** grids;
+#ifdef __with_MPI
+  MPI_Comm communicator;
+#else
+  int communicator;
+#endif
+
 };
 
 void init_component (struct component * component, char const * name);
