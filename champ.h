@@ -24,6 +24,10 @@
    Interfaces
    ======================================================================= */
 
+/* -----------------------------------------------------------------------
+   - communicator splitting
+   ----------------------------------------------------------------------- */
+
 MPI_Comm split ( int global_comp_id );
 
 /* -----------------------------------------------------------------------
@@ -33,14 +37,6 @@ MPI_Comm split ( int global_comp_id );
 int cham_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
                  int dest, int tag, MPI_Comm comm );
 
-/* -----------------------------------------------------------------------
-   - routines used by buffered send
-   ----------------------------------------------------------------------- */
-
-static   void   error_in_testany (int imin, int ind, int error);
-static   int    free_buffers (long long len_bytes, int free_memory);
-static   int    release_buffer (int i, long long len_bytes, int *imin,
-                                int free_memory);
 #endif /* __with_MPI */
 
 /* =======================================================================
@@ -48,7 +44,6 @@ static   int    release_buffer (int i, long long len_bytes, int *imin,
    ======================================================================= */
 
 #define MAX(a,b) (a) > (b) ? (a) : (b)
-
 
 #define ASSERT(c) \
 if (!(c)) {\

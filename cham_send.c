@@ -60,7 +60,16 @@ static int           ierror  = 0;
 
 int length_of_type;
 
-   MPI_Datatype * datatypes2mpi;
+MPI_Datatype * datatypes2mpi;
+
+/* -----------------------------------------------------------------------
+   - routines used by buffered send
+   ----------------------------------------------------------------------- */
+
+static   void   error_in_testany (int imin, int ind, int error);
+static   int    free_buffers (long long len_bytes, int free_memory);
+static   int    release_buffer (int i, long long len_bytes, int *imin,
+                                int free_memory);
 
 /* ----------------------------------------------------------------------- */
  
@@ -313,7 +322,6 @@ int free_buffers (long long len_bytes, int free_memory)
       }
 
       if (i >= nalloc) break;
-
 
       ibeg = release_buffer (i, len_bytes, &imin, free_memory);
       if (imin >= 0 && lengths[imin] == len_bytes) {
