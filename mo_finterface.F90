@@ -20,7 +20,7 @@
 module mo_finterface
 
   !----------------------------------------------------------------------
-  !>
+  !!
   !!   Grid types
   !!
   !----------------------------------------------------------------------
@@ -35,15 +35,33 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the coupler initialisation
+  !!
+  !-----------------------------------------------------------------------
+
   interface cham_finit
      subroutine cham_finit ()
      end subroutine cham_finit
   end interface
 
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran interface to end the definition phase and start the search
+  !!
+  !-----------------------------------------------------------------------
+
   interface cham_fsearch
      subroutine cham_fsearch
      end subroutine cham_fsearch
   end interface
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran interface to finalise the coupling
+  !!
+  !-----------------------------------------------------------------------
 
   interface cham_ffinalize
      subroutine cham_ffinalize ()
@@ -52,11 +70,23 @@ module mo_finterface
 
 #ifndef __WITHOUT_ISO_C_BINDING
 
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interface for the coupler initialisation
+  !!
+  !-----------------------------------------------------------------------
+
   interface cham_cinit
      subroutine cham_cinit () bind( c )
        use, intrinsic :: iso_c_binding
      end subroutine cham_cinit
   end interface
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interface to end the definition phase and start the search
+  !!
+  !-----------------------------------------------------------------------
 
   interface cham_csearch
      subroutine cham_csearch () bind( c )
@@ -64,6 +94,11 @@ module mo_finterface
      end subroutine cham_csearch
   end interface
 
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interface to finalise the coupling
+  !!
+  !-----------------------------------------------------------------------
   interface cham_cfinalize
      subroutine cham_cfinalize () bind( c )
        use, intrinsic :: iso_c_binding
@@ -239,6 +274,7 @@ module mo_finterface
   !-----------------------------------------------------------------------
   !>
   !!   Fortran2C interfaces for the definition of grid elements
+  !!   for regular grids
   !!
   !-----------------------------------------------------------------------
 
@@ -261,6 +297,13 @@ module mo_finterface
      end subroutine cham_cdef_elements_reg2d
 
   end interface
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interfaces for the definition of grid elements
+  !!   for unstructured grids
+  !!
+  !-----------------------------------------------------------------------
 
   interface cham_cdef_elements_unstruct
 
@@ -374,7 +417,7 @@ module mo_finterface
 
   !-----------------------------------------------------------------------
   !>
-  !!   Fortran2C interfaces for the definition of points
+  !!   Fortran2C interfaces for the definition of points on regular grids
   !!
   !-----------------------------------------------------------------------
 
@@ -401,6 +444,12 @@ module mo_finterface
      end subroutine cham_cdef_points_reg2d
 
   end interface
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interface for the definition of points on unstructured grids
+  !!
+  !-----------------------------------------------------------------------
 
   interface cham_cdef_points_unstruct
 
