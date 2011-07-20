@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 #include "champ.h"
 
@@ -26,8 +27,6 @@ void cham_init ( ) {
      Check MPI Initialization
      ------------------------------------------------------------------- */
 
-  printf ("Hello Rene \n");
-
   MPI_is_initialized_by_cham = 0;
 
   ierr = MPI_Initialized ( &MPI_is_initialized );
@@ -47,12 +46,6 @@ void cham_init ( ) {
     } else
       MPI_is_initialized_by_cham = 1;
   }
-
-  /* -------------------------------------------------------------------
-     Set datatype for physical fields
-     ------------------------------------------------------------------- */
-
-  MPI_Datatype datatype = MPI_DOUBLE_PRECISION;
 
   /* -------------------------------------------------------------------
      Create own communicator for coupling

@@ -1,20 +1,12 @@
+#include <stdio.h>
 #include "champ.h"
 
 void cham_finalize ( ) {
 
 #ifdef __with_MPI
 
-  char filename[132];
-  int l_debug;
-
-  int argc;
-  char **argv;
-
   int ierror;
   int ierr;
-
-  int global_size;
-  int global_rank;
 
   /* -------------------------------------------------------------------
      Check MPI Finalization
@@ -33,14 +25,17 @@ void cham_finalize ( ) {
        Only finalize here when initialised by cham
        ------------------------------------------------------------------- */
 
-    if ( MPI_is_initialized_by_cham = 1);
+    if ( MPI_is_initialized_by_cham == 1) {
 
-    ierr = MPI_Finalize ();
+      ierr = MPI_Finalize ();
 
-    if ( ierr != MPI_SUCCESS ) {
-      ierror = MPI_Error_string ( ierr, err_string, &err_len );
-      printf  ( "Error in MPI_Finalize %s \n", err_string );
+      if ( ierr != MPI_SUCCESS ) {
+	ierror = MPI_Error_string ( ierr, err_string, &err_len );
+	printf  ( "Error in MPI_Finalize %s \n", err_string );
+      }
+
     }
+
   }  
 
 #else

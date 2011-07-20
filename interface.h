@@ -1,12 +1,17 @@
+
+#ifdef __with_MPI
+#include "champ.h"
+#endif
+#ifdef __WITHOUT_ISO_C_BINDING
+#include "cfortran.h"
+#endif
+
+
 /* -----------------------------------------------------------------------------
 
     C and Fortran description of the user API
 
    ----------------------------------------------------------------------------- */
-#ifdef __WITHOUT_ISO_C_BINDING
-#include "cfortran.h"
-#endif
-
 
 /** Elementary definition of the whole system
 
@@ -61,12 +66,20 @@
 
 /** Providing the local MPI communicator
 
-*/
+     \param comp_id            - component Id
+     \param local_communicator - returned local communicator
 
-      void cham_cget_localcomm ( int * local_communicator );
+*/
+     void get_localcomm ( int *local_communicator, int comp_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB1 ( cham_cget_localcomm, CHAM_CGET_LOCALCOMM, cham_cget_localcomm, PINT )
+     FCALLSCSUB2 ( get_localcomm, GET_LOCALCOMM, get_localcomm, PINT, INT )
+#endif
+
+#ifdef __with_MPI
+     void cham_cget_localcomm ( MPI_Comm *local_communicator, int comp_id );
+#else
+     void cham_cget_localcomm ( int *local_communicator, int comp_id );
 #endif
 
 /* -------------------------------------------------------------------------------- */

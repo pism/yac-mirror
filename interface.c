@@ -1,13 +1,10 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "interface.h"
 #include "component.h"
 #include "grid.h"
 #include "points.h"
-#ifdef __with_MPI
-#include <mpi.h>
-#endif
+#include "interface.h"
 
 
      void cham_cinit () {
@@ -32,15 +29,56 @@
 /* -------------------------------------------------------------------------------- */
 
 #ifdef __with_MPI
-     void cham_cget_localcomm ( int * local_communicator ) {
-       local_communicator = 0;
+
+/* internal routine to serve the Fortran interface */
+
+     void get_localcomm ( int *commf, int comp_id ) {
+
+       /* replace with communicator generated within init_comp */
+
+       MPI_Comm comm  = MPI_COMM_NULL;
+       MPI_Fint commc = MPI_Comm_c2f(comm);
+
+       /* is this correct and portable */
+
+       *commf = commc;
        return;
      }
+
+/* c interface routine */
+
+     void cham_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
+
+       /* replace with communicator generated within init_comp */
+
+       *comm  = MPI_COMM_NULL;
+
+       return;
+     }
+
+
 #else
-     void cham_cget_localcomm ( int * local_communicator ) {
-       local_communicator = 0;
+
+/* internal routine to serve the Fortran interface */
+
+     void get_localcomm ( int *commf, int comp_id ) {
+
+       commf = 0;
+
        return;
      }
+
+/* c interface routine */
+
+     void cham_cget_localcomm ( int * comm, int comp_id ) {
+
+       /* replace with communicator generated within init_comp */
+
+       comm = 0;
+
+       return;
+     }
+
 #endif
 
 /* -------------------------------------------------------------------------------- */

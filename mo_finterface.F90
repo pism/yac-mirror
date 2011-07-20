@@ -614,9 +614,10 @@ module mo_finterface
   
   interface cham_fget_localcomm
 
-     subroutine cham_fget_localcomm ( local_communicator )
+     subroutine cham_fget_localcomm ( local_communicator, comp_id )
 
-       integer, intent (out) :: local_communicator             !< [IN] point identifier
+       integer, intent (out) :: local_communicator             !< [OUT] MPI communicator
+       integer, intent (in)  :: comp_id                        !< [IN]  component ID
 
      end subroutine cham_fget_localcomm
 
@@ -630,15 +631,16 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_cget_localcomm
+  interface get_localcomm
 
-     subroutine cham_cget_localcomm ( local_communicator ) bind(c)
+     subroutine get_localcomm ( local_communicator, comp_id ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
        integer ( kind=c_int ), value :: local_communicator
+       integer ( kind=c_int ), value :: comp_id
 
-     end subroutine cham_cget_localcomm
+     end subroutine get_localcomm
 
   end interface
 

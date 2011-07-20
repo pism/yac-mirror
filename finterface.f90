@@ -468,12 +468,13 @@ end subroutine cham_fdef_point_connectivity
 
 ! ----------------------------------------------------------------------
 
-subroutine cham_fget_localcomm ( local_communicator )
+subroutine cham_fget_localcomm ( local_communicator, comp_id )
 
    use mo_finterface, dummy => cham_fget_localcomm
 
    integer, intent (out) :: local_communicator
+   integer, intent (in)  :: comp_id
 
-   call cham_cget_localcomm ( local_communicator )
+   call get_localcomm ( local_communicator, comp_id )
 
 end subroutine cham_fget_localcomm

@@ -11,7 +11,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "champ.h"
-#include "mpi.h"
 
 /* -----------------------------------------------------------------------
 
@@ -166,7 +165,8 @@ int cham_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
 
       ierror = MPI_Isend (buf, (int) lenbuf, dtype,
                           dest, tag, comm, &lrequest);
-      if (ierror != MPI_SUCCESS) return;
+
+      if (ierror != MPI_SUCCESS) return ierror;
  
       ierror = MPI_Request_free (&lrequest);
       return ierror;
@@ -220,7 +220,7 @@ int cham_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
 	       fprintf (stderr, "pmsile_bsend: Cannot allocate %d bytes in order to allocate requests\n",
 		       max_alloc*(sizeof(MPI_Request)+sizeof(void *)+sizeof(long long)));
                ierror = MAX (1307, MPI_ERR_LASTCODE+10);
-	       return;
+	       return ierror;
 	    }
 
             /* Initialize newly allocated parts of control vectors */
@@ -248,7 +248,7 @@ allocate_buffer:
 	       fprintf (stderr, "pmsile_bsend: Cannot allocate %lld bytes in order to send buffer\n",
 		       len_bytes);
                ierror = MAX (1307, MPI_ERR_LASTCODE+10);
-	       return;
+	       return ierror;
 	    }
 	 }
 	 else {
@@ -275,7 +275,7 @@ allocate_buffer:
       ierror = MPI_Isend (buffers[imin], lenbuf, dtype,
                           dest, tag, comm, &requests[imin]);
 
-      return;
+      return ierror;
    }
 }
 
