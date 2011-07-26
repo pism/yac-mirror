@@ -23,7 +23,7 @@ int main()
 
   char **argv;
 
-  cham_init ();
+  yac_init ();
 
   send_buffer = malloc ( num * sizeof(send_buffer[0]) );
   recv_buffer = malloc ( num * sizeof(recv_buffer[0]) );
@@ -48,7 +48,7 @@ int main()
       for (i=0; i<num; i++) {
 	send_buffer[i] = j * 1000 + i;
       }
-      ierror = cham_bsend ( send_buffer, 256, MPI_DOUBLE_PRECISION, 1, j, MPI_COMM_WORLD );
+      ierror = yac_bsend ( send_buffer, 256, MPI_DOUBLE_PRECISION, 1, j, MPI_COMM_WORLD );
     }
   }
   else if ( rank == 1 ) {
@@ -63,5 +63,5 @@ int main()
   if ( !flag )
     ierror = MPI_Finalize();
 
-  cham_finalize ();
+  yac_finalize ();
 }

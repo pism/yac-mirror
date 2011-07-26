@@ -3,8 +3,8 @@
 program test_def_points
 
   use utest
-  use mo_finterface, only : cham_fdef_comp, cham_fdef_grid, cham_fdef_elements, &
-                            cham_fdef_points
+  use mo_finterface, only : yac_fdef_comp, yac_fdef_grid, yac_fdef_elements, &
+                            yac_fdef_points
 
   implicit none
 
@@ -40,12 +40,12 @@ program test_def_points
   logical  :: result
 
   ! set up dummy component
-  call cham_fdef_comp ( "dummy comp", comp_id )
+  call yac_fdef_comp ( "dummy comp", comp_id )
 
   ! set up dummy grid
-  call cham_fdef_grid ( comp_id,       &
-                        "dummy grid",  &
-                        grid_id )
+  call yac_fdef_grid ( comp_id,       &
+                       "dummy grid",  &
+                       grid_id )
 
   ! add dummy element data
   nbr_vertices_per_cell(:) = 4
@@ -60,13 +60,13 @@ program test_def_points
      enddo
   enddo
 
-  call cham_fdef_elements ( grid_id,               &
-                            nbr_vertices,          &
-                            nbr_cells,             &
-                            nbr_vertices_per_cell, &
-                            x_vertices,            &
-                            y_vertices,            &
-                            cell_to_vertex )
+  call yac_fdef_elements ( grid_id,               &
+                           nbr_vertices,          &
+                           nbr_cells,             &
+                           nbr_vertices_per_cell, &
+                           x_vertices,            &
+                           y_vertices,            &
+                           cell_to_vertex )
 
 
   call start_test("def_points")
@@ -80,12 +80,12 @@ program test_def_points
 
      point_id = 99
 
-     call cham_fdef_points ( grid_id,    &
-                             nbr_points, &
-                             location,   &
-                             x_points,   &
-                             y_points,   &
-                             point_id )
+     call yac_fdef_points ( grid_id,    &
+                            nbr_points, &
+                            location,   &
+                            x_points,   &
+                            y_points,   &
+                            point_id )
      
      result = point_id /= 99
 

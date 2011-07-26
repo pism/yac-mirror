@@ -7,22 +7,22 @@
 #include "interface.h"
 
 
-     void cham_cinit () {
-       cham_init();
+     void yac_cinit () {
+       yac_init();
        return;
      }
 
 /* -------------------------------------------------------------------------------- */
 
-     void cham_cfinalize () {
-       cham_finalize();
+     void yac_cfinalize () {
+       yac_finalize();
        return;
      }
 
 /* -------------------------------------------------------------------------------- */
 
-     void cham_csearch () {
-       cham_search();
+     void yac_csearch () {
+       yac_search();
        return;
      }
 
@@ -32,26 +32,34 @@
 
 /* internal routine to serve the Fortran interface */
 
-     void get_localcomm ( int *commf, int comp_id ) {
+     void get_localcomm ( MPI_Fint *comm, int comp_id ) {
+
+       struct component * component;
 
        /* replace with communicator generated within init_comp */
 
-       MPI_Comm comm  = MPI_COMM_NULL;
-       MPI_Fint commc = MPI_Comm_c2f(comm);
+       component = unique_id_to_pointer(comp_id);
 
-       /* is this correct and portable */
+       MPI_Comm comm_local = component->communicator;
 
-       *commf = commc;
+       int commf = MPI_Comm_c2f(comm_local);
+
+       comm = &commf;
+
        return;
      }
 
 /* c interface routine */
 
-     void cham_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
+     void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
 
        /* replace with communicator generated within init_comp */
 
-       *comm  = MPI_COMM_NULL;
+       struct component * component;
+
+       component = unique_id_to_pointer(comp_id);
+
+       comm = &(component->communicator);
 
        return;
      }
@@ -61,16 +69,16 @@
 
 /* internal routine to serve the Fortran interface */
 
-     void get_localcomm ( int *commf, int comp_id ) {
+     void get_localcomm ( int *comm, int comp_id ) {
 
-       commf = 0;
+       comm = 0;
 
        return;
      }
 
 /* c interface routine */
 
-     void cham_cget_localcomm ( int * comm, int comp_id ) {
+     void yac_cget_localcomm ( int * comm, int comp_id ) {
 
        /* replace with communicator generated within init_comp */
 
@@ -83,8 +91,7 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void cham_cdef_comp ( const char * comp_name,
-                           int * comp_id ) {
+     void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 
        struct component * component;
 
@@ -104,7 +111,7 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void cham_cdef_grid ( int const comp_id,
+     void yac_cdef_grid ( int const comp_id,
                            const char * grid_name,
                            int * grid_id ) {
 
@@ -129,12 +136,12 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void cham_cdef_points_reg2d ( int const grid_id,
-                                   int const *nbr_points,
-                                   int const location,
-                                   double const *x_points,
-                                   double const *y_points,
-                                   int *point_id ) {
+     void yac_cdef_points_reg2d ( int const grid_id,
+                                  int const *nbr_points,
+                                  int const location,
+                                  double const *x_points,
+                                  double const *y_points,
+                                  int *point_id ) {
 
        struct grid * grid;
 
@@ -166,12 +173,12 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void cham_cdef_points_unstruct ( int const grid_id,
-                                      int const nbr_points,
-                                      int const location,
-                                      double const *x_points,
-                                      double const *y_points,
-                                      int *point_id ) {
+     void yac_cdef_points_unstruct ( int const grid_id,
+                                     int const nbr_points,
+                                     int const location,
+                                     double const *x_points,
+                                     double const *y_points,
+                                     int *point_id ) {
 
        struct grid * grid;
 
@@ -203,13 +210,13 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void cham_cdef_elements_unstruct ( int const grid_id,
-                                        int const nbr_vertices,
-                                        int const nbr_cells,
-                                        int *num_vertices_per_cell_in,
-                                        double *x_vertices,
-                                        double *y_vertices,
-                                        int *cell_to_vertex_in ) {
+     void yac_cdef_elements_unstruct ( int const grid_id,
+                                       int const nbr_vertices,
+                                       int const nbr_cells,
+                                       int *num_vertices_per_cell_in,
+                                       double *x_vertices,
+                                       double *y_vertices,
+                                       int *cell_to_vertex_in ) {
        int i;
        int len;
 
@@ -270,11 +277,11 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void cham_cdef_elements_reg2d ( int const grid_id,
-                                     int const nbr_vertices[2],
-                                     int const cyclic[2],
-                                     double *x_vertices,
-                                     double *y_vertices ) {
+     void yac_cdef_elements_reg2d ( int const grid_id,
+                                    int const nbr_vertices[2],
+                                    int const cyclic[2],
+                                    double *x_vertices,
+                                    double *y_vertices ) {
 
        double *user_x_vertices;
        double *user_y_vertices;
@@ -306,9 +313,22 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void cham_cdef_cell_mask ( int const cell_id,
-                                int const nbr_cells,
-                                int * const cell_mask,
+     void yac_cdef_cell_mask ( int const cell_id,
+                               int const nbr_cells,
+                               int * const cell_mask,
+                               int * mask_id ) {
+
+       *mask_id = 1;
+
+       return;
+     }
+
+
+/* -------------------------------------------------------------------------------- */
+
+     void yac_cdef_point_mask ( int const point_id,
+                                int const nbr_points,
+                                int * const point_mask,
                                 int * mask_id ) {
 
        *mask_id = 1;
@@ -319,24 +339,11 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void cham_cdef_point_mask ( int const point_id,
-                                 int const nbr_points,
-                                 int * const point_mask,
-                                 int * mask_id ) {
-
-       *mask_id = 1;
-
-       return;
-     }
-
-
-/* -------------------------------------------------------------------------------- */
-
-     void cham_cdef_point_connectivity ( int const point_id,
-                                         int const  nbr_points,
-                                         int * const nbr_connections,
-                                         int const nbr_entries,
-                                         int * const point_connectivity ) {
+     void yac_cdef_point_connectivity ( int const point_id,
+                                        int const  nbr_points,
+                                        int * const nbr_connections,
+                                        int const nbr_entries,
+                                        int * const point_connectivity ) {
 
        return;
      }

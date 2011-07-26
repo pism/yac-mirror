@@ -1,37 +1,45 @@
 
 !  ---------------------------------------------------------------------
-!> Fortran user interface for CHAM.
+!> Fortran user interface for YAC.
 !>
 !>  Interface descriptions for
 !>
-!>  - cham_init
-!>  - cham_finalize
-!>  - cham_search
+!>  - yac_init
+!>  - yac_finalize
+!>  - yac_search
 !>
-!>  - cham_fdef_grid
-!>  - cham_fdef_elements
-!>  - cham_fdef_points
-!>  - cham_fdef_point_connectivity
-!>  - cham_fdef_cell_mask
-!>  - cham_fdef_point_mask
+!>  - yac_fdef_grid
+!>  - yac_fdef_elements
+!>  - yac_fdef_points
+!>  - yac_fdef_point_connectivity
+!>  - yac_fdef_cell_mask
+!>  - yac_fdef_point_mask
 !<
 !  ----------------------------------------------------------------------
 
 module mo_finterface
 
   !----------------------------------------------------------------------
+  !>
+  !!   Constants
   !!
+  !----------------------------------------------------------------------
+
+  integer, parameter :: YAC_MAX_CHARLEN = 132
+
+  !----------------------------------------------------------------------
+  !>
   !!   Grid types
   !!
   !----------------------------------------------------------------------
 
-  integer, parameter :: CHAM_UNDEFINED = 0
-  integer, parameter :: CHAM_UNSTRUCT  = 1
-  integer, parameter :: CHAM_REG2D     = 2
+  integer, parameter :: YAC_UNDEFINED = 0
+  integer, parameter :: YAC_UNSTRUCT  = 1
+  integer, parameter :: YAC_REG2D     = 2
 
   !-----------------------------------------------------------------------
   !>
-  !!   Fortran2C interface for cham collective routines
+  !!   Fortran2C interface for yac collective routines
   !!
   !-----------------------------------------------------------------------
 
@@ -41,9 +49,9 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_finit
-     subroutine cham_finit ()
-     end subroutine cham_finit
+  interface yac_finit
+     subroutine yac_finit ()
+     end subroutine yac_finit
   end interface
 
   !-----------------------------------------------------------------------
@@ -52,9 +60,9 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_fsearch
-     subroutine cham_fsearch
-     end subroutine cham_fsearch
+  interface yac_fsearch
+     subroutine yac_fsearch
+     end subroutine yac_fsearch
   end interface
 
   !-----------------------------------------------------------------------
@@ -63,9 +71,9 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_ffinalize
-     subroutine cham_ffinalize ()
-     end subroutine cham_ffinalize
+  interface yac_ffinalize
+     subroutine yac_ffinalize ()
+     end subroutine yac_ffinalize
   end interface
 
 #ifndef __WITHOUT_ISO_C_BINDING
@@ -76,10 +84,10 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_cinit
-     subroutine cham_cinit () bind( c )
+  interface yac_init
+     subroutine yac_init () bind( c )
        use, intrinsic :: iso_c_binding
-     end subroutine cham_cinit
+     end subroutine yac_init
   end interface
 
   !-----------------------------------------------------------------------
@@ -88,10 +96,10 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_csearch
-     subroutine cham_csearch () bind( c )
+  interface yac_search
+     subroutine yac_search () bind( c )
        use, intrinsic :: iso_c_binding
-     end subroutine cham_csearch
+     end subroutine yac_search
   end interface
 
   !-----------------------------------------------------------------------
@@ -99,10 +107,11 @@ module mo_finterface
   !!   Fortran2C interface to finalise the coupling
   !!
   !-----------------------------------------------------------------------
-  interface cham_cfinalize
-     subroutine cham_cfinalize () bind( c )
+
+  interface yac_finalize
+     subroutine yac_finalize () bind( c )
        use, intrinsic :: iso_c_binding
-     end subroutine cham_cfinalize
+     end subroutine yac_finalize
   end interface
 
 #endif
@@ -113,14 +122,14 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_fdef_comp
+  interface yac_fdef_comp
      
-     subroutine cham_fdef_comp ( comp_name, comp_id )
+     subroutine yac_fdef_comp ( comp_name, comp_id )
 
        character(len=*), intent(in) :: comp_name !< [IN]   comp name 
-       integer, intent(out)  :: comp_id          !< [OUT]  component identifier 
+       integer, intent(out)         :: comp_id   !< [OUT]  component identifier 
 
-     end subroutine cham_fdef_comp
+     end subroutine yac_fdef_comp
 
   end interface
 
@@ -132,15 +141,15 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_cdef_comp
+  interface yac_cdef_comp
 
-     subroutine cham_cdef_comp ( comp_name, comp_id ) bind( c )
+     subroutine yac_cdef_comp ( comp_name, comp_id ) bind( c )
        use, intrinsic :: iso_c_binding
     
-       character ( kind=c_char ) :: comp_name
-       integer   ( kind=c_int )  :: comp_id
+       character ( kind=c_char, len=132 ) :: comp_name
+       integer   ( kind=c_int )           :: comp_id
 
-     end subroutine cham_cdef_comp
+     end subroutine yac_cdef_comp
 
   end interface
 
@@ -152,17 +161,17 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
   
-  interface cham_fdef_grid
+  interface yac_fdef_grid
      
-     subroutine cham_fdef_grid ( comp_id,    &
-       &                         grid_name,  &
-       &                         grid_id )
+     subroutine yac_fdef_grid ( comp_id,    &
+       &                        grid_name,  &
+       &                        grid_id )
 
-       integer, intent(in)  :: comp_id            !< [IN]  component identifier 
-       character(len=*), intent(in) :: grid_name  !< [IN]  grid name
-       integer, intent(out) :: grid_id            !< [OUT] grid ID
+       integer, intent(in)            :: comp_id    !< [IN]  component identifier 
+       character(len=*), intent(in)   :: grid_name  !< [IN]  grid name
+       integer, intent(out)           :: grid_id    !< [OUT] grid ID
 
-     end subroutine cham_fdef_grid
+     end subroutine yac_fdef_grid
 
   end interface
 
@@ -174,16 +183,16 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_cdef_grid
+  interface yac_cdef_grid
 
-     subroutine cham_cdef_grid ( comp_id, grid_name, grid_id ) bind( c )
+     subroutine yac_cdef_grid ( comp_id, grid_name, grid_id ) bind( c )
        use, intrinsic :: iso_c_binding
     
-       integer   ( kind=c_int ), value :: comp_id
-       character ( kind=c_char )       :: grid_name
-       integer   ( kind=c_int )        :: grid_id
+       integer   ( kind=c_int ), value    :: comp_id
+       character ( kind=c_char, len=132 ) :: grid_name
+       integer   ( kind=c_int )           :: grid_id
 
-     end subroutine cham_cdef_grid
+     end subroutine yac_cdef_grid
 
   end interface
 
@@ -195,15 +204,15 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_fdef_elements
+  interface yac_fdef_elements
 
-     subroutine cham_fdef_elements_unstruct_r4 ( grid_id,               &
-                                                 nbr_vertices,          &
-                                                 nbr_cells,             &
-                                                 nbr_vertices_per_cell, &
-                                                 x_vertices,            &
-                                                 y_vertices,            &
-                                                 vertex_to_cell )
+     subroutine yac_fdef_elements_unstruct_r4 ( grid_id,               &
+                                                nbr_vertices,          &
+                                                nbr_cells,             &
+                                                nbr_vertices_per_cell, &
+                                                x_vertices,            &
+                                                y_vertices,            &
+                                                vertex_to_cell )
 
        integer, intent(in)  :: grid_id                           !< [IN]  grid identifier
        integer, intent(in)  :: nbr_vertices                      !< [IN]  number of vertices
@@ -215,15 +224,15 @@ module mo_finterface
 
        integer, intent(in)  :: vertex_to_cell(nbr_cells,nbr_vertices) !< [IN] connectivity between vertices and cells
 
-     end subroutine cham_fdef_elements_unstruct_r4
+     end subroutine yac_fdef_elements_unstruct_r4
 
-     subroutine cham_fdef_elements_unstruct_r8 ( grid_id,               &
-                                                 nbr_vertices,          &
-                                                 nbr_cells,             &
-                                                 nbr_vertices_per_cell, &
-                                                 x_vertices,            &
-                                                 y_vertices,            &
-                                                 vertex_to_cell )
+     subroutine yac_fdef_elements_unstruct_r8 ( grid_id,               &
+                                                nbr_vertices,          &
+                                                nbr_cells,             &
+                                                nbr_vertices_per_cell, &
+                                                x_vertices,            &
+                                                y_vertices,            &
+                                                vertex_to_cell )
 
        integer, intent(in)          :: grid_id                          !< [IN]  grid identifier
        integer, intent(in)          :: nbr_vertices                     !< [IN]  number of vertices
@@ -235,13 +244,13 @@ module mo_finterface
 
        integer, intent(in)          :: vertex_to_cell(nbr_cells,nbr_vertices) !< [IN] connectivity between vertices and cells
 
-     end subroutine cham_fdef_elements_unstruct_r8
+     end subroutine yac_fdef_elements_unstruct_r8
 
-     subroutine cham_fdef_elements_reg2d_r4 ( grid_id,               &
-                                              nbr_vertices,          &
-                                              cyclic,                &
-                                              x_vertices,            &
-                                              y_vertices )
+     subroutine yac_fdef_elements_reg2d_r4 ( grid_id,               &
+                                             nbr_vertices,          &
+                                             cyclic,                &
+                                             x_vertices,            &
+                                             y_vertices )
 
        integer, intent(in)  :: grid_id                                 !< [IN]  grid identifier
        integer, intent(in)  :: nbr_vertices(2)                         !< [IN]  number of cells in each dimension
@@ -250,9 +259,9 @@ module mo_finterface
        real, intent(in)     :: x_vertices(nbr_vertices(1))             !< [IN]  longitudes of vertices
        real, intent(in)     :: y_vertices(nbr_vertices(2))             !< [IN]  latitudes of vertices
 
-     end subroutine cham_fdef_elements_reg2d_r4
+     end subroutine yac_fdef_elements_reg2d_r4
 
-     subroutine cham_fdef_elements_reg2d_r8 ( grid_id,               &
+     subroutine yac_fdef_elements_reg2d_r8 ( grid_id,               &
                                               nbr_vertices,          &
                                               cyclic,                &
                                               x_vertices,            &
@@ -265,7 +274,7 @@ module mo_finterface
        double precision, intent(in) :: x_vertices(nbr_vertices(1))     !< [IN]  longitudes of vertices
        double precision, intent(in) :: y_vertices(nbr_vertices(2))     !< [IN]  latitudes of vertices
 
-     end subroutine cham_fdef_elements_reg2d_r8
+     end subroutine yac_fdef_elements_reg2d_r8
 
   end interface
 
@@ -278,13 +287,13 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_cdef_elements_reg2d
+  interface yac_cdef_elements_reg2d
 
-     subroutine cham_cdef_elements_reg2d ( grid_id,      &
-                                           nbr_vertices, &
-                                           cyclic,       &
-                                           x_vertices,   &
-                                           y_vertices ) bind( c )
+     subroutine yac_cdef_elements_reg2d ( grid_id,      &
+                                          nbr_vertices, &
+                                          cyclic,       &
+                                          x_vertices,   &
+                                          y_vertices ) bind( c )
 
        use, intrinsic :: iso_c_binding
     
@@ -294,7 +303,7 @@ module mo_finterface
        real    ( kind=c_double )        :: x_vertices(nbr_vertices(1))
        real    ( kind=c_double )        :: y_vertices(nbr_vertices(2))
 
-     end subroutine cham_cdef_elements_reg2d
+     end subroutine yac_cdef_elements_reg2d
 
   end interface
 
@@ -305,15 +314,15 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_cdef_elements_unstruct
+  interface yac_cdef_elements_unstruct
 
-     subroutine cham_cdef_elements_unstruct ( grid_id,               &
-                                              nbr_vertices,          &
-                                              nbr_cells,             &
-                                              nbr_vertices_per_cell, &
-                                              x_vertices,            &
-                                              y_vertices,            &
-                                              vertex_to_cell ) bind( c )
+     subroutine yac_cdef_elements_unstruct ( grid_id,               &
+                                             nbr_vertices,          &
+                                             nbr_cells,             &
+                                             nbr_vertices_per_cell, &
+                                             x_vertices,            &
+                                             y_vertices,            &
+                                             vertex_to_cell ) bind( c )
 
        use, intrinsic :: iso_c_binding
     
@@ -325,7 +334,7 @@ module mo_finterface
        real    ( kind=c_double )        :: y_vertices(nbr_vertices)
        integer ( kind=c_int    )        :: vertex_to_cell(nbr_cells,nbr_vertices)
 
-     end subroutine cham_cdef_elements_unstruct
+     end subroutine yac_cdef_elements_unstruct
 
   end interface
 
@@ -337,14 +346,14 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_fdef_points
+  interface yac_fdef_points
 
-     subroutine cham_fdef_points_reg2d_r4 ( grid_id,       &
-                                            nbr_points,    &
-                                            location,      &
-                                            x_points_real, &
-                                            y_points_real, &
-                                            point_id )
+     subroutine yac_fdef_points_reg2d_r4 ( grid_id,       &
+                                           nbr_points,    &
+                                           location,      &
+                                           x_points_real, &
+                                           y_points_real, &
+                                           point_id )
 
        integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points(2)                !< [IN]  number of points
@@ -355,14 +364,14 @@ module mo_finterface
 
        integer, intent(out) :: point_id                     !< [OUT] point identifier
 
-     end subroutine cham_fdef_points_reg2d_r4
+     end subroutine yac_fdef_points_reg2d_r4
 
-     subroutine cham_fdef_points_reg2d_r8 ( grid_id,       &
-                                            nbr_points,    &
-                                            location,      &
-                                            x_points_real, &
-                                            y_points_real, &
-                                            point_id )
+     subroutine yac_fdef_points_reg2d_r8 ( grid_id,       &
+                                           nbr_points,    &
+                                           location,      &
+                                           x_points_real, &
+                                           y_points_real, &
+                                           point_id )
 
        integer, intent(in)  :: grid_id                              !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points(2)                        !< [IN]  number of points
@@ -373,14 +382,14 @@ module mo_finterface
 
        integer, intent(out) :: point_id                             !< [OUT] point identifier
 
-     end subroutine cham_fdef_points_reg2d_r8
+     end subroutine yac_fdef_points_reg2d_r8
 
-     subroutine cham_fdef_points_unstruct_r4 ( grid_id,       &
-                                               nbr_points,    &
-                                               location,      &
-                                               x_points_real, &
-                                               y_points_real, &
-                                               point_id )
+     subroutine yac_fdef_points_unstruct_r4 ( grid_id,       &
+                                              nbr_points,    &
+                                              location,      &
+                                              x_points_real, &
+                                              y_points_real, &
+                                              point_id )
 
        integer, intent(in)  :: grid_id                   !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points                !< [IN]  number of points
@@ -391,14 +400,14 @@ module mo_finterface
 
        integer, intent(out) :: point_id                  !< [OUT] point identifier
 
-     end subroutine cham_fdef_points_unstruct_r4
+     end subroutine yac_fdef_points_unstruct_r4
 
-     subroutine cham_fdef_points_unstruct_r8 ( grid_id,       &
-                                               nbr_points,    &
-                                               location,      &
-                                               x_points_real, &
-                                               y_points_real, &
-                                               point_id )
+     subroutine yac_fdef_points_unstruct_r8 ( grid_id,       &
+                                              nbr_points,    &
+                                              location,      &
+                                              x_points_real, &
+                                              y_points_real, &
+                                              point_id )
 
        integer, intent(in)  :: grid_id                   !< [IN]  grid identifier
        integer, intent(in)  :: nbr_points                !< [IN]  number of points
@@ -409,7 +418,7 @@ module mo_finterface
 
        integer, intent(out) :: point_id                  !< [OUT] point identifier
 
-     end subroutine cham_fdef_points_unstruct_r8
+     end subroutine yac_fdef_points_unstruct_r8
 
   end interface
 
@@ -421,14 +430,14 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_cdef_points_reg2d
+  interface yac_cdef_points_reg2d
 
-     subroutine cham_cdef_points_reg2d ( grid_id,    &
-                                         nbr_points, &
-                                         location,   &
-                                         x_points,   &
-                                         y_points,   &
-                                         point_id ) bind(c)
+     subroutine yac_cdef_points_reg2d ( grid_id,    &
+                                        nbr_points, &
+                                        location,   &
+                                        x_points,   &
+                                        y_points,   &
+                                        point_id ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
@@ -441,7 +450,7 @@ module mo_finterface
 
        integer ( kind=c_int )        :: point_id
 
-     end subroutine cham_cdef_points_reg2d
+     end subroutine yac_cdef_points_reg2d
 
   end interface
 
@@ -451,14 +460,14 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_cdef_points_unstruct
+  interface yac_cdef_points_unstruct
 
-     subroutine cham_cdef_points_unstruct ( grid_id,    &
-                                            nbr_points, &
-                                            location,   &
-                                            x_points,   &
-                                            y_points,   &
-                                            point_id ) bind(c)
+     subroutine yac_cdef_points_unstruct ( grid_id,    &
+                                           nbr_points, &
+                                           location,   &
+                                           x_points,   &
+                                           y_points,   &
+                                           point_id ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
@@ -471,7 +480,7 @@ module mo_finterface
 
        integer (kind=c_int)        :: point_id
 
-     end subroutine cham_cdef_points_unstruct
+     end subroutine yac_cdef_points_unstruct
 
   end interface
 
@@ -483,31 +492,31 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
   
-  interface cham_fdef_cell_mask
+  interface yac_fdef_cell_mask
 
-     subroutine cham_fdef_cell_imask ( grid_id,    &
-                                       nbr_cells,  &
-                                       cell_imask, &
-                                       mask_id )
+     subroutine yac_fdef_cell_imask ( grid_id,    &
+                                      nbr_cells,  &
+                                      cell_imask, &
+                                      mask_id )
 
        integer, intent(in)  :: grid_id
        integer, intent(in)  :: nbr_cells
        integer, intent(in)  :: cell_imask(nbr_cells)
        integer, intent(out) :: mask_id
 
-     end subroutine cham_fdef_cell_imask
+     end subroutine yac_fdef_cell_imask
 
-     subroutine cham_fdef_cell_lmask ( grid_id,    &
-                                       nbr_cells,  &
-                                       cell_lmask, &
-                                       mask_id )
+     subroutine yac_fdef_cell_lmask ( grid_id,    &
+                                      nbr_cells,  &
+                                      cell_lmask, &
+                                      mask_id )
 
        integer, intent(in)  :: grid_id               !< [IN]  grid identifier
        integer, intent(in)  :: nbr_cells             !< [IN]  number of cells
        logical, intent(in)  :: cell_lmask(nbr_cells) !< [IN]  mask array
        integer, intent(out) :: mask_id               !< [OUT] mask identifier
 
-     end subroutine cham_fdef_cell_lmask
+     end subroutine yac_fdef_cell_lmask
 
   end interface
 
@@ -519,12 +528,12 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_cdef_cell_mask
+  interface yac_cdef_cell_mask
 
-     subroutine cham_cdef_cell_mask ( grid_id,    &
-                                      nbr_cells,  &
-                                      mask,       &
-                                      mask_id ) bind(c)
+     subroutine yac_cdef_cell_mask ( grid_id,    &
+                                     nbr_cells,  &
+                                     mask,       &
+                                     mask_id ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
@@ -533,7 +542,7 @@ module mo_finterface
        integer ( kind=c_int )        :: mask(nbr_cells)
        integer ( kind=c_int )        :: mask_id
 
-     end subroutine cham_cdef_cell_mask
+     end subroutine yac_cdef_cell_mask
 
   end interface
 
@@ -545,21 +554,21 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
   
-  interface cham_fdef_point_mask
+  interface yac_fdef_point_mask
 
-     subroutine cham_fdef_point_imask ( grid_id,     &
-                                        nbr_cells,   &
-                                        point_imask, &
-                                        mask_id )
+     subroutine yac_fdef_point_imask ( grid_id,     &
+                                       nbr_cells,   &
+                                       point_imask, &
+                                       mask_id )
 
        integer, intent(in)  :: grid_id
        integer, intent(in)  :: nbr_cells
        integer, intent(in)  :: point_imask(nbr_cells)
        integer, intent(out) :: mask_id
 
-     end subroutine cham_fdef_point_imask
+     end subroutine yac_fdef_point_imask
 
-     subroutine cham_fdef_point_lmask ( grid_id,     &
+     subroutine yac_fdef_point_lmask ( grid_id,     &
                                         nbr_cells,   &
                                         point_lmask, &
                                         mask_id )
@@ -569,7 +578,7 @@ module mo_finterface
        logical, intent(in)  :: point_lmask(nbr_cells) !< [IN]  mask array
        integer, intent(out) :: mask_id                !< [OUT] mask identifier
 
-     end subroutine cham_fdef_point_lmask
+     end subroutine yac_fdef_point_lmask
 
   end interface
 
@@ -581,12 +590,12 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_cdef_point_mask
+  interface yac_cdef_point_mask
 
-     subroutine cham_cdef_point_mask ( grid_id,    &
-                                       nbr_points, &
-                                       mask,       &
-                                       mask_id ) bind(c)
+     subroutine yac_cdef_point_mask ( grid_id,    &
+                                      nbr_points, &
+                                      mask,       &
+                                      mask_id ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
@@ -595,7 +604,7 @@ module mo_finterface
        integer ( kind=c_int )        :: mask(nbr_points)
        integer ( kind=c_int )        :: mask_id
 
-     end subroutine cham_cdef_point_mask
+     end subroutine yac_cdef_point_mask
 
   end interface
 
@@ -607,13 +616,13 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------------------
   
-  interface cham_fdef_point_connectivity
+  interface yac_fdef_point_connectivity
 
-     subroutine cham_fdef_point_connectivity ( point_id,            &
-                                               nbr_points,          &
-                                               nbr_connections,     &
-                                               nbr_entries,         &
-                                               point_connectivity )
+     subroutine yac_fdef_point_connectivity ( point_id,            &
+                                              nbr_points,          &
+                                              nbr_connections,     &
+                                              nbr_entries,         &
+                                              point_connectivity )
 
        integer, intent (in) :: point_id                        !< [IN] point identifier
        integer, intent (in) :: nbr_points                      !< [IN] number of points
@@ -621,7 +630,7 @@ module mo_finterface
        integer, intent (in) :: nbr_entries                     !< [IN] sum nbr_points in nbr_connections
        integer, intent (in) :: point_connectivity(nbr_entries) !< [IN] connetivity between points
 
-     end subroutine cham_fdef_point_connectivity
+     end subroutine yac_fdef_point_connectivity
 
   end interface
 
@@ -633,13 +642,13 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface cham_cdef_point_connectivity
+  interface yac_cdef_point_connectivity
 
-     subroutine cham_cdef_point_connectivity ( point_id,        &
-                                               nbr_points,      &
-                                               nbr_connections, &
-                                               nbr_entries,     &
-                                               point_connectivity ) bind(c)
+     subroutine yac_cdef_point_connectivity ( point_id,        &
+                                              nbr_points,      &
+                                              nbr_connections, &
+                                              nbr_entries,     &
+                                              point_connectivity ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
@@ -649,7 +658,7 @@ module mo_finterface
        integer ( kind=c_int )        :: nbr_entries
        integer ( kind=c_int )        :: point_connectivity(nbr_entries)
 
-     end subroutine cham_cdef_point_connectivity
+     end subroutine yac_cdef_point_connectivity
 
   end interface
 
@@ -661,14 +670,14 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------------------
   
-  interface cham_fget_localcomm
+  interface yac_fget_localcomm
 
-     subroutine cham_fget_localcomm ( local_communicator, comp_id )
+     subroutine yac_fget_localcomm ( local_communicator, comp_id )
 
        integer, intent (out) :: local_communicator             !< [OUT] MPI communicator
        integer, intent (in)  :: comp_id                        !< [IN]  component ID
 
-     end subroutine cham_fget_localcomm
+     end subroutine yac_fget_localcomm
 
   end interface
 

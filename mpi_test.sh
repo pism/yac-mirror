@@ -32,7 +32,7 @@ $CC $CFLAGS $CPPKEY interface.c
 $CC $CFLAGS $CPPKEY cham_search.c
 
 $FC $FFLAGS $CPPKEY mo_finterface.F90
-$FC $FFLAGS $CPPKEY finterface.f90
+$FC $FFLAGS $CPPKEY finterface.F90
 $FC $FFLAGS $CPPKEY test_init_final.F90
 
 $LD $LDFLAGS cham_init.o cham_search.o cham_finalize.o split.o component.o grid.o mask.o points.o avg_interpolation.o wavg_interpolation.o cce_interpolation.o interpolation.o utils.o mo_finterface.o interface.o finterface.o test_init_final.o -o test_init_final

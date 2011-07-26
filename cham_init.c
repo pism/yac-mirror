@@ -2,7 +2,7 @@
 #include <string.h>
 #include "champ.h"
 
-void cham_init ( ) {
+void yac_init ( ) {
 
   char filename[132];
   int l_debug;
@@ -26,7 +26,7 @@ void cham_init ( ) {
      Check MPI Initialization
      ------------------------------------------------------------------- */
 
-  MPI_is_initialized_by_cham = 0;
+  MPI_is_initialized_by_yac = 0;
 
   ierr = MPI_Initialized ( &MPI_is_initialized );
 
@@ -43,7 +43,7 @@ void cham_init ( ) {
       ierror = MPI_Error_string ( ierr, err_string, &err_len );
       printf  ( "Error in MPI_Init %s \n", err_string );
     } else
-      MPI_is_initialized_by_cham = 1;
+      MPI_is_initialized_by_yac = 1;
   }
 
   /* -------------------------------------------------------------------
@@ -92,7 +92,7 @@ void cham_init ( ) {
 
   l_debug = 1;
 
-  MPI_is_initialized_by_cham = 0;
+  MPI_is_initialized_by_yac = 0;
   MPI_is_initialized         = 0;
 
   if ( l_debug == 1 )

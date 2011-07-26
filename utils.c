@@ -298,15 +298,12 @@ void remove_dependencies_of_indices(struct dep_list * dep, unsigned * indices,
                                sizeof(dep->dependencies[0]));
 }
 
-unsigned int hash(char *str) {
+unsigned int hash(unsigned char *str) {
 
-        unsigned int hash = 5381;
-        int c;
+  unsigned int hash = 5381;
+  int c;
 
-        while (c = *str++)
-            hash = ((hash << 5) + hash) + c; /* hash * 33 + c */
-
-        return hash;
-    }
-
-
+  while (c = *str++)
+    hash = ((hash << 5) + hash) + c; /* hash * 33 + c */
+  return hash;
+}

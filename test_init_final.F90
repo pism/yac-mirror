@@ -2,18 +2,41 @@
 
 program test_init_finalize
 
+#ifdef __with_MPI
+  use mpi
+#endif
   use utest
-  use mo_finterface, only : cham_finit, cham_ffinalize
+  use mo_finterface, only : yac_finit, yac_ffinalize
 
   implicit none
 
+  character(len=132) :: comp_name
+  integer  :: comp_id
+  integer  :: ierror
+  integer  :: npes, mype, local_communicator
   logical  :: result
 
-  call start_test("cham_init and cham_finalize")
+  call start_test("yac_init and yac_finalize")
 
-  call cham_finit ( )
+  call yac_finit ( )
 
-  call cham_ffinalize ( )
+  comp_name = 'testcomp'
+  call yac_fdef_comp ( TRIM(comp_name), comp_id )
+
+  call yac_fget_localcomm ( local_communicator, comp_id )
+
+#ifdef __with_MPI
+  call MPI_COMM_SIZE ( local_communicator, npes, ierror )
+  call MPI_COMM_RANK ( local_communicator, mype, ierror )
+
+  print *, mype, ':', ' we are running on ', npes, ' processors.'
+#else
+  mype = 0
+  npes = 1
+  print *, mype, ':', ' we are running on ', npes, ' processors.'
+#endif
+
+  call yac_ffinalize ( )
 
   call stop_test
 

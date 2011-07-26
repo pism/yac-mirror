@@ -5,7 +5,7 @@ CFLAGS  = -Wall -std=c99 -pg -D__WITHOUT_ISO_C_BINDING -Df2cFortran
 #CFLAGS  = -Wall -std=c99 -pg
 
 FC      = gfortran
-FFLAGS  = -pg
+FFLAGS  = -pg -D__WITHOUT_ISO_C_BINDING
 
 LD      = gfortran -pg
 LDFLAGS = -lm
@@ -90,7 +90,7 @@ tests:
 	make all
 	rm -f tests.log
 	find . -name "test_*.x" -exec bash -c "(echo \"running test {}\" && \
-                                           echo \"running test {}\" >> tests.log && {} >> tests.log) && \
+                                          echo \"running test {}\" >> tests.log && {} >> tests.log) && \
                                           echo -e \"  \E[34mOK\033[0m\" || \
                                           echo -e \"  \E[31m\033[1mERROR\033[0m\"" \;
 
@@ -183,8 +183,8 @@ test_def_grid.o: test_def_grid.F90
 # Fortran User API
 #-------------------------------------------------------------------------------
 #
-finterface.o: finterface.f90 mo_finterface.o
-	$(FC) $(FFLAGS) -c finterface.f90
+finterface.o: finterface.F90 mo_finterface.o
+	$(FC) $(FFLAGS) -c finterface.F90
 #
 mo_finterface.o: mo_finterface.F90
 	$(FC) $(FFLAGS) -c mo_finterface.F90

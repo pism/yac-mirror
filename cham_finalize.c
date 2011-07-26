@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "champ.h"
 
-void cham_finalize ( ) {
+void yac_finalize ( ) {
 
 #ifdef __with_MPI
 
@@ -22,10 +22,10 @@ void cham_finalize ( ) {
   if ( !MPI_is_finalized ) {
 
     /* -------------------------------------------------------------------
-       Only finalize here when initialised by cham
+       Only finalize here when initialised by yac
        ------------------------------------------------------------------- */
 
-    if ( MPI_is_initialized_by_cham == 1) {
+    if ( MPI_is_initialized_by_yac == 1) {
 
       ierr = MPI_Finalize ();
 

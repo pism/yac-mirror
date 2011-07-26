@@ -16,7 +16,7 @@ void init_component (struct component * component, char const * name) {
 
    component->numOfGrids     = 0;
    component->grids          = NULL;
-   component->global_comp_id = hash(component->name);
+   component->global_comp_id = -1 * hash(name);
 
 #ifdef __with_MPI
    component->communicator = split (component->global_comp_id);

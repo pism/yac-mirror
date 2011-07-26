@@ -73,8 +73,8 @@ static   int    release_buffer (int i, long long len_bytes, int *imin,
 
 /* ----------------------------------------------------------------------- */
  
-int cham_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
-		    int dest, int tag, MPI_Comm comm )
+int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
+	        int dest, int tag, MPI_Comm comm )
 
 /* Input parameters:
  
@@ -96,7 +96,7 @@ int cham_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
   
       Integer, Intent (Out)           :: ierror
  
-      Returns the error code of cham_bsend:
+      Returns the error code of yac_bsend:
               ierror = 0 : No error
               ierror > 0 : Severe error
  
@@ -144,7 +144,7 @@ int cham_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
    if (lenbuf < 1) {
       int rank;
       MPI_Comm_rank (comm, &rank);
-      fprintf (stderr, "(%d)-> cham_bsend: dest = %d, tag = %d, comm %d, lenbuf %d\n",
+      fprintf (stderr, "(%d)-> yac_bsend: dest = %d, tag = %d, comm %d, lenbuf %d\n",
 	       rank, dest, tag, comm, lenbuf);
    }
 #endif /* DEBUG */
@@ -468,7 +468,7 @@ static int release_buffer (int i, long long len_bytes, int *imin,
 static void error_in_testany (int ibeg, int ind, int error)
 {
    register int i;
-   fprintf (stderr, "\nError in MPI_Testany () called form cham_bsend: error %d\n",
+   fprintf (stderr, "\nError in MPI_Testany () called form yac_bsend: error %d\n",
 	           error);
    fprintf (stderr, "ind %d request %d nalloc %d ibeg %d:\n",
 	    ind, (int) requests[ind], nalloc, ibeg);

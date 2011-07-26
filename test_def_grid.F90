@@ -3,7 +3,7 @@
 program test_def_grid
 
   use utest
-  use mo_finterface, only : cham_fdef_comp, cham_fdef_grid
+  use mo_finterface, only : yac_fdef_comp, yac_fdef_grid
 
   implicit none
 
@@ -23,15 +23,15 @@ program test_def_grid
 
   comp_name = 'test_comp'
 
-  call cham_fdef_comp ( comp_name, comp_id )
+  call yac_fdef_comp ( comp_name, comp_id )
 
   print *, ' def_comp returned comp_id ', comp_id
 
   grid_name = 'Test_Grid'
 
-  call cham_fdef_grid ( comp_id,    &
-                        grid_name,  &
-                        grid_id )
+  call yac_fdef_grid ( comp_id,    &
+                       grid_name,  &
+                       grid_id )
 
   result = ( grid_id /= -99 )
 
@@ -39,9 +39,9 @@ program test_def_grid
 
   print *, ' def_grid returned grid_id ', grid_id
 
-  call cham_fdef_grid ( comp_id,    &
-                        grid_name,  &
-                        grid_id )
+  call yac_fdef_grid ( comp_id,    &
+                       grid_name,  &
+                       grid_id )
 
   result = ( grid_id /= -99 )
 

@@ -10,7 +10,7 @@
 */
 
   int MPI_is_initialized;
-  int MPI_is_initialized_by_cham;
+  int MPI_is_initialized_by_yac;
   int MPI_is_finalized;
 
 #ifdef __with_MPI
@@ -34,8 +34,8 @@ MPI_Comm split ( int global_comp_id );
    - buffered send
    ----------------------------------------------------------------------- */
 
-int cham_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
-                 int dest, int tag, MPI_Comm comm );
+int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
+                int dest, int tag, MPI_Comm comm );
 
 #endif /* __with_MPI */
 
