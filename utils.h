@@ -64,6 +64,6 @@ void *   unique_id_to_pointer(unsigned id);
 
    --------------------------------------------------------------------- */
 
-unsigned int hash(unsigned char *str);
+unsigned int hash(const char *str);
 
 #endif // UTILS_H

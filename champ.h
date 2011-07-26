@@ -28,7 +28,7 @@
    - communicator splitting
    ----------------------------------------------------------------------- */
 
-MPI_Comm split ( int global_comp_id );
+MPI_Comm split ( unsigned int global_comp_id );
 
 /* -----------------------------------------------------------------------
    - buffered send

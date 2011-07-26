@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include "champ.h"
 
-MPI_Comm split ( int global_comp_id ) {
+MPI_Comm split ( unsigned int global_comp_id ) {
 
   int ierr;
   int myid;
@@ -17,17 +17,18 @@ MPI_Comm split ( int global_comp_id ) {
   comm  = global_comm;
   color = global_comp_id;
   key   = 0;
- 
+
+#ifdef DEBUG
+  printf ("MPI_Comm_split uses color %d \n", color);
+#endif
+
   MPI_Comm_rank (comm, &myid);
 
   ierr = MPI_Comm_split(comm, color, key, &newcomm);
 
 #else
 
-    
-
 #endif
-
 
   return newcomm;
 }

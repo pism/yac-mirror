@@ -298,12 +298,31 @@ void remove_dependencies_of_indices(struct dep_list * dep, unsigned * indices,
                                sizeof(dep->dependencies[0]));
 }
 
-unsigned int hash(unsigned char *str) {
+/* ------------------------------------
 
-  unsigned int hash = 5381;
+   Source: http://www.cse.yorku.ca/~oz/hash.html 
+
+unsigned long hash(const char *str) {
+
+  unsigned long hash = 5381;
   int c;
 
-  while (c = *str++)
-    hash = ((hash << 5) + hash) + c; /* hash * 33 + c */
+  while ((c = *str++))
+    hash = ((hash << 5) + hash) + c; 
+
   return hash;
+}
+
+  ------------------------------------*/
+
+/*  Source http://snipplr.com/view/9022/string-hash-table/ */
+
+#define NHASH 29989 //Use a prime number!
+#define MULT 31
+
+unsigned int hash(const char *str) {
+  unsigned int h = 0;
+  for(; *str; str++)
+    h = MULT * h + *str;
+  return h % NHASH;
 }

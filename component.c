@@ -5,18 +5,24 @@
 void init_component (struct component * component, char const * name) {
 
    unsigned name_length;
+   unsigned int id;
 
    name_length = strlen(name);
 
    component->name = malloc ((name_length + 1) * sizeof(component->name[0]));
 
-   // store user data
+   // store user and derived data
 
    strcpy(component->name,name);
+   id = hash(name);
 
    component->numOfGrids     = 0;
    component->grids          = NULL;
-   component->global_comp_id = -1 * hash(name);
+   component->global_comp_id = (int) id;
+
+#ifdef DEBUG
+   printf ("global component id is %u \n", component->global_comp_id);
+#endif
 
 #ifdef __with_MPI
    component->communicator = split (component->global_comp_id);
