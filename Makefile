@@ -48,6 +48,7 @@ DEFPOINTEST_OBJ = interface.o finterface.o mo_finterface.o test_def_points.o uti
 PCTEST_OBJ      = grid.o utils.o test_polecover.o
 FOCTEST_OBJ     = find_overlapping_cells.o utils.o grid.o check_overlap.o \
                   test_find_overlap.o
+EVTEST_OBJ      = event.o utils.o test_events.o
 DPTEST_OBJ      = utils.o test_dep_list.o
 GRTEST_OBJ      = grid.o utils.o test_grid.o
 POTEST_OBJ      = grid.o utils.o points.o test_points.o
@@ -161,6 +162,9 @@ test_point_in_cell.x: $(PICTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_interpolation.x: $(INTTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
+test_event.x: $(EVTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 #
 #-------------------------------------------------------------------------------
