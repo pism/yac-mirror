@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <string.h>
-#include "champ.h"
+#include "yacpar.h"
 
 void yac_init ( ) {
 

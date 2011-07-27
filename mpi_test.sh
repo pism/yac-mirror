@@ -12,11 +12,11 @@ LDFLAGS="-pg -lm"
 
 echo $CPPKEY
 
-$CC $CFLAGS $CPPKEY cham_init.c
-$CC $CFLAGS $CPPKEY cham_finalize.c
-$CC $CFLAGS $CPPKEY cham_send.c
+$CC $CFLAGS $CPPKEY yac_init.c
+$CC $CFLAGS $CPPKEY yac_finalize.c
+$CC $CFLAGS $CPPKEY yac_send.c
 $CC $CFLAGS $CPPKEY mpi_test1.c
-$CC cham_init.o cham_finalize.o cham_send.o mpi_test1.o -o mpi_test1
+$CC yac_init.o yac_finalize.o yac_send.o mpi_test1.o -o mpi_test1
 
 $CC $CFLAGS $CPPKEY component.c
 $CC $CFLAGS $CPPKEY grid.c
@@ -29,10 +29,10 @@ $CC $CFLAGS $CPPKEY wavg_interpolation.c
 $CC $CFLAGS $CPPKEY cce_interpolation.c
 $CC $CFLAGS $CPPKEY interpolation.c
 $CC $CFLAGS $CPPKEY interface.c
-$CC $CFLAGS $CPPKEY cham_search.c
+$CC $CFLAGS $CPPKEY yac_search.c
 
 $FC $FFLAGS $CPPKEY mo_finterface.F90
 $FC $FFLAGS $CPPKEY finterface.F90
 $FC $FFLAGS $CPPKEY test_init_final.F90
 
-$LD $LDFLAGS cham_init.o cham_search.o cham_finalize.o split.o component.o grid.o mask.o points.o avg_interpolation.o wavg_interpolation.o cce_interpolation.o interpolation.o utils.o mo_finterface.o interface.o finterface.o test_init_final.o -o test_init_final
+$LD $LDFLAGS yac_init.o yac_search.o yac_finalize.o split.o component.o grid.o mask.o points.o avg_interpolation.o wavg_interpolation.o cce_interpolation.o interpolation.o utils.o mo_finterface.o interface.o finterface.o test_init_final.o -o test_init_final

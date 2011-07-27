@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "champ.h"
+#include "yacpar.h"
 
 void yac_finalize ( ) {
 

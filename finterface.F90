@@ -1,5 +1,5 @@
 !>
-!! Implementation of the cham Fortran user interface
+!! Implementation of the YAC Fortran user interface
 !!
 !! @file finterface.F90
 !!

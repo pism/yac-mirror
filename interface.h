@@ -1,6 +1,6 @@
 
 #ifdef __with_MPI
-#include "champ.h"
+#include "yacpar.h"
 #endif
 #ifdef __WITHOUT_ISO_C_BINDING
 #include "cfortran.h"

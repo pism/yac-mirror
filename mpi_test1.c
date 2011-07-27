@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <mpi.h>
 #include "interface.h"
-#include "champ.h"
+#include "yacpar.h"
 
 int main()
 {

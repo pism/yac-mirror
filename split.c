@@ -1,6 +1,6 @@
 #include <string.h>
 #include <stdlib.h>
-#include "champ.h"
+#include "yacpar.h"
 
 MPI_Comm split ( unsigned int global_comp_id ) {
 

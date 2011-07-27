@@ -1,5 +1,5 @@
 #ifdef __with_MPI
-#include "champ.h"
+#include "yacpar.h"
 #endif
 #include "grid.h"
 #include "utils.h"
