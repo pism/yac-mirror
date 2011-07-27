@@ -164,7 +164,7 @@ test_point_in_cell.x: $(PICTEST_OBJ)
 test_interpolation.x: $(INTTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
-test_event.x: $(EVTEST_OBJ)
+test_events.x: $(EVTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 #
 #-------------------------------------------------------------------------------

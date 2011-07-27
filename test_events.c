@@ -4,31 +4,51 @@
 
 int main (void) {
 
-  int event_id;
+  int id;
+
+  int event_id[1];
 
   int delta_time;
   int time_step;
   int lag;
 
-  event_init ( &event_id );
+  int i;
+  int action;
 
-  printf ("Event number %d \n", event_id);
+  event_init ( &id );
+
+  event_id[0] = id;
+
+  printf ("Event number %d \n", event_id[0]);
 
   delta_time = 100;
   time_step  = 10;
   lag        = 0;
 
-  event_add ( event_id, delta_time, time_step, lag );
+  event_add ( id, delta_time, time_step, lag );
 
-  event_init ( &event_id );
+  event_init ( &id );
 
-  printf ("Event number %d \n", event_id);
+  event_id[1] = id;
 
-  delta_time = 50;
-  time_step  = 10;
+  printf ("Event number %d \n", event_id[1]);
+
+  delta_time = 5000;
+  time_step  = 1000;
   lag = 0;
 
-  event_add ( event_id, delta_time, time_step, lag );
+  id = event_id[1];
+
+  event_add ( id, delta_time, time_step, lag );
+
+  /* Check what's inside */
+
+  id = event_id[0];
+
+  for ( i = 0; i < 100; i++ ) {
+    action = event_check ( id );
+    printf ("event check no %d returns action %d \n", i, action);
+  }
 
 }
 
