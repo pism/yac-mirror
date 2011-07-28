@@ -12,8 +12,21 @@ int main (void) {
   int time_step;
   int lag;
 
+  struct timeFormat current;
+  struct timeFormat final;
+
   int i;
   int action;
+
+  /* -------------- Basic settings ---------------- */
+
+  current.day    = 0;
+  current.second = 0;
+
+  final.day      = 30;
+  final.second   = 0;
+
+  /* --------------- First event ------------------ */
 
   event_init ( &id );
 
@@ -25,7 +38,9 @@ int main (void) {
   time_step  = 10;
   lag        = 0;
 
-  event_add ( id, delta_time, time_step, lag );
+  event_add ( id, delta_time, time_step, lag, current, final );
+
+  /* --------------- Second event ----------------- */
 
   event_init ( &id );
 
@@ -39,9 +54,9 @@ int main (void) {
 
   id = event_id[1];
 
-  event_add ( id, delta_time, time_step, lag );
+  event_add ( id, delta_time, time_step, lag, current, final );
 
-  /* Check what's inside */
+  /* --------------- Check what's inside ---------- */
 
   id = event_id[0];
 

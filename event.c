@@ -3,12 +3,11 @@
 #include "utils.h"
 #include "event.h"
 
+#define SECONDS_PER_DAY 86400
+
 /* ---------------------------------------------------------------------- */
 
 void event_init_time ( struct event * event ) {
-
-  event->julian.initial.day    = 0;
-  event->julian.initial.second = 0;
 
   event->julian.final.day      = 0;
   event->julian.final.second   = 0;
@@ -26,18 +25,18 @@ void event_add_time ( struct event * event, struct timeFormat addtime ) {
   long seconds_to_add;
   long day_residuum;
 
-  seconds_to_add = addtime.day*86400 + addtime.second;
+  seconds_to_add = addtime.day*SECONDS_PER_DAY + addtime.second;
 
-  day_residuum = addtime.second / 86400;
+  day_residuum = addtime.second / SECONDS_PER_DAY;
   days_to_add = addtime.day + day_residuum;
 
-  seconds_to_add = seconds_to_add - day_residuum * 86400 ;
+  seconds_to_add = seconds_to_add - day_residuum * SECONDS_PER_DAY ;
 
   event->julian.current.day    = event->julian.current.day    + days_to_add;
   event->julian.current.second = event->julian.current.second + seconds_to_add;
 
-  if ( event->julian.current.second > 86400 ) {
-    event->julian.current.second = event->julian.current.second - 86400;
+  if ( event->julian.current.second > SECONDS_PER_DAY ) {
+    event->julian.current.second = event->julian.current.second - SECONDS_PER_DAY;
     ++event->julian.current.day;
   }
 
@@ -59,11 +58,11 @@ void event_init ( int * event_id ) {
 
   /* initialise the struct */
 
-  event->is_initialised = 0;
-  event->delta_time     = 0;
-  event->time_step      = 0;
-  event->elapsed_time   = 0;
-  event->lag            = 0;
+  event->is_set       = 0;
+  event->delta_time   = 0;
+  event->time_step    = 0;
+  event->elapsed_time = 0;
+  event->lag          = 0;
 
   event_init_time ( event );
 
@@ -76,33 +75,46 @@ void event_init ( int * event_id ) {
 void event_add ( int event_id,
                  int delta_time,
                  int time_step,
-                 int lag ) {
+                 int lag,
+		 struct timeFormat current,
+		 struct timeFormat final ) {
 
   struct event * event;
+  struct timeFormat addtime;
 
   event = unique_id_to_pointer(event_id);
 
   /* check for free event handles is the existing list */
 
-  if ( event->is_initialised != 0 ) {
+  if ( event->is_set != 0 ) {
     printf ("Event is not initialised. We have to stop.\n");
   }
 
-  /* set the event */
+  /* set the event triggering parameters */
 
-  event->is_initialised = 1;
+  event->is_set     = 1;
+  event->delta_time = delta_time;
+  event->time_step  = time_step;
+  event->lag        = lag;
 
-  if ( lag == 0 ) {
+  event->julian.current.day    = current.day;
+  event->julian.current.second = current.second;
 
-    event->delta_time     = delta_time;
-    event->time_step      = time_step;
+  event->julian.final.day      = final.day;
+  event->julian.final.second   = final.second;
+
+  if ( lag < 0 ) {
+    printf ("The lag has to be greater than zero. We have to stop.\n");
   }
 
-  else {
+  /* add lag times delta(t) to the current date such that we can detect
+     a restart event which has to be performed lag times delta(t) before
+     the final date is reached. */
 
-    event->elapsed_time  = lag * time_step;
-    event->lag           = lag;
-
+  if ( lag != 0 ) {
+    addtime.day    = 0;
+    addtime.second = lag * event->time_step;
+    event_add_time ( event, addtime );
   }
 
 }
@@ -114,29 +126,62 @@ int event_check ( int event_id ) {
   struct event * event;
   struct timeFormat addtime;
 
+  /* Return value action:
+     --------------------
+
+     action = 0 : no action to be performed
+     action = 1 : coupling action required
+     action = 2 : restart file needs to be written
+
+     -------------------------------------------------------------------- */
+
   int action;
 
+  /* Get the event form the handle */
+
   event = unique_id_to_pointer(event_id);
+
+  /* Increment the current time */
 
   addtime.day    = 0;
   addtime.second = event->time_step;
 
   event_add_time ( event, addtime );
 
-  event->elapsed_time = event->elapsed_time + event->time_step;
-
-  if ( event->elapsed_time >= event->delta_time ) {
-    action = 1;
-    event->elapsed_time = 0;
-  }
-  else {
-    action = 0;
-  }
-
 #ifdef DEBUG
   printf ("Event %d: current Julian date is set to %ld days and %ld seconds \n", 
           event_id, event->julian.current.day, event->julian.current.second );
 #endif
+
+
+  /* Reset trigger */
+
+  event->action = NONE;
+
+  /* Detect a restart event */
+
+  if ( ( event->julian.current.day    >  event->julian.final.day    ) ||
+      (( event->julian.current.day    == event->julian.final.day    ) &&
+       ( event->julian.current.second >= event->julian.final.second ))) {
+
+    event->action = RESTART;
+
+  }
+
+  /* Detect a coupling event */
+
+  event->elapsed_time = event->elapsed_time + event->time_step;
+
+  if ( event->elapsed_time >= event->delta_time ) {
+    if ( event->action == RESTART ) {
+      event->action = CHECKPOINT;
+    } else {
+    event->action = COUPLING;
+    }
+    event->elapsed_time = 0;
+  }
+
+  action = (int) event->action;
 
   return action;
 }
