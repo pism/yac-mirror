@@ -63,7 +63,7 @@ INTTEST_OBJ     = grid.o utils.o interpolation.o avg_interpolation.o bucket_sear
                   bisection_search.o grid.o utils.o find_overlapping_cells.o \
                   check_overlap.o wavg_interpolation.o cce_interpolation.o points.o \
                   test_interpolation.o
-
+BSEND_OBJ       = yac_send.o test_bsend.o 
 USE_CASE_OBJ    = utils.o grid.o points.o mask.o interpolation.o avg_interpolation.o \
                   wavg_interpolation.o cce_interpolation.o bucket_search.o \
                   bisection_search.o find_overlapping_cells.o check_overlap.o \
@@ -165,6 +165,9 @@ test_interpolation.x: $(INTTEST_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 
 test_events.x: $(EVTEST_OBJ)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+
+test_bsend.x: $(BSEND_OBJ)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
 #
 #-------------------------------------------------------------------------------

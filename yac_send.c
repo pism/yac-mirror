@@ -50,6 +50,8 @@
 
    ----------------------------------------------------------------------- */
 
+#ifdef __with_MPI
+
 static double dalloc = 0.0;
 
 static MPI_Request   *requests = NULL;
@@ -482,3 +484,5 @@ static void error_in_testany (int ibeg, int ind, int error)
  
    requests [ind] = MPI_REQUEST_NULL;
 }
+
+#endif /* __with_MPI */
