@@ -1017,24 +1017,24 @@ void generate_cell_neigh_dep (struct grid * grid) {
          curr_cell_neigh_dep = cell_neigh_dependencies;
          for (i = 0; i < grid->type_dep_data.reg2d.num_cells[1]; ++i) {
 
-            neigh_offset[0] =     - grid->type_dep_data.reg2d.num_cells[1];
-            neigh_offset[1] =   1 - grid->type_dep_data.reg2d.num_cells[1];
+            neigh_offset[0] =     - grid->type_dep_data.reg2d.num_cells[0];
+            neigh_offset[1] =   1 - grid->type_dep_data.reg2d.num_cells[0];
             neigh_offset[2] =   1;
-            neigh_offset[3] =   1 + grid->type_dep_data.reg2d.num_cells[1];
-            neigh_offset[4] =       grid->type_dep_data.reg2d.num_cells[1];
-            neigh_offset[5] = - 1 + grid->type_dep_data.reg2d.num_cells[1];
+            neigh_offset[3] =   1 + grid->type_dep_data.reg2d.num_cells[0];
+            neigh_offset[4] =       grid->type_dep_data.reg2d.num_cells[0];
+            neigh_offset[5] = - 1 + grid->type_dep_data.reg2d.num_cells[0];
             neigh_offset[6] = - 1;
-            neigh_offset[7] = - 1 - grid->type_dep_data.reg2d.num_cells[1];
+            neigh_offset[7] = - 1 - grid->type_dep_data.reg2d.num_cells[0];
 
             temp_vaid_neigh = FULL;
 
             // if the grid is not cyclic in vertical direction
             if (!grid->type_dep_data.reg2d.cyclic[1]) {
                // if we are at the lower boundary of the grid
-               if (i == 0) temp_vaid_neigh &= ~(LOW + LOLE + LORI); // deactivates the 3 left neighs
+               if (i == 0) temp_vaid_neigh &= ~(LOW + LOLE + LORI); // deactivates the 3 lower neighs
                // if we are at the upper boundary of the grid
                else if (i == grid->type_dep_data.reg2d.num_cells[1]-1)
-                  temp_vaid_neigh &= ~(UP + UPRI + UPLE); // deactivates the 3 right neighs
+                  temp_vaid_neigh &= ~(UP + UPRI + UPLE); // deactivates the 3 upper neighs
             } else {
                // if we are at the lower boundary of the grid
                if (i == 0) {
@@ -1055,23 +1055,23 @@ void generate_cell_neigh_dep (struct grid * grid) {
                // if the grid is not cyclic in horizontal direction
                if (!grid->type_dep_data.reg2d.cyclic[0]) {
                   // if we are at the left boundary of the grid
-                  if (j == 0) valid_neigh &= ~(LEFT + LOLE + UPLE); // deactivates the 3 lower neighs
+                  if (j == 0) valid_neigh &= ~(LEFT + LOLE + UPLE); // deactivates the 3 left neighs
                   // if we are at the right boundary of the grid
                   else if (j == grid->type_dep_data.reg2d.num_cells[0]-1)
-                     valid_neigh &= ~(RIGHT + UPRI + LORI); // deactivates the 3 upper neighs
+                     valid_neigh &= ~(RIGHT + UPRI + LORI); // deactivates the 3 right neighs
                } else {
-               // if we are at the left boundary of the grid
-               if (j == 0) {
-                  neigh_offset[5] += grid->type_dep_data.reg2d.num_cells[1];
-                  neigh_offset[6] += grid->type_dep_data.reg2d.num_cells[1];
-                  neigh_offset[7] += grid->type_dep_data.reg2d.num_cells[1];
-                      // if we are at the right boundary of the grid
-               } else if (j == grid->type_dep_data.reg2d.num_cells[1]-1) {
-                  neigh_offset[1] -= grid->type_dep_data.reg2d.num_cells[1];
-                  neigh_offset[2] -= grid->type_dep_data.reg2d.num_cells[1];
-                  neigh_offset[3] -= grid->type_dep_data.reg2d.num_cells[1];
+                  // if we are at the left boundary of the grid
+                  if (j == 0) {
+                     neigh_offset[5] += grid->type_dep_data.reg2d.num_cells[0];
+                     neigh_offset[6] += grid->type_dep_data.reg2d.num_cells[0];
+                     neigh_offset[7] += grid->type_dep_data.reg2d.num_cells[0];
+                         // if we are at the right boundary of the grid
+                  } else if (j == grid->type_dep_data.reg2d.num_cells[0]-1) {
+                     neigh_offset[1] -= grid->type_dep_data.reg2d.num_cells[0];
+                     neigh_offset[2] -= grid->type_dep_data.reg2d.num_cells[0];
+                     neigh_offset[3] -= grid->type_dep_data.reg2d.num_cells[0];
+                  }
                }
-            }
 
                curr_cell_index = j + i * grid->type_dep_data.reg2d.num_cells[0];
 
@@ -1083,6 +1083,13 @@ void generate_cell_neigh_dep (struct grid * grid) {
                      ++num_neigh_per_cell[curr_cell_index];
                      *(curr_cell_neigh_dep++) = curr_cell_index + neigh_offset[k];
                   }
+               }
+
+               // reset neigh_offset array if necessary
+               if (grid->type_dep_data.reg2d.cyclic[0] && j == 0) {
+                  neigh_offset[5] -= grid->type_dep_data.reg2d.num_cells[1];
+                  neigh_offset[6] -= grid->type_dep_data.reg2d.num_cells[1];
+                  neigh_offset[7] -= grid->type_dep_data.reg2d.num_cells[1];
                }
             }
          }
