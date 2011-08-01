@@ -4,7 +4,7 @@
 
 static struct {
    struct grid bucket_grid;
-   struct grid grid_data;
+   struct grid * grid_data;
    struct dep_list bucket_to_cell;
 } * search_structures = NULL;
 
@@ -149,12 +149,12 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
 // this routine initialises the search structure for the given grid and
 // returns a handle to it
 // in case of an error it return -1
-unsigned search_init (struct grid grid_data) {
+unsigned search_init (struct grid * grid_data) {
 
    double grid_extent[2][2];
    unsigned search_id;
 
-   if (get_num_grid_corners(grid_data) == 0)
+   if (get_num_grid_corners(*grid_data) == 0)
       return -1;
 
    //-----------------------------------
@@ -167,7 +167,7 @@ unsigned search_init (struct grid grid_data) {
 
    search_structures[search_id].grid_data = grid_data;
 
-   init_buckets (search_id, grid_extent, get_num_grid_cells(grid_data));
+   init_buckets (search_id, grid_extent, get_num_grid_cells(*grid_data));
 
    //----------------------------------------------
    // generate cell->bucket dependency list
@@ -175,7 +175,7 @@ unsigned search_init (struct grid grid_data) {
 
    struct dep_list cell_to_bucket;
 
-   search_on_bucket_grid (grid_data, search_id, &cell_to_bucket);
+   search_on_bucket_grid (*grid_data, search_id, &cell_to_bucket);
 
    //----------------------------------------------
    // generate bucket->cell dependency list
@@ -239,7 +239,7 @@ void do_cell_search (struct grid const grid_data, unsigned const search_id,
 
    num_tgt_grid_cells = get_num_grid_cells(grid_data);
    initial_num_srcs_per_tgt = calloc(num_tgt_grid_cells, sizeof(initial_num_srcs_per_tgt[0]));
-   num_src_grid_cells = get_num_grid_cells(search_structures[search_id].grid_data);
+   num_src_grid_cells = get_num_grid_cells(*(search_structures[search_id].grid_data));
    src_cell_mask = calloc(num_src_grid_cells, sizeof(src_cell_mask[0]));
 
    num_total_initial_tgt_to_src_deps = 0;
@@ -285,7 +285,7 @@ void do_cell_search (struct grid const grid_data, unsigned const search_id,
    // generate actual src to tgt grid dependencies
    //----------------------------------------------
 
-   find_overlapping_cells(grid_data, search_structures[search_id].grid_data,
+   find_overlapping_cells(grid_data, *(search_structures[search_id].grid_data),
                           *(struct const_dep_list*)&initial_tgt_to_src,
                           tgt_to_src_cells);
    //-------------
@@ -371,7 +371,7 @@ void do_point_search_c (struct grid const grid_data, unsigned const search_id,
       // for all source cells associated with the current bucket cell
       for (j = 0; j < search_structures[search_id].bucket_to_cell.num_deps_per_element[curr_bucket]; ++j) {
 
-         get_grid_cell(search_structures[search_id].grid_data, curr_src_cells[j],
+         get_grid_cell(*(search_structures[search_id].grid_data), curr_src_cells[j],
                        &src_cell);
 
          tgt_point.lon = grid_data.cell_corners_x[curr_corner_index_x];
@@ -426,7 +426,7 @@ void do_point_search_p (struct grid const grid_data, unsigned const search_id,
       if (tgt_corner_to_src_cell.num_deps_per_element[i] == 1) {
 
          curr_src_cell = get_dependencies_of_element(*(struct const_dep_list*)&tgt_corner_to_src_cell, i)[0];
-         num_src_per_tgt[i] = get_num_cell_corners(search_structures[search_id].grid_data,
+         num_src_per_tgt[i] = get_num_cell_corners(*(search_structures[search_id].grid_data),
                                                    curr_src_cell);
          num_total_src_deps += num_src_per_tgt[i];
       } else {
@@ -447,7 +447,7 @@ void do_point_search_p (struct grid const grid_data, unsigned const search_id,
       if (tgt_corner_to_src_cell.num_deps_per_element[i] == 1) {
 
          curr_src_cell = get_dependencies_of_element(*(struct const_dep_list*)&tgt_corner_to_src_cell, i)[0];
-         curr_src_corners = get_cell_corner_indices (search_structures[search_id].grid_data,
+         curr_src_corners = get_cell_corner_indices (*(search_structures[search_id].grid_data),
                                                      curr_src_cell);
          for (j = 0; j < num_src_per_tgt[i]; ++j) {
 

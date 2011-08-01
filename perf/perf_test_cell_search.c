@@ -42,7 +42,7 @@ int main (void) {
    unsigned search_id;
    struct dep_list deps;
 
-   search_id = search_init(grid_data_a);
+   search_id = search_init(&grid_data_a);
 
    do_cell_search(grid_data_b, search_id, &deps);
 

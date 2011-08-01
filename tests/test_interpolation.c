@@ -68,7 +68,7 @@ int main (void) {
       struct dep_list tgt_corner_to_src_cell;
 
       // get for each target point the matching source cell
-      do_point_search_p(tgt_grid, search_init(src_grid), &tgt_corner_to_src_cell);
+      do_point_search_p(tgt_grid, search_init(&src_grid), &tgt_corner_to_src_cell);
 
       struct interpolation avg_interpolation;
 

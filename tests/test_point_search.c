@@ -32,7 +32,7 @@ int main (void) {
       unsigned search_id;
       struct dep_list deps;
 
-      search_id = search_init(grid_data_a);
+      search_id = search_init(&grid_data_a);
 
       do_point_search_c(grid_data_b, search_id, &deps);
 
@@ -72,7 +72,7 @@ int main (void) {
       unsigned search_id;
       struct dep_list deps;
 
-      search_id = search_init(grid_data_a);
+      search_id = search_init(&grid_data_a);
 
       do_point_search_p(grid_data_b, search_id, &deps);
 

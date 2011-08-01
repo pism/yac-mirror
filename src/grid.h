@@ -99,7 +99,7 @@ void init_curve2d_grid(struct grid * grid, double * coordinates_x,
 
 void init_grid_cell(struct grid_cell * cell); // initiates a grid_cell struct
 
-void get_2d_grid_extent(struct grid const grid, double (* extent)[2]);
+void get_2d_grid_extent(struct grid * grid, double (* extent)[2]);
                                              // returns the extent of the grid
 
 void get_grid_cell (struct grid const grid, unsigned cell_index, 
