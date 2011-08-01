@@ -164,7 +164,7 @@ int inside (int n_corners_a, struct line * const A,
    return inside_(n_corners_b, B, n_corners_a, A);
 }
 
-// MoHa: I only have a general idea how this algorithm works. I hope the
+// MoHa: I only have a general idea how this algorithm works. I hope that
 //       I copied it correctly from the routine inside_.
 int point_in_cell (struct point point, struct grid_cell cell) {
 
@@ -181,6 +181,10 @@ int point_in_cell (struct point point, struct grid_cell cell) {
       if (( point.lat >  MIN(cell.coordinates_y[i] , cell.coordinates_y[i+1]) ) &&
           ( point.lat <= MAX(cell.coordinates_y[i] , cell.coordinates_y[i+1]) ) &&
           ( point.lon <= MAX(cell.coordinates_x[i] , cell.coordinates_x[i+1]) )) { 
+
+         if (point.lon == cell.coordinates_x[i] &&
+               cell.coordinates_x[i] == cell.coordinates_x[i+1])
+            return 1 == 1;
 
          if ( cell.coordinates_y[i] != cell.coordinates_y[i+1] ) {
 
@@ -202,6 +206,9 @@ int point_in_cell (struct point point, struct grid_cell cell) {
        ( point.lat <= MAX(cell.coordinates_y[i] , cell.coordinates_y[0]) ) &&
        ( point.lon <= MAX(cell.coordinates_x[i] , cell.coordinates_x[0]) )) { 
 
+      if (point.lon == cell.coordinates_x[i] &&
+            cell.coordinates_x[i] == cell.coordinates_x[0])
+         return 1 == 1;
       if ( cell.coordinates_y[i] != cell.coordinates_y[0] ) {
 
          nominator   = (point.lat-cell.coordinates_y[i]) *
