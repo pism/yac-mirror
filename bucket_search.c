@@ -121,7 +121,7 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
 
       cell_to_bucket_dependencies[i] = (unsigned)position_x[curr_cell_x_corner] +
          (unsigned)position_y[curr_cell_y_corner] *
-         search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[1];
+         search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[0];
 
       num_buckets_per_cell[i] = 1;
    }
@@ -363,7 +363,7 @@ void do_point_search_c (struct grid const grid_data, unsigned const search_id,
       // compute the current bucket cell index
       curr_bucket = (unsigned)position_x[curr_corner_index_x] +
          (unsigned)position_y[curr_corner_index_y] *
-         search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[1];
+         search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[0];
 
       curr_src_cells = get_dependencies_of_element(
          *(struct const_dep_list*)&(search_structures[search_id].bucket_to_cell),
