@@ -33,9 +33,7 @@ int main (void) {
    clat[3] =  10; clon[3] =  300;
 
    if (cell_covers_pole(4, clon, clat))
-      fprintf(stderr,"an error occured in line %d\n", __LINE__);
-   else
-      puts("test was successful");
+      PUT_ERR("error in cell_covers_pole third test")   
 
-   return (EXIT_SUCCESS);
+   return TEST_EXIT_CODE;
 }

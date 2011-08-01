@@ -180,6 +180,7 @@ int main (void) {
 
    test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
 
+
    // normal case + some heavier cyclic stuff + shifted end of edge b
    edge_a.points[0].lon = 67.5, edge_a.points[0].lat =  40;
    edge_a.points[1].lon = 67.5, edge_a.points[1].lat = -13;
