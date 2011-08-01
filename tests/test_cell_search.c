@@ -32,7 +32,7 @@ int main (void) {
    init_unstruct_grid(&grid_data_b, vertex_coordinates_x[1], vertex_coordinates_y[1], 
                       9, cell_to_vertex_b);
 
-   search_id = search_init(grid_data_a);
+   search_id = search_init(&grid_data_a);
 
    do_cell_search(grid_data_b, search_id, &deps);
 

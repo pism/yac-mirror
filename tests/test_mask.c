@@ -52,7 +52,7 @@ int main (void) {
 
       // do the search
       do_point_search_p(*get_point_grid(&tgt_points),
-                        search_init(*get_point_grid(&src_points)),
+                        search_init(get_point_grid(&src_points)),
                         &search_results_dep_list);
 
       // do the interpolation

@@ -58,7 +58,7 @@ int main (void) {
 
    struct interpolation interpolation;
 
-   search_id = search_init(source_grid);
+   search_id = search_init(&source_grid);
 
    do_point_search_c(*get_point_grid(&target_points),
                      search_id, &tgt_to_src_cell);
