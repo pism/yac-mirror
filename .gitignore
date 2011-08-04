@@ -11,3 +11,4 @@ Doxyfile
 /config
 /include/config.h.in
 /autom4te.cache
+Makefile.in

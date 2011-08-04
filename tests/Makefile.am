@@ -1,0 +1,69 @@
+noinst_PROGRAMS =							\
+	test_bsend.x							\
+	test_cell_search.x						\
+	test_def_elements.x						\
+	test_def_grid.x							\
+	test_def_points.x						\
+	test_dep_list.x							\
+	test_events.x							\
+	test_find_overlap.x						\
+	test_gcxgc.x							\
+	test_gcxlatc.x							\
+	test_grid.x							\
+	test_init_final.x						\
+	test_interpolation.x						\
+	test_mask.x							\
+	test_new_check_overlap.x					\
+	test_overlap.x							\
+	test_point_in_cell.x						\
+	test_point_search.x						\
+	test_points.x							\
+	test_polecover.x
+
+test_bsend_x_SOURCES = test_bsend.c
+
+test_interpolation_x_SOURCES = test_interpolation.c
+
+test_point_in_cell_x_SOURCES = test_point_in_cell.c
+
+test_gcxlatc_x_SOURCES = test_gcxlatc.c
+
+test_gcxgc_x_SOURCES = test_gcxgc.c
+
+test_mask_x_SOURCES = test_mask.c
+
+test_points_x_SOURCES = test_points.c
+
+test_grid_x_SOURCES = test_grid.c
+
+test_dep_list_x_SOURCES = test_dep_list.c
+
+test_polecover_x_SOURCES = test_polecover.c
+
+test_def_elements_x_SOURCES = test_def_elements.F90
+
+test_def_grid_x_SOURCES = test_def_grid.F90
+
+test_def_points_x_SOURCES = test_def_points.F90
+
+test_init_final_x_SOURCES = test_init_final.F90
+
+test_point_search_x_SOURCES = test_point_search.c
+
+test_cell_search_x_SOURCES = test_cell_search.c
+
+test_new_check_overlap_x_SOURCES = test_new_check_overlap.c
+
+test_overlap_x_SOURCES = test_overlap.c
+
+AM_CFLAGS = -I$(srcdir)/../src
+
+LDADD = ../src/libyac.a -lm
+
+AM_FCFLAGS = -I../src
+
+if ! use_iso_c_fortran
+AM_FCFLAGS += -D__WITHOUT_ISO_C_BINDING
+endif
+
+TESTS = $(noinst_PROGRAMS)

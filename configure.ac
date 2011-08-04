@@ -1,6 +1,6 @@
 AC_PREREQ([2.68])
 AC_INIT([coupham],[0.0.1],[hanke@dkrz.de])
-AC_CONFIG_SRCDIR([grid.c])
+AC_CONFIG_SRCDIR([src/grid.c])
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
 AM_INIT_AUTOMAKE([1.11 foreign])
@@ -19,5 +19,6 @@ AM_CONDITIONAL([use_iso_c_fortran],
 AS_IF([test x"$acx_cv_fortran_have_module_ISO_C_BINDING" != xyes],
   [AC_DEFINE([__WITHOUT_ISO_C_BINDING],,[Fortran ISO C module is working])])
 AC_PROG_RANLIB
-AC_CONFIG_FILES([Makefile])
+AC_CONFIG_FILES([Makefile src/Makefile tests/Makefile perf/Makefile \
+                 examples/Makefile])
 AC_OUTPUT

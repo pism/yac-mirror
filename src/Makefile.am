@@ -1,0 +1,43 @@
+lib_LIBRARIES = libyac.a
+
+libyac_a_SOURCES = 							\
+	avg_interpolation.c						\
+	avg_interpolation.h						\
+	bisection_search.c						\
+	bucket_search.c							\
+	cce_interpolation.c						\
+	cce_interpolation.h						\
+	check_overlap.c							\
+	component.c							\
+	component.h							\
+	event.c								\
+	event.h								\
+	find_overlapping_cells.c					\
+	finterface.F90							\
+	grid.c								\
+	grid.h								\
+	interface.c							\
+	interface.h							\
+	interpolation.c							\
+	interpolation.h							\
+	mask.c								\
+	mask.h								\
+	mo_finterface.F90						\
+	new_check_overlap.c						\
+	points.c							\
+	points.h							\
+	utils.c		 						\
+	utils.h								\
+	wavg_interpolation.c						\
+	wavg_interpolation.h						\
+	yac_init.c							\
+	yac_finalize.c							\
+	yac_search.c
+
+AM_FCFLAGS =
+
+if ! use_iso_c_fortran
+AM_FCFLAGS += -D__WITHOUT_ISO_C_BINDING
+endif
+
+finterface.$(OBJEXT): mo_finterface.$(OBJEXT)
