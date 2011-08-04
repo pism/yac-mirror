@@ -49,7 +49,7 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_finit
+  interface
      subroutine yac_finit ()
      end subroutine yac_finit
   end interface
@@ -60,7 +60,7 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_fsearch
+  interface
      subroutine yac_fsearch
      end subroutine yac_fsearch
   end interface
@@ -71,7 +71,7 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_ffinalize
+  interface
      subroutine yac_ffinalize ()
      end subroutine yac_ffinalize
   end interface
@@ -84,7 +84,7 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_init
+  interface
      subroutine yac_init () bind( c )
        use, intrinsic :: iso_c_binding
      end subroutine yac_init
@@ -96,7 +96,7 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_search
+  interface
      subroutine yac_search () bind( c )
        use, intrinsic :: iso_c_binding
      end subroutine yac_search
@@ -108,7 +108,7 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_finalize
+  interface
      subroutine yac_finalize () bind( c )
        use, intrinsic :: iso_c_binding
      end subroutine yac_finalize
@@ -122,12 +122,12 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_fdef_comp
-     
+  interface
+
      subroutine yac_fdef_comp ( comp_name, comp_id )
 
-       character(len=*), intent(in) :: comp_name !< [IN]   comp name 
-       integer, intent(out)         :: comp_id   !< [OUT]  component identifier 
+       character(len=*), intent(in) :: comp_name !< [IN]   comp name
+       integer, intent(out)         :: comp_id   !< [OUT]  component identifier
 
      end subroutine yac_fdef_comp
 
@@ -141,12 +141,12 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_cdef_comp
+  interface
 
      subroutine yac_cdef_comp ( comp_name, comp_id ) bind( c )
        use, intrinsic :: iso_c_binding
-    
-       character ( kind=c_char, len=132 ) :: comp_name
+
+       CHARACTER ( kind=c_char ), DIMENSION(*) :: comp_name
        integer   ( kind=c_int )           :: comp_id
 
      end subroutine yac_cdef_comp
@@ -160,14 +160,14 @@ module mo_finterface
   !!   Fortran interface for the grid definition
   !!
   !-----------------------------------------------------------------------
-  
-  interface yac_fdef_grid
-     
+
+  interface
+
      subroutine yac_fdef_grid ( comp_id,    &
        &                        grid_name,  &
        &                        grid_id )
 
-       integer, intent(in)            :: comp_id    !< [IN]  component identifier 
+       integer, intent(in)            :: comp_id    !< [IN]  component identifier
        character(len=*), intent(in)   :: grid_name  !< [IN]  grid name
        integer, intent(out)           :: grid_id    !< [OUT] grid ID
 
@@ -183,13 +183,13 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_cdef_grid
+  interface
 
      subroutine yac_cdef_grid ( comp_id, grid_name, grid_id ) bind( c )
        use, intrinsic :: iso_c_binding
-    
+
        integer   ( kind=c_int ), value    :: comp_id
-       character ( kind=c_char, len=132 ) :: grid_name
+       CHARACTER ( kind=c_char ), DIMENSION(*) :: grid_name
        integer   ( kind=c_int )           :: grid_id
 
      end subroutine yac_cdef_grid
@@ -287,7 +287,7 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_cdef_elements_reg2d
+  interface
 
      subroutine yac_cdef_elements_reg2d ( grid_id,      &
                                           nbr_vertices, &
@@ -296,7 +296,7 @@ module mo_finterface
                                           y_vertices ) bind( c )
 
        use, intrinsic :: iso_c_binding
-    
+
        integer ( kind=c_int    ), value :: grid_id
        integer ( kind=c_int    )        :: nbr_vertices(2)
        integer ( kind=c_int    )        :: cyclic(2)
@@ -314,7 +314,7 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_cdef_elements_unstruct
+  interface
 
      subroutine yac_cdef_elements_unstruct ( grid_id,               &
                                              nbr_vertices,          &
@@ -325,7 +325,7 @@ module mo_finterface
                                              vertex_to_cell ) bind( c )
 
        use, intrinsic :: iso_c_binding
-    
+
        integer ( kind=c_int    ), value :: grid_id
        integer ( kind=c_int    ), value :: nbr_vertices
        integer ( kind=c_int    ), value :: nbr_cells
@@ -430,7 +430,7 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_cdef_points_reg2d
+  interface
 
      subroutine yac_cdef_points_reg2d ( grid_id,    &
                                         nbr_points, &
@@ -460,7 +460,7 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_cdef_points_unstruct
+  interface
 
      subroutine yac_cdef_points_unstruct ( grid_id,    &
                                            nbr_points, &
@@ -491,8 +491,8 @@ module mo_finterface
   !!   Fortran interface for the definition of cell or element masks
   !!
   !-----------------------------------------------------------------------
-  
-  interface yac_fdef_cell_mask
+
+  interface
 
      subroutine yac_fdef_cell_imask ( grid_id,    &
                                       nbr_cells,  &
@@ -528,7 +528,7 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_cdef_cell_mask
+  interface
 
      subroutine yac_cdef_cell_mask ( grid_id,    &
                                      nbr_cells,  &
@@ -553,8 +553,8 @@ module mo_finterface
   !!   Fortran interface for the definition of point masks
   !!
   !-----------------------------------------------------------------------
-  
-  interface yac_fdef_point_mask
+
+  interface
 
      subroutine yac_fdef_point_imask ( grid_id,     &
                                        nbr_cells,   &
@@ -590,7 +590,7 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_cdef_point_mask
+  interface
 
      subroutine yac_cdef_point_mask ( grid_id,    &
                                       nbr_points, &
@@ -615,8 +615,8 @@ module mo_finterface
   !!   Fortran interface for the definition of connectivity between vertices and cells
   !!
   !-----------------------------------------------------------------------------------
-  
-  interface yac_fdef_point_connectivity
+
+  interface
 
      subroutine yac_fdef_point_connectivity ( point_id,            &
                                               nbr_points,          &
@@ -642,7 +642,7 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface yac_cdef_point_connectivity
+  interface
 
      subroutine yac_cdef_point_connectivity ( point_id,        &
                                               nbr_points,      &
@@ -669,8 +669,8 @@ module mo_finterface
   !!   Fortran interface for getting back a local MPI communicator
   !!
   !-----------------------------------------------------------------------------------
-  
-  interface yac_fget_localcomm
+
+  interface
 
      subroutine yac_fget_localcomm ( local_communicator, comp_id )
 
@@ -689,7 +689,7 @@ module mo_finterface
   !!
   !-----------------------------------------------------------------------
 
-  interface get_localcomm
+  interface
 
      subroutine get_localcomm ( local_communicator, comp_id ) bind(c)
 

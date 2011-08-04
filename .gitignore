@@ -6,3 +6,8 @@ gmon.out
 *.P
 /html
 Doxyfile
+/aclocal.m4
+/configure
+/config
+/include/config.h.in
+/autom4te.cache

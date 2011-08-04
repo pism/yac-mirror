@@ -1,3 +1,7 @@
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 void bisection_search (double const * data, unsigned data_length, 
                        double const * axis_data, unsigned axis_length, 
                        int * restrict position, int * restrict found) {
