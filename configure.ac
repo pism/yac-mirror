@@ -1,9 +1,9 @@
-AC_PREREQ([2.68])
+AC_PREREQ([2.61])
 AC_INIT([coupham],[0.0.1],[hanke@dkrz.de])
 AC_CONFIG_SRCDIR([src/grid.c])
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
-AM_INIT_AUTOMAKE([1.11 foreign])
+AM_INIT_AUTOMAKE([1.10.1 foreign])
 AM_MAINTAINER_MODE
 AC_CONFIG_HEADER([include/config.h])
 
