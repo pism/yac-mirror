@@ -1,22 +1,22 @@
 CPPKEY="-D__with_MPI -D__WITHOUT_ISO_C_BINDING -Df2cFortran"
 CPPKEY="-D__with_MPI"
 
-CC="/home/rene/OpenMPI-1.4.3_G95/bin/mpicc"
-CFLAGS="-c -g -Wall -std=c99 -pg -Df2cFortran"
+CC="/home/rene/OpenMPI-1.4.3_g95/bin/mpicc"
+CFLAGS="-c -g -Wall -std=c99 -pg -I../src -Df2cFortran"
 
-FC="/home/rene/OpenMPI-1.4.3_G95/bin/mpif90"
-FFLAGS="-c -g -pg"
+FC="/home/rene/OpenMPI-1.4.3_g95/bin/mpif90"
+FFLAGS="-c -I../include  -I../src -g -pg"
 
-LD="/home/rene//OpenMPI-1.4.3_G95/bin/mpif90"
-LDFLAGS="-pg -lm"
+LD="/home/rene//OpenMPI-1.4.3_g95/bin/mpif90"
+LDFLAGS="-pg -lm -I../src"
 
 echo $CPPKEY
+
+cd src
 
 $CC $CFLAGS $CPPKEY yac_init.c
 $CC $CFLAGS $CPPKEY yac_finalize.c
 $CC $CFLAGS $CPPKEY yac_send.c
-$CC $CFLAGS $CPPKEY test_bsend.c
-$CC yac_init.o yac_finalize.o yac_send.o test_bsend.o -o test_bsend.x
 
 $CC $CFLAGS $CPPKEY component.c
 $CC $CFLAGS $CPPKEY grid.c
@@ -33,6 +33,31 @@ $CC $CFLAGS $CPPKEY yac_search.c
 
 $FC $FFLAGS $CPPKEY mo_finterface.F90
 $FC $FFLAGS $CPPKEY finterface.F90
+
+cd ../tests
+
+$CC $CFLAGS $CPPKEY test_bsend.c
+
+$CC ../src/yac_init.o     \
+    ../src/yac_finalize.o \
+    ../src/yac_send.o test_bsend.o -o test_bsend.x
+
 $FC $FFLAGS $CPPKEY test_init_final.F90
 
-$LD $LDFLAGS yac_init.o yac_search.o yac_finalize.o split.o component.o grid.o mask.o points.o avg_interpolation.o wavg_interpolation.o cce_interpolation.o interpolation.o utils.o mo_finterface.o interface.o finterface.o test_init_final.o -o test_init_final.x
+$LD $LDFLAGS ../src/yac_init.o      \
+             ../src/yac_search.o    \
+             ../src/yac_finalize.o  \
+             ../src/split.o         \
+             ../src/component.o     \
+             ../src/grid.o          \
+             ../src/mask.o          \
+             ../src/points.o        \
+             ../src/avg_interpolation.o  \
+             ../src/wavg_interpolation.o \
+             ../src/cce_interpolation.o  \
+             ../src/interpolation.o \
+             ../src/utils.o         \
+             ../src/mo_finterface.o \
+             ../src/interface.o     \
+             ../src/finterface.o    \
+             test_init_final.o -o test_init_final.x
