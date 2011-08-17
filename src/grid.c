@@ -328,9 +328,11 @@ unsigned get_size_x_coords(struct grid const grid) {
 
    switch (grid.type) {
       case REG2D:
-         return grid.type_dep_data.reg2d.num_cells[0] + 1; 
+         return grid.type_dep_data.reg2d.num_cells[0] +
+                ((grid.type_dep_data.reg2d.cyclic[0])?0:1); 
       case CURVE2D:
-         return (grid.type_dep_data.reg2d.num_cells[0] + 1) *
+         return (grid.type_dep_data.reg2d.num_cells[0] + 
+                 ((grid.type_dep_data.reg2d.cyclic[0])?0:1)) *
                 (grid.type_dep_data.reg2d.num_cells[1] + 1);
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.num_vertices;
@@ -345,7 +347,8 @@ unsigned get_size_y_coords(struct grid const grid) {
       case REG2D:
          return grid.type_dep_data.reg2d.num_cells[1] + 1;
       case CURVE2D:
-         return (grid.type_dep_data.reg2d.num_cells[0] + 1) *
+         return (grid.type_dep_data.reg2d.num_cells[0] + 
+                 ((grid.type_dep_data.reg2d.cyclic[0])?0:1)) *
                 (grid.type_dep_data.reg2d.num_cells[1] + 1);
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.num_vertices;
@@ -358,9 +361,11 @@ unsigned get_size_cell_grid_x_coords(struct grid const grid) {
 
    switch (grid.type) {
       case REG2D:
-         return grid.type_dep_data.reg2d.num_cells[0]; 
+         return grid.type_dep_data.reg2d.num_cells[0] -
+                ((grid.type_dep_data.reg2d.cyclic[0])?1:0); 
       case CURVE2D:
-         return grid.type_dep_data.reg2d.num_cells[0] *
+         return (grid.type_dep_data.reg2d.num_cells[0] -
+                ((grid.type_dep_data.reg2d.cyclic[0])?1:0)) *
                 grid.type_dep_data.reg2d.num_cells[1];
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.cell_to_vertex.num_elements;
@@ -375,7 +380,8 @@ unsigned get_size_cell_grid_y_coords(struct grid const grid) {
       case REG2D:
          return grid.type_dep_data.reg2d.num_cells[1];
       case CURVE2D:
-         return grid.type_dep_data.reg2d.num_cells[0] *
+         return (grid.type_dep_data.reg2d.num_cells[0] -
+                ((grid.type_dep_data.reg2d.cyclic[0])?1:0)) *
                 grid.type_dep_data.reg2d.num_cells[1];
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.cell_to_vertex.num_elements;
@@ -401,7 +407,8 @@ unsigned get_num_grid_corners (struct grid const grid) {
    switch (grid.type) {
       case REG2D:
       case CURVE2D:
-         return (grid.type_dep_data.reg2d.num_cells[0]+1) * 
+         return (grid.type_dep_data.reg2d.num_cells[0]+
+                 ((grid.type_dep_data.reg2d.cyclic[0])?0:1)) * 
                 (grid.type_dep_data.reg2d.num_cells[1]+1);
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.num_vertices;
@@ -434,7 +441,8 @@ unsigned get_num_grid_edges (struct grid * grid) {
       case REG2D:
       case CURVE2D:
       {
-         return (grid->type_dep_data.reg2d.num_cells[0] + 1) *
+         return (grid->type_dep_data.reg2d.num_cells[0] + 
+                 ((grid->type_dep_data.reg2d.cyclic[0])?0:1)) *
                 grid->type_dep_data.reg2d.num_cells[1] +
                 grid->type_dep_data.reg2d.num_cells[0] *
                 (grid->type_dep_data.reg2d.num_cells[1] + 1);
@@ -461,13 +469,21 @@ unsigned get_num_corner_edges (struct grid * grid, unsigned corner_index) {
 
          unsigned temp;
 
-         temp = corner_index / (grid->type_dep_data.reg2d.num_cells[0] + 1);
-         if (temp == 0 || temp == grid->type_dep_data.reg2d.num_cells[1])
-            --num_edges;
+         if (!grid->type_dep_data.reg2d.cyclic[0]) {
 
-         temp = corner_index - (grid->type_dep_data.reg2d.num_cells[0] + 1) * temp;
-         if (temp == 0 || temp == grid->type_dep_data.reg2d.num_cells[0])
-            --num_edges;
+            temp = corner_index / (grid->type_dep_data.reg2d.num_cells[0] + 1);
+            if (temp == 0 || temp == grid->type_dep_data.reg2d.num_cells[1])
+               --num_edges;
+
+            temp = corner_index - (grid->type_dep_data.reg2d.num_cells[0] + 1) * temp;
+            if (temp == 0 || temp == grid->type_dep_data.reg2d.num_cells[0])
+               --num_edges;
+         } else {
+
+            temp = corner_index / grid->type_dep_data.reg2d.num_cells[0];
+            if (temp == 0 || temp == grid->type_dep_data.reg2d.num_cells[1])
+               --num_edges;
+         }
 
          return num_edges;
       }
@@ -494,22 +510,47 @@ unsigned const * get_corner_edges (struct grid * grid, unsigned corner_index) {
          unsigned row, column;
          unsigned edge_idx;
 
-         row = corner_index / (grid->type_dep_data.reg2d.num_cells[0] + 1);
-         column = corner_index - (grid->type_dep_data.reg2d.num_cells[0] + 1) * row;
+         if (!grid->type_dep_data.reg2d.cyclic[0]) {
 
-         edge_idx = 0;
+            row = corner_index / (grid->type_dep_data.reg2d.num_cells[0] + 1);
+            column = corner_index - (grid->type_dep_data.reg2d.num_cells[0] + 1) * row;
 
-         if (row != 0)
-            corners[edge_idx++] = corner_index - grid->type_dep_data.reg2d.num_cells[0] - 1;
+            edge_idx = 0;
 
-         if (column != 0)
-            corners[edge_idx++] = corner_index - 1;
+            if (row != 0)
+               corners[edge_idx++] = corner_index - grid->type_dep_data.reg2d.num_cells[0] - 1;
 
-         if (column != grid->type_dep_data.reg2d.num_cells[0])
-            corners[edge_idx++] = corner_index + 1;
+            if (column != 0)
+               corners[edge_idx++] = corner_index - 1;
 
-         if (row != grid->type_dep_data.reg2d.num_cells[1])
-            corners[edge_idx] = corner_index + grid->type_dep_data.reg2d.num_cells[0] + 1;
+            if (column != grid->type_dep_data.reg2d.num_cells[0])
+               corners[edge_idx++] = corner_index + 1;
+
+            if (row != grid->type_dep_data.reg2d.num_cells[1])
+               corners[edge_idx] = corner_index + grid->type_dep_data.reg2d.num_cells[0] + 1;
+         } else {
+
+            row = corner_index / grid->type_dep_data.reg2d.num_cells[0];
+            column = corner_index - grid->type_dep_data.reg2d.num_cells[0] * row;
+
+            edge_idx = 0;
+
+            if (row != 0)
+               corners[edge_idx++] = corner_index - grid->type_dep_data.reg2d.num_cells[0];
+
+            if (column == 0)
+               corners[edge_idx++] = corner_index - 1 + grid->type_dep_data.reg2d.num_cells[0];
+            else
+               corners[edge_idx++] = corner_index - 1;
+
+            if (column+1 == grid->type_dep_data.reg2d.num_cells[0])
+               corners[edge_idx++] = corner_index + 1 - grid->type_dep_data.reg2d.num_cells[0];
+            else
+               corners[edge_idx++] = corner_index + 1;
+
+            if (row != grid->type_dep_data.reg2d.num_cells[1])
+               corners[edge_idx] = corner_index + grid->type_dep_data.reg2d.num_cells[0];
+         } // if (!grid->type_dep_data.reg2d.cyclic[0])
 
          return corners;
       }
@@ -562,20 +603,61 @@ unsigned const * get_cell_edge_indices (struct grid * grid, unsigned cell_index)
          static unsigned edges[4];
          unsigned row, column;
 
-         row = cell_index / grid->type_dep_data.reg2d.num_cells[0];
-         column = cell_index - grid->type_dep_data.reg2d.num_cells[0] * row;
+         if (!grid->type_dep_data.reg2d.cyclic[0]) {
 
-         edges[0] = (2 * grid->type_dep_data.reg2d.num_cells[0] + 1) * row + 2 * column;
-         if (column+1 == grid->type_dep_data.reg2d.num_cells[0])
-            edges[1] = edges[0] + 2;
-         else
-            edges[1] = edges[0] + 3;
-         if (row+1 == grid->type_dep_data.reg2d.num_cells[1])
-            edges[2] = (2 * grid->type_dep_data.reg2d.num_cells[0] + 1) * (row + 1) +
-                       column;
-         else
-            edges[2] = edges[0] + 2 * grid->type_dep_data.reg2d.num_cells[0] + 1;
-         edges[3] = edges[0] + 1;
+            row = cell_index / grid->type_dep_data.reg2d.num_cells[0];
+            column = cell_index - grid->type_dep_data.reg2d.num_cells[0] * row;
+
+            edges[0] = (2 * grid->type_dep_data.reg2d.num_cells[0] + 1) * row + 2 * column;
+            if (column+1 == grid->type_dep_data.reg2d.num_cells[0])
+               edges[1] = edges[0] + 2;
+            else
+               edges[1] = edges[0] + 3;
+            if (row+1 == grid->type_dep_data.reg2d.num_cells[1])
+               edges[2] = (2 * grid->type_dep_data.reg2d.num_cells[0] + 1) * (row + 1) +
+                          column;
+            else
+               edges[2] = edges[0] + 2 * grid->type_dep_data.reg2d.num_cells[0] + 1;
+            edges[3] = edges[0] + 1;
+         } else {
+
+            row = cell_index / grid->type_dep_data.reg2d.num_cells[0];
+            column = cell_index - grid->type_dep_data.reg2d.num_cells[0] * row;
+
+            // left edge
+            if (column+1 == grid->type_dep_data.reg2d.num_cells[0])
+               edges[0] = 1 + 2 * grid->type_dep_data.reg2d.num_cells[0] * row + 2 * column;
+            else
+               edges[0] = 2 + 2 * grid->type_dep_data.reg2d.num_cells[0] * row + 2 * column;
+
+            // lower edge
+            if (column+1 == grid->type_dep_data.reg2d.num_cells[0])
+               edges[1] = 1 + 2 * grid->type_dep_data.reg2d.num_cells[0] * row;
+            else if (column == 0)
+               edges[1] = edges[0] - 2;
+            else
+               edges[1] = edges[0] - 1;
+
+            // right edge
+            if (column+1 == grid->type_dep_data.reg2d.num_cells[0])
+               edges[2] = 2 + 2 * grid->type_dep_data.reg2d.num_cells[0] * row;
+            else if (column+2 == grid->type_dep_data.reg2d.num_cells[0])
+               edges[2] = edges[0] + 1;
+            else
+               edges[2] = edges[0] + 2;
+
+            // upper edge
+            if (row+1 == grid->type_dep_data.reg2d.num_cells[1]) {
+               if (column == 0 || column+1 == grid->type_dep_data.reg2d.num_cells[0])
+                  edges[3] = edges[1] + 2 * grid->type_dep_data.reg2d.num_cells[0];
+               else
+                  edges[3] = 2 * grid->type_dep_data.reg2d.num_cells[0] *
+                             grid->type_dep_data.reg2d.num_cells[1] +
+                             1 + column;
+            } else
+               edges[3] = edges[1] + 2 * grid->type_dep_data.reg2d.num_cells[0];
+
+         } // if (!grid->type_dep_data.reg2d.cyclic[0])
 
          return edges;
       }
@@ -643,10 +725,24 @@ unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_
             y_index = cell_index / grid.type_dep_data.reg2d.num_cells[0];
             x_index = cell_index - y_index * grid.type_dep_data.reg2d.num_cells[0];
 
-            cell_corners[0] =  y_index      * (grid.type_dep_data.reg2d.num_cells[0] + 1) + x_index;
-            cell_corners[1] =  y_index      * (grid.type_dep_data.reg2d.num_cells[0] + 1) + x_index + 1;
-            cell_corners[2] = (y_index + 1) * (grid.type_dep_data.reg2d.num_cells[0] + 1) + x_index + 1;
-            cell_corners[3] = (y_index + 1) * (grid.type_dep_data.reg2d.num_cells[0] + 1) + x_index;
+            if (!grid.type_dep_data.reg2d.cyclic[0]) {
+
+               cell_corners[0] =  y_index      * (grid.type_dep_data.reg2d.num_cells[0] + 1) + x_index;
+               cell_corners[1] =  y_index      * (grid.type_dep_data.reg2d.num_cells[0] + 1) + x_index + 1;
+               cell_corners[2] = (y_index + 1) * (grid.type_dep_data.reg2d.num_cells[0] + 1) + x_index + 1;
+               cell_corners[3] = (y_index + 1) * (grid.type_dep_data.reg2d.num_cells[0] + 1) + x_index;
+            } else {
+
+               cell_corners[0] =  y_index      * grid.type_dep_data.reg2d.num_cells[0] + x_index;
+               if (x_index + 1 != grid.type_dep_data.reg2d.num_cells[0]) {
+                  cell_corners[1] =  y_index      * grid.type_dep_data.reg2d.num_cells[0] + x_index + 1;
+                  cell_corners[2] = (y_index + 1) * grid.type_dep_data.reg2d.num_cells[0] + x_index + 1;
+               } else {
+                  cell_corners[1] =  y_index      * grid.type_dep_data.reg2d.num_cells[0];
+                  cell_corners[2] = (y_index + 1) * grid.type_dep_data.reg2d.num_cells[0];
+               }
+               cell_corners[3] = (y_index + 1) * grid.type_dep_data.reg2d.num_cells[0] + x_index;
+            }
 
             return cell_corners;
          }
@@ -672,8 +768,16 @@ unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index)
             x_index = cell_index - y_index * grid.type_dep_data.reg2d.num_cells[0];
 
             cell_corners[0] = x_index;
-            cell_corners[1] = x_index + 1;
-            cell_corners[2] = x_index + 1;
+            
+            if (grid.type_dep_data.reg2d.cyclic[0] &&
+                x_index+1 == grid.type_dep_data.reg2d.num_cells[0]) {
+                
+               cell_corners[1] = 0;
+               cell_corners[2] = 0;
+            } else {
+               cell_corners[1] = x_index + 1;
+               cell_corners[2] = x_index + 1;
+            }
             cell_corners[3] = x_index;
 
             return cell_corners;
@@ -682,17 +786,26 @@ unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index)
          {
             static unsigned cell_corners[4];
             unsigned cell_x_index, cell_y_index;
+            unsigned num_coords_in_x;
             unsigned offset;
 
             cell_y_index = cell_index / grid.type_dep_data.reg2d.num_cells[0];
             cell_x_index = cell_index - cell_y_index * grid.type_dep_data.reg2d.num_cells[0];
+            num_coords_in_x = grid.type_dep_data.reg2d.num_cells[0] +
+                              ((grid.type_dep_data.reg2d.cyclic[0])?0:1);
 
-            offset = cell_x_index + cell_y_index * (grid.type_dep_data.reg2d.num_cells[0]+1);
+            offset = cell_x_index + cell_y_index * num_coords_in_x;
 
             cell_corners[0] = offset;
-            cell_corners[1] = offset+1;
-            cell_corners[2] = offset+1+(grid.type_dep_data.reg2d.num_cells[0]+1);
-            cell_corners[3] = offset  +(grid.type_dep_data.reg2d.num_cells[0]+1);
+            if (grid.type_dep_data.reg2d.cyclic[0] &&
+                cell_x_index + 1 == grid.type_dep_data.reg2d.num_cells[0]) {
+               cell_corners[1] = offset + 1 - num_coords_in_x;
+               cell_corners[2] = offset + 1;
+            } else {
+               cell_corners[1] = offset + 1;
+               cell_corners[2] = offset + 1 +num_coords_in_x;
+            }
+            cell_corners[3] = offset     +num_coords_in_x;
 
             return cell_corners;
          }
@@ -740,8 +853,13 @@ unsigned get_corner_x_coord (struct grid const grid, unsigned corner_index) {
          {
             unsigned y_index;
 
-            y_index = corner_index / (grid.type_dep_data.reg2d.num_cells[0] + 1);
-            return corner_index - y_index * (grid.type_dep_data.reg2d.num_cells[0] + 1);
+            if (!grid.type_dep_data.reg2d.cyclic[0]) {
+               y_index = corner_index / (grid.type_dep_data.reg2d.num_cells[0] + 1);
+               return corner_index - y_index * (grid.type_dep_data.reg2d.num_cells[0] + 1);
+            } else {
+               y_index = corner_index / grid.type_dep_data.reg2d.num_cells[0];
+               return corner_index - y_index * grid.type_dep_data.reg2d.num_cells[0];
+            }
          }
       case CURVE2D:
       case UNSTRUCT:
@@ -758,7 +876,11 @@ unsigned get_corner_y_coord (struct grid const grid, unsigned corner_index) {
    switch (grid.type) {
       case REG2D:
 
-            return corner_index / (grid.type_dep_data.reg2d.num_cells[0] + 1);
+            if (!grid.type_dep_data.reg2d.cyclic[0]) {
+               return corner_index / (grid.type_dep_data.reg2d.num_cells[0] + 1);
+            } else {
+               return corner_index / grid.type_dep_data.reg2d.num_cells[0];
+            }
 
       case CURVE2D:
       case UNSTRUCT:
@@ -1128,7 +1250,7 @@ void generate_cell_neigh_dep (struct grid * grid) {
                      neigh_offset[5] += grid->type_dep_data.reg2d.num_cells[0];
                      neigh_offset[6] += grid->type_dep_data.reg2d.num_cells[0];
                      neigh_offset[7] += grid->type_dep_data.reg2d.num_cells[0];
-                         // if we are at the right boundary of the grid
+                   // if we are at the right boundary of the grid
                   } else if (j == grid->type_dep_data.reg2d.num_cells[0]-1) {
                      neigh_offset[1] -= grid->type_dep_data.reg2d.num_cells[0];
                      neigh_offset[2] -= grid->type_dep_data.reg2d.num_cells[0];
@@ -1149,10 +1271,16 @@ void generate_cell_neigh_dep (struct grid * grid) {
                }
 
                // reset neigh_offset array if necessary
-               if (grid->type_dep_data.reg2d.cyclic[0] && j == 0) {
-                  neigh_offset[5] -= grid->type_dep_data.reg2d.num_cells[1];
-                  neigh_offset[6] -= grid->type_dep_data.reg2d.num_cells[1];
-                  neigh_offset[7] -= grid->type_dep_data.reg2d.num_cells[1];
+               if (grid->type_dep_data.reg2d.cyclic[0]) {
+                  if (j == 0) {
+                     neigh_offset[5] -= grid->type_dep_data.reg2d.num_cells[0];
+                     neigh_offset[6] -= grid->type_dep_data.reg2d.num_cells[0];
+                     neigh_offset[7] -= grid->type_dep_data.reg2d.num_cells[0];
+                  } else if (j == grid->type_dep_data.reg2d.num_cells[0]-1) {
+                     neigh_offset[5] += grid->type_dep_data.reg2d.num_cells[0];
+                     neigh_offset[6] += grid->type_dep_data.reg2d.num_cells[0];
+                     neigh_offset[7] += grid->type_dep_data.reg2d.num_cells[0];
+                  }
                }
             }
          }
@@ -1216,23 +1344,37 @@ void get_boundary_corners (struct grid * grid, unsigned * bnd_corners,
       case CURVE2D:
       {
 
-         *num_bnd_corners = 2 * grid->type_dep_data.reg2d.num_cells[0] +
-                            2 * grid->type_dep_data.reg2d.num_cells[1];
+         if (!grid->type_dep_data.reg2d.cyclic[0]) {
 
-         for (i = 0; i <= grid->type_dep_data.reg2d.num_cells[0]; ++i) {
+            *num_bnd_corners = 2 * grid->type_dep_data.reg2d.num_cells[0] +
+                               2 * grid->type_dep_data.reg2d.num_cells[1];
 
-            bnd_corners[2*i]   = i;
-            bnd_corners[2*i+1] = i + (grid->type_dep_data.reg2d.num_cells[0]+1) *
-                                 grid->type_dep_data.reg2d.num_cells[1];
-         }
+            for (i = 0; i <= grid->type_dep_data.reg2d.num_cells[0]; ++i) {
 
-         for (i = 1; i < grid->type_dep_data.reg2d.num_cells[1]; ++i) {
+               bnd_corners[2*i]   = i;
+               bnd_corners[2*i+1] = i + (grid->type_dep_data.reg2d.num_cells[0]+1) *
+                                    grid->type_dep_data.reg2d.num_cells[1];
+            }
 
-            bnd_corners[2*(i+grid->type_dep_data.reg2d.num_cells[0])]   =
-               i * (grid->type_dep_data.reg2d.num_cells[0]+1);
-            bnd_corners[2*(i+grid->type_dep_data.reg2d.num_cells[0])+1] =
-               i * (grid->type_dep_data.reg2d.num_cells[0]+1) +
-               grid->type_dep_data.reg2d.num_cells[0];
+            for (i = 1; i < grid->type_dep_data.reg2d.num_cells[1]; ++i) {
+
+               bnd_corners[2*(i+grid->type_dep_data.reg2d.num_cells[0])]   =
+                  i * (grid->type_dep_data.reg2d.num_cells[0]+1);
+               bnd_corners[2*(i+grid->type_dep_data.reg2d.num_cells[0])+1] =
+                  i * (grid->type_dep_data.reg2d.num_cells[0]+1) +
+                  grid->type_dep_data.reg2d.num_cells[0];
+            }
+         } else {
+
+            *num_bnd_corners = 2 * grid->type_dep_data.reg2d.num_cells[0];
+
+            for (i = 0; i < grid->type_dep_data.reg2d.num_cells[0]; ++i) {
+
+               bnd_corners[i] = i;
+               bnd_corners[grid->type_dep_data.reg2d.num_cells[0]+i] =
+                  i + grid->type_dep_data.reg2d.num_cells[0] *
+                  grid->type_dep_data.reg2d.num_cells[1];
+            }
          }
          break;
       }
@@ -1385,6 +1527,8 @@ void generate_cell_grid(struct grid * grid, double * coordinates_x,
             if (corner_to_cell.num_deps_per_element[i] <= 2)
                continue;
 
+            // gets the corners that are directly connected to the current corner (i) by
+            // an edge
             num_adjacent_corners = get_num_corner_edges(grid, i);
             adjacent_corners = get_corner_edges(grid, i);
 
@@ -1402,6 +1546,7 @@ void generate_cell_grid(struct grid * grid, double * coordinates_x,
             for (j = 0; j < num_adjacent_corners; ++j)
                num_cell_per_edge[j] = 0;
 
+            // gets all cells that have the current corner (i) on their boundary definition
             num_curr_adjacent_cells = corner_to_cell.num_deps_per_element[i];
             curr_adjacent_cells = get_dependencies_of_element(*(struct const_dep_list*)&corner_to_cell, i);
                
@@ -1411,12 +1556,15 @@ void generate_cell_grid(struct grid * grid, double * coordinates_x,
                unsigned const * curr_corners_of_cell;
                unsigned num_curr_corners_of_cell;
 
+               // gets the corners of the current cell (curr_adjacent_cells[j])
                num_curr_corners_of_cell = grid->type_dep_data.unstruct.cell_to_vertex.num_deps_per_element[curr_adjacent_cells[j]];
                curr_corners_of_cell = get_dependencies_of_element (
                   *(struct const_dep_list*)&(grid->type_dep_data.unstruct.cell_to_vertex),
                   curr_adjacent_cells[j]);
 
                // for all corners of the current cell
+               // find the current corner (i) in the boundary definition of the
+               // curren cell (curr_adjacent_cells[j])
                for (k = 0; k < num_curr_corners_of_cell; ++k)
                   if (curr_corners_of_cell[k] == i) break;
 
@@ -1434,6 +1582,7 @@ void generate_cell_grid(struct grid * grid, double * coordinates_x,
                   curr_adjacent_corners[1] = curr_corners_of_cell[k+1];
                }
 
+               // for all adjacent corners of the current corner (i)
                for (k = 0; k < num_adjacent_corners; ++k) {
 
                   if (adjacent_corners[k] == curr_adjacent_corners[0]) {

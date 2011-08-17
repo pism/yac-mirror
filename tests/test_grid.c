@@ -5,7 +5,16 @@
 int test_grid_cell_corner(struct grid_cell cell_a, unsigned corner_index_a,
                           struct grid_cell cell_b, unsigned corner_index_b) {
 
-   return (cell_a.coordinates_x[corner_index_a] == cell_b.coordinates_x[corner_index_b] &&
+   double temp;
+
+   temp = cell_a.coordinates_x[corner_index_a];
+
+   while (cell_b.coordinates_x[corner_index_b] - temp > 180)
+      temp += 360;
+   while (temp - cell_b.coordinates_x[corner_index_b] > 180)
+      temp -= 360;
+
+   return (temp == cell_b.coordinates_x[corner_index_b] &&
            cell_a.coordinates_y[corner_index_a] == cell_b.coordinates_y[corner_index_b]);
 }
 
@@ -344,70 +353,248 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name) {
    double ref_cell_coords_y[6][4] = {{-60,-60,0,0},{-60,-60,0,0},{-60,-60,0,0},
                                      {0,0,60,60},{0,0,60,60},{0,0,60,60}};
 
-   unsigned i, j, k;
+   unsigned i, j, k, l;
    double grid_extent[2][2];
 
-   unsigned ref_cell_corner_indices[6][4] = {{0,1,5,4},{1,2,6,5},{2,3,7,6},
-                                             {4,5,9,8},{5,6,10,9},{6,7,11,10}};
+   unsigned num_matching_cells;
+
+   unsigned ref_cell_corner_indices[6][4] = {{0,1,4,3},{1,2,5,4},{2,0,3,5},
+                                             {3,4,7,6},{4,5,8,7},{5,3,6,8}};
    unsigned const * cell_corner_indices;
 
-   unsigned ref_bnd_corners[10] = {0,1,2,3,4,7,8,9,10,11};
-   unsigned bnd_corners[12], num_bnd_corners;
+   unsigned ref_bnd_corners[6] = {0,1,2,6,7,8};
+   unsigned bnd_corners[9], num_bnd_corners;
    unsigned num_matching_bnd_corners;
 
-   unsigned ref_num_edges[12] = {2,3,3,2,3,4,4,3,2,3,3,2};
-   unsigned ref_edge_corners[12][4] = {{1,4,-1,-1},{0,2,5,-1},{1,3,6,-1},{2,7,-1,-1},
-                                       {0,5,8,-1},{1,4,6,9},{2,5,7,10},{3,6,11,-1},
-                                       {4,9,-1,-1},{5,8,10,-1},{6,9,11,-1},{7,10,-1,-1}};
+   unsigned ref_num_edges[9] = {3,3,3,4,4,4,3,3,3};
+   unsigned ref_edge_corners[9][4] = {{1,2,3,-1},{0,2,4,-1},{0,1,5,-1},
+                                      {0,4,5,6},{1,3,5,7},{2,3,4,8},
+                                      {3,7,8,-1},{4,6,8,-1},{5,6,7,-1}};
    unsigned const * curr_edge_corners;
    unsigned matching_edges;
 
    unsigned const * curr_cell_edges;
-   unsigned ref_cell_edges [6][4] = {{0,3,7,1},{2,5,9,3},{4,6,11,5},{7,10,14,8},
-                                     {9,12,15,10},{11,13,16,12}};
+   unsigned ref_cell_edges [6][4] = {{0,4,6,2},{3,5,9,4},{1,2,7,5},
+                                     {6,10,12,8},{9,11,14,10},{7,8,13,11}};
 
    printf("testing grid: %s\n", grid_name);
 
-   if (get_num_grid_corners(*grid) != 12) fputs("error in get_num_grid_corners\n",stderr);
+   if (get_num_grid_corners(*grid) != 9) fputs("error in get_num_grid_corners\n",stderr);
    if (get_num_grid_cells(*grid) != 6) fputs("error in get_num_grid_cells\n",stderr);
-   if (get_num_grid_edges(grid) != 17) fputs("error in get_num_grid_edges\n",stderr);
+   if (get_num_grid_edges(grid) != 15) fputs("error in get_num_grid_edges\n",stderr);
 
    get_2d_grid_extent(grid, grid_extent);
    if (((grid_extent[0][1] - grid_extent[0][0]) < 360) ||
         (grid_extent[1][0] != -60) || (grid_extent[1][1] != 60))
       fputs("error in get_2d_grid_extent\n",stderr);
 
+   num_matching_cells = 0;
    init_grid_cell(&cell);
    ref_cell.num_corners = 4;
    for (i = 0; i < 6; ++i) {
 
-      ref_cell.coordinates_x = ref_cell_coords_x[i];
-      ref_cell.coordinates_y = ref_cell_coords_y[i];
-
       get_grid_cell(*grid, i, &cell);
 
-      if (!test_grid_cell (ref_cell, cell))
-         fputs("error in get_grid_cell\n",stderr);
+      for (j = 0; j < 6; ++j) {
+
+         ref_cell.coordinates_x = ref_cell_coords_x[j];
+         ref_cell.coordinates_y = ref_cell_coords_y[j];
+
+         if (test_grid_cell (ref_cell, cell)) {
+            num_matching_cells++;
+            break;
+         }
+      }
    }
 
+   if (num_matching_cells != 6)
+      fputs("error in get_grid_cell\n",stderr);
+
+   num_matching_cells = 0;
    for (i = 0; i < 6; ++i) {
 
       cell_corner_indices = get_cell_corner_indices(*grid, i);
 
-      if (!test_corner_indices(cell_corner_indices, ref_cell_corner_indices[i],4))
-         fputs("error in get_cell_corner_indices\n",stderr);
+      for (j = 0; j < 6; ++j) {
+
+         if (test_corner_indices(cell_corner_indices, ref_cell_corner_indices[j],4))
+            num_matching_cells++;
+      }
    }
+
+   if (num_matching_cells != 6)
+      fputs("error in get_cell_corner_indices\n",stderr);
 
    num_matching_bnd_corners = 0;
 
    get_boundary_corners (grid, bnd_corners, &num_bnd_corners);
 
-   if (num_bnd_corners != 10)
+   if (num_bnd_corners != 6)
       fputs("error in get_boundary_corners (num_bnd_corners)\n",stderr);
 
-   for (i = 0; i < 10; ++i) {
+   for (i = 0; i < 6; ++i) {
    
-      for (j = 0; j < 10; ++j) {
+      for (j = 0; j < 6; ++j) {
+
+         if (bnd_corners[i] == ref_bnd_corners[j]) ++num_matching_bnd_corners;
+      }
+   }
+
+   if (num_matching_bnd_corners != num_bnd_corners)
+      fputs("error in get_boundary_corners (bnd_corners)\n",stderr);
+
+   for (i = 0; i < 9; ++i) {
+
+      if (get_num_corner_edges(grid, i) != ref_num_edges[i])
+         fputs("error in get_num_corner_edges\n",stderr);
+
+      curr_edge_corners = get_corner_edges(grid, i);
+
+      matching_edges = 0;
+
+      for (j = 0; j < ref_num_edges[i]; ++j) {
+         for (k = 0; k < ref_num_edges[i]; ++k) {
+
+            if (curr_edge_corners[j] == ref_edge_corners[i][k])
+               ++matching_edges;
+         }
+      }
+
+      if (matching_edges != ref_num_edges[i])
+         fputs("error in get_corner_edges\n",stderr);
+   }
+
+   num_matching_cells = 0;
+   for (i = 0; i < 6; ++i) {
+
+      if (get_num_cell_edges(*grid,i) != 4)
+         fputs("error in get_num_cell_edges\n",stderr);
+
+      curr_cell_edges = get_cell_edge_indices(grid, i);
+
+      for (j = 0; j < 6; ++j) {
+
+         matching_edges = 0;
+
+         for (k = 0; k < 4; ++k) {
+            for (l = 0; l < 4; ++l) {
+
+               if (curr_cell_edges[k] == ref_cell_edges[j][l])
+                  ++matching_edges;
+            }
+         }
+
+         if (matching_edges == 4) {
+            ++num_matching_cells;
+            break;
+         }
+      }
+   }
+
+   if (num_matching_cells != 6)
+      fputs("error in get_cell_edge_indices\n",stderr);
+
+   free_grid_cell(&cell);
+}
+
+// this test assumes that the underlying grid data is based on a regular
+// 2d grid with x coords == {0,120,240,360} and y coord == {-90,-30,30,90}
+void test_grid_3x3_1x0 (struct grid * grid, char * grid_name) {
+
+   struct grid_cell cell, ref_cell;
+
+   double ref_cell_coords_x[9][4] = {{0,120,120,0},{120,240,240,120},{240,360,360,240},
+                                     {0,120,120,0},{120,240,240,120},{240,360,360,240},
+                                     {0,120,120,0},{120,240,240,120},{240,360,360,240}};
+   double ref_cell_coords_y[9][4] = {{-90,-90,-30,-30},{-90,-90,-30,-30},{-90,-90,-30,-30},
+                                     {-30,-30,30,30},{-30,-30,30,30},{-30,-30,30,30},
+                                     {30,30,90,90},{30,30,90,90},{30,30,90,90}};
+
+   unsigned i, j, k, l;
+   double grid_extent[2][2];
+
+   unsigned num_matching_cells;
+
+   unsigned ref_cell_corner_indices[9][4] = {{0,1,4,3},{1,2,5,4},{2,0,3,5},
+                                             {3,4,7,6},{4,5,8,7},{5,3,6,8},
+                                             {6,7,10,9},{7,8,11,10},{8,6,9,11}};
+   unsigned const * cell_corner_indices;
+
+   unsigned ref_bnd_corners[6] = {0,1,2,9,10,11};
+   unsigned bnd_corners[12], num_bnd_corners;
+   unsigned num_matching_bnd_corners;
+
+   unsigned ref_num_edges[12] = {3,3,3,4,4,4,4,4,4,3,3,3};
+   unsigned ref_edge_corners[12][4] = {{1,2,3,-1},{0,2,4,-1},{0,1,5,-1},
+                                       {0,4,5,6},{1,3,5,7},{2,3,4,8},
+                                       {3,7,8,9},{4,6,8,10},{5,6,7,11},
+                                       {6,10,11,-1},{7,9,11,-1},{8,9,10,-1}};
+   unsigned const * curr_edge_corners;
+   unsigned matching_edges;
+
+   unsigned const * curr_cell_edges;
+   unsigned ref_cell_edges [9][4] = {{0,4,6,2},{3,5,9,4},{1,2,7,5},
+                                     {6,10,12,8},{9,11,15,10},{7,8,13,11},
+                                     {12,16,18,14},{15,17,20,16},{13,14,19,17}};
+
+   printf("testing grid: %s\n", grid_name);
+
+   if (get_num_grid_corners(*grid) != 12) fputs("error in get_num_grid_corners\n",stderr);
+   if (get_num_grid_cells(*grid) != 9) fputs("error in get_num_grid_cells\n",stderr);
+   if (get_num_grid_edges(grid) != 21) fputs("error in get_num_grid_edges\n",stderr);
+
+   get_2d_grid_extent(grid, grid_extent);
+   if (((grid_extent[0][1] - grid_extent[0][0]) < 360) ||
+        (grid_extent[1][0] != -90) || (grid_extent[1][1] != 90))
+      fputs("error in get_2d_grid_extent\n",stderr);
+
+   num_matching_cells = 0;
+   init_grid_cell(&cell);
+   ref_cell.num_corners = 4;
+   for (i = 0; i < 9; ++i) {
+
+      get_grid_cell(*grid, i, &cell);
+
+      for (j = 0; j < 9; ++j) {
+
+         ref_cell.coordinates_x = ref_cell_coords_x[j];
+         ref_cell.coordinates_y = ref_cell_coords_y[j];
+
+         if (test_grid_cell (ref_cell, cell)) {
+            num_matching_cells++;
+            break;
+         }
+      }
+   }
+
+   if (num_matching_cells != 9)
+      fputs("error in get_grid_cell\n",stderr);
+
+   num_matching_cells = 0;
+   for (i = 0; i < 9; ++i) {
+
+      cell_corner_indices = get_cell_corner_indices(*grid, i);
+
+      for (j = 0; j < 9; ++j) {
+
+         if (test_corner_indices(cell_corner_indices, ref_cell_corner_indices[j],4))
+            num_matching_cells++;
+      }
+   }
+
+   if (num_matching_cells != 9)
+      fputs("error in get_cell_corner_indices\n",stderr);
+
+   num_matching_bnd_corners = 0;
+
+   get_boundary_corners (grid, bnd_corners, &num_bnd_corners);
+
+   if (num_bnd_corners != 6)
+      fputs("error in get_boundary_corners (num_bnd_corners)\n",stderr);
+
+   for (i = 0; i < 6; ++i) {
+   
+      for (j = 0; j < 6; ++j) {
 
          if (bnd_corners[i] == ref_bnd_corners[j]) ++num_matching_bnd_corners;
       }
@@ -437,26 +624,35 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name) {
          fputs("error in get_corner_edges\n",stderr);
    }
 
-   for (i = 0; i < 6; ++i) {
+   num_matching_cells = 0;
+   for (i = 0; i < 9; ++i) {
 
       if (get_num_cell_edges(*grid,i) != 4)
          fputs("error in get_num_cell_edges\n",stderr);
 
       curr_cell_edges = get_cell_edge_indices(grid, i);
 
-      matching_edges = 0;
+      for (j = 0; j < 9; ++j) {
 
-      for (j = 0; j < 4; ++j) {
+         matching_edges = 0;
+
          for (k = 0; k < 4; ++k) {
+            for (l = 0; l < 4; ++l) {
 
-            if (curr_cell_edges[j] == ref_cell_edges[i][k])
-               ++matching_edges;
+               if (curr_cell_edges[k] == ref_cell_edges[j][l])
+                  ++matching_edges;
+            }
+         }
+
+         if (matching_edges == 4) {
+            ++num_matching_cells;
+            break;
          }
       }
-
-      if (matching_edges != 4)
-         fputs("error in get_cell_edge_indices\n",stderr);
    }
+
+   if (num_matching_cells != 9)
+      fputs("error in get_cell_edge_indices\n",stderr);
 
    free_grid_cell(&cell);
 }
@@ -555,6 +751,140 @@ void test_grid_cell_neigh_dep_3x2_0x0 (struct grid * grid, char * grid_name) {
    printf("testing grid: %s\n", grid_name);
 
    ref_num_deps = 22;
+
+   if (get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
+      fputs("error in get_total_num_dependencies\n",stderr);
+
+   if (cell_neigh_dep.num_elements != 6)
+      fputs("wrong number of elements in cell_neigh_dep\n",stderr);
+      
+   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+
+      if (cell_neigh_dep.num_deps_per_element[i] != num_neigh[i])
+         fputs("wrong number neighbours in cell_neigh_dep.num_deps_per_element\n",stderr);
+   }
+
+   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+
+      num_matching_neighs = 0;
+
+      curr_neighs = get_dependencies_of_element(cell_neigh_dep,i);
+
+      for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
+         for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
+
+            if (cell_neigh_dependencies[i][j] == curr_neighs[k]) ++num_matching_neighs;
+         }
+      }
+      if (num_neigh[i] != num_matching_neighs) {
+
+         fputs("wrong dependency in cell_neigh_dep.dependencies\n",stderr);
+         printf("cell index: %d\n", i);
+         fputs("expected neighs :\n",stderr);
+         for (j = 0; j < num_neigh[i]; ++j)
+            printf("%d ", cell_neigh_dependencies[i][j]);
+         fputs("\nneighs in cell_neigh_dep:\n",stderr);
+         for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
+            printf("%d ", curr_neighs[j]);
+         fputs("\n\n",stderr);
+      }
+   }
+}
+
+// this test assumes that the underlying grid data is based on a regular
+// 2d grid with 3x3 cells and cyclic == {1,0}
+// cell indices:
+//  6  7  8
+//  3  4  5
+//  0  1  2
+void test_grid_cell_neigh_dep_3x3_1x0 (struct grid * grid, char * grid_name) {
+
+   unsigned cell_neigh_dependencies[9][8] = {{1,4,3,5,2,-1,-1,-1}, // neighs of cell 0
+                                             {2,5,4,3,0,-1,-1,-1}, // neighs of cell 1
+                                             {5,4,1,0,3,-1,-1,-1}, // ...
+                                             {0,1,4,7,6,8,5,2},
+                                             {1,2,5,8,7,6,3,0},
+                                             {2,8,7,4,1,6,3,0},
+                                             {3,4,7,8,5,-1,-1,-1},
+                                             {4,5,8,6,3,-1,-1,-1},
+                                             {5,7,4,3,6,-1,-1,-1}};
+   unsigned num_neigh[9] = {5,5,5,8,8,8,5,5,5};
+
+   unsigned ref_num_deps;
+   unsigned i, j, k;
+   unsigned num_matching_neighs;
+   unsigned const * curr_neighs;
+
+   struct const_dep_list cell_neigh_dep = get_cell_neigh_dep_list(grid);
+
+   printf("testing grid: %s\n", grid_name);
+
+   ref_num_deps = 54;
+
+   if (get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
+      fputs("error in get_total_num_dependencies\n",stderr);
+
+   if (cell_neigh_dep.num_elements != 9)
+      fputs("wrong number of elements in cell_neigh_dep\n",stderr);
+      
+   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+
+      if (cell_neigh_dep.num_deps_per_element[i] != num_neigh[i])
+         fputs("wrong number neighbours in cell_neigh_dep.num_deps_per_element\n",stderr);
+   }
+
+   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+
+      num_matching_neighs = 0;
+
+      curr_neighs = get_dependencies_of_element(cell_neigh_dep,i);
+
+      for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
+         for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
+
+            if (cell_neigh_dependencies[i][j] == curr_neighs[k]) ++num_matching_neighs;
+         }
+      }
+      if (num_neigh[i] != num_matching_neighs) {
+
+         fputs("wrong dependency in cell_neigh_dep.dependencies\n",stderr);
+         printf("cell index: %d\n", i);
+         fputs("expected neighs :\n",stderr);
+         for (j = 0; j < num_neigh[i]; ++j)
+            printf("%d ", cell_neigh_dependencies[i][j]);
+         fputs("\nneighs in cell_neigh_dep:\n",stderr);
+         for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
+            printf("%d ", curr_neighs[j]);
+         fputs("\n\n",stderr);
+      }
+   }
+}
+
+// this test assumes that the underlying grid data is based on a regular
+// 2d grid with 3x2 cells and cyclic == {0,0}
+// cell indices:
+//  3  4  5
+//  0  1  2
+void test_grid_cell_neigh_dep_3x2_1x0 (struct grid * grid, char * grid_name) {
+
+   unsigned cell_neigh_dependencies[6][5] = {{  1,2,3,4,5}, // neighs of cell 0
+                                             {0,  2,3,4,5}, // neighs of cell 1
+                                             {0,1,  3,4,5}, // ...
+                                             {0,1,2,  4,5},
+                                             {0,1,2,3,  5},
+                                             {0,1,2,3,4, }};
+   unsigned num_neigh[6] = {5,5,5,5,5,5};
+
+   unsigned ref_num_deps;
+   unsigned i, j, k;
+   unsigned num_matching_neighs;
+   unsigned const * curr_neighs;
+
+   struct const_dep_list cell_neigh_dep = get_cell_neigh_dep_list(grid);
+
+   printf("testing grid: %s\n", grid_name);
+
+   ref_num_deps = 30;
 
    if (get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
       fputs("error in get_total_num_dependencies\n",stderr);
@@ -992,9 +1322,9 @@ int main (void) {
 
    { // test a cyclic behaviour for 2d regular grids
 
-      double coord_x[] = {0,120,240,360};
+      double coord_x[] = {0,120,240};
       double coord_y[] = {-90,-30,30,90};
-      double point_coord_x[] = {60,180,300,60};
+      double point_coord_x[] = {60,180,300};
       double point_coord_y[] = {-60,0,60};
       unsigned num_cells[] = {3,3};
       unsigned cyclic[] = {1,0};
@@ -1003,11 +1333,15 @@ int main (void) {
 
       init_reg2d_grid(&reg_grid, coord_x, coord_y, num_cells, cyclic);
 
+      test_grid_3x3_1x0(&reg_grid, "regular 2d grid");
+      test_grid_cell_neigh_dep_3x3_1x0(&reg_grid, "regular 2d grid");
+
       init_undef_grid(&cell_grid);
 
       generate_cell_grid(&reg_grid, point_coord_x, point_coord_y, &cell_grid);
 
       test_grid_3x2_1x0(&cell_grid, "regular 2d grid");
+      test_grid_cell_neigh_dep_3x2_1x0(&cell_grid, "regular 2d grid");
 
       free_grid(&reg_grid);
       free_grid(&cell_grid);
@@ -1035,11 +1369,15 @@ int main (void) {
 
       init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners, cell_to_vertex);
 
+      test_grid_3x3_1x0(&unstruct_grid, "unstructured grid");
+      test_grid_cell_neigh_dep_3x3_1x0(&unstruct_grid, "unstructured grid");
+
       init_undef_grid(&cell_grid);
 
       generate_cell_grid(&unstruct_grid, point_coord_x, point_coord_y, &cell_grid);
 
       test_grid_3x2_1x0(&cell_grid, "unstructured grid");
+      test_grid_cell_neigh_dep_3x2_1x0(&cell_grid, "unstructured grid");
 
       free_grid(&unstruct_grid);
       free_grid(&cell_grid);
@@ -1047,10 +1385,10 @@ int main (void) {
 
    { // test a cyclic behaviour for 2d regular grids
 
-      double coord_x[16] = {0,120,240,360,0,120,240,360,0,120,240,360,0,120,240,360};
-      double coord_y[16] = {-90,-90,-90,-90,-30,-30,-30,-30,30,30,30,30,90,90,90,90};
-      double point_coord_x[] = {60,180,300,60,60,180,300,60,60,180,300,60};
-      double point_coord_y[] = {-60,-60,-60,-60,0,0,0,0,60,60,60,60};
+      double coord_x[16] = {0,120,240,0,120,240,0,120,240,0,120,240};
+      double coord_y[16] = {-90,-90,-90,-30,-30,-30,30,30,30,90,90,90};
+      double point_coord_x[] = {60,180,300,60,180,300,60,180,300};
+      double point_coord_y[] = {-60,-60,-60,0,0,0,60,60,60};
       unsigned num_cells[] = {3,3};
       unsigned cyclic[] = {1,0};
       struct grid curvi_grid;
@@ -1058,11 +1396,15 @@ int main (void) {
 
       init_curve2d_grid(&curvi_grid, coord_x, coord_y, num_cells, cyclic);
 
+      test_grid_3x3_1x0(&curvi_grid, "curvilinear grid");
+      test_grid_cell_neigh_dep_3x3_1x0(&curvi_grid, "curvilinear grid");
+
       init_undef_grid(&cell_grid);
 
       generate_cell_grid(&curvi_grid, point_coord_x, point_coord_y, &cell_grid);
 
       test_grid_3x2_1x0(&cell_grid, "curvilinear grid");
+      test_grid_cell_neigh_dep_3x2_1x0(&cell_grid, "curvilinear grid");
 
       free_grid(&curvi_grid);
       free_grid(&cell_grid);
