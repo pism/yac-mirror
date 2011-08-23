@@ -11,6 +11,7 @@ noinst_PROGRAMS =							\
 	test_find_overlap.x						\
 	test_gcxgc.x							\
 	test_gcxlatc.x							\
+	test_global_grid.x						\
 	test_grid.x							\
 	test_init_final.x						\
 	test_interpolation.x						\
@@ -64,6 +65,8 @@ test_overlap_x_SOURCES = test_overlap.c
 test_quicksort_x_SOURCES = test_quicksort.c
 
 test_communicator_x_SOURCES = test_communicator.c
+
+test_global_grid_x_SOURCES = test_global_grid.c
 
 AM_CFLAGS = -I$(srcdir)/../src
 

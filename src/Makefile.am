@@ -22,6 +22,8 @@ libyac_a_SOURCES = 							\
 	finterface.F90							\
 	grid.c								\
 	grid.h								\
+	global_grid.c							\
+	global_grid.h							\
 	interface.c							\
 	interface.h							\
 	interpolation.c							\
