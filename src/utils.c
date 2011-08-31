@@ -129,6 +129,19 @@ unsigned get_dependency_offset(struct dep_list list, unsigned index) {
    return list.prescan[index];
 }
 
+unsigned dependency_contains_element(struct dep_list list, unsigned element) {
+
+   unsigned i, num_dependencies;
+
+   num_dependencies = get_total_num_dependencies(list);
+
+   for (i = 0; i < num_dependencies; ++i)
+      if (list.dependencies[i] == element)
+         return 1 == 1;
+
+   return 1 == 0;
+}
+
 void get_dependency(struct dep_list list, unsigned dep_index, unsigned * index,
                     unsigned * element) {
 
