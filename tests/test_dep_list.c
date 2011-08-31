@@ -16,17 +16,6 @@ int main (void) {
 
    set_dependencies(&list, num_elements, num_deps_per_element, dependencies);
 
-   // test generation of prescan
-   {
-      unsigned ref_prescan[4] = {0, 1, 3, 5};
-
-      generate_prescan (&list);
-
-      for (i = 0; i < 4; ++i)
-         if (list.prescan[i] != ref_prescan[i])
-            PUT_ERR("error in prescan generation\n")
-   }
-
    // test inversion of dependency list
    {
       struct dep_list inv_list;
@@ -126,6 +115,67 @@ int main (void) {
       for (i = 0; i < 5; ++i)
          if (temp_list.dependencies[i] != ref_dependencies[i])
             PUT_ERR("wrong dependencies after removing indices\n")
+
+      free_dep_list(&temp_list);
+   }
+
+   { // test add_dependencies
+      struct dep_list temp_list;
+
+      init_dep_list(&temp_list);
+      copy_dep_list(*(struct const_dep_list*)&list, &temp_list);
+
+      unsigned new_dependencies[2] = {2,3};
+
+      add_dependencies(&temp_list, 1, 2, new_dependencies);
+
+      unsigned ref_num_deps_per_element[4] = {1,4,2,4};
+      unsigned ref_dependencies[11] = {0, 0,1,2,3, 0,2, 0,1,2,3};
+
+      if (temp_list.num_elements != 4)
+         fputs("wrong num_elements after removing adding dependencies\n",stderr);
+
+      if (get_total_num_dependencies(temp_list) != 11)
+         fputs("wrong total number of dependencies after adding dependencies\n",stderr);
+
+      for (i = 0; i < 4; ++i)
+         if (temp_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
+            fputs("wrong num_deps_per_element after adding dependencies\n",stderr);
+
+      for (i = 0; i < 11; ++i)
+         if (temp_list.dependencies[i] != ref_dependencies[i])
+            fputs("wrong dependencies after removing adding dependencies\n",stderr);
+
+      free_dep_list(&temp_list);
+   }
+
+   { // test add_dependencies
+      struct dep_list temp_list;
+
+      init_dep_list(&temp_list);
+      copy_dep_list(*(struct const_dep_list*)&list, &temp_list);
+
+      unsigned new_dependencies[2][2] = {{1,2},{4,5}};
+
+      add_dependencies(&temp_list, 0, 2, new_dependencies[0]);
+      add_dependencies(&temp_list, 3, 2, new_dependencies[1]);
+
+      unsigned ref_num_deps_per_element[4] = {3,2,2,6};
+      unsigned ref_dependencies[13] = {0,1,2, 0,1, 0,2, 0,1,2,3,4,5};
+
+      if (temp_list.num_elements != 4)
+         fputs("wrong num_elements after removing adding dependencies\n",stderr);
+
+      if (get_total_num_dependencies(temp_list) != 13)
+         fputs("wrong total number of dependencies after adding dependencies\n",stderr);
+
+      for (i = 0; i < 4; ++i)
+         if (temp_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
+            fputs("wrong num_deps_per_element after adding dependencies\n",stderr);
+
+      for (i = 0; i < 1; ++i)
+         if (temp_list.dependencies[i] != ref_dependencies[i])
+            fputs("wrong dependencies after removing adding dependencies\n",stderr);
 
       free_dep_list(&temp_list);
    }

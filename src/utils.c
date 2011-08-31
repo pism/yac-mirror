@@ -10,17 +10,6 @@ void init_dep_list (struct dep_list * list) {
    list->prescan = NULL;
 }
 
-void set_dependencies (struct dep_list * list, unsigned num_elements,
-                       unsigned * num_deps_per_element, unsigned * dependencies) {
-
-   init_dep_list(list);
-   list->num_elements         = num_elements;
-   list->num_deps_per_element = num_deps_per_element;
-   list->dependencies         = dependencies;
-
-   generate_prescan(list);
-}
-
 void generate_prescan (struct dep_list * list) {
 
    unsigned i, num_total_deps;
@@ -37,6 +26,59 @@ void generate_prescan (struct dep_list * list) {
          num_total_deps += list->num_deps_per_element[i];
       }
    }
+}
+
+void set_dependencies (struct dep_list * list, unsigned num_elements,
+                       unsigned * num_deps_per_element, unsigned * dependencies) {
+
+   init_dep_list(list);
+   list->num_elements         = num_elements;
+   list->num_deps_per_element = num_deps_per_element;
+   list->dependencies         = dependencies;
+
+   generate_prescan(list);
+}
+
+void add_dependencies (struct dep_list * list, unsigned element,
+                       unsigned num_dependencies, unsigned * dependencies) {
+
+   if ((list->num_elements == 0) || (list->num_elements <= element)) {
+
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+
+   unsigned * new_dependencies;
+   unsigned new_size, old_total_num_deps;
+
+   old_total_num_deps = get_total_num_dependencies(*list);
+   new_size = old_total_num_deps + num_dependencies;
+
+   new_dependencies = malloc(new_size * sizeof(*new_dependencies));
+
+   unsigned i, copy_size, offset;
+
+   copy_size = list->prescan[element] + list->num_deps_per_element[element];
+
+   memcpy(new_dependencies, list->dependencies,
+          copy_size * sizeof(*new_dependencies));
+
+   memcpy(new_dependencies+copy_size, dependencies,
+          num_dependencies * sizeof(*new_dependencies));
+
+   offset = copy_size + num_dependencies;
+
+   memcpy(new_dependencies+offset, list->dependencies+copy_size,
+          (old_total_num_deps-copy_size) * sizeof(*new_dependencies));
+
+   free(list->dependencies);
+
+   list->dependencies = new_dependencies;
+
+   list->num_deps_per_element[element] += num_dependencies;
+
+   for (i = element+1; i < list->num_elements; ++i)
+      list->prescan[i] += num_dependencies;
 }
 
 void invert_dep_list(struct const_dep_list dep, struct dep_list * inv_dep) {
