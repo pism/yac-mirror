@@ -26,6 +26,7 @@ libyac_a_SOURCES = 							\
 	new_check_overlap.c						\
 	points.c							\
 	points.h							\
+	quicksort.c							\
 	utils.c		 						\
 	utils.h								\
 	wavg_interpolation.c						\

@@ -18,7 +18,8 @@ noinst_PROGRAMS =							\
 	test_point_in_cell.x						\
 	test_point_search.x						\
 	test_points.x							\
-	test_polecover.x
+	test_polecover.x						\
+	test_quicksort.x
 
 test_bsend_x_SOURCES = test_bsend.c
 
@@ -55,6 +56,8 @@ test_cell_search_x_SOURCES = test_cell_search.c
 test_new_check_overlap_x_SOURCES = test_new_check_overlap.c
 
 test_overlap_x_SOURCES = test_overlap.c
+
+test_quicksort_x_SOURCES = test_quicksort.c
 
 AM_CFLAGS = -I$(srcdir)/../src
 
