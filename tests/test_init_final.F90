@@ -29,16 +29,22 @@ program test_init_finalize
   call MPI_COMM_SIZE ( local_communicator, npes, ierror )
   call MPI_COMM_RANK ( local_communicator, mype, ierror )
 
+#ifdef VERBOSE
   print *, mype, ':', ' we are running on ', npes, ' processors.'
+#endif
 #else
   mype = 0
   npes = 1
+#ifdef VERBOSE
   print *, mype, ':', ' we are running on ', npes, ' processors.'
+#endif
 #endif
 
   call yac_ffinalize ( )
 
   call stop_test
+
+  call exit_tests
 
 end program test_init_finalize
 

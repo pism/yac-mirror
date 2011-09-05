@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
+#include "tests.h"
 #include "coupham.h"
 
 int test_points(struct point p, struct point ref_p) {
@@ -37,50 +38,52 @@ void test_results(struct point p,     struct point q,     int ret_val,
 
    if (ref_ret_value == -1) {
 
-      if (ret_val != -1) fputs("error in return value (does not indicate identically great circles)\n",stderr);
+      if (ret_val != -1) PUT_ERR("error in return value (does not indicate identically great circles)\n")
 
       return;
    }
 
-   if (test_points(p, q)) fputs("error p and q are identically\n",stderr);
+   if (test_points(p, q)) PUT_ERR("error p and q are identically\n")
 
    num_matching_points = 0;
    if (test_points(p, ref_p)) {
 
       ++num_matching_points;
       if ((ret_val & mask_p)                 != (ref_ret_value & mask_p)) {
-         fputs("error in ret_val (a)\n",stderr);
+         PUT_ERR("error in ret_val (a)\n")
       }
    }
    if (test_points(q, ref_p)) {
 
       ++num_matching_points;
       if ((ret_val & mask_q) >> shift_q_to_p != (ref_ret_value & mask_p)) {
-         fputs("error in ret_val (b)\n",stderr);
+         PUT_ERR("error in ret_val (b)\n")
       }
    }
    if (test_points(p, ref_q)) {
 
       ++num_matching_points;
       if ((ret_val & mask_p) << shift_p_to_q != (ref_ret_value & mask_q)) {
-         fputs("error in ret_val (c)\n",stderr);
+         PUT_ERR("error in ret_val (c)\n")
       }
    }
    if (test_points(q, ref_q)) {
 
       ++num_matching_points;
       if ((ret_val & mask_q)                 != (ref_ret_value & mask_q)) {
-         fputs("error in ret_val (d)\n",stderr);
+         PUT_ERR("error in ret_val (d)\n")
       }
    }
 
    if (num_matching_points != 2) {
-      fputs("p and/or q did not match\n",stderr);
+      PUT_ERR("p and/or q did not match\n")
+#ifdef VERBOSE
       printf("ref points (%.2f, %.2f) (%.2f, %.2f)\n", ref_p.lon, ref_p.lat, ref_q.lon, ref_q.lat);
       printf("    points (%.2f, %.2f) (%.2f, %.2f)\n", p.lon, p.lat, q.lon, q.lat);
+#endif
    }
 
-   if (ref_ret_value == 0 && ret_val != 0) fputs("error in return value (e)\n",stderr);
+   if (ref_ret_value == 0 && ret_val != 0) PUT_ERR("error in return value (e)\n")
 }
 
 int main (void) {
@@ -177,6 +180,7 @@ int main (void) {
 
    test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
 
+
    // normal case + some heavier cyclic stuff + shifted end of edge b
    edge_a.points[0].lon = 67.5, edge_a.points[0].lat =  40;
    edge_a.points[1].lon = 67.5, edge_a.points[1].lat = -13;
@@ -191,5 +195,5 @@ int main (void) {
 
    test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
 
-   return EXIT_SUCCESS;
+   return TEST_EXIT_CODE;
 }

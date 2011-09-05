@@ -1,5 +1,4 @@
-#include <stdlib.h>
-#include <stdio.h>
+#include "tests.h"
 #include "grid.h"
 #include "points.h"
 
@@ -25,16 +24,16 @@ int main (void) {
 
       point_grid = get_point_grid(&points);
 
-      if (get_num_grid_corners(*point_grid) != 9) fputs("error in get_num_grid_corners\n",stderr);
-      if (get_num_grid_cells(*point_grid) != 4) fputs("error in get_num_grid_cells\n",stderr);
-      if (get_num_grid_edges(point_grid) != 12) fputs("error in get_num_grid_edges\n",stderr);
+      if (get_num_grid_corners(*point_grid) != 9) PUT_ERR("error in get_num_grid_corners\n")
+      if (get_num_grid_cells(*point_grid) != 4) PUT_ERR("error in get_num_grid_cells\n")
+      if (get_num_grid_edges(point_grid) != 12) PUT_ERR("error in get_num_grid_edges\n")
 
       get_coordinate_array_sizes(reg_grid, CORNER, coordinate_array_sizes);
       if (coordinate_array_sizes[0] != ref_coordinate_array_sizes[0] ||
           coordinate_array_sizes[1] != ref_coordinate_array_sizes[1])
-         fputs("error in get_coordinate_array_sizes\n",stderr);
+         PUT_ERR("error in get_coordinate_array_sizes\n")
       if (get_data_size(points) != 9)
-         fputs("error in get_data_size\n",stderr);
+         PUT_ERR("error in get_data_size\n")
    }
 
    { // testing points that are defined in the cells of the base grid
@@ -57,18 +56,17 @@ int main (void) {
 
       point_grid = get_point_grid(&points);
 
-      if (get_num_grid_corners(*point_grid) != 4) fputs("error in get_num_grid_corners\n",stderr);
-      if (get_num_grid_cells(*point_grid) != 1) fputs("error in get_num_grid_cells\n",stderr);
-      if (get_num_grid_edges(point_grid) != 4) fputs("error in get_num_grid_edges\n",stderr);
+      if (get_num_grid_corners(*point_grid) != 4) PUT_ERR("error in get_num_grid_corners\n")
+      if (get_num_grid_cells(*point_grid) != 1) PUT_ERR("error in get_num_grid_cells\n")
+      if (get_num_grid_edges(point_grid) != 4) PUT_ERR("error in get_num_grid_edges\n")
 
       get_coordinate_array_sizes(reg_grid, CELL, coordinate_array_sizes);
       if (coordinate_array_sizes[0] != ref_coordinate_array_sizes[0] ||
           coordinate_array_sizes[1] != ref_coordinate_array_sizes[1])
-         fputs("error in get_coordinate_array_sizes\n",stderr);
+         PUT_ERR("error in get_coordinate_array_sizes\n")
       if (get_data_size(points) != 4)
-         fputs("error in get_data_size\n",stderr);
+         PUT_ERR("error in get_data_size\n")
    }
 
-   return EXIT_SUCCESS;
+   return TEST_EXIT_CODE;
 }
-

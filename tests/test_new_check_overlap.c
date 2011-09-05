@@ -1,12 +1,9 @@
-#include <stdlib.h>
-#include <stdio.h>
+#define VERBOSE
+
+#include "tests.h"
 #include "coupham.h"
 
 int main (void) {
-
-   int err_count;
-
-   err_count = 0;
 
    {
       struct grid_cell A, B;
@@ -28,9 +25,6 @@ int main (void) {
                        43.3361511230468750};
       enum edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
                                      GREAT_CIRCLE, GREAT_CIRCLE};
-      int err_count;
-
-      err_count = 0;
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
@@ -41,14 +35,14 @@ int main (void) {
       B.num_corners = 4;
       B.edge_type = edge_type;
 
-      if (!new_check_overlap_cells(A,A)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!new_check_overlap_cells(B,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!new_check_overlap_cells(A,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!new_check_overlap_cells(B,A)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!check_overlap_cells(A,A)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!check_overlap_cells(B,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!check_overlap_cells(A,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!check_overlap_cells(B,A)) ++err_count, printf("error in line %d\n", __LINE__);
+      if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 1\n")
+      if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 1\n")
+      if (!new_check_overlap_cells(A,B)) PUT_ERR("error in new_check_overlap_cells(A,B) 1\n")
+      if (!new_check_overlap_cells(B,A)) PUT_ERR("error in new_check_overlap_cells(B,A) 1\n")
+      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 1\n")
+      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 1\n")
+      if (!check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 1\n")
+      if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 1\n")
    }
 
    {
@@ -70,14 +64,14 @@ int main (void) {
       B.num_corners = 4;
       B.edge_type = edge_type;
 
-      if (!new_check_overlap_cells(A,A)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!new_check_overlap_cells(B,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (new_check_overlap_cells(A,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (new_check_overlap_cells(B,A)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!check_overlap_cells(A,A)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!check_overlap_cells(B,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (check_overlap_cells(A,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (check_overlap_cells(B,A)) ++err_count, printf("error in line %d\n", __LINE__);
+      if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 2\n")
+      if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 2\n")
+      if (new_check_overlap_cells(A,B))  PUT_ERR("error in new_check_overlap_cells(A,B) 2\n")
+      if (new_check_overlap_cells(B,A))  PUT_ERR("error in new_check_overlap_cells(B,A) 2\n")
+      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 2\n")
+      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 2\n")
+      if (check_overlap_cells(A,B))  PUT_ERR("error in check_overlap_cells(A,B) 2\n")
+      if (check_overlap_cells(B,A))  PUT_ERR("error in check_overlap_cells(B,A) 2\n")
    }
 
    { // checks a very mean case: these cells only overlap if your use greate circles for
@@ -100,14 +94,14 @@ int main (void) {
       B.num_corners = 4;
       B.edge_type = edge_type;
 
-      if (!new_check_overlap_cells(A,A)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!new_check_overlap_cells(B,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!new_check_overlap_cells(A,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!new_check_overlap_cells(B,A)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!check_overlap_cells(A,A)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!check_overlap_cells(B,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!check_overlap_cells(A,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!check_overlap_cells(B,A)) ++err_count, printf("error in line %d\n", __LINE__);
+      if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 3\n")
+      if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 3\n")
+      if (!new_check_overlap_cells(A,B)) PUT_ERR("error in new_check_overlap_cells(A,B) 3\n")
+      if (!new_check_overlap_cells(B,A)) PUT_ERR("error in new_check_overlap_cells(B,A) 3\n")
+      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 3\n")
+      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 3\n")
+      if (!check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 3\n")
+      if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 3\n")
    }
 
    { // checks a cyclic problem case
@@ -129,19 +123,15 @@ int main (void) {
       B.num_corners = 4;
       B.edge_type = edge_type;
 
-      if (!new_check_overlap_cells(A,A)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!new_check_overlap_cells(B,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!new_check_overlap_cells(A,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!new_check_overlap_cells(B,A)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!check_overlap_cells(A,A)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!check_overlap_cells(B,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!check_overlap_cells(A,B)) ++err_count, printf("error in line %d\n", __LINE__);
-      if (!check_overlap_cells(B,A)) ++err_count, printf("error in line %d\n", __LINE__);
+      if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 4\n")
+      if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 4\n")
+      if (!new_check_overlap_cells(A,B)) PUT_ERR("error in new_check_overlap_cells(A,B) 4\n")
+      if (!new_check_overlap_cells(B,A)) PUT_ERR("error in new_check_overlap_cells(B,A) 4\n")
+      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 4\n")
+      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 4\n")
+      if (!check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 4\n")
+      if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 4\n")
    }
-   if (err_count)
-      fprintf(stderr, "%d errors occurred.\n", err_count);
-   else
-      puts("No error occurred");
 
-   return EXIT_SUCCESS;
+   return TEST_EXIT_CODE;
 }

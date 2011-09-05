@@ -1,5 +1,4 @@
-#include <stdlib.h>
-#include <stdio.h>
+#include "tests.h"
 #include "coupham.h"
 
 int main (void) {
@@ -20,7 +19,7 @@ int main (void) {
       cell.num_corners = 4;
 
       if (!point_in_cell(point, cell))
-         fprintf(stderr,"error in line %d\n", __LINE__);
+         PUT_ERR("error in point_in_cell (simple inside test)\n")
    }
 
    { // simple outside test
@@ -36,7 +35,7 @@ int main (void) {
       cell.num_corners = 4;
 
       if (point_in_cell(point, cell))
-         fprintf(stderr,"error in line %d\n", __LINE__);
+         PUT_ERR("error in point_in_cell (simple outside test)\n")
    }
 
    { // test point on edge
@@ -52,7 +51,7 @@ int main (void) {
       cell.num_corners = 4;
 
       if (!point_in_cell(point, cell))
-         fprintf(stderr,"error in line %d\n", __LINE__);
+         PUT_ERR("error in point_in_cell (test point on edge)\n")
    }
 
    { // test point on corner
@@ -68,8 +67,8 @@ int main (void) {
       cell.num_corners = 4;
 
       if (!point_in_cell(point, cell))
-         fprintf(stderr,"error in line %d\n", __LINE__);
+         PUT_ERR("error in point_in_cell (test point on corner)\n")
    }
 
-   return (EXIT_SUCCESS);
+   return TEST_EXIT_CODE;
 }

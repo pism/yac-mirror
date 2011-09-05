@@ -25,7 +25,9 @@ program test_def_grid
 
   call yac_fdef_comp ( comp_name, comp_id )
 
+#ifdef VERBOSE
   print *, ' def_comp returned comp_id ', comp_id
+#endif
 
   grid_name = 'Test_Grid'
 
@@ -37,7 +39,9 @@ program test_def_grid
 
   call test ( result )
 
+#ifdef VERBOSE
   print *, ' def_grid returned grid_id ', grid_id
+#endif
 
   call yac_fdef_grid ( comp_id,    &
                        grid_name,  &
@@ -47,8 +51,12 @@ program test_def_grid
 
   call test ( result )
 
+#ifdef VERBOSE
   print *, ' def_grid returned grid_id ', grid_id
+#endif
 
   call stop_test
+
+  call exit_tests
 
 end program test_def_grid

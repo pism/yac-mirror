@@ -1,5 +1,4 @@
-#include <stdlib.h>
-#include <stdio.h>
+#include "tests.h"
 #include "coupham.h"
 
 int main (void) {
@@ -17,9 +16,7 @@ int main (void) {
    clon[4] = 250;
 
    if (!cell_covers_pole(5, clon, clat))
-      printf("an error occured in line %d\n", __LINE__);
-   else
-      puts("test was successful");
+      PUT_ERR("error in cell_covers_pole first test")
 
    clat[0] = 88.0; clon[0] =  50.0;
    clat[1] = 88.0; clon[1] =  70.0;
@@ -28,9 +25,7 @@ int main (void) {
    clat[4] = 89.0; clon[4] =  45.0;
 
    if (cell_covers_pole(5, clon, clat))
-      fprintf(stderr,"an error occured in line %d\n", __LINE__);
-   else
-      puts("test was successful");
+      PUT_ERR("error in cell_covers_pole second test")   
 
    clat[0] = -10; clon[0] =  300;
    clat[1] = -10; clon[1] =   60; // 420
@@ -38,9 +33,7 @@ int main (void) {
    clat[3] =  10; clon[3] =  300;
 
    if (cell_covers_pole(4, clon, clat))
-      fprintf(stderr,"an error occured in line %d\n", __LINE__);
-   else
-      puts("test was successful");
+      PUT_ERR("error in cell_covers_pole third test")   
 
-   return (EXIT_SUCCESS);
+   return TEST_EXIT_CODE;
 }

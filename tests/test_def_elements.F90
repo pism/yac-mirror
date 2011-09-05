@@ -66,7 +66,9 @@ program test_def_elements
 
   call test ( result )
 
+#ifdef VERBOSE
   print *, ' yac_fdef_elements works with grid_id ', grid_id
+#endif
 
   call yac_fdef_elements ( grid_id,               &
                            nbr_vertices,          &
@@ -84,6 +86,10 @@ program test_def_elements
 
   call stop_test
 
+#ifdef VERBOSE
   print *, ' yac_fdef_elements worked with grid_id ', grid_id
+#endif
+
+  call exit_tests
 
 end program test_def_elements

@@ -1,15 +1,12 @@
-#include <stdlib.h>
-#include <stdio.h>
+#include "tests.h"
 #include "coupham.h"
 
 int main (void) {
 
    struct line A[4], B[4];
-   int i, err_count;
+   int i;
 
    double const shlon[5] = {-720, -360, 0, 360, 720};
-
-   err_count = 0;
 
    for (i = 0; i < 5; ++i) {
 
@@ -53,14 +50,9 @@ int main (void) {
       B[2].p2.y = 43.3361511230468750;
       B[3].p2.y = 42.9113769531250000;
 
-      if (!check_overlap(4,A,4,B)) ++err_count, printf("%d: a error\n", i);
-      if (!check_overlap(4,B,4,A)) ++err_count, printf("%d: b error\n", i);
+      if (!check_overlap(4,A,4,B)) PUT_ERR("error in check_overlap")
+      if (!check_overlap(4,B,4,A)) PUT_ERR("error in check_overlap")
    }
 
-   if (err_count)
-      fprintf(stderr, "%d errors occurred.\n", err_count);
-   else
-      puts("No error occurred");
-
-   return EXIT_SUCCESS;
+   return TEST_EXIT_CODE;
 }
