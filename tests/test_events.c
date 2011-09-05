@@ -6,7 +6,7 @@ int main (void) {
 
   int id;
 
-  int event_id[1];
+  int event_id[2];
 
   int delta_time;
   int time_step;
