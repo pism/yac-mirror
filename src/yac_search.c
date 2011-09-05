@@ -1,5 +1,5 @@
 #include <string.h>
-#include <stdout.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 #ifdef TEMPLATE
