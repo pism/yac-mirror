@@ -1,3 +1,5 @@
+#include <stdlib.h>
+
 void quicksort_index ( int * a, int n, int * idx) {
 
   int pointer_inc = 64;
