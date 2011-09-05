@@ -1,5 +1,4 @@
-#include <stdlib.h>
-#include <stdio.h>
+#include "tests.h"
 #include "coupham.h"
 
 int main (void) {
@@ -42,11 +41,11 @@ int main (void) {
                           &src_to_tgt);
 
    if (src_to_tgt.num_elements != 4)
-      fputs("wrong number of elements in src_to_tgt\n",stderr);
+      PUT_ERR("wrong number of elements in src_to_tgt\n")
 
    for (i = 0; i < 4; ++i)
       if (src_to_tgt.num_deps_per_element[i] != ref_num_overlap_per_cell[i])
-         fputs("wrong number of overlaps per cell in src_to_tgt\n",stderr);
+         PUT_ERR("wrong number of overlaps per cell in src_to_tgt\n")
 
    for (i = 0; i < 4; ++i) {
 
@@ -60,8 +59,8 @@ int main (void) {
          }
       }
       if (num_matching_overlaps != ref_num_overlap_per_cell[i])
-         fputs("wrong overlaps in src_to_tgt\n",stderr);
+         PUT_ERR("wrong overlaps in src_to_tgt\n")
    }
 
-   return EXIT_SUCCESS;
+   return TEST_EXIT_CODE;
 }

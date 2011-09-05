@@ -1,6 +1,4 @@
-#include <stdlib.h>
-#include <stdio.h>
-
+#include "tests.h"
 #include "coupham.h"
 #include "grid.h"
 #include "points.h"
@@ -253,7 +251,7 @@ int main (void) {
                              ref_tgt_points_data);
    }
 
-   return EXIT_SUCCESS;
+   return TEST_EXIT_CODE;
 }
 
 void test_mask_3x3_to_2x2 (struct interpolation interpolation,
@@ -286,7 +284,7 @@ void test_mask_3x3_to_2x2 (struct interpolation interpolation,
    // check results of the interpolation
    for (i = 0; i < 4; ++i)
       if (tgt_data[i] != ref_tgt_data[i])
-         fputs("error in interpolation result after applying mask\n",stderr);
+         PUT_ERR("error in interpolation result after applying mask\n")
 
    free_interpolation(&interpolation_copy);
 }
@@ -327,7 +325,7 @@ void test_masks_3x3_to_2x2 (struct interpolation interpolation,
    // check results of the interpolation
    for (i = 0; i < 4; ++i)
       if (tgt_data[i] != ref_tgt_data[i])
-         fputs("error in interpolation result after applying mask\n",stderr);
+         PUT_ERR("error in interpolation result after applying mask\n")
 
    free_interpolation(&interpolation_copy);
 }

@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include "tests.h"
 #include "coupham.h"
 
 int main (void) {
@@ -29,7 +30,9 @@ int main (void) {
    search_data[6] = (double)(axis_length-1);
    search_data[7] = (double)(axis_length-1) + 0.5;
 
+#ifdef VERBOSE
    puts ("----- ascending axis data -----");
+#endif
    
    // generate the axis data
    for (i = 0; i < axis_length; ++i) {
@@ -38,6 +41,7 @@ int main (void) {
 
    bisection_search(search_data, data_length, axis_data, axis_length, position, found);
 
+#ifdef VERBOSE
    for (i = 0; i < data_length; ++i) {
       if (found[i])
          printf("%6.1f in box %3d : %6.1f - %6.1f %c\n", search_data[i], position[i], axis_data[position[i]], axis_data[position[i]+1], found[i]?'T':'F');
@@ -46,6 +50,7 @@ int main (void) {
    }
 
    puts ("----- descending axis data -----");
+#endif
 
    // generate the axis data
    for (i = 0; i < axis_length; ++i) {
@@ -55,13 +60,14 @@ int main (void) {
 
    bisection_search(search_data, data_length, axis_data, axis_length, position, found);
 
+#ifdef VERBOSE
    for (i = 0; i < data_length; ++i) {
       if (found[i])
          printf("%6.1f in box %3d : %6.1f - %6.1f %c\n", search_data[i], position[i], axis_data[position[i]], axis_data[position[i]+1], found[i]?'T':'F');
       else
          printf("%6.1f                              F\n", search_data[i]);
    }
-
+#endif
 
    // do some longer test for performance analysis
 
@@ -93,11 +99,14 @@ int main (void) {
      search_data_int[i] = i * 100;
    }
 
+#ifdef VERBOSE
    puts ("------- integer location -------");
    puts ("------ ascending axis data -----");
+#endif
 
    location (search_data_int, data_length, axis_data_int, axis_length, position, found);
 
+#ifdef VERBOSE
    for (i = 0; i < data_length; ++i) {
       if (found[i])
          printf("%i on location %3d : %i  %c\n", search_data_int[i], position[i], axis_data_int[position[i]], found[i]?'T':'F');
@@ -106,6 +115,7 @@ int main (void) {
    }
 
    puts ("----- descending axis data -----");
+#endif
 
    // generate the axis data
    for (i = 0; i < axis_length; ++i) {
@@ -114,12 +124,14 @@ int main (void) {
 
    location (search_data_int, data_length, axis_data_int, axis_length, position, found);
 
+#ifdef VERBOSE
    for (i = 0; i < data_length; ++i) {
       if (found[i])
          printf("%i on location %3d : %i  %c\n", search_data_int[i], position[i], axis_data_int[position[i]], found[i]?'T':'F');
       else
          printf("%i                       F\n", search_data_int[i]);
    }
+#endif
 
-   return (EXIT_SUCCESS);
+   return TEST_EXIT_CODE;
 }

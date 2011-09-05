@@ -93,6 +93,10 @@ program test_def_points
 
   call stop_test
 
+#ifdef VERBOSE
   print *, ' def_points returned point_id ', point_id
+#endif
+
+  call exit_tests
 
 end program test_def_points

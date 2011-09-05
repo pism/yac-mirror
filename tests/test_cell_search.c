@@ -1,5 +1,4 @@
-#include <stdlib.h>
-#include <stdio.h>
+#include "tests.h"
 #include "coupham.h"
 
 int main (void) {
@@ -39,17 +38,17 @@ int main (void) {
    // test whether the search returned something in deps
    if (deps.num_elements == 0 || deps.num_deps_per_element == NULL || 
        deps.dependencies == NULL)
-      fputs("do_cell_search returned no result\n\n",stderr);
+      PUT_ERR("do_cell_search returned no result\n\n")
 
    if (deps.num_elements != 4)
-      fputs("wrong number of elements in deps\n",stderr);
+      PUT_ERR("wrong number of elements in deps\n")
 
    {
       unsigned ref_num_deps_per_element[4] = {4,2,2,1};
 
       for (i = 0; i < 4; ++i)
          if (deps.num_deps_per_element[i] != ref_num_deps_per_element[i])
-            fputs("wrong number of matching cells in deps.num_deps_per_element[i]\n",stderr);
+            PUT_ERR("wrong number of matching cells in deps.num_deps_per_element[i]\n")
    }
    {
       unsigned ref_dependencies[4][4] = {{0,1,2,3}, {1,3,-1,-1},
@@ -70,9 +69,9 @@ int main (void) {
          }
 
          if (curr_num_deps != deps.num_deps_per_element[i])
-            fputs("wrong dependencies in deps\n",stderr);
+            PUT_ERR("wrong dependencies in deps\n")
       }
    }
 
-   return (EXIT_SUCCESS);
+   return TEST_EXIT_CODE;
 }

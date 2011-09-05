@@ -9,4 +9,7 @@ unsigned err_count__ = 0;
 #define PUT_ERR(string) err_count__++;
 #endif
 
+#define INC_ERR (err_count__++)
+
 #define TEST_EXIT_CODE ((!err_count__)?EXIT_SUCCESS:EXIT_FAILURE)
+

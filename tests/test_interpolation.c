@@ -1,5 +1,4 @@
-#include <stdlib.h>
-#include <stdio.h>
+#include "tests.h"
 #include <math.h>
 
 #include "coupham.h"
@@ -143,7 +142,7 @@ int main (void) {
       do_interpolation (interpolation, &p_src_points, tgt_points);
 
       if (callback_test != 1)
-         fputs("error in do_interpolation (callback function was not called)\n",stderr);
+         PUT_ERR("error in do_interpolation (callback function was not called)\n")
    }
 
    { // tests routine clear_target_points
@@ -206,7 +205,7 @@ int main (void) {
       test_interpolation_3x3_clear_src(tgt_points);
    }
 
-   return (EXIT_SUCCESS);
+   return TEST_EXIT_CODE;
 }
 
 void gen_grid_2x2 (struct grid * grid, double offset[2]) {
@@ -235,7 +234,7 @@ void test_interpolation_2x2_avg_a (double * result) {
    for (i = 0; i < 9; ++i) {
 
       if (result[i] != 4)
-         fputs("error in do_interpolation (result)\n",stderr);
+         PUT_ERR("error in do_interpolation (result)\n")
    }
 }
 
@@ -247,7 +246,7 @@ void test_interpolation_2x2_avg_b (double * result) {
    for (i = 0; i < 9; ++i) {
 
       if (result[i] != ref[i])
-         fputs("error in do_interpolation (result)\n",stderr);
+         PUT_ERR("error in do_interpolation (result)\n")
    }
 }
 
@@ -260,7 +259,7 @@ void test_interpolation_2x2_wavg_b (double * result) {
    for (i = 0; i < 9; ++i) {
 
       if (fabs(result[i] - ref[i]) > e)
-         fputs("error in do_interpolation (result)\n",stderr);
+         PUT_ERR("error in do_interpolation (result)\n")
    }
 }
 
@@ -272,7 +271,7 @@ void test_interpolation_3x3_clear_tgt (double * result) {
    for (i = 0; i < 9; ++i) {
 
       if (result[i] != ref[i])
-         fputs("error in clear_target_points (result)\n",stderr);
+         PUT_ERR("error in clear_target_points (result)\n")
    }
 }
 
@@ -284,7 +283,7 @@ void test_interpolation_3x3_clear_src (double * result) {
    for (i = 0; i < 9; ++i) {
 
       if (result[i] != ref[i])
-         fputs("error in clear_source_points (result)\n",stderr);
+         PUT_ERR("error in clear_source_points (result)\n")
    }
 }
 

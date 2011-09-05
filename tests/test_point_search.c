@@ -1,5 +1,4 @@
-#include <stdlib.h>
-#include <stdio.h>
+#include "tests.h"
 #include "coupham.h"
 
 int main (void) {
@@ -41,16 +40,12 @@ int main (void) {
          unsigned ref_deps[9] = {0,1,-1,2,3,-1,-1,-1,-1};
          unsigned i;
 
-         if (get_total_num_dependencies(deps) != 4) {
-            fputs("error in do_point_search_c(get_total_num_dependencies(deps))\n", stderr);
-            return EXIT_FAILURE;
-         }
+         if (get_total_num_dependencies(deps) != 4)
+            PUT_ERR("error in do_point_search_c(get_total_num_dependencies(deps))\n");
 
          for (i = 0; i < 9; ++i) {
-            if (deps.num_deps_per_element[i] != ref_num_deps[i]) {
-               fputs("error in do_point_search_c(deps.num_deps_per_element[i])\n", stderr);
-               return EXIT_FAILURE;
-            }
+            if (deps.num_deps_per_element[i] != ref_num_deps[i])
+               PUT_ERR("error in do_point_search_c(deps.num_deps_per_element[i])\n");
          }
 
          for (i = 0; i < 9; ++i) {
@@ -58,10 +53,8 @@ int main (void) {
             if (deps.num_deps_per_element[i] == 0) continue;
 
             if (get_dependencies_of_element(*(struct const_dep_list*)&deps,i)[0] !=
-                ref_deps[i]) {
-               fputs("error in do_point_search_c(get_dependencies_of_element)\n", stderr);
-               return EXIT_FAILURE;
-            }
+                ref_deps[i])
+               PUT_ERR("error in do_point_search_c(get_dependencies_of_element)\n");
          }
       }
 
@@ -83,16 +76,12 @@ int main (void) {
                                     {0,0,0,0}, {0,0,0,0}, {0,0,0,0}};
          unsigned i, j, k;
 
-         if (get_total_num_dependencies(deps) != 16) {
-            fputs("error in do_point_search_p(get_total_num_dependencies(deps))\n", stderr);
-            return EXIT_FAILURE;
-         }
+         if (get_total_num_dependencies(deps) != 16)
+            PUT_ERR("error in do_point_search_p(get_total_num_dependencies(deps))\n");
 
          for (i = 0; i < 9; ++i) {
-            if (deps.num_deps_per_element[i] != ref_num_deps[i]) {
-               fputs("error in do_point_search_p(deps.num_deps_per_element[i])\n", stderr);
-               return EXIT_FAILURE;
-            }
+            if (deps.num_deps_per_element[i] != ref_num_deps[i])
+               PUT_ERR("error in do_point_search_p(deps.num_deps_per_element[i])\n");
          }
 
          unsigned const * curr_src_corners;
@@ -108,14 +97,12 @@ int main (void) {
                   if (ref_deps[i][j] == curr_src_corners[k])
                      ++num_matches;
 
-            if (num_matches != ref_num_deps[i]) {
-               fputs("error in do_point_search_p(get_dependencies_of_element)\n", stderr);
-               return EXIT_FAILURE;
-            }
+            if (num_matches != ref_num_deps[i])
+               PUT_ERR("error in do_point_search_p(get_dependencies_of_element)\n");
          }
       }
 
       free_dep_list(&deps);
    }
-   return EXIT_SUCCESS;
+   return TEST_EXIT_CODE;
 }

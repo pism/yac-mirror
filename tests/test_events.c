@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include "tests.h"
 #include "event.h"
 
 int main (void) {
@@ -32,7 +33,9 @@ int main (void) {
 
   event_id[0] = id;
 
+#ifdef VERBOSE
   printf ("Event number %d \n", event_id[0]);
+#endif
 
   delta_time = 100;
   time_step  = 10;
@@ -46,7 +49,9 @@ int main (void) {
 
   event_id[1] = id;
 
+#ifdef VERBOSE
   printf ("Event number %d \n", event_id[1]);
+#endif
 
   delta_time = 5000;
   time_step  = 1000;
@@ -62,8 +67,11 @@ int main (void) {
 
   for ( i = 0; i < 100; i++ ) {
     action = event_check ( id );
+#ifdef VERBOSE
     printf ("event check no %d returns action %d \n", i, action);
+#endif
   }
 
+  return TEST_EXIT_CODE;
 }
 
