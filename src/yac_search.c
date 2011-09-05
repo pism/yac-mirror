@@ -1,11 +1,18 @@
 #include <string.h>
+#include <stdout.h>
 #include <stdlib.h>
 
-#define msg_len 3
+#ifdef TEMPLATE
+#include "yacpar.h"
+#endif
 
 void yac_search ( ) {
+}
+
 #ifdef TEMPLATE
-  int incr = 256;
+
+  int incr    = 256;
+  int msg_len = 3;
 
   MPI_Status *rstatus;
   MPI_Status *wstatus;
@@ -14,6 +21,7 @@ void yac_search ( ) {
 
   int i, j, ii, n;
   int source_list_len;
+  int size;
 
   int source_rank;
   int msgtag;
@@ -68,6 +76,8 @@ void yac_search ( ) {
 
   /* -------------------------------------------------------------------
      Create a communicator which includes only active processes
+     This should be moved to another place, e.g. to some end_defininition
+     where we do all the preliminary steps to start the real search.
      ------------------------------------------------------------------- */
 
   key   = 1;
@@ -87,8 +97,8 @@ void yac_search ( ) {
      support one local grid and one local component!
      ------------------------------------------------------------------- */
 
-  grid_id = 1;
-  comp_id = 1;
+  grid_id = 0;
+  comp_id = 0;
 
   gptr = grids[grid_id];
 
@@ -102,8 +112,10 @@ void yac_search ( ) {
 
   nbr_local_points = 0;
 
-  if ( ASSOCIATED(gptr->glob_index_rank) ) {
-    for ( i = 0, i < len, i++ ) {
+  size = sizeof(gptr->glob_index_rank)/sizeof(gptr->glob_index_rank[0]);
+
+  if ( size > 0 ) {
+    for ( i = 0; i < len; i++ ) {
       if ( gptr->glob_index_rank[i] == ICON_local_rank ) nbr_local_points = nbr_local_points + 1;
     }
   }
@@ -117,7 +129,7 @@ void yac_search ( ) {
 
     ii = 0;
 
-    for ( i = 0, i < len, i++ ) {
+    for ( i = 0; i < len; i++ ) {
       if ( gptr->glob_index_rank[i] == ICON_local_rank ) {
 	grid_global_index[ii]    = gptr->grid_glob_index[i);
 	grid_global_position[ii] = i;
@@ -140,14 +152,14 @@ void yac_search ( ) {
   malloc ( position, len * sizeof(position[0]) );
   malloc ( found,    len * sizeof(position[0]) );
 
-  for ( i = 0, i < len, i++ ) {
+  for ( i = 0; i < len; i++ ) {
     idx[i] = i;
   }
 
   quicksort_index (grid_global_index, len, idx);
     
-  if ( l_debug && debug_level > 1 ) {
-    for ( i = 0, i < len, i++ ) {
+  if ( l_debug == 1 && debug_level > 1 ) {
+    for ( i = 0; i < len; i++ ) {
       printf ("Global indices without halo after sorting, %i, %i, %i, %i \n",
 	                               i, grid_global_index[i], idx[i], grid_global_position[i] );
     }
@@ -157,19 +169,19 @@ void yac_search ( ) {
      Determine local index range
      ------------------------------------------------------------------- */
 
-  if ( l_debug )
+  if ( l_debug == 1 )
     printf ("nbr_active is %i %i \n", nbr_active_comps, nbr_active_grids );
 
   /* -------------------------------------------------------------------
      Note that multiple components and grid per process are not yet supported
      ------------------------------------------------------------------- */
 
-  for ( comp_id = 1, comp_id < nbr_active_comps+1, comp_id++ ) {
-    for ( grid_id = 1, grid_id < nbr_active_grids+1, grid_id++ ) {
+  for ( comp_id = 0; comp_id < nbr_active_comps; comp_id++ ) {
+    for ( grid_id = 0; grid_id < nbr_active_grids; grid_id++ ) {
       grid_extent[0] = grid_global_index[0];
       grid_extent[1] = grid_global_index[len-1];
-      grid_extent[2] = get_my_model_no(); // ! Rene: this should not be in here.
-      if ( l_debug ) {
+      grid_extent[2] = component->global_comp_id; 
+      if ( l_debug == 1 ) {
 	printf ("extents %i, %i, %i \n", grid_extent[1], grid_extent[2], grid_extent[3] );
       }
     }
@@ -177,7 +189,7 @@ void yac_search ( ) {
 
   /* ------------------------------------------------------------------- */
 
-  if ( l_debug )
+  if ( l_debug == 1 )
     printf ( "%i : extent is %i \n", ICON_global_rank, grid_extent);
 
   /* -------------------------------------------------------------------
@@ -196,9 +208,9 @@ void yac_search ( ) {
   ierr = MPI_Allgather ( grid_extent, msg_len, MPI_Integer,
 			 all_extents, msg_len, MPI_Integer, ICON_comm_active );
 
-  if ( l_debug .AND. debug_level > 0 ) {
+  if ( l_debug == 1 && debug_level > 0 ) {
     if ( ICON_global_rank == ICON_Root ) {
-      for ( i = 0, i < ICON_global_size, i++ ) {
+      for ( i = 0; i < ICON_global_size; i++ ) {
 	prinf ( "%i : all_extents, %i %i %i \n",
 		all_extents[i,0],
 		all_extents[i,1],
@@ -213,9 +225,9 @@ void yac_search ( ) {
 
   n_answers2recv = 0;
 
-  for ( i = 0, i < ICON_global_size, i++ ) {
+  for ( i = 0; i < ICON_global_size; i++ ) {
 
-    if ( all_extents[i,2] == get_my_model_no() ) cycle;
+    if ( all_extents[i,2] == component->global_comp_id ) cycle;
 
     idx_range[0] = MAX(all_extents[i,0],grid_extent[0]);
     idx_range[1] = MIN[all_extents[i,1],grid_extent[1]);
@@ -223,7 +235,7 @@ void yac_search ( ) {
     if ( idx_range[0] <= idx_range[1] ) n_answers2recv =  n_answers2recv + 1;
   }
 
-  if ( l_debug ) {
+  if ( l_debug == 1 ) {
     printf ("Global rank %i :  n_answers2recv %i \n", ICON_global_rank, n_answers2recv);
   }
 
@@ -236,10 +248,10 @@ void yac_search ( ) {
        Initialise values
        ---------------------------------- */
 
-    for ( n = 0, n < n_answers2recv , n++ ) {
-      target_locs[n].source_rank     = -999;
-      target_locs[n].source_list_len = 0;
-      target_locs[n].offset          = 0;
+    for ( n = 0; n < n_answers2recv; n++ ) {
+      target_locs[n]->source_rank     = -999;
+      target_locs[n]->source_list_len = 0;
+      target_locs[n]->offset          = 0;
     }
 
     malloc ( lrequests, n_answers2recv * sizeof(lrequests[0]) );
@@ -250,7 +262,7 @@ void yac_search ( ) {
        Start receiving header messgage 1 from target
        ---------------------------------------------------------------- */
 
-    for ( n = 0, n < n_answers2recv , n++ ) {
+    for ( n = 0; n < n_answers2recv; n++ ) {
       msgtag = initag + 1;
       ierr == MPI_Irecv ( msg_fm_tgt[n][0], msg_len, MPI_INTEGER, MPI_ANY_SOURCE, 
 			  msgtag, ICON_comm_active, lrequests[n] );
@@ -260,9 +272,9 @@ void yac_search ( ) {
 
     source_rank = -999;
 
-    for ( i = 0, i < ICON_global_size, i++ ) {
+    for ( i = 0; i < ICON_global_size; i++ ) {
 
-      if ( all_extents[i,2] == get_my_model_no() ) cycle;
+      if ( all_extents[i,2] == component->global_comp_id ) cycle;
 
       idx_range[0] = MAX(all_extents[i,0],grid_extent[0]);
       idx_range[1] = MIN(all_extents[i,1],grid_extent[1]);
@@ -272,14 +284,14 @@ void yac_search ( ) {
 	n           = n + 1;
 	source_rank = i - 1;
 
-	if ( l_debug )
+	if ( l_debug == 1 )
 	  printf ("Global rank %i : found match with global rank %i \n", ICON_global_rank, source_rank);
 
 	/* ----------------------------------------------------------
 	   silly search to determine start and end dimensions
 	   ---------------------------------------------------------- */
 
-	for ( ii = 0, ii < len, i++ ) {
+	for ( ii = 0; ii < len; i++ ) {
 	  if ( grid_global_index[ii] < idx_range[0] ) cycle;
 	    if ( grid_global_index[ii] >= idx_range[0] ) {
 	      idx_range[1] = ii;
@@ -287,8 +299,8 @@ void yac_search ( ) {
 	    }
 	}
 
-	for ( ii = idx_range[0], ii < len, i++ ) {
-	  if ( grid_global_index[ii] > idx_range[0] ) break;
+	for ( ii = idx_range[0]; ii < len; i++ ) {
+	  if ( grid_global_index[ii] > idx_range[1] ) break;
 	}
 
 	if ( ii == len ) {
@@ -334,7 +346,7 @@ void yac_search ( ) {
      Receive lists of common index ranges from target processes
      ------------------------------------------------------------------- */
 
-  for ( n = 0, n < n_answers2recv , n++ ) {
+  for ( n = 0; n < n_answers2recv; n++ ) {
 
     /* ----------------------------------------------------------------
        1st) wait for header message 1 from target
@@ -362,8 +374,8 @@ void yac_search ( ) {
       ierr = MPI_Recv ( tptr->target_list, tptr->target_list_len, MPI_INTEGER,
 			tptr->target_rank, msgtag, ICON_comm_active, rstatus );
 
-      if ( l_debug .AND. debug_level > 1 ) {
-	for ( i = 1,  i < tptr->target_list_len+1, i++ ) {
+      if ( l_debug == 1 && debug_level > 1 ) {
+	for ( i = 0; i < tptr->target_list_len; i++ ) {
 	  printf ("Received target list %i %i", i, tptr->target_list[i]);
 	}
       }
@@ -372,17 +384,15 @@ void yac_search ( ) {
 	 <<< Beginn ASSERTION
 	 ==================== */
 
-      for ( i = 0, i < len, i++ ) {
-	if ( i < idx_range[1] ) {
-	  if ( grid_global_index[i] > grid_global_index[i+1] ) {
-	    printf ("ERROR: Currently ascending order of src list indices is assumed.\n");
-	    printf (" %i %i %i \n ", i, grid_global_index[i], grid_global_index[i+1]);
-	    ierr = MPI_Abort ( ICON_comm, 1);
-	  }
+      for ( i = 0; i < idx_range[1]; i++ ) {
+	if ( grid_global_index[i] > grid_global_index[i+1] ) {
+	  printf ("ERROR: Currently ascending order of src list indices is assumed.\n");
+	  printf (" %i %i %i \n ", i, grid_global_index[i], grid_global_index[i+1]);
+	  ierr = MPI_Abort ( ICON_comm, 1);
 	}
       }
 
-      for ( i = 0, i < tptr->target_list_len, i++ ) {
+      for ( i = 0; i < tptr->target_list_len; i++ ) {
 	if ( tptr->target_list[i] > tptr->target_list[i+1] ) {
 	  printf ("ERROR: Currently ascending order of src list indices is assumed.\n");
 	  printf (" %i %i %i \n ", i, tptr->target_list[i], tptr->target_list[i+1]);
@@ -400,22 +410,21 @@ void yac_search ( ) {
 
       i = 0;
 
-      while ( ( grid_global_index[i] < tptr->target_list[0] ) && ( i < len ) ) i = i + 1;
+      while ( ( grid_global_index[i] < tptr->target_list[0] ) && ( i < len-1 ) ) i = i + 1;
 
       ii           = 0;
       idx_range[0] = i;
       idx_range[1] = len;
 
-      if ( l_debug ) 
+      if ( l_debug == 1 ) 
 	printf ("Index range : %i %i\n", idx_range[1], idx_range[2] );
 
       source_list_len = incr;
 
-      malloc ( srcbuffer, incr * sizeof(srcbuffer[0]) );
-      malloc ( tgtbuffer, incr * sizeof(srcbuffer[0]) );
+      malloc ( srcbuffer, source_list_len * sizeof(srcbuffer[0]) );
+      malloc ( tgtbuffer, source_list_len * sizeof(srcbuffer[0]) );
 
       j = 0;
-
 
       /* ---------------------------------------------
 	 Try to find the locations of each 
@@ -425,7 +434,7 @@ void yac_search ( ) {
       location ( tptr->target_list, tptr->target_list_len, 
 		 grid_global_index, len, position, found );
 
-      for ( i = idx_range[0], i < idx_range[1]+1, i++ ) {
+      for ( i = idx_range[0]; i < idx_range[1]+1; i++ ) {
 
 	if ( found[i] == 1 ) {
 
@@ -434,16 +443,19 @@ void yac_search ( ) {
 	     --------------------------------- */
 
 	  if ( j + 1 > source_list_len ) {
-	    srcbuffer = realloc ( srcbuffer, pointer_inc * sizeof(srcbuffer[0]) );
-	    tgtbuffer = realloc ( tgtbuffer, pointer_inc * sizeof(tgtbuffer[0]) );
+
+	    source_list_len = source_list_len + incr;
+
+	    srcbuffer = realloc ( srcbuffer, source_list_len * sizeof(srcbuffer[0]) );
+	    tgtbuffer = realloc ( tgtbuffer, source_list_len * sizeof(tgtbuffer[0]) );
 	  }
 
 	  j = j + 1;
 	  srcbuffer[j] = i;
 	  tgtbuffer[j] = position[i];
 
-	  if ( l_debug .AND. debug_level > 1 )
-	    printf (" %i %i <-> %i %i %i \n", i, grid_global_index[i], j, tgtbuffer[j],  tptr->target_list_len);
+	  if ( l_debug == 1 && debug_level > 1 )
+	    printf (" %i %i <-> %i %i %i \n", i, grid_global_index[i], j, tgtbuffer[j], tptr->target_list_len);
 	}
 
       } // i = idx_range[1], idx_range[2]
@@ -454,17 +466,17 @@ void yac_search ( ) {
 
       source_list_len = j;
 
-    }
+    } // tptr%target_list_len > 0
 
     malloc ( source_locs[index]->source_list, source_list_len * sizeof(source_locs[index]->source_list[0]) );
     malloc ( source_locs[index]->target_list, source_list_len * sizeof[source_locs[index]->target_list[0]) );
 
-    source_locs[index]->target_rank      = tptr->target_rank;
-    source_locs[index]->source_list_len  = source_list_len;
+    source_locs[index]->target_rank     = tptr->target_rank;
+    source_locs[index]->source_list_len = source_list_len;
 
     /* Convert back to unsorted order */
 
-    for ( i = 0, i < source_list_len + 1, i++ ) {
+    for ( i = 0; i < source_list_len + 1; i++ ) {
       source_locs[index]->source_list[i] = grid_global_position[idx[srcbuffer[i]));
       source_locs[index]->target_list[i] = tgtbuffer[i];
     }
@@ -492,7 +504,7 @@ void yac_search ( ) {
     ierr = psmile_bsend ( msg_to_tgt, msg_len, &
 			  MPI_INTEGER, tptr->target_rank, msgtag, ICON_comm_active ); 
 
-    if ( l_debug .AND. debug_level > 1 )
+    if ( l_debug == 1 && debug_level > 1 )
       printf ("Sending back %i to %i with tag %i", msg_len, tptr->target_rank, msgtag);
 
     /* ----------------------------------------------------------------
@@ -505,7 +517,7 @@ void yac_search ( ) {
 			    MPI_INTEGER, tptr->target_rank, msgtag, ICON_comm_active ); 
     }
 
-  }
+  } // ( n = 0; n < n_answers2recv; n++ )
 
   /* -------------------------------------------------------------------
      Post receive of header messgage from source
@@ -513,18 +525,18 @@ void yac_search ( ) {
 
   msgtag = initag + 2 * ICON_global_size + 1;
 
-  for ( n = 0, n < n_answers2recv , n++ ) {
+  for ( n = 0; n < n_answers2recv; n++ ) {
 
     ierr = MPI_Irecv ( msg_fm_src[n][0], msg_len, MPI_INTEGER,
 		       MPI_ANY_SOURCE, msgtag, ICON_comm_active, lrequests[n] );
 
-    if ( l_debug )
+    if ( l_debug == 1 )
       printf ("Posting receive %i request %i \n", msg_len, lrequests[n]);
   }
 
   ii = 0;
 
-  for ( n = 0, n < n_answers2recv , n++ ) {
+  for ( n = 0; n < n_answers2recv; n++ ) {
 
     /* ----------------------------------------------------------------
        Wait for header messages from source
@@ -545,7 +557,7 @@ void yac_search ( ) {
       tptr->offset          = msg_fm_src[index][1];
       tptr->source_rank     = wstatus[MPI_SOURCE];
 
-      if ( l_debug ) 
+      if ( l_debug == 1 ) 
 	printf ("Received %i request %i from %i \n", msg_len, lrequests[index], wstatus[MPI_SOURCE]);
 
       malloc ( tptr->source_list, tptr->source_list_len * sizeof(tptr->source_list) );
@@ -557,11 +569,11 @@ void yac_search ( ) {
 
       /* Add offset on the target side and convert back to original ordering */
 
-      for ( i = 0, i < tptr->source_list_len, i++ ) {
+      for ( i = 0; i < tptr->source_list_len; i++ ) {
 	tptr->source_list[i] = idx[tgtbuffer[i]+tptr->offset-1];
       }
 
-      if ( l_debug )
+      if ( l_debug == 1 )
 	printf ("Offset added: %i \n", tptr->offset - 1 );
 
       free (tgtbuffer);
@@ -594,5 +606,3 @@ void yac_search ( ) {
   free ( found );
 
 #endif
-}
-
