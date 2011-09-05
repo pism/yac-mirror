@@ -6,7 +6,7 @@ int main (void) {
 
    unsigned const axis_length = 511;
    unsigned const data_length = 8;
-   unsigned const test_length = 1000000;
+   unsigned const test_length = 100;
    unsigned const nbr_tests   = 10;
 
    double axis_data[axis_length];
@@ -78,6 +78,47 @@ int main (void) {
 
    for (i = 0; i < nbr_tests; ++i) {
      bisection_search(test_data, test_length, axis_data, axis_length, position, found);
+   }
+
+   int axis_data_int[axis_length];
+   int search_data_int[data_length];
+   int test_data_int[test_length];
+
+   // generate the axis data
+   for (i = 0; i < axis_length; ++i) {
+      axis_data_int[i] = axis_length - i;
+   }
+   // generate the test data
+   for (i=0; i < data_length;  ++i) {
+     search_data_int[i] = i * 100;
+   }
+
+   puts ("------- integer location -------");
+   puts ("------ ascending axis data -----");
+
+   location (search_data_int, data_length, axis_data_int, axis_length, position, found);
+
+   for (i = 0; i < data_length; ++i) {
+      if (found[i])
+         printf("%i on location %3d : %i  %c\n", search_data_int[i], position[i], axis_data_int[position[i]], found[i]?'T':'F');
+      else
+         printf("%i                       F\n", search_data_int[i]);
+   }
+
+   puts ("----- descending axis data -----");
+
+   // generate the axis data
+   for (i = 0; i < axis_length; ++i) {
+      axis_data_int[i] = i;
+   }
+
+   location (search_data_int, data_length, axis_data_int, axis_length, position, found);
+
+   for (i = 0; i < data_length; ++i) {
+      if (found[i])
+         printf("%i on location %3d : %i  %c\n", search_data_int[i], position[i], axis_data_int[position[i]], found[i]?'T':'F');
+      else
+         printf("%i                       F\n", search_data_int[i]);
    }
 
    return (EXIT_SUCCESS);

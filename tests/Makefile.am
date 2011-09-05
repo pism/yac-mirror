@@ -1,5 +1,6 @@
 noinst_PROGRAMS =							\
 	test_bsend.x							\
+	test_bisection.x                                                \
 	test_cell_search.x						\
 	test_def_elements.x						\
 	test_def_grid.x							\
@@ -22,6 +23,8 @@ noinst_PROGRAMS =							\
 	test_quicksort.x
 
 test_bsend_x_SOURCES = test_bsend.c
+
+test_bisection_x_SOURCES = test_bisection.c
 
 test_interpolation_x_SOURCES = test_interpolation.c
 

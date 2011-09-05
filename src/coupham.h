@@ -12,6 +12,14 @@ void bisection_search (double const * data, unsigned data_length,
                        double const * axis_data, unsigned axis_length,
                        int * position, int * found);
 
+void bisection_search_int (int const * data, unsigned data_length,
+			   int const * axis_data, unsigned axis_length,
+			   int * position, int * found);
+
+void location (int const * data, unsigned data_length,
+	       int const * axis_data, unsigned axis_length,
+	       int * position, int * found);
+
 int check_overlap (int n_corners_src, struct line * const src, 
                    int n_corners_tgt, struct line * const tgt);
 
