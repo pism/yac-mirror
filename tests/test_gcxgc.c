@@ -33,7 +33,7 @@ void test_results(struct point p,     struct point q,     int ret_val,
    unsigned num_matching_points;
    unsigned const mask_p = 1 + 4;
    unsigned const mask_q = 2 + 8;
-   unsigned const shift_p_to_q = 1, shift_q_to_p = -1;
+   unsigned const shift_p_to_q = 1, shift_q_to_p = 1;
 
    if (ref_ret_value == -1) {
 
@@ -55,7 +55,7 @@ void test_results(struct point p,     struct point q,     int ret_val,
    if (test_points(q, ref_p)) {
 
       ++num_matching_points;
-      if ((ret_val & mask_q) << shift_q_to_p != (ref_ret_value & mask_p)) {
+      if ((ret_val & mask_q) >> shift_q_to_p != (ref_ret_value & mask_p)) {
          fputs("error in ret_val (b)\n",stderr);
       }
    }
