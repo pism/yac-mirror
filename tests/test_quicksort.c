@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "utils.h"
 
+#include "utils.h"
 #include "tests.h"
 
 #define LEN 128
@@ -29,7 +30,7 @@ int main (void) {
    }
 #endif
 
-   quicksort_index ( &a, len, &idx );
+   quicksort_index ( a, len, idx );
 
    for (i = 0; i < len; ++i) {
 

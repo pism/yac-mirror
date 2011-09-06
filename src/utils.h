@@ -89,4 +89,6 @@ if (!(c)) {\
    abort();\
 }
 
+void quicksort_index ( int * a, int n, int * idx);
+
 #endif // UTILS_H
