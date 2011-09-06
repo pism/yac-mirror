@@ -43,7 +43,7 @@ int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
    Macros
    ======================================================================= */
 
-#define MAX(a,b) (a) > (b) ? (a) : (b)
+#define MAX(a,b) ((a) > (b) ? (a) : (b))
 
 #define ASSERT(c) \
 if (!(c)) {\
