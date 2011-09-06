@@ -5,15 +5,15 @@
 
 void bisection_search (double const * data, unsigned data_length,
                        double const * axis_data, unsigned axis_length,
-                       int * position, int * found);
+                       int * position, int * found, double period);
 
 void bisection_search_int (int const * data, unsigned data_length,
-			   int const * axis_data, unsigned axis_length,
-			   int * position, int * found);
+                           int const * axis_data, unsigned axis_length,
+                           int * position, int * found);
 
 void location (int const * data, unsigned data_length,
-	       int const * axis_data, unsigned axis_length,
-	       int * position, int * found);
+               int const * axis_data, unsigned axis_length,
+               int * position, int * found);
 
 unsigned search_init (struct grid * grid_data);
 

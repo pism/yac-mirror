@@ -4,7 +4,8 @@
 
 void bisection_search (double const * data, unsigned data_length, 
                        double const * axis_data, unsigned axis_length, 
-                       int * restrict position, int * restrict found) {
+                       int * restrict position, int * restrict found,
+                       double period) {
 
    int upper, lower, middle;
    int i;
@@ -28,6 +29,12 @@ void bisection_search (double const * data, unsigned data_length,
       lower = -1, upper = axis_length;
 
       curr_item = data[i];
+
+      if (period > 0) {
+
+         while (curr_item < lower_bound) curr_item += period;
+         while (curr_item > upper_bound) curr_item -= period;
+      }
 
       /*---------------------------------------------------------------------
        * test upper and lower bounds

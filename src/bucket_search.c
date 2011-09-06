@@ -85,12 +85,12 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
    bisection_search(grid_data.cell_corners_x, num_x_coords, 
             search_structures[search_id].bucket_grid.cell_corners_x, 
             search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[0]+1, 
-            position_x, found_x);
+            position_x, found_x, 360.0);
 
    bisection_search(grid_data.cell_corners_y, num_y_coords, 
             search_structures[search_id].bucket_grid.cell_corners_y, 
             search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[1]+1, 
-            position_y, found_y);
+            position_y, found_y, 0);
 
    //----------------------------------------------
    // generate inital cell->bucket dependency list
@@ -116,8 +116,11 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
       curr_cell_x_corner = get_cell_x_coords(grid_data, i)[0];
       curr_cell_y_corner = get_cell_y_coords(grid_data, i)[0];
 
-      //TODO: introduce proper error handling
-      if (!found_x[curr_cell_x_corner] || !found_y[curr_cell_y_corner]) return;
+      if (!found_x[curr_cell_x_corner] || !found_y[curr_cell_y_corner]) {
+
+         //TODO: introduce proper error handling
+         exit(EXIT_FAILURE);
+      }
 
       cell_to_bucket_dependencies[i] = (unsigned)position_x[curr_cell_x_corner] +
          (unsigned)position_y[curr_cell_y_corner] *
@@ -134,6 +137,7 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
    // generate cell->bucket dependency list
    //----------------------------------------------
 
+   // TODO: take cyclic behaviour into account
    init_dep_list(cell_to_bucket);
    find_overlapping_cells (grid_data, search_structures[search_id].bucket_grid,
                            *(struct const_dep_list*)&initial_cell_to_bucket, 
@@ -321,12 +325,12 @@ void do_point_search_c (struct grid const grid_data, unsigned const search_id,
    bisection_search(grid_data.cell_corners_x, num_x_coords, 
             search_structures[search_id].bucket_grid.cell_corners_x, 
             search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[0]+1, 
-            position_x, found_x);
+            position_x, found_x, 360.0);
 
    bisection_search(grid_data.cell_corners_y, num_y_coords, 
             search_structures[search_id].bucket_grid.cell_corners_y, 
             search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[1]+1, 
-            position_y, found_y);
+            position_y, found_y, 0);
 
    //----------------------------------------------------------
    // use inital cell-to-bucket-results to find the find the

@@ -53,7 +53,7 @@ int main (void) {
       unsigned search_id;
       struct dep_list deps;
 
-      search_id = search_init(big_grid_a);
+      search_id = search_init(&big_grid_a);
 
       do_point_search_p(big_grid_b, search_id, &deps);
    }

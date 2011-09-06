@@ -39,7 +39,8 @@ int main (void) {
       axis_data[i] = (double)i;
    }
 
-   bisection_search(search_data, data_length, axis_data, axis_length, position, found);
+   bisection_search(search_data, data_length, axis_data, axis_length, position,
+                    found, 0);
 
 #ifdef VERBOSE
    for (i = 0; i < data_length; ++i) {
@@ -58,7 +59,8 @@ int main (void) {
       axis_data[i] = (double)(axis_length-1-i);
    }
 
-   bisection_search(search_data, data_length, axis_data, axis_length, position, found);
+   bisection_search(search_data, data_length, axis_data, axis_length, position,
+                    found, 0);
 
 #ifdef VERBOSE
    for (i = 0; i < data_length; ++i) {
@@ -83,7 +85,8 @@ int main (void) {
    }
 
    for (i = 0; i < nbr_tests; ++i) {
-     bisection_search(test_data, test_length, axis_data, axis_length, position, found);
+      (test_data, test_length, axis_data, axis_length, position,
+                      found, 0);
    }
 
    int axis_data_int[axis_length];
