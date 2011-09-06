@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "utils.h"
+
 #ifdef TEMPLATE
 #include "yacpar.h"
 #endif

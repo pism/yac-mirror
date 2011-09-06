@@ -66,4 +66,6 @@ void *   unique_id_to_pointer(unsigned id);
 
 unsigned int hash(const char *str);
 
+void quicksort_index ( int * a, int n, int * idx);
+
 #endif // UTILS_H
