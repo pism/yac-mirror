@@ -50,6 +50,8 @@ void free_dep_list(struct dep_list * list);
 unsigned pointer_to_unique_id(void * pointer);
 void *   unique_id_to_pointer(unsigned id);
 
+void quicksort_index ( int * a, int n, int * idx);
+
 /* --------------------------------------------------------------------
 
    Hash function
@@ -65,5 +67,26 @@ void *   unique_id_to_pointer(unsigned id);
    --------------------------------------------------------------------- */
 
 unsigned int hash(const char *str);
+
+/* =======================================================================
+   Macros
+   ======================================================================= */
+
+#define MAX(a,b) ((a) > (b) ? (a) : (b))
+
+#define MIN(a,b) ((a) < (b) ? (a) : (b))
+
+#define ASSERT(c) \
+if (!(c)) {\
+   fprintf(stderr, "### Assertion violation: %s in %s:%d\n",\
+           #c, __FILE__, __LINE__);\
+   abort ();\
+}
+
+#define ASSERT2(c, a, b) \
+if (!(c)) {\
+   fprintf(stderr, "### Assertion violation: %s (%s = %d, %s = %d) in %s:%d\n", #c, #a, a, #b, b, __FILE__, __LINE__);\
+   abort();\
+}
 
 #endif // UTILS_H

@@ -1,9 +1,7 @@
 #include <stdio.h>
 #include "coupham.h"
 #include "math.h"
-
-#define MIN(X,Y) ((X) < (Y) ? (X) : (Y))
-#define MAX(X,Y) ((X) < (Y) ? (Y) : (X))
+#include "utils.h"
 
 void shift_into_common_range(double ref_point, struct line * const tgt, 
                              struct line * shifted_tgt, int n_corners);
