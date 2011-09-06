@@ -14,6 +14,7 @@
   int MPI_is_finalized;
 
 #ifdef __with_MPI
+
   MPI_Comm global_comm;
 
   int err_len;
@@ -21,7 +22,7 @@
   char err_string[MPI_MAX_ERROR_STRING];
 
 /* =======================================================================
-   Interfaces
+   Interfaces __with_MPI
    ======================================================================= */
 
 /* -----------------------------------------------------------------------
@@ -36,6 +37,14 @@ MPI_Comm split ( unsigned int global_comp_id );
 
 int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
                 int dest, int tag, MPI_Comm comm );
+
+#else
+
+/* =======================================================================
+   Interfaces __without_MPI
+   ======================================================================= */
+
+int split ( unsigned int global_comp_id );
 
 #endif /* __with_MPI */
 

@@ -49,6 +49,10 @@ struct grid {
    unsigned num_masks;
    int ** masks;
 
+   // connectivity
+   int * glob_index_rank;
+   int * grid_glob_index;
+
    // grid data depending on grid type
    union {
       struct unstruct_grid unstruct;

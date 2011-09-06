@@ -15,8 +15,10 @@ struct component {
   struct grid ** grids;
 #ifdef __with_MPI
   MPI_Comm communicator;
+  MPI_Comm active_communicator;
 #else
   int communicator;
+  int active_communicator;
 #endif
 
 };

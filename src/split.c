@@ -2,14 +2,14 @@
 #include <stdlib.h>
 #include "yacpar.h"
 
+#ifdef __with_MPI
+
 MPI_Comm split ( unsigned int global_comp_id ) {
 
   int ierr;
   int myid;
   int key;
   int color;
-
-#ifdef __with_MPI
 
   MPI_Comm comm;
   MPI_Comm newcomm;
@@ -27,6 +27,10 @@ MPI_Comm split ( unsigned int global_comp_id ) {
   ierr = MPI_Comm_split(comm, color, key, &newcomm);
 
 #else
+
+int split ( unsigned int global_comp_id ) {
+
+  int newcomm = 0;
 
 #endif
 
