@@ -52,7 +52,7 @@ int split ( unsigned int global_comp_id );
    Macros
    ======================================================================= */
 
-#define MAX(a,b) (a) > (b) ? (a) : (b)
+#define MAX(a,b) ((a) > (b) ? (a) : (b))
 
 #define ASSERT(c) \
 if (!(c)) {\
