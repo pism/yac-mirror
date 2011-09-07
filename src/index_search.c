@@ -85,7 +85,7 @@ void index_search ( int source_comp_id, int source_grid_id ) {
   int * srcbuffer;            // temporary buffer
   int * tgtbuffer;            // temporary buffer
 
-  int nbr_local_points;       // Marker to distinguish internal from halo points
+  int nbr_local_indices;      // Marker to distinguish internal from halo points
 
   /* Return code for error handling */
 
@@ -137,22 +137,22 @@ void index_search ( int source_comp_id, int source_grid_id ) {
      reordering of the results.
   */
 
-  nbr_local_points = 0;
+  nbr_local_indices = 0;
 
-  size = sizeof(grid->glob_index_rank)/sizeof(grid->glob_index_rank[0]);
+  size = nbr_indices
 
-  if ( size > 0 ) {
+  if ( grid->glob_index_rank != NULL ) {
     for ( i = 0; i < size; i++ ) {
-      if ( grid->glob_index_rank[i] == local_rank ) nbr_local_points = nbr_local_points + 1;
+      if ( grid->glob_index_rank[i] == local_rank ) nbr_local_indices = nbr_local_indices + 1;
     }
   }
    
   /* Subsampling of internal points (w/o halo) */
 
-  if ( nbr_local_points > 0 ) {
+  if ( nbr_local_indices > 0 ) {
 
-    grid_global_index    = malloc ( nbr_local_points * sizeof(grid_global_index[0])    );
-    grid_global_position = malloc ( nbr_local_points * sizeof(grid_global_position[0]) );
+    grid_global_index    = malloc ( nbr_local_indices * sizeof(grid_global_index[0])    );
+    grid_global_position = malloc ( nbr_local_indices * sizeof(grid_global_position[0]) );
 
     ii = 0;
 

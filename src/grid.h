@@ -47,6 +47,7 @@ struct grid {
    double * cell_corners_x, * cell_corners_y;
 
    // connectivity
+   int nbr_indices;
    int * glob_index_rank;
    int * grid_glob_index;
 

@@ -58,6 +58,9 @@ void init_undef_grid(struct grid * grid) {
    grid->cell_corners_x = NULL;
    grid->cell_corners_y = NULL;
 
+   grid->glob_index_rank = NULL;
+   grid->grid_glob_index = NULL;
+
    init_grid(grid);
 }
 
@@ -67,6 +70,9 @@ void init_reg2d_grid(struct grid * grid, double * coordinates_x,
 
    grid->cell_corners_x = coordinates_x;
    grid->cell_corners_y = coordinates_y;
+
+   grid->glob_index_rank = NULL;
+   grid->grid_glob_index = NULL;
 
    grid->type = REG2D;
    grid->status = DECLARED;
@@ -85,6 +91,9 @@ void init_unstruct_grid(struct grid * grid, double * coordinates_x,
 
    grid->cell_corners_x = coordinates_x;
    grid->cell_corners_y = coordinates_y;
+
+   grid->glob_index_rank = NULL;
+   grid->grid_glob_index = NULL;
 
    grid->type = UNSTRUCT;
    grid->status = DECLARED;
