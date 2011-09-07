@@ -3,6 +3,9 @@
 #include "utils.h"
 #include "tests.h"
 
+#include "utils.h"
+#include "tests.h"
+
 #define LEN 128
 
 int main (void) {
