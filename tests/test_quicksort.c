@@ -1,19 +1,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "utils.h"
-
-#include "utils.h"
-#include "tests.h"
-
-#include "utils.h"
-#include "tests.h"
-
-#include "utils.h"
 #include "tests.h"
 
 #define LEN 128
-
-unsigned err_count = 0;
 
 int main (void) {
 
