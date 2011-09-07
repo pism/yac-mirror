@@ -10,19 +10,15 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
   struct target {
     int source_rank;
-    int target_rank;
     int source_list_len;
-    int target_list_len;
-    int offset;
     int *source_list;
-    int *target_list;
+    int offset;
   };
 
   struct source {
     int target_rank;
     int source_list_len;
     int * source_list;
-    int * target_list;
   };
 
   struct source * source_locs;
@@ -32,40 +28,28 @@ void index_search ( int source_comp_id, int source_grid_id ) {
   struct component * comp;
   struct grid * grid;
 
-  int l_debug = 1;
+  int l_debug     = 1;
   int debug_level = 2;
-
-  int incr    = 256;
-  int msg_len = 3;
-  int initag  = 1000;
 
   int nbr_active_grids = 1;
   int nbr_active_comps = 1;
 
-  MPI_Status *rstatus;
-  MPI_Status *wstatus;
+  int i, j, ii, n; // loop indices and counter
 
-  static MPI_Request *lrequests = NULL;
-
-  int i;
-  int j, ii, n;
+  int incr = 256;
 
   int source_list_len;
-  int size;
+  int target_list_len;
 
   int source_rank;
-  int msgtag;
+  int target_rank;
+  int *target_list;
+
+  int size;
+  int offset;
 
   int comp_id;
   int grid_id;
-
-  int grid_extent[msg_len];
-  int msg_to_src [msg_len];
-  int msg_to_tgt [msg_len];
-
-  int color;
-  int key;
-  int index;
 
   int idx_range[2];
 
@@ -87,12 +71,29 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
   int nbr_local_indices;      // Marker to distinguish internal from halo points
 
-  /* Return code for error handling */
+  /* MPI stuff */
 
-  char * err_string;
-  int len;
+  MPI_Status *rstatus;
+  MPI_Status *wstatus;
+
+  static MPI_Request *lrequests = NULL;
+
+  int initag  = 1000;
+  int msg_len = 3;
+
+  int grid_extent[msg_len];
+  int msg_to_src [msg_len];
+  int msg_to_tgt [msg_len];
+
+  int color;
+  int key;
+  int msgtag;
+
+  int index;
+
   int ierr;
-  int ierror;
+  int err_string_len;
+  char *err_string;
 
   /* -------------------------------------------------------------------
      Assertion
@@ -112,13 +113,16 @@ void index_search ( int source_comp_id, int source_grid_id ) {
   key   = 1;
   color = 0;
 
+  err_string = (char *) malloc(MPI_MAX_ERROR_STRING * sizeof(char));
+
   if ( nbr_active_comps > 0 && nbr_active_grids > 0 ) color = 1;
 
   ierr = MPI_Comm_split ( comm, color, key, comm_active );
 
+  MPI_Error_string(ierr, err_string, &err_string_len);
+
   if ( ierr /= MPI_SUCCESS )
     printf (  "Error on rank %i %s \n", global_rank, err_string);
-
 
   grid = unique_id_to_pointer(source_grid_id);
   comp = unique_id_to_pointer(source_comp_id);
@@ -139,7 +143,7 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
   nbr_local_indices = 0;
 
-  size = nbr_indices
+  size = grid->nbr_indices;
 
   if ( grid->glob_index_rank != NULL ) {
     for ( i = 0; i < size; i++ ) {
@@ -160,7 +164,7 @@ void index_search ( int source_comp_id, int source_grid_id ) {
       if ( grid->glob_index_rank[i] == local_rank ) {
 	grid_global_index[ii]    = grid->grid_glob_index[i];
 	grid_global_position[ii] = i;
-	ii = ii + 1;
+	ii++;
       }
     }
 
@@ -173,15 +177,16 @@ void index_search ( int source_comp_id, int source_grid_id ) {
     grid_global_position = malloc ( size * sizeof(grid_global_position[0]) );
 
     grid_global_index = grid->grid_glob_index;
+
+    nbr_local_indices = size;
   }
 
   idx      = malloc ( size * sizeof(idx[0])      );
   position = malloc ( size * sizeof(position[0]) );
   found    = malloc ( size * sizeof(position[0]) );
 
-  for ( i = 0; i < size; i++ ) {
-    idx[i] = i;
-  }
+  i = 0;
+  while ( i < size ) idx[i] = i++;
 
   quicksort_index (grid_global_index, size, idx);
     
@@ -222,14 +227,9 @@ void index_search ( int source_comp_id, int source_grid_id ) {
   /* -------------------------------------------------------------------
      Possibly it is wiser to store only target extents on the source
      processes rather that having source extents in all_extents as well.
-     -------------------------------------------------------------------
-     Allocate memory to store extents on all processes
-     -------------------------------------------------------------------  */
+     ------------------------------------------------------------------- */
 
   all_extents = malloc ( msg_len * global_size * sizeof(all_extents[0]) );
-
-  /* Collect all extents
-     ------------------- */
 
   ierr = MPI_Allgather ( grid_extent, msg_len, MPI_Integer,
 			 all_extents, msg_len, MPI_Integer, comm_active );
@@ -258,27 +258,18 @@ void index_search ( int source_comp_id, int source_grid_id ) {
     idx_range[0] = MAX(all_extents[i*global_size+0],grid_extent[0]);
     idx_range[1] = MIN(all_extents[i*global_size+1],grid_extent[1]);
 
-    if ( idx_range[0] <= idx_range[1] ) n_answers2recv =  n_answers2recv + 1;
+    if ( idx_range[0] <= idx_range[1] ) n_answers2recv++;
   }
 
   if ( l_debug == 1 ) {
     printf ("Global rank %i :  n_answers2recv %i \n", global_rank, n_answers2recv);
   }
 
+  /* ===================================================================
+     From here onwards we can distinguish between source and target tasks
+     =================================================================== */
+
   if ( n_answers2recv > 0 ) {
-
-    source_locs = malloc ( n_answers2recv * sizeof(source_locs[0]) );
-    target_locs = malloc ( n_answers2recv * sizeof(target_locs[0]) );
-
-    /* ----------------------------------
-       Initialise values
-       ---------------------------------- */
-
-    for ( n = 0; n < n_answers2recv; n++ ) {
-      target_locs[n].source_rank     = -999;
-      target_locs[n].source_list_len = 0;
-      target_locs[n].offset          = 0;
-    }
 
     lrequests  = malloc ( n_answers2recv * sizeof(lrequests[0]) );
     msg_fm_tgt = malloc ( msg_len * n_answers2recv * sizeof(msg_fm_tgt[0]) );
@@ -311,7 +302,7 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
       if ( idx_range[0] <= idx_range[1] ) {
 
-	n           = n + 1;
+	n++;
 	source_rank = i - 1;
 
 	if ( l_debug == 1 )
@@ -374,6 +365,8 @@ void index_search ( int source_comp_id, int source_grid_id ) {
      Source: receive lists of common index ranges from target processes
      ------------------------------------------------------------------- */
 
+  source_locs = malloc ( n_answers2recv * sizeof(source_locs[0]) );
+
   for ( n = 0; n < n_answers2recv; n++ ) {
 
     /* ----------------------------------------------------------------
@@ -382,13 +375,11 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
     ierr = MPI_Waitany ( n_answers2recv, lrequests, index, wstatus );
 
-    target_loc = &target_locs[index];
+    target_list_len = msg_fm_tgt[index*n_answers2recv+0];
+    offset          = msg_fm_tgt[index*n_answers2recv+1];
+    target_rank     = wstatus.MPI_SOURCE;
 
-    target_loc->target_list_len = msg_fm_tgt[index*n_answers2recv+0];
-    target_loc->offset          = msg_fm_tgt[index*n_answers2recv+1];
-    target_loc->target_rank     = wstatus[MPI_SOURCE];
-
-    target_loc->target_list = malloc ( target_loc->target_list_len * sizeof(target_loc->target_list[0]) );
+    target_list = malloc ( target_list_len * sizeof(target_list[0]) );
 
     /* ----------------------------------------------------------------
        2nd) receive data message 1 from target
@@ -396,15 +387,15 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
     source_list_len = 0;
 
-    if ( target_loc->target_list_len > 0 ) {
+    if ( target_list_len > 0 ) {
 
-      msgtag = wstatus[MPI_TAG] + 1;
-      ierr = MPI_Recv ( target_loc->target_list, target_loc->target_list_len, MPI_INTEGER,
-			target_loc->target_rank, msgtag, comm_active, rstatus );
+      msgtag = wstatus.MPI_TAG + 1;
+      ierr = MPI_Recv ( target_list, target_list_len, MPI_INTEGER,
+			target_rank, msgtag, comm_active, rstatus );
 
       if ( l_debug == 1 && debug_level > 1 ) {
-	for ( i = 0; i < target_loc->target_list_len; i++ ) {
-	  printf ("Received target list %i %i", i, target_loc->target_list[i]);
+	for ( i = 0; i < target_list_len; i++ ) {
+	  printf ("Received target list %i %i", i, target_list[i]);
 	}
       }
 
@@ -420,10 +411,10 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 	}
       }
 
-      for ( i = 0; i < target_loc->target_list_len; i++ ) {
-	if ( target_loc->target_list[i] > target_loc->target_list[i+1] ) {
+      for ( i = 0; i < target_list_len; i++ ) {
+	if ( target_list[i] > target_list[i+1] ) {
 	  printf ("ERROR: Currently ascending order of src list indices is assumed.\n");
-	  printf (" %i %i %i \n ", i, target_loc->target_list[i], target_loc->target_list[i+1]);
+	  printf (" %i %i %i \n ", i, target_list[i], target_list[i+1]);
 	  ierr = MPI_Abort ( comm, 1 );
 	}
       }
@@ -433,12 +424,12 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 	 ================== */
 
       /* ----------------------------------------------------------------
-	 Compare target_loc->target_lists with local grid and detect matching indices
+	 Compare ttarget_lists with local grid and detect matching indices
 	 ---------------------------------------------------------------- */
 
       i = 0;
 
-      while ( ( grid_global_index[i] < target_loc->target_list[0] ) && ( i < size-1 ) ) i = i + 1;
+      while ( ( grid_global_index[i] < target_list[0] ) && ( i < size-1 ) ) i++;
 
       ii           = 0;
       idx_range[0] = i;
@@ -450,7 +441,7 @@ void index_search ( int source_comp_id, int source_grid_id ) {
       source_list_len = incr;
 
       srcbuffer = malloc ( source_list_len * sizeof(srcbuffer[0]) );
-      tgtbuffer = malloc ( source_list_len * sizeof(srcbuffer[0]) );
+      tgtbuffer = malloc ( source_list_len * sizeof(tgtbuffer[0]) );
 
       j = 0;
 
@@ -459,8 +450,8 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 	 target_list element in the grid_global_index
 	 --------------------------------------------- */
 
-      location ( target_loc->target_list, target_loc->target_list_len, 
-		 grid_global_index, len, position, found );
+      location ( target_list, target_list_len, 
+		 grid_global_index, nbr_local_indices, position, found );
 
       for ( i = idx_range[0]; i < idx_range[1]+1; i++ ) {
 
@@ -478,12 +469,13 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 	    tgtbuffer = realloc ( tgtbuffer, source_list_len * sizeof(tgtbuffer[0]) );
 	  }
 
-	  j = j + 1;
+	  j++;
+
 	  srcbuffer[j] = i;
 	  tgtbuffer[j] = position[i];
 
 	  if ( l_debug == 1 && debug_level > 1 )
-	    printf (" %i %i <-> %i %i %i \n", i, grid_global_index[i], j, tgtbuffer[j], target_loc->target_list_len);
+	    printf (" %i %i <-> %i %i %i \n", i, grid_global_index[i], j, tgtbuffer[j], target_list_len);
 	}
 
       } // i = idx_range[1], idx_range[2]
@@ -494,56 +486,51 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
       source_list_len = j;
 
-    } // target_loc%target_list_len > 0
+    } // target_list_len > 0
 
-    source_locs[index].source_list = malloc ( source_list_len * sizeof(source_locs[index].source_list[0]) );
-    source_locs[index].target_list = malloc ( source_list_len * sizeof(source_locs[index].target_list[0]) );
-
-    source_locs[index].target_rank     = target_loc->target_rank;
     source_locs[index].source_list_len = source_list_len;
+    source_locs[index].source_list     = malloc ( source_list_len * sizeof(source_locs[index].source_list[0]) );
+
+    source_locs[index].target_rank     = target_rank;
 
     /* Convert back to unsorted order */
 
     for ( i = 0; i < source_list_len + 1; i++ ) {
       source_locs[index].source_list[i] = grid_global_position[idx[srcbuffer[i]]];
-      source_locs[index].target_list[i] = tgtbuffer[i];
     }
-
-    free ( srcbuffer );
-    free ( tgtbuffer );
-
-    /* Deallocate target_list as it is not needed anymore */
-
-    free ( target_loc->target_list );
 
     /* ----------------------------------------------------------------
        Source: send each list back to target
+       ----------------------------------------------------------------
+
+       1st) send header with number of entries
        ---------------------------------------------------------------- */
-    /*
-      1] first send header with number of entries
-      ---------------------------------------------------------------- */
 
     msg_to_tgt[0] = source_list_len;
-    msg_to_tgt[1] = target_loc->offset;
+    msg_to_tgt[1] = offset;
     msg_to_tgt[2] = 999;
 
     msgtag = initag + 2 * global_size + 1;
 
     ierr = psmile_bsend ( msg_to_tgt, msg_len, &
-			  MPI_INTEGER, target_loc->target_rank, msgtag, comm_active ); 
+			  MPI_INTEGER, target_rank, msgtag, comm_active ); 
 
     if ( l_debug == 1 && debug_level > 1 )
-      printf ("Sending back %i to %i with tag %i", msg_len, target_loc->target_rank, msgtag);
+      printf ("Sending back %i to %i with tag %i", msg_len, target_rank, msgtag);
 
     /* ----------------------------------------------------------------
-       2) send indices for which a match was found
+       2nd) send indices for which a match was found
        ---------------------------------------------------------------- */
 
     if ( source_list_len > 0 ) {
       msgtag = initag  + 2 * global_size + 2;
-      ierr = psmile_bsend ( source_locs[index].target_list, source_list_len, &
-			    MPI_INTEGER, target_loc->target_rank, msgtag, comm_active ); 
+      ierr = psmile_bsend ( tgtbuffer, source_list_len, &
+			    MPI_INTEGER, target_rank, msgtag, comm_active ); 
     }
+
+    free ( srcbuffer );
+    free ( tgtbuffer );
+    free ( target_list );
 
   } // ( n = 0; n < n_answers2recv; n++ )
 
@@ -552,7 +539,7 @@ void index_search ( int source_comp_id, int source_grid_id ) {
      ------------------------------------------------------------------ */
 
   /* -------------------------------------------------------------------
-     1st post receive of header messgage from source
+     1st) post receive of header messgage from source
      ------------------------------------------------------------------- */
 
   msgtag = initag + 2 * global_size + 1;
@@ -569,8 +556,16 @@ void index_search ( int source_comp_id, int source_grid_id ) {
   ii = 0;
 
   /* -------------------------------------------------------------------
-     2nd get list if available
+     2nd) get list if available
      ------------------------------------------------------------------- */
+
+  target_locs = malloc ( n_answers2recv * sizeof(target_locs[0]) );
+
+  for ( n = 0; n < n_answers2recv; n++ ) {
+    target_locs[n].source_list_len = 0;
+    target_locs[n].offset          = 0;
+    target_locs[n].source_rank     = -999;
+  }
 
   for ( n = 0; n < n_answers2recv; n++ ) {
 
@@ -583,19 +578,19 @@ void index_search ( int source_comp_id, int source_grid_id ) {
     if ( msg_fm_src[index*n_answers2recv+0] > 0 ) {
 
       target_loc = &target_locs[ii];
-      ii = ii + 1;
+      ii++;
 
       target_loc->source_list_len = msg_fm_src[index*n_answers2recv+0];
       target_loc->offset          = msg_fm_src[index*n_answers2recv+1];
-      target_loc->source_rank     = wstatus[MPI_SOURCE];
+      target_loc->source_rank     = wstatus.MPI_SOURCE;
 
       if ( l_debug == 1 ) 
-	printf ("Received %i request %i from %i \n", msg_len, lrequests[index], wstatus[MPI_SOURCE]);
+	printf ("Received %i request %i from %i \n", msg_len, lrequests[index], wstatus.MPI_SOURCE);
 
-      target_loc->source_list = malloc ( target_loc->source_list_len * sizeof(target_loc->source_list) );
-      tgtbuffer               = malloc ( target_loc->source_list_len * sizeof(tgtbuffer) );
+      target_loc->source_list = malloc ( target_loc->source_list_len * sizeof(target_loc->source_list[0]) );
+      tgtbuffer               = malloc ( target_loc->source_list_len * sizeof(tgtbuffer[0]) );
 
-      msgtag = wstatus[MPI_TAG] + 1;
+      msgtag = wstatus.MPI_TAG + 1;
       ierr =  MPI_Recv ( tgtbuffer, target_loc->source_list_len, MPI_INTEGER,
 			 target_loc->source_rank, msgtag, comm_active, rstatus );
 
@@ -612,12 +607,6 @@ void index_search ( int source_comp_id, int source_grid_id ) {
     }
 
   }
-
-  /* -------------------------------------------------------------------
-     Check whether we need to provide a restart field
-     ------------------------------------------------------------------- */
-
-  // ... to do ...
 
   /* -------------------------------------------------------------------
      Deallocate memory
