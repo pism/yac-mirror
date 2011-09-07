@@ -333,12 +333,10 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 	  if ( grid_global_index[ii] > idx_range[1] ) break;
 	}
 
-	if ( ii == size ) {
+	if ( ii == size )
 	  idx_range[1] = size-1;
-	}
-	else {
+	else
 	  idx_range[1] = ii - 1;
-	}
 
 	/* ----------------------------------------------------------
 	   Target: buffered send of list length to the source process 
