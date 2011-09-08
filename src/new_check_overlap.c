@@ -191,18 +191,30 @@ int get_vertex_of_gc(struct point a, struct point b, struct point * vertex) {
    // great circle distance between a and b
    double dist_a_b;
 
-   // if a and b are identically -> cannot define a great circle
-   if (fabs (a.lat - b.lat) < tol && fabs(get_angle_rad(a.lon, b.lon)) < tol) return 0;
+   // if the gc is a lon circle
+   if (fabs(get_angle_rad(a.lon, b.lon)) < tol) {
+
+      // if a and b are identically -> cannot define a great circle
+      if (fabs (a.lat - b.lat) < tol) return 0;
+      else  {
+
+         vertex->lon = a.lon;
+         vertex->lat = 90.0 * rad;
+
+         return 1;
+      }
+   }
+
    dist_a_b = acos (sin(a.lat) * sin(b.lat) +
                     cos(a.lat) * cos(b.lat) * cos (b.lon - a.lon));
 
    // if dist_a_b >= pi -> an edge this long is not supposed
    if (dist_a_b - tol >= pi) return 0;
    // if both a and b are at a pole -> cannot define a greate circle
-   if (fabs(180.0 - fabs(a.lat) - fabs(b.lat)) < tol) return 0;
+   if (fabs(180.0*rad - fabs(a.lat) - fabs(b.lat)) < tol) return 0;
 
    // if b is not at the north pole
-   if (fabs(90.0 - b.lat) > tol) {
+   if (fabs(90.0*rad - b.lat) > tol) {
    
       // angle between (b->north pole) and (b -> a)
       double alpha;
@@ -323,6 +335,106 @@ int gcxlatc (struct edge edge_a, struct edge edge_b,
    return result;
 }
 
+// compute the intersection points of a circle of longitue (defined by a and b)
+// and a circle of latitude (defined by c and d)
+// if p and q are != NULL they contain the intersection points
+// the return value is : 0 if the intersection points are neither between
+//                         (a and b) or (c and d)
+//                      -1 if an error occured
+//                       1st bit will be set if p is between a and b
+//                       2nd bit will be set if q is between a and b
+//                       3rd bit will be set if p is between c and d
+//                       4th bit will be set if q is between c and d
+int loncxlatc (struct edge edge_a, struct edge edge_b,
+               struct point * p, struct point * q) {
+
+   double lon_a, lat_a[2];
+   double lon_b[2], lat_b;
+
+   unsigned ret_value;
+
+   ret_value = 0;
+
+   lon_a = edge_a.points[0].lon;
+
+   if (edge_a.points[0].lat > edge_a.points[1].lat) {
+
+      lat_a[0] = edge_a.points[1].lat;
+      lat_a[1] = edge_a.points[0].lat;
+   } else {
+      lat_a[0] = edge_a.points[0].lat;
+      lat_a[1] = edge_a.points[1].lat;
+   }
+
+   lat_b = edge_b.points[0].lat;
+
+   if (edge_b.points[0].lon > edge_b.points[1].lon) {
+
+      lon_b[0] = edge_b.points[1].lon;
+      lon_b[1] = edge_b.points[0].lon;
+   } else {
+      lon_b[0] = edge_b.points[0].lon;
+      lon_b[1] = edge_b.points[1].lon;
+   }
+
+   unsigned a_goes_across_pole;
+   unsigned b_is_on_pole;
+
+   a_goes_across_pole = fabs(get_angle_deg(edge_a.points[0].lon,
+                                           edge_a.points[1].lon)) > tol;
+   b_is_on_pole = fabs(90.0 - fabs(lat_b)) < tol;
+
+   if (b_is_on_pole) {
+
+      if (p != NULL) *p = edge_b.points[0];
+      if (q != NULL) *q = edge_b.points[0], q->lon += 180.0;
+
+      if (((a_goes_across_pole) && (fabs(lat_b - lat_a[0]) < 90.0)) || 
+          ((fabs(lat_b - lat_a[0]) < tol) ||
+           (fabs(lat_b - lat_a[1]) < tol))){
+
+         ret_value |= 1 + 2;
+      }
+
+      ret_value |= 4 + 8;
+
+   } else {
+
+      p->lon = lon_a, p->lat = lat_b;
+      q->lon = lon_a + 180, q->lat = lat_b;
+
+      double angle_cd, angle_cp, angle_cq;
+
+      angle_cd = get_angle_deg(lon_b[0], lon_b[1]);
+      angle_cp = get_angle_deg(lon_b[0], lon_a);
+      angle_cq = get_angle_deg(lon_b[0], lon_a + 180.0);
+
+      if (angle_cd > 0) {
+         if (angle_cp < angle_cd && angle_cp > 0) ret_value |= 1 << 2;
+         if (angle_cq < angle_cd && angle_cq > 0) ret_value |= 1 << 3;
+      } else {
+         if (angle_cp > angle_cd && angle_cp < 0) ret_value |= 1 << 2;
+         if (angle_cq > angle_cd && angle_cq < 0) ret_value |= 1 << 3;
+      }
+
+      if (a_goes_across_pole) {
+
+         if (lat_a[0] > 0.0) {
+
+            if (lat_b > lat_a[0]) ret_value |= 1 << 0;
+            if (lat_b > lat_a[1]) ret_value |= 1 << 1;
+
+         } else {
+
+            if (lat_b < lat_a[0]) ret_value |= 1 << 0;
+            if (lat_b < lat_a[1]) ret_value |= 1 << 1;
+         }
+      } else if ((lat_b >= lat_a[0]) && (lat_b <= lat_a[1])) ret_value |= 1 << 0;
+   }
+
+   return ret_value;
+}
+
 static void get_edge(struct grid_cell const cell, unsigned edge_index,
                      struct edge * edge) {
 
@@ -341,8 +453,9 @@ static void get_edge(struct grid_cell const cell, unsigned edge_index,
 static int intersect (struct edge const edge_a, struct edge const edge_b,
                       struct point * intersection) {
 
-   // if both edges are circles of latitude then they to not intersect
-   if (edge_a.edge_type == LAT_CIRCLE && edge_b.edge_type == LAT_CIRCLE)
+   // if both edges are circles of latitude/longitue then they to not intersect
+   if (edge_a.edge_type == LAT_CIRCLE && edge_b.edge_type == LAT_CIRCLE ||
+       edge_a.edge_type == LON_CIRCLE && edge_b.edge_type == LON_CIRCLE)
       return 0;
 
    int switch_edges;
@@ -353,7 +466,11 @@ static int intersect (struct edge const edge_a, struct edge const edge_b,
 
    // if both edges are on great circles
    if (edge_a.edge_type == GREAT_CIRCLE &&
-       edge_b.edge_type == GREAT_CIRCLE) {
+       edge_b.edge_type == GREAT_CIRCLE ||
+       edge_a.edge_type == LON_CIRCLE   &&
+       edge_b.edge_type == GREAT_CIRCLE ||
+       edge_a.edge_type == GREAT_CIRCLE &&
+       edge_b.edge_type == LON_CIRCLE ) {
 
       intersect_func = gcxgc;
 
@@ -369,6 +486,19 @@ static int intersect (struct edge const edge_a, struct edge const edge_b,
 
       switch_edges = 1;
       intersect_func = gcxlatc;
+
+   // if one edge a is on a circle of longitue and edge b on a circle of latitude
+   } else if (edge_a.edge_type == LON_CIRCLE &&
+              edge_b.edge_type == LAT_CIRCLE) {
+
+      intersect_func = loncxlatc;
+
+   // if one edge a is on a circle of latitude and edge b on a circle of longitue
+   } else if (edge_a.edge_type == LAT_CIRCLE &&
+              edge_b.edge_type == LON_CIRCLE ) {
+
+      switch_edges = 1;
+      intersect_func = loncxlatc;
 
    } else {
       // the edge type is unknown....
@@ -446,7 +576,7 @@ static int inside (struct grid_cell const cell_a,
    struct point intersection;
    struct edge cell_edge, point_edge;
 
-   point_edge.edge_type = GREAT_CIRCLE;
+   point_edge.edge_type = LON_CIRCLE;
 
    // compute bounding box of cell a
    cell_bounding_box[0].lon = cell_a.coordinates_x[0];

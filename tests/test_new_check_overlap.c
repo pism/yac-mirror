@@ -133,5 +133,34 @@ int main (void) {
       if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 4\n")
    }
 
+   { // checks a simple problem
+      struct grid_cell A, B;
+      double A_x [] = {0, 1, 1, 0};
+      double A_y [] = {0, 0, 1, 1};
+      double B_x [] = {0.5, 1.5, 1.5, 0.5};
+      double B_y [] = {0.5, 0.5, 1.5, 1.5};
+
+      enum edge_type edge_type[4] = {LAT_CIRCLE, GREAT_CIRCLE,
+                                     LAT_CIRCLE, GREAT_CIRCLE};
+
+      A.coordinates_x = A_x;
+      A.coordinates_y = A_y;
+      A.num_corners = 4;
+      A.edge_type = edge_type;
+      B.coordinates_x = B_x;
+      B.coordinates_y = B_y;
+      B.num_corners = 4;
+      B.edge_type = edge_type;
+
+      if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 5\n")
+      if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 5\n")
+      if (!new_check_overlap_cells(A,B)) PUT_ERR("error in new_check_overlap_cells(A,B) 5\n")
+      if (!new_check_overlap_cells(B,A)) PUT_ERR("error in new_check_overlap_cells(B,A) 5\n")
+      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 5\n")
+      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 5\n")
+      if (!check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 5\n")
+      if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 5\n")
+   }
+
    return TEST_EXIT_CODE;
 }
