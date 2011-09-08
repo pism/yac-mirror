@@ -97,6 +97,9 @@ void shift_into_common_range(double ref_point, struct line * const tgt,
       shifted_tgt[i].p1.y = tgt[i].p1.y;
       shifted_tgt[i].p2.x = tgt[i].p2.x + shift;
       shifted_tgt[i].p2.y = tgt[i].p2.y;
+
+      while (tgt[i].p1.x - tgt[i].p2.x >  grid_range*0.5) tgt[i].p2.x += grid_range;
+      while (tgt[i].p1.x - tgt[i].p2.x < -grid_range*0.5) tgt[i].p2.x -= grid_range;
    }
 }
 
