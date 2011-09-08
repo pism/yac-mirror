@@ -25,15 +25,15 @@ struct const_dep_list {
 void init_dep_list (struct dep_list * list); // initlizes a dependency list
 void set_dependencies (struct dep_list * list, unsigned num_elements,
                        unsigned * num_deps_per_element, unsigned * dependencies);
+void add_dependencies (struct dep_list * list, unsigned element,
+                       unsigned num_dependencies, unsigned * dependencies);
 unsigned const * get_dependencies_of_element (struct const_dep_list list, unsigned index);
 unsigned get_total_num_dependencies(struct dep_list list);
 unsigned get_dependency_index(struct dep_list list, unsigned index, unsigned element);
 unsigned get_dependency_offset(struct dep_list list, unsigned index);
+unsigned dependency_contains_element(struct dep_list list, unsigned element);
 void get_dependency(struct dep_list list, unsigned dep_index,
                     unsigned * index, unsigned * element);
-void generate_prescan (struct dep_list * list); // generates prescan if
-                                                // num_deps_per_element and dependencies
-                                                // are available
 void invert_dep_list(struct const_dep_list dep, struct dep_list * inv_dep); // generates an inverted
                                                                             // dependency list
 void remove_dependencies_of_elements(struct dep_list * dep, unsigned * element_indices,

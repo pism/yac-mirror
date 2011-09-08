@@ -1,0 +1,23 @@
+#ifndef COMMUNICATOR_LOCAL_H
+#define COMMUNICATOR_LOCAL_H
+
+#include "communicator.h"
+
+void init_local_comm(struct communicator * comm);
+unsigned get_comm_size_local(struct communicator const comm);
+unsigned get_comm_rank_local(struct communicator const comm);
+void comm_bsend_local(void * send_buffer, unsigned count,
+                      enum comm_data_type data_type, unsigned dest,
+                      unsigned tag, struct communicator * comm);
+void comm_recv_callback_local(unsigned count, enum comm_data_type data_type,
+                              unsigned source, unsigned tag,
+                              struct communicator * comm, void * user_data,
+                              func_recv_callback recv_callback,
+                              func_recv_callback_cancel recv_callback_cancel);
+void comm_recv_local(void * recv_buffer, unsigned * count,
+                     enum comm_data_type data_type, unsigned source,
+                     unsigned tag, struct communicator * comm);
+void comm_wait_local(struct communicator * comm, unsigned tag);
+void comm_cancel_recv_local(struct communicator * comm, unsigned tag);
+void free_communicator_local(struct communicator * comm);
+#endif // COMMUNICATOR_LOCAL_H

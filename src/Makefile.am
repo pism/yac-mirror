@@ -8,6 +8,10 @@ libyac_a_SOURCES = 							\
 	cce_interpolation.c						\
 	cce_interpolation.h						\
 	check_overlap.c							\
+	communicator.c							\
+	communicator.h							\
+	communicator_local.c						\
+	communicator_local.h						\
 	component.c							\
 	component.h							\
 	event.c								\

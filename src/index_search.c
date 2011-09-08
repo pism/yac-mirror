@@ -6,6 +6,23 @@
 #include "utils.h"
 #include "grid.h"
 
+void check_mpi_error(int err, int comm) {
+
+   if (err != MPI_SUCCES) {
+
+      char err_string[MPI_MAX_ERROR_STRING];
+      int err_string_len = MPI_MAX_ERROR_STRING;
+      int rank;
+
+      MPI_Error_string(err, err_string, &err_string_len);
+
+      if (MPI_Comm_rank(comm, &rank) == MPI_SUCCESS)
+         printf (  "Error on rank %i %s \n", rank, err_string);
+      else
+         printf (  "Error on unknown rank %s \n", err_string);
+   }
+}
+
 void index_search ( int source_comp_id, int source_grid_id ) {
 
   struct target {
@@ -91,17 +108,13 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
   int index;
 
-  int ierr;
-  int err_string_len;
-  char *err_string;
-
   /* -------------------------------------------------------------------
      Assertion
      ------------------------------------------------------------------- */
 
   if ( nbr_active_grids > 1 || nbr_active_comps > 1 ) {
     printf ("More than 1 grid and component per process not yet supported.\n");
-    ierr = MPI_Abort ( comm, 1);
+    check_mpi_error(MPI_Abort ( comm, 1), comm);
   }
 
   /* -------------------------------------------------------------------
@@ -113,16 +126,9 @@ void index_search ( int source_comp_id, int source_grid_id ) {
   key   = 1;
   color = 0;
 
-  err_string = (char *) malloc(MPI_MAX_ERROR_STRING * sizeof(char));
-
   if ( nbr_active_comps > 0 && nbr_active_grids > 0 ) color = 1;
 
-  ierr = MPI_Comm_split ( comm, color, key, comm_active );
-
-  MPI_Error_string(ierr, err_string, &err_string_len);
-
-  if ( ierr /= MPI_SUCCESS )
-    printf (  "Error on rank %i %s \n", global_rank, err_string);
+  check_mpi_error(MPI_Comm_split ( comm, color, key, comm_active ), comm);
 
   grid = unique_id_to_pointer(source_grid_id);
   comp = unique_id_to_pointer(source_comp_id);
@@ -150,7 +156,7 @@ void index_search ( int source_comp_id, int source_grid_id ) {
       if ( grid->glob_index_rank[i] == local_rank ) nbr_local_indices = nbr_local_indices + 1;
     }
   }
-   
+
   /* Subsampling of internal points (w/o halo) */
 
   if ( nbr_local_indices > 0 ) {
@@ -162,9 +168,9 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
     for ( i = 0; i < size; i++ ) {
       if ( grid->glob_index_rank[i] == local_rank ) {
-	grid_global_index[ii]    = grid->grid_glob_index[i];
-	grid_global_position[ii] = i;
-	ii++;
+        grid_global_index[ii]    = grid->grid_glob_index[i];
+        grid_global_position[ii] = i;
+        ii++;
       }
     }
 
@@ -189,11 +195,11 @@ void index_search ( int source_comp_id, int source_grid_id ) {
   while ( i < size ) idx[i] = i++;
 
   quicksort_index (grid_global_index, size, idx);
-    
+
   if ( l_debug == 1 && debug_level > 1 ) {
     for ( i = 0; i < size; i++ ) {
       printf ("Global indices without halo after sorting, %i, %i, %i, %i \n",
-	      i, grid_global_index[i], idx[i], grid_global_position[i] );
+              i, grid_global_index[i], idx[i], grid_global_position[i] );
     }
   }
 
@@ -212,9 +218,9 @@ void index_search ( int source_comp_id, int source_grid_id ) {
     for ( grid_id = 0; grid_id < nbr_active_grids; grid_id++ ) {
       grid_extent[0] = grid_global_index[0];
       grid_extent[1] = grid_global_index[size-1];
-      grid_extent[2] = comp->global_comp_id; 
+      grid_extent[2] = comp->global_comp_id;
       if ( l_debug == 1 ) {
-	printf ("extents %i, %i, %i \n", grid_extent[1], grid_extent[2], grid_extent[3] );
+        printf ("extents %i, %i, %i \n", grid_extent[1], grid_extent[2], grid_extent[3] );
       }
     }
   }
@@ -231,20 +237,21 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
   all_extents = malloc ( msg_len * global_size * sizeof(all_extents[0]) );
 
-  ierr = MPI_Allgather ( grid_extent, msg_len, MPI_Integer,
-			 all_extents, msg_len, MPI_Integer, comm_active );
+  check_mpi_error(MPI_Allgather ( grid_extent, msg_len, MPI_Integer,
+                                  all_extents, msg_len, MPI_Integer,
+                                  comm_active ), comm);
 
   if ( l_debug == 1 && debug_level > 0 ) {
     if ( global_rank == root ) {
       for ( i = 0; i < global_size; i++ ) {
-	printf ( "%i : all_extents, %i %i %i \n",
-		all_extents[i*global_size+0],
-		all_extents[i*global_size+1],
-		all_extents[i*global_size+2]);
+        printf ( "%i : all_extents, %i %i %i \n",
+        all_extents[i*global_size+0],
+        all_extents[i*global_size+1],
+        all_extents[i*global_size+2]);
       }
     }
   }
-  
+
   /* -------------------------------------------------------------------
      Determine range of common extent
      ------------------------------------------------------------------- */
@@ -281,8 +288,9 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
     for ( n = 0; n < n_answers2recv; n++ ) {
       msgtag = initag + 1;
-      ierr == MPI_Irecv ( msg_fm_tgt[n*n_answers2recv+0], msg_len, MPI_INTEGER, MPI_ANY_SOURCE, 
-			  msgtag, comm_active, lrequests[n] );
+      check_mpi_error(MPI_Irecv ( msg_fm_tgt[n*n_answers2recv+0], msg_len,
+                                  MPI_INTEGER, MPI_ANY_SOURCE,
+                                  msgtag, comm_active, lrequests[n] ), comm);
     }
 
     n = 0;
@@ -302,59 +310,61 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
       if ( idx_range[0] <= idx_range[1] ) {
 
-	n++;
-	source_rank = i - 1;
+        n++;
+        source_rank = i - 1;
 
-	if ( l_debug == 1 )
-	  printf ("Global rank %i : found match with global rank %i \n", global_rank, source_rank);
+        if ( l_debug == 1 )
+          printf ("Global rank %i : found match with global rank %i \n", global_rank, source_rank);
 
-	/* ----------------------------------------------------------
-	   silly search to determine start and end dimensions
-	   ---------------------------------------------------------- */
+        /* ----------------------------------------------------------
+           silly search to determine start and end dimensions
+           ---------------------------------------------------------- */
 
-	for ( ii = 0; ii < size; i++ ) {
-	  if ( grid_global_index[ii] < idx_range[0] ) continue;
-	    if ( grid_global_index[ii] >= idx_range[0] ) {
-	      idx_range[1] = ii;
-	      break;
-	    }
-	}
+        for ( ii = 0; ii < size; i++ ) {
+          if ( grid_global_index[ii] < idx_range[0] ) continue;
+            if ( grid_global_index[ii] >= idx_range[0] ) {
+              idx_range[1] = ii;
+              break;
+            }
+        }
 
-	for ( ii = idx_range[0]; ii < size; i++ ) {
-	  if ( grid_global_index[ii] > idx_range[1] ) break;
-	}
+        for ( ii = idx_range[0]; ii < size; i++ ) {
+          if ( grid_global_index[ii] > idx_range[1] ) break;
+        }
 
-	if ( ii == size )
-	  idx_range[1] = size-1;
-	else
-	  idx_range[1] = ii - 1;
+        if ( ii == size )
+          idx_range[1] = size-1;
+        else
+          idx_range[1] = ii - 1;
 
-	/* ----------------------------------------------------------
-	   Target: buffered send of list length to the source process 
-	   with rank source_rank
-	   ---------------------------------------------------------- */
-	/*
-	   1st) send header messgage 1 to source
-	   ---------------------------------------------------------- */
+        /* ----------------------------------------------------------
+           Target: buffered send of list length to the source process
+           with rank source_rank
+           ---------------------------------------------------------- */
+        /*
+           1st) send header messgage 1 to source
+           ---------------------------------------------------------- */
 
-	msg_to_src[0] = idx_range[1] - idx_range[0] + 1;
-	msg_to_src[1] = idx_range[0];
-	msg_to_src[2] = 999;
+        msg_to_src[0] = idx_range[1] - idx_range[0] + 1;
+        msg_to_src[1] = idx_range[0];
+        msg_to_src[2] = 999;
 
-	msgtag = initag + 1;
+        msgtag = initag + 1;
 
-	ierr = psmile_bsend ( msg_to_src, msg_len,
-			      MPI_INTEGER, source_rank, msgtag, comm_active );
+        check_mpi_error(psmile_bsend ( msg_to_src, msg_len,
+                                       MPI_INTEGER, source_rank, msgtag,
+                                       comm_active ), comm);
 
-	/* ----------------------------------------------------------
-	   2nd) send data message 1 to source if list is not empty
-	   ---------------------------------------------------------- */
+        /* ----------------------------------------------------------
+           2nd) send data message 1 to source if list is not empty
+           ---------------------------------------------------------- */
 
-	if ( msg_to_src[0] > 0 ) {
-	  msgtag = initag + 2;
-	  ierr = psmile_bsend ( grid_global_index[idx_range[1]],
-				msg_to_src[0], MPI_INTEGER, source_rank, msgtag, comm_active );
-	}
+        if ( msg_to_src[0] > 0 ) {
+          msgtag = initag + 2;
+          check_mpi_error(psmile_bsend ( grid_global_index[idx_range[1]],
+                                         msg_to_src[0], MPI_INTEGER, source_rank,
+                                         msgtag, comm_active ), comm);
+        }
       } // ( idx_range[0] <= idx_range[1] )
 
     } // ! i = 1, global_size
@@ -373,7 +383,7 @@ void index_search ( int source_comp_id, int source_grid_id ) {
        1st) wait for header message 1 from target
        ---------------------------------------------------------------- */
 
-    ierr = MPI_Waitany ( n_answers2recv, lrequests, index, wstatus );
+    check_mpi_error(MPI_Waitany ( n_answers2recv, lrequests, index, wstatus ), comm);
 
     target_list_len = msg_fm_tgt[index*n_answers2recv+0];
     offset          = msg_fm_tgt[index*n_answers2recv+1];
@@ -390,42 +400,43 @@ void index_search ( int source_comp_id, int source_grid_id ) {
     if ( target_list_len > 0 ) {
 
       msgtag = wstatus.MPI_TAG + 1;
-      ierr = MPI_Recv ( target_list, target_list_len, MPI_INTEGER,
-			target_rank, msgtag, comm_active, rstatus );
+      check_mpi_error(MPI_Recv ( target_list, target_list_len, MPI_INTEGER,
+                                 target_rank, msgtag, comm_active, rstatus ),
+                      comm);
 
       if ( l_debug == 1 && debug_level > 1 ) {
-	for ( i = 0; i < target_list_len; i++ ) {
-	  printf ("Received target list %i %i", i, target_list[i]);
-	}
+        for ( i = 0; i < target_list_len; i++ ) {
+          printf ("Received target list %i %i", i, target_list[i]);
+        }
       }
 
       /* =====================
-	 <<< Beginn ASSERTION
-	 ==================== */
+         <<< Beginn ASSERTION
+         ==================== */
 
       for ( i = 0; i < idx_range[1]; i++ ) {
-	if ( grid_global_index[i] > grid_global_index[i+1] ) {
-	  printf ("ERROR: Currently ascending order of src list indices is assumed.\n");
-	  printf (" %i %i %i \n ", i, grid_global_index[i], grid_global_index[i+1]);
-	  ierr = MPI_Abort ( comm, 1);
-	}
+        if ( grid_global_index[i] > grid_global_index[i+1] ) {
+          printf ("ERROR: Currently ascending order of src list indices is assumed.\n");
+          printf (" %i %i %i \n ", i, grid_global_index[i], grid_global_index[i+1]);
+          check_mpi_error(MPI_Abort ( comm, 1), comm);
+        }
       }
 
       for ( i = 0; i < target_list_len; i++ ) {
-	if ( target_list[i] > target_list[i+1] ) {
-	  printf ("ERROR: Currently ascending order of src list indices is assumed.\n");
-	  printf (" %i %i %i \n ", i, target_list[i], target_list[i+1]);
-	  ierr = MPI_Abort ( comm, 1 );
-	}
+        if ( target_list[i] > target_list[i+1] ) {
+          printf ("ERROR: Currently ascending order of src list indices is assumed.\n");
+          printf (" %i %i %i \n ", i, target_list[i], target_list[i+1]);
+          check_mpi_error(MPI_Abort ( comm, 1 ), comm);
+        }
       }
 
       /* ==================
-	 <<< End ASSERTION
-	 ================== */
+         <<< End ASSERTION
+         ================== */
 
       /* ----------------------------------------------------------------
-	 Compare ttarget_lists with local grid and detect matching indices
-	 ---------------------------------------------------------------- */
+         Compare ttarget_lists with local grid and detect matching indices
+         ---------------------------------------------------------------- */
 
       i = 0;
 
@@ -435,8 +446,8 @@ void index_search ( int source_comp_id, int source_grid_id ) {
       idx_range[0] = i;
       idx_range[1] = size;
 
-      if ( l_debug == 1 ) 
-	printf ("Index range : %i %i\n", idx_range[1], idx_range[2] );
+      if ( l_debug == 1 )
+        printf ("Index range : %i %i\n", idx_range[1], idx_range[2] );
 
       source_list_len = incr;
 
@@ -446,43 +457,43 @@ void index_search ( int source_comp_id, int source_grid_id ) {
       j = 0;
 
       /* ---------------------------------------------
-	 Try to find the locations of each 
-	 target_list element in the grid_global_index
-	 --------------------------------------------- */
+         Try to find the locations of each
+         target_list element in the grid_global_index
+         --------------------------------------------- */
 
-      location ( target_list, target_list_len, 
-		 grid_global_index, nbr_local_indices, position, found );
+      location ( target_list, target_list_len,
+                 grid_global_index, nbr_local_indices, position, found );
 
       for ( i = idx_range[0]; i < idx_range[1]+1; i++ ) {
 
-	if ( found[i] == 1 ) {
+        if ( found[i] == 1 ) {
 
-	  /* ---------------------------------
-	     Check whether we need more memory
-	     --------------------------------- */
+          /* ---------------------------------
+             Check whether we need more memory
+             --------------------------------- */
 
-	  if ( j + 1 > source_list_len ) {
+          if ( j + 1 > source_list_len ) {
 
-	    source_list_len = source_list_len + incr;
+            source_list_len = source_list_len + incr;
 
-	    srcbuffer = realloc ( srcbuffer, source_list_len * sizeof(srcbuffer[0]) );
-	    tgtbuffer = realloc ( tgtbuffer, source_list_len * sizeof(tgtbuffer[0]) );
-	  }
+            srcbuffer = realloc ( srcbuffer, source_list_len * sizeof(srcbuffer[0]) );
+            tgtbuffer = realloc ( tgtbuffer, source_list_len * sizeof(tgtbuffer[0]) );
+          }
 
-	  j++;
+          j++;
 
-	  srcbuffer[j] = i;
-	  tgtbuffer[j] = position[i];
+          srcbuffer[j] = i;
+          tgtbuffer[j] = position[i];
 
-	  if ( l_debug == 1 && debug_level > 1 )
-	    printf (" %i %i <-> %i %i %i \n", i, grid_global_index[i], j, tgtbuffer[j], target_list_len);
-	}
+          if ( l_debug == 1 && debug_level > 1 )
+            printf (" %i %i <-> %i %i %i \n", i, grid_global_index[i], j, tgtbuffer[j], target_list_len);
+        }
 
       } // i = idx_range[1], idx_range[2]
 
       /* ----------------------------------------------------------------
-	 Store matching global indices on the source side
-	 ---------------------------------------------------------------- */
+         Store matching global indices on the source side
+         ---------------------------------------------------------------- */
 
       source_list_len = j;
 
@@ -512,8 +523,9 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
     msgtag = initag + 2 * global_size + 1;
 
-    ierr = psmile_bsend ( msg_to_tgt, msg_len, &
-			  MPI_INTEGER, target_rank, msgtag, comm_active ); 
+    check_mpi_error(psmile_bsend ( msg_to_tgt, msg_len,
+                                   MPI_INTEGER, target_rank, msgtag,
+                                   comm_active ), comm);
 
     if ( l_debug == 1 && debug_level > 1 )
       printf ("Sending back %i to %i with tag %i", msg_len, target_rank, msgtag);
@@ -524,8 +536,9 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
     if ( source_list_len > 0 ) {
       msgtag = initag  + 2 * global_size + 2;
-      ierr = psmile_bsend ( tgtbuffer, source_list_len, &
-			    MPI_INTEGER, target_rank, msgtag, comm_active ); 
+      check_mpi_error(psmile_bsend ( tgtbuffer, source_list_len,
+                                     MPI_INTEGER, target_rank, msgtag,
+                                     comm_active ), comm);
     }
 
     free ( srcbuffer );
@@ -546,8 +559,9 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
   for ( n = 0; n < n_answers2recv; n++ ) {
 
-    ierr = MPI_Irecv ( msg_fm_src[n*n_answers2recv+0], msg_len, MPI_INTEGER,
-		       MPI_ANY_SOURCE, msgtag, comm_active, lrequests[n] );
+    check_mpi_error(MPI_Irecv ( msg_fm_src[n*n_answers2recv+0], msg_len,
+                                MPI_INTEGER, MPI_ANY_SOURCE, msgtag,
+                                comm_active, lrequests[n] ), comm);
 
     if ( l_debug == 1 )
       printf ("Posting receive %i request %i \n", msg_len, lrequests[n]);
@@ -569,7 +583,8 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
   for ( n = 0; n < n_answers2recv; n++ ) {
 
-    ierr = MPI_Waitany ( n_answers2recv, lrequests, index, wstatus );
+    check_mpi_error(MPI_Waitany ( n_answers2recv, lrequests, index, wstatus ),
+                    comm);
 
     /* ----------------------------------------------------------------
        Receive and store lists except empty lists (msg_fm_src[index*n_answers2recv+1]=0)
@@ -584,24 +599,25 @@ void index_search ( int source_comp_id, int source_grid_id ) {
       target_loc->offset          = msg_fm_src[index*n_answers2recv+1];
       target_loc->source_rank     = wstatus.MPI_SOURCE;
 
-      if ( l_debug == 1 ) 
-	printf ("Received %i request %i from %i \n", msg_len, lrequests[index], wstatus.MPI_SOURCE);
+      if ( l_debug == 1 )
+        printf ("Received %i request %i from %i \n", msg_len, lrequests[index], wstatus.MPI_SOURCE);
 
       target_loc->source_list = malloc ( target_loc->source_list_len * sizeof(target_loc->source_list[0]) );
       tgtbuffer               = malloc ( target_loc->source_list_len * sizeof(tgtbuffer[0]) );
 
       msgtag = wstatus.MPI_TAG + 1;
-      ierr =  MPI_Recv ( tgtbuffer, target_loc->source_list_len, MPI_INTEGER,
-			 target_loc->source_rank, msgtag, comm_active, rstatus );
+      check_mpi_error(MPI_Recv ( tgtbuffer, target_loc->source_list_len,
+                                 MPI_INTEGER, target_loc->source_rank, msgtag,
+                                 comm_active, rstatus ), comm);
 
       /* Add offset on the target side and convert back to original ordering */
 
       for ( i = 0; i < target_loc->source_list_len; i++ ) {
-	target_loc->source_list[i] = idx[tgtbuffer[i]+target_loc->offset-1];
+        target_loc->source_list[i] = idx[tgtbuffer[i]+target_loc->offset-1];
       }
 
       if ( l_debug == 1 )
-	printf ("Offset added: %i \n", target_loc->offset - 1 );
+        printf ("Offset added: %i \n", target_loc->offset - 1 );
 
       free (tgtbuffer);
     }
