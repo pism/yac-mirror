@@ -74,11 +74,43 @@ int main (void) {
          }
       }
 
+      free_dep_list(&deps);
       free_grid(&grid_data_a);
       free_grid(&grid_data_b);
    }
 
    { // test cell search for cyclic grids
+
+      struct grid grid_a;
+      double coords_x_a[12] = {-180, -150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150};
+      double coords_y_a[7] = {-90, -60, -30, 0, 30, 60, 90};
+      unsigned num_cells_a[2] = {12,6};
+      unsigned cyclic_a[2] = {1,0};
+   
+      init_reg2d_grid(&grid_a, coords_x_a, coords_y_a, num_cells_a, cyclic_a);
+
+      struct grid grid_b;
+      double coords_x_b[11] = {-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50};
+      double coords_y_b[7] = {-30, -20, -10, 0, 10, 20, 30};
+      unsigned num_cells_b[2] = {10,6};
+      unsigned cyclic_b[2] = {0,0};
+   
+      init_reg2d_grid(&grid_b, coords_x_b, coords_y_b, num_cells_b, cyclic_b);
+
+      unsigned search_id;
+
+      search_id = search_init(&grid_a);
+
+      struct dep_list deps;
+
+      do_cell_search(grid_b, search_id, &deps);
+
+      if (deps.num_elements != 60)
+         PUT_ERR("error in get_num_elements(deps)\n");
+
+      free_dep_list(&deps);
+      free_grid(&grid_a);
+      free_grid(&grid_b);
    }
 
    return TEST_EXIT_CODE;
