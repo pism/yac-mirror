@@ -60,6 +60,7 @@ struct grid {
 enum edge_type {
    GREAT_CIRCLE,
    LAT_CIRCLE,
+   LON_CIRCLE,
 };
 
 struct grid_cell {

@@ -123,6 +123,8 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
 
    unsigned num_corners;
 
+   double const tol = 1e-12;
+
    num_corners = get_num_cell_corners(grid, cell_index);
 
    // if the memory for the coordintes needs to be reallocated
@@ -177,9 +179,9 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
       {
 
          cell->edge_type[0] = LAT_CIRCLE;
-         cell->edge_type[1] = GREAT_CIRCLE;
+         cell->edge_type[1] = LON_CIRCLE;
          cell->edge_type[2] = LAT_CIRCLE;
-         cell->edge_type[3] = GREAT_CIRCLE;
+         cell->edge_type[3] = LON_CIRCLE;
          break;
       }
       case UNSTRUCT:
@@ -187,9 +189,16 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
       {
          unsigned i;
 
-         for (i = 0; i < cell->num_corners; ++i)
-            cell->edge_type[i] = GREAT_CIRCLE;
+         for (i = 0; i < cell->num_corners-1; ++i)
+            if (fabs(get_angle_deg(cell->coordinates_x[i], cell->coordinates_x[i+1])) < tol)
+               cell->edge_type[i] = LON_CIRCLE;
+            else
+               cell->edge_type[i] = GREAT_CIRCLE;
 
+         if (fabs(get_angle_deg(cell->coordinates_x[i], cell->coordinates_x[0])) < tol)
+            cell->edge_type[i] = LON_CIRCLE;
+         else
+            cell->edge_type[i] = GREAT_CIRCLE;
          break;
       }
       default:
