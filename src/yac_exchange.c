@@ -250,15 +250,15 @@ int yac_put ( int      field_id,
       fptr->send_field_acc = malloc ( size );
       fptr->accumulation_count = 0;
       for ( m = 0; m < nbr_bundles; m++ ) {
-	for (  i = 0; i < hsize; i++ ) {
-	  fptr->send_field_acc[m*hsize+i] = 0.0;
-	}
+        for (  i = 0; i < hsize; i++ ) {
+          fptr->send_field_acc[m*hsize+i] = 0.0;
+        }
       }
     }
     for ( m = 0; m < nbr_bundles; m++ ) {
       for (  i = 0; i < hsize; i++ ) {
-	fptr%accumulation_count   = fptr%accumulation_count + 1;
-	fptr%send_field_acc[m*hsize+i] = fptr%send_field_acc[m*hsize+i] + send_field[m*hsize+i];
+        fptr%accumulation_count   = fptr%accumulation_count + 1;
+        fptr%send_field_acc[m*hsize+i] = fptr%send_field_acc[m*hsize+i] + send_field[m*hsize+i];
       }
     }
   }
@@ -299,171 +299,86 @@ int yac_put ( int      field_id,
 
       if ( coupling > 0 ) {
 
-<<<<<<< HEAD
-	send_buffer = malloc ( len * nbr_bundles );
-
-	if ( ierr > 0 ) {
-	  printf ("Error allocating send buffer for field id %i \n", field_id );
-	  ierr = MPI_Abort ( ICON_comm, 1 );
-	}
-
-	/* --------------------------------------------------------------
-	   Gather data into a compact send buffer
-	   -------------------------------------------------------------- */
-
-	if (  fptr->coupling.time_operation == cpl_field_none ) {
-
-	  for ( m = 0; m < nbr_bundles; m++ ) {
-	    for ( i = 0; i < len; i++ ) {
-	      send_buffer[m*len+i] = send_field[m*hsize+sptr->source_list[i]];
-	      if ( debug == 1 && debug_level > 1 )
-		printf ( "%i  extract for %i : %i  \n",
-			 ICON_global_rank, sptr%target_rank, send_buffer[m*len+i] );
-	    }
-	  }
-	}
-
-	else { // fptr->coupling.time_operation
-
-	  if (  fptr->coupling.time_operation == cpl_field_avg )
-	    weight = 1.0 / fptr->accumulation_count;
-	  else
-	    weight = 1.0;
-
-	  for ( m = 0; m < nbr_bundles; m++ ) {
-	    for ( i = 0; i < len; i++ ) {
-	      send_buffer[m*len+i] = weight * fptr->send_field_acc[m*hsize+sptr->source_list[i]];
-
-		if ( debug == 1 && debug_level > 1 )
-		  printf ( "%i  extract for %i : %i  \n",
-			   ICON_global_rank, sptr%target_rank, send_buffer[m*len+i] );
-	    }
-	  }
-	} // fptr->coupling.time_operation
-
-	/* --------------------------------------------------------------
-	   Prepare and send header messages
-	   -------------------------------------------------------------- */
-
-	msgtag = initag + 1000 * fptr->global_field_id;
-
-	msg_to_tgt[0] = len;
-	msg_to_tgt[1] = nbr_bundles;
-	msg_to_tgt[2] = ICON_global_rank;
-
-	ierr = psmile_bsend ( msg_to_tgt, msg_len, &
-			      MPI_INTEGER, sptr%target_rank, msgtag, ICON_comm_active, ierr );
-
-	/* --------------------------------------------------------------
-	   Send data 
-	   -------------------------------------------------------------- */
-
-	msgtag = msgtag + 1;
-
-	ierr = psmile_bsend ( send_buffer, len*nbr_bundles, &
-			      datatype, sptr%target_rank, msgtag, ICON_comm_active, ierr );
-
-	/* --------------------------------------------------------------
-	   Deallocate send buffer as the memory management is done inside
-	   psmile_bsend 
-	   -------------------------------------------------------------- */
-
-	free (send_buffer);
-      }
-      else { // coupling > 0 
-
-	/* --------------------------------------------------------------
-	   Restart handling
-	   -------------------------------------------------------------- */
-
-	if ( fptr->coupling%time_operation == cpl_field_none )
-	  /* call yac_write_restart ( send_field ) */
-	else
-	  /* call yac_write_restart ( fptr->send_field_acc ) */
-
-=======
         send_buffer = malloc ( len * nbr_bundles );
 
-          if ( ierr > 0 ) {
-            printf ("Error allocating send buffer for field id %i \n", field_id );
-            ierr = MPI_Abort ( ICON_comm, 1 );
-          }
+        if ( ierr > 0 ) {
+          printf ("Error allocating send buffer for field id %i \n", field_id );
+          ierr = MPI_Abort ( ICON_comm, 1 );
+        }
 
-          /* --------------------------------------------------------------
-             Gather data into a compact send buffer
-             -------------------------------------------------------------- */
+        /* --------------------------------------------------------------
+           Gather data into a compact send buffer
+           -------------------------------------------------------------- */
 
-          if (  fptr->coupling.time_operation == cpl_field_none ) {
-          
-            for ( m = 0; m < nbr_bundles; m++ ) {
-              for ( i = 0; i < len; i++ ) {
-                send_buffer[i][m] = send_field[sptr->source_list[i][m]];
-                if ( debug == 1 && debug_level > 1 )
-                  printf ( "%i  extract for %i : %i  \n",
-                           ICON_global_rank, sptr%target_rank, send_buffer[i][m] );
-              }
-            }
-          }
-          
-          else { // fptr->coupling.time_operation
-          
-            if (  fptr->coupling.time_operation == cpl_field_avg )
-              weight = 1.0 / fptr->accumulation_count;
-            else
-              weight = 1.0;
-          
-            for ( m = 0; m < nbr_bundles; m++ ) {
-              for ( i = 0; i < len; i++ ) {
-                send_buffer[i][m] = weight * fptr->send_field_acc[sptr->source_list[i][m]];
-          
+        if (  fptr->coupling.time_operation == cpl_field_none ) {
+
+          for ( m = 0; m < nbr_bundles; m++ ) {
+            for ( i = 0; i < len; i++ ) {
+              send_buffer[m*len+i] = send_field[m*hsize+sptr->source_list[i]];
               if ( debug == 1 && debug_level > 1 )
                 printf ( "%i  extract for %i : %i  \n",
-                         ICON_global_rank, sptr%target_rank, send_buffer[i][m] );
-              }
+                         ICON_global_rank, sptr%target_rank, send_buffer[m*len+i] );
             }
-          } // fptr->coupling.time_operation
-          
-          /* --------------------------------------------------------------
-             Prepare and send header messages
-             -------------------------------------------------------------- */
+          }
+        }
 
-          msgtag = initag + 1000 * fptr->global_field_id;
-          
-          msg_to_tgt[0] = len;
-          msg_to_tgt[1] = nbr_bundles;
-          msg_to_tgt[2] = ICON_global_rank;
-          
-          ierr = psmile_bsend ( msg_to_tgt, msg_len,
-                                MPI_INTEGER, sptr%target_rank, msgtag,
-                                ICON_comm_active, ierr );
-          
-          /* --------------------------------------------------------------
-             Send data 
-             -------------------------------------------------------------- */
-          
-          msgtag = msgtag + 1;
-          
-          ierr = psmile_bsend ( send_buffer, len*nbr_bundles, 
-                                datatype, sptr%target_rank, msgtag,
-                                ICON_comm_active, ierr );
-          
-          /* --------------------------------------------------------------
-             Deallocate send buffer as the memory management is done inside
-             psmile_bsend 
-             -------------------------------------------------------------- */
-          
-          free (send_buffer);
+        else { // fptr->coupling.time_operation
+
+          if (  fptr->coupling.time_operation == cpl_field_avg )
+            weight = 1.0 / fptr->accumulation_count;
+          else
+            weight = 1.0;
+
+          for ( m = 0; m < nbr_bundles; m++ ) {
+            for ( i = 0; i < len; i++ ) {
+              send_buffer[m*len+i] = weight * fptr->send_field_acc[m*hsize+sptr->source_list[i]];
+
+                if ( debug == 1 && debug_level > 1 )
+                  printf ( "%i  extract for %i : %i  \n",
+                           ICON_global_rank, sptr%target_rank, send_buffer[m*len+i] );
+            }
+          }
+        } // fptr->coupling.time_operation
+
+        /* --------------------------------------------------------------
+           Prepare and send header messages
+           -------------------------------------------------------------- */
+
+        msgtag = initag + 1000 * fptr->global_field_id;
+
+        msg_to_tgt[0] = len;
+        msg_to_tgt[1] = nbr_bundles;
+        msg_to_tgt[2] = ICON_global_rank;
+
+        ierr = psmile_bsend ( msg_to_tgt, msg_len, &
+                              MPI_INTEGER, sptr%target_rank, msgtag, ICON_comm_active, ierr );
+
+        /* --------------------------------------------------------------
+           Send data 
+           -------------------------------------------------------------- */
+
+        msgtag = msgtag + 1;
+
+        ierr = psmile_bsend ( send_buffer, len*nbr_bundles, &
+                              datatype, sptr%target_rank, msgtag, ICON_comm_active, ierr );
+
+        /* --------------------------------------------------------------
+           Deallocate send buffer as the memory management is done inside
+           psmile_bsend 
+           -------------------------------------------------------------- */
+
+        free (send_buffer);
 
       } else { // coupling > 0 
           
-          /* --------------------------------------------------------------
-             Restart handling
-             -------------------------------------------------------------- */
+        /* --------------------------------------------------------------
+           Restart handling
+           -------------------------------------------------------------- */
           
-          if ( fptr->coupling%time_operation == cpl_field_none )
-            /* call yac_write_restart ( send_field ) */
-          else
-            /* call yac_write_restart ( fptr->send_field_acc ) */
+        if ( fptr->coupling%time_operation == cpl_field_none )
+          /* call yac_write_restart ( send_field ) */
+        else
+          /* call yac_write_restart ( fptr->send_field_acc ) */
           
       } // coupling > 0 
 
@@ -478,8 +393,8 @@ int yac_put ( int      field_id,
   if ( fptr->coupling.time_operation != cpl_field_none ) {
     for ( m = 0; m < nbr_bundles; m++ ) {
       for ( i = 0; i < hsize; i++ ) {
-	fptr->send_field_acc[m*hsize+i] = 0.0;
-	fptr->accumulation_count = 0;
+        fptr->send_field_acc[m*hsize+i] = 0.0;
+        fptr->accumulation_count = 0;
       }
     }
   }
