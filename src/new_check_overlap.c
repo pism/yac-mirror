@@ -754,6 +754,33 @@ static int exact (struct grid_cell const cell_a,
    return 0;
 }
 
+unsigned is_regular_cell(struct grid_cell const cell) {
+
+   return (cell.num_corners == 4) &&
+          (cell.edge_type[0] == LAT_CIRCLE) &&
+          (cell.edge_type[1] == LON_CIRCLE) &&
+          (cell.edge_type[2] == LAT_CIRCLE) &&
+          (cell.edge_type[3] == LON_CIRCLE);
+}
+
+unsigned regular_cells_intersect(struct grid_cell const cell_a, 
+                                 struct grid_cell const cell_b) {
+
+   double lat_diff_a, lon_diff_a;
+
+   lat_diff_a = fabs(cell_a.coordinates_x[0] - cell_a.coordinates_x[1]);
+   lon_diff_a = fabs(get_angle_deg(cell_a.coordinates_y[0], cell_a.coordinates_y[2]));
+
+   return ((((lat_diff_a + tol >= fabs(cell_a.coordinates_x[0] - cell_b.coordinates_x[0])) &&
+             (lat_diff_a + tol >= fabs(cell_a.coordinates_x[1] - cell_b.coordinates_x[0]))) ||
+            ((lat_diff_a + tol >= fabs(cell_a.coordinates_x[0] - cell_b.coordinates_x[1])) &&
+             (lat_diff_a + tol >= fabs(cell_a.coordinates_x[1] - cell_b.coordinates_x[1])))) &&
+           (((lon_diff_a + tol >= fabs(get_angle_deg(cell_a.coordinates_y[0], cell_b.coordinates_y[0]))) &&
+             (lon_diff_a + tol >= fabs(get_angle_deg(cell_a.coordinates_y[2], cell_b.coordinates_y[0])))) ||
+            ((lon_diff_a + tol >= fabs(get_angle_deg(cell_a.coordinates_y[0], cell_b.coordinates_y[2]))) &&
+             (lon_diff_a + tol >= fabs(get_angle_deg(cell_a.coordinates_y[2], cell_b.coordinates_y[2]))))));
+}
+
 // checks whether two cells overlap
 // the cells can be concave but the extents of the cells should be below 90 degree
 // in lon and lat direction
@@ -765,20 +792,27 @@ int new_check_overlap_cells (struct grid_cell const cell_a,
    // Test for exact matches
    if (exact (cell_a, cell_b)) return 1;
 
-   // Test whether one point is inside the cell
-   if (inside (cell_a, cell_b)) return 1;
-   if (inside (cell_b, cell_a)) return 1;
+   // check for the special case of two regular cells
+   if (is_regular_cell(cell_a) && is_regular_cell(cell_b)) {
 
-   struct edge edge_a, edge_b;
+      return regular_cells_intersect(cell_a, cell_b);
+   } else {
 
-   // Test intersection of two edges
-   for (i = 0; i < cell_a.num_corners; ++i) {
-      for (j = 0; j < cell_b.num_corners; ++j) {
+      // Test whether one point is inside the cell
+      if (inside (cell_a, cell_b)) return 1;
+      if (inside (cell_b, cell_a)) return 1;
 
-         get_edge(cell_a, i, &edge_a);
-         get_edge(cell_b, j, &edge_b);
+      struct edge edge_a, edge_b;
 
-         if (intersect (edge_a, edge_b, NULL)) return 1;
+      // Test intersection of two edges
+      for (i = 0; i < cell_a.num_corners; ++i) {
+         for (j = 0; j < cell_b.num_corners; ++j) {
+
+            get_edge(cell_a, i, &edge_a);
+            get_edge(cell_b, j, &edge_b);
+
+            if (intersect (edge_a, edge_b, NULL)) return 1;
+         }
       }
    }
 

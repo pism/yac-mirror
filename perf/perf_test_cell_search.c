@@ -8,7 +8,7 @@ int main (void) {
 
    double * coords_x_a, * coords_x_b;
    double * coords_y_a, * coords_y_b;
-   unsigned num_cells[2] = {2048,1024};
+   unsigned num_cells[2] = {512,512};
    unsigned cylcic[2] = {0,0};
 
    unsigned i;
