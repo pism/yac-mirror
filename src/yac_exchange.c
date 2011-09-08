@@ -1,13 +1,28 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+struct target {
+  int source_rank;
+  int source_list_len;
+  int *source_list;
+  int offset;
+};
+
+struct source {
+  int target_rank;
+  int source_list_len;
+  int * source_list;
+};
+
 struct cpl_field *fptr;
-struct source_struct *sptr;
-struct target_struct *tptr;
+struct source    *sptr;
+struct target    *tptr;
+
+struct source * source_locs;
+struct target * target_locs;
 
 MPI_Status rstatus;
 MPI_Status wstatus;
-
 
 int msgtag;
 int idx;
@@ -15,8 +30,10 @@ int idx;
 int msg_len = 3;
 int msg_to_tgt[msg_len];
 int * msg_fm_src;
+
 int n_send;
 int n_recv;
+
 int source_rank;
 
 int i, n, m;
@@ -35,10 +52,14 @@ int ierr;
 
 /* Logical to activate MPI_Send/MPI_Recv behind the put/get */
 
-int l_action;
+int action;
 
+/* ---------------------------------------------------------------------- */
 
-int yac_get ( int field_id, int * field_shape, double *  recv_field, int * info ) {
+int yac_get ( int      field_id,
+              int *    field_shape,
+              double * recv_field,
+              int *    info ) {
 
   static MPI_Request *lrequests = NULL;
 
@@ -115,7 +136,9 @@ int yac_get ( int field_id, int * field_shape, double *  recv_field, int * info 
      Loop over the number of send operation (determined during the search)
      -------------------------------------------------------------------- */
 
-  recv_field = dummy;
+  size =  (field_shape[1]-field_shape[0]+1)*field_shape[2];
+
+  for ( i = 0; i < size; i++ ) recv_field[i] = dummy;
 
   for ( n = 0; n < n_recv; n++ ) {
 
@@ -183,7 +206,9 @@ int yac_get ( int field_id, int * field_shape, double *  recv_field, int * info 
 
 /* ---------------------------------------------------------------------- */
 
-int yac_put ( int field_id, int * field_shape, double * send_field ) {
+int yac_put ( int      field_id,
+              int *    field_shape,
+              double * send_field ) {
 
   int coupling   = 0;
   int end_of_run = 0;
@@ -212,6 +237,8 @@ int yac_put ( int field_id, int * field_shape, double * send_field ) {
 
   fptr = cpl_fields[field_id];
 
+  hsize = field_shape[1]-field_shape[0]+1;
+
   /* --------------------------------------------------------------------
      Store data for averaging and/or accumulation
      -------------------------------------------------------------------- */
@@ -219,16 +246,18 @@ int yac_put ( int field_id, int * field_shape, double * send_field ) {
   if ( fptr->coupling.time_operation != cpl_field_none ) {
 
     if ( fptr->send_field_acc == NULL ) {
-      fptr->send_field_acc = malloc ( (field_shape[1]-field_shape[0]+1)*field_shape[3] );
-
-      fptr->send_field_acc     = 0.0;
+      fptr->send_field_acc = malloc ( size );
       fptr->accumulation_count = 0;
+      for ( m = 0; m < nbr_bundles; m++ ) {
+	for (  i = 0; i < hsize; i++ ) {
+	  fptr->send_field_acc[m*hsize+i] = 0.0;
+	}
+      }
     }
     for ( m = 0; m < nbr_bundles; m++ ) {
-      for (  i = 0; i < len; i++ ) {
-
+      for (  i = 0; i < hsize; i++ ) {
 	fptr%accumulation_count   = fptr%accumulation_count + 1;
-	fptr%send_field_acc[i][m] = fptr%send_field_acc[i][m] + send_field[i][m];
+	fptr%send_field_acc[m*hsize+i] = fptr%send_field_acc[m*hsize+i] + send_field[m*hsize+i];
       }
     }
   }
@@ -247,7 +276,6 @@ int yac_put ( int field_id, int * field_shape, double * send_field ) {
 	     events[fptr->event_id].time_step,
 	     events[fptr->event_id].elapsed_time,
 	     events[fptr->event_id].delta_time, action );
-
 
   if ( action == 0 ) return ierror;
 
@@ -285,10 +313,10 @@ int yac_put ( int field_id, int * field_shape, double * send_field ) {
 
 	  for ( m = 0; m < nbr_bundles; m++ ) {
 	    for ( i = 0; i < len; i++ ) {
-	      send_buffer[i][m] = send_field[sptr->source_list[i][m]];
+	      send_buffer[m*len+i] = send_field[m*hsize+sptr->source_list[i]];
 	      if ( debug == 1 && debug_level > 1 )
 		printf ( "%i  extract for %i : %i  \n",
-			 ICON_global_rank, sptr%target_rank, send_buffer[i][m] );
+			 ICON_global_rank, sptr%target_rank, send_buffer[m*len+i] );
 	    }
 	  }
 	}
@@ -302,11 +330,11 @@ int yac_put ( int field_id, int * field_shape, double * send_field ) {
 
 	  for ( m = 0; m < nbr_bundles; m++ ) {
 	    for ( i = 0; i < len; i++ ) {
-	      send_buffer[i][m] = weight * fptr->send_field_acc[sptr->source_list[i][m]];
+	      send_buffer[m*len+i] = weight * fptr->send_field_acc[m*hsize+sptr->source_list[i]];
 
 		if ( debug == 1 && debug_level > 1 )
 		  printf ( "%i  extract for %i : %i  \n",
-			   ICON_global_rank, sptr%target_rank, send_buffer[i][m] );
+			   ICON_global_rank, sptr%target_rank, send_buffer[m*len+i] );
 	    }
 	  }
 	} // fptr->coupling.time_operation
@@ -342,7 +370,6 @@ int yac_put ( int field_id, int * field_shape, double * send_field ) {
       }
       else { // coupling > 0 
 
-
 	/* --------------------------------------------------------------
 	   Restart handling
 	   -------------------------------------------------------------- */
@@ -363,8 +390,11 @@ int yac_put ( int field_id, int * field_shape, double * send_field ) {
      -------------------------------------------------------------------- */
 
   if ( fptr->coupling.time_operation != cpl_field_none ) {
-    fptr->send_field_acc     = 0.0;
-    fptr->accumulation_count = 0;
+    for ( m = 0; m < nbr_bundles; m++ ) {
+      for ( i = 0; i < hsize; i++ ) {
+	fptr->send_field_acc[m*hsize+i] = 0.0;
+	fptr->accumulation_count = 0;
+      }
+    }
   }
-
 }
