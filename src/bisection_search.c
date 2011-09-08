@@ -30,7 +30,7 @@ void bisection_search (double const * data, unsigned data_length,
 
       curr_item = data[i];
 
-      if (period > 0) {
+      if (period > 0.0) {
 
          while (curr_item < lower_bound) curr_item += period;
          while (curr_item > upper_bound) curr_item -= period;
@@ -49,7 +49,7 @@ void bisection_search (double const * data, unsigned data_length,
          } else if ( curr_item == axis_data[axis_length-1] ) {
 
             found[i]    = 1;
-            position[i] = axis_length-1;
+            position[i] = axis_length-2;
 
          } else if ( (curr_item < lower_bound) != ascending_order ) {
 
