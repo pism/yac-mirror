@@ -41,8 +41,8 @@ struct halo_exchange_data {
 
 struct init_counter {
 
-   unsigned open_acks;
-   unsigned open_fins;
+   unsigned open_halo_acks;
+   unsigned open_halo_fins;
    unsigned local_process_is_finished;
 };
 
@@ -57,7 +57,7 @@ struct tags {
    unsigned halo_corner_exchange;
    unsigned halo_cell_exchange;
    unsigned halo_edge_exchange;
-   unsigned finish;
+   unsigned halo_finish;
 };
 
 enum global_grid_type {
@@ -112,6 +112,11 @@ void init_local_grid_block_unstruct(struct local_grid_block * block,
 void init_global_grid(struct global_grid * ggrid, struct communicator * comm,
                       struct local_grid_block ** blocks, unsigned num_local_blocks,
                       char * grid_name);
+
+void init_remote_global_grid(struct global_grid * ggrid, struct communicator * comm,
+                             char * grid_name); // initialises a remote global_grid
+                                                // this grid is not allowed to be defined
+                                                // locally
 
 void enddef_global_grid(struct global_grid ggrid); // blocks until all initialisation
                                                    // processes initiated by

@@ -174,7 +174,7 @@ void data_exchange_recv_callback(struct communicator * comm,
                       comm, ggrid, data_exchange_recv_callback, NULL);
 }
 
-void send_finish_messages(struct global_grid * ggrid, struct communicator * comm) {
+void send_halo_finish_messages(struct global_grid * ggrid, struct communicator * comm) {
 
    unsigned i;
    unsigned total_num_ranks;
@@ -184,7 +184,7 @@ void send_finish_messages(struct global_grid * ggrid, struct communicator * comm
 
    total_num_ranks = get_comm_size(*comm);
    this_rank = get_comm_rank(*comm);
-   tag = ggrid->type_dep_data.local.tags.finish;
+   tag = ggrid->type_dep_data.local.tags.halo_finish;
 
    for (i = 0; i < total_num_ranks; ++i)
       if (i != this_rank)
@@ -198,19 +198,19 @@ void data_exchange_recv_callback_ack(struct communicator * comm,
 
    ggrid = user_data;
 
-   if (ggrid->type_dep_data.local.init_counter.open_acks == 0) {
+   if (ggrid->type_dep_data.local.init_counter.open_halo_acks == 0) {
 
       // TODO: requires proper error handling
       exit(EXIT_FAILURE);
    }
 
-   ggrid->type_dep_data.local.init_counter.open_acks--;
+   ggrid->type_dep_data.local.init_counter.open_halo_acks--;
 
-   if (ggrid->type_dep_data.local.init_counter.open_acks == 0 &&
+   if (ggrid->type_dep_data.local.init_counter.open_halo_acks == 0 &&
        ggrid->type_dep_data.local.init_counter.local_process_is_finished) {
 
       // send finish messages
-      send_finish_messages(ggrid, comm);
+      send_halo_finish_messages(ggrid, comm);
    }
 }
 
@@ -518,7 +518,7 @@ void send_halo_request_to_remote_(struct global_grid * ggrid, struct communicato
       comm_bsend(buffer, num_halo_points_per_rank[i], COMM_UINT, i, send_tag, comm);
 
       // set up a receive to get acknowledgment
-      ggrid->type_dep_data.local.init_counter.open_acks++;
+      ggrid->type_dep_data.local.init_counter.open_halo_acks++;
       comm_recv_callback(1, COMM_UINT, i, ack_tag, comm, ggrid,
                          data_exchange_recv_callback_ack, NULL);
 
@@ -579,16 +579,16 @@ void global_grid_init_finished_callback(struct communicator * comm,
 
    ggrid = user_data;
 
-   if (ggrid->type_dep_data.local.init_counter.open_fins == 0) {
+   if (ggrid->type_dep_data.local.init_counter.open_halo_fins == 0) {
 
       // TODO: requires proper error handling
       exit(EXIT_FAILURE);
    }
 
-   ggrid->type_dep_data.local.init_counter.open_fins--;
+   ggrid->type_dep_data.local.init_counter.open_halo_fins--;
 }
 
-void set_up_finish_requests(struct global_grid * ggrid,
+void set_up_halo_finish_requests(struct global_grid * ggrid,
                             struct communicator * comm) {
 
    unsigned i;
@@ -598,7 +598,7 @@ void set_up_finish_requests(struct global_grid * ggrid,
 
    total_num_ranks = get_comm_size(*comm);
    this_rank = get_comm_rank(*comm);
-   tag = ggrid->type_dep_data.local.tags.finish;
+   tag = ggrid->type_dep_data.local.tags.halo_finish;
 
    // set up receives for finish messages of other processes
    for (i = 0; i < total_num_ranks; ++i)
@@ -618,7 +618,7 @@ void generate_comm_tags(struct global_grid * ggrid, struct communicator * comm) 
    char const * str_halo_corner_exchange          = "corner halo data exchange";
    char const * str_halo_cell_exchange            = "cell halo data exchange";
    char const * str_halo_edge_exchange            = "edge halo data exchange";
-   char const * str_finish                        = "global grid initialisation finished";
+   char const * str_halo_finish                   = "global grid halo initialisation finished";
 
    unsigned max_tag_strlen;
 
@@ -675,8 +675,8 @@ void generate_comm_tags(struct global_grid * ggrid, struct communicator * comm) 
    ggrid->type_dep_data.local.tags.halo_edge_exchange = get_unique_comm_tag(*comm, str_buf);
 
    str_buf[grid_name_strlen] = '\0';
-   strcat(str_buf, str_finish);
-   ggrid->type_dep_data.local.tags.finish = get_unique_comm_tag(*comm, str_buf);
+   strcat(str_buf, str_halo_finish);
+   ggrid->type_dep_data.local.tags.halo_finish = get_unique_comm_tag(*comm, str_buf);
 
    free(str_buf);
 }
@@ -689,8 +689,8 @@ void init_global_grid(struct global_grid * ggrid, struct communicator * comm,
    ggrid->type_dep_data.local.num_local_blocks = num_local_blocks;
    ggrid->type_dep_data.local.local_blocks = blocks;
    ggrid->comm = comm;
-   ggrid->type_dep_data.local.init_counter.open_fins = get_comm_size(*comm) - 1;
-   ggrid->type_dep_data.local.init_counter.open_acks = 0;
+   ggrid->type_dep_data.local.init_counter.open_halo_fins = get_comm_size(*comm) - 1;
+   ggrid->type_dep_data.local.init_counter.open_halo_acks = 0;
    ggrid->type_dep_data.local.init_counter.local_process_is_finished = 0;
    ggrid->name = malloc ((strlen(grid_name) + 1) * sizeof(ggrid->name[0]));
    strncpy(ggrid->name, grid_name, strlen(grid_name) + 1);
@@ -719,10 +719,10 @@ void init_global_grid(struct global_grid * ggrid, struct communicator * comm,
 
    // if the halo data receive acknowledgment handler
    // will not be able to send out finish messages
-   if (ggrid->type_dep_data.local.init_counter.open_acks == 0)
-      send_finish_messages(ggrid, comm);
+   if (ggrid->type_dep_data.local.init_counter.open_halo_acks == 0)
+      send_halo_finish_messages(ggrid, comm);
 
-   set_up_finish_requests(ggrid, comm);
+   set_up_halo_finish_requests(ggrid, comm);
 }
 
 unsigned get_halo_exchange_tag(struct global_grid ggrid, 
@@ -1086,7 +1086,7 @@ void enddef_global_grid(struct global_grid ggrid) {
    comm_wait(ggrid.comm, ggrid.type_dep_data.local.tags.halo_edge_exchange_init_ack);
    
    // wait until all processes are finished
-   comm_wait(ggrid.comm, ggrid.type_dep_data.local.tags.finish);
+   comm_wait(ggrid.comm, ggrid.type_dep_data.local.tags.halo_finish);
 
    // cancel request set up by "set_up_halo_request_handler"
    comm_cancel_recv(ggrid.comm, ggrid.type_dep_data.local.tags.halo_corner_exchange_init);
@@ -1135,4 +1135,13 @@ void free_global_grid(struct global_grid * ggrid) {
       free(ggrid->type_dep_data.local.halo_exchange_data);
       free(ggrid->name);
    }
+}
+
+void init_remote_global_grid(struct global_grid * ggrid, struct communicator * comm,
+                             char * grid_name) {
+
+   ggrid->type == REMOTE_GRID;
+   ggrid->comm = comm;
+   ggrid->name = malloc ((strlen(grid_name) + 1) * sizeof(ggrid->name[0]));
+   strncpy(ggrid->name, grid_name, strlen(grid_name) + 1);
 }
