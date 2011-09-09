@@ -60,11 +60,13 @@ struct tags {
    unsigned finish;
 };
 
-struct global_grid {
+enum global_grid_type {
+   LOCAL_GRID,
+   REMOTE_GRID,
+};
 
-   char * name;
+struct local_global_grid {
 
-   struct communicator * comm;
    struct local_grid_block ** local_blocks;
    unsigned num_local_blocks;
 
@@ -74,6 +76,23 @@ struct global_grid {
 
    struct tags tags;
    struct init_counter init_counter;
+};
+
+struct remote_global_grid {
+};
+
+struct global_grid {
+
+   char * name;
+
+   struct communicator * comm;
+
+   enum global_grid_type type;
+
+   union {
+      struct local_global_grid local;
+      struct remote_global_grid remote;
+   } type_dep_data;
 };
 
 void init_local_grid_block_unstruct(struct local_grid_block * block,

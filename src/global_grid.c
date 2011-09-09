@@ -96,7 +96,8 @@ void data_exchange_recv_callback(struct communicator * comm,
 
    unsigned * num_points_per_block;
 
-   num_points_per_block = malloc(ggrid->num_local_blocks * sizeof(*num_points_per_block));
+   num_points_per_block = malloc(ggrid->type_dep_data.local.num_local_blocks *
+                                 sizeof(*num_points_per_block));
 
    unsigned offset = 0;
 
@@ -104,59 +105,63 @@ void data_exchange_recv_callback(struct communicator * comm,
 
    data_size = 0;
 
-   if (msg.tag == ggrid->tags.halo_corner_exchange_init) {
+   if (msg.tag == ggrid->type_dep_data.local.tags.halo_corner_exchange_init) {
 
-      for (i = 0; i < ggrid->num_local_blocks; ++i) {
+      for (i = 0; i < ggrid->type_dep_data.local.num_local_blocks; ++i) {
 
-         get_matching_local_corners(*(ggrid->local_blocks[i]), msg.buffer, msg.count,
+         get_matching_local_corners(*(ggrid->type_dep_data.local.local_blocks[i]),
+                                    msg.buffer, msg.count,
                                     local_ids+offset, &num_points,
                                     buffer_position + offset);
          offset += num_points;
          num_points_per_block[i] = num_points;
-         data_size += get_num_grid_corners(*(ggrid->local_blocks[i]->grid));
+         data_size += get_num_grid_corners(*(ggrid->type_dep_data.local.local_blocks[i]->grid));
       }
 
-      ggrid->halo_exchange_data[src_rank].corners.send_buffer_position = buffer_position;
-      set_dependencies(&(ggrid->halo_exchange_data[src_rank].corners.send_points_per_block),
-                       ggrid->num_local_blocks, num_points_per_block, local_ids);
+      ggrid->type_dep_data.local.halo_exchange_data[src_rank].corners.send_buffer_position =
+         buffer_position;
+      set_dependencies(&(ggrid->type_dep_data.local.halo_exchange_data[src_rank].corners.send_points_per_block),
+                       ggrid->type_dep_data.local.num_local_blocks, num_points_per_block, local_ids);
 
-      ack_tag = ggrid->tags.halo_corner_exchange_init_ack;
+      ack_tag = ggrid->type_dep_data.local.tags.halo_corner_exchange_init_ack;
 
-   } else if (msg.tag == ggrid->tags.halo_cell_exchange_init) {
+   } else if (msg.tag == ggrid->type_dep_data.local.tags.halo_cell_exchange_init) {
 
-      for (i = 0; i < ggrid->num_local_blocks; ++i) {
+      for (i = 0; i < ggrid->type_dep_data.local.num_local_blocks; ++i) {
 
-         get_matching_local_cells(*(ggrid->local_blocks[i]), msg.buffer, msg.count,
+         get_matching_local_cells(*(ggrid->type_dep_data.local.local_blocks[i]),
+                                  msg.buffer, msg.count,
                                   local_ids+offset, &num_points,
                                   buffer_position + offset);
          offset += num_points;
          num_points_per_block[i] = num_points;
-         data_size += get_num_grid_cells(*(ggrid->local_blocks[i]->grid));
+         data_size += get_num_grid_cells(*(ggrid->type_dep_data.local.local_blocks[i]->grid));
       }
 
-      ggrid->halo_exchange_data[src_rank].cells.send_buffer_position = buffer_position;
-      set_dependencies(&(ggrid->halo_exchange_data[src_rank].cells.send_points_per_block),
-                       ggrid->num_local_blocks, num_points_per_block, local_ids);
+      ggrid->type_dep_data.local.halo_exchange_data[src_rank].cells.send_buffer_position =
+         buffer_position;
+      set_dependencies(&(ggrid->type_dep_data.local.halo_exchange_data[src_rank].cells.send_points_per_block),
+                       ggrid->type_dep_data.local.num_local_blocks, num_points_per_block, local_ids);
 
-      ack_tag = ggrid->tags.halo_cell_exchange_init_ack;
+      ack_tag = ggrid->type_dep_data.local.tags.halo_cell_exchange_init_ack;
 
-   } else if (msg.tag == ggrid->tags.halo_edge_exchange_init) {
+   } else if (msg.tag == ggrid->type_dep_data.local.tags.halo_edge_exchange_init) {
 
-      for (i = 0; i < ggrid->num_local_blocks; ++i) {
+      for (i = 0; i < ggrid->type_dep_data.local.num_local_blocks; ++i) {
 
-         get_matching_local_edges(*(ggrid->local_blocks[i]), msg.buffer, msg.count,
+         get_matching_local_edges(*(ggrid->type_dep_data.local.local_blocks[i]), msg.buffer, msg.count,
                                   local_ids+offset, &num_points,
                                   buffer_position + offset);
          offset += num_points;
          num_points_per_block[i] = num_points;
-         data_size += get_num_grid_edges(ggrid->local_blocks[i]->grid);
+         data_size += get_num_grid_edges(ggrid->type_dep_data.local.local_blocks[i]->grid);
       }
 
-      ggrid->halo_exchange_data[src_rank].edges.send_buffer_position = buffer_position;
-      set_dependencies(&(ggrid->halo_exchange_data[src_rank].edges.send_points_per_block),
-                       ggrid->num_local_blocks, num_points_per_block, local_ids);
+      ggrid->type_dep_data.local.halo_exchange_data[src_rank].edges.send_buffer_position = buffer_position;
+      set_dependencies(&(ggrid->type_dep_data.local.halo_exchange_data[src_rank].edges.send_points_per_block),
+                       ggrid->type_dep_data.local.num_local_blocks, num_points_per_block, local_ids);
 
-      ack_tag = ggrid->tags.halo_edge_exchange_init_ack;
+      ack_tag = ggrid->type_dep_data.local.tags.halo_edge_exchange_init_ack;
 
    }
 
@@ -179,7 +184,7 @@ void send_finish_messages(struct global_grid * ggrid, struct communicator * comm
 
    total_num_ranks = get_comm_size(*comm);
    this_rank = get_comm_rank(*comm);
-   tag = ggrid->tags.finish;
+   tag = ggrid->type_dep_data.local.tags.finish;
 
    for (i = 0; i < total_num_ranks; ++i)
       if (i != this_rank)
@@ -193,15 +198,16 @@ void data_exchange_recv_callback_ack(struct communicator * comm,
 
    ggrid = user_data;
 
-   if (ggrid->init_counter.open_acks == 0) {
+   if (ggrid->type_dep_data.local.init_counter.open_acks == 0) {
 
       // TODO: requires proper error handling
       exit(EXIT_FAILURE);
    }
 
-   ggrid->init_counter.open_acks--;
+   ggrid->type_dep_data.local.init_counter.open_acks--;
 
-   if (ggrid->init_counter.open_acks == 0 && ggrid->init_counter.local_process_is_finished) {
+   if (ggrid->type_dep_data.local.init_counter.open_acks == 0 &&
+       ggrid->type_dep_data.local.init_counter.local_process_is_finished) {
 
       // send finish messages
       send_finish_messages(ggrid, comm);
@@ -395,18 +401,18 @@ void set_up_halo_request_handler(struct global_grid * ggrid, struct communicator
 
    unsigned i;
 
-   for (i = 0; i < ggrid->num_local_blocks; ++i) {
+   for (i = 0; i < ggrid->type_dep_data.local.num_local_blocks; ++i) {
 
-      data_size[0] += get_num_grid_corners(*(ggrid->local_blocks[i]->grid));
-      data_size[1] += get_num_grid_cells(*(ggrid->local_blocks[i]->grid));
-      data_size[2] += get_num_grid_edges(ggrid->local_blocks[i]->grid);
+      data_size[0] += get_num_grid_corners(*(ggrid->type_dep_data.local.local_blocks[i]->grid));
+      data_size[1] += get_num_grid_cells(*(ggrid->type_dep_data.local.local_blocks[i]->grid));
+      data_size[2] += get_num_grid_edges(ggrid->type_dep_data.local.local_blocks[i]->grid);
    }
 
    unsigned tag[3];
 
-   tag[0] = ggrid->tags.halo_corner_exchange_init;
-   tag[1] = ggrid->tags.halo_cell_exchange_init;
-   tag[2] = ggrid->tags.halo_edge_exchange_init;
+   tag[0] = ggrid->type_dep_data.local.tags.halo_corner_exchange_init;
+   tag[1] = ggrid->type_dep_data.local.tags.halo_cell_exchange_init;
+   tag[2] = ggrid->type_dep_data.local.tags.halo_edge_exchange_init;
 
    comm_recv_callback(data_size[0], COMM_UINT, COMM_ANYSOURCE, tag[0],
                       comm, ggrid, data_exchange_recv_callback, NULL);
@@ -444,11 +450,14 @@ void send_halo_request_to_remote_(struct global_grid * ggrid, struct communicato
 
    for (i = 0; i < num_total_ranks; ++i) {
 
-      num_halo_points_per_rank_per_block[i] = malloc(ggrid->num_local_blocks * sizeof(**num_halo_points_per_rank_per_block));
+      num_halo_points_per_rank_per_block[i] =
+         malloc(ggrid->type_dep_data.local.num_local_blocks *
+                sizeof(**num_halo_points_per_rank_per_block));
 
-      for (j = 0; j < ggrid->num_local_blocks; ++j) {
+      for (j = 0; j < ggrid->type_dep_data.local.num_local_blocks; ++j) {
 
-         num_halo_points_per_rank_per_block[i][j] = get_num_halo_points(*(ggrid->local_blocks[j]), i);
+         num_halo_points_per_rank_per_block[i][j] =
+            get_num_halo_points(*(ggrid->type_dep_data.local.local_blocks[j]), i);
          num_halo_points_per_rank[i] += num_halo_points_per_rank_per_block[i][j];
       }
    }
@@ -497,9 +506,10 @@ void send_halo_request_to_remote_(struct global_grid * ggrid, struct communicato
 
       // collect the global indices
 
-      for (j = 0; j < ggrid->num_local_blocks; ++j) {
+      for (j = 0; j < ggrid->type_dep_data.local.num_local_blocks; ++j) {
 
-         get_halo_points(*(ggrid->local_blocks[j]), buffer+offset,
+         get_halo_points(*(ggrid->type_dep_data.local.local_blocks[j]),
+                         buffer+offset,
                          local_halo_points_per_rank_per_block[i]+offset, i);
          offset += num_halo_points_per_rank_per_block[i][j];
       }
@@ -508,13 +518,13 @@ void send_halo_request_to_remote_(struct global_grid * ggrid, struct communicato
       comm_bsend(buffer, num_halo_points_per_rank[i], COMM_UINT, i, send_tag, comm);
 
       // set up a receive to get acknowledgment
-      ggrid->init_counter.open_acks++;
+      ggrid->type_dep_data.local.init_counter.open_acks++;
       comm_recv_callback(1, COMM_UINT, i, ack_tag, comm, ggrid,
                          data_exchange_recv_callback_ack, NULL);
 
       // store receive list
-      set_recv_points_per_block(ggrid->halo_exchange_data + i,
-                                ggrid->num_local_blocks,
+      set_recv_points_per_block(ggrid->type_dep_data.local.halo_exchange_data + i,
+                                ggrid->type_dep_data.local.num_local_blocks,
                                 num_halo_points_per_rank_per_block[i],
                                 local_halo_points_per_rank_per_block[i]);
    }
@@ -529,18 +539,18 @@ void send_halo_request_to_remote(struct global_grid * ggrid, struct communicator
 
    send_halo_request_to_remote_(ggrid, comm, get_num_halo_corners,
                                 set_recv_points_per_block_corner,
-                                ggrid->tags.halo_corner_exchange_init, 
-                                ggrid->tags.halo_corner_exchange_init_ack,
+                                ggrid->type_dep_data.local.tags.halo_corner_exchange_init, 
+                                ggrid->type_dep_data.local.tags.halo_corner_exchange_init_ack,
                                 get_halo_corners);
    send_halo_request_to_remote_(ggrid, comm, get_num_halo_cells,
                                 set_recv_points_per_block_cell,
-                                ggrid->tags.halo_cell_exchange_init, 
-                                ggrid->tags.halo_cell_exchange_init_ack,
+                                ggrid->type_dep_data.local.tags.halo_cell_exchange_init, 
+                                ggrid->type_dep_data.local.tags.halo_cell_exchange_init_ack,
                                 get_halo_cells);
    send_halo_request_to_remote_(ggrid, comm, get_num_halo_edges,
                                 set_recv_points_per_block_edge,
-                                ggrid->tags.halo_edge_exchange_init, 
-                                ggrid->tags.halo_edge_exchange_init_ack,
+                                ggrid->type_dep_data.local.tags.halo_edge_exchange_init, 
+                                ggrid->type_dep_data.local.tags.halo_edge_exchange_init_ack,
                                 get_halo_edges);
 }
 
@@ -569,13 +579,13 @@ void global_grid_init_finished_callback(struct communicator * comm,
 
    ggrid = user_data;
 
-   if (ggrid->init_counter.open_fins == 0) {
+   if (ggrid->type_dep_data.local.init_counter.open_fins == 0) {
 
       // TODO: requires proper error handling
       exit(EXIT_FAILURE);
    }
 
-   ggrid->init_counter.open_fins--;
+   ggrid->type_dep_data.local.init_counter.open_fins--;
 }
 
 void set_up_finish_requests(struct global_grid * ggrid,
@@ -588,7 +598,7 @@ void set_up_finish_requests(struct global_grid * ggrid,
 
    total_num_ranks = get_comm_size(*comm);
    this_rank = get_comm_rank(*comm);
-   tag = ggrid->tags.finish;
+   tag = ggrid->type_dep_data.local.tags.finish;
 
    // set up receives for finish messages of other processes
    for (i = 0; i < total_num_ranks; ++i)
@@ -630,43 +640,43 @@ void generate_comm_tags(struct global_grid * ggrid, struct communicator * comm) 
 
    str_buf[grid_name_strlen] = '\0';
    strcat(str_buf, str_halo_corner_exchange_init);
-   ggrid->tags.halo_corner_exchange_init = get_unique_comm_tag(*comm, str_buf);
+   ggrid->type_dep_data.local.tags.halo_corner_exchange_init = get_unique_comm_tag(*comm, str_buf);
 
    str_buf[grid_name_strlen] = '\0';
    strcat(str_buf, str_halo_cell_exchange_init);
-   ggrid->tags.halo_cell_exchange_init = get_unique_comm_tag(*comm, str_buf);
+   ggrid->type_dep_data.local.tags.halo_cell_exchange_init = get_unique_comm_tag(*comm, str_buf);
 
    str_buf[grid_name_strlen] = '\0';
    strcat(str_buf, str_halo_edge_exchange_init);
-   ggrid->tags.halo_edge_exchange_init = get_unique_comm_tag(*comm, str_buf);
+   ggrid->type_dep_data.local.tags.halo_edge_exchange_init = get_unique_comm_tag(*comm, str_buf);
 
    str_buf[grid_name_strlen] = '\0';
    strcat(str_buf, str_halo_corner_exchange_init_ack);
-   ggrid->tags.halo_corner_exchange_init_ack = get_unique_comm_tag(*comm, str_buf);
+   ggrid->type_dep_data.local.tags.halo_corner_exchange_init_ack = get_unique_comm_tag(*comm, str_buf);
 
    str_buf[grid_name_strlen] = '\0';
    strcat(str_buf, str_halo_cell_exchange_init_ack);
-   ggrid->tags.halo_cell_exchange_init_ack = get_unique_comm_tag(*comm, str_buf);
+   ggrid->type_dep_data.local.tags.halo_cell_exchange_init_ack = get_unique_comm_tag(*comm, str_buf);
 
    str_buf[grid_name_strlen] = '\0';
    strcat(str_buf, str_halo_edge_exchange_init_ack);
-   ggrid->tags.halo_edge_exchange_init_ack = get_unique_comm_tag(*comm, str_buf);
+   ggrid->type_dep_data.local.tags.halo_edge_exchange_init_ack = get_unique_comm_tag(*comm, str_buf);
 
    str_buf[grid_name_strlen] = '\0';
    strcat(str_buf, str_halo_corner_exchange);
-   ggrid->tags.halo_corner_exchange = get_unique_comm_tag(*comm, str_buf);
+   ggrid->type_dep_data.local.tags.halo_corner_exchange = get_unique_comm_tag(*comm, str_buf);
 
    str_buf[grid_name_strlen] = '\0';
    strcat(str_buf, str_halo_cell_exchange);
-   ggrid->tags.halo_cell_exchange = get_unique_comm_tag(*comm, str_buf);
+   ggrid->type_dep_data.local.tags.halo_cell_exchange = get_unique_comm_tag(*comm, str_buf);
 
    str_buf[grid_name_strlen] = '\0';
    strcat(str_buf, str_halo_edge_exchange);
-   ggrid->tags.halo_edge_exchange = get_unique_comm_tag(*comm, str_buf);
+   ggrid->type_dep_data.local.tags.halo_edge_exchange = get_unique_comm_tag(*comm, str_buf);
 
    str_buf[grid_name_strlen] = '\0';
    strcat(str_buf, str_finish);
-   ggrid->tags.finish = get_unique_comm_tag(*comm, str_buf);
+   ggrid->type_dep_data.local.tags.finish = get_unique_comm_tag(*comm, str_buf);
 
    free(str_buf);
 }
@@ -675,12 +685,13 @@ void init_global_grid(struct global_grid * ggrid, struct communicator * comm,
                       struct local_grid_block ** blocks, unsigned num_local_blocks,
                       char * grid_name) {
 
-   ggrid->num_local_blocks = num_local_blocks;
-   ggrid->local_blocks = blocks;
+   ggrid->type == LOCAL_GRID;
+   ggrid->type_dep_data.local.num_local_blocks = num_local_blocks;
+   ggrid->type_dep_data.local.local_blocks = blocks;
    ggrid->comm = comm;
-   ggrid->init_counter.open_fins = get_comm_size(*comm) - 1;
-   ggrid->init_counter.open_acks = 0;
-   ggrid->init_counter.local_process_is_finished = 0;
+   ggrid->type_dep_data.local.init_counter.open_fins = get_comm_size(*comm) - 1;
+   ggrid->type_dep_data.local.init_counter.open_acks = 0;
+   ggrid->type_dep_data.local.init_counter.local_process_is_finished = 0;
    ggrid->name = malloc ((strlen(grid_name) + 1) * sizeof(ggrid->name[0]));
    strncpy(ggrid->name, grid_name, strlen(grid_name) + 1);
 
@@ -690,12 +701,13 @@ void init_global_grid(struct global_grid * ggrid, struct communicator * comm,
 
    num_total_ranks = get_comm_size(*comm);
 
-   ggrid->halo_exchange_data = malloc(num_total_ranks * sizeof(ggrid->halo_exchange_data[0]));
+   ggrid->type_dep_data.local.halo_exchange_data = malloc(num_total_ranks *
+      sizeof(ggrid->type_dep_data.local.halo_exchange_data[0]));
 
    unsigned i;
 
    for (i = 0; i < num_total_ranks; ++i)
-      init_halo_exchange_data(ggrid->halo_exchange_data + i);
+      init_halo_exchange_data(ggrid->type_dep_data.local.halo_exchange_data + i);
 
    set_up_halo_request_handler(ggrid, comm);
 
@@ -703,11 +715,11 @@ void init_global_grid(struct global_grid * ggrid, struct communicator * comm,
 
    // indicate that all sends and receives for the halo exchange
    // initialisation are set up
-   ggrid->init_counter.local_process_is_finished = 1;
+   ggrid->type_dep_data.local.init_counter.local_process_is_finished = 1;
 
    // if the halo data receive acknowledgment handler
    // will not be able to send out finish messages
-   if (ggrid->init_counter.open_acks == 0)
+   if (ggrid->type_dep_data.local.init_counter.open_acks == 0)
       send_finish_messages(ggrid, comm);
 
    set_up_finish_requests(ggrid, comm);
@@ -718,11 +730,11 @@ unsigned get_halo_exchange_tag(struct global_grid ggrid,
 
    switch (data_location) {
       case CORNER:
-         return ggrid.tags.halo_corner_exchange;
+         return ggrid.type_dep_data.local.tags.halo_corner_exchange;
       case CELL:
-         return ggrid.tags.halo_cell_exchange;
+         return ggrid.type_dep_data.local.tags.halo_cell_exchange;
       case EDGE:
-         return ggrid.tags.halo_edge_exchange;
+         return ggrid.type_dep_data.local.tags.halo_edge_exchange;
    }
 
    // TODO: requires proper error handling
@@ -750,13 +762,16 @@ void send_halo_data(struct global_grid ggrid, double ** data,
 
       switch (data_location) {
          case CORNER:
-            curr_buffer_size = get_total_num_dependencies(ggrid.halo_exchange_data[i].corners.send_points_per_block);
+            curr_buffer_size = get_total_num_dependencies(
+               ggrid.type_dep_data.local.halo_exchange_data[i].corners.send_points_per_block);
             break;
          case CELL:
-            curr_buffer_size = get_total_num_dependencies(ggrid.halo_exchange_data[i].cells.send_points_per_block);
+            curr_buffer_size = get_total_num_dependencies(
+               ggrid.type_dep_data.local.halo_exchange_data[i].cells.send_points_per_block);
             break;
          case EDGE:
-            curr_buffer_size = get_total_num_dependencies(ggrid.halo_exchange_data[i].edges.send_points_per_block);
+            curr_buffer_size = get_total_num_dependencies(
+               ggrid.type_dep_data.local.halo_exchange_data[i].edges.send_points_per_block);
             break;
       }
 
@@ -777,7 +792,7 @@ void send_halo_data(struct global_grid ggrid, double ** data,
          offset = 0;
 
          // for all local blocks
-         for (j = 0; j < ggrid.num_local_blocks; ++j) {
+         for (j = 0; j < ggrid.type_dep_data.local.num_local_blocks; ++j) {
 
             // collect the respective data of the current local block
 
@@ -787,25 +802,25 @@ void send_halo_data(struct global_grid ggrid, double ** data,
 
             switch (data_location) {
                case CORNER:
-                  send_buffer_position = ggrid.halo_exchange_data[i].corners.send_buffer_position;
+                  send_buffer_position = ggrid.type_dep_data.local.halo_exchange_data[i].corners.send_buffer_position;
                   if (send_buffer_position == NULL)
                      continue;
-                  num_curr_points = ggrid.halo_exchange_data[i].corners.send_points_per_block.num_deps_per_element[j];
-                  curr_points = get_dependencies_of_element(*(struct const_dep_list*)&(ggrid.halo_exchange_data[i].corners.send_points_per_block), j);
+                  num_curr_points = ggrid.type_dep_data.local.halo_exchange_data[i].corners.send_points_per_block.num_deps_per_element[j];
+                  curr_points = get_dependencies_of_element(*(struct const_dep_list*)&(ggrid.type_dep_data.local.halo_exchange_data[i].corners.send_points_per_block), j);
                   break;
                case CELL:
-                  send_buffer_position = ggrid.halo_exchange_data[i].cells.send_buffer_position;
+                  send_buffer_position = ggrid.type_dep_data.local.halo_exchange_data[i].cells.send_buffer_position;
                   if (send_buffer_position == NULL)
                      continue;
-                  num_curr_points = ggrid.halo_exchange_data[i].cells.send_points_per_block.num_deps_per_element[j];
-                  curr_points = get_dependencies_of_element(*(struct const_dep_list*)&(ggrid.halo_exchange_data[i].cells.send_points_per_block), j);
+                  num_curr_points = ggrid.type_dep_data.local.halo_exchange_data[i].cells.send_points_per_block.num_deps_per_element[j];
+                  curr_points = get_dependencies_of_element(*(struct const_dep_list*)&(ggrid.type_dep_data.local.halo_exchange_data[i].cells.send_points_per_block), j);
                   break;
                case EDGE:
-                  send_buffer_position = ggrid.halo_exchange_data[i].edges.send_buffer_position;
+                  send_buffer_position = ggrid.type_dep_data.local.halo_exchange_data[i].edges.send_buffer_position;
                   if (send_buffer_position == NULL)
                      continue;
-                  num_curr_points = ggrid.halo_exchange_data[i].edges.send_points_per_block.num_deps_per_element[j];
-                  curr_points = get_dependencies_of_element(*(struct const_dep_list*)&(ggrid.halo_exchange_data[i].edges.send_points_per_block), j);
+                  num_curr_points = ggrid.type_dep_data.local.halo_exchange_data[i].edges.send_points_per_block.num_deps_per_element[j];
+                  curr_points = get_dependencies_of_element(*(struct const_dep_list*)&(ggrid.type_dep_data.local.halo_exchange_data[i].edges.send_points_per_block), j);
                   break;
             }
             
@@ -834,29 +849,29 @@ void unpack_halo_data (struct global_grid ggrid, unsigned src_rank,
    unsigned offset, i, j;
 
    // for all local blocks
-   for (i = 0, offset = 0; i < ggrid.num_local_blocks; ++i) {
+   for (i = 0, offset = 0; i < ggrid.type_dep_data.local.num_local_blocks; ++i) {
 
       unsigned num_curr_points;
       unsigned const * curr_points;
 
       switch (data_location) {
          case CORNER:
-            if (ggrid.halo_exchange_data[src_rank].corners.recv_points_per_block.num_elements == 0)
+            if (ggrid.type_dep_data.local.halo_exchange_data[src_rank].corners.recv_points_per_block.num_elements == 0)
                continue;
-            num_curr_points = ggrid.halo_exchange_data[src_rank].corners.recv_points_per_block.num_deps_per_element[i];
-            curr_points = get_dependencies_of_element(*(struct const_dep_list*)&(ggrid.halo_exchange_data[src_rank].corners.recv_points_per_block), i);
+            num_curr_points = ggrid.type_dep_data.local.halo_exchange_data[src_rank].corners.recv_points_per_block.num_deps_per_element[i];
+            curr_points = get_dependencies_of_element(*(struct const_dep_list*)&(ggrid.type_dep_data.local.halo_exchange_data[src_rank].corners.recv_points_per_block), i);
             break;
          case CELL:
-            if (ggrid.halo_exchange_data[src_rank].cells.recv_points_per_block.num_elements == 0)
+            if (ggrid.type_dep_data.local.halo_exchange_data[src_rank].cells.recv_points_per_block.num_elements == 0)
                continue;
-            num_curr_points = ggrid.halo_exchange_data[src_rank].cells.recv_points_per_block.num_deps_per_element[i];
-            curr_points = get_dependencies_of_element(*(struct const_dep_list*)&(ggrid.halo_exchange_data[src_rank].cells.recv_points_per_block), i);
+            num_curr_points = ggrid.type_dep_data.local.halo_exchange_data[src_rank].cells.recv_points_per_block.num_deps_per_element[i];
+            curr_points = get_dependencies_of_element(*(struct const_dep_list*)&(ggrid.type_dep_data.local.halo_exchange_data[src_rank].cells.recv_points_per_block), i);
             break;
          case EDGE:
-            if (ggrid.halo_exchange_data[src_rank].edges.recv_points_per_block.num_elements == 0)
+            if (ggrid.type_dep_data.local.halo_exchange_data[src_rank].edges.recv_points_per_block.num_elements == 0)
                continue;
-            num_curr_points = ggrid.halo_exchange_data[src_rank].edges.recv_points_per_block.num_deps_per_element[i];
-            curr_points = get_dependencies_of_element(*(struct const_dep_list*)&(ggrid.halo_exchange_data[src_rank].edges.recv_points_per_block), i);
+            num_curr_points = ggrid.type_dep_data.local.halo_exchange_data[src_rank].edges.recv_points_per_block.num_deps_per_element[i];
+            curr_points = get_dependencies_of_element(*(struct const_dep_list*)&(ggrid.type_dep_data.local.halo_exchange_data[src_rank].edges.recv_points_per_block), i);
             break;
       }
 
@@ -883,13 +898,13 @@ unsigned get_max_recv_buffer_size(struct global_grid ggrid,
 
       switch (data_location) {
          case CORNER:
-            curr_buffer_size = get_total_num_dependencies(ggrid.halo_exchange_data[i].corners.recv_points_per_block);
+            curr_buffer_size = get_total_num_dependencies(ggrid.type_dep_data.local.halo_exchange_data[i].corners.recv_points_per_block);
             break;
          case CELL:
-            curr_buffer_size = get_total_num_dependencies(ggrid.halo_exchange_data[i].cells.recv_points_per_block);
+            curr_buffer_size = get_total_num_dependencies(ggrid.type_dep_data.local.halo_exchange_data[i].cells.recv_points_per_block);
             break;
          case EDGE:
-            curr_buffer_size = get_total_num_dependencies(ggrid.halo_exchange_data[i].edges.recv_points_per_block);
+            curr_buffer_size = get_total_num_dependencies(ggrid.type_dep_data.local.halo_exchange_data[i].edges.recv_points_per_block);
             break;
       }
 
@@ -926,13 +941,13 @@ void recv_halo_data(struct global_grid ggrid, double ** data,
 
          switch (data_location) {
             case CORNER:
-               curr_num_halo_points = get_total_num_dependencies(ggrid.halo_exchange_data[i].corners.recv_points_per_block);
+               curr_num_halo_points = get_total_num_dependencies(ggrid.type_dep_data.local.halo_exchange_data[i].corners.recv_points_per_block);
                break;
             case CELL:
-               curr_num_halo_points = get_total_num_dependencies(ggrid.halo_exchange_data[i].cells.recv_points_per_block);
+               curr_num_halo_points = get_total_num_dependencies(ggrid.type_dep_data.local.halo_exchange_data[i].cells.recv_points_per_block);
                break;
             case EDGE:
-               curr_num_halo_points = get_total_num_dependencies(ggrid.halo_exchange_data[i].edges.recv_points_per_block);
+               curr_num_halo_points = get_total_num_dependencies(ggrid.type_dep_data.local.halo_exchange_data[i].edges.recv_points_per_block);
                break;
          }
       
@@ -993,13 +1008,16 @@ void recv_halo_data_async(struct global_grid ggrid, double ** data,
 
       switch (data_location) {
          case CORNER:
-            curr_num_halo_points = get_total_num_dependencies(ggrid.halo_exchange_data[i].corners.recv_points_per_block);
+            curr_num_halo_points = get_total_num_dependencies(
+               ggrid.type_dep_data.local.halo_exchange_data[i].corners.recv_points_per_block);
             break;
          case CELL:
-            curr_num_halo_points = get_total_num_dependencies(ggrid.halo_exchange_data[i].cells.recv_points_per_block);
+            curr_num_halo_points = get_total_num_dependencies(
+               ggrid.type_dep_data.local.halo_exchange_data[i].cells.recv_points_per_block);
             break;
          case EDGE:
-            curr_num_halo_points = get_total_num_dependencies(ggrid.halo_exchange_data[i].edges.recv_points_per_block);
+            curr_num_halo_points = get_total_num_dependencies(
+               ggrid.type_dep_data.local.halo_exchange_data[i].edges.recv_points_per_block);
             break;
       }
    
@@ -1025,6 +1043,12 @@ void recv_halo_data_async(struct global_grid ggrid, double ** data,
 void update_halo_data(struct global_grid ggrid, double ** data,
                       enum location data_location) {
 
+   if (ggrid.type == REMOTE_GRID) {
+
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+
    send_halo_data(ggrid, data, data_location);
 
    recv_halo_data(ggrid, data, data_location);
@@ -1032,6 +1056,12 @@ void update_halo_data(struct global_grid ggrid, double ** data,
 
 void update_halo_data_async(struct global_grid ggrid, double ** data,
                             enum location data_location) {
+
+   if (ggrid.type == REMOTE_GRID) {
+
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
 
    send_halo_data(ggrid, data, data_location);
    recv_halo_data_async(ggrid, data, data_location);
@@ -1044,18 +1074,24 @@ void update_halo_data_sync(struct global_grid ggrid, enum location data_location
 
 void enddef_global_grid(struct global_grid ggrid) {
 
+   if (ggrid.type == REMOTE_GRID) {
+
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+
    // wait until all local initialisation processes are finished
-   comm_wait(ggrid.comm, ggrid.tags.halo_corner_exchange_init_ack);
-   comm_wait(ggrid.comm, ggrid.tags.halo_cell_exchange_init_ack);
-   comm_wait(ggrid.comm, ggrid.tags.halo_edge_exchange_init_ack);
+   comm_wait(ggrid.comm, ggrid.type_dep_data.local.tags.halo_corner_exchange_init_ack);
+   comm_wait(ggrid.comm, ggrid.type_dep_data.local.tags.halo_cell_exchange_init_ack);
+   comm_wait(ggrid.comm, ggrid.type_dep_data.local.tags.halo_edge_exchange_init_ack);
    
    // wait until all processes are finished
-   comm_wait(ggrid.comm, ggrid.tags.finish);
+   comm_wait(ggrid.comm, ggrid.type_dep_data.local.tags.finish);
 
    // cancel request set up by "set_up_halo_request_handler"
-   comm_cancel_recv(ggrid.comm, ggrid.tags.halo_corner_exchange_init);
-   comm_cancel_recv(ggrid.comm, ggrid.tags.halo_cell_exchange_init);
-   comm_cancel_recv(ggrid.comm, ggrid.tags.halo_edge_exchange_init);
+   comm_cancel_recv(ggrid.comm, ggrid.type_dep_data.local.tags.halo_corner_exchange_init);
+   comm_cancel_recv(ggrid.comm, ggrid.type_dep_data.local.tags.halo_cell_exchange_init);
+   comm_cancel_recv(ggrid.comm, ggrid.type_dep_data.local.tags.halo_edge_exchange_init);
 }
 
 void free_local_grid_block(struct local_grid_block * block) {
@@ -1087,13 +1123,16 @@ void free_halo_exchange_data(struct halo_exchange_data * data,
 
 void free_global_grid(struct global_grid * ggrid) {
 
-   unsigned i;
+   if (ggrid->type == LOCAL_GRID) {
 
-   for (i = 0; i < ggrid->num_local_blocks; ++i)
-      free_local_grid_block(ggrid->local_blocks[i]);
+      unsigned i;
 
-   free_halo_exchange_data(ggrid->halo_exchange_data,
-                           get_comm_size(*(ggrid->comm)));
-   free(ggrid->halo_exchange_data);
-   free(ggrid->name);
+      for (i = 0; i < ggrid->type_dep_data.local.num_local_blocks; ++i)
+         free_local_grid_block(ggrid->type_dep_data.local.local_blocks[i]);
+
+      free_halo_exchange_data(ggrid->type_dep_data.local.halo_exchange_data,
+                              get_comm_size(*(ggrid->comm)));
+      free(ggrid->type_dep_data.local.halo_exchange_data);
+      free(ggrid->name);
+   }
 }
