@@ -245,3 +245,30 @@
 #ifdef __WITHOUT_ISO_C_BINDING
      FCALLSCSUB5 ( yac_cdef_point_connectivity, YAC_CDEF_POINT_CONNECTIVITY, yac_cdef_point_connectivity, INT, INT, INTV, INT, INTV )
 #endif
+
+
+/* -------------------------------------------------------------------------------- */
+
+/** Definition of the coupling field
+
+     \param field_name         - character string providing the name of the coupling field
+     \param grid_id            - grid_id as returned by yac_cdef_grid
+     \param point_id           - 
+     \param mask_id            -  
+     \param nbr_hor_points     - 
+     \param nbr_bundles        - 
+     \param field_id           - returned field_id which has to be used to identify coupling fields
+                                 in yac_put and yac_get.
+*/
+
+       void yac_cdef_field ( char const * field_name,
+                             int const grid_id,
+                             int const point_id,
+                             int const mask_id,
+                             int const nbr_hor_points,
+                             int const nbr_bundles,
+                             int * const field_id );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+       FCALLSCSUB7 ( yac_cdef_field, YAC_CDEF_FIELD, yac_cdef_field, STRING, INT, INT, INT, INT, INT, PINT )
+#endif

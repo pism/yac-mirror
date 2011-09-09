@@ -13,6 +13,8 @@ int main (void) {
   int time_step;
   int lag;
 
+  enum reduction_type time_operation;
+
   struct timeFormat current;
   struct timeFormat final;
 
@@ -40,8 +42,9 @@ int main (void) {
   delta_time = 100;
   time_step  = 10;
   lag        = 0;
+  time_operation = AVERAGE;
 
-  event_add ( id, delta_time, time_step, lag, current, final );
+  event_add ( id, delta_time, time_step, lag, time_operation, current, final );
 
   /* --------------- Second event ----------------- */
 
@@ -59,7 +62,7 @@ int main (void) {
 
   id = event_id[1];
 
-  event_add ( id, delta_time, time_step, lag, current, final );
+  event_add ( id, delta_time, time_step, lag, time_operation, current, final );
 
   /* --------------- Check what's inside ---------- */
 

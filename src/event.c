@@ -63,6 +63,7 @@ void event_init ( int * event_id ) {
   event->time_step    = 0;
   event->elapsed_time = 0;
   event->lag          = 0;
+  event->time_operation = INSTANT;
 
   event_init_time ( event );
 
@@ -76,8 +77,9 @@ void event_add ( int event_id,
                  int delta_time,
                  int time_step,
                  int lag,
-		 struct timeFormat current,
-		 struct timeFormat final ) {
+                 enum reduction_type time_operation, 
+                 struct timeFormat current,
+                 struct timeFormat final ) {
 
   struct event * event;
   struct timeFormat addtime;
@@ -92,10 +94,11 @@ void event_add ( int event_id,
 
   /* set the event triggering parameters */
 
-  event->is_set     = 1;
-  event->delta_time = delta_time;
-  event->time_step  = time_step;
-  event->lag        = lag;
+  event->is_set         = 1;
+  event->delta_time     = delta_time;
+  event->time_step      = time_step;
+  event->lag            = lag;
+  event->time_operation = lag;
 
   event->julian.current.day    = current.day;
   event->julian.current.second = current.second;
@@ -186,4 +189,67 @@ int event_check ( int event_id ) {
   return action;
 }
 
+/* ----------------------------------------- */
 
+int get_event_lag ( int event_id ) {
+
+  struct event * event;
+
+  /* Get the event form the handle */
+
+  event = unique_id_to_pointer(event_id);
+
+  return event->lag;
+}
+
+/* ----------------------------------------- */
+
+int get_event_time_step ( int event_id ) {
+
+  struct event * event;
+
+  /* Get the event form the handle */
+
+  event = unique_id_to_pointer(event_id);
+
+  return event->time_step;
+}
+
+/* ----------------------------------------- */
+
+int get_event_elapsed_time ( int event_id ) {
+
+  struct event * event;
+
+  /* Get the event form the handle */
+
+  event = unique_id_to_pointer(event_id);
+
+  return event->elapsed_time;
+}
+
+/* ----------------------------------------- */
+
+int get_event_delta_time ( int event_id ) {
+
+  struct event * event;
+
+  /* Get the event form the handle */
+
+  event = unique_id_to_pointer(event_id);
+
+  return event->delta_time;
+}
+
+/* ----------------------------------------- */
+
+int get_event_time_operation ( int event_id ) {
+
+  struct event * event;
+
+  /* Get the event form the handle */
+
+  event = unique_id_to_pointer(event_id);
+
+  return event->time_operation;
+}

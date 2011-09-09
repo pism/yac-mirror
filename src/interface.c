@@ -4,6 +4,7 @@
 #include "component.h"
 #include "grid.h"
 #include "points.h"
+#include "fields.h"
 #include "interface.h"
 
 
@@ -344,6 +345,33 @@
                                         int * const nbr_connections,
                                         int const nbr_entries,
                                         int * const point_connectivity ) {
+
+       return;
+     }
+
+/* -------------------------------------------------------------------------------- */
+
+       void yac_cdef_field ( char const * field_name,
+                             int const grid_id,
+                             int const point_id,
+                             int const mask_id,
+                             int const nbr_hor_points,
+                             int const nbr_bundles,
+                             int * const field_id ) {
+
+       struct component * component;
+       struct grid * grid;
+       struct coupling_field * coupling_field;
+
+       // allocate memory for one coupling field
+
+       coupling_field = malloc(1 * sizeof (*coupling_field));
+
+       // initialise the rest of the grid structure
+
+/*        init_coupling_field ( coupling_field ); */
+
+       *field_id = pointer_to_unique_id(coupling_field);
 
        return;
      }

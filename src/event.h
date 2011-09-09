@@ -5,6 +5,12 @@ enum action_type {
   CHECKPOINT = 3,
 };
 
+enum reduction_type {
+  INSTANT    = 0,
+  ACCUMULATE = 1,
+  AVERAGE    = 2,
+};
+
 struct timeFormat {
   long day;
   long second;
@@ -22,6 +28,7 @@ struct event {
   int elapsed_time;
   int lag;
   struct timeStruct julian;
+  enum reduction_type time_operation;
   enum action_type action;
 };
 
@@ -49,6 +56,7 @@ void event_add ( int event_id,
                  int delta_time,
                  int time_step,
                  int lag, 
+                 enum reduction_type time_operation, 
                  struct timeFormat current,
 		 struct timeFormat final );
 
@@ -57,3 +65,12 @@ void event_add ( int event_id,
 
 int event_check ( int event_id );
 
+int get_event_lag ( int event_id );
+
+int get_event_time_step ( int event_id );
+
+int get_event_elapsed_time ( int event_id );
+
+int get_event_delta_time ( int event_id );
+
+int get_event_time_operation ( int event_id );

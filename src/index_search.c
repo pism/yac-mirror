@@ -376,6 +376,7 @@ void index_search ( int source_comp_id, int source_grid_id ) {
      ------------------------------------------------------------------- */
 
   source_locs = malloc ( n_answers2recv * sizeof(source_locs[0]) );
+  source_loc_size = n_answers2recv;
 
   for ( n = 0; n < n_answers2recv; n++ ) {
 
@@ -574,6 +575,7 @@ void index_search ( int source_comp_id, int source_grid_id ) {
      ------------------------------------------------------------------- */
 
   target_locs = malloc ( n_answers2recv * sizeof(target_locs[0]) );
+  target_loc_size = n_answers2recv;
 
   for ( n = 0; n < n_answers2recv; n++ ) {
     target_locs[n].source_list_len = 0;
