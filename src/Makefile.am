@@ -14,6 +14,8 @@ libyac_a_SOURCES = 							\
 	communicator_local.h						\
 	component.c							\
 	component.h							\
+	data_exchange.c							\
+	data_exchange.h							\
 	event.c								\
 	event.h								\
 	fields.c							\

@@ -1,8 +1,9 @@
 noinst_PROGRAMS =							\
 	test_bsend.x							\
-	test_bisection.x                                                \
+	test_bisection.x						\
 	test_cell_search.x						\
 	test_communicator.x						\
+	test_data_exchange_direct.x					\
 	test_def_elements.x						\
 	test_def_grid.x							\
 	test_def_points.x						\
@@ -67,6 +68,8 @@ test_quicksort_x_SOURCES = test_quicksort.c
 test_communicator_x_SOURCES = test_communicator.c
 
 test_global_grid_x_SOURCES = test_global_grid.c
+
+test_data_exchange_direct_x_SOURCES = test_data_exchange_direct.c
 
 AM_CFLAGS = -I$(srcdir)/../src
 
