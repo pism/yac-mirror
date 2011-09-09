@@ -1,14 +1,14 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#include "tests.h"
+
 #include "grid.h"
 #include "communicator.h"
 #include "communicator_local.h"
 #include "global_grid.h"
 
 int main (void) {
-
-   unsigned num_errors = 0;
 
    { // tests with a single "process"
 
@@ -103,7 +103,7 @@ int main (void) {
 
                if (cell_ref_data_a[i] != cell_data_a[i] ||
                    cell_ref_data_b[i] != cell_data_b[i])
-                  fputs("error in update_halo_data cell\n",stderr), num_errors++;
+                  PUT_ERR("error in update_halo_data cell\n")
             }
          }
 
@@ -124,7 +124,7 @@ int main (void) {
 
                if (corner_ref_data_a[i] != corner_data_a[i] ||
                    corner_ref_data_b[i] != corner_data_b[i])
-                  fputs("error in update_halo_data corner\n",stderr), num_errors++;
+                  PUT_ERR("error in update_halo_data corner\n")
             }
          }
 
@@ -145,7 +145,7 @@ int main (void) {
 
                if (edge_ref_data_a[i] != edge_data_a[i] ||
                    edge_ref_data_b[i] != edge_data_b[i])
-                  fputs("error in update_halo_data edge\n",stderr), num_errors++;
+                  PUT_ERR("error in update_halo_data edge\n")
             }
          }
 
@@ -255,7 +255,7 @@ int main (void) {
             for (i = 0; i < 4; ++i)
                for (j = 0; j < 4; ++j)
                   if (cell_data_input[i][j] != cell_ref_data[i][j])
-                     fputs("error in update_halo_data cell\n",stderr), num_errors++;
+                     PUT_ERR("error in update_halo_data cell\n")
          }
 
          { // corner halo exchange tests (no halo cells defined)
@@ -272,7 +272,7 @@ int main (void) {
             for (i = 0; i < 4; ++i)
                for (j = 0; j < 4; ++j)
                   if (corner_data_input[i][j] != global_corner_ids[i][j])
-                     fputs("error in update_halo_data corner\n",stderr), num_errors++;
+                     PUT_ERR("error in update_halo_data corner\n")
          }
 
          { // edge halo exchange tests (no halo cells defined)
@@ -289,7 +289,7 @@ int main (void) {
             for (i = 0; i < 4; ++i)
                for (j = 0; j < 4; ++j)
                   if (edge_data_input[i][j] != global_edge_ids[i][j])
-                     fputs("error in update_halo_data edge\n",stderr), num_errors++;
+                     PUT_ERR("error in update_halo_data edge\n")
          }
 
          for (i = 0; i < 2; ++i)
@@ -399,7 +399,7 @@ int main (void) {
             for (i = 0; i < 4; ++i)
                for (j = 0; j < 4; ++j)
                   if (cell_data_input[i][j] != cell_ref_data[i][j])
-                     fputs("error in update_halo_data cell\n",stderr), num_errors++;
+                     PUT_ERR("error in update_halo_data cell\n")
          }
 
          { // corner halo exchange tests (no halo cells defined)
@@ -416,7 +416,7 @@ int main (void) {
             for (i = 0; i < 4; ++i)
                for (j = 0; j < 4; ++j)
                   if (corner_data_input[i][j] != global_corner_ids[i][j])
-                     fputs("error in update_halo_data corner\n",stderr), num_errors++;
+                     PUT_ERR("error in update_halo_data corner\n")
          }
 
          { // edge halo exchange tests (no halo cells defined)
@@ -433,7 +433,7 @@ int main (void) {
             for (i = 0; i < 4; ++i)
                for (j = 0; j < 4; ++j)
                   if (edge_data_input[i][j] != global_edge_ids[i][j])
-                     fputs("error in update_halo_data edge\n",stderr), num_errors++;
+                     PUT_ERR("error in update_halo_data edge\n")
          }
 
          for (i = 0; i < 4; ++i)
@@ -568,14 +568,14 @@ int main (void) {
             for (i = 0; i < 2; ++i)
                for (j = 0; j < 4; ++j)
                   if (cell_data_input_a[i][j] != cell_ref_data_a[i][j])
-                     fputs("error in update_halo_data cell\n",stderr), num_errors++;
+                     PUT_ERR("error in update_halo_data cell\n")
 
             double cell_ref_data_b[2][4] = {{4,5,6,7},{0,1,2,3}};
 
             for (i = 0; i < 2; ++i)
                for (j = 0; j < 4; ++j)
                   if (cell_data_input_b[i][j] != cell_ref_data_b[i][j])
-                     fputs("error in update_halo_data cell\n",stderr), num_errors++;
+                     PUT_ERR("error in update_halo_data cell\n")
          }
 
          { // corner halo exchange tests
@@ -595,14 +595,14 @@ int main (void) {
             for (i = 0; i < 2; ++i)
                for (j = 0; j < 9; ++j)
                   if (corner_data_input_a[i][j] != corner_ref_data_a[i][j])
-                     fputs("error in update_halo_data corner\n",stderr), num_errors++;
+                     PUT_ERR("error in update_halo_data corner\n")
 
             double corner_ref_data_b[2][10] = {{5,6,7,8,9,10,11,12,13,14},{0,1,2,3,4,5,6,7,8,9}};
 
             for (i = 0; i < 2; ++i)
                for (j = 0; j < 10; ++j)
                   if (corner_data_input_b[i][j] != corner_ref_data_b[i][j])
-                     fputs("error in update_halo_data corner\n",stderr), num_errors++;
+                     PUT_ERR("error in update_halo_data corner\n")
          }
 
          { // edge halo exchange tests
@@ -622,14 +622,14 @@ int main (void) {
             for (i = 0; i < 2; ++i)
                for (j = 0; j < 12; ++j)
                   if (edge_data_input_a[i][j] != edge_ref_data_a[i][j])
-                     fputs("error in update_halo_data edge\n",stderr), num_errors++;
+                     PUT_ERR("error in update_halo_data edge\n")
 
             double edge_ref_data_b[2][13] = {{9,10,11,12,13,14,15,16,17,18,19,20,21},{0,1,2,3,4,5,6,7,8,9,11,13,15}};
 
             for (i = 0; i < 2; ++i)
                for (j = 0; j < 13; ++j)
                   if (edge_data_input_b[i][j] != edge_ref_data_b[i][j])
-                     fputs("error in update_halo_data edge\n",stderr), num_errors++;
+                     PUT_ERR("error in update_halo_data edge\n")
          }
 
          for (i = 0; i < 4; ++i)
@@ -640,5 +640,5 @@ int main (void) {
          free_communicator(comm + i);
    }
 
-   return (num_errors == 0)?EXIT_SUCCESS:EXIT_FAILURE;
+   return TEST_EXIT_CODE;
 }
