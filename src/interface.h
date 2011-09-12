@@ -270,3 +270,46 @@
 #ifdef __WITHOUT_ISO_C_BINDING
        FCALLSCSUB7 ( yac_cdef_field, YAC_CDEF_FIELD, yac_cdef_field, STRING, INT, INT, INT, INT, PINT )
 #endif
+
+/* -------------------------------------------------------------------------------- */
+
+/** Receiving of the coupling fields
+
+     \param field_id           - 
+     \param nbr_hor_points     - 
+     \param nbr_vrt_bundles    - 
+     \param recv_field         - receive buffer
+     \param info               - returned info argument indicationg the action performed
+     \param ierror             - returned error
+*/
+     void yac_cget ( int const field_id,
+		     int const nbr_hor_points,
+		     int const nbr_vrt_bundles,
+		     double *recv_field,
+	             int    *info,
+                     int    *ierror );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB6 ( yac_cget, YAC_CGET, yac_cget, INT, INT, INT, DOUBLEV, PINT, PINT )
+#endif
+
+/* -------------------------------------------------------------------------------- */
+
+/** Sending of the coupling fields
+
+     \param field_id           - 
+     \param nbr_hor_points     - 
+     \param nbr_vrt_bundles    - 
+     \param send_field         - send buffer
+     \param ierror             - returned error
+*/
+     void yac_cput ( int const field_id,
+	             int const nbr_hor_points,
+	             int const nbr_vrt_bundles,
+	             double * const send_field,
+                     int * ierror );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB5 ( yac_cput, YAC_CPUT, yac_cput, INT, INT, INT, DOUBLEV, PINT )
+#endif
+

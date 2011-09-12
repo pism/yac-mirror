@@ -14,6 +14,9 @@
 !>  - yac_fdef_point_connectivity
 !>  - yac_fdef_cell_mask
 !>  - yac_fdef_point_mask
+!>
+!>  - yac_fput
+!>  - yac_fget
 !<
 !  ----------------------------------------------------------------------
 
@@ -717,6 +720,154 @@ module mo_finterface
        integer ( kind=c_int )        :: field_id                   !< [OUT] returned field handle
 
      end subroutine yac_cdef_field
+
+  end interface
+
+#endif
+
+  !-----------------------------------------------------------------------------------
+  !>
+  !!   Fortran interface for sending coupling fields
+  !!
+  !-----------------------------------------------------------------------------------
+
+  interface yac_fput
+
+     subroutine yac_fput_r4 ( field_id,         &
+                              nbr_hor_points,   &
+                              nbr_bundles,      &
+                              send_field,       &
+                              ierror )
+
+       integer, intent (in)          :: field_id              !< [IN] field identifier
+       integer, intent (in)          :: nbr_hor_points        !< [IN] number of horizontal points
+       integer, intent (in)          :: nbr_bundles           !< [IN] number of vertical level or bundles
+       real, intent (in)             :: send_field(nbr_hor_points,nbr_bundles)
+                                                              !< [IN] returned field
+       integer, intent (out)         :: ierror                !< [OUT] returned error handler
+
+     end subroutine yac_fput_r4
+
+     subroutine yac_fput_r8 ( field_id,         &
+                              nbr_hor_points,   &
+                              nbr_bundles,      &
+                              send_field,       &
+                              ierror )
+
+       integer, intent (in)          :: field_id              !< [IN] field identifier
+       integer, intent (in)          :: nbr_hor_points        !< [IN] number of horizontal points
+       integer, intent (in)          :: nbr_bundles           !< [IN] number of vertical level or bundles
+       double precision, intent (in) :: send_field(nbr_hor_points,nbr_bundles)
+                                                              !< [IN] returned field
+       integer, intent (out)         :: ierror                !< [OUT] returned error handler
+
+     end subroutine yac_fput_r8
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interfaces for sending coupling fields
+  !!
+  !-----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_cput ( field_id,         &
+                           nbr_hor_points,   &
+                           nbr_bundles,      &
+                           send_field,       &
+                           ierror ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
+       integer ( kind=c_int ), value :: nbr_hor_points      !< [IN] number of horizontal points
+       integer ( kind=c_int ), value :: nbr_bundles         !< [IN] number of vertical level or bundles
+       real    ( kind=c_double )     :: send_field(nbr_hor_points,nbr_bundles)
+                                                            !< [IN] returned field handle
+       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+
+     end subroutine yac_cput
+
+  end interface
+
+#endif
+
+  !-----------------------------------------------------------------------------------
+  !>
+  !!   Fortran interface for receiving coupling fields
+  !!
+  !-----------------------------------------------------------------------------------
+
+  interface yac_fget
+
+     subroutine yac_fget_r4 ( field_id,         &
+                              nbr_hor_points,   &
+                              nbr_bundles,      &
+                              recv_field,       &
+                              info,             &
+                              ierror )
+
+       integer, intent (in)  :: field_id                       !< [IN] field identifier
+       integer, intent (in)  :: nbr_hor_points                 !< [IN] number of horizontal points
+       integer, intent (in)  :: nbr_bundles                    !< [IN] number of vertical level or bundles
+       real, intent (in)     :: recv_field(nbr_hor_points,nbr_bundles)
+                                                               !< [OUT] returned field
+       integer, intent (out) :: info                           !< [OUT] returned info
+       integer, intent (out) :: ierror                         !< [OUT] returned error handler
+
+     end subroutine yac_fget_r4
+
+     subroutine yac_fget_r8 ( field_id,         &
+                              nbr_hor_points,   &
+                              nbr_bundles,      &
+                              recv_field,       &
+                              info,             &
+                              ierror )
+
+       integer, intent (in)  :: field_id                       !< [IN] field identifier
+       integer, intent (in)  :: nbr_hor_points                 !< [IN] number of horizontal points
+       integer, intent (in)  :: nbr_bundles                    !< [IN] number of vertical level or bundles
+       double precision, intent (in) :: recv_field(nbr_hor_points,nbr_bundles)
+                                                               !< [OUT] returned field
+       integer, intent (out) :: info                           !< [OUT] returned info
+       integer, intent (out) :: ierror                         !< [OUT] returned error handler
+
+     end subroutine yac_fget_r8
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interface for receiving coupling fields
+  !!
+  !-----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_cget ( field_id,         &
+                           nbr_hor_points,   &
+                           nbr_bundles,      &
+                           recv_field,       &
+                           info,             &
+                           ierror ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
+       integer ( kind=c_int ), value :: nbr_hor_points      !< [IN] number of horizontal points
+       integer ( kind=c_int ), value :: nbr_bundles         !< [IN] number of vertical level or bundles
+       real    ( kind=c_double )     :: recv_field(nbr_hor_points,nbr_bundles)       
+                                                            !< [OUT] returned field
+       integer ( kind=c_int )        :: info                !< [OUT] returned info
+       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+
+     end subroutine yac_cget
 
   end interface
 

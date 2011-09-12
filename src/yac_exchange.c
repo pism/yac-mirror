@@ -1,22 +1,12 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include "exchange.h"
 #include "fields.h"
 #include "event.h"
 
 struct coupling_field *fptr;
 struct source    sptr;
 struct target    tptr;
-
-int initag = 1000000;
-MPI_Status rstatus;
-MPI_Status wstatus;
-
-int msgtag;
-int idx;
-
-int msg_len = 3;
-int msg_to_tgt[msg_len];
-int * msg_fm_src;
 
 int n_send;
 int n_recv;
@@ -49,17 +39,32 @@ int ierr;
 
 int action;
 
+#ifdef __with_MPI
+int initag = 1000000;
+MPI_Status rstatus;
+MPI_Status wstatus;
+
+int msgtag;
+int idx;
+
+int msg_len = 3;
+int msg_to_tgt[msg_len];
+int * msg_fm_src;
+#endif
+
 /* ---------------------------------------------------------------------- */
 
-int yac_get ( int     field_id,
-              int     nbr_hor_points,
-              int     nbr_vrt_bundles,
+int yac_get ( int const field_id,
+              int const nbr_hor_points,
+              int const nbr_vrt_bundles,
               double *recv_field,
               int    *info ) {
 
-  static MPI_Request *lrequests = NULL;
-
   int ierror = 0;
+
+#ifdef __with_MPI
+
+  static MPI_Request *lrequests = NULL;
 
   *info = 0;
 
@@ -221,21 +226,27 @@ int yac_get ( int     field_id,
   free ( lrequests );
   free ( msg_fm_src );
 
+#else
+  printf ("MPI support is still missing. I have not done anything and return.\n");
+#endif
+
   return ierror = 0;
 }
 
 /* ---------------------------------------------------------------------- */
 
-int yac_put ( int      field_id,
-              int      nbr_hor_points,
-              int      nbr_vrt_bundles,
+int yac_put ( int const field_id,
+              int const nbr_hor_points,
+              int const nbr_vrt_bundles,
               double * send_field ) {
+
+  int ierror = 0;
+
+#ifdef __with_MPI
 
   int coupling   = 0;
   int end_of_run = 0;
   double weight;
-
-  int ierror = 0;
 
   /* --------------------------------------------------------------------
      Check field id and return if field was not declared.
@@ -440,6 +451,10 @@ int yac_put ( int      field_id,
       }
     }
   }
+
+#else
+  printf ("MPI support is still missing. I have not done anything and return.\n");
+#endif
 
   return ierror = 0;
 

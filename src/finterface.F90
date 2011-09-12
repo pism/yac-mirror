@@ -25,6 +25,9 @@
 !! - yac_fdef_point_mask
 !! - yac_fdef_point_connectivity
 !!
+!! - yac_fdef_put
+!! - yac_fdef_get
+!!
 !! For a detailed description of the interface please see mo_interface.F90
 !!
 !<
@@ -484,13 +487,12 @@ subroutine yac_fdef_field ( field_name,      &
   !
   ! Definition of coupling fields
   !
-
-       character(len=*), intent (in) :: field_name      !< [IN] short name of the field
-       integer, intent (in)  :: point_id                !< [IN] point identifier
-       integer, intent (in)  :: mask_id                 !< [IN] mask identifier
-       integer, intent (in)  :: nbr_hor_points          !< [IN] number of horizontal points
-       integer, intent (in)  :: nbr_bundles             !< [IN] number of vertical level or bundles
-       integer, intent (out) :: field_id                !< [OUT] returned field handle
+  character(len=*), intent (in) :: field_name      !< [IN] short name of the field
+  integer, intent (in)  :: point_id                !< [IN] point identifier
+  integer, intent (in)  :: mask_id                 !< [IN] mask identifier
+  integer, intent (in)  :: nbr_hor_points          !< [IN] number of horizontal points
+  integer, intent (in)  :: nbr_bundles             !< [IN] number of vertical level or bundles
+  integer, intent (out) :: field_id                !< [OUT] returned field handle
 
   call yac_cdef_field ( field_name,      &
                         point_id,        &
@@ -500,6 +502,118 @@ subroutine yac_fdef_field ( field_name,      &
                         field_id )
 
 end subroutine yac_fdef_field
+
+! ---------------------------------- put -------------------------------
+
+subroutine yac_fput_r4 ( field_id,         &
+     &                   nbr_hor_points,   &
+     &                   nbr_bundles,      &
+     &                   send_field,       &
+     &                   ierror )
+
+  use mo_finterface, dummy => yac_fput_r4
+
+  integer, intent (in)          :: field_id         !< [IN] field identifier
+  integer, intent (in)          :: nbr_hor_points   !< [IN] number of horizontal points
+  integer, intent (in)          :: nbr_bundles      !< [IN] number of vertical level or bundles
+  real, intent (in)             :: send_field(nbr_hor_points,nbr_bundles)
+                                                    !< [IN] returned field
+  integer, intent (out)         :: ierror
+
+  double precision :: send_buffer(nbr_hor_points, nbr_bundles)
+
+  send_buffer = DBLE(send_field)
+
+  call yac_cput ( field_id,         &
+     &            nbr_hor_points,   &
+     &            nbr_bundles,      &
+     &            send_buffer,      &
+     &            ierror )
+
+end subroutine yac_fput_r4
+
+subroutine yac_fput_r8 ( field_id,         &
+     &                   nbr_hor_points,   &
+     &                   nbr_bundles,      &
+     &                   send_field,       &
+     &                   ierror )
+
+  use mo_finterface, dummy => yac_fput_r8
+
+  integer, intent (in)          :: field_id         !< [IN] field identifier
+  integer, intent (in)          :: nbr_hor_points   !< [IN] number of horizontal points
+  integer, intent (in)          :: nbr_bundles      !< [IN] number of vertical level or bundles
+  double precision, intent (in) :: send_field(nbr_hor_points,nbr_bundles)
+                                                    !< [IN] returned field
+  integer, intent (out)         :: ierror
+
+  call yac_cput ( field_id,         &
+     &            nbr_hor_points,   &
+     &            nbr_bundles,      &
+     &            send_field,       &
+     &            ierror )
+
+end subroutine yac_fput_r8
+
+! ---------------------------------- get -------------------------------
+
+subroutine yac_fget_r4 ( field_id,         &
+     &                   nbr_hor_points,   &
+     &                   nbr_bundles,      &
+     &                   recv_field,       &
+     &                   info,             &
+     &                   ierror )
+
+  use mo_finterface, dummy => yac_fget_r4
+
+  integer, intent (in)          :: field_id         !< [IN] field identifier
+  integer, intent (in)          :: nbr_hor_points   !< [IN] number of horizontal points
+  integer, intent (in)          :: nbr_bundles      !< [IN] number of vertical level or bundles
+  real, intent (out)            :: recv_field(nbr_hor_points,nbr_bundles)
+                                                    !< [OUT] returned field
+  integer, intent (out)         :: info             !< [OUT] returned info
+  integer, intent (out)         :: ierror           !< [OUT] returned error
+
+  double precision :: recv_buffer(nbr_hor_points, nbr_bundles)
+
+  call yac_cget ( field_id,         &
+     &            nbr_hor_points,   &
+     &            nbr_bundles,      &
+     &            recv_buffer,      &
+     &            info,             &
+     &            ierror )
+
+  recv_field = REAL(recv_buffer)
+
+
+
+end subroutine yac_fget_r4
+
+subroutine yac_fget_r8 ( field_id,         &
+     &                   nbr_hor_points,   &
+     &                   nbr_bundles,      &
+     &                   recv_field,       &
+     &                   info,             &
+     &                   ierror )
+
+  use mo_finterface, dummy => yac_fget_r8
+
+  integer, intent (in)          :: field_id         !< [IN] field identifier
+  integer, intent (in)          :: nbr_hor_points   !< [IN] number of horizontal points
+  integer, intent (in)          :: nbr_bundles      !< [IN] number of vertical level or bundles
+  double precision, intent (in) :: recv_field(nbr_hor_points,nbr_bundles)
+                                                    !< [OUT] returned field
+  integer, intent (out)         :: info             !< [OUT] returned info
+  integer, intent (out)         :: ierror           !< [OUT] returned error
+
+  call yac_cget ( field_id,         &
+     &            nbr_hor_points,   &
+     &            nbr_bundles,      &
+     &            recv_field,       &
+     &            info,             &
+     &            ierror )
+
+end subroutine yac_fget_r8
 
 ! ----------------------------------------------------------------------
 
