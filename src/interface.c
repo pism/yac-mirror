@@ -7,7 +7,6 @@
 #include "fields.h"
 #include "interface.h"
 
-
      void yac_cinit () {
        yac_init();
        return;
@@ -351,27 +350,35 @@
 
 /* -------------------------------------------------------------------------------- */
 
-       void yac_cdef_field ( char const * field_name,
-                             int const grid_id,
-                             int const point_id,
-                             int const mask_id,
-                             int const nbr_hor_points,
-                             int const nbr_bundles,
-                             int * const field_id ) {
+     void yac_cdef_field ( char const * name,
+			   int const grid_id,
+			   int const point_id,
+			   int const mask_id,
+			   int const nbr_hor_points,
+			   int const nbr_bundles,
+			   int * field_id ) {
 
-       struct component * component;
-       struct grid * grid;
-       struct coupling_field * coupling_field;
+       struct coupling_field * cpl_field;
 
        // allocate memory for one coupling field
 
-       coupling_field = malloc(1 * sizeof (*coupling_field));
+       cpl_field = malloc(1 * sizeof (*cpl_field));
 
-       // initialise the rest of the grid structure
+       *field_id = pointer_to_unique_id(cpl_field);
 
-/*        init_coupling_field ( coupling_field ); */
+       // initialise the field structure with user data
 
-       *field_id = pointer_to_unique_id(coupling_field);
+       strcpy(cpl_field->name,name);
+
+       cpl_field->grid_id        = grid_id;
+       cpl_field->point_id       = point_id;
+       cpl_field->mask_id        = mask_id;
+       cpl_field->nbr_hor_points = nbr_hor_points;
+       cpl_field->nbr_bundles    = nbr_bundles;
+
+       // initialise the rest of the field structure
+
+       init_coupling_field ( cpl_field );
 
        return;
      }

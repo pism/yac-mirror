@@ -1,14 +1,5 @@
-#ifndef FIELDS_H
-#define FIELDS_H
-
-#include "utils.h"
 
 // general coupling field struct
-
-struct coupling_info {
-  int time_operation;
-  int lag;
-};
 
 struct target {
   int source_rank;
@@ -27,7 +18,8 @@ struct coupling_field {
 
   // general grid related information
 
-  char const * field_name;
+  char * name;
+
   int global_field_id;
 
   int event_id;
@@ -36,7 +28,7 @@ struct coupling_field {
   int point_id;
   int mask_id;
   int nbr_hor_points;
-  int const nbr_bundles;
+  int nbr_bundles;
 
   // data exchange
 
@@ -45,7 +37,6 @@ struct coupling_field {
 
   struct target *target_locs;
   struct source *source_locs;
-  struct coupling_info coupling;
 
   // averaging and accumulation
 
@@ -61,4 +52,4 @@ void init_coupling_field(struct coupling_field * cpl_field);
 // destruction of fields
 
 void free_field(struct coupling_field * cpl_field);
-#endif // FIELDS_H
+

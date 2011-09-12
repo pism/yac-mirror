@@ -16,6 +16,8 @@ libyac_a_SOURCES = 							\
 	component.h							\
 	event.c								\
 	event.h								\
+	fields.c							\
+	fields.h							\
 	find_overlapping_cells.c					\
 	finterface.F90							\
 	grid.c								\
