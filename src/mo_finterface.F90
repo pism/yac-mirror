@@ -146,8 +146,8 @@ module mo_finterface
      subroutine yac_cdef_comp ( comp_name, comp_id ) bind( c )
        use, intrinsic :: iso_c_binding
 
-       CHARACTER ( kind=c_char ), DIMENSION(*) :: comp_name
-       integer   ( kind=c_int )           :: comp_id
+       character ( kind=c_char ), dimension(*) :: comp_name
+       integer   ( kind=c_int )                :: comp_id
 
      end subroutine yac_cdef_comp
 
@@ -189,7 +189,7 @@ module mo_finterface
        use, intrinsic :: iso_c_binding
 
        integer   ( kind=c_int ), value    :: comp_id
-       CHARACTER ( kind=c_char ), DIMENSION(*) :: grid_name
+       character ( kind=c_char ), dimension(*) :: grid_name
        integer   ( kind=c_int )           :: grid_id
 
      end subroutine yac_cdef_grid
@@ -262,10 +262,10 @@ module mo_finterface
      end subroutine yac_fdef_elements_reg2d_r4
 
      subroutine yac_fdef_elements_reg2d_r8 ( grid_id,               &
-                                              nbr_vertices,          &
-                                              cyclic,                &
-                                              x_vertices,            &
-                                              y_vertices )
+                                             nbr_vertices,          &
+                                             cyclic,                &
+                                             x_vertices,            &
+                                             y_vertices )
 
        integer, intent(in)          :: grid_id                         !< [IN]  grid identifier
        integer, intent(in)          :: nbr_vertices(2)                 !< [IN]  number of cells in each dimension
@@ -659,6 +659,64 @@ module mo_finterface
        integer ( kind=c_int )        :: point_connectivity(nbr_entries)
 
      end subroutine yac_cdef_point_connectivity
+
+  end interface
+
+#endif
+
+  !-----------------------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the definition of coupling fields
+  !!
+  !-----------------------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fdef_field ( field_name,       &
+                                 point_id,         &
+                                 mask_id,          &
+                                 nbr_hor_points,   &
+                                 nbr_bundles,      &
+                                 field_id )
+
+       character(len=*), intent (in) :: field_name             !< [IN] short name of the field
+       integer, intent (in)  :: point_id                       !< [IN] point identifier
+       integer, intent (in)  :: mask_id                        !< [IN] mask identifier
+       integer, intent (in)  :: nbr_hor_points                 !< [IN] number of horizontal points
+       integer, intent (in)  :: nbr_bundles                    !< [IN] number of vertical level or bundles
+       integer, intent (out) :: field_id                       !< [OUT] returned field handle
+
+     end subroutine yac_fdef_field
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interfaces for the definition of coupling fields
+  !!
+  !-----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_cdef_field ( field_name,       &
+                                 point_id,         &
+                                 mask_id,          &
+                                 nbr_hor_points,   &
+                                 nbr_bundles,      &
+                                 field_id ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       character ( kind=c_char ), dimension(*) :: field_name       !< [IN] short name of the field
+       integer ( kind=c_int ), value :: point_id                   !< [IN] point identifier
+       integer ( kind=c_int ), value :: mask_id                    !< [IN] mask identifier
+       integer ( kind=c_int ), value :: nbr_hor_points             !< [IN] number of horizontal points
+       integer ( kind=c_int ), value :: nbr_bundles                !< [IN] number of vertical level or bundles
+       integer ( kind=c_int )        :: field_id                   !< [OUT] returned field handle
+
+     end subroutine yac_cdef_field
 
   end interface
 

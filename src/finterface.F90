@@ -470,6 +470,37 @@ subroutine yac_fdef_point_connectivity ( point_id,            &
 
 end subroutine yac_fdef_point_connectivity
 
+! ----------------------------- def_field ------------------------------
+
+subroutine yac_fdef_field ( field_name,      &
+                            point_id,        &
+                            mask_id,         &
+                            nbr_hor_points,  &
+                            nbr_bundles,     &
+                            field_id )
+
+  use mo_finterface, dummy => yac_fdef_field
+
+  !
+  ! Definition of coupling fields
+  !
+
+       character(len=*), intent (in) :: field_name      !< [IN] short name of the field
+       integer, intent (in)  :: point_id                !< [IN] point identifier
+       integer, intent (in)  :: mask_id                 !< [IN] mask identifier
+       integer, intent (in)  :: nbr_hor_points          !< [IN] number of horizontal points
+       integer, intent (in)  :: nbr_bundles             !< [IN] number of vertical level or bundles
+       integer, intent (out) :: field_id                !< [OUT] returned field handle
+
+  call yac_cdef_field ( field_name,      &
+                        point_id,        &
+                        mask_id,         &
+                        nbr_hor_points,  &
+                        nbr_bundles,     &
+                        field_id )
+
+end subroutine yac_fdef_field
+
 ! ----------------------------------------------------------------------
 
 subroutine yac_fget_localcomm ( local_communicator, comp_id )

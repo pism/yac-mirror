@@ -351,12 +351,11 @@
 /* -------------------------------------------------------------------------------- */
 
      void yac_cdef_field ( char const * name,
-			   int const grid_id,
-			   int const point_id,
-			   int const mask_id,
-			   int const nbr_hor_points,
-			   int const nbr_bundles,
-			   int * field_id ) {
+                           int const point_id,
+                           int const mask_id,
+                           int const nbr_hor_points,
+                           int const nbr_bundles,
+                           int * field_id ) {
 
        struct coupling_field * cpl_field;
 
@@ -370,7 +369,6 @@
 
        strcpy(cpl_field->name,name);
 
-       cpl_field->grid_id        = grid_id;
        cpl_field->point_id       = point_id;
        cpl_field->mask_id        = mask_id;
        cpl_field->nbr_hor_points = nbr_hor_points;

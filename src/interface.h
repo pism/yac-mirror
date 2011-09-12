@@ -252,7 +252,6 @@
 /** Definition of the coupling field
 
      \param field_name         - character string providing the name of the coupling field
-     \param grid_id            - grid_id as returned by yac_cdef_grid
      \param point_id           - 
      \param mask_id            -  
      \param nbr_hor_points     - 
@@ -262,7 +261,6 @@
 */
 
        void yac_cdef_field ( char const * field_name,
-                             int const grid_id,
                              int const point_id,
                              int const mask_id,
                              int const nbr_hor_points,
@@ -270,5 +268,5 @@
                              int * const field_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-       FCALLSCSUB7 ( yac_cdef_field, YAC_CDEF_FIELD, yac_cdef_field, STRING, INT, INT, INT, INT, INT, PINT )
+       FCALLSCSUB7 ( yac_cdef_field, YAC_CDEF_FIELD, yac_cdef_field, STRING, INT, INT, INT, INT, PINT )
 #endif
