@@ -154,17 +154,19 @@
      \param x_vertices            - array of vertex longitudes
      \param y_vertices            - array of vertex latitudes
      \param cell_to_vertex_dep    - connectivity of vertices belonging to cells
+     \param block_id              - handle to an individual block
 */
+
      void yac_cdef_elements_unstruct ( int const grid_id,
                                        int const nbr_vertices,
                                        int const nbr_cells,
                                        int *num_vertices_per_cell_in,
                                        double *x_vertices,
                                        double *y_vertices,
-                                       int *cell_to_vertex_dep );
-
+                                       int *cell_to_vertex_in,
+                                       int *block_id );
 #ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB7 ( yac_cdef_elements_unstruct, YAC_CDEF_ELEMENTS_UNSTRUCT, yac_cdef_elements_unstruct, INT, INT, INT, INTV, DOUBLEV, DOUBLEV, INTV )
+FCALLSCSUB8 ( yac_cdef_elements_unstruct, YAC_CDEF_ELEMENTS_UNSTRUCT, yac_cdef_elements_unstruct, INT, INT, INT, INTV, DOUBLEV, DOUBLEV, INTV, PINT )
 #endif
 
 /* -------------------------------------------------------------------------------- */
@@ -176,15 +178,17 @@
      \param cyclic                - 2d array containing information about cyclic behavior in each dimension
      \param x_vertices            - array of vertex longitudes
      \param y_vertices            - array of vertex latitudes
+     \param block_id              - handle to an individual block
 */
      void yac_cdef_elements_reg2d ( int const grid_id,
                                     int const nbr_cells[2],
                                     int const cyclic[2],
                                     double *x_vertices,
-                                    double *y_vertices );
+                                    double *y_vertices,
+                                    int *block_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_elements_reg2d, INT, INTV, INTV, DOUBLEV, DOUBLEV )
+FCALLSCSUB6 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_elements_reg2d, INT, INTV, INTV, DOUBLEV, DOUBLEV, PINT )
 #endif
 
 /* -------------------------------------------------------------------------------- */
@@ -246,6 +250,26 @@
      FCALLSCSUB5 ( yac_cdef_point_connectivity, YAC_CDEF_POINT_CONNECTIVITY, yac_cdef_point_connectivity, INT, INT, INTV, INT, INTV )
 #endif
 
+/* -------------------------------------------------------------------------------- */
+
+/** Definition of the logical process number where the inner point or cell is located
+
+     Local points are marked with their local rank, halo point are marked with the rank
+     of the original location.
+
+     \param grid_id            - handle to the grid struct (returned from yac_cdef_grid)
+     \param nbr_entries        - number of values in process_location
+     \param process_location   - list of MPI ranks
+*/
+     void yac_cdef_process_location ( int const grid_id,
+                                      int const nbr_entries,
+                                      int * const process_location );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+     FCALLSCSUB3 ( yac_cdef_process_location, YAC_CDEF_PROCESS_LOCATION, yac_cdef_process_location, INT, INT, INTV )
+#endif
+
+
 
 /* -------------------------------------------------------------------------------- */
 
@@ -261,14 +285,13 @@
 */
 
        void yac_cdef_field ( char const * field_name,
-                             int const point_id,
-                             int const mask_id,
-                             int const nbr_hor_points,
-                             int const nbr_bundles,
+                             int const grid_id,
+                             int const * point_ids,
+                             int const * mask_ids,
                              int * const field_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-       FCALLSCSUB7 ( yac_cdef_field, YAC_CDEF_FIELD, yac_cdef_field, STRING, INT, INT, INT, INT, PINT )
+       FCALLSCSUB5 ( yac_cdef_field, YAC_CDEF_FIELD, yac_cdef_field, STRING, INT, INTV, INTV, PINT )
 #endif
 
 /* -------------------------------------------------------------------------------- */

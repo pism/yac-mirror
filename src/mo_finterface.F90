@@ -1,5 +1,5 @@
 
-!  ---------------------------------------------------------------------
+!  ----------------------------------------------------------------------
 !> Fortran user interface for YAC.
 !>
 !>  Interface descriptions for
@@ -12,6 +12,7 @@
 !>  - yac_fdef_elements
 !>  - yac_fdef_points
 !>  - yac_fdef_point_connectivity
+!>  - yac_fdef_process_location
 !>  - yac_fdef_cell_mask
 !>  - yac_fdef_point_mask
 !>
@@ -40,39 +41,39 @@ module mo_finterface
   integer, parameter :: YAC_UNSTRUCT  = 1
   integer, parameter :: YAC_REG2D     = 2
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran2C interface for yac collective routines
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the coupler initialisation
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
      subroutine yac_finit ()
      end subroutine yac_finit
   end interface
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran interface to end the definition phase and start the search
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
      subroutine yac_fsearch
      end subroutine yac_fsearch
   end interface
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran interface to finalise the coupling
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
      subroutine yac_ffinalize ()
@@ -81,11 +82,11 @@ module mo_finterface
 
 #ifndef __WITHOUT_ISO_C_BINDING
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran2C interface for the coupler initialisation
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
      subroutine yac_init () bind( c )
@@ -93,11 +94,11 @@ module mo_finterface
      end subroutine yac_init
   end interface
 
-  !-----------------------------------------------------------------------
+  !------------------------------------------------------------------------
   !>
   !!   Fortran2C interface to end the definition phase and start the search
   !!
-  !-----------------------------------------------------------------------
+  !------------------------------------------------------------------------
 
   interface
      subroutine yac_search () bind( c )
@@ -105,11 +106,11 @@ module mo_finterface
      end subroutine yac_search
   end interface
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran2C interface to finalise the coupling
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
      subroutine yac_finalize () bind( c )
@@ -119,11 +120,11 @@ module mo_finterface
 
 #endif
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the component definition
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 
@@ -138,11 +139,11 @@ module mo_finterface
 
 #ifndef __WITHOUT_ISO_C_BINDING
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran2C interface for the component definition
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 
@@ -158,11 +159,11 @@ module mo_finterface
 
 #endif
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the grid definition
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 
@@ -180,11 +181,11 @@ module mo_finterface
 
 #ifndef __WITHOUT_ISO_C_BINDING
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran2C interface for the grid definition
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 
@@ -201,11 +202,11 @@ module mo_finterface
 
 #endif
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the definition of grid elements
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface yac_fdef_elements
 
@@ -215,7 +216,8 @@ module mo_finterface
                                                 nbr_vertices_per_cell, &
                                                 x_vertices,            &
                                                 y_vertices,            &
-                                                vertex_to_cell )
+                                                vertex_to_cell,        &
+                                                block_id )
 
        integer, intent(in)  :: grid_id                           !< [IN]  grid identifier
        integer, intent(in)  :: nbr_vertices                      !< [IN]  number of vertices
@@ -226,6 +228,7 @@ module mo_finterface
        real, intent(in)     :: y_vertices(nbr_vertices)          !< [IN]  latitudes of vertices
 
        integer, intent(in)  :: vertex_to_cell(nbr_cells,nbr_vertices) !< [IN] connectivity between vertices and cells
+       integer, intent(out) :: block_id                          !< [OUT] hanlde to the individual block
 
      end subroutine yac_fdef_elements_unstruct_r4
 
@@ -235,7 +238,8 @@ module mo_finterface
                                                 nbr_vertices_per_cell, &
                                                 x_vertices,            &
                                                 y_vertices,            &
-                                                vertex_to_cell )
+                                                vertex_to_cell,        &
+                                                block_id )
 
        integer, intent(in)          :: grid_id                          !< [IN]  grid identifier
        integer, intent(in)          :: nbr_vertices                     !< [IN]  number of vertices
@@ -246,6 +250,7 @@ module mo_finterface
        double precision, intent(in) :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
 
        integer, intent(in)          :: vertex_to_cell(nbr_cells,nbr_vertices) !< [IN] connectivity between vertices and cells
+       integer, intent(out) :: block_id                                 !< [OUT] hanlde to the individual block
 
      end subroutine yac_fdef_elements_unstruct_r8
 
@@ -253,7 +258,8 @@ module mo_finterface
                                              nbr_vertices,          &
                                              cyclic,                &
                                              x_vertices,            &
-                                             y_vertices )
+                                             y_vertices,            &
+                                             block_id )
 
        integer, intent(in)  :: grid_id                                 !< [IN]  grid identifier
        integer, intent(in)  :: nbr_vertices(2)                         !< [IN]  number of cells in each dimension
@@ -261,6 +267,7 @@ module mo_finterface
 
        real, intent(in)     :: x_vertices(nbr_vertices(1))             !< [IN]  longitudes of vertices
        real, intent(in)     :: y_vertices(nbr_vertices(2))             !< [IN]  latitudes of vertices
+       integer, intent(out) :: block_id                                !< [OUT] hanlde to the individual block
 
      end subroutine yac_fdef_elements_reg2d_r4
 
@@ -268,7 +275,8 @@ module mo_finterface
                                              nbr_vertices,          &
                                              cyclic,                &
                                              x_vertices,            &
-                                             y_vertices )
+                                             y_vertices,            &
+                                             block_id )
 
        integer, intent(in)          :: grid_id                         !< [IN]  grid identifier
        integer, intent(in)          :: nbr_vertices(2)                 !< [IN]  number of cells in each dimension
@@ -276,6 +284,7 @@ module mo_finterface
 
        double precision, intent(in) :: x_vertices(nbr_vertices(1))     !< [IN]  longitudes of vertices
        double precision, intent(in) :: y_vertices(nbr_vertices(2))     !< [IN]  latitudes of vertices
+       integer, intent(out)         :: block_id                        !< [OUT] hanlde to the individual block
 
      end subroutine yac_fdef_elements_reg2d_r8
 
@@ -283,12 +292,12 @@ module mo_finterface
 
 #ifndef __WITHOUT_ISO_C_BINDING
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran2C interfaces for the definition of grid elements
   !!   for regular grids
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 
@@ -296,7 +305,8 @@ module mo_finterface
                                           nbr_vertices, &
                                           cyclic,       &
                                           x_vertices,   &
-                                          y_vertices ) bind( c )
+                                          y_vertices,   &
+                                          block_id ) bind( c )
 
        use, intrinsic :: iso_c_binding
 
@@ -305,17 +315,18 @@ module mo_finterface
        integer ( kind=c_int    )        :: cyclic(2)
        real    ( kind=c_double )        :: x_vertices(nbr_vertices(1))
        real    ( kind=c_double )        :: y_vertices(nbr_vertices(2))
+       integer ( kind=c_int    )        :: block_id
 
      end subroutine yac_cdef_elements_reg2d
 
   end interface
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran2C interfaces for the definition of grid elements
   !!   for unstructured grids
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 
@@ -325,7 +336,8 @@ module mo_finterface
                                              nbr_vertices_per_cell, &
                                              x_vertices,            &
                                              y_vertices,            &
-                                             vertex_to_cell ) bind( c )
+                                             vertex_to_cell,        &
+                                             block_id ) bind( c )
 
        use, intrinsic :: iso_c_binding
 
@@ -336,6 +348,7 @@ module mo_finterface
        real    ( kind=c_double )        :: x_vertices(nbr_vertices)
        real    ( kind=c_double )        :: y_vertices(nbr_vertices)
        integer ( kind=c_int    )        :: vertex_to_cell(nbr_cells,nbr_vertices)
+       integer ( kind=c_int    )        :: block_id
 
      end subroutine yac_cdef_elements_unstruct
 
@@ -343,11 +356,11 @@ module mo_finterface
 
 #endif
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the definition of points
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface yac_fdef_points
 
@@ -427,11 +440,11 @@ module mo_finterface
 
 #ifndef __WITHOUT_ISO_C_BINDING
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran2C interfaces for the definition of points on regular grids
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 
@@ -457,11 +470,11 @@ module mo_finterface
 
   end interface
 
-  !-----------------------------------------------------------------------
+  !--------------------------------------------------------------------------
   !>
   !!   Fortran2C interface for the definition of points on unstructured grids
   !!
-  !-----------------------------------------------------------------------
+  !--------------------------------------------------------------------------
 
   interface
 
@@ -489,11 +502,11 @@ module mo_finterface
 
 #endif
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the definition of cell or element masks
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 
@@ -525,11 +538,11 @@ module mo_finterface
 
 #ifndef __WITHOUT_ISO_C_BINDING
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran2C interfaces for the definition of masks for cells
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 
@@ -551,11 +564,11 @@ module mo_finterface
 
 #endif
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the definition of point masks
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 
@@ -587,11 +600,11 @@ module mo_finterface
 
 #ifndef __WITHOUT_ISO_C_BINDING
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran2C interfaces for the definition of masks for cells
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 
@@ -639,11 +652,11 @@ module mo_finterface
 
 #ifndef __WITHOUT_ISO_C_BINDING
 
-  !-----------------------------------------------------------------------
+  !--------------------------------------------------------------------------------------
   !>
-  !!   Fortran2C interfaces for the definition of connectivity
+  !!   Fortran2C interfaces for the definition of connectivity between vertices and cells
   !!
-  !-----------------------------------------------------------------------
+  !--------------------------------------------------------------------------------------
 
   interface
 
@@ -667,26 +680,70 @@ module mo_finterface
 
 #endif
 
-  !-----------------------------------------------------------------------------------
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the definition of process locations
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fdef_process_location ( grid_id,             &
+                                            nbr_entries,         &
+                                            process_locations )
+
+       integer, intent (in) :: grid_id                         !< [IN] grid identifier
+       integer, intent (in) :: nbr_entries                     !< [IN] size of process_locations
+       integer, intent (in) :: process_locations(nbr_entries)  !< [IN] list of locations for each point
+
+     end subroutine yac_fdef_process_location
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interfaces for the definition of process locations
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_cdef_process_location ( grid_id,         &
+                                            nbr_entries,     &
+                                            process_locations ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int ), value :: grid_id
+       integer ( kind=c_int ), value :: nbr_entries
+       integer ( kind=c_int )        :: process_locations(nbr_entries)
+
+     end subroutine yac_cdef_process_location
+
+  end interface
+
+#endif
+
+  !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the definition of coupling fields
   !!
-  !-----------------------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 
      subroutine yac_fdef_field ( field_name,       &
-                                 point_id,         &
-                                 mask_id,          &
-                                 nbr_hor_points,   &
-                                 nbr_bundles,      &
+                                 grid_id,          &     
+                                 point_ids,        &
+                                 mask_ids,         &
                                  field_id )
 
        character(len=*), intent (in) :: field_name             !< [IN] short name of the field
-       integer, intent (in)  :: point_id                       !< [IN] point identifier
-       integer, intent (in)  :: mask_id                        !< [IN] mask identifier
-       integer, intent (in)  :: nbr_hor_points                 !< [IN] number of horizontal points
-       integer, intent (in)  :: nbr_bundles                    !< [IN] number of vertical level or bundles
+       integer, intent (in)  :: grid_id                        !< [IN] grid identifier
+       integer, intent (in)  :: point_ids                      !< [IN] point identifier
+       integer, intent (in)  :: mask_ids                       !< [IN] mask identifier
        integer, intent (out) :: field_id                       !< [OUT] returned field handle
 
      end subroutine yac_fdef_field
@@ -695,28 +752,26 @@ module mo_finterface
 
 #ifndef __WITHOUT_ISO_C_BINDING
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran2C interfaces for the definition of coupling fields
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 
      subroutine yac_cdef_field ( field_name,       &
-                                 point_id,         &
-                                 mask_id,          &
-                                 nbr_hor_points,   &
-                                 nbr_bundles,      &
+                                 grid_id,          &
+                                 point_ids,        &
+                                 mask_ids,         &
                                  field_id ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
        character ( kind=c_char ), dimension(*) :: field_name       !< [IN] short name of the field
-       integer ( kind=c_int ), value :: point_id                   !< [IN] point identifier
-       integer ( kind=c_int ), value :: mask_id                    !< [IN] mask identifier
-       integer ( kind=c_int ), value :: nbr_hor_points             !< [IN] number of horizontal points
-       integer ( kind=c_int ), value :: nbr_bundles                !< [IN] number of vertical level or bundles
+       integer ( kind=c_int ), value :: grid_id                    !< [IN] grid identifier
+       integer ( kind=c_int )        :: point_ids(*)               !< [IN] point identifier
+       integer ( kind=c_int )        :: mask_ids(*)                !< [IN] mask identifier
        integer ( kind=c_int )        :: field_id                   !< [OUT] returned field handle
 
      end subroutine yac_cdef_field
@@ -725,11 +780,11 @@ module mo_finterface
 
 #endif
 
-  !-----------------------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran interface for sending coupling fields
   !!
-  !-----------------------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface yac_fput
 
@@ -796,11 +851,11 @@ module mo_finterface
 
 #endif
 
-  !-----------------------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran interface for receiving coupling fields
   !!
-  !-----------------------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface yac_fget
 
@@ -842,11 +897,11 @@ module mo_finterface
 
 #ifndef __WITHOUT_ISO_C_BINDING
 
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran2C interface for receiving coupling fields
   !!
-  !-----------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 
@@ -873,11 +928,11 @@ module mo_finterface
 
 #endif
 
-  !-----------------------------------------------------------------------------------
+  !----------------------------------------------------------------------
   !>
   !!   Fortran interface for getting back a local MPI communicator
   !!
-  !-----------------------------------------------------------------------------------
+  !----------------------------------------------------------------------
 
   interface
 

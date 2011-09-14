@@ -76,27 +76,6 @@ int yac_get ( int const field_id,
 
   fptr = unique_id_to_pointer(field_id);
 
-  /* =====================
-     <<< Beginn ASSERTION
-     ===================== */
-
-  if ( nbr_vrt_bundles != fptr->nbr_bundles ) {
-    printf ( "Number of bundles specified to yac_get does not match def_field call! %i != %i \n",
-             nbr_vrt_bundles, fptr->nbr_bundles );
-    ierr = MPI_Abort ( ICON_comm, 1, ierr );
-  };
-
-
-  if ( nbr_hor_points != fptr->nbr_hor_points ) {
-    printf ( "Number of hor points specified to yac_get does not match def_field call! %i != %i \n",
-             nbr_hor_points, fptr->nbr_hor_points );
-    ierr = MPI_Abort ( ICON_comm, 1, ierr );
-  };
-
-  /* ==================
-     <<< End ASSERTION
-     ================== */
-
   /* --------------------------------------------------------------------
      Check event
      -------------------------------------------------------------------- */
@@ -255,26 +234,6 @@ int yac_put ( int const field_id,
   if ( field_id < 0 || field_id > nbr_ICON_fields-1 ) return ierror;
 
   fptr = unique_id_to_pointer(field_id);
-
-  /* =====================
-     <<< Beginn ASSERTION
-     ===================== */
-
-  if ( nbr_vrt_bundles != fptr->nbr_bundles ) {
-    printf ( "Number of bundles specified to yac_put does not match def_field call! %i != %i \n",
-             nbr_vrt_bundles, fptr->nbr_bundles );
-    ierr = MPI_Abort ( ICON_comm, 1, ierr );
-  };
-
-  if ( nbr_hor_points != fptr->nbr_hor_points ) {
-    printf ( "Number of hor points specified to yac_put does not match def_field call! %i != %i \n",
-             nbr_hor_points, fptr->nbr_hor_points );
-    ierr = MPI_Abort ( ICON_comm, 1, ierr );
-  };
-
-  /* ==================
-     <<< End ASSERTION
-     ================== */
 
   /* --------------------------------------------------------------------
      First check whether this process has to send data to someone else

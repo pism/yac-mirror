@@ -25,10 +25,8 @@ struct coupling_field {
   int event_id;
 
   int grid_id;
-  int point_id;
-  int mask_id;
-  int nbr_hor_points;
-  int nbr_bundles;
+  int *point_ids;
+  int *mask_ids;
 
   // data exchange
 

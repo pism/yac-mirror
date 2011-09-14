@@ -24,6 +24,7 @@
 !! - yac_fdef_cell_mask
 !! - yac_fdef_point_mask
 !! - yac_fdef_point_connectivity
+!! - yac_fdef_process_location
 !!
 !! - yac_fdef_put
 !! - yac_fdef_get
@@ -228,22 +229,25 @@ subroutine yac_fdef_elements_unstruct_r4 ( grid_id,               &
                                            nbr_vertices_per_cell, &
                                            x_vertices_real,       &
                                            y_vertices_real,       &
-                                           cell_to_vertex )
+                                           cell_to_vertex,        &
+                                           block_id )
 
   use mo_finterface, dummy => yac_fdef_elements_unstruct_r4
 
-  integer, intent(in) :: grid_id
-  integer, intent(in) :: nbr_vertices
-  integer, intent(in) :: nbr_cells
-  integer, intent(in) :: nbr_vertices_per_cell(nbr_cells)
+  integer, intent(in)    :: grid_id
+  integer, intent(in)    :: nbr_vertices
+  integer, intent(in)    :: nbr_cells
+  integer, intent(in)    :: nbr_vertices_per_cell(nbr_cells)
 
-  real, intent(in)    :: x_vertices_real(nbr_vertices)
-  real, intent(in)    :: y_vertices_real(nbr_vertices)
+  real, intent(in)       :: x_vertices_real(nbr_vertices)
+  real, intent(in)       :: y_vertices_real(nbr_vertices)
 
-  integer, intent(in) :: cell_to_vertex(nbr_cells,nbr_vertices)
+  integer, intent(in)    :: cell_to_vertex(nbr_cells,nbr_vertices)
 
-  double precision    ::  x_vertices(nbr_vertices)
-  double precision    ::  y_vertices(nbr_vertices)
+  double precision       ::  x_vertices(nbr_vertices)
+  double precision       ::  y_vertices(nbr_vertices)
+
+  integer, intent(out)   :: block_id
 
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
@@ -254,7 +258,8 @@ subroutine yac_fdef_elements_unstruct_r4 ( grid_id,               &
                                      nbr_vertices_per_cell, &
                                      x_vertices,            &
                                      y_vertices,            &
-                                     cell_to_vertex )
+                                     cell_to_vertex,        &
+                                     block_id )
 
 end subroutine yac_fdef_elements_unstruct_r4
 
@@ -264,7 +269,8 @@ subroutine yac_fdef_elements_unstruct_r8 ( grid_id,               &
                                            nbr_vertices_per_cell, &
                                            x_vertices,            &
                                            y_vertices,            &
-                                           cell_to_vertex )
+                                           cell_to_vertex,        &
+                                           block_id )
 
   use mo_finterface, dummy => yac_fdef_elements_unstruct_r8
 
@@ -278,13 +284,16 @@ subroutine yac_fdef_elements_unstruct_r8 ( grid_id,               &
 
   integer, intent(in)          :: cell_to_vertex(nbr_cells,nbr_vertices)
 
+  integer, intent(out)         :: block_id
+
   call yac_cdef_elements_unstruct  ( grid_id,               &
                                      nbr_vertices,          &
                                      nbr_cells,             &
                                      nbr_vertices_per_cell, &
                                      x_vertices,            &
                                      y_vertices,            &
-                                     cell_to_vertex )
+                                     cell_to_vertex,        &
+                                     block_id )
 
 end subroutine yac_fdef_elements_unstruct_r8
 
@@ -292,7 +301,8 @@ subroutine yac_fdef_elements_reg2d_r4 ( grid_id,               &
                                         nbr_vertices,          &
                                         cyclic,                &
                                         x_vertices_real,       &
-                                        y_vertices_real )
+                                        y_vertices_real,       &
+                                        block_id )
 
   use mo_finterface, dummy => yac_fdef_elements_reg2d_r4
 
@@ -303,8 +313,10 @@ subroutine yac_fdef_elements_reg2d_r4 ( grid_id,               &
   real, intent(in)     :: x_vertices_real(nbr_vertices(1))
   real, intent(in)     :: y_vertices_real(nbr_vertices(2))
 
-  double precision    ::  x_vertices(nbr_vertices(1))
-  double precision    ::  y_vertices(nbr_vertices(1))
+  double precision     ::  x_vertices(nbr_vertices(1))
+  double precision     ::  y_vertices(nbr_vertices(2))
+
+  integer, intent(out) :: block_id
 
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
@@ -313,7 +325,8 @@ subroutine yac_fdef_elements_reg2d_r4 ( grid_id,               &
                                  nbr_vertices,          &
                                  cyclic,                &
                                  x_vertices,            &
-                                 y_vertices )
+                                 y_vertices,            &
+                                 block_id )
 
 end subroutine yac_fdef_elements_reg2d_r4
 
@@ -321,7 +334,8 @@ subroutine yac_fdef_elements_reg2d_r8 ( grid_id,               &
                                         nbr_vertices,          &
                                         cyclic,                &
                                         x_vertices,            &
-                                        y_vertices )
+                                        y_vertices,            &
+                                        block_id )
 
   use mo_finterface, dummy => yac_fdef_elements_reg2d_r8
 
@@ -332,11 +346,14 @@ subroutine yac_fdef_elements_reg2d_r8 ( grid_id,               &
   double precision, intent(in) :: x_vertices(nbr_vertices(1))
   double precision, intent(in) :: y_vertices(nbr_vertices(2))
 
+  integer, intent(out)         :: block_id
+
   call yac_cdef_elements_reg2d ( grid_id,               &
-                                  nbr_vertices,          &
-                                  cyclic,                &
-                                  x_vertices,            &
-                                  y_vertices )
+                                 nbr_vertices,          &
+                                 cyclic,                &
+                                 x_vertices,            &
+                                 y_vertices,            &
+                                 block_id )
 
 end subroutine yac_fdef_elements_reg2d_r8
 
@@ -473,13 +490,30 @@ subroutine yac_fdef_point_connectivity ( point_id,            &
 
 end subroutine yac_fdef_point_connectivity
 
-! ----------------------------- def_field ------------------------------
+! ------------------------- def_process_location ------------------------
+
+subroutine yac_fdef_process_location ( grid_id,           &
+                                       nbr_entries,       &
+                                       process_locations )
+
+  use mo_finterface, dummy => yac_fdef_process_location
+
+  integer, intent (in) :: grid_id
+  integer, intent (in) :: nbr_entries
+  integer, intent (in) :: process_locations(nbr_entries)
+
+  call yac_cdef_process_location ( grid_id,            &
+                                   nbr_entries,        &
+                                   process_locations )
+ 
+end subroutine yac_fdef_process_location
+
+! ----------------------------- def_field -------------------------------
 
 subroutine yac_fdef_field ( field_name,      &
-                            point_id,        &
-                            mask_id,         &
-                            nbr_hor_points,  &
-                            nbr_bundles,     &
+                            grid_id,         &
+                            point_ids,       &
+                            mask_ids,        &
                             field_id )
 
   use mo_finterface, dummy => yac_fdef_field
@@ -488,22 +522,20 @@ subroutine yac_fdef_field ( field_name,      &
   ! Definition of coupling fields
   !
   character(len=*), intent (in) :: field_name      !< [IN] short name of the field
-  integer, intent (in)  :: point_id                !< [IN] point identifier
-  integer, intent (in)  :: mask_id                 !< [IN] mask identifier
-  integer, intent (in)  :: nbr_hor_points          !< [IN] number of horizontal points
-  integer, intent (in)  :: nbr_bundles             !< [IN] number of vertical level or bundles
+  integer, intent (in)  :: grid_id                 !< [IN] grid identifier
+  integer, intent (in)  :: point_ids(*)            !< [IN] point identifier
+  integer, intent (in)  :: mask_ids(*)             !< [IN] mask identifier
   integer, intent (out) :: field_id                !< [OUT] returned field handle
 
   call yac_cdef_field ( field_name,      &
-                        point_id,        &
-                        mask_id,         &
-                        nbr_hor_points,  &
-                        nbr_bundles,     &
+                        grid_id,         &
+                        point_ids,       &
+                        mask_ids,        &
                         field_id )
 
 end subroutine yac_fdef_field
 
-! ---------------------------------- put -------------------------------
+! ---------------------------------- put --------------------------------
 
 subroutine yac_fput_r4 ( field_id,         &
      &                   nbr_hor_points,   &
@@ -513,11 +545,11 @@ subroutine yac_fput_r4 ( field_id,         &
 
   use mo_finterface, dummy => yac_fput_r4
 
-  integer, intent (in)          :: field_id         !< [IN] field identifier
-  integer, intent (in)          :: nbr_hor_points   !< [IN] number of horizontal points
-  integer, intent (in)          :: nbr_bundles      !< [IN] number of vertical level or bundles
+  integer, intent (in)          :: field_id          !< [IN] field identifier
+  integer, intent (in)          :: nbr_hor_points    !< [IN] number of horizontal points
+  integer, intent (in)          :: nbr_bundles       !< [IN] number of vertical level or bundles
   real, intent (in)             :: send_field(nbr_hor_points,nbr_bundles)
-                                                    !< [IN] returned field
+                                                     !< [IN] returned field
   integer, intent (out)         :: ierror
 
   double precision :: send_buffer(nbr_hor_points, nbr_bundles)

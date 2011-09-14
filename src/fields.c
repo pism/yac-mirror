@@ -20,6 +20,9 @@ void init_coupling_field ( struct coupling_field * cpl_field ) {
 
   cpl_field->global_field_id = (int) id;
 
+  cpl_field->point_ids      = NULL;
+  cpl_field->mask_ids       = NULL;
+
   cpl_field->send_field_acc = NULL;
   cpl_field->source_locs    = NULL;
   cpl_field->target_locs    = NULL;

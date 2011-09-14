@@ -3,6 +3,7 @@
 #include <string.h>
 #include "component.h"
 #include "grid.h"
+#include "block.h"
 #include "points.h"
 #include "fields.h"
 #include "exchange.h"
@@ -113,8 +114,8 @@
 /* -------------------------------------------------------------------------------- */
 
      void yac_cdef_grid ( int const comp_id,
-                           const char * grid_name,
-                           int * grid_id ) {
+                          const char * grid_name,
+                          int * grid_id ) {
 
        struct grid * grid;
 
@@ -217,7 +218,8 @@
                                        int *num_vertices_per_cell_in,
                                        double *x_vertices,
                                        double *y_vertices,
-                                       int *cell_to_vertex_in ) {
+                                       int *cell_to_vertex_in,
+                                       int *block_id ) {
        int i;
        int len;
 
@@ -230,6 +232,11 @@
        struct dep_list cell_to_vertex;
 
        struct grid * unstruct_grid;
+       struct block * block;
+
+       block = malloc ( 1 * sizeof(block[0] ));
+       block->grid_id = grid_id;
+       *block_id = pointer_to_unique_id(block);
 
        unstruct_grid = unique_id_to_pointer(grid_id);
 
@@ -282,12 +289,19 @@
                                     int const nbr_vertices[2],
                                     int const cyclic[2],
                                     double *x_vertices,
-                                    double *y_vertices ) {
+                                    double *y_vertices,
+                                    int *block_id  ) {
 
        double *user_x_vertices;
        double *user_y_vertices;
        unsigned user_nbr_cells[2];
        unsigned user_cyclic[2];
+
+       struct block * block;
+
+       block = malloc ( 1 * sizeof(block[0] ));
+       block->grid_id = grid_id;
+       *block_id = pointer_to_unique_id(block);
 
        user_nbr_cells[0] = (unsigned)nbr_vertices[0];
        user_nbr_cells[1] = (unsigned)nbr_vertices[1];
@@ -309,6 +323,8 @@
                          user_y_vertices,
                          user_nbr_cells,
                          user_cyclic);
+       block_id = 0;
+
        return;
      }
 
@@ -351,14 +367,36 @@
 
 /* -------------------------------------------------------------------------------- */
 
+     void yac_cdef_process_location ( int const grid_id,
+                                      int const  nbr_entries,
+                                      int * process_location ) {
+       struct grid * grid;
+
+       grid = unique_id_to_pointer(grid_id);
+
+       grid->glob_index_rank = malloc ( nbr_entries * sizeof(grid->glob_index_rank[0]) );
+
+       memcpy ( grid->glob_index_rank,
+                process_location,
+                nbr_entries * sizeof(grid->glob_index_rank[0]) );
+
+       return;
+     }
+
+/* -------------------------------------------------------------------------------- */
+
      void yac_cdef_field ( char const * name,
-                           int const point_id,
-                           int const mask_id,
-                           int const nbr_hor_points,
-                           int const nbr_bundles,
+                           int const grid_id,
+                           int const * point_ids,
+                           int const * mask_ids,
                            int * field_id ) {
 
+       int nbr_blocks;
+
+       struct grid * grid;
        struct coupling_field * cpl_field;
+
+       grid = unique_id_to_pointer(grid_id);
 
        // allocate memory for one coupling field
 
@@ -370,10 +408,14 @@
 
        strcpy(cpl_field->name,name);
 
-       cpl_field->point_id       = point_id;
-       cpl_field->mask_id        = mask_id;
-       cpl_field->nbr_hor_points = nbr_hor_points;
-       cpl_field->nbr_bundles    = nbr_bundles;
+       nbr_blocks = grid->nbr_blocks;
+
+       cpl_field->point_ids = malloc ( nbr_blocks * sizeof(cpl_field->point_ids[0]) );
+
+       if ( mask_ids != NULL )
+	 memcpy (cpl_field->mask_ids, mask_ids, nbr_blocks*sizeof(point_ids[0]));
+
+       memcpy (cpl_field->point_ids,point_ids,nbr_blocks*sizeof(point_ids[0]));
 
        // initialise the rest of the field structure
 
