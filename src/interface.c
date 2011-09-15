@@ -427,20 +427,17 @@
 /* -------------------------------------------------------------------------------- */
 
      void yac_cget ( int const field_id,
-		     int const nbr_hor_points,
-		     int const nbr_vrt_bundles,
-		     double *recv_field,
-		     int    *info,
+                     int const nbr_hor_points,
+                     int const nbr_vrt_bundles,
+                     double *recv_field,
+                     int    *info,
                      int    *ierr ) {
 
-       int ierror = 0;
-
-       ierror = yac_get ( field_id,
-		      	  nbr_hor_points,
-			  nbr_vrt_bundles,
-			  &recv_field,
-			  &info );
-       ierr = ierror;
+       *ierr = yac_get ( field_id,
+                         nbr_hor_points,
+                         nbr_vrt_bundles,
+                         recv_field,
+                         info );
 
        return;
      }
@@ -448,17 +445,15 @@
 /* -------------------------------------------------------------------------------- */
 
      void yac_cput ( int const field_id,
-		     int const nbr_hor_points,
-		     int const nbr_vrt_bundles,
-		     double *send_field,
+                     int const nbr_hor_points,
+                     int const nbr_vrt_bundles,
+                     double *send_field,
                      int    *ierr ) {
 
-       ierr = 0;
-
-       ierr = yac_put ( field_id,
-			nbr_hor_points,
-			nbr_vrt_bundles,
-			&send_field );
+       *ierr = yac_put ( field_id,
+                         nbr_hor_points,
+                         nbr_vrt_bundles,
+                         send_field );
        return;
      }
 
