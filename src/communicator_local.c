@@ -28,6 +28,8 @@ struct local_comm {
    struct local_comm_message * open_receives;
    struct local_comm_message * open_sends;
    struct local_comm_message * free_messages;
+
+   unsigned name_hash;
 };
 
 void remove_local_comm_message_from_list(struct local_comm_message ** list,
@@ -68,7 +70,7 @@ void add_local_comm_message_to_end_of_list(struct local_comm_message ** list,
    }
 }
 
-void init_local_comm(struct communicator * comm) {
+void init_named_local_comm(struct communicator * comm, char const * name) {
 
    comm->type = LOCAL;
    struct local_comm * local_comm_data;
@@ -77,16 +79,39 @@ void init_local_comm(struct communicator * comm) {
    local_comm_data->open_receives = NULL;
    local_comm_data->open_sends = NULL;
    local_comm_data->free_messages = NULL;
-
-   local_comm_data->rank = num_local_comms;
+   local_comm_data->name_hash = hash(name);
 
    local_comms = realloc(local_comms, ++num_local_comms * sizeof(*local_comms));
    local_comms[num_local_comms-1] = comm;
+
+   local_comm_data->rank = get_comm_size_local(*comm) - 1;
+}
+
+void init_local_comm(struct communicator * comm) {
+
+   init_named_local_comm(comm, "comm world");
 }
 
 unsigned get_comm_size_local(struct communicator const comm) {
 
-   return num_local_comms;
+   unsigned i;
+
+   unsigned name_hash;
+
+   name_hash = ((struct local_comm*)(comm.derived_type_data))->name_hash;
+
+   unsigned comm_size;
+
+   comm_size = 0;
+
+   for (i = 0; i < num_local_comms; ++i) {
+
+      if (((struct local_comm*)(local_comms[i]->derived_type_data))->name_hash ==
+          name_hash)
+         comm_size++;
+   }
+
+   return comm_size;
 }
 
 unsigned get_comm_rank_local(struct communicator const comm) {
@@ -138,8 +163,9 @@ void free_comm_message_local(struct local_comm_message * msg,
    comm->free_messages = msg;
 }
 
-void comm_bsend_local(void * send_buffer, unsigned count, enum comm_data_type data_type,
-                unsigned dest, unsigned tag, struct communicator * comm) {
+void comm_bsend_local(void const * send_buffer, unsigned count,
+                      enum comm_data_type data_type, unsigned dest,
+                      unsigned tag, struct communicator * comm) {
 
    // make a copy of the buffer
    void * buffer;
@@ -167,8 +193,22 @@ void comm_bsend_local(void * send_buffer, unsigned count, enum comm_data_type da
    // get the comm of the receiver rank
 
    struct communicator * recv_comm;
+   unsigned i;
 
-   recv_comm = local_comms[dest];
+   for (i = 0; i < num_local_comms; ++i) {
+      if (((struct local_comm*)(comm->derived_type_data))->name_hash ==
+          ((struct local_comm*)(local_comms[i]->derived_type_data))->name_hash &&
+          ((struct local_comm*)(local_comms[i]->derived_type_data))->rank == dest) {
+         recv_comm = local_comms[i];
+         break;
+      }
+   }
+
+   if (i == num_local_comms) {
+
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
 
    struct local_comm_message * recv_msg, * send_msg;
 

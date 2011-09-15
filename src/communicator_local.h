@@ -4,9 +4,12 @@
 #include "communicator.h"
 
 void init_local_comm(struct communicator * comm);
+void init_named_local_comm(struct communicator * comm, char const * name);
+   // name local comm is a special communicator, which is necessary because comm splitting
+   // is problematic for local comms
 unsigned get_comm_size_local(struct communicator const comm);
 unsigned get_comm_rank_local(struct communicator const comm);
-void comm_bsend_local(void * send_buffer, unsigned count,
+void comm_bsend_local(void const * send_buffer, unsigned count,
                       enum comm_data_type data_type, unsigned dest,
                       unsigned tag, struct communicator * comm);
 void comm_recv_callback_local(unsigned count, enum comm_data_type data_type,
