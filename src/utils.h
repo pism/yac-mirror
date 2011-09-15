@@ -23,6 +23,7 @@ struct const_dep_list {
 };
 
 void init_dep_list (struct dep_list * list); // initlizes a dependency list
+void init_empty_dep_list(struct dep_list * list, unsigned num_elements);
 void set_dependencies (struct dep_list * list, unsigned num_elements,
                        unsigned * num_deps_per_element, unsigned * dependencies);
 void add_dependencies (struct dep_list * list, unsigned element,
