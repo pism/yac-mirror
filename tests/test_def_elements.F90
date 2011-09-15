@@ -12,6 +12,7 @@ program test_def_elements
 
   integer :: grid_id
   integer :: comp_id
+  integer :: block_id
 
   character(len=12)  :: test_name
 
@@ -76,7 +77,8 @@ program test_def_elements
                            nbr_vertices_per_cell, &
                            x_vertices,            &
                            y_vertices,            &
-                           cell_to_vertex )
+                           cell_to_vertex,        &
+                           block_id)
 
   ! perform another reasonable test for def_elements
 
