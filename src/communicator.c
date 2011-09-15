@@ -23,8 +23,9 @@ unsigned get_comm_rank(struct communicator const comm) {
    return -1;
 }
 
-void comm_bsend(void * send_buffer, unsigned count, enum comm_data_type data_type,
-                unsigned dest, unsigned tag, struct communicator * comm) {
+void comm_bsend(void const * send_buffer, unsigned count,
+                enum comm_data_type data_type, unsigned dest, unsigned tag,
+                struct communicator * comm) {
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_besend: count %d src %d dest %d, tag %d\n",
@@ -122,4 +123,11 @@ void free_communicator(struct communicator * comm) {
          break;
       }
    };
+}
+
+void comm_allgather(void * send_buffer, unsigned send_count,
+                    void * recv_buffer, unsigned recv_count, 
+                    enum comm_data_type data_type, struct communicator * comm) {
+
+   
 }

@@ -46,7 +46,7 @@ void free_communicator(struct communicator * comm);
 unsigned get_comm_size(struct communicator const comm);
 unsigned get_comm_rank(struct communicator const comm);
 
-void comm_bsend(void * send_buffer, unsigned count, enum comm_data_type data_type,
+void comm_bsend(void const * send_buffer, unsigned count, enum comm_data_type data_type,
                 unsigned dest, unsigned tag, struct communicator * comm);
 
 void comm_recv_callback(unsigned count, enum comm_data_type data_type,
@@ -62,6 +62,10 @@ void comm_recv(void * recv_buffer, unsigned * count,
 void comm_wait(struct communicator * comm, unsigned tag);
 
 void comm_cancel_recv(struct communicator * comm, unsigned tag);
+
+void comm_allgather(void * send_buffer, unsigned send_count,
+                    void * recv_buffer, unsigned recv_count, 
+                    enum comm_data_type data_type, struct communicator * comm);
 
 unsigned get_unique_comm_tag(struct communicator comm, char * identifier_string);
 
