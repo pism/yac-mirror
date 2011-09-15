@@ -563,6 +563,7 @@ void init_exchange_data(struct exchange_data * data) {
    init_dep_list(&(data->recv_points_per_block));
    init_dep_list(&(data->send_points_per_block));
    data->send_buffer_position = NULL;
+   data->recv_buffer_position = NULL;
 }
 
 void init_halo_exchange_data(struct halo_exchange_data * data) {
@@ -685,9 +686,10 @@ void init_global_grid(struct global_grid * ggrid, struct communicator * comm,
                       struct local_grid_block ** blocks, unsigned num_local_blocks,
                       char * grid_name) {
 
-   ggrid->type == LOCAL_GRID;
+   ggrid->type = LOCAL_GRID;
    ggrid->type_dep_data.local.num_local_blocks = num_local_blocks;
-   ggrid->type_dep_data.local.local_blocks = blocks;
+   ggrid->type_dep_data.local.local_blocks = malloc(num_local_blocks * sizeof(ggrid->type_dep_data.local.local_blocks[0]));
+   memcpy(ggrid->type_dep_data.local.local_blocks, blocks, num_local_blocks * sizeof(ggrid->type_dep_data.local.local_blocks[0]));
    ggrid->comm = comm;
    ggrid->type_dep_data.local.init_counter.open_halo_fins = get_comm_size(*comm) - 1;
    ggrid->type_dep_data.local.init_counter.open_halo_acks = 0;
@@ -723,6 +725,205 @@ void init_global_grid(struct global_grid * ggrid, struct communicator * comm,
       send_halo_finish_messages(ggrid, comm);
 
    set_up_halo_finish_requests(ggrid, comm);
+}
+
+unsigned get_num_blocks(struct global_grid * ggrid) {
+
+   if (ggrid->type == REMOTE_GRID) {
+
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+
+   return ggrid->type_dep_data.local.num_local_blocks;
+}
+
+unsigned get_block_data_size(struct global_grid * ggrid, unsigned block_idx,
+                             enum location data_location) {
+
+   struct local_grid_block * block;
+
+   block = ggrid->type_dep_data.local.local_blocks[block_idx];
+
+   switch (data_location) {
+      case CORNER:
+         return get_num_grid_corners(*(block->grid));
+      case CELL:
+         return get_num_grid_cells(*(block->grid));
+      case EDGE:
+         return get_num_grid_edges(block->grid);
+   };
+}
+
+unsigned const * get_global_ids(struct global_grid * ggrid, unsigned block_idx,
+                                enum location data_location) {
+
+   struct local_grid_block * block;
+
+   block = ggrid->type_dep_data.local.local_blocks[block_idx];
+
+   switch (data_location) {
+      case CORNER:
+         return block->corner.global_ids;
+      case CELL:
+         return block->cell.global_ids;
+      case EDGE:
+         return block->edge.global_ids;
+   };
+}
+
+struct dep_list get_block_halo_points(struct global_grid * ggrid, unsigned block_idx,
+                                      enum location data_location) {
+
+   struct local_grid_block * block;
+
+   block = ggrid->type_dep_data.local.local_blocks[block_idx];
+
+   switch (data_location) {
+      case CORNER:
+         return block->corner.halo_points;
+      case CELL:
+         return block->cell.halo_points;
+      case EDGE:
+         return block->edge.halo_points;
+   };
+}
+
+void get_global_id_block_ranges(struct local_grid_block block, unsigned * range,
+                                enum location data_location) {
+
+   unsigned const * global_ids;
+   unsigned num_global_ids;
+
+   switch (data_location) {
+      case CORNER:
+         num_global_ids = get_num_grid_corners(*(block.grid));
+         global_ids = block.corner.global_ids;
+         break;
+      case CELL:
+         num_global_ids = get_num_grid_cells(*(block.grid));
+         global_ids = block.cell.global_ids;
+         break;
+      case EDGE:
+         num_global_ids = get_num_grid_edges(block.grid);
+         global_ids = block.edge.global_ids;
+         break;
+   };
+
+   unsigned i;
+
+   range[0] = global_ids[0], range[1] = global_ids[0];
+
+   for (i = 1; i < num_global_ids; ++i) {
+
+      if (global_ids[i] > range[1]) range[1] = global_ids[i];
+      else if (global_ids[i] < range[0]) range[0] = global_ids[i];
+   }
+}
+
+void get_global_id_ranges(struct global_grid * ggrid, unsigned * ranges,
+                          enum location data_location) {
+
+   if (ggrid->type == REMOTE_GRID) {
+
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+
+   unsigned i;
+
+   for (i = 0; i < ggrid->type_dep_data.local.num_local_blocks; ++i) {
+
+      get_global_id_block_ranges(*(ggrid->type_dep_data.local.local_blocks[i]),
+                                 ranges + 2 * i, data_location);
+   }
+}
+
+static void check_array_size(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
+
+   unsigned const array_inc_size = 1024 / sizeof(array[0]);
+
+   if (requested_size > *curr_array_size) {
+
+      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
+      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
+   }
+}
+
+void get_matching_global_ids(struct global_grid * ggrid, unsigned block_idx,
+                             enum location data_location, unsigned * index_range,
+                             unsigned ** buffer, unsigned buffer_offset,
+                             unsigned * data_size, unsigned * buffer_size,
+                             unsigned include_remote_points) {
+
+   unsigned const * global_ids;
+   struct dep_list halo_points;
+   unsigned num_global_ids;
+
+   global_ids = get_global_ids(ggrid, block_idx, data_location);
+   halo_points = get_block_halo_points(ggrid, block_idx, data_location);
+   num_global_ids = get_block_data_size(ggrid, block_idx, data_location);
+
+   unsigned i, num_matching_indices;
+
+   num_matching_indices = 0;
+
+   for (i = 0; i < num_global_ids; ++i) {
+
+      if (include_remote_points ||
+          !dependency_contains_element(halo_points, i)) {
+   
+         if (global_ids[i] >= index_range[0] && global_ids[i] <= index_range[1]) {
+
+            check_array_size(buffer, buffer_size, buffer_offset + num_matching_indices + 1);
+
+            (*buffer)[buffer_offset + num_matching_indices++] = global_ids[i];
+         }
+      }
+   }
+
+   *data_size = num_matching_indices;
+}
+
+void match_global_ids(struct global_grid * ggrid, unsigned block_idx,
+                      enum location data_location, unsigned const * global_ids,
+                      unsigned num_global_ids, unsigned * matching_ids,
+                      unsigned * matching_ids_idx, unsigned * num_matching_ids,
+                      unsigned * local_ids, unsigned include_remote_points) {
+
+   unsigned const * local_global_ids;
+   struct dep_list halo_points;
+   unsigned local_num_global_ids;
+
+   local_global_ids = get_global_ids(ggrid, block_idx, data_location);
+   halo_points = get_block_halo_points(ggrid, block_idx, data_location);
+   local_num_global_ids = get_block_data_size(ggrid, block_idx, data_location);
+
+   *num_matching_ids = 0;
+
+   unsigned i, j;
+
+   for (i = 0; i < num_global_ids; ++i) {
+
+      for (j = 0; j < local_num_global_ids; ++j) {
+
+         if (include_remote_points ||
+          !dependency_contains_element(halo_points, j)) {
+
+            if (global_ids[i] == local_global_ids[j]) {
+
+               if (matching_ids != NULL)
+                  matching_ids[*num_matching_ids] = global_ids[i];
+               if (matching_ids_idx != NULL)
+                  matching_ids_idx[*num_matching_ids] = i;
+               local_ids[*num_matching_ids] = j;
+               ++*num_matching_ids;
+
+               break;
+            }
+         }
+      }
+   }
 }
 
 unsigned get_halo_exchange_tag(struct global_grid ggrid, 
@@ -1105,6 +1306,8 @@ void free_exchange_data(struct exchange_data * data) {
 
    free_dep_list(&(data->recv_points_per_block));
    free_dep_list(&(data->send_points_per_block));
+   if (data->send_buffer_position != data->recv_buffer_position)
+      free(data->recv_buffer_position);
    free(data->send_buffer_position);
 }
 
@@ -1130,18 +1333,20 @@ void free_global_grid(struct global_grid * ggrid) {
       for (i = 0; i < ggrid->type_dep_data.local.num_local_blocks; ++i)
          free_local_grid_block(ggrid->type_dep_data.local.local_blocks[i]);
 
+      free(ggrid->type_dep_data.local.local_blocks);
+
       free_halo_exchange_data(ggrid->type_dep_data.local.halo_exchange_data,
                               get_comm_size(*(ggrid->comm)));
       free(ggrid->type_dep_data.local.halo_exchange_data);
-      free(ggrid->name);
    }
+
+   free(ggrid->name);
 }
 
-void init_remote_global_grid(struct global_grid * ggrid, struct communicator * comm,
-                             char * grid_name) {
+void init_remote_global_grid(struct global_grid * ggrid, char * grid_name) {
 
-   ggrid->type == REMOTE_GRID;
-   ggrid->comm = comm;
+   ggrid->type = REMOTE_GRID;
+   ggrid->comm = NULL;
    ggrid->name = malloc ((strlen(grid_name) + 1) * sizeof(ggrid->name[0]));
    strncpy(ggrid->name, grid_name, strlen(grid_name) + 1);
 }

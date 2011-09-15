@@ -32,6 +32,7 @@ struct exchange_data {
                                           // operation
    unsigned * send_buffer_position; // contains the position in the send buffer for each
                                     // halo point being send in a halo update operation
+   unsigned * recv_buffer_position;
 };
 
 struct halo_exchange_data {
@@ -46,7 +47,7 @@ struct init_counter {
    unsigned local_process_is_finished;
 };
 
-struct tags {
+struct halo_tags {
 
    unsigned halo_corner_exchange_init;
    unsigned halo_cell_exchange_init;
@@ -74,7 +75,7 @@ struct local_global_grid {
                                                    // the points that need to be exhange
                                                    // in a halo update operation
 
-   struct tags tags;
+   struct halo_tags tags;
    struct init_counter init_counter;
 };
 
@@ -111,10 +112,37 @@ void init_local_grid_block_unstruct(struct local_grid_block * block,
 
 void init_global_grid(struct global_grid * ggrid, struct communicator * comm,
                       struct local_grid_block ** blocks, unsigned num_local_blocks,
-                      char * grid_name);
+                      char * grid_name); // initialises a global grid
+                                         // every process in comm must have a part of
+                                         // this global grid
+                                         // all processes initialising this grid must
+                                         // provide the same communicator
 
-void init_remote_global_grid(struct global_grid * ggrid, struct communicator * comm,
-                             char * grid_name); // initialises a remote global_grid
+unsigned get_num_blocks(struct global_grid * ggrid);
+
+void get_global_id_ranges(struct global_grid * ggrid, unsigned * ranges,
+                          enum location data_location);
+
+unsigned get_block_data_size(struct global_grid * ggrid, unsigned block_idx,
+                             enum location data_location);
+
+unsigned const * get_global_ids(struct global_grid * ggrid, unsigned block_idx,
+                                enum location data_location);
+
+void get_matching_global_ids(struct global_grid * ggrid, unsigned block_idx,
+                             enum location data_location, unsigned * index_range,
+                             unsigned ** buffer, unsigned buffer_offset,
+                             unsigned * data_size, unsigned * buffer_size,
+                             unsigned include_remote_points);
+
+void match_global_ids(struct global_grid * ggrid, unsigned block_idx,
+                      enum location data_location, unsigned const * global_ids,
+                      unsigned num_global_ids, unsigned * matching_ids,
+                      unsigned * matching_ids_idx, unsigned * num_matching_ids,
+                      unsigned * local_ids, unsigned include_remote_points);
+
+void init_remote_global_grid(struct global_grid * ggrid, char * grid_name);
+                                                // initialises a remote global_grid
                                                 // this grid is not allowed to be defined
                                                 // locally
 
@@ -147,6 +175,7 @@ void update_halo_data_sync(struct global_grid ggrid, enum location data_location
                                                           // update operation with the same
                                                           // data location is completed
 
+void free_exchange_data(struct exchange_data * data);
 void free_global_grid(struct global_grid * ggrid);
 
 #endif // GLOBAL_GRID_H
