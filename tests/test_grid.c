@@ -1435,6 +1435,69 @@ int main (void) {
       free_grid(&cell_grid);
    }
 
+   { // test get_2d_grid_extent on some mean cases
+
+      unsigned i;
+
+      {
+         double coord_x[3] = {0,120,240};
+         double coord_y[3] = {85,85,85};
+         unsigned num_corners = 3;
+         unsigned num_cells = 1;
+         unsigned num_corners_per_cell[1] = {3};
+         unsigned cell_to_corner_dep[3] = {0,1,2};
+         struct dep_list cell_to_vertex;
+         struct grid unstruct_grid;
+
+         set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+                          cell_to_corner_dep);
+
+         init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners,
+                            cell_to_vertex);
+
+         double grid_extent[2][2];
+
+         get_2d_grid_extent(&unstruct_grid, grid_extent);
+
+         double ref_grid_extent[2][2] = {{0,360},{85,90}};
+
+         for (i = 0; i < 4; ++i)
+            if (grid_extent[i>>1][i&1] != ref_grid_extent[i>>1][i&1])
+               PUT_ERR("error in get_2d_grid_extent\n")
+
+         free_grid(&unstruct_grid);
+      }
+
+      {
+         double coord_x[4] = {0,0,120,240};
+         double coord_y[4] = {85,89,85,85};
+         unsigned num_corners = 4;
+         unsigned num_cells = 3;
+         unsigned num_corners_per_cell[3] = {3,3,3};
+         unsigned cell_to_corner_dep[9] = {0,1,2, 1,2,3, 0,1,3};
+         struct dep_list cell_to_vertex;
+         struct grid unstruct_grid;
+
+         set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+                          cell_to_corner_dep);
+
+         init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners,
+                            cell_to_vertex);
+
+         double grid_extent[2][2];
+
+         get_2d_grid_extent(&unstruct_grid, grid_extent);
+
+         double ref_grid_extent[2][2] = {{0,360},{85,90}};
+
+         for (i = 0; i < 4; ++i)
+            if (grid_extent[i>>1][i&1] != ref_grid_extent[i>>1][i&1])
+               PUT_ERR("error in get_2d_grid_extent\n")
+
+         free_grid(&unstruct_grid);
+      }
+   }
+
    return TEST_EXIT_CODE;
 }
 
