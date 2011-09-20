@@ -16,6 +16,8 @@ libyac_a_SOURCES = 							\
 	component.h							\
 	data_exchange.c							\
 	data_exchange.h							\
+	domain.c							\
+	domain.h							\
 	event.c								\
 	event.h								\
 	fields.c							\
@@ -24,8 +26,6 @@ libyac_a_SOURCES = 							\
 	finterface.F90							\
 	grid.c								\
 	grid.h								\
-	global_grid.c							\
-	global_grid.h							\
 	interface.c							\
 	interface.h							\
 	interpolation.c							\

@@ -8,11 +8,11 @@ noinst_PROGRAMS =							\
 	test_def_grid.x							\
 	test_def_points.x						\
 	test_dep_list.x							\
+	test_domain.x							\
 	test_events.x							\
 	test_find_overlap.x						\
 	test_gcxgc.x							\
 	test_gcxlatc.x							\
-	test_global_grid.x						\
 	test_grid.x							\
 	test_init_final.x						\
 	test_interpolation.x						\
@@ -67,7 +67,7 @@ test_quicksort_x_SOURCES = test_quicksort.c
 
 test_communicator_x_SOURCES = test_communicator.c
 
-test_global_grid_x_SOURCES = test_global_grid.c
+test_domain_x_SOURCES = test_domain.c
 
 test_data_exchange_direct_x_SOURCES = test_data_exchange_direct.c
 

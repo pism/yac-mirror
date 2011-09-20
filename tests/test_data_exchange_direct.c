@@ -1,13 +1,13 @@
 #include "tests.h"
 #include "communicator.h"
 #include "communicator_local.h"
-#include "global_grid.h"
+#include "domain.h"
 #include "points.h"
 #include "data_exchange.h"
 
 int main(void) {
 
-   { // direct exchange between two global grids, which are each on a single process
+   { // direct exchange between two domains, which are each on a single process
 
       // comm worlds on both processes
       struct communicator comm_p1, comm_p2;
@@ -15,13 +15,13 @@ int main(void) {
       init_local_comm(&comm_p1);
       init_local_comm(&comm_p2);
       
-      // named comms for the global grids on both processes
+      // named comms for the domains on both processes
       struct communicator comm_named_p1, comm_named_p2;
 
       init_named_local_comm(&comm_named_p1, "P1");
       init_named_local_comm(&comm_named_p2, "P2");
 
-         // define a global grid on P1
+         // define a domain on P1
 
          struct grid grid_p1;
          unsigned num_cells[2] = {2,2};
@@ -29,7 +29,7 @@ int main(void) {
 
          init_reg2d_grid(&grid_p1, NULL, NULL, num_cells, cyclic);
 
-         struct local_grid_block grid_block_p1;
+         struct subdomain subdomain_p1;
 
          unsigned global_corner_ids_p1[9] = {0,1,2,3,4,5,6,7,8};
          unsigned corner_is_on_rank_p1[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
@@ -38,24 +38,24 @@ int main(void) {
          unsigned global_edge_ids_p1[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p1[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_local_grid_block_unstruct(&grid_block_p1, &grid_p1, comm_named_p1,
-                                        global_corner_ids_p1, corner_is_on_rank_p1,
-                                        global_cell_ids_p1, cell_is_on_rank_p1,
-                                        global_edge_ids_p1, edge_is_on_rank_p1);
+         init_subdomain_unstruct(&subdomain_p1, &grid_p1, comm_named_p1,
+                                 global_corner_ids_p1, corner_is_on_rank_p1,
+                                 global_cell_ids_p1, cell_is_on_rank_p1,
+                                 global_edge_ids_p1, edge_is_on_rank_p1);
 
-         struct global_grid l_global_grid_p1;
+         struct domain l_domain_p1;
 
-         struct local_grid_block * blocks_p1[1] = {&grid_block_p1};
+         struct subdomain * blocks_p1[1] = {&subdomain_p1};
 
-         init_global_grid(&l_global_grid_p1, &comm_named_p1, blocks_p1, 1, "grid_p1");
+         init_domain(&l_domain_p1, &comm_named_p1, blocks_p1, 1, "domain_p1");
 
-         // define a global grid on P2, which matches the one on P1
+         // define a domain on P2, which matches the one on P1
 
          struct grid grid_p2;
 
          init_reg2d_grid(&grid_p2, NULL, NULL, num_cells, cyclic);
 
-         struct local_grid_block grid_block_p2;
+         struct subdomain subdomain_p2;
 
          unsigned global_corner_ids_p2[9] = {0,1,2,3,4,5,6,7,8};
          unsigned corner_is_on_rank_p2[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
@@ -64,46 +64,33 @@ int main(void) {
          unsigned global_edge_ids_p2[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p2[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_local_grid_block_unstruct(&grid_block_p2, &grid_p2, comm_named_p2,
-                                        global_corner_ids_p2, corner_is_on_rank_p2,
-                                        global_cell_ids_p2, cell_is_on_rank_p2,
-                                        global_edge_ids_p2, edge_is_on_rank_p2);
+         init_subdomain_unstruct(&subdomain_p2, &grid_p2, comm_named_p2,
+                                 global_corner_ids_p2, corner_is_on_rank_p2,
+                                 global_cell_ids_p2, cell_is_on_rank_p2,
+                                 global_edge_ids_p2, edge_is_on_rank_p2);
 
-         struct global_grid l_global_grid_p2;
+         struct domain l_domain_p2;
 
-         struct local_grid_block * blocks_p2[1] = {&grid_block_p2};
+         struct subdomain * blocks_p2[1] = {&subdomain_p2};
 
-         init_global_grid(&l_global_grid_p2, &comm_named_p2, blocks_p2, 1, "grid_p2");
+         init_domain(&l_domain_p2, &comm_named_p2, blocks_p2, 1, "domain_p2");
 
-
-         // define a remote global grid on P1
-
-         struct global_grid r_global_grid_p1;
-
-         init_remote_global_grid(&r_global_grid_p1, "grid_p2");
-
-         // define a remote global grid on P2
-
-         struct global_grid r_global_grid_p2;
-
-         init_remote_global_grid(&r_global_grid_p2, "grid_p1");
-
-         // finish global grid definition
-         enddef_global_grid(l_global_grid_p1);
-         enddef_global_grid(l_global_grid_p2);
+         // finish domain definition
+         enddef_domain(l_domain_p1);
+         enddef_domain(l_domain_p2);
 
       // initiate the direct data transfer on P1
 
       struct data_exchange exchange_p1;
       
-      init_direct_data_exchange(&exchange_p1, &l_global_grid_p1, &r_global_grid_p1,
+      init_direct_data_exchange(&exchange_p1, &l_domain_p1, "domain_p2",
                                 &comm_p1, CELL);
 
       // initiate the direct data transfer on P1
 
       struct data_exchange exchange_p2;
       
-      init_direct_data_exchange(&exchange_p2, &l_global_grid_p2, &r_global_grid_p2,
+      init_direct_data_exchange(&exchange_p2, &l_domain_p2, "domain_p1",
                                 &comm_p2, CELL);
 
       // finish initialisation
@@ -133,10 +120,8 @@ int main(void) {
       free_data_exchange(&exchange_p1);
       free_data_exchange(&exchange_p2);
 
-      free_global_grid(&l_global_grid_p1);
-      free_global_grid(&l_global_grid_p2);
-      free_global_grid(&r_global_grid_p1);
-      free_global_grid(&r_global_grid_p2);
+      free_domain(&l_domain_p1);
+      free_domain(&l_domain_p2);
 
       free_communicator(&comm_p1);
       free_communicator(&comm_p2);
@@ -145,7 +130,7 @@ int main(void) {
       free_communicator(&comm_named_p2);
    }
 
-   { // direct exchange between two global grids, which are each on a two process
+   { // direct exchange between two domains, which are each on a two process
 
       unsigned i;
 
@@ -155,7 +140,7 @@ int main(void) {
       for (i = 0; i < 4; ++i)
          init_local_comm(comm+i);
       
-      // named comms for the global grids on both processes
+      // named comms for the domains on both processes
       struct communicator comm_named[4];
 
       init_named_local_comm(comm_named+0, "P1");
@@ -197,41 +182,39 @@ int main(void) {
                                               {-1,-1,-1,-1,1,-1,-1,-1,-1,1,-1,-1,-1,-1,1,-1,1},
                                               {0,0,-1,-1,-1,0,0,-1,-1,-1,0,0,-1,-1,-1,-1,-1}};
 
-         struct local_grid_block grid_block[4];
+         struct subdomain subdomain[4];
 
          for (i = 0; i < 4; ++i)
-            init_local_grid_block_unstruct(grid_block+i, grid+i, comm_named[i],
-                                           global_corner_ids[i],
-                                           corner_is_on_rank[i],
-                                           global_cell_ids[i],
-                                           cell_is_on_rank[i],
-                                           global_edge_ids[i],
-                                           edge_is_on_rank[i]);
+            init_subdomain_unstruct(subdomain+i, grid+i, comm_named[i],
+                                    global_corner_ids[i],
+                                    corner_is_on_rank[i],
+                                    global_cell_ids[i],
+                                    cell_is_on_rank[i],
+                                    global_edge_ids[i],
+                                    edge_is_on_rank[i]);
 
-         struct global_grid l_global_grid[4];
-         struct global_grid r_global_grid[4];
+         struct domain l_domain[4];
 
-         char * grid_name[4] = {"grid_1","grid_1","grid_2","grid_2"};
+         char * domain_name[4] = {"domain_1","domain_1","domain_2","domain_2"};
 
-         struct local_grid_block * blocks[1];
+         struct subdomain * blocks[1];
 
          for (i = 0; i < 4; ++i) {
-            blocks[0] = grid_block + i;
-            init_global_grid(l_global_grid+i, comm_named+i, blocks, 1,
-                             grid_name[i]);
-            init_remote_global_grid(r_global_grid+i, grid_name[3-i]);
+            blocks[0] = subdomain + i;
+            init_domain(l_domain+i, comm_named+i, blocks, 1,
+                             domain_name[i]);
          }
 
          for (i = 0; i < 4; ++i)
-            enddef_global_grid(l_global_grid[i]);
+            enddef_domain(l_domain[i]);
 
       // initiate the direct data transfer
 
       struct data_exchange exchange[4];
 
       for (i = 0; i < 4; ++i)
-         init_direct_data_exchange(exchange+i, l_global_grid+i,
-                                   r_global_grid+i, comm+i, CELL);
+         init_direct_data_exchange(exchange+i, l_domain+i,
+                                   domain_name[3-i], comm+i, CELL);
 
       // finish initialisation
       for (i = 0; i < 4; ++i)
@@ -305,10 +288,7 @@ int main(void) {
          free_data_exchange(exchange+i);
 
       for (i = 0; i < 4; ++i)
-         free_global_grid(l_global_grid+i);
-
-      for (i = 0; i < 4; ++i)
-         free_global_grid(r_global_grid+i);
+         free_domain(l_domain+i);
 
       for (i = 0; i < 4; ++i)
          free_communicator(comm+i);
@@ -317,7 +297,7 @@ int main(void) {
          free_communicator(comm_named+i);
    }
 
-   { // direct exchange between two global grids, which are each on one
+   { // direct exchange between two domains, which are each on one
      // process and have two blocks each
 
       unsigned i;
@@ -328,7 +308,7 @@ int main(void) {
       for (i = 0; i < 2; ++i)
          init_local_comm(comm+i);
       
-      // named comms for the global grids on both processes
+      // named comms for the domains on both processes
       struct communicator comm_named[2];
 
       init_named_local_comm(comm_named+0, "P1");
@@ -368,42 +348,40 @@ int main(void) {
                                               {-1,-1,-1,-1,0,-1,-1,-1,-1,0,-1,-1,-1,-1,0,-1,0},
                                               {0,0,-1,-1,-1,0,0,-1,-1,-1,0,0,-1,-1,-1,-1,-1}};
 
-         struct local_grid_block grid_block[4];
+         struct subdomain subdomain[4];
 
          for (i = 0; i < 4; ++i)
-            init_local_grid_block_unstruct(grid_block+i, grid+i, comm_named[i>>1],
-                                           global_corner_ids[i],
-                                           corner_is_on_rank[i],
-                                           global_cell_ids[i],
-                                           cell_is_on_rank[i],
-                                           global_edge_ids[i],
-                                           edge_is_on_rank[i]);
+            init_subdomain_unstruct(subdomain+i, grid+i, comm_named[i>>1],
+                                    global_corner_ids[i],
+                                    corner_is_on_rank[i],
+                                    global_cell_ids[i],
+                                    cell_is_on_rank[i],
+                                    global_edge_ids[i],
+                                    edge_is_on_rank[i]);
 
-         struct global_grid l_global_grid[2];
-         struct global_grid r_global_grid[2];
+         struct domain l_domain[2];
 
-         char * grid_name[2] = {"grid_1","grid_2"};
+         char * domain_name[2] = {"domain_1","domain_2"};
 
-         struct local_grid_block * blocks[2];
+         struct subdomain * blocks[2];
 
          for (i = 0; i < 2; ++i) {
-            blocks[0] = grid_block + 2 * i;
-            blocks[1] = grid_block + 2 * i + 1;
-            init_global_grid(l_global_grid+i, comm_named+i, blocks, 2,
-                             grid_name[i]);
-            init_remote_global_grid(r_global_grid+i, grid_name[1-i]);
+            blocks[0] = subdomain + 2 * i;
+            blocks[1] = subdomain + 2 * i + 1;
+            init_domain(l_domain+i, comm_named+i, blocks, 2,
+                             domain_name[i]);
          }
 
          for (i = 0; i < 2; ++i)
-            enddef_global_grid(l_global_grid[i]);
+            enddef_domain(l_domain[i]);
 
       // initiate the direct data transfer
 
       struct data_exchange exchange[2];
 
       for (i = 0; i < 2; ++i)
-         init_direct_data_exchange(exchange+i, l_global_grid+i,
-                                   r_global_grid+i, comm+i, CELL);
+         init_direct_data_exchange(exchange+i, l_domain+i,
+                                   domain_name[1-i], comm+i, CELL);
 
       // finish initialisation
       for (i = 0; i < 2; ++i)
@@ -472,10 +450,7 @@ int main(void) {
          free_data_exchange(exchange+i);
 
       for (i = 0; i < 2; ++i)
-         free_global_grid(l_global_grid+i);
-
-      for (i = 0; i < 2; ++i)
-         free_global_grid(r_global_grid+i);
+         free_domain(l_domain+i);
 
       for (i = 0; i < 2; ++i)
          free_communicator(comm+i);
