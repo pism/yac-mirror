@@ -16,6 +16,8 @@ libyac_a_SOURCES = 							\
 	component.h							\
 	data_exchange.c							\
 	data_exchange.h							\
+	direct_data_exchange.c						\
+	direct_data_exchange.h						\
 	domain.c							\
 	domain.h							\
 	event.c								\

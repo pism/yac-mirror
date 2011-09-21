@@ -4,6 +4,7 @@
 #include "domain.h"
 #include "points.h"
 #include "data_exchange.h"
+#include "direct_data_exchange.h"
 
 int main(void) {
 

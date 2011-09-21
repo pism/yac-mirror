@@ -2,59 +2,43 @@
 #define DATA_EXCHANGE_H
 
 #include "communicator.h"
-#include "domain.h"
-#include "points.h"
 
-enum data_exchange_type {
+struct exchange_data {
 
-   DIRECT,
+   struct dep_list recv_points_per_subdomain; // contains for each block the local indices
+                                              // of the points received in a halo update
+                                              // operation
+   struct dep_list send_points_per_subdomain; // contains for each block the local indices
+                                              // that need to be sent in a halo update
+                                              // operation
+   unsigned * send_buffer_position; // contains the position in the send buffer for each
+                                    // halo point being send in a halo update operation
+   unsigned * recv_buffer_position;
 };
 
 struct exchange_tags {
 
-   unsigned global_ids_exchange_init;
-   unsigned global_ids_exchange_ranges_send;
-   unsigned global_ids_exchange_ranges_recv;
-   unsigned global_ids_exchange_data_header_send;
-   unsigned global_ids_exchange_data_header_recv;   
-   unsigned global_ids_exchange_data_send;
-   unsigned global_ids_exchange_data_recv;
-   unsigned global_ids_exchange_results_send;
-   unsigned global_ids_exchange_results_recv;
    unsigned send_data;
    unsigned recv_data;
 };
 
+struct child {
+
+   void (*child_enddef_callback)(void * data_exchange);
+   void (*child_free_callback)(void * data_exchange);
+   void * child_data;
+};
+
 struct data_exchange {
-
-   enum data_exchange_type type;
-
-   enum location data_location;
 
    struct exchange_data * data;
 
    struct communicator * comm;
 
-   struct domain * local_domain;
-   char * remote_domain_name;
-
-   unsigned local_domain_is_master;
-
    struct exchange_tags tags;
-};
 
-void init_direct_data_exchange(struct data_exchange * exchange,
-                               struct domain * local_domain,
-                               char * remote_domain_name,
-                               struct communicator * comm,
-                               enum location data_location);
-                        // this routine initialises a data exchange between two
-                        // domains which have the global index range
-                        // this routine is collective and assumes:
-                        //   - all process in comm have one of the two domains
-                        //     defined locally
-                        //   - there are no parts of any of the two domains defined on a
-                        //     process not contained in comm
+   struct child child;
+};
 
 void enddef_data_exchange(struct data_exchange * exchange);
 

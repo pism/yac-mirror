@@ -6,6 +6,7 @@
 #include "communicator.h"
 #include "points.h"
 #include "utils.h"
+#include "data_exchange.h"
 
 struct global_mapping {
 
@@ -20,19 +21,6 @@ struct subdomain {
    struct grid * grid; // contains halo
 
    struct global_mapping corner, cell, edge; // contains mapping information
-};
-
-struct exchange_data {
-
-   struct dep_list recv_points_per_subdomain; // contains for each block the local indices
-                                              // of the points received in a halo update
-                                              // operation
-   struct dep_list send_points_per_subdomain; // contains for each block the local indices
-                                              // that need to be sent in a halo update
-                                              // operation
-   unsigned * send_buffer_position; // contains the position in the send buffer for each
-                                    // halo point being send in a halo update operation
-   unsigned * recv_buffer_position;
 };
 
 struct halo_exchange_data {
