@@ -45,8 +45,6 @@ void exchange_data_put(struct data_exchange exchange,
 
    for (i = 0; i < comm_size; ++i) {
 
-      if (i == comm_rank) continue;
-
       if (get_total_num_dependencies(exchange.data[i].send_points_per_subdomain) == 0)
          continue;
 
@@ -110,8 +108,6 @@ void exchange_data_get(struct data_exchange exchange,
    unsigned const * curr_subdomain_local_ids;
 
    for (i = 0; i < comm_size; ++i) {
-
-      if (i == comm_rank) continue;
 
       curr_num_points_to_recv = get_total_num_dependencies(exchange.data[i].recv_points_per_subdomain);
 
@@ -212,8 +208,6 @@ void exchange_data_get_async(struct data_exchange exchange,
 
    for (i = 0; i < comm_size; ++i) {
 
-      if (i == comm_rank) continue;
-
       curr_num_points_to_recv = get_total_num_dependencies(exchange.data[i].recv_points_per_subdomain);
 
       if (curr_num_points_to_recv == 0) continue;
@@ -234,6 +228,23 @@ void exchange_data_sync(struct data_exchange exchange) {
 
    comm_wait(exchange.comm, exchange.tags.send_data);
    comm_wait(exchange.comm, exchange.tags.recv_data);
+}
+
+void init_exchange_data(struct exchange_data * data) {
+
+   init_dep_list(&(data->recv_points_per_subdomain));
+   init_dep_list(&(data->send_points_per_subdomain));
+   data->send_buffer_position = NULL;
+   data->recv_buffer_position = NULL;
+}
+
+void free_exchange_data(struct exchange_data * data) {
+
+   free_dep_list(&(data->recv_points_per_subdomain));
+   free_dep_list(&(data->send_points_per_subdomain));
+   if (data->send_buffer_position != data->recv_buffer_position)
+      free(data->recv_buffer_position);
+   free(data->send_buffer_position);
 }
 
 void free_data_exchange(struct data_exchange * exchange) {

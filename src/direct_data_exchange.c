@@ -34,9 +34,9 @@ struct direct_data_exchange {
    struct direct_exchange_tags tags;
 };
 
-void generate_tag_string(char * buf, char const * domain_a,
-                         char const * domain_b, char const * type,
-                         char const * location, char const * tag_str) {
+static void generate_tag_string(char * buf, char const * domain_a,
+                                char const * domain_b, char const * type,
+                                char const * location, char const * tag_str) {
 
    strcpy(buf, domain_a);
    strcat(buf, domain_b);
@@ -430,14 +430,6 @@ void extent_exchange_recv_callback(struct communicator * comm,
          free(ranges);
       }
    }
-}
-
-static void init_exchange_data(struct exchange_data * data) {
-
-   init_dep_list(&(data->recv_points_per_subdomain));
-   init_dep_list(&(data->send_points_per_subdomain));
-   data->send_buffer_position = NULL;
-   data->recv_buffer_position = NULL;
 }
 
 void enddef_direct_data_exchange(void * p_exchange) {

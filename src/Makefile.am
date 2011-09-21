@@ -28,6 +28,8 @@ libyac_a_SOURCES = 							\
 	finterface.F90							\
 	grid.c								\
 	grid.h								\
+	halo_data_exchange.c						\
+	halo_data_exchange.h						\
 	interface.c							\
 	interface.h							\
 	interpolation.c							\

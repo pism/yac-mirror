@@ -25,30 +25,8 @@ struct subdomain {
 
 struct halo_exchange_data {
 
-   struct exchange_data corners, cells, edges;
+   struct data_exchange corners, cells, edges;
 };
-
-struct init_counter {
-
-   unsigned open_halo_acks;
-   unsigned open_halo_fins;
-   unsigned local_process_is_finished;
-};
-
-struct halo_tags {
-
-   unsigned halo_corner_exchange_init;
-   unsigned halo_cell_exchange_init;
-   unsigned halo_edge_exchange_init;   
-   unsigned halo_corner_exchange_init_ack;
-   unsigned halo_cell_exchange_init_ack;
-   unsigned halo_edge_exchange_init_ack;
-   unsigned halo_corner_exchange;
-   unsigned halo_cell_exchange;
-   unsigned halo_edge_exchange;
-   unsigned halo_finish;
-};
-
 
 struct domain {
 
@@ -59,12 +37,7 @@ struct domain {
    struct subdomain ** subdomains;
    unsigned num_subdomains;
 
-   struct halo_exchange_data * halo_exchange_data; // contains information per rank on
-                                                   // the points that need to be exhange
-                                                   // in a halo update operation
-
-   struct halo_tags tags;
-   struct init_counter init_counter;
+   struct halo_exchange_data halo_exchange;
 };
 
 void init_subdomain_unstruct(struct subdomain * subdomain,
@@ -112,9 +85,23 @@ void match_global_ids(struct domain * domain, unsigned subdomain_idx,
                       unsigned * matching_ids_idx, unsigned * num_matching_ids,
                       unsigned * local_ids, unsigned include_remote_points);
 
-void enddef_domain(struct domain domain); // blocks until all initialisation
-                                          // processes initiated by
-                                          // init_domain are completed
+void get_matching_local_points(struct subdomain subdomain,
+                               enum location data_location,
+                               unsigned * global_ids,
+                               unsigned num_global_ids,
+                               unsigned * found_local_ids,
+                               unsigned * num_found_points,
+                               unsigned * buffer_position);
+
+void enddef_domain(struct domain * domain); // blocks until all initialisation
+                                            // processes initiated by
+                                            // init_domain are completed
+
+unsigned get_num_halo_points(struct subdomain subdomain, enum location data_location,
+                             unsigned rank);
+
+void get_halo_points(struct subdomain subdomain, enum location data_location,
+                     unsigned * global_ids, unsigned * local_ids, unsigned rank);
 
 void update_halo_data(struct domain domain, double ** data,
                       enum location data_location); // performs a synchronous halo update
@@ -140,7 +127,6 @@ void update_halo_data_sync(struct domain domain, enum location data_location);
                                                           // update operation with the same
                                                           // data location is completed
 
-void free_exchange_data(struct exchange_data * data);
 void free_domain(struct domain * domain);
 
 #endif // DOMAIN_H

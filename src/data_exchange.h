@@ -47,6 +47,8 @@ void exchange_data_get(struct data_exchange exchange, double ** data);
 void exchange_data_get_async(struct data_exchange exchange, double ** data);
 void exchange_data_sync(struct data_exchange exchange);
 
+void init_exchange_data(struct exchange_data * data);
+
 void free_data_exchange(struct data_exchange * exchange);
 
 #endif

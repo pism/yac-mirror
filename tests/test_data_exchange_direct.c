@@ -77,8 +77,8 @@ int main(void) {
          init_domain(&l_domain_p2, &comm_named_p2, blocks_p2, 1, "domain_p2");
 
          // finish domain definition
-         enddef_domain(l_domain_p1);
-         enddef_domain(l_domain_p2);
+         enddef_domain(&l_domain_p1);
+         enddef_domain(&l_domain_p2);
 
       // initiate the direct data transfer on P1
 
@@ -207,7 +207,7 @@ int main(void) {
          }
 
          for (i = 0; i < 4; ++i)
-            enddef_domain(l_domain[i]);
+            enddef_domain(&l_domain[i]);
 
       // initiate the direct data transfer
 
@@ -374,7 +374,7 @@ int main(void) {
          }
 
          for (i = 0; i < 2; ++i)
-            enddef_domain(l_domain[i]);
+            enddef_domain(&l_domain[i]);
 
       // initiate the direct data transfer
 

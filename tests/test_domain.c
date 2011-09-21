@@ -34,7 +34,7 @@ int main (void) {
          struct subdomain * subdomains[1] = {&subdomain};
 
          init_domain(&domain, &comm, subdomains, 1, "dummy");
-         enddef_domain(domain);
+         enddef_domain(&domain);
          free_domain(&domain);
       }
 
@@ -84,12 +84,12 @@ int main (void) {
          struct domain domain;
 
          init_domain(&domain, &comm, subdomains, 2, "dummy");
-         enddef_domain(domain);
+         enddef_domain(&domain);
 
          // cell halo exchange tests
          {
             double cell_data_a[9] = {0,1,-1,4,5,-6,8,9,-1};
-            double cell_data_b[9] = {-1,2,3,-1,6,7,-9,10,11};
+            double cell_data_b[9] = {-1,2,3,-1,6,7,-1,10,11};
             double * cell_data[2] = {cell_data_a, cell_data_b};
 
             update_halo_data(domain, cell_data, CELL);
@@ -237,7 +237,7 @@ int main (void) {
          for (i = 0; i < 2; ++i)
             init_domain(domain + i, comm + i, subdomains[i], 2, "dummy");
          for (i = 0; i < 2; ++i)
-            enddef_domain(domain[i]);
+            enddef_domain(&domain[i]);
 
          { // cell halo exchange tests (no halo cells defined)
             double cell_data_input[4][4] = {{0,0,0,0}, {1,1,1,1}, {2,2,2,2}, {3,3,3,3}};
@@ -381,7 +381,7 @@ int main (void) {
          for (i = 0; i < 4; ++i)
             init_domain(domain + i, comm + i, subdomains + i, 1, "dummy");
          for (i = 0; i < 4; ++i)
-            enddef_domain(domain[i]);
+            enddef_domain(&domain[i]);
 
          { // cell halo exchange tests (no halo cells defined)
             double cell_data_input[4][4] = {{0,0,0,0}, {1,1,1,1}, {2,2,2,2}, {3,3,3,3}};
@@ -550,7 +550,7 @@ int main (void) {
          init_domain(domain + 3, comm + 1, subdomains + 3, 1, "grid b");
 
          for (i = 0; i < 4; ++i)
-            enddef_domain(domain[i]);
+            enddef_domain(&domain[i]);
 
          { // cell halo exchange tests (no halo cells defined)
             double cell_data_input_a[2][4] = {{0,1,4,5},{2,3,6,7}};
