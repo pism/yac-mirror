@@ -5,6 +5,7 @@
 #include "data_exchange.h"
 #include "halo_data_exchange.h"
 
+// tags used for setting up the data_exchange structure for a halo exchange
 struct halo_exchange_tags {
 
    unsigned halo_exchange_init;
@@ -12,6 +13,7 @@ struct halo_exchange_tags {
    unsigned halo_finish;
 };
 
+// additional data stored for each data_exchange object
 struct halo_data_exchange {
 
    // init counter
@@ -26,6 +28,8 @@ struct halo_data_exchange {
    enum location data_location;
 };
 
+// this routine is automatically called once the communication layer receives a message
+// containing halo data that is requested by another process
 void halo_data_exchange_recv_callback(struct communicator * comm,
                                       struct comm_message msg, void * user_data) {
 
@@ -58,13 +62,12 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
 
    data_size = 0;
 
+   // for all subdomains
    for (i = 0; i < domain->num_subdomains; ++i) {
 
-      get_matching_local_points(*(domain->subdomains[i]),
-                                halo_exchange->data_location,
-                                msg.buffer, msg.count,
-                                local_ids+offset, &num_points,
-                                buffer_position + offset);
+      // get the local ids of the points that have global ids matching the requested ones
+      match_global_ids(domain, i, halo_exchange->data_location, msg.buffer, msg.count,
+                       NULL, buffer_position + offset, &num_points, local_ids+offset, 0);
 
       switch (halo_exchange->data_location) {
          case (CORNER):
@@ -81,11 +84,13 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
       num_points_per_subdomain[i] = num_points;
    }
 
+   // set up the send lists, which contain the points the need to be sent to other
+   // processes in case of a halo exchange
    exchange->data[src_rank].send_buffer_position = buffer_position;
    set_dependencies(&(exchange->data[src_rank].send_points_per_subdomain),
                     domain->num_subdomains, num_points_per_subdomain, local_ids);
 
-   // send acknowledgment message
+   // send acknowledgment message to other process
    unsigned dummy = 0;
    comm_bsend(&dummy, 1, COMM_UINT, msg.src_rank,
               halo_exchange->tags.halo_exchange_init_ack, comm);
@@ -95,6 +100,7 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
                       comm, exchange, halo_data_exchange_recv_callback, NULL);
 }
 
+// sends out finish messages to all other processes in the same communicator
 void send_halo_finish_messages(struct data_exchange * exchange) {
 
    struct halo_data_exchange * halo_exchange;
@@ -115,6 +121,8 @@ void send_halo_finish_messages(struct data_exchange * exchange) {
                     exchange->comm);
 }
 
+// this routine is automatically called once the communication layer receives an
+// acknowledgment message (sent by halo_data_exchange_recv_callback)
 void halo_data_exchange_recv_callback_ack(struct communicator * comm,
                                           struct comm_message msg, void * user_data) {
 
@@ -124,14 +132,18 @@ void halo_data_exchange_recv_callback_ack(struct communicator * comm,
    exchange = user_data;
    halo_exchange = exchange->child.child_data;
 
+   // there should be at least on open acknowledgment message
    if (halo_exchange->open_halo_acks == 0) {
 
       // TODO: requires proper error handling
       exit(EXIT_FAILURE);
    }
 
+   // decrease the number of open acknowledgment messages
    halo_exchange->open_halo_acks--;
 
+   // if there are no more open acknowledgment messages and the local process is
+   // finished with its work for the halo exchange
    if (halo_exchange->open_halo_acks == 0 &&
        halo_exchange->local_process_is_finished) {
 
@@ -140,6 +152,8 @@ void halo_data_exchange_recv_callback_ack(struct communicator * comm,
    }
 }
 
+// sets up an asynchronouse receive of halo request from other processes
+// if a request is received, the communication layer will call halo_data_exchange_recv_callback
 void set_up_halo_request_handler(struct data_exchange * exchange) {
 
    struct halo_data_exchange * halo_exchange;
@@ -171,7 +185,9 @@ void set_up_halo_request_handler(struct data_exchange * exchange) {
                       halo_exchange->tags.halo_exchange_init, exchange->comm,
                       exchange, halo_data_exchange_recv_callback, NULL);
 }
- 
+
+// sends out requests to other processes for halo points that are locally marked as
+// halo points
 void send_halo_request_to_remote(struct data_exchange * exchange) {
 
    struct halo_data_exchange * halo_exchange;
@@ -196,6 +212,7 @@ void send_halo_request_to_remote(struct data_exchange * exchange) {
 
    unsigned i, j;
 
+   // set up list with number of halo points per rank
    for (i = 0; i < comm_size; ++i) {
 
       num_halo_points_per_rank_per_subdomain[i] =
@@ -215,6 +232,7 @@ void send_halo_request_to_remote(struct data_exchange * exchange) {
 
    unsigned max_buffer_size = 0;
 
+   // compute the maximum size of the send buffer
    for (i = 0; i < comm_size; ++i) {
 
       if (num_halo_points_per_rank[i] > max_buffer_size)
@@ -244,9 +262,9 @@ void send_halo_request_to_remote(struct data_exchange * exchange) {
    buffer = malloc(max_buffer_size * sizeof(*buffer));
 
    // send the global halo indices to the respective processes
-
    for (i = 0; i < comm_size; ++i) {
 
+      // if the process requires points from the current rank
       if (num_halo_points_per_rank[i] == 0) {
 
          free(num_halo_points_per_rank_per_subdomain[i]);
@@ -255,8 +273,7 @@ void send_halo_request_to_remote(struct data_exchange * exchange) {
 
       unsigned offset = 0;
 
-      // collect the global indices
-
+      // collect the global indices of the points required from the current rank
       for (j = 0; j < domain->num_subdomains; ++j) {
 
          get_halo_points(*(domain->subdomains[j]),
@@ -266,7 +283,7 @@ void send_halo_request_to_remote(struct data_exchange * exchange) {
          offset += num_halo_points_per_rank_per_subdomain[i][j];
       }
 
-      // send list
+      // send global ids
       comm_bsend(buffer, num_halo_points_per_rank[i], COMM_UINT, i,
                  halo_exchange->tags.halo_exchange_init, exchange->comm);
 
@@ -291,6 +308,8 @@ void send_halo_request_to_remote(struct data_exchange * exchange) {
    free(local_halo_points_per_rank_per_subdomain);
 }
 
+// this routine is automatically called by the communication layer once a finish message
+// is received from another process
 void halo_init_finished_callback(struct communicator * comm,
                                  struct comm_message msg, void * user_data) {
 
@@ -309,6 +328,7 @@ void halo_init_finished_callback(struct communicator * comm,
    halo_exchange->open_halo_fins--;
 }
 
+// sets up requests for finish messages from all other processes
 void set_up_halo_finish_requests(struct data_exchange * exchange) {
 
    struct halo_data_exchange * halo_exchange;
@@ -340,6 +360,7 @@ static void generate_tag_string(char * buf, char const * domain_name,
    strcat(buf, tag_str);
 }
 
+// generates unique tags for the halo initialisation process
 void generate_halo_exchange_tags(struct data_exchange * exchange,
                                  char * domain_name) {
 
@@ -397,6 +418,7 @@ void generate_halo_exchange_tags(struct data_exchange * exchange,
    free(str_buf);
 }
 
+// this routine is called by enddef_data_exchange
 void enddef_halo_data_exchange(void * p_exchange) {
 
    struct data_exchange * exchange;
@@ -415,6 +437,7 @@ void enddef_halo_data_exchange(void * p_exchange) {
    comm_cancel_recv(exchange->comm, halo_exchange->tags.halo_exchange_init);
 }
 
+// this routine is called by free_data_exchange
 void free_halo_data_exchange(void * p_exchange) {
 
    struct data_exchange * exchange;

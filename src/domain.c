@@ -8,54 +8,9 @@
 #include "halo_data_exchange.h"
 #include "points.h"
 
-void get_matching_local_points(struct subdomain subdomain,
-                               enum location data_location,
-                               unsigned * global_ids,
-                               unsigned num_global_ids,
-                               unsigned * found_local_ids,
-                               unsigned * num_found_points,
-                               unsigned * buffer_position) {
-
-   unsigned num_local_points;
-   struct global_mapping mapping;
-
-   switch (data_location) {
-
-      case (CORNER):
-         num_local_points = get_num_grid_corners(*(subdomain.grid));
-         mapping = subdomain.corner;
-         break;
-      case (CELL):
-         num_local_points = get_num_grid_cells(*(subdomain.grid));
-         mapping = subdomain.cell;
-         break;
-      case (EDGE):
-         num_local_points = get_num_grid_edges(subdomain.grid);
-         mapping = subdomain.edge;
-         break;
-   };
-
-   unsigned i, j;
-   unsigned point_count;
-
-   point_count = 0;
-
-   for (i = 0; i < num_global_ids; ++i) {
-
-      for (j = 0; j < num_local_points; ++j) {
-
-         if (global_ids[i] == mapping.global_ids[j] &&
-             !dependency_contains_element(mapping.halo_points, j)) {
-
-            found_local_ids[point_count] = j;
-            buffer_position[point_count++] = i;
-         }
-      }
-   }
-
-   *num_found_points = point_count;
-}
-
+// transforms the is_on_rank and global_ids array into a dependency list, which
+// contains for each rank the local ids of the halo points on that rank
+// this is stored in global_mapping.halo_points
 void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks, 
                     unsigned const * global_ids, unsigned data_size,
                     struct dep_list * halo_data) {
@@ -69,6 +24,7 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
 
    num_total_halo_poins = 0;
 
+   // count the number of halo points per rank
    for (i = 0; i < data_size; ++i) {
 
       if (is_on_rank[i] != -1) {
@@ -84,6 +40,7 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
 
    rank_offsets[0] = 0;
 
+   // compute the offsets for each rank (prescan)
    for (i = 1; i < num_total_ranks; ++i) {
 
       rank_offsets[i] = rank_offsets[i-1] + num_halo_points_per_rank[i-1];
@@ -93,6 +50,7 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
 
    rank_to_point_dependency = malloc(num_total_halo_poins * sizeof(*rank_to_point_dependency));
 
+   // store the local ids for the halo points
    for (i = 0; i < data_size; ++i) {
 
       if (is_on_rank[i] != -1) {
@@ -103,6 +61,7 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
 
    free(rank_offsets);
 
+   // generate the dependency list
    set_dependencies(halo_data, num_total_ranks,
                     num_halo_points_per_rank, rank_to_point_dependency);
 }
@@ -122,6 +81,7 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
    subdomain->cell.global_ids = global_cell_ids;
    subdomain->edge.global_ids = global_edge_ids;
 
+   // if the global ids of the corners are provied
    if (global_corner_ids != NULL && corner_is_on_rank != NULL) {
 
       init_halo_data(corner_is_on_rank, get_comm_size(comm), global_corner_ids,
@@ -131,6 +91,7 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
       init_dep_list(&(subdomain->corner.halo_points));
    }
 
+   // if the global ids of the cells are provied
    if (global_cell_ids != NULL && cell_is_on_rank != NULL) {
 
       init_halo_data(cell_is_on_rank, get_comm_size(comm), global_cell_ids,
@@ -139,6 +100,7 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
       init_dep_list(&(subdomain->cell.halo_points));
    }
 
+   // if the global ids of the edges are provided
    if (global_edge_ids != NULL && edge_is_on_rank != NULL) {
 
       init_halo_data(edge_is_on_rank, get_comm_size(comm), global_edge_ids,
@@ -200,8 +162,10 @@ void get_halo_points(struct subdomain subdomain, enum location data_location,
 
    for (i = 0; i < num_halo_points; ++i) {
 
-      global_ids[i] = mapping.global_ids[halo_points[i]];
-      local_ids[i] = halo_points[i];
+      if (global_ids != NULL)
+         global_ids[i] = mapping.global_ids[halo_points[i]];
+      if (local_ids != NULL)
+         local_ids[i] = halo_points[i];
    }
 }
 
@@ -220,6 +184,7 @@ void init_domain(struct domain * domain, struct communicator * comm,
    domain->name = malloc ((strlen(domain_name) + 1) * sizeof(domain->name[0]));
    strncpy(domain->name, domain_name, strlen(domain_name) + 1);
 
+   // generate halo exchange data
    init_halo_data_exchange(domain, CORNER);
    init_halo_data_exchange(domain, CELL);
    init_halo_data_exchange(domain, EDGE);
@@ -281,6 +246,7 @@ struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdo
    };
 }
 
+// returns the min and max of the global ids of the given subdomain
 void get_global_id_subdomain_ranges(struct subdomain subdomain, unsigned * range,
                                     enum location data_location) {
 
@@ -325,6 +291,7 @@ void get_global_id_ranges(struct domain * domain, unsigned * ranges,
    }
 }
 
+// routine dynamically increases allocated memory if necessary
 static void check_array_size(unsigned ** array, unsigned * curr_array_size,
                              unsigned requested_size) {
 
@@ -403,7 +370,8 @@ void match_global_ids(struct domain * domain, unsigned subdomain_idx,
                   matching_ids[*num_matching_ids] = global_ids[i];
                if (matching_ids_idx != NULL)
                   matching_ids_idx[*num_matching_ids] = i;
-               local_ids[*num_matching_ids] = j;
+               if (local_ids != NULL)
+                  local_ids[*num_matching_ids] = j;
                ++*num_matching_ids;
 
                break;
