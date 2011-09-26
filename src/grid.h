@@ -39,6 +39,9 @@ enum status_type {
 // general grid struct
 struct grid {
 
+   int global_grid_id;
+   char * name;
+
    // general grid data
    struct dep_list cell_to_neigh;
    enum grid_type type;

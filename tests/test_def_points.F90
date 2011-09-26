@@ -12,7 +12,6 @@ program test_def_points
   integer :: grid_id
   integer :: point_id
   integer :: location
-  integer :: block_id
 
   integer, parameter :: nbr_points = 5
 
@@ -67,8 +66,7 @@ program test_def_points
                            nbr_vertices_per_cell, &
                            x_vertices,            &
                            y_vertices,            &
-                           cell_to_vertex,        &
-                           block_id)
+                           cell_to_vertex )
 
 
   call start_test("def_points")

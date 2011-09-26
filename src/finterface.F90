@@ -229,8 +229,7 @@ subroutine yac_fdef_elements_unstruct_r4 ( grid_id,               &
                                            nbr_vertices_per_cell, &
                                            x_vertices_real,       &
                                            y_vertices_real,       &
-                                           cell_to_vertex,        &
-                                           block_id )
+                                           cell_to_vertex )
 
   use mo_finterface, dummy => yac_fdef_elements_unstruct_r4
 
@@ -247,8 +246,6 @@ subroutine yac_fdef_elements_unstruct_r4 ( grid_id,               &
   double precision       ::  x_vertices(nbr_vertices)
   double precision       ::  y_vertices(nbr_vertices)
 
-  integer, intent(out)   :: block_id
-
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
@@ -258,8 +255,7 @@ subroutine yac_fdef_elements_unstruct_r4 ( grid_id,               &
                                      nbr_vertices_per_cell, &
                                      x_vertices,            &
                                      y_vertices,            &
-                                     cell_to_vertex,        &
-                                     block_id )
+                                     cell_to_vertex )
 
 end subroutine yac_fdef_elements_unstruct_r4
 
@@ -269,8 +265,7 @@ subroutine yac_fdef_elements_unstruct_r8 ( grid_id,               &
                                            nbr_vertices_per_cell, &
                                            x_vertices,            &
                                            y_vertices,            &
-                                           cell_to_vertex,        &
-                                           block_id )
+                                           cell_to_vertex )
 
   use mo_finterface, dummy => yac_fdef_elements_unstruct_r8
 
@@ -284,16 +279,13 @@ subroutine yac_fdef_elements_unstruct_r8 ( grid_id,               &
 
   integer, intent(in)          :: cell_to_vertex(nbr_cells,nbr_vertices)
 
-  integer, intent(out)         :: block_id
-
   call yac_cdef_elements_unstruct  ( grid_id,               &
                                      nbr_vertices,          &
                                      nbr_cells,             &
                                      nbr_vertices_per_cell, &
                                      x_vertices,            &
                                      y_vertices,            &
-                                     cell_to_vertex,        &
-                                     block_id )
+                                     cell_to_vertex )
 
 end subroutine yac_fdef_elements_unstruct_r8
 
@@ -301,8 +293,7 @@ subroutine yac_fdef_elements_reg2d_r4 ( grid_id,               &
                                         nbr_vertices,          &
                                         cyclic,                &
                                         x_vertices_real,       &
-                                        y_vertices_real,       &
-                                        block_id )
+                                        y_vertices_real )
 
   use mo_finterface, dummy => yac_fdef_elements_reg2d_r4
 
@@ -316,8 +307,6 @@ subroutine yac_fdef_elements_reg2d_r4 ( grid_id,               &
   double precision     ::  x_vertices(nbr_vertices(1))
   double precision     ::  y_vertices(nbr_vertices(2))
 
-  integer, intent(out) :: block_id
-
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
@@ -325,8 +314,7 @@ subroutine yac_fdef_elements_reg2d_r4 ( grid_id,               &
                                  nbr_vertices,          &
                                  cyclic,                &
                                  x_vertices,            &
-                                 y_vertices,            &
-                                 block_id )
+                                 y_vertices )
 
 end subroutine yac_fdef_elements_reg2d_r4
 
@@ -334,8 +322,7 @@ subroutine yac_fdef_elements_reg2d_r8 ( grid_id,               &
                                         nbr_vertices,          &
                                         cyclic,                &
                                         x_vertices,            &
-                                        y_vertices,            &
-                                        block_id )
+                                        y_vertices )
 
   use mo_finterface, dummy => yac_fdef_elements_reg2d_r8
 
@@ -346,14 +333,11 @@ subroutine yac_fdef_elements_reg2d_r8 ( grid_id,               &
   double precision, intent(in) :: x_vertices(nbr_vertices(1))
   double precision, intent(in) :: y_vertices(nbr_vertices(2))
 
-  integer, intent(out)         :: block_id
-
   call yac_cdef_elements_reg2d ( grid_id,               &
                                  nbr_vertices,          &
                                  cyclic,                &
                                  x_vertices,            &
-                                 y_vertices,            &
-                                 block_id )
+                                 y_vertices )
 
 end subroutine yac_fdef_elements_reg2d_r8
 

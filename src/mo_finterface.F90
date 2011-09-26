@@ -216,8 +216,7 @@ module mo_finterface
                                                 nbr_vertices_per_cell, &
                                                 x_vertices,            &
                                                 y_vertices,            &
-                                                vertex_to_cell,        &
-                                                block_id )
+                                                vertex_to_cell )
 
        integer, intent(in)  :: grid_id                           !< [IN]  grid identifier
        integer, intent(in)  :: nbr_vertices                      !< [IN]  number of vertices
@@ -228,7 +227,6 @@ module mo_finterface
        real, intent(in)     :: y_vertices(nbr_vertices)          !< [IN]  latitudes of vertices
 
        integer, intent(in)  :: vertex_to_cell(nbr_cells,nbr_vertices) !< [IN] connectivity between vertices and cells
-       integer, intent(out) :: block_id                          !< [OUT] hanlde to the individual block
 
      end subroutine yac_fdef_elements_unstruct_r4
 
@@ -238,8 +236,7 @@ module mo_finterface
                                                 nbr_vertices_per_cell, &
                                                 x_vertices,            &
                                                 y_vertices,            &
-                                                vertex_to_cell,        &
-                                                block_id )
+                                                vertex_to_cell )
 
        integer, intent(in)          :: grid_id                          !< [IN]  grid identifier
        integer, intent(in)          :: nbr_vertices                     !< [IN]  number of vertices
@@ -250,7 +247,6 @@ module mo_finterface
        double precision, intent(in) :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
 
        integer, intent(in)          :: vertex_to_cell(nbr_cells,nbr_vertices) !< [IN] connectivity between vertices and cells
-       integer, intent(out) :: block_id                                 !< [OUT] hanlde to the individual block
 
      end subroutine yac_fdef_elements_unstruct_r8
 
@@ -258,8 +254,7 @@ module mo_finterface
                                              nbr_vertices,          &
                                              cyclic,                &
                                              x_vertices,            &
-                                             y_vertices,            &
-                                             block_id )
+                                             y_vertices )
 
        integer, intent(in)  :: grid_id                                 !< [IN]  grid identifier
        integer, intent(in)  :: nbr_vertices(2)                         !< [IN]  number of cells in each dimension
@@ -267,7 +262,6 @@ module mo_finterface
 
        real, intent(in)     :: x_vertices(nbr_vertices(1))             !< [IN]  longitudes of vertices
        real, intent(in)     :: y_vertices(nbr_vertices(2))             !< [IN]  latitudes of vertices
-       integer, intent(out) :: block_id                                !< [OUT] hanlde to the individual block
 
      end subroutine yac_fdef_elements_reg2d_r4
 
@@ -275,8 +269,7 @@ module mo_finterface
                                              nbr_vertices,          &
                                              cyclic,                &
                                              x_vertices,            &
-                                             y_vertices,            &
-                                             block_id )
+                                             y_vertices )
 
        integer, intent(in)          :: grid_id                         !< [IN]  grid identifier
        integer, intent(in)          :: nbr_vertices(2)                 !< [IN]  number of cells in each dimension
@@ -284,7 +277,6 @@ module mo_finterface
 
        double precision, intent(in) :: x_vertices(nbr_vertices(1))     !< [IN]  longitudes of vertices
        double precision, intent(in) :: y_vertices(nbr_vertices(2))     !< [IN]  latitudes of vertices
-       integer, intent(out)         :: block_id                        !< [OUT] hanlde to the individual block
 
      end subroutine yac_fdef_elements_reg2d_r8
 
@@ -305,8 +297,7 @@ module mo_finterface
                                           nbr_vertices, &
                                           cyclic,       &
                                           x_vertices,   &
-                                          y_vertices,   &
-                                          block_id ) bind( c )
+                                          y_vertices ) bind( c )
 
        use, intrinsic :: iso_c_binding
 
@@ -315,7 +306,6 @@ module mo_finterface
        integer ( kind=c_int    )        :: cyclic(2)
        real    ( kind=c_double )        :: x_vertices(nbr_vertices(1))
        real    ( kind=c_double )        :: y_vertices(nbr_vertices(2))
-       integer ( kind=c_int    )        :: block_id
 
      end subroutine yac_cdef_elements_reg2d
 
@@ -336,8 +326,7 @@ module mo_finterface
                                              nbr_vertices_per_cell, &
                                              x_vertices,            &
                                              y_vertices,            &
-                                             vertex_to_cell,        &
-                                             block_id ) bind( c )
+                                             vertex_to_cell ) bind( c )
 
        use, intrinsic :: iso_c_binding
 
@@ -348,7 +337,6 @@ module mo_finterface
        real    ( kind=c_double )        :: x_vertices(nbr_vertices)
        real    ( kind=c_double )        :: y_vertices(nbr_vertices)
        integer ( kind=c_int    )        :: vertex_to_cell(nbr_cells,nbr_vertices)
-       integer ( kind=c_int    )        :: block_id
 
      end subroutine yac_cdef_elements_unstruct
 

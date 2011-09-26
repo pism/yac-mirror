@@ -99,6 +99,23 @@
      FCALLSCSUB3 ( yac_cdef_grid, YAC_CDEF_GRID, yac_cdef_grid, INT, STRING, PINT )
 #endif
 
+
+
+/* -------------------------------------------------------------------------------- */
+
+/** Connect grid elements
+
+     \param nbr_grid_ids - number of grids that have to be glued together
+     \param grid_ids     - array of grid id from def_grid that have to be glued together
+*/
+
+     void yac_connect_grids ( int const nbr_grid_ids, int const *grid_ids );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+     FCALLSCSUB2 ( yac_cconnect_grids, YAC_CCONNECT_GRIDS, yac_cconnect_grids, INT, INTV )
+#endif
+
+
 /* -------------------------------------------------------------------------------- */
 
 /** Definition of a set of points for 2D regular grids.
@@ -154,7 +171,7 @@
      \param x_vertices            - array of vertex longitudes
      \param y_vertices            - array of vertex latitudes
      \param cell_to_vertex_dep    - connectivity of vertices belonging to cells
-     \param block_id              - handle to an individual block
+
 */
 
      void yac_cdef_elements_unstruct ( int const grid_id,
@@ -163,10 +180,9 @@
                                        int *num_vertices_per_cell_in,
                                        double *x_vertices,
                                        double *y_vertices,
-                                       int *cell_to_vertex_in,
-                                       int *block_id );
+                                       int *cell_to_vertex_in );
 #ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB8 ( yac_cdef_elements_unstruct, YAC_CDEF_ELEMENTS_UNSTRUCT, yac_cdef_elements_unstruct, INT, INT, INT, INTV, DOUBLEV, DOUBLEV, INTV, PINT )
+FCALLSCSUB7 ( yac_cdef_elements_unstruct, YAC_CDEF_ELEMENTS_UNSTRUCT, yac_cdef_elements_unstruct, INT, INT, INT, INTV, DOUBLEV, DOUBLEV, INTV )
 #endif
 
 /* -------------------------------------------------------------------------------- */
@@ -178,17 +194,16 @@ FCALLSCSUB8 ( yac_cdef_elements_unstruct, YAC_CDEF_ELEMENTS_UNSTRUCT, yac_cdef_e
      \param cyclic                - 2d array containing information about cyclic behavior in each dimension
      \param x_vertices            - array of vertex longitudes
      \param y_vertices            - array of vertex latitudes
-     \param block_id              - handle to an individual block
+
 */
      void yac_cdef_elements_reg2d ( int const grid_id,
                                     int const nbr_cells[2],
                                     int const cyclic[2],
                                     double *x_vertices,
-                                    double *y_vertices,
-                                    int *block_id );
+                                    double *y_vertices );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB6 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_elements_reg2d, INT, INTV, INTV, DOUBLEV, DOUBLEV, PINT )
+FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_elements_reg2d, INT, INTV, INTV, DOUBLEV, DOUBLEV )
 #endif
 
 /* -------------------------------------------------------------------------------- */
@@ -306,10 +321,10 @@ FCALLSCSUB6 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
      \param ierror             - returned error
 */
      void yac_cget ( int const field_id,
-		     int const nbr_hor_points,
-		     int const nbr_vrt_bundles,
-		     double *recv_field,
-	             int    *info,
+                     int const nbr_hor_points,
+                     int const nbr_vrt_bundles,
+                     double *recv_field,
+                     int    *info,
                      int    *ierror );
 
 #ifdef __WITHOUT_ISO_C_BINDING
@@ -327,9 +342,9 @@ FCALLSCSUB6 ( yac_cget, YAC_CGET, yac_cget, INT, INT, INT, DOUBLEV, PINT, PINT )
      \param ierror             - returned error
 */
      void yac_cput ( int const field_id,
-	             int const nbr_hor_points,
-	             int const nbr_vrt_bundles,
-	             double * const send_field,
+                     int const nbr_hor_points,
+                     int const nbr_vrt_bundles,
+                     double * const send_field,
                      int * ierror );
 
 #ifdef __WITHOUT_ISO_C_BINDING

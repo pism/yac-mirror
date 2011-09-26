@@ -1,13 +1,15 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include "communicator.h"
 #include "component.h"
 #include "grid.h"
-#include "block.h"
 #include "points.h"
+#include "domain.h"
 #include "fields.h"
 #include "exchange.h"
 #include "interface.h"
+#include "utils.h"
 
      void yac_cinit () {
        yac_init();
@@ -114,14 +116,22 @@
 /* -------------------------------------------------------------------------------- */
 
      void yac_cdef_grid ( int const comp_id,
-                          const char * grid_name,
+                          char const * grid_name,
                           int * grid_id ) {
 
+       unsigned name_length;
        struct grid * grid;
 
        // allocate memory for one grid
 
        grid = malloc(1 * sizeof (*grid));
+
+       // save grid name and global grid ID
+
+       grid->global_grid_id = hash(grid_name);
+       name_length = strlen(grid_name);
+       grid->name = malloc ((name_length + 1) * sizeof(grid->name[0]));
+       strcpy (grid->name, grid_name);
 
        // initialise the rest of the grid structure
 
@@ -130,8 +140,50 @@
        // add component - grid link
 
        add_grid_to_component(unique_id_to_pointer(comp_id), grid);
-
        *grid_id = pointer_to_unique_id(grid);
+
+       return;
+     }
+
+/* -------------------------------------------------------------------------------- */
+
+     void yac_cconnect_grids ( int const nbr_grid_ids, int const *grid_ids ) {
+
+       int global_grid_id;
+       unsigned i;
+
+       struct grid * grid;
+       struct domain domain;
+       struct subdomain subdomain[nbr_grid_ids];
+       struct subdomain * subdomains[nbr_grid_ids];
+       struct communicator comm;
+
+       grid = unique_id_to_pointer(grid_ids[0]);
+       global_grid_id = grid->global_grid_id;
+
+       for ( i = 1; i < nbr_grid_ids; i++ ) {
+         grid = unique_id_to_pointer(grid_ids[i]);
+         if ( grid->global_grid_id != global_grid_id ) {
+           printf ("global grid IDs do not match!\n");
+         }
+       }
+
+       // routines to connect the grids
+
+       for ( i = 0; i < nbr_grid_ids; i++ ) {
+         init_subdomain_unstruct( &subdomain[i], grid, comm,
+                                  NULL, /* global_corner_ids */
+                                  NULL, /* corner_is_on_rank */
+                                  NULL, /* global_cell_ids   */
+                                  NULL, /* cell_is_on_rank   */
+                                  NULL, /* global_edge_ids   */
+                                  NULL  /* edge_is_on_rank   */
+                                  );
+         subdomains[i] = subdomain+i;
+       }
+
+       init_domain(&domain, &comm, subdomains, nbr_grid_ids, grid->name );
+       enddef_domain(&domain);
 
        return;
      }
@@ -218,8 +270,7 @@
                                        int *num_vertices_per_cell_in,
                                        double *x_vertices,
                                        double *y_vertices,
-                                       int *cell_to_vertex_in,
-                                       int *block_id ) {
+                                       int *cell_to_vertex_in ) {
        int i;
        int len;
 
@@ -232,11 +283,6 @@
        struct dep_list cell_to_vertex;
 
        struct grid * unstruct_grid;
-       struct block * block;
-
-       block = malloc ( 1 * sizeof(block[0] ));
-       block->grid_id = grid_id;
-       *block_id = pointer_to_unique_id(block);
 
        unstruct_grid = unique_id_to_pointer(grid_id);
 
@@ -289,19 +335,12 @@
                                     int const nbr_vertices[2],
                                     int const cyclic[2],
                                     double *x_vertices,
-                                    double *y_vertices,
-                                    int *block_id  ) {
+                                    double *y_vertices ) {
 
        double *user_x_vertices;
        double *user_y_vertices;
        unsigned user_nbr_cells[2];
        unsigned user_cyclic[2];
-
-       struct block * block;
-
-       block = malloc ( 1 * sizeof(block[0] ));
-       block->grid_id = grid_id;
-       *block_id = pointer_to_unique_id(block);
 
        user_nbr_cells[0] = (unsigned)nbr_vertices[0];
        user_nbr_cells[1] = (unsigned)nbr_vertices[1];
@@ -323,7 +362,6 @@
                          user_y_vertices,
                          user_nbr_cells,
                          user_cyclic);
-       block_id = 0;
 
        return;
      }
@@ -413,7 +451,7 @@
        cpl_field->point_ids = malloc ( nbr_blocks * sizeof(cpl_field->point_ids[0]) );
 
        if ( mask_ids != NULL )
-	 memcpy (cpl_field->mask_ids, mask_ids, nbr_blocks*sizeof(point_ids[0]));
+          memcpy (cpl_field->mask_ids, mask_ids, nbr_blocks*sizeof(point_ids[0]));
 
        memcpy (cpl_field->point_ids,point_ids,nbr_blocks*sizeof(point_ids[0]));
 
