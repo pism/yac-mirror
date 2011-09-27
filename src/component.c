@@ -1,5 +1,6 @@
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include "component.h"
 
 void init_component (struct component * component, char const * name) {
