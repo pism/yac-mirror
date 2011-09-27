@@ -45,8 +45,7 @@ void apply_mask(struct mask mask, enum mask_handling handling, struct points src
 
    if (mask.type == SOURCE) {
 
-      if ((mask.location != src_points.location) ||
-          (mask.base_grid != src_points.base_grid)) {
+      if (mask.location != src_points.location) {
 
             // TODO: needs proper error handling
             exit(EXIT_FAILURE);
@@ -158,8 +157,7 @@ void apply_mask(struct mask mask, enum mask_handling handling, struct points src
 
    } else if (mask.type == TARGET) {
 
-      if ((mask.location != tgt_points.location) ||
-          (mask.base_grid != tgt_points.base_grid)) {
+      if (mask.location != tgt_points.location) {
 
             // TODO: needs proper error handling
             exit(EXIT_FAILURE);
@@ -219,13 +217,12 @@ void apply_mask(struct mask mask, enum mask_handling handling, struct points src
    };
 }
 
-void init_mask (struct mask * mask, enum mask_type type, struct grid * grid,
+void init_mask (struct mask * mask, enum mask_type type,
                         enum location location, unsigned * points) {
 
    mask->location = location;
    mask->type = type;
    mask->mask = points;
-   mask->base_grid = grid;
    mask->undef_value = DBL_MAX;
 }
 

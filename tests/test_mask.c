@@ -270,7 +270,7 @@ void test_mask_3x3_to_2x2 (struct interpolation interpolation,
    struct mask mask;
 
    // initialise mask data
-   init_mask (&mask, type, grid, point_location, mask_data);
+   init_mask (&mask, type, point_location, mask_data);
    set_undef_value(&mask, undef_value);
 
    // apply the mask to the interpolation results
@@ -308,9 +308,9 @@ void test_masks_3x3_to_2x2 (struct interpolation interpolation,
    struct mask tgt_mask;
 
    // initialise mask data
-   init_mask (&src_mask, SOURCE, src_grid, src_point_location, src_mask_data);
+   init_mask (&src_mask, SOURCE, src_point_location, src_mask_data);
    set_undef_value(&src_mask, src_undef_value);
-   init_mask (&tgt_mask, TARGET, tgt_grid, tgt_point_location, tgt_mask_data);
+   init_mask (&tgt_mask, TARGET, tgt_point_location, tgt_mask_data);
    set_undef_value(&tgt_mask, tgt_undef_value);
 
    // apply the mask to the interpolation results
