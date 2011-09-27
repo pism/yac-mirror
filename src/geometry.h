@@ -62,4 +62,13 @@ int gcxlatc (struct edge edge_a, struct edge edge_b,
 
 void get_grid_bounding_circle(struct grid grid,
                               struct bounding_circle * bnd_circle);
+
+void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
+                             struct grid_cell ** matching_cells,
+                             unsigned * curr_matching_cells_array_size,
+                             unsigned ** local_ids, unsigned * curr_local_ids_array_size,
+                             unsigned * num_matching_cells, unsigned offset);
+
+unsigned extents_overlap(struct bounding_circle * extent_a,
+                         struct bounding_circle * extent_b);
 #endif // GEOMETRY_H

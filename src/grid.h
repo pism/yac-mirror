@@ -3,6 +3,12 @@
 
 #include "utils.h"
 
+enum edge_type {
+   GREAT_CIRCLE = 0,
+   LAT_CIRCLE   = 1,
+   LON_CIRCLE   = 2,
+};
+
 struct unstruct_grid {
    struct dep_list cell_to_vertex;
    unsigned cell_to_vertex_by_user; // indicates whether cell_to_vertex was provided by
@@ -22,12 +28,20 @@ struct reg2d_grid {
    unsigned cyclic[2];
 };
 
+struct packed_cell_grid {
+   enum edge_type * edge_type;
+   unsigned *  num_cell_corners;
+   unsigned num_cells;
+   unsigned * prescan;
+};
+
 // names for all available grid types
 enum grid_type {
-   UNDEFINED = 0,
-   UNSTRUCT  = 1,
-   REG2D     = 2,
-   CURVE2D   = 3,
+   UNDEFINED    = 0,
+   UNSTRUCT     = 1,
+   REG2D        = 2,
+   CURVE2D      = 3,
+   PACKED_CELLS = 4,
 };
 
 // possible status of definition 
@@ -60,13 +74,8 @@ struct grid {
    union {
       struct unstruct_grid unstruct;
       struct reg2d_grid reg2d;
+      struct packed_cell_grid packed;
    } type_dep_data;
-};
-
-enum edge_type {
-   GREAT_CIRCLE,
-   LAT_CIRCLE,
-   LON_CIRCLE,
 };
 
 struct grid_cell {
@@ -102,6 +111,8 @@ void init_curve2d_grid(struct grid * grid, double * coordinates_x,
                        double * coordinates_y, unsigned const num_cells[2],
                        unsigned const cyclic[2]);
 
+void init_packed_cell_grid(struct grid * grid, double * dble_buf,
+                           unsigned * uint_buf, unsigned num_cells);
 // routine declaration
 
 void init_grid_cell(struct grid_cell * cell); // initiates a grid_cell struct
@@ -205,6 +216,16 @@ void generate_cell_grid(struct grid * grid, double * coordinates_x,
                                               // for every cell of the original grid, these
                                               // corners are ordered in the same order as the
                                               // cells of the original grid
+
+void pack_grid_cell(struct grid_cell cell, double ** dble_buf,
+                    unsigned dble_buf_offset, unsigned * dble_buf_data_size,
+                    unsigned * dble_buf_size, unsigned ** uint_buf,
+                    unsigned uint_buf_offset, unsigned * uint_buf_data_size,
+                    unsigned * uint_buf_size);
+
+void unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
+                      unsigned * dble_buf_data_size, unsigned * uint_buf,
+                      unsigned * uint_buf_data_size);
 
 void free_grid(struct grid * grid);
 #endif // GRID_H

@@ -27,6 +27,8 @@ libyac_a_SOURCES = 							\
 	fields.h							\
 	find_overlapping_cells.c					\
 	finterface.F90							\
+	global_search.c							\
+	global_search.h							\
 	grid.c								\
 	grid.h								\
 	halo_data_exchange.c						\

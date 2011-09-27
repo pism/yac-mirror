@@ -50,4 +50,3 @@ void init_coupling_field(struct coupling_field * cpl_field);
 // destruction of fields
 
 void free_field(struct coupling_field * cpl_field);
-

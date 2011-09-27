@@ -181,6 +181,90 @@ void get_grid_bounding_circle(struct grid grid,
          }
       }
    }
+
+   free_grid_cell(&cell);
+
    XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
            bnd_circle->base_point+1);
+}
+
+unsigned extents_overlap(struct bounding_circle * extent_a,
+                         struct bounding_circle * extent_b) {
+
+   double angle;
+
+   angle = get_vector_angle_rad(extent_a->base_vector, extent_b->base_vector);
+
+   return angle - tol <= MAX(extent_a->inc_angle, extent_b->inc_angle);
+}
+
+static void check_array_size_cell(struct grid_cell ** array, unsigned * curr_array_size,
+                                  unsigned requested_size) {
+
+   unsigned const array_inc_size = 1024 / sizeof(array[0]);
+
+   if (requested_size > *curr_array_size) {
+
+      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
+      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
+   }
+}
+
+static void check_array_size_uint(unsigned ** array, unsigned * curr_array_size,
+                                  unsigned requested_size) {
+
+   unsigned const array_inc_size = 1024 / sizeof(array[0]);
+
+   if (requested_size > *curr_array_size) {
+
+      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
+      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
+   }
+}
+
+void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
+                             struct grid_cell ** matching_cells,
+                             unsigned * curr_matching_cells_array_size,
+                             unsigned ** local_ids, unsigned * curr_local_ids_array_size,
+                             unsigned * num_matching_cells, unsigned offset) {
+
+   unsigned num_grid_cells;
+
+   num_grid_cells = get_num_grid_cells(*grid);
+
+   unsigned i, j;
+   struct grid_cell cell;
+   double dist;
+
+   *num_matching_cells = 0;
+
+   init_grid_cell(&cell);
+
+   for (i = 0; i < num_grid_cells; ++i) {
+
+      get_grid_cell(*grid, i, &cell);
+
+      for (j = 0; j < cell.num_corners; ++j) {
+
+         dist = get_dist_rad(cell.coordinates_x[j]*rad, cell.coordinates_y[j]*rad,
+                             extent.base_point[0], extent.base_point[1]);
+
+         if (dist - tol <= extent.inc_angle) {
+
+            check_array_size_cell(matching_cells, curr_matching_cells_array_size,
+                                  *num_matching_cells + offset + 1);
+            check_array_size_uint(local_ids, curr_local_ids_array_size,
+                                  *num_matching_cells + offset + 1);
+
+            (*matching_cells)[offset + *num_matching_cells] = cell;
+            (*local_ids)[offset + *num_matching_cells] = i;
+
+            ++*num_matching_cells;
+
+            init_grid_cell(&cell);
+
+            break;
+         }
+      }
+   }
 }

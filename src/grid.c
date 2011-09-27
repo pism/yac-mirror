@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <string.h>
 
 #include "grid.h"
 #include "utils.h"
@@ -31,6 +32,7 @@ void copy_grid(struct grid const source, struct grid * target) {
       case CURVE2D:
       case REG2D:
       case UNDEFINED:
+      case PACKED_CELLS:
          break;
    };
 }
@@ -54,6 +56,7 @@ void init_undef_grid(struct grid * grid) {
    init_dep_list(&(grid->cell_to_neigh));
 
    grid->type         = UNDEFINED;
+   grid->status       = UNDECLARED;
 
    grid->cell_corners_x = NULL;
    grid->cell_corners_y = NULL;
@@ -127,6 +130,73 @@ void init_curve2d_grid(struct grid * grid, double * coordinates_x,
    init_grid(grid);
 }
 
+void init_packed_cell_grid(struct grid * grid, double * dble_buf,
+                           unsigned * uint_buf, unsigned num_cells) {
+
+   grid->type = PACKED_CELLS;
+   grid->status = DECLARED;
+
+   grid->type_dep_data.packed.prescan = malloc(num_cells * sizeof(grid->type_dep_data.packed.prescan[0]));
+   grid->type_dep_data.packed.num_cell_corners = malloc(num_cells * sizeof(grid->type_dep_data.packed.num_cell_corners[0]));
+   grid->type_dep_data.packed.num_cells = num_cells;
+
+   unsigned i, j, num_corners, * curr_num_corners;
+
+   num_corners = 0;
+
+   grid->type_dep_data.packed.prescan[0] = 0;
+   curr_num_corners = uint_buf;
+
+   for (i = 1; i < num_cells; ++i) {
+
+      grid->type_dep_data.packed.num_cell_corners[i-1] = *curr_num_corners;
+      grid->type_dep_data.packed.prescan[i] =
+         grid->type_dep_data.packed.prescan[i-1] + *curr_num_corners;
+
+      curr_num_corners += *curr_num_corners + 1;
+   }
+
+   grid->type_dep_data.packed.num_cell_corners[num_cells-1] = *curr_num_corners;
+
+   unsigned total_num_corners;
+
+   total_num_corners = grid->type_dep_data.packed.prescan[num_cells-1] +
+                       *curr_num_corners;
+
+   grid->type_dep_data.packed.edge_type = malloc(total_num_corners * sizeof(grid->type_dep_data.packed.edge_type[0]));
+   grid->cell_corners_x = malloc(total_num_corners * sizeof(grid->cell_corners_x[0]));
+   grid->cell_corners_y = malloc(total_num_corners * sizeof(grid->cell_corners_y[0]));
+
+   enum edge_type * curr_edge_type;
+   double * curr_cell_corners_x;
+   double * curr_cell_corners_y;
+   double * curr_dble_buf;
+
+   curr_num_corners = uint_buf;
+   curr_edge_type = grid->type_dep_data.packed.edge_type;
+   curr_cell_corners_x = grid->cell_corners_x;
+   curr_cell_corners_y = grid->cell_corners_y;
+   curr_dble_buf = dble_buf;
+
+   for (i = 0; i < num_cells; ++i) {
+
+      for (j = 0; j < *curr_num_corners; ++j) {
+
+         curr_edge_type[j] = curr_num_corners[j+1];
+         curr_cell_corners_x[j] = curr_dble_buf[j];
+         curr_cell_corners_y[j] = curr_dble_buf[j+*curr_num_corners];
+      }
+
+      curr_edge_type += grid->type_dep_data.packed.num_cell_corners[i];
+      curr_cell_corners_x += grid->type_dep_data.packed.num_cell_corners[i];
+      curr_cell_corners_y += grid->type_dep_data.packed.num_cell_corners[i];
+      curr_num_corners += grid->type_dep_data.packed.num_cell_corners[i] + 1;
+      curr_dble_buf += 2*grid->type_dep_data.packed.num_cell_corners[i];
+   }
+
+   init_grid(grid);
+}
+
 void get_grid_cell (struct grid const grid, unsigned cell_index,
                     struct grid_cell * cell) {
 
@@ -178,6 +248,19 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
          }
          break;
       }
+      case PACKED_CELLS:
+      {
+         unsigned i;
+
+         for (i = 0; i < num_corners; ++i) {
+
+            cell->coordinates_x[i] =
+               grid.cell_corners_x[grid.type_dep_data.packed.prescan[cell_index]+i];
+            cell->coordinates_y[i] =
+               grid.cell_corners_y[grid.type_dep_data.packed.prescan[cell_index]+i];
+         }
+         break;
+      }
       default:
          break;
    }
@@ -208,6 +291,17 @@ void get_grid_cell (struct grid const grid, unsigned cell_index,
             cell->edge_type[i] = LON_CIRCLE;
          else
             cell->edge_type[i] = GREAT_CIRCLE;
+         break;
+      }
+      case PACKED_CELLS:
+      {
+         unsigned i;
+
+         for (i = 0; i < num_corners; ++i) {
+
+            cell->edge_type[i] =
+               grid.type_dep_data.packed.edge_type[grid.type_dep_data.packed.prescan[cell_index]+i];
+         }
          break;
       }
       default:
@@ -354,6 +448,9 @@ unsigned get_size_x_coords(struct grid const grid) {
                 (grid.type_dep_data.reg2d.num_cells[1] + 1);
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.num_vertices;
+      case PACKED_CELLS:
+         return grid.type_dep_data.packed.prescan[grid.type_dep_data.packed.num_cells-1] +
+                grid.type_dep_data.packed.num_cell_corners[grid.type_dep_data.packed.num_cells-1];
       default:
          return -1;
    }
@@ -370,6 +467,8 @@ unsigned get_size_y_coords(struct grid const grid) {
                 (grid.type_dep_data.reg2d.num_cells[1] + 1);
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.num_vertices;
+      case PACKED_CELLS:
+         return get_size_x_coords(grid);
       default:
          return -1;
    }
@@ -387,6 +486,9 @@ unsigned get_size_cell_grid_x_coords(struct grid const grid) {
                 grid.type_dep_data.reg2d.num_cells[1];
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.cell_to_vertex.num_elements;
+      case PACKED_CELLS:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
       default:
          return -1;
    }
@@ -403,6 +505,9 @@ unsigned get_size_cell_grid_y_coords(struct grid const grid) {
                 grid.type_dep_data.reg2d.num_cells[1];
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.cell_to_vertex.num_elements;
+      case PACKED_CELLS:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
       default:
          return -1;
    }
@@ -416,6 +521,8 @@ unsigned get_num_grid_cells (struct grid const grid) {
                 grid.type_dep_data.reg2d.num_cells[1];
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.cell_to_vertex.num_elements;
+      case PACKED_CELLS:
+         return grid.type_dep_data.packed.num_cells;
       default:
          return -1;
    }
@@ -430,6 +537,9 @@ unsigned get_num_grid_corners (struct grid const grid) {
                 (grid.type_dep_data.reg2d.num_cells[1]+1);
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.num_vertices;
+      case PACKED_CELLS:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
       default:
          return -1;
    }
@@ -442,6 +552,8 @@ unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index) {
          return 4;
       case UNSTRUCT:
          return grid.type_dep_data.unstruct.cell_to_vertex.num_deps_per_element[cell_index];
+      case PACKED_CELLS:
+         return grid.type_dep_data.packed.num_cell_corners[cell_index];
       default:
          return -1;
    }
@@ -472,6 +584,9 @@ unsigned get_num_grid_edges (struct grid * grid) {
 
          return get_total_num_dependencies(grid->type_dep_data.unstruct.corner_to_corner);
       }
+      case PACKED_CELLS:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
       default:
          return -1;
    }
@@ -513,6 +628,9 @@ unsigned get_num_corner_edges (struct grid * grid, unsigned corner_index) {
          return grid->type_dep_data.unstruct.corner_to_corner.num_deps_per_element[corner_index] +
                 grid->type_dep_data.unstruct.inv_corner_to_corner.num_deps_per_element[corner_index];
       }
+      case PACKED_CELLS:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
       default:
          return -1;
    }
@@ -607,6 +725,9 @@ unsigned const * get_corner_edges (struct grid * grid, unsigned corner_index) {
 
          return corners;
       }
+      case PACKED_CELLS:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
       default:
          return NULL;
    }
@@ -726,6 +847,9 @@ unsigned const * get_cell_edge_indices (struct grid * grid, unsigned cell_index)
 
          return edges;
       }
+      case PACKED_CELLS:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
       default:
          return NULL;
    }
@@ -769,6 +893,9 @@ unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_
          return get_dependencies_of_element(
             *(struct const_dep_list*)&grid.type_dep_data.unstruct.cell_to_vertex,
             cell_index);
+      case PACKED_CELLS:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
       default:
          return NULL;
    }
@@ -832,6 +959,29 @@ unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index)
          return get_dependencies_of_element(
             *(struct const_dep_list*)&grid.type_dep_data.unstruct.cell_to_vertex,
             cell_index);
+      case PACKED_CELLS:
+         {
+            static unsigned * cell_corners = NULL;
+            static unsigned curr_cell_corners_size = 0;
+
+            if (grid.type_dep_data.packed.num_cell_corners[cell_index] >
+                curr_cell_corners_size) {
+
+               curr_cell_corners_size = grid.type_dep_data.packed.num_cell_corners[cell_index];
+               cell_corners = realloc(cell_corners, curr_cell_corners_size * sizeof(*cell_corners));
+            }
+
+            unsigned i;
+
+            cell_corners[0] = grid.type_dep_data.packed.prescan[cell_index];
+
+            for (i = 1; i < grid.type_dep_data.packed.num_cell_corners[cell_index]; ++i) {
+
+               cell_corners[i] = cell_corners[i-1];
+            }
+
+            return cell_corners;
+         }
       default:
          return NULL;
    }
@@ -856,6 +1006,7 @@ unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index)
          }
       case CURVE2D:
       case UNSTRUCT:
+      case PACKED_CELLS:
 
          return get_cell_x_coords(grid, cell_index);
 
@@ -884,6 +1035,9 @@ unsigned get_corner_x_coord (struct grid const grid, unsigned corner_index) {
 
          return corner_index;
 
+      case PACKED_CELLS:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
       default:
          return -1;
    }
@@ -905,6 +1059,9 @@ unsigned get_corner_y_coord (struct grid const grid, unsigned corner_index) {
 
          return corner_index;
 
+      case PACKED_CELLS:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
       default:
          return -1;
    }
@@ -1304,6 +1461,9 @@ void generate_cell_neigh_dep (struct grid * grid) {
          }
          break;
 
+      case PACKED_CELLS:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
       default :
 
          // TODO: we need some error handling here
@@ -1455,6 +1615,9 @@ void get_boundary_corners (struct grid * grid, unsigned * bnd_corners,
 
          break;
       }
+      case PACKED_CELLS:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
       default:
    
          *num_bnd_corners = -1;
@@ -1698,9 +1861,89 @@ void generate_cell_grid(struct grid * grid, double * coordinates_x,
 
          break;
       }
+      case PACKED_CELLS:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
       default:
       break;
    };
+}
+
+static void check_array_size_dble(double ** array, unsigned * curr_array_size, unsigned requested_size) {
+
+   unsigned const array_inc_size = 1024 / sizeof(array[0]);
+
+   if (requested_size > *curr_array_size) {
+
+      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
+      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
+   }
+}
+
+static void check_array_size_uint(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
+
+   unsigned const array_inc_size = 1024 / sizeof(array[0]);
+
+   if (requested_size > *curr_array_size) {
+
+      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
+      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
+   }
+}
+
+void pack_grid_cell(struct grid_cell cell, double ** dble_buf,
+                    unsigned dble_buf_offset, unsigned * dble_buf_data_size,
+                    unsigned * dble_buf_size, unsigned ** uint_buf,
+                    unsigned uint_buf_offset, unsigned * uint_buf_data_size,
+                    unsigned * uint_buf_size) {
+
+   unsigned required_dble_buf_size, required_uint_buf_size;
+
+   required_dble_buf_size = 2 * cell.num_corners;
+   required_uint_buf_size = cell.num_corners + 1;
+
+   check_array_size_dble(dble_buf, dble_buf_size, dble_buf_offset+required_dble_buf_size);
+   check_array_size_uint(uint_buf, uint_buf_size, uint_buf_offset+required_uint_buf_size);
+
+   memcpy((*dble_buf)+dble_buf_offset, cell.coordinates_x, cell.num_corners * sizeof(double));
+   memcpy((*dble_buf)+dble_buf_offset+cell.num_corners, cell.coordinates_y,
+          cell.num_corners * sizeof(double));
+
+   *dble_buf_data_size = required_dble_buf_size;
+
+   (*uint_buf)[uint_buf_offset] = cell.num_corners;
+
+   unsigned i;
+   for (i = 1; i <= cell.num_corners; ++i)
+      (*uint_buf)[uint_buf_offset+i] = cell.edge_type[i-1];
+
+   *uint_buf_data_size = required_uint_buf_size;
+}
+
+void unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
+                      unsigned * dble_buf_data_size, unsigned * uint_buf,
+                      unsigned * uint_buf_data_size) {
+
+   unsigned num_corners;
+
+   num_corners = uint_buf[0];
+
+   *dble_buf_data_size = 2 * num_corners;
+   *uint_buf_data_size = num_corners + 1;
+
+   if (num_corners != cell->num_corners) {
+      cell->coordinates_x = realloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
+      cell->coordinates_y = realloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
+      cell->edge_type = realloc (cell->edge_type, num_corners * sizeof(cell->edge_type[0]));
+   }
+
+   cell->num_corners = num_corners;
+   memcpy(cell->coordinates_x, dble_buf, num_corners * sizeof(double));
+   memcpy(cell->coordinates_y, dble_buf+num_corners, num_corners * sizeof(double));
+
+   unsigned i;
+   for (i = 1; i <= num_corners; ++i)
+      cell->edge_type[i-1] = uint_buf[i];
 }
 
 void free_grid(struct grid * grid) {
@@ -1724,6 +1967,14 @@ void free_grid(struct grid * grid) {
          init_dep_list(&(grid->type_dep_data.unstruct.inv_corner_to_corner));
          grid->type_dep_data.unstruct.num_vertices = 0;
          break;
+      }
+      case PACKED_CELLS:
+      {
+         free(grid->cell_corners_x);
+         free(grid->cell_corners_y);
+         free(grid->type_dep_data.packed.edge_type);
+         free(grid->type_dep_data.packed.num_cell_corners);
+         free(grid->type_dep_data.packed.prescan);
       }
    }
 

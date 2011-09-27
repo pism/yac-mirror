@@ -7,6 +7,7 @@
 #include "data_exchange.h"
 #include "halo_data_exchange.h"
 #include "points.h"
+#include "geometry.h"
 
 // transforms the is_on_rank and global_ids array into a dependency list, which
 // contains for each rank the local ids of the halo points on that rank
@@ -441,6 +442,17 @@ void enddef_domain(struct domain * domain) {
    enddef_data_exchange(&(domain->halo_exchange.edges));
 }
 
+void get_subdomain_extents(struct domain domain,
+                           struct bounding_circle * extents) {
+
+   unsigned i;
+
+   for (i = 0; i < domain.num_subdomains; ++i) {
+
+      get_grid_bounding_circle(*(domain.subdomains[i]->grid), extents+i);
+   }
+}
+
 void free_subdomain(struct subdomain * subdomain) {
 
    free_dep_list(&(subdomain->corner.halo_points));
@@ -462,4 +474,37 @@ void free_domain(struct domain * domain) {
    free_data_exchange(&(domain->halo_exchange.edges));
 
    free(domain->name);
+}
+
+void get_matching_domain_cells(struct domain domain,
+                               struct bounding_circle extent,
+                               struct grid_cell ** matching_cells,
+                               unsigned * curr_matching_cells_array_size,
+                               unsigned ** global_ids,
+                               unsigned * curr_global_ids_array_size,
+                               unsigned * num_matching_cells) {
+
+   unsigned i, j;
+   unsigned offset;
+
+   offset = 0;
+
+   for (i = 0; i < domain.num_subdomains; ++i) {
+
+      unsigned curr_num_matching_cells;
+
+      get_matching_grid_cells(domain.subdomains[i]->grid, extent, matching_cells,
+                              curr_matching_cells_array_size, global_ids,
+                              curr_global_ids_array_size, &curr_num_matching_cells,
+                              offset);
+
+      // translate the local ids returned by get_matching_grid_cells into global ones
+      for (j = 0; j < curr_num_matching_cells; ++j)
+         (*global_ids)[offset+j] =
+            domain.subdomains[i]->cell.global_ids[(*global_ids)[offset+j]];
+
+      offset += curr_num_matching_cells;
+   }
+
+   *num_matching_cells = offset;
 }

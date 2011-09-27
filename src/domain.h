@@ -7,6 +7,7 @@
 #include "points.h"
 #include "utils.h"
 #include "data_exchange.h"
+#include "geometry.h"
 
 struct global_mapping {
 
@@ -146,6 +147,17 @@ void update_halo_data_sync(struct domain domain, enum location data_location);
                                                           // initiated asynchronous halo
                                                           // update operation with the same
                                                           // data location is completed
+
+void get_subdomain_extents(struct domain domain,
+                           struct bounding_circle * extents);
+
+void get_matching_domain_cells(struct domain domain,
+                               struct bounding_circle extent,
+                               struct grid_cell ** matching_cells,
+                               unsigned * curr_matching_cells_array_size,
+                               unsigned ** global_ids,
+                               unsigned * curr_global_ids_array_size,
+                               unsigned * num_matching_cells);
 
 void free_domain(struct domain * domain);
 
