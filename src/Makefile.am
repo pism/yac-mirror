@@ -4,6 +4,7 @@ libyac_a_SOURCES = 							\
 	avg_interpolation.c						\
 	avg_interpolation.h						\
 	bisection_search.c						\
+	bnd_circle.c							\
 	bucket_search.c							\
 	cce_interpolation.c						\
 	cce_interpolation.h						\

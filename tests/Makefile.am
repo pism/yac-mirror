@@ -1,6 +1,7 @@
 noinst_PROGRAMS =							\
 	test_bsend.x							\
 	test_bisection.x						\
+	test_bnd_circle.x						\
 	test_cell_search.x						\
 	test_communicator.x						\
 	test_data_exchange_direct.x					\
@@ -70,6 +71,8 @@ test_communicator_x_SOURCES = test_communicator.c
 test_domain_x_SOURCES = test_domain.c
 
 test_data_exchange_direct_x_SOURCES = test_data_exchange_direct.c
+
+test_bnd_circle_x_SOURCES = test_bnd_circle.c
 
 AM_CFLAGS = -I$(srcdir)/../src
 

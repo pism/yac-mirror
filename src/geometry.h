@@ -1,10 +1,19 @@
 #ifndef GEOMETRY_H
 #define GEOMETRY_H
 
+#include "grid.h"
+
 struct line {
    struct {
       double x, y;
    } p1, p2;
+};
+
+struct bounding_circle {
+
+   double base_point[2]; // lon, lat in rad
+   double base_vector[3]; // unite vector
+   double inc_angle; // height >= pi -> everything
 };
 
 int check_overlap (int n_corners_src, struct line * const src, 
@@ -50,4 +59,7 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
 int gcxlatc (struct edge edge_a, struct edge edge_b,
              struct point * p, struct point * q);
 
+
+void get_grid_bounding_circle(struct grid grid,
+                              struct bounding_circle * bnd_circle);
 #endif // GEOMETRY_H

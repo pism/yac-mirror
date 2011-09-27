@@ -1,0 +1,113 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include <math.h>
+#include "tests.h"
+#include "geometry.h"
+
+unsigned point_in_circle(double lon, double lat, struct bounding_circle circle) {
+
+   double const rad = 3.14159265358979323846 / 180.0;
+   double const pi = 3.14159265358979323846;
+   static double const tol = 1.0e-08;
+   double rad_lon, rad_lat, angle;
+
+   if (circle.inc_angle + tol >= pi) return 1 == 1;
+
+   rad_lon = lon * rad, rad_lat = lat * rad;
+
+   angle = acos(sin(rad_lat)*sin(circle.base_point[1])+
+                cos(rad_lat)*cos(circle.base_point[1])*
+                cos(rad_lon - circle.base_point[0]));
+
+   return angle <= circle.inc_angle + tol;
+}
+
+void test_circle(struct grid grid, struct bounding_circle circle) {
+
+   unsigned i, num_corners;
+
+   num_corners = get_num_grid_corners(grid);
+
+   for (i = 0; i < num_corners; ++i) {
+
+      if (!point_in_circle(grid.cell_corners_x[get_corner_x_coord(grid, i)],
+                           grid.cell_corners_y[get_corner_y_coord(grid, i)],
+                           circle)) {
+
+         PUT_ERR("point is not in bounding circle\n");
+      }
+   }
+}
+
+int main (void) {
+
+   { // test simple case
+      double coord_x[3] = {0,1,2};
+      double coord_y[3] = {0,1,2};
+      unsigned num_cells[2] = {2,2};
+      unsigned cyclic[2] = {0,0};
+      struct grid grid;
+
+      init_reg2d_grid(&grid, coord_x, coord_y, num_cells, cyclic);
+
+      struct bounding_circle circle;
+
+      get_grid_bounding_circle(grid, &circle);
+
+      test_circle(grid, circle);
+
+      free_grid(&grid);
+   }
+
+   { // test pole example
+      double coord_x[9] = {-45,0,45, 270,0,90, 225,180,135};
+      double coord_y[9] = {83,85,83, 85,90,85, 83,85,83};
+      unsigned num_corners = 9;
+      unsigned num_cells = 4;
+      unsigned num_corners_per_cell[4] = {4,4,4,4};
+      unsigned cell_to_corner_dep[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7};
+      struct dep_list cell_to_vertex;
+      struct grid grid;
+
+      init_dep_list(&cell_to_vertex);
+      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+                       cell_to_corner_dep);
+
+      init_unstruct_grid(&grid, coord_x, coord_y, num_corners, cell_to_vertex);
+
+      struct bounding_circle circle;
+
+      get_grid_bounding_circle(grid, &circle);
+
+      test_circle(grid, circle);
+
+      free_grid(&grid);
+   }
+
+   { // test ring around the globe on the equator
+      double coord_x[16] = {0,45,90,135,180,225,270,315,0,45,90,135,180,225,270,315};
+      double coord_y[16] = {-5,-5,-5,-5,-5,-5,-5,-5,5,5,5,5,5,5,5,5};
+      unsigned num_corners = 16;
+      unsigned num_cells = 8;
+      unsigned num_corners_per_cell[8] = {4,4,4,4,4,4,4,4};
+      unsigned cell_to_corner_dep[4*8] = {0,1,9,8, 1,2,10,9, 2,3,11,10, 3,4,12,11,
+                                          4,5,13,12, 5,6,14,13, 6,7,15,14, 7,0,8,15};
+      struct dep_list cell_to_vertex;
+      struct grid grid;
+
+      init_dep_list(&cell_to_vertex);
+      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+                       cell_to_corner_dep);
+
+      init_unstruct_grid(&grid, coord_x, coord_y, num_corners, cell_to_vertex);
+
+      struct bounding_circle circle;
+
+      get_grid_bounding_circle(grid, &circle);
+
+      test_circle(grid, circle);
+
+      free_grid(&grid);
+   }
+   return TEST_EXIT_CODE;
+}
