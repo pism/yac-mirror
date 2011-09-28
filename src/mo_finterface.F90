@@ -8,7 +8,7 @@
 !>  - yac_finalize
 !>  - yac_search
 !>
-!>  - yac_fdef_grid
+!>  - yac_fdef_subdomain
 !>  - yac_fdef_elements
 !>  - yac_fdef_points
 !>  - yac_fdef_point_connectivity
@@ -161,21 +161,21 @@ module mo_finterface
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran interface for the grid definition
+  !!   Fortran interface for the subdomain definition
   !!
   !----------------------------------------------------------------------
 
   interface
 
-     subroutine yac_fdef_grid ( comp_id,    &
-       &                        grid_name,  &
-       &                        grid_id )
+     subroutine yac_fdef_subdomain ( comp_id,    &
+       &                             grid_name,  &
+       &                             subdomain_id )
 
-       integer, intent(in)            :: comp_id    !< [IN]  component identifier
-       character(len=*), intent(in)   :: grid_name  !< [IN]  grid name
-       integer, intent(out)           :: grid_id    !< [OUT] grid ID
+       integer, intent(in)            :: comp_id      !< [IN]  component identifier
+       character(len=*), intent(in)   :: grid_name    !< [IN]  grid name
+       integer, intent(out)           :: subdomain_id !< [OUT] subdomain ID
 
-     end subroutine yac_fdef_grid
+     end subroutine yac_fdef_subdomain
 
   end interface
 
@@ -183,20 +183,20 @@ module mo_finterface
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran2C interface for the grid definition
+  !!   Fortran2C interface for the subdomain definition
   !!
   !----------------------------------------------------------------------
 
   interface
 
-     subroutine yac_cdef_grid ( comp_id, grid_name, grid_id ) bind( c )
+     subroutine yac_cdef_subdomain ( comp_id, grid_name, subdomain_id ) bind( c )
        use, intrinsic :: iso_c_binding
 
-       integer   ( kind=c_int ), value    :: comp_id
+       integer   ( kind=c_int ), value         :: comp_id
        character ( kind=c_char ), dimension(*) :: grid_name
-       integer   ( kind=c_int )           :: grid_id
+       integer   ( kind=c_int )                :: subdomain_id
 
-     end subroutine yac_cdef_grid
+     end subroutine yac_cdef_subdomain
 
   end interface
 
@@ -204,13 +204,13 @@ module mo_finterface
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran interface for the definition of grid elements
+  !!   Fortran interface for the definition of subdomain elements
   !!
   !----------------------------------------------------------------------
 
   interface yac_fdef_elements
 
-     subroutine yac_fdef_elements_unstruct_r4 ( grid_id,               &
+     subroutine yac_fdef_elements_unstruct_r4 ( subdomain_id,          &
                                                 nbr_vertices,          &
                                                 nbr_cells,             &
                                                 nbr_vertices_per_cell, &
@@ -218,7 +218,7 @@ module mo_finterface
                                                 y_vertices,            &
                                                 vertex_to_cell )
 
-       integer, intent(in)  :: grid_id                           !< [IN]  grid identifier
+       integer, intent(in)  :: subdomain_id                      !< [IN]  subdomain identifier
        integer, intent(in)  :: nbr_vertices                      !< [IN]  number of vertices
        integer, intent(in)  :: nbr_cells                         !< [IN]  number of cells
        integer, intent(in)  :: nbr_vertices_per_cell(nbr_cells)  !< [IN]  number of vertices for each cell
@@ -230,7 +230,7 @@ module mo_finterface
 
      end subroutine yac_fdef_elements_unstruct_r4
 
-     subroutine yac_fdef_elements_unstruct_r8 ( grid_id,               &
+     subroutine yac_fdef_elements_unstruct_r8 ( subdomain_id,          &
                                                 nbr_vertices,          &
                                                 nbr_cells,             &
                                                 nbr_vertices_per_cell, &
@@ -238,7 +238,7 @@ module mo_finterface
                                                 y_vertices,            &
                                                 vertex_to_cell )
 
-       integer, intent(in)          :: grid_id                          !< [IN]  grid identifier
+       integer, intent(in)          :: subdomain_id                     !< [IN]  subdomain identifier
        integer, intent(in)          :: nbr_vertices                     !< [IN]  number of vertices
        integer, intent(in)          :: nbr_cells                        !< [IN]  number of cells
        integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells) !< [IN]  number of vertices for each cell
@@ -250,13 +250,13 @@ module mo_finterface
 
      end subroutine yac_fdef_elements_unstruct_r8
 
-     subroutine yac_fdef_elements_reg2d_r4 ( grid_id,               &
+     subroutine yac_fdef_elements_reg2d_r4 ( subdomain_id,          &
                                              nbr_vertices,          &
                                              cyclic,                &
                                              x_vertices,            &
                                              y_vertices )
 
-       integer, intent(in)  :: grid_id                                 !< [IN]  grid identifier
+       integer, intent(in)  :: subdomain_id                            !< [IN]  subdomain identifier
        integer, intent(in)  :: nbr_vertices(2)                         !< [IN]  number of cells in each dimension
        integer, intent(in)  :: cyclic(2)                               !< [IN]  cyclic behavior of cells in each dimension
 
@@ -265,13 +265,13 @@ module mo_finterface
 
      end subroutine yac_fdef_elements_reg2d_r4
 
-     subroutine yac_fdef_elements_reg2d_r8 ( grid_id,               &
+     subroutine yac_fdef_elements_reg2d_r8 ( subdomain_id,          &
                                              nbr_vertices,          &
                                              cyclic,                &
                                              x_vertices,            &
                                              y_vertices )
 
-       integer, intent(in)          :: grid_id                         !< [IN]  grid identifier
+       integer, intent(in)          :: subdomain_id                    !< [IN]  subdomain identifier
        integer, intent(in)          :: nbr_vertices(2)                 !< [IN]  number of cells in each dimension
        integer, intent(in)          :: cyclic(2)                       !< [IN]  cyclic behavior of cells in each dimension
 
@@ -286,14 +286,14 @@ module mo_finterface
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran2C interfaces for the definition of grid elements
-  !!   for regular grids
+  !!   Fortran2C interfaces for the definition of subdomain elements
+  !!   for regular subdomains
   !!
   !----------------------------------------------------------------------
 
   interface
 
-     subroutine yac_cdef_elements_reg2d ( grid_id,      &
+     subroutine yac_cdef_elements_reg2d ( subdomain_id, &
                                           nbr_vertices, &
                                           cyclic,       &
                                           x_vertices,   &
@@ -301,7 +301,7 @@ module mo_finterface
 
        use, intrinsic :: iso_c_binding
 
-       integer ( kind=c_int    ), value :: grid_id
+       integer ( kind=c_int    ), value :: subdomain_id
        integer ( kind=c_int    )        :: nbr_vertices(2)
        integer ( kind=c_int    )        :: cyclic(2)
        real    ( kind=c_double )        :: x_vertices(nbr_vertices(1))
@@ -313,14 +313,14 @@ module mo_finterface
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran2C interfaces for the definition of grid elements
-  !!   for unstructured grids
+  !!   Fortran2C interfaces for the definition of subdomain elements
+  !!   for unstructured subdomains
   !!
   !----------------------------------------------------------------------
 
   interface
 
-     subroutine yac_cdef_elements_unstruct ( grid_id,               &
+     subroutine yac_cdef_elements_unstruct ( subdomain_id,          &
                                              nbr_vertices,          &
                                              nbr_cells,             &
                                              nbr_vertices_per_cell, &
@@ -330,7 +330,7 @@ module mo_finterface
 
        use, intrinsic :: iso_c_binding
 
-       integer ( kind=c_int    ), value :: grid_id
+       integer ( kind=c_int    ), value :: subdomain_id
        integer ( kind=c_int    ), value :: nbr_vertices
        integer ( kind=c_int    ), value :: nbr_cells
        integer ( kind=c_int    )        :: nbr_vertices_per_cell(nbr_cells)
@@ -352,14 +352,14 @@ module mo_finterface
 
   interface yac_fdef_points
 
-     subroutine yac_fdef_points_reg2d_r4 ( grid_id,       &
+     subroutine yac_fdef_points_reg2d_r4 ( subdomain_id,  &
                                            nbr_points,    &
                                            location,      &
                                            x_points_real, &
                                            y_points_real, &
                                            point_id )
 
-       integer, intent(in)  :: grid_id                      !< [IN]  grid identifier
+       integer, intent(in)  :: subdomain_id                 !< [IN]  subdomain identifier
        integer, intent(in)  :: nbr_points(2)                !< [IN]  number of points
        integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
 
@@ -370,14 +370,14 @@ module mo_finterface
 
      end subroutine yac_fdef_points_reg2d_r4
 
-     subroutine yac_fdef_points_reg2d_r8 ( grid_id,       &
+     subroutine yac_fdef_points_reg2d_r8 ( subdomain_id,  &
                                            nbr_points,    &
                                            location,      &
                                            x_points_real, &
                                            y_points_real, &
                                            point_id )
 
-       integer, intent(in)  :: grid_id                              !< [IN]  grid identifier
+       integer, intent(in)  :: subdomain_id                         !< [IN]  subdomain identifier
        integer, intent(in)  :: nbr_points(2)                        !< [IN]  number of points
        integer, intent(in)  :: location                             !< [IN]  location, one of center/edge/vertex
 
@@ -388,14 +388,14 @@ module mo_finterface
 
      end subroutine yac_fdef_points_reg2d_r8
 
-     subroutine yac_fdef_points_unstruct_r4 ( grid_id,       &
+     subroutine yac_fdef_points_unstruct_r4 ( subdomain_id,  &
                                               nbr_points,    &
                                               location,      &
                                               x_points_real, &
                                               y_points_real, &
                                               point_id )
 
-       integer, intent(in)  :: grid_id                   !< [IN]  grid identifier
+       integer, intent(in)  :: subdomain_id              !< [IN]  subdomain identifier
        integer, intent(in)  :: nbr_points                !< [IN]  number of points
        integer, intent(in)  :: location                  !< [IN]  location, one of center/edge/vertex
 
@@ -406,14 +406,14 @@ module mo_finterface
 
      end subroutine yac_fdef_points_unstruct_r4
 
-     subroutine yac_fdef_points_unstruct_r8 ( grid_id,       &
+     subroutine yac_fdef_points_unstruct_r8 ( subdomain_id,  &
                                               nbr_points,    &
                                               location,      &
                                               x_points_real, &
                                               y_points_real, &
                                               point_id )
 
-       integer, intent(in)  :: grid_id                   !< [IN]  grid identifier
+       integer, intent(in)  :: subdomain_id              !< [IN]  subdomain identifier
        integer, intent(in)  :: nbr_points                !< [IN]  number of points
        integer, intent(in)  :: location                  !< [IN]  location, one of center/edge/vertex
 
@@ -430,22 +430,22 @@ module mo_finterface
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran2C interfaces for the definition of points on regular grids
+  !!   Fortran2C interfaces for the definition of points on regular subdomains
   !!
   !----------------------------------------------------------------------
 
   interface
 
-     subroutine yac_cdef_points_reg2d ( grid_id,    &
-                                        nbr_points, &
-                                        location,   &
-                                        x_points,   &
-                                        y_points,   &
+     subroutine yac_cdef_points_reg2d ( subdomain_id, &
+                                        nbr_points,   &
+                                        location,     &
+                                        x_points,     &
+                                        y_points,     &
                                         point_id ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
-       integer ( kind=c_int ), value :: grid_id
+       integer ( kind=c_int ), value :: subdomain_id
        integer ( kind=c_int )        :: nbr_points(2)
        integer ( kind=c_int ), value :: location
 
@@ -460,22 +460,22 @@ module mo_finterface
 
   !--------------------------------------------------------------------------
   !>
-  !!   Fortran2C interface for the definition of points on unstructured grids
+  !!   Fortran2C interface for the definition of points on unstructured subdomains
   !!
   !--------------------------------------------------------------------------
 
   interface
 
-     subroutine yac_cdef_points_unstruct ( grid_id,    &
-                                           nbr_points, &
-                                           location,   &
-                                           x_points,   &
-                                           y_points,   &
+     subroutine yac_cdef_points_unstruct ( subdomain_id, &
+                                           nbr_points,   &
+                                           location,     &
+                                           x_points,     &
+                                           y_points,     &
                                            point_id ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
-       integer (kind=c_int), value :: grid_id
+       integer (kind=c_int), value :: subdomain_id
        integer (kind=c_int), value :: nbr_points
        integer (kind=c_int), value :: location
 
@@ -498,24 +498,20 @@ module mo_finterface
 
   interface
 
-     subroutine yac_fdef_cell_imask ( grid_id,    &
-                                      nbr_cells,  &
-                                      cell_imask, &
+     subroutine yac_fdef_cell_imask ( nbr_cells,    &
+                                      cell_imask,   &
                                       mask_id )
 
-       integer, intent(in)  :: grid_id
        integer, intent(in)  :: nbr_cells
        integer, intent(in)  :: cell_imask(nbr_cells)
        integer, intent(out) :: mask_id
 
      end subroutine yac_fdef_cell_imask
 
-     subroutine yac_fdef_cell_lmask ( grid_id,    &
-                                      nbr_cells,  &
-                                      cell_lmask, &
+     subroutine yac_fdef_cell_lmask ( nbr_cells,    &
+                                      cell_lmask,   &
                                       mask_id )
 
-       integer, intent(in)  :: grid_id               !< [IN]  grid identifier
        integer, intent(in)  :: nbr_cells             !< [IN]  number of cells
        logical, intent(in)  :: cell_lmask(nbr_cells) !< [IN]  mask array
        integer, intent(out) :: mask_id               !< [OUT] mask identifier
@@ -534,14 +530,12 @@ module mo_finterface
 
   interface
 
-     subroutine yac_cdef_cell_mask ( grid_id,    &
-                                     nbr_cells,  &
-                                     mask,       &
+     subroutine yac_cdef_cell_mask ( nbr_cells,    &
+                                     mask,         &
                                      mask_id ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
-       integer ( kind=c_int ), value :: grid_id
        integer ( kind=c_int ), value :: nbr_cells
        integer ( kind=c_int )        :: mask(nbr_cells)
        integer ( kind=c_int )        :: mask_id
@@ -560,24 +554,20 @@ module mo_finterface
 
   interface
 
-     subroutine yac_fdef_point_imask ( grid_id,     &
-                                       nbr_cells,   &
-                                       point_imask, &
+     subroutine yac_fdef_point_imask ( nbr_cells,    &
+                                       point_imask,  &
                                        mask_id )
 
-       integer, intent(in)  :: grid_id
        integer, intent(in)  :: nbr_cells
        integer, intent(in)  :: point_imask(nbr_cells)
        integer, intent(out) :: mask_id
 
      end subroutine yac_fdef_point_imask
 
-     subroutine yac_fdef_point_lmask ( grid_id,     &
-                                        nbr_cells,   &
-                                        point_lmask, &
-                                        mask_id )
+     subroutine yac_fdef_point_lmask ( nbr_cells,   &
+                                       point_lmask, &
+                                       mask_id )
 
-       integer, intent(in)  :: grid_id                !< [IN]  grid identifier
        integer, intent(in)  :: nbr_cells              !< [IN]  number of cells
        logical, intent(in)  :: point_lmask(nbr_cells) !< [IN]  mask array
        integer, intent(out) :: mask_id                !< [OUT] mask identifier
@@ -596,14 +586,12 @@ module mo_finterface
 
   interface
 
-     subroutine yac_cdef_point_mask ( grid_id,    &
-                                      nbr_points, &
-                                      mask,       &
+     subroutine yac_cdef_point_mask ( nbr_points,   &
+                                      mask,         &
                                       mask_id ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
-       integer ( kind=c_int ), value :: grid_id
        integer ( kind=c_int ), value :: nbr_points
        integer ( kind=c_int )        :: mask(nbr_points)
        integer ( kind=c_int )        :: mask_id
@@ -676,11 +664,11 @@ module mo_finterface
 
   interface
 
-     subroutine yac_fdef_process_location ( grid_id,             &
+     subroutine yac_fdef_process_location ( subdomain_id,        &
                                             nbr_entries,         &
                                             process_locations )
 
-       integer, intent (in) :: grid_id                         !< [IN] grid identifier
+       integer, intent (in) :: subdomain_id                    !< [IN] subdomain identifier
        integer, intent (in) :: nbr_entries                     !< [IN] size of process_locations
        integer, intent (in) :: process_locations(nbr_entries)  !< [IN] list of locations for each point
 
@@ -698,13 +686,13 @@ module mo_finterface
 
   interface
 
-     subroutine yac_cdef_process_location ( grid_id,         &
+     subroutine yac_cdef_process_location ( subdomain_id,    &
                                             nbr_entries,     &
                                             process_locations ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
-       integer ( kind=c_int ), value :: grid_id
+       integer ( kind=c_int ), value :: subdomain_id
        integer ( kind=c_int ), value :: nbr_entries
        integer ( kind=c_int )        :: process_locations(nbr_entries)
 
@@ -723,16 +711,16 @@ module mo_finterface
   interface
 
      subroutine yac_fdef_field ( field_name,       &
-                                 grid_id,          &     
+                                 subdomain_id,     &     
                                  point_ids,        &
                                  mask_ids,         &
                                  field_id )
 
-       character(len=*), intent (in) :: field_name             !< [IN] short name of the field
-       integer, intent (in)  :: grid_id                        !< [IN] grid identifier
-       integer, intent (in)  :: point_ids                      !< [IN] point identifier
-       integer, intent (in)  :: mask_ids                       !< [IN] mask identifier
-       integer, intent (out) :: field_id                       !< [OUT] returned field handle
+       character(len=*), intent (in) :: field_name    !< [IN] short name of the field
+       integer, intent (in)          :: subdomain_id  !< [IN] subdomain identifier
+       integer, intent (in)          :: point_ids(*)  !< [IN] point identifier
+       integer, intent (in)          :: mask_ids(*)   !< [IN] mask identifier
+       integer, intent (out)         :: field_id      !< [OUT] returned field handle
 
      end subroutine yac_fdef_field
 
@@ -749,7 +737,7 @@ module mo_finterface
   interface
 
      subroutine yac_cdef_field ( field_name,       &
-                                 grid_id,          &
+                                 subdomain_id,     &
                                  point_ids,        &
                                  mask_ids,         &
                                  field_id ) bind(c)
@@ -757,7 +745,7 @@ module mo_finterface
        use, intrinsic :: iso_c_binding
 
        character ( kind=c_char ), dimension(*) :: field_name       !< [IN] short name of the field
-       integer ( kind=c_int ), value :: grid_id                    !< [IN] grid identifier
+       integer ( kind=c_int ), value :: subdomain_id               !< [IN] subdomain identifier
        integer ( kind=c_int )        :: point_ids(*)               !< [IN] point identifier
        integer ( kind=c_int )        :: mask_ids(*)                !< [IN] mask identifier
        integer ( kind=c_int )        :: field_id                   !< [OUT] returned field handle

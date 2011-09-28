@@ -86,17 +86,17 @@
 
 /** Elementary definition of the grid.
 
-     \param comp_id     - component Id
-     \param grid_name   - name of the grid
-     \param grid_id     - returned handle to the grid struct
+     \param comp_id      - component Id
+     \param grid_name    - name of the complete grid
+     \param subdomain_id - returned handle to the subdomain struct
 */
 
-     void yac_cdef_grid ( int const comp_id,
-                          const char * grid_name,
-                          int * grid_id );
+     void yac_cdef_subdomain ( int const comp_id,
+                               const char * grid_name,
+                               int * subdomain_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB3 ( yac_cdef_grid, YAC_CDEF_GRID, yac_cdef_grid, INT, STRING, PINT )
+     FCALLSCSUB3 ( yac_cdef_subdomain, YAC_CDEF_SUBDOMAIN, yac_cdef_subdomain, INT, STRING, PINT )
 #endif
 
 
@@ -105,11 +105,11 @@
 
 /** Connect grid elements
 
-     \param nbr_grid_ids - number of grids that have to be glued together
-     \param grid_ids     - array of grid id from def_grid that have to be glued together
+     \param nbr_subdomain_ids - number of subdomains that have to be glued together
+     \param subdomain_ids     - array of grid id from def_subdomain that have to be glued together
 */
 
-     void yac_connect_grids ( int const nbr_grid_ids, int const *grid_ids );
+     void yac_connect_grids ( int const nbr_subdomain_ids, int const *subdomain_ids );
 
 #ifdef __WITHOUT_ISO_C_BINDING
      FCALLSCSUB2 ( yac_cconnect_grids, YAC_CCONNECT_GRIDS, yac_cconnect_grids, INT, INTV )
@@ -120,7 +120,7 @@
 
 /** Definition of a set of points for 2D regular grids.
 
-     \param grid_id      - handle to the grid struct (returned from yac_cdef_grid)
+     \param subdomain_id - handle to the grid struct (returned from yac_cdef_subdomain)
      \param nbr_points   - number of points
      \param location     - location of points [edge|vertex|center]
      \param x_points     - array of point longitudes
@@ -128,7 +128,7 @@
      \param point_id     - returned handle to the points struct
 */
 
-     void yac_cdef_points_reg2d ( int const grid_id,
+     void yac_cdef_points_reg2d ( int const subdomain_id,
                                   int const *nbr_points,
                                   int const location,
                                   double const *x_points,
@@ -141,7 +141,7 @@
 /* -------------------------------------------------------------------------------- */
 /** Definition of a set of points for 2D unstructured grids.
 
-     \param grid_id      - handle to the grid struct (returned from yac_cdef_grid)
+     \param subdomain_id    - handle to the grid struct (returned from yac_cdef_subdomain)
      \param nbr_points   - number of points
      \param location     - location of points [edge|vertex|center]
      \param x_points     - array of point longitudes
@@ -149,7 +149,7 @@
      \param point_id     - returned handle to the points struct
 */
 
-     void yac_cdef_points_unstruct ( int const grid_id,
+     void yac_cdef_points_unstruct ( int const subdomain_id,
                                      int const nbr_points,
                                      int const location,
                                      double const *x_points,
@@ -164,7 +164,7 @@
 
 /** Definition of a set of elements for an unstructured grid.
 
-     \param grid_id               - handle to the grid struct (returned from yac_cdef_grid)
+     \param subdomain_id          - handle to the grid struct (returned from yac_cdef_subdomain)
      \param nbr_points            - number of points
      \param nbr_cells             - number of cells
      \param num_vertices_per_cell - array containing the number of vertices for each cell
@@ -174,7 +174,7 @@
 
 */
 
-     void yac_cdef_elements_unstruct ( int const grid_id,
+     void yac_cdef_elements_unstruct ( int const subdomain_id,
                                        int const nbr_vertices,
                                        int const nbr_cells,
                                        int *num_vertices_per_cell_in,
@@ -189,14 +189,14 @@ FCALLSCSUB7 ( yac_cdef_elements_unstruct, YAC_CDEF_ELEMENTS_UNSTRUCT, yac_cdef_e
 
 /** Definition of a set of elements for a 2d regular grid.
 
-     \param grid_id               - handle to the grid struct (returned from yac_cdef_grid)
+     \param subdomain_id          - handle to the grid struct (returned from yac_cdef_subdomain)
      \param nbr_cells             - 2d array containing the number of cells in each dimension
      \param cyclic                - 2d array containing information about cyclic behavior in each dimension
      \param x_vertices            - array of vertex longitudes
      \param y_vertices            - array of vertex latitudes
 
 */
-     void yac_cdef_elements_reg2d ( int const grid_id,
+     void yac_cdef_elements_reg2d ( int const subdomain_id,
                                     int const nbr_cells[2],
                                     int const cyclic[2],
                                     double *x_vertices,
@@ -210,38 +210,34 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 
 /** Definition of the cell mask
 
-     \param grid_id        - handle to the grid struct (returned from yac_cdef_grid)
-     \param nbr_cells      - number of cells
-     \param cell_mask      - mask: 0 for unvalid, 1 for valid cells
-     \param mask_id        - returned handle to mask struct
+     \param nbr_cells    - number of cells
+     \param cell_mask    - mask: 0 for unvalid, 1 for valid cells
+     \param mask_id      - returned handle to mask struct
 */
 
-     void yac_cdef_cell_mask ( int const grid_id,
-                               int const nbr_cells,
+     void yac_cdef_cell_mask ( int const nbr_cells,
                                int * const cell_mask,
                                int * mask_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-    FCALLSCSUB4 ( yac_cdef_cell_mask, YAC_CDEF_CELL_MASK, yac_cdef_cell_mask, INT, INT, INTV, PINT )
+    FCALLSCSUB4 ( yac_cdef_cell_mask, YAC_CDEF_CELL_MASK, yac_cdef_cell_mask, INT, INTV, PINT )
 #endif
 
 /* -------------------------------------------------------------------------------- */
 
 /** Definition of the point mask
 
-     \param point_id       - handle to the point struct (returned from yac_cdef_points)
      \param nbr_points     - number of points
      \param point_mask     - mask: 0 for unvalid, 1 for valid cells
      \param mask_id        - returned handle to mask struct
 */
 
-     void yac_cdef_point_mask ( int const point_id,
-                                int const nbr_points,
+     void yac_cdef_point_mask ( int const nbr_points,
                                 int * const point_mask,
                                 int * mask_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB4 ( yac_cdef_point_mask, YAC_CDEF_POINT_MASK, yac_cdef_point_mask, INT, INT, INTV, PINT )
+     FCALLSCSUB4 ( yac_cdef_point_mask, YAC_CDEF_POINT_MASK, yac_cdef_point_mask, INT, INTV, PINT )
 #endif
 
 /* -------------------------------------------------------------------------------- */
@@ -272,11 +268,11 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
      Local points are marked with their local rank, halo point are marked with the rank
      of the original location.
 
-     \param grid_id            - handle to the grid struct (returned from yac_cdef_grid)
+     \param subdomain_id       - handle to the grid struct (returned from yac_cdef_subdomain)
      \param nbr_entries        - number of values in process_location
      \param process_location   - list of MPI ranks
 */
-     void yac_cdef_process_location ( int const grid_id,
+     void yac_cdef_process_location ( int const subdomain_id,
                                       int const nbr_entries,
                                       int * const process_location );
 
@@ -300,7 +296,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 */
 
        void yac_cdef_field ( char const * field_name,
-                             int const grid_id,
+                             int const subdomain_id,
                              int const * point_ids,
                              int const * mask_ids,
                              int * const field_id );

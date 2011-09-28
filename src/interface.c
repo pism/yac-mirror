@@ -115,9 +115,9 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_grid ( int const comp_id,
-                          char const * grid_name,
-                          int * grid_id ) {
+     void yac_cdef_subdomain ( int const comp_id,
+                               char const * grid_name,
+                               int * subdomain_id ) {
 
        unsigned name_length;
        struct grid * grid;
@@ -140,29 +140,29 @@
        // add component - grid link
 
        add_grid_to_component(unique_id_to_pointer(comp_id), grid);
-       *grid_id = pointer_to_unique_id(grid);
+       *subdomain_id = pointer_to_unique_id(grid);
 
        return;
      }
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cconnect_grids ( int const nbr_grid_ids, int const *grid_ids ) {
+     void yac_cconnect_grids ( int const nbr_subdomain_ids, int const *subdomain_ids ) {
 
        int global_grid_id;
        unsigned i;
 
        struct grid * grid;
        struct domain domain;
-       struct subdomain subdomain[nbr_grid_ids];
-       struct subdomain * subdomains[nbr_grid_ids];
+       struct subdomain subdomain[nbr_subdomain_ids];
+       struct subdomain * subdomains[nbr_subdomain_ids];
        struct communicator comm;
 
-       grid = unique_id_to_pointer(grid_ids[0]);
+       grid = unique_id_to_pointer(subdomain_ids[0]);
        global_grid_id = grid->global_grid_id;
 
-       for ( i = 1; i < nbr_grid_ids; i++ ) {
-         grid = unique_id_to_pointer(grid_ids[i]);
+       for ( i = 1; i < nbr_subdomain_ids; i++ ) {
+         grid = unique_id_to_pointer(subdomain_ids[i]);
          if ( grid->global_grid_id != global_grid_id ) {
            printf ("global grid IDs do not match!\n");
          }
@@ -170,7 +170,7 @@
 
        // routines to connect the grids
 
-       for ( i = 0; i < nbr_grid_ids; i++ ) {
+       for ( i = 0; i < nbr_subdomain_ids; i++ ) {
          init_subdomain_unstruct( &subdomain[i], grid, comm,
                                   NULL, /* global_corner_ids */
                                   NULL, /* corner_is_on_rank */
@@ -182,7 +182,7 @@
          subdomains[i] = subdomain+i;
        }
 
-       init_domain(&domain, &comm, subdomains, nbr_grid_ids, grid->name );
+       init_domain(&domain, &comm, subdomains, nbr_subdomain_ids, grid->name );
        enddef_domain(&domain);
 
        return;
@@ -190,7 +190,7 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_points_reg2d ( int const grid_id,
+     void yac_cdef_points_reg2d ( int const subdomain_id,
                                   int const *nbr_points,
                                   int const location,
                                   double const *x_points,
@@ -199,7 +199,7 @@
 
        struct grid * grid;
 
-       grid = unique_id_to_pointer(grid_id);
+       grid = unique_id_to_pointer(subdomain_id);
 
        unsigned point_array_size[2];
 
@@ -227,7 +227,7 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_points_unstruct ( int const grid_id,
+     void yac_cdef_points_unstruct ( int const subdomain_id,
                                      int const nbr_points,
                                      int const location,
                                      double const *x_points,
@@ -236,7 +236,7 @@
 
        struct grid * grid;
 
-       grid = unique_id_to_pointer(grid_id);
+       grid = unique_id_to_pointer(subdomain_id);
 
        unsigned point_array_size[2];
 
@@ -264,7 +264,7 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_elements_unstruct ( int const grid_id,
+     void yac_cdef_elements_unstruct ( int const subdomain_id,
                                        int const nbr_vertices,
                                        int const nbr_cells,
                                        int *num_vertices_per_cell_in,
@@ -284,7 +284,7 @@
 
        struct grid * unstruct_grid;
 
-       unstruct_grid = unique_id_to_pointer(grid_id);
+       unstruct_grid = unique_id_to_pointer(subdomain_id);
 
        /* store connectivity data data */
 
@@ -331,7 +331,7 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_elements_reg2d ( int const grid_id,
+     void yac_cdef_elements_reg2d ( int const subdomain_id,
                                     int const nbr_vertices[2],
                                     int const cyclic[2],
                                     double *x_vertices,
@@ -357,7 +357,7 @@
        memcpy(user_y_vertices, y_vertices,
               nbr_vertices[1] * sizeof (user_y_vertices[0]));
 
-       init_reg2d_grid ( unique_id_to_pointer(grid_id),
+       init_reg2d_grid ( unique_id_to_pointer(subdomain_id),
                          user_x_vertices,
                          user_y_vertices,
                          user_nbr_cells,
@@ -368,8 +368,7 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_cell_mask ( int const cell_id,
-                               int const nbr_cells,
+     void yac_cdef_cell_mask ( int const nbr_cells,
                                int * const cell_mask,
                                int * mask_id ) {
 
@@ -381,8 +380,7 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_point_mask ( int const point_id,
-                                int const nbr_points,
+     void yac_cdef_point_mask ( int const nbr_points,
                                 int * const point_mask,
                                 int * mask_id ) {
 
@@ -405,12 +403,12 @@
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_process_location ( int const grid_id,
+     void yac_cdef_process_location ( int const subdomain_id,
                                       int const  nbr_entries,
                                       int * process_location ) {
        struct grid * grid;
 
-       grid = unique_id_to_pointer(grid_id);
+       grid = unique_id_to_pointer(subdomain_id);
 
        grid->glob_index_rank = malloc ( nbr_entries * sizeof(grid->glob_index_rank[0]) );
 
@@ -424,7 +422,7 @@
 /* -------------------------------------------------------------------------------- */
 
      void yac_cdef_field ( char const * name,
-                           int const grid_id,
+                           int const subdomain_id,
                            int const * point_ids,
                            int const * mask_ids,
                            int * field_id ) {
@@ -434,7 +432,7 @@
        struct grid * grid;
        struct coupling_field * cpl_field;
 
-       grid = unique_id_to_pointer(grid_id);
+       grid = unique_id_to_pointer(subdomain_id);
 
        // allocate memory for one coupling field
 

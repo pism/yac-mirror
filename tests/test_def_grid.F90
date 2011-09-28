@@ -1,14 +1,14 @@
 #include "test_macros.inc"
 
-program test_def_grid
+program test_def_subdomain
 
   use utest
-  use mo_finterface, only : yac_fdef_comp, yac_fdef_grid
+  use mo_finterface, only : yac_fdef_comp, yac_fdef_subdomain
 
   implicit none
 
   integer :: comp_id
-  integer :: grid_id
+  integer :: subdomain_id
 
   integer, parameter :: ndim = 3
 
@@ -17,9 +17,9 @@ program test_def_grid
 
   logical  :: result
 
-  call start_test("def_grid")
+  call start_test("def_subdomain")
 
-  grid_id = -99
+  subdomain_id = -99
 
   comp_name = 'test_comp'
 
@@ -31,32 +31,32 @@ program test_def_grid
 
   grid_name = 'Test_Grid'
 
-  call yac_fdef_grid ( comp_id,    &
-                       grid_name,  &
-                       grid_id )
+  call yac_fdef_subdomain ( comp_id,    &
+                            grid_name,  &
+                            subdomain_id )
 
-  result = ( grid_id /= -99 )
+  result = ( subdomain_id /= -99 )
 
   call test ( result )
 
 #ifdef VERBOSE
-  print *, ' def_grid returned grid_id ', grid_id
+  print *, ' def_subdomain returned subdomain_id ', subdomain_id
 #endif
 
-  call yac_fdef_grid ( comp_id,    &
-                       grid_name,  &
-                       grid_id )
+  call yac_fdef_subdomain ( comp_id,    &
+                            grid_name,  &
+                            subdomain_id )
 
-  result = ( grid_id /= -99 )
+  result = ( subdomain_id /= -99 )
 
   call test ( result )
 
 #ifdef VERBOSE
-  print *, ' def_grid returned grid_id ', grid_id
+  print *, ' def_subdomain returned subdomain_id ', subdomain_id
 #endif
 
   call stop_test
 
   call exit_tests
 
-end program test_def_grid
+end program test_def_subdomain

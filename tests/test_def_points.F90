@@ -3,13 +3,13 @@
 program test_def_points
 
   use utest
-  use mo_finterface, only : yac_fdef_comp, yac_fdef_grid, yac_fdef_elements, &
+  use mo_finterface, only : yac_fdef_comp, yac_fdef_subdomain, yac_fdef_elements, &
                             yac_fdef_points
 
   implicit none
 
   integer :: comp_id
-  integer :: grid_id
+  integer :: subdomain_id
   integer :: point_id
   integer :: location
 
@@ -42,15 +42,15 @@ program test_def_points
   ! set up dummy component
   call yac_fdef_comp ( "dummy comp", comp_id )
 
-  ! set up dummy grid
-  call yac_fdef_grid ( comp_id,       &
+  ! set up dummy subdomain
+  call yac_fdef_subdomain ( comp_id,       &
                        "dummy grid",  &
-                       grid_id )
+                       subdomain_id )
 
   ! add dummy element data
   nbr_vertices_per_cell(:) = 4
 
-  ! MoHa: this is no valid grid data, therefore it is not guaranteed that
+  ! MoHa: this is no valid subdomain data, therefore it is not guaranteed that
   !       everything works fine...
   do i = 1, nbr_vertices
       x_vertices(i) = 170.0
@@ -60,7 +60,7 @@ program test_def_points
      enddo
   enddo
 
-  call yac_fdef_elements ( grid_id,               &
+  call yac_fdef_elements ( subdomain_id,          &
                            nbr_vertices,          &
                            nbr_cells,             &
                            nbr_vertices_per_cell, &
@@ -80,11 +80,11 @@ program test_def_points
 
      point_id = 99
 
-     call yac_fdef_points ( grid_id,    &
-                            nbr_points, &
-                            location,   &
-                            x_points,   &
-                            y_points,   &
+     call yac_fdef_points ( subdomain_id, &
+                            nbr_points,   &
+                            location,     &
+                            x_points,     &
+                            y_points,     &
                             point_id )
      
      result = point_id /= 99

@@ -3,14 +3,14 @@
 program test_def_elements
 
   use utest
-  use mo_finterface, only : yac_fdef_comp, yac_fdef_grid, yac_fdef_elements
+  use mo_finterface, only : yac_fdef_comp, yac_fdef_subdomain, yac_fdef_elements
 
   implicit none
 
   integer, parameter :: nbr_vertices = 5
   integer, parameter :: nbr_cells    = 20
 
-  integer :: grid_id
+  integer :: subdomain_id
   integer :: comp_id
 
   character(len=12)  :: test_name
@@ -31,8 +31,8 @@ program test_def_elements
 
   call start_test("yac_fdef_elements")
 
-  comp_id = -99
-  grid_id = -99
+  comp_id      = -99
+  subdomain_id = -99
 
   test_name = 'dummy'
 
@@ -55,22 +55,22 @@ program test_def_elements
   call yac_fdef_comp ( test_name, comp_id )
 
   !
-  ! Get a grid_id
+  ! Get a subdomain_id
   !
 
-  call yac_fdef_grid ( comp_id,    &
-                       test_name,  &
-                       grid_id )
+  call yac_fdef_subdomain ( comp_id,    &
+                            test_name,  &
+                            subdomain_id )
 
-  result = grid_id /= -99
+  result = subdomain_id /= -99
 
   call test ( result )
 
 #ifdef VERBOSE
-  print *, ' yac_fdef_elements works with grid_id ', grid_id
+  print *, ' yac_fdef_elements works with subdomain_id ', subdomain_id
 #endif
 
-  call yac_fdef_elements ( grid_id,               &
+  call yac_fdef_elements ( subdomain_id,          &
                            nbr_vertices,          &
                            nbr_cells,             &
                            nbr_vertices_per_cell, &
@@ -80,14 +80,14 @@ program test_def_elements
 
   ! perform another reasonable test for def_elements
 
-  ! result = grid_id /= -99
+  ! result = subdomain_id /= -99
 
   ! call test ( result )
 
   call stop_test
 
 #ifdef VERBOSE
-  print *, ' yac_fdef_elements worked with grid_id ', grid_id
+  print *, ' yac_fdef_elements worked with subdomain_id ', subdomain_id
 #endif
 
   call exit_tests
