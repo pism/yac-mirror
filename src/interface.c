@@ -3,9 +3,8 @@
 #include <string.h>
 #include "communicator.h"
 #include "component.h"
-#include "grid.h"
-#include "points.h"
 #include "domain.h"
+#include "points.h"
 #include "fields.h"
 #include "exchange.h"
 #include "interface.h"
@@ -120,27 +119,29 @@
                                int * subdomain_id ) {
 
        unsigned name_length;
-       struct grid * grid;
+       struct subdomain * subdomain;
 
-       // allocate memory for one grid
+       // allocate memory for one subdomain
 
-       grid = malloc(1 * sizeof (*grid));
+       subdomain = malloc(1 * sizeof (*subdomain));
 
        // save grid name and global grid ID
 
-       grid->global_grid_id = hash(grid_name);
+       subdomain->grid = malloc(1 * sizeof (subdomain->grid[0]));
+
+       subdomain->grid->global_grid_id = hash(grid_name);
        name_length = strlen(grid_name);
-       grid->name = malloc ((name_length + 1) * sizeof(grid->name[0]));
-       strcpy (grid->name, grid_name);
+       subdomain->grid->name = malloc ((name_length + 1) * sizeof(subdomain->grid->name[0]));
+       strcpy (subdomain->grid->name, grid_name);
 
        // initialise the rest of the grid structure
 
-       init_undef_grid(grid);
+       init_undef_grid(subdomain->grid);
 
        // add component - grid link
 
-       add_grid_to_component(unique_id_to_pointer(comp_id), grid);
-       *subdomain_id = pointer_to_unique_id(grid);
+       add_grid_to_component(unique_id_to_pointer(comp_id), subdomain->grid);
+       *subdomain_id = pointer_to_unique_id(subdomain);
 
        return;
      }
@@ -150,28 +151,35 @@
      void yac_cconnect_grids ( int const nbr_subdomain_ids, int const *subdomain_ids ) {
 
        int global_grid_id;
-       unsigned i;
+       int i;
+       int j;
 
-       struct grid * grid;
        struct domain domain;
-       struct subdomain subdomain[nbr_subdomain_ids];
+
+       struct subdomain * subdomain;
        struct subdomain * subdomains[nbr_subdomain_ids];
        struct communicator comm;
 
-       grid = unique_id_to_pointer(subdomain_ids[0]);
-       global_grid_id = grid->global_grid_id;
+       subdomain = unique_id_to_pointer(subdomain_ids[0]);
+       global_grid_id = subdomain->grid->global_grid_id;
 
        for ( i = 1; i < nbr_subdomain_ids; i++ ) {
-         grid = unique_id_to_pointer(subdomain_ids[i]);
-         if ( grid->global_grid_id != global_grid_id ) {
+         subdomain = subdomain+i;
+         subdomain = unique_id_to_pointer(subdomain_ids[i]);
+         if ( subdomain->grid->global_grid_id != global_grid_id ) {
            printf ("global grid IDs do not match!\n");
          }
        }
 
        // routines to connect the grids
 
+       subdomain = subdomain - nbr_subdomain_ids;
+
        for ( i = 0; i < nbr_subdomain_ids; i++ ) {
-         init_subdomain_unstruct( &subdomain[i], grid, comm,
+
+         subdomain = unique_id_to_pointer(subdomain_ids[0]);
+
+         init_subdomain_unstruct( &subdomain[i], subdomain->grid, comm,
                                   NULL, /* global_corner_ids */
                                   NULL, /* corner_is_on_rank */
                                   NULL, /* global_cell_ids   */
@@ -179,10 +187,12 @@
                                   NULL, /* global_edge_ids   */
                                   NULL  /* edge_is_on_rank   */
                                   );
+
          subdomains[i] = subdomain+i;
+
        }
 
-       init_domain(&domain, &comm, subdomains, nbr_subdomain_ids, grid->name );
+       init_domain(&domain, &comm, subdomains, nbr_subdomain_ids, subdomain[0].grid->name );
        enddef_domain(&domain);
 
        return;
@@ -197,13 +207,13 @@
                                   double const *y_points,
                                   int *point_id ) {
 
-       struct grid * grid;
+       struct subdomain * subdomain;
 
-       grid = unique_id_to_pointer(subdomain_id);
+       subdomain = unique_id_to_pointer(subdomain_id);
 
        unsigned point_array_size[2];
 
-       get_coordinate_array_sizes(*grid, location, point_array_size);
+       get_coordinate_array_sizes(*subdomain->grid, location, point_array_size);
 
        double * user_x_points;
        double * user_y_points;
@@ -218,7 +228,7 @@
 
        points = malloc(1 * sizeof(points[0]));
 
-       init_points(points, grid, location, user_x_points, user_y_points);
+       init_points(points, subdomain->grid, location, user_x_points, user_y_points);
 
        *point_id = pointer_to_unique_id(points);
 
@@ -234,13 +244,13 @@
                                      double const *y_points,
                                      int *point_id ) {
 
-       struct grid * grid;
+       struct subdomain * subdomain;
 
-       grid = unique_id_to_pointer(subdomain_id);
+       subdomain = unique_id_to_pointer(subdomain_id);
 
        unsigned point_array_size[2];
 
-       get_coordinate_array_sizes(*grid, location, point_array_size);
+       get_coordinate_array_sizes(*subdomain->grid, location, point_array_size);
 
        double * user_x_points;
        double * user_y_points;
@@ -255,7 +265,7 @@
 
        points = malloc(1 * sizeof(points[0]));
 
-       init_points(points, grid, location, user_x_points, user_y_points);
+       init_points(points, subdomain->grid, location, user_x_points, user_y_points);
 
        *point_id = pointer_to_unique_id(points);
 
@@ -282,9 +292,9 @@
 
        struct dep_list cell_to_vertex;
 
-       struct grid * unstruct_grid;
+       struct subdomain * subdomain;
 
-       unstruct_grid = unique_id_to_pointer(subdomain_id);
+       subdomain = unique_id_to_pointer(subdomain_id);
 
        /* store connectivity data data */
 
@@ -321,7 +331,7 @@
        memcpy(user_y_vertices, y_vertices,
               nbr_vertices * sizeof (user_y_vertices[0]));
 
-       init_unstruct_grid ( unstruct_grid,
+       init_unstruct_grid ( subdomain->grid,
                             user_x_vertices,
                             user_y_vertices,
                             nbr_vertices,
@@ -336,6 +346,10 @@
                                     int const cyclic[2],
                                     double *x_vertices,
                                     double *y_vertices ) {
+
+       struct subdomain * subdomain;
+
+       subdomain = unique_id_to_pointer(subdomain_id);
 
        double *user_x_vertices;
        double *user_y_vertices;
@@ -357,7 +371,7 @@
        memcpy(user_y_vertices, y_vertices,
               nbr_vertices[1] * sizeof (user_y_vertices[0]));
 
-       init_reg2d_grid ( unique_id_to_pointer(subdomain_id),
+       init_reg2d_grid ( subdomain->grid,
                          user_x_vertices,
                          user_y_vertices,
                          user_nbr_cells,
@@ -406,15 +420,15 @@
      void yac_cdef_process_location ( int const subdomain_id,
                                       int const  nbr_entries,
                                       int * process_location ) {
-       struct grid * grid;
+       struct subdomain * subdomain;
 
-       grid = unique_id_to_pointer(subdomain_id);
+       subdomain = unique_id_to_pointer(subdomain_id);
 
-       grid->glob_index_rank = malloc ( nbr_entries * sizeof(grid->glob_index_rank[0]) );
+       subdomain->grid->glob_index_rank = malloc ( nbr_entries * sizeof(subdomain->grid->glob_index_rank[0]) );
 
-       memcpy ( grid->glob_index_rank,
+       memcpy ( subdomain->grid->glob_index_rank,
                 process_location,
-                nbr_entries * sizeof(grid->glob_index_rank[0]) );
+                nbr_entries * sizeof(subdomain->grid->glob_index_rank[0]) );
 
        return;
      }
@@ -429,10 +443,11 @@
 
        int nbr_blocks;
 
-       struct grid * grid;
+       struct subdomain * subdomain;
+
        struct coupling_field * cpl_field;
 
-       grid = unique_id_to_pointer(subdomain_id);
+       subdomain = unique_id_to_pointer(subdomain_id);
 
        // allocate memory for one coupling field
 
@@ -444,7 +459,7 @@
 
        strcpy(cpl_field->name,name);
 
-       nbr_blocks = grid->nbr_blocks;
+       nbr_blocks = subdomain->grid->nbr_blocks;
 
        cpl_field->point_ids = malloc ( nbr_blocks * sizeof(cpl_field->point_ids[0]) );
 
