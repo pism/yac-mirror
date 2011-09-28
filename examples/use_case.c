@@ -80,8 +80,8 @@ int main (void) {
       for (unsigned j = 5; j < 10; ++j)
          target_mask_data[i][j] = 1;
 
-   init_mask(&source_mask, SOURCE, &source_grid, CORNER, (unsigned*)source_mask_data);
-   init_mask(&target_mask, TARGET, &target_grid, CORNER, (unsigned*)target_mask_data);
+   init_mask(&source_mask, SOURCE, CORNER, (unsigned*)source_mask_data);
+   init_mask(&target_mask, TARGET, CORNER, (unsigned*)target_mask_data);
 
    //--------------------------------------------
    // apply mask
