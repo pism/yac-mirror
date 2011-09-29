@@ -5,6 +5,7 @@
 #include "component.h"
 #include "domain.h"
 #include "points.h"
+#include "mask.h"
 #include "fields.h"
 #include "exchange.h"
 #include "interface.h"
@@ -383,10 +384,15 @@
 /* -------------------------------------------------------------------------------- */
 
      void yac_cdef_cell_mask ( int const nbr_cells,
-                               int * const cell_mask,
+                               int * const mask_data,
                                int * mask_id ) {
+       
+       struct mask * mask;
 
-       *mask_id = 1;
+       mask = malloc(1 * sizeof (*mask) );
+       init_mask (&mask, SOURCE, CELL, mask_data);
+
+       *mask_id = pointer_to_unique_id(mask);
 
        return;
      }
@@ -395,10 +401,14 @@
 /* -------------------------------------------------------------------------------- */
 
      void yac_cdef_point_mask ( int const nbr_points,
-                                int * const point_mask,
+                                int * const mask_data,
                                 int * mask_id ) {
+       struct mask * mask;
 
-       *mask_id = 1;
+       mask = malloc(1 * sizeof (*mask) );
+       init_mask (&mask, SOURCE, CORNER, mask_data);
+
+       *mask_id = pointer_to_unique_id(mask);
 
        return;
      }
