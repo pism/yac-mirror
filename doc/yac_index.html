@@ -4,7 +4,7 @@
 <title></title>
 <meta name="generator" content="Bluefish 2.0.2" >
 <meta name="author" content="Rene Redler" >
-<meta name="date" content="2011-09-26T14:24:13+0200" >
+<meta name="date" content="2011-09-28T15:21:53+0200" >
 <meta name="copyright" content="DKRZ, MPI-Met">
 <meta name="keywords" content="">
 <meta name="description" content="">
@@ -16,7 +16,7 @@
 </head>
 <body>
 
-<basefont size="12" color="#000000" face="Arial"></font> 
+<basefont size="12" color="#000000" face="Arial"></font>
 
 <table>
 <tr>
@@ -75,7 +75,7 @@ the <em>cfortran.h</em> or, as an option, via the ISO-C standard.</p>
 	<br />
 	<dd>
 	<a href="html/files.html">yac_cinit</a><br />
-	<a href="html/files.html">yac_cdef_grid</a><br />
+	<a href="html/files.html">yac_cdef_subdomain</a><br />
 	<a href="html/files.html">yac_cdef_points</a><br />
 	<a href="html/files.html">yac_cdef_elements</a><br />
 	<a href="html/files.html">yac_cdef_mask</a><br />
@@ -92,6 +92,7 @@ the <em>cfortran.h</em> or, as an option, via the ISO-C standard.</p>
 	<br />
    <dd>
 	<a href="html/files.html">yac_finit</a><br />
+	<a href="html/files.html">yac_cfef_subdomain</a><br />
 	<a href="html/files.html">yac_fdef_points</a><br />
 	<a href="html/files.html">yac_fdef_elements</a><br />
 	<a href="html/files.html">yac_fdef_mask</a><br />
@@ -112,7 +113,7 @@ interface in the application code.
 
 <dl>
 	<dt>grid</dt>
-	<dd>an abstract entity under which all relevant information of one grd is collected.</dd>
+	<dd>an abstract entity under which all relevant information of one subdomain is collected.</dd>
 </dl>
 
 <dl>
@@ -123,7 +124,7 @@ interface in the application code.
 <dl>
 	<dt>subdomain</dt>
 	<dd>a domain may consist of a number of subdomains. Each subdomain is described
-	    with a call to def_grid, follwowed by def_elements and def_points.</dd>
+	    with a call to def_subdomain, follwowed by def_elements and def_points.</dd>
 </dl>
 
 <dt><dl>
@@ -143,7 +144,7 @@ interface in the application code.
 
 <hr align="center" noshade="noshade" />
 <!-- hhmts start -->
-Last modified: Fri Sep 23 15:26:30 CEST 2011
+Last modified: Wed Sep 28 15:22:17 CEST 2011
 <!-- hhmts end -->
 </body>
 </html>
