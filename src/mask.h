@@ -38,8 +38,8 @@ struct mask {
 
    enum location location;
 
-   unsigned * mask;    // array that contains entry for each data point on the grid
-                       // (!= 0 => points is masked)
+   unsigned const * mask; // array that contains entry for each data point on
+                          // the grid (!= 0 => points is masked)
 
    enum mask_type type;
 
@@ -49,7 +49,7 @@ struct mask {
 // different versions for initialising a mask
 
 void init_mask (struct mask * mask, enum mask_type type,
-                enum location location, unsigned * points);
+                enum location location, unsigned const * points);
       // initialises mask data structur
       // points contains an entry for every point o the grid
       // points[n] != 0 => point n is masked

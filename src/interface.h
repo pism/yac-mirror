@@ -216,7 +216,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 */
 
      void yac_cdef_cell_mask ( int const nbr_cells,
-                               int * const cell_mask,
+                               int const * cell_mask,
                                int * mask_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
@@ -233,7 +233,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 */
 
      void yac_cdef_point_mask ( int const nbr_points,
-                                int * const point_mask,
+                                int const * point_mask,
                                 int * mask_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING

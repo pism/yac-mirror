@@ -218,7 +218,7 @@ void apply_mask(struct mask mask, enum mask_handling handling, struct points src
 }
 
 void init_mask (struct mask * mask, enum mask_type type,
-                        enum location location, unsigned * points) {
+                        enum location location, unsigned const * points) {
 
    mask->location = location;
    mask->type = type;
