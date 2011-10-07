@@ -11,6 +11,19 @@
 #include "interface.h"
 #include "utils.h"
 
+
+struct pre_subdomain {
+
+   char * name;
+   struct grid * grid;
+};
+
+union subdomain_union {
+
+   struct pre_subdomain pre;
+   struct subdomain final;
+};
+
      void yac_cinit () {
        yac_init();
        return;
@@ -116,32 +129,24 @@
 /* -------------------------------------------------------------------------------- */
 
      void yac_cdef_subdomain ( int const comp_id,
-                               char const * grid_name,
+                               char const * subdomain_name,
                                int * subdomain_id ) {
 
-       unsigned name_length;
-       struct subdomain * subdomain;
+       union subdomain_union * subdomain;
 
-       // allocate memory for one subdomain
+       subdomain = malloc(1 * sizeof(*subdomain));
 
-       subdomain = malloc(1 * sizeof (*subdomain));
-
-       // save grid name and global grid ID
-
-       subdomain->grid = malloc(1 * sizeof (subdomain->grid[0]));
-
-       subdomain->grid->global_grid_id = hash(grid_name);
-       name_length = strlen(grid_name);
-       subdomain->grid->name = malloc ((name_length + 1) * sizeof(subdomain->grid->name[0]));
-       strcpy (subdomain->grid->name, grid_name);
+       subdomain->pre.name = malloc((strlen(subdomain_name) + 1) * sizeof(*(subdomain->pre.name)));
+       strcpy(subdomain->pre.name, subdomain_name);
+       subdomain->pre.grid = malloc(1 * sizeof(*(subdomain->pre.grid)));
 
        // initialise the rest of the grid structure
 
-       init_undef_grid(subdomain->grid);
+       init_undef_grid(subdomain->pre.grid);
 
        // add component - grid link
 
-       add_grid_to_component(unique_id_to_pointer(comp_id), subdomain->grid);
+       add_grid_to_component(unique_id_to_pointer(comp_id), subdomain->pre.grid);
        *subdomain_id = pointer_to_unique_id(subdomain);
 
        return;
@@ -151,36 +156,50 @@
 
      void yac_cconnect_grids ( int const nbr_subdomain_ids, int const *subdomain_ids ) {
 
+       if (nbr_subdomain_ids <= 0) {
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
+       }
        int global_grid_id;
        int i;
        int j;
 
-       struct domain domain;
+       union subdomain_union * curr_subdomain;
+       struct subdomain ** subdomains;
 
-       struct subdomain * subdomain;
-       struct subdomain * subdomains[nbr_subdomain_ids];
-       struct communicator comm;
+       subdomains = malloc(nbr_subdomain_ids * sizeof(*subdomains));
 
-       subdomain = unique_id_to_pointer(subdomain_ids[0]);
-       global_grid_id = subdomain->grid->global_grid_id;
+       curr_subdomain = unique_id_to_pointer(subdomain_ids[0]);
+
+       char * domain_name;
+
+       domain_name = curr_subdomain->pre.name;
+
+       subdomains[0] = (struct subdomain*)curr_subdomain;
+
+       // TODO: We will need to create a real domain communicator which only contains
+       // the processes that have a part of this domain.
+       struct communicator * domain_comm;
+
+       domain_comm = malloc(1 * sizeof(*domain_comm));
 
        for ( i = 1; i < nbr_subdomain_ids; i++ ) {
-         subdomain = subdomain+i;
-         subdomain = unique_id_to_pointer(subdomain_ids[i]);
-         if ( subdomain->grid->global_grid_id != global_grid_id ) {
-           printf ("global grid IDs do not match!\n");
+
+         curr_subdomain = unique_id_to_pointer(subdomain_ids[i]);
+         subdomains[i] = (struct subdomain*)curr_subdomain;
+
+         if (strcmp(domain_name, curr_subdomain->pre.name)) {
+            printf ("global grid IDs do not match!\n");
          }
-       }
 
-       // routines to connect the grids
+         free(curr_subdomain->pre.name);
 
-       subdomain = subdomain - nbr_subdomain_ids;
+         // TODO: We need to get the global_*_ids and *_is_on_rank arrays before the
+         // call to this routine and store them in pre_subdomain in order to have them
+         // available for the call do init_subdomain
 
-       for ( i = 0; i < nbr_subdomain_ids; i++ ) {
-
-         subdomain = unique_id_to_pointer(subdomain_ids[0]);
-
-         init_subdomain_unstruct( &subdomain[i], subdomain->grid, comm,
+         init_subdomain_unstruct( (struct subdomain*)curr_subdomain,
+                                  curr_subdomain->pre.grid, *domain_comm,
                                   NULL, /* global_corner_ids */
                                   NULL, /* corner_is_on_rank */
                                   NULL, /* global_cell_ids   */
@@ -188,13 +207,26 @@
                                   NULL, /* global_edge_ids   */
                                   NULL  /* edge_is_on_rank   */
                                   );
-
-         subdomains[i] = subdomain+i;
-
        }
 
-       init_domain(&domain, &comm, subdomains, nbr_subdomain_ids, subdomain[0].grid->name );
-       enddef_domain(&domain);
+       // routines to connect the grids
+
+       struct domain * domain;
+
+       domain = malloc(1 * sizeof(*domain));
+
+       init_domain(domain, domain_comm, subdomains, nbr_subdomain_ids, domain_name );
+
+       // TODO: this call should be moved to a dedicated enddef routine for the
+       // initialisation process
+       enddef_domain(domain);
+
+       free(domain_name);
+
+       unsigned domain_id;
+
+       // TODO: this id should be returned to the user
+       domain_id = pointer_to_unique_id(domain);
 
        return;
      }
@@ -293,7 +325,7 @@
 
        struct dep_list cell_to_vertex;
 
-       struct subdomain * subdomain;
+       struct pre_subdomain * subdomain;
 
        subdomain = unique_id_to_pointer(subdomain_id);
 
@@ -348,7 +380,7 @@
                                     double *x_vertices,
                                     double *y_vertices ) {
 
-       struct subdomain * subdomain;
+       struct pre_subdomain * subdomain;
 
        subdomain = unique_id_to_pointer(subdomain_id);
 
@@ -434,11 +466,11 @@
 
        subdomain = unique_id_to_pointer(subdomain_id);
 
-       subdomain->grid->glob_index_rank = malloc ( nbr_entries * sizeof(subdomain->grid->glob_index_rank[0]) );
+       // subdomain->grid->glob_index_rank = malloc ( nbr_entries * sizeof(subdomain->grid->glob_index_rank[0]) );
 
-       memcpy ( subdomain->grid->glob_index_rank,
-                process_location,
-                nbr_entries * sizeof(subdomain->grid->glob_index_rank[0]) );
+       // memcpy ( subdomain->grid->glob_index_rank,
+                // process_location,
+                // nbr_entries * sizeof(subdomain->grid->glob_index_rank[0]) );
 
        return;
      }
@@ -446,18 +478,18 @@
 /* -------------------------------------------------------------------------------- */
 
      void yac_cdef_field ( char const * name,
-                           int const subdomain_id,
+                           int const domain_id,
                            int const * point_ids,
                            int const * mask_ids,
                            int * field_id ) {
 
        int nbr_blocks;
 
-       struct subdomain * subdomain;
+       struct domain * domain;
 
        struct coupling_field * cpl_field;
 
-       subdomain = unique_id_to_pointer(subdomain_id);
+       domain = unique_id_to_pointer(domain_id);
 
        // allocate memory for one coupling field
 
@@ -469,7 +501,7 @@
 
        strcpy(cpl_field->name,name);
 
-       nbr_blocks = subdomain->grid->nbr_blocks;
+       nbr_blocks = get_num_subdomains(domain);
 
        cpl_field->point_ids = malloc ( nbr_blocks * sizeof(cpl_field->point_ids[0]) );
 

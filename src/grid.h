@@ -53,22 +53,12 @@ enum status_type {
 // general grid struct
 struct grid {
 
-   int global_grid_id;
-   char * name;
-
    // general grid data
    struct dep_list cell_to_neigh;
    enum grid_type type;
    enum status_type status;
 
    double * cell_corners_x, * cell_corners_y;
-
-   int nbr_blocks;
-
-   // connectivity
-   int nbr_indices;
-   int * glob_index_rank;
-   int * grid_glob_index;
 
    // grid data depending on grid type
    union {

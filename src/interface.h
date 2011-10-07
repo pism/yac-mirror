@@ -92,7 +92,7 @@
 */
 
      void yac_cdef_subdomain ( int const comp_id,
-                               const char * grid_name,
+                               const char * subdomain_name,
                                int * subdomain_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
@@ -296,7 +296,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 */
 
        void yac_cdef_field ( char const * field_name,
-                             int const subdomain_id,
+                             int const domain_id,
                              int const * point_ids,
                              int const * mask_ids,
                              int * const field_id );
