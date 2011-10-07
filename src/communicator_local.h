@@ -22,5 +22,7 @@ void comm_recv_local(void * recv_buffer, unsigned * count,
                      unsigned tag, struct communicator * comm);
 void comm_wait_local(struct communicator * comm, unsigned tag);
 void comm_cancel_recv_local(struct communicator * comm, unsigned tag);
+void comm_abort_local(struct communicator comm);
 void free_communicator_local(struct communicator * comm);
+void comm_finalize_local();
 #endif // COMMUNICATOR_LOCAL_H

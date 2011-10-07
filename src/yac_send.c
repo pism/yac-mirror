@@ -1,5 +1,5 @@
-#define DEBUG
-#define VERBOSE_COMM
+//#define DEBUG
+//#define VERBOSE_COMM
 
 /* ---------------------------------------------------------------------
    Copyright 2006-2010, NEC Europe Ltd., London, UK.

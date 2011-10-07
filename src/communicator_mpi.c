@@ -1,0 +1,446 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "communicator.h"
+#include "communicator_mpi.h"
+#include "yacpar.h"
+
+#ifdef __with_MPI
+
+struct mpi_communicator_message {
+
+   unsigned message_is_free;
+
+   func_recv_callback recv_callback;
+   func_recv_callback_cancel recv_callback_cancel;
+   void * user_data;
+
+   struct comm_message message;
+};
+
+struct mpi_communicator {
+
+   unsigned rank;
+   unsigned size;
+
+   MPI_Comm comm;
+
+   MPI_Request * requests;
+   unsigned requests_size;
+   struct mpi_communicator_message * mpi_messages; // same size as requests
+};
+
+//taken from http://beige.ucs.indiana.edu/I590/node85.html
+static void mpi_err_handler(int error_code, MPI_Comm comm) {
+
+   if (error_code != MPI_SUCCESS) {
+
+      unsigned rank;
+
+      MPI_Comm_rank(comm, &rank);
+
+      char error_string[1024];
+      int length_of_error_string, error_class;
+
+      MPI_Error_class(error_code, &error_class);
+      MPI_Error_string(error_class, error_string, &length_of_error_string);
+      fprintf(stderr, "%3d: %s\n", rank, error_string);
+      MPI_Error_string(error_code, error_string, &length_of_error_string);
+      fprintf(stderr, "%3d: %s\n", rank, error_string);
+      MPI_Abort(comm, error_code);
+   }
+}
+
+void init_mpi_env() {
+
+   unsigned is_initialized;
+
+   mpi_err_handler(MPI_Initialized(&is_initialized), MPI_COMM_WORLD);
+
+   if (!is_initialized) {
+
+      mpi_err_handler(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
+   }
+}
+
+void init_mpi_comm_(struct communicator * comm, MPI_Comm mpi_comm) {
+
+   comm->type = MPI;
+   struct mpi_communicator * mpi_comm_data;
+   mpi_comm_data = malloc(1 * sizeof(*mpi_comm_data));
+   comm->derived_type_data = mpi_comm_data;
+
+   mpi_comm_data->comm = mpi_comm;
+   mpi_comm_data->requests = NULL;
+   mpi_comm_data->requests_size = 0;
+   mpi_comm_data->mpi_messages = NULL;
+   mpi_err_handler(MPI_Comm_rank(mpi_comm, &(mpi_comm_data->rank)), mpi_comm);
+   mpi_err_handler(MPI_Comm_size(mpi_comm, &(mpi_comm_data->size)), mpi_comm);
+}
+
+void init_mpi_comm(struct communicator * comm) {
+
+   init_mpi_env();
+
+   MPI_Comm comm_world_copy;
+
+   mpi_err_handler(MPI_Comm_dup(MPI_COMM_WORLD, &comm_world_copy),
+                   MPI_COMM_WORLD);
+
+   init_mpi_comm_(comm, comm_world_copy);
+}
+
+void free_mpi_message(struct mpi_communicator * comm, unsigned request_idx) {
+
+   free(comm->mpi_messages[request_idx].message.buffer);
+   comm->mpi_messages[request_idx].message_is_free = 1 == 1;
+}
+
+void deliver_callback_message(struct communicator * comm, unsigned request_idx) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   if (mpi_comm->mpi_messages[request_idx].recv_callback != NULL)
+      mpi_comm->mpi_messages[request_idx].recv_callback(comm,
+         mpi_comm->mpi_messages[request_idx].message,
+         mpi_comm->mpi_messages[request_idx].user_data);
+
+   free_mpi_message(mpi_comm, request_idx);
+}
+
+void recv_callback_message(struct communicator * comm, unsigned request_idx) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   MPI_Status status;
+
+   mpi_err_handler(MPI_Wait(mpi_comm->requests+request_idx, &status), mpi_comm->comm);
+}
+
+void check_open_requests(struct communicator * comm) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   if (mpi_comm->requests == NULL)
+      return;
+
+   int flag, index;
+   MPI_Status status;
+
+   mpi_err_handler(MPI_Testany(mpi_comm->requests_size, mpi_comm->requests, &index, &flag,
+                               MPI_STATUS_IGNORE), mpi_comm->comm);
+
+   if (flag && index != MPI_UNDEFINED) {
+
+      recv_callback_message(comm, index);
+      deliver_callback_message(comm, index);
+   }
+}
+
+void waitany_open_requests(struct communicator * comm) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   if (mpi_comm->requests == NULL)
+      return;
+
+   int flag, index;
+   MPI_Status status;
+
+   mpi_err_handler(MPI_Waitany(mpi_comm->requests_size, mpi_comm->requests, &index, 
+                               MPI_STATUS_IGNORE), mpi_comm->comm);
+
+   deliver_callback_message(comm, index);
+}
+
+unsigned get_comm_size_mpi(struct communicator const comm) {
+
+   return ((struct mpi_communicator*)(comm.derived_type_data))->size;
+}
+
+unsigned get_comm_rank_mpi(struct communicator const comm) {
+
+   return ((struct mpi_communicator*)(comm.derived_type_data))->rank;
+}
+
+MPI_Datatype get_mpi_datatype(enum comm_data_type type) {
+
+   switch (type) {
+
+      case(COMM_DBLE):
+         return MPI_DOUBLE;
+      case(COMM_UINT):
+         return MPI_INTEGER;
+      default:
+         return NULL;
+   };
+}
+
+unsigned get_data_type_size(enum comm_data_type type) {
+
+   switch (type) {
+
+      case(COMM_DBLE):
+         return sizeof(double);
+      case(COMM_UINT):
+         return sizeof(unsigned);
+      default:
+         return -1;
+   };
+}
+
+unsigned get_free_message_handle(struct mpi_communicator * comm) {
+
+   unsigned i;
+
+   for (i = 0; i < comm->requests_size; ++i) {
+
+      if (comm->mpi_messages[i].message_is_free) break;
+   }
+
+   if (i == comm->requests_size) {
+
+      comm->requests_size += 128;
+
+      comm->requests = realloc(comm->requests, comm->requests_size * sizeof(*(comm->requests)));
+      comm->mpi_messages = realloc(comm->mpi_messages, comm->requests_size * sizeof(*(comm->mpi_messages)));
+
+      unsigned j;
+
+      for (j = i; j < comm->requests_size; ++j) {
+         comm->requests[j] = MPI_REQUEST_NULL;
+         comm->mpi_messages[j].message_is_free = 1 == 1;
+      }
+   }
+
+   comm->mpi_messages[i].message_is_free = 1 == 0;
+
+   return i;
+}
+
+void comm_bsend_mpi(void const * send_buffer, unsigned count,
+                    enum comm_data_type data_type, unsigned dest,
+                    unsigned tag, struct communicator * comm) {
+
+   yac_bsend((void*)send_buffer, count, get_mpi_datatype(data_type), dest, tag,
+             ((struct mpi_communicator*)(comm->derived_type_data))->comm);
+
+   check_open_requests(comm);
+}
+
+void comm_recv_callback_mpi(unsigned count, enum comm_data_type data_type,
+                            unsigned source, unsigned tag,
+                            struct communicator * comm, void * user_data,
+                            func_recv_callback recv_callback,
+                            func_recv_callback_cancel recv_callback_cancel) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   unsigned request_idx;
+
+   // get free request handle
+   request_idx = get_free_message_handle(mpi_comm);
+
+   void * buffer;
+
+   // allocate memory for message
+   buffer = malloc(count * get_data_type_size(data_type));
+
+   // set up irecv
+   mpi_err_handler(MPI_Irecv(buffer, count, get_mpi_datatype(data_type), source,
+                             tag, mpi_comm->comm,
+                             mpi_comm->requests+request_idx), mpi_comm->comm);
+
+   mpi_comm->mpi_messages[request_idx].message_is_free = 1 == 0;
+   mpi_comm->mpi_messages[request_idx].recv_callback = recv_callback;
+   mpi_comm->mpi_messages[request_idx].recv_callback_cancel = recv_callback_cancel;
+   mpi_comm->mpi_messages[request_idx].user_data = user_data;
+
+   mpi_comm->mpi_messages[request_idx].message.buffer = buffer;
+   mpi_comm->mpi_messages[request_idx].message.type = data_type;
+   mpi_comm->mpi_messages[request_idx].message.count = count;
+   mpi_comm->mpi_messages[request_idx].message.tag = tag;
+   mpi_comm->mpi_messages[request_idx].message.dst_rank = mpi_comm->rank;
+   mpi_comm->mpi_messages[request_idx].message.src_rank = source;
+
+   check_open_requests(comm);
+}
+
+void comm_recv_mpi(void * recv_buffer, unsigned * count,
+                   enum comm_data_type data_type, unsigned source,
+                   unsigned tag, struct communicator * comm) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   MPI_Status status;
+
+   mpi_err_handler(MPI_Recv(recv_buffer, *count, get_mpi_datatype(data_type),
+                            source, tag, mpi_comm->comm, &status),
+                   mpi_comm->comm);
+
+   mpi_err_handler(MPI_Get_count(&status, get_mpi_datatype(data_type), count),
+                   mpi_comm->comm);
+
+   check_open_requests(comm);
+}
+
+void comm_wait_mpi(struct communicator * comm, unsigned tag) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   // TODO: this does not yet include the requests of bsends; only recv_callback
+
+   unsigned i;
+
+   for (i = 0; i < mpi_comm->requests_size;) {
+
+      if (!mpi_comm->mpi_messages[i].message_is_free &&
+          mpi_comm->mpi_messages[i].message.tag == tag) {
+
+         waitany_open_requests(comm);
+      } else {
+         ++i;
+      }
+   }
+
+   check_open_requests(comm);
+}
+
+void cancel_recv_callback_message(struct communicator * comm, unsigned request_idx) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   mpi_err_handler(MPI_Cancel(mpi_comm->requests+request_idx), mpi_comm->comm);
+   mpi_err_handler(MPI_Request_free(mpi_comm->requests+request_idx), mpi_comm->comm);
+
+   if (mpi_comm->mpi_messages[request_idx].recv_callback_cancel != NULL)
+      mpi_comm->mpi_messages[request_idx].recv_callback_cancel(comm,
+         mpi_comm->mpi_messages[request_idx].user_data);
+
+   free_mpi_message(mpi_comm, request_idx);
+
+   check_open_requests(comm);
+}
+
+void comm_cancel_recv_mpi(struct communicator * comm, unsigned tag) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   unsigned i;
+
+   for (i = 0; i < mpi_comm->requests_size; ++i) {
+
+      if (!mpi_comm->mpi_messages[i].message_is_free &&
+          mpi_comm->mpi_messages[i].message.tag == tag) {
+
+         cancel_recv_callback_message(comm, i);
+      }
+   }
+
+   check_open_requests(comm);
+}
+
+void comm_split_mpi(struct communicator comm, int color, int key,
+                    struct communicator * new_comm) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm.derived_type_data;
+
+   MPI_Comm new_mpi_comm;
+
+   MPI_Comm_split(mpi_comm->comm, color, key, &new_mpi_comm);
+
+   init_mpi_comm_(new_comm, new_mpi_comm);
+}
+
+void comm_abort_mpi(struct communicator comm) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm.derived_type_data;
+
+   MPI_Abort(mpi_comm->comm, EXIT_FAILURE);
+}
+
+void free_communicator_mpi(struct communicator * comm) {
+
+   check_open_requests(comm);
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   unsigned i;
+
+   for (i = 0; i < mpi_comm->requests_size; ++i) {
+
+      if (!mpi_comm->mpi_messages[i].message_is_free) {
+
+         mpi_err_handler(MPI_Cancel(mpi_comm->requests+i), mpi_comm->comm);
+
+         cancel_recv_callback_message(comm, i);
+      }
+   }
+}
+
+void comm_finalize_mpi() {
+
+   mpi_err_handler(MPI_Finalize(), MPI_COMM_WORLD);
+}
+
+#else
+
+void init_mpi_comm(struct communicator * comm) {
+   exit(EXIT_FAILURE);}
+unsigned get_comm_size_mpi(struct communicator const comm) {
+   exit(EXIT_FAILURE);}
+unsigned get_comm_rank_mpi(struct communicator const comm) {
+   exit(EXIT_FAILURE);}
+void comm_bsend_mpi(void const * send_buffer, unsigned count,
+                    enum comm_data_type data_type, unsigned dest,
+                    unsigned tag, struct communicator * comm) {
+   exit(EXIT_FAILURE);}
+void comm_recv_callback_mpi(unsigned count, enum comm_data_type data_type,
+                            unsigned source, unsigned tag,
+                            struct communicator * comm, void * user_data,
+                            func_recv_callback recv_callback,
+                            func_recv_callback_cancel recv_callback_cancel) {
+   exit(EXIT_FAILURE);}
+void comm_recv_mpi(void * recv_buffer, unsigned * count,
+                   enum comm_data_type data_type, unsigned source,
+                   unsigned tag, struct communicator * comm) {
+   exit(EXIT_FAILURE);}
+void comm_wait_mpi(struct communicator * comm, unsigned tag) {
+   exit(EXIT_FAILURE);}
+void comm_cancel_recv_mpi(struct communicator * comm, unsigned tag) {
+   exit(EXIT_FAILURE);}
+void comm_split_mpi(struct communicator comm, int color, int key,
+                    struct communicator * new_comm) {
+   exit(EXIT_FAILURE);}
+void comm_abort_mpi(struct communicator comm) {
+   exit(EXIT_FAILURE);}
+void free_communicator_mpi(struct communicator * comm) {
+   exit(EXIT_FAILURE);}
+void comm_finalize_mpi() {
+   exit(EXIT_FAILURE);}
+
+#endif

@@ -433,6 +433,11 @@ void comm_cancel_recv_local(struct communicator * comm, unsigned tag) {
    }
 }
 
+void comm_abort_local(struct communicator comm) {
+
+   exit(EXIT_FAILURE);
+}
+
 void free_communicator_local(struct communicator * comm) {
 
    struct local_comm_message *curr_msg, *next_msg;
@@ -463,6 +468,13 @@ void free_communicator_local(struct communicator * comm) {
    }
 
    free(comm->derived_type_data);
+
+   free(local_comms);
+   local_comms = NULL;
+   num_local_comms = 0;
+}
+
+void comm_finalize_local() {
 
    free(local_comms);
    local_comms = NULL;
