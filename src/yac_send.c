@@ -137,7 +137,7 @@ int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
    len_bytes = lenbuf * length_of_type;
 
 #ifdef VERBOSE_COMM
-#define VERBOSE_COMM
+
    fprintf (stdout, "-> %d; tag %d comm %d lenbuf %d %lld\n", 
 	    dest, tag, (int) comm, lenbuf, len_bytes);
    fflush (stdout);

@@ -51,7 +51,8 @@ libyac_a_SOURCES = 							\
 	yac_init.c							\
 	yac_exchange.c							\
 	yac_finalize.c							\
-	yac_search.c
+	yac_search.c							\
+	yac_send.c
 
 AM_FCFLAGS =
 
