@@ -52,22 +52,44 @@ int main()
 #endif
 
 #ifdef __with_MPI
-  if ( rank == 0 ) {
+  if (npes == 2) {
+     if ( rank == 0 ) {
+       for (j=0; j<nMessages; j++ ) {
+         for (i=0; i<num; i++)
+            send_buffer[i] = j * 1000 + i;
+
+         ierror = yac_bsend ( send_buffer, 256, MPI_DOUBLE_PRECISION, 1, j, MPI_COMM_WORLD );
+         if (ierror != MPI_SUCCESS) PUT_ERR("error in yac_bsend")
+       }
+     } else if ( rank == 1 ) {
+       for (j=0; j<nMessages; j++ ) {
+         ierror = MPI_Recv ( recv_buffer, 256, MPI_DOUBLE_PRECISION, 0, j, MPI_COMM_WORLD, &lstatus);
+         if (ierror != MPI_SUCCESS) PUT_ERR("error in MPI_Recv")
+
+         for (i=0; i<num; i++) {
+            if (recv_buffer[i] != send_buffer[i])
+               PUT_ERR("error in recv_buffer")
+#ifdef VERBOSE
+            printf ("%i, %i, %f \n", rank, i, recv_buffer[i]);
+#endif
+         }
+       }
+     }
+  } else if (npes == 1) {
     for (j=0; j<nMessages; j++ ) {
-      for (i=0; i<num; i++) {
-	send_buffer[i] = j * 1000 + i;
-      }
-      ierror = yac_bsend ( send_buffer, 256, MPI_DOUBLE_PRECISION, 1, j, MPI_COMM_WORLD );
+      for (i=0; i<num; i++)
+         send_buffer[i] = j * 1000 + i;
+
+      ierror = yac_bsend ( send_buffer, 256, MPI_DOUBLE_PRECISION, 0, j, MPI_COMM_WORLD );
       if (ierror != MPI_SUCCESS) PUT_ERR("error in yac_bsend")
     }
-  }
-  else if ( rank == 1 ) {
+
     for (j=0; j<nMessages; j++ ) {
       ierror = MPI_Recv ( recv_buffer, 256, MPI_DOUBLE_PRECISION, 0, j, MPI_COMM_WORLD, &lstatus);
       if (ierror != MPI_SUCCESS) PUT_ERR("error in MPI_Recv")
 
       for (i=0; i<num; i++) {
-         if (recv_buffer[i] != send_buffer[i])
+         if (recv_buffer[i] != j * 1000 + i)
             PUT_ERR("error in recv_buffer")
 #ifdef VERBOSE
          printf ("%i, %i, %f \n", rank, i, recv_buffer[i]);
