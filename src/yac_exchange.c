@@ -1,5 +1,10 @@
+#undef __with_MPI // does not compile
+
 #include <stdlib.h>
 #include <stdio.h>
+#ifdef __with_MPI
+#include <mpi.h>
+#endif
 #include "exchange.h"
 #include "fields.h"
 #include "event.h"
@@ -47,8 +52,8 @@ MPI_Status wstatus;
 int msgtag;
 int idx;
 
-int msg_len = 3;
-int msg_to_tgt[msg_len];
+int const msg_len = 3;
+int msg_to_tgt[3];
 int * msg_fm_src;
 #endif
 
