@@ -6,11 +6,11 @@ program test_init_finalize
   use mpi
 #endif
   use utest
-  use mo_finterface, only : yac_finit, yac_ffinalize
+  use mo_finterface, only : yac_finit, yac_ffinalize, YAC_MAX_CHARLEN
 
   implicit none
 
-  character(len=132) :: comp_name
+  character(len=YAC_MAX_CHARLEN) :: comp_name
   integer  :: comp_id
   integer  :: ierror
   integer  :: npes, mype, local_communicator
@@ -21,7 +21,7 @@ program test_init_finalize
   call yac_finit ( )
 
   comp_name = 'testcomp'
-  call yac_fdef_comp ( TRIM(comp_name), comp_id )
+  call yac_fdef_comp ( comp_name, comp_id )
 
   call yac_fget_localcomm ( local_communicator, comp_id )
 

@@ -4,7 +4,7 @@ program test_def_points
 
   use utest
   use mo_finterface, only : yac_fdef_comp, yac_fdef_subdomain, yac_fdef_elements, &
-                            yac_fdef_points
+                            yac_fdef_points, YAC_MAX_CHARLEN
 
   implicit none
 
@@ -36,15 +36,20 @@ program test_def_points
   double precision :: y_points(nbr_points)
 #endif
 
+  character(len=YAC_MAX_CHARLEN) :: comp_name
+  character(len=YAC_MAX_CHARLEN) :: grid_name
+
   integer  :: i, j
   logical  :: result
 
+  comp_name = "dummy comp"
   ! set up dummy component
-  call yac_fdef_comp ( "dummy comp", comp_id )
+  call yac_fdef_comp (comp_name , comp_id )
 
+  grid_name = "dummy grid"
   ! set up dummy subdomain
   call yac_fdef_subdomain ( comp_id,       &
-                       "dummy grid",  &
+                       grid_name,  &
                        subdomain_id )
 
   ! add dummy element data

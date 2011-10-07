@@ -3,7 +3,7 @@
 program test_def_subdomain
 
   use utest
-  use mo_finterface, only : yac_fdef_comp, yac_fdef_subdomain
+  use mo_finterface, only : yac_fdef_comp, yac_fdef_subdomain, YAC_MAX_CHARLEN
 
   implicit none
 
@@ -12,8 +12,8 @@ program test_def_subdomain
 
   integer, parameter :: ndim = 3
 
-  character(len=12) :: comp_name
-  character(len=12) :: grid_name
+  character(len=YAC_MAX_CHARLEN) :: comp_name
+  character(len=YAC_MAX_CHARLEN) :: grid_name
 
   logical  :: result
 

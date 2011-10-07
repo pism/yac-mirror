@@ -3,7 +3,8 @@
 program test_def_elements
 
   use utest
-  use mo_finterface, only : yac_fdef_comp, yac_fdef_subdomain, yac_fdef_elements
+  use mo_finterface, only : yac_fdef_comp, yac_fdef_subdomain, &
+                            yac_fdef_elements, YAC_MAX_CHARLEN
 
   implicit none
 
@@ -13,7 +14,7 @@ program test_def_elements
   integer :: subdomain_id
   integer :: comp_id
 
-  character(len=12)  :: test_name
+  character(len=YAC_MAX_CHARLEN)  :: test_name
 
 #ifdef __use_REAL
   real :: x_vertices(nbr_vertices)

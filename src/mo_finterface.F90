@@ -130,8 +130,10 @@ module mo_finterface
 
      subroutine yac_fdef_comp ( comp_name, comp_id )
 
-       character(len=*), intent(in) :: comp_name !< [IN]   comp name
-       integer, intent(out)         :: comp_id   !< [OUT]  component identifier
+       import :: YAC_MAX_CHARLEN
+
+       character(len=YAC_MAX_CHARLEN), intent(in) :: comp_name !< [IN]   comp name
+       integer, intent(out)                       :: comp_id   !< [OUT]  component identifier
 
      end subroutine yac_fdef_comp
 
@@ -150,8 +152,8 @@ module mo_finterface
      subroutine yac_cdef_comp ( comp_name, comp_id ) bind( c )
        use, intrinsic :: iso_c_binding
 
-       character ( kind=c_char ), dimension(*) :: comp_name
-       integer   ( kind=c_int )                :: comp_id
+       character ( kind=c_char), dimension(*) :: comp_name
+       integer   ( kind=c_int )               :: comp_id
 
      end subroutine yac_cdef_comp
 
@@ -171,9 +173,11 @@ module mo_finterface
        &                             grid_name,  &
        &                             subdomain_id )
 
-       integer, intent(in)            :: comp_id      !< [IN]  component identifier
-       character(len=*), intent(in)   :: grid_name    !< [IN]  grid name
-       integer, intent(out)           :: subdomain_id !< [OUT] subdomain ID
+       import :: YAC_MAX_CHARLEN
+
+       integer, intent(in)                        :: comp_id      !< [IN]  component identifier
+       character(len=YAC_MAX_CHARLEN), intent(in) :: grid_name    !< [IN]  grid name
+       integer, intent(out)                       :: subdomain_id !< [OUT] subdomain ID
 
      end subroutine yac_fdef_subdomain
 
@@ -845,7 +849,7 @@ module mo_finterface
        integer, intent (in)  :: field_id                       !< [IN] field identifier
        integer, intent (in)  :: nbr_hor_points                 !< [IN] number of horizontal points
        integer, intent (in)  :: nbr_bundles                    !< [IN] number of vertical level or bundles
-       real, intent (in)     :: recv_field(nbr_hor_points,nbr_bundles)
+       real, intent (out)    :: recv_field(nbr_hor_points,nbr_bundles)
                                                                !< [OUT] returned field
        integer, intent (out) :: info                           !< [OUT] returned info
        integer, intent (out) :: ierror                         !< [OUT] returned error handler
@@ -862,7 +866,7 @@ module mo_finterface
        integer, intent (in)  :: field_id                       !< [IN] field identifier
        integer, intent (in)  :: nbr_hor_points                 !< [IN] number of horizontal points
        integer, intent (in)  :: nbr_bundles                    !< [IN] number of vertical level or bundles
-       double precision, intent (in) :: recv_field(nbr_hor_points,nbr_bundles)
+       double precision, intent (out) :: recv_field(nbr_hor_points,nbr_bundles)
                                                                !< [OUT] returned field
        integer, intent (out) :: info                           !< [OUT] returned info
        integer, intent (out) :: ierror                         !< [OUT] returned error handler

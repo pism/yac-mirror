@@ -605,7 +605,7 @@ subroutine yac_fget_r8 ( field_id,         &
   integer, intent (in)          :: field_id         !< [IN] field identifier
   integer, intent (in)          :: nbr_hor_points   !< [IN] number of horizontal points
   integer, intent (in)          :: nbr_bundles      !< [IN] number of vertical level or bundles
-  double precision, intent (in) :: recv_field(nbr_hor_points,nbr_bundles)
+  double precision, intent (out):: recv_field(nbr_hor_points,nbr_bundles)
                                                     !< [OUT] returned field
   integer, intent (out)         :: info             !< [OUT] returned info
   integer, intent (out)         :: ierror           !< [OUT] returned error
