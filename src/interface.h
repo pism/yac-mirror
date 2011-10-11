@@ -109,10 +109,12 @@
      \param subdomain_ids     - array of grid id from def_subdomain that have to be glued together
 */
 
-     void yac_connect_grids ( int const nbr_subdomain_ids, int const *subdomain_ids );
+     void yac_connect_subdomains ( int const nbr_subdomain_ids,
+                                   int const *subdomain_ids,
+                                   int * domain_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB2 ( yac_cconnect_grids, YAC_CCONNECT_GRIDS, yac_cconnect_grids, INT, INTV )
+FCALLSCSUB3 ( yac_cconnect_subdomains, YAC_CCONNECT_SUBDOMAINS, yac_cconnect_subdomains, INT, INTV, PINT )
 #endif
 
 

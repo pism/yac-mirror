@@ -154,7 +154,9 @@ union subdomain_union {
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cconnect_grids ( int const nbr_subdomain_ids, int const *subdomain_ids ) {
+     void yac_cconnect_subdomains ( int const nbr_subdomain_ids,
+                                    int const * subdomain_ids,
+                                    int * domain_id ) {
 
        if (nbr_subdomain_ids <= 0) {
          // TODO: requires proper error handling
@@ -219,14 +221,12 @@ union subdomain_union {
 
        // TODO: this call should be moved to a dedicated enddef routine for the
        // initialisation process
+
        enddef_domain(domain);
 
        free(domain_name);
 
-       unsigned domain_id;
-
-       // TODO: this id should be returned to the user
-       domain_id = pointer_to_unique_id(domain);
+       *domain_id = pointer_to_unique_id(domain);
 
        return;
      }
