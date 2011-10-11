@@ -44,13 +44,13 @@ program test_def_points
 
   comp_name = "dummy comp"
   ! set up dummy component
-  call yac_fdef_comp (comp_name , comp_id )
+  call yac_fdef_comp ( comp_name, comp_id )
 
   grid_name = "dummy grid"
   ! set up dummy subdomain
-  call yac_fdef_subdomain ( comp_id,       &
-                       grid_name,  &
-                       subdomain_id )
+  call yac_fdef_subdomain ( comp_id,    &
+                            grid_name,  &
+                            subdomain_id )
 
   ! add dummy element data
   nbr_vertices_per_cell(:) = 4
@@ -72,7 +72,6 @@ program test_def_points
                            x_vertices,            &
                            y_vertices,            &
                            cell_to_vertex )
-
 
   call start_test("def_points")
 

@@ -251,11 +251,11 @@ union subdomain_union {
        double * user_x_points;
        double * user_y_points;
 
-       user_x_points = malloc(point_array_size[0] * sizeof (user_x_points[0]));
-       user_y_points = malloc(point_array_size[1] * sizeof (user_y_points[0]));
+       user_x_points = malloc( nbr_points[0] * sizeof (user_x_points[0]));
+       user_y_points = malloc( nbr_points[1] * sizeof (user_y_points[0]));
 
-       memcpy(user_x_points, x_points, point_array_size[0] * sizeof(user_x_points[0]));
-       memcpy(user_y_points, y_points, point_array_size[1] * sizeof(user_y_points[0]));
+       memcpy(user_x_points, x_points, nbr_points[0] * sizeof(user_x_points[0]));
+       memcpy(user_y_points, y_points, nbr_points[1] * sizeof(user_y_points[0]));
 
        struct points * points;
 
@@ -288,11 +288,11 @@ union subdomain_union {
        double * user_x_points;
        double * user_y_points;
 
-       user_x_points = malloc(point_array_size[0] * sizeof (user_x_points[0]));
-       user_y_points = malloc(point_array_size[1] * sizeof (user_y_points[0]));
+       user_x_points = malloc( nbr_points * sizeof (user_x_points[0]));
+       user_y_points = malloc( nbr_points * sizeof (user_y_points[0]));
 
-       memcpy(user_x_points, x_points, point_array_size[0] * sizeof(user_x_points[0]));
-       memcpy(user_y_points, y_points, point_array_size[1] * sizeof(user_y_points[0]));
+       memcpy(user_x_points, x_points, nbr_points * sizeof(user_x_points[0]));
+       memcpy(user_y_points, y_points, nbr_points * sizeof(user_y_points[0]));
 
        struct points * points;
 
