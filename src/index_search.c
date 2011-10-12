@@ -1,3 +1,4 @@
+
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -5,10 +6,13 @@
 #include "coupham.h"
 #include "utils.h"
 #include "grid.h"
+#include "domain.h"
+#include "fields.h"
+#include "yacpar.h"
 
-void check_mpi_error(int err, int comm) {
+void check_mpi_error(int err, MPI_Comm comm) {
 
-   if (err != MPI_SUCCES) {
+   if (err != MPI_SUCCESS) {
 
       char err_string[MPI_MAX_ERROR_STRING];
       int err_string_len = MPI_MAX_ERROR_STRING;
@@ -16,27 +20,14 @@ void check_mpi_error(int err, int comm) {
 
       MPI_Error_string(err, err_string, &err_string_len);
 
-      if (MPI_Comm_rank(comm, &rank) == MPI_SUCCESS)
+      if ( MPI_Comm_rank(comm, &rank) == MPI_SUCCESS)
          printf (  "Error on rank %i %s \n", rank, err_string);
       else
          printf (  "Error on unknown rank %s \n", err_string);
    }
 }
 
-void index_search ( int source_comp_id, int source_grid_id ) {
-
-  struct target {
-    int source_rank;
-    int source_list_len;
-    int *source_list;
-    int offset;
-  };
-
-  struct source {
-    int target_rank;
-    int source_list_len;
-    int * source_list;
-  };
+void index_search ( int source_comp_id, int source_grid_id, int location ) {
 
   struct source * source_locs;
   struct target * target_locs;
@@ -44,6 +35,9 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
   struct component * comp;
   struct grid * grid;
+
+  int target_loc_size;
+  int source_loc_size;
 
   int l_debug     = 1;
   int debug_level = 2;
@@ -90,10 +84,14 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
   /* MPI stuff */
 
-  MPI_Status *rstatus;
-  MPI_Status *wstatus;
+  MPI_Status rstatus;
+  MPI_Status wstatus;
+
+  MPI_Comm comm;
+  MPI_Comm comm_active;       // TODO: Needs to be placed in some .h file and used during index_exchange
 
   static MPI_Request *lrequests = NULL;
+  static MPI_Request lrequest;
 
   int initag  = 1000;
   int msg_len = 3;
@@ -112,6 +110,8 @@ void index_search ( int source_comp_id, int source_grid_id ) {
      Assertion
      ------------------------------------------------------------------- */
 
+  comm = global_comm;
+
   if ( nbr_active_grids > 1 || nbr_active_comps > 1 ) {
     printf ("More than 1 grid and component per process not yet supported.\n");
     check_mpi_error(MPI_Abort ( comm, 1), comm);
@@ -128,7 +128,7 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
   if ( nbr_active_comps > 0 && nbr_active_grids > 0 ) color = 1;
 
-  check_mpi_error(MPI_Comm_split ( comm, color, key, comm_active ), comm);
+  check_mpi_error(MPI_Comm_split ( comm, color, key, &comm_active ), comm);
 
   grid = unique_id_to_pointer(source_grid_id);
   comp = unique_id_to_pointer(source_comp_id);
@@ -237,9 +237,10 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
   all_extents = malloc ( msg_len * global_size * sizeof(all_extents[0]) );
 
-  check_mpi_error(MPI_Allgather ( grid_extent, msg_len, MPI_Integer,
-                                  all_extents, msg_len, MPI_Integer,
-                                  comm_active ), comm);
+  check_mpi_error ( MPI_Allgather ( grid_extent, msg_len, MPI_INT,
+                                    all_extents, msg_len, MPI_INT,
+                                    comm_active ),
+                    comm);
 
   if ( l_debug == 1 && debug_level > 0 ) {
     if ( global_rank == root ) {
@@ -288,9 +289,11 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
     for ( n = 0; n < n_answers2recv; n++ ) {
       msgtag = initag + 1;
-      check_mpi_error(MPI_Irecv ( msg_fm_tgt[n*n_answers2recv+0], msg_len,
-                                  MPI_INTEGER, MPI_ANY_SOURCE,
-                                  msgtag, comm_active, lrequests[n] ), comm);
+      check_mpi_error ( MPI_Irecv ( msg_fm_tgt[n*n_answers2recv+0], msg_len,
+                                    MPI_INTEGER, MPI_ANY_SOURCE,
+                                    msgtag, comm_active, &lrequest ),
+                        comm );
+     lrequests[n] = lrequest;
     }
 
     n = 0;
@@ -351,9 +354,10 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
         msgtag = initag + 1;
 
-        check_mpi_error(psmile_bsend ( msg_to_src, msg_len,
-                                       MPI_INTEGER, source_rank, msgtag,
-                                       comm_active ), comm);
+        check_mpi_error ( yac_bsend ( msg_to_src, msg_len,
+                                      MPI_INTEGER, source_rank, msgtag,
+                                      comm_active ),
+                          comm );
 
         /* ----------------------------------------------------------
            2nd) send data message 1 to source if list is not empty
@@ -361,9 +365,10 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
         if ( msg_to_src[0] > 0 ) {
           msgtag = initag + 2;
-          check_mpi_error(psmile_bsend ( grid_global_index[idx_range[1]],
-                                         msg_to_src[0], MPI_INTEGER, source_rank,
-                                         msgtag, comm_active ), comm);
+          check_mpi_error ( yac_bsend ( grid_global_index[idx_range[1]],
+                                        msg_to_src[0], MPI_INTEGER, source_rank,
+                                        msgtag, comm_active ),
+                            comm );
         }
       } // ( idx_range[0] <= idx_range[1] )
 
@@ -384,7 +389,7 @@ void index_search ( int source_comp_id, int source_grid_id ) {
        1st) wait for header message 1 from target
        ---------------------------------------------------------------- */
 
-    check_mpi_error(MPI_Waitany ( n_answers2recv, lrequests, index, wstatus ), comm);
+    check_mpi_error(MPI_Waitany ( n_answers2recv, lrequests, &index, &wstatus ), comm);
 
     target_list_len = msg_fm_tgt[index*n_answers2recv+0];
     offset          = msg_fm_tgt[index*n_answers2recv+1];
@@ -401,9 +406,9 @@ void index_search ( int source_comp_id, int source_grid_id ) {
     if ( target_list_len > 0 ) {
 
       msgtag = wstatus.MPI_TAG + 1;
-      check_mpi_error(MPI_Recv ( target_list, target_list_len, MPI_INTEGER,
-                                 target_rank, msgtag, comm_active, rstatus ),
-                      comm);
+      check_mpi_error ( MPI_Recv ( target_list, target_list_len, MPI_INTEGER,
+                                   target_rank, msgtag, comm_active, &rstatus ),
+                        comm);
 
       if ( l_debug == 1 && debug_level > 1 ) {
         for ( i = 0; i < target_list_len; i++ ) {
@@ -524,9 +529,10 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
     msgtag = initag + 2 * global_size + 1;
 
-    check_mpi_error(psmile_bsend ( msg_to_tgt, msg_len,
-                                   MPI_INTEGER, target_rank, msgtag,
-                                   comm_active ), comm);
+    check_mpi_error ( yac_bsend ( msg_to_tgt, msg_len,
+                                  MPI_INTEGER, target_rank, msgtag,
+                                  comm_active ),
+                      comm);
 
     if ( l_debug == 1 && debug_level > 1 )
       printf ("Sending back %i to %i with tag %i", msg_len, target_rank, msgtag);
@@ -537,9 +543,10 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
     if ( source_list_len > 0 ) {
       msgtag = initag  + 2 * global_size + 2;
-      check_mpi_error(psmile_bsend ( tgtbuffer, source_list_len,
-                                     MPI_INTEGER, target_rank, msgtag,
-                                     comm_active ), comm);
+      check_mpi_error ( yac_bsend ( tgtbuffer, source_list_len,
+                                    MPI_INTEGER, target_rank, msgtag,
+                                    comm_active ),
+                        comm);
     }
 
     free ( srcbuffer );
@@ -560,9 +567,12 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
   for ( n = 0; n < n_answers2recv; n++ ) {
 
-    check_mpi_error(MPI_Irecv ( msg_fm_src[n*n_answers2recv+0], msg_len,
-                                MPI_INTEGER, MPI_ANY_SOURCE, msgtag,
-                                comm_active, lrequests[n] ), comm);
+    check_mpi_error ( MPI_Irecv ( msg_fm_src[n*n_answers2recv+0], msg_len,
+                                  MPI_INTEGER, MPI_ANY_SOURCE, msgtag,
+                                  comm_active, &lrequest ),
+                      comm);
+
+    lrequests[n] = lrequest;
 
     if ( l_debug == 1 )
       printf ("Posting receive %i request %i \n", msg_len, lrequests[n]);
@@ -585,8 +595,8 @@ void index_search ( int source_comp_id, int source_grid_id ) {
 
   for ( n = 0; n < n_answers2recv; n++ ) {
 
-    check_mpi_error(MPI_Waitany ( n_answers2recv, lrequests, index, wstatus ),
-                    comm);
+    check_mpi_error ( MPI_Waitany ( n_answers2recv, lrequests, &index, &wstatus ),
+                      comm);
 
     /* ----------------------------------------------------------------
        Receive and store lists except empty lists (msg_fm_src[index*n_answers2recv+1]=0)
@@ -608,9 +618,10 @@ void index_search ( int source_comp_id, int source_grid_id ) {
       tgtbuffer               = malloc ( target_loc->source_list_len * sizeof(tgtbuffer[0]) );
 
       msgtag = wstatus.MPI_TAG + 1;
-      check_mpi_error(MPI_Recv ( tgtbuffer, target_loc->source_list_len,
-                                 MPI_INTEGER, target_loc->source_rank, msgtag,
-                                 comm_active, rstatus ), comm);
+      check_mpi_error ( MPI_Recv ( tgtbuffer, target_loc->source_list_len,
+                                   MPI_INT, target_loc->source_rank, msgtag,
+                                   comm_active, &rstatus ),
+                        comm );
 
       /* Add offset on the target side and convert back to original ordering */
 
