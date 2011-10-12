@@ -20,8 +20,8 @@ struct mpi_communicator_message {
 
 struct mpi_communicator {
 
-   unsigned rank;
-   unsigned size;
+   int rank;
+   int size;
 
    MPI_Comm comm;
 
@@ -35,7 +35,7 @@ static void mpi_err_handler(int error_code, MPI_Comm comm) {
 
    if (error_code != MPI_SUCCESS) {
 
-      unsigned rank;
+      int rank;
 
       MPI_Comm_rank(comm, &rank);
 
@@ -53,7 +53,7 @@ static void mpi_err_handler(int error_code, MPI_Comm comm) {
 
 void init_mpi_env() {
 
-   unsigned is_initialized;
+   int is_initialized;
 
    mpi_err_handler(MPI_Initialized(&is_initialized), MPI_COMM_WORLD);
 
@@ -131,7 +131,6 @@ void check_open_requests(struct communicator * comm) {
       return;
 
    int flag, index;
-   MPI_Status status;
 
    mpi_err_handler(MPI_Testany(mpi_comm->requests_size, mpi_comm->requests, &index, &flag,
                                MPI_STATUS_IGNORE), mpi_comm->comm);
@@ -152,8 +151,7 @@ void waitany_open_requests(struct communicator * comm) {
    if (mpi_comm->requests == NULL)
       return;
 
-   int flag, index;
-   MPI_Status status;
+   int index;
 
    mpi_err_handler(MPI_Waitany(mpi_comm->requests_size, mpi_comm->requests, &index, 
                                MPI_STATUS_IGNORE), mpi_comm->comm);
@@ -178,6 +176,7 @@ MPI_Datatype get_mpi_datatype(enum comm_data_type type) {
       case(COMM_DBLE):
          return MPI_DOUBLE;
       case(COMM_UINT):
+      case(COMM_INT):
          return MPI_INTEGER;
       default:
          return NULL;
@@ -192,6 +191,8 @@ unsigned get_data_type_size(enum comm_data_type type) {
          return sizeof(double);
       case(COMM_UINT):
          return sizeof(unsigned);
+      case(COMM_INT):
+         return sizeof(int);
       default:
          return -1;
    };
@@ -290,8 +291,18 @@ void comm_recv_mpi(void * recv_buffer, unsigned * count,
                             source, tag, mpi_comm->comm, &status),
                    mpi_comm->comm);
 
-   mpi_err_handler(MPI_Get_count(&status, get_mpi_datatype(data_type), count),
-                   mpi_comm->comm);
+   int received_count;
+                   
+   mpi_err_handler(MPI_Get_count(&status, get_mpi_datatype(data_type),
+                   &received_count), mpi_comm->comm);
+
+   if (received_count == MPI_UNDEFINED) {
+   
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+
+   *count = (unsigned)received_count;
 
    check_open_requests(comm);
 }

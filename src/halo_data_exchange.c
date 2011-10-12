@@ -96,7 +96,7 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
               halo_exchange->tags.halo_exchange_init_ack, comm);
 
    // set up new request in case there are other data exchange messages
-   comm_recv_callback(data_size, COMM_UINT, COMM_ANYSOURCE, msg.tag,
+   comm_recv_callback(data_size, COMM_INT, COMM_ANYSOURCE, msg.tag,
                       comm, exchange, halo_data_exchange_recv_callback, NULL);
 }
 
@@ -181,7 +181,7 @@ void set_up_halo_request_handler(struct data_exchange * exchange) {
       };
    }
 
-   comm_recv_callback(data_size, COMM_UINT, COMM_ANYSOURCE,
+   comm_recv_callback(data_size, COMM_INT, COMM_ANYSOURCE,
                       halo_exchange->tags.halo_exchange_init, exchange->comm,
                       exchange, halo_data_exchange_recv_callback, NULL);
 }
@@ -257,7 +257,7 @@ void send_halo_request_to_remote(struct data_exchange * exchange) {
          local_halo_points_per_rank_per_subdomain[i] = malloc(num_halo_points_per_rank[i] * sizeof(**local_halo_points_per_rank_per_subdomain));
    }
 
-   unsigned * buffer;
+   int * buffer;
 
    buffer = malloc(max_buffer_size * sizeof(*buffer));
 
@@ -284,7 +284,7 @@ void send_halo_request_to_remote(struct data_exchange * exchange) {
       }
 
       // send global ids
-      comm_bsend(buffer, num_halo_points_per_rank[i], COMM_UINT, i,
+      comm_bsend(buffer, num_halo_points_per_rank[i], COMM_INT, i,
                  halo_exchange->tags.halo_exchange_init, exchange->comm);
 
       // set up a receive to get acknowledgment

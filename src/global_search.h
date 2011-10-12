@@ -35,12 +35,12 @@ struct global_search {
    struct dep_list ** cell_search_results;
 
    struct grid * src_grids;
-   unsigned ** src_grids_global_ids;
+   int ** src_grids_global_ids;
 
    // data of source domains
-   unsigned ** matching_global_cell_ids; // contains for all ranks in comm an array with
-                                         // the global ids of the cells that have an
-                                         // overlap with cells on the remote process
+   int ** matching_global_cell_ids; // contains for all ranks in comm an array with
+                                    // the global ids of the cells that have an
+                                    // overlap with cells on the remote process
    unsigned * num_matching_cells; // contains for each rank the number of matching cells
 };
 
@@ -74,12 +74,12 @@ unsigned get_num_matching_cells(struct global_search const search,
                                                 // number of local cells that
                                                 // overlap with any cell on the
                                                 // remote domain
-unsigned const * get_matching_global_cell_ids(struct global_search const search,
-                                              unsigned rank);
-                                                // returns for a given rank the
-                                                // global ids of the local cells
-                                                // that overlap with ony cell
-                                                // on the remote domain
+int const * get_matching_global_cell_ids(struct global_search const search,
+                                         unsigned rank);
+                                           // returns for a given rank the
+                                           // global ids of the local cells
+                                           // that overlap with ony cell
+                                           // on the remote domain
 
 void free_global_search(struct global_search * search);
 

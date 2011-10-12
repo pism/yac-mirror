@@ -6,24 +6,23 @@
 
 int main()
 {
-  int ierror;
-  int i, j;
+  int i;
   int rank;
   int npes;
-  int argc;
-  int flag;
 
   double *send_buffer;
   double *recv_buffer;
 
 #ifdef __with_MPI
   MPI_Status lstatus;
+
+  int nMessages = 3;
+  int flag;
+  int j;
+  int ierror;
 #endif
 
   int num = 256;
-  int nMessages = 3;
-
-  char **argv;
 
   send_buffer = malloc ( num * sizeof(send_buffer[0]) );
   recv_buffer = malloc ( num * sizeof(recv_buffer[0]) );
@@ -37,7 +36,7 @@ int main()
   if (ierror != MPI_SUCCESS) PUT_ERR("error in MPI_Initialized")
 
   if ( flag == 0 )
-    ierror = MPI_Init ( &argc, &argv );
+    ierror = MPI_Init ( NULL, NULL );
       
   ierror = MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
   if (ierror != MPI_SUCCESS) PUT_ERR("error in MPI_Comm_rank")

@@ -8,9 +8,6 @@ void quicksort_index ( int * a, int n, int * idx) {
   int * stackl;
   int * stackr;
 
-  int * new_stackl;
-  int * new_stackr;
-
   int i, j, k, l, r, s;
   int ww;
   int w, x;

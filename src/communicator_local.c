@@ -177,6 +177,11 @@ void comm_bsend_local(void const * send_buffer, unsigned count,
          buffer_size = sizeof(unsigned);
          break;
       }
+      case COMM_INT: {
+
+         buffer_size = sizeof(int);
+         break;
+      }
       case COMM_DBLE: {
 
          buffer_size = sizeof(double);
@@ -341,6 +346,11 @@ void comm_recv_local(void * recv_buffer, unsigned * count,
          case COMM_UINT: {
          
             buffer_size = sizeof(unsigned);
+            break;
+         }
+         case COMM_INT: {
+
+            buffer_size = sizeof(int);
             break;
          }
          case COMM_DBLE: {

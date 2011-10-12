@@ -85,13 +85,12 @@ int main (void) {
    }
 
    for (i = 0; i < nbr_tests; ++i) {
-      (test_data, test_length, axis_data, axis_length, position,
-                      found, 0);
+      bisection_search(test_data, test_length, axis_data, axis_length, position,
+                       found, 0);
    }
 
    int axis_data_int[axis_length];
    int search_data_int[data_length];
-   int test_data_int[test_length];
 
    // generate the axis data
    for (i = 0; i < axis_length; ++i) {

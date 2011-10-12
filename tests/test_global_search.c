@@ -38,11 +38,11 @@ int main (void) {
 
          struct subdomain subdomain_p1;
 
-         unsigned global_corner_ids_p1[9] = {0,1,2,3,4,5,6,7,8};
+         int global_corner_ids_p1[9] = {0,1,2,3,4,5,6,7,8};
          unsigned corner_is_on_rank_p1[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
-         unsigned global_cell_ids_p1[4] = {0,1,2,3};
+         int global_cell_ids_p1[4] = {0,1,2,3};
          unsigned cell_is_on_rank_p1[4] = {-1,-1,-1,-1};
-         unsigned global_edge_ids_p1[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
+         int global_edge_ids_p1[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p1[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
          init_subdomain_unstruct(&subdomain_p1, &grid_p1, comm_named_p1,
@@ -65,11 +65,11 @@ int main (void) {
 
          struct subdomain subdomain_p2;
 
-         unsigned global_corner_ids_p2[9] = {0,1,2,3,4,5,6,7,8};
+         int global_corner_ids_p2[9] = {0,1,2,3,4,5,6,7,8};
          unsigned corner_is_on_rank_p2[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
-         unsigned global_cell_ids_p2[4] = {0,1,2,3};
+         int global_cell_ids_p2[4] = {0,1,2,3};
          unsigned cell_is_on_rank_p2[4] = {-1,-1,-1,-1};
-         unsigned global_edge_ids_p2[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
+         int global_edge_ids_p2[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p2[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
          init_subdomain_unstruct(&subdomain_p2, &grid_p2, comm_named_p2,
@@ -107,8 +107,8 @@ int main (void) {
          if (get_num_matching_cells(search[0], 1) != 4)
             PUT_ERR("error in get_num_matching_cells\n");
 
-         unsigned const * global_cell_ids;
-         unsigned ref_global_cell_ids[] = {0, 1, 2, 3};
+         int const * global_cell_ids;
+         int ref_global_cell_ids[] = {0, 1, 2, 3};
 
          unsigned i;
 
@@ -164,11 +164,11 @@ int main (void) {
 
          struct subdomain subdomain_p1;
 
-         unsigned global_corner_ids_p1[9] = {0,1,2,3,4,5,6,7,8};
+         int global_corner_ids_p1[9] = {0,1,2,3,4,5,6,7,8};
          unsigned corner_is_on_rank_p1[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
-         unsigned global_cell_ids_p1[4] = {0,1,2,3};
+         int global_cell_ids_p1[4] = {0,1,2,3};
          unsigned cell_is_on_rank_p1[4] = {-1,-1,-1,-1};
-         unsigned global_edge_ids_p1[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
+         int global_edge_ids_p1[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p1[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
          init_subdomain_unstruct(&subdomain_p1, &grid_p1, comm_named_p1,
@@ -191,11 +191,11 @@ int main (void) {
 
          struct subdomain subdomain_p2;
 
-         unsigned global_corner_ids_p2[9] = {0,1,2,3,4,5,6,7,8};
+         int global_corner_ids_p2[9] = {0,1,2,3,4,5,6,7,8};
          unsigned corner_is_on_rank_p2[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
-         unsigned global_cell_ids_p2[4] = {0,1,2,3};
+         int global_cell_ids_p2[4] = {0,1,2,3};
          unsigned cell_is_on_rank_p2[4] = {-1,-1,-1,-1};
-         unsigned global_edge_ids_p2[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
+         int global_edge_ids_p2[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p2[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
          init_subdomain_unstruct(&subdomain_p2, &grid_p2, comm_named_p2,
@@ -233,8 +233,8 @@ int main (void) {
          if (get_num_matching_cells(search[0], 1) != 4)
             PUT_ERR("error in get_num_matching_cells\n");
 
-         unsigned const * global_cell_ids;
-         unsigned ref_global_cell_ids[] = {0, 1, 2, 3};
+         int const * global_cell_ids;
+         int ref_global_cell_ids[] = {0, 1, 2, 3};
 
          unsigned i;
 

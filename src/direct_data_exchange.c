@@ -158,7 +158,7 @@ void results_exchange_recv_callback(struct communicator * comm,
    exchange = user_data;
    direct_exchange = exchange->child.child_data;
 
-   unsigned const * global_ids;
+   int const * global_ids;
    unsigned num_total_matching_global_ids;
 
    global_ids = msg.buffer;
@@ -225,7 +225,7 @@ void extent_exchange_recv_slave(struct communicator * comm,
 
    num_index_ranges = ((unsigned*)msg.buffer)[1];
 
-   unsigned * ranges;
+   int * ranges;
 
    unsigned recv_buffer_size;
 
@@ -234,11 +234,12 @@ void extent_exchange_recv_slave(struct communicator * comm,
    ranges = malloc(recv_buffer_size * sizeof(*ranges));
 
    // receive actual ranges (one for each subdomain)
-   comm_recv(ranges, &recv_buffer_size, COMM_UINT, msg.src_rank,
+   comm_recv(ranges, &recv_buffer_size, COMM_INT, msg.src_rank,
              direct_exchange->tags.global_ids_exchange_ranges_recv, comm);
 
    unsigned i, j;
-   unsigned * buffer, buffer_size, data_size, offset;
+   unsigned buffer_size, data_size, offset;
+   int * buffer;
 
    buffer = NULL;
    buffer_size = 0;
@@ -270,7 +271,7 @@ void extent_exchange_recv_slave(struct communicator * comm,
 
    // send matching global indices
    if (offset > 0)
-      comm_bsend(buffer, offset, COMM_UINT, msg.src_rank,
+      comm_bsend(buffer, offset, COMM_INT, msg.src_rank,
                  direct_exchange->tags.global_ids_exchange_data_send, comm);
 
    // send header
@@ -323,16 +324,17 @@ void extent_exchange_recv_indices_callback(struct communicator * comm,
 
    if (num_total_global_ids > 0) {
 
-      unsigned * global_ids;
+      int * global_ids;
 
       global_ids = malloc(num_total_global_ids * sizeof(*global_ids));
 
       // receive detailed index data from slave
-      comm_recv(global_ids, &num_total_global_ids, COMM_UINT,
+      comm_recv(global_ids, &num_total_global_ids, COMM_INT,
                 msg.src_rank, direct_exchange->tags.global_ids_exchange_data_recv,
                 comm);
 
-      unsigned * matching_global_ids, * local_ids, * num_matching_global_ids_per_subdomain;
+      int * matching_global_ids;
+      unsigned * local_ids, * num_matching_global_ids_per_subdomain;
       unsigned offset_global_ids, offset_local_ids;
 
       offset_global_ids = offset_local_ids = 0;
@@ -372,7 +374,7 @@ void extent_exchange_recv_indices_callback(struct communicator * comm,
          exchange->data[msg.src_rank].send_buffer_position;
                        
       // send matching indices to slave
-      comm_bsend(matching_global_ids, offset_local_ids, COMM_UINT, msg.src_rank,
+      comm_bsend(matching_global_ids, offset_local_ids, COMM_INT, msg.src_rank,
                  direct_exchange->tags.global_ids_exchange_results_send, comm);
 
       free(matching_global_ids);
@@ -441,12 +443,12 @@ void extent_exchange_recv_callback(struct communicator * comm,
 
          recv_buffer_size = ((unsigned*)msg.buffer)[1] * 2;
 
-         unsigned * ranges;
+         int * ranges;
 
          ranges = malloc(2 * recv_buffer_size * sizeof(*ranges));
 
          // receive actual ranges (one for each subdomain)
-         comm_recv(ranges, &recv_buffer_size, COMM_UINT, msg.src_rank,
+         comm_recv(ranges, &recv_buffer_size, COMM_INT, msg.src_rank,
                    direct_exchange->tags.global_ids_exchange_ranges_send, comm);
 
          free(ranges);
@@ -551,7 +553,7 @@ void init_direct_data_exchange(struct data_exchange * exchange,
 
    } else {
 
-      unsigned * send_ranges_buffer;
+      int * send_ranges_buffer;
 
       send_ranges_buffer = malloc(num_subdomains * 2 * sizeof (*send_ranges_buffer));
 
@@ -562,7 +564,7 @@ void init_direct_data_exchange(struct data_exchange * exchange,
          if (i != comm_rank) {
 
             // send ranges to a possible slave
-            comm_bsend(send_ranges_buffer, 2 * num_subdomains, COMM_UINT, i,
+            comm_bsend(send_ranges_buffer, 2 * num_subdomains, COMM_INT, i,
                        direct_exchange->tags.global_ids_exchange_ranges_send, comm);
 
             // send header

@@ -229,7 +229,7 @@ int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
 	    }
 
 	    if (! requests || ! buffers || ! lengths) {
-	       fprintf (stderr, "pmsile_bsend: Cannot allocate %i bytes in order to allocate requests\n",
+	       fprintf (stderr, "pmsile_bsend: Cannot allocate %lu bytes in order to allocate requests\n",
 		       max_alloc*(sizeof(MPI_Request)+sizeof(void *)+sizeof(long long)));
                ierror = MAX (1307, MPI_ERR_LASTCODE+10);
 	       return ierror;

@@ -454,8 +454,8 @@ static int intersect (struct edge const edge_a, struct edge const edge_b,
                       struct point * intersection) {
 
    // if both edges are circles of latitude/longitue then they to not intersect
-   if (edge_a.edge_type == LAT_CIRCLE && edge_b.edge_type == LAT_CIRCLE ||
-       edge_a.edge_type == LON_CIRCLE && edge_b.edge_type == LON_CIRCLE)
+   if ((edge_a.edge_type == LAT_CIRCLE && edge_b.edge_type == LAT_CIRCLE) ||
+       (edge_a.edge_type == LON_CIRCLE && edge_b.edge_type == LON_CIRCLE))
       return 0;
 
    int switch_edges;
@@ -465,12 +465,12 @@ static int intersect (struct edge const edge_a, struct edge const edge_b,
    int (*intersect_func)(struct edge, struct edge, struct point *, struct point *);
 
    // if both edges are on great circles
-   if (edge_a.edge_type == GREAT_CIRCLE &&
-       edge_b.edge_type == GREAT_CIRCLE ||
-       edge_a.edge_type == LON_CIRCLE   &&
-       edge_b.edge_type == GREAT_CIRCLE ||
-       edge_a.edge_type == GREAT_CIRCLE &&
-       edge_b.edge_type == LON_CIRCLE ) {
+   if ((edge_a.edge_type == GREAT_CIRCLE &&
+        edge_b.edge_type == GREAT_CIRCLE) ||
+       (edge_a.edge_type == LON_CIRCLE   &&
+        edge_b.edge_type == GREAT_CIRCLE) ||
+       (edge_a.edge_type == GREAT_CIRCLE &&
+        edge_b.edge_type == LON_CIRCLE)) {
 
       intersect_func = gcxgc;
 

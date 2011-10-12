@@ -46,11 +46,11 @@ struct domain {
 void init_subdomain_unstruct(struct subdomain * subdomain,
                              struct grid * grid,
                              struct communicator comm,
-                             int * global_corner_ids, // global ids of all corners
+                             int * global_corner_ids,      // global ids of all corners
                              unsigned * corner_is_on_rank, // non-halo points are marked by -1
-                             int * global_cell_ids,   // global ids of all cells
+                             int * global_cell_ids,        // global ids of all cells
                              unsigned * cell_is_on_rank,   // non-halo points are marked by -1
-                             int * global_edge_ids,   // global ids of all edges
+                             int * global_edge_ids,        // global ids of all edges
                              unsigned * edge_is_on_rank);  // non-halo points are marked by -1
 
 //void init_subdomain_reg2d(struct subdomain * subdomain,
@@ -69,7 +69,7 @@ unsigned get_num_subdomains(struct domain * domain); // returns the number of
                                                      // subdomains in the given
                                                      // domain
 
-void get_global_id_ranges(struct domain * domain, unsigned * ranges,
+void get_global_id_ranges(struct domain * domain, int * ranges,
                           enum location data_location);
                           // returns the min and max of the global ids for each
                           // subdomain in the given domain
@@ -81,13 +81,13 @@ unsigned get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
                                  // returns the number of points for a given
                                  // subdomain
 
-unsigned const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
-                                enum location data_location);
-                                // returns the global ids of a given subdomain
+int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
+                           enum location data_location);
+                           // returns the global ids of a given subdomain
 
 void get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
-                             enum location data_location, unsigned * index_range,
-                             unsigned ** buffer, unsigned buffer_offset,
+                             enum location data_location, int * index_range,
+                             int ** buffer, unsigned buffer_offset,
                              unsigned * data_size, unsigned * buffer_size,
                              unsigned include_remote_points);
                              // searches for points in the given subdomain that
@@ -99,8 +99,8 @@ void get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
                              // needed
 
 void match_global_ids(struct domain * domain, unsigned subdomain_idx,
-                      enum location data_location, unsigned const * global_ids,
-                      unsigned num_global_ids, unsigned * matching_ids,
+                      enum location data_location, int const * global_ids,
+                      unsigned num_global_ids, int * matching_ids,
                       unsigned * matching_ids_idx, unsigned * num_matching_ids,
                       unsigned * local_ids, unsigned include_remote_points);
                      // matches global ids of the provided subdomain with the
@@ -120,7 +120,7 @@ unsigned get_num_halo_points(struct subdomain subdomain, enum location data_loca
                                              // and given rank
 
 void get_halo_points(struct subdomain subdomain, enum location data_location,
-                     unsigned * global_ids, unsigned * local_ids, unsigned rank);
+                     int * global_ids, unsigned * local_ids, unsigned rank);
                                              // returns the local and global
                                              // ids of all halo points of the
                                              // given subdomain for the given
@@ -157,7 +157,7 @@ void get_matching_domain_cells(struct domain domain,
                                struct bounding_circle extent,
                                struct grid_cell ** matching_cells,
                                unsigned * curr_matching_cells_array_size,
-                               unsigned ** global_ids,
+                               int ** global_ids,
                                unsigned * curr_global_ids_array_size,
                                unsigned * num_matching_cells);
 

@@ -91,12 +91,12 @@ void global_search_receive_results_callback(struct communicator * comm,
 
    num_matching_cells = *((unsigned *)(msg.buffer));
 
-   unsigned * matching_cells;
+   int * matching_cells;
 
    matching_cells = malloc(num_matching_cells * sizeof(*matching_cells));
 
    // receive results
-   comm_recv(matching_cells, &num_matching_cells, COMM_UINT, msg.src_rank,
+   comm_recv(matching_cells, &num_matching_cells, COMM_INT, msg.src_rank,
              search->tags.global_search_results, comm);
 
    // store results
@@ -126,7 +126,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
       double * recv_buffer_dble;
       unsigned * recv_buffer_uint;
-      unsigned * global_cell_ids;
+      int * global_cell_ids;
 
       recv_buffer_dble = malloc(recv_buffer_dble_size * sizeof(*recv_buffer_dble));
       recv_buffer_uint = malloc(recv_buffer_uint_size * sizeof(*recv_buffer_uint));
@@ -137,7 +137,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
                 search->tags.global_search_grid_data, comm);
       comm_recv(recv_buffer_uint, &recv_buffer_uint_size, COMM_UINT, msg.src_rank,
                 search->tags.global_search_grid_data, comm);
-      comm_recv(global_cell_ids, &num_matching_cells, COMM_UINT, msg.src_rank,
+      comm_recv(global_cell_ids, &num_matching_cells, COMM_INT, msg.src_rank,
                 search->tags.global_search_grid_data, comm);
 
       // generate a grid based on the received data
@@ -172,7 +172,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
          }
       }
 
-      unsigned * found_global_ids;
+      int * found_global_ids;
 
       found_global_ids = malloc(num_found_cells * sizeof(*found_global_ids));
 
@@ -190,7 +190,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
       free(global_cell_ids);
 
       // return results of cell_search to target
-      comm_bsend(found_global_ids, num_found_cells, COMM_UINT, msg.src_rank,
+      comm_bsend(found_global_ids, num_found_cells, COMM_INT, msg.src_rank,
                  search->tags.global_search_results, comm);
       comm_bsend(&num_found_cells, 1, COMM_UINT, msg.src_rank,
                  search->tags.global_search_results_header, comm);
@@ -199,8 +199,8 @@ void global_search_receive_grid_callback(struct communicator * comm,
    }
 }
 
-static void check_array_size(unsigned ** array, unsigned * curr_array_size,
-                                  unsigned requested_size) {
+static void check_array_size(int ** array, unsigned * curr_array_size,
+                             unsigned requested_size) {
 
    unsigned const array_inc_size = 1024 / sizeof(array[0]);
 
@@ -215,7 +215,7 @@ void get_matching_local_data(struct global_search * search,
                              struct bounding_circle * extents, unsigned num_extents,
                              double ** buffer_dble, unsigned * buffer_dble_size,
                              unsigned ** buffer_uint, unsigned * buffer_uint_size,
-                             unsigned ** matching_global_cell_ids,
+                             int ** matching_global_cell_ids,
                              unsigned * num_matching_cells) {
 
    *num_matching_cells = 0;
@@ -233,7 +233,7 @@ void get_matching_local_data(struct global_search * search,
 
    struct grid_cell * matching_cells;
    unsigned matching_cells_array_size;
-   unsigned * global_ids;
+   int * global_ids;
    unsigned global_ids_array_size;
 
    matching_cells = NULL;
@@ -384,7 +384,7 @@ void global_search_receive_extents_callback(struct communicator * comm,
          double * send_buffer_dble;
          unsigned * send_buffer_uint;
          unsigned send_buffer_dble_size, send_buffer_uint_size;
-         unsigned * matching_global_cell_ids;
+         int * matching_global_cell_ids;
          unsigned num_matching_cells;
 
          send_buffer_dble = NULL, send_buffer_uint = NULL;
@@ -412,7 +412,7 @@ void global_search_receive_extents_callback(struct communicator * comm,
                        msg.src_rank, search->tags.global_search_grid_data, comm);
             comm_bsend(send_buffer_uint, send_buffer_uint_size, COMM_UINT,
                        msg.src_rank, search->tags.global_search_grid_data, comm);
-            comm_bsend(matching_global_cell_ids, num_matching_cells, COMM_UINT,
+            comm_bsend(matching_global_cell_ids, num_matching_cells, COMM_INT,
                        msg.src_rank, search->tags.global_search_grid_data, comm);
 
             free(send_buffer_dble);
@@ -596,8 +596,8 @@ unsigned get_num_matching_cells(struct global_search const search,
 
    return search.num_matching_cells[rank];
 }
-unsigned const * get_matching_global_cell_ids(struct global_search const search,
-                                              unsigned rank) {
+int const * get_matching_global_cell_ids(struct global_search const search,
+                                         unsigned rank) {
 
    if (rank >= get_comm_size(*(search.comm))) {
 

@@ -136,7 +136,7 @@ int yac_get ( int const field_id,
         printf ( "%i irecv : tag %i length %i from %i\n",
                  global_rank, msgtag, msg_len, tptr.source_rank);
 
-      ierr = MPI_Irecv ( msg_fm_src[idx*msg_len+n], msg_len, MPI_INT,
+      ierr = MPI_Irecv ( msg_fm_src+idx*msg_len+n, msg_len, MPI_INT,
                          tptr.source_rank, msgtag, global_comm, &lrequest );
       lrequests[n] = lrequest;
     }

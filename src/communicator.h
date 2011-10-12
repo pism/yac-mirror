@@ -9,6 +9,7 @@ enum comm_data_type {
 
    COMM_UINT,
    COMM_DBLE,
+   COMM_INT,
 };
 
 enum comm_type {

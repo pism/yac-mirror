@@ -13,7 +13,7 @@
 // contains for each rank the local ids of the halo points on that rank
 // this is stored in global_mapping.halo_points
 void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks, 
-                    unsigned const * global_ids, unsigned data_size,
+                    int const * global_ids, unsigned data_size,
                     struct dep_list * halo_data) {
 
    unsigned * num_halo_points_per_rank;
@@ -136,7 +136,7 @@ unsigned get_num_halo_points(struct subdomain subdomain, enum location data_loca
 }
 
 void get_halo_points(struct subdomain subdomain, enum location data_location,
-                     unsigned * global_ids, unsigned * local_ids, unsigned rank) {
+                     int * global_ids, unsigned * local_ids, unsigned rank) {
 
    struct global_mapping mapping;
 
@@ -197,7 +197,7 @@ unsigned get_num_subdomains(struct domain * domain) {
 }
 
 unsigned get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
-                             enum location data_location) {
+                                 enum location data_location) {
 
    struct subdomain * subdomain;
 
@@ -210,11 +210,13 @@ unsigned get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
          return get_num_grid_cells(*(subdomain->grid));
       case EDGE:
          return get_num_grid_edges(subdomain->grid);
+      default:
+         return -1;
    };
 }
 
-unsigned const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
-                                enum location data_location) {
+int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
+                           enum location data_location) {
 
    struct subdomain * subdomain;
 
@@ -227,6 +229,9 @@ unsigned const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
          return subdomain->cell.global_ids;
       case EDGE:
          return subdomain->edge.global_ids;
+      default:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
    };
 }
 
@@ -244,14 +249,17 @@ struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdo
          return subdomain->cell.halo_points;
       case EDGE:
          return subdomain->edge.halo_points;
+      default:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
    };
 }
 
 // returns the min and max of the global ids of the given subdomain
-void get_global_id_subdomain_ranges(struct subdomain subdomain, unsigned * range,
+void get_global_id_subdomain_ranges(struct subdomain subdomain, int * range,
                                     enum location data_location) {
 
-   unsigned const * global_ids;
+   int const * global_ids;
    unsigned num_global_ids;
 
    switch (data_location) {
@@ -280,7 +288,7 @@ void get_global_id_subdomain_ranges(struct subdomain subdomain, unsigned * range
    }
 }
 
-void get_global_id_ranges(struct domain * domain, unsigned * ranges,
+void get_global_id_ranges(struct domain * domain, int * ranges,
                           enum location data_location) {
 
    unsigned i;
@@ -293,7 +301,7 @@ void get_global_id_ranges(struct domain * domain, unsigned * ranges,
 }
 
 // routine dynamically increases allocated memory if necessary
-static void check_array_size(unsigned ** array, unsigned * curr_array_size,
+static void check_array_size(int ** array, unsigned * curr_array_size,
                              unsigned requested_size) {
 
    unsigned const array_inc_size = 1024 / sizeof(array[0]);
@@ -306,12 +314,12 @@ static void check_array_size(unsigned ** array, unsigned * curr_array_size,
 }
 
 void get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
-                             enum location data_location, unsigned * index_range,
-                             unsigned ** buffer, unsigned buffer_offset,
+                             enum location data_location, int * index_range,
+                             int ** buffer, unsigned buffer_offset,
                              unsigned * data_size, unsigned * buffer_size,
                              unsigned include_remote_points) {
 
-   unsigned const * global_ids;
+   int const * global_ids;
    struct dep_list halo_points;
    unsigned num_global_ids;
 
@@ -341,12 +349,12 @@ void get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
 }
 
 void match_global_ids(struct domain * domain, unsigned subdomain_idx,
-                      enum location data_location, unsigned const * global_ids,
-                      unsigned num_global_ids, unsigned * matching_ids,
+                      enum location data_location, int const * global_ids,
+                      unsigned num_global_ids, int * matching_ids,
                       unsigned * matching_ids_idx, unsigned * num_matching_ids,
                       unsigned * local_ids, unsigned include_remote_points) {
 
-   unsigned const * local_global_ids;
+   int const * local_global_ids;
    struct dep_list halo_points;
    unsigned local_num_global_ids;
 
@@ -480,7 +488,7 @@ void get_matching_domain_cells(struct domain domain,
                                struct bounding_circle extent,
                                struct grid_cell ** matching_cells,
                                unsigned * curr_matching_cells_array_size,
-                               unsigned ** global_ids,
+                               int ** global_ids,
                                unsigned * curr_global_ids_array_size,
                                unsigned * num_matching_cells) {
 
@@ -494,14 +502,14 @@ void get_matching_domain_cells(struct domain domain,
       unsigned curr_num_matching_cells;
 
       get_matching_grid_cells(domain.subdomains[i]->grid, extent, matching_cells,
-                              curr_matching_cells_array_size, global_ids,
+                              curr_matching_cells_array_size, (unsigned**)global_ids,
                               curr_global_ids_array_size, &curr_num_matching_cells,
                               offset);
 
       // translate the local ids returned by get_matching_grid_cells into global ones
       for (j = 0; j < curr_num_matching_cells; ++j)
          (*global_ids)[offset+j] =
-            domain.subdomains[i]->cell.global_ids[(*global_ids)[offset+j]];
+            domain.subdomains[i]->cell.global_ids[(*(unsigned**)global_ids)[offset+j]];
 
       offset += curr_num_matching_cells;
    }
