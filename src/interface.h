@@ -255,9 +255,9 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 
      void yac_cdef_point_connectivity ( int const point_id,
                                         int const  nbr_points,
-                                        int * const nbr_connections,
+                                        int const * nbr_connections,
                                         int const nbr_entries,
-                                        int * const point_connectivity );
+                                        int const * point_connectivity );
 
 #ifdef __WITHOUT_ISO_C_BINDING
      FCALLSCSUB5 ( yac_cdef_point_connectivity, YAC_CDEF_POINT_CONNECTIVITY, yac_cdef_point_connectivity, INT, INT, INTV, INT, INTV )
@@ -270,16 +270,18 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
      Local points are marked with their local rank, halo point are marked with the rank
      of the original location.
 
-     \param subdomain_id       - handle to the grid struct (returned from yac_cdef_subdomain)
-     \param nbr_entries        - number of values in process_location
-     \param process_location   - list of MPI ranks
+     \param subdomain_id   - handle to the grid struct (returned from yac_cdef_subdomain)
+     \param nbr_entries    - number of values in index_location
+     \param index_location - list of MPI ranks
 */
-     void yac_cdef_process_location ( int const subdomain_id,
-                                      int const nbr_entries,
-                                      int * const process_location );
+     void yac_cdef_index_location ( int const subdomain_id,
+                                    int const nbr_entries,
+                                    int const location,
+                                    int const * global_index,
+                                    int const * global_index_rank);
 
 #ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB3 ( yac_cdef_process_location, YAC_CDEF_PROCESS_LOCATION, yac_cdef_process_location, INT, INT, INTV )
+     FCALLSCSUB5 ( yac_cdef_index_location, YAC_CDEF_INDEX_LOCATION, yac_cdef_index_location, INT, INT, INT, INTV, INTV )
 #endif
 
 
@@ -301,7 +303,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
                              int const domain_id,
                              int const * point_ids,
                              int const * mask_ids,
-                             int * const field_id );
+                             int * field_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
        FCALLSCSUB5 ( yac_cdef_field, YAC_CDEF_FIELD, yac_cdef_field, STRING, INT, INTV, INTV, PINT )

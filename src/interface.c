@@ -16,6 +16,7 @@ struct pre_subdomain {
 
    char * name;
    struct grid * grid;
+   struct global_mapping corner, cell, edge; // contains mapping information
 };
 
 union subdomain_union {
@@ -162,9 +163,8 @@ union subdomain_union {
          // TODO: requires proper error handling
          exit(EXIT_FAILURE);
        }
-       int global_grid_id;
+
        int i;
-       int j;
 
        union subdomain_union * curr_subdomain;
        struct subdomain ** subdomains;
@@ -180,7 +180,7 @@ union subdomain_union {
        subdomains[0] = (struct subdomain*)curr_subdomain;
 
        // TODO: We will need to create a real domain communicator which only contains
-       // the processes that have a part of this domain.
+       //       the processes that have a part of this domain.
        struct communicator * domain_comm;
 
        domain_comm = malloc(1 * sizeof(*domain_comm));
@@ -197,8 +197,8 @@ union subdomain_union {
          free(curr_subdomain->pre.name);
 
          // TODO: We need to get the global_*_ids and *_is_on_rank arrays before the
-         // call to this routine and store them in pre_subdomain in order to have them
-         // available for the call do init_subdomain
+         //       call to this routine and store them in pre_subdomain in order to
+         //       have them available for the call do init_subdomain
 
          init_subdomain_unstruct( (struct subdomain*)curr_subdomain,
                                   curr_subdomain->pre.grid, *domain_comm,
@@ -220,7 +220,7 @@ union subdomain_union {
        init_domain(domain, domain_comm, subdomains, nbr_subdomain_ids, domain_name );
 
        // TODO: this call should be moved to a dedicated enddef routine for the
-       // initialisation process
+       //       initialisation process
 
        enddef_domain(domain);
 
@@ -449,28 +449,70 @@ union subdomain_union {
 /* -------------------------------------------------------------------------------- */
 
      void yac_cdef_point_connectivity ( int const point_id,
-                                        int const  nbr_points,
-                                        int * const nbr_connections,
+                                        int const nbr_points,
+                                        int const * nbr_connections,
                                         int const nbr_entries,
-                                        int * const point_connectivity ) {
+                                        int const * point_connectivity ) {
 
        return;
      }
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_process_location ( int const subdomain_id,
-                                      int const  nbr_entries,
-                                      int * process_location ) {
-       struct subdomain * subdomain;
+     void yac_cdef_index_location ( int const subdomain_id,
+                                    int const nbr_entries,
+                                    int const location,
+                                    int const * global_index,
+                                    int const * global_index_rank ) {
+
+       struct pre_subdomain * subdomain;
 
        subdomain = unique_id_to_pointer(subdomain_id);
 
-       // subdomain->grid->glob_index_rank = malloc ( nbr_entries * sizeof(subdomain->grid->glob_index_rank[0]) );
+       switch (location) {
 
-       // memcpy ( subdomain->grid->glob_index_rank,
-                // process_location,
-                // nbr_entries * sizeof(subdomain->grid->glob_index_rank[0]) );
+          case (CORNER):
+
+             subdomain->corner.global_ids   = malloc ( nbr_entries * sizeof(subdomain->corner.global_ids[0]) );
+             subdomain->corner.global_ranks = malloc ( nbr_entries * sizeof(subdomain->corner.global_ranks[0]) );
+
+             memcpy ( subdomain->corner.global_ids,
+                      global_index,
+                      nbr_entries * sizeof(subdomain->corner.global_ids[0]) );
+
+             memcpy ( subdomain->corner.global_ranks,
+                      global_index,
+                      nbr_entries * sizeof(subdomain->corner.global_ranks[0]) );
+             break;
+
+          case (CELL):
+
+             subdomain->cell.global_ids   = malloc ( nbr_entries * sizeof(subdomain->cell.global_ids[0]) );
+             subdomain->cell.global_ranks = malloc ( nbr_entries * sizeof(subdomain->cell.global_ranks[0]) );
+
+             memcpy ( subdomain->cell.global_ids,
+                      global_index,
+                      nbr_entries * sizeof(subdomain->cell.global_ids[0]) );
+
+             memcpy ( subdomain->cell.global_ranks,
+                      global_index,
+                      nbr_entries * sizeof(subdomain->cell.global_ranks[0]) );
+             break;
+
+          case (EDGE):
+
+             subdomain->edge.global_ids   = malloc ( nbr_entries * sizeof(subdomain->edge.global_ids[0]) );
+             subdomain->edge.global_ranks = malloc ( nbr_entries * sizeof(subdomain->edge.global_ranks[0]) );
+
+             memcpy ( subdomain->edge.global_ids,
+                      global_index,
+                      nbr_entries * sizeof(subdomain->edge.global_ids[0]) );
+
+             memcpy ( subdomain->edge.global_ranks,
+                      global_index,
+                      nbr_entries * sizeof(subdomain->edge.global_ranks[0]) );
+             break;
+       }
 
        return;
      }

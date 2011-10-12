@@ -11,10 +11,12 @@
 
 struct global_mapping {
 
-   unsigned const * global_ids; // contains for each point in the subdomain
-                                // the global id
-   struct dep_list halo_points; // contains the halo points that are required
-                                // from each rank
+   int * global_ids;        // contains for each point in the subdomain
+                            // the global id
+   unsigned * global_ranks; // contains for each point in the subdomain
+                                  // the rank
+   struct dep_list halo_points;   // contains the halo points that are required
+                                  // from each rank
 };
 
 struct subdomain {
@@ -44,12 +46,12 @@ struct domain {
 void init_subdomain_unstruct(struct subdomain * subdomain,
                              struct grid * grid,
                              struct communicator comm,
-                             unsigned const * global_corner_ids, // global ids of all corners
-                             unsigned const * corner_is_on_rank, // non-halo points are marked by -1
-                             unsigned const * global_cell_ids,   // global ids of all cells
-                             unsigned const * cell_is_on_rank,   // non-halo points are marked by -1
-                             unsigned const * global_edge_ids,   // global ids of all edges
-                             unsigned const * edge_is_on_rank);  // non-halo points are marked by -1
+                             int * global_corner_ids, // global ids of all corners
+                             unsigned * corner_is_on_rank, // non-halo points are marked by -1
+                             int * global_cell_ids,   // global ids of all cells
+                             unsigned * cell_is_on_rank,   // non-halo points are marked by -1
+                             int * global_edge_ids,   // global ids of all edges
+                             unsigned * edge_is_on_rank);  // non-halo points are marked by -1
 
 //void init_subdomain_reg2d(struct subdomain * subdomain,
 //                          struct grid * grid;

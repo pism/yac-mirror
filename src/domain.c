@@ -70,17 +70,17 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
 void init_subdomain_unstruct(struct subdomain * subdomain,
                              struct grid * grid,
                              struct communicator comm,
-                             unsigned const * global_corner_ids,
-                             unsigned const * corner_is_on_rank,
-                             unsigned const * global_cell_ids,
-                             unsigned const * cell_is_on_rank,
-                             unsigned const * global_edge_ids,
-                             unsigned const * edge_is_on_rank) {
+                             int * global_corner_ids,
+                             unsigned * corner_is_on_rank,
+                             int * global_cell_ids,
+                             unsigned * cell_is_on_rank,
+                             int * global_edge_ids,
+                             unsigned * edge_is_on_rank) {
 
    subdomain->grid = grid;
    subdomain->corner.global_ids = global_corner_ids;
-   subdomain->cell.global_ids = global_cell_ids;
-   subdomain->edge.global_ids = global_edge_ids;
+   subdomain->cell.global_ids   = global_cell_ids;
+   subdomain->edge.global_ids   = global_edge_ids;
 
    // if the global ids of the corners are provied
    if (global_corner_ids != NULL && corner_is_on_rank != NULL) {

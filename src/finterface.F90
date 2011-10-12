@@ -24,7 +24,7 @@
 !! - yac_fdef_cell_mask
 !! - yac_fdef_point_mask
 !! - yac_fdef_point_connectivity
-!! - yac_fdef_process_location
+!! - yac_fdef_index_location
 !!
 !! - yac_fdef_put
 !! - yac_fdef_get
@@ -462,23 +462,29 @@ subroutine yac_fdef_point_connectivity ( point_id,            &
 
 end subroutine yac_fdef_point_connectivity
 
-! ------------------------- def_process_location ------------------------
+! -------------------------- def_index_location -------------------------
 
-subroutine yac_fdef_process_location ( subdomain_id,      &
-                                       nbr_entries,       &
-                                       process_locations )
+subroutine yac_fdef_index_location ( subdomain_id,        &
+                                     nbr_entries,         &
+                                     location,            &
+                                     global_index,        &
+                                     global_index_rank )
 
-  use mo_finterface, dummy => yac_fdef_process_location
+  use mo_finterface, dummy => yac_fdef_index_location
 
   integer, intent (in) :: subdomain_id
   integer, intent (in) :: nbr_entries
-  integer, intent (in) :: process_locations(nbr_entries)
+  integer, intent (in) :: location
+  integer, intent (in) :: global_index(nbr_entries)
+  integer, intent (in) :: global_index_rank(nbr_entries)
 
-  call yac_cdef_process_location ( subdomain_id,       &
-                                   nbr_entries,        &
-                                   process_locations )
+  call yac_cdef_index_location ( subdomain_id,        &
+                                   nbr_entries,         &
+                                   location,            &
+                                   global_index,        &
+                                   global_index_rank )
  
-end subroutine yac_fdef_process_location
+end subroutine yac_fdef_index_location
 
 ! ----------------------------- def_field -------------------------------
 

@@ -12,7 +12,7 @@
 !>  - yac_fdef_elements
 !>  - yac_fdef_points
 !>  - yac_fdef_point_connectivity
-!>  - yac_fdef_process_location
+!>  - yac_fdef_index_location
 !>  - yac_fdef_cell_mask
 !>  - yac_fdef_point_mask
 !>
@@ -662,21 +662,25 @@ module mo_finterface
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran interface for the definition of process locations
+  !!   Fortran interface to specify the process location of indices.
   !!
   !----------------------------------------------------------------------
 
   interface
 
-     subroutine yac_fdef_process_location ( subdomain_id,        &
-                                            nbr_entries,         &
-                                            process_locations )
+     subroutine yac_fdef_index_location ( subdomain_id,        &
+                                          nbr_entries,         &
+                                          location,            &
+                                          global_index,        &
+                                          global_index_rank )
 
-       integer, intent (in) :: subdomain_id                    !< [IN] subdomain identifier
-       integer, intent (in) :: nbr_entries                     !< [IN] size of process_locations
-       integer, intent (in) :: process_locations(nbr_entries)  !< [IN] list of locations for each point
+       integer, intent (in) :: subdomain_id                   !< [IN] subdomain identifier
+       integer, intent (in) :: nbr_entries                    !< [IN] number of indices
+       integer, intent (in) :: location                       !< [IN] one of CELL/EDGE/POINT
+       integer, intent (in) :: global_index(nbr_entries)      !< [IN] global unique number of data point
+       integer, intent (in) :: global_index_rank(nbr_entries) !< [IN] rank of data point
 
-     end subroutine yac_fdef_process_location
+     end subroutine yac_fdef_index_location
 
   end interface
 
@@ -684,23 +688,27 @@ module mo_finterface
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran2C interfaces for the definition of process locations
+  !!   Fortran2C interface to specify the process location of indices
   !!
   !----------------------------------------------------------------------
 
   interface
 
-     subroutine yac_cdef_process_location ( subdomain_id,    &
-                                            nbr_entries,     &
-                                            process_locations ) bind(c)
+     subroutine yac_cdef_index_location ( subdomain_id,        &
+                                          nbr_entries,         &
+                                          location,            &
+                                          global_index,        &
+                                          global_index_rank ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
        integer ( kind=c_int ), value :: subdomain_id
        integer ( kind=c_int ), value :: nbr_entries
-       integer ( kind=c_int )        :: process_locations(nbr_entries)
+       integer ( kind=c_int ), value :: location
+       integer ( kind=c_int )        :: global_index(nbr_entries)
+       integer ( kind=c_int )        :: global_index_rank(nbr_entries)
 
-     end subroutine yac_cdef_process_location
+     end subroutine yac_cdef_index_location
 
   end interface
 
