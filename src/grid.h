@@ -60,9 +60,6 @@ struct grid {
 
    double * cell_corners_x, * cell_corners_y;
 
-   int * global_index;
-   int * global_index_rank;
-
    // grid data depending on grid type
    union {
       struct unstruct_grid unstruct;

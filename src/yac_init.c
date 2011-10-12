@@ -12,9 +12,6 @@ void yac_init ( ) {
   int ierr;
   int ierror;
 
-  int global_size;
-  int global_rank;
-
   int argc;
   char **argv;
 

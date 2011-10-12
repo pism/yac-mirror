@@ -1,13 +1,13 @@
-#undef __with_MPI // does not compile
-
 #include <stdlib.h>
 #include <stdio.h>
 #ifdef __with_MPI
 #include <mpi.h>
+#include "yacpar.h"
 #endif
 #include "exchange.h"
 #include "fields.h"
 #include "event.h"
+#include "utils.h"
 
 struct coupling_field *fptr;
 struct source    sptr;
@@ -34,9 +34,13 @@ struct source *source_locs;
 
 double dummy = -151169.0;
 
+/* Debughandling */
+
+int DEBUG = 1;
+int DEBUG_LEVEL = 2;
+
 /* Return code for error handling */
 
-char * err_string;
 int len;
 int ierr;
 
@@ -70,14 +74,13 @@ int yac_get ( int const field_id,
 #ifdef __with_MPI
 
   static MPI_Request *lrequests = NULL;
+  static MPI_Request lrequest;
 
   *info = 0;
 
   /* --------------------------------------------------------------------
-     Check field id and return if field was not declared.
+     TODO: Check field id and return if field was not declared.
      -------------------------------------------------------------------- */
-
-  if ( field_id < 1 || field_id > nbr_ICON_fields ) return ierror;
 
   fptr = unique_id_to_pointer(field_id);
 
@@ -87,9 +90,9 @@ int yac_get ( int const field_id,
 
   action = event_check ( fptr->event_id );
 
-  if ( debug == 1 && debug_level > 1 )
+  if ( DEBUG == 1 && DEBUG_LEVEL > 1 )
     printf ( "%i : get action for event %i %i %i %i %i \n",
-             ICON_global_rank, fptr->event_id,
+             global_rank, fptr->event_id,
              get_event_time_step(fptr->event_id),
              get_event_elapsed_time(fptr->event_id),
              get_event_delta_time(fptr->event_id), action );
@@ -105,7 +108,7 @@ int yac_get ( int const field_id,
   target_locs = fptr->target_locs;
 
   if ( target_locs != NULL ) {
-    for ( i = 0; i < target_loc_size; i++ ) {
+    for ( i = 0; i < fptr->target_loc_size; i++ ) {
       if ( target_locs[i].source_list_len > 0 ) n_recv++;
       else return ierror;
     }
@@ -113,15 +116,15 @@ int yac_get ( int const field_id,
 
   if ( n_recv == 0 ) return ierror;
 
-  lrequests = malloc ( n_recv);
+  lrequests = malloc ( n_recv * sizeof(lrequests[0]));
 
-  msg_fm_src = malloc ( msg_len * n_recv);
+  msg_fm_src = malloc ( msg_len * n_recv * sizeof(msg_fm_src[0]) );
 
   /* --------------------------------------------------------------------
      Post Receives of header messages
      -------------------------------------------------------------------- */
 
-  for ( n = 0; n < target_loc_size; n++ ) {
+  for ( n = 0; n < fptr->target_loc_size; n++ ) {
 
     tptr = target_locs[n];
 
@@ -129,12 +132,13 @@ int yac_get ( int const field_id,
 
       msgtag = initag + 1000 * fptr->global_field_id;
 
-      if ( debug == 1 && debug_level > 1 )
+      if ( DEBUG == 1 && DEBUG_LEVEL > 1 )
         printf ( "%i irecv : tag %i length %i from %i\n",
-                 ICON_global_rank, msgtag, msg_len, tptr.source_rank);
+                 global_rank, msgtag, msg_len, tptr.source_rank);
 
-      ierr = MPI_Irecv ( msg_fm_src(1,n), msg_len, MPI_INTEGER,
-                         tptr.source_rank, msgtag, ICON_comm_active, lrequests[n] );
+      ierr = MPI_Irecv ( msg_fm_src[idx*msg_len+n], msg_len, MPI_INT,
+                         tptr.source_rank, msgtag, global_comm, &lrequest );
+      lrequests[n] = lrequest;
     }
   }
 
@@ -148,7 +152,7 @@ int yac_get ( int const field_id,
 
   for ( n = 0; n < n_recv; n++ ) {
 
-    ierr = MPI_Waitany ( n_recv, lrequests, idx, wstatus, ierr );
+    ierr = MPI_Waitany ( n_recv, lrequests, &idx, &wstatus );
 
     len         = msg_fm_src[idx*msg_len+0];
     nbr_bundles = msg_fm_src[idx*msg_len+1];
@@ -156,7 +160,7 @@ int yac_get ( int const field_id,
     if ( nbr_bundles != nbr_vrt_bundles ) {
       printf ( "Number of bundles does not match! %i != %i \n",
                nbr_bundles, nbr_vrt_bundles );
-      ierr = MPI_Abort ( ICON_comm, 1, ierr );
+      ierr = MPI_Abort ( global_comm, 1 );
     }
 
     /* ------------------------------------------------------------------
@@ -167,11 +171,11 @@ int yac_get ( int const field_id,
 
       tptr = target_locs[idx];
 
-      recv_buffer = malloc ( len * nbr_vrt_bundles );
+      recv_buffer = malloc ( len * nbr_vrt_bundles * sizeof(recv_buffer[0]) );
 
       if ( ierr > 0 ) {
         printf ( "Error allocating receive buffer for field id %i \n", field_id );
-        ierr = MPI_Abort ( ICON_comm, 1, ierr );
+        ierr = MPI_Abort ( global_comm, 1 );
       }
 
       source_rank = wstatus.MPI_SOURCE;
@@ -180,11 +184,11 @@ int yac_get ( int const field_id,
       if ( tptr.source_rank != msg_fm_src[idx*msg_len+2] ) {
         printf ("Error: Messages got mixed up %i %i \n",
                 tptr.source_rank, msg_fm_src[idx*msg_len+2] );
-        ierr = MPI_Abort ( ICON_comm, 1, ierr );
+        ierr = MPI_Abort ( global_comm, 1 );
       }
 
       ierr = MPI_Recv ( recv_buffer, len*nbr_vrt_bundles, MPI_DOUBLE,
-                        source_rank, msgtag, ICON_comm_active, rstatus );
+                        source_rank, msgtag, global_comm, &rstatus );
 
       /* ----------------------------------------------------------------
          Scatter data into user buffer. Note that only internal values
@@ -194,9 +198,9 @@ int yac_get ( int const field_id,
       for ( m = 0; m < nbr_vrt_bundles; m++ ) {
         for (  i = 0; i < len; i++ ) {
           recv_field[m*nbr_hor_points+tptr.source_list[i]] = recv_buffer[m*len+i];
-          if ( debug == 1 && debug_level > 1 )
-            printf ( "%i  extract from %i : %i %i \n",
-                     ICON_global_rank, source_rank, tptr.source_list[i],
+          if ( DEBUG == 1 && DEBUG_LEVEL > 1 )
+            printf ( "%i  extract from %i : %i %e \n",
+                     global_rank, source_rank, tptr.source_list[i],
                      recv_buffer[m*len+i] );
         }
       }
@@ -233,10 +237,8 @@ int yac_put ( int const field_id,
   double weight;
 
   /* --------------------------------------------------------------------
-     Check field id and return if field was not declared.
+     TODO: Check field id and return if field was not declared.
      -------------------------------------------------------------------- */
-
-  if ( field_id < 0 || field_id > nbr_ICON_fields-1 ) return ierror;
 
   fptr = unique_id_to_pointer(field_id);
 
@@ -258,7 +260,7 @@ int yac_put ( int const field_id,
   if ( get_event_time_operation(fptr->event_id) != INSTANT ) {
 
     if ( fptr->send_field_acc == NULL ) {
-      fptr->send_field_acc = malloc ( nbr_points );
+      fptr->send_field_acc = malloc ( nbr_points  * sizeof(fptr->send_field_acc[0]) );
       fptr->accumulation_count = 0;
       for ( m = 0; m < nbr_vrt_bundles; m++ ) {
         for ( i = 0; i < nbr_hor_points; i++ ) {
@@ -286,9 +288,9 @@ int yac_put ( int const field_id,
 
   if ( action == COUPLING && end_of_run == 1 && lag > 0 ) coupling = 0;
 
-  if ( debug == 1 && debug_level > 1 )
+  if ( DEBUG == 1 && DEBUG_LEVEL > 1 )
     printf ( "%i : put action for event %i %i %i %i %i \n",
-             ICON_global_rank, fptr->event_id,
+             global_rank, fptr->event_id,
              get_event_time_step(fptr->event_id),
              get_event_elapsed_time(fptr->event_id),
              get_event_delta_time(fptr->event_id), action );
@@ -313,11 +315,11 @@ int yac_put ( int const field_id,
 
       if ( coupling > 0 ) {
 
-        send_buffer = malloc ( len * nbr_vrt_bundles );
+        send_buffer = malloc ( len * nbr_vrt_bundles * sizeof(send_buffer[0]) );
 
         if ( ierr > 0 ) {
           printf ("Error allocating send buffer for field id %i \n", field_id );
-          ierr = MPI_Abort ( ICON_comm, 1 );
+          ierr = MPI_Abort ( global_comm, 1 );
         }
 
         /* --------------------------------------------------------------
@@ -329,9 +331,9 @@ int yac_put ( int const field_id,
           for ( m = 0; m < nbr_vrt_bundles; m++ ) {
             for ( i = 0; i < len; i++ ) {
               send_buffer[m*len+i] = send_field[m*nbr_hor_points+sptr.source_list[i]];
-              if ( debug == 1 && debug_level > 1 )
-                printf ( "%i  extract for %i : %i  \n",
-                         ICON_global_rank, sptr.target_rank, send_buffer[m*len+i] );
+              if ( DEBUG == 1 && DEBUG_LEVEL > 1 )
+                printf ( "%i  extract for %i : %e  \n",
+                         global_rank, sptr.target_rank, send_buffer[m*len+i] );
             }
           }
         }
@@ -348,9 +350,9 @@ int yac_put ( int const field_id,
               send_buffer[m*len+i] = weight *
                 fptr->send_field_acc[m*nbr_hor_points+sptr.source_list[i]];
 
-                if ( debug == 1 && debug_level > 1 )
-                  printf ( "%i  extract for %i : %i  \n",
-                           ICON_global_rank, sptr.target_rank, send_buffer[m*len+i] );
+                if ( DEBUG == 1 && DEBUG_LEVEL > 1 )
+                  printf ( "%i  extract for %i : %e  \n",
+                           global_rank, sptr.target_rank, send_buffer[m*len+i] );
             }
           }
         } // fptr->coupling.time_operation
@@ -363,10 +365,10 @@ int yac_put ( int const field_id,
 
         msg_to_tgt[0] = len;
         msg_to_tgt[1] = nbr_vrt_bundles;
-        msg_to_tgt[2] = ICON_global_rank;
+        msg_to_tgt[2] = global_rank;
 
-        ierr = psmile_bsend ( msg_to_tgt, msg_len, &
-                              MPI_INTEGER, sptr.target_rank, msgtag, ICON_comm_active, ierr );
+        ierr = yac_bsend ( msg_to_tgt, msg_len, MPI_INT,
+                           sptr.target_rank, msgtag, global_comm );
 
         /* --------------------------------------------------------------
            Send data 
@@ -374,12 +376,12 @@ int yac_put ( int const field_id,
 
         msgtag = msgtag + 1;
 
-        ierr = psmile_bsend ( send_buffer, len*nbr_vrt_bundles, &
-                              MPI_DOUBLE, sptr.target_rank, msgtag, ICON_comm_active, ierr );
+        ierr = yac_bsend ( send_buffer, len*nbr_vrt_bundles,
+                           MPI_DOUBLE, sptr.target_rank, msgtag, global_comm );
 
         /* --------------------------------------------------------------
            Deallocate send buffer as the memory management is done inside
-           psmile_bsend 
+           yac_bsend 
            -------------------------------------------------------------- */
 
         free (send_buffer);

@@ -33,6 +33,7 @@ libyac_a_SOURCES = 							\
 	grid.h								\
 	halo_data_exchange.c						\
 	halo_data_exchange.h						\
+	index_exchange.c						\
 	interface.c							\
 	interface.h							\
 	interpolation.c							\
@@ -49,7 +50,6 @@ libyac_a_SOURCES = 							\
 	wavg_interpolation.c						\
 	wavg_interpolation.h						\
 	yac_init.c							\
-	yac_exchange.c							\
 	yac_finalize.c							\
 	yac_search.c							\
 	yac_send.c

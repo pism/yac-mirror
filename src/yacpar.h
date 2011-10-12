@@ -17,6 +17,9 @@
 
   MPI_Comm global_comm;
 
+  int global_size;
+  int global_rank;
+
   int err_len;
 
   char err_string[MPI_MAX_ERROR_STRING];
