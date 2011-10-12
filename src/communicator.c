@@ -4,13 +4,15 @@
 
 #include "communicator.h"
 #include "communicator_local.h"
+#include "communicator_mpi.h"
 #include "utils.h"
-
 
 unsigned get_comm_size(struct communicator const comm) {
 
    if (comm.type == LOCAL)
       return get_comm_size_local(comm);
+   else if (comm.type == MPI)
+      return get_comm_size_mpi(comm);
 
    return -1;
 }
@@ -19,6 +21,8 @@ unsigned get_comm_rank(struct communicator const comm) {
 
    if (comm.type == LOCAL)
       return get_comm_rank_local(comm);
+   else if (comm.type == MPI)
+      return get_comm_rank_mpi(comm);
 
    return -1;
 }
@@ -39,6 +43,12 @@ void comm_bsend(void const * send_buffer, unsigned count,
          comm_bsend_local(send_buffer, count, data_type, dest, tag, comm);
          break;
       }
+      case MPI: {
+
+         comm_bsend_mpi(send_buffer, count, data_type, dest, tag, comm);
+         break;
+      }
+
    };
 }
 
@@ -62,6 +72,13 @@ void comm_recv_callback(unsigned count, enum comm_data_type data_type,
                                   recv_callback_cancel);
          break;
       }
+      case MPI: {
+
+         comm_recv_callback_mpi(count, data_type, source, tag,
+                                comm, user_data, recv_callback,
+                                recv_callback_cancel);
+         break;
+      }
    };
 }
 
@@ -81,6 +98,11 @@ void comm_recv(void * recv_buffer, unsigned * count,
          comm_recv_local(recv_buffer, count, data_type, source, tag, comm);
          break;
       }
+      case MPI: {
+
+         comm_recv_mpi(recv_buffer, count, data_type, source, tag, comm);
+         break;
+      }
    };
 }
 
@@ -93,6 +115,11 @@ void comm_wait(struct communicator * comm, unsigned tag) {
          comm_wait_local(comm, tag);
          break;
       }
+      case MPI: {
+
+         comm_wait_mpi(comm, tag);
+         break;
+      }
    };
 }
 
@@ -103,6 +130,11 @@ void comm_cancel_recv(struct communicator * comm, unsigned tag) {
       case LOCAL: {
 
          comm_cancel_recv_local(comm, tag);
+         break;
+      }
+      case MPI: {
+
+         comm_cancel_recv_mpi(comm, tag);
          break;
       }
    };
@@ -122,6 +154,11 @@ void free_communicator(struct communicator * comm) {
          free_communicator_local(comm);
          break;
       }
+      case MPI: {
+
+         free_communicator_mpi(comm);
+         break;
+      }
    };
 }
 
@@ -129,5 +166,58 @@ void comm_allgather(void * send_buffer, unsigned send_count,
                     void * recv_buffer, unsigned recv_count, 
                     enum comm_data_type data_type, struct communicator * comm) {
 
-   
+   // not yet implemented
+   exit(EXIT_FAILURE);
+}
+
+void comm_split(struct communicator comm, int color, int key,
+                struct communicator * new_comm) {
+
+   switch (comm.type) {
+
+      case LOCAL: {
+
+         // not implemented
+         exit(EXIT_FAILURE);
+      }
+      case MPI: {
+
+         comm_split_mpi(comm, color, key, new_comm);
+         break;
+      }
+   };
+}
+
+void comm_abort(struct communicator comm) {
+
+   switch (comm.type) {
+
+      case LOCAL: {
+
+         comm_abort_local(comm);
+         break;
+      }
+      case MPI: {
+
+         comm_abort_mpi(comm);
+         break;
+      }
+   };
+}
+
+void comm_finalize(enum comm_type type) {
+
+   switch (type) {
+
+      case LOCAL: {
+
+         comm_finalize_local();
+         break;
+      }
+      case MPI: {
+
+         comm_finalize_mpi();
+         break;
+      }
+   };
 }

@@ -1,0 +1,27 @@
+#ifndef COMMUNICATOR_MPI_H
+#define COMMUNICATOR_MPI_H
+
+#include "communicator.h"
+
+void init_mpi_comm(struct communicator * comm);
+unsigned get_comm_size_mpi(struct communicator const comm);
+unsigned get_comm_rank_mpi(struct communicator const comm);
+void comm_bsend_mpi(void const * send_buffer, unsigned count,
+                    enum comm_data_type data_type, unsigned dest,
+                    unsigned tag, struct communicator * comm);
+void comm_recv_callback_mpi(unsigned count, enum comm_data_type data_type,
+                            unsigned source, unsigned tag,
+                            struct communicator * comm, void * user_data,
+                            func_recv_callback recv_callback,
+                            func_recv_callback_cancel recv_callback_cancel);
+void comm_recv_mpi(void * recv_buffer, unsigned * count,
+                   enum comm_data_type data_type, unsigned source,
+                   unsigned tag, struct communicator * comm);
+void comm_wait_mpi(struct communicator * comm, unsigned tag);
+void comm_cancel_recv_mpi(struct communicator * comm, unsigned tag);
+void comm_split_mpi(struct communicator comm, int color, int key,
+                    struct communicator * new_comm);
+void comm_abort_mpi(struct communicator comm);
+void free_communicator_mpi(struct communicator * comm);
+void comm_finalize_mpi();
+#endif // COMMUNICATOR_MPI_H

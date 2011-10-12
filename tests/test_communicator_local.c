@@ -1,6 +1,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#include "tests.h"
+
 #include "communicator.h"
 #include "communicator_local.h"
 
@@ -12,17 +14,17 @@ void recv_callback(struct communicator * comm, struct comm_message message,
                    void * orig_data) {
 
    if (message.count != 4)
-      fputs("error in message.count\n",stderr), num_errors++;
+      PUT_ERR("error in message.count\n")
 
    if (message.dst_rank != get_comm_rank(*comm))
-      fputs("error in message.dst_rank\n",stderr), num_errors++;
+      PUT_ERR("error in message.dst_rank\n")
 
    unsigned * send_data = orig_data;
    unsigned i;
 
    for (i = 0; i < 4; ++i)
       if (((unsigned *)(message.buffer))[i] != send_data[i])
-         fputs("error in message.buffer\n",stderr), num_errors++;
+         PUT_ERR("error in message.buffer\n")
 
    num_received_messages++;
 }
@@ -41,7 +43,7 @@ int main (void) {
 
       {
          if (get_comm_size(comm) != 1)
-            fputs("error in get_comm_size\n",stderr), num_errors++;
+            PUT_ERR("error in get_comm_size\n")
       }
 
       {
@@ -52,7 +54,7 @@ int main (void) {
          ids[2] = get_unique_comm_tag(comm, "edge");
 
          if (ids[0] == ids[1] || ids[0] == ids[2] || ids[1] == ids[2])
-            fputs("error in get_unique_comm_tag\n",stderr), num_errors++;
+            PUT_ERR("error in get_unique_comm_tag\n")
       }
 
       { // test sending of data (first send then recv)
@@ -69,7 +71,7 @@ int main (void) {
          comm_wait(&comm, 0);
 
          if (num_received_messages != 1)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
       }
 
       { // test sending of data (first recv then send)
@@ -86,7 +88,7 @@ int main (void) {
          comm_wait(&comm, 0);
 
          if (num_received_messages != 1)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
       }
 
       { // test sending of two data packages (first send then recv)
@@ -106,7 +108,7 @@ int main (void) {
          comm_wait(&comm, 0);
 
          if (num_received_messages != 2)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
       }
 
       { // test sending of two data packages (first recv then send)
@@ -126,7 +128,7 @@ int main (void) {
          comm_wait(&comm, 0);
 
          if (num_received_messages != 2)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
       }
 
       { // test sending of two data packages with different tags
@@ -147,7 +149,7 @@ int main (void) {
          comm_wait(&comm, 1);
 
          if (num_received_messages != 2)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
       }
 
       { // test sending of two data packages with different tags
@@ -168,7 +170,7 @@ int main (void) {
          comm_wait(&comm, 1);
 
          if (num_received_messages != 2)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
       }
 
       { // test sending of two data packages with different tags using blocking recv
@@ -187,14 +189,14 @@ int main (void) {
          comm_recv(recv_data[1], recv_count+1, COMM_UINT, 0, 1, &comm);
 
          if (recv_count[0] != 4 || recv_count[1] != 4)
-            fputs("error in comm_recv count\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv count\n")
 
          unsigned i;
 
          for (i = 0; i < 4; ++i)
             if (recv_data[0][i] != send_data[0][i] ||
                 recv_data[1][i] != send_data[1][i])
-               fputs("error in comm_recv recv_data\n",stderr), num_errors++;
+               PUT_ERR("error in comm_recv recv_data\n")
       }
 
       { // test sending of two data packages with different tags using blocking recv
@@ -213,14 +215,14 @@ int main (void) {
          comm_recv(recv_data[0], recv_count+0, COMM_UINT, 0, 0, &comm);
 
          if (recv_count[0] != 4 || recv_count[1] != 4)
-            fputs("error in comm_recv count\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv count\n")
 
          unsigned i;
 
          for (i = 0; i < 4; ++i)
             if (recv_data[0][i] != send_data[0][i] ||
                 recv_data[1][i] != send_data[1][i])
-               fputs("error in comm_recv recv_data\n",stderr), num_errors++;
+               PUT_ERR("error in comm_recv recv_data\n")
       }
 
       free_communicator(&comm);
@@ -234,12 +236,12 @@ int main (void) {
 
       {
          if ((get_comm_size(comm_a) != 2) || (get_comm_size(comm_b) != 2))
-            fputs("error in get_comm_size\n",stderr), num_errors++;
+            PUT_ERR("error in get_comm_size\n")
       }
 
       {
          if ((get_comm_rank(comm_a) != 0) || (get_comm_rank(comm_b) != 1))
-            fputs("error in get_comm_rank\n",stderr), num_errors++;
+            PUT_ERR("error in get_comm_rank\n")
       }
 
       { // test sending of two data packages with different tags
@@ -260,7 +262,7 @@ int main (void) {
          comm_wait(&comm_a, 1);
 
          if (num_received_messages != 2)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
 
          num_received_messages = 0;
       }
@@ -283,7 +285,7 @@ int main (void) {
          comm_wait(&comm_b, 1);
 
          if (num_received_messages != 2)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
 
          num_received_messages = 0;
       }
@@ -308,7 +310,7 @@ int main (void) {
          comm_wait(&comm_b, 1);
 
          if (num_received_messages != 2)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
 
          num_received_messages = 0;
       }
@@ -333,7 +335,7 @@ int main (void) {
          comm_wait(&comm_b, 1);
 
          if (num_received_messages != 2)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
 
          num_received_messages = 0;
       }
@@ -364,7 +366,7 @@ int main (void) {
          comm_wait(&comm_a, 4), comm_wait(&comm_b, 4);
 
          if (num_received_messages != 4)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
 
          num_received_messages = 0;
       }
@@ -396,9 +398,9 @@ int main (void) {
          comm_bsend(send_data[0], 4, COMM_UINT, 0, 2, &comm);
 
          if (num_received_messages != 1)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
          if (num_canceled_messages != 1)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
 
          num_received_messages = 0;
          num_canceled_messages = 0;
@@ -407,9 +409,9 @@ int main (void) {
          comm_cancel_recv(&comm, 4);
 
          if (num_received_messages != 1)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
          if (num_canceled_messages != 1)
-            fputs("error in comm_recv_callback\n",stderr), num_errors++;
+            PUT_ERR("error in comm_recv_callback\n")
 
          num_received_messages = 0;
          num_canceled_messages = 0;
@@ -418,5 +420,7 @@ int main (void) {
       free_communicator(&comm);
    }
 
-   return (num_errors == 0)?EXIT_SUCCESS:EXIT_FAILURE;
+   comm_finalize(LOCAL);
+
+   return TEST_EXIT_CODE;
 }

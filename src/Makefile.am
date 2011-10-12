@@ -13,6 +13,8 @@ libyac_a_SOURCES = 							\
 	communicator.h							\
 	communicator_local.c						\
 	communicator_local.h						\
+	communicator_mpi.c						\
+	communicator_mpi.h						\
 	component.c							\
 	component.h							\
 	data_exchange.c							\

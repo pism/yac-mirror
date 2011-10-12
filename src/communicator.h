@@ -13,7 +13,7 @@ enum comm_data_type {
 
 enum comm_type {
 
-   // MPI,
+   MPI,
    LOCAL, // a communicator for a set up with only one process
           // mainly used for testing
 
@@ -67,6 +67,13 @@ void comm_allgather(void * send_buffer, unsigned send_count,
                     void * recv_buffer, unsigned recv_count, 
                     enum comm_data_type data_type, struct communicator * comm);
 
+void comm_split(struct communicator comm, int color, int key,
+                struct communicator * new_comm);
+
+void comm_abort(struct communicator comm);
+
 unsigned get_unique_comm_tag(struct communicator comm, char * identifier_string);
+
+void comm_finalize(enum comm_type type);
 
 #endif // COMMUNICATOR_H

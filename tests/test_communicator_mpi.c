@@ -1,0 +1,437 @@
+#include <stdlib.h>
+#include <stdio.h>
+
+#include "tests.h"
+
+#ifdef __with_MPI
+
+#include "communicator.h"
+#include "communicator_mpi.h"
+
+
+unsigned num_errors = 0;
+unsigned num_received_messages = 0;
+unsigned num_canceled_messages = 0;
+
+void recv_callback(struct communicator * comm, struct comm_message message,
+                   void * orig_data) {
+
+   if (message.count != 4)
+      PUT_ERR("error in message.count\n")
+
+   if (message.dst_rank != get_comm_rank(*comm))
+      PUT_ERR("error in message.dst_rank\n")
+
+   unsigned * send_data = orig_data;
+   unsigned i;
+
+   for (i = 0; i < 4; ++i)
+      if (((unsigned *)(message.buffer))[i] != send_data[i])
+         PUT_ERR("error in message.buffer\n")
+
+   num_received_messages++;
+}
+
+void recv_callback_cancel(struct communicator * comm, void * orig_data) {
+
+   num_canceled_messages++;
+}
+
+int main (void) {
+
+   { // tests with a single process in comm
+      struct communicator * comm;
+
+      comm = malloc(1 * sizeof(*comm));
+
+      init_mpi_comm(comm);
+
+      // split if there is more than one process
+      if (get_comm_size(*comm) > 1) {
+
+         struct communicator * temp_comm;
+
+         temp_comm = malloc(1 * sizeof(*temp_comm));
+
+         comm_split(*comm, get_comm_rank(*comm), 0, temp_comm);
+
+         free_communicator(comm);
+         free(comm);
+
+         comm = temp_comm;
+      }
+
+      {
+         if (get_comm_size(*comm) != 1)
+            PUT_ERR("error in get_comm_size\n")
+      }
+
+      {
+         unsigned ids[3];
+
+         ids[0] = get_unique_comm_tag(*comm, "corner");
+         ids[1] = get_unique_comm_tag(*comm, "cell");
+         ids[2] = get_unique_comm_tag(*comm, "edge");
+
+         if (ids[0] == ids[1] || ids[0] == ids[2] || ids[1] == ids[2])
+            PUT_ERR("error in get_unique_comm_tag\n")
+      }
+
+      { // test sending of data (first send then recv)
+
+         unsigned send_data[4] = {0,1,2,3};
+
+         num_received_messages = 0;
+
+         comm_bsend(send_data, 4, COMM_UINT, 0, 0, comm);
+
+         comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data,
+                            recv_callback, NULL);
+
+         comm_wait(comm, 0);
+
+         if (num_received_messages != 1)
+            PUT_ERR("error in comm_recv_callback\n")
+      }
+
+      { // test sending of data (first recv then send)
+
+         unsigned send_data[4] = {0,1,2,3};
+
+         num_received_messages = 0;
+
+         comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data,
+                            recv_callback, NULL);
+
+         comm_bsend(send_data, 4, COMM_UINT, 0, 0, comm);
+
+         comm_wait(comm, 0);
+
+         if (num_received_messages != 1)
+            PUT_ERR("error in comm_recv_callback\n")
+      }
+
+      { // test sending of two data packages (first send then recv)
+
+         unsigned send_data[2][4] = {{0,1,2,3}, {3,2,1,0}};
+
+         num_received_messages = 0;
+
+         comm_bsend(send_data[0], 4, COMM_UINT, 0, 0, comm);
+         comm_bsend(send_data[1], 4, COMM_UINT, 0, 0, comm);
+
+         comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[0],
+                            recv_callback, NULL);
+         comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[1],
+                            recv_callback, NULL);
+
+         comm_wait(comm, 0);
+
+         if (num_received_messages != 2)
+            PUT_ERR("error in comm_recv_callback\n")
+      }
+
+      { // test sending of two data packages (first recv then send)
+
+         unsigned send_data[2][4] = {{0,1,2,3}, {3,2,1,0}};
+
+         num_received_messages = 0;
+
+         comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[0],
+                            recv_callback, NULL);
+         comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[1],
+                            recv_callback, NULL);
+
+         comm_bsend(send_data[0], 4, COMM_UINT, 0, 0, comm);
+         comm_bsend(send_data[1], 4, COMM_UINT, 0, 0, comm);
+
+         comm_wait(comm, 0);
+
+         if (num_received_messages != 2)
+            PUT_ERR("error in comm_recv_callback\n")
+      }
+
+      { // test sending of two data packages with different tags
+
+         unsigned send_data[2][4] = {{0,1,2,3}, {3,2,1,0}};
+
+         num_received_messages = 0;
+
+         comm_bsend(send_data[0], 4, COMM_UINT, 0, 0, comm);
+         comm_bsend(send_data[1], 4, COMM_UINT, 0, 1, comm);
+
+         comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[0],
+                            recv_callback, NULL);
+         comm_recv_callback(4, COMM_UINT, 0, 1, comm, send_data[1],
+                            recv_callback, NULL);
+
+         comm_wait(comm, 0);
+         comm_wait(comm, 1);
+
+         if (num_received_messages != 2)
+            PUT_ERR("error in comm_recv_callback\n")
+      }
+
+      { // test sending of two data packages with different tags
+
+         unsigned send_data[2][4] = {{0,1,2,3}, {3,2,1,0}};
+
+         num_received_messages = 0;
+
+         comm_bsend(send_data[0], 4, COMM_UINT, 0, 0, comm);
+         comm_bsend(send_data[1], 4, COMM_UINT, 0, 1, comm);
+
+         comm_recv_callback(4, COMM_UINT, 0, 1, comm, send_data[1],
+                            recv_callback, NULL);
+         comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[0],
+                            recv_callback, NULL);
+
+         comm_wait(comm, 0);
+         comm_wait(comm, 1);
+
+         if (num_received_messages != 2)
+            PUT_ERR("error in comm_recv_callback\n")
+      }
+
+      { // test sending of two data packages with different tags using blocking recv
+
+         unsigned send_data[2][4] = {{0,1,2,3}, {3,2,1,0}};
+         unsigned recv_data[2][4];
+
+         num_received_messages = 0;
+
+         comm_bsend(send_data[0], 4, COMM_UINT, 0, 0, comm);
+         comm_bsend(send_data[1], 4, COMM_UINT, 0, 1, comm);
+
+         unsigned recv_count[2] = {4,4};
+
+         comm_recv(recv_data[0], recv_count+0, COMM_UINT, 0, 0, comm);
+         comm_recv(recv_data[1], recv_count+1, COMM_UINT, 0, 1, comm);
+
+         if (recv_count[0] != 4 || recv_count[1] != 4)
+            PUT_ERR("error in comm_recv count\n")
+
+         unsigned i;
+
+         for (i = 0; i < 4; ++i)
+            if (recv_data[0][i] != send_data[0][i] ||
+                recv_data[1][i] != send_data[1][i])
+               PUT_ERR("error in comm_recv recv_data\n")
+      }
+
+      { // test sending of two data packages with different tags using blocking recv
+
+         unsigned send_data[2][4] = {{0,1,2,3}, {3,2,1,0}};
+         unsigned recv_data[2][4];
+
+         num_received_messages = 0;
+
+         comm_bsend(send_data[0], 4, COMM_UINT, 0, 0, comm);
+         comm_bsend(send_data[1], 4, COMM_UINT, 0, 1, comm);
+
+         unsigned recv_count[2] = {4,4};
+
+         comm_recv(recv_data[1], recv_count+1, COMM_UINT, 0, 1, comm);
+         comm_recv(recv_data[0], recv_count+0, COMM_UINT, 0, 0, comm);
+
+         if (recv_count[0] != 4 || recv_count[1] != 4)
+            PUT_ERR("error in comm_recv count\n")
+
+         unsigned i;
+
+         for (i = 0; i < 4; ++i)
+            if (recv_data[0][i] != send_data[0][i] ||
+                recv_data[1][i] != send_data[1][i])
+               PUT_ERR("error in comm_recv recv_data\n")
+      }
+
+      free_communicator(comm);
+      free(comm);
+   }
+
+   { // tests with two rank
+      struct communicator * comm;
+
+      comm = malloc(1 * sizeof(*comm));
+
+      init_mpi_comm(comm);
+
+      // split if there are more than two process
+      if (get_comm_size(*comm) > 2) {
+
+         struct communicator * temp_comm;
+
+         temp_comm = malloc(1 * sizeof(*temp_comm));
+
+         comm_split(*comm, get_comm_rank(*comm)>>1, 0, temp_comm);
+
+         free_communicator(comm);
+         free(comm);
+
+         comm = temp_comm;
+      }
+
+      if (get_comm_size(*comm) > 2 || get_comm_size(*comm) < 1)
+         PUT_ERR("error in get_comm_size\n")
+
+      if (get_comm_size(*comm) == 2) {
+
+         unsigned rank;
+
+         rank = get_comm_rank(*comm);
+
+         { // test sending of two data packages with different tags
+
+            unsigned send_data[2][4] = {{0,1,2,3}, {3,2,1,0}};
+
+            num_received_messages = 0;
+
+            comm_bsend(send_data[0], 4, COMM_UINT, rank^1, 0, comm);
+            comm_bsend(send_data[1], 4, COMM_UINT, rank^1, 1, comm);
+
+            comm_recv_callback(4, COMM_UINT, rank^1, 1, comm, send_data[1],
+                               recv_callback, NULL);
+            comm_recv_callback(4, COMM_UINT, rank^1, 0, comm, send_data[0],
+                               recv_callback, NULL);
+
+            comm_wait(comm, 0);
+            comm_wait(comm, 1);
+
+            if (num_received_messages != 2)
+               PUT_ERR("error in comm_recv_callback\n")
+
+            num_received_messages = 0;
+         }
+
+         { // test sending of two data packages with different tags
+
+            unsigned send_data[2][4] = {{0,1,2,3}, {3,2,1,0}};
+
+            num_received_messages = 0;
+
+            comm_bsend(send_data[0], 4, COMM_UINT, rank, 0, comm);
+            comm_bsend(send_data[1], 4, COMM_UINT, rank, 1, comm);
+
+            comm_recv_callback(4, COMM_UINT, rank, 1, comm, send_data[1],
+                               recv_callback, NULL);
+            comm_recv_callback(4, COMM_UINT, rank, 0, comm, send_data[0],
+                               recv_callback, NULL);
+
+            comm_wait(comm, 0);
+            comm_wait(comm, 1);
+
+            if (num_received_messages != 2)
+               PUT_ERR("error in comm_recv_callback\n")
+
+            num_received_messages = 0;
+         }
+
+         { // test exchange of two data packages with different tags between processes
+
+            unsigned send_data[2][4] = {{0,1,2,3}, {3,2,1,0}};
+
+            num_received_messages = 0;
+
+            comm_recv_callback(4, COMM_UINT, rank^1, 1+rank, comm, send_data[0],
+                               recv_callback, NULL);
+            comm_recv_callback(4, COMM_UINT, rank^1, 3+rank, comm, send_data[1],
+                               recv_callback, NULL);
+
+            comm_bsend(send_data[0], 4, COMM_UINT, rank^1, 1+(rank^1), comm);
+            comm_bsend(send_data[1], 4, COMM_UINT, rank^1, 3+(rank^1), comm);
+
+            comm_wait(comm, 1);
+            comm_wait(comm, 2);
+            comm_wait(comm, 3);
+            comm_wait(comm, 4);
+
+            if (num_received_messages != 2)
+               PUT_ERR("error in comm_recv_callback\n")
+
+            num_received_messages = 0;
+         }
+      }
+
+      free_communicator(comm);
+      free(comm);
+   }
+
+   {
+
+      struct communicator * comm;
+
+      comm = malloc(1 * sizeof(*comm));
+
+      init_mpi_comm(comm);
+
+      // split if there is more than one process
+      if (get_comm_size(*comm) > 1) {
+
+         struct communicator * temp_comm;
+
+         temp_comm = malloc(1 * sizeof(*temp_comm));
+
+         comm_split(*comm, get_comm_rank(*comm), 0, temp_comm);
+
+         free_communicator(comm);
+         free(comm);
+
+         comm = temp_comm;
+      }
+
+      { // test the cancelation of asynchronous receives
+
+         unsigned send_data[2][4] = {{0,1,2,3}, {3,2,1,0}};
+
+         comm_recv_callback(4, COMM_UINT, 0, 1, comm, send_data[0],
+                            recv_callback, recv_callback_cancel);
+         comm_recv_callback(4, COMM_UINT, 0, 2, comm, send_data[0],
+                            recv_callback, recv_callback_cancel);
+         comm_recv_callback(4, COMM_UINT, 0, 3, comm, send_data[1],
+                            recv_callback, recv_callback_cancel);
+         comm_recv_callback(4, COMM_UINT, 0, 4, comm, send_data[1],
+                            recv_callback, recv_callback_cancel);
+
+         comm_cancel_recv(comm, 1);
+         comm_bsend(send_data[0], 4, COMM_UINT, 0, 2, comm);
+
+         if (num_received_messages != 1)
+            PUT_ERR("error in comm_recv_callback\n")
+         if (num_canceled_messages != 1)
+            PUT_ERR("error in comm_recv_callback\n")
+
+         num_received_messages = 0;
+         num_canceled_messages = 0;
+
+         comm_bsend(send_data[1], 4, COMM_UINT, 0, 3, comm);
+         comm_cancel_recv(comm, 4);
+
+         if (num_received_messages != 1)
+            PUT_ERR("error in comm_recv_callback\n")
+         if (num_canceled_messages != 1)
+            PUT_ERR("error in comm_recv_callback\n")
+
+         num_received_messages = 0;
+         num_canceled_messages = 0;
+      }
+      
+      free_communicator(comm);
+   }
+
+   if (TEST_EXIT_CODE) {
+      struct communicator comm;
+      init_mpi_comm(&comm);
+      comm_abort(comm);
+   }
+
+   comm_finalize(MPI);
+
+   return TEST_EXIT_CODE;
+}
+#else
+int main() {
+
+   // no mpi
+   return EXIT_FAILURE;
+}
+#endif

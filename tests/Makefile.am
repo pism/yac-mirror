@@ -3,7 +3,8 @@ noinst_PROGRAMS =							\
 	test_bisection.x						\
 	test_bnd_circle.x						\
 	test_cell_search.x						\
-	test_communicator.x						\
+	test_communicator_local.x					\
+	test_communicator_mpi.x						\
 	test_data_exchange_direct.x					\
 	test_def_elements.x						\
 	test_def_grid.x							\
@@ -67,7 +68,9 @@ test_overlap_x_SOURCES = test_overlap.c
 
 test_quicksort_x_SOURCES = test_quicksort.c
 
-test_communicator_x_SOURCES = test_communicator.c
+test_communicator_local_x_SOURCES = test_communicator_local.c
+
+test_communicator_mpi_x_SOURCES = test_communicator_mpi.c
 
 test_domain_x_SOURCES = test_domain.c
 
@@ -87,4 +90,4 @@ if ! use_iso_c_fortran
 AM_FCFLAGS += -D__WITHOUT_ISO_C_BINDING
 endif
 
-TESTS = $(noinst_PROGRAMS)
+TESTS = $(noinst_PROGRAMS) test_mpi_communicator.sh
