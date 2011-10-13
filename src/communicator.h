@@ -68,6 +68,10 @@ void comm_allgather(void * send_buffer, unsigned send_count,
                     void * recv_buffer, unsigned recv_count, 
                     enum comm_data_type data_type, struct communicator * comm);
 
+void comm_allgatherv(void * send_buffer, unsigned send_count,
+                     void * recv_buffer, unsigned * recv_counts, 
+                     enum comm_data_type data_type, struct communicator * comm);
+
 void comm_split(struct communicator comm, int color, int key,
                 struct communicator * new_comm);
 

@@ -166,8 +166,40 @@ void comm_allgather(void * send_buffer, unsigned send_count,
                     void * recv_buffer, unsigned recv_count, 
                     enum comm_data_type data_type, struct communicator * comm) {
 
-   // not yet implemented
-   exit(EXIT_FAILURE);
+   switch (comm->type) {
+
+      case LOCAL: {
+
+         // not implemented
+         exit(EXIT_FAILURE);
+      }
+      case MPI: {
+
+         comm_allgather_mpi(send_buffer, send_count, recv_buffer, recv_count,
+                            data_type, comm);
+         break;
+      }
+   };
+}
+
+void comm_allgatherv(void * send_buffer, unsigned send_count,
+                     void * recv_buffer, unsigned * recv_counts, 
+                     enum comm_data_type data_type, struct communicator * comm){
+
+   switch (comm->type) {
+
+      case LOCAL: {
+
+         // not implemented
+         exit(EXIT_FAILURE);
+      }
+      case MPI: {
+
+         comm_allgatherv_mpi(send_buffer, send_count, recv_buffer, recv_counts,
+                             data_type, comm);
+         break;
+      }
+   };
 }
 
 void comm_split(struct communicator comm, int color, int key,

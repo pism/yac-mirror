@@ -19,6 +19,13 @@ void comm_recv_mpi(void * recv_buffer, unsigned * count,
                    unsigned tag, struct communicator * comm);
 void comm_wait_mpi(struct communicator * comm, unsigned tag);
 void comm_cancel_recv_mpi(struct communicator * comm, unsigned tag);
+void comm_allgather_mpi(void * send_buffer, unsigned send_count,
+                        void * recv_buffer, unsigned recv_count, 
+                        enum comm_data_type data_type,
+                        struct communicator * comm);
+void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
+                         void * recv_buffer, unsigned * recv_counts, 
+                         enum comm_data_type data_type, struct communicator * comm);
 void comm_split_mpi(struct communicator comm, int color, int key,
                     struct communicator * new_comm);
 void comm_abort_mpi(struct communicator comm);

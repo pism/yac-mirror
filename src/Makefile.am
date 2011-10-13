@@ -21,6 +21,8 @@ libyac_a_SOURCES = 							\
 	data_exchange.h							\
 	direct_data_exchange.c						\
 	direct_data_exchange.h						\
+	direct_data_exchange_coll.c					\
+	direct_data_exchange_coll.h					\
 	domain.c							\
 	domain.h							\
 	event.c								\

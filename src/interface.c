@@ -16,7 +16,9 @@ struct pre_subdomain {
 
    char * name;
    struct grid * grid;
-   struct global_mapping corner, cell, edge; // contains mapping information
+   struct global_mapping corner; // contains mapping information
+   struct global_mapping cell;   // contains mapping information
+   struct global_mapping edge;   // contains mapping information
 };
 
 union subdomain_union {

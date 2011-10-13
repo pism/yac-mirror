@@ -6,6 +6,7 @@ noinst_PROGRAMS =							\
 	test_communicator_local.x					\
 	test_communicator_mpi.x						\
 	test_data_exchange_direct.x					\
+	test_data_exchange_direct_coll.x				\
 	test_def_elements.x						\
 	test_def_grid.x							\
 	test_def_points.x						\
@@ -76,6 +77,8 @@ test_domain_x_SOURCES = test_domain.c
 
 test_data_exchange_direct_x_SOURCES = test_data_exchange_direct.c
 
+test_data_exchange_direct_coll_x_SOURCES = test_data_exchange_direct_coll.c
+
 test_bnd_circle_x_SOURCES = test_bnd_circle.c
 
 test_global_search_x_SOURCE = test_global_search.c
@@ -90,4 +93,4 @@ if ! use_iso_c_fortran
 AM_FCFLAGS += -D__WITHOUT_ISO_C_BINDING
 endif
 
-TESTS = $(noinst_PROGRAMS) test_mpi_communicator.sh
+TESTS = $(noinst_PROGRAMS) test_mpi_communicator.sh test_mpi_direct_data_exchange_coll.sh 

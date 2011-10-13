@@ -369,6 +369,55 @@ void comm_cancel_recv_mpi(struct communicator * comm, unsigned tag) {
    check_open_requests(comm);
 }
 
+void comm_allgather_mpi(void * send_buffer, unsigned send_count,
+                        void * recv_buffer, unsigned recv_count, 
+                        enum comm_data_type data_type,
+                        struct communicator * comm) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   mpi_err_handler(MPI_Allgather(send_buffer, send_count, get_mpi_datatype(data_type),
+                                 recv_buffer, recv_count, get_mpi_datatype(data_type),
+                                 mpi_comm->comm), mpi_comm->comm);
+
+   check_open_requests(comm);
+}
+
+void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
+                         void * recv_buffer, unsigned * recv_counts, 
+                         enum comm_data_type data_type, struct communicator * comm){
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   unsigned comm_size;
+
+   comm_size = get_comm_size_mpi(*comm);
+
+   // we assume the simplest method of using MPI_Allgatherv, therefore we can generate
+   // the displ array automatically
+
+   int * displs;
+
+   displs = malloc(comm_size * sizeof(*displs));
+
+   unsigned i;
+
+   displs[0] = 0;
+   for (i = 1; i < comm_size; ++i)
+      displs[i] = displs[i-1] + recv_counts[i-1];
+
+   mpi_err_handler(MPI_Allgatherv(send_buffer, send_count, get_mpi_datatype(data_type),
+                                  recv_buffer, (int*)recv_counts, displs,
+                                  get_mpi_datatype(data_type), mpi_comm->comm),
+                   mpi_comm->comm);
+
+   check_open_requests(comm);
+}
+
 void comm_split_mpi(struct communicator comm, int color, int key,
                     struct communicator * new_comm) {
 
@@ -378,7 +427,8 @@ void comm_split_mpi(struct communicator comm, int color, int key,
 
    MPI_Comm new_mpi_comm;
 
-   MPI_Comm_split(mpi_comm->comm, color, key, &new_mpi_comm);
+   mpi_err_handler(MPI_Comm_split(mpi_comm->comm, color, key, &new_mpi_comm),
+                   mpi_comm->comm);
 
    init_mpi_comm_(new_comm, new_mpi_comm);
 }
@@ -389,7 +439,7 @@ void comm_abort_mpi(struct communicator comm) {
 
    mpi_comm = comm.derived_type_data;
 
-   MPI_Abort(mpi_comm->comm, EXIT_FAILURE);
+   mpi_err_handler(MPI_Abort(mpi_comm->comm, EXIT_FAILURE), mpi_comm->comm);
 }
 
 void free_communicator_mpi(struct communicator * comm) {
@@ -443,6 +493,15 @@ void comm_recv_mpi(void * recv_buffer, unsigned * count,
 void comm_wait_mpi(struct communicator * comm, unsigned tag) {
    exit(EXIT_FAILURE);}
 void comm_cancel_recv_mpi(struct communicator * comm, unsigned tag) {
+   exit(EXIT_FAILURE);}
+void comm_allgather_mpi(void * send_buffer, unsigned send_count,
+                        void * recv_buffer, unsigned recv_count, 
+                        enum comm_data_type data_type,
+                        struct communicator * comm) {
+   exit(EXIT_FAILURE);}
+void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
+                         void * recv_buffer, unsigned * recv_counts, 
+                         enum comm_data_type data_type, struct communicator * comm) {
    exit(EXIT_FAILURE);}
 void comm_split_mpi(struct communicator comm, int color, int key,
                     struct communicator * new_comm) {
