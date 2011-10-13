@@ -196,19 +196,15 @@ union subdomain_union {
 
          free(curr_subdomain->pre.name);
 
-         // TODO: We need to get the global_*_ids and *_is_on_rank arrays before the
-         //       call to this routine and store them in pre_subdomain in order to
-         //       have them available for the call do init_subdomain
-
          init_subdomain_unstruct( (struct subdomain*)curr_subdomain,
                                   curr_subdomain->pre.grid, *domain_comm,
-                                  NULL, /* global_corner_ids */
-                                  NULL, /* corner_is_on_rank */
-                                  NULL, /* global_cell_ids   */
-                                  NULL, /* cell_is_on_rank   */
-                                  NULL, /* global_edge_ids   */
-                                  NULL  /* edge_is_on_rank   */
-                                  );
+                                  subdomains[i]->corner.global_ids,
+                                  subdomains[i]->corner.global_ranks,
+                                  subdomains[i]->cell.global_ids,
+                                  subdomains[i]->cell.global_ranks,
+                                  subdomains[i]->edge.global_ids,
+                                  subdomains[i]->edge.global_ranks
+                                );
        }
 
        // routines to connect the grids
@@ -468,6 +464,13 @@ union subdomain_union {
        struct pre_subdomain * subdomain;
 
        subdomain = unique_id_to_pointer(subdomain_id);
+
+       subdomain->corner.global_ids   = NULL;
+       subdomain->corner.global_ranks = NULL;
+       subdomain->cell.global_ids     = NULL;
+       subdomain->cell.global_ranks   = NULL;
+       subdomain->edge.global_ids     = NULL;
+       subdomain->edge.global_ranks   = NULL;
 
        switch (location) {
 
