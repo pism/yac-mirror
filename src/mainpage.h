@@ -60,36 +60,36 @@ C (prefix <em>yac_c</em>) are available. The Fortran interface is provided using
 the <em>cfortran.h</em> or, as an option, via the ISO-C standard.</p>
 
 <dl>
-   <dt><span style="text-decoration: underline;">C User Interface</span></dt>
+   <dt><span style="text-decoration: underline;">C User Interface in interface.h</span></dt>
    <br />
    <dd>
-        <a href="files.html">yac_cinit</a><br />
-        <a href="files.html">yac_cdef_subdomain</a><br />
-        <a href="files.html">yac_cdef_points</a><br />
-        <a href="files.html">yac_cdef_elements</a><br />
-        <a href="files.html">yac_cdef_mask</a><br />
-        <a href="files.html">yac_cdef_field</a><br />
-        <a href="files.html">yac_csearch</a><br />
-        <a href="files.html">yac_cput</a><br />
-        <a href="files.html">yac_cget</a><br />
-        <a href="files.html">yac_cfinalize</a><br />
+        yac_cinit<br />
+        yac_cdef_subdomain<br />
+        yac_cdef_points<br />
+        yac_cdef_elements<br />
+        yac_cdef_mask<br />
+        yac_cdef_field<br />
+        yac_csearch<br />
+        yac_cput<br />
+        yac_cget<br />
+        yac_cfinalize<br />
         </dd>
 </dl>
 
 <dl>
-   <dt><span style="text-decoration: underline;">Fortran User Interface</span></dt>
+   <dt><span style="text-decoration: underline;">Fortran User Interface in finterface.F90</span></dt>
    <br />
    <dd>
-        <a href="files.html">yac_finit</a><br />
-        <a href="files.html">yac_cfef_subdomain</a><br />
-        <a href="files.html">yac_fdef_points</a><br />
-        <a href="files.html">yac_fdef_elements</a><br />
-        <a href="files.html">yac_fdef_mask</a><br />
-        <a href="files.html">yac_fdef_field</a><br />
-        <a href="files.html">yac_fsearch</a><br />
-        <a href="files.html">yac_fput</a><br />
-        <a href="files.html">yac_fget</a><br />
-        <a href="files.html">yac_ffinalize</a><br />
+        yac_finit<br />
+        yac_cfef_subdomain<br />
+        yac_fdef_points<br />
+        yac_fdef_elements<br />
+        yac_fdef_mask<br />
+        yac_fdef_field<br />
+        yac_fsearch<br />
+        yac_fput<br />
+        yac_fget<br />
+        yac_ffinalize<br />
         </dd>
 </dl>
 
