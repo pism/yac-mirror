@@ -242,7 +242,7 @@ union subdomain_union {
 
        unsigned point_array_size[2];
 
-       get_coordinate_array_sizes(*subdomain->grid, location, point_array_size);
+       get_coordinate_array_sizes(*subdomain->grid, (enum location) location, point_array_size);
 
        double * user_x_points;
        double * user_y_points;
@@ -257,7 +257,7 @@ union subdomain_union {
 
        points = malloc(1 * sizeof(points[0]));
 
-       init_points(points, subdomain->grid, location, user_x_points, user_y_points);
+       init_points(points, subdomain->grid, (enum location) location, user_x_points, user_y_points);
 
        *point_id = pointer_to_unique_id(points);
 
@@ -279,7 +279,7 @@ union subdomain_union {
 
        unsigned point_array_size[2];
 
-       get_coordinate_array_sizes(*subdomain->grid, location, point_array_size);
+       get_coordinate_array_sizes(*subdomain->grid, (enum location) location, point_array_size);
 
        double * user_x_points;
        double * user_y_points;
@@ -294,7 +294,7 @@ union subdomain_union {
 
        points = malloc(1 * sizeof(points[0]));
 
-       init_points(points, subdomain->grid, location, user_x_points, user_y_points);
+       init_points(points, subdomain->grid, (enum location) location, user_x_points, user_y_points);
 
        *point_id = pointer_to_unique_id(points);
 
