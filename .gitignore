@@ -5,8 +5,7 @@ gmon.out
 *~
 *.P
 *.Po
-/html
-Doxyfile
+/doc/html
 /aclocal.m4
 /configure
 /config
