@@ -92,3 +92,15 @@ void free_points(struct points * points) {
 
    free_grid(&(points->point_grid));
 }
+
+enum location get_location(int const location) {
+
+  switch (location) {
+  case (CELL):
+  case (CORNER):
+  case (EDGE):
+    return (enum location) location;
+  default:
+    exit(EXIT_FAILURE);
+  };
+}

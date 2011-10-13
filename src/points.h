@@ -21,6 +21,8 @@ struct points {
    struct grid point_grid;
 };
 
+enum location get_location(int const location);
+
 void init_points(struct points * points, struct grid * base_grid, enum location location,
                  double * coordinates_x, double * coordinates_y);
 
@@ -32,5 +34,6 @@ void get_coordinate_array_sizes (struct grid grid, enum location location, unsig
 unsigned get_data_size(struct points points);
 
 void free_points(struct points * points);
+
 
 #endif // POINTS_H
