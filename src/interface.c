@@ -141,6 +141,13 @@ union subdomain_union {
        strcpy(subdomain->pre.name, subdomain_name);
        subdomain->pre.grid = malloc(1 * sizeof(*(subdomain->pre.grid)));
 
+       subdomain->pre.corner.global_ids   = NULL;
+       subdomain->pre.corner.global_ranks = NULL;
+       subdomain->pre.cell.global_ids     = NULL;
+       subdomain->pre.cell.global_ranks   = NULL;
+       subdomain->pre.edge.global_ids     = NULL;
+       subdomain->pre.edge.global_ranks   = NULL;
+
        // initialise the rest of the grid structure
 
        init_undef_grid(subdomain->pre.grid);
@@ -179,8 +186,8 @@ union subdomain_union {
 
        subdomains[0] = (struct subdomain*)curr_subdomain;
 
-       // TODO: We will need to create a real domain communicator which only contains
-       //       the processes that have a part of this domain.
+       // TODO: We will need to create a real domain communicator which only
+       //       contains the processes that have a part of this domain.
        struct communicator * domain_comm;
 
        domain_comm = malloc(1 * sizeof(*domain_comm));
@@ -198,12 +205,12 @@ union subdomain_union {
 
          init_subdomain_unstruct( (struct subdomain*)curr_subdomain,
                                   curr_subdomain->pre.grid, *domain_comm,
-                                  subdomains[i]->corner.global_ids,
-                                  subdomains[i]->corner.global_ranks,
-                                  subdomains[i]->cell.global_ids,
-                                  subdomains[i]->cell.global_ranks,
-                                  subdomains[i]->edge.global_ids,
-                                  subdomains[i]->edge.global_ranks
+                                  curr_subdomain->pre.corner.global_ids,
+                                  curr_subdomain->pre.corner.global_ranks,
+                                  curr_subdomain->pre.cell.global_ids,
+                                  curr_subdomain->pre.cell.global_ranks,
+                                  curr_subdomain->pre.edge.global_ids,
+                                  curr_subdomain->pre.edge.global_ranks
                                 );
        }
 
@@ -465,17 +472,14 @@ union subdomain_union {
 
        subdomain = unique_id_to_pointer(subdomain_id);
 
-       subdomain->corner.global_ids   = NULL;
-       subdomain->corner.global_ranks = NULL;
-       subdomain->cell.global_ids     = NULL;
-       subdomain->cell.global_ranks   = NULL;
-       subdomain->edge.global_ids     = NULL;
-       subdomain->edge.global_ranks   = NULL;
-
        switch (location) {
 
           case (CORNER):
 
+             if (subdomain->corner.global_ids != NULL)
+                free(subdomain->corner.global_ids);
+             if (subdomain->corner.global_ranks != NULL)
+                free(subdomain->corner.global_ranks);
              subdomain->corner.global_ids   = malloc ( nbr_entries * sizeof(subdomain->corner.global_ids[0]) );
              subdomain->corner.global_ranks = malloc ( nbr_entries * sizeof(subdomain->corner.global_ranks[0]) );
 
@@ -490,6 +494,10 @@ union subdomain_union {
 
           case (CELL):
 
+             if (subdomain->cell.global_ids != NULL)
+                free(subdomain->cell.global_ids);
+             if (subdomain->cell.global_ranks != NULL)
+                free(subdomain->cell.global_ranks);
              subdomain->cell.global_ids   = malloc ( nbr_entries * sizeof(subdomain->cell.global_ids[0]) );
              subdomain->cell.global_ranks = malloc ( nbr_entries * sizeof(subdomain->cell.global_ranks[0]) );
 
@@ -504,6 +512,10 @@ union subdomain_union {
 
           case (EDGE):
 
+             if (subdomain->edge.global_ids != NULL)
+                free(subdomain->edge.global_ids);
+             if (subdomain->edge.global_ranks != NULL)
+                free(subdomain->edge.global_ranks);
              subdomain->edge.global_ids   = malloc ( nbr_entries * sizeof(subdomain->edge.global_ids[0]) );
              subdomain->edge.global_ranks = malloc ( nbr_entries * sizeof(subdomain->edge.global_ranks[0]) );
 
