@@ -98,7 +98,7 @@ void event_add ( int event_id,
   event->delta_time     = delta_time;
   event->time_step      = time_step;
   event->lag            = lag;
-  event->time_operation = lag;
+  event->time_operation = time_operation;
 
   event->julian.current.day    = current.day;
   event->julian.current.second = current.second;
