@@ -32,7 +32,7 @@ void comm_bsend(void const * send_buffer, unsigned count,
                 struct communicator * comm) {
 
 #ifdef DEBUG
-   fprintf(stderr, "communicator comm_besend: count %d src %d dest %d, tag %d\n",
+   fprintf(stderr, "communicator comm_bsend: count %d src %d dest %d, tag %d\n",
            count, get_comm_rank(*comm), dest, tag);
 #endif
 
@@ -125,6 +125,11 @@ void comm_wait(struct communicator * comm, unsigned tag) {
 
 void comm_cancel_recv(struct communicator * comm, unsigned tag) {
 
+#ifdef DEBUG
+   fprintf(stderr, "communicator comm_cancel_recv: src %d, tag %d\n",
+           get_comm_rank(*comm), tag);
+#endif
+
    switch (comm->type) {
 
       case LOCAL: {
@@ -166,6 +171,11 @@ void comm_allgather(void * send_buffer, unsigned send_count,
                     void * recv_buffer, unsigned recv_count, 
                     enum comm_data_type data_type, struct communicator * comm) {
 
+#ifdef DEBUG
+   fprintf(stderr, "communicator comm_allgather: src %d\n",
+           get_comm_rank(*comm));
+#endif
+
    switch (comm->type) {
 
       case LOCAL: {
@@ -186,6 +196,11 @@ void comm_allgatherv(void * send_buffer, unsigned send_count,
                      void * recv_buffer, unsigned * recv_counts, 
                      enum comm_data_type data_type, struct communicator * comm){
 
+#ifdef DEBUG
+   fprintf(stderr, "communicator comm_allgatherv: src %d\n",
+           get_comm_rank(*comm));
+#endif
+
    switch (comm->type) {
 
       case LOCAL: {
@@ -204,6 +219,11 @@ void comm_allgatherv(void * send_buffer, unsigned send_count,
 
 void comm_split(struct communicator comm, int color, int key,
                 struct communicator * new_comm) {
+
+#ifdef DEBUG
+   fprintf(stderr, "communicator comm_split: src %d, color %d, key %d\n",
+           get_comm_rank(comm), color, key);
+#endif
 
    switch (comm.type) {
 
