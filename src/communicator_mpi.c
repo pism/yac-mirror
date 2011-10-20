@@ -96,79 +96,6 @@ void free_mpi_message(struct mpi_communicator * comm, unsigned request_idx) {
    comm->mpi_messages[request_idx].message_is_free = 1 == 1;
 }
 
-void deliver_callback_message(struct communicator * comm, unsigned request_idx) {
-
-   struct mpi_communicator * mpi_comm;
-
-   mpi_comm = comm->derived_type_data;
-
-   if (mpi_comm->mpi_messages[request_idx].recv_callback != NULL)
-      mpi_comm->mpi_messages[request_idx].recv_callback(comm,
-         mpi_comm->mpi_messages[request_idx].message,
-         mpi_comm->mpi_messages[request_idx].user_data);
-
-   free_mpi_message(mpi_comm, request_idx);
-}
-
-void recv_callback_message(struct communicator * comm, unsigned request_idx) {
-
-   struct mpi_communicator * mpi_comm;
-
-   mpi_comm = comm->derived_type_data;
-
-   MPI_Status status;
-
-   mpi_err_handler(MPI_Wait(mpi_comm->requests+request_idx, &status), mpi_comm->comm);
-}
-
-void check_open_requests(struct communicator * comm) {
-
-   struct mpi_communicator * mpi_comm;
-
-   mpi_comm = comm->derived_type_data;
-
-   if (mpi_comm->requests == NULL)
-      return;
-
-   int flag, index;
-
-   mpi_err_handler(MPI_Testany(mpi_comm->requests_size, mpi_comm->requests, &index, &flag,
-                               MPI_STATUS_IGNORE), mpi_comm->comm);
-
-   if (flag && index != MPI_UNDEFINED) {
-
-      recv_callback_message(comm, index);
-      deliver_callback_message(comm, index);
-   }
-}
-
-void waitany_open_requests(struct communicator * comm) {
-
-   struct mpi_communicator * mpi_comm;
-
-   mpi_comm = comm->derived_type_data;
-
-   if (mpi_comm->requests == NULL)
-      return;
-
-   int index;
-
-   mpi_err_handler(MPI_Waitany(mpi_comm->requests_size, mpi_comm->requests, &index, 
-                               MPI_STATUS_IGNORE), mpi_comm->comm);
-
-   deliver_callback_message(comm, index);
-}
-
-unsigned get_comm_size_mpi(struct communicator const comm) {
-
-   return ((struct mpi_communicator*)(comm.derived_type_data))->size;
-}
-
-unsigned get_comm_rank_mpi(struct communicator const comm) {
-
-   return ((struct mpi_communicator*)(comm.derived_type_data))->rank;
-}
-
 MPI_Datatype get_mpi_datatype(enum comm_data_type type) {
 
    switch (type) {
@@ -181,6 +108,75 @@ MPI_Datatype get_mpi_datatype(enum comm_data_type type) {
       default:
          return NULL;
    };
+}
+
+void deliver_callback_message(struct communicator * comm, unsigned request_idx,
+                              MPI_Status * status) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   mpi_err_handler(MPI_Get_count(status,
+                                 get_mpi_datatype(mpi_comm->mpi_messages[request_idx].message.type),
+                                 (int*)&(mpi_comm->mpi_messages[request_idx].message.count)),
+                   mpi_comm->comm);
+
+   if (mpi_comm->mpi_messages[request_idx].recv_callback != NULL)
+      mpi_comm->mpi_messages[request_idx].recv_callback(comm,
+         mpi_comm->mpi_messages[request_idx].message,
+         mpi_comm->mpi_messages[request_idx].user_data);
+
+   free_mpi_message(mpi_comm, request_idx);
+}
+
+void check_open_requests(struct communicator * comm) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   if (mpi_comm->requests == NULL)
+      return;
+
+   MPI_Status status;
+   int flag, index;
+
+   mpi_err_handler(MPI_Testany(mpi_comm->requests_size, mpi_comm->requests, &index, &flag,
+                               &status), mpi_comm->comm);
+
+   if (flag && index != MPI_UNDEFINED) {
+
+      deliver_callback_message(comm, index, &status);
+   }
+}
+
+void waitany_open_requests(struct communicator * comm) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   if (mpi_comm->requests == NULL)
+      return;
+
+   MPI_Status status;
+   int index;
+
+   mpi_err_handler(MPI_Waitany(mpi_comm->requests_size, mpi_comm->requests, &index, 
+                               &status), mpi_comm->comm);
+
+   deliver_callback_message(comm, index, &status);
+}
+
+unsigned get_comm_size_mpi(struct communicator const comm) {
+
+   return ((struct mpi_communicator*)(comm.derived_type_data))->size;
+}
+
+unsigned get_comm_rank_mpi(struct communicator const comm) {
+
+   return ((struct mpi_communicator*)(comm.derived_type_data))->rank;
 }
 
 unsigned get_data_type_size(enum comm_data_type type) {
