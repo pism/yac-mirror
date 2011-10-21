@@ -457,11 +457,16 @@ void free_communicator_mpi(struct communicator * comm) {
          cancel_recv_callback_message(comm, i);
       }
    }
+
+   free(mpi_comm->requests);
+   free(mpi_comm->mpi_messages);
+   mpi_err_handler(MPI_Comm_free(&(mpi_comm->comm)), MPI_COMM_WORLD);
+   free(mpi_comm);
 }
 
 void comm_finalize_mpi() {
 
-   mpi_err_handler(MPI_Finalize(), MPI_COMM_WORLD);
+   MPI_Finalize();
 }
 
 #else
