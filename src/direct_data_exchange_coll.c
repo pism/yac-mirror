@@ -52,7 +52,6 @@ void generate_direct_exchange_coll_tags(struct data_exchange * exchange) {
    char const * str_intersection_data_header = "intersection data header";
    char const * str_intersection_data        = "intersection data";
    char const * str_search_results           = "search results";
-   char const * str_data_exchange                       = "data exchange";
 
    unsigned max_tag_strlen;
 
@@ -117,14 +116,6 @@ void generate_direct_exchange_coll_tags(struct data_exchange * exchange) {
    generate_tag_string(str_buf, domain_b, domain_a, str_direct_coll,
                        location, str_search_results);
    direct_exchange->tags.recv_search_results = get_unique_comm_tag(*(exchange->comm), str_buf);
-
-   generate_tag_string(str_buf, domain_a, domain_b, str_direct_coll,
-                       location, str_data_exchange);
-   exchange->tags.send_data = get_unique_comm_tag(*(exchange->comm), str_buf);
-
-   generate_tag_string(str_buf, domain_b, domain_a, str_direct_coll,
-                       location, str_data_exchange);
-   exchange->tags.recv_data = get_unique_comm_tag(*(exchange->comm), str_buf);
 
    free(str_buf);
 }
@@ -513,18 +504,13 @@ void init_direct_data_exchange_coll(struct data_exchange * exchange,
 
    direct_exchange = malloc (1 * sizeof(*direct_exchange));
 
-   exchange->child.child_data = direct_exchange;
-   exchange->child.child_enddef_callback = enddef_direct_data_exchange_coll;
-   exchange->child.child_free_callback = free_direct_data_exchange_coll;
-
    direct_exchange->local_domain = local_domain;
    direct_exchange->remote_domain_name = remote_domain_name;
    direct_exchange->location = data_location;
-   exchange->data = malloc(comm_size * sizeof(*(exchange->data)));
-   exchange->comm = comm;
 
-   for (i = 0; i < comm_size; ++i)
-      init_exchange_data(exchange->data+i);
+   init_data_exchange(exchange, comm, local_domain->name, remote_domain_name,
+                      enddef_direct_data_exchange_coll, free_direct_data_exchange_coll,
+                      direct_exchange);
 
    generate_direct_exchange_coll_tags(exchange);
 

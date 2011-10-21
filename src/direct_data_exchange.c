@@ -59,7 +59,6 @@ void generate_direct_exchange_tags(struct data_exchange * exchange) {
    char const * str_global_ids_exchange_data_header_tag = "global ids exchange data header tag";
    char const * str_global_ids_exchange_data_tag        = "global ids exchange data tag";
    char const * str_global_ids_exchange_results_tag     = "global ids exchange results tag";
-   char const * str_data_exchange                       = "data exchange";
 
    unsigned max_tag_strlen;
 
@@ -134,14 +133,6 @@ void generate_direct_exchange_tags(struct data_exchange * exchange) {
    generate_tag_string(str_buf, direct_exchange->remote_domain_name, direct_exchange->local_domain->name,
                        str_direct, location, str_global_ids_exchange_results_tag);
    direct_exchange->tags.global_ids_exchange_results_recv = get_unique_comm_tag(*(exchange->comm), str_buf);
-
-   generate_tag_string(str_buf, direct_exchange->local_domain->name, direct_exchange->remote_domain_name,
-                       str_direct, location, str_data_exchange);
-   exchange->tags.send_data = get_unique_comm_tag(*(exchange->comm), str_buf);
-
-   generate_tag_string(str_buf, direct_exchange->remote_domain_name, direct_exchange->local_domain->name,
-                       str_direct, location, str_data_exchange);
-   exchange->tags.recv_data = get_unique_comm_tag(*(exchange->comm), str_buf);
 
    free(str_buf);
 }
@@ -386,7 +377,6 @@ void extent_exchange_recv_indices_callback(struct communicator * comm,
    }
 }
 
-
 void extent_exchange_recv_master(struct communicator * comm, 
                                  struct comm_message msg,
                                  struct data_exchange * exchange) {
@@ -503,20 +493,15 @@ void init_direct_data_exchange(struct data_exchange * exchange,
 
    direct_exchange = malloc (1 * sizeof(*direct_exchange));
 
-   exchange->child.child_data = direct_exchange;
-   exchange->child.child_enddef_callback = enddef_direct_data_exchange;
-   exchange->child.child_free_callback = free_direct_data_exchange;
-
    direct_exchange->local_domain = local_domain;
    direct_exchange->remote_domain_name = remote_domain_name;
    direct_exchange->local_domain_is_master = hash(local_domain->name) <
                                              hash(remote_domain_name);
    direct_exchange->data_location = data_location;
-   exchange->data = malloc(comm_size * sizeof(*(exchange->data)));
-   exchange->comm = comm;
 
-   for (i = 0; i < comm_size; ++i)
-      init_exchange_data(exchange->data+i);
+   init_data_exchange(exchange, comm, local_domain->name, remote_domain_name,
+                      enddef_direct_data_exchange, free_direct_data_exchange,
+                      direct_exchange);
 
    generate_direct_exchange_tags(exchange);
 

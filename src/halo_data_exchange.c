@@ -370,7 +370,6 @@ void generate_halo_exchange_tags(struct data_exchange * exchange,
 
    char const * str_halo_exchange_init     = "halo data exchange initialisation";
    char const * str_halo_exchange_init_ack = "halo data exchange acknowledge";
-   char const * str_halo_exchange          = "halo data exchange";
    char const * str_halo_finish            = "global grid halo initialisation finished";
 
    char const * str_corner = "corner";
@@ -410,10 +409,6 @@ void generate_halo_exchange_tags(struct data_exchange * exchange,
 
    generate_tag_string(str_buf, domain_name, str_halo, str_location, str_halo_finish);
    halo_exchange->tags.halo_finish = get_unique_comm_tag(*(exchange->comm), str_buf);
-
-   generate_tag_string(str_buf, domain_name, str_halo, str_location, str_halo_exchange);
-   exchange->tags.send_data = get_unique_comm_tag(*(exchange->comm), str_buf);
-   exchange->tags.recv_data = exchange->tags.send_data;
 
    free(str_buf);
 }
@@ -476,9 +471,9 @@ void init_halo_data_exchange(struct domain * domain,
 
    halo_exchange = malloc(1 * sizeof(*halo_exchange));
 
-   exchange->child.child_data = halo_exchange;
-   exchange->child.child_enddef_callback = enddef_halo_data_exchange;
-   exchange->child.child_free_callback = free_halo_data_exchange;
+   init_data_exchange(exchange, domain->comm, domain->name, domain->name,
+                      enddef_halo_data_exchange, free_halo_data_exchange,
+                      halo_exchange);
    
    halo_exchange->open_halo_fins = comm_size - 1;
    halo_exchange->open_halo_acks = 0;
@@ -486,14 +481,6 @@ void init_halo_data_exchange(struct domain * domain,
 
    halo_exchange->data_location = data_location;
    halo_exchange->domain = domain;
-
-   exchange->data = malloc(comm_size * sizeof(*(exchange->data)));
-   exchange->comm = domain->comm;
-
-   unsigned i;
-
-   for (i = 0; i < comm_size; ++i)
-      init_exchange_data(exchange->data+i);
 
    generate_halo_exchange_tags(exchange, domain->name);
 

@@ -6,6 +6,57 @@
 #include "communicator.h"
 #include "utils.h"
 
+static void generate_tag_string(char * buf, char const * domain_a,
+                                char const * domain_b, char const * type,
+                                char const * tag_str) {
+
+   strcpy(buf, domain_a);
+   strcat(buf, domain_b);
+   strcat(buf, type);
+   strcat(buf, tag_str);
+}
+
+// generates unique tags for the direct exchange initialisation process
+void generate_data_exchange_tags(struct data_exchange * exchange,
+                                 char * local_domain_name,
+                                 char * remote_domain_name) {
+
+   char const * str_header = "header";
+   char const * str_data   = "data";
+
+   unsigned max_tag_strlen;
+
+   max_tag_strlen = strlen(str_header);
+
+   char const * str_type = "general";
+
+   unsigned max_str_buf_size;
+
+   max_str_buf_size = max_tag_strlen + strlen(local_domain_name) +
+                      strlen(remote_domain_name) + strlen(str_type) + 1;
+
+   char * str_buf;
+
+   str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
+
+   generate_tag_string(str_buf, local_domain_name, remote_domain_name, str_type,
+                       str_header);
+   exchange->tags.send_header = get_unique_comm_tag(*(exchange->comm), str_buf);
+
+   generate_tag_string(str_buf, remote_domain_name, local_domain_name, str_type,
+                       str_header);
+   exchange->tags.recv_header = get_unique_comm_tag(*(exchange->comm), str_buf);
+
+   generate_tag_string(str_buf, local_domain_name, remote_domain_name, str_type,
+                       str_data);
+   exchange->tags.send_data = get_unique_comm_tag(*(exchange->comm), str_buf);
+
+   generate_tag_string(str_buf, remote_domain_name, local_domain_name, str_type,
+                       str_data);
+   exchange->tags.recv_data = get_unique_comm_tag(*(exchange->comm), str_buf);
+
+   free(str_buf);
+}
 
 void enddef_data_exchange(struct data_exchange * exchange) {
 
@@ -245,6 +296,31 @@ void free_exchange_data(struct exchange_data * data) {
    if (data->send_buffer_position != data->recv_buffer_position)
       free(data->recv_buffer_position);
    free(data->send_buffer_position);
+}
+
+void init_data_exchange(struct data_exchange * exchange, struct communicator * comm,
+                        char * local_domain_name, char * remote_domain_name,
+                        void (*child_enddef_callback)(void * data_exchange),
+                        void (*child_free_callback)(void * data_exchange),
+                        void * child_data) {
+
+   unsigned comm_size;
+
+   comm_size = get_comm_size(*comm);
+
+   exchange->comm = comm;
+   exchange->data = malloc(comm_size * sizeof(*(exchange->data)));
+
+   unsigned i;
+
+   for (i = 0; i < comm_size; ++i)
+      init_exchange_data(exchange->data+i);
+
+   exchange->child.child_enddef_callback = child_enddef_callback;
+   exchange->child.child_free_callback = child_free_callback;
+   exchange->child.child_data = child_data;
+
+   generate_data_exchange_tags(exchange, local_domain_name, remote_domain_name);
 }
 
 void free_data_exchange(struct data_exchange * exchange) {

@@ -18,6 +18,8 @@ struct exchange_data {
 
 struct exchange_tags {
 
+   unsigned send_header;
+   unsigned recv_header;
    unsigned send_data;
    unsigned recv_data;
 };
@@ -50,5 +52,11 @@ void exchange_data_sync(struct data_exchange exchange);
 void init_exchange_data(struct exchange_data * data);
 
 void free_data_exchange(struct data_exchange * exchange);
+
+void init_data_exchange(struct data_exchange * exchange, struct communicator * comm,
+                        char * local_domain_name, char * remote_domain_name,
+                        void (*child_enddef_callback)(void * data_exchange),
+                        void (*child_free_callback)(void * data_exchange),
+                        void * child_data);
 
 #endif
