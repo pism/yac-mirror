@@ -44,12 +44,24 @@ struct data_exchange {
 
 void enddef_data_exchange(struct data_exchange * exchange);
 
+// 2D data exchange routines
+// double ** data => data[i][j] => is the j-th data point of the i-th subdomain
+// i -> subdomains
+// j -> data point index
 void exchange_data_put(struct data_exchange exchange, double ** data);
 void exchange_data_get(struct data_exchange exchange, double ** data);
 void exchange_data_get_async(struct data_exchange exchange, double ** data);
-void exchange_data_sync(struct data_exchange exchange);
 
-void init_exchange_data(struct exchange_data * data);
+// 2D bundled data exchange routines
+// double *** data => data[i][j][k]
+// i -> bundle index
+// j -> subdomains
+// k -> data point index
+void exchange_data_bundle_put(struct data_exchange exchange, unsigned bundle_size, double *** data);
+void exchange_data_bundle_get(struct data_exchange exchange, unsigned bundle_size, double *** data);
+void exchange_data_bundle_get_async(struct data_exchange exchange, unsigned bundle_size, double *** data);
+
+void exchange_data_sync(struct data_exchange exchange);
 
 void free_data_exchange(struct data_exchange * exchange);
 

@@ -63,8 +63,8 @@ void enddef_data_exchange(struct data_exchange * exchange) {
    exchange->child.child_enddef_callback(exchange);
 }
 
-void exchange_data_put(struct data_exchange exchange,
-                   double ** data) {
+void exchange_data_put_(struct data_exchange exchange, unsigned bundle_size,
+                        double *** data, unsigned send_header) {
 
    unsigned comm_size, comm_rank;
 
@@ -88,9 +88,9 @@ void exchange_data_put(struct data_exchange exchange,
 
    double * send_buffer;
 
-   send_buffer = malloc(max_buffer_size * sizeof(*send_buffer));
+   send_buffer = malloc(max_buffer_size * bundle_size * sizeof(*send_buffer));
 
-   unsigned j, k, offset;
+   unsigned j, k, l, offset;
    unsigned curr_subdomain_num_points;
    unsigned const * curr_subdomain_local_ids;
 
@@ -112,22 +112,76 @@ void exchange_data_put(struct data_exchange exchange,
 
          for (k = 0; k < curr_subdomain_num_points; ++k) {
 
-            send_buffer[exchange.data[i].send_buffer_position[offset+k]] =
-               data[j][curr_subdomain_local_ids[k]];
+            for (l = 0; l < bundle_size; ++l)
+               send_buffer[exchange.data[i].send_buffer_position[offset+k]+l*bundle_size] =
+                  data[l][j][curr_subdomain_local_ids[k]];
          }
 
          offset += curr_subdomain_num_points;
       }
 
-      comm_bsend(send_buffer, offset, COMM_DBLE, i, exchange.tags.send_data,
-                 exchange.comm);
+      comm_bsend(send_buffer, offset * bundle_size, COMM_DBLE, i,
+                 exchange.tags.send_data, exchange.comm);
+      if (send_header) {
+         unsigned header [2];
+
+         header[0] = offset;
+         header[1] = bundle_size;
+         comm_bsend(send_buffer, 2, COMM_UINT, i, exchange.tags.send_header,
+                    exchange.comm);
+      }
    }
 
    free(send_buffer);
 }
 
-void exchange_data_get(struct data_exchange exchange,
-                   double ** data) {
+void exchange_data_put(struct data_exchange exchange,
+                       double ** data) {
+
+   double *** dummy_bundle;
+
+   dummy_bundle = &data;
+
+   exchange_data_put_(exchange, 1, dummy_bundle, 0);
+}
+
+void exchange_data_bundle_put(struct data_exchange exchange, unsigned bundle_size,
+                              double *** data) {
+
+   exchange_data_put_(exchange, bundle_size, data, 1);
+}
+
+void unpack_exchange_data(double * recv_buffer, double *** data, unsigned bundle_size,
+                          struct exchange_data exchange_data) {
+
+   unsigned num_subdomains;
+
+   num_subdomains = exchange_data.recv_points_per_subdomain.num_elements;
+
+   unsigned j, k, l, offset;
+   unsigned curr_subdomain_num_points;
+   unsigned const * curr_subdomain_local_ids;
+
+   offset = 0;
+
+   for (j = 0; j < num_subdomains; ++j) {
+
+      curr_subdomain_num_points = exchange_data.recv_points_per_subdomain.num_deps_per_element[j];
+      curr_subdomain_local_ids = get_dependencies_of_element(*(struct const_dep_list*)&(exchange_data.recv_points_per_subdomain), j);
+
+      for (k = 0; k < curr_subdomain_num_points; ++k) {
+
+         for (l = 0; l < bundle_size; ++l)
+            data[l][j][curr_subdomain_local_ids[k]] =
+               recv_buffer[exchange_data.recv_buffer_position[offset+k]+l*bundle_size];
+      }
+
+      offset += curr_subdomain_num_points;
+   }
+}
+
+void exchange_data_get_(struct data_exchange exchange, unsigned bundle_size,
+                        double *** data, unsigned recv_header) {
 
    unsigned comm_size, comm_rank;
 
@@ -151,12 +205,9 @@ void exchange_data_get(struct data_exchange exchange,
 
    double * recv_buffer;
 
-   recv_buffer = malloc(max_buffer_size * sizeof(*recv_buffer));
+   recv_buffer = malloc(max_buffer_size * bundle_size * sizeof(*recv_buffer));
 
-   unsigned j, k, offset;
    unsigned curr_num_points_to_recv;
-   unsigned curr_subdomain_num_points;
-   unsigned const * curr_subdomain_local_ids;
 
    for (i = 0; i < comm_size; ++i) {
 
@@ -164,89 +215,129 @@ void exchange_data_get(struct data_exchange exchange,
 
       if (curr_num_points_to_recv == 0) continue;
 
+      if (recv_header) {
+
+         unsigned header[2];
+         unsigned header_size;
+
+         header_size = 2;
+
+         comm_recv(header, &header_size, COMM_UINT, i,
+                   exchange.tags.recv_header, exchange.comm);
+
+         if (header[0] != curr_num_points_to_recv || header[1] != bundle_size) {
+
+            // TODO: requires proper error handling
+            exit(EXIT_FAILURE);
+         }
+      }
+
+      curr_num_points_to_recv *=  bundle_size;
+
       comm_recv(recv_buffer, &curr_num_points_to_recv, COMM_DBLE, i,
                 exchange.tags.recv_data, exchange.comm);
 
-      offset = 0;
-
-      unsigned num_subdomains;
-
-      num_subdomains = exchange.data[i].recv_points_per_subdomain.num_elements;
-
-      for (j = 0; j < num_subdomains; ++j) {
-
-         curr_subdomain_num_points = exchange.data[i].recv_points_per_subdomain.num_deps_per_element[j];
-         curr_subdomain_local_ids = get_dependencies_of_element(*(struct const_dep_list*)&(exchange.data[i].recv_points_per_subdomain), j);
-
-         for (k = 0; k < curr_subdomain_num_points; ++k) {
-
-            data[j][curr_subdomain_local_ids[k]] =
-               recv_buffer[exchange.data[i].recv_buffer_position[offset+k]];
-         }
-
-         offset += curr_subdomain_num_points;
-      }
+      unpack_exchange_data(recv_buffer, data, bundle_size, exchange.data[i]);
    }
 
    free(recv_buffer);
 }
 
+void exchange_data_get(struct data_exchange exchange,
+                       double ** data) {
+
+   double *** dummy_bundle;
+
+   dummy_bundle = &data;
+
+   exchange_data_get_(exchange, 1, dummy_bundle, 0);
+}
+
+void exchange_data_bundle_get(struct data_exchange exchange, unsigned bundle_size,
+                              double *** data) {
+
+   exchange_data_get_(exchange, bundle_size, data, 1);
+}
+
 struct exchange_recv_callback_data {
 
    struct data_exchange exchange;
-   double ** data;
+   unsigned bundle_size;
+   double *** data;
+   unsigned free_data_pointer;
 };
+
+static void exchange_header_recv_callback(struct communicator * comm,
+                                          struct comm_message msg, void * user_data) {
+
+   struct data_exchange exchange;
+   unsigned bundle_size;
+   double *** data;
+   unsigned data_size;
+
+   exchange = ((struct exchange_recv_callback_data*)user_data)->exchange;
+   bundle_size = ((struct exchange_recv_callback_data*)user_data)->bundle_size;
+   data = ((struct exchange_recv_callback_data*)user_data)->data;
+   data_size = get_total_num_dependencies(exchange.data[msg.src_rank].recv_points_per_subdomain);
+
+   unsigned * header;
+
+   header = msg.buffer;
+
+   if (header[0] != data_size || header[1] != bundle_size) {
+
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+
+   double * recv_buffer;
+   unsigned recv_size;
+
+   recv_size = data_size * bundle_size;
+
+   recv_buffer = malloc(recv_size * sizeof(*recv_buffer));
+
+   comm_recv(recv_buffer, &recv_size, COMM_DBLE, msg.src_rank, exchange.tags.recv_data,
+             comm);
+
+   unpack_exchange_data(recv_buffer, data, bundle_size, exchange.data[msg.src_rank]);
+
+   free(recv_buffer);
+   if (((struct exchange_recv_callback_data*)user_data)->free_data_pointer)
+      free(((struct exchange_recv_callback_data*)user_data)->data);
+   free(user_data);
+}
 
 static void exchange_data_recv_callback(struct communicator * comm,
                                         struct comm_message msg, void * user_data) {
 
-   struct data_exchange * exchange;
+   struct data_exchange exchange;
+   unsigned bundle_size;
+   double *** data;
 
-   exchange = &(((struct exchange_recv_callback_data*)user_data)->exchange);
-
-   double ** data;
-
+   exchange = ((struct exchange_recv_callback_data*)user_data)->exchange;
+   bundle_size = ((struct exchange_recv_callback_data*)user_data)->bundle_size;
    data = ((struct exchange_recv_callback_data*)user_data)->data;
 
-   unsigned num_subdomains;
+   unpack_exchange_data(msg.buffer, data, bundle_size, exchange.data[msg.src_rank]);
 
-   num_subdomains = exchange->data[msg.src_rank].recv_points_per_subdomain.num_elements;
-
-   unsigned j, k, offset;
-   unsigned curr_subdomain_num_points;
-   unsigned const * curr_subdomain_local_ids;
-
-   double * recv_buffer;
-
-   recv_buffer = msg.buffer;
-
-   offset = 0;
-
-   for (j = 0; j < num_subdomains; ++j) {
-
-      curr_subdomain_num_points = exchange->data[msg.src_rank].recv_points_per_subdomain.num_deps_per_element[j];
-      curr_subdomain_local_ids = get_dependencies_of_element(*(struct const_dep_list*)&(exchange->data[msg.src_rank].recv_points_per_subdomain), j);
-
-      for (k = 0; k < curr_subdomain_num_points; ++k) {
-
-         data[j][curr_subdomain_local_ids[k]] =
-            recv_buffer[exchange->data[msg.src_rank].recv_buffer_position[offset+k]];
-      }
-
-      offset += curr_subdomain_num_points;
-   }
-
+   if (((struct exchange_recv_callback_data*)user_data)->free_data_pointer)
+      free(((struct exchange_recv_callback_data*)user_data)->data);
    free(user_data);
 }
 
 static void exchange_data_recv_callback_cancel(struct communicator * comm,
-                                        void * user_data) {
+                                               void * user_data) {
 
+   if (((struct exchange_recv_callback_data*)user_data)->free_data_pointer)
+      free(((struct exchange_recv_callback_data*)user_data)->data);
    free(user_data);
 }
 
-void exchange_data_get_async(struct data_exchange exchange,
-                             double ** data) {
+
+void exchange_data_get_async_(struct data_exchange exchange, unsigned bundle_size, 
+                              double *** data, unsigned recv_header,
+                              unsigned free_data_pointer) {
 
    unsigned comm_size, comm_rank;
 
@@ -263,16 +354,44 @@ void exchange_data_get_async(struct data_exchange exchange,
 
       if (curr_num_points_to_recv == 0) continue;
 
+      curr_num_points_to_recv *= bundle_size;
+
       user_data = malloc(1 * sizeof(*user_data));
 
       user_data->exchange = exchange;
+      user_data->bundle_size = bundle_size;
       user_data->data = data;
 
-      comm_recv_callback(curr_num_points_to_recv, COMM_DBLE, i,
-                         exchange.tags.recv_data, exchange.comm,
-                         user_data, exchange_data_recv_callback,
-                         exchange_data_recv_callback_cancel);
+      if (recv_header) {
+         comm_recv_callback(2, COMM_UINT, i, exchange.tags.recv_header, exchange.comm,
+                            user_data, exchange_header_recv_callback,
+                            exchange_data_recv_callback_cancel);
+      } else {
+         comm_recv_callback(curr_num_points_to_recv, COMM_DBLE, i,
+                            exchange.tags.recv_data, exchange.comm,
+                            user_data, exchange_data_recv_callback,
+                            exchange_data_recv_callback_cancel);
+      }
    }
+}
+
+void exchange_data_get_async(struct data_exchange exchange,
+                             double ** data) {
+
+   double *** dummy_bundle;
+   
+
+   dummy_bundle = malloc(1 * sizeof(*dummy_bundle));
+
+   *dummy_bundle = data;
+
+   exchange_data_get_async_(exchange, 1, dummy_bundle, 0, 1);
+}
+
+void exchange_data_bundle_get_async(struct data_exchange exchange, unsigned bundle_size,
+                                    double *** data) {
+
+   exchange_data_get_async_(exchange, bundle_size, data, 1, 0);
 }
 
 void exchange_data_sync(struct data_exchange exchange) {
