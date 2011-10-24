@@ -5,6 +5,7 @@ noinst_PROGRAMS =							\
 	test_cell_search.x						\
 	test_communicator_local.x					\
 	test_communicator_mpi.x						\
+	test_data_exchange.x						\
 	test_data_exchange_direct.x					\
 	test_data_exchange_direct_coll.x				\
 	test_def_elements.x						\
@@ -74,6 +75,8 @@ test_communicator_local_x_SOURCES = test_communicator_local.c
 test_communicator_mpi_x_SOURCES = test_communicator_mpi.c
 
 test_domain_x_SOURCES = test_domain.c
+
+test_data_exchange_x_SOURCES = test_data_exchange.c
 
 test_data_exchange_direct_x_SOURCES = test_data_exchange_direct.c
 
