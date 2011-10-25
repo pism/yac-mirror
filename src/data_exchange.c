@@ -337,7 +337,7 @@ static void exchange_data_recv_callback_cancel(struct communicator * comm,
 
 void exchange_data_get_async_(struct data_exchange exchange, unsigned bundle_size, 
                               double *** data, unsigned recv_header,
-                              unsigned free_data_pointer) {
+                              unsigned data_pointer_is_no_stack) {
 
    unsigned comm_size, comm_rank;
 
@@ -360,7 +360,13 @@ void exchange_data_get_async_(struct data_exchange exchange, unsigned bundle_siz
 
       user_data->exchange = exchange;
       user_data->bundle_size = bundle_size;
-      user_data->data = data;
+      if (data_pointer_is_no_stack) {
+         user_data->data = malloc(1 * sizeof(*(user_data->data)));
+         *(user_data->data) = *data;
+         user_data->free_data_pointer = 1==1;
+      } else {
+         user_data->free_data_pointer = 1==0;
+      }
 
       if (recv_header) {
          comm_recv_callback(2, COMM_UINT, i, exchange.tags.recv_header, exchange.comm,
@@ -378,14 +384,7 @@ void exchange_data_get_async_(struct data_exchange exchange, unsigned bundle_siz
 void exchange_data_get_async(struct data_exchange exchange,
                              double ** data) {
 
-   double *** dummy_bundle;
-   
-
-   dummy_bundle = malloc(1 * sizeof(*dummy_bundle));
-
-   *dummy_bundle = data;
-
-   exchange_data_get_async_(exchange, 1, dummy_bundle, 0, 1);
+   exchange_data_get_async_(exchange, 1, &data, 0, 1);
 }
 
 void exchange_data_bundle_get_async(struct data_exchange exchange, unsigned bundle_size,
