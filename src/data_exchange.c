@@ -93,10 +93,13 @@ void exchange_data_put_(struct data_exchange exchange, unsigned bundle_size,
    unsigned j, k, l, offset;
    unsigned curr_subdomain_num_points;
    unsigned const * curr_subdomain_local_ids;
+   unsigned num_points;
 
    for (i = 0; i < comm_size; ++i) {
 
-      if (get_total_num_dependencies(exchange.data[i].send_points_per_subdomain) == 0)
+      num_points = get_total_num_dependencies(exchange.data[i].send_points_per_subdomain);
+
+      if (num_points == 0)
          continue;
 
       offset = 0;
@@ -113,7 +116,7 @@ void exchange_data_put_(struct data_exchange exchange, unsigned bundle_size,
          for (k = 0; k < curr_subdomain_num_points; ++k) {
 
             for (l = 0; l < bundle_size; ++l)
-               send_buffer[exchange.data[i].send_buffer_position[offset+k]+l*bundle_size] =
+               send_buffer[exchange.data[i].send_buffer_position[offset+k]+l*num_points] =
                   data[l][j][curr_subdomain_local_ids[k]];
          }
 
@@ -127,7 +130,7 @@ void exchange_data_put_(struct data_exchange exchange, unsigned bundle_size,
 
          header[0] = offset;
          header[1] = bundle_size;
-         comm_bsend(send_buffer, 2, COMM_UINT, i, exchange.tags.send_header,
+         comm_bsend(header, 2, COMM_UINT, i, exchange.tags.send_header,
                     exchange.comm);
       }
    }
@@ -161,6 +164,9 @@ void unpack_exchange_data(double * recv_buffer, double *** data, unsigned bundle
    unsigned j, k, l, offset;
    unsigned curr_subdomain_num_points;
    unsigned const * curr_subdomain_local_ids;
+   unsigned num_points;
+
+   num_points = get_total_num_dependencies(exchange_data.recv_points_per_subdomain);
 
    offset = 0;
 
@@ -173,7 +179,7 @@ void unpack_exchange_data(double * recv_buffer, double *** data, unsigned bundle
 
          for (l = 0; l < bundle_size; ++l)
             data[l][j][curr_subdomain_local_ids[k]] =
-               recv_buffer[exchange_data.recv_buffer_position[offset+k]+l*bundle_size];
+               recv_buffer[exchange_data.recv_buffer_position[offset+k]+l*num_points];
       }
 
       offset += curr_subdomain_num_points;
@@ -365,6 +371,7 @@ void exchange_data_get_async_(struct data_exchange exchange, unsigned bundle_siz
          *(user_data->data) = *data;
          user_data->free_data_pointer = 1==1;
       } else {
+         user_data->data = data;
          user_data->free_data_pointer = 1==0;
       }
 
