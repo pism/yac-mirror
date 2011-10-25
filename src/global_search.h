@@ -30,6 +30,12 @@ struct global_search {
 
    struct communicator * comm;
 
+   unsigned num_same_domain_processes;
+   unsigned num_other_domain_processes;
+
+   unsigned * same_domain_ranks;
+   unsigned * other_domain_ranks;
+
    // data of target domains
    unsigned * search_ids;
    struct dep_list ** cell_search_results;
@@ -80,6 +86,11 @@ int const * get_matching_global_cell_ids(struct global_search const search,
                                            // global ids of the local cells
                                            // that overlap with ony cell
                                            // on the remote domain
+
+struct communicator * get_communicator(struct global_search search);
+
+unsigned get_lowest_same_domain_rank(struct global_search search);
+unsigned get_lowest_other_domain_rank(struct global_search search);
 
 void free_global_search(struct global_search * search);
 

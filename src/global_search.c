@@ -352,6 +352,8 @@ void global_search_receive_extents_callback(struct communicator * comm,
 
    if (search->local_domain_name_hash != remote_domain_name_hash) {
 
+      search->other_domain_ranks[search->num_other_domain_processes++] = msg.src_rank;
+
       if (search->local_domain_is_target) {
 
          // set up receive for header of cell data matching local extents
@@ -428,6 +430,9 @@ void global_search_receive_extents_callback(struct communicator * comm,
          comm_bsend(cell_data_header, 3, COMM_UINT, msg.src_rank,
                     search->tags.global_search_grid_data_header, comm);
       }
+   } else {
+
+      search->same_domain_ranks[search->num_same_domain_processes++] = msg.src_rank;
    }
 }
 
@@ -458,6 +463,10 @@ void init_global_search(struct global_search * search,
    search->cell_search_results = NULL;
    search->src_grids = NULL;
    search->src_grids_global_ids = NULL;
+   search->num_same_domain_processes = 0;
+   search->num_other_domain_processes = 0;
+   search->same_domain_ranks = malloc(comm_size * sizeof(*(search->same_domain_ranks)));
+   search->other_domain_ranks = malloc(comm_size * sizeof(*(search->other_domain_ranks)));
 
    unsigned num_subdomains;
 
@@ -606,6 +615,35 @@ int const * get_matching_global_cell_ids(struct global_search const search,
    }
 
    return search.matching_global_cell_ids[rank];
+}
+
+struct communicator * get_communicator(struct global_search search) {
+
+   return search.comm;
+}
+
+unsigned get_lowest_same_domain_rank(struct global_search search) {
+
+   unsigned i, lowest;
+
+   lowest = search.same_domain_ranks[0];
+   for (i = 1; i < search.num_same_domain_processes; ++i)
+      if (lowest > search.same_domain_ranks[i])
+         lowest = search.same_domain_ranks[i];
+
+   return lowest;
+}
+
+unsigned get_lowest_other_domain_rank(struct global_search search) {
+
+   unsigned i, lowest;
+
+   lowest = search.other_domain_ranks[0];
+   for (i = 1; i < search.num_other_domain_processes; ++i)
+      if (lowest > search.other_domain_ranks[i])
+         lowest = search.other_domain_ranks[i];
+
+   return lowest;
 }
 
 void free_global_search(struct global_search * search) {
