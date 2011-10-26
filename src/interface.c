@@ -548,38 +548,49 @@ union subdomain_union {
                            int const * mask_ids,
                            int * field_id ) {
 
-       int nbr_blocks;
+       unsigned i;
 
        struct domain * domain;
-
-       struct coupling_field * cpl_field;
-
        domain = unique_id_to_pointer(domain_id);
 
        // allocate memory for one coupling field
 
+       struct coupling_field * cpl_field;
        cpl_field = malloc(1 * sizeof (*cpl_field));
-
        *field_id = pointer_to_unique_id(cpl_field);
 
-       // initialise the field structure with user data
+       // make a copy of provided data
 
-       strcpy(cpl_field->name,name);
+       char * field_name;
+       field_name = malloc((strlen(name) + 1) * sizeof(*field_name));
+       strcpy(field_name,name);
 
-       nbr_blocks = get_num_subdomains(domain);
+       unsigned nbr_subdomains;
+       nbr_subdomains = get_num_subdomains(domain);
 
-       cpl_field->point_ids = malloc ( nbr_blocks * sizeof(cpl_field->point_ids[0]) );
+       struct points ** points;
 
-       if ( mask_ids != NULL )
-          memcpy (cpl_field->mask_ids, mask_ids, nbr_blocks*sizeof(point_ids[0]));
+       if (point_ids != NULL) {
+          points = malloc(nbr_subdomains * sizeof(*points));
+          for (i = 0; i < nbr_subdomains; ++i)
+             points[i] = unique_id_to_pointer(point_ids[i]);
+       } else {
+          points = NULL;
+       }
 
-       memcpy (cpl_field->point_ids,point_ids,nbr_blocks*sizeof(point_ids[0]));
+       struct mask ** masks;
 
-       // initialise the rest of the field structure
+       if (mask_ids != NULL) {
+          masks = malloc(nbr_subdomains * sizeof(*masks));
+          for (i = 0; i < nbr_subdomains; ++i)
+             masks[i] = unique_id_to_pointer(mask_ids[i]);
+       } else {
+          masks = NULL;
+       }
 
-       init_coupling_field ( cpl_field );
+       // initialise the field structure
 
-       return;
+       init_coupling_field ( cpl_field, field_name, domain, points, masks );
      }
 
 /* -------------------------------------------------------------------------------- */

@@ -3,59 +3,56 @@
 #include "utils.h"
 #include "fields.h"
 
-void init_coupling_field ( struct coupling_field * cpl_field ) {
+void init_coupling_field (struct coupling_field * cpl_field, char * field_name,
+                         struct domain * domain, struct points ** points,
+                         struct mask ** masks) {
 
-  struct timeFormat current;
-  struct timeFormat final;
+   cpl_field->name = field_name;
+   cpl_field->domain = domain;
+   cpl_field->points = points;
+   cpl_field->masks = masks;
+   cpl_field->global_field_id = (int) hash(cpl_field->name);
 
-  int delta_time;
-  int time_step;
-  int lag;
+   cpl_field->send_field_acc = NULL;
+   cpl_field->source_locs    = NULL;
+   cpl_field->target_locs    = NULL;
 
-  enum reduction_type time_operation;
+   cpl_field->target_loc_size = 0;
+   cpl_field->source_loc_size = 0;
 
-  int event_id;
+   cpl_field->accumulation_count = 0;
 
-  unsigned int id = hash(cpl_field->name);
+   /* -------------- Basic settings ----------------
 
-  cpl_field->global_field_id = (int) id;
+         Get these values from an input file
 
-  cpl_field->point_ids      = NULL;
-  cpl_field->mask_ids       = NULL;
+      ----------------------------------------------
 
-  cpl_field->send_field_acc = NULL;
-  cpl_field->source_locs    = NULL;
-  cpl_field->target_locs    = NULL;
+   */
 
-  cpl_field->target_loc_size = 0;
-  cpl_field->source_loc_size = 0;
+   struct timeFormat current;
+   struct timeFormat final;
 
-  cpl_field->accumulation_count = 0;
+   int delta_time;
+   int time_step;
+   int lag;
 
-  /* -------------- Basic settings ----------------
+   enum reduction_type time_operation;
 
-        Get these values from an input file
+   current.day    = 0;
+   current.second = 0;
 
-     ----------------------------------------------
+   final.day      = 30;
+   final.second   = 0;
 
-  */
+   delta_time = 100;
+   time_step  = 10;
+   lag        = 0;
+   time_operation = AVERAGE;
 
-  current.day    = 0;
-  current.second = 0;
-
-  final.day      = 30;
-  final.second   = 0;
-
-  delta_time = 100;
-  time_step  = 10;
-  lag        = 0;
-  time_operation = AVERAGE;
-
-  event_init ( &event_id );
-  cpl_field->event_id = event_id;
-
-  event_add ( event_id, delta_time, time_step, lag, time_operation, current, final );
-
+   event_init ( &(cpl_field->event_id) );
+   event_add ( cpl_field->event_id, delta_time, time_step, lag, time_operation, current,
+               final );
 }
 
 void free_field(struct coupling_field * cpl_field) {
