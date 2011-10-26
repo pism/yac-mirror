@@ -30,10 +30,10 @@ void init_interpolation_g (struct interpolation * interpolation,
 
    switch (type) {
 
-      case (AVERAGE) :
+      case (AVG) :
          init_avg_interpolation(interpolation, deps);
          break;
-      case (WAVERAGE) :
+      case (WAVG) :
          init_wavg_interpolation(interpolation, src_grid, tgt_grid, deps);
          break;
       default:
@@ -55,8 +55,8 @@ void init_interpolation_ps (struct interpolation * interpolation,
 
    switch (type) {
 
-      case AVERAGE:
-      case WAVERAGE:
+      case AVG:
+      case WAVG:
       {
          if (interpolation->size_tgt_to_src != 1) {
 
@@ -172,8 +172,8 @@ void do_interpolation (struct interpolation interpolation,
 
    switch (interpolation.type) {
 
-      case AVERAGE:
-      case WAVERAGE:
+      case AVG:
+      case WAVG:
       case CORNER_CELL_EDGE_AVG:
       {
          if (interpolation.weights == NULL)

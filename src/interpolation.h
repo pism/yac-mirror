@@ -7,8 +7,8 @@
 
 enum interpolation_type {
 
-   AVERAGE,  // target value is the average of source points associated with it
-   WAVERAGE, // target value is the weighted average of source points associated with it
+   AVG,  // target value is the average of source points associated with it
+   WAVG, // target value is the weighted average of source points associated with it
    CORNER_CELL_EDGE_AVG, // computes the average of the source points that are located on
                          // the corners, edges and within the cell associated to a target
                          // point (user needs to provide a source point set with (CORNER

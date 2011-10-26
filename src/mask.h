@@ -1,3 +1,6 @@
+#ifndef MASK_H
+#define MASK_H
+
 #include "utils.h"
 #include "grid.h"
 #include "points.h"
@@ -60,3 +63,5 @@ void apply_mask(struct mask mask, enum mask_handling handling, struct points src
                 struct interpolation * interpolation);
 
 void set_undef_value(struct mask * mask, double undef);
+
+#endif // MASK_H

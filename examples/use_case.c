@@ -61,7 +61,7 @@ int main (void) {
    init_interpolation_g(&interpolation, *get_point_grid(&source_points),
                         *get_point_grid(&target_points),
                         *(struct const_dep_list*)&search_result_dep_list,
-                        AVERAGE);
+                        AVG);
 
    //--------------------------------------------
    // define mask

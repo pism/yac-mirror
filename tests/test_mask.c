@@ -57,7 +57,7 @@ int main (void) {
       init_interpolation_g(&interpolation, *get_point_grid(&src_points),
                            *get_point_grid(&tgt_points),
                            *(struct const_dep_list*)&search_results_dep_list,
-                           AVERAGE);
+                           AVG);
    }
 
    { // TARGET + NOVALUE

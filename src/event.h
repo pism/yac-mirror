@@ -58,7 +58,7 @@ void event_add ( int event_id,
                  int lag, 
                  enum reduction_type time_operation, 
                  struct timeFormat current,
-		 struct timeFormat final );
+                 struct timeFormat final );
 
 /* Check for an event
    ----------------------------------------  */

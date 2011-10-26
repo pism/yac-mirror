@@ -47,7 +47,7 @@ int main (void) {
 
       init_interpolation_g (&interpolation, src_grid, tgt_grid,
                             *(struct const_dep_list *)&tgt_src_relation,
-                            AVERAGE);
+                            AVG);
 
       for (i = 0; i < 9; ++i) tgt_points[i] = -1;
 
@@ -77,7 +77,7 @@ int main (void) {
 
       init_interpolation_g(&avg_interpolation, src_grid, tgt_grid, 
                            *(struct const_dep_list *)&tgt_corner_to_src_cell,
-                           AVERAGE);
+                           AVG);
 
       for (i = 0; i < 9; ++i) tgt_points[i] = -1;
 
@@ -95,7 +95,7 @@ int main (void) {
 
       init_interpolation_g(&wavg_interpolation, src_grid, tgt_grid, 
                            *(struct const_dep_list *)&tgt_corner_to_src_cell,
-                           WAVERAGE);
+                           WAVG);
 
       for (i = 0; i < 9; ++i) tgt_points[i] = -1;
 
@@ -130,7 +130,7 @@ int main (void) {
 
       init_interpolation_g (&interpolation, src_grid, tgt_grid,
                             *(struct const_dep_list *)&tgt_src_relation,
-                            AVERAGE);
+                            AVG);
 
       int callback_test;
 
@@ -164,7 +164,7 @@ int main (void) {
 
       init_interpolation_g (&interpolation, src_grid, tgt_grid,
                             *(struct const_dep_list *)&tgt_src_relation,
-                            AVERAGE);
+                            AVG);
 
       unsigned tgt_points_to_clear[3] = {2,5,8};
 
@@ -194,7 +194,7 @@ int main (void) {
 
       init_interpolation_g (&interpolation, src_grid, tgt_grid,
                             *(struct const_dep_list *)&tgt_src_relation,
-                            AVERAGE);
+                            AVG);
 
       unsigned src_points_to_clear[3] = {0,1,2};
 
