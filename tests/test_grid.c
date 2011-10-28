@@ -214,6 +214,23 @@ void test_grid_2x2 (struct grid * grid, char * grid_name) {
    }
 
    free_grid_cell(&cell);
+
+   if (grid->type == REG2D) {
+
+      enum edge_type ref_edge_type[12] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                          LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                          LAT_CIRCLE, LAT_CIRCLE};
+
+      for (i = 0; i < 12; ++i)
+         if (get_edge_type(*grid, i) != ref_edge_type[i])
+            PUT_ERR("error in get_edge_type\n")
+
+   } else if (grid->type == CURVE2D || grid->type == UNSTRUCT) {
+
+      for (i = 0; i < 12; ++i)
+         if (get_edge_type(*grid, i) != GREAT_CIRCLE)
+            PUT_ERR("error in get_edge_type\n")
+   }
 }
 
 // this test assumes that the underlying grid data is based on a regular
@@ -345,6 +362,24 @@ void test_grid_2x3 (struct grid * grid, char * grid_name) {
    }
 
    free_grid_cell(&cell);
+
+   if (grid->type == REG2D) {
+
+      enum edge_type ref_edge_type[17] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                          LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                          LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                          LAT_CIRCLE, LAT_CIRCLE};
+
+      for (i = 0; i < 17; ++i)
+         if (get_edge_type(*grid, i) != ref_edge_type[i])
+            PUT_ERR("error in get_edge_type\n")
+
+   } else if (grid->type == CURVE2D || grid->type == UNSTRUCT) {
+
+      for (i = 0; i < 17; ++i)
+         if (get_edge_type(*grid, i) != GREAT_CIRCLE)
+            PUT_ERR("error in get_edge_type\n")
+   }
 }
 
 // this test assumes that the underlying grid data is based on a regular
@@ -502,6 +537,23 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name) {
       PUT_ERR("error in get_cell_edge_indices\n")
 
    free_grid_cell(&cell);
+
+   if (grid->type == REG2D) {
+
+      enum edge_type ref_edge_type[15] = {LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                          LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                          LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE};
+
+      for (i = 0; i < 15; ++i)
+         if (get_edge_type(*grid, i) != ref_edge_type[i])
+            PUT_ERR("error in get_edge_type\n")
+
+   } else if (grid->type == CURVE2D || grid->type == UNSTRUCT) {
+
+      for (i = 0; i < 15; ++i)
+         if (get_edge_type(*grid, i) != GREAT_CIRCLE)
+            PUT_ERR("error in get_edge_type\n")
+   }
 }
 
 // this test assumes that the underlying grid data is based on a regular
@@ -664,6 +716,24 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name) {
       PUT_ERR("error in get_cell_edge_indices\n")
 
    free_grid_cell(&cell);
+
+   if (grid->type == REG2D) {
+
+      enum edge_type ref_edge_type[21] = {LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                          LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                          LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                          LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE};
+
+      for (i = 0; i < 21; ++i)
+         if (get_edge_type(*grid, i) != ref_edge_type[i])
+            PUT_ERR("error in get_edge_type\n")
+
+   } else if (grid->type == CURVE2D || grid->type == UNSTRUCT) {
+
+      for (i = 0; i < 21; ++i)
+         if (get_edge_type(*grid, i) != GREAT_CIRCLE)
+            PUT_ERR("error in get_edge_type\n")
+   }
 }
 
 // this test assumes that the underlying grid data is based on a regular

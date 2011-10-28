@@ -846,6 +846,63 @@ unsigned const * get_cell_edge_indices (struct grid * grid, unsigned cell_index)
    }
 }
 
+enum edge_type get_edge_type(struct grid const grid, unsigned edge_index) {
+
+   switch (grid.type) {
+      case REG2D:
+         {
+            if (!grid.type_dep_data.reg2d.cyclic[0]) {
+
+               unsigned row_index;
+
+               row_index = edge_index / (2*grid.type_dep_data.reg2d.num_cells[0]+1);
+
+               if (row_index == grid.type_dep_data.reg2d.num_cells[1])
+                  return LAT_CIRCLE;
+
+               unsigned temp;
+
+               temp = edge_index - row_index * (2*grid.type_dep_data.reg2d.num_cells[0]+1);
+
+               if (temp == 2*grid.type_dep_data.reg2d.num_cells[0])
+                  return LON_CIRCLE;
+
+               return (temp&1)?LON_CIRCLE:LAT_CIRCLE;
+
+            } else {
+
+               unsigned row_index;
+
+               row_index = edge_index / (2*grid.type_dep_data.reg2d.num_cells[0]);
+
+               if (row_index == grid.type_dep_data.reg2d.num_cells[1])
+                  return LAT_CIRCLE;
+
+               unsigned temp;
+
+               temp = edge_index - row_index * 2*grid.type_dep_data.reg2d.num_cells[0];
+
+               if (temp == 0)
+                  return LAT_CIRCLE;
+
+               if (temp == 2*grid.type_dep_data.reg2d.num_cells[0] - 1)
+                  return LON_CIRCLE;
+
+               return (edge_index&1)?LAT_CIRCLE:LON_CIRCLE;
+            }
+         }
+      case CURVE2D:
+      case UNSTRUCT:
+         return GREAT_CIRCLE;
+      case PACKED_CELLS:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
+      default:
+         // TODO: requires proper error handling
+         exit(EXIT_FAILURE);
+   }
+}
+
 unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_index) {
 
    switch (grid.type) {

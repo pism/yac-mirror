@@ -149,6 +149,8 @@ unsigned const * get_corner_edges (struct grid * grid, unsigned corner_index);
 unsigned const * get_cell_edge_indices (struct grid * grid, unsigned cell_index);
                                              // returns an array that contains the edge
                                              // indices for the given cell index
+enum edge_type get_edge_type(struct grid const grid, unsigned edge_index);
+                                             // return the type for a given edge index
 
 unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_index);
 
