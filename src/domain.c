@@ -81,6 +81,8 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
    subdomain->corner.global_ids = global_corner_ids;
    subdomain->cell.global_ids   = global_cell_ids;
    subdomain->edge.global_ids   = global_edge_ids;
+   subdomain->global_ids_by_user = 1;
+   subdomain->grid_by_user = 1;
 
    // if the global ids of the corners are provied
    if (global_corner_ids != NULL && corner_is_on_rank != NULL) {
@@ -174,9 +176,9 @@ void get_halo_points(struct subdomain subdomain, enum location data_location,
 //                          struct grid * grid;
 //                          unsigned global_offsets[2]);
 
-void init_domain(struct domain * domain, struct communicator * comm,
-                 struct subdomain ** subdomains, unsigned num_local_subdomains,
-                 char * domain_name) {
+void init_domain_data(struct domain * domain, struct communicator * comm,
+                      struct subdomain ** subdomains, unsigned num_local_subdomains,
+                      char * domain_name) {
 
    domain->num_subdomains = num_local_subdomains;
    domain->subdomains = malloc(num_local_subdomains * sizeof(domain->subdomains[0]));
@@ -184,11 +186,21 @@ void init_domain(struct domain * domain, struct communicator * comm,
    domain->comm = comm;
    domain->name = malloc ((strlen(domain_name) + 1) * sizeof(domain->name[0]));
    strncpy(domain->name, domain_name, strlen(domain_name) + 1);
+   domain->subdomains_by_user = 1;
+   domain->halo_exchange_available = 0;
+}
+
+void init_domain(struct domain * domain, struct communicator * comm,
+                 struct subdomain ** subdomains, unsigned num_local_subdomains,
+                 char * domain_name) {
+
+   init_domain_data(domain, comm, subdomains, num_local_subdomains, domain_name);
 
    // generate halo exchange data
    init_halo_data_exchange(domain, CORNER);
    init_halo_data_exchange(domain, CELL);
    init_halo_data_exchange(domain, EDGE);
+   domain->halo_exchange_available = 1;
 }
 
 unsigned get_num_subdomains(struct domain * domain) {
@@ -301,8 +313,8 @@ void get_global_id_ranges(struct domain * domain, int * ranges,
 }
 
 // routine dynamically increases allocated memory if necessary
-static void check_array_size(int ** array, unsigned * curr_array_size,
-                             unsigned requested_size) {
+static void check_array_size_int(int ** array, unsigned * curr_array_size,
+                                 unsigned requested_size) {
 
    unsigned const array_inc_size = 1024 / sizeof(array[0]);
 
@@ -338,7 +350,8 @@ void get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
    
          if (global_ids[i] >= index_range[0] && global_ids[i] <= index_range[1]) {
 
-            check_array_size(buffer, buffer_size, buffer_offset + num_matching_indices + 1);
+            check_array_size_int(buffer, buffer_size,
+                                 buffer_offset + num_matching_indices + 1);
 
             (*buffer)[buffer_offset + num_matching_indices++] = global_ids[i];
          }
@@ -361,6 +374,11 @@ void match_global_ids(struct domain * domain, unsigned subdomain_idx,
    local_global_ids = get_global_ids(domain, subdomain_idx, data_location);
    halo_points = get_subdomain_halo_points(domain, subdomain_idx, data_location);
    local_num_global_ids = get_subdomain_data_size(domain, subdomain_idx, data_location);
+
+   if (local_global_ids == NULL) {
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
 
    *num_matching_ids = 0;
 
@@ -393,6 +411,11 @@ void match_global_ids(struct domain * domain, unsigned subdomain_idx,
 void update_halo_data(struct domain domain, double ** data,
                       enum location data_location) {
 
+   if (!domain.halo_exchange_available) {
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+
    switch (data_location) {
       case CORNER:
          exchange_data_put(domain.halo_exchange.corners, data);
@@ -412,6 +435,11 @@ void update_halo_data(struct domain domain, double ** data,
 void update_halo_data_async(struct domain domain, double ** data,
                             enum location data_location) {
 
+   if (!domain.halo_exchange_available) {
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+
    switch (data_location) {
       case CORNER:
          exchange_data_put(domain.halo_exchange.corners, data);
@@ -430,6 +458,11 @@ void update_halo_data_async(struct domain domain, double ** data,
 
 void update_halo_data_sync(struct domain domain, enum location data_location) {
 
+   if (!domain.halo_exchange_available) {
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+
    switch (data_location) {
       case CORNER:
          exchange_data_sync(domain.halo_exchange.corners);
@@ -444,6 +477,11 @@ void update_halo_data_sync(struct domain domain, enum location data_location) {
 }
 
 void enddef_domain(struct domain * domain) {
+
+   if (!domain->halo_exchange_available) {
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
 
    enddef_data_exchange(&(domain->halo_exchange.corners));
    enddef_data_exchange(&(domain->halo_exchange.cells));
@@ -466,6 +504,16 @@ void free_subdomain(struct subdomain * subdomain) {
    free_dep_list(&(subdomain->corner.halo_points));
    free_dep_list(&(subdomain->cell.halo_points));
    free_dep_list(&(subdomain->edge.halo_points));
+
+   if (!subdomain->global_ids_by_user) {
+      free(subdomain->corner.global_ids);
+      free(subdomain->cell.global_ids);
+      free(subdomain->edge.global_ids);
+   }
+
+   free_grid(subdomain->grid);
+   if (!subdomain->grid_by_user)
+      free(subdomain->grid);
 }
 
 void free_domain(struct domain * domain) {
@@ -475,11 +523,16 @@ void free_domain(struct domain * domain) {
    for (i = 0; i < domain->num_subdomains; ++i)
       free_subdomain(domain->subdomains[i]);
 
+   if(!domain->subdomains_by_user)
+      free(domain->subdomains[0]);
+
    free(domain->subdomains);
 
-   free_data_exchange(&(domain->halo_exchange.corners));
-   free_data_exchange(&(domain->halo_exchange.cells));
-   free_data_exchange(&(domain->halo_exchange.edges));
+   if (domain->halo_exchange_available) {
+      free_data_exchange(&(domain->halo_exchange.corners));
+      free_data_exchange(&(domain->halo_exchange.cells));
+      free_data_exchange(&(domain->halo_exchange.edges));
+   }
 
    free(domain->name);
 }
@@ -515,4 +568,183 @@ void get_matching_domain_cells(struct domain domain,
    }
 
    *num_matching_cells = offset;
+}
+
+void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
+                    unsigned num_local_cell_ids, double ** dble_buf,
+                    unsigned dble_buf_offset, unsigned * dble_buf_data_size,
+                    unsigned * dble_buf_size, int ** int_buf,
+                    unsigned int_buf_offset, unsigned * int_buf_data_size,
+                    unsigned * int_buf_size) {
+
+   struct grid subgrid;
+   unsigned * selected_local_cell_ids;
+   unsigned * selected_local_edge_ids;
+   unsigned * selected_local_corner_ids;
+   // generate a grid that contains all local cell ids but is probably smaller than the
+   // original one
+   generate_subgrid(subdomain->grid, local_cell_ids, num_local_cell_ids, &subgrid,
+                    &selected_local_cell_ids, &selected_local_corner_ids,
+                    &selected_local_edge_ids);
+
+   unsigned dble_buf_subgrid_data_size, int_buf_subgrid_data_size;
+
+   // pack the subgrid into the buffers
+   pack_grid(subgrid, dble_buf, dble_buf_offset, &dble_buf_subgrid_data_size, dble_buf_size,
+             (unsigned**)int_buf, int_buf_offset, &int_buf_subgrid_data_size, int_buf_size);
+
+   dble_buf_offset += dble_buf_subgrid_data_size;
+   int_buf_offset += int_buf_subgrid_data_size;
+
+   unsigned num_corners, num_cells, num_edges;
+
+   num_corners = (subdomain->corner.global_ids != NULL)?get_num_grid_corners(subgrid):0;
+   num_cells = (subdomain->cell.global_ids != NULL)?get_num_grid_cells(subgrid):0;
+   num_edges = (subdomain->edge.global_ids != NULL)?get_num_grid_edges(&subgrid):0;
+
+   check_array_size_int(int_buf, int_buf_size, int_buf_offset + num_corners + num_cells +
+                        num_edges + 3);
+
+   unsigned i;
+
+   // pack the global ids
+   (*int_buf)[int_buf_offset++] = num_corners;
+   for (i = 0; i < num_corners; ++i)
+      (*int_buf)[int_buf_offset++] = subdomain->corner.global_ids[selected_local_corner_ids[i]];
+   (*int_buf)[int_buf_offset++] = num_cells;
+   for (i = 0; i < num_cells; ++i)
+      (*int_buf)[int_buf_offset++] = subdomain->cell.global_ids[selected_local_cell_ids[i]];
+   (*int_buf)[int_buf_offset++] = num_edges;
+   for (i = 0; i < num_edges; ++i)
+      (*int_buf)[int_buf_offset++] = subdomain->edge.global_ids[selected_local_edge_ids[i]];
+
+   *dble_buf_data_size = dble_buf_subgrid_data_size;
+   *int_buf_data_size = int_buf_subgrid_data_size + num_corners + num_cells + num_edges + 3;
+
+   free_grid(&subgrid);
+   free(selected_local_cell_ids);
+   free(selected_local_corner_ids);
+   free(selected_local_edge_ids);
+}
+
+void pack_domain(struct domain * domain, int * global_cell_ids,
+                 unsigned num_global_cell_ids, double ** dble_buf,
+                 unsigned * dble_buf_size, int ** int_buf,
+                 unsigned * int_buf_size) {
+
+   unsigned i;
+   unsigned * local_cell_ids;
+   unsigned num_matching_cells;
+
+   local_cell_ids = malloc(num_global_cell_ids * sizeof(*local_cell_ids));
+
+   unsigned dble_buf_data_size, int_buf_data_size;
+   unsigned dble_buf_offset, int_buf_offset;
+
+   *dble_buf = NULL, *int_buf = NULL;
+   dble_buf_offset = 0, int_buf_offset = 0;
+   *dble_buf_size = 0, *int_buf_size = 0;
+
+   check_array_size_int(int_buf, int_buf_size, 1);
+   int_buf_offset = 1;
+
+   (*int_buf)[0] = (int)(domain->num_subdomains);
+
+   for (i = 0; i < domain->num_subdomains; ++i) {
+
+      // extract the local ids of the current domain that match the given global ids
+      match_global_ids(domain, i, CELL, global_cell_ids, num_global_cell_ids,
+                       NULL, NULL, &num_matching_cells, local_cell_ids, 0);
+
+      // pack the reqested data into the buffers
+      pack_subdomain(domain->subdomains[i], local_cell_ids, num_matching_cells,
+                     dble_buf, dble_buf_offset, &dble_buf_data_size, dble_buf_size,
+                     int_buf, int_buf_offset, &int_buf_data_size, int_buf_size);
+
+      dble_buf_offset += dble_buf_data_size;
+      int_buf_offset += int_buf_data_size;
+   }
+
+   free(local_cell_ids);
+
+   *dble_buf_size = dble_buf_offset, *int_buf_size = int_buf_offset;
+}
+
+void unpack_subdomain(struct subdomain * subdomain, struct communicator comm,
+                      double * dble_buf, unsigned * dble_buf_data_size, int * int_buf,
+                      unsigned * int_buf_data_size) {
+
+   struct grid * grid;
+
+   grid = malloc(1 * sizeof(*grid));
+
+   unpack_grid(grid, dble_buf, dble_buf_data_size, (unsigned*)int_buf, int_buf_data_size);
+
+   unsigned i;
+
+   int * global_ids[3];
+   int num_global_ids[3];
+
+   for (i = 0; i < 3; ++i) {
+
+      num_global_ids[i] = int_buf[(*int_buf_data_size)++];
+
+      if (num_global_ids[i] > 0) {
+
+         global_ids[i] = malloc(num_global_ids[i] * sizeof(*(global_ids[0])));
+
+         memcpy(global_ids[i], int_buf + *int_buf_data_size, num_global_ids[i] * sizeof(*(global_ids[0])));
+
+         *int_buf_data_size += num_global_ids[i];
+      } else {
+         global_ids[i] = NULL;
+      }
+   }
+
+   init_subdomain_unstruct(subdomain, grid, comm, global_ids[0], NULL,
+                           global_ids[1], NULL, global_ids[2], NULL);
+
+   subdomain->global_ids_by_user = 0;
+   subdomain->grid_by_user = 0;
+}
+
+void unpack_domain(struct domain * domain, struct communicator * comm, char * domain_name,
+                   double * dble_buf, unsigned * dble_buf_data_size, int * int_buf,
+                   unsigned * int_buf_data_size) {
+
+   unsigned num_subdomains;
+
+   num_subdomains = (unsigned)(int_buf[0]);
+
+   unsigned i;
+
+   struct subdomain ** subdomains;
+
+   subdomains = malloc(num_subdomains * sizeof(*subdomains));
+   subdomains[0] = malloc(num_subdomains * sizeof(**subdomains));
+
+   for (i = 1; i < num_subdomains; ++i)
+      subdomains[i] = subdomains[0] + i;
+
+   unsigned dble_offset, int_offset;
+
+   dble_offset = 0;
+   int_offset = 1;
+
+   for (i = 0; i < num_subdomains; ++i) {
+
+      unsigned dble_data_size, int_data_size;
+
+      unpack_subdomain(subdomains[i], *comm, dble_buf + dble_offset, &dble_data_size,
+                       int_buf + int_offset, &int_data_size);
+
+      dble_offset += dble_data_size;
+      int_offset += int_data_size;
+   }
+
+   init_domain_data(domain, comm, subdomains, num_subdomains, domain_name);
+
+   free(subdomains);
+
+   domain->subdomains_by_user = 0;
 }

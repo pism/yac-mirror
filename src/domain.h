@@ -37,6 +37,11 @@ struct subdomain {
    struct global_mapping cell;
    //! contains mapping information for edges
    struct global_mapping edge;
+
+   //! are the global id arrays provided by the user or automatically generated (e.g. by \ref unpack_subdomain)
+   unsigned global_ids_by_user;
+   //! is the grid provided by the user or automatically generated (e.g. by \ref unpack_subdomain)
+   unsigned grid_by_user;
 };
 
 /**
@@ -68,9 +73,13 @@ struct domain {
    struct subdomain ** subdomains;
    //! number of %subdomains
    unsigned num_subdomains;
+   //! are the subdomain provided by the user or automatically generate (e.g. by \ref unpack_domain)
+   unsigned subdomains_by_user;
 
    //! information on how to update halo data
    struct halo_exchange_data halo_exchange;
+   //! is the halo exchange data available
+   unsigned halo_exchange_available;
 };
 
 /**
@@ -107,7 +116,7 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
  * initiates a domain (a call to enddef_domain is required to finialise the setting up of the %domain)
  * @param[out] domain %domain to be initialised
  * @param[in] comm communicator containing all processes that are part of the same global %domain (the other processes must provide the same communicator)
- * @param[in] subdomains array containg pointers to all subdomains that the %domain is comprised of
+ * @param[in] subdomains array containing pointers to all subdomains that the %domain is comprised of
  * @param[in] num_subdomains number of subdomains
  * @param[in] domain_name name of the global %domain (all other processes being part of the same %domain need to provide the same name)
  * @see enddef_domain
@@ -296,6 +305,37 @@ void get_matching_domain_cells(struct domain domain,
                                int ** global_ids,
                                unsigned * curr_global_ids_array_size,
                                unsigned * num_matching_cells);
+
+/**
+ * packs a domain into a double and int buffer
+ * @param[in] domain
+ * @param[in] global_cell_ids global ids of cells that are to be packed (packed domain might contain more cells)
+ * @param[in] num_global_cell_ids size of global_cell_ids array
+ * @param[out] dble_buf contains double data of the %domain (is allocated by this routine)
+ * @param[out] dble_buf_size number of elements packed into dble_buf (dble_buf might be bigger)
+ * @param[out] int_buf contains integer data of the %domain (is allocated by this routine)
+ * @param[out] int_buf_size number of elements packed into int_buf (int_buf might be bigger)
+ * @see unpack_domain
+ */
+void pack_domain(struct domain * domain, int * global_cell_ids,
+                 unsigned num_global_cell_ids, double ** dble_buf,
+                 unsigned * dble_buf_size, int ** int_buf,
+                 unsigned * int_buf_size);
+
+/**
+ * unpacks a domain that was previously packed by \ref pack_domain
+ * @param[out] domain
+ * @param[in] comm communicator that contains all processes that have a part of the same global %domain
+ * @param[in] domain_name name of the respective global %domain
+ * @param[in] dble_buf buffer containing double data of the packed %domain
+ * @param[out] dble_buf_data_size number of elements the %domain occupied in dble_buf
+ * @param[in] int_buf buffer containing integer data of the packed %domain
+ * @param[out] int_buf_data_size number of elements the %domain occupied in int_buf
+ *
+ */
+void unpack_domain(struct domain * domain, struct communicator * comm, char * domain_name,
+                   double * dble_buf, unsigned * dble_buf_data_size, int * int_buf,
+                   unsigned * int_buf_data_size);
 
 /**
  * frees memory associated the a %domain
