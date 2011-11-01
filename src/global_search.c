@@ -13,17 +13,22 @@
       |||;
       Source rbox Source [label="init_global_search", URL="\ref init_global_search", ID="1"],
       Target rbox Target [label="init_global_search", URL="\ref init_global_search", ID="1"];
-      Source->Target [label="extents header", arcskip="2", ID="1.1"],
-      Source<-Target [label="extents header", arcskip="2", ID="1.1"];
-      Source<-Target [label="domain extents", arcskip="2", ID="1.2"];
-      |||;
+      #Source->Target [label="extents header", arcskip="2", ID="1.1"],
+      #Source<-Target [label="extents header", arcskip="2", ID="1.1"];
+      #Source<-Target [label="domain extents", arcskip="2", ID="1.2"];
+      Source->Target [label="extents header", ID="1.1"];
+      Source<-Target [label="extents header", ID="1.1"];
+      Source<-Target [label="domain extents", ID="1.2"];
+      #|||;
       Target rbox Target [label="global_search_receive_extents_callback", URL="\ref global_search_receive_extents_callback", ID="2.1"];
       Source rbox Source [label="global_search_receive_extents_callback", URL="\ref global_search_receive_extents_callback", ID="2.2"];
-      Source->Target [label="matching cells", arcskip="1"];
-      |||;
+      #Source->Target [label="matching cells", arcskip="1"];
+      Source->Target [label="matching cells"];
+      #|||;
       Target rbox Target [label="global_search_receive_grid_callback", URL="\ref global_search_receive_grid_callback", ID="3"];
-      Source<-Target [label="global ids of matching cells", arcskip="1"];
-      |||;
+      #Source<-Target [label="global ids of matching cells", arcskip="1"];
+      Source<-Target [label="global ids of matching cells"];
+      #|||;
       Source rbox Source [label="global_search_receive_results_callback", URL="\ref global_search_receive_results_callback", ID="4"];
    \endmsc
 
