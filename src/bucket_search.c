@@ -359,7 +359,6 @@ void do_cell_search (struct grid const grid_data, unsigned const search_id,
 // ==============================================================================
 // This routine searches the given grid data in the data associated with
 // the search handle and returns a list of dependencies between the grids.
-
 void do_point_search_c (struct grid const grid_data, unsigned const search_id, 
                         struct dep_list * tgt_to_src_cells) {
 
@@ -459,8 +458,96 @@ void do_point_search_c (struct grid const grid_data, unsigned const search_id,
    free(found_x); free(found_y); free(position_x); free(position_y);
 }
 
-// ==============================================================================
-// Aftermath for do_point_search_c
+// this routine searches the given point data in the data associated with the search
+// handle and returns a dependency list containing the source cell for each point
+void do_point_search_c2 (double * x_coordinates, double * y_coordinates,
+                         unsigned num_points, unsigned const search_id, 
+                         struct dep_list * tgt_to_src_cells) {
+
+   //--------------------------------
+   // find grid cells on bucket grid
+   //--------------------------------
+
+   int * found_x, * position_x, * found_y, * position_y;
+
+   found_x    = malloc (num_points * sizeof(*found_x));
+   found_y    = malloc (num_points * sizeof(*found_y));
+   position_x = malloc (num_points * sizeof(*position_x));
+   position_y = malloc (num_points * sizeof(*position_y));
+
+   bisection_search(x_coordinates, num_points, 
+            search_structures[search_id].bucket_grid.cell_corners_x, 
+            search_structures[search_id].num_buckets[0]+1, 
+            position_x, found_x, 360.0);
+
+   bisection_search(y_coordinates, num_points, 
+            search_structures[search_id].bucket_grid.cell_corners_y, 
+            search_structures[search_id].num_buckets[1]+1, 
+            position_y, found_y, 0);
+
+   //----------------------------------------------------------
+   // use inital cell-to-bucket-results to find the find the
+   // actual tgt point to src cell dependency
+   //----------------------------------------------------------
+
+   unsigned i, j;
+   unsigned curr_bucket;
+   unsigned const * curr_src_cells;
+   struct grid_cell src_cell;
+   struct point tgt_point;
+   unsigned * tgt_to_src_cell;
+   unsigned * num_src_per_tgt;
+   unsigned num_total_dependencies;
+
+   num_total_dependencies = 0;
+   num_src_per_tgt = calloc (num_points, sizeof (num_src_per_tgt[0]));
+   tgt_to_src_cell = malloc (num_points * sizeof (tgt_to_src_cell[0]));
+
+   init_grid_cell(&src_cell);
+
+   // for all corners of the target grid
+   for (i = 0; i < num_points; ++i) {
+
+      // if the current target corner was not found on the source grid
+      if (!found_x[i] || !found_y[i]) continue; // continue with next corner
+
+      // compute the current bucket cell index
+      curr_bucket = (unsigned)position_x[i] + (unsigned)position_y[i] *
+         search_structures[search_id].num_buckets[0];
+
+      curr_src_cells = get_dependencies_of_element(
+         *(struct const_dep_list*)&(search_structures[search_id].bucket_to_cell),
+         curr_bucket);
+      // for all source cells associated with the current bucket cell
+      for (j = 0; j < search_structures[search_id].bucket_to_cell.num_deps_per_element[curr_bucket]; ++j) {
+
+         get_grid_cell(*(search_structures[search_id].grid_data), curr_src_cells[j],
+                       &src_cell);
+
+         tgt_point.lon = x_coordinates[i];
+         tgt_point.lat = y_coordinates[i];
+
+         // if the target point is within the current source cell
+         if (point_in_cell(tgt_point, src_cell)) {
+
+            num_src_per_tgt[i] = 1;
+            tgt_to_src_cell[num_total_dependencies++] = curr_src_cells[j];
+            break; // continue with next target point
+         }
+      } // for j
+   } // for i
+
+   tgt_to_src_cell = realloc (tgt_to_src_cell, num_total_dependencies *
+                              sizeof(tgt_to_src_cell[0]));
+
+   set_dependencies(tgt_to_src_cells, num_points, num_src_per_tgt, tgt_to_src_cell);
+   //-------------
+   // free memory
+   //-------------
+
+   free_grid_cell(&src_cell);
+   free(found_x); free(found_y); free(position_x); free(position_y);
+}
 
 void do_point_search_p (struct grid const grid_data, unsigned const search_id, 
                         struct dep_list * target_to_src_points) {
@@ -522,4 +609,63 @@ void do_point_search_p (struct grid const grid_data, unsigned const search_id,
    free_dep_list(&tgt_corner_to_src_cell);
 
    set_dependencies(target_to_src_points, num_target_corners, num_src_per_tgt, tgt_to_src);
+}
+
+void do_point_search_p2 (double * x_coordinates, double * y_coordinates,
+                         unsigned num_points, unsigned const search_id, 
+                         struct dep_list * target_to_src_points) {
+
+   struct dep_list tgt_point_to_src_cell;
+   
+   // do the actual point search
+   do_point_search_c2(x_coordinates, y_coordinates, num_points, search_id,
+                      &tgt_point_to_src_cell);
+
+   unsigned i;
+   unsigned * num_src_per_tgt;
+   unsigned num_total_src_deps;
+   unsigned curr_src_cell;
+
+   // compute the number of src corners per cell und the total number of
+   // "target corner to source corner"-dependencies
+   num_src_per_tgt = calloc (num_points, sizeof(num_src_per_tgt[0]));
+   num_total_src_deps = 0;
+
+   for (i = 0; i < num_points; ++i) {
+      if (tgt_point_to_src_cell.num_deps_per_element[i] == 1) {
+
+         curr_src_cell = get_dependencies_of_element(*(struct const_dep_list*)&tgt_point_to_src_cell, i)[0];
+         num_src_per_tgt[i] = get_num_cell_corners(*(search_structures[search_id].grid_data),
+                                                   curr_src_cell);
+         num_total_src_deps += num_src_per_tgt[i];
+      } else {
+         num_src_per_tgt[i] = 0;
+      }
+   }
+
+   unsigned j;
+   unsigned * tgt_to_src;
+   unsigned const * curr_src_corners;
+
+   // generate dependency array
+   tgt_to_src = malloc (num_total_src_deps * sizeof (tgt_to_src[0]));
+   num_total_src_deps = 0;
+
+   for (i = 0; i < num_points; ++i) {
+
+      if (tgt_point_to_src_cell.num_deps_per_element[i] == 1) {
+
+         curr_src_cell = get_dependencies_of_element(*(struct const_dep_list*)&tgt_point_to_src_cell, i)[0];
+         curr_src_corners = get_cell_corner_indices (*(search_structures[search_id].grid_data),
+                                                     curr_src_cell);
+         for (j = 0; j < num_src_per_tgt[i]; ++j) {
+
+            tgt_to_src[num_total_src_deps++] = curr_src_corners[j];
+         }
+      }
+   }
+
+   free_dep_list(&tgt_point_to_src_cell);
+
+   set_dependencies(target_to_src_points, num_points, num_src_per_tgt, tgt_to_src);
 }

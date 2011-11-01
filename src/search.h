@@ -71,6 +71,13 @@ void do_cell_search (struct grid const grid_data, unsigned const search_id,
 void do_point_search_c (struct grid const grid_data, unsigned const search_id, 
                         struct dep_list * tgt_to_src_cells);
 
+void do_point_search_c2 (double * x_coordinates, double * y_coordinates,
+                         unsigned num_points, unsigned const search_id, 
+                         struct dep_list * tgt_to_src_cells);
+                           // searches for every target point the source cell into
+                           // which the point falls
+                           // returns a dependency list that contains for every target
+                           // point the respective source cell index
 /**
  * does a point search \n searches for source cells that match the target corners
  * @param[in] grid_data grid whose corners are search in the grid associated with search_id
@@ -79,6 +86,15 @@ void do_point_search_c (struct grid const grid_data, unsigned const search_id,
  */
 void do_point_search_p (struct grid const grid_data, unsigned const search_id, 
                         struct dep_list * target_to_src_points);
+
+void do_point_search_p2 (double * x_coordinates, double * y_coordinates,
+                         unsigned num_points, unsigned const search_id, 
+                         struct dep_list * target_to_src_points);
+                           // searches for every target point the source cell into
+                           // which the point falls
+                           // returns a dependency list that contains for every target
+                           // point the indices of the corners of the respective source
+                           // cell
 
 /**
  * frees all memory associated with a search_id
