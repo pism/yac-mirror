@@ -1,5 +1,6 @@
 #include "tests.h"
 #include "grid.h"
+#include "grid_reg2d.h"
 #include "points.h"
 
 int main (void) {

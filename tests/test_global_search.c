@@ -4,6 +4,7 @@
 #include "tests.h"
 
 #include "grid.h"
+#include "grid_reg2d.h"
 #include "communicator.h"
 #include "communicator_local.h"
 #include "domain.h"
@@ -130,6 +131,9 @@ int main (void) {
       free_domain(&l_domain_p1);
       free_domain(&l_domain_p2);
 
+      free_grid(&grid_p1);
+      free_grid(&grid_p2);
+
       free_communicator(&comm_p1);
       free_communicator(&comm_p2);
 
@@ -255,6 +259,9 @@ int main (void) {
 
       free_domain(&l_domain_p1);
       free_domain(&l_domain_p2);
+
+      free_grid(&grid_p1);
+      free_grid(&grid_p2);
 
       free_communicator(&comm_p1);
       free_communicator(&comm_p2);

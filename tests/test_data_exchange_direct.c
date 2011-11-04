@@ -5,6 +5,8 @@
 #include "points.h"
 #include "data_exchange.h"
 #include "direct_data_exchange.h"
+#include "grid.h"
+#include "grid_reg2d.h"
 
 int main(void) {
 

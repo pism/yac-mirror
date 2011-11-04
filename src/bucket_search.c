@@ -1,10 +1,13 @@
-#include "coupham.h"
 #include <stdlib.h>
 #include <math.h>
+
+#include "coupham.h"
+#include "grid_reg2d.h"
 
 static struct {
    struct grid bucket_grid;
    struct grid * grid_data;
+   unsigned num_buckets[2];
    struct dep_list bucket_to_cell;
 } * search_structures = NULL;
 
@@ -64,6 +67,9 @@ void init_buckets(unsigned search_id, double grid_extent[2][2], unsigned num_cel
    }
    coordinates_y[bucket_cells[1]] = grid_extent[1][1];
 
+   search_structures[search_id].num_buckets[0] = bucket_cells[0];
+   search_structures[search_id].num_buckets[1] = bucket_cells[1];
+
    init_reg2d_grid(&search_structures[search_id].bucket_grid, coordinates_x, 
                    coordinates_y, bucket_cells, cyclic);
 
@@ -104,12 +110,12 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
 
    bisection_search(grid_data.cell_corners_x, num_x_coords, 
             search_structures[search_id].bucket_grid.cell_corners_x, 
-            search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[0]+1, 
+            search_structures[search_id].num_buckets[0]+1, 
             position_x, found_x, 360.0);
 
    bisection_search(grid_data.cell_corners_y, num_y_coords, 
             search_structures[search_id].bucket_grid.cell_corners_y, 
-            search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[1]+1, 
+            search_structures[search_id].num_buckets[1]+1, 
             position_y, found_y, 0);
 
    //----------------------------------------------
@@ -159,7 +165,7 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
          cell_to_bucket_dependencies[num_total_dependencies++] = 
             (unsigned)position_x[curr_cell_x_corner] +
             (unsigned)position_y[curr_cell_y_corner] *
-            search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[0];
+            search_structures[search_id].num_buckets[0];
 
          num_buckets_per_cell[i]++;
       }
@@ -353,12 +359,12 @@ void do_point_search_c (struct grid const grid_data, unsigned const search_id,
 
    bisection_search(grid_data.cell_corners_x, num_x_coords, 
             search_structures[search_id].bucket_grid.cell_corners_x, 
-            search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[0]+1, 
+            search_structures[search_id].num_buckets[0]+1, 
             position_x, found_x, 360.0);
 
    bisection_search(grid_data.cell_corners_y, num_y_coords, 
             search_structures[search_id].bucket_grid.cell_corners_y, 
-            search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[1]+1, 
+            search_structures[search_id].num_buckets[1]+1, 
             position_y, found_y, 0);
 
    //----------------------------------------------------------
@@ -396,7 +402,7 @@ void do_point_search_c (struct grid const grid_data, unsigned const search_id,
       // compute the current bucket cell index
       curr_bucket = (unsigned)position_x[curr_corner_index_x] +
          (unsigned)position_y[curr_corner_index_y] *
-         search_structures[search_id].bucket_grid.type_dep_data.reg2d.num_cells[0];
+         search_structures[search_id].num_buckets[0];
 
       curr_src_cells = get_dependencies_of_element(
          *(struct const_dep_list*)&(search_structures[search_id].bucket_to_cell),

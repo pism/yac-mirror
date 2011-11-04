@@ -9,7 +9,7 @@ void init_points(struct points * points, struct grid * base_grid, enum location 
    points->coordinates_x = coordinates_x;
    points->coordinates_y = coordinates_y;
    points->base_grid = base_grid;
-   init_undef_grid(&(points->point_grid));
+   init_grid(&(points->point_grid));
 }
 
 struct grid * get_base_grid(struct points * points) {
@@ -19,7 +19,7 @@ struct grid * get_base_grid(struct points * points) {
 
 struct grid * get_point_grid(struct points * points) {
 
-   if (points->point_grid.type == UNDEFINED) {
+   if (points->point_grid.status == UNDECLARED) {
 
       switch (points->location) {
       

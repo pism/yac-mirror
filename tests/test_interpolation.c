@@ -5,6 +5,7 @@
 
 #include "utils.h"
 #include "grid.h"
+#include "grid_reg2d.h"
 
 #include "interpolation.h"
 

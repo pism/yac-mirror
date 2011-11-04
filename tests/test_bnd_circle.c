@@ -3,6 +3,9 @@
 #include <math.h>
 #include "tests.h"
 #include "geometry.h"
+#include "grid.h"
+#include "grid_reg2d.h"
+#include "grid_unstruct.h"
 
 unsigned point_in_circle(double lon, double lat, struct bounding_circle circle) {
 

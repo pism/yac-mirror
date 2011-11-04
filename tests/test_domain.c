@@ -4,6 +4,7 @@
 #include "tests.h"
 
 #include "grid.h"
+#include "grid_reg2d.h"
 #include "communicator.h"
 #include "communicator_local.h"
 #include "domain.h"

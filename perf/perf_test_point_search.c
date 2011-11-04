@@ -1,6 +1,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "coupham.h"
+#include "grid.h"
+#include "grid_reg2d.h"
 
 void generate_grid(struct grid * grid, double offset[2], double range[2][2],
                    unsigned * num_cells, unsigned * cyclic) {

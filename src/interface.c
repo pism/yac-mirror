@@ -10,7 +10,9 @@
 #include "exchange.h"
 #include "interface.h"
 #include "utils.h"
-
+#include "grid.h"
+#include "grid_unstruct.h"
+#include "grid_reg2d.h"
 
 struct pre_subdomain {
 
@@ -25,6 +27,12 @@ union subdomain_union {
 
    struct pre_subdomain pre;
    struct subdomain final;
+};
+
+struct temp_subdomain {
+
+   union subdomain_union data;
+   unsigned is_final;
 };
 
      void yac_cinit () {
@@ -135,28 +143,29 @@ union subdomain_union {
                                char const * subdomain_name,
                                int * subdomain_id ) {
 
-       union subdomain_union * subdomain;
+       struct temp_subdomain * subdomain;
 
        subdomain = malloc(1 * sizeof(*subdomain));
 
-       subdomain->pre.name = malloc((strlen(subdomain_name) + 1) * sizeof(*(subdomain->pre.name)));
-       strcpy(subdomain->pre.name, subdomain_name);
-       subdomain->pre.grid = malloc(1 * sizeof(*(subdomain->pre.grid)));
+       subdomain->is_final = 1 == 0;
+       subdomain->data.pre.name = malloc((strlen(subdomain_name) + 1) * sizeof(*(subdomain->data.pre.name)));
+       strcpy(subdomain->data.pre.name, subdomain_name);
+       subdomain->data.pre.grid = malloc(1 * sizeof(*(subdomain->data.pre.grid)));
 
-       subdomain->pre.corner.global_ids   = NULL;
-       subdomain->pre.corner.global_ranks = NULL;
-       subdomain->pre.cell.global_ids     = NULL;
-       subdomain->pre.cell.global_ranks   = NULL;
-       subdomain->pre.edge.global_ids     = NULL;
-       subdomain->pre.edge.global_ranks   = NULL;
+       subdomain->data.pre.corner.global_ids   = NULL;
+       subdomain->data.pre.corner.global_ranks = NULL;
+       subdomain->data.pre.cell.global_ids     = NULL;
+       subdomain->data.pre.cell.global_ranks   = NULL;
+       subdomain->data.pre.edge.global_ids     = NULL;
+       subdomain->data.pre.edge.global_ranks   = NULL;
 
        // initialise the rest of the grid structure
 
-       init_undef_grid(subdomain->pre.grid);
+       init_grid(subdomain->data.pre.grid);
 
        // add component - grid link
 
-       add_grid_to_component(unique_id_to_pointer(comp_id), subdomain->pre.grid);
+       add_grid_to_component(unique_id_to_pointer(comp_id), subdomain->data.pre.grid);
        *subdomain_id = pointer_to_unique_id(subdomain);
 
        return;
@@ -175,7 +184,7 @@ union subdomain_union {
 
        int i;
 
-       union subdomain_union * curr_subdomain;
+       struct temp_subdomain * curr_subdomain;
        struct subdomain ** subdomains;
 
        subdomains = malloc(nbr_subdomain_ids * sizeof(*subdomains));
@@ -184,9 +193,15 @@ union subdomain_union {
 
        char * domain_name;
 
-       domain_name = curr_subdomain->pre.name;
+       domain_name = curr_subdomain->data.pre.name;
 
-       subdomains[0] = (struct subdomain*)curr_subdomain;
+       if (curr_subdomain->is_final) {
+
+         printf("Subdomain used for more than one domain!\n");
+         exit(EXIT_FAILURE);
+       }
+
+       subdomains[0] = (struct subdomain*)&(curr_subdomain->data);
 
        // TODO: We will need to create a real domain communicator which only
        //       contains the processes that have a part of this domain.
@@ -194,25 +209,32 @@ union subdomain_union {
 
        domain_comm = malloc(1 * sizeof(*domain_comm));
 
-       for ( i = 1; i < nbr_subdomain_ids; i++ ) {
+       for (i = 1; i < nbr_subdomain_ids; i++ ) {
 
          curr_subdomain = unique_id_to_pointer(subdomain_ids[i]);
-         subdomains[i] = (struct subdomain*)curr_subdomain;
+         subdomains[i] = (struct subdomain*)&(curr_subdomain->data);
 
-         if (strcmp(domain_name, curr_subdomain->pre.name)) {
+         if (strcmp(domain_name, curr_subdomain->data.pre.name)) {
             printf ("global grid IDs do not match!\n");
+            exit(EXIT_FAILURE);
          }
 
-         free(curr_subdomain->pre.name);
+         if (curr_subdomain->is_final) {
+            printf("Subdomain used for more than one domain!\n");
+            exit(EXIT_FAILURE);
+         }
 
-         init_subdomain_unstruct( (struct subdomain*)curr_subdomain,
-                                  curr_subdomain->pre.grid, *domain_comm,
-                                  curr_subdomain->pre.corner.global_ids,
-                                  curr_subdomain->pre.corner.global_ranks,
-                                  curr_subdomain->pre.cell.global_ids,
-                                  curr_subdomain->pre.cell.global_ranks,
-                                  curr_subdomain->pre.edge.global_ids,
-                                  curr_subdomain->pre.edge.global_ranks
+         free(curr_subdomain->data.pre.name);
+         curr_subdomain->is_final = 1 == 1;
+
+         init_subdomain_unstruct( (struct subdomain*)&(curr_subdomain->data.final),
+                                  curr_subdomain->data.pre.grid, *domain_comm,
+                                  curr_subdomain->data.pre.corner.global_ids,
+                                  curr_subdomain->data.pre.corner.global_ranks,
+                                  curr_subdomain->data.pre.cell.global_ids,
+                                  curr_subdomain->data.pre.cell.global_ranks,
+                                  curr_subdomain->data.pre.edge.global_ids,
+                                  curr_subdomain->data.pre.edge.global_ranks
                                 );
        }
 
@@ -245,7 +267,7 @@ union subdomain_union {
                                   double const *y_points,
                                   int *point_id ) {
 
-       struct subdomain * subdomain;
+       struct temp_subdomain * subdomain;
        enum location location;
 
        subdomain = unique_id_to_pointer(subdomain_id);
@@ -254,7 +276,10 @@ union subdomain_union {
 
        location = get_location(located);
 
-       get_coordinate_array_sizes(*subdomain->grid, location, point_array_size);
+       if (subdomain->is_final)
+         get_coordinate_array_sizes(*(subdomain->data.final.grid), location, point_array_size);
+      else
+         get_coordinate_array_sizes(*(subdomain->data.pre.grid), location, point_array_size);
 
        double * user_x_points;
        double * user_y_points;
@@ -269,7 +294,10 @@ union subdomain_union {
 
        points = malloc(1 * sizeof(points[0]));
 
-       init_points(points, subdomain->grid, location, user_x_points, user_y_points);
+       if (subdomain->is_final)
+         init_points(points, subdomain->data.final.grid, location, user_x_points, user_y_points);
+      else
+         init_points(points, subdomain->data.pre.grid, location, user_x_points, user_y_points);
 
        *point_id = pointer_to_unique_id(points);
 
@@ -285,7 +313,7 @@ union subdomain_union {
                                      double const *y_points,
                                      int *point_id ) {
 
-       struct subdomain * subdomain;
+       struct temp_subdomain * subdomain;
        enum location location;
 
        subdomain = unique_id_to_pointer(subdomain_id);
@@ -294,7 +322,10 @@ union subdomain_union {
 
        location = get_location(located);
 
-       get_coordinate_array_sizes(*subdomain->grid, location, point_array_size);
+       if (subdomain->is_final)
+         get_coordinate_array_sizes(*(subdomain->data.final.grid), location, point_array_size);
+      else
+         get_coordinate_array_sizes(*(subdomain->data.pre.grid), location, point_array_size);
 
        double * user_x_points;
        double * user_y_points;
@@ -309,7 +340,10 @@ union subdomain_union {
 
        points = malloc(1 * sizeof(points[0]));
 
-       init_points(points, subdomain->grid, location, user_x_points, user_y_points);
+       if (subdomain->is_final)
+         init_points(points, subdomain->data.final.grid, location, user_x_points, user_y_points);
+      else
+         init_points(points, subdomain->data.pre.grid, location, user_x_points, user_y_points);
 
        *point_id = pointer_to_unique_id(points);
 
@@ -336,9 +370,15 @@ union subdomain_union {
 
        struct dep_list cell_to_vertex;
 
-       struct pre_subdomain * subdomain;
+       struct temp_subdomain * subdomain;
 
        subdomain = unique_id_to_pointer(subdomain_id);
+
+       if (subdomain->is_final) {
+
+         printf("Domain was built before grid definition was finished!\n");
+         exit(EXIT_FAILURE);
+       }
 
        /* store connectivity data data */
 
@@ -375,11 +415,12 @@ union subdomain_union {
        memcpy(user_y_vertices, y_vertices,
               nbr_vertices * sizeof (user_y_vertices[0]));
 
-       init_unstruct_grid ( subdomain->grid,
+       init_unstruct_grid ( subdomain->data.pre.grid,
                             user_x_vertices,
                             user_y_vertices,
                             nbr_vertices,
                             cell_to_vertex);
+
        return;
      }
 
@@ -391,9 +432,15 @@ union subdomain_union {
                                     double *x_vertices,
                                     double *y_vertices ) {
 
-       struct pre_subdomain * subdomain;
+       struct temp_subdomain * subdomain;
 
        subdomain = unique_id_to_pointer(subdomain_id);
+
+       if (subdomain->is_final) {
+
+         printf("Domain was built before grid definition was finished!\n");
+         exit(EXIT_FAILURE);
+       }
 
        double *user_x_vertices;
        double *user_y_vertices;
@@ -415,7 +462,7 @@ union subdomain_union {
        memcpy(user_y_vertices, y_vertices,
               nbr_vertices[1] * sizeof (user_y_vertices[0]));
 
-       init_reg2d_grid ( subdomain->grid,
+       init_reg2d_grid ( subdomain->data.pre.grid,
                          user_x_vertices,
                          user_y_vertices,
                          user_nbr_cells,
@@ -476,64 +523,70 @@ union subdomain_union {
                                     int const * global_index,
                                     int const * global_index_rank ) {
 
-       struct pre_subdomain * subdomain;
+       struct temp_subdomain * subdomain;
 
        subdomain = unique_id_to_pointer(subdomain_id);
+
+       if (subdomain->is_final) {
+
+         printf("Domain was built before global id definition was finished!\n");
+         exit(EXIT_FAILURE);
+       }
 
        switch (location) {
 
           case (CORNER):
 
-             if (subdomain->corner.global_ids != NULL)
-                free(subdomain->corner.global_ids);
-             if (subdomain->corner.global_ranks != NULL)
-                free(subdomain->corner.global_ranks);
-             subdomain->corner.global_ids   = malloc ( nbr_entries * sizeof(subdomain->corner.global_ids[0]) );
-             subdomain->corner.global_ranks = malloc ( nbr_entries * sizeof(subdomain->corner.global_ranks[0]) );
+             if (subdomain->data.pre.corner.global_ids != NULL)
+                free(subdomain->data.pre.corner.global_ids);
+             if (subdomain->data.pre.corner.global_ranks != NULL)
+                free(subdomain->data.pre.corner.global_ranks);
+             subdomain->data.pre.corner.global_ids   = malloc ( nbr_entries * sizeof(subdomain->data.pre.corner.global_ids[0]) );
+             subdomain->data.pre.corner.global_ranks = malloc ( nbr_entries * sizeof(subdomain->data.pre.corner.global_ranks[0]) );
 
-             memcpy ( subdomain->corner.global_ids,
+             memcpy ( subdomain->data.pre.corner.global_ids,
                       global_index,
-                      nbr_entries * sizeof(subdomain->corner.global_ids[0]) );
+                      nbr_entries * sizeof(subdomain->data.pre.corner.global_ids[0]) );
 
-             memcpy ( subdomain->corner.global_ranks,
+             memcpy ( subdomain->data.pre.corner.global_ranks,
                       global_index,
-                      nbr_entries * sizeof(subdomain->corner.global_ranks[0]) );
+                      nbr_entries * sizeof(subdomain->data.pre.corner.global_ranks[0]) );
              break;
 
           case (CELL):
 
-             if (subdomain->cell.global_ids != NULL)
-                free(subdomain->cell.global_ids);
-             if (subdomain->cell.global_ranks != NULL)
-                free(subdomain->cell.global_ranks);
-             subdomain->cell.global_ids   = malloc ( nbr_entries * sizeof(subdomain->cell.global_ids[0]) );
-             subdomain->cell.global_ranks = malloc ( nbr_entries * sizeof(subdomain->cell.global_ranks[0]) );
+             if (subdomain->data.pre.cell.global_ids != NULL)
+                free(subdomain->data.pre.cell.global_ids);
+             if (subdomain->data.pre.cell.global_ranks != NULL)
+                free(subdomain->data.pre.cell.global_ranks);
+             subdomain->data.pre.cell.global_ids   = malloc ( nbr_entries * sizeof(subdomain->data.pre.cell.global_ids[0]) );
+             subdomain->data.pre.cell.global_ranks = malloc ( nbr_entries * sizeof(subdomain->data.pre.cell.global_ranks[0]) );
 
-             memcpy ( subdomain->cell.global_ids,
+             memcpy ( subdomain->data.pre.cell.global_ids,
                       global_index,
-                      nbr_entries * sizeof(subdomain->cell.global_ids[0]) );
+                      nbr_entries * sizeof(subdomain->data.pre.cell.global_ids[0]) );
 
-             memcpy ( subdomain->cell.global_ranks,
+             memcpy ( subdomain->data.pre.cell.global_ranks,
                       global_index,
-                      nbr_entries * sizeof(subdomain->cell.global_ranks[0]) );
+                      nbr_entries * sizeof(subdomain->data.pre.cell.global_ranks[0]) );
              break;
 
           case (EDGE):
 
-             if (subdomain->edge.global_ids != NULL)
-                free(subdomain->edge.global_ids);
-             if (subdomain->edge.global_ranks != NULL)
-                free(subdomain->edge.global_ranks);
-             subdomain->edge.global_ids   = malloc ( nbr_entries * sizeof(subdomain->edge.global_ids[0]) );
-             subdomain->edge.global_ranks = malloc ( nbr_entries * sizeof(subdomain->edge.global_ranks[0]) );
+             if (subdomain->data.pre.edge.global_ids != NULL)
+                free(subdomain->data.pre.edge.global_ids);
+             if (subdomain->data.pre.edge.global_ranks != NULL)
+                free(subdomain->data.pre.edge.global_ranks);
+             subdomain->data.pre.edge.global_ids   = malloc ( nbr_entries * sizeof(subdomain->data.pre.edge.global_ids[0]) );
+             subdomain->data.pre.edge.global_ranks = malloc ( nbr_entries * sizeof(subdomain->data.pre.edge.global_ranks[0]) );
 
-             memcpy ( subdomain->edge.global_ids,
+             memcpy ( subdomain->data.pre.edge.global_ids,
                       global_index,
-                      nbr_entries * sizeof(subdomain->edge.global_ids[0]) );
+                      nbr_entries * sizeof(subdomain->data.pre.edge.global_ids[0]) );
 
-             memcpy ( subdomain->edge.global_ranks,
+             memcpy ( subdomain->data.pre.edge.global_ranks,
                       global_index,
-                      nbr_entries * sizeof(subdomain->edge.global_ranks[0]) );
+                      nbr_entries * sizeof(subdomain->data.pre.edge.global_ranks[0]) );
              break;
        }
 

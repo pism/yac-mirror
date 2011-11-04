@@ -551,7 +551,7 @@ void init_global_search(struct global_search * search,
       search->src_grids_global_ids = calloc(comm_size, sizeof(*(search->src_grids_global_ids)));
 
       for (i = 0; i < comm_size; ++i)
-         init_undef_grid(search->src_grids + i);
+         init_grid(search->src_grids + i);
    }
 
    unsigned extents_header[2];
@@ -733,4 +733,7 @@ void free_global_search(struct global_search * search) {
       free(search->src_grids);
       free(search->src_grids_global_ids);
    }
+
+   free(search->same_domain_ranks);
+   free(search->other_domain_ranks);
 }

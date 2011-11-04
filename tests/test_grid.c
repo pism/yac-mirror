@@ -2,6 +2,16 @@
 #include <stdio.h>
 #include "tests.h"
 #include "grid.h"
+#include "grid_reg2d.h"
+#include "grid_curve2d.h"
+#include "grid_unstruct.h"
+
+enum grid_type {
+
+   REG2D,
+   UNSTRUCT,
+   CURVE2D,
+};
 
 int test_grid_cell_corner(struct grid_cell cell_a, unsigned corner_index_a,
                           struct grid_cell cell_b, unsigned corner_index_b) {
@@ -90,7 +100,7 @@ int test_corner_indices (unsigned const * indices_a, unsigned const * indices_b,
 
 // this test assumes that the underlying grid data is based on a regular
 // 2d grid with x coords == {0,1,2} and y coord == {0,1,2}
-void test_grid_2x2 (struct grid * grid, char * grid_name) {
+void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
 
    struct grid_cell cell, ref_cell;
 
@@ -215,7 +225,7 @@ void test_grid_2x2 (struct grid * grid, char * grid_name) {
 
    free_grid_cell(&cell);
 
-   if (grid->type == REG2D) {
+   if (type == REG2D) {
 
       enum edge_type ref_edge_type[12] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
                                           LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
@@ -225,7 +235,7 @@ void test_grid_2x2 (struct grid * grid, char * grid_name) {
          if (get_edge_type(*grid, i) != ref_edge_type[i])
             PUT_ERR("error in get_edge_type\n")
 
-   } else if (grid->type == CURVE2D || grid->type == UNSTRUCT) {
+   } else if (type == CURVE2D || type == UNSTRUCT) {
 
       for (i = 0; i < 12; ++i)
          if (get_edge_type(*grid, i) != GREAT_CIRCLE)
@@ -235,7 +245,7 @@ void test_grid_2x2 (struct grid * grid, char * grid_name) {
 
 // this test assumes that the underlying grid data is based on a regular
 // 2d grid with x coords == {0,1,2} and y coord == {0,1,2,3}
-void test_grid_2x3 (struct grid * grid, char * grid_name) {
+void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
 
    struct grid_cell cell, ref_cell;
 
@@ -363,7 +373,7 @@ void test_grid_2x3 (struct grid * grid, char * grid_name) {
 
    free_grid_cell(&cell);
 
-   if (grid->type == REG2D) {
+   if (type == REG2D) {
 
       enum edge_type ref_edge_type[17] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
                                           LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
@@ -374,7 +384,7 @@ void test_grid_2x3 (struct grid * grid, char * grid_name) {
          if (get_edge_type(*grid, i) != ref_edge_type[i])
             PUT_ERR("error in get_edge_type\n")
 
-   } else if (grid->type == CURVE2D || grid->type == UNSTRUCT) {
+   } else if (type == CURVE2D || type == UNSTRUCT) {
 
       for (i = 0; i < 17; ++i)
          if (get_edge_type(*grid, i) != GREAT_CIRCLE)
@@ -384,7 +394,7 @@ void test_grid_2x3 (struct grid * grid, char * grid_name) {
 
 // this test assumes that the underlying grid data is based on a regular
 // 2d grid with x coords == {60,180,300,420} and y coord == {-60,0,60}
-void test_grid_3x2_1x0 (struct grid * grid, char * grid_name) {
+void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type type) {
 
    struct grid_cell cell, ref_cell;
 
@@ -538,7 +548,7 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name) {
 
    free_grid_cell(&cell);
 
-   if (grid->type == REG2D) {
+   if (type == REG2D) {
 
       enum edge_type ref_edge_type[15] = {LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
                                           LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
@@ -548,7 +558,7 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name) {
          if (get_edge_type(*grid, i) != ref_edge_type[i])
             PUT_ERR("error in get_edge_type\n")
 
-   } else if (grid->type == CURVE2D || grid->type == UNSTRUCT) {
+   } else if (type == CURVE2D || type == UNSTRUCT) {
 
       for (i = 0; i < 15; ++i)
          if (get_edge_type(*grid, i) != GREAT_CIRCLE)
@@ -558,7 +568,7 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name) {
 
 // this test assumes that the underlying grid data is based on a regular
 // 2d grid with x coords == {0,120,240,360} and y coord == {-90,-30,30,90}
-void test_grid_3x3_1x0 (struct grid * grid, char * grid_name) {
+void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type type) {
 
    struct grid_cell cell, ref_cell;
 
@@ -717,7 +727,7 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name) {
 
    free_grid_cell(&cell);
 
-   if (grid->type == REG2D) {
+   if (type == REG2D) {
 
       enum edge_type ref_edge_type[21] = {LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
                                           LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
@@ -728,7 +738,7 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name) {
          if (get_edge_type(*grid, i) != ref_edge_type[i])
             PUT_ERR("error in get_edge_type\n")
 
-   } else if (grid->type == CURVE2D || grid->type == UNSTRUCT) {
+   } else if (type == CURVE2D || type == UNSTRUCT) {
 
       for (i = 0; i < 21; ++i)
          if (get_edge_type(*grid, i) != GREAT_CIRCLE)
@@ -1034,17 +1044,17 @@ int main (void) {
 
       init_reg2d_grid(&reg_grid, coord_x, coord_y, num_cells, cyclic);
 
-      test_grid_2x2(&reg_grid, "regular 2d grid");
+      test_grid_2x2(&reg_grid, "regular 2d grid", REG2D);
 
       if (get_size_cell_grid_x_coords(reg_grid) != 2)
          PUT_ERR("error in get_size_cell_grid_x_coords\n")
       if (get_size_cell_grid_y_coords(reg_grid) != 2)
          PUT_ERR("error in get_size_cell_grid_y_coords\n")
 
-      init_undef_grid(&grid_copy);
+      init_grid(&grid_copy);
       copy_grid(reg_grid,&grid_copy);
 
-      test_grid_2x2(&grid_copy, "regular 2d grid");
+      test_grid_2x2(&grid_copy, "regular 2d grid", REG2D);
 
       free_grid(&reg_grid);
       free_grid(&grid_copy);
@@ -1067,17 +1077,17 @@ int main (void) {
 
       init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners, cell_to_vertex);
 
-      test_grid_2x2(&unstruct_grid, "unstructured grid");
+      test_grid_2x2(&unstruct_grid, "unstructured grid", UNSTRUCT);
 
       if (get_size_cell_grid_x_coords(unstruct_grid) != 4)
          PUT_ERR("error in get_size_cell_grid_x_coords\n")
       if (get_size_cell_grid_y_coords(unstruct_grid) != 4)
          PUT_ERR("error in get_size_cell_grid_y_coords\n")
 
-      init_undef_grid(&grid_copy);
+      init_grid(&grid_copy);
       copy_grid(unstruct_grid,&grid_copy);
 
-      test_grid_2x2(&grid_copy, "unstructured grid");
+      test_grid_2x2(&grid_copy, "unstructured grid", UNSTRUCT);
 
       free_grid(&unstruct_grid);
       free_grid(&grid_copy);
@@ -1093,17 +1103,17 @@ int main (void) {
 
       init_curve2d_grid(&curvi_grid, coord_x, coord_y, num_cells, cyclic);
 
-      test_grid_2x2(&curvi_grid, "curvilinear grid");
+      test_grid_2x2(&curvi_grid, "curvilinear grid", CURVE2D);
 
       if (get_size_cell_grid_x_coords(curvi_grid) != 4)
          PUT_ERR("error in get_size_cell_grid_x_coords\n")
       if (get_size_cell_grid_y_coords(curvi_grid) != 4)
          PUT_ERR("error in get_size_cell_grid_y_coords\n")
 
-      init_undef_grid(&grid_copy);
+      init_grid(&grid_copy);
       copy_grid(curvi_grid,&grid_copy);
 
-      test_grid_2x2(&grid_copy, "curvilinear grid");
+      test_grid_2x2(&grid_copy, "curvilinear grid", CURVE2D);
 
       free_grid(&curvi_grid);
       free_grid(&grid_copy);
@@ -1119,17 +1129,17 @@ int main (void) {
 
       init_reg2d_grid(&reg_grid, coord_x, coord_y, num_cells, cyclic);
 
-      test_grid_2x3(&reg_grid, "regular 2d grid");
+      test_grid_2x3(&reg_grid, "regular 2d grid", REG2D);
 
       if (get_size_cell_grid_x_coords(reg_grid) != 2)
          PUT_ERR("error in get_size_cell_grid_x_coords\n")
       if (get_size_cell_grid_y_coords(reg_grid) != 3)
          PUT_ERR("error in get_size_cell_grid_y_coords\n")
 
-      init_undef_grid(&grid_copy);
+      init_grid(&grid_copy);
       copy_grid(reg_grid,&grid_copy);
 
-      test_grid_2x3(&grid_copy, "regular 2d grid");
+      test_grid_2x3(&grid_copy, "regular 2d grid", REG2D);
 
       free_grid(&reg_grid);
       free_grid(&grid_copy);
@@ -1152,17 +1162,17 @@ int main (void) {
 
       init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners, cell_to_vertex);
 
-      test_grid_2x3(&unstruct_grid, "unstructured grid");
+      test_grid_2x3(&unstruct_grid, "unstructured grid", UNSTRUCT);
 
       if (get_size_cell_grid_x_coords(unstruct_grid) != 6)
          PUT_ERR("error in get_size_cell_grid_x_coords\n")
       if (get_size_cell_grid_y_coords(unstruct_grid) != 6)
          PUT_ERR("error in get_size_cell_grid_y_coords\n")
 
-      init_undef_grid(&grid_copy);
+      init_grid(&grid_copy);
       copy_grid(unstruct_grid,&grid_copy);
 
-      test_grid_2x3(&grid_copy, "unstructured grid");
+      test_grid_2x3(&grid_copy, "unstructured grid", UNSTRUCT);
 
       free_grid(&unstruct_grid);
       free_grid(&grid_copy);
@@ -1178,17 +1188,17 @@ int main (void) {
 
       init_curve2d_grid(&curvi_grid, coord_x, coord_y, num_cells, cyclic);
 
-      test_grid_2x3(&curvi_grid, "curvilinear grid");
+      test_grid_2x3(&curvi_grid, "curvilinear grid", CURVE2D);
 
       if (get_size_cell_grid_x_coords(curvi_grid) != 6)
          PUT_ERR("error in get_size_cell_grid_x_coords\n")
       if (get_size_cell_grid_y_coords(curvi_grid) != 6)
          PUT_ERR("error in get_size_cell_grid_y_coords\n")
 
-      init_undef_grid(&grid_copy);
+      init_grid(&grid_copy);
       copy_grid(curvi_grid,&grid_copy);
 
-      test_grid_2x3(&grid_copy, "curvilinear grid");
+      test_grid_2x3(&grid_copy, "curvilinear grid", CURVE2D);
 
       free_grid(&curvi_grid);
       free_grid(&grid_copy);
@@ -1206,7 +1216,7 @@ int main (void) {
 
       test_grid_cell_neigh_dep_3x3_0x0(&reg_grid, "regular 2d grid");
 
-      init_undef_grid(&grid_copy);
+      init_grid(&grid_copy);
       copy_grid(reg_grid,&grid_copy);
 
       test_grid_cell_neigh_dep_3x3_0x0(&grid_copy, "regular 2d grid");
@@ -1236,7 +1246,7 @@ int main (void) {
 
       test_grid_cell_neigh_dep_3x3_0x0(&unstruct_grid, "unstructured grid");
 
-      init_undef_grid(&grid_copy);
+      init_grid(&grid_copy);
       copy_grid(unstruct_grid,&grid_copy);
 
       test_grid_cell_neigh_dep_3x3_0x0(&grid_copy, "unstructured grid");
@@ -1257,7 +1267,7 @@ int main (void) {
 
       test_grid_cell_neigh_dep_3x3_0x0(&curvi_grid, "curvilinear grid");
 
-      init_undef_grid(&grid_copy);
+      init_grid(&grid_copy);
       copy_grid(curvi_grid,&grid_copy);
 
       test_grid_cell_neigh_dep_3x3_0x0(&grid_copy, "curvilinear grid");
@@ -1278,7 +1288,7 @@ int main (void) {
 
       test_grid_cell_neigh_dep_3x2_0x0(&reg_grid, "regular 2d grid");
 
-      init_undef_grid(&grid_copy);
+      init_grid(&grid_copy);
       copy_grid(reg_grid,&grid_copy);
 
       test_grid_cell_neigh_dep_3x2_0x0(&grid_copy, "regular 2d grid");
@@ -1307,7 +1317,7 @@ int main (void) {
 
       test_grid_cell_neigh_dep_3x2_0x0(&unstruct_grid, "unstructured grid");
 
-      init_undef_grid(&grid_copy);
+      init_grid(&grid_copy);
       copy_grid(unstruct_grid,&grid_copy);
 
       test_grid_cell_neigh_dep_3x2_0x0(&grid_copy, "unstructured grid");
@@ -1328,7 +1338,7 @@ int main (void) {
 
       test_grid_cell_neigh_dep_3x2_0x0(&curvi_grid, "curvilinear grid");
 
-      init_undef_grid(&grid_copy);
+      init_grid(&grid_copy);
       copy_grid(curvi_grid,&grid_copy);
 
       test_grid_cell_neigh_dep_3x2_0x0(&grid_copy, "curvilinear grid");
@@ -1350,11 +1360,11 @@ int main (void) {
 
       init_reg2d_grid(&reg_grid, coord_x, coord_y, num_cells, cyclic);
 
-      init_undef_grid(&cell_grid);
+      init_grid(&cell_grid);
 
       generate_cell_grid(&reg_grid, point_coord_x, point_coord_y, &cell_grid);
 
-      test_grid_2x2(&cell_grid, "regular 2d grid");
+      test_grid_2x2(&cell_grid, "regular 2d grid", REG2D);
 
       free_grid(&reg_grid);
       free_grid(&cell_grid);
@@ -1382,11 +1392,11 @@ int main (void) {
 
       init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners, cell_to_vertex);
 
-      init_undef_grid(&cell_grid);
+      init_grid(&cell_grid);
 
       generate_cell_grid(&unstruct_grid, point_coord_x, point_coord_y, &cell_grid);
 
-      test_grid_2x2(&cell_grid, "unstructured grid");
+      test_grid_2x2(&cell_grid, "unstructured grid", UNSTRUCT);
 
       free_grid(&unstruct_grid);
       free_grid(&cell_grid);
@@ -1405,11 +1415,11 @@ int main (void) {
 
       init_curve2d_grid(&curvi_grid, coord_x, coord_y, num_cells, cyclic);
 
-      init_undef_grid(&cell_grid);
+      init_grid(&cell_grid);
 
       generate_cell_grid(&curvi_grid, point_coord_x, point_coord_y, &cell_grid);
 
-      test_grid_2x2(&cell_grid, "curvilinear grid");
+      test_grid_2x2(&cell_grid, "curvilinear grid", CURVE2D);
 
       free_grid(&curvi_grid);
       free_grid(&cell_grid);
@@ -1428,14 +1438,14 @@ int main (void) {
 
       init_reg2d_grid(&reg_grid, coord_x, coord_y, num_cells, cyclic);
 
-      test_grid_3x3_1x0(&reg_grid, "regular 2d grid");
+      test_grid_3x3_1x0(&reg_grid, "regular 2d grid", REG2D);
       test_grid_cell_neigh_dep_3x3_1x0(&reg_grid, "regular 2d grid");
 
-      init_undef_grid(&cell_grid);
+      init_grid(&cell_grid);
 
       generate_cell_grid(&reg_grid, point_coord_x, point_coord_y, &cell_grid);
 
-      test_grid_3x2_1x0(&cell_grid, "regular 2d grid");
+      test_grid_3x2_1x0(&cell_grid, "regular 2d grid", REG2D);
       test_grid_cell_neigh_dep_3x2_1x0(&cell_grid, "regular 2d grid");
 
       free_grid(&reg_grid);
@@ -1464,14 +1474,14 @@ int main (void) {
 
       init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners, cell_to_vertex);
 
-      test_grid_3x3_1x0(&unstruct_grid, "unstructured grid");
+      test_grid_3x3_1x0(&unstruct_grid, "unstructured grid", UNSTRUCT);
       test_grid_cell_neigh_dep_3x3_1x0(&unstruct_grid, "unstructured grid");
 
-      init_undef_grid(&cell_grid);
+      init_grid(&cell_grid);
 
       generate_cell_grid(&unstruct_grid, point_coord_x, point_coord_y, &cell_grid);
 
-      test_grid_3x2_1x0(&cell_grid, "unstructured grid");
+      test_grid_3x2_1x0(&cell_grid, "unstructured grid", UNSTRUCT);
       test_grid_cell_neigh_dep_3x2_1x0(&cell_grid, "unstructured grid");
 
       free_grid(&unstruct_grid);
@@ -1491,14 +1501,14 @@ int main (void) {
 
       init_curve2d_grid(&curvi_grid, coord_x, coord_y, num_cells, cyclic);
 
-      test_grid_3x3_1x0(&curvi_grid, "curvilinear grid");
+      test_grid_3x3_1x0(&curvi_grid, "curvilinear grid", CURVE2D);
       test_grid_cell_neigh_dep_3x3_1x0(&curvi_grid, "curvilinear grid");
 
-      init_undef_grid(&cell_grid);
+      init_grid(&cell_grid);
 
       generate_cell_grid(&curvi_grid, point_coord_x, point_coord_y, &cell_grid);
 
-      test_grid_3x2_1x0(&cell_grid, "curvilinear grid");
+      test_grid_3x2_1x0(&cell_grid, "curvilinear grid", CURVE2D);
       test_grid_cell_neigh_dep_3x2_1x0(&cell_grid, "curvilinear grid");
 
       free_grid(&curvi_grid);

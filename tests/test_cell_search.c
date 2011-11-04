@@ -1,5 +1,8 @@
 #include "tests.h"
 #include "coupham.h"
+#include "grid.h"
+#include "grid_reg2d.h"
+#include "grid_unstruct.h"
 
 int main (void) {
 
