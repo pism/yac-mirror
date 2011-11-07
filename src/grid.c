@@ -1,0 +1,478 @@
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+
+#include "grid.h"
+#include "utils.h"
+#include "math.h"
+#include "geometry.h"
+
+void init_grid_cell(struct grid_cell * cell) {
+
+   cell->coordinates_x = NULL;
+   cell->coordinates_y = NULL;
+   cell->edge_type = NULL;
+   cell->num_corners = 0;
+}
+
+void free_grid_cell(struct grid_cell * cell) {
+
+   if (cell->coordinates_x != NULL) free(cell->coordinates_x);
+   if (cell->coordinates_y != NULL) free(cell->coordinates_y);
+   if (cell->edge_type != NULL) free(cell->edge_type);
+
+   init_grid_cell(cell);
+}
+
+void grid_routine_is_missing(char * routine_name) {
+
+   fputs("The %s grid routine is missing.\n", stderr);
+   exit(EXIT_FAILURE);
+}
+
+void grid_is_undeclared() {
+
+   fprintf(stderr, "The grid is undeclared.\n");
+   exit(EXIT_FAILURE);
+}
+
+void copy_grid(struct grid const source, struct grid * target) {
+
+   if (source.status == UNDECLARED)
+      grid_is_undeclared();
+
+   *target = source;
+
+   target->child_callback = malloc(1 * sizeof(struct child_grid_data));
+
+   memcpy(target->child_callback, source.child_callback, sizeof(struct child_grid_data));
+
+   copy_dep_list(*((struct const_dep_list*)&(source.cell_to_neigh)),
+                 &(target->cell_to_neigh));
+
+   if (((struct child_grid_data*)(source.child_callback))->copy_grid != NULL)
+      ((struct child_grid_data*)(source.child_callback))->copy_grid(source, target);
+   else
+      grid_routine_is_missing("copy_grid");
+}
+
+void init_grid(struct grid * grid) {
+
+   grid->child_callback = NULL;
+   grid->child_data = NULL;
+
+   init_dep_list(&grid->cell_to_neigh);
+
+   grid->status = UNDECLARED;
+   grid->cell_corners_x = NULL;
+   grid->cell_corners_y = NULL;
+}
+
+void get_grid_cell (struct grid const grid, unsigned cell_index,
+                    struct grid_cell * cell) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->get_grid_cell != NULL)
+      ((struct child_grid_data*)(grid.child_callback))->get_grid_cell(grid, cell_index, cell);
+   else
+      grid_routine_is_missing("copy_grid");
+}
+
+void get_2d_grid_extent(struct grid * grid, double (* extent)[2]) {
+
+   if (grid->status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid->child_callback))->get_2d_grid_extent != NULL)
+      ((struct child_grid_data*)(grid->child_callback))->get_2d_grid_extent(grid, extent);
+   else
+      grid_routine_is_missing("get_2d_grid_extent");
+}
+
+unsigned get_size_x_coords(struct grid const grid) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->get_size_x_coords != NULL)
+      return ((struct child_grid_data*)(grid.child_callback))->get_size_x_coords(grid);
+   else
+      grid_routine_is_missing("get_size_x_coords");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned get_size_y_coords(struct grid const grid) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->get_size_y_coords != NULL)
+      return ((struct child_grid_data*)(grid.child_callback))->get_size_y_coords(grid);
+   else
+      grid_routine_is_missing("get_size_y_coords");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned get_size_cell_grid_x_coords(struct grid const grid) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->get_size_cell_grid_x_coords != NULL)
+      return ((struct child_grid_data*)(grid.child_callback))->get_size_cell_grid_x_coords(grid);
+   else
+      grid_routine_is_missing("get_size_cell_grid_x_coords");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned get_size_cell_grid_y_coords(struct grid const grid) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->get_size_cell_grid_y_coords != NULL)
+      return ((struct child_grid_data*)(grid.child_callback))->get_size_cell_grid_y_coords(grid);
+   else
+      grid_routine_is_missing("get_size_cell_grid_y_coords");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned get_num_grid_cells (struct grid const grid) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->get_num_grid_cells != NULL)
+      return ((struct child_grid_data*)(grid.child_callback))->get_num_grid_cells(grid);
+   else
+      grid_routine_is_missing("get_num_grid_cells");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned get_num_grid_corners (struct grid const grid) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->get_num_grid_corners != NULL)
+      return ((struct child_grid_data*)(grid.child_callback))->get_num_grid_corners(grid);
+   else
+      grid_routine_is_missing("get_num_grid_corners");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->get_num_cell_corners != NULL)
+      return ((struct child_grid_data*)(grid.child_callback))->get_num_cell_corners(grid, cell_index);
+   else
+      grid_routine_is_missing("get_num_cell_corners");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned get_num_cell_edges (struct grid const grid, unsigned cell_index) {
+   return get_num_cell_corners(grid, cell_index);
+}
+
+unsigned get_num_grid_edges (struct grid * grid) {
+
+   if (grid->status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid->child_callback))->get_num_grid_edges != NULL)
+      return ((struct child_grid_data*)(grid->child_callback))->get_num_grid_edges(grid);
+   else
+      grid_routine_is_missing("get_num_grid_edges");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned get_num_corner_edges (struct grid * grid, unsigned corner_index) {
+
+   if (grid->status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid->child_callback))->get_num_corner_edges != NULL)
+      return ((struct child_grid_data*)(grid->child_callback))->get_num_corner_edges(grid, corner_index);
+   else
+      grid_routine_is_missing("get_num_corner_edges");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned const * get_corner_edges (struct grid * grid, unsigned corner_index) {
+
+   if (grid->status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid->child_callback))->get_corner_edges != NULL)
+      return ((struct child_grid_data*)(grid->child_callback))->get_corner_edges(grid, corner_index);
+   else
+      grid_routine_is_missing("get_corner_edges");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned const * get_cell_edge_indices (struct grid * grid, unsigned cell_index) {
+
+   if (grid->status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid->child_callback))->get_cell_edge_indices != NULL)
+      return ((struct child_grid_data*)(grid->child_callback))->get_cell_edge_indices(grid, cell_index);
+   else
+      grid_routine_is_missing("get_cell_edge_indices");
+
+   exit(EXIT_FAILURE);
+}
+
+enum edge_type get_edge_type(struct grid const grid, unsigned edge_index) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->get_edge_type != NULL)
+      return ((struct child_grid_data*)(grid.child_callback))->get_edge_type(grid, edge_index);
+   else
+      grid_routine_is_missing("get_edge_type");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_index) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->get_cell_corner_indices != NULL)
+      return ((struct child_grid_data*)(grid.child_callback))->get_cell_corner_indices(grid, cell_index);
+   else
+      grid_routine_is_missing("get_cell_corner_indices");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->get_cell_x_coords != NULL)
+      return ((struct child_grid_data*)(grid.child_callback))->get_cell_x_coords(grid, cell_index);
+   else
+      grid_routine_is_missing("get_cell_x_coords");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->get_cell_y_coords != NULL)
+      return ((struct child_grid_data*)(grid.child_callback))->get_cell_y_coords(grid, cell_index);
+   else
+      grid_routine_is_missing("get_cell_y_coords");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned get_corner_x_coord (struct grid const grid, unsigned corner_index) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->get_corner_x_coord != NULL)
+      return ((struct child_grid_data*)(grid.child_callback))->get_corner_x_coord(grid, corner_index);
+   else
+      grid_routine_is_missing("get_corner_x_coord");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned get_corner_y_coord (struct grid const grid, unsigned corner_index) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->get_corner_y_coord != NULL)
+      return ((struct child_grid_data*)(grid.child_callback))->get_corner_y_coord(grid, corner_index);
+   else
+      grid_routine_is_missing("get_corner_y_coord");
+
+   exit(EXIT_FAILURE);
+}
+
+struct const_dep_list get_cell_neigh_dep_list(struct grid * grid) {
+
+   if (grid->status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid->child_callback))->get_cell_neigh_dep_list != NULL)
+      return ((struct child_grid_data*)(grid->child_callback))->get_cell_neigh_dep_list(grid);
+   else
+      grid_routine_is_missing("get_cell_neigh_dep_list");
+
+   exit(EXIT_FAILURE);
+}
+
+unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon, 
+                                                 double * const corners_lat) {
+
+   unsigned i;
+
+   int sense;
+
+   // test if any corner is directly on the pole
+   for (i = 0; i < num_corners; ++i)
+      if (fabs(corners_lat[i]) == 90.0) return 1;
+
+   sense = 0;
+
+   // for all edges
+
+   for (i = 0; i < num_corners-1; ++i) {
+
+      if (get_angle_deg(corners_lon[i+1], corners_lon[i]) >= 0.0)
+         ++sense;
+      else 
+         --sense;
+   }
+
+   if (get_angle_deg(corners_lon[0], corners_lon[num_corners-1]) >= 0.0)
+      ++sense;
+   else 
+      --sense;
+
+   return abs(sense) == num_corners;
+}
+
+void get_boundary_corners (struct grid * grid, unsigned * bnd_corners,
+                           unsigned * num_bnd_corners) {
+
+   if (grid->status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid->child_callback))->get_boundary_corners != NULL)
+      ((struct child_grid_data*)(grid->child_callback))->get_boundary_corners(grid,
+         bnd_corners, num_bnd_corners);
+   else
+      grid_routine_is_missing("get_boundary_corners");
+}
+
+void generate_cell_grid(struct grid * grid, double * coordinates_x, 
+                        double * coordinates_y, struct grid * cell_grid) {
+
+   if (grid->status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid->child_callback))->generate_cell_grid != NULL)
+      ((struct child_grid_data*)(grid->child_callback))->generate_cell_grid(grid, coordinates_x, coordinates_y,
+                                               cell_grid);
+   else
+      grid_routine_is_missing("generate_cell_grid");
+}
+
+static void check_array_size_dble(double ** array, unsigned * curr_array_size, unsigned requested_size) {
+
+   unsigned const array_inc_size = 1024 / sizeof(array[0]);
+
+   if (requested_size > *curr_array_size) {
+
+      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
+      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
+   }
+}
+
+static void check_array_size_uint(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
+
+   unsigned const array_inc_size = 1024 / sizeof(array[0]);
+
+   if (requested_size > *curr_array_size) {
+
+      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
+      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
+   }
+}
+
+void pack_grid_cell(struct grid_cell cell, double ** dble_buf,
+                    unsigned dble_buf_offset, unsigned * dble_buf_data_size,
+                    unsigned * dble_buf_size, unsigned ** uint_buf,
+                    unsigned uint_buf_offset, unsigned * uint_buf_data_size,
+                    unsigned * uint_buf_size) {
+
+   unsigned required_dble_buf_size, required_uint_buf_size;
+
+   required_dble_buf_size = 2 * cell.num_corners;
+   required_uint_buf_size = cell.num_corners + 1;
+
+   check_array_size_dble(dble_buf, dble_buf_size, dble_buf_offset+required_dble_buf_size);
+   check_array_size_uint(uint_buf, uint_buf_size, uint_buf_offset+required_uint_buf_size);
+
+   memcpy((*dble_buf)+dble_buf_offset, cell.coordinates_x, cell.num_corners * sizeof(double));
+   memcpy((*dble_buf)+dble_buf_offset+cell.num_corners, cell.coordinates_y,
+          cell.num_corners * sizeof(double));
+
+   *dble_buf_data_size = required_dble_buf_size;
+
+   (*uint_buf)[uint_buf_offset] = cell.num_corners;
+
+   unsigned i;
+   for (i = 1; i <= cell.num_corners; ++i)
+      (*uint_buf)[uint_buf_offset+i] = cell.edge_type[i-1];
+
+   *uint_buf_data_size = required_uint_buf_size;
+}
+
+void unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
+                      unsigned * dble_buf_data_size, unsigned * uint_buf,
+                      unsigned * uint_buf_data_size) {
+
+   unsigned num_corners;
+
+   num_corners = uint_buf[0];
+
+   *dble_buf_data_size = 2 * num_corners;
+   *uint_buf_data_size = num_corners + 1;
+
+   if (num_corners != cell->num_corners) {
+      cell->coordinates_x = realloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
+      cell->coordinates_y = realloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
+      cell->edge_type = realloc (cell->edge_type, num_corners * sizeof(cell->edge_type[0]));
+   }
+
+   cell->num_corners = num_corners;
+   memcpy(cell->coordinates_x, dble_buf, num_corners * sizeof(double));
+   memcpy(cell->coordinates_y, dble_buf+num_corners, num_corners * sizeof(double));
+
+   unsigned i;
+   for (i = 1; i <= num_corners; ++i)
+      cell->edge_type[i-1] = uint_buf[i];
+}
+
+void free_grid(struct grid * grid) {
+
+   if (grid->status == DECLARED &&
+       ((struct child_grid_data*)(grid->child_callback))->free_grid != NULL)
+      ((struct child_grid_data*)(grid->child_callback))->free_grid(grid);
+
+   free_dep_list(&(grid->cell_to_neigh));
+
+   grid->status = UNDECLARED;
+
+   grid->child_data = NULL;
+   grid->child_callback = NULL;
+}
