@@ -914,7 +914,7 @@ static void free_grid_reg2d(struct grid * grid) {
    free(grid->child_callback);
 }
 
-void set_child_callback(struct child_grid_data * child) {
+static void set_child_callback(struct child_grid_data * child) {
 
    child->copy_grid                   = copy_grid_reg2d;
    child->get_2d_grid_extent          = get_2d_grid_extent_reg2d;
