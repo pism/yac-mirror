@@ -9,7 +9,7 @@ int main (void) {
    unsigned num_deps_per_element[4] = {1,2,2,4};
    unsigned dependencies[9] = {0, 0,1, 0,2, 0,1,2,3};
 
-   unsigned i;
+   unsigned i, j;
 
    // test initialisation of dependency list
    init_dep_list(&list);
@@ -133,18 +133,18 @@ int main (void) {
       unsigned ref_dependencies[11] = {0, 0,1,2,3, 0,2, 0,1,2,3};
 
       if (temp_list.num_elements != 4)
-         fputs("wrong num_elements after removing adding dependencies\n",stderr);
+         PUT_ERR("wrong num_elements after removing adding dependencies\n")
 
       if (get_total_num_dependencies(temp_list) != 11)
-         fputs("wrong total number of dependencies after adding dependencies\n",stderr);
+         PUT_ERR("wrong total number of dependencies after adding dependencies\n")
 
       for (i = 0; i < 4; ++i)
          if (temp_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
-            fputs("wrong num_deps_per_element after adding dependencies\n",stderr);
+            PUT_ERR("wrong num_deps_per_element after adding dependencies\n")
 
       for (i = 0; i < 11; ++i)
          if (temp_list.dependencies[i] != ref_dependencies[i])
-            fputs("wrong dependencies after removing adding dependencies\n",stderr);
+            PUT_ERR("wrong dependencies after removing adding dependencies\n")
 
       free_dep_list(&temp_list);
    }
@@ -164,20 +164,59 @@ int main (void) {
       unsigned ref_dependencies[13] = {0,1,2, 0,1, 0,2, 0,1,2,3,4,5};
 
       if (temp_list.num_elements != 4)
-         fputs("wrong num_elements after removing adding dependencies\n",stderr);
+         PUT_ERR("wrong num_elements after removing adding dependencies\n")
 
       if (get_total_num_dependencies(temp_list) != 13)
-         fputs("wrong total number of dependencies after adding dependencies\n",stderr);
+         PUT_ERR("wrong total number of dependencies after adding dependencies\n")
 
       for (i = 0; i < 4; ++i)
          if (temp_list.num_deps_per_element[i] != ref_num_deps_per_element[i])
-            fputs("wrong num_deps_per_element after adding dependencies\n",stderr);
+            PUT_ERR("wrong num_deps_per_element after adding dependencies\n")
 
       for (i = 0; i < 1; ++i)
          if (temp_list.dependencies[i] != ref_dependencies[i])
-            fputs("wrong dependencies after removing adding dependencies\n",stderr);
+            PUT_ERR("wrong dependencies after removing adding dependencies\n")
 
       free_dep_list(&temp_list);
+   }
+
+   { // test packing and unpacking of dep_list
+      struct dep_list unpacked_list[2];
+
+      unsigned * buf, data_size, buf_size;
+
+      buf = NULL, buf_size = 0, data_size = 0;
+
+      for (i = 0; i < 2; ++i) {
+         pack_dep_list(list, &buf, data_size, &data_size, &buf_size);
+
+         if (data_size != 14)
+            PUT_ERR("wrong data_size returned by pack_dep_list\n")
+      }
+
+      data_size = 0;
+
+      for (i = 0; i < 2; ++i) {
+         unpack_dep_list(unpacked_list+i, buf+data_size, &data_size);
+
+         if (data_size != 14)
+            PUT_ERR("wrong data_size returned by pack_dep_list\n")
+
+         if (unpacked_list[i].num_elements != num_elements)
+            PUT_ERR("wrong num_elements after unpacking\n")
+
+         for (j = 0; j < 4; ++j)
+            if (unpacked_list[i].num_deps_per_element[j] != num_deps_per_element[j])
+               PUT_ERR("wrong num_deps_per_element after unpacking\n")
+
+         for (j = 0; j < 9; ++j)
+            if (unpacked_list[i].dependencies[j] != dependencies[j])
+               PUT_ERR("wrong dependencies after unpacking\n")
+      }
+
+      free_dep_list(unpacked_list+0);
+      free_dep_list(unpacked_list+1);
+      free(buf);
    }
 
    return TEST_EXIT_CODE;

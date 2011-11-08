@@ -246,6 +246,55 @@ void copy_dep_list(struct const_dep_list src, struct dep_list * tgt) {
    }
 }
 
+static void check_array_size_uint(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
+
+   unsigned const array_inc_size = 1024 / sizeof(array[0]);
+
+   if (requested_size > *curr_array_size) {
+
+      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
+      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
+   }
+}
+
+void pack_dep_list(struct dep_list list, unsigned ** buf, unsigned offset,
+                   unsigned * data_size, unsigned * buf_size) {
+
+   unsigned total_num_dependencies;
+
+   total_num_dependencies = get_total_num_dependencies(list);
+
+   *data_size = 1 + list.num_elements + total_num_dependencies;
+
+   check_array_size_uint(buf, buf_size, offset + *data_size);
+
+   (*buf)[offset] = list.num_elements;
+   memcpy((*buf)+offset+1, list.num_deps_per_element, list.num_elements * sizeof(**buf));
+   memcpy((*buf)+offset+1+list.num_elements, list.dependencies, total_num_dependencies * sizeof(**buf));
+}
+
+void unpack_dep_list(struct dep_list * list, unsigned * buf, unsigned * data_size) {
+
+   unsigned i;
+   unsigned total_num_dependencies;
+
+   total_num_dependencies = 0;
+   for(i = 1; i <= buf[0]; ++i)
+      total_num_dependencies += buf[i];
+
+   unsigned * num_deps_per_element;
+   unsigned * dependencies;
+
+   num_deps_per_element = malloc(buf[0] * sizeof(*num_deps_per_element));
+   memcpy(num_deps_per_element, buf+1, buf[0] * sizeof(*num_deps_per_element));
+   dependencies = malloc(total_num_dependencies * sizeof(*dependencies));
+   memcpy(dependencies, buf+1+buf[0], total_num_dependencies * sizeof(*dependencies));
+
+   set_dependencies(list, buf[0], num_deps_per_element, dependencies);
+
+   *data_size = 1 + list->num_elements + total_num_dependencies;
+}
+
 void free_dep_list(struct dep_list * list) {
 
    if (list->num_deps_per_element != NULL) free (list->num_deps_per_element);

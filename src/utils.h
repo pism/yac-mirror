@@ -46,6 +46,9 @@ void remove_dependencies_of_indices(struct dep_list * dep, unsigned * indices,
                                                 // removes all dependencies that are in the list
                                                 // of provided indices
 void copy_dep_list(struct const_dep_list src, struct dep_list * tgt);
+void pack_dep_list(struct dep_list list, unsigned ** buf, unsigned offset,
+                   unsigned * data_size, unsigned * buf_size);
+void unpack_dep_list(struct dep_list * list, unsigned * buf, unsigned * data_size);
 void free_dep_list(struct dep_list * list);
 
 unsigned pointer_to_unique_id(void * pointer);
