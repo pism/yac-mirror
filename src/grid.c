@@ -408,6 +408,23 @@ static void check_array_size_uint(unsigned ** array, unsigned * curr_array_size,
    }
 }
 
+void pack_grid(struct grid const grid, double ** dble_buf,
+               unsigned dble_buf_offset, unsigned * dble_buf_data_size,
+               unsigned * dble_buf_size, unsigned ** uint_buf,
+               unsigned uint_buf_offset, unsigned * uint_buf_data_size,
+               unsigned * uint_buf_size) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid.child_callback))->pack_grid != NULL)
+      ((struct child_grid_data*)(grid.child_callback))->pack_grid(grid, dble_buf,
+         dble_buf_offset, dble_buf_data_size, dble_buf_size, uint_buf, uint_buf_offset,
+         uint_buf_data_size, uint_buf_size);
+   else
+      grid_routine_is_missing("pack_grid");
+}
+
 void pack_grid_cell(struct grid_cell cell, double ** dble_buf,
                     unsigned dble_buf_offset, unsigned * dble_buf_data_size,
                     unsigned * dble_buf_size, unsigned ** uint_buf,

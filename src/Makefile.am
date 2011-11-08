@@ -41,6 +41,7 @@ libyac_a_SOURCES = 							\
 	grid_packed_cell.h						\
 	grid_reg2d.c							\
 	grid_reg2d.h							\
+	grid_unpack.c							\
 	grid_unstruct.c							\
 	grid_unstruct.h							\
 	halo_data_exchange.c						\

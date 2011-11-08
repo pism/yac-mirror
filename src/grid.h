@@ -72,7 +72,6 @@ struct child_grid_data {
                             unsigned *, unsigned *);
    void (*pack_grid)(struct grid const, double **, unsigned, unsigned *, unsigned *,
                      unsigned **, unsigned, unsigned *, unsigned *);
-   void (*unpack_grid)(struct grid *, double *, unsigned *, unsigned *, unsigned *);
    void (*free_grid)(struct grid *);
 };
 
@@ -200,14 +199,16 @@ void unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
                       unsigned * dble_buf_data_size, unsigned * uint_buf,
                       unsigned * uint_buf_data_size);
 
-void generate_subgrid(struct grid * grid, unsigned * local_cell_ids,
+void generate_subgrid(struct grid * grid, unsigned * selected_local_cell_ids,
                       unsigned num_local_cells, struct grid * subgrid,
-                      unsigned * local_corner_ids, unsigned * local_edge_ids);
-                                              // generate a grid that only contains the
+                      unsigned ** local_cell_ids, unsigned ** local_corner_ids,
+                      unsigned ** local_edge_ids);
+                                              // generate a grid that contains the
                                               // selected cells from the original grid.
+                                              // (it may contain more cells)
                                               // the routine returns the local ids of
-                                              // the corners and edges that are part of
-                                              // the new grid
+                                              // the cells, corners and edges that are
+                                              // part of the new grid
 
 void pack_grid(struct grid const grid, double ** dble_buf,
                unsigned dble_buf_offset, unsigned * dble_buf_data_size,

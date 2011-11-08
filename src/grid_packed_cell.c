@@ -174,7 +174,6 @@ static void set_child_callback(struct child_grid_data * child) {
    child->generate_cell_grid          = NULL; // not implemented
    child->generate_subgrid            = NULL; // not implemented
    child->pack_grid                   = NULL; // not implemented
-   child->unpack_grid                 = NULL; // not implemented
    child->free_grid                   = free_grid_packed;
 }
 

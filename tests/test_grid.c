@@ -78,14 +78,14 @@ int test_corner_indices (unsigned const * indices_a, unsigned const * indices_b,
 
    if (i == num_indices) return 0;
 
-   if (indices_a[i+1] == indices_b[1]) {
+   if (indices_a[(i+1)%num_indices] == indices_b[1]) {
 
       for (j = 2; j < num_indices; ++j) {
 
          if (indices_a[(i+j)%num_indices] !=indices_b[j]) return 0;
       }
 
-   } else if (indices_a[i+1] == indices_b[num_indices - 1]) {
+   } else if (indices_a[(i+1)%num_indices] == indices_b[num_indices - 1]) {
 
       for (j = 2; j < num_indices; ++j) {
 
@@ -1034,6 +1034,12 @@ int main (void) {
 
    struct grid grid_copy;
 
+   struct grid grid_unpacked[2];
+   double * pack_dble_buf;
+   unsigned * pack_uint_buf;
+   unsigned pack_dble_buf_data_size, pack_uint_buf_data_size;
+   unsigned pack_dble_buf_size, pack_uint_buf_size;
+
    { // test setting up of 2d regular 2x2 grids
 
       double coord_x[3] = {0,1,2};
@@ -1056,8 +1062,8 @@ int main (void) {
 
       test_grid_2x2(&grid_copy, "regular 2d grid", REG2D);
 
-      free_grid(&reg_grid);
       free_grid(&grid_copy);
+      free_grid(&reg_grid);
    }
 
    { // test setting up of unstructured 2x2 grids
@@ -1425,7 +1431,7 @@ int main (void) {
       free_grid(&cell_grid);
    }
 
-   { // test a cyclic behaviour for 2d regular grids
+   { // test a cyclic behaviour for 2d regular grids and packing feature
 
       double coord_x[] = {0,120,240};
       double coord_y[] = {-90,-30,30,90};
@@ -1448,11 +1454,32 @@ int main (void) {
       test_grid_3x2_1x0(&cell_grid, "regular 2d grid", REG2D);
       test_grid_cell_neigh_dep_3x2_1x0(&cell_grid, "regular 2d grid");
 
-      free_grid(&reg_grid);
+      pack_dble_buf = NULL, pack_uint_buf = NULL;
+      pack_dble_buf_size = 0, pack_uint_buf_size = 0;
+
+      pack_grid(reg_grid, &pack_dble_buf, 0, &pack_dble_buf_data_size, &pack_dble_buf_size,
+                          &pack_uint_buf, 0, &pack_uint_buf_data_size, &pack_uint_buf_size);
+      pack_grid(cell_grid, &pack_dble_buf, pack_dble_buf_data_size, &pack_dble_buf_data_size, &pack_dble_buf_size,
+                           &pack_uint_buf, pack_uint_buf_data_size, &pack_uint_buf_data_size, &pack_uint_buf_size);
+
+      unpack_grid(grid_unpacked+0, pack_dble_buf, &pack_dble_buf_data_size,
+                  pack_uint_buf, &pack_uint_buf_data_size);
+      unpack_grid(grid_unpacked+1, pack_dble_buf+pack_dble_buf_data_size,
+                  &pack_dble_buf_data_size, pack_uint_buf+pack_uint_buf_data_size,
+                  &pack_uint_buf_data_size);
+
+      test_grid_3x3_1x0(grid_unpacked+0, "regular 2d grid", REG2D);
+      test_grid_3x2_1x0(grid_unpacked+1, "regular 2d grid", REG2D);
+
+      free_grid(grid_unpacked+0);
+      free_grid(grid_unpacked+1);
+      free(pack_dble_buf);
+      free(pack_uint_buf);
       free_grid(&cell_grid);
+      free_grid(&reg_grid);
    }
 
-   { // test a cyclic behaviour for unstructured grids
+   { // test a cyclic behaviour for unstructured grids and packing feature
 
       double coord_x[12] = {0,120,240,0,120,240,0,120,240,0,120,240};
       double coord_y[12] = {-90,-90,-90,-30,-30,-30,30,30,30,90,90,90};
@@ -1484,11 +1511,32 @@ int main (void) {
       test_grid_3x2_1x0(&cell_grid, "unstructured grid", UNSTRUCT);
       test_grid_cell_neigh_dep_3x2_1x0(&cell_grid, "unstructured grid");
 
+      pack_dble_buf = NULL, pack_uint_buf = NULL;
+      pack_dble_buf_size = 0, pack_uint_buf_size = 0;
+
+      pack_grid(unstruct_grid, &pack_dble_buf, 0, &pack_dble_buf_data_size, &pack_dble_buf_size,
+                               &pack_uint_buf, 0, &pack_uint_buf_data_size, &pack_uint_buf_size);
+      pack_grid(cell_grid, &pack_dble_buf, pack_dble_buf_data_size, &pack_dble_buf_data_size, &pack_dble_buf_size,
+                           &pack_uint_buf, pack_uint_buf_data_size, &pack_uint_buf_data_size, &pack_uint_buf_size);
+
+      unpack_grid(grid_unpacked+0, pack_dble_buf, &pack_dble_buf_data_size,
+                  pack_uint_buf, &pack_uint_buf_data_size);
+      unpack_grid(grid_unpacked+1, pack_dble_buf+pack_dble_buf_data_size,
+                  &pack_dble_buf_data_size, pack_uint_buf+pack_uint_buf_data_size,
+                  &pack_uint_buf_data_size);
+
+      test_grid_3x3_1x0(grid_unpacked+0, "unstructured grid", UNSTRUCT);
+      test_grid_3x2_1x0(grid_unpacked+1, "unstructured grid", UNSTRUCT);
+
+      free_grid(grid_unpacked+0);
+      free_grid(grid_unpacked+1);
+      free(pack_dble_buf);
+      free(pack_uint_buf);
       free_grid(&unstruct_grid);
       free_grid(&cell_grid);
    }
 
-   { // test a cyclic behaviour for 2d regular grids
+   { // test a cyclic behaviour for curvilinear grids and packing feature
 
       double coord_x[16] = {0,120,240,0,120,240,0,120,240,0,120,240};
       double coord_y[16] = {-90,-90,-90,-30,-30,-30,30,30,30,90,90,90};
@@ -1511,6 +1559,27 @@ int main (void) {
       test_grid_3x2_1x0(&cell_grid, "curvilinear grid", CURVE2D);
       test_grid_cell_neigh_dep_3x2_1x0(&cell_grid, "curvilinear grid");
 
+      pack_dble_buf = NULL, pack_uint_buf = NULL;
+      pack_dble_buf_size = 0, pack_uint_buf_size = 0;
+
+      pack_grid(curvi_grid, &pack_dble_buf, 0, &pack_dble_buf_data_size, &pack_dble_buf_size,
+                            &pack_uint_buf, 0, &pack_uint_buf_data_size, &pack_uint_buf_size);
+      pack_grid(cell_grid, &pack_dble_buf, pack_dble_buf_data_size, &pack_dble_buf_data_size, &pack_dble_buf_size,
+                           &pack_uint_buf, pack_uint_buf_data_size, &pack_uint_buf_data_size, &pack_uint_buf_size);
+
+      unpack_grid(grid_unpacked+0, pack_dble_buf, &pack_dble_buf_data_size,
+                  pack_uint_buf, &pack_uint_buf_data_size);
+      unpack_grid(grid_unpacked+1, pack_dble_buf+pack_dble_buf_data_size,
+                  &pack_dble_buf_data_size, pack_uint_buf+pack_uint_buf_data_size,
+                  &pack_uint_buf_data_size);
+
+      test_grid_3x3_1x0(grid_unpacked+0, "unstructured grid", UNSTRUCT);
+      test_grid_3x2_1x0(grid_unpacked+1, "unstructured grid", UNSTRUCT);
+
+      free_grid(grid_unpacked+0);
+      free_grid(grid_unpacked+1);
+      free(pack_dble_buf);
+      free(pack_uint_buf);
       free_grid(&curvi_grid);
       free_grid(&cell_grid);
    }

@@ -1,0 +1,22 @@
+#include <stdlib.h>
+
+#include "grid.h"
+#include "grid_reg2d.h"
+#include "grid_curve2d.h"
+#include "grid_unstruct.h"
+#include "utils.h"
+
+void unpack_grid(struct grid * grid, double * dble_buf, unsigned * dble_buf_data_size,
+                 unsigned * uint_buf, unsigned * uint_buf_data_size) {
+
+   if (uint_buf[0] == hash("REG2D"))
+      init_packed_reg2d_grid(grid, dble_buf, dble_buf_data_size, uint_buf, uint_buf_data_size);
+   else if (uint_buf[0] == hash("CURVE2D"))
+      init_packed_curve2d_grid(grid, dble_buf, dble_buf_data_size, uint_buf, uint_buf_data_size);
+   else if (uint_buf[0] == hash("UNSTRUCT"))
+      init_packed_unstruct_grid(grid, dble_buf, dble_buf_data_size, uint_buf, uint_buf_data_size);
+   else {
+      // TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+}
