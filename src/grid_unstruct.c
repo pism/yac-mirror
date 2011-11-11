@@ -1072,6 +1072,146 @@ static void free_grid_unstruct(struct grid * grid) {
    free(grid->child_callback);
 }
 
+static void generate_subgrid_unstruct(struct grid * grid, unsigned * selected_local_cell_ids,
+                                      unsigned num_local_cells, struct grid * subgrid,
+                                      unsigned ** local_cell_ids, unsigned ** local_corner_ids,
+                                      unsigned ** local_edge_ids) {
+
+   unsigned i, j, k;
+
+   unsigned * subgrid_corners;
+   unsigned num_subgrid_corners;
+
+   unsigned * num_corners_per_cell;
+   unsigned total_num_cell_corners;
+
+   // generate a list of all corners required for the subgrid
+
+   subgrid_corners = malloc(get_num_grid_corners_unstruct(*grid) * sizeof(*subgrid_corners));
+   num_subgrid_corners = 0;
+
+   num_corners_per_cell = malloc(num_local_cells * sizeof(*num_corners_per_cell));
+   total_num_cell_corners = 0;
+
+   for (i = 0; i < num_local_cells; ++i) {
+
+      unsigned const * corner_ids;
+      unsigned num_corners;
+
+      corner_ids = get_cell_corner_indices_unstruct(*grid, selected_local_cell_ids[i]);
+      num_corners = get_num_cell_corners_unstruct(*grid, selected_local_cell_ids[i]);
+
+      num_corners_per_cell[i] = num_corners;
+      total_num_cell_corners += num_corners;
+
+      for (j = 0; j < num_corners; ++j)
+         insertion_sort(corner_ids[j], subgrid_corners, &num_subgrid_corners);
+   }
+
+   // generate a cell to vertex dependency list for the subgrid
+
+   unsigned curr_index;
+
+   curr_index = 0;
+
+   unsigned * cell_to_corner_dep;
+
+   cell_to_corner_dep = malloc(total_num_cell_corners * sizeof(*cell_to_corner_dep));
+
+   total_num_cell_corners = 0;
+
+   for (i = 0; i < num_local_cells; ++i) {
+
+      unsigned const * corner_ids;
+      unsigned num_corners;
+
+      corner_ids = get_cell_corner_indices_unstruct(*grid, selected_local_cell_ids[i]);
+      num_corners = get_num_cell_corners_unstruct(*grid, selected_local_cell_ids[i]);
+
+      for (j = 0; j < num_corners; ++j) {
+
+         while (subgrid_corners[curr_index] > corner_ids[j]) --curr_index;
+         while (subgrid_corners[curr_index] < corner_ids[j]) ++curr_index;
+
+         cell_to_corner_dep[total_num_cell_corners+j] = curr_index;
+      }
+      total_num_cell_corners += num_corners;
+   }
+
+   struct dep_list cell_to_corner;
+
+   set_dependencies(&cell_to_corner, num_local_cells, num_corners_per_cell,
+                    cell_to_corner_dep);
+
+   // get the corner coordinates of the subgrid
+
+   double * cell_corners_x, * cell_corners_y;
+
+   cell_corners_x = malloc(num_subgrid_corners * sizeof(*cell_corners_x));
+   cell_corners_y = malloc(num_subgrid_corners * sizeof(*cell_corners_y));
+
+   for (i = 0; i < num_subgrid_corners; ++i) {
+
+      cell_corners_x[i] = grid->cell_corners_x[subgrid_corners[i]];
+      cell_corners_y[i] = grid->cell_corners_y[subgrid_corners[i]];
+   }
+
+   // initialise the subgrid
+
+   init_unstruct_grid(subgrid, cell_corners_x, cell_corners_y, num_subgrid_corners,
+                      cell_to_corner);
+
+   struct unstruct_grid * unstruct_subgrid;
+
+   unstruct_subgrid = subgrid->child_data;
+
+   unstruct_subgrid->cell_corners_by_user = 1 == 0;
+   unstruct_subgrid->cell_to_vertex_by_user = 1 == 0;
+
+   // set the local_cell_ids array
+
+   *local_cell_ids = malloc(num_local_cells * sizeof(**local_cell_ids));
+
+   memcpy(*local_cell_ids, selected_local_cell_ids, num_local_cells * sizeof(**local_cell_ids));
+
+   // set the local_corner_ids array
+
+   *local_corner_ids = realloc(subgrid_corners, num_subgrid_corners * sizeof(**local_corner_ids));
+
+   // set the local_edge_ids array
+
+   struct unstruct_grid * unstruct_grid;
+
+   unstruct_grid = grid->child_data;
+
+   unsigned num_subgrid_edges;
+
+   num_subgrid_edges = get_num_grid_edges_unstruct(subgrid);
+
+   *local_edge_ids = malloc(num_subgrid_edges * sizeof(**local_edge_ids));
+
+   k = 0;
+
+   if (unstruct_grid->corner_to_corner.num_elements == 0)
+      generate_unstruct_edges (grid);
+
+   for (i = 0; i < num_subgrid_corners; ++i) {
+
+      unsigned const * subgrid_edges;
+      unsigned num_curr_subgrid_edges;
+
+      subgrid_edges = get_dependencies_of_element(*(struct const_dep_list*)&(unstruct_subgrid->corner_to_corner), i);
+      num_curr_subgrid_edges = unstruct_subgrid->corner_to_corner.num_deps_per_element[i];
+
+      for (j = 0; j < num_curr_subgrid_edges; ++j) {
+
+         (*local_edge_ids)[k++] = get_dependency_index(unstruct_grid->corner_to_corner,
+                                                       (*local_corner_ids)[i],
+                                                       (*local_corner_ids)[subgrid_edges[j]]);
+      }
+   }
+}
+
 static void set_child_callback(struct child_grid_data * child) {
 
    child->copy_grid                   = copy_grid_unstruct;
@@ -1097,7 +1237,7 @@ static void set_child_callback(struct child_grid_data * child) {
    child->get_cell_neigh_dep_list     = get_cell_neigh_dep_list_unstruct;
    child->get_boundary_corners        = get_boundary_corners_unstruct;
    child->generate_cell_grid          = generate_cell_grid_unstruct;
-   child->generate_subgrid            = NULL; // not implemented
+   child->generate_subgrid            = generate_subgrid_unstruct;
    child->pack_grid                   = pack_grid_unstruct;
    child->free_grid                   = free_grid_unstruct;
 }

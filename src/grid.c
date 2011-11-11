@@ -26,7 +26,7 @@ void free_grid_cell(struct grid_cell * cell) {
 
 void grid_routine_is_missing(char * routine_name) {
 
-   fputs("The %s grid routine is missing.\n", stderr);
+   fprintf(stderr, "The %s grid routine is missing.\n", routine_name);
    exit(EXIT_FAILURE);
 }
 
@@ -423,6 +423,22 @@ void pack_grid(struct grid const grid, double ** dble_buf,
          uint_buf_data_size, uint_buf_size);
    else
       grid_routine_is_missing("pack_grid");
+}
+
+void generate_subgrid(struct grid * grid, unsigned * selected_local_cell_ids,
+                      unsigned num_local_cells, struct grid * subgrid,
+                      unsigned ** local_cell_ids, unsigned ** local_corner_ids,
+                      unsigned ** local_edge_ids) {
+
+   if (grid->status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (((struct child_grid_data*)(grid->child_callback))->generate_subgrid != NULL)
+      ((struct child_grid_data*)(grid->child_callback))->generate_subgrid(
+         grid, selected_local_cell_ids, num_local_cells, subgrid, local_cell_ids,
+         local_corner_ids, local_edge_ids);
+   else
+      grid_routine_is_missing("generate_subgrid");
 }
 
 void pack_grid_cell(struct grid_cell cell, double ** dble_buf,

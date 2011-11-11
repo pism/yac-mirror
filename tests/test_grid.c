@@ -1647,6 +1647,131 @@ int main (void) {
       }
    }
 
+   { // test subgrid generation
+
+      unsigned i;
+
+      unsigned ref_included_cells[] = {7,8,9,10,13,14,15,16};
+      unsigned ref_included_corners[] = {7,8,9,10,11,13,14,15,16,17,19,20,21,22,23};
+      unsigned ref_included_edges[] = {15,16,17,18,19,20,21,22,23,27,28,29,30,31,32,33,34,35,39,41,43,45};
+
+      unsigned cells_to_include[] = {7,8,9,10,13,14,15,16};
+
+      { // regular 2d grids
+
+         double coord_x[] = {0,60,120,180,240,300};
+         double coord_y[] = {-90,-45,0,45,90};
+         unsigned num_cells[] = {6,4};
+         unsigned cyclic[] = {1,0};
+         struct grid reg_grid;
+         struct grid subgrid;
+
+         init_reg2d_grid(&reg_grid, coord_x, coord_y, num_cells, cyclic);
+
+         unsigned *included_cells, *included_corners, *included_edges;
+
+         generate_subgrid(&reg_grid, cells_to_include, 8, &subgrid, &included_cells,
+                          &included_corners, &included_edges);
+
+         for (i = 0; i < 8; ++i)
+            if (included_cells[i] != ref_included_cells[i])
+               PUT_ERR("error in generate_subgrid\n")
+
+         for (i = 0; i < 15; ++i)
+            if (included_corners[i] != ref_included_corners[i])
+               PUT_ERR("error in generate_subgrid\n")
+
+         for (i = 0; i < 22; ++i)
+            if (included_edges[i] != ref_included_edges[i])
+               PUT_ERR("error in generate_subgrid\n")
+
+         free(included_cells);
+         free(included_corners);
+         free(included_edges);
+         free_grid(&subgrid);
+         free_grid(&reg_grid);
+      }
+
+      { // unstructured grids
+
+         double coord_x[30] = {0,60,120,180,240,300,0,60,120,180,240,300,0,60,120,180,240,300,0,60,120,180,240,300,0,60,120,180,240,300,};
+         double coord_y[30] = {-90,-90,-90,-90,-90,-90,-45,-45,-45,-45,-45,-45,0,0,0,0,0,0,45,45,45,45,45,45,90,90,90,90,90,90};
+         unsigned num_corners = 30;
+         unsigned num_cells = 24;
+         unsigned num_corners_per_cell[30] = {4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4};
+         unsigned cell_to_corner_dep[96] = {0,1,7,6, 1,2,8,7, 2,3,9,8, 3,4,10,9, 4,5,11,10, 5,0,6,11,
+                                            6,7,13,12, 7,8,14,13, 8,9,15,14, 9,10,16,15, 10,11,17,16, 11,6,12,17,
+                                            12,13,19,18, 13,14,20,19, 14,15,21,20, 15,16,22,21, 16,17,23,22, 17,12,18,23,
+                                            18,19,25,24, 19,20,26,25, 20,21,27,26, 21,22,28,27, 22,23,29,28, 23,18,24,29};
+         struct dep_list cell_to_vertex;
+         struct grid unstruct_grid;
+         struct grid subgrid;
+
+         init_dep_list(&cell_to_vertex);
+         set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+                          cell_to_corner_dep);
+
+         init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners, cell_to_vertex);
+
+         unsigned *included_cells, *included_corners, *included_edges;
+
+         generate_subgrid(&unstruct_grid, cells_to_include, 8, &subgrid, &included_cells,
+                          &included_corners, &included_edges);
+
+         for (i = 0; i < 8; ++i)
+            if (included_cells[i] != ref_included_cells[i])
+               PUT_ERR("error in generate_subgrid\n")
+
+         for (i = 0; i < 15; ++i)
+            if (included_corners[i] != ref_included_corners[i])
+               PUT_ERR("error in generate_subgrid\n")
+
+         for (i = 0; i < 22; ++i)
+            if (included_edges[i] != ref_included_edges[i])
+               PUT_ERR("error in generate_subgrid\n")
+
+         free(included_cells);
+         free(included_corners);
+         free(included_edges);
+         free_grid(&subgrid);
+         free_grid(&unstruct_grid);
+      }
+
+      { // curve2d grids
+
+         double coord_x[30] = {0,60,120,180,240,300,0,60,120,180,240,300,0,60,120,180,240,300,0,60,120,180,240,300,0,60,120,180,240,300,};
+         double coord_y[30] = {-90,-90,-90,-90,-90,-90,-45,-45,-45,-45,-45,-45,0,0,0,0,0,0,45,45,45,45,45,45,90,90,90,90,90,90};
+         unsigned num_cells[] = {6,4};
+         unsigned cyclic[] = {1,0};
+         struct grid curve2d_grid;
+         struct grid subgrid;
+
+         init_curve2d_grid(&curve2d_grid, coord_x, coord_y, num_cells, cyclic);
+
+         unsigned *included_cells, *included_corners, *included_edges;
+
+         generate_subgrid(&curve2d_grid, cells_to_include, 8, &subgrid, &included_cells,
+                          &included_corners, &included_edges);
+
+         for (i = 0; i < 8; ++i)
+            if (included_cells[i] != ref_included_cells[i])
+               PUT_ERR("error in generate_subgrid\n")
+
+         for (i = 0; i < 15; ++i)
+            if (included_corners[i] != ref_included_corners[i])
+               PUT_ERR("error in generate_subgrid\n")
+
+         for (i = 0; i < 22; ++i)
+            if (included_edges[i] != ref_included_edges[i])
+               PUT_ERR("error in generate_subgrid\n")
+
+         free(included_cells);
+         free(included_corners);
+         free(included_edges);
+         free_grid(&subgrid);
+         free_grid(&curve2d_grid);
+      }
+   }
+
    return TEST_EXIT_CODE;
 }
-

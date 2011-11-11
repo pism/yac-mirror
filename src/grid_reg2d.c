@@ -914,6 +914,130 @@ static void free_grid_reg2d(struct grid * grid) {
    free(grid->child_callback);
 }
 
+static void generate_subgrid_reg2d(struct grid * grid, unsigned * selected_local_cell_ids,
+                                   unsigned num_local_cells, struct grid * subgrid,
+                                   unsigned ** local_cell_ids, unsigned ** local_corner_ids,
+                                   unsigned ** local_edge_ids) {
+
+   struct reg2d_grid * reg2d_grid;
+
+   reg2d_grid = grid->child_data;
+
+   if (num_local_cells == 0) {
+      //TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+
+   // compute the index range of the subgrid
+
+   unsigned index_range[2][2];
+
+   index_range[0][0] = index_range[0][1] = get_cell_x_coords_reg2d(*grid, selected_local_cell_ids[0])[0];
+   index_range[1][0] = index_range[1][1] = get_cell_y_coords_reg2d(*grid, selected_local_cell_ids[0])[0];
+
+   unsigned i, j, k, l; 
+
+   for (i = 0; i < num_local_cells; ++i) {
+
+      unsigned const * cell_x_coords, * cell_y_coords;
+
+      cell_x_coords = get_cell_x_coords_reg2d(*grid, selected_local_cell_ids[i]);
+      cell_y_coords = get_cell_y_coords_reg2d(*grid, selected_local_cell_ids[i]);
+
+      for (j = 0; j < 4; ++j) {
+
+         if (index_range[0][0] > cell_x_coords[j]) index_range[0][0] = cell_x_coords[j];
+         if (index_range[0][1] < cell_x_coords[j]) index_range[0][1] = cell_x_coords[j];
+         if (index_range[1][0] > cell_y_coords[j]) index_range[1][0] = cell_y_coords[j];
+         if (index_range[1][1] < cell_y_coords[j]) index_range[1][1] = cell_y_coords[j];
+      }
+   }
+
+   unsigned index_range_extent[2];
+
+   index_range_extent[0] = index_range[0][1] - index_range[0][0] + 1;
+   index_range_extent[1] = index_range[1][1] - index_range[1][0] + 1;
+
+   // generate the subgrid
+
+   unsigned num_cells[2], cyclic[2];
+   double * cell_x_coords, * cell_y_coords;
+
+   cell_x_coords = malloc(index_range_extent[0] * sizeof(*cell_x_coords));
+   cell_y_coords = malloc(index_range_extent[1] * sizeof(*cell_y_coords));
+
+   memcpy(cell_x_coords, grid->cell_corners_x + index_range[0][0], index_range_extent[0] * sizeof(*cell_x_coords));
+   memcpy(cell_y_coords, grid->cell_corners_y + index_range[1][0], index_range_extent[1] * sizeof(*cell_y_coords));
+
+   cyclic[0] = (index_range_extent[0] == get_size_x_coords_reg2d(*grid)) &&
+               reg2d_grid->cyclic[0];
+   cyclic[1] = 0;
+
+   num_cells[0] = index_range_extent[0] - ((cyclic[0])?0:1);
+   num_cells[1] = index_range_extent[1] - 1;
+
+   init_reg2d_grid(subgrid, cell_x_coords, cell_y_coords, num_cells, cyclic);
+
+   struct reg2d_grid * reg2d_subgrid;
+
+   reg2d_subgrid = subgrid->child_data;
+
+   reg2d_subgrid->cell_corners_by_user = 1 == 0;
+
+   //generate the local id mapping between grid and subgrid
+   *local_cell_ids = malloc(get_num_grid_cells_reg2d(*subgrid) * sizeof(**local_cell_ids));
+   *local_corner_ids = malloc(get_num_grid_corners_reg2d(*subgrid) * sizeof(**local_corner_ids));
+   *local_edge_ids = malloc(get_num_grid_edges_reg2d(subgrid) * sizeof(**local_edge_ids));
+
+   unsigned index_range_stride;
+
+   index_range_stride = get_size_x_coords_reg2d(*grid);
+
+   unsigned num_grid_edges;
+   unsigned * edge_mask;
+   unsigned const * cell_edges;
+
+   num_grid_edges = get_num_grid_edges_reg2d(grid);
+   edge_mask = calloc(num_grid_edges, sizeof(*edge_mask));
+
+   k = 0;
+
+   for (i = index_range[1][0]; i < index_range[1][1]; ++i) {
+
+      for (j = index_range[0][0]; j < index_range[0][1] + ((cyclic[0])?1:0); ++j) {
+
+         (*local_cell_ids)[k] = j + i * (index_range_stride - ((reg2d_grid->cyclic[0])?0:1));
+
+         cell_edges = get_cell_edge_indices_reg2d(grid, (*local_cell_ids)[k++]);
+
+         for (l = 0; l < 4; ++l)
+            edge_mask[cell_edges[l]] = 1;
+      }
+   }
+
+   k = 0;
+
+   for (i = 0; i < num_grid_edges; ++i)
+      if (edge_mask[i]) (*local_edge_ids)[k++] = i;
+
+   free(edge_mask);
+
+   if (k != get_num_grid_edges_reg2d(subgrid)) {
+      //TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+
+   k = 0;
+
+   for (i = index_range[1][0]; i <= index_range[1][1]; ++i) {
+
+      for (j = index_range[0][0]; j <= index_range[0][1]; ++j) {
+
+         (*local_corner_ids)[k++] = j + i * index_range_stride;
+      }
+   }
+}
+
 static void set_child_callback(struct child_grid_data * child) {
 
    child->copy_grid                   = copy_grid_reg2d;
@@ -939,7 +1063,7 @@ static void set_child_callback(struct child_grid_data * child) {
    child->get_cell_neigh_dep_list     = get_cell_neigh_dep_list_reg2d;
    child->get_boundary_corners        = get_boundary_corners_reg2d;
    child->generate_cell_grid          = generate_cell_grid_reg2d;
-   child->generate_subgrid            = NULL; // not implemented
+   child->generate_subgrid            = generate_subgrid_reg2d;
    child->pack_grid                   = pack_grid_reg2d;
    child->free_grid                   = free_grid_reg2d;
 }

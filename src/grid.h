@@ -75,7 +75,7 @@ struct child_grid_data {
    void (*get_boundary_corners) (struct grid *, unsigned *, unsigned *);
    void (*generate_cell_grid)(struct grid *, double *, double *, struct grid *);
    void (*generate_subgrid)(struct grid *, unsigned *, unsigned, struct grid *,
-                            unsigned *, unsigned *);
+                            unsigned **, unsigned **, unsigned **);
    void (*pack_grid)(struct grid const, double **, unsigned, unsigned *, unsigned *,
                      unsigned **, unsigned, unsigned *, unsigned *);
    void (*free_grid)(struct grid *);
