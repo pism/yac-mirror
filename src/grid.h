@@ -96,7 +96,7 @@ void init_packed_cell_grid(struct grid * grid, double * dble_buf,
 /**
  * initiates a grid_cell object
  * before the first being used a grid_cell object has to be initialised
- * @param[in] grid_cell object to be initialised
+ * @param[in] cell object to be initialised
  * @see free_grid_cell
  * @see get_grid_cell
  */

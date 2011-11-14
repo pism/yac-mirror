@@ -86,9 +86,9 @@
 
 /** Elementary definition of the grid.
 
-     \param comp_id      - component Id
-     \param grid_name    - name of the complete grid
-     \param subdomain_id - returned handle to the subdomain struct
+     \param comp_id        - component Id
+     \param subdomain_name - name of the complete grid
+     \param subdomain_id   - returned handle to the subdomain struct
 */
 
      void yac_cdef_subdomain ( int const comp_id,
@@ -166,13 +166,13 @@ FCALLSCSUB3 ( yac_cconnect_subdomains, YAC_CCONNECT_SUBDOMAINS, yac_cconnect_sub
 
 /** Definition of a set of elements for an unstructured grid.
 
-     \param subdomain_id          - handle to the grid struct (returned from yac_cdef_subdomain)
-     \param nbr_points            - number of points
-     \param nbr_cells             - number of cells
-     \param num_vertices_per_cell - array containing the number of vertices for each cell
-     \param x_vertices            - array of vertex longitudes
-     \param y_vertices            - array of vertex latitudes
-     \param cell_to_vertex_dep    - connectivity of vertices belonging to cells
+     \param subdomain_id             - handle to the grid struct (returned from yac_cdef_subdomain)
+     \param nbr_vertices             - number of vertices
+     \param nbr_cells                - number of cells
+     \param num_vertices_per_cell_in - array containing the number of vertices for each cell
+     \param x_vertices               - array of vertex longitudes
+     \param y_vertices               - array of vertex latitudes
+     \param cell_to_vertex_in        - connectivity of vertices belonging to cells
 
 */
 
@@ -270,9 +270,11 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
      Local points are marked with their local rank, halo point are marked with the rank
      of the original location.
 
-     \param subdomain_id   - handle to the grid struct (returned from yac_cdef_subdomain)
-     \param nbr_entries    - number of values in index_location
-     \param index_location - list of MPI ranks
+     \param subdomain_id      - handle to the grid struct (returned from yac_cdef_subdomain)
+     \param nbr_entries       - number of values in index_location
+     \param location          -
+     \param global_index      -
+     \param global_index_rank -
 */
      void yac_cdef_index_location ( int const subdomain_id,
                                     int const nbr_entries,
@@ -291,10 +293,9 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 /** Definition of the coupling field
 
      \param field_name         - character string providing the name of the coupling field
-     \param point_id           - 
-     \param mask_id            -  
-     \param nbr_hor_points     - 
-     \param nbr_bundles        - 
+     \param domain_id          - 
+     \param point_ids          -  
+     \param mask_ids           - 
      \param field_id           - returned field_id which has to be used to identify coupling fields
                                  in yac_put and yac_get.
 */

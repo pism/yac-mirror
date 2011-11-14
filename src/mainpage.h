@@ -60,7 +60,7 @@ C (prefix <em>yac_c</em>) are available. The Fortran interface is provided using
 the <em>cfortran.h</em> or, as an option, via the ISO-C standard.</p>
 
 <dl>
-   <dt><span style="text-decoration: underline;">C User Interface in interface.h</span></dt>
+   <dt style="text-decoration: underline;">C User Interface in interface.h</dt>
    <br />
    <dd>
         yac_cinit<br />
@@ -77,7 +77,7 @@ the <em>cfortran.h</em> or, as an option, via the ISO-C standard.</p>
 </dl>
 
 <dl>
-   <dt><span style="text-decoration: underline;">Fortran User Interface in finterface.F90</span></dt>
+   <dt style="text-decoration: underline;">Fortran User Interface in finterface.F90</dt>
    <br />
    <dd>
         yac_finit<br />
