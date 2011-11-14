@@ -334,7 +334,7 @@ void get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
    for (i = 0; i < num_global_ids; ++i) {
 
       if (include_remote_points ||
-          !dependency_contains_element(halo_points, i)) {
+          !list_contains_dependency(halo_points, i)) {
    
          if (global_ids[i] >= index_range[0] && global_ids[i] <= index_range[1]) {
 
@@ -371,7 +371,7 @@ void match_global_ids(struct domain * domain, unsigned subdomain_idx,
       for (j = 0; j < local_num_global_ids; ++j) {
 
          if (include_remote_points ||
-          !dependency_contains_element(halo_points, j)) {
+          !list_contains_dependency(halo_points, j)) {
 
             if (global_ids[i] == local_global_ids[j]) {
 

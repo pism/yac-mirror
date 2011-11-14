@@ -382,8 +382,8 @@ void clear_source_points(struct interpolation * interpolation,
    interpolation->weights[source_point_assembly_index] = new_weights;
 
    // adjust the dependency list
-   remove_dependencies_of_indices(&(interpolation->tgt_to_src[source_point_assembly_index]),
-                                  source_point_indices, num_source_points);
+   remove_dependencies(&(interpolation->tgt_to_src[source_point_assembly_index]),
+                       source_point_indices, num_source_points);
 }
 
 void free_interpolation(struct interpolation * interpolation) {

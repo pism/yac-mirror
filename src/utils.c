@@ -164,14 +164,14 @@ unsigned get_total_num_dependencies(struct dep_list list) {
       return list.prescan[list.num_elements-1] + list.num_deps_per_element[list.num_elements-1];
 }
 
-unsigned get_dependency_index(struct dep_list list, unsigned index, unsigned element) {
+unsigned get_dependency_index(struct dep_list list, unsigned index, unsigned dependency) {
 
    unsigned i;
 
    if (index >= list.num_elements) return -1;
    
    for (i = 0; i < list.num_deps_per_element[index]; ++i)
-      if (list.dependencies[list.prescan[index]+i] == element)
+      if (list.dependencies[list.prescan[index]+i] == dependency)
          return list.prescan[index]+i;
 
    return -1;
@@ -182,27 +182,27 @@ unsigned get_dependency_offset(struct dep_list list, unsigned index) {
    return list.prescan[index];
 }
 
-unsigned dependency_contains_element(struct dep_list list, unsigned element) {
+unsigned list_contains_dependency(struct dep_list list, unsigned dependency) {
 
    unsigned i, num_dependencies;
 
    num_dependencies = get_total_num_dependencies(list);
 
    for (i = 0; i < num_dependencies; ++i)
-      if (list.dependencies[i] == element)
+      if (list.dependencies[i] == dependency)
          return 1 == 1;
 
    return 1 == 0;
 }
 
 void get_dependency(struct dep_list list, unsigned dep_index, unsigned * index,
-                    unsigned * element) {
+                    unsigned * dependency) {
 
    unsigned i;
 
    if (dep_index >= get_total_num_dependencies(list)) {
       *index = -1;
-      *element = -1;
+      *dependency = -1;
       return;
    }
    
@@ -212,7 +212,7 @@ void get_dependency(struct dep_list list, unsigned dep_index, unsigned * index,
    }
 
    *index = i-1;
-   *element = list.dependencies[dep_index];
+   *dependency = list.dependencies[dep_index];
 }
 
 void copy_dep_list(struct const_dep_list src, struct dep_list * tgt) {
@@ -363,8 +363,8 @@ void remove_dependencies_of_elements(struct dep_list * dep, unsigned * element_i
    free(old_prescan);
 }
 
-void remove_dependencies_of_indices(struct dep_list * dep, unsigned * indices,
-                                     unsigned num_indices) {
+void remove_dependencies(struct dep_list * dep, unsigned * dependencies,
+                         unsigned num_dependencies) {
 
    unsigned i, j, k, l;
    unsigned num_total_deps;
@@ -378,12 +378,12 @@ void remove_dependencies_of_indices(struct dep_list * dep, unsigned * indices,
       curr_num_deps_per_element = dep->num_deps_per_element[j];
       for (k = 0; k < curr_num_deps_per_element; ++k, ++l) {
 
-         for (i = 0; i < num_indices; ++i) {
+         for (i = 0; i < num_dependencies; ++i) {
 
-            if (indices[i] == (unsigned)-1)
+            if (dependencies[i] == (unsigned)-1)
                continue;
 
-            if (dep->dependencies[l] == indices[i]) {
+            if (dep->dependencies[l] == dependencies[i]) {
 
                dep->num_deps_per_element[j]--;
                dep->dependencies[l] = (unsigned)-1;

@@ -93,14 +93,14 @@ int main (void) {
       free_dep_list(&temp_list);
    }
 
-   { // test remove_dependencies_of_indices
+   { // test remove_dependencies
       struct dep_list temp_list;
       unsigned index_to_remove = 0;
 
       init_dep_list(&temp_list);
       copy_dep_list(*(struct const_dep_list*)&list, &temp_list);
 
-      remove_dependencies_of_indices(&temp_list, &index_to_remove, 1);
+      remove_dependencies(&temp_list, &index_to_remove, 1);
 
       unsigned ref_num_deps_per_element[4] = {0,1,1,3};
       unsigned ref_dependencies[5] = {1, 2, 1,2,3};
