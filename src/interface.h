@@ -107,6 +107,7 @@
 
      \param nbr_subdomain_ids - number of subdomains that have to be glued together
      \param subdomain_ids     - array of grid id from def_subdomain that have to be glued together
+     \param domain_id         -
 */
 
      void yac_connect_subdomains ( int const nbr_subdomain_ids,

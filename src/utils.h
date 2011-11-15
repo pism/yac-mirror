@@ -94,7 +94,7 @@ unsigned get_total_num_dependencies(struct dep_list list);
  * @param[in] list dependency list
  * @param[in] index element index
  * @param[in] dependency dependency of provided element
- * @return position of dependency in dep_list::dependencies array\n-1 in case index and/or dependency is invalid
+ * @return position of dependency in dep_list::dependencies array \n -1 in case index and/or dependency is invalid
  */
 unsigned get_dependency_index(struct dep_list list, unsigned index, unsigned dependency);
 
@@ -196,7 +196,7 @@ unsigned pointer_to_unique_id(void * pointer);
 /**
  * gives the pointer that is associated to the given id
  * @param[in] id unique index previously returned by pointer_to_unique_id
- * @return pointer the is associated to the given id\nNULL if the id is invalid
+ * @return pointer the is associated to the given id \n NULL if the id is invalid
  */
 void *   unique_id_to_pointer(unsigned id);
 
