@@ -9,150 +9,286 @@
 #include "data_exchange.h"
 #include "geometry.h"
 
+/**
+ * contains information global mapping of the local points, which points are part of the
+ * halo, and on which processes these are located on
+ */
 struct global_mapping {
 
-   int * global_ids;        // contains for each point in the subdomain
-                            // the global id
-   unsigned * global_ranks; // contains for each point in the subdomain
-                                  // the rank
-   struct dep_list halo_points;   // contains the halo points that are required
-                                  // from each rank
+   //! contains for each point in the subdomain the global id
+   int * global_ids;
+   //! contains for each point in the subdomain the rank
+   unsigned * global_ranks;
+   //! contains the halo points that are required from each rank
+   struct dep_list halo_points;
 };
 
+/**
+ * subdomain(block) containing a local part of the global grid and its mapping into the
+ * global domain
+ */
 struct subdomain {
 
-   struct grid * grid; // contains halo
-
-   struct global_mapping corner, cell, edge; // contains mapping information
+   //! local grid (contains halo data)
+   struct grid * grid;
+   //! contains mapping information for corners
+   struct global_mapping corner;
+   //! contains mapping information for cells
+   struct global_mapping cell;
+   //! contains mapping information for edges
+   struct global_mapping edge;
 };
 
+/**
+ * contains information for updating halo defined for the local grid
+ */
 struct halo_exchange_data {
 
-   struct data_exchange corners, cells, edges;
+   //! information on how to update the halos for the corners
+   struct data_exchange corners;
+   //! information on how to update the halos for the cells
+   struct data_exchange cells;
+   //! information on how to update the halos for the edges
+   struct data_exchange edges;
 };
 
+/**
+ * contains information on the part of the global data %domain that is processes by the
+ * local process
+ */
 struct domain {
 
+   //! name of the global %domain (all processes that are part of the same global %domain have to provide the same name)
    char * name;
 
+   //! communicator containing all processes that have a part of the global %domain
    struct communicator * comm;
 
+   //! array with pointers to the %subdomains(blocks) of the local data of the global %domain
    struct subdomain ** subdomains;
+   //! number of %subdomains
    unsigned num_subdomains;
 
+   //! information on how to update halo data
    struct halo_exchange_data halo_exchange;
 };
 
+/**
+ * initiates a subdomain making no assumtion on the underlying grid data
+ * @param[out] subdomain %subdomain to be initialised
+ * @param[in] grid pointer to valid %grid structure
+ * @param[in] comm communicator containing all processes that are part of the same global %domain
+ * @param[in] global_corner_ids global ids for all corners in %grid
+ * @param[in] corner_is_on_rank contains a the rank of the process in comm on which the respective point can be found on (local points have a rank == -1)
+ * @param[in] global_cell_ids global ids for all cells in %grid
+ * @param[in] cell_is_on_rank contains a the rank of the process in comm on which the respective point can be found on (local points have a rank == -1)
+ * @param[in] global_edge_ids global ids for all edges in %grid
+ * @param[in] edge_is_on_rank contains a the rank of the process in comm on which the respective point can be found on (local points have a rank == -1)
+ *
+ * \remark the position of each point in the global_*_ids and *_is_on_rank array matches its respective local id
+ * \remark if not needed that user can provide NULL for global_*_ids and its matching *_is_on_rank array
+ * \remark the routine makes no copy of the arrays associated with the global_*_ids and *_is_on_rank arrays, pointers to global_*_ids are stored interally for later use
+ */
 void init_subdomain_unstruct(struct subdomain * subdomain,
                              struct grid * grid,
                              struct communicator comm,
-                             int * global_corner_ids,      // global ids of all corners
-                             unsigned * corner_is_on_rank, // non-halo points are marked by -1
-                             int * global_cell_ids,        // global ids of all cells
-                             unsigned * cell_is_on_rank,   // non-halo points are marked by -1
-                             int * global_edge_ids,        // global ids of all edges
-                             unsigned * edge_is_on_rank);  // non-halo points are marked by -1
+                             int * global_corner_ids,
+                             unsigned * corner_is_on_rank,
+                             int * global_cell_ids,
+                             unsigned * cell_is_on_rank,
+                             int * global_edge_ids,
+                             unsigned * edge_is_on_rank);
 
 //void init_subdomain_reg2d(struct subdomain * subdomain,
 //                          struct grid * grid;
 //                          unsigned global_offsets[2]);
 
-void init_domain(struct domain * somain, struct communicator * comm,
+/**
+ * initiates a domain (a call to enddef_domain is required to finialise the setting up of the %domain)
+ * @param[out] domain %domain to be initialised
+ * @param[in] comm communicator containing all processes that are part of the same global %domain (the other processes must provide the same communicator)
+ * @param[in] subdomains array containg pointers to all subdomains that the %domain is comprised of
+ * @param[in] num_subdomains number of subdomains
+ * @param[in] domain_name name of the global %domain (all other processes being part of the same %domain need to provide the same name)
+ * @see enddef_domain
+ */
+void init_domain(struct domain * domain, struct communicator * comm,
                  struct subdomain ** subdomains, unsigned num_subdomains,
-                 char * domain_name); // initialises a domain
-                                      // every process in comm must have a part of
-                                      // this domain
-                                      // all processes initialising this domain
-                                      // must provide the same communicator
+                 char * domain_name);
 
-unsigned get_num_subdomains(struct domain * domain); // returns the number of
-                                                     // subdomains in the given
-                                                     // domain
+/**
+ * gets the number of subdomains
+ * @param[in] domain
+ * @return number of subdomains in %domain
+ */
+unsigned get_num_subdomains(struct domain * domain);
 
+/**
+ * gets the range of the global ids of a domain
+ * @param[in] domain
+ * @param[out] ranges lower and upper bound of global ids for all subdomains
+ * @param[in] data_location indicates whether the user wants the global id ranges of the corners, cells, or edges
+ *
+ * \remark the user must ensure that the array associated with ranges has at least a size of 2*num_subdomains
+ */
 void get_global_id_ranges(struct domain * domain, int * ranges,
                           enum location data_location);
-                          // returns the min and max of the global ids for each
-                          // subdomain in the given domain
-                          // the array associated with ranges needs to be at
-                          // least a size of 2*num_subdomains
 
+/**
+ * gets the number of points of a subdomain
+ * @param[in] domain
+ * @param[in] subdomain_idx index of the respective %subdomain
+ * @param[in] data_location indicates whether the user wants the number of corners, cells, or edges
+ * @return number of points
+ */
 unsigned get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
                                  enum location data_location);
-                                 // returns the number of points for a given
-                                 // subdomain
 
+/**
+ * gets a array containing all global ids of a subdomain
+ * @param[in] domain
+ * @param[in] subdomain_idx index of the respective %subdomain
+ * @param[in] data_location indicates whether the user wants the global ids of the corners, cells, or edges
+ * @return array containing global ids
+ */
 int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
                            enum location data_location);
-                           // returns the global ids of a given subdomain
 
+/**
+ * searches for points in a subdomains that have global ids matching a given index range
+ * @param[in] domain
+ * @param[in] subdomain_idx index of the respective %subdomain
+ * @param[in] data_location indicates whether the user want the points of the corners, cell, or edges
+ * @param[in] index_range array containing the global id range (index_rank[0] <= global_id <= index_range[1])
+ * @param[in,out] buffer matching global ids are written to this buffer (if required the buffer is reallocated)
+ * @param[in] buffer_offset number of elements already in the buffer (this data is not overwritten by this routine)
+ * @param[out] data_size number of elements added to the buffer by this routine
+ * @param[in,out] buffer_size size of buffer (this is adjusted in case this routine reallocats buffer)
+ * @param[in] include_remote_points indicates whether this routine is supposed to take halo points into account
+ *
+ * \remark *buffer == NULL and *buffer_size = 0 are valid values
+ */
 void get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
                              enum location data_location, int * index_range,
                              int ** buffer, unsigned buffer_offset,
                              unsigned * data_size, unsigned * buffer_size,
                              unsigned include_remote_points);
-                             // searches for points in the given subdomain that
-                             // a global ids, which is within the given index range
-                             // (index_rank[0] <= global_id <= index_range[1])
-                             // the matching global ids are written to buffer
-                             // with the provided offset
-                             // the size of buffer is automatically adjusted if
-                             // needed
 
+/**
+ * matches a set of given global ids with the ones available in a subdomains
+ * @param[in] domain
+ * @param[in] subdomain_idx index of the respective %subdomain
+ * @param[in] data_location indicates whether the user wants the points of the corners, cells, or edges
+ * @param[in] global_ids array of global ids this routine is supposed to search for in the subdomain
+ * @param[in] num_global_ids number of global ids in global_ids
+ * @param[out] matching_ids global ids of the local domain that match an id in global_ids
+ * @param[out] matching_ids_idx indices in global_ids of the matching global ids
+ * @param[out] num_matching_ids number of matching global ids found in the %subdomain
+ * @param[out] local_ids local ids of the matching points
+ * @param[in] include_remote_points indicates whether this routine is supposed to take halo points into account
+ *
+ * \remark the user needs to provide the arrays for matching_ids, matching_ids_idx, and local_ids (these need to be big enough)
+ * \remark the user can provide NULL for matching_ids, matching_ids_idx, and local_ids, in the case the respective information is not returned
+ */
 void match_global_ids(struct domain * domain, unsigned subdomain_idx,
                       enum location data_location, int const * global_ids,
                       unsigned num_global_ids, int * matching_ids,
                       unsigned * matching_ids_idx, unsigned * num_matching_ids,
                       unsigned * local_ids, unsigned include_remote_points);
-                     // matches global ids of the provided subdomain with the
-                     // given array of global ids ("global_ids")
-                     // returns the local ids of the matching points
-                     // ("local_ids"), the matching global indices
-                     // ("matching_ids"), and the position of the matching ids
-                     // in the global_ids array ("matching_ids_idx")
 
-void enddef_domain(struct domain * domain); // blocks until all initialisation
-                                            // processes initiated by
-                                            // init_domain are completed
+/**
+ * finalises the setting up of a domain
+ * (this routine blocks until the communication with processes having neighbour subdomains is finished)
+ * @param[in] domain
+ * @see init_domain
+ */
+void enddef_domain(struct domain * domain);
 
+/**
+ * gets the number of halo points of a subdomain for a given rank
+ * @param[in] subdomain
+ * @param[in] data_location indicates whether the user wants the halo points of the corners, cell, or edges
+ * @param[in] rank the rank of a process in the domain communicator
+ * @return number of halo points that are located on the process with the given rank
+ * @see get_halo_points
+ */
 unsigned get_num_halo_points(struct subdomain subdomain, enum location data_location,
-                             unsigned rank); // returns the number of halo
-                                             // points for the given subdomain
-                                             // and given rank
+                             unsigned rank);
 
+/**
+ * gets the halo points of a subdomain for a given rank
+ * @param[in] subdomain
+ * @param[in] data_location indicates whether the user wants the halo points of the corners, cell, or edges
+ * @param[out] global_ids array containing the global ids of points the are located on the proces with the given rank
+ * @param[out] local_ids array containing the local ids of points the are located on the proces with the given rank
+ * @param[in] rank the rank of a process in the domain communicator
+ * @see get_num_halo_points
+ *
+ * \remark the user is responsible for providing arrays that are big enough for global_ids and local_ids
+ * \remark the user can provide NULL for global_ids and local_ids, in that case the respective information is not returned
+ */
 void get_halo_points(struct subdomain subdomain, enum location data_location,
                      int * global_ids, unsigned * local_ids, unsigned rank);
-                                             // returns the local and global
-                                             // ids of all halo points of the
-                                             // given subdomain for the given
-                                             // rank
 
+/**
+ * performs a synchronous halo update operation \n
+ * "data" contains pointers to the data arrays of each %subdomain(block) associated with
+ * the given domain \n
+ * halo data for other processes is read and halo data from other processes is written
+ * from/to the respective positions in the arrays pointed to by "data"
+ * @param[in] domain
+ * @param[in,out] data array of pointers to arrays containing the point data for each %subdomain
+ * @param[in] data_location indicates whether the user provided the data of the corners, cell, or edges
+ * @see update_halo_data_async
+ */
 void update_halo_data(struct domain domain, double ** data,
-                      enum location data_location); // performs a synchronous halo update
-                                                    // operation
-                                                    // "data" contains pointers to the
-                                                    // data arrays of each block
-                                                    // associated with the given domain
-                                                    // halo data for other processes is
-                                                    // read and halo data from other
-                                                    // processes is written from/to
-                                                    // the respective positions in the
-                                                    // arrays pointed to by "data"
+                      enum location data_location);
 
+/**
+ * performs a asynchronous halo update operation (the routine does not wait for the completion of the halo update) \n
+ * "data" contains pointers to the data arrays of each %subdomain(block) associated with
+ * the given domain \n
+ * halo data for other processes is read and halo data from other processes is written
+ * from/to the respective positions in the arrays pointed to by "data"
+ * @param[in] domain
+ * @param[in,out] data array of pointers to arrays containing the point data for each %subdomain
+ * @param[in] data_location indicates whether the user provided the data of the corners, cell, or edges
+ * @see update_halo_data_sync
+ *
+ * \remark a call to update_halo_data_sync finishes the update operation, until then the memory associated to data should not be accessed
+ */
 void update_halo_data_async(struct domain domain, double ** data,
-                            enum location data_location); // initiates a halo update but
-                                                          // returns instantly
-                                                          // the memory associated with data
-                                                          // is no be accessed until
-                                                          // update_halo_data_sync is called
-void update_halo_data_sync(struct domain domain, enum location data_location);
-                                                          // blocks until a previously
-                                                          // initiated asynchronous halo
-                                                          // update operation with the same
-                                                          // data location is completed
+                            enum location data_location);
 
+/**
+ * blocks until a previously initiated asynchronous halo update operation with the same
+ * data location is completed
+ * @param[in] domain
+ * @param[in] data_location indicates whether a halo update for corners, cells, or edges is supposed to be completed
+ */
+void update_halo_data_sync(struct domain domain, enum location data_location);
+
+/**
+ * gets the extents of a subdomain
+ * @param[in] domain
+ * @param[out] extents extents of all subdomains (the user should provide an array big enough for all subdomains)
+ */
 void get_subdomain_extents(struct domain domain,
                            struct bounding_circle * extents);
 
+/**
+ * gets all cells of a domain that have an overlap with the given extent
+ * @param[in] domain
+ * @param[in] extent extent agains which the cells of the domain are being tested
+ * @param[in,out] matching_cells array containing the matching cells (if required the array will be reallocated)
+ * @param[in,out] curr_matching_cells_array_size size of matching_cells array (if the matching_cells array is reallocated the size will be updated as well)
+ * @param[in,out] global_ids global ids of the cells being found (if required the array will be reallocated)
+ * @param[in,out] curr_global_ids_array_size size of global_ids array (if the global_ids array is reallocated the size will be updated as well)
+ * @param[out] num_matching_cells number of found cells
+ *
+ * \remark *matching_cells == NULL and *curr_matching_cells_array_size == 0 are valid inputs
+ * \remark *global_ids == NULL and *curr_global_ids_array_size are valid inputs
+ */
 void get_matching_domain_cells(struct domain domain,
                                struct bounding_circle extent,
                                struct grid_cell ** matching_cells,
@@ -161,6 +297,10 @@ void get_matching_domain_cells(struct domain domain,
                                unsigned * curr_global_ids_array_size,
                                unsigned * num_matching_cells);
 
+/**
+ * frees memory associated the a %domain
+ * @param[in] domain
+ */
 void free_domain(struct domain * domain);
 
 #endif // DOMAIN_H
