@@ -5,70 +5,172 @@
 
 struct line {
    struct {
-      double x, y;
+      double x;
+      double y;
    } p1, p2;
 };
 
+/**
+ * defines a spherical cap, which is used as a convex hull to describe the extents of subdomain
+ */
 struct bounding_circle {
 
-   double base_point[2]; // lon, lat in rad
-   double base_vector[3]; // unite vector
+   //! the middle point of the spherical cap in spherical coordinates (in rad)
+   double base_point[2];
+   //! the middle point of the spherical cap in cartesian coordinates (is a unit vector)
+   double base_vector[3];
+   //! angle beteen the highest point an the boundary of the spherical cap
    double inc_angle; // height >= pi -> everything
 };
 
+/**
+ * checks whether two cells overlap
+ * @param[in] n_corners_src number of corners of the source cell
+ * @param[in] src boundary edges of the source cell
+ * @param[in] n_corners_tgt number of corners of the target cell
+ * @param[in] tgt boundary edges of the source cell
+ * @return 0 if the src and tgt cell do not overlap
+ * @see new_check_overlap_cells
+ */
 int check_overlap (int n_corners_src, struct line * const src, 
                    int n_corners_tgt, struct line * const tgt);
 
+/**
+ * checks whether two cells overlap
+ * @param[in] cell_a
+ * @param[in] cell_b
+ * @return 0 if both cells do not overlap
+ * @see new_check_overlap_cells
+ */
 int check_overlap_cells (struct grid_cell const cell_a, 
                          struct grid_cell const cell_b);
+
+/**
+ * checks whether two cells overlap \n
+ * in contrast to \ref check_overlap and \ref check_overlap_cells this routine uses a different algorithm that differentiates between different edge types (circle of longitue, circle of latitude, and great circle) \n
+ * in addition it is less susceptible to problems in the pole regions
+ * @param[in] cell_a
+ * @param[in] cell_b
+ * @return 0 if both cells do not overlap
+ * @see check_overlap
+ * @see check_overlap_cells
+ */
 int new_check_overlap_cells (struct grid_cell const cell_a, 
                              struct grid_cell const cell_b);
+
+/**
+ * checks whether a given point is within a given cell \n
+ * uses same algorithms as check_overlap and check_overlap_cells
+ * @param[in] point
+ * @param[in] cell
+ * @return 0 if the point is not in the cell
+ */
 int point_in_cell (struct point point, struct grid_cell cell);
 
+/**
+ * computes the angle between two longitue coordinates (in rad) \n
+ * takes into account that longitue have a periode of 2 pi
+ * @param[in] a_lon
+ * @param[in] b_lon
+ * @return angle between both coordinates (in rad)
+ */
 double get_angle_rad(double a_lon, double b_lon);
+
+/**
+ * computes the angle between two longitue coordinates (in deg) \n
+ * takes into account that longitue have a periode of 360 degree
+ * @param[in] a_lon
+ * @param[in] b_lon
+ * @return angle between both coordinates (in deg)
+ */
 double get_angle_deg(double a_lon, double b_lon);
 
+/**
+ * searches for overlapping cells between grids \n
+ * the user needs to provide a dependency list containing an initial search result that is used as a starting point, which is then refined
+ * @param[in] src_grid source %grid
+ * @param[in] tgt_grid target %grid
+ * @param[in] initial_src_to_tgt_dep dependency list containing for each source cell a list of target cell that might overlap
+ * @param[out] src_to_tgt_dep dependency list containing the result of the search
+ */
 void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_grid,
                              struct const_dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep);
 
-// compute the intersection points of two great circles
-// if p and q are != NULL they contain the intersection points
-// the return value is : 0 if the intersection points are neither on edge a or b
-//                      -1 if the great circles are identically
-//                         (p, q will not be set in this case)
-//                       1st bit will be set if p is on edge a
-//                       2nd bit will be set if q is on edge a
-//                       3rd bit will be set if p is on edge b
-//                       4th bit will be set if q is on edge b
-// based on http://www.geoclub.de/viewtopic.php?f=54&t=29689
+/**
+ * computes the intersection points of two great circles \n
+ * based on http://www.geoclub.de/viewtopic.php?f=54&t=29689
+ * @param[in] edge_a edge defining a great circle
+ * @param[in] edge_b edge defining a great circle
+ * @param[out] p intersection point
+ * @param[out] q intersection point
+ * @return  0 if the intersection points are neither on edge a or b \n
+ *         -1 if the great circles are identically (p, q will not be set in this case) \n
+ *          1st bit will be set if p is on edge a \n
+ *          2nd bit will be set if q is on edge a \n
+ *          3rd bit will be set if p is on edge b \n
+ *          4th bit will be set if q is on edge b
+ *
+ * \remark the user can provide NULL for p and/or q in that case the intersection points will not be returned
+ */
 int gcxgc (struct edge edge_a, struct edge edge_b,
            struct point * p, struct point * q);
 
-// compute the intersection points of a great circles (defined by edge a)
-// and a circle of latitude (defined by edge b)
-// if p and q are != NULL they contain the intersection points
-// the return value is : 0 if the intersection points are neither on edge a or b
-//                      -1 if the two circles do not intersect
-//                       1st bit will be set if p is on edge a
-//                       2nd bit will be set if q is on edge a
-//                       3rd bit will be set if p is on edge b
-//                       4th bit will be set if q is on edge b
-// based on http://www.rainerstumpe.de/HTML/kurse3.html
-// and http://www.naviuser.at/forum/showpost.php?p=2107&postcount=1
+/**
+ * compute the intersection points of a great circles
+ * and a circle of latitude \n
+ * based on http://www.rainerstumpe.de/HTML/kurse3.html
+ * and http://www.naviuser.at/forum/showpost.php?p=2107&postcount=1
+ * @param[in] edge_a edge defining a greate circle
+ * @param[in] edge_b edge defining a circle of latitude
+ * @param[out] p intersection point
+ * @param[out] q intersection point
+ * @return  0 if the intersection points are neither on edge a or b \n
+ *         -1 if the two circles do not intersect \n
+ *          1st bit will be set if p is on edge a \n
+ *          2nd bit will be set if q is on edge a \n
+ *          3rd bit will be set if p is on edge b \n
+ *          4th bit will be set if q is on edge b
+ *
+ * \remark the user can provide NULL for p and/or q in that case the intersection points will not be returned
+ */
 int gcxlatc (struct edge edge_a, struct edge edge_b,
              struct point * p, struct point * q);
 
-
+/**
+ * gets a bounding circle for a grid
+ * @param[in] grid
+ * @param[out] bnd_circle bounding circle of the grid
+ */
 void get_grid_bounding_circle(struct grid grid,
                               struct bounding_circle * bnd_circle);
 
+/**
+ * gets all cells of a grid that have an overlap with the area defined by the given bounding circle
+ * @param[in] grid
+ * @param[in] extent bounding circle defining an area agains which all cells of the grid are going to checked
+ * @param[in,out] matching_cells array containing the matching cells (if required the array will be reallocated)
+ * @param[in,out] curr_matching_cells_array_size size of matching_cells array (if the matching_cells array is reallocated the size will be updated as well)
+ * @param[in,out] local_ids local ids of the matching cells (if required the array will be reallocated)
+ * @param[in,out] curr_local_ids_array_size size of matching_cells array (if the local_ids array is reallocated the size will be updated as well)
+ * @param[out] num_matching_cells number of matching cells
+ * @param[in] offset number of cells/local ids already in the matching_cells and local_ids array (these will not be overwritten)
+ *
+ * \remark *matching_cells == NULL and *curr_matching_cells_array_size == 0 are valid input values
+ * \remark *local_ids == NULL and *curr_local_ids_array_size == 0 are valid input values
+ */
 void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
                              struct grid_cell ** matching_cells,
                              unsigned * curr_matching_cells_array_size,
                              unsigned ** local_ids, unsigned * curr_local_ids_array_size,
                              unsigned * num_matching_cells, unsigned offset);
 
+/**
+ * checks whether two extents overlap
+ * @param[in] extent_a bounding circle
+ * @param[in] extent_b bounding circle
+ * @return 0 if the bounding circles do not overlap
+ */
 unsigned extents_overlap(struct bounding_circle * extent_a,
                          struct bounding_circle * extent_b);
 #endif // GEOMETRY_H
