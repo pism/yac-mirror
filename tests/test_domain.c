@@ -748,27 +748,73 @@ int main (void) {
          init_domain(&domain, &comm, subdomains, 2, "dummy");
          enddef_domain(&domain);
 
-         int global_cell_ids[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
-         double * dble_buf;
-         int * int_buf;
-         unsigned dble_buf_size, int_buf_size;
+         { // pack whole domain
+            int global_cell_ids[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
+            double * dble_buf;
+            int * int_buf;
+            unsigned dble_buf_size, int_buf_size;
 
-         pack_domain(&domain, global_cell_ids, 12, &dble_buf, &dble_buf_size,
-                     &int_buf, &int_buf_size);
+            pack_domain(&domain, global_cell_ids, 12, &dble_buf, &dble_buf_size,
+                        &int_buf, &int_buf_size);
+
+            unsigned dble_data_size, int_data_size;
+
+            struct domain unpacked_domain;
+
+            unpack_domain(&unpacked_domain, &comm, "dummy", dble_buf, &dble_data_size,
+                          int_buf, &int_data_size);
+
+            free(dble_buf);
+            free(int_buf);
+
+            free_domain(&unpacked_domain);
+         }
+
+         { // pack only a part of the domain, which is associated to one subdomain
+            int global_cell_ids[4] = {0,1,4,5};
+            double * dble_buf;
+            int * int_buf;
+            unsigned dble_buf_size, int_buf_size;
+
+            pack_domain(&domain, global_cell_ids, 4, &dble_buf, &dble_buf_size,
+                        &int_buf, &int_buf_size);
+
+            unsigned dble_data_size, int_data_size;
+
+            struct domain unpacked_domain;
+
+            unpack_domain(&unpacked_domain, &comm, "dummy", dble_buf, &dble_data_size,
+                          int_buf, &int_data_size);
+
+            free(dble_buf);
+            free(int_buf);
+
+            free_domain(&unpacked_domain);
+         }
+
+         { // pack only a part of the domain, which is associated to both subdomains
+            int global_cell_ids[4] = {1,2,5,6};
+            double * dble_buf;
+            int * int_buf;
+            unsigned dble_buf_size, int_buf_size;
+
+            pack_domain(&domain, global_cell_ids, 4, &dble_buf, &dble_buf_size,
+                        &int_buf, &int_buf_size);
+
+            unsigned dble_data_size, int_data_size;
+
+            struct domain unpacked_domain;
+
+            unpack_domain(&unpacked_domain, &comm, "dummy", dble_buf, &dble_data_size,
+                          int_buf, &int_data_size);
+
+            free(dble_buf);
+            free(int_buf);
+
+            free_domain(&unpacked_domain);
+         }
 
          free_domain(&domain);
-
-         unsigned dble_data_size, int_data_size;
-
-         struct domain unpacked_domain;
-
-         unpack_domain(&unpacked_domain, &comm, "dummy", dble_buf, &dble_data_size,
-                       int_buf, &int_data_size);
-
-         free(dble_buf);
-         free(int_buf);
-
-         free_domain(&unpacked_domain);
       }
 
       free_communicator(&comm);

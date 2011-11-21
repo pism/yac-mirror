@@ -648,7 +648,7 @@ void pack_domain(struct domain * domain, int * global_cell_ids,
    check_array_size_int(int_buf, int_buf_size, 1);
    int_buf_offset = 1;
 
-   (*int_buf)[0] = (int)(domain->num_subdomains);
+   (*int_buf)[0] = 0;
 
    for (i = 0; i < domain->num_subdomains; ++i) {
 
@@ -656,13 +656,18 @@ void pack_domain(struct domain * domain, int * global_cell_ids,
       match_global_ids(domain, i, CELL, global_cell_ids, num_global_cell_ids,
                        NULL, NULL, &num_matching_cells, local_cell_ids, 0);
 
-      // pack the reqested data into the buffers
-      pack_subdomain(domain->subdomains[i], local_cell_ids, num_matching_cells,
-                     dble_buf, dble_buf_offset, &dble_buf_data_size, dble_buf_size,
-                     int_buf, int_buf_offset, &int_buf_data_size, int_buf_size);
+      if (num_matching_cells > 0) {
 
-      dble_buf_offset += dble_buf_data_size;
-      int_buf_offset += int_buf_data_size;
+         // pack the reqested data into the buffers
+         pack_subdomain(domain->subdomains[i], local_cell_ids, num_matching_cells,
+                        dble_buf, dble_buf_offset, &dble_buf_data_size, dble_buf_size,
+                        int_buf, int_buf_offset, &int_buf_data_size, int_buf_size);
+
+         (*int_buf)[0]++;
+
+         dble_buf_offset += dble_buf_data_size;
+         int_buf_offset += int_buf_data_size;
+      }
    }
 
    free(local_cell_ids);
