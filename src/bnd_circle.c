@@ -251,13 +251,17 @@ void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
 
          if (dist - tol <= extent.inc_angle) {
 
-            check_array_size_cell(matching_cells, curr_matching_cells_array_size,
-                                  *num_matching_cells + offset + 1);
-            check_array_size_uint(local_ids, curr_local_ids_array_size,
-                                  *num_matching_cells + offset + 1);
+            if (matching_cells != NULL) {
+               check_array_size_cell(matching_cells, curr_matching_cells_array_size,
+                                     *num_matching_cells + offset + 1);
+               (*matching_cells)[offset + *num_matching_cells] = cell;
+            }
 
-            (*matching_cells)[offset + *num_matching_cells] = cell;
-            (*local_ids)[offset + *num_matching_cells] = i;
+            if (local_ids != NULL) {
+               check_array_size_uint(local_ids, curr_local_ids_array_size,
+                                     *num_matching_cells + offset + 1);
+               (*local_ids)[offset + *num_matching_cells] = i;
+            }
 
             ++*num_matching_cells;
 

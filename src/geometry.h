@@ -158,6 +158,7 @@ void get_grid_bounding_circle(struct grid grid,
  *
  * \remark *matching_cells == NULL and *curr_matching_cells_array_size == 0 are valid input values
  * \remark *local_ids == NULL and *curr_local_ids_array_size == 0 are valid input values
+ * \remark if matching_cells == NULL or local_ids == NULL the respective data is not returned by this routine
  */
 void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
                              struct grid_cell ** matching_cells,
