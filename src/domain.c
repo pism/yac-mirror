@@ -67,6 +67,23 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
                     num_halo_points_per_rank, rank_to_point_dependency);
 }
 
+void init_subdomain_unstruct_data(struct subdomain * subdomain,
+                                  struct grid * grid,
+                                  int * global_corner_ids,
+                                  int * global_cell_ids,
+                                  int * global_edge_ids) {
+
+   subdomain->grid = grid;
+   subdomain->corner.global_ids = global_corner_ids;
+   subdomain->cell.global_ids   = global_cell_ids;
+   subdomain->edge.global_ids   = global_edge_ids;
+   subdomain->global_ids_by_user = 1;
+   subdomain->grid_by_user = 1;
+   init_dep_list(&(subdomain->corner.halo_points));
+   init_dep_list(&(subdomain->cell.halo_points));
+   init_dep_list(&(subdomain->edge.halo_points));
+}
+
 void init_subdomain_unstruct(struct subdomain * subdomain,
                              struct grid * grid,
                              struct communicator comm,
@@ -77,12 +94,8 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
                              int * global_edge_ids,
                              unsigned * edge_is_on_rank) {
 
-   subdomain->grid = grid;
-   subdomain->corner.global_ids = global_corner_ids;
-   subdomain->cell.global_ids   = global_cell_ids;
-   subdomain->edge.global_ids   = global_edge_ids;
-   subdomain->global_ids_by_user = 1;
-   subdomain->grid_by_user = 1;
+   init_subdomain_unstruct_data(subdomain, grid, global_corner_ids, global_cell_ids,
+                                global_edge_ids);
 
    // if the global ids of the corners are provied
    if (global_corner_ids != NULL && corner_is_on_rank != NULL) {
@@ -184,8 +197,12 @@ void init_domain_data(struct domain * domain, struct communicator * comm,
    domain->subdomains = malloc(num_local_subdomains * sizeof(domain->subdomains[0]));
    memcpy(domain->subdomains, subdomains, num_local_subdomains * sizeof(domain->subdomains[0]));
    domain->comm = comm;
-   domain->name = malloc ((strlen(domain_name) + 1) * sizeof(domain->name[0]));
-   strncpy(domain->name, domain_name, strlen(domain_name) + 1);
+   if (domain_name != NULL) {
+      domain->name = malloc ((strlen(domain_name) + 1) * sizeof(domain->name[0]));
+      strncpy(domain->name, domain_name, strlen(domain_name) + 1);
+   } else {
+      domain->name = NULL;
+   }
    domain->subdomains_by_user = 1;
    domain->halo_exchange_available = 0;
 }
@@ -225,6 +242,17 @@ unsigned get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
       default:
          return -1;
    };
+}
+
+struct grid * get_subdomain_grid(struct domain domain, unsigned subdomain_idx) {
+
+   if (subdomain_idx >= domain.num_subdomains) {
+
+      //TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+
+   return domain.subdomains[subdomain_idx]->grid;
 }
 
 int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
@@ -543,12 +571,10 @@ void get_matching_domain_cells(struct domain domain,
                                unsigned * curr_matching_cells_array_size,
                                int ** global_ids,
                                unsigned * curr_global_ids_array_size,
-                               unsigned * num_matching_cells) {
+                               unsigned * num_matching_cells,
+                               unsigned offset) {
 
    unsigned i, j;
-   unsigned offset;
-
-   offset = 0;
 
    for (i = 0; i < domain.num_subdomains; ++i) {
 
@@ -559,10 +585,12 @@ void get_matching_domain_cells(struct domain domain,
                               curr_global_ids_array_size, &curr_num_matching_cells,
                               offset);
 
-      // translate the local ids returned by get_matching_grid_cells into global ones
-      for (j = 0; j < curr_num_matching_cells; ++j)
-         (*global_ids)[offset+j] =
-            domain.subdomains[i]->cell.global_ids[(*(unsigned**)global_ids)[offset+j]];
+      if (global_ids != NULL) {
+         // translate the local ids returned by get_matching_grid_cells into global ones
+         for (j = 0; j < curr_num_matching_cells; ++j)
+            (*global_ids)[offset+j] =
+               domain.subdomains[i]->cell.global_ids[(*(unsigned**)global_ids)[offset+j]];
+      }
 
       offset += curr_num_matching_cells;
    }
@@ -675,8 +703,8 @@ void pack_domain(struct domain * domain, int * global_cell_ids,
    *dble_buf_size = dble_buf_offset, *int_buf_size = int_buf_offset;
 }
 
-void unpack_subdomain(struct subdomain * subdomain, struct communicator comm,
-                      double * dble_buf, unsigned * dble_buf_data_size, int * int_buf,
+void unpack_subdomain(struct subdomain * subdomain, double * dble_buf,
+                      unsigned * dble_buf_data_size, int * int_buf,
                       unsigned * int_buf_data_size) {
 
    struct grid * grid;
@@ -706,8 +734,8 @@ void unpack_subdomain(struct subdomain * subdomain, struct communicator comm,
       }
    }
 
-   init_subdomain_unstruct(subdomain, grid, comm, global_ids[0], NULL,
-                           global_ids[1], NULL, global_ids[2], NULL);
+   init_subdomain_unstruct_data(subdomain, grid, global_ids[0], global_ids[1],
+                                global_ids[2]);
 
    subdomain->global_ids_by_user = 0;
    subdomain->grid_by_user = 0;
@@ -740,7 +768,7 @@ void unpack_domain(struct domain * domain, struct communicator * comm, char * do
 
       unsigned dble_data_size, int_data_size;
 
-      unpack_subdomain(subdomains[i], *comm, dble_buf + dble_offset, &dble_data_size,
+      unpack_subdomain(subdomains[i], dble_buf + dble_offset, &dble_data_size,
                        int_buf + int_offset, &int_data_size);
 
       dble_offset += dble_data_size;

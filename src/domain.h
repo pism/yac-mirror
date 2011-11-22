@@ -154,6 +154,14 @@ unsigned get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
                                  enum location data_location);
 
 /**
+ * gets the grid data structure of a subdomain
+ * @param[in] domain
+ * @param[in] subdomain_idx index of the respective %subdomain
+ * @return grid of the specified subdomain
+ */
+struct grid * get_subdomain_grid(struct domain domain, unsigned subdomain_idx);
+
+/**
  * gets a array containing all global ids of a subdomain
  * @param[in] domain
  * @param[in] subdomain_idx index of the respective %subdomain
@@ -294,9 +302,11 @@ void get_subdomain_extents(struct domain domain,
  * @param[in,out] global_ids global ids of the cells being found (if required the array will be reallocated)
  * @param[in,out] curr_global_ids_array_size size of global_ids array (if the global_ids array is reallocated the size will be updated as well)
  * @param[out] num_matching_cells number of found cells
+ * @param[in] offset number of elements already in matching_cells and global_ids (these elements will not be overwritten)
  *
  * \remark *matching_cells == NULL and *curr_matching_cells_array_size == 0 are valid inputs
  * \remark *global_ids == NULL and *curr_global_ids_array_size are valid inputs
+ * \remark if matching_cells == NULL or global_ids == NULL the respective data will not be returned by this routine
  */
 void get_matching_domain_cells(struct domain domain,
                                struct bounding_circle extent,
@@ -304,7 +314,8 @@ void get_matching_domain_cells(struct domain domain,
                                unsigned * curr_matching_cells_array_size,
                                int ** global_ids,
                                unsigned * curr_global_ids_array_size,
-                               unsigned * num_matching_cells);
+                               unsigned * num_matching_cells,
+                               unsigned offset);
 
 /**
  * packs a domain into a double and int buffer

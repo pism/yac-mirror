@@ -265,10 +265,9 @@ void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
 
             ++*num_matching_cells;
 
-            init_grid_cell(&cell);
-
             break;
          }
       }
    }
+   free_grid_cell(&cell);
 }

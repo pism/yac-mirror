@@ -100,31 +100,6 @@ int main (void) {
       enddef_global_search(search + 0);
       enddef_global_search(search + 1);
 
-      // test results
-      {
-         if (get_num_matching_cells(search[0], 0) != 0)
-            PUT_ERR("error in get_num_matching_cells\n");
-
-         if (get_num_matching_cells(search[0], 1) != 4)
-            PUT_ERR("error in get_num_matching_cells\n");
-
-         int const * global_cell_ids;
-         int ref_global_cell_ids[] = {0, 1, 2, 3};
-
-         unsigned i;
-
-         global_cell_ids = get_matching_global_cell_ids(search[0], 0);
-
-         if (global_cell_ids != NULL)
-            PUT_ERR("error in get_matching_global_cell_ids\n");
-
-         global_cell_ids = get_matching_global_cell_ids(search[0], 1);
-
-         for (i = 0; i < 4; ++i)
-            if (global_cell_ids[i] != ref_global_cell_ids[i])
-               PUT_ERR("error in get_matching_global_cell_ids\n");
-      }
-
       free_global_search(search + 0);
       free_global_search(search + 1);
 
@@ -228,31 +203,6 @@ int main (void) {
 
       enddef_global_search(search + 0);
       enddef_global_search(search + 1);
-
-      // test results
-      {
-         if (get_num_matching_cells(search[0], 0) != 0)
-            PUT_ERR("error in get_num_matching_cells\n");
-
-         if (get_num_matching_cells(search[0], 1) != 4)
-            PUT_ERR("error in get_num_matching_cells\n");
-
-         int const * global_cell_ids;
-         int ref_global_cell_ids[] = {0, 1, 2, 3};
-
-         unsigned i;
-
-         global_cell_ids = get_matching_global_cell_ids(search[0], 0);
-
-         if (global_cell_ids != NULL)
-            PUT_ERR("error in get_matching_global_cell_ids\n");
-
-         global_cell_ids = get_matching_global_cell_ids(search[0], 1);
-
-         for (i = 0; i < 4; ++i)
-            if (global_cell_ids[i] != ref_global_cell_ids[i])
-               PUT_ERR("error in get_matching_global_cell_ids\n");
-      }
 
       free_global_search(search + 0);
       free_global_search(search + 1);

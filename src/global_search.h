@@ -17,6 +17,8 @@ struct global_search_tags {
 struct global_search {
 
    struct domain * local_domain;
+   struct domain * remote_domains;
+   unsigned * remote_domain_is_initialised;
 
    struct global_search_tags tags;
 
@@ -37,17 +39,8 @@ struct global_search {
    unsigned * other_domain_ranks;
 
    // data of target domains
-   unsigned * search_ids;
-   struct dep_list ** cell_search_results;
-
-   struct grid * src_grids;
-   int ** src_grids_global_ids;
-
-   // data of source domains
-   int ** matching_global_cell_ids; // contains for all ranks in comm an array with
-                                    // the global ids of the cells that have an
-                                    // overlap with cells on the remote process
-   unsigned * num_matching_cells; // contains for each rank the number of matching cells
+   unsigned * search_ids; //!< search id (see \ref search_init) for each local subdomain
+   struct dep_list ** cell_search_results; //!< contains for each local target cell the global ids of overlapping source cells (dimension [remote process rank][local subdomain index]) 
 };
 
 void init_global_search(struct global_search * search,
@@ -74,18 +67,6 @@ struct const_dep_list * get_search_results(struct global_search const search,
                                                 // overlaping cells of the
                                                 // remote grid (only available on
                                                 // domains that are targets)
-
-unsigned get_num_matching_cells(struct global_search const search,
-                                unsigned rank); // returns for a given rank the
-                                                // number of local cells that
-                                                // overlap with any cell on the
-                                                // remote domain
-int const * get_matching_global_cell_ids(struct global_search const search,
-                                         unsigned rank);
-                                           // returns for a given rank the
-                                           // global ids of the local cells
-                                           // that overlap with ony cell
-                                           // on the remote domain
 
 struct communicator * get_communicator(struct global_search search);
 
