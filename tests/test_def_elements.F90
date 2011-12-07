@@ -3,8 +3,8 @@
 program test_def_elements
 
   use utest
-  use mo_finterface, only : yac_fdef_comp, yac_fdef_subdomain, &
-                            yac_fdef_elements, YAC_MAX_CHARLEN
+  use finterface_description, only : yac_fdef_comp, yac_fdef_subdomain, &
+                                     yac_fdef_elements, YAC_MAX_CHARLEN
 
   implicit none
 

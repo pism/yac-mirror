@@ -3,8 +3,10 @@
 program test_def_points
 
   use utest
-  use mo_finterface, only : yac_fdef_comp, yac_fdef_subdomain, yac_fdef_elements, &
-                            yac_fdef_points, YAC_MAX_CHARLEN
+  use finterface_description, only : yac_fdef_comp,      &
+                                     yac_fdef_subdomain, &
+                                     yac_fdef_elements,  &
+                                     yac_fdef_points, YAC_MAX_CHARLEN
 
   implicit none
 

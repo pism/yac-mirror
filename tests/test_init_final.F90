@@ -6,8 +6,8 @@ program test_init_finalize
   use mpi
 #endif
   use utest
-  use mo_finterface, only : yac_finit, yac_ffinalize, YAC_MAX_CHARLEN
-
+  use finterface_description, only : yac_finit, &
+                                     yac_ffinalize, YAC_MAX_CHARLEN
   implicit none
 
   character(len=YAC_MAX_CHARLEN) :: comp_name

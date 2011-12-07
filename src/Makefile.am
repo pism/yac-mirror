@@ -31,6 +31,7 @@ libyac_a_SOURCES = 							\
 	fields.h							\
 	find_overlapping_cells.c					\
 	finterface.F90							\
+	finterface_description.F90					\
 	global_search.c							\
 	global_search.h							\
 	grid.c								\
@@ -53,7 +54,6 @@ libyac_a_SOURCES = 							\
 	interpolation.h							\
 	mask.c								\
 	mask.h								\
-	mo_finterface.F90						\
 	new_check_overlap.c						\
 	points.c							\
 	points.h							\
@@ -73,4 +73,4 @@ if ! use_iso_c_fortran
 AM_FCFLAGS += -D__WITHOUT_ISO_C_BINDING
 endif
 
-finterface.$(OBJEXT): mo_finterface.$(OBJEXT)
+finterface.$(OBJEXT): finterface_description.$(OBJEXT)

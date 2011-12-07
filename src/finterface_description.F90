@@ -21,7 +21,7 @@
 !<
 !  ----------------------------------------------------------------------
 
-module mo_finterface
+module finterface_description
 
   !----------------------------------------------------------------------
   !>
@@ -956,5 +956,5 @@ module mo_finterface
 
 #endif
 
-end module mo_finterface
+end module finterface_description
 
