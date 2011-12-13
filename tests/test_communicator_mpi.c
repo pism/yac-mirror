@@ -13,33 +13,19 @@ unsigned num_errors = 0;
 unsigned num_received_messages = 0;
 unsigned num_canceled_messages = 0;
 
-void recv_callback(struct communicator * comm, struct comm_message message,
-                   void * orig_data) {
-
-   if (message.count != 4)
-      PUT_ERR("error in message.count\n")
-
-   if (message.dst_rank != get_comm_rank(*comm))
-      PUT_ERR("error in message.dst_rank\n")
-
-   unsigned * send_data = orig_data;
-   unsigned i;
-
-   for (i = 0; i < 4; ++i)
-      if (((unsigned *)(message.buffer))[i] != send_data[i])
-         PUT_ERR("error in message.buffer\n")
-
-   num_received_messages++;
-}
-
-void recv_callback_cancel(struct communicator * comm, void * orig_data) {
-
-   num_canceled_messages++;
-}
+// callback functions passed to comm_recv_callback
+void recv_callback(struct communicator * comm, struct comm_message message, void * orig_data);
+void recv_callback_cancel(struct communicator * comm, void * orig_data);
 
 int main (void) {
 
-   { // tests with a single process in comm
+   { // tests with a single process in comm (if the program was started with more, then
+     //                                      the global communicator split until each
+     //                                      communicator contains only a single process)
+
+      //---------------
+      // setup
+      //---------------
       struct communicator * comm;
 
       comm = malloc(1 * sizeof(*comm));
@@ -61,12 +47,16 @@ int main (void) {
          comm = temp_comm;
       }
 
-      {
+      //---------------
+      // testing
+      //---------------
+
+      { // test communicator size
          if (get_comm_size(*comm) != 1)
             PUT_ERR("error in get_comm_size\n")
       }
 
-      {
+      { // test generation of unique ids
          unsigned ids[3];
 
          ids[0] = get_unique_comm_tag(*comm, "corner");
@@ -245,11 +235,21 @@ int main (void) {
                PUT_ERR("error in comm_recv recv_data\n")
       }
 
+      //---------------
+      // cleanup
+      //---------------
       free_communicator(comm);
       free(comm);
    }
 
-   { // tests with two rank
+   { // tests with two ranks in comm (if the program was started with more, then
+     //                               the global communicator split until each
+     //                               communicator contains only a two process)
+
+
+      //---------------
+      // setup
+      //---------------
       struct communicator * comm;
 
       comm = malloc(1 * sizeof(*comm));
@@ -271,6 +271,11 @@ int main (void) {
          comm = temp_comm;
       }
 
+      //---------------
+      // testing
+      //---------------
+
+      // test size of communicator
       if (get_comm_size(*comm) > 2 || get_comm_size(*comm) < 1)
          PUT_ERR("error in get_comm_size\n")
 
@@ -352,11 +357,20 @@ int main (void) {
          }
       }
 
+      //---------------
+      // cleanup
+      //---------------
       free_communicator(comm);
       free(comm);
    }
 
-   {
+   { // tests with a single process in comm (if the program was started with more, then
+     //                                      the global communicator split until each
+     //                                      communicator contains only a single process)
+
+      //---------------
+      // setup
+      //---------------
 
       struct communicator * comm;
 
@@ -378,6 +392,10 @@ int main (void) {
 
          comm = temp_comm;
       }
+
+      //---------------
+      // testing
+      //---------------
 
       { // test the cancelation of asynchronous receives
 
@@ -414,7 +432,11 @@ int main (void) {
          num_received_messages = 0;
          num_canceled_messages = 0;
       }
-      
+
+      //---------------
+      // cleanup
+      //---------------
+
       free_communicator(comm);
    }
 
@@ -428,6 +450,31 @@ int main (void) {
 
    return TEST_EXIT_CODE;
 }
+
+void recv_callback(struct communicator * comm, struct comm_message message,
+                   void * orig_data) {
+
+   if (message.count != 4)
+      PUT_ERR("error in message.count\n")
+
+   if (message.dst_rank != get_comm_rank(*comm))
+      PUT_ERR("error in message.dst_rank\n")
+
+   unsigned * send_data = orig_data;
+   unsigned i;
+
+   for (i = 0; i < 4; ++i)
+      if (((unsigned *)(message.buffer))[i] != send_data[i])
+         PUT_ERR("error in message.buffer\n")
+
+   num_received_messages++;
+}
+
+void recv_callback_cancel(struct communicator * comm, void * orig_data) {
+
+   num_canceled_messages++;
+}
+
 #else
 int main() {
 

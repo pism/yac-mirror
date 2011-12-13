@@ -10,29 +10,9 @@ unsigned num_errors = 0;
 unsigned num_received_messages = 0;
 unsigned num_canceled_messages = 0;
 
-void recv_callback(struct communicator * comm, struct comm_message message,
-                   void * orig_data) {
-
-   if (message.count != 4)
-      PUT_ERR("error in message.count\n")
-
-   if (message.dst_rank != get_comm_rank(*comm))
-      PUT_ERR("error in message.dst_rank\n")
-
-   unsigned * send_data = orig_data;
-   unsigned i;
-
-   for (i = 0; i < 4; ++i)
-      if (((unsigned *)(message.buffer))[i] != send_data[i])
-         PUT_ERR("error in message.buffer\n")
-
-   num_received_messages++;
-}
-
-void recv_callback_cancel(struct communicator * comm, void * orig_data) {
-
-   num_canceled_messages++;
-}
+// callback functions passed to comm_recv_callback
+void recv_callback(struct communicator * comm, struct comm_message message, void * orig_data);
+void recv_callback_cancel(struct communicator * comm, void * orig_data);
 
 int main (void) {
 
@@ -41,12 +21,12 @@ int main (void) {
 
       init_local_comm(&comm);
 
-      {
+      { // tests the size of the communicator
          if (get_comm_size(comm) != 1)
             PUT_ERR("error in get_comm_size\n")
       }
 
-      {
+      { // the unique id generation
          unsigned ids[3];
 
          ids[0] = get_unique_comm_tag(comm, "corner");
@@ -57,7 +37,7 @@ int main (void) {
             PUT_ERR("error in get_unique_comm_tag\n")
       }
 
-      { // test sending of data (first send then recv)
+      { // tests sending of data (first send then recv)
 
          unsigned send_data[4] = {0,1,2,3};
 
@@ -234,12 +214,12 @@ int main (void) {
       init_local_comm(&comm_a);
       init_local_comm(&comm_b);
 
-      {
+      { // tests size of communicator
          if ((get_comm_size(comm_a) != 2) || (get_comm_size(comm_b) != 2))
             PUT_ERR("error in get_comm_size\n")
       }
 
-      {
+      { // tests rank returned by the two communicators (one for each virtual process)
          if ((get_comm_rank(comm_a) != 0) || (get_comm_rank(comm_b) != 1))
             PUT_ERR("error in get_comm_rank\n")
       }
@@ -375,8 +355,7 @@ int main (void) {
       free_communicator(&comm_b);
    }
 
-   {
-
+   { // tests with a single local rank
       struct communicator comm;
 
       init_local_comm(&comm);
@@ -423,4 +402,28 @@ int main (void) {
    comm_finalize(LOCAL);
 
    return TEST_EXIT_CODE;
+}
+
+void recv_callback(struct communicator * comm, struct comm_message message,
+                   void * orig_data) {
+
+   if (message.count != 4)
+      PUT_ERR("error in message.count\n")
+
+   if (message.dst_rank != get_comm_rank(*comm))
+      PUT_ERR("error in message.dst_rank\n")
+
+   unsigned * send_data = orig_data;
+   unsigned i;
+
+   for (i = 0; i < 4; ++i)
+      if (((unsigned *)(message.buffer))[i] != send_data[i])
+         PUT_ERR("error in message.buffer\n")
+
+   num_received_messages++;
+}
+
+void recv_callback_cancel(struct communicator * comm, void * orig_data) {
+
+   num_canceled_messages++;
 }

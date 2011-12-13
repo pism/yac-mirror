@@ -3,6 +3,13 @@
 
 #include "communicator.h"
 
+/** \file communicator_local.h
+  * \brief routines for using of local communicators
+  *
+  * Local communicators are manly used for testing and debugging purposes. They allow the
+  * simulation of a parallel application within a serial program.
+ **/
+
 void init_local_comm(struct communicator * comm);
 void init_named_local_comm(struct communicator * comm, char const * name);
    // name local comm is a special communicator, which is necessary because comm splitting

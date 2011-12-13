@@ -12,6 +12,10 @@ int main(void) {
 
    { // direct exchange between two domains, which are each on a single process
 
+      //---------------
+      // setup
+      //---------------
+
       // comm worlds on both processes
       struct communicator comm_p1, comm_p2;
 
@@ -82,8 +86,11 @@ int main(void) {
          enddef_domain(&l_domain_p1);
          enddef_domain(&l_domain_p2);
 
-      // initiate the direct data transfer on P1
+      //---------------
+      // testing
+      //---------------
 
+      // initiate the direct data transfer on P1
       struct data_exchange exchange_p1;
       
       init_direct_data_exchange(&exchange_p1, &l_domain_p1, "domain_p2",
@@ -120,6 +127,10 @@ int main(void) {
          if (send_buffer[i] != recv_buffer[i])
             PUT_ERR("error in exchange_data_get\n")
 
+      //---------------
+      // cleanup
+      //---------------
+
       free_data_exchange(&exchange_p1);
       free_data_exchange(&exchange_p2);
 
@@ -134,6 +145,10 @@ int main(void) {
    }
 
    { // direct exchange between two domains, which are each on a two process
+
+      //---------------
+      // setup
+      //---------------
 
       unsigned i;
 
@@ -211,8 +226,11 @@ int main(void) {
          for (i = 0; i < 4; ++i)
             enddef_domain(&l_domain[i]);
 
-      // initiate the direct data transfer
+      //---------------
+      // testing
+      //---------------
 
+      // initiate the direct data transfer
       struct data_exchange exchange[4];
 
       for (i = 0; i < 4; ++i)
@@ -287,6 +305,10 @@ int main(void) {
                   PUT_ERR("error in exchange_data_get\n")
       }
 
+      //---------------
+      // cleanun
+      //---------------
+
       for (i = 0; i < 4; ++i)
          free_data_exchange(exchange+i);
 
@@ -302,6 +324,10 @@ int main(void) {
 
    { // direct exchange between two domains, which are each on one
      // process and have two blocks each
+
+      //---------------
+      // setup
+      //---------------
 
       unsigned i;
 
@@ -378,8 +404,11 @@ int main(void) {
          for (i = 0; i < 2; ++i)
             enddef_domain(&l_domain[i]);
 
-      // initiate the direct data transfer
+      //---------------
+      // testing
+      //---------------
 
+      // initiate the direct data transfer
       struct data_exchange exchange[2];
 
       for (i = 0; i < 2; ++i)
@@ -448,6 +477,10 @@ int main(void) {
                if (ref_recv_buffer[i][j] != recv_buffer[i][j])
                   PUT_ERR("error in exchange_data_get\n")
       }
+
+      //---------------
+      // cleanup
+      //---------------
 
       for (i = 0; i < 2; ++i)
          free_data_exchange(exchange+i);

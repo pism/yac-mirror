@@ -9,6 +9,10 @@ int main(void) {
 
    { // exchange between 3 processes
 
+      //---------------
+      // setup
+      //---------------
+
       unsigned i, j, k, l;
 
       // comm worlds on all processes
@@ -26,6 +30,15 @@ int main(void) {
          init_data_exchange(exchange+i, comm+i, name, name, NULL, NULL, NULL);
 
       // local data of each process (each process has two domains)
+      // ([process rank][domain idx][points idx])
+      // the global data array (size 9) is distributed among the 3 processes
+      // global data array:         0, 1, 2, 3, 4, 5, 6, 7, 8
+      // subdomain 0 on process 0 has: 0, 1, 2, 3
+      // subdomain 0 on process 1 has:          3, 4, 5, 6
+      // subdomain 0 on process 2 has: 0,                6, 7, 8
+      // subdomain 1 on process 0 has: 0,                6, 7, 8
+      // subdomain 1 on process 1 has:          3, 4, 5, 6
+      // subdomain 1 on process 2 has: 0, 1, 2, 3
       double local_data[3][2][9] = {{{ 0, 1, 2, 3,-1,-1,-1,-1,-1},
                                      { 0,-1,-1,-1,-1,-1, 6, 7, 8}},
                                     {{-1,-1,-1, 3, 4, 5, 6,-1,-1},
@@ -34,21 +47,45 @@ int main(void) {
                                      { 0, 1, 2, 3,-1,-1,-1,-1,-1}}};
 
       // exchange data
+      // the exchange data defined here tries to exchange data between subdomains 0 of
+      // each process and between subdomains 1 of each process so that each subdomain has
+      // the full data after the exchange
       unsigned num_subdomains;
 
       num_subdomains = 2;
 
       unsigned buffer_position[5] = {0,1,2,3,4};
 
-      unsigned num_recv_points_per_ranck_per_subdomain[3][3][2] = {{{0,0},{3,2},{2,3}},
+      // [local rank][remote rank][subdomain idx]
+      // e.g. process 0 sends to 0: nothing
+      //                sends to 1: 3 points from subdomain 0 and 2 points from subdomain 1
+      //                sends to 2: 2 points from subdomain 0 and 3 points from subdomain 1
+      unsigned num_send_points_per_rank_per_subdomain[3][3][2] = {{{0,0},{3,2},{2,3}},
                                                                   {{2,3},{0,0},{3,2}},
                                                                   {{3,2},{2,3},{0,0}}};
+      // [local rank][remote rank][point idx]
+      // e.g. process 0 sends to 0: nothing
+      //                sends to 1: from subdomain 0 points at position 0,1,2 and
+      //                            from subdomain 1 points at position 7,8
+      //                sends to 2: from subdomain 0 points at position 1,2 and
+      //                            from subdomain 1 points at position 6,7,8
       unsigned send_indices[3][3][5] = {{{0,0,0,0,0},{0,1,2,7,8},{1,2,6,7,8}},
                                         {{4,5,3,4,5},{0,0,0,0,0},{3,4,5,4,5}},
                                         {{6,7,8,1,2},{7,8,0,1,2},{0,0,0,0,0}}};
-      unsigned num_send_points_per_rank_per_subdomain[3][3][2] = {{{0,0},{2,3},{3,2}},
+
+      // [local rank][remote rank][subdomain idx]
+      // e.g. process 0 receives from 0: nothing
+      //                receives from 1: 2 points for subdomain 0 and 3 points for subdomain 1
+      //                receives from 2: 3 points for subdomain 0 and 2 points for subdomain 1
+      unsigned num_recv_points_per_rank_per_subdomain[3][3][2] = {{{0,0},{2,3},{3,2}},
                                                                   {{3,2},{0,0},{2,3}},
                                                                   {{2,3},{3,2},{0,0}}};
+      // [local rank][remote rank][points idx]
+      // e.g. process 0 receives from 0: nothing
+      //                receives from 1: for subdomain 0 points at position 5,4 and
+      //                                 for subdomain 1 points at position 3,4,5
+      //                receives from 2: for subdomain 0 points at position 6,7 and
+      //                                 for subdomain 1 points at position 1,2
       unsigned recv_indices[3][3][5] = {{{0,0,0,0,0},{4,5,3,4,5},{6,7,8,1,2}},
                                         {{0,1,2,7,8},{0,0,0,0,0},{7,8,0,1,2}},
                                         {{1,2,6,7,8},{3,4,5,4,5},{0,0,0,0,0}}};
@@ -61,15 +98,19 @@ int main(void) {
             if (i == j) continue;
 
             set_dependencies(&(exchange[i].data[j].send_points_per_subdomain), num_subdomains,
-                             num_recv_points_per_ranck_per_subdomain[i][j], send_indices[i][j]);
+                             num_send_points_per_rank_per_subdomain[i][j], send_indices[i][j]);
             exchange[i].data[j].send_buffer_position = buffer_position;
             set_dependencies(&(exchange[i].data[j].recv_points_per_subdomain), num_subdomains,
-                             num_send_points_per_rank_per_subdomain[i][j], recv_indices[i][j]);
+                             num_recv_points_per_rank_per_subdomain[i][j], recv_indices[i][j]);
             exchange[i].data[j].recv_buffer_position = buffer_position;
          }
       }
 
-      { // test normal exchange
+      //---------------
+      // testing
+      //---------------
+
+      { // test normal exchange ("-1" are dummy values that should be overwritten by the exchange)
          double recv_data[3][2][9] = {{{ 0, 1, 2, 3,-1,-1,-1,-1,-1},
                                        { 0,-1,-1,-1,-1,-1, 6, 7, 8}},
                                       {{-1,-1,-1, 3, 4, 5, 6,-1,-1},
@@ -99,7 +140,7 @@ int main(void) {
                      PUT_ERR("error in data exchange\n");
       }
 
-      { // test bundled data exchange ( 2 fileds per bundle)
+      { // test bundled data exchange (2 fileds per bundle) ("-1" are dummy values)
          double send_data[3][2][2][9] = {{{{ 0, 1, 2, 3,-1,-1,-1,-1,-1},
                                            { 0,-1,-1,-1,-1,-1, 6, 7, 8}},
                                           {{10,11,12,13,-1,-1,-1,-1,-1},
@@ -160,6 +201,10 @@ int main(void) {
                      if (bundle_recv_data[i][j][k][l] != l + j * 10)
                         PUT_ERR("error in data exchange\n");
       }
+
+      //---------------
+      // cleanup
+      //---------------
 
       // freeing does not work properly because the data for send_points_per_subdomain and
       // recv_points_per_subdomain are on the stack

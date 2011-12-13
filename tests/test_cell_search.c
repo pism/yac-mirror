@@ -7,6 +7,9 @@
 int main (void) {
 
    {
+      //---------------
+      // setup
+      //---------------
       unsigned num_corners_per_cell[4] = {4,4,4,4};
       unsigned cell_vertices[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7}; 
       double vertex_coordinates_x[2][9] = {{0,1,2, 0,1,2, 0,1,2},
@@ -35,6 +38,10 @@ int main (void) {
       init_unstruct_grid(&grid_data_b, vertex_coordinates_x[1], vertex_coordinates_y[1], 
                          9, cell_to_vertex_b);
 
+      //---------------
+      // testing
+      //---------------
+
       search_id = search_init(&grid_data_a);
 
       do_cell_search(grid_data_b, search_id, &deps);
@@ -44,17 +51,18 @@ int main (void) {
           deps.dependencies == NULL)
          PUT_ERR("do_cell_search returned no result\n\n")
 
+      // test whether the number of found cells is correct
       if (deps.num_elements != 4)
          PUT_ERR("wrong number of elements in deps\n")
 
-      {
+      { // test whether the number of overlaps per cell is correct
          unsigned ref_num_deps_per_element[4] = {4,2,2,1};
 
          for (i = 0; i < 4; ++i)
             if (deps.num_deps_per_element[i] != ref_num_deps_per_element[i])
                PUT_ERR("wrong number of matching cells in deps.num_deps_per_element[i]\n")
       }
-      {
+      { // test whether the right cells were found
          unsigned ref_dependencies[4][4] = {{0,1,2,3}, {1,3,-1,-1},
                                           {2,3,-1,-1}, {3,-1,-1,-1}};
          unsigned curr_num_deps;
@@ -77,13 +85,18 @@ int main (void) {
          }
       }
 
+      //---------------
+      // cleanup
+      //---------------
       free_dep_list(&deps);
       free_grid(&grid_data_a);
       free_grid(&grid_data_b);
    }
 
    { // test cell search for cyclic grids
-
+      //---------------
+      // setup
+      //---------------
       struct grid grid_a;
       double coords_x_a[12] = {-180, -150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150};
       double coords_y_a[7] = {-90, -60, -30, 0, 30, 60, 90};
@@ -102,15 +115,22 @@ int main (void) {
 
       unsigned search_id;
 
+      //---------------
+      // testing
+      //---------------
       search_id = search_init(&grid_a);
 
       struct dep_list deps;
 
       do_cell_search(grid_b, search_id, &deps);
 
+      // test whether the number of found cells is correct
       if (deps.num_elements != 60)
          PUT_ERR("error in get_num_elements(deps)\n");
 
+      //---------------
+      // cleanup
+      //---------------
       free_dep_list(&deps);
       free_grid(&grid_a);
       free_grid(&grid_b);
