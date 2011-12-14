@@ -5,6 +5,10 @@
 
 int main (void) {
 
+   //---------------
+   // setup
+   //---------------
+
    struct grid reg_tgt_grid;
    struct grid reg_src_grid;
 
@@ -37,6 +41,10 @@ int main (void) {
    init_dep_list(&inital_src_to_tgt);
    set_dependencies(&inital_src_to_tgt, 4, inital_num_deps_per_element,
                     inital_dependencies);
+
+   //---------------
+   // testing
+   //---------------
 
    find_overlapping_cells(reg_src_grid, reg_tgt_grid,
                           *(struct const_dep_list *)&inital_src_to_tgt,

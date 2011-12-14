@@ -17,8 +17,11 @@ int main (void) {
 
       init_local_comm(&comm);
 
-      { // tests a domain with only a single subdomain
+      { // tests setting up of a domain with only a single subdomain
 
+         //---------------
+         // setup
+         //---------------
          struct grid grid;
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
@@ -34,15 +37,55 @@ int main (void) {
 
          struct subdomain * subdomains[1] = {&subdomain};
 
+         //---------------
+         // testing
+         //---------------
          init_domain(&domain, &comm, subdomains, 1, "dummy");
          enddef_domain(&domain);
+
+         //---------------
+         // cleanup
+         //---------------
          free_domain(&domain);
       }
 
       { // tests a domain (4x3) that is distributed among two subdomain on the
-        // same process
+        // same process:
+        // corner, cell and edge ids for a 4 x 3 grid
+        // 15--27--16--28--17--29--18--30--19
+        //  |       |       |       |       |
+        // 19  08  21  09  23  10  25  11  26
+        //  |       |       |       |       |
+        // 10--18--11--20--12--22--13--24--14
+        //  |       |       |       |       |
+        // 10  04  12  05  14  06  16  07  17
+        //  |       |       |       |       |
+        // 05--09--06--11--07--13--08--15--09
+        //  |       |       |       |       |
+        // 01  00  03  01  05  02  07  03  08
+        //  |       |       |       |       |
+        // 00--00--01--02--02--04--03--06--04
+        // the domain is distributed among the subdomains as follows:
+        // (index == subdomain id)
+        //
+        // 0--0--0--0--0--1--1--1--1
+        // |     |     |     |     |
+        // 0  0  0  0  0  1  1  1  1
+        // |     |     |     |     |
+        // 0--0--0--0--0--1--1--1--1
+        // |     |     |     |     |
+        // 0  0  0  0  0  1  1  1  1
+        // |     |     |     |     |
+        // 0--0--0--0--0--1--1--1--1
+        // |     |     |     |     |
+        // 0  0  0  0  0  1  1  1  1
+        // |     |     |     |     |
+        // 0--0--0--0--0--1--1--1--1
 
-         struct grid grid_a, grid_b;
+         //---------------
+         // setup
+         //---------------
+            struct grid grid_a, grid_b;
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
 
@@ -86,6 +129,10 @@ int main (void) {
 
          init_domain(&domain, &comm, subdomains, 2, "dummy");
          enddef_domain(&domain);
+
+         //---------------
+         // testing
+         //---------------
 
          // cell halo exchange tests
          {
@@ -150,6 +197,10 @@ int main (void) {
             }
          }
 
+         //---------------
+         // cleanup
+         //---------------
+
          free_domain(&domain);
       }
       
@@ -157,6 +208,10 @@ int main (void) {
    }
 
    { // tests with "two parallel processes"
+
+      //---------------
+      // setup
+      //---------------
 
       struct communicator comm[2];
 
@@ -240,6 +295,10 @@ int main (void) {
          for (i = 0; i < 2; ++i)
             enddef_domain(&domain[i]);
 
+         //---------------
+         // testing
+         //---------------
+
          { // cell halo exchange tests (no halo cells defined)
             double cell_data_input[4][4] = {{0,0,0,0}, {1,1,1,1}, {2,2,2,2}, {3,3,3,3}};
             double * cell_data[2][2] = {{cell_data_input[0], cell_data_input[2]},
@@ -293,6 +352,10 @@ int main (void) {
                      PUT_ERR("error in update_halo_data edge\n")
          }
 
+         //---------------
+         // cleanup
+         //---------------
+
          for (i = 0; i < 2; ++i)
             free_domain(domain + i);
       }
@@ -303,6 +366,9 @@ int main (void) {
 
    { // tests with "four parallel processes" with one subdomain each
 
+      //---------------
+      // setup
+      //---------------
       struct communicator comm[4];
 
       unsigned i, j;
@@ -384,6 +450,9 @@ int main (void) {
          for (i = 0; i < 4; ++i)
             enddef_domain(&domain[i]);
 
+         //---------------
+         // testing
+         //---------------
          { // cell halo exchange tests (no halo cells defined)
             double cell_data_input[4][4] = {{0,0,0,0}, {1,1,1,1}, {2,2,2,2}, {3,3,3,3}};
             double * cell_data[4] = {cell_data_input[0], cell_data_input[1],
@@ -437,6 +506,9 @@ int main (void) {
                      PUT_ERR("error in update_halo_data edge\n")
          }
 
+         //---------------
+         // cleanup
+         //---------------
          for (i = 0; i < 4; ++i)
             free_domain(domain + i);
       }
@@ -447,6 +519,9 @@ int main (void) {
 
    { // tests with "two parallel processes" with two domains and one subdomain each
 
+      //---------------
+      // setup
+      //---------------
       struct communicator comm[2];
 
       unsigned i, j;
@@ -553,6 +628,9 @@ int main (void) {
          for (i = 0; i < 4; ++i)
             enddef_domain(&domain[i]);
 
+         //---------------
+         // testing
+         //---------------
          { // cell halo exchange tests (no halo cells defined)
             double cell_data_input_a[2][4] = {{0,1,4,5},{2,3,6,7}};
             double cell_data_input_b[2][4] = {{4,5,6,7},{0,1,2,3}};
@@ -634,6 +712,9 @@ int main (void) {
                      PUT_ERR("error in update_halo_data edge\n")
          }
 
+         //---------------
+         // cleanup
+         //---------------
          for (i = 0; i < 4; ++i)
             free_domain(domain + i);
       }
@@ -650,6 +731,9 @@ int main (void) {
 
       { // tests a domain with only a single subdomain
 
+         //---------------
+         // setup
+         //---------------
          struct grid grid;
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
@@ -674,6 +758,9 @@ int main (void) {
          init_domain(&domain, &comm, subdomains, 1, "dummy");
          enddef_domain(&domain);
 
+         //---------------
+         // testing
+         //---------------
          int global_cell_ids[9] = {0,1,2,3,4,5,6,7,8};
          double * dble_buf;
          int * int_buf;
@@ -691,6 +778,9 @@ int main (void) {
          unpack_domain(&unpacked_domain, &comm, "dummy", dble_buf, &dble_data_size,
                        int_buf, &int_data_size);
 
+         //---------------
+         // cleanup
+         //---------------
          free(dble_buf);
          free(int_buf);
 
@@ -700,6 +790,9 @@ int main (void) {
       { // tests a domain (4x3) that is distributed among two subdomain on the
         // same process
 
+         //---------------
+         // setup
+         //---------------
          struct grid grid_a, grid_b;
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
@@ -748,6 +841,9 @@ int main (void) {
          init_domain(&domain, &comm, subdomains, 2, "dummy");
          enddef_domain(&domain);
 
+         //---------------
+         // testing
+         //---------------
          { // pack whole domain
             int global_cell_ids[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
             double * dble_buf;
@@ -814,6 +910,9 @@ int main (void) {
             free_domain(&unpacked_domain);
          }
 
+         //---------------
+         // cleanup
+         //---------------
          free_domain(&domain);
       }
 

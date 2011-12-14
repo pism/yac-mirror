@@ -3,6 +3,10 @@
 
 int main (void) {
 
+   //---------------
+   // setup
+   //---------------
+
    struct dep_list list;
 
    unsigned num_elements = 4;
@@ -15,6 +19,10 @@ int main (void) {
    init_dep_list(&list);
 
    set_dependencies(&list, num_elements, num_deps_per_element, dependencies);
+
+   //---------------
+   // testing
+   //---------------
 
    // test inversion of dependency list
    {
@@ -213,6 +221,10 @@ int main (void) {
             if (unpacked_list[i].dependencies[j] != dependencies[j])
                PUT_ERR("wrong dependencies after unpacking\n")
       }
+
+      //---------------
+      // cleanup
+      //---------------
 
       free_dep_list(unpacked_list+0);
       free_dep_list(unpacked_list+1);

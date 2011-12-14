@@ -4,6 +4,165 @@
 #include "tests.h"
 #include "coupham.h"
 
+// tests whether two points are at the same location
+int test_points(struct point p, struct point ref_p);
+// checks results returned by gcxgc agains given reference results
+void test_results(struct point p,     struct point q,     int ret_val,
+                  struct point ref_p, struct point ref_q,
+                  unsigned ref_ret_value);
+
+int main (void) {
+
+   //---------------
+   // setup
+   //---------------
+   struct point p, q, ref_p, ref_q;
+   struct edge edge_a, edge_b;
+   int ret_val, ref_ret_value;
+
+   unsigned const p_between_ab = 1 << 0;
+   unsigned const q_between_ab = 1 << 1;
+   unsigned const p_between_cd = 1 << 2;
+   unsigned const q_between_cd = 1 << 3;
+
+   edge_a.edge_type = GREAT_CIRCLE;
+   edge_b.edge_type = GREAT_CIRCLE;
+
+   // simple example
+   edge_a.points[0].lon = -10, edge_a.points[0].lat =   0;
+   edge_a.points[1].lon =  10, edge_a.points[1].lat =   0;
+   edge_b.points[0].lon =   0, edge_b.points[0].lat =  10;
+   edge_b.points[1].lon =   0, edge_b.points[1].lat = -10;
+
+   ref_p.lon = 0, ref_p.lat = 0;
+   ref_q.lon = 180, ref_q.lat = 0;
+   ref_ret_value = p_between_ab + p_between_cd;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxgc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   //---------------
+   // setup
+   //---------------
+   // d at north pole
+   edge_a.points[0].lon = -10, edge_a.points[0].lat =   0;
+   edge_a.points[1].lon =  10, edge_a.points[1].lat =   0;
+   edge_b.points[0].lon =   0, edge_b.points[0].lat = -20;
+   edge_b.points[1].lon =   0, edge_b.points[1].lat =  90;
+
+   ref_p.lon = 0, ref_p.lat = 0;
+   ref_q.lon = 180, ref_q.lat = 0;
+   ref_ret_value = p_between_ab + p_between_cd;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxgc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   //---------------
+   // setup
+   //---------------
+   // edge_a == edge_b => should lead to an error because both great circles are in the same plane
+   edge_a.points[0].lon = -10, edge_a.points[0].lat =   0;
+   edge_a.points[1].lon =  10, edge_a.points[1].lat =   0;
+   edge_b = edge_a;
+
+   ref_ret_value = -1;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxgc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   //---------------
+   // setup
+   //---------------
+   // should lead to an error because both great circles are in the same plane
+   edge_a.points[0].lon = -45, edge_a.points[0].lat =  45;
+   edge_a.points[1].lon =   0, edge_a.points[1].lat =   0;
+   edge_b.points[0].lon = 225, edge_b.points[0].lat =  45;
+   edge_b.points[1].lon = 135, edge_b.points[1].lat = -45;
+
+   ref_ret_value = -1;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxgc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   //---------------
+   // setup
+   //---------------
+   // normal case + some cyclic stuff
+   edge_a.points[0].lon =   45, edge_a.points[0].lat =   3;
+   edge_a.points[1].lon =   45, edge_a.points[1].lat = -10;
+   edge_b.points[0].lon =  -45, edge_b.points[0].lat =   0;
+   edge_b.points[1].lon = -135, edge_b.points[1].lat = -45;
+
+   ref_p.lon = 45, ref_p.lat = 45;
+   ref_q.lon = -135, ref_q.lat = -45;
+   ref_ret_value = q_between_cd;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxgc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   //---------------
+   // setup
+   //---------------
+   // normal case + some heavier cyclic stuff
+   edge_a.points[0].lon = 67.5, edge_a.points[0].lat =  40;
+   edge_a.points[1].lon = 67.5, edge_a.points[1].lat = -13;
+   edge_b.points[0].lon =  405, edge_b.points[0].lat =   0; //45, 0
+   edge_b.points[1].lon =  450, edge_b.points[1].lat =   0; //90, 0
+
+   ref_p.lon = -112.5, ref_p.lat = 0;
+   ref_q.lon = 67.5, ref_q.lat = 0;
+   ref_ret_value = q_between_ab + q_between_cd;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxgc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   //---------------
+   // setup
+   //---------------
+   // normal case + some heavier cyclic stuff + shifted end of edge b
+   edge_a.points[0].lon = 67.5, edge_a.points[0].lat =  40;
+   edge_a.points[1].lon = 67.5, edge_a.points[1].lat = -13;
+   edge_b.points[0].lon =   45, edge_b.points[0].lat =   0;
+   edge_b.points[1].lon =  450, edge_b.points[1].lat =   0; //90, 0
+
+   ref_p.lon = -112.5, ref_p.lat = 0;
+   ref_q.lon = 67.5, ref_q.lat = 0;
+   ref_ret_value = q_between_ab + q_between_cd;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxgc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   return TEST_EXIT_CODE;
+}
+
 int test_points(struct point p, struct point ref_p) {
 
    double const shift [3] = {-360, 0, 360};
@@ -84,116 +243,4 @@ void test_results(struct point p,     struct point q,     int ret_val,
    }
 
    if (ref_ret_value == 0 && ret_val != 0) PUT_ERR("error in return value (e)\n")
-}
-
-int main (void) {
-
-   struct point p, q, ref_p, ref_q;
-   struct edge edge_a, edge_b;
-   int ret_val, ref_ret_value;
-
-   unsigned const p_between_ab = 1 << 0;
-   unsigned const q_between_ab = 1 << 1;
-   unsigned const p_between_cd = 1 << 2;
-   unsigned const q_between_cd = 1 << 3;
-
-   edge_a.edge_type = GREAT_CIRCLE;
-   edge_b.edge_type = GREAT_CIRCLE;
-
-
-   // simple example
-   edge_a.points[0].lon = -10, edge_a.points[0].lat =   0;
-   edge_a.points[1].lon =  10, edge_a.points[1].lat =   0;
-   edge_b.points[0].lon =   0, edge_b.points[0].lat =  10;
-   edge_b.points[1].lon =   0, edge_b.points[1].lat = -10;
-
-   ref_p.lon = 0, ref_p.lat = 0;
-   ref_q.lon = 180, ref_q.lat = 0;
-   ref_ret_value = p_between_ab + p_between_cd;
-
-   ret_val = gcxgc (edge_a, edge_b, &p, &q);
-
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
-
-   // d at north pole
-   edge_a.points[0].lon = -10, edge_a.points[0].lat =   0;
-   edge_a.points[1].lon =  10, edge_a.points[1].lat =   0;
-   edge_b.points[0].lon =   0, edge_b.points[0].lat = -20;
-   edge_b.points[1].lon =   0, edge_b.points[1].lat =  90;
-
-   ref_p.lon = 0, ref_p.lat = 0;
-   ref_q.lon = 180, ref_q.lat = 0;
-   ref_ret_value = p_between_ab + p_between_cd;
-
-   ret_val = gcxgc (edge_a, edge_b, &p, &q);
-
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
-
-   // edge_a == edge_b => should lead to an error because both great circles are in the same plane
-   edge_a.points[0].lon = -10, edge_a.points[0].lat =   0;
-   edge_a.points[1].lon =  10, edge_a.points[1].lat =   0;
-   edge_b = edge_a;
-
-   ref_ret_value = -1;
-
-   ret_val = gcxgc (edge_a, edge_b, &p, &q);
-
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
-
-   // should lead to an error because both great circles are in the same plane
-   edge_a.points[0].lon = -45, edge_a.points[0].lat =  45;
-   edge_a.points[1].lon =   0, edge_a.points[1].lat =   0;
-   edge_b.points[0].lon = 225, edge_b.points[0].lat =  45;
-   edge_b.points[1].lon = 135, edge_b.points[1].lat = -45;
-
-   ref_ret_value = -1;
-
-   ret_val = gcxgc (edge_a, edge_b, &p, &q);
-
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
-
-   // normal case + some cyclic stuff
-   edge_a.points[0].lon =   45, edge_a.points[0].lat =   3;
-   edge_a.points[1].lon =   45, edge_a.points[1].lat = -10;
-   edge_b.points[0].lon =  -45, edge_b.points[0].lat =   0;
-   edge_b.points[1].lon = -135, edge_b.points[1].lat = -45;
-
-   ref_p.lon = 45, ref_p.lat = 45;
-   ref_q.lon = -135, ref_q.lat = -45;
-   ref_ret_value = q_between_cd;
-
-   ret_val = gcxgc (edge_a, edge_b, &p, &q);
-
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
-
-   // normal case + some heavier cyclic stuff
-   edge_a.points[0].lon = 67.5, edge_a.points[0].lat =  40;
-   edge_a.points[1].lon = 67.5, edge_a.points[1].lat = -13;
-   edge_b.points[0].lon =  405, edge_b.points[0].lat =   0; //45, 0
-   edge_b.points[1].lon =  450, edge_b.points[1].lat =   0; //90, 0
-
-   ref_p.lon = -112.5, ref_p.lat = 0;
-   ref_q.lon = 67.5, ref_q.lat = 0;
-   ref_ret_value = q_between_ab + q_between_cd;
-
-   ret_val = gcxgc (edge_a, edge_b, &p, &q);
-
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
-
-
-   // normal case + some heavier cyclic stuff + shifted end of edge b
-   edge_a.points[0].lon = 67.5, edge_a.points[0].lat =  40;
-   edge_a.points[1].lon = 67.5, edge_a.points[1].lat = -13;
-   edge_b.points[0].lon =   45, edge_b.points[0].lat =   0;
-   edge_b.points[1].lon =  450, edge_b.points[1].lat =   0; //90, 0
-
-   ref_p.lon = -112.5, ref_p.lat = 0;
-   ref_q.lon = 67.5, ref_q.lat = 0;
-   ref_ret_value = q_between_ab + q_between_cd;
-
-   ret_val = gcxgc (edge_a, edge_b, &p, &q);
-
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
-
-   return TEST_EXIT_CODE;
 }

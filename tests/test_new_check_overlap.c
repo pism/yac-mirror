@@ -6,6 +6,9 @@
 int main (void) {
 
    {
+      //---------------
+      // setup
+      //---------------
       struct grid_cell A, B;
       double A_x [] = {-16.9189067783954670,
                        -14.8983498405395949,
@@ -35,6 +38,9 @@ int main (void) {
       B.num_corners = 4;
       B.edge_type = edge_type;
 
+      //---------------
+      // testing
+      //---------------
       if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 1\n")
       if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 1\n")
       if (!new_check_overlap_cells(A,B)) PUT_ERR("error in new_check_overlap_cells(A,B) 1\n")
@@ -46,6 +52,9 @@ int main (void) {
    }
 
    {
+      //---------------
+      // setup
+      //---------------
       struct grid_cell A, B;
       double A_x [] = {15, 165, 120, 70};
       double A_y [] = {89.5, 89.5, 89, 89};
@@ -64,6 +73,9 @@ int main (void) {
       B.num_corners = 4;
       B.edge_type = edge_type;
 
+      //---------------
+      // testing
+      //---------------
       if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 2\n")
       if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 2\n")
       if (new_check_overlap_cells(A,B))  PUT_ERR("error in new_check_overlap_cells(A,B) 2\n")
@@ -76,6 +88,9 @@ int main (void) {
 
    { // checks a very mean case: these cells only overlap if your use greate circles for
      // connecting the points of cell A (this is not done in the old check_overlap_cells)
+      //---------------
+      // setup
+      //---------------
       struct grid_cell A, B;
       double A_x [] = {240, 290, 345, 195};
       double A_y [] = {89, 89, 89.5, 89.5};
@@ -94,6 +109,9 @@ int main (void) {
       B.num_corners = 4;
       B.edge_type = edge_type;
 
+      //---------------
+      // testing
+      //---------------
       if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 3\n")
       if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 3\n")
       if (!new_check_overlap_cells(A,B)) PUT_ERR("error in new_check_overlap_cells(A,B) 3\n")
@@ -105,6 +123,9 @@ int main (void) {
    }
 
    { // checks a cyclic problem case
+      //---------------
+      // setup
+      //---------------
       struct grid_cell A, B;
       double A_x [] = {-5, 5, 5, -5};
       double A_y [] = {-5, -5, 5, 5};
@@ -123,6 +144,9 @@ int main (void) {
       B.num_corners = 4;
       B.edge_type = edge_type;
 
+      //---------------
+      // testing
+      //---------------
       if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 4\n")
       if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 4\n")
       if (!new_check_overlap_cells(A,B)) PUT_ERR("error in new_check_overlap_cells(A,B) 4\n")
@@ -134,6 +158,9 @@ int main (void) {
    }
 
    { // checks a simple problem
+      //---------------
+      // setup
+      //---------------
       struct grid_cell A, B;
       double A_x [] = {0, 1, 1, 0};
       double A_y [] = {0, 0, 1, 1};
@@ -152,6 +179,9 @@ int main (void) {
       B.num_corners = 4;
       B.edge_type = edge_type;
 
+      //---------------
+      // testing
+      //---------------
       if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 5\n")
       if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 5\n")
       if (!new_check_overlap_cells(A,B)) PUT_ERR("error in new_check_overlap_cells(A,B) 5\n")

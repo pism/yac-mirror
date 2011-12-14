@@ -10,11 +10,19 @@
 
 int main(void) {
 
-   { // direct exchange between two domains, which are each on a single process
+   { // direct exchange between two global domains, which are each on a single process
 
       //---------------
       // setup
       //---------------
+
+      // each global domain consists of a 2x2 grid (graphics shows global corner and cell ids)
+      //
+      // 6---7---8
+      // | 2 | 3 |
+      // 3---4---5
+      // | 0 | 1 |
+      // 0---1---2
 
       // comm worlds on both processes
       struct communicator comm_p1, comm_p2;
@@ -96,8 +104,7 @@ int main(void) {
       init_direct_data_exchange(&exchange_p1, &l_domain_p1, "domain_p2",
                                 &comm_p1, CELL);
 
-      // initiate the direct data transfer on P1
-
+      // initiate the direct data transfer on P2
       struct data_exchange exchange_p2;
       
       init_direct_data_exchange(&exchange_p2, &l_domain_p2, "domain_p1",
@@ -149,6 +156,52 @@ int main(void) {
       //---------------
       // setup
       //---------------
+
+      // both global domains consist of a 3x3 grid with the following global corner,
+      // cell, and edge ids
+      // 12--21--13--22--14--23--15
+      //  |       |       |       |
+      // 15  06  17  07  19  08  20
+      //  |       |       |       |
+      // 08--14--09--16--10--18--11
+      //  |       |       |       |
+      // 08  03  10  04  12  05  13
+      //  |       |       |       |
+      // 04--07--05--09--06--11--07
+      //  |       |       |       |
+      // 01  00  03  01  05  02  06
+      //  |       |       |       |
+      // 00--00--01--02--02--04--03
+      // global domain 0 is distributed as follows
+      // (index == domain rank):
+      // 0--0--0--0--0--0--0
+      // |     |     |     |
+      // 0  0  0  0  0  0  0
+      // |     |     |     |
+      // 0--0--0--0--0--0--0
+      // |     |     |     |
+      // 0  0  0  0  0  1  1
+      // |     |     |     |
+      // 1--1--1--1--1--1--1
+      // |     |     |     |
+      // 1  1  1  1  1  1  1
+      // |     |     |     |
+      // 1--1--1--1--1--1--1
+      // global domain 1 is distributed as follows
+      // (index == domain rank):
+      // 0--0--0--1--1--1--1
+      // |     |     |     |
+      // 0  0  0  1  1  1  1
+      // |     |     |     |
+      // 0--0--0--0--1--1--1
+      // |     |     |     |
+      // 0  0  0  0  1  1  1
+      // |     |     |     |
+      // 0--0--0--0--1--1--1
+      // |     |     |     |
+      // 0  0  0  0  1  1  1
+      // |     |     |     |
+      // 0--0--0--0--1--1--1
 
       unsigned i;
 
@@ -328,6 +381,10 @@ int main(void) {
       //---------------
       // setup
       //---------------
+
+      // both global domains have the same 3x3 grid as in the test before, however
+      // instead of being distributed among two processes each global domain is on
+      // a single process with two subdomains
 
       unsigned i;
 

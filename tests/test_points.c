@@ -6,7 +6,9 @@
 int main (void) {
 
    { // testing points that are defined on the corners of the base grid
-
+      //---------------
+      // setup
+      //---------------
       double grid_coord_x[3] = {0,1,2};
       double grid_coord_y[3] = {0,1,2};
       double points_coord_x[3] = {0.1,1.1,2.1};
@@ -21,6 +23,9 @@ int main (void) {
 
       init_reg2d_grid(&reg_grid, grid_coord_x, grid_coord_y, num_cells, cyclic);
 
+      //---------------
+      // testing
+      //---------------
       init_points(&points, &reg_grid, CORNER, points_coord_x, points_coord_y);
 
       point_grid = get_point_grid(&points);
@@ -38,7 +43,9 @@ int main (void) {
    }
 
    { // testing points that are defined in the cells of the base grid
-
+      //---------------
+      // setup
+      //---------------
       double grid_coord_x[3] = {0,1,2};
       double grid_coord_y[3] = {0,1,2};
       double points_coord_x[2] = {0.5,1.5};
@@ -53,6 +60,9 @@ int main (void) {
 
       init_reg2d_grid(&reg_grid, grid_coord_x, grid_coord_y, num_cells, cyclic);
 
+      //---------------
+      // testing
+      //---------------
       init_points(&points, &reg_grid, CELL, points_coord_x, points_coord_y);
 
       point_grid = get_point_grid(&points);

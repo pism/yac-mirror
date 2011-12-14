@@ -4,6 +4,62 @@
 #include "tests.h"
 #include "coupham.h"
 
+// tests whether two points are at the same location
+int test_points(struct point p, struct point ref_p);
+// checks results returned by gcxgc agains given results
+void test_results(struct point p,     struct point q,     int ret_val,
+                  struct point ref_p, struct point ref_q,
+                  unsigned ref_ret_value);
+
+int main (void) {
+
+   //---------------
+   // setup
+   //---------------
+   struct point p, q, ref_p, ref_q;
+   struct edge edge_a, edge_b;
+   int ret_val, ref_ret_value;
+
+   // simple example
+   edge_a.points[0].lon = -10, edge_a.points[0].lat =  10;
+   edge_a.points[1].lon =  10, edge_a.points[1].lat =  10;
+   edge_b.points[0].lon = -10, edge_b.points[0].lat =   0;
+   edge_b.points[1].lon =  10, edge_b.points[1].lat =   0;
+
+   ref_p.lon =  90, ref_p.lat = 0;
+   ref_q.lon =  90, ref_q.lat = 0;
+   ref_ret_value = 0;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxlatc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   //---------------
+   // setup
+   //---------------
+   // simple example
+   edge_a.points[0].lon = -10, edge_a.points[0].lat =  10;
+   edge_a.points[1].lon =  10, edge_a.points[1].lat =  10;
+   edge_b.points[0].lon = -10, edge_b.points[0].lat =   0;
+   edge_b.points[1].lon =  10, edge_b.points[1].lat =   0;
+
+   ref_p.lon =  90, ref_p.lat = 0;
+   ref_q.lon =  90, ref_q.lat = 0;
+   ref_ret_value = 0;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxlatc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   return TEST_EXIT_CODE;
+}
+
 int test_points(struct point p, struct point ref_p) {
 
    double const shift [3] = {-360, 0, 360};
@@ -84,41 +140,4 @@ void test_results(struct point p,     struct point q,     int ret_val,
    }
 
    if (ref_ret_value == 0 && ret_val != 0) PUT_ERR("error in return value (e)\n")
-}
-
-int main (void) {
-
-   struct point p, q, ref_p, ref_q;
-   struct edge edge_a, edge_b;
-   int ret_val, ref_ret_value;
-
-   // simple example
-   edge_a.points[0].lon = -10, edge_a.points[0].lat =  10;
-   edge_a.points[1].lon =  10, edge_a.points[1].lat =  10;
-   edge_b.points[0].lon = -10, edge_b.points[0].lat =   0;
-   edge_b.points[1].lon =  10, edge_b.points[1].lat =   0;
-
-   ref_p.lon =  90, ref_p.lat = 0;
-   ref_q.lon =  90, ref_q.lat = 0;
-   ref_ret_value = 0;
-
-   ret_val = gcxlatc (edge_a, edge_b, &p, &q);
-
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
-
-   // simple example
-   edge_a.points[0].lon = -10, edge_a.points[0].lat =  10;
-   edge_a.points[1].lon =  10, edge_a.points[1].lat =  10;
-   edge_b.points[0].lon = -10, edge_b.points[0].lat =   0;
-   edge_b.points[1].lon =  10, edge_b.points[1].lat =   0;
-
-   ref_p.lon =  90, ref_p.lat = 0;
-   ref_q.lon =  90, ref_q.lat = 0;
-   ref_ret_value = 0;
-
-   ret_val = gcxlatc (edge_a, edge_b, &p, &q);
-
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
-
-   return TEST_EXIT_CODE;
 }

@@ -3,6 +3,10 @@
 
 int main (void) {
 
+   //---------------
+   // setup
+   //---------------
+
    struct line A[4], B[4];
    int i;
 
@@ -49,6 +53,10 @@ int main (void) {
       B[1].p2.y = 43.4789505004882812;
       B[2].p2.y = 43.3361511230468750;
       B[3].p2.y = 42.9113769531250000;
+
+      //---------------
+      // testing
+      //---------------
 
       if (!check_overlap(4,A,4,B)) PUT_ERR("error in check_overlap")
       if (!check_overlap(4,B,4,A)) PUT_ERR("error in check_overlap")

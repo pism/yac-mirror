@@ -10,9 +10,17 @@
 #include "domain.h"
 #include "global_search.h"
 
+// the current tests only check whether the programm crashes when doing the global search,
+// the results are not automatically checked, they were manually inspected using a
+// debugger
+
 int main (void) {
 
    { // one directional global search with two domains on two processes with one subdomain each
+
+      //---------------
+      // setup
+      //---------------
 
       // comm worlds on both processes
       struct communicator comm_p1, comm_p2;
@@ -88,6 +96,9 @@ int main (void) {
          enddef_domain(&l_domain_p1);
          enddef_domain(&l_domain_p2);
 
+      //---------------
+      // testing
+      //---------------
       // init global search on both processes
 
       struct global_search search[2];
@@ -100,6 +111,9 @@ int main (void) {
       enddef_global_search(search + 0);
       enddef_global_search(search + 1);
 
+      //---------------
+      // cleanup
+      //---------------
       free_global_search(search + 0);
       free_global_search(search + 1);
 
@@ -118,6 +132,10 @@ int main (void) {
 
    { // bidirectional global search with two domains on two processes with one subdomain each
 
+      //---------------
+      // setup
+      //---------------
+
       // comm worlds on both processes
       struct communicator comm_p1, comm_p2;
 
@@ -192,6 +210,9 @@ int main (void) {
          enddef_domain(&l_domain_p1);
          enddef_domain(&l_domain_p2);
 
+      //---------------
+      // testing
+      //---------------
       // init global search on both processes
 
       struct global_search search[2];
@@ -203,6 +224,10 @@ int main (void) {
 
       enddef_global_search(search + 0);
       enddef_global_search(search + 1);
+
+      //---------------
+      // cleanunp
+      //---------------
 
       free_global_search(search + 0);
       free_global_search(search + 1);

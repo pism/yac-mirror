@@ -6,7 +6,7 @@
 /** \file communicator_local.h
   * \brief routines for using of local communicators
   *
-  * Local communicators are manly used for testing and debugging purposes. They allow the
+  * Local communicators are mainly used for testing and debugging purposes. They allow the
   * simulation of a parallel application within a serial program.
  **/
 

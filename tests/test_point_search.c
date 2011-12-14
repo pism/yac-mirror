@@ -5,6 +5,9 @@
 
 int main (void) {
 
+   //---------------
+   // setup
+   //---------------
    unsigned num_corners_per_cell[4] = {4,4,4,4};
    unsigned cell_vertices[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7}; 
    double vertex_coordinates_x[2][9] = {{0,1,2, 0,1,2, 0,1,2},
@@ -29,6 +32,9 @@ int main (void) {
                       9, cell_to_vertex_b);
    }
 
+   //---------------
+   // testing
+   //---------------
    { // test do_point_search
       unsigned search_id;
       struct dep_list deps;
