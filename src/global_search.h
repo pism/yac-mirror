@@ -39,40 +39,82 @@ struct global_search {
    unsigned * other_domain_ranks;
 
    // data of target domains
-   unsigned * search_ids; //!< search id (see \ref search_init) for each local subdomain
-   struct dep_list ** cell_search_results; //!< contains for each local target cell the global ids of overlapping source cells (dimension [remote process rank][local subdomain index]) 
+   unsigned * search_ids; //!< search id (see \ref search_init) for each local %subdomain
+   struct dep_list ** cell_search_results; //!< contains for each local target cell the global ids of overlapping source cells (dimension [remote process rank][local %subdomain index]) 
 };
 
+/**
+ * initiates the global search between two global domains \n the initialisation is
+ * asynchronous, a call to \ref enddef_global_search is necessary to ensure that the
+ * global search is finished
+ * @param[out] search object associated to the search
+ * @param[in] local_domain %domain of the local process
+ * @param[in] remote_domain_name name of the remote %domain
+ * @param[in] comm %communicator containing the all processes of both global domains
+ * @param[in] local_domain_is_source specifies whether the local %domain acts as a source
+ * @param[in] local_domain_is_target specifies whether the local %domain acts as a target
+ * @see enddef_global_search
+ *
+ * \remark it is valid to specify that the local %domain is both source an target
+ * \remark the values for local_domain_is_source and local_domain_is_target must match with the values provided on the remote %domain
+ */
 void init_global_search(struct global_search * search,
                         struct domain * local_domain, char * remote_domain_name,
                         struct communicator * comm,
                         unsigned local_domain_is_source,
                         unsigned local_domain_is_target);
 
+/**
+ * blocks until the global search is finished
+ * @param[in] search
+ */
 void enddef_global_search(struct global_search * search);
 
+/**
+ * returns the search id for a given %subdomain (only available on domains that are targets)
+ * @param[in] search
+ * @param[in] subdomain_idx index of the respective %subdomain
+ * @return search_id for the grid of the specified %subdomain
+ */
 unsigned get_search_id(struct global_search const search,
-                       unsigned subdomain_idx); // returns the search id for a
-                                                // given subdomain (only
-                                                // available on domains that
-                                                // are targets)
+                       unsigned subdomain_idx);
 
+/**
+ * returns the search results for a given %subdomain and rank
+ * @param[in] search
+ * @param[in] subdomain_idx index of the respective %subdomain
+ * @param[in] rank of a process in the search %communicator
+ * @return dependency list containing for each local cell the global ids of overlaping cells of the remote grid (only available on domains that are targets)
+ */
 struct const_dep_list * get_search_results(struct global_search const search,
                                            unsigned subdomain_idx,
                                            unsigned rank);
-                                                // returns for a given subdomain
-                                                // and rank the search results,
-                                                // which contains for each local
-                                                // cell the global ids of
-                                                // overlaping cells of the
-                                                // remote grid (only available on
-                                                // domains that are targets)
 
+/**
+ * gets the search %communicator
+ * @param[in] search
+ * @return %communicator associated to search
+ */
 struct communicator * get_communicator(struct global_search search);
 
+/**
+ * gets the lowest rank of a process in the search %communicator that is part of the same global %domain as the local process
+ * @param[in] search
+ * @return lowest rank of a process in the search %communicator that is part of the same global %domain as the local process
+ */
 unsigned get_lowest_same_domain_rank(struct global_search search);
+
+/**
+ * gets the lowest rank of a process in the search %communicator that is part of the remote global %domain
+ * @param[in] search
+ * @return lowest rank of a process in the search %communicator that is part of the remote global %domain
+ */
 unsigned get_lowest_other_domain_rank(struct global_search search);
 
+/**
+ * frees all memory associated to the global search structure
+ * @param[in] search
+ */
 void free_global_search(struct global_search * search);
 
 #endif // GLOBAL_SEARCH_H
