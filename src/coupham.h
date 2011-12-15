@@ -3,10 +3,29 @@
 #include "component.h"
 #include "geometry.h"
 
+/**
+ * does a 1D bisection search for double precision data
+ * @param[in] data data to be searched
+ * @param[in] data_length numberf of elements in data
+ * @param[in] axis_data 1D data array with continuous values in which the elements of data are to be searched
+ * @param[in] axis_length number of points in axis_data
+ * @param[out] position position of elements of data in axis_data
+ * @param[out] found 0 for elements of data that were not found in axis_data
+ * @param[in] period if > 0 it indecates the period for cyclic behaviour of elements in data
+ */
 void bisection_search (double const * data, unsigned data_length,
                        double const * axis_data, unsigned axis_length,
                        int * position, int * found, double period);
 
+/**
+ * does a 1D bisection search for integer data
+ * @param[in] data data to be searched
+ * @param[in] data_length numberf of elements in data
+ * @param[in] axis_data 1D data array with continuous values in which the elements of data are to be searched
+ * @param[in] axis_length number of points in axis_data
+ * @param[out] position position of elements of data in axis_data
+ * @param[out] found 0 for elements of data that were not found in axis_data
+ */
 void bisection_search_int (int const * data, unsigned data_length,
                            int const * axis_data, unsigned axis_length,
                            int * position, int * found);
@@ -15,27 +34,42 @@ void location (int const * data, unsigned data_length,
                int const * axis_data, unsigned axis_length,
                int * position, int * found);
 
+/**
+ * initiates the search data for a grid
+ * @param[in] grid_data
+ * @return id which is used to identify the search data
+ */
 unsigned search_init (struct grid * grid_data);
 
+/**
+ * does a cell search \n determines for every target cell all overlapping source cells
+ * @param[in] grid_data grid whose cells are searched in the grid associated with search_id
+ * @param[in] search_id id of search data of the grid on which the data is to be searched
+ * @param[out] tgt_to_src_cells dependency containing the mapping of target to source cells
+ */
 void do_cell_search (struct grid const grid_data, unsigned const search_id, 
                      struct dep_list * tgt_to_src_cells);
-                           // determines for every target cell all overlapping source
-                           // cells
-                           // returns a dependency list that contains the
-                           // respective cell indices (usefull for conservative remapping)
+
+/**
+ * does a point search \n searches for source cells that match the target corners
+ * @param[in] grid_data grid whose corners are search in the grid associated with search_id
+ * @param[in] search_id id of search data of the grid on which the data is to be searched
+ * @param[out] tgt_to_src_cells dependency list that contains for every target grid corner the respective source cell index
+ */
 void do_point_search_c (struct grid const grid_data, unsigned const search_id, 
                         struct dep_list * tgt_to_src_cells);
-                           // searches for every target corner the source cell into
-                           // which the point falls
-                           // returns a dependency list that contains for every target
-                           // corner the respective source cell index
+
+/**
+ * does a point search \n searches for source cells that match the target corners
+ * @param[in] grid_data grid whose corners are search in the grid associated with search_id
+ * @param[in] search_id id of search data of the grid on which the data is to be searched
+ * @param[out] target_to_src_points dependency list that contains for every target grid corner the source grid corner indices of the matching cell
+ */
 void do_point_search_p (struct grid const grid_data, unsigned const search_id, 
                         struct dep_list * target_to_src_points);
-                           // searches for every target corner the source cell into
-                           // which the point falls
-                           // returns a dependency list that contains for every target
-                           // corner the indices of the corners of the respective source
-                           // cell
 
+/**
+ * frees all memory associated with a search_id
+ * @param[in] search_id
+ */
 void free_search(unsigned search_id);
-
