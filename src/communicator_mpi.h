@@ -40,7 +40,9 @@ void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
 void comm_split_mpi(struct communicator comm, int color, int key,
                     struct communicator * new_comm);
 void comm_split_intercomm_mpi(struct communicator comm, int group,
-                              struct communicator * new_comm);
+                              struct communicator * new_comm,
+                              unsigned * local_group_ranks,
+                              unsigned * remote_group_ranks);
 unsigned get_comm_remote_size_mpi(struct communicator const comm);
 void comm_abort_mpi(struct communicator comm);
 void free_communicator_mpi(struct communicator * comm);

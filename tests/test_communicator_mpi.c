@@ -466,7 +466,7 @@ int main (void) {
          struct communicator intercomm;
 
          // generate intercommunicator with process 0 in one group and 1,2,3 in the other
-         comm_split_intercomm(*comm, rank?1:0, &intercomm);
+         comm_split_intercomm(*comm, rank?1:0, &intercomm, NULL, NULL);
 
          int comm_size;
 

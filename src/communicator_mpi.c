@@ -447,7 +447,9 @@ void comm_split_mpi(struct communicator comm, int color, int key,
 }
 
 void comm_split_intercomm_mpi(struct communicator comm, int group,
-                              struct communicator * new_comm) {
+                              struct communicator * new_comm,
+                              unsigned * local_group_ranks,
+                              unsigned * remote_group_ranks) {
 
    struct mpi_communicator * mpi_comm;
 
@@ -491,17 +493,48 @@ void comm_split_intercomm_mpi(struct communicator comm, int group,
 
    MPI_Comm new_mpi_comm;
 
-
    mpi_err_handler(MPI_Intercomm_create(local_comm, 0, global_comm, remote_root, 0,
                                         &new_mpi_comm), mpi_comm->comm);
+
+   init_mpi_comm_(new_comm, new_mpi_comm);
+
+   if (local_group_ranks != NULL || remote_group_ranks != NULL) {
+
+      unsigned local_comm_size, remote_comm_size;
+
+      local_comm_size = get_comm_size_mpi(*new_comm);
+      remote_comm_size = get_comm_remote_size_mpi(*new_comm);
+
+      unsigned max_size;
+
+      max_size = MAX(local_comm_size, remote_comm_size);
+
+      unsigned * local_ranks;
+
+      local_ranks = malloc(max_size * sizeof(*local_ranks));
+
+      unsigned i;
+
+      for (i = 0; i < max_size; ++i)
+         local_ranks[i] = i;
+
+      if (local_group_ranks != NULL)
+         mpi_err_handler(MPI_Group_translate_ranks(local_group, local_comm_size,
+                                                   local_ranks, global_group,
+                                                   local_group_ranks), mpi_comm->comm);
+
+      if (remote_group_ranks != NULL)
+         mpi_err_handler(MPI_Group_translate_ranks(remote_group, remote_comm_size,
+                                                   local_ranks, global_group,
+                                                   remote_group_ranks), mpi_comm->comm);
+      free(local_ranks);
+   }
 
    mpi_err_handler(MPI_Comm_free(&local_comm), mpi_comm->comm);
    mpi_err_handler(MPI_Group_free(&global_group), mpi_comm->comm);
    mpi_err_handler(MPI_Group_free(&local_group), mpi_comm->comm);
    mpi_err_handler(MPI_Group_free(&remote_group), mpi_comm->comm);
    mpi_err_handler(MPI_Comm_free(&global_comm), mpi_comm->comm);
-
-   init_mpi_comm_(new_comm, new_mpi_comm);
 }
 
 unsigned get_comm_remote_size_mpi(struct communicator const comm) {
@@ -607,6 +640,9 @@ void comm_split_mpi(struct communicator comm, int color, int key,
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
 void comm_split_intercomm_mpi(struct communicator comm, int group,
+                              struct communicator * new_comm,
+                              unsigned * local_group_ranks,
+                              unsigned * remote_group_rank) {
                               struct communicator * new_comm) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
