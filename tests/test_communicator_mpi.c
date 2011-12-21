@@ -438,6 +438,71 @@ int main (void) {
       //---------------
 
       free_communicator(comm);
+      free(comm);
+   }
+
+   { // test with four processes in comm
+
+      //---------------
+      // setup
+      //---------------
+      struct communicator * comm;
+
+      comm = malloc(1 * sizeof(*comm));
+
+      init_mpi_comm(comm);
+
+      int rank;
+
+      rank = get_comm_rank(*comm);
+
+      // split if there is more than one process
+      if (get_comm_size(*comm) == 4) {
+
+         //---------------
+         // testing
+         //---------------
+
+         struct communicator intercomm;
+
+         // generate intercommunicator with process 0 in one group and 1,2,3 in the other
+         comm_split_intercomm(*comm, rank?1:0, &intercomm);
+
+         int comm_size;
+
+         comm_size = get_comm_size(intercomm);
+
+         if (((rank == 0) && (comm_size != 1)) || ((rank != 0) && (comm_size != 3)))
+            PUT_ERR("error in get_comm_size intercomm\n");
+
+         comm_size = get_comm_remote_size(intercomm);
+
+         if (((rank == 0) && (comm_size != 3)) || ((rank != 0) && (comm_size != 1)))
+            PUT_ERR("error in get_comm_remote_size intercomm\n");
+
+         if ((rank == 0) || (rank == 1)) {
+
+            int recv_buffer;
+            unsigned count;
+
+            count = 1;
+
+            comm_bsend(&rank, count, COMM_INT, 0, 0, &intercomm);
+            comm_recv(&recv_buffer, &count, COMM_INT, 0, 0, &intercomm);
+
+            if (rank != (recv_buffer^1))
+               PUT_ERR("error in comm_recv intercomm\n");
+         }
+
+         free_communicator(&intercomm);
+      }
+
+      //---------------
+      // cleanup
+      //---------------
+
+      free_communicator(comm);
+      free(comm);
    }
 
    if (TEST_EXIT_CODE) {

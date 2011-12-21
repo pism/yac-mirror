@@ -240,6 +240,39 @@ void comm_split(struct communicator comm, int color, int key,
    };
 }
 
+void comm_split_intercomm(struct communicator comm, int group,
+                          struct communicator * new_comm) {
+
+#ifdef DEBUG
+   fprintf(stderr, "communicator comm_split_intercomm: src %d, group %d, key %d\n",
+           get_comm_rank(comm), group, key);
+#endif
+
+   switch (comm.type) {
+
+      case LOCAL: {
+
+         // not implemented
+         exit(EXIT_FAILURE);
+      }
+      case MPI: {
+
+         comm_split_intercomm_mpi(comm, group, new_comm);
+         break;
+      }
+   };
+}
+
+unsigned get_comm_remote_size(struct communicator const comm) {
+
+   if (comm.type == LOCAL)
+      exit(EXIT_FAILURE); // not implemented
+   else if (comm.type == MPI)
+      return get_comm_remote_size_mpi(comm);
+
+   return -1;
+}
+
 void comm_abort(struct communicator comm) {
 
    switch (comm.type) {

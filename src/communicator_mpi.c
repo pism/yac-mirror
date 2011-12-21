@@ -429,6 +429,73 @@ void comm_split_mpi(struct communicator comm, int color, int key,
    init_mpi_comm_(new_comm, new_mpi_comm);
 }
 
+void comm_split_intercomm_mpi(struct communicator comm, int group,
+                              struct communicator * new_comm) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm.derived_type_data;
+
+   if (group < 0 || group > 1) {
+
+      fprintf(stderr, "%3d: wrong group argument for comm_split_intercomm_mpi\n",
+              get_comm_rank_mpi(comm));
+      MPI_Abort(mpi_comm->comm, -1);
+   }
+
+   MPI_Group global_group;
+
+   mpi_err_handler(MPI_Comm_group(mpi_comm->comm, &global_group), mpi_comm->comm);
+
+   MPI_Comm local_comm;
+
+   mpi_err_handler(MPI_Comm_split(mpi_comm->comm, group, get_comm_rank_mpi(comm),
+                                  &local_comm), mpi_comm->comm);
+
+   MPI_Group local_group;
+
+   mpi_err_handler(MPI_Comm_group(local_comm, &local_group), mpi_comm->comm);
+
+   MPI_Group remote_group;
+
+   mpi_err_handler(MPI_Group_difference(global_group, local_group, &remote_group),
+                   mpi_comm->comm);
+
+   int remote_comm_root = 0;
+   int remote_root;
+
+   mpi_err_handler(MPI_Group_translate_ranks(remote_group, 1, &remote_comm_root,
+                                             global_group, &remote_root),
+                   mpi_comm->comm);
+
+   MPI_Comm new_mpi_comm;
+
+   int tag;
+
+   mpi_err_handler(MPI_Intercomm_create(local_comm, 0, mpi_comm->comm, remote_root, tag,
+                                        &new_mpi_comm), mpi_comm->comm);
+
+   mpi_err_handler(MPI_Comm_free(&local_comm), mpi_comm->comm);
+   mpi_err_handler(MPI_Group_free(&global_group), mpi_comm->comm);
+   mpi_err_handler(MPI_Group_free(&local_group), mpi_comm->comm);
+   mpi_err_handler(MPI_Group_free(&remote_group), mpi_comm->comm);
+
+   init_mpi_comm_(new_comm, new_mpi_comm);
+}
+
+unsigned get_comm_remote_size_mpi(struct communicator const comm) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm.derived_type_data;
+
+   int size;
+
+   mpi_err_handler(MPI_Comm_remote_size(mpi_comm->comm, &size), mpi_comm->comm);
+
+   return size;
+}
+
 void comm_abort_mpi(struct communicator comm) {
 
    struct mpi_communicator * mpi_comm;
@@ -506,6 +573,11 @@ void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
    exit(EXIT_FAILURE);}
 void comm_split_mpi(struct communicator comm, int color, int key,
                     struct communicator * new_comm) {
+   exit(EXIT_FAILURE);}
+void comm_split_intercomm_mpi(struct communicator comm, int group,
+                              struct communicator * new_comm) {
+   exit(EXIT_FAILURE);}
+unsigned get_comm_remote_size_mpi(struct communicator const comm) {
    exit(EXIT_FAILURE);}
 void comm_abort_mpi(struct communicator comm) {
    exit(EXIT_FAILURE);}

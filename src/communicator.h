@@ -174,6 +174,26 @@ void comm_split(struct communicator comm, int color, int key,
                 struct communicator * new_comm);
 
 /**
+ * splits a %communicator into two intercommunicators (similar to MPI_Comm_split
+ * in combination with MPI_Intercomm_create)
+ * @param[in] comm
+ * @param[in] group is either 0 or 1 and specifies which group the local process will belong to
+ * @param[out] new_comm
+ */
+void comm_split_intercomm(struct communicator comm, int group,
+                          struct communicator * new_comm);
+
+/**
+ * gets the number of processes in the remote group of a inter-communicator
+ * @param[in] comm inter-communicator
+ * @return number of processes in comm
+ * @see comm_split_intercomm
+ *
+ * \remark this operation is only valid for inter-communicators
+ */
+unsigned get_comm_remote_size(struct communicator comm);
+
+/**
  * terminates program all processes in the %communicator (similar to MPI_Abort)
  * @param[in] comm
  */

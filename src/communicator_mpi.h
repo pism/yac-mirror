@@ -28,6 +28,9 @@ void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
                          enum comm_data_type data_type, struct communicator * comm);
 void comm_split_mpi(struct communicator comm, int color, int key,
                     struct communicator * new_comm);
+void comm_split_intercomm_mpi(struct communicator comm, int group,
+                              struct communicator * new_comm);
+unsigned get_comm_remote_size_mpi(struct communicator const comm);
 void comm_abort_mpi(struct communicator comm);
 void free_communicator_mpi(struct communicator * comm);
 void comm_finalize_mpi();
