@@ -443,13 +443,17 @@ void comm_split_intercomm_mpi(struct communicator comm, int group,
       MPI_Abort(mpi_comm->comm, -1);
    }
 
+   MPI_Comm global_comm;
+
+   mpi_err_handler(MPI_Comm_dup(mpi_comm->comm, &global_comm), mpi_comm->comm);
+
    MPI_Group global_group;
 
-   mpi_err_handler(MPI_Comm_group(mpi_comm->comm, &global_group), mpi_comm->comm);
+   mpi_err_handler(MPI_Comm_group(global_comm, &global_group), mpi_comm->comm);
 
    MPI_Comm local_comm;
 
-   mpi_err_handler(MPI_Comm_split(mpi_comm->comm, group, get_comm_rank_mpi(comm),
+   mpi_err_handler(MPI_Comm_split(global_comm, group, get_comm_rank_mpi(comm),
                                   &local_comm), mpi_comm->comm);
 
    MPI_Group local_group;
@@ -470,15 +474,15 @@ void comm_split_intercomm_mpi(struct communicator comm, int group,
 
    MPI_Comm new_mpi_comm;
 
-   int tag;
 
-   mpi_err_handler(MPI_Intercomm_create(local_comm, 0, mpi_comm->comm, remote_root, tag,
+   mpi_err_handler(MPI_Intercomm_create(local_comm, 0, global_comm, remote_root, 0,
                                         &new_mpi_comm), mpi_comm->comm);
 
    mpi_err_handler(MPI_Comm_free(&local_comm), mpi_comm->comm);
    mpi_err_handler(MPI_Group_free(&global_group), mpi_comm->comm);
    mpi_err_handler(MPI_Group_free(&local_group), mpi_comm->comm);
    mpi_err_handler(MPI_Group_free(&remote_group), mpi_comm->comm);
+   mpi_err_handler(MPI_Comm_free(&global_comm), mpi_comm->comm);
 
    init_mpi_comm_(new_comm, new_mpi_comm);
 }
