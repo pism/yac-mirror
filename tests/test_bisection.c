@@ -106,7 +106,7 @@ int main (void) {
    puts ("------ ascending axis data -----");
 #endif
 
-   location (search_data_int, data_length, axis_data_int, axis_length, position, found);
+   bisection_search_int (search_data_int, data_length, axis_data_int, axis_length, position, found);
 
 #ifdef VERBOSE
    for (i = 0; i < data_length; ++i) {
@@ -124,7 +124,7 @@ int main (void) {
       axis_data_int[i] = i;
    }
 
-   location (search_data_int, data_length, axis_data_int, axis_length, position, found);
+   bisection_search_int (search_data_int, data_length, axis_data_int, axis_length, position, found);
 
 #ifdef VERBOSE
    for (i = 0; i < data_length; ++i) {
