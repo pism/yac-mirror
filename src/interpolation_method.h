@@ -1,0 +1,146 @@
+#ifndef INTERPOLATION_METHOD_H
+#define INTERPOLATION_METHOD_H
+
+/** \file interpolation_method.h
+  * \brief methods to generate a interpolation plan \ref interpolation_plan
+ **/
+
+#include "fields.h"
+#include "global_search.h"
+#include "dep_list.h"
+#include "interpolation_plan.h"
+
+struct interpolation_method;
+
+struct interpolation_method_data_request {
+
+   unsigned num_corner_points; //!< number of required corner points
+   unsigned num_cell_points;   //!< number of required cell points
+   unsigned num_edge_points;   //!< number of required edge points
+   int * global_corner_ids;    //!< global ids of required corners
+   int * global_cell_ids;      //!< global ids of required cells
+   int * global_edge_ids;      //!< global ids of required edges
+   int * corner_ranks;         //!< rank of process which has the respective corner point
+   int * cell_ranks;           //!< rank of process which has the respective cell point
+   int * edge_ranks;           //!< rank of process which has the respective edge point
+};
+
+struct interpolation_method_vtable {
+
+   void (*do_search_interpolation_method)(struct interpolation_method ** method,
+                                          struct interpolation_plan_element ** plan_stack,
+                                          int * global_ids, double * x_coordinates,
+                                          double * y_coordinates, unsigned num_points,
+                                          unsigned * num_interpolated_points,
+                                          struct interpolation_method_data_request * data_request);
+
+   void (*finish_search_interpolation_method)(struct interpolation_method ** method,
+                                              struct interpolation_method_data_request ** data_request);
+
+   // recv_buffer points to data requested in recv_list
+   // after the interpolation the method will call the next method on the stack
+   // and set receive buffer to first entry after its own data
+
+
+   // cleanup (close open requests and free memory)
+   void (*free_interpolation_method)(struct interpolation_method * method);
+
+   struct global_search const * (*get_global_search)(struct interpolation_method * method);
+};
+
+
+/**
+ * frees memory associated to a interpolation_method_data_request object
+ *
+ * @param[in] request
+ */
+void free_interpolation_method_data_request(struct interpolation_method_data_request * request);
+
+/**
+ * initialses the generation of an interpolation plan
+ *
+ * @param[in]    method                   Contains an array of interpolation_method pointers.
+ *                                        These methods are used to interpolate the given
+ *                                        points. For each point only one method is used. If
+ *                                        a method fails for a number of points, the next
+ *                                        method in the array is applied.
+ * @param[out]    plan_stack              plan stack that does the actual interpolation
+ * @param[in,out] global_ids              Global ids of the points to be interpolated. Points
+ *                                        that are not interpolated (because they are by
+ *                                        another process or because they cannot be interpolated)
+ *                                        are moved to the end of this array.
+ * @param[in,out] x_coordinates           x coordinates of the points to be interpolated.
+ * @param[in,out] y_coordinates           y coordinates of the points to be interpolated.
+ * @param[in]     num_points              number of points in global_ids, x_coordinates and
+ *                                        y_coordinates.
+ * @param[out]    num_interpolated_points Each method returns in this array the number of
+ *                                        points that it interpolates.
+ *
+ * \remarks This routine only initialises the generation of the interpolation plan. It
+ *          needs to be finalised by a call to \ref finish_search_interpolation_method.
+ */
+void do_search_interpolation_method(struct interpolation_method ** method,
+                                    struct interpolation_plan_element ** plan_stack,
+                                    int * global_ids, double * x_coordinates,
+                                    double * y_coordinates, unsigned num_points,
+                                    unsigned * num_interpolated_points);
+
+/**
+ * finalises the generation of an interpolation plan
+ *
+ * @param[in]     method       interpolation_method array that was used in a call to
+ *                             \ref do_search_interpolation_method.
+ * @param[in,out] data_request
+ */
+void finish_search_interpolation_method(struct interpolation_method ** method,
+                                        struct interpolation_method_data_request * data_request);
+
+struct interpolation_method {
+
+   struct interpolation_method_vtable *vtable;
+};
+
+/**
+ * Exchanges search results of a interpolation method between the source
+ * processes and matches the search results of the local process with the
+ * remote once. It then calls a callback routine, which allows the
+ * interpolation method to adjust its results in order to avoid target points
+ * to be handled by multiple source processes.
+ *
+ * @param[in]     method                  interpolation method
+ * @param[in,out] global_ids              array containing the global ids of
+ *                                        the target points
+ * @param[in,out] num_interpolated_points number of interpolated points
+ * @param[in,out] num_points              total number of target points
+ * @param[in]     comm                    communicator that contains all source processes
+ * @param[in]     do_search_continue      callback routine that is called once
+ *                                        the exchange of results is finished,
+ *                                        it passes a list of global ids, that need
+ *                                        to be removed from the local global_ids,
+ *                                        x_coordinates and y_coordinates arrays,
+ *                                        because these respective target points are
+ *                                        handled by another source process
+ * @param[in]     user_data               pointer that is passed to the callback
+ *                                        routine
+ */
+void exchange_results_init(struct interpolation_method * method,
+                           int * global_ids,
+                           unsigned num_interpolated_points,
+                           unsigned num_points,
+                           struct communicator * comm,
+                           void (*do_search_continue)(
+                              void * user_data,
+                              int * global_ids_to_remove,
+                              unsigned num_global_ids),
+                           void * user_data);
+
+/**
+ * Ensures that the exchange initiated by \ref exchange_results_init is
+ * complete and that the callback routine do_search_continue was called.
+ * @param[in] method interpolation method
+ * @param[in] comm   communicator that contains all source processes
+ */
+void exchange_results_finish(struct interpolation_method * method,
+                             struct communicator * comm);
+
+#endif //INTERPOLATION_METHOD_H
