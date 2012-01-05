@@ -1,3 +1,15 @@
+#ifndef COMPONENT_H
+#define COMPONENT_H
+
+/** \file component.h
+  * \brief Structs and interfaces to defined model components
+  *
+  *        For each component a struct is generated to store component-specific
+  *        information like the grids defined by a particular component.
+  *
+ **/
+
+
 #ifdef __with_MPI
 #include "yacpar.h"
 #endif
@@ -25,3 +37,5 @@ struct component {
 
 void init_component (struct component * component, char const * name);
 void add_grid_to_component (struct component * component, struct grid * grid);
+
+#endif

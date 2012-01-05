@@ -1,6 +1,17 @@
 #ifndef DATA_EXCHANGE_H
 #define DATA_EXCHANGE_H
 
+/** \file data_exchange.h
+  * \brief Structs and interfaces to handle the exchange of data
+  *
+  * Routines for exchanging data between any two processes. Usually data
+  * are preceded by a header message followed by the data. The exchange routines
+  * support the sending of one-dimensional data (over the the interpolation is
+  * performed and two-dimensional data (bundles) where the second dimension can
+  * be the number of vertical levels or the number of bundles.
+  * 
+ **/
+
 #include "communicator.h"
 
 struct exchange_data {

@@ -1,6 +1,15 @@
 #ifndef FIELDS_H
 #define FIELDS_H
 
+/** \file fields.h
+  * \brief Structs and interfaces to defined coupling fields
+  *
+  *        For the coupling fields several types of action have to be stored
+  *        like the type of interpolation chosen by the user, the time operation
+  *        and results from the search.
+ **/
+
+
 #include "mask.h"
 #include "points.h"
 #include "domain.h"

@@ -1,6 +1,15 @@
 #ifndef GLOBAL_SEARCH_H
 #define GLOBAL_SEARCH_H
 
+/** \file domain.h
+  * \brief Structs and interfaces for the global search between two global domains
+  *
+  *        The global search takes into acount information of adjacent domains which
+  *        reside on a different process. In this sense it considers the information
+  *        of the global grid (in other words: the complete compute domain) rather
+  *        than just the information located on the local process.  
+ **/
+
 #include "domain.h"
 #include "communicator.h"
 

@@ -1,4 +1,10 @@
 
+/** \file interface.h
+  * \brief C User Interface
+  *
+  *        ... currently with support of a Fortran user interface via \ref cfortran.h 
+ **/
+
 #ifdef __with_MPI
 #include "yacpar.h"
 #endif

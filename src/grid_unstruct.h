@@ -1,6 +1,11 @@
 #ifndef GRID_UNSTRUCT_H
 #define GRID_UNSTRUCT_H
 
+/** \file grid_unstruct.h
+  * \brief Initialisation for 2-dimensional unstructured grids
+  *
+ **/
+
 #include "grid.h"
 
 void init_unstruct_grid(struct grid * grid, double * coordinates_x, 

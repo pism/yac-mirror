@@ -1,6 +1,12 @@
 #ifndef DOMAIN_H
 #define DOMAIN_H
 
+/** \file domain.h
+  * \brief Structs and interfaces to handle domains and subdomains 
+  *
+ **/
+
+
 #include "utils.h"
 #include "grid.h"
 #include "communicator.h"
@@ -58,7 +64,7 @@ struct halo_exchange_data {
 };
 
 /**
- * contains information on the part of the global data %domain that is processes by the
+ * contains information on the part of the global data %domain that is processed by the
  * local process
  */
 struct domain {

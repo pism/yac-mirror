@@ -1,6 +1,14 @@
 #ifndef COMMUNICATOR_H
 #define COMMUNICATOR_H
 
+/** \file communicator.h
+  * \brief Generic discription of communication
+  *
+  * Generic routines used for handling the communication
+  * for both local and mpi communication.
+  * 
+ **/
+
 #include "utils.h"
 
 #define COMM_ANYSOURCE (-1)

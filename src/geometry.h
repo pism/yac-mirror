@@ -1,6 +1,16 @@
 #ifndef GEOMETRY_H
 #define GEOMETRY_H
 
+/** \file geometry.h
+  * \brief Structs and interfaces for investigating the geometry and relations of cells
+  *
+  *        The functions are used to determine relations between
+  *        source and target cells. Complete cells are constructed
+  *        on the sphere by connecting cell vertices along either
+  *        great circles (along the orthodrome) or directly (along
+  *        the loxodrome).  
+ **/
+
 #include "grid.h"
 
 struct line {

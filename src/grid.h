@@ -1,19 +1,27 @@
 #ifndef GRID_H
 #define GRID_H
 
+/** \file grid.h
+  * \brief Structs and interfaces to handle grids
+  *
+  *        grid is only an abstract %grid object. The %grid type specific data of the "child class"
+  *        is stored in \ref child_data and set by the respective initialisation routine. \n
+  *        Most %grid routines are only virtual routines. Pointers to the actual routines
+  *        are stored in \ref child_callback, which is a pointer to an struct child_grid_data object.
+  *        These pointers are set by the initialisation routines of the specific %grid type
+  *       (e.g. \ref init_reg2d_grid).
+ **/
+
 #include "utils.h"
 
-// possible status of definition 
+/**
+  *  possible status of definition 
+ **/
 enum status_type {
    UNDECLARED = 0, //!< the grid was only initialised by \ref init_grid and is only an abstract object
    DECLARED   = 1, //!< the grid was initialised by a grid routine like init_reg2d_grid
 };
 
-/*! \brief general %grid structure
-
-   grid is only an abstract %grid object. The %grid type specific data of the "child class" is stored in \ref child_data and set by the respective initialisation routine.\n
-   Most %grid routines are only virtual routines. Pointers to the actual routines are stored in \ref child_callback, which is a pointer to an struct child_grid_data object. These pointers are set by the initialisation routines of the specific %grid type (e.g. \ref init_reg2d_grid).
-*/
 struct grid {
 
    // general grid data
@@ -48,7 +56,9 @@ struct edge {
    enum edge_type edge_type;
 };
 
-//! contains pointers to %grid type specific implementations of %grid routines.
+/**
+  *  contains pointers to %grid type specific implementations of %grid routines.
+ **/
 struct child_grid_data {
 
    void (*copy_grid)(struct grid const, struct grid *);

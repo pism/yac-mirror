@@ -1,3 +1,14 @@
+#ifndef EVENT_H
+#define EVENT_H
+
+/** \file event.h
+  * \brief Structs and interfaces to handle events
+  *
+  *        Event are defined based on the user input to trigger actions
+  *        for sending and receiving data (put and get action) during the
+  *        data exchange of (interpolated) fields.
+ **/
+
 enum action_type {
   NONE       = 0,
   COUPLING   = 1,
@@ -74,3 +85,5 @@ int get_event_elapsed_time ( int event_id );
 int get_event_delta_time ( int event_id );
 
 int get_event_time_operation ( int event_id );
+
+#endif

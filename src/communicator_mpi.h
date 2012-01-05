@@ -1,6 +1,13 @@
 #ifndef COMMUNICATOR_MPI_H
 #define COMMUNICATOR_MPI_H
 
+/** \file communicator_mpi.h
+  * \brief routines for using of mpi communicators
+  *
+  * Pendent to communicator_local, but for running parallel programms.
+  *
+ **/
+
 #include "communicator.h"
 
 void init_mpi_comm(struct communicator * comm);
