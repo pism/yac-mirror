@@ -38,6 +38,11 @@ MPI_Comm split ( unsigned int global_comp_id );
    - buffered send
    ----------------------------------------------------------------------- */
 
+/** \example test_bsend.c
+ *
+ * These are some examples on how to use \ref yac_bsend.
+ */
+
 int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
                 int dest, int tag, MPI_Comm comm );
 

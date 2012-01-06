@@ -3,6 +3,10 @@
 
 #include "communicator.h"
 
+/** \example test_communicator_local.c
+ * These are some examples on how to work with a local communicator.
+ */
+
 /** \file communicator_local.h
   * \brief routines for using of local communicators
   *

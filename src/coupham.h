@@ -3,6 +3,10 @@
 #include "component.h"
 #include "geometry.h"
 
+/** \example test_bisection.c
+ * These are some examples on how to use \ref bisection_search.
+ */
+
 /**
  * does a 1D bisection search for double precision data
  * @param[in] data data to be searched
@@ -41,6 +45,10 @@ void location (int const * data, unsigned data_length,
  */
 unsigned search_init (struct grid * grid_data);
 
+/** \example test_cell_search.c
+ * These are some examples on how to use \ref do_cell_search.
+ */
+
 /**
  * does a cell search \n determines for every target cell all overlapping source cells
  * @param[in] grid_data grid whose cells are searched in the grid associated with search_id
@@ -49,6 +57,10 @@ unsigned search_init (struct grid * grid_data);
  */
 void do_cell_search (struct grid const grid_data, unsigned const search_id, 
                      struct dep_list * tgt_to_src_cells);
+
+/** \example test_point_search.c
+ * This contains examples on how to use the point search.
+ */
 
 /**
  * does a point search \n searches for source cells that match the target corners

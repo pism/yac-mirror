@@ -1,6 +1,10 @@
 #ifndef EVENT_H
 #define EVENT_H
 
+/** \example test_events.c
+ * This show how to work with events.
+ */
+
 /** \file event.h
   * \brief Structs and interfaces to handle events
   *

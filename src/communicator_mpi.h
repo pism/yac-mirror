@@ -1,6 +1,10 @@
 #ifndef COMMUNICATOR_MPI_H
 #define COMMUNICATOR_MPI_H
 
+/** \example test_communicator_mpi.c
+ * These are some examples on how to work with a mpi communicator.
+ */
+
 /** \file communicator_mpi.h
   * \brief routines for using of mpi communicators
   *

@@ -1,6 +1,10 @@
 #ifndef GRID_H
 #define GRID_H
 
+/** \example test_grid.c
+ * This shows how to work with struct grid.
+ */
+
 /** \file grid.h
   * \brief Structs and interfaces to handle grids
   *
@@ -302,6 +306,10 @@ void copy_grid(struct grid const source, struct grid * target);
  * @param[in,out] cell
  */
 void free_grid_cell(struct grid_cell * cell);
+
+/** \example test_polecover.c
+ * This contains examples for cell_covers_pole.
+ */
 
 /**
  * checks whether a given cell covers a pole on the globe

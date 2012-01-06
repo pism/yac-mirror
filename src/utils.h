@@ -1,6 +1,10 @@
 #ifndef UTILS_H
 #define UTILS_H
 
+/** \example test_dep_list.c
+ * This contains examples on how to use struct dep_list.
+ */
+
 /** \brief dependency list
  *
  * data structure for storing and working with dependencies between unsigned integer data\n
@@ -238,6 +242,10 @@ if (!(c)) {\
    fprintf(stderr, "### Assertion violation: %s (%s = %d, %s = %d) in %s:%d\n", #c, #a, a, #b, b, __FILE__, __LINE__);\
    abort();\
 }
+
+/** \example test_quicksort.c
+ * This contains an example of how to use quicksort_index.
+ */
 
 void quicksort_index ( int * a, int n, int * idx);
 

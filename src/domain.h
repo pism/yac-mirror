@@ -1,6 +1,10 @@
 #ifndef DOMAIN_H
 #define DOMAIN_H
 
+/** \example test_domain.c
+ * This contains some examples on how to use struct domain and struct subdomain.
+ */
+
 /** \file domain.h
   * \brief Structs and interfaces to handle domains and subdomains 
   *

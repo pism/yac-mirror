@@ -1,6 +1,10 @@
 #ifndef DATA_EXCHANGE_H
 #define DATA_EXCHANGE_H
 
+/** \example test_data_exchange.c
+ * These are some examples on how to work with struct data_exchange.
+ */
+
 /** \file data_exchange.h
   * \brief Structs and interfaces to handle the exchange of data
   *

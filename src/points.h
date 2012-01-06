@@ -1,6 +1,10 @@
 #ifndef POINTS_H
 #define POINTS_H
 
+/** \example test_points.c
+ * This shows how to work with struct points.
+ */
+
 /** \file points.h
   * \brief Structs and interfaces for pointss
   *

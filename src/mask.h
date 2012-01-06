@@ -1,16 +1,19 @@
 #ifndef MASK_H
 #define MASK_H
 
-/** \file mask.h
-  * \brief Structs and interfaces for masks
-  *
- **/
-
-
 #include "utils.h"
 #include "grid.h"
 #include "points.h"
 #include "interpolation.h"
+
+/** \example test_mask.c
+ * This shows how to work with struct mask.
+ */
+
+/** \file mask.h
+  * \brief Structs and interfaces for masks
+  *
+ **/
 
 enum mask_handling {
 

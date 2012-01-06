@@ -47,6 +47,9 @@ module finterface_description
   !!
   !----------------------------------------------------------------------
 
+  !> \example test_init_final.F90
+  !! This contains an example on how to use yac_init and yac_ffinalize.
+
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the coupler initialisation
@@ -161,6 +164,9 @@ module finterface_description
 
 #endif
 
+  !> \example test_def_grid.F90
+  !! This shows how to use yac_fdef_subdomain.
+
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the subdomain definition
@@ -206,11 +212,16 @@ module finterface_description
 
 #endif
 
+  !> \example test_def_elements.F90
+  !! This shows how to use yac_fdef_elements.
+
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for the definition of subdomain elements
   !!
   !----------------------------------------------------------------------
+
+  
 
   interface yac_fdef_elements
 
@@ -347,6 +358,9 @@ module finterface_description
   end interface
 
 #endif
+
+  !> \example test_def_points.F90
+  !! This shows how to use yac_fdef_points.
 
   !----------------------------------------------------------------------
   !>

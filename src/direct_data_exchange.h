@@ -1,6 +1,10 @@
 #ifndef DIRECT_DATA_EXCHANGE_H
 #define DIRECT_DATA_EXCHANGE_H
 
+/** \example test_data_exchange_direct.c
+ * These are some examples on how to do an index based direct data exchange.
+ */
+
 /** \file direct_data_exchange.h
   * \brief Direct data exchange between two domains
   *

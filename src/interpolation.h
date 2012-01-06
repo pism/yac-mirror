@@ -1,15 +1,18 @@
 #ifndef INTERPOLATION_H
 #define INTERPOLATION_H
 
+#include "grid.h"
+#include "utils.h"
+#include "points.h"
+
+/** \example test_interpolation.c
+ * This show how to use struct interpolation.
+ */
+
 /** \file interpolation.h
   * \brief Interpolation based on calculated weights
   *
  **/
-
-
-#include "grid.h"
-#include "utils.h"
-#include "points.h"
 
 enum interpolation_type {
 

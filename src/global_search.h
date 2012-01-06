@@ -1,6 +1,10 @@
 #ifndef GLOBAL_SEARCH_H
 #define GLOBAL_SEARCH_H
 
+/** \example test_global_search.c
+ * This contains examples on how to use global search.
+ */
+
 /** \file domain.h
   * \brief Structs and interfaces for the global search between two global domains
   *

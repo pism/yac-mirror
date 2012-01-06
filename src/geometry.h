@@ -33,6 +33,10 @@ struct bounding_circle {
    double inc_angle; // height >= pi -> everything
 };
 
+/** \example test_overlap.c
+ * This contains examples on how to use check_overlap.
+ */
+
 /**
  * checks whether two cells overlap
  * @param[in] n_corners_src number of corners of the source cell
@@ -55,6 +59,10 @@ int check_overlap (int n_corners_src, struct line * const src,
 int check_overlap_cells (struct grid_cell const cell_a, 
                          struct grid_cell const cell_b);
 
+/** \example test_new_check_overlap.c
+ * This contains examples on how to use new_check_overlap_cells.
+ */
+
 /**
  * checks whether two cells overlap \n
  * in contrast to \ref check_overlap and \ref check_overlap_cells this routine uses a different algorithm that differentiates between different edge types (circle of longitue, circle of latitude, and great circle) \n
@@ -67,6 +75,10 @@ int check_overlap_cells (struct grid_cell const cell_a,
  */
 int new_check_overlap_cells (struct grid_cell const cell_a, 
                              struct grid_cell const cell_b);
+
+/** \example test_point_in_cell.c
+ * This contains examples on how to use point_in_cell.
+ */
 
 /**
  * checks whether a given point is within a given cell \n
@@ -95,6 +107,10 @@ double get_angle_rad(double a_lon, double b_lon);
  */
 double get_angle_deg(double a_lon, double b_lon);
 
+/** \example test_find_overlap.c
+ * This contains an example on how to use find_overlapping_cells.
+ */
+
 /**
  * searches for overlapping cells between grids \n
  * the user needs to provide a dependency list containing an initial search result that is used as a starting point, which is then refined
@@ -106,6 +122,10 @@ double get_angle_deg(double a_lon, double b_lon);
 void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_grid,
                              struct const_dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep);
+
+/** \example test_gcxgc.c
+ * This contains examples on how to use gcxgc.
+ */
 
 /**
  * computes the intersection points of two great circles \n
@@ -125,6 +145,10 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
  */
 int gcxgc (struct edge edge_a, struct edge edge_b,
            struct point * p, struct point * q);
+
+/** \example test_gcxlatc.c
+ * This contains examples on 
+ */
 
 /**
  * compute the intersection points of a great circles
@@ -146,6 +170,10 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
  */
 int gcxlatc (struct edge edge_a, struct edge edge_b,
              struct point * p, struct point * q);
+
+/** \example test_bnd_circle.c
+ * These are some examples on how to use \ref get_grid_bounding_circle.
+ */
 
 /**
  * gets a bounding circle for a grid
