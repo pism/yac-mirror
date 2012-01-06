@@ -528,7 +528,7 @@ subroutine yac_fput_r4 ( field_id,         &
   integer, intent (in)          :: nbr_bundles       !< [IN] number of vertical level or bundles
   real, intent (in)             :: send_field(nbr_hor_points,nbr_bundles)
                                                      !< [IN] returned field
-  integer, intent (out)         :: ierror
+  integer, intent (out)         :: ierror            !< [OUT] returned error
 
   double precision :: send_buffer(nbr_hor_points, nbr_bundles)
 
@@ -555,7 +555,7 @@ subroutine yac_fput_r8 ( field_id,         &
   integer, intent (in)          :: nbr_bundles      !< [IN] number of vertical level or bundles
   double precision, intent (in) :: send_field(nbr_hor_points,nbr_bundles)
                                                     !< [IN] returned field
-  integer, intent (out)         :: ierror
+  integer, intent (out)         :: ierror           !< [OUT] returned error
 
   call yac_cput ( field_id,         &
      &            nbr_hor_points,   &

@@ -4,12 +4,11 @@
 /** \file grid.h
   * \brief Structs and interfaces to handle grids
   *
-  *        grid is only an abstract %grid object. The %grid type specific data of the "child class"
-  *        is stored in \ref child_data and set by the respective initialisation routine. \n
-  *        Most %grid routines are only virtual routines. Pointers to the actual routines
-  *        are stored in \ref child_callback, which is a pointer to an struct child_grid_data object.
-  *        These pointers are set by the initialisation routines of the specific %grid type
-  *       (e.g. \ref init_reg2d_grid).
+  *        struct grid is used as an abstraction for all types of grids. It contains longitude
+  *        and latitude data of the corners and the mapping between cells and their corners and
+  *        edges. \n
+  *        In addition to the struct grid definition this file contains the declaration of a
+  *        set of routines that are valid for all grid types and do certain operations on grids.
  **/
 
 #include "utils.h"
@@ -22,6 +21,15 @@ enum status_type {
    DECLARED   = 1, //!< the grid was initialised by a grid routine like init_reg2d_grid
 };
 
+/** \brief general %grid structure
+  *
+  *        grid is only an abstract %grid object. The %grid type specific data of the "child class"
+  *        is stored in \ref child_data and set by the respective initialisation routine. \n
+  *        Most %grid routines are only virtual routines. Pointers to the actual routines
+  *        are stored in \ref child_callback, which is a pointer to an struct child_grid_data object.
+  *        These pointers are set by the initialisation routines of the specific %grid type
+  *       (e.g. \ref init_reg2d_grid).
+  **/
 struct grid {
 
    // general grid data

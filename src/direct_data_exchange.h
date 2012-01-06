@@ -23,7 +23,7 @@
  * @param[out] exchange            data and metadata to be exchanged
  * @param[in]  local_domain        identifier for the local domain
  * @param[in]  remote_domain_name  identifier for the remote domain
- * @param[in]  communicator        local of mpi communicator
+ * @param[in]  comm                local of mpi communicator
  * @param[in]  data_location       location of data [EDGE|CELL|CENTER]
  *
  */
