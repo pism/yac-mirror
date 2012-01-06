@@ -54,7 +54,7 @@ void init_interpolation_g (struct interpolation * interpolation,
 /**
  * @param[out] interpolation handle to internal interpolation data
  * @param[in]  src_points    source point set
- * @param[in]  tgt_to_src
+ * @param[in]  size_tgt_to_src
  * @param[in]  tgt_points    target point set
  * @param[in]  deps          cell or point search results
  * @param[in]  type          type of the interpolation
