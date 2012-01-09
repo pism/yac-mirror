@@ -1,5 +1,5 @@
-CPPKEY="-D__with_MPI -D__WITHOUT_ISO_C_BINDING -Df2cFortran"
-CPPKEY="-D__with_MPI"
+CPPKEY="-DUSE_MPI -D__WITHOUT_ISO_C_BINDING -Df2cFortran"
+CPPKEY="-DUSE_MPI"
 
 CC="/home/rene/OpenMPI-1.4.3_g95/bin/mpicc"
 CFLAGS="-c -g -Wall -std=c99 -pg -I../src -Df2cFortran"

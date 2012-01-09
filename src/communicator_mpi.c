@@ -5,7 +5,7 @@
 #include "communicator_mpi.h"
 #include "yacpar.h"
 
-#ifdef __with_MPI
+#ifdef USE_MPI
 
 struct mpi_communicator_message {
 

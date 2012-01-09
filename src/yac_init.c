@@ -7,7 +7,7 @@ void yac_init ( ) {
   char filename[132];
   int l_debug;
 
-#ifdef __with_MPI 
+#ifdef USE_MPI 
 
   int ierr;
   int ierror;

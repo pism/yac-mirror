@@ -1,4 +1,4 @@
-#ifdef __with_MPI
+#ifdef USE_MPI
 #include "mpi.h"
 #endif
 
@@ -13,7 +13,7 @@
   int MPI_is_initialized_by_yac;
   int MPI_is_finalized;
 
-#ifdef __with_MPI
+#ifdef USE_MPI
 
   MPI_Comm global_comm;
 
@@ -25,7 +25,7 @@
   char err_string[MPI_MAX_ERROR_STRING];
 
 /* =======================================================================
-   Interfaces __with_MPI
+   Interfaces USE_MPI
    ======================================================================= */
 
 /* -----------------------------------------------------------------------
@@ -54,7 +54,7 @@ int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
 
 int split ( unsigned int global_comp_id );
 
-#endif /* __with_MPI */
+#endif /* USE_MPI */
 
 /* =======================================================================
    Macros

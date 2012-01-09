@@ -26,7 +26,7 @@ void init_component (struct component * component, char const * name) {
    printf ("global component id is %u \n", component->global_comp_id);
 #endif
 
-#ifdef __with_MPI
+#ifdef USE_MPI
    // component->communicator = split (component->global_comp_id);
 #else
    component->communicator = 0;

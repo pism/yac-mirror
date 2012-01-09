@@ -5,7 +5,7 @@
   *        ... currently with support of a Fortran user interface via \ref cfortran.h 
  **/
 
-#ifdef __with_MPI
+#ifdef USE_MPI
 #include "yacpar.h"
 #endif
 #ifdef __WITHOUT_ISO_C_BINDING
@@ -82,7 +82,7 @@
      FCALLSCSUB2 ( get_localcomm, GET_LOCALCOMM, get_localcomm, PINT, INT )
 #endif
 
-#ifdef __with_MPI
+#ifdef USE_MPI
      void yac_cget_localcomm ( MPI_Comm *local_communicator, int comp_id );
 #else
      void yac_cget_localcomm ( int *local_communicator, int comp_id );

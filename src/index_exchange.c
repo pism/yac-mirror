@@ -1,6 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
-#ifdef __with_MPI
+#ifdef USE_MPI
 #include <mpi.h>
 #include "yacpar.h"
 #endif
@@ -48,7 +48,7 @@ int ierr;
 
 int action;
 
-#ifdef __with_MPI
+#ifdef USE_MPI
 int initag = 1000000;
 MPI_Status rstatus;
 MPI_Status wstatus;
@@ -71,7 +71,7 @@ int yac_get ( int const field_id,
 
   int ierror = 0;
 
-#ifdef __with_MPI
+#ifdef USE_MPI
 
   static MPI_Request *lrequests = NULL;
   static MPI_Request lrequest;
@@ -230,7 +230,7 @@ int yac_put ( int const field_id,
 
   int ierror = 0;
 
-#ifdef __with_MPI
+#ifdef USE_MPI
 
   int coupling   = 0;
   int end_of_run = 0;

@@ -10,7 +10,7 @@
  **/
 
 
-#ifdef __with_MPI
+#ifdef USE_MPI
 #include "yacpar.h"
 #endif
 #include "grid.h"
@@ -25,7 +25,7 @@ struct component {
   int numOfGrids;
   unsigned int global_comp_id;
   struct grid ** grids;
-#ifdef __with_MPI
+#ifdef USE_MPI
   MPI_Comm communicator;
   MPI_Comm active_communicator;
 #else

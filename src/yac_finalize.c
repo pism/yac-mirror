@@ -3,7 +3,7 @@
 
 void yac_finalize ( ) {
 
-#ifdef __with_MPI
+#ifdef USE_MPI
 
   int ierror;
   int ierr;

@@ -13,7 +13,7 @@ int main()
   double *send_buffer;
   double *recv_buffer;
 
-#ifdef __with_MPI
+#ifdef USE_MPI
   MPI_Status lstatus;
 
   int nMessages = 3;
@@ -31,7 +31,7 @@ int main()
     send_buffer[i] = 0;
     recv_buffer[i] = 0;
   }
-#ifdef __with_MPI
+#ifdef USE_MPI
   ierror = MPI_Initialized ( &flag );
   if (ierror != MPI_SUCCESS) PUT_ERR("error in MPI_Initialized")
 
@@ -50,7 +50,7 @@ int main()
   printf("%i %i \n", rank, npes); 
 #endif
 
-#ifdef __with_MPI
+#ifdef USE_MPI
   if (npes == 2) {
      if ( rank == 0 ) {
        for (j=0; j<nMessages; j++ ) {

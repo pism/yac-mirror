@@ -57,7 +57,7 @@ struct temp_subdomain {
 
 /* -------------------------------------------------------------------------------- */
 
-#ifdef __with_MPI
+#ifdef USE_MPI
 
 /* internal routine to serve the Fortran interface */
 

@@ -2,7 +2,7 @@
 
 program test_init_finalize
 
-#ifdef __with_MPI
+#ifdef USE_MPI
   use mpi
 #endif
   use utest
@@ -25,7 +25,7 @@ program test_init_finalize
 
   call yac_fget_localcomm ( local_communicator, comp_id )
 
-#ifdef __with_MPI
+#ifdef USE_MPI
   call MPI_COMM_SIZE ( local_communicator, npes, ierror )
   call MPI_COMM_RANK ( local_communicator, mype, ierror )
 

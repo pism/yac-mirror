@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include "yacpar.h"
 
-#ifdef __with_MPI
+#ifdef USE_MPI
 
 MPI_Comm split ( unsigned int global_comp_id ) {
 

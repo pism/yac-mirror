@@ -3,7 +3,7 @@
 
 #include "tests.h"
 
-#ifdef __with_MPI
+#ifdef USE_MPI
 
 #include "communicator.h"
 #include "communicator_mpi.h"
