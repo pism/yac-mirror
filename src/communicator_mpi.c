@@ -245,18 +245,13 @@ void comm_recv_callback_mpi(unsigned count, enum comm_data_type data_type,
 
    unsigned request_idx;
 
-   // get free request handle
-   request_idx = get_free_message_handle(mpi_comm);
-
    void * buffer;
 
    // allocate memory for message
    buffer = malloc(count * get_data_type_size(data_type));
 
-   // set up irecv
-   mpi_err_handler(MPI_Irecv(buffer, count, get_mpi_datatype(data_type), source,
-                             tag, mpi_comm->comm,
-                             mpi_comm->requests+request_idx), mpi_comm->comm);
+   // get free request handle
+   request_idx = get_free_message_handle(mpi_comm);
 
    mpi_comm->mpi_messages[request_idx].message_is_free = 1 == 0;
    mpi_comm->mpi_messages[request_idx].recv_callback = recv_callback;
@@ -270,6 +265,14 @@ void comm_recv_callback_mpi(unsigned count, enum comm_data_type data_type,
    mpi_comm->mpi_messages[request_idx].message.dst_rank = mpi_comm->rank;
    mpi_comm->mpi_messages[request_idx].message.src_rank = source;
 
+   if (source == COMM_ANYSOURCE)
+      source = MPI_ANY_SOURCE;
+
+   // set up irecv
+   mpi_err_handler(MPI_Irecv(buffer, count, get_mpi_datatype(data_type), source,
+                             tag, mpi_comm->comm,
+                             mpi_comm->requests+request_idx), mpi_comm->comm);
+
    check_open_requests(comm);
 }
 
@@ -282,6 +285,9 @@ void comm_recv_mpi(void * recv_buffer, unsigned * count,
    mpi_comm = comm->derived_type_data;
 
    MPI_Status status;
+
+   if (source == COMM_ANYSOURCE)
+      source = MPI_ANY_SOURCE;
 
    mpi_err_handler(MPI_Recv(recv_buffer, *count, get_mpi_datatype(data_type),
                             source, tag, mpi_comm->comm, &status),
