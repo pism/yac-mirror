@@ -72,7 +72,11 @@ libyac_a_SOURCES = 							\
 AM_FCFLAGS =
 
 if ! use_iso_c_fortran
-AM_FCFLAGS += -D__WITHOUT_ISO_C_BINDING
+AM_FCFLAGS += $(FPP_DEFOPT)__WITHOUT_ISO_C_BINDING
+endif
+
+if USE_MPI
+AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
 endif
 
 finterface.$(OBJEXT): finterface_description.$(OBJEXT)

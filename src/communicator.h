@@ -9,6 +9,10 @@
   * 
  **/
 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 #include "dep_list.h"
 
 #define COMM_ANYSOURCE (-1)

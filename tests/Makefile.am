@@ -93,7 +93,12 @@ LDADD = ../src/libyac.a -lm
 AM_FCFLAGS = -I../src
 
 if ! use_iso_c_fortran
-AM_FCFLAGS += -D__WITHOUT_ISO_C_BINDING
+AM_FCFLAGS += $(FPP_DEFOPT)__WITHOUT_ISO_C_BINDING
 endif
+
+if USE_MPI
+AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
+endif
+
 
 TESTS = $(noinst_PROGRAMS) test_mpi_communicator.sh test_mpi_direct_data_exchange_coll.sh 

@@ -5,6 +5,10 @@
   *        ... currently with support of a Fortran user interface via \ref cfortran.h 
  **/
 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 #ifdef USE_MPI
 #include "yacpar.h"
 #endif
