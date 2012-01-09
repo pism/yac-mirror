@@ -1,7 +1,7 @@
 #ifndef GRID_REG2D_H
 #define GRID_REG2D_H
 
-/** \file grid_unstruct.h
+/** \file grid_reg2d.h
   * \brief Initialisation for 2-dimensional fully regular grids
   *
   *        grids with longitudinal coordinates aligned along constant latitudes

@@ -5,7 +5,7 @@
  * This contains examples on how to use global search.
  */
 
-/** \file domain.h
+/** \file global_search.h
   * \brief Structs and interfaces for the global search between two global domains
   *
   *        The global search takes into acount information of adjacent domains which

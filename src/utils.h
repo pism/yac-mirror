@@ -1,6 +1,14 @@
 #ifndef UTILS_H
 #define UTILS_H
 
+/** \file utils.h
+  * \brief Utlity functions for dependency lists 
+  *
+  *        Dependency lists and small general functions
+  *
+ **/
+
+
 /** \example test_dep_list.c
  * This contains examples on how to use struct dep_list.
  */
