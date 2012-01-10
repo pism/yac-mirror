@@ -493,7 +493,7 @@ void unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
 
    unsigned i;
    for (i = 1; i <= num_corners; ++i)
-      cell->edge_type[i-1] = uint_buf[i];
+     cell->edge_type[i-1] = (enum edge_type)uint_buf[i];
 }
 
 void free_grid(struct grid * grid) {

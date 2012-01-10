@@ -239,7 +239,7 @@ void init_packed_cell_grid(struct grid * grid, double * dble_buf,
 
       for (j = 0; j < *curr_num_corners; ++j) {
 
-         curr_edge_type[j] = curr_num_corners[j+1];
+         curr_edge_type[j] = (enum edge_type) curr_num_corners[j+1];
          curr_cell_corners_x[j] = curr_dble_buf[j];
          curr_cell_corners_y[j] = curr_dble_buf[j+*curr_num_corners];
       }
