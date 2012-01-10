@@ -221,7 +221,7 @@ module finterface_description
   !!
   !----------------------------------------------------------------------
 
-  
+
 
   interface yac_fdef_elements
 
@@ -737,7 +737,7 @@ module finterface_description
   interface
 
      subroutine yac_fdef_field ( field_name,       &
-                                 subdomain_id,     &     
+                                 subdomain_id,     &
                                  point_ids,        &
                                  mask_ids,         &
                                  field_id )
@@ -919,7 +919,7 @@ module finterface_description
        integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
        integer ( kind=c_int ), value :: nbr_hor_points      !< [IN] number of horizontal points
        integer ( kind=c_int ), value :: nbr_bundles         !< [IN] number of vertical level or bundles
-       real    ( kind=c_double )     :: recv_field(nbr_hor_points,nbr_bundles)       
+       real    ( kind=c_double )     :: recv_field(nbr_hor_points,nbr_bundles)
                                                             !< [OUT] returned field
        integer ( kind=c_int )        :: info                !< [OUT] returned info
        integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
@@ -961,7 +961,7 @@ module finterface_description
 
        use, intrinsic :: iso_c_binding
 
-       integer ( kind=c_int ), value :: local_communicator
+       integer ( kind=c_int ) :: local_communicator
        integer ( kind=c_int ), value :: comp_id
 
      end subroutine get_localcomm
