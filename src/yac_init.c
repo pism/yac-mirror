@@ -12,8 +12,8 @@ void yac_init ( ) {
   int ierr;
   int ierror;
 
-  int argc;
-  char **argv;
+  int argc = 0;
+  char **argv = NULL;
 
   l_debug = 1;
 
