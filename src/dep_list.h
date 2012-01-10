@@ -40,7 +40,7 @@ struct dep_list {
 
 /**
  * const_dep_list has the same memory layout as dep_list, 
- * however the content is constant
+ * however the content is write-protected
  */
 struct const_dep_list {
    unsigned const num_elements;
@@ -121,7 +121,7 @@ unsigned get_dependency_offset(struct dep_list list, unsigned index);
 /**
  * search for a given dependency in a dependency list
  * @param[in] list dependency list
- * @param[in] dependency dependency that is to be search for
+ * @param[in] dependency dependency that is to be searched for
  * @return 0 if the list does not contain the respective dependency
  */
 unsigned list_contains_dependency(struct dep_list list, unsigned dependency);
