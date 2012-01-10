@@ -73,7 +73,7 @@ struct temp_subdomain {
 
        int commf = MPI_Comm_c2f(comm_local);
 
-       comm = &commf;
+       *comm = commf;
 
        return;
      }
