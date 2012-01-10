@@ -101,7 +101,7 @@ AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
 endif
 
 
-TESTS = $(noinst_PROGRAMS) test_mpi_communicator.sh test_mpi_direct_data_exchange_coll.sh 
+TESTS = $(noinst_PROGRAMS) test_mpi_communicator.sh test_mpi_direct_data_exchange_coll.sh
 
 test_def_elements.$(OBJEXT): utest.$(OBJEXT)
 test_def_elements_x_LDADD = utest.$(OBJEXT) $(LDADD)
