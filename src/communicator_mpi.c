@@ -110,7 +110,7 @@ MPI_Datatype get_mpi_datatype(enum comm_data_type type) {
       case(COMM_INT):
          return MPI_INTEGER;
       default:
-         return NULL;
+         return MPI_DATATYPE_NULL;
    };
 }
 
