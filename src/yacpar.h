@@ -3,7 +3,7 @@
 #endif
 
 #ifdef USE_MPI
-#include "mpi.h"
+#include <mpi.h>
 #endif
 
 /* Stuff for the parallelisation of the coupler
