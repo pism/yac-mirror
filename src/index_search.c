@@ -4,7 +4,7 @@
 #include <stdlib.h>
 
 #include "coupham.h"
-#include "utils.h"
+#include "dep_list.h"
 #include "grid.h"
 #include "domain.h"
 #include "fields.h"

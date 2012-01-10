@@ -11,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "yacpar.h"
-#include "utils.h"
+#include "dep_list.h"
 
 /* -----------------------------------------------------------------------
 

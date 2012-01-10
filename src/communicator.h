@@ -9,7 +9,7 @@
   * 
  **/
 
-#include "utils.h"
+#include "dep_list.h"
 
 #define COMM_ANYSOURCE (-1)
 

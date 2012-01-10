@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "component.h"
+#include "utils.h"
 
 void init_component (struct component * component, char const * name) {
 

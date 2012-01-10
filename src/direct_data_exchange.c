@@ -7,6 +7,7 @@
 #include "points.h"
 #include "communicator.h"
 #include "utils.h"
+#include "dep_list.h"
 
 // tags used for setting up the data_exchange structure for a direct exchange between
 // identical grids

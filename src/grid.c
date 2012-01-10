@@ -3,7 +3,7 @@
 #include <stdio.h>
 
 #include "grid.h"
-#include "utils.h"
+#include "dep_list.h"
 #include "math.h"
 #include "geometry.h"
 

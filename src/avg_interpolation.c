@@ -1,5 +1,5 @@
 #include <stdlib.h>
-#include "utils.h"
+#include "dep_list.h"
 #include "avg_interpolation.h"
 
 void init_avg_interpolation (struct interpolation * interpolation,

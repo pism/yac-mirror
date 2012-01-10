@@ -2,7 +2,7 @@
 #define INTERPOLATION_H
 
 #include "grid.h"
-#include "utils.h"
+#include "dep_list.h"
 #include "points.h"
 
 /** \example test_interpolation.c

@@ -6,6 +6,7 @@
 #include "domain.h"
 #include "communicator.h"
 #include "geometry.h"
+#include "utils.h"
 
 /** \file
    \msc

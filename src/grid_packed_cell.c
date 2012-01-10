@@ -2,7 +2,7 @@
 
 #include "grid.h"
 #include "grid_packed_cell.h"
-#include "utils.h"
+#include "dep_list.h"
 #include "geometry.h"
 
 struct packed_cell_grid {

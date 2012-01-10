@@ -3,7 +3,7 @@
 
 #include "domain.h"
 #include "communicator.h"
-#include "utils.h"
+#include "dep_list.h"
 #include "data_exchange.h"
 #include "halo_data_exchange.h"
 #include "points.h"

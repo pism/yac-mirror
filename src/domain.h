@@ -10,12 +10,10 @@
   *
  **/
 
-
-#include "utils.h"
 #include "grid.h"
 #include "communicator.h"
 #include "points.h"
-#include "utils.h"
+#include "dep_list.h"
 #include "data_exchange.h"
 #include "geometry.h"
 

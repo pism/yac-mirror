@@ -2,7 +2,7 @@
 #include <string.h>
 #include <float.h>
 
-#include "utils.h"
+#include "dep_list.h"
 #include "points.h"
 #include "interpolation.h"
 

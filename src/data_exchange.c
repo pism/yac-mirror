@@ -4,7 +4,7 @@
 #include "data_exchange.h"
 #include "domain.h"
 #include "communicator.h"
-#include "utils.h"
+#include "dep_list.h"
 
 static void generate_tag_string(char * buf, char const * domain_a,
                                 char const * domain_b, char const * type,

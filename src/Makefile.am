@@ -19,6 +19,8 @@ libyac_a_SOURCES = 							\
 	component.h							\
 	data_exchange.c							\
 	data_exchange.h							\
+	dep_list.c							\
+	dep_list.h							\
 	direct_data_exchange.c						\
 	direct_data_exchange.h						\
 	direct_data_exchange_coll.c					\

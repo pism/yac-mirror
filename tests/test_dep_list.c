@@ -1,5 +1,5 @@
 #include "tests.h"
-#include "utils.h"
+#include "dep_list.h"
 
 int main (void) {
 

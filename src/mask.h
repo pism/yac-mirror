@@ -1,7 +1,7 @@
 #ifndef MASK_H
 #define MASK_H
 
-#include "utils.h"
+#include "dep_list.h"
 #include "grid.h"
 #include "points.h"
 #include "interpolation.h"

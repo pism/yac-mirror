@@ -5,6 +5,7 @@
 #include "grid.h"
 #include "grid_curve2d.h"
 #include "utils.h"
+#include "dep_list.h"
 #include "geometry.h"
 
 struct curve2d_grid {

@@ -14,7 +14,7 @@
 #include "yacpar.h"
 #endif
 #include "grid.h"
-#include "utils.h"
+#include "dep_list.h"
 
 // general component struct
 struct component {

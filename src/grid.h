@@ -15,7 +15,7 @@
   *        set of routines that are valid for all grid types and do certain operations on grids.
  **/
 
-#include "utils.h"
+#include "dep_list.h"
 
 /**
   *  possible status of definition 
