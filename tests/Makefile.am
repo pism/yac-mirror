@@ -102,3 +102,15 @@ endif
 
 
 TESTS = $(noinst_PROGRAMS) test_mpi_communicator.sh test_mpi_direct_data_exchange_coll.sh 
+
+test_def_elements.$(OBJEXT): utest.$(OBJEXT)
+test_def_elements_x_LDADD = utest.$(OBJEXT) $(LDADD)
+
+test_def_grid.$(OBJEXT): utest.$(OBJEXT)
+test_def_grid_x_LDADD = utest.$(OBJEXT) $(LDADD)
+
+test_def_points.$(OBJEXT): utest.$(OBJEXT)
+test_def_points_x_LDADD = utest.$(OBJEXT) $(LDADD)
+
+test_init_final.$(OBJEXT): utest.$(OBJEXT)
+test_init_final_x_LDADD = utest.$(OBJEXT) $(LDADD)
