@@ -1,6 +1,10 @@
 #ifndef COMPONENT_H
 #define COMPONENT_H
 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 /** \file component.h
   * \brief Structs and interfaces to defined model components
   *
