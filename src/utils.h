@@ -1,7 +1,7 @@
 #ifndef UTILS_H
 #define UTILS_H
 
-/** \file dep_list.h
+/** \file utils.h
   * \brief Utlity functions
   *
   *        Small general utility functions:
