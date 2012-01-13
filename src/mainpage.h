@@ -16,11 +16,24 @@ Moritz Hanke & Rene Redler
 
 <h2>Rationale</h2>
 
-<p>The YAC development started as a pilot study to investigate the coupling
-between unstructured meshes. Rather than implementing all required functionality
-directly into an existing coupler like OASIS4 we decided to ground our effort on a
-light weight software infrastructure. In order not to repeat the problems we
-encounter with OASIS4 we stick to the following:</p>
+<p>"A complete rewrite of legacy science software, with a specific
+focus on clarity, can prove useful. It uncovers bugs, provide a
+definitive statement of the underlying algorithm, lets scientists
+easily pose and answer new research questions, makes it easier to
+develop new visualizations and other interfaces, and makes the code
+considerably more accessible to interested third parties and the
+public."</p>
+
+<p>[N. Barnes and D. Jones, 2011: Clear Climate Code: Rewriting Legacy
+Science Software for Clarity. IEEE Software, Nov/Dec 2011, 36 -
+42.]</p>
+
+<p>The YAC development started as a pilot study to investigate the
+coupling between unstructured meshes. Rather than implementing all
+required functionality directly into an existing coupler like OASIS4
+we decided to ground our effort on a light weight software
+infrastructure. In order not to repeat the problems we encounter with
+OASIS4 we stick to the following:</p>
 
 <dl>
         <dt></dt>
