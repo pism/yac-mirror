@@ -8,8 +8,11 @@
   * vertices are averaged to obtain a value for the target point. All
   * contributing vertex point get an equal weight. 
   *
+  * @param[in] interpolation      interpolation weights and search results
+  * @param[in] deps               the dependencies contain for each target corner index
+  *                               the source coordinates that to be used for its interpolation
+  *
  **/
-
 
 // the dependencies contain for each target corner index the source coordinates
 // that to be used for its interpolation

@@ -8,10 +8,13 @@
   * value for the traget point. All contributing source points get an
   * equal weight. 
   *
+  * @param[in] interpolation      interpolation weights and search results
+  * @param[in] deps               the dependencies contain for each target corner index
+  *                               a source cell that is to be used for its interpolation
+  * @param[in] src_points         list of source points 
+  * @param[in] tgt_points         list of target points 
+  *
  **/
-
-// the dependencies contain for each target corner index a source cell
-// that is to be used for its interpolation
 
 void init_cce_interpolation (struct interpolation * interpolation,
                              struct points * src_points,
