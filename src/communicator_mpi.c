@@ -126,6 +126,9 @@ void deliver_callback_message(struct communicator * comm, unsigned request_idx,
                                  (int*)&(mpi_comm->mpi_messages[request_idx].message.count)),
                    mpi_comm->comm);
 
+   if (mpi_comm->mpi_messages[request_idx].message.src_rank == COMM_ANYSOURCE)
+      mpi_comm->mpi_messages[request_idx].message.src_rank = status->MPI_SOURCE;
+
    if (mpi_comm->mpi_messages[request_idx].recv_callback != NULL)
       mpi_comm->mpi_messages[request_idx].recv_callback(comm,
          mpi_comm->mpi_messages[request_idx].message,
@@ -329,6 +332,9 @@ void comm_wait_mpi(struct communicator * comm, unsigned tag) {
           mpi_comm->mpi_messages[i].message.tag == tag) {
 
          waitany_open_requests(comm);
+
+         i = 0; // need to restart i because, a new request could have been generated
+
       } else {
          ++i;
       }
