@@ -27,6 +27,12 @@ void check_mpi_error(int err, MPI_Comm comm) {
    }
 }
 
+/** \file index_search.c
+  * \brief Search for integer indices on remote MPI processes
+  *
+  *  This routine is not yet tested. non-MPI is not yet supported.
+ **/
+
 void index_search ( int source_comp_id, int source_grid_id, int location ) {
 
   struct source * source_locs;

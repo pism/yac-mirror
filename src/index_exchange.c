@@ -65,7 +65,15 @@ int msg_to_tgt[3];
 int * msg_fm_src;
 #endif
 
+/** \file index_exchange.c
+  * \brief Data exchange (put and get) based on \ref index_search 
+
 /* ---------------------------------------------------------------------- */
+
+/** \brief Sending of data based on \ref index_search 
+  *
+  *  This routine is not yet tested. non-MPI is not yet supported.
+ **/
 
 int yac_get ( int const field_id,
               int const nbr_hor_points,
@@ -227,6 +235,10 @@ int yac_get ( int const field_id,
 
 /* ---------------------------------------------------------------------- */
 
+/** \brief Receiving of data based on \ref index_search 
+  *
+  *  This routine is not yet tested. non-MPI is not yet supported.
+ **/
 int yac_put ( int const field_id,
               int const nbr_hor_points,
               int const nbr_vrt_bundles,

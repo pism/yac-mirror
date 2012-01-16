@@ -6,6 +6,10 @@
 #include "grid_unstruct.h"
 #include "utils.h"
 
+/** \file grid_unpack.c
+  * \brief Generic rountine to initialise packing of grids.
+ **/
+
 void unpack_grid(struct grid * grid, double * dble_buf, unsigned * dble_buf_data_size,
                  unsigned * uint_buf, unsigned * uint_buf_data_size) {
 

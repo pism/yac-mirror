@@ -4,9 +4,12 @@
 /** \file halo_data_exchange.h
   * \brief Intialisation for the halo exchange in a domain
   *
-  *        sets the data_exchange structures for the halo exchange in domain
-  *        this initialisation is automatically called by the routine init_domain
+  *        Sets the data_exchange structures for the halo exchange in domain.
+  *        This initialisation is automatically called by the routine init_domain.
   *        enddef_domain does the required call to enddef_data_exchange.
+  *
+  * @param[in]  domain           identifier for the domain
+  * @param[in]  data_location    location of data [EDGE|CELL|CENTER]
   *
  **/
 

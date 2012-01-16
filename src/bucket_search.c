@@ -4,6 +4,18 @@
 #include "coupham.h"
 #include "grid_reg2d.h"
 
+/** \file bucket_search.c
+ *  \brief Set of functions to perform the bucket search
+ *
+ *  For a certain (local) domain a so-called bucket grid is defined
+ *  based on a regluar longitude-latitude grid. Points at longitudes
+ *  i and i+1 and at latitude j and j+1 form a regular cell (bucket).
+ *  This bucket grid is used as an auxillary grid. For any set of data
+ *  grid points the bucket is determined into which a data grid point
+ *  falls into. The search on the bucket grid is performed with a
+ *  bisection search algorithm (see \ref bisection_search.c).
+ **/
+
 static struct {
    struct grid bucket_grid;
    struct grid * grid_data;

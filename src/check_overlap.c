@@ -3,19 +3,53 @@
 #include "math.h"
 #include "utils.h"
 
+/** \file check_overlap.c
+  * \brief Set of functions to determine an overlap between any two cells 
+  *
+  * based on the assumption that longitudes and latitudes can be treated 
+  * as cartesian coordinates.
+  * - intersect = 1, if two cells intersect each other
+  * - inside = 1, if one cell is completely covered be another cell
+  * - exact = 1, if two cells are identical
+  *
+  * If any of these functions returns 1, the overlapping flag is set. There is
+  * no distiction made later which of the above is true for any pair of cells.
+  *
+ **/
+
+
+/** \brief Shift coordinates into a common longitudinal range (e.g. 0 to 360 or -180 to 180)
+  *
+ **/
 void shift_into_common_range(double ref_point, struct line * const tgt, 
                              struct line * shifted_tgt, int n_corners);
 
+/** \brief Test whether two cells intersect each other
+  *
+ **/
 int intersect (struct line const A, struct line const B);
 
+/** \brief Test whether one cell is located completely inside the other and vice versa
+  *
+ **/
 int inside (int n_corners_a, struct line * const A, 
             int n_corners_b, struct line * const B);
 
+/** \brief Test whether two cells are identical
+  *
+ **/
 int exact (int n_corners_a, struct line * const A, 
            int n_corners_b, struct line * const B);
 
+
+/** \brief Preparation for check_overlap
+  *
+  * Fill line structs that are required by check_overlap
+  * and test the overlap.
+  *
+ **/
 int check_overlap_cells (struct grid_cell const cell_a, 
-                   struct grid_cell const cell_b) {
+                         struct grid_cell const cell_b) {
 
    struct line lines_a[cell_a.num_corners];
    struct line lines_b[cell_b.num_corners];
@@ -53,6 +87,14 @@ int check_overlap_cells (struct grid_cell const cell_a,
    return check_overlap(cell_a.num_corners, lines_a,
                         cell_b.num_corners, lines_b);
 }
+
+/** \brief Check for overlap
+  *
+  * Coordinates are shifted into a common longitudinal data range if required
+  * (e.g. between 0 and 360 deg). Cells are then compared whether they \ref intersect,
+  * whether one is completely \ref inside the other, or whether they are identical (\ref exact).
+  *
+ **/
 
 int check_overlap (int n_corners_src, struct line * const src, 
                    int n_corners_tgt, struct line * const tgt) {
@@ -125,6 +167,9 @@ int intersect (struct line const A, struct line const B) {
       return 0;
 }
 
+/** \brief Test whether one cell is located completely inside the other
+  *
+ **/
 int inside_ (int n_corners_a, struct line * const A, 
              int n_corners_b, struct line * const B) {
 
@@ -167,15 +212,17 @@ int inside (int n_corners_a, struct line * const A,
 
 // MoHa: I only have a general idea how this algorithm works. I hope that
 //       I copied it correctly from the routine inside_.
+
+/** \brief Checks whether a given point is within a given cell 
+  *
+ **/
 int point_in_cell (struct point point, struct grid_cell cell) {
 
-
    double nominator, denominator, xinters;
-  
+
    int i, counter;
 
-  
-      counter = 0;
+   counter = 0;
 
    for (i = 0; i < cell.num_corners-1; ++i) {
 

@@ -2,14 +2,27 @@
 #include <math.h>
 #include "coupham.h"
 
-// very interesting literature:
-// http://geospatialmethods.org/spheres/GCIntersect.html
+/** \file new_check_overlap.c
+  * \brief Set of functions to determine an overlap between any two cells 
+  *
+  * Compared to \ref check_overlap.c these routine take care of how vertex
+  * points of a cell are connected, either by great circles or along the loxodrome.
+  *
+  * very interesting literature:
+  * - http://geospatialmethods.org/spheres/GCIntersect.html
+  *
+  * Note: Not all functions are documented by Doxygen. See the source code
+  * and \ref geometry.h for further details.
+  *
+ **/
 
 static double const tol = 1.0e-12;
 static double const pi = 3.14159265358979323846;
 static double const rad = 3.14159265358979323846 / 180.0;
 static double const deg = 180.0 / 3.14159265358979323846;
 
+/** \brief compute longitude angle between two points in radian 
+**/
 double get_angle_rad(double a_lon, double b_lon) {
 
    while (a_lon - b_lon >   pi) b_lon += 2 * pi;
@@ -18,6 +31,8 @@ double get_angle_rad(double a_lon, double b_lon) {
    return a_lon - b_lon;
 }
 
+/** \brief compute longitude angle between two points in degrees
+**/
 double get_angle_deg(double a_lon, double b_lon) {
 
    while (a_lon - b_lon >   180) b_lon += 360.0;
@@ -26,33 +41,44 @@ double get_angle_deg(double a_lon, double b_lon) {
    return a_lon - b_lon;
 }
 
-// taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
 static void LLtoXYZ(struct point p_in, double p_out[]) {
-   
+
+/*  convert from spherical to cartesian coordinates
+    taken from:
+    http://www.geoclub.de/viewtopic.php?f=54&t=29689 */
+
       p_in.lat += 90.0;
       p_out[0] = sin(p_in.lat * rad) * cos(p_in.lon * rad);
       p_out[1] = sin(p_in.lat * rad) * sin(p_in.lon * rad);
       p_out[2] = cos(p_in.lat * rad);
 }
 
-static void XYZtoLL (double p_in[], struct point * p_out)
-{
+static void XYZtoLL (double p_in[], struct point * p_out) {
+
+/*  convert from cartesian to spherical coordinates
+    taken from:
+    http://www.geoclub.de/viewtopic.php?f=54&t=29689 */
+
    p_out->lon = atan2(p_in[1] , p_in[0]) * deg;
    p_out->lat = acos(p_in[2]) * deg - 90.0;
 }
 
 static void crossproduct (double a[], double b[], double cross[]) {
 
+/* cross-product in cartesian coordinates */
+
    cross[0] = a[1] * b[2] - a[2] * b[1];
    cross[1] = a[2] * b[0] - a[0] * b[2];
    cross[2] = a[0] * b[1] - a[1] * b[0];
 }
 
-// determines whether p is between a and b (a, b, p are in the same plane AB)
-// e_ab is the crossproduct of a and b
 static int vector_is_between (double a[], double b[], double p[], double e_ab[]) {
 
-   double cross_ap, cross_pb; // we only need on element of the cross product
+/* determines whether p is between a and b
+   (a, b, p are in the same plane AB)
+   e_ab is the crossproduct of a and b */
+
+   double cross_ap, cross_pb; // we only need one element of the cross product
    int needed_index;
 
    needed_index = 0;
@@ -92,18 +118,23 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
    };
 }
 
-// compute the intersection points of two great circles
-// if p and q are != NULL they contain the intersection points
-// the return value is : 0 if the intersection points are neither between
-//                         (a and b) or (c and d)
-//                      -1 if the great circles are identically
-//                         (p, q will not be set in this case)
-//                       1st bit will be set if p is between a and b
-//                       2nd bit will be set if q is between a and b
-//                       3rd bit will be set if p is between c and d
-//                       4th bit will be set if q is between c and d
-// based on http://www.geoclub.de/viewtopic.php?f=54&t=29689
-int gcxgc (struct edge edge_a, struct edge edge_b,
+/** \brief compute the intersection points of two great circles
+  *
+  * if p and q are != NULL they contain the intersection points
+  *
+  * the return value is :
+  *    -  0 if the intersection points are neither between (a and b) or (c and d)
+  *    - -1 if the great circles are identically (p, q will not be set in this case)
+  *    - 1st bit will be set if p is between a and b
+  *    - 2nd bit will be set if q is between a and b
+  *    - 3rd bit will be set if p is between c and d
+  *    - 4th bit will be set if q is between c and d
+  *
+  * based on
+  * - http://www.geoclub.de/viewtopic.php?f=54&t=29689
+  **/
+
+ int gcxgc (struct edge edge_a, struct edge edge_b,
            struct point * p, struct point * q) {
 
    double a_[3], b_[3], c_[3], d_[3], e_ab[3], e_cd[3];
@@ -184,8 +215,10 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
    return result;
 }
 
-// computes the vertex (top most point of a great circle)
-// returns 0 if case of an error
+/** \brief computes the vertex (top most point of a great circle)
+ * returns 0 if case of an error
+ **/
+
 int get_vertex_of_gc(struct point a, struct point b, struct point * vertex) {
 
    // great circle distance between a and b
@@ -240,18 +273,24 @@ int get_vertex_of_gc(struct point a, struct point b, struct point * vertex) {
    return 1;
 }
 
-// compute the intersection points of a great circles (defined by a and b)
-// and a circle of latitude (defined by c and d)
-// if p and q are != NULL they contain the intersection points
-// the return value is : 0 if the intersection points are neither between
-//                         (a and b) or (c and d)
-//                      -1 if the two circles do not intersect or an error occured
-//                       1st bit will be set if p is between a and b
-//                       2nd bit will be set if q is between a and b
-//                       3rd bit will be set if p is between c and d
-//                       4th bit will be set if q is between c and d
-// based on http://www.rainerstumpe.de/HTML/kurse3.html
-// and http://www.naviuser.at/forum/showpost.php?p=2107&postcount=1
+/** \brief compute the intersection of a great circle with the parallel
+ *
+ *  compute the intersection points of a great circles (defined by a and b)
+ * and a circle of latitude (defined by c and d)
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *    - 0 if the intersection points are neither between (a and b) or (c and d)
+ *    - -1 if the two circles do not intersect or an error occured
+ *    - 1st bit will be set if p is between a and b
+ *    - 2nd bit will be set if q is between a and b
+ *    - 3rd bit will be set if p is between c and d
+ *    - 4th bit will be set if q is between c and d
+ *
+ *   based on
+ *   - http://www.rainerstumpe.de/HTML/kurse3.html and
+ *   - http://www.naviuser.at/forum/showpost.php?p=2107&postcount=1
+ **/
+
 int gcxlatc (struct edge edge_a, struct edge edge_b,
              struct point * p, struct point * q) {
 
@@ -335,16 +374,19 @@ int gcxlatc (struct edge edge_a, struct edge edge_b,
    return result;
 }
 
-// compute the intersection points of a circle of longitue (defined by a and b)
-// and a circle of latitude (defined by c and d)
-// if p and q are != NULL they contain the intersection points
-// the return value is : 0 if the intersection points are neither between
-//                         (a and b) or (c and d)
-//                      -1 if an error occured
-//                       1st bit will be set if p is between a and b
-//                       2nd bit will be set if q is between a and b
-//                       3rd bit will be set if p is between c and d
-//                       4th bit will be set if q is between c and d
+/** \brief compute the intersection point of a meridian and a parallel
+ *
+ * compute the intersection points of a circle of longitue (defined by a and b)
+ * and a circle of latitude (defined by c and d)
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *      - 0 if the intersection points are neither between (a and b) or (c and d)
+ *      - -1 if an error occured
+ *      - 1st bit will be set if p is between a and b
+ *      - 2nd bit will be set if q is between a and b
+ *      - 3rd bit will be set if p is between c and d
+ *      - 4th bit will be set if q is between c and d
+ **/
 int loncxlatc (struct edge edge_a, struct edge edge_b,
                struct point * p, struct point * q) {
 
@@ -754,6 +796,9 @@ static int exact (struct grid_cell const cell_a,
    return 0;
 }
 
+/** \brief simple test to identify whether cells are given on a regular longitude-latitude grid 
+ *
+ **/
 unsigned is_regular_cell(struct grid_cell const cell) {
 
    return (cell.num_corners == 4) &&
@@ -763,6 +808,9 @@ unsigned is_regular_cell(struct grid_cell const cell) {
           (cell.edge_type[3] == LON_CIRCLE);
 }
 
+/** \brief checks overlap of two cells defined on a regular longitude-latitude grid 
+ *
+ **/
 unsigned regular_cells_intersect(struct grid_cell const cell_a, 
                                  struct grid_cell const cell_b) {
 
@@ -781,9 +829,12 @@ unsigned regular_cells_intersect(struct grid_cell const cell_a,
              (lon_diff_a + tol >= fabs(get_angle_deg(cell_a.coordinates_y[2], cell_b.coordinates_y[2]))))));
 }
 
-// checks whether two cells overlap
-// the cells can be concave but the extents of the cells should be below 90 degree
-// in lon and lat direction
+/** \brief checks whether two cells overlap
+ *
+ * the cells can be concave but the extents of the cells
+ * should be below 90 degree in lon and lat direction
+ *
+ **/
 int new_check_overlap_cells (struct grid_cell const cell_a, 
                              struct grid_cell const cell_b) {
 

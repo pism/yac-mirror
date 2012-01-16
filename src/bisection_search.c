@@ -2,6 +2,22 @@
 #include "config.h"
 #endif
 
+/** \file bisection_search.c
+ *  \brief bisction search along 1d arrays
+ **/
+
+/** bisection seach for double arrays
+ *
+ * @param[in]  data         double data array to be searched
+ * @param[in]  data_length  length of data array
+ * @param[in]  axis_data    double axis against which data is compared
+ * @param[in]  axis_length  size of axis array
+ * @param[out] position     location of data element on axis 
+ * @param[out] found        1 if something was found, else 0
+ * @param[out] period       ???
+ *
+ **/
+
 void bisection_search (double const * data, unsigned data_length, 
                        double const * axis_data, unsigned axis_length, 
                        int * restrict position, int * restrict found,
@@ -87,9 +103,16 @@ void bisection_search (double const * data, unsigned data_length,
 }
 
 
-/*---------------------------------------------------------------------
- * exact location on integer array using bisectional search
- *---------------------------------------------------------------------*/
+/** exact location on integer array using bisectional search
+ *
+ * @param[in]  data         integer data array to be searched
+ * @param[in]  data_length  length of data array
+ * @param[in]  axis_data    integer axis against which data is compared
+ * @param[in]  axis_length  size of axis array
+ * @param[out] position     location of data element on axis 
+ * @param[out] found        1 if something was found, else 0
+ *
+ **/
 
 void bisection_search_int ( int const * data, unsigned data_length,
                             int const * axis_data, unsigned axis_length,

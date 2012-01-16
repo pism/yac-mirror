@@ -8,17 +8,29 @@
  * These are some examples on how to do an index based collective direct data exchange.
  */
 
-/**
- * This routine initialises a data exchange between two
- * domains which have the global index range.
+/** \file direct_data_exchange_coll.h
+ *  \brief Direct data exchange between two domains (collective over all participating proceses) 
  *
- * This routine is collective and assumes:
+ *  Special initialisation for direct data exchange in preparation for
+ *  calling the generic data_exchange routine.
+ * 
+ *  This routine initialises a data exchange between two
+ *  domains which have the global index range.
+ *
+ *  This routine is collective and assumes:
  *   - all process in comm have one of the two domains
  *     defined locally
  *   - there are no parts of any of the two domains defined on a
  *     process not contained in comm
- *   - in constrast to init_direct_data_exchange this routine uses
+ *   - in contrast to init_direct_data_exchange this routine uses
  *     less asynchronous communication an more collective ones
+ *
+ * @param[out] exchange            data and metadata to be exchanged
+ * @param[in]  local_domain        identifier for the local domain
+ * @param[in]  remote_domain_name  identifier for the remote domain
+ * @param[in]  comm                local of mpi communicator
+ * @param[in]  data_location       location of data [EDGE|CELL|CENTER]
+ *
  */
 void init_direct_data_exchange_coll(struct data_exchange * exchange,
                                     struct domain * local_domain,

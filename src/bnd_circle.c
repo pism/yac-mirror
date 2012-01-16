@@ -5,6 +5,11 @@
 #include "utils.h"
 #include "grid.h"
 
+/** \file bnd_circle.c
+ *  \brief Set of functions to calculate a bounding circle around a certain set of points.
+ *
+ **/
+
 static double const tol = 1.0e-12;
 static double const pi = 3.14159265358979323846;
 static double const rad = 3.14159265358979323846 / 180.0;
