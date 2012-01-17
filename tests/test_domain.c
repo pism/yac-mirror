@@ -197,6 +197,66 @@ int main (void) {
             }
          }
 
+         // is_halo_point test
+         {
+            { // corner points
+               unsigned i;
+
+               for (i = 0; i < 16; ++i) {
+
+                  unsigned a, b;
+
+                  a = (is_halo_point(&domain, 0, CORNER, i, NULL))?1:0;
+                  b = (corner_is_on_rank_a[i] == -1)?0:1;
+
+                  if (a^b) PUT_ERR("error in is_halo_point corner\n");
+
+                  a = (is_halo_point(&domain, 1, CORNER, i, NULL))?1:0;
+                  b = (corner_is_on_rank_b[i] == -1)?0:1;
+
+                  if (a^b) PUT_ERR("error in is_halo_point corner\n");
+               }
+            }
+
+            { // cell points
+               unsigned i;
+
+               for (i = 0; i < 9; ++i) {
+
+                  unsigned a, b;
+
+                  a = (is_halo_point(&domain, 0, CELL, i, NULL))?1:0;
+                  b = (cell_is_on_rank_a[i] == -1)?0:1;
+
+                  if (a^b) PUT_ERR("error in is_halo_point cell\n");
+
+                  a = (is_halo_point(&domain, 1, CELL, i, NULL))?1:0;
+                  b = (cell_is_on_rank_b[i] == -1)?0:1;
+
+                  if (a^b) PUT_ERR("error in is_halo_point cell\n");
+               }
+            }
+
+            { // edge points
+               unsigned i;
+
+               for (i = 0; i < 16; ++i) {
+
+                  unsigned a, b;
+
+                  a = (is_halo_point(&domain, 0, EDGE, i, NULL))?1:0;
+                  b = (edge_is_on_rank_a[i] == -1)?0:1;
+
+                  if (a^b) PUT_ERR("error in is_halo_point edge\n");
+
+                  a = (is_halo_point(&domain, 1, EDGE, i, NULL))?1:0;
+                  b = (edge_is_on_rank_b[i] == -1)?0:1;
+
+                  if (a^b) PUT_ERR("error in is_halo_point edge\n");
+               }
+            }
+         }
+
          //---------------
          // cleanup
          //---------------

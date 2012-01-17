@@ -275,6 +275,66 @@ int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
    };
 }
 
+unsigned is_halo_point(struct domain * domain, unsigned subdomain_idx,
+                       enum location location, unsigned local_id, unsigned * rank) {
+
+   if (subdomain_idx >= domain->num_subdomains) {
+
+      //TODO: requires proper error handling
+      exit(EXIT_FAILURE);
+   }
+
+   struct subdomain * subdomain;
+
+   subdomain = domain->subdomains[subdomain_idx];
+
+   struct dep_list * halo_points;
+
+   switch (location) {
+      case CORNER:
+         halo_points = &(subdomain->corner.halo_points);
+         break;
+      case CELL:
+         halo_points = &(subdomain->cell.halo_points);
+         break;
+      case EDGE:
+         halo_points = &(subdomain->edge.halo_points);
+         break;
+      default:
+         //TODO: requires proper error handling
+         exit(EXIT_FAILURE);
+   }
+
+   if (rank == NULL) {
+
+      return list_contains_dependency(*halo_points, local_id);
+
+   } else {
+
+      unsigned i, j;
+
+      for (i = 0; i < halo_points->num_elements; ++i) {
+
+         unsigned const * curr_halo_points;
+         unsigned curr_num_halo_points;
+
+         curr_halo_points = get_dependencies_of_element(*(struct const_dep_list*)halo_points, i);
+         curr_num_halo_points = halo_points->num_deps_per_element[i];
+
+         for (j = 0; j < curr_num_halo_points; ++j) {
+
+            if (curr_halo_points[j] == local_id) {
+
+               *rank = i;
+               return 1 == 1;
+            }
+         }
+      }
+   }
+
+   return 1 == 0;
+}
+
 struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdomain_idx,
                                           enum location data_location) {
 

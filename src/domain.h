@@ -180,6 +180,20 @@ int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
                            enum location data_location);
 
 /**
+ * checks whether a point is part of a halo
+ * @param[in] domain
+ * @param[in] subdomain_idx index of the respective %subdomain
+ * @param[in] location location of the point
+ * @param[in] local_id local id of the point to be checked
+ * @param[out] rank rank of process on which the point is located
+ * @return 0 if the point is no halo point
+ *
+ * \remark rank == NULL is valid, in this case no rank is returned
+ */
+unsigned is_halo_point(struct domain * domain, unsigned subdomain_idx,
+                       enum location location, unsigned local_id, unsigned * rank);
+
+/**
  * searches for points in a subdomains that have global ids matching a given index range
  * @param[in] domain
  * @param[in] subdomain_idx index of the respective %subdomain
