@@ -45,7 +45,10 @@ static void LLtoXYZ(struct point p_in, double p_out[]) {
 
 /*  convert from spherical to cartesian coordinates
     taken from:
-    http://www.geoclub.de/viewtopic.php?f=54&t=29689 */
+    http://www.geoclub.de/viewtopic.php?f=54&t=29689
+
+    Further information:
+    http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
 
       p_in.lat += 90.0;
       p_out[0] = sin(p_in.lat * rad) * cos(p_in.lon * rad);
@@ -58,6 +61,9 @@ static void XYZtoLL (double p_in[], struct point * p_out) {
 /*  convert from cartesian to spherical coordinates
     taken from:
     http://www.geoclub.de/viewtopic.php?f=54&t=29689 */
+
+    Further information:
+    http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
 
    p_out->lon = atan2(p_in[1] , p_in[0]) * deg;
    p_out->lat = acos(p_in[2]) * deg - 90.0;

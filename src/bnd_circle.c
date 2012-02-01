@@ -24,7 +24,11 @@ double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
    return acos(sin(a_lat)*sin(b_lat)+cos(a_lat)*cos(b_lat)*cos(a_lon - b_lon));
 }
 
-// taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
+  /* Taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
+
+     Further information:
+     http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
+
 static void LLtoXYZ(double lon, double lat, double p_out[]) {
    
       lat += pi * 0.5;
