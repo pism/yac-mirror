@@ -4,18 +4,6 @@
 #include "coupham.h"
 #include "grid_reg2d.h"
 
-/** \file bucket_search.c
- *  \brief Set of functions to perform the bucket search
- *
- *  For a certain (local) domain a so-called bucket grid is defined
- *  based on a regluar longitude-latitude grid. Points at longitudes
- *  i and i+1 and at latitude j and j+1 form a regular cell (bucket).
- *  This bucket grid is used as an auxillary grid. For any set of data
- *  grid points the bucket is determined into which a data grid point
- *  falls into. The search on the bucket grid is performed with a
- *  bisection search algorithm (see \ref bisection_search.c).
- **/
-
 static struct {
    struct grid bucket_grid;
    struct grid * grid_data;
@@ -40,12 +28,15 @@ void free_search(unsigned search_id) {
    free_dep_list(&(search_structures[search_id].bucket_to_cell));
 }
 
+// ==============================================================================
+// Creation of the bucket grid
+
 void init_buckets(unsigned search_id, double grid_extent[2][2], unsigned num_cells) {
 
-   double dx, dy;
-   double * coordinates_x, * coordinates_y;
-   unsigned bucket_cells[2];
-   unsigned cyclic[2] = {0,0};
+   double dx, dy;                            // grid spacing of the bucket grid
+   double * coordinates_x, * coordinates_y;  // coordinates of the bucket grid
+   unsigned bucket_cells[2];                 // number of bucket cells in x and y direction
+   unsigned cyclic[2] = {0,0};               // marker to indicate cyclic coordinates
    unsigned i;
 
    bucket_cells[0] = sqrt((double)num_cells * 
@@ -82,11 +73,23 @@ void init_buckets(unsigned search_id, double grid_extent[2][2], unsigned num_cel
    search_structures[search_id].num_buckets[0] = bucket_cells[0];
    search_structures[search_id].num_buckets[1] = bucket_cells[1];
 
+   // register the bucket grid as a regular grid in lon and lat
+
    init_reg2d_grid(&search_structures[search_id].bucket_grid, coordinates_x, 
                    coordinates_y, bucket_cells, cyclic);
 
    init_dep_list(&search_structures[search_id].bucket_to_cell);
 }
+
+// ==============================================================================
+// Helper routine to check to array size and possibly increase it.
+// Implemented also in
+//
+// - bucket_search.c
+// - direct_data_exchange_coll.c
+// - domain.c
+// - find_overlapping_cells.c
+// - global_search.c
 
 static void check_array_size(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
 
@@ -99,15 +102,15 @@ static void check_array_size(unsigned ** array, unsigned * curr_array_size, unsi
    }
 }
 
+// ==============================================================================
+// Search for the grid cells on the bucket grid
+//------------------------------------------------------------------
+// Because of the poperties of the bucket grid this search is
+// being optimised by usage of the function bisection_search.
+//------------------------------------------------------------------
+
 void search_on_bucket_grid (struct grid const grid_data, unsigned const search_id, 
                             struct dep_list * cell_to_bucket) {
-
-   //------------------------------------------------------------------
-   // search for the grid cells on the bucket grid
-   //------------------------------------------------------------------
-   // because of the poperties of the bucket grid this search is being
-   // optimised by usage of the function bisection_search
-   //------------------------------------------------------------------
 
    unsigned num_x_coords, num_y_coords;
    int * found_x, * position_x, * found_y, * position_y;
@@ -208,9 +211,11 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
    free(found_x); free(found_y); free(position_x); free(position_y);
 }
 
-// this routine initialises the search structure for the given grid and
-// returns a handle to it
-// in case of an error it return -1
+// ==============================================================================
+// Initialisation of the search structure for
+// the given grid and returns a handle to it.
+// In case of an error it returns -1
+
 unsigned search_init (struct grid * grid_data) {
 
    double grid_extent[2][2];
@@ -255,8 +260,10 @@ unsigned search_init (struct grid * grid_data) {
    return search_id;
 }
 
-// this routine search the given grid data in the data associated with the search
-// handle and returns a list of dependencies between the grids
+// ==============================================================================
+// This routine searches the given grid data in the data associated with
+//  the search handle and returns a list of dependencies between the grids.
+
 void do_cell_search (struct grid const grid_data, unsigned const search_id, 
                      struct dep_list * tgt_to_src_cells) {
 
@@ -349,8 +356,10 @@ void do_cell_search (struct grid const grid_data, unsigned const search_id,
    free_dep_list(&initial_tgt_to_src);
 }
 
-// this routine search the given grid data in the data associated with the search
-// handle and returns a list of dependencies between the grids
+// ==============================================================================
+// This routine searches the given grid data in the data associated with
+// the search handle and returns a list of dependencies between the grids.
+
 void do_point_search_c (struct grid const grid_data, unsigned const search_id, 
                         struct dep_list * tgt_to_src_cells) {
 
@@ -449,6 +458,9 @@ void do_point_search_c (struct grid const grid_data, unsigned const search_id,
    free_grid_cell(&src_cell);
    free(found_x); free(found_y); free(position_x); free(position_y);
 }
+
+// ==============================================================================
+// Aftermath for do_point_search_c
 
 void do_point_search_p (struct grid const grid_data, unsigned const search_id, 
                         struct dep_list * target_to_src_points) {
