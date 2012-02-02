@@ -60,7 +60,7 @@ static void XYZtoLL (double p_in[], struct point * p_out) {
 
 /*  convert from cartesian to spherical coordinates
     taken from:
-    http://www.geoclub.de/viewtopic.php?f=54&t=29689 */
+    http://www.geoclub.de/viewtopic.php?f=54&t=29689
 
     Further information:
     http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
