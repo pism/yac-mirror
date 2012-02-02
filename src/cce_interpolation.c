@@ -1,6 +1,6 @@
 #include <stdlib.h>
 
-#include "dep_list.h"
+#include "utils.h"
 #include "grid.h"
 #include "points.h"
 
@@ -93,8 +93,8 @@ void init_cce_interpolation (struct interpolation * interpolation,
 
       if (base_grid != get_base_grid(src_points+i)) {
 
-         // TODO: needs proper error handling
-         exit(EXIT_FAILURE);
+         abort_message ( "Base grids differ!",  __FILE__, __LINE__ );
+
       }
 
       if (src_points[i].location == EDGE) {

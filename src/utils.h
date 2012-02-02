@@ -26,6 +26,12 @@ unsigned pointer_to_unique_id(void * pointer);
  */
 void *   unique_id_to_pointer(unsigned id);
 
+/**
+ * prints a short error message and info from where it was called
+ * followed by an exit. 
+ */
+void abort_message ( char * text, char * file, int line );
+
 /** \example test_quicksort.c
  * This contains an example of how to use quicksort_index.
  */

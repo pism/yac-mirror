@@ -1,5 +1,6 @@
 #include "dep_list.h"
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 
 static void ** pointer_lookup_table = NULL;
@@ -21,6 +22,13 @@ void * unique_id_to_pointer(unsigned id) {
       return pointer_lookup_table[id];
    else
       return NULL;
+}
+
+void abort_message ( char * text, char * file, int line )
+{
+  fprintf(stderr, "%s \n", text); 
+  fprintf(stderr, "Aborting in file %s, line %i ...\n", file, line );
+  exit(EXIT_FAILURE);
 }
 
 /* ------------------------------------
