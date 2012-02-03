@@ -9,6 +9,7 @@
 #include "utils.h"
 #include "dep_list.h"
 
+// local routine:
 // tags used for setting up the data_exchange structure for a direct exchange between
 // identical grids
 struct direct_exchange_coll_tags {
@@ -43,7 +44,10 @@ static void generate_tag_string(char * buf, char const * domain_a,
    strcat(buf, tag_str);
 }
 
+// local routine:
 // generates unique tags for the direct exchange initialisation process
+// via function call get_unique_comm_tag which delivers a hsh value
+// based on the (hopefully) unique tag string ( str_global_ids_exchange_*_tag ).
 void generate_direct_exchange_coll_tags(struct data_exchange * exchange) {
 
    struct direct_data_exchange_coll * direct_exchange;
@@ -121,6 +125,7 @@ void generate_direct_exchange_coll_tags(struct data_exchange * exchange) {
    free(str_buf);
 }
 
+// local routine:
 void merge_overlapping_ranges(int * ranges, unsigned num_ranges,
                               unsigned * new_num_ranges) {
 
@@ -154,6 +159,7 @@ void merge_overlapping_ranges(int * ranges, unsigned num_ranges,
    *new_num_ranges = num_ranges;
 }
 
+// local routine:
 void remove_ranges_from_same_domain(unsigned domain_name_hash, unsigned num_ranks,
                                     unsigned * all_init_header,
                                     int * all_global_id_ranges,
@@ -188,6 +194,7 @@ void remove_ranges_from_same_domain(unsigned domain_name_hash, unsigned num_rank
    }
 }
 
+// local routine:
 static void check_array_size(int ** array, unsigned * curr_array_size,
                                   unsigned requested_size) {
 
@@ -200,6 +207,8 @@ static void check_array_size(int ** array, unsigned * curr_array_size,
    }
 }
 
+// local routine:
+// determines intersections between of the local ranges with those of the remote domains. 
 void get_intersections(int * local_ranges, unsigned num_local_ranges,
                        unsigned local_rank, unsigned num_ranks, int * all_ranges,
                        unsigned * num_ranges_per_rank, int ** intersections,
@@ -247,6 +256,7 @@ void get_intersections(int * local_ranges, unsigned num_local_ranges,
    }
 }
 
+// local routine:
 void receive_results(struct communicator * comm, struct comm_message msg,
                      void * user_data) {
 
@@ -307,6 +317,7 @@ void receive_results(struct communicator * comm, struct comm_message msg,
    exchange->data[msg.src_rank].recv_buffer_position = recv_buffer_position;
 }
 
+// local routine:
 void send_intersection_data(struct data_exchange * exchange, int * intersections,
                             unsigned * num_intersections_per_rank) {
 
@@ -373,6 +384,7 @@ void send_intersection_data(struct data_exchange * exchange, int * intersections
    free(buffer);
 }
 
+// local routine:
 void receive_intersection_data(struct communicator * comm, struct comm_message msg,
                                void * user_data) {
 
@@ -442,6 +454,7 @@ void receive_intersection_data(struct communicator * comm, struct comm_message m
    }
 }
 
+// local routine:
 void init_receive_intersection_data(struct data_exchange * exchange,
                                     unsigned * num_intersections_per_rank) {
 
@@ -464,6 +477,7 @@ void init_receive_intersection_data(struct data_exchange * exchange,
    }
 }
 
+// local routine:
 void enddef_direct_data_exchange_coll(void * p_exchange) {
 
    struct data_exchange * exchange;
@@ -481,6 +495,7 @@ void enddef_direct_data_exchange_coll(void * p_exchange) {
    comm_wait(exchange->comm, direct_exchange->tags.recv_search_results);
 }
 
+// local routine:
 void free_direct_data_exchange_coll(void * p_exchange) {
 
    struct data_exchange * exchange;

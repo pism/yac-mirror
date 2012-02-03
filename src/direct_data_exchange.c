@@ -48,7 +48,10 @@ static void generate_tag_string(char * buf, char const * domain_a,
    strcat(buf, tag_str);
 }
 
+// local routine:
 // generates unique tags for the direct exchange initialisation process
+// via function call get_unique_comm_tag which delivers a hsh value
+// based on the (hopefully) unique tag string ( str_global_ids_exchange_*_tag ).
 void generate_direct_exchange_tags(struct data_exchange * exchange) {
 
    struct direct_data_exchange * direct_exchange;
@@ -101,6 +104,7 @@ void generate_direct_exchange_tags(struct data_exchange * exchange) {
    else 
       generate_tag_string(str_buf, direct_exchange->remote_domain_name, direct_exchange->local_domain->name,
                           str_direct, location, str_global_ids_exchange_init_tag);
+
    direct_exchange->tags.global_ids_exchange_init = get_unique_comm_tag(*(exchange->comm), str_buf);
 
    generate_tag_string(str_buf, direct_exchange->local_domain->name, direct_exchange->remote_domain_name,
@@ -138,9 +142,10 @@ void generate_direct_exchange_tags(struct data_exchange * exchange) {
    free(str_buf);
 }
 
-// this routine is automatically called by the communication layer once a message
-// containing global ids of points the are available on source and target is received
-// the respective message is sent by extent_exchange_recv_indices_callback
+// local routine:
+// is automatically called by the communication layer once a message containing
+// global ids of points that are available on source and target is received.
+// the respective message is sent by extent_exchange_recv_indices_callback.
 void results_exchange_recv_callback(struct communicator * comm,
                                     struct comm_message msg, void * user_data) {
 
@@ -201,10 +206,11 @@ void results_exchange_recv_callback(struct communicator * comm,
    exchange->data[msg.src_rank].recv_buffer_position = recv_buffer_position;
 }
 
-// this routine is called on the slave grid side
-// it receives the ranges of the global indices for all subdomains of a process that
-// has a part of the master grid
-// it search for points matching this range and sends them to the master
+// local routine:
+// is called on the slave grid side
+// it receives the ranges of the global indices for all subdomains
+// of a process that has a part of the master grid
+// it searches for points matching this range and sends them to the master
 void extent_exchange_recv_slave(struct communicator * comm, 
                                 struct comm_message msg,
                                 struct data_exchange * exchange) {
@@ -282,9 +288,10 @@ void extent_exchange_recv_slave(struct communicator * comm,
                          comm, exchange, results_exchange_recv_callback, NULL);
 }
 
-// this routine is automatically called by the communication layer once a message
-// containing global indices, that matched the index ranges previously send by this
-// process, is received
+// local routine:
+// is automatically called by the communication layer once a message containing
+// global indices that matched the index ranges previously send by this
+// process is received
 // the respective message is sent by extent_exchange_recv_slave
 // this routine matches the received indices with the ones locally available and sends
 // the matching ones to the other process
@@ -396,9 +403,10 @@ void extent_exchange_recv_master(struct communicator * comm,
                       exchange, extent_exchange_recv_indices_callback, NULL);
 }
 
-// this routine is automatically called by the communication layer once a messag
-// containing an initial header contain the number of subdomains and the hash
-// of the domain name of another process is received
+// local routine:
+// is automatically called by the communication layer once a message containing 
+// an initial header contain the number of subdomains and the hash of the domain
+// name of another process is received
 void extent_exchange_recv_callback(struct communicator * comm,
                                    struct comm_message msg, void * user_data) {
 
@@ -447,6 +455,7 @@ void extent_exchange_recv_callback(struct communicator * comm,
    }
 }
 
+// local routine:
 // waits until all messages have been processed
 // is called by enddef_data_exchange
 void enddef_direct_data_exchange(void * p_exchange) {
@@ -469,6 +478,7 @@ void enddef_direct_data_exchange(void * p_exchange) {
    comm_wait(exchange->comm, direct_exchange->tags.global_ids_exchange_results_recv);
 }
 
+// local routine:
 // is called by free_data_exchange
 void free_direct_data_exchange(void * p_exchange) {
 
