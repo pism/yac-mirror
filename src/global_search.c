@@ -1,7 +1,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "coupham.h"
+#include "search.h"
 #include "global_search.h"
 #include "domain.h"
 #include "communicator.h"

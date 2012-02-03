@@ -1,6 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
-#include "coupham.h"
+#include "search.h"
 
 int main (void) {
 

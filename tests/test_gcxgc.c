@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "tests.h"
-#include "coupham.h"
+#include "search.h"
 
 // tests whether two points are at the same location
 int test_points(struct point p, struct point ref_p);

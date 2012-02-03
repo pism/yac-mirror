@@ -6,7 +6,7 @@
 #endif
 
 /** \file component.h
-  * \brief Structs and interfaces to defined model components
+  * \brief Structs and interfaces to define model components
   *
   *        For each component a struct is generated to store component-specific
   *        information like the grids defined by a particular component.

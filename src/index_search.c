@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "coupham.h"
+#include "search.h"
 #include "dep_list.h"
 #include "grid.h"
 #include "domain.h"

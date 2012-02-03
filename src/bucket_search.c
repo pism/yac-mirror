@@ -1,7 +1,7 @@
 #include <stdlib.h>
 #include <math.h>
 
-#include "coupham.h"
+#include "search.h"
 #include "grid_reg2d.h"
 
 static struct {

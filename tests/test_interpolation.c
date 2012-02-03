@@ -1,7 +1,7 @@
 #include "tests.h"
 #include <math.h>
 
-#include "coupham.h"
+#include "search.h"
 
 #include "dep_list.h"
 #include "grid.h"

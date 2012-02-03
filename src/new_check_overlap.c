@@ -1,6 +1,6 @@
 #include <stdlib.h>
 #include <math.h>
-#include "coupham.h"
+#include "search.h"
 
 /** \file new_check_overlap.c
   * \brief Set of functions to determine an overlap between any two cells 

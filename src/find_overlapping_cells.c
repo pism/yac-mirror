@@ -1,4 +1,4 @@
-#include "coupham.h"
+#include "search.h"
 #include <stdlib.h>
 
 static void check_array_size(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
