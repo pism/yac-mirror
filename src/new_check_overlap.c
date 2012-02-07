@@ -739,20 +739,13 @@ static int inside (struct grid_cell const cell_a,
             // 2: the point edge only touched an outer corner of the cell -> does not switch in/outside
             // 3: the point edge entered/left the cell through a corner -> switch in/outside
             //-------
-            int matching_endpoint;
 
-            // if the point is on a endpoint of the edge
-            matching_endpoint = 0;
-            if (fabs(cell_edge.points[0].lat - intersection.lat) < tol)
-               matching_endpoint = 0;
-            else if (fabs(cell_edge.points[1].lat - intersection.lat) < tol)
-               matching_endpoint = 1;
-            else
-               matching_endpoint =-1;
-
-            if (matching_endpoint >= 0 &&
-                (fabs(90.0 - fabs(intersection.lat)) < tol ||
-                 fabs(get_angle_deg(cell_edge.points[matching_endpoint].lon, intersection.lon)) < tol)) {
+            if ((fabs(cell_edge.points[0].lat - intersection.lat) < tol &&
+                 (fabs(90.0 - fabs(intersection.lat)) < tol ||
+                  fabs(get_angle_deg(cell_edge.points[0].lon, intersection.lon)) < tol)) ||
+                (fabs(cell_edge.points[1].lat - intersection.lat) < tol &&
+                 (fabs(90.0 - fabs(intersection.lat)) < tol ||
+                  fabs(get_angle_deg(cell_edge.points[1].lon, intersection.lon)) < tol))) {
 
                // check the direction of the cell edge (edge can have a positive or
                // negative direction in terms of longitues)
