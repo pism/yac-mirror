@@ -449,8 +449,8 @@ int loncxlatc (struct edge edge_a, struct edge edge_b,
 
    } else {
 
-      p->lon = lon_a, p->lat = lat_b;
-      q->lon = lon_a + 180, q->lat = lat_b;
+      if (p != NULL) p->lon = lon_a, p->lat = lat_b;
+      if (q != NULL) q->lon = lon_a + 180, q->lat = lat_b;
 
       double angle_cd, angle_cp, angle_cq;
 
