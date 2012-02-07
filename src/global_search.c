@@ -185,17 +185,41 @@ void global_search_receive_grid_callback(struct communicator * comm,
                            search->search_ids[i],
                            temp_cell_search_results + i);
 
-            total_num_dependencies = get_total_num_dependencies(temp_cell_search_results[i]);
+            total_num_dependencies += get_total_num_dependencies(temp_cell_search_results[i]);
          }
 
          unsigned num_src_cells;
+         unsigned num_tgt_cells;
          unsigned * num_deps_per_tgt_cell;
          unsigned * tgt_to_src_deps;
 
          num_src_cells = temp_cell_search_results->num_elements;
-         num_deps_per_tgt_cell = calloc(num_src_cells, sizeof(*num_deps_per_tgt_cell));
+         num_tgt_cells = get_num_grid_cells(*get_subdomain_grid(*(search->local_domain), i));
+         num_deps_per_tgt_cell = calloc(num_tgt_cells, sizeof(*num_deps_per_tgt_cell));
          tgt_to_src_deps = malloc(total_num_dependencies * sizeof(*tgt_to_src_deps));
 
+         for (j = 0; j < num_src_cells; ++j) {
+
+            for (k = 0; k < num_remote_subdomains; ++k) {
+
+               unsigned num_deps_of_cell;
+               unsigned const * src_cell_deps;
+
+               num_deps_of_cell = temp_cell_search_results[k].num_deps_per_element[j];
+               src_cell_deps = get_dependencies_of_element(*(struct const_dep_list*)(temp_cell_search_results+k), j);
+
+               for (l = 0; l < num_deps_of_cell; ++l)
+                  ++num_deps_per_tgt_cell[src_cell_deps[l]];
+            }
+         }
+
+         unsigned * prescan;
+
+         prescan = malloc(num_tgt_cells * sizeof(*prescan));
+
+         for (j = 1, prescan[0] = 0; j < num_tgt_cells; ++j)
+            prescan[j] = prescan[j-1] + num_deps_per_tgt_cell[j-1];
+         
          offset = 0;
 
          for (j = 0; j < num_src_cells; ++j) {
@@ -215,14 +239,15 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
                for (l = 0; l < num_deps_of_cell; ++l) {
 
-                  tgt_to_src_deps[offset++] = global_ids[src_cell_deps[l]];
+                  tgt_to_src_deps[prescan[src_cell_deps[l]]++] = global_ids[j];
                }
-               num_deps_per_tgt_cell[j] += num_deps_of_cell;
             }
          }
 
-         set_dependencies(search->cell_search_results[msg.src_rank]+i, num_src_cells,
+         set_dependencies(search->cell_search_results[msg.src_rank]+i, num_tgt_cells,
                           num_deps_per_tgt_cell, tgt_to_src_deps);
+
+         free(prescan);
 
          for (i = 0; i < num_remote_subdomains; ++i)
             free_dep_list(temp_cell_search_results + i);
