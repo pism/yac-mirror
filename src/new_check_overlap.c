@@ -846,7 +846,17 @@ int new_check_overlap_cells (struct grid_cell const cell_a,
    if (is_regular_cell(cell_a) && is_regular_cell(cell_b)) {
 
       return regular_cells_intersect(cell_a, cell_b);
+
    } else {
+
+      struct bounding_circle circle_a, circle_b;
+
+      // get the bounding circles of both cells
+      get_cell_bounding_circle(cell_a, &circle_a);
+      get_cell_bounding_circle(cell_b, &circle_b);
+
+      // check whether the cells have the potential to overlap
+      if (!extents_overlap(&circle_a, &circle_b)) return 0;
 
       // Test whether one point is inside the cell
       if (inside (cell_a, cell_b)) return 1;
