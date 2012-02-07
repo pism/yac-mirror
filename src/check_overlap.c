@@ -214,7 +214,11 @@ int inside (int n_corners_a, struct line * const A,
 //       I copied it correctly from the routine inside_.
 
 /** \brief Checks whether a given point is within a given cell 
+  * @param[in] point
+  * @param[in] cell
+  * @return returns 0 in case the point is not withing the cell
   *
+  * \remark this routine assumes that the coordinates are points in a 2d cartesian grid space, this can lead to problems in the pole areas
  **/
 int point_in_cell (struct point point, struct grid_cell cell) {
 

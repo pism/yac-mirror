@@ -100,8 +100,8 @@ void free_data_exchange(struct data_exchange * exchange);
  * @param[in] comm              (MPI) communicator
  * @param[in] local_domain_name identifier for the local domain (provided by the user | local model component)
  * @param[in] remote_domain_name identifier for the remote domain (provided by the user | remote model component)
- * @param[in] data_exchange
- * @param[in] data_exchange
+ * @param[in] child_enddef_callback specifes the enddef routine that is called by \ref enddef_data_exchange
+ * @param[in] child_free_callback specifies the free routine that is called by \ref free_data_exchange
  * @param[in] child_data
  */
 void init_data_exchange(struct data_exchange * exchange, struct communicator * comm,
