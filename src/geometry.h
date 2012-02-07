@@ -171,6 +171,15 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
 int gcxlatc (struct edge edge_a, struct edge edge_b,
              struct point * p, struct point * q);
 
+
+/**
+ * gets the bounding circle for a grid cell
+ * @param[in] cell grid cell
+ * @param[out] bnd_circle bounding circle of the grid cell
+ */
+void get_cell_bounding_circle(struct grid_cell cell,
+                              struct bounding_circle * bnd_circle);
+
 /** \example test_bnd_circle.c
  * These are some examples on how to use \ref get_grid_bounding_circle.
  */
