@@ -924,10 +924,8 @@ static void generate_subgrid_reg2d(struct grid * grid, unsigned * selected_local
 
    reg2d_grid = grid->child_data;
 
-   if (num_local_cells == 0) {
-      //TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
+   if (num_local_cells == 0)
+      abort_message ( "ERROR: cells need to be defined.", __FILE__, __LINE__ );
 
    // compute the index range of the subgrid
 
@@ -1023,10 +1021,8 @@ static void generate_subgrid_reg2d(struct grid * grid, unsigned * selected_local
 
    free(edge_mask);
 
-   if (k != get_num_grid_edges_reg2d(subgrid)) {
-      //TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
+   if (k != get_num_grid_edges_reg2d(subgrid))
+      abort_message ( "ERROR: Number of edges does not match.", __FILE__, __LINE__ );
 
    k = 0;
 

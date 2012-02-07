@@ -2,6 +2,7 @@
 #include <string.h>
 #include <float.h>
 
+#include "utils.h"
 #include "dep_list.h"
 #include "points.h"
 #include "interpolation.h"
@@ -37,8 +38,7 @@ void init_interpolation_g (struct interpolation * interpolation,
          init_wavg_interpolation(interpolation, src_grid, tgt_grid, deps);
          break;
       default:
-         //TODO: requires error handling
-         exit(EXIT_FAILURE);
+         abort_message ( "ERROR: interpolation needs to be one of AVG|WAVG", __FILE__, __LINE__ );
    };
 }
 
@@ -58,11 +58,9 @@ void init_interpolation_ps (struct interpolation * interpolation,
       case AVG:
       case WAVG:
       {
-         if (interpolation->size_tgt_to_src != 1) {
+         if (interpolation->size_tgt_to_src != 1)
+            abort_message ( "ERROR: Wrong argument size_tgt_to_src", __FILE__, __LINE__ );
 
-            //TODO: requires error handling
-            exit(EXIT_FAILURE);
-         }
          init_interpolation_g(interpolation,
                               *get_point_grid(src_points),
                               *get_point_grid(&tgt_points),
@@ -71,11 +69,8 @@ void init_interpolation_ps (struct interpolation * interpolation,
       }
       case CORNER_CELL_EDGE_AVG:
       {
-         if (interpolation->size_tgt_to_src != 3) {
-
-            //TODO: requires error handling
-            exit(EXIT_FAILURE);
-         }
+         if (interpolation->size_tgt_to_src != 3)
+            abort_message ( "ERROR: size_tgt_to_src for CORNER_CELL_EDGE_AVG interpolation.", __FILE__, __LINE__ );
 
          unsigned num_matching_point_type[3] = {0,0,0};
          for (unsigned i = 0; i < 3; ++i) {
@@ -90,17 +85,17 @@ void init_interpolation_ps (struct interpolation * interpolation,
          if ((!num_matching_point_type[0]) || (!num_matching_point_type[1]) ||
              (!num_matching_point_type[2])) {
 
-            //TODO: requires error handling
-            exit(EXIT_FAILURE);
-         }
+            abort_message ( "ERROR: CELL, CORNER or EDGE location is required..", __FILE__, __LINE__ );
+	 }
 
          init_cce_interpolation(interpolation, src_points, tgt_points, deps);
 
          break;
       }
       default:
-         //TODO: requires error handling
-         exit(EXIT_FAILURE);
+
+         abort_message ( "ERROR: Interpolation is not yet supported.", __FILE__, __LINE__ );
+
    };
 }
 
@@ -228,8 +223,8 @@ void do_interpolation (struct interpolation interpolation,
          break;
       }
       default:
-         //TODO: requires error handling
-         break;
+
+         abort_message ( "ERROR: Interpolation is not yet supported.", __FILE__, __LINE__ );
    };
 
    // if a callback function is registered
@@ -248,11 +243,8 @@ void do_interpolation (struct interpolation interpolation,
 
          ++curr_callback, ++curr_callback_user_data;
 
-         if (ret) {
-
-            // TODO: requires proper error handling
-            exit(EXIT_FAILURE);
-         }
+         if (ret)
+            abort_message ( "ERROR: Internal problem with the callback mechanism.", __FILE__, __LINE__ );
       }
    }
 }

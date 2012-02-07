@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "utils.h"
 #include "domain.h"
 #include "communicator.h"
 #include "dep_list.h"
@@ -248,8 +249,8 @@ struct grid * get_subdomain_grid(struct domain domain, unsigned subdomain_idx) {
 
    if (subdomain_idx >= domain.num_subdomains) {
 
-      //TODO: requires proper error handling
-      exit(EXIT_FAILURE);
+      abort_message ( "ERROR: subdmain index too large", __FILE__, __LINE__ );
+
    }
 
    return domain.subdomains[subdomain_idx]->grid;
@@ -270,8 +271,7 @@ int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
       case EDGE:
          return subdomain->edge.global_ids;
       default:
-         // TODO: requires proper error handling
-         exit(EXIT_FAILURE);
+         abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
    };
 }
 
@@ -280,8 +280,7 @@ unsigned is_halo_point(struct domain * domain, unsigned subdomain_idx,
 
    if (subdomain_idx >= domain->num_subdomains) {
 
-      //TODO: requires proper error handling
-      exit(EXIT_FAILURE);
+      abort_message ( "ERROR: subdmain index too large", __FILE__, __LINE__ );
    }
 
    struct subdomain * subdomain;
@@ -301,8 +300,7 @@ unsigned is_halo_point(struct domain * domain, unsigned subdomain_idx,
          halo_points = &(subdomain->edge.halo_points);
          break;
       default:
-         //TODO: requires proper error handling
-         exit(EXIT_FAILURE);
+         abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
    }
 
    if (rank == NULL) {
@@ -350,8 +348,7 @@ struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdo
       case EDGE:
          return subdomain->edge.halo_points;
       default:
-         // TODO: requires proper error handling
-         exit(EXIT_FAILURE);
+         abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
    };
 }
 
@@ -463,10 +460,8 @@ void match_global_ids(struct domain * domain, unsigned subdomain_idx,
    halo_points = get_subdomain_halo_points(domain, subdomain_idx, data_location);
    local_num_global_ids = get_subdomain_data_size(domain, subdomain_idx, data_location);
 
-   if (local_global_ids == NULL) {
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
+   if (local_global_ids == NULL)
+     abort_message ( "ERROR: Invalid global/local ID", __FILE__, __LINE__ );
 
    *num_matching_ids = 0;
 
@@ -499,10 +494,8 @@ void match_global_ids(struct domain * domain, unsigned subdomain_idx,
 void update_halo_data(struct domain domain, double ** data,
                       enum location data_location) {
 
-   if (!domain.halo_exchange_available) {
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
+   if (!domain.halo_exchange_available)
+     abort_message ( "ERROR: No halo exchange available", __FILE__, __LINE__ );
 
    switch (data_location) {
       case CORNER:
@@ -523,10 +516,8 @@ void update_halo_data(struct domain domain, double ** data,
 void update_halo_data_async(struct domain domain, double ** data,
                             enum location data_location) {
 
-   if (!domain.halo_exchange_available) {
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
+   if (!domain.halo_exchange_available)
+     abort_message ( "ERROR: No halo exchange available", __FILE__, __LINE__ );
 
    switch (data_location) {
       case CORNER:
@@ -546,10 +537,8 @@ void update_halo_data_async(struct domain domain, double ** data,
 
 void update_halo_data_sync(struct domain domain, enum location data_location) {
 
-   if (!domain.halo_exchange_available) {
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
+   if (!domain.halo_exchange_available)
+     abort_message ( "ERROR: No halo exchange available", __FILE__, __LINE__ );
 
    switch (data_location) {
       case CORNER:
@@ -566,10 +555,8 @@ void update_halo_data_sync(struct domain domain, enum location data_location) {
 
 void enddef_domain(struct domain * domain) {
 
-   if (!domain->halo_exchange_available) {
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
+   if (!domain->halo_exchange_available)
+     abort_message ( "ERROR: No halo exchange available", __FILE__, __LINE__ );
 
    enddef_data_exchange(&(domain->halo_exchange.corners));
    enddef_data_exchange(&(domain->halo_exchange.cells));

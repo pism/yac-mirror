@@ -178,10 +178,8 @@ struct temp_subdomain {
                                     int const * subdomain_ids,
                                     int * domain_id ) {
 
-       if (nbr_subdomain_ids <= 0) {
-         // TODO: requires proper error handling
-         exit(EXIT_FAILURE);
-       }
+       if (nbr_subdomain_ids <= 0)
+         abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
 
        int i;
 
@@ -196,11 +194,8 @@ struct temp_subdomain {
 
        domain_name = curr_subdomain->data.pre.name;
 
-       if (curr_subdomain->is_final) {
-
-         printf("Subdomain used for more than one domain!\n");
-         exit(EXIT_FAILURE);
-       }
+       if (curr_subdomain->is_final)
+         abort_message ( "ERROR: Subdomain used for more than one domain.", __FILE__, __LINE__ );
 
        subdomains[0] = (struct subdomain*)&(curr_subdomain->data);
 
@@ -215,15 +210,11 @@ struct temp_subdomain {
          curr_subdomain = unique_id_to_pointer(subdomain_ids[i]);
          subdomains[i] = (struct subdomain*)&(curr_subdomain->data);
 
-         if (strcmp(domain_name, curr_subdomain->data.pre.name)) {
-            printf ("global grid IDs do not match!\n");
-            exit(EXIT_FAILURE);
-         }
+         if (strcmp(domain_name, curr_subdomain->data.pre.name))
+            abort_message ( "ERROR: global grid IDs do not match.", __FILE__, __LINE__ );
 
-         if (curr_subdomain->is_final) {
-            printf("Subdomain used for more than one domain!\n");
-            exit(EXIT_FAILURE);
-         }
+         if (curr_subdomain->is_final)
+            abort_message ("Subdomain used for more than one domain.", __FILE__, __LINE__ );
 
          free(curr_subdomain->data.pre.name);
          curr_subdomain->is_final = 1 == 1;
@@ -375,11 +366,8 @@ struct temp_subdomain {
 
        subdomain = unique_id_to_pointer(subdomain_id);
 
-       if (subdomain->is_final) {
-
-         printf("Domain was built before grid definition was finished!\n");
-         exit(EXIT_FAILURE);
-       }
+       if (subdomain->is_final)
+         abort_message( "Domain was built before grid definition was finished.", __FILE__, __LINE__ );
 
        /* store connectivity data data */
 
@@ -437,11 +425,8 @@ struct temp_subdomain {
 
        subdomain = unique_id_to_pointer(subdomain_id);
 
-       if (subdomain->is_final) {
-
-         printf("Domain was built before grid definition was finished!\n");
-         exit(EXIT_FAILURE);
-       }
+       if (subdomain->is_final)
+         abort_message ( "Domain was built before grid definition was finished.", __FILE__, __LINE__ );
 
        double *user_x_vertices;
        double *user_y_vertices;
@@ -528,11 +513,8 @@ struct temp_subdomain {
 
        subdomain = unique_id_to_pointer(subdomain_id);
 
-       if (subdomain->is_final) {
-
-         printf("Domain was built before global id definition was finished!\n");
-         exit(EXIT_FAILURE);
-       }
+       if (subdomain->is_final)
+         abort_message ( "Domain was built before global id definition was finished.", __FILE__, __LINE__ );
 
        switch (location) {
 

@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <float.h>
 
+#include "utils.h"
 #include "points.h"
 #include "mask.h"
 
@@ -45,11 +46,8 @@ void apply_mask(struct mask mask, enum mask_handling handling, struct points src
 
    if (mask.type == SOURCE) {
 
-      if (mask.location != src_points.location) {
-
-            // TODO: needs proper error handling
-            exit(EXIT_FAILURE);
-      }
+      if (mask.location != src_points.location)
+	abort_message ( "ERROR: Wrong location of source mask", __FILE__, __LINE__ );
 
       unsigned * masked_src_points;
       unsigned num_masked_src_points;
@@ -157,11 +155,8 @@ void apply_mask(struct mask mask, enum mask_handling handling, struct points src
 
    } else if (mask.type == TARGET) {
 
-      if (mask.location != tgt_points.location) {
-
-            // TODO: needs proper error handling
-            exit(EXIT_FAILURE);
-      }
+      if (mask.location != tgt_points.location)
+	abort_message ( "ERROR: Wrong location of target mask", __FILE__, __LINE__ );
 
       // count the masked points
       for (i = 0, num_masked_tgt_points = 0; i < get_data_size(tgt_points); ++i)
@@ -173,8 +168,9 @@ void apply_mask(struct mask mask, enum mask_handling handling, struct points src
          if (mask.mask[i] != 0) masked_tgt_point_indices[j++] = i;
 
    } else {
-      // TODO: needs proper error handling
-      exit(EXIT_FAILURE);
+
+	abort_message ( "ERROR: Wrong mask type", __FILE__, __LINE__ );
+
    }
 
    if (num_masked_tgt_points != 0)
@@ -212,8 +208,9 @@ void apply_mask(struct mask mask, enum mask_handling handling, struct points src
       case NEARNEIGH:
       case TNEARNEIGH:
       default:
-         // TODO: needs proper error handling
-         exit(EXIT_FAILURE);
+
+	abort_message ( "ERROR: Unsupported way of handling masks during the interpolation", __FILE__, __LINE__ );
+
    };
 }
 

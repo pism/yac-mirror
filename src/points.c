@@ -38,9 +38,11 @@ struct grid * get_point_grid(struct points * points) {
             break;;
          }
          case (EDGE):
+
          default:
-            //TODO: proper error handling
-            exit(-1);
+
+            abort_message ( "ERROR: init_points: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+
       };
    }
 
@@ -66,9 +68,11 @@ void get_coordinate_array_sizes (struct grid grid, enum location location, unsig
          break;
       }
       case (EDGE):
+
       default:
-         //TODO: proper error handling
-         exit(-1);
+
+	 abort_message ( "ERROR: get_coordinate_array_sizes: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+
    };
 }
 
@@ -83,8 +87,7 @@ unsigned get_data_size(struct points points) {
       case (EDGE):
          return get_num_grid_edges(points.base_grid);
       default:
-         //TODO: proper error handling
-         exit(-1);
+	 abort_message ( "ERROR: get_data_size: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
    };
 }
 
@@ -101,6 +104,6 @@ enum location get_location(int const location) {
   case (EDGE):
     return (enum location) location;
   default:
-    exit(EXIT_FAILURE);
+    abort_message ( "ERROR: get_location: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
   };
 }

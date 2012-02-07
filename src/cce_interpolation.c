@@ -141,8 +141,7 @@ void init_cce_interpolation (struct interpolation * interpolation,
       // there should only be one source cell per target points, or there is an error
       if (deps.num_deps_per_element[i] > 1) {
 
-         // TODO: need proper error handling
-         exit(EXIT_FAILURE);
+         abort_message ( "ERROR: more than one source cell per target point", __FILE__, __LINE__ );
 
       } else if (deps.num_deps_per_element[i] == 0) {
 

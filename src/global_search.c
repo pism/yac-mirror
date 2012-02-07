@@ -502,17 +502,11 @@ void enddef_global_search(struct global_search * search) {
 unsigned get_search_id(struct global_search const search,
                        unsigned subdomain_idx) {
 
-   if (!search.local_domain_is_target) {
+   if (!search.local_domain_is_target)
+      abort_message ( "ERROR: local domain is not registered as a target.", __FILE__, __LINE__ );
 
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
-
-   if (subdomain_idx >= search.local_domain->num_subdomains) {
-
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
+   if (subdomain_idx >= search.local_domain->num_subdomains)
+      abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
 
    return search.search_ids[subdomain_idx];
 }
@@ -521,23 +515,14 @@ struct const_dep_list * get_search_results(struct global_search const search,
                                            unsigned subdomain_idx,
                                            unsigned rank) {
 
-   if (!search.local_domain_is_target) {
+   if (!search.local_domain_is_target)
+      abort_message ( "ERROR: local domain is not registered as a target.", __FILE__, __LINE__ );
 
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
+   if (subdomain_idx >= search.local_domain->num_subdomains)
+      abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
 
-   if (subdomain_idx >= search.local_domain->num_subdomains) {
-
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
-
-   if (rank >= get_comm_size(*(search.comm))) {
-
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
+   if (rank >= get_comm_size(*(search.comm)))
+      abort_message ( "ERROR: rank does not fit.", __FILE__, __LINE__ );
 
    return (struct const_dep_list *)(search.cell_search_results)[rank] + subdomain_idx;
 }

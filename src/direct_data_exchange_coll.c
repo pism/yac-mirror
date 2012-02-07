@@ -300,11 +300,8 @@ void receive_results(struct communicator * comm, struct comm_message msg,
    }
 
    // check whether we got everything
-   if (offset != num_total_matching_global_ids) {
-
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
+   if (offset != num_total_matching_global_ids)
+      abort_message ( "ERROR: Subdomains are incomplete.", __FILE__, __LINE__ );
 
    // generate send and receive lists
    set_dependencies(&(exchange->data[msg.src_rank].send_points_per_subdomain),

@@ -191,8 +191,8 @@ void results_exchange_recv_callback(struct communicator * comm,
    // check whether we got everything
    if (offset != num_total_matching_global_ids) {
 
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
+      abort_message ( "ERROR: Subdomains are incomplete.", __FILE__, __LINE__ );
+
    }
 
    // generate send and receive lists

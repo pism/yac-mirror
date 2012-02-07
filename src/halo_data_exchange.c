@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "utils.h"
 #include "domain.h"
 #include "data_exchange.h"
 #include "halo_data_exchange.h"
@@ -133,11 +134,8 @@ void halo_data_exchange_recv_callback_ack(struct communicator * comm,
    halo_exchange = exchange->child.child_data;
 
    // there should be at least on open acknowledgment message
-   if (halo_exchange->open_halo_acks == 0) {
-
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
+   if (halo_exchange->open_halo_acks == 0)
+      abort_message ( "ERROR: no open acknowledgement messages.", __FILE__, __LINE__ );
 
    // decrease the number of open acknowledgment messages
    halo_exchange->open_halo_acks--;
@@ -319,11 +317,8 @@ void halo_init_finished_callback(struct communicator * comm,
    exchange = user_data;
    halo_exchange = exchange->child.child_data;
 
-   if (halo_exchange->open_halo_fins == 0) {
-
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
+   if (halo_exchange->open_halo_fins == 0)
+      abort_message ( "ERROR: One too much. Halos are already done.", __FILE__, __LINE__ );
 
    halo_exchange->open_halo_fins--;
 }

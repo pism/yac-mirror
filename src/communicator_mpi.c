@@ -8,6 +8,7 @@
 #include "communicator.h"
 #include "communicator_mpi.h"
 #include "yacpar.h"
+#include "utils.h"
 
 #ifdef USE_MPI
 
@@ -307,8 +308,8 @@ void comm_recv_mpi(void * recv_buffer, unsigned * count,
 
    if (received_count == MPI_UNDEFINED) {
    
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
+      abort_message ( "ERROR: Amount of received data does not match.", __FILE__, __LINE__ );
+
    }
 
    *count = (unsigned)received_count;
@@ -559,51 +560,66 @@ void comm_finalize_mpi() {
 #else
 
 void init_mpi_comm(struct communicator * comm) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 unsigned get_comm_size_mpi(struct communicator const comm) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 unsigned get_comm_rank_mpi(struct communicator const comm) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 void comm_bsend_mpi(void const * send_buffer, unsigned count,
                     enum comm_data_type data_type, unsigned dest,
                     unsigned tag, struct communicator * comm) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 void comm_recv_callback_mpi(unsigned count, enum comm_data_type data_type,
                             unsigned source, unsigned tag,
                             struct communicator * comm, void * user_data,
                             func_recv_callback recv_callback,
                             func_recv_callback_cancel recv_callback_cancel) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 void comm_recv_mpi(void * recv_buffer, unsigned * count,
                    enum comm_data_type data_type, unsigned source,
                    unsigned tag, struct communicator * comm) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 void comm_wait_mpi(struct communicator * comm, unsigned tag) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 void comm_cancel_recv_mpi(struct communicator * comm, unsigned tag) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 void comm_allgather_mpi(void * send_buffer, unsigned send_count,
                         void * recv_buffer, unsigned recv_count, 
                         enum comm_data_type data_type,
                         struct communicator * comm) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
                          void * recv_buffer, unsigned * recv_counts, 
                          enum comm_data_type data_type, struct communicator * comm) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 void comm_split_mpi(struct communicator comm, int color, int key,
                     struct communicator * new_comm) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 void comm_split_intercomm_mpi(struct communicator comm, int group,
                               struct communicator * new_comm) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 unsigned get_comm_remote_size_mpi(struct communicator const comm) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 void comm_abort_mpi(struct communicator comm) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 void free_communicator_mpi(struct communicator * comm) {
-   exit(EXIT_FAILURE);}
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 void comm_finalize_mpi() {
-   exit(EXIT_FAILURE);}
-
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 #endif

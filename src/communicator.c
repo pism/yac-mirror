@@ -180,8 +180,8 @@ void comm_allgather(void * send_buffer, unsigned send_count,
 
       case LOCAL: {
 
-         // not implemented
-         exit(EXIT_FAILURE);
+         abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+
       }
       case MPI: {
 
@@ -205,8 +205,8 @@ void comm_allgatherv(void * send_buffer, unsigned send_count,
 
       case LOCAL: {
 
-         // not implemented
-         exit(EXIT_FAILURE);
+         abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+
       }
       case MPI: {
 
@@ -229,8 +229,7 @@ void comm_split(struct communicator comm, int color, int key,
 
       case LOCAL: {
 
-         // not implemented
-         exit(EXIT_FAILURE);
+         abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
       }
       case MPI: {
 
@@ -252,8 +251,7 @@ void comm_split_intercomm(struct communicator comm, int group,
 
       case LOCAL: {
 
-         // not implemented
-         exit(EXIT_FAILURE);
+         abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
       }
       case MPI: {
 
@@ -266,7 +264,7 @@ void comm_split_intercomm(struct communicator comm, int group,
 unsigned get_comm_remote_size(struct communicator const comm) {
 
    if (comm.type == LOCAL)
-      exit(EXIT_FAILURE); // not implemented
+      abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
    else if (comm.type == MPI)
       return get_comm_remote_size_mpi(comm);
 

@@ -211,8 +211,8 @@ void comm_bsend_local(void const * send_buffer, unsigned count,
 
    if (i == num_local_comms) {
 
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
+      abort_message ( "ERROR: Failed to identify a proper receiver.", __FILE__, __LINE__ );
+
    }
 
    struct local_comm_message * recv_msg, * send_msg;
@@ -321,88 +321,86 @@ void comm_recv_local(void * recv_buffer, unsigned * count,
                      enum comm_data_type data_type, unsigned source,
                      unsigned tag, struct communicator * comm) {
 
-   struct local_comm_message * send_msg;
+  struct local_comm_message * send_msg;
 
-   // search for a matching message in the send buffer
-   send_msg = ((struct local_comm*)(comm->derived_type_data))->open_sends;
-   while (send_msg != NULL && ((send_msg->message.tag != tag) ||
-          (send_msg->message.src_rank != source && source != COMM_ANYSOURCE)))
-      send_msg = send_msg->next;
+  // search for a matching message in the send buffer
+  send_msg = ((struct local_comm*)(comm->derived_type_data))->open_sends;
+  while (send_msg != NULL && ((send_msg->message.tag != tag) ||
+			      (send_msg->message.src_rank != source && source != COMM_ANYSOURCE)))
+    send_msg = send_msg->next;
 
-   // if there is a matching message
-   if (send_msg != NULL) {
+  // if there is a matching message
+  if (send_msg != NULL) {
 
-      if (send_msg->message.count > *count) {
+    if (send_msg->message.count > *count) {
 
-         // TODO: requires proper error handling
-         exit(EXIT_FAILURE);
-      }
+      abort_message ( "ERROR: number of send messages exceeded", __FILE__, __LINE__ );
 
-      *count = send_msg->message.count;
+    }
 
-      unsigned buffer_size;
+    *count = send_msg->message.count;
 
-      switch (data_type) {
-         case COMM_UINT: {
+    unsigned buffer_size;
+
+    switch (data_type) {
+    case COMM_UINT: {
          
-            buffer_size = sizeof(unsigned);
-            break;
-         }
-         case COMM_INT: {
+      buffer_size = sizeof(unsigned);
+      break;
+    }
+    case COMM_INT: {
 
-            buffer_size = sizeof(int);
-            break;
-         }
-         case COMM_DBLE: {
+      buffer_size = sizeof(int);
+      break;
+    }
+    case COMM_DBLE: {
 
-            buffer_size = sizeof(double);
-            break;
-         }
-      };
+      buffer_size = sizeof(double);
+      break;
+    }
+    };
 
-      buffer_size *= send_msg->message.count;
+    buffer_size *= send_msg->message.count;
 
-      memcpy(recv_buffer, send_msg->message.buffer, buffer_size);
+    memcpy(recv_buffer, send_msg->message.buffer, buffer_size);
 
-      // remove send message from list of open sends
-      remove_local_comm_message_from_list(
-         &(((struct local_comm*)(comm->derived_type_data))->open_sends),
-         send_msg);
+    // remove send message from list of open sends
+    remove_local_comm_message_from_list(
+					&(((struct local_comm*)(comm->derived_type_data))->open_sends),
+					send_msg);
 
-      // free message
-      free_comm_message_local(send_msg, comm->derived_type_data);
+    // free message
+    free_comm_message_local(send_msg, comm->derived_type_data);
 
-   } else {
-      //TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-   }
+  } else {
+
+      abort_message ( "ERROR: invalid send message", __FILE__, __LINE__ );
+  }
 }
 
 void comm_wait_local(struct communicator * comm, unsigned tag) {
 
-   struct local_comm * local_comm;
+  struct local_comm * local_comm;
 
-   local_comm = (struct local_comm*)(comm->derived_type_data);
+  local_comm = (struct local_comm*)(comm->derived_type_data);
 
-   struct local_comm_message * msg;
+  struct local_comm_message * msg;
 
-   msg = local_comm->open_receives;
+  msg = local_comm->open_receives;
 
-   while (msg != NULL)
-      if (msg->message.tag == tag)
-         // TODO: requires proper error handling
-         exit(EXIT_FAILURE);
-      else
-         msg = msg->next;
+  while (msg != NULL)
+    if (msg->message.tag == tag)
+      abort_message ( "ERROR: A message with this tag was already recieved.", __FILE__, __LINE__ );
+    else
+      msg = msg->next;
 
-   msg = local_comm->open_sends;
+  msg = local_comm->open_sends;
 
-   while (msg != NULL)
-      if (msg->message.tag == tag)
-         // TODO: requires proper error handling
-         exit(EXIT_FAILURE);
-      else
-         msg = msg->next;
+  while (msg != NULL)
+    if (msg->message.tag == tag)
+      abort_message ( "ERROR: A message with this tag was already recieved.", __FILE__, __LINE__ );
+    else
+      msg = msg->next;
 }
 
 void comm_cancel_recv_local(struct communicator * comm, unsigned tag) {
@@ -444,8 +442,7 @@ void comm_cancel_recv_local(struct communicator * comm, unsigned tag) {
 }
 
 void comm_abort_local(struct communicator comm) {
-
-   exit(EXIT_FAILURE);
+  abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
 
 void free_communicator_local(struct communicator * comm) {

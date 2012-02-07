@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "search.h"
+#include "utils.h"
 
 /** \file new_check_overlap.c
   * \brief Set of functions to determine an overlap between any two cells 
@@ -549,10 +550,9 @@ static int intersect (struct edge const edge_a, struct edge const edge_b,
       intersect_func = loncxlatc;
 
    } else {
-      // the edge type is unknown....
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
-      return 0;
+
+      abort_message ( "ERROR: unknown edge type.", __FILE__, __LINE__ );
+
    }
 
    unsigned const p_on_a = 1 << 0;

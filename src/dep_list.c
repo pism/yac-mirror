@@ -1,4 +1,5 @@
 #include "dep_list.h"
+#include "utils.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -52,8 +53,8 @@ void add_dependencies (struct dep_list * list, unsigned element,
 
    if ((list->num_elements == 0) || (list->num_elements <= element)) {
 
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
+      abort_message ( "ERROR: Wrong umber of elements in list out of range", __FILE__, __LINE__ );
+
    }
 
    unsigned * new_dependencies;

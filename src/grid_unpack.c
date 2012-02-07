@@ -20,7 +20,6 @@ void unpack_grid(struct grid * grid, double * dble_buf, unsigned * dble_buf_data
    else if (uint_buf[0] == hash("UNSTRUCT"))
       init_packed_unstruct_grid(grid, dble_buf, dble_buf_data_size, uint_buf, uint_buf_data_size);
    else {
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
+      abort_message ( "ERROR: grid must be one of REG2D|CURVE2D|UNSTRUCT.", __FILE__, __LINE__ );
    }
 }

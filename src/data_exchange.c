@@ -5,6 +5,7 @@
 #include "domain.h"
 #include "communicator.h"
 #include "dep_list.h"
+#include "utils.h"
 
 static void generate_tag_string(char * buf, char const * domain_a,
                                 char const * domain_b, char const * type,
@@ -233,8 +234,8 @@ void exchange_data_get_(struct data_exchange exchange, unsigned bundle_size,
 
          if (header[0] != curr_num_points_to_recv || header[1] != bundle_size) {
 
-            // TODO: requires proper error handling
-            exit(EXIT_FAILURE);
+            abort_message ( "ERROR: Wrong header messages",  __FILE__, __LINE__ );
+
          }
       }
 
@@ -292,8 +293,7 @@ static void exchange_header_recv_callback(struct communicator * comm,
 
    if (header[0] != data_size || header[1] != bundle_size) {
 
-      // TODO: requires proper error handling
-      exit(EXIT_FAILURE);
+      abort_message ( "ERROR: Wrong header messages",  __FILE__, __LINE__ );
    }
 
    double * recv_buffer;
