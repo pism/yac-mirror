@@ -105,6 +105,9 @@ void get_cell_bounding_circle(struct grid_cell cell,
    for (i = 0; i < 3; ++i)
       bnd_circle->base_vector[i] = p3[i] * norm;
 
+   XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
+           bnd_circle->base_point+1);
+
    bnd_circle->inc_angle = max_angle * 0.5;
 }
 
@@ -138,10 +141,6 @@ void get_grid_bounding_circle(struct grid grid,
       get_grid_cell(grid, i, &cell);
       get_cell_bounding_circle(cell, &curr_bnd_circle);
 
-#ifdef DEBUG
-      XYZtoLL(curr_bnd_circle.base_vector, curr_bnd_circle.base_point+0,
-              curr_bnd_circle.base_point+1);
-#endif
       // check whether the bounding circle of the cell is within the current
       // global bounding circle
       base_vector_angle = get_vector_angle_rad(bnd_circle->base_vector,
@@ -166,11 +165,6 @@ void get_grid_bounding_circle(struct grid grid,
 
          for (j = 0; j < 3; ++j)
             new_base_vector[j] *= norm;
-
-#ifdef DEBUG
-         XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
-                 bnd_circle->base_point+1);
-#endif
 
          bnd_circle->inc_angle =
             MAX(get_vector_angle_rad(new_base_vector,
@@ -204,7 +198,7 @@ unsigned extents_overlap(struct bounding_circle * extent_a,
 
    angle = get_vector_angle_rad(extent_a->base_vector, extent_b->base_vector);
 
-   return angle - tol <= MAX(extent_a->inc_angle, extent_b->inc_angle);
+   return angle - tol <= extent_a->inc_angle + extent_b->inc_angle;
 }
 
 static void check_array_size_cell(struct grid_cell ** array, unsigned * curr_array_size,
