@@ -503,16 +503,8 @@ static void get_grid_cell_unstruct(struct grid const grid, unsigned cell_index,
    }
 
    // set the edge type for the cell
-   for (i = 0; i < cell->num_corners-1; ++i)
-      if (fabs(get_angle_deg(cell->coordinates_x[i], cell->coordinates_x[i+1])) < tol)
-         cell->edge_type[i] = LON_CIRCLE;
-      else
+   for (i = 0; i < cell->num_corners; ++i)
          cell->edge_type[i] = GREAT_CIRCLE;
-
-   if (fabs(get_angle_deg(cell->coordinates_x[i], cell->coordinates_x[0])) < tol)
-      cell->edge_type[i] = LON_CIRCLE;
-   else
-      cell->edge_type[i] = GREAT_CIRCLE;
 }
 
 static unsigned const * get_corner_edges_unstruct(struct grid * grid, unsigned corner_index) {
