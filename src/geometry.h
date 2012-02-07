@@ -153,8 +153,7 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
 /**
  * compute the intersection points of a great circles
  * and a circle of latitude \n
- * based on http://www.rainerstumpe.de/HTML/kurse3.html
- * and http://www.naviuser.at/forum/showpost.php?p=2107&postcount=1
+ * based on http://geospatialmethods.org/spheres/GCIntersect.html
  * @param[in] edge_a edge defining a greate circle
  * @param[in] edge_b edge defining a circle of latitude
  * @param[out] p intersection point

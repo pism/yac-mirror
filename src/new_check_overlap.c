@@ -222,165 +222,6 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
    return result;
 }
 
-/** \brief computes the vertex (top most point of a great circle)
- * returns 0 if case of an error
- **/
-
-int get_vertex_of_gc(struct point a, struct point b, struct point * vertex) {
-
-   // great circle distance between a and b
-   double dist_a_b;
-
-   // if the gc is a lon circle
-   if (fabs(get_angle_rad(a.lon, b.lon)) < tol) {
-
-      // if a and b are identically -> cannot define a great circle
-      if (fabs (a.lat - b.lat) < tol) return 0;
-      else  {
-
-         vertex->lon = a.lon;
-         vertex->lat = 90.0 * rad;
-
-         return 1;
-      }
-   }
-
-   dist_a_b = acos (sin(a.lat) * sin(b.lat) +
-                    cos(a.lat) * cos(b.lat) * cos (b.lon - a.lon));
-
-   // if dist_a_b >= pi -> an edge this long is not supposed
-   if (dist_a_b - tol >= pi) return 0;
-   // if both a and b are at a pole -> cannot define a greate circle
-   if (fabs(180.0*rad - fabs(a.lat) - fabs(b.lat)) < tol) return 0;
-
-   // if b is not at the north pole
-   if (fabs(90.0*rad - b.lat) > tol) {
-   
-      // angle between (b->north pole) and (b -> a)
-      double alpha;
-
-      alpha = acos ((sin(a.lat) - sin(b.lat) * cos(dist_a_b)) /
-                    (cos(b.lat) * sin(dist_a_b)));
-
-      vertex->lat = acos (sin(fabs(alpha)) * cos(b.lat));
-      vertex->lon = atan2(1, (tan(alpha) * sin(b.lat))) + a.lon;
-
-   } else {
-
-      // angle between (a->north pole) and (a -> b)
-      double alpha;
-
-      alpha = acos ((sin(b.lat) - sin(a.lat) * cos(dist_a_b)) /
-                    (cos(a.lat) * sin(dist_a_b)));
-
-      vertex->lat = acos (sin(fabs(alpha)) * cos(a.lat));
-      vertex->lon = atan2(1, (tan(alpha) * sin(a.lat))) + b.lon;
-   }
-
-   return 1;
-}
-
-/** \brief compute the intersection of a great circle with the parallel
- *
- *  compute the intersection points of a great circles (defined by a and b)
- * and a circle of latitude (defined by c and d)
- * if p and q are != NULL they contain the intersection points
- * the return value is:
- *    - 0 if the intersection points are neither between (a and b) or (c and d)
- *    - -1 if the two circles do not intersect or an error occured
- *    - 1st bit will be set if p is between a and b
- *    - 2nd bit will be set if q is between a and b
- *    - 3rd bit will be set if p is between c and d
- *    - 4th bit will be set if q is between c and d
- *
- *   based on
- *   - http://www.rainerstumpe.de/HTML/kurse3.html and
- *   - http://www.naviuser.at/forum/showpost.php?p=2107&postcount=1
- **/
-
-int gcxlatc (struct edge edge_a, struct edge edge_b,
-             struct point * p, struct point * q) {
-
-   int result = 0;
-
-   // TODO check for check for special case: meridian
-
-   // if edge a is on the equator
-   if (fabs(edge_a.points[0].lat) < tol && fabs(edge_a.points[1].lat) < tol) {
-
-      // there are no intersection points because the great circle is parallel
-      // to the small circle
-      // in case the small circle is also identically to the equator we have an
-      // infinit number of intersection points and hence we cannot return a result
-      // as well
-      return -1;
-   }
-
-   // transform to radiant
-   edge_a.points[0].lon *= rad, edge_a.points[0].lat *= rad;
-   edge_a.points[1].lon *= rad, edge_a.points[1].lat *= rad;
-
-   // vertex (top most point) of great circle
-   struct point vertex;
-   if (!get_vertex_of_gc(edge_a.points[0], edge_a.points[1], &vertex)) return -1;
-
-   // latitude of lat circle
-   double latc_lat;
-   latc_lat = edge_b.points[0].lat * rad;
-
-   // if the highes lat of the great circle is below the small circle
-   if (fabs(vertex.lat) < fabs(latc_lat)) return -1;
-
-   double p_lon, q_lon;
-   // if the vertex is on the small circle
-   if (fabs(vertex.lat - latc_lat) < tol) {
-
-      // p and q are identically to the vertex
-      p_lon = q_lon = vertex.lon;
-
-   } else {
-
-      // compute the longitues of the intersection points
-      p_lon = vertex.lon + acos(tan(latc_lat)/tan(vertex.lat));
-      q_lon = vertex.lon - acos(tan(latc_lat)/tan(vertex.lat));
-   }
-
-   // compute angle between a[0]->p, a[0]->q and a[0]->a[1]
-   double angle_ap, angle_aq, angle_ab;
-
-   angle_ap = get_angle_rad(edge_a.points[0].lon, p_lon);
-   angle_aq = get_angle_rad(edge_a.points[0].lon, q_lon);
-   angle_ab = get_angle_rad(edge_a.points[0].lon, edge_a.points[1].lon);
-
-   // compute angle between b[0]->p, b[0]->q, b[0]->b[1]
-   double angle_cp, angle_cq, angle_cd;
-
-   angle_cp = get_angle_rad(edge_b.points[0].lon*rad, p_lon);
-   angle_cq = get_angle_rad(edge_b.points[0].lon*rad, q_lon);
-   angle_cd = get_angle_rad(edge_b.points[0].lon*rad, edge_b.points[1].lon*rad);
-
-   if (angle_ab > 0) {
-      if (angle_ap < angle_ab && angle_ap > 0) result |= 1 << 0;
-      if (angle_aq < angle_ab && angle_aq > 0) result |= 1 << 1;
-   } else {
-      if (angle_ap > angle_ab && angle_ap < 0) result |= 1 << 0;
-      if (angle_aq > angle_ab && angle_aq < 0) result |= 1 << 1;
-   }
-
-   if (angle_cd > 0) {
-      if (angle_cp < angle_cd && angle_cp > 0) result |= 1 << 2;
-      if (angle_cq < angle_cd && angle_cq > 0) result |= 1 << 3;
-   } else {
-      if (angle_cp > angle_cd && angle_cp < 0) result |= 1 << 2;
-      if (angle_cq > angle_cd && angle_cq < 0) result |= 1 << 3;
-   }
-
-   if (p != NULL) p->lon = p_lon*deg, p->lat = edge_b.points[0].lat;
-   if (q != NULL) q->lon = q_lon*deg, q->lat = edge_b.points[0].lat;
-
-   return result;
-}
-
 /** \brief compute the intersection point of a meridian and a parallel
  *
  * compute the intersection points of a circle of longitue (defined by a and b)
@@ -482,6 +323,165 @@ int loncxlatc (struct edge edge_a, struct edge edge_b,
    }
 
    return ret_value;
+}
+
+/** \brief compute the intersection of a great circle with the parallel
+ *
+ *  compute the intersection points of a great circle (defined by a and b)
+ * and a circle of latitude (defined by c and d)
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *    - 0 if the intersection points are neither between (a and b) or (c and d)
+ *    - -1 if the two circles do not intersect or an error occured
+ *    - 1st bit will be set if p is between a and b
+ *    - 2nd bit will be set if q is between a and b
+ *    - 3rd bit will be set if p is between c and d
+ *    - 4th bit will be set if q is between c and d
+ *
+ *   based on
+ *   - http://geospatialmethods.org/spheres/GCIntersect.html
+ **/
+
+int gcxlatc(struct edge edge_a, struct edge edge_b,
+            struct point * p, struct point * q) {
+
+   // if the great circle is nearly a lon circle, then the accurary of the normal
+   // computation gets messy, therefore we handle it as a lon circle...
+
+   if (fabs(edge_a.points[0].lon - edge_a.points[1].lon) < tol) {
+
+      edge_a.points[0].lon = edge_a.points[1].lon = (edge_a.points[0].lon + edge_a.points[1].lon) / 2.0;
+      edge_a.edge_type = LON_CIRCLE;
+
+      return loncxlatc(edge_a, edge_b, p, q);
+   }
+
+   double p_in[2][3], z_lat;
+
+   LLtoXYZ(edge_a.points[0], p_in[0]);
+   LLtoXYZ(edge_a.points[1], p_in[1]);
+   z_lat = cos((edge_b.points[0].lat + 90.0) * rad);
+
+   double n[3]; // norm vector of great circle plane
+
+   n[0] = p_in[0][1]*p_in[1][2]-p_in[0][2]*p_in[1][1];
+   n[1] = p_in[0][2]*p_in[1][0]-p_in[0][0]*p_in[1][2];
+   n[2] = p_in[0][0]*p_in[1][1]-p_in[0][1]*p_in[1][0];
+
+   double z_g; // z value of vertex of the great circle
+
+   z_g = cos(asin(n[2]));
+
+   double p_lon, q_lon;
+
+   if ((fabs(z_g) < tol + fabs(z_lat)) ||
+       (fabs(n[0]) < tol && fabs(n[1]) < tol)) {
+
+      return -1;
+
+   } else if (fabs(n[0]) < tol) {
+
+      double y;
+
+      y = -(n[2]*z_lat)/n[1];
+
+      double temp;
+
+      temp = 1 - z_lat*z_lat*((n[2]*n[2])/(n[1]*n[1]) + 1);
+
+      if (temp < tol) return -1; 
+
+      double x_1, x_2;
+
+      x_1 = -(x_2 = sqrt(temp));
+
+      p_lon = atan2(y , x_1) * deg;
+      q_lon = atan2(y , x_2) * deg;
+
+   } else if (fabs(n[1]) < tol) {
+
+      double x;
+
+      x = -(n[2]*z_lat)*n[0];
+
+      double temp;
+
+      temp = 1 - z_lat*z_lat*((n[2]*n[2])/(n[0]*n[0]) + 1);
+
+      if (temp < tol) return -1;
+
+      double y_1, y_2;
+
+      y_1 = -(y_2 = sqrt(temp));
+
+      p_lon = atan2(y_1 , x) * deg;
+      q_lon = atan2(y_2 , x) * deg;
+
+   } else {
+
+      double a, b;
+
+      a = -(n[1]*n[2]*z_lat)/(n[0]*n[0] + n[1]*n[1]);
+      b = (n[0]*n[0] - n[2]*n[2]*z_lat*z_lat - n[0]*n[0]*z_lat*z_lat)/(n[0]*n[0] + n[1]*n[1]);
+
+      double temp;
+
+      temp = a*a + b;
+
+      if (temp < tol) return -1;
+
+      temp = sqrt(temp);
+
+      double y_1, y_2;
+
+      y_1 = a + temp;
+      y_2 = a - temp;
+
+      double x_1, x_2;
+
+      x_1 = -(n[1]*y_1 + n[2]*z_lat)/n[0];
+      x_2 = -(n[1]*y_2 + n[2]*z_lat)/n[0];
+
+      p_lon = atan2(y_1 , x_1) * deg;
+      q_lon = atan2(y_2 , x_2) * deg;
+   }
+
+   // compute angle between a[0]->p, a[0]->q and a[0]->a[1]
+   double angle_ap, angle_aq, angle_ab;
+
+   angle_ap = get_angle_deg(edge_a.points[0].lon, p_lon);
+   angle_aq = get_angle_deg(edge_a.points[0].lon, q_lon);
+   angle_ab = get_angle_deg(edge_a.points[0].lon, edge_a.points[1].lon);
+
+   // compute angle between b[0]->p, b[0]->q, b[0]->b[1]
+   double angle_cp, angle_cq, angle_cd;
+
+   angle_cp = get_angle_deg(edge_b.points[0].lon, p_lon);
+   angle_cq = get_angle_deg(edge_b.points[0].lon, q_lon);
+   angle_cd = get_angle_deg(edge_b.points[0].lon, edge_b.points[1].lon);
+
+   int result = 0;
+
+   if (angle_ab > 0) {
+      if (angle_ap < angle_ab && angle_ap > 0) result |= 1 << 0;
+      if (angle_aq < angle_ab && angle_aq > 0) result |= 1 << 1;
+   } else {
+      if (angle_ap > angle_ab && angle_ap < 0) result |= 1 << 0;
+      if (angle_aq > angle_ab && angle_aq < 0) result |= 1 << 1;
+   }
+
+   if (angle_cd > 0) {
+      if (angle_cp < angle_cd && angle_cp > 0) result |= 1 << 2;
+      if (angle_cq < angle_cd && angle_cq > 0) result |= 1 << 3;
+   } else {
+      if (angle_cp > angle_cd && angle_cp < 0) result |= 1 << 2;
+      if (angle_cq > angle_cd && angle_cq < 0) result |= 1 << 3;
+   }
+
+   if (p != NULL) p->lon = p_lon, p->lat = edge_b.points[0].lat;
+   if (q != NULL) q->lon = q_lon, q->lat = edge_b.points[0].lat;
+
+   return result;
 }
 
 static void get_edge(struct grid_cell const cell, unsigned edge_index,

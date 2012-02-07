@@ -27,7 +27,7 @@ int main (void) {
    edge_b.points[1].lon =  10, edge_b.points[1].lat =   0;
 
    ref_p.lon =  90, ref_p.lat = 0;
-   ref_q.lon =  90, ref_q.lat = 0;
+   ref_q.lon = -90, ref_q.lat = 0;
    ref_ret_value = 0;
 
    //---------------
@@ -42,12 +42,32 @@ int main (void) {
    //---------------
    // simple example
    edge_a.points[0].lon = -10, edge_a.points[0].lat =  10;
-   edge_a.points[1].lon =  10, edge_a.points[1].lat =  10;
+   edge_a.points[1].lon =  10, edge_a.points[1].lat = -10;
    edge_b.points[0].lon = -10, edge_b.points[0].lat =   0;
    edge_b.points[1].lon =  10, edge_b.points[1].lat =   0;
 
-   ref_p.lon =  90, ref_p.lat = 0;
-   ref_q.lon =  90, ref_q.lat = 0;
+   ref_p.lon = 180, ref_p.lat = 0;
+   ref_q.lon =   0, ref_q.lat = 0;
+   ref_ret_value = 10;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxlatc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   //---------------
+   // setup
+   //---------------
+   // example from test program
+   edge_a.points[0].lon =   0, edge_a.points[0].lat =  90;
+   edge_a.points[1].lon = 140, edge_a.points[1].lat =  60;
+   edge_b.points[0].lon =  90, edge_b.points[0].lat = -45;
+   edge_b.points[1].lon =  39, edge_b.points[1].lat = -45;
+
+   ref_p.lon = 140, ref_p.lat = -45;
+   ref_q.lon = -40, ref_q.lat = -45;
    ref_ret_value = 0;
 
    //---------------
@@ -63,7 +83,7 @@ int main (void) {
 int test_points(struct point p, struct point ref_p) {
 
    double const shift [3] = {-360, 0, 360};
-   double const tol = 1.0e-12;
+   double const tol = 1.0e-6;
 
    if (fabs(p.lat - ref_p.lat) < tol) {
 
