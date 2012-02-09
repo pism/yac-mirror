@@ -148,4 +148,6 @@ void quicksort_index ( int * a, int n, int * idx) {
 
   } /* ( s /= 0 ) */
 
+  free(stackl);
+  free(stackr);
 }
