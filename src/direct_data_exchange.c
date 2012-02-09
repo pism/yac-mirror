@@ -155,11 +155,22 @@ void results_exchange_recv_callback(struct communicator * comm,
    exchange = user_data;
    direct_exchange = exchange->child.child_data;
 
-   int const * global_ids;
+   int * global_ids;
    unsigned num_total_matching_global_ids;
+   int * old_global_id_idx;
 
    global_ids = msg.buffer;
    num_total_matching_global_ids = msg.count;
+
+   old_global_id_idx = malloc(num_total_matching_global_ids * sizeof(*old_global_id_idx));
+
+   unsigned i;
+
+   for (i = 0; i < num_total_matching_global_ids; ++i)
+      old_global_id_idx[i] = i;
+
+   // sort global ids (required by match_global_ids)
+   quicksort_index(global_ids, num_total_matching_global_ids, old_global_id_idx);
 
    unsigned num_subdomains;
 
@@ -168,7 +179,7 @@ void results_exchange_recv_callback(struct communicator * comm,
    unsigned * num_matching_global_ids_per_subdomain;
    unsigned * local_ids;
    unsigned * recv_buffer_position;
-   unsigned i, offset;
+   unsigned offset;
 
    num_matching_global_ids_per_subdomain = malloc(num_subdomains * sizeof(*num_matching_global_ids_per_subdomain));
    local_ids = malloc(num_total_matching_global_ids * sizeof(*local_ids));
@@ -194,6 +205,14 @@ void results_exchange_recv_callback(struct communicator * comm,
       abort_message ( "ERROR: Subdomains are incomplete.", __FILE__, __LINE__ );
 
    }
+
+   // since we have sorted the global ids before, we now have to adjust the
+   // recv_buffer_position according to the order in which the respective points are
+   // actually sent
+   for (i = 0; i < num_total_matching_global_ids; ++i)
+      recv_buffer_position[i] = old_global_id_idx[recv_buffer_position[i]];
+
+   free(old_global_id_idx);
 
    // generate send and receive lists
    set_dependencies(&(exchange->data[msg.src_rank].send_points_per_subdomain),
@@ -344,6 +363,8 @@ void extent_exchange_recv_indices_callback(struct communicator * comm,
 
       // matches the received indices with the onces locally available
       for (i = 0; i < num_subdomains; ++i) {
+
+         quicksort_index(global_ids + offset_global_ids, num_global_ids_per_subdomain[i], NULL);
 
          // match with local data
          match_global_ids(direct_exchange->local_domain, i, direct_exchange->data_location,

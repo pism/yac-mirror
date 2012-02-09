@@ -266,11 +266,23 @@ void receive_results(struct communicator * comm, struct comm_message msg,
    exchange = user_data;
    direct_exchange = exchange->child.child_data;
 
-   int const * global_ids;
+   int * global_ids;
    unsigned num_total_matching_global_ids;
 
    global_ids = msg.buffer;
    num_total_matching_global_ids = msg.count;
+
+   int * old_buffer_position;
+
+   old_buffer_position = malloc(num_total_matching_global_ids * sizeof(*old_buffer_position));
+
+   unsigned i;
+
+   for (i = 0; i < num_total_matching_global_ids; ++i)
+      old_buffer_position[i] = i;
+
+   // sort global ids (required by match_global_ids)
+   quicksort_index(global_ids, num_total_matching_global_ids, old_buffer_position);
 
    unsigned num_subdomains;
 
@@ -279,7 +291,7 @@ void receive_results(struct communicator * comm, struct comm_message msg,
    unsigned * num_matching_global_ids_per_subdomain;
    unsigned * local_ids;
    unsigned * recv_buffer_position;
-   unsigned i, offset;
+   unsigned offset;
 
    num_matching_global_ids_per_subdomain = malloc(num_subdomains * sizeof(*num_matching_global_ids_per_subdomain));
    local_ids = malloc(num_total_matching_global_ids * sizeof(*local_ids));
@@ -298,6 +310,11 @@ void receive_results(struct communicator * comm, struct comm_message msg,
 
       offset += num_matching_global_ids_per_subdomain[i];
    }
+
+   for (i = 0; i < offset; ++i)
+      recv_buffer_position[i] = old_buffer_position[recv_buffer_position[i]];
+
+   free(old_buffer_position);
 
    // check whether we got everything
    if (offset != num_total_matching_global_ids)
@@ -414,6 +431,10 @@ void receive_intersection_data(struct communicator * comm, struct comm_message m
       // receive global ids from other process
       comm_recv(global_ids, &num_global_ids, COMM_INT, msg.src_rank,
                 direct_exchange->tags.recv_intersection_data, comm);
+
+
+      // sort global ids (required by match_global_ids)
+      quicksort_index(global_ids, num_global_ids, NULL);
 
       offset = 0;
 

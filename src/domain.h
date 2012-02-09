@@ -218,7 +218,7 @@ void get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
  * @param[in] domain
  * @param[in] subdomain_idx index of the respective %subdomain
  * @param[in] data_location indicates whether the user wants the points of the corners, cells, or edges
- * @param[in] global_ids array of global ids this routine is supposed to search for in the subdomain
+ * @param[in] global_ids array of global ids this routine is supposed to search for in the subdomain (the routine assumes that the global ids are sorted in ascending order)
  * @param[in] num_global_ids number of global ids in global_ids
  * @param[out] matching_ids global ids of the local domain that match an id in global_ids
  * @param[out] matching_ids_idx indices in global_ids of the matching global ids

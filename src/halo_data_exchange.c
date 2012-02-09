@@ -63,6 +63,16 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
 
    data_size = 0;
 
+   int * old_buffer_position;
+
+   old_buffer_position = malloc(msg.count * sizeof(*old_buffer_position));
+
+   for (i = 0; i < msg.count; ++i)
+      old_buffer_position[i] = i;
+
+   // sort the received global ids (required by match_global_ids)
+   quicksort_index(msg.buffer, msg.count, old_buffer_position);
+
    // for all subdomains
    for (i = 0; i < domain->num_subdomains; ++i) {
 
@@ -84,6 +94,14 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
       offset += num_points;
       num_points_per_subdomain[i] = num_points;
    }
+
+   // since we have sorted the buffer before, we now have to adjust the
+   // buffer_position according to the order in which the respective points are
+   // actually to be sent
+   for (i = 0; i < offset; ++i)
+      buffer_position[i] = old_buffer_position[buffer_position[i]];
+
+   free(old_buffer_position);
 
    // set up the send lists, which contain the points the need to be sent to other
    // processes in case of a halo exchange

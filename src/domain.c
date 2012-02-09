@@ -467,15 +467,19 @@ void match_global_ids(struct domain * domain, unsigned subdomain_idx,
 
    unsigned i, j;
 
-   for (i = 0; i < num_global_ids; ++i) {
+   i = 0;
 
-      for (j = 0; j < local_num_global_ids; ++j) {
+   // for all local global ids
+   for (j = 0; j < local_num_global_ids; ++j) {
 
+      for (; global_ids[i] < local_global_ids[j] && i < num_global_ids-1; ++i);
+      for (; global_ids[i] > local_global_ids[j] && i > 0; --i);
+      for (; i > 0 && global_ids[i] == global_ids[i-1]; --i);
+
+      if (global_ids[i] == local_global_ids[j]) {
          if (include_remote_points ||
-          !list_contains_dependency(halo_points, j)) {
-
-            if (global_ids[i] == local_global_ids[j]) {
-
+             !list_contains_dependency(halo_points, j)) {
+            do {
                if (matching_ids != NULL)
                   matching_ids[*num_matching_ids] = global_ids[i];
                if (matching_ids_idx != NULL)
@@ -483,9 +487,7 @@ void match_global_ids(struct domain * domain, unsigned subdomain_idx,
                if (local_ids != NULL)
                   local_ids[*num_matching_ids] = j;
                ++*num_matching_ids;
-
-               break;
-            }
+            } while (i < num_global_ids-1 && global_ids[++i] == local_global_ids[j]);
          }
       }
    }
@@ -725,10 +727,26 @@ void pack_domain(struct domain * domain, int * global_cell_ids,
 
    (*int_buf)[0] = 0;
 
+   // check whether the global_cell_ids are already in ascending order
+   for (i = 1; i < num_global_cell_ids; ++i)
+      if (global_cell_ids[i-1] > global_cell_ids[i])
+         break;
+
+   int * sorted_global_cell_ids;
+
+   if (i != num_global_cell_ids) {
+
+      sorted_global_cell_ids = malloc (num_global_cell_ids * sizeof(*sorted_global_cell_ids));
+      memcpy(sorted_global_cell_ids, global_cell_ids, num_global_cell_ids * sizeof(*sorted_global_cell_ids));
+
+      quicksort_index(sorted_global_cell_ids, num_global_cell_ids, NULL);
+   } else
+      sorted_global_cell_ids = global_cell_ids;
+
    for (i = 0; i < domain->num_subdomains; ++i) {
 
       // extract the local ids of the current domain that match the given global ids
-      match_global_ids(domain, i, CELL, global_cell_ids, num_global_cell_ids,
+      match_global_ids(domain, i, CELL, sorted_global_cell_ids, num_global_cell_ids,
                        NULL, NULL, &num_matching_cells, local_cell_ids, 0);
 
       if (num_matching_cells > 0) {
@@ -745,6 +763,8 @@ void pack_domain(struct domain * domain, int * global_cell_ids,
       }
    }
 
+   if (sorted_global_cell_ids != global_cell_ids)
+      free(sorted_global_cell_ids);
    free(local_cell_ids);
 
    *dble_buf_size = dble_buf_offset, *int_buf_size = int_buf_offset;
