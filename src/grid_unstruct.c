@@ -1105,11 +1105,18 @@ static void generate_subgrid_unstruct(struct grid * grid, unsigned * selected_lo
 
    // generate a list of all corners required for the subgrid
 
-   subgrid_corners = malloc(get_num_grid_corners_unstruct(*grid) * sizeof(*subgrid_corners));
-   num_subgrid_corners = 0;
+#define NBITS (sizeof(unsigned)*8)
+
+   unsigned * corner_mask;
+   unsigned num_grid_corners;
+
+   num_grid_corners = get_num_grid_corners(*grid);
+
+   corner_mask = calloc(((num_grid_corners + NBITS - 1) / NBITS ), sizeof(*corner_mask));
 
    num_corners_per_cell = malloc(num_local_cells * sizeof(*num_corners_per_cell));
    total_num_cell_corners = 0;
+   num_subgrid_corners = 0;
 
    for (i = 0; i < num_local_cells; ++i) {
 
@@ -1122,9 +1129,28 @@ static void generate_subgrid_unstruct(struct grid * grid, unsigned * selected_lo
       num_corners_per_cell[i] = num_corners;
       total_num_cell_corners += num_corners;
 
-      for (j = 0; j < num_corners; ++j)
-         insertion_sort(corner_ids[j], subgrid_corners, &num_subgrid_corners);
+      for (j = 0; j < num_corners; ++j) {
+
+         if (!(corner_mask[corner_ids[j] / NBITS ] & (1 << (corner_ids[j] & ( NBITS - 1))))) {
+
+            corner_mask[corner_ids[j] / NBITS ] |= 1 << (corner_ids[j] & ( NBITS - 1));
+            num_subgrid_corners++;
+         }
+      }
    }
+
+   subgrid_corners = malloc(num_subgrid_corners * sizeof(*subgrid_corners));
+
+   num_subgrid_corners = 0;
+
+   for (i = 0; i < (num_grid_corners + NBITS - 1) / NBITS; ++i)
+      for (j = 0; j < NBITS; ++j)
+         if (corner_mask[i] & 1 << j)
+            subgrid_corners[num_subgrid_corners++] = i * NBITS + j;
+
+   free(corner_mask);
+
+#undef NBITS
 
    // generate a cell to vertex dependency list for the subgrid
 
@@ -1194,7 +1220,7 @@ static void generate_subgrid_unstruct(struct grid * grid, unsigned * selected_lo
 
    // set the local_corner_ids array
 
-   *local_corner_ids = realloc(subgrid_corners, num_subgrid_corners * sizeof(**local_corner_ids));
+   *local_corner_ids = subgrid_corners;
 
    // set the local_edge_ids array
 
