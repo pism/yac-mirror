@@ -166,12 +166,10 @@ static void generate_unstruct_edges(struct grid * grid) {
    unsigned * temp_num_edges_per_corner;
    unsigned max_num_edges_per_corner;
 
-   temp_num_edges_per_corner = calloc (num_corners, sizeof (temp_num_edges_per_corner[0]));
+   temp_num_edges_per_corner = calloc (2 * num_corners, sizeof (temp_num_edges_per_corner[0]));
 
    //----------------------------------------------
    // count the maximum amount of edges per corner
-   // (edges are only counted for the corner with
-   //  the lower index)
    //----------------------------------------------
 
    // for all cells
@@ -184,16 +182,22 @@ static void generate_unstruct_edges(struct grid * grid) {
       // for all corners of the current cell
       for (j = 0; j < unstruct_grid->cell_to_vertex.num_deps_per_element[i] - 1; ++j) {
 
-         if (curr_cell_corners[j] < curr_cell_corners[j+1])
+         if (curr_cell_corners[j] > curr_cell_corners[j+1]) {
             ++temp_num_edges_per_corner[curr_cell_corners[j]];
-         else
+            ++temp_num_edges_per_corner[curr_cell_corners[j+1] + num_corners];
+         } else {
             ++temp_num_edges_per_corner[curr_cell_corners[j+1]];
+            ++temp_num_edges_per_corner[curr_cell_corners[j] + num_corners];
+         }
       }
 
-      if (curr_cell_corners[0] < curr_cell_corners[j])
-         ++temp_num_edges_per_corner[curr_cell_corners[0]];
-      else
-         ++temp_num_edges_per_corner[curr_cell_corners[j]];
+      if (curr_cell_corners[0] > curr_cell_corners[j]) {
+            ++temp_num_edges_per_corner[curr_cell_corners[0]];
+            ++temp_num_edges_per_corner[curr_cell_corners[j] + num_corners];
+         } else {
+            ++temp_num_edges_per_corner[curr_cell_corners[j]];
+            ++temp_num_edges_per_corner[curr_cell_corners[0] + num_corners];
+         }
    }
 
    max_num_edges_per_corner = 0;
@@ -201,12 +205,12 @@ static void generate_unstruct_edges(struct grid * grid) {
    
       if (temp_num_edges_per_corner[i] > max_num_edges_per_corner)
          max_num_edges_per_corner = temp_num_edges_per_corner[i];
+      if (temp_num_edges_per_corner[i + num_corners] > max_num_edges_per_corner)
+         max_num_edges_per_corner = temp_num_edges_per_corner[i + num_corners];
    }
-   
-   free(temp_num_edges_per_corner);
 
    //--------------------------------------------------------------
-   // get all the actual edges (array is too big, because we do not
+   // get all reverse edges (array is too big, because we do not
    // know yet the actual number of edges per corner)
    //--------------------------------------------------------------
    
@@ -214,6 +218,8 @@ static void generate_unstruct_edges(struct grid * grid) {
    
    temp_edge_list = malloc (num_corners * max_num_edges_per_corner *
                             sizeof (temp_edge_list[0]));
+   for (i = 0; i < num_corners; ++i)
+      temp_num_edges_per_corner[i] = 0;
 
    // for all cells
    for (i = 0; i < unstruct_grid->cell_to_vertex.num_elements; ++i) {
@@ -226,35 +232,55 @@ static void generate_unstruct_edges(struct grid * grid) {
       for (j = 0; j < unstruct_grid->cell_to_vertex.num_deps_per_element[i] - 1; ++j) {
 
          if (curr_cell_corners[j] < curr_cell_corners[j+1])
-            insertion_sort(curr_cell_corners[j+1], temp_edge_list +
-                           curr_cell_corners[j] * max_num_edges_per_corner,
-                           num_edges_per_corner + curr_cell_corners[j]);
+            temp_edge_list[curr_cell_corners[j+1] * max_num_edges_per_corner +
+                           temp_num_edges_per_corner[curr_cell_corners[j+1]]++] =
+               curr_cell_corners[j];
          else
-            insertion_sort(curr_cell_corners[j], temp_edge_list +
-                           curr_cell_corners[j+1] * max_num_edges_per_corner,
-                           num_edges_per_corner + curr_cell_corners[j+1]);
+            temp_edge_list[curr_cell_corners[j] * max_num_edges_per_corner +
+                           temp_num_edges_per_corner[curr_cell_corners[j]]++] =
+               curr_cell_corners[j+1];
       }
 
       if (curr_cell_corners[0] < curr_cell_corners[j])
-         insertion_sort(curr_cell_corners[j], temp_edge_list +
-                        curr_cell_corners[0] * max_num_edges_per_corner,
-                        num_edges_per_corner + curr_cell_corners[0]);
+         temp_edge_list[curr_cell_corners[j] * max_num_edges_per_corner +
+                        temp_num_edges_per_corner[curr_cell_corners[j]]++] =
+            curr_cell_corners[0];
       else
-         insertion_sort(curr_cell_corners[0], temp_edge_list +
-                        curr_cell_corners[j] * max_num_edges_per_corner,
-                        num_edges_per_corner + curr_cell_corners[j]);
+         temp_edge_list[curr_cell_corners[0] * max_num_edges_per_corner +
+                        temp_num_edges_per_corner[curr_cell_corners[0]]++] =
+            curr_cell_corners[j];
    }
 
-   //---------------------------------
-   // count the acutal number of edges
-   //---------------------------------
+   //----------------------
+   // get the actual adges
+   //----------------------
 
    num_edges = 0;
 
-   for (i = 0; i < num_corners; ++i)
-      num_edges += num_edges_per_corner[i];
+   // for all corners (we can skip the first corner)
+   for (i = 1; i < num_corners; ++i) {
 
-   edge_list = malloc (num_edges * sizeof (edge_list[0]));
+      // for all reverse edges of the current corner
+      for (j = 0; j < temp_num_edges_per_corner[i]; ++j) {
+
+         unsigned curr_corner;
+
+         curr_corner = temp_edge_list[i * max_num_edges_per_corner + j];
+
+         // if the edge is already existing -> get the next one
+         if ((curr_corner == i) ||
+             (num_edges_per_corner[curr_corner] > 0 &&
+              temp_edge_list[curr_corner * max_num_edges_per_corner +
+                             num_edges_per_corner[curr_corner] - 1] == i)) continue;
+
+         // store edge
+         temp_edge_list[curr_corner * max_num_edges_per_corner +
+                        num_edges_per_corner[curr_corner]++] = i;
+         ++num_edges;
+      }
+   }
+
+   free(temp_num_edges_per_corner);
 
    //-------------------------------------------------------------
    // copy the edges from the temporary edge list to the final one
@@ -262,11 +288,10 @@ static void generate_unstruct_edges(struct grid * grid) {
 
    unsigned * curr_edge, * curr_temp_edge;
 
-   curr_edge = edge_list;
+   curr_edge = temp_edge_list;
+   curr_temp_edge = temp_edge_list;
 
-   for (i = 0; i < num_corners; ++i) {
-
-      curr_temp_edge = temp_edge_list + i * max_num_edges_per_corner;
+   for (i = 0; i < num_corners; ++i, curr_temp_edge += max_num_edges_per_corner) {
 
       for (j = 0; j < num_edges_per_corner[i]; ++j) {
 
@@ -275,7 +300,7 @@ static void generate_unstruct_edges(struct grid * grid) {
       }
    }
 
-   free(temp_edge_list);
+   edge_list = realloc(temp_edge_list, num_edges * sizeof (*edge_list));
 
    set_dependencies(&(unstruct_grid->corner_to_corner), num_corners, num_edges_per_corner, edge_list);
    invert_dep_list(*(struct const_dep_list*)&(unstruct_grid->corner_to_corner),
