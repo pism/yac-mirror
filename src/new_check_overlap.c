@@ -813,19 +813,41 @@ unsigned is_regular_cell(struct grid_cell const cell) {
 unsigned regular_cells_intersect(struct grid_cell const cell_a, 
                                  struct grid_cell const cell_b) {
 
-   double lat_diff_a, lon_diff_a;
+   double lon_diff_a, lon_diff_b;
 
-   lat_diff_a = fabs(cell_a.coordinates_x[0] - cell_a.coordinates_x[1]);
-   lon_diff_a = fabs(get_angle_deg(cell_a.coordinates_y[0], cell_a.coordinates_y[2]));
+   lon_diff_a = fabs(get_angle_deg(cell_a.coordinates_x[0], cell_a.coordinates_x[1]));
+   lon_diff_b = fabs(get_angle_deg(cell_b.coordinates_x[0], cell_b.coordinates_x[1]));
 
-   return ((((lat_diff_a + tol >= fabs(cell_a.coordinates_x[0] - cell_b.coordinates_x[0])) &&
-             (lat_diff_a + tol >= fabs(cell_a.coordinates_x[1] - cell_b.coordinates_x[0]))) ||
-            ((lat_diff_a + tol >= fabs(cell_a.coordinates_x[0] - cell_b.coordinates_x[1])) &&
-             (lat_diff_a + tol >= fabs(cell_a.coordinates_x[1] - cell_b.coordinates_x[1])))) &&
-           (((lon_diff_a + tol >= fabs(get_angle_deg(cell_a.coordinates_y[0], cell_b.coordinates_y[0]))) &&
-             (lon_diff_a + tol >= fabs(get_angle_deg(cell_a.coordinates_y[2], cell_b.coordinates_y[0])))) ||
-            ((lon_diff_a + tol >= fabs(get_angle_deg(cell_a.coordinates_y[0], cell_b.coordinates_y[2]))) &&
-             (lon_diff_a + tol >= fabs(get_angle_deg(cell_a.coordinates_y[2], cell_b.coordinates_y[2]))))));
+   double lon_diff_ab[4];
+
+   lon_diff_ab[0] = fabs(get_angle_deg(cell_a.coordinates_x[0], cell_b.coordinates_x[0]));
+   lon_diff_ab[1] = fabs(get_angle_deg(cell_a.coordinates_x[0], cell_b.coordinates_x[1]));
+   lon_diff_ab[2] = fabs(get_angle_deg(cell_a.coordinates_x[1], cell_b.coordinates_x[0]));
+   lon_diff_ab[3] = fabs(get_angle_deg(cell_a.coordinates_x[1], cell_b.coordinates_x[1]));
+
+   double min_lat_a, max_lat_a, min_lat_b, max_lat_b;
+
+   if (cell_a.coordinates_y[0] > cell_a.coordinates_y[2]) {
+      max_lat_a = cell_a.coordinates_y[0];
+      min_lat_a = cell_a.coordinates_y[2];
+   } else {
+      max_lat_a = cell_a.coordinates_y[2];
+      min_lat_a = cell_a.coordinates_y[0];
+   }
+
+   if (cell_b.coordinates_y[0] > cell_b.coordinates_y[2]) {
+      max_lat_b = cell_b.coordinates_y[0];
+      min_lat_b = cell_b.coordinates_y[2];
+   } else {
+      max_lat_b = cell_b.coordinates_y[2];
+      min_lat_b = cell_b.coordinates_y[0];
+   }
+
+   return ((min_lat_a < max_lat_b && min_lat_b < max_lat_a) &&
+           ((lon_diff_a + tol >= lon_diff_ab[0] + lon_diff_ab[2]) ||
+            (lon_diff_a + tol >= lon_diff_ab[1] + lon_diff_ab[3]) ||
+            (lon_diff_b + tol >= lon_diff_ab[0] + lon_diff_ab[1]) ||
+            (lon_diff_b + tol >= lon_diff_ab[2] + lon_diff_ab[3])));
 }
 
 /** \brief checks whether two cells overlap
