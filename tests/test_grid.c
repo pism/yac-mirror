@@ -13,6 +13,8 @@ enum grid_type {
    CURVE2D,
 };
 
+static double const tol = 1.0e-12;
+
 int test_grid_cell_corner(struct grid_cell cell_a, unsigned corner_index_a,
                           struct grid_cell cell_b, unsigned corner_index_b) {
 
@@ -137,9 +139,11 @@ void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
    if (get_num_grid_edges(grid) != 12) PUT_ERR("error in get_num_grid_edges\n")
 
    get_2d_grid_extent(grid, grid_extent);
-   for (i = 0; i < 4; ++i) {
-      if (ref_grid_extent[i>>1][i&1] != grid_extent[i>>1][i&1])
-         PUT_ERR("error in get_2d_grid_extent\n")
+   if (ref_grid_extent[0][0] < grid_extent[0][0] ||
+       ref_grid_extent[0][1] > grid_extent[0][1] ||
+       ref_grid_extent[1][0] < grid_extent[1][0] ||
+       ref_grid_extent[1][1] > grid_extent[1][1]) {
+      PUT_ERR("error in get_2d_grid_extent\n")
    }
    
    init_grid_cell(&cell);
@@ -285,9 +289,11 @@ void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
    if (get_num_grid_edges(grid) != 17) PUT_ERR("error in get_num_grid_edges\n")
 
    get_2d_grid_extent(grid, grid_extent);
-   for (i = 0; i < 4; ++i) {
-      if (ref_grid_extent[i>>1][i&1] != grid_extent[i>>1][i&1])
-         PUT_ERR("error in get_2d_grid_extent\n")
+   if (ref_grid_extent[0][0] < grid_extent[0][0] ||
+       ref_grid_extent[0][1] > grid_extent[0][1] ||
+       ref_grid_extent[1][0] < grid_extent[1][0] ||
+       ref_grid_extent[1][1] > grid_extent[1][1]) {
+      PUT_ERR("error in get_2d_grid_extent\n")
    }
    
    init_grid_cell(&cell);
@@ -436,8 +442,8 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
    if (get_num_grid_edges(grid) != 15) PUT_ERR("error in get_num_grid_edges\n")
 
    get_2d_grid_extent(grid, grid_extent);
-   if (((grid_extent[0][1] - grid_extent[0][0]) < 360) ||
-        (grid_extent[1][0] != -60) || (grid_extent[1][1] != 60))
+   if (((grid_extent[0][1] - grid_extent[0][0]) < 360-tol) ||
+        (grid_extent[1][0] > -60) || (grid_extent[1][1] < 60))
       PUT_ERR("error in get_2d_grid_extent\n")
 
    num_matching_cells = 0;
@@ -615,7 +621,7 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
    if (get_num_grid_edges(grid) != 21) PUT_ERR("error in get_num_grid_edges\n")
 
    get_2d_grid_extent(grid, grid_extent);
-   if (((grid_extent[0][1] - grid_extent[0][0]) < 360) ||
+   if (((grid_extent[0][1] - grid_extent[0][0]) < 360-tol) ||
         (grid_extent[1][0] != -90) || (grid_extent[1][1] != 90))
       PUT_ERR("error in get_2d_grid_extent\n")
 
@@ -1610,9 +1616,10 @@ int main (void) {
 
          double ref_grid_extent[2][2] = {{0,360},{85,90}};
 
-         for (i = 0; i < 4; ++i)
-            if (grid_extent[i>>1][i&1] != ref_grid_extent[i>>1][i&1])
-               PUT_ERR("error in get_2d_grid_extent\n")
+         if (grid_extent[0][1] - grid_extent[0][0] < 360.0 - tol ||
+             grid_extent[1][0] > 85.0 + tol ||
+             grid_extent[1][1] != 90.0)
+            PUT_ERR("error in get_2d_grid_extent\n")
 
          free_grid(&unstruct_grid);
       }
@@ -1639,9 +1646,10 @@ int main (void) {
 
          double ref_grid_extent[2][2] = {{0,360},{85,90}};
 
-         for (i = 0; i < 4; ++i)
-            if (grid_extent[i>>1][i&1] != ref_grid_extent[i>>1][i&1])
-               PUT_ERR("error in get_2d_grid_extent\n")
+         if (grid_extent[0][1] - grid_extent[0][0] < 360.0 - tol ||
+             grid_extent[1][0] > 85.0 + tol ||
+             grid_extent[1][1] != 90.0)
+            PUT_ERR("error in get_2d_grid_extent\n")
 
          free_grid(&unstruct_grid);
       }

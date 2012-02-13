@@ -113,38 +113,6 @@ static unsigned get_num_grid_corners_unstruct(struct grid const grid) {
    return unstruct_grid->num_vertices;
 }
 
-// inserts an element into an array and increases the corresponding size
-// if the element already exists in the array nothing is done
-static void insertion_sort(unsigned element, unsigned * a, unsigned * curr_length) {
-
-   unsigned i, j;
-
-   if (*curr_length > 0) {
-
-      for (i = 0; i < *curr_length; ++i)
-         if (a[i] >= element) break;
-
-      // if the element is already in the array
-      if ((i != *curr_length) && (a[i] == element)) return;
-
-      // copy new element into array and move bigger elements one position up
-      for (j = *curr_length; j > i; --j) {
-
-         a[j] = a[j-1];
-      }
-
-      a[i] = element;
-
-      // increase array length indicator
-      ++(*curr_length);
-
-   } else {
-
-      a[0] = element;
-      *curr_length = 1;
-   }
-}
-
 static void generate_unstruct_edges(struct grid * grid) {
 
    struct unstruct_grid * unstruct_grid;
@@ -427,6 +395,38 @@ static struct const_dep_list get_cell_neigh_dep_list_unstruct(struct grid * grid
    return *((struct const_dep_list *)&grid->cell_to_neigh);
 }
 
+// inserts an element into an array and increases the corresponding size
+// if the element already exists in the array nothing is done
+static void insertion_sort(unsigned element, unsigned * a, unsigned * curr_length) {
+
+   unsigned i, j;
+
+   if (*curr_length > 0) {
+
+      for (i = 0; i < *curr_length; ++i)
+         if (a[i] >= element) break;
+
+      // if the element is already in the array
+      if ((i != *curr_length) && (a[i] == element)) return;
+
+      // copy new element into array and move bigger elements one position up
+      for (j = *curr_length; j > i; --j) {
+
+         a[j] = a[j-1];
+      }
+
+      a[i] = element;
+
+      // increase array length indicator
+      ++(*curr_length);
+
+   } else {
+
+      a[0] = element;
+      *curr_length = 1;
+   }
+}
+
 static void get_boundary_corners_unstruct(struct grid * grid, unsigned * bnd_corners,
                                           unsigned * num_bnd_corners) {
 
@@ -641,121 +641,42 @@ static enum edge_type get_edge_type_unstruct(struct grid const grid, unsigned ed
 
 static void get_2d_grid_extent_unstruct(struct grid * grid, double (* extent)[2]) {
 
-   unsigned i;
+   double const tol = 1.0e-12;
+   struct bounding_circle circle;
 
-   double const tol = 1e-12;
+   get_grid_bounding_circle(*grid, &circle);
 
-   //--------------------------------
-   // compute the extent of the grid
-   //--------------------------------
+   // check if the grid covers the whole sphere
+   if (circle.inc_angle - tol >= M_PI) {
 
-   if (get_num_grid_corners(*grid) == 0) return;
-   if (extent == NULL) return;
+      extent[0][0] =  -90;
+      extent[0][1] =   90;
+      extent[1][0] = -180;
+      extent[1][1] =  180;
 
-   extent[1][0] = extent[1][1] = grid->cell_corners_y[0];
-
-   for (i = 1; i < get_size_y_coords(*grid); ++i) {
-
-      if (extent[1][0] > grid->cell_corners_y[i]) extent[1][0] = grid->cell_corners_y[i];
-      if (extent[1][1] < grid->cell_corners_y[i]) extent[1][1] = grid->cell_corners_y[i];
+      return;
    }
 
-   unsigned num_edges;
+   double deg_inc_angle;
+   double base_point[2];
 
-   num_edges = get_num_grid_edges(grid);
+   deg_inc_angle = circle.inc_angle * 180.0 / M_PI + tol;
+   base_point[0] = circle.base_point[0] * 180.0 / M_PI + tol;
+   base_point[1] = circle.base_point[1] * 180.0 / M_PI + tol;
 
-   unsigned * checked_corners;
-   unsigned num_checked_corners;
+   extent[1][0] = MAX(-90.0, base_point[1] - deg_inc_angle);
+   extent[1][1] = MIN( 90.0, base_point[1] + deg_inc_angle);
 
-   num_checked_corners = 0;
-   checked_corners = calloc(get_num_grid_corners(*grid), sizeof (checked_corners[0]));
+   // check if the circle covers a pole
+   if (fabs(extent[1][0] + 90.0) <= tol ||
+       fabs(extent[1][1] - 90.0) <= tol) {
 
-   unsigned * corner_stack;
-   unsigned corner_stack_size;
-   
-   corner_stack_size = 0;
-   corner_stack = malloc(get_num_grid_corners(*grid) * sizeof(corner_stack[0]));
-
-   corner_stack[corner_stack_size++] = 0;
-   extent[0][0] = extent[0][1] = grid->cell_corners_x[get_corner_x_coord(*grid, 0)];
-
-   unsigned curr_corner;
-   unsigned const * curr_neigh_corners;
-   unsigned curr_num_neigh_corners;
-
-   while (corner_stack_size > 0) {
-
-      curr_corner = corner_stack[--corner_stack_size];
-      curr_num_neigh_corners = get_num_corner_edges_unstruct(grid, curr_corner);
-      curr_neigh_corners = get_corner_edges_unstruct(grid, curr_corner);
-
-      double edge_angle;
-      double edge_x_coord[2];
-
-      edge_x_coord[0] =grid->cell_corners_x[get_corner_x_coord_unstruct(*grid, curr_corner)];
-
-      for (i = 0; i < curr_num_neigh_corners; ++i) {
-
-         // process every edge only once
-         if (curr_corner > curr_neigh_corners[i]) continue;
-         else if (!checked_corners[curr_neigh_corners[i]]) {
-            corner_stack[corner_stack_size++] = curr_neigh_corners[i];
-            checked_corners[curr_neigh_corners[i]] = 1 == 1;
-         }
-
-         edge_x_coord[1] = grid->cell_corners_x[get_corner_x_coord_unstruct(*grid, curr_neigh_corners[i])];
-         edge_angle = fabs(get_angle_deg(edge_x_coord[0], edge_x_coord[1]));
-
-         // if the current edge crosses the up boundary of the current extent
-         if (fabs(get_angle_deg(edge_x_coord[0], extent[0][1])) <= edge_angle + tol &&
-             fabs(get_angle_deg(edge_x_coord[1], extent[0][1])) <= edge_angle + tol &&
-             get_angle_deg(extent[0][1], edge_x_coord[1]) <= 0)
-            extent[0][1] = edge_x_coord[1];
-
-         // if the current edge crosses the up boundary of the current extent
-         if (fabs(get_angle_deg(edge_x_coord[0], extent[0][0])) <= edge_angle + tol &&
-             fabs(get_angle_deg(edge_x_coord[1], extent[0][0])) <= edge_angle + tol &&
-             get_angle_deg(extent[0][0], edge_x_coord[1]) >= 0)
-            extent[0][0] = edge_x_coord[1];
-
-         // if we already have 360 degree
-         if (get_angle_deg(extent[0][1], extent[0][0]) <= tol) {
-            extent[0][0] = 0;
-            extent[0][1] = 360;
-            corner_stack_size = 0;
-            break;
-         }
-      }
+      extent[0][0] = -180;
+      extent[0][1] =  180;
+   } else {
+      extent[0][0] = base_point[0] - deg_inc_angle;
+      extent[0][1] = base_point[0] + deg_inc_angle;
    }
-
-   free(corner_stack);
-   free(checked_corners);
-
-   //----------------------
-   // check for pole cells
-   //----------------------
-
-   struct grid_cell cell;
-
-   init_grid_cell(&cell);
-
-   // test whether the grid data includes the pole
-   for (i = 0; i < get_num_grid_cells_unstruct(*grid); ++i) {
-        
-      // get the current cell
-      get_grid_cell_unstruct(*grid, i, &cell);
-
-      // check the cell
-      if (cell_covers_pole(cell.num_corners, cell.coordinates_x, cell.coordinates_y)) {
-
-         if (cell.coordinates_y[0] > 0)
-            extent[1][1] = 90.0;
-         else
-            extent[1][0] = -90.0;
-      }
-   } // i
-
-   free_grid_cell(&cell);
 }
 
 static void generate_cell_grid_unstruct(struct grid * grid, double * coordinates_x, 
@@ -1105,6 +1026,7 @@ static void generate_subgrid_unstruct(struct grid * grid, unsigned * selected_lo
 
    // generate a list of all corners required for the subgrid
 
+// NBITS is the number of bits in an unsigned
 #define NBITS (sizeof(unsigned)*8)
 
    unsigned * corner_mask;
