@@ -6,6 +6,7 @@
 #include "dep_list.h"
 #include "math.h"
 #include "geometry.h"
+#include "utils.h"
 
 void init_grid_cell(struct grid_cell * cell) {
 

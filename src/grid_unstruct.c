@@ -275,93 +275,129 @@ static void generate_unstruct_edges(struct grid * grid) {
                    &(unstruct_grid->inv_corner_to_corner));
 }
 
+// inserts an element into an array and increases the corresponding size
+// if the element already exists in the array nothing is done
+static void insertion_sort(unsigned element, unsigned * a, unsigned * curr_length) {
+
+   unsigned i, j;
+
+   if (*curr_length > 0) {
+
+      for (i = 0; i < *curr_length; ++i)
+         if (a[i] >= element) break;
+
+      // if the element is already in the array
+      if ((i != *curr_length) && (a[i] == element)) return;
+
+      // copy new element into array and move bigger elements one position up
+      for (j = *curr_length; j > i; --j) {
+
+         a[j] = a[j-1];
+      }
+
+      a[i] = element;
+
+      // increase array length indicator
+      ++(*curr_length);
+
+   } else {
+
+      a[0] = element;
+      *curr_length = 1;
+   }
+}
+
+static void check_array_size_dble(double ** array, unsigned * curr_array_size, unsigned requested_size) {
+
+   unsigned const array_inc_size = 1024 / sizeof(array[0]);
+
+   if (requested_size > *curr_array_size) {
+
+      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
+      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
+   }
+}
+
+static void check_array_size_uint(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
+
+   unsigned const array_inc_size = 1024 / sizeof(array[0]);
+
+   if (requested_size > *curr_array_size) {
+
+      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
+      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
+   }
+}
+
 static void generate_cell_neigh_dep_unstruct(struct grid * grid) {
 
    struct unstruct_grid * unstruct_grid;
 
    unstruct_grid = grid->child_data;
 
-   unsigned total_num_neighs;
-   unsigned num_cells;
-   unsigned * num_neigh_per_cell;
-   unsigned * cell_neigh_dependencies;
-   unsigned * curr_cell_neigh_dep;
-   unsigned curr_cell_index;
-
-   unsigned i, j, k;
-
-   total_num_neighs = 0;
-
-   num_cells = get_num_grid_cells_unstruct(*grid);
-   num_neigh_per_cell = calloc (num_cells, sizeof (num_neigh_per_cell[0]));
-
-   char * cell_neigh_matrix;
-   char * curr_neigh_vector;
-   unsigned curr_neigh_index;
-
    struct dep_list vertex_to_cell;
-   unsigned const * curr_vertex_to_cell;
 
    // generate a vertex to cell mapping
    invert_dep_list(*((struct const_dep_list *)&(unstruct_grid->cell_to_vertex)),
                    &vertex_to_cell);
 
-   cell_neigh_matrix = calloc (num_cells * num_cells, sizeof(cell_neigh_matrix[0]));
+   unsigned total_num_neighs;
+   unsigned num_cells;
 
-   // fill cell neigh matrix and count the number of neighbours per cell
-   for (i = 0; i < vertex_to_cell.num_elements; ++i) {
+   total_num_neighs = 0;
+   num_cells = get_num_grid_cells_unstruct(*grid);
 
-      curr_vertex_to_cell = get_dependencies_of_element(
-         *(struct const_dep_list*)&vertex_to_cell, i);
+   unsigned * num_neigh_per_cell;
+   unsigned * cell_neigh_dependencies;
+   unsigned cell_neigh_dependencies_array_size;
 
-      for (j = 0; j < vertex_to_cell.num_deps_per_element[i]; ++j) {
+   num_neigh_per_cell = calloc (num_cells, sizeof (num_neigh_per_cell[0]));
+   cell_neigh_dependencies = NULL;
+   cell_neigh_dependencies_array_size = 0;
 
-         curr_cell_index = curr_vertex_to_cell[j];
+   unsigned i, j, k;
 
-         for (k = 0; k < vertex_to_cell.num_deps_per_element[i]; ++k) {
-
-            if (k == j) continue;
-
-            curr_neigh_index = curr_vertex_to_cell[k];
-
-            if (cell_neigh_matrix[curr_cell_index +
-                                  curr_neigh_index*num_cells] == 0) {
-
-               ++num_neigh_per_cell[curr_cell_index];
-               ++num_neigh_per_cell[curr_neigh_index];
-               total_num_neighs += 2;
-
-               cell_neigh_matrix[curr_cell_index +
-                                 curr_neigh_index*num_cells] = 1;
-               cell_neigh_matrix[curr_neigh_index +
-                                 curr_cell_index*num_cells] = 1;
-            }
-         }
-      }
-   }
-
-   cell_neigh_dependencies = malloc (total_num_neighs * 
-                                     sizeof(cell_neigh_dependencies[0]));
-
-   // set cell_neigh_dependencies
-   curr_neigh_vector = cell_neigh_matrix;
-   curr_cell_neigh_dep = cell_neigh_dependencies;
+   // for all cells
    for (i = 0; i < num_cells; ++i) {
 
-      for (j = 0; j < num_cells; ++j) {
+      unsigned curr_num_corners;
+      unsigned const * curr_corners;
 
-         if (curr_neigh_vector[j]) {
+      curr_num_corners = unstruct_grid->cell_to_vertex.num_deps_per_element[i];
+      curr_corners = get_dependencies_of_element(*(struct const_dep_list *)&(unstruct_grid->cell_to_vertex), i);
 
-            *(curr_cell_neigh_dep++) = j;
+      // for all corners of the current cell
+      for (j = 0; j < curr_num_corners; ++j) {
+
+         unsigned curr_num_cells;
+         unsigned const * curr_cells;
+
+         curr_num_cells = vertex_to_cell.num_deps_per_element[curr_corners[j]];
+         curr_cells = get_dependencies_of_element(*(struct const_dep_list *)&vertex_to_cell, curr_corners[j]);
+
+         // for all cells associated to this corner
+         for (k = 0; k < curr_num_cells; ++k) {
+
+            if (curr_cells[k] == i) continue;
+
+            check_array_size_uint(&cell_neigh_dependencies,
+                                  &cell_neigh_dependencies_array_size,
+                                  total_num_neighs + num_neigh_per_cell[i] + 1);
+
+            insertion_sort(curr_cells[k], cell_neigh_dependencies + total_num_neighs,
+                           num_neigh_per_cell+i);
          }
       }
-      curr_neigh_vector += num_cells;
+      total_num_neighs += num_neigh_per_cell[i];
    }
-   free_dep_list(&vertex_to_cell);
-   free(cell_neigh_matrix);
+
+   cell_neigh_dependencies = realloc (cell_neigh_dependencies, total_num_neighs *
+                                      sizeof(cell_neigh_dependencies[0]));
 
    set_dependencies (&(grid->cell_to_neigh), num_cells, num_neigh_per_cell,
                      cell_neigh_dependencies);
+
+   free_dep_list(&vertex_to_cell);
 }
 
 static unsigned get_num_grid_edges_unstruct(struct grid * grid) {
@@ -393,38 +429,6 @@ static struct const_dep_list get_cell_neigh_dep_list_unstruct(struct grid * grid
 
    if (grid->cell_to_neigh.num_elements == 0) generate_cell_neigh_dep_unstruct(grid);
    return *((struct const_dep_list *)&grid->cell_to_neigh);
-}
-
-// inserts an element into an array and increases the corresponding size
-// if the element already exists in the array nothing is done
-static void insertion_sort(unsigned element, unsigned * a, unsigned * curr_length) {
-
-   unsigned i, j;
-
-   if (*curr_length > 0) {
-
-      for (i = 0; i < *curr_length; ++i)
-         if (a[i] >= element) break;
-
-      // if the element is already in the array
-      if ((i != *curr_length) && (a[i] == element)) return;
-
-      // copy new element into array and move bigger elements one position up
-      for (j = *curr_length; j > i; --j) {
-
-         a[j] = a[j-1];
-      }
-
-      a[i] = element;
-
-      // increase array length indicator
-      ++(*curr_length);
-
-   } else {
-
-      a[0] = element;
-      *curr_length = 1;
-   }
 }
 
 static void get_boundary_corners_unstruct(struct grid * grid, unsigned * bnd_corners,
@@ -902,28 +906,6 @@ static void copy_grid_unstruct(struct grid const source, struct grid * target) {
                  &(tgt_unstruct_grid->corner_to_corner));
    copy_dep_list(*((struct const_dep_list*)&(src_unstruct_grid->inv_corner_to_corner)),
                  &(tgt_unstruct_grid->inv_corner_to_corner));
-}
-
-static void check_array_size_dble(double ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
-static void check_array_size_uint(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
 }
 
 static void pack_grid_unstruct(struct grid const grid, double ** dble_buf,
