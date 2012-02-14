@@ -102,7 +102,7 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
             ++(num_tgt_per_src_cell[src_index]);
 
             // check size of stack
-            check_array_size(&stack, &curr_stack_size, curr_stack_size + 
+            check_array_size(&stack, &curr_stack_size, num_elements_on_stack + 
                              tgt_cell_neigh_dep.num_deps_per_element[tgt_index]);
             // add neighbours to stack
             curr_tgt_neighs = get_dependencies_of_element(tgt_cell_neigh_dep, tgt_index);
