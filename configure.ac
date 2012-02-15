@@ -49,6 +49,76 @@ AS_IF([test x"$enable_MPI" = xyes],
 AM_CONDITIONAL([USE_MPI],
   [test x"$enable_MPI" = xyes])
 
+dnl ######################################################################
+dnl Checks for NETCDF.
+dnl ######################################################################
+dnl   NetCDF might use HDF5 on some platforms, which in turn might
+dnl   require szip and almost definitely requires zlib
+dnl ----------------------------------------------------------------------
+dnl   test for ZLIB compression library
+dnl
+ACX_C_PACKAGE([zlib],[zlib.h],,,
+  [AC_MSG_NOTICE([zlib library header not found, zlib compression not supported])],[deflate],[z],,,dnl
+  [AC_MSG_NOTICE([cannot link zlib library, zlib compression not supported])])
+AS_IF([test $have_zlib_c_bindings = no],
+  [ASX_VAR_UNSET([ZLIB_C_INCLUDE])
+   ASX_VAR_UNSET([ZLIB_C_LIB])])
+dnl ----------------------------------------------------------------------
+dnl   test for SZIP compression library
+dnl
+ACX_C_PACKAGE([szip],[szlib.h],[#ifdef HAVE_STDLIB_H
+#include <stdlib.h>
+#endif],,
+  [AC_MSG_NOTICE([szip library header not found, szip compression not supported])],[SZ_Decompress],[sz],,,dnl
+  [AC_MSG_NOTICE([cannot link szip library, szip compression not supported])])
+AS_IF([test $have_szip_c_bindings = no],
+  [ASX_VAR_UNSET([SZIP_C_INCLUDE])
+   ASX_VAR_UNSET([SZIP_C_LIB])])
+dnl
+dnl ----------------------------------------------------------------------
+dnl   test for HDF5 file format library, netCDF 4.x usually requires it
+dnl
+AC_ARG_ENABLE([hdf5],
+  [AC_HELP_STRING([--disable-hdf5],dnl
+     [disable checks for HDF5 library @<:@default: auto@:>@])],,
+  [enable_hdf5=auto])
+
+AS_IF([test x"$enable_hdf5" != xno],
+  [ACX_C_PACKAGE([hdf5],[hdf5.h],,ACX_M4_GENERATE_SUBSETS([[$SZIP_C_INCLUDE],[$ZLIB_C_INCLUDE],[$MPI_C_INCLUDE]],[ ]),dnl
+     [AC_MSG_NOTICE([HDF5 library header not found, will not support netCDF 4.x])],[H5open],[hdf5],ACX_M4_GENERATE_SUBSETS([[$SZIP_C_LIB],[$ZLIB_C_LIB],[$LIBM]],[ ]),,dnl
+     [AC_MSG_NOTICE([cannot link HDF5 library])])
+   AS_IF([test $have_hdf5_c_bindings = yes],dnl
+     [AC_DEFINE([HAVE_LIBHDF5],[1],[HDF 5 library is present if defined to 1])],dnl
+     [ASX_VAR_UNSET([HDF5_C_INCLUDE])
+      ASX_VAR_UNSET([HDF5_C_LIB])
+      AS_IF([test x"$enable_hdf5" = xyes],
+        [AC_MSG_FAILURE([Requested package HDF5 unavailable.])])
+     ])
+  ])
+dnl
+dnl ----------------------------------------------------------------------
+dnl   test for netCDF file format library
+dnl
+AC_ARG_ENABLE([netcdf],
+  [AC_HELP_STRING([--disable-netcdf],
+     [disable checks for netCDF library @<:@default: auto@:>@])],,
+  [enable_netcdf=auto])
+AS_IF([test x"$enable_netcdf" != xno],
+  [ACX_C_PACKAGE([NetCDF],[netcdf.h],,,
+    [AC_MSG_NOTICE([Include netcdf.h not found or not compilable.])],
+    [nc_open],[netcdf],ACX_M4_GENERATE_SUBSETS([[-lnetcdf],[-lhdf5_hl],[$HDF5_C_LIB]],[ ]),,dnl
+    [AC_MSG_NOTICE([Cannot link with NetCDF library.])],[])
+   AS_IF([test x$have_NetCDF_c_bindings = xyes],
+     [AC_DEFINE([HAVE_C_NETCDF],[1],[netCDF C bindings present if defined to 1])],dnl
+     [ASX_VAR_UNSET([NETCDF_C_INCLUDE])
+      ASX_VAR_UNSET([NETCDF_C_LIB])
+      AS_IF([test x"$enable_netcdf" = xyes],
+        [AC_MSG_FAILURE([Requested package NetCDF unavailable.])])
+     ])
+  ])
+AM_CONDITIONAL([USE_C_NETCDF],[test x"$have_NetCDF_c_bindings" = xyes])
+
+
 # output
 AC_CONFIG_FILES([Makefile src/Makefile tests/Makefile perf/Makefile \
                  examples/Makefile])
