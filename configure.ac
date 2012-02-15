@@ -11,6 +11,7 @@ AC_CONFIG_HEADER([include/config.h])
 AC_PROG_CC
 AC_PROG_CC_C99
 AC_C_RESTRICT
+AC_HEADER_STDC
 AC_PROG_FC
 AC_FC_SRCEXT([F90])
 AC_LANG_PUSH([Fortran])
@@ -66,7 +67,7 @@ AS_IF([test $have_zlib_c_bindings = no],
 dnl ----------------------------------------------------------------------
 dnl   test for SZIP compression library
 dnl
-ACX_C_PACKAGE([szip],[szlib.h],[#ifdef HAVE_STDLIB_H
+ACX_C_PACKAGE([szip],[szlib.h],[#ifdef STDC_HEADERS
 #include <stdlib.h>
 #endif],,
   [AC_MSG_NOTICE([szip library header not found, szip compression not supported])],[SZ_Decompress],[sz],,,dnl

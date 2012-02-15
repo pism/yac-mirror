@@ -89,7 +89,7 @@ using $1 includes.])
         [AS_TR_CPP([$1_]_AC_LANG_ABBREV[_INCLUDE])="$[]AS_TR_SH([acx_cv_]_AC_LANG_ABBREV[_include_]$2)"],dnl
         [AS_TR_SH([have_][$1_]_AC_LANG_ABBREV[_bindings])=no
          $6],dnl
-        [$4],[$[]AS_TR_CPP([$1_]_AC_LANG_ABBREV[_INCLUDE])],m4_ifval([$5],[[$5]],[[[]]]))])
+[$4],[$[]AS_TR_CPP([$1_]_AC_LANG_ABBREV[_INCLUDE])],m4_ifval([$5],[[$5]],[[[]]]))])
    m4_ifval([$7],
      [AC_ARG_WITH(ASX_TR_ARG([$1-lib]),
         [AS_HELP_STRING([--with-]ASX_TR_ARG([$1])[-lib],
