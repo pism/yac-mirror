@@ -7,6 +7,7 @@
 #include "utils.h"
 #include "dep_list.h"
 #include "geometry.h"
+#include "utils.h"
 
 struct unstruct_grid {
    struct dep_list cell_to_vertex;
@@ -1006,37 +1007,47 @@ static void generate_subgrid_unstruct(struct grid * grid, unsigned * selected_lo
    unsigned * num_corners_per_cell;
    unsigned total_num_cell_corners;
 
+   //--------------------------------------------------------
    // generate a list of all corners required for the subgrid
+   //--------------------------------------------------------
 
 // NBITS is the number of bits in an unsigned
 #define NBITS (sizeof(unsigned)*8)
 
+   // the mask contains a bit (initially set to zero) for each corner of the grid
    unsigned * corner_mask;
    unsigned num_grid_corners;
 
    num_grid_corners = get_num_grid_corners(*grid);
 
+   // an unsigned normally has 32 bit -> for a grid with 128 corners we need a
+   // corner_mask with an array size of 4
    corner_mask = calloc(((num_grid_corners + NBITS - 1) / NBITS ), sizeof(*corner_mask));
 
    num_corners_per_cell = malloc(num_local_cells * sizeof(*num_corners_per_cell));
    total_num_cell_corners = 0;
    num_subgrid_corners = 0;
 
+   // for all selected cells
    for (i = 0; i < num_local_cells; ++i) {
 
       unsigned const * corner_ids;
       unsigned num_corners;
 
+      // get the ids of corners of the current cell
       corner_ids = get_cell_corner_indices_unstruct(*grid, selected_local_cell_ids[i]);
       num_corners = get_num_cell_corners_unstruct(*grid, selected_local_cell_ids[i]);
 
       num_corners_per_cell[i] = num_corners;
       total_num_cell_corners += num_corners;
 
+      // for all the corners of the current cell
       for (j = 0; j < num_corners; ++j) {
 
+         // if the respective bit in corner_mask for the current corner is not yet set
          if (!(corner_mask[corner_ids[j] / NBITS ] & (1 << (corner_ids[j] & ( NBITS - 1))))) {
 
+            // set the respective bit
             corner_mask[corner_ids[j] / NBITS ] |= 1 << (corner_ids[j] & ( NBITS - 1));
             num_subgrid_corners++;
          }
@@ -1047,6 +1058,7 @@ static void generate_subgrid_unstruct(struct grid * grid, unsigned * selected_lo
 
    num_subgrid_corners = 0;
 
+   // read the data from corner_mask and convert the set bits into corner ids
    for (i = 0; i < (num_grid_corners + NBITS - 1) / NBITS; ++i)
       for (j = 0; j < NBITS; ++j)
          if (corner_mask[i] & 1 << j)
@@ -1056,7 +1068,9 @@ static void generate_subgrid_unstruct(struct grid * grid, unsigned * selected_lo
 
 #undef NBITS
 
+   //----------------------------------------------------------
    // generate a cell to vertex dependency list for the subgrid
+   //----------------------------------------------------------
 
    unsigned curr_index;
 
