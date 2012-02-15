@@ -129,6 +129,8 @@ libyac_a_SOURCES = 							\
 	points.c							\
 	points.h							\
 	quicksort.c							\
+	sphere_part.c	 						\
+	sphere_part.h	 						\
 	utils.c		 						\
 	utils.h								\
 	yac_init.c							\

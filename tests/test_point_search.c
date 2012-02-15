@@ -37,11 +37,19 @@
 #include "tests.h"
 #include "grid_search.h"
 #include "bucket_search.h"
+#include "sphere_part.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "grid_unstruct.h"
 
+typedef struct grid_search * (*grid_search_constructor)(struct grid *);
+
 int main (void) {
+
+   grid_search_constructor grid_search_construct[] =
+      {bucket_search_new, sphere_part_search_new};
+   unsigned num_grid_search_construct = sizeof(grid_search_construct) /
+                                        sizeof(grid_search_construct[0]);
 
    //---------------
    // setup
@@ -81,81 +89,89 @@ int main (void) {
    // testing
    //---------------
    { // test do_point_search
-      struct grid_search * search;
-      struct dep_list deps;
 
-      search = bucket_search_new(grid_data_a);
+      for (int i = 0; i < num_grid_search_construct; ++i) {
 
-      do_point_search_c(search, grid_data_b, &deps);
+         struct grid_search * search;
+         struct dep_list deps;
 
-      {
-         unsigned ref_num_deps[9] = {1,1,0,1,1,0,0,0,0};
-         unsigned ref_deps[9] = {0,1,-1,2,3,-1,-1,-1,-1};
-         unsigned i;
+         search = grid_search_construct[i](grid_data_a);
 
-         if (get_total_num_dependencies(deps) != 4)
-            PUT_ERR("error in do_point_search_c(get_total_num_dependencies(deps))\n");
+         do_point_search_c(search, grid_data_b, &deps);
 
-         for (i = 0; i < 9; ++i)
-            if (deps.num_deps_per_element[i] != ref_num_deps[i])
-               PUT_ERR("error in do_point_search_c(deps.num_deps_per_element[i])\n");
+         {
+            unsigned ref_num_deps[9] = {1,1,0,1,1,0,0,0,0};
+            unsigned ref_deps[9] = {0,1,-1,2,3,-1,-1,-1,-1};
+            unsigned i;
 
-         for (i = 0; i < 9; ++i) {
+            if (get_total_num_dependencies(deps) != 4)
+               PUT_ERR("error in do_point_search_c(get_total_num_dependencies(deps))\n");
 
-            if (deps.num_deps_per_element[i] == 0) continue;
+            for (i = 0; i < 9; ++i)
+               if (deps.num_deps_per_element[i] != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_c(deps.num_deps_per_element[i])\n");
 
-            if (get_dependencies_of_element(deps,i)[0] !=
-                ref_deps[i])
-               PUT_ERR("error in do_point_search_c(get_dependencies_of_element)\n");
+            for (i = 0; i < 9; ++i) {
+
+               if (deps.num_deps_per_element[i] == 0) continue;
+
+               if (get_dependencies_of_element(deps,i)[0] !=
+                   ref_deps[i])
+                  PUT_ERR("error in do_point_search_c(get_dependencies_of_element)\n");
+            }
          }
-      }
 
-      free_dep_list(&deps);
-      delete_grid_search(search);
+         free_dep_list(&deps);
+         delete_grid_search(search);
+      }
    }
 
    { // test do_point_search_p
-      struct grid_search * search;
-      struct dep_list deps;
 
-      search = bucket_search_new(grid_data_a);
+      for (int i = 0; i < num_grid_search_construct; ++i) {
 
-      do_point_search_p(search, grid_data_b, &deps);
+         struct grid_search * search;
+         struct dep_list deps;
 
-      {
-         unsigned ref_num_deps[9] = {4,4,0,4,4,0,0,0,0};
-         unsigned ref_deps[9][4] = {{0,1,4,3}, {1,2,5,4}, {0,0,0,0},
-                                    {3,4,7,6}, {4,5,8,7}, {0,0,0,0},
-                                    {0,0,0,0}, {0,0,0,0}, {0,0,0,0}};
-         unsigned i, j, k;
+         search = grid_search_construct[i](grid_data_a);
 
-         if (get_total_num_dependencies(deps) != 16)
-            PUT_ERR("error in do_point_search_p(get_total_num_dependencies(deps))\n");
+         do_point_search_p(search, grid_data_b, &deps);
 
-         for (i = 0; i < 9; ++i)
-            if (deps.num_deps_per_element[i] != ref_num_deps[i])
-               PUT_ERR("error in do_point_search_p(deps.num_deps_per_element[i])\n");
+         {
+            unsigned ref_num_deps[9] = {4,4,0,4,4,0,0,0,0};
+            unsigned ref_deps[9][4] = {{0,1,4,3}, {1,2,5,4}, {0,0,0,0},
+                                       {3,4,7,6}, {4,5,8,7}, {0,0,0,0},
+                                       {0,0,0,0}, {0,0,0,0}, {0,0,0,0}};
+            unsigned i, j, k;
 
-         unsigned const * curr_src_corners;
-         unsigned num_matches;
-         for (i = 0; i < 9; ++i) {
+            if (get_total_num_dependencies(deps) != 16)
+               PUT_ERR("error in do_point_search_p(get_total_num_dependencies(deps))\n");
 
-            curr_src_corners = get_dependencies_of_element(deps,i);
+            for (i = 0; i < 9; ++i)
+               if (deps.num_deps_per_element[i] != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_p(deps.num_deps_per_element[i])\n");
 
-            num_matches = 0;
+            unsigned const * curr_src_corners;
+            unsigned num_matches;
+            for (i = 0; i < 9; ++i) {
 
-            for (j = 0; j < ref_num_deps[i]; ++j)
-               for (k = 0; k < ref_num_deps[i]; ++k)
-                  if (ref_deps[i][j] == curr_src_corners[k])
-                     ++num_matches;
+               curr_src_corners = get_dependencies_of_element(deps,i);
 
-            if (num_matches != ref_num_deps[i])
-               PUT_ERR("error in do_point_search_p(get_dependencies_of_element)\n");
+               num_matches = 0;
+
+               for (j = 0; j < ref_num_deps[i]; ++j)
+                  for (k = 0; k < ref_num_deps[i]; ++k)
+                     if (ref_deps[i][j] == curr_src_corners[k])
+                        ++num_matches;
+
+               if (num_matches != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_p(get_dependencies_of_element)\n");
+            }
          }
-      }
 
-      free_dep_list(&deps);
-      delete_grid_search(search);
+         free_dep_list(&deps);
+         delete_grid_search(search);
+      }
    }
 
    delete_grid(grid_data_a);
@@ -206,53 +222,56 @@ int main (void) {
                                    sizeof(search_points_coord_x[0]);
 
       // init search data structure
-      struct grid_search * search;
 
-      search = bucket_search_new(reg_grid);
+      for (int i = 0; i < 2; ++i) {
 
-      //--------------
-      // testing
-      //--------------
+         struct grid_search * search = grid_search_construct[i](reg_grid);
 
-      struct dep_list search_results;
+         //--------------
+         // testing
+         //--------------
 
-      // do search
-      do_point_search_p3 (search, search_points_coord_x, search_points_coord_y,
-                          num_search_points, &search_results, &points);
+         struct dep_list search_results;
 
-      {
-         unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};
-         unsigned ref_deps[8][4] = {{-1}, {0,1,6,5}, {2,3,8,7},{-1},
-                                    {11,12,17,16}, {15,16,21,20},{17,18,23,22},{-1}};
-         unsigned i, j, k;
+         // do search
+         do_point_search_p3 (search, search_points_coord_x, search_points_coord_y,
+                             num_search_points, &search_results, &points);
 
-         if (get_total_num_dependencies(search_results) != 20)
-            PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results))\n");
+         {
+            unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};
+            unsigned ref_deps[8][4] = {{-1}, {0,1,6,5}, {2,3,8,7},{-1},
+                                       {11,12,17,16}, {15,16,21,20},{17,18,23,22},{-1}};
+            unsigned i, j, k;
 
-         for (i = 0; i < 7; ++i)
-            if (search_results.num_deps_per_element[i] != ref_num_deps[i])
-               PUT_ERR("error in do_point_search_p3(search_results.num_deps_per_element[i])\n");
+            if (get_total_num_dependencies(search_results) != 20)
+               PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results))\n");
 
-         unsigned const * curr_src_corners;
-         unsigned num_matches;
-         for (i = 0; i < 7; ++i) {
+            for (i = 0; i < 7; ++i)
+               if (search_results.num_deps_per_element[i] != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_p3(search_results.num_deps_per_element[i])\n");
 
-            curr_src_corners = get_dependencies_of_element(search_results,i);
+            unsigned const * curr_src_corners;
+            unsigned num_matches;
+            for (i = 0; i < 7; ++i) {
 
-            num_matches = 0;
+               curr_src_corners = get_dependencies_of_element(search_results,i);
 
-            for (j = 0; j < ref_num_deps[i]; ++j)
-               for (k = 0; k < ref_num_deps[i]; ++k)
-                  if (ref_deps[i][j] == curr_src_corners[k])
-                     ++num_matches;
+               num_matches = 0;
 
-            if (num_matches != ref_num_deps[i])
-               PUT_ERR("error in do_point_search_p3(get_dependencies_of_element)\n");
+               for (j = 0; j < ref_num_deps[i]; ++j)
+                  for (k = 0; k < ref_num_deps[i]; ++k)
+                     if (ref_deps[i][j] == curr_src_corners[k])
+                        ++num_matches;
+
+               if (num_matches != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_p3(get_dependencies_of_element)\n");
+            }
          }
+
+         free_dep_list(&search_results);
+         delete_grid_search(search);
       }
 
-      free_dep_list(&search_results);
-      delete_grid_search(search);
       delete_grid(reg_grid);
       free_points(&points);
    }
@@ -284,49 +303,51 @@ int main (void) {
       unsigned num_search_points = sizeof(search_points_coord_x) /
                                    sizeof(search_points_coord_x[0]);
 
-      // init search data structure
-      struct grid_search * search;
+      for (int i = 0; i < num_grid_search_construct; ++i) {
 
-      search = bucket_search_new(reg_grid);
+         // init search data structure
+         struct grid_search * search = grid_search_construct[i](reg_grid);
 
-      //--------------
-      // testing
-      //--------------
+         //--------------
+         // testing
+         //--------------
 
-      unsigned * deps = NULL;
-      unsigned deps_size = 0;
+         unsigned * deps = NULL;
+         unsigned deps_size = 0;
 
-      for (int i = 0; i < num_search_points; ++i) {
+         for (int i = 0; i < num_search_points; ++i) {
 
-         unsigned num_deps;
+            unsigned num_deps;
 
-         // do search
-         do_point_search_p4 (search, search_points_coord_x[i],
-                             search_points_coord_y[i], &num_deps, &deps_size,
-                             &deps);
+            // do search
+            do_point_search_p4 (search, search_points_coord_x[i],
+                                search_points_coord_y[i], &num_deps, &deps_size,
+                                &deps);
 
-         {
-            unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};
-            unsigned ref_deps[8][4] = {{-1}, {0,1,6,5}, {2,3,8,7},{-1},
-                                       {11,12,17,16}, {15,16,21,20},{17,18,23,22},{-1}};
+            {
+               unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};
+               unsigned ref_deps[8][4] = {{-1}, {0,1,6,5}, {2,3,8,7},{-1},
+                                          {11,12,17,16}, {15,16,21,20},{17,18,23,22},{-1}};
 
-            if (num_deps != ref_num_deps[i])
-               PUT_ERR("error in do_point_search_p3(search_results.num_deps_per_element[i])\n");
+               if (num_deps != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_p3(search_results.num_deps_per_element[i])\n");
 
-            unsigned num_matches = 0;
+               unsigned num_matches = 0;
 
-            for (unsigned j = 0; j < ref_num_deps[i]; ++j)
-               for (unsigned k = 0; k < ref_num_deps[i]; ++k)
-                  if (ref_deps[i][j] == deps[k])
-                     ++num_matches;
+               for (unsigned j = 0; j < ref_num_deps[i]; ++j)
+                  for (unsigned k = 0; k < ref_num_deps[i]; ++k)
+                     if (ref_deps[i][j] == deps[k])
+                        ++num_matches;
 
-            if (num_matches != ref_num_deps[i])
-               PUT_ERR("error in do_point_search_p3(get_dependencies_of_element)\n");
+               if (num_matches != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_p3(get_dependencies_of_element)\n");
+            }
          }
+
+         free(deps);
+         delete_grid_search(search);
       }
 
-      free(deps);
-      delete_grid_search(search);
       delete_grid(reg_grid);
    }
 

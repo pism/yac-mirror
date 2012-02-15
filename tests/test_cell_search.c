@@ -34,14 +34,27 @@
  *
  */
 
+#include <string.h>
+
 #include "tests.h"
 #include "grid_search.h"
 #include "bucket_search.h"
+#include "sphere_part.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "grid_unstruct.h"
+#include "ensure_array_size.h"
+
+typedef struct grid_search * (*grid_search_constructor)(struct grid *);
+
+void check_dep_lists(struct dep_list * lists);
 
 int main (void) {
+
+   grid_search_constructor grid_search_construct[] =
+      {bucket_search_new, sphere_part_search_new};
+   unsigned num_grid_search_construct = sizeof(grid_search_construct) /
+                                        sizeof(grid_search_construct[0]);
 
    {
       //---------------
@@ -64,9 +77,6 @@ int main (void) {
       struct grid * grid_data_a, * grid_data_b;
       struct dep_list cell_to_vertex_a, cell_to_vertex_b;
 
-      unsigned i, j, k;
-
-      struct grid_search * search;
       struct dep_list deps;
 
       // set up grid data
@@ -86,54 +96,59 @@ int main (void) {
       // testing
       //---------------
 
-      search = bucket_search_new(grid_data_a);
+      for (int i = 0; i < num_grid_search_construct; ++i) {
 
-      do_cell_search(search, grid_data_b, &deps);
+         struct grid_search * search = grid_search_construct[i](grid_data_a);
+      
+         do_cell_search(search, grid_data_b, &deps);
 
-      // test whether the search returned something in deps
-      if (deps.num_elements == 0 || deps.num_deps_per_element == NULL || 
-          deps.dependencies == NULL)
-         PUT_ERR("do_cell_search returned no result\n\n")
+         // test whether the search returned something in deps
+         if (deps.num_elements == 0 || deps.num_deps_per_element == NULL || 
+             deps.dependencies == NULL)
+            PUT_ERR("do_cell_search returned no result\n\n")
 
-      // test whether the number of found cells is correct
-      if (deps.num_elements != 4)
-         PUT_ERR("wrong number of elements in deps\n")
+         // test whether the number of found cells is correct
+         if (deps.num_elements != 4)
+            PUT_ERR("wrong number of elements in deps\n")
 
-      { // test whether the number of overlaps per cell is correct
-         unsigned ref_num_deps_per_element[4] = {4,2,2,1};
+         { // test whether the number of overlaps per cell is correct
+            unsigned ref_num_deps_per_element[4] = {4,2,2,1};
 
-         for (i = 0; i < 4; ++i)
-            if (deps.num_deps_per_element[i] != ref_num_deps_per_element[i])
-               PUT_ERR("wrong number of matching cells in deps.num_deps_per_element[i]\n")
-      }
-      { // test whether the right cells were found
-         unsigned ref_dependencies[4][4] = {{0,1,2,3}, {1,3,-1,-1},
-                                          {2,3,-1,-1}, {3,-1,-1,-1}};
-         unsigned curr_num_deps;
-         unsigned const * curr_deps;
-
-         for (i = 0; i < 4; ++i) {
-
-            curr_num_deps = 0;
-            curr_deps = get_dependencies_of_element(deps, i);
-
-            for (j = 0; j < deps.num_deps_per_element[i]; ++j) {
-               for (k = 0; k < deps.num_deps_per_element[i]; ++k) {
-
-                  if (curr_deps[j] == ref_dependencies[i][k]) ++curr_num_deps;
-               }
-            }
-
-            if (curr_num_deps != deps.num_deps_per_element[i])
-               PUT_ERR("wrong dependencies in deps\n")
+            for (unsigned i = 0; i < 4; ++i)
+               if (deps.num_deps_per_element[i] != ref_num_deps_per_element[i])
+                  PUT_ERR("wrong number of matching cells in deps.num_deps_per_element[i]\n")
          }
-      }
+         { // test whether the right cells were found
+            unsigned ref_dependencies[4][4] = {{0,1,2,3}, {1,3,-1,-1},
+                                             {2,3,-1,-1}, {3,-1,-1,-1}};
+            unsigned curr_num_deps;
+            unsigned const * curr_deps;
+
+            for (unsigned i = 0; i < 4; ++i) {
+
+               curr_num_deps = 0;
+               curr_deps = get_dependencies_of_element(deps, i);
+
+               for (unsigned j = 0; j < deps.num_deps_per_element[i]; ++j) {
+                  for (unsigned k = 0; k < deps.num_deps_per_element[i]; ++k) {
+
+                     if (curr_deps[j] == ref_dependencies[i][k]) ++curr_num_deps;
+                  }
+               }
+
+               if (curr_num_deps != deps.num_deps_per_element[i])
+                  PUT_ERR("wrong dependencies in deps\n")
+            }
+         }
 
       //---------------
       // cleanup
       //---------------
-      delete_grid_search(search);
-      free_dep_list(&deps);
+
+         free_dep_list(&deps);
+         delete_grid_search(search);
+      }
+
       delete_grid(grid_data_a);
       delete_grid(grid_data_b);
    }
@@ -161,8 +176,6 @@ int main (void) {
 
       unsigned j, k;
 
-      struct grid_search * search;
-
       // set up grid data
       init_dep_list(&cell_to_vertex_a);
       set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
@@ -180,45 +193,51 @@ int main (void) {
       // testing
       //---------------
 
-      search = bucket_search_new(grid_data_a);
+      for (int i = 0; i < num_grid_search_construct; ++i) {
 
-      struct grid_cell cell;
-      unsigned n_cells = 0, cells_size = 0, *cells = NULL;
+         struct grid_search * search = grid_search_construct[i](grid_data_a);
 
-      init_grid_cell(&cell);
+         struct grid_cell cell;
+         unsigned n_cells = 0, cells_size = 0, *cells = NULL;
 
-      for (unsigned i = 0; i < get_num_grid_cells(grid_data_b); ++i) {
+         init_grid_cell(&cell);
 
-         get_grid_cell(grid_data_b, i, &cell);
+         for (unsigned i = 0; i < get_num_grid_cells(grid_data_b); ++i) {
 
-         do_cell_search_single(search, cell, &n_cells, &cells_size, &cells);
+            get_grid_cell(grid_data_b, i, &cell);
 
-         { // test whether the number of overlaps is correct
-            unsigned ref_num_deps_per_element[4] = {4,2,2,1};
+            do_cell_search_single(search, cell, &n_cells, &cells_size, &cells);
 
-            if (n_cells != ref_num_deps_per_element[i])
-               PUT_ERR("wrong number of matching cells in n_cells\n")
+            { // test whether the number of overlaps is correct
+               unsigned ref_num_deps_per_element[4] = {4,2,2,1};
+
+               if (n_cells != ref_num_deps_per_element[i])
+                  PUT_ERR("wrong number of matching cells in n_cells\n")
+            }
+            { // test whether the right cells were found
+               unsigned ref_dependencies[4][4] = {{0,1,2,3}, {1,3,-1,-1},
+                                                {2,3,-1,-1}, {3,-1,-1,-1}};
+               unsigned curr_num_deps = 0;
+
+               for (j = 0; j < n_cells; ++j)
+                  for (k = 0; k < n_cells; ++k)
+                     if (cells[j] == ref_dependencies[i][k]) ++curr_num_deps;
+
+               if (curr_num_deps != n_cells)
+                  PUT_ERR("wrong dependencies in deps\n")
+            }
+
          }
-         { // test whether the right cells were found
-            unsigned ref_dependencies[4][4] = {{0,1,2,3}, {1,3,-1,-1},
-                                             {2,3,-1,-1}, {3,-1,-1,-1}};
-            unsigned curr_num_deps = 0;
-
-            for (j = 0; j < n_cells; ++j)
-               for (k = 0; k < n_cells; ++k)
-                  if (cells[j] == ref_dependencies[i][k]) ++curr_num_deps;
-
-            if (curr_num_deps != n_cells)
-               PUT_ERR("wrong dependencies in deps\n")
-         }
-      }
 
       //---------------
       // cleanup
       //---------------
-      free(cells);
-      free_grid_cell(&cell);
-      delete_grid_search(search);
+
+         delete_grid_search(search);
+         free(cells);
+         free_grid_cell(&cell);
+      }
+
       delete_grid(grid_data_a);
       delete_grid(grid_data_b);
    }
@@ -251,29 +270,73 @@ int main (void) {
    
       grid_b = reg2d_grid_new(coords_x_b, coords_y_b, num_cells_b, cyclic_b);
 
-      struct grid_search * search;
-
       //---------------
       // testing
       //---------------
-      search = bucket_search_new(grid_a);
 
-      struct dep_list deps;
+      struct dep_list deps[2];
 
-      do_cell_search(search, grid_b, &deps);
+      for (int i = 0; i < num_grid_search_construct; ++i) {
 
-      // test whether the number of found cells is correct
-      if (deps.num_elements != 60)
-         PUT_ERR("error in get_num_elements(deps)\n");
+         struct grid_search * search = grid_search_construct[i](grid_a);
+
+         do_cell_search(search, grid_b, deps + i);
+
+         // test whether the number of found cells is correct
+         if (deps[i].num_elements != 60)
+            PUT_ERR("error in get_num_elements(deps)\n");
+
+         delete_grid_search(search);
+      }
+
+      check_dep_lists(deps);
+
+      free_dep_list(deps+0);
+      free_dep_list(deps+1);
 
       //---------------
       // cleanup
       //---------------
-      delete_grid_search(search);
-      free_dep_list(&deps);
       delete_grid(grid_a);
       delete_grid(grid_b);
    }
 
    return TEST_EXIT_CODE;
+}
+
+static int compare_uint(const void * a, const void * b) {
+
+  return ((*(unsigned*)a) > (*(unsigned*)b)) -
+         ((*(unsigned*)a) < (*(unsigned*)b));
+}
+
+void check_dep_lists(struct dep_list * lists) {
+
+   unsigned *results[2] = {NULL, NULL};
+   unsigned results_size[2] = {0,0};
+
+   if (lists[0].num_elements != lists[1].num_elements)
+      PUT_ERR("num_elements does not match\n");
+
+   for (unsigned i = 0; i < lists[0].num_elements; ++i) {
+
+      if (lists[0].num_deps_per_element[i] != lists[1].num_deps_per_element[i])
+         PUT_ERR("num_deps_per_element does not match\n");
+
+      for (unsigned j = 0; j < 2; ++j) {
+
+         ENSURE_ARRAY_SIZE(results[j], results_size[j],
+                           lists[j].num_deps_per_element[i]);
+         memcpy(results[j], get_dependencies_of_element(lists[j],i),
+                lists[j].num_deps_per_element[i] * sizeof(**results));
+         qsort(results[j], lists[j].num_deps_per_element[i], sizeof(**results),
+               compare_uint);
+      }
+
+      for (unsigned j = 0; j < lists[0].num_deps_per_element[i]; ++j)
+         if (results[0][j] != results[1][j])
+            PUT_ERR("dependencies do not match\n");
+   }
+
+   free(results[0]), free(results[1]);
 }

@@ -43,7 +43,8 @@ test_PROGRAMS_ =							\
 	test_point_search.x						\
 	test_points.x							\
 	test_polecover.x						\
-	test_quicksort.x
+	test_quicksort.x						\
+	test_sphere_part.x
 
 if USE_C_NETCDF
 test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x
@@ -158,6 +159,9 @@ test_field_interpolation_parallel_x_SOURCES = test_field_interpolation_parallel.
 test_field_interpolation_parallel2_x_SOURCES = test_field_interpolation_parallel2.c tests.c
 
 test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel3.c tests.c
+
+test_sphere_part_x_SOURCES = test_sphere_part.c tests.c
+test_sphere_part_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
 test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel4.c tests.c
 
