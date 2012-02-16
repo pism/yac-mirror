@@ -122,6 +122,44 @@ int main (void) {
       if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 3\n")
    }
 
+   { // check a cased that failed in an icon-gauss example
+
+      //---------------
+      // setup
+      //---------------
+      struct grid_cell A, B;
+      double A_x [] = {-1.7536974358364053e-14, -1.2909868604205013, 1.290986860420493};
+      double A_y [] = {29.985135606599414, 28.126432046539517, 28.126432046539499};
+      double B_x [] = {0, 1.40625, 1.40625, 0};
+      double B_y [] = {29.53125, 29.53125, 30.9375, 30.9375};
+
+      enum edge_type edge_type_a[] = {GREAT_CIRCLE, GREAT_CIRCLE,
+                                      GREAT_CIRCLE};
+      enum edge_type edge_type_b[] = {LON_CIRCLE, LAT_CIRCLE,
+                                      LON_CIRCLE, LAT_CIRCLE};
+
+      A.coordinates_x = A_x;
+      A.coordinates_y = A_y;
+      A.num_corners = 3;
+      A.edge_type = edge_type_a;
+      B.coordinates_x = B_x;
+      B.coordinates_y = B_y;
+      B.num_corners = 4;
+      B.edge_type = edge_type_b;
+
+      //---------------
+      // testing
+      //---------------
+      if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 4\n")
+      if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 4\n")
+      if (!new_check_overlap_cells(A,B)) PUT_ERR("error in new_check_overlap_cells(A,B) 4\n")
+      if (!new_check_overlap_cells(B,A)) PUT_ERR("error in new_check_overlap_cells(B,A) 4\n")
+      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 4\n")
+      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 4\n")
+      if (!check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 4\n")
+      if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 4\n")
+   }
+
    { // checks a cyclic problem case
       //---------------
       // setup
@@ -147,14 +185,14 @@ int main (void) {
       //---------------
       // testing
       //---------------
-      if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 4\n")
-      if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 4\n")
-      if (!new_check_overlap_cells(A,B)) PUT_ERR("error in new_check_overlap_cells(A,B) 4\n")
-      if (!new_check_overlap_cells(B,A)) PUT_ERR("error in new_check_overlap_cells(B,A) 4\n")
-      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 4\n")
-      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 4\n")
-      if (!check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 4\n")
-      if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 4\n")
+      if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 5\n")
+      if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 5\n")
+      if (!new_check_overlap_cells(A,B)) PUT_ERR("error in new_check_overlap_cells(A,B) 5\n")
+      if (!new_check_overlap_cells(B,A)) PUT_ERR("error in new_check_overlap_cells(B,A) 5\n")
+      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 5\n")
+      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 5\n")
+      if (!check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 5\n")
+      if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 5\n")
    }
 
    { // checks a simple problem
@@ -182,14 +220,14 @@ int main (void) {
       //---------------
       // testing
       //---------------
-      if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 5\n")
-      if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 5\n")
-      if (!new_check_overlap_cells(A,B)) PUT_ERR("error in new_check_overlap_cells(A,B) 5\n")
-      if (!new_check_overlap_cells(B,A)) PUT_ERR("error in new_check_overlap_cells(B,A) 5\n")
-      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 5\n")
-      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 5\n")
-      if (!check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 5\n")
-      if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 5\n")
+      if (!new_check_overlap_cells(A,A)) PUT_ERR("error in new_check_overlap_cells(A,A) 6\n")
+      if (!new_check_overlap_cells(B,B)) PUT_ERR("error in new_check_overlap_cells(B,B) 6\n")
+      if (!new_check_overlap_cells(A,B)) PUT_ERR("error in new_check_overlap_cells(A,B) 6\n")
+      if (!new_check_overlap_cells(B,A)) PUT_ERR("error in new_check_overlap_cells(B,A) 6\n")
+      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 6\n")
+      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 6\n")
+      if (!check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 6\n")
+      if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 6\n")
    }
 
    return TEST_EXIT_CODE;

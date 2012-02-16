@@ -19,9 +19,55 @@ double get_vector_angle_rad(double a_vector[3], double b_vector[3]) {
    return acos(a_vector[0]*b_vector[0]+a_vector[1]*b_vector[1]+a_vector[2]*b_vector[2]);
 }
 
+// this routine computes the distance between two points in rad
+// be carefull when using this routine for small angles, because it is very inaccurate
 double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
 
-   return acos(sin(a_lat)*sin(b_lat)+cos(a_lat)*cos(b_lat)*cos(a_lon - b_lon));
+   // this formular is very inaccurate for small distances
+   double temp;
+
+   double sin_lat_a, sin_lat_b, cos_lat_a, cos_lat_b;
+
+   sin_lat_a = sin(a_lat);
+   sin_lat_b = sin(b_lat);
+   cos_lat_a = cos(a_lat);
+   cos_lat_b = cos(b_lat);
+
+   temp = sin(a_lat)*sin(b_lat)+cos(a_lat)*cos(b_lat)*cos(a_lon - b_lon);
+
+   return acos(temp);
+
+   /*
+   double delta_lon;
+
+   delta_lon = a_lon - b_lon;
+
+   double sin_lat_a, sin_lat_b, cos_lat_a, cos_lat_b, sin_delta_lon, cos_delta_lon;
+
+   sin_lat_a = sin(a_lat);
+   sin_lat_b = sin(b_lat);
+   cos_lat_a = cos(a_lat);
+   cos_lat_b = cos(b_lat);
+   sin_delta_lon = sin(delta_lon);
+   cos_delta_lon = cos(delta_lon);
+
+   double temp_a, temp_b;
+
+   temp_a = cos_lat_a * sin_delta_lon;
+   temp_b = cos_lat_b * sin_lat_a - sin_lat_b * cos_lat_a * cos_delta_lon;
+
+   return atan2(sqrt(temp_a * temp_a + temp_b * temp_b),
+                sin_lat_b * sin_lat_a + cos_lat_b * cos_lat_a * cos_delta_lon);*/
+
+   /*double temp_a, temp_b;
+
+   temp_a = sin((a_lat - b_lat) / 2.0);
+   temp_a *= temp_a;
+
+   temp_b = sin((a_lon - b_lon) / 2.0);
+   temp_b *= temp_b;
+
+   return 2.0 * asin(sqrt(temp_a + cos(a_lat) * cos(b_lat) * temp_b));*/
 }
 
   /* Taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
@@ -42,12 +88,26 @@ static void XYZtoLL (double p_in[], double * lon, double * lat) {
    *lat = acos(p_in[2]) - pi * 0.5;
 }
 
+static void normalise_vector(double v[]) {
+
+   double norm;
+
+   norm = 1.0 / sqrt(v[0]*v[0] +
+                     v[1]*v[1] +
+                     v[2]*v[2]);
+
+   v[0] *= norm;
+   v[1] *= norm;
+   v[2] *= norm;
+}
+
 void get_cell_bounding_circle(struct grid_cell cell,
                               struct bounding_circle * bnd_circle) {
 
    static unsigned buffer_size = 0;
    static double * rad_coords_x = NULL;
    static double * rad_coords_y = NULL;
+   static double * coordinates_3d = NULL;
 
    if (buffer_size < cell.num_corners) {
 
@@ -55,60 +115,151 @@ void get_cell_bounding_circle(struct grid_cell cell,
       buffer_size = cell.num_corners;
       rad_coords_x = malloc(buffer_size * sizeof(*rad_coords_x));
       rad_coords_y = malloc(buffer_size * sizeof(*rad_coords_y));
+      coordinates_3d = malloc(buffer_size * 3 * sizeof(*coordinates_3d));
    }
 
    unsigned i, j;
+   double middle_point[3];
 
+   middle_point[0] = 0;
+   middle_point[1] = 0;
+   middle_point[2] = 0;
+
+   // compute the coordinates in rad and 3d
    for (i = 0; i < cell.num_corners; ++i) {
 
       rad_coords_x[i] = rad * cell.coordinates_x[i];
       rad_coords_y[i] = rad * cell.coordinates_y[i];
+
+      LLtoXYZ(rad_coords_x[i], rad_coords_y[i], coordinates_3d + 3 * i);
+
+      middle_point[0] += (coordinates_3d + 3 * i)[0];
+      middle_point[1] += (coordinates_3d + 3 * i)[1];
+      middle_point[2] += (coordinates_3d + 3 * i)[2];
    }
+
+   normalise_vector(middle_point);
 
    double max_angle;
-   unsigned max_i, max_j;
 
-   max_angle = 0, max_i = 0; max_j = 1;
+   max_angle;
 
-   // get biggest angle
-   for(i = 0; i < cell.num_corners; ++i) {
+   // compute the angle required for the bounding circle
+   for (i = 0; i < cell.num_corners-1; ++i) {
 
-      for (j = i + 1; j < cell.num_corners; ++j) {
+      double edge_middle_point[3];
 
-         double curr_angle;
+      edge_middle_point[0] = (coordinates_3d + 3 * i)[0] + (coordinates_3d + 3 * i + 3)[0];
+      edge_middle_point[1] = (coordinates_3d + 3 * i)[1] + (coordinates_3d + 3 * i + 3)[1];
+      edge_middle_point[2] = (coordinates_3d + 3 * i)[2] + (coordinates_3d + 3 * i + 3)[2];
 
-         curr_angle = get_dist_rad(rad_coords_x[i], rad_coords_y[i],
-                                   rad_coords_x[j], rad_coords_y[j]);
+      normalise_vector(edge_middle_point);
 
-         if (curr_angle > max_angle) {
+      double corner_corner_angle;
 
-            max_angle = curr_angle;
-            max_i = i;
-            max_j = j;
-         }
-      }
+      corner_corner_angle = get_vector_angle_rad((coordinates_3d + 3 * i),
+                                                 (coordinates_3d + 3 * i + 3));
+
+      double edge_middle_angle;
+
+      edge_middle_angle = get_vector_angle_rad(edge_middle_point, middle_point);
+
+      max_angle = MAX(max_angle, edge_middle_angle + corner_corner_angle * 0.5);
    }
 
-   double p1[3], p2[3], p3[3], norm;
+   bnd_circle->base_vector[0] = middle_point[0];
+   bnd_circle->base_vector[1] = middle_point[1];
+   bnd_circle->base_vector[2] = middle_point[2];
 
-   norm = 0;
-
-   // get middle point
-   LLtoXYZ(rad_coords_x[max_i], rad_coords_y[max_i], p1);
-   LLtoXYZ(rad_coords_x[max_j], rad_coords_y[max_j], p2);
-
-   for (i = 0; i < 3; ++i)
-      p3[i] = p1[i] + p2[i], norm += p3[i] * p3[i];
-
-   norm = 1.0 / sqrt(norm);
-
-   for (i = 0; i < 3; ++i)
-      bnd_circle->base_vector[i] = p3[i] * norm;
+   bnd_circle->inc_angle = max_angle;
 
    XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
-           bnd_circle->base_point+1);
+        bnd_circle->base_point+1);
+}
 
-   bnd_circle->inc_angle = max_angle * 0.5;
+// based on http://inside.mines.edu/~gmurray/ArbitraryAxisRotation/
+static void rotate_vector(double rotated_vector[], double rotation_axis[],
+                          double vector[], double angle) {
+
+   double sin_angle, cos_angle;
+
+   sin_angle = sin(angle);
+   cos_angle = cos(angle);
+
+   double u, v, w;
+
+   u = rotation_axis[0];
+   v = rotation_axis[1];
+   w = rotation_axis[2];
+
+   double x, y, z;
+
+   x = vector[0];
+   y = vector[1];
+   z = vector[2];
+
+   double temp;
+
+   temp = (u*x+v*y+w*z)*(1-cos_angle);
+
+   rotated_vector[0] = u*temp+x*cos_angle+(-w*y+v*z)*sin_angle;
+   rotated_vector[1] = v*temp+y*cos_angle+( w*x-u*z)*sin_angle;
+   rotated_vector[2] = w*temp+z*cos_angle+(-v*x+u*y)*sin_angle;
+
+   normalise_vector(rotated_vector);
+}
+
+static void compute_norm_vector(double norm_vector[], double a[],
+                                double b[]) {
+
+   norm_vector[0] = a[1]*b[2] - a[2]*b[1];
+   norm_vector[1] = a[2]*b[0] - a[0]*b[2];
+   norm_vector[2] = a[0]*b[1] - a[1]*b[0];
+
+   normalise_vector(norm_vector);
+}
+
+static void merge_bounding_circles(struct bounding_circle * dest_circle,
+                                   struct bounding_circle * circle) {
+
+   double base_vector_angle;
+
+   // check whether one circle is within the other
+   base_vector_angle = get_vector_angle_rad(circle->base_vector,
+                                            dest_circle->base_vector);
+
+   if (dest_circle->inc_angle >= base_vector_angle + circle->inc_angle) {
+
+      return;
+
+   } else if (circle->inc_angle >= base_vector_angle + dest_circle->inc_angle) {
+
+      *dest_circle = *circle;
+      return;
+
+   } else {
+
+      double norm_vector[3];
+
+      compute_norm_vector(norm_vector, dest_circle->base_vector, circle->base_vector);
+
+      double angle;
+
+      angle = (base_vector_angle + circle->inc_angle - dest_circle->inc_angle) * 0.5;
+
+      double rotated_vector[3];
+
+      rotate_vector(rotated_vector, norm_vector, dest_circle->base_vector, angle);
+
+      dest_circle->inc_angle = MIN((base_vector_angle +
+                                    circle->inc_angle +
+                                    dest_circle->inc_angle) * 0.5,
+                                   M_PI);
+
+      dest_circle->base_vector[0] = rotated_vector[0];
+      dest_circle->base_vector[1] = rotated_vector[1];
+      dest_circle->base_vector[2] = rotated_vector[2];
+   }
 }
 
 void get_grid_bounding_circle(struct grid grid,
@@ -149,39 +300,7 @@ void get_grid_bounding_circle(struct grid grid,
       if (bnd_circle->inc_angle <
           base_vector_angle + curr_bnd_circle.inc_angle) {
 
-         double adjust, norm, new_base_vector[3];
-
-         adjust = curr_bnd_circle.inc_angle / bnd_circle->inc_angle;
-         norm = 0;
-
-         for (j = 0; j < 3; ++j) {
-
-            new_base_vector[j] = bnd_circle->base_vector[j] +
-                                         curr_bnd_circle.base_vector[j] * adjust;
-            norm += new_base_vector[j] * new_base_vector[j];
-         }
-
-         norm = 1.0 / sqrt(norm);
-
-         for (j = 0; j < 3; ++j)
-            new_base_vector[j] *= norm;
-
-         bnd_circle->inc_angle =
-            MAX(get_vector_angle_rad(new_base_vector,
-                                     curr_bnd_circle.base_vector)
-                +curr_bnd_circle.inc_angle,
-                get_vector_angle_rad(new_base_vector,
-                                     bnd_circle->base_vector)
-                +bnd_circle->inc_angle);
-
-         for (j = 0; j < 3; ++j)
-            bnd_circle->base_vector[j] = new_base_vector[j];
-
-         if (bnd_circle->inc_angle >= pi) {
-
-            bnd_circle->inc_angle = pi;
-            break;
-         }
+          merge_bounding_circles(bnd_circle, &curr_bnd_circle);
       }
    }
 
