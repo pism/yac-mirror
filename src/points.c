@@ -1,6 +1,7 @@
 #include <stdlib.h>
 
 #include "points.h"
+#include "utils.h"
 
 void init_points(struct points * points, struct grid * base_grid, enum location location,
                  double * coordinates_x, double * coordinates_y) {
