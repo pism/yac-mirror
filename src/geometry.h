@@ -89,6 +89,20 @@ int new_check_overlap_cells (struct grid_cell const cell_a,
  */
 int point_in_cell (struct point point, struct grid_cell cell);
 
+/** \example test_point_in_cell.c
+ * This contains examples on how to use new_point_in_cell.
+ */
+
+/**
+ * checks whether a given point is within a given cell \n
+ * in contrast to \ref point_in_cell this routine uses a different algorithm that differentiates between different edge types (circle of longitue, circle of latitude, and great circle) \n
+ * in addition it is less susceptible to problems in the pole regions
+ * @param[in] point
+ * @param[in] cell
+ * @return 0 if the point is not in the cell
+ */
+int new_point_in_cell (struct point point, struct grid_cell cell);
+
 /**
  * computes the angle between two longitue coordinates (in rad) \n
  * takes into account that longitue have a periode of 2 pi

@@ -611,6 +611,133 @@ static int edge_direction2(struct point a, struct point b) {
    return (get_angle_deg(a.lon, b.lon) > 0.0) ? 1 : -1;
 }
 
+// checks whether a point is within a cell
+int new_point_in_cell (struct point point, struct grid_cell cell) {
+
+   struct bounding_circle bnd_circle;
+
+   get_cell_bounding_circle(cell, &bnd_circle);
+
+   // check whether the point is within the bounding circle of the cell;
+
+   if (!point_in_bounding_circle(point, &bnd_circle))
+      return 1 == 0;
+
+   unsigned i;
+
+   int closer_to_north_pole;
+
+   struct point intersection;
+   struct edge cell_edge, point_edge;
+
+   point_edge.edge_type = LON_CIRCLE;
+
+   // determine whether the cell is closer to the north than to the south pole
+   closer_to_north_pole = bnd_circle.base_point[1] > 0;
+
+   double line_lat_extent[2];
+
+   point_edge.points[0] = point;
+
+   // determine a point that is outside of cell a
+   // if point is not at a pole
+   if (fabs(90 - fabs(point_edge.points[0].lat)) > tol) {
+
+      // use north or south pole as the point outside of cell a
+      point_edge.points[1].lon = point_edge.points[0].lon;
+
+      if (closer_to_north_pole) {
+
+         point_edge.points[1].lat = -90;
+         line_lat_extent[0] = -90.0, line_lat_extent[1] = point_edge.points[0].lat;
+
+      } else {
+
+         point_edge.points[1].lat =  90;
+         line_lat_extent[0] = point_edge.points[0].lat, line_lat_extent[1] = 90.0;
+      }
+
+   } else { // point is at pole
+   
+      // use a point on the equator, which is as far away as possible from cell a,
+      // as the outside point
+      point_edge.points[1].lat = 0;
+      point_edge.points[1].lon = 180 + bnd_circle.base_point[0] * deg;
+      point_edge.points[0].lon = point_edge.points[1].lon;
+
+      if (point_edge.points[0].lat < 0)
+         line_lat_extent[0] = -90.0, line_lat_extent[1] =  0.0;
+      else
+         line_lat_extent[0] =   0.0, line_lat_extent[1] = 90.0;
+   }
+
+   int through_cell_corner;
+   int edge_crossings;
+   through_cell_corner = 0;
+   edge_crossings = 0;
+
+   // for all edges of cell
+   for (i = 0; i < cell.num_corners; ++i) {
+
+      get_edge(cell, i, &cell_edge);
+
+      // if there is no possibility for an intersection -> skip edge
+      if ((cell_edge.points[0].lat > line_lat_extent[1] &&
+           cell_edge.points[1].lat > line_lat_extent[1]) ||
+          (cell_edge.points[0].lat < line_lat_extent[0] &&
+           cell_edge.points[1].lat < line_lat_extent[0]) ||
+          (edge_direction2(cell_edge.points[0], point_edge.points[0]) != 
+           edge_direction2(point_edge.points[0], cell_edge.points[1])))
+         continue;
+
+      unsigned ret_value;
+
+      ret_value = intersect(cell_edge, point_edge, &intersection);
+
+      // check for intersection
+      if (ret_value > 0) {
+
+         //----------
+         // in case the point edge goes through a endpoint of a cell edge
+         // there are three special cases that need to be taken care of:
+         // 1: the cell is concave an the point edge only touched an inner corner of the cell -> does not switch in/outside
+         // 2: the point edge only touched an outer corner of the cell -> does not switch in/outside
+         // 3: the point edge entered/left the cell through a corner -> switch in/outside
+         //-------
+
+         if ((fabs(cell_edge.points[0].lat - intersection.lat) < tol &&
+              (fabs(90.0 - fabs(intersection.lat)) < tol ||
+               fabs(get_angle_deg(cell_edge.points[0].lon, intersection.lon)) < tol)) ||
+             (fabs(cell_edge.points[1].lat - intersection.lat) < tol &&
+              (fabs(90.0 - fabs(intersection.lat)) < tol ||
+               fabs(get_angle_deg(cell_edge.points[1].lon, intersection.lon)) < tol))) {
+
+            // check the direction of the cell edge (edge can have a positive or
+            // negative direction in terms of longitues)
+            // each cell endpoint is checked twice (for each adjacent edge)
+            // If the dirction for two adjacent edges sharing an endpoint that
+            // is crossed by the point edge, then the related endpoint
+            // intersection can be classified as caes 3.
+            // case 1 and 2 result in no change to through_cell_corner
+            // case 3 result in an in/decrease of through_cell_corner by 2
+            through_cell_corner += edge_direction(cell_edge);
+
+         } else {
+
+            //standard case -> we crossed an edge
+            edge_crossings++;
+         }
+      } // (ret_value > 0)
+   } // (j = 0; j < cell.num_corners; ++j)
+
+   edge_crossings += through_cell_corner / 2;
+
+   // if we have an odd number of edge crossings -> point was inside cell
+   if (edge_crossings & 1) return 1;
+
+   return 0;
+}
+
 // checks whether any point of cell b is inside of cell a
 static int inside (struct grid_cell const cell_a,
                    struct grid_cell const cell_b) {
