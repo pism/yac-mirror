@@ -29,6 +29,9 @@ noinst_PROGRAMS =							\
 	test_polecover.x						\
 	test_quicksort.x
 
+noinst_LIBRARIES =							\
+	libtestutil.a
+
 test_bsend_x_SOURCES = test_bsend.c
 
 test_bisection_x_SOURCES = test_bisection.c
@@ -81,9 +84,14 @@ test_data_exchange_direct_coll_x_SOURCES = test_data_exchange_direct_coll.c
 
 test_bnd_circle_x_SOURCES = test_bnd_circle.c
 
-test_global_search_x_SOURCE = test_global_search.c
+test_global_search_x_SOURCES = test_global_search.c
 
-AM_CFLAGS = -I$(srcdir)/../src
+test_read_icon_x_SOURCES = test_read_icon.c
+test_read_icon_x_LDADD = ./libtestutil.a $(LDADD) $(NETCDF_C_LIB)
+
+libtestutil_a_SOURCES = read_icon.c read_icon.h
+
+AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE)
 
 LDADD = ../src/libyac.a -lm
 
@@ -97,6 +105,9 @@ if USE_MPI
 AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
 endif
 
+if USE_C_NETCDF
+noinst_PROGRAMS += test_read_icon.x
+endif
 
 TESTS = $(noinst_PROGRAMS) test_mpi_communicator.sh test_mpi_direct_data_exchange_coll.sh
 
