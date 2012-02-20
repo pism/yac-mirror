@@ -14,7 +14,6 @@ program test_init_finalize
   integer  :: comp_id
   integer  :: ierror
   integer  :: npes, mype, local_communicator
-  logical  :: result
 
   call start_test("yac_init and yac_finalize")
 

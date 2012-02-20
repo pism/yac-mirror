@@ -56,7 +56,6 @@ libyac_a_SOURCES = 							\
 	interpolation.h							\
 	mask.c								\
 	mask.h								\
-	new_check_overlap.c						\
 	points.c							\
 	points.h							\
 	quicksort.c							\

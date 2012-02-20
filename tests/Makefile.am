@@ -22,8 +22,7 @@ noinst_PROGRAMS =							\
 	test_init_final.x						\
 	test_interpolation.x						\
 	test_mask.x							\
-	test_new_check_overlap.x					\
-	test_overlap.x							\
+	test_check_overlap.x						\
 	test_point_in_cell.x						\
 	test_point_search.x						\
 	test_points.x							\
@@ -64,9 +63,7 @@ test_point_search_x_SOURCES = test_point_search.c
 
 test_cell_search_x_SOURCES = test_cell_search.c
 
-test_new_check_overlap_x_SOURCES = test_new_check_overlap.c
-
-test_overlap_x_SOURCES = test_overlap.c
+test_check_overlap_x_SOURCES = test_check_overlap.c
 
 test_quicksort_x_SOURCES = test_quicksort.c
 

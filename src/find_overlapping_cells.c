@@ -90,7 +90,7 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
          // TODO: this check needs to be revisited because it has problems at the
          //       poles and does not take different properties of regular and
          //       unstructured grids into accout
-         if (new_check_overlap_cells(src_grid_cell, tgt_grid_cell)) {
+         if (check_overlap_cells(src_grid_cell, tgt_grid_cell)) {
 
             //check whether the current dependency list can hold another dependency
             check_array_size (&src_tgt_dependencies, &curr_dependency_size,

@@ -1,5 +1,3 @@
-#define VERBOSE
-
 #include "tests.h"
 #include "search.h"
 
@@ -22,8 +20,6 @@ int main (void) {
 
       if (!point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (simple inside test)\n")
-      if (!new_point_in_cell(point, cell))
-         PUT_ERR("error in new_point_in_cell (simple inside test)\n")
    }
 
    { // simple outside test
@@ -40,8 +36,6 @@ int main (void) {
 
       if (point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (simple outside test)\n")
-      if (new_point_in_cell(point, cell))
-         PUT_ERR("error in new_point_in_cell (simple outside test)\n")
    }
 
    { // test point on edge
@@ -58,8 +52,6 @@ int main (void) {
 
       if (!point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (test point on edge)\n")
-      if (!new_point_in_cell(point, cell))
-         PUT_ERR("error in new_point_in_cell (test point on edge)\n")
    }
 
    { // test near the pole
@@ -76,8 +68,6 @@ int main (void) {
 
       if (!point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (lon-lat cell near the pole)\n")
-      if (!new_point_in_cell(point, cell))
-         PUT_ERR("error in new_point_in_cell (lon-lat cell near the pole)\n")
    }
 
    { // test near the pole
@@ -94,8 +84,6 @@ int main (void) {
 
       if (point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (great circle cell near the pole)\n")
-      if (new_point_in_cell(point, cell))
-         PUT_ERR("error in new_point_in_cell (great circle cell near the pole)\n")
    }
 
    { // simple test at the pole
@@ -112,8 +100,6 @@ int main (void) {
 
       if (!point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (lon-lat cell on the pole)\n")
-      if (!new_point_in_cell(point, cell))
-         PUT_ERR("error in new_point_in_cell (lon-lat cell on the pole)\n")
    }
 
    { // simple test at the pole
@@ -130,8 +116,6 @@ int main (void) {
 
       if (point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (great circle cell on the pole)\n")
-      if (new_point_in_cell(point, cell))
-         PUT_ERR("error in new_point_in_cell (great circle cell on the pole)\n")
    }
 
    return TEST_EXIT_CODE;
