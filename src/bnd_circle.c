@@ -320,6 +320,17 @@ unsigned extents_overlap(struct bounding_circle * extent_a,
    return angle - tol <= extent_a->inc_angle + extent_b->inc_angle;
 }
 
+unsigned point_in_bounding_circle(struct point point,
+                                  struct bounding_circle * bnd_circle) {
+
+   double point_vector[3];
+
+   LLtoXYZ(point.lon * rad, point.lat * rad, point_vector);
+
+   return bnd_circle->inc_angle + tol >=
+          get_vector_angle_rad(bnd_circle->base_vector, point_vector);
+}
+
 static void check_array_size_cell(struct grid_cell ** array, unsigned * curr_array_size,
                                   unsigned requested_size) {
 

@@ -220,4 +220,13 @@ void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
  */
 unsigned extents_overlap(struct bounding_circle * extent_a,
                          struct bounding_circle * extent_b);
+
+/**
+ * checks whether a point is within a bounding circle
+ * param[in] point point to be checked (coordinates in degree)
+ * param[in] bnd_circle bounding circle
+ * @return 0 if point is not within the bounding circle
+ */
+unsigned point_in_bounding_circle(struct point point,
+                                  struct bounding_circle * bnd_circle);
 #endif // GEOMETRY_H
