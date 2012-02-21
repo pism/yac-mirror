@@ -88,6 +88,7 @@ void vtk_write_cell_data(FILE * file, unsigned * cell_corners,
    fprintf(file, "\n");
 #endif
 }
+
 void vtk_write_scalars_uint(FILE * file, unsigned * scalars, unsigned num_cells,
                             char * name) {
 
@@ -115,6 +116,40 @@ void vtk_write_scalars_int(FILE * file, int * scalars, unsigned num_cells,
 #ifdef WRITE_ASCII
    for (i = 0; i < num_cells; ++i) {
       fprintf(file, "%d\n", scalars[i]);
+   }
+#else
+   fwrite(scalars, sizeof(*scalars), num_cells, file);
+   fprintf(file, "\n");
+#endif
+}
+
+void vtk_write_scalars_float(FILE * file, float * scalars, unsigned num_cells,
+                             char * name) {
+
+   unsigned i;
+
+   fprintf(file, "SCALARS %s float 1\n", name);
+   fprintf(file, "LOOKUP_TABLE default\n");
+#ifdef WRITE_ASCII
+   for (i = 0; i < num_cells; ++i) {
+      fprintf(file, "%f\n", scalars[i]);
+   }
+#else
+   fwrite(scalars, sizeof(*scalars), num_cells, file);
+   fprintf(file, "\n");
+#endif
+}
+
+void vtk_write_scalars_double(FILE * file, double * scalars, unsigned num_cells,
+                              char * name) {
+
+   unsigned i;
+
+   fprintf(file, "SCALARS %s double 1\n", name);
+   fprintf(file, "LOOKUP_TABLE default\n");
+#ifdef WRITE_ASCII
+   for (i = 0; i < num_cells; ++i) {
+      fprintf(file, "%f\n", scalars[i]);
    }
 #else
    fwrite(scalars, sizeof(*scalars), num_cells, file);
