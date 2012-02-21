@@ -1,5 +1,6 @@
 #include <malloc.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <netcdf.h>
 #include <math.h>
 
