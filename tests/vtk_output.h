@@ -8,10 +8,10 @@
   *
   * these routines should be called in a specific order:
   *
-  * 1. \ref vtk_write_header
-  * 2. \ref vtk_write_point_data
-  * 3. \ref vtk_write_cell_data
-  * 4. \ref vtk_write_scalars_uint and/or \ref vtk_write_scalars_int (these routines can be called multiple times)
+  * -# \ref vtk_write_header
+  * -# \ref vtk_write_point_data
+  * -# \ref vtk_write_cell_data
+  * -# \ref vtk_write_scalars_uint and/or \ref vtk_write_scalars_int (these routines can be called multiple times)
  **/
 
 /**
