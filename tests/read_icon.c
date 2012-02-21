@@ -33,7 +33,6 @@ static void handle_error(int status);
 
 void read_icon_grid(struct grid * icon_grid, char * filename) {
 
-   int err;
    int ncid;
 
    size_t *dimlen;
@@ -51,9 +50,6 @@ void read_icon_grid(struct grid * icon_grid, char * filename) {
    int center_type;
 
    int *vertex_of_cell;
-
-
-   err = -1;
 
    /* Open file */
 
@@ -486,6 +482,7 @@ static void handle_error(int status)
 {
   const char *err_string;
   err_string = nc_strerror(status);
+  printf ( "%s \n", err_string );
   if (status != NC_NOERR) {
     exit(EXIT_FAILURE);
   }
