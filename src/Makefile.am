@@ -120,6 +120,8 @@ libyac_a_SOURCES = 							\
 	interpolation_plan.c						\
 	interpolation_plan.h						\
 	intersection.c							\
+	interval_tree.c							\
+	interval_tree.h							\
 	mask.c								\
 	mask.h								\
 	patch_recovery.c                                                \

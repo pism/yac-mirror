@@ -34,6 +34,7 @@ test_PROGRAMS_ =							\
 	test_interpolation_method_patch.x				\
 	test_interpolation_method_nnn.x					\
 	test_interpolation_plan.x					\
+	test_interval_tree.x						\
 	test_mask.x							\
 	test_check_overlap.x						\
 	test_patch_recovery.x						\
@@ -175,6 +176,8 @@ test_interpolation_method_nnn_x_SOURCES = test_interpolation_method_nnn.c tests.
 test_interpolation_method_nnn_parallel_x_SOURCES = test_interpolation_method_nnn_parallel.c tests.c
 
 test_geometry_x_SOURCES = test_geometry.c tests.c
+
+test_interval_tree_x_SOURCES = test_interval_tree.c tests.c
 
 test_couple_config_x_SOURCES = test_couple_config.c tests.c
 
