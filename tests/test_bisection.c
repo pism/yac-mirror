@@ -16,9 +16,12 @@ int main (void) {
 
    double frac;
 
-   int position[data_length], found[data_length];
+   int * position, * found;
 
    unsigned i;
+
+   position = malloc(MAX(data_length, test_length) * sizeof(*position));
+   found = malloc(MAX(data_length, test_length) * sizeof(*found));
 
    // set the test data
    search_data[0] = -0.5;
@@ -134,6 +137,9 @@ int main (void) {
          printf("%i                       F\n", search_data_int[i]);
    }
 #endif
+
+   free(position);
+   free(found);
 
    return TEST_EXIT_CODE;
 }
