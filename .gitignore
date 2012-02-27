@@ -19,5 +19,6 @@ stamp-h1
 Makefile.in
 Makefile
 libyac.a
-libtestutil.a
+libgridio.a
+a.out
 

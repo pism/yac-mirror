@@ -1,4 +1,4 @@
-SUBDIRS = src examples tests perf
+SUBDIRS = src contrib examples tests perf
 
 
 # dependencies automake does not yet find automatically

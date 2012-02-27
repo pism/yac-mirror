@@ -121,6 +121,6 @@ AM_CONDITIONAL([USE_C_NETCDF],[test x"$have_NetCDF_c_bindings" = xyes])
 
 
 # output
-AC_CONFIG_FILES([Makefile src/Makefile tests/Makefile perf/Makefile \
+AC_CONFIG_FILES([Makefile src/Makefile contrib/Makefile tests/Makefile perf/Makefile \
                  examples/Makefile])
 AC_OUTPUT

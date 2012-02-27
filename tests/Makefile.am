@@ -29,9 +29,6 @@ noinst_PROGRAMS =							\
 	test_polecover.x						\
 	test_quicksort.x
 
-noinst_LIBRARIES =							\
-	libtestutil.a
-
 test_bsend_x_SOURCES = test_bsend.c
 
 test_bisection_x_SOURCES = test_bisection.c
@@ -87,12 +84,9 @@ test_bnd_circle_x_SOURCES = test_bnd_circle.c
 test_global_search_x_SOURCES = test_global_search.c
 
 test_read_icon_x_SOURCES = test_read_icon.c
-test_read_icon_x_LDADD = ./libtestutil.a $(LDADD) $(NETCDF_C_LIB)
+test_read_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
-libtestutil_a_SOURCES = read_icon.c read_icon.h 			\
-	vtk_output.c vtk_output.h
-
-AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE)
+AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) -I../contrib
 
 LDADD = ../src/libyac.a -lm
 
