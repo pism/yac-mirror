@@ -127,20 +127,20 @@ void read_icon_dimensions ( int fileId, char * fieldName,
 void get_memory ( void ** cell_data, struct fieldMetadata fieldInfo ) {
 
   switch(fieldInfo.varType) {
-  case NC_FLOAT:
+  case FLOAT:
     *cell_data = malloc ( fieldInfo.nbrHorPoints * sizeof( float ) );
 #ifdef DEBUG
     printf ("Allocated %i elements with datatype NC_FLOAT.\n", fieldInfo.nbrHorPoints);
 #endif
     break;
-  case NC_DOUBLE:
+  case DOUBLE:
     *cell_data = malloc ( fieldInfo.nbrHorPoints * sizeof ( double ) );
 #ifdef DEBUG
     printf ("Allocated %i elements with datatype NC_DOUBLE.\n", fieldInfo.nbrHorPoints);
 #endif
     break;
   default:
-    fprintf(stdout, "Datatype not supported %i %i %i \n", fieldInfo.varType, FLOAT, DOUBLE);
+    fprintf(stdout, "get_memory: datatype not supported %i %i %i \n", fieldInfo.varType, FLOAT, DOUBLE);
     exit(EXIT_FAILURE);
   }
 }
