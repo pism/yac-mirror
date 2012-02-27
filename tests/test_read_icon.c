@@ -4,7 +4,7 @@
 #include <math.h>
 
 #include "tests.h"
-#include "read_icon.h"
+#include "read_icon_grid.h"
 #include "vtk_output.h"
 #include "grid.h"
 
