@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+  targetNamespace="http://www.example.org/coupling_schema" 
+  xmlns:tns="http://www.example.org/coupling_schema" 
+  elementFormDefault="qualified">
+  
+<xs:element name="coupling">
+  <xs:complexType>
+    <xs:sequence>
+      <xs:element name="couple">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="component1" type="tns:component_type" 
+            	minOccurs="1" maxOccurs="1" />
+            <xs:element name="component2" type="tns:component_type"
+            	minOccurs="1" maxOccurs="1" />
+            <xs:element name="minimal_period" type="tns:minimal_period_type"
+            	minOccurs="1" maxOccurs="1" />
+            <xs:element name="transient_couple" type="tns:transient_couple_type" />
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+</xs:element>
+
+<xs:complexType name="component_type">
+  <xs:attribute name="local_id" type="xs:positiveInteger" />
+  <xs:attribute name="local_name" type="xs:string" />
+  <xs:attribute name="model" type="xs:string" />
+  <xs:attribute name="simulated" type="xs:string" />
+</xs:complexType>
+
+<xs:complexType name="transient_couple_type">
+  <xs:sequence>
+    <xs:element name="source" minOccurs="1" maxOccurs="1">
+      <xs:complexType>
+        <xs:attribute name="transient_standard_name" type="xs:string"/>
+      </xs:complexType>
+    </xs:element>
+    <xs:element name="target" minOccurs="1" maxOccurs="1">
+      <xs:complexType>
+        <xs:attribute name="transient_standard_name" type="xs:string"/>
+      </xs:complexType>
+    </xs:element>
+    <xs:element name="physical_unit" type="tns:physical_unit_type" 
+    	minOccurs="1" maxOccurs="1" />
+    <xs:element name="numerics" minOccurs="1" maxOccurs="1">
+      <xs:complexType>
+        <xs:attribute name="datatype" type="xs:string"/>
+      </xs:complexType>
+    </xs:element>
+    <xs:element name="period_multiple" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+    <xs:element name="interpolation_requirements" type="tns:interpolation_type" 
+    	minOccurs="1" maxOccurs="1" />
+  </xs:sequence>
+  <xs:attribute name="from" type="xs:positiveInteger"/>
+  <xs:attribute name="to" type="xs:positiveInteger"/>
+</xs:complexType>
+
+<xs:complexType name="minimal_period_type">
+  <xs:simpleContent>
+    <xs:extension base="xs:positiveInteger">
+      <xs:attribute name="unit" type="xs:string" />
+    </xs:extension>
+  </xs:simpleContent>
+</xs:complexType>
+
+<xs:complexType name="physical_unit_type">
+  <xs:sequence>
+    <xs:element name="source_unit" type="xs:string" minOccurs="0" maxOccurs="1" />
+    <xs:element name="target_unit" type="xs:string" minOccurs="1" maxOccurs="1" />
+    <xs:element name="conversion" type="xs:string" minOccurs="0" maxOccurs="1" /> <!-- TODO -->
+  </xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="interpolation_type">
+  <xs:sequence>
+    <xs:element name="specification" type="xs:string" minOccurs="0" maxOccurs="unbounded"/> <!-- TODO -->
+    <xs:element name="user_defined" type="xs:string" minOccurs="0" maxOccurs="unbounded"/> <!-- TODO -->
+    <xs:element name="none" type="xs:string" minOccurs="0" maxOccurs="1"/> <!-- TODO -->
+  </xs:sequence>
+  <xs:attribute name="interpolation_done_by" type="xs:positiveInteger"/>
+</xs:complexType>
+  
+</xs:schema>
