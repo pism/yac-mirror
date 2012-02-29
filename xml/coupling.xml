@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<coupling>
+	
+	<couple>
+		
+		<component1 
+			local_id="1"
+			local_name="MPIOM"
+			model="..."
+			simulated="ocean" />
+		<component2
+			local_id="2"
+			local_name="..."
+			model="..."
+			simulated="atmosphere" />
+		
+		<minimal_period unit="nbr_secs">60</minimal_period>
+		
+		<transient_couple from="1" to="2">
+			<source
+				transient_standard_name="..."  />
+			<target
+				transient_standard_name="..." />
+			<physical_unit>
+				<source_unit>m</source_unit>
+				<target_unit>km</target_unit>
+				<conversion>...</conversion>
+			</physical_unit>
+			<numerics datatype="xs:double" />
+			<period_multiple>5</period_multiple>
+			<interpolation_requirements
+				interpolation_done_by="1">
+				<specification>...</specification>
+				<specification>...</specification>
+			</interpolation_requirements>
+		</transient_couple>
+		
+		<transient_couple from="2" to="1">
+			...
+		</transient_couple>
+		
+	</couple>
+	
+	<couple>
+	</couple>
+	
+	<couple>
+	</couple>
+	
+</coupling>
