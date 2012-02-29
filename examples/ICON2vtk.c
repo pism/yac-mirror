@@ -15,7 +15,8 @@
 struct userInput {
   char gridFileName[128];
   char dataFileName[128];
-  char fieldName[128];
+  char **fieldName;
+  int  numFields;
   int  level;
   int  startIdx;
   int  endIdx;
@@ -40,6 +41,8 @@ static void get_grid_xyz_coordinates   ( struct grid grid, double * vertices );
 int main() {
 
   struct userInput userInput;
+  char fieldstring[128];
+  char *fieldname;
 
   struct grid icon_grid;
   int err = -1;
@@ -63,13 +66,25 @@ int main() {
     printf ("Enter end index: ");
     if ( scanf ("%d", &userInput.endIdx) != 1 ) printf("failed to read end index.\n");
 
-    printf ("Enter field name: ");
-    if ( scanf ("%s", userInput.fieldName) != 1 ) printf("failed to read field name.\n");
+    printf ("Enter field names separated by ',' : ");
+    if ( scanf ("%s",  fieldstring) != 1 ) printf("failed to read field name.\n");
 
     printf ("Enter level: ");
     if ( scanf ("%d", &userInput.level) != 1 ) printf("failed to read level. \n");
 
-    write_vtk_field   (icon_grid, userInput);
+    fieldname = strtok (fieldstring,",");
+  
+    userInput.fieldName = (char**) malloc( 32 * sizeof(char*));
+
+    userInput.numFields = 0;
+
+    while (fieldname != NULL) {
+      userInput.fieldName[userInput.numFields] = (char*) malloc( 32 * sizeof(char));
+      strcpy(userInput.fieldName[userInput.numFields],fieldname);
+      fieldname = strtok (NULL, " ,");
+      userInput.numFields++; 
+    }
+    write_vtk_field (icon_grid, userInput);
   }
   err = 0;
 
@@ -235,116 +250,134 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
   FILE *vtkFile;
   int iconFile;
 
+  int fieldNumber;
   int fileNumber;
   int timeStep;
   int processedSteps;
 
-  struct fieldMetadata fieldInfo;
+  struct fieldMetadata * fieldInfo;
+  struct fieldMetadata fieldMeta;
 
-  void * cell_data;
-
-  char fieldName[132];
   char input_basename[132];
-  char * output_file, * output_template;
-  char * input_file, * input_template;
+  char * outputFile_template, * outputFile;
+  char * inputFile, * inputFile_template;
 
-  /* User the selected field name as base name for the vtk output */
+  void * field_data;
 
-  output_template = calloc((strlen(userInput.fieldName) + 7), sizeof(char));
-  output_file = calloc((strlen(userInput.fieldName) + 15), sizeof(char));
+  /* Create a vtk output file out of the field names to be converted */
 
-  strcpy(output_template, userInput.fieldName);
-  strcat(output_template, "_%d.vtk");
+  /* TODO:
+
+     calculate the total length of the string including underscore */
+
+  outputFile_template = calloc( 132 , sizeof(char));
+
+  for ( fieldNumber = 0; fieldNumber < userInput.numFields; fieldNumber++ ) {
+    strcat(outputFile_template,userInput.fieldName[fieldNumber]);
+    strcat(outputFile_template,"_");
+  }
+
+  /* .vtk plus integer number with 6 digits (gives space for 10^6 timesteps) */
+
+  outputFile = calloc((strlen(outputFile_template) + 10), sizeof(char));
+
+  strcat(outputFile_template, "%d.vtk");
 
   /* Pre-construct input file names */
 
   strcpy(input_basename, userInput.dataFileName);
 
-  input_template = calloc((strlen(input_basename) + 8), sizeof(char));
-  input_file = calloc((strlen(input_basename) + 8), sizeof(char));
+  /* TODO:
 
-  strcpy(input_template, input_basename);
-  strcat(input_template, "_%04d.nc");
+     calculate the total length of the string including underscore based
+     on start and end Idx or later based on the date string or import a file list */
+
+  inputFile_template = calloc((strlen(input_basename) + 8), sizeof(char));
+  inputFile          = calloc((strlen(input_basename) + 8), sizeof(char));
+
+  strcpy(inputFile_template, input_basename);
+  strcat(inputFile_template, "_%04d.nc");
 
   processedSteps = 0;
 
-  /* ---------------
-        User Input   
-     --------------- */
-
-  strcpy(fieldName,userInput.fieldName); // Variable Name in NetCDF file
-  int level     = userInput.level;       // Level of selected variable
-
-  int fileStart = userInput.startIdx;
-  int fileEnd   = userInput.endIdx;
-
-  /* --------------- */
-
   /* Loop over ICON input files */
  
-  for ( fileNumber = fileStart; fileNumber < fileEnd+1; fileNumber++ ) {
+  for ( fileNumber = userInput.startIdx ; fileNumber < userInput.endIdx+1; fileNumber++ ) {
 
-    sprintf(input_file, input_template, fileNumber);
+    sprintf(inputFile, inputFile_template, fileNumber);
 
-    printf("Open input file %s \n", input_file);
+    printf("Open input file %s \n", inputFile);
 
-    iconFile = open_icon_output ( input_file );
+    iconFile = open_icon_output ( inputFile );
 
     /* ... see what is in the NetCDF file */
 
-    read_icon_dimensions ( iconFile, fieldName, &fieldInfo );
+    fieldInfo = malloc ( userInput.numFields * sizeof(*fieldInfo) );
 
-    if ( fieldInfo.nbrHorPoints != (int) get_num_grid_cells(grid) ) {
-      printf ("Dimensions do not match!\n");
-      printf ("We got %i horizontal points to process \n",fieldInfo.nbrHorPoints);
-      printf ("but the provided grid consists of %i cell.\n", (int) get_num_grid_cells(grid));
-      exit(EXIT_FAILURE);
-    }
+    for ( fieldNumber = 0; fieldNumber < userInput.numFields; fieldNumber++ ) {
 
-    /* ... memory of physical fields */
+      read_icon_dimensions ( iconFile, userInput.fieldName[fieldNumber], &fieldInfo[fieldNumber] );
 
-    get_memory ( &cell_data, fieldInfo );
-
-    for ( timeStep = 0; timeStep < fieldInfo.nbrTimeSteps; timeStep++ ) {
-
-      /* ... read data from NetCDF file */
-
-      read_icon_timestep_level ( iconFile, cell_data, fieldInfo, timeStep, level );
-
-      /* ... and convert fields to vtk format */
-
-      sprintf(output_file, output_template, timeStep+processedSteps);
-
-#ifdef DEBUG
-      printf ("Write file %s \n", output_file );
-#endif
-      open_vtk_output_file( output_file, &vtkFile );
-      init_vtk_output_file( grid, vtkFile );
-
-      switch( fieldInfo.varType ) {
-      case FLOAT:
-        vtk_write_scalars_float ( vtkFile, (float*) cell_data, fieldInfo.nbrHorPoints, fieldName);
-	break;
-      case DOUBLE:
-        vtk_write_scalars_double( vtkFile, (double*) cell_data, fieldInfo.nbrHorPoints, fieldName);
-	break;
-      default:
-	fprintf(stdout, "Datatype not supported \n");
+      if ( fieldInfo[fieldNumber].nbrHorPoints != (int) get_num_grid_cells(grid) ) {
+	printf ("Dimensions do not match!\n");
+	printf ("We got %i horizontal points to process \n",fieldInfo[fieldNumber].nbrHorPoints);
+	printf ("but the provided grid consists of %i cell.\n", (int) get_num_grid_cells(grid));
 	exit(EXIT_FAILURE);
       }
+    }
+
+    /* ... memory of physical fields, assumes that dimensions are identical for all fields. */
+
+    fieldMeta = fieldInfo[0];
+
+    get_memory ( &field_data, fieldMeta );
+
+    for ( timeStep = 0; timeStep < fieldInfo[0].nbrTimeSteps; timeStep++ ) {
+
+      sprintf(outputFile, outputFile_template, timeStep+processedSteps);
+
 #ifdef DEBUG
-      printf ("Going to close %s \n", output_file );
+      printf ("Write file %s \n", outputFile );
+#endif
+      open_vtk_output_file( outputFile, &vtkFile );
+      init_vtk_output_file( grid, vtkFile );
+
+      for ( fieldNumber = 0; fieldNumber < userInput.numFields; fieldNumber++ ) {
+
+        /* ... read data from NetCDF file */
+
+        read_icon_timestep_level ( iconFile, field_data, fieldInfo[fieldNumber],
+                                   timeStep, userInput.level );
+
+        /* ... and convert fields to vtk format */
+
+	switch( fieldInfo[fieldNumber].varType ) {
+	case FLOAT:
+	  vtk_write_scalars_float ( vtkFile, (float*) field_data, fieldInfo[fieldNumber].nbrHorPoints,
+                                    userInput.fieldName[fieldNumber]);
+	  break;
+	case DOUBLE:
+	  vtk_write_scalars_double( vtkFile, (double*) field_data, fieldInfo[fieldNumber].nbrHorPoints,
+                                    userInput.fieldName[fieldNumber]);
+	  break;
+	default:
+	  fprintf(stdout, "Datatype not supported \n");
+	  exit(EXIT_FAILURE);
+	}
+      }
+#ifdef DEBUG
+      printf ("Going to close %s \n", outputFile );
 #endif
       close_vtk_output_file(vtkFile);
     }
     close_icon_output ( iconFile );
 
-    processedSteps = processedSteps +  fieldInfo.nbrTimeSteps;
+    processedSteps = processedSteps +  fieldInfo[0].nbrTimeSteps;
 
-    free_memory ( cell_data );
+    free_memory ( field_data );
   }
-  free(output_file);
-  free(output_template);
+  free(outputFile);
+  free(outputFile_template);
 }
 
 /* Helper routines
