@@ -18,7 +18,7 @@
 		
 		<transient_couple from="1" to="2">
 			<source
-				transient_standard_name="..."  />
+				transient_standard_name="..." />
 			<target
 				transient_standard_name="..." />
 			<physical_unit>
