@@ -61,7 +61,8 @@ void generate_data_exchange_tags(struct data_exchange * exchange,
 
 void enddef_data_exchange(struct data_exchange * exchange) {
 
-   exchange->child.child_enddef_callback(exchange);
+   if (exchange->child.child_enddef_callback != NULL)
+      exchange->child.child_enddef_callback(exchange);
 }
 
 void exchange_data_put_(struct data_exchange exchange, unsigned bundle_size,
@@ -450,7 +451,8 @@ void init_data_exchange(struct data_exchange * exchange, struct communicator * c
 
 void free_data_exchange(struct data_exchange * exchange) {
 
-   exchange->child.child_free_callback(exchange);
+   if (exchange->child.child_free_callback != NULL)
+      exchange->child.child_free_callback(exchange);
 
    unsigned i, comm_size;
 

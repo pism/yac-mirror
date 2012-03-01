@@ -8,30 +8,50 @@
 /** \file data_exchange.h
   * \brief Structs and interfaces to handle the exchange of data
   *
-  * Routines for exchanging data between any two processes. Usually data
-  * are preceded by a header message followed by the data. The exchange routines
-  * support the sending of one-dimensional data (over the the interpolation is
-  * performed and two-dimensional data (bundles) where the second dimension can
-  * be the number of vertical levels or the number of bundles.
-  * 
+  * Routines for exchanging data between an arbitrary set of processes. Usually data
+  * are preceded by a header message followed by the actual data. The exchange routines
+  * support the exchange of one or more one-dimensional data arrays. Data is exchanged by
+  * put and get operations.
+  *
+  * A data_exchange data structure can be initialised by \ref init_direct_data_exchange ,
+  * \ref init_direct_data_exchange_coll or \ref init_halo_data_exchange.
+  *
+  * A 2D data exchange is done via the following routines:
+  * - \ref exchange_data_put
+  * - \ref exchange_data_get
+  * - \ref exchange_data_get_async
+  * The dimensions are usually used as follows: \n
+  *    data[subdomain index][data point index]
+  *
+  * A bundled 2D data exchange is done via the following routines (the exchange is performed identically for each element of the bundle):
+  * - \ref exchange_data_bundle_put
+  * - \ref exchange_data_bundle_get
+  * - \ref exchange_data_bundle_get_async
+  * The dimensions are usually used as follows: \n
+  *    data[bundle index][subdomain index][data point index]
  **/
 
 #include "communicator.h"
 
+/**
+ * defines the exchange between the local and one remote process
+ */
 struct exchange_data {
 
    struct dep_list recv_points_per_subdomain; //!<  contains for each block the local indices
-                                              //!<  of the points received in a halo update
-                                              //!<  operation
+                                              //!<  of the points received, which are going
+                                              //!< to be received
    struct dep_list send_points_per_subdomain; //!<  contains for each block the local indices
-                                              //!<  that need to be sent in a halo update
-                                              //!<  operation
+                                              //!<  of points that need to be sent
    unsigned * send_buffer_position; //!<  contains the position in the send buffer for each
-                                    //!<  halo point being send in a halo update operation
+                                    //!<  point being sent
    unsigned * recv_buffer_position; //!<  contains the position in the receive buffer for each
-                                    //!<  halo point being send in a halo update operation
+                                    //!<  point being received
 };
 
+/**
+ * tags being used
+ */
 struct exchange_tags {
 
    unsigned send_header;
@@ -40,69 +60,125 @@ struct exchange_tags {
    unsigned recv_data;
 };
 
+/**
+ * Contains pointers to callback routines that need to be called in case
+ * \ref enddef_data_exchange or \ref free_data_exchange is called.
+ * This can be set by routine or module that generated the respective 
+ * \ref data_exchange structure.
+ */
 struct child {
 
-   void (*child_enddef_callback)(void * data_exchange);
-   void (*child_free_callback)(void * data_exchange);
-   void * child_data;
+   void (*child_enddef_callback)(void * data_exchange); //!< routine to be called in case
+                                                        //!< \ref enddef_data_exchange is called
+   void (*child_free_callback)(void * data_exchange); //!< routine to be called in case
+                                                      //!< \ref free_data_exchange is called
+   void * child_data; //!< currently unused
 };
 
+/**
+ * defines the data exchange between the local process and all other processes in the
+ * communicator.
+ *
+ * \remark data_exchange object can be generated for example by \ref init_direct_data_exchange , \ref init_direct_data_exchange_coll or \ref init_halo_data_exchange
+ */
 struct data_exchange {
 
-   struct exchange_data * data;
-   struct communicator * comm;
-   struct exchange_tags tags;
-   struct child child;
+   struct exchange_data * data; //!< contains for each rank in comm the points that are to
+                                //!< be sent and received to/from the respective process
+   struct communicator * comm;  //!< communication in which the exchange will take place
+   struct exchange_tags tags;   //!< tags to be used for the exchange
+   struct child child;          //!< contains callback routines
 };
 
-/** \brief copy data to prepare the exchange
+/** \brief finishes definition of a data_exchange object
  *
- * @param[in] exchange          data and communication metadata to be exchanged
+ * This routine needs to be called in order to ensure that the respective data_exchange
+ * is fully generated.
+ *
+ * @param[in] exchange          data_exchange object whose definition phase it to be completed
  */
 
 void enddef_data_exchange(struct data_exchange * exchange);
 
-/** \brief 2D data exchange routines
- * 
- * - double ** data => data[i][j] => is the j-th data point of the i-th subdomain
- * - i -> subdomains
- * - j -> data point index
+/**
+ * sends data asynchronously
+ *
+ * @param[in] exchange data_exchange that defines to which processes which data needs to be sent
+ * @param[in] data the data which is to be sent
  */
 void exchange_data_put(struct data_exchange exchange, double ** data);
+
+/**
+ * receives data (routine is blocks until all data is received)
+ *
+ * @param[in] exchange data_exchange that defines to which processes which data needs to be sent
+ * @param[out] data arrays into which the received data is to be written
+ */
 void exchange_data_get(struct data_exchange exchange, double ** data);
+
+/**
+ * receives data asynchronously \n
+ * a call to \ref exchange_data_sync is requierd, to ensure that all data is received
+ *
+ * @param[in] exchange data_exchange that defines to which processes which data needs to be sent
+ * @param[out] data arrays into which the received data is to be written
+ */
 void exchange_data_get_async(struct data_exchange exchange, double ** data);
 
-/** \brief 2D bundled data exchange routines
+/**
+ * sends data asynchronously
  *
- * - double *** data => data[i][j][k]
- * - i -> bundle index
- * - j -> subdomains
- * - k -> data point index
+ * @param[in] exchange data_exchange that defines to which processes which data needs to be sent
+ * @param[in] bundle_size size of the bundle
+ * @param[in] data the data which is to be sent
  */
 void exchange_data_bundle_put(struct data_exchange exchange, unsigned bundle_size, double *** data);
+
+/**
+ * receives data (routine is blocks until all data is received)
+ *
+ * @param[in] exchange data_exchange that defines to which processes which data needs to be sent
+ * @param[in] bundle_size size of the bundle
+ * @param[out] data arrays into which the received data is to be written
+ */
 void exchange_data_bundle_get(struct data_exchange exchange, unsigned bundle_size, double *** data);
+
+/**
+ * receives data asynchronously \n
+ * a call to \ref exchange_data_sync is requierd, to ensure that all data is received
+ *
+ * @param[in] exchange data_exchange that defines to which processes which data needs to be sent
+ * @param[in] bundle_size size of the bundle
+ * @param[out] data arrays into which the received data is to be written
+ */
 void exchange_data_bundle_get_async(struct data_exchange exchange, unsigned bundle_size, double *** data);
 
-/** \brief synchronisation of the data exchange
- * 
+/**
+ * blocks until all previous asynchronous receives initiated \ref exchange_data_get_async
+ * and \ref exchange_data_bundle_get_async are completed.
+ *
+ * @param[in] exchange data_exchange object
  */
 void exchange_data_sync(struct data_exchange exchange);
 
 
-/** \brief free memory used for the data exchange
- * 
+/**
+ * frees internally allocated memory used for the data exchange
  */
 void free_data_exchange(struct data_exchange * exchange);
 
-/** \brief initialisation of the data exchange
+/**
+ * initialises a data_exchange data structure \n
+ * this routine is supposed to be called by other routines like
+ * \ref init_direct_data_exchange that generate the actual exchange_data
  * 
  * @param[in] exchange          data and communication metadata to be exchanged
- * @param[in] comm              (MPI) communicator
+ * @param[in] comm              communicator in which the data exchange will take place
  * @param[in] local_domain_name identifier for the local domain (provided by the user | local model component)
  * @param[in] remote_domain_name identifier for the remote domain (provided by the user | remote model component)
  * @param[in] child_enddef_callback specifes the enddef routine that is called by \ref enddef_data_exchange
  * @param[in] child_free_callback specifies the free routine that is called by \ref free_data_exchange
- * @param[in] child_data
+ * @param[in] child_data currently unused
  */
 void init_data_exchange(struct data_exchange * exchange, struct communicator * comm,
                         char * local_domain_name, char * remote_domain_name,
