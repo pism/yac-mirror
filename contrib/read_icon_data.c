@@ -90,6 +90,15 @@ void read_icon_dimensions ( int fileId, char * fieldName,
 
   fieldInfo->varId   = varId;
 
+  /* set defaults */
+
+  fieldInfo->nbrLevels    = 1;
+  fieldInfo->nbrTimeSteps = 1;
+  fieldInfo->nbrHorPoints = 1;
+  fieldInfo->timeDim       = -1;
+  fieldInfo->levelDim      = -1i;
+  fieldInfo->horizontalDim = -1i;
+
   for ( i = 0; i < varNdims; i++ ) {
 
     start[i] = 0;
@@ -157,19 +166,24 @@ int read_icon_timestep_level ( int fileId, void * cell_data, struct fieldMetadat
 
   /* ... extract one level */
 
-  start[fieldInfo.levelDim] = level-1;
-  count[fieldInfo.levelDim] = 1;
+  if ( fieldInfo.levelDim > -1 ) {
+    start[fieldInfo.levelDim] = level-1;
+    count[fieldInfo.levelDim] = 1;
+  }
 
   /* ... extract one timestep */
 
-  count[fieldInfo.timeDim] = 1;
- 
+  if ( fieldInfo.timeDim > -1 ) {
+    start[fieldInfo.timeDim] = timeStep;
+    count[fieldInfo.timeDim] = 1;
+  }
+
   /* ... extract one horizontal data set */
 
-  start[fieldInfo.horizontalDim] = 0 ;
-  count[fieldInfo.horizontalDim] = fieldInfo.nbrHorPoints ;
-
-  start[fieldInfo.timeDim] = timeStep;
+  if ( fieldInfo.horizontalDim > -1 ) {
+    start[fieldInfo.horizontalDim] = 0 ;
+    count[fieldInfo.horizontalDim] = fieldInfo.nbrHorPoints ;
+  }
 
 #ifdef DEBUG
   printf ("depth start and count %i %i \n", (int) start[fieldInfo.levelDim],      (int) count[fieldInfo.levelDim]);
