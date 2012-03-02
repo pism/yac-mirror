@@ -60,9 +60,16 @@ void read_icon_grid(struct grid * icon_grid, char * filename) {
 
    get_icon_centers ( ncid, &center_type, &center_lon, &center_lat, &cell_idx, &nbr_cells);
 
+   free(center_lon);
+   free(center_lat);
+   free(cell_idx);
+   free(nbr_cells);
+
    /* Get vertex longitudes and latitudes of cells */
 
    get_icon_vertices ( ncid, &vertex_type, &vertex_lon, &vertex_lat, &vertex_idx, &nbr_vertices );
+
+   free(vertex_idx);
 
    /* Get relations between vertices and cells */
   
@@ -94,12 +101,17 @@ void read_icon_grid(struct grid * icon_grid, char * filename) {
       cell_vertex_dependencies[3*i+2] = vertex_of_cell[i+2*dimlen[1]] - 1;
    }
 
+   free(dimlen);
+   free(vertex_of_cell);
+
    struct dep_list cell_to_vertex;
 
    set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                     cell_vertex_dependencies);
 
    init_unstruct_grid(icon_grid, vertex_lon, vertex_lat, *nbr_vertices, cell_to_vertex);
+
+   free(nbr_vertices);
 }
 
 static void open_icon_file (int *ncid, const char *filename) {
@@ -224,13 +236,13 @@ static void get_icon_centers (int ncid,
 
   case NC_FLOAT:
 
-    center_lon = malloc ( length * sizeof ( float ) );
-    center_lat = malloc ( length * sizeof ( float ) );
+    *center_lon = malloc ( length * sizeof ( float ) );
+    *center_lat = malloc ( length * sizeof ( float ) );
 
-    status = nc_get_vara (ncid, glon_id, start, count, center_lon);
+    status = nc_get_vara (ncid, glon_id, start, count, *center_lon);
     if (status != NC_NOERR) handle_error(status);
 
-    status = nc_get_vara (ncid, glat_id, start, count, center_lat);
+    status = nc_get_vara (ncid, glat_id, start, count, *center_lat);
     if (status != NC_NOERR) handle_error(status);
 
     for ( i = 0; i < length; i++ ) {
@@ -242,18 +254,18 @@ static void get_icon_centers (int ncid,
 
   case NC_DOUBLE:
 
-    center_lon = malloc ( length * sizeof ( double ) );
-    center_lat = malloc ( length * sizeof ( double ) );
+    *center_lon = malloc ( length * sizeof ( double ) );
+    *center_lat = malloc ( length * sizeof ( double ) );
 
-    status = nc_get_vara (ncid, glon_id, start, count, center_lon);
+    status = nc_get_vara (ncid, glon_id, start, count, *center_lon);
     if (status != NC_NOERR) handle_error(status);
 
-    status = nc_get_vara (ncid, glat_id, start, count, center_lat);
+    status = nc_get_vara (ncid, glat_id, start, count, *center_lat);
     if (status != NC_NOERR) handle_error(status);
 
     for ( i = 0; i < length; i++ ) {
-      ((double*)center_lon)[i] = ((double*)center_lon)[i] * 180.0 / M_PI;
-      ((double*)center_lat)[i] = ((double*)center_lat)[i] * 180.0 / M_PI;
+      ((double*)*center_lon)[i] = ((double*)*center_lon)[i] * 180.0 / M_PI;
+      ((double*)*center_lat)[i] = ((double*)*center_lat)[i] * 180.0 / M_PI;
     }
 
     break;
