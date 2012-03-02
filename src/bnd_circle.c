@@ -142,7 +142,7 @@ void get_cell_bounding_circle(struct grid_cell cell,
 
    double max_angle;
 
-   max_angle;
+   max_angle = 0;
 
    // compute the angle required for the bounding circle
    for (i = 0; i < cell.num_corners-1; ++i) {
