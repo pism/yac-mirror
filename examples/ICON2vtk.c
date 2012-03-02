@@ -3,7 +3,9 @@
 #include <malloc.h>
 #include <math.h>
 #include <string.h>
-
+#ifndef ANSI_C
+#include <getopt.h>    /* for getopt_long; standard getopt is in unistd.h */
+#endif
 #include "grid.h"
 #include "read_icon_grid.h"
 #include "read_icon_data.h"
@@ -36,16 +38,21 @@ static void get_grid_cell_data         ( struct grid grid, unsigned * cell_data 
 
 static void get_grid_xyz_coordinates   ( struct grid grid, double * vertices );
 
+static void print_help();
+
 /* ---------------------------------------------------------------- */
 
-int main() {
+struct grid icon_grid;
+int err = -1;
+
+int main( int argc, char **argv ) {
 
   struct userInput userInput;
-  char fieldstring[128];
   char *fieldname;
 
-  struct grid icon_grid;
-  int err = -1;
+#ifdef ANSI_C
+
+  char fieldList[128];
 
   printf ("Enter ICON grid file: ");
   if ( scanf("%s",userInput.gridFileName) != 1 ) printf("failed to read name of grid file.\n");
@@ -67,12 +74,12 @@ int main() {
     if ( scanf ("%d", &userInput.endIdx) != 1 ) printf("failed to read end index.\n");
 
     printf ("Enter field names separated by ',' : ");
-    if ( scanf ("%s",  fieldstring) != 1 ) printf("failed to read field name.\n");
+    if ( scanf ("%s",  fieldList) != 1 ) printf("failed to read field name.\n");
 
     printf ("Enter level: ");
     if ( scanf ("%d", &userInput.level) != 1 ) printf("failed to read level. \n");
 
-    fieldname = strtok (fieldstring,",");
+    fieldname = strtok (fieldList,",");
   
     userInput.fieldName = (char**) malloc( 32 * sizeof(char*));
 
@@ -86,9 +93,118 @@ int main() {
     }
     write_vtk_field (icon_grid, userInput);
   }
-  err = 0;
 
-  return err;
+#else
+
+  int c;
+  int digit_optind = 0;
+  int aopt = 0, bopt = 0;
+  char *copt = 0, *dopt = 0;
+
+  /* values set by input argument */
+
+  char * gridFile;
+  char * baseName;
+  char * fieldList;
+  int startIdx;
+  int endIdx;
+  int level;
+  int verbose = 0;
+  int restart = 0;
+
+  /* based on http://en.wikipedia.org/wiki/Getopt */
+
+  static struct option long_options[] = {
+    {"gridfile", 1, 0, 'g'},  // required argument
+    {"basename", 1, 0, 'b'},  // optional argument
+    {"restart",  1, 0, 'r'},  // optional argument
+    {"start",    1, 0, 's'},  // optional argument
+    {"end",      1, 0, 'e'},  // optional argument
+    {"field",    1, 0, 'f'},  // optional argument
+    {"level",    1, 0, 'l'},  // optional argument
+    {"verbose",  0, 0, 'v'},  // no argument
+    {"help",     0, 0, 'h'},  // no argument
+    {NULL, 0, NULL, 0}
+  };
+  int option_index = 0;
+  while ((c = getopt_long(argc, argv, "g:b:r:s:e:f:l:vh",
+			  long_options, &option_index)) != -1) {
+    int this_option_optind = optind ? optind : 1;
+    switch (c) {
+    case 'g':
+      strcpy(userInput.gridFileName,optarg);
+      printf("input grid file:      %s\n",userInput.gridFileName);
+      break;
+    case 'b':
+      strcpy(userInput.dataFileName,optarg);
+      printf("input data file base: %s\n",userInput.dataFileName);
+      break;
+    case 'r':
+      strcpy(userInput.dataFileName,optarg);
+      printf("input data file:      %s\n",userInput.dataFileName);
+      restart = 1;
+      break;
+    case 's':
+      sscanf(optarg,"%d",&userInput.startIdx);
+      printf("start index:          %i\n",userInput.startIdx);
+      break;
+    case 'e':
+      sscanf(optarg,"%d",&userInput.endIdx);
+      printf("end index:            %i\n",userInput.endIdx);
+      break;
+    case 'f':
+      fieldList = optarg;
+      printf("input field list:     %s\n",fieldList);
+      break;
+    case 'l':
+      sscanf(optarg,"%d",&userInput.level);
+      printf("selected level:       %i\n",userInput.level);
+      break;
+    case 'h':
+      print_help();
+      break;
+    case 'v':
+      printf ("option v with value '%s'\n", optarg);
+      verbose = 1;
+      break;
+    case '?':
+      break;
+    default:
+      printf ("?? getopt returned character code 0%o ??\n", c);
+    }
+  }
+  if (optind < argc) {
+    printf ("non-option ARGV-elements: ");
+    while (optind < argc)
+      printf ("%s ", argv[optind++]);
+    printf ("\n");
+  }
+
+  read_icon_grid( &icon_grid, userInput.gridFileName );
+
+  if ( restart == 1 ) {
+    write_vtk_restart (icon_grid, userInput);
+  }
+  else {
+
+    fieldname = strtok (fieldList,",");
+  
+    userInput.fieldName = (char**) malloc( 32 * sizeof(char*));
+
+    userInput.numFields = 0;
+
+    while (fieldname != NULL) {
+      userInput.fieldName[userInput.numFields] = (char*) malloc( 32 * sizeof(char));
+      strcpy(userInput.fieldName[userInput.numFields],fieldname);
+      fieldname = strtok (NULL, " ,");
+      userInput.numFields++; 
+    }
+    write_vtk_field (icon_grid, userInput);
+  }
+
+#endif
+
+  exit (0);
 }
 
 /* ---------------------------------------------------------------- */
@@ -428,4 +544,19 @@ static void get_grid_cell_data(struct grid grid, unsigned * cell_data) {
       for (j = 0; j < num_cell_corners; ++j)
          cell_data[k++] = curr_cell_corners[j];
    }
+}
+
+void print_help () {
+  printf ("List of available options: \n \n");
+  printf (" --gridfile -g   : input file containing the ICON grid \n \n");
+  printf ("Optional arguments:\n \n");
+  printf (" --help     -h  : print this list \n");
+  printf (" --verbose] -v  : run program in verbose mode \n \n");
+  printf (" --basename -b  : optional, basename of filename format <basename>_????.nc \n");
+  printf (" --restart  -r  : optional, name of the ICON coupling restart file         \n \n");
+  printf ("Required arguments if basename is set: \n \n");
+  printf (" --start    -s  : optional, start index of list of 'basename' files        \n");
+  printf (" --end      -e  : optional, end   index of list of 'basename' files        \n");
+  printf (" --field    -f  : comma separated list of fields contained in the NetCDF file to convert \n");
+  printf (" --level    -l  : level/layer to be extracted for conversion \n");
 }
