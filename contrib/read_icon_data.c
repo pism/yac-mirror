@@ -1,4 +1,4 @@
-
+#define DEBUG
 #include <stdio.h>
 #include <netcdf.h>
 
@@ -68,7 +68,10 @@ void read_icon_dimensions ( int fileId, char * fieldName,
   if (status != NC_NOERR) handle_error(status);
 
   status = nc_inq_dimid ( fileId, "depth", &depthId );
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) {
+     status = nc_inq_dimid ( fileId, "lev", &depthId );
+     if (status != NC_NOERR) handle_error(status);
+  }
 
   status = nc_inq_dimid ( fileId, "cell", &cellId );
   if (status != NC_NOERR) handle_error(status);
@@ -96,8 +99,8 @@ void read_icon_dimensions ( int fileId, char * fieldName,
   fieldInfo->nbrTimeSteps = 1;
   fieldInfo->nbrHorPoints = 1;
   fieldInfo->timeDim       = -1;
-  fieldInfo->levelDim      = -1i;
-  fieldInfo->horizontalDim = -1i;
+  fieldInfo->levelDim      = -1;
+  fieldInfo->horizontalDim = -1;
 
   for ( i = 0; i < varNdims; i++ ) {
 
@@ -169,6 +172,10 @@ int read_icon_timestep_level ( int fileId, void * cell_data, struct fieldMetadat
   if ( fieldInfo.levelDim > -1 ) {
     start[fieldInfo.levelDim] = level-1;
     count[fieldInfo.levelDim] = 1;
+    if ( level > fieldInfo.nbrLevels ) {
+      printf ("A maximum of %i levels/layers is available for the selected field! \n",fieldInfo.nbrLevels);
+      exit(EXIT_FAILURE);
+    }
   }
 
   /* ... extract one timestep */

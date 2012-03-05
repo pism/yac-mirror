@@ -112,8 +112,6 @@ int main( int argc, char **argv ) {
   char * gridFile;
   char * baseName;
   char * fieldList;
-  int startIdx;
-  int endIdx;
   int restart  = 0;
 
   /* based on http://en.wikipedia.org/wiki/Getopt */
@@ -138,8 +136,10 @@ int main( int argc, char **argv ) {
     exit (0);
   };
 
-  userInput.level = 1;
+  userInput.level    = 1;
   userInput.timestepIncrement = 1;
+  userInput.startIdx = 0;
+  userInput.endIdx   = 0;
 
   while ((c = getopt_long(argc, argv, "g:b:r:s:e:f:l:t:vh",
 			  long_options, &option_index)) != -1) {
@@ -197,6 +197,8 @@ int main( int argc, char **argv ) {
       printf ("%s ", argv[optind++]);
     printf ("\n");
   }
+
+  if ( userInput.endIdx == 0 ) userInput.endIdx = userInput.startIdx;
 
   read_icon_grid( &icon_grid, userInput.gridFileName );
 
@@ -616,10 +618,10 @@ void print_help () {
 
   boldOn(); printf ("Required arguments if basename is set: \n \n");
   printf (" -s, --start\n");  Off();
-  printf (" \t optional, start index of list of 'basename' files \n");
+  printf (" \t start index of list of 'basename' files \n");
   boldOn(); printf (" -e, --end \n");  Off();
-  printf ("\t optional, end   index of list of 'basename' files \n");
+  printf (" \t end   index of list of 'basename' files, default value is the start index. \n");
   boldOn(); printf (" -f, --field \n");  Off();
-  printf ("\t comma separated list of fields contained in the NetCDF file to convert \n \n");
+  printf (" \t comma separated list of fields contained in the NetCDF file to be converted \n \n");
 }
 
