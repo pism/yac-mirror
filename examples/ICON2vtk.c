@@ -25,6 +25,8 @@ struct userInput {
   int  endIdx;
 };
 
+int verbose = 0;
+
 static void open_vtk_output_file       ( char * filename, FILE **fileId );
 
 static void init_vtk_output_file       ( struct grid grid, FILE * fileId );
@@ -112,7 +114,6 @@ int main( int argc, char **argv ) {
   char * fieldList;
   int startIdx;
   int endIdx;
-  int verbose  = 0;
   int restart  = 0;
 
   /* based on http://en.wikipedia.org/wiki/Getopt */
@@ -181,7 +182,6 @@ int main( int argc, char **argv ) {
       print_help();
       break;
     case 'v':
-      printf ("option v with value '%s'\n", optarg);
       verbose = 1;
       break;
     case '?':
@@ -472,9 +472,8 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
 
       sprintf(outputFile, outputFile_template, processedSteps);
 
-#ifdef DEBUG
-      printf ("Write file %s \n", outputFile );
-#endif
+      if ( verbose ) printf ("Write relative time step %i to file %s \n", timeStep, outputFile );
+
       open_vtk_output_file( outputFile, &vtkFile );
       init_vtk_output_file( grid, vtkFile );
 
@@ -501,9 +500,9 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
 	  exit(EXIT_FAILURE);
 	}
       }
-#ifdef DEBUG
-      printf ("Going to close %s \n", outputFile );
-#endif
+
+      if ( verbose) printf ("Closing %s \n", outputFile );
+
       close_vtk_output_file(vtkFile);
 
     } // timestep loop
@@ -570,19 +569,57 @@ static void get_grid_cell_data(struct grid grid, unsigned * cell_data) {
    }
 }
 
-void print_help () {
-  printf ("List of available options: \n \n");
-  printf (" --gridfile -g   : input file containing the ICON grid \n \n");
-  printf ("Optional arguments:\n \n");
-  printf (" --help     -h  : print this list \n");
-  printf (" --verbose] -v  : run program in verbose mode \n \n");
-  printf (" --level    -l  : level/layer to be extracted for conversion, default 1\n");
-  printf (" --timeincr -t  : increment of timestep to be converted, default 1\n");
-  printf ("Semi-Optional arguments, one of the two below is required:\n \n");
-  printf (" --basename -b  : optional, basename of filename format <basename>_????.nc \n");
-  printf (" --restart  -r  : optional, name of the ICON coupling restart file         \n \n");
-  printf ("Required arguments if basename is set: \n \n");
-  printf (" --start    -s  : optional, start index of list of 'basename' files        \n");
-  printf (" --end      -e  : optional, end   index of list of 'basename' files        \n");
-  printf (" --field    -f  : comma separated list of fields contained in the NetCDF file to convert \n");
+/* http://ascii-table.com/ansi-escape-sequences.php */
+
+static void boldOn() {
+  char ESC=27;
+  printf("%c[1m",ESC);  /* turn on bold */
 }
+
+static void lineOn() {
+  char ESC=27;
+  printf("%c[4m",ESC);  /* turn on underline */
+}
+
+static void Off() {
+  char ESC=27;
+  printf("%c[0m",ESC);  /* reset all */
+}
+
+
+void print_help () {
+
+  lineOn();
+  boldOn(); printf ("\n\n\t\t List of available options \n\n"); Off();
+
+  boldOn(); printf ("Required arguments: \n \n");
+  printf (" -g, --gridfile\n"); Off();
+  printf (" \t input file containing the ICON grid \n \n");
+
+  boldOn();
+  printf ("Optional arguments:\n \n");
+  printf (" -h, --help \n"); Off();
+
+  printf (" \t print this list \n");
+  boldOn(); printf (" -v, --verbose \n");  Off();
+  printf (" \t run program in verbose mode \n \n");
+  boldOn(); printf (" -l, --level \n"); Off();
+  printf (" \t level/layer to be extracted for conversion, default 1\n");
+  boldOn();printf (" -t, --timeincr \n"); Off();
+  printf (" \t increment of timestep to be converted, default 1\n \n");
+
+  boldOn(); printf ("Semi-Optional arguments, one of the two below is required:\n \n");
+  printf (" -b, --basename \n");  Off();
+  printf (" \t optional, basename of filename format <basename>_????.nc \n");
+  boldOn(); printf (" -r, --restart \n");  Off();
+  printf (" \t optional, name of the ICON coupling restart file         \n \n");
+
+  boldOn(); printf ("Required arguments if basename is set: \n \n");
+  printf (" -s, --start\n");  Off();
+  printf (" \t optional, start index of list of 'basename' files \n");
+  boldOn(); printf (" -e, --end \n");  Off();
+  printf ("\t optional, end   index of list of 'basename' files \n");
+  boldOn(); printf (" -f, --field \n");  Off();
+  printf ("\t comma separated list of fields contained in the NetCDF file to convert \n \n");
+}
+
