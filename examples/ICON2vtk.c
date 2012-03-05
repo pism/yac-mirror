@@ -112,10 +112,8 @@ int main( int argc, char **argv ) {
   char * fieldList;
   int startIdx;
   int endIdx;
-  int level    = 1;
   int verbose  = 0;
   int restart  = 0;
-  int timestepIncrement = 1;
 
   /* based on http://en.wikipedia.org/wiki/Getopt */
 
@@ -138,6 +136,9 @@ int main( int argc, char **argv ) {
     print_help();
     exit (0);
   };
+
+  userInput.level = 1;
+  userInput.timestepIncrement = 1;
 
   while ((c = getopt_long(argc, argv, "g:b:r:s:e:f:l:t:vh",
 			  long_options, &option_index)) != -1) {
