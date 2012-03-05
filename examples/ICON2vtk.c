@@ -127,6 +127,12 @@ int main( int argc, char **argv ) {
     {NULL, 0, NULL, 0}
   };
   int option_index = 0;
+
+  if ( argc == 1 ) {
+    print_help();
+    exit (0);
+  };
+
   while ((c = getopt_long(argc, argv, "g:b:r:s:e:f:l:vh",
 			  long_options, &option_index)) != -1) {
     int this_option_optind = optind ? optind : 1;
@@ -170,6 +176,7 @@ int main( int argc, char **argv ) {
     case '?':
       break;
     default:
+      print_help();
       printf ("?? getopt returned character code 0%o ??\n", c);
     }
   }
