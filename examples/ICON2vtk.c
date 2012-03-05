@@ -20,6 +20,7 @@ struct userInput {
   char **fieldName;
   int  numFields;
   int  level;
+  int  timestepIncrement;
   int  startIdx;
   int  endIdx;
 };
@@ -79,6 +80,9 @@ int main( int argc, char **argv ) {
     printf ("Enter level: ");
     if ( scanf ("%d", &userInput.level) != 1 ) printf("failed to read level. \n");
 
+    printf ("Enter time step increment: ");
+    if ( scanf ("%d", &userInput.timestepIncrement) != 1 ) printf("failed to read time increment. \n");
+
     fieldname = strtok (fieldList,",");
   
     userInput.fieldName = (char**) malloc( 32 * sizeof(char*));
@@ -108,9 +112,10 @@ int main( int argc, char **argv ) {
   char * fieldList;
   int startIdx;
   int endIdx;
-  int level;
-  int verbose = 0;
-  int restart = 0;
+  int level    = 1;
+  int verbose  = 0;
+  int restart  = 0;
+  int timestepIncrement = 1;
 
   /* based on http://en.wikipedia.org/wiki/Getopt */
 
@@ -122,6 +127,7 @@ int main( int argc, char **argv ) {
     {"end",      1, 0, 'e'},  // optional argument
     {"field",    1, 0, 'f'},  // optional argument
     {"level",    1, 0, 'l'},  // optional argument
+    {"timeincr", 1, 0, 't'},  // optional argument
     {"verbose",  0, 0, 'v'},  // no argument
     {"help",     0, 0, 'h'},  // no argument
     {NULL, 0, NULL, 0}
@@ -133,7 +139,7 @@ int main( int argc, char **argv ) {
     exit (0);
   };
 
-  while ((c = getopt_long(argc, argv, "g:b:r:s:e:f:l:vh",
+  while ((c = getopt_long(argc, argv, "g:b:r:s:e:f:l:t:vh",
 			  long_options, &option_index)) != -1) {
     int this_option_optind = optind ? optind : 1;
     switch (c) {
@@ -165,6 +171,10 @@ int main( int argc, char **argv ) {
     case 'l':
       sscanf(optarg,"%d",&userInput.level);
       printf("selected level:       %i\n",userInput.level);
+      break;
+    case 't':
+      sscanf(optarg,"%d",&userInput.timestepIncrement);
+      printf("time step increment:  %i\n",userInput.timestepIncrement);
       break;
     case 'h':
       print_help();
@@ -376,7 +386,6 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
   int fieldNumber;
   int fileNumber;
   int timeStep;
-  int processedSteps;
 
   struct fieldMetadata * fieldInfo;
   struct fieldMetadata fieldMeta;
@@ -421,7 +430,8 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
   strcpy(inputFile_template, input_basename);
   strcat(inputFile_template, "_%04d.nc");
 
-  processedSteps = 0;
+  int processedSteps = 0;
+  int timeStart      = 0;
 
   /* Loop over ICON input files */
  
@@ -455,9 +465,11 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
 
     get_memory ( &field_data, fieldMeta );
 
-    for ( timeStep = 0; timeStep < fieldInfo[0].nbrTimeSteps; timeStep++ ) {
+    for ( timeStep = timeStart; timeStep < fieldInfo[0].nbrTimeSteps; timeStep +=userInput.timestepIncrement ) {
 
-      sprintf(outputFile, outputFile_template, timeStep+processedSteps);
+      ++processedSteps;
+
+      sprintf(outputFile, outputFile_template, processedSteps);
 
 #ifdef DEBUG
       printf ("Write file %s \n", outputFile );
@@ -492,10 +504,14 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
       printf ("Going to close %s \n", outputFile );
 #endif
       close_vtk_output_file(vtkFile);
-    }
-    close_icon_output ( iconFile );
 
-    processedSteps = processedSteps +  fieldInfo[0].nbrTimeSteps;
+    } // timestep loop
+
+    /* add offset according to requested increment */
+
+    timeStart = ( ( timeStep - fieldInfo[0].nbrTimeSteps ) % userInput.timestepIncrement );
+
+    close_icon_output ( iconFile );
 
     free_memory ( field_data );
   }
@@ -559,11 +575,13 @@ void print_help () {
   printf ("Optional arguments:\n \n");
   printf (" --help     -h  : print this list \n");
   printf (" --verbose] -v  : run program in verbose mode \n \n");
+  printf (" --level    -l  : level/layer to be extracted for conversion, default 1\n");
+  printf (" --timeincr -t  : increment of timestep to be converted, default 1\n");
+  printf ("Semi-Optional arguments, one of the two below is required:\n \n");
   printf (" --basename -b  : optional, basename of filename format <basename>_????.nc \n");
   printf (" --restart  -r  : optional, name of the ICON coupling restart file         \n \n");
   printf ("Required arguments if basename is set: \n \n");
   printf (" --start    -s  : optional, start index of list of 'basename' files        \n");
   printf (" --end      -e  : optional, end   index of list of 'basename' files        \n");
   printf (" --field    -f  : comma separated list of fields contained in the NetCDF file to convert \n");
-  printf (" --level    -l  : level/layer to be extracted for conversion \n");
 }
