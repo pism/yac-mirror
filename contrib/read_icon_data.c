@@ -1,4 +1,3 @@
-#define DEBUG
 #include <stdio.h>
 #include <netcdf.h>
 
