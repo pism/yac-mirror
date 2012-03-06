@@ -37,11 +37,11 @@ struct fieldMetadata {
   int timeDim;          //!< dimension index from NetCDF containing the time 
   int levelDim;         //!< dimension index from NetCDF containing the vertical 
   int horizontalDim;    //!< dimension index from NetCDF containing the horizontal
+  size_t *start, *count;  //!< arrays holding start and end indices for the array subsections that are to be extracted from the full NetCDF array
 };
 
 int status;             //!< status which is returned by NetCDF function calls 
 
-size_t *start, *count;  //!< arrays holding start and end indices for the array subsections that are to be extracted from the full NetCDF array
 
 /**
  * To open a NetCDF file

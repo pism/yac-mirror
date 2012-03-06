@@ -75,8 +75,8 @@ void read_icon_dimensions ( int fileId, char * fieldName,
   status = nc_inq_dimid ( fileId, "cell", &cellId );
   if (status != NC_NOERR) handle_error(status);
 
-  start = ( size_t * ) malloc ( varNdims * sizeof (size_t) );
-  count = ( size_t * ) malloc ( varNdims * sizeof (size_t) );
+  fieldInfo->start = ( size_t * ) malloc ( varNdims * sizeof (size_t) );
+  fieldInfo->count = ( size_t * ) malloc ( varNdims * sizeof (size_t) );
 
   switch(varType) {
   case NC_FLOAT:
@@ -103,34 +103,36 @@ void read_icon_dimensions ( int fileId, char * fieldName,
 
   for ( i = 0; i < varNdims; i++ ) {
 
-    start[i] = 0;
+    fieldInfo->start[i] = 0;
 
-    status = nc_inq_dimlen( fileId, varDimids[i], &count[i]);
+    status = nc_inq_dimlen( fileId, varDimids[i], &fieldInfo->count[i]);
     if (status != NC_NOERR) handle_error(status);
 
   }
 
   for ( i = 0; i < varNdims; i++ ) {
     if ( varDimids[i] == timeId  ) {
-      fieldInfo->nbrTimeSteps = count[i];
+      fieldInfo->nbrTimeSteps = fieldInfo->count[i];
       fieldInfo->timeDim = i;
+#ifdef DEBUG
+      printf ("number of time steps in file %i \n",  fieldInfo->nbrTimeSteps);
+#endif
     }
     if ( varDimids[i] == depthId ) {
-      fieldInfo->nbrLevels    = count[i];
+      fieldInfo->nbrLevels    = fieldInfo->count[i];
       fieldInfo->levelDim = i;
+#ifdef DEBUG
+      printf ("number of levels for field   %i \n",  fieldInfo->nbrLevels);
+#endif
     }
     if ( varDimids[i] == cellId  ) {
-      fieldInfo->nbrHorPoints = count[i];
+      fieldInfo->nbrHorPoints = fieldInfo->count[i];
       fieldInfo->horizontalDim = i;
+#ifdef DEBUG
+      printf ("number of horizontal data    %i \n",  fieldInfo->nbrHorPoints);
+#endif
     }
   }
-
-#ifdef DEBUG
-  printf ("number of time steps in file %i \n",  fieldInfo->nbrTimeSteps);
-  printf ("number of levels for field   %i \n",  fieldInfo->nbrLevels);
-  printf ("number of horizontal data    %i \n",  fieldInfo->nbrHorPoints);
-#endif
-
 }
 
 /* ------------------------------------------------ */
@@ -169,8 +171,11 @@ int read_icon_timestep_level ( int fileId, void * cell_data, struct fieldMetadat
   /* ... extract one level */
 
   if ( fieldInfo.levelDim > -1 ) {
-    start[fieldInfo.levelDim] = level-1;
-    count[fieldInfo.levelDim] = 1;
+    fieldInfo.start[fieldInfo.levelDim] = level-1;
+    fieldInfo.count[fieldInfo.levelDim] = 1;
+#ifdef DEBUG
+    printf ("depth start and count %i %i \n", (int) fieldInfo.start[fieldInfo.levelDim], (int) fieldInfo.count[fieldInfo.levelDim]);
+#endif
     if ( level > fieldInfo.nbrLevels ) {
       printf ("A maximum of %i levels/layers is available for the selected field! \n",fieldInfo.nbrLevels);
       exit(EXIT_FAILURE);
@@ -180,27 +185,28 @@ int read_icon_timestep_level ( int fileId, void * cell_data, struct fieldMetadat
   /* ... extract one timestep */
 
   if ( fieldInfo.timeDim > -1 ) {
-    start[fieldInfo.timeDim] = timeStep;
-    count[fieldInfo.timeDim] = 1;
+    fieldInfo.start[fieldInfo.timeDim] = timeStep;
+    fieldInfo.count[fieldInfo.timeDim] = 1;
+#ifdef DEBUG
+    printf ("time  start and count %i %i \n", (int) fieldInfo.start[fieldInfo.timeDim], (int) fieldInfo.count[fieldInfo.timeDim]);
+#endif
   }
 
   /* ... extract one horizontal data set */
 
   if ( fieldInfo.horizontalDim > -1 ) {
-    start[fieldInfo.horizontalDim] = 0 ;
-    count[fieldInfo.horizontalDim] = fieldInfo.nbrHorPoints ;
-  }
-
+    fieldInfo.start[fieldInfo.horizontalDim] = 0 ;
+    fieldInfo.count[fieldInfo.horizontalDim] = fieldInfo.nbrHorPoints ;
 #ifdef DEBUG
-  printf ("depth start and count %i %i \n", (int) start[fieldInfo.levelDim],      (int) count[fieldInfo.levelDim]);
-  printf ("cell  start and count %i %i \n", (int) start[fieldInfo.horizontalDim], (int) count[fieldInfo.horizontalDim]);
-  printf ("time  start and count %i %i \n", (int) start[fieldInfo.timeDim],       (int) count[fieldInfo.timeDim]);
+    printf ("cell  start and count %i %i \n", (int) fieldInfo.start[fieldInfo.horizontalDim], (int) fieldInfo.count[fieldInfo.horizontalDim]);
+#endif
+  }
+#ifdef DEBUG
   printf (" -------------------- \n ");
 #endif
-
   /* ... get data from netcdf file */
 
-  status = nc_get_vara ( fileId, fieldInfo.varId, start, count, cell_data);
+  status = nc_get_vara ( fileId, fieldInfo.varId, fieldInfo.start, fieldInfo.count, cell_data);
   if (status != NC_NOERR) handle_error(status);
 
 }
