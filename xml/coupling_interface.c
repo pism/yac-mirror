@@ -1,3 +1,4 @@
+#include <libxml2/libxml/parser.h>
 #include "coupling_interface.h"
 
 struct component {
