@@ -1,26 +1,21 @@
 #include <libxml2/libxml/parser.h>
 #include "coupling_interface.h"
+#include "config_xml.h";
 
-struct component {
-	int local_id;
-	char * local_name;
-	char * model;
-	enum simulated simulated;
-};
+typedef unsigned int boolean;
+#define false 0
+#define true 1
 
-enum simulated {
-	OCEAN = 0,
-	ATMOSPHERE = 1,
-	LAND = 2,
-};
+boolean initialized;
 
-struct minimal_period {
-	char * unit;
-	int value;
-};
+unsigned long numberOfCouples() {
+   initialize();
+   return xmlChildElementCount(coupling);
+}
 
-struct transient_couple {
-	int from;
-	int to;
-	// TODO maybe pointers to components?
-};
+void initialize() {
+   if (!initialized) {
+      init(NULL); // TODO filename
+      initialized = true;
+   }
+}

@@ -47,6 +47,7 @@
     <xs:element name="physical_unit" type="physical_unit_type" 
     	minOccurs="1" maxOccurs="1" />
     <xs:element name="numerics" minOccurs="1" maxOccurs="1">
+    <!-- do we need that? -->
       <xs:complexType>
         <xs:attribute name="datatype" type="xs:string"/>
       </xs:complexType>
