@@ -62,6 +62,8 @@ libyac_a_SOURCES = 							\
 	interface.h							\
 	interpolation.c							\
 	interpolation.h							\
+	interpolation_plan.c						\
+	interpolation_plan.h						\
 	mask.c								\
 	mask.h								\
 	points.c							\

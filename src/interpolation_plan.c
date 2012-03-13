@@ -1,0 +1,151 @@
+#include <stdlib.h>
+#include <string.h>
+
+#include "interpolation_plan.h"
+
+void execute_interpolation_plan_element(struct interpolation_plan_element ** plan_stack,
+                                        double ** input_data, double * output_data) {
+
+   if (plan_stack[0] != NULL)
+      plan_stack[0]->do_interpolation(plan_stack, input_data, output_data);
+}
+
+void free_interpolation_plan_element(struct interpolation_plan_element * plan) {
+
+   if (plan == NULL)
+      return;
+
+   plan->free_interpolation_plan_element(plan);
+}
+
+//-------------------------------------------------------------------------
+// interpolation plan that assigning a fixed value a number of points/cells
+//-------------------------------------------------------------------------
+
+struct interpolation_plan_element_fixed {
+
+   unsigned num_points;
+   double fixed_value;
+};
+
+static void do_interpolation_fixed(struct interpolation_plan_element ** plan_stack,
+                                   double ** input_data, double * output_data) {
+
+   struct interpolation_plan_element_fixed * plan;
+
+   plan = plan_stack[0]->child_data;
+
+   unsigned i;
+
+   for (i = 0; i < plan->num_points; ++i)
+      output_data[i] = plan->fixed_value;
+
+   if (plan_stack[1] != NULL)
+      plan_stack[1]->do_interpolation(plan_stack+1, input_data, output_data+plan->num_points);
+}
+
+static void free_interpolation_plan_element_basic(struct interpolation_plan_element * plan) {
+
+   free(plan->child_data);
+}
+
+void init_interpolation_plan_element_fixed(struct interpolation_plan_element * plan, unsigned num_points,
+                                           double fixed_value) {
+
+   struct interpolation_plan_element_fixed * plan_fixed;
+
+   plan_fixed = malloc(1 * sizeof(*plan_fixed));
+
+   plan_fixed->num_points = num_points;
+   plan_fixed->fixed_value = fixed_value;
+
+   plan->child_data = plan_fixed;
+   plan->do_interpolation = do_interpolation_fixed;
+   plan->free_interpolation_plan_element = free_interpolation_plan_element_basic;
+}
+
+//----------------------------------------------------------------------------------
+// interpolation plan that generates the output values by the sum of some input data
+// points that are multiplied by a predefined value
+//----------------------------------------------------------------------------------
+
+struct interpolation_plan_element_wpointsum {
+
+   unsigned num_interpolated_points;
+   unsigned * src_indices;
+   unsigned * num_src_per_tgt;
+   double * weights;
+   unsigned num_remote_points;
+};
+
+static void do_interpolation_wpointsum(struct interpolation_plan_element ** plan_stack,
+                                       double ** input_data, double * output_data) {
+
+   unsigned i, j, k;
+
+   struct interpolation_plan_element_wpointsum * plan;
+
+   plan = plan_stack[0]->child_data;
+
+   for (i = 0, k = 0; i < plan->num_interpolated_points; ++i) {
+
+      double sum = 0;
+
+      for (j = 0; j < plan->num_src_per_tgt[i]; ++j, ++k)
+         sum += input_data[plan->src_indices[k*2+0]][plan->src_indices[k*2+1]] *
+            plan->weights[k];
+
+      output_data[i] = sum;
+   }
+
+   input_data[0] += plan->num_remote_points;
+   output_data += plan->num_interpolated_points;
+
+   if (plan_stack[1] != NULL)
+      plan_stack[1]->do_interpolation(plan_stack+1, input_data, output_data);
+
+   input_data[0] -= plan->num_remote_points;
+}
+
+static void free_interpolation_plan_element_wpointsum(struct interpolation_plan_element * plan) {
+
+   struct interpolation_plan_element_wpointsum * plan_wp;
+
+   plan_wp = plan->child_data;
+
+   free(plan_wp->src_indices);
+   free(plan_wp->num_src_per_tgt);
+   free(plan_wp->weights);
+
+   free(plan_wp);
+}
+
+void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element * plan,
+                                               unsigned num_interpolated_points,
+                                               unsigned * src_indices,
+                                               unsigned * num_src_per_tgt, double * weights,
+                                               unsigned num_remote_points) {
+
+   struct interpolation_plan_element_wpointsum * plan_wp;
+
+   plan_wp = malloc(1 * sizeof(*plan_wp));
+
+   unsigned i;
+   unsigned total_num_dependencies;
+
+   for (i = 0, total_num_dependencies = 0; i < num_interpolated_points; ++i)
+      total_num_dependencies += num_src_per_tgt[i];
+
+   plan_wp->num_interpolated_points = num_interpolated_points;
+   plan_wp->src_indices = malloc(2 * total_num_dependencies * sizeof(*(plan_wp->src_indices)));
+   memcpy(plan_wp->src_indices, src_indices, 2 * total_num_dependencies * sizeof(*(plan_wp->src_indices)));
+   plan_wp->num_src_per_tgt = malloc(num_interpolated_points * sizeof(*(plan_wp->num_src_per_tgt)));
+   memcpy(plan_wp->num_src_per_tgt, num_src_per_tgt, num_interpolated_points * sizeof(*(plan_wp->num_src_per_tgt)));
+   plan_wp->weights = malloc(total_num_dependencies * sizeof(*(plan_wp->weights)));
+   memcpy(plan_wp->weights, weights, total_num_dependencies * sizeof(*(plan_wp->weights)));
+   plan_wp->num_remote_points = num_remote_points;
+
+   plan->child_data = plan_wp;
+   plan->do_interpolation = do_interpolation_wpointsum;
+   plan->free_interpolation_plan_element = free_interpolation_plan_element_wpointsum;
+}

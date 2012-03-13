@@ -24,6 +24,7 @@ noinst_PROGRAMS =							\
 	test_grid.x							\
 	test_init_final.x						\
 	test_interpolation.x						\
+	test_interpolation_plan.x					\
 	test_mask.x							\
 	test_check_overlap.x						\
 	test_partial_weights.x						\
@@ -97,6 +98,8 @@ test_create_task_list_x_SOURCES = test_create_task_list.c
 
 test_read_icon_x_SOURCES = test_read_icon.c
 test_read_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
+
+test_interpolation_plan_x_SOURCES = test_interpolation_plan.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) -I$(srcdir)/../contrib
 
