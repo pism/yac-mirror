@@ -83,12 +83,14 @@ struct child_grid_data {
    unsigned (*get_num_grid_cells)(struct grid const);
    unsigned (*get_num_grid_corners)(struct grid const);
    unsigned (*get_num_cell_corners)(struct grid const, unsigned);
+   unsigned (*get_num_corner_cells)(struct grid , unsigned);
    unsigned (*get_num_grid_edges)(struct grid *);
    unsigned (*get_num_corner_edges)(struct grid *, unsigned);
    unsigned const * (*get_corner_edges)(struct grid *, unsigned);
    unsigned const * (*get_cell_edge_indices)(struct grid *, unsigned);
    enum edge_type (*get_edge_type)(struct grid const, unsigned);
    unsigned const * (*get_cell_corner_indices)(struct grid const, unsigned);
+   unsigned const * (*get_corner_cell_indices)(struct grid, unsigned);
    unsigned const * (*get_cell_x_coords) (struct grid const, unsigned);
    unsigned const * (*get_cell_y_coords) (struct grid const, unsigned);
    unsigned (*get_corner_x_coord) (struct grid const, unsigned);
@@ -192,6 +194,14 @@ unsigned get_num_grid_corners (struct grid const grid);
 unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index);
 
 /**
+ * gets the number of cells associated to a corner of a given %grid
+ * @param[in] grid
+ * @param[in] corner_index local id of the respective corner
+ * @return number of cells for the specified corner in %grid
+ */
+unsigned get_num_corner_cells (struct grid grid, unsigned corner_index);
+
+/**
  * gets the number of edges in the given %grid
  * @param[in] grid
  * @return number of edges in %grid
@@ -250,6 +260,16 @@ enum edge_type get_edge_type(struct grid const grid, unsigned edge_index);
  * @see get_num_cell_corners
  */
 unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_index);
+
+/**
+ * gets the cells associated with a corner for a given grid
+ * @param[in] grid
+ * @param[in] corner_index local id of the respective corner
+ * @return array that contains the local ids of all cells for the given cell
+ * @see get_num_corner_cells
+ */
+unsigned const * get_corner_cell_indices (struct grid grid, unsigned corner_index);
+
 
 /**
  * gets indices to access grid::cell_corners_x for all corners of a cell for a given %grid
