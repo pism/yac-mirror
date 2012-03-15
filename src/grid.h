@@ -37,14 +37,14 @@ enum status_type {
 struct grid {
 
    // general grid data
-   struct dep_list cell_to_neigh; //!< dependency list containing cell neighbourhood information (automatically generated once it is needed)
-   enum status_type status;       //!< contains status whether this is fully initialised grid or not
+   struct dep_list cell_to_neigh;           //!< dependency list containing cell neighbourhood information (automatically generated once it is needed)
+   enum status_type status;                 //!< contains status whether this is fully initialised grid or not
 
-   double * cell_corners_x,       //!< latitude data
-          * cell_corners_y;       //!< longitude data
+   double * cell_corners_x,                 //!< latitude data
+          * cell_corners_y;                 //!< longitude data
 
-   void * child_callback;         //!< pointer to object of type struct \ref child_grid_data containing pointers to %grid type specific implementations of grid routines
-   void * child_data;             //!< pointer to "child class" data
+   struct child_grid_data * child_callback; //!< pointer to object of type struct \ref child_grid_data containing pointers to %grid type specific implementations of grid routines
+   void * child_data;                       //!< pointer to "child class" data
 };
 
 enum edge_type {
