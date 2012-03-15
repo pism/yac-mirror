@@ -911,6 +911,140 @@ static void generate_cell_grid_unstruct(struct grid * grid, double * coordinates
    free_dep_list(&corner_to_cell);
 }
 
+static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
+                                      unsigned * cell_indices, enum edge_type * edge_type) {
+
+   struct unstruct_grid * unstruct_grid;
+
+   unstruct_grid = grid->child_data;
+
+   unsigned i, j, k;
+
+   unsigned const * adjacent_cells;
+   unsigned num_adjacent_cells;
+   unsigned const * adjacent_corners;
+   unsigned num_adjacent_corners;
+   unsigned * edge_to_cell;
+   unsigned * num_cell_per_edge;
+
+   // if the current corner has not enough adjacent cell to form the center
+   // of a new cell of the cell grid
+   if (unstruct_grid->vertex_to_cell.num_deps_per_element[corner_index] <= 2)
+      return 1 == 0;
+
+   // gets the corners that are directly connected to the given corner by
+   // an edge
+   num_adjacent_corners = get_num_corner_edges_unstruct(grid, corner_index);
+   adjacent_corners = get_corner_edges_unstruct(grid, corner_index);
+
+   num_cell_per_edge = calloc (num_adjacent_corners, sizeof (num_cell_per_edge[0]));
+   edge_to_cell = malloc (2 * num_adjacent_corners * sizeof (edge_to_cell[0]));
+
+   // gets all cells that have the given corner on their boundary definition
+   num_adjacent_cells = unstruct_grid->vertex_to_cell.num_deps_per_element[corner_index];
+   adjacent_cells = get_dependencies_of_element(*(struct const_dep_list*)&(unstruct_grid->vertex_to_cell), corner_index);
+      
+   // for all cell adjacent to the given corner
+   for (j = 0; j < num_adjacent_cells; ++j) {
+
+      unsigned const * curr_corners_of_cell;
+      unsigned num_curr_corners_of_cell;
+
+      // gets the corners of the current cell (adjacent_cells[j])
+      num_curr_corners_of_cell = unstruct_grid->cell_to_vertex.num_deps_per_element[adjacent_cells[j]];
+      curr_corners_of_cell = get_dependencies_of_element (
+         *(struct const_dep_list*)&(unstruct_grid->cell_to_vertex),
+         adjacent_cells[j]);
+
+      // for all corners of the current cell
+      // find the given corner in the boundary definition of the
+      // curren cell (adjacent_cells[j])
+      for (k = 0; k < num_curr_corners_of_cell; ++k)
+         if (curr_corners_of_cell[k] == corner_index) break;
+
+      unsigned curr_adjacent_corners[2];
+
+      // get the two associated edges
+      if (k == 0) {
+         curr_adjacent_corners[0] = curr_corners_of_cell[num_curr_corners_of_cell-1];
+         curr_adjacent_corners[1] = curr_corners_of_cell[k+1];
+      } else if (k == num_curr_corners_of_cell - 1){
+         curr_adjacent_corners[0] = curr_corners_of_cell[k-1];
+         curr_adjacent_corners[1] = curr_corners_of_cell[0];
+      } else {
+         curr_adjacent_corners[0] = curr_corners_of_cell[k-1];
+         curr_adjacent_corners[1] = curr_corners_of_cell[k+1];
+      }
+
+      // for all adjacent corners of the given corner
+      for (k = 0; k < num_adjacent_corners; ++k) {
+
+         if (adjacent_corners[k] == curr_adjacent_corners[0]) {
+
+            edge_to_cell[k + num_cell_per_edge[k] * num_adjacent_corners] =
+               adjacent_cells[j];
+            num_cell_per_edge[k]++;
+
+         } else if (adjacent_corners[k] == curr_adjacent_corners[1]) {
+
+            edge_to_cell[k + num_cell_per_edge[k] * num_adjacent_corners] =
+               adjacent_cells[j];
+            num_cell_per_edge[k]++;
+         }
+      }
+   } // (j = 0; j < num_curr_adjacent_cells; ++j)
+
+   // check whether we found two cells for each edge
+   for (j = 0; j < num_adjacent_corners; ++j)
+      if (num_cell_per_edge[j] != 2) break;
+
+   free(num_cell_per_edge);
+
+   // if the current corner is the center of a cell grid cell
+   if (j == num_adjacent_corners) {
+
+      unsigned curr_corner;
+      unsigned curr_cell;
+
+      curr_corner = adjacent_corners[0];
+      curr_cell = edge_to_cell[0];
+
+      cell_indices[0] = curr_cell;
+
+      // bring the corners into the correct order to form a cell
+      for (j = 1; j < num_adjacent_corners; ++ j) {
+
+         for (k = 0; k < num_adjacent_corners; ++k)
+            if ((edge_to_cell[k] == curr_cell) && (adjacent_corners[k] != curr_corner)) {
+
+               curr_corner = adjacent_corners[k];
+               curr_cell = edge_to_cell[k + num_adjacent_corners];
+               break;
+            }
+
+         if (k == num_adjacent_corners) {
+            for (; k < 2*num_adjacent_corners; ++k)
+               if ((edge_to_cell[k] == curr_cell) && (k != curr_corner +
+                                                      num_adjacent_corners)) {
+                     k -= num_adjacent_corners;
+                     curr_corner = adjacent_corners[k];
+                     curr_cell = edge_to_cell[k];
+                     break;
+                  }
+         }
+
+         cell_indices[j] = curr_cell;
+      }
+
+      for (j = 0; j < num_adjacent_corners; ++j)
+         edge_type[j] = GREAT_CIRCLE;
+   }
+
+   free(edge_to_cell);
+
+   return j == num_adjacent_corners;
+}
+
 static void copy_grid_unstruct(struct grid const source, struct grid * target) {
 
    struct unstruct_grid * tgt_unstruct_grid, * src_unstruct_grid;
@@ -1221,6 +1355,7 @@ static void set_child_callback(struct child_grid_data * child) {
    child->get_cell_y_coords           = get_cell_y_coords_unstruct;
    child->get_corner_x_coord          = get_corner_x_coord_unstruct;
    child->get_corner_y_coord          = get_corner_y_coord_unstruct;
+   child->get_aux_grid_cell           = get_aux_grid_cell_unstruct;
    child->get_cell_neigh_dep_list     = get_cell_neigh_dep_list_unstruct;
    child->get_boundary_corners        = get_boundary_corners_unstruct;
    child->generate_cell_grid          = generate_cell_grid_unstruct;

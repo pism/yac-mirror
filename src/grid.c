@@ -299,6 +299,18 @@ unsigned get_corner_y_coord (struct grid const grid, unsigned corner_index) {
       abort_message ( "ERROR: get_corner_y_coord: grid declaration is missing.", __FILE__, __LINE__ );
 }
 
+int get_aux_grid_cell(struct grid * grid, unsigned corner_index,
+                      unsigned * cell_indices, enum edge_type * edge_type) {
+
+   if (grid->status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (grid->child_callback->get_aux_grid_cell != NULL)
+      return grid->child_callback->get_aux_grid_cell(grid, corner_index, cell_indices, edge_type);
+   else
+      abort_message ( "ERROR: get_aux_grid_cell: grid declaration is missing.", __FILE__, __LINE__ );
+}
+
 struct const_dep_list get_cell_neigh_dep_list(struct grid * grid) {
 
    if (grid->status == UNDECLARED)

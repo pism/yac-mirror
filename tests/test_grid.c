@@ -157,6 +157,7 @@ void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
    unsigned ref_corner_cells[9][4] = {{0,-1,-1,-1},{0,1,-1,-1},{1,-1,-1,-1},
                                       {0,2,-1,-1},{0,1,2,3},{1,3,-1,-1},
                                       {2,-1,-1,-1},{2,3,-1,-1},{3,-1,-1,-1}};
+   unsigned ref_aux_grid_cell_indices[9][4] = {{},{},{}, {},{0,1,3,2},{}, {},{},{}};
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
@@ -286,6 +287,23 @@ void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
          if (corner_cells[j] != ref_corner_cells[i][j])
             PUT_ERR("error in get_corner_cell_indices\n");
    }
+
+   for (i = 0; i < 9; ++i) {
+
+      unsigned cell_indices[4];
+      enum edge_type edge_type[4];
+      int ret_val;
+
+      ret_val = get_aux_grid_cell(grid, i, cell_indices, edge_type);
+
+      if ((ret_val && (ref_num_corner_cells[i] != 4)) ||
+          (!ret_val && (ref_num_corner_cells[i] == 4))) {
+         PUT_ERR("error in get_aux_grid_cell\n");
+      } else if (ret_val) {
+         if (!test_corner_indices(ref_aux_grid_cell_indices[i], cell_indices, 4))
+            PUT_ERR("error in get_aux_grid_cell\n");
+      }
+   }
 }
 
 // this test assumes that the underlying grid data is based on a regular
@@ -326,6 +344,8 @@ void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
                                        {0,2},{0,1,2,3},{1,3},
                                        {2,4},{2,3,4,5},{3,5},
                                        {4},{4,5},{5}};
+   unsigned ref_aux_grid_cell_indices[12][4] = {{},{},{}, {},{0,1,3,2},{},
+                                                {},{2,3,5,4},{}, {},{},{}};
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
@@ -456,6 +476,23 @@ void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
          if (corner_cells[j] != ref_corner_cells[i][j])
             PUT_ERR("error in get_corner_cell_indices\n");
    }
+
+   for (i = 0; i < 12; ++i) {
+
+      unsigned cell_indices[4];
+      enum edge_type edge_type[4];
+      int ret_val;
+
+      ret_val = get_aux_grid_cell(grid, i, cell_indices, edge_type);
+
+      if ((ret_val && (ref_num_corner_cells[i] != 4)) ||
+          (!ret_val && (ref_num_corner_cells[i] == 4))) {
+         PUT_ERR("error in get_aux_grid_cell\n");
+      } else if (ret_val) {
+         if (!test_corner_indices(ref_aux_grid_cell_indices[i], cell_indices, 4))
+            PUT_ERR("error in get_aux_grid_cell\n");
+      }
+   }
 }
 
 // this test assumes that the underlying grid data is based on a regular
@@ -497,7 +534,13 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
    unsigned ref_corner_cells[9][4] = {{2,0},{0,1},{1,2},
                                       {2,0,5,3},{0,1,3,4},{1,2,4,5},
                                       {5,3},{3,4},{4,5}};
-
+   unsigned ref_aux_grid_cell_indices[9][4] = {{},{},{}, {2,0,3,5},{0,1,4,3},{1,2,5,4}, {},{},{}};
+   // alternative configuration might happen if grid is automatically generated
+   // cell grid of a 3x3 grid
+   unsigned ref_corner_cells_[9][4] = {{0,1},{1,2},{2,0},
+                                       {0,1,3,4},{1,2,4,5},{2,0,5,3},
+                                       {3,4},{4,5},{5,3}};
+   unsigned ref_aux_grid_cell_indices_[9][4] = {{},{},{}, {0,1,4,3},{1,2,5,4},{2,0,3,5}, {},{},{}};
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
 #endif
@@ -640,13 +683,65 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
       if (get_num_corner_cells(*grid, i) != ref_num_corner_cells[i])
          PUT_ERR("error in get_num_corner_cells\n");
 
-   if (type != UNSTRUCT) {
+   {
+      int error = 0;
+
       for (i = 0; i < 9; ++i) {
 
          unsigned const * corner_cells = get_corner_cell_indices(*grid, i);
 
          if (!test_indices(corner_cells, ref_corner_cells[i], ref_num_corner_cells[i]))
-            PUT_ERR("error in get_corner_cell_indices\n");
+            error++;
+      }
+
+      // check alternative configuration if error occured
+      if (error) {
+         for (i = 0; i < 9; ++i) {
+
+            unsigned const * corner_cells = get_corner_cell_indices(*grid, i);
+
+            if (!test_indices(corner_cells, ref_corner_cells_[i], ref_num_corner_cells[i]))
+               PUT_ERR("error in get_corner_cell_indices\n");
+         }
+      }
+
+      error = 0;
+
+      for (i = 0; i < 9; ++i) {
+
+         unsigned cell_indices[4];
+         enum edge_type edge_type[4];
+         int ret_val;
+
+         ret_val = get_aux_grid_cell(grid, i, cell_indices, edge_type);
+
+         if ((ret_val && (ref_num_corner_cells[i] != 4)) ||
+             (!ret_val && (ref_num_corner_cells[i] == 4))) {
+            error++;
+         } else if (ret_val) {
+            if (!test_corner_indices(ref_aux_grid_cell_indices[i], cell_indices, 4))
+               error++;
+         }
+      }
+
+      // check alternative configuration if error occured
+      if (error) {
+         for (i = 0; i < 9; ++i) {
+
+            unsigned cell_indices[4];
+            enum edge_type edge_type[4];
+            int ret_val;
+
+            ret_val = get_aux_grid_cell(grid, i, cell_indices, edge_type);
+
+            if ((ret_val && (ref_num_corner_cells[i] != 4)) ||
+                (!ret_val && (ref_num_corner_cells[i] == 4))) {
+               PUT_ERR("error in get_aux_grid_cell\n");
+            } else if (ret_val) {
+               if (!test_corner_indices(ref_aux_grid_cell_indices_[i], cell_indices, 4))
+                  PUT_ERR("error in get_aux_grid_cell\n");
+            }
+         }
       }
    }
 }
@@ -696,6 +791,8 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
                                        {2,0,5,3},{0,1,3,4},{1,2,4,5},
                                        {5,3,8,6},{3,4,6,7},{4,5,7,8},
                                        {8,6},{6,7},{7,8}};
+   unsigned ref_aux_grid_cell_indices[12][4] = {{},{},{}, {2,0,3,5},{0,1,4,3},{1,2,5,4},
+                                                {5,3,6,8},{3,4,7,6},{4,5,8,7}, {},{},{},};
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
@@ -840,13 +937,28 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
       if (get_num_corner_cells(*grid, i) != ref_num_corner_cells[i])
          PUT_ERR("error in get_num_corner_cells\n");
 
-   if (type != UNSTRUCT) {
-      for (i = 0; i < 12; ++i) {
+   for (i = 0; i < 12; ++i) {
 
-         unsigned const * corner_cells = get_corner_cell_indices(*grid, i);
+      unsigned const * corner_cells = get_corner_cell_indices(*grid, i);
 
-         if (!test_indices(corner_cells, ref_corner_cells[i], ref_num_corner_cells[i]))
-            PUT_ERR("error in get_corner_cell_indices\n");
+      if (!test_indices(corner_cells, ref_corner_cells[i], ref_num_corner_cells[i]))
+         PUT_ERR("error in get_corner_cell_indices\n");
+   }
+
+   for (i = 0; i < 12; ++i) {
+
+      unsigned cell_indices[4];
+      enum edge_type edge_type[4];
+      int ret_val;
+
+      ret_val = get_aux_grid_cell(grid, i, cell_indices, edge_type);
+
+      if ((ret_val && (ref_num_corner_cells[i] != 4)) ||
+          (!ret_val && (ref_num_corner_cells[i] == 4))) {
+         PUT_ERR("error in get_aux_grid_cell\n");
+      } else if (ret_val) {
+         if (!test_corner_indices(ref_aux_grid_cell_indices[i], cell_indices, 4))
+            PUT_ERR("error in get_aux_grid_cell\n");
       }
    }
 }
