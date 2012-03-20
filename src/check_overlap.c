@@ -300,11 +300,11 @@ int loncxlatc (struct edge edge_a, struct edge edge_b,
       angle_cq = get_angle_deg(lon_b[0], lon_a + 180.0);
 
       if (angle_cd > 0) {
-         if (angle_cp < angle_cd && angle_cp > 0) ret_value |= 1 << 2;
-         if (angle_cq < angle_cd && angle_cq > 0) ret_value |= 1 << 3;
+         if (angle_cp <= angle_cd + tol && angle_cp > -tol) ret_value |= 1 << 2;
+         if (angle_cq <= angle_cd + tol && angle_cq > -tol) ret_value |= 1 << 3;
       } else {
-         if (angle_cp > angle_cd && angle_cp < 0) ret_value |= 1 << 2;
-         if (angle_cq > angle_cd && angle_cq < 0) ret_value |= 1 << 3;
+         if (angle_cp >= angle_cd - tol && angle_cp < tol) ret_value |= 1 << 2;
+         if (angle_cq >= angle_cd - tol && angle_cq < tol) ret_value |= 1 << 3;
       }
 
       if (a_goes_across_pole) {
@@ -685,9 +685,11 @@ int point_in_cell (struct point point, struct grid_cell cell) {
       if ((cell_edge.points[0].lat > line_lat_extent[1] &&
            cell_edge.points[1].lat > line_lat_extent[1]) ||
           (cell_edge.points[0].lat < line_lat_extent[0] &&
-           cell_edge.points[1].lat < line_lat_extent[0]) ||
+           cell_edge.points[1].lat < line_lat_extent[0])/* ||
           (edge_direction2(cell_edge.points[0], point_edge.points[0]) != 
-           edge_direction2(point_edge.points[0], cell_edge.points[1])))
+           edge_direction2(point_edge.points[0], cell_edge.points[1]))*/
+           // MoHa: makes problems for point on cell corners
+           )
          continue;
 
       unsigned ret_value;
