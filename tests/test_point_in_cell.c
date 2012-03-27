@@ -118,5 +118,73 @@ int main (void) {
          PUT_ERR("error in point_in_cell (great circle cell on the pole)\n")
    }
 
+   { // test point on cell corner and edge
+
+      double x_coords[] = {0,1,1,0};
+      double y_coords[] = {0,0,1,1};
+      enum edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+
+      point.lon = 1, point.lat = 1;
+      cell.coordinates_x = x_coords;
+      cell.coordinates_y = y_coords;
+      cell.edge_type = edge_type;
+      cell.num_corners = 4;
+
+      if (!point_in_cell(point, cell))
+         PUT_ERR("error in point_in_cell (point on corner of lon-lat cell)\n")
+
+      point.lon = 0.5, point.lat = 0;
+
+      if (!point_in_cell(point, cell))
+         PUT_ERR("error in point_in_cell (point on edge of lon-lat cell)\n")
+   }
+
+   { // test point on cell corner
+
+      double x_coords[] = {0,1,0,-1};
+      double y_coords[] = {0,1,2,1};
+      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+
+      point.lon = 1, point.lat = 1;
+      cell.coordinates_x = x_coords;
+      cell.coordinates_y = y_coords;
+      cell.edge_type = edge_type;
+      cell.num_corners = 4;
+
+      if (!point_in_cell(point, cell))
+         PUT_ERR("error in point_in_cell (point on corner of great circle cell)\n")
+
+      point.lon = 0, point.lat = 2;
+
+      if (!point_in_cell(point, cell))
+         PUT_ERR("error in point_in_cell (point on corner of great circle cell)\n")
+
+      point.lon = 0, point.lat = 1;
+
+      if (!point_in_cell(point, cell))
+         PUT_ERR("error in point_in_cell (point in cell)\n")
+
+      point.lon = 0, point.lat = 3;
+
+      if (point_in_cell(point, cell))
+         PUT_ERR("error in point_in_cell (point in cell)\n")
+   }
+
+   { // test point outside of cell
+
+      double x_coords[] = {0,1,1,0};
+      double y_coords[] = {0,0,1,1};
+      enum edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+
+      point.lon = 1.5, point.lat = 0.5;
+      cell.coordinates_x = x_coords;
+      cell.coordinates_y = y_coords;
+      cell.edge_type = edge_type;
+      cell.num_corners = 4;
+
+      if (point_in_cell(point, cell))
+         PUT_ERR("error in point_in_cell\n")
+   }
+
    return TEST_EXIT_CODE;
 }
