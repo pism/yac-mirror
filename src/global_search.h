@@ -32,6 +32,7 @@ struct global_search {
    struct domain * local_domain;
    struct domain * remote_domains;
    unsigned * remote_domain_is_initialised;
+   char * remote_domain_name;
 
    struct global_search_tags tags;
 
@@ -52,8 +53,20 @@ struct global_search {
    unsigned * other_domain_ranks;
 
    // data of target domains
-   unsigned * search_ids; //!< search id (see \ref search_init) for each local %subdomain
-   struct dep_list ** cell_search_results; //!< contains for each local target cell the global ids of overlapping source cells (dimension [remote process rank][local %subdomain index]) 
+   struct dep_list * matching_local_cell_ids;
+                                   //!< contains for all ranks in comm a dependency list
+                                   //!< that contains for each local subdomain the local
+                                   //!< ids of cells that have an overlap with the
+                                   //!< respective remote process
+
+   // data of source domains
+   unsigned * search_ids;  //!< search id (see \ref search_init) for each local %subdomain
+   int *** global_tgt_ids; //!< contains the global ids of target cells that have an
+                           //!< overlap with the local domain
+                           //!< (dimension[remote process rank][local %subdomain index])
+   struct dep_list ** cell_search_results; //!< contains for each target cell the
+                                           //!< local ids of overlapping source cells
+                                           //!< (dimension [remote process rank][local %subdomain index]) 
 };
 
 /**
@@ -97,11 +110,37 @@ unsigned get_search_id(struct global_search const search,
  * @param[in] search
  * @param[in] subdomain_idx index of the respective %subdomain
  * @param[in] rank of a process in the search %communicator
- * @return dependency list containing for each local cell the global ids of overlaping cells of the remote grid (only available on domains that are targets)
+ * @return dependency list containing for all target cells that
+ *         have an overlap with the local subdomain the matching
+ *         local cell ids(only available on domains that are source)
  */
 struct const_dep_list * get_search_results(struct global_search const search,
                                            unsigned subdomain_idx,
                                            unsigned rank);
+
+/**
+ * returns the global ids of the target cell that have an overlap with the given %subdomain
+ * @param[in] search
+ * @param[in] subdomain_idx index of the respective %subdomain
+ * @param[in] rank of a process in the search %communicator
+ * @return array containing the global ids of target cells that have an overlap with the
+ *         local %subdomain (to be used together with the results returned by
+ *         \ref get_search_results )
+ */
+int const * get_matching_global_tgt_ids(struct global_search const search,
+                                        unsigned subdomain_idx,
+                                        unsigned rank);
+
+/**
+ * returns a dependency list that contains for each local subdomain the local cell
+ * ids that overlap with a source domain on the given rank (this routine is only
+ * valid for target domains)
+ * @param[in] search
+ * @param[in] rank   rank of a process
+ * @return           dependency list containing the overlapping local cell ids of each subdomain
+ */
+struct const_dep_list * get_matching_local_cell_ids(struct global_search const search,
+                                                    unsigned rank);
 
 /**
  * gets the search %communicator
