@@ -14,6 +14,35 @@
 
 Moritz Hanke & Rene Redler
 
+<h2>Copyright</h2>
+
+Copyright 2010-2012 by DKRZ and MPI-M.
+
+This software is provided for non-commercial use only.
+
+<h2>License</h2>
+
+<p>The use of YAC is hereby granted free of charge for an unlimited time,
+provided the following rules are accepted and applied:</p>
+
+<ol>
+<li> You may use or modify this code for your own non-commercial and non violent purposes.
+<li> The code may not be re-distributed without the consent of the authors.
+<li> The copyright notice and statement of authorship must appear in all copies.
+<li> You accept the warranty conditions (see Warranty).
+<li> In case you intend to use the code commercially, we oblige you to sign an according license agreement with DKRZ and MPI-M.
+</ol>
+
+<h2>Warranty</h2>
+
+<p>This code has been tested up to a certain level. Defects and weaknesses,
+which may be included in the code, do not establish any warranties by the
+authors.</p>
+
+<p>The authors do not make any warranty, express or implied, or assume any
+liability or responsibility for the use, acquisition or application of this
+software.</p>
+
 <h2>Rationale</h2>
 
 <p>"A complete rewrite of legacy science software, with a specific
@@ -25,8 +54,7 @@ considerably more accessible to interested third parties and the
 public."</p>
 
 <p>[N. Barnes and D. Jones, 2011: Clear Climate Code: Rewriting Legacy
-Science Software for Clarity. IEEE Software, Nov/Dec 2011, 36 -
-42.]</p>
+Science Software for Clarity. IEEE Software, Nov/Dec 2011, 36 - 42.]</p>
 
 <p>The YAC development started as a pilot study to investigate the
 coupling between unstructured meshes. Rather than implementing all
