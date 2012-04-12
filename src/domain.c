@@ -625,6 +625,10 @@ void get_matching_domain_cells(struct domain domain,
 
    unsigned i, j;
 
+   unsigned offset_temp;
+
+   offset_temp = offset;
+
    for (i = 0; i < domain.num_subdomains; ++i) {
 
       unsigned curr_num_matching_cells;
@@ -644,7 +648,7 @@ void get_matching_domain_cells(struct domain domain,
       offset += curr_num_matching_cells;
    }
 
-   *num_matching_cells = offset;
+   *num_matching_cells = offset - offset_temp;
 }
 
 void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
