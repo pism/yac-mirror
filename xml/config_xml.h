@@ -1,83 +1,58 @@
 #ifndef CONFIG_XML_H
 #define CONFIG_XML_H
 
-#include <libxml2/libxml/parser.h>
+#include <libxml/parser.h>
+#include <libxml/tree.h>
 
 xmlDoc *document;
 xmlNode *coupling;
 
-struct coupling {
-   struct couple couples[];
-};
+void init(const char *filename);
 
-struct couple {
-   struct component component1;
-   struct component component2;
-   struct minimal_period minimal_period;
-   struct transient_couple transient_couples[];
-};
+void destroy();
 
-struct component {
-   unsigned int local_id;
-   char *local_name;
-   char *model;
-   enum simulated simulated;
-};
+int get_number_of_couples();
 
-enum simulated {
-   OCEAN = 0, ATMOSPHERE = 1, LAND = 2,
-};
+int get_first_component_id(const int couple);
 
-struct minimal_period {
-   char *unit;
-   int value;
-};
+int get_second_component_id(const int couple);
 
-struct transient_couple {
-   unsigned int *from;
-   unsigned int *to;
-   struct transient source;
-   struct transient target;
-   struct physical_unit physical_unit;
-   struct numerics numerics;
-   unsigned int period_multiple;
-   struct interpolation_requirements interpolation;
-};
+char* get_first_component_local_name(const int couple);
 
-struct transient {
-   char *transient_standard_name;
-};
+char* get_second_component_local_name(const int couple);
 
-struct physical_unit {
-   enum unit source_unit;
-   enum unit target_unit;
-   char *conversion; // TODO specify
-};
+char* get_first_component_model_name(const int couple);
 
-enum unit {
-   KM = "km", M = "m", // TODO complete
-};
+char* get_second_component_model_name(const int couple);
 
-struct numerics {
-   char *datatype;
-};
+char* get_first_component_simulated(const int couple);
 
-// TODO deviates from schema
-struct interpolation_requirements {
-   unsigned int *interpolation_done_by;
-   struct specification specifications[];
-};
+char* get_second_component_simulated(const int couple);
 
-struct specification {
-   char *spec;
-   enum interpolation_algorithm algorithm;
-   // TODO complete w/ algorithm
-};
+int get_minimal_period(const int couple);
 
-enum interpolation_algorithm {
-   NONE, USER_DEFINED, LINEAR, BILINEAR,
-};
+char* get_minimal_period_unit(const int couple);
 
-void init(char *filename);
+int get_number_of_transient_couples(const int couple);
+
+int get_transient_couple_source_component_id(const int couple, const int transient_couple);
+
+int get_transient_couple_target_component_id(const int couple, const int transient_couple);
+
+char* get_transient_couple_source(const int couple, const int transient_couple);
+
+char* get_transient_couple_target(const int couple, const int transient_couple);
+
+// TODO implement
+char* get_physical_unit(const int couple, const int transient_couple);  // TODO specify
+
+char* get_numerics_datatype(const int couple, const int transient_couple);
+
+int get_period_multiple(const int couple, const int transient_couple);
+
+int get_interpolation_done_by_component_id(const int couple, const int transient_couple);
+
+// TODO implement
+char* get_interpolation_specifications(const int couple, const int transient_couple);  // TODO specify
 
 #endif /* CONFIG_XML_H */
