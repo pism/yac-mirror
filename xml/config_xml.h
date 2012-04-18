@@ -37,11 +37,12 @@ int get_number_of_couples();
 int get_first_component_id(const int couple);
 
 /**
- * Returns the local ID of the second component of the given couple.
+ * Gets the local ID of the second component of the given couple.
  *
  * "Local" means that this ID is unique only over the given XML document.
  *
  * @param couple no. of the couple [0,*]
+ * @returns
  */
 int get_second_component_id(const int couple);
 
