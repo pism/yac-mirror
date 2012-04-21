@@ -27,6 +27,14 @@ static const char PERIOD_MULTIPLE[] = "period_multiple";
 static const char INTERPOLATION_REQUIREMENTS[] = "interpolation_requirements";
 static const char INTERPOLATION_DONE_BY[] = "interpolation_done_by";
 
+//! Holds the whole document tree.
+xmlDocPtr document;
+//! Holds the root element.
+xmlNodePtr coupling;
+
+int no_of_couples = -1;
+int *no_of_transient_couples = NULL;
+
 enum component_attribute {
    ATTR_LOCAL_ID = 0, ATTR_LOCAL_NAME = 1, ATTR_MODEL = 2, ATTR_SIMULATED = 3
 };
@@ -34,6 +42,10 @@ enum component_attribute {
 // help functions declarations
 
 int is_valid(const xmlDocPtr doc, const char* schema_filename);
+void check_init(const int line);
+void check_parameter(const int couple, const int line);
+void check_parameters(const int couple, const int transient_couple,
+      const int line);
 char* get_component_attribute_value(const int couple, const int component_index,
       const enum component_attribute attribute);
 int get_transient_couple_component_id(const int couple,
@@ -63,13 +75,16 @@ void init_config_xml(const char *filename) {
       char* message = strcat(strcat("File ", filename), " is empty");
       abort_message(message, __FILE__, __LINE__);
    }
+   no_of_couples = xmlChildElementCount(coupling);
+   no_of_transient_couples = (int*) calloc(no_of_couples, sizeof(int));
    if (is_valid(document, "./src/coupling.xsd")) {
       fprintf(stdout, "XML %s validates against schema.\n", filename);
    } else {
-      abort_message("XML does not validate against schema.", __FILE__, __LINE__);
+      abort_message("XML does not validate against schema.", __FILE__,
+            __LINE__);
    }
-   fprintf(stdout, "Initialized %s with root <%s>.\n", filename,
-         coupling->name);
+   fprintf(stdout, "Initialized %s with root <%s> and a total of %d couples.\n",
+         filename, coupling->name, no_of_couples);
    xmlCleanupParser();
 }
 
@@ -79,20 +94,18 @@ void destroy_config_xml() {
    }
    coupling = NULL;
    document = NULL;
+   no_of_couples = -1;
+   no_of_transient_couples = NULL;
    fprintf(stdout, "Successfully freed document tree.\n");
 }
 
 int get_number_of_couples() {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
-   return xmlChildElementCount(coupling);
+   check_init(__LINE__);
+   return no_of_couples;
 }
 
 int get_first_component_id(const int couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameter(couple, __LINE__);
    char* attribute_value = get_component_attribute_value(couple, COMPONENT1,
          ATTR_LOCAL_ID);
    // TODO error if attr_value != int
@@ -100,9 +113,7 @@ int get_first_component_id(const int couple) {
 }
 
 int get_second_component_id(const int couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameter(couple, __LINE__);
    char* attribute_value = get_component_attribute_value(couple, COMPONENT2,
          ATTR_LOCAL_ID);
    // TODO error if attr_value != int
@@ -110,51 +121,37 @@ int get_second_component_id(const int couple) {
 }
 
 char* get_first_component_local_name(const int couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameter(couple, __LINE__);
    return get_component_attribute_value(couple, COMPONENT1, ATTR_LOCAL_NAME);
 }
 
 char* get_second_component_local_name(const int couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameter(couple, __LINE__);
    return get_component_attribute_value(couple, COMPONENT2, ATTR_LOCAL_NAME);
 }
 
 char* get_first_component_model_name(const int couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameter(couple, __LINE__);
    return get_component_attribute_value(couple, COMPONENT1, ATTR_MODEL);
 }
 
 char* get_second_component_model_name(const int couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameter(couple, __LINE__);
    return get_component_attribute_value(couple, COMPONENT2, ATTR_MODEL);
 }
 
 char* get_first_component_simulated(const int couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameter(couple, __LINE__);
    return get_component_attribute_value(couple, COMPONENT1, ATTR_SIMULATED);
 }
 
 char* get_second_component_simulated(const int couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameter(couple, __LINE__);
    return get_component_attribute_value(couple, COMPONENT2, ATTR_SIMULATED);
 }
 
 int get_minimal_period(const int couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameter(couple, __LINE__);
    xmlNodePtr couple_node = nth_node(coupling->children, couple);
    xmlNodePtr minimal_period_node = nth_node(couple_node->children, MINPERIOD);
    xmlChar* content = minimal_period_node->children->content;
@@ -163,9 +160,7 @@ int get_minimal_period(const int couple) {
 }
 
 char* get_minimal_period_unit(const int couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameter(couple, __LINE__);
    xmlNodePtr couple_node = nth_node(coupling->children, couple);
    xmlNodePtr minimal_period_node = nth_node(couple_node->children, MINPERIOD);
    xmlChar* attribute_value = xmlGetProp(minimal_period_node,
@@ -174,9 +169,7 @@ char* get_minimal_period_unit(const int couple) {
 }
 
 int get_number_of_transient_couples(const int couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameter(couple, __LINE__);
    xmlNodePtr couple_node = nth_node(coupling->children, couple);
    xmlNodePtr couple_node_children = couple_node->children;
    int i = 0;
@@ -188,51 +181,40 @@ int get_number_of_transient_couples(const int couple) {
       couple_node_children = couple_node_children->next;
    }
    // TODO test if i == 0
+   no_of_transient_couples[couple] = i;
    return i;
 }
 
 int get_transient_couple_source_component_id(const int couple,
       const int transient_couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameters(couple, transient_couple, __LINE__);
    return get_transient_couple_component_id(couple, transient_couple, FROM);
 }
 
 int get_transient_couple_target_component_id(const int couple,
       const int transient_couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameters(couple, transient_couple, __LINE__);
    return get_transient_couple_component_id(couple, transient_couple, TO);
 }
 
 char* get_transient_couple_source(const int couple, const int transient_couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameters(couple, transient_couple, __LINE__);
    return get_transient_standard_name(couple, transient_couple, SOURCE);
 }
 
 char* get_transient_couple_target(const int couple, const int transient_couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameters(couple, transient_couple, __LINE__);
    return get_transient_standard_name(couple, transient_couple, TARGET);
 }
 
 char* get_physical_unit(const int couple, const int transient_couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameters(couple, transient_couple, __LINE__);
    // TODO implement
    return NULL;
 }
 
 char* get_numerics_datatype(const int couple, const int transient_couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameters(couple, transient_couple, __LINE__);
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple,
          transient_couple);
    xmlNodePtr numerics_node = get_node_by_name(transient_couple_node->children,
@@ -242,9 +224,7 @@ char* get_numerics_datatype(const int couple, const int transient_couple) {
 }
 
 int get_period_multiple(const int couple, const int transient_couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameters(couple, transient_couple, __LINE__);
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple,
          transient_couple);
    xmlNodePtr period_multiple_node = get_node_by_name(
@@ -257,9 +237,7 @@ int get_period_multiple(const int couple, const int transient_couple) {
 
 int get_interpolation_done_by_component_id(const int couple,
       const int transient_couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameters(couple, transient_couple, __LINE__);
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple,
          transient_couple);
    xmlNodePtr interpolation_requirements_node = get_node_by_name(
@@ -272,9 +250,7 @@ int get_interpolation_done_by_component_id(const int couple,
 
 char* get_interpolation_specifications(const int couple,
       const int transient_couple) {
-   if (document == NULL || coupling == NULL) {
-      abort_message("XML tree not initialized", __FILE__, __LINE__);
-   }
+   check_parameters(couple, transient_couple, __LINE__);
    // TODO implement
    return NULL;
 }
@@ -313,6 +289,38 @@ int is_valid(const xmlDocPtr doc, const char *schema_filename) {
    xmlSchemaFreeParserCtxt(parser_ctxt);
    xmlFreeDoc(schema_doc);
    return is_valid ? 1 : 0;
+}
+
+void check_init(const int line) {
+   if (document == NULL || coupling == NULL || no_of_couples == -1 ||
+         no_of_transient_couples == NULL) {
+      abort_message("XML tree not initialized.", __FILE__, line);
+   }
+}
+
+void check_parameter(const int couple, const int line) {
+   check_init(line);
+   if (couple >= no_of_couples) {
+      fprintf(stderr, "Couple no. %d is not contained in XML tree. \n", couple);
+      abort_message("Invalid parameter: couple index out of bound.",
+            __FILE__, line);
+   }
+}
+
+void check_parameters(const int couple, const int transient_couple,
+      const int line) {
+   check_parameter(couple, line);
+   if (no_of_transient_couples[couple] == 0) {
+      no_of_transient_couples[couple] = get_number_of_transient_couples(couple);
+   }
+   if (transient_couple >= no_of_transient_couples[couple]) {
+      fprintf(stderr,
+            "Transient couple no. %d is not contained in couple no. %d in XML tree. \n",
+            transient_couple, couple);
+      abort_message(
+            "Invalid parameter: transient couple index out of bound.",
+            __FILE__, line);
+   }
 }
 
 char* get_component_attribute_value(const int couple, const int component_index,

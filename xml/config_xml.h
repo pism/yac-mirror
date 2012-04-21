@@ -5,11 +5,6 @@
 #include <libxml/tree.h>
 #include <libxml/xmlschemas.h>
 
-/** Holds the whole document tree. */
-xmlDoc *document;
-/** Holds the root element. */
-xmlNode *coupling;
-
 /**
  * Parses the given xml file and initializes the document tree.
  */
