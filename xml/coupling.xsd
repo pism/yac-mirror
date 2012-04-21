@@ -44,8 +44,6 @@
         <xs:attribute name="transient_standard_name" type="xs:string"/>
       </xs:complexType>
     </xs:element>
-    <xs:element name="physical_unit" type="physical_unit_type" 
-    	minOccurs="1" maxOccurs="1" />
     <xs:element name="numerics" minOccurs="1" maxOccurs="1">
     <!-- do we need that? -->
       <xs:complexType>
@@ -66,14 +64,6 @@
       <xs:attribute name="unit" type="xs:string" />
     </xs:extension>
   </xs:simpleContent>
-</xs:complexType>
-
-<xs:complexType name="physical_unit_type">
-  <xs:sequence>
-    <xs:element name="source_unit" type="xs:string" minOccurs="0" maxOccurs="1" />
-    <xs:element name="target_unit" type="xs:string" minOccurs="1" maxOccurs="1" />
-    <xs:element name="conversion" type="xs:string" minOccurs="0" maxOccurs="1" /> <!-- TODO -->
-  </xs:sequence>
 </xs:complexType>
 
 <xs:complexType name="interpolation_type">

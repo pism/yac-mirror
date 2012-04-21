@@ -3,6 +3,7 @@
 
 #include <libxml/parser.h>
 #include <libxml/tree.h>
+#include <libxml/xmlschemas.h>
 
 /** Holds the whole document tree. */
 xmlDoc *document;
@@ -12,13 +13,13 @@ xmlNode *coupling;
 /**
  * Parses the given xml file and initializes the document tree.
  */
-void init(const char *filename);
+void init_config_xml(const char *filename);
 
 /**
  * Frees the document tree and sets the pointers of document and coupling to
  * NULL.
  */
-void destroy();
+void destroy_config_xml();
 
 /**
  * How many &lt;couple&gt; elements are in the XML?

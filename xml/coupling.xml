@@ -26,11 +26,6 @@
 				transient_standard_name="std_name_1..." />
 			<target
 				transient_standard_name="std_name_2..." />
-			<physical_unit>
-				<source_unit>m</source_unit>
-				<target_unit>km</target_unit>
-				<conversion>...</conversion>
-			</physical_unit>
 			<numerics datatype="xs:double" />
 			<period_multiple>5</period_multiple>
 			<interpolation_requirements
@@ -45,11 +40,6 @@
 				transient_standard_name="..." />
 			<target
 				transient_standard_name="..." />
-			<physical_unit>
-				<source_unit>m</source_unit>
-				<target_unit>km</target_unit>
-				<conversion>...</conversion>
-			</physical_unit>
 			<numerics datatype="xs:double" />
 			<period_multiple>5</period_multiple>
 			<interpolation_requirements
