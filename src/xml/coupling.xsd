@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" 
-  targetNamespace="http://www.example.org/coupling_schema" 
-  xmlns:tns="http://www.example.org/coupling_schema" 
+  targetNamespace="http://www.w3schools.com"
+  xmlns="http://www.w3schools.com"
   elementFormDefault="qualified">
   
 <xs:element name="coupling">
@@ -10,13 +10,14 @@
       <xs:element name="couple">
         <xs:complexType>
           <xs:sequence>
-            <xs:element name="component1" type="tns:component_type" 
+            <xs:element name="component1" type="component_type" 
             	minOccurs="1" maxOccurs="1" />
-            <xs:element name="component2" type="tns:component_type"
+            <xs:element name="component2" type="component_type"
             	minOccurs="1" maxOccurs="1" />
-            <xs:element name="minimal_period" type="tns:minimal_period_type"
+            <xs:element name="minimal_period" type="minimal_period_type"
             	minOccurs="1" maxOccurs="1" />
-            <xs:element name="transient_couple" type="tns:transient_couple_type" />
+            <xs:element name="transient_couple" type="transient_couple_type"
+            	minOccurs="1" maxOccurs="unbounded" />
           </xs:sequence>
         </xs:complexType>
       </xs:element>
@@ -43,15 +44,14 @@
         <xs:attribute name="transient_standard_name" type="xs:string"/>
       </xs:complexType>
     </xs:element>
-    <xs:element name="physical_unit" type="tns:physical_unit_type" 
-    	minOccurs="1" maxOccurs="1" />
     <xs:element name="numerics" minOccurs="1" maxOccurs="1">
+    <!-- do we need that? -->
       <xs:complexType>
         <xs:attribute name="datatype" type="xs:string"/>
       </xs:complexType>
     </xs:element>
     <xs:element name="period_multiple" type="xs:integer" minOccurs="1" maxOccurs="1"/>
-    <xs:element name="interpolation_requirements" type="tns:interpolation_type" 
+    <xs:element name="interpolation_requirements" type="interpolation_type" 
     	minOccurs="1" maxOccurs="1" />
   </xs:sequence>
   <xs:attribute name="from" type="xs:positiveInteger"/>
@@ -64,14 +64,6 @@
       <xs:attribute name="unit" type="xs:string" />
     </xs:extension>
   </xs:simpleContent>
-</xs:complexType>
-
-<xs:complexType name="physical_unit_type">
-  <xs:sequence>
-    <xs:element name="source_unit" type="xs:string" minOccurs="0" maxOccurs="1" />
-    <xs:element name="target_unit" type="xs:string" minOccurs="1" maxOccurs="1" />
-    <xs:element name="conversion" type="xs:string" minOccurs="0" maxOccurs="1" /> <!-- TODO -->
-  </xs:sequence>
 </xs:complexType>
 
 <xs:complexType name="interpolation_type">

@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<coupling>
+
+<!-- Example XML document -->
+<coupling
+	xmlns="http://www.w3schools.com"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
 	
 	<couple>
 		
 		<component1 
 			local_id="1"
 			local_name="MPIOM"
-			model="..."
+			model="some_model..."
 			simulated="ocean" />
 		<component2
 			local_id="2"
@@ -18,14 +23,9 @@
 		
 		<transient_couple from="1" to="2">
 			<source
-				transient_standard_name="..."  />
+				transient_standard_name="std_name_1..." />
 			<target
-				transient_standard_name="..." />
-			<physical_unit>
-				<source_unit>m</source_unit>
-				<target_unit>km</target_unit>
-				<conversion>...</conversion>
-			</physical_unit>
+				transient_standard_name="std_name_2..." />
 			<numerics datatype="xs:double" />
 			<period_multiple>5</period_multiple>
 			<interpolation_requirements
@@ -36,15 +36,19 @@
 		</transient_couple>
 		
 		<transient_couple from="2" to="1">
-			...
+			<source
+				transient_standard_name="..." />
+			<target
+				transient_standard_name="..." />
+			<numerics datatype="xs:double" />
+			<period_multiple>5</period_multiple>
+			<interpolation_requirements
+				interpolation_done_by="2">
+				<specification>...</specification>
+				<specification>...</specification>
+			</interpolation_requirements>
 		</transient_couple>
 		
-	</couple>
-	
-	<couple>
-	</couple>
-	
-	<couple>
 	</couple>
 	
 </coupling>
