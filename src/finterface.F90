@@ -29,6 +29,8 @@
 !! - yac_fdef_put
 !! - yac_fdef_get
 !!
+!! - yac_fsearch
+!!
 !! For a detailed description of the interface please see finterface_description.F90
 !!
 !<
@@ -52,16 +54,6 @@ subroutine yac_ffinalize ( )
   call yac_finalize ( )
 
 end subroutine yac_ffinalize
-
-! -------------------------- search -------------------------------------
-
-subroutine yac_fsearch ( )
-
-  use finterface_description, dummy => yac_fsearch
-
-  call yac_search ( )
-
-end subroutine yac_fsearch
 
 ! ------------------------ def_comp ------------------------------------
 
@@ -637,3 +629,17 @@ subroutine yac_fget_localcomm ( local_communicator, comp_id )
    call get_localcomm ( local_communicator, comp_id )
 
 end subroutine yac_fget_localcomm
+
+! ------------------- search/end of definition -------------------------
+
+subroutine yac_fsearch ( nbr_comps, comp_ids, ierror )
+
+   use finterface_description, dummy => yac_fsearch
+
+   integer, intent (in)  :: nbr_comps
+   integer, intent (in)  :: comp_ids(nbr_comps)
+   integer, intent (out) :: ierror
+
+   call yac_csearch  ( nbr_comps, comp_ids, ierror )
+
+end subroutine yac_fsearch

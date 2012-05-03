@@ -47,18 +47,6 @@
 
 /* -------------------------------------------------------------------------------- */
 
-/** Search
-
-*/
-     void yac_search ();
-     void yac_csearch ();
-
-#ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB0 ( yac_search, YAC_SEARCH, yac_search )
-#endif
-
-/* -------------------------------------------------------------------------------- */
-
 /** Elementary definition of the component.
 
      \param comp_name   - name of the component
@@ -363,3 +351,19 @@ FCALLSCSUB6 ( yac_cget, YAC_CGET, yac_cget, INT, INT, INT, DOUBLEV, PINT, PINT )
 FCALLSCSUB5 ( yac_cput, YAC_CPUT, yac_cput, INT, INT, INT, DOUBLEV, PINT )
 #endif
 
+/* -------------------------------------------------------------------------------- */
+
+/** End of the definition phase, invocation of the search
+
+     \param nbr_comps          - number of components defined on the calling process
+     \param comp_ids           - list of component IDs as they are returned by yac_cdef_comp 
+     \param ierror             - returned error
+*/
+
+void yac_csearch ( int nbr_comps,
+                   int * comp_ids,
+                   int * ierror );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB3 ( yac_csearch, YAC_CSEARCH, yac_csearch, INT, INTV, PINT )
+#endif

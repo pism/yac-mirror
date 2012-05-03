@@ -50,13 +50,6 @@ struct temp_subdomain {
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_csearch () {
-       yac_search();
-       return;
-     }
-
-/* -------------------------------------------------------------------------------- */
-
 #ifdef USE_MPI
 
 /* internal routine to serve the Fortran interface */
@@ -662,3 +655,11 @@ struct temp_subdomain {
        return;
      }
 
+/* -------------------------------------------------------------------------------- */
+
+void yac_csearch ( int nbr_comps,
+                   int * comp_ids,
+                   int * ierror ) {
+  return 0;
+
+}
