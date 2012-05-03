@@ -119,6 +119,16 @@ AS_IF([test x"$enable_netcdf" != xno],
   ])
 AM_CONDITIONAL([USE_C_NETCDF],[test x"$have_NetCDF_c_bindings" = xyes])
 
+dnl
+dnl ----------------------------------------------------------------------
+dnl   test for XML library
+dnl
+ACX_C_PACKAGE([xml2],[libxml/xmlversion.h],,,
+  [AC_MSG_NOTICE([xml2 library header not found, xml2 not supported])],[xmlReadFile],[xml2],,,dnl
+  [AC_MSG_NOTICE([cannot link xml2 library, xml2 not supported])])
+AS_IF([test $have_xml2_c_bindings = no],
+  [ASX_VAR_UNSET([XML_C_INCLUDE])
+   ASX_VAR_UNSET([XML_C_LIB])])
 
 # output
 AC_CONFIG_FILES([Makefile src/Makefile contrib/Makefile tests/Makefile perf/Makefile \
