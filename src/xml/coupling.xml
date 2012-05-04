@@ -10,12 +10,12 @@
 		
 		<component1 
 			local_id="1"
-			local_name="MPIOM"
+			local_name="ICON-ocean"
 			model="some_model..."
 			simulated="ocean" />
 		<component2
 			local_id="2"
-			local_name="..."
+			local_name="ICON-atmosphere"
 			model="..."
 			simulated="atmosphere" />
 		
@@ -23,29 +23,29 @@
 		
 		<transient_couple from="1" to="2">
 			<source
-				transient_standard_name="std_name_1..." />
+				transient_standard_name="sea_surface_temperature" />
 			<target
-				transient_standard_name="std_name_2..." />
+				transient_standard_name="sea_surface_temperature" />
 			<numerics datatype="xs:double" />
 			<period_multiple>5</period_multiple>
 			<interpolation_requirements
 				interpolation_done_by="1">
-				<specification>...</specification>
-				<specification>...</specification>
+				<specification>bilinear</specification>
+				<specification>nearest_neighbour</specification>
 			</interpolation_requirements>
 		</transient_couple>
 		
 		<transient_couple from="2" to="1">
 			<source
-				transient_standard_name="..." />
+				transient_standard_name="wind_speed" />
 			<target
-				transient_standard_name="..." />
+				transient_standard_name="wind_speed" />
 			<numerics datatype="xs:double" />
 			<period_multiple>5</period_multiple>
 			<interpolation_requirements
 				interpolation_done_by="2">
-				<specification>...</specification>
-				<specification>...</specification>
+				<specification>bilinear</specification>
+				<specification>nearest_neighbour</specification>
 			</interpolation_requirements>
 		</transient_couple>
 		
