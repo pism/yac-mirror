@@ -1,4 +1,4 @@
-SUBDIRS = src xml contrib examples tests perf
+SUBDIRS = src contrib examples tests perf
 
 
 # dependencies automake does not yet find automatically

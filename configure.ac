@@ -131,6 +131,6 @@ AS_IF([test $have_xml2_c_bindings = no],
    ASX_VAR_UNSET([XML2_C_LIB])])
 
 # output
-AC_CONFIG_FILES([Makefile src/Makefile xml/Makefile contrib/Makefile tests/Makefile perf/Makefile \
+AC_CONFIG_FILES([Makefile src/Makefile contrib/Makefile tests/Makefile perf/Makefile \
                  examples/Makefile])
 AC_OUTPUT

@@ -66,9 +66,13 @@ libyac_a_SOURCES = 							\
 	yac_init.c							\
 	yac_finalize.c							\
 	yac_search.c							\
-	yac_send.c
+	yac_send.c                                                      \
+        xml/config_xml.c                                                \
+        xml/config_xml.h
 
-AM_FCFLAGS = -I$(srcdir)/../src/xml $(XML2_C_INCLUDE)
+AM_FCFLAGS = -I$(srcdir)/../src/xml
+
+AM_CFLAGS = -I$(srcdir)/../src/xml $(XML2_C_INCLUDE)
 
 if ! use_iso_c_fortran
 AM_FCFLAGS += $(FPP_DEFOPT)__WITHOUT_ISO_C_BINDING
