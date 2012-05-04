@@ -63,17 +63,6 @@ module finterface_description
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran interface to end the definition phase and start the search
-  !!
-  !----------------------------------------------------------------------
-
-  interface
-     subroutine yac_fsearch
-     end subroutine yac_fsearch
-  end interface
-
-  !----------------------------------------------------------------------
-  !>
   !!   Fortran interface to finalise the coupling
   !!
   !----------------------------------------------------------------------
@@ -965,6 +954,48 @@ module finterface_description
        integer ( kind=c_int ), value :: comp_id
 
      end subroutine get_localcomm
+
+  end interface
+
+#endif
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for invoking the end of the definition phase
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fsearch ( nbr_comps, comp_ids, ierror )
+
+       integer, intent (in)  :: nbr_comps             !< [IN]  number of components
+       integer, intent (in)  :: comp_ids(nbr_comps)   !< [IN]  list of component IDs 
+       integer, intent (out) :: ierror                !< [OUT] returned error handler
+
+     end subroutine yac_fsearch
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interface for invoking the end of the definition phase
+  !!
+  !-----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_csearch ( nbr_comps, comp_ids, ierror ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int ), value :: nbr_comps           !< [IN]  number of components
+       integer ( kind=c_int )        :: comp_ids(nbr_comps) !< [IN]  list of component IDs 
+       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+
+     end subroutine yac_csearch
 
   end interface
 
