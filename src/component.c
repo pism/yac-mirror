@@ -27,7 +27,7 @@ void init_component (struct component * component, char const * name) {
 #endif
 
 #ifdef USE_MPI
-   // component->communicator = split (component->global_comp_id);
+   component->communicator = split (component->global_comp_id);
 #else
    component->communicator = 0;
 #endif

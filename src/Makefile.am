@@ -59,6 +59,7 @@ libyac_a_SOURCES = 							\
 	points.c							\
 	points.h							\
 	quicksort.c							\
+        split.c                                                         \
 	utils.c		 						\
 	utils.h								\
 	wavg_interpolation.c						\

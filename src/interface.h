@@ -68,7 +68,11 @@
      \param local_communicator - returned local communicator
 
 */
+#ifdef USE_MPI
+     void get_localcomm ( MPI_Fint *local_communicator, int comp_id );
+#else
      void get_localcomm ( int *local_communicator, int comp_id );
+#endif
 
 #ifdef __WITHOUT_ISO_C_BINDING
      FCALLSCSUB2 ( get_localcomm, GET_LOCALCOMM, get_localcomm, PINT, INT )
