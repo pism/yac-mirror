@@ -16,6 +16,22 @@ void init_config_xml(const char *filename);
  */
 void destroy_config_xml();
 
+// TODO implement
+int get_number_of_components();
+void get_component(int index);   // TODO return struct
+char* get_component_id(int index);
+char* get_component_name(int index);
+char* get_component_name_by_id(int component_id);
+char* get_component_model(int index);
+char* get_component_model_by_id(int component_id);
+char* get_component_simulated(int index);
+char* get_component_simulated_by_id(int component_id);
+// TODO return structs
+void get_component_transients(int index);
+void get_component_transients_by_id(int component_id);
+void get_component_grids(int index);
+void get_component_grids_by_id(int component_id);
+
 /**
  * How many &lt;couple&gt; elements are in the XML?
  *
@@ -42,6 +58,7 @@ int get_first_component_id(const int couple);
  */
 int get_second_component_id(const int couple);
 
+
 /**
  * Returns the local name of the first component of the given couple.
  *
@@ -50,7 +67,7 @@ int get_second_component_id(const int couple);
  *
  * @param couple no. of the couple [0,*]
  */
-char* get_first_component_local_name(const int couple);
+//char* get_first_component_local_name(const int couple);
 
 /**
  * Returns the local name of the second component of the given couple.
@@ -60,21 +77,21 @@ char* get_first_component_local_name(const int couple);
  *
  * @param couple no. of the couple [0,*]
  */
-char* get_second_component_local_name(const int couple);
+//char* get_second_component_local_name(const int couple);
 
 /**
  * Returns the model name of the first component of the given couple.
  *
  * @param couple no. of the couple [0,*]
  */
-char* get_first_component_model_name(const int couple);
+//char* get_first_component_model_name(const int couple);
 
 /**
  * Returns the model name of the second component of the given couple.
  *
  * @param couple no. of the couple [0,*]
  */
-char* get_second_component_model_name(const int couple);
+//char* get_second_component_model_name(const int couple);
 
 /**
  * Returns what is been simulated in the first component of the given couple,
@@ -82,7 +99,7 @@ char* get_second_component_model_name(const int couple);
  *
  * @param couple no. of the couple [0,*]
  */
-char* get_first_component_simulated(const int couple);
+//char* get_first_component_simulated(const int couple);
 
 /**
  * Returns what is been simulated in the second component of the given couple,
@@ -90,7 +107,7 @@ char* get_first_component_simulated(const int couple);
  *
  * @param couple no. of the couple [0,*]
  */
-char* get_second_component_simulated(const int couple);
+//char* get_second_component_simulated(const int couple);
 
 /**
  * Returns the minimal time period of the given couple.
@@ -124,6 +141,7 @@ int get_number_of_transient_couples(const int couple);
  * @param couple no. of the couple [0,*]
  * @param transient_couple no. of transient couple [0,*]
  */
+// TODO return global component ID
 int get_transient_couple_source_component_id(const int couple,
       const int transient_couple);
 
@@ -136,6 +154,7 @@ int get_transient_couple_source_component_id(const int couple,
  * @param couple no. of the couple [0,*]
  * @param transient_couple no. of transient couple [0,*]
  */
+// TODO return global component ID
 int get_transient_couple_target_component_id(const int couple,
       const int transient_couple);
 
@@ -148,7 +167,7 @@ int get_transient_couple_target_component_id(const int couple,
  * @param couple no. of the couple [0,*]
  * @param transient_couple no. of transient couple [0,*]
  */
-char* get_transient_couple_source(const int couple, const int transient_couple);
+//char* get_transient_couple_source(const int couple, const int transient_couple);
 
 /**
  * Returns the transient standard name of the target transient of the given
@@ -159,11 +178,16 @@ char* get_transient_couple_source(const int couple, const int transient_couple);
  * @param couple no. of the couple [0,*]
  * @param transient_couple no. of transient couple [0,*]
  */
-char* get_transient_couple_target(const int couple, const int transient_couple);
+//char* get_transient_couple_target(const int couple, const int transient_couple);
 
-// TODO implement
-// TODO specify
-char* get_physical_unit(const int couple, const int transient_couple);
+int get_transient_couple_source_transient_id(const int couple,
+      const int transient_couple);
+int get_transient_couple_target_transient_id(const int couple,
+      const int transient_couple);
+int get_transient_couple_source_grid_id(const int couple,
+      const int transient_couple);
+int get_transient_couple_target_grid_id(const int couple,
+      const int transient_couple);
 
 /**
  * Returns the numerics datatype of the given transient couple, in the given
@@ -196,12 +220,11 @@ int get_period_multiple(const int couple, const int transient_couple);
  * @param couple no. of the couple [0,*]
  * @param transient_couple no. of transient couple [0,*]
  */
+// TODO return global component ID
 int get_interpolation_done_by_component_id(const int couple,
       const int transient_couple);
 
 // TODO implement
-// TODO specify
-char* get_interpolation_specifications(const int couple,
-      const int transient_couple);
+char** get_interpolations(const int couple, const int transient_couple);
 
 #endif /* CONFIG_XML_H */
