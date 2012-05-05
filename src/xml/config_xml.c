@@ -60,6 +60,7 @@ int get_transient_couple_component_id(const int couple,
       const int transient_couple, const char* attribute_name);
 char* get_transient_standard_name(const int couple, const int transient_couple,
       const int source_or_target);
+xmlNodePtr get_component_node(const int component_index);
 xmlNodePtr get_transient_couple_node(const int couple,
       const int transient_couple);
 xmlNodePtr nth_node(xmlNodePtr node, int n);
@@ -69,12 +70,7 @@ int get_element_child_count(xmlNodePtr node);
 
 // interface functions
 
-
-
 // TODO implement
-char* get_component_id(int index);
-char* get_component_name(int index);
-char* get_component_name_by_id(int component_id);
 char* get_component_model(int index);
 char* get_component_model_by_id(int component_id);
 char* get_component_simulated(int index);
@@ -135,16 +131,44 @@ int get_number_of_couples() {
    return no_of_couples;
 }
 
-component get_component(const int index) {
-   check_component_parameter(index, __LINE__);
-   xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
-   xmlNodePtr component_node = nth_node(components_node, index);
+component get_component(const int component_index) {
+   check_component_parameter(component_index, __LINE__);
+   xmlNodePtr component_node = get_component_node(component_index);
    xmlNodePtr name_node = get_node_by_name(component_node, NAME);
    char* name = (char*) name_node->children->content;
    xmlChar* id_value = xmlGetProp(component_node, (const xmlChar*) ID);
    int id = atoi((char*) id_value);
    component component = {name, id};
    return component;
+}
+
+int get_component_id(int component_index) {
+   check_component_parameter(component_index, __LINE__);
+   xmlNodePtr component_node = get_component_node(component_index);
+   char* id_value = (char*) xmlGetProp(component_node, (const xmlChar*) ID);
+   return atoi(id_value);
+}
+
+char* get_component_name(int component_index) {
+   check_component_parameter(component_index, __LINE__);
+   xmlNodePtr component_node = get_component_node(component_index);
+   xmlNodePtr name_node = get_node_by_name(component_node, NAME);
+   return (char*) name_node->children->content;
+}
+
+char* get_component_name_by_id(int component_id) {
+   check_init(__LINE__);
+   xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
+   xmlNodePtr child = components_node->children;
+   // TODO int to string conversion
+   while (child) {
+      if (xmlStrcmp(xmlGetProp(child, ID), (const xmlChar*) component_id)) {
+         break;
+      }
+      child = child->next;
+   }
+   xmlNodePtr name_node = get_node_by_name(child, NAME);
+   return (char*) name_node->children->content;
 }
 
 int get_first_component_id(const int couple) {
@@ -441,6 +465,11 @@ char* get_transient_standard_name(const int couple, const int transient_couple,
    }
    return (char*) xmlGetProp(transient_node,
          (const xmlChar*) TRANSIENT_STANDARD_NAME);
+}
+
+xmlNodePtr get_component_node(const int component_index) {
+   xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
+   return nth_node(components_node, component_index);
 }
 
 xmlNodePtr get_transient_couple_node(const int couple,

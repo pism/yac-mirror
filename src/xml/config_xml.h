@@ -24,7 +24,7 @@ void destroy_config_xml();
 // TODO implement
 int get_number_of_components();
 component get_component(int index);   // TODO return struct
-char* get_component_id(int index);
+int get_component_id(int index);
 char* get_component_name(int index);
 char* get_component_name_by_id(int component_id);
 char* get_component_model(int index);
