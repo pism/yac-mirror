@@ -5,6 +5,11 @@
 #include <libxml/tree.h>
 #include <libxml/xmlschemas.h>
 
+typedef struct element_info {
+  char* name;
+  int global_id;
+} component, transient, grid;
+
 /**
  * Parses the given xml file and initializes the document tree.
  */
@@ -18,7 +23,7 @@ void destroy_config_xml();
 
 // TODO implement
 int get_number_of_components();
-void get_component(int index);   // TODO return struct
+component get_component(int index);   // TODO return struct
 char* get_component_id(int index);
 char* get_component_name(int index);
 char* get_component_name_by_id(int component_id);
