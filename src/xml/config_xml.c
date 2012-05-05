@@ -10,6 +10,8 @@
 #define TARGET 1
 
 static const char UTF8[] = "UTF-8";
+static const char COMPONENTS[] = "components";
+static const char COUPLES[] = "couples";
 static const char LOCAL_ID[] = "local_id";
 static const char LOCAL_NAME[] = "local_name";
 static const char MODEL[] = "model";
@@ -32,6 +34,7 @@ xmlDocPtr document;
 //! Holds the root element.
 xmlNodePtr coupling;
 
+int no_of_components = -1;
 int no_of_couples = -1;
 int *no_of_transient_couples = NULL;
 
@@ -46,6 +49,8 @@ void check_init(const int line);
 void check_parameter(const int couple, const int line);
 void check_parameters(const int couple, const int transient_couple,
       const int line);
+int get_number_of_component_elements(const xmlNodePtr coupling);
+int get_number_of_couple_elements(const xmlNodePtr coupling);
 char* get_component_attribute_value(const int couple, const int component_index,
       const enum component_attribute attribute);
 int get_transient_couple_component_id(const int couple,
@@ -56,12 +61,28 @@ xmlNodePtr get_transient_couple_node(const int couple,
       const int transient_couple);
 xmlNodePtr nth_node(xmlNodePtr node, int n);
 xmlNodePtr get_node_by_name(xmlNodePtr node, const char* name);
+int get_number_of_elements_of_name(xmlNodePtr node, const char* name);
 int get_element_child_count(xmlNodePtr node);
 
 // interface functions
 
-// TODO check if input is correct
-// TODO optimize
+
+
+// TODO implement
+void get_component(int index);   // TODO return struct
+char* get_component_id(int index);
+char* get_component_name(int index);
+char* get_component_name_by_id(int component_id);
+char* get_component_model(int index);
+char* get_component_model_by_id(int component_id);
+char* get_component_simulated(int index);
+char* get_component_simulated_by_id(int component_id);
+// TODO return structs
+void get_component_transients(int index);
+void get_component_transients_by_id(int component_id);
+void get_component_grids(int index);
+void get_component_grids_by_id(int component_id);
+
 
 void init_config_xml(const char *filename) {
    document = NULL;
@@ -76,9 +97,8 @@ void init_config_xml(const char *filename) {
       char* message = strcat(strcat("File ", filename), " is empty");
       abort_message(message, __FILE__, __LINE__);
    }
-   // "xmlChildElementCount()" first defined in libxml2 v2.6.32
-   // no_of_couples = xmlChildElementCount(coupling);
-   no_of_couples = get_element_child_count(coupling);
+   no_of_components = get_number_of_component_elements(coupling);
+   no_of_couples = get_number_of_couple_elements(coupling);
    no_of_transient_couples = (int*) calloc(no_of_couples, sizeof(int));
    if (is_valid(document, "coupling.xsd")) {
       fprintf(stdout, "XML %s validates against schema.\n", filename);
@@ -97,9 +117,15 @@ void destroy_config_xml() {
    }
    coupling = NULL;
    document = NULL;
+   no_of_components = -1;
    no_of_couples = -1;
    no_of_transient_couples = NULL;
    fprintf(stdout, "Successfully freed document tree.\n");
+}
+
+int get_number_of_components() {
+   check_init(__LINE__);
+   return no_of_components;
 }
 
 int get_number_of_couples() {
@@ -289,8 +315,8 @@ int is_valid(const xmlDocPtr doc, const char *schema_filename) {
 }
 
 void check_init(const int line) {
-   if (document == NULL || coupling == NULL || no_of_couples == -1 ||
-         no_of_transient_couples == NULL) {
+   if (document == NULL || coupling == NULL || no_of_components == -1 ||
+         no_of_couples == -1 || no_of_transient_couples == NULL) {
       abort_message("XML tree not initialized.", __FILE__, line);
    }
 }
@@ -318,6 +344,16 @@ void check_parameters(const int couple, const int transient_couple,
             "Invalid parameter: transient couple index out of bound.",
             __FILE__, line);
    }
+}
+
+int get_number_of_component_elements(const xmlNodePtr coupling) {
+   xmlNodePtr components = get_node_by_name(coupling, COMPONENTS);
+   return get_element_child_count(components);
+}
+
+int get_number_of_couple_elements(const xmlNodePtr coupling) {
+   xmlNodePtr couples = get_node_by_name(coupling, COUPLES);
+   return get_element_child_count(couples);
 }
 
 // TODO local id does not exist anymore
@@ -412,6 +448,22 @@ xmlNodePtr get_node_by_name(xmlNodePtr node, const char* name) {
    return NULL;
 }
 
+int get_number_of_elements_of_name(xmlNodePtr node, const char* name) {
+   static int n = 0;
+   while (node) {
+      if (!xmlStrcmp(node->name, (const xmlChar*) name))
+         node = node->next;
+      else {
+         ++n;
+      }
+   }
+   return n;
+}
+
+/**
+ * Replaces xmlChildElementCount() of libxml2, since only available from
+ * version 2.6.32.
+ */
 int get_element_child_count(xmlNodePtr node) {
    static int n = 0;
    while (node) {
