@@ -56,6 +56,7 @@ xmlNodePtr get_transient_couple_node(const int couple,
       const int transient_couple);
 xmlNodePtr nth_node(xmlNodePtr node, int n);
 xmlNodePtr get_node_by_name(xmlNodePtr node, const char* name);
+int get_element_child_count(xmlNodePtr node);
 
 // interface functions
 
@@ -75,7 +76,9 @@ void init_config_xml(const char *filename) {
       char* message = strcat(strcat("File ", filename), " is empty");
       abort_message(message, __FILE__, __LINE__);
    }
-   no_of_couples = xmlChildElementCount(coupling);
+   // "xmlChildElementCount()" first defined in libxml2 v2.6.32
+   // no_of_couples = xmlChildElementCount(coupling);
+   no_of_couples = get_element_child_count(coupling);
    no_of_transient_couples = (int*) calloc(no_of_couples, sizeof(int));
    if (is_valid(document, "coupling.xsd")) {
       fprintf(stdout, "XML %s validates against schema.\n", filename);
@@ -207,12 +210,6 @@ char* get_transient_couple_target(const int couple, const int transient_couple) 
    return get_transient_standard_name(couple, transient_couple, TARGET);
 }
 
-char* get_physical_unit(const int couple, const int transient_couple) {
-   check_parameters(couple, transient_couple, __LINE__);
-   // TODO implement
-   return NULL;
-}
-
 char* get_numerics_datatype(const int couple, const int transient_couple) {
    check_parameters(couple, transient_couple, __LINE__);
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple,
@@ -323,6 +320,7 @@ void check_parameters(const int couple, const int transient_couple,
    }
 }
 
+// TODO local id does not exist anymore
 char* get_component_attribute_value(const int couple, const int component_index,
       const enum component_attribute attribute) {
    xmlNodePtr couple_node = nth_node(coupling->children, couple);
@@ -412,4 +410,16 @@ xmlNodePtr get_node_by_name(xmlNodePtr node, const char* name) {
       node = node->next;
    }
    return NULL;
+}
+
+int get_element_child_count(xmlNodePtr node) {
+   static int n = 0;
+   while (node) {
+      if (node->type != XML_ELEMENT_NODE)
+         node = node->next;
+      else {
+         ++n;
+      }
+   }
+   return n;
 }
