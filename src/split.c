@@ -28,7 +28,7 @@ MPI_Comm split ( unsigned int global_comp_id ) {
   MPI_Comm comm;
   MPI_Comm newcomm;
 
-  comm  = global_comm;
+  ierr = MPI_Comm_dup ( global_comm, &comm );
   color = global_comp_id;
   key   = 0;
 

@@ -30,6 +30,10 @@ program test_def_elements
   integer  :: i, j
   logical  :: result
 
+#ifdef USE_MPI
+  call yac_finit ( )
+#endif
+
   call start_test("yac_fdef_elements")
 
   comp_id      = -99
@@ -92,5 +96,9 @@ program test_def_elements
 #endif
 
   call exit_tests
+
+#ifdef USE_MPI
+  call yac_ffinalize ( )
+#endif
 
 end program test_def_elements
