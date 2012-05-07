@@ -1,0 +1,59 @@
+#include "tests.h"
+#include <stdlib.h>
+#include <stdio.h>
+
+#include "create_task_list.h"
+
+int main () {
+
+  int nbr_transient_couples;
+
+  int i;
+  int action;
+
+  nbr_transient_couples = 2;
+
+  /* Mimick XML configuration */
+
+  transient_couple = malloc ( nbr_transient_couples * sizeof(transient_couple[0]) );
+
+  /* Mimick XML input to describe transfer tasks */
+
+  for ( i = 0 ; i < nbr_transient_couples; i++ ) {
+    transient_couple[i].role = SOURCE;
+    transient_couple[i].source_comp   = i % 2;
+    transient_couple[i].source_grid   = i;
+    transient_couple[i].target_comp   = i;
+    transient_couple[i].target_grid   = 1;
+    transient_couple[i].interpolation = i % 2;
+  }
+
+  action = create_task_list ( nbr_transient_couples );
+
+  if ( action == 0 ) {
+    printf ( "No component as either source or target.\n");
+    return TEST_EXIT_CODE;;
+  }
+
+  /* Free test for playing around */
+
+  nbr_transient_couples = 100;
+
+  transient_couple = realloc ( transient_couple, nbr_transient_couples * sizeof(transient_couple[0]) );
+
+  /* Mimick XML input to describe transfer tasks */
+
+  for ( i = 0 ; i < nbr_transient_couples; i++ ) {
+    transient_couple[i].role = SOURCE;
+    transient_couple[i].source_comp   = i % 5;
+    transient_couple[i].source_grid   = i % 2;
+    transient_couple[i].target_comp   = i % 4;
+    transient_couple[i].target_grid   = 1;
+    transient_couple[i].interpolation = i % 50;
+  }
+
+  action = create_task_list ( nbr_transient_couples );
+
+  return TEST_EXIT_CODE;;
+}
+
