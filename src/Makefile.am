@@ -17,6 +17,8 @@ libyac_a_SOURCES = 							\
 	communicator_mpi.h						\
 	component.c							\
 	component.h							\
+        create_task_list.c                                              \
+        create_task_list.h                                              \
 	data_exchange.c							\
 	data_exchange.h							\
 	dep_list.c							\
@@ -80,7 +82,8 @@ AM_FCFLAGS += $(FPP_DEFOPT)__WITHOUT_ISO_C_BINDING
 endif
 
 if USE_MPI
-AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
+AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI $(MPI_FC_INCLUDE)
+AM_CFLAGS += $(FPP_DEFOPT)USE_MPI  $(MPI_C_INCLUDE)
 endif
 
 finterface.$(OBJEXT): finterface_description.$(OBJEXT)
