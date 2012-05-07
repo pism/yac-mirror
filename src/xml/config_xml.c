@@ -77,7 +77,7 @@ void init_config_xml(const char *filename) {
    }
    no_of_couples = xmlChildElementCount(coupling);
    no_of_transient_couples = (int*) calloc(no_of_couples, sizeof(int));
-   if (is_valid(document, "./src/coupling.xsd")) {
+   if (is_valid(document, "coupling.xsd")) {
       fprintf(stdout, "XML %s validates against schema.\n", filename);
    } else {
       abort_message("XML does not validate against schema.", __FILE__,
