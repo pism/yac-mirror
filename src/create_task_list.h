@@ -9,26 +9,28 @@
  **/
 
 enum role {
-   TARGET =  0, //!< source component in search
-   SOURCE =  1, //!< target component in search
-   NONE   = -1  //!< neither source nor target
+   SENDER   =  0, //!< source component in search
+   RECEIVER =  1, //!< target component in search
+   NONE     = -1  //!< neither source nor target
 };
 
 struct transient_couple {
   int role;              //!< SOURCE / TARGET / NONE
+  int comp_id;           //!< local component ID to ease memory access
+  int domain_id;         //!< local domain ID to ease memory access
   int source_comp;       //!< global source component ID
-  int source_grid;       //!< global source grid ID
+  int source_domain;     //!< global source grid ID
   int target_comp;       //!< global target component ID
-  int target_grid;       //!< global target grid ID
+  int target_domain;     //!< global target grid ID
   int interpolation;     //!< identifier for the interpolation
   int final_search_idx;  //!< link to final search  
 };
 
 struct final_search {
   int source_comp;       //!< global source component ID
-  int source_grid;       //!< global source grid ID
+  int source_domain;     //!< global source grid ID
   int target_comp;       //!< global target component ID
-  int target_grid;       //!< global target component ID
+  int target_domain;     //!< global target component ID
   int interpolation;     //!< interpolation type
   int basic_search_idx;  //!< link to basic search
   int nbr_relations;     //!< number of basic searches covered
@@ -36,9 +38,9 @@ struct final_search {
 
 struct basic_search {
   int source_comp;       //!< global source component ID
-  int source_grid;       //!< global source grid ID
+  int source_domain;     //!< global source grid ID
   int target_comp;       //!< global target component ID
-  int target_grid;       //!< global target grid ID
+  int target_domain;     //!< global target grid ID
   int nbr_relations;     //!< number of connections covered
 };
 
@@ -68,18 +70,22 @@ int nbr_of_basic_searches;
 int create_task_list ( int nbr_transient_couples );
 
 /**
- * Determine the role of the local process in the exchange of a transient.
- * It can act as source or target or will be flagged as NONE if it does
- * not participate in the exchange.
+ * Determine the role of a particular component on the local process for
+ * the exchange of a transient. It can act as source or target or will
+ * be flagged as NONE if it does not participate in the exchange.
  *
  * @param[in] transient  number of pairs of coupling fields
- * @param[in] nbr_comps  number of components defined on the process
+ * @param[in] nbr_comps  number of components defined by def_comp on the process
  * @param[in] comp_ids   list of (the nbr_comp) component ids
+ * @param[in] nbr_fields number of fields defined by def_field on the process
+ * @param[in] comp_ids   list of (the nbr_fields) field ids
  *
  */
 void get_transient_role ( struct transient_couple * transient,
                           int nbr_comps,
-                          int * comp_ids );
+                          int * comp_ids,
+                          int nbr_fields,
+                          int * field_ids );
 
 /**
  *  Set the number of pairs of coupling fields that was found in the xml file

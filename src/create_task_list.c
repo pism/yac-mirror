@@ -2,6 +2,7 @@
 #include <stdio.h>
 
 #include "component.h"
+#include "fields.h"
 #include "utils.h"
 #include "create_task_list.h"
 
@@ -48,9 +49,9 @@ int create_task_list ( int nbr_transient_couples ) {
   final_search = malloc ( nbr_final_searches * sizeof(final_search[0]) );
 
   final_search[0].source_comp   = transient_couple[0].source_comp;
-  final_search[0].source_grid   = transient_couple[0].source_grid;
   final_search[0].target_comp   = transient_couple[0].target_comp;
-  final_search[0].target_grid   = transient_couple[0].target_grid;
+  final_search[0].source_domain = transient_couple[0].source_domain;
+  final_search[0].target_domain = transient_couple[0].target_domain;
   final_search[0].interpolation = transient_couple[0].interpolation;
   final_search[0].nbr_relations = 1;
 
@@ -62,10 +63,10 @@ int create_task_list ( int nbr_transient_couples ) {
 
     for ( i = 0; i < nbr_final_searches; i++ ) {
 
-      if ( (transient_couple[j].source_comp   == final_search[i].source_comp) &&
-           (transient_couple[j].source_grid   == final_search[i].source_grid) &&
-           (transient_couple[j].target_comp   == final_search[i].target_comp) &&
-           (transient_couple[j].target_grid   == final_search[i].target_grid) &&
+      if ( (transient_couple[j].source_comp   == final_search[i].source_comp)   &&
+           (transient_couple[j].target_comp   == final_search[i].target_comp)   &&
+           (transient_couple[j].source_domain == final_search[i].source_domain) &&
+           (transient_couple[j].target_domain == final_search[i].target_domain) &&
            (transient_couple[j].interpolation == final_search[i].interpolation) ) {
 
 	transient_couple[j].final_search_idx = i;
@@ -86,9 +87,9 @@ int create_task_list ( int nbr_transient_couples ) {
       final_search[nbr_final_searches-1].nbr_relations = 1;
 
       final_search[nbr_final_searches-1].source_comp   = transient_couple[j].source_comp;
-      final_search[nbr_final_searches-1].source_grid   = transient_couple[j].source_grid;
       final_search[nbr_final_searches-1].target_comp   = transient_couple[j].target_comp;
-      final_search[nbr_final_searches-1].target_grid   = transient_couple[j].target_grid;
+      final_search[nbr_final_searches-1].source_domain = transient_couple[j].source_domain;
+      final_search[nbr_final_searches-1].target_domain = transient_couple[j].target_domain;
       final_search[nbr_final_searches-1].interpolation = transient_couple[j].interpolation;
 
       /* remember the position where we can find the task descripton for a given transient couple */
@@ -99,16 +100,16 @@ int create_task_list ( int nbr_transient_couples ) {
 
   for ( i = 0; i < nbr_final_searches; i++ ) {
     printf ( "%i : %i %i %i %i %i \n", i, final_search[i].source_comp,
-	     final_search[i].source_grid,
+	     final_search[i].source_domain,
 	     final_search[i].target_comp,
-	     final_search[i].target_grid,
+	     final_search[i].target_domain,
 	     final_search[i].interpolation);
   }
 
   printf ( " ------------ \n");
 
   /* Now, we establish a task list for the basic search. By ignoring the
-     requested interpolation we build a psooible reduced list based on
+     requested interpolation we build a possibly reduced list based on
      components and grids only. */
 
   basic_search = malloc ( nbr_basic_searches * sizeof(basic_search[0]) );
@@ -116,9 +117,9 @@ int create_task_list ( int nbr_transient_couples ) {
   /* Initialise struct for first search round (without considering the interpolation */
 
   basic_search[0].source_comp   = final_search[0].source_comp;
-  basic_search[0].source_grid   = final_search[0].source_grid;
   basic_search[0].target_comp   = final_search[0].target_comp;
-  basic_search[0].target_grid   = final_search[0].target_grid;
+  basic_search[0].source_domain = final_search[0].source_domain;
+  basic_search[0].target_domain = final_search[0].target_domain;
   basic_search[0].nbr_relations = 1;
 
   final_search[0].basic_search_idx = 0;
@@ -130,10 +131,10 @@ int create_task_list ( int nbr_transient_couples ) {
 
     for ( i = 0; i < nbr_basic_searches ; i++ ) {
 
-      if ( (final_search[j].source_comp == basic_search[i].source_comp) &&
-           (final_search[j].source_grid == basic_search[i].source_grid) &&
-           (final_search[j].target_comp == basic_search[i].target_comp) &&
-           (final_search[j].target_grid == basic_search[i].target_grid) ) {
+      if ( (final_search[j].source_comp   == basic_search[i].source_comp)   &&
+           (final_search[j].target_comp   == basic_search[i].target_comp)   &&
+           (final_search[j].source_domain == basic_search[i].source_domain) &&
+           (final_search[j].target_domain == basic_search[i].target_domain) ) {
 
         /* store relation to final search */
 
@@ -153,9 +154,9 @@ int create_task_list ( int nbr_transient_couples ) {
       basic_search = realloc ( basic_search, nbr_basic_searches * sizeof(basic_search[0]) );
 
       basic_search[nbr_basic_searches-1].source_comp   = final_search[j].source_comp;
-      basic_search[nbr_basic_searches-1].source_grid   = final_search[j].source_grid;
       basic_search[nbr_basic_searches-1].target_comp   = final_search[j].target_comp;
-      basic_search[nbr_basic_searches-1].target_grid   = final_search[j].target_grid;
+      basic_search[nbr_basic_searches-1].source_domain = final_search[j].source_domain;
+      basic_search[nbr_basic_searches-1].target_domain = final_search[j].target_domain;
       basic_search[nbr_basic_searches-1].nbr_relations = 1;
 
       /* store relation to final search */
@@ -166,9 +167,9 @@ int create_task_list ( int nbr_transient_couples ) {
 
   for ( i = 0; i < nbr_basic_searches; i++ ) {
     printf ( "%i : %i %i %i %i\n", i, final_search[i].source_comp,
-	     basic_search[i].source_grid,
+	     basic_search[i].source_domain,
 	     basic_search[i].target_comp,
-	     basic_search[i].target_grid );
+	     basic_search[i].target_domain );
   }
 
   printf ( " ============= \n");
@@ -184,7 +185,9 @@ int create_task_list ( int nbr_transient_couples ) {
 
 void get_transient_role ( struct transient_couple * transient,
                           int nbr_comps,
-                          int * comp_ids ) {
+                          int * comp_ids,
+                          int nbr_fields,
+                          int * field_ids ) {
 
   unsigned int i;
 
@@ -195,18 +198,30 @@ void get_transient_role ( struct transient_couple * transient,
     component = unique_id_to_pointer(comp_ids[i]);
 
     if ( component->global_comp_id == transient->source_comp ) {
-      transient->role = SOURCE;
+      transient->role    = SENDER;
+      transient->comp_id = comp_ids[i];
       printf ( " transient role is source\n");
     }
     else if ( component->global_comp_id == transient->target_comp ) {
-      transient->role = TARGET;
+      transient->role = RECEIVER;
+      transient->comp_id = comp_ids[i];
       printf ( " transient role is target\n");
     }
     else {
       transient->role = NONE;
+      transient->comp_id = -1;
       printf ( " transient role is NULL\n");
     }
   }
+
+  /** \todo We should link the list of transients with the grids or the domain here 
+
+  for ( j = 0; j < component->numOfGrids; j++ ) {
+      transient->domain_id = component->grids[j] ... ;
+  }
+
+  */
+
 }
 
 void set_number_of_all_transient_couples ( int value ) {

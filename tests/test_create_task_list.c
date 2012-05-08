@@ -20,11 +20,11 @@ int main () {
   /* Mimick XML input to describe transfer tasks */
 
   for ( i = 0 ; i < nbr_transient_couples; i++ ) {
-    transient_couple[i].role = SOURCE;
+    transient_couple[i].role = SENDER;
     transient_couple[i].source_comp   = i % 2;
-    transient_couple[i].source_grid   = i;
+    transient_couple[i].source_domain = i;
     transient_couple[i].target_comp   = i;
-    transient_couple[i].target_grid   = 1;
+    transient_couple[i].target_domain = 1;
     transient_couple[i].interpolation = i % 2;
   }
 
@@ -44,11 +44,11 @@ int main () {
   /* Mimick XML input to describe transfer tasks */
 
   for ( i = 0 ; i < nbr_transient_couples; i++ ) {
-    transient_couple[i].role = SOURCE;
+    transient_couple[i].role = SENDER;
     transient_couple[i].source_comp   = i % 5;
-    transient_couple[i].source_grid   = i % 2;
+    transient_couple[i].source_domain = i % 2;
     transient_couple[i].target_comp   = i % 4;
-    transient_couple[i].target_grid   = 1;
+    transient_couple[i].target_domain = 1;
     transient_couple[i].interpolation = i % 50;
   }
 
