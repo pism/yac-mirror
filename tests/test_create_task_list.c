@@ -54,6 +54,6 @@ int main () {
 
   action = create_task_list ( nbr_transient_couples );
 
-  return TEST_EXIT_CODE;;
+  return TEST_EXIT_CODE;
 }
 

@@ -99,7 +99,7 @@ int create_task_list ( int nbr_transient_couples ) {
   }
 
   for ( i = 0; i < nbr_final_searches; i++ ) {
-    printf ( "%i : %i %i %i %i %i \n", i, final_search[i].source_comp,
+    printf ( "create_task_list %i: %i %i %i %i %i \n", i, final_search[i].source_comp,
 	     final_search[i].source_domain,
 	     final_search[i].target_comp,
 	     final_search[i].target_domain,
@@ -110,7 +110,7 @@ int create_task_list ( int nbr_transient_couples ) {
 
   /* Now, we establish a task list for the basic search. By ignoring the
      requested interpolation we build a possibly reduced list based on
-     components and grids only. */
+     components and domains only. */
 
   basic_search = malloc ( nbr_basic_searches * sizeof(basic_search[0]) );
 
@@ -124,7 +124,7 @@ int create_task_list ( int nbr_transient_couples ) {
 
   final_search[0].basic_search_idx = 0;
 
-  /* Loop over final search steps and find identical grid configurations.
+  /* Loop over final search steps and find identical domain configurations.
      Note that the interpolation is ignored here.. */
 
   for ( j = 1; j < nbr_final_searches ; j++ ) {
@@ -166,7 +166,7 @@ int create_task_list ( int nbr_transient_couples ) {
   }
 
   for ( i = 0; i < nbr_basic_searches; i++ ) {
-    printf ( "%i : %i %i %i %i\n", i, final_search[i].source_comp,
+    printf ( "create_task_list %i: %i %i %i %i\n", i, final_search[i].source_comp,
 	     basic_search[i].source_domain,
 	     basic_search[i].target_comp,
 	     basic_search[i].target_domain );
@@ -184,44 +184,70 @@ int create_task_list ( int nbr_transient_couples ) {
 /* ---------------------------------------- */
 
 void get_transient_role ( struct transient_couple * transient,
-                          int nbr_comps,
-                          int * comp_ids,
+                          int nbr_components,
+                          int * component_ids,
                           int nbr_fields,
                           int * field_ids ) {
 
-  unsigned int i;
+  unsigned int i, j;
 
-  struct component * component;
+  struct component      * component;
+  struct coupling_field * cpl_field;
 
-  for ( i = 0; i < nbr_comps; i++ ) {
+  for ( i = 0; i < nbr_components; i++ ) {
 
-    component = unique_id_to_pointer(comp_ids[i]);
+    component = unique_id_to_pointer(component_ids[i]);
 
     if ( component->global_comp_id == transient->source_comp ) {
-      transient->role    = SENDER;
-      transient->comp_id = comp_ids[i];
-      printf ( " transient role is source\n");
+      transient->role         = SENDER;
+      transient->component_id = component_ids[i];
+      printf ( "get_transient_role: transient role is source\n");
     }
     else if ( component->global_comp_id == transient->target_comp ) {
-      transient->role = RECEIVER;
-      transient->comp_id = comp_ids[i];
-      printf ( " transient role is target\n");
+      transient->role         = RECEIVER;
+      transient->component_id = component_ids[i];
+      printf ( "get_transient_role: transient role is target\n");
     }
     else {
       transient->role = NONE;
-      transient->comp_id = -1;
-      printf ( " transient role is NULL\n");
+      transient->component_id = -1;
+      printf ( "get_transient_role: transient role is NULL\n");
     }
+
+    /* get the correct coupling field as we may have
+       the same field name defined in more than one
+       component of this process. */
+
+    /**  \todo Link domain with transient
+     *         - get global field IDs
+     *         - get global domain/grid IDs
+     *         - consider fields defined on several grid within one component
+     **/
+
+    if ( transient->role > NONE ) {
+
+      for ( j = 0; j < nbr_fields; j++ ) {
+
+	cpl_field = unique_id_to_pointer(field_ids[j]);
+
+	printf ("get_transient_role: global_field_id %i %i \n", 
+                 cpl_field->global_field_id, transient->global_field_id );
+	printf ("get_transient_role: component_id    %i %i \n",
+                 cpl_field->component_id   , component_ids[i] );
+
+	if ( ( cpl_field->global_field_id == transient->global_field_id) &&
+             ( cpl_field->component_id    == component_ids[i]          ) ) break;
+      }
+
+      if ( j == nbr_fields ) {
+	transient->role = NONE;
+      }
+      else {
+        transient->domain_id = pointer_to_unique_id(cpl_field->domain);
+      }
+    }
+
   }
-
-  /** \todo We should link the list of transients with the grids or the domain here 
-
-  for ( j = 0; j < component->numOfGrids; j++ ) {
-      transient->domain_id = component->grids[j] ... ;
-  }
-
-  */
-
 }
 
 void set_number_of_all_transient_couples ( int value ) {

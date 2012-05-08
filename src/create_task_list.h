@@ -16,7 +16,8 @@ enum role {
 
 struct transient_couple {
   int role;              //!< SOURCE / TARGET / NONE
-  int comp_id;           //!< local component ID to ease memory access
+  int global_field_id;   //!< global ID for this transient field
+  int component_id;      //!< local component ID to ease memory access
   int domain_id;         //!< local domain ID to ease memory access
   int source_comp;       //!< global source component ID
   int source_domain;     //!< global source grid ID
