@@ -581,6 +581,7 @@ struct temp_subdomain {
 /* -------------------------------------------------------------------------------- */
 
      void yac_cdef_field ( char const * name,
+                           int const component_id,
                            int const domain_id,
                            int const * point_ids,
                            int const * mask_ids,
@@ -628,7 +629,7 @@ struct temp_subdomain {
 
        // initialise the field structure
 
-       init_coupling_field ( cpl_field, field_name, domain, points, masks );
+       init_coupling_field ( cpl_field, field_name, component_id, domain, points, masks );
      }
 
 /* -------------------------------------------------------------------------------- */

@@ -3,19 +3,21 @@
 #include "utils.h"
 #include "fields.h"
 
-void init_coupling_field (struct coupling_field * cpl_field, char * field_name,
-                         struct domain * domain, struct points ** points,
-                         struct mask ** masks) {
+void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
+                           const int component_id,
+                           struct domain * domain, struct points ** points,
+                           struct mask ** masks) {
 
-   cpl_field->name = field_name;
-   cpl_field->domain = domain;
-   cpl_field->points = points;
-   cpl_field->masks = masks;
+   cpl_field->name            = field_name;
+   cpl_field->component_id    = component_id;
+   cpl_field->domain          = domain;
+   cpl_field->points          = points;
+   cpl_field->masks           = masks;
    cpl_field->global_field_id = (int) hash(cpl_field->name);
 
-   cpl_field->send_field_acc = NULL;
-   cpl_field->source_locs    = NULL;
-   cpl_field->target_locs    = NULL;
+   cpl_field->send_field_acc  = NULL;
+   cpl_field->source_locs     = NULL;
+   cpl_field->target_locs     = NULL;
 
    cpl_field->target_loc_size = 0;
    cpl_field->source_loc_size = 0;

@@ -296,6 +296,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 /** Definition of the coupling field
 
      \param field_name         - character string providing the name of the coupling field
+     \param component_id       - 
      \param domain_id          - 
      \param point_ids          -  
      \param mask_ids           - 
@@ -304,13 +305,14 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 */
 
        void yac_cdef_field ( char const * field_name,
+                             int const component_id,
                              int const domain_id,
                              int const * point_ids,
                              int const * mask_ids,
                              int * field_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-       FCALLSCSUB5 ( yac_cdef_field, YAC_CDEF_FIELD, yac_cdef_field, STRING, INT, INTV, INTV, PINT )
+     FCALLSCSUB6 ( yac_cdef_field, YAC_CDEF_FIELD, yac_cdef_field, STRING, INT, INT, INTV, INTV, PINT )
 #endif
 
 /* -------------------------------------------------------------------------------- */

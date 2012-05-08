@@ -471,17 +471,18 @@ subroutine yac_fdef_index_location ( subdomain_id,        &
   integer, intent (in) :: global_index_rank(nbr_entries)
 
   call yac_cdef_index_location ( subdomain_id,        &
-                                   nbr_entries,         &
-                                   location,            &
-                                   global_index,        &
-                                   global_index_rank )
+                                 nbr_entries,         &
+                                 location,            &
+                                 global_index,        &
+                                 global_index_rank )
  
 end subroutine yac_fdef_index_location
 
 ! ----------------------------- def_field -------------------------------
 
 subroutine yac_fdef_field ( field_name,      &
-                            subdomain_id,    &
+                            component_id,    &
+                            domain_id,       &
                             point_ids,       &
                             mask_ids,        &
                             field_id )
@@ -492,13 +493,15 @@ subroutine yac_fdef_field ( field_name,      &
   ! Definition of coupling fields
   !
   character(len=*), intent (in) :: field_name      !< [IN] short name of the field
-  integer, intent (in)  :: subdomain_id            !< [IN] subdomain identifier
+  integer, intent (in)  :: component_id            !< [IN] component identifier
+  integer, intent (in)  :: domain_id               !< [IN] domain identifier
   integer, intent (in)  :: point_ids(*)            !< [IN] point identifier
   integer, intent (in)  :: mask_ids(*)             !< [IN] mask identifier
   integer, intent (out) :: field_id                !< [OUT] returned field handle
 
   call yac_cdef_field ( field_name,      &
-                        subdomain_id,    &
+                        component_id,    &
+                        domain_id,       &
                         point_ids,       &
                         mask_ids,        &
                         field_id )
