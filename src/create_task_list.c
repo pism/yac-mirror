@@ -1,6 +1,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#include "component.h"
+#include "utils.h"
 #include "create_task_list.h"
 
 int create_task_list ( int nbr_transient_couples ) {
@@ -177,7 +179,35 @@ int create_task_list ( int nbr_transient_couples ) {
   return action;
 }
 
+
 /* ---------------------------------------- */
+
+void get_transient_role ( struct transient_couple * transient,
+                          int nbr_comps,
+                          int * comp_ids ) {
+
+  unsigned int i;
+
+  struct component * component;
+
+  for ( i = 0; i < nbr_comps; i++ ) {
+
+    component = unique_id_to_pointer(comp_ids[i]);
+
+    if ( component->global_comp_id == transient->source_comp ) {
+      transient->role = SOURCE;
+      printf ( " transient role is source\n");
+    }
+    else if ( component->global_comp_id == transient->target_comp ) {
+      transient->role = TARGET;
+      printf ( " transient role is target\n");
+    }
+    else {
+      transient->role = NONE;
+      printf ( " transient role is NULL\n");
+    }
+  }
+}
 
 void set_number_of_all_transient_couples ( int value ) {
   nbr_of_all_transient_couples = value;
