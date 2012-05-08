@@ -90,6 +90,22 @@ subroutine yac_fdef_subdomain ( comp_id, grid_name, subdomain_id )
 
 end subroutine yac_fdef_subdomain
 
+! ------------------------ connect_subdomain ------------------------------------
+
+subroutine yac_fconnect_subdomains ( nbr_subdomain_ids, subdomain_ids, domain_id )
+
+  use finterface_description, dummy => yac_fconnect_subdomains
+
+  integer, intent(in)  :: nbr_subdomain_ids
+  integer, intent(in)  :: subdomain_ids(nbr_subdomain_ids)
+  integer, intent(out) :: domain_id
+
+  call yac_cconnect_subdomains ( nbr_subdomain_ids,  &
+                                 subdomain_ids,      &
+                                 domain_id )
+
+end subroutine yac_fconnect_subdomains
+
 ! ------------------------- def_points ----------------------------------
 
 subroutine yac_fdef_points_reg2d_r4 ( subdomain_id,  &

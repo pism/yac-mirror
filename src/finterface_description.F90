@@ -9,6 +9,7 @@
 !>  - yac_search
 !>
 !>  - yac_fdef_subdomain
+!>  - yac_fconnect_subdomains
 !>  - yac_fdef_elements
 !>  - yac_fdef_points
 !>  - yac_fdef_point_connectivity
@@ -200,6 +201,69 @@ module finterface_description
   end interface
 
 #endif
+
+
+
+
+
+
+
+
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the subdomain definition
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fconnect_subdomains ( nbr_subdomain_ids, &
+                                          subdomain_ids,     &
+                                          domain_id )
+
+       integer, intent(in)  :: nbr_subdomain_ids                !< [IN] number of subdomains
+       integer, intent(in)  :: subdomain_ids(nbr_subdomain_ids) !< [IN] list of subdomain ids
+       integer, intent(out) :: domain_id                        !< [OUT] domain ID
+
+     end subroutine yac_fconnect_subdomains
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interface for the subdomain definition
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_cconnect_subdomains ( nbr_subdomain_ids, &
+                                          subdomain_ids,     &
+                                          domain_id ) bind( c )
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int ), value        :: nbr_subdomain_ids
+       integer ( kind=c_int ), dimension(*) :: subdomain_ids
+       integer ( kind=c_int )               :: domain_id
+
+
+     end subroutine yac_cconnect_subdomains
+
+  end interface
+
+#endif
+
+
+
+
+
+
+
+
+
 
   !> \example test_def_elements.F90
   !! This shows how to use yac_fdef_elements.
