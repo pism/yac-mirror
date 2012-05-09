@@ -65,13 +65,22 @@ struct temp_subdomain {
 
        struct component * component;
 
+       int ierr, ierror;
+
+       MPI_Comm comm_local;
+
        /* replace with communicator generated within init_comp */
 
        component = unique_id_to_pointer(comp_id);
 
-       MPI_Comm comm_local = component->communicator;
+       ierr = MPI_Comm_dup ( component->communicator, &comm_local );
 
-       int commf = MPI_Comm_c2f(comm_local);
+       if ( ierr != MPI_SUCCESS ) {
+         ierror = MPI_Error_string ( ierr, err_string, &err_len );
+         printf  ( "Error in MPI_Inititialized %s \n", err_string );
+       }
+
+       MPI_Fint commf = MPI_Comm_c2f(comm_local);
 
        *comm = commf;
 

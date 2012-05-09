@@ -23,6 +23,9 @@ program test_def_subdomain
 
   comp_name = 'test_comp'
 
+#ifdef USE_MPI
+  call yac_finit ( )
+#endif
   call yac_fdef_comp ( comp_name, comp_id )
 
 #ifdef VERBOSE
@@ -53,6 +56,10 @@ program test_def_subdomain
 
 #ifdef VERBOSE
   print *, ' def_subdomain returned subdomain_id ', subdomain_id
+#endif
+
+#ifdef USE_MPI
+  call yac_ffinalize ( )
 #endif
 
   call stop_test

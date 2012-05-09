@@ -44,6 +44,10 @@ program test_def_points
   integer  :: i, j
   logical  :: result
 
+#ifdef USE_MPI
+  call yac_finit ( )
+#endif
+
   comp_name = "dummy comp"
   ! set up dummy component
   call yac_fdef_comp ( comp_name, comp_id )
@@ -104,5 +108,9 @@ program test_def_points
 #endif
 
   call exit_tests
+
+#ifdef USE_MPI
+  call yac_ffinalize ( )
+#endif
 
 end program test_def_points

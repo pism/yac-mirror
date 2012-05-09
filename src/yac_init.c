@@ -90,7 +90,7 @@ void yac_init ( ) {
   l_debug = 1;
 
   MPI_is_initialized_by_yac = 0;
-  MPI_is_initialized         = 0;
+  MPI_is_initialized        = 0;
 
   if ( l_debug == 1 )
     strcpy (filename, "global_rank.log");
