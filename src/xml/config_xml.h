@@ -21,21 +21,27 @@ void init_config_xml(const char *filename);
  */
 void destroy_config_xml();
 
-// TODO implement
+// TODO document
 int get_number_of_components();
-component get_component(int index);   // TODO return struct
-int get_component_id(int index);
-char* get_component_name(int index);
-char* get_component_name_by_id(int component_id);
-char* get_component_model(int index);
-char* get_component_model_by_id(int component_id);
-char* get_component_simulated(int index);
-char* get_component_simulated_by_id(int component_id);
-// TODO return structs
-void get_component_transients(int index);
-void get_component_transients_by_id(int component_id);
-void get_component_grids(int index);
-void get_component_grids_by_id(int component_id);
+int get_component_id(const int component_index);
+component get_component(const int component_index, component component);
+component get_component_by_id(const int component_id, component component);
+char* get_component_name(const int component_index);
+char* get_component_name_by_id(const int component_id);
+char* get_component_model(const int component_index);
+char* get_component_model_by_id(const int component_id);
+char* get_component_simulated(const int component_index);
+char* get_component_simulated_by_id(const int component_id);
+int get_number_of_transients(const int component_index);
+int get_number_of_transients_by_id(const int component_id);
+int get_number_of_grids(const int component_index);
+int get_number_of_grids_by_id(const int component_id);
+void get_component_transients(const int component_index,
+      transient transient[]);
+void get_component_transients_by_id(const int component_id,
+      transient transient[]);
+void get_component_grids(const int component_index, grid grid[]);
+void get_component_grids_by_id(const int component_id, grid grid[]);
 
 /**
  * How many &lt;couple&gt; elements are in the XML?
