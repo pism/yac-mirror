@@ -89,9 +89,19 @@ void get_transient_role ( struct transient_couple * transient,
                           int * field_ids );
 
 /**
+ * Transfer all relevant data for the search from the XML tree
+ *
+ * @param[in] nbr_transient_couples  number of pairs of coupling fields
+ *
+ */
+
+void get_xml_configuration ( int * nbr_transient_couples );
+
+
+/**
  *  Set the number of pairs of coupling fields that was found in the xml file
  *
- * @param[in] value  number of pairs of coupling fields
+ * @param[out] value  number of pairs of coupling fields
  *
  */
 void set_number_of_all_transient_couples ( int value );

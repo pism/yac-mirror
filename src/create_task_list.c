@@ -4,6 +4,7 @@
 #include "component.h"
 #include "fields.h"
 #include "utils.h"
+#include "config_xml.h"
 #include "create_task_list.h"
 
 int create_task_list ( int nbr_transient_couples ) {
@@ -180,6 +181,56 @@ int create_task_list ( int nbr_transient_couples ) {
   return action;
 }
 
+/* ---------------------------------------- */
+
+void get_xml_configuration ( int * nbr_transient_couples ) {
+
+  int i;
+  int nbr_couples;
+  int couple;
+
+  int nbr_previous_transient_couples = 0;
+
+  *nbr_transient_couples = 0;
+
+  nbr_couples = get_number_of_couples();
+
+  printf ("Number of couples in xml is %i\n", nbr_couples); 
+
+  for ( couple = 0; couple < nbr_couples; couple++ ) {
+
+    nbr_previous_transient_couples = *nbr_transient_couples;
+
+    *nbr_transient_couples += get_number_of_transient_couples ( couple );
+
+    printf ("Number of transfer task from xml is %i\n", *nbr_transient_couples); 
+
+    if ( couple == 0 ) {
+      transient_couple = malloc ( *nbr_transient_couples * sizeof(transient_couple[0]) );
+    }
+    else {
+      transient_couple = realloc ( transient_couple, *nbr_transient_couples * sizeof(transient_couple[0]) );
+    }
+
+    /* Use XML input to describe transfer tasks */
+
+    for ( i = nbr_previous_transient_couples ; i < *nbr_transient_couples; i++ ) {
+
+      transient_couple[i].role = NONE;
+      transient_couple[i].global_field_id = 0; // needs to be replaced by xml
+      transient_couple[i].source_comp   = get_transient_couple_source_component_id(couple,i);
+      transient_couple[i].source_domain = 1;   // needs to be replaced by some global grid ID
+      transient_couple[i].target_comp   = get_transient_couple_target_component_id(couple,i);
+      transient_couple[i].target_domain = 1;   // needs to be replaced by some global grid ID
+      transient_couple[i].interpolation = i % 2;
+    }
+  }
+
+  /* Store total number of transient couples found in the XML file */
+
+  set_number_of_all_transient_couples ( *nbr_transient_couples );
+}
+
 
 /* ---------------------------------------- */
 
@@ -249,6 +300,8 @@ void get_transient_role ( struct transient_couple * transient,
 
   }
 }
+
+/* ---------------------------------------- */
 
 void set_number_of_all_transient_couples ( int value ) {
   nbr_of_all_transient_couples = value;

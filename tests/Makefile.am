@@ -91,7 +91,7 @@ test_read_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) -I$(srcdir)/../contrib
 
-LDADD = ../src/libyac.a -lm
+LDADD = ../src/libyac.a $(XML2_C_LIB) -lm
 
 AM_FCFLAGS = -I../src
 
