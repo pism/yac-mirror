@@ -1,3 +1,4 @@
+#define DEBUG
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -27,7 +28,8 @@ int create_task_list ( int nbr_transient_couples ) {
      local process. */
  
   for ( i = 0; i < nbr_transient_couples; i++ ) {
-    if ( transient_couple[0].role != NONE ) {
+    printf ("... create_task_list: transient_couple[%i].role = %i\n", i, transient_couple[i].role);
+    if ( transient_couple[i].role != NONE ) {
       action = 1;
       break;
     }
@@ -100,7 +102,7 @@ int create_task_list ( int nbr_transient_couples ) {
   }
 
   for ( i = 0; i < nbr_final_searches; i++ ) {
-    printf ( "create_task_list %i: %i %i %i %i %i \n", i, final_search[i].source_comp,
+    printf ( "... create_task_list %i: %i %i %i %i %i \n", i, final_search[i].source_comp,
 	     final_search[i].source_domain,
 	     final_search[i].target_comp,
 	     final_search[i].target_domain,
@@ -167,7 +169,7 @@ int create_task_list ( int nbr_transient_couples ) {
   }
 
   for ( i = 0; i < nbr_basic_searches; i++ ) {
-    printf ( "create_task_list %i: %i %i %i %i\n", i, final_search[i].source_comp,
+    printf ( "... create_task_list %i: %i %i %i %i\n", i, final_search[i].source_comp,
 	     basic_search[i].source_domain,
 	     basic_search[i].target_comp,
 	     basic_search[i].target_domain );
@@ -195,7 +197,7 @@ void get_xml_configuration ( int * nbr_transient_couples ) {
 
   nbr_couples = get_number_of_couples();
 
-  printf ("Number of couples in xml is %i\n", nbr_couples); 
+  printf ("... get_xml_configuration: Number of couples in xml is %i\n", nbr_couples); 
 
   for ( couple = 0; couple < nbr_couples; couple++ ) {
 
@@ -203,7 +205,7 @@ void get_xml_configuration ( int * nbr_transient_couples ) {
 
     *nbr_transient_couples += get_number_of_transient_couples ( couple );
 
-    printf ("Number of transfer task from xml is %i\n", *nbr_transient_couples); 
+    printf ("... get_xml_configuration: Number of transfer task from xml is %i\n", *nbr_transient_couples); 
 
     if ( couple == 0 ) {
       transient_couple = malloc ( *nbr_transient_couples * sizeof(transient_couple[0]) );
@@ -245,6 +247,11 @@ void get_transient_role ( struct transient_couple * transient,
   struct component      * component;
   struct coupling_field * cpl_field;
 
+  /* A transient couple has to be either SENDER or RECEIVER or NONE
+     for a particular component on a local process. If a coupling
+     field is sent and received by a particular component on a process
+     it has to appear in two different transient couples. */
+
   for ( i = 0; i < nbr_components; i++ ) {
 
     component = unique_id_to_pointer(component_ids[i]);
@@ -252,53 +259,67 @@ void get_transient_role ( struct transient_couple * transient,
     if ( component->global_comp_id == transient->source_comp ) {
       transient->role         = SENDER;
       transient->component_id = component_ids[i];
-      printf ( "get_transient_role: transient role is source\n");
+      break;
     }
     else if ( component->global_comp_id == transient->target_comp ) {
       transient->role         = RECEIVER;
       transient->component_id = component_ids[i];
-      printf ( "get_transient_role: transient role is target\n");
+      break;
     }
     else {
-      transient->role = NONE;
+      transient->role         = NONE;
       transient->component_id = -1;
-      printf ( "get_transient_role: transient role is NULL\n");
+      break;
     }
-
-    /* get the correct coupling field as we may have
-       the same field name defined in more than one
-       component of this process. */
-
-    /**  \todo Link domain with transient
-     *         - get global field IDs
-     *         - get global domain/grid IDs
-     *         - consider fields defined on several grid within one component
-     **/
-
-    if ( transient->role > NONE ) {
-
-      for ( j = 0; j < nbr_fields; j++ ) {
-
-	cpl_field = unique_id_to_pointer(field_ids[j]);
-
-	printf ("get_transient_role: global_field_id %i %i \n", 
-                 cpl_field->global_field_id, transient->global_field_id );
-	printf ("get_transient_role: component_id    %i %i \n",
-                 cpl_field->component_id   , component_ids[i] );
-
-	if ( ( cpl_field->global_field_id == transient->global_field_id) &&
-             ( cpl_field->component_id    == component_ids[i]          ) ) break;
-      }
-
-      if ( j == nbr_fields ) {
-	transient->role = NONE;
-      }
-      else {
-        transient->domain_id = pointer_to_unique_id(cpl_field->domain);
-      }
-    }
-
   }
+
+  /* get the correct coupling field as we may have
+     the same field name defined in more than one
+     component of this process. */
+
+  /**  \todo Link domain with transient
+   *         - get global field IDs
+   *         - get global domain/grid IDs
+   *         - consider fields defined on several grid within one component
+   **/
+
+  if ( transient->role > NONE ) {
+
+    for ( j = 0; j < nbr_fields; j++ ) {
+
+      cpl_field = unique_id_to_pointer(field_ids[j]);
+#ifdef DEBUG
+      printf ("... get_transient_role: global_field_id %i %i \n", 
+	      cpl_field->global_field_id, transient->global_field_id );
+      printf ("... get_transient_role: component_id    %i %i \n",
+	      cpl_field->component_id   , component_ids[i] );
+      printf ("... get_transient_role:  index %i %i \n", j, nbr_fields );
+#endif
+      if ( ( cpl_field->global_field_id == transient->global_field_id) &&
+	   ( cpl_field->component_id    == component_ids[i]          ) ) break;
+    }
+
+    if ( j == nbr_fields ) {
+      printf ("reset role\n");
+      transient->role = NONE;
+    }
+    else {
+      transient->domain_id = pointer_to_unique_id(cpl_field->domain);
+    }
+  }
+#ifdef DEBUG
+  switch (transient->role) {
+  case (SENDER):
+    printf ( "... get_transient_role: transient role is SENDER\n");
+    break;
+  case (RECEIVER):
+    printf ( "... get_transient_role: transient role is RECEIVER\n");
+    break;
+  default:
+    printf ( "... get_transient_role: transient role is NULL\n");
+    break;
+  }
+#endif
 }
 
 /* ---------------------------------------- */
