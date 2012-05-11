@@ -8,7 +8,7 @@
 #include "config_xml.h"
 #include "create_task_list.h"
 
-int create_task_list ( int nbr_transient_couples ) {
+int create_task_list ( int nbr_transient_couples, int nbr_components, int * component_ids ) {
 
   int action;
 
@@ -125,6 +125,9 @@ int create_task_list ( int nbr_transient_couples ) {
   basic_search[0].target_domain = final_search[0].target_domain;
   basic_search[0].nbr_relations = 1;
 
+  get_role ( basic_search[0].source_comp,
+             basic_search[0].target_comp, nbr_components, component_ids );
+
   final_search[0].basic_search_idx = 0;
 
   /* Loop over final search steps and find identical domain configurations.
@@ -156,18 +159,22 @@ int create_task_list ( int nbr_transient_couples ) {
       nbr_basic_searches++;
       basic_search = realloc ( basic_search, nbr_basic_searches * sizeof(basic_search[0]) );
 
+      basic_search[nbr_basic_searches-1].role          = NONE;
       basic_search[nbr_basic_searches-1].source_comp   = final_search[j].source_comp;
       basic_search[nbr_basic_searches-1].target_comp   = final_search[j].target_comp;
       basic_search[nbr_basic_searches-1].source_domain = final_search[j].source_domain;
       basic_search[nbr_basic_searches-1].target_domain = final_search[j].target_domain;
       basic_search[nbr_basic_searches-1].nbr_relations = 1;
 
+      get_role ( basic_search[nbr_basic_searches-1].source_comp,
+                 basic_search[nbr_basic_searches-1].target_comp, nbr_components, component_ids );
+
       /* store relation to final search */
 
       final_search[j].basic_search_idx = nbr_basic_searches - 1;
     }
   }
-
+ 
   for ( i = 0; i < nbr_basic_searches; i++ ) {
     printf ( "... create_task_list %i: %i %i %i %i\n", i, final_search[i].source_comp,
 	     basic_search[i].source_domain,
@@ -236,6 +243,45 @@ void get_xml_configuration ( int * nbr_transient_couples ) {
 
 /* ---------------------------------------- */
 
+int get_role ( int source_comp, int target_comp,
+               int nbr_components,
+               int * component_ids ) {
+
+  unsigned int i;
+  int role;
+
+  struct component * component;
+
+  /* The search can be applied for a sending and/or receiving component. */
+
+  for ( i = 0; i < nbr_components; i++ ) {
+
+    component = unique_id_to_pointer(component_ids[i]);
+
+    if ( component->global_comp_id == source_comp ) {
+      role = SENDER;
+      break;
+    }
+    else if ( component->global_comp_id == target_comp ) {
+      role = RECEIVER;
+      break;
+    }
+    else if ( component->global_comp_id == source_comp &&
+              component->global_comp_id == target_comp ) {
+      role = HYBRID;
+      break;
+    }         
+    else {
+      // this should not happen
+      role         = NONE;
+      break;
+    }
+  }
+  return role;
+}
+
+/* ---------------------------------------- */
+
 void get_transient_role ( struct transient_couple * transient,
                           int nbr_components,
                           int * component_ids,
@@ -244,34 +290,7 @@ void get_transient_role ( struct transient_couple * transient,
 
   unsigned int i, j;
 
-  struct component      * component;
   struct coupling_field * cpl_field;
-
-  /* A transient couple has to be either SENDER or RECEIVER or NONE
-     for a particular component on a local process. If a coupling
-     field is sent and received by a particular component on a process
-     it has to appear in two different transient couples. */
-
-  for ( i = 0; i < nbr_components; i++ ) {
-
-    component = unique_id_to_pointer(component_ids[i]);
-
-    if ( component->global_comp_id == transient->source_comp ) {
-      transient->role         = SENDER;
-      transient->component_id = component_ids[i];
-      break;
-    }
-    else if ( component->global_comp_id == transient->target_comp ) {
-      transient->role         = RECEIVER;
-      transient->component_id = component_ids[i];
-      break;
-    }
-    else {
-      transient->role         = NONE;
-      transient->component_id = -1;
-      break;
-    }
-  }
 
   /* get the correct coupling field as we may have
      the same field name defined in more than one

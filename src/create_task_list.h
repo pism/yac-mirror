@@ -11,13 +11,13 @@
 enum role {
    SENDER   =  0, //!< source component in search
    RECEIVER =  1, //!< target component in search
+   HYBRID   =  2, //!< source and target component in search
    NONE     = -1  //!< neither source nor target
 };
 
 struct transient_couple {
   int role;              //!< SOURCE / TARGET / NONE
   int global_field_id;   //!< global ID for this transient field
-  int component_id;      //!< local component ID to ease memory access
   int domain_id;         //!< local domain ID to ease memory access
   int source_comp;       //!< global source component ID
   int source_domain;     //!< global source grid ID
@@ -38,6 +38,7 @@ struct final_search {
 };
 
 struct basic_search {
+  int role;              //!< SOURCE / TARGET / HYBRID / NONE
   int source_comp;       //!< global source component ID
   int source_domain;     //!< global source grid ID
   int target_comp;       //!< global target component ID
@@ -65,10 +66,30 @@ int nbr_of_basic_searches;
  * \return 0 if no search has to be performed
  * \return 1 if some search has to be performed
  *
- * @param[in] nbr_transient_couples  number of pairs of coupling fields
+ * @param[in] nbr_transient_couples number of pairs of coupling fields
+ * @param[in] nbr_components        number of components defined on the process
+ * @param[in] component_ids         list of defined component ids
  *
  */
-int create_task_list ( int nbr_transient_couples );
+int create_task_list ( int nbr_transient_couples, int nbr_components, int * component_ids );
+
+/**
+ * Determine the role of a particular search task for a component on
+ * the local process. It can act as source, target, both.
+ *
+ * \return SENDER   if some search has to be performed as a source
+ * \return RECEIVER if some search has to be performed as a target
+ * \return HYBRID   if some search has to be performed as source and target
+ *
+ * @param[in] source_comp     global source componet ID
+ * @param[in] target_comp     global target componet ID
+ * @param[in] nbr_components  number of components defined by def_comp on the process
+ * @param[in] component_ids   list of (the nbr_comp) component ids
+ *
+ */
+int get_role ( int source_comp, int target_comp,
+               int nbr_components,
+               int * component_ids );
 
 /**
  * Determine the role of a particular component on the local process for
@@ -93,6 +114,8 @@ void get_transient_role ( struct transient_couple * transient,
  *
  * @param[in] nbr_transient_couples  number of pairs of coupling fields
  *
+ * \remark nbr_fields and nbr_comps need to encompass the
+ *         total number of fields and components defined on the local process
  */
 
 void get_xml_configuration ( int * nbr_transient_couples );

@@ -149,7 +149,6 @@ void yac_csearch_dummy ( int nbr_comps,
                          int nbr_fields,
 			 int * field_ids,
                          int * ierror ) {
-
   unsigned int i;
 
   int nbr_transient_couples;
@@ -168,13 +167,17 @@ void yac_csearch_dummy ( int nbr_comps,
   printf (".. yac_csearch: calling get_transient_role\n");
 
   for ( i = 0 ; i < nbr_transient_couples; i++ ) {
+    transient_couple[i].role = get_role (transient_couple[i].source_comp,
+                                         transient_couple[i].target_comp,
+                                          nbr_comps, comp_ids );
+
     get_transient_role ( &transient_couple[i], nbr_comps, comp_ids,  nbr_fields, field_ids );
     printf (".. yac_csearch: transient_couple[%i].role = %i\n", i, transient_couple[i].role);
   }
 
   printf (".. yac_csearch: calling create_task_list\n");
 
-  action = create_task_list ( nbr_transient_couples );
+  action = create_task_list ( nbr_transient_couples, nbr_comps, comp_ids );
 
   printf (".. yac_csearch: create_task_list returned %i\n", action);
 
@@ -187,5 +190,4 @@ void yac_csearch_dummy ( int nbr_comps,
 
   destroy_config_xml ();
   *ierror = 0;
-
 }

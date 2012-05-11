@@ -1,4 +1,7 @@
 #include "tests.h"
+#include "component.h"
+#include "utils.h"
+
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -6,10 +9,17 @@
 
 int main () {
 
-  int nbr_transient_couples;
+  int nbr_transient_couples = 2;
+  int nbr_components        = 1;
+  int component_ids[1];
+  struct component * component;
 
   int i;
   int action;
+
+  component = malloc ( 1 * sizeof (*component) );
+  init_component ( component, "test");
+  component_ids[0] = pointer_to_unique_id(component);
 
   nbr_transient_couples = 2;
 
@@ -28,7 +38,7 @@ int main () {
     transient_couple[i].interpolation = i % 2;
   }
 
-  action = create_task_list ( nbr_transient_couples );
+  action = create_task_list ( nbr_transient_couples, nbr_components, component_ids );
 
   if ( action == 0 ) {
     printf ( "No component as either source or target.\n");
@@ -52,7 +62,7 @@ int main () {
     transient_couple[i].interpolation = i % 50;
   }
 
-  action = create_task_list ( nbr_transient_couples );
+  action = create_task_list ( nbr_transient_couples, nbr_components, component_ids );
 
   return TEST_EXIT_CODE;
 }
