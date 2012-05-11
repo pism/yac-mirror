@@ -92,9 +92,8 @@ int get_role ( int source_comp, int target_comp,
                int * component_ids );
 
 /**
- * Determine the role of a particular component on the local process for
- * the exchange of a transient. It can act as source or target or will
- * be flagged as NONE if it does not participate in the exchange.
+ * Determine the domain (the lcoal source or target gird)
+ * on which the transient couple is defined.
  *
  * @param[in] transient  number of pairs of coupling fields
  * @param[in] nbr_comps  number of components defined by def_comp on the process
@@ -103,11 +102,11 @@ int get_role ( int source_comp, int target_comp,
  * @param[in] comp_ids   list of (the nbr_fields) field ids
  *
  */
-void get_transient_role ( struct transient_couple * transient,
-                          int nbr_comps,
-                          int * comp_ids,
-                          int nbr_fields,
-                          int * field_ids );
+void get_transient_domain ( struct transient_couple * transient,
+                            int nbr_comps,
+                            int * comp_ids,
+                            int nbr_fields,
+                            int * field_ids );
 
 /**
  * Transfer all relevant data for the search from the XML tree

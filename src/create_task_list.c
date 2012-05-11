@@ -282,12 +282,11 @@ int get_role ( int source_comp, int target_comp,
 
 /* ---------------------------------------- */
 
-void get_transient_role ( struct transient_couple * transient,
-                          int nbr_components,
-                          int * component_ids,
-                          int nbr_fields,
-                          int * field_ids ) {
-
+void get_transient_domain ( struct transient_couple * transient,
+                            int nbr_components,
+                            int * component_ids,
+                            int nbr_fields,
+                            int * field_ids ) {
   unsigned int i, j;
 
   struct coupling_field * cpl_field;
@@ -308,18 +307,18 @@ void get_transient_role ( struct transient_couple * transient,
 
       cpl_field = unique_id_to_pointer(field_ids[j]);
 #ifdef DEBUG
-      printf ("... get_transient_role: global_field_id %i %i \n", 
+      printf ("... get_transient_domain: global_field_id %i %i \n", 
 	      cpl_field->global_field_id, transient->global_field_id );
-      printf ("... get_transient_role: component_id    %i %i \n",
+      printf ("... get_transient_domain: component_id    %i %i \n",
 	      cpl_field->component_id   , component_ids[i] );
-      printf ("... get_transient_role:  index %i %i \n", j, nbr_fields );
+      printf ("... get_transient_domain:  index %i %i \n", j, nbr_fields );
 #endif
       if ( ( cpl_field->global_field_id == transient->global_field_id) &&
 	   ( cpl_field->component_id    == component_ids[i]          ) ) break;
     }
 
     if ( j == nbr_fields ) {
-      printf ("reset role\n");
+      printf ("WARNING: role is reset to NONE because we did not find any corresponding coupling field.\n");
       transient->role = NONE;
     }
     else {
@@ -329,13 +328,13 @@ void get_transient_role ( struct transient_couple * transient,
 #ifdef DEBUG
   switch (transient->role) {
   case (SENDER):
-    printf ( "... get_transient_role: transient role is SENDER\n");
+    printf ( "... get_transient_domain: transient role is SENDER\n");
     break;
   case (RECEIVER):
-    printf ( "... get_transient_role: transient role is RECEIVER\n");
+    printf ( "... get_transient_domain: transient role is RECEIVER\n");
     break;
   default:
-    printf ( "... get_transient_role: transient role is NULL\n");
+    printf ( "... get_transient_domain: transient role is NULL\n");
     break;
   }
 #endif
