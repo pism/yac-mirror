@@ -106,6 +106,7 @@ the <em>cfortran.h</em> or, as an option, via the ISO-C standard.</p>
    <dd>
         yac_cinit<br />
         yac_cdef_subdomain<br />
+        yac_cconnect_subdomains<br />
         yac_cdef_points<br />
         yac_cdef_elements<br />
         yac_cdef_mask<br />
@@ -122,7 +123,8 @@ the <em>cfortran.h</em> or, as an option, via the ISO-C standard.</p>
    <br />
    <dd>
         yac_finit<br />
-        yac_cfef_subdomain<br />
+        yac_fdef_subdomain<br />
+        yac_fconnect_subdomains<br />
         yac_fdef_points<br />
         yac_fdef_elements<br />
         yac_fdef_mask<br />
