@@ -9,29 +9,29 @@
  **/
 
 enum role {
-   SENDER   =  0, //!< source component in search
-   RECEIVER =  1, //!< target component in search
-   HYBRID   =  2, //!< source and target component in search
-   NONE     = -1  //!< neither source nor target
+   SENDER   =  0,        //!< source component in search
+   RECEIVER =  1,        //!< target component in search
+   HYBRID   =  2,        //!< source and target component in search
+   NONE     = -1         //!< neither source nor target
 };
 
 struct transient_couple {
   int role;              //!< SOURCE / TARGET / NONE
   int global_field_id;   //!< global ID for this transient field
   int domain_id;         //!< local domain ID to ease memory access
-  int source_comp;       //!< global source component ID
-  int source_domain;     //!< global source grid ID
-  int target_comp;       //!< global target component ID
-  int target_domain;     //!< global target grid ID
+  int source_comp_id;    //!< global source component ID
+  int source_domain_id;  //!< global source domain ID
+  int target_comp_id;    //!< global target component ID
+  int target_domain_id;  //!< global target domain ID
   int interpolation;     //!< identifier for the interpolation
   int final_search_idx;  //!< link to final search  
 };
 
 struct final_search {
-  int source_comp;       //!< global source component ID
-  int source_domain;     //!< global source grid ID
-  int target_comp;       //!< global target component ID
-  int target_domain;     //!< global target component ID
+  int source_comp_id;    //!< global source component ID
+  int source_domain_id;  //!< global source domain ID
+  int target_comp_id;    //!< global target component ID
+  int target_domain_id;  //!< global target component ID
   int interpolation;     //!< interpolation type
   int basic_search_idx;  //!< link to basic search
   int nbr_relations;     //!< number of basic searches covered
@@ -39,18 +39,18 @@ struct final_search {
 
 struct basic_search {
   int role;              //!< SOURCE / TARGET / HYBRID / NONE
-  int source_comp;       //!< global source component ID
-  int source_domain;     //!< global source grid ID
-  int target_comp;       //!< global target component ID
-  int target_domain;     //!< global target grid ID
+  int source_comp_id;    //!< global source component ID
+  int source_domain_id;  //!< global source domain ID
+  int target_comp_id;    //!< global target component ID
+  int target_domain_id;  //!< global target domain ID
   int nbr_relations;     //!< number of connections covered
 };
 
-struct transient_couple * transient_couple;
-struct basic_search * basic_search;
-struct final_search * final_search;
+struct transient_couple * transient_couple; //!< list of all transient coupled over all given couples
+struct basic_search * basic_search;         //!< list of cell (or basic) search tasks
+struct final_search * final_search;         //!< list of final search tasks
 
-int nbr_of_all_transient_couples;
+int nbr_of_transient_couples;
 int nbr_of_final_searches;
 int nbr_of_basic_searches;
 
@@ -81,13 +81,13 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
  * \return RECEIVER if some search has to be performed as a target
  * \return HYBRID   if some search has to be performed as source and target
  *
- * @param[in] source_comp     global source componet ID
- * @param[in] target_comp     global target componet ID
+ * @param[in] source_comp_id  global source componet ID
+ * @param[in] target_comp_id  global target componet ID
  * @param[in] nbr_components  number of components defined by def_comp on the process
  * @param[in] component_ids   list of (the nbr_comp) component ids
  *
  */
-int get_role ( int source_comp, int target_comp,
+int get_role ( int source_comp_id, int target_comp_id,
                int nbr_components,
                int * component_ids );
 
@@ -118,21 +118,6 @@ void get_transient_domain ( struct transient_couple * transient,
  */
 
 void get_xml_configuration ( int * nbr_transient_couples );
-
-
-/**
- *  Set the number of pairs of coupling fields that was found in the xml file
- *
- * @param[out] value  number of pairs of coupling fields
- *
- */
-void set_number_of_all_transient_couples ( int value );
-
-/**
- *  \return total number of pairs of coupling fields that was found in the xml file
- *
- */
-int get_number_of_all_transient_couples ();
 
 /**
  *  \return total number of basic searches with participation of the local process

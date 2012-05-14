@@ -26,15 +26,16 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
   /* check whether local components are included in the xml list
      action == 0 means that no search tasks are requested for the
      local process. */
- 
+
   for ( i = 0; i < nbr_transient_couples; i++ ) {
+#ifdef DEBUG
     printf ("... create_task_list: transient_couple[%i].role = %i\n", i, transient_couple[i].role);
+#endif
     if ( transient_couple[i].role != NONE ) {
       action = 1;
       break;
     }
   }
-
   if ( action == 0 ) return action;
 
   /* as there is at least one search required we continue ... */
@@ -51,10 +52,10 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
 
   final_search = malloc ( nbr_final_searches * sizeof(final_search[0]) );
 
-  final_search[0].source_comp   = transient_couple[0].source_comp;
-  final_search[0].target_comp   = transient_couple[0].target_comp;
-  final_search[0].source_domain = transient_couple[0].source_domain;
-  final_search[0].target_domain = transient_couple[0].target_domain;
+  final_search[0].source_comp_id   = transient_couple[0].source_comp_id;
+  final_search[0].target_comp_id   = transient_couple[0].target_comp_id;
+  final_search[0].source_domain_id = transient_couple[0].source_domain_id;
+  final_search[0].target_domain_id = transient_couple[0].target_domain_id;
   final_search[0].interpolation = transient_couple[0].interpolation;
   final_search[0].nbr_relations = 1;
 
@@ -66,11 +67,11 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
 
     for ( i = 0; i < nbr_final_searches; i++ ) {
 
-      if ( (transient_couple[j].source_comp   == final_search[i].source_comp)   &&
-           (transient_couple[j].target_comp   == final_search[i].target_comp)   &&
-           (transient_couple[j].source_domain == final_search[i].source_domain) &&
-           (transient_couple[j].target_domain == final_search[i].target_domain) &&
-           (transient_couple[j].interpolation == final_search[i].interpolation) ) {
+      if ( (transient_couple[j].source_comp_id   == final_search[i].source_comp_id)   &&
+           (transient_couple[j].target_comp_id   == final_search[i].target_comp_id)   &&
+           (transient_couple[j].source_domain_id == final_search[i].source_domain_id) &&
+           (transient_couple[j].target_domain_id == final_search[i].target_domain_id) &&
+           (transient_couple[j].interpolation    == final_search[i].interpolation) ) {
 
 	transient_couple[j].final_search_idx = i;
 	final_search[i].nbr_relations++;
@@ -89,28 +90,28 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
 
       final_search[nbr_final_searches-1].nbr_relations = 1;
 
-      final_search[nbr_final_searches-1].source_comp   = transient_couple[j].source_comp;
-      final_search[nbr_final_searches-1].target_comp   = transient_couple[j].target_comp;
-      final_search[nbr_final_searches-1].source_domain = transient_couple[j].source_domain;
-      final_search[nbr_final_searches-1].target_domain = transient_couple[j].target_domain;
-      final_search[nbr_final_searches-1].interpolation = transient_couple[j].interpolation;
+      final_search[nbr_final_searches-1].source_comp_id   = transient_couple[j].source_comp_id;
+      final_search[nbr_final_searches-1].target_comp_id   = transient_couple[j].target_comp_id;
+      final_search[nbr_final_searches-1].source_domain_id = transient_couple[j].source_domain_id;
+      final_search[nbr_final_searches-1].target_domain_id = transient_couple[j].target_domain_id;
+      final_search[nbr_final_searches-1].interpolation    = transient_couple[j].interpolation;
 
       /* remember the position where we can find the task descripton for a given transient couple */
 
       transient_couple[j].final_search_idx = nbr_final_searches-1;
     }
   }
-
+#ifdef DEBUG
   for ( i = 0; i < nbr_final_searches; i++ ) {
-    printf ( "... create_task_list %i: %i %i %i %i %i \n", i, final_search[i].source_comp,
-	     final_search[i].source_domain,
-	     final_search[i].target_comp,
-	     final_search[i].target_domain,
+    printf ( "... create_task_list %i: %i %i %i %i %i \n", i,
+             final_search[i].source_comp_id,
+	     final_search[i].source_domain_id,
+	     final_search[i].target_comp_id,
+	     final_search[i].target_domain_id,
 	     final_search[i].interpolation);
   }
-
   printf ( " ------------ \n");
-
+#endif
   /* Now, we establish a task list for the basic search. By ignoring the
      requested interpolation we build a possibly reduced list based on
      components and domains only. */
@@ -119,14 +120,14 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
 
   /* Initialise struct for first search round (without considering the interpolation */
 
-  basic_search[0].source_comp   = final_search[0].source_comp;
-  basic_search[0].target_comp   = final_search[0].target_comp;
-  basic_search[0].source_domain = final_search[0].source_domain;
-  basic_search[0].target_domain = final_search[0].target_domain;
-  basic_search[0].nbr_relations = 1;
+  basic_search[0].source_comp_id   = final_search[0].source_comp_id;
+  basic_search[0].target_comp_id   = final_search[0].target_comp_id;
+  basic_search[0].source_domain_id = final_search[0].source_domain_id;
+  basic_search[0].target_domain_id = final_search[0].target_domain_id;
+  basic_search[0].nbr_relations    = 1;
 
-  get_role ( basic_search[0].source_comp,
-             basic_search[0].target_comp, nbr_components, component_ids );
+  get_role ( basic_search[0].source_comp_id,
+             basic_search[0].target_comp_id, nbr_components, component_ids );
 
   final_search[0].basic_search_idx = 0;
 
@@ -137,10 +138,10 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
 
     for ( i = 0; i < nbr_basic_searches ; i++ ) {
 
-      if ( (final_search[j].source_comp   == basic_search[i].source_comp)   &&
-           (final_search[j].target_comp   == basic_search[i].target_comp)   &&
-           (final_search[j].source_domain == basic_search[i].source_domain) &&
-           (final_search[j].target_domain == basic_search[i].target_domain) ) {
+      if ( (final_search[j].source_comp_id   == basic_search[i].source_comp_id)   &&
+           (final_search[j].target_comp_id   == basic_search[i].target_comp_id)   &&
+           (final_search[j].source_domain_id == basic_search[i].source_domain_id) &&
+           (final_search[j].target_domain_id == basic_search[i].target_domain_id) ) {
 
         /* store relation to final search */
 
@@ -159,31 +160,31 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
       nbr_basic_searches++;
       basic_search = realloc ( basic_search, nbr_basic_searches * sizeof(basic_search[0]) );
 
-      basic_search[nbr_basic_searches-1].role          = NONE;
-      basic_search[nbr_basic_searches-1].source_comp   = final_search[j].source_comp;
-      basic_search[nbr_basic_searches-1].target_comp   = final_search[j].target_comp;
-      basic_search[nbr_basic_searches-1].source_domain = final_search[j].source_domain;
-      basic_search[nbr_basic_searches-1].target_domain = final_search[j].target_domain;
-      basic_search[nbr_basic_searches-1].nbr_relations = 1;
+      basic_search[nbr_basic_searches-1].role             = NONE;
+      basic_search[nbr_basic_searches-1].source_comp_id   = final_search[j].source_comp_id;
+      basic_search[nbr_basic_searches-1].target_comp_id   = final_search[j].target_comp_id;
+      basic_search[nbr_basic_searches-1].source_domain_id = final_search[j].source_domain_id;
+      basic_search[nbr_basic_searches-1].target_domain_id = final_search[j].target_domain_id;
+      basic_search[nbr_basic_searches-1].nbr_relations    = 1;
 
-      get_role ( basic_search[nbr_basic_searches-1].source_comp,
-                 basic_search[nbr_basic_searches-1].target_comp, nbr_components, component_ids );
+      get_role ( basic_search[nbr_basic_searches-1].source_comp_id,
+                 basic_search[nbr_basic_searches-1].target_comp_id, nbr_components, component_ids );
 
       /* store relation to final search */
 
       final_search[j].basic_search_idx = nbr_basic_searches - 1;
     }
   }
- 
+ #ifdef DEBUG
   for ( i = 0; i < nbr_basic_searches; i++ ) {
-    printf ( "... create_task_list %i: %i %i %i %i\n", i, final_search[i].source_comp,
-	     basic_search[i].source_domain,
-	     basic_search[i].target_comp,
-	     basic_search[i].target_domain );
+    printf ( "... create_task_list %i: %i %i %i %i\n", i,
+             final_search[i].source_comp_id,
+	     basic_search[i].source_domain_id,
+	     basic_search[i].target_comp_id,
+	     basic_search[i].target_domain_id );
   }
-
   printf ( " ============= \n");
-
+#endif
   nbr_of_final_searches = nbr_final_searches;
   nbr_of_basic_searches = nbr_basic_searches;
 
@@ -203,17 +204,17 @@ void get_xml_configuration ( int * nbr_transient_couples ) {
   *nbr_transient_couples = 0;
 
   nbr_couples = get_number_of_couples();
-
+#ifdef DEBUG
   printf ("... get_xml_configuration: Number of couples in xml is %i\n", nbr_couples); 
-
+#endif
   for ( couple = 0; couple < nbr_couples; couple++ ) {
 
     nbr_previous_transient_couples = *nbr_transient_couples;
 
     *nbr_transient_couples += get_number_of_transient_couples ( couple );
-
+#ifdef DEBUG
     printf ("... get_xml_configuration: Number of transfer task from xml is %i\n", *nbr_transient_couples); 
-
+#endif
     if ( couple == 0 ) {
       transient_couple = malloc ( *nbr_transient_couples * sizeof(transient_couple[0]) );
     }
@@ -226,24 +227,20 @@ void get_xml_configuration ( int * nbr_transient_couples ) {
     for ( i = nbr_previous_transient_couples ; i < *nbr_transient_couples; i++ ) {
 
       transient_couple[i].role = NONE;
-      transient_couple[i].global_field_id = 0; // needs to be replaced by xml
-      transient_couple[i].source_comp   = get_transient_couple_source_component_id(couple,i);
-      transient_couple[i].source_domain = 1;   // needs to be replaced by some global grid ID
-      transient_couple[i].target_comp   = get_transient_couple_target_component_id(couple,i);
-      transient_couple[i].target_domain = 1;   // needs to be replaced by some global grid ID
-      transient_couple[i].interpolation = i % 2;
+      transient_couple[i].global_field_id  = 0; // needs to be replaced by xml
+      transient_couple[i].source_comp_id   = get_transient_couple_source_component_id(couple,i);
+      transient_couple[i].source_domain_id = 1;   // needs to be replaced by some global grid ID
+      transient_couple[i].target_comp_id   = get_transient_couple_target_component_id(couple,i);
+      transient_couple[i].target_domain_id = 1;   // needs to be replaced by some global grid ID
+      transient_couple[i].interpolation    = i % 2;
     }
   }
-
-  /* Store total number of transient couples found in the XML file */
-
-  set_number_of_all_transient_couples ( *nbr_transient_couples );
 }
 
 
 /* ---------------------------------------- */
 
-int get_role ( int source_comp, int target_comp,
+int get_role ( int source_comp_id, int target_comp_id,
                int nbr_components,
                int * component_ids ) {
 
@@ -258,22 +255,22 @@ int get_role ( int source_comp, int target_comp,
 
     component = unique_id_to_pointer(component_ids[i]);
 
-    if ( component->global_comp_id == source_comp ) {
+    if ( component->global_comp_id == source_comp_id ) {
       role = SENDER;
       break;
     }
-    else if ( component->global_comp_id == target_comp ) {
+    else if ( component->global_comp_id == target_comp_id ) {
       role = RECEIVER;
       break;
     }
-    else if ( component->global_comp_id == source_comp &&
-              component->global_comp_id == target_comp ) {
-      role = HYBRID;
+    else if ( component->global_comp_id == source_comp_id &&
+              component->global_comp_id == target_comp_id ) {
+      role = HYBRID; // coupled to oneself
       break;
     }         
     else {
       // this should not happen
-      role         = NONE;
+      role = NONE;
       break;
     }
   }
@@ -333,23 +330,14 @@ void get_transient_domain ( struct transient_couple * transient,
   case (RECEIVER):
     printf ( "... get_transient_domain: transient role is RECEIVER\n");
     break;
+  case (HYBRID):
+    printf ( "... get_transient_domain: transient role is HYBRID\n");
+    break;
   default:
-    printf ( "... get_transient_domain: transient role is NULL\n");
+    printf ( "... get_transient_domain: transient role is NONE\n");
     break;
   }
 #endif
-}
-
-/* ---------------------------------------- */
-
-void set_number_of_all_transient_couples ( int value ) {
-  nbr_of_all_transient_couples = value;
-}
-
-/* ---------------------------------------- */
-
-int get_number_of_all_transient_couples () {
-  return nbr_of_all_transient_couples;
 }
 
 /* ---------------------------------------- */

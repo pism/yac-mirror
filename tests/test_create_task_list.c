@@ -30,12 +30,12 @@ int main () {
   /* Mimick XML input to describe transfer tasks */
 
   for ( i = 0 ; i < nbr_transient_couples; i++ ) {
-    transient_couple[i].role = SENDER;
-    transient_couple[i].source_comp   = i % 2;
-    transient_couple[i].source_domain = i;
-    transient_couple[i].target_comp   = i;
-    transient_couple[i].target_domain = 1;
-    transient_couple[i].interpolation = i % 2;
+    transient_couple[i].role             = SENDER;
+    transient_couple[i].source_comp_id   = i % 2;
+    transient_couple[i].source_domain_id = i;
+    transient_couple[i].target_comp_id   = i;
+    transient_couple[i].target_domain_id = 1;
+    transient_couple[i].interpolation    = i % 2;
   }
 
   action = create_task_list ( nbr_transient_couples, nbr_components, component_ids );
@@ -54,12 +54,12 @@ int main () {
   /* Mimick XML input to describe transfer tasks */
 
   for ( i = 0 ; i < nbr_transient_couples; i++ ) {
-    transient_couple[i].role = SENDER;
-    transient_couple[i].source_comp   = i % 5;
-    transient_couple[i].source_domain = i % 2;
-    transient_couple[i].target_comp   = i % 4;
-    transient_couple[i].target_domain = 1;
-    transient_couple[i].interpolation = i % 50;
+    transient_couple[i].role             = SENDER;
+    transient_couple[i].source_comp_id   = i % 5;
+    transient_couple[i].source_domain_id = i % 2;
+    transient_couple[i].target_comp_id   = i % 4;
+    transient_couple[i].target_domain_id = 1;
+    transient_couple[i].interpolation    = i % 50;
   }
 
   action = create_task_list ( nbr_transient_couples, nbr_components, component_ids );
