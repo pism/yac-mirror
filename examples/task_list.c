@@ -66,25 +66,6 @@ int main () {
 
   yac_csearch ( nbr_comps, comp_ids, nbr_fields, field_ids, &ierror );
 
-  int nbr_basic_searches = get_number_of_basic_searches ();
-  int nbr_final_searches = get_number_of_final_searches ();
-
-  for ( i = 0; i < nbr_basic_searches; i++ ) {
-    printf ( ". main: %i : %i %i %i %i\n", i, basic_search[i].source_comp_id,
-	                                      basic_search[i].source_domain_id,
-	                                      basic_search[i].target_comp_id,
-	                                      basic_search[i].target_domain_id );
-  }
-
-  printf ( " ------------ \n");
-
-  for ( i = 0; i < nbr_final_searches; i++ ) {
-    printf ( ". main: %i : %i %i %i %i %i \n", i, final_search[i].source_comp_id,
-	                                          final_search[i].source_domain_id,
-	                                          final_search[i].target_comp_id,
-	                                          final_search[i].target_domain_id,
-	                                          final_search[i].interpolation);
-  }
   return TEST_EXIT_CODE;
 }
 
