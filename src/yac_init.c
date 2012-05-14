@@ -1,11 +1,16 @@
 #include <stdio.h>
 #include <string.h>
+#include "config_xml.h"
 #include "yacpar.h"
 
 void yac_init ( ) {
 
   char filename[132];
   int l_debug;
+
+  /* Get the XML configuration tree */
+
+  init_config_xml ("coupling.xml");
 
 #ifdef USE_MPI 
 

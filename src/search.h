@@ -85,3 +85,15 @@ void do_point_search_p (struct grid const grid_data, unsigned const search_id,
  * @param[in] search_id
  */
 void free_search(unsigned search_id);
+
+/** End of the definition phase, invocation of the search
+ *
+ *   \param[in] nbr_comps          - number of components defined on the calling process
+ *   \param[in] comp_ids           - list of component IDs as they are returned by yac_cdef_comp 
+ *   \param[in] nbr_fields         - number of fields defined on the calling process
+ *   \param[in] field_ids          - list of field IDs as they are returned by yac_cdef_field
+ */
+int start_search (  int nbr_comps,
+		    int * comp_ids,
+		    int nbr_fields,
+		    int * field_ids );

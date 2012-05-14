@@ -1035,10 +1035,12 @@ module finterface_description
 
   interface
 
-     subroutine yac_fsearch ( nbr_comps, comp_ids, ierror )
+     subroutine yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
 
        integer, intent (in)  :: nbr_comps             !< [IN]  number of components
        integer, intent (in)  :: comp_ids(nbr_comps)   !< [IN]  list of component IDs 
+       integer, intent (in)  :: nbr_fields            !< [IN]  number of fields
+       integer, intent (in)  :: field_ids(nbr_fields) !< [IN]  list of field IDs 
        integer, intent (out) :: ierror                !< [OUT] returned error handler
 
      end subroutine yac_fsearch
@@ -1055,13 +1057,15 @@ module finterface_description
 
   interface
 
-     subroutine yac_csearch ( nbr_comps, comp_ids, ierror ) bind(c)
+     subroutine yac_csearch ( nbr_comps, comp_ids,  nbr_fields, field_ids, ierror ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
-       integer ( kind=c_int ), value :: nbr_comps           !< [IN]  number of components
-       integer ( kind=c_int )        :: comp_ids(nbr_comps) !< [IN]  list of component IDs 
-       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+       integer ( kind=c_int ), value :: nbr_comps            !< [IN]  number of components
+       integer ( kind=c_int )        :: comp_ids(nbr_comps)  !< [IN]  list of component IDs 
+       integer ( kind=c_int ), value :: nbr_fields           !< [IN]  number of fields
+       integer ( kind=c_int )        :: field_ids(nbr_comps) !< [IN]  list of field IDs 
+       integer ( kind=c_int )        :: ierror               !< [OUT] returned error handler
 
      end subroutine yac_csearch
 

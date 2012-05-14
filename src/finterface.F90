@@ -651,14 +651,16 @@ end subroutine yac_fget_localcomm
 
 ! ------------------- search/end of definition -------------------------
 
-subroutine yac_fsearch ( nbr_comps, comp_ids, ierror )
+subroutine yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
 
    use finterface_description, dummy => yac_fsearch
 
    integer, intent (in)  :: nbr_comps
    integer, intent (in)  :: comp_ids(nbr_comps)
+   integer, intent (in)  :: nbr_fields
+   integer, intent (in)  :: field_ids(nbr_fields)
    integer, intent (out) :: ierror
 
-   call yac_csearch  ( nbr_comps, comp_ids, ierror )
+   call yac_csearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
 
 end subroutine yac_fsearch

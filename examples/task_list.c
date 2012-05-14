@@ -5,17 +5,10 @@
 #include "utils.h"
 #include "component.h"
 #include "fields.h"
+#include "interface.h"
 #include "create_task_list.h"
 
-void yac_cinit_dummy ();
-
 void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids );
-
-void yac_csearch_dummy ( int nbr_comps,
-                         int * comp_ids,
-                         int nbr_fields,
-			 int * field_ids,
-                         int * ierror );
 
 /* ------------------------------------------------- */
 
@@ -36,7 +29,7 @@ int main () {
 
   printf (". main: calling yac_cinit\n");
 
-  yac_cinit_dummy ();
+  yac_cinit ();
 
   /* The usual component definition. In yac_cdef_comp we need to
      assign global component IDs which we get from the XML layer. */
@@ -71,48 +64,28 @@ int main () {
 
   printf (". main: calling yac_csearch\n");
 
-  yac_csearch_dummy ( nbr_comps, comp_ids, nbr_fields, field_ids, &ierror );
+  yac_csearch ( nbr_comps, comp_ids, nbr_fields, field_ids, &ierror );
 
   int nbr_basic_searches = get_number_of_basic_searches ();
   int nbr_final_searches = get_number_of_final_searches ();
 
   for ( i = 0; i < nbr_basic_searches; i++ ) {
-    printf ( ". main: %i : %i %i %i %i\n", i, basic_search[i].source_comp,
-	                                      basic_search[i].source_domain,
-	                                      basic_search[i].target_comp,
-	                                      basic_search[i].target_domain );
+    printf ( ". main: %i : %i %i %i %i\n", i, basic_search[i].source_comp_id,
+	                                      basic_search[i].source_domain_id,
+	                                      basic_search[i].target_comp_id,
+	                                      basic_search[i].target_domain_id );
   }
 
   printf ( " ------------ \n");
 
   for ( i = 0; i < nbr_final_searches; i++ ) {
-    printf ( ". main: %i : %i %i %i %i %i \n", i, final_search[i].source_comp,
-	                                          final_search[i].source_domain,
-	                                          final_search[i].target_comp,
-	                                          final_search[i].target_domain,
+    printf ( ". main: %i : %i %i %i %i %i \n", i, final_search[i].source_comp_id,
+	                                          final_search[i].source_domain_id,
+	                                          final_search[i].target_comp_id,
+	                                          final_search[i].target_domain_id,
 	                                          final_search[i].interpolation);
   }
   return TEST_EXIT_CODE;
-}
-
-/* ---------------------------------------------------------- */
-
-void yac_cinit_dummy () {
-
-  int nbr_transient_couples;
-
-  /* Get the XML configuration tree */
-
-  init_config_xml ("coupling.xml");
-
-  /* Extract and store data from the XML tree */
-
-  printf (".. yac_cinit: calling get_xml_configuration\n");
-
-  get_xml_configuration( &nbr_transient_couples );
-
-  printf (".. yac_cinit: The XML file contains %i transient couples.\n", nbr_transient_couples);
-
 }
 
 /* ---------------------------------------------------------- */
@@ -140,54 +113,4 @@ void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids ) {
   global_comp_id = get_first_component_id ( 0 );
   component->global_comp_id = global_comp_id;
 
-}
-
-/* ---------------------------------------------------------- */
-
-void yac_csearch_dummy ( int nbr_comps,
-			 int * comp_ids,
-                         int nbr_fields,
-			 int * field_ids,
-                         int * ierror ) {
-  unsigned int i;
-
-  int nbr_transient_couples;
-  int action;
-
-  *ierror = 1;
-
-  nbr_transient_couples = get_number_of_all_transient_couples ();
-
-  // transient_couples = get_transient_couples ();
-
-  /* At the beginning of the yac_csearch we have to determine
-     the role of the local process, whether it serves as a
-     target or a source. */
-
-  printf (".. yac_csearch: calling get_transient_role\n");
-
-  for ( i = 0 ; i < nbr_transient_couples; i++ ) {
-    transient_couple[i].role = get_role (transient_couple[i].source_comp,
-                                         transient_couple[i].target_comp,
-                                          nbr_comps, comp_ids );
-
-    get_transient_role ( &transient_couple[i], nbr_comps, comp_ids,  nbr_fields, field_ids );
-    printf (".. yac_csearch: transient_couple[%i].role = %i\n", i, transient_couple[i].role);
-  }
-
-  printf (".. yac_csearch: calling create_task_list\n");
-
-  action = create_task_list ( nbr_transient_couples, nbr_comps, comp_ids );
-
-  printf (".. yac_csearch: create_task_list returned %i\n", action);
-
-  if ( action == 0 ) exit(-1);
-
-  /* End of reading in XML configuration
-
-     Possibly, this can be done at the beginning of the yac_csearch.
-     Or do we have to keep this open until the end of the run? */
-
-  destroy_config_xml ();
-  *ierror = 0;
 }

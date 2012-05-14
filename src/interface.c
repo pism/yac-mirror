@@ -14,6 +14,7 @@
 #include "grid.h"
 #include "grid_unstruct.h"
 #include "grid_reg2d.h"
+#include "search.h"
 
 struct pre_subdomain {
 
@@ -669,7 +670,9 @@ struct temp_subdomain {
 
 void yac_csearch ( int nbr_comps,
                    int * comp_ids,
+                   int nbr_fields,
+		   int * field_ids,
                    int * ierror ) {
-  return 0;
 
+  ierror = start_search ( nbr_comps, comp_ids, nbr_fields, field_ids );
 }

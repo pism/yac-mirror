@@ -363,13 +363,17 @@ FCALLSCSUB5 ( yac_cput, YAC_CPUT, yac_cput, INT, INT, INT, DOUBLEV, PINT )
 
      \param nbr_comps          - number of components defined on the calling process
      \param comp_ids           - list of component IDs as they are returned by yac_cdef_comp 
+     \param nbr_fields         - number of fields defined on the calling process
+     \param field_ids          - list of field IDs as they are returned by yac_cdef_field 
      \param ierror             - returned error
 */
 
 void yac_csearch ( int nbr_comps,
                    int * comp_ids,
+                   int nbr_fields,
+		   int * field_ids,
                    int * ierror );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB3 ( yac_csearch, YAC_CSEARCH, yac_csearch, INT, INTV, PINT )
+FCALLSCSUB5 ( yac_csearch, YAC_CSEARCH, yac_csearch, INT, INTV, INT, INTV, PINT )
 #endif

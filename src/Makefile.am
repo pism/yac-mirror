@@ -62,13 +62,13 @@ libyac_a_SOURCES = 							\
 	points.h							\
 	quicksort.c							\
         split.c                                                         \
+	start_search.c							\
 	utils.c		 						\
 	utils.h								\
 	wavg_interpolation.c						\
 	wavg_interpolation.h						\
 	yac_init.c							\
 	yac_finalize.c							\
-	yac_search.c							\
 	yac_send.c                                                      \
         xml/config_xml.c                                                \
         xml/config_xml.h
