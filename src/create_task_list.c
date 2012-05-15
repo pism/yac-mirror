@@ -193,7 +193,7 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
 
 /* ---------------------------------------- */
 
-void get_xml_configuration ( int * nbr_transient_couples ) {
+void get_transient_configuration ( int * nbr_transient_couples ) {
 
   int i;
   int nbr_couples;
@@ -205,7 +205,7 @@ void get_xml_configuration ( int * nbr_transient_couples ) {
 
   nbr_couples = get_number_of_couples();
 #ifdef DEBUG
-  printf ("... get_xml_configuration: Number of couples in xml is %i\n", nbr_couples); 
+  printf ("... get_transient_configuration: Number of couples in xml is %i\n", nbr_couples); 
 #endif
   for ( couple = 0; couple < nbr_couples; couple++ ) {
 
@@ -213,7 +213,7 @@ void get_xml_configuration ( int * nbr_transient_couples ) {
 
     *nbr_transient_couples += get_number_of_transient_couples ( couple );
 #ifdef DEBUG
-    printf ("... get_xml_configuration: Number of transfer task from xml is %i\n", *nbr_transient_couples); 
+    printf ("... get_transient_configuration: Number of transfer task from xml is %i\n", *nbr_transient_couples); 
 #endif
     if ( couple == 0 ) {
       transient_couple = malloc ( *nbr_transient_couples * sizeof(transient_couple[0]) );
@@ -236,7 +236,6 @@ void get_xml_configuration ( int * nbr_transient_couples ) {
     }
   }
 }
-
 
 /* ---------------------------------------- */
 
@@ -298,7 +297,7 @@ void get_transient_domain ( struct transient_couple * transient,
    *         - consider fields defined on several grid within one component
    **/
 
-  if ( transient->role > NONE ) {
+  if ( transient->role != NONE ) {
 
     for ( j = 0; j < nbr_fields; j++ ) {
 

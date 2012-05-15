@@ -117,7 +117,7 @@ void get_transient_domain ( struct transient_couple * transient,
  *         total number of fields and components defined on the local process
  */
 
-void get_xml_configuration ( int * nbr_transient_couples );
+void get_transient_configuration ( int * nbr_transient_couples );
 
 /**
  *  \return total number of basic searches with participation of the local process
