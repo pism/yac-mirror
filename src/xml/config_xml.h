@@ -24,8 +24,8 @@ void destroy_config_xml();
 // TODO document
 int get_number_of_components();
 int get_component_id(const int component_index);
-component get_component(const int component_index, component component);
-component get_component_by_id(const int component_id, component component);
+void get_component(const int component_index, component component);
+void get_component_by_id(const int component_id, component component);
 char* get_component_name(const int component_index);
 char* get_component_name_by_id(const int component_id);
 char* get_component_model(const int component_index);
