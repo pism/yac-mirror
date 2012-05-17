@@ -7,49 +7,49 @@
 	xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
 	
 	<components>
-		<component id="C1">
+		<component id="1"> 
 			<name>ICON-ocean</name>
 			<model>some_model...</model>
 			<simulated>ocean</simulated>
 			<transients>
-				<transient id="C1T1" transient_standard_name="sea_surface_temperature" />
-				<transient id="C1T2" transient_standard_name="age_of_sea_ice" />
-				<transient id="C1T3" transient_standard_name="air_density" />
-				<transient id="C1T4" transient_standard_name="air_pressure_at_sea_level" />
+				<transient id="1" transient_standard_name="sea_surface_temperature" />
+				<transient id="2" transient_standard_name="age_of_sea_ice" />
+				<transient id="3" transient_standard_name="air_density" />
+				<transient id="4" transient_standard_name="air_pressure_at_sea_level" />
 			</transients>
 			<grids>
-				<grid id="G1">name1</grid>
-				<grid id="G2">name2</grid>
+				<grid id="1">name1</grid>
+				<grid id="2">name2</grid>
 			</grids>
 		</component>
-		<component id="C2">
+		<component id="2">
 			<name>ICON-atmosphere</name>
 			<model>...</model>
 			<simulated>atmosphere</simulated>
 			<transients>
-				<transient id="C2T1" transient_standard_name="wind_speed" />
-				<transient id="C2T2" transient_standard_name="water_flux_into_sea_water" />
-				<transient id="C2T3" transient_standard_name="grid_eastward_wind" />
-				<transient id="C2T4" transient_standard_name="grid_northward_wind" />
+				<transient id="5" transient_standard_name="wind_speed" />
+				<transient id="6" transient_standard_name="water_flux_into_sea_water" />
+				<transient id="7" transient_standard_name="grid_eastward_wind" />
+				<transient id="8" transient_standard_name="grid_northward_wind" />
 			</transients>
 			<grids>
-				<grid id="G3">name1</grid>
-				<grid id="G4">name2</grid>
+				<grid id="3">name1</grid>
+				<grid id="4">name2</grid>
 			</grids>
 		</component>
-		<component id="C3">
+		<component id="3">
 			<name>...</name>
 			<model>...</model>
 			<simulated>atmosphere</simulated>
 			<transients>
-				<transient id="C3T1" transient_standard_name="std_name_1" />
-				<transient id="C3T2" transient_standard_name="std_name_2" />
-				<transient id="C3T3" transient_standard_name="std_name_3" />
-				<transient id="C3T4" transient_standard_name="std_name_4" />
+				<transient id="9" transient_standard_name="std_name_1" />
+				<transient id="10" transient_standard_name="std_name_2" />
+				<transient id="11" transient_standard_name="std_name_3" />
+				<transient id="12" transient_standard_name="std_name_4" />
 			</transients>
 			<grids>
-				<grid id="G5">name1</grid>
-				<grid id="G6">name2</grid>
+				<grid id="5">name1</grid>
+				<grid id="6">name2</grid>
 			</grids>
 		</component>
 	</components>
@@ -57,14 +57,14 @@
 	<couples>
 		<couple> 
 		
-			<component1 component_id="C1" />
-			<component2 component_id="C2" />
+			<component1 component_id="1" />
+			<component2 component_id="2" />
 			
 			<minimal_period unit="nbr_secs">60</minimal_period>
 			
 			<transient_couple from="1" to="2">
-				<source transient_id="C1T1" uses_grid="G1" />
-				<target transient_id="C3T1" uses_grid="G3" />
+				<source transient_id="1" uses_grid="20" />
+				<target transient_id="5" uses_grid="3" />
 				<numerics datatype="xs:double" />
 				<period_multiple>5</period_multiple>
 				<interpolation_requirements
@@ -75,8 +75,8 @@
 			</transient_couple>
 			
 			<transient_couple from="2" to="1">
-				<source transient_id="C2T1" uses_grid="G1" />
-				<target transient_id="C1T4" uses_grid="G4" />
+				<source transient_id="5" uses_grid="1" />
+				<target transient_id="4" uses_grid="4" />
 				<numerics datatype="xs:double" />
 				<period_multiple>5</period_multiple>
 				<interpolation_requirements
