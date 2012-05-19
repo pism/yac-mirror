@@ -126,16 +126,19 @@ void destroy_config_xml() {
    fprintf(stdout, "Successfully freed document tree.\n");
 }
 
+// tested
 int get_number_of_components() {
    check_init(__LINE__);
    return no_of_components;
 }
 
+// tested
 int get_number_of_couples() {
    check_init(__LINE__);
    return no_of_couples;
 }
 
+// tested
 int get_component_id(const int component_index) {
    check_component_parameter(component_index, __LINE__);
    xmlNodePtr component_node = get_component_node(component_index);
@@ -143,24 +146,25 @@ int get_component_id(const int component_index) {
    return atoi(id_value);
 }
 
-void get_component(const int component_index, component component) {
+// tested
+void get_component(const int component_index, component* component) {
    check_component_parameter(component_index, __LINE__);
    xmlNodePtr component_node = get_component_node(component_index);
    xmlNodePtr name_node = get_node_by_name(component_node, NAME);
    xmlChar* id_value = xmlGetProp(component_node, (const xmlChar*) ID);
-   component.name = (char*) name_node->children->content;
-   component.global_id = atoi((char*) id_value);
+   component->name = (char*) name_node->children->content;
+   component->global_id = atoi((char*) id_value);
 }
 
-void get_component_by_id(const int component_id, component component) {
+void get_component_by_id(const int component_id, component* component) {
    check_init(__LINE__);
    xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
    xmlNodePtr component_node = get_child_element_by_id_attribute(
          components_node, component_id);
    xmlNodePtr name_node = get_node_by_name(component_node, NAME);
    xmlChar* id_value = xmlGetProp(component_node, (const xmlChar*) ID);
-   component.name = (char*) name_node->children->content;
-   component.global_id = atoi((char*) id_value);
+   component->name = (char*) name_node->children->content;
+   component->global_id = atoi((char*) id_value);
 }
 
 char* get_component_name(const int component_index) {
@@ -560,6 +564,7 @@ xmlNodePtr get_child_element_by_id_attribute(const xmlNodePtr node,
    // TODO snprintf
    sprintf(buffer, "%d", id_value);
    char* id = buffer;
+   // TODO return NULL if not found
    while (child) {
       if (xmlStrcmp(xmlGetProp(child, (const xmlChar*) ID),
             (const xmlChar*) id)) {
@@ -639,19 +644,20 @@ xmlNodePtr get_component_node(const int component_index) {
 
 xmlNodePtr get_transient_couple_node(const int couple,
       const int transient_couple) {
-   xmlNodePtr couple_node = nth_node(coupling->children, couple);
+   xmlNodePtr couple_node = nth_node(coupling, couple);
    return nth_node(couple_node->children, FIRSTTRANSIENT + transient_couple);
 }
 
-xmlNodePtr nth_node(xmlNodePtr node, int n) {
-   while (node) {
-      if (node->type != XML_ELEMENT_NODE)
-         node = node->next;
+xmlNodePtr nth_node(xmlNodePtr parents_node, int n) {
+   xmlNodePtr child = parents_node->children;
+   while (child) {
+      if (child->type != XML_ELEMENT_NODE)
+         child = child->next;
       else if (n == 0)
-         return node;
+         return child;
       else {
          --n;
-         node = node->next;
+         child = child->next;
       }
    }
    return NULL;
