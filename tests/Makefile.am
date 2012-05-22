@@ -1,4 +1,5 @@
 noinst_PROGRAMS =							\
+	test_area.x                                                     \
 	test_bsend.x							\
 	test_bisection.x						\
 	test_bnd_circle.x						\
@@ -28,6 +29,8 @@ noinst_PROGRAMS =							\
 	test_points.x							\
 	test_polecover.x						\
 	test_quicksort.x
+
+test_area_x_SOURCES = test_area.c
 
 test_bsend_x_SOURCES = test_bsend.c
 

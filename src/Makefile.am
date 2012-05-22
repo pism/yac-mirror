@@ -1,6 +1,8 @@
 lib_LIBRARIES = libyac.a
 
 libyac_a_SOURCES = 							\
+        area.h                                                          \
+        area.c                                                          \
 	avg_interpolation.c						\
 	avg_interpolation.h						\
 	bisection_search.c						\

@@ -1,0 +1,83 @@
+#ifndef AREA_H
+#define AREA_H
+
+/** \example test_area.c
+ * A test for different area calculations.
+ */
+
+/** \file area.h
+  * \brief Structs and interfaces for area
+  *
+  * Taken from:
+  *
+  * http://www.psjournal.com/gis/Area-of-Polygon-on-a-Sphere-Algorithm-2534-.htm
+  *
+  * Bob (Robert G.) Chamberlain <rgc@jpl.nasa.gov>
+  *
+  * See also:
+  * Robert.G.Chamberlain, William.H.Duquette
+  * Jet Propulsion Laboratory
+  * Some Algorithms for Polygons on a Sphere.
+  * Association of American Geographers Annual Meeting San Francisco, California
+  * 17 - 21 April 2007
+  *
+  * Given a polygon with N edges, each of which is a segment of a great
+  * circle. The polygon must be simply connected (a single piece), without
+  * holes, and no edge may cross another. Neither pole may be inside the
+  * polygon.
+  *
+  * The polygon is described in a counterclockwise direction by a succession
+  * of vertices, numbered from 0 to N-1. A vertex N, if given, is identical
+  * to vertex 0. Note that "inside" and "outside" are defined by the
+  * requirement that the polygon be counterclockwise. (If the polygon is
+  * described in a clockwise direction, the area computed will be negative.)
+  *
+  * The location of each vertex is given by latitude and longitude. In this
+  * algorithm, latitude and longitude are expressed in radians.
+  *
+  * Latitude is zero at the equator; north is positive, south is negative.
+  * The latitude of point i is denoted by lat.i or lat.(i)
+  *
+  * Longitude is zero at Greenwich: east is positive, west is negative. The
+  * longitude of point i is denoted by lon.i or lon.(i)
+  *
+  * With the radius of the Earth denoted by R, the area of the polygon,
+  * expressed in the square of the units used for R, is given by:
+  *
+  * Area = - ( R^2 / 2 ) * ( SUM )
+  *
+  * SUM = ( lon.1     - lon.(N-1) ) * sin( lat.0 )
+  *     + ( lon.2     - lon.0     ) * sin( lat.1 )
+  *     + ( lon.3     - lon.1     ) * sin( lat.2 )
+  *     + ( lon.4     - lon.2     ) * sin( lat.3 )
+  *     + ...
+  *     + ( lon.(N-1) - lon.(N-3) ) * sin( lat.(N-2) )
+  *     + ( lon.0     - lon.(N-2) ) * sin( lat.(N-1) ) 
+  *
+  * \remark This does not work for cells that include the pole.
+  *
+ **/
+
+
+#define EARTH_RADIUS 6371.2290
+#define PI_DOUBLE    3.14159265358979323846264338327950288
+
+static double const EarthRadius  = EARTH_RADIUS;
+static double const Pi           = PI_DOUBLE;
+static double const rad          = PI_DOUBLE / 180.0;
+static double const EarthRadius2 = EARTH_RADIUS * EARTH_RADIUS / 2.0 ;
+
+struct polygon {
+  double lon;
+  double lat;
+};
+
+/** \brief Calculate the area of a polygon on a sphere
+ **/
+
+double area ( unsigned const N , struct polygon * vertex );
+
+#undef EARTH_RADIUS
+#undef PI_DOUBLE
+
+#endif // AREA_H
