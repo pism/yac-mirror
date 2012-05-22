@@ -3,14 +3,14 @@
 #include "area.h"
 #include "tests.h"
 
-#define VERBOSE
+#undef VERBOSE
 
 int main (void) {
 
    struct polygon * Quad;
    struct polygon * Tri;
 
-   double my_area;
+   double area;
    unsigned i;
 
    Quad = malloc( 4 * sizeof(*Quad) );
@@ -43,10 +43,10 @@ int main (void) {
    Quad[3].lon =  0.0;
    Quad[3].lat = -0.5;
 
-   my_area = area(4, Quad);
+   area = polygon_area(4, Quad);
 
 #ifdef VERBOSE
-   printf ( "Area of quad     over Equator is %f \n", my_area );
+   printf ( "Area of quad     over Equator is %f \n", area );
 #endif
 
    /* Half of the above Quad */
@@ -58,10 +58,10 @@ int main (void) {
    Tri[2].lon =  0.0;
    Tri[2].lat = -0.5;
 
-   my_area = area(3, Tri);
+   area = polygon_area(3, Tri);
 
 #ifdef VERBOSE
-   printf ( "Area of triangle over Equator is %f \n", my_area );
+   printf ( "Area of triangle over Equator is %f \n", area );
 #endif
 
    /* set the test data
@@ -87,10 +87,10 @@ int main (void) {
    Quad[3].lon = -0.5;
    Quad[3].lat =  0.5;
 
-   my_area = area(4, Quad);
+   area = polygon_area(4, Quad);
 
 #ifdef VERBOSE
-   printf ( "Area of quad     over Equator is %f \n", my_area );
+   printf ( "Area of quad     over Equator is %f \n", area );
 #endif
 
    /* Half of the above Quad */
@@ -102,10 +102,10 @@ int main (void) {
    Tri[2].lon = -0.5;
    Tri[2].lat =  0.5;
 
-   my_area = area(3, Tri);
+   area = polygon_area(3, Tri);
 
 #ifdef VERBOSE
-   printf ( "Area of triangle over Equator is %f \n", my_area );
+   printf ( "Area of triangle over Equator is %f \n", area );
 #endif
 
    free(Quad);

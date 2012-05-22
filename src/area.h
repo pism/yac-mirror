@@ -6,8 +6,35 @@
  */
 
 /** \file area.h
-  * \brief Structs and interfaces for area
+  * \brief Structs and interfaces for area calculations
   *
+  **/
+
+#define EARTH_RADIUS 6371.2290
+#define PI_DOUBLE    3.14159265358979323846264338327950288
+
+static double const EarthRadius  = EARTH_RADIUS;
+static double const Pi           = PI_DOUBLE;
+static double const rad          = PI_DOUBLE / 180.0;
+static double const EarthRadius2 = EARTH_RADIUS * EARTH_RADIUS / 2.0 ;
+
+struct polygon {
+  double lon;
+  double lat;
+};
+
+struct vector_3d {
+  double x[3];
+};
+
+struct triangle_3d {
+  struct vector_3d x0;
+  struct vector_3d x1;
+  struct vector_3d x2;
+};
+
+/** \brief Calculate the area of a polygon on a sphere
+ *
   * Taken from:
   *
   * http://www.psjournal.com/gis/Area-of-Polygon-on-a-Sphere-Algorithm-2534-.htm
@@ -58,24 +85,42 @@
   *
  **/
 
+double polygon_area ( unsigned const N , struct polygon * vertex );
 
-#define EARTH_RADIUS 6371.2290
-#define PI_DOUBLE    3.14159265358979323846264338327950288
 
-static double const EarthRadius  = EARTH_RADIUS;
-static double const Pi           = PI_DOUBLE;
-static double const rad          = PI_DOUBLE / 180.0;
-static double const EarthRadius2 = EARTH_RADIUS * EARTH_RADIUS / 2.0 ;
+/** \brief Calculate the area of a triangle on a sphere
+ *
+  * adapted from the ICON code, mo_base_geometry.f90
+  * originally written by Luis Kornblueh, MPI-M. 
+  *
+  * vertex coordinates need to be provided as cartesian coordinates
+  *
+  **/
 
-struct polygon {
-  double lon;
-  double lat;
-};
+double triangle_area ( struct triangle_3d triangle );
 
-/** \brief Calculate the area of a polygon on a sphere
- **/
+/** \brief Scalar product in cartesian coordinates
+ *
+ *  The algorithm is based on Girards' theorem and formula.
+ *
+ *  R:  Earth radius
+ *  n:  number of vertices
+ *  pi: guess what
+ *  Theta: Sum of inner angle of the element (in rad)
+ *
+ *  The Formula reads as
+ *
+ *  S = [ Theta - (n-2) * pi ] * R*R
+ *
+ *  Ad with n=3 for triangles simplifies to
+ *
+ *  S = [ Theta - pi ] * R*R
+ */
+double scalar_product ( struct vector_3d a, struct vector_3d b );
 
-double area ( unsigned const N , struct polygon * vertex );
+/** \brief Vector or cross product in cartesian coordinates
+ */
+struct vector_3d cross_product ( struct vector_3d a, struct vector_3d b );
 
 #undef EARTH_RADIUS
 #undef PI_DOUBLE
