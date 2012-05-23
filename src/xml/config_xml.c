@@ -20,6 +20,10 @@ static const char MODEL[] = "model";
 static const char SIMULATED[] = "simulated";
 static const char TRANSIENTS[] = "transients";
 static const char GRIDS[] = "grids";
+static const char COMPONENT_1[] = "component1";
+static const char COMPONENT_2[] = "component2";
+static const char COMPONENT_ID[] = "component_id";
+static const char MIN_PERIOD[] = "minimal_period";
 static const char UNIT[] = "unit";
 static const char TRANSIENT_COUPLE[] = "transient_couple";
 static const char FROM[] = "from";
@@ -64,12 +68,13 @@ int get_transient_couple_component_id(const int couple,
 char* get_transient_standard_name(const int couple, const int transient_couple,
       const int source_or_target);
 xmlNodePtr get_component_node(const int component_index);
+xmlNodePtr get_couple_node(const int couple_index);
 xmlNodePtr get_transient_couple_node(const int couple,
       const int transient_couple);
 xmlNodePtr nth_node(xmlNodePtr node, int n);
 xmlNodePtr get_node_by_name(xmlNodePtr node, const char* name);
-int get_number_of_elements_of_name(xmlNodePtr node, const char* name);
-int get_element_child_count(xmlNodePtr children);
+int get_number_of_elements_of_name(xmlNodePtr parent_node, const char* name);
+int get_element_child_count(xmlNodePtr parent_node);
 
 // interface functions
 
@@ -161,6 +166,12 @@ void get_component_by_id(const int component_id, component* component) {
    xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
    xmlNodePtr component_node = get_child_element_by_id_attribute(
          components_node, component_id);
+   if (component_node == NULL) {
+      fprintf(stderr, "no component with ID %d \n", component_id);
+      free(component);
+      component = NULL;
+      return;
+   }
    xmlNodePtr name_node = get_node_by_name(component_node, NAME);
    xmlChar* id_value = xmlGetProp(component_node, (const xmlChar*) ID);
    component->name = (char*) name_node->children->content;
@@ -237,14 +248,18 @@ void get_component_transients(const int component_index,
    check_component_parameter(component_index, __LINE__);
    xmlNodePtr component_node = get_component_node(component_index);
    xmlNodePtr transients_node = get_node_by_name(component_node, TRANSIENTS);
-   xmlNodePtr children = transients_node->children;
+   xmlNodePtr child = transients_node->children;
    int i = 0;
-   while (children) {
-      transients[i].name = (char*) xmlGetProp(children,
+   while (child) {
+      if (child->type != XML_ELEMENT_NODE) {
+         child = child->next;
+         continue;
+      }
+      transients[i].name = (char*) xmlGetProp(child,
             (const xmlChar*) TRANSIENT_STANDARD_NAME);
-      transients[i].global_id = atoi((char*) xmlGetProp(children,
+      transients[i].global_id = atoi((char*) xmlGetProp(child,
             (const xmlChar*) ID));
-      children = children->next;
+      child = child->next;
       ++i;
    }
 }
@@ -257,14 +272,18 @@ void get_component_transients_by_id(const int component_id,
    xmlNodePtr component_node = get_child_element_by_id_attribute(
          components_node, component_id);
    xmlNodePtr transients_node = get_node_by_name(component_node, TRANSIENTS);
-   xmlNodePtr children = transients_node->children;
+   xmlNodePtr child = transients_node->children;
    int i = 0;
-   while (children) {
-      transients[i].name = (char*) xmlGetProp(children,
+   while (child) {
+      if (child->type != XML_ELEMENT_NODE) {
+         child = child->next;
+         continue;
+      }
+      transients[i].name = (char*) xmlGetProp(child,
             (const xmlChar*) TRANSIENT_STANDARD_NAME);
-      transients[i].global_id = atoi((char*) xmlGetProp(children,
+      transients[i].global_id = atoi((char*) xmlGetProp(child,
             (const xmlChar*) ID));
-      children = children->next;
+      child = child->next;
       ++i;
    }
 }
@@ -293,8 +312,11 @@ void get_component_grids(const int component_index, grid grids[]) {
    xmlNodePtr children = grids_node->children;
    int i = 0;
    while (children) {
-      grids[i].name = (char*) xmlGetProp(children,
-            (const xmlChar*) TRANSIENT_STANDARD_NAME);
+      if (children->type != XML_ELEMENT_NODE) {
+         children = children->next;
+         continue;
+      }
+      grids[i].name = (char*) children->children->content;
       grids[i].global_id = atoi(
             (char*) xmlGetProp(children, (const xmlChar*) ID));
       children = children->next;
@@ -312,8 +334,11 @@ void get_component_grids_by_id(const int component_id, grid grids[]) {
    xmlNodePtr children = grids_node->children;
    int i = 0;
    while (children) {
-      grids[i].name = (char*) xmlGetProp(children,
-            (const xmlChar*) TRANSIENT_STANDARD_NAME);
+      if (children->type != XML_ELEMENT_NODE) {
+         children = children->next;
+         continue;
+      }
+      grids[i].name = (char*) children->children->content;
       grids[i].global_id = atoi(
             (char*) xmlGetProp(children, (const xmlChar*) ID));
       children = children->next;
@@ -323,18 +348,22 @@ void get_component_grids_by_id(const int component_id, grid grids[]) {
 
 // <couples>
 
-int get_first_component_id(const int couple) {
-   check_couple_parameter(couple, __LINE__);
-   char* attribute_value = get_component_attribute_value(couple, COMPONENT1,
-         ATTR_LOCAL_ID);
+int get_first_component_id(const int couple_index) {
+   check_couple_parameter(couple_index, __LINE__);
+   xmlNodePtr couple_node = get_couple_node(couple_index);
+   xmlNodePtr component1_node = get_node_by_name(couple_node, COMPONENT_1);
+   char* attribute_value = xmlGetProp(component1_node,
+         (const xmlChar*) COMPONENT_ID);
    // TODO error if attr_value != int
    return atoi(attribute_value);
 }
 
-int get_second_component_id(const int couple) {
-   check_couple_parameter(couple, __LINE__);
-   char* attribute_value = get_component_attribute_value(couple, COMPONENT2,
-         ATTR_LOCAL_ID);
+int get_second_component_id(const int couple_index) {
+   check_couple_parameter(couple_index, __LINE__);
+   xmlNodePtr couple_node = get_couple_node(couple_index);
+   xmlNodePtr component2_node = get_node_by_name(couple_node, COMPONENT_2);
+   char* attribute_value = xmlGetProp(component2_node,
+         (const xmlChar*) COMPONENT_ID);
    // TODO error if attr_value != int
    return atoi(attribute_value);
 }
@@ -369,39 +398,44 @@ char* get_second_component_simulated(const int couple) {
    return get_component_attribute_value(couple, COMPONENT2, ATTR_SIMULATED);
 }
 
-int get_minimal_period(const int couple) {
-   check_couple_parameter(couple, __LINE__);
-   xmlNodePtr couple_node = nth_node(coupling->children, couple);
-   xmlNodePtr minimal_period_node = nth_node(couple_node->children, MINPERIOD);
-   xmlChar* content = minimal_period_node->children->content;
+int get_minimal_period(const int couple_index) {
+   check_couple_parameter(couple_index, __LINE__);
+   xmlNodePtr couple_node = get_couple_node(couple_index);
+   xmlNodePtr min_per_node = get_node_by_name(couple_node, MIN_PERIOD);
+   char* content = (char*) min_per_node->children->content;
    // TODO error if attr_value != int
-   return atoi((char*) content);
+   return atoi(content);
 }
 
-char* get_minimal_period_unit(const int couple) {
-   check_couple_parameter(couple, __LINE__);
-   xmlNodePtr couple_node = nth_node(coupling->children, couple);
-   xmlNodePtr minimal_period_node = nth_node(couple_node->children, MINPERIOD);
-   xmlChar* attribute_value = xmlGetProp(minimal_period_node,
-         (const xmlChar*) UNIT);
+char* get_minimal_period_unit(const int couple_index) {
+   check_couple_parameter(couple_index, __LINE__);
+   xmlNodePtr couple_node = get_couple_node(couple_index);
+   xmlNodePtr min_per_node = get_node_by_name(couple_node, MIN_PERIOD);
+   xmlChar* attribute_value = xmlGetProp(min_per_node, (const xmlChar*) UNIT);
    return (char*) attribute_value;
 }
 
 int get_number_of_transient_couples(const int couple) {
    check_couple_parameter(couple, __LINE__);
-   xmlNodePtr couple_node = nth_node(coupling->children, couple);
-   xmlNodePtr couple_node_children = couple_node->children;
-   int i = 0;
-   while (couple_node_children) {
-      if (!xmlStrcmp(couple_node_children->name,
-            (const xmlChar*) TRANSIENT_COUPLE)) {
-         ++i;
-      }
-      couple_node_children = couple_node_children->next;
-   }
-   // TODO test if i == 0
-   no_of_transient_couples[couple] = i;
-   return i;
+   xmlNodePtr couple_node = get_couple_node(couple);
+   int transient_couples = get_number_of_elements_of_name(couple_node,
+         TRANSIENT_COUPLE);
+   return transient_couples;
+//
+//
+//   xmlNodePtr couple_node = nth_node(coupling->children, couple);
+//   xmlNodePtr couple_node_children = couple_node->children;
+//   int i = 0;
+//   while (couple_node_children) {
+//      if (!xmlStrcmp(couple_node_children->name,
+//            (const xmlChar*) TRANSIENT_COUPLE)) {
+//         ++i;
+//      }
+//      couple_node_children = couple_node_children->next;
+//   }
+//   // TODO test if i == 0
+//   no_of_transient_couples[couple] = i;
+//   return i;
 }
 
 int get_transient_couple_source_component_id(const int couple,
@@ -549,36 +583,43 @@ void check_couple_parameters(const int couple, const int transient_couple,
 
 int get_number_of_component_elements(const xmlNodePtr coupling) {
    xmlNodePtr components = get_node_by_name(coupling, COMPONENTS);
-   return get_element_child_count(components->children);
+   return get_element_child_count(components);
 }
 
 int get_number_of_couple_elements(const xmlNodePtr coupling) {
    xmlNodePtr couples = get_node_by_name(coupling, COUPLES);
-   return get_element_child_count(couples->children);
+   return get_element_child_count(couples);
 }
 
 xmlNodePtr get_child_element_by_id_attribute(const xmlNodePtr node,
       const int id_value) {
    xmlNodePtr child = node->children;
    char buffer[50];
-   // TODO snprintf
-   sprintf(buffer, "%d", id_value);
+   snprintf(buffer, sizeof(buffer), "%d", id_value);
    char* id = buffer;
-   // TODO return NULL if not found
+   int found = 0;
    while (child) {
-      if (xmlStrcmp(xmlGetProp(child, (const xmlChar*) ID),
+      if (!xmlStrcmp(xmlGetProp(child, (const xmlChar*) ID),
             (const xmlChar*) id)) {
+         found = 1;
          break;
       }
       child = child->next;
    }
-   return child;
+   if (found) {
+      return child;
+   } else {
+      return NULL;
+   }
 }
 
 // TODO local id does not exist anymore
+// @Deprecated
 char* get_component_attribute_value(const int couple, const int component_index,
       const enum component_attribute attribute) {
-   xmlNodePtr couple_node = nth_node(coupling->children, couple);
+   xmlNodePtr couples_node = get_node_by_name(coupling, COUPLES);
+   xmlNodePtr couple_node = nth_node(couples_node, couple);
+
    xmlNodePtr component_node = nth_node(couple_node->children, component_index);
    xmlChar* attribute_value = NULL;
    switch (attribute) {
@@ -642,6 +683,11 @@ xmlNodePtr get_component_node(const int component_index) {
    return nth_node(components_node, component_index);
 }
 
+xmlNodePtr get_couple_node(const int couple_index) {
+   xmlNodePtr couples_node = get_node_by_name(coupling, COUPLES);
+   return nth_node(couples_node, couple_index);
+}
+
 xmlNodePtr get_transient_couple_node(const int couple,
       const int transient_couple) {
    xmlNodePtr couple_node = nth_node(coupling, couple);
@@ -674,14 +720,14 @@ xmlNodePtr get_node_by_name(xmlNodePtr parent_node, const char* name) {
    return NULL;
 }
 
-int get_number_of_elements_of_name(xmlNodePtr node, const char* name) {
+int get_number_of_elements_of_name(xmlNodePtr parent_node, const char* name) {
+   xmlNodePtr child = parent_node->children;
    static int n = 0;
-   while (node) {
-      if (!xmlStrcmp(node->name, (const xmlChar*) name))
-         node = node->next;
-      else {
+   while (child) {
+      if (!xmlStrcmp(child->name, (const xmlChar*) name)) {
          ++n;
       }
+      child = child->next;
    }
    return n;
 }
@@ -690,13 +736,14 @@ int get_number_of_elements_of_name(xmlNodePtr node, const char* name) {
  * Replaces xmlChildElementCount() of libxml2, since only available from
  * version 2.6.32.
  */
-int get_element_child_count(xmlNodePtr children) {
+int get_element_child_count(xmlNodePtr parent_node) {
+   xmlNodePtr child = parent_node->children;
    int n = 0;
-   while (children) {
-      if (children->type == XML_ELEMENT_NODE) {
+   while (child) {
+      if (child->type == XML_ELEMENT_NODE) {
          ++n;
       }
-      children = children->next;
+      child = child->next;
    }
    return n;
 }
