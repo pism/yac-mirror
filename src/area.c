@@ -4,6 +4,10 @@
 
 #include "area.h"
 
+double inner_angle ( double plat, double plon, double qlon, double qlat );
+
+double partial_area ( struct polygon vertexc, struct polygon vertexf, struct polygon vertexb );
+
 /* ----------------------------------- */
 
 double polygon_area ( unsigned const N , struct polygon * vertex) {
@@ -15,7 +19,9 @@ double polygon_area ( unsigned const N , struct polygon * vertex) {
   for ( i = 0; i < N; i++ ) {
     SUM = SUM + ( vertex[(i+1)%N].lon - vertex[(i-1)%N].lon ) * sin(rad*vertex[i%N].lat);
   }
+
   area = -EarthRadius2 * rad * SUM;
+
   return area;
 }
 
@@ -29,55 +35,55 @@ double triangle_area ( struct triangle_3d triangle ) {
   int i;
 
   double area;
-  double s12, s23, s31;
+  double s01, s12, s20;
   double ca1, ca2, ca3;
   double a1, a2, a3;
 
-  struct vector_3d u12, u23, u31;
+  struct vector_3d u01, u12, u20;
 
   /* First, compute cross products Uij = Vi x Vj. */
 
-  u12 = cross_product (triangle.x0, triangle.x1);
-  u23 = cross_product (triangle.x1, triangle.x2);
-  u31 = cross_product (triangle.x2, triangle.x0);
+  u01 = cross_product (triangle.x0, triangle.x1);
+  u12 = cross_product (triangle.x1, triangle.x2);
+  u20 = cross_product (triangle.x2, triangle.x0);
 
   /*  Normalize Uij to unit vectors. */
 
+  s01 = scalar_product ( u01, u01 );
   s12 = scalar_product ( u12, u12 );
-  s23 = scalar_product ( u23, u23 );
-  s31 = scalar_product ( u31, u31 );
+  s20 = scalar_product ( u20, u20 );
 
   /* Test for a degenerated triangle associated with collinear vertices. */
 
-  if ( s12 == 0.0 && 
-       s23 == 0.0 &&
-       s31 == 0.0 ) {
+  if ( s01 == 0.0 && 
+       s12 == 0.0 &&
+       s20 == 0.0 ) {
 
     area = 0.0;
     return area;
   }
 
+  s01 = sqrt(s01);
   s12 = sqrt(s12);
-  s23 = sqrt(s23);
-  s31 = sqrt(s31);
+  s20 = sqrt(s20);
 
   for ( i = 0; i < 3; i++ ) {
+    u01.x[i] = u01.x[i]/s01;
     u12.x[i] = u12.x[i]/s12;
-    u23.x[i] = u23.x[i]/s23;
-    u31.x[i] = u31.x[i]/s31;
+    u20.x[i] = u20.x[i]/s20;
   }
 
   /*  Compute interior angles Ai as the dihedral angles between planes:
 
-      CA1 = cos(A1) = -<U12,U31>
-      CA2 = cos(A2) = -<U23,U12>
-      CA3 = cos(A3) = -<U31,U23>
+      CA1 = cos(A1) = -<U01,U20>
+      CA2 = cos(A2) = -<U12,U01>
+      CA3 = cos(A3) = -<U20,U12>
 
   */
 
-  ca1 = -u12.x[0]*u31.x[0]-u12.x[1]*u31.x[1]-u12.x[2]*u31.x[2];
-  ca2 = -u23.x[0]*u12.x[0]-u23.x[1]*u12.x[1]-u23.x[2]*u12.x[2];
-  ca3 = -u31.x[0]*u23.x[0]-u31.x[1]*u23.x[1]-u31.x[2]*u23.x[2];
+  ca1 = -u01.x[0]*u20.x[0]-u01.x[1]*u20.x[1]-u01.x[2]*u20.x[2];
+  ca2 = -u12.x[0]*u01.x[0]-u12.x[1]*u01.x[1]-u12.x[2]*u01.x[2];
+  ca3 = -u20.x[0]*u12.x[0]-u20.x[1]*u12.x[1]-u20.x[2]*u12.x[2];
 
   if ( ca1 < -1.0 ) ca1 = -1.0;
   if ( ca1 >  1.0 ) ca1 =  1.0;
@@ -103,6 +109,82 @@ double triangle_area ( struct triangle_3d triangle ) {
 
 /* ----------------------------------- */
 
+double girards_area ( unsigned const N , struct polygon * vertex ) {
+
+  /* Bevis and Cambareri, 1987 */
+ 
+  int i;
+
+  double area;
+
+  double * theta;
+
+  theta = malloc ( N * sizeof(theta[0]) );
+
+  switch (N) {
+
+  case (3):
+    {
+      for ( i = 0; i < N; i++ ) {
+	theta[i] = partial_area ( vertex[i], vertex[(i+1)%N], vertex[(i+2)%N] );
+      }
+    }
+    break;
+
+  default:
+
+    for ( i = 0; i < N; i++ ) {
+      theta[i] = partial_area ( vertex[i], vertex[(i+1)%N], vertex[(i-1)%N] );
+    }
+  };
+
+  /*  Sum up partial areas */
+
+  area = - (double) (N-2) * Pi;
+
+  for ( i = 0; i < N; i++ ) {
+    area = area + theta[i];
+  }
+
+  /* Area on Sphere with radius EarthRadius */
+
+  area = area * EarthRadius * EarthRadius;
+
+  return area;
+}
+
+/* ----------------------------------- */
+
+double partial_area ( struct polygon vertexc, struct polygon vertexf, struct polygon vertexb ) {
+
+  double theta;
+  double angle_f;
+  double angle_b;
+
+  angle_f = inner_angle ( vertexc.lat, vertexc.lon, vertexf.lat, vertexf.lon );
+  angle_b = inner_angle ( vertexc.lat, vertexc.lon, vertexb.lat, vertexb.lon );
+
+  theta = angle_b - angle_f;
+
+  if ( theta < 0.0 ) theta = theta + Pi + Pi;
+
+  return theta;
+}
+
+/* ----------------------------------- */
+
+double inner_angle ( double plat, double plon, double qlat, double qlon ) {
+
+  double t = sin((qlon-plon)*rad)*cos(qlat*rad);
+
+  double b = sin(qlat*rad)*cos(plat*rad)
+           - cos(qlat*rad)*sin(plat*rad) * cos((qlon-plon)*rad);
+
+  return atan2(b,t);
+}
+
+/* ----------------------------------- */
+
 double scalar_product ( struct vector_3d a, struct vector_3d b ) {
   return ( a.x[0] * b.x[0] + a.x[1] * b.x[1] + a.x[2] * b.x[2] );
 }
@@ -116,3 +198,4 @@ struct vector_3d cross_product ( struct vector_3d a, struct vector_3d b ) {
   cross.x[2] = a.x[0]*b.x[1] - a.x[1]*b.x[0];
   return cross;
 }
+

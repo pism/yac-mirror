@@ -34,7 +34,7 @@ struct triangle_3d {
 };
 
 /** \brief Calculate the area of a polygon on a sphere
- *
+  *
   * Taken from:
   *
   * http://www.psjournal.com/gis/Area-of-Polygon-on-a-Sphere-Algorithm-2534-.htm
@@ -42,7 +42,7 @@ struct triangle_3d {
   * Bob (Robert G.) Chamberlain <rgc@jpl.nasa.gov>
   *
   * See also:
-  * Robert.G.Chamberlain, William.H.Duquette
+  * Robert.G. Chamberlain, William.H. Duquette
   * Jet Propulsion Laboratory
   * Some Algorithms for Polygons on a Sphere.
   * Association of American Geographers Annual Meeting San Francisco, California
@@ -87,39 +87,68 @@ struct triangle_3d {
 
 double polygon_area ( unsigned const N , struct polygon * vertex );
 
-
 /** \brief Calculate the area of a triangle on a sphere
- *
-  * adapted from the ICON code, mo_base_geometry.f90
+  *
+  * Adapted from the ICON code, mo_base_geometry.f90
   * originally written by Luis Kornblueh, MPI-M. 
   *
-  * vertex coordinates need to be provided as cartesian coordinates
+  * Converted to c by Rene Redler, MPI-M.
   *
+  * Vertex coordinates need to be provided as cartesian coordinates
+  *
+  *  The algorithm is based on Girards' theorem and formula.
+  *
+  *  R:  Earth radius
+  *  n:  number of vertices
+  *  pi: guess what
+  *  Theta: Sum of inner angle of the element (in rad)
+  *
+  *  The Formula reads as
+  *
+  *  S = [ Theta - (n-2) * pi ] * R*R
+  *
+  *  Ad with n=3 for triangles simplifies to
+  *
+  *  S = [ Theta - pi ] * R*R
   **/
 
 double triangle_area ( struct triangle_3d triangle );
 
+/** \brief Calculate the area of a polygon on a sphere
+  *
+  * Following M. Bevis and G. Cambareri, 1987: Computing the Area
+  *   of a Spherical Polygon of Arbitray Shape. Math. Geology,
+  *   Vol. 19, No 4, 335 - 346.
+  *
+  * The algorithm is based on Girards' theorem and formula.
+  *
+  * Converted to c and expanded for polygons by Rene Redler, MPI-M.
+  *
+  * In contrast to the above simple algorithm by Chamberlain and Duquette
+  * this approach seems to work over the pole as well.
+  *
+  *  R:  Earth radius
+  *  n:  number of vertices
+  *  pi: guess what
+  *  Theta: Sum of inner angle of the element (in rad)
+  *
+  *  The Formula reads as
+  *
+  *  S = [ Theta - (n-2) * pi ] * R*R
+  *
+  **/
+
+double girards_area ( unsigned const N , struct polygon * vertex );
+
 /** \brief Scalar product in cartesian coordinates
- *
- *  The algorithm is based on Girards' theorem and formula.
- *
- *  R:  Earth radius
- *  n:  number of vertices
- *  pi: guess what
- *  Theta: Sum of inner angle of the element (in rad)
- *
- *  The Formula reads as
- *
- *  S = [ Theta - (n-2) * pi ] * R*R
- *
- *  Ad with n=3 for triangles simplifies to
- *
- *  S = [ Theta - pi ] * R*R
- */
+  *
+  **/
+
 double scalar_product ( struct vector_3d a, struct vector_3d b );
 
 /** \brief Vector or cross product in cartesian coordinates
- */
+  **/
+
 struct vector_3d cross_product ( struct vector_3d a, struct vector_3d b );
 
 #undef EARTH_RADIUS
