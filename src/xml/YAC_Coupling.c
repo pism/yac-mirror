@@ -14,9 +14,9 @@ int main(void) {
 
    // initialization
 
-   // TODO behavior and error messages for missing / corrupt file
-
-	char *filename = "./src/coupling.xml";
+	char* filename = "./src/coupling.xml";          // file ok
+//	char* filename = "./src/couplin.xml";           // file corrupt
+// char* filename = "./src/couplig.xml";           // file not found
 	init_config_xml(filename);
 
 	// components

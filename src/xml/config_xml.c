@@ -1,6 +1,8 @@
 #include <string.h>
+#include <stdio.h>
 #include "utils.h"
 #include "config_xml.h"
+#include "interpolation_enum.h"
 
 #define COMPONENT1     0
 #define COMPONENT2     1
@@ -53,6 +55,7 @@ enum component_attribute {
 
 // help functions declarations
 
+int file_exists(const char* filename);
 int is_valid(const xmlDocPtr doc, const char* schema_filename);
 void check_init(const int line);
 void check_component_parameter(const int component_index, const int line);
@@ -86,12 +89,20 @@ void init_config_xml(const char *filename) {
    document = NULL;
    coupling = NULL;
 
+   // error if file does not exist
+   if (!file_exists(filename)) {
+      char message[100];
+      snprintf(message, sizeof(message), "File %s could not be found.",
+            filename);
+      abort_message(message, __FILE__, __LINE__);
+   }
+
    // parse the XML file
    document = xmlReadFile(filename, UTF8, 0);
-   // TODO what errors does xmlReadFile throw?
+   // error if parsing was not successful
    if (document == NULL) {
-      // TODO strcat error
-      char* message = strcat("Could not parse file ", filename);
+      char message[100];
+      snprintf(message, sizeof(message), "Could not parse file %s", filename);
       abort_message(message, __FILE__, __LINE__);
    }
 
@@ -105,15 +116,18 @@ void init_config_xml(const char *filename) {
 
    // initialize types
    coupling = xmlDocGetRootElement(document);
+   // error if file was empty
    if (coupling == NULL) {
-      // TODO strcat error
-      char* message = strcat(strcat("File ", filename), " is empty");
+      char message[100];
+      snprintf(message, sizeof(message), "File %s is empty.", filename);
       abort_message(message, __FILE__, __LINE__);
    }
+
+   // init values
    no_of_components = get_number_of_component_elements(coupling);
    no_of_couples = get_number_of_couple_elements(coupling);
    no_of_transient_couples = (int*) calloc(no_of_couples, sizeof(int));
-   fprintf(stdout, "XML parsed w/ %d components and %d couples.\n",
+   fprintf(stdout, "XML parsed, contains %d components and %d couples. \n",
             no_of_components, no_of_couples);
 
    // destroy parser
@@ -353,7 +367,7 @@ int get_first_component_id(const int couple_index) {
    check_couple_parameter(couple_index, __LINE__);
    xmlNodePtr couple_node = get_couple_node(couple_index);
    xmlNodePtr component1_node = get_node_by_name(couple_node, COMPONENT_1);
-   char* attribute_value = xmlGetProp(component1_node,
+   char* attribute_value = (char*) xmlGetProp(component1_node,
          (const xmlChar*) COMPONENT_ID);
    // TODO error if attr_value != int
    return atoi(attribute_value);
@@ -363,7 +377,7 @@ int get_second_component_id(const int couple_index) {
    check_couple_parameter(couple_index, __LINE__);
    xmlNodePtr couple_node = get_couple_node(couple_index);
    xmlNodePtr component2_node = get_node_by_name(couple_node, COMPONENT_2);
-   char* attribute_value = xmlGetProp(component2_node,
+   char* attribute_value = (char*) xmlGetProp(component2_node,
          (const xmlChar*) COMPONENT_ID);
    // TODO error if attr_value != int
    return atoi(attribute_value);
@@ -533,16 +547,6 @@ char* get_transient_couple_target(const int couple, const int transient_couple) 
    return get_transient_standard_name(couple, transient_couple, TARGET);
 }
 
-//char* get_numerics_datatype(const int couple, const int transient_couple) {
-//   check_couple_parameters(couple, transient_couple, __LINE__);
-//   xmlNodePtr transient_couple_node = get_transient_couple_node(couple,
-//         transient_couple);
-//   xmlNodePtr numerics_node = get_node_by_name(transient_couple_node->children,
-//         NUMERICS);
-//   xmlChar* datatype = xmlGetProp(numerics_node, (const xmlChar*) DATATYPE);
-//   return (char*) datatype;
-//}
-
 int get_period_multiple(const int couple, const int transient_couple) {
    check_couple_parameters(couple, transient_couple, __LINE__);
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple,
@@ -615,6 +619,15 @@ char* get_interpolation(const int couple_index,
 }
 
 // help functions implementations
+
+int file_exists(const char* filename) {
+   FILE* file;
+   if ((file = fopen(filename, "r")) != NULL) {
+      fclose(file);
+      return 1;
+   }
+   return 0;
+}
 
 int is_valid(const xmlDocPtr doc, const char *schema_filename) {
    xmlDocPtr schema_doc = xmlReadFile(schema_filename, NULL, XML_PARSE_NONET);
