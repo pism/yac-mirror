@@ -3,7 +3,7 @@
 static char bilinear[] = "bilinear";
 static char bicubic[] = "bicubic";
 static char nearest_neighbor[] = "nearest_neighbor";
-static char n_nearest_neighbor[] = "n_nearest_neighbor";
+static char n_nearest_neighbor[] = "n-nearest_neighbor";
 static char conservative[] = "conservative";
 static char no_value[] = "no_value";
 static char fixed_value[] = "fixed_value";
@@ -69,5 +69,35 @@ char* interpolation_int_to_string(int interpolation) {
          return index_based;
    default:
       return NULL;
+   }
+}
+
+/**
+ * Verifies if interpolation string matches one of the given interpolation
+ * methods in enum.
+ *
+ * @return the interpolation string, or "user_defined" if string doesn't match
+ */
+char* verified_interpolation(const char* interpolation) {
+   if (strcmp(interpolation, bilinear) == 0) {
+      return bilinear;
+   } else if (strcmp(interpolation, bicubic) == 0) {
+      return bicubic;
+   } else if (strcmp(interpolation, nearest_neighbor) == 0) {
+      return nearest_neighbor;
+   } else if (strcmp(interpolation, n_nearest_neighbor) == 0) {
+      return n_nearest_neighbor;
+   } else if (strcmp(interpolation, conservative) == 0) {
+      return conservative;
+   } else if (strcmp(interpolation, no_value) == 0) {
+      return no_value;
+   } else if (strcmp(interpolation, fixed_value) == 0) {
+      return fixed_value;
+   } else if (strcmp(interpolation, user_defined) == 0) {
+      return user_defined;
+   } else if (strcmp(interpolation, index_based) == 0) {
+      return index_based;
+   } else {
+      return user_defined;
    }
 }

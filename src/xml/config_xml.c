@@ -609,7 +609,8 @@ char* get_interpolation(const int couple_index,
    }
    xmlNodePtr interpolation = nth_node(interpolation_requirements_node,
          interpolation_index);
-   char* interpolation_name = (char*) interpolation->children->content;
+   char* interpolation_name = verified_interpolation(
+         (char*) interpolation->children->content);
    return interpolation_name;
 }
 
