@@ -30,12 +30,13 @@ static const char FROM[] = "from";
 static const char TO[] = "to";
 static const char SOURCE_NAME[] = "source";
 static const char TARGET_NAME[] = "target";
+static const char TRANSIENT_ID[] = "transient_id";
+static const char USES_GRID[] = "uses_grid";
 static const char TRANSIENT_STANDARD_NAME[] = "transient_standard_name";
-static const char NUMERICS[] = "numerics";
-static const char DATATYPE[] = "datatype";
 static const char PERIOD_MULTIPLE[] = "period_multiple";
 static const char INTERPOLATION_REQUIREMENTS[] = "interpolation_requirements";
 static const char INTERPOLATION_DONE_BY[] = "interpolation_done_by";
+static const char INTERPOLATION[] = "interpolation";
 
 //! Holds the whole document tree.
 xmlDocPtr document;
@@ -63,8 +64,8 @@ int get_number_of_couple_elements(const xmlNodePtr coupling);
 xmlNodePtr get_child_element_by_id_attribute(const xmlNodePtr, const int id_value);
 char* get_component_attribute_value(const int couple, const int component_index,
       const enum component_attribute attribute);
-int get_transient_couple_component_id(const int couple,
-      const int transient_couple, const char* attribute_name);
+int get_transient_couple_component_id(const int couple_index,
+      const int transient_couple_index, const char* attribute_name);
 char* get_transient_standard_name(const int couple, const int transient_couple,
       const int source_or_target);
 xmlNodePtr get_component_node(const int component_index);
@@ -415,11 +416,12 @@ char* get_minimal_period_unit(const int couple_index) {
    return (char*) attribute_value;
 }
 
-int get_number_of_transient_couples(const int couple) {
-   check_couple_parameter(couple, __LINE__);
-   xmlNodePtr couple_node = get_couple_node(couple);
+int get_number_of_transient_couples(const int couple_index) {
+   check_couple_parameter(couple_index, __LINE__);
+   xmlNodePtr couple_node = get_couple_node(couple_index);
    int transient_couples = get_number_of_elements_of_name(couple_node,
          TRANSIENT_COUPLE);
+   no_of_transient_couples[couple_index] = transient_couples;
    return transient_couples;
 //
 //
@@ -441,13 +443,84 @@ int get_number_of_transient_couples(const int couple) {
 int get_transient_couple_source_component_id(const int couple,
       const int transient_couple) {
    check_couple_parameters(couple, transient_couple, __LINE__);
-   return get_transient_couple_component_id(couple, transient_couple, FROM);
+   int from_local_id = get_transient_couple_component_id(couple,
+         transient_couple, FROM);
+   int global_component_id;
+   switch (from_local_id) {
+   case (1):
+      global_component_id = get_first_component_id(couple);
+      break;
+   case (2):
+      global_component_id = get_second_component_id(couple);
+      break;
+   default:
+      global_component_id = -1;
+      break;
+   }
+   return global_component_id;
 }
 
 int get_transient_couple_target_component_id(const int couple,
       const int transient_couple) {
    check_couple_parameters(couple, transient_couple, __LINE__);
-   return get_transient_couple_component_id(couple, transient_couple, TO);
+   int to_local_id = get_transient_couple_component_id(couple, transient_couple, TO);
+   int global_component_id;
+   switch (to_local_id) {
+      case (1):
+         global_component_id = get_first_component_id(couple);
+         break;
+      case (2):
+         global_component_id = get_second_component_id(couple);
+         break;
+      default:
+         global_component_id = -1;
+         break;
+      }
+      return global_component_id;
+}
+
+int get_transient_couple_source_transient_id(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+            transient_couple_index);
+   xmlNodePtr source_node = get_node_by_name(transient_couple_node, SOURCE_NAME);
+   char* transient_id = (char*) xmlGetProp(source_node, (xmlChar*) TRANSIENT_ID);
+   // TODO error if attr_value != int
+   return atoi(transient_id);
+}
+
+int get_transient_couple_target_transient_id(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+               transient_couple_index);
+   xmlNodePtr target_node = get_node_by_name(transient_couple_node, TARGET_NAME);
+   char* transient_id = (char*) xmlGetProp(target_node, (xmlChar*) TRANSIENT_ID);
+   // TODO error if attr_value != int
+   return atoi(transient_id);
+}
+
+int get_transient_couple_source_grid_id(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+               transient_couple_index);
+   xmlNodePtr source_node = get_node_by_name(transient_couple_node, SOURCE_NAME);
+   char* grid_id = (char*) xmlGetProp(source_node, (xmlChar*) USES_GRID);
+   // TODO error if attr_value != int
+   return atoi(grid_id);
+}
+
+int get_transient_couple_target_grid_id(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+                  transient_couple_index);
+   xmlNodePtr target_node = get_node_by_name(transient_couple_node, TARGET_NAME);
+   char* grid_id = (char*) xmlGetProp(target_node, (xmlChar*) USES_GRID);
+   // TODO error if attr_value != int
+   return atoi(grid_id);
 }
 
 char* get_transient_couple_source(const int couple, const int transient_couple) {
@@ -460,26 +533,25 @@ char* get_transient_couple_target(const int couple, const int transient_couple) 
    return get_transient_standard_name(couple, transient_couple, TARGET);
 }
 
-char* get_numerics_datatype(const int couple, const int transient_couple) {
-   check_couple_parameters(couple, transient_couple, __LINE__);
-   xmlNodePtr transient_couple_node = get_transient_couple_node(couple,
-         transient_couple);
-   xmlNodePtr numerics_node = get_node_by_name(transient_couple_node->children,
-         NUMERICS);
-   xmlChar* datatype = xmlGetProp(numerics_node, (const xmlChar*) DATATYPE);
-   return (char*) datatype;
-}
+//char* get_numerics_datatype(const int couple, const int transient_couple) {
+//   check_couple_parameters(couple, transient_couple, __LINE__);
+//   xmlNodePtr transient_couple_node = get_transient_couple_node(couple,
+//         transient_couple);
+//   xmlNodePtr numerics_node = get_node_by_name(transient_couple_node->children,
+//         NUMERICS);
+//   xmlChar* datatype = xmlGetProp(numerics_node, (const xmlChar*) DATATYPE);
+//   return (char*) datatype;
+//}
 
 int get_period_multiple(const int couple, const int transient_couple) {
    check_couple_parameters(couple, transient_couple, __LINE__);
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple,
          transient_couple);
    xmlNodePtr period_multiple_node = get_node_by_name(
-         transient_couple_node->children, PERIOD_MULTIPLE);
-   xmlChar* content = period_multiple_node->children->content;
-   printf("content: %s\n", content);
+         transient_couple_node, PERIOD_MULTIPLE);
+   char* multiple = (char*) period_multiple_node->children->content;
    // TODO error if attr_value != int
-   return atoi((char*) content);
+   return atoi(multiple);
 }
 
 int get_interpolation_done_by_component_id(const int couple,
@@ -488,18 +560,57 @@ int get_interpolation_done_by_component_id(const int couple,
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple,
          transient_couple);
    xmlNodePtr interpolation_requirements_node = get_node_by_name(
-         transient_couple_node->children, INTERPOLATION_REQUIREMENTS);
-   xmlChar* done_by = xmlGetProp(interpolation_requirements_node,
+         transient_couple_node, INTERPOLATION_REQUIREMENTS);
+   char* value = (char*) xmlGetProp(interpolation_requirements_node,
          (const xmlChar*) INTERPOLATION_DONE_BY);
    // TODO error if attr_value != int
-   return atoi((char*) done_by);
+   int local_id = atoi(value);
+   int global_component_id;
+   switch (local_id) {
+   case (1):
+      global_component_id = get_first_component_id(couple);
+      break;
+   case (2):
+      global_component_id = get_second_component_id(couple);
+      break;
+   default:
+      global_component_id = -1;
+      break;
+   }
+   return global_component_id;
 }
 
-char* get_interpolation_specifications(const int couple,
-      const int transient_couple) {
-   check_couple_parameters(couple, transient_couple, __LINE__);
-   // TODO implement
-   return NULL;
+int get_number_of_interpolations(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+         transient_couple_index);
+   xmlNodePtr interpolation_requirements_node = get_node_by_name(
+         transient_couple_node, INTERPOLATION_REQUIREMENTS);
+   int no = get_number_of_elements_of_name(interpolation_requirements_node,
+         INTERPOLATION);
+   return no;
+}
+
+char* get_interpolation(const int couple_index,
+      const int transient_couple_index, const int interpolation_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+         transient_couple_index);
+   xmlNodePtr interpolation_requirements_node = get_node_by_name(
+         transient_couple_node, INTERPOLATION_REQUIREMENTS);
+   int no = get_number_of_elements_of_name(interpolation_requirements_node,
+         INTERPOLATION);
+   if (interpolation_index >= no) {
+      fprintf(stderr, "Interpolation no. %d is not contained in XML tree. \n",
+            interpolation_index);
+      abort_message("Invalid parameter: interpolation index out of bound.",
+            __FILE__, __LINE__);
+   }
+   xmlNodePtr interpolation = nth_node(interpolation_requirements_node,
+         interpolation_index);
+   char* interpolation_name = (char*) interpolation->children->content;
+   return interpolation_name;
 }
 
 // help functions implementations
@@ -644,10 +755,10 @@ char* get_component_attribute_value(const int couple, const int component_index,
    return local_name_copy;
 }
 
-int get_transient_couple_component_id(const int couple,
-      const int transient_couple, const char* attribute_name) {
-   xmlNodePtr transient_couple_node = get_transient_couple_node(couple,
-         transient_couple);
+int get_transient_couple_component_id(const int couple_index,
+      const int transient_couple_index, const char* attribute_name) {
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+         transient_couple_index);
    xmlChar* attribute_value = xmlGetProp(transient_couple_node,
          (const xmlChar*) attribute_name);
    // TODO error if attr_value != int
@@ -690,8 +801,8 @@ xmlNodePtr get_couple_node(const int couple_index) {
 
 xmlNodePtr get_transient_couple_node(const int couple,
       const int transient_couple) {
-   xmlNodePtr couple_node = nth_node(coupling, couple);
-   return nth_node(couple_node->children, FIRSTTRANSIENT + transient_couple);
+   xmlNodePtr couple_node = get_couple_node(couple);
+   return nth_node(couple_node, FIRSTTRANSIENT + transient_couple);
 }
 
 xmlNodePtr nth_node(xmlNodePtr parents_node, int n) {
@@ -722,7 +833,7 @@ xmlNodePtr get_node_by_name(xmlNodePtr parent_node, const char* name) {
 
 int get_number_of_elements_of_name(xmlNodePtr parent_node, const char* name) {
    xmlNodePtr child = parent_node->children;
-   static int n = 0;
+   int n = 0;
    while (child) {
       if (!xmlStrcmp(child->name, (const xmlChar*) name)) {
          ++n;

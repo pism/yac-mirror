@@ -131,12 +131,6 @@
     	minOccurs="1" maxOccurs="1" />
     <xs:element name="target" type="transient_type" 
     	minOccurs="1" maxOccurs="1" />
-    <xs:element name="numerics" minOccurs="1" maxOccurs="1">
-    <!-- TODO do we need that? -->
-      <xs:complexType>
-        <xs:attribute name="datatype" type="xs:string"/>
-      </xs:complexType>
-    </xs:element>
     <xs:element name="period_multiple" type="xs:integer" 
     	minOccurs="1" maxOccurs="1"/>
     <xs:element name="interpolation_requirements" type="interpolation_type" 

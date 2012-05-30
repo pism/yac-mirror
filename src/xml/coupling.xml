@@ -65,7 +65,6 @@
 			<transient_couple from="1" to="2">
 				<source transient_id="1" uses_grid="20" />
 				<target transient_id="5" uses_grid="3" />
-				<numerics datatype="xs:double" />
 				<period_multiple>5</period_multiple>
 				<interpolation_requirements
 					interpolation_done_by="1">
@@ -77,13 +76,12 @@
 			<transient_couple from="2" to="1">
 				<source transient_id="5" uses_grid="1" />
 				<target transient_id="4" uses_grid="4" />
-				<numerics datatype="xs:double" />
-				<period_multiple>5</period_multiple>
+				<period_multiple>6</period_multiple>
 				<interpolation_requirements
 					interpolation_done_by="2">
 					<interpolation>nearest_neighbor</interpolation>
 					<interpolation>n-nearest_neighbor</interpolation>
-					<interpolation>conservatives</interpolation>
+					<interpolation>conservative</interpolation>
 				</interpolation_requirements>
 			</transient_couple>
 			

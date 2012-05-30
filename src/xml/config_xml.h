@@ -144,7 +144,7 @@ char* get_minimal_period_unit(const int couple);
 int get_number_of_transient_couples(const int couple);
 
 /**
- * Returns the local ID of the source component of the given couple, in the
+ * Returns the global ID of the source component of the given couple, in the
  * given transient couple.
  *
  * A transient couple represents two transients coupled together.
@@ -152,12 +152,11 @@ int get_number_of_transient_couples(const int couple);
  * @param couple no. of the couple [0,*]
  * @param transient_couple no. of transient couple [0,*]
  */
-// TODO return global component ID
 int get_transient_couple_source_component_id(const int couple,
       const int transient_couple);
 
 /**
- * Returns the local ID of the target component of the given couple, in the
+ * Returns the global ID of the target component of the given couple, in the
  * given transient couple.
  *
  * A transient couple represents two transients coupled together.
@@ -165,7 +164,6 @@ int get_transient_couple_source_component_id(const int couple,
  * @param couple no. of the couple [0,*]
  * @param transient_couple no. of transient couple [0,*]
  */
-// TODO return global component ID
 int get_transient_couple_target_component_id(const int couple,
       const int transient_couple);
 
@@ -191,6 +189,7 @@ int get_transient_couple_target_component_id(const int couple,
  */
 //char* get_transient_couple_target(const int couple, const int transient_couple);
 
+// TODO documentation
 int get_transient_couple_source_transient_id(const int couple,
       const int transient_couple);
 int get_transient_couple_target_transient_id(const int couple,
@@ -209,7 +208,7 @@ int get_transient_couple_target_grid_id(const int couple,
  * @param couple no. of the couple [0,*]
  * @param transient_couple no. of transient couple [0,*]
  */
-char* get_numerics_datatype(const int couple, const int transient_couple);
+//char* get_numerics_datatype(const int couple, const int transient_couple);
 
 /**
  * Returns the multiple of the time period for the given transient couple, in
@@ -231,11 +230,13 @@ int get_period_multiple(const int couple, const int transient_couple);
  * @param couple no. of the couple [0,*]
  * @param transient_couple no. of transient couple [0,*]
  */
-// TODO return global component ID
 int get_interpolation_done_by_component_id(const int couple,
       const int transient_couple);
 
-// TODO implement
-char** get_interpolations(const int couple, const int transient_couple);
+int get_number_of_interpolations(const int couple_index,
+      const int transient_couple_index);
+
+char* get_interpolation(const int couple_index,
+      const int transient_couple_index, const int interpolation_index);
 
 #endif /* CONFIG_XML_H */

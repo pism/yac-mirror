@@ -132,19 +132,37 @@ int main(void) {
    int no_t_c = get_number_of_transient_couples(FIRST);
    printf("Number of transient couples: %d \n", no_t_c);
 
+   int k = get_transient_couple_source_component_id(FIRST, SECOND);
+   printf("Source component ID of this transient couple: %d \n", k);
 
-//	printf("Number of transient couples: %d\n", j);
-//	int k = get_transient_couple_source_component_id(0, 0);
-//	int l = get_transient_couple_target_component_id(0, 0);
-//	int m = get_transient_couple_source_component_id(0, 1);
-//	int n = get_transient_couple_target_component_id(0, 3);
-//	printf("Transient couple1: from=%d to=%d,\nTransient couple2: from=%d to=%d\n",
-//	      k, l, m, n);
-//	int q = get_period_multiple(0, 0);
-//	printf("Period multiple: %d\n", q);
-//	char* r = get_numerics_datatype(0, 0);
-//	printf("Numerics datatype: %s\n", r);
-//	printf("Interpolation done by (1) %d, (2) %d\n", s, t);
+   int l = get_transient_couple_target_component_id(FIRST, SECOND);
+   printf("Target component ID of this transient couple: %d \n", l);
+
+   int t1 = get_transient_couple_source_transient_id(FIRST, SECOND);
+   printf("Source transient ID of this transient couple: %d \n", t1);
+
+   int t2 = get_transient_couple_target_transient_id(FIRST, SECOND);
+   printf("Target transient ID of this transient couple: %d \n", t2);
+
+   int g1 = get_transient_couple_source_grid_id(FIRST, SECOND);
+   printf("Source grid ID of this transient couple: %d \n", g1);
+
+   int g2 = get_transient_couple_target_grid_id(FIRST, SECOND);
+   printf("Target grid ID of this transient couple: %d \n", g2);
+
+   int multiple = get_period_multiple(FIRST, SECOND);
+   printf("Period multiple of this transient couple: %d \n", multiple);
+
+   int id = get_interpolation_done_by_component_id(FIRST, SECOND);
+   printf("Interpolation done by component: %d \n", id);
+
+   int no_interpolations = get_number_of_interpolations(FIRST, SECOND);
+   printf("No. of interpolations: %d \n", no_interpolations);
+
+   for (i = 0; i < no_interpolations; i++) {
+      char* interpolation = get_interpolation(FIRST, SECOND, i);
+      printf("Interpolation: %s \n", interpolation);
+   }
 
    printf("\n");
 
