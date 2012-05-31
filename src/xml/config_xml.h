@@ -69,57 +69,6 @@ int get_first_component_id(const int couple);
  */
 int get_second_component_id(const int couple);
 
-
-/**
- * Returns the local name of the first component of the given couple.
- *
- * "Local" means that this name was locally given in this document and does not
- * belong to any standard.
- *
- * @param couple no. of the couple [0,*]
- */
-//char* get_first_component_local_name(const int couple);
-
-/**
- * Returns the local name of the second component of the given couple.
- *
- * "Local" means that this name was locally given in this document and does not
- * belong to any standard.
- *
- * @param couple no. of the couple [0,*]
- */
-//char* get_second_component_local_name(const int couple);
-
-/**
- * Returns the model name of the first component of the given couple.
- *
- * @param couple no. of the couple [0,*]
- */
-//char* get_first_component_model_name(const int couple);
-
-/**
- * Returns the model name of the second component of the given couple.
- *
- * @param couple no. of the couple [0,*]
- */
-//char* get_second_component_model_name(const int couple);
-
-/**
- * Returns what is been simulated in the first component of the given couple,
- * e.g. "ocean" or "atmosphere".
- *
- * @param couple no. of the couple [0,*]
- */
-//char* get_first_component_simulated(const int couple);
-
-/**
- * Returns what is been simulated in the second component of the given couple,
- * e.g. "ocean" or "atmosphere".
- *
- * @param couple no. of the couple [0,*]
- */
-//char* get_second_component_simulated(const int couple);
-
 /**
  * Returns the minimal time period of the given couple.
  *
