@@ -5,10 +5,14 @@
 #include <libxml/tree.h>
 #include <libxml/xmlschemas.h>
 
+//* typedefs ******************************************************************/
+
 typedef struct element_info {
   char* name;
   int global_id;
 } component, transient, grid;
+
+//* init and destroy **********************************************************/
 
 /**
  * Parses the given xml file and initializes the document tree.
@@ -20,6 +24,8 @@ void init_config_xml(const char *filename);
  * NULL.
  */
 void destroy_config_xml();
+
+//* interface functions for <components> **************************************/
 
 // TODO document
 int get_number_of_components();
@@ -40,8 +46,12 @@ void get_component_transients(const int component_index,
       transient transient[]);
 void get_component_transients_by_id(const int component_id,
       transient transient[]);
+void get_transient_by_id(const int transient_id, transient* transient);
 void get_component_grids(const int component_index, grid grid[]);
 void get_component_grids_by_id(const int component_id, grid grid[]);
+void get_grid_by_id(const int grid_id, grid* grid);
+
+//* interface functions for <couples> *****************************************/
 
 /**
  * How many &lt;couple&gt; elements are in the XML?

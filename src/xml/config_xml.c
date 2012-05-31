@@ -13,6 +13,7 @@
 
 static const char UTF8[] = "UTF-8";
 static const char COMPONENTS[] = "components";
+static const char COMPONENT[] = "component";
 static const char COUPLES[] = "couples";
 static const char ID[] = "id";
 static const char NAME[] = "name";
@@ -292,6 +293,29 @@ void get_component_transients_by_id(const int component_id,
    }
 }
 
+void get_transient_by_id(const int transient_id, transient* transient) {
+   check_init(__LINE__);
+   xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
+   xmlNodePtr children = components_node->children;
+   while (children) {
+      if (!xmlStrcmp(children->name, (const xmlChar*) COMPONENT)) {
+         xmlNodePtr transients_node = get_node_by_name(children, TRANSIENTS);
+         xmlNodePtr transient_node = get_child_element_by_id_attribute(
+               transients_node, transient_id);
+         if (transient_node != NULL) {
+            transient->name = (char*) xmlGetProp(transient_node,
+                  (const xmlChar*) TRANSIENT_STANDARD_NAME);
+            transient->global_id = transient_id;
+            return;
+         }
+      }
+      children = children->next;
+   }
+   char message[100];
+   snprintf(message, sizeof(message), "No transient with ID %d found.", transient_id);
+   abort_message(message, __FILE__, __LINE__);
+}
+
 int get_number_of_grids(const int component_index) {
    check_component_parameter(component_index, __LINE__);
    xmlNodePtr component_node = get_component_node(component_index);
@@ -348,6 +372,28 @@ void get_component_grids_by_id(const int component_id, grid grids[]) {
       children = children->next;
       ++i;
    }
+}
+
+void get_grid_by_id(const int grid_id, grid* grid) {
+   check_init(__LINE__);
+   xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
+   xmlNodePtr children = components_node->children;
+   while (children) {
+      if (!xmlStrcmp(children->name, (const xmlChar*) COMPONENT)) {
+         xmlNodePtr grids_node = get_node_by_name(children, GRIDS);
+         xmlNodePtr grid_node = get_child_element_by_id_attribute(grids_node,
+               grid_id);
+         if (grid_node != NULL) {
+            grid->name = (char*) grid_node->children->content;
+            grid->global_id = grid_id;
+            return;
+         }
+      }
+      children = children->next;
+   }
+   char message[100];
+   snprintf(message, sizeof(message), "No grid with ID %d found.", grid_id);
+   abort_message(message, __FILE__, __LINE__);
 }
 
 //* <couples> ***
@@ -480,16 +526,6 @@ int get_transient_couple_target_grid_id(const int couple_index,
    // TODO error if attr_value != int
    return atoi(grid_id);
 }
-
-//char* get_transient_couple_source(const int couple, const int transient_couple) {
-//   check_couple_parameters(couple, transient_couple, __LINE__);
-//   return get_transient_standard_name(couple, transient_couple, SOURCE);
-//}
-//
-//char* get_transient_couple_target(const int couple, const int transient_couple) {
-//   check_couple_parameters(couple, transient_couple, __LINE__);
-//   return get_transient_standard_name(couple, transient_couple, TARGET);
-//}
 
 int get_period_multiple(const int couple, const int transient_couple) {
    check_couple_parameters(couple, transient_couple, __LINE__);

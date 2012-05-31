@@ -17,6 +17,7 @@
 #define SECOND_ID 2
 #define THIRD_ID  3
 #define FOURTH_ID 4
+#define THIRTEENTH_ID 13
 
 int main(void) {
 
@@ -137,6 +138,15 @@ int main(void) {
 // transient* b_error_transients = malloc(b_no_t * sizeof(transient));
 // get_component_transients_by_id(FOURTH_ID, b_error_transients);
 
+   transient* c_transient = malloc(sizeof(transient));
+   get_transient_by_id(FIRST_ID, c_transient);
+   printf("Transient by ID w/ name %s and ID %d \n", c_transient->name,
+         c_transient->global_id);
+
+// expected error: no such ID
+// transient* c_error_transient = malloc(sizeof(transient));
+// get_transient_by_id(THIRTEENTH_ID, c_error_transient);
+
    grid* a_grids = malloc(a_no_g * sizeof(grid));
    get_component_grids(FIRST, a_grids);
    for (i = 0; i < a_no_g; i++) {
@@ -158,6 +168,15 @@ int main(void) {
 // expected error: no such ID
 // grid* b_error_grids = malloc(b_no_g * sizeof(grid));
 // get_component_grids_by_id(FOURTH_ID, b_error_grids);
+
+   grid* c_grid = malloc(sizeof(grid));
+   get_grid_by_id(FIRST_ID, c_grid);
+   printf("Grid by ID w/ name %s and ID %d \n", c_grid->name,
+         c_grid->global_id);
+
+// expected error: no such ID
+// grid* c_error_grid = malloc(sizeof(grid));
+// get_grid_by_id(THIRTEENTH_ID, c_error_grid);
 
    //* couples ***
 
