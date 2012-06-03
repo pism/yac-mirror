@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include "config_xml.h"
 
+
 /**
  * Executes all given interface functions.
  *
@@ -8,27 +9,33 @@
  * thrown. To test an error, uncomment such a line.
  */
 
-#define FIRST  0
-#define SECOND 1
-#define THIRD  2
-#define FOURTH 3
 
-#define FIRST_ID  1
-#define SECOND_ID 2
-#define THIRD_ID  3
-#define FOURTH_ID 4
+// macros for indices
+#define FIRST          0
+#define SECOND         1
+#define THIRD          2
+#define FOURTH         3
+
+// macros for IDs
+#define FIRST_ID       1
+#define SECOND_ID      2
+#define THIRD_ID       3
+#define FOURTH_ID      4
 #define THIRTEENTH_ID 13
+
 
 int main(void) {
 
-   //* initialization ***
+
+   //* initialization *********************************************************/
 
 	char* filename = "./src/coupling.xml";          // file ok
 //	char* filename = "./src/couplin.xml";           // file corrupt
 // char* filename = "./src/couplig.xml";           // file not found
 	init_config_xml(filename);
 
-	//* components ***
+
+	//* components *************************************************************/
 
 	printf("\nTesting components:\n\n");
 
@@ -47,7 +54,7 @@ int main(void) {
 	      a_component->global_id);
 
 	component* b_component = malloc(sizeof(component));
-	get_component_by_id(SECOND_ID, b_component);
+	get_component_by_component_id(SECOND_ID, b_component);
 	printf("Component by ID w/ name %s and id %d\n", b_component->name,
 	      b_component->global_id);
 
@@ -61,7 +68,7 @@ int main(void) {
 // expected error: index out of bounds
 // char* a_error_name = get_component_name(FOURTH);
 
-   char* b_name = get_component_name_by_id(FIRST_ID);
+   char* b_name = get_component_name_by_component_id(FIRST_ID);
    printf("Component w/ name %s \n", b_name);
 
 // expected error: no such ID
@@ -73,7 +80,7 @@ int main(void) {
 // expected error: index out of bounds
 // char* a_error_model = get_component_model(FOURTH);
 
-   char* b_model = get_component_model_by_id(FIRST_ID);
+   char* b_model = get_component_model_by_component_id(FIRST_ID);
    printf("Component w/ model %s \n", b_model);
 
 // expected error: no such ID
@@ -85,7 +92,7 @@ int main(void) {
 // expected error: index out of bounds
 // char* a_error_simulated = get_component_simulated(FOURTH);
 
-   char* b_simulated = get_component_simulated_by_id(FIRST_ID);
+   char* b_simulated = get_component_simulated_by_component_id(FIRST_ID);
    printf("Component w/ simulated %s \n", b_simulated);
 
 // expected error: no such ID
@@ -97,7 +104,7 @@ int main(void) {
 // expected error: index out of bounds
 // int a_error_no_t = get_number_of_transients(FOURTH);
 
-   int b_no_t = get_number_of_transients_by_id(FIRST_ID);
+   int b_no_t = get_number_of_transients_by_component_id(FIRST_ID);
    printf("Component w/ %d transients \n", b_no_t);
 
 // expected error: no such ID
@@ -109,14 +116,14 @@ int main(void) {
 // expected error: index out of bounds
 // int a_error_no_g = get_number_of_grids(FOURTH);
 
-   int b_no_g = get_number_of_grids_by_id(FIRST_ID);
+   int b_no_g = get_number_of_grids_by_component_id(FIRST_ID);
    printf("Component w/ %d grids \n", b_no_g);
 
 // expected error: no such ID
 // int b_error_no_g = get_number_of_grids_by_id(FOURTH_ID);
 
    transient* a_transients = malloc(a_no_t * sizeof(transient));
-   get_component_transients(FIRST, a_transients);
+   get_transients(FIRST, a_transients);
    int i;
    for (i = 0; i < a_no_t; i++) {
       printf("Transient w/ name %s and ID %d \n", a_transients[i].name,
@@ -128,7 +135,7 @@ int main(void) {
 // get_component_transients(FOURTH, a_error_transients);
 
    transient* b_transients = malloc(b_no_t * sizeof(transient));
-   get_component_transients_by_id(FIRST_ID, b_transients);
+   get_transients_by_component_id(FIRST_ID, b_transients);
    for (i = 0; i < b_no_t; i++) {
       printf("Transient w/ name %s and ID %d \n", b_transients[i].name,
                   b_transients[i].global_id);
@@ -148,7 +155,7 @@ int main(void) {
 // get_transient_by_id(THIRTEENTH_ID, c_error_transient);
 
    grid* a_grids = malloc(a_no_g * sizeof(grid));
-   get_component_grids(FIRST, a_grids);
+   get_grids(FIRST, a_grids);
    for (i = 0; i < a_no_g; i++) {
       printf("Grid w/ name %s and ID %d \n", a_grids[i].name,
             a_grids[i].global_id);
@@ -159,7 +166,7 @@ int main(void) {
 // get_component_grids(FOURTH, a_error_grids);
 
    grid* b_grids = malloc(b_no_g * sizeof(grid));
-   get_component_grids_by_id(FIRST_ID, b_grids);
+   get_grids_by_component_id(FIRST_ID, b_grids);
    for (i = 0; i < b_no_g; i++) {
       printf("Grid w/ name %s and ID %d \n", b_grids[i].name,
             b_grids[i].global_id);
@@ -178,7 +185,8 @@ int main(void) {
 // grid* c_error_grid = malloc(sizeof(grid));
 // get_grid_by_id(THIRTEENTH_ID, c_error_grid);
 
-   //* couples ***
+
+   //* couples ****************************************************************/
 
    printf("\nTesting couples:\n\n");
 
@@ -215,42 +223,42 @@ int main(void) {
 // expected error: index out of bounds
 // int error_no_t_c = get_number_of_transient_couples(FOURTH);
 
-   int k = get_transient_couple_source_component_id(FIRST, SECOND);
+   int k = get_source_component_id(FIRST, SECOND);
    printf("Source component ID of this transient couple: %d \n", k);
 
 // expected error: index out of bounds
 // int error1_k = get_transient_couple_source_component_id(FOURTH, SECOND);
 // int error2_k = get_transient_couple_source_component_id(FIRST, FOURTH);
 
-   int l = get_transient_couple_target_component_id(FIRST, SECOND);
+   int l = get_target_component_id(FIRST, SECOND);
    printf("Target component ID of this transient couple: %d \n", l);
 
 // expected error: index out of bounds
 // int error1_l = get_transient_couple_target_component_id(FOURTH, SECOND);
 // int error2_l = get_transient_couple_target_component_id(FIRST, FOURTH);
 
-   int t1 = get_transient_couple_source_transient_id(FIRST, SECOND);
+   int t1 = get_source_transient_id(FIRST, SECOND);
    printf("Source transient ID of this transient couple: %d \n", t1);
 
 // expected error: index out of bounds
 // int error1_t1 = get_transient_couple_source_transient_id(FOURTH, SECOND);
 // int error2_t2 = get_transient_couple_source_transient_id(FIRST, FOURTH);
 
-   int t2 = get_transient_couple_target_transient_id(FIRST, SECOND);
+   int t2 = get_target_transient_id(FIRST, SECOND);
    printf("Target transient ID of this transient couple: %d \n", t2);
 
 // expected error: index out of bounds
 // int error1_t2 = get_transient_couple_target_transient_id(FOURTH, SECOND);
 // int error2_t2 = get_transient_couple_target_transient_id(FIRST, FOURTH);
 
-   int g1 = get_transient_couple_source_grid_id(FIRST, SECOND);
+   int g1 = get_source_grid_id(FIRST, SECOND);
    printf("Source grid ID of this transient couple: %d \n", g1);
 
 // expected error: index out of bounds
 // int error1_g1 = get_transient_couple_source_grid_id(FOURTH, SECOND);
 // int error2_g1 = get_transient_couple_source_grid_id(FIRST, FOURTH);
 
-   int g2 = get_transient_couple_target_grid_id(FIRST, SECOND);
+   int g2 = get_target_grid_id(FIRST, SECOND);
    printf("Target grid ID of this transient couple: %d \n", g2);
 
 // expected error: index out of bounds
@@ -264,7 +272,7 @@ int main(void) {
 // int error1_multiple = get_period_multiple(FOURTH, SECOND);
 // int error2_multiple = get_period_multiple(FIRST, FOURTH);
 
-   int id = get_interpolation_done_by_component_id(FIRST, SECOND);
+   int id = get_component_id_of_interpolation_done_by(FIRST, SECOND);
    printf("Interpolation done by component: %d \n", id);
 
 // expected error: index out of bounds
@@ -289,6 +297,9 @@ int main(void) {
 // char* error3_interpolation = get_interpolation(FIRST, SECOND, FOURTH);
 
    printf("\n");
+
+
+   //* destroy ****************************************************************/
 
 	destroy_config_xml();
 	return EXIT_SUCCESS;

@@ -228,9 +228,9 @@ void get_transient_configuration ( int * nbr_transient_couples ) {
 
       transient_couple[i].role = NONE;
       transient_couple[i].global_field_id  = 0; // needs to be replaced by xml
-      transient_couple[i].source_comp_id   = get_transient_couple_source_component_id(couple,i);
+      transient_couple[i].source_comp_id   = get_source_component_id(couple,i);
       transient_couple[i].source_domain_id = 1;   // needs to be replaced by some global grid ID
-      transient_couple[i].target_comp_id   = get_transient_couple_target_component_id(couple,i);
+      transient_couple[i].target_comp_id   = get_target_component_id(couple,i);
       transient_couple[i].target_domain_id = 1;   // needs to be replaced by some global grid ID
       transient_couple[i].interpolation    = i % 2;
     }
