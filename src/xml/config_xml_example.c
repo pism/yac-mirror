@@ -29,9 +29,9 @@ int main(void) {
 
    //* initialization *********************************************************/
 
-	char* filename = "./src/coupling.xml";          // file ok
-//	char* filename = "./src/couplin.xml";           // file corrupt
-// char* filename = "./src/couplig.xml";           // file not found
+	char* filename = "./src/xml/coupling.xml";          // file ok
+//	char* filename = "./src/xml/couplin.xml";           // file corrupt
+// char* filename = "./src/xml/couplig.xml";           // file not found
 	init_config_xml(filename);
 
 
