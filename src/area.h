@@ -85,12 +85,14 @@ struct triangle_3d {
   *
  **/
 
-double polygon_area ( unsigned const N , struct polygon * vertex );
+double polygon_approx_area ( unsigned const N , struct polygon * vertex );
 
 /** \brief Calculate the area of a triangle on a sphere
   *
-  * Adapted from the ICON code, mo_base_geometry.f90
-  * originally written by Luis Kornblueh, MPI-M. 
+  * Adopted from the ICON code, mo_base_geometry.f90
+  * provided by Luis Kornblueh, MPI-M. 
+  *
+  * The algorithm is based on Girards' theorem and formula.
   *
   * Converted to c by Rene Redler, MPI-M.
   *
@@ -116,6 +118,31 @@ double triangle_area ( struct triangle_3d triangle );
 
 /** \brief Calculate the area of a polygon on a sphere
   *
+  * Generalized version of triangle_area
+  *
+  * The algorithm is based on Girards' theorem and formula.
+  *
+  * Converted to c by Rene Redler, MPI-M.
+  *
+  * Vertex coordinates need to be provided as cartesian coordinates
+  *
+  *  The algorithm is based on Girards' theorem and formula.
+  *
+  *  R:  Earth radius
+  *  n:  number of vertices
+  *  pi: guess what
+  *  Theta: Sum of inner angle of the element (in rad)
+  *
+  *  The Formula reads as
+  *
+  *  S = [ Theta - (n-2) * pi ] * R*R
+  *
+  **/
+
+double polygon_area ( unsigned const N,  struct vector_3d * vertex );
+
+/** \brief Calculate the area of a polygon on a sphere
+  *
   * Following M. Bevis and G. Cambareri, 1987: Computing the Area
   *   of a Spherical Polygon of Arbitray Shape. Math. Geology,
   *   Vol. 19, No 4, 335 - 346.
@@ -137,7 +164,6 @@ double triangle_area ( struct triangle_3d triangle );
   *  S = [ Theta - (n-2) * pi ] * R*R
   *
   **/
-
 double girards_area ( unsigned const N , struct polygon * vertex );
 
 /** \brief Scalar product in cartesian coordinates

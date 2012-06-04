@@ -14,12 +14,14 @@ int main (void) {
    struct polygon * Tri;
 
    struct vector_3d * Tri_cart;
+   struct vector_3d * Quad_cart;
    struct triangle_3d triangle;
 
    double area;
    unsigned i;
 
    Tri_cart  = malloc( 3 * sizeof(Tri_cart[0]) );
+   Quad_cart = malloc( 4 * sizeof(Quad_cart[0]) );
 
    Quad = malloc( 4 * sizeof(Quad[0]) );
    Tri  = malloc( 3 * sizeof(Tri[0])  );
@@ -51,7 +53,7 @@ int main (void) {
    Quad[3].lon =  0.0;
    Quad[3].lat = -0.5;
 
-   area = polygon_area ( 4, Quad );
+   area = polygon_approx_area ( 4, Quad );
 #ifdef VERBOSE
    printf ( "Approx area of quad     over Equator    is %f sqr Km \n", area );
 #endif
@@ -70,7 +72,7 @@ int main (void) {
    Tri[2].lon = Quad[2].lon;
    Tri[2].lat = Quad[2].lat;
 
-   area = polygon_area ( 3, Tri );
+   area = polygon_approx_area ( 3, Tri );
 #ifdef VERBOSE
    printf ( "Approx area of triangle over Equator    is %f sqr Km \n", area );
 #endif
@@ -82,12 +84,10 @@ int main (void) {
 
    /* do the conversion in radians */
 
-   Tri[0].lon *= rad;
-   Tri[0].lat *= rad;
-   Tri[1].lon *= rad;
-   Tri[1].lat *= rad;
-   Tri[2].lon *= rad;
-   Tri[2].lat *= rad;
+   for ( i = 0; i < 3; i++ ) {
+     Tri[i].lon *= rad;
+     Tri[i].lat *= rad;
+   }
 
    for ( i = 0; i < 3; i++ ) {
      LLtoXYZ ( Tri[i].lon, Tri[i].lat, &Tri_cart[i]);
@@ -101,6 +101,28 @@ int main (void) {
 
 #ifdef VERBOSE
    printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
+#endif
+
+   area = polygon_area ( 3, Tri_cart) * EarthRadius * EarthRadius;
+
+#ifdef VERBOSE
+   printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
+#endif
+
+   /* do the conversion in radians */
+
+   for ( i = 0; i < 4; i++ ) {
+     Quad[i].lon *= rad;
+     Quad[i].lat *= rad;
+   }
+
+   for ( i = 0; i < 4; i++ ) {
+     LLtoXYZ ( Quad[i].lon, Quad[i].lat, &Quad_cart[i]);
+   }
+   area = polygon_area ( 4, Quad_cart) * EarthRadius * EarthRadius;
+
+#ifdef VERBOSE
+   printf ( "ICON   area of quad     over Equator    is %f sqr km\n", area );
 #endif
 
    /* set the test data over the Equator
@@ -126,7 +148,7 @@ int main (void) {
    Quad[3].lon = -0.5;
    Quad[3].lat =  0.5;
 
-   area = polygon_area(4, Quad);
+   area = polygon_approx_area(4, Quad);
 
 #ifdef VERBOSE
    printf ( "Approx area of quad     over Equator    is %f sqr Km \n", area );
@@ -147,7 +169,7 @@ int main (void) {
    Tri[2].lon = Quad[3].lon;
    Tri[2].lat = Quad[3].lat;
 
-   area = polygon_area(3, Tri);
+   area = polygon_approx_area(3, Tri);
 
 #ifdef VERBOSE
    printf ( "Approx area of triangle over Equator    is %f sqr Km \n", area );
@@ -182,7 +204,7 @@ int main (void) {
    Quad[3].lon = 270.0;
    Quad[3].lat =  89.5;
 
-   area = polygon_area(4, Quad);
+   area = polygon_approx_area(4, Quad);
 
 #ifdef VERBOSE
    printf ( "Approx area of quad     over North Pole is %f sqr Km \n", area );

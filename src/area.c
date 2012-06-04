@@ -10,9 +10,9 @@ double partial_area ( struct polygon vertexc, struct polygon vertexf, struct pol
 
 /* ----------------------------------- */
 
-double polygon_area ( unsigned const N , struct polygon * vertex) {
+double polygon_approx_area ( unsigned const N , struct polygon * vertex) {
 
-  /* adapted from Robert.G. Chamberlain and William.H. Duquette */
+  /* adopted from Robert.G. Chamberlain and William.H. Duquette */
 
   int i;
   double SUM = 0.0;
@@ -31,8 +31,8 @@ double polygon_area ( unsigned const N , struct polygon * vertex) {
 
 double triangle_area ( struct triangle_3d triangle ) {
 
-  /* adapted from the ICON code, mo_base_geometry.f90
-     originally written by Luis Kornblueh, MPI-M. */
+  /* taken from the ICON code, mo_base_geometry.f90
+     provided by Luis Kornblueh, MPI-M. */
  
   int i;
 
@@ -105,6 +105,86 @@ double triangle_area ( struct triangle_3d triangle ) {
   area = a1+a2+a3-Pi;
 
   if ( area < 0.0 ) area = 0.0;
+
+  return area;
+}
+
+/* ----------------------------------- */
+
+double polygon_area ( unsigned const N, struct vector_3d * vertex ) {
+
+  /* generalised version based on the ICON code, mo_base_geometry.f90
+     provided by Luis Kornblueh, MPI-M. */
+ 
+  int n; // loop index over number of vertices
+  int i; // loop index over the three dimensions
+
+  double area;
+  double * s;
+  double * ca;
+  double * a;
+
+  struct vector_3d * u;
+
+  u  = malloc ( N * sizeof(u[0]) );
+  s  = malloc ( N * sizeof(s[0]) );
+  a  = malloc ( N * sizeof(a[0]) );
+  ca = malloc ( N * sizeof(ca[0]) );
+
+  /* First, compute cross products Uij = Vi x Vj. */
+
+  for ( n = 0; n < N; n++ ) {
+    u[n] = cross_product ( vertex[n%N], vertex[(n+1)%N] );
+  }
+
+  /*  Normalize Uij to unit vectors. */
+
+  area = 0.0;
+
+  for ( n = 0; n < N; n++ ) {
+    s[n] = scalar_product ( u[n], u[n] );
+    area = area + s[n];
+  }
+
+  /* Test for a degenerated triangle associated with collinear vertices. */
+
+  if ( area == 0.0 ) return area;
+
+  for ( n = 0; n < N; n++ ) {
+    s[n] = sqrt(s[n]);
+  }
+
+  for ( n = 0; n < N; n++ ) {
+    for ( i = 0; i < 3; i++ ) {
+      u[n].x[i] = u[n].x[i]/s[n];
+    }
+  }
+
+  /*  Compute interior angles Ai as the dihedral angles between planes. */
+  
+  for ( n = 0; n < N; n++ ) {
+    ca[n] = - u[n].x[0]*u[(n+1)%N].x[0] - u[n].x[1]*u[(n+1)%N].x[1] - u[n].x[2]*u[(n+1)%N].x[2];
+    if ( ca[n] < -1.0 ) ca[n] = -1.0;
+    if ( ca[n] >  1.0 ) ca[n] =  1.0;
+    a[n] = acos(ca[n]);
+  }
+
+  /*  Compute areas = a1 + a2 + a3 - (N-2) * pi.
+
+      here for a unit sphere: */
+
+  area = - (double) (N-2) * Pi;
+
+  for ( n = 0; n < N; n++ ) {
+    area = area + a[n];
+  }
+
+  if ( area < 0.0 ) area = 0.0;
+
+  free(u);
+  free(s);
+  free(a);
+  free(ca);
 
   return area;
 }
