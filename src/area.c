@@ -12,6 +12,8 @@ double partial_area ( struct polygon vertexc, struct polygon vertexf, struct pol
 
 double polygon_area ( unsigned const N , struct polygon * vertex) {
 
+  /* adapted from Robert.G. Chamberlain and William.H. Duquette */
+
   int i;
   double SUM = 0.0;
   double area;

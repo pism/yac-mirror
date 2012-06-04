@@ -4,7 +4,7 @@
 #include "area.h"
 #include "tests.h"
 
-#undef VERBOSE
+#define VERBOSE
 
 static void LLtoXYZ(double lon, double lat, struct vector_3d * p_out );
 
@@ -80,6 +80,15 @@ int main (void) {
    printf ( "Girard area of triangle over Equator    is %f sqr Km \n", area );
 #endif
 
+   /* do the conversion in radians */
+
+   Tri[0].lon *= rad;
+   Tri[0].lat *= rad;
+   Tri[1].lon *= rad;
+   Tri[1].lat *= rad;
+   Tri[2].lon *= rad;
+   Tri[2].lat *= rad;
+
    for ( i = 0; i < 3; i++ ) {
      LLtoXYZ ( Tri[i].lon, Tri[i].lat, &Tri_cart[i]);
    }
@@ -88,10 +97,10 @@ int main (void) {
    triangle.x1 = Tri_cart[1];
    triangle.x2 = Tri_cart[2];
 
-   area = triangle_area (triangle);
+   area = triangle_area (triangle) * EarthRadius * EarthRadius;
 
 #ifdef VERBOSE
-   printf ( "Girard area of triangle over Equator    is %f units \n", area );
+   printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
 #endif
 
    /* set the test data over the Equator
