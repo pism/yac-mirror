@@ -130,12 +130,14 @@ void init_config_xml(const char *filename) {
    }
 
    // validate XML against schema
-   if (is_valid(document, "./src/coupling.xsd")) {
-      fprintf(stdout, "XML %s validates against schema.\n", filename);
-   } else {
+
+   if (!is_valid(document, "./xml/coupling.xsd"))
       abort_message("XML does not validate against schema.", __FILE__,
-            __LINE__);
-   }
+                    __LINE__);
+#ifdef VERBOSE_XML
+   else
+      fprintf(stdout, "XML %s validates against schema.\n", filename);
+#endif
 
    // initialize types
    coupling = xmlDocGetRootElement(document);
@@ -150,8 +152,10 @@ void init_config_xml(const char *filename) {
    no_of_components = get_number_of_component_elements(coupling);
    no_of_couples = get_number_of_couple_elements(coupling);
    no_of_transient_couples = (int*) calloc(no_of_couples, sizeof(int));
+#ifdef VERBOSE_XML
    fprintf(stdout, "XML parsed, contains %d components and %d couples. \n",
-            no_of_components, no_of_couples);
+           no_of_components, no_of_couples);
+#endif
 
    // destroy parser
    xmlCleanupParser();
