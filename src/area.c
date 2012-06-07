@@ -134,7 +134,7 @@ double polygon_area ( unsigned const N, struct vector_3d * vertex ) {
   /* First, compute cross products Uij = Vi x Vj. */
 
   for ( n = 0; n < N; n++ ) {
-    u[n] = cross_product ( vertex[n%N], vertex[(n+1)%N] );
+    u[n] = cross_product ( vertex[n], vertex[(n+1)%N] );
   }
 
   /*  Normalize Uij to unit vectors. */
@@ -146,7 +146,7 @@ double polygon_area ( unsigned const N, struct vector_3d * vertex ) {
     area = area + s[n];
   }
 
-  /* Test for a degenerated triangle associated with collinear vertices. */
+  /* Test for a degenerated polygon associated with collinear vertices. */
 
   if ( area == 0.0 ) return area;
 
@@ -160,10 +160,23 @@ double polygon_area ( unsigned const N, struct vector_3d * vertex ) {
     }
   }
 
-  /*  Compute interior angles Ai as the dihedral angles between planes. */
+  /*  Compute interior angles Ai as the dihedral angles between planes
+      by using the definition of the scalar product
+
+                  ab = |a| |b| cos (phi)
+
+      As a and b are already normalised this reduces to 
+
+                  ab = cos (phi)
+
+      There is no explanation so far for the - in the loop below.
+      But otherwise we don't get the correct results for triangles
+      and polygons. Must have something to do with the theorem.
+
+   */
   
   for ( n = 0; n < N; n++ ) {
-    ca[n] = - u[n].x[0]*u[(n+1)%N].x[0] - u[n].x[1]*u[(n+1)%N].x[1] - u[n].x[2]*u[(n+1)%N].x[2];
+    ca[n] = - scalar_product ( u[n], u[(n+1)%N] );
     if ( ca[n] < -1.0 ) ca[n] = -1.0;
     if ( ca[n] >  1.0 ) ca[n] =  1.0;
     a[n] = acos(ca[n]);

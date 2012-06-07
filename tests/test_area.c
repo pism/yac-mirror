@@ -199,9 +199,9 @@ int main (void) {
    Quad[0].lat =  89.5;
    Quad[1].lon =  90.0;
    Quad[1].lat =  89.5;
-   Quad[2].lon = 180.0;
+   Quad[2].lon =-180.0;
    Quad[2].lat =  89.5;
-   Quad[3].lon = 270.0;
+   Quad[3].lon = -90.0;
    Quad[3].lat =  89.5;
 
    area = polygon_approx_area(4, Quad);
@@ -216,8 +216,27 @@ int main (void) {
    printf ( "Girard area of quad     over North Pole is %f sqr Km \n", area );
 #endif
 
+   /* do the conversion in radians */
+
+   for ( i = 0; i < 4; i++ ) {
+     Quad[i].lon *= rad;
+     Quad[i].lat *= rad;
+   }
+
+   for ( i = 0; i < 4; i++ ) {
+     LLtoXYZ ( Quad[i].lon, Quad[i].lat, &Quad_cart[i]);
+   }
+   area = polygon_area ( 4, Quad_cart) * EarthRadius * EarthRadius;
+
+#ifdef VERBOSE
+   printf ( "ICON   area of quad     over North Pole is %f sqr km\n", area );
+#endif
+
    free(Quad);
    free(Tri);
+
+   free(Quad_cart);
+   free(Tri_cart);
 
    return TEST_EXIT_CODE;
 }
