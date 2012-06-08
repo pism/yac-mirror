@@ -186,5 +186,50 @@ int main (void) {
          PUT_ERR("error in point_in_cell\n")
    }
 
+   { // from Renes clipping tests
+
+      double x_coords[] = { 0.0, 0.5, 0.0,-0.5};
+      double y_coords[] = {-0.5, 0.0, 0.5, 0.0};
+      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+
+      cell.coordinates_x = x_coords;
+      cell.coordinates_y = y_coords;
+      cell.edge_type = edge_type;
+      cell.num_corners = 4;
+
+      unsigned i;
+
+      for (i = 0; i < 4; ++i) {
+
+         point.lon = x_coords[i], point.lat = y_coords[i];
+         if (!point_in_cell(point, cell))
+            PUT_ERR("error in point_in_cell\n")
+      }
+   }
+
+   { // from Renes clipping tests
+
+      double x_coords[] = { 0.0, 0.6, 0.0,-0.6};
+      double y_coords[] = {-0.6, 0.0, 0.6, 0.0};
+      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+
+      cell.coordinates_x = x_coords;
+      cell.coordinates_y = y_coords;
+      cell.edge_type = edge_type;
+      cell.num_corners = 4;
+
+      double x_point_coords[] = { 0.0, 0.5, 0.0,-0.5};
+      double y_point_coords[] = {-0.5, 0.0, 0.5, 0.0};
+
+      unsigned i;
+
+      for (i = 0; i < 4; ++i) {
+
+         point.lon = x_point_coords[i], point.lat = y_point_coords[i];
+         if (!point_in_cell(point, cell))
+            PUT_ERR("error in point_in_cell\n")
+      }
+   }
+
    return TEST_EXIT_CODE;
 }
