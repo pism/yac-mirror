@@ -4,6 +4,7 @@ noinst_PROGRAMS =							\
 	test_bisection.x						\
 	test_bnd_circle.x						\
 	test_cell_search.x						\
+	test_clipping.x                                                 \
 	test_communicator_local.x					\
 	test_communicator_mpi.x						\
 	test_data_exchange.x						\
@@ -31,6 +32,8 @@ noinst_PROGRAMS =							\
 	test_quicksort.x
 
 test_area_x_SOURCES = test_area.c
+
+test_clipping_x_SOURCES = test_clipping.c
 
 test_bsend_x_SOURCES = test_bsend.c
 
