@@ -24,6 +24,7 @@ int main (void) {
    unsigned const q_between_ab = 1 << 1;
    unsigned const p_between_cd = 1 << 2;
    unsigned const q_between_cd = 1 << 3;
+   unsigned const circles_are_identically = 1 << 4;
 
    edge_a.edge_type = GREAT_CIRCLE;
    edge_b.edge_type = GREAT_CIRCLE;
@@ -68,12 +69,14 @@ int main (void) {
    //---------------
    // setup
    //---------------
-   // edge_a == edge_b => should lead to an error because both great circles are in the same plane
+   // edge_a == edge_b
    edge_a.points[0].lon = -10, edge_a.points[0].lat =   0;
    edge_a.points[1].lon =  10, edge_a.points[1].lat =   0;
    edge_b = edge_a;
 
-   ref_ret_value = -1;
+   ref_p = edge_a.points[0];
+   ref_q.lon = ref_p.lon + 180, ref_q.lat = - ref_p.lat;
+   ref_ret_value = p_between_ab + p_between_cd + circles_are_identically;
 
    //---------------
    // testing
@@ -85,13 +88,15 @@ int main (void) {
    //---------------
    // setup
    //---------------
-   // should lead to an error because both great circles are in the same plane
+   // both circles on the same plane but no intersection
    edge_a.points[0].lon = -45, edge_a.points[0].lat =  45;
    edge_a.points[1].lon =   0, edge_a.points[1].lat =   0;
    edge_b.points[0].lon = 225, edge_b.points[0].lat =  45;
    edge_b.points[1].lon = 135, edge_b.points[1].lat = -45;
 
-   ref_ret_value = -1;
+   ref_p = edge_a.points[0];
+   ref_q.lon = ref_p.lon + 180, ref_q.lat = - ref_p.lat;
+   ref_ret_value = p_between_ab + circles_are_identically;
 
    //---------------
    // testing
@@ -194,6 +199,7 @@ void test_results(struct point p,     struct point q,     int ret_val,
    unsigned const mask_p = 1 + 4;
    unsigned const mask_q = 2 + 8;
    unsigned const shift_p_to_q = 1, shift_q_to_p = 1;
+   unsigned const identically_circles = 16;
 
    if (ref_ret_value == -1) {
 
@@ -203,6 +209,9 @@ void test_results(struct point p,     struct point q,     int ret_val,
    }
 
    if (test_points(p, q)) PUT_ERR("error p and q are identically\n")
+
+   if ((ret_val & identically_circles) ^ (ref_ret_value & identically_circles))
+      PUT_ERR("error in ret_val (identically circles)\n")
 
    num_matching_points = 0;
    if (test_points(p, ref_p)) {

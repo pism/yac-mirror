@@ -136,6 +136,7 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
   *    - 2nd bit will be set if q is between a and b
   *    - 3rd bit will be set if p is between c and d
   *    - 4th bit will be set if q is between c and d
+  *    - 5th bit will be set if both greate circles are identically
   *
   * based on
   * - http://www.geoclub.de/viewtopic.php?f=54&t=29689
@@ -166,7 +167,64 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
    f2 = e_ab[0] * d_[0] + e_ab[1] * d_[1] + e_ab[2] * d_[2];
 
    // if both great circles are nearly identically
-   if ((fabs(f1) < tol) && (fabs(f2) < tol)) return -1;
+   if ((fabs(f1) < tol) && (fabs(f2) < tol)) {
+
+      int ret_value = 1 << 4;
+   
+      // if c is between a and b
+      if (vector_is_between(a_, b_, c_, e_ab) > 0) {
+
+         if (p != NULL)
+            *p = edge_b.points[0];
+
+         if (q != NULL) {
+            q->lon = edge_b.points[0].lon + 180;
+            q->lat = - edge_b.points[0].lat;
+         }
+
+         ret_value |= (1 << 0) | (1 << 2);
+
+      // if d is between a and b
+      } else if (vector_is_between(a_, b_, d_, e_ab) > 0) {
+
+         if (p != NULL)
+            *p = edge_b.points[1];
+
+         if (q != NULL) {
+            q->lon = edge_b.points[1].lon + 180;
+            q->lat = - edge_b.points[1].lat;
+         }
+
+         ret_value |= (1 << 0) | (1 << 2);
+
+      // if a is between c and d
+      } else if (vector_is_between(c_, d_, a_, e_cd)) {
+
+         if (p != NULL)
+            *p = edge_a.points[0];
+
+         if (q != NULL) {
+            q->lon = edge_a.points[0].lon + 180;
+            q->lat = - edge_a.points[0].lat;
+         }
+
+         ret_value |= (1 << 0) | (1 << 2);
+
+      } else {
+
+         if (p != NULL)
+            *p = edge_a.points[0];
+
+         if (q != NULL) {
+            q->lon = edge_a.points[0].lon + 180;
+            q->lat = - edge_a.points[0].lat;
+         }
+
+         ret_value |= 1 << 0;
+      }
+
+      return ret_value;
+  }
 
    double n;
    double g[3];
@@ -220,6 +278,252 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
    if (vector_is_between(c_, d_, q_, e_cd)) result |= 1 << 3;
 
    return result;
+}
+
+/** \brief compute the intersection point two circles of latitude
+ *
+ * compute the intersection points of two circle of latitude
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *      - 0 if the intersection points are neither between (a and b) or (c and d)
+ *      - -1 if an error occured
+ *      - 1st bit will be set if p is between a and b
+ *      - 2nd bit will be set if q is between a and b
+ *      - 3rd bit will be set if p is between c and d
+ *      - 4th bit will be set if q is between c and d
+ *      - 5th bit will be set if both edges are on the same circle of latitude
+ **/
+int latcxlatc (struct edge edge_a, struct edge edge_b,
+               struct point * p, struct point * q) {
+
+   // two circles of latitude can only intersect if they are on the same latitude
+   if (fabs(edge_a.points[0].lat - edge_b.points[0].lat) > tol)
+      return 0;
+
+   // check whether the two circles overlap
+   
+   double angle_ab;
+   double angle_ac;
+   double angle_ad;
+   double angle_bc;
+   double angle_bd;
+   double angle_cd;
+
+   angle_ab = fabs(get_angle_deg(edge_a.points[0].lon, edge_a.points[1].lon));
+   angle_ac = fabs(get_angle_deg(edge_a.points[0].lon, edge_b.points[0].lon));
+   angle_ad = fabs(get_angle_deg(edge_a.points[0].lon, edge_b.points[1].lon));
+   angle_bc = fabs(get_angle_deg(edge_a.points[1].lon, edge_b.points[0].lon));
+   angle_bd = fabs(get_angle_deg(edge_a.points[1].lon, edge_b.points[1].lon));
+   angle_cd = fabs(get_angle_deg(edge_b.points[0].lon, edge_b.points[1].lon));
+
+   int ret_value = 1 << 4;
+
+   // if the both edges are on the north pole
+   if (fabs(90 - edge_a.points[0].lat) < tol) {
+
+      if (p != NULL)
+         p->lon = 0, p->lat = 90;
+
+      if (q != NULL)
+         q->lon = 180, q->lat = 90;
+
+      ret_value |= (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);
+
+   // if the both edges are on the south pole
+   } else if (fabs(90 + edge_a.points[0].lat) < tol) {
+
+      if (p != NULL)
+         p->lon = 0, p->lat = -90;
+
+      if (q != NULL)
+         q->lon = 180, q->lat = -90;
+
+      ret_value |= (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);
+
+   // if c is between a and b
+   } else if (angle_ac + tol <= angle_ab && angle_bc + tol <= angle_ab) {
+
+      if (p != NULL)
+         *p = edge_b.points[0];
+
+      if (q != NULL) {
+         *q = edge_b.points[0];
+         q->lon += 180;
+      }
+
+      ret_value |= (1 << 0) | (1 << 2);
+
+   // if d is betwenn a and b
+   } else if (angle_ad + tol <= angle_ab && angle_bd + tol <= angle_ab) {
+
+      if (p != NULL)
+         *p = edge_b.points[1];
+
+      if (q != NULL) {
+         *q = edge_b.points[1];
+         q->lon += 180;
+      }
+
+      ret_value |= (1 << 0) | (1 << 2);
+
+   // if a between c and d
+   } else if (angle_cd + tol <= angle_ac && angle_cd + tol <= angle_ad) {
+
+      if (p != NULL)
+         *p = edge_a.points[0];
+
+      if (q != NULL) {
+         *q = edge_a.points[0];
+         q->lon += 180;
+      }
+
+      ret_value |= (1 << 0) | (1 << 2);
+
+   } else {
+
+      if (p != NULL)
+         *p = edge_a.points[0];
+
+      if (q != NULL) {
+         *q = edge_a.points[0];
+         q->lon += 180;
+      }
+
+      ret_value |= 1 << 0;
+   }
+
+   return ret_value;
+}
+
+/** \brief compute the intersection point two circles of longitude
+ *
+ * compute the intersection points of two circle of longitude
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *      - 0 if the intersection points are neither between (a and b) or (c and d)
+ *      - -1 if an error occured
+ *      - 1st bit will be set if p is between a and b
+ *      - 2nd bit will be set if q is between a and b
+ *      - 3rd bit will be set if p is between c and d
+ *      - 4th bit will be set if q is between c and d
+ *      - 5th bit will be set if both edges are on the same circle of longitude
+ **/
+int loncxlonc (struct edge edge_a, struct edge edge_b,
+               struct point * p, struct point * q) {
+
+   double angle_ac = fabs(get_angle_deg(edge_a.points[0].lon, edge_b.points[0].lon));
+   double angle_ab = fabs(get_angle_deg(edge_a.points[0].lon, edge_a.points[1].lon));
+   double angle_cd = fabs(get_angle_deg(edge_b.points[0].lon, edge_b.points[1].lon));
+
+   int ret_value = 0;
+
+   // if both edges are on the same circle of longitude
+   if ((angle_ac < tol) || (fabs(180 - angle_ac) < tol))
+      ret_value |= 1 << 4;
+
+   // check whether both edges cross a pole
+   if (fabs(180 - angle_ab) < tol && fabs(180 - angle_cd) < tol) {
+
+      if (p != NULL)
+         p->lon = edge_a.points[0].lon, p->lat = 90;
+      if (q != NULL)
+         q->lon = edge_a.points[0].lon+180, q->lat = -90;
+
+      //check if both edges cross the north pole
+      if (edge_a.points[0].lat > 0 && edge_b.points[0].lat > 0)
+         ret_value |= (1 << 0) | (1 << 2);
+
+      // if both edges corr the south pole
+       else if (edge_a.points[0].lat < 0 && edge_b.points[0].lat < 0)
+         ret_value |= (1 << 1) | (1 << 3);
+
+   // if both edges are on the same circle of longitude
+   } else if (ret_value & (1 << 4) ) {
+
+      // if the first edge crosses the pole
+      if (fabs(180 - angle_ab) < tol) {
+
+         if (angle_ac < tol) {
+            edge_a.points[1].lon = edge_a.points[0].lon;
+            edge_a.points[1].lat = (edge_a.points[1].lat > 0)?90:-90;
+         } else {
+            edge_a.points[0].lon = edge_a.points[1].lon;
+            edge_a.points[0].lat = (edge_a.points[0].lat > 0)?90:-90;
+         }
+
+      // if the second edge crosse the pole
+      } else if (fabs(180 - angle_cd) < tol) {
+
+         if (angle_ac < tol) {
+            edge_b.points[1].lon = edge_b.points[0].lon;
+            edge_b.points[1].lat = (edge_b.points[1].lat > 0)?90:-90;
+         } else {
+            edge_b.points[0].lon = edge_b.points[1].lon;
+            edge_b.points[0].lat = (edge_b.points[0].lat > 0)?90:-90;
+         }
+      }
+
+      double lat_diff_ab = fabs(edge_a.points[0].lat - edge_a.points[1].lat);
+      double lat_diff_ac = fabs(edge_a.points[0].lat - edge_b.points[0].lat);
+      double lat_diff_ad = fabs(edge_a.points[0].lat - edge_b.points[1].lat);
+      double lat_diff_bc = fabs(edge_a.points[1].lat - edge_b.points[0].lat);
+      double lat_diff_bd = fabs(edge_a.points[1].lat - edge_b.points[1].lat);
+      double lat_diff_cd = fabs(edge_b.points[0].lat - edge_b.points[1].lat);
+
+      // if c is between a and b
+      if (lat_diff_ab + tol > lat_diff_ac && lat_diff_ab + tol > lat_diff_bc) {
+
+         if (p != NULL)
+            *p = edge_b.points[0];
+
+         if (q != NULL) {
+            q->lon = edge_b.points[0].lon + 180;
+            q->lat = - edge_b.points[0].lat;
+         }
+
+         ret_value |= (1 << 0) | (1 << 2);
+
+      // if d is between a and b
+      } else if (lat_diff_ab + tol > lat_diff_ad && lat_diff_ab + tol > lat_diff_bd) {
+
+         if (p != NULL)
+            *p = edge_b.points[1];
+
+         if (q != NULL) {
+            q->lon = edge_b.points[1].lon + 180;
+            q->lat = - edge_b.points[1].lat;
+         }
+
+         ret_value |= (1 << 0) | (1 << 2);
+
+      // if a is between c and d
+      } else if (lat_diff_cd + tol > lat_diff_ac && lat_diff_cd + tol > lat_diff_ad) {
+
+         if (p != NULL)
+            *p = edge_a.points[0];
+
+         if (q != NULL) {
+            q->lon = edge_a.points[0].lon + 180;
+            q->lat = - edge_a.points[0].lat;
+         }
+
+         ret_value |= (1 << 0) | (1 << 2);
+
+      } else {
+
+         if (p != NULL)
+            *p = edge_a.points[0];
+
+         if (q != NULL) {
+            q->lon = edge_a.points[0].lon + 180;
+            q->lat = - edge_a.points[0].lat;
+         }
+
+         ret_value |= 1 << 0;
+      }
+   }
+
+   return ret_value;
 }
 
 /** \brief compute the intersection point of a meridian and a parallel
@@ -300,11 +604,11 @@ int loncxlatc (struct edge edge_a, struct edge edge_b,
       angle_cq = get_angle_deg(lon_b[0], lon_a + 180.0);
 
       if (angle_cd > 0) {
-         if (angle_cp < angle_cd && angle_cp > 0) ret_value |= 1 << 2;
-         if (angle_cq < angle_cd && angle_cq > 0) ret_value |= 1 << 3;
+         if (angle_cp <= angle_cd + tol && angle_cp > -tol) ret_value |= 1 << 2;
+         if (angle_cq <= angle_cd + tol && angle_cq > -tol) ret_value |= 1 << 3;
       } else {
-         if (angle_cp > angle_cd && angle_cp < 0) ret_value |= 1 << 2;
-         if (angle_cq > angle_cd && angle_cq < 0) ret_value |= 1 << 3;
+         if (angle_cp >= angle_cd - tol && angle_cp < tol) ret_value |= 1 << 2;
+         if (angle_cq >= angle_cd - tol && angle_cq < tol) ret_value |= 1 << 3;
       }
 
       if (a_goes_across_pole) {
@@ -337,6 +641,7 @@ int loncxlatc (struct edge edge_a, struct edge edge_b,
  *    - 2nd bit will be set if q is between a and b
  *    - 3rd bit will be set if p is between c and d
  *    - 4th bit will be set if q is between c and d
+ *    - 5th bit will be set if both circles are identically
  *
  *   based on
  *   - http://geospatialmethods.org/spheres/GCIntersect.html
@@ -354,6 +659,14 @@ int gcxlatc(struct edge edge_a, struct edge edge_b,
       edge_a.edge_type = LON_CIRCLE;
 
       return loncxlatc(edge_a, edge_b, p, q);
+   }
+
+   // if the greate circle is the equator, we handle the greate circle as a circle of latitude
+   if (fabs(edge_a.points[0].lat) < tol && fabs(edge_a.points[0].lat) < tol) {
+
+      edge_a.points[0].lat = edge_a.points[1].lat = 0;
+      edge_a.edge_type = LAT_CIRCLE;
+      return latcxlatc(edge_a, edge_b, p, q);
    }
 
    double p_in[2][3], z_lat;
@@ -502,19 +815,24 @@ static void get_edge(struct grid_cell const cell, unsigned edge_index,
 static int intersect (struct edge const edge_a, struct edge const edge_b,
                       struct point * intersection) {
 
-   // if both edges are circles of latitude/longitue then they to not intersect
-   if ((edge_a.edge_type == LAT_CIRCLE && edge_b.edge_type == LAT_CIRCLE) ||
-       (edge_a.edge_type == LON_CIRCLE && edge_b.edge_type == LON_CIRCLE))
-      return 0;
-
    int switch_edges;
 
    switch_edges = 0;
 
    int (*intersect_func)(struct edge, struct edge, struct point *, struct point *);
 
+   // if both edges are on circles of latitude
+   if (edge_a.edge_type == LAT_CIRCLE && edge_b.edge_type == LAT_CIRCLE) {
+
+      intersect_func = latcxlatc;
+
+   // if both edges are on circle of longitude
+   } else if (edge_a.edge_type == LON_CIRCLE && edge_b.edge_type == LON_CIRCLE) {
+
+      intersect_func = loncxlonc;
+
    // if both edges are on great circles
-   if ((edge_a.edge_type == GREAT_CIRCLE &&
+   } else if ((edge_a.edge_type == GREAT_CIRCLE &&
         edge_b.edge_type == GREAT_CIRCLE) ||
        (edge_a.edge_type == LON_CIRCLE   &&
         edge_b.edge_type == GREAT_CIRCLE) ||
@@ -685,9 +1003,11 @@ int point_in_cell (struct point point, struct grid_cell cell) {
       if ((cell_edge.points[0].lat > line_lat_extent[1] &&
            cell_edge.points[1].lat > line_lat_extent[1]) ||
           (cell_edge.points[0].lat < line_lat_extent[0] &&
-           cell_edge.points[1].lat < line_lat_extent[0]) ||
+           cell_edge.points[1].lat < line_lat_extent[0])/* ||
           (edge_direction2(cell_edge.points[0], point_edge.points[0]) != 
-           edge_direction2(point_edge.points[0], cell_edge.points[1])))
+           edge_direction2(point_edge.points[0], cell_edge.points[1]))*/
+           // MoHa: makes problems for point on cell corners
+           )
          continue;
 
       unsigned ret_value;
@@ -697,6 +1017,13 @@ int point_in_cell (struct point point, struct grid_cell cell) {
       // check for intersection
       if (ret_value > 0) {
 
+         // if the intersection is the point itself
+
+         if (fabs(get_angle_deg(point.lon, intersection.lon)) < tol &&
+             fabs(point.lat - intersection.lat) < tol) {
+
+            return 1;
+
          //----------
          // in case the point edge goes through a endpoint of a cell edge
          // there are three special cases that need to be taken care of:
@@ -705,12 +1032,12 @@ int point_in_cell (struct point point, struct grid_cell cell) {
          // 3: the point edge entered/left the cell through a corner -> switch in/outside
          //-------
 
-         if ((fabs(cell_edge.points[0].lat - intersection.lat) < tol &&
-              (fabs(90.0 - fabs(intersection.lat)) < tol ||
-               fabs(get_angle_deg(cell_edge.points[0].lon, intersection.lon)) < tol)) ||
-             (fabs(cell_edge.points[1].lat - intersection.lat) < tol &&
-              (fabs(90.0 - fabs(intersection.lat)) < tol ||
-               fabs(get_angle_deg(cell_edge.points[1].lon, intersection.lon)) < tol))) {
+         } else if ((fabs(cell_edge.points[0].lat - intersection.lat) < tol &&
+                     (fabs(90.0 - fabs(intersection.lat)) < tol ||
+                      fabs(get_angle_deg(cell_edge.points[0].lon, intersection.lon)) < tol)) ||
+                    (fabs(cell_edge.points[1].lat - intersection.lat) < tol &&
+                     (fabs(90.0 - fabs(intersection.lat)) < tol ||
+                      fabs(get_angle_deg(cell_edge.points[1].lon, intersection.lon)) < tol))) {
 
             // check the direction of the cell edge (edge can have a positive or
             // negative direction in terms of longitues)
@@ -742,162 +1069,23 @@ int point_in_cell (struct point point, struct grid_cell cell) {
 static int inside (struct grid_cell const cell_a,
                    struct grid_cell const cell_b) {
 
-   unsigned i, j;
-
-   struct point cell_bounding_box[2];
-   double curr_angle[2], max_angle;
-   int closer_to_north_pole;
-
-   struct point intersection;
-   struct edge cell_edge, point_edge;
-
-   point_edge.edge_type = LON_CIRCLE;
-
-   // compute bounding box of cell a
-   cell_bounding_box[0].lon = cell_a.coordinates_x[0];
-   cell_bounding_box[0].lat = cell_a.coordinates_y[0];
-   cell_bounding_box[1].lon = cell_a.coordinates_x[0];
-   cell_bounding_box[1].lat = cell_a.coordinates_y[0];
-   curr_angle[0] = 0; curr_angle[1] = 0; max_angle = 0;
-
-   for (i = 1; i < cell_a.num_corners; ++i) {
-
-      curr_angle[0] = get_angle_deg(cell_bounding_box[0].lon, cell_a.coordinates_x[i]);
-      curr_angle[1] = get_angle_deg(cell_a.coordinates_x[i], cell_bounding_box[1].lon);
-
-      if (curr_angle[0] > curr_angle[1] && curr_angle[0] > max_angle) {
-         cell_bounding_box[0].lon = cell_a.coordinates_x[i];
-         max_angle = curr_angle[0];
-      } else if (curr_angle[1] > curr_angle[0] && curr_angle[1] > max_angle) {
-         cell_bounding_box[1].lon = cell_a.coordinates_x[i];
-         max_angle = curr_angle[1];
-      }
-
-      if (cell_bounding_box[0].lat > cell_a.coordinates_y[i])
-         cell_bounding_box[0].lat = cell_a.coordinates_y[i];
-      if (cell_bounding_box[1].lat < cell_a.coordinates_y[i])
-         cell_bounding_box[1].lat = cell_a.coordinates_y[i];
-   }
-
-   // determine whether the cell is closer to the north than to the south pole
-   closer_to_north_pole = (90 - cell_bounding_box[1].lat) <
-                          (90 + cell_bounding_box[0].lat);
-
-   double line_lat_extent[2];
+   unsigned i;
+   struct point point;
 
    // for all points in cell b
    for (i = 0; i < cell_b.num_corners; ++i) {
 
-      point_edge.points[0].lon = cell_b.coordinates_x[i];
-      point_edge.points[0].lat = cell_b.coordinates_y[i];
+      point.lon = cell_b.coordinates_x[i];
+      point.lat = cell_b.coordinates_y[i];
+   
+      if (point_in_cell(point, cell_a))
+         return 1;
+   }
 
-      // check the maximum distance between the cell and the bounding box (this is just
-      // a rough estimate to exclude some very simple cases)
-      if ((fabs(get_angle_deg(cell_bounding_box[0].lon, point_edge.points[0].lon)) > 90 &&
-           fabs(get_angle_deg(cell_bounding_box[1].lon, point_edge.points[0].lon)) > 90) ||
-          (fabs(cell_bounding_box[0].lat - point_edge.points[0].lat) > 90 &&
-           fabs(cell_bounding_box[1].lat - point_edge.points[0].lat) > 90)) return 0;
+   point.lon = cell_a.coordinates_x[0];
+   point.lat = cell_a.coordinates_y[0];
 
-
-      // determine a point that is outside of cell a
-      // if point is not at a pole
-      if (fabs(90 - fabs(point_edge.points[0].lat)) > tol) {
-
-         // use north or south pole as the point outside of cell a
-         point_edge.points[1].lon = point_edge.points[0].lon;
-
-         if (closer_to_north_pole) {
-
-            point_edge.points[1].lat = -90;
-            line_lat_extent[0] = -90.0, line_lat_extent[1] = point_edge.points[0].lat;
-
-         } else {
-
-            point_edge.points[1].lat =  90;
-            line_lat_extent[0] = point_edge.points[0].lat, line_lat_extent[1] = 90.0;
-         }
-
-      } else { // point is at pole
-      
-         // use a point on the equator, which is as far away as possible from cell a,
-         // as the outside point
-         point_edge.points[1].lat = 0;
-         point_edge.points[1].lon = 180 + cell_bounding_box[1].lon -
-                             get_angle_deg(cell_bounding_box[0].lon,
-                                           cell_bounding_box[1].lon) / 2.0;
-         point_edge.points[0].lon = point_edge.points[1].lon;
-
-         if (point_edge.points[0].lat < 0)
-            line_lat_extent[0] = -90.0, line_lat_extent[1] =  0.0;
-         else
-            line_lat_extent[0] =   0.0, line_lat_extent[1] = 90.0;
-      }
-
-      int through_cell_corner;
-      int edge_crossings;
-      through_cell_corner = 0;
-      edge_crossings = 0;
-
-      // for all edges of cell
-      for (j = 0; j < cell_a.num_corners; ++j) {
-
-         get_edge(cell_a, j, &cell_edge);
-
-         // if there is no possibility for an intersection -> skip edge
-         if ((cell_edge.points[0].lat > line_lat_extent[1] &&
-              cell_edge.points[1].lat > line_lat_extent[1]) ||
-             (cell_edge.points[0].lat < line_lat_extent[0] &&
-              cell_edge.points[1].lat < line_lat_extent[0]) ||
-             (edge_direction2(cell_edge.points[0], point_edge.points[0]) != 
-              edge_direction2(point_edge.points[0], cell_edge.points[1])))
-            continue;
-
-         unsigned ret_value;
-
-         ret_value = intersect(cell_edge, point_edge, &intersection);
-
-         // check for intersection
-         if (ret_value > 0) {
-
-            //----------
-            // in case the point edge goes through a endpoint of a cell edge
-            // there are three special cases that need to be taken care of:
-            // 1: the cell is concave an the point edge only touched an inner corner of the cell -> does not switch in/outside
-            // 2: the point edge only touched an outer corner of the cell -> does not switch in/outside
-            // 3: the point edge entered/left the cell through a corner -> switch in/outside
-            //-------
-
-            if ((fabs(cell_edge.points[0].lat - intersection.lat) < tol &&
-                 (fabs(90.0 - fabs(intersection.lat)) < tol ||
-                  fabs(get_angle_deg(cell_edge.points[0].lon, intersection.lon)) < tol)) ||
-                (fabs(cell_edge.points[1].lat - intersection.lat) < tol &&
-                 (fabs(90.0 - fabs(intersection.lat)) < tol ||
-                  fabs(get_angle_deg(cell_edge.points[1].lon, intersection.lon)) < tol))) {
-
-               // check the direction of the cell edge (edge can have a positive or
-               // negative direction in terms of longitues)
-               // each cell endpoint is checked twice (for each adjacent edge)
-               // If the dirction for two adjacent edges sharing an endpoint that
-               // is crossed by the point edge, then the related endpoint
-               // intersection can be classified as caes 3.
-               // case 1 and 2 result in no change to through_cell_corner
-               // case 3 result in an in/decrease of through_cell_corner by 2
-               through_cell_corner += edge_direction(cell_edge);
-
-            } else {
-
-               //standard case -> we crossed an edge
-               edge_crossings++;
-            }
-         } // (ret_value > 0)
-      } // (j = 0; j < cell_a.num_corners; ++j)
-
-      edge_crossings += through_cell_corner / 2;
-
-      // if we have an odd number of edge crossings -> point was inside cell
-      if (edge_crossings & 1) return 1;
-   } // (i = 0; i < cell_b.num_corners; ++i)
-   return 0;
+   return point_in_cell(point, cell_b);
 }
 
 static int exact (struct grid_cell const cell_a, 
@@ -918,7 +1106,6 @@ static int exact (struct grid_cell const cell_a,
          }
       }
    }
-
    return 0;
 }
 
