@@ -3,6 +3,7 @@ noinst_PROGRAMS =							\
 	test_bisection.x						\
 	test_bnd_circle.x						\
 	test_cell_search.x						\
+	test_clipping.x							\
 	test_communicator_local.x					\
 	test_communicator_mpi.x						\
         test_create_task_list.x                                         \
@@ -88,6 +89,8 @@ test_create_task_list_x_SOURCES = test_create_task_list.c
 
 test_read_icon_x_SOURCES = test_read_icon.c
 test_read_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
+
+test_clipping_x_SOURCES = test_clipping.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) -I$(srcdir)/../contrib
 
