@@ -66,7 +66,14 @@ int get_number_of_components();
  */
 int get_component_id(const int component_index);
 
-// TODO test
+/**
+ * Gets ID of component with given name.
+ *
+ * @throws error if component_name is NULL or ""
+ * @param name of component as specified in element <component><name>
+ * @returns value of id attribute of <component>
+ * @returns -1 if there is no such <component> with given name
+ */
 int get_component_id_by_component_name(const char* component_name);
 
 /**
@@ -94,7 +101,15 @@ void get_component(const int component_index, component* component);
 void get_component_by_component_id(const int component_id,
       component* component);
 
-// TODO test
+/**
+ * Gets ID of component with given name.
+ * Sets attributes of given component type.
+ *
+ * @throws error if component_name is NULL or ""
+ * @throws error if there is no such <component> with given name
+ * @param name of component as specified in element <component><name>
+ * @param component to set attributes
+ */
 void get_component_by_component_name(const char* component_name,
       component* component);
 
