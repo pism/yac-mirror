@@ -23,6 +23,12 @@
 #define FOURTH_ID      4
 #define THIRTEENTH_ID 13
 
+// constants for component names
+static const char FIRST_NAME[] = "ICON-ocean";
+static const char EMPTY[] = "";
+static const char NON_EXISTENT[] = "Non-existent";
+
+
 
 int main(void) {
 
@@ -46,12 +52,27 @@ int main(void) {
 	printf("ID of component %d: %d\n", FIRST, b);
 
 // expected error: index out of bounds
-//	int c_error = get_component_id(FOURTH);
+// int c_error = get_component_id(FOURTH);
+
+	int c = get_component_id_by_component_name(FIRST_NAME);
+	printf("ID of component '%s': %d \n", FIRST_NAME, c);
+
+// expected error: string NULL
+// int c_error1 = get_component_id_by_component_name(NULL);
+// expected error: string empty
+//	int c_error2 = get_component_id_by_component_name(EMPTY);
+// expected error: none, but return value of component id == -1
+//	int c_error3 = get_component_id_by_component_name(NON_EXISTENT);
+//	printf("ID of component '%s': %d \n", NON_EXISTENT, c_error3);
 
 	component* a_component = malloc(sizeof(component));
 	get_component(FIRST, a_component);
 	printf("Component w/ name %s and id %d\n", a_component->name,
 	      a_component->global_id);
+
+// expected error: index out of bounds
+//	component* a_error_component = malloc(sizeof(component));
+//	get_component(FOURTH, a_error_component);
 
 	component* b_component = malloc(sizeof(component));
 	get_component_by_component_id(SECOND_ID, b_component);
@@ -61,6 +82,19 @@ int main(void) {
 // expected error: no such ID
 //	component* error_component = malloc(sizeof(component));
 // get_component_by_id(FOURTH_ID, error_component);
+
+	component* c_component = malloc(sizeof(component));
+	get_component_by_component_name(FIRST_NAME, c_component);
+	printf("Component by name w/ name %s and id %d\n", c_component->name,
+	         c_component->global_id);
+
+//	component* c_error_component = malloc(sizeof(component));
+// expected error: string NULL
+//	get_component_by_component_name(NULL, c_error_component);
+// expected error: string empty
+//	get_component_by_component_name(EMPTY, c_error_component);
+// expected error: no such ID
+//	get_component_by_component_name(NON_EXISTENT, c_error_component);
 
    char* a_name = get_component_name(FIRST);
    printf("Component w/ name %s \n", a_name);

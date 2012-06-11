@@ -64,6 +64,8 @@ int is_valid(const xmlDocPtr doc, const char* schema_filename);
 
 void check_init(const int line);
 
+void check_string(const char* string, const int line);
+
 void check_component_parameter(const int component_index, const int line);
 
 void check_couple_parameter(const int couple_index, const int line);
@@ -191,6 +193,29 @@ int get_component_id(const int component_index) {
    return atoi(id_value);
 }
 
+int get_component_id_by_component_name(const char* component_name) {
+   check_string(component_name, __LINE__);
+   xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
+   xmlNodePtr children = components_node->children;
+   char* id_value = NULL;
+   while (children) {
+      if (!xmlStrcmp(children->name, (const xmlChar*) COMPONENT)) {
+         xmlNodePtr name_node = get_node_by_name(children, NAME);
+         if (!xmlStrcmp(name_node->children->content,
+               (const xmlChar*) component_name)) {
+            id_value = (char*) xmlGetProp(children, (const xmlChar*) ID);
+            break;
+         }
+      }
+      children = children->next;
+   }
+   if (id_value == NULL) {
+      return -1;
+   }
+   check_numeric_value(id_value, __LINE__);
+   return atoi(id_value);
+}
+
 void get_component(const int component_index, component* component) {
    check_component_parameter(component_index, __LINE__);
    xmlNodePtr component_node = get_component_node(component_index);
@@ -201,7 +226,8 @@ void get_component(const int component_index, component* component) {
    component->global_id = atoi(id_value);
 }
 
-void get_component_by_component_id(const int component_id, component* component) {
+void get_component_by_component_id(const int component_id,
+      component* component) {
    check_init(__LINE__);
    xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
    xmlNodePtr component_node = get_child_element_by_id_attribute(
@@ -212,6 +238,13 @@ void get_component_by_component_id(const int component_id, component* component)
    check_numeric_value(id_value, __LINE__);
    component->name = (char*) name_node->children->content;
    component->global_id = atoi(id_value);
+}
+
+void get_component_by_component_name(const char* component_name,
+      component* component) {
+   check_string(component_name, __LINE__);
+   int id = get_component_id_by_component_name(component_name);
+   get_component_by_component_id(id, component);
 }
 
 char* get_component_name(const int component_index) {
@@ -700,6 +733,16 @@ void check_init(const int line) {
    if (document == NULL || coupling == NULL || no_of_components == -1 ||
          no_of_couples == -1 || no_of_transient_couples == NULL) {
       abort_message("XML tree not initialized.", __FILE__, line);
+   }
+}
+
+void check_string(const char* string, const int line) {
+   check_init(line);
+   if (string == NULL) {
+      abort_message("Passed string is NULL.", __FILE__, line);
+   }
+   if (strcmp(string, "") == 0) {
+      abort_message("Passed string is empty.", __FILE__, line);
    }
 }
 

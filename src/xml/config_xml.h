@@ -66,6 +66,9 @@ int get_number_of_components();
  */
 int get_component_id(const int component_index);
 
+// TODO test
+int get_component_id_by_component_name(const char* component_name);
+
 /**
  * Gets ID and name of given component.
  * Sets attributes of given component type.
@@ -89,6 +92,10 @@ void get_component(const int component_index, component* component);
  * @param component to set attributes
  */
 void get_component_by_component_id(const int component_id,
+      component* component);
+
+// TODO test
+void get_component_by_component_name(const char* component_name,
       component* component);
 
 /**
