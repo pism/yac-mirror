@@ -133,7 +133,7 @@ void init_config_xml(const char *filename) {
 
    // validate XML against schema
 
-   if (!is_valid(document, "./xml/coupling.xsd"))
+   if (!is_valid(document, "coupling.xsd"))
       abort_message("XML does not validate against schema.", __FILE__,
                     __LINE__);
 #ifdef VERBOSE_XML
