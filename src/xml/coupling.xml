@@ -6,49 +6,85 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
 	
-	<couple>
-		
-		<component1 
-			local_id="1"
-			local_name="ICON-ocean"
-			model="some_model..."
-			simulated="ocean" />
-		<component2
-			local_id="2"
-			local_name="ICON-atmosphere"
-			model="..."
-			simulated="atmosphere" />
-		
-		<minimal_period unit="nbr_secs">60</minimal_period>
-		
-		<transient_couple from="1" to="2">
-			<source
-				transient_standard_name="sea_surface_temperature" />
-			<target
-				transient_standard_name="sea_surface_temperature" />
-			<numerics datatype="xs:double" />
-			<period_multiple>5</period_multiple>
-			<interpolation_requirements
-				interpolation_done_by="1">
-				<specification>bilinear</specification>
-				<specification>nearest_neighbour</specification>
-			</interpolation_requirements>
-		</transient_couple>
-		
-		<transient_couple from="2" to="1">
-			<source
-				transient_standard_name="wind_speed" />
-			<target
-				transient_standard_name="wind_speed" />
-			<numerics datatype="xs:double" />
-			<period_multiple>5</period_multiple>
-			<interpolation_requirements
-				interpolation_done_by="2">
-				<specification>bilinear</specification>
-				<specification>nearest_neighbour</specification>
-			</interpolation_requirements>
-		</transient_couple>
-		
-	</couple>
+	<components>
+		<component id="1"> 
+			<name>ICON-ocean</name>
+			<model>some_model...</model>
+			<simulated>ocean</simulated>
+			<transients>
+				<transient id="1" transient_standard_name="sea_surface_temperature" />
+				<transient id="2" transient_standard_name="age_of_sea_ice" />
+				<transient id="3" transient_standard_name="air_density" />
+				<transient id="4" transient_standard_name="air_pressure_at_sea_level" />
+			</transients>
+			<grids>
+				<grid id="1">name1</grid>
+				<grid id="2">name2</grid>
+			</grids>
+		</component>
+		<component id="2">
+			<name>ICON-atmosphere</name>
+			<model>...</model>
+			<simulated>atmosphere</simulated>
+			<transients>
+				<transient id="5" transient_standard_name="wind_speed" />
+				<transient id="6" transient_standard_name="water_flux_into_sea_water" />
+				<transient id="7" transient_standard_name="grid_eastward_wind" />
+				<transient id="8" transient_standard_name="grid_northward_wind" />
+			</transients>
+			<grids>
+				<grid id="3">name1</grid>
+				<grid id="4">name2</grid>
+			</grids>
+		</component>
+		<component id="3">
+			<name>...</name>
+			<model>...</model>
+			<simulated>atmosphere</simulated>
+			<transients>
+				<transient id="9" transient_standard_name="std_name_1" />
+				<transient id="10" transient_standard_name="std_name_2" />
+				<transient id="11" transient_standard_name="std_name_3" />
+				<transient id="12" transient_standard_name="std_name_4" />
+			</transients>
+			<grids>
+				<grid id="5">name1</grid>
+				<grid id="6">name2</grid>
+			</grids>
+		</component>
+	</components>
 	
+	<couples>
+		<couple> 
+		
+			<component1 component_id="1" />
+			<component2 component_id="2" />
+			
+			<minimal_period unit="nbr_secs">60</minimal_period>
+			
+			<transient_couple from="1" to="2">
+				<source transient_id="1" uses_grid="20" />
+				<target transient_id="5" uses_grid="3" />
+				<period_multiple>5</period_multiple>
+				<interpolation_requirements
+					interpolation_done_by="1">
+					<interpolation>bilinear</interpolation>
+					<interpolation>bicubic</interpolation>
+				</interpolation_requirements>
+			</transient_couple>
+			
+			<transient_couple from="2" to="1">
+				<source transient_id="5" uses_grid="1" />
+				<target transient_id="4" uses_grid="4" />
+				<period_multiple>6</period_multiple>
+				<interpolation_requirements
+					interpolation_done_by="2">
+					<interpolation>nearest_neighbor</interpolation>
+					<interpolation>n-nearest_neighbor</interpolation>
+					<interpolation>conservative</interpolation>
+				</interpolation_requirements>
+			</transient_couple>
+			
+		</couple>
+	</couples>
 </coupling>

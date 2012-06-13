@@ -71,7 +71,9 @@ libyac_a_SOURCES = 							\
 	yac_finalize.c							\
 	yac_send.c                                                      \
         xml/config_xml.c                                                \
-        xml/config_xml.h
+        xml/config_xml.h						\
+        xml/interpolation_enum.c                                                \
+        xml/interpolation_enum.h
 
 AM_FCFLAGS = -I$(srcdir)/../src/xml
 

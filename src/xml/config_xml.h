@@ -5,203 +5,584 @@
 #include <libxml/tree.h>
 #include <libxml/xmlschemas.h>
 
-/**
- * Parses the given xml file and initializes the document tree.
+
+/** @file config_xml.h
+ *
+ * Interface for retrieving values given in coupling configuration XML file.
+ * Parses XML file and provides interface function for accessing all values and
+ * attributes.
+ *
+ * XML file must validate against schema coupling.xsd.
  */
-void init_config_xml(const char *filename);
+
+
+
+//* typedefs ******************************************************************/
+
+
+/// type for component, transient, and grid
+typedef struct element_info {
+  char* name;
+  int global_id;
+} component, transient, grid;
+
+
+
+//* init and destroy **********************************************************/
+
 
 /**
- * Frees the document tree and sets the pointers of document and coupling to
+ * Parses the given xml file and initializes the document tree.
+ *
+ * @param filename with path
+ */
+void init_config_xml(const char* filename);
+
+/**
+ * Frees the document tree and sets the pointers of document and coupling to \c
  * NULL.
  */
 void destroy_config_xml();
 
+
+
+//* interface functions for <components> **************************************/
+
+
 /**
- * How many &lt;couple&gt; elements are in the XML?
+ * @returns number of <component> elements
+ */
+int get_number_of_components();
+
+/**
+ * Gets ID of given component.
  *
- * A couple represents two components coupled together.
+ * Make sure that component_index is in range of [0,n) where n is the number of
+ * components, e.g. retrieved by \ref get_number_of_components. If the value
+ * exceeds this range, an error will be thrown.
+ *
+ * @param index specifying a <component> element, [0,n)
+ * @returns value of id attribute of <component>
+ */
+int get_component_id(const int component_index);
+
+/**
+ * Gets ID of component with given name.
+ *
+ * @throws error if component_name is NULL or ""
+ * @param name of component as specified in element <component><name>
+ * @returns value of id attribute of <component>
+ * @returns -1 if there is no such <component> with given name
+ */
+int get_component_id_by_component_name(const char* component_name);
+
+/**
+ * Gets ID and name of given component.
+ * Sets attributes of given component type.
+ *
+ * Make sure that component_index is in range of [0,n) where n is the number of
+ * components, e.g. retrieved by \ref get_number_of_components. If the value
+ * exceeds this range, an error will be thrown.
+ *
+ * @param index specifying a <component> element, [0,n)
+ * @param component to set attributes
+ */
+void get_component(const int component_index, component* component);
+
+/**
+ * Gets ID and name of component with given ID.
+ * Sets attributes of given component type.
+ *
+ * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ *
+ * @param ID specifying a <component> element
+ * @param component to set attributes
+ */
+void get_component_by_component_id(const int component_id,
+      component* component);
+
+/**
+ * Gets ID of component with given name.
+ * Sets attributes of given component type.
+ *
+ * @throws error if component_name is NULL or ""
+ * @throws error if there is no such <component> with given name
+ * @param name of component as specified in element <component><name>
+ * @param component to set attributes
+ */
+void get_component_by_component_name(const char* component_name,
+      component* component);
+
+/**
+ * Gets name of given component.
+ *
+ * Make sure that component_index is in range of [0,n) where n is the number of
+ * components, e.g. retrieved by \ref get_number_of_components. If the value
+ * exceeds this range, an error will be thrown.
+ *
+ * @param index specifying a <component> element, [0,n)
+ * @returns content of <name> element in <component>
+ */
+char* get_component_name(const int component_index);
+
+/**
+ * Gets name of component with given ID.
+ *
+ * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ *
+ * @param ID specifying a <component> element
+ * @returns content of <name> element in <component>
+ */
+char* get_component_name_by_component_id(const int component_id);
+
+/**
+ * Gets model name of given component.
+ *
+ * Make sure that component_index is in range of [0,n) where n is the number of
+ * components, e.g. retrieved by \ref get_number_of_components. If the value
+ * exceeds this range, an error will be thrown.
+ *
+ * @param index specifying a <component> element, [0,n)
+ * @returns content of <model> element in <component>
+ */
+char* get_component_model(const int component_index);
+
+/**
+ * Gets model name of component with given ID.
+ *
+ * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ *
+ * @param ID specifying a <component> element
+ * @returns content of <model> element in <component>
+ */
+char* get_component_model_by_component_id(const int component_id);
+
+/**
+ * Gets information of what is simulated in given component.
+ *
+ * Make sure that component_index is in range of [0,n) where n is the number of
+ * components, e.g. retrieved by \ref get_number_of_components. If the value
+ * exceeds this range, an error will be thrown.
+ *
+ * @param index specifying a <component> element, [0,n)
+ * @returns content of <simulated> element in <component>
+ */
+char* get_component_simulated(const int component_index);
+
+/**
+ * Gets information of what is simulated in component with given ID.
+ *
+ * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ *
+ * @param ID specifying a <component> element
+ * @returns content of <simulated> element in <component>
+ */
+char* get_component_simulated_by_component_id(const int component_id);
+
+/**
+ * Gets number of transients of given component.
+ *
+ * Make sure that component_index is in range of [0,n) where n is the number of
+ * components, e.g. retrieved by \ref get_number_of_components. If the value
+ * exceeds this range, an error will be thrown.
+ *
+ * @param index specifying a <component> element, [0,n)
+ * @returns number of <transient> elements in <component><transients>
+ */
+int get_number_of_transients(const int component_index);
+
+/**
+ * Gets number of transients of component with given ID.
+ *
+ * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ *
+ * @param ID specifying a <component> element
+ * @returns number of <transient> elements in <component><transients>
+ */
+int get_number_of_transients_by_component_id(const int component_id);
+
+/**
+ * Gets IDs and names of all transients of given component.
+ * Sets attributes of given transient types.
+ *
+ * Make sure to allocate memory for as many transient types as given by
+ * @ref get_number_of_transients or
+ * @ref get_number_of_transients_by_component_id.<br>
+ * Example: \code transient* transients = malloc(number_of_transients * sizeof(transient)); \endcode
+ *
+ * Make sure that component_index is in range of [0,n) where n is the number of
+ * components, e.g. retrieved by \ref get_number_of_components. If the value
+ * exceeds this range, an error will be thrown.
+ *
+ * @param index specifying a <component> element, [0,n)
+ * @param transient[] to set attributes
+ */
+void get_transients(const int component_index,
+      transient transient[]);
+
+/**
+ * Gets IDs and names of all transients of component with given ID.
+ * Sets attributes of given transient types.
+ *
+ * Make sure to allocate memory for as many transient types as given by
+ * @ref get_number_of_transients or
+ * @ref get_number_of_transients_by_component_id.<br>
+ * Example: \code transient* transients = malloc(number_of_transients * sizeof(transient)); \endcode
+ *
+ * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ *
+ * @param ID specifying a <component> element
+ * @param transient[] to set attributes
+ */
+void get_transients_by_component_id(const int component_id,
+      transient transient[]);
+
+/**
+ * Gets ID and name of transient with given ID.
+ * Sets attributes of given transient type.
+ *
+ * Value of transient_id can be retrieved by e.g. \ref get_transients.
+ *
+ * @param ID specifying a <transient> element
+ * @param transient to set attributes
+ */
+void get_transient_by_id(const int transient_id, transient* transient);
+
+/**
+ * Gets number of grids of given component.
+ *
+ * Make sure that component_index is in range of [0,n) where n is the number of
+ * components, e.g. retrieved by \ref get_number_of_components. If the value
+ * exceeds this range, an error will be thrown.
+ *
+ * @param index specifying a <component> element, [0,n)
+ * @returns number of <grid> elements in <component><grids>
+ */
+int get_number_of_grids(const int component_index);
+
+/**
+ * Gets number of grids of component with given ID.
+ *
+ * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ *
+ * @param ID specifying a <component> element
+ * @returns number of <grid> elements in <component><grids>
+ */
+int get_number_of_grids_by_component_id(const int component_id);
+
+/**
+ * Gets IDs and names of all grids of given component.
+ * Sets attributes of given grid types.
+ *
+ * Make sure to allocate memory for as many grid types as given by
+ * @ref get_number_of_grids or
+ * @ref get_number_of_grids_by_component_id.<br>
+ * Example: \code grid* grids = malloc(number_of_grids * sizeof(grid)); \endcode
+ *
+ * Make sure that component_index is in range of [0,n) where n is the number of
+ * components, e.g. retrieved by \ref get_number_of_components. If the value
+ * exceeds this range, an error will be thrown.
+ *
+ * @param index specifying a <component> element, [0,n)
+ * @param grid[] to set attributes
+ */
+void get_grids(const int component_index, grid grids[]);
+
+/**
+ * Gets IDs and names of all grids of component with given ID.
+ * Sets attributes of given grid types.
+ *
+ * Make sure to allocate memory for as many grid types as given by
+ * @ref get_number_of_grids or
+ * @ref get_number_of_grids_by_component_id.<br>
+ * Example: \code grid* grids = malloc(number_of_grids * sizeof(grid)); \endcode
+ *
+ * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ *
+ * @param ID specifying a <component> element
+ * @param grid[] to set attributes
+ */
+void get_grids_by_component_id(const int component_id, grid grids[]);
+
+/**
+ * Gets ID and name of grid with given ID.
+ * Sets attributes of given grid type.
+ *
+ * Value of grid_id can be retrieved by e.g. \ref get_grids.
+ *
+ * @param ID specifying a <grid> element
+ * @param grid to set attributes
+ */
+void get_grid_by_id(const int grid_id, grid* grid);
+
+
+
+//* interface functions for <couples> *****************************************/
+
+
+/**
+ * @returns number of <component> elements
  */
 int get_number_of_couples();
 
 /**
- * Returns the local ID of the first component of the given couple.
+ * Gets global ID of first component of given couple.
  *
- * "Local" means that this ID is unique only over the given XML document.
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
  *
- * @param couple no. of the couple [0,*]
+ * @param index specifying a <couple> element, [0,n)
+ * @returns ID of referenced <component> element
  */
-int get_first_component_id(const int couple);
+int get_first_component_id(const int couple_index);
 
 /**
- * Gets the local ID of the second component of the given couple.
+ * Gets global ID of second component of given couple.
  *
- * "Local" means that this ID is unique only over the given XML document.
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
  *
- * @param couple no. of the couple [0,*]
- * @returns
+ * @param index specifying a <couple> element, [0,n)
+ * @returns ID of referenced <component> element
  */
-int get_second_component_id(const int couple);
+int get_second_component_id(const int couple_index);
 
 /**
- * Returns the local name of the first component of the given couple.
+ * Gets minimal time period of given couple.
  *
- * "Local" means that this name was locally given in this document and does not
- * belong to any standard.
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
  *
- * @param couple no. of the couple [0,*]
+ * @param index specifying a <couple> element, [0,n)
+ * @returns content of <minimal_period> element
  */
-char* get_first_component_local_name(const int couple);
+int get_minimal_period(const int couple_index);
 
 /**
- * Returns the local name of the second component of the given couple.
+ * Gets unit of minimal time period of given couple.
  *
- * "Local" means that this name was locally given in this document and does not
- * belong to any standard.
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
  *
- * @param couple no. of the couple [0,*]
+ * @param index specifying a <couple> element, [0,n)
+ * @returns value of unit attribute of <minimal_period> element
  */
-char* get_second_component_local_name(const int couple);
+char* get_minimal_period_unit(const int couple_index);
 
 /**
- * Returns the model name of the first component of the given couple.
+ * Gets number of transient couples of given couple.
  *
- * @param couple no. of the couple [0,*]
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
+ *
+ * @param index specifying a <couple> element, [0,n)
+ * @returns number of <transient_couple> elements in <couple>
  */
-char* get_first_component_model_name(const int couple);
+int get_number_of_transient_couples(const int couple_index);
 
 /**
- * Returns the model name of the second component of the given couple.
+ * Gets global ID of source component of given transient couple in given couple.
  *
- * @param couple no. of the couple [0,*]
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param index specifying a <couple> element, [0,n)
+ * @param index specifying a <transient_couple> element, [0,m)
+ * @returns ID of referenced <component> element listed as source
  */
-char* get_second_component_model_name(const int couple);
+int get_source_component_id(const int couple_index,
+      const int transient_couple_index);
 
 /**
- * Returns what is been simulated in the first component of the given couple,
- * e.g. "ocean" or "atmosphere".
+ * Gets global ID of target component of given transient couple in given couple.
  *
- * @param couple no. of the couple [0,*]
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param index specifying a <couple> element, [0,n)
+ * @param index specifying a <transient_couple> element, [0,m)
+ * @returns ID of referenced <component> element listed as target
  */
-char* get_first_component_simulated(const int couple);
+int get_target_component_id(const int couple_index,
+      const int transient_couple_index);
 
 /**
- * Returns what is been simulated in the second component of the given couple,
- * e.g. "ocean" or "atmosphere".
+ * Gets global ID of source transient of given transient couple in given couple.
  *
- * @param couple no. of the couple [0,*]
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param index specifying a <couple> element, [0,n)
+ * @param index specifying a <transient_couple> element, [0,m)
+ * @returns ID of referenced <transient> element listed as source
  */
-char* get_second_component_simulated(const int couple);
+int get_source_transient_id(const int couple_index,
+      const int transient_couple_index);
 
 /**
- * Returns the minimal time period of the given couple.
+ * Gets global ID of target transient of given transient couple in given couple.
  *
- * @param couple no. of the couple [0,*]
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param index specifying a <couple> element, [0,n)
+ * @param index specifying a <transient_couple> element, [0,m)
+ * @returns ID of referenced <transient> element listed as target
  */
-int get_minimal_period(const int couple);
+int get_target_transient_id(const int couple_index,
+      const int transient_couple_index);
 
 /**
- * Returns the unit of the minimal time period of the given couple.
+ * Gets global ID of source grid of given transient couple in given couple.
  *
- * @param couple no. of the couple [0,*]
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param index specifying a <couple> element, [0,n)
+ * @param index specifying a <transient_couple> element, [0,m)
+ * @returns ID of referenced <grid> element listed as source
  */
-char* get_minimal_period_unit(const int couple);
+int get_source_grid_id(const int couple_index,
+      const int transient_couple_index);
 
 /**
- * Returns the number of &lt;transient_couple&gt; elements in the given couple.
+ * Gets global ID of target grid of given transient couple in given couple.
  *
- * A transient couple represents two transients coupled together.
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
  *
- * @param couple no. of the couple [0,*]
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param index specifying a <couple> element, [0,n)
+ * @param index specifying a <transient_couple> element, [0,m)
+ * @returns ID of referenced <grid> element listed as target
  */
-int get_number_of_transient_couples(const int couple);
+int get_target_grid_id(const int couple_index,
+      const int transient_couple_index);
 
 /**
- * Returns the local ID of the source component of the given couple, in the
- * given transient couple.
+ * Gets multiple of time period of given transient couple in given couple.
  *
- * A transient couple represents two transients coupled together.
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
  *
- * @param couple no. of the couple [0,*]
- * @param transient_couple no. of transient couple [0,*]
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param index specifying a <couple> element, [0,n)
+ * @param index specifying a <transient_couple> element, [0,m)
+ * @returns content of <period_multiple> element
  */
-int get_transient_couple_source_component_id(const int couple,
-      const int transient_couple);
+int get_period_multiple(const int couple_index,
+      const int transient_couple_index);
 
 /**
- * Returns the local ID of the target component of the given couple, in the
- * given transient couple.
+ * Gets global ID of component that does the interpolation.
+ * Refers to either source or target component in given transient couple in
+ * given couple.
  *
- * A transient couple represents two transients coupled together.
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
  *
- * @param couple no. of the couple [0,*]
- * @param transient_couple no. of transient couple [0,*]
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param index specifying a <couple> element, [0,n)
+ * @param index specifying a <transient_couple> element, [0,m)
+ * @returns ID of <component> element referenced by 'interpolation_done_by'
+ * attribute in <interpolation_requirements> element
  */
-int get_transient_couple_target_component_id(const int couple,
-      const int transient_couple);
+int get_component_id_of_interpolation_done_by(const int couple_index,
+      const int transient_couple_index);
 
 /**
- * Returns the transient standard name of the source transient of the given
- * transient couple, in the given couple.
+ * Gets number of interpolation of given transient couple in given couple.
  *
- * A transient couple represents two transients coupled together.
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
  *
- * @param couple no. of the couple [0,*]
- * @param transient_couple no. of transient couple [0,*]
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param index specifying a <couple> element, [0,n)
+ * @param index specifying a <transient_couple> element, [0,m)
+ * @returns number of <interpolation> elements in
+ * <couple><transient_couple><interpolation_requirements>
  */
-char* get_transient_couple_source(const int couple, const int transient_couple);
+int get_number_of_interpolations(const int couple_index,
+      const int transient_couple_index);
 
 /**
- * Returns the transient standard name of the target transient of the given
- * transient couple, in the given couple.
+ * Gets given interpolation in given transient couple in given couple.
  *
- * A transient couple represents two transients coupled together.
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
  *
- * @param couple no. of the couple [0,*]
- * @param transient_couple no. of transient couple [0,*]
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * Make sure that interpolation_index is in range of [0,k) where k is the
+ * number of interpolations, e.g. retrieved by
+ * \ref get_number_of_interpolations. If the value exceeds this range, an error
+ * will be thrown.
+ *
+ * @param index specifying a <couple> element, [0,n)
+ * @param index specifying a <transient_couple> element, [0,m)
+ * @param index specifying a <interpolation> element [0,k]
+ * @returns value of <interpolation> element
  */
-char* get_transient_couple_target(const int couple, const int transient_couple);
-
-// TODO implement
-// TODO specify
-char* get_physical_unit(const int couple, const int transient_couple);
-
-/**
- * Returns the numerics datatype of the given transient couple, in the given
- * couple.
- *
- * A transient couple represents two transients coupled together.
- *
- * @param couple no. of the couple [0,*]
- * @param transient_couple no. of transient couple [0,*]
- */
-char* get_numerics_datatype(const int couple, const int transient_couple);
-
-/**
- * Returns the multiple of the time period for the given transient couple, in
- * the given couple.
- *
- * A transient couple represents two transients coupled together.
- *
- * @param couple no. of the couple [0,*]
- * @param transient_couple no. of transient couple [0,*]
- */
-int get_period_multiple(const int couple, const int transient_couple);
-
-/**
- * Returns the local component ID of the very component that does the
- * interpolation; in the given transient couple, in the given couple.
- *
- * A transient couple represents two transients coupled together.
- *
- * @param couple no. of the couple [0,*]
- * @param transient_couple no. of transient couple [0,*]
- */
-int get_interpolation_done_by_component_id(const int couple,
-      const int transient_couple);
-
-// TODO implement
-// TODO specify
-char* get_interpolation_specifications(const int couple,
-      const int transient_couple);
+char* get_interpolation(const int couple_index,
+      const int transient_couple_index, const int interpolation_index);
 
 #endif /* CONFIG_XML_H */
