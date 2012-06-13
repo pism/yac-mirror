@@ -110,30 +110,30 @@ int is_numeric(const char* s);
 //* init and destroy **********************************************************/
 
 
-void init_config_xml(const char *filename) {
+void init_config_xml(const char* xml_filename, const char* schema_filename) {
    document = NULL;
    coupling = NULL;
 
    // error if file does not exist
-   if (!file_exists(filename)) {
+   if (!file_exists(xml_filename)) {
       char message[100];
       snprintf(message, sizeof(message), "File %s could not be found.",
-            filename);
+            xml_filename);
       abort_message(message, __FILE__, __LINE__);
    }
 
    // parse the XML file
-   document = xmlReadFile(filename, UTF8, 0);
+   document = xmlReadFile(xml_filename, UTF8, 0);
    // error if parsing was not successful
    if (document == NULL) {
       char message[100];
-      snprintf(message, sizeof(message), "Could not parse file %s", filename);
+      snprintf(message, sizeof(message), "Could not parse file %s",
+            xml_filename);
       abort_message(message, __FILE__, __LINE__);
    }
 
    // validate XML against schema
-
-   if (!is_valid(document, "coupling.xsd"))
+   if (!is_valid(document, schema_filename))
       abort_message("XML does not validate against schema.", __FILE__,
                     __LINE__);
 #ifdef VERBOSE_XML
@@ -146,7 +146,7 @@ void init_config_xml(const char *filename) {
    // error if file was empty
    if (coupling == NULL) {
       char message[100];
-      snprintf(message, sizeof(message), "File %s is empty.", filename);
+      snprintf(message, sizeof(message), "File %s is empty.", xml_filename);
       abort_message(message, __FILE__, __LINE__);
    }
 
@@ -183,6 +183,48 @@ void destroy_config_xml() {
 int get_number_of_components() {
    check_init(__LINE__);
    return no_of_components;
+}
+
+int component_name_exists_in_xml(const char* component_name) {
+   check_init(__LINE__);
+
+   // input string well-formed?
+   if (component_name == NULL) {
+      return 0;
+   }
+   if (strcmp(component_name, "") == 0) {
+      return 0;
+   }
+
+   // get xml element with given component name
+   xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
+   xmlNodePtr children = components_node->children;
+   while (children) {
+      if (!xmlStrcmp(children->name, (const xmlChar*) COMPONENT)) {
+         xmlNodePtr name_node = get_node_by_name(children, NAME);
+         if (!xmlStrcmp(name_node->children->content,
+               (const xmlChar*) component_name)) {
+
+            // found
+            return 1;
+         }
+      }
+      children = children->next;
+   }
+
+   // not found
+   return 0;
+}
+
+int component_id_exists_in_xml(const int component_id) {
+   check_init(__LINE__);
+   xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
+   xmlNodePtr component_node = get_child_element_by_id_attribute(
+         components_node, component_id);
+   if (component_node != NULL) {
+      return 1;
+   }
+   return 0;
 }
 
 int get_component_id(const int component_index) {
@@ -315,6 +357,28 @@ int get_number_of_transients_by_component_id(const int component_id) {
    return get_element_child_count(transients_node);
 }
 
+int transient_id_exists_in_xml(const int transient_id) {
+   check_init(__LINE__);
+   xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
+   xmlNodePtr component_node = components_node->children;
+   while (component_node) {
+      if (!xmlStrcmp(component_node->name, (const xmlChar*) COMPONENT)) {
+         xmlNodePtr transients_node = get_node_by_name(component_node,
+               TRANSIENTS);
+         xmlNodePtr transient_node = get_child_element_by_id_attribute(
+               transients_node, transient_id);
+         if (transient_node != NULL) {
+            // found
+            return 1;
+         }
+      }
+      component_node = component_node->next;
+   }
+
+   // not found
+   return 0;
+}
+
 void get_transients(const int component_index,
       transient transients[]) {
    check_component_parameter(component_index, __LINE__);
@@ -400,6 +464,27 @@ int get_number_of_grids_by_component_id(const int component_id) {
    check_component_id(component_node, component_id, __LINE__);
    xmlNodePtr grids_node = get_node_by_name(component_node, GRIDS);
    return get_element_child_count(grids_node);
+}
+
+int grid_id_exists_in_xml(const int grid_id) {
+   check_init(__LINE__);
+   xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
+   xmlNodePtr component_node = components_node->children;
+   while (component_node) {
+      if (!xmlStrcmp(component_node->name, (const xmlChar*) COMPONENT)) {
+         xmlNodePtr grids_node = get_node_by_name(component_node, GRIDS);
+         xmlNodePtr grid_node = get_child_element_by_id_attribute(grids_node,
+               grid_id);
+         if (grid_node != NULL) {
+            // found
+            return 1;
+         }
+      }
+      component_node = component_node->next;
+   }
+
+   // not found
+   return 0;
 }
 
 void get_grids(const int component_index, grid grids[]) {
@@ -659,7 +744,7 @@ int get_number_of_interpolations(const int couple_index,
    return no;
 }
 
-char* get_interpolation(const int couple_index,
+enum interpolation get_interpolation(const int couple_index,
       const int transient_couple_index, const int interpolation_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
@@ -678,7 +763,7 @@ char* get_interpolation(const int couple_index,
          interpolation_index);
    char* interpolation_name = verified_interpolation(
          (char*) interpolation->children->content);
-   return interpolation_name;
+   return interpolation_enum_from_string(interpolation_name);
 }
 
 

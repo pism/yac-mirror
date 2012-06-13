@@ -4,6 +4,7 @@
 #include <libxml/parser.h>
 #include <libxml/tree.h>
 #include <libxml/xmlschemas.h>
+#include "interpolation_enum.h"
 
 
 /** @file config_xml.h
@@ -36,7 +37,7 @@ typedef struct element_info {
  *
  * @param filename with path
  */
-void init_config_xml(const char* filename);
+void init_config_xml(const char* xml_filename, const char* schema_filename);
 
 /**
  * Frees the document tree and sets the pointers of document and coupling to \c
@@ -53,6 +54,24 @@ void destroy_config_xml();
  * @returns number of <component> elements
  */
 int get_number_of_components();
+
+/**
+ * Checks if <component> element with given <name> value exists in coupling xml.
+ *
+ * @param name of component as specified in element <component><name>
+ * @returns 1 if true, 0 if false
+ */
+// TODO test
+int component_name_exists_in_xml(const char* component_name);
+
+/**
+ * Checks if <component> element with given ID exists in coupling xml.
+ *
+ * @param ID specifying a <component> element
+ * @returns 1 if true, 0 if false
+ */
+// TODO test
+int component_id_exists_in_xml(const int component_id);
 
 /**
  * Gets ID of given component.
@@ -202,6 +221,15 @@ int get_number_of_transients(const int component_index);
 int get_number_of_transients_by_component_id(const int component_id);
 
 /**
+ * Checks if <transient> element with given ID exists in coupling xml.
+ *
+ * @param ID specifying a <transient> element
+ * @returns 1 if true, 0 if false
+ */
+// TODO test
+int transient_id_exists_in_xml(const int transient_id);
+
+/**
  * Gets IDs and names of all transients of given component.
  * Sets attributes of given transient types.
  *
@@ -269,6 +297,15 @@ int get_number_of_grids(const int component_index);
  * @returns number of <grid> elements in <component><grids>
  */
 int get_number_of_grids_by_component_id(const int component_id);
+
+/**
+ * Checks if <grid> element with given ID exists in coupling xml.
+ *
+ * @param ID specifying a <grid> element
+ * @returns 1 if true, 0 if false
+ */
+// TODO test
+int grid_id_exists_in_xml(const int grid_id);
 
 /**
  * Gets IDs and names of all grids of given component.
@@ -580,9 +617,9 @@ int get_number_of_interpolations(const int couple_index,
  * @param index specifying a <couple> element, [0,n)
  * @param index specifying a <transient_couple> element, [0,m)
  * @param index specifying a <interpolation> element [0,k]
- * @returns value of <interpolation> element
+ * @returns enum value of <interpolation> element (\ref interpolation)
  */
-char* get_interpolation(const int couple_index,
+enum interpolation get_interpolation(const int couple_index,
       const int transient_couple_index, const int interpolation_index);
 
 #endif /* CONFIG_XML_H */

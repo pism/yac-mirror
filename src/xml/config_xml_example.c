@@ -35,10 +35,11 @@ int main(void) {
 
    //* initialization *********************************************************/
 
-	char* filename = "./src/xml/coupling.xml";          // file ok
+	char* xml_filename = "./src/xml/coupling.xml";          // file ok
 //	char* filename = "./src/xml/couplin.xml";           // file corrupt
 // char* filename = "./src/xml/couplig.xml";           // file not found
-	init_config_xml(filename);
+	char* schema_filename = "./src/xml/coupling.xsd";
+	init_config_xml(xml_filename, schema_filename);
 
 
 	//* components *************************************************************/
@@ -321,8 +322,9 @@ int main(void) {
 // int error2_no_i = get_number_of_interpolations(FIRST, FOURTH);
 
    for (i = 0; i < no_interpolations; i++) {
-      char* interpolation = get_interpolation(FIRST, SECOND, i);
-      printf("Interpolation: %s \n", interpolation);
+      enum interpolation interpolation = get_interpolation(FIRST, SECOND, i);
+      char* interpolation_name = interpolation_enum_to_string(interpolation);
+      printf("Interpolation: %s \n", interpolation_name);
    }
 
 // expected error: index out of bounds
