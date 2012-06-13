@@ -320,16 +320,15 @@ void polygon_clipping ( struct grid_cell source_cell, struct grid_cell target_ce
       }
     }
 
-    /* exit loop after full walks around the source and target element
+    /* exit loop after full walks around the source and target element.
+       We need this additional condition as under certain conditions
+       we will otherwise take the start point twice. */
 
-    if ( source_edge_count > 1                &&
-         source_edge%ncs == source_edge_start &&
+    if ( source_edge%ncs == source_edge_start &&
          target_edge%nct == target_edge_start ) {
       printf (" break condition reached.\n");
       break;
     }
-
-    */
 
   }  /* end while */
 }
