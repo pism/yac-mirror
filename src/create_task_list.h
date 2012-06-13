@@ -28,6 +28,7 @@ struct transient_couple {
 };
 
 struct final_search {
+  int role;              //!< SOURCE / TARGET / NONE
   int source_comp_id;    //!< global source component ID
   int source_domain_id;  //!< global source domain ID
   int target_comp_id;    //!< global target component ID

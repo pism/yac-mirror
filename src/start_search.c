@@ -30,16 +30,6 @@ int start_search ( int nbr_comps,
   printf (".. start_search: XML file contains %i transient couples.\n", nbr_of_all_transient_couples);
 #endif
 
-  /* Find the domain on which the coupling field/transient is defined
-     and add intormation to transient_couple. */
-
-#ifdef DEBUG
-  printf (".. start_search: get_transient_domain\n");
-#endif
-  for ( i = 0 ; i < nbr_of_all_transient_couples; i++ ) {
-    get_transient_domain ( &transient_couple[i], nbr_comps, comp_ids, nbr_fields, field_ids );
-  }
-
   /* Determine the role of the local process, whether it serves as a
      target or a source and add intormation to transient_couple. */
 
@@ -50,9 +40,16 @@ int start_search ( int nbr_comps,
     transient_couple[i].role = get_role ( transient_couple[i].source_comp_id,
                                           transient_couple[i].target_comp_id,
                                           nbr_comps, comp_ids );
+  }
+
+  /* Find the domain on which the coupling field/transient is defined
+     and add intormation to transient_couple. */
+
 #ifdef DEBUG
-    printf (".. start_search: transient_couple[%i].role = %i\n", i, transient_couple[i].role);
+  printf (".. start_search: get_transient_domain\n");
 #endif
+  for ( i = 0 ; i < nbr_of_all_transient_couples; i++ ) {
+    get_transient_domain ( &transient_couple[i], nbr_comps, comp_ids, nbr_fields, field_ids );
   }
 
 #ifdef DEBUG

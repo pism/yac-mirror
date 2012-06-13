@@ -56,8 +56,9 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
   final_search[0].target_comp_id   = transient_couple[0].target_comp_id;
   final_search[0].source_domain_id = transient_couple[0].source_domain_id;
   final_search[0].target_domain_id = transient_couple[0].target_domain_id;
-  final_search[0].interpolation = transient_couple[0].interpolation;
-  final_search[0].nbr_relations = 1;
+  final_search[0].interpolation    = transient_couple[0].interpolation;
+  final_search[0].role             = transient_couple[0].role;
+  final_search[0].nbr_relations    = 1;
 
   transient_couple[0].final_search_idx = 0;
 
@@ -124,10 +125,8 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
   basic_search[0].target_comp_id   = final_search[0].target_comp_id;
   basic_search[0].source_domain_id = final_search[0].source_domain_id;
   basic_search[0].target_domain_id = final_search[0].target_domain_id;
+  basic_search[0].role             = final_search[0].role;
   basic_search[0].nbr_relations    = 1;
-
-  get_role ( basic_search[0].source_comp_id,
-             basic_search[0].target_comp_id, nbr_components, component_ids );
 
   final_search[0].basic_search_idx = 0;
 
@@ -165,10 +164,8 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
       basic_search[nbr_basic_searches-1].target_comp_id   = final_search[j].target_comp_id;
       basic_search[nbr_basic_searches-1].source_domain_id = final_search[j].source_domain_id;
       basic_search[nbr_basic_searches-1].target_domain_id = final_search[j].target_domain_id;
+      basic_search[nbr_basic_searches-1].role             = final_search[j].role;
       basic_search[nbr_basic_searches-1].nbr_relations    = 1;
-
-      get_role ( basic_search[nbr_basic_searches-1].source_comp_id,
-                 basic_search[nbr_basic_searches-1].target_comp_id, nbr_components, component_ids );
 
       /* store relation to final search */
 
@@ -227,12 +224,12 @@ void get_transient_configuration ( int * nbr_transient_couples ) {
     for ( i = nbr_previous_transient_couples ; i < *nbr_transient_couples; i++ ) {
 
       transient_couple[i].role = NONE;
-      transient_couple[i].global_field_id  = 0; // needs to be replaced by xml
-      transient_couple[i].source_comp_id   = get_source_component_id(couple,i);
-      transient_couple[i].source_domain_id = 1;   // needs to be replaced by some global grid ID
-      transient_couple[i].target_comp_id   = get_target_component_id(couple,i);
-      transient_couple[i].target_domain_id = 1;   // needs to be replaced by some global grid ID
-      transient_couple[i].interpolation    = i % 2;
+      transient_couple[i].global_field_id  = 1; // needs to be replaced by xml
+      transient_couple[i].source_comp_id   = get_source_component_id (couple,i);
+      transient_couple[i].source_domain_id = get_source_grid_id      (couple,i);
+      transient_couple[i].target_comp_id   = get_target_component_id (couple,i);
+      transient_couple[i].target_domain_id = get_target_grid_id      (couple,i);
+      transient_couple[i].interpolation    = i%2;
     }
   }
 }
@@ -253,27 +250,36 @@ int get_role ( int source_comp_id, int target_comp_id,
   for ( i = 0; i < nbr_components; i++ ) {
 
     component = unique_id_to_pointer(component_ids[i]);
-
+  
+#ifdef DEBUG
+    printf ("... get_role: comparing global component %i with %i and %i \n", component->global_comp_id, source_comp_id, target_comp_id ); 
+#endif
     if ( component->global_comp_id == source_comp_id ) {
-      role = SENDER;
-      break;
+#ifdef DEBUG
+      printf ("... get_role: global component %i is SENDER\n", component->global_comp_id ); 
+#endif
+      return SENDER;
     }
     else if ( component->global_comp_id == target_comp_id ) {
-      role = RECEIVER;
-      break;
+#ifdef DEBUG
+      printf ("... get_role: global component %i is RECEIVER\n", component->global_comp_id ); 
+#endif
+      return RECEIVER;
     }
     else if ( component->global_comp_id == source_comp_id &&
               component->global_comp_id == target_comp_id ) {
-      role = HYBRID; // coupled to oneself
-      break;
+#ifdef DEBUG
+      printf ("... get_role: global component %i is HYBRID\n", component->global_comp_id ); 
+#endif
+      return HYBRID; // coupled to oneself
     }         
     else {
-      // this should not happen
-      role = NONE;
-      break;
+#ifdef DEBUG
+      printf ("... get_role: global component %i is NONE\n", component->global_comp_id ); 
+#endif
+      return NONE;
     }
   }
-  return role;
 }
 
 /* ---------------------------------------- */
