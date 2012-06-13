@@ -63,7 +63,7 @@
 			<minimal_period unit="nbr_secs">60</minimal_period>
 			
 			<transient_couple from="1" to="2">
-				<source transient_id="1" uses_grid="20" />
+				<source transient_id="1" uses_grid="2" />
 				<target transient_id="5" uses_grid="3" />
 				<period_multiple>5</period_multiple>
 				<interpolation_requirements
