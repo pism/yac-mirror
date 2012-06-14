@@ -6,7 +6,7 @@
 #include "clipping.h"
 #include "tests.h"
 
-#define VERBOSE
+//#define VERBOSE
 
 int main (void) {
 

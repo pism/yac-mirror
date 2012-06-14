@@ -4,7 +4,7 @@
 #include "area.h"
 #include "tests.h"
 
-#define VERBOSE
+//#define VERBOSE
 
 static void LLtoXYZ(double lon, double lat, struct vector_3d * p_out );
 
