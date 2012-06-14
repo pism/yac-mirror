@@ -49,17 +49,70 @@ int main (void) {
   TriTargetCell.num_corners = nctt;
   TriTargetCell.edge_type   = tri_type;
 
-  /* set the source cell test data
+  /* 1.) Clockwise element test ( same as ex. 2.b )
 
-              0.0 (lon)
+     source cell test data
+
+              0.0 (lon) [2]
               0.7 (lat)
               / \
              /   \
-   -0.5     /     \  0.5
+   -0.5 [1] /     \  0.0  [3]
     0.0     \     /  0.0
              \   /
               \ /
-              0.0
+              0.0  [0]
+             -0.5         
+  */
+
+  SourceCell.coordinates_x[3] =  0.5;
+  SourceCell.coordinates_y[3] =  0.0;
+  SourceCell.coordinates_x[2] =  0.0;
+  SourceCell.coordinates_y[2] =  0.7;
+  SourceCell.coordinates_x[1] = -0.5;
+  SourceCell.coordinates_y[1] =  0.0;
+  SourceCell.coordinates_x[0] =  0.0;
+  SourceCell.coordinates_y[0] = -0.5;
+
+  /* target cell test data
+
+            0.0 (lon)  [0]
+            0.6 (lat)
+             / \
+            /   \
+  -0.6 [3] /     \  0.6  [1]
+   0.0     \     /  0.0
+            \   /
+             \ /
+             0.0  [2]
+            -0.6  
+  */
+
+  TargetCell.coordinates_x[1] =  0.6;
+  TargetCell.coordinates_y[1] =  0.0;
+  TargetCell.coordinates_x[0] =  0.0;
+  TargetCell.coordinates_y[0] =  0.6;
+  TargetCell.coordinates_x[3] = -0.6;
+  TargetCell.coordinates_y[3] =  0.0;
+  TargetCell.coordinates_x[2] =  0.0;
+  TargetCell.coordinates_y[2] = -0.6;
+
+  polygon_clipping ( SourceCell, TargetCell );
+
+
+  /* 2.) Anticlockwise elements
+
+     2.a) source cell test data
+
+              0.0 (lon)  [1]
+              0.7 (lat)
+              / \
+             /   \
+   -0.5 [2] /     \  0.5 [0]
+    0.0     \     /  0.0
+             \   /
+              \ /
+              0.0  [3]
              -0.5         
   */
 
@@ -72,7 +125,7 @@ int main (void) {
   SourceCell.coordinates_x[3] =  0.0;
   SourceCell.coordinates_y[3] = -0.5;
 
-  /* set the target cell test data
+  /* target cell test data
 
             0.0 (lon)
             0.6 (lat)
@@ -95,7 +148,7 @@ int main (void) {
   TargetCell.coordinates_x[3] =  0.0;
   TargetCell.coordinates_y[3] = -0.6;
 
-  /* same target cell but with rotated indexing */
+  /* 2.b) same target cell but with rotated indexing */
 
   polygon_clipping ( SourceCell, TargetCell );
 
@@ -110,7 +163,9 @@ int main (void) {
 
   polygon_clipping ( SourceCell, TargetCell );
 
-  /* set the target cell test data
+
+
+  /* 2.c) set the target cell test data
 
             0.0 (lon)
             0.6 (lat)
@@ -130,7 +185,7 @@ int main (void) {
 
   polygon_clipping ( SourceCell, TriTargetCell );
 
-  /* set the target cell test data
+  /* 2.d) set the target cell test data
 
             0.5 (lon)
             0.6 (lat)
@@ -150,7 +205,7 @@ int main (void) {
 
   polygon_clipping ( SourceCell, TriTargetCell );
 
-  /* set the source cell test data
+  /* 2.e) set the source cell test data
 
             0.0 (lon)
             0.6 (lat)

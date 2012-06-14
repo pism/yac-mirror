@@ -10,13 +10,19 @@
 /** \file clipping.h
  * \brief Structs and interfaces for polygon clipping
  *
+  * The routine takes (a list of) source cells and a target cell. It determines the
+  * clipping points of the intersection between a source and the target cells and
+  * stores/prints the resulting polygon.
+  *
+  * The vertices of source and target cells can be either provides in a clockwise
+  * or anticlockwise sense. However, the same sense must be used for source and
+  * target cells.
+  *
+  * @param[in] source_cell  (list of) source cells
+  * @param[in] target_cell  target cell
+  *
  **/
 
-enum cell_type {
-  SOURCE = 1,
-  TARGET = 0,
-};
-
-void add_to_polygon ( enum cell_type trail, int intersect, struct point point );
+void polygon_clipping ( struct grid_cell source_cell, struct grid_cell target_cell );
 
 #endif // DOMAIN_H
