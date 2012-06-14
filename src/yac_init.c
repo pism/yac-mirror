@@ -10,7 +10,7 @@ void yac_init ( ) {
 
   /* Get the XML configuration tree */
 
-  init_config_xml ("coupling.xml");
+  init_config_xml ("coupling.xml", "coupling.xsd");
 
 #ifdef USE_MPI 
 
