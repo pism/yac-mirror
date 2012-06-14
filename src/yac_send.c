@@ -468,12 +468,28 @@ static void error_in_testany (int ibeg, int ind, int error)
    register int i;
    fprintf (stderr, "\nError in MPI_Testany () called form yac_bsend: error %d\n",
             error);
+#if SIZEOF_MPI_Request == SIZEOF_void
+   fprintf (stderr, "ind %d request %p nalloc %d ibeg %d:\n",
+            ind, (void*) requests[ind], nalloc, ibeg);
+#elif SIZEOF_MPI_Request == SIZEOF_int
    fprintf (stderr, "ind %d request %d nalloc %d ibeg %d:\n",
             ind, (int) requests[ind], nalloc, ibeg);
+#else
+   fprintf (stderr, "ind %d nalloc %d ibeg %d:\n",
+            ind, nalloc, ibeg);
+#endif
 
    for (i=0; i < nalloc; i++) {
+#if SIZEOF_MPI_Request == SIZEOF_void
+      fprintf (stderr, "i = %d, start 0x%p len %lld, request %p\n",
+               i, buffers [i], lengths [i], (void*) requests[i]);
+#elif SIZEOF_MPI_Request == SIZEOF_int
       fprintf (stderr, "i = %d, start 0x%p len %lld, request %d\n",
                i, buffers [i], lengths [i], (int) requests[i]);
+#else
+      fprintf (stderr, "i = %d, start 0x%p len %lld\n",
+               i, buffers [i], lengths [i]);
+#endif
    }
 
    /* Set ``requests [i]'' to NULL to avoid indefinite loop */
