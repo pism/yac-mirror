@@ -16,7 +16,7 @@
 /* -----------------------------------------------------------------------
 
    Local parameters :
- 
+
    n_to_free = Number of message buffers from which is freed
    dfree     = Length of buffers allocated from which is freed
    N_HASH    = Number of hash values
@@ -35,7 +35,7 @@
 /* -----------------------------------------------------------------------
 
    Local variables :
- 
+
    requests  = List of MPI_Isend requests
                Dimension: request [max_alloc]
    buffers   = List of MPI_Isend buffers
@@ -75,36 +75,36 @@ static   int    release_buffer (int i, long long len_bytes, int *imin,
                                 int free_memory);
 
 /* ----------------------------------------------------------------------- */
- 
+
 int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
-	        int dest, int tag, MPI_Comm comm )
+                int dest, int tag, MPI_Comm comm )
 
 /* Input parameters:
- 
+
       void, Intent (In)               :: buf (*)  Message buffer to be sent
- 
+
       Integer, Intent (In)            :: lenbuf   Length of the buffer (of type "dtype") to be sent.
- 
+
       Integer, Intent (In)            :: dtype    Supported Datatype of buffer
- 
+
       Integer, Intent (In)            :: dest     Destination of message.
- 
+
       Integer, Intent (In)            :: tag      Message tag to be used
- 
+
       Integer, Intent (In)            :: comm
- 
+
       Communicator
- 
+
   Return values:
-  
+
       Integer, Intent (Out)           :: ierror
- 
+
       Returns the error code of yac_bsend:
               ierror = 0 : No error
               ierror > 0 : Severe error
- 
+
   Description:
- 
+
    Subroutine "buffered_bsend" performs a buffered send.
    It allocates a message buffer of the length "lenbuf",
       copies buf(1:lenbuf) into this message buffer and
@@ -138,17 +138,17 @@ int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
 
 #ifdef VERBOSE_COMM
 
-   fprintf (stdout, "-> %d; tag %d comm %d lenbuf %d %lld\n", 
-	    dest, tag, (int) comm, lenbuf, len_bytes);
+   fprintf (stdout, "-> %d; tag %d comm %d lenbuf %d %lld\n",
+            dest, tag, (int) comm, lenbuf, len_bytes);
    fflush (stdout);
 #else /* VERBOSE_COMM */
- 
+
 #ifdef DEBUG
    if (lenbuf < 1) {
       int rank;
       MPI_Comm_rank (comm, &rank);
       fprintf (stderr, "(%d)-> yac_bsend: dest = %d, tag = %d, comm %d, lenbuf %d\n",
-	       rank, dest, tag, comm, lenbuf);
+               rank, dest, tag, comm, lenbuf);
    }
 #endif /* DEBUG */
 #endif /* VERBOSE_COMM */
@@ -156,16 +156,16 @@ int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
 /* =======================================================================
    Special case : Can the message be sent by mpi_send ?
    ======================================================================= */
- 
+
 #ifdef HAVE_SEND_LENBUF
- 
+
    if (len_bytes <= HAVE_SEND_LENBUF) {
       ierror = MPI_Send (buf, lenbuf, dtype,
                               dest,   tag,   comm);
 
       return ierror;
    }
- 
+
 #else  /* HAVE_SEND_LENBUF */
 
 /* =======================================================================
@@ -179,7 +179,7 @@ int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
                           dest, tag, comm, &lrequest);
 
       if (ierror != MPI_SUCCESS) return ierror;
- 
+
       ierror = MPI_Request_free (&lrequest);
       return ierror;
    }
@@ -189,88 +189,86 @@ int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
    Send message using non blocking send
 
    ======================================================================= */
- 
+
    /* Look for a free message buffer.
       (i) Control message buffers allocated
- 
+
       buffers (i) = reference address
       lengths (i) = size of buffer allocated
    */
- 
+
    {
       int imin = -1;
       int free_memory = nalloc > n_to_free || dalloc > dfree;
 
       if (free_memory) {
-	 imin = free_buffers (len_bytes, free_memory);
+         imin = free_buffers (len_bytes, free_memory);
          ASSERT2 (imin < nalloc, imin, nalloc)
       }
 
    /* ==============================================================
       Send message
- 
+
       imin = -1 : Allocate message buffer
                   Otherwise, use old message buffer
       ============================================================== */
- 
-      if (imin == -1) {
-	 if (nalloc == max_alloc) {
-	    register int i;
-	    max_alloc += 32;
-	    if (nalloc == 0) {
-	       requests = (MPI_Request *) malloc (max_alloc * sizeof(MPI_Request));
-	       buffers  = (void **)     malloc (max_alloc * sizeof(void *));
-	       lengths  = (long long *) malloc (max_alloc * sizeof(long long));
-	    }
-	    else {
-	       requests = (MPI_Request *) realloc (requests, max_alloc * sizeof(MPI_Request));
-	       buffers  = (void **)       realloc (buffers, max_alloc * sizeof(void *));
-	       lengths  = (long long *)   realloc (lengths, max_alloc * sizeof(long long));
-	    }
 
-	    if (! requests || ! buffers || ! lengths) {
-	       fprintf (stderr, "pmsile_bsend: Cannot allocate %lu bytes in order to allocate requests\n",
-		       max_alloc*(sizeof(MPI_Request)+sizeof(void *)+sizeof(long long)));
+      if (imin == -1) {
+         if (nalloc == max_alloc) {
+            register int i;
+            max_alloc += 32;
+            if (nalloc == 0) {
+               requests = (MPI_Request *) malloc (max_alloc * sizeof(MPI_Request));
+               buffers  = (void **)     malloc (max_alloc * sizeof(void *));
+               lengths  = (long long *) malloc (max_alloc * sizeof(long long));
+            }
+            else {
+               requests = (MPI_Request *) realloc (requests, max_alloc * sizeof(MPI_Request));
+               buffers  = (void **)       realloc (buffers, max_alloc * sizeof(void *));
+               lengths  = (long long *)   realloc (lengths, max_alloc * sizeof(long long));
+            }
+
+            if (! requests || ! buffers || ! lengths) {
+               fprintf (stderr, "pmsile_bsend: Cannot allocate %lu bytes in order to allocate requests\n",
+                  max_alloc*(sizeof(MPI_Request)+sizeof(void *)+sizeof(long long)));
                ierror = MAX (1307, MPI_ERR_LASTCODE+10);
-	       return ierror;
-	    }
+               return ierror;
+            }
 
             /* Initialize newly allocated parts of control vectors */
 #pragma vdir vector
-	    for (i=nalloc; i < max_alloc; i++) {
-	       requests[i] = MPI_REQUEST_NULL;
-	       buffers[i] = (void *) NULL;
-	       lengths[i] = 0;
-	    }
-	 }
+            for (i=nalloc; i < max_alloc; i++) {
+               requests[i] = MPI_REQUEST_NULL;
+               buffers[i] = (void *) NULL;
+               lengths[i] = 0;
+            }
+         }
 
          /* Allocate a new buffer */
- 
+
 allocate_buffer:
-	 buffers [nalloc] = (void *) malloc (len_bytes);
-	 if (buffers [nalloc] == NULL) {
+         buffers [nalloc] = (void *) malloc (len_bytes);
+         if (buffers [nalloc] == NULL) {
             if (! free_memory) {
-	       /* Try to free buffers */
+               /* Try to free buffers */
                free_memory = 1;
-	       imin = free_buffers (len_bytes, free_memory);
+               imin = free_buffers (len_bytes, free_memory);
                if (imin == -1) goto allocate_buffer;
                ASSERT2 (imin < nalloc, imin, nalloc)
-	    }
-	    else {
-	       fprintf (stderr, "pmsile_bsend: Cannot allocate %lld bytes in order to send buffer\n",
-		       len_bytes);
+            } else {
+               fprintf (stderr, "pmsile_bsend: Cannot allocate %lld bytes in order to send buffer\n",
+                        len_bytes);
                ierror = MAX (1307, MPI_ERR_LASTCODE+10);
-	       return ierror;
-	    }
-	 }
-	 else {
+               return ierror;
+            }
+         } else {
             /* Store data of buffer newly allocated */
 
             imin = nalloc;
             nalloc ++;
             dalloc += len_bytes;
             lengths [ imin] = len_bytes;
-	 }
+         }
       }
 
       /* Internal Control */
@@ -279,11 +277,11 @@ allocate_buffer:
       ASSERT (imin >= 0)
       ASSERT (lengths[imin] >= len_bytes)
       ASSERT (requests[imin] == MPI_REQUEST_NULL)
- 
+
       /* Copy and send message */
 
       memcpy (buffers[imin], buf, (size_t) len_bytes);
- 
+
       ierror = MPI_Isend (buffers[imin], lenbuf, dtype,
                           dest, tag, comm, &requests[imin]);
 
@@ -311,7 +309,7 @@ int free_buffers (long long len_bytes, int free_memory)
    int ibeg = 0;
    int error, flag;
    MPI_Status lstatus;
- 
+
    /* --------------------------------------------------------------
       Look within the requests which are already fulfilled
       -------------------------------------------------------------- */
@@ -328,20 +326,20 @@ int free_buffers (long long len_bytes, int free_memory)
 
       ibeg = release_buffer (i, len_bytes, &imin, free_memory);
       if (imin >= 0 && lengths[imin] == len_bytes) {
-	 return imin;
+         return imin;
       }
 
    } /* end while */
 
    /* All buffers are controlled
       If a valid buffer IMIN was found, send message */
- 
+
    if (imin != -1) return imin;
- 
+
    /* ------------------------------------------------
       Look in requests which are not already fulfilled
       ------------------------------------------------ */
- 
+
    ibeg = 0;
 
    while (ibeg < nalloc) {
@@ -354,18 +352,18 @@ int free_buffers (long long len_bytes, int free_memory)
       }
 
       /* no request fullfilled ? */
- 
+
 
       if (! flag || ind == MPI_UNDEFINED) return imin;
 
       /* Request ibeg+ind was finished */
- 
+
       ind = ibeg + ind;
 
       /* Control MPI function */
 
       ASSERT (requests[ind] == MPI_REQUEST_NULL)
- 
+
       ibeg = release_buffer (ind, len_bytes, &imin, free_memory);
       /* if (lengths[imin] == len_bytes && ! free_memory) return imin; */
       if (imin >= 0 && lengths[imin] == len_bytes) return imin;
@@ -381,13 +379,13 @@ int free_buffers (long long len_bytes, int free_memory)
 
    i           = Index of buffer to be freed.
    len_bytes   = Length of buffer required to be sent.
-   imin        = Index of the buffer which is free and 
+   imin        = Index of the buffer which is free and
                  whose size if greater than "len_bytes".
    free_memory = Should the memory be freed ?
 
    Returns next index to be controlled; i.e. it returns
     (*) I if buffer with index I was removed and
-	     the index was filled by the last buffer
+        the index was filled by the last buffer
     (*) I++ otherwise.
    ========================================================================= */
 
@@ -399,37 +397,35 @@ static int release_buffer (int i, long long len_bytes, int *imin,
 
    if (lengths [i] < len_bytes ||
        (*imin >= 0 && lengths[i] >= lengths[*imin])) {
- 
+
       /* Buffer is too small or too large */
- 
+
       if (free_memory) {
          free (buffers[i]);
- 
+
          dalloc -= lengths [i];
          nalloc --;
 
          buffers [i] = buffers [nalloc];
          lengths [i] = lengths [nalloc];
- 
+
          requests [i] = requests [nalloc];
 
 #ifdef ASSERTION_CHECK
-	 /* for the Assertions */
+         /* for the Assertions */
          requests [nalloc] = MPI_REQUEST_NULL;
 #endif
-      }
-      else i++;
-   }
-   else if (free_memory && *imin >= 0) {
+      } else i++;
+   } else if (free_memory && *imin >= 0) {
       /* ... Buffer "I" is smaller than buffer "*IMIN".
              Release buffer "*IMIN" */
- 
+
       ASSERT2 (*imin < nalloc, *imin, nalloc)
       ASSERT (*imin >= 0)
       ASSERT (lengths[*imin] >= len_bytes)
       ASSERT (requests [*imin] == MPI_REQUEST_NULL)
       ASSERT (requests [i]     == MPI_REQUEST_NULL)
- 
+
       free (buffers[*imin]);
 
       dalloc -= lengths [*imin];
@@ -441,18 +437,17 @@ static int release_buffer (int i, long long len_bytes, int *imin,
       lengths [*imin] = lengths [i];
 
       /* Move last entry */
- 
+
       buffers [i] = buffers [nalloc];
       lengths [i] = lengths [nalloc];
- 
+
       requests [i] = requests [nalloc];
 
 #ifdef ASSERTION_CHECK
       /* for the Assertions */
       requests [nalloc] = MPI_REQUEST_NULL;
 #endif
-   }
-   else {
+   } else {
       *imin = i;
       i++;
    }
@@ -464,7 +459,7 @@ static int release_buffer (int i, long long len_bytes, int *imin,
 
 /* =========================================================================
    Error in MPI_Testany
-   Used for internal debugging and 
+   Used for internal debugging and
    some MPI implementations had problems with MPI_Testany ()
    ========================================================================= */
 
@@ -472,17 +467,17 @@ static void error_in_testany (int ibeg, int ind, int error)
 {
    register int i;
    fprintf (stderr, "\nError in MPI_Testany () called form yac_bsend: error %d\n",
-	           error);
+            error);
    fprintf (stderr, "ind %d request %d nalloc %d ibeg %d:\n",
-	    ind, (int) requests[ind], nalloc, ibeg);
- 
+            ind, (int) requests[ind], nalloc, ibeg);
+
    for (i=0; i < nalloc; i++) {
       fprintf (stderr, "i = %d, start 0x%p len %lld, request %d\n",
-	       i, buffers [i], lengths [i], (int) requests[i]);
+               i, buffers [i], lengths [i], (int) requests[i]);
    }
- 
+
    /* Set ``requests [i]'' to NULL to avoid indefinite loop */
- 
+
    requests [ind] = MPI_REQUEST_NULL;
 }
 
