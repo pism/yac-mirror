@@ -11,7 +11,7 @@ static char fixed_value[] = "fixed_value";
 static char user_defined[] = "user_defined";
 static char index_based[] = "index_based";
 
-char* interpolation_enum_to_string(const enum interpolation interpolation) {
+char* interpolation_enum_to_string(const enum interpolation_list interpolation) {
    switch (interpolation) {
    case (BILINEAR):
       return bilinear;
@@ -61,7 +61,7 @@ char* interpolation_int_to_string(const int interpolation) {
    }
 }
 
-enum interpolation interpolation_enum_from_string(const char* interpolation) {
+enum interpolation_list interpolation_enum_from_string(const char* interpolation) {
    if (strcmp(interpolation, bilinear) == 0) {
       return BILINEAR;
    } else if (strcmp(interpolation, bicubic) == 0) {

@@ -744,7 +744,7 @@ int get_number_of_interpolations(const int couple_index,
    return no;
 }
 
-enum interpolation get_interpolation(const int couple_index,
+enum interpolation_list get_interpolation(const int couple_index,
       const int transient_couple_index, const int interpolation_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,

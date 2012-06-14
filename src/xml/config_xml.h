@@ -619,7 +619,7 @@ int get_number_of_interpolations(const int couple_index,
  * @param index specifying a <interpolation> element [0,k]
  * @returns enum value of <interpolation> element (\ref interpolation)
  */
-enum interpolation get_interpolation(const int couple_index,
+enum interpolation_list get_interpolation(const int couple_index,
       const int transient_couple_index, const int interpolation_index);
 
 #endif /* CONFIG_XML_H */

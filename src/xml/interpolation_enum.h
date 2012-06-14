@@ -8,7 +8,7 @@
 #ifndef INTERPOLATION_ENUM_H_
 #define INTERPOLATION_ENUM_H_
 
-enum interpolation {
+enum interpolation_list {
    BILINEAR           = 0,
    BICUBIC            = 1,
    NEAREST_NEIGHBOR   = 2,
@@ -20,11 +20,11 @@ enum interpolation {
    INDEX_BASED        = 8
 };
 
-char* interpolation_enum_to_string(const enum interpolation interpolation);
+char* interpolation_enum_to_string(const enum interpolation_list interpolation);
 
 char* interpolation_int_to_string(const int interpolation);
 
-enum interpolation interpolation_enum_from_string(const char* interpolation);
+enum interpolation_list interpolation_enum_from_string(const char* interpolation);
 
 /**
  * Verifies if interpolation string matches one of the given interpolation
