@@ -21,6 +21,8 @@ libyac_a_SOURCES = 							\
 	communicator_mpi.h						\
 	component.c							\
 	component.h							\
+        create_task_list.c                                              \
+        create_task_list.h                                              \
 	data_exchange.c							\
 	data_exchange.h							\
 	dep_list.c							\
@@ -64,23 +66,30 @@ libyac_a_SOURCES = 							\
 	points.h							\
 	quicksort.c							\
         split.c                                                         \
+	start_search.c							\
 	utils.c		 						\
 	utils.h								\
 	wavg_interpolation.c						\
 	wavg_interpolation.h						\
 	yac_init.c							\
 	yac_finalize.c							\
-	yac_search.c							\
-	yac_send.c
+	yac_send.c                                                      \
+        xml/config_xml.c                                                \
+        xml/config_xml.h						\
+        xml/interpolation_enum.c                                                \
+        xml/interpolation_enum.h
 
-AM_FCFLAGS =
+AM_FCFLAGS = -I$(srcdir)/../src/xml
+
+AM_CFLAGS = -I$(srcdir)/../src/xml $(XML2_C_INCLUDE)
 
 if ! use_iso_c_fortran
 AM_FCFLAGS += $(FPP_DEFOPT)__WITHOUT_ISO_C_BINDING
 endif
 
 if USE_MPI
-AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
+AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI $(MPI_FC_INCLUDE)
+AM_CFLAGS += $(FPP_DEFOPT)USE_MPI  $(MPI_C_INCLUDE)
 endif
 
 finterface.$(OBJEXT): finterface_description.$(OBJEXT)

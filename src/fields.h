@@ -31,9 +31,11 @@ struct source {
 
 struct coupling_field {
 
-   // general grid related information
+   // general field related information
 
    char * name;
+
+   int component_id;
 
    int global_field_id;
 
@@ -62,6 +64,7 @@ struct coupling_field {
 // initialisation of fields
 
 void init_coupling_field(struct coupling_field * cpl_field, char * field_name,
+                         const int component_id,
                          struct domain * domain, struct points ** points,
                          struct mask ** masks);
 

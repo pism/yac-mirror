@@ -9,6 +9,7 @@
 !>  - yac_search
 !>
 !>  - yac_fdef_subdomain
+!>  - yac_fconnect_subdomains
 !>  - yac_fdef_elements
 !>  - yac_fdef_points
 !>  - yac_fdef_point_connectivity
@@ -59,17 +60,6 @@ module finterface_description
   interface
      subroutine yac_finit ()
      end subroutine yac_finit
-  end interface
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran interface to end the definition phase and start the search
-  !!
-  !----------------------------------------------------------------------
-
-  interface
-     subroutine yac_fsearch
-     end subroutine yac_fsearch
   end interface
 
   !----------------------------------------------------------------------
@@ -211,6 +201,69 @@ module finterface_description
   end interface
 
 #endif
+
+
+
+
+
+
+
+
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the subdomain definition
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fconnect_subdomains ( nbr_subdomain_ids, &
+                                          subdomain_ids,     &
+                                          domain_id )
+
+       integer, intent(in)  :: nbr_subdomain_ids                !< [IN] number of subdomains
+       integer, intent(in)  :: subdomain_ids(nbr_subdomain_ids) !< [IN] list of subdomain ids
+       integer, intent(out) :: domain_id                        !< [OUT] domain ID
+
+     end subroutine yac_fconnect_subdomains
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interface for the subdomain definition
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_cconnect_subdomains ( nbr_subdomain_ids, &
+                                          subdomain_ids,     &
+                                          domain_id ) bind( c )
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int ), value        :: nbr_subdomain_ids
+       integer ( kind=c_int ), dimension(*) :: subdomain_ids
+       integer ( kind=c_int )               :: domain_id
+
+
+     end subroutine yac_cconnect_subdomains
+
+  end interface
+
+#endif
+
+
+
+
+
+
+
+
+
 
   !> \example test_def_elements.F90
   !! This shows how to use yac_fdef_elements.
@@ -737,13 +790,15 @@ module finterface_description
   interface
 
      subroutine yac_fdef_field ( field_name,       &
-                                 subdomain_id,     &
+                                 component_id,     &
+                                 domain_id,        &
                                  point_ids,        &
                                  mask_ids,         &
                                  field_id )
 
        character(len=*), intent (in) :: field_name    !< [IN] short name of the field
-       integer, intent (in)          :: subdomain_id  !< [IN] subdomain identifier
+       integer, intent (in)          :: component_id  !< [IN] component identifier
+       integer, intent (in)          :: domain_id     !< [IN] domain identifier
        integer, intent (in)          :: point_ids(*)  !< [IN] point identifier
        integer, intent (in)          :: mask_ids(*)   !< [IN] mask identifier
        integer, intent (out)         :: field_id      !< [OUT] returned field handle
@@ -763,7 +818,8 @@ module finterface_description
   interface
 
      subroutine yac_cdef_field ( field_name,       &
-                                 subdomain_id,     &
+                                 component_id,     &
+                                 domain_id,        &
                                  point_ids,        &
                                  mask_ids,         &
                                  field_id ) bind(c)
@@ -771,7 +827,8 @@ module finterface_description
        use, intrinsic :: iso_c_binding
 
        character ( kind=c_char ), dimension(*) :: field_name       !< [IN] short name of the field
-       integer ( kind=c_int ), value :: subdomain_id               !< [IN] subdomain identifier
+       integer ( kind=c_int ), value :: component_id               !< [IN] component identifier
+       integer ( kind=c_int ), value :: domain_id                  !< [IN] domain identifier
        integer ( kind=c_int )        :: point_ids(*)               !< [IN] point identifier
        integer ( kind=c_int )        :: mask_ids(*)                !< [IN] mask identifier
        integer ( kind=c_int )        :: field_id                   !< [OUT] returned field handle
@@ -965,6 +1022,52 @@ module finterface_description
        integer ( kind=c_int ), value :: comp_id
 
      end subroutine get_localcomm
+
+  end interface
+
+#endif
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for invoking the end of the definition phase
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
+
+       integer, intent (in)  :: nbr_comps             !< [IN]  number of components
+       integer, intent (in)  :: comp_ids(nbr_comps)   !< [IN]  list of component IDs 
+       integer, intent (in)  :: nbr_fields            !< [IN]  number of fields
+       integer, intent (in)  :: field_ids(nbr_fields) !< [IN]  list of field IDs 
+       integer, intent (out) :: ierror                !< [OUT] returned error handler
+
+     end subroutine yac_fsearch
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  !-----------------------------------------------------------------------
+  !>
+  !!   Fortran2C interface for invoking the end of the definition phase
+  !!
+  !-----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_csearch ( nbr_comps, comp_ids,  nbr_fields, field_ids, ierror ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int ), value :: nbr_comps            !< [IN]  number of components
+       integer ( kind=c_int )        :: comp_ids(nbr_comps)  !< [IN]  list of component IDs 
+       integer ( kind=c_int ), value :: nbr_fields           !< [IN]  number of fields
+       integer ( kind=c_int )        :: field_ids(nbr_comps) !< [IN]  list of field IDs 
+       integer ( kind=c_int )        :: ierror               !< [OUT] returned error handler
+
+     end subroutine yac_csearch
 
   end interface
 

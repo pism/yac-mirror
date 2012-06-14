@@ -47,18 +47,6 @@
 
 /* -------------------------------------------------------------------------------- */
 
-/** Search
-
-*/
-     void yac_search ();
-     void yac_csearch ();
-
-#ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB0 ( yac_search, YAC_SEARCH, yac_search )
-#endif
-
-/* -------------------------------------------------------------------------------- */
-
 /** Elementary definition of the component.
 
      \param comp_name   - name of the component
@@ -308,6 +296,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 /** Definition of the coupling field
 
      \param field_name         - character string providing the name of the coupling field
+     \param component_id       - 
      \param domain_id          - 
      \param point_ids          -  
      \param mask_ids           - 
@@ -316,13 +305,14 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 */
 
        void yac_cdef_field ( char const * field_name,
+                             int const component_id,
                              int const domain_id,
                              int const * point_ids,
                              int const * mask_ids,
                              int * field_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-       FCALLSCSUB5 ( yac_cdef_field, YAC_CDEF_FIELD, yac_cdef_field, STRING, INT, INTV, INTV, PINT )
+     FCALLSCSUB6 ( yac_cdef_field, YAC_CDEF_FIELD, yac_cdef_field, STRING, INT, INT, INTV, INTV, PINT )
 #endif
 
 /* -------------------------------------------------------------------------------- */
@@ -367,3 +357,23 @@ FCALLSCSUB6 ( yac_cget, YAC_CGET, yac_cget, INT, INT, INT, DOUBLEV, PINT, PINT )
 FCALLSCSUB5 ( yac_cput, YAC_CPUT, yac_cput, INT, INT, INT, DOUBLEV, PINT )
 #endif
 
+/* -------------------------------------------------------------------------------- */
+
+/** End of the definition phase, invocation of the search
+
+     \param nbr_comps          - number of components defined on the calling process
+     \param comp_ids           - list of component IDs as they are returned by yac_cdef_comp 
+     \param nbr_fields         - number of fields defined on the calling process
+     \param field_ids          - list of field IDs as they are returned by yac_cdef_field 
+     \param ierror             - returned error
+*/
+
+void yac_csearch ( int nbr_comps,
+                   int * comp_ids,
+                   int nbr_fields,
+		   int * field_ids,
+                   int * ierror );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB5 ( yac_csearch, YAC_CSEARCH, yac_csearch, INT, INTV, INT, INTV, PINT )
+#endif

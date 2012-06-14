@@ -14,6 +14,7 @@
 #include "grid.h"
 #include "grid_unstruct.h"
 #include "grid_reg2d.h"
+#include "search.h"
 
 struct pre_subdomain {
 
@@ -45,13 +46,6 @@ struct temp_subdomain {
 
      void yac_cfinalize () {
        yac_finalize();
-       return;
-     }
-
-/* -------------------------------------------------------------------------------- */
-
-     void yac_csearch () {
-       yac_search();
        return;
      }
 
@@ -588,6 +582,7 @@ struct temp_subdomain {
 /* -------------------------------------------------------------------------------- */
 
      void yac_cdef_field ( char const * name,
+                           int const component_id,
                            int const domain_id,
                            int const * point_ids,
                            int const * mask_ids,
@@ -635,7 +630,7 @@ struct temp_subdomain {
 
        // initialise the field structure
 
-       init_coupling_field ( cpl_field, field_name, domain, points, masks );
+       init_coupling_field ( cpl_field, field_name, component_id, domain, points, masks );
      }
 
 /* -------------------------------------------------------------------------------- */
@@ -671,3 +666,13 @@ struct temp_subdomain {
        return;
      }
 
+/* -------------------------------------------------------------------------------- */
+
+void yac_csearch ( int nbr_comps,
+                   int * comp_ids,
+                   int nbr_fields,
+		   int * field_ids,
+                   int * ierror ) {
+
+  ierror = start_search ( nbr_comps, comp_ids, nbr_fields, field_ids );
+}

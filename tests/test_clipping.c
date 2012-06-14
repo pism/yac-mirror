@@ -169,5 +169,4 @@ int main (void) {
   TriSourceCell.coordinates_y[2] =  0.1;
 
   polygon_clipping ( TriSourceCell, TriTargetCell );
-
 }

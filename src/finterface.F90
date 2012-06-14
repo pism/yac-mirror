@@ -29,6 +29,8 @@
 !! - yac_fdef_put
 !! - yac_fdef_get
 !!
+!! - yac_fsearch
+!!
 !! For a detailed description of the interface please see finterface_description.F90
 !!
 !<
@@ -52,16 +54,6 @@ subroutine yac_ffinalize ( )
   call yac_finalize ( )
 
 end subroutine yac_ffinalize
-
-! -------------------------- search -------------------------------------
-
-subroutine yac_fsearch ( )
-
-  use finterface_description, dummy => yac_fsearch
-
-  call yac_search ( )
-
-end subroutine yac_fsearch
 
 ! ------------------------ def_comp ------------------------------------
 
@@ -97,6 +89,22 @@ subroutine yac_fdef_subdomain ( comp_id, grid_name, subdomain_id )
                             subdomain_id )
 
 end subroutine yac_fdef_subdomain
+
+! ------------------------ connect_subdomain ------------------------------------
+
+subroutine yac_fconnect_subdomains ( nbr_subdomain_ids, subdomain_ids, domain_id )
+
+  use finterface_description, dummy => yac_fconnect_subdomains
+
+  integer, intent(in)  :: nbr_subdomain_ids
+  integer, intent(in)  :: subdomain_ids(nbr_subdomain_ids)
+  integer, intent(out) :: domain_id
+
+  call yac_cconnect_subdomains ( nbr_subdomain_ids,  &
+                                 subdomain_ids,      &
+                                 domain_id )
+
+end subroutine yac_fconnect_subdomains
 
 ! ------------------------- def_points ----------------------------------
 
@@ -479,17 +487,18 @@ subroutine yac_fdef_index_location ( subdomain_id,        &
   integer, intent (in) :: global_index_rank(nbr_entries)
 
   call yac_cdef_index_location ( subdomain_id,        &
-                                   nbr_entries,         &
-                                   location,            &
-                                   global_index,        &
-                                   global_index_rank )
+                                 nbr_entries,         &
+                                 location,            &
+                                 global_index,        &
+                                 global_index_rank )
  
 end subroutine yac_fdef_index_location
 
 ! ----------------------------- def_field -------------------------------
 
 subroutine yac_fdef_field ( field_name,      &
-                            subdomain_id,    &
+                            component_id,    &
+                            domain_id,       &
                             point_ids,       &
                             mask_ids,        &
                             field_id )
@@ -500,13 +509,15 @@ subroutine yac_fdef_field ( field_name,      &
   ! Definition of coupling fields
   !
   character(len=*), intent (in) :: field_name      !< [IN] short name of the field
-  integer, intent (in)  :: subdomain_id            !< [IN] subdomain identifier
+  integer, intent (in)  :: component_id            !< [IN] component identifier
+  integer, intent (in)  :: domain_id               !< [IN] domain identifier
   integer, intent (in)  :: point_ids(*)            !< [IN] point identifier
   integer, intent (in)  :: mask_ids(*)             !< [IN] mask identifier
   integer, intent (out) :: field_id                !< [OUT] returned field handle
 
   call yac_cdef_field ( field_name,      &
-                        subdomain_id,    &
+                        component_id,    &
+                        domain_id,       &
                         point_ids,       &
                         mask_ids,        &
                         field_id )
@@ -637,3 +648,19 @@ subroutine yac_fget_localcomm ( local_communicator, comp_id )
    call get_localcomm ( local_communicator, comp_id )
 
 end subroutine yac_fget_localcomm
+
+! ------------------- search/end of definition -------------------------
+
+subroutine yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
+
+   use finterface_description, dummy => yac_fsearch
+
+   integer, intent (in)  :: nbr_comps
+   integer, intent (in)  :: comp_ids(nbr_comps)
+   integer, intent (in)  :: nbr_fields
+   integer, intent (in)  :: field_ids(nbr_fields)
+   integer, intent (out) :: ierror
+
+   call yac_csearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
+
+end subroutine yac_fsearch
