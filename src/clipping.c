@@ -8,7 +8,7 @@
 #include "geometry.h"
 #include "clipping.h"
 
-//#define VERBOSE
+#define VERBOSE
 
 unsigned const p_intersection = 1 + 4;
 unsigned const q_intersection = 2 + 8;
@@ -22,8 +22,6 @@ static int const edgeVertex = 1;
 
 /* internal helper routines */
 
-int vertex_intersection ( struct edge edge,  struct point point );
-
 int equal_points ( struct point point_a,  struct point point_b );
 
 void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell cell_b, unsigned * edge_index_b, unsigned * edge_index_a );
@@ -35,7 +33,7 @@ void add_to_polygon ( int trail, int intersect, struct point point );
 void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell ) {
 
   /** \todo
-   *      - extent routine to work with a list of source cells
+   *      - we need another criteria for exiting the while (e.g. if the first polygon point is reached again
    *      - test more cases
    *      - handle gcxgc return of -1
    *      - create struct for polygon
@@ -44,7 +42,7 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
    **/
 
   struct point point;
-  struct point p, q, previous;
+  struct point p, q, previous, start_point;
 
   struct edge edge_s, edge_t;
 
@@ -60,10 +58,9 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
   unsigned source_edge;
   unsigned target_edge;
 
-  unsigned point_is_in_cell;
-
-  unsigned ncs = source_cell.num_corners;
-  unsigned nct = target_cell.num_corners;
+  unsigned ncs;
+  unsigned nct;
+  unsigned n;
 
   unsigned inside = 0;
 
@@ -71,264 +68,283 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
 
   int trail;
 
-  /* First, test whether the source cell is completely inside
-     the target cell. Can we use another already existing
-     function for this? Maybe this can also be handled by the
-     general algorithm rather than having additional code just
-     to cover one special case. */
+  nct = target_cell.num_corners;
 
-  for ( source_vertex = 0; source_vertex < ncs; source_vertex++ ) {
+  /* Loop over all source cells */
 
-    point.lon =  source_cell.coordinates_x[source_vertex];
-    point.lat =  source_cell.coordinates_y[source_vertex];
+  for ( n = 0; n < N; n++ ) {
 
-    inside += point_in_cell ( point, target_cell );
-  }
+    previous.lon = 9999.0;
+    previous.lat = 9999.0;
 
-  /* If the source cell is completely inside the target cell we are done. */
+    ncs = source_cell[n].num_corners;
 
-  if ( inside == ncs ) {
-    for ( source_vertex = 0; source_vertex < ncs; source_vertex++ ) {
-      point.lon =  source_cell.coordinates_x[source_vertex];
-      point.lat =  source_cell.coordinates_y[source_vertex];
-      add_to_polygon ( trail, intersect, point );
-    }
-    return;
-  }
+    /* First, we try to find a first intersection point to start the polygon */
 
-  /* Second, for the less simple case calculate intersection and store the resulting polygon */
+    get_intersecting_edges ( source_cell[n], target_cell, &source_edge_start, &target_edge_start );
 
-  /* find a first intersection point to start the polygon */
-#ifdef VERBOSE
-  printf ( "\n------- new clipping ---------\n\n");
-#endif
-  get_intersecting_edges ( source_cell, target_cell, &source_edge_start, &target_edge_start );
+    if ( source_edge_start == ncs && target_edge_start == nct ) {
 
-  /* If no intersection is found at this stage we can assume that the
-     target cell is within the source cell and store it as polygon. */
+      /* If no intersection is found we check whether the source is in
+         the target or vice versa and take the inside cell as a polygon. */
 
-  if ( source_edge_start == ncs && target_edge_start == nct ) {
-    for ( target_vertex = 0; target_vertex < ncs; target_vertex++ ) {
-      point.lon =  target_cell.coordinates_x[target_vertex];
-      point.lat =  target_cell.coordinates_y[target_vertex];
-      add_to_polygon ( trail, intersect, point );
-    }
-    return;
-  }
+      point.lon =  source_cell[n].coordinates_x[0];
+      point.lat =  source_cell[n].coordinates_y[0];
 
-  /* start on the source edge */
-
-  trail = SOURCE;
-
-  /* take first pair of intersecting edges that was found */
+      inside = point_in_cell ( point, target_cell );
  
-  source_edge = ncs + source_edge_start;
-  target_edge = nct + target_edge_start;
+      if ( inside ) {
+        for ( source_vertex = 0; source_vertex < ncs; source_vertex++ ) {
+          point.lon =  source_cell[n].coordinates_x[source_vertex];
+          point.lat =  source_cell[n].coordinates_y[source_vertex];
+          trail = SOURCE;
+          add_to_polygon ( trail, intersect, point );
+        }
+#ifdef VERBOSE
+        printf ( "source inside target cell\n");
+#endif
+        continue;
+      }
+
+      point.lon =  target_cell.coordinates_x[0];
+      point.lat =  target_cell.coordinates_y[0];
+
+      inside = point_in_cell ( point, source_cell[n] );
+
+      if ( inside ) {
+        for ( target_vertex = 0; target_vertex < ncs; target_vertex++ ) {
+          point.lon =  target_cell.coordinates_x[target_vertex];
+          point.lat =  target_cell.coordinates_y[target_vertex];
+          trail = TARGET;
+          add_to_polygon ( trail, intersect, point );
+        }
+#ifdef VERBOSE
+        printf ( "target inside source cell\n");
+#endif
+        continue;
+      }
+    }
+
+    /* Second, for the less simple case calculate intersection and store the resulting polygon */
+
+
+    /* start on the source edge */
+
+    trail = SOURCE;
+
+    /* take the first pair of intersecting edges that was found above */
+ 
+    source_edge = source_edge_start;
+    target_edge = target_edge_start;
 
 #ifdef VERBOSE
-  printf ( "First intersection found for source edge %i with target edge %i \n", source_edge%ncs, target_edge%nct );
+    printf ( "First intersection found for source edge %i with target edge %i \n", source_edge_start, target_edge_start );
 #endif
 
-  source_edge_count = 0;
-  target_edge_count = 0;
+    source_edge_count = 0;
+    target_edge_count = 0;
 
-  /* Start clipping of the source cell polygon with target cell polygon */
+    /* Start clipping of the source cell polygon with target cell polygon */
 
-  while ( source_edge_count <= ncs && target_edge_count <= nct ) {
+    while ( source_edge_count <= ncs*nct && target_edge_count <= nct*nct ) {
 
 #ifdef VERBOSE
-    printf ( "%i %i: processing source edge %i and target edge %i \n", source_edge_count, target_edge_count, source_edge%ncs, target_edge%nct );
+      printf ( "%i %i: processing source edge %i and target edge %i \n", source_edge_count, target_edge_count, source_edge%ncs, target_edge%nct );
 #endif
 
-    if ( trail == SOURCE ) {
-      edge_s.points[0].lon = source_cell.coordinates_x[source_edge%ncs];
-      edge_s.points[0].lat = source_cell.coordinates_y[source_edge%ncs];
-      edge_s.points[1].lon = source_cell.coordinates_x[(source_edge+1)%ncs];
-      edge_s.points[1].lat = source_cell.coordinates_y[(source_edge+1)%ncs];
+      if ( source_edge_count > 0 && source_edge%ncs == source_edge_start ) { 
+        if ( target_edge_count > 0 && target_edge%nct == target_edge_start ) {
+#ifdef VERBOSE
+          printf ("break condition reached\n");
+#endif
+          break;
+        }
+      }
+
+      edge_s.points[0].lon = source_cell[n].coordinates_x[source_edge%ncs];
+      edge_s.points[0].lat = source_cell[n].coordinates_y[source_edge%ncs];
+      edge_s.points[1].lon = source_cell[n].coordinates_x[(source_edge+1)%ncs];
+      edge_s.points[1].lat = source_cell[n].coordinates_y[(source_edge+1)%ncs];
       edge_t.points[0].lon = target_cell.coordinates_x[target_edge%nct];
       edge_t.points[0].lat = target_cell.coordinates_y[target_edge%nct];
       edge_t.points[1].lon = target_cell.coordinates_x[(target_edge+1)%nct];
       edge_t.points[1].lat = target_cell.coordinates_y[(target_edge+1)%nct];
-    }
-    else if ( trail == TARGET ) {
-      edge_t.points[0].lon = source_cell.coordinates_x[source_edge%ncs];
-      edge_t.points[0].lat = source_cell.coordinates_y[source_edge%ncs];
-      edge_t.points[1].lon = source_cell.coordinates_x[(source_edge+1)%ncs];
-      edge_t.points[1].lat = source_cell.coordinates_y[(source_edge+1)%ncs];
-      edge_s.points[0].lon = target_cell.coordinates_x[target_edge%nct];
-      edge_s.points[0].lat = target_cell.coordinates_y[target_edge%nct];
-      edge_s.points[1].lon = target_cell.coordinates_x[(target_edge+1)%nct];
-      edge_s.points[1].lat = target_cell.coordinates_y[(target_edge+1)%nct];
-    }
 
-    /* find a possible intersection of the two edges assuming edges being
-       segments of great circles */
+      /* find a possible intersection of the two edges assuming edges being
+         segments of great circles. Take care that we do not get points twice.
+         This can happen if the intersection is on the upstream edge vertex. */
 
-    intersect = gcxgc ( edge_s, edge_t, &p, &q);
-
-    /* ignore intersections at vertices as they are covered later */
-
-    if ( intersect == p_intersection )
-      if ( vertex_intersection(edge_s,p) || vertex_intersection(edge_t,p) ) intersect = 0;
-
-    if ( intersect == q_intersection )
-      if ( vertex_intersection(edge_s,q) || vertex_intersection(edge_t,q) ) intersect = 0;
-
-    if ( intersect == p_intersection || intersect == q_intersection ) {
-
-      /* if an intersection is found store intersection */
+      intersect = gcxgc ( edge_s, edge_t, &p, &q);
 
       if ( intersect == p_intersection ) {
-        if ( !equal_points(p,previous) ) {
-          add_to_polygon ( trail, intersect, p );
-          previous = p;
-        }
+	if ( !equal_points(p,previous) ) {
+	  add_to_polygon ( trail, intersect, p );
+	  previous = p;
+	}
       }
 
       if ( intersect == q_intersection ) {
-        if ( !equal_points(q,previous) ) {
-          add_to_polygon ( trail, intersect, q );
-          previous = q;
-        }
+	if ( !equal_points(q,previous) ) {
+	  add_to_polygon ( trail, intersect, q );
+	  previous = q;
+	}
       }
 
-      point_is_in_cell = 0;
+      if ( intersect == p_intersection || intersect == q_intersection ) {
 
-      if ( trail == SOURCE ) {
+        /* Check, whether we have to change the trail or not.
+         
+        We have to change the trail if there is a pure intersection. If
+        the upstream edge point is inside we stay on the current trail */
 
-        if ( point_in_cell ( edge_s.points[edgeVertex], target_cell ) ) {
-          if ( !equal_points(edge_s.points[edgeVertex],previous) ) {
-            add_to_polygon ( trail, intersect, edge_s.points[edgeVertex] );
-            previous =  edge_s.points[edgeVertex];
-            point_is_in_cell++;
-          }
-        }
-
-        source_edge++;
-        source_edge_count++;
-        if ( source_edge_count%ncs == 0 ) {
-	  target_edge++;
-	  target_edge_count++;
-        }
-#ifdef VERBOSE
-        printf ("..... intersect, incremented source edge to %i \n", source_edge%ncs );
-#endif
-      }
-
-      else if ( trail == TARGET ) {
-
-        if ( point_in_cell ( edge_s.points[edgeVertex], source_cell ) ) {
-          if ( !equal_points(edge_s.points[edgeVertex],previous) ) {
-            add_to_polygon ( trail, intersect, edge_s.points[edgeVertex] );
-            previous =  edge_s.points[edgeVertex];
-            point_is_in_cell++;
-          }
-        }
-
-        target_edge++;
-        target_edge_count++;
-        if ( target_edge_count%nct == 0 ) {
-	  source_edge++;
-	  source_edge_count++;
-        }
-#ifdef VERBOSE
-        printf ("..... intersect, incremented target edge to %i \n", target_edge%nct );
-#endif
-      }
-
-      /* on pure intersection points switch onto the edge trail of the other element */
-
-      if ( !point_is_in_cell ) trail = ++trail%2;
-    }
-
-    else {
-
-      /* in case no intersection was found check whether
-         the second edge point is located inside the cell */
-
-      point_is_in_cell = 0;
-
-      if ( trail == SOURCE ) {
-        if ( !equal_points(edge_s.points[edgeVertex],previous) ) {
-          if ( point_in_cell ( edge_s.points[edgeVertex], target_cell ) ) {
-            add_to_polygon ( trail, intersect,  edge_s.points[edgeVertex] );
-            previous = edge_s.points[edgeVertex];
-            point_is_in_cell++;
-          }
-        }
-      }
-      else if ( trail == TARGET ) {
-        if ( !equal_points(edge_s.points[edgeVertex],previous) ) {
-          if ( point_in_cell ( edge_s.points[edgeVertex], source_cell ) ) {
-            add_to_polygon ( trail, intersect,  edge_s.points[edgeVertex] );
-            previous = edge_s.points[edgeVertex];
-            point_is_in_cell++;
-          }
-        }
-      }
-
-      if ( point_is_in_cell == 1 ) {
         if ( trail == SOURCE ) {
-          source_edge++;
-          source_edge_count++;
-#ifdef VERBOSE
-          printf ("..... inside, incremented source edge to %i \n", source_edge%ncs );
-#endif
-          if ( source_edge_count%ncs == 0 ) {
-            target_edge++;
-            target_edge_count++;
-#ifdef VERBOSE
-            printf ("..... inside, incremented target edge to %i \n", target_edge%nct );
-#endif
-          }
-
-        } else if ( trail == TARGET ) {
-          target_edge++;
-          target_edge_count++;
-#ifdef VERBOSE
-          printf ("..... inside, incremented target edge to %i \n", target_edge%nct );
-#endif
-          if ( target_edge_count%nct == 0 ) {
+          if ( point_in_cell ( edge_s.points[edgeVertex], target_cell ) ) {
+            if ( !equal_points(edge_s.points[edgeVertex],previous) ) {
+              add_to_polygon ( trail, intersect, edge_s.points[edgeVertex] );
+              previous = edge_s.points[edgeVertex];
+ 	    }
+            /* stay on trail and take next edge */
             source_edge++;
             source_edge_count++;
 #ifdef VERBOSE
-            printf ("..... inside, incremented source edge to %i \n", source_edge%ncs );
+            printf ("..... intersect, inside, incremented source edge to %i \n", source_edge%ncs );
 #endif
+            continue;
+          }
+          else {
+
+            /* change trail intersection */
+            trail = ++trail%2;
+
+            if ( point_in_cell ( edge_t.points[edgeVertex], source_cell[n] ) ) {
+	      if ( !equal_points(edge_t.points[edgeVertex],previous) ) {
+                add_to_polygon ( trail, intersect, edge_t.points[edgeVertex] );
+                previous = edge_t.points[edgeVertex];
+	      }
+              target_edge++;
+              target_edge_count++;
+              source_edge++;
+              source_edge_count++;
+#ifdef VERBOSE
+              printf ("..... change to target trail and increment target edge to %i \n", target_edge%nct );
+              printf (".....                            increment source edge to %i \n", source_edge%ncs );
+#endif
+	    }
+            else {
+              source_edge++;
+              source_edge_count++;
+#ifdef VERBOSE
+              printf ("..... increment source edge to %i \n", source_edge%ncs );
+#endif
+	    }
+            continue;
           }
         }
-      }
 
-    } /* end if intersection */
-
-
-    /* if nothing was found at all take next source edge */
-
-    if ( intersect != p_intersection &&
-      intersect != q_intersection ) {
-
-      if ( !point_is_in_cell ) {
-        source_edge++;
-        source_edge_count++;
+        if ( trail == TARGET ) {
+          if ( point_in_cell ( edge_t.points[edgeVertex], source_cell[n] ) ) {
+	    if ( !equal_points(edge_t.points[edgeVertex],previous) ) {
+               add_to_polygon ( trail, intersect, edge_t.points[edgeVertex] );
+               previous = edge_t.points[edgeVertex];
+	    }
+            /* stay on trail and take next edge */
+            target_edge++;
+            target_edge_count++;
 #ifdef VERBOSE
-        printf (".___. incremented source edge to %i \n", source_edge%ncs );
+            printf ("..... intersect, inside, incremented target edge to %i \n", target_edge%nct );
 #endif
-      }
-    }
+            continue;
+          }
+          else {
 
-    /* exit loop after full walks around the source and target element.
-       We need this additional condition as under certain conditions
-       we will otherwise take the start point twice. */
+            /* change trail intersection */
+            trail = ++trail%2;
 
-    if ( source_edge%ncs == source_edge_start &&
-         target_edge%nct == target_edge_start ) {
+            if (  point_in_cell ( edge_s.points[edgeVertex], target_cell ) ) {
+              if ( !equal_points(edge_s.points[edgeVertex],previous) ) {
+                 add_to_polygon ( trail, intersect, edge_s.points[edgeVertex] );
+                 previous =  edge_s.points[edgeVertex];
+	      }
+              source_edge++;
+              source_edge_count++;
+              target_edge++;
+              target_edge_count++;
 #ifdef VERBOSE
-      printf (" break condition reached.\n");
+              printf ("..... change to source trail and increment source edge to %i \n", source_edge%ncs );
+              printf (".....                            increment target edge to %i \n", target_edge%nct );
 #endif
-      break;
-    }
+	    }
+	    else {
+              target_edge++;
+              target_edge_count++;
+#ifdef VERBOSE
+              printf ("..... increment target edge to %i \n", target_edge%nct );
+#endif
+	    }
+            continue;
+          }
+        }
+      } /* end if intersect */
 
-  }  /* end while */
+      /* If this was not an intersection check the inside points */
+
+      if ( intersect != p_intersection && intersect != q_intersection ) {
+
+        if ( trail == SOURCE ) {
+          if ( point_in_cell ( edge_s.points[edgeVertex], target_cell ) ) {
+	    if ( !equal_points(edge_s.points[edgeVertex],previous) ) {
+              add_to_polygon ( trail, intersect, edge_s.points[edgeVertex] );
+              previous = edge_s.points[edgeVertex];
+	    }
+            /* stay on trail and take next edge */
+            source_edge++;
+            source_edge_count++;
+#ifdef VERBOSE
+            printf ("..... incremented source edge to %i \n", source_edge%ncs );
+#endif
+          }
+          else {
+            target_edge++;
+            target_edge_count++;
+#ifdef VERBOSE
+            printf ("..... nothing, incremented target edge to %i \n", target_edge%nct );
+#endif
+          }
+          continue;
+        }
+
+        if ( trail == TARGET ) {
+          if ( point_in_cell ( edge_t.points[edgeVertex], source_cell[n] ) ) {
+	    if ( !equal_points(edge_s.points[edgeVertex],previous) ) {
+               add_to_polygon ( trail, intersect, edge_t.points[edgeVertex] );
+               previous = edge_t.points[edgeVertex];
+	    }
+            /* stay on trail and take next edge */
+            target_edge++;
+            target_edge_count++;
+#ifdef VERBOSE
+            printf ("..... incremented target edge to %i \n", target_edge%nct );
+#endif
+          }
+          else {
+            source_edge++;
+            source_edge_count++;
+#ifdef VERBOSE
+            printf ("..... nothing, incremented source edge to %i \n", source_edge%ncs );
+#endif
+          }
+          continue;
+        }
+
+      } /* end if !intersect */
+
+    }  /* end while */
+
+  } /* end loop over source cells */
+
 }
+
+/* ---------------------------------------------------- */
 
 void add_to_polygon ( int trail, int intersect, struct point point ) {
 
@@ -342,18 +358,9 @@ void add_to_polygon ( int trail, int intersect, struct point point ) {
 
 /* ---------------------------------------------------- */
 
-int vertex_intersection ( struct edge edge,  struct point point ) {
-
-  int vi = ( (fabs(get_angle_deg(edge.points[0].lon,point.lon)) < tol  &&
-              fabs(edge.points[0].lat - point.lat)              < tol) ||
-             (fabs(get_angle_deg(edge.points[1].lon,point.lon)) < tol  &&
-              fabs(edge.points[1].lat - point.lat)              < tol) );
-  return vi;
-}
-
-/* ---------------------------------------------------- */
-
 int equal_points ( struct point point_a,  struct point point_b ) {
+
+  /* required, otherwise we get intersections on vertices twice. */
 
   int ep = ( fabs(get_angle_deg(point_a.lon,point_b.lon)) < tol &&
              fabs(point_a.lat - point_b.lat)              < tol );
@@ -385,9 +392,7 @@ void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell cell_b, 
       edge_b.points[1].lat = cell_b.coordinates_y[(index_b+1)%ncb];
 
       int intersect = gcxgc ( edge_a, edge_b, &p, &q);
-#ifdef VERBOSE
-      printf (" get_intersecting_edges: %i %i \n", index_a, index_b);
-#endif
+
       if ( intersect == p_intersection ||
            intersect == q_intersection ) {
         * edge_index_a = index_a;

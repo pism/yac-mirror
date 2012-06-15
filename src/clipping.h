@@ -18,11 +18,12 @@
   * or anticlockwise sense. However, the same sense must be used for source and
   * target cells.
   *
-  * @param[in] source_cell  (list of) source cells
+  * @param[in] N            number of source cells
+  * @param[in] source_cell  list of source cells
   * @param[in] target_cell  target cell
   *
  **/
 
-void polygon_clipping ( struct grid_cell source_cell, struct grid_cell target_cell );
+void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell );
 
 #endif // DOMAIN_H

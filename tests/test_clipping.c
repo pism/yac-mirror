@@ -6,7 +6,7 @@
 #include "clipping.h"
 #include "tests.h"
 
-//#define VERBOSE
+#define VERBOSE
 
 int main (void) {
 
@@ -14,25 +14,25 @@ int main (void) {
   unsigned inside;
 
   struct point point;
-  struct grid_cell SourceCell, TargetCell, TriSourceCell, TriTargetCell;
+  struct grid_cell *SourceCell, *TriSourceCell;
+  struct grid_cell  TargetCell,  TriTargetCell;
 
-#ifdef VERBOSE
-  puts ("----- clip area -----");
-#endif
-   
   int ncs  = 4;
   int nct  = 4;
   int nctt = 3;
   int ncts = 3;
 
-  SourceCell.coordinates_x = malloc ( ncs * sizeof(SourceCell.coordinates_x[0]) );
-  SourceCell.coordinates_y = malloc ( ncs * sizeof(SourceCell.coordinates_y[0]) );
+  SourceCell    = malloc (sizeof(*SourceCell));
+  TriSourceCell = malloc (sizeof(*TriSourceCell));
+
+  SourceCell->coordinates_x = malloc ( ncs * sizeof(SourceCell->coordinates_x[0]) );
+  SourceCell->coordinates_y = malloc ( ncs * sizeof(SourceCell->coordinates_y[0]) );
 
   TargetCell.coordinates_x = malloc ( nct * sizeof(TargetCell.coordinates_x[0]) );
   TargetCell.coordinates_y = malloc ( nct * sizeof(TargetCell.coordinates_y[0]) );
 
-  TriSourceCell.coordinates_x = malloc ( ncts * sizeof(TriSourceCell.coordinates_x[0]) );
-  TriSourceCell.coordinates_y = malloc ( ncts * sizeof(TriSourceCell.coordinates_y[0]) );
+  TriSourceCell->coordinates_x = malloc ( ncts * sizeof(TriSourceCell->coordinates_x[0]) );
+  TriSourceCell->coordinates_y = malloc ( ncts * sizeof(TriSourceCell->coordinates_y[0]) );
 
   TriTargetCell.coordinates_x = malloc ( nctt * sizeof(TriTargetCell.coordinates_x[0]) );
   TriTargetCell.coordinates_y = malloc ( nctt * sizeof(TriTargetCell.coordinates_y[0]) );
@@ -40,18 +40,21 @@ int main (void) {
   enum edge_type quad_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
   enum edge_type tri_type[]  = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
-  SourceCell.num_corners    = ncs;
-  SourceCell.edge_type      = quad_type;
-  TargetCell.num_corners    = nct;
-  TargetCell.edge_type      = quad_type;
-  TriSourceCell.num_corners = ncts;
-  TriSourceCell.edge_type   = tri_type;
-  TriTargetCell.num_corners = nctt;
-  TriTargetCell.edge_type   = tri_type;
+  SourceCell[0].num_corners    = ncs;
+  SourceCell[0].edge_type      = quad_type;
+  TargetCell.num_corners       = nct;
+  TargetCell.edge_type         = quad_type;
+  TriSourceCell[0].num_corners = ncts;
+  TriSourceCell[0].edge_type   = tri_type;
+  TriTargetCell.num_corners    = nctt;
+  TriTargetCell.edge_type      = tri_type;
 
-  /* 1.) Clockwise element test ( same as ex. 2.b )
+#ifdef VERBOSE
+  printf ("\n Clockwise element test ( same as ex. 2.b )\n\n");
+#endif
+  /* 1.) Clockwise element test
 
-     source cell test data
+         source cell test data
 
               0.0 (lon) [2]
               0.7 (lat)
@@ -65,14 +68,14 @@ int main (void) {
              -0.5         
   */
 
-  SourceCell.coordinates_x[3] =  0.5;
-  SourceCell.coordinates_y[3] =  0.0;
-  SourceCell.coordinates_x[2] =  0.0;
-  SourceCell.coordinates_y[2] =  0.7;
-  SourceCell.coordinates_x[1] = -0.5;
-  SourceCell.coordinates_y[1] =  0.0;
-  SourceCell.coordinates_x[0] =  0.0;
-  SourceCell.coordinates_y[0] = -0.5;
+  SourceCell[0].coordinates_x[3] =  0.5;
+  SourceCell[0].coordinates_y[3] =  0.0;
+  SourceCell[0].coordinates_x[2] =  0.0;
+  SourceCell[0].coordinates_y[2] =  0.7;
+  SourceCell[0].coordinates_x[1] = -0.5;
+  SourceCell[0].coordinates_y[1] =  0.0;
+  SourceCell[0].coordinates_x[0] =  0.0;
+  SourceCell[0].coordinates_y[0] = -0.5;
 
   /* target cell test data
 
@@ -97,12 +100,15 @@ int main (void) {
   TargetCell.coordinates_x[2] =  0.0;
   TargetCell.coordinates_y[2] = -0.6;
 
-  polygon_clipping ( SourceCell, TargetCell );
+  polygon_clipping ( 1, SourceCell, TargetCell );
 
 
-  /* 2.) Anticlockwise elements
+  /* 2.) Anticlockwise elements */
 
-     2.a) source cell test data
+#ifdef VERBOSE
+  printf ("\n Anticlockwise elements 2.a)\n\n");
+#endif
+  /* 2.a) source cell test data
 
               0.0 (lon)  [1]
               0.7 (lat)
@@ -116,14 +122,14 @@ int main (void) {
              -0.5         
   */
 
-  SourceCell.coordinates_x[0] =  0.5;
-  SourceCell.coordinates_y[0] =  0.0;
-  SourceCell.coordinates_x[1] =  0.0;
-  SourceCell.coordinates_y[1] =  0.7;
-  SourceCell.coordinates_x[2] = -0.5;
-  SourceCell.coordinates_y[2] =  0.0;
-  SourceCell.coordinates_x[3] =  0.0;
-  SourceCell.coordinates_y[3] = -0.5;
+  SourceCell[0].coordinates_x[0] =  0.5;
+  SourceCell[0].coordinates_y[0] =  0.0;
+  SourceCell[0].coordinates_x[1] =  0.0;
+  SourceCell[0].coordinates_y[1] =  0.7;
+  SourceCell[0].coordinates_x[2] = -0.5;
+  SourceCell[0].coordinates_y[2] =  0.0;
+  SourceCell[0].coordinates_x[3] =  0.0;
+  SourceCell[0].coordinates_y[3] = -0.5;
 
   /* target cell test data
 
@@ -148,9 +154,13 @@ int main (void) {
   TargetCell.coordinates_x[3] =  0.0;
   TargetCell.coordinates_y[3] = -0.6;
 
+  polygon_clipping ( 1, SourceCell, TargetCell );
+
   /* 2.b) same target cell but with rotated indexing */
 
-  polygon_clipping ( SourceCell, TargetCell );
+#ifdef VERBOSE
+  printf ("\n Anticlockwise elements 2.b)\n\n");
+#endif
 
   TargetCell.coordinates_x[2] =  0.6;
   TargetCell.coordinates_y[2] =  0.0;
@@ -161,10 +171,11 @@ int main (void) {
   TargetCell.coordinates_x[1] =  0.0;
   TargetCell.coordinates_y[1] = -0.6;
 
-  polygon_clipping ( SourceCell, TargetCell );
+  polygon_clipping ( 1, SourceCell, TargetCell );
 
-
-
+#ifdef VERBOSE
+  printf ("\n Anticlockwise elements 2.c)\n\n");
+#endif
   /* 2.c) set the target cell test data
 
             0.0 (lon)
@@ -183,8 +194,11 @@ int main (void) {
   TriTargetCell.coordinates_x[2] = -0.6;
   TriTargetCell.coordinates_y[2] =  0.0;
 
-  polygon_clipping ( SourceCell, TriTargetCell );
+  polygon_clipping ( 1, SourceCell, TriTargetCell );
 
+#ifdef VERBOSE
+  printf ("\n Anticlockwise elements 2.d)\n\n");
+#endif
   /* 2.d) set the target cell test data
 
             0.5 (lon)
@@ -203,8 +217,11 @@ int main (void) {
   TriTargetCell.coordinates_x[2] =  0.0;
   TriTargetCell.coordinates_y[2] =  0.1;
 
-  polygon_clipping ( SourceCell, TriTargetCell );
+  polygon_clipping ( 1, SourceCell, TriTargetCell );
 
+#ifdef VERBOSE
+  printf ("\n Anticlockwise elements 2.e)\n\n");
+#endif
   /* 2.e) set the source cell test data
 
             0.0 (lon)
@@ -216,12 +233,90 @@ int main (void) {
 
   */
 
-  TriSourceCell.coordinates_x[0] =  0.5;
-  TriSourceCell.coordinates_y[0] =  0.1;
-  TriSourceCell.coordinates_x[1] =  0.0;
-  TriSourceCell.coordinates_y[1] =  0.6;
-  TriSourceCell.coordinates_x[2] = -0.5;
-  TriSourceCell.coordinates_y[2] =  0.1;
+  TriSourceCell[0].coordinates_x[0] =  0.5;
+  TriSourceCell[0].coordinates_y[0] =  0.1;
+  TriSourceCell[0].coordinates_x[1] =  0.0;
+  TriSourceCell[0].coordinates_y[1] =  0.6;
+  TriSourceCell[0].coordinates_x[2] = -0.5;
+  TriSourceCell[0].coordinates_y[2] =  0.1;
 
-  polygon_clipping ( TriSourceCell, TriTargetCell );
+  polygon_clipping ( 1, TriSourceCell, TriTargetCell );
+
+#ifdef VERBOSE
+  printf ("\n Two source cells overlapping one target cell\n\n");
+#endif
+  /* 3. Two source cells overlapping one target cell
+
+     target cell test data
+
+            0.0 (lon)
+            0.7 (lat)
+             / \
+            1   0 
+  -0.5     /     \  0.5
+   0.0     \     /  0.0
+            2   3
+             \ /
+             0.0
+            -0.7  
+
+  */
+
+  TargetCell.coordinates_x[0] =  0.5;
+  TargetCell.coordinates_y[0] =  0.0;
+  TargetCell.coordinates_x[1] =  0.0;
+  TargetCell.coordinates_y[1] =  0.7;
+  TargetCell.coordinates_x[2] = -0.5;
+  TargetCell.coordinates_y[2] =  0.0;
+  TargetCell.coordinates_x[3] =  0.0;
+  TargetCell.coordinates_y[3] = -0.7;
+
+  free (TriSourceCell->coordinates_x);
+  free (TriSourceCell->coordinates_y);
+  free (TriSourceCell);
+
+  TriSourceCell = malloc ( 2 * sizeof(*TriSourceCell));
+
+  for ( int n = 0; n < 2; n++ ) {
+    TriSourceCell[n].num_corners = ncts;
+    TriSourceCell[n].edge_type   = tri_type;
+    TriSourceCell[n].coordinates_x = malloc ( ncts * sizeof(TriSourceCell->coordinates_x[0]) );
+    TriSourceCell[n].coordinates_y = malloc ( ncts * sizeof(TriSourceCell->coordinates_y[0]) );
+  }
+
+  /* source cell test data
+
+            0.0 (lon)
+            0.5 (lat)
+             / \
+            1   0
+  -0.6     /     \   0.6
+   0.0    /___2___\  0.0
+          _________
+          \   0   /
+           \     /
+            1   2
+             \ /
+             0.0
+            -0.5
+  */
+
+  TriSourceCell[0].coordinates_x[0] =  0.6;
+  TriSourceCell[0].coordinates_y[0] =  0.0;
+  TriSourceCell[0].coordinates_x[1] =  0.0;
+  TriSourceCell[0].coordinates_y[1] =  0.5;
+  TriSourceCell[0].coordinates_x[2] = -0.6;
+  TriSourceCell[0].coordinates_y[2] =  0.0;
+
+  TriSourceCell[1].coordinates_x[0] =  0.6;
+  TriSourceCell[1].coordinates_y[0] =  0.0;
+  TriSourceCell[1].coordinates_x[1] = -0.6;
+  TriSourceCell[1].coordinates_y[1] =  0.0;
+  TriSourceCell[1].coordinates_x[2] =  0.0;
+  TriSourceCell[1].coordinates_y[2] = -0.5;
+
+  printf ("\n Two source cells \n\n");
+
+  polygon_clipping ( 2, TriSourceCell, TargetCell );
+
 }
