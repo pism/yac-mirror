@@ -2,6 +2,7 @@
 #include "grid.h"
 #include "component.h"
 #include "geometry.h"
+#include "points.h"
 
 /** \example test_bisection.c
  * These are some examples on how to use \ref bisection_search.
@@ -71,14 +72,55 @@ void do_cell_search (struct grid const grid_data, unsigned const search_id,
 void do_point_search_c (struct grid const grid_data, unsigned const search_id, 
                         struct dep_list * tgt_to_src_cells);
 
+void do_point_search_c2 (double * x_coordinates, double * y_coordinates,
+                         unsigned num_points, unsigned const search_id, 
+                         struct dep_list * tgt_to_src_cells);
+                           // searches for every target point the source cell into
+                           // which the point falls
+                           // returns a dependency list that contains for every target
+                           // point the respective source cell index
 /**
- * does a point search \n searches for source cells that match the target corners
+ * does a point search \n searches for source cells that matches the target corners
  * @param[in] grid_data grid whose corners are search in the grid associated with search_id
  * @param[in] search_id id of search data of the grid on which the data is to be searched
  * @param[out] target_to_src_points dependency list that contains for every target grid corner the source grid corner indices of the matching cell
  */
 void do_point_search_p (struct grid const grid_data, unsigned const search_id, 
                         struct dep_list * target_to_src_points);
+
+void do_point_search_p2 (double * x_coordinates, double * y_coordinates,
+                         unsigned num_points, unsigned const search_id, 
+                         struct dep_list * target_to_src_points);
+                           // searches for every target point the source cell into
+                           // which the point falls
+                           // returns a dependency list that contains for every target
+                           // point the indices of the corners of the respective source
+                           // cell
+
+/**
+ * does a point search\n searches for every source cell that matches the target corners\n
+ * (source cells are built from the provided point set)
+ * @param[in]  x_coordinates        x coordinates of the target points
+ * @param[in]  y_coordinates        y coordinates of the target points
+ * @param[in]  num_points           number of target points
+ * @param[in]  search_id            global search id associated to source grid
+ * @param[out] target_to_src_points dependency list that contains for every target point
+ *                                  the source points, that build the source cell into
+ *                                  which the respective target point falls
+ * @param[in]  points               point set to be used for the search
+ *                                  (points can have location type CELL or CORNER)
+ * @see init_global_search
+ */
+void do_point_search_p3 (double * x_coordinates, double * y_coordinates,
+                         unsigned num_points, unsigned const search_id, 
+                         struct dep_list * target_to_src_points,
+                         struct points * points);
+                           // searches for every target point the source cell into
+                           // which the point falls (source cells are built from the
+                           // provided point set)
+                           // returns a dependency list that contains for every target
+                           // point the indices of the corners of the respective source
+                           // cell
 
 /**
  * frees all memory associated with a search_id

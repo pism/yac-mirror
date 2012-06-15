@@ -240,7 +240,9 @@ void comm_split(struct communicator comm, int color, int key,
 }
 
 void comm_split_intercomm(struct communicator comm, int group,
-                          struct communicator * new_comm) {
+                          struct communicator * new_comm,
+                          unsigned * local_group_ranks,
+                          unsigned * remote_group_ranks) {
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_split_intercomm: src %d, group %d, key %d\n",
@@ -255,7 +257,8 @@ void comm_split_intercomm(struct communicator comm, int group,
       }
       case MPI: {
 
-         comm_split_intercomm_mpi(comm, group, new_comm);
+         comm_split_intercomm_mpi(comm, group, new_comm, local_group_ranks,
+                                  remote_group_ranks);
          break;
       }
    };

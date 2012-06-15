@@ -326,7 +326,8 @@ void comm_recv_local(void * recv_buffer, unsigned * count,
   // search for a matching message in the send buffer
   send_msg = ((struct local_comm*)(comm->derived_type_data))->open_sends;
   while (send_msg != NULL && ((send_msg->message.tag != tag) ||
-			      (send_msg->message.src_rank != source && source != COMM_ANYSOURCE)))
+                              (send_msg->message.src_rank != source &&
+                               source != COMM_ANYSOURCE)))
     send_msg = send_msg->next;
 
   // if there is a matching message
@@ -366,8 +367,8 @@ void comm_recv_local(void * recv_buffer, unsigned * count,
 
     // remove send message from list of open sends
     remove_local_comm_message_from_list(
-					&(((struct local_comm*)(comm->derived_type_data))->open_sends),
-					send_msg);
+            &(((struct local_comm*)(comm->derived_type_data))->open_sends),
+            send_msg);
 
     // free message
     free_comm_message_local(send_msg, comm->derived_type_data);

@@ -65,6 +65,57 @@ static unsigned get_corner_y_coord_curve2d(struct grid const grid, unsigned corn
    return corner_index;
 }
 
+static int get_aux_grid_cell_curve2d(struct grid * grid, unsigned corner_index,
+                                     unsigned * cell_indices, enum edge_type * edge_type) {
+
+   struct curve2d_grid * curve2d_grid;
+
+   curve2d_grid = grid->child_data;
+
+   unsigned row, column;
+
+   if (!curve2d_grid->cyclic[0]) {
+
+      row = corner_index / (curve2d_grid->num_cells[0] + 1);
+      column = corner_index - (curve2d_grid->num_cells[0] + 1) * row;
+
+      if (row == 0 || row == curve2d_grid->num_cells[1] ||
+          column == 0 || column == curve2d_grid->num_cells[0])
+         return 1 == 0;
+
+      cell_indices[0] = (row - 1) * curve2d_grid->num_cells[0] + column - 1;
+      cell_indices[1] = (row - 1) * curve2d_grid->num_cells[0] + column;
+      cell_indices[2] = row * curve2d_grid->num_cells[0] + column;
+      cell_indices[3] = row * curve2d_grid->num_cells[0] + column - 1;
+
+   } else {
+
+      row = corner_index / curve2d_grid->num_cells[0];
+      column = corner_index - curve2d_grid->num_cells[0] * row;
+
+      if (row == 0 || row == curve2d_grid->num_cells[1])
+         return 1 == 0;
+
+      if (column == 0)
+         cell_indices[0] = corner_index - 1;
+      else
+         cell_indices[0] = corner_index - curve2d_grid->num_cells[0] - 1;
+      cell_indices[1] = corner_index - curve2d_grid->num_cells[0];
+      cell_indices[2] = corner_index;
+      if (column == 0)
+         cell_indices[3] = corner_index + curve2d_grid->num_cells[0] - 1;
+      else
+         cell_indices[3] = corner_index - 1;
+   } // if (!curve2d_grid->cyclic[0])
+
+   edge_type[0] = LAT_CIRCLE;
+   edge_type[1] = LON_CIRCLE;
+   edge_type[2] = LAT_CIRCLE;
+   edge_type[3] = LON_CIRCLE;
+
+   return 1 == 1;
+}
+
 static unsigned get_size_x_coords_curve2d(struct grid const grid) {
 
    struct curve2d_grid * curve2d_grid;
@@ -167,6 +218,11 @@ static unsigned get_num_corner_edges_curve2d(struct grid * grid, unsigned corner
    }
 
    return num_edges;
+}
+
+static unsigned get_num_corner_cells_curve2d(struct grid grid, unsigned corner_index) {
+
+   return 1 << (get_num_corner_edges_curve2d(&grid, corner_index) - 2);
 }
 
 static void generate_cell_neigh_dep_curve2d(struct grid * grid) {
@@ -579,6 +635,70 @@ static unsigned const * get_cell_corner_indices_curve2d(struct grid const grid,
    }
 
    return cell_corners;
+}
+
+static unsigned const * get_corner_cell_indices_curve2d(struct grid grid,
+                                                        unsigned corner_index) {
+
+   struct curve2d_grid * curve2d_grid;
+
+   curve2d_grid = grid.child_data;
+
+   static unsigned corner_cells[4];
+
+   unsigned row, column;
+   unsigned cell_idx = 0;
+
+   if (!curve2d_grid->cyclic[0]) {
+
+      row = corner_index / (curve2d_grid->num_cells[0] + 1);
+      column = corner_index - (curve2d_grid->num_cells[0] + 1) * row;
+
+      if (row != 0) {
+
+         if (column != 0)
+            corner_cells[cell_idx++] = (row - 1) * curve2d_grid->num_cells[0] + column - 1;
+
+         if (column != curve2d_grid->num_cells[0])
+            corner_cells[cell_idx++] = (row - 1) * curve2d_grid->num_cells[0] + column;
+      }
+
+      if (row != curve2d_grid->num_cells[1]) {
+
+         if (column != 0)
+            corner_cells[cell_idx++] = row * curve2d_grid->num_cells[0] + column - 1;
+
+         if (column != curve2d_grid->num_cells[0])
+            corner_cells[cell_idx] = row * curve2d_grid->num_cells[0] + column;
+      }
+   } else {
+
+      row = corner_index / curve2d_grid->num_cells[0];
+      column = corner_index - curve2d_grid->num_cells[0] * row;
+
+      if (row != 0) {
+
+         if (column == 0)
+            corner_cells[cell_idx++] = corner_index - 1;
+         else
+            corner_cells[cell_idx++] = corner_index - curve2d_grid->num_cells[0] - 1;
+
+         corner_cells[cell_idx++] = corner_index - curve2d_grid->num_cells[0];
+      }
+
+      if (row != curve2d_grid->num_cells[1]) {
+
+         if (column == 0)
+            corner_cells[cell_idx++] = corner_index + curve2d_grid->num_cells[0] - 1;
+         else
+            corner_cells[cell_idx++] = corner_index - 1;
+
+         corner_cells[cell_idx] = corner_index;
+      }
+
+   } // if (!curve2d_grid->cyclic[0])
+
+   return corner_cells;
 }
 
 static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2]) {
@@ -1000,16 +1120,19 @@ static void set_child_callback(struct child_grid_data * child) {
    child->get_num_grid_cells          = get_num_grid_cells_curve2d;
    child->get_num_grid_corners        = get_num_grid_corners_curve2d;
    child->get_num_cell_corners        = get_num_cell_corners_curve2d;
+   child->get_num_corner_cells        = get_num_corner_cells_curve2d;
    child->get_num_grid_edges          = get_num_grid_edges_curve2d;
    child->get_num_corner_edges        = get_num_corner_edges_curve2d;
    child->get_corner_edges            = get_corner_edges_curve2d;
    child->get_cell_edge_indices       = get_cell_edge_indices_curve2d;
    child->get_edge_type               = get_edge_type_curve2d;
    child->get_cell_corner_indices     = get_cell_corner_indices_curve2d;
+   child->get_corner_cell_indices     = get_corner_cell_indices_curve2d;
    child->get_cell_x_coords           = get_cell_x_coords_curve2d;
    child->get_cell_y_coords           = get_cell_y_coords_curve2d;
    child->get_corner_x_coord          = get_corner_x_coord_curve2d;
    child->get_corner_y_coord          = get_corner_y_coord_curve2d;
+   child->get_aux_grid_cell           = get_aux_grid_cell_curve2d;
    child->get_cell_neigh_dep_list     = get_cell_neigh_dep_list_curve2d;
    child->get_boundary_corners        = get_boundary_corners_curve2d;
    child->generate_cell_grid          = generate_cell_grid_curve2d;

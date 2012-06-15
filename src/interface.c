@@ -671,8 +671,8 @@ struct temp_subdomain {
 void yac_csearch ( int nbr_comps,
                    int * comp_ids,
                    int nbr_fields,
-		   int * field_ids,
+                   int * field_ids,
                    int * ierror ) {
 
-  ierror = start_search ( nbr_comps, comp_ids, nbr_fields, field_ids );
+  *ierror = start_search ( nbr_comps, comp_ids, nbr_fields, field_ids );
 }

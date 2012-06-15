@@ -191,9 +191,15 @@ void comm_split(struct communicator comm, int color, int key,
  * @param[in] comm
  * @param[in] group is either 0 or 1 and specifies which group the local process will belong to
  * @param[out] new_comm
+ * @param[out] local_group_ranks contains the mapping of rank in new_comm of the local group to the ranks in comm
+ * @param[out] remote_group_ranks contains the mapping of rank in new_comm of the remote group to the ranks in comm
+ *
+ * \remark the user needs to provide either NULL or an array of sufficient size for local_group_ranks and remote_group_rank
  */
 void comm_split_intercomm(struct communicator comm, int group,
-                          struct communicator * new_comm);
+                          struct communicator * new_comm,
+                          unsigned * local_group_ranks,
+                          unsigned * remote_group_ranks);
 
 /**
  * gets the number of processes in the remote group of a inter-communicator

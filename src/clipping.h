@@ -4,7 +4,7 @@
 #include "points.h"
 
 /** \example test_clipping.c
- * This contains some examples on how to use struct domain and struct subdomain.
+ * This contains some examples on how to use the polygon_clipping routine.
  */
 
 /** \file clipping.h
@@ -25,5 +25,7 @@
  **/
 
 void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell );
+
+void polygon_clipping ( struct grid_cell source_cell, struct grid_cell target_cell );
 
 #endif // DOMAIN_H

@@ -37,14 +37,14 @@ enum status_type {
 struct grid {
 
    // general grid data
-   struct dep_list cell_to_neigh; //!< dependency list containing cell neighbourhood information (automatically generated once it is needed)
-   enum status_type status;       //!< contains status whether this is fully initialised grid or not
+   struct dep_list cell_to_neigh;           //!< dependency list containing cell neighbourhood information (automatically generated once it is needed)
+   enum status_type status;                 //!< contains status whether this is fully initialised grid or not
 
-   double * cell_corners_x,       //!< latitude data
-          * cell_corners_y;       //!< longitude data
+   double * cell_corners_x,                 //!< latitude data
+          * cell_corners_y;                 //!< longitude data
 
-   void * child_callback;         //!< pointer to object of type struct \ref child_grid_data containing pointers to %grid type specific implementations of grid routines
-   void * child_data;             //!< pointer to "child class" data
+   struct child_grid_data * child_callback; //!< pointer to object of type struct \ref child_grid_data containing pointers to %grid type specific implementations of grid routines
+   void * child_data;                       //!< pointer to "child class" data
 };
 
 enum edge_type {
@@ -83,16 +83,19 @@ struct child_grid_data {
    unsigned (*get_num_grid_cells)(struct grid const);
    unsigned (*get_num_grid_corners)(struct grid const);
    unsigned (*get_num_cell_corners)(struct grid const, unsigned);
+   unsigned (*get_num_corner_cells)(struct grid , unsigned);
    unsigned (*get_num_grid_edges)(struct grid *);
    unsigned (*get_num_corner_edges)(struct grid *, unsigned);
    unsigned const * (*get_corner_edges)(struct grid *, unsigned);
    unsigned const * (*get_cell_edge_indices)(struct grid *, unsigned);
    enum edge_type (*get_edge_type)(struct grid const, unsigned);
    unsigned const * (*get_cell_corner_indices)(struct grid const, unsigned);
+   unsigned const * (*get_corner_cell_indices)(struct grid, unsigned);
    unsigned const * (*get_cell_x_coords) (struct grid const, unsigned);
    unsigned const * (*get_cell_y_coords) (struct grid const, unsigned);
    unsigned (*get_corner_x_coord) (struct grid const, unsigned);
    unsigned (*get_corner_y_coord) (struct grid const, unsigned);
+   int (*get_aux_grid_cell)(struct grid *, unsigned, unsigned *, enum edge_type *);
    struct const_dep_list (*get_cell_neigh_dep_list)(struct grid *);
    void (*get_boundary_corners) (struct grid *, unsigned *, unsigned *);
    void (*generate_cell_grid)(struct grid *, double *, double *, struct grid *);
@@ -192,6 +195,14 @@ unsigned get_num_grid_corners (struct grid const grid);
 unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index);
 
 /**
+ * gets the number of cells associated to a corner of a given %grid
+ * @param[in] grid
+ * @param[in] corner_index local id of the respective corner
+ * @return number of cells for the specified corner in %grid
+ */
+unsigned get_num_corner_cells (struct grid grid, unsigned corner_index);
+
+/**
  * gets the number of edges in the given %grid
  * @param[in] grid
  * @return number of edges in %grid
@@ -252,6 +263,16 @@ enum edge_type get_edge_type(struct grid const grid, unsigned edge_index);
 unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_index);
 
 /**
+ * gets the cells associated with a corner for a given grid
+ * @param[in] grid
+ * @param[in] corner_index local id of the respective corner
+ * @return array that contains the local ids of all cells for the given cell
+ * @see get_num_corner_cells
+ */
+unsigned const * get_corner_cell_indices (struct grid grid, unsigned corner_index);
+
+
+/**
  * gets indices to access grid::cell_corners_x for all corners of a cell for a given %grid
  * @param[in] grid
  * @param[in] cell_index local id of the respective cell
@@ -286,6 +307,21 @@ unsigned get_corner_x_coord (struct grid const grid, unsigned corner_index);
  * @see get_num_grid_corners
  */
 unsigned get_corner_y_coord (struct grid const grid, unsigned corner_index);
+
+/**
+ * computes the cell, whose corners are the cells, which have the given corner
+ * in common
+ *
+ * @param[in]  grid
+ * @param[in]  corner_index         index of the corner around which the auxiliary cell
+ *                                  is to be built
+ * @param[out] cell_indices cell indices of the auxiliary cell
+ * @param[out] edge_type type of the edges of the auxiliary cell
+ * @return return 0 in case there is no auxiliary cell
+ * @see get_num_corner_cells
+ */
+int get_aux_grid_cell(struct grid * grid, unsigned corner_index,
+                      unsigned * cell_indices, enum edge_type * edge_type);
 
 /**
  * gets a dependency list containing all cell neighbourhood information for the given %grid

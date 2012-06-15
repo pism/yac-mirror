@@ -1,6 +1,7 @@
 #include "tests.h"
 #include "search.h"
 #include "grid.h"
+#include "grid_reg2d.h"
 #include "grid_unstruct.h"
 
 int main (void) {
@@ -111,6 +112,81 @@ int main (void) {
       }
 
       free_dep_list(&deps);
+   }
+
+   { // test do_point_search_p3
+
+      //-------------------
+      // set up
+      //-------------------
+
+      // set up points structure
+
+      double grid_coord_x[] = {0,1,2,3,4,5};
+      double grid_coord_y[] = {0,1,2,3,4,5};
+      double points_coord_x[] = {0.5, 1.5, 2.5, 3.5, 4.5};
+      double points_coord_y[] = {0.5, 1.5, 2.5, 3.5, 4.5};
+      unsigned num_cells[2] = {5,5};
+      unsigned cyclic[2] = {0,0};
+      struct grid reg_grid;
+      struct points points;
+
+      init_reg2d_grid(&reg_grid, grid_coord_x, grid_coord_y, num_cells, cyclic);
+      init_points(&points, &reg_grid, CELL, points_coord_x, points_coord_y);
+
+      // define points that are to be seached for
+
+      double search_points_coord_x[] = {4.75,1.25,3.5,0.25,2.25,0.75,3.25,5.25};
+      double search_points_coord_y[] = {0.75,1.25,1.5, 2.5,2.75,4.25,4.25,4.25};
+      unsigned num_search_points = sizeof(search_points_coord_x) /
+                                   sizeof(search_points_coord_x[0]);
+
+      // init search data structure
+      unsigned search_id;
+
+      search_id = search_init(&reg_grid);
+
+      //--------------
+      // testing
+      //--------------
+
+      struct dep_list search_results;
+
+      // do search
+      do_point_search_p3 (search_points_coord_x, search_points_coord_y,
+                          num_search_points, search_id, &search_results, &points);
+
+      {
+         unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};
+         unsigned ref_deps[8][4] = {{}, {0,1,6,5}, {2,3,8,7},{},
+                                    {11,12,17,16}, {15,16,21,20},{17,18,23,22},{}};
+         unsigned i, j, k;
+
+         if (get_total_num_dependencies(search_results) != 20)
+            PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results))\n");
+
+         for (i = 0; i < 7; ++i) {
+            if (search_results.num_deps_per_element[i] != ref_num_deps[i])
+               PUT_ERR("error in do_point_search_p3(search_results.num_deps_per_element[i])\n");
+         }
+
+         unsigned const * curr_src_corners;
+         unsigned num_matches;
+         for (i = 0; i < 7; ++i) {
+
+            curr_src_corners = get_dependencies_of_element(*(struct const_dep_list*)&search_results,i);
+
+            num_matches = 0;
+
+            for (j = 0; j < ref_num_deps[i]; ++j)
+               for (k = 0; k < ref_num_deps[i]; ++k)
+                  if (ref_deps[i][j] == curr_src_corners[k])
+                     ++num_matches;
+
+            if (num_matches != ref_num_deps[i])
+               PUT_ERR("error in do_point_search_p3(get_dependencies_of_element)\n");
+         }
+      }
    }
    return TEST_EXIT_CODE;
 }
