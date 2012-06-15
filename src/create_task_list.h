@@ -100,7 +100,7 @@ int get_role ( int source_comp_id, int target_comp_id,
  * @param[in] nbr_comps  number of components defined by def_comp on the process
  * @param[in] comp_ids   list of (the nbr_comp) component ids
  * @param[in] nbr_fields number of fields defined by def_field on the process
- * @param[in] comp_ids   list of (the nbr_fields) field ids
+ * @param[in] field_ids  list of (the nbr_fields) field ids
  *
  */
 void get_transient_domain ( struct transient_couple * transient,
