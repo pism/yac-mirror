@@ -8,7 +8,7 @@
 #include "geometry.h"
 #include "clipping.h"
 
-#define VERBOSE
+//#define VERBOSE
 
 unsigned const p_intersection = 1 + 4;
 unsigned const q_intersection = 2 + 8;

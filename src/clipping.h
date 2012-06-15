@@ -26,6 +26,4 @@
 
 void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell );
 
-void polygon_clipping ( struct grid_cell source_cell, struct grid_cell target_cell );
-
 #endif // DOMAIN_H
