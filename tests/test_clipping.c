@@ -315,8 +315,9 @@ int main (void) {
   TriSourceCell[1].coordinates_x[2] =  0.0;
   TriSourceCell[1].coordinates_y[2] = -0.5;
 
+#ifdef VERBOSE
   printf ("\n Two source cells \n\n");
-
+#endif
   polygon_clipping ( 2, TriSourceCell, TargetCell );
 
 }
