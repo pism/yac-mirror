@@ -6,7 +6,6 @@
 #include <libxml/xmlschemas.h>
 #include "interpolation_enum.h"
 
-
 /** @file config_xml.h
  *
  * Interface for retrieving values given in coupling configuration XML file.
@@ -16,26 +15,21 @@
  * XML file must validate against schema coupling.xsd.
  */
 
-
-
 //* typedefs ******************************************************************/
-
 
 /// type for component, transient, and grid
 typedef struct element_info {
-  char* name;
-  int global_id;
+   char* name;
+   int global_id;
 } component, transient, grid;
 
-
-
 //* init and destroy **********************************************************/
-
 
 /**
  * Parses the given xml file and initializes the document tree.
  *
- * @param filename with path
+ * @param xml_filename     filename of xml instance with relative path
+ * @param schema_filename  filename of xml schema with relative path
  */
 void init_config_xml(const char* xml_filename, const char* schema_filename);
 
@@ -45,29 +39,27 @@ void init_config_xml(const char* xml_filename, const char* schema_filename);
  */
 void destroy_config_xml();
 
-
-
-//* interface functions for <components> **************************************/
-
+//* interface functions for &lt;components&gt; ********************************/
 
 /**
- * @returns number of <component> elements
+ * @returns number of &lt;component&gt; elements
  */
 int get_number_of_components();
 
 /**
- * Checks if <component> element with given <name> value exists in coupling xml.
+ * Checks if &lt;component&gt; element with given &lt;name&gt; value exists in
+ * coupling xml.
  *
- * @param name of component as specified in element <component><name>
+ * @param component_name   name of component as specified in element &lt;component&gt;&lt;name&gt;
  * @returns 1 if true, 0 if false
  */
 // TODO test
 int component_name_exists_in_xml(const char* component_name);
 
 /**
- * Checks if <component> element with given ID exists in coupling xml.
+ * Checks if &lt;component&gt; element with given ID exists in coupling xml.
  *
- * @param ID specifying a <component> element
+ * @param component_id  ID specifying a &lt;component&gt; element
  * @returns 1 if true, 0 if false
  */
 // TODO test
@@ -80,8 +72,8 @@ int component_id_exists_in_xml(const int component_id);
  * components, e.g. retrieved by \ref get_number_of_components. If the value
  * exceeds this range, an error will be thrown.
  *
- * @param index specifying a <component> element, [0,n)
- * @returns value of id attribute of <component>
+ * @param component_index  index specifying a &lt;component&gt; element, [0,n)
+ * @returns value of id attribute of &lt;component&gt;
  */
 int get_component_id(const int component_index);
 
@@ -89,9 +81,9 @@ int get_component_id(const int component_index);
  * Gets ID of component with given name.
  *
  * @throws error if component_name is NULL or ""
- * @param name of component as specified in element <component><name>
- * @returns value of id attribute of <component>
- * @returns -1 if there is no such <component> with given name
+ * @param component_name   name of component as specified in element &lt;component&gt;&lt;name&gt;
+ * @returns value of id attribute of &lt;component&gt;
+ * @returns -1 if there is no such &lt;component&gt; with given name
  */
 int get_component_id_by_component_name(const char* component_name);
 
@@ -103,8 +95,8 @@ int get_component_id_by_component_name(const char* component_name);
  * components, e.g. retrieved by \ref get_number_of_components. If the value
  * exceeds this range, an error will be thrown.
  *
- * @param index specifying a <component> element, [0,n)
- * @param component to set attributes
+ * @param component_index  index specifying a &lt;component&gt; element, [0,n)
+ * @param component        component to set attributes
  */
 void get_component(const int component_index, component* component);
 
@@ -114,8 +106,8 @@ void get_component(const int component_index, component* component);
  *
  * Value of component_id can be retrieved by e.g. \ref get_component_id.
  *
- * @param ID specifying a <component> element
- * @param component to set attributes
+ * @param component_id  ID specifying a &lt;component&gt; element
+ * @param component     component to set attributes
  */
 void get_component_by_component_id(const int component_id,
       component* component);
@@ -125,9 +117,9 @@ void get_component_by_component_id(const int component_id,
  * Sets attributes of given component type.
  *
  * @throws error if component_name is NULL or ""
- * @throws error if there is no such <component> with given name
- * @param name of component as specified in element <component><name>
- * @param component to set attributes
+ * @throws error if there is no such &lt;component&gt; with given name
+ * @param component_name   name of component as specified in element &lt;component&gt;&lt;name&gt;
+ * @param component        component to set attributes
  */
 void get_component_by_component_name(const char* component_name,
       component* component);
@@ -139,8 +131,8 @@ void get_component_by_component_name(const char* component_name,
  * components, e.g. retrieved by \ref get_number_of_components. If the value
  * exceeds this range, an error will be thrown.
  *
- * @param index specifying a <component> element, [0,n)
- * @returns content of <name> element in <component>
+ * @param component_index  index specifying a &lt;component&gt; element, [0,n)
+ * @returns content of &lt;name&gt; element in &lt;component&gt;
  */
 char* get_component_name(const int component_index);
 
@@ -149,8 +141,8 @@ char* get_component_name(const int component_index);
  *
  * Value of component_id can be retrieved by e.g. \ref get_component_id.
  *
- * @param ID specifying a <component> element
- * @returns content of <name> element in <component>
+ * @param component_id  ID specifying a &lt;component&gt; element
+ * @returns content of &lt;name&gt; element in &lt;component&gt;
  */
 char* get_component_name_by_component_id(const int component_id);
 
@@ -161,8 +153,8 @@ char* get_component_name_by_component_id(const int component_id);
  * components, e.g. retrieved by \ref get_number_of_components. If the value
  * exceeds this range, an error will be thrown.
  *
- * @param index specifying a <component> element, [0,n)
- * @returns content of <model> element in <component>
+ * @param component_index  index specifying a &lt;component&gt; element, [0,n)
+ * @returns content of &lt;model&gt; element in &lt;component&gt;
  */
 char* get_component_model(const int component_index);
 
@@ -171,8 +163,8 @@ char* get_component_model(const int component_index);
  *
  * Value of component_id can be retrieved by e.g. \ref get_component_id.
  *
- * @param ID specifying a <component> element
- * @returns content of <model> element in <component>
+ * @param component_id  ID specifying a &lt;component&gt; element
+ * @returns content of &lt;model&gt; element in &lt;component&gt;
  */
 char* get_component_model_by_component_id(const int component_id);
 
@@ -183,8 +175,8 @@ char* get_component_model_by_component_id(const int component_id);
  * components, e.g. retrieved by \ref get_number_of_components. If the value
  * exceeds this range, an error will be thrown.
  *
- * @param index specifying a <component> element, [0,n)
- * @returns content of <simulated> element in <component>
+ * @param component_index  index specifying a &lt;component&gt; element, [0,n)
+ * @returns content of &lt;simulated&gt; element in &lt;component&gt;
  */
 char* get_component_simulated(const int component_index);
 
@@ -193,8 +185,8 @@ char* get_component_simulated(const int component_index);
  *
  * Value of component_id can be retrieved by e.g. \ref get_component_id.
  *
- * @param ID specifying a <component> element
- * @returns content of <simulated> element in <component>
+ * @param component_id  ID specifying a &lt;component&gt; element
+ * @returns content of &lt;simulated&gt; element in &lt;component&gt;
  */
 char* get_component_simulated_by_component_id(const int component_id);
 
@@ -205,8 +197,8 @@ char* get_component_simulated_by_component_id(const int component_id);
  * components, e.g. retrieved by \ref get_number_of_components. If the value
  * exceeds this range, an error will be thrown.
  *
- * @param index specifying a <component> element, [0,n)
- * @returns number of <transient> elements in <component><transients>
+ * @param component_index  index specifying a &lt;component&gt; element, [0,n)
+ * @returns number of &lt;transient&gt; elements in &lt;component&gt;&lt;transients&gt;
  */
 int get_number_of_transients(const int component_index);
 
@@ -215,15 +207,15 @@ int get_number_of_transients(const int component_index);
  *
  * Value of component_id can be retrieved by e.g. \ref get_component_id.
  *
- * @param ID specifying a <component> element
- * @returns number of <transient> elements in <component><transients>
+ * @param component_id  ID specifying a &lt;component&gt; element
+ * @returns number of &lt;transient&gt; elements in &lt;component&gt;&lt;transients&gt;
  */
 int get_number_of_transients_by_component_id(const int component_id);
 
 /**
- * Checks if <transient> element with given ID exists in coupling xml.
+ * Checks if &lt;transient&gt; element with given ID exists in coupling xml.
  *
- * @param ID specifying a <transient> element
+ * @param transient_id  ID specifying a &lt;transient&gt; element
  * @returns 1 if true, 0 if false
  */
 // TODO test
@@ -242,11 +234,10 @@ int transient_id_exists_in_xml(const int transient_id);
  * components, e.g. retrieved by \ref get_number_of_components. If the value
  * exceeds this range, an error will be thrown.
  *
- * @param index specifying a <component> element, [0,n)
- * @param transient[] to set attributes
+ * @param component_index  index specifying a &lt;component&gt; element, [0,n)
+ * @param transient[]      transient[] to set attributes
  */
-void get_transients(const int component_index,
-      transient transient[]);
+void get_transients(const int component_index, transient transient[]);
 
 /**
  * Gets IDs and names of all transients of component with given ID.
@@ -259,8 +250,8 @@ void get_transients(const int component_index,
  *
  * Value of component_id can be retrieved by e.g. \ref get_component_id.
  *
- * @param ID specifying a <component> element
- * @param transient[] to set attributes
+ * @param component_id  ID specifying a &lt;component&gt; element
+ * @param transient[]   transient[] to set attributes
  */
 void get_transients_by_component_id(const int component_id,
       transient transient[]);
@@ -271,8 +262,8 @@ void get_transients_by_component_id(const int component_id,
  *
  * Value of transient_id can be retrieved by e.g. \ref get_transients.
  *
- * @param ID specifying a <transient> element
- * @param transient to set attributes
+ * @param transient_id  ID specifying a &lt;transient&gt; element
+ * @param transient     transient to set attributes
  */
 void get_transient_by_id(const int transient_id, transient* transient);
 
@@ -283,8 +274,8 @@ void get_transient_by_id(const int transient_id, transient* transient);
  * components, e.g. retrieved by \ref get_number_of_components. If the value
  * exceeds this range, an error will be thrown.
  *
- * @param index specifying a <component> element, [0,n)
- * @returns number of <grid> elements in <component><grids>
+ * @param component_index  index specifying a &lt;component&gt; element, [0,n)
+ * @returns number of &lt;grid&gt; elements in &lt;component&gt;&lt;grids&gt;
  */
 int get_number_of_grids(const int component_index);
 
@@ -293,15 +284,15 @@ int get_number_of_grids(const int component_index);
  *
  * Value of component_id can be retrieved by e.g. \ref get_component_id.
  *
- * @param ID specifying a <component> element
- * @returns number of <grid> elements in <component><grids>
+ * @param component_id  ID specifying a &lt;component&gt; element
+ * @returns number of &lt;grid&gt; elements in &lt;component&gt;&lt;grids&gt;
  */
 int get_number_of_grids_by_component_id(const int component_id);
 
 /**
- * Checks if <grid> element with given ID exists in coupling xml.
+ * Checks if &lt;grid&gt; element with given ID exists in coupling xml.
  *
- * @param ID specifying a <grid> element
+ * @param grid_id ID specifying a &lt;grid&gt; element
  * @returns 1 if true, 0 if false
  */
 // TODO test
@@ -320,8 +311,8 @@ int grid_id_exists_in_xml(const int grid_id);
  * components, e.g. retrieved by \ref get_number_of_components. If the value
  * exceeds this range, an error will be thrown.
  *
- * @param index specifying a <component> element, [0,n)
- * @param grid[] to set attributes
+ * @param component_index  index specifying a &lt;component&gt; element, [0,n)
+ * @param grids[]          grid[] to set attributes
  */
 void get_grids(const int component_index, grid grids[]);
 
@@ -336,8 +327,8 @@ void get_grids(const int component_index, grid grids[]);
  *
  * Value of component_id can be retrieved by e.g. \ref get_component_id.
  *
- * @param ID specifying a <component> element
- * @param grid[] to set attributes
+ * @param component_id  ID specifying a &lt;component&gt; element
+ * @param grids[]       grid[] to set attributes
  */
 void get_grids_by_component_id(const int component_id, grid grids[]);
 
@@ -347,18 +338,15 @@ void get_grids_by_component_id(const int component_id, grid grids[]);
  *
  * Value of grid_id can be retrieved by e.g. \ref get_grids.
  *
- * @param ID specifying a <grid> element
- * @param grid to set attributes
+ * @param grid_id ID specifying a &lt;grid&gt; element
+ * @param grid    grid to set attributes
  */
 void get_grid_by_id(const int grid_id, grid* grid);
 
-
-
-//* interface functions for <couples> *****************************************/
-
+//* interface functions for &lt;couples&gt; ***********************************/
 
 /**
- * @returns number of <component> elements
+ * @returns number of &lt;component&gt; elements
  */
 int get_number_of_couples();
 
@@ -369,8 +357,8 @@ int get_number_of_couples();
  * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
  * this range, an error will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @returns ID of referenced <component> element
+ * @param couple_index  index specifying a &lt;couple&gt; element, [0,n)
+ * @returns ID of referenced &lt;component&gt; element
  */
 int get_first_component_id(const int couple_index);
 
@@ -381,8 +369,8 @@ int get_first_component_id(const int couple_index);
  * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
  * this range, an error will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @returns ID of referenced <component> element
+ * @param couple_index  index specifying a &lt;couple&gt; element, [0,n)
+ * @returns ID of referenced &lt;component&gt; element
  */
 int get_second_component_id(const int couple_index);
 
@@ -393,8 +381,8 @@ int get_second_component_id(const int couple_index);
  * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
  * this range, an error will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @returns content of <minimal_period> element
+ * @param couple_index  index specifying a &lt;couple&gt; element, [0,n)
+ * @returns content of &lt;minimal_period&gt; element
  */
 int get_minimal_period(const int couple_index);
 
@@ -405,8 +393,8 @@ int get_minimal_period(const int couple_index);
  * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
  * this range, an error will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @returns value of unit attribute of <minimal_period> element
+ * @param couple_index  index specifying a &lt;couple&gt; element, [0,n)
+ * @returns value of unit attribute of &lt;minimal_period&gt; element
  */
 char* get_minimal_period_unit(const int couple_index);
 
@@ -417,8 +405,8 @@ char* get_minimal_period_unit(const int couple_index);
  * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
  * this range, an error will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @returns number of <transient_couple> elements in <couple>
+ * @param couple_index  index specifying a &lt;couple&gt; element, [0,n)
+ * @returns number of &lt;transient_couple&gt; elements in &lt;couple&gt;
  */
 int get_number_of_transient_couples(const int couple_index);
 
@@ -434,9 +422,9 @@ int get_number_of_transient_couples(const int couple_index);
  * \ref get_number_of_transient_couples. If the value exceeds this range, an
  * error will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @param index specifying a <transient_couple> element, [0,m)
- * @returns ID of referenced <component> element listed as source
+ * @param couple_index           index specifying a &lt;couple&gt; element, [0,n)
+ * @param transient_couple_index index specifying a &lt;transient_couple&gt; element, [0,m)
+ * @returns ID of referenced &lt;component&gt; element listed as source
  */
 int get_source_component_id(const int couple_index,
       const int transient_couple_index);
@@ -453,9 +441,9 @@ int get_source_component_id(const int couple_index,
  * \ref get_number_of_transient_couples. If the value exceeds this range, an
  * error will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @param index specifying a <transient_couple> element, [0,m)
- * @returns ID of referenced <component> element listed as target
+ * @param couple_index           index specifying a &lt;couple&gt; element, [0,n)
+ * @param transient_couple_index index specifying a &lt;transient_couple&gt; element, [0,m)
+ * @returns ID of referenced &lt;component&gt; element listed as target
  */
 int get_target_component_id(const int couple_index,
       const int transient_couple_index);
@@ -472,9 +460,9 @@ int get_target_component_id(const int couple_index,
  * \ref get_number_of_transient_couples. If the value exceeds this range, an
  * error will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @param index specifying a <transient_couple> element, [0,m)
- * @returns ID of referenced <transient> element listed as source
+ * @param couple_index           index specifying a &lt;couple&gt; element, [0,n)
+ * @param transient_couple_index index specifying a &lt;transient_couple&gt; element, [0,m)
+ * @returns ID of referenced &lt;transient&gt; element listed as source
  */
 int get_source_transient_id(const int couple_index,
       const int transient_couple_index);
@@ -491,9 +479,9 @@ int get_source_transient_id(const int couple_index,
  * \ref get_number_of_transient_couples. If the value exceeds this range, an
  * error will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @param index specifying a <transient_couple> element, [0,m)
- * @returns ID of referenced <transient> element listed as target
+ * @param couple_index           index specifying a &lt;couple&gt; element, [0,n)
+ * @param transient_couple_index index specifying a &lt;transient_couple&gt; element, [0,m)
+ * @returns ID of referenced &lt;transient&gt; element listed as target
  */
 int get_target_transient_id(const int couple_index,
       const int transient_couple_index);
@@ -510,9 +498,9 @@ int get_target_transient_id(const int couple_index,
  * \ref get_number_of_transient_couples. If the value exceeds this range, an
  * error will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @param index specifying a <transient_couple> element, [0,m)
- * @returns ID of referenced <grid> element listed as source
+ * @param couple_index           index specifying a &lt;couple&gt; element, [0,n)
+ * @param transient_couple_index index specifying a &lt;transient_couple&gt; element, [0,m)
+ * @returns ID of referenced &lt;grid&gt; element listed as source
  */
 int get_source_grid_id(const int couple_index,
       const int transient_couple_index);
@@ -529,9 +517,9 @@ int get_source_grid_id(const int couple_index,
  * \ref get_number_of_transient_couples. If the value exceeds this range, an
  * error will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @param index specifying a <transient_couple> element, [0,m)
- * @returns ID of referenced <grid> element listed as target
+ * @param couple_index           index specifying a &lt;couple&gt; element, [0,n)
+ * @param transient_couple_index index specifying a &lt;transient_couple&gt; element, [0,m)
+ * @returns ID of referenced &lt;grid&gt; element listed as target
  */
 int get_target_grid_id(const int couple_index,
       const int transient_couple_index);
@@ -548,9 +536,9 @@ int get_target_grid_id(const int couple_index,
  * \ref get_number_of_transient_couples. If the value exceeds this range, an
  * error will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @param index specifying a <transient_couple> element, [0,m)
- * @returns content of <period_multiple> element
+ * @param couple_index           index specifying a &lt;couple&gt; element, [0,n)
+ * @param transient_couple_index index specifying a &lt;transient_couple&gt; element, [0,m)
+ * @returns content of &lt;period_multiple&gt; element
  */
 int get_period_multiple(const int couple_index,
       const int transient_couple_index);
@@ -569,10 +557,10 @@ int get_period_multiple(const int couple_index,
  * \ref get_number_of_transient_couples. If the value exceeds this range, an
  * error will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @param index specifying a <transient_couple> element, [0,m)
- * @returns ID of <component> element referenced by 'interpolation_done_by'
- * attribute in <interpolation_requirements> element
+ * @param couple_index           index specifying a &lt;couple&gt; element, [0,n)
+ * @param transient_couple_index index specifying a &lt;transient_couple&gt; element, [0,m)
+ * @returns ID of &lt;component&gt; element referenced by 'interpolation_done_by'
+ * attribute in &lt;interpolation_requirements&gt; element
  */
 int get_component_id_of_interpolation_done_by(const int couple_index,
       const int transient_couple_index);
@@ -589,10 +577,10 @@ int get_component_id_of_interpolation_done_by(const int couple_index,
  * \ref get_number_of_transient_couples. If the value exceeds this range, an
  * error will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @param index specifying a <transient_couple> element, [0,m)
- * @returns number of <interpolation> elements in
- * <couple><transient_couple><interpolation_requirements>
+ * @param couple_index           index specifying a &lt;couple&gt; element, [0,n)
+ * @param transient_couple_index index specifying a &lt;transient_couple&gt; element, [0,m)
+ * @returns number of &lt;interpolation&gt; elements in
+ * &lt;couple&gt;&lt;transient_couple&gt;&lt;interpolation_requirements&gt;
  */
 int get_number_of_interpolations(const int couple_index,
       const int transient_couple_index);
@@ -614,10 +602,10 @@ int get_number_of_interpolations(const int couple_index,
  * \ref get_number_of_interpolations. If the value exceeds this range, an error
  * will be thrown.
  *
- * @param index specifying a <couple> element, [0,n)
- * @param index specifying a <transient_couple> element, [0,m)
- * @param index specifying a <interpolation> element [0,k]
- * @returns enum value of <interpolation> element (\ref interpolation)
+ * @param couple_index           index specifying a &lt;couple&gt; element, [0,n)
+ * @param transient_couple_index index specifying a &lt;transient_couple&gt; element, [0,m)
+ * @param interpolation_index    index specifying a &lt;interpolation&gt; element [0,k]
+ * @returns enum value of &lt;interpolation&gt; element (\ref interpolation)
  */
 enum interpolation_list get_interpolation(const int couple_index,
       const int transient_couple_index, const int interpolation_index);
