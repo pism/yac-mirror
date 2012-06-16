@@ -55,6 +55,30 @@ int main(void) {
 // expected error: index out of bounds
 // int c_error = get_component_id(FOURTH);
 
+	// expected: exists == 1
+	int exists = component_name_exists_in_xml(FIRST_NAME);
+	if (exists) {
+	   printf("Component with name '%s' exists. \n", FIRST_NAME);
+	}
+
+	// expected: exists == 0
+	exists = component_name_exists_in_xml(NON_EXISTENT);
+	if (!exists) {
+	   printf("Component with name '%s' does not exist. \n", NON_EXISTENT);
+	}
+
+	// expected: exists == 1
+	exists = component_id_exists_in_xml(FIRST_ID);
+   if (exists) {
+      printf("Component with ID '%d' exists. \n", FIRST_ID);
+   }
+
+   // expected: exists == 0
+   exists = component_id_exists_in_xml(THIRTEENTH_ID);
+   if (!exists) {
+      printf("Component with ID '%d' does not exist. \n", THIRTEENTH_ID);
+   }
+
 	int c = get_component_id_by_component_name(FIRST_NAME);
 	printf("ID of component '%s': %d \n", FIRST_NAME, c);
 
@@ -220,6 +244,30 @@ int main(void) {
 // grid* c_error_grid = malloc(sizeof(grid));
 // get_grid_by_id(THIRTEENTH_ID, c_error_grid);
 
+   // expected: exists == 1
+   exists = transient_id_exists_in_xml(FIRST_ID);
+   if (exists) {
+      printf("Transient with ID '%d' exists. \n", FIRST_ID);
+   }
+
+   // expected: exists == 0
+   exists = transient_id_exists_in_xml(THIRTEENTH_ID);
+   if (!exists) {
+      printf("Transient with ID '%d' does not exist. \n", THIRTEENTH_ID);
+   }
+
+   // expected: exists == 1
+   exists = grid_id_exists_in_xml(FIRST_ID);
+   if (exists) {
+      printf("Grid with ID '%d' exists. \n", FIRST_ID);
+   }
+
+   // expected: exists == 0
+   exists = grid_id_exists_in_xml(THIRTEENTH_ID);
+   if (!exists) {
+      printf("Grid with ID '%d' does not exist. \n", THIRTEENTH_ID);
+   }
+
 
    //* couples ****************************************************************/
 
@@ -322,7 +370,8 @@ int main(void) {
 // int error2_no_i = get_number_of_interpolations(FIRST, FOURTH);
 
    for (i = 0; i < no_interpolations; i++) {
-      enum interpolation interpolation = get_interpolation(FIRST, SECOND, i);
+      enum interpolation_list interpolation = get_interpolation(FIRST, SECOND,
+            i);
       char* interpolation_name = interpolation_enum_to_string(interpolation);
       printf("Interpolation: %s \n", interpolation_name);
    }

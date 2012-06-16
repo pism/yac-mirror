@@ -53,7 +53,6 @@ int get_number_of_components();
  * @param component_name   name of component as specified in element &lt;component&gt;&lt;name&gt;
  * @returns 1 if true, 0 if false
  */
-// TODO test
 int component_name_exists_in_xml(const char* component_name);
 
 /**
@@ -62,7 +61,6 @@ int component_name_exists_in_xml(const char* component_name);
  * @param component_id  ID specifying a &lt;component&gt; element
  * @returns 1 if true, 0 if false
  */
-// TODO test
 int component_id_exists_in_xml(const int component_id);
 
 /**
@@ -218,7 +216,6 @@ int get_number_of_transients_by_component_id(const int component_id);
  * @param transient_id  ID specifying a &lt;transient&gt; element
  * @returns 1 if true, 0 if false
  */
-// TODO test
 int transient_id_exists_in_xml(const int transient_id);
 
 /**
@@ -295,7 +292,6 @@ int get_number_of_grids_by_component_id(const int component_id);
  * @param grid_id ID specifying a &lt;grid&gt; element
  * @returns 1 if true, 0 if false
  */
-// TODO test
 int grid_id_exists_in_xml(const int grid_id);
 
 /**
