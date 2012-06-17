@@ -27,6 +27,7 @@
 static const char FIRST_NAME[] = "ICON-ocean";
 static const char EMPTY[] = "";
 static const char NON_EXISTENT[] = "Non-existent";
+static const char TRANSIENT_STANDARD_NAME_EXAMPLE[] = "sea_surface_temperature";
 
 
 
@@ -180,6 +181,15 @@ int main(void) {
 
 // expected error: no such ID
 // int b_error_no_g = get_number_of_grids_by_id(FOURTH_ID);
+
+   int t_id = get_transient_id_by_transient_standard_name(FIRST_ID,
+         TRANSIENT_STANDARD_NAME_EXAMPLE);
+   printf("Transient '%s' has id %d \n", TRANSIENT_STANDARD_NAME_EXAMPLE, t_id);
+
+   // expected id: -1 (= error)
+   int error_t_id = get_transient_id_by_transient_standard_name(FIRST_ID,
+         NON_EXISTENT);
+   printf("Transient '%s' has id %d \n", NON_EXISTENT, error_t_id);
 
    transient* a_transients = malloc(a_no_t * sizeof(transient));
    get_transients(FIRST, a_transients);

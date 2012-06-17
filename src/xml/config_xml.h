@@ -211,6 +211,18 @@ int get_number_of_transients(const int component_index);
 int get_number_of_transients_by_component_id(const int component_id);
 
 /**
+ * Gets ID of transient with given transient standard name in component with
+ * given ID.
+ *
+ * @param component_id              ID specifying a &lt;component&gt; element
+ * @param transient_standard_name   transient standard name
+ * @returns value of id attribute of &lt;transient&gt;
+ * @returns -1 if there is no such &lt;transient&gt; with given standard name
+ */
+int get_transient_id_by_transient_standard_name(const int component_id,
+      const char* transient_standard_name);
+
+/**
  * Checks if &lt;transient&gt; element with given ID exists in coupling xml.
  *
  * @param transient_id  ID specifying a &lt;transient&gt; element

@@ -85,6 +85,9 @@ int get_number_of_couple_elements(const xmlNodePtr coupling_node);
 xmlNodePtr get_child_element_by_id_attribute(const xmlNodePtr parent_node,
       const int id_value);
 
+xmlNodePtr get_child_element_by_attribute(const xmlNodePtr node,
+      const char* attribute_name, const char* attribute_value);
+
 int get_transient_couple_component_id(const int couple_index,
       const int transient_couple_index, const char* attribute_name);
 
@@ -355,6 +358,24 @@ int get_number_of_transients_by_component_id(const int component_id) {
    check_component_id(component_node, component_id, __LINE__);
    xmlNodePtr transients_node = get_node_by_name(component_node, TRANSIENTS);
    return get_element_child_count(transients_node);
+}
+
+int get_transient_id_by_transient_standard_name(const int component_id,
+      const char* transient_standard_name) {
+   check_init(__LINE__);
+   xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
+   xmlNodePtr component_node = get_child_element_by_id_attribute(
+         components_node, component_id);
+   check_component_id(component_node, component_id, __LINE__);
+   xmlNodePtr transients_node = get_node_by_name(component_node, TRANSIENTS);
+   xmlNodePtr transient_node = get_child_element_by_attribute(transients_node,
+         TRANSIENT_STANDARD_NAME, transient_standard_name);
+   if (transient_node == NULL) {
+      return -1;
+   }
+   char* id_value = (char*) xmlGetProp(transient_node, (const xmlChar*) ID);
+   check_numeric_value(id_value, __LINE__);
+   return atoi(id_value);
 }
 
 int transient_id_exists_in_xml(const int transient_id) {
@@ -903,6 +924,25 @@ xmlNodePtr get_child_element_by_id_attribute(const xmlNodePtr node,
    while (child) {
       if (!xmlStrcmp(xmlGetProp(child, (const xmlChar*) ID),
             (const xmlChar*) id)) {
+         found = 1;
+         break;
+      }
+      child = child->next;
+   }
+   if (found) {
+      return child;
+   } else {
+      return NULL;
+   }
+}
+
+xmlNodePtr get_child_element_by_attribute(const xmlNodePtr node,
+      const char* attribute_name, const char* attribute_value) {
+   xmlNodePtr child = node->children;
+   int found = 0;
+   while (child) {
+      if (!xmlStrcmp(xmlGetProp(child, (const xmlChar*) attribute_name),
+            (const xmlChar*) attribute_value)) {
          found = 1;
          break;
       }
