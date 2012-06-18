@@ -22,17 +22,17 @@ int main (void) {
   int nctt = 3;
   int ncts = 3;
 
-  SourceCell    = malloc (sizeof(*SourceCell));
-  TriSourceCell = malloc (sizeof(*TriSourceCell));
+  SourceCell    = malloc ( 1 * sizeof(SourceCell[0]));
+  TriSourceCell = malloc ( 1 * sizeof(TriSourceCell[0]));
 
-  SourceCell->coordinates_x = malloc ( ncs * sizeof(SourceCell->coordinates_x[0]) );
-  SourceCell->coordinates_y = malloc ( ncs * sizeof(SourceCell->coordinates_y[0]) );
+  SourceCell[0].coordinates_x = malloc ( ncs * sizeof(SourceCell[0].coordinates_x[0]) );
+  SourceCell[0].coordinates_y = malloc ( ncs * sizeof(SourceCell[0].coordinates_y[0]) );
+
+  TriSourceCell[0].coordinates_x = malloc ( ncts * sizeof(TriSourceCell[0].coordinates_x[0]) );
+  TriSourceCell[0].coordinates_y = malloc ( ncts * sizeof(TriSourceCell[0].coordinates_y[0]) );
 
   TargetCell.coordinates_x = malloc ( nct * sizeof(TargetCell.coordinates_x[0]) );
   TargetCell.coordinates_y = malloc ( nct * sizeof(TargetCell.coordinates_y[0]) );
-
-  TriSourceCell->coordinates_x = malloc ( ncts * sizeof(TriSourceCell->coordinates_x[0]) );
-  TriSourceCell->coordinates_y = malloc ( ncts * sizeof(TriSourceCell->coordinates_y[0]) );
 
   TriTargetCell.coordinates_x = malloc ( nctt * sizeof(TriTargetCell.coordinates_x[0]) );
   TriTargetCell.coordinates_y = malloc ( nctt * sizeof(TriTargetCell.coordinates_y[0]) );
@@ -270,17 +270,17 @@ int main (void) {
   TargetCell.coordinates_x[3] =  0.0;
   TargetCell.coordinates_y[3] = -0.7;
 
-  free (TriSourceCell->coordinates_x);
-  free (TriSourceCell->coordinates_y);
+  free (TriSourceCell[0].coordinates_x);
+  free (TriSourceCell[0].coordinates_y);
   free (TriSourceCell);
 
-  TriSourceCell = malloc ( 2 * sizeof(*TriSourceCell));
+  TriSourceCell = malloc ( 2 * sizeof(TriSourceCell[0]));
 
   for ( int n = 0; n < 2; n++ ) {
     TriSourceCell[n].num_corners = ncts;
     TriSourceCell[n].edge_type   = tri_type;
-    TriSourceCell[n].coordinates_x = malloc ( ncts * sizeof(TriSourceCell->coordinates_x[0]) );
-    TriSourceCell[n].coordinates_y = malloc ( ncts * sizeof(TriSourceCell->coordinates_y[0]) );
+    TriSourceCell[n].coordinates_x = malloc ( ncts * sizeof(TriSourceCell[0].coordinates_x[0]) );
+    TriSourceCell[n].coordinates_y = malloc ( ncts * sizeof(TriSourceCell[0].coordinates_y[0]) );
   }
 
   /* source cell test data
@@ -355,4 +355,20 @@ int main (void) {
 
   polygon_clipping ( 1, SourceCell, TargetCell );
 
+  free (SourceCell[0].coordinates_x);
+  free (SourceCell[0].coordinates_y);
+  free (SourceCell);
+
+  for ( i = 0; i < 2; i++ ) {
+    free(TriSourceCell[i].coordinates_x);
+    free(TriSourceCell[i].coordinates_y);
+  }
+
+  free (TriSourceCell);
+
+  // free (TargetCell.coordinates_x);
+  // free (TargetCell.coordinates_y);
+
+  free (TriTargetCell.coordinates_x);
+  free (TriTargetCell.coordinates_y);
 }
