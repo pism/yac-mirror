@@ -267,7 +267,7 @@ double girards_area ( struct polygon polygon  ) {
   case (3):
     {
       for ( n = 0; n < N; n++ ) {
-	theta[n] = partial_area ( polygon.vertex[n], polygon.vertex[(n+1)%N], polygon.vertex[(n+2)%N] );
+        theta[n] = partial_area ( polygon.vertex[n], polygon.vertex[(n+1)%N], polygon.vertex[(n+2)%N] );
       }
     }
     break;
