@@ -7,8 +7,6 @@
 
 //#define VERBOSE
 
-static void LLtoXYZ ( double lon, double lat, struct vector_3d * p_out );
-
 int main (void) {
 
   struct polygon Quad;
@@ -59,6 +57,11 @@ int main (void) {
   printf ( "Girard area of quad     over Equator    is %f sqr Km \n", area );
 #endif
 
+  area = polygon_area ( Quad );
+#ifdef VERBOSE
+  printf ( "ICON   area of quad     over Equator    is %f sqr km\n", area );
+#endif
+
   /* Triangle, half of the above Quad */
 
   Tri.vertex[0].lon = Quad.vertex[0].lon;
@@ -79,21 +82,13 @@ int main (void) {
 #endif
 
   area = triangle_area ( Tri );
-
 #ifdef VERBOSE
   printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
 #endif
 
   area = polygon_area ( Tri );
-
 #ifdef VERBOSE
   printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
-#endif
-
-  area = polygon_area ( Quad );
-
-#ifdef VERBOSE
-  printf ( "ICON   area of quad     over Equator    is %f sqr km\n", area );
 #endif
 
   /* set the test data over the Equator
@@ -120,16 +115,20 @@ int main (void) {
   Quad.vertex[3].lat =  0.5;
 
   area = polygon_approx_area ( Quad );
-
 #ifdef VERBOSE
   printf ( "Approx area of quad     over Equator    is %f sqr Km \n", area );
 #endif
 
   area = girards_area ( Quad );
-
 #ifdef VERBOSE
   printf ( "Girard area of quad     over Equator    is %f sqr Km \n", area );
 #endif
+
+  area = polygon_area ( Quad );
+#ifdef VERBOSE
+  printf ( "ICON   area of quad     over Equator    is %f sqr km\n", area );
+#endif
+
 
   /* Half of the above Quad */
 
@@ -141,15 +140,23 @@ int main (void) {
   Tri.vertex[2].lat = Quad.vertex[3].lat;
 
   area = polygon_approx_area ( Tri );
-
 #ifdef VERBOSE
   printf ( "Approx area of triangle over Equator    is %f sqr Km \n", area );
 #endif
 
   area = girards_area ( Tri );
-
 #ifdef VERBOSE
   printf ( "Girard area of triangle over Equator    is %f sqr Km \n", area );
+#endif
+
+  area = triangle_area ( Tri );
+#ifdef VERBOSE
+  printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
+#endif
+
+  area = polygon_area ( Tri );
+#ifdef VERBOSE
+  printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
 #endif
 
   /* set the test data over the North Pole
@@ -176,19 +183,16 @@ int main (void) {
   Quad.vertex[3].lat =  89.5;
 
   area = polygon_approx_area ( Quad );
-
 #ifdef VERBOSE
   printf ( "Approx area of quad     over North Pole is %f sqr Km \n", area );
 #endif
 
   area = girards_area ( Quad );
-
 #ifdef VERBOSE
   printf ( "Girard area of quad     over North Pole is %f sqr Km \n", area );
 #endif
 
   area = polygon_area ( Quad );
-
 #ifdef VERBOSE
   printf ( "ICON   area of quad     over North Pole is %f sqr km\n", area );
 #endif

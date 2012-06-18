@@ -23,14 +23,14 @@ double polygon_approx_area ( struct polygon polygon ) {
 
   /* adopted from Robert.G. Chamberlain and William.H. Duquette */
 
-  int i, N;
+  int n, N;
   double SUM = 0.0;
   double area;
 
   N = polygon.N;
 
-  for ( i = 0; i < N; i++ ) {
-    SUM = SUM + ( polygon.vertex[(i+1)%N].lon - polygon.vertex[(i-1)%N].lon ) * sin(rad*polygon.vertex[i%N].lat);
+  for ( n = 0; n < N; n++ ) {
+    SUM += ( polygon.vertex[(n+2)%N].lon - polygon.vertex[n].lon ) * sin(rad*polygon.vertex[(n+1)%N].lat);
   }
 
   area = -EarthRadius2 * rad * SUM;
@@ -133,11 +133,11 @@ double triangle_area ( struct polygon polygon ) {
 
       here for a unit sphere: */
 
-  area = a1+a2+a3-Pi;
+  area = ( a1+a2+a3-Pi ) * EarthRadius * EarthRadius;
 
   if ( area < 0.0 ) area = 0.0;
 
-  return area * EarthRadius * EarthRadius;
+  return area;
 }
 
 /* ----------------------------------- */
@@ -185,7 +185,7 @@ double polygon_area ( struct polygon polygon ) {
 
   for ( n = 0; n < N; n++ ) {
     s[n] = scalar_product ( u[n], u[n] );
-    area = area + s[n];
+    area += s[n];
   }
 
   /* Test for a degenerated polygon associated with collinear vertices. */
@@ -231,8 +231,10 @@ double polygon_area ( struct polygon polygon ) {
   area = - (double) (N-2) * Pi;
 
   for ( n = 0; n < N; n++ ) {
-    area = area + a[n];
+    area += a[n];
   }
+
+  area *= EarthRadius * EarthRadius;
 
   if ( area < 0.0 ) area = 0.0;
 
@@ -242,7 +244,7 @@ double polygon_area ( struct polygon polygon ) {
   free(a);
   free(ca);
 
-  return area * EarthRadius * EarthRadius;
+  return area;
 }
 
 /* ----------------------------------- */
@@ -275,7 +277,7 @@ double girards_area ( struct polygon polygon  ) {
   default:
 
     for ( n = 0; n < N; n++ ) {
-      theta[n] = partial_area ( polygon.vertex[n], polygon.vertex[(n+1)%N], polygon.vertex[(n-1)%N] );
+      theta[n] = partial_area ( polygon.vertex[(n+1)%N], polygon.vertex[(n+2)%N], polygon.vertex[n] );
     }
   };
 
@@ -284,12 +286,14 @@ double girards_area ( struct polygon polygon  ) {
   area = - (double) (N-2) * Pi;
 
   for ( n = 0; n < N; n++ ) {
-    area = area + theta[n];
+    area += theta[n];
   }
 
   /* Area on Sphere with radius EarthRadius */
 
-  area = area * EarthRadius * EarthRadius;
+  area *= EarthRadius * EarthRadius;
+
+  free ( theta );
 
   return area;
 }
@@ -339,6 +343,8 @@ struct vector_3d cross_product ( struct vector_3d a, struct vector_3d b ) {
   cross.x[2] = a.x[0]*b.x[1] - a.x[1]*b.x[0];
   return cross;
 }
+
+/* ----------------------------------- */
 
 static void LLtoXYZ(double lon, double lat, struct vector_3d * p_out ) {
 

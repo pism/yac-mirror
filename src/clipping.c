@@ -334,10 +334,17 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
 
     }  /* end while */
 
-  area = polygon_area ( polygon[n] );
-
+    area = polygon_approx_area ( polygon[n] );
 #ifdef VERBOSE
-  printf ( "Polygon area is %f sqr Km \n", area );
+    printf ( "Approximated:        polygon area is %f sqr Km \n", area );
+#endif
+    area = girards_area ( polygon[n] );
+#ifdef VERBOSE
+    printf ( "Bevis and Cambareri: polygon area is %f sqr Km \n", area );
+#endif
+    area = polygon_area ( polygon[n] );
+#ifdef VERBOSE
+    printf ( "ICON:                polygon area is %f sqr Km \n", area );
 #endif
   } /* end loop over source cells */
 
@@ -351,12 +358,13 @@ int add_to_polygon ( int trail, int intersect, unsigned const n, struct point po
 
   unsigned m;
 
-  m =  polygon[n].N;
+  m = polygon[n].N;
 
-  if ( m > 0 ) {
+  if ( m > 0 )
     if ( equal_points(point,polygon[n].vertex[m-1]) ) return 0;
+
+  if ( m > 1 )
     if ( equal_points(point,polygon[n].vertex[0]  ) ) return END_OF_POLYGON;
-  }
 
   polygon[n].N++;
   m++;
@@ -433,6 +441,8 @@ void init_polygon ( unsigned const N ) {
     polygon[n].vertex = malloc ( 1 * sizeof(polygon[n].vertex[0]) );
   }
 }
+
+/* ---------------------------------------------------- */
 
 void destroy_polygon ( unsigned const N ) {
   unsigned n;
