@@ -643,7 +643,6 @@ void comm_split_intercomm_mpi(struct communicator comm, int group,
                               struct communicator * new_comm,
                               unsigned * local_group_ranks,
                               unsigned * remote_group_rank) {
-                              struct communicator * new_comm) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
 unsigned get_comm_remote_size_mpi(struct communicator const comm) {
