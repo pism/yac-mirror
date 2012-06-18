@@ -7,6 +7,7 @@
 #include "points.h"
 #include "geometry.h"
 #include "clipping.h"
+#include "area.h"
 
 //#define VERBOSE
 
@@ -17,6 +18,7 @@ static double const tol = 1.0e-12;
 
 static int const SOURCE = 1;
 static int const TARGET = 0;
+static int const END_OF_POLYGON = 1;
 
 static int const edgeVertex = 1;
 
@@ -26,25 +28,30 @@ int equal_points ( struct point point_a,  struct point point_b );
 
 void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell cell_b, unsigned * edge_index_b, unsigned * edge_index_a );
 
-void add_to_polygon ( int trail, int intersect, struct point point );
+void init_polygon ( unsigned const N );
+
+void destroy_polygon ( unsigned const N );
+
+int add_to_polygon ( int trail, int intersect, unsigned const n, struct point point );
 
 /* ------------------------- */
 
 void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell ) {
 
   /** \todo
-   *      - we need another criteria for exiting the while (e.g. if the first polygon point is reached again
+   *      - memory handling of polygon data needs revision
+   *      - loop exit criteria need to be revised
    *      - test more cases
    *      - handle gcxgc return of -1
-   *      - create struct for polygon
-   *      - store data in struct
-   *      - somehow link polygon to source cell
+   *      - somehow link polygon to source cell (perhaps to be done elsewhere)
    **/
 
   struct point point;
-  struct point p, q, previous, start_point;
+  struct point p, q;
 
   struct edge edge_s, edge_t;
+
+  double area;
 
   unsigned source_edge_count;
   unsigned target_edge_count;
@@ -68,14 +75,15 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
 
   int trail;
 
+  int action;
+
+  init_polygon ( N );
+
   nct = target_cell.num_corners;
 
   /* Loop over all source cells */
 
   for ( n = 0; n < N; n++ ) {
-
-    previous.lon = 9999.0;
-    previous.lat = 9999.0;
 
     ncs = source_cell[n].num_corners;
 
@@ -98,7 +106,7 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
           point.lon =  source_cell[n].coordinates_x[source_vertex];
           point.lat =  source_cell[n].coordinates_y[source_vertex];
           trail = SOURCE;
-          add_to_polygon ( trail, intersect, point );
+          action = add_to_polygon ( trail, intersect, n, point );
         }
 #ifdef VERBOSE
         printf ( "source inside target cell\n");
@@ -116,7 +124,7 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
           point.lon =  target_cell.coordinates_x[target_vertex];
           point.lat =  target_cell.coordinates_y[target_vertex];
           trail = TARGET;
-          add_to_polygon ( trail, intersect, point );
+          action = add_to_polygon ( trail, intersect, n, point );
         }
 #ifdef VERBOSE
         printf ( "target inside source cell\n");
@@ -176,19 +184,11 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
 
       intersect = gcxgc ( edge_s, edge_t, &p, &q);
 
-      if ( intersect == p_intersection ) {
-	if ( !equal_points(p,previous) ) {
-	  add_to_polygon ( trail, intersect, p );
-	  previous = p;
-	}
-      }
+      if ( intersect == p_intersection )  action = add_to_polygon ( trail, intersect, n, p );
 
-      if ( intersect == q_intersection ) {
-	if ( !equal_points(q,previous) ) {
-	  add_to_polygon ( trail, intersect, q );
-	  previous = q;
-	}
-      }
+      if ( intersect == q_intersection )  action = add_to_polygon ( trail, intersect, n, q );
+
+      if ( action == END_OF_POLYGON ) break;
 
       if ( intersect == p_intersection || intersect == q_intersection ) {
 
@@ -199,10 +199,9 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
 
         if ( trail == SOURCE ) {
           if ( point_in_cell ( edge_s.points[edgeVertex], target_cell ) ) {
-            if ( !equal_points(edge_s.points[edgeVertex],previous) ) {
-              add_to_polygon ( trail, intersect, edge_s.points[edgeVertex] );
-              previous = edge_s.points[edgeVertex];
- 	    }
+	     action = add_to_polygon ( trail, intersect, n, edge_s.points[edgeVertex] );
+             if ( action == END_OF_POLYGON ) break;
+
             /* stay on trail and take next edge */
             source_edge++;
             source_edge_count++;
@@ -217,10 +216,9 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
             trail = ++trail%2;
 
             if ( point_in_cell ( edge_t.points[edgeVertex], source_cell[n] ) ) {
-	      if ( !equal_points(edge_t.points[edgeVertex],previous) ) {
-                add_to_polygon ( trail, intersect, edge_t.points[edgeVertex] );
-                previous = edge_t.points[edgeVertex];
-	      }
+	      action = add_to_polygon ( trail, intersect, n, edge_t.points[edgeVertex] );
+              if ( action == END_OF_POLYGON ) break;
+
               target_edge++;
               target_edge_count++;
               source_edge++;
@@ -243,10 +241,9 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
 
         if ( trail == TARGET ) {
           if ( point_in_cell ( edge_t.points[edgeVertex], source_cell[n] ) ) {
-	    if ( !equal_points(edge_t.points[edgeVertex],previous) ) {
-               add_to_polygon ( trail, intersect, edge_t.points[edgeVertex] );
-               previous = edge_t.points[edgeVertex];
-	    }
+	    action = add_to_polygon ( trail, intersect, n, edge_t.points[edgeVertex] );
+            if ( action == END_OF_POLYGON ) break;
+
             /* stay on trail and take next edge */
             target_edge++;
             target_edge_count++;
@@ -261,10 +258,9 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
             trail = ++trail%2;
 
             if (  point_in_cell ( edge_s.points[edgeVertex], target_cell ) ) {
-              if ( !equal_points(edge_s.points[edgeVertex],previous) ) {
-                 add_to_polygon ( trail, intersect, edge_s.points[edgeVertex] );
-                 previous =  edge_s.points[edgeVertex];
-	      }
+	      action = add_to_polygon ( trail, intersect, n, edge_s.points[edgeVertex] );
+              if ( action == END_OF_POLYGON ) break;
+
               source_edge++;
               source_edge_count++;
               target_edge++;
@@ -292,10 +288,9 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
 
         if ( trail == SOURCE ) {
           if ( point_in_cell ( edge_s.points[edgeVertex], target_cell ) ) {
-	    if ( !equal_points(edge_s.points[edgeVertex],previous) ) {
-              add_to_polygon ( trail, intersect, edge_s.points[edgeVertex] );
-              previous = edge_s.points[edgeVertex];
-	    }
+	    action = add_to_polygon ( trail, intersect, n, edge_s.points[edgeVertex] );
+            if ( action == END_OF_POLYGON ) break;
+
             /* stay on trail and take next edge */
             source_edge++;
             source_edge_count++;
@@ -315,10 +310,9 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
 
         if ( trail == TARGET ) {
           if ( point_in_cell ( edge_t.points[edgeVertex], source_cell[n] ) ) {
-	    if ( !equal_points(edge_s.points[edgeVertex],previous) ) {
-               add_to_polygon ( trail, intersect, edge_t.points[edgeVertex] );
-               previous = edge_t.points[edgeVertex];
-	    }
+	    action = add_to_polygon ( trail, intersect, n, edge_t.points[edgeVertex] );
+            if ( action == END_OF_POLYGON ) break;
+
             /* stay on trail and take next edge */
             target_edge++;
             target_edge_count++;
@@ -340,13 +334,36 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
 
     }  /* end while */
 
+  area = polygon_area ( polygon[n] );
+
+#ifdef VERBOSE
+  printf ( "Polygon area is %f sqr Km \n", area );
+#endif
   } /* end loop over source cells */
+
+  destroy_polygon ( N );
 
 }
 
 /* ---------------------------------------------------- */
 
-void add_to_polygon ( int trail, int intersect, struct point point ) {
+int add_to_polygon ( int trail, int intersect, unsigned const n, struct point point ) {
+
+  unsigned m;
+
+  m =  polygon[n].N;
+
+  if ( m > 0 ) {
+    if ( equal_points(point,polygon[n].vertex[m-1]) ) return 0;
+    if ( equal_points(point,polygon[n].vertex[0]  ) ) return END_OF_POLYGON;
+  }
+
+  polygon[n].N++;
+  m++;
+
+  if ( m > 1 ) {
+    polygon[n].vertex = realloc ( polygon[n].vertex, m * sizeof(polygon[n].vertex[0]) );
+  }
 
 #ifdef VERBOSE
   if ( trail == SOURCE )
@@ -354,6 +371,9 @@ void add_to_polygon ( int trail, int intersect, struct point point ) {
   else if ( trail == TARGET )
     printf ( "on target trail: add point to polygon %u : %f %f \n", intersect, point.lon, point.lat );
 #endif
+
+  polygon[n].vertex[m-1] = point;
+  return 0;
 }
 
 /* ---------------------------------------------------- */
@@ -401,4 +421,23 @@ void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell cell_b, 
       }
     }
   }
+}
+
+/* ---------------------------------------------------- */
+
+void init_polygon ( unsigned const N ) {
+  unsigned n;
+  polygon = malloc ( N * sizeof(polygon[0]) );
+  for ( n = 0; n < N; n++ ) {
+    polygon[n].N = 0;
+    polygon[n].vertex = malloc ( 1 * sizeof(polygon[n].vertex[0]) );
+  }
+}
+
+void destroy_polygon ( unsigned const N ) {
+  unsigned n;
+  for ( n = 0; n < N; n++ ) {
+    free(polygon[n].vertex);
+  }
+  free(polygon);
 }

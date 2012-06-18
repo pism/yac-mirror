@@ -102,7 +102,6 @@ int main (void) {
 
   polygon_clipping ( 1, SourceCell, TargetCell );
 
-
   /* 2.) Anticlockwise elements */
 
 #ifdef VERBOSE
@@ -315,9 +314,45 @@ int main (void) {
   TriSourceCell[1].coordinates_x[2] =  0.0;
   TriSourceCell[1].coordinates_y[2] = -0.5;
 
-#ifdef VERBOSE
-  printf ("\n Two source cells \n\n");
-#endif
   polygon_clipping ( 2, TriSourceCell, TargetCell );
+
+#ifdef VERBOSE
+  printf ("\n Fully overlapping two source cells with target cell\n\n");
+#endif
+  /* 4. Fully overlapping two source cells with target cell
+
+     target cell test data
+
+            0.0 (lon)
+            0.5 (lat)
+             / \
+            1   0 
+  -0.6     /     \  0.6
+   0.0     \     /  0.0
+            2   3
+             \ /
+             0.0
+            -0.5
+
+  */
+
+  TargetCell.coordinates_x[0] =  0.0;
+  TargetCell.coordinates_y[0] =  0.5;
+  TargetCell.coordinates_x[1] = -0.6;
+  TargetCell.coordinates_y[1] =  0.0;
+  TargetCell.coordinates_x[2] =  0.0;
+  TargetCell.coordinates_y[2] = -0.5;
+  TargetCell.coordinates_x[3] =  0.6;
+  TargetCell.coordinates_y[3] =  0.0;
+
+  polygon_clipping ( 2, TriSourceCell, TargetCell );
+
+#ifdef VERBOSE
+  printf ("\n Identical source and target cell\n\n");
+#endif
+
+  SourceCell[0] = TargetCell;
+
+  polygon_clipping ( 1, SourceCell, TargetCell );
 
 }
