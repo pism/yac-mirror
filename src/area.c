@@ -1,25 +1,36 @@
-#include <math.h>
 #include <stdlib.h>
+#include <stdio.h>
+#include <math.h>
 #include <float.h>
 
 #include "area.h"
+#include "clipping.h"
+#include "grid.h"
 
-double inner_angle ( double plat, double plon, double qlon, double qlat );
+static void LLtoXYZ(double lon, double lat, struct vector_3d * p_out );
 
-double partial_area ( struct polygon vertexc, struct polygon vertexf, struct polygon vertexb );
+static double scalar_product ( struct vector_3d a, struct vector_3d b );
+
+static struct vector_3d cross_product ( struct vector_3d a, struct vector_3d b );
+
+static double inner_angle ( double plat, double plon, double qlon, double qlat );
+
+static double partial_area ( struct point vertexc, struct point vertexf, struct point vertexb );
 
 /* ----------------------------------- */
 
-double polygon_approx_area ( unsigned const N , struct polygon * vertex) {
+double polygon_approx_area ( struct polygon polygon ) {
 
   /* adopted from Robert.G. Chamberlain and William.H. Duquette */
 
-  int i;
+  int i, N;
   double SUM = 0.0;
   double area;
 
+  N = polygon.N;
+
   for ( i = 0; i < N; i++ ) {
-    SUM = SUM + ( vertex[(i+1)%N].lon - vertex[(i-1)%N].lon ) * sin(rad*vertex[i%N].lat);
+    SUM = SUM + ( polygon.vertex[(i+1)%N].lon - polygon.vertex[(i-1)%N].lon ) * sin(rad*polygon.vertex[i%N].lat);
   }
 
   area = -EarthRadius2 * rad * SUM;
@@ -29,19 +40,39 @@ double polygon_approx_area ( unsigned const N , struct polygon * vertex) {
 
 /* ----------------------------------- */
 
-double triangle_area ( struct triangle_3d triangle ) {
+double triangle_area ( struct polygon polygon ) {
 
   /* taken from the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
  
-  int i;
+  int n;
+  int N;
 
   double area;
   double s01, s12, s20;
   double ca1, ca2, ca3;
   double a1, a2, a3;
 
+  struct triangle_3d triangle;
   struct vector_3d u01, u12, u20;
+  struct vector_3d p[3];
+
+  N = polygon.N;
+
+  if ( N != 3 ) {
+    printf ("Only for triangles!\n");
+    return -1;
+  }
+
+  /* Convert into cartesian coordiantes */
+
+  for ( n = 0; n < N; n++ ) {
+    LLtoXYZ ( polygon.vertex[n].lon*rad, polygon.vertex[n].lat*rad, &p[n]);
+  }
+
+  triangle.x0 = p[0];
+  triangle.x1 = p[1];
+  triangle.x2 = p[2];
 
   /* First, compute cross products Uij = Vi x Vj. */
 
@@ -69,10 +100,10 @@ double triangle_area ( struct triangle_3d triangle ) {
   s12 = sqrt(s12);
   s20 = sqrt(s20);
 
-  for ( i = 0; i < 3; i++ ) {
-    u01.x[i] = u01.x[i]/s01;
-    u12.x[i] = u12.x[i]/s12;
-    u20.x[i] = u20.x[i]/s20;
+  for ( n = 0; n < N; n++ ) {
+    u01.x[n] = u01.x[n]/s01;
+    u12.x[n] = u12.x[n]/s12;
+    u20.x[n] = u20.x[n]/s20;
   }
 
   /*  Compute interior angles Ai as the dihedral angles between planes:
@@ -106,17 +137,18 @@ double triangle_area ( struct triangle_3d triangle ) {
 
   if ( area < 0.0 ) area = 0.0;
 
-  return area;
+  return area * EarthRadius * EarthRadius;
 }
 
 /* ----------------------------------- */
 
-double polygon_area ( unsigned const N, struct vector_3d * vertex ) {
+double polygon_area ( struct polygon polygon ) {
 
   /* generalised version based on the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
  
-  int n; // loop index over number of vertices
+  int N; // number of vertices
+  int n; // loop index over number of vertices N
   int i; // loop index over the three dimensions
 
   double area;
@@ -124,17 +156,27 @@ double polygon_area ( unsigned const N, struct vector_3d * vertex ) {
   double * ca;
   double * a;
 
+  struct vector_3d * p;
   struct vector_3d * u;
 
+  N = polygon.N;
+
+  p  = malloc ( N * sizeof(p[0]) );
   u  = malloc ( N * sizeof(u[0]) );
   s  = malloc ( N * sizeof(s[0]) );
   a  = malloc ( N * sizeof(a[0]) );
   ca = malloc ( N * sizeof(ca[0]) );
 
+  /* Convert into cartesian coordiantes */
+
+  for ( n = 0; n < N; n++ ) {
+    LLtoXYZ ( polygon.vertex[n].lon*rad, polygon.vertex[n].lat*rad, &p[n]);
+  }
+
   /* First, compute cross products Uij = Vi x Vj. */
 
   for ( n = 0; n < N; n++ ) {
-    u[n] = cross_product ( vertex[n], vertex[(n+1)%N] );
+    u[n] = cross_product ( p[n], p[(n+1)%N] );
   }
 
   /*  Normalize Uij to unit vectors. */
@@ -194,25 +236,29 @@ double polygon_area ( unsigned const N, struct vector_3d * vertex ) {
 
   if ( area < 0.0 ) area = 0.0;
 
+  free(p);
   free(u);
   free(s);
   free(a);
   free(ca);
 
-  return area;
+  return area * EarthRadius * EarthRadius;
 }
 
 /* ----------------------------------- */
 
-double girards_area ( unsigned const N , struct polygon * vertex ) {
+double girards_area ( struct polygon polygon  ) {
 
   /* Bevis and Cambareri, 1987 */
  
-  int i;
+  int N;
+  int n;
 
   double area;
 
   double * theta;
+
+  N = polygon.N;
 
   theta = malloc ( N * sizeof(theta[0]) );
 
@@ -220,16 +266,16 @@ double girards_area ( unsigned const N , struct polygon * vertex ) {
 
   case (3):
     {
-      for ( i = 0; i < N; i++ ) {
-	theta[i] = partial_area ( vertex[i], vertex[(i+1)%N], vertex[(i+2)%N] );
+      for ( n = 0; n < N; n++ ) {
+	theta[n] = partial_area ( polygon.vertex[n], polygon.vertex[(n+1)%N], polygon.vertex[(n+2)%N] );
       }
     }
     break;
 
   default:
 
-    for ( i = 0; i < N; i++ ) {
-      theta[i] = partial_area ( vertex[i], vertex[(i+1)%N], vertex[(i-1)%N] );
+    for ( n = 0; n < N; n++ ) {
+      theta[n] = partial_area ( polygon.vertex[n], polygon.vertex[(n+1)%N], polygon.vertex[(n-1)%N] );
     }
   };
 
@@ -237,8 +283,8 @@ double girards_area ( unsigned const N , struct polygon * vertex ) {
 
   area = - (double) (N-2) * Pi;
 
-  for ( i = 0; i < N; i++ ) {
-    area = area + theta[i];
+  for ( n = 0; n < N; n++ ) {
+    area = area + theta[n];
   }
 
   /* Area on Sphere with radius EarthRadius */
@@ -250,7 +296,7 @@ double girards_area ( unsigned const N , struct polygon * vertex ) {
 
 /* ----------------------------------- */
 
-double partial_area ( struct polygon vertexc, struct polygon vertexf, struct polygon vertexb ) {
+double partial_area ( struct point vertexc, struct point vertexf, struct point vertexb ) {
 
   double theta;
   double angle_f;
@@ -294,3 +340,10 @@ struct vector_3d cross_product ( struct vector_3d a, struct vector_3d b ) {
   return cross;
 }
 
+static void LLtoXYZ(double lon, double lat, struct vector_3d * p_out ) {
+
+  lat += Pi * 0.5;
+  p_out->x[0] = sin(lat) * cos(lon);
+  p_out->x[1] = sin(lat) * sin(lon);
+  p_out->x[2] = cos(lat);
+}

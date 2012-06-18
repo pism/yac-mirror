@@ -1,6 +1,9 @@
 #ifndef AREA_H
 #define AREA_H
 
+#include "grid.h"
+#include "clipping.h"
+
 /** \example test_area.c
  * A test for different area calculations.
  */
@@ -17,11 +20,6 @@ static double const EarthRadius  = EARTH_RADIUS;
 static double const Pi           = PI_DOUBLE;
 static double const rad          = PI_DOUBLE / 180.0;
 static double const EarthRadius2 = EARTH_RADIUS * EARTH_RADIUS / 2.0 ;
-
-struct polygon {
-  double lon;
-  double lat;
-};
 
 struct vector_3d {
   double x[3];
@@ -85,7 +83,7 @@ struct triangle_3d {
   *
  **/
 
-double polygon_approx_area ( unsigned const N , struct polygon * vertex );
+double polygon_approx_area ( struct polygon polygon );
 
 /** \brief Calculate the area of a triangle on a sphere
   *
@@ -112,9 +110,12 @@ double polygon_approx_area ( unsigned const N , struct polygon * vertex );
   *  Ad with n=3 for triangles simplifies to
   *
   *  S = [ Theta - pi ] * R*R
+  *
+  *  @param[in] polygon polygon for which he area shal be calculated
+  *
   **/
 
-double triangle_area ( struct triangle_3d triangle );
+double triangle_area ( struct polygon polygon );
 
 /** \brief Calculate the area of a polygon on a sphere
   *
@@ -137,9 +138,11 @@ double triangle_area ( struct triangle_3d triangle );
   *
   *  S = [ Theta - (n-2) * pi ] * R*R
   *
+  *  @param[in] polygon polygon for which he area shal be calculated
+  *
   **/
 
-double polygon_area ( unsigned const N,  struct vector_3d * vertex );
+double polygon_area ( struct polygon polygon );
 
 /** \brief Calculate the area of a polygon on a sphere
   *
@@ -163,19 +166,10 @@ double polygon_area ( unsigned const N,  struct vector_3d * vertex );
   *
   *  S = [ Theta - (n-2) * pi ] * R*R
   *
-  **/
-double girards_area ( unsigned const N , struct polygon * vertex );
-
-/** \brief Scalar product in cartesian coordinates
+  *  @param[in] polygon polygon for which he area shal be calculated
   *
   **/
-
-double scalar_product ( struct vector_3d a, struct vector_3d b );
-
-/** \brief Vector or cross product in cartesian coordinates
-  **/
-
-struct vector_3d cross_product ( struct vector_3d a, struct vector_3d b );
+double girards_area ( struct polygon polygon );
 
 #undef EARTH_RADIUS
 #undef PI_DOUBLE
