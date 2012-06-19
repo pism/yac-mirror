@@ -111,7 +111,7 @@ void get_cell_bounding_circle(struct grid_cell cell,
 
    if (buffer_size < cell.num_corners) {
 
-      free(rad_coords_x), free(rad_coords_y);
+      free(rad_coords_x), free(rad_coords_y), free(coordinates_3d);
       buffer_size = cell.num_corners;
       rad_coords_x = malloc(buffer_size * sizeof(*rad_coords_x));
       rad_coords_y = malloc(buffer_size * sizeof(*rad_coords_y));
