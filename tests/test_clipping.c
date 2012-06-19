@@ -316,10 +316,8 @@ int main (void) {
 
   polygon_clipping ( 2, TriSourceCell, TargetCell );
 
-#ifdef VERBOSE
-  printf ("\n Fully overlapping two source cells with target cell\n\n");
-#endif
-  /* 4. Fully overlapping two source cells with target cell
+
+  /* 4. Simple cases: identity, inside, outside
 
      target cell test data
 
@@ -345,16 +343,43 @@ int main (void) {
   TargetCell.coordinates_x[3] =  0.6;
   TargetCell.coordinates_y[3] =  0.0;
 
-  polygon_clipping ( 2, TriSourceCell, TargetCell );
-
 #ifdef VERBOSE
   printf ("\n Identical source and target cell\n\n");
 #endif
+  polygon_clipping ( 2, TriSourceCell, TargetCell );
 
   for ( i = 0; i < 4; i++ ) {
     SourceCell[0].coordinates_x[i] = TargetCell.coordinates_x[i];
     SourceCell[0].coordinates_y[i] = TargetCell.coordinates_y[i];
   }
+
+  polygon_clipping ( 1, SourceCell, TargetCell );
+
+#ifdef VERBOSE
+  printf ("\n Source inside target cell\n\n");
+#endif
+  SourceCell[0].coordinates_x[0] =  0.0;
+  SourceCell[0].coordinates_y[0] =  0.4;
+  SourceCell[0].coordinates_x[1] = -0.5;
+  SourceCell[0].coordinates_y[1] =  0.0;
+  SourceCell[0].coordinates_x[2] =  0.0;
+  SourceCell[0].coordinates_y[2] = -0.4;
+  SourceCell[0].coordinates_x[3] =  0.5;
+  SourceCell[0].coordinates_y[3] =  0.0;
+
+  polygon_clipping ( 1, SourceCell, TargetCell );
+
+#ifdef VERBOSE
+  printf ("\n Target inside source cell\n\n");
+#endif
+  SourceCell[0].coordinates_x[0] =  0.0;
+  SourceCell[0].coordinates_y[0] =  0.6;
+  SourceCell[0].coordinates_x[1] = -0.7;
+  SourceCell[0].coordinates_y[1] =  0.0;
+  SourceCell[0].coordinates_x[2] =  0.0;
+  SourceCell[0].coordinates_y[2] = -0.6;
+  SourceCell[0].coordinates_x[3] =  0.7;
+  SourceCell[0].coordinates_y[3] =  0.0;
 
   polygon_clipping ( 1, SourceCell, TargetCell );
 

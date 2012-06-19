@@ -103,13 +103,17 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
  
       if ( inside ) {
         trail = SOURCE;
+#ifdef VERBOSE
+        printf ( "source inside target cell\n");
+#endif
         for ( source_vertex = 0; source_vertex < ncs; source_vertex++ ) {
           point.lon = source_cell[n].coordinates_x[source_vertex];
           point.lat = source_cell[n].coordinates_y[source_vertex];
           action = add_to_polygon ( trail, intersect, n, point );
         }
+        area = polygon_area ( polygon[n] );
 #ifdef VERBOSE
-        printf ( "source inside target cell\n");
+        printf ( "ICON:                polygon area is %f sqr Km \n", area );
 #endif
         continue;
       }
@@ -121,13 +125,17 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
 
       if ( inside ) {
         trail = TARGET;
+#ifdef VERBOSE
+        printf ( "target inside source cell\n");
+#endif
         for ( target_vertex = 0; target_vertex < ncs; target_vertex++ ) {
           point.lon = target_cell.coordinates_x[target_vertex];
           point.lat = target_cell.coordinates_y[target_vertex];
           action = add_to_polygon ( trail, intersect, n, point );
         }
+        area = polygon_area ( polygon[n] );
 #ifdef VERBOSE
-        printf ( "target inside source cell\n");
+        printf ( "ICON:                polygon area is %f sqr Km \n", area );
 #endif
         continue;
       }
@@ -429,6 +437,9 @@ void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell cell_b, 
       }
     }
   }
+  * edge_index_a = index_a;
+  * edge_index_b = index_b;
+  return;
 }
 
 /* ---------------------------------------------------- */
