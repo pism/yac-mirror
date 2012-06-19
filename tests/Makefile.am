@@ -1,4 +1,4 @@
-noinst_PROGRAMS =							\
+test_PROGRAMS_ =							\
 	test_area.x                                                     \
 	test_bsend.x							\
 	test_bisection.x						\
@@ -34,6 +34,16 @@ noinst_PROGRAMS =							\
 	test_points.x							\
 	test_polecover.x						\
 	test_quicksort.x
+
+if USE_C_NETCDF
+test_PROGRAMS_ += test_read_icon.x
+endif
+
+test_SCRIPTS_ = 							\
+	test_mpi_communicator.sh 					\
+	test_mpi_direct_data_exchange_coll.sh
+
+noinst_PROGRAMS = $(test_PROGRAMS_)
 
 test_area_x_SOURCES = test_area.c
 
@@ -118,11 +128,7 @@ if USE_MPI
 AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
 endif
 
-if USE_C_NETCDF
-noinst_PROGRAMS += test_read_icon.x
-endif
-
-TESTS = $(noinst_PROGRAMS) test_mpi_communicator.sh test_mpi_direct_data_exchange_coll.sh
+TESTS = $(test_PROGRAMS_) $(test_SCRIPTS_)
 
 test_def_elements.$(OBJEXT): utest.$(OBJEXT)
 test_def_elements_x_LDADD = utest.$(OBJEXT) $(LDADD)
