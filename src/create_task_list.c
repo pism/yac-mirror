@@ -1,4 +1,4 @@
-//#define DEBUG
+//#define VERBOSE
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -28,7 +28,7 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
      local process. */
 
   for ( i = 0; i < nbr_transient_couples; i++ ) {
-#ifdef DEBUG
+#ifdef VERBOSE
     printf ("... create_task_list: transient_couple[%i].role = %i\n", i, transient_couple[i].role);
 #endif
     if ( transient_couple[i].role != NONE ) {
@@ -102,7 +102,7 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
       transient_couple[j].final_search_idx = nbr_final_searches-1;
     }
   }
-#ifdef DEBUG
+#ifdef VERBOSE
   for ( i = 0; i < nbr_final_searches; i++ ) {
     printf ( "... create_task_list %i: %i %i %i %i %i \n", i,
              final_search[i].source_comp_id,
@@ -172,7 +172,7 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
       final_search[j].basic_search_idx = nbr_basic_searches - 1;
     }
   }
- #ifdef DEBUG
+ #ifdef VERBOSE
   for ( i = 0; i < nbr_basic_searches; i++ ) {
     printf ( "... create_task_list %i: %i %i %i %i\n", i,
              final_search[i].source_comp_id,
@@ -201,7 +201,7 @@ void get_transient_configuration ( int * nbr_transient_couples ) {
   *nbr_transient_couples = 0;
 
   nbr_couples = get_number_of_couples();
-#ifdef DEBUG
+#ifdef VERBOSE
   printf ("... get_transient_configuration: Number of couples in xml is %i\n", nbr_couples); 
 #endif
   for ( couple = 0; couple < nbr_couples; couple++ ) {
@@ -209,7 +209,7 @@ void get_transient_configuration ( int * nbr_transient_couples ) {
     nbr_previous_transient_couples = *nbr_transient_couples;
 
     *nbr_transient_couples += get_number_of_transient_couples ( couple );
-#ifdef DEBUG
+#ifdef VERBOSE
     printf ("... get_transient_configuration: Number of transfer task from xml is %i\n", *nbr_transient_couples); 
 #endif
     if ( couple == 0 ) {
@@ -251,30 +251,30 @@ int get_role ( int source_comp_id, int target_comp_id,
 
     component = unique_id_to_pointer(component_ids[i]);
   
-#ifdef DEBUG
+#ifdef VERBOSE
     printf ("... get_role: comparing global component %i with %i and %i \n", component->global_comp_id, source_comp_id, target_comp_id ); 
 #endif
     if ( component->global_comp_id == source_comp_id ) {
-#ifdef DEBUG
+#ifdef VERBOSE
       printf ("... get_role: global component %i is SENDER\n", component->global_comp_id ); 
 #endif
       return SENDER;
     }
     else if ( component->global_comp_id == target_comp_id ) {
-#ifdef DEBUG
+#ifdef VERBOSE
       printf ("... get_role: global component %i is RECEIVER\n", component->global_comp_id ); 
 #endif
       return RECEIVER;
     }
     else if ( component->global_comp_id == source_comp_id &&
               component->global_comp_id == target_comp_id ) {
-#ifdef DEBUG
+#ifdef VERBOSE
       printf ("... get_role: global component %i is HYBRID\n", component->global_comp_id ); 
 #endif
       return HYBRID; // coupled to oneself
     }         
     else {
-#ifdef DEBUG
+#ifdef VERBOSE
       printf ("... get_role: global component %i is NONE\n", component->global_comp_id ); 
 #endif
       return NONE;
@@ -308,7 +308,7 @@ void get_transient_domain ( struct transient_couple * transient,
     for ( j = 0; j < nbr_fields; j++ ) {
 
       cpl_field = unique_id_to_pointer(field_ids[j]);
-#ifdef DEBUG
+#ifdef VERBOSE
       printf ("... get_transient_domain: global_field_id %i %i \n", 
               cpl_field->global_field_id, transient->global_field_id );
       printf ("... get_transient_domain: component_id    %i %i \n",
@@ -327,7 +327,7 @@ void get_transient_domain ( struct transient_couple * transient,
       transient->domain_id = pointer_to_unique_id(cpl_field->domain);
     }
   }
-#ifdef DEBUG
+#ifdef VERBOSE
   switch (transient->role) {
   case (SENDER):
     printf ( "... get_transient_domain: transient role is SENDER\n");
