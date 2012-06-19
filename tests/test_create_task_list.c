@@ -4,8 +4,11 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "create_task_list.h"
+
+void init_component_dummy (struct component * component, char const * name);
 
 int main () {
 
@@ -18,7 +21,7 @@ int main () {
   int action;
 
   component = malloc ( 1 * sizeof (*component) );
-  init_component ( component, "test");
+  init_component_dummy ( component, "test");
   component_ids[0] = pointer_to_unique_id(component);
 
   nbr_transient_couples = 2;
@@ -67,3 +70,32 @@ int main () {
   return TEST_EXIT_CODE;
 }
 
+void init_component_dummy (struct component * component, char const * name) {
+
+   unsigned name_length;
+   unsigned int id;
+
+   name_length = strlen(name);
+
+   component->name = malloc ((name_length + 1) * sizeof(component->name[0]));
+
+   // store user and derived data
+
+   strcpy(component->name,name);
+   id = hash(name);
+
+   component->numOfGrids     = 0;
+   component->grids          = NULL;
+   component->global_comp_id = (int) id;
+
+#ifdef DEBUG
+   printf ("global component id is %u \n", component->global_comp_id);
+#endif
+
+#ifdef USE_MPI
+   component->communicator = MPI_COMM_NULL;
+#else
+   component->communicator = 0;
+#endif
+
+}
