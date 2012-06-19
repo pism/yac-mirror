@@ -77,6 +77,8 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
 
   int action;
 
+  /* Initialise polygons for N source-target relations */
+
   init_polygon ( N );
 
   nct = target_cell.num_corners;
@@ -354,6 +356,11 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
 #ifdef VERBOSE
     printf ( "ICON:                polygon area is %f sqr Km \n", area );
 #endif
+
+    /* we need at least three points to calculate an area */
+
+    if ( polygon[n].M < 3 ) zero_polygon ( n );
+
   } /* end loop over source cells */
 
   destroy_polygon ( N );
@@ -366,7 +373,7 @@ int add_to_polygon ( int trail, int intersect, unsigned const n, struct point po
 
   unsigned m;
 
-  m = polygon[n].N;
+  m = polygon[n].M;
 
   if ( m > 0 )
     if ( equal_points(point,polygon[n].vertex[m-1]) ) return 0;
@@ -374,12 +381,11 @@ int add_to_polygon ( int trail, int intersect, unsigned const n, struct point po
   if ( m > 1 )
     if ( equal_points(point,polygon[n].vertex[0]  ) ) return END_OF_POLYGON;
 
-  polygon[n].N++;
+  polygon[n].M++;
   m++;
 
-  if ( m > 1 ) {
+  if ( m > 1 )
     polygon[n].vertex = realloc ( polygon[n].vertex, m * sizeof(polygon[n].vertex[0]) );
-  }
 
 #ifdef VERBOSE
   if ( trail == SOURCE )
@@ -448,9 +454,17 @@ void init_polygon ( unsigned const N ) {
   unsigned n;
   polygon = malloc ( N * sizeof(polygon[0]) );
   for ( n = 0; n < N; n++ ) {
-    polygon[n].N = 0;
+    polygon[n].M = 0;
     polygon[n].vertex = malloc ( 1 * sizeof(polygon[n].vertex[0]) );
   }
+}
+
+/* ---------------------------------------------------- */
+
+void zero_polygon ( unsigned const n ) {
+  polygon[n].M = 0;
+  free(polygon[n].vertex);
+  polygon[n].vertex = NULL;
 }
 
 /* ---------------------------------------------------- */
@@ -461,4 +475,5 @@ void destroy_polygon ( unsigned const N ) {
     free(polygon[n].vertex);
   }
   free(polygon);
+  polygon = NULL;
 }

@@ -25,8 +25,8 @@
  **/
 
 struct polygon {
-  unsigned N;               //!< degree of the polynom
-  struct point * vertex;    //!< vertices in deg lon and deg lat of the polynom
+  unsigned M;               //!< degree of the polynom
+  struct point * vertex;    //!< M vertices in deg lon and deg lat of the polynom
 };
 
 struct polygon * polygon;   //!< this should not be declared this way but rather be handled through the interfaces

@@ -17,8 +17,8 @@ int main (void) {
   Quad.vertex = malloc( 4 * sizeof(Quad.vertex[0]) );
   Tri.vertex  = malloc( 3 * sizeof(Tri.vertex[0])  );
 
-  Quad.N = 4;
-  Tri.N  = 3;
+  Quad.M = 4;
+  Tri.M  = 3;
 
 #ifdef VERBOSE
   puts ("----- calculating area -----\n");

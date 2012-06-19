@@ -23,14 +23,14 @@ double polygon_approx_area ( struct polygon polygon ) {
 
   /* adopted from Robert.G. Chamberlain and William.H. Duquette */
 
-  int n, N;
+  int m, M;
   double SUM = 0.0;
   double area;
 
-  N = polygon.N;
+  M = polygon.M;
 
-  for ( n = 0; n < N; n++ ) {
-    SUM += ( polygon.vertex[(n+2)%N].lon - polygon.vertex[n].lon ) * sin(rad*polygon.vertex[(n+1)%N].lat);
+  for ( m = 0; m < M; m++ ) {
+    SUM += ( polygon.vertex[(m+2)%M].lon - polygon.vertex[m].lon ) * sin(rad*polygon.vertex[(m+1)%M].lat);
   }
 
   area = -EarthRadius2 * rad * SUM;
@@ -45,8 +45,8 @@ double triangle_area ( struct polygon polygon ) {
   /* taken from the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
  
-  int n;
-  int N;
+  int m;
+  int M;
 
   double area;
   double s01, s12, s20;
@@ -57,17 +57,17 @@ double triangle_area ( struct polygon polygon ) {
   struct vector_3d u01, u12, u20;
   struct vector_3d p[3];
 
-  N = polygon.N;
+  M = polygon.M;
 
-  if ( N != 3 ) {
+  if ( M != 3 ) {
     printf ("Only for triangles!\n");
     return -1;
   }
 
   /* Convert into cartesian coordiantes */
 
-  for ( n = 0; n < N; n++ ) {
-    LLtoXYZ ( polygon.vertex[n].lon*rad, polygon.vertex[n].lat*rad, &p[n]);
+  for ( m = 0; m < M; m++ ) {
+    LLtoXYZ ( polygon.vertex[m].lon*rad, polygon.vertex[m].lat*rad, &p[m]);
   }
 
   triangle.x0 = p[0];
@@ -100,10 +100,10 @@ double triangle_area ( struct polygon polygon ) {
   s12 = sqrt(s12);
   s20 = sqrt(s20);
 
-  for ( n = 0; n < N; n++ ) {
-    u01.x[n] = u01.x[n]/s01;
-    u12.x[n] = u12.x[n]/s12;
-    u20.x[n] = u20.x[n]/s20;
+  for ( m = 0; m < M; m++ ) {
+    u01.x[m] = u01.x[m]/s01;
+    u12.x[m] = u12.x[m]/s12;
+    u20.x[m] = u20.x[m]/s20;
   }
 
   /*  Compute interior angles Ai as the dihedral angles between planes:
@@ -147,8 +147,8 @@ double polygon_area ( struct polygon polygon ) {
   /* generalised version based on the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
  
-  int N; // number of vertices
-  int n; // loop index over number of vertices N
+  int M; // number of vertices
+  int m; // loop index over number of vertices M
   int i; // loop index over the three dimensions
 
   double area;
@@ -159,46 +159,46 @@ double polygon_area ( struct polygon polygon ) {
   struct vector_3d * p;
   struct vector_3d * u;
 
-  N = polygon.N;
+  M = polygon.M;
 
-  p  = malloc ( N * sizeof(p[0]) );
-  u  = malloc ( N * sizeof(u[0]) );
-  s  = malloc ( N * sizeof(s[0]) );
-  a  = malloc ( N * sizeof(a[0]) );
-  ca = malloc ( N * sizeof(ca[0]) );
+  p  = malloc ( M * sizeof(p[0]) );
+  u  = malloc ( M * sizeof(u[0]) );
+  s  = malloc ( M * sizeof(s[0]) );
+  a  = malloc ( M * sizeof(a[0]) );
+  ca = malloc ( M * sizeof(ca[0]) );
 
   /* Convert into cartesian coordiantes */
 
-  for ( n = 0; n < N; n++ ) {
-    LLtoXYZ ( polygon.vertex[n].lon*rad, polygon.vertex[n].lat*rad, &p[n]);
+  for ( m = 0; m < M; m++ ) {
+    LLtoXYZ ( polygon.vertex[m].lon*rad, polygon.vertex[m].lat*rad, &p[m]);
   }
 
   /* First, compute cross products Uij = Vi x Vj. */
 
-  for ( n = 0; n < N; n++ ) {
-    u[n] = cross_product ( p[n], p[(n+1)%N] );
+  for ( m = 0; m < M; m++ ) {
+    u[m] = cross_product ( p[m], p[(m+1)%M] );
   }
 
   /*  Normalize Uij to unit vectors. */
 
   area = 0.0;
 
-  for ( n = 0; n < N; n++ ) {
-    s[n] = scalar_product ( u[n], u[n] );
-    area += s[n];
+  for ( m = 0; m < M; m++ ) {
+    s[m] = scalar_product ( u[m], u[m] );
+    area += s[m];
   }
 
   /* Test for a degenerated polygon associated with collinear vertices. */
 
   if ( area == 0.0 ) return area;
 
-  for ( n = 0; n < N; n++ ) {
-    s[n] = sqrt(s[n]);
+  for ( m = 0; m < M; m++ ) {
+    s[m] = sqrt(s[m]);
   }
 
-  for ( n = 0; n < N; n++ ) {
+  for ( m = 0; m < M; m++ ) {
     for ( i = 0; i < 3; i++ ) {
-      u[n].x[i] = u[n].x[i]/s[n];
+      u[m].x[i] = u[m].x[i]/s[m];
     }
   }
 
@@ -217,21 +217,21 @@ double polygon_area ( struct polygon polygon ) {
 
    */
   
-  for ( n = 0; n < N; n++ ) {
-    ca[n] = - scalar_product ( u[n], u[(n+1)%N] );
-    if ( ca[n] < -1.0 ) ca[n] = -1.0;
-    if ( ca[n] >  1.0 ) ca[n] =  1.0;
-    a[n] = acos(ca[n]);
+  for ( m = 0; m < M; m++ ) {
+    ca[m] = - scalar_product ( u[m], u[(m+1)%M] );
+    if ( ca[m] < -1.0 ) ca[m] = -1.0;
+    if ( ca[m] >  1.0 ) ca[m] =  1.0;
+    a[m] = acos(ca[m]);
   }
 
-  /*  Compute areas = a1 + a2 + a3 - (N-2) * pi.
+  /*  Compute areas = a1 + a2 + a3 - (M-2) * pi.
 
       here for a unit sphere: */
 
-  area = - (double) (N-2) * Pi;
+  area = - (double) (M-2) * Pi;
 
-  for ( n = 0; n < N; n++ ) {
-    area += a[n];
+  for ( m = 0; m < M; m++ ) {
+    area += a[m];
   }
 
   area *= EarthRadius * EarthRadius;
@@ -253,40 +253,40 @@ double girards_area ( struct polygon polygon  ) {
 
   /* Bevis and Cambareri, 1987 */
  
-  int N;
-  int n;
+  int M;
+  int m;
 
   double area;
 
   double * theta;
 
-  N = polygon.N;
+  M = polygon.M;
 
-  theta = malloc ( N * sizeof(theta[0]) );
+  theta = malloc ( M * sizeof(theta[0]) );
 
-  switch (N) {
+  switch (M) {
 
   case (3):
     {
-      for ( n = 0; n < N; n++ ) {
-        theta[n] = partial_area ( polygon.vertex[n], polygon.vertex[(n+1)%N], polygon.vertex[(n+2)%N] );
+      for ( m = 0; m < M; m++ ) {
+        theta[m] = partial_area ( polygon.vertex[m], polygon.vertex[(m+1)%M], polygon.vertex[(m+2)%M] );
       }
     }
     break;
 
   default:
 
-    for ( n = 0; n < N; n++ ) {
-      theta[n] = partial_area ( polygon.vertex[(n+1)%N], polygon.vertex[(n+2)%N], polygon.vertex[n] );
+    for ( m = 0; m < M; m++ ) {
+      theta[m] = partial_area ( polygon.vertex[(m+1)%M], polygon.vertex[(m+2)%M], polygon.vertex[m] );
     }
   };
 
   /*  Sum up partial areas */
 
-  area = - (double) (N-2) * Pi;
+  area = - (double) (M-2) * Pi;
 
-  for ( n = 0; n < N; n++ ) {
-    area += theta[n];
+  for ( m = 0; m < M; m++ ) {
+    area += theta[m];
   }
 
   /* Area on Sphere with radius EarthRadius */
