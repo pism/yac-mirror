@@ -1,4 +1,4 @@
-#define DEBUG
+//#define DEBUG
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -74,10 +74,10 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
            (transient_couple[j].target_domain_id == final_search[i].target_domain_id) &&
            (transient_couple[j].interpolation    == final_search[i].interpolation) ) {
 
-	transient_couple[j].final_search_idx = i;
-	final_search[i].nbr_relations++;
+        transient_couple[j].final_search_idx = i;
+        final_search[i].nbr_relations++;
 
-	break;
+        break;
       }
     }
 
@@ -106,10 +106,10 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
   for ( i = 0; i < nbr_final_searches; i++ ) {
     printf ( "... create_task_list %i: %i %i %i %i %i \n", i,
              final_search[i].source_comp_id,
-	     final_search[i].source_domain_id,
-	     final_search[i].target_comp_id,
-	     final_search[i].target_domain_id,
-	     final_search[i].interpolation);
+             final_search[i].source_domain_id,
+             final_search[i].target_comp_id,
+             final_search[i].target_domain_id,
+             final_search[i].interpolation);
   }
   printf ( " ------------ \n");
 #endif
@@ -144,10 +144,10 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
 
         /* store relation to final search */
 
-	final_search[j].basic_search_idx = i;
-	basic_search[i].nbr_relations++;
+        final_search[j].basic_search_idx = i;
+        basic_search[i].nbr_relations++;
 
-	break;
+        break;
       }
     }
 
@@ -176,9 +176,9 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
   for ( i = 0; i < nbr_basic_searches; i++ ) {
     printf ( "... create_task_list %i: %i %i %i %i\n", i,
              final_search[i].source_comp_id,
-	     basic_search[i].source_domain_id,
-	     basic_search[i].target_comp_id,
-	     basic_search[i].target_domain_id );
+             basic_search[i].source_domain_id,
+             basic_search[i].target_comp_id,
+             basic_search[i].target_domain_id );
   }
   printf ( " ============= \n");
 #endif
@@ -310,13 +310,13 @@ void get_transient_domain ( struct transient_couple * transient,
       cpl_field = unique_id_to_pointer(field_ids[j]);
 #ifdef DEBUG
       printf ("... get_transient_domain: global_field_id %i %i \n", 
-	      cpl_field->global_field_id, transient->global_field_id );
+              cpl_field->global_field_id, transient->global_field_id );
       printf ("... get_transient_domain: component_id    %i %i \n",
-	      cpl_field->component_id   , component_ids[i] );
+              cpl_field->component_id   , component_ids[i] );
       printf ("... get_transient_domain:  index %i %i \n", j, nbr_fields );
 #endif
       if ( ( cpl_field->global_field_id == transient->global_field_id) &&
-	   ( cpl_field->component_id    == component_ids[i]          ) ) break;
+           ( cpl_field->component_id    == component_ids[i]          ) ) break;
     }
 
     if ( j == nbr_fields ) {
