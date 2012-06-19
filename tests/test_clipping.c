@@ -351,13 +351,14 @@ int main (void) {
   printf ("\n Identical source and target cell\n\n");
 #endif
 
-  SourceCell[0] = TargetCell;
+  for ( i = 0; i < 4; i++ ) {
+    SourceCell[0].coordinates_x[i] = TargetCell.coordinates_x[i];
+    SourceCell[0].coordinates_y[i] = TargetCell.coordinates_y[i];
+  }
 
   polygon_clipping ( 1, SourceCell, TargetCell );
 
-  free (SourceCell[0].coordinates_x);
-  free (SourceCell[0].coordinates_y);
-  free (SourceCell);
+  /* Free memory allocated in main */
 
   for ( i = 0; i < 2; i++ ) {
     free(TriSourceCell[i].coordinates_x);
@@ -366,8 +367,12 @@ int main (void) {
 
   free (TriSourceCell);
 
-  // free (TargetCell.coordinates_x);
-  // free (TargetCell.coordinates_y);
+  free (SourceCell[0].coordinates_x);
+  free (SourceCell[0].coordinates_y);
+  free (SourceCell);
+
+  free (TargetCell.coordinates_x);
+  free (TargetCell.coordinates_y);
 
   free (TriTargetCell.coordinates_x);
   free (TriTargetCell.coordinates_y);
