@@ -383,6 +383,20 @@ int main (void) {
 
   polygon_clipping ( 1, SourceCell, TargetCell );
 
+#ifdef VERBOSE
+  printf ("\n Degenerated polygon \n\n");
+#endif
+  SourceCell[0].coordinates_x[0] =  0.0;
+  SourceCell[0].coordinates_y[0] =  0.5;
+  SourceCell[0].coordinates_x[1] =  0.6;
+  SourceCell[0].coordinates_y[1] =  0.0;
+  SourceCell[0].coordinates_x[2] =  1.0;
+  SourceCell[0].coordinates_y[2] =  0.0;
+  SourceCell[0].coordinates_x[3] =  0.5;
+  SourceCell[0].coordinates_y[3] =  0.5;
+
+  polygon_clipping ( 1, SourceCell, TargetCell );
+
   /* Free memory allocated in main */
 
   for ( i = 0; i < 2; i++ ) {

@@ -30,6 +30,8 @@ void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell cell_b, 
 
 void init_polygon ( unsigned const N );
 
+void zero_polygon ( unsigned const n );
+
 void destroy_polygon ( unsigned const N );
 
 int add_to_polygon ( int trail, int intersect, unsigned const n, struct point point );
@@ -344,6 +346,13 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
 
     }  /* end while */
 
+    /* three points minimum to define an area */
+
+    if ( polygon[n].M < 3 ) {
+      zero_polygon ( n );
+      continue;
+    }
+
     area = polygon_approx_area ( polygon[n] );
 #ifdef VERBOSE
     printf ( "Approximated:        polygon area is %f sqr Km \n", area );
@@ -356,10 +365,6 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
 #ifdef VERBOSE
     printf ( "ICON:                polygon area is %f sqr Km \n", area );
 #endif
-
-    /* we need at least three points to calculate an area */
-
-    if ( polygon[n].M < 3 ) zero_polygon ( n );
 
   } /* end loop over source cells */
 
@@ -462,6 +467,9 @@ void init_polygon ( unsigned const N ) {
 /* ---------------------------------------------------- */
 
 void zero_polygon ( unsigned const n ) {
+#ifdef VERBOSE
+  printf ( "zero out polygon\n");
+#endif
   polygon[n].M = 0;
   free(polygon[n].vertex);
   polygon[n].vertex = NULL;
