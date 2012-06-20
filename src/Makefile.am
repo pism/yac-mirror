@@ -33,6 +33,8 @@ libyac_a_SOURCES = 							\
 	direct_data_exchange_coll.h					\
 	domain.c							\
 	domain.h							\
+	ensure_array_size.c						\
+	ensure_array_size.h						\
 	event.c								\
 	event.h								\
 	fields.c							\
