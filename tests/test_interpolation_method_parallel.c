@@ -1,0 +1,400 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include <mpi.h>
+
+#include "tests.h"
+
+#include "grid.h"
+#include "grid_reg2d.h"
+#include "communicator.h"
+#include "communicator_mpi.h"
+#include "domain.h"
+#include "global_search.h"
+#include "interpolation_method_fixed.h"
+#include "interpolation_method_avg.h"
+#include "fields.h"
+
+void check_data_request(struct interpolation_method_data_request request,
+                        struct interpolation_method_data_request ref_request);
+
+void target_main(struct communicator global_comm,
+                 struct communicator target_comm);
+
+void source_main(struct communicator global_comm,
+                 struct communicator source_comm);
+
+int main (void) {
+
+   struct communicator global_comm;
+
+   init_mpi_comm(&global_comm);
+
+   if (get_comm_size(global_comm) == 4)
+   {
+
+      int my_global_rank;
+
+      my_global_rank = get_comm_rank(global_comm);
+
+      // split processes into source an target
+
+      unsigned target = my_global_rank < 2;
+
+      struct communicator comm;
+
+      comm_split(global_comm, target, 0, &comm);
+
+      if (target)
+         target_main(global_comm, comm);
+      else
+         source_main(global_comm, comm);
+
+      free_communicator(&comm);
+   }
+
+   free_communicator(&global_comm);
+
+   MPI_Finalize();
+
+   return TEST_EXIT_CODE;
+}
+
+/*
+ * The source domain is distributed among 2 processes, of which on process has
+ * one and the other two subdomains.
+ *
+ * The global source domain is a 5x4 grid:
+ *
+ *    24--44--25--45--26--46--27--47--28--48--29
+ *    |       |       |       |       |       |
+ *    34  15  36  16  38  17  40  18  42  19  43
+ *    |       |       |       |       |       |
+ *    18--33--19--35--20--37--21--39--22--41--23
+ *    |       |       |       |       |       |
+ *    23  10  25  11  27  12  29  13  31  14  32
+ *    |       |       |       |       |       |
+ *    12--22--13--24--14--26--15--28--16--30--17
+ *    |       |       |       |       |       |
+ *    12  05  14  06  16  07  18  08  20  09  21
+ *    |       |       |       |       |       |
+ *    06--11--07--13--08--15--09--17--10--19--11
+ *    |       |       |       |       |       |
+ *    01  00  03  01  05  02  07  03  09  04  10
+ *    |       |       |       |       |       |
+ *    00--01--01--02--02--04--03--06--04--08--05
+ *
+ * Subdomains are distributed as follows (xy => x = domain, y = subdomain)
+ *
+ *    01--01--01--01--01--01--01--01--01--01--01
+ *    |       |       |       |       |       |
+ *    01  01  01  01  01  01  01  01  01  01  01
+ *    |       |       |       |       |       |
+ *    01--01--01--01--01--01--01--01--01--01--10
+ *    |       |       |       |       |       |
+ *    01  01  01  01  01  10  10  10  10  10  10
+ *    |       |       |       |       |       |
+ *    01--01--00--01--01--10--10--10--10--10--10
+ *    |       |       |       |       |       |
+ *    00  00  00  00  00  10  10  10  10  10  10
+ *    |       |       |       |       |       |
+ *    00--00--00--00--00--10--10--10--10--10--10
+ *    |       |       |       |       |       |
+ *    00  00  00  00  10  10  10  10  10  10  10
+ *    |       |       |       |       |       |
+ *    00--00--00--00--10--10--10--10--10--10--10
+ */
+void source_main(struct communicator global_comm,
+                 struct communicator source_comm) {
+
+   int my_rank, i;
+
+   my_rank = get_comm_rank(source_comm);
+
+   unsigned num_subdomains;
+
+   if (my_rank == 0)
+      num_subdomains = 2;
+   else
+      num_subdomains = 1;
+
+   struct grid grid[2];
+   unsigned num_cells_p0[2][2] = {{2,2},{5,2}},
+            num_cells_p1[2] =  {3,3};
+   unsigned cyclic[2] = {0,0};
+   double coordinates_x_p0[2][6] = {{0,1,2}, {0,1,2,3,4,5}},
+          coordinates_x_p1[4] = {2,3,4,5};
+   double coordinates_y_p0[2][3] = {{0,1,2},{2,3,4}};
+   double coordinates_y_p1[4] = {0,1,2,3};
+
+   if (my_rank == 0)
+      for (i = 0; i < 2; ++i)
+         init_reg2d_grid(grid+i, coordinates_x_p0[i], coordinates_y_p0[i],
+                         num_cells_p0[i], cyclic);
+   else
+      init_reg2d_grid(grid+0, coordinates_x_p1, coordinates_y_p1,
+                      num_cells_p1, cyclic);
+
+   struct subdomain subdomain[2];
+
+   int global_corner_ids_p0[2][18] =
+      {{0,1,2,6,7,8,12,13,14},
+       {12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29}};
+   int corner_is_on_rank_p0[2][18] =
+      {{-1,-1,1,-1,-1,-1,0,-1,0},
+       {-1, 0,-1, 1, 1, 1,-1,-1,-1,-1,-1, 1,-1,-1,-1,-1,-1,-1}};
+   int global_cell_ids_p0[2][10] =
+      {{0,1,2,5,6,7},
+       {10,11,12,13,14,15,16,17,18,19}};
+   int cell_is_on_rank_p0[2][10] =
+      {{-1,-1,-1,-1,-1,-1},
+       {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}};
+
+   int global_corner_ids_p1[16] =
+      { 2, 3, 4, 5,  8, 9,10,11, 14,15,16,17, 20,21,22,23};
+   int corner_is_on_rank_p1[16] =
+      {-1,-1,-1,-1,  0,-1,-1,-1,  0,-1,-1,-1,  0, 0, 0,-1};
+   int global_cell_ids_p1[9] =
+      {2,3,4,7,8,9,12,13,14};
+   int cell_is_on_rank_p1[9] =
+      {-1,-1,-1,-1,-1,-1,-1,-1,-1};
+
+   if (my_rank == 0)
+      for (i = 0; i < 2; ++i)
+         init_subdomain_unstruct(subdomain+i, grid+i, source_comm,
+                                 global_corner_ids_p0[i], corner_is_on_rank_p0[i],
+                                 global_cell_ids_p0[i], cell_is_on_rank_p0[i], NULL, NULL);
+   else
+      init_subdomain_unstruct(subdomain+0, grid+0, source_comm,
+                              global_corner_ids_p1, corner_is_on_rank_p1,
+                              global_cell_ids_p1, cell_is_on_rank_p1, NULL, NULL);
+
+   struct domain domain;
+   struct subdomain * subdomains[2] = {subdomain+0, subdomain+1};
+
+   init_domain(&domain, &source_comm, subdomains, num_subdomains, "source_domain");
+   enddef_domain(&domain);
+
+   struct global_search search;
+
+   init_global_search(&search, &domain, "target_domain", &global_comm, 1, 0);
+   enddef_global_search(&search);
+
+   struct points points[2];
+
+   if (my_rank == 0)
+      for (i = 0; i < 2; ++i)
+   init_points(points+i, grid+i, CORNER,
+               coordinates_x_p0[i], coordinates_y_p0[i]);
+   else
+      init_points(points+0, grid+0, CORNER,
+                  coordinates_x_p1, coordinates_y_p1);
+
+   struct coupling_field field;
+   struct points * points_set[2] = {points+0,points+1};
+
+   init_coupling_field(&field, "source field", 0, &domain, points_set, NULL);
+
+   struct interpolation_method * method_fixed, * method_avg;
+   double fixed_value = 1337;
+
+   method_fixed = new_interpolation_method_fixed(fixed_value, &search,
+                                                 &source_comm);
+   method_avg = new_interpolation_method_avg(&search, &field);
+
+   struct interpolation_method * method_stack[] = {method_avg, method_fixed, NULL};
+   struct interpolation_plan_element * plan_stack[] = {NULL, NULL, NULL};
+
+   // for now we search on every source process for all target corners
+   int global_ids[24] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23};
+   double tgt_coordinates_x[24] = {0.5,1.5,2.5,3.5,4.5,5.5, 0.5,1.5,2.5,3.5,4.5,5.5,
+                                   0.5,1.5,2.5,3.5,4.5,5.5, 0.5,1.5,2.5,3.5,4.5,5.5};
+   double tgt_coordinates_y[24] = {0.5,0.5,0.5,0.5,0.5,0.5, 1.5,1.5,1.5,1.5,1.5,1.5,
+                                   2.5,2.5,2.5,2.5,2.5,2.5, 3.5,3.5,3.5,3.5,3.5,3.5};
+   unsigned num_points = sizeof(global_ids) / sizeof(global_ids[0]);
+   unsigned num_interpolated_points[2];
+   struct interpolation_method_data_request data_request;
+
+   // do the interpolation search
+
+   do_search_interpolation_method(method_stack, plan_stack, global_ids,
+                                  tgt_coordinates_x, tgt_coordinates_y, num_points,
+                                  num_interpolated_points);
+   finish_search_interpolation_method(method_stack, &data_request);
+
+   // do the interpolation
+
+   double in_data_raw_p0[3][18] = {{2,12,13,14,23},{0,1,-1,6,7,8,-1,13,-1},
+                                   {12,-1,14,-1,-1,-1, 18,19,20,21,22,-1, 24,25,26,27,28,29}};
+   double in_data_raw_p1[2][16] = {{8,14,20,21,22},{2,3,4,5, -1,9,10,11, -1,15,16,17, -1,-1,-1,23}};
+
+   double * in_data_p0[3] = {in_data_raw_p0[0], in_data_raw_p0[1], in_data_raw_p0[2]};
+   double * in_data_p1[2] = {in_data_raw_p1[0], in_data_raw_p1[1]};
+
+   double ** in_data;
+
+   if (my_rank == 0)
+      in_data = in_data_p0;
+   else
+      in_data = in_data_p1;
+
+   double out_data[num_interpolated_points[0] + num_interpolated_points[1]];
+
+   execute_interpolation_plan_element(plan_stack, in_data, out_data);
+
+   // test results
+
+   struct interpolation_method_data_request ref_data_request[2] =
+      {{5,0,0,(int[]){2,12,13,14,23},NULL,NULL,(int[]){1,0,0,0,1},NULL,NULL},
+       {5,0,0,(int[]){8,14,20,21,22},NULL,NULL,(int[]){0,0,0,0,0},NULL,NULL}};
+
+   check_data_request(data_request, ref_data_request[my_rank]);
+
+   unsigned ref_num_interpolated_points[2][2] = {{11,0},{9,4}};
+
+   for (i = 0; i < 2; ++i)
+      if (ref_num_interpolated_points[my_rank][i] != num_interpolated_points[i])
+         PUT_ERR("wrong number of interpolated points\n");
+
+   unsigned ref_global_ids[2][13] = {{0,1,6,7,12,13,18,19,20,21,22},
+                                     {2,3,4,8,9,10,14,15,16,5,11,17,23}};
+
+   for (i = 0; i < num_interpolated_points[0] + num_interpolated_points[1]; ++i)
+      if (global_ids[i] != ref_global_ids[my_rank][i])
+         PUT_ERR("wrong global id\n");
+
+   double ref_out_data[2][13] = {{3.5,4.5,9.5,10.5,15.5,16.5,21.5,22.5,23.5,24.5,25.5},
+                                 {5.5,6.5,7.5,11.5,12.5,13.5,17.5,18.5,19.5,
+                                  fixed_value, fixed_value, fixed_value, fixed_value}};
+
+   for (i = 0; i < num_interpolated_points[0] + num_interpolated_points[1]; ++i)
+      if (out_data[i] != ref_out_data[my_rank][i])
+         PUT_ERR("wrong result buffer\n");
+
+   // cleanup
+
+   for (i = 0; i < 2; ++i)
+      if (plan_stack[i] != NULL)
+         free_interpolation_plan_element(plan_stack[i]);
+   free_interpolation_method_data_request(&data_request);
+   method_avg->vtable->free_interpolation_method(method_avg);
+   method_fixed->vtable->free_interpolation_method(method_fixed);
+   free_field(&field);
+   free_global_search(&search);
+   free_domain(&domain);
+   for (i = 0; i < num_subdomains; ++i)
+      free_grid(grid+i);
+}
+
+/*
+ * The target domain is distributed among 2 processes with one subdomain each
+ *
+ * The global target domain is a 5x3 grid:
+ *
+ *    18--33--19--34--20--35--21--36--22--37--23
+ *    |       |       |       |       |       |
+ *    23  10  25  11  27  12  29  13  31  14  32
+ *    |       |       |       |       |       |
+ *    12--22--13--24--14--26--15--28--16--30--17
+ *    |       |       |       |       |       |
+ *    12  05  14  06  16  07  18  08  20  09  21
+ *    |       |       |       |       |       |
+ *    06--11--07--13--08--15--09--17--10--19--11
+ *    |       |       |       |       |       |
+ *    01  00  03  01  05  02  07  03  09  04  10
+ *    |       |       |       |       |       |
+ *    00--01--01--02--02--04--03--06--04--08--05
+ *
+ * Subdomains are distributed as follows (xy => x = domain, y = subdomain)
+ *
+ *    00--00--00--00--00--00--00--10--10--10--10
+ *    |       |       |       |       |       |
+ *    00  00  00  00  00  00  00  10  10  10  10
+ *    |       |       |       |       |       |
+ *    00--00--00--00--00--00--00--10--10--10--10
+ *    |       |       |       |       |       |
+ *    00  00  00  00  00  00  00  10  10  10  10
+ *    |       |       |       |       |       |
+ *    00--00--00--00--00--00--00--10--10--10--10
+ *    |       |       |       |       |       |
+ *    00  00  00  00  00  00  00  10  10  10  10
+ *    |       |       |       |       |       |
+ *    00--00--00--00--00--00--00--10--10--10--10
+ */
+void target_main(struct communicator global_comm,
+                 struct communicator target_comm) {
+
+   int my_rank;
+
+   my_rank = get_comm_rank(target_comm);
+
+   struct grid grid;
+   unsigned num_cells[2][2] = {{3,3},{2,3}};
+   unsigned cyclic[2] = {0,0};
+   double coordinates_x[2][4] = {{0.5,1.5,2.5,3.5},{3.5,4.5,5.5}};
+   double coordinates_y[4] = {0.5,1.5,2.5,3.5};
+
+   init_reg2d_grid(&grid, coordinates_x[my_rank], coordinates_y,
+                   num_cells[my_rank], cyclic);
+
+   struct subdomain subdomain;
+
+   int global_corner_ids[2][16] =
+      {{0,1,2,3,6,7,8,9,12,13,14,15,18,19,20,21},
+       {3,4,5,9,10,11,15,16,17,21,22,23}};
+   int corner_is_on_rank[2][16] =
+      {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},
+       {0,-1,-1,0,-1,-1,0,-1,-1,0,-1,-1}};
+   int global_cell_ids[2][9] = {{0,1,2,5,6,7,10,11,12}, {3,4,8,9,13,14}};
+   int cell_is_on_rank[2][9] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1},{-1,-1,-1,-1,-1,-1}};
+
+   init_subdomain_unstruct(&subdomain, &grid, target_comm,
+                           global_corner_ids[my_rank], corner_is_on_rank[my_rank],
+                           global_cell_ids[my_rank], cell_is_on_rank[my_rank], NULL, NULL);
+
+   struct domain domain;
+   struct subdomain * subdomains[1] = {&subdomain};
+
+   init_domain(&domain, &target_comm, subdomains, 1, "target_domain");
+   enddef_domain(&domain);
+
+   struct global_search search;
+
+   init_global_search(&search, &domain, "source_domain", &global_comm, 0, 1);
+   enddef_global_search(&search);
+
+   free_global_search(&search);
+   free_domain(&domain);
+   free_grid(&grid);
+}
+
+void check_data_request_(unsigned num_points, int * global_ids, int * ranks,
+                         unsigned ref_num_points, int * ref_global_ids, int * ref_ranks) {
+
+   if (num_points != ref_num_points)
+      PUT_ERR("wrong number of requested points\n");
+
+   unsigned i;
+
+   for (i = 0; i < ref_num_points; ++i) {
+
+      if (global_ids[i] != ref_global_ids[i])
+         PUT_ERR("wrong global_id requested\n");
+
+      if (ranks[i] != ref_ranks[i])
+         PUT_ERR("point from wrong rank requested\n");
+   }
+}
+
+void check_data_request(struct interpolation_method_data_request request,
+                        struct interpolation_method_data_request ref_request) {
+
+   check_data_request_(request.num_corner_points, request.global_corner_ids,
+                       request.corner_ranks, ref_request.num_corner_points,
+                       ref_request.global_corner_ids, ref_request.corner_ranks);
+   check_data_request_(request.num_cell_points, request.global_cell_ids,
+                       request.cell_ranks, ref_request.num_cell_points,
+                       ref_request.global_cell_ids, ref_request.cell_ranks);
+   check_data_request_(request.num_edge_points, request.global_edge_ids,
+                       request.edge_ranks, ref_request.num_edge_points,
+                       ref_request.global_edge_ids, ref_request.edge_ranks);
+}

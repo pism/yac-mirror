@@ -40,10 +40,12 @@ test_PROGRAMS_ += test_read_icon.x
 endif
 
 test_SCRIPTS_ = 							\
+	test_interpolation_method_parallel.sh				\
 	test_mpi_communicator.sh 					\
 	test_mpi_direct_data_exchange_coll.sh
 
-noinst_PROGRAMS = $(test_PROGRAMS_)
+noinst_PROGRAMS = $(test_PROGRAMS_)					\
+	test_interpolation_method_parallel.x
 
 test_area_x_SOURCES = test_area.c
 
@@ -113,6 +115,8 @@ test_read_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 test_interpolation_plan_x_SOURCES = test_interpolation_plan.c
 
 test_interpolation_method_x_SOURCES = test_interpolation_method.c
+
+test_interpolation_method_parallel_x_SOURCES = test_interpolation_method_parallel.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) -I$(srcdir)/../contrib
 
