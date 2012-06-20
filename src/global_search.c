@@ -556,7 +556,7 @@ void global_search_receive_extents_callback(struct communicator * comm,
          comm_bsend(cell_data_header, 3, COMM_UINT, msg.src_rank,
                     search->tags.global_search_grid_data_header, comm);
       }
-   } else {
+   } else if (search->local_domain_is_source) {
 
       search->same_domain_ranks[search->num_same_domain_processes++] = msg.src_rank;
 
