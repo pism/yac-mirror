@@ -7,6 +7,7 @@
 #include "math.h"
 #include "geometry.h"
 #include "utils.h"
+#include "ensure_array_size.h"
 
 void init_grid_cell(struct grid_cell * cell) {
 
@@ -379,28 +380,6 @@ void generate_cell_grid(struct grid * grid, double * coordinates_x,
       abort_message ( "ERROR: generate_cell_grid: grid declaration is missing.", __FILE__, __LINE__ );
 }
 
-static void check_array_size_dble(double ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
-static void check_array_size_uint(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
 void pack_grid(struct grid const grid, double ** dble_buf,
                unsigned dble_buf_offset, unsigned * dble_buf_data_size,
                unsigned * dble_buf_size, unsigned ** uint_buf,
@@ -445,8 +424,8 @@ void pack_grid_cell(struct grid_cell cell, double ** dble_buf,
    required_dble_buf_size = 2 * cell.num_corners;
    required_uint_buf_size = cell.num_corners + 1;
 
-   check_array_size_dble(dble_buf, dble_buf_size, dble_buf_offset+required_dble_buf_size);
-   check_array_size_uint(uint_buf, uint_buf_size, uint_buf_offset+required_uint_buf_size);
+   ENSURE_ARRAY_SIZE(*dble_buf, *dble_buf_size, dble_buf_offset+required_dble_buf_size);
+   ENSURE_ARRAY_SIZE(*uint_buf, *uint_buf_size, uint_buf_offset+required_uint_buf_size);
 
    memcpy((*dble_buf)+dble_buf_offset, cell.coordinates_x, cell.num_corners * sizeof(double));
    memcpy((*dble_buf)+dble_buf_offset+cell.num_corners, cell.coordinates_y,

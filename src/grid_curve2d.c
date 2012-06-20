@@ -7,6 +7,7 @@
 #include "utils.h"
 #include "dep_list.h"
 #include "geometry.h"
+#include "ensure_array_size.h"
 
 struct curve2d_grid {
    unsigned cell_corners_by_user; // indicates whether cell_corners_* was provided by
@@ -863,28 +864,6 @@ static void copy_grid_curve2d(struct grid const source, struct grid * target) {
    *tgt_curve2d_grid = *src_curve2d_grid;
 }
 
-static void check_array_size_dble(double ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
-static void check_array_size_uint(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
 static void pack_grid_curve2d(struct grid const grid, double ** dble_buf,
                               unsigned dble_buf_offset, unsigned * dble_buf_data_size,
                               unsigned * dble_buf_size, unsigned ** uint_buf,
@@ -905,8 +884,8 @@ static void pack_grid_curve2d(struct grid const grid, double ** dble_buf,
    required_dble_buf_size = size_x_coords + size_y_coords;
    required_uint_buf_size = 5;
 
-   check_array_size_dble(dble_buf, dble_buf_size, dble_buf_offset+required_dble_buf_size);
-   check_array_size_uint(uint_buf, uint_buf_size, uint_buf_offset+required_uint_buf_size);
+   ENSURE_ARRAY_SIZE(*dble_buf, *dble_buf_size, dble_buf_offset+required_dble_buf_size);
+   ENSURE_ARRAY_SIZE(*uint_buf, *uint_buf_size, uint_buf_offset+required_uint_buf_size);
 
    memcpy((*dble_buf)+dble_buf_offset, grid.cell_corners_x, size_x_coords * sizeof(**dble_buf));
    dble_buf_offset += size_x_coords;

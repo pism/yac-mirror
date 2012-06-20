@@ -4,6 +4,7 @@
 #include "search.h"
 #include "grid_reg2d.h"
 #include "utils.h"
+#include "ensure_array_size.h"
 
 static struct {
    struct grid bucket_grid;
@@ -83,27 +84,6 @@ void init_buckets(unsigned search_id, double grid_extent[2][2], unsigned num_cel
 }
 
 // ==============================================================================
-// Helper routine to check to array size and possibly increase it.
-// Implemented also in
-//
-// - bucket_search.c
-// - direct_data_exchange_coll.c
-// - domain.c
-// - find_overlapping_cells.c
-// - global_search.c
-
-static void check_array_size(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
-// ==============================================================================
 // Search for the grid cells on the bucket grid
 //------------------------------------------------------------------
 // Because of the poperties of the bucket grid this search is
@@ -174,9 +154,9 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
          if (!found_x[curr_cell_x_corner] || !found_y[curr_cell_y_corner])
             continue;
 
-         check_array_size(&cell_to_bucket_dependencies,
-                          &cell_to_bucket_dependencies_size,
-                          num_total_dependencies+1);
+         ENSURE_ARRAY_SIZE(cell_to_bucket_dependencies,
+                           cell_to_bucket_dependencies_size,
+                           num_total_dependencies+1);
 
          cell_to_bucket_dependencies[num_total_dependencies++] = 
             (unsigned)position_x[curr_cell_x_corner] +
@@ -324,9 +304,9 @@ void do_cell_search (struct grid const grid_data, unsigned const search_id,
             // check for double src entries
             if (src_cell_mask[curr_src_cells[k]] != i + 1) {
 
-               check_array_size(&initial_tgt_to_src_dependencies,
-                                &curr_size_tgt_to_src_dependencies,
-                                num_total_initial_tgt_to_src_deps+1);
+               ENSURE_ARRAY_SIZE(initial_tgt_to_src_dependencies,
+                                 curr_size_tgt_to_src_dependencies,
+                                 num_total_initial_tgt_to_src_deps+1);
                initial_tgt_to_src_dependencies[num_total_initial_tgt_to_src_deps++] =
                   curr_src_cells[k];
                initial_num_srcs_per_tgt[i]++;
@@ -764,8 +744,8 @@ static int check_point_grid_cells(double x_coordinate, double y_coordinate,
 
       corner_indices = get_cell_corner_indices(*point_grid, point_cell_index);
 
-      check_array_size(matching_cell_corners, matching_cell_corners_array_size,
-                       *num_matching_cell_corners + offset);
+      ENSURE_ARRAY_SIZE(*matching_cell_corners, *matching_cell_corners_array_size,
+                        *num_matching_cell_corners + offset);
 
       for (i = 0; i < *num_matching_cell_corners; ++i)
          (*matching_cell_corners)[offset+i] = corner_indices[i];

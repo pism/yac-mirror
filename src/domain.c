@@ -9,6 +9,7 @@
 #include "halo_data_exchange.h"
 #include "points.h"
 #include "geometry.h"
+#include "ensure_array_size.h"
 
 // transforms the is_on_rank and global_ids array into a dependency list, which
 // contains for each rank the local ids of the halo points on that rank
@@ -397,19 +398,6 @@ void get_global_id_ranges(struct domain * domain, int * ranges,
    }
 }
 
-// routine dynamically increases allocated memory if necessary
-static void check_array_size_int(int ** array, unsigned * curr_array_size,
-                                 unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
 void get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
                              enum location data_location, int * index_range,
                              int ** buffer, unsigned buffer_offset,
@@ -435,8 +423,8 @@ void get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
    
          if (global_ids[i] >= index_range[0] && global_ids[i] <= index_range[1]) {
 
-            check_array_size_int(buffer, buffer_size,
-                                 buffer_offset + num_matching_indices + 1);
+            ENSURE_ARRAY_SIZE(*buffer, *buffer_size,
+                              buffer_offset + num_matching_indices + 1);
 
             (*buffer)[buffer_offset + num_matching_indices++] = global_ids[i];
          }
@@ -683,8 +671,8 @@ void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
    num_cells = (subdomain->cell.global_ids != NULL)?get_num_grid_cells(subgrid):0;
    num_edges = (subdomain->edge.global_ids != NULL)?get_num_grid_edges(&subgrid):0;
 
-   check_array_size_int(int_buf, int_buf_size, int_buf_offset + num_corners + num_cells +
-                        num_edges + 3);
+   ENSURE_ARRAY_SIZE(*int_buf, *int_buf_size, int_buf_offset + num_corners + num_cells +
+                     num_edges + 3);
 
    unsigned i;
 
@@ -726,7 +714,7 @@ void pack_domain(struct domain * domain, int * global_cell_ids,
    dble_buf_offset = 0, int_buf_offset = 0;
    *dble_buf_size = 0, *int_buf_size = 0;
 
-   check_array_size_int(int_buf, int_buf_size, 1);
+   ENSURE_ARRAY_SIZE(*int_buf, *int_buf_size, 1);
    int_buf_offset = 1;
 
    (*int_buf)[0] = 0;

@@ -4,6 +4,7 @@
 #include "geometry.h"
 #include "utils.h"
 #include "grid.h"
+#include "ensure_array_size.h"
 
 /** \file bnd_circle.c
  *  \brief Set of functions to calculate a bounding circle around a certain set of points.
@@ -331,30 +332,6 @@ unsigned point_in_bounding_circle(struct point point,
           get_vector_angle_rad(bnd_circle->base_vector, point_vector);
 }
 
-static void check_array_size_cell(struct grid_cell ** array, unsigned * curr_array_size,
-                                  unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
-static void check_array_size_uint(unsigned ** array, unsigned * curr_array_size,
-                                  unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
 void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
                              struct grid_cell ** matching_cells,
                              unsigned * curr_matching_cells_array_size,
@@ -385,14 +362,14 @@ void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
          if (dist - tol <= extent.inc_angle) {
 
             if (matching_cells != NULL) {
-               check_array_size_cell(matching_cells, curr_matching_cells_array_size,
-                                     *num_matching_cells + offset + 1);
+               ENSURE_ARRAY_SIZE(*matching_cells, *curr_matching_cells_array_size,
+                                 *num_matching_cells + offset + 1);
                (*matching_cells)[offset + *num_matching_cells] = cell;
             }
 
             if (local_ids != NULL) {
-               check_array_size_uint(local_ids, curr_local_ids_array_size,
-                                     *num_matching_cells + offset + 1);
+               ENSURE_ARRAY_SIZE(*local_ids, *curr_local_ids_array_size,
+                                 *num_matching_cells + offset + 1);
                (*local_ids)[offset + *num_matching_cells] = i;
             }
 

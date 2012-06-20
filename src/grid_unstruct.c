@@ -8,6 +8,7 @@
 #include "dep_list.h"
 #include "geometry.h"
 #include "utils.h"
+#include "ensure_array_size.h"
 
 struct unstruct_grid {
    struct dep_list cell_to_vertex;
@@ -318,28 +319,6 @@ static void insertion_sort(unsigned element, unsigned * a, unsigned * curr_lengt
    }
 }
 
-static void check_array_size_dble(double ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
-static void check_array_size_uint(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
 static void generate_cell_neigh_dep_unstruct(struct grid * grid) {
 
    struct unstruct_grid * unstruct_grid;
@@ -391,9 +370,9 @@ static void generate_cell_neigh_dep_unstruct(struct grid * grid) {
 
             if (curr_cells[k] == i) continue;
 
-            check_array_size_uint(&cell_neigh_dependencies,
-                                  &cell_neigh_dependencies_array_size,
-                                  total_num_neighs + num_neigh_per_cell[i] + 1);
+            ENSURE_ARRAY_SIZE(cell_neigh_dependencies,
+                              cell_neigh_dependencies_array_size,
+                              total_num_neighs + num_neigh_per_cell[i] + 1);
 
             insertion_sort(curr_cells[k], cell_neigh_dependencies + total_num_neighs,
                            num_neigh_per_cell+i);
@@ -1077,14 +1056,14 @@ static void pack_grid_unstruct(struct grid const grid, double ** dble_buf,
 
    *dble_buf_data_size = 2 * unstruct_grid->num_vertices;
 
-   check_array_size_dble(dble_buf, dble_buf_size, dble_buf_offset+*dble_buf_data_size);
+   ENSURE_ARRAY_SIZE(*dble_buf, *dble_buf_size, dble_buf_offset+*dble_buf_data_size);
 
    memcpy((*dble_buf)+dble_buf_offset, grid.cell_corners_x,
           unstruct_grid->num_vertices * sizeof(**dble_buf));
    memcpy((*dble_buf)+dble_buf_offset+unstruct_grid->num_vertices, grid.cell_corners_y,
           unstruct_grid->num_vertices * sizeof(**dble_buf));
 
-   check_array_size_uint(uint_buf, uint_buf_size, uint_buf_offset+2);
+   ENSURE_ARRAY_SIZE(*uint_buf, *uint_buf_size, uint_buf_offset+2);
 
    (*uint_buf)[uint_buf_offset+0] = hash("UNSTRUCT");
    (*uint_buf)[uint_buf_offset+1] = unstruct_grid->num_vertices;

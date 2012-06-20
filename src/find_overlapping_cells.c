@@ -1,16 +1,6 @@
 #include "search.h"
 #include <stdlib.h>
-
-static void check_array_size(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
+#include "ensure_array_size.h"
 
 void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_grid,
                              struct const_dep_list initial_src_to_tgt_dep, 
@@ -61,7 +51,7 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
       get_grid_cell (src_grid, src_index, &src_grid_cell);
 
       //check whether the current stack can hold the inital number of tgt cells
-      check_array_size (&stack, &curr_stack_size,
+      ENSURE_ARRAY_SIZE(stack, curr_stack_size,
                         initial_src_to_tgt_dep.num_deps_per_element[src_index]);
       // add inital results to stack
       num_elements_on_stack = 0;
@@ -93,7 +83,7 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
          if (check_overlap_cells(src_grid_cell, tgt_grid_cell)) {
 
             //check whether the current dependency list can hold another dependency
-            check_array_size (&src_tgt_dependencies, &curr_dependency_size,
+            ENSURE_ARRAY_SIZE(src_tgt_dependencies, curr_dependency_size,
                               num_total_deps+1);
 
             // set dependency
@@ -102,8 +92,8 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
             ++(num_tgt_per_src_cell[src_index]);
 
             // check size of stack
-            check_array_size(&stack, &curr_stack_size, num_elements_on_stack + 
-                             tgt_cell_neigh_dep.num_deps_per_element[tgt_index]);
+            ENSURE_ARRAY_SIZE(stack, curr_stack_size, num_elements_on_stack + 
+                              tgt_cell_neigh_dep.num_deps_per_element[tgt_index]);
             // add neighbours to stack
             curr_tgt_neighs = get_dependencies_of_element(tgt_cell_neigh_dep, tgt_index);
             for (i = 0; i < tgt_cell_neigh_dep.num_deps_per_element[tgt_index]; ++i) {

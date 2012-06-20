@@ -1,5 +1,6 @@
 #include "dep_list.h"
 #include "utils.h"
+#include "ensure_array_size.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -247,17 +248,6 @@ void copy_dep_list(struct const_dep_list src, struct dep_list * tgt) {
    }
 }
 
-static void check_array_size_uint(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
 void pack_dep_list(struct dep_list list, unsigned ** buf, unsigned offset,
                    unsigned * data_size, unsigned * buf_size) {
 
@@ -267,7 +257,7 @@ void pack_dep_list(struct dep_list list, unsigned ** buf, unsigned offset,
 
    *data_size = 1 + list.num_elements + total_num_dependencies;
 
-   check_array_size_uint(buf, buf_size, offset + *data_size);
+   ENSURE_ARRAY_SIZE(*buf, *buf_size, offset + *data_size);
 
    (*buf)[offset] = list.num_elements;
    memcpy((*buf)+offset+1, list.num_deps_per_element, list.num_elements * sizeof(**buf));

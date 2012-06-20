@@ -7,6 +7,7 @@
 #include "communicator.h"
 #include "geometry.h"
 #include "utils.h"
+#include "ensure_array_size.h"
 
 /** \file
    \msc
@@ -169,19 +170,6 @@ void global_search_receive_results_callback(struct communicator * comm,
    free(matching_global_cell_ids);
 }
 
-// routine dynamically increases allocated memory if necessary
-static void check_array_size_int(int ** array, unsigned * curr_array_size,
-                                 unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
 static void sort_and_pack(int * array, unsigned * array_size) {
 
    if (array_size == 0)
@@ -334,8 +322,8 @@ void global_search_receive_grid_callback(struct communicator * comm,
                      num_matching_tgt_cells++;
 
                      // get respective global tgt ids -> global_tgt_ids
-                     check_array_size_int(&global_tgt_ids, &global_tgt_ids_array_size,
-                                          num_global_tgt_ids + 1);
+                     ENSURE_ARRAY_SIZE(global_tgt_ids, global_tgt_ids_array_size,
+                                       num_global_tgt_ids + 1);
                      global_tgt_ids[num_global_tgt_ids++] = curr_global_tgt_ids[k];
                   }
                }

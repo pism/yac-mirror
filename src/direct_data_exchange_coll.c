@@ -8,6 +8,7 @@
 #include "communicator.h"
 #include "utils.h"
 #include "dep_list.h"
+#include "ensure_array_size.h"
 
 // local routine:
 // tags used for setting up the data_exchange structure for a direct exchange between
@@ -195,19 +196,6 @@ void remove_ranges_from_same_domain(unsigned domain_name_hash, unsigned num_rank
 }
 
 // local routine:
-static void check_array_size(int ** array, unsigned * curr_array_size,
-                                  unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
-// local routine:
 // determines intersections between of the local ranges with those of the remote domains. 
 void get_intersections(int * local_ranges, unsigned num_local_ranges,
                        unsigned local_rank, unsigned num_ranks, int * all_ranges,
@@ -241,8 +229,8 @@ void get_intersections(int * local_ranges, unsigned num_local_ranges,
 
                   num_intersections_per_rank[i]++;
 
-                  check_array_size(intersections, &intersections_array_size,
-                                   2 * (num_total_intersections + 1));
+                  ENSURE_ARRAY_SIZE(*intersections, intersections_array_size,
+                                    2 * (num_total_intersections + 1));
 
                   (*intersections)[2 * num_total_intersections    ] = intersection[0];
                   (*intersections)[2 * num_total_intersections + 1] = intersection[1];
