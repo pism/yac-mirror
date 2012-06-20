@@ -50,6 +50,8 @@ int main () {
 
   /* Free test for playing around */
 
+  if ( action ) delete_task_list();
+
   nbr_transient_couples = 100;
 
   transient_couple = realloc ( transient_couple, nbr_transient_couples * sizeof(transient_couple[0]) );

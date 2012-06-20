@@ -48,8 +48,9 @@ struct basic_search {
 };
 
 struct transient_couple * transient_couple; //!< list of all transient coupled over all given couples
-struct basic_search * basic_search;         //!< list of cell (or basic) search tasks
-struct final_search * final_search;         //!< list of final search tasks
+
+static struct basic_search * basic_search;  //!< list of cell (or basic) search tasks
+static struct final_search * final_search;  //!< list of final search tasks
 
 int nbr_of_transient_couples;
 int nbr_of_final_searches;
@@ -73,6 +74,12 @@ int nbr_of_basic_searches;
  *
  */
 int create_task_list ( int nbr_transient_couples, int nbr_components, int * component_ids );
+
+/**
+ *  The search lists are destroyed.
+ *
+ */
+void delete_task_list ();
 
 /**
  * Determine the role of a particular search task for a component on

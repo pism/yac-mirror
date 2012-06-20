@@ -187,6 +187,12 @@ int create_task_list ( int nbr_transient_couples, int nbr_components, int * comp
 
   return action;
 }
+/* ---------------------------------------- */
+
+void delete_task_list () {
+  if (basic_search) free (basic_search);
+  if (final_search) free (final_search);
+}
 
 /* ---------------------------------------- */
 
