@@ -12,7 +12,7 @@
 
 <h2>Autors</h2>
 
-Moritz Hanke & Rene Redler
+Moritz Hanke, Rene Redler, Teresa Holfeld
 
 <h2>Copyright</h2>
 
@@ -102,7 +102,6 @@ the <em>cfortran.h</em> or, as an option, via the ISO-C standard.</p>
 
 <dl>
    <dt style="text-decoration: underline;">C User Interface in interface.h</dt>
-   <br />
    <dd>
         yac_cinit<br />
         yac_cdef_subdomain<br />
@@ -120,7 +119,6 @@ the <em>cfortran.h</em> or, as an option, via the ISO-C standard.</p>
 
 <dl>
    <dt style="text-decoration: underline;">Fortran User Interface in finterface.F90</dt>
-   <br />
    <dd>
         yac_finit<br />
         yac_fdef_subdomain<br />
