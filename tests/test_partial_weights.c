@@ -9,12 +9,15 @@
 
 int main (void) {
 
-  static double const tol = 1.0e-64;
+  /* For the test at the pole we cannot get better than 1.0e-10, while
+     for the Equator test with long double we can get closer than 1.0e-64 */
+
+  static double const tol = 1.0e-10;
 
   unsigned n;
-  double area[100];
+  double weight[100];
 
-  long double area_sum;
+  double weight_sum;
 
   struct point point;
   struct grid_cell *SourceCell;
@@ -123,17 +126,95 @@ int main (void) {
   SourceCell[3].coordinates_x[3] =  1.0;
   SourceCell[3].coordinates_y[3] = -0.6; 
 
-  polygon_partial_area ( 4, SourceCell, TargetCell, area );
+  polygon_partial_weights ( 4, SourceCell, TargetCell, weight );
 
-  area_sum = 0.0;
+  weight_sum = 0.0;
   for ( n = 0; n < nSourceCells; n++ ) {
-    area_sum += (long double) area[n];
+    weight_sum += weight[n];
   }
 
-  if ( area_sum - 1.0 > tol || area_sum + 1.0 < tol ) {
-    printf ("area sum is %llf \n", area_sum); 
-   abort_message("Partial areas do not sum up to 1.0!", __FILE__, __LINE__);
+  if ( weight_sum - 1.0 > tol || weight_sum + 1.0 < tol ) {
+    printf ("weight sum is %lf \n", weight_sum); 
+   abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
   }
+
+  /* Next test is over the pole
+
+ 135.0         90.0       45.0 (lon)
+               89.0       88.5 (lat)
+         ------------------
+         |       |        |
+         |   1   |    0   |
+         |       |        |
+         |       |        |  
+-180.0   ------------------  0.0        pole @ -180.0; 90.0
+         |       |        |
+         |       |        |
+         |   2   |    3   |
+         |       |        |
+         |       |        |
+-135.0   ------------------ -45.0
+               -90.0         -0.6
+
+  */
+
+  TargetCell.coordinates_x[0] =    0.0;
+  TargetCell.coordinates_y[0] =   89.5;
+  TargetCell.coordinates_x[1] =   90.0;
+  TargetCell.coordinates_y[1] =   89.5;
+  TargetCell.coordinates_x[2] = -180.0;
+  TargetCell.coordinates_y[2] =   89.5;
+  TargetCell.coordinates_x[3] =  -90.0;
+  TargetCell.coordinates_y[3] =   89.5;
+
+  SourceCell[0].coordinates_x[0] =   45.0;
+  SourceCell[0].coordinates_y[0] =   88.5;
+  SourceCell[0].coordinates_x[1] =   90.0;
+  SourceCell[0].coordinates_y[1] =   89.0;
+  SourceCell[0].coordinates_x[2] = -180.0;
+  SourceCell[0].coordinates_y[2] =   90.0;
+  SourceCell[0].coordinates_x[3] =   90.0;
+  SourceCell[0].coordinates_y[3] =   89.0;
+
+  SourceCell[1].coordinates_x[0] =  SourceCell[0].coordinates_x[1];
+  SourceCell[1].coordinates_y[0] =  SourceCell[0].coordinates_y[1];
+  SourceCell[1].coordinates_x[1] =  135.0;
+  SourceCell[1].coordinates_y[1] =   88.5;
+  SourceCell[1].coordinates_x[2] = -180.0;
+  SourceCell[1].coordinates_y[2] =   89.0;
+  SourceCell[1].coordinates_x[3] =  SourceCell[0].coordinates_x[2];
+  SourceCell[1].coordinates_y[3] =  SourceCell[0].coordinates_y[2];
+
+  SourceCell[2].coordinates_x[0] =  SourceCell[0].coordinates_x[2];
+  SourceCell[2].coordinates_y[0] =  SourceCell[0].coordinates_y[2];
+  SourceCell[2].coordinates_x[1] = -180.0;
+  SourceCell[2].coordinates_y[1] =   89.0;
+  SourceCell[2].coordinates_x[2] = -135.0;
+  SourceCell[2].coordinates_y[2] =   88.5;
+  SourceCell[2].coordinates_x[3] =  -90.0;
+  SourceCell[2].coordinates_y[3] =   89.0; 
+
+  SourceCell[3].coordinates_x[0] =  SourceCell[0].coordinates_x[3];
+  SourceCell[3].coordinates_y[0] =  SourceCell[0].coordinates_y[3];
+  SourceCell[3].coordinates_x[1] =  SourceCell[0].coordinates_x[2];
+  SourceCell[3].coordinates_y[1] =  SourceCell[0].coordinates_y[2];
+  SourceCell[3].coordinates_x[2] =  -90.0;
+  SourceCell[3].coordinates_y[2] =   89.0;
+  SourceCell[3].coordinates_x[3] =  -45.0;
+  SourceCell[3].coordinates_y[3] =   88.5; 
+
+  polygon_partial_weights ( 4, SourceCell, TargetCell, weight );
+
+  weight_sum = 0.0;
+  for ( n = 0; n < nSourceCells; n++ ) {
+    weight_sum += (long double) weight[n];
+  }
+
+  if ( weight_sum - 1.0 > tol || weight_sum + 1.0 < tol ) {
+    printf ("weight sum is %llf \n", weight_sum); 
+   abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
+  }
+
   /* Free memory allocated in main */
 
   for ( n = 0; n < nSourceCells; n++ ) {

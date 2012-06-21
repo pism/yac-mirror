@@ -36,7 +36,7 @@ void polygon_init ( unsigned const N, struct grid_cell * source_cell, struct gri
 
 void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell );
 
-void polygon_partial_area ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell, double * area );
+void polygon_partial_weights ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell, double * partial_weights );
 
 void polygon_destroy ( unsigned const N );
 

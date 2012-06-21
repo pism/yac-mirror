@@ -39,7 +39,7 @@ void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell cell_b, 
 
 /* ------------------------- */
 
-void polygon_partial_area ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell, double * partial_area ) {
+void polygon_partial_weights ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell, double * partial_weights ) {
 
   unsigned n;
 
@@ -72,7 +72,7 @@ void polygon_partial_area ( unsigned N, struct grid_cell * source_cell, struct g
   /* Get the partial areas for the overlapping regions */
 
   for ( n = 0; n < N; n++ ) {
-    partial_area[n] = polygon_area ( polygon[n] ) / target_area;
+    partial_weights[n] = polygon_area ( polygon[n] ) / target_area;
   }
 
   /* Free memory */
