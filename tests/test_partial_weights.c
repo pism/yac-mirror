@@ -135,24 +135,28 @@ int main (void) {
 
   if ( weight_sum - 1.0 > tol || weight_sum + 1.0 < tol ) {
     printf ("weight sum is %lf \n", weight_sum); 
-   abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
+    abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
   }
 
   /* Next test is over the pole
 
+     Target cell located over the pole o with
+     vertices x and source cells 0 to 3 arranged as
+
+
  135.0         90.0       45.0 (lon)
                89.0       88.5 (lat)
          ------------------
-         |       |        |
-         |   1   |    0   |
-         |       |        |
-         |       |        |  
--180.0   ------------------  0.0        pole @ -180.0; 90.0
-         |       |        |
-         |       |        |
-         |   2   |    3   |
-         |       |        |
-         |       |        |
+        |        |        |
+        |    1   |    0   |
+        |    x   |    x   |
+        |        |        |  
+-180.0   --------o---------  0.0        pole @ -180.0; 90.0
+        |        |        |
+        |    x   |    x   |
+        |    2   |    3   |
+        |        |        |
+        |        |        |
 -135.0   ------------------ -45.0
                -90.0         -0.6
 
@@ -173,7 +177,7 @@ int main (void) {
   SourceCell[0].coordinates_y[1] =   89.0;
   SourceCell[0].coordinates_x[2] = -180.0;
   SourceCell[0].coordinates_y[2] =   90.0;
-  SourceCell[0].coordinates_x[3] =   90.0;
+  SourceCell[0].coordinates_x[3] =    0.0;
   SourceCell[0].coordinates_y[3] =   89.0;
 
   SourceCell[1].coordinates_x[0] =  SourceCell[0].coordinates_x[1];
@@ -207,12 +211,12 @@ int main (void) {
 
   weight_sum = 0.0;
   for ( n = 0; n < nSourceCells; n++ ) {
-    weight_sum += (long double) weight[n];
+    weight_sum += weight[n];
   }
 
   if ( weight_sum - 1.0 > tol || weight_sum + 1.0 < tol ) {
     printf ("weight sum is %llf \n", weight_sum); 
-   abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
+    abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
   }
 
   /* Free memory allocated in main */
