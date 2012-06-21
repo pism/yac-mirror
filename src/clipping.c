@@ -193,13 +193,21 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
     source_edge_count = 0;
     target_edge_count = 0;
 
-    /* Start clipping of the source cell polygon with target cell polygon */
+    /* Start clipping of the source cell polygon with target cell polygon 
 
-    while ( source_edge_count <= ncs*nct && target_edge_count <= nct*nct ) {
+       See e.g. Joseph O'Rourke, Computational Geometry in C, 2nd Ed.
+       Sec. 7.6 Intersections of Convex Polygons on page 253.
+
+    */
+
+    while ( ((source_edge_count < ncs  ) || (target_edge_count < nct  )) &&
+             (source_edge_count < 2*ncs) && (target_edge_count < 2*nct) ) {
 
 #ifdef VERBOSE
       printf ( "%i %i: processing source edge %i and target edge %i \n", source_edge_count, target_edge_count, source_edge%ncs, target_edge%nct );
 #endif
+
+      /* with the revised while condition this test is not needed anymore
 
       if ( source_edge_count > 0 && source_edge%ncs == source_edge_start ) { 
         if ( target_edge_count > 0 && target_edge%nct == target_edge_start ) {
@@ -209,6 +217,8 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
           break;
         }
       }
+
+      */
 
       edge_s.points[0].lon = source_cell[n].coordinates_x[source_edge%ncs];
       edge_s.points[0].lat = source_cell[n].coordinates_y[source_edge%ncs];
