@@ -46,7 +46,11 @@ AS_IF([test x"$enable_MPI" = xno],
       enable_MPI=no])
   ])
 AS_IF([test x"$enable_MPI" = xyes],
-  [AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])])
+  [AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])
+   AC_CHECK_PROGS([MPI_LAUNCH],[mpirun mpiexec],[])
+   AS_IF([test x$MPI_LAUNCH = x],[])],
+  [MPI_LAUNCH="`pwd`/util/serialrun"
+   AC_SUBST([MPI_LAUNCH])])
 AM_CONDITIONAL([USE_MPI],
   [test x"$enable_MPI" = xyes])
 
@@ -131,6 +135,10 @@ AS_IF([test $have_xml2_c_bindings = no],
    ASX_VAR_UNSET([XML2_C_LIB])])
 
 # output
+AC_CONFIG_FILES([tests/test_mpi_communicator.sh			\
+	tests/test_mpi_direct_data_exchange_coll.sh		\
+	tests/test_interpolation_method_parallel.sh		\
+	util/serialrun],[chmod a+x "$ac_file"])
 AC_CONFIG_FILES([Makefile src/Makefile contrib/Makefile tests/Makefile perf/Makefile \
                  examples/Makefile])
 AC_OUTPUT
