@@ -35,8 +35,8 @@ int main (void) {
   for ( n = 0; n <  nSourceCells; n++ ) {
     SourceCell[n].num_corners   = ncs;
     SourceCell[n].edge_type     = quad_type;
-    SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell->coordinates_x) );
-    SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell->coordinates_y) );
+    SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+    SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
   }
 
   TargetCell.num_corners   = nct;
