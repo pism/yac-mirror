@@ -22,15 +22,22 @@
   * @param[in] source_cell  list of source cells
   * @param[in] target_cell  target cell
   *
+  *
+  * \remark Valid for convex cells only!
+  *
  **/
 
 struct polygon {
-  unsigned M;               //!< degree of the polynom
-  struct point * vertex;    //!< M vertices in deg lon and deg lat of the polynom
+  unsigned M;                      //!< degree of the polynom
+  struct point * vertex;           //!< M vertices in deg lon and deg lat of the polynom
 };
 
-struct polygon * polygon;   //!< this should not be declared this way but rather be handled through the interfaces
+void polygon_init ( unsigned const N, struct grid_cell * source_cell, struct grid_cell target_cell );
 
 void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell );
 
-#endif // DOMAIN_H
+void polygon_partial_area ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell, double * area );
+
+void polygon_destroy ( unsigned const N );
+
+#endif // CLIPPING_H

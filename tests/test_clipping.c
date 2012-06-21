@@ -100,7 +100,9 @@ int main (void) {
   TargetCell.coordinates_x[2] =  0.0;
   TargetCell.coordinates_y[2] = -0.6;
 
+  polygon_init     ( 1, SourceCell, TargetCell );
   polygon_clipping ( 1, SourceCell, TargetCell );
+  polygon_destroy  ( 1 );
 
   /* 2.) Anticlockwise elements */
 
@@ -153,7 +155,9 @@ int main (void) {
   TargetCell.coordinates_x[3] =  0.0;
   TargetCell.coordinates_y[3] = -0.6;
 
+  polygon_init     ( 1, SourceCell, TargetCell );
   polygon_clipping ( 1, SourceCell, TargetCell );
+  polygon_destroy  ( 1 );
 
   /* 2.b) same target cell but with rotated indexing */
 
@@ -170,7 +174,9 @@ int main (void) {
   TargetCell.coordinates_x[1] =  0.0;
   TargetCell.coordinates_y[1] = -0.6;
 
+  polygon_init     ( 1, SourceCell, TargetCell );
   polygon_clipping ( 1, SourceCell, TargetCell );
+  polygon_destroy  ( 1 );
 
 #ifdef VERBOSE
   printf ("\n Anticlockwise elements 2.c)\n\n");
@@ -193,7 +199,9 @@ int main (void) {
   TriTargetCell.coordinates_x[2] = -0.6;
   TriTargetCell.coordinates_y[2] =  0.0;
 
+  polygon_init     ( 1, SourceCell, TriTargetCell );
   polygon_clipping ( 1, SourceCell, TriTargetCell );
+  polygon_destroy  ( 1 );
 
 #ifdef VERBOSE
   printf ("\n Anticlockwise elements 2.d)\n\n");
@@ -216,7 +224,9 @@ int main (void) {
   TriTargetCell.coordinates_x[2] =  0.0;
   TriTargetCell.coordinates_y[2] =  0.1;
 
+  polygon_init     ( 1, SourceCell, TriTargetCell );
   polygon_clipping ( 1, SourceCell, TriTargetCell );
+  polygon_destroy  ( 1 );
 
 #ifdef VERBOSE
   printf ("\n Anticlockwise elements 2.e)\n\n");
@@ -239,7 +249,9 @@ int main (void) {
   TriSourceCell[0].coordinates_x[2] = -0.5;
   TriSourceCell[0].coordinates_y[2] =  0.1;
 
+  polygon_init     ( 1, TriSourceCell, TriTargetCell );
   polygon_clipping ( 1, TriSourceCell, TriTargetCell );
+  polygon_destroy  ( 1 );
 
 #ifdef VERBOSE
   printf ("\n Two source cells overlapping one target cell\n\n");
@@ -314,8 +326,9 @@ int main (void) {
   TriSourceCell[1].coordinates_x[2] =  0.0;
   TriSourceCell[1].coordinates_y[2] = -0.5;
 
+  polygon_init     ( 2, TriSourceCell, TargetCell );
   polygon_clipping ( 2, TriSourceCell, TargetCell );
-
+  polygon_destroy  ( 2 );
 
   /* 4. Simple cases: identity, inside, outside
 
@@ -346,14 +359,18 @@ int main (void) {
 #ifdef VERBOSE
   printf ("\n Identical source and target cell\n\n");
 #endif
+  polygon_init     ( 2, TriSourceCell, TargetCell );
   polygon_clipping ( 2, TriSourceCell, TargetCell );
+  polygon_destroy  ( 2 );
 
   for ( i = 0; i < 4; i++ ) {
     SourceCell[0].coordinates_x[i] = TargetCell.coordinates_x[i];
     SourceCell[0].coordinates_y[i] = TargetCell.coordinates_y[i];
   }
 
+  polygon_init     ( 1, SourceCell, TargetCell );
   polygon_clipping ( 1, SourceCell, TargetCell );
+  polygon_destroy  ( 1 );
 
 #ifdef VERBOSE
   printf ("\n Source inside target cell\n\n");
@@ -367,7 +384,9 @@ int main (void) {
   SourceCell[0].coordinates_x[3] =  0.5;
   SourceCell[0].coordinates_y[3] =  0.0;
 
+  polygon_init     ( 1, SourceCell, TargetCell );
   polygon_clipping ( 1, SourceCell, TargetCell );
+  polygon_destroy  ( 1 );
 
 #ifdef VERBOSE
   printf ("\n Target inside source cell\n\n");
@@ -381,7 +400,9 @@ int main (void) {
   SourceCell[0].coordinates_x[3] =  0.7;
   SourceCell[0].coordinates_y[3] =  0.0;
 
+  polygon_init     ( 1, SourceCell, TargetCell );
   polygon_clipping ( 1, SourceCell, TargetCell );
+  polygon_destroy  ( 1 );
 
 #ifdef VERBOSE
   printf ("\n Degenerated polygon \n\n");
@@ -395,7 +416,9 @@ int main (void) {
   SourceCell[0].coordinates_x[3] =  0.5;
   SourceCell[0].coordinates_y[3] =  0.5;
 
+  polygon_init     ( 1, SourceCell, TargetCell );
   polygon_clipping ( 1, SourceCell, TargetCell );
+  polygon_destroy  ( 1 );
 
   /* Free memory allocated in main */
 
