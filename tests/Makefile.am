@@ -145,3 +145,5 @@ test_def_points_x_LDADD = utest.$(OBJEXT) $(LDADD)
 
 test_init_final.$(OBJEXT): utest.$(OBJEXT)
 test_init_final_x_LDADD = utest.$(OBJEXT) $(LDADD)
+
+AUTOMAKE_OPTIONS = color-tests
