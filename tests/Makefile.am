@@ -24,6 +24,7 @@ noinst_PROGRAMS =							\
 	test_grid.x							\
 	test_init_final.x						\
 	test_interpolation.x						\
+	test_interpolation_method.x					\
 	test_interpolation_plan.x					\
 	test_mask.x							\
 	test_check_overlap.x						\
@@ -100,6 +101,8 @@ test_read_icon_x_SOURCES = test_read_icon.c
 test_read_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
 test_interpolation_plan_x_SOURCES = test_interpolation_plan.c
+
+test_interpolation_method_x_SOURCES = test_interpolation_method.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) -I$(srcdir)/../contrib
 
