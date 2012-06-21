@@ -26,6 +26,7 @@ noinst_PROGRAMS =							\
 	test_interpolation.x						\
 	test_mask.x							\
 	test_check_overlap.x						\
+	test_partial_area.x						\
 	test_point_in_cell.x						\
 	test_point_search.x						\
 	test_points.x							\
@@ -35,6 +36,8 @@ noinst_PROGRAMS =							\
 test_area_x_SOURCES = test_area.c
 
 test_clipping_x_SOURCES = test_clipping.c
+
+test_partial_area_x_SOURCES = test_partial_area.c
 
 test_bsend_x_SOURCES = test_bsend.c
 
