@@ -8,7 +8,7 @@
 #include "interface.h"
 #include "create_task_list.h"
 
-void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids );
+void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids, int * global_comp_ids  );
 
 /* ------------------------------------------------- */
 
@@ -17,9 +17,11 @@ int main () {
   int i;
   int ierror = 0;
 
-  int nbr_comps = 1;
+  int nbr_comps;
+  int nbr_active_comps;
   int nbr_fields = 1;
 
+  int * global_comp_ids;
   int * comp_ids;
   int * field_ids;
 
@@ -31,49 +33,76 @@ int main () {
 
   yac_cinit ();
 
-  /* The usual component definition. In yac_cdef_comp we need to
-     assign global component IDs which we get from the XML layer. */
+  /* The usual component definition, here for two sequential components on the same process */
 
-  comp_ids  = malloc ( nbr_comps * sizeof (comp_ids[0] ) );
+  nbr_active_comps = 0;
+  nbr_comps = get_number_of_components();
+
+  comp_ids        = malloc ( nbr_comps * sizeof (comp_ids[0] ) );
+  global_comp_ids = malloc ( nbr_comps * sizeof (global_comp_ids[0] ) );
 
   printf (". main: calling yac_cdef_comp\n");
 
   for ( i = 0; i < nbr_comps; i++ ) {
     if ( i == 0 ) {
-      yac_cdef_comp_dummy ( "ICON-ocean", &comp_ids[i] );
-      printf (". main: defined one component with comp_id %i\n", comp_ids[i] );
+      yac_cdef_comp_dummy ( "ICON-ocean", &comp_ids[i], &global_comp_ids[i] );
+      printf ( ". main: defined one component with local comp ID %i and global comp ID %i \n",
+               comp_ids[i], global_comp_ids[i] );
+      nbr_active_comps++;
     }
     if ( i == 1 ) {
-      yac_cdef_comp_dummy ( "ICON-atmosphere", &comp_ids[i] );
-      printf (". main: defined one component with comp_id %i\n", comp_ids[i] );
+      yac_cdef_comp_dummy ( "ICON-atmosphere", &comp_ids[i], &global_comp_ids[i] );
+      printf ( ". main: defined one component with local comp ID %i and global comp ID %i \n",
+               comp_ids[i], global_comp_ids[i] );
+      nbr_active_comps++;
     }
   }
 
-  /* Within the search we work on the data that we extracted from
-     the XML file. */
+  /* Field definition for the first component */
 
-  field_ids  = malloc ( nbr_fields * sizeof (field_ids[0] ) );
+  int compA = 0;
+
+  nbr_fields = get_number_of_transients_by_component_id(global_comp_ids[compA]);
+  printf (". main: number of fields in component %i is %i\n", global_comp_ids[compA], nbr_fields);
+  
+  field_ids = malloc ( nbr_fields * sizeof(*field_ids) );
 
   for ( i = 0; i < nbr_fields; i++ ) {
-    cpl_field = malloc ( 1 * sizeof (*cpl_field) );
+    cpl_field = malloc ( 1 * sizeof(*cpl_field) );
     field_ids[i] = pointer_to_unique_id(cpl_field);
-
-    cpl_field->global_field_id = i;
-    cpl_field->component_id    = 0;
+    cpl_field[i].global_field_id = get_transient_id_by_transient_standard_name ( global_comp_ids[compA], "sea_surface_temperature" );
+    cpl_field[i].component_id    = global_comp_ids[compA];
   }
+
+  /* Field definition for the second component */
+
+  int compB = 1;
+  int i0 = nbr_fields;
+
+  nbr_fields += get_number_of_transients_by_component_id(global_comp_ids[compB]);
+  printf (". main: number of fields in component %i is %i\n", global_comp_ids[compB], nbr_fields-i0);
+
+  field_ids = realloc ( field_ids, nbr_fields * sizeof(*field_ids) );
+
+  for ( i = i0; i < nbr_fields; i++ ) {
+    cpl_field = malloc ( 1 * sizeof(*cpl_field) );
+    field_ids[i] = pointer_to_unique_id(cpl_field);
+    cpl_field[i].global_field_id = get_transient_id_by_transient_standard_name ( global_comp_ids[compB], "sea_surface_temperature" );
+    cpl_field[i].component_id    = global_comp_ids[compB];
+  }
+
+  /* Search. */
 
   printf (". main: calling yac_csearch\n");
 
-  yac_csearch ( nbr_comps, comp_ids, nbr_fields, field_ids, &ierror );
+  yac_csearch ( nbr_comps, global_comp_ids, nbr_fields, field_ids, &ierror );
 
   return TEST_EXIT_CODE;
 }
 
 /* ---------------------------------------------------------- */
 
-void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids ) {
-
-  int global_comp_id;
+void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids, int * global_comp_id ) {
 
   struct component * component;
 
@@ -91,7 +120,12 @@ void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids ) {
 
   /* Assign global IDs received from XML layer to internal data struct. */
 
-  global_comp_id = get_first_component_id ( 0 );
-  component->global_comp_id = global_comp_id;
+  *global_comp_id = get_component_id_by_component_name ( comp_name );
+  printf (".. yac_cdef_comp_dummy: global component ID %i \n", *global_comp_id );
+  if ( *global_comp_id < 0 ) {
+    printf (".. yac_cdef_comp_dummy: no such component %s in xml file \n", comp_name);
+    exit (EXIT_FAILURE);
+  }
 
+  component->global_comp_id = *global_comp_id;
 }
