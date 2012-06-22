@@ -33,7 +33,7 @@ void init_interpolation_plan_element_fixed(struct interpolation_plan_element * p
  * generates an interpolation plan element that assigns a weighted sum
  * to each point
  *
- * @param[in,out] plan interpolation plan element
+ * @param[in,out] plan                    interpolation plan element
  * @param[in]     num_interpolated_points number of points to be interpolated
  * @param[in]     src_indices             specifies the source points that are
  *                                        to be used for the interpolation of each
@@ -52,7 +52,7 @@ void init_interpolation_plan_element_fixed(struct interpolation_plan_element * p
  */
 void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element * plan,
                                                unsigned num_interpolated_points,
-                                               unsigned * src_indices, //!< two entries per dependency ([block idx][point idx])
+                                               unsigned * src_indices,
                                                unsigned * num_src_per_tgt, double * weights,
                                                unsigned num_remote_points);
 
