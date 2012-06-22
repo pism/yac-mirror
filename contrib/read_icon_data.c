@@ -72,8 +72,11 @@ void read_icon_dimensions ( int fileId, char * fieldName,
      if (status != NC_NOERR) handle_error(status);
   }
 
-  status = nc_inq_dimid ( fileId, "cell", &cellId );
-  if (status != NC_NOERR) handle_error(status);
+  status = nc_inq_dimid ( fileId, "ncells", &cellId );
+  if (status != NC_NOERR) {
+     status = nc_inq_dimid ( fileId, "cell", &depthId );
+     if (status != NC_NOERR) handle_error(status);
+  }
 
   fieldInfo->start = ( size_t * ) malloc ( varNdims * sizeof (size_t) );
   fieldInfo->count = ( size_t * ) malloc ( varNdims * sizeof (size_t) );
