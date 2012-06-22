@@ -15,7 +15,9 @@ int main () {
   int nbr_transient_couples = 2;
   int nbr_components        = 1;
   int component_ids[1];
+
   struct component * component;
+  struct transient_couple *transient_couple; 
 
   int i;
   int action;
@@ -41,7 +43,7 @@ int main () {
     transient_couple[i].interpolation    = i % 2;
   }
 
-  action = create_task_list ( nbr_transient_couples, nbr_components, component_ids );
+  action = create_task_list ( nbr_transient_couples, transient_couple, nbr_components, component_ids );
 
   if ( action == 0 ) {
     printf ( "No component as either source or target.\n");
@@ -67,7 +69,7 @@ int main () {
     transient_couple[i].interpolation    = i % 50;
   }
 
-  action = create_task_list ( nbr_transient_couples, nbr_components, component_ids );
+  action = create_task_list ( nbr_transient_couples, transient_couple, nbr_components, component_ids );
 
   return TEST_EXIT_CODE;
 }

@@ -1,4 +1,4 @@
-#define DEBUG
+//#define VERBOSE
 
 #include <string.h>
 #include <stdio.h>
@@ -16,24 +16,25 @@ int start_search ( int nbr_comps,
 
   unsigned int i;
 
+  struct transient_couple *transient_couple; 
   int nbr_of_all_transient_couples;
   int action;
 
   /* Extract and store data from the XML tree in transient_couple */
-#ifdef DEBUG
+#ifdef VERBOSE
   printf (".. start_search: get transient configuration\n");
 #endif
 
-  get_transient_configuration( &nbr_of_all_transient_couples );
+  get_transient_configuration( &nbr_of_all_transient_couples, &transient_couple  );
 
-#ifdef DEBUG
+#ifdef VERBOSE
   printf (".. start_search: XML file contains %i transient couples.\n", nbr_of_all_transient_couples);
 #endif
 
   /* Determine the role of the local process, whether it serves as a
      target or a source and add intormation to transient_couple. */
 
-#ifdef DEBUG
+#ifdef VERBOSE
   printf (".. start_search: get_role\n");
 #endif
   for ( i = 0 ; i < nbr_of_all_transient_couples; i++ ) {
@@ -45,20 +46,20 @@ int start_search ( int nbr_comps,
   /* Find the domain on which the coupling field/transient is defined
      and add intormation to transient_couple. */
 
-#ifdef DEBUG
+#ifdef VERBOSE
   printf (".. start_search: get_transient_domain\n");
 #endif
   for ( i = 0 ; i < nbr_of_all_transient_couples; i++ ) {
     get_transient_domain ( &transient_couple[i], nbr_comps, comp_ids, nbr_fields, field_ids );
   }
 
-#ifdef DEBUG
+#ifdef VERBOSE
   printf (".. start_search: calling create_task_list\n");
 #endif
 
-  action = create_task_list ( nbr_of_all_transient_couples, nbr_comps, comp_ids );
+  action = create_task_list ( nbr_of_all_transient_couples, transient_couple, nbr_comps, comp_ids );
 
-#ifdef DEBUG
+#ifdef VERBOSE
   printf (".. start_search: create_task_list returned %i\n", action);
 #endif
 
@@ -76,7 +77,7 @@ int start_search ( int nbr_comps,
   int nbr_basic_searches = get_number_of_basic_searches ();
 
   for ( i = 0; i < nbr_basic_searches; i++ ) {
-#ifdef DEBUG
+#ifdef VERBOSE
     printf ( ".. start_search basic: %i : %i %i %i %i\n", i,
              basic_search[i].source_comp_id,
              basic_search[i].source_domain_id,
@@ -91,7 +92,7 @@ int start_search ( int nbr_comps,
   int nbr_final_searches = get_number_of_final_searches ();
 
   for ( i = 0; i < nbr_final_searches; i++ ) {
-#ifdef DEBUG
+#ifdef VERBOSE
     printf ( ".. start_search final: %i : %i %i %i %i %i\n", i,
              final_search[i].source_comp_id,
              final_search[i].source_domain_id,

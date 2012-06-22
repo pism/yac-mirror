@@ -8,7 +8,7 @@
 #include "config_xml.h"
 #include "create_task_list.h"
 
-int create_task_list ( int nbr_transient_couples, int nbr_components, int * component_ids ) {
+int create_task_list ( int nbr_transient_couples, struct transient_couple * transient_couple, int nbr_components, int * component_ids ) {
 
   int action;
 
@@ -196,7 +196,7 @@ void delete_task_list () {
 
 /* ---------------------------------------- */
 
-void get_transient_configuration ( int * nbr_transient_couples ) {
+void get_transient_configuration ( int * nbr_transient_couples, struct transient_couple **transient_couple ) {
 
   int i;
   int nbr_couples;
@@ -219,23 +219,35 @@ void get_transient_configuration ( int * nbr_transient_couples ) {
     printf ("... get_transient_configuration: Number of transfer task from xml is %i\n", *nbr_transient_couples); 
 #endif
     if ( couple == 0 ) {
-      transient_couple = malloc ( *nbr_transient_couples * sizeof(transient_couple[0]) );
+#ifdef VERBOSE
+      printf ("... get_transient_configuration: malloc %i transient couple\n", *nbr_transient_couples );
+#endif
+      *transient_couple = malloc ( *nbr_transient_couples * sizeof(**transient_couple) );
     }
     else {
-      transient_couple = realloc ( transient_couple, *nbr_transient_couples * sizeof(transient_couple[0]) );
+      *transient_couple = realloc ( *transient_couple, *nbr_transient_couples * sizeof(**transient_couple) );
     }
 
     /* Use XML input to describe transfer tasks */
 
-    for ( i = nbr_previous_transient_couples ; i < *nbr_transient_couples; i++ ) {
-
-      transient_couple[i].role = NONE;
-      transient_couple[i].global_field_id  = 1; // needs to be replaced by xml
-      transient_couple[i].source_comp_id   = get_source_component_id (couple,i);
-      transient_couple[i].source_domain_id = get_source_grid_id      (couple,i);
-      transient_couple[i].target_comp_id   = get_target_component_id (couple,i);
-      transient_couple[i].target_domain_id = get_target_grid_id      (couple,i);
-      transient_couple[i].interpolation    = i%2;
+#ifdef VERBOSE
+    printf ("... get_transient_configuration: fill %i transient couple\n", *nbr_transient_couples); 
+#endif
+    for ( i = nbr_previous_transient_couples; i < *nbr_transient_couples; i++ ) {
+#ifdef VERBOSE
+      printf ("... get_transient_configuration: fill %i\n", i);
+#endif
+      (*transient_couple)[i].role             = NONE;
+      (*transient_couple)[i].global_field_id  = 1; // needs to be replaced by xml
+      (*transient_couple)[i].source_comp_id   = get_source_component_id (couple,i);
+      (*transient_couple)[i].source_domain_id = get_source_grid_id      (couple,i);
+      (*transient_couple)[i].target_comp_id   = get_target_component_id (couple,i);
+      (*transient_couple)[i].target_domain_id = get_target_grid_id      (couple,i);
+      (*transient_couple)[i].interpolation    = i%2;
+#ifdef VERBOSE
+      printf ("... get_transient_configuration: source_comp_id %i \n", (*transient_couple)[i].source_comp_id); 
+      printf ("... get_transient_configuration: target_comp_id %i \n", (*transient_couple)[i].target_comp_id); 
+#endif
     }
   }
 }
@@ -249,39 +261,35 @@ int get_role ( int source_comp_id, int target_comp_id,
   unsigned int i;
   int role;
 
-  struct component * component;
-
   /* The search can be applied for a sending and/or receiving component. */
 
   for ( i = 0; i < nbr_components; i++ ) {
-
-    component = unique_id_to_pointer(component_ids[i]);
   
 #ifdef VERBOSE
-    printf ("... get_role: comparing global component %i with %i and %i \n", component->global_comp_id, source_comp_id, target_comp_id ); 
+    printf ("... get_role: comparing global component %i with %i and %i \n", component_ids[i], source_comp_id, target_comp_id ); 
 #endif
-    if ( component->global_comp_id == source_comp_id ) {
+    if ( component_ids[i] == source_comp_id ) {
 #ifdef VERBOSE
-      printf ("... get_role: global component %i is SENDER\n", component->global_comp_id ); 
+      printf ("... get_role: global component %i is SENDER\n", component_ids[i] ); 
 #endif
       return SENDER;
     }
-    else if ( component->global_comp_id == target_comp_id ) {
+    else if ( component_ids[i] == target_comp_id ) {
 #ifdef VERBOSE
-      printf ("... get_role: global component %i is RECEIVER\n", component->global_comp_id ); 
+      printf ("... get_role: global component %i is RECEIVER\n", component_ids[i] ); 
 #endif
       return RECEIVER;
     }
-    else if ( component->global_comp_id == source_comp_id &&
-              component->global_comp_id == target_comp_id ) {
+    else if ( component_ids[i] == source_comp_id &&
+              component_ids[i] == target_comp_id ) {
 #ifdef VERBOSE
-      printf ("... get_role: global component %i is HYBRID\n", component->global_comp_id ); 
+      printf ("... get_role: global component %i is HYBRID\n", component_ids[i] ); 
 #endif
       return HYBRID; // coupled to oneself
     }         
     else {
 #ifdef VERBOSE
-      printf ("... get_role: global component %i is NONE\n", component->global_comp_id ); 
+      printf ("... get_role: global component %i is NONE\n", component_ids[i] ); 
 #endif
       return NONE;
     }

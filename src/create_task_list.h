@@ -47,10 +47,8 @@ struct basic_search {
   int nbr_relations;     //!< number of connections covered
 };
 
-struct transient_couple * transient_couple; //!< list of all transient coupled over all given couples
-
-static struct basic_search * basic_search;  //!< list of cell (or basic) search tasks
-static struct final_search * final_search;  //!< list of final search tasks
+struct basic_search * basic_search;  //!< list of cell (or basic) search tasks
+struct final_search * final_search;  //!< list of final search tasks
 
 int nbr_of_transient_couples;
 int nbr_of_final_searches;
@@ -69,11 +67,12 @@ int nbr_of_basic_searches;
  * \return 1 if some search has to be performed
  *
  * @param[in] nbr_transient_couples number of pairs of coupling fields
+ * @param[in] transient_couple      relevant information extracted from the xml file
  * @param[in] nbr_components        number of components defined on the process
  * @param[in] component_ids         list of defined component ids
  *
  */
-int create_task_list ( int nbr_transient_couples, int nbr_components, int * component_ids );
+int create_task_list ( int nbr_transient_couples, struct transient_couple * transient_couple, int nbr_components, int * component_ids );
 
 /**
  *  The search lists are destroyed.
@@ -119,13 +118,14 @@ void get_transient_domain ( struct transient_couple * transient,
 /**
  * Transfer all relevant data for the search from the XML tree
  *
- * @param[in] nbr_transient_couples  number of pairs of coupling fields
+ * @param[in]  nbr_transient_couples  number of pairs of coupling fields
+ * @param[out] transient_couple       relevant information extracted from the xml file
  *
  * \remark nbr_fields and nbr_comps need to encompass the
  *         total number of fields and components defined on the local process
  */
 
-void get_transient_configuration ( int * nbr_transient_couples );
+void get_transient_configuration ( int * nbr_transient_couples, struct transient_couple **transient_couple  );
 
 /**
  *  \return total number of basic searches with participation of the local process
