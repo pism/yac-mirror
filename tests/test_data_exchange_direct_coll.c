@@ -10,6 +10,10 @@
 
 int main(void) {
 
+#ifndef USE_MPI
+   return EXIT_SKIP_TEST;
+#endif
+
    //---------------
    // setup
    //---------------

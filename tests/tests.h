@@ -16,4 +16,5 @@ unsigned err_count__ = 0;
 #define INC_ERR (err_count__++)
 
 #define TEST_EXIT_CODE ((!err_count__)?EXIT_SUCCESS:EXIT_FAILURE)
+#define EXIT_SKIP_TEST (77)
 

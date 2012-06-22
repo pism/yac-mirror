@@ -544,6 +544,6 @@ void recv_callback_cancel(struct communicator * comm, void * orig_data) {
 int main() {
 
    // no mpi
-   return EXIT_FAILURE;
+   return EXIT_SKIP_TEST;
 }
 #endif

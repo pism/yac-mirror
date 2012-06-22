@@ -9,10 +9,14 @@
 #include "grid.h"
 
 void write_grid_to_file(struct grid grid, char * name);
+int file_exists(const char * filename);
 
 int main(void) {
 
    struct grid icon_grid;
+
+   if (!file_exists("iconR2B00-grid.nc"))
+      return EXIT_SKIP_TEST;
 
    read_icon_grid(&icon_grid, "iconR2B00-grid.nc");
 
@@ -188,4 +192,15 @@ void write_grid_to_file(struct grid grid, char * name) {
    free(cell_data);
    free(num_points_per_cell);
    free(points);
+}
+
+int file_exists(const char * filename) {
+
+   FILE * file;
+
+   if (file = fopen(filename, "r")) {
+      fclose(file);
+      return 1;
+   }
+   return 0;
 }
