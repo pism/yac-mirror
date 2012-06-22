@@ -25,6 +25,10 @@ void source_main(struct communicator global_comm,
 
 int main (void) {
 
+#ifndef USE_MPI
+   return EXIT_SKIP_TEST;
+#endif
+
    struct communicator global_comm;
 
    init_mpi_comm(&global_comm);
