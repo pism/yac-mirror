@@ -227,7 +227,7 @@ void source_main(struct communicator global_comm,
 
    // do the interpolation
 
-   double in_data_raw_p0[3][18] = {{2,12,13,14,23},{0,1,-1,6,7,8,-1,13,-1},
+   double in_data_raw_p0[3][18] = {{2,23},{0,1,-1,6,7,8,-1,13,-1},
                                    {12,-1,14,-1,-1,-1, 18,19,20,21,22,-1, 24,25,26,27,28,29}};
    double in_data_raw_p1[2][16] = {{8,14,20,21,22},{2,3,4,5, -1,9,10,11, -1,15,16,17, -1,-1,-1,23}};
 
@@ -248,7 +248,7 @@ void source_main(struct communicator global_comm,
    // test results
 
    struct interpolation_method_data_request ref_data_request[2] =
-      {{5,0,0,(int[]){2,12,13,14,23},NULL,NULL,(int[]){1,0,0,0,1},NULL,NULL},
+      {{2,0,0,(int[]){2,23},NULL,NULL,(int[]){1,1},NULL,NULL},
        {5,0,0,(int[]){8,14,20,21,22},NULL,NULL,(int[]){0,0,0,0,0},NULL,NULL}};
 
    check_data_request(data_request, ref_data_request[my_rank]);

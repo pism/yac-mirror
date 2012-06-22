@@ -8,6 +8,8 @@
 #include "search.h"
 #include "global_search.h"
 
+#define SWAP(x, y) ((x)^=(y),(y)^=(x),(x)^=(y))
+
 static void
 do_search_interpolation_method_avg(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
@@ -289,6 +291,12 @@ static void do_search_continue_avg(void * user_data,
    int * remote_points = NULL;
    unsigned remote_points_size = 0;
    unsigned num_remote_points = 0;
+   int * other_subdomain_points = NULL;
+   unsigned other_subdomain_points_size = 0;
+   unsigned num_other_subdomain_points = 0;
+   int rank, comm_rank;
+
+   comm_rank = get_comm_rank(*get_domain_comm(method_avg->field->domain));
 
    //check for remote points that are required for the interpolation
    for (i = 0; i < *(data->num_interpolated_points); ++i) {
@@ -308,15 +316,86 @@ static void do_search_continue_avg(void * user_data,
          unsigned rank;
 
          if (is_halo_point(method_avg->field->domain, data->tgt_to_subdomain[i],
-                           CORNER, src_points[k], NULL)) {
+                           CORNER, src_points[k], &rank)) {
 
-            check_array_size_int(&remote_points, &remote_points_size,
-                                 num_remote_points+1);
+            if (rank != comm_rank) {
+               check_array_size_int(&remote_points, &remote_points_size,
+                                    num_remote_points+1);
 
-            insertion_sort_int(global_src_ids[src_points[k]],
-                               remote_points, &num_remote_points);
+               insertion_sort_int(global_src_ids[src_points[k]],
+                                  remote_points, &num_remote_points);
+
+            } else {
+
+               check_array_size_int(&other_subdomain_points, &other_subdomain_points_size,
+                                    num_other_subdomain_points+1);
+               insertion_sort_int(global_src_ids[src_points[k]],
+                                  other_subdomain_points, &num_other_subdomain_points);
+            }
          }
       }
+   }
+
+   unsigned * other_subdomain_indices = NULL;
+   unsigned * other_subdomain_local_ids = NULL;
+
+   // if subdomains of the same domain have to exchange data
+   if (num_other_subdomain_points != 0) {
+
+      unsigned num_subdomains;
+      num_subdomains = get_num_subdomains(method_avg->field->domain);
+
+      other_subdomain_indices = malloc(num_other_subdomain_points *
+                                       sizeof(*other_subdomain_indices));
+      other_subdomain_local_ids = malloc(num_other_subdomain_points *
+                                         sizeof(*other_subdomain_local_ids));
+
+      unsigned * matching_ids_idx;
+      unsigned num_matching_ids;
+      unsigned * temp_local_ids;
+      unsigned num_open_other_subdomain_points;
+
+      num_open_other_subdomain_points = num_other_subdomain_points;
+
+      matching_ids_idx = malloc(num_other_subdomain_points * sizeof(*matching_ids_idx));
+      temp_local_ids = malloc(num_other_subdomain_points * sizeof(*temp_local_ids));
+
+      for (i = 0; i < num_other_subdomain_points; ++i)
+         other_subdomain_indices[i] = -1;
+
+      for (i = 0; i < num_subdomains && num_other_subdomain_points; ++i) {
+
+         match_global_ids(method_avg->field->domain, i, CORNER, other_subdomain_points,
+                          num_other_subdomain_points, NULL, matching_ids_idx,
+                          &num_matching_ids, temp_local_ids, 0);
+
+         for (j = 0; j < num_matching_ids; ++j) {
+            other_subdomain_indices[matching_ids_idx[j]] = i;
+            other_subdomain_local_ids[matching_ids_idx[j]] = temp_local_ids[j];
+         }
+
+         num_open_other_subdomain_points -= num_matching_ids;
+
+         if (num_open_other_subdomain_points == 0)
+            break;
+
+         for (j = 0, k = 0; j < num_open_other_subdomain_points; ++j) {
+
+            if (other_subdomain_indices[j] == -1)
+               continue;
+
+            if (k < j) k = j + 1;
+
+            while (k < num_other_subdomain_points &&
+                   other_subdomain_indices[k] != -1) ++k;
+
+            SWAP(other_subdomain_points[j]   , other_subdomain_points[k]   );
+            SWAP(other_subdomain_indices[j]  , other_subdomain_indices[k]  );
+            SWAP(other_subdomain_local_ids[j], other_subdomain_local_ids[k]);
+         }
+      }
+      free(temp_local_ids);
+      free(matching_ids_idx);
    }
 
    // data required to generate a interpolation plan
@@ -326,7 +405,6 @@ static void do_search_continue_avg(void * user_data,
    double * weights;
    unsigned num_src_indices;
    int * remote_point_ranks;
-   int rank;
 
    if (num_remote_points > 0)
       remote_point_ranks = malloc(num_remote_points * sizeof(*remote_point_ranks));
@@ -340,6 +418,8 @@ static void do_search_continue_avg(void * user_data,
    memcpy(num_src_per_tgt, data->compact_tgt_to_src->num_deps_per_element,
           *(data->num_interpolated_points) * sizeof(*num_src_per_tgt));
    weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
+
+   unsigned other_subdomain_points_count = 0;
 
    // for all points that need to be interpolated
    for (i = 0, num_src_indices = 0; i < *(data->num_interpolated_points); ++i) {
@@ -357,14 +437,24 @@ static void do_search_continue_avg(void * user_data,
          if (is_halo_point(method_avg->field->domain, data->tgt_to_subdomain[i],
                            CORNER, src_points[k], &rank)) {
 
-            for (j = 0; j < num_remote_points; ++j)
-               if(remote_points[j] == global_src_ids[src_points[k]])
-                  break;
+            if (rank != comm_rank) {
 
-            src_indices[2*num_src_indices+0] = 0;
-            src_indices[2*num_src_indices+1] = j;
-            remote_point_ranks[j] = rank;
+               for (j = 0; j < num_remote_points; ++j)
+                  if(remote_points[j] == global_src_ids[src_points[k]])
+                     break;
 
+               src_indices[2*num_src_indices+0] = 0;
+               src_indices[2*num_src_indices+1] = j;
+               remote_point_ranks[j] = rank;
+
+            } else {
+
+               j = 0;
+               while(other_subdomain_points[j] != global_src_ids[src_points[k]]) ++j;
+
+               src_indices[2*num_src_indices+0] = other_subdomain_indices[j] + 1;
+               src_indices[2*num_src_indices+1] = other_subdomain_local_ids[j];
+            }
          } else {
 
             src_indices[2*num_src_indices+0] = data->tgt_to_subdomain[i] + 1;
@@ -376,6 +466,10 @@ static void do_search_continue_avg(void * user_data,
          num_src_indices++;
       }
    }
+
+   free(other_subdomain_points);
+   free(other_subdomain_indices);
+   free(other_subdomain_local_ids);
 
    // if we can interpolate points with this method
    if (*(data->num_interpolated_points) > 0) {
