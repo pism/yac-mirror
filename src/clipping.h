@@ -18,13 +18,10 @@ struct polygon {
 };
 
 /**
-  * The routine takes (a list of) source cells and a target cell. It determines the
-  * clipping points of the intersection between a source and the target cells and
-  * stores/prints the resulting polygon.
+  * \brief allocates the memory for the polygon
   *
-  * The vertices of source and target cells can be either provides in a clockwise
-  * or anticlockwise sense. However, the same sense must be used for source and
-  * target cells.
+  * Temporary memory for the polygon is allocated. The maximum size of the polygon is
+  * determined by the number of edges of the source and target cells.
   *
   * @param[in] N            number of source cells
   * @param[in] source_cell  list of source cells
@@ -34,7 +31,7 @@ struct polygon {
 void polygon_init ( unsigned const N, struct grid_cell * source_cell, struct grid_cell target_cell );
 
 /**
-  * \brief allocated the memory for the polygon
+  * \brief cell clipping to get the polygon describing the intersections
   *
   * The routine takes (a list of) source cells and a target cell. It determines the
   * clipping points of the intersection between a source and the target cells and
