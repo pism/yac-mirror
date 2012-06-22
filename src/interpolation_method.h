@@ -2,8 +2,17 @@
 #define INTERPOLATION_METHOD_H
 
 /** \file interpolation_method.h
-  * \brief methods to generate a interpolation plan \ref interpolation_plan
+  * \brief methods to generate a interpolation plan \ref interpolation_plan_element
  **/
+
+/** \example test_interpolation_method.c
+ * This shows how to use the interpolation method routines
+ */
+
+/** \example test_interpolation_method_parallel.c
+ * This contains a parallel example for the usage of interpolation method. The
+ * example uses two source and two target processes.
+ */
 
 #include "fields.h"
 #include "global_search.h"
@@ -94,6 +103,14 @@ void do_search_interpolation_method(struct interpolation_method ** method,
  */
 void finish_search_interpolation_method(struct interpolation_method ** method,
                                         struct interpolation_method_data_request * data_request);
+
+/**
+ * Frees all memory associated to a interpolation method.
+ * @param[in] method interpolation method
+ *
+ * \todo implementation is missing
+ **/
+void free_interpolation_method(struct interpolation_method * method);
 
 struct interpolation_method {
 

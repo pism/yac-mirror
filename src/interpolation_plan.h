@@ -1,6 +1,13 @@
 #ifndef INTERPLOATION_PLAN_H
 #define INTERPLOATION_PLAN_H
 
+/** \example test_interpolation_plan.c
+ * This shows how to use interpolation plan elements
+ */
+
+/**
+ * interpolation plan element data structure
+ */
 struct interpolation_plan_element {
 
    void (*do_interpolation)(struct interpolation_plan_element ** plan_stack,
@@ -10,9 +17,39 @@ struct interpolation_plan_element {
    void * child_data;
 };
 
-void init_interpolation_plan_element_fixed(struct interpolation_plan_element * plan, unsigned num_points,
+/**
+ * generates an interpolation plan element that assigns a given fixed
+ * value to each point
+ *
+ * @param[in,out] plan        interpolation plan element
+ * @param[in]     num_points  number of points to be interpolated
+ * @param[in]     fixed_value fixed value to be assigned to each point
+ */
+void init_interpolation_plan_element_fixed(struct interpolation_plan_element * plan,
+                                           unsigned num_points,
                                            double fixed_value);
 
+/**
+ * generates an interpolation plan element that assigns a weighted sum
+ * to each point
+ *
+ * @param[in,out] plan interpolation plan element
+ * @param[in]     num_interpolated_points number of points to be interpolated
+ * @param[in]     src_indices             specifies the source points that are
+ *                                        to be used for the interpolation of each
+ *                                        target point
+ * @param[in]     num_src_per_tgt         contains for each target point the
+ *                                        number of source points that are to be
+ *                                        used for its interpolation
+ * @param[in]     weights                 weights for each source-target relation
+ * @param[in]     num_remote_points       number of source points from other
+ *                                        source processes that are required for
+ *                                        the interpolation
+ *
+ * \remarks src_indices has size 2*SUM(num_src_per_tgt[0..num_interpolated_points-1]),
+ *          each entry contains two values, which are the first and second index to
+ *          the input_data argument of routine \ref execute_interpolation_plan_element
+ */
 void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element * plan,
                                                unsigned num_interpolated_points,
                                                unsigned * src_indices, //!< two entries per dependency ([block idx][point idx])
@@ -34,6 +71,9 @@ void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element
 void execute_interpolation_plan_element(struct interpolation_plan_element ** plan_stack,
                                         double ** input_data, double * output_data);
 
+/**
+ * frees all memory that is allocated within the given interpolation plan
+ */
 void free_interpolation_plan_element(struct interpolation_plan_element * plan);
 
 #endif // INTERPLOATION_PLAN_H
