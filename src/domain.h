@@ -141,6 +141,13 @@ void init_domain(struct domain * domain, struct communicator * comm,
 unsigned get_num_subdomains(struct domain * domain);
 
 /**
+ * gets the communicator of the given domain
+ * @param[in] domain
+ * @return communicator of the domain
+ */
+struct communicator * get_domain_comm(struct domain * domain);
+
+/**
  * gets the range of the global ids of a domain
  * @param[in] domain
  * @param[out] ranges lower and upper bound of global ids for all subdomains

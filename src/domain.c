@@ -152,6 +152,11 @@ unsigned get_num_halo_points(struct subdomain subdomain, enum location data_loca
    return halo_points->num_deps_per_element[rank];
 }
 
+struct communicator * get_domain_comm(struct domain * domain) {
+
+   return domain->comm;
+}
+
 void get_halo_points(struct subdomain subdomain, enum location data_location,
                      int * global_ids, unsigned * local_ids, unsigned rank) {
 
