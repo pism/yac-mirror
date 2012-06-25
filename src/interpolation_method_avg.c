@@ -135,23 +135,18 @@ struct search_data_avg {
 };
 
 /**
- * callback routine passed to exchange_results_init by
- * do_search_interpolation_method_avg
+ * Removes points from the list of target points (even if they could
+ * be interpolated by the local process). This because they are going
+ * to be interpolated by another source process, which might later
+ * request some data from the local process to do the interpolation.
  */
-static void do_search_continue_avg(void * user_data,
-                                   int * global_ids_to_remove,
-                                   unsigned num_global_ids) {
+static void
+remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed,
+               struct search_data_avg * data) {
 
-   struct search_data_avg * data;
-   struct interpolation_method_avg * method_avg;
+   unsigned i, j;
 
-   data = user_data;
-   method_avg = (struct interpolation_method_avg*)(data->method_stack[0]);
-
-   unsigned i, j, k;
-
-   // if some points need to be removed
-   if (num_global_ids > 0) {
+   if (num_points_to_be_removed > 0) {
 
       unsigned new_num_points, new_num_src_indices, new_num_interpolated_points;
 
@@ -169,25 +164,28 @@ static void do_search_continue_avg(void * user_data,
       for (i = 0, new_num_points = 0, new_num_src_indices = 0;
            i < data->num_points; ++i) {
 
-         for (j = 0; j < num_global_ids; ++j)
-            if (global_ids_to_remove[j] == data->global_ids[i])
+         for (j = 0; j < num_points_to_be_removed; ++j)
+            if (global_ids_to_be_removed[j] == data->global_ids[i])
                break;
 
          // if the current point is not to be removed
-         if (j >= num_global_ids) {
+         if (j >= num_points_to_be_removed) {
 
+            // if no points have been removed yet -> the order in the arrays global_ids
+            // x_coordinates and y_coordinates is still correct to this point
             if (i != new_num_points) {
 
                data->global_ids[new_num_points] = data->global_ids[i];
                data->x_coordinates[new_num_points] = data->x_coordinates[i];
                data->y_coordinates[new_num_points] = data->y_coordinates[i];
 
-               // we only need to copy the following data for points that
-               // can be interpolated
+               // only for points that can be interpolated the target to subdomain
+               // information is available
                if (i < *(data->num_interpolated_points))
                   data->tgt_to_subdomain[new_num_points] = data->tgt_to_subdomain[i];
             }
 
+            // copy the target to source point dependencies for the current target point
             if (i < *(data->num_interpolated_points)) {
                memcpy(new_compact_tgt_to_src_deps + new_num_tgt_to_src_deps,
                       get_dependencies_of_element(*(struct const_dep_list*)(data->compact_tgt_to_src),i),
@@ -205,6 +203,8 @@ static void do_search_continue_avg(void * user_data,
             --new_num_interpolated_points;
       }
 
+      // write back the data that was reduced by the points that are interpolated by
+      // another source process
       *(data->num_interpolated_points) = new_num_interpolated_points;
       data->num_points = new_num_points;
       data->tgt_to_subdomain = realloc(data->tgt_to_subdomain,
@@ -219,6 +219,28 @@ static void do_search_continue_avg(void * user_data,
       set_dependencies(data->compact_tgt_to_src, new_num_interpolated_points,
                        new_num_src_per_tgt, new_compact_tgt_to_src_deps);
    }
+}
+
+/**
+ * callback routine passed to exchange_results_init by
+ * do_search_interpolation_method_avg
+ */
+static void do_search_continue_avg(void * user_data,
+                                   int * global_ids_to_remove,
+                                   unsigned num_global_ids) {
+
+   struct search_data_avg * data;
+   struct interpolation_method_avg * method_avg;
+
+   data = user_data;
+   method_avg = (struct interpolation_method_avg*)(data->method_stack[0]);
+
+   unsigned i, j, k;
+
+   //--------------------------------------------------------------
+   // remove points that are interpolated by another source process
+   //--------------------------------------------------------------
+   remove_points(num_global_ids, global_ids_to_remove, data);
 
    int * remote_points = NULL;
    unsigned remote_points_size = 0;
