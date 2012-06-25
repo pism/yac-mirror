@@ -362,6 +362,110 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
 }
 
 /**
+ * generates the interpolation_plan_element based on the collected search data
+ */
+static struct interpolation_plan_element *
+generate_interpolation_plan_avg(struct search_data_avg * data,
+                                int * remote_points, int ** remote_point_ranks,
+                                unsigned num_remote_points,
+                                int * other_subdomain_points,
+                                unsigned * other_subdomain_indices,
+                                unsigned * other_subdomain_points_local_ids,
+                                unsigned num_other_subdomain_points) {
+
+   if (*(data->num_interpolated_points) == 0) return NULL;
+
+   struct domain * domain;
+   domain = ((struct interpolation_method_avg*)(data->method_stack[0]))->field->domain;
+
+   unsigned i, j, k;
+
+   unsigned num_tgt_to_src_deps;
+   unsigned * src_indices;
+   unsigned * num_src_per_tgt;
+   double * weights;
+   unsigned num_src_indices;
+
+   if (num_remote_points > 0)
+      *remote_point_ranks = malloc(num_remote_points * sizeof(**remote_point_ranks));
+   else
+      *remote_point_ranks = NULL;
+
+   num_tgt_to_src_deps = get_total_num_dependencies(*(data->compact_tgt_to_src));
+
+   src_indices = malloc(2 * num_tgt_to_src_deps * sizeof(*src_indices));
+   num_src_per_tgt = malloc(*(data->num_interpolated_points) * sizeof(*num_src_per_tgt));
+   memcpy(num_src_per_tgt, data->compact_tgt_to_src->num_deps_per_element,
+          *(data->num_interpolated_points) * sizeof(*num_src_per_tgt));
+   weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
+
+   unsigned other_subdomain_points_count = 0;
+
+   int rank, comm_rank;
+   comm_rank = get_comm_rank(*get_domain_comm(domain));
+
+   // for all points that need to be interpolated
+   for (i = 0, num_src_indices = 0; i < *(data->num_interpolated_points); ++i) {
+
+      unsigned const * src_points;
+      int const * global_src_ids;
+
+      src_points = get_dependencies_of_element(*(struct const_dep_list*)(data->compact_tgt_to_src), i);
+      global_src_ids = get_global_ids(domain, data->tgt_to_subdomain[i], CORNER);
+
+      // store requests to other source processes if necessary
+      for (k = 0; k < num_src_per_tgt[i]; ++k) {
+
+         if (is_halo_point(domain, data->tgt_to_subdomain[i], CORNER,
+                           src_points[k], &rank)) {
+
+            if (rank != comm_rank) {
+
+               for (j = 0; j < num_remote_points; ++j)
+                  if(remote_points[j] == global_src_ids[src_points[k]])
+                     break;
+
+               src_indices[2*num_src_indices+0] = 0;
+               src_indices[2*num_src_indices+1] = j;
+               (*remote_point_ranks)[j] = rank;
+
+            } else {
+
+               j = 0;
+               while(other_subdomain_points[j] != global_src_ids[src_points[k]]) ++j;
+
+               src_indices[2*num_src_indices+0] = other_subdomain_indices[j] + 1;
+               src_indices[2*num_src_indices+1] = other_subdomain_points_local_ids[j];
+            }
+         } else {
+
+            src_indices[2*num_src_indices+0] = data->tgt_to_subdomain[i] + 1;
+            src_indices[2*num_src_indices+1] = src_points[k];
+         }
+
+         weights[num_src_indices] = 1.0 / (double) num_src_per_tgt[i];
+
+         num_src_indices++;
+      }
+   }
+
+   // generate a plan to execute the interpolation
+   struct interpolation_plan_element * plan;
+
+   plan = malloc(1 * sizeof(*plan));
+
+   init_interpolation_plan_element_wpointsum(plan, *(data->num_interpolated_points),
+                                     src_indices, num_src_per_tgt, weights,
+                                     num_remote_points);
+
+   free(num_src_per_tgt);
+   free(src_indices);
+   free(weights);
+
+   return plan;
+}
+
+/**
  * callback routine passed to exchange_results_init by
  * do_search_interpolation_method_avg
  */
@@ -374,8 +478,6 @@ static void do_search_continue_avg(void * user_data,
 
    data = user_data;
    method_avg = (struct interpolation_method_avg*)(data->method_stack[0]);
-
-   unsigned i, j, k;
 
    //--------------------------------------------------------------
    // remove points that are interpolated by another source process
@@ -407,100 +509,26 @@ static void do_search_continue_avg(void * user_data,
                          &other_subdomain_indices, &other_subdomain_points_local_ids,
                          method_avg->field->domain);
 
-   // data required to generate a interpolation plan
-   unsigned num_tgt_to_src_deps;
-   unsigned * src_indices;
-   unsigned * num_src_per_tgt;
-   double * weights;
-   unsigned num_src_indices;
    int * remote_point_ranks;
 
-   if (num_remote_points > 0)
-      remote_point_ranks = malloc(num_remote_points * sizeof(*remote_point_ranks));
-   else
-      remote_point_ranks = NULL;
+   //----------------------------------------------------------
+   // generate a interpolation plan based on the collected data
+   //----------------------------------------------------------
+   data->plan_stack[0] = generate_interpolation_plan_avg(data, remote_points,
+                                                         &remote_point_ranks,
+                                                         num_remote_points,
+                                                         other_subdomain_points,
+                                                         other_subdomain_indices,
+                                                         other_subdomain_points_local_ids,
+                                                         num_other_subdomain_points);
 
-   num_tgt_to_src_deps = get_total_num_dependencies(*(data->compact_tgt_to_src));
+   // advance interpolation plan stack if an interpolation plan was generated
+   if (data->plan_stack[0] != NULL) data->plan_stack++;
 
-   src_indices = malloc(2 * num_tgt_to_src_deps * sizeof(*src_indices));
-   num_src_per_tgt = malloc(*(data->num_interpolated_points) * sizeof(*num_src_per_tgt));
-   memcpy(num_src_per_tgt, data->compact_tgt_to_src->num_deps_per_element,
-          *(data->num_interpolated_points) * sizeof(*num_src_per_tgt));
-   weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
-
-   unsigned other_subdomain_points_count = 0;
-
-   int rank, comm_rank;
-   comm_rank = get_comm_rank(*get_domain_comm(method_avg->field->domain));
-
-   // for all points that need to be interpolated
-   for (i = 0, num_src_indices = 0; i < *(data->num_interpolated_points); ++i) {
-
-      unsigned const * src_points;
-      int const * global_src_ids;
-
-      src_points = get_dependencies_of_element(*(struct const_dep_list*)(data->compact_tgt_to_src), i);
-      global_src_ids = get_global_ids(method_avg->field->domain,
-                                      data->tgt_to_subdomain[i], CORNER);
-
-      // store requests to other source processes if necessary
-      for (k = 0; k < num_src_per_tgt[i]; ++k) {
-
-         if (is_halo_point(method_avg->field->domain, data->tgt_to_subdomain[i],
-                           CORNER, src_points[k], &rank)) {
-
-            if (rank != comm_rank) {
-
-               for (j = 0; j < num_remote_points; ++j)
-                  if(remote_points[j] == global_src_ids[src_points[k]])
-                     break;
-
-               src_indices[2*num_src_indices+0] = 0;
-               src_indices[2*num_src_indices+1] = j;
-               remote_point_ranks[j] = rank;
-
-            } else {
-
-               j = 0;
-               while(other_subdomain_points[j] != global_src_ids[src_points[k]]) ++j;
-
-               src_indices[2*num_src_indices+0] = other_subdomain_indices[j] + 1;
-               src_indices[2*num_src_indices+1] = other_subdomain_points_local_ids[j];
-            }
-         } else {
-
-            src_indices[2*num_src_indices+0] = data->tgt_to_subdomain[i] + 1;
-            src_indices[2*num_src_indices+1] = src_points[k];
-         }
-
-         weights[num_src_indices] = 1.0 / (double) num_src_per_tgt[i];
-
-         num_src_indices++;
-      }
-   }
-
+   // cleanup
    free(other_subdomain_points);
    free(other_subdomain_indices);
    free(other_subdomain_points_local_ids);
-
-   // if we can interpolate points with this method
-   if (*(data->num_interpolated_points) > 0) {
-
-      // generate a plan to execute the interpolation
-      struct interpolation_plan_element * plan;
-
-      plan = malloc(1 * sizeof(*plan));
-
-      init_interpolation_plan_element_wpointsum(plan, *(data->num_interpolated_points),
-                                        src_indices, num_src_per_tgt, weights,
-                                        num_remote_points);
-
-      data->plan_stack[0] = plan;
-      data->plan_stack++;
-      free(num_src_per_tgt);
-      free(src_indices);
-      free(weights);
-   }
 
    method_avg->data_request->num_corner_points = num_remote_points;
    method_avg->data_request->num_cell_points = 0;
