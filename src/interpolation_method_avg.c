@@ -32,59 +32,13 @@ static struct interpolation_method_vtable
                                       free_interpolation_method_avg,
                                       get_global_search};
 
-struct interpolation_method_avg_tags {
-
-   unsigned halo_request_header;
-   unsigned halo_request;
-   unsigned halo_exchange;
-};
-
 struct interpolation_method_avg {
 
    struct interpolation_method_vtable * vtable;
    struct global_search * search;
    struct coupling_field * field;
-   struct interpolation_method_avg_tags tags;
    struct interpolation_method_data_request * data_request;
 };
-
-static void generate_tag_string(char * buf, char const * field_name,
-                                char const * tag_str) {
-
-   strcpy(buf, field_name);
-   strcat(buf, tag_str);
-}
-
-void generate_interpolation_method_avg_tags(struct interpolation_method_avg * method) {
-
-   char const * str_halo_request_header = "interpolation method avg halo request header";
-   char const * str_halo_request        = "interpolation method avg halo request";
-   char const * str_halo_exchange       = "interpolation method avg halo exchange";
-
-   unsigned max_tag_strlen;
-
-   max_tag_strlen = strlen(str_halo_request_header);
-
-   unsigned max_str_buf_size;
-
-   max_str_buf_size = strlen(str_halo_request_header) +
-                      strlen(method->field->name) + 1;
-
-   char * str_buf;
-
-   str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
-
-   generate_tag_string(str_buf, method->field->name, str_halo_request_header);
-   method->tags.halo_request_header = get_unique_comm_tag(*(method->field->domain->comm), str_buf);
-
-   generate_tag_string(str_buf, method->field->name, str_halo_request);
-   method->tags.halo_request = get_unique_comm_tag(*(method->field->domain->comm), str_buf);
-
-   generate_tag_string(str_buf, method->field->name, str_halo_exchange);
-   method->tags.halo_exchange = get_unique_comm_tag(*(method->field->domain->comm), str_buf);
-
-   free(str_buf);
-}
 
 struct interpolation_method *
 new_interpolation_method_avg(struct global_search * search,
@@ -97,8 +51,6 @@ new_interpolation_method_avg(struct global_search * search,
    method->vtable = &interpolation_method_avg_vtable;
    method->search = search;
    method->field = field;
-
-   generate_interpolation_method_avg_tags(method);
 
    return (struct interpolation_method *)method;
 }
@@ -170,7 +122,6 @@ struct search_data_avg {
 
    struct dep_list * compact_tgt_to_src;
    unsigned * tgt_to_subdomain;
-   unsigned num_subdomains;
 };
 
 static void do_search_continue_avg(void * user_data,
@@ -599,7 +550,6 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
    user_data->num_interpolated_points = num_interpolated_points;
    user_data->compact_tgt_to_src = compact_tgt_to_src;
    user_data->tgt_to_subdomain = tgt_to_subdomain;
-   user_data->num_subdomains = num_subdomains;
 
    // exchange results with other source processes
    exchange_results_init(method[0], global_ids, *num_interpolated_points,
