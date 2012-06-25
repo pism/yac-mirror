@@ -222,6 +222,65 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
 }
 
 /**
+ * Check for source points the are required for the interpolation, which located on
+ * other source processes or on another local subdomain (which the target point is
+ * not assigned to).
+ */
+static void
+check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
+                        int ** other_subdomain_points,
+                        unsigned * num_other_subdomain_points,
+                        struct search_data_avg * data) {
+
+   struct interpolation_method_avg * method_avg;
+
+   method_avg = (struct interpolation_method_avg*)(data->method_stack[0]);
+
+   unsigned remote_points_size = 0;
+   unsigned other_subdomain_points_size = 0;
+   int rank, comm_rank;
+   unsigned i, j;
+
+   comm_rank = get_comm_rank(*get_domain_comm(method_avg->field->domain));
+
+   //check for remote points that are required for the interpolation
+   for (i = 0; i < *(data->num_interpolated_points); ++i) {
+
+      unsigned const * src_points;
+      unsigned num_src_points;
+      int const * global_src_ids;
+
+      src_points = get_dependencies_of_element(*(struct const_dep_list*)(data->compact_tgt_to_src), i);
+      num_src_points = data->compact_tgt_to_src->num_deps_per_element[i];
+      global_src_ids = get_global_ids(method_avg->field->domain,
+                                      data->tgt_to_subdomain[i], CORNER);
+
+      // store requests to other source processes if necessary
+      for (j = 0; j < num_src_points; ++j) {
+
+         if (is_halo_point(method_avg->field->domain, data->tgt_to_subdomain[i],
+                           CORNER, src_points[j], &rank)) {
+
+            if (rank != comm_rank) {
+               ENSURE_ARRAY_SIZE(*remote_points, remote_points_size,
+                                 *num_remote_points+1);
+
+               insertion_sort_int(global_src_ids[src_points[j]],
+                                  *remote_points, num_remote_points);
+
+            } else {
+
+               ENSURE_ARRAY_SIZE(*other_subdomain_points, other_subdomain_points_size,
+                                 *num_other_subdomain_points+1);
+               insertion_sort_int(global_src_ids[src_points[j]],
+                                  *other_subdomain_points, num_other_subdomain_points);
+            }
+         }
+      }
+   }
+}
+
+/**
  * callback routine passed to exchange_results_init by
  * do_search_interpolation_method_avg
  */
@@ -243,52 +302,18 @@ static void do_search_continue_avg(void * user_data,
    remove_points(num_global_ids, global_ids_to_remove, data);
 
    int * remote_points = NULL;
-   unsigned remote_points_size = 0;
    unsigned num_remote_points = 0;
    int * other_subdomain_points = NULL;
-   unsigned other_subdomain_points_size = 0;
    unsigned num_other_subdomain_points = 0;
-   int rank, comm_rank;
 
-   comm_rank = get_comm_rank(*get_domain_comm(method_avg->field->domain));
-
-   //check for remote points that are required for the interpolation
-   for (i = 0; i < *(data->num_interpolated_points); ++i) {
-
-      unsigned const * src_points;
-      unsigned num_src_points;
-      int const * global_src_ids;
-
-      src_points = get_dependencies_of_element(*(struct const_dep_list*)(data->compact_tgt_to_src), i);
-      num_src_points = data->compact_tgt_to_src->num_deps_per_element[i];
-      global_src_ids = get_global_ids(method_avg->field->domain,
-                                      data->tgt_to_subdomain[i], CORNER);
-
-      // store requests to other source processes if necessary
-      for (k = 0; k < num_src_points; ++k) {
-
-         unsigned rank;
-
-         if (is_halo_point(method_avg->field->domain, data->tgt_to_subdomain[i],
-                           CORNER, src_points[k], &rank)) {
-
-            if (rank != comm_rank) {
-               ENSURE_ARRAY_SIZE(remote_points, remote_points_size,
-                                 num_remote_points+1);
-
-               insertion_sort_int(global_src_ids[src_points[k]],
-                                  remote_points, &num_remote_points);
-
-            } else {
-
-               ENSURE_ARRAY_SIZE(other_subdomain_points, other_subdomain_points_size,
-                                 num_other_subdomain_points+1);
-               insertion_sort_int(global_src_ids[src_points[k]],
-                                  other_subdomain_points, &num_other_subdomain_points);
-            }
-         }
-      }
-   }
+   //--------------------------------------------------------------------
+   // Check for source points required for the interpolation that are not
+   // in the subdomain, which the target points are assigned to. (can be
+   // on another local subdomain or on a remote source domain)
+   //--------------------------------------------------------------------
+   check_for_remote_points(&remote_points, &num_remote_points,
+                           &other_subdomain_points, &num_other_subdomain_points,
+                           data);
 
    unsigned * other_subdomain_indices = NULL;
    unsigned * other_subdomain_local_ids = NULL;
@@ -374,6 +399,9 @@ static void do_search_continue_avg(void * user_data,
    weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
 
    unsigned other_subdomain_points_count = 0;
+
+   int rank, comm_rank;
+   comm_rank = get_comm_rank(*get_domain_comm(method_avg->field->domain));
 
    // for all points that need to be interpolated
    for (i = 0, num_src_indices = 0; i < *(data->num_interpolated_points); ++i) {
