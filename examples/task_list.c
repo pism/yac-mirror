@@ -1,3 +1,5 @@
+#define VERBOSE
+
 #include <stdlib.h>
 #include <stdio.h>
 #include "config_xml.h"
@@ -25,12 +27,23 @@ int main () {
   int * comp_ids;
   int * field_ids;
 
+  /* For simplicity we define the same 5 fields that are in the xml file */
+
+  typedef char * string;
+  string fieldName[5];
+ 
+  fieldName[0] = "sea_surface_temperature";
+  fieldName[1] = "wind_speed";
+  fieldName[2] = "water_flux_into_sea_water";
+  fieldName[3] = "grid_eastward_wind";
+  fieldName[4] = "grid_northward_wind";
+
   struct coupling_field * cpl_field;
 
   /* The initialisation phase includes the reading of the XML file */
-
+#ifdef VERBOSE
   printf (". main: calling yac_cinit\n");
-
+#endif
   yac_cinit ();
 
   /* The usual component definition, here for two sequential components on the same process */
@@ -40,61 +53,68 @@ int main () {
 
   comp_ids        = malloc ( nbr_comps * sizeof (comp_ids[0] ) );
   global_comp_ids = malloc ( nbr_comps * sizeof (global_comp_ids[0] ) );
-
+#ifdef VERBOSE
   printf (". main: calling yac_cdef_comp\n");
-
+#endif
   for ( i = 0; i < nbr_comps; i++ ) {
     if ( i == 0 ) {
       yac_cdef_comp_dummy ( "ICON-ocean", &comp_ids[i], &global_comp_ids[i] );
+#ifdef VERBOSE
       printf ( ". main: defined one component with local comp ID %i and global comp ID %i \n",
                comp_ids[i], global_comp_ids[i] );
+#endif
       nbr_active_comps++;
     }
     if ( i == 1 ) {
       yac_cdef_comp_dummy ( "ICON-atmosphere", &comp_ids[i], &global_comp_ids[i] );
+#ifdef VERBOSE
       printf ( ". main: defined one component with local comp ID %i and global comp ID %i \n",
                comp_ids[i], global_comp_ids[i] );
+#endif
       nbr_active_comps++;
     }
   }
 
-  /* Field definition for the first component */
+  /* Field definition for the first component (ICON-ocean) */
 
   int compA = 0;
 
   nbr_fields = get_number_of_transients_by_component_id(global_comp_ids[compA]);
+#ifdef VERBOSE
   printf (". main: number of fields in component %i is %i\n", global_comp_ids[compA], nbr_fields);
-  
+#endif
   field_ids = malloc ( nbr_fields * sizeof(*field_ids) );
 
   for ( i = 0; i < nbr_fields; i++ ) {
     cpl_field = malloc ( 1 * sizeof(*cpl_field) );
     field_ids[i] = pointer_to_unique_id(cpl_field);
-    cpl_field[i].global_field_id = get_transient_id_by_transient_standard_name ( global_comp_ids[compA], "sea_surface_temperature" );
-    cpl_field[i].component_id    = global_comp_ids[compA];
+    cpl_field->global_field_id = get_transient_id_by_transient_standard_name ( global_comp_ids[compA], fieldName[i] );
+    cpl_field->component_id    = global_comp_ids[compA];
   }
 
-  /* Field definition for the second component */
+  /* Field definition for the second component (ICON-atmosphere) */
 
   int compB = 1;
   int i0 = nbr_fields;
 
   nbr_fields += get_number_of_transients_by_component_id(global_comp_ids[compB]);
+#ifdef VERBOSE
   printf (". main: number of fields in component %i is %i\n", global_comp_ids[compB], nbr_fields-i0);
-
+#endif
   field_ids = realloc ( field_ids, nbr_fields * sizeof(*field_ids) );
 
   for ( i = i0; i < nbr_fields; i++ ) {
     cpl_field = malloc ( 1 * sizeof(*cpl_field) );
     field_ids[i] = pointer_to_unique_id(cpl_field);
-    cpl_field[i].global_field_id = get_transient_id_by_transient_standard_name ( global_comp_ids[compB], "sea_surface_temperature" );
-    cpl_field[i].component_id    = global_comp_ids[compB];
+    cpl_field->global_field_id = get_transient_id_by_transient_standard_name ( global_comp_ids[compB], fieldName[i-i0] );
+    cpl_field->component_id    = global_comp_ids[compB];
   }
 
   /* Search. */
 
+#ifdef VERBOSE
   printf (". main: calling yac_csearch\n");
-
+#endif
   yac_csearch ( nbr_comps, global_comp_ids, nbr_fields, field_ids, &ierror );
 
   return TEST_EXIT_CODE;
@@ -121,9 +141,11 @@ void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids, int * global_
   /* Assign global IDs received from XML layer to internal data struct. */
 
   *global_comp_id = get_component_id_by_component_name ( comp_name );
-  printf (".. yac_cdef_comp_dummy: global component ID %i \n", *global_comp_id );
+
   if ( *global_comp_id < 0 ) {
+#ifdef VERBOSE
     printf (".. yac_cdef_comp_dummy: no such component %s in xml file \n", comp_name);
+#endif
     exit (EXIT_FAILURE);
   }
 
