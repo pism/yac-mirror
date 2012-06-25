@@ -7,6 +7,7 @@
 #include "interpolation_plan.h"
 #include "search.h"
 #include "global_search.h"
+#include "ensure_array_size.h"
 
 #define SWAP(x, y) ((x)^=(y),(y)^=(x),(x)^=(y))
 
@@ -102,18 +103,6 @@ new_interpolation_method_avg(struct global_search * search,
    return (struct interpolation_method *)method;
 }
 
-static void check_array_size_uint(unsigned ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
-
 static void insertion_sort_int(int element, int * a, unsigned * curr_length) {
 
    unsigned i, j;
@@ -141,28 +130,6 @@ static void insertion_sort_int(int element, int * a, unsigned * curr_length) {
 
       a[0] = element;
       *curr_length = 1;
-   }
-}
-
-static void check_array_size_int(int ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
-static void check_array_size_dble(double ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
    }
 }
 
@@ -319,16 +286,16 @@ static void do_search_continue_avg(void * user_data,
                            CORNER, src_points[k], &rank)) {
 
             if (rank != comm_rank) {
-               check_array_size_int(&remote_points, &remote_points_size,
-                                    num_remote_points+1);
+               ENSURE_ARRAY_SIZE(remote_points, remote_points_size,
+                                 num_remote_points+1);
 
                insertion_sort_int(global_src_ids[src_points[k]],
                                   remote_points, &num_remote_points);
 
             } else {
 
-               check_array_size_int(&other_subdomain_points, &other_subdomain_points_size,
-                                    num_other_subdomain_points+1);
+               ENSURE_ARRAY_SIZE(other_subdomain_points, other_subdomain_points_size,
+                                 num_other_subdomain_points+1);
                insertion_sort_int(global_src_ids[src_points[k]],
                                   other_subdomain_points, &num_other_subdomain_points);
             }
@@ -574,10 +541,10 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
             curr_deps = get_dependencies_of_element(*(struct const_dep_list*)(tgt_to_src+j), i);
 
-            check_array_size_uint(&compact_tgt_to_src_deps,
-                                  &compact_tgt_to_src_deps_array_size,
-                                  num_compact_tgt_to_src_deps +
-                                  tgt_to_src[j].num_deps_per_element[i]);
+            ENSURE_ARRAY_SIZE(compact_tgt_to_src_deps,
+                              compact_tgt_to_src_deps_array_size,
+                              num_compact_tgt_to_src_deps +
+                              tgt_to_src[j].num_deps_per_element[i]);
 
             memcpy(compact_tgt_to_src_deps+num_compact_tgt_to_src_deps,
                    curr_deps, tgt_to_src[j].num_deps_per_element[i] *

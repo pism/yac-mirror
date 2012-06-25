@@ -4,6 +4,7 @@
 #include "interpolation_method.h"
 #include "communicator.h"
 #include "global_search.h"
+#include "ensure_array_size.h"
 
 struct interpolation_method_tags {
 
@@ -92,17 +93,6 @@ struct global_ids_exchange_data {
    void * user_data;
 };
 
-static void check_array_size_int(int ** array, unsigned * curr_array_size, unsigned requested_size) {
-
-   unsigned const array_inc_size = 1024 / sizeof(array[0]);
-
-   if (requested_size > *curr_array_size) {
-
-      *curr_array_size = array_inc_size * ((requested_size + array_inc_size) / array_inc_size);
-      *array = realloc (*array, *curr_array_size * sizeof (array[0][0]));
-   }
-}
-
 static void insertion_sort(unsigned element, unsigned * a, unsigned * curr_length) {
 
    unsigned i, j;
@@ -180,9 +170,9 @@ static void recv_global_ids_callback(struct communicator * comm,
 
          if (data->global_ids[i] == remote_global_ids[j]) {
 
-            check_array_size_int(&(data->global_ids_to_remove[msg.src_rank]),
-                                 &(data->global_ids_to_remove_array_size[msg.src_rank]),
-                                 data->num_global_ids_to_remove[msg.src_rank]+1);
+            ENSURE_ARRAY_SIZE(data->global_ids_to_remove[msg.src_rank],
+                              data->global_ids_to_remove_array_size[msg.src_rank],
+                              data->num_global_ids_to_remove[msg.src_rank]+1);
 
             data->global_ids_to_remove[msg.src_rank][data->num_global_ids_to_remove[msg.src_rank]++] =
                data->global_ids[i];
@@ -211,9 +201,9 @@ static void recv_global_ids_callback(struct communicator * comm,
       // merge the list of points that need to be removed
       for (i = 1; i < comm_size; ++i) {
          for (j = 0; j < data->num_global_ids_to_remove[i]; ++j) {
-            check_array_size_int(&global_ids_to_remove,
-                                 &global_ids_to_remove_array_size,
-                                 num_global_ids_to_remove + 1);
+            ENSURE_ARRAY_SIZE(global_ids_to_remove,
+                              global_ids_to_remove_array_size,
+                              num_global_ids_to_remove + 1);
 
             insertion_sort(data->global_ids_to_remove[i][j],
                            global_ids_to_remove, &num_global_ids_to_remove);
