@@ -6,6 +6,8 @@
  *
  *  The xml input is evaluated and a list of tasks is generated
  *  to trigger the search.
+ *
+ *  \todo final search may need to know about more than just the first interpolation
  **/
 
 enum role {
@@ -23,7 +25,8 @@ struct transient_couple {
   int source_domain_id;  //!< global source domain ID
   int target_comp_id;    //!< global target component ID
   int target_domain_id;  //!< global target domain ID
-  int interpolation;     //!< identifier for the interpolation
+  int no_interpolations; //!< number of interpolations requested
+  int interpolation;     //!< interpolation type
   int final_search_idx;  //!< link to final search  
 };
 
