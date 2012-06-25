@@ -281,6 +281,87 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
 }
 
 /**
+ * Gets the subdomain indices and the local indices of source points that are
+ * located on local subdomains, which are not the subdomains the target points
+ * are assigned to.
+ */
+static void
+get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain_points,
+                      unsigned ** other_subdomain_indices,
+                      unsigned ** other_subdomain_points_local_ids,
+                      struct domain * domain) {
+
+   unsigned i, j, k;
+
+   if (num_other_subdomain_points != 0) {
+
+      unsigned num_subdomains;
+      num_subdomains = get_num_subdomains(domain);
+
+      *other_subdomain_indices = malloc(num_other_subdomain_points *
+                                        sizeof(**other_subdomain_indices));
+      *other_subdomain_points_local_ids =  malloc(num_other_subdomain_points *
+                                                  sizeof(**other_subdomain_points_local_ids));
+
+      unsigned * matching_ids_idx;
+      unsigned num_matching_ids;
+      unsigned * temp_local_ids;
+      unsigned num_open_other_subdomain_points;
+
+      num_open_other_subdomain_points = num_other_subdomain_points;
+
+      matching_ids_idx = malloc(num_other_subdomain_points * sizeof(*matching_ids_idx));
+      temp_local_ids = malloc(num_other_subdomain_points * sizeof(*temp_local_ids));
+
+      // set subdomain index to not-found
+      for (i = 0; i < num_other_subdomain_points; ++i)
+         (*other_subdomain_indices)[i] = -1;
+
+      for (i = 0; i < num_subdomains; ++i) {
+
+         // search in the current subdomains for the points in the open list
+         match_global_ids(domain, i, CORNER, other_subdomain_points,
+                          num_open_other_subdomain_points, NULL, matching_ids_idx,
+                          &num_matching_ids, temp_local_ids, 0);
+
+         // set the subdomain index and the local index for the points that
+         // where found in the current domain
+         for (j = 0; j < num_matching_ids; ++j) {
+            (*other_subdomain_indices)[matching_ids_idx[j]] = i;
+            (*other_subdomain_points_local_ids)[matching_ids_idx[j]] = temp_local_ids[j];
+         }
+
+         // reduce the number of open points by the number of found points
+         num_open_other_subdomain_points -= num_matching_ids;
+
+         if (num_open_other_subdomain_points == 0)
+            break;
+
+         // put all not yet found points to the beginning of the lists
+         for (j = 0, k = 0; j < num_open_other_subdomain_points; ++j) {
+
+            // if the current point was not yet found
+            if ((*other_subdomain_indices)[j] == -1)
+               continue;
+
+            if (k < j) k = j + 1;
+
+            // search for the next point that was not yet found
+            while (k < num_other_subdomain_points &&
+                   (*other_subdomain_indices)[k] != -1) ++k;
+
+            SWAP(other_subdomain_points[j], other_subdomain_points[k]);
+            SWAP((*other_subdomain_indices)[j], (*other_subdomain_indices)[k]);
+            SWAP((*other_subdomain_points_local_ids)[j],
+                 (*other_subdomain_points_local_ids)[k]);
+         }
+      }
+      free(temp_local_ids);
+      free(matching_ids_idx);
+   }
+}
+
+/**
  * callback routine passed to exchange_results_init by
  * do_search_interpolation_method_avg
  */
@@ -316,66 +397,15 @@ static void do_search_continue_avg(void * user_data,
                            data);
 
    unsigned * other_subdomain_indices = NULL;
-   unsigned * other_subdomain_local_ids = NULL;
+   unsigned * other_subdomain_points_local_ids = NULL;
 
-   // if subdomains of the same domain have to exchange data
-   if (num_other_subdomain_points != 0) {
-
-      unsigned num_subdomains;
-      num_subdomains = get_num_subdomains(method_avg->field->domain);
-
-      other_subdomain_indices = malloc(num_other_subdomain_points *
-                                       sizeof(*other_subdomain_indices));
-      other_subdomain_local_ids = malloc(num_other_subdomain_points *
-                                         sizeof(*other_subdomain_local_ids));
-
-      unsigned * matching_ids_idx;
-      unsigned num_matching_ids;
-      unsigned * temp_local_ids;
-      unsigned num_open_other_subdomain_points;
-
-      num_open_other_subdomain_points = num_other_subdomain_points;
-
-      matching_ids_idx = malloc(num_other_subdomain_points * sizeof(*matching_ids_idx));
-      temp_local_ids = malloc(num_other_subdomain_points * sizeof(*temp_local_ids));
-
-      for (i = 0; i < num_other_subdomain_points; ++i)
-         other_subdomain_indices[i] = -1;
-
-      for (i = 0; i < num_subdomains && num_other_subdomain_points; ++i) {
-
-         match_global_ids(method_avg->field->domain, i, CORNER, other_subdomain_points,
-                          num_other_subdomain_points, NULL, matching_ids_idx,
-                          &num_matching_ids, temp_local_ids, 0);
-
-         for (j = 0; j < num_matching_ids; ++j) {
-            other_subdomain_indices[matching_ids_idx[j]] = i;
-            other_subdomain_local_ids[matching_ids_idx[j]] = temp_local_ids[j];
-         }
-
-         num_open_other_subdomain_points -= num_matching_ids;
-
-         if (num_open_other_subdomain_points == 0)
-            break;
-
-         for (j = 0, k = 0; j < num_open_other_subdomain_points; ++j) {
-
-            if (other_subdomain_indices[j] == -1)
-               continue;
-
-            if (k < j) k = j + 1;
-
-            while (k < num_other_subdomain_points &&
-                   other_subdomain_indices[k] != -1) ++k;
-
-            SWAP(other_subdomain_points[j]   , other_subdomain_points[k]   );
-            SWAP(other_subdomain_indices[j]  , other_subdomain_indices[k]  );
-            SWAP(other_subdomain_local_ids[j], other_subdomain_local_ids[k]);
-         }
-      }
-      free(temp_local_ids);
-      free(matching_ids_idx);
-   }
+   //------------------------------------------------------------------
+   // get the subdomain indices and local indices for all source points
+   // in other_subdomain_points
+   //------------------------------------------------------------------
+   get_subdomain_indices(other_subdomain_points, num_other_subdomain_points,
+                         &other_subdomain_indices, &other_subdomain_points_local_ids,
+                         method_avg->field->domain);
 
    // data required to generate a interpolation plan
    unsigned num_tgt_to_src_deps;
@@ -435,7 +465,7 @@ static void do_search_continue_avg(void * user_data,
                while(other_subdomain_points[j] != global_src_ids[src_points[k]]) ++j;
 
                src_indices[2*num_src_indices+0] = other_subdomain_indices[j] + 1;
-               src_indices[2*num_src_indices+1] = other_subdomain_local_ids[j];
+               src_indices[2*num_src_indices+1] = other_subdomain_points_local_ids[j];
             }
          } else {
 
@@ -451,7 +481,7 @@ static void do_search_continue_avg(void * user_data,
 
    free(other_subdomain_points);
    free(other_subdomain_indices);
-   free(other_subdomain_local_ids);
+   free(other_subdomain_points_local_ids);
 
    // if we can interpolate points with this method
    if (*(data->num_interpolated_points) > 0) {
