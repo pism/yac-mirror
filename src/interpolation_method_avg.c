@@ -287,8 +287,8 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
  */
 static void
 get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain_points,
-                      unsigned ** other_subdomain_indices,
-                      unsigned ** other_subdomain_points_local_ids,
+                      unsigned * other_subdomain_indices,
+                      unsigned * other_subdomain_points_local_ids,
                       struct domain * domain) {
 
    unsigned i, j, k;
@@ -297,11 +297,6 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
 
       unsigned num_subdomains;
       num_subdomains = get_num_subdomains(domain);
-
-      *other_subdomain_indices = malloc(num_other_subdomain_points *
-                                        sizeof(**other_subdomain_indices));
-      *other_subdomain_points_local_ids =  malloc(num_other_subdomain_points *
-                                                  sizeof(**other_subdomain_points_local_ids));
 
       unsigned * matching_ids_idx;
       unsigned num_matching_ids;
@@ -315,7 +310,7 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
 
       // set subdomain index to not-found
       for (i = 0; i < num_other_subdomain_points; ++i)
-         (*other_subdomain_indices)[i] = -1;
+         other_subdomain_indices[i] = -1;
 
       for (i = 0; i < num_subdomains; ++i) {
 
@@ -327,8 +322,8 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
          // set the subdomain index and the local index for the points that
          // where found in the current domain
          for (j = 0; j < num_matching_ids; ++j) {
-            (*other_subdomain_indices)[matching_ids_idx[j]] = i;
-            (*other_subdomain_points_local_ids)[matching_ids_idx[j]] = temp_local_ids[j];
+            other_subdomain_indices[matching_ids_idx[j]] = i;
+            other_subdomain_points_local_ids[matching_ids_idx[j]] = temp_local_ids[j];
          }
 
          // reduce the number of open points by the number of found points
@@ -341,19 +336,19 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
          for (j = 0, k = 0; j < num_open_other_subdomain_points; ++j) {
 
             // if the current point was not yet found
-            if ((*other_subdomain_indices)[j] == -1)
+            if (other_subdomain_indices[j] == -1)
                continue;
 
             if (k < j) k = j + 1;
 
             // search for the next point that was not yet found
             while (k < num_other_subdomain_points &&
-                   (*other_subdomain_indices)[k] != -1) ++k;
+                   other_subdomain_indices[k] != -1) ++k;
 
             SWAP(other_subdomain_points[j], other_subdomain_points[k]);
-            SWAP((*other_subdomain_indices)[j], (*other_subdomain_indices)[k]);
-            SWAP((*other_subdomain_points_local_ids)[j],
-                 (*other_subdomain_points_local_ids)[k]);
+            SWAP(other_subdomain_indices[j], other_subdomain_indices[k]);
+            SWAP(other_subdomain_points_local_ids[j],
+                 other_subdomain_points_local_ids[k]);
          }
       }
       free(temp_local_ids);
@@ -366,7 +361,7 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
  */
 static struct interpolation_plan_element *
 generate_interpolation_plan_avg(struct search_data_avg * data,
-                                int * remote_points, int ** remote_point_ranks,
+                                int * remote_points, int * remote_point_ranks,
                                 unsigned num_remote_points,
                                 int * other_subdomain_points,
                                 unsigned * other_subdomain_indices,
@@ -385,11 +380,6 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    unsigned * num_src_per_tgt;
    double * weights;
    unsigned num_src_indices;
-
-   if (num_remote_points > 0)
-      *remote_point_ranks = malloc(num_remote_points * sizeof(**remote_point_ranks));
-   else
-      *remote_point_ranks = NULL;
 
    num_tgt_to_src_deps = get_total_num_dependencies(*(data->compact_tgt_to_src));
 
@@ -427,7 +417,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
                src_indices[2*num_src_indices+0] = 0;
                src_indices[2*num_src_indices+1] = j;
-               (*remote_point_ranks)[j] = rank;
+               remote_point_ranks[j] = rank;
 
             } else {
 
@@ -498,24 +488,34 @@ static void do_search_continue_avg(void * user_data,
                            &other_subdomain_points, &num_other_subdomain_points,
                            data);
 
-   unsigned * other_subdomain_indices = NULL;
-   unsigned * other_subdomain_points_local_ids = NULL;
+   unsigned * other_subdomain_indices;
+   unsigned * other_subdomain_points_local_ids;
+
+   other_subdomain_indices = malloc(num_other_subdomain_points *
+                                    sizeof(*other_subdomain_indices));
+   other_subdomain_points_local_ids =  malloc(num_other_subdomain_points *
+                                              sizeof(*other_subdomain_points_local_ids));
 
    //------------------------------------------------------------------
    // get the subdomain indices and local indices for all source points
    // in other_subdomain_points
    //------------------------------------------------------------------
    get_subdomain_indices(other_subdomain_points, num_other_subdomain_points,
-                         &other_subdomain_indices, &other_subdomain_points_local_ids,
+                         other_subdomain_indices, other_subdomain_points_local_ids,
                          method_avg->field->domain);
 
    int * remote_point_ranks;
+
+   if (num_remote_points > 0)
+      remote_point_ranks = malloc(num_remote_points * sizeof(*remote_point_ranks));
+   else
+      remote_point_ranks = NULL;
 
    //----------------------------------------------------------
    // generate a interpolation plan based on the collected data
    //----------------------------------------------------------
    data->plan_stack[0] = generate_interpolation_plan_avg(data, remote_points,
-                                                         &remote_point_ranks,
+                                                         remote_point_ranks,
                                                          num_remote_points,
                                                          other_subdomain_points,
                                                          other_subdomain_indices,
