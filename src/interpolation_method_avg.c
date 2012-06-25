@@ -607,57 +607,46 @@ static void do_search_continue_avg(void * user_data,
    free(data);
 }
 
-static void
-do_search_interpolation_method_avg(struct interpolation_method ** method,
-                                   struct interpolation_plan_element ** plan_stack,
-                                   int * global_ids, double * x_coordinates,
-                                   double * y_coordinates, unsigned num_points,
-                                   unsigned * num_interpolated_points,
-                                   struct interpolation_method_data_request * data_request) {
 
-   unsigned i, j, k, l;
+/**
+ * compresses the search results into a single dependency list and an array containing
+ * a matching between found target     points and an associated local subdomain
+ * @param[out] compact_tgt_to_src      dependency list containing for each target point,
+ *                                     which can be interpolated by this domain, the
+ *                                     associated source points
+ * @param[out] tgt_to_subdomain        array containing for each target the local
+ *                                     subdomain that contains the source points used
+ *                                     to interpolate it
+ * @param[out] num_interpolated_points number of target points that can be interpolated
+ *                                     by the local domain
+ * @param[in]  num_tgt_points          number of target points
+ * @param[in]  tgt_to_src              array of dependency lists of size num_subdomains
+ *                                     containing for each target point the associated
+ *                                     source points
+ * @param[in]  num_subdomains          number of subdomains in the local domain
+ */
+ static void
+ compact_search_results(struct dep_list * compact_tgt_to_src,
+                        unsigned * tgt_to_subdomain, unsigned * num_interpolated_points,
+                        unsigned num_tgt_points, struct dep_list * tgt_to_src,
+                        unsigned num_subdomains) {
 
-   struct interpolation_method_avg * method_avg;
-
-   method_avg = (struct interpolation_method_avg*)(method[0]);
-   method_avg->data_request = data_request;
-
-   struct dep_list * tgt_to_src;
-   unsigned num_subdomains;
-
-   num_subdomains = get_num_subdomains(method_avg->field->domain);
-
-   tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
-
-   // search for the received points in the local data
-   for (i = 0; i < num_subdomains; ++i)
-      do_point_search_p3(x_coordinates, y_coordinates, num_points,
-                         get_search_id(*(method_avg->search), i), tgt_to_src+i,
-                         method_avg->field->points[i]);
+   unsigned i, j;
 
    // contains for each interpolated target point the local source
    // indices (independent of the subdomain index)
-   struct dep_list * compact_tgt_to_src;
    unsigned * compact_tgt_to_src_deps = NULL;
    unsigned compact_tgt_to_src_deps_array_size = 0;
    unsigned num_compact_tgt_to_src_deps = 0;
    unsigned * num_src_per_tgt;
-   // contains for each interpolated target point the respective subdomain index
-   unsigned * tgt_to_subdomain;
 
-   compact_tgt_to_src = malloc(1 * sizeof(*compact_tgt_to_src));
-   num_src_per_tgt = malloc(num_points * sizeof(*num_src_per_tgt));
-   tgt_to_subdomain = malloc(num_points * sizeof(*tgt_to_subdomain));
-
-   int * point_can_be_interpolated;
+   num_src_per_tgt = malloc(num_tgt_points * sizeof(*num_src_per_tgt));
 
    *num_interpolated_points = 0;
 
-   point_can_be_interpolated = calloc(num_points, sizeof(*point_can_be_interpolated));
-
    // collects the search results for all target points and prepare them to be
    // stored in a more compact data format
-   for (i = 0; i < num_points; ++i)
+   for (i = 0; i < num_tgt_points; ++i)
       for (j = 0; j < num_subdomains; ++j)
          if (tgt_to_src[j].num_deps_per_element[i] > 0) {
 
@@ -679,26 +668,15 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
             tgt_to_subdomain[*num_interpolated_points] = j;
 
-            point_can_be_interpolated[i] = 1 == 1;
             ++*num_interpolated_points;
 
             break;
          }
 
    // if not all points can be interpolated
-   if (*num_interpolated_points != num_points) {
-   
-      // reorder global_ids, x_coordinates and y_coordinates such that the interpolated
-      // points are at the beginning of the array, while keeping the order of the
-      // points that can be interpolated intact
-      reorder_points(global_ids, x_coordinates, y_coordinates,
-                     point_can_be_interpolated, num_points, *num_interpolated_points);
-
+   if (*num_interpolated_points != num_tgt_points)
       num_src_per_tgt = realloc(num_src_per_tgt, *num_interpolated_points * sizeof(*num_src_per_tgt));
-      tgt_to_subdomain = realloc(tgt_to_subdomain, *num_interpolated_points * sizeof(*tgt_to_subdomain));
-   }
 
-   free(point_can_be_interpolated);
 
    // store search results in a more compact data format
    compact_tgt_to_src_deps = realloc(compact_tgt_to_src_deps,
@@ -707,6 +685,74 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
          
    set_dependencies(compact_tgt_to_src, *num_interpolated_points,
                     num_src_per_tgt, compact_tgt_to_src_deps);
+}
+
+static void
+do_search_interpolation_method_avg(struct interpolation_method ** method,
+                                   struct interpolation_plan_element ** plan_stack,
+                                   int * global_ids, double * x_coordinates,
+                                   double * y_coordinates, unsigned num_points,
+                                   unsigned * num_interpolated_points,
+                                   struct interpolation_method_data_request * data_request) {
+
+   unsigned i, j;
+
+   struct interpolation_method_avg * method_avg;
+   method_avg = (struct interpolation_method_avg*)(method[0]);
+
+   method_avg->data_request = data_request;
+
+   struct dep_list * tgt_to_src;
+   unsigned num_subdomains;
+
+   num_subdomains = get_num_subdomains(method_avg->field->domain);
+
+   tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
+
+   // search for the received points in the local data
+   for (i = 0; i < num_subdomains; ++i)
+      do_point_search_p3(x_coordinates, y_coordinates, num_points,
+                         get_search_id(*(method_avg->search), i), tgt_to_src+i,
+                         method_avg->field->points[i]);
+
+   // contains for each interpolated target point the local source
+   // indices (independent of the subdomain index)
+   struct dep_list * compact_tgt_to_src;
+   // contains for each interpolated target point the respective subdomain index
+   unsigned * tgt_to_subdomain;
+
+   compact_tgt_to_src = malloc(1 * sizeof(*compact_tgt_to_src));
+   tgt_to_subdomain = malloc(num_points * sizeof(*tgt_to_subdomain));
+
+   //-------------------------------------------------------------
+   // compresses the search results returned by do_point_search_p3
+   //-------------------------------------------------------------
+   compact_search_results(compact_tgt_to_src, tgt_to_subdomain, num_interpolated_points,
+                          num_points, tgt_to_src, num_subdomains);
+
+   // if not all points can be interpolated
+   if (*num_interpolated_points != num_points)
+      tgt_to_subdomain = realloc(tgt_to_subdomain, *num_interpolated_points * sizeof(*tgt_to_subdomain));
+
+   // if not all points can be interpolated
+   if (*num_interpolated_points != num_points) {
+
+      int * point_can_be_interpolated;
+      point_can_be_interpolated = calloc(num_points, sizeof(*point_can_be_interpolated));
+
+      for (i = 0; i < num_points && !point_can_be_interpolated[i]; ++i)
+         for (j = 0; j < num_subdomains; ++j)
+            if (tgt_to_src[j].num_deps_per_element[i] > 0)
+               { point_can_be_interpolated[i] = 1 == 1; break; }
+
+      // reorder global_ids, x_coordinates and y_coordinates such that the interpolated
+      // points are at the beginning of the array, while keeping the order of the
+      // points that can be interpolated intact
+      reorder_points(global_ids, x_coordinates, y_coordinates,
+                     point_can_be_interpolated, num_points, *num_interpolated_points);
+
+      free(point_can_be_interpolated);
+   }
 
    // cleanup
    for (i = 0; i < num_subdomains; ++i)
