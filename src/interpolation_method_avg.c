@@ -85,6 +85,10 @@ static void insertion_sort_int(int element, int * a, unsigned * curr_length) {
    }
 }
 
+/** reorders the arrays global_ids, x_coordinates and y_coordinates such
+  * that the points specified in the put_to_front array are at the
+  * beginning of the three arrays
+  */
 static
 void reorder_points(int * global_ids, double * x_coordinates, double * y_coordinates,
                     int * put_to_front, unsigned num_points, unsigned num_points_to_front) {
@@ -109,6 +113,12 @@ void reorder_points(int * global_ids, double * x_coordinates, double * y_coordin
    }
 }
 
+/**
+ * Data structure that is used to pass data from the routine
+ * do_search_interpolation_method_avg to do_search_continue_avg.
+ * (do_search_continue_avg is the callback routine passed to
+ *  exchange_results_init)
+ */
 struct search_data_avg {
 
    struct interpolation_method ** method_stack;
@@ -124,6 +134,10 @@ struct search_data_avg {
    unsigned * tgt_to_subdomain;
 };
 
+/**
+ * callback routine passed to exchange_results_init by
+ * do_search_interpolation_method_avg
+ */
 static void do_search_continue_avg(void * user_data,
                                    int * global_ids_to_remove,
                                    unsigned num_global_ids) {
@@ -484,6 +498,8 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
    point_can_be_interpolated = calloc(num_points, sizeof(*point_can_be_interpolated));
 
+   // collects the search results for all target points and prepare them to be
+   // stored in a more compact data format
    for (i = 0; i < num_points; ++i)
       for (j = 0; j < num_subdomains; ++j)
          if (tgt_to_src[j].num_deps_per_element[i] > 0) {
@@ -512,6 +528,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
             break;
          }
 
+   // if not all points can be interpolated
    if (*num_interpolated_points != num_points) {
    
       // reorder global_ids, x_coordinates and y_coordinates such that the interpolated
@@ -526,6 +543,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
    free(point_can_be_interpolated);
 
+   // store search results in a more compact data format
    compact_tgt_to_src_deps = realloc(compact_tgt_to_src_deps,
                                      num_compact_tgt_to_src_deps *
                                      sizeof(*compact_tgt_to_src_deps));
@@ -533,6 +551,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
    set_dependencies(compact_tgt_to_src, *num_interpolated_points,
                     num_src_per_tgt, compact_tgt_to_src_deps);
 
+   // cleanup
    for (i = 0; i < num_subdomains; ++i)
       free_dep_list(tgt_to_src+i);
    free(tgt_to_src);
@@ -541,6 +560,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
    user_data = malloc(1 * sizeof(*user_data));
 
+   // store data that is to be passed to do_search_continue_avg
    user_data->method_stack = method;
    user_data->plan_stack = plan_stack;
    user_data->global_ids = global_ids;
@@ -552,6 +572,8 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
    user_data->tgt_to_subdomain = tgt_to_subdomain;
 
    // exchange results with other source processes
+   // (processing continues asynchronously at do_search_continue_avg
+   // once the results are exchanged between the source processes)
    exchange_results_init(method[0], global_ids, *num_interpolated_points,
                          num_points, method_avg->field->domain->comm,
                          do_search_continue_avg, user_data);
