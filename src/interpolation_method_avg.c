@@ -124,14 +124,21 @@ struct search_data_avg {
    struct interpolation_method ** method_stack;
    struct interpolation_plan_element ** plan_stack;
 
-   int * global_ids;
-   double * x_coordinates;
-   double * y_coordinates;
-   unsigned num_points;
-   unsigned * num_interpolated_points;
+   int * global_ids;                     //!< global ids of target points that are to be
+                                         //!< interpolated by the local process
+   double * x_coordinates;               //!< x coordinates of the target points
+   double * y_coordinates;               //!< y coordinates of the target points
+   unsigned num_points;                  //!< number of target points
+   unsigned * num_interpolated_points;   //!< number of points that are interpolated by
+                                         //!< the avg interpolation method (this is
+                                         //!< determined in \ref do_search_continue_avg 
+                                         //!< ( \ref remove_points ))
 
-   struct dep_list * compact_tgt_to_src;
-   unsigned * tgt_to_subdomain;
+   struct dep_list * compact_tgt_to_src; //!< dependency list containing the source to
+                                         //!< target point relations
+   unsigned * tgt_to_subdomain;          //!< mapping of the target points to local
+                                         //!< subdomain, which is able to interpolate
+                                         //!< the point
 };
 
 /**
@@ -139,6 +146,11 @@ struct search_data_avg {
  * be interpolated by the local process). This because they are going
  * to be interpolated by another source process, which might later
  * request some data from the local process to do the interpolation.
+ * @param[in] num_points_to_be_removed number of points that are interpolated
+ *                                     by another source process
+ * @param[in] global_ids_to_be_removed array with global ids of target points
+ *                                     that are to be removed from the local list
+ * @param[in] data                     basic search data (see \ref search_data_avg)
  */
 static void
 remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed,
@@ -225,6 +237,16 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
  * Check for source points the are required for the interpolation, which located on
  * other source processes or on another local subdomain (which the target point is
  * not assigned to).
+ * @param[out] remote_points              global ids of source points, required for
+ *                                        the interpolation, that are located on
+ *                                        remote source domains
+ * @param[out] num_remote_points          number of points in remote_points
+ * @param[out] other_subdomain_points     global ids of source points, required for the
+ *                                        interpolation, that are located on a local
+ *                                        subdomain which is not the one the respective
+ *                                        target point is assigned to
+ * @param[out] num_other_subdomain_points number of points in other_subdomain_points
+ * @param[in]  data                       basic search data (see \ref search_data_avg)
  */
 static void
 check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
@@ -284,6 +306,16 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
  * Gets the subdomain indices and the local indices of source points that are
  * located on local subdomains, which are not the subdomains the target points
  * are assigned to.
+ * @param[in]  other_subdomain_points           global ids of source points, required for
+ *                                              the interpolation, that are located on a
+ *                                              local subdomain which is not the one the
+ *                                              respective target point is assigned to
+ * @param[in]  num_other_subdomain_points       number of points in other_subdomain_points
+ * @param[out] other_subdomain_indices          subdomain indices for the points listed in
+ *                                              other_subdomain_points
+ * @param[out] other_subdomain_points_local_ids local ids of the points listed in
+ *                                              other_subdomain_points
+ * @param[in]  domain                           the local domain
  */
 static void
 get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain_points,
@@ -358,6 +390,23 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
 
 /**
  * generates the interpolation_plan_element based on the collected search data
+ * @param[in]  data                             basic search data (see \ref search_data_avg)
+ * @param[in]  remote_points                    global ids of source points, required for
+ *                                              the interpolation, that are located on
+ *                                              remote source domains
+ * @param[out] remote_point_ranks               ranks for the points listed in
+ *                                              remote_points
+ * @param[in]  num_remote_points                number of remote points listed in
+ *                                              remote_points
+ * @param[in]  other_subdomain_points           global ids of source points, required for
+ *                                              the interpolation, that are located on a
+ *                                              local subdomain which is not the one the
+ *                                              respective target point is assigned to
+ * @param[in]  other_subdomain_indices          subdomain indices for the points listed in
+ *                                              other_subdomain_points
+ * @param[in]  other_subdomain_points_local_ids local ids of the points listed in
+ *                                              other_subdomain_points
+ * @param[in]  num_other_subdomain_points       number of points in other_subdomain_points
  */
 static struct interpolation_plan_element *
 generate_interpolation_plan_avg(struct search_data_avg * data,
