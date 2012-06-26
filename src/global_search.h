@@ -107,6 +107,28 @@ unsigned get_search_id(struct global_search const search,
                        unsigned subdomain_idx);
 
 /**
+ * determines whether the local source process has an overlap with a potential
+ * target process
+ * @param[in] search
+ * @param[in] rank   rank of the potential target process
+ * @return 0 if the other process is no target or has no overlap with the
+ *         local process
+ */
+int source_process_has_overlap_with(struct global_search search,
+                                    int rank);
+
+/**
+ * determines whether the local target process has an overlap with a potential
+ * source process
+ * @param[in] search
+ * @param[in] rank   rank of the potential source process
+ * @return 0 if the other process is no source or has no overlap with the
+ *         local process
+ */
+int target_process_has_overlap_with(struct global_search search,
+                                    int rank);
+
+/**
  * returns the search results for a given %subdomain and rank
  * @param[in] search
  * @param[in] subdomain_idx index of the respective %subdomain

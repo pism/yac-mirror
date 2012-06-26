@@ -673,6 +673,36 @@ unsigned get_search_id(struct global_search const search,
    return search.search_ids[subdomain_idx];
 }
 
+int source_process_has_overlap_with(struct global_search search,
+                                    int rank) {
+
+   if (!search.local_domain_is_source)
+      abort_message ( "ERROR: local domain is not registered as a souce.", __FILE__, __LINE__ );
+
+   unsigned i;
+   unsigned num_subdomains;
+
+   num_subdomains = get_num_subdomains(search.local_domain);
+
+   if (search.cell_search_results[rank] == NULL)
+      return 1 == 0;
+
+   for (i = 0; i < num_subdomains; ++i)
+      if (0 < get_total_num_dependencies(search.cell_search_results[rank][i]))
+         break;
+
+   return (i != num_subdomains);
+}
+
+int target_process_has_overlap_with(struct global_search search,
+                                    int rank) {
+
+   if (!search.local_domain_is_target)
+      abort_message ( "ERROR: local domain is not registered as a target.", __FILE__, __LINE__ );
+
+   return (0 < get_total_num_dependencies(search.matching_local_cell_ids[rank]));
+}
+
 struct const_dep_list * get_search_results(struct global_search const search,
                                            unsigned subdomain_idx,
                                            unsigned rank) {

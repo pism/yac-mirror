@@ -156,6 +156,12 @@ int main (void) {
             PUT_ERR("error in global search results (onedirectional 2 PEs)\n");
       }
 
+      if (source_process_has_overlap_with(search[0], 0))
+         PUT_ERR("error in routine source_process_has_overlap_with\n");
+
+      if (!source_process_has_overlap_with(search[0], 1))
+         PUT_ERR("error in routine source_process_has_overlap_with\n");
+
       //---------------------
       // check target results
       //---------------------
@@ -175,6 +181,12 @@ int main (void) {
       if (!check_ids((int*)get_dependencies_of_element(*matching_local_cells, 0),
                      (int*)ref_matching_local_cell_ids, 4))
          PUT_ERR("error in global search results (onedirectional 2 PEs)\n");
+
+      if (target_process_has_overlap_with(search[1], 1))
+         PUT_ERR("error in routine target_process_has_overlap_with\n");
+
+      if (!target_process_has_overlap_with(search[1], 0))
+         PUT_ERR("error in routine target_process_has_overlap_with\n");
 
       //---------------
       // cleanup
@@ -323,6 +335,12 @@ int main (void) {
             if (global_tgt_ids[i] != ref_global_tgt_ids[i])
                PUT_ERR("error in global search results (bidirectional 2 PEs)\n");
          }
+
+         if (!source_process_has_overlap_with(search[k], k^1))
+            PUT_ERR("error in routine source_process_has_overlap_with\n");
+
+         if (source_process_has_overlap_with(search[k], k))
+            PUT_ERR("error in routine source_process_has_overlap_with\n");
       }
 
       //---------------------
@@ -346,6 +364,12 @@ int main (void) {
          if (!check_ids((int*)get_dependencies_of_element(*matching_local_cells, 0),
                         (int*)ref_matching_local_cell_ids, 4))
             PUT_ERR("error in global search results (bidirectional 2 PEs)\n");
+
+         if (!target_process_has_overlap_with(search[k], k^1))
+            PUT_ERR("error in routine target_process_has_overlap_with\n");
+
+         if (target_process_has_overlap_with(search[k], k))
+            PUT_ERR("error in routine target_process_has_overlap_with\n");
       }
 
       //---------------
@@ -517,6 +541,16 @@ int main (void) {
             if (global_tgt_ids[i] != ref_global_tgt_ids[k][i])
                PUT_ERR("error in global search results (onedirectional 3 PEs)\n");
          }
+
+         if (source_process_has_overlap_with(search[k], k))
+            PUT_ERR("error in routine source_process_has_overlap_with\n");
+
+         if (source_process_has_overlap_with(search[k], k^1))
+            PUT_ERR("error in routine source_process_has_overlap_with\n");
+
+         if (!source_process_has_overlap_with(search[k], 2))
+            PUT_ERR("error in routine source_process_has_overlap_with\n");
+
       }
 
       //---------------------
@@ -540,7 +574,14 @@ int main (void) {
          if (!check_ids((int*)get_dependencies_of_element(*matching_local_cells, 0),
                         (int*)ref_matching_local_cell_ids[k], 6))
             PUT_ERR("error in global search results (onedirectional 3 PEs)\n");
+
+         if (!target_process_has_overlap_with(search[2], k))
+            PUT_ERR("error in routine target_process_has_overlap_with\n");
       }
+
+      if (target_process_has_overlap_with(search[2], 2))
+         PUT_ERR("error in routine target_process_has_overlap_with\n");
+
 
       //---------------
       // cleanup
@@ -700,7 +741,7 @@ int main (void) {
       // for both processes
       for (k = 0; k < 2; ++k) {
 
-         // for both domains
+         // for both subdomains
          for (i = 0; i < 2; ++i) {
 
             results = get_search_results(search[k], i, k^1);
@@ -723,6 +764,12 @@ int main (void) {
                   PUT_ERR("error in global search results (bidirectional 2 PEs 2 subdomains)\n");
             }
          }
+
+         if (!source_process_has_overlap_with(search[k], k^1))
+            PUT_ERR("error in routine source_process_has_overlap_with\n");
+
+         if (source_process_has_overlap_with(search[k], k))
+            PUT_ERR("error in routine source_process_has_overlap_with\n");
       }
 
       //---------------
