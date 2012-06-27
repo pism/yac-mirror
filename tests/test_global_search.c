@@ -149,7 +149,7 @@ int main (void) {
 
          src_per_tgt = get_dependencies_of_element(*results, i);
 
-         if (!check_ids(src_per_tgt, ref_src_per_tgt[i], ref_num_src_per_tgt[i]))
+         if (!check_ids((int*)src_per_tgt, (int*)ref_src_per_tgt[i], ref_num_src_per_tgt[i]))
             PUT_ERR("error in global search results (onedirectional 2 PEs)\n");
 
          if (global_tgt_ids[i] != ref_global_tgt_ids[i])
@@ -172,8 +172,8 @@ int main (void) {
 
       unsigned ref_matching_local_cell_ids[4] = {0,1,2,3};
 
-      if (!check_ids(get_dependencies_of_element(*matching_local_cells, 0),
-                                                 ref_matching_local_cell_ids, 4))
+      if (!check_ids((int*)get_dependencies_of_element(*matching_local_cells, 0),
+                     (int*)ref_matching_local_cell_ids, 4))
          PUT_ERR("error in global search results (onedirectional 2 PEs)\n");
 
       //---------------
@@ -317,7 +317,7 @@ int main (void) {
 
             src_per_tgt = get_dependencies_of_element(*results, i);
 
-            if (!check_ids(src_per_tgt, ref_src_per_tgt[k][i], ref_num_src_per_tgt[k][i]))
+            if (!check_ids((int*)src_per_tgt, (int*)ref_src_per_tgt[k][i], ref_num_src_per_tgt[k][i]))
                PUT_ERR("error in global search results (bidirectional 2 PEs)\n");
 
             if (global_tgt_ids[i] != ref_global_tgt_ids[i])
@@ -343,8 +343,8 @@ int main (void) {
 
          unsigned ref_matching_local_cell_ids[4] = {0,1,2,3};
 
-         if (!check_ids(get_dependencies_of_element(*matching_local_cells, 0),
-                                                    ref_matching_local_cell_ids, 4))
+         if (!check_ids((int*)get_dependencies_of_element(*matching_local_cells, 0),
+                        (int*)ref_matching_local_cell_ids, 4))
             PUT_ERR("error in global search results (bidirectional 2 PEs)\n");
       }
 
@@ -511,7 +511,7 @@ int main (void) {
 
             src_per_tgt = get_dependencies_of_element(*results, i);
 
-            if (!check_ids(src_per_tgt, ref_src_per_tgt[k][i], ref_num_src_per_tgt[k][i]))
+            if (!check_ids((int*)src_per_tgt, (int*)ref_src_per_tgt[k][i], ref_num_src_per_tgt[k][i]))
                PUT_ERR("error in global search results (onedirectional 3 PEs)\n");
 
             if (global_tgt_ids[i] != ref_global_tgt_ids[k][i])
@@ -537,8 +537,8 @@ int main (void) {
 
          unsigned ref_matching_local_cell_ids[2][6] = {{0,1,3,4,6,7},{1,2,4,5,7,8}};
 
-         if (!check_ids(get_dependencies_of_element(*matching_local_cells, 0),
-                                                    ref_matching_local_cell_ids[k], 6))
+         if (!check_ids((int*)get_dependencies_of_element(*matching_local_cells, 0),
+                        (int*)ref_matching_local_cell_ids[k], 6))
             PUT_ERR("error in global search results (onedirectional 3 PEs)\n");
       }
 
@@ -716,7 +716,7 @@ int main (void) {
 
                src_per_tgt = get_dependencies_of_element(*results, j);
 
-               if (!check_ids(src_per_tgt, ref_src_per_tgt[k][i][j], ref_num_src_per_tgt[k][i][j]))
+               if (!check_ids((int*)src_per_tgt, (int*)ref_src_per_tgt[k][i][j], ref_num_src_per_tgt[k][i][j]))
                   PUT_ERR("error in global search results (bidirectional 2 PEs 2 subdomains)\n");
 
                if (global_tgt_ids[j] != ref_global_tgt_ids[k][i][j])
