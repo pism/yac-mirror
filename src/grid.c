@@ -96,6 +96,9 @@ unsigned get_size_x_coords(struct grid const grid) {
       return grid.child_callback->get_size_x_coords(grid);
    else
       abort_message ( "ERROR: get_size_x_coords: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
 }
 
 unsigned get_size_y_coords(struct grid const grid) {
@@ -107,6 +110,9 @@ unsigned get_size_y_coords(struct grid const grid) {
       return grid.child_callback->get_size_y_coords(grid);
    else
       abort_message ( "ERROR: get_size_y_coords: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
 }
 
 unsigned get_size_cell_grid_x_coords(struct grid const grid) {
@@ -118,6 +124,9 @@ unsigned get_size_cell_grid_x_coords(struct grid const grid) {
       return grid.child_callback->get_size_cell_grid_x_coords(grid);
    else
       abort_message ( "ERROR: get_size_cell_grid_x_coords: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
 }
 
 unsigned get_size_cell_grid_y_coords(struct grid const grid) {
@@ -129,6 +138,9 @@ unsigned get_size_cell_grid_y_coords(struct grid const grid) {
       return grid.child_callback->get_size_cell_grid_y_coords(grid);
    else
       abort_message ( "ERROR: get_size_cell_grid_y_coords: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
 }
 
 unsigned get_num_grid_cells (struct grid const grid) {
@@ -140,6 +152,9 @@ unsigned get_num_grid_cells (struct grid const grid) {
       return grid.child_callback->get_num_grid_cells(grid);
    else
       abort_message ( "ERROR: get_num_grid_cells: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
 }
 
 unsigned get_num_grid_corners (struct grid const grid) {
@@ -151,6 +166,9 @@ unsigned get_num_grid_corners (struct grid const grid) {
       return grid.child_callback->get_num_grid_corners(grid);
    else
       abort_message ( "ERROR: get_num_grid_corners: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
 }
 
 unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index) {
@@ -162,6 +180,9 @@ unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index) {
       return grid.child_callback->get_num_cell_corners(grid, cell_index);
    else
       abort_message ( "ERROR: get_num_cell_corners: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
 }
 
 unsigned get_num_corner_cells (struct grid const grid, unsigned corner_index) {
@@ -173,6 +194,9 @@ unsigned get_num_corner_cells (struct grid const grid, unsigned corner_index) {
       return grid.child_callback->get_num_corner_cells(grid, corner_index);
    else
       abort_message ( "ERROR: get_num_corner_cells: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
 }
 
 unsigned get_num_cell_edges (struct grid const grid, unsigned cell_index) {
@@ -188,6 +212,9 @@ unsigned get_num_grid_edges (struct grid * grid) {
       return grid->child_callback->get_num_grid_edges(grid);
    else
       abort_message ( "ERROR: get_num_grid_edges: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
 }
 
 unsigned get_num_corner_edges (struct grid * grid, unsigned corner_index) {
@@ -199,6 +226,9 @@ unsigned get_num_corner_edges (struct grid * grid, unsigned corner_index) {
       return grid->child_callback->get_num_corner_edges(grid, corner_index);
    else
       abort_message ( "ERROR: get_num_corner_edges: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
 }
 
 unsigned const * get_corner_edges (struct grid * grid, unsigned corner_index) {
@@ -210,6 +240,9 @@ unsigned const * get_corner_edges (struct grid * grid, unsigned corner_index) {
       return grid->child_callback->get_corner_edges(grid, corner_index);
    else
       abort_message ( "ERROR: get_corner_edges: grid declaration  is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return NULL;
 }
 
 unsigned const * get_cell_edge_indices (struct grid * grid, unsigned cell_index) {
@@ -221,6 +254,9 @@ unsigned const * get_cell_edge_indices (struct grid * grid, unsigned cell_index)
       return grid->child_callback->get_cell_edge_indices(grid, cell_index);
    else
       abort_message ( "ERROR: get_cell_edge_indices: grid declaration  is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return NULL;
 }
 
 enum edge_type get_edge_type(struct grid const grid, unsigned edge_index) {
@@ -232,6 +268,9 @@ enum edge_type get_edge_type(struct grid const grid, unsigned edge_index) {
       return grid.child_callback->get_edge_type(grid, edge_index);
    else
       abort_message ( "ERROR: get_edge_type: grid declaration  is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   exit(EXIT_FAILURE);
 }
 
 unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_index) {
@@ -243,6 +282,9 @@ unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_
       return grid.child_callback->get_cell_corner_indices(grid, cell_index);
    else
       abort_message ( "ERROR: get_cell_corner_indices: grid declaration  is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return NULL;
 }
 
 unsigned const * get_corner_cell_indices (struct grid const grid, unsigned corner_index) {
@@ -254,6 +296,9 @@ unsigned const * get_corner_cell_indices (struct grid const grid, unsigned corne
       return grid.child_callback->get_corner_cell_indices(grid, corner_index);
    else
       abort_message ( "ERROR: get_corner_cell_indices: grid declaration  is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return NULL;
 }
 
 unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index) {
@@ -265,6 +310,9 @@ unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index)
       return grid.child_callback->get_cell_x_coords(grid, cell_index);
    else
       abort_message ( "ERROR: get_cell_x_coords: grid declaration  is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return NULL;
 }
 
 unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index) {
@@ -276,6 +324,9 @@ unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index)
       return grid.child_callback->get_cell_y_coords(grid, cell_index);
    else
       abort_message ( "ERROR: get_cell_y_coords: grid declaration  is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return NULL;
 }
 
 unsigned get_corner_x_coord (struct grid const grid, unsigned corner_index) {
@@ -287,6 +338,9 @@ unsigned get_corner_x_coord (struct grid const grid, unsigned corner_index) {
       return grid.child_callback->get_corner_x_coord(grid, corner_index);
    else
       abort_message ( "ERROR: get_corner_x_coord: grid declaration  is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
 }
 
 unsigned get_corner_y_coord (struct grid const grid, unsigned corner_index) {
@@ -298,6 +352,9 @@ unsigned get_corner_y_coord (struct grid const grid, unsigned corner_index) {
       return grid.child_callback->get_corner_y_coord(grid, corner_index);
    else
       abort_message ( "ERROR: get_corner_y_coord: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
 }
 
 int get_aux_grid_cell(struct grid * grid, unsigned corner_index,
@@ -310,6 +367,9 @@ int get_aux_grid_cell(struct grid * grid, unsigned corner_index,
       return grid->child_callback->get_aux_grid_cell(grid, corner_index, cell_indices, edge_type);
    else
       abort_message ( "ERROR: get_aux_grid_cell: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
 }
 
 struct const_dep_list get_cell_neigh_dep_list(struct grid * grid) {
@@ -321,6 +381,9 @@ struct const_dep_list get_cell_neigh_dep_list(struct grid * grid) {
       return grid->child_callback->get_cell_neigh_dep_list(grid);
    else
       abort_message ( "ERROR: get_cell_neigh_dep_list: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   exit(EXIT_FAILURE);
 }
 
 unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon, 
