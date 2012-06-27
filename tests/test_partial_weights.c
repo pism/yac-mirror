@@ -214,7 +214,7 @@ int main (void) {
   }
 
   if ( weight_sum - 1.0 > tol || weight_sum + 1.0 < tol ) {
-    printf ("weight sum is %llf \n", weight_sum); 
+    printf ("weight sum is %.15f \n", weight_sum); 
     abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
   }
 
