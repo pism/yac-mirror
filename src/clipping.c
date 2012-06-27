@@ -109,7 +109,6 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
   unsigned source_edge;       /* source edge index */
   unsigned target_edge;       /* target edge index */
 
-  unsigned maxM;              /* naximum possible degree of the polygon */
   unsigned ncs;               /* number of vertices of source cell */
   unsigned nct;               /* number of vertices of target cell */
   unsigned n;                 /* loop index over source cells */
@@ -264,7 +263,7 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
           else {
 
             /* change trail intersection */
-            trail = ++trail%2;
+            trail ^= 1;
 
             if ( point_in_cell ( edge_t.points[edgeVertex], source_cell[n] ) ) {
               action = polygon_add_vertex ( trail, intersect, n, edge_t.points[edgeVertex] );
@@ -306,7 +305,7 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
           else {
 
             /* change trail intersection */
-            trail = ++trail%2;
+            trail ^= 1;
 
             if (  point_in_cell ( edge_s.points[edgeVertex], target_cell ) ) {
               action = polygon_add_vertex ( trail, intersect, n, edge_s.points[edgeVertex] );
