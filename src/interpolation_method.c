@@ -93,7 +93,7 @@ struct global_ids_exchange_data {
    void * user_data;
 };
 
-static void insertion_sort(unsigned element, unsigned * a, unsigned * curr_length) {
+static void insertion_sort(int element, int * a, unsigned * curr_length) {
 
    unsigned i, j;
 
