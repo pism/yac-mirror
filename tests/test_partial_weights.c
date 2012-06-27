@@ -19,7 +19,6 @@ int main (void) {
 
   double weight_sum;
 
-  struct point point;
   struct grid_cell *SourceCell;
   struct grid_cell  TargetCell;
 

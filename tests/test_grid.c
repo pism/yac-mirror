@@ -1803,8 +1803,6 @@ int main (void) {
 
    { // test get_2d_grid_extent on some mean cases
 
-      unsigned i;
-
       {
          double coord_x[3] = {0,120,240};
          double coord_y[3] = {85,85,85};
@@ -1824,8 +1822,6 @@ int main (void) {
          double grid_extent[2][2];
 
          get_2d_grid_extent(&unstruct_grid, grid_extent);
-
-         double ref_grid_extent[2][2] = {{0,360},{85,90}};
 
          if (grid_extent[0][1] - grid_extent[0][0] < 360.0 - tol ||
              grid_extent[1][0] > 85.0 + tol ||
@@ -1854,8 +1850,6 @@ int main (void) {
          double grid_extent[2][2];
 
          get_2d_grid_extent(&unstruct_grid, grid_extent);
-
-         double ref_grid_extent[2][2] = {{0,360},{85,90}};
 
          if (grid_extent[0][1] - grid_extent[0][0] < 360.0 - tol ||
              grid_extent[1][0] > 85.0 + tol ||

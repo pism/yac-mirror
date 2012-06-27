@@ -20,8 +20,6 @@ void read_fortran_dimensions ( FILE *fileId, struct fieldMetadata * fieldInfo, i
   int year, month, day, hour, minute;
   double second;
 
-  int accumulatedSteps;
-
   /* File structure of coupling restarts */
 
   /* 1st) field id */

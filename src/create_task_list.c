@@ -198,7 +198,7 @@ void delete_task_list () {
 
 void get_transient_configuration ( int * nbr_transient_couples, struct transient_couple **transient_couple ) {
 
-  int i,n;
+  int i;
   int nbr_couples;
   int couple;
 
@@ -262,7 +262,6 @@ int get_role ( int source_comp_id, int target_comp_id,
                int * component_ids ) {
 
   unsigned int i;
-  int role;
 
   /* The search can be applied for a sending and/or receiving component. */
 

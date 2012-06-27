@@ -11,9 +11,7 @@
 int main (void) {
 
   unsigned i;
-  unsigned inside;
 
-  struct point point;
   struct grid_cell *SourceCell, *TriSourceCell;
   struct grid_cell  TargetCell,  TriTargetCell;
 

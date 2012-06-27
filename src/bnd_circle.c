@@ -119,7 +119,7 @@ void get_cell_bounding_circle(struct grid_cell cell,
       coordinates_3d = malloc(buffer_size * 3 * sizeof(*coordinates_3d));
    }
 
-   unsigned i, j;
+   unsigned i;
    double middle_point[3];
 
    middle_point[0] = 0;
@@ -284,7 +284,7 @@ void get_grid_bounding_circle(struct grid grid,
 
    get_cell_bounding_circle(cell, bnd_circle);
 
-   unsigned i, j;
+   unsigned i;
    struct bounding_circle curr_bnd_circle;
    double base_vector_angle;
 

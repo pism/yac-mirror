@@ -494,8 +494,6 @@ static void get_grid_cell_unstruct(struct grid const grid, unsigned cell_index,
 
    unsigned num_corners;
 
-   double const tol = 1e-12;
-
    num_corners = get_num_cell_corners_unstruct(grid, cell_index);
 
    // if the memory for the coordintes needs to be reallocated
@@ -897,7 +895,7 @@ static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
 
    unstruct_grid = grid->child_data;
 
-   unsigned i, j, k;
+   unsigned j, k;
 
    unsigned const * adjacent_cells;
    unsigned num_adjacent_cells;

@@ -103,14 +103,9 @@ int main( int argc, char **argv ) {
 #else
 
   int c;
-  int digit_optind = 0;
-  int aopt = 0, bopt = 0;
-  char *copt = 0, *dopt = 0;
 
   /* values set by input argument */
 
-  char * gridFile;
-  char * baseName;
   char * fieldList;
   int restart  = 0;
 
@@ -142,8 +137,8 @@ int main( int argc, char **argv ) {
   userInput.endIdx   = 0;
 
   while ((c = getopt_long(argc, argv, "g:b:r:s:e:f:l:t:vh",
-			  long_options, &option_index)) != -1) {
-    int this_option_optind = optind ? optind : 1;
+         long_options, &option_index)) != -1) {
+
     switch (c) {
     case 'g':
       strcpy(userInput.gridFileName,optarg);

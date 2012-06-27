@@ -438,8 +438,6 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
           *(data->num_interpolated_points) * sizeof(*num_src_per_tgt));
    weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
 
-   unsigned other_subdomain_points_count = 0;
-
    int rank, comm_rank;
    comm_rank = get_comm_rank(*get_domain_comm(domain));
 

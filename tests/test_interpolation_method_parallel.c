@@ -143,23 +143,23 @@ void source_main(struct communicator global_comm,
    int global_corner_ids_p0[2][18] =
       {{0,1,2,6,7,8,12,13,14},
        {12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29}};
-   int corner_is_on_rank_p0[2][18] =
+   unsigned corner_is_on_rank_p0[2][18] =
       {{-1,-1,1,-1,-1,-1,0,-1,0},
        {-1, 0,-1, 1, 1, 1,-1,-1,-1,-1,-1, 1,-1,-1,-1,-1,-1,-1}};
    int global_cell_ids_p0[2][10] =
       {{0,1,2,5,6,7},
        {10,11,12,13,14,15,16,17,18,19}};
-   int cell_is_on_rank_p0[2][10] =
+   unsigned cell_is_on_rank_p0[2][10] =
       {{-1,-1,-1,-1,-1,-1},
        {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}};
 
    int global_corner_ids_p1[16] =
       { 2, 3, 4, 5,  8, 9,10,11, 14,15,16,17, 20,21,22,23};
-   int corner_is_on_rank_p1[16] =
+   unsigned corner_is_on_rank_p1[16] =
       {-1,-1,-1,-1,  0,-1,-1,-1,  0,-1,-1,-1,  0, 0, 0,-1};
    int global_cell_ids_p1[9] =
       {2,3,4,7,8,9,12,13,14};
-   int cell_is_on_rank_p1[9] =
+   unsigned cell_is_on_rank_p1[9] =
       {-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
    if (my_rank == 0)
@@ -345,11 +345,11 @@ void target_main(struct communicator global_comm,
    int global_corner_ids[2][16] =
       {{0,1,2,3,6,7,8,9,12,13,14,15,18,19,20,21},
        {3,4,5,9,10,11,15,16,17,21,22,23}};
-   int corner_is_on_rank[2][16] =
+   unsigned corner_is_on_rank[2][16] =
       {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},
        {0,-1,-1,0,-1,-1,0,-1,-1,0,-1,-1}};
    int global_cell_ids[2][9] = {{0,1,2,5,6,7,10,11,12}, {3,4,8,9,13,14}};
-   int cell_is_on_rank[2][9] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1},{-1,-1,-1,-1,-1,-1}};
+   unsigned cell_is_on_rank[2][9] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1},{-1,-1,-1,-1,-1,-1}};
 
    init_subdomain_unstruct(&subdomain, &grid, target_comm,
                            global_corner_ids[my_rank], corner_is_on_rank[my_rank],
