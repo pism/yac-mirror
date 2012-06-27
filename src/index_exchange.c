@@ -67,6 +67,7 @@ int * msg_fm_src;
 
 /** \file index_exchange.c
   * \brief Data exchange (put and get) based on \ref index_search 
+ **/
 
 /* ---------------------------------------------------------------------- */
 
