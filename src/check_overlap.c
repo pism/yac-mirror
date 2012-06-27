@@ -918,16 +918,18 @@ static int edge_direction(struct edge edge) {
 
    return (get_angle_deg(edge.points[0].lon, edge.points[1].lon) > 0.0) ? 1 : -1;
 }
-static int edge_direction2(struct point a, struct point b) {
 
-   // check if the edge is a meridian
-   if (fabs(90.0 - fabs(a.lat)) < tol ||
-       fabs(90.0 - fabs(b.lat)) < tol ||
-       fabs(get_angle_deg(a.lon, b.lon)) < tol)
-      return 0;
+// MoHa: currently not in use
+// static int edge_direction2(struct point a, struct point b) {
 
-   return (get_angle_deg(a.lon, b.lon) > 0.0) ? 1 : -1;
-}
+   // // check if the edge is a meridian
+   // if (fabs(90.0 - fabs(a.lat)) < tol ||
+       // fabs(90.0 - fabs(b.lat)) < tol ||
+       // fabs(get_angle_deg(a.lon, b.lon)) < tol)
+      // return 0;
+
+   // return (get_angle_deg(a.lon, b.lon) > 0.0) ? 1 : -1;
+// }
 
 // checks whether a point is within a cell
 int point_in_cell (struct point point, struct grid_cell cell) {
