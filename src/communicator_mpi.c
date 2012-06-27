@@ -520,13 +520,13 @@ void comm_split_intercomm_mpi(struct communicator comm, int group,
 
       if (local_group_ranks != NULL)
          mpi_err_handler(MPI_Group_translate_ranks(local_group, local_comm_size,
-                                                   local_ranks, global_group,
-                                                   local_group_ranks), mpi_comm->comm);
+                                                   (int*)local_ranks, global_group,
+                                                   (int*)local_group_ranks), mpi_comm->comm);
 
       if (remote_group_ranks != NULL)
          mpi_err_handler(MPI_Group_translate_ranks(remote_group, remote_comm_size,
-                                                   local_ranks, global_group,
-                                                   remote_group_ranks), mpi_comm->comm);
+                                                   (int*)local_ranks, global_group,
+                                                   (int*)remote_group_ranks), mpi_comm->comm);
       free(local_ranks);
    }
 
