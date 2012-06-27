@@ -196,9 +196,9 @@ void write_grid_to_file(struct grid grid, char * name) {
 
 int file_exists(const char * filename) {
 
-   FILE * file;
+   FILE * file = fopen(filename, "r");
 
-   if (file = fopen(filename, "r")) {
+   if (file != NULL) {
       fclose(file);
       return 1;
    }
