@@ -55,7 +55,7 @@ int open_icon_output ( char * input_file );
  * To close a NetCDF file
  * @param[in] fileId NetCDF file ID as it was returned by open_icon_output
  */
-int close_icon_output ( int fileId );
+void close_icon_output ( int fileId );
 
 /**
  * To read in the dimensions for arrays stored in the file
@@ -87,6 +87,6 @@ void free_memory ( void * data );
  * @param[in]  timestep to read from the NetCDF file
  * @param[in]  vertical level to read from the NetCDF file
  */
-int read_icon_timestep_level ( int fileId, void * cell_data, struct fieldMetadata fieldInfo, int timestep, int level );
+void read_icon_timestep_level ( int fileId, void * cell_data, struct fieldMetadata fieldInfo, int timestep, int level );
 
 #endif // ICON_DATA_H

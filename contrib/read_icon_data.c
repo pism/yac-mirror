@@ -28,7 +28,7 @@ int open_icon_output ( char * input_file ) {
 
 /* ------------------------------------------------ */
 
-int close_icon_output ( int ncid ) {
+void close_icon_output ( int ncid ) {
     status = nc_close(ncid);
     if (status != NC_NOERR) handle_error(status);
 }
@@ -169,7 +169,7 @@ void free_memory ( void * data ) {
 
 /* ------------------------------------------------ */
 
-int read_icon_timestep_level ( int fileId, void * cell_data, struct fieldMetadata fieldInfo, int timeStep, int level ) {
+void read_icon_timestep_level ( int fileId, void * cell_data, struct fieldMetadata fieldInfo, int timeStep, int level ) {
 
   /* ... extract one level */
 
