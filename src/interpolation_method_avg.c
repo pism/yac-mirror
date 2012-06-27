@@ -265,8 +265,8 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
 
    comm_rank = get_comm_rank(*get_domain_comm(method_avg->field->domain));
 
-   //check for remote points that are required for the interpolation
    for (i = 0; i < *(data->num_interpolated_points); ++i) {
+   //check for remote points that are required for the interpolation
 
       unsigned const * src_points;
       unsigned num_src_points;
@@ -281,7 +281,7 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
       for (j = 0; j < num_src_points; ++j) {
 
          if (is_halo_point(method_avg->field->domain, data->tgt_to_subdomain[i],
-                           CORNER, src_points[j], &rank)) {
+                           CORNER, src_points[j], (unsigned *)&rank)) {
 
             if (rank != comm_rank) {
                ENSURE_ARRAY_SIZE(*remote_points, remote_points_size,
@@ -454,7 +454,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
       for (k = 0; k < num_src_per_tgt[i]; ++k) {
 
          if (is_halo_point(domain, data->tgt_to_subdomain[i], CORNER,
-                           src_points[k], &rank)) {
+                           src_points[k], (unsigned *)&rank)) {
 
             if (rank != comm_rank) {
 
