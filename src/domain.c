@@ -279,6 +279,9 @@ int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
       default:
          abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
    };
+
+   // routine will never reach this points
+   return NULL;
 }
 
 unsigned is_halo_point(struct domain * domain, unsigned subdomain_idx,
@@ -356,6 +359,9 @@ struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdo
       default:
          abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
    };
+
+   // routine will never reach this points
+   exit(EXIT_FAILURE);
 }
 
 // returns the min and max of the global ids of the given subdomain
