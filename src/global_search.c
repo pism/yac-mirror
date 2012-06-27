@@ -170,24 +170,6 @@ void global_search_receive_results_callback(struct communicator * comm,
    free(matching_global_cell_ids);
 }
 
-static void sort_and_pack(int * array, unsigned * array_size) {
-
-   if (array_size == 0)
-      return;
-
-   quicksort_index(array, *array_size, NULL);
-
-   unsigned i, num_unique_elements;
-
-   for (i = 1, num_unique_elements = 1; i < *array_size; ++i) {
-
-      if (array[i] != array[i-1])
-         array[num_unique_elements++] = array[i];
-   }
-
-   *array_size = num_unique_elements;
-}
-
 void global_search_receive_grid_callback(struct communicator * comm,
                                          struct comm_message msg, void * user_data) {
 
@@ -247,7 +229,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
       matching_remote_global_ids_array_size = 0;
       num_matching_remote_global_ids = 0;
 
-      unsigned i, j, k, l, offset;
+      unsigned i, j, k, l;
 
       int * global_tgt_ids = NULL;
       unsigned global_tgt_ids_array_size = 0;
