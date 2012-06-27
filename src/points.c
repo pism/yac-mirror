@@ -72,7 +72,7 @@ void get_coordinate_array_sizes (struct grid grid, enum location location, unsig
 
       default:
 
-	 abort_message ( "ERROR: get_coordinate_array_sizes: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+         abort_message ( "ERROR: get_coordinate_array_sizes: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
 
    };
 }
@@ -88,8 +88,11 @@ unsigned get_data_size(struct points points) {
       case (EDGE):
          return get_num_grid_edges(points.base_grid);
       default:
-	 abort_message ( "ERROR: get_data_size: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+         abort_message ( "ERROR: get_data_size: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
    };
+
+   // routine will never reach this points
+   return -1;
 }
 
 void free_points(struct points * points) {
@@ -107,4 +110,7 @@ enum location get_location(int const location) {
   default:
     abort_message ( "ERROR: get_location: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
   };
+
+  // routine will never reach this point
+  return CORNER;
 }
