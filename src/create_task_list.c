@@ -296,6 +296,9 @@ int get_role ( int source_comp_id, int target_comp_id,
       return NONE;
     }
   }
+
+  // till now this routine will not reach this point
+  return NONE;
 }
 
 /* ---------------------------------------- */
