@@ -9,10 +9,14 @@
 
 int main (void) {
 
-  /* For the test at the pole we cannot get better than 1.0e-10, while
-     for the Equator test with long double we can get closer than 1.0e-64 */
+  /* For the test at the Equator we cannot get better than 1.0e-11, while
+     for the Pole test we are somewhat better.
 
-  static double const tol = 1.0e-10;
+    tolerance test for the deviation from 1 of  the sum of weights: 1.0e-11
+
+  */
+
+  static double const tol = 1.0e-11; // 
 
   unsigned n;
   double weight[100];
@@ -133,7 +137,7 @@ int main (void) {
   }
 
   if ( weight_sum - 1.0 > tol || weight_sum + 1.0 < tol ) {
-    printf ("weight sum is %lf \n", weight_sum); 
+    printf ("weight sum is %.15f \n", weight_sum); 
     abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
   }
 
