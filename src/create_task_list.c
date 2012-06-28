@@ -1,4 +1,4 @@
-//#define VERBOSE
+#define VERBOSE
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -14,7 +14,7 @@ int create_task_list ( int nbr_transient_couples, struct transient_couple * tran
 
   /* returned action: 0 if no search has to be performed
                       1 if some search has to be performed. */
-  int i,j;
+  int i,j,n;
 
   /* Initialisation */
 
@@ -50,15 +50,21 @@ int create_task_list ( int nbr_transient_couples, struct transient_couple * tran
      subsequent search steps including a point search.
    */
 
-  final_search = malloc ( nbr_final_searches * sizeof(final_search[0]) );
+  final_search = malloc ( nbr_final_searches * sizeof(*final_search) );
 
-  final_search[0].source_comp_id   = transient_couple[0].source_comp_id;
-  final_search[0].target_comp_id   = transient_couple[0].target_comp_id;
-  final_search[0].source_domain_id = transient_couple[0].source_domain_id;
-  final_search[0].target_domain_id = transient_couple[0].target_domain_id;
-  final_search[0].role             = transient_couple[0].role;
-  final_search[0].nbr_relations    = 1;
-  final_search[0].interpolation    = transient_couple[0].interpolation;
+  final_search[0].role              = transient_couple[0].role;
+  final_search[0].source_comp_id    = transient_couple[0].source_comp_id;
+  final_search[0].target_comp_id    = transient_couple[0].target_comp_id;
+  final_search[0].source_domain_id  = transient_couple[0].source_domain_id;
+  final_search[0].target_domain_id  = transient_couple[0].target_domain_id;
+  final_search[0].nbr_relations     = 1;
+  final_search[0].no_interpolations = transient_couple[0].no_interpolations;
+
+  final_search[0].interpolation = malloc ( final_search[0].no_interpolations * sizeof(final_search[0].interpolation[0]) );
+
+  for ( j = 0; j < final_search[0].no_interpolations; j++ ) {
+    final_search[0].interpolation[j] = transient_couple[0].interpolation[j];
+  }
 
   transient_couple[0].final_search_idx = 0;
 
@@ -68,16 +74,21 @@ int create_task_list ( int nbr_transient_couples, struct transient_couple * tran
 
     for ( i = 0; i < nbr_final_searches; i++ ) {
 
-      if ( (transient_couple[j].source_comp_id   == final_search[i].source_comp_id)   &&
-           (transient_couple[j].target_comp_id   == final_search[i].target_comp_id)   &&
-           (transient_couple[j].source_domain_id == final_search[i].source_domain_id) &&
-           (transient_couple[j].target_domain_id == final_search[i].target_domain_id) &&
-           (transient_couple[j].interpolation    == final_search[i].interpolation) ) {
+      if ( (transient_couple[j].source_comp_id    == final_search[i].source_comp_id)   &&
+           (transient_couple[j].target_comp_id    == final_search[i].target_comp_id)   &&
+           (transient_couple[j].source_domain_id  == final_search[i].source_domain_id) &&
+           (transient_couple[j].target_domain_id  == final_search[i].target_domain_id) &&
+           (transient_couple[j].no_interpolations == final_search[i].no_interpolations) ) {
 
-        transient_couple[j].final_search_idx = i;
-        final_search[i].nbr_relations++;
+        for ( n = 0; n < final_search[i].no_interpolations; n++ )
+	  if ( transient_couple[j].interpolation[n] != final_search[i].interpolation[n] ) break;
 
-        break;
+        if ( n == final_search[i].no_interpolations ) {
+	  transient_couple[j].final_search_idx = i;
+	  final_search[i].nbr_relations++;
+
+	  break;
+	}
       }
     }
 
@@ -86,17 +97,20 @@ int create_task_list ( int nbr_transient_couples, struct transient_couple * tran
       /* as we do not have any such request in our existing list
          we add another task to the final search */
 
+      final_search = final_search_realloc ( nbr_final_searches, final_search );
+
       nbr_final_searches++;
-      final_search = realloc ( final_search, nbr_final_searches * sizeof(final_search[0]) );
 
-      final_search[nbr_final_searches-1].nbr_relations = 1;
+      final_search[nbr_final_searches-1].nbr_relations     = 1;
+      final_search[nbr_final_searches-1].source_comp_id    = transient_couple[j].source_comp_id;
+      final_search[nbr_final_searches-1].target_comp_id    = transient_couple[j].target_comp_id;
+      final_search[nbr_final_searches-1].source_domain_id  = transient_couple[j].source_domain_id;
+      final_search[nbr_final_searches-1].target_domain_id  = transient_couple[j].target_domain_id;
+      final_search[nbr_final_searches-1].no_interpolations = transient_couple[j].no_interpolations;
 
-      final_search[nbr_final_searches-1].source_comp_id   = transient_couple[j].source_comp_id;
-      final_search[nbr_final_searches-1].target_comp_id   = transient_couple[j].target_comp_id;
-      final_search[nbr_final_searches-1].source_domain_id = transient_couple[j].source_domain_id;
-      final_search[nbr_final_searches-1].target_domain_id = transient_couple[j].target_domain_id;
-      final_search[nbr_final_searches-1].interpolation    = transient_couple[j].interpolation;
-
+      for ( i = 0; i < transient_couple[j].no_interpolations; i++ ) {
+	final_search[nbr_final_searches-1].interpolation[i] = transient_couple[j].interpolation[i];
+      }
       /* remember the position where we can find the task descripton for a given transient couple */
 
       transient_couple[j].final_search_idx = nbr_final_searches-1;
@@ -109,7 +123,7 @@ int create_task_list ( int nbr_transient_couples, struct transient_couple * tran
              final_search[i].source_domain_id,
              final_search[i].target_comp_id,
              final_search[i].target_domain_id,
-             final_search[i].interpolation);
+             final_search[i].interpolation[0]);
   }
   printf ( " ------------ \n");
 #endif
@@ -198,13 +212,14 @@ void delete_task_list () {
 
 void get_transient_configuration ( int * nbr_transient_couples, struct transient_couple **transient_couple ) {
 
-  int i;
+  int i,j;
   int nbr_couples;
   int couple;
 
   int nbr_previous_transient_couples = 0;
+  int nbr_current_transient_couples = 0;
 
-  *nbr_transient_couples = 0;
+   0;
 
   nbr_couples = get_number_of_couples();
 #ifdef VERBOSE
@@ -213,8 +228,8 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
   for ( couple = 0; couple < nbr_couples; couple++ ) {
 
     nbr_previous_transient_couples = *nbr_transient_couples;
-
-    *nbr_transient_couples += get_number_of_transient_couples ( couple );
+    nbr_current_transient_couples  = *nbr_transient_couples;
+    nbr_current_transient_couples += get_number_of_transient_couples ( couple );
 #ifdef VERBOSE
     printf ("... get_transient_configuration: Number of transfer task from xml is %i\n", *nbr_transient_couples); 
 #endif
@@ -222,18 +237,21 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
 #ifdef VERBOSE
       printf ("... get_transient_configuration: malloc %i transient couple\n", *nbr_transient_couples );
 #endif
-      *transient_couple = malloc ( *nbr_transient_couples * sizeof(**transient_couple) );
+      *transient_couple = malloc ( nbr_current_transient_couples * sizeof(**transient_couple) );
     }
     else {
-      *transient_couple = realloc ( *transient_couple, *nbr_transient_couples * sizeof(**transient_couple) );
+#ifdef VERBOSE
+      printf ("... get_transient_configuration: realloc %i transient couple\n", nbr_current_transient_couples );
+#endif
+      *transient_couple = transient_realloc ( nbr_previous_transient_couples, nbr_current_transient_couples, *transient_couple );
     }
 
     /* Use XML input to describe transfer tasks */
 
 #ifdef VERBOSE
-    printf ("... get_transient_configuration: fill %i transient couple\n", *nbr_transient_couples); 
+    printf ("... get_transient_configuration: fill %i transient couple\n", nbr_current_transient_couples); 
 #endif
-    for ( i = nbr_previous_transient_couples; i < *nbr_transient_couples; i++ ) {
+    for ( i = nbr_previous_transient_couples; i < nbr_current_transient_couples; i++ ) {
 #ifdef VERBOSE
       printf ("... get_transient_configuration: fill %i\n", i);
 #endif
@@ -244,7 +262,11 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
       (*transient_couple)[i].target_comp_id    = get_target_component_id     (couple,i);
       (*transient_couple)[i].target_domain_id  = get_target_grid_id          (couple,i);
       (*transient_couple)[i].no_interpolations = get_number_of_interpolations(couple,i);
-      (*transient_couple)[i].interpolation     = get_interpolation ( couple, i, 1 );
+      (*transient_couple)[i].interpolation = malloc ( (*transient_couple)[i].no_interpolations * sizeof( (*transient_couple)[i].interpolation[0]));
+      for ( j = 0; j < (*transient_couple)[i].no_interpolations; j++ ) {
+	(*transient_couple)[i].interpolation[j]  = get_interpolation ( couple, i, j );
+        printf ("... get_transient_configuration: interpolation %i \n", (*transient_couple)[i].interpolation[j]); 
+      }
 #ifdef VERBOSE
       printf ("... get_transient_configuration: source_comp_id %i \n", (*transient_couple)[i].source_comp_id); 
       printf ("... get_transient_configuration: target_comp_id %i \n", (*transient_couple)[i].target_comp_id); 
@@ -253,6 +275,7 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
 #endif
     }
   }
+  *nbr_transient_couples = nbr_current_transient_couples;
 }
 
 /* ---------------------------------------- */
@@ -362,6 +385,72 @@ void get_transient_domain ( struct transient_couple * transient,
   }
 #endif
 }
+
+/* ---------------------------------------- */
+
+struct transient_couple * transient_realloc ( int nbr_previous_transient_couples,
+                                              int nbr_transient_couples,
+                                              struct transient_couple * transient_couple ) {
+  int i,j;
+
+  struct transient_couple * transient_couple_new = malloc ( nbr_transient_couples * sizeof(*transient_couple_new) );
+
+  for ( i = 0; i < nbr_previous_transient_couples; i++ ) {
+    transient_couple_new[i].role              = transient_couple[i].role;
+    transient_couple_new[i].global_field_id   = transient_couple[i].global_field_id;
+    transient_couple_new[i].source_comp_id    = transient_couple[i].source_comp_id;
+    transient_couple_new[i].source_domain_id  = transient_couple[i].source_domain_id;
+    transient_couple_new[i].target_comp_id    = transient_couple[i].target_comp_id;
+    transient_couple_new[i].target_domain_id  = transient_couple[i].target_domain_id;
+    transient_couple_new[i].no_interpolations = transient_couple[i].no_interpolations;
+    transient_couple_new[i].interpolation = malloc ( transient_couple_new[i].no_interpolations * sizeof(transient_couple_new[i].interpolation[0]));
+    for ( j = 0; j <  transient_couple_new[i].no_interpolations; j++ ) {
+      transient_couple_new[i].interpolation[j] = transient_couple[i].interpolation[j];
+    }
+  }
+
+  for ( i = 0; i < nbr_previous_transient_couples; i++ ) {
+    free(transient_couple[i].interpolation);
+  }
+  free(transient_couple);
+  transient_couple = NULL;
+
+  return transient_couple_new;
+}
+
+
+/* ---------------------------------------- */
+
+struct final_search * final_search_realloc ( int nbr_previous,
+                                             struct final_search * final_search ) {
+  int i,j;
+
+  struct final_search * final_search_new = malloc ( (nbr_previous+1) * sizeof(*final_search_new) );
+
+  for ( i = 0; i < nbr_previous; i++ ) {
+    final_search_new[i].role              = final_search[i].role;
+    final_search_new[i].source_comp_id    = final_search[i].source_comp_id;
+    final_search_new[i].source_domain_id  = final_search[i].source_domain_id;
+    final_search_new[i].target_comp_id    = final_search[i].target_comp_id;
+    final_search_new[i].target_domain_id  = final_search[i].target_domain_id;
+    final_search_new[i].basic_search_idx  = final_search[i].basic_search_idx;
+    final_search_new[i].nbr_relations     = final_search[i].nbr_relations;
+    final_search_new[i].no_interpolations = final_search[i].no_interpolations;
+    final_search_new[i].interpolation = malloc ( final_search_new[i].no_interpolations * sizeof(final_search_new[i].interpolation[0]));
+    for ( j = 0; j <  final_search_new[i].no_interpolations; j++ ) {
+      final_search_new[i].interpolation[j] = final_search[i].interpolation[j];
+    }
+  }
+
+  for ( i = 0; i < nbr_previous; i++ ) {
+    free(final_search[i].interpolation);
+  }
+  free(final_search);
+  final_search = NULL;
+
+  return final_search_new;
+}
+
 
 /* ---------------------------------------- */
 

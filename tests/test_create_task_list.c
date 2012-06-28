@@ -42,7 +42,8 @@ int main () {
     transient_couple[i].target_comp_id    = i;
     transient_couple[i].target_domain_id  = 1;
     transient_couple[i].no_interpolations = 1;
-    transient_couple[i].interpolation     = i % 2;
+    transient_couple[i].interpolation = malloc ( transient_couple[i].no_interpolations * sizeof ( transient_couple[i].interpolation ) );
+    transient_couple[i].interpolation[0]  = i % 2;
   }
 
   action = create_task_list ( nbr_transient_couples, transient_couple, nbr_components, component_ids );
@@ -52,15 +53,13 @@ int main () {
     return TEST_EXIT_CODE;
   }
 
-  free(transient_couple);
-
   /* Free test for playing around */
 
   delete_task_list();
 
   nbr_transient_couples = 100;
 
-  transient_couple = malloc ( nbr_transient_couples * sizeof(*transient_couple) );
+  transient_couple = transient_realloc ( 2, nbr_transient_couples, transient_couple );
 
   /* Mimick XML input to describe transfer tasks */
 
@@ -71,7 +70,8 @@ int main () {
     transient_couple[i].target_comp_id    = i % 4;
     transient_couple[i].target_domain_id  = 1;
     transient_couple[i].no_interpolations = 1;
-    transient_couple[i].interpolation     = i % 50;
+    transient_couple[i].interpolation = malloc ( transient_couple[i].no_interpolations * sizeof ( transient_couple[i].interpolation ) );
+    transient_couple[i].interpolation[0]  = i % 50;
   }
 
   action = create_task_list ( nbr_transient_couples, transient_couple, nbr_components, component_ids );
@@ -110,3 +110,4 @@ void init_component_dummy (struct component * component, char const * name) {
 #endif
 
 }
+

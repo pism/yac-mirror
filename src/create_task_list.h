@@ -26,7 +26,7 @@ struct transient_couple {
   int target_comp_id;    //!< global target component ID
   int target_domain_id;  //!< global target domain ID
   int no_interpolations; //!< number of interpolations requested
-  int interpolation;     //!< interpolation type
+  int * interpolation;   //!< list of interpolation types
   int final_search_idx;  //!< link to final search  
 };
 
@@ -36,7 +36,8 @@ struct final_search {
   int source_domain_id;  //!< global source domain ID
   int target_comp_id;    //!< global target component ID
   int target_domain_id;  //!< global target component ID
-  int interpolation;     //!< interpolation type
+  int no_interpolations; //!< number of interpolations requested
+  int * interpolation;   //!< interpolation type
   int basic_search_idx;  //!< link to basic search
   int nbr_relations;     //!< number of basic searches covered
 };
@@ -141,5 +142,14 @@ int get_number_of_basic_searches ();
  *
  */
 int get_number_of_final_searches ();
+
+
+
+struct final_search * final_search_realloc ( int nbr_previous,
+                                             struct final_search * final_search );
+
+struct transient_couple * transient_realloc ( int nbr_previous_transient_couples,
+                                              int nbr_transient_couples,
+                                              struct transient_couple * transient_couple );
 
 #endif // CREATE_TASK_LIST_H
