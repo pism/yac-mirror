@@ -59,7 +59,8 @@ int main () {
 
   nbr_transient_couples = 100;
 
-  transient_couple = transient_realloc ( 2, nbr_transient_couples, transient_couple );
+  transient_couple = realloc ( transient_couple, nbr_transient_couples *
+                                                 sizeof(*transient_couple) );
 
   /* Mimick XML input to describe transfer tasks */
 
