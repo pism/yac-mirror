@@ -13,6 +13,9 @@
  * attributes.
  *
  * XML file must validate against schema coupling.xsd.
+ *
+ * For some examples on how to use the routines listed hear see:
+ * \ref config_xml_example_doc
  */
 
 //* typedefs ******************************************************************/

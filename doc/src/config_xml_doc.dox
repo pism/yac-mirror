@@ -1,14 +1,12 @@
 /**
- * @file config_xml_example_doc.h
+ * \page config_xml_example_doc Example on how to use XML routines from \ref config_xml.h
  *
- * @brief This document shows some examples how to use \file congfig_xml.h.
- *
- * If a component's name is known and is present in the given coupling xml
- * file, more information about the component can be retrieved by this name.
- * This is e.g. the component ID, or the transients it contains, and grids it
+ * If a %component's name is known and is present in the given coupling xml
+ * file, more information about the %component can be retrieved by this name.
+ * This is e.g. the %component ID, or the transients it contains, and grids it
  * uses.
  *
- * If the component name is given as a @c char*, the ID can be retrieved like
+ * If the %component name is given as a @c char*, the ID can be retrieved like
  * this:
  *
  * \code
@@ -18,7 +16,7 @@
  * }
  * \endcode
  *
- * Given the component ID, information about the component and its transients
+ * Given the %component ID, information about the %component and its transients
  * and grids can be retrieved.
  *
  * This example shows how to get information about the component's transients.
@@ -59,6 +57,4 @@
  * }
  * \endcode
  *
- *
  */
-
