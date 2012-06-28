@@ -31,7 +31,7 @@ int main () {
 
   /* Mimick XML configuration */
 
-  transient_couple = malloc ( nbr_transient_couples * sizeof(transient_couple[0]) );
+  transient_couple = malloc ( nbr_transient_couples * sizeof(*transient_couple) );
 
   /* Mimick XML input to describe transfer tasks */
 
@@ -53,14 +53,20 @@ int main () {
     return TEST_EXIT_CODE;
   }
 
-  /* Free test for playing around */
+  /* Free all memory to allow creating a brand new test */
 
   delete_task_list();
 
+  for ( i = 0 ; i < nbr_transient_couples; i++ ) {
+    free(transient_couple[i].interpolation);
+  }
+  free(transient_couple);
+
+  /* Free test for playing around */
+
   nbr_transient_couples = 100;
 
-  transient_couple = realloc ( transient_couple, nbr_transient_couples *
-                                                 sizeof(*transient_couple) );
+  transient_couple = malloc ( nbr_transient_couples * sizeof(*transient_couple) );
 
   /* Mimick XML input to describe transfer tasks */
 
