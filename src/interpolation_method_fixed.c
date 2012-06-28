@@ -18,16 +18,23 @@ finish_search_interpolation_method_fixed(struct interpolation_method ** method,
 void free_interpolation_method_fixed(struct interpolation_method * method);
 static struct global_search const *
 get_global_search(struct interpolation_method * method);
+static void
+set_finish_callback(struct interpolation_method * method,
+                    void (*callback)(void * user_data),
+                    void * user_data);
 
 static struct interpolation_method_vtable
    interpolation_method_fixed_vtable = {do_search_interpolation_method_fixed,
                                         finish_search_interpolation_method_fixed,
                                         free_interpolation_method_fixed,
-                                        get_global_search};
+                                        get_global_search,
+                                        set_finish_callback};
 
 struct interpolation_method_fixed {
 
    struct interpolation_method_vtable * vtable;
+   void (*finish_callback)(void * user_data);
+   void * finish_user_data;
    struct global_search * search;
    double fixed_value;
    struct communicator * comm;
@@ -47,6 +54,8 @@ new_interpolation_method_fixed(double fixed_value,
    method->search = search;
    method->comm = comm;
    method->vtable = &interpolation_method_fixed_vtable;
+   method->finish_callback = NULL;
+   method->finish_user_data = NULL;
 
    return (struct interpolation_method *)method;
 }
@@ -135,8 +144,8 @@ static void do_search_continue_fixed(void * user_data,
 
    free(data);
 
-   // send message to yourself to to mark this interpolation method as
-   // being finished
+   if (method_fixed->finish_callback != NULL)
+      method_fixed->finish_callback(method_fixed->finish_user_data);
 }
 
 static void
@@ -212,4 +221,17 @@ static struct global_search const *
 get_global_search(struct interpolation_method * method) {
 
    return ((struct interpolation_method_fixed*)(method))->search;
+}
+
+ static void
+ set_finish_callback(struct interpolation_method * method,
+                     void (*callback)(void * user_data),
+                     void * user_data) {
+
+   struct interpolation_method_fixed * method_fixed;
+
+   method_fixed = (struct interpolation_method_fixed*)method;
+
+   method_fixed->finish_callback = callback;
+   method_fixed->finish_user_data = user_data;
 }
