@@ -8,6 +8,9 @@
 #include "config_xml.h"
 #include "create_task_list.h"
 
+static int nbr_final_searches;
+static int nbr_basic_searches;
+
 int create_task_list ( int nbr_transient_couples, struct transient_couple * transient_couple, int nbr_components, int * component_ids ) {
 
   int action;
@@ -20,8 +23,8 @@ int create_task_list ( int nbr_transient_couples, struct transient_couple * tran
 
   action = 0;
 
-  int nbr_final_searches = 0;
-  int nbr_basic_searches = 0;
+  nbr_final_searches = 0;
+  nbr_basic_searches = 0;
 
   /* check whether local components are included in the xml list
      action == 0 means that no search tasks are requested for the
@@ -207,8 +210,15 @@ int create_task_list ( int nbr_transient_couples, struct transient_couple * tran
 /* ---------------------------------------- */
 
 void delete_task_list () {
+  int i;
   if (basic_search) free (basic_search);
-  if (final_search) free (final_search);
+
+  if (final_search) {
+    for ( i = 0; i < nbr_final_searches; i++ ) {
+      free (final_search[i].interpolation);
+    }
+    free (final_search);
+  }
 }
 
 /* ---------------------------------------- */

@@ -77,6 +77,13 @@ int main () {
 
   action = create_task_list ( nbr_transient_couples, transient_couple, nbr_components, component_ids );
 
+  /* and clean up again */
+
+  delete_task_list();
+
+  for ( i = 0 ; i < nbr_transient_couples; i++ ) {
+    free(transient_couple[i].interpolation);
+  }
   free(transient_couple);
 
   return TEST_EXIT_CODE;
