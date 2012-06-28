@@ -353,7 +353,6 @@ void get_transient_domain ( struct transient_couple * transient,
      component of this process. */
 
   /**  \todo Link domain with transient
-   *         - get global field IDs
    *         - get global domain/grid IDs
    *         - consider fields defined on several grid within one component
    **/

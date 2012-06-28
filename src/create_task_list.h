@@ -7,7 +7,6 @@
  *  The xml input is evaluated and a list of tasks is generated
  *  to trigger the search.
  *
- *  \todo final search may need to know about more than just the first interpolation
  **/
 
 enum role {
