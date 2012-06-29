@@ -16,12 +16,16 @@ int main (void) {
 
   */
 
-  static double const tol = 1.0e-11; // 
+  static unsigned maxIter = 2; // number of iterations to get better accuracy of the weights
+  static double const tol = 1.0e-30;
 
   unsigned n;
+  unsigned iter;
+
   double weight[100];
 
   double weight_sum;
+  double weight_diff;
 
   struct grid_cell *SourceCell;
   struct grid_cell  TargetCell;
@@ -131,13 +135,25 @@ int main (void) {
 
   polygon_partial_weights ( 4, SourceCell, TargetCell, weight );
 
-  weight_sum = 0.0;
-  for ( n = 0; n < nSourceCells; n++ ) {
-    weight_sum += weight[n];
+  weight_diff = 0.0;
+
+  for ( iter = 0; iter < maxIter; iter++ ) {
+
+    weight_sum = 0.0;
+
+    for ( n = 0; n < nSourceCells; n++ ) {
+      weight[n]  += weight[n] * weight_diff;
+      weight_sum += weight[n];
+    }
+
+    weight_diff = 1.0 - weight_sum;
+    printf ("weight sum is %.30f \n", weight_sum); 
+    printf ("weights are   %.20f %.20f %.20f  %.20f \n", weight[0],weight[1],weight[2],weight[3] ); 
+
   }
 
   if ( weight_sum - 1.0 > tol || weight_sum + 1.0 < tol ) {
-    printf ("weight sum is %.15f \n", weight_sum); 
+    printf ("weight sum is %.30f \n", weight_sum); 
     abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
   }
 
@@ -212,9 +228,21 @@ int main (void) {
 
   polygon_partial_weights ( 4, SourceCell, TargetCell, weight );
 
-  weight_sum = 0.0;
-  for ( n = 0; n < nSourceCells; n++ ) {
-    weight_sum += weight[n];
+  weight_diff = 0.0;
+
+  for ( int iter = 0; iter < 2; iter++ ) {
+
+    weight_sum = 0.0;
+
+    for ( n = 0; n < nSourceCells; n++ ) {
+      weight[n]  += weight[n] * weight_diff;
+      weight_sum += weight[n];
+    }
+
+    weight_diff = 1.0 - weight_sum;
+    printf ("weight sum is %.30f \n", weight_sum); 
+    printf ("weights are   %.20f %.20f %.20f  %.20f \n", weight[0],weight[1],weight[2],weight[3] ); 
+
   }
 
   if ( weight_sum - 1.0 > tol || weight_sum + 1.0 < tol ) {
