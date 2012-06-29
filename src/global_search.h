@@ -58,6 +58,7 @@ struct global_search {
                                    //!< that contains for each local subdomain the local
                                    //!< ids of cells that have an overlap with the
                                    //!< respective remote process
+                                   //!< (dimension [rank])
 
    // data of source domains
    unsigned * search_ids;  //!< search id (see \ref search_init) for each local %subdomain
