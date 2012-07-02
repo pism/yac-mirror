@@ -147,13 +147,16 @@ int main (void) {
     }
 
     weight_diff = 1.0 - weight_sum;
+#ifdef VERBOSE
     printf ("weight sum is %.30f \n", weight_sum); 
     printf ("weights are   %.20f %.20f %.20f  %.20f \n", weight[0],weight[1],weight[2],weight[3] ); 
-
+#endif
   }
 
   if ( weight_sum - 1.0 > tol || weight_sum + 1.0 < tol ) {
-    printf ("weight sum is %.30f \n", weight_sum); 
+#ifdef VERBOSE
+    printf ("weight sum is %.30f \n", weight_sum);
+#endif
     abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
   }
 
@@ -240,13 +243,16 @@ int main (void) {
     }
 
     weight_diff = 1.0 - weight_sum;
+#ifdef VERBOSE
     printf ("weight sum is %.30f \n", weight_sum); 
     printf ("weights are   %.20f %.20f %.20f  %.20f \n", weight[0],weight[1],weight[2],weight[3] ); 
-
+#endif
   }
 
   if ( weight_sum - 1.0 > tol || weight_sum + 1.0 < tol ) {
+#ifdef VERBOSE
     printf ("weight sum is %.15f \n", weight_sum); 
+#endif
     abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
   }
 
