@@ -1,3 +1,4 @@
+//#define VERBOSE
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -6,6 +7,8 @@
 #include "clipping.h"
 #include "utils.h"
 #include "tests.h"
+
+void correct_weights ( unsigned nSourceCells, double * weight );
 
 int main (void) {
 
@@ -16,16 +19,7 @@ int main (void) {
 
   */
 
-  static unsigned maxIter = 2; // number of iterations to get better accuracy of the weights
-  static double const tol = 1.0e-30;
-
-  unsigned n;
-  unsigned iter;
-
   double weight[100];
-
-  double weight_sum;
-  double weight_diff;
 
   struct grid_cell *SourceCell;
   struct grid_cell  TargetCell;
@@ -34,6 +28,8 @@ int main (void) {
 
   unsigned ncs  = 4;
   unsigned nct  = 4;
+
+  unsigned n;
 
   enum edge_type quad_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
@@ -133,32 +129,9 @@ int main (void) {
   SourceCell[3].coordinates_x[3] =  1.0;
   SourceCell[3].coordinates_y[3] = -0.6; 
 
-  polygon_partial_weights ( 4, SourceCell, TargetCell, weight );
+  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
 
-  weight_diff = 0.0;
-
-  for ( iter = 0; iter < maxIter; iter++ ) {
-
-    weight_sum = 0.0;
-
-    for ( n = 0; n < nSourceCells; n++ ) {
-      weight[n]  += weight[n] * weight_diff;
-      weight_sum += weight[n];
-    }
-
-    weight_diff = 1.0 - weight_sum;
-#ifdef VERBOSE
-    printf ("weight sum is %.30f \n", weight_sum); 
-    printf ("weights are   %.20f %.20f %.20f  %.20f \n", weight[0],weight[1],weight[2],weight[3] ); 
-#endif
-  }
-
-  if ( weight_sum - 1.0 > tol || weight_sum + 1.0 < tol ) {
-#ifdef VERBOSE
-    printf ("weight sum is %.30f \n", weight_sum);
-#endif
-    abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
-  }
+  correct_weights ( nSourceCells, weight );
 
   /* Next test is over the pole
 
@@ -229,32 +202,9 @@ int main (void) {
   SourceCell[3].coordinates_x[3] =  -45.0;
   SourceCell[3].coordinates_y[3] =   88.5; 
 
-  polygon_partial_weights ( 4, SourceCell, TargetCell, weight );
+  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
 
-  weight_diff = 0.0;
-
-  for ( int iter = 0; iter < 2; iter++ ) {
-
-    weight_sum = 0.0;
-
-    for ( n = 0; n < nSourceCells; n++ ) {
-      weight[n]  += weight[n] * weight_diff;
-      weight_sum += weight[n];
-    }
-
-    weight_diff = 1.0 - weight_sum;
-#ifdef VERBOSE
-    printf ("weight sum is %.30f \n", weight_sum); 
-    printf ("weights are   %.20f %.20f %.20f  %.20f \n", weight[0],weight[1],weight[2],weight[3] ); 
-#endif
-  }
-
-  if ( weight_sum - 1.0 > tol || weight_sum + 1.0 < tol ) {
-#ifdef VERBOSE
-    printf ("weight sum is %.15f \n", weight_sum); 
-#endif
-    abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
-  }
+  correct_weights ( nSourceCells, weight );
 
   /* Free memory allocated in main */
 
@@ -268,4 +218,45 @@ int main (void) {
   free (TargetCell.coordinates_y);
 
   return TEST_EXIT_CODE;
+}
+
+void correct_weights ( unsigned nSourceCells, double * weight ) {
+
+  static unsigned maxIter = 10; // number of iterations to get better accuracy of the weights
+  static double const tol = 1.0e-15;
+
+  unsigned n;
+  unsigned iter;
+
+  double weight_diff;
+  double weight_sum;
+
+  for ( iter = 0; iter < maxIter; iter++ ) {
+
+    weight_sum = 0.0;
+
+    if ( iter == 0 ) {
+      for ( n = 0; n < nSourceCells; n++ ) {
+	weight_sum += weight[n];
+      }
+    }
+    else {
+      for ( n = 0; n < nSourceCells; n++ ) {
+	weight[n] += weight[n] * weight_diff;
+	weight_sum += weight[n];
+      }
+    }
+    weight_diff = 1.0 - weight_sum;
+#ifdef VERBOSE
+    printf ("weight sum is %.15f \n", weight_sum); 
+    printf ("weights are   %.15f %.15f %.15f  %.15f \n", weight[0],weight[1],weight[2],weight[3] ); 
+#endif
+    if ( fabs(weight_diff) < tol ) break;
+  }
+  if ( fabs(weight_diff) > tol ) {
+#ifdef VERBOSE
+    printf ("weight sum is %.15f \n", weight_sum);
+#endif
+    abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
+  }
 }
