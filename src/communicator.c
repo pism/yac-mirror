@@ -245,8 +245,8 @@ void comm_split_intercomm(struct communicator comm, int group,
                           unsigned * remote_group_ranks) {
 
 #ifdef DEBUG
-   fprintf(stderr, "communicator comm_split_intercomm: src %d, group %d, key %d\n",
-           get_comm_rank(comm), group, key);
+   fprintf(stderr, "communicator comm_split_intercomm: rank %d, group %d\n",
+           get_comm_rank(comm), group);
 #endif
 
    switch (comm.type) {
