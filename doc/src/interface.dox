@@ -1,0 +1,185 @@
+/**
+ * \page cInterface The c interface (\ref interface.h)
+
+        - yac_cinit
+        - yac_cdef_subdomain
+        - yac_cconnect_subdomains
+        - yac_cdef_points
+        - yac_cdef_elements
+        - yac_cdef_mask
+        - yac_cdef_field
+        - yac_csearch
+        - yac_cput
+        - yac_cget
+        - yac_cfinalize
+
+
+\section CInit The Initialisation Phase
+
+
+\code
+  call yac_cinit ( )
+\endcode
+
+\section CEnd The Ending Phase
+
+\code
+  call yac_cfinalize ( )
+\endcode
+
+ */
+
+
+/**
+ * \page FortranInterface The Fortran interface (\ref finterface.F90)
+
+        - yac_finit
+        - yac_fdef_subdomain
+        - yac_fconnect_subdomains
+        - yac_fdef_points
+        - yac_fdef_elements
+        - yac_fdef_mask
+        - yac_fdef_field
+        - yac_fsearch
+        - yac_fput
+        - yac_fget
+        - yac_ffinalize
+ 
+
+\section FortranInit The Initialisation Phase
+
+
+\code
+  call yac_finit ( )
+\endcode
+
+
+\section FDefinition The Definition Phase
+
+
+\subsection FDefComp Component Definition
+
+\code
+  integer                        :: comp_id
+  character(len=YAC_MAX_CHARLEN) :: comp_name
+
+  comp_name = 'Ocean'
+  call yac_fdef_comp ( comp_name,  &                 ! [IN]
+                       comp_id )                     ! [OUT]
+\endcode
+
+The components are identified by a unique component name. The returned
+comp_id is used in subsequent calls for further definitions for this
+particular component. It is possible to define more than one component
+per process.
+
+
+
+\subsection FDefDomain Domain Definition
+
+For each component an arbitray number of grid can be defined. Each
+grid is identified be a unique name and can be composed of different
+subdomains. First, the subdomains have to be defined for a particular
+grid
+
+\code
+  integer, paramter              :: nbr_subdomains = ...
+  integer                        :: subdomain_ids(nbr_subdomains)
+  character(len=YAC_MAX_CHARLEN) :: grid_name
+
+  grid_name = 'CellGrid'
+
+  do i = 1, nbr_subdomains
+     call yac_fdef_subdomain ( comp_id,    &         ! [IN]
+                               grid_name,  &         ! [IN]
+                               subdomain_ids(i) )    ! [OUT]
+  enddo
+\endcode
+
+Next, the subdomains have to be grouped together to form the local domain
+
+\code
+  call yac_fconnect_subdomains ( nbr_subdomains,     ! [IN]  
+                                 subdomain_ids,      ! [IN]
+                                 domain_id )         ! [OUT]
+\endcode
+
+
+
+\subsection FDefElements Element Definition
+
+For each subdomain with subdomain_id the geographical information
+about the elements (or cells) need to be provided. The geographical
+positions of the vertices have to be provided in a simple list,
+x_vertices(n) and y_vertices(n) contain the longitude and latitude of
+vertex n. For each cell information has to be provied about the
+connectivity, i.e. which vertices have to be taken to form a
+particular cell.
+
+\code
+  integer, parameter :: nbr_vertices = 20
+  integer, parameter :: nbr_cells    = 5
+
+  integer            :: subdomain_id
+  integer            :: nbr_vertices_per_cell(nbr_cells)
+  integer            :: cell_to_vertex(nbr_cells,nbr_vertices)
+
+  double precision   :: x_points(nbr_points)
+  double precision   :: y_points(nbr_points)
+
+  call yac_fdef_elements ( subdomain_id,          &
+                           nbr_vertices,          &
+                           nbr_cells,             &
+                           nbr_vertices_per_cell, &
+                           x_vertices,            &
+                           y_vertices,            &
+                           cell_to_vertex )
+\endcode
+
+
+\subsection FDefPoints Point Definition
+
+If data do not represent values of the complete cell it is possible to
+define sets of points for each subdomain. Here we specify points at
+some location inside of a cell (location = 0, see \ref points.h)
+
+\code
+  integer, parameter :: nbr_points = 5
+
+  integer            :: location
+  integer            :: point_id
+
+  double precision   :: x_points(nbr_points)
+  double precision   :: y_points(nbr_points)
+
+  call yac_fdef_points ( subdomain_id, &
+                         nbr_points,   &
+                         location,     &
+                         x_points,     &
+                         y_points,     &
+                         point_id )
+\endcode
+
+\subsection FDefFields Definition of Coupling Fields
+
+
+\section FSearch End of Definition - Start of Search
+
+
+\code
+  call yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
+\endcode
+
+
+
+\section FExchange Data Exchange
+
+
+
+\section FortranEnd The Ending Phase
+
+\code
+  call yac_ffinalize ( )
+\endcode
+
+ */
