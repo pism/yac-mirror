@@ -12,9 +12,12 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
    struct component * component;
    component = unique_id_to_pointer(local_comp_id);
 
+   if ( component != NULL ) 
+   cpl_field->global_comp_id  = component->global_comp_id;
+   else cpl_field->global_comp_id = -1;
+
    cpl_field->name            = field_name;
    cpl_field->local_comp_id   = local_comp_id;
-   cpl_field->global_comp_id  = component->global_comp_id;
    cpl_field->domain          = domain;
    cpl_field->points          = points;
    cpl_field->masks           = masks;
