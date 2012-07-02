@@ -398,6 +398,15 @@ void finish_search_interpolation_method(struct interpolation_method ** method,
    free(method_data_request);
 }
 
+void set_finish_callback_interpolation_method(struct interpolation_method ** method,
+                                              void (*callback)(void * user_data),
+                                              void * user_data) {
+
+   while (method[1] != NULL) ++method;
+
+   method[0]->vtable->set_finish_callback(method[0], callback, user_data);
+}
+
 void free_interpolation_method_data_request(struct interpolation_method_data_request * request) {
 
    free(request->global_corner_ids);

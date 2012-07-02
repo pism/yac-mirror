@@ -25,16 +25,23 @@ static void
 free_interpolation_method_avg(struct interpolation_method * method);
 static struct global_search const *
 get_global_search(struct interpolation_method * method);
+static void
+set_finish_callback(struct interpolation_method * method,
+                    void (*callback)(void * user_data),
+                    void * user_data);
 
 static struct interpolation_method_vtable
    interpolation_method_avg_vtable = {do_search_interpolation_method_avg,
                                       finish_search_interpolation_method_avg,
                                       free_interpolation_method_avg,
-                                      get_global_search};
+                                      get_global_search,
+                                      set_finish_callback};
 
 struct interpolation_method_avg {
 
    struct interpolation_method_vtable * vtable;
+   void (*finish_callback)(void * user_data);
+   void * finish_user_data;
    struct global_search * search;
    struct coupling_field * field;
    struct interpolation_method_data_request * data_request;
@@ -51,6 +58,8 @@ new_interpolation_method_avg(struct global_search * search,
    method->vtable = &interpolation_method_avg_vtable;
    method->search = search;
    method->field = field;
+   method->finish_callback = NULL;
+   method->finish_user_data = NULL;
 
    return (struct interpolation_method *)method;
 }
@@ -603,6 +612,9 @@ static void do_search_continue_avg(void * user_data,
    free_dep_list(data->compact_tgt_to_src);
    free(data->compact_tgt_to_src);
    free(data);
+
+   if (method_avg->finish_callback != NULL)
+      method_avg->finish_callback(method_avg->finish_user_data);
 }
 
 
@@ -808,3 +820,16 @@ void free_interpolation_method_avg(struct interpolation_method * method) {
  
    return ((struct interpolation_method_avg*)(method))->search;
  }
+
+ static void
+ set_finish_callback(struct interpolation_method * method,
+                     void (*callback)(void * user_data),
+                     void * user_data) {
+
+   struct interpolation_method_avg * method_avg;
+
+   method_avg = (struct interpolation_method_avg*)method;
+   
+   method_avg->finish_callback = callback;
+   method_avg->finish_user_data = user_data;
+}

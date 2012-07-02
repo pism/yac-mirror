@@ -55,6 +55,10 @@ struct interpolation_method_vtable {
    void (*free_interpolation_method)(struct interpolation_method * method);
 
    struct global_search const * (*get_global_search)(struct interpolation_method * method);
+
+   void (*set_finish_callback)(struct interpolation_method * method,
+                               void (*callback)(void * user_data),
+                               void * user_data);
 };
 
 
@@ -103,6 +107,18 @@ void do_search_interpolation_method(struct interpolation_method ** method,
  */
 void finish_search_interpolation_method(struct interpolation_method ** method,
                                         struct interpolation_method_data_request * data_request);
+
+/**
+ * registers a callback routine that is called once the lowerest element on the method
+ * stack is finished with its work
+ *
+ * @param[in] method    method stack
+ * @param[in] callback  callback routine pointer
+ * @param[in] user_data pointer that is passed to callback
+ */
+void set_finish_callback_interpolation_method(struct interpolation_method ** method,
+                                              void (*callback)(void * user_data),
+                                              void * user_data);
 
 /**
  * Frees all memory associated to a interpolation method.
@@ -159,5 +175,4 @@ void exchange_results_init(struct interpolation_method * method,
  */
 void exchange_results_finish(struct interpolation_method * method,
                              struct communicator * comm);
-
 #endif //INTERPOLATION_METHOD_H
