@@ -6,7 +6,7 @@
 !>
 !>  - yac_init
 !>  - yac_finalize
-!>  - yac_search
+!>  - yac_fsearch
 !>
 !>  - yac_fdef_subdomain
 !>  - yac_fconnect_subdomains
@@ -85,18 +85,6 @@ module finterface_description
      subroutine yac_init () bind( c )
        use, intrinsic :: iso_c_binding
      end subroutine yac_init
-  end interface
-
-  !------------------------------------------------------------------------
-  !>
-  !!   Fortran2C interface to end the definition phase and start the search
-  !!
-  !------------------------------------------------------------------------
-
-  interface
-     subroutine yac_search () bind( c )
-       use, intrinsic :: iso_c_binding
-     end subroutine yac_search
   end interface
 
   !----------------------------------------------------------------------
@@ -203,16 +191,9 @@ module finterface_description
 #endif
 
 
-
-
-
-
-
-
-
   !----------------------------------------------------------------------
   !>
-  !!   Fortran interface for the subdomain definition
+  !!   Fortran interface for the connection of subdomains
   !!
   !----------------------------------------------------------------------
 
@@ -234,7 +215,7 @@ module finterface_description
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran2C interface for the subdomain definition
+  !!   Fortran2C interface for the connection of subdomains
   !!
   !----------------------------------------------------------------------
 
@@ -257,14 +238,6 @@ module finterface_description
 #endif
 
 
-
-
-
-
-
-
-
-
   !> \example test_def_elements.F90
   !! This shows how to use yac_fdef_elements.
 
@@ -273,8 +246,6 @@ module finterface_description
   !!   Fortran interface for the definition of subdomain elements
   !!
   !----------------------------------------------------------------------
-
-
 
   interface yac_fdef_elements
 
