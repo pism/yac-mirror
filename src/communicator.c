@@ -108,6 +108,11 @@ void comm_recv(void * recv_buffer, unsigned * count,
 
 void comm_wait(struct communicator * comm, unsigned tag) {
 
+#ifdef DEBUG
+   fprintf(stderr, "communicator comm_wait: rank %d, tag %d\n",
+           get_comm_rank(*comm), tag);
+#endif
+
    switch (comm->type) {
 
       case LOCAL: {
