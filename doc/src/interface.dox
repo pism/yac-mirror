@@ -38,7 +38,8 @@
         - yac_fconnect_subdomains
         - yac_fdef_points
         - yac_fdef_elements
-        - yac_fdef_mask
+        - yac_fdef_cell_mask
+        - yac_fdef_point_mask
         - yac_fdef_field
         - yac_fsearch
         - yac_fput
@@ -124,8 +125,8 @@ particular cell.
   integer            :: nbr_vertices_per_cell(nbr_cells)
   integer            :: cell_to_vertex(nbr_cells,nbr_vertices)
 
-  double precision   :: x_points(nbr_points)
-  double precision   :: y_points(nbr_points)
+  double precision   :: x_vertices(nbr_vertices)
+  double precision   :: y_vertices(nbr_vertices)
 
   call yac_fdef_elements ( subdomain_id,          &
                            nbr_vertices,          &
@@ -152,15 +153,48 @@ some location inside of a cell (location = 0, see \ref points.h)
   double precision   :: x_points(nbr_points)
   double precision   :: y_points(nbr_points)
 
-  call yac_fdef_points ( subdomain_id, &
-                         nbr_points,   &
-                         location,     &
-                         x_points,     &
-                         y_points,     &
-                         point_id )
+  call yac_fdef_points ( subdomain_id, &       ! [IN]
+                         nbr_points,   &       ! [IN]
+                         location,     &       ! [IN]
+                         x_points,     &       ! [IN]
+                         y_points,     &       ! [IN]
+                         point_id )            ! [OUT]
 \endcode
 
+The connectivity is specified using
+
+\code
+  call yac_fdef_point_connectivity
+\endcode
+
+
+\subsection FDefMask Definition of Masks
+
+In order to mask out e certain set of points or cells to subroutine calls are available
+
+\code
+  call yac_fdef_cell_mask ( nbr_cells,    &    ! [IN]
+                            cell_lmask,   &    ! [IN]
+                            mask_id )          ! [OUT]
+
+  call yac_fdef_point_mask( nbr_points,   &    ! [IN]
+                            point_lmask,  &    ! [IN]
+                            mask_id )          ! [OUT]
+\endcode
+
+
+
 \subsection FDefFields Definition of Coupling Fields
+
+\code
+  call yac_fdef_field ( field_name,       &    ! [IN]
+                        component_id,     &    ! [IN]
+                        domain_id,        &    ! [IN]
+                        point_ids,        &    ! [IN]
+                        mask_ids,         &    ! [IN]
+                        field_id )             ! [OUT]
+\endcode
+
 
 
 \section FSearch End of Definition - Start of Search
@@ -174,12 +208,65 @@ some location inside of a cell (location = 0, see \ref points.h)
 
 \section FExchange Data Exchange
 
+The function for sending and receiving data are overloaded w.r.t. the
+data type of the send and receive fields. Thus, send_field and
+recv_field can be either of type REAL or DOUBLE PRECISION.
 
+The sending is implemented using non-blocking MPI function calls. Thus,
+the routine returns even if the data have not been transfered to the
+receiver.  The data are buffered internally and the user is free to
+reuse the send_field buffer for a next message.
+
+\code
+  integer, parameter :: nbr_hor_points = 512
+  integer, parameter :: nbr_bundles    =   4
+
+  integer :: field_id
+  integer :: ierror
+
+  double precision send_field(nbr_hor_points,nbr_bundles)
+
+  call_yac_fput ( field_id,         &    ! [IN]
+                  nbr_hor_points,   &    ! [IN]
+                  nbr_bundles,      &    ! [IN]
+                  send_field,       &    ! [IN]
+                  ierror )               ! [OUT]
+\endcode
+
+The receiving is implemented using so-called blocking MPI
+functions. Thus, yac_fput will only return if a message has been
+received.
+
+\code
+
+  integer, parameter :: nbr_hor_points = 1024
+  integer, parameter :: nbr_bundles    =    3
+
+  integer :: field_id
+  integer :: info
+  integer :: ierror
+
+  double precision recv_field(nbr_hor_points,nbr_bundles)
+
+  call yac_fget ( field_id,         &    ! [IN]
+                  nbr_hor_points,   &    ! [IN]
+                  nbr_bundles,      &    ! [IN]
+                  recv_field,       &    ! [OUT]
+                  info,             &    ! [OUT]
+                  ierror )               ! [OUT]
+\endcode
 
 \section FortranEnd The Ending Phase
+
+The coupling has to be terminated by
 
 \code
   call yac_ffinalize ( )
 \endcode
+
+In case MPI_Init has been called by yac_finit, MPI_Finalize will be
+called by yac_ffinalize. If the user hase called MPI_Init herself
+(before calling yac_init) she also has to call MPI_Finalize after the
+call to yac_ffinalize.
 
  */
