@@ -13,56 +13,55 @@
 #include "event.h"
 #include "utils.h"
 
-struct coupling_field *fptr;
-struct source    sptr;
-struct target    tptr;
+static struct coupling_field *fptr;
+static struct source    sptr;
+static struct target    tptr;
 
-int n_send;
-int n_recv;
+static int n_send;
+static int n_recv;
 
-int source_rank;
+static int source_rank;
 
-int i, n, m;
+static int i, n, m;
 
-int nbr_points;
-int nbr_bundles;
+static int nbr_points;
+static int nbr_bundles;
 
-int lag;
-int time_operation;
+static int lag;
 
-double * recv_buffer;
-double * send_buffer;
+static double * recv_buffer;
+static double * send_buffer;
 
-struct target *target_locs;
-struct source *source_locs;
+static struct target *target_locs;
+static struct source *source_locs;
 
-double dummy = -151169.0;
+static double dummy = -151169.0;
 
 /* Debughandling */
 
-int DEBUG = 1;
-int DEBUG_LEVEL = 2;
+static int DEBUG = 1;
+static int DEBUG_LEVEL = 2;
 
 /* Return code for error handling */
 
-int len;
-int ierr;
+static int len;
+static int ierr;
 
 /* Logical to activate MPI_Send/MPI_Recv behind the put/get */
 
-int action;
+static int action;
 
 #ifdef USE_MPI
-int initag = 1000000;
-MPI_Status rstatus;
-MPI_Status wstatus;
+static int initag = 1000000;
+static MPI_Status rstatus;
+static MPI_Status wstatus;
 
-int msgtag;
-int idx;
+static int msgtag;
+static int idx;
 
-int const msg_len = 3;
-int msg_to_tgt[3];
-int * msg_fm_src;
+static int const msg_len = 3;
+static int msg_to_tgt[3];
+static int * msg_fm_src;
 #endif
 
 /** \file index_exchange.c
