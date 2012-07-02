@@ -8,7 +8,8 @@ program test_def_subdomain
   implicit none
 
   integer :: comp_id
-  integer :: subdomain_id
+  integer :: domain_id
+  integer :: subdomain_id(2)
 
   integer, parameter :: ndim = 3
 
@@ -36,27 +37,34 @@ program test_def_subdomain
 
   call yac_fdef_subdomain ( comp_id,    &
                             grid_name,  &
-                            subdomain_id )
+                            subdomain_id(1) )
 
-  result = ( subdomain_id /= -99 )
+  result = ( subdomain_id(1) /= -99 )
 
   call test ( result )
 
 #ifdef VERBOSE
-  print *, ' def_subdomain returned subdomain_id ', subdomain_id
+  print *, ' def_subdomain returned subdomain_id ', subdomain_id(1)
 #endif
 
   call yac_fdef_subdomain ( comp_id,    &
                             grid_name,  &
-                            subdomain_id )
+                            subdomain_id(2) )
 
-  result = ( subdomain_id /= -99 )
+  result = ( subdomain_id(2) /= -99 )
 
   call test ( result )
 
 #ifdef VERBOSE
-  print *, ' def_subdomain returned subdomain_id ', subdomain_id
+  print *, ' def_subdomain returned subdomain_id ', subdomain_id(2)
 #endif
+
+  domain_id = 0
+  ! call yac_fconnect_subdomains ( 2, subdomain_id, domain_id )  
+ 
+  result = ( domain_id /= -99 )
+
+  call test ( result )
 
 #ifdef USE_MPI
   call yac_ffinalize ( )
