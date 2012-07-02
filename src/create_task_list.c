@@ -236,10 +236,13 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
 #ifdef VERBOSE
   printf ("... get_transient_configuration: Number of couples in xml is %i\n", nbr_couples); 
 #endif
+
+  *nbr_transient_couples = 0;
+
   for ( couple = 0; couple < nbr_couples; couple++ ) {
 
     nbr_previous_transient_couples = *nbr_transient_couples;
-    nbr_current_transient_couples  = *nbr_transient_couples;
+    nbr_current_transient_couples  = nbr_previous_transient_couples;
     nbr_current_transient_couples += get_number_of_transient_couples ( couple );
 #ifdef VERBOSE
     printf ("... get_transient_configuration: Number of transfer task from xml is %i\n", *nbr_transient_couples); 
@@ -340,11 +343,9 @@ int get_role ( int source_comp_id, int target_comp_id,
 /* ---------------------------------------- */
 
 void get_transient_domain ( struct transient_couple * transient,
-                            int nbr_components,
-                            int * component_ids,
                             int nbr_fields,
                             int * field_ids ) {
-  unsigned int i, j;
+  unsigned int j;
 
   struct coupling_field * cpl_field;
 
@@ -360,16 +361,15 @@ void get_transient_domain ( struct transient_couple * transient,
   if ( transient->role != NONE ) {
 
     for ( j = 0; j < nbr_fields; j++ ) {
-
       cpl_field = unique_id_to_pointer(field_ids[j]);
+
 #ifdef VERBOSE
-      printf ("... get_transient_domain: global_field_id %i %i \n", 
-              cpl_field->global_field_id, transient->global_field_id );
-      printf ("... get_transient_domain: component_id    %i %i \n",
-              cpl_field->component_id   , component_ids[i] );
+	printf ("... get_transient_domain: global_field_id %i %i \n", 
+		cpl_field->global_field_id, transient->global_field_id );
 #endif
-      if ( ( cpl_field->global_field_id == transient->global_field_id) &&
-           ( cpl_field->component_id    == component_ids[i]          ) ) break;
+        if ( ( ( cpl_field->global_comp_id  == transient->source_comp_id )   ||
+	       ( cpl_field->global_comp_id  == transient->target_comp_id ) ) &&
+	       ( cpl_field->global_field_id == transient->global_field_id ) ) break;
     }
 
     if ( j == nbr_fields ) {
@@ -380,22 +380,6 @@ void get_transient_domain ( struct transient_couple * transient,
       transient->domain_id = pointer_to_unique_id(cpl_field->domain);
     }
   }
-#ifdef VERBOSE
-  switch (transient->role) {
-  case (SENDER):
-    printf ( "... get_transient_domain: transient role is SENDER\n");
-    break;
-  case (RECEIVER):
-    printf ( "... get_transient_domain: transient role is RECEIVER\n");
-    break;
-  case (HYBRID):
-    printf ( "... get_transient_domain: transient role is HYBRID\n");
-    break;
-  default:
-    printf ( "... get_transient_domain: transient role is NONE\n");
-    break;
-  }
-#endif
 }
 
 /* ---------------------------------------- */

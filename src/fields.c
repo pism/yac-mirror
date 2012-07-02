@@ -1,15 +1,20 @@
 #include <stdlib.h>
 #include "event.h"
 #include "utils.h"
+#include "component.h"
 #include "fields.h"
 
 void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
-                           const int component_id,
+                           const int local_comp_id,
                            struct domain * domain, struct points ** points,
                            struct mask ** masks) {
 
+   struct component * component;
+   component = unique_id_to_pointer(local_comp_id);
+
    cpl_field->name            = field_name;
-   cpl_field->component_id    = component_id;
+   cpl_field->local_comp_id   = local_comp_id;
+   cpl_field->global_comp_id  = component->global_comp_id;
    cpl_field->domain          = domain;
    cpl_field->points          = points;
    cpl_field->masks           = masks;

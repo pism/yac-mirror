@@ -1,4 +1,4 @@
-#define VERBOSE
+//#define VERBOSE
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -89,7 +89,7 @@ int main () {
     cpl_field = malloc ( 1 * sizeof(*cpl_field) );
     field_ids[i] = pointer_to_unique_id(cpl_field);
     cpl_field->global_field_id = get_transient_id_by_transient_standard_name ( global_comp_ids[compA], fieldName[i] );
-    cpl_field->component_id    = global_comp_ids[compA];
+    cpl_field->global_comp_id  = global_comp_ids[compA];
   }
 
   /* Field definition for the second component (ICON-atmosphere) */
@@ -107,7 +107,7 @@ int main () {
     cpl_field = malloc ( 1 * sizeof(*cpl_field) );
     field_ids[i] = pointer_to_unique_id(cpl_field);
     cpl_field->global_field_id = get_transient_id_by_transient_standard_name ( global_comp_ids[compB], fieldName[i-i0] );
-    cpl_field->component_id    = global_comp_ids[compB];
+    cpl_field->global_comp_id  = global_comp_ids[compB];
   }
 
   /* Search. */

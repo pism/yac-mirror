@@ -35,7 +35,9 @@ struct coupling_field {
 
    char * name;
 
-   int component_id;
+   int local_comp_id;
+
+   int global_comp_id;
 
    int global_field_id;
 
@@ -64,7 +66,7 @@ struct coupling_field {
 // initialisation of fields
 
 void init_coupling_field(struct coupling_field * cpl_field, char * field_name,
-                         const int component_id,
+                         const int local_comp_id,
                          struct domain * domain, struct points ** points,
                          struct mask ** masks);
 

@@ -50,7 +50,7 @@ int start_search ( int nbr_comps,
   printf (".. start_search: get_transient_domain\n");
 #endif
   for ( i = 0 ; i < nbr_of_all_transient_couples; i++ ) {
-    get_transient_domain ( &transient_couple[i], nbr_comps, comp_ids, nbr_fields, field_ids );
+    get_transient_domain ( &transient_couple[i], nbr_fields, field_ids );
   }
 
 #ifdef VERBOSE
@@ -98,7 +98,7 @@ int start_search ( int nbr_comps,
              final_search[i].source_domain_id,
              final_search[i].target_comp_id,
              final_search[i].target_domain_id,
-             final_search[i].interpolation);
+             final_search[i].interpolation[0]);
 #endif
   }
   return 0;
