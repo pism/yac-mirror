@@ -674,15 +674,5 @@ void yac_csearch ( int nbr_comps,
                    int * field_ids,
                    int * ierror ) {
 
-  unsigned n;
-  int * global_comp_ids;
-  struct component * component;
-
-  global_comp_ids = malloc ( nbr_comps * sizeof(*global_comp_ids) );
- 
-  for ( n = 0; n < nbr_comps; n++ ) {
-    component = unique_id_to_pointer(comp_ids[n]);
-    global_comp_ids[n] = component->global_comp_id;
-  }
-  *ierror = start_search ( nbr_comps, global_comp_ids, nbr_fields, field_ids );
+  *ierror = start_search ( nbr_comps, comp_ids, nbr_fields, field_ids );
 }

@@ -20,6 +20,16 @@ int start_search ( int nbr_comps,
   int nbr_of_all_transient_couples;
   int action;
 
+  int * global_comp_ids;
+  struct component * component;
+
+  global_comp_ids = malloc ( nbr_comps * sizeof(*global_comp_ids) );
+ 
+  for ( i = 0; i < nbr_comps; i++ ) {
+    component = unique_id_to_pointer(comp_ids[i]);
+    global_comp_ids[i] = component->global_comp_id;
+  }
+
   /* Extract and store data from the XML tree in transient_couple */
 #ifdef VERBOSE
   printf (".. start_search: get transient configuration\n");
@@ -40,7 +50,7 @@ int start_search ( int nbr_comps,
   for ( i = 0 ; i < nbr_of_all_transient_couples; i++ ) {
     transient_couple[i].role = get_role ( transient_couple[i].source_comp_id,
                                           transient_couple[i].target_comp_id,
-                                          nbr_comps, comp_ids );
+                                          nbr_comps, global_comp_ids );
   }
 
   /* Find the domain on which the coupling field/transient is defined
@@ -57,7 +67,7 @@ int start_search ( int nbr_comps,
   printf (".. start_search: calling create_task_list\n");
 #endif
 
-  action = create_task_list ( nbr_of_all_transient_couples, transient_couple, nbr_comps, comp_ids );
+  action = create_task_list ( nbr_of_all_transient_couples, transient_couple, nbr_comps, global_comp_ids );
 
 #ifdef VERBOSE
   printf (".. start_search: create_task_list returned %i\n", action);
@@ -85,7 +95,9 @@ int start_search ( int nbr_comps,
              basic_search[i].target_domain_id );
 #endif
   }
+#ifdef VERBOSE
   printf ( " ------------ \n");
+#endif
 
   /* Next, perform the final search */
 
