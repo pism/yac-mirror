@@ -10,7 +10,7 @@
 #include "interface.h"
 #include "create_task_list.h"
 
-void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids, int * global_comp_ids  );
+void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids );
 
 /* ------------------------------------------------- */
 
@@ -38,6 +38,7 @@ int main () {
   fieldName[3] = "grid_eastward_wind";
   fieldName[4] = "grid_northward_wind";
 
+  struct component * component;
   struct coupling_field * cpl_field;
 
   /* The initialisation phase includes the reading of the XML file */
@@ -58,18 +59,18 @@ int main () {
 #endif
   for ( i = 0; i < nbr_comps; i++ ) {
     if ( i == 0 ) {
-      yac_cdef_comp_dummy ( "ICON-ocean", &comp_ids[i], &global_comp_ids[i] );
+      yac_cdef_comp_dummy ( "ICON-ocean", &comp_ids[i] );
 #ifdef VERBOSE
       printf ( ". main: defined one component with local comp ID %i and global comp ID %i \n",
-               comp_ids[i], global_comp_ids[i] );
+               comp_ids[i] );
 #endif
       nbr_active_comps++;
     }
     if ( i == 1 ) {
-      yac_cdef_comp_dummy ( "ICON-atmosphere", &comp_ids[i], &global_comp_ids[i] );
+      yac_cdef_comp_dummy ( "ICON-atmosphere", &comp_ids[i] );
 #ifdef VERBOSE
       printf ( ". main: defined one component with local comp ID %i and global comp ID %i \n",
-               comp_ids[i], global_comp_ids[i] );
+               comp_ids[i] );
 #endif
       nbr_active_comps++;
     }
@@ -79,6 +80,9 @@ int main () {
 
   int compA = 0;
 
+  component = unique_id_to_pointer(comp_ids[compA]);
+  global_comp_ids[compA] = component->global_comp_id;
+ 
   nbr_fields = get_number_of_transients_by_component_id(global_comp_ids[compA]);
 #ifdef VERBOSE
   printf (". main: number of fields in component %i is %i\n", global_comp_ids[compA], nbr_fields);
@@ -95,6 +99,10 @@ int main () {
   /* Field definition for the second component (ICON-atmosphere) */
 
   int compB = 1;
+
+  component = unique_id_to_pointer(comp_ids[compB]);
+  global_comp_ids[compB] = component->global_comp_id;
+
   int i0 = nbr_fields;
 
   nbr_fields += get_number_of_transients_by_component_id(global_comp_ids[compB]);
@@ -115,16 +123,18 @@ int main () {
 #ifdef VERBOSE
   printf (". main: calling yac_csearch\n");
 #endif
-  yac_csearch ( nbr_comps, global_comp_ids, nbr_fields, field_ids, &ierror );
+  yac_csearch ( 2, comp_ids, nbr_fields, field_ids, &ierror );
 
   return TEST_EXIT_CODE;
 }
 
 /* ---------------------------------------------------------- */
 
-void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids, int * global_comp_id ) {
+void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids ) {
 
   struct component * component;
+
+  int global_comp_id;
 
   /* Mimick the initialisation of components [yac_cdef_comp]
 
@@ -136,18 +146,18 @@ void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids, int * global_
 
   component = malloc ( 1 * sizeof (*component) );
   init_component ( component, comp_name);
-  comp_ids[0] = pointer_to_unique_id(component);
+  *comp_ids = pointer_to_unique_id(component);
 
   /* Assign global IDs received from XML layer to internal data struct. */
 
-  *global_comp_id = get_component_id_by_component_name ( comp_name );
+  global_comp_id = get_component_id_by_component_name ( comp_name );
 
-  if ( *global_comp_id < 0 ) {
+  if ( global_comp_id < 0 ) {
 #ifdef VERBOSE
     printf (".. yac_cdef_comp_dummy: no such component %s in xml file \n", comp_name);
 #endif
     exit (EXIT_FAILURE);
   }
 
-  component->global_comp_id = *global_comp_id;
+  component->global_comp_id = global_comp_id;
 }
