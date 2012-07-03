@@ -281,7 +281,6 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
       (*transient_couple)[i].interpolation = malloc ( (*transient_couple)[i].no_interpolations * sizeof( (*transient_couple)[i].interpolation[0]));
       for ( j = 0; j < (*transient_couple)[i].no_interpolations; j++ ) {
 	(*transient_couple)[i].interpolation[j]  = get_interpolation ( couple, i, j );
-        printf ("... get_transient_configuration: interpolation %i \n", (*transient_couple)[i].interpolation[j]); 
       }
 #ifdef VERBOSE
       printf ("... get_transient_configuration: source_comp_id %i \n", (*transient_couple)[i].source_comp_id); 
