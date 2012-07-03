@@ -36,15 +36,17 @@ struct interpolation_method_data_request {
 
 struct interpolation_method_vtable {
 
-   void (*do_search_interpolation_method)(struct interpolation_method ** method,
-                                          struct interpolation_plan_element ** plan_stack,
-                                          int * global_ids, double * x_coordinates,
-                                          double * y_coordinates, unsigned num_points,
-                                          unsigned * num_interpolated_points,
-                                          struct interpolation_method_data_request * data_request);
+   void (*do_search)(struct interpolation_method ** method,
+                     struct interpolation_plan_element ** plan_stack,
+                     int * global_ids, double * x_coordinates,
+                     double * y_coordinates, unsigned num_points,
+                     unsigned * num_interpolated_points,
+                     struct interpolation_method_data_request * data_request);
 
-   void (*finish_search_interpolation_method)(struct interpolation_method ** method,
-                                              struct interpolation_method_data_request ** data_request);
+   void (*enddef)(struct interpolation_method ** method);
+
+   void (*get_source_exchance_data)(struct interpolation_method ** method,
+                                    struct interpolation_method_data_request ** data_request);
 
    // recv_buffer points to data requested in recv_list
    // after the interpolation the method will call the next method on the stack
@@ -52,7 +54,7 @@ struct interpolation_method_vtable {
 
 
    // cleanup (close open requests and free memory)
-   void (*free_interpolation_method)(struct interpolation_method * method);
+   void (*free)(struct interpolation_method * method);
 
    struct global_search const * (*get_global_search)(struct interpolation_method * method);
 
@@ -99,14 +101,32 @@ void do_search_interpolation_method(struct interpolation_method ** method,
                                     unsigned * num_interpolated_points);
 
 /**
- * finalises the generation of an interpolation plan
+ * waits until the interpolation plan is successfully generated
  *
- * @param[in]     method       interpolation_method array that was used in a call to
- *                             \ref do_search_interpolation_method.
- * @param[in,out] data_request
+ * @param[in] method interpolation_method array that was used in a call to
+ *                   \ref do_search_interpolation_method.
  */
-void finish_search_interpolation_method(struct interpolation_method ** method,
-                                        struct interpolation_method_data_request * data_request);
+
+void enddef_interpolation_method(struct interpolation_method ** method);
+
+/**
+ * returns a interpolation_method_data_request object containing data points
+ * required from other source processes for the interpolation
+ *
+ * @param[in]  method       interpolation_method array that was used in a call to
+ *                          \ref do_search_interpolation_method.
+ * @param[out] data_request contains points required from other source processes,
+ *                          which are required for the interpolation
+ *
+ * \remarks it needs to be ensured that an interpolation is already generated, this
+ *          is done be a call to \enddef_interpolation_method, otherwise the behaviour
+ *          is undefined
+ * \remarks it can only be called once for each method stack, otherwise the behaviour
+ *          is undefined
+ */
+void get_source_exchance_data_interpolation_method(
+   struct interpolation_method ** method,
+   struct interpolation_method_data_request * data_request);
 
 /**
  * registers a callback routine that is called once the lowerest element on the method

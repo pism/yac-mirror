@@ -216,14 +216,13 @@ void source_main(struct communicator global_comm,
                                    2.5,2.5,2.5,2.5,2.5,2.5, 3.5,3.5,3.5,3.5,3.5,3.5};
    unsigned num_points = sizeof(global_ids) / sizeof(global_ids[0]);
    unsigned num_interpolated_points[2];
-   struct interpolation_method_data_request data_request;
 
    // do the interpolation search
 
    do_search_interpolation_method(method_stack, plan_stack, global_ids,
                                   tgt_coordinates_x, tgt_coordinates_y, num_points,
                                   num_interpolated_points);
-   finish_search_interpolation_method(method_stack, &data_request);
+   enddef_interpolation_method(method_stack);
 
    // do the interpolation
 
@@ -246,6 +245,10 @@ void source_main(struct communicator global_comm,
    execute_interpolation_plan_element(plan_stack, in_data, out_data);
 
    // test results
+
+   struct interpolation_method_data_request data_request;
+
+   get_source_exchance_data_interpolation_method(method_stack, &data_request);
 
    struct interpolation_method_data_request ref_data_request[2] =
       {{2,0,0,(int[]){2,23},NULL,NULL,(int[]){1,1},NULL,NULL},
@@ -280,8 +283,8 @@ void source_main(struct communicator global_comm,
       if (plan_stack[i] != NULL)
          free_interpolation_plan_element(plan_stack[i]);
    free_interpolation_method_data_request(&data_request);
-   method_avg->vtable->free_interpolation_method(method_avg);
-   method_fixed->vtable->free_interpolation_method(method_fixed);
+   method_avg->vtable->free(method_avg);
+   method_fixed->vtable->free(method_fixed);
    free_field(&field);
    free_global_search(&search);
    free_domain(&domain);

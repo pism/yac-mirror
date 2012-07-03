@@ -321,10 +321,9 @@ void do_search_interpolation_method(struct interpolation_method ** method,
    data_request = malloc(i * sizeof(*data_request));
 
    // execute method stack
-   method[0]->vtable->do_search_interpolation_method(
-      method, plan_stack,
-      global_ids, x_coordinates, y_coordinates,
-      num_points, num_interpolated_points, data_request);
+   method[0]->vtable->do_search( method, plan_stack, global_ids, x_coordinates,
+                                 y_coordinates, num_points, num_interpolated_points,
+                                 data_request);
 }
 
 static void
@@ -345,12 +344,18 @@ copy_requested_points(unsigned num_points_to_add,
           num_points_to_add * sizeof(**ranks));
 }
 
-void finish_search_interpolation_method(struct interpolation_method ** method,
-                                        struct interpolation_method_data_request * data_request) {
+void enddef_interpolation_method(struct interpolation_method ** method) {
+
+   method[0]->vtable->enddef(method);
+}
+
+void get_source_exchance_data_interpolation_method(
+   struct interpolation_method ** method,
+   struct interpolation_method_data_request * data_request) {
 
    struct interpolation_method_data_request * method_data_request;
 
-   method[0]->vtable->finish_search_interpolation_method(method, &method_data_request);
+   method[0]->vtable->get_source_exchance_data(method, &method_data_request);
 
    data_request->num_corner_points = 0;
    data_request->num_cell_points = 0;

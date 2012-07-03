@@ -18,9 +18,12 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
                                    double * y_coordinates, unsigned num_points,
                                    unsigned * num_interpolated_points,
                                    struct interpolation_method_data_request * data_request);
-static void 
-finish_search_interpolation_method_avg(struct interpolation_method ** method,
-                                       struct interpolation_method_data_request ** data_request);
+static void
+enddef_interpolation_method_avg(struct interpolation_method ** method);
+static void
+get_source_exchance_data_interpolation_method_avg(
+   struct interpolation_method ** method,
+   struct interpolation_method_data_request ** data_request);
 static void
 free_interpolation_method_avg(struct interpolation_method * method);
 static struct global_search const *
@@ -32,7 +35,8 @@ set_finish_callback(struct interpolation_method * method,
 
 static struct interpolation_method_vtable
    interpolation_method_avg_vtable = {do_search_interpolation_method_avg,
-                                      finish_search_interpolation_method_avg,
+                                      enddef_interpolation_method_avg,
+                                      get_source_exchance_data_interpolation_method_avg,
                                       free_interpolation_method_avg,
                                       get_global_search,
                                       set_finish_callback};
@@ -600,7 +604,7 @@ static void do_search_continue_avg(void * user_data,
 
    // call the do search interpolation_method for the next method
    if (data->method_stack[1] != NULL)
-      data->method_stack[1]->vtable->do_search_interpolation_method(
+      data->method_stack[1]->vtable->do_search(
          data->method_stack+1, data->plan_stack,
          data->global_ids+*(data->num_interpolated_points),
          data->x_coordinates+*(data->num_interpolated_points),
@@ -793,8 +797,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 }
 
 static void 
-finish_search_interpolation_method_avg(struct interpolation_method ** method,
-                                       struct interpolation_method_data_request ** data_request) {
+enddef_interpolation_method_avg(struct interpolation_method ** method) {
 
    struct interpolation_method_avg * method_avg;
 
@@ -803,10 +806,20 @@ finish_search_interpolation_method_avg(struct interpolation_method ** method,
    exchange_results_finish(method[0], method_avg->field->domain->comm);
 
    if (method[1] != NULL)
-      method[1]->vtable->finish_search_interpolation_method(method + 1, NULL);
+      method[1]->vtable->enddef(method + 1);
+}
 
-   if (data_request != NULL)
-      *data_request = method_avg->data_request;
+static void 
+get_source_exchance_data_interpolation_method_avg(
+   struct interpolation_method ** method,
+   struct interpolation_method_data_request ** data_request) {
+
+   struct interpolation_method_avg * method_avg;
+
+   method_avg = (struct interpolation_method_avg*)(method[0]);
+
+   *data_request = method_avg->data_request;
+   method_avg->data_request = NULL;
 }
 
 static
