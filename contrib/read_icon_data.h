@@ -59,8 +59,8 @@ void close_icon_output ( int fileId );
 
 /**
  * To read in the dimensions for arrays stored in the file
- * @param[in] fileId NetCDF file ID as it was returned by open_icon_output
- * @param[in] fieldName of the array that shall be read in
+ * @param[in]  fileId    NetCDF file ID as it was returned by open_icon_output
+ * @param[in]  fieldName of the array that shall be read in
  * @param[out] fieldInfo metadata information for the array
  */
 void read_icon_dimensions ( int fileId, char * fieldName, 
@@ -68,7 +68,7 @@ void read_icon_dimensions ( int fileId, char * fieldName,
 
 /**
  * To get the appropriate memory for the data to be read in (float or double)
- * @param[out] data memory that is allocated based in information contained in fieldInfo 
+ * @param[out] data      memory that is allocated based in information contained in fieldInfo 
  * @param[in]  fieldInfo metadata information for the array
  */
 void get_memory ( void ** data, struct fieldMetadata fieldInfo );
@@ -81,11 +81,11 @@ void free_memory ( void * data );
 
 /**
  * To read in on timestep of one particular field
- * @param[in]  fileId NetCDF file ID as it was returned by open_icon_output
+ * @param[in]  fileId    NetCDF file ID as it was returned by open_icon_output
  * @param[out] cell_data one level of the requested field
  * @param[out] fieldInfo metadata information for the array
- * @param[in]  timestep to read from the NetCDF file
- * @param[in]  vertical level to read from the NetCDF file
+ * @param[in]  timestep  to read from the NetCDF file
+ * @param[in]  level     vertical level to read from the NetCDF file
  */
 void read_icon_timestep_level ( int fileId, void * cell_data, struct fieldMetadata fieldInfo, int timestep, int level );
 

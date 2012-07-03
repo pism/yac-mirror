@@ -26,7 +26,7 @@ void read_fortran_dimensions ( FILE *fileId, struct fieldMetadata * fieldInfo, i
 /**
  * reads (Fortran DOUBLE PRECISION) data from the Fortran file
  * @param[out] cell_data guess what?
- * @param[in]  numCells  fieldInfo  metadata information about the stored array which has been written into the Fortran file
+ * @param[in]  fieldInfo metadata information about the stored array which has been written into the Fortran file
  * @param[out] fileId    file pointer to an already open file
  */
 void read_fortran_data ( double * cell_data, struct fieldMetadata fieldInfo, FILE *fileId);
