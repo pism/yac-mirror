@@ -2,30 +2,369 @@
  * \page cInterface The c interface (\ref interface.h)
 
         - yac_cinit
+        - yac_cdef_comp 
+        - yac_cget_localcomm
         - yac_cdef_subdomain
         - yac_cconnect_subdomains
-        - yac_cdef_points
+        - yac_cdef_points_reg2d
+        - yac_cdef_points_unstruct
         - yac_cdef_elements
-        - yac_cdef_mask
+        - yac_cdef_cell_mask
+        - yac_cdef_point_mask
         - yac_cdef_field
         - yac_csearch
         - yac_cput
         - yac_cget
         - yac_cfinalize
 
+\todo
+        - revise yac_cdef_point_connectivity
+        - revise yac_cdef_cell_mask and yac_cdef_point_mask
 
 \section CInit The Initialisation Phase
 
 
 \code
-  call yac_cinit ( )
+  yac_cinit ( );
 \endcode
+
+
+\subsection CDefComp Component Definition
+
+\code
+
+  int const nbr_comps = ... ;
+  int * comp_ids;
+
+  comp_ids = malloc ( nbr_comps * sizeof (*comp_ids) );
+
+  yac_cdef_comp_dummy ( "ICON-ocean", &comp_ids[0] );
+
+\endcode
+
+The components are identified by a unique component name. The returned
+comp_id is used in subsequent calls for further definitions for this
+particular component. It is possible to define more than one component
+per process. In this example we define only one component.
+
+Once, all components have been defined, a local communicator can be
+retrieved for each component identified by its local comp ID.
+
+\code
+#include <mpi.h>
+   int comp_id;
+   MPI_Comm *local_communicator;
+
+   yac_cget_localcomm ( &local_communicator, comp_id );
+\endcode
+
+
+\subsection CDefDomain Domain Definition
+
+For each component an arbitray number of grid can be defined. Each
+grid is identified be a unique name and can be composed of different
+subdomains. First, the subdomains have to be defined for a particular
+grid
+
+\code
+  int i;
+
+  int nbr_subdomains = ...;
+  int subdomain_ids[nbr_subdomains];
+  char * grid_name;
+
+  grid_name = "CellGrid";
+
+  for ( i = 0; i < nbr_subdomains; i++ ) {
+     yac_cdef_subdomain ( comp_id,
+                          grid_name,
+                          &subdomain_ids[i] );
+  }
+\endcode
+
+Next, the subdomains have to be grouped together to form the local domain
+
+\code
+  int domain_id;
+
+  yac_cconnect_subdomains ( nbr_subdomains,
+                            subdomain_ids,
+                            &domain_id );
+\endcode
+
+
+\subsection CDefElements Element Definition
+
+For each subdomain with subdomain_id the geographical information
+about the elements (or cells) need to be provided. The geographical
+positions of the vertices have to be provided in a simple list,
+x_vertices(n) and y_vertices(n) contain the longitude and latitude of
+vertex n. For each cell information has to be provied about the
+connectivity, i.e. which vertices have to be taken to form a
+particular cell.
+
+\code
+  int m,n;
+  int const nbr_vertices = 20;
+  int const nbr_cells    = 5;
+
+  int subdomain_id;
+  int nbr_vertices_per_cell[nbr_cells];
+  int cell_to_vertex[nbr_cells*nbr_vertices];
+
+  double x_vertices[nbr_vertices];
+  double y_vertices[nbr_vertices];
+
+  for ( n = 0; n < nbr_cells; n++ ) {
+     for ( m = 0; m < nbr_nbr_vertices; m++ ) {
+        cell_to_vertex[n*nbr_nbr_vertices+m] = ... ;
+  }
+
+  yac_fdef_elements ( subdomain_id,
+                      nbr_vertices,
+                      nbr_cells,
+                      nbr_vertices_per_cell,
+                      x_vertices,
+                      y_vertices,
+                      cell_to_vertex );
+\endcode
+
+
+
+\subsection FDefPoints Point Definition
+
+If data do not represent values of the complete cell it is possible to
+define sets of points for each subdomain. Here we specify points at
+some location inside of a cell (location = 0, see \ref points.h)
+
+\code
+  int nbr_points[2];
+
+  int location;
+  int point_id;
+
+  double x_points;
+  double y_points;
+
+  nbr_points[0] = 10;
+  nbr_points[1] = 20;
+
+  x_points = malloc ( nbr_points[0] * sizeof(*x_points) );
+  y_points = malloc ( nbr_points[1] * sizeof(*y_points) );
+
+  ...
+
+  yac_cdef_points_reg2d ( subdomain_id,
+                          nbr_points,
+                          location,
+                          x_points,
+                          y_points,
+                          &point_id );
+\endcode
+
+or for points on unstructured grids
+
+\code
+  int const nbr_points = ... ;
+
+  x_points = malloc ( nbr_points * sizeof(*x_points) );
+  y_points = malloc ( nbr_points * sizeof(*y_points) );
+
+  yac_cdef_points_unstruct ( subdomain_id,
+                             nbr_points,
+                             location,
+                             x_points,
+                             y_points,
+                             &point_id );
+\endcode
+
+The connectivity is specified using
+
+\code
+  yac_cdef_point_connectivity ( point_id,
+                                nbr_points,
+                                nbr_connections,
+                                nbr_entries,
+                                point_connectivity );
+\endcode
+
+
+\subsection CDefMask Definition of Masks
+
+In order to mask out e certain set of points or cells to subroutine
+calls are available. The mask should have the same size as the number
+of points of cells and thus flag each point or cell as either
+.true. ( 1 ) or .false. ( 0 ) with the implication that only "true"
+points or cells are considered. 
+
+\code
+  int const nbr_points = ... ;
+  int const nbr_cells  = ... ;
+
+  int cell_mask[nbr_cells];
+  int point_mask[nbr_points];
+
+  int mask_id;
+
+  yac_cdef_cell_mask ( nbr_cells,
+                       cell_mask,
+                       &mask_id );
+
+  yac_cdef_point_mask( nbr_points,
+                       point_mask,
+                       &mask_id );
+\endcode
+
+
+
+\subsection CDefFields Definition of Coupling Fields
+
+\code
+  int n;
+  int const nbr_fields = 5;
+
+  int field_ids[nbr_fields];
+  int point_ids[nbr_subdomains];
+  int mask_ids[nbr_subdomains];
+
+  typedef char * string;
+  string fieldName[nbr_fields];
+
+  fieldName[0] = "sea_surface_temperature";
+  fieldName[1] = "wind_speed";
+  fieldName[2] = "water_flux_into_sea_water";
+  fieldName[3] = "grid_eastward_wind";
+  fieldName[4] = "grid_northward_wind";
+\endcode
+
+Assuming that all five fields have to be defined for all subdomains this looks like
+ 
+\code
+  for ( n = 0; n < nbr_fields; n++
+    yac_cdef_field ( field_name[n],
+                     comp_id,
+                     domain_id,
+                     point_ids,
+                     mask_ids,
+                     &field_id[n] );
+\endcode
+
+
+
+
+\section CSearch End of Definition - Start of Search
+
+Once all components, grids and fields are defined the search is invoked
+by
+
+\code
+  int const nbr_comps = ... ;
+  int const nbr_fields = ... ;
+
+  int comp_ids[nbr_comps];
+  int field_ids[nbr_fields];
+
+  int ierror;
+
+  yac_csearch ( nbr_comps,
+                comp_ids,
+                nbr_fields,
+                field_ids,
+                &ierror );
+\endcode
+
+comp_ids contains the list of local component IDs returned by
+yac_cdf_comp, while field_ids contains the list of local field IDs
+returned by yac_fdef_field.
+
+
+
+
+\section FExchange Data Exchange
+
+The function for sending and receiving data are overloaded w.r.t. the
+data type of the send and receive fields. Thus, send_field and
+recv_field can be either of type REAL or DOUBLE PRECISION.
+
+The sending is implemented using non-blocking MPI function calls. Thus,
+the routine returns even if the data have not been transfered to the
+receiver.  The data are buffered internally and the user is free to
+reuse the send_field buffer for a next message.
+
+\code
+  int m,n;
+
+  int const nbr_hor_points = 512;
+  int const nbr_bundles    =   4;
+
+  int field_id;
+  int ierror;
+
+  double send_field[nbr_hor_points*nbr_bundles];
+
+  for ( m = 0; m < nbr_hor_points; m++ ) {
+    for ( n = 0; n < nbr_bundles; n++ ) {
+       send_field[m*nbr_bundles+m] = ... ;
+    }
+  }
+
+  ...
+
+  call_yac_fput ( field_id,
+                  nbr_hor_points,
+                  nbr_bundles,
+                  send_field,
+                  ierror );
+\endcode
+
+The receiving is implemented using so-called blocking MPI
+functions. Thus, yac_fput will only return if a message has been
+received.
+
+\code
+  int const nbr_hor_points = 1024;
+  int const nbr_bundles    =    3;
+
+  int field_id;
+  int info;
+  int ierror;
+
+  double recv_field[nbr_hor_points*nbr_bundles]
+
+  call yac_fget ( field_id,
+                  nbr_hor_points,
+                  nbr_bundles,
+                  recv_field,
+                  &info,
+                  &ierror );
+
+  /* if something has been recieved copy data into user buffer */
+
+  if ( info == 1 ) {
+    for ( m = 0; m < nbr_hor_points; m++ ) {
+      for ( n = 0; n < nbr_bundles; n++ ) {
+         ... = recv_field[m*nbr_bundles+m];
+      }
+    }
+  }
+
+
+\endcode
+
+
 
 \section CEnd The Ending Phase
 
+The coupling has to be terminated by
+
 \code
-  call yac_cfinalize ( )
+  yac_cfinalize ( );
 \endcode
+
+In case MPI_Init has been called by yac_cinit, MPI_Finalize will be
+called by yac_cfinalize. If the user hase called MPI_Init herself
+(before calling yac_cinit) she also has to call MPI_Finalize after the
+call to yac_cfinalize.
 
  */
 
@@ -34,6 +373,8 @@
  * \page FortranInterface The Fortran interface (\ref finterface_description.F90)
 
         - yac_finit
+        - yac_fdef_comp 
+        - yac_fget_localcomm
         - yac_fdef_subdomain
         - yac_fconnect_subdomains
         - yac_fdef_points
@@ -46,6 +387,9 @@
         - yac_fget
         - yac_ffinalize
  
+\todo
+        - revise yac_fdef_point_connectivity
+        - revise yac_fdef_cell_mask and yac_fdef_point_mask
 
 \section FortranInit The Initialisation Phase
 
@@ -74,12 +418,12 @@ comp_id is used in subsequent calls for further definitions for this
 particular component. It is possible to define more than one component
 per process.
 
-Once, all components have been defined, local communicator can be
-retrieved for each component by calling
+Once, all components have been defined, a local communicator can be
+retrieved for each component identified by its local comp ID.
 
 \code
-   integer                        :: comp_id
-   integer                        :: local_communicator
+   integer                       :: comp_id
+   integer                       :: local_communicator
 
    call yac_fget_localcomm ( local_communicator,  &  ! [OUT]
                              comp_id )               ! [IN]
@@ -174,7 +518,11 @@ some location inside of a cell (location = 0, see \ref points.h)
 The connectivity is specified using
 
 \code
-  call yac_fdef_point_connectivity
+  call yac_fdef_point_connectivity ( point_id,            & ! [IN]
+                                     nbr_points,          & ! [IN]
+                                     nbr_connections,     & ! [IN]
+                                     nbr_entries,         & ! [IN]
+                                     point_connectivity )   ! [IN]
 \endcode
 
 
@@ -189,7 +537,7 @@ of points of cells and thus flag each point or cell as either
   integer            :: nbr_points
   integer            :: nbr_cells
   logical            :: cell_lmask(nbr_cells)
-  logical            :: pointt_lmask(nbr_pointss)
+  logical            :: point_lmask(nbr_points)
   integer            :: mask_id
 
   call yac_fdef_cell_mask ( nbr_cells,    &    ! [IN]
@@ -207,7 +555,7 @@ of points of cells and thus flag each point or cell as either
 
 \code
   call yac_fdef_field ( field_name,       &    ! [IN]
-                        component_id,     &    ! [IN]
+                        comp_id,          &    ! [IN]
                         domain_id,        &    ! [IN]
                         point_ids,        &    ! [IN]
                         mask_ids,         &    ! [IN]
@@ -290,6 +638,8 @@ received.
                   ierror )               ! [OUT]
 \endcode
 
+
+
 \section FortranEnd The Ending Phase
 
 The coupling has to be terminated by
@@ -300,7 +650,7 @@ The coupling has to be terminated by
 
 In case MPI_Init has been called by yac_finit, MPI_Finalize will be
 called by yac_ffinalize. If the user hase called MPI_Init herself
-(before calling yac_init) she also has to call MPI_Finalize after the
+(before calling yac_finit) she also has to call MPI_Finalize after the
 call to yac_ffinalize.
 
  */
