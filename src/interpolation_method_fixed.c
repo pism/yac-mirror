@@ -13,8 +13,11 @@ do_search_interpolation_method_fixed(struct interpolation_method ** method,
                                      unsigned * num_interpolated_points,
                                      struct interpolation_method_data_request * data_request);
 static void 
-finish_search_interpolation_method_fixed(struct interpolation_method ** method,
-                                         struct interpolation_method_data_request ** data_request);
+enddef_interpolation_method_fixed(struct interpolation_method ** method);
+static void 
+get_source_exchance_data_interpolation_method_fixed(
+   struct interpolation_method ** method,
+   struct interpolation_method_data_request ** data_request);
 void free_interpolation_method_fixed(struct interpolation_method * method);
 static struct global_search const *
 get_global_search(struct interpolation_method * method);
@@ -25,7 +28,8 @@ set_finish_callback(struct interpolation_method * method,
 
 static struct interpolation_method_vtable
    interpolation_method_fixed_vtable = {do_search_interpolation_method_fixed,
-                                        finish_search_interpolation_method_fixed,
+                                        enddef_interpolation_method_fixed,
+                                        get_source_exchance_data_interpolation_method_fixed,
                                         free_interpolation_method_fixed,
                                         get_global_search,
                                         set_finish_callback};
@@ -138,7 +142,7 @@ static void do_search_continue_fixed(void * user_data,
    // call the do search interpolation_method for the next method
    // however, there are no points left
    if (data->method_stack[1] != NULL)
-      data->method_stack[1]->vtable->do_search_interpolation_method(
+      data->method_stack[1]->vtable->do_search(
          data->method_stack+1, data->plan_stack, NULL, NULL, NULL, 0,
          data->num_interpolated_points+1, method_fixed->data_request+1);
 
@@ -195,9 +199,8 @@ do_search_interpolation_method_fixed(struct interpolation_method ** method,
    return;
 }
 
-static void 
-finish_search_interpolation_method_fixed(struct interpolation_method ** method,
-                                         struct interpolation_method_data_request ** data_request) {
+static void
+enddef_interpolation_method_fixed(struct interpolation_method ** method) {
 
    struct interpolation_method_fixed * method_fixed;
 
@@ -206,10 +209,20 @@ finish_search_interpolation_method_fixed(struct interpolation_method ** method,
    exchange_results_finish(method[0], method_fixed->comm);
 
    if (method[1] != NULL)
-      method[1]->vtable->finish_search_interpolation_method(method + 1, NULL);
+      method[1]->vtable->enddef(method + 1);
+}
 
-   if (data_request != NULL)
-      *data_request = method_fixed->data_request;
+static void
+get_source_exchance_data_interpolation_method_fixed(
+   struct interpolation_method ** method,
+   struct interpolation_method_data_request ** data_request) {
+
+   struct interpolation_method_fixed * method_fixed;
+
+   method_fixed = (struct interpolation_method_fixed *)(method[0]);
+
+   *data_request = method_fixed->data_request;
+   method_fixed->data_request = NULL;
 }
 
 void free_interpolation_method_fixed(struct interpolation_method * method) {

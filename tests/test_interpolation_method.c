@@ -142,12 +142,11 @@ int main (void) {
       int global_ids[] = {0,1,2,3,4,5,6,7,8};
       unsigned num_points = sizeof(global_ids) / sizeof(global_ids[0]);
       unsigned num_interpolated_points;
-      struct interpolation_method_data_request data_request;
 
       do_search_interpolation_method(interpolation_method_stack,
          interpolation_plan_element_stack, global_ids, NULL, NULL, num_points,
          &num_interpolated_points);
-      finish_search_interpolation_method(interpolation_method_stack, &data_request);
+      enddef_interpolation_method(interpolation_method_stack);
 
       //---------------------
       // do the interpolation
@@ -169,7 +168,7 @@ int main (void) {
       // cleanup
       //---------------
 
-      method_fixed->vtable->free_interpolation_method(method_fixed);
+      method_fixed->vtable->free(method_fixed);
 
       for (i = 0; i < sizeof(interpolation_plan_element_stack) /
                       sizeof(interpolation_plan_element_stack[0]); ++i) {
@@ -318,11 +317,10 @@ int main (void) {
       unsigned num_interpolated_points[3] = {0,0,0};
       double coordiantes_x[12] = {1.5,2.5,3.5,1.5,2.5,3.5,1.5,2.5,3.5,1.5,2.5,3.5};
       double coordiantes_y[12] = {0.5,0.5,0.5,1.5,1.5,1.5,2.5,2.5,2.5,3.5,3.5,3.5};
-      struct interpolation_method_data_request data_request;
 
       do_search_interpolation_method(method_stack, plan_stack, global_ids,
          coordiantes_x, coordiantes_y, num_points, num_interpolated_points);
-      finish_search_interpolation_method(method_stack, &data_request);
+      enddef_interpolation_method(method_stack);
 
       //----------------------
       // do the interpolation 
@@ -359,7 +357,7 @@ int main (void) {
       for (i = 0; i < sizeof(method_stack) /
                       sizeof(method_stack[0]); ++i)
          if (method_stack[i] != NULL)
-            method_stack[i]->vtable->free_interpolation_method(method_stack[i]);
+            method_stack[i]->vtable->free(method_stack[i]);
       for (i = 0; i < sizeof(plan_stack) /
                       sizeof(plan_stack[0]); ++i)
          if (plan_stack[i] != NULL) {
@@ -574,7 +572,6 @@ int main (void) {
       unsigned num_interpolated_points[2];
       double coordiantes_x_tgt_cells[2][8] = {{1,2,1,2,1,2,1,2},{1,2,1,2,1,2,1,2}};
       double coordiantes_y_tgt_cells[2][8] = {{1,1,2,2,3,3,4,4},{1,1,2,2,3,3,4,4}};
-      struct interpolation_method_data_request data_request[2];
 
       do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
          global_ids[0], coordiantes_x_tgt_cells[0], coordiantes_y_tgt_cells[0],
@@ -582,8 +579,8 @@ int main (void) {
       do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
          global_ids[1], coordiantes_x_tgt_cells[1], coordiantes_y_tgt_cells[1],
          num_points, num_interpolated_points+1);
-      finish_search_interpolation_method(method_stack[0], data_request + 0);
-      finish_search_interpolation_method(method_stack[1], data_request + 1);
+      enddef_interpolation_method(method_stack[0]);
+      enddef_interpolation_method(method_stack[1]);
 
       //---------------------
       // do the interpolation
@@ -625,7 +622,7 @@ int main (void) {
          for (i = 0; i < sizeof(method_stack[j]) /
                          sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
-               method_stack[j][i]->vtable->free_interpolation_method(method_stack[j][i]);
+               method_stack[j][i]->vtable->free(method_stack[j][i]);
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
@@ -845,7 +842,6 @@ int main (void) {
                                               {0.5,1.5,2.5, 0.5,1.5,2.5, 0.5,1.5,2.5}};
       double coordiantes_y_tgt_cells[2][9] = {{0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5},
                                               {0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5}};
-      struct interpolation_method_data_request data_request[2];
 
       do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
          global_ids[0], coordiantes_x_tgt_cells[0], coordiantes_y_tgt_cells[0],
@@ -853,8 +849,8 @@ int main (void) {
       do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
          global_ids[1], coordiantes_x_tgt_cells[1], coordiantes_y_tgt_cells[1],
          num_points, num_interpolated_points+1);
-      finish_search_interpolation_method(method_stack[0], data_request + 0);
-      finish_search_interpolation_method(method_stack[1], data_request + 1);
+      enddef_interpolation_method(method_stack[0]);
+      enddef_interpolation_method(method_stack[1]);
 
       //---------------------
       // do the interpolation
@@ -874,6 +870,11 @@ int main (void) {
       //---------------------------------
       // testing results of interpolation
       //---------------------------------
+
+      struct interpolation_method_data_request data_request[2];
+
+      get_source_exchance_data_interpolation_method(method_stack[0], data_request + 0);
+      get_source_exchance_data_interpolation_method(method_stack[1], data_request + 1);
 
       struct interpolation_method_data_request ref_data_request[2] =
          {{0,0,0, NULL,NULL,NULL, NULL,NULL,NULL},
@@ -908,7 +909,7 @@ int main (void) {
          for (i = 0; i < sizeof(method_stack[j]) /
                          sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
-               method_stack[j][i]->vtable->free_interpolation_method(method_stack[j][i]);
+               method_stack[j][i]->vtable->free(method_stack[j][i]);
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
