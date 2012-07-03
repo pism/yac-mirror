@@ -175,7 +175,9 @@ void destroy_config_xml() {
    no_of_components = -1;
    no_of_couples = -1;
    no_of_transient_couples = NULL;
+#ifdef VERBOSE_XML
    fprintf(stdout, "Successfully freed document tree.\n");
+#endif
 }
 
 
