@@ -31,7 +31,7 @@
 
 
 /**
- * \page FortranInterface The Fortran interface (\ref finterface.F90)
+ * \page FortranInterface The Fortran interface (\ref finterface_description.F90)
 
         - yac_finit
         - yac_fdef_subdomain
@@ -74,6 +74,16 @@ comp_id is used in subsequent calls for further definitions for this
 particular component. It is possible to define more than one component
 per process.
 
+Once, all components have been defined, local communicator can be
+retrieved for each component by calling
+
+\code
+   integer                        :: comp_id
+   integer                        :: local_communicator
+
+   call yac_fget_localcomm ( local_communicator,  &  ! [OUT]
+                             comp_id )               ! [IN]
+\endcode
 
 
 \subsection FDefDomain Domain Definition
@@ -170,9 +180,18 @@ The connectivity is specified using
 
 \subsection FDefMask Definition of Masks
 
-In order to mask out e certain set of points or cells to subroutine calls are available
+In order to mask out e certain set of points or cells to subroutine
+calls are available. The mask should have the same size as the number
+of points of cells and thus flag each point or cell as either
+.true. or .false.
 
 \code
+  integer            :: nbr_points
+  integer            :: nbr_cells
+  logical            :: cell_lmask(nbr_cells)
+  logical            :: pointt_lmask(nbr_pointss)
+  integer            :: mask_id
+
   call yac_fdef_cell_mask ( nbr_cells,    &    ! [IN]
                             cell_lmask,   &    ! [IN]
                             mask_id )          ! [OUT]
@@ -199,10 +218,26 @@ In order to mask out e certain set of points or cells to subroutine calls are av
 
 \section FSearch End of Definition - Start of Search
 
+Once all components, grids and fields are defined the search is invoked
+by
 
 \code
-  call yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
+  integer, parameter :: nbr_comps = ..
+  integer            :: comp_ids(nbr_comps)
+  integer, parameter :: nbr_fields = ...
+  integer            :: field_ids(nbr_fields)
+  integer            :: ierror
+
+  call yac_fsearch ( nbr_comps,           &    ! [IN]
+                     comp_ids,            &    ! [IN]
+                     nbr_fields,          &    ! [IN]
+                     field_ids,           &    ! [IN]
+                     ierror )                  ! [OUT]
 \endcode
+
+comp_ids contains the list of local component IDs returned by
+yac_cdf_comp, while field_ids contains the list of local field IDs
+returned by yac_fdef_field.
 
 
 
@@ -238,7 +273,6 @@ functions. Thus, yac_fput will only return if a message has been
 received.
 
 \code
-
   integer, parameter :: nbr_hor_points = 1024
   integer, parameter :: nbr_bundles    =    3
 
