@@ -554,12 +554,13 @@ of points of cells and thus flag each point or cell as either
 \subsection FDefFields Definition of Coupling Fields
 
 \code
-  call yac_fdef_field ( field_name,       &    ! [IN]
-                        comp_id,          &    ! [IN]
-                        domain_id,        &    ! [IN]
-                        point_ids,        &    ! [IN]
-                        mask_ids,         &    ! [IN]
-                        field_id )             ! [OUT]
+  call yac_fdef_field ( field_name,               &    ! [IN]
+                        comp_id,                  &    ! [IN]
+                        domain_id,                &    ! [IN]
+                        point_ids,                &    ! [IN]
+                        mask_ids,                 &    ! [IN]
+                        num_points_per_subdomain, &    ! [IN]
+                        field_id )                     ! [OUT]
 \endcode
 
 

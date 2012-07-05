@@ -760,19 +760,21 @@ module finterface_description
 
   interface
 
-     subroutine yac_fdef_field ( field_name,       &
-                                 component_id,     &
-                                 domain_id,        &
-                                 point_ids,        &
-                                 mask_ids,         &
+     subroutine yac_fdef_field ( field_name,               &
+                                 component_id,             &
+                                 domain_id,                &
+                                 point_ids,                &
+                                 mask_ids,                 &
+                                 num_points_per_subdomain, &
                                  field_id )
 
-       character(len=*), intent (in) :: field_name    !< [IN] short name of the field
-       integer, intent (in)          :: component_id  !< [IN] component identifier
-       integer, intent (in)          :: domain_id     !< [IN] domain identifier
-       integer, intent (in)          :: point_ids(*)  !< [IN] point identifier
-       integer, intent (in)          :: mask_ids(*)   !< [IN] mask identifier
-       integer, intent (out)         :: field_id      !< [OUT] returned field handle
+       character(len=*), intent (in) :: field_name               !< [IN] short name of the field
+       integer, intent (in)          :: component_id             !< [IN] component identifier
+       integer, intent (in)          :: domain_id                !< [IN] domain identifier
+       integer, intent (in)          :: point_ids(*)             !< [IN] point identifier
+       integer, intent (in)          :: mask_ids(*)              !< [IN] mask identifier
+       integer, intent (in)          :: num_points_per_subdomain !< [IN] mask identifier
+       integer, intent (out)         :: field_id                 !< [OUT] returned field handle
 
      end subroutine yac_fdef_field
 
@@ -788,11 +790,12 @@ module finterface_description
 
   interface
 
-     subroutine yac_cdef_field ( field_name,       &
-                                 component_id,     &
-                                 domain_id,        &
-                                 point_ids,        &
-                                 mask_ids,         &
+     subroutine yac_cdef_field ( field_name,               &
+                                 component_id,             &
+                                 domain_id,                &
+                                 point_ids,                &
+                                 mask_ids,                 &
+                                 num_points_per_subdomain, &
                                  field_id ) bind(c)
 
        use, intrinsic :: iso_c_binding
@@ -802,6 +805,7 @@ module finterface_description
        integer ( kind=c_int ), value :: domain_id                  !< [IN] domain identifier
        integer ( kind=c_int )        :: point_ids(*)               !< [IN] point identifier
        integer ( kind=c_int )        :: mask_ids(*)                !< [IN] mask identifier
+       integer ( kind=c_int )        :: num_points_per_subdomain   !< [IN] number of points per subdomain
        integer ( kind=c_int )        :: field_id                   !< [OUT] returned field handle
 
      end subroutine yac_cdef_field

@@ -194,9 +194,10 @@ void source_main(struct communicator global_comm,
                   coordinates_x_p1, coordinates_y_p1);
 
    struct coupling_field field;
-   struct points * points_set[2] = {points+0,points+1};
+   struct points * points_per_subdomain[2][1] = {{points+0},{points+1}};
+   struct points ** points_set[2] = {points_per_subdomain[0],points_per_subdomain[1]};
 
-   init_coupling_field(&field, "source field", 0, &domain, points_set, NULL);
+   init_coupling_field(&field, "source field", 0, &domain, points_set, NULL, 1);
 
    struct interpolation_method * method_fixed, * method_avg;
    double fixed_value = 1337;

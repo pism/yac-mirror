@@ -6,8 +6,8 @@
 
 void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
                            const int local_comp_id,
-                           struct domain * domain, struct points ** points,
-                           struct mask ** masks) {
+                           struct domain * domain, struct points *** points,
+                           struct mask *** masks, int num_points_per_subdomain) {
 
    struct component * component;
    component = unique_id_to_pointer(local_comp_id);
@@ -21,6 +21,7 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
    cpl_field->domain          = domain;
    cpl_field->points          = points;
    cpl_field->masks           = masks;
+   cpl_field->num_points_per_subdomain = num_points_per_subdomain;
    cpl_field->global_field_id = (int) hash(cpl_field->name);
 
    cpl_field->send_field_acc  = NULL;
@@ -63,6 +64,11 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
    event_init ( &(cpl_field->event_id) );
    event_add ( cpl_field->event_id, delta_time, time_step, lag, time_operation, current,
                final );
+}
+
+int get_num_points_per_subdomain(struct coupling_field field) {
+
+   return field.num_points_per_subdomain;
 }
 
 void free_field(struct coupling_field * cpl_field) {

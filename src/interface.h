@@ -309,10 +309,11 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
                              int const domain_id,
                              int const * point_ids,
                              int const * mask_ids,
+                             int num_points_per_subdomain,
                              int * field_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB6 ( yac_cdef_field, YAC_CDEF_FIELD, yac_cdef_field, STRING, INT, INT, INTV, INTV, PINT )
+     FCALLSCSUB6 ( yac_cdef_field, YAC_CDEF_FIELD, yac_cdef_field, STRING, INT, INT, INTV, INTV, INT, PINT )
 #endif
 
 /* -------------------------------------------------------------------------------- */
@@ -371,7 +372,7 @@ FCALLSCSUB5 ( yac_cput, YAC_CPUT, yac_cput, INT, INT, INT, DOUBLEV, PINT )
 void yac_csearch ( int nbr_comps,
                    int * comp_ids,
                    int nbr_fields,
-		   int * field_ids,
+                   int * field_ids,
                    int * ierror );
 
 #ifdef __WITHOUT_ISO_C_BINDING

@@ -45,8 +45,13 @@ struct coupling_field {
 
    struct domain * domain;
 
-   struct points ** points;
-   struct mask ** masks;
+   // multiple points per subdomain are required when the field data
+   // is described by a set of functions that for example use
+   // sampling points at the corners and edges (currently only one
+   // "struct points" per subdomain is normally required)
+   struct points *** points; //!< dimensions [subdomain idx][points idx]
+   struct mask *** masks;    //!< dimensions [subdomain idx][points idx]
+   int num_points_per_subdomain;
 
    // data exchange
 
@@ -67,8 +72,10 @@ struct coupling_field {
 
 void init_coupling_field(struct coupling_field * cpl_field, char * field_name,
                          const int local_comp_id,
-                         struct domain * domain, struct points ** points,
-                         struct mask ** masks);
+                         struct domain * domain, struct points *** points,
+                         struct mask *** masks, int num_points_per_subdomain);
+
+int get_num_points_per_subdomain(struct coupling_field field);
 
 // destruction of fields
 

@@ -586,9 +586,10 @@ struct temp_subdomain {
                            int const domain_id,
                            int const * point_ids,
                            int const * mask_ids,
+                           int num_points_per_subdomain,
                            int * field_id ) {
 
-       unsigned i;
+       unsigned i, j;
 
        struct domain * domain;
        domain = unique_id_to_pointer(domain_id);
@@ -608,29 +609,38 @@ struct temp_subdomain {
        unsigned nbr_subdomains;
        nbr_subdomains = get_num_subdomains(domain);
 
-       struct points ** points;
+       struct points *** points;
 
        if (point_ids != NULL) {
           points = malloc(nbr_subdomains * sizeof(*points));
-          for (i = 0; i < nbr_subdomains; ++i)
-             points[i] = unique_id_to_pointer(point_ids[i]);
+          for (i = 0; i < nbr_subdomains; ++i) {
+             points[i] = malloc(num_points_per_subdomain * sizeof(**points));
+             for (j = 0; j < num_points_per_subdomain; ++i)
+               points[i][j] =
+                  unique_id_to_pointer(point_ids[i * num_points_per_subdomain + j]);
+          }
        } else {
           points = NULL;
        }
 
-       struct mask ** masks;
+       struct mask *** masks;
 
        if (mask_ids != NULL) {
           masks = malloc(nbr_subdomains * sizeof(*masks));
-          for (i = 0; i < nbr_subdomains; ++i)
-             masks[i] = unique_id_to_pointer(mask_ids[i]);
+          for (i = 0; i < nbr_subdomains; ++i) {
+             masks[i] = malloc(num_points_per_subdomain * sizeof(**points));
+             for (j = 0; j < num_points_per_subdomain; ++j)
+               masks[i][j] =
+                  unique_id_to_pointer(mask_ids[i * num_points_per_subdomain + j]);
+          }
        } else {
           masks = NULL;
        }
 
        // initialise the field structure
 
-       init_coupling_field ( cpl_field, field_name, component_id, domain, points, masks );
+       init_coupling_field ( cpl_field, field_name, component_id, domain,
+                             points, masks, num_points_per_subdomain );
      }
 
 /* -------------------------------------------------------------------------------- */

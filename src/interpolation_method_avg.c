@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <assert.h>
 
 #include "interpolation_method.h"
 #include "interpolation_method_avg.h"
@@ -723,11 +724,13 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
    tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
 
+   assert(get_num_points_per_subdomain(*(method_avg->field)) == 1);
+
    // search for the received points in the local data
    for (i = 0; i < num_subdomains; ++i)
       do_point_search_p3(x_coordinates, y_coordinates, num_points,
                          get_search_id(*(method_avg->search), i), tgt_to_src+i,
-                         method_avg->field->points[i]);
+                         method_avg->field->points[i][0]);
 
    // contains for each interpolated target point the local source
    // indices (independent of the subdomain index)

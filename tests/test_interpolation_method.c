@@ -120,7 +120,7 @@ int main (void) {
 
       struct coupling_field field;
 
-      init_coupling_field(&field, "field name", 0, &l_domain_p1, NULL, NULL);
+      init_coupling_field(&field, "field name", 0, &l_domain_p1, NULL, NULL, 0);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -290,9 +290,11 @@ int main (void) {
       // field
 
       struct coupling_field field_src;
-      struct points * points_set_src[2] = {points_src+0,points_src+1};
+      struct points * points_per_subdomain[2][1] = {{points_src+0},{points_src+1}};
+      struct points ** points_set_src[2] = {points_per_subdomain[0],
+                                            points_per_subdomain[1]};
 
-      init_coupling_field(&field_src, "field name", 0, &domain_src, points_set_src, NULL);
+      init_coupling_field(&field_src, "field name", 0, &domain_src, points_set_src, NULL, 1);
 
       //-----------------------------------------
       // test generation of interpolation method
@@ -541,10 +543,12 @@ int main (void) {
       //-------------------------------------
 
       struct coupling_field field_src[2];
-      struct points * point_sets[2][1] = {{points_src+0},{points_src+1}};
+      struct points * points_per_subdomain[2][1] = {{points_src+0},{points_src+1}};
+      struct points ** point_sets[2][1] = {{points_per_subdomain[0]},
+                                           {points_per_subdomain[1]}};
 
-      init_coupling_field(field_src+0, "field name", 0, &l_domain_p1_src, point_sets[0], NULL);
-      init_coupling_field(field_src+1, "field name", 0, &l_domain_p2_src, point_sets[1], NULL);
+      init_coupling_field(field_src+0, "field name", 0, &l_domain_p1_src, point_sets[0], NULL, 1);
+      init_coupling_field(field_src+1, "field name", 0, &l_domain_p2_src, point_sets[1], NULL, 1);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -811,10 +815,12 @@ int main (void) {
       //-------------------------------------
 
       struct coupling_field field_src[2];
-      struct points * point_sets[2][1] = {{points_src+0},{points_src+1}};
+      struct points * points_per_subdomain[2][1] = {{points_src+0},{points_src+1}};
+      struct points ** point_sets[2][1] = {{points_per_subdomain[0]},
+                                           {points_per_subdomain[1]}};
 
-      init_coupling_field(field_src+0, "field name", 0, &l_domain_p1_src, point_sets[0], NULL);
-      init_coupling_field(field_src+1, "field name", 0, &l_domain_p2_src, point_sets[1], NULL);
+      init_coupling_field(field_src+0, "field name", 0, &l_domain_p1_src, point_sets[0], NULL, 1);
+      init_coupling_field(field_src+1, "field name", 0, &l_domain_p2_src, point_sets[1], NULL, 1);
 
       //----------------------------------------
       // test generation of interpolation method
