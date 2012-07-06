@@ -64,6 +64,23 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
    event_init ( &(cpl_field->event_id) );
    event_add ( cpl_field->event_id, delta_time, time_step, lag, time_operation, current,
                final );
+
+   //-------------------------------
+   // test consistency of input data
+   //-------------------------------
+
+   if (points != NULL) {
+
+      unsigned num_subdomains, i, j;
+
+      num_subdomains = get_num_subdomains(domain);
+
+      for (i = 1; i < num_subdomains; ++i)
+         for (j = 0; j < num_points_per_subdomain; ++j)
+            if (points[0][j]->location != points[i][j]->location)
+               abort_message ( "ERROR: inconsistent points location in init_coupling_field",
+                               __FILE__, __LINE__ );
+   }
 }
 
 int get_num_points_per_subdomain(struct coupling_field field) {
