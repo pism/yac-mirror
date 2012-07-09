@@ -11,13 +11,13 @@ do_search_interpolation_method_fixed(struct interpolation_method ** method,
                                      int * global_ids, double * x_coordinates,
                                      double * y_coordinates, unsigned num_points,
                                      unsigned * num_interpolated_points,
-                                     struct interpolation_method_data_request * data_request);
+                                     struct interpolation_method_data_request ** data_request);
 static void 
 enddef_interpolation_method_fixed(struct interpolation_method ** method);
 static void 
 get_source_exchance_data_interpolation_method_fixed(
    struct interpolation_method ** method,
-   struct interpolation_method_data_request ** data_request);
+   struct interpolation_method_data_request *** data_request);
 void free_interpolation_method_fixed(struct interpolation_method * method);
 static struct global_search const *
 get_global_search(struct interpolation_method * method);
@@ -42,7 +42,7 @@ struct interpolation_method_fixed {
    struct global_search * search;
    double fixed_value;
    struct communicator * comm;
-   struct interpolation_method_data_request * data_request;
+   struct interpolation_method_data_request ** data_request;
 };
 
 struct interpolation_method *
@@ -158,7 +158,7 @@ do_search_interpolation_method_fixed(struct interpolation_method ** method,
                                      int * global_ids, double * x_coordinates,
                                      double * y_coordinates, unsigned num_points,
                                      unsigned * num_interpolated_points,
-                                     struct interpolation_method_data_request * data_request) {
+                                     struct interpolation_method_data_request ** data_request) {
 
    struct interpolation_method_fixed * method_fixed;
 
@@ -167,17 +167,6 @@ do_search_interpolation_method_fixed(struct interpolation_method ** method,
 
    // we can process all points
    *num_interpolated_points = num_points;
-
-   // we do not need to send or receive any points
-   data_request->num_corner_points = 0;
-   data_request->num_cell_points = 0;
-   data_request->num_edge_points = 0;
-   data_request->global_corner_ids = NULL;
-   data_request->global_cell_ids = NULL;
-   data_request->global_edge_ids = NULL;
-   data_request->corner_ranks = NULL;
-   data_request->cell_ranks = NULL;
-   data_request->edge_ranks = NULL;
 
    struct search_data_fixed * data;
 
@@ -215,7 +204,7 @@ enddef_interpolation_method_fixed(struct interpolation_method ** method) {
 static void
 get_source_exchance_data_interpolation_method_fixed(
    struct interpolation_method ** method,
-   struct interpolation_method_data_request ** data_request) {
+   struct interpolation_method_data_request *** data_request) {
 
    struct interpolation_method_fixed * method_fixed;
 

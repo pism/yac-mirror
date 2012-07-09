@@ -23,15 +23,9 @@ struct interpolation_method;
 
 struct interpolation_method_data_request {
 
-   unsigned num_corner_points; //!< number of required corner points
-   unsigned num_cell_points;   //!< number of required cell points
-   unsigned num_edge_points;   //!< number of required edge points
-   int * global_corner_ids;    //!< global ids of required corners
-   int * global_cell_ids;      //!< global ids of required cells
-   int * global_edge_ids;      //!< global ids of required edges
-   int * corner_ranks;         //!< rank of process which has the respective corner point
-   int * cell_ranks;           //!< rank of process which has the respective cell point
-   int * edge_ranks;           //!< rank of process which has the respective edge point
+   unsigned num_points; //!< number of required points
+   int * global_ids;    //!< global ids of required points
+   int * ranks;         //!< rank of process which has the respective points
 };
 
 struct interpolation_method_vtable {
@@ -41,12 +35,12 @@ struct interpolation_method_vtable {
                      int * global_ids, double * x_coordinates,
                      double * y_coordinates, unsigned num_points,
                      unsigned * num_interpolated_points,
-                     struct interpolation_method_data_request * data_request);
+                     struct interpolation_method_data_request ** data_request);
 
    void (*enddef)(struct interpolation_method ** method);
 
    void (*get_source_exchance_data)(struct interpolation_method ** method,
-                                    struct interpolation_method_data_request ** data_request);
+                                    struct interpolation_method_data_request *** data_request);
 
    // recv_buffer points to data requested in recv_list
    // after the interpolation the method will call the next method on the stack
@@ -63,33 +57,43 @@ struct interpolation_method_vtable {
                                void * user_data);
 };
 
+struct interpolation_method {
+
+   struct interpolation_method_vtable *vtable;
+};
 
 /**
  * frees memory associated to a interpolation_method_data_request object
  *
  * @param[in] request
+ * @param[in] num_points_per_subdomain number of struct points available for
+ *                                     each subdomain
  */
-void free_interpolation_method_data_request(struct interpolation_method_data_request * request);
+void
+free_interpolation_method_data_request(struct interpolation_method_data_request * request,
+                                       unsigned num_points_per_subdomain);
 
 /**
  * initialses the generation of an interpolation plan
  *
- * @param[in]    method                   Contains an array of interpolation_method pointers.
- *                                        These methods are used to interpolate the given
- *                                        points. For each point only one method is used. If
- *                                        a method fails for a number of points, the next
- *                                        method in the array is applied.
- * @param[out]    plan_stack              plan stack that does the actual interpolation
- * @param[in,out] global_ids              Global ids of the points to be interpolated. Points
- *                                        that are not interpolated (because they are by
- *                                        another process or because they cannot be interpolated)
- *                                        are moved to the end of this array.
- * @param[in,out] x_coordinates           x coordinates of the points to be interpolated.
- * @param[in,out] y_coordinates           y coordinates of the points to be interpolated.
- * @param[in]     num_points              number of points in global_ids, x_coordinates and
- *                                        y_coordinates.
- * @param[out]    num_interpolated_points Each method returns in this array the number of
- *                                        points that it interpolates.
+ * @param[in]    method                    Contains an array of interpolation_method pointers.
+ *                                         These methods are used to interpolate the given
+ *                                         points. For each point only one method is used. If
+ *                                         a method fails for a number of points, the next
+ *                                         method in the array is applied.
+ * @param[out]    plan_stack               plan stack that does the actual interpolation
+ * @param[in,out] global_ids               Global ids of the points to be interpolated. Points
+ *                                         that are not interpolated (because they are by
+ *                                         another process or because they cannot be interpolated)
+ *                                         are moved to the end of this array.
+ * @param[in,out] x_coordinates            x coordinates of the points to be interpolated.
+ * @param[in,out] y_coordinates            y coordinates of the points to be interpolated.
+ * @param[in]     num_points               number of points in global_ids, x_coordinates and
+ *                                         y_coordinates.
+ * @param[out]    num_interpolated_points  Each method returns in this array the number of
+ *                                         points that it interpolates.
+ * @param[in]     num_points_per_subdomain number of struct points available for
+ *                                         each subdomain
  *
  * \remarks This routine only initialises the generation of the interpolation plan. It
  *          needs to be finalised by a call to \ref finish_search_interpolation_method.
@@ -98,7 +102,8 @@ void do_search_interpolation_method(struct interpolation_method ** method,
                                     struct interpolation_plan_element ** plan_stack,
                                     int * global_ids, double * x_coordinates,
                                     double * y_coordinates, unsigned num_points,
-                                    unsigned * num_interpolated_points);
+                                    unsigned * num_interpolated_points,
+                                    unsigned num_points_per_subdomain);
 
 /**
  * waits until the interpolation plan is successfully generated
@@ -113,10 +118,14 @@ void enddef_interpolation_method(struct interpolation_method ** method);
  * returns a interpolation_method_data_request object containing data points
  * required from other source processes for the interpolation
  *
- * @param[in]  method       interpolation_method array that was used in a call to
- *                          \ref do_search_interpolation_method.
- * @param[out] data_request contains points required from other source processes,
- *                          which are required for the interpolation
+ * @param[in]  method                   interpolation_method array that was used
+ *                                      in a call to
+ *                                      \ref do_search_interpolation_method.
+ * @param[out] data_request             contains points required from other
+ *                                      source processes, which are required for
+ *                                      the interpolation
+ * @param[in]  num_points_per_subdomain number of struct points available for
+ *                                      each subdomain
  *
  * \remarks it needs to be ensured that an interpolation is already generated, this
  *          is done be a call to \enddef_interpolation_method, otherwise the behaviour
@@ -126,7 +135,8 @@ void enddef_interpolation_method(struct interpolation_method ** method);
  */
 void get_source_exchance_data_interpolation_method(
    struct interpolation_method ** method,
-   struct interpolation_method_data_request * data_request);
+   struct interpolation_method_data_request ** data_request,
+   unsigned num_points_per_subdomain);
 
 /**
  * registers a callback routine that is called once the lowerest element on the method
@@ -147,11 +157,6 @@ void set_finish_callback_interpolation_method(struct interpolation_method ** met
  * \todo implementation is missing
  **/
 void free_interpolation_method(struct interpolation_method * method);
-
-struct interpolation_method {
-
-   struct interpolation_method_vtable *vtable;
-};
 
 /**
  * Exchanges search results of a interpolation method between the source

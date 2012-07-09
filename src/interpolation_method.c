@@ -310,38 +310,21 @@ void do_search_interpolation_method(struct interpolation_method ** method,
                                     struct interpolation_plan_element ** plan_stack,
                                     int * global_ids, double * x_coordinates,
                                     double * y_coordinates, unsigned num_points,
-                                    unsigned * num_interpolated_points) {
+                                    unsigned * num_interpolated_points,
+                                    unsigned num_points_per_subdomain) {
 
-   struct interpolation_method_data_request * data_request;
+   struct interpolation_method_data_request ** data_request;
 
-   unsigned i = 0;
+   unsigned num_interpolation_methods = 0;
 
-   while (method[i] != NULL) ++i;
+   while (method[num_interpolation_methods] != NULL) ++num_interpolation_methods;
 
-   data_request = malloc(i * sizeof(*data_request));
+   data_request = calloc(num_interpolation_methods, sizeof(*data_request));
 
    // execute method stack
    method[0]->vtable->do_search( method, plan_stack, global_ids, x_coordinates,
                                  y_coordinates, num_points, num_interpolated_points,
                                  data_request);
-}
-
-static void
-copy_requested_points(unsigned num_points_to_add,
-                      int * global_ids_to_add,
-                      int * ranks_to_add,
-                      unsigned * num_points,
-                      int ** global_ids,
-                      int ** ranks) {
-
-   *num_points += num_points_to_add;
-   *global_ids = realloc(*global_ids, *num_points * sizeof(**global_ids));
-   *ranks = realloc(*ranks, *num_points * sizeof(**ranks));
-
-   memcpy(*global_ids + *num_points - num_points_to_add, global_ids_to_add,
-          num_points_to_add * sizeof(**global_ids));
-   memcpy(*ranks + *num_points - num_points_to_add, ranks_to_add,
-          num_points_to_add * sizeof(**ranks));
 }
 
 void enddef_interpolation_method(struct interpolation_method ** method) {
@@ -351,55 +334,50 @@ void enddef_interpolation_method(struct interpolation_method ** method) {
 
 void get_source_exchance_data_interpolation_method(
    struct interpolation_method ** method,
-   struct interpolation_method_data_request * data_request) {
+   struct interpolation_method_data_request ** data_request,
+   unsigned num_points_per_subdomain) {
 
-   struct interpolation_method_data_request * method_data_request;
+   struct interpolation_method_data_request ** method_data_request;
 
    method[0]->vtable->get_source_exchance_data(method, &method_data_request);
 
-   data_request->num_corner_points = 0;
-   data_request->num_cell_points = 0;
-   data_request->num_edge_points = 0;
-   data_request->global_corner_ids = NULL;
-   data_request->global_cell_ids = NULL;
-   data_request->global_edge_ids = NULL;
-   data_request->corner_ranks = NULL;
-   data_request->cell_ranks = NULL;
-   data_request->edge_ranks = NULL;
+   unsigned i, j;
 
-   unsigned i = 0;
-
-   while (method[i] != NULL) {
-
-      if (method_data_request[i].num_corner_points)
-         copy_requested_points(method_data_request[i].num_corner_points,
-                               method_data_request[i].global_corner_ids,
-                               method_data_request[i].corner_ranks,
-                               &(data_request->num_corner_points),
-                               &(data_request->global_corner_ids),
-                               &(data_request->corner_ranks));
-
-      if (method_data_request[i].num_cell_points)
-         copy_requested_points(method_data_request[i].num_cell_points,
-                               method_data_request[i].global_cell_ids,
-                               method_data_request[i].cell_ranks,
-                               &(data_request->num_cell_points),
-                               &(data_request->global_cell_ids),
-                               &(data_request->cell_ranks));
-
-      if (method_data_request[i].num_edge_points)
-         copy_requested_points(method_data_request[i].num_edge_points,
-                               method_data_request[i].global_edge_ids,
-                               method_data_request[i].edge_ranks,
-                               &(data_request->num_edge_points),
-                               &(data_request->global_edge_ids),
-                               &(data_request->edge_ranks));
-
-      free_interpolation_method_data_request(method_data_request + i);
-
-      i++;
+   for (i = 0; i < num_points_per_subdomain; ++i) {
+      (*data_request)[i].num_points = 0;
+      (*data_request)[i].global_ids = NULL;
+      (*data_request)[i].ranks = NULL;
    }
 
+   for (i = 0; method[i] != NULL; ++i) {
+      if (method_data_request[i] != NULL) {
+         for (j = 0; j < num_points_per_subdomain; ++j) {
+            if (method_data_request[i][j].num_points){
+
+               (*data_request)[j].num_points += method_data_request[i][j].num_points;
+               (*data_request)[j].global_ids = realloc((*data_request)[j].global_ids,
+                                                       (*data_request)[j].num_points *
+                                                       sizeof(*((*data_request)[j].global_ids)));
+               (*data_request)[j].ranks = realloc((*data_request)[j].ranks,
+                                                  (*data_request)[j].num_points *
+                                                  sizeof(*((*data_request)[j].ranks)));
+
+               memcpy((*data_request)[j].global_ids + (*data_request)[j].num_points -
+                      method_data_request[i][j].num_points,
+                      method_data_request[i][j].global_ids,
+                      method_data_request[i][j].num_points *
+                      sizeof(*((*data_request)[j].global_ids)));
+               memcpy((*data_request)[j].ranks + (*data_request)[j].num_points -
+                      method_data_request[i][j].num_points,
+                      method_data_request[i][j].ranks,
+                      method_data_request[i][j].num_points *
+                      sizeof(*((*data_request)[j].ranks)));
+            }
+         }
+         free_interpolation_method_data_request(method_data_request[i],
+                                                num_points_per_subdomain);
+      }
+   }
    free(method_data_request);
 }
 
@@ -412,12 +390,19 @@ void set_finish_callback_interpolation_method(struct interpolation_method ** met
    method[0]->vtable->set_finish_callback(method[0], callback, user_data);
 }
 
-void free_interpolation_method_data_request(struct interpolation_method_data_request * request) {
+void
+free_interpolation_method_data_request(struct interpolation_method_data_request * request,
+                                       unsigned num_points_per_subdomain) {
 
-   free(request->global_corner_ids);
-   free(request->global_cell_ids);
-   free(request->global_edge_ids);
-   free(request->corner_ranks);
-   free(request->cell_ranks);
-   free(request->edge_ranks);
+   if (request != NULL) {
+
+      unsigned i;
+
+      for (i = 0; i < num_points_per_subdomain; ++i) {
+         free(request[i].global_ids);
+         free(request[i].ranks);
+      }
+
+      free(request);
+   }
 }

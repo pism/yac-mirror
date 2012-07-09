@@ -14,14 +14,20 @@
 #include "interpolation_method_avg.h"
 #include "fields.h"
 
-void check_data_request(struct interpolation_method_data_request request,
-                        struct interpolation_method_data_request ref_request);
+void check_data_request(struct interpolation_method_data_request * request,
+                        struct interpolation_method_data_request * ref_request,
+                        unsigned num_points_per_subdomain);
 
 void target_main(struct communicator global_comm,
                  struct communicator target_comm);
 
 void source_main(struct communicator global_comm,
                  struct communicator source_comm);
+
+void
+free_interpolation_method_data_request_stack(
+   struct interpolation_method_data_request * request,
+   unsigned num_points_per_subdomain);
 
 int main (void) {
 
@@ -222,7 +228,7 @@ void source_main(struct communicator global_comm,
 
    do_search_interpolation_method(method_stack, plan_stack, global_ids,
                                   tgt_coordinates_x, tgt_coordinates_y, num_points,
-                                  num_interpolated_points);
+                                  num_interpolated_points, 1);
    enddef_interpolation_method(method_stack);
 
    // do the interpolation
@@ -247,15 +253,15 @@ void source_main(struct communicator global_comm,
 
    // test results
 
-   struct interpolation_method_data_request data_request;
+   struct interpolation_method_data_request data_request_;
+   struct interpolation_method_data_request * data_request = &data_request_;
 
-   get_source_exchance_data_interpolation_method(method_stack, &data_request);
+   get_source_exchance_data_interpolation_method(method_stack, &data_request, 1);
 
    struct interpolation_method_data_request ref_data_request[2] =
-      {{2,0,0,(int[]){2,23},NULL,NULL,(int[]){1,1},NULL,NULL},
-       {5,0,0,(int[]){8,14,20,21,22},NULL,NULL,(int[]){0,0,0,0,0},NULL,NULL}};
+      {{2, (int[]){2,23}, (int[]){1,1}}, {5, (int[]){8,14,20,21,22}, (int[]){0,0,0,0,0}}};
 
-   check_data_request(data_request, ref_data_request[my_rank]);
+   check_data_request(data_request, ref_data_request + my_rank, 1);
 
    unsigned ref_num_interpolated_points[2][2] = {{11,0},{9,4}};
 
@@ -283,7 +289,7 @@ void source_main(struct communicator global_comm,
    for (i = 0; i < 2; ++i)
       if (plan_stack[i] != NULL)
          free_interpolation_plan_element(plan_stack[i]);
-   free_interpolation_method_data_request(&data_request);
+   free_interpolation_method_data_request_stack(data_request, 1);
    method_avg->vtable->free(method_avg);
    method_fixed->vtable->free(method_fixed);
    free_field(&field);
@@ -375,34 +381,40 @@ void target_main(struct communicator global_comm,
    free_grid(&grid);
 }
 
-void check_data_request_(unsigned num_points, int * global_ids, int * ranks,
-                         unsigned ref_num_points, int * ref_global_ids, int * ref_ranks) {
+void check_data_request(struct interpolation_method_data_request * request,
+                        struct interpolation_method_data_request * ref_request,
+                        unsigned num_points_per_subdomain) {
 
-   if (num_points != ref_num_points)
-      PUT_ERR("wrong number of requested points\n");
+   unsigned i, j;
 
-   unsigned i;
+   for (i = 0; i < num_points_per_subdomain; ++i) {
 
-   for (i = 0; i < ref_num_points; ++i) {
+      if (request[i].num_points != ref_request[i].num_points)
+         PUT_ERR("wrong number of requested points\n");
 
-      if (global_ids[i] != ref_global_ids[i])
-         PUT_ERR("wrong global_id requested\n");
+      for (j = 0; j < ref_request[i].num_points; ++j) {
 
-      if (ranks[i] != ref_ranks[i])
-         PUT_ERR("point from wrong rank requested\n");
+         if (request[i].global_ids[j] != ref_request[i].global_ids[j])
+            PUT_ERR("wrong global_id requested\n");
+
+         if (request[i].ranks[j] != ref_request[i].ranks[j])
+            PUT_ERR("point from wrong rank requested\n");
+      }
    }
 }
 
-void check_data_request(struct interpolation_method_data_request request,
-                        struct interpolation_method_data_request ref_request) {
+void
+free_interpolation_method_data_request_stack(
+   struct interpolation_method_data_request * request,
+   unsigned num_points_per_subdomain) {
 
-   check_data_request_(request.num_corner_points, request.global_corner_ids,
-                       request.corner_ranks, ref_request.num_corner_points,
-                       ref_request.global_corner_ids, ref_request.corner_ranks);
-   check_data_request_(request.num_cell_points, request.global_cell_ids,
-                       request.cell_ranks, ref_request.num_cell_points,
-                       ref_request.global_cell_ids, ref_request.cell_ranks);
-   check_data_request_(request.num_edge_points, request.global_edge_ids,
-                       request.edge_ranks, ref_request.num_edge_points,
-                       ref_request.global_edge_ids, ref_request.edge_ranks);
+   if (request != NULL) {
+
+      unsigned i;
+
+      for (i = 0; i < num_points_per_subdomain; ++i) {
+         free(request[i].global_ids);
+         free(request[i].ranks);
+      }
+   }
 }
