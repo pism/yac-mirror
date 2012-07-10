@@ -11,7 +11,7 @@
 struct interpolation_plan_element {
 
    void (*do_interpolation)(struct interpolation_plan_element ** plan_stack,
-                            double ** input_dat, double * output_data);
+                            double *** input_dat, double * output_data);
    void (*free_interpolation_plan_element)(struct interpolation_plan_element * plan);
 
    void * child_data;
@@ -42,19 +42,21 @@ void init_interpolation_plan_element_fixed(struct interpolation_plan_element * p
  *                                        number of source points that are to be
  *                                        used for its interpolation
  * @param[in]     weights                 weights for each source-target relation
- * @param[in]     num_remote_points       number of source points from other
+ * @param[in]     num_remote_points_per_points_set number of source points from other
  *                                        source processes that are required for
  *                                        the interpolation
+ * @param[in]     num_points_per_subdomain number of struct points per subdomain
  *
- * \remarks src_indices has size 2*SUM(num_src_per_tgt[0..num_interpolated_points-1]),
- *          each entry contains two values, which are the first and second index to
- *          the input_data argument of routine \ref execute_interpolation_plan_element
+ * \remarks src_indices has size 3*SUM(num_src_per_tgt[0..num_interpolated_points-1]),
+ *          each entry contains two values, which are the indices to the
+ *          input_data argument of routine \ref execute_interpolation_plan_element
  */
 void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element * plan,
                                                unsigned num_interpolated_points,
                                                unsigned * src_indices,
                                                unsigned * num_src_per_tgt, double * weights,
-                                               unsigned num_remote_points);
+                                               unsigned * num_remote_points_per_points_set,
+                                               unsigned num_points_per_subdomain);
 
 /**
  * does an interpolation based on interpolation plans on the stack
@@ -69,7 +71,7 @@ void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element
  *                        interpolation method that generated the respective plan
  */
 void execute_interpolation_plan_element(struct interpolation_plan_element ** plan_stack,
-                                        double ** input_data, double * output_data);
+                                        double *** input_data, double * output_data);
 
 /**
  * frees all memory that is allocated within the given interpolation plan

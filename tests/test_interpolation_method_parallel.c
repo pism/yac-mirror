@@ -237,15 +237,18 @@ void source_main(struct communicator global_comm,
                                    {12,-1,14,-1,-1,-1, 18,19,20,21,22,-1, 24,25,26,27,28,29}};
    double in_data_raw_p1[2][16] = {{8,14,20,21,22},{2,3,4,5, -1,9,10,11, -1,15,16,17, -1,-1,-1,23}};
 
-   double * in_data_p0[3] = {in_data_raw_p0[0], in_data_raw_p0[1], in_data_raw_p0[2]};
-   double * in_data_p1[2] = {in_data_raw_p1[0], in_data_raw_p1[1]};
+   double * subdomain_in_data_p0[3][1] = {{in_data_raw_p0[0]}, {in_data_raw_p0[1]}, {in_data_raw_p0[2]}};
+   double * subdomain_in_data_p1[2][1] = {{in_data_raw_p1[0]}, {in_data_raw_p1[1]}};
+   double ** in_data[3];
 
-   double ** in_data;
-
-   if (my_rank == 0)
-      in_data = in_data_p0;
-   else
-      in_data = in_data_p1;
+   if (my_rank == 0) {
+      in_data[0] = subdomain_in_data_p0[0];
+      in_data[1] = subdomain_in_data_p0[1];
+      in_data[2] = subdomain_in_data_p0[2];
+   } else {
+      in_data[0] = subdomain_in_data_p1[0];
+      in_data[1] = subdomain_in_data_p1[1];
+   }
 
    double out_data[num_interpolated_points[0] + num_interpolated_points[1]];
 

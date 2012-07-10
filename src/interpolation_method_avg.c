@@ -455,7 +455,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
    num_tgt_to_src_deps = get_total_num_dependencies(*(data->compact_tgt_to_src));
 
-   src_indices = malloc(2 * num_tgt_to_src_deps * sizeof(*src_indices));
+   src_indices = malloc(3 * num_tgt_to_src_deps * sizeof(*src_indices));
    num_src_per_tgt = malloc(*(data->num_interpolated_points) * sizeof(*num_src_per_tgt));
    memcpy(num_src_per_tgt, data->compact_tgt_to_src->num_deps_per_element,
           *(data->num_interpolated_points) * sizeof(*num_src_per_tgt));
@@ -485,8 +485,9 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
                   if(remote_points[j] == global_src_ids[src_points[k]])
                      break;
 
-               src_indices[2*num_src_indices+0] = 0;
-               src_indices[2*num_src_indices+1] = j;
+               src_indices[3*num_src_indices+0] = 0;
+               src_indices[3*num_src_indices+1] = 0;
+               src_indices[3*num_src_indices+2] = j;
                remote_point_ranks[j] = rank;
 
             } else {
@@ -494,13 +495,15 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
                j = 0;
                while(other_subdomain_points[j] != global_src_ids[src_points[k]]) ++j;
 
-               src_indices[2*num_src_indices+0] = other_subdomain_indices[j] + 1;
-               src_indices[2*num_src_indices+1] = other_subdomain_points_local_ids[j];
+               src_indices[3*num_src_indices+0] = other_subdomain_indices[j] + 1;
+               src_indices[3*num_src_indices+1] = 0;
+               src_indices[3*num_src_indices+2] = other_subdomain_points_local_ids[j];
             }
          } else {
 
-            src_indices[2*num_src_indices+0] = data->tgt_to_subdomain[i] + 1;
-            src_indices[2*num_src_indices+1] = src_points[k];
+            src_indices[3*num_src_indices+0] = data->tgt_to_subdomain[i] + 1;
+            src_indices[3*num_src_indices+1] = 0;
+            src_indices[3*num_src_indices+2] = src_points[k];
          }
 
          weights[num_src_indices] = 1.0 / (double) num_src_per_tgt[i];
@@ -516,7 +519,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
    init_interpolation_plan_element_wpointsum(plan, *(data->num_interpolated_points),
                                      src_indices, num_src_per_tgt, weights,
-                                     num_remote_points);
+                                     &num_remote_points, 1);
 
    free(num_src_per_tgt);
    free(src_indices);

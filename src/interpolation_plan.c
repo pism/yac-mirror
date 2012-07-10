@@ -4,7 +4,7 @@
 #include "interpolation_plan.h"
 
 void execute_interpolation_plan_element(struct interpolation_plan_element ** plan_stack,
-                                        double ** input_data, double * output_data) {
+                                        double *** input_data, double * output_data) {
 
    if (plan_stack[0] != NULL)
       plan_stack[0]->do_interpolation(plan_stack, input_data, output_data);
@@ -29,7 +29,7 @@ struct interpolation_plan_element_fixed {
 };
 
 static void do_interpolation_fixed(struct interpolation_plan_element ** plan_stack,
-                                   double ** input_data, double * output_data) {
+                                   double *** input_data, double * output_data) {
 
    struct interpolation_plan_element_fixed * plan;
 
@@ -75,11 +75,12 @@ struct interpolation_plan_element_wpointsum {
    unsigned * src_indices;
    unsigned * num_src_per_tgt;
    double * weights;
-   unsigned num_remote_points;
+   unsigned * num_remote_points_per_points_set;
+   unsigned num_points_per_subdomain;
 };
 
 static void do_interpolation_wpointsum(struct interpolation_plan_element ** plan_stack,
-                                       double ** input_data, double * output_data) {
+                                       double *** input_data, double * output_data) {
 
    unsigned i, j, k;
 
@@ -92,19 +93,23 @@ static void do_interpolation_wpointsum(struct interpolation_plan_element ** plan
       double sum = 0;
 
       for (j = 0; j < plan->num_src_per_tgt[i]; ++j, ++k)
-         sum += input_data[plan->src_indices[k*2+0]][plan->src_indices[k*2+1]] *
+         sum += input_data[plan->src_indices[k*3+0]][plan->src_indices[k*3+1]][plan->src_indices[k*3+2]] *
             plan->weights[k];
 
       output_data[i] = sum;
    }
 
-   input_data[0] += plan->num_remote_points;
+   for (i = 0; i < plan->num_points_per_subdomain; ++i)
+      if (plan->num_remote_points_per_points_set[i] > 0)
+         input_data[0][i] += plan->num_remote_points_per_points_set[i];
    output_data += plan->num_interpolated_points;
 
    if (plan_stack[1] != NULL)
       plan_stack[1]->do_interpolation(plan_stack+1, input_data, output_data);
 
-   input_data[0] -= plan->num_remote_points;
+   for (i = 0; i < plan->num_points_per_subdomain; ++i)
+      if (plan->num_remote_points_per_points_set[i] > 0)
+         input_data[0][i] -= plan->num_remote_points_per_points_set[i];
 }
 
 static void free_interpolation_plan_element_wpointsum(struct interpolation_plan_element * plan) {
@@ -116,6 +121,7 @@ static void free_interpolation_plan_element_wpointsum(struct interpolation_plan_
    free(plan_wp->src_indices);
    free(plan_wp->num_src_per_tgt);
    free(plan_wp->weights);
+   free(plan_wp->num_remote_points_per_points_set);
 
    free(plan_wp);
 }
@@ -124,7 +130,8 @@ void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element
                                                unsigned num_interpolated_points,
                                                unsigned * src_indices,
                                                unsigned * num_src_per_tgt, double * weights,
-                                               unsigned num_remote_points) {
+                                               unsigned * num_remote_points_per_points_set,
+                                               unsigned num_points_per_subdomain) {
 
    struct interpolation_plan_element_wpointsum * plan_wp;
 
@@ -137,13 +144,17 @@ void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element
       total_num_dependencies += num_src_per_tgt[i];
 
    plan_wp->num_interpolated_points = num_interpolated_points;
-   plan_wp->src_indices = malloc(2 * total_num_dependencies * sizeof(*(plan_wp->src_indices)));
-   memcpy(plan_wp->src_indices, src_indices, 2 * total_num_dependencies * sizeof(*(plan_wp->src_indices)));
+   plan_wp->src_indices = malloc(3 * total_num_dependencies * sizeof(*(plan_wp->src_indices)));
+   memcpy(plan_wp->src_indices, src_indices, 3 * total_num_dependencies * sizeof(*(plan_wp->src_indices)));
    plan_wp->num_src_per_tgt = malloc(num_interpolated_points * sizeof(*(plan_wp->num_src_per_tgt)));
    memcpy(plan_wp->num_src_per_tgt, num_src_per_tgt, num_interpolated_points * sizeof(*(plan_wp->num_src_per_tgt)));
    plan_wp->weights = malloc(total_num_dependencies * sizeof(*(plan_wp->weights)));
    memcpy(plan_wp->weights, weights, total_num_dependencies * sizeof(*(plan_wp->weights)));
-   plan_wp->num_remote_points = num_remote_points;
+   plan_wp->num_remote_points_per_points_set = malloc(num_points_per_subdomain *
+                                                      sizeof(*(plan_wp->num_remote_points_per_points_set)));
+   memcpy(plan_wp->num_remote_points_per_points_set, num_remote_points_per_points_set,
+          num_points_per_subdomain * sizeof(*(plan_wp->num_remote_points_per_points_set)));
+   plan_wp->num_points_per_subdomain = num_points_per_subdomain;
 
    plan->child_data = plan_wp;
    plan->do_interpolation = do_interpolation_wpointsum;

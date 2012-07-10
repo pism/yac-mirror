@@ -336,7 +336,8 @@ int main (void) {
 
       double in_data_raw[30] = {0,0,0,1,1,1,2,2,2,3,3,3,4,4,4,
                                 5,5,5,6,6,6,7,7,7,8,8,8,9,9,9};
-      double *in_data[3] = {NULL, in_data_raw+0, in_data_raw+15};
+      double * subdomain_in_data[2][1] = {{in_data_raw+0}, {in_data_raw+15}};
+      double ** in_data[3] = {NULL, subdomain_in_data[0], subdomain_in_data[1]};
       double out_data[12];
 
       execute_interpolation_plan_element(plan_stack, in_data, out_data);
@@ -872,8 +873,10 @@ int main (void) {
                                       {0,1,2,4,5,6,8,9,10}},
                                      {{1,5,9,10,-1,-1,-1,-1,-1},
                                       {1,2,3,5,6,7,9,10,11}}};
-      double * in_data[2][2] = {{in_data_raw[0][0], in_data_raw[0][1]},
-                                {in_data_raw[1][0], in_data_raw[1][1]}};
+      double * subdomain_in_data[2][1] = {{in_data_raw[0][1]}, {in_data_raw[1][1]}};
+      double * halo_data[2][1] = {{in_data_raw[0][0]}, {in_data_raw[1][0]}};
+      double ** in_data[2][2] = {{halo_data[0], subdomain_in_data[0]},
+                                 {halo_data[1], subdomain_in_data[1]}};
       double send_buffer[2][9];
 
       execute_interpolation_plan_element(interpolation_plan_element_stack[0], in_data[0], send_buffer[0]);
@@ -1174,8 +1177,10 @@ int main (void) {
                                       {0,1,2,4,5,6,8,9,10}},
                                      {{1,5,9,10,-1,-1,-1,-1,-1},
                                       {1,2,3,5,6,7,9,10,11}}};
-      double * in_data[2][2] = {{in_data_raw[0][0], in_data_raw[0][1]},
-                                {in_data_raw[1][0], in_data_raw[1][1]}};
+      double * subdomain_in_data[2][2] = {{in_data_raw[0][1], NULL}, {in_data_raw[1][1], NULL}};
+      double * halo_in_data[2][2] = {{in_data_raw[0][0], NULL}, {in_data_raw[1][0], NULL}};
+      double ** in_data[2][2] = {{halo_in_data[0], subdomain_in_data[0]},
+                                 {halo_in_data[1], subdomain_in_data[1]}};
       double send_buffer[2][9];
 
       execute_interpolation_plan_element(interpolation_plan_element_stack[0], in_data[0], send_buffer[0]);

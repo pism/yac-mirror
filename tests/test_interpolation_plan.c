@@ -32,20 +32,19 @@ int main (void) {
    }
 
    {
-
       struct interpolation_plan_element plan_1, plan_2;
 
       unsigned num_points_1 = 5;
       unsigned num_src_per_tgt[5] = {1,2,3,2,1};
-      unsigned src_indices[][2] = {{0,0}, {0,0},{0,1}, {0,0},{0,1},{0,2},
-                                   {1,0},{1,1}, {1,0}};
+      unsigned src_indices[][3] = {{0,0,0}, {0,0,0},{0,0,1}, {0,0,0},{0,0,1},{0,0,2},
+                                   {1,0,0},{1,0,1}, {1,0,0}};
       double weights[] = {1, 0.5,0.5, 0.25,0.25,0.25, 0.5,0.5, 1};
       unsigned num_remote_points = 3;
 
       init_interpolation_plan_element_wpointsum(&plan_1, num_points_1,
                                                 (unsigned*)src_indices,
                                                 num_src_per_tgt, weights,
-                                                num_remote_points);
+                                                &num_remote_points, 1);
 
       unsigned num_points_2 = 3;
       unsigned fixed_value = 1337.0;
@@ -55,7 +54,8 @@ int main (void) {
       struct interpolation_plan_element *plan_stack[] = {&plan_1, &plan_2, NULL};
 
       double raw_input_data[] = {1,2,3, 4,5};
-      double *input_data[] = {raw_input_data+0, raw_input_data+3};
+      double *subdomain_input_data[2][1] = {{raw_input_data+0}, {raw_input_data+3}};
+      double **input_data[] = {subdomain_input_data[0], subdomain_input_data[1]};
       double output_data[] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
       execute_interpolation_plan_element(plan_stack, input_data, output_data);
