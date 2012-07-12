@@ -125,7 +125,7 @@ static void do_search_continue_fixed(void * user_data,
    method_fixed = (struct interpolation_method_fixed*)data->method_stack[0];
 
    // generate interpolation plan
-   if (data->num_interpolated_points > 0) {
+   if (*(data->num_interpolated_points) > 0) {
 
       // generate a plan to execute the interpolation
       struct interpolation_plan_element * plan;
