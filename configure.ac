@@ -138,6 +138,7 @@ AS_IF([test $have_xml2_c_bindings = no],
 AC_CONFIG_FILES([tests/test_mpi_communicator.sh			\
 	tests/test_mpi_direct_data_exchange_coll.sh		\
 	tests/test_interpolation_method_parallel.sh		\
+	tests/test_field_interpolation_parallel.sh		\
 	util/serialrun],[chmod a+x "$ac_file"])
 AC_CONFIG_FILES([tests/coupling.xml				\
 	tests/coupling.xsd],[ln -s -f -t examples ../"$ac_file"])

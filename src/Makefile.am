@@ -39,6 +39,8 @@ libyac_a_SOURCES = 							\
 	event.h								\
 	fields.c							\
 	fields.h							\
+	field_interpolation.c						\
+	field_interpolation.h						\
 	find_overlapping_cells.c					\
 	finterface.F90							\
 	finterface_description.F90					\

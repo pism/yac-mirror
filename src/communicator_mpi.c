@@ -464,6 +464,9 @@ void comm_split_intercomm_mpi(struct communicator comm, int group,
 
    MPI_Comm global_comm;
 
+   // MPI_Intercomm_create uses point-to-point communication in the common
+   // communicator, in order to avoid conflicts with other messages in
+   // mpi_comm->comm a copy is made
    mpi_err_handler(MPI_Comm_dup(mpi_comm->comm, &global_comm), mpi_comm->comm);
 
    MPI_Group global_group;
