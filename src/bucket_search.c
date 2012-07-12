@@ -14,7 +14,7 @@ static struct {
 } * search_structures = NULL;
 
 unsigned get_new_search_handle() {
-   unsigned static num_search_handles = 0;
+   static unsigned num_search_handles = 0;
    ++num_search_handles;
    search_structures = realloc(search_structures, num_search_handles * 
                                sizeof(*search_structures));

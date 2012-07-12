@@ -152,7 +152,15 @@ void comm_cancel_recv(struct communicator * comm, unsigned tag) {
 
 unsigned get_unique_comm_tag(struct communicator comm, char * identifier_string) {
 
-   return hash(identifier_string);
+   unsigned tag = hash(identifier_string);
+
+#ifndef DEBUG
+   if (0)
+#endif
+      fprintf(stderr, "communicator get_unique_comm_tag: src %d, tag %d\n",
+              get_comm_rank(comm), tag);
+
+   return tag;
 }
 
 void free_communicator(struct communicator * comm) {

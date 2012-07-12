@@ -409,12 +409,15 @@ int polygon_add_vertex ( int trail, int intersect, unsigned const n, struct poin
   if ( m > 1 )
     if ( equal_points(point,polygon[n].vertex[0]  ) ) return END_OF_POLYGON;
 
-#ifdef VERBOSE
-  if ( trail == SOURCE )
-    printf ( "on source trail: add point to polygon %u : %f %f \n", intersect, point.lon, point.lat );
-  else if ( trail == TARGET )
-    printf ( "on target trail: add point to polygon %u : %f %f \n", intersect, point.lon, point.lat );
+#ifndef VERBOSE
+if (0)
 #endif
+  {
+    if ( trail == SOURCE )
+      printf ( "on source trail: add point to polygon %u : %f %f \n", intersect, point.lon, point.lat );
+    else if ( trail == TARGET )
+      printf ( "on target trail: add point to polygon %u : %f %f \n", intersect, point.lon, point.lat );
+  }
 
   polygon[n].M++;
   polygon[n].vertex[m] = point;

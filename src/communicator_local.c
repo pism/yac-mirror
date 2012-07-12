@@ -443,7 +443,9 @@ void comm_cancel_recv_local(struct communicator * comm, unsigned tag) {
 }
 
 void comm_abort_local(struct communicator comm) {
-  abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+
+   fprintf(stderr, "comm_abort_local was called by rank %d\n", get_comm_rank(comm));
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
 
 void free_communicator_local(struct communicator * comm) {

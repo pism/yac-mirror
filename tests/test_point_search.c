@@ -158,8 +158,8 @@ int main (void) {
 
       {
          unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};
-         unsigned ref_deps[8][4] = {{}, {0,1,6,5}, {2,3,8,7},{},
-                                    {11,12,17,16}, {15,16,21,20},{17,18,23,22},{}};
+         unsigned ref_deps[8][4] = {{-1}, {0,1,6,5}, {2,3,8,7},{-1},
+                                    {11,12,17,16}, {15,16,21,20},{17,18,23,22},{-1}};
          unsigned i, j, k;
 
          if (get_total_num_dependencies(search_results) != 20)

@@ -157,7 +157,7 @@ void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
    unsigned ref_corner_cells[9][4] = {{0,-1,-1,-1},{0,1,-1,-1},{1,-1,-1,-1},
                                       {0,2,-1,-1},{0,1,2,3},{1,3,-1,-1},
                                       {2,-1,-1,-1},{2,3,-1,-1},{3,-1,-1,-1}};
-   unsigned ref_aux_grid_cell_indices[9][4] = {{},{},{}, {},{0,1,3,2},{}, {},{},{}};
+   unsigned ref_aux_grid_cell_indices[9][4] = {{-1},{-1},{-1}, {-1},{0,1,3,2},{-1}, {-1},{-1},{-1}};
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
@@ -344,8 +344,8 @@ void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
                                        {0,2},{0,1,2,3},{1,3},
                                        {2,4},{2,3,4,5},{3,5},
                                        {4},{4,5},{5}};
-   unsigned ref_aux_grid_cell_indices[12][4] = {{},{},{}, {},{0,1,3,2},{},
-                                                {},{2,3,5,4},{}, {},{},{}};
+   unsigned ref_aux_grid_cell_indices[12][4] = {{-1},{-1},{-1}, {-1},{0,1,3,2},{-1},
+                                                {-1},{2,3,5,4},{-1}, {-1},{-1},{-1}};
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
@@ -534,13 +534,13 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
    unsigned ref_corner_cells[9][4] = {{2,0},{0,1},{1,2},
                                       {2,0,5,3},{0,1,3,4},{1,2,4,5},
                                       {5,3},{3,4},{4,5}};
-   unsigned ref_aux_grid_cell_indices[9][4] = {{},{},{}, {2,0,3,5},{0,1,4,3},{1,2,5,4}, {},{},{}};
+   unsigned ref_aux_grid_cell_indices[9][4] = {{-1},{-1},{-1}, {2,0,3,5},{0,1,4,3},{1,2,5,4}, {-1},{-1},{-1}};
    // alternative configuration might happen if grid is automatically generated
    // cell grid of a 3x3 grid
    unsigned ref_corner_cells_[9][4] = {{0,1},{1,2},{2,0},
                                        {0,1,3,4},{1,2,4,5},{2,0,5,3},
                                        {3,4},{4,5},{5,3}};
-   unsigned ref_aux_grid_cell_indices_[9][4] = {{},{},{}, {0,1,4,3},{1,2,5,4},{2,0,3,5}, {},{},{}};
+   unsigned ref_aux_grid_cell_indices_[9][4] = {{-1},{-1},{-1}, {0,1,4,3},{1,2,5,4},{2,0,3,5}, {-1},{-1},{-1}};
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
 #endif
@@ -791,8 +791,8 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
                                        {2,0,5,3},{0,1,3,4},{1,2,4,5},
                                        {5,3,8,6},{3,4,6,7},{4,5,7,8},
                                        {8,6},{6,7},{7,8}};
-   unsigned ref_aux_grid_cell_indices[12][4] = {{},{},{}, {2,0,3,5},{0,1,4,3},{1,2,5,4},
-                                                {5,3,6,8},{3,4,7,6},{4,5,8,7}, {},{},{},};
+   unsigned ref_aux_grid_cell_indices[12][4] = {{-1},{-1},{-1}, {2,0,3,5},{0,1,4,3},{1,2,5,4},
+                                                {5,3,6,8},{3,4,7,6},{4,5,8,7}, {-1},{-1},{-1},};
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
