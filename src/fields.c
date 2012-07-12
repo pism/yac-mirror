@@ -7,7 +7,7 @@
 void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
                            const int local_comp_id,
                            struct domain * domain, struct points *** points,
-                           struct mask *** masks, int num_points_per_subdomain) {
+                           struct mask *** masks, unsigned num_points_per_subdomain) {
 
    struct component * component;
    component = unique_id_to_pointer(local_comp_id);
@@ -83,7 +83,7 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
    }
 }
 
-int get_num_points_per_subdomain(struct coupling_field field) {
+unsigned get_num_points_per_subdomain(struct coupling_field field) {
 
    return field.num_points_per_subdomain;
 }

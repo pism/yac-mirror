@@ -51,7 +51,7 @@ struct coupling_field {
    // "struct points" per subdomain is normally required)
    struct points *** points; //!< dimensions [subdomain idx][points idx]
    struct mask *** masks;    //!< dimensions [subdomain idx][points idx]
-   int num_points_per_subdomain;
+   unsigned num_points_per_subdomain;
 
    // data exchange
 
@@ -73,9 +73,9 @@ struct coupling_field {
 void init_coupling_field(struct coupling_field * cpl_field, char * field_name,
                          const int local_comp_id,
                          struct domain * domain, struct points *** points,
-                         struct mask *** masks, int num_points_per_subdomain);
+                         struct mask *** masks, unsigned num_points_per_subdomain);
 
-int get_num_points_per_subdomain(struct coupling_field field);
+unsigned get_num_points_per_subdomain(struct coupling_field field);
 
 // destruction of fields
 
