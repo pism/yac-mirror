@@ -54,7 +54,7 @@ void read_fortran_dimensions ( FILE *fileId, struct fieldMetadata * fieldInfo, i
 
   printf ( "field ID %i \n", field_id );
   printf ( "Date: %i %i %i T %i : %i : %f \n", 
-	   year, month, day, hour, minute, second );
+           year, month, day, hour, minute, second );
   printf ( "number of accumulated steps: %i \n", fieldInfo->accumulatedSteps);
   printf ( "sizes %i %i \n", fieldInfo->nbrHorPoints, fieldInfo->nbrBundles );
 
@@ -62,15 +62,15 @@ void read_fortran_dimensions ( FILE *fileId, struct fieldMetadata * fieldInfo, i
 
   size = header(fileId);
 
-  if ( fieldInfo->nbrHorPoints * fieldInfo->nbrBundles != size / sizeof(double) ) {
+  if ( fieldInfo->nbrHorPoints * fieldInfo->nbrBundles != size / (int)sizeof(double) ) {
     printf("The expected size does not match with the record length! %i %i \n",
-	   fieldInfo->nbrHorPoints, size / (int) sizeof(double) );
+           fieldInfo->nbrHorPoints, size / (int) sizeof(double) );
     exit(1);
   }
 
   if (  fieldInfo->nbrHorPoints != num_cells ) {
     printf("Wrong grid file? Number of cells does not match! %i %i \n", 
-	   fieldInfo->nbrHorPoints, num_cells  );
+           fieldInfo->nbrHorPoints, num_cells  );
     exit(1);
   }
 

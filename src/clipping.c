@@ -12,8 +12,8 @@
 
 //#define VERBOSE
 
-unsigned const p_intersection = 1 + 4;
-unsigned const q_intersection = 2 + 8;
+static int const p_intersection = 1 + 4;
+static int const q_intersection = 2 + 8;
 
 static double const tol = 1.0e-12;
 
@@ -47,7 +47,7 @@ void polygon_partial_weights ( unsigned N, struct grid_cell * source_cell, struc
 
   double target_area;
 
-  int nct = target_cell.num_corners;
+  unsigned nct = target_cell.num_corners;
 
   /* Determine the target cell area */
 
@@ -487,8 +487,8 @@ void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell cell_b, 
 
   unsigned index_a, index_b;
 
-  int nca =  cell_a.num_corners;
-  int ncb =  cell_b.num_corners;
+  unsigned nca =  cell_a.num_corners;
+  unsigned ncb =  cell_b.num_corners;
 
   for ( index_a = 0; index_a < nca; index_a++ ) {
     for ( index_b = 0; index_b < ncb; index_b++ ) {

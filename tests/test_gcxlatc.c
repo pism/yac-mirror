@@ -112,7 +112,7 @@ void test_results(struct point p,     struct point q,     int ret_val,
    unsigned const mask_q = 2 + 8;
    unsigned const shift_p_to_q = 1, shift_q_to_p = 1;
 
-   if (ref_ret_value == -1) {
+   if (ref_ret_value == (unsigned)-1) {
 
       if (ret_val != -1) PUT_ERR("error in return value (does not indicate identically great circles)\n")
 

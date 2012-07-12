@@ -714,7 +714,7 @@ send_halo_requests(struct field_interpolation * interpolation) {
 
          for (k = 0; k < data_request[j].num_points; ++k) {
 
-            if (data_request[j].ranks[k] != i) continue;
+            if (data_request[j].ranks[k] != (int)i) continue;
 
             ENSURE_ARRAY_SIZE(send_buffer, send_buffer_array_size, num_points_to_send + 1);
             send_buffer[num_points_to_send++] = data_request[j].global_ids[k];

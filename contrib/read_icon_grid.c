@@ -463,7 +463,7 @@ static void get_icon_connect ( int ncid, int **vertex_of_cell, size_t **dimlen )
 
   int length = 1;
 
-  unsigned i;
+  int i;
 
   for ( i = 0; i < conn_ndims; i++ ) {
 

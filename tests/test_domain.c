@@ -207,12 +207,12 @@ int main (void) {
                   unsigned a, b;
 
                   a = (is_halo_point(&domain, 0, CORNER, i, NULL))?1:0;
-                  b = (corner_is_on_rank_a[i] == -1)?0:1;
+                  b = (corner_is_on_rank_a[i] == (unsigned)-1)?0:1;
 
                   if (a^b) PUT_ERR("error in is_halo_point corner\n");
 
                   a = (is_halo_point(&domain, 1, CORNER, i, NULL))?1:0;
-                  b = (corner_is_on_rank_b[i] == -1)?0:1;
+                  b = (corner_is_on_rank_b[i] == (unsigned)-1)?0:1;
 
                   if (a^b) PUT_ERR("error in is_halo_point corner\n");
                }
@@ -226,12 +226,12 @@ int main (void) {
                   unsigned a, b;
 
                   a = (is_halo_point(&domain, 0, CELL, i, NULL))?1:0;
-                  b = (cell_is_on_rank_a[i] == -1)?0:1;
+                  b = (cell_is_on_rank_a[i] == (unsigned)-1)?0:1;
 
                   if (a^b) PUT_ERR("error in is_halo_point cell\n");
 
                   a = (is_halo_point(&domain, 1, CELL, i, NULL))?1:0;
-                  b = (cell_is_on_rank_b[i] == -1)?0:1;
+                  b = (cell_is_on_rank_b[i] == (unsigned)-1)?0:1;
 
                   if (a^b) PUT_ERR("error in is_halo_point cell\n");
                }
@@ -245,12 +245,12 @@ int main (void) {
                   unsigned a, b;
 
                   a = (is_halo_point(&domain, 0, EDGE, i, NULL))?1:0;
-                  b = (edge_is_on_rank_a[i] == -1)?0:1;
+                  b = (edge_is_on_rank_a[i] == (unsigned)-1)?0:1;
 
                   if (a^b) PUT_ERR("error in is_halo_point edge\n");
 
                   a = (is_halo_point(&domain, 1, EDGE, i, NULL))?1:0;
-                  b = (edge_is_on_rank_b[i] == -1)?0:1;
+                  b = (edge_is_on_rank_b[i] == (unsigned)-1)?0:1;
 
                   if (a^b) PUT_ERR("error in is_halo_point edge\n");
                }

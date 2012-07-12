@@ -24,7 +24,7 @@ void bisection_search (double const * data, unsigned data_length,
                        double period) {
 
    int upper, lower, middle;
-   int i;
+   unsigned i;
 
    double lower_bound, upper_bound, curr_item;
 
@@ -118,7 +118,7 @@ void bisection_search_int ( int const * data, unsigned data_length,
                             int const * axis_data, unsigned axis_length,
                             int * restrict position, int * restrict found) {
   int upper, lower, middle;
-  int i;
+  unsigned i;
 
   double lower_bound, upper_bound, curr_item;
 

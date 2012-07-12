@@ -127,7 +127,7 @@ void deliver_callback_message(struct communicator * comm, unsigned request_idx,
                                  (int*)&(mpi_comm->mpi_messages[request_idx].message.count)),
                    mpi_comm->comm);
 
-   if (mpi_comm->mpi_messages[request_idx].message.src_rank == COMM_ANYSOURCE)
+   if (mpi_comm->mpi_messages[request_idx].message.src_rank == (unsigned)COMM_ANYSOURCE)
       mpi_comm->mpi_messages[request_idx].message.src_rank = status->MPI_SOURCE;
 
    if (mpi_comm->mpi_messages[request_idx].recv_callback != NULL)
@@ -273,7 +273,7 @@ void comm_recv_callback_mpi(unsigned count, enum comm_data_type data_type,
    mpi_comm->mpi_messages[request_idx].message.dst_rank = mpi_comm->rank;
    mpi_comm->mpi_messages[request_idx].message.src_rank = source;
 
-   if (source == COMM_ANYSOURCE)
+   if (source == (unsigned)COMM_ANYSOURCE)
       source = MPI_ANY_SOURCE;
 
    // set up irecv
@@ -294,7 +294,7 @@ void comm_recv_mpi(void * recv_buffer, unsigned * count,
 
    MPI_Status status;
 
-   if (source == COMM_ANYSOURCE)
+   if (source == (unsigned)COMM_ANYSOURCE)
       source = MPI_ANY_SOURCE;
 
    mpi_err_handler(MPI_Recv(recv_buffer, *count, get_mpi_datatype(data_type),

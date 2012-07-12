@@ -299,7 +299,7 @@ int get_role ( int source_comp_id, int target_comp_id,
                int nbr_components,
                int * component_ids ) {
 
-  unsigned int i;
+  int i;
 
   /* The search can be applied for a sending and/or receiving component. */
 
@@ -344,7 +344,7 @@ int get_role ( int source_comp_id, int target_comp_id,
 void get_transient_domain ( struct transient_couple * transient,
                             int nbr_fields,
                             int * field_ids ) {
-  unsigned int j;
+  int j;
 
   struct coupling_field * cpl_field;
 
@@ -363,12 +363,12 @@ void get_transient_domain ( struct transient_couple * transient,
       cpl_field = unique_id_to_pointer(field_ids[j]);
 
 #ifdef VERBOSE
-	printf ("... get_transient_domain: global_field_id %i %i \n", 
-		cpl_field->global_field_id, transient->global_field_id );
+      printf ("... get_transient_domain: global_field_id %i %i \n", 
+              cpl_field->global_field_id, transient->global_field_id );
 #endif
         if ( ( ( cpl_field->global_comp_id  == transient->source_comp_id )   ||
-	       ( cpl_field->global_comp_id  == transient->target_comp_id ) ) &&
-	       ( cpl_field->global_field_id == transient->global_field_id ) ) break;
+               ( cpl_field->global_comp_id  == transient->target_comp_id ) ) &&
+               ( cpl_field->global_field_id == transient->global_field_id ) ) break;
     }
 
     if ( j == nbr_fields ) {

@@ -391,14 +391,14 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
          for (j = 0, k = 0; j < num_open_other_subdomain_points; ++j) {
 
             // if the current point was not yet found
-            if (other_subdomain_indices[j] == -1)
+            if (other_subdomain_indices[j] == (unsigned)-1)
                continue;
 
             if (k < j) k = j + 1;
 
             // search for the next point that was not yet found
             while (k < num_other_subdomain_points &&
-                   other_subdomain_indices[k] != -1) ++k;
+                   other_subdomain_indices[k] != (unsigned)-1) ++k;
 
             SWAP(other_subdomain_points[j], other_subdomain_points[k]);
             SWAP(other_subdomain_indices[j], other_subdomain_indices[k]);

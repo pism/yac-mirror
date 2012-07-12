@@ -116,7 +116,7 @@ int main (void) {
 void source_main(struct communicator global_comm,
                  struct communicator source_comm) {
 
-   int my_rank, i;
+   unsigned my_rank, i;
 
    my_rank = get_comm_rank(source_comm);
 
@@ -272,8 +272,8 @@ void source_main(struct communicator global_comm,
       if (ref_num_interpolated_points[my_rank][i] != num_interpolated_points[i])
          PUT_ERR("wrong number of interpolated points\n");
 
-   unsigned ref_global_ids[2][13] = {{0,1,6,7,12,13,18,19,20,21,22},
-                                     {2,3,4,8,9,10,14,15,16,5,11,17,23}};
+   int ref_global_ids[2][13] = {{0,1,6,7,12,13,18,19,20,21,22},
+                                {2,3,4,8,9,10,14,15,16,5,11,17,23}};
 
    for (i = 0; i < num_interpolated_points[0] + num_interpolated_points[1]; ++i)
       if (global_ids[i] != ref_global_ids[my_rank][i])

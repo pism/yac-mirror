@@ -14,7 +14,7 @@ int start_search ( int nbr_comps,
                    int nbr_fields,
                    int * field_ids ) {
 
-  unsigned int i;
+  int i;
 
   struct transient_couple *transient_couple; 
   int nbr_of_all_transient_couples;

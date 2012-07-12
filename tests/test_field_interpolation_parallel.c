@@ -112,7 +112,7 @@ int main (void) {
 void source_main(struct communicator global_comm,
                  struct communicator source_comm) {
 
-   int my_rank, i;
+   unsigned i, my_rank;
 
    my_rank = get_comm_rank(source_comm);
 

@@ -232,7 +232,7 @@ void comm_bsend_local(void const * send_buffer, unsigned count,
 
    while(recv_msg != NULL && ((recv_msg->message.tag != tag) ||
          (recv_msg->message.src_rank != source &&
-          recv_msg->message.src_rank != COMM_ANYSOURCE)))
+          recv_msg->message.src_rank != (unsigned)COMM_ANYSOURCE)))
       recv_msg = recv_msg->next;
 
    // if there was a matching receive
@@ -279,7 +279,7 @@ void comm_recv_callback_local(unsigned count, enum comm_data_type data_type,
    // check whether there is already a matching message in the send buffer
    send_msg = ((struct local_comm*)(comm->derived_type_data))->open_sends;
    while (send_msg != NULL && ((send_msg->message.tag != tag) || 
-          (send_msg->message.src_rank != source && source != COMM_ANYSOURCE)))
+          (send_msg->message.src_rank != source && source != (unsigned)COMM_ANYSOURCE)))
       send_msg = send_msg->next;
 
    // if there is a matching message
@@ -327,7 +327,7 @@ void comm_recv_local(void * recv_buffer, unsigned * count,
   send_msg = ((struct local_comm*)(comm->derived_type_data))->open_sends;
   while (send_msg != NULL && ((send_msg->message.tag != tag) ||
                               (send_msg->message.src_rank != source &&
-                               source != COMM_ANYSOURCE)))
+                               source != (unsigned)COMM_ANYSOURCE)))
     send_msg = send_msg->next;
 
   // if there is a matching message

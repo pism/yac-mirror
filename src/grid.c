@@ -414,7 +414,7 @@ unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon,
    else 
       --sense;
 
-   return abs(sense) == num_corners;
+   return abs(sense) == (int)num_corners;
 }
 
 void get_boundary_corners (struct grid * grid, unsigned * bnd_corners,

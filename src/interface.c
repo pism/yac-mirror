@@ -589,7 +589,8 @@ struct temp_subdomain {
                            int num_points_per_subdomain,
                            int * field_id ) {
 
-       unsigned i, j;
+       unsigned i;
+       int j;
 
        struct domain * domain;
        domain = unique_id_to_pointer(domain_id);

@@ -333,7 +333,7 @@ static void write_vtk_restart ( struct grid grid, struct userInput userInput ) {
   open_vtk_output_file ( filename, &vtkFile );
   init_vtk_output_file ( grid, vtkFile );
 
-  int nbrCouplingFields = 3;
+  unsigned nbrCouplingFields = 3;
 
   for ( i = 0; i < nbrCouplingFields; ++i ) {
 
@@ -346,14 +346,14 @@ static void write_vtk_restart ( struct grid grid, struct userInput userInput ) {
     /* ... normalize accumulated fields */
 
     if ( fieldInfo.accumulatedSteps > 1 ) {
-      for ( j = 0; j < fieldInfo.nbrHorPoints * fieldInfo.nbrBundles; j++ ) {
-	cell_data[j] = cell_data[j] / (double) fieldInfo.accumulatedSteps;
+      for ( j = 0; (int)j < fieldInfo.nbrHorPoints * fieldInfo.nbrBundles; j++ ) {
+         cell_data[j] = cell_data[j] / (double) fieldInfo.accumulatedSteps;
       }
     }
 
     /* ... convert fields to vtk format */
 
-    for ( j = 0; j < fieldInfo.nbrBundles; j++ ) {
+    for ( j = 0; (int)j < fieldInfo.nbrBundles; j++ ) {
       if ( fieldInfo.nbrBundles > 1 ) printf ("bundle nr %i \n", j+1);
       sprintf ( fieldName, fieldName_template, i+j );
       vtk_write_scalars_double ( vtkFile, cell_data+j*fieldInfo.nbrHorPoints, 

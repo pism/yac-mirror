@@ -30,7 +30,7 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
    // count the number of halo points per rank
    for (i = 0; i < data_size; ++i) {
 
-      if (is_on_rank[i] != -1) {
+      if (is_on_rank[i] != (unsigned)-1) {
 
          num_halo_points_per_rank[is_on_rank[i]]++;
          num_total_halo_poins++;
@@ -56,7 +56,7 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
    // store the local ids for the halo points
    for (i = 0; i < data_size; ++i) {
 
-      if (is_on_rank[i] != -1) {
+      if (is_on_rank[i] != (unsigned)-1) {
 
          rank_to_point_dependency[rank_offsets[is_on_rank[i]]++] = i;
       }
