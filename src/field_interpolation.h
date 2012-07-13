@@ -46,7 +46,7 @@ struct field_interpolation {
  * @return field interpolation object or NULL if ((!is_source) && (!is_target))
  *
  * \remarks - a process can be source and target
- *          - methods argument is ignored on processes that are no source
+ * \remarks - methods argument is ignored on processes that are no source
  * \remarks - for target processes it is assumed that the first struct points of
  *            each subdomain is to be interpolated
  */
