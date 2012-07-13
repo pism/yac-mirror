@@ -27,10 +27,10 @@ static struct field_interpolation_vtable field_interpolation_tgt_vtable = {
 
 struct field_interpolation_tags {
 
-   unsigned interpolation_results_recv;
-   unsigned interpolation_point_data_send;
-   unsigned interpolation_point_data_header_send;
-   unsigned interpolation_get;
+   unsigned results_recv;
+   unsigned point_data_send;
+   unsigned point_data_header_send;
+   unsigned get;
 };
 
 struct field_interpolation_tgt {
@@ -119,19 +119,19 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * inter_tgt,
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_results);
-   inter_tgt->tags.interpolation_results_recv = get_unique_comm_tag(*search_comm, str_buf);
+   inter_tgt->tags.results_recv = get_unique_comm_tag(*search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_point_data);
-   inter_tgt->tags.interpolation_point_data_send = get_unique_comm_tag(*search_comm, str_buf);
+   inter_tgt->tags.point_data_send = get_unique_comm_tag(*search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_point_data_header);
-   inter_tgt->tags.interpolation_point_data_header_send = get_unique_comm_tag(*search_comm, str_buf);
+   inter_tgt->tags.point_data_header_send = get_unique_comm_tag(*search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_point_put_get);
-   inter_tgt->tags.interpolation_get = get_unique_comm_tag(*search_comm, str_buf);
+   inter_tgt->tags.get = get_unique_comm_tag(*search_comm, str_buf);
 
    free(str_buf);
 }
@@ -422,7 +422,7 @@ send_interpolation_data(struct field_interpolation_tgt * inter_tgt, unsigned ran
 
    // set up receive for results
    comm_recv_callback(num_points_to_send, COMM_INT, rank,
-                      inter_tgt->tags.interpolation_results_recv,
+                      inter_tgt->tags.results_recv,
                       inter_tgt->comm, inter_tgt,
                       receive_interpolation_results_callback, NULL);
 
@@ -430,11 +430,9 @@ send_interpolation_data(struct field_interpolation_tgt * inter_tgt, unsigned ran
    if (num_points_to_send > 0) {
       // send packed data
       comm_bsend(points, 2 * num_points_to_send, COMM_DBLE, rank,
-                 inter_tgt->tags.interpolation_point_data_send,
-                 inter_tgt->comm);
+                 inter_tgt->tags.point_data_send, inter_tgt->comm);
       comm_bsend(global_ids, num_points_to_send, COMM_INT, rank,
-                 inter_tgt->tags.interpolation_point_data_send,
-                 inter_tgt->comm);
+                 inter_tgt->tags.point_data_send, inter_tgt->comm);
    }
 
    free(points);
@@ -446,8 +444,7 @@ send_interpolation_data(struct field_interpolation_tgt * inter_tgt, unsigned ran
    header[1] = point_location;
 
    // send header (buffer size, point_location)
-   comm_bsend(header, 2, COMM_UINT, rank,
-              inter_tgt->tags.interpolation_point_data_header_send,
+   comm_bsend(header, 2, COMM_UINT, rank, inter_tgt->tags.point_data_header_send,
               inter_tgt->comm);
 }
 
@@ -505,7 +502,7 @@ field_interpolation_tgt_enddef(struct field_interpolation * interpolation) {
 
    inter_tgt = (struct field_interpolation_tgt*)interpolation;
 
-   comm_wait(inter_tgt->comm, inter_tgt->tags.interpolation_results_recv);
+   comm_wait(inter_tgt->comm, inter_tgt->tags.results_recv);
 
    inter_tgt->recv_ranks = realloc(inter_tgt->recv_ranks,
                                    inter_tgt->num_recv_messages *
@@ -550,7 +547,7 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
       num_points_to_recv = get_total_num_dependencies(inter_tgt->recv_list[i]);
 
       comm_recv(recv_buffer, &num_points_to_recv, COMM_DBLE, inter_tgt->recv_ranks[i], 
-                inter_tgt->tags.interpolation_get, inter_tgt->comm);
+                inter_tgt->tags.get, inter_tgt->comm);
 
       //---------------------------
       // copy results to data array
