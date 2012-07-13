@@ -62,7 +62,6 @@ struct field_interpolation_src {
    struct communicator * comm;
    struct coupling_field * field;
    struct global_search * search;
-   char * other_field_name;
 
    // source field interpolation data
    struct field_interpolation_src_tags tags;
@@ -128,7 +127,8 @@ static void generate_tag_string(char * buf, char const * tag_base_str,
 }
 
 static void
-generate_field_interpolation_tag(struct field_interpolation_src * inter_src) {
+generate_field_interpolation_tag(struct field_interpolation_src * inter_src,
+                                 char const * other_field_name) {
 
    char const * str_base_str          = "field interpolation";
    char const * str_results           = "results";
@@ -158,7 +158,7 @@ generate_field_interpolation_tag(struct field_interpolation_src * inter_src) {
    char const * remote_field_name;
 
    local_field_name  = inter_src->field->name;
-   remote_field_name = inter_src->other_field_name;
+   remote_field_name = other_field_name;
 
    unsigned max_tag_strlen;
 
@@ -659,11 +659,10 @@ new_field_interpolation_src(struct coupling_field * field,
 
    inter_src->vtable = &field_interpolation_src_vtable;
    inter_src->search = search;
-   inter_src->other_field_name = other_field_name;
    inter_src->methods = methods;
    inter_src->field = field;
    inter_src->comm = get_communicator(*search);
-   generate_field_interpolation_tag(inter_src);
+   generate_field_interpolation_tag(inter_src, other_field_name);
 
    unsigned i, comm_size;
 
