@@ -140,16 +140,16 @@ int main(void) {
       // set up field interpolation
       //---------------------------
 
-      struct field_interpolation interpolation[2];
+      struct field_interpolation * interpolation[2];
       struct interpolation_method * interpolation_method_stack[] = {method_fixed,
                                                                     NULL};
 
-      init_field_interpolation(interpolation+0, field+0, search+0, "target field",
-                               1, 0, interpolation_method_stack);
-      init_field_interpolation(interpolation+1, field+1, search+1, "source field",
-                               0, 1, NULL);
-      enddef_field_interpolation(interpolation+0);
-      enddef_field_interpolation(interpolation+1);
+      interpolation[0] = new_field_interpolation(field+0, search+0, "target field",
+                                                 1, 0, interpolation_method_stack);
+      interpolation[1] = new_field_interpolation(field+1, search+1, "source field",
+                                                 0, 1, NULL);
+      enddef_field_interpolation(interpolation[0]);
+      enddef_field_interpolation(interpolation[1]);
 
       //---------------------
       // do the interpolation
@@ -162,8 +162,8 @@ int main(void) {
       double ** source_data[1] = {source_field_};
       double * target_data[1] = {target_field};
 
-      put_field(interpolation+0, source_data);
-      get_field(interpolation+1, target_data);
+      put_field(interpolation[0], source_data);
+      get_field(interpolation[1], target_data);
 
       //---------------------------------
       // testing results of interpolation
@@ -177,8 +177,8 @@ int main(void) {
       // cleanup
       //---------------
 
-      free_field_interpolation(interpolation+0);
-      free_field_interpolation(interpolation+1);
+      free_field_interpolation(interpolation[0]);
+      free_field_interpolation(interpolation[1]);
 
       method_fixed->vtable->free(method_fixed);
 

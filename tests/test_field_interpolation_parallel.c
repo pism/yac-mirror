@@ -14,6 +14,8 @@
 #include "interpolation_method_avg.h"
 #include "fields.h"
 #include "field_interpolation.h"
+#include "field_interpolation_src.h"
+#include "field_interpolation_tgt.h"
 
 void check_data_request(struct interpolation_method_data_request * request,
                         struct interpolation_method_data_request* ref_request,
@@ -215,15 +217,15 @@ void source_main(struct communicator global_comm,
    // set up field interpolation
    //---------------------------
 
-   struct field_interpolation interpolation;
+   struct field_interpolation * interpolation;
    struct interpolation_method * interpolation_method_stack[] = {method_avg,
                                                                  method_fixed,
                                                                  NULL};
 
-   init_field_interpolation(&interpolation, &field, &search, "target field",
-                            1, 0, interpolation_method_stack);
+   interpolation = new_field_interpolation_src(&field, &search, "target field",
+                                               interpolation_method_stack);
 
-   enddef_field_interpolation(&interpolation);
+   enddef_field_interpolation(interpolation);
 
    //---------------------
    // do the interpolation
@@ -255,13 +257,13 @@ void source_main(struct communicator global_comm,
       source_data[1] = NULL;
    }
 
-   put_field(&interpolation, source_data);
+   put_field(interpolation, source_data);
 
    //--------
    // cleanup
    //--------
 
-   free_field_interpolation(&interpolation);
+   free_field_interpolation(interpolation);
    method_avg->vtable->free(method_avg);
    method_fixed->vtable->free(method_fixed);
    free_field(&field);
@@ -362,12 +364,11 @@ void target_main(struct communicator global_comm,
    // set up field interpolation
    //---------------------------
 
-   struct field_interpolation interpolation;
+   struct field_interpolation * interpolation;
 
-   init_field_interpolation(&interpolation, &field, &search, "source field",
-                            0, 1, NULL);
+   interpolation = new_field_interpolation_tgt(&field, &search, "source field");
 
-   enddef_field_interpolation(&interpolation);
+   enddef_field_interpolation(interpolation);
 
    //---------------------
    // do the interpolation
@@ -379,7 +380,7 @@ void target_main(struct communicator global_comm,
                               -1,-1,-1,-1};
    double * target_data[1] = {target_field};
 
-   get_field(&interpolation, target_data);
+   get_field(interpolation, target_data);
 
    //----------------------------
    // check interpolation results
@@ -405,7 +406,7 @@ void target_main(struct communicator global_comm,
    // clean up
    //---------
 
-   free_field_interpolation(&interpolation);
+   free_field_interpolation(interpolation);
    free_field(&field);
    free_global_search(&search);
    free_domain(&domain);
