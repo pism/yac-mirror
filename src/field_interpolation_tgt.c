@@ -35,17 +35,13 @@ struct field_interpolation_tags {
 
 struct field_interpolation_tgt {
 
-   // basic field interpolation data
    struct field_interpolation_vtable * vtable;
-   struct communicator * comm;
-   struct coupling_field * field;
-   struct global_search * search;
 
-   // target field interpolation data
+   struct communicator * comm;
+
    struct field_interpolation_tags tags;
 
-   unsigned num_open_result_requests;
-
+   unsigned num_subdomains;
    struct dep_list * recv_list; //!< contains for each source process that interpolates
                                 //!< points for the local process the positions where to
                                 //!< copy the interpolated points in a get operation
@@ -53,6 +49,13 @@ struct field_interpolation_tgt {
    unsigned num_recv_messages;  //!< number of message to receive in a get operation
    unsigned * recv_ranks;       //!< source process ranks for the messages in recv_list
    unsigned max_recv_buffer_size;
+};
+
+struct temp_search_data {
+
+   struct domain * local_domain;
+   enum location point_location;
+   struct field_interpolation_tgt * inter_tgt;
 };
 
 static void generate_tag_string(char * buf, char const * tag_base_str,
@@ -72,6 +75,8 @@ static void generate_tag_string(char * buf, char const * tag_base_str,
 
 static void
 generate_field_interpolation_tag(struct field_interpolation_tgt * inter_tgt,
+                                 struct global_search * search,
+                                 struct coupling_field * field,
                                  char const * other_field_name) {
 
    char const * str_base_str          = "field interpolation";
@@ -80,14 +85,10 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * inter_tgt,
    char const * str_point_data        = "point data";
    char const * str_point_put_get     = "point put get";
 
-   struct global_search const * search;
-
-   search = inter_tgt->search;
-
    struct communicator * search_comm, * domain_comm;
 
    search_comm = get_communicator(*search);
-   domain_comm = get_domain_comm(inter_tgt->field->domain);
+   domain_comm = get_domain_comm(field->domain);
 
    char const * local_domain_name;
    char const * remote_domain_name;
@@ -98,7 +99,7 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * inter_tgt,
    char const * local_field_name;
    char const * remote_field_name;
 
-   local_field_name  = inter_tgt->field->name;
+   local_field_name  = field->name;
    remote_field_name = other_field_name;
 
    unsigned max_tag_strlen;
@@ -144,13 +145,13 @@ receive_interpolation_results_callback(struct communicator * comm,
                                        struct comm_message msg,
                                        void * user_data) {
 
+   struct temp_search_data * search_data;
+
+   search_data = (struct temp_search_data*)user_data;
+                                       
    struct field_interpolation_tgt * inter_tgt;
 
-   inter_tgt = user_data;
-
-   unsigned num_subdomains;
-
-   num_subdomains = get_num_subdomains(inter_tgt->search->local_domain);
+   inter_tgt = search_data->inter_tgt;
 
    inter_tgt->recv_ranks[inter_tgt->num_recv_messages] = msg.src_rank;
 
@@ -164,24 +165,25 @@ receive_interpolation_results_callback(struct communicator * comm,
 
    // match the received global ids with the global ids of each
    // local subdomain and generate the receive list
-   for (i = 0; i < num_subdomains; ++i) {
+   for (i = 0; i < inter_tgt->num_subdomains; ++i) {
 
-      match_global_ids(inter_tgt->search->local_domain, i,
-                       inter_tgt->field->points[0][0]->location,
+      match_global_ids(search_data->local_domain, i, search_data->point_location,
                        (int*)(msg.buffer), msg.count, NULL, NULL,
-                       num_recv_points_per_subdomain+i,
-                       recv_points + offset,0);
+                       num_recv_points_per_subdomain+i, recv_points + offset,0);
 
       offset += num_recv_points_per_subdomain[i];
    }
 
    set_dependencies(inter_tgt->recv_list + inter_tgt->num_recv_messages,
-                    num_subdomains, num_recv_points_per_subdomain, recv_points);
+                    inter_tgt->num_subdomains, num_recv_points_per_subdomain,
+                    recv_points);
 
    inter_tgt->num_recv_messages++;
 
    if (msg.count > inter_tgt->max_recv_buffer_size)
       inter_tgt->max_recv_buffer_size = msg.count;
+
+   free(search_data);
 }
 
 static void insertion_sort(unsigned element, unsigned * a, unsigned * curr_length) {
@@ -217,7 +219,7 @@ static void insertion_sort(unsigned element, unsigned * a, unsigned * curr_lengt
 static void
 pack_points_data_cell(double ** point_coords, int ** global_ids,
                       unsigned * num_points_to_send, struct global_search * search,
-                      enum location point_location, struct coupling_field * field,
+                      enum location point_location, struct points *** points,
                       unsigned rank) {
 
    unsigned num_subdomains;
@@ -247,7 +249,7 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
       struct grid * point_grid;
 
-      point_grid = get_point_grid(field->points[i][0]);
+      point_grid = get_point_grid(points[i][0]);
 
       *global_ids = malloc(num_matching_local_cell_ids * sizeof(**global_ids));
       *point_coords = malloc(num_matching_local_cell_ids * sizeof(**point_coords));
@@ -277,7 +279,7 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 static void
 pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
                              unsigned * num_points_to_send, struct global_search * search,
-                             enum location point_location, struct coupling_field * field,
+                             enum location point_location, struct points *** points,
                              unsigned rank) {
 
    unsigned num_subdomains;
@@ -348,7 +350,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
       struct grid * point_grid;
 
-      point_grid = get_point_grid(field->points[i][0]);
+      point_grid = get_point_grid(points[i][0]);
 
       // pack the corners into the buffers
       for (j = 0; j < num_local_ids; ++j) {
@@ -377,19 +379,19 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 static void
 pack_point_data(double ** point_coords, int ** global_ids,
                 unsigned * num_points_to_send, struct global_search * search,
-                enum location point_location, struct coupling_field * field,
+                enum location point_location, struct points *** points,
                 unsigned rank) {
 
    switch(point_location) {
 
       case (CELL):
          pack_points_data_cell(point_coords, global_ids, num_points_to_send,
-                               search, point_location, field, rank);
+                               search, point_location, points, rank);
          break;
       case (CORNER):
       case (EDGE):
          pack_points_data_corner_edge(point_coords, global_ids, num_points_to_send,
-                                      search, point_location, field, rank);
+                                      search, point_location, points, rank);
          break;
       default:
          abort_message("ERROR: invalid point location in pack_point_data\n", __FILE__, __LINE__);
@@ -401,15 +403,16 @@ pack_point_data(double ** point_coords, int ** global_ids,
  * specified source process and sets up a comm_recv_callback for the results
  */
 static void
-send_interpolation_data(struct field_interpolation_tgt * inter_tgt, unsigned rank) {
+send_interpolation_data(struct field_interpolation_tgt * inter_tgt, unsigned rank,
+                        struct global_search * search, struct coupling_field * field) {
 
    unsigned num_subdomains;
 
-   num_subdomains = get_num_subdomains(inter_tgt->search->local_domain);
+   num_subdomains = get_num_subdomains(search->local_domain);
 
    enum location point_location;
 
-   point_location = inter_tgt->field->points[0][0]->location;
+   point_location = field->points[0][0]->location;
 
    double * points;
    int * global_ids;
@@ -417,13 +420,20 @@ send_interpolation_data(struct field_interpolation_tgt * inter_tgt, unsigned ran
 
    // generate list of cells/points might be interpolated by the other process
    pack_point_data(&points, &global_ids, &num_points_to_send,
-                   inter_tgt->search, point_location, inter_tgt->field,
-                   rank);
+                   search, point_location, field->points, rank);
+
+   struct temp_search_data * search_data;
+
+   search_data = malloc(1 * sizeof(*search_data));
+
+   search_data->local_domain = search->local_domain;
+   search_data->point_location = point_location;
+   search_data->inter_tgt = inter_tgt;
 
    // set up receive for results
    comm_recv_callback(num_points_to_send, COMM_INT, rank,
                       inter_tgt->tags.results_recv,
-                      inter_tgt->comm, inter_tgt,
+                      inter_tgt->comm, search_data,
                       receive_interpolation_results_callback, NULL);
 
    // send point data
@@ -458,37 +468,35 @@ new_field_interpolation_tgt(struct coupling_field * field,
    inter_tgt = malloc(1 * sizeof(*inter_tgt));
 
    inter_tgt->vtable = &field_interpolation_tgt_vtable;
-   inter_tgt->search = search;
-   inter_tgt->field = field;
+   inter_tgt->num_subdomains = get_num_subdomains(search->local_domain);
    inter_tgt->comm = get_communicator(*search);
-   generate_field_interpolation_tag(inter_tgt, other_field_name);
+   generate_field_interpolation_tag(inter_tgt, search, field, other_field_name);
 
    unsigned i, comm_size;
 
    comm_size = get_comm_size(*inter_tgt->comm);
 
    int * has_overlap;
+   unsigned num_result_requests;
 
    has_overlap = malloc(comm_size * sizeof(*has_overlap));
-   inter_tgt->num_open_result_requests = 0;
+   num_result_requests = 0;
 
    for (i = 0; i < comm_size; ++i) {
-      has_overlap[i] = target_process_has_overlap_with(*(inter_tgt->search), i);
+      has_overlap[i] = target_process_has_overlap_with(*search, i);
       if (has_overlap[i])
-         inter_tgt->num_open_result_requests++;
+         num_result_requests++;
    }
 
-   inter_tgt->recv_ranks = malloc(inter_tgt->num_open_result_requests *
-                                  sizeof(*(inter_tgt->recv_ranks)));
-   inter_tgt->recv_list = malloc(inter_tgt->num_open_result_requests *
-                                 sizeof(*(inter_tgt->recv_list)));
+   inter_tgt->recv_ranks = malloc(num_result_requests * sizeof(*(inter_tgt->recv_ranks)));
+   inter_tgt->recv_list = malloc(num_result_requests * sizeof(*(inter_tgt->recv_list)));
    inter_tgt->num_recv_messages = 0;
    inter_tgt->max_recv_buffer_size = 0;
 
    for (i = 0; i < comm_size; ++i)
       if (has_overlap[i])
          // send points to be interpolated to the source processes
-         send_interpolation_data(inter_tgt, i);
+         send_interpolation_data(inter_tgt, i, search, field);
 
    free(has_overlap);
 
@@ -530,10 +538,6 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
 
    recv_buffer = malloc(inter_tgt->max_recv_buffer_size * sizeof(*recv_buffer));
 
-   unsigned num_subdomains;
-
-   num_subdomains = get_num_subdomains(inter_tgt->search->local_domain);
-
    unsigned i, j, k;
 
    for (i = 0; i < inter_tgt->num_recv_messages; ++i) {
@@ -553,7 +557,7 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
       // copy results to data array
       //---------------------------
 
-      for (j = 0; j < num_subdomains; ++j) {
+      for (j = 0; j < inter_tgt->num_subdomains; ++j) {
 
          unsigned const * points_to_copy;
          unsigned num_points_to_copy;
