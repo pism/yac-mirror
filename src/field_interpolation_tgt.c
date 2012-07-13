@@ -17,13 +17,13 @@ static void
 field_interpolation_tgt_get(struct field_interpolation * interpolation,
                             double ** data);
 static void
-field_interpolation_tgt_free(struct field_interpolation * interpolation);
+field_interpolation_tgt_delete(struct field_interpolation * interpolation);
 
 static struct field_interpolation_vtable field_interpolation_tgt_vtable = {
                                        field_interpolation_tgt_enddef,
                                        field_interpolation_tgt_put,
                                        field_interpolation_tgt_get,
-                                       field_interpolation_tgt_free};
+                                       field_interpolation_tgt_delete};
 
 struct field_interpolation_tags {
 
@@ -573,7 +573,7 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
    free(recv_buffer);
 }
 static void
-field_interpolation_tgt_free(struct field_interpolation * interpolation) {
+field_interpolation_tgt_delete(struct field_interpolation * interpolation) {
 
    struct field_interpolation_tgt * inter_tgt;
 

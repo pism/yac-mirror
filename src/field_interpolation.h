@@ -24,7 +24,7 @@ struct field_interpolation_vtable {
    void (*enddef)(field_interpolation interpolation);
    void (*put)(field_interpolation interpolation, double *** data);
    void (*get)(field_interpolation interpolation, double ** data);
-   void (*free)(field_interpolation interpolation);
+   void (*delete)(field_interpolation interpolation);
 };
 
 struct field_interpolation {
@@ -63,6 +63,6 @@ void enddef_field_interpolation(struct field_interpolation * interpolation);
 void put_field(struct field_interpolation * interpolation, double *** data);
 void get_field(struct field_interpolation * interpolation, double ** data);
 
-void free_field_interpolation(struct field_interpolation * interpolation);
+void delete_field_interpolation(struct field_interpolation * interpolation);
 
 #endif // FIELD_INTERPOLATION_H

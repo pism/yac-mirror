@@ -263,7 +263,7 @@ void source_main(struct communicator global_comm,
    // cleanup
    //--------
 
-   free_field_interpolation(interpolation);
+   delete_field_interpolation(interpolation);
    method_avg->vtable->free(method_avg);
    method_fixed->vtable->free(method_fixed);
    free_field(&field);
@@ -406,7 +406,7 @@ void target_main(struct communicator global_comm,
    // clean up
    //---------
 
-   free_field_interpolation(interpolation);
+   delete_field_interpolation(interpolation);
    free_field(&field);
    free_global_search(&search);
    free_domain(&domain);

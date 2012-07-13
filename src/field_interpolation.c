@@ -50,7 +50,7 @@ void get_field(struct field_interpolation * interpolation, double ** data) {
    interpolation->vtable->get(interpolation, data);
 }
 
-void free_field_interpolation(struct field_interpolation * interpolation) {
+void delete_field_interpolation(struct field_interpolation * interpolation) {
 
-   interpolation->vtable->free(interpolation);
+   interpolation->vtable->delete(interpolation);
 }

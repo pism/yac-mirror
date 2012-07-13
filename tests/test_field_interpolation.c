@@ -177,8 +177,8 @@ int main(void) {
       // cleanup
       //---------------
 
-      free_field_interpolation(interpolation[0]);
-      free_field_interpolation(interpolation[1]);
+      delete_field_interpolation(interpolation[0]);
+      delete_field_interpolation(interpolation[1]);
 
       method_fixed->vtable->free(method_fixed);
 
