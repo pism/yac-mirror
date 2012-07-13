@@ -96,7 +96,7 @@ free_interpolation_method_data_request(struct interpolation_method_data_request 
  *                                         each subdomain
  *
  * \remarks This routine only initialises the generation of the interpolation plan. It
- *          needs to be finalised by a call to \ref finish_search_interpolation_method.
+ *          needs to be finalised by a call to \ref enddef_interpolation_method.
  */
 void do_search_interpolation_method(struct interpolation_method ** method,
                                     struct interpolation_plan_element ** plan_stack,
@@ -128,7 +128,7 @@ void enddef_interpolation_method(struct interpolation_method ** method);
  *                                      each subdomain
  *
  * \remarks it needs to be ensured that an interpolation is already generated, this
- *          is done be a call to \enddef_interpolation_method, otherwise the behaviour
+ *          is done be a call to \ref enddef_interpolation_method, otherwise the behaviour
  *          is undefined
  * \remarks it can only be called once for each method stack, otherwise the behaviour
  *          is undefined

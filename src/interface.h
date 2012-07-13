@@ -295,13 +295,14 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 
 /** Definition of the coupling field
 
-     \param field_name         - character string providing the name of the coupling field
-     \param component_id       - 
-     \param domain_id          - 
-     \param point_ids          -  
-     \param mask_ids           - 
-     \param field_id           - returned field_id which has to be used to identify coupling fields
-                                 in yac_put and yac_get.
+     \param field_name               - character string providing the name of the coupling field
+     \param component_id             - 
+     \param domain_id                - 
+     \param point_ids                -  
+     \param mask_ids                 - 
+     \param num_points_per_subdomain - number of point_ids per subdomain
+     \param field_id                 - returned field_id which has to be used to identify coupling fields
+                                       in yac_put and yac_get.
 */
 
        void yac_cdef_field ( char const * field_name,

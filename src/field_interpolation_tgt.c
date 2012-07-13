@@ -45,7 +45,7 @@ struct field_interpolation_tgt {
    struct dep_list * recv_list; //!< contains for each source process that interpolates
                                 //!< points for the local process the positions where to
                                 //!< copy the interpolated points in a get operation
-                                //!< (dimension [#message]; element in recv_list = domain)
+                                //!< (dimension [message idx]; element in recv_list = domain)
    unsigned num_recv_messages;  //!< number of message to receive in a get operation
    unsigned * recv_ranks;       //!< source process ranks for the messages in recv_list
    unsigned max_recv_buffer_size;
