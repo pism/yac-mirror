@@ -63,7 +63,6 @@ struct field_interpolation_src {
 
    struct field_interpolation_src_tags tags;
 
-   struct interpolation_method ** methods;
    struct interpolation_plan_element ** plans;
    unsigned num_interpolation_methods;
    unsigned * num_interpolated_points_per_method;
@@ -117,6 +116,12 @@ struct temp_halo_search_data {
 
    enum location * locations; //!< point locations (dimension [point set idx])
    struct domain * local_domain;
+   struct field_interpolation_src * inter_src;
+};
+
+struct temp_point_search_data {
+
+   struct interpolation_method ** methods;
    struct field_interpolation_src * inter_src;
 };
 
@@ -228,7 +233,8 @@ generate_field_interpolation_tag(struct field_interpolation_src * inter_src,
  * applies the intepolation method stack to this information
  */
 static void
-process_collected_target_requests(struct field_interpolation_src * inter_src) {
+process_collected_target_requests(struct field_interpolation_src * inter_src,
+                                  struct interpolation_method ** methods) {
 
    unsigned i;
 
@@ -266,7 +272,7 @@ process_collected_target_requests(struct field_interpolation_src * inter_src) {
    }
 
    // apply method stack to collected target information
-   do_search_interpolation_method(inter_src->methods, inter_src->plans,
+   do_search_interpolation_method(methods, inter_src->plans,
                                   inter_src->collected_global_ids,
                                   inter_src->collected_x_coordinates,
                                   inter_src->collected_y_coordinates,
@@ -287,9 +293,13 @@ receive_interpolation_init_header_callback(struct communicator * comm,
                                            struct comm_message msg,
                                            void * user_data) {
 
+   struct temp_point_search_data * search_data;
+
+   search_data = (struct temp_point_search_data *) user_data;
+
    struct field_interpolation_src * inter_src;
 
-   inter_src = user_data;
+   inter_src = search_data->inter_src;
 
    unsigned num_points;
    enum location point_location;
@@ -339,7 +349,9 @@ receive_interpolation_init_header_callback(struct communicator * comm,
    // if the last message was received
    //! \todo make this operation atomic
    if (!--(inter_src->num_open_target_requests))
-      process_collected_target_requests(inter_src);
+      process_collected_target_requests(inter_src, search_data->methods);
+
+   free(search_data);
 }
 
 /**
@@ -653,7 +665,6 @@ new_field_interpolation_src(struct coupling_field * field,
 
    inter_src->vtable = &field_interpolation_src_vtable;
    inter_src->search = search;
-   inter_src->methods = methods;
    inter_src->comm = get_communicator(*search);
    inter_src->num_subdomains = get_num_subdomains(inter_src->search->local_domain);
    inter_src->num_points_per_subdomain = get_num_points_per_subdomain(*field);
@@ -665,7 +676,7 @@ new_field_interpolation_src(struct coupling_field * field,
    comm_size = get_comm_size(*inter_src->comm);
 
    for (inter_src->num_interpolation_methods = 0;
-        inter_src->methods[inter_src->num_interpolation_methods] != NULL;
+        methods[inter_src->num_interpolation_methods] != NULL;
         inter_src->num_interpolation_methods++);
    inter_src->plans = malloc((inter_src->num_interpolation_methods + 1)*
                                  sizeof(*(inter_src->plans)));
@@ -675,8 +686,7 @@ new_field_interpolation_src(struct coupling_field * field,
       inter_src->num_interpolation_methods,
       sizeof(*(inter_src->num_interpolated_points_per_method)));
 
-   set_finish_callback_interpolation_method(inter_src->methods,
-                                            method_finish_callback,
+   set_finish_callback_interpolation_method(methods, method_finish_callback,
                                             inter_src);
 
    inter_src->num_open_target_requests = 0;
@@ -693,8 +703,15 @@ new_field_interpolation_src(struct coupling_field * field,
 
    for (i = 0; i < comm_size; ++i) {
       if (source_process_has_overlap_with(*(inter_src->search), i)) {
+
+         struct temp_point_search_data * search_data;
+
+         search_data = malloc(1 * sizeof(*search_data));
+         search_data->methods = methods;
+         search_data->inter_src = inter_src;
+
          comm_recv_callback(2, COMM_UINT, i, inter_src->tags.point_data_header_recv,
-                            inter_src->comm, inter_src,
+                            inter_src->comm, search_data,
                             receive_interpolation_init_header_callback, NULL);
       }
    }
@@ -750,9 +767,6 @@ field_interpolation_src_enddef(struct field_interpolation * interpolation) {
    inter_src = (struct field_interpolation_src *)interpolation;
 
    comm_wait(inter_src->comm, inter_src->tags.point_data_header_recv);
-
-   enddef_interpolation_method(inter_src->methods);
-
    comm_wait(inter_src->halo_comm, inter_src->tags.halo_recv);
 }
 
