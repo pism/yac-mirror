@@ -66,15 +66,6 @@ struct field_interpolation_src {
    struct interpolation_plan_element ** plans;
    unsigned total_num_interpolated_points;
 
-   int * collected_global_ids;       //!< global ids of all target points that are to be
-                                     //!< interpolated
-   double * collected_x_coordinates; //!< x coordinates of all target points that are to
-                                     //!< be interpolated
-   double * collected_y_coordinates; //!< y coordinates of all target points that are to
-                                     //!< be interpolated
-   unsigned total_num_points;        //!< total number of target points that are to be
-                                     //!< interpolated
-
    unsigned num_subdomains;
    unsigned num_points_per_subdomain;
 
@@ -123,6 +114,15 @@ struct temp_point_search_data {
    struct field_interpolation_request * target_requests;
    unsigned num_target_requests;
    unsigned num_open_target_requests;
+
+   int * collected_global_ids;       //!< global ids of all target points that are to be
+                                     //!< interpolated
+   double * collected_x_coordinates; //!< x coordinates of all target points that are to
+                                     //!< be interpolated
+   double * collected_y_coordinates; //!< y coordinates of all target points that are to
+                                     //!< be interpolated
+   unsigned total_num_points;        //!< total number of target points that are to be
+                                     //!< interpolated
 };
 
 static void generate_tag_string(char * buf, char const * tag_base_str,
@@ -234,53 +234,50 @@ generate_field_interpolation_tag(struct field_interpolation_src * inter_src,
  */
 static void
 process_collected_target_requests(struct field_interpolation_src * inter_src,
-                                  struct interpolation_method ** methods,
-                                  unsigned * num_interpolated_points_per_method,
-                                  unsigned num_target_requests,
-                                  struct field_interpolation_request * target_requests) {
+                                  struct temp_point_search_data * search_data) {
 
    unsigned i;
 
-   inter_src->total_num_points = 0;
+   search_data->total_num_points = 0;
 
-   for (i = 0; i < num_target_requests; ++i)
-      inter_src->total_num_points += target_requests[i].num_points;
+   for (i = 0; i < search_data->num_target_requests; ++i)
+      search_data->total_num_points += search_data->target_requests[i].num_points;
 
-   inter_src->collected_global_ids = malloc(inter_src->total_num_points *
-      sizeof(*(inter_src->collected_global_ids)));
-   inter_src->collected_x_coordinates = malloc(inter_src->total_num_points *
-      sizeof(*(inter_src->collected_x_coordinates)));
-   inter_src->collected_y_coordinates = malloc(inter_src->total_num_points *
-      sizeof(*(inter_src->collected_y_coordinates)));
+   search_data->collected_global_ids = malloc(search_data->total_num_points *
+      sizeof(*(search_data->collected_global_ids)));
+   search_data->collected_x_coordinates = malloc(search_data->total_num_points *
+      sizeof(*(search_data->collected_x_coordinates)));
+   search_data->collected_y_coordinates = malloc(search_data->total_num_points *
+      sizeof(*(search_data->collected_y_coordinates)));
 
    unsigned offset = 0;
 
    // merge information of all target requests
-   for (i = 0; i < num_target_requests; ++i) {
+   for (i = 0; i < search_data->num_target_requests; ++i) {
 
-      memcpy(inter_src->collected_global_ids+offset,
-             target_requests[i].global_ids,
-             target_requests[i].num_points *
-             sizeof(*(inter_src->collected_global_ids)));
-      memcpy(inter_src->collected_x_coordinates+offset,
-             target_requests[i].x_coordinates,
-             target_requests[i].num_points *
-             sizeof(*(inter_src->collected_x_coordinates)));
-      memcpy(inter_src->collected_y_coordinates+offset,
-             target_requests[i].y_coordinates,
-             target_requests[i].num_points *
-             sizeof(*(inter_src->collected_y_coordinates)));
+      memcpy(search_data->collected_global_ids+offset,
+             search_data->target_requests[i].global_ids,
+             search_data->target_requests[i].num_points *
+             sizeof(*(search_data->collected_global_ids)));
+      memcpy(search_data->collected_x_coordinates+offset,
+             search_data->target_requests[i].x_coordinates,
+             search_data->target_requests[i].num_points *
+             sizeof(*(search_data->collected_x_coordinates)));
+      memcpy(search_data->collected_y_coordinates+offset,
+             search_data->target_requests[i].y_coordinates,
+             search_data->target_requests[i].num_points *
+             sizeof(*(search_data->collected_y_coordinates)));
 
-      offset += target_requests[i].num_points;
+      offset += search_data->target_requests[i].num_points;
    }
 
    // apply method stack to collected target information
-   do_search_interpolation_method(methods, inter_src->plans,
-                                  inter_src->collected_global_ids,
-                                  inter_src->collected_x_coordinates,
-                                  inter_src->collected_y_coordinates,
-                                  inter_src->total_num_points,
-                                  num_interpolated_points_per_method,
+   do_search_interpolation_method(search_data->methods, inter_src->plans,
+                                  search_data->collected_global_ids,
+                                  search_data->collected_x_coordinates,
+                                  search_data->collected_y_coordinates,
+                                  search_data->total_num_points,
+                                  search_data->num_interpolated_points_per_method,
                                   inter_src->num_points_per_subdomain);
 }
 
@@ -352,10 +349,7 @@ receive_interpolation_init_header_callback(struct communicator * comm,
    // if the last message was received
    //! \todo make this operation atomic
    if (!--(search_data->num_open_target_requests))
-      process_collected_target_requests(inter_src, search_data->methods,
-                                        search_data->num_interpolated_points_per_method,
-                                        search_data->num_target_requests,
-                                        search_data->target_requests);
+      process_collected_target_requests(inter_src, search_data);
 }
 
 /**
@@ -369,7 +363,8 @@ return_interpolation_points(struct field_interpolation_src * inter_src,
                             unsigned num_interpolation_methods,
                             unsigned * num_interpolated_points_per_method,
                             unsigned num_target_requests,
-                            struct field_interpolation_request * target_requests) {
+                            struct field_interpolation_request * target_requests,
+                            int * collected_global_ids) {
 
    unsigned i, j, k;
    unsigned total_num_interpolated_points = 0;
@@ -409,11 +404,11 @@ return_interpolation_points(struct field_interpolation_src * inter_src,
       for (j = 0; j < target_requests[i].num_points; ++j) {
 
          for (k = 0; k < total_num_interpolated_points; ++k)
-            if (inter_src->collected_global_ids[k] ==
+            if (collected_global_ids[k] ==
                 target_requests[i].global_ids[j]) {
 
                interpolated_points[curr_num_interpolated_points++] =
-                  inter_src->collected_global_ids[k];
+                  collected_global_ids[k];
 
                send_points[num_send_points++] = k;
 
@@ -447,14 +442,6 @@ return_interpolation_points(struct field_interpolation_src * inter_src,
          inter_src->max_send_buffer_size = num_send_points_per_target[i];
       inter_src->send_ranks[i] = target_requests[i].rank;
    }
-
-   // free target request data
-   for (i = 0; i < num_target_requests; ++i) {
-      free(target_requests[i].x_coordinates);
-      free(target_requests[i].y_coordinates);
-      free(target_requests[i].global_ids);
-   }
-   free(target_requests);
 }
 
 /**
@@ -566,12 +553,25 @@ static void method_finish_callback(void * data) {
                                search_data->num_interpolation_methods,
                                search_data->num_interpolated_points_per_method,
                                search_data->num_target_requests,
-                               search_data->target_requests);
+                               search_data->target_requests,
+                               search_data->collected_global_ids);
    free(search_data->num_interpolated_points_per_method);
 
    // send halo requests to other source processes and set up local halo receive list
    send_halo_requests(search_data->inter_src, search_data->methods);
 
+   unsigned i;
+   
+   // free search_data
+   for (i = 0; i < search_data->num_target_requests; ++i) {
+      free(search_data->target_requests[i].x_coordinates);
+      free(search_data->target_requests[i].y_coordinates);
+      free(search_data->target_requests[i].global_ids);
+   }
+   free(search_data->target_requests);
+   free(search_data->collected_global_ids);
+   free(search_data->collected_x_coordinates);
+   free(search_data->collected_y_coordinates);
    free(search_data);
 }
 
@@ -958,10 +958,6 @@ field_interpolation_src_delete(struct field_interpolation * interpolation) {
       free(*(plan++));
    }
    free(inter_src->plans);
-
-   free(inter_src->collected_global_ids);
-   free(inter_src->collected_x_coordinates);
-   free(inter_src->collected_y_coordinates);
 
    free_dep_list(&(inter_src->send_list));
    free(inter_src->send_ranks);
