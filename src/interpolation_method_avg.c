@@ -13,6 +13,12 @@
 
 #define SWAP(x, y) ((x)^=(y),(y)^=(x),(x)^=(y))
 
+enum masked {
+   NOT_MASKED     = 0, // associated source points are not masked
+   PARTIAL_MASKED = 1, // associated source points are partially masked
+   MASKED         = 2, // all associated source points are masked
+};
+
 static void
 do_search_interpolation_method_avg(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
@@ -51,11 +57,13 @@ struct interpolation_method_avg {
    struct global_search * search;
    struct coupling_field * field;
    struct interpolation_method_data_request ** data_request;
+   enum interpolation_method_avg_mask_handing mask_handling;
 };
 
 struct interpolation_method *
-new_interpolation_method_avg(struct global_search * search,
-                             struct coupling_field * field) {
+new_interpolation_method_avg_mask(struct global_search * search,
+                                  struct coupling_field * field,
+                                  enum interpolation_method_avg_mask_handing mask_handling) {
 
    struct interpolation_method_avg * method;
 
@@ -66,6 +74,7 @@ new_interpolation_method_avg(struct global_search * search,
    method->field = field;
    method->finish_callback = NULL;
    method->finish_user_data = NULL;
+   method->mask_handling = mask_handling;
 
    // ensure that field has the right point data
 
@@ -76,6 +85,13 @@ new_interpolation_method_avg(struct global_search * search,
                      __FILE__, __LINE__);
 
    return (struct interpolation_method *)method;
+}
+
+struct interpolation_method *
+new_interpolation_method_avg(struct global_search * search,
+                             struct coupling_field * field) {
+
+   return new_interpolation_method_avg_mask(search, field, AVG_IGNORE);
 }
 
 static void insertion_sort_int(int element, int * a, unsigned * curr_length) {
@@ -162,6 +178,8 @@ struct search_data_avg {
    unsigned * tgt_to_subdomain;          //!< mapping of the target points to local
                                          //!< subdomain, which is able to interpolate
                                          //!< the point
+   enum masked * masked;                 //!< are the associated source points for each
+                                         //!< target points mask
 };
 
 /**
@@ -642,6 +660,45 @@ static void do_search_continue_avg(void * user_data,
       method_avg->finish_callback(method_avg->finish_user_data);
 }
 
+/**
+ * checks for masked source points in the search results
+ * @param[out] is_masked  contains for each target point information on
+ *                        on masked source points
+ * @param[in]  tgt_to_src contains for each target point the associated
+ *                        source points
+ * @param[in]  mask       source points mask
+ */
+void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
+                struct mask * mask) {
+
+   unsigned i, j;
+
+   unsigned num_tgt_points = tgt_to_src.num_elements;
+
+   for (i = 0; i < num_tgt_points; ++i) {
+      if (tgt_to_src.num_deps_per_element[i] > 0) {
+
+         unsigned num_source_points;
+         unsigned const * source_points;
+
+         num_source_points = tgt_to_src.num_deps_per_element[i];
+         source_points = get_dependencies_of_element(*(struct const_dep_list*)&tgt_to_src, i);
+
+         unsigned num_masked_points = 0;
+
+         for (j = 0; j < num_source_points; ++j)
+            if (mask->mask[source_points[j]])
+               ++num_masked_points;
+
+         if (num_masked_points) {
+            if (num_masked_points == num_source_points)
+               is_masked[i] = MASKED;
+            else
+               is_masked[i] = PARTIAL_MASKED;
+         }
+      }
+   }
+}
 
 /**
  * compresses the search results into a single dependency list and an array containing
@@ -659,14 +716,21 @@ static void do_search_continue_avg(void * user_data,
  *                                     containing for each target point the associated
  *                                     source points
  * @param[in]  num_subdomains          number of subdomains in the local domain
+ * @param[in]  is_masked               containing for each target points whether its
+ *                                     associated source points are masked
+ * @param[in]  mask_handling           how to handle target points whose associated
+ *                                     source points are masked
  */
  static void
  compact_search_results(struct dep_list * compact_tgt_to_src,
                         unsigned * tgt_to_subdomain, unsigned * num_interpolated_points,
                         unsigned num_tgt_points, struct dep_list * tgt_to_src,
-                        unsigned num_subdomains) {
+                        unsigned num_subdomains,
+                        enum masked * is_masked,
+                        enum interpolation_method_avg_mask_handing mask_handling,
+                        struct mask *** mask) {
 
-   unsigned i, j;
+   unsigned i, j, k;
 
    // contains for each interpolated target point the local source
    // indices (independent of the subdomain index)
@@ -681,32 +745,63 @@ static void do_search_continue_avg(void * user_data,
 
    // collects the search results for all target points and prepare them to be
    // stored in a more compact data format
-   for (i = 0; i < num_tgt_points; ++i)
-      for (j = 0; j < num_subdomains; ++j)
+   for (i = 0; i < num_tgt_points; ++i) {
+      for (j = 0; j < num_subdomains; ++j) {
          if (tgt_to_src[j].num_deps_per_element[i] > 0) {
+            if (mask_handling == AVG_IGNORE || !is_masked[i]) {
 
-            unsigned const * curr_deps;
+               unsigned const * curr_deps;
 
-            curr_deps = get_dependencies_of_element(*(struct const_dep_list*)(tgt_to_src+j), i);
+               curr_deps = get_dependencies_of_element(*(struct const_dep_list*)(tgt_to_src+j), i);
 
-            ENSURE_ARRAY_SIZE(compact_tgt_to_src_deps,
-                              compact_tgt_to_src_deps_array_size,
-                              num_compact_tgt_to_src_deps +
-                              tgt_to_src[j].num_deps_per_element[i]);
+               ENSURE_ARRAY_SIZE(compact_tgt_to_src_deps,
+                                 compact_tgt_to_src_deps_array_size,
+                                 num_compact_tgt_to_src_deps +
+                                 tgt_to_src[j].num_deps_per_element[i]);
 
-            memcpy(compact_tgt_to_src_deps+num_compact_tgt_to_src_deps,
-                   curr_deps, tgt_to_src[j].num_deps_per_element[i] *
-                   sizeof(*compact_tgt_to_src_deps));
+               memcpy(compact_tgt_to_src_deps+num_compact_tgt_to_src_deps,
+                      curr_deps, tgt_to_src[j].num_deps_per_element[i] *
+                      sizeof(*compact_tgt_to_src_deps));
 
-            num_compact_tgt_to_src_deps += tgt_to_src[j].num_deps_per_element[i];
-            num_src_per_tgt[*num_interpolated_points] = tgt_to_src[j].num_deps_per_element[i];
+               num_compact_tgt_to_src_deps += tgt_to_src[j].num_deps_per_element[i];
+               num_src_per_tgt[*num_interpolated_points] = tgt_to_src[j].num_deps_per_element[i];
 
-            tgt_to_subdomain[*num_interpolated_points] = j;
+               tgt_to_subdomain[*num_interpolated_points] = j;
 
-            ++*num_interpolated_points;
+               ++*num_interpolated_points;
 
-            break;
+               break;
+            } else if (is_masked[i] == PARTIAL_MASKED &&
+                       mask_handling == AVG_PARTIAL) {
+
+               unsigned const * curr_deps;
+
+               curr_deps = get_dependencies_of_element(*(struct const_dep_list*)(tgt_to_src+j), i);
+
+               ENSURE_ARRAY_SIZE(compact_tgt_to_src_deps,
+                                 compact_tgt_to_src_deps_array_size,
+                                 num_compact_tgt_to_src_deps +
+                                 tgt_to_src[j].num_deps_per_element[i]);
+
+               unsigned num_unmasked_source_points = 0;
+
+               for (k = 0; k < tgt_to_src[j].num_deps_per_element[i]; ++k)
+                  if (!mask[j][0]->mask[curr_deps[k]])
+                     compact_tgt_to_src_deps[num_compact_tgt_to_src_deps+
+                                             num_unmasked_source_points++] = curr_deps[k];
+
+               num_compact_tgt_to_src_deps += num_unmasked_source_points;
+               num_src_per_tgt[*num_interpolated_points] = num_unmasked_source_points;
+
+               tgt_to_subdomain[*num_interpolated_points] = j;
+
+               ++*num_interpolated_points;
+
+               break;
+            }
          }
+      }
+   }
 
    // if not all points can be interpolated
    if (*num_interpolated_points != num_tgt_points)
@@ -750,6 +845,15 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
                          get_search_id(*(method_avg->search), i), tgt_to_src+i,
                          method_avg->field->points[i][0]);
 
+   // check for masked source points
+   enum masked * is_masked;
+   is_masked = calloc(num_points, sizeof(*(is_masked)));
+   if (method_avg->field->masks != NULL)
+   for (i = 0; i < num_subdomains; ++i)
+      if (method_avg->field->masks[i] != NULL &&
+          method_avg->field->masks[i][0] != NULL)
+         check_mask(is_masked, tgt_to_src[i], method_avg->field->masks[i][0]);
+
    // contains for each interpolated target point the local source
    // indices (independent of the subdomain index)
    struct dep_list * compact_tgt_to_src;
@@ -763,11 +867,8 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
    // compresses the search results returned by do_point_search_p3
    //-------------------------------------------------------------
    compact_search_results(compact_tgt_to_src, tgt_to_subdomain, num_interpolated_points,
-                          num_points, tgt_to_src, num_subdomains);
-
-   // if not all points can be interpolated
-   if (*num_interpolated_points != num_points)
-      tgt_to_subdomain = realloc(tgt_to_subdomain, *num_interpolated_points * sizeof(*tgt_to_subdomain));
+                          num_points, tgt_to_src, num_subdomains, is_masked,
+                          method_avg->mask_handling, method_avg->field->masks);
 
    // if not all points can be interpolated
    if (*num_interpolated_points != num_points) {
@@ -777,7 +878,11 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
       for (i = 0; i < num_points && !point_can_be_interpolated[i]; ++i)
          for (j = 0; j < num_subdomains; ++j)
-            if (tgt_to_src[j].num_deps_per_element[i] > 0)
+            if (tgt_to_src[j].num_deps_per_element[i] > 0 &&
+                ((method_avg->mask_handling == AVG_IGNORE) ||
+                 (!is_masked[i]) ||
+                 ((is_masked[i] == PARTIAL_MASKED) &&
+                  (method_avg->mask_handling == AVG_PARTIAL))))
                { point_can_be_interpolated[i] = 1 == 1; break; }
 
       // reorder global_ids, x_coordinates and y_coordinates such that the interpolated
@@ -788,6 +893,12 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
       free(point_can_be_interpolated);
    }
+
+   free(is_masked);
+
+   // if not all points can be interpolated
+   if (*num_interpolated_points != num_points)
+      tgt_to_subdomain = realloc(tgt_to_subdomain, *num_interpolated_points * sizeof(*tgt_to_subdomain));
 
    // cleanup
    for (i = 0; i < num_subdomains; ++i)
