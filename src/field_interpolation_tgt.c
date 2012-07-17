@@ -305,7 +305,6 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
    unsigned * local_ids = NULL; // local corner or edge ids
    unsigned local_ids_array_size = 0;
-   unsigned num_local_ids = 0;
 
    *global_ids = NULL;
    unsigned global_ids_array_size = 0;
@@ -323,6 +322,8 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
    // for all subdomains
    for (i = 0; i < num_subdomains; ++i) {
+
+      unsigned num_local_ids = 0;
 
       matching_local_cell_ids = get_dependencies_of_element(*search_results, i);
       num_matching_local_cell_ids = search_results->num_deps_per_element[i];
