@@ -157,8 +157,9 @@ unsigned get_unique_comm_tag(struct communicator comm, char * identifier_string)
 #ifndef DEBUG
    if (0)
 #endif
-      fprintf(stderr, "communicator get_unique_comm_tag: src %d, tag %d\n",
-              get_comm_rank(comm), tag);
+      fprintf(stderr, "communicator get_unique_comm_tag: src %d, tag %d, "
+                      "identifier_string %s\n",
+              get_comm_rank(comm), tag, identifier_string);
 
    return tag;
 }
