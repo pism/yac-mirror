@@ -282,27 +282,41 @@ static void generate_cell_neigh_dep_reg2d(struct grid * grid) {
    // if the right and left boundary contains cells
    if (reg2d_grid->num_cells[1] > 2) {
 
-      // if this boundary is cyclic
-      if (reg2d_grid->cyclic[0])
-         total_num_neighs += 2 * 8 * (reg2d_grid->num_cells[1]-2);
-      else
-         total_num_neighs += 2 * 5 * (reg2d_grid->num_cells[1]-2);
+      if (reg2d_grid->num_cells[0] > 1) {
+         // if this boundary is cyclic
+         if (reg2d_grid->cyclic[0])
+            total_num_neighs += 2 * 8 * (reg2d_grid->num_cells[1]-2);
+         else
+            total_num_neighs += 2 * 5 * (reg2d_grid->num_cells[1]-2);
+      } else
+         total_num_neighs += 2 * (reg2d_grid->num_cells[1]-2);
    }
    // if the upper and lower boundary contains cells
    if (reg2d_grid->num_cells[0] > 2) {
 
-      // if this boundary is cyclic
-      if (reg2d_grid->cyclic[1])
-         total_num_neighs += 2 * 8 * (reg2d_grid->num_cells[0]-2);
-      else
-         total_num_neighs += 2 * 5 * (reg2d_grid->num_cells[0]-2);
+      if (reg2d_grid->num_cells[1] > 1) {
+         // if this boundary is cyclic
+         if (reg2d_grid->cyclic[1])
+            total_num_neighs += 2 * 8 * (reg2d_grid->num_cells[0]-2);
+         else
+            total_num_neighs += 2 * 5 * (reg2d_grid->num_cells[0]-2);
+      } else
+         total_num_neighs += 2 * (reg2d_grid->num_cells[0]-2);
    }
    // add the number of neighbours for the four corners
-   total_num_neighs += 4 * 3;
-   if (reg2d_grid->cyclic[0]) total_num_neighs += 4 * 2;
-   if (reg2d_grid->cyclic[1]) total_num_neighs += 4 * 2;
-   if (reg2d_grid->cyclic[0] && reg2d_grid->cyclic[1])
-      total_num_neighs += 4 * 1;
+   if ((reg2d_grid->num_cells[0] > 1) && (reg2d_grid->num_cells[0] > 1)) {
+      total_num_neighs += 4 * 3;
+      if (reg2d_grid->cyclic[0]) total_num_neighs += 4 * 2;
+      if (reg2d_grid->cyclic[1]) total_num_neighs += 4 * 2;
+      if (reg2d_grid->cyclic[0] && reg2d_grid->cyclic[1])
+         total_num_neighs += 4 * 1;
+   } else if (!((reg2d_grid->num_cells[0] == 1) && (reg2d_grid->num_cells[0] == 1))) {
+      total_num_neighs += 2;
+      if ((reg2d_grid->num_cells[0] == 1) && reg2d_grid->cyclic[1])
+         total_num_neighs += 2;
+      if ((reg2d_grid->num_cells[1] == 1) && reg2d_grid->cyclic[0])
+         total_num_neighs += 2;
+   }
 
    //as an upper estimate we assume that there are 4 neighbours per cell
    cell_neigh_dependencies = malloc (total_num_neighs * sizeof(cell_neigh_dependencies[0]));
@@ -357,6 +371,16 @@ static void generate_cell_neigh_dep_reg2d(struct grid * grid) {
             neigh_offset[3] -= num_cells;
          }
       }
+
+      // if we only have one column of cells
+      if ((reg2d_grid->num_cells[0] == 1))
+         temp_vaid_neigh &= ~(LORI + RIGHT + UPRI + LOLE + LEFT + UPLE);
+            // deactivates left and right neighbours
+
+      // if we only have one row of cells
+      if ((reg2d_grid->num_cells[1] == 1))
+         temp_vaid_neigh &= ~(UPLE + UP + UPRI + LOLE + LOW + LORI);
+            // deactivates lower and upper neighbours
 
       for (j = 0; j < reg2d_grid->num_cells[0]; ++j) {
 

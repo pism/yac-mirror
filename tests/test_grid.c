@@ -1247,6 +1247,84 @@ void test_grid_cell_neigh_dep_3x2_1x0 (struct grid * grid, char * grid_name) {
    }
 }
 
+// this test assumes that the underlying grid data is based on a regular
+// 2d grid with 4x1 cells and cyclic == {0,0}
+// cell indices:
+//  0  1  2  3
+void test_grid_cell_neigh_dep_4x1_0x0 (struct grid * grid, char * grid_name) {
+
+   unsigned cell_neigh_dependencies[4][2] = {{   1}, // neighs of cell 0
+                                             {0, 2}, // neighs of cell 1
+                                             {1, 3}, // ...
+                                             {2   }};
+   unsigned num_neigh[4] = {1,2,2,1};
+
+   unsigned ref_num_deps;
+   unsigned i, j, k;
+   unsigned num_matching_neighs;
+   unsigned const * curr_neighs;
+
+   struct const_dep_list cell_neigh_dep = get_cell_neigh_dep_list(grid);
+
+#ifdef VERBOSE
+   printf("testing grid: %s\n", grid_name);
+#endif
+
+   ref_num_deps = 6;
+
+   if (get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
+      PUT_ERR("error in get_total_num_dependencies\n")
+
+   if (cell_neigh_dep.num_elements != 4)
+      PUT_ERR("wrong number of elements in cell_neigh_dep\n")
+      
+   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+
+      if (cell_neigh_dep.num_deps_per_element[i] != num_neigh[i])
+         PUT_ERR("wrong number neighbours in cell_neigh_dep.num_deps_per_element\n")
+   }
+
+   for (i = 0; i < cell_neigh_dep.num_elements; ++i) {
+
+      num_matching_neighs = 0;
+
+      curr_neighs = get_dependencies_of_element(cell_neigh_dep,i);
+
+      for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
+         for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
+
+            if (cell_neigh_dependencies[i][j] == curr_neighs[k]) ++num_matching_neighs;
+         }
+      }
+      if (num_neigh[i] != num_matching_neighs) {
+
+         PUT_ERR("wrong dependency in cell_neigh_dep.dependencies\n")
+#ifdef VERBOSE
+         printf("cell index: %d\n", i);
+         puts("expected neighs :\n");
+         for (j = 0; j < num_neigh[i]; ++j)
+            printf("%d ", cell_neigh_dependencies[i][j]);
+         puts("\nneighs in cell_neigh_dep:\n");
+         for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j)
+            printf("%d ", curr_neighs[j]);
+         puts("\n\n");
+#endif
+      }
+   }
+}
+
+// this test assumes that the underlying grid data is based on a regular
+// 2d grid with 1x4 cells and cyclic == {0,0}
+// cell indices:
+//  3
+//  2
+//  1
+//  0
+void test_grid_cell_neigh_dep_1x4_0x0 (struct grid * grid, char * grid_name) {
+
+   test_grid_cell_neigh_dep_4x1_0x0(grid, grid_name);
+}
+
 int main (void) {
 
    struct grid grid_copy;
@@ -1565,6 +1643,146 @@ int main (void) {
       copy_grid(curvi_grid,&grid_copy);
 
       test_grid_cell_neigh_dep_3x2_0x0(&grid_copy, "curvilinear grid");
+
+      free_grid(&curvi_grid);
+      free_grid(&grid_copy);
+   }
+
+   { // test neighbour dependencies of 2d regular grids
+
+      double coord_x[] = {0,1,2,3,4};
+      double coord_y[] = {0,1};
+      unsigned num_cells[] = {4,1};
+      unsigned cyclic[] = {0,0};
+      struct grid reg_grid;
+
+      init_reg2d_grid(&reg_grid, coord_x, coord_y, num_cells, cyclic);
+
+      test_grid_cell_neigh_dep_4x1_0x0(&reg_grid, "regular 2d grid");
+
+      init_grid(&grid_copy);
+      copy_grid(reg_grid,&grid_copy);
+
+      test_grid_cell_neigh_dep_4x1_0x0(&grid_copy, "regular 2d grid");
+
+      free_grid(&reg_grid);
+      free_grid(&grid_copy);
+   }
+
+   { // test neighbour dependencies of unstructured grids
+
+      double coord_x[12] = {0,1,2,3,4,0,1,2,3,4};
+      double coord_y[12] = {0,0,0,0,0,1,1,1,1,1};
+      unsigned num_corners = 10;
+      unsigned num_cells = 4;
+      unsigned num_corners_per_cell[4] = {4,4,4,4};
+      unsigned cell_to_corner_dep[4*4] = {0,1,6,5, 1,2,7,6, 2,3,8,7, 3,4,9,8};
+      struct dep_list cell_to_vertex;
+      struct grid unstruct_grid;
+
+      init_dep_list(&cell_to_vertex);
+      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+                       cell_to_corner_dep);
+
+      init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners, cell_to_vertex);
+
+      test_grid_cell_neigh_dep_4x1_0x0(&unstruct_grid, "unstructured grid");
+
+      init_grid(&grid_copy);
+      copy_grid(unstruct_grid,&grid_copy);
+
+      test_grid_cell_neigh_dep_4x1_0x0(&grid_copy, "unstructured grid");
+
+      free_grid(&unstruct_grid);
+      free_grid(&grid_copy);
+   }
+
+   { // test neighbour dependencies of curvilinear grids
+
+      double coord_x[12] = {0,1,2,3,4,0,1,2,3,4};
+      double coord_y[12] = {0,0,0,0,0,1,1,1,1,1};
+      unsigned num_cells[] = {4,1};
+      unsigned cyclic[] = {0,0};
+      struct grid curvi_grid;
+
+      init_curve2d_grid(&curvi_grid, coord_x, coord_y, num_cells, cyclic);
+
+      test_grid_cell_neigh_dep_4x1_0x0(&curvi_grid, "curvilinear grid");
+
+      init_grid(&grid_copy);
+      copy_grid(curvi_grid,&grid_copy);
+
+      test_grid_cell_neigh_dep_4x1_0x0(&grid_copy, "curvilinear grid");
+
+      free_grid(&curvi_grid);
+      free_grid(&grid_copy);
+   }
+
+   { // test neighbour dependencies of 2d regular grids
+
+      double coord_x[] = {0,1};
+      double coord_y[] = {0,1,2,3,4};
+      unsigned num_cells[] = {1,4};
+      unsigned cyclic[] = {0,0};
+      struct grid reg_grid;
+
+      init_reg2d_grid(&reg_grid, coord_x, coord_y, num_cells, cyclic);
+
+      test_grid_cell_neigh_dep_1x4_0x0(&reg_grid, "regular 2d grid");
+
+      init_grid(&grid_copy);
+      copy_grid(reg_grid,&grid_copy);
+
+      test_grid_cell_neigh_dep_1x4_0x0(&grid_copy, "regular 2d grid");
+
+      free_grid(&reg_grid);
+      free_grid(&grid_copy);
+   }
+
+   { // test neighbour dependencies of unstructured grids
+
+      double coord_x[12] = {0,1,0,1,0,1,0,1,0,1};
+      double coord_y[12] = {0,0,1,1,2,2,3,3,4,4};
+      unsigned num_corners = 10;
+      unsigned num_cells = 4;
+      unsigned num_corners_per_cell[4] = {4,4,4,4};
+      unsigned cell_to_corner_dep[4*4] = {0,1,3,2, 2,3,5,4, 4,5,7,6, 6,7,9,8};
+      struct dep_list cell_to_vertex;
+      struct grid unstruct_grid;
+
+      init_dep_list(&cell_to_vertex);
+      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+                       cell_to_corner_dep);
+
+      init_unstruct_grid(&unstruct_grid, coord_x, coord_y, num_corners, cell_to_vertex);
+
+      test_grid_cell_neigh_dep_1x4_0x0(&unstruct_grid, "unstructured grid");
+
+      init_grid(&grid_copy);
+      copy_grid(unstruct_grid,&grid_copy);
+
+      test_grid_cell_neigh_dep_1x4_0x0(&grid_copy, "unstructured grid");
+
+      free_grid(&unstruct_grid);
+      free_grid(&grid_copy);
+   }
+
+   { // test neighbour dependencies of curvilinear grids
+
+      double coord_x[12] = {0,1,0,1,0,1,0,1,0,1};
+      double coord_y[12] = {0,0,1,1,2,2,3,3,4,4};
+      unsigned num_cells[] = {1,4};
+      unsigned cyclic[] = {0,0};
+      struct grid curvi_grid;
+
+      init_curve2d_grid(&curvi_grid, coord_x, coord_y, num_cells, cyclic);
+
+      test_grid_cell_neigh_dep_1x4_0x0(&curvi_grid, "curvilinear grid");
+
+      init_grid(&grid_copy);
+      copy_grid(curvi_grid,&grid_copy);
+
+      test_grid_cell_neigh_dep_1x4_0x0(&grid_copy, "curvilinear grid");
 
       free_grid(&curvi_grid);
       free_grid(&grid_copy);
