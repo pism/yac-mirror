@@ -155,6 +155,9 @@ void global_search_receive_results_callback(struct communicator * comm,
    comm_recv(matching_global_cell_ids, &num_matching_cells, COMM_INT, msg.src_rank,
              search->tags.global_search_results, comm);
 
+   // the input data to match_global_ids needs to sorted
+   quicksort_index (matching_global_cell_ids, num_matching_cells, NULL);
+
    // convert global to local cell ids
    for (i = 0, offset = 0; i < num_subdomains; ++i) {
 
