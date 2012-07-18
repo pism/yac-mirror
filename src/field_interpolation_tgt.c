@@ -42,12 +42,18 @@ struct field_interpolation_tgt {
    struct field_interpolation_tags tags;
 
    unsigned num_subdomains;
-   struct dep_list * recv_list; //!< contains for each source process that interpolates
-                                //!< points for the local process the positions where to
-                                //!< copy the interpolated points in a get operation
-                                //!< (dimension [message idx]; element in recv_list = domain)
-   unsigned num_recv_messages;  //!< number of message to receive in a get operation
-   unsigned * recv_ranks;       //!< source process ranks for the messages in recv_list
+   struct dep_list * recv_list_from; //!< contains for each source process that interpolates
+                                     //!< points for the local process the positions in the
+                                     //!< receive buffer of data designated for each local
+                                     //!< subdomain (dimension [message idx]; element in
+                                     //!< recv_list_from = domain)
+   struct dep_list * recv_list_to;   //!< contains for each source process that interpolates
+                                     //!< points for the local process the positions where to
+                                     //!< copy the interpolated points in a get operation
+                                     //!< (dimension [message idx]; element in
+                                     //!< recv_list_to = domain)
+   unsigned num_recv_messages;       //!< number of message to receive in a get operation
+   unsigned * recv_ranks;            //!< source process ranks for the messages in recv_list
    unsigned max_recv_buffer_size;
 };
 
@@ -157,9 +163,13 @@ receive_interpolation_results_callback(struct communicator * comm,
 
    unsigned * recv_points;
    unsigned * num_recv_points_per_subdomain;
+   unsigned * num_recv_points_per_subdomain_;
+   unsigned * matching_ids_idx;
 
    recv_points = malloc(msg.count * sizeof(*recv_points));
    num_recv_points_per_subdomain = malloc(msg.count * sizeof(*num_recv_points_per_subdomain));
+   num_recv_points_per_subdomain_ = malloc(msg.count * sizeof(*num_recv_points_per_subdomain_));
+   matching_ids_idx = malloc(msg.count * sizeof(*matching_ids_idx));
 
    unsigned i, offset = 0;
 
@@ -168,14 +178,19 @@ receive_interpolation_results_callback(struct communicator * comm,
    for (i = 0; i < inter_tgt->num_subdomains; ++i) {
 
       match_global_ids(search_data->local_domain, i, search_data->point_location,
-                       (int*)(msg.buffer), msg.count, NULL, NULL,
+                       (int*)(msg.buffer), msg.count, NULL, matching_ids_idx + offset,
                        num_recv_points_per_subdomain+i, recv_points + offset,0);
 
       offset += num_recv_points_per_subdomain[i];
    }
 
-   set_dependencies(inter_tgt->recv_list + inter_tgt->num_recv_messages,
+   set_dependencies(inter_tgt->recv_list_from + inter_tgt->num_recv_messages,
                     inter_tgt->num_subdomains, num_recv_points_per_subdomain,
+                    matching_ids_idx);
+   memcpy(num_recv_points_per_subdomain_, num_recv_points_per_subdomain,
+          msg.count * sizeof(*num_recv_points_per_subdomain_));
+   set_dependencies(inter_tgt->recv_list_to + inter_tgt->num_recv_messages,
+                    inter_tgt->num_subdomains, num_recv_points_per_subdomain_,
                     recv_points);
 
    inter_tgt->num_recv_messages++;
@@ -489,7 +504,8 @@ new_field_interpolation_tgt(struct coupling_field * field,
    }
 
    inter_tgt->recv_ranks = malloc(num_result_requests * sizeof(*(inter_tgt->recv_ranks)));
-   inter_tgt->recv_list = malloc(num_result_requests * sizeof(*(inter_tgt->recv_list)));
+   inter_tgt->recv_list_from = malloc(num_result_requests * sizeof(*(inter_tgt->recv_list_from)));
+   inter_tgt->recv_list_to = malloc(num_result_requests * sizeof(*(inter_tgt->recv_list_to)));
    inter_tgt->num_recv_messages = 0;
    inter_tgt->max_recv_buffer_size = 0;
 
@@ -515,9 +531,12 @@ field_interpolation_tgt_enddef(struct field_interpolation * interpolation) {
    inter_tgt->recv_ranks = realloc(inter_tgt->recv_ranks,
                                    inter_tgt->num_recv_messages *
                                    sizeof(*(inter_tgt->recv_ranks)));
-   inter_tgt->recv_list = realloc(inter_tgt->recv_list,
-                                  inter_tgt->num_recv_messages *
-                                  sizeof(*(inter_tgt->recv_list)));
+   inter_tgt->recv_list_from = realloc(inter_tgt->recv_list_from,
+                                    inter_tgt->num_recv_messages *
+                                    sizeof(*(inter_tgt->recv_list_from)));
+   inter_tgt->recv_list_to = realloc(inter_tgt->recv_list_to,
+                                    inter_tgt->num_recv_messages *
+                                    sizeof(*(inter_tgt->recv_list_to)));
 }
 static void
 field_interpolation_tgt_put(struct field_interpolation * interpolation,
@@ -548,7 +567,7 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
 
       unsigned num_points_to_recv;
 
-      num_points_to_recv = get_total_num_dependencies(inter_tgt->recv_list[i]);
+      num_points_to_recv = get_total_num_dependencies(inter_tgt->recv_list_to[i]);
 
       comm_recv(recv_buffer, &num_points_to_recv, COMM_DBLE, inter_tgt->recv_ranks[i], 
                 inter_tgt->tags.get, inter_tgt->comm);
@@ -559,14 +578,16 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
 
       for (j = 0; j < inter_tgt->num_subdomains; ++j) {
 
-         unsigned const * points_to_copy;
+         unsigned const * copy_points_to;
+         unsigned const * copy_points_from;
          unsigned num_points_to_copy;
 
-         points_to_copy = get_dependencies_of_element(*(struct const_dep_list*)(inter_tgt->recv_list+i), j);
-         num_points_to_copy = inter_tgt->recv_list[i].num_deps_per_element[j];
+         copy_points_to = get_dependencies_of_element(*(struct const_dep_list*)(inter_tgt->recv_list_to+i), j);
+         copy_points_from = get_dependencies_of_element(*(struct const_dep_list*)(inter_tgt->recv_list_from+i), j);
+         num_points_to_copy = inter_tgt->recv_list_to[i].num_deps_per_element[j];
 
          for (k = 0; k < num_points_to_copy; ++k)
-            data[j][points_to_copy[k]] = recv_buffer[k];
+            data[j][copy_points_to[k]] = recv_buffer[copy_points_from[k]];
       }
    }
 
@@ -585,9 +606,12 @@ field_interpolation_tgt_delete(struct field_interpolation * interpolation) {
 
    comm_size = get_comm_size(*inter_tgt->comm);
 
-   for (i = 0; i < inter_tgt->num_recv_messages; ++i)
-      free_dep_list(inter_tgt->recv_list+i);
-   free(inter_tgt->recv_list);
+   for (i = 0; i < inter_tgt->num_recv_messages; ++i) {
+      free_dep_list(inter_tgt->recv_list_from+i);
+      free_dep_list(inter_tgt->recv_list_to+i);
+   }
+   free(inter_tgt->recv_list_from);
+   free(inter_tgt->recv_list_to);
    free(inter_tgt->recv_ranks);
 
    free(interpolation);
