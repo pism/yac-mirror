@@ -68,7 +68,7 @@ field_interpolation_src_tgt_put(struct field_interpolation * interpolation,
 
    inter_src_tgt = (struct field_interpolation_src_tgt *)interpolation;
 
-   inter_src_tgt->inter_src->vtable->put(interpolation, data);
+   inter_src_tgt->inter_src->vtable->put(inter_src_tgt->inter_src, data);
 }
 
 static void
@@ -79,7 +79,7 @@ field_interpolation_src_tgt_get(struct field_interpolation * interpolation,
 
    inter_src_tgt = (struct field_interpolation_src_tgt *)interpolation;
 
-   inter_src_tgt->inter_tgt->vtable->get(interpolation, data);
+   inter_src_tgt->inter_tgt->vtable->get(inter_src_tgt->inter_tgt, data);
 }
 
 static void
@@ -89,7 +89,7 @@ field_interpolation_src_tgt_delete(struct field_interpolation * interpolation) {
 
    inter_src_tgt = (struct field_interpolation_src_tgt *)interpolation;
 
-   inter_src_tgt->inter_src->vtable->delete(interpolation);
-   inter_src_tgt->inter_tgt->vtable->delete(interpolation);
+   inter_src_tgt->inter_src->vtable->delete(inter_src_tgt->inter_src);
+   inter_src_tgt->inter_tgt->vtable->delete(inter_src_tgt->inter_tgt);
    free(interpolation);
 }
