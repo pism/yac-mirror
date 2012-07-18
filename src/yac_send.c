@@ -1,5 +1,6 @@
 //#define DEBUG
 //#define VERBOSE_COMM
+#define ASSERTION_CHECK
 
 /* ---------------------------------------------------------------------
    Copyright 2006-2010, NEC Europe Ltd., London, UK.
