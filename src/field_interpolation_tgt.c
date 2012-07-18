@@ -163,30 +163,51 @@ receive_interpolation_results_callback(struct communicator * comm,
 
    unsigned * recv_points;
    unsigned * num_recv_points_per_subdomain;
-   unsigned * num_recv_points_per_subdomain_;
-   unsigned * matching_ids_idx;
+   unsigned * matching_ids_idx_sorted;
 
    recv_points = malloc(msg.count * sizeof(*recv_points));
    num_recv_points_per_subdomain = malloc(msg.count * sizeof(*num_recv_points_per_subdomain));
-   num_recv_points_per_subdomain_ = malloc(msg.count * sizeof(*num_recv_points_per_subdomain_));
-   matching_ids_idx = malloc(msg.count * sizeof(*matching_ids_idx));
+   matching_ids_idx_sorted = malloc(msg.count * sizeof(*matching_ids_idx_sorted));
 
    unsigned i, offset = 0;
+
+   int * global_ids_search_idx;
+   global_ids_search_idx = malloc(msg.count * sizeof(*global_ids_search_idx));
+   for (i = 0; i < msg.count; ++i)
+      global_ids_search_idx[i] = i;
+
+   // sort the received global ids (required by match_global_ids)
+   quicksort_index((int*)(msg.buffer), msg.count, global_ids_search_idx);
 
    // match the received global ids with the global ids of each
    // local subdomain and generate the receive list
    for (i = 0; i < inter_tgt->num_subdomains; ++i) {
 
       match_global_ids(search_data->local_domain, i, search_data->point_location,
-                       (int*)(msg.buffer), msg.count, NULL, matching_ids_idx + offset,
+                       (int*)(msg.buffer), msg.count, NULL, matching_ids_idx_sorted + offset,
                        num_recv_points_per_subdomain+i, recv_points + offset,0);
 
       offset += num_recv_points_per_subdomain[i];
    }
 
+   if (offset != msg.count)
+      abort_message("ERROR: could not find all received global ids in local "
+                    "data (receive_interpolation_results_callback)\n",
+                    __FILE__, __LINE__);
+
+   unsigned * matching_ids_idx;
+   matching_ids_idx = malloc(msg.count * sizeof(*matching_ids_idx));
+   for (i = 0; i < msg.count; ++i)
+      matching_ids_idx[i] = global_ids_search_idx[matching_ids_idx_sorted[i]];
+
+   free(global_ids_search_idx);
+   free(matching_ids_idx_sorted);
+
    set_dependencies(inter_tgt->recv_list_from + inter_tgt->num_recv_messages,
                     inter_tgt->num_subdomains, num_recv_points_per_subdomain,
                     matching_ids_idx);
+   unsigned * num_recv_points_per_subdomain_;
+   num_recv_points_per_subdomain_ = malloc(msg.count * sizeof(*num_recv_points_per_subdomain_));
    memcpy(num_recv_points_per_subdomain_, num_recv_points_per_subdomain,
           msg.count * sizeof(*num_recv_points_per_subdomain_));
    set_dependencies(inter_tgt->recv_list_to + inter_tgt->num_recv_messages,
@@ -539,6 +560,7 @@ field_interpolation_tgt_enddef(struct field_interpolation * interpolation) {
                                     inter_tgt->num_recv_messages *
                                     sizeof(*(inter_tgt->recv_list_to)));
 }
+
 static void
 field_interpolation_tgt_put(struct field_interpolation * interpolation,
                             double *** data) {
@@ -546,6 +568,7 @@ field_interpolation_tgt_put(struct field_interpolation * interpolation,
    abort_message("ERROR: put operation is not defined for a target field interpolation\n",
                  __FILE__, __LINE__);
 }
+
 static void
 field_interpolation_tgt_get(struct field_interpolation * interpolation,
                             double ** data) {
@@ -594,6 +617,7 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
 
    free(recv_buffer);
 }
+
 static void
 field_interpolation_tgt_delete(struct field_interpolation * interpolation) {
 
