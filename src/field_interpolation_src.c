@@ -594,7 +594,8 @@ receive_interpolation_halo_callback(struct communicator * comm,
 
    inter_src = halo_search_data->inter_src;
 
-   unsigned * num_points_to_recv, total_num_points_to_recv;
+   unsigned * num_points_to_recv, total_num_points_to_recv,
+            max_num_points_to_recv;
 
    num_points_to_recv = (unsigned*)msg.buffer;
 
@@ -602,14 +603,20 @@ receive_interpolation_halo_callback(struct communicator * comm,
 
    // calculate the total number of points that are requested
    total_num_points_to_recv = 0;
-   for (i = 0; i < inter_src->num_points_per_subdomain; ++i)
+   max_num_points_to_recv = 0;
+   for (i = 0; i < inter_src->num_points_per_subdomain; ++i) {
       total_num_points_to_recv += num_points_to_recv[i];
+      if (max_num_points_to_recv < num_points_to_recv[i])
+         max_num_points_to_recv = num_points_to_recv[i];
+   }
 
    if (total_num_points_to_recv == 0)  return;
 
    int * global_ids;
+   int * global_ids_sort_idx;
 
    global_ids = malloc(total_num_points_to_recv * sizeof(*global_ids));
+   global_ids_sort_idx = malloc(max_num_points_to_recv * sizeof(*global_ids_sort_idx));
 
    comm_recv(global_ids, &total_num_points_to_recv, COMM_INT, msg.src_rank,
              inter_src->tags.halo_data_recv, comm);
@@ -626,7 +633,10 @@ receive_interpolation_halo_callback(struct communicator * comm,
 
    unsigned * matching_global_ids_idx;
    unsigned num_matching_global_ids;
+   unsigned total_num_matching_global_ids;
    unsigned * local_ids;
+
+   total_num_matching_global_ids = 0;
 
    matching_global_ids_idx = malloc(total_num_points_to_recv *
                                     sizeof(*matching_global_ids_idx));
@@ -638,6 +648,13 @@ receive_interpolation_halo_callback(struct communicator * comm,
 
    for (j = 0; j < inter_src->num_points_per_subdomain; ++j) {
       if (num_points_to_recv[j] > 0) {
+
+         for (i = 0; i < num_points_to_recv[j]; ++i)
+            global_ids_sort_idx[i] = i;
+
+         // sort the global ids (required by match_global_ids)
+         quicksort_index(curr_global_ids, num_points_to_recv[j], global_ids_sort_idx);
+
          for (i = 0; i < inter_src->num_subdomains; ++i) {
 
             enum location point_location;
@@ -649,12 +666,14 @@ receive_interpolation_halo_callback(struct communicator * comm,
                              matching_global_ids_idx, &num_matching_global_ids,
                              local_ids, 0);
 
+            total_num_matching_global_ids += num_matching_global_ids;
+
             for (k = 0; k < num_matching_global_ids; ++k) {
 
                unsigned point_idx;
 
                point_idx = curr_num_send_points +
-                           matching_global_ids_idx[k];
+                           global_ids_sort_idx[matching_global_ids_idx[k]];
                inter_src->halo_send_points[point_idx].subdomain_idx = i;
                inter_src->halo_send_points[point_idx].local_id = local_ids[k];
                inter_src->halo_send_points[point_idx].points_set_idx = j;
@@ -664,6 +683,11 @@ receive_interpolation_halo_callback(struct communicator * comm,
       }
    }
 
+   if (total_num_matching_global_ids != total_num_points_to_recv)
+      abort_message("ERROR: could not find all received global ids in local "
+                    "data (receive_interpolation_halo_callback)\n",
+                    __FILE__, __LINE__);
+
    inter_src->num_halo_send_points_per_msg[inter_src->num_halo_send_messages] =
       total_num_points_to_recv;
    inter_src->halo_send_ranks[inter_src->num_halo_send_messages] =
@@ -672,6 +696,7 @@ receive_interpolation_halo_callback(struct communicator * comm,
 
    free(local_ids);
    free(matching_global_ids_idx);
+   free(global_ids_sort_idx);
    free(global_ids);
    free(halo_search_data->locations);
    free(halo_search_data);
