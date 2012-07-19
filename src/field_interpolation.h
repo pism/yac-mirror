@@ -52,26 +52,47 @@ struct field_interpolation {
  * @param[in]  is_target        is the local process the target for the interpolation
  * @param[in]  methods          interpolation methods that are to be used for the
  *                              interpolation
+ * @param[in]  points_idx       which points set is to of the domain is to interpolated
  * @return field interpolation object or NULL if ((!is_source) && (!is_target))
  *
  * \remarks - a process can be source and target
  * \remarks - methods argument is ignored on processes that are no source
- * \remarks - for target processes it is assumed that the first struct points of
- *            each subdomain is to be interpolated
+ * \remarks - points_idx and mask_handling arguments are ignored on processes that are no target
  */
 struct field_interpolation *
 new_field_interpolation(struct coupling_field * field,
                         struct global_search * search,
                         char * other_field_name,
                         unsigned is_source, unsigned is_target,
-                        struct interpolation_method ** methods);
+                        struct interpolation_method ** methods,
+                        unsigned points_idx);
 
+/**
+ * generates a field interpolation object
+ * @param[in]  field            coupling field the is to be interpolated/is to be used
+ *                              for interpolating
+ * @param[in]  search           global search data that is to be used for the
+ *                              interpolation
+ * @param[in]  other_field_name name of partner field
+ * @param[in]  is_source        is the local process the source for the interpolation
+ * @param[in]  is_target        is the local process the target for the interpolation
+ * @param[in]  methods          interpolation methods that are to be used for the
+ *                              interpolation
+ * @param[in]  points_idx       which points set is to of the domain is to interpolated
+ * @param[in]  mask_handling    how to handle masked target points
+ * @return field interpolation object or NULL if ((!is_source) && (!is_target))
+ *
+ * \remarks - a process can be source and target
+ * \remarks - methods argument is ignored on processes that are no source
+ * \remarks - points_idx and mask_handling arguments are ignored on processes that are no target
+ */
 struct field_interpolation *
 new_field_interpolation_mask(struct coupling_field * field,
                              struct global_search * search,
                              char * other_field_name,
                              unsigned is_source, unsigned is_target,
                              struct interpolation_method ** methods,
+                             unsigned points_idx,
                              enum field_interpolation_tgt_mask_handling mask_handling);
 
 void enddef_field_interpolation(struct field_interpolation * interpolation);

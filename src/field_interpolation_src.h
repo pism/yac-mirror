@@ -3,6 +3,14 @@
 
 #include "field_interpolation.h"
 
+/**
+ * constructor for a field_interpolation on the source side
+ * @param[in] field            field to be used in the interpolation
+ * @param[in] search           global search used as the basis for the interpolation
+ * @param[in] other_field_name name of the source field
+ * @param[in] methods          interpolation method stack that is to be used for the interpolation
+ * @return field interpolation object
+ */
 struct field_interpolation *
 new_field_interpolation_src(struct coupling_field * field,
                             struct global_search * search,

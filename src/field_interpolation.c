@@ -20,17 +20,18 @@ new_field_interpolation_mask(struct coupling_field * field,
                              char * other_field_name,
                              unsigned is_source, unsigned is_target,
                              struct interpolation_method ** methods,
+                             unsigned points_idx,
                              enum field_interpolation_tgt_mask_handling mask_handling) {
 
 
    if (is_source && is_target)
       return new_field_interpolation_src_tgt_mask(field, search, other_field_name,
-                                                  methods, mask_handling);
+                                                  methods, points_idx, mask_handling);
    else if (is_source)
       return new_field_interpolation_src(field, search, other_field_name, methods);
    else if (is_target)
       return new_field_interpolation_tgt_mask(field, search, other_field_name,
-                                              mask_handling);
+                                              points_idx, mask_handling);
    else
       return NULL;
 }
@@ -43,15 +44,17 @@ new_field_interpolation(struct coupling_field * field,
                         struct global_search * search,
                         char * other_field_name,
                         unsigned is_source, unsigned is_target,
-                        struct interpolation_method ** methods) {
+                        struct interpolation_method ** methods,
+                        unsigned points_idx) {
 
 
    if (is_source && is_target)
-      return new_field_interpolation_src_tgt(field, search, other_field_name, methods);
+      return new_field_interpolation_src_tgt(field, search, other_field_name,
+                                             methods, points_idx);
    else if (is_source)
       return new_field_interpolation_src(field, search, other_field_name, methods);
    else if (is_target)
-      return new_field_interpolation_tgt(field, search, other_field_name);
+      return new_field_interpolation_tgt(field, search, other_field_name, points_idx);
    else
       return NULL;
 }

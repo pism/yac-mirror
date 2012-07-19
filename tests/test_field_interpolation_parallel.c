@@ -366,7 +366,7 @@ void target_main(struct communicator global_comm,
 
    struct field_interpolation * interpolation;
 
-   interpolation = new_field_interpolation_tgt(&field, &search, "source field");
+   interpolation = new_field_interpolation_tgt(&field, &search, "source field", 0);
 
    enddef_field_interpolation(interpolation);
 

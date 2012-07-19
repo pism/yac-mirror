@@ -145,9 +145,9 @@ int main(void) {
                                                                     NULL};
 
       interpolation[0] = new_field_interpolation(field+0, search+0, "target field",
-                                                 1, 0, interpolation_method_stack);
+                                                 1, 0, interpolation_method_stack, 0);
       interpolation[1] = new_field_interpolation(field+1, search+1, "source field",
-                                                 0, 1, NULL);
+                                                 0, 1, NULL, 0);
       enddef_field_interpolation(interpolation[0]);
       enddef_field_interpolation(interpolation[1]);
 
