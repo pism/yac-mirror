@@ -32,6 +32,27 @@ struct field_interpolation_src_tgt {
 };
 
 struct field_interpolation *
+new_field_interpolation_src_tgt_mask(struct coupling_field * field,
+                                     struct global_search * search,
+                                     char * other_field_name,
+                                     struct interpolation_method ** methods,
+                                     enum field_interpolation_tgt_mask_handling mask_handling) {
+
+   struct field_interpolation_src_tgt * inter_src_tgt;
+
+   inter_src_tgt = malloc(1 * sizeof(*inter_src_tgt));
+
+   inter_src_tgt->vtable = &field_interpolation_src_tgt_vtable;
+   inter_src_tgt->inter_src = new_field_interpolation_src(field, search,
+                                                          other_field_name, methods);
+   inter_src_tgt->inter_tgt = new_field_interpolation_tgt_mask(field, search,
+                                                               other_field_name,
+                                                               mask_handling);
+
+   return (struct field_interpolation*)inter_src_tgt;
+}
+
+struct field_interpolation *
 new_field_interpolation_src_tgt(struct coupling_field * field,
                                 struct global_search * search,
                                 char * other_field_name,

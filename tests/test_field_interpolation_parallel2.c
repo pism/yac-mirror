@@ -421,6 +421,82 @@ void submain_2(struct communicator global_comm,
       delete_interpolation_method(method_fixed);
    }
 
+   { // test interpolation using a source and target mask (AVG_PARTIAL + TGT_NO_INTERP)
+
+      struct interpolation_method * method_fixed, * method_avg;
+      double fixed_value = 1337;
+
+      method_fixed = new_interpolation_method_fixed(fixed_value, &search,
+                                                    &domain_comm);
+      method_avg = new_interpolation_method_avg_mask(&search, &field,
+                                                     AVG_PARTIAL);
+
+      //---------------------------
+      // set up field interpolation
+      //---------------------------
+
+      struct field_interpolation * interpolation;
+      struct interpolation_method * interpolation_method_stack[] = {method_avg,
+                                                                    method_fixed,
+                                                                    NULL};
+
+      interpolation = new_field_interpolation_src_tgt_mask(&field, &search, "field 1",
+                                                           interpolation_method_stack,
+                                                           TGT_NO_INTERP);
+
+      enddef_field_interpolation(interpolation);
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      double source_field_point_data[2][2][9] =
+         {{{ 0, 1,-1, 5, 6, 7,-1,-2,-1},{-2,-1,14,-1,18,19,22,23,24}},
+          {{-2,-1,-1,-2,-2,-2,20,21,-1},{ 2, 3, 4,-1, 8, 9,-1,13,-1}}};
+      double * source_field_subdomain_data[2][1] = {{source_field_point_data[my_rank][0]},
+                                                    {source_field_point_data[my_rank][1]}};
+      double ** source_data[2] = {source_field_subdomain_data[0],
+                                  source_field_subdomain_data[1]};
+
+      double target_field[2][9] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1},
+                                   {-1,-1,-1,-1,-1,-1,-1,-1,-1}};
+      double * target_data[2] = {target_field[0], target_field[1]};
+
+      put_field(interpolation, source_data);
+      get_field(interpolation, target_data);
+
+      //----------------------------
+      // check interpolation results
+      //----------------------------
+
+      // dimension: rank, subdomain idx, point idx
+      double ref_target_data[2][2][9] = {{{1338,1338,-1,
+                                           1338,3,3,
+                                           -1,-1,-1},
+                                          {-1,-1,1338,
+                                           -1,17.5,18.5,
+                                           19,20,21}},
+                                         {{-1,-1,-1,
+                                           -1,-1,-1,
+                                           1338,18,-1},
+                                          {1338,1338,1338,
+                                           -1,2.5,3.5,
+                                           -1,1338,-1}}};
+
+      for (i = 0; i < 9; ++i)
+         for (j = 0; j < 2; ++j)
+            if (fabs(target_data[j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
+               PUT_ERR("error in interpolated data on target side\n");
+
+      //--------
+      // cleanup
+      //--------
+
+      delete_field_interpolation(interpolation);
+      delete_interpolation_method(method_avg);
+      delete_interpolation_method(method_fixed);
+   }
+
    //--------
    // cleanup
    //--------
@@ -762,6 +838,78 @@ void submain_1(struct communicator global_comm,
                                           {{20.5,21.5,21,21,1337,
                                             1337,1337,1337,1337,1337},
                                            {-1,-1,(7+8+13)/3.0,11,1337,
+                                            1337,1337,-1,-1,-1}}};
+
+      for (i = 0; i < 10; ++i)
+         for (j = 0; j < 2; ++j)
+            if (fabs(target_data[j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
+               PUT_ERR("error in interpolated data on target side\n");
+
+      //---------
+      // clean up
+      //---------
+
+      delete_field_interpolation(interpolation);
+      delete_interpolation_method(method_avg);
+      delete_interpolation_method(method_fixed);
+   }
+
+   { // test interpolation using a source and target mask (AVG_PARTIAL + TGT_NO_INTERP)
+
+      struct interpolation_method * method_fixed, * method_avg;
+      double fixed_value = 1337 + 1;
+
+      method_fixed = new_interpolation_method_fixed(fixed_value, &search,
+                                                    &domain_comm);
+      method_avg = new_interpolation_method_avg_mask(&search, &field,
+                                                     AVG_PARTIAL);
+
+      //---------------------------
+      // set up field interpolation
+      //---------------------------
+
+      struct field_interpolation * interpolation;
+      struct interpolation_method * interpolation_method_stack[] = {method_avg,
+                                                                    method_fixed,
+                                                                    NULL};
+
+      interpolation = new_field_interpolation_src_tgt_mask(&field, &search, "field 2",
+                                                           interpolation_method_stack,
+                                                           TGT_NO_INTERP);
+
+      enddef_field_interpolation(interpolation);
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      double source_field_point_data[2][2][10] =
+         {{{-1,-1,-2,-2,-2,-1,-1,-1,-1,-1},{ 0, 1, 2, 3, 4, 5, 6,-1,-1,-1}},
+          {{15,16,17,18,19,20,21,22,23,24},{-1,-1, -2, -2, -2,10,11,-1,-1,-1}}};
+      double * source_field_subdomain_data[2][1] = {{source_field_point_data[my_rank][0]},
+                                                    {source_field_point_data[my_rank][1]}};
+      double ** source_data[2] = {source_field_subdomain_data[0],
+                                  source_field_subdomain_data[1]};
+
+      double target_field[2][10] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},
+                                    {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}};
+      double * target_data[2] = {target_field[0], target_field[1]};
+
+      put_field(interpolation, source_data);
+      get_field(interpolation, target_data);
+
+      //----------------------------
+      // check interpolation results
+      //----------------------------
+
+      // dimension: rank, subdomain idx, point idx
+      double ref_target_data[2][2][10] = {{{-1,-1,-1,-1,-1,
+                                            -1,-1,-1,-1,-1},
+                                           {3,4,5,6,1337,
+                                            5.5,6.5,-1,-1,-1}},
+                                          {{20.5,21.5,21,21,1337,
+                                            1337,1337,1337,1337,1337},
+                                           {-1,-1,-1,-1,-1,
                                             1337,1337,-1,-1,-1}}};
 
       for (i = 0; i < 10; ++i)

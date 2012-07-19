@@ -7,6 +7,7 @@
 #include "interpolation_method.h"
 #include "interpolation_plan.h"
 #include "global_search.h"
+#include "field_interpolation_tgt.h"
 
 /** \example test_field_interpolation.c
  * This shows how to use the field interpolation routines.
@@ -64,6 +65,14 @@ new_field_interpolation(struct coupling_field * field,
                         char * other_field_name,
                         unsigned is_source, unsigned is_target,
                         struct interpolation_method ** methods);
+
+struct field_interpolation *
+new_field_interpolation_mask(struct coupling_field * field,
+                             struct global_search * search,
+                             char * other_field_name,
+                             unsigned is_source, unsigned is_target,
+                             struct interpolation_method ** methods,
+                             enum field_interpolation_tgt_mask_handling mask_handling);
 
 void enddef_field_interpolation(struct field_interpolation * interpolation);
 

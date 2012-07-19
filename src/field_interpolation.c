@@ -15,6 +15,30 @@
  * initialisation routines for target and source processes
  */
 struct field_interpolation *
+new_field_interpolation_mask(struct coupling_field * field,
+                             struct global_search * search,
+                             char * other_field_name,
+                             unsigned is_source, unsigned is_target,
+                             struct interpolation_method ** methods,
+                             enum field_interpolation_tgt_mask_handling mask_handling) {
+
+
+   if (is_source && is_target)
+      return new_field_interpolation_src_tgt_mask(field, search, other_field_name,
+                                                  methods, mask_handling);
+   else if (is_source)
+      return new_field_interpolation_src(field, search, other_field_name, methods);
+   else if (is_target)
+      return new_field_interpolation_tgt_mask(field, search, other_field_name,
+                                              mask_handling);
+   else
+      return NULL;
+}
+
+/**
+ * initialisation routines for target and source processes
+ */
+struct field_interpolation *
 new_field_interpolation(struct coupling_field * field,
                         struct global_search * search,
                         char * other_field_name,

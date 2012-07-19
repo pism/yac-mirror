@@ -258,7 +258,7 @@ static void
 pack_points_data_cell(double ** point_coords, int ** global_ids,
                       unsigned * num_points_to_send, struct global_search * search,
                       enum location point_location, struct points *** points,
-                      unsigned rank) {
+                      struct mask *** masks, unsigned rank) {
 
    unsigned num_subdomains;
 
@@ -319,7 +319,7 @@ static void
 pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
                              unsigned * num_points_to_send, struct global_search * search,
                              enum location point_location, struct points *** points,
-                             unsigned rank) {
+                             struct mask *** masks, unsigned rank) {
 
    unsigned num_subdomains;
 
@@ -395,6 +395,10 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
       // pack the corners into the buffers
       for (j = 0; j < num_local_ids; ++j) {
 
+         if (masks != NULL &&
+             masks[i][0]->mask[local_ids[j]] == 1)
+            continue;
+
          (*global_ids)[*num_points_to_send] = subdomain_global_ids[local_ids[j]];
 
          (*point_coords)[2 * (*num_points_to_send) + 0] =
@@ -420,18 +424,18 @@ static void
 pack_point_data(double ** point_coords, int ** global_ids,
                 unsigned * num_points_to_send, struct global_search * search,
                 enum location point_location, struct points *** points,
-                unsigned rank) {
+                struct mask *** masks, unsigned rank) {
 
    switch(point_location) {
 
       case (CELL):
          pack_points_data_cell(point_coords, global_ids, num_points_to_send,
-                               search, point_location, points, rank);
+                               search, point_location, points, masks, rank);
          break;
       case (CORNER):
       case (EDGE):
          pack_points_data_corner_edge(point_coords, global_ids, num_points_to_send,
-                                      search, point_location, points, rank);
+                                      search, point_location, points, masks, rank);
          break;
       default:
          abort_message("ERROR: invalid point location in pack_point_data\n", __FILE__, __LINE__);
@@ -444,7 +448,8 @@ pack_point_data(double ** point_coords, int ** global_ids,
  */
 static void
 send_interpolation_data(struct field_interpolation_tgt * inter_tgt, unsigned rank,
-                        struct global_search * search, struct coupling_field * field) {
+                        struct global_search * search, struct coupling_field * field,
+                        enum field_interpolation_tgt_mask_handling mask_handling) {
 
    unsigned num_subdomains;
 
@@ -457,10 +462,16 @@ send_interpolation_data(struct field_interpolation_tgt * inter_tgt, unsigned ran
    double * points;
    int * global_ids;
    unsigned num_points_to_send;
+   struct mask *** masks;
+
+   if (mask_handling == TGT_NO_INTERP)
+      masks = field->masks;
+   else
+      masks = NULL;
 
    // generate list of cells/points might be interpolated by the other process
    pack_point_data(&points, &global_ids, &num_points_to_send,
-                   search, point_location, field->points, rank);
+                   search, point_location, field->points, masks, rank);
 
    struct temp_search_data * search_data;
 
@@ -499,9 +510,10 @@ send_interpolation_data(struct field_interpolation_tgt * inter_tgt, unsigned ran
 }
 
 struct field_interpolation *
-new_field_interpolation_tgt(struct coupling_field * field,
-                            struct global_search * search,
-                            char * other_field_name) {
+new_field_interpolation_tgt_mask(struct coupling_field * field,
+                                 struct global_search * search,
+                                 char * other_field_name,
+                                 enum field_interpolation_tgt_mask_handling mask_handling) {
 
    struct field_interpolation_tgt * inter_tgt;
 
@@ -537,11 +549,21 @@ new_field_interpolation_tgt(struct coupling_field * field,
    for (i = 0; i < comm_size; ++i)
       if (has_overlap[i])
          // send points to be interpolated to the source processes
-         send_interpolation_data(inter_tgt, i, search, field);
+         send_interpolation_data(inter_tgt, i, search, field,
+                                 mask_handling);
 
    free(has_overlap);
 
    return (struct field_interpolation*)inter_tgt;
+}
+
+struct field_interpolation *
+new_field_interpolation_tgt(struct coupling_field * field,
+                            struct global_search * search,
+                            char * other_field_name) {
+
+   return new_field_interpolation_tgt_mask(field, search, other_field_name,
+                                           TGT_IGNORE_MASK);
 }
 
 static void
