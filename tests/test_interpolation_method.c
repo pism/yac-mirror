@@ -18,7 +18,7 @@ void check_data_request(struct interpolation_method_data_request * request,
                         unsigned num_points_per_subdomain);
 
 void
-free_interpolation_method_data_request_stack(
+delete_interpolation_method_data_request_stack(
    struct interpolation_method_data_request * request,
    unsigned num_points_per_subdomain);
 
@@ -174,7 +174,7 @@ int main (void) {
       // cleanup
       //---------------
 
-      free_interpolation_method(method_fixed);
+      delete_interpolation_method(method_fixed);
 
       for (i = 0; i < sizeof(interpolation_plan_element_stack) /
                       sizeof(interpolation_plan_element_stack[0]); ++i) {
@@ -366,7 +366,7 @@ int main (void) {
       for (i = 0; i < sizeof(method_stack) /
                       sizeof(method_stack[0]); ++i)
          if (method_stack[i] != NULL)
-            free_interpolation_method(method_stack[i]);
+            delete_interpolation_method(method_stack[i]);
       for (i = 0; i < sizeof(plan_stack) /
                       sizeof(plan_stack[0]); ++i)
          if (plan_stack[i] != NULL) {
@@ -633,7 +633,7 @@ int main (void) {
          for (i = 0; i < sizeof(method_stack[j]) /
                          sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
-               free_interpolation_method(method_stack[j][i]);
+               delete_interpolation_method(method_stack[j][i]);
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
@@ -925,13 +925,13 @@ int main (void) {
          for (i = 0; i < sizeof(method_stack[j]) /
                          sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
-               free_interpolation_method(method_stack[j][i]);
+               delete_interpolation_method(method_stack[j][i]);
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);
          }
-         free_interpolation_method_data_request_stack(data_request[j][0], 1);
+         delete_interpolation_method_data_request_stack(data_request[j][0], 1);
       }
 
       free_field(field_src+0);
@@ -1230,13 +1230,13 @@ int main (void) {
          for (i = 0; i < sizeof(method_stack[j]) /
                          sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
-               free_interpolation_method(method_stack[j][i]);
+               delete_interpolation_method(method_stack[j][i]);
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);
          }
-         free_interpolation_method_data_request_stack(data_request[j], 2);
+         delete_interpolation_method_data_request_stack(data_request[j], 2);
       }
 
       free_field(field_src+0);
@@ -1294,7 +1294,7 @@ void check_data_request(struct interpolation_method_data_request * request,
 }
 
 void
-free_interpolation_method_data_request_stack(
+delete_interpolation_method_data_request_stack(
    struct interpolation_method_data_request * request,
    unsigned num_points_per_subdomain) {
 

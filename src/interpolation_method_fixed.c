@@ -18,7 +18,7 @@ static void
 get_source_exchance_data_interpolation_method_fixed(
    struct interpolation_method ** method,
    struct interpolation_method_data_request *** data_request);
-void free_interpolation_method_fixed(struct interpolation_method * method);
+void delete_interpolation_method_fixed(struct interpolation_method * method);
 static struct global_search const *
 get_global_search(struct interpolation_method * method);
 static void
@@ -30,7 +30,7 @@ static struct interpolation_method_vtable
    interpolation_method_fixed_vtable = {do_search_interpolation_method_fixed,
                                         enddef_interpolation_method_fixed,
                                         get_source_exchance_data_interpolation_method_fixed,
-                                        free_interpolation_method_fixed,
+                                        delete_interpolation_method_fixed,
                                         get_global_search,
                                         set_finish_callback};
 
@@ -214,7 +214,7 @@ get_source_exchance_data_interpolation_method_fixed(
    method_fixed->data_request = NULL;
 }
 
-void free_interpolation_method_fixed(struct interpolation_method * method) {
+void delete_interpolation_method_fixed(struct interpolation_method * method) {
 
    free(method);
 }

@@ -25,7 +25,7 @@ void source_main(struct communicator global_comm,
                  struct communicator source_comm);
 
 void
-free_interpolation_method_data_request_stack(
+delete_interpolation_method_data_request_stack(
    struct interpolation_method_data_request * request,
    unsigned num_points_per_subdomain);
 
@@ -292,9 +292,9 @@ void source_main(struct communicator global_comm,
    for (i = 0; i < 2; ++i)
       if (plan_stack[i] != NULL)
          free_interpolation_plan_element(plan_stack[i]);
-   free_interpolation_method_data_request_stack(data_request, 1);
-   free_interpolation_method(method_avg);
-   free_interpolation_method(method_fixed);
+   delete_interpolation_method_data_request_stack(data_request, 1);
+   delete_interpolation_method(method_avg);
+   delete_interpolation_method(method_fixed);
    free_field(&field);
    free_global_search(&search);
    free_domain(&domain);
@@ -407,7 +407,7 @@ void check_data_request(struct interpolation_method_data_request * request,
 }
 
 void
-free_interpolation_method_data_request_stack(
+delete_interpolation_method_data_request_stack(
    struct interpolation_method_data_request * request,
    unsigned num_points_per_subdomain) {
 

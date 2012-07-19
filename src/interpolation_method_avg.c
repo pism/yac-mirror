@@ -33,7 +33,7 @@ get_source_exchance_data_interpolation_method_avg(
    struct interpolation_method ** method,
    struct interpolation_method_data_request *** data_request);
 static void
-free_interpolation_method_avg(struct interpolation_method * method);
+delete_interpolation_method_avg(struct interpolation_method * method);
 static struct global_search const *
 get_global_search(struct interpolation_method * method);
 static void
@@ -45,7 +45,7 @@ static struct interpolation_method_vtable
    interpolation_method_avg_vtable = {do_search_interpolation_method_avg,
                                       enddef_interpolation_method_avg,
                                       get_source_exchance_data_interpolation_method_avg,
-                                      free_interpolation_method_avg,
+                                      delete_interpolation_method_avg,
                                       get_global_search,
                                       set_finish_callback};
 
@@ -955,7 +955,7 @@ get_source_exchance_data_interpolation_method_avg(
 }
 
 static
-void free_interpolation_method_avg(struct interpolation_method * method) {
+void delete_interpolation_method_avg(struct interpolation_method * method) {
 
    free(method);
 }

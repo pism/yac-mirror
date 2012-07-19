@@ -407,7 +407,7 @@ free_interpolation_method_data_request(struct interpolation_method_data_request 
    }
 }
 
-void free_interpolation_method(struct interpolation_method * method) {
+void delete_interpolation_method(struct interpolation_method * method) {
 
-   method->vtable->free(method);
+   method->vtable->delete(method);
 }

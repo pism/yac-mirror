@@ -264,8 +264,8 @@ void source_main(struct communicator global_comm,
    //--------
 
    delete_field_interpolation(interpolation);
-   free_interpolation_method(method_avg);
-   free_interpolation_method(method_fixed);
+   delete_interpolation_method(method_avg);
+   delete_interpolation_method(method_fixed);
    free_field(&field);
    free_global_search(&search);
    free_domain(&domain);

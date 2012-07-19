@@ -48,7 +48,7 @@ struct interpolation_method_vtable {
 
 
    // cleanup (close open requests and free memory)
-   void (*free)(struct interpolation_method * method);
+   void (*delete)(struct interpolation_method * method);
 
    struct global_search const * (*get_global_search)(struct interpolation_method * method);
 
@@ -154,7 +154,7 @@ void set_finish_callback_interpolation_method(struct interpolation_method ** met
  * Frees all memory associated to a interpolation method.
  * @param[in] method interpolation method
  **/
-void free_interpolation_method(struct interpolation_method * method);
+void delete_interpolation_method(struct interpolation_method * method);
 
 /**
  * Exchanges search results of a interpolation method between the source
