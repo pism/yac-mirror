@@ -252,6 +252,8 @@ static void insertion_sort(unsigned element, unsigned * a, unsigned * curr_lengt
    }
 }
 
+//! \todo - routine needs some testing, because it is probably wrong
+//!       - support for target masks is missing
 static void
 pack_points_data_cell(double ** point_coords, int ** global_ids,
                       unsigned * num_points_to_send, struct global_search * search,
@@ -287,6 +289,7 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
       point_grid = get_point_grid(points[i][0]);
 
+      // this is most probably wrong...this only stores data from the last subdomain
       *global_ids = malloc(num_matching_local_cell_ids * sizeof(**global_ids));
       *point_coords = malloc(num_matching_local_cell_ids * sizeof(**point_coords));
 
@@ -295,9 +298,9 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
          unsigned local_id;
          local_id = matching_local_cell_ids[j];
 
-         (*global_ids)[i] = subdomain_global_ids[local_id];
-         (*point_coords)[2*i+0] = point_grid->cell_corners_x[get_corner_x_coord(*point_grid, local_id)];
-         (*point_coords)[2*i+1] = point_grid->cell_corners_y[get_corner_y_coord(*point_grid, local_id)];
+         (*global_ids)[j] = subdomain_global_ids[local_id];
+         (*point_coords)[2*j+0] = point_grid->cell_corners_x[get_corner_x_coord(*point_grid, local_id)];
+         (*point_coords)[2*j+1] = point_grid->cell_corners_y[get_corner_y_coord(*point_grid, local_id)];
       }
    }
 }
