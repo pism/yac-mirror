@@ -267,8 +267,8 @@ void submain_2(struct communicator global_comm,
       //--------
 
       delete_field_interpolation(interpolation);
-      method_avg->vtable->free(method_avg);
-      method_fixed->vtable->free(method_fixed);
+      free_interpolation_method(method_avg);
+      free_interpolation_method(method_fixed);
    }
 
    { // test interpolation using a mask (AVG_NO_INTERP)
@@ -342,8 +342,8 @@ void submain_2(struct communicator global_comm,
       //--------
 
       delete_field_interpolation(interpolation);
-      method_avg->vtable->free(method_avg);
-      method_fixed->vtable->free(method_fixed);
+      free_interpolation_method(method_avg);
+      free_interpolation_method(method_fixed);
    }
 
    { // test interpolation using a mask (AVG_PARTIAL)
@@ -417,8 +417,8 @@ void submain_2(struct communicator global_comm,
       //--------
 
       delete_field_interpolation(interpolation);
-      method_avg->vtable->free(method_avg);
-      method_fixed->vtable->free(method_fixed);
+      free_interpolation_method(method_avg);
+      free_interpolation_method(method_fixed);
    }
 
    //--------
@@ -632,8 +632,8 @@ void submain_1(struct communicator global_comm,
       //---------
 
       delete_field_interpolation(interpolation);
-      method_avg->vtable->free(method_avg);
-      method_fixed->vtable->free(method_fixed);
+      free_interpolation_method(method_avg);
+      free_interpolation_method(method_fixed);
    }
 
    { // test interpolation using a mask (AVG_NO_INTERP)
@@ -703,8 +703,8 @@ void submain_1(struct communicator global_comm,
       //---------
 
       delete_field_interpolation(interpolation);
-      method_avg->vtable->free(method_avg);
-      method_fixed->vtable->free(method_fixed);
+      free_interpolation_method(method_avg);
+      free_interpolation_method(method_fixed);
    }
 
    { // test interpolation using a mask (AVG_PARTIAL)
@@ -774,8 +774,8 @@ void submain_1(struct communicator global_comm,
       //---------
 
       delete_field_interpolation(interpolation);
-      method_avg->vtable->free(method_avg);
-      method_fixed->vtable->free(method_fixed);
+      free_interpolation_method(method_avg);
+      free_interpolation_method(method_fixed);
    }
 
    //---------

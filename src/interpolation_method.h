@@ -153,8 +153,6 @@ void set_finish_callback_interpolation_method(struct interpolation_method ** met
 /**
  * Frees all memory associated to a interpolation method.
  * @param[in] method interpolation method
- *
- * \todo implementation is missing
  **/
 void free_interpolation_method(struct interpolation_method * method);
 

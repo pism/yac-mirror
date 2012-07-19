@@ -180,7 +180,7 @@ int main(void) {
       delete_field_interpolation(interpolation[0]);
       delete_field_interpolation(interpolation[1]);
 
-      method_fixed->vtable->free(method_fixed);
+      free_interpolation_method(method_fixed);
 
       free_field(field+0);
       free_field(field+1);

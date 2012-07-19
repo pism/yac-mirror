@@ -293,8 +293,8 @@ void source_main(struct communicator global_comm,
       if (plan_stack[i] != NULL)
          free_interpolation_plan_element(plan_stack[i]);
    free_interpolation_method_data_request_stack(data_request, 1);
-   method_avg->vtable->free(method_avg);
-   method_fixed->vtable->free(method_fixed);
+   free_interpolation_method(method_avg);
+   free_interpolation_method(method_fixed);
    free_field(&field);
    free_global_search(&search);
    free_domain(&domain);

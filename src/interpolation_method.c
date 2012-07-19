@@ -406,3 +406,8 @@ free_interpolation_method_data_request(struct interpolation_method_data_request 
       free(request);
    }
 }
+
+void free_interpolation_method(struct interpolation_method * method) {
+
+   method->vtable->free(method);
+}
