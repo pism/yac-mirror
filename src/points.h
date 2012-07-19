@@ -32,14 +32,39 @@ struct points {
 
 enum location get_location(int const location);
 
+/**
+ * initialises a struct points
+ * @param[in,out] points        points to be initialised
+ * @param[in]     base_grid     grid on which the points situated
+ * @param[in]     location      location of the points
+ * @param[in]     coordinates_x x coordinates of the points
+ * @param[in]     coordinates_y y coordinates of the points
+ *
+ * \remarks - for CORNER and CELL points the coordinates need to be provided in the same
+ *            way that is used to initialise the base_grid
+ * \remarks - for EDGE points the coordinates need to have an entry for each edge (in
+ *            the order of the local ids)
+ */
 void init_points(struct points * points, struct grid * base_grid, enum location location,
                  double * coordinates_x, double * coordinates_y);
 
+/**
+ * returns a grid that has the points defined by the struct points as corners
+ * @param[in] points points for which the point grid is to be generated
+ * @return a point grid
+ *
+ * \remarks does not work for EDGE
+ */
 struct grid * get_point_grid(struct points * points);
 struct grid * get_base_grid(struct points * points);
 
 void get_coordinate_array_sizes (struct grid grid, enum location location, unsigned * sizes);
 
+/**
+ * returns the number of points in the struct points
+ * @param[in] points
+ * @return number of points
+ */
 unsigned get_data_size(struct points points);
 
 void free_points(struct points * points);
