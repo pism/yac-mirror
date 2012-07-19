@@ -44,13 +44,15 @@ test_SCRIPTS_ = 							\
 	test_interpolation_method_parallel.sh				\
 	test_field_interpolation_parallel.sh				\
 	test_field_interpolation_parallel2.sh				\
+	test_field_interpolation_parallel3.sh				\
 	test_mpi_communicator.sh 					\
 	test_mpi_direct_data_exchange_coll.sh
 
 noinst_PROGRAMS = $(test_PROGRAMS_)					\
 	test_interpolation_method_parallel.x				\
 	test_field_interpolation_parallel.x				\
-	test_field_interpolation_parallel2.x
+	test_field_interpolation_parallel2.x				\
+	test_field_interpolation_parallel3.x
 
 test_area_x_SOURCES = test_area.c
 
@@ -128,6 +130,8 @@ test_field_interpolation_x_SOURCES = test_field_interpolation.c
 test_field_interpolation_parallel_x_SOURCES = test_field_interpolation_parallel.c
 
 test_field_interpolation_parallel2_x_SOURCES = test_field_interpolation_parallel2.c
+
+test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel3.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) -I$(srcdir)/../contrib
 
