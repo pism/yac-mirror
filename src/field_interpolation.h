@@ -16,6 +16,14 @@
  * This contains a parallel example for the usage of field interpolation. The
  * example uses two source and two target processes.
  */
+
+/**
+ * \example test_field_interpolation_parallel2.c
+ * This contains a parallel example for the usage of field interpolation. The
+ * example uses two source and two target processes. In addition to
+ * \ref test_field_interpolation_parallel.c the data distribution is more
+ * complex and it makes use of masks.
+ */
  
 typedef struct field_interpolation * field_interpolation;
 
