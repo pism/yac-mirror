@@ -252,8 +252,6 @@ static void insertion_sort(unsigned element, unsigned * a, unsigned * curr_lengt
    }
 }
 
-//! \todo - routine needs some testing, because it is probably wrong
-//!       - support for target masks is missing
 static void
 pack_points_data_cell(double ** point_coords, int ** global_ids,
                       unsigned * num_points_to_send, struct global_search * search,
@@ -273,13 +271,26 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
    unsigned const * matching_local_cell_ids;
    unsigned num_matching_local_cell_ids;
 
+   *num_points_to_send = 0;
+
+   // for all subdomains
+   for (i = 0; i < num_subdomains; ++i)
+      *num_points_to_send += search_results->num_deps_per_element[i];
+
+   *global_ids = malloc(*num_points_to_send * sizeof(**global_ids));
+   *point_coords = malloc(*num_points_to_send * 2 * sizeof(**point_coords));
+
+   int * curr_global_id;
+   double * curr_point_coords;
+
+   curr_global_id = *global_ids;
+   curr_point_coords = *point_coords;
+
    // for all subdomains
    for (i = 0; i < num_subdomains; ++i) {
 
       matching_local_cell_ids = get_dependencies_of_element(*search_results, i);
       num_matching_local_cell_ids = search_results->num_deps_per_element[i];
-
-      *num_points_to_send = num_matching_local_cell_ids;
 
       int const * subdomain_global_ids;
 
@@ -289,18 +300,14 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
       point_grid = get_point_grid(points[i][points_idx]);
 
-      // this is most probably wrong...this only stores data from the last subdomain
-      *global_ids = malloc(num_matching_local_cell_ids * sizeof(**global_ids));
-      *point_coords = malloc(num_matching_local_cell_ids * sizeof(**point_coords));
-
       for (j = 0; j < num_matching_local_cell_ids; ++j) {
 
          unsigned local_id;
          local_id = matching_local_cell_ids[j];
 
-         (*global_ids)[j] = subdomain_global_ids[local_id];
-         (*point_coords)[2*j+0] = point_grid->cell_corners_x[get_corner_x_coord(*point_grid, local_id)];
-         (*point_coords)[2*j+1] = point_grid->cell_corners_y[get_corner_y_coord(*point_grid, local_id)];
+         *(curr_global_id++) = subdomain_global_ids[local_id];
+         *(curr_point_coords++) = point_grid->cell_corners_x[get_corner_x_coord(*point_grid, local_id)];
+         *(curr_point_coords++) = point_grid->cell_corners_y[get_corner_y_coord(*point_grid, local_id)];
       }
    }
 }
