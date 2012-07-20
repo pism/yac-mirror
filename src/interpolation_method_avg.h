@@ -3,6 +3,17 @@
 
 #include "interpolation_method.h"
 
+/** \file interpolation_method_avg.h
+ *  \brief simple average interpolation method
+ *
+ * point interpolation method that search for each target point the source cell into
+ * which it falls. It then uses the average of the values of the respective cells
+ * to interpolate the target points.
+ *
+ * Currently it is assumend that the first struct points of each subdomain is of type
+ * CORNER. This is used for the interpolation.
+ */
+
 enum interpolation_method_avg_mask_handing  {
 
    AVG_NO_INTERP, //!< target points for which one or more associated target
@@ -13,10 +24,21 @@ enum interpolation_method_avg_mask_handing  {
    AVG_IGNORE,    //!< ignores the mask (this is the default)
 };
 
+/**
+ * constructor for a interpolation method of type interpolation_method_avg
+ * @param[in] search global search object that is to be used for the interpolation
+ * @param[in] field  sourcefield that is to be used for the interpolation
+ */
 struct interpolation_method *
 new_interpolation_method_avg(struct global_search * search,
                              struct coupling_field * field);
 
+/**
+ * constructor for a interpolation method of type interpolation_method_avg
+ * @param[in] search        global search object that is to be used for the interpolation
+ * @param[in] field         sourcefield that is to be used for the interpolation
+ * @param[in] mask_handling specifies how to handle masked source points
+ */
 struct interpolation_method *
 new_interpolation_method_avg_mask(struct global_search * search,
                                   struct coupling_field * field,

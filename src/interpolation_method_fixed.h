@@ -4,9 +4,15 @@
 #include "interpolation_method.h"
 #include "communicator.h"
 
+/** \file interpolation_method_fixed.h
+ *  \brief interpolation method that assigns a fixed value
+ *
+ * Interpolates each target point by giving it a predefined fixed value that
+ * was provided to \ref new_interpolation_method_fixed.
+ */
+
 /**
- * creates a interpolation method that assignes a predefined value to all points that need
- * to be interpolated
+ * constructor for a interpolation method of type interpolation_method_fixed
  * @param[in] fixed_value value that is to be assigned to all points that need
  *                        to be interpolated
  * @param[in] search global search object
