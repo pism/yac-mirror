@@ -388,10 +388,6 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
       subdomain_global_ids = get_global_ids(search->local_domain, i, point_location);
 
-      struct grid * point_grid;
-
-      point_grid = get_point_grid(points[i][points_idx]);
-
       // pack the corners into the buffers
       for (j = 0; j < num_local_ids; ++j) {
 
@@ -401,15 +397,11 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
          (*global_ids)[*num_points_to_send] = subdomain_global_ids[local_ids[j]];
 
-         (*point_coords)[2 * (*num_points_to_send) + 0] =
-            point_grid->cell_corners_x[get_corner_x_coord(*point_grid,local_ids[j])];
-         (*point_coords)[2 * (*num_points_to_send) + 1] =
-            point_grid->cell_corners_y[get_corner_y_coord(*point_grid,local_ids[j])];
+         get_point_coordinates(points[i][points_idx], local_ids[j],
+                               (*point_coords)+2 * (*num_points_to_send));
 
          ++*num_points_to_send;
       }
-
-      free_grid(point_grid);
    }
 
    free(local_ids);
