@@ -272,9 +272,9 @@ struct temp_subdomain {
        location = get_location(located);
 
        if (subdomain->is_final)
-         get_coordinate_array_sizes(*(subdomain->data.final.grid), location, point_array_size);
+         get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
       else
-         get_coordinate_array_sizes(*(subdomain->data.pre.grid), location, point_array_size);
+         get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
 
        double * user_x_points;
        double * user_y_points;
@@ -318,9 +318,9 @@ struct temp_subdomain {
        location = get_location(located);
 
        if (subdomain->is_final)
-         get_coordinate_array_sizes(*(subdomain->data.final.grid), location, point_array_size);
+         get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
       else
-         get_coordinate_array_sizes(*(subdomain->data.pre.grid), location, point_array_size);
+         get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
 
        double * user_x_points;
        double * user_y_points;

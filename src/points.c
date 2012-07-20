@@ -39,41 +39,41 @@ struct grid * get_point_grid(struct points * points) {
             break;;
          }
          case (EDGE):
-
+            abort_message ( "ERROR: get_point_grid: cannot generate point grid for location EDGE.", __FILE__, __LINE__ );
          default:
-
-            abort_message ( "ERROR: init_points: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
-
+            abort_message ( "ERROR: get_point_grid: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
       };
    }
 
    return &(points->point_grid);
 }
 
-void get_coordinate_array_sizes (struct grid grid, enum location location, unsigned * sizes) {
+void get_coordinate_array_sizes (struct grid * grid, enum location location,
+                                 unsigned * sizes) {
 
    switch (location) {
 
       case (CELL):
       {
-         sizes[0] = get_size_cell_grid_x_coords(grid);
-         sizes[1] = get_size_cell_grid_y_coords(grid);
+         sizes[0] = get_size_cell_grid_x_coords(*grid);
+         sizes[1] = get_size_cell_grid_y_coords(*grid);
 
          break;
       }
       case (CORNER):
       {
-         sizes[0] = get_size_x_coords(grid);
-         sizes[1] = get_size_y_coords(grid);
+         sizes[0] = get_size_x_coords(*grid);
+         sizes[1] = get_size_y_coords(*grid);
 
          break;
       }
       case (EDGE):
+      {
+         sizes[0] = get_num_grid_edges(grid);
+         sizes[1] = sizes[0];
 
-      default:
-
-         abort_message ( "ERROR: get_coordinate_array_sizes: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
-
+         break;
+      }
    };
 }
 
@@ -113,4 +113,32 @@ enum location get_location(int const location) {
 
   // routine will never reach this point
   return CORNER;
+}
+
+void get_point_coordinates (struct points * points, unsigned local_point_id,
+                            double * coordinates) {
+
+   switch (points->location) {
+
+      case (CELL):
+      case (CORNER):
+      {
+         struct grid * grid = get_point_grid(points);
+
+         coordinates[0] = points->coordinates_x[get_corner_x_coord(*grid, local_point_id)];
+         coordinates[1] = points->coordinates_y[get_corner_y_coord(*grid, local_point_id)];
+
+         break;
+      }
+      case (EDGE):
+      {
+         coordinates[0] = points->coordinates_x[local_point_id];
+         coordinates[1] = points->coordinates_y[local_point_id];
+
+         break;
+      }
+      default:
+         abort_message ("ERROR: get_point_coordinates: location must be one of CORNER/EDGE/CELL.",
+                        __FILE__, __LINE__);
+   };
 }

@@ -58,7 +58,7 @@ void init_points(struct points * points, struct grid * base_grid, enum location 
 struct grid * get_point_grid(struct points * points);
 struct grid * get_base_grid(struct points * points);
 
-void get_coordinate_array_sizes (struct grid grid, enum location location, unsigned * sizes);
+void get_coordinate_array_sizes (struct grid * grid, enum location location, unsigned * sizes);
 
 /**
  * returns the number of points in the struct points
@@ -66,6 +66,9 @@ void get_coordinate_array_sizes (struct grid grid, enum location location, unsig
  * @return number of points
  */
 unsigned get_data_size(struct points points);
+
+void get_point_coordinates (struct points * points, unsigned local_point_id,
+                            double * coordinates);
 
 void free_points(struct points * points);
 
