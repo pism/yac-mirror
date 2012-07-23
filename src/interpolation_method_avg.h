@@ -26,22 +26,28 @@ enum interpolation_method_avg_mask_handing  {
 
 /**
  * constructor for a interpolation method of type interpolation_method_avg
- * @param[in] search global search object that is to be used for the interpolation
- * @param[in] field  sourcefield that is to be used for the interpolation
+ * @param[in] search     global search object that is to be used for the interpolation
+ * @param[in] field      sourcefield that is to be used for the interpolation
+ * @param[in] points_idx which points set of the domain is to be used for the
+ *                       interpolation
  */
 struct interpolation_method *
 new_interpolation_method_avg(struct global_search * search,
-                             struct coupling_field * field);
+                             struct coupling_field * field,
+                             unsigned points_idx);
 
 /**
  * constructor for a interpolation method of type interpolation_method_avg
  * @param[in] search        global search object that is to be used for the interpolation
  * @param[in] field         sourcefield that is to be used for the interpolation
  * @param[in] mask_handling specifies how to handle masked source points
+ * @param[in] points_idx    which points set of the domain is to be used for the
+ *                          interpolation
  */
 struct interpolation_method *
 new_interpolation_method_avg_mask(struct global_search * search,
                                   struct coupling_field * field,
+                                  unsigned points_idx,
                                   enum interpolation_method_avg_mask_handing mask_handling);
 
 #endif // INTERPOLATION_METHOD_AVG_H

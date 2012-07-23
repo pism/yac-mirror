@@ -227,11 +227,12 @@ void submain_2(struct communicator global_comm,
 
    struct coupling_field field;
    struct points * points_per_subdomain[2][3] =
-      {{points_corner+0, points_cells+0, points_edge+0},
-       {points_corner+1, points_cells+1, points_edge+1}};
+      {{points_cells+0, points_corner+0, points_edge+0},
+       {points_cells+1, points_corner+1, points_edge+1}};
    struct points ** points_set[2] = {points_per_subdomain[0], points_per_subdomain[1]};
    struct mask * masks_per_subdomain[2][3] =
-      {{mask_corner+0, mask_cell+0, mask_edge+0},{mask_corner+1, mask_cell+1, mask_edge+1}};
+      {{mask_cell+0, mask_corner+0, mask_edge+0},
+       {mask_cell+1, mask_corner+1, mask_edge+1}};
    struct mask ** mask_set[2] = {masks_per_subdomain[0], masks_per_subdomain[1]};
 
    init_coupling_field(&field, "field 2", 0, &domain, points_set, mask_set, 3);
@@ -243,7 +244,7 @@ void submain_2(struct communicator global_comm,
 
       method_fixed = new_interpolation_method_fixed(fixed_value, &search,
                                                     &domain_comm);
-      method_avg = new_interpolation_method_avg_mask(&search, &field,
+      method_avg = new_interpolation_method_avg_mask(&search, &field, 1,
                                                      AVG_PARTIAL);
 
       //---------------------------
@@ -256,7 +257,7 @@ void submain_2(struct communicator global_comm,
                                                                     NULL};
 
       interpolation = new_field_interpolation_src_tgt_mask(&field, &search, "field 1",
-                                                           interpolation_method_stack, 0,
+                                                           interpolation_method_stack, 1,
                                                            TGT_NO_INTERP);
 
       enddef_field_interpolation(interpolation);
@@ -268,8 +269,8 @@ void submain_2(struct communicator global_comm,
       double source_field_point_data[2][2][9] =
          {{{ 0, 1,-1, 5, 6, 7,-1,-2,-1},{-2,-1,14,-1,18,19,22,23,24}},
           {{-2,-1,-1,-2,-2,-2,20,21,-1},{ 2, 3, 4,-1, 8, 9,-1,13,-1}}};
-      double * source_field_subdomain_data[2][1] = {{source_field_point_data[my_rank][0]},
-                                                    {source_field_point_data[my_rank][1]}};
+      double * source_field_subdomain_data[2][3] = {{NULL,source_field_point_data[my_rank][0],NULL},
+                                                    {NULL,source_field_point_data[my_rank][1],NULL}};
       double ** source_data[2] = {source_field_subdomain_data[0],
                                   source_field_subdomain_data[1]};
 
@@ -320,7 +321,7 @@ void submain_2(struct communicator global_comm,
 
       method_fixed = new_interpolation_method_fixed(fixed_value, &search,
                                                     &domain_comm);
-      method_avg = new_interpolation_method_avg_mask(&search, &field,
+      method_avg = new_interpolation_method_avg_mask(&search, &field, 1,
                                                      AVG_IGNORE);
 
       //---------------------------
@@ -345,8 +346,8 @@ void submain_2(struct communicator global_comm,
       double source_field_point_data[2][2][9] =
          {{{ 0, 1,-1, 5, 6, 7,-1,11,-1},{12,-1,14,-1,18,19,22,23,24}},
           {{10,-1,-1,15,16,17,20,21,-1},{ 2, 3, 4,-1, 8, 9,-1,13,-1}}};
-      double * source_field_subdomain_data[2][1] = {{source_field_point_data[my_rank][0]},
-                                                    {source_field_point_data[my_rank][1]}};
+      double * source_field_subdomain_data[2][3] = {{NULL, source_field_point_data[my_rank][0], NULL},
+                                                    {NULL, source_field_point_data[my_rank][1], NULL}};
       double ** source_data[2] = {source_field_subdomain_data[0],
                                   source_field_subdomain_data[1]};
 
@@ -390,7 +391,7 @@ void submain_2(struct communicator global_comm,
 
       method_fixed = new_interpolation_method_fixed(fixed_value, &search,
                                                     &domain_comm);
-      method_avg = new_interpolation_method_avg_mask(&search, &field,
+      method_avg = new_interpolation_method_avg_mask(&search, &field, 1,
                                                      AVG_IGNORE);
 
       //---------------------------
@@ -403,7 +404,7 @@ void submain_2(struct communicator global_comm,
                                                                     NULL};
 
       interpolation = new_field_interpolation_src_tgt_mask(&field, &search, "field 1",
-                                                           interpolation_method_stack, 1,
+                                                           interpolation_method_stack, 0,
                                                            TGT_IGNORE_MASK);
 
       enddef_field_interpolation(interpolation);
@@ -415,8 +416,8 @@ void submain_2(struct communicator global_comm,
       double source_field_point_data[2][2][9] =
          {{{ 0, 1,-1, 5, 6, 7,-1,11,-1},{12,-1,14,-1,18,19,22,23,24}},
           {{10,-1,-1,15,16,17,20,21,-1},{ 2, 3, 4,-1, 8, 9,-1,13,-1}}};
-      double * source_field_subdomain_data[2][1] = {{source_field_point_data[my_rank][0]},
-                                                    {source_field_point_data[my_rank][1]}};
+      double * source_field_subdomain_data[2][3] = {{NULL, source_field_point_data[my_rank][0], NULL},
+                                                    {NULL, source_field_point_data[my_rank][1], NULL}};
       double ** source_data[2] = {source_field_subdomain_data[0],
                                   source_field_subdomain_data[1]};
 
@@ -459,7 +460,7 @@ void submain_2(struct communicator global_comm,
 
       method_fixed = new_interpolation_method_fixed(fixed_value, &search,
                                                     &domain_comm);
-      method_avg = new_interpolation_method_avg_mask(&search, &field,
+      method_avg = new_interpolation_method_avg_mask(&search, &field, 1,
                                                      AVG_PARTIAL);
 
       //---------------------------
@@ -472,7 +473,7 @@ void submain_2(struct communicator global_comm,
                                                                     NULL};
 
       interpolation = new_field_interpolation_src_tgt_mask(&field, &search, "field 1",
-                                                           interpolation_method_stack, 1,
+                                                           interpolation_method_stack, 0,
                                                            TGT_NO_INTERP);
 
       enddef_field_interpolation(interpolation);
@@ -484,8 +485,8 @@ void submain_2(struct communicator global_comm,
       double source_field_point_data[2][2][9] =
          {{{ 0, 1,-1, 5, 6, 7,-1,-2,-1},{-2,-1,14,-1,18,19,22,23,24}},
           {{-2,-1,-1,-2,-2,-2,20,21,-1},{ 2, 3, 4,-1, 8, 9,-1,13,-1}}};
-      double * source_field_subdomain_data[2][1] = {{source_field_point_data[my_rank][0]},
-                                                    {source_field_point_data[my_rank][1]}};
+      double * source_field_subdomain_data[2][3] = {{NULL, source_field_point_data[my_rank][0], NULL},
+                                                    {NULL, source_field_point_data[my_rank][1], NULL}};
       double ** source_data[2] = {source_field_subdomain_data[0],
                                   source_field_subdomain_data[1]};
 
@@ -703,7 +704,7 @@ void submain_1(struct communicator global_comm,
 
       method_fixed = new_interpolation_method_fixed(fixed_value, &search,
                                                     &domain_comm);
-      method_avg = new_interpolation_method_avg_mask(&search, &field,
+      method_avg = new_interpolation_method_avg_mask(&search, &field, 0,
                                                      AVG_PARTIAL);
 
       //---------------------------
@@ -776,7 +777,7 @@ void submain_1(struct communicator global_comm,
 
       method_fixed = new_interpolation_method_fixed(fixed_value, &search,
                                                     &domain_comm);
-      method_avg = new_interpolation_method_avg_mask(&search, &field,
+      method_avg = new_interpolation_method_avg_mask(&search, &field, 0,
                                                      AVG_IGNORE);
 
       //---------------------------
@@ -846,7 +847,7 @@ void submain_1(struct communicator global_comm,
 
       method_fixed = new_interpolation_method_fixed(fixed_value, &search,
                                                     &domain_comm);
-      method_avg = new_interpolation_method_avg_mask(&search, &field,
+      method_avg = new_interpolation_method_avg_mask(&search, &field, 0,
                                                      AVG_IGNORE);
 
       //---------------------------
@@ -916,7 +917,7 @@ void submain_1(struct communicator global_comm,
 
       method_fixed = new_interpolation_method_fixed(fixed_value, &search,
                                                     &domain_comm);
-      method_avg = new_interpolation_method_avg_mask(&search, &field,
+      method_avg = new_interpolation_method_avg_mask(&search, &field, 0,
                                                      AVG_PARTIAL);
 
       //---------------------------

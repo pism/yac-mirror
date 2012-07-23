@@ -52,7 +52,7 @@ struct field_interpolation {
  * @param[in]  is_target        is the local process the target for the interpolation
  * @param[in]  methods          interpolation methods that are to be used for the
  *                              interpolation
- * @param[in]  points_idx       which points set is to of the domain is to interpolated
+ * @param[in]  points_idx       which points set of the domain is to be interpolated
  * @return field interpolation object or NULL if ((!is_source) && (!is_target))
  *
  * \remarks - a process can be source and target

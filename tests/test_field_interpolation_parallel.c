@@ -211,7 +211,7 @@ void source_main(struct communicator global_comm,
 
    method_fixed = new_interpolation_method_fixed(fixed_value, &search,
                                                  &source_comm);
-   method_avg = new_interpolation_method_avg(&search, &field);
+   method_avg = new_interpolation_method_avg(&search, &field, 0);
 
    //---------------------------
    // set up field interpolation
