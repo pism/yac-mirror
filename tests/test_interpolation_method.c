@@ -890,8 +890,8 @@ int main (void) {
       struct interpolation_method_data_request * data_request[2][1] = {{data_request_+0},
                                                                        {data_request_+1}};
 
-      get_source_exchance_data_interpolation_method(method_stack[0], data_request[0], 1);
-      get_source_exchance_data_interpolation_method(method_stack[1], data_request[1], 1);
+      get_source_exchange_data_interpolation_method(method_stack[0], data_request[0], 1);
+      get_source_exchange_data_interpolation_method(method_stack[1], data_request[1], 1);
 
       struct interpolation_method_data_request ref_data_request[2] =
          {{0, NULL, NULL}, {4, (int[]){1,5,9,10}, (int[]){0,0,0,0}}};
@@ -1194,8 +1194,8 @@ int main (void) {
       struct interpolation_method_data_request * data_request[2] = {data_request_[0],
                                                                     data_request_[1]};
 
-      get_source_exchance_data_interpolation_method(method_stack[0], data_request + 0, 2);
-      get_source_exchance_data_interpolation_method(method_stack[1], data_request + 1, 2);
+      get_source_exchange_data_interpolation_method(method_stack[0], data_request + 0, 2);
+      get_source_exchange_data_interpolation_method(method_stack[1], data_request + 1, 2);
 
       struct interpolation_method_data_request ref_data_request[2][2] =
          {{{0, NULL, NULL}, {0, NULL, NULL}},

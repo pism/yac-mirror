@@ -259,7 +259,7 @@ void source_main(struct communicator global_comm,
    struct interpolation_method_data_request data_request_;
    struct interpolation_method_data_request * data_request = &data_request_;
 
-   get_source_exchance_data_interpolation_method(method_stack, &data_request, 1);
+   get_source_exchange_data_interpolation_method(method_stack, &data_request, 1);
 
    struct interpolation_method_data_request ref_data_request[2] =
       {{2, (int[]){2,23}, (int[]){1,1}}, {5, (int[]){8,14,20,21,22}, (int[]){0,0,0,0,0}}};

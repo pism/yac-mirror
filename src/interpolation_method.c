@@ -332,14 +332,14 @@ void enddef_interpolation_method(struct interpolation_method ** method) {
    method[0]->vtable->enddef(method);
 }
 
-void get_source_exchance_data_interpolation_method(
+void get_source_exchange_data_interpolation_method(
    struct interpolation_method ** method,
    struct interpolation_method_data_request ** data_request,
    unsigned num_points_per_subdomain) {
 
    struct interpolation_method_data_request ** method_data_request;
 
-   method[0]->vtable->get_source_exchance_data(method, &method_data_request);
+   method[0]->vtable->get_source_exchange_data(method, &method_data_request);
 
    unsigned i, j;
 

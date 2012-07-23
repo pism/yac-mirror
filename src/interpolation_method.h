@@ -39,7 +39,7 @@ struct interpolation_method_vtable {
 
    void (*enddef)(struct interpolation_method ** method);
 
-   void (*get_source_exchance_data)(struct interpolation_method ** method,
+   void (*get_source_exchange_data)(struct interpolation_method ** method,
                                     struct interpolation_method_data_request *** data_request);
 
    // recv_buffer points to data requested in recv_list
@@ -133,7 +133,7 @@ void enddef_interpolation_method(struct interpolation_method ** method);
  * \remarks it can only be called once for each method stack, otherwise the behaviour
  *          is undefined
  */
-void get_source_exchance_data_interpolation_method(
+void get_source_exchange_data_interpolation_method(
    struct interpolation_method ** method,
    struct interpolation_method_data_request ** data_request,
    unsigned num_points_per_subdomain);

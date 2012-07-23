@@ -459,7 +459,7 @@ send_halo_requests(struct field_interpolation_src * inter_src,
 
    // get the data_requests of the interpolation methods
    data_request = malloc(inter_src->num_points_per_subdomain * sizeof(*data_request));
-   get_source_exchance_data_interpolation_method(methods, &data_request,
+   get_source_exchange_data_interpolation_method(methods, &data_request,
                                                  inter_src->num_points_per_subdomain);
 
    // get the total number of requested points from all interpolation methods on the
