@@ -149,7 +149,7 @@ void init_config_xml(const char* xml_filename, const char* schema_filename) {
                     __LINE__);
 #ifdef VERBOSE_XML
    else
-      fprintf(stdout, "XML %s validates against schema.\n", filename);
+      fprintf(stdout, "XML %s validates against schema.\n", xml_filename);
 #endif
 
    // initialize types

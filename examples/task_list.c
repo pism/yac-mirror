@@ -83,7 +83,7 @@ int main () {
   component = unique_id_to_pointer(comp_ids[compA]);
   global_comp_ids[compA] = component->global_comp_id;
  
-  nbr_fields = get_number_of_transients_by_component_id(global_comp_ids[compA]);
+  nbr_fields = get_number_of_transients_in_component_by_component_id(global_comp_ids[compA]);
 #ifdef VERBOSE
   printf (". main: number of fields in component %i is %i\n", global_comp_ids[compA], nbr_fields);
 #endif
@@ -92,7 +92,7 @@ int main () {
   for ( i = 0; i < nbr_fields; i++ ) {
     cpl_field = malloc ( 1 * sizeof(*cpl_field) );
     field_ids[i] = pointer_to_unique_id(cpl_field);
-    cpl_field->global_field_id = get_transient_id_by_transient_standard_name ( global_comp_ids[compA], fieldName[i] );
+    cpl_field->global_field_id = get_transient_id_by_transient_standard_name ( fieldName[i] );
     cpl_field->global_comp_id  = global_comp_ids[compA];
   }
 
@@ -105,7 +105,7 @@ int main () {
 
   int i0 = nbr_fields;
 
-  nbr_fields += get_number_of_transients_by_component_id(global_comp_ids[compB]);
+  nbr_fields += get_number_of_transients_in_component_by_component_id(global_comp_ids[compB]);
 #ifdef VERBOSE
   printf (". main: number of fields in component %i is %i\n", global_comp_ids[compB], nbr_fields-i0);
 #endif
@@ -114,7 +114,7 @@ int main () {
   for ( i = i0; i < nbr_fields; i++ ) {
     cpl_field = malloc ( 1 * sizeof(*cpl_field) );
     field_ids[i] = pointer_to_unique_id(cpl_field);
-    cpl_field->global_field_id = get_transient_id_by_transient_standard_name ( global_comp_ids[compB], fieldName[i-i0] );
+    cpl_field->global_field_id = get_transient_id_by_transient_standard_name ( fieldName[i-i0] );
     cpl_field->global_comp_id  = global_comp_ids[compB];
   }
 

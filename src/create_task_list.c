@@ -272,7 +272,7 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
       printf ("... get_transient_configuration: fill %i\n", i);
 #endif
       (*transient_couple)[i].role              = NONE;
-      (*transient_couple)[i].global_field_id   = get_target_transient_id     (couple,i);
+      (*transient_couple)[i].global_field_id   = get_transient_couple_transient_id(couple,i);
       (*transient_couple)[i].source_comp_id    = get_source_component_id     (couple,i);
       (*transient_couple)[i].source_domain_id  = get_source_grid_id          (couple,i);
       (*transient_couple)[i].target_comp_id    = get_target_component_id     (couple,i);
@@ -284,9 +284,7 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
       }
 #ifdef VERBOSE
       printf ("... get_transient_configuration: source_comp_id %i \n", (*transient_couple)[i].source_comp_id); 
-      printf ("... get_transient_configuration: target_comp_id %i \n", (*transient_couple)[i].target_comp_id); 
-      printf ("... get_transient_configuration: source_field_id %i \n", get_source_transient_id (couple,i));
-      printf ("... get_transient_configuration: target_field_id %i \n", get_target_transient_id (couple,i)); 
+      printf ("... get_transient_configuration: target_comp_id %i \n", (*transient_couple)[i].target_comp_id);
 #endif
     }
   }
