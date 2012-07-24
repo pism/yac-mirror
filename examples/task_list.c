@@ -62,7 +62,7 @@ int main () {
       yac_cdef_comp_dummy ( "ICON-ocean", &comp_ids[i] );
 #ifdef VERBOSE
       printf ( ". main: defined one component with local comp ID %i and global comp ID %i \n",
-               comp_ids[i] );
+               comp_ids[i], global_comp_ids[i] );
 #endif
       nbr_active_comps++;
     }
@@ -70,7 +70,7 @@ int main () {
       yac_cdef_comp_dummy ( "ICON-atmosphere", &comp_ids[i] );
 #ifdef VERBOSE
       printf ( ". main: defined one component with local comp ID %i and global comp ID %i \n",
-               comp_ids[i] );
+               comp_ids[i], global_comp_ids[i] );
 #endif
       nbr_active_comps++;
     }
