@@ -251,7 +251,7 @@ void index_search ( int source_comp_id, int source_grid_id, int location ) {
   if ( l_debug == 1 && debug_level > 0 ) {
     if ( global_rank == root ) {
       for ( i = 0; i < global_size; i++ ) {
-        printf ( "%i : all_extents, %i %i %i \n",
+        printf ( "%i : all_extents, %i %i %i \n", i,
         all_extents[i*global_size+0],
         all_extents[i*global_size+1],
         all_extents[i*global_size+2]);
