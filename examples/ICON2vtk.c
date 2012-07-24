@@ -450,10 +450,10 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
       read_icon_dimensions ( iconFile, userInput.fieldName[fieldNumber], &fieldInfo[fieldNumber] );
 
       if ( fieldInfo[fieldNumber].nbrHorPoints != (int) get_num_grid_cells(grid) ) {
-	printf ("Dimensions do not match!\n");
-	printf ("We got %i horizontal points to process \n",fieldInfo[fieldNumber].nbrHorPoints);
-	printf ("but the provided grid consists of %i cell.\n", (int) get_num_grid_cells(grid));
-	exit(EXIT_FAILURE);
+        printf ("Dimensions do not match!\n");
+        printf ("We got %i horizontal points to process \n",fieldInfo[fieldNumber].nbrHorPoints);
+        printf ("but the provided grid consists of %i cell.\n", (int) get_num_grid_cells(grid));
+        exit(EXIT_FAILURE);
       }
     }
 
@@ -463,13 +463,15 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
 
     get_memory ( &field_data, fieldMeta );
 
-    for ( timeStep = timeStart; timeStep < fieldInfo[0].nbrTimeSteps; timeStep +=userInput.timestepIncrement ) {
+    for ( timeStep = timeStart; timeStep < fieldInfo[0].nbrTimeSteps;
+           timeStep +=userInput.timestepIncrement ) {
 
       ++processedSteps;
 
       sprintf(outputFile, outputFile_template, processedSteps);
 
-      if ( verbose ) printf ("Write relative time step %i to file %s \n", timeStep, outputFile );
+      if ( verbose ) printf ("Write relative time step %i to file %s \n", timeStep,
+                             outputFile );
 
       open_vtk_output_file( outputFile, &vtkFile );
       init_vtk_output_file( grid, vtkFile );
@@ -483,19 +485,21 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
 
         /* ... and convert fields to vtk format */
 
-	switch( fieldInfo[fieldNumber].varType ) {
-	case FLOAT:
-	  vtk_write_scalars_float ( vtkFile, (float*) field_data, fieldInfo[fieldNumber].nbrHorPoints,
-                                    userInput.fieldName[fieldNumber]);
-	  break;
-	case DOUBLE:
-	  vtk_write_scalars_double( vtkFile, (double*) field_data, fieldInfo[fieldNumber].nbrHorPoints,
-                                    userInput.fieldName[fieldNumber]);
-	  break;
-	default:
-	  fprintf(stdout, "Datatype not supported \n");
-	  exit(EXIT_FAILURE);
-	}
+        switch( fieldInfo[fieldNumber].varType ) {
+          case FLOAT:
+            vtk_write_scalars_float ( vtkFile, (float*) field_data,
+                                      fieldInfo[fieldNumber].nbrHorPoints,
+                                      userInput.fieldName[fieldNumber]);
+            break;
+          case DOUBLE:
+            vtk_write_scalars_double( vtkFile, (double*) field_data,
+                                      fieldInfo[fieldNumber].nbrHorPoints,
+                                      userInput.fieldName[fieldNumber]);
+            break;
+          default:
+            fprintf(stdout, "Datatype not supported \n");
+            exit(EXIT_FAILURE);
+        }
       }
 
       if ( verbose) printf ("Closing %s \n", outputFile );
