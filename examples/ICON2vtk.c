@@ -516,6 +516,8 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
 
     free_memory ( field_data );
   }
+
+  free(inputFile_template);
   free(outputFile);
   free(outputFile_template);
 }
