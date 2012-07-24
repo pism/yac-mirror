@@ -103,5 +103,8 @@ int main()
   }
 #endif
 
+  free(send_buffer);
+  free(recv_buffer);
+
   return TEST_EXIT_CODE;
 }
