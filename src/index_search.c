@@ -226,7 +226,7 @@ void index_search ( int source_comp_id, int source_grid_id, int location ) {
       grid_extent[1] = grid_global_index[size-1];
       grid_extent[2] = comp->global_comp_id;
       if ( l_debug == 1 ) {
-        printf ("extents %i, %i, %i \n", grid_extent[1], grid_extent[2], grid_extent[3] );
+        printf ("extents %i, %i, %i \n", grid_extent[0], grid_extent[1], grid_extent[2] );
       }
     }
   }
@@ -459,7 +459,7 @@ void index_search ( int source_comp_id, int source_grid_id, int location ) {
       idx_range[1] = size;
 
       if ( l_debug == 1 )
-        printf ("Index range : %i %i\n", idx_range[1], idx_range[2] );
+        printf ("Index range : %i %i\n", idx_range[0], idx_range[1] );
 
       source_list_len = incr;
 
