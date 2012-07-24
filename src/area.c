@@ -44,7 +44,7 @@ double triangle_area ( struct polygon polygon ) {
 
   /* taken from the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
- 
+
   int m;
   int M;
 
@@ -88,7 +88,7 @@ double triangle_area ( struct polygon polygon ) {
 
   /* Test for a degenerated triangle associated with collinear vertices. */
 
-  if ( s01 == 0.0 && 
+  if ( s01 == 0.0 &&
        s12 == 0.0 &&
        s20 == 0.0 ) {
 
@@ -146,7 +146,7 @@ double polygon_area ( struct polygon polygon ) {
 
   /* generalised version based on the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
- 
+
   int M; // number of vertices
   int m; // loop index over number of vertices M
   int i; // loop index over the three dimensions
@@ -190,53 +190,54 @@ double polygon_area ( struct polygon polygon ) {
 
   /* Test for a degenerated polygon associated with collinear vertices. */
 
-  if ( area == 0.0 ) return area;
+  if ( area != 0.0 ) {
 
-  for ( m = 0; m < M; m++ ) {
-    s[m] = sqrt(s[m]);
-  }
-
-  for ( m = 0; m < M; m++ ) {
-    for ( i = 0; i < 3; i++ ) {
-      u[m].x[i] = u[m].x[i]/s[m];
+    for ( m = 0; m < M; m++ ) {
+      s[m] = sqrt(s[m]);
     }
+
+    for ( m = 0; m < M; m++ ) {
+      for ( i = 0; i < 3; i++ ) {
+        u[m].x[i] = u[m].x[i]/s[m];
+      }
+    }
+
+    /*  Compute interior angles Ai as the dihedral angles between planes
+        by using the definition of the scalar product
+
+                    ab = |a| |b| cos (phi)
+
+        As a and b are already normalised this reduces to
+
+                    ab = cos (phi)
+
+        There is no explanation so far for the - in the loop below.
+        But otherwise we don't get the correct results for triangles
+        and polygons. Must have something to do with the theorem.
+
+     */
+
+    for ( m = 0; m < M; m++ ) {
+      ca[m] = - scalar_product ( u[m], u[(m+1)%M] );
+      if ( ca[m] < -1.0 ) ca[m] = -1.0;
+      if ( ca[m] >  1.0 ) ca[m] =  1.0;
+      a[m] = acos(ca[m]);
+    }
+
+    /*  Compute areas = a1 + a2 + a3 - (M-2) * pi.
+
+        here for a unit sphere: */
+
+    area = - (double) (M-2) * Pi;
+
+    for ( m = 0; m < M; m++ ) {
+      area += a[m];
+    }
+
+    area *= EarthRadius * EarthRadius;
+
+    if ( area < 0.0 ) area = 0.0;
   }
-
-  /*  Compute interior angles Ai as the dihedral angles between planes
-      by using the definition of the scalar product
-
-                  ab = |a| |b| cos (phi)
-
-      As a and b are already normalised this reduces to 
-
-                  ab = cos (phi)
-
-      There is no explanation so far for the - in the loop below.
-      But otherwise we don't get the correct results for triangles
-      and polygons. Must have something to do with the theorem.
-
-   */
-  
-  for ( m = 0; m < M; m++ ) {
-    ca[m] = - scalar_product ( u[m], u[(m+1)%M] );
-    if ( ca[m] < -1.0 ) ca[m] = -1.0;
-    if ( ca[m] >  1.0 ) ca[m] =  1.0;
-    a[m] = acos(ca[m]);
-  }
-
-  /*  Compute areas = a1 + a2 + a3 - (M-2) * pi.
-
-      here for a unit sphere: */
-
-  area = - (double) (M-2) * Pi;
-
-  for ( m = 0; m < M; m++ ) {
-    area += a[m];
-  }
-
-  area *= EarthRadius * EarthRadius;
-
-  if ( area < 0.0 ) area = 0.0;
 
   free(p);
   free(u);
@@ -252,7 +253,7 @@ double polygon_area ( struct polygon polygon ) {
 double girards_area ( struct polygon polygon  ) {
 
   /* Bevis and Cambareri, 1987 */
- 
+
   int M;
   int m;
 
