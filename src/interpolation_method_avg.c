@@ -289,7 +289,8 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
  * @param[out] other_subdomain_points     global ids of source points, required for the
  *                                        interpolation, that are located on a local
  *                                        subdomain which is not the one the respective
- *                                        target point is assigned to
+ *                                        target point is assigned to (the global ids
+ *                                        are sorted)
  * @param[out] num_other_subdomain_points number of points in other_subdomain_points
  * @param[in]  data                       basic search data (see \ref search_data_avg)
  */
@@ -392,6 +393,8 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
       for (i = 0; i < num_subdomains; ++i) {
 
          // search in the current subdomains for the points in the open list
+         // (it is ensured that other_subdomain_points (computed by
+         //  check_for_remote_points) is sorted)
          match_global_ids(domain, i, CORNER, other_subdomain_points,
                           num_open_other_subdomain_points, NULL, matching_ids_idx,
                           &num_matching_ids, temp_local_ids, 0);
@@ -410,6 +413,8 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
             break;
 
          // put all not yet found points to the beginning of the lists
+         // (the algorithm ensures that the not yet found global ids
+         // stay in a sorted order)
          for (j = 0, k = 0; j < num_open_other_subdomain_points; ++j) {
 
             // if the current point was not yet found
