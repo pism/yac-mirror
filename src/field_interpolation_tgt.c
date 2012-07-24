@@ -1,5 +1,8 @@
 #include <stdlib.h>
 #include <string.h>
+#ifdef DEBUG
+#include <stdio.h>
+#endif
 
 #include "field_interpolation.h"
 #include "field_interpolation_tgt.h"
@@ -55,6 +58,11 @@ struct field_interpolation_tgt {
    unsigned num_recv_messages;       //!< number of message to receive in a get operation
    unsigned * recv_ranks;            //!< source process ranks for the messages in recv_list
    unsigned max_recv_buffer_size;
+
+#ifdef DEBUG
+   struct domain * domain;
+   enum location point_location;
+#endif
 };
 
 struct temp_search_data {
@@ -511,6 +519,94 @@ send_interpolation_data(struct field_interpolation_tgt * inter_tgt, unsigned ran
               inter_tgt->comm);
 }
 
+#ifdef DEBUG
+void print_non_overlapping_cells(struct field_interpolation_tgt * inter_tgt,
+                                 struct global_search * search,
+                                 struct domain * domain) {
+
+   unsigned i, j, k;
+
+   unsigned comm_rank, comm_size;
+
+   comm_rank = get_comm_rank(*get_communicator(*search));
+   comm_size = get_comm_size(*get_communicator(*search));
+
+   int **cell_has_overlap;
+   unsigned num_subdomains;
+
+   num_subdomains = get_num_subdomains(domain);
+   cell_has_overlap = malloc(num_subdomains * sizeof(*cell_has_overlap));
+
+   unsigned num_missing_cells = 0;
+
+   for (i = 0; i < num_subdomains; ++i) {
+      cell_has_overlap[i] = calloc(get_subdomain_data_size(domain, i, CELL),
+                                   sizeof(**cell_has_overlap));
+      num_missing_cells += get_subdomain_data_size(domain, i, CELL);
+   }
+
+   for (i = 0; i < comm_size; ++i) {
+
+      if (i == comm_rank) continue;
+
+      struct const_dep_list * overlapping_cells;
+
+      overlapping_cells = get_matching_local_cell_ids(*search, i);
+
+      if (get_total_num_dependencies(*(struct dep_list*)overlapping_cells) == 0)
+         continue;
+
+      for (j = 0; j < num_subdomains; ++j) {
+
+         unsigned num_overlapping_cell;
+         unsigned const * curr_overlapping_cells;
+
+         num_overlapping_cell = overlapping_cells->num_deps_per_element[j];
+         curr_overlapping_cells = get_dependencies_of_element(*overlapping_cells, j);
+
+         for (k = 0; k < num_overlapping_cell; ++k)
+            if (cell_has_overlap[j][curr_overlapping_cells[k]] == 0) {
+               cell_has_overlap[j][curr_overlapping_cells[k]] = 1;
+               num_missing_cells--;
+            }
+      }
+   }
+   
+   if (num_missing_cells > 0) {
+
+      int local_domain_hash, remote_domain_hash;
+
+      local_domain_hash = hash(get_local_domain_name(*search));
+      remote_domain_hash = hash(get_remote_domain_name(*search));
+
+      fprintf(stderr, "The following %d target cells of target domain \"%s\"(%d) have no"
+                      " overlap with the source domain \"%s\"(%d).\n", num_missing_cells,
+              get_local_domain_name(*search), local_domain_hash,
+              get_remote_domain_name(*search), remote_domain_hash);
+      fprintf(stderr, "rank|tgt domain|src domain|subdomain id|local cell id|"
+                      "global cell id\n");
+
+      for (i = 0; i < num_subdomains; ++i) {
+
+         int const * global_cell_ids;
+         global_cell_ids = get_global_ids(domain, i, CELL);
+
+         for (j = 0; j < get_subdomain_data_size(domain, i, CELL); ++j) {
+
+            if (!cell_has_overlap[i][j])
+               fprintf(stderr, "%4d %10d %10d %12d %13d %14d\n", comm_rank,
+                       local_domain_hash, remote_domain_hash, i, j,
+                       global_cell_ids[j]);
+         }
+      }
+   }
+
+   for (i = 0; i < num_subdomains; ++i)
+      free(cell_has_overlap[i]);
+   free(cell_has_overlap);
+}
+#endif
+
 struct field_interpolation *
 new_field_interpolation_tgt_mask(struct coupling_field * field,
                                  struct global_search * search,
@@ -525,6 +621,10 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
    inter_tgt->vtable = &field_interpolation_tgt_vtable;
    inter_tgt->num_subdomains = get_num_subdomains(search->local_domain);
    inter_tgt->comm = get_communicator(*search);
+#ifdef DEBUG
+   inter_tgt->domain = search->local_domain;
+   inter_tgt->point_location = field->points[0][points_idx]->location;
+#endif
    generate_field_interpolation_tag(inter_tgt, search, field, other_field_name);
 
    unsigned i, comm_size;
@@ -557,6 +657,10 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
 
    free(has_overlap);
 
+#ifdef DEBUG
+   print_non_overlapping_cells(inter_tgt, search, field->domain);
+#endif
+
    return (struct field_interpolation*)inter_tgt;
 }
 
@@ -569,6 +673,89 @@ new_field_interpolation_tgt(struct coupling_field * field,
    return new_field_interpolation_tgt_mask(field, search, other_field_name,
                                            points_idx, TGT_IGNORE_MASK);
 }
+
+#ifdef DEBUG
+void print_non_interpolated_points(struct field_interpolation_tgt * inter_tgt) {
+
+   unsigned i, j, k;
+
+   int **point_is_interpolated;
+   unsigned num_subdomains;
+   struct domain * domain;
+   enum location location;
+
+   domain = inter_tgt->domain;
+   location = inter_tgt->point_location;
+   num_subdomains = get_num_subdomains(domain);
+   point_is_interpolated = malloc(num_subdomains * sizeof(*point_is_interpolated));
+
+   unsigned num_missing_points = 0;
+
+   for (i = 0; i < num_subdomains; ++i) {
+      point_is_interpolated[i] = calloc(get_subdomain_data_size(domain, i, location),
+                                        sizeof(**point_is_interpolated));
+      num_missing_points += get_subdomain_data_size(domain, i, location);
+   }
+
+   for (i = 0; i < inter_tgt->num_recv_messages; ++i) {
+
+      struct dep_list * curr_recv_list_to;
+
+      curr_recv_list_to = inter_tgt->recv_list_to + i;
+
+      if (get_total_num_dependencies(*curr_recv_list_to) == 0)
+         continue;
+
+      for (j = 0; j < num_subdomains; ++j) {
+
+         unsigned num_interpolated_points;
+         unsigned const * curr_interpolated_points;
+
+         num_interpolated_points = curr_recv_list_to->num_deps_per_element[j];
+         curr_interpolated_points = get_dependencies_of_element(*(struct const_dep_list*)curr_recv_list_to, j);
+
+         for (k = 0; k < num_interpolated_points; ++k)
+            if (point_is_interpolated[j][curr_interpolated_points[k]] == 0) {
+               point_is_interpolated[j][curr_interpolated_points[k]] = 1;
+               num_missing_points--;
+            }
+      }
+   }
+
+   unsigned comm_rank;
+
+   comm_rank = get_comm_rank(*(inter_tgt->comm));
+
+   if (num_missing_points > 0) {
+
+      int local_domain_hash;
+
+      local_domain_hash = hash(domain->name);
+
+      fprintf(stderr, "The following %d target points of target domain \"%s\"(%d)"
+                      " cannot be interpolated.\n", num_missing_points,
+              domain->name, local_domain_hash);
+      fprintf(stderr, "rank|tgt domain|subdomain id|local point id|global point id\n");
+
+      for (i = 0; i < num_subdomains; ++i) {
+
+         int const * global_cell_ids;
+         global_cell_ids = get_global_ids(domain, i, location);
+
+         for (j = 0; j < get_subdomain_data_size(domain, i, location); ++j) {
+
+            if (!point_is_interpolated[i][j])
+               fprintf(stderr, "%4d %10d %12d %14d %15d\n", comm_rank,
+                       local_domain_hash, i, j, global_cell_ids[j]);
+         }
+      }
+   }
+
+   for (i = 0; i < num_subdomains; ++i)
+      free(point_is_interpolated[i]);
+   free(point_is_interpolated);
+}
+#endif
 
 static void
 field_interpolation_tgt_enddef(struct field_interpolation * interpolation) {
@@ -588,6 +775,10 @@ field_interpolation_tgt_enddef(struct field_interpolation * interpolation) {
    inter_tgt->recv_list_to = realloc(inter_tgt->recv_list_to,
                                     inter_tgt->num_recv_messages *
                                     sizeof(*(inter_tgt->recv_list_to)));
+
+#ifdef DEBUG
+   print_non_interpolated_points(inter_tgt);
+#endif
 }
 
 static void
