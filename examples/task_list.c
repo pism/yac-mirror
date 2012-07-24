@@ -125,6 +125,9 @@ int main () {
 #endif
   yac_csearch ( 2, comp_ids, nbr_fields, field_ids, &ierror );
 
+  free(global_comp_ids);
+  free(comp_ids);
+
   return TEST_EXIT_CODE;
 }
 
