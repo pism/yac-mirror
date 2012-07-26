@@ -24,7 +24,6 @@ test_PROGRAMS_ =							\
 	test_global_search.x						\
 	test_grid.x							\
 	test_init_final.x						\
-	test_interpolation.x						\
 	test_interpolation_method.x					\
 	test_interpolation_plan.x					\
 	test_mask.x							\
@@ -63,8 +62,6 @@ test_partial_weights_x_SOURCES = test_partial_weights.c
 test_bsend_x_SOURCES = test_bsend.c
 
 test_bisection_x_SOURCES = test_bisection.c
-
-test_interpolation_x_SOURCES = test_interpolation.c
 
 test_point_in_cell_x_SOURCES = test_point_in_cell.c
 

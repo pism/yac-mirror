@@ -14,8 +14,7 @@
 !>  - yac_fdef_points
 !>  - yac_fdef_point_connectivity
 !>  - yac_fdef_index_location
-!>  - yac_fdef_cell_mask
-!>  - yac_fdef_point_mask
+!>  - yac_fdef_mask
 !>
 !>  - yac_fput
 !>  - yac_fget
@@ -534,31 +533,35 @@ module finterface_description
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran interface for the definition of cell or element masks
+  !!   Fortran interface for the definition of masks
   !!
   !----------------------------------------------------------------------
 
   interface
 
-     subroutine yac_fdef_cell_imask ( nbr_cells,    &
-                                      cell_imask,   &
-                                      mask_id )
+     subroutine yac_fdef_imask ( mask_size,  &
+                                 imask,      &
+                                 points_id,  &
+                                 mask_id )
 
-       integer, intent(in)  :: nbr_cells
-       integer, intent(in)  :: cell_imask(nbr_cells)
+       integer, intent(in)  :: mask_size
+       integer, intent(in)  :: imask(mask_size)
+       integer, intent(in)  :: points_id
        integer, intent(out) :: mask_id
 
-     end subroutine yac_fdef_cell_imask
+     end subroutine yac_fdef_imask
 
-     subroutine yac_fdef_cell_lmask ( nbr_cells,    &
-                                      cell_lmask,   &
-                                      mask_id )
+     subroutine yac_fdef_lmask ( mask_size,  &
+                                 lmask,      &
+                                 points_id,  &
+                                 mask_id )
 
-       integer, intent(in)  :: nbr_cells             !< [IN]  number of cells
-       logical, intent(in)  :: cell_lmask(nbr_cells) !< [IN]  mask array
-       integer, intent(out) :: mask_id               !< [OUT] mask identifier
+       integer, intent(in)  :: mask_size        !< [IN]  size of the mask array
+       logical, intent(in)  :: lmask(mask_size) !< [IN]  mask array
+       integer, intent(in)  :: points_id        !< [IN]  associated points id
+       integer, intent(out) :: mask_id          !< [OUT] mask identifier
 
-     end subroutine yac_fdef_cell_lmask
+     end subroutine yac_fdef_lmask
 
   end interface
 
@@ -566,79 +569,23 @@ module finterface_description
 
   !----------------------------------------------------------------------
   !>
-  !!   Fortran2C interfaces for the definition of masks for cells
+  !!   Fortran2C interfaces for the definition of masks
   !!
   !----------------------------------------------------------------------
 
   interface
 
-     subroutine yac_cdef_cell_mask ( nbr_cells,    &
-                                     mask,         &
-                                     mask_id ) bind(c)
+     subroutine yac_cdef_mask ( mask,         &
+                                points_id,    &
+                                mask_id ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
-       integer ( kind=c_int ), value :: nbr_cells
-       integer ( kind=c_int )        :: mask(nbr_cells)
+       integer ( kind=c_int )        :: mask(*)
+       integer ( kind=c_int ), value :: points_id
        integer ( kind=c_int )        :: mask_id
 
-     end subroutine yac_cdef_cell_mask
-
-  end interface
-
-#endif
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran interface for the definition of point masks
-  !!
-  !----------------------------------------------------------------------
-
-  interface
-
-     subroutine yac_fdef_point_imask ( nbr_cells,    &
-                                       point_imask,  &
-                                       mask_id )
-
-       integer, intent(in)  :: nbr_cells
-       integer, intent(in)  :: point_imask(nbr_cells)
-       integer, intent(out) :: mask_id
-
-     end subroutine yac_fdef_point_imask
-
-     subroutine yac_fdef_point_lmask ( nbr_cells,   &
-                                       point_lmask, &
-                                       mask_id )
-
-       integer, intent(in)  :: nbr_cells              !< [IN]  number of cells
-       logical, intent(in)  :: point_lmask(nbr_cells) !< [IN]  mask array
-       integer, intent(out) :: mask_id                !< [OUT] mask identifier
-
-     end subroutine yac_fdef_point_lmask
-
-  end interface
-
-#ifndef __WITHOUT_ISO_C_BINDING
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interfaces for the definition of masks for cells
-  !!
-  !----------------------------------------------------------------------
-
-  interface
-
-     subroutine yac_cdef_point_mask ( nbr_points,   &
-                                      mask,         &
-                                      mask_id ) bind(c)
-
-       use, intrinsic :: iso_c_binding
-
-       integer ( kind=c_int ), value :: nbr_points
-       integer ( kind=c_int )        :: mask(nbr_points)
-       integer ( kind=c_int )        :: mask_id
-
-     end subroutine yac_cdef_point_mask
+     end subroutine yac_cdef_mask
 
   end interface
 

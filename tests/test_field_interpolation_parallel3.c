@@ -220,9 +220,9 @@ void submain_2(struct communicator global_comm,
                                            {0,0,0,0,0,0,0,0,0,0,0,0}}};
 
    for (i = 0; i < 2; ++i) {
-      init_mask(mask_corner+i, 0, CORNER, mask_corner_values[my_rank][i]);
-      init_mask(mask_cell+i, 0, CELL, mask_cell_values[my_rank][i]);
-      init_mask(mask_edge+i, 0, EDGE, mask_edge_values[my_rank][i]);
+      init_mask(mask_corner+i, mask_corner_values[my_rank][i], points_corner+i);
+      init_mask(mask_cell+i, mask_cell_values[my_rank][i], points_cells+i);
+      init_mask(mask_edge+i, mask_edge_values[my_rank][i], points_edge+i);
    }
 
    struct coupling_field field;
@@ -682,8 +682,8 @@ void submain_1(struct communicator global_comm,
 
 
    for (i = 0; i < 2; ++i) {
-      init_mask(mask_corner+i, 0, CORNER, mask_corner_values[my_rank][i]);
-      init_mask(mask_edge+i, 0, EDGE, mask_edge_values[my_rank][i]);
+      init_mask(mask_corner+i, mask_corner_values[my_rank][i], points_corner+i);
+      init_mask(mask_edge+i, mask_edge_values[my_rank][i], points_edge+i);
    }
 
    struct coupling_field field;

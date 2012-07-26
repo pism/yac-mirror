@@ -187,7 +187,7 @@ void submain_2(struct communicator global_comm,
                                      {0,0,0, 0,0,0, 1,0,0}}};
 
    for (i = 0; i < 2; ++i)
-      init_mask(mask+i, 0, CORNER, mask_values[my_rank][i]);
+      init_mask(mask+i, mask_values[my_rank][i], points+i);
 
    struct coupling_field field;
    struct points * points_per_subdomain[2][1] = {{points+0},{points+1}};
@@ -632,7 +632,7 @@ void submain_1(struct communicator global_comm,
                                       {0,0,1,1,1, 0,0,1,1,1}}};
 
    for (i = 0; i < 2; ++i)
-      init_mask(mask+i, 0, CORNER, mask_values[my_rank][i]);
+      init_mask(mask+i, mask_values[my_rank][i], points+i);
 
    struct coupling_field field;
    struct points * points_per_subdomain[2][1] = {{points+0},{points+1}};

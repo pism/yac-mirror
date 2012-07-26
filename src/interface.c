@@ -462,36 +462,22 @@ struct temp_subdomain {
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_cell_mask ( int const nbr_cells,
-                               int const * mask_data,
-                               int * mask_id ) {
+     void yac_cdef_mask ( int const * mask_data,
+                          int points_id,
+                          int * mask_id ) {
        
        struct mask * mask;
+       struct points * points;
+
+       points = (struct points*)unique_id_to_pointer(points_id);
 
        mask = malloc(1 * sizeof (*mask) );
-       init_mask (mask, SOURCE, CELL, (unsigned const *)mask_data);
+       init_mask (mask, (unsigned const *)mask_data, points);
 
        *mask_id = pointer_to_unique_id(mask);
 
        return;
      }
-
-
-/* -------------------------------------------------------------------------------- */
-
-     void yac_cdef_point_mask ( int const nbr_points,
-                                int const * mask_data,
-                                int * mask_id ) {
-       struct mask * mask;
-
-       mask = malloc(1 * sizeof (*mask) );
-       init_mask (mask, SOURCE, CORNER, (unsigned const *)mask_data);
-
-       *mask_id = pointer_to_unique_id(mask);
-
-       return;
-     }
-
 
 /* -------------------------------------------------------------------------------- */
 

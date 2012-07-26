@@ -213,36 +213,19 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 
 /* -------------------------------------------------------------------------------- */
 
-/** Definition of the cell mask
+/** Definition of the mask
 
-     \param nbr_cells    - number of cells
-     \param cell_mask    - mask: 0 for unvalid, 1 for valid cells
+     \param mask         - mask: 0 for unvalid, 1 for valid cells
+     \param points_id    - id of points/cells, which the mask is associated to
      \param mask_id      - returned handle to mask struct
 */
 
-     void yac_cdef_cell_mask ( int const nbr_cells,
-                               int const * cell_mask,
-                               int * mask_id );
+     void yac_cdef_mask ( int const * mask,
+                          int points_id,
+                          int * mask_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-    FCALLSCSUB4 ( yac_cdef_cell_mask, YAC_CDEF_CELL_MASK, yac_cdef_cell_mask, INT, INTV, PINT )
-#endif
-
-/* -------------------------------------------------------------------------------- */
-
-/** Definition of the point mask
-
-     \param nbr_points     - number of points
-     \param point_mask     - mask: 0 for unvalid, 1 for valid cells
-     \param mask_id        - returned handle to mask struct
-*/
-
-     void yac_cdef_point_mask ( int const nbr_points,
-                                int const * point_mask,
-                                int * mask_id );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB4 ( yac_cdef_point_mask, YAC_CDEF_POINT_MASK, yac_cdef_point_mask, INT, INTV, PINT )
+    FCALLSCSUB4 ( yac_cdef_mask, YAC_CDEF_MASK, yac_cdef_mask, INTV, INT, PINT )
 #endif
 
 /* -------------------------------------------------------------------------------- */

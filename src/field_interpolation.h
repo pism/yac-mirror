@@ -3,7 +3,6 @@
 
 #include "fields.h"
 #include "communicator.h"
-#include "interpolation.h"
 #include "interpolation_method.h"
 #include "interpolation_plan.h"
 #include "global_search.h"

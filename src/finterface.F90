@@ -21,8 +21,7 @@
 !! - yac_fdef_subdomain
 !! - yac_fdef_points
 !! - yac_fdef_elements
-!! - yac_fdef_cell_mask
-!! - yac_fdef_point_mask
+!! - yac_fdef_mask
 !! - yac_fdef_point_connectivity
 !! - yac_fdef_index_location
 !!
@@ -349,95 +348,54 @@ subroutine yac_fdef_elements_reg2d_r8 ( subdomain_id, &
 
 end subroutine yac_fdef_elements_reg2d_r8
 
-! ------------------------- def_point_mask ------------------------------
+! ------------------------- def_mask ------------------------------
 
-subroutine yac_fdef_point_lmask ( nbr_points,   &
-                                  point_lmask,  &
-                                  mask_id )
+subroutine yac_fdef_lmask ( mask_size, &
+                            lmask,     &
+                            points_id, &
+                            mask_id )
 
-  use finterface_description, dummy => yac_fdef_point_lmask
+  use finterface_description, dummy => yac_fdef_lmask
 
-  integer, intent(in)  :: nbr_points
-  logical, intent(in)  :: point_lmask(nbr_points)
+  integer, intent(in)  :: mask_size
+  logical, intent(in)  :: lmask(mask_size)
+  integer, intent(in)  :: points_id
   integer, intent(out) :: mask_id
 
   integer :: i
-  integer :: point_mask(nbr_points)
+  integer :: imask(mask_size)
 
-  do i = 1, nbr_points
-     if ( point_lmask(i) ) then
-        point_mask(i) = 1
+  do i = 1, mask_size
+     if ( lmask(i) ) then
+        imask(i) = 1
      else
-        point_mask(i) = 0
+        imask(i) = 0
      endif
   enddo
 
-  call yac_cdef_point_mask ( nbr_points,   &
-                             point_mask,   &
-                             mask_id )
+  call yac_cdef_mask ( imask,        &
+                       points_id,    &
+                       mask_id )
 
-end subroutine yac_fdef_point_lmask
+end subroutine yac_fdef_lmask
 
-subroutine yac_fdef_point_imask ( nbr_points,   &
-                                  point_imask,  &
-                                  mask_id )
-
-  use finterface_description, dummy => yac_fdef_point_imask
-
-  integer, intent(in)  :: nbr_points
-  integer, intent(in)  :: point_imask(nbr_points)
-  integer, intent(out) :: mask_id
-
-  call yac_cdef_point_mask ( nbr_points,   &
-                             point_imask,  &
-                             mask_id )
-
-end subroutine yac_fdef_point_imask
-
-! ------------------------- def_cell_mask -------------------------------
-
-subroutine yac_fdef_cell_lmask ( nbr_cells,    &
-                                 cell_lmask,   &
-                                 mask_id )
-
-  use finterface_description, dummy => yac_fdef_cell_lmask
-
-  integer, intent(in)  :: nbr_cells
-  logical, intent(in)  :: cell_lmask(nbr_cells)
-  integer, intent(out) :: mask_id
-
-  integer :: i
-  integer :: cell_mask(nbr_cells)
-
-  do i = 1, nbr_cells
-     if ( cell_lmask(i) ) then
-         cell_mask(i) = 1
-     else
-         cell_mask(i) = 0
-     endif
-  enddo
-
-  call yac_cdef_cell_mask ( nbr_cells,    &
-                            cell_mask,    &
+subroutine yac_fdef_imask ( mask_size, &
+                            imask,     &
+                            points_id, &
                             mask_id )
 
-end subroutine yac_fdef_cell_lmask
+  use finterface_description, dummy => yac_fdef_imask
 
-subroutine yac_fdef_cell_imask ( nbr_cells,    &
-                                 cell_imask,   &
-                                 mask_id )
-
-  use finterface_description, dummy => yac_fdef_cell_imask
-
-  integer, intent(in)  :: nbr_cells
-  integer, intent(in)  :: cell_imask(nbr_cells)
+  integer, intent(in)  :: mask_size
+  integer, intent(in)  :: imask(mask_size)
+  integer, intent(in)  :: points_id
   integer, intent(out) :: mask_id
 
-  call yac_cdef_cell_mask ( nbr_cells,   &
-                            cell_imask,  &
-                            mask_id )
+  call yac_cdef_mask ( imask,     &
+                       points_id, &
+                       mask_id )
 
-end subroutine yac_fdef_cell_imask
+end subroutine yac_fdef_imask
 
 ! ------------------------- def_point_connectivity ----------------------
 

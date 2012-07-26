@@ -1,332 +1,49 @@
 #include "tests.h"
-#include "search.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "points.h"
-#include "interpolation.h"
 #include "mask.h"
-
-void test_mask_3x3_to_2x2 (struct interpolation interpolation,
-                           struct grid * grid, enum location point_location,
-                           unsigned * mask_data, double undef_value,
-                           enum mask_type type, enum mask_handling handling,
-                           struct points src_points, struct points tgt_points,
-                           double src_data[9], double tgt_data[4],
-                           double ref_tgt_data[4]);
-
-void test_masks_3x3_to_2x2 (struct interpolation interpolation,
-                            struct grid * src_grid, struct grid * tgt_grid,
-                            enum location src_point_location, enum location tgt_point_location,
-                            unsigned * src_mask_data, unsigned * tgt_mask_data,
-                            double src_undef_value, double tgt_undef_value,
-                            enum mask_handling src_handling, enum mask_handling tgt_handling,
-                            struct points src_points, struct points tgt_points,
-                            double src_data[9], double tgt_data[4],
-                            double ref_tgt_data[4]);
 
 int main (void) {
 
-   double src_points_coord_x[3] = {0,1,2};
-   double src_points_coord_y[3] = {0,1,2};
-   double tgt_points_coord_x[2] = {0.1,1.1};
-   double tgt_points_coord_y[2] = {0.1,1.1};
    unsigned num_cells[2] = {2,2};
    unsigned cyclic[2] = {0,0};
-   struct grid src_grid, tgt_grid;
-   struct points tgt_points, src_points;
-   struct dep_list search_results_dep_list;
-   struct interpolation interpolation;
+   struct grid grid;
+   struct points points_corner, points_cell;
 
    { // set up data structures required for the testing the mask
 
-      // initialise target grid (since we are doing a point search
-      // we do not need to provide the coordinate data for the grid)
-      init_reg2d_grid(&src_grid, NULL, NULL, num_cells, cyclic);
-      init_points(&src_points, &src_grid, CORNER, src_points_coord_x, src_points_coord_y);
+      init_reg2d_grid(&grid, NULL, NULL, num_cells, cyclic);
+      init_points(&points_corner, &grid, CORNER, NULL, NULL);
 
-      // initialise target grid (since we are doing a point search
-      // we do not need to provide the coordinate data for the grid)
-      init_reg2d_grid(&tgt_grid, NULL, NULL, num_cells, cyclic);
-      init_points(&tgt_points, &tgt_grid, CELL, tgt_points_coord_x, tgt_points_coord_y);
-
-      // do the search
-      do_point_search_p(*get_point_grid(&tgt_points),
-                        search_init(get_point_grid(&src_points)),
-                        &search_results_dep_list);
-
-      // do the interpolation
-      init_interpolation_g(&interpolation, *get_point_grid(&src_points),
-                           *get_point_grid(&tgt_points),
-                           *(struct const_dep_list*)&search_results_dep_list,
-                           AVG);
+      init_reg2d_grid(&grid, NULL, NULL, num_cells, cyclic);
+      init_points(&points_cell, &grid, CELL, NULL, NULL);
    }
 
-   { // TARGET + NOVALUE
+   {
+      struct mask mask;
 
-      unsigned mask_data[4] = {0,1,0,1};
-      double src_points_data[9] = {2,2,2,2,2,2,2,2,2};
-      double tgt_points_data[4] = {-1,-1,-1,-1};
-      double ref_tgt_points_data[4] = {2,-1,2,-1};
+      unsigned mask_values[] = {0,1,0,1};
 
-      test_mask_3x3_to_2x2 (interpolation, &tgt_grid, CELL, mask_data, 
-                            1337, TARGET, NOVALUE, src_points, tgt_points,
-                            src_points_data, tgt_points_data,
-                            ref_tgt_points_data);
+      init_mask(&mask, mask_values, &points_cell);
+
+      free_mask(&mask);
    }
 
-   { // TARGET + UNDEF
+   {
+      struct mask mask;
 
-      unsigned mask_data[4] = {0,1,0,1};
-      double src_points_data[9] = {2,2,2,2,2,2,2,2,2};
-      double tgt_points_data[4];
-      double ref_tgt_points_data[4] = {2,1337,2,1337};
+      unsigned mask_values[] = {0,0,0,1,1,1,0,0,0};
 
-      test_mask_3x3_to_2x2 (interpolation, &tgt_grid, CELL, mask_data, 
-                            1337, TARGET, UNDEF, src_points, tgt_points,
-                            src_points_data, tgt_points_data,
-                            ref_tgt_points_data);
+      init_mask(&mask, mask_values, &points_corner);
+
+      free_mask(&mask);
    }
 
-   { // SOURCE + UNDEF
-      unsigned mask_data[9] = {1,1,0,1,1,0,0,0,0};
-      double src_points_data[9] = {2,2,2,2,2,2,2,2,2};
-      double tgt_points_data[4] = {-1,-1,-1,-1};
-      double ref_tgt_points_data[4] = {1337,1337,1337,1337};
-
-      test_mask_3x3_to_2x2 (interpolation, &src_grid, CORNER, mask_data, 
-                            1337, SOURCE, UNDEF, src_points, tgt_points,
-                            src_points_data, tgt_points_data,
-                            ref_tgt_points_data);
-   }
-
-   { // SOURCE + PARTIAL_NO 1
-      unsigned mask_data[9] = {1,1,1,0,0,0,0,0,0};
-      double src_points_data[9] = {2,2,2,2,2,2,2,2,2};
-      double tgt_points_data[4] = {-1,-1,-1,-1};
-      double ref_tgt_points_data[4] = {1,1,2,2};
-
-      test_mask_3x3_to_2x2 (interpolation, &src_grid, CORNER, mask_data, 
-                            1337, SOURCE, PARTIAL_NO, src_points, tgt_points,
-                            src_points_data, tgt_points_data,
-                            ref_tgt_points_data);
-   }
-
-   { // SOURCE + PARTIAL_NO 2
-      unsigned mask_data[9] = {1,1,0,1,1,0,0,0,0};
-      double src_points_data[9] = {2,2,2,2,2,2,2,2,2};
-      double tgt_points_data[4] = {-1,-1,-1,-1};
-      double ref_tgt_points_data[4] = {-1,1,1,1.5};
-
-      test_mask_3x3_to_2x2 (interpolation, &src_grid, CORNER, mask_data, 
-                            1337, SOURCE, PARTIAL_NO, src_points, tgt_points,
-                            src_points_data, tgt_points_data,
-                            ref_tgt_points_data);
-   }
-
-   { // SOURCE + NOVALUE
-      unsigned mask_data[9] = {1,1,0,1,1,0,0,0,0};
-      double src_points_data[9] = {2,2,2,2,2,2,2,2,2};
-      double tgt_points_data[4] = {-1,-1,-1,-1};
-      double ref_tgt_points_data[4] = {-1,-1,-1,-1};
-
-      test_mask_3x3_to_2x2 (interpolation, &src_grid, CORNER, mask_data, 
-                            1337, SOURCE, NOVALUE, src_points, tgt_points,
-                            src_points_data, tgt_points_data,
-                            ref_tgt_points_data);
-   }
-
-   { // SOURCE + UNDEF
-      unsigned mask_data[9] = {1,1,0,1,1,0,0,0,0};
-      double src_points_data[9] = {2,2,2,2,2,2,2,2,2};
-      double tgt_points_data[4] = {-1,-1,-1,-1};
-      double ref_tgt_points_data[4] = {1337,1337,1337,1337};
-
-      test_mask_3x3_to_2x2 (interpolation, &src_grid, CORNER, mask_data, 
-                            1337, SOURCE, UNDEF, src_points, tgt_points,
-                            src_points_data, tgt_points_data,
-                            ref_tgt_points_data);
-   }
-
-   { // (SOURCE + UNDEF) + (TARGET + UNDEF)
-      unsigned src_mask_data[9] = {1,0,0,0,0,0,0,0,0};
-      unsigned tgt_mask_data[4] = {0,0,0,1};
-      double src_points_data[9] = {2,2,2,2,2,2,2,2,2};
-      double tgt_points_data[4] = {-1,-1,-1,-1};
-      double ref_tgt_points_data[4] = {1337,2,2,-1337};
-
-      test_masks_3x3_to_2x2 (interpolation, &src_grid, &tgt_grid,
-                             CORNER, CELL, src_mask_data, tgt_mask_data,
-                             1337, -1337, UNDEF, UNDEF,
-                             src_points, tgt_points,
-                             src_points_data, tgt_points_data,
-                             ref_tgt_points_data);
-   }
-
-   { // (SOURCE + NOVALUE) + (TARGET + NOVALUE)
-      unsigned src_mask_data[9] = {1,0,0,0,0,0,0,0,0};
-      unsigned tgt_mask_data[4] = {0,0,0,1};
-      double src_points_data[9] = {2,2,2,2,2,2,2,2,2};
-      double tgt_points_data[4] = {-1,-1,-1,-1};
-      double ref_tgt_points_data[4] = {-1,2,2,-1};
-
-      test_masks_3x3_to_2x2 (interpolation, &src_grid, &tgt_grid,
-                             CORNER, CELL, src_mask_data, tgt_mask_data,
-                             1337, -1337, NOVALUE, NOVALUE,
-                             src_points, tgt_points,
-                             src_points_data, tgt_points_data,
-                             ref_tgt_points_data);
-   }
-
-   { // (SOURCE + UNDEF) + (TARGET + NOVALUE)
-      unsigned src_mask_data[9] = {1,0,0,0,0,0,0,0,0};
-      unsigned tgt_mask_data[4] = {0,0,0,1};
-      double src_points_data[9] = {2,2,2,2,2,2,2,2,2};
-      double tgt_points_data[4] = {-1,-1,-1,-1};
-      double ref_tgt_points_data[4] = {1337,2,2,-1};
-
-      test_masks_3x3_to_2x2 (interpolation, &src_grid, &tgt_grid,
-                             CORNER, CELL, src_mask_data, tgt_mask_data,
-                             1337, -1337, UNDEF, NOVALUE,
-                             src_points, tgt_points,
-                             src_points_data, tgt_points_data,
-                             ref_tgt_points_data);
-   }
-
-   { // (SOURCE + PARTIAL_NO) + (TARGET + NOVALUE)
-      unsigned src_mask_data[9] = {1,1,0,1,1,0,0,0,0};
-      unsigned tgt_mask_data[4] = {0,0,0,1};
-      double src_points_data[9] = {2,2,2,2,2,2,2,2,2};
-      double tgt_points_data[4] = {-1,-1,-1,-1};
-      double ref_tgt_points_data[4] = {-1,1,1,-1};
-
-      test_masks_3x3_to_2x2 (interpolation, &src_grid, &tgt_grid,
-                             CORNER, CELL, src_mask_data, tgt_mask_data,
-                             1337, -1337, PARTIAL_NO, NOVALUE,
-                             src_points, tgt_points,
-                             src_points_data, tgt_points_data,
-                             ref_tgt_points_data);
-   }
-
-   { // (SOURCE + PARTIAL_NO) + (TARGET + UNDEF)
-      unsigned src_mask_data[9] = {1,1,0,1,1,0,0,0,0};
-      unsigned tgt_mask_data[4] = {0,0,0,1};
-      double src_points_data[9] = {2,2,2,2,2,2,2,2,2};
-      double tgt_points_data[4] = {-1,-1,-1,-1};
-      double ref_tgt_points_data[4] = {-1,1,1,-1337};
-
-      test_masks_3x3_to_2x2 (interpolation, &src_grid, &tgt_grid,
-                             CORNER, CELL, src_mask_data, tgt_mask_data,
-                             1337, -1337, PARTIAL_NO, UNDEF,
-                             src_points, tgt_points,
-                             src_points_data, tgt_points_data,
-                             ref_tgt_points_data);
-   }
-
-   { // (SOURCE + PARTIAL_UN) + (TARGET + NOVALUE)
-      unsigned src_mask_data[9] = {1,1,0,1,1,0,0,0,0};
-      unsigned tgt_mask_data[4] = {0,0,0,1};
-      double src_points_data[9] = {2,2,2,2,2,2,2,2,2};
-      double tgt_points_data[4] = {-1,-1,-1,-1};
-      double ref_tgt_points_data[4] = {1337,1,1,-1};
-
-      test_masks_3x3_to_2x2 (interpolation, &src_grid, &tgt_grid,
-                             CORNER, CELL, src_mask_data, tgt_mask_data,
-                             1337, -1337, PARTIAL_UN, NOVALUE,
-                             src_points, tgt_points,
-                             src_points_data, tgt_points_data,
-                             ref_tgt_points_data);
-   }
-
-   { // (SOURCE + PARTIAL_UN) + (TARGET + UNDEF)
-      unsigned src_mask_data[9] = {1,1,0,1,1,0,0,0,0};
-      unsigned tgt_mask_data[4] = {0,0,0,1};
-      double src_points_data[9] = {2,2,2,2,2,2,2,2,2};
-      double tgt_points_data[4] = {-1,-1,-1,-1};
-      double ref_tgt_points_data[4] = {1337,1,1,-1337};
-
-      test_masks_3x3_to_2x2 (interpolation, &src_grid, &tgt_grid,
-                             CORNER, CELL, src_mask_data, tgt_mask_data,
-                             1337, -1337, PARTIAL_UN, UNDEF,
-                             src_points, tgt_points,
-                             src_points_data, tgt_points_data,
-                             ref_tgt_points_data);
-   }
+   // clean up
+   free_points(&points_cell);
+   free_points(&points_corner);
+   free_grid(&grid);
 
    return TEST_EXIT_CODE;
-}
-
-void test_mask_3x3_to_2x2 (struct interpolation interpolation,
-                           struct grid * grid, enum location point_location,
-                           unsigned * mask_data, double undef_value,
-                           enum mask_type type, enum mask_handling handling,
-                           struct points src_points, struct points tgt_points,
-                           double src_data[9], double tgt_data[4],
-                           double ref_tgt_data[4]) {
-
-   struct interpolation interpolation_copy;
-
-   // make a local copy of the interpolation
-   copy_interpolation (interpolation, &interpolation_copy);
-
-   struct mask mask;
-
-   // initialise mask data
-   init_mask (&mask, type, point_location, mask_data);
-   set_undef_value(&mask, undef_value);
-
-   // apply the mask to the interpolation results
-   apply_mask(mask, handling, src_points, 0, tgt_points, &interpolation_copy);
-
-   // do the actual interpolation
-   do_interpolation(interpolation_copy, &src_data, tgt_data);
-
-   unsigned i;
-
-   // check results of the interpolation
-   for (i = 0; i < 4; ++i)
-      if (tgt_data[i] != ref_tgt_data[i])
-         PUT_ERR("error in interpolation result after applying mask\n")
-
-   free_interpolation(&interpolation_copy);
-}
-
-void test_masks_3x3_to_2x2 (struct interpolation interpolation,
-                            struct grid * src_grid, struct grid * tgt_grid,
-                            enum location src_point_location, enum location tgt_point_location,
-                            unsigned * src_mask_data, unsigned * tgt_mask_data,
-                            double src_undef_value, double tgt_undef_value,
-                            enum mask_handling src_handling, enum mask_handling tgt_handling,
-                            struct points src_points, struct points tgt_points,
-                            double src_data[9], double tgt_data[4],
-                            double ref_tgt_data[4]) {
-
-   struct interpolation interpolation_copy;
-
-   // make a local copy of the interpolation
-   copy_interpolation (interpolation, &interpolation_copy);
-
-   struct mask src_mask;
-   struct mask tgt_mask;
-
-   // initialise mask data
-   init_mask (&src_mask, SOURCE, src_point_location, src_mask_data);
-   set_undef_value(&src_mask, src_undef_value);
-   init_mask (&tgt_mask, TARGET, tgt_point_location, tgt_mask_data);
-   set_undef_value(&tgt_mask, tgt_undef_value);
-
-   // apply the mask to the interpolation results
-   apply_mask(src_mask, src_handling, src_points, 0, tgt_points, &interpolation_copy);
-   apply_mask(tgt_mask, tgt_handling, src_points, 0, tgt_points, &interpolation_copy);
-
-   // do the actual interpolation
-   do_interpolation(interpolation_copy, &src_data, tgt_data);
-
-   unsigned i;
-
-   // check results of the interpolation
-   for (i = 0; i < 4; ++i)
-      if (tgt_data[i] != ref_tgt_data[i])
-         PUT_ERR("error in interpolation result after applying mask\n")
-
-   free_interpolation(&interpolation_copy);
 }

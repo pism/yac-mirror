@@ -3,13 +3,9 @@ lib_LIBRARIES = libyac.a
 libyac_a_SOURCES = 							\
         area.h                                                          \
         area.c                                                          \
-	avg_interpolation.c						\
-	avg_interpolation.h						\
 	bisection_search.c						\
 	bnd_circle.c							\
 	bucket_search.c							\
-	cce_interpolation.c						\
-	cce_interpolation.h						\
 	check_overlap.c							\
         clipping.c                                                      \
         clipping.h                                                      \
@@ -68,8 +64,6 @@ libyac_a_SOURCES = 							\
 	index_exchange.c						\
 	interface.c							\
 	interface.h							\
-	interpolation.c							\
-	interpolation.h							\
 	interpolation_method.c						\
 	interpolation_method.h						\
 	interpolation_method_avg.c					\
@@ -87,8 +81,6 @@ libyac_a_SOURCES = 							\
 	start_search.c							\
 	utils.c		 						\
 	utils.h								\
-	wavg_interpolation.c						\
-	wavg_interpolation.h						\
 	yac_init.c							\
 	yac_finalize.c							\
 	yac_send.c                                                      \
