@@ -148,19 +148,8 @@ static void recv_global_ids_callback(struct communicator * comm,
    // determine which process will take care of points that can be
    // handled by the local and the remote process
    unsigned local_process_keeps_points;
-   {
-      unsigned temp;
 
-      if (msg.src_rank < comm_rank)
-         temp = (((comm_size+1)/2)*2 + msg.src_rank) - comm_rank;
-      else
-         temp = msg.src_rank - comm_rank;
-
-      if (temp == comm_size / 2)
-         local_process_keeps_points = msg.src_rank < comm_rank;
-      else
-         local_process_keeps_points = temp < ((comm_size+1)/2);
-   }
+   local_process_keeps_points = comm_rank > msg.src_rank;
 
    unsigned i, j;
    // match local data with remote data
