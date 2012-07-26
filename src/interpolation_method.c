@@ -308,8 +308,10 @@ void exchange_results_finish(struct interpolation_method * method,
 
 void do_search_interpolation_method(struct interpolation_method ** method,
                                     struct interpolation_plan_element ** plan_stack,
-                                    int * global_ids, double * x_coordinates,
-                                    double * y_coordinates, unsigned num_points,
+                                    int * global_ids,
+                                    double * x_coordinates,
+                                    double * y_coordinates,
+                                    unsigned num_points,
                                     unsigned * num_interpolated_points,
                                     unsigned num_points_per_subdomain) {
 

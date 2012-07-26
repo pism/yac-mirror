@@ -2,7 +2,7 @@
 #define INTERPOLATION_METHOD_H
 
 /** \file interpolation_method.h
-  * \brief methods to generate a interpolation plan \ref interpolation_plan_element
+  * \brief methods to generate an interpolation plan \ref interpolation_plan_element
  **/
 
 /** \example test_interpolation_method.c
@@ -32,8 +32,10 @@ struct interpolation_method_vtable {
 
    void (*do_search)(struct interpolation_method ** method,
                      struct interpolation_plan_element ** plan_stack,
-                     int * global_ids, double * x_coordinates,
-                     double * y_coordinates, unsigned num_points,
+                     int * global_ids,
+                     double * x_coordinates,
+                     double * y_coordinates,
+                     unsigned num_points,
                      unsigned * num_interpolated_points,
                      struct interpolation_method_data_request ** data_request);
 
@@ -63,7 +65,7 @@ struct interpolation_method {
 };
 
 /**
- * frees memory associated to a interpolation_method_data_request object
+ * frees memory associated to an interpolation_method_data_request object
  *
  * @param[in] request
  * @param[in] num_points_per_subdomain number of struct points available for
@@ -74,7 +76,7 @@ free_interpolation_method_data_request(struct interpolation_method_data_request 
                                        unsigned num_points_per_subdomain);
 
 /**
- * initialses the generation of an interpolation plan
+ * initialises the generation of an interpolation plan
  *
  * @param[in]    method                    Contains an array of interpolation_method pointers.
  *                                         These methods are used to interpolate the given
@@ -115,7 +117,7 @@ void do_search_interpolation_method(struct interpolation_method ** method,
 void enddef_interpolation_method(struct interpolation_method ** method);
 
 /**
- * returns a interpolation_method_data_request object containing data points
+ * returns an interpolation_method_data_request object containing data points
  * required from other source processes for the interpolation
  *
  * @param[in]  method                   interpolation_method array that was used
@@ -139,7 +141,7 @@ void get_source_exchange_data_interpolation_method(
    unsigned num_points_per_subdomain);
 
 /**
- * registers a callback routine that is called once the lowerest element on the method
+ * registers a callback routine that is called once the lowest element on the method
  * stack is finished with its work
  *
  * @param[in] method    method stack
@@ -151,13 +153,13 @@ void set_finish_callback_interpolation_method(struct interpolation_method ** met
                                               void * user_data);
 
 /**
- * Frees all memory associated to a interpolation method.
+ * Frees all memory associated to an interpolation method.
  * @param[in] method interpolation method
  **/
 void delete_interpolation_method(struct interpolation_method * method);
 
 /**
- * Exchanges search results of a interpolation method between the source
+ * Exchanges search results of an interpolation method between the source
  * processes and matches the search results of the local process with the
  * remote once. It then calls a callback routine, which allows the
  * interpolation method to adjust its results in order to avoid target points

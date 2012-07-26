@@ -230,7 +230,7 @@ generate_field_interpolation_tag(struct field_interpolation_src * inter_src,
 
 /**
  * merges all collected target requests (coordinates and global ids) and
- * applies the intepolation method stack to this information
+ * applies the interpolation method stack to this information
  */
 static void
 process_collected_target_requests(struct field_interpolation_src * inter_src,
