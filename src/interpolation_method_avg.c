@@ -737,6 +737,8 @@ static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
  * @param[in]  mask_handling           how to handle target points whose associated
  *                                     source points are masked
  * @param[in]  mask                    mask that is to be used in case mask_handling == AVG_PARTIAL
+ * @param[in]  points_idx              which points set of the domain is to be used for
+ *                                     the interpolation
  */
  static void
  compact_search_results(struct dep_list * compact_tgt_to_src,

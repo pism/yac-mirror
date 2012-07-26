@@ -1084,6 +1084,6 @@ int is_numeric(const char* s) {
     if (s == NULL || *s == '\0' || isspace(*s))
       return 0;
     char* p;
-    strtod(s, &p);   //! \TODO: check if this can be omitted
+    strtod(s, &p);   //! \todo check if this can be omitted
     return (*p == '\0');
 }
