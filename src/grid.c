@@ -43,8 +43,7 @@ void copy_grid(struct grid const source, struct grid * target) {
 
    memcpy(target->child_callback, source.child_callback, sizeof(struct child_grid_data));
 
-   copy_dep_list(*((struct const_dep_list*)&(source.cell_to_neigh)),
-                 &(target->cell_to_neigh));
+   copy_dep_list(source.cell_to_neigh, &(target->cell_to_neigh));
 
    if (source.child_callback->copy_grid != NULL)
       source.child_callback->copy_grid(source, target);
@@ -372,7 +371,7 @@ int get_aux_grid_cell(struct grid * grid, unsigned corner_index,
    return -1;
 }
 
-struct const_dep_list get_cell_neigh_dep_list(struct grid * grid) {
+struct dep_list get_cell_neigh_dep_list(struct grid * grid) {
 
    if (grid->status == UNDECLARED)
       grid_is_undeclared();

@@ -90,7 +90,7 @@ double get_angle_deg(double a_lon, double b_lon);
  * @param[out] src_to_tgt_dep dependency list containing the result of the search
  */
 void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_grid,
-                             struct const_dep_list initial_src_to_tgt_dep, 
+                             struct dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep);
 
 /** \example test_gcxgc.c

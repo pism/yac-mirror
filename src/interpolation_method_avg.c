@@ -245,7 +245,7 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
             // copy the target to source point dependencies for the current target point
             if (i < *(data->num_interpolated_points)) {
                memcpy(new_compact_tgt_to_src_deps + new_num_tgt_to_src_deps,
-                      get_dependencies_of_element(*(struct const_dep_list*)(data->compact_tgt_to_src),i),
+                      get_dependencies_of_element(*(data->compact_tgt_to_src),i),
                       data->compact_tgt_to_src->num_deps_per_element[i] *
                       sizeof(*new_compact_tgt_to_src_deps));
                new_num_tgt_to_src_deps += data->compact_tgt_to_src->num_deps_per_element[i];
@@ -318,7 +318,7 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
       unsigned num_src_points;
       int const * global_src_ids;
 
-      src_points = get_dependencies_of_element(*(struct const_dep_list*)(data->compact_tgt_to_src), i);
+      src_points = get_dependencies_of_element(*(data->compact_tgt_to_src), i);
       num_src_points = data->compact_tgt_to_src->num_deps_per_element[i];
       global_src_ids = get_global_ids(method_avg->field->domain,
                                       data->tgt_to_subdomain[i], CORNER);
@@ -499,7 +499,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
       unsigned const * src_points;
       int const * global_src_ids;
 
-      src_points = get_dependencies_of_element(*(struct const_dep_list*)(data->compact_tgt_to_src), i);
+      src_points = get_dependencies_of_element(*(data->compact_tgt_to_src), i);
       global_src_ids = get_global_ids(domain, data->tgt_to_subdomain[i], CORNER);
 
       // store requests to other source processes if necessary
@@ -698,7 +698,7 @@ static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
          unsigned const * source_points;
 
          num_source_points = tgt_to_src.num_deps_per_element[i];
-         source_points = get_dependencies_of_element(*(struct const_dep_list*)&tgt_to_src, i);
+         source_points = get_dependencies_of_element(tgt_to_src, i);
 
          unsigned num_masked_points = 0;
 
@@ -771,7 +771,7 @@ static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
 
                unsigned const * curr_deps;
 
-               curr_deps = get_dependencies_of_element(*(struct const_dep_list*)(tgt_to_src+j), i);
+               curr_deps = get_dependencies_of_element(tgt_to_src[j], i);
 
                ENSURE_ARRAY_SIZE(compact_tgt_to_src_deps,
                                  compact_tgt_to_src_deps_array_size,
@@ -795,7 +795,7 @@ static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
 
                unsigned const * curr_deps;
 
-               curr_deps = get_dependencies_of_element(*(struct const_dep_list*)(tgt_to_src+j), i);
+               curr_deps = get_dependencies_of_element(tgt_to_src[j], i);
 
                ENSURE_ARRAY_SIZE(compact_tgt_to_src_deps,
                                  compact_tgt_to_src_deps_array_size,

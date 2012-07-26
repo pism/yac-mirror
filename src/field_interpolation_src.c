@@ -949,7 +949,7 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
       unsigned const * send_points;
       unsigned num_points_to_send;
 
-      send_points = get_dependencies_of_element(*(struct const_dep_list*)&(inter_src->send_list), i);
+      send_points = get_dependencies_of_element(inter_src->send_list, i);
       num_points_to_send = inter_src->send_list.num_deps_per_element[i];
 
       for (j = 0; j < num_points_to_send; ++j)

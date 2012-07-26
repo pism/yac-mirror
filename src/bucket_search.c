@@ -182,8 +182,7 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
 
    init_dep_list(cell_to_bucket);
    find_overlapping_cells (grid_data, search_structures[search_id].bucket_grid,
-                           *(struct const_dep_list*)&initial_cell_to_bucket, 
-                           cell_to_bucket);
+                           initial_cell_to_bucket, cell_to_bucket);
    //-------------
    // free memory
    //-------------
@@ -229,8 +228,7 @@ unsigned search_init (struct grid * grid_data) {
    // generate bucket->cell dependency list
    //----------------------------------------------
 
-   invert_dep_list(*(struct const_dep_list*)&cell_to_bucket,
-                   &search_structures[search_id].bucket_to_cell);
+   invert_dep_list(cell_to_bucket, &search_structures[search_id].bucket_to_cell);
 
    //-------------
    // free memory
@@ -288,15 +286,14 @@ void do_cell_search (struct grid const grid_data, unsigned const search_id,
    // for all target grid cells
    for (i = 0; i < num_tgt_grid_cells; ++i) {
 
-      curr_buckets = get_dependencies_of_element(*(struct const_dep_list*)&tgt_to_bucket, i);
+      curr_buckets = get_dependencies_of_element(tgt_to_bucket, i);
 
       // for all matching bucket grid cells of the current tgt grid cell
       for (j = 0; j < tgt_to_bucket.num_deps_per_element[i]; ++j) {
 
          curr_bucket = curr_buckets[j];
          curr_src_cells = get_dependencies_of_element(
-            *(struct const_dep_list*)&(search_structures[search_id].bucket_to_cell),
-            curr_bucket);
+            (search_structures[search_id].bucket_to_cell), curr_bucket);
 
          // for all src grid cells that overlap with the current bucket cell
          for (k = 0; k < search_structures[search_id].bucket_to_cell.num_deps_per_element[curr_bucket]; ++k) {
@@ -325,8 +322,7 @@ void do_cell_search (struct grid const grid_data, unsigned const search_id,
    //----------------------------------------------
 
    find_overlapping_cells(grid_data, *(search_structures[search_id].grid_data),
-                          *(struct const_dep_list*)&initial_tgt_to_src,
-                          tgt_to_src_cells);
+                          initial_tgt_to_src, tgt_to_src_cells);
    //-------------
    // free memory
    //-------------
@@ -406,8 +402,7 @@ void do_point_search_c (struct grid const grid_data, unsigned const search_id,
          search_structures[search_id].num_buckets[0];
 
       curr_src_cells = get_dependencies_of_element(
-         *(struct const_dep_list*)&(search_structures[search_id].bucket_to_cell),
-         curr_bucket);
+         (search_structures[search_id].bucket_to_cell), curr_bucket);
       // for all source cells associated with the current bucket cell
       for (j = 0; j < search_structures[search_id].bucket_to_cell.num_deps_per_element[curr_bucket]; ++j) {
 
@@ -497,8 +492,7 @@ void do_point_search_c2 (double * x_coordinates, double * y_coordinates,
          search_structures[search_id].num_buckets[0];
 
       curr_src_cells = get_dependencies_of_element(
-         *(struct const_dep_list*)&(search_structures[search_id].bucket_to_cell),
-         curr_bucket);
+         search_structures[search_id].bucket_to_cell, curr_bucket);
       // for all source cells associated with the current bucket cell
       for (j = 0; j < search_structures[search_id].bucket_to_cell.num_deps_per_element[curr_bucket]; ++j) {
 
@@ -556,7 +550,7 @@ void do_point_search_p (struct grid const grid_data, unsigned const search_id,
    for (i = 0; i < num_target_corners; ++i) {
       if (tgt_corner_to_src_cell.num_deps_per_element[i] == 1) {
 
-         curr_src_cell = get_dependencies_of_element(*(struct const_dep_list*)&tgt_corner_to_src_cell, i)[0];
+         curr_src_cell = get_dependencies_of_element(tgt_corner_to_src_cell, i)[0];
          num_src_per_tgt[i] = get_num_cell_corners(*(search_structures[search_id].grid_data),
                                                    curr_src_cell);
          num_total_src_deps += num_src_per_tgt[i];
@@ -577,7 +571,7 @@ void do_point_search_p (struct grid const grid_data, unsigned const search_id,
 
       if (tgt_corner_to_src_cell.num_deps_per_element[i] == 1) {
 
-         curr_src_cell = get_dependencies_of_element(*(struct const_dep_list*)&tgt_corner_to_src_cell, i)[0];
+         curr_src_cell = get_dependencies_of_element(tgt_corner_to_src_cell, i)[0];
          curr_src_corners = get_cell_corner_indices (*(search_structures[search_id].grid_data),
                                                      curr_src_cell);
          for (j = 0; j < num_src_per_tgt[i]; ++j) {
@@ -615,7 +609,7 @@ void do_point_search_p2 (double * x_coordinates, double * y_coordinates,
    for (i = 0; i < num_points; ++i) {
       if (tgt_point_to_src_cell.num_deps_per_element[i] == 1) {
 
-         curr_src_cell = get_dependencies_of_element(*(struct const_dep_list*)&tgt_point_to_src_cell, i)[0];
+         curr_src_cell = get_dependencies_of_element(tgt_point_to_src_cell, i)[0];
          num_src_per_tgt[i] = get_num_cell_corners(*(search_structures[search_id].grid_data),
                                                    curr_src_cell);
          num_total_src_deps += num_src_per_tgt[i];
@@ -636,7 +630,7 @@ void do_point_search_p2 (double * x_coordinates, double * y_coordinates,
 
       if (tgt_point_to_src_cell.num_deps_per_element[i] == 1) {
 
-         curr_src_cell = get_dependencies_of_element(*(struct const_dep_list*)&tgt_point_to_src_cell, i)[0];
+         curr_src_cell = get_dependencies_of_element(tgt_point_to_src_cell, i)[0];
          curr_src_corners = get_cell_corner_indices (*(search_structures[search_id].grid_data),
                                                      curr_src_cell);
          for (j = 0; j < num_src_per_tgt[i]; ++j) {
@@ -717,7 +711,7 @@ static int check_point_grid_cells(double x_coordinate, double y_coordinate,
 
       unsigned num_neighbour_cells;
 
-      struct const_dep_list cell_neigh_deps = get_cell_neigh_dep_list(base_grid);
+      struct dep_list cell_neigh_deps = get_cell_neigh_dep_list(base_grid);
 
       num_neighbour_cells = cell_neigh_deps.num_deps_per_element[cell_index];
 
@@ -799,7 +793,7 @@ void do_point_search_p3 (double * x_coordinates, double * y_coordinates,
       unsigned const * matching_cells;
 
       num_matching_cells = tgt_point_to_src_cell.num_deps_per_element[i];
-      matching_cells = get_dependencies_of_element(*(struct const_dep_list*)&tgt_point_to_src_cell,i);
+      matching_cells = get_dependencies_of_element(tgt_point_to_src_cell,i);
 
       for (j = 0; j < num_matching_cells; ++j) {
 

@@ -218,7 +218,7 @@ void results_exchange_recv_callback(struct communicator * comm,
    set_dependencies(&(exchange->data[msg.src_rank].send_points_per_subdomain),
                     num_subdomains, num_matching_global_ids_per_subdomain,
                     local_ids);
-   copy_dep_list(*(struct const_dep_list*)&(exchange->data[msg.src_rank].send_points_per_subdomain),
+   copy_dep_list(exchange->data[msg.src_rank].send_points_per_subdomain,
                  &(exchange->data[msg.src_rank].recv_points_per_subdomain));
 
    exchange->data[msg.src_rank].send_buffer_position = recv_buffer_position;
@@ -384,7 +384,7 @@ void extent_exchange_recv_indices_callback(struct communicator * comm,
       set_dependencies(&(exchange->data[msg.src_rank].send_points_per_subdomain),
                        num_subdomains, num_matching_global_ids_per_subdomain,
                        local_ids);
-      copy_dep_list(*(struct const_dep_list*)&(exchange->data[msg.src_rank].send_points_per_subdomain),
+      copy_dep_list(exchange->data[msg.src_rank].send_points_per_subdomain,
                     &(exchange->data[msg.src_rank].recv_points_per_subdomain));
 
       exchange->data[msg.src_rank].send_buffer_position = malloc(offset_local_ids * sizeof(unsigned));

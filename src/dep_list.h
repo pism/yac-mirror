@@ -39,18 +39,6 @@ struct dep_list {
 };
 
 /**
- * const_dep_list has the same memory layout as dep_list, 
- * however the content is write-protected
- */
-struct const_dep_list {
-   unsigned const num_elements;
-   unsigned const * const num_deps_per_element;
-   unsigned const * const dependencies;
-
-   unsigned const * const prescan;
-};
-
-/**
  * initialises a dependency list, can be used in order to avoid memory access violations
  * @param[in,out] list dependency list that is to be initialised
  */
@@ -92,7 +80,7 @@ void add_dependencies (struct dep_list * list, unsigned element,
  *
  * \remark the number of dependencies for the respective element can be retrieved from list.num_deps_per_element[index]
  */
-unsigned const * get_dependencies_of_element (struct const_dep_list list, unsigned index);
+unsigned const * get_dependencies_of_element (struct dep_list list, unsigned index);
 
 /**
  * gets the total number of dependencies stored in the given list
@@ -141,7 +129,7 @@ void get_dependency(struct dep_list list, unsigned dep_index,
  * @param[in] dep dependency list that is to be inverted
  * @param[out] inv_dep inverted version of dep (initialising inv_dep is no required)
  */
-void invert_dep_list(struct const_dep_list dep, struct dep_list * inv_dep);
+void invert_dep_list(struct dep_list dep, struct dep_list * inv_dep);
 
 /**
  * removes all dependencies of the provided elements
@@ -168,7 +156,7 @@ void remove_dependencies(struct dep_list * dep, unsigned * dependencies,
  * @param[in] src source dependency list
  * @param[out] tgt target dependency list (initialising tgt is not required)
  */
-void copy_dep_list(struct const_dep_list src, struct dep_list * tgt);
+void copy_dep_list(struct dep_list src, struct dep_list * tgt);
 
 /**
  * packs a dependency list into a buffer that can be sent to other processes via the MPI libary for example

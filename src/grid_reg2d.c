@@ -437,10 +437,10 @@ static void generate_cell_neigh_dep_reg2d(struct grid * grid) {
                      cell_neigh_dependencies);
 }
 
-static struct const_dep_list get_cell_neigh_dep_list_reg2d(struct grid * grid) {
+static struct dep_list get_cell_neigh_dep_list_reg2d(struct grid * grid) {
 
    if (grid->cell_to_neigh.num_elements == 0) generate_cell_neigh_dep_reg2d(grid);
-   return *((struct const_dep_list *)&grid->cell_to_neigh);
+   return grid->cell_to_neigh;
 }
 
 static void get_boundary_corners_reg2d(struct grid * grid, unsigned * bnd_corners,

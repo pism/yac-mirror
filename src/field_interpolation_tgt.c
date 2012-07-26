@@ -272,7 +272,7 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
    unsigned i, j;
 
-   struct const_dep_list * search_results;
+   struct dep_list * search_results;
 
    search_results = get_matching_local_cell_ids(*search, rank);
 
@@ -352,7 +352,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
    *point_coords = NULL;
    unsigned point_coords_array_size = 0;
 
-   struct const_dep_list * search_results;
+   struct dep_list * search_results;
 
    search_results = get_matching_local_cell_ids(*search, rank);
 
@@ -549,7 +549,7 @@ void print_non_overlapping_cells(struct field_interpolation_tgt * inter_tgt,
 
       if (i == comm_rank) continue;
 
-      struct const_dep_list * overlapping_cells;
+      struct dep_list * overlapping_cells;
 
       overlapping_cells = get_matching_local_cell_ids(*search, i);
 
@@ -712,7 +712,7 @@ void print_non_interpolated_points(struct field_interpolation_tgt * inter_tgt) {
          unsigned const * curr_interpolated_points;
 
          num_interpolated_points = curr_recv_list_to->num_deps_per_element[j];
-         curr_interpolated_points = get_dependencies_of_element(*(struct const_dep_list*)curr_recv_list_to, j);
+         curr_interpolated_points = get_dependencies_of_element(curr_recv_list_to, j);
 
          for (k = 0; k < num_interpolated_points; ++k)
             if (point_is_interpolated[j][curr_interpolated_points[k]] == 0) {
@@ -826,8 +826,8 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
          unsigned const * copy_points_from;
          unsigned num_points_to_copy;
 
-         copy_points_to = get_dependencies_of_element(*(struct const_dep_list*)(inter_tgt->recv_list_to+i), j);
-         copy_points_from = get_dependencies_of_element(*(struct const_dep_list*)(inter_tgt->recv_list_from+i), j);
+         copy_points_to = get_dependencies_of_element(inter_tgt->recv_list_to[i], j);
+         copy_points_from = get_dependencies_of_element(inter_tgt->recv_list_from[i], j);
          num_points_to_copy = inter_tgt->recv_list_to[i].num_deps_per_element[j];
 
          for (k = 0; k < num_points_to_copy; ++k)

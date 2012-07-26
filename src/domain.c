@@ -178,7 +178,7 @@ void get_halo_points(struct subdomain subdomain, enum location data_location,
    unsigned const * halo_points;
    unsigned num_halo_points;
 
-   halo_points = get_dependencies_of_element(*(struct const_dep_list*)&mapping.halo_points, rank);
+   halo_points = get_dependencies_of_element(mapping.halo_points, rank);
    num_halo_points = mapping.halo_points.num_deps_per_element[rank];
 
    unsigned i;
@@ -325,7 +325,7 @@ unsigned is_halo_point(struct domain * domain, unsigned subdomain_idx,
          unsigned const * curr_halo_points;
          unsigned curr_num_halo_points;
 
-         curr_halo_points = get_dependencies_of_element(*(struct const_dep_list*)halo_points, i);
+         curr_halo_points = get_dependencies_of_element(*halo_points, i);
          curr_num_halo_points = halo_points->num_deps_per_element[i];
 
          for (j = 0; j < curr_num_halo_points; ++j) {

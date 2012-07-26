@@ -52,7 +52,7 @@ static unsigned const * get_cell_x_coords_unstruct (struct grid const grid,
    unstruct_grid = grid.child_data;
 
    return get_dependencies_of_element(
-      *(struct const_dep_list*)&(unstruct_grid->cell_to_vertex), cell_index);
+      unstruct_grid->cell_to_vertex, cell_index);
 }
 
 static unsigned const * get_cell_y_coords_unstruct (struct grid const grid,
@@ -157,7 +157,7 @@ static void generate_unstruct_edges(struct grid * grid) {
 
       // get the corners of the current cell
       curr_cell_corners =
-         get_dependencies_of_element(*(struct const_dep_list *)&(unstruct_grid->cell_to_vertex), i);
+         get_dependencies_of_element(unstruct_grid->cell_to_vertex, i);
 
       // for all corners of the current cell
       for (j = 0; j < unstruct_grid->cell_to_vertex.num_deps_per_element[i] - 1; ++j) {
@@ -206,7 +206,7 @@ static void generate_unstruct_edges(struct grid * grid) {
 
       // get the corners of the current cell
       curr_cell_corners =
-         get_dependencies_of_element(*(struct const_dep_list *)&(unstruct_grid->cell_to_vertex), i);
+         get_dependencies_of_element(unstruct_grid->cell_to_vertex, i);
 
       // for all corners of the current cell
       for (j = 0; j < unstruct_grid->cell_to_vertex.num_deps_per_element[i] - 1; ++j) {
@@ -282,8 +282,9 @@ static void generate_unstruct_edges(struct grid * grid) {
 
    edge_list = realloc(temp_edge_list, num_edges * sizeof (*edge_list));
 
-   set_dependencies(&(unstruct_grid->corner_to_corner), num_corners, num_edges_per_corner, edge_list);
-   invert_dep_list(*(struct const_dep_list*)&(unstruct_grid->corner_to_corner),
+   set_dependencies(&(unstruct_grid->corner_to_corner), num_corners,
+                    num_edges_per_corner, edge_list);
+   invert_dep_list(unstruct_grid->corner_to_corner,
                    &(unstruct_grid->inv_corner_to_corner));
 }
 
@@ -328,8 +329,7 @@ static void generate_cell_neigh_dep_unstruct(struct grid * grid) {
    struct dep_list vertex_to_cell;
 
    // generate a vertex to cell mapping
-   invert_dep_list(*((struct const_dep_list *)&(unstruct_grid->cell_to_vertex)),
-                   &vertex_to_cell);
+   invert_dep_list(unstruct_grid->cell_to_vertex, &vertex_to_cell);
 
    unsigned total_num_neighs;
    unsigned num_cells;
@@ -354,7 +354,7 @@ static void generate_cell_neigh_dep_unstruct(struct grid * grid) {
       unsigned const * curr_corners;
 
       curr_num_corners = unstruct_grid->cell_to_vertex.num_deps_per_element[i];
-      curr_corners = get_dependencies_of_element(*(struct const_dep_list *)&(unstruct_grid->cell_to_vertex), i);
+      curr_corners = get_dependencies_of_element(unstruct_grid->cell_to_vertex, i);
 
       // for all corners of the current cell
       for (j = 0; j < curr_num_corners; ++j) {
@@ -363,7 +363,7 @@ static void generate_cell_neigh_dep_unstruct(struct grid * grid) {
          unsigned const * curr_cells;
 
          curr_num_cells = vertex_to_cell.num_deps_per_element[curr_corners[j]];
-         curr_cells = get_dependencies_of_element(*(struct const_dep_list *)&vertex_to_cell, curr_corners[j]);
+         curr_cells = get_dependencies_of_element(vertex_to_cell, curr_corners[j]);
 
          // for all cells associated to this corner
          for (k = 0; k < curr_num_cells; ++k) {
@@ -415,10 +415,10 @@ static unsigned get_num_corner_edges_unstruct(struct grid * grid, unsigned corne
           unstruct_grid->inv_corner_to_corner.num_deps_per_element[corner_index];
 }
 
-static struct const_dep_list get_cell_neigh_dep_list_unstruct(struct grid * grid) {
+static struct dep_list get_cell_neigh_dep_list_unstruct(struct grid * grid) {
 
    if (grid->cell_to_neigh.num_elements == 0) generate_cell_neigh_dep_unstruct(grid);
-   return *((struct const_dep_list *)&grid->cell_to_neigh);
+   return grid->cell_to_neigh;
 }
 
 static void get_boundary_corners_unstruct(struct grid * grid, unsigned * bnd_corners,
@@ -446,7 +446,7 @@ static void get_boundary_corners_unstruct(struct grid * grid, unsigned * bnd_cor
    // for all cells
    for (i = 0; i < get_num_grid_cells(*grid); ++i) {
 
-      curr_cell_corners = get_dependencies_of_element(*(struct const_dep_list *)&(unstruct_grid->cell_to_vertex), i);
+      curr_cell_corners = get_dependencies_of_element(unstruct_grid->cell_to_vertex, i);
 
       k = unstruct_grid->cell_to_vertex.num_deps_per_element[i] - 1;
       // for all corners of the current cell
@@ -510,8 +510,7 @@ static void get_grid_cell_unstruct(struct grid const grid, unsigned cell_index,
    unsigned const * curr_vertex;
 
    curr_vertex = get_dependencies_of_element (
-      *(struct const_dep_list*)&(unstruct_grid->cell_to_vertex),
-      cell_index);
+      unstruct_grid->cell_to_vertex, cell_index);
 
    for (i = 0; i < cell->num_corners; ++i) {
 
@@ -550,13 +549,13 @@ static unsigned const * get_corner_edges_unstruct(struct grid * grid, unsigned c
    unsigned curr_num_edges;
 
    curr_num_edges = unstruct_grid->inv_corner_to_corner.num_deps_per_element[corner_index];
-   curr_edges = get_dependencies_of_element(*(struct const_dep_list*)&(unstruct_grid->inv_corner_to_corner), corner_index);
+   curr_edges = get_dependencies_of_element(unstruct_grid->inv_corner_to_corner, corner_index);
 
    for (i = 0; i < curr_num_edges; ++i)
       corners[i] = curr_edges[i];
 
    curr_num_edges = unstruct_grid->corner_to_corner.num_deps_per_element[corner_index];
-   curr_edges = get_dependencies_of_element(*(struct const_dep_list*)&(unstruct_grid->corner_to_corner), corner_index);
+   curr_edges = get_dependencies_of_element(unstruct_grid->corner_to_corner, corner_index);
 
    for (j = 0; j < curr_num_edges; ++j)
       corners[i+j] = curr_edges[j];
@@ -571,7 +570,7 @@ static unsigned const * get_cell_corner_indices_unstruct(struct grid const grid,
    unstruct_grid = grid.child_data;
 
    return get_dependencies_of_element(
-      *(struct const_dep_list*)&(unstruct_grid->cell_to_vertex), cell_index);
+      unstruct_grid->cell_to_vertex, cell_index);
 }
 
 static unsigned const * get_corner_cell_indices_unstruct(struct grid grid, unsigned corner_index) {
@@ -581,7 +580,7 @@ static unsigned const * get_corner_cell_indices_unstruct(struct grid grid, unsig
    unstruct_grid = grid.child_data;
 
    return get_dependencies_of_element(
-      *(struct const_dep_list*)&(unstruct_grid->vertex_to_cell), corner_index);
+      unstruct_grid->vertex_to_cell, corner_index);
 }
 
 static unsigned const * get_cell_edge_indices_unstruct(struct grid * grid, unsigned cell_index) {
@@ -692,8 +691,7 @@ static void generate_cell_grid_unstruct(struct grid * grid, double * coordinates
    struct dep_list corner_to_cell;
 
    init_dep_list(&corner_to_cell);
-   invert_dep_list(*(struct const_dep_list*)&(unstruct_grid->cell_to_vertex),
-                   &corner_to_cell);
+   invert_dep_list(unstruct_grid->cell_to_vertex, &corner_to_cell);
 
    // generate neighbour dependency list if it does no yet exist
    struct dep_list * cell_to_neigh;
@@ -757,7 +755,7 @@ static void generate_cell_grid_unstruct(struct grid * grid, double * coordinates
 
       // gets all cells that have the current corner (i) on their boundary definition
       num_curr_adjacent_cells = corner_to_cell.num_deps_per_element[i];
-      curr_adjacent_cells = get_dependencies_of_element(*(struct const_dep_list*)&corner_to_cell, i);
+      curr_adjacent_cells = get_dependencies_of_element(corner_to_cell, i);
          
       // for all cell adjacent to the current corner
       for (j = 0; j < num_curr_adjacent_cells; ++j) {
@@ -768,8 +766,7 @@ static void generate_cell_grid_unstruct(struct grid * grid, double * coordinates
          // gets the corners of the current cell (curr_adjacent_cells[j])
          num_curr_corners_of_cell = unstruct_grid->cell_to_vertex.num_deps_per_element[curr_adjacent_cells[j]];
          curr_corners_of_cell = get_dependencies_of_element (
-            *(struct const_dep_list*)&(unstruct_grid->cell_to_vertex),
-            curr_adjacent_cells[j]);
+            unstruct_grid->cell_to_vertex, curr_adjacent_cells[j]);
 
          // for all corners of the current cell
          // find the current corner (i) in the boundary definition of the
@@ -919,7 +916,7 @@ static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
 
    // gets all cells that have the given corner on their boundary definition
    num_adjacent_cells = unstruct_grid->vertex_to_cell.num_deps_per_element[corner_index];
-   adjacent_cells = get_dependencies_of_element(*(struct const_dep_list*)&(unstruct_grid->vertex_to_cell), corner_index);
+   adjacent_cells = get_dependencies_of_element(unstruct_grid->vertex_to_cell, corner_index);
       
    // for all cell adjacent to the given corner
    for (j = 0; j < num_adjacent_cells; ++j) {
@@ -930,8 +927,7 @@ static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
       // gets the corners of the current cell (adjacent_cells[j])
       num_curr_corners_of_cell = unstruct_grid->cell_to_vertex.num_deps_per_element[adjacent_cells[j]];
       curr_corners_of_cell = get_dependencies_of_element (
-         *(struct const_dep_list*)&(unstruct_grid->cell_to_vertex),
-         adjacent_cells[j]);
+         unstruct_grid->cell_to_vertex, adjacent_cells[j]);
 
       // for all corners of the current cell
       // find the given corner in the boundary definition of the
@@ -1034,11 +1030,11 @@ static void copy_grid_unstruct(struct grid const source, struct grid * target) {
 
    *tgt_unstruct_grid = *src_unstruct_grid;
 
-   copy_dep_list(*((struct const_dep_list*)&(src_unstruct_grid->vertex_to_cell)),
+   copy_dep_list(src_unstruct_grid->vertex_to_cell,
                  &(tgt_unstruct_grid->vertex_to_cell));
-   copy_dep_list(*((struct const_dep_list*)&(src_unstruct_grid->corner_to_corner)),
+   copy_dep_list(src_unstruct_grid->corner_to_corner,
                  &(tgt_unstruct_grid->corner_to_corner));
-   copy_dep_list(*((struct const_dep_list*)&(src_unstruct_grid->inv_corner_to_corner)),
+   copy_dep_list(src_unstruct_grid->inv_corner_to_corner,
                  &(tgt_unstruct_grid->inv_corner_to_corner));
 }
 
@@ -1296,7 +1292,7 @@ static void generate_subgrid_unstruct(struct grid * grid, unsigned * selected_lo
       unsigned const * subgrid_edges;
       unsigned num_curr_subgrid_edges;
 
-      subgrid_edges = get_dependencies_of_element(*(struct const_dep_list*)&(unstruct_subgrid->corner_to_corner), i);
+      subgrid_edges = get_dependencies_of_element(unstruct_subgrid->corner_to_corner, i);
       num_curr_subgrid_edges = unstruct_subgrid->corner_to_corner.num_deps_per_element[i];
 
       for (j = 0; j < num_curr_subgrid_edges; ++j) {
@@ -1363,7 +1359,7 @@ void init_unstruct_grid(struct grid * grid, double * coordinates_x,
    grid->child_data = unstruct_grid;
 
    unstruct_grid->cell_to_vertex = cell_to_vertex;
-   invert_dep_list(*(struct const_dep_list*)&cell_to_vertex, &(unstruct_grid->vertex_to_cell));
+   invert_dep_list(cell_to_vertex, &(unstruct_grid->vertex_to_cell));
    unstruct_grid->num_vertices = num_vertices;
 
    init_dep_list(&(unstruct_grid->corner_to_corner));

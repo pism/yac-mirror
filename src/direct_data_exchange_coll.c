@@ -312,7 +312,7 @@ void receive_results(struct communicator * comm, struct comm_message msg,
    set_dependencies(&(exchange->data[msg.src_rank].send_points_per_subdomain),
                     num_subdomains, num_matching_global_ids_per_subdomain,
                     local_ids);
-   copy_dep_list(*(struct const_dep_list*)&(exchange->data[msg.src_rank].send_points_per_subdomain),
+   copy_dep_list(exchange->data[msg.src_rank].send_points_per_subdomain,
                  &(exchange->data[msg.src_rank].recv_points_per_subdomain));
 
    exchange->data[msg.src_rank].send_buffer_position = recv_buffer_position;
@@ -449,7 +449,7 @@ void receive_intersection_data(struct communicator * comm, struct comm_message m
       // set up exchange lists
       set_dependencies(&(exchange->data[msg.src_rank].send_points_per_subdomain),
                        num_subdomains, num_matchting_ids_per_subdomain, local_ids);
-      copy_dep_list(*(struct const_dep_list*)&(exchange->data[msg.src_rank].send_points_per_subdomain),
+      copy_dep_list(exchange->data[msg.src_rank].send_points_per_subdomain,
                     &(exchange->data[msg.src_rank].recv_points_per_subdomain));
 
       exchange->data[msg.src_rank].send_buffer_position = malloc(offset * sizeof(unsigned));

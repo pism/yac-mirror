@@ -47,8 +47,7 @@ int main (void) {
    //---------------
 
    find_overlapping_cells(reg_src_grid, reg_tgt_grid,
-                          *(struct const_dep_list *)&inital_src_to_tgt,
-                          &src_to_tgt);
+                          inital_src_to_tgt, &src_to_tgt);
 
    if (src_to_tgt.num_elements != 4)
       PUT_ERR("wrong number of elements in src_to_tgt\n")
@@ -60,7 +59,7 @@ int main (void) {
    for (i = 0; i < 4; ++i) {
 
       num_matching_overlaps = 0;
-      curr_overlaps = get_dependencies_of_element(*(struct const_dep_list*)&src_to_tgt, i);
+      curr_overlaps = get_dependencies_of_element(src_to_tgt, i);
 
       for (j = 0; j < ref_num_overlap_per_cell[i]; ++j) {
          for (k = 0; k < ref_num_overlap_per_cell[i]; ++k) {

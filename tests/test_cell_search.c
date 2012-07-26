@@ -71,7 +71,7 @@ int main (void) {
          for (i = 0; i < 4; ++i) {
 
             curr_num_deps = 0;
-            curr_deps = get_dependencies_of_element(*(struct const_dep_list*)&deps, i);
+            curr_deps = get_dependencies_of_element(deps, i);
 
             for (j = 0; j < deps.num_deps_per_element[i]; ++j) {
                for (k = 0; k < deps.num_deps_per_element[i]; ++k) {

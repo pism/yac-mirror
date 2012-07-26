@@ -3,7 +3,7 @@
 #include "ensure_array_size.h"
 
 void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_grid,
-                             struct const_dep_list initial_src_to_tgt_dep, 
+                             struct dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep) {
 
    unsigned i;
@@ -43,7 +43,7 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
    init_grid_cell (&src_grid_cell);
 
    copy_grid(tgt_grid, &tgt_grid_copy);
-   struct const_dep_list tgt_cell_neigh_dep = get_cell_neigh_dep_list(&tgt_grid_copy);
+   struct dep_list tgt_cell_neigh_dep = get_cell_neigh_dep_list(&tgt_grid_copy);
 
    // for all src cells
    for (src_index = 0; src_index < num_src_cells; ++src_index) {

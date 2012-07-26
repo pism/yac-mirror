@@ -96,7 +96,7 @@ struct child_grid_data {
    unsigned (*get_corner_x_coord) (struct grid const, unsigned);
    unsigned (*get_corner_y_coord) (struct grid const, unsigned);
    int (*get_aux_grid_cell)(struct grid *, unsigned, unsigned *, enum edge_type *);
-   struct const_dep_list (*get_cell_neigh_dep_list)(struct grid *);
+   struct dep_list (*get_cell_neigh_dep_list)(struct grid *);
    void (*get_boundary_corners) (struct grid *, unsigned *, unsigned *);
    void (*generate_cell_grid)(struct grid *, double *, double *, struct grid *);
    void (*generate_subgrid)(struct grid *, unsigned *, unsigned, struct grid *,
@@ -328,7 +328,7 @@ int get_aux_grid_cell(struct grid * grid, unsigned corner_index,
  * @param[in] grid
  * @return dependency list that contains for each local cell id the local ids of all neighbour cells
  */
-struct const_dep_list get_cell_neigh_dep_list(struct grid * grid);
+struct dep_list get_cell_neigh_dep_list(struct grid * grid);
 
 /**
  * makes a complete copy of a grid

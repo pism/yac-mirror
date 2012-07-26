@@ -113,7 +113,7 @@ void exchange_data_put_(struct data_exchange exchange, unsigned bundle_size,
       for (j = 0; j < num_subdomains; ++j) {
 
          curr_subdomain_num_points = exchange.data[i].send_points_per_subdomain.num_deps_per_element[j];
-         curr_subdomain_local_ids = get_dependencies_of_element(*(struct const_dep_list*)&(exchange.data[i].send_points_per_subdomain), j);
+         curr_subdomain_local_ids = get_dependencies_of_element(exchange.data[i].send_points_per_subdomain, j);
 
          for (k = 0; k < curr_subdomain_num_points; ++k) {
 
@@ -175,7 +175,7 @@ void unpack_exchange_data(double * recv_buffer, double *** data, unsigned bundle
    for (j = 0; j < num_subdomains; ++j) {
 
       curr_subdomain_num_points = exchange_data.recv_points_per_subdomain.num_deps_per_element[j];
-      curr_subdomain_local_ids = get_dependencies_of_element(*(struct const_dep_list*)&(exchange_data.recv_points_per_subdomain), j);
+      curr_subdomain_local_ids = get_dependencies_of_element(exchange_data.recv_points_per_subdomain, j);
 
       for (k = 0; k < curr_subdomain_num_points; ++k) {
 

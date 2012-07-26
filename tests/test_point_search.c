@@ -61,7 +61,7 @@ int main (void) {
 
             if (deps.num_deps_per_element[i] == 0) continue;
 
-            if (get_dependencies_of_element(*(struct const_dep_list*)&deps,i)[0] !=
+            if (get_dependencies_of_element(deps,i)[0] !=
                 ref_deps[i])
                PUT_ERR("error in do_point_search_c(get_dependencies_of_element)\n");
          }
@@ -97,7 +97,7 @@ int main (void) {
          unsigned num_matches;
          for (i = 0; i < 9; ++i) {
 
-            curr_src_corners = get_dependencies_of_element(*(struct const_dep_list*)&deps,i);
+            curr_src_corners = get_dependencies_of_element(deps,i);
 
             num_matches = 0;
 
@@ -174,7 +174,7 @@ int main (void) {
          unsigned num_matches;
          for (i = 0; i < 7; ++i) {
 
-            curr_src_corners = get_dependencies_of_element(*(struct const_dep_list*)&search_results,i);
+            curr_src_corners = get_dependencies_of_element(search_results,i);
 
             num_matches = 0;
 

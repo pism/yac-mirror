@@ -293,7 +293,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
                   const unsigned * matching_cell_ids;
 
                   matching_cell_ids =
-                     get_dependencies_of_element(*(struct const_dep_list*)(temp_cell_search_results+j), k);
+                     get_dependencies_of_element(temp_cell_search_results[j], k);
 
                   // store respective local source cell ids
                   for (l = 0; l < temp_cell_search_results[j].num_deps_per_element[k]; ++l)
@@ -706,9 +706,9 @@ int target_process_has_overlap_with(struct global_search search,
    return (0 < get_total_num_dependencies(search.matching_local_cell_ids[rank]));
 }
 
-struct const_dep_list * get_search_results(struct global_search const search,
-                                           unsigned subdomain_idx,
-                                           unsigned rank) {
+struct dep_list * get_search_results(struct global_search const search,
+                                     unsigned subdomain_idx,
+                                     unsigned rank) {
 
    if (!search.local_domain_is_source)
       abort_message ( "ERROR: local domain is not registered as a source.", __FILE__, __LINE__ );
@@ -719,7 +719,7 @@ struct const_dep_list * get_search_results(struct global_search const search,
    if (rank >= get_comm_size(*(search.comm)))
       abort_message ( "ERROR: rank does not fit.", __FILE__, __LINE__ );
 
-   return (struct const_dep_list *)(search.cell_search_results)[rank] + subdomain_idx;
+   return search.cell_search_results[rank] + subdomain_idx;
 }
 
 int const * get_matching_global_tgt_ids(struct global_search const search,
@@ -738,7 +738,7 @@ int const * get_matching_global_tgt_ids(struct global_search const search,
    return search.global_tgt_ids[rank][subdomain_idx];
 }
 
-struct const_dep_list * get_matching_local_cell_ids(struct global_search const search,
+struct dep_list * get_matching_local_cell_ids(struct global_search const search,
                                                     unsigned rank) {
 
    if (!search.local_domain_is_target)
@@ -750,7 +750,7 @@ struct const_dep_list * get_matching_local_cell_ids(struct global_search const s
       exit(EXIT_FAILURE);
    }
 
-   return (struct const_dep_list*)(search.matching_local_cell_ids + rank);
+   return search.matching_local_cell_ids + rank;
 }
 
 struct communicator * get_communicator(struct global_search search) {

@@ -91,7 +91,7 @@ void add_dependencies (struct dep_list * list, unsigned element,
       list->prescan[i] += num_dependencies;
 }
 
-void invert_dep_list(struct const_dep_list dep, struct dep_list * inv_dep) {
+void invert_dep_list(struct dep_list dep, struct dep_list * inv_dep) {
 
    unsigned i, j, num_total_deps;
    unsigned max_index;
@@ -153,7 +153,7 @@ void invert_dep_list(struct const_dep_list dep, struct dep_list * inv_dep) {
    free (curr_num_deps_per_element);
 }
 
-unsigned const * get_dependencies_of_element (struct const_dep_list list, unsigned index) {
+unsigned const * get_dependencies_of_element (struct dep_list list, unsigned index) {
 
    return list.dependencies + list.prescan[index];
 }
@@ -217,7 +217,7 @@ void get_dependency(struct dep_list list, unsigned dep_index, unsigned * index,
    *dependency = list.dependencies[dep_index];
 }
 
-void copy_dep_list(struct const_dep_list src, struct dep_list * tgt) {
+void copy_dep_list(struct dep_list src, struct dep_list * tgt) {
 
    unsigned num_total_deps;
 

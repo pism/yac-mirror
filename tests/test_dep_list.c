@@ -33,7 +33,7 @@ int main (void) {
       unsigned ref_num_deps_per_element[4] = {4,2,2,1};
       unsigned ref_dependencies[9] = {0,1,2,3, 1,3, 2,3, 3};
 
-      invert_dep_list(*(struct const_dep_list *)&list, &inv_list);
+      invert_dep_list(list, &inv_list);
 
       if (inv_list.num_elements != ref_num_elements)
          PUT_ERR("wrong num_elements after inversion\n")
@@ -80,7 +80,7 @@ int main (void) {
       unsigned element_to_remove = 2;
 
       init_dep_list(&temp_list);
-      copy_dep_list(*(struct const_dep_list*)&list, &temp_list);
+      copy_dep_list(list, &temp_list);
 
       remove_dependencies_of_elements(&temp_list, &element_to_remove, 1);
 
@@ -106,7 +106,7 @@ int main (void) {
       unsigned index_to_remove = 0;
 
       init_dep_list(&temp_list);
-      copy_dep_list(*(struct const_dep_list*)&list, &temp_list);
+      copy_dep_list(list, &temp_list);
 
       remove_dependencies(&temp_list, &index_to_remove, 1);
 
@@ -131,7 +131,7 @@ int main (void) {
       struct dep_list temp_list;
 
       init_dep_list(&temp_list);
-      copy_dep_list(*(struct const_dep_list*)&list, &temp_list);
+      copy_dep_list(list, &temp_list);
 
       unsigned new_dependencies[2] = {2,3};
 
@@ -161,7 +161,7 @@ int main (void) {
       struct dep_list temp_list;
 
       init_dep_list(&temp_list);
-      copy_dep_list(*(struct const_dep_list*)&list, &temp_list);
+      copy_dep_list(list, &temp_list);
 
       unsigned new_dependencies[2][2] = {{1,2},{4,5}};
 

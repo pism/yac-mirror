@@ -987,7 +987,7 @@ void test_grid_cell_neigh_dep_3x3_0x0 (struct grid * grid, char * grid_name) {
    unsigned num_matching_neighs;
    unsigned const * curr_neighs;
 
-   struct const_dep_list cell_neigh_dep = get_cell_neigh_dep_list(grid);
+   struct dep_list cell_neigh_dep = get_cell_neigh_dep_list(grid);
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
@@ -1056,7 +1056,7 @@ void test_grid_cell_neigh_dep_3x2_0x0 (struct grid * grid, char * grid_name) {
    unsigned num_matching_neighs;
    unsigned const * curr_neighs;
 
-   struct const_dep_list cell_neigh_dep = get_cell_neigh_dep_list(grid);
+   struct dep_list cell_neigh_dep = get_cell_neigh_dep_list(grid);
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
@@ -1129,7 +1129,7 @@ void test_grid_cell_neigh_dep_3x3_1x0 (struct grid * grid, char * grid_name) {
    unsigned num_matching_neighs;
    unsigned const * curr_neighs;
 
-   struct const_dep_list cell_neigh_dep = get_cell_neigh_dep_list(grid);
+   struct dep_list cell_neigh_dep = get_cell_neigh_dep_list(grid);
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
@@ -1198,7 +1198,7 @@ void test_grid_cell_neigh_dep_3x2_1x0 (struct grid * grid, char * grid_name) {
    unsigned num_matching_neighs;
    unsigned const * curr_neighs;
 
-   struct const_dep_list cell_neigh_dep = get_cell_neigh_dep_list(grid);
+   struct dep_list cell_neigh_dep = get_cell_neigh_dep_list(grid);
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
@@ -1264,7 +1264,7 @@ void test_grid_cell_neigh_dep_4x1_0x0 (struct grid * grid, char * grid_name) {
    unsigned num_matching_neighs;
    unsigned const * curr_neighs;
 
-   struct const_dep_list cell_neigh_dep = get_cell_neigh_dep_list(grid);
+   struct dep_list cell_neigh_dep = get_cell_neigh_dep_list(grid);
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);

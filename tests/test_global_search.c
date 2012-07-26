@@ -129,7 +129,7 @@ int main (void) {
       // check source results
       //---------------------
 
-      struct const_dep_list * results;
+      struct dep_list * results;
       int const * global_tgt_ids;
 
       results = get_search_results(search[0], 0, 1);
@@ -166,7 +166,7 @@ int main (void) {
       // check target results
       //---------------------
 
-      struct const_dep_list * matching_local_cells;
+      struct dep_list * matching_local_cells;
 
       matching_local_cells = get_matching_local_cell_ids(search[1], 0);
 
@@ -306,7 +306,7 @@ int main (void) {
       // check source results
       //---------------------
 
-      struct const_dep_list * results;
+      struct dep_list * results;
       int const * global_tgt_ids;
 
       unsigned ref_num_src_per_tgt[2][4] = {{1,2,2,4},{4,2,2,1}};
@@ -347,7 +347,7 @@ int main (void) {
       // check target results
       //---------------------
 
-      struct const_dep_list * matching_local_cells;
+      struct dep_list * matching_local_cells;
 
       for (k = 0; k < 2; ++k) {
 
@@ -512,7 +512,7 @@ int main (void) {
       // check source results
       //---------------------
 
-      struct const_dep_list * results;
+      struct dep_list * results;
       int const * global_tgt_ids;
 
       unsigned ref_num_src_per_tgt[2][6] = {{4,2,4,2,4,2},{2,4,2,4,2,4}};
@@ -557,7 +557,7 @@ int main (void) {
       // check target results
       //---------------------
 
-      struct const_dep_list * matching_local_cells;
+      struct dep_list * matching_local_cells;
 
       for (k = 0; k < 2; ++k) {
 
@@ -722,7 +722,7 @@ int main (void) {
       // check source results
       //---------------------
 
-      struct const_dep_list * results;
+      struct dep_list * results;
       int const * global_tgt_ids;
 
       unsigned ref_num_src_per_tgt[2][2][8] = {{{2,1,4,2,4,2,2,1},{1,2,2,4,2,4,1,2}},
