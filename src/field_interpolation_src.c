@@ -287,6 +287,9 @@ process_collected_target_requests(struct field_interpolation_src * inter_src,
  *
  * once all points are collected an interpolation method stack
  * is applied to the collected data
+ *
+ * the matching comm_recv_callback can be found in the field_interpolation_src
+ * constructor (\ref new_field_interpolation_src)
  */
 static void
 receive_interpolation_init_header_callback(struct communicator * comm,
@@ -417,8 +420,8 @@ return_interpolation_points(struct field_interpolation_src * inter_src,
       }
 
       // return global ids of interpolation points to targets
-      //! the matching receive can be found in the field_interpolation_tgt routine
-      //! \ref send_interpolation_data
+      // the matching receive can be found in the field_interpolation_tgt routine
+      // \ref send_interpolation_data
       comm_bsend(interpolated_points, curr_num_interpolated_points, COMM_INT,
                  target_requests[i].rank, inter_src->tags.results_send,
                  inter_src->comm);
@@ -526,8 +529,8 @@ send_halo_requests(struct field_interpolation_src * inter_src,
          comm_bsend(send_buffer, num_points_to_send, COMM_INT, i,
                     inter_src->tags.halo_data_send, inter_src->halo_comm);
 
-      //! the matching receive can be found in the field_interpolation_src constructor
-      //! (\ref new_field_interpolation_src)
+      // the matching receive can be found in the field_interpolation_src constructor
+      // (new_field_interpolation_src)
       comm_bsend(num_points_to_send_per_point_set, inter_src->num_points_per_subdomain,
                  COMM_UINT, i, inter_src->tags.halo_send, inter_src->halo_comm);
    }
@@ -543,6 +546,10 @@ send_halo_requests(struct field_interpolation_src * inter_src,
  * interpolation method stack is finished
  *
  * (this routine is called on the source side)
+ *
+ * the callback is set in the field_interpolation_src constructor
+ *(\ref new_field_interpolation_src)via the interpolation method
+ * routine \ref set_finish_callback_interpolation_method
  */
 static void method_finish_callback(void * data) {
 
@@ -585,6 +592,9 @@ static void method_finish_callback(void * data) {
  * stores these points in interpolation.halo_send_points, which is
  * then used in the halo exchange before the interpolation in a put
  * operation
+ *
+ * the matching comm_recv_callback can be found in the field_interpolation_src
+ * constructor (\ref new_field_interpolation_src)
  */
 static void
 receive_interpolation_halo_callback(struct communicator * comm,
@@ -765,8 +775,8 @@ new_field_interpolation_src(struct coupling_field * field,
 
       for (i = 0; i < comm_size; ++i)
          if (source_process_has_overlap_with(*(inter_src->search), i))
-            //! the matching send can be found in field_interpolation_tgt routine
-            //! \ref send_interpolation_data
+            // the matching send can be found in field_interpolation_tgt routine
+            // send_interpolation_data
             comm_recv_callback(2, COMM_UINT, i, inter_src->tags.point_data_header_recv,
                                inter_src->comm, search_data,
                                receive_interpolation_init_header_callback, NULL);
@@ -807,7 +817,7 @@ new_field_interpolation_src(struct coupling_field * field,
          halo_search_data->local_domain = inter_src->search->local_domain;
          halo_search_data->inter_src = inter_src;
 
-         //! the matching send can be found in the routine \ref send_halo_requests
+         // the matching send can be found in the routine \ref send_halo_requests
          comm_recv_callback(inter_src->num_points_per_subdomain, COMM_UINT, i,
                             inter_src->tags.halo_recv, inter_src->halo_comm,
                             halo_search_data, receive_interpolation_halo_callback, NULL);

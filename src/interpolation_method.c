@@ -123,6 +123,8 @@ static void insertion_sort(int element, int * a, unsigned * curr_length) {
    }
 }
 
+//! this routine is called by the communication layer via a call to
+//! comm_recv_callback in \ref exchange_results_init
 static void recv_global_ids_callback(struct communicator * comm,
                                      struct comm_message msg,
                                      void * user_data) {
@@ -280,6 +282,7 @@ void exchange_results_init(struct interpolation_method * method,
    // receive the global ids that can be interpolated by the other processes
    for (i = 0; i < comm_size; ++i)
       if (i != comm_rank)
+         // the matching send can be found a few lines above in this routine
          comm_recv_callback(1, COMM_UINT, i, tags.results_global_ids_header_recv,
                             comm, exchange_data, recv_global_ids_callback, NULL);
 }

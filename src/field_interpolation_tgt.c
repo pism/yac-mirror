@@ -153,6 +153,8 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * inter_tgt,
 
 /**
  * receives from source process the global ids of points which are interpolated by it
+ *
+ * the matching call to comm_recv_callback can be found in \ref send_interpolation_data
  */
 static void
 receive_interpolation_results_callback(struct communicator * comm,
@@ -492,8 +494,8 @@ send_interpolation_data(struct field_interpolation_tgt * inter_tgt, unsigned ran
    search_data->inter_tgt = inter_tgt;
 
    // set up receive for results
-   //! the matching send can be found in the field_interpolation_src routine
-   //! \ref return_interpolation_points
+   // the matching send can be found in the field_interpolation_src routine
+   // return_interpolation_points
    comm_recv_callback(num_points_to_send, COMM_INT, rank,
                       inter_tgt->tags.results_recv,
                       inter_tgt->comm, search_data,
@@ -517,8 +519,8 @@ send_interpolation_data(struct field_interpolation_tgt * inter_tgt, unsigned ran
    header[1] = point_location;
 
    // send header (buffer size, point_location)
-   //! the matching receive can be found in the field_interpolation_src constructor
-   //! (\ref new_field_interpolation_src)
+   // the matching receive can be found in the field_interpolation_src constructor
+   // (new_field_interpolation_src)
    comm_bsend(header, 2, COMM_UINT, rank, inter_tgt->tags.point_data_header_send,
               inter_tgt->comm);
 }
