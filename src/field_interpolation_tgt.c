@@ -492,6 +492,8 @@ send_interpolation_data(struct field_interpolation_tgt * inter_tgt, unsigned ran
    search_data->inter_tgt = inter_tgt;
 
    // set up receive for results
+   //! the matching send can be found in the field_interpolation_src routine
+   //! \ref return_interpolation_points
    comm_recv_callback(num_points_to_send, COMM_INT, rank,
                       inter_tgt->tags.results_recv,
                       inter_tgt->comm, search_data,
@@ -515,6 +517,8 @@ send_interpolation_data(struct field_interpolation_tgt * inter_tgt, unsigned ran
    header[1] = point_location;
 
    // send header (buffer size, point_location)
+   //! the matching receive can be found in the field_interpolation_src constructor
+   //! (\ref new_field_interpolation_src)
    comm_bsend(header, 2, COMM_UINT, rank, inter_tgt->tags.point_data_header_send,
               inter_tgt->comm);
 }
