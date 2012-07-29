@@ -1,3 +1,5 @@
+package gui;
+
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
@@ -9,17 +11,22 @@ import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
+import xml.XmlDomHandler;
+
 public class CouplingGUI extends JFrame {
 	
 	private static final long serialVersionUID = -7711453401208171541L;
 	private static final String TITLE = "Coupling GUI";
 	
+	private XmlDomHandler handler;
+	
 	public CouplingGUI() {
-		Panel panel = new Panel();
+        initMenuBar();
+        initDom();
+        
+        Panel panel = new Panel(handler);
         getContentPane().add(panel);
         panel.setLayout(null);
-        
-        initMenuBar();
         
         setTitle(TITLE);
 		setSize(600, 400);
@@ -27,9 +34,6 @@ public class CouplingGUI extends JFrame {
 		setDefaultCloseOperation(EXIT_ON_CLOSE);	// not hide but exit
 	}
 	
-	/**
-	 * @param args
-	 */
 	public static void main(String[] args) {
 		SwingUtilities.invokeLater(new Runnable() {
 			@Override
@@ -92,5 +96,9 @@ public class CouplingGUI extends JFrame {
         
         menuBar.add(file);
         setJMenuBar(menuBar);
+	}
+	
+	private void initDom() {
+		handler = new XmlDomHandler("res/xml/component1.xml");
 	}
 }
