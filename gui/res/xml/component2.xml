@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component
+	xmlns="http://www.w3schools.com"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	
+	<id>2</id>
+	<name>ICON-atmosphere</name>
+	<model>...</model>
+	<simulated>atmosphere</simulated>
+	<transients>
+		<transient id="1" transient_standard_name="sea_surface_temperature" />
+		<transient id="2" transient_standard_name="age_of_sea_ice" />
+		<transient id="3" transient_standard_name="air_density" />
+		<transient id="4" transient_standard_name="air_pressure_at_sea_level" />
+	</transients>
+	<grids>
+		<grid id="1">name1</grid>
+		<grid id="2">name2</grid>
+	</grids>
+
+</component>
