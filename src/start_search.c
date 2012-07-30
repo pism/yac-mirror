@@ -8,13 +8,19 @@
 #include "search.h"
 #include "config_xml.h"
 #include "create_task_list.h"
+#include "global_search.h"
+#include "domain.h"
+#include "xml/interpolation_enum.h"
+#include "interpolation_method.h"
+#include "interpolation_method_avg.h"
+#include "interpolation_method_fixed.h"
 
 int start_search ( int nbr_comps,
                    int * comp_ids,
                    int nbr_fields,
                    int * field_ids ) {
 
-  int i;
+  int i, ii, j;
 
   struct transient_couple *transient_couple; 
   int nbr_of_all_transient_couples;
@@ -86,6 +92,63 @@ int start_search ( int nbr_comps,
 
   int nbr_basic_searches = get_number_of_basic_searches ();
 
+  unsigned local_domain_is_source;
+  unsigned local_domain_is_target;
+
+  struct global_search * search;
+  struct domain * local_domain;
+  char * remote_domain_name;
+  struct communicator * comm;
+  struct communicator global_comm; // how to get the global communicator ?????
+
+  double fixed_value = 4711.0;
+
+  search = malloc ( nbr_basic_searches * sizeof(*search) );
+  local_domain = malloc ( 1 * sizeof (*local_domain) );
+
+  for ( i = 0; i < nbr_basic_searches; i++ ) {
+
+    switch (basic_search[i].role) {
+
+    case (SENDER):
+      {
+	local_domain_is_source = 1;
+        local_domain_is_target = 0;
+
+	local_domain = unique_id_to_pointer( basic_search[i].source_domain_id);
+	remote_domain_name = "dummy" ; // from where do we get this target domain name ????
+	break;
+      }
+
+    case (RECEIVER):
+      {
+	local_domain_is_source = 0;
+	local_domain_is_target = 1;
+	local_domain = unique_id_to_pointer( basic_search[i].target_domain_id);
+	remote_domain_name = "dummy" ; // from where do we get this source domain name ????
+        break;
+      }
+
+    case (HYBRID):
+      {
+	local_domain_is_source = 1;
+	local_domain_is_target = 1;
+
+	abort_message ( "ERROR: start_search: cannot yet handle HYBRID.", __FILE__, __LINE__ );
+      }
+
+    default:
+      abort_message ( "ERROR: start_search: cannot yet handle NONE.", __FILE__, __LINE__ );
+
+    };
+ 
+    init_global_search ( &search[i], local_domain, remote_domain_name, &global_comm,
+			 local_domain_is_source, local_domain_is_target );
+  }
+
+  for ( i = 0; i < nbr_basic_searches; i++ )
+    enddef_global_search ( &search[i] );
+
   for ( i = 0; i < nbr_basic_searches; i++ ) {
 #ifdef VERBOSE
     printf ( ".. start_search basic: %i : %i %i %i %i\n", i,
@@ -102,6 +165,47 @@ int start_search ( int nbr_comps,
   /* Next, perform the final search */
 
   int nbr_final_searches = get_number_of_final_searches ();
+
+  struct interpolation_method *interpolation_method;
+  struct coupling_field *field;
+  struct communicator domain_comm; // where do we get this communicator ????
+
+  field = malloc ( 1 * sizeof*field);
+
+  for ( i = 0 ; i < nbr_of_all_transient_couples; i++ ) {
+
+    field = unique_id_to_pointer(field_ids[i]);
+
+    ii = transient_couple[i].final_search_idx;
+
+    interpolation_method = malloc ( final_search[ii].no_interpolations * sizeof(*interpolation_method) );
+
+    for ( j = 0; j< final_search[i].no_interpolations; j++ ) {
+
+      switch (final_search[i].interpolation[j]) {
+
+      case (FIXED_VALUE):
+	{
+
+	  // is this correct????
+
+	  interpolation_method[j] = *new_interpolation_method_fixed ( fixed_value, &search[final_search[ii].basic_search_idx], &domain_comm );
+	  break;
+	}
+
+      case (AVERAGE):
+	{
+	  interpolation_method[j] = *new_interpolation_method_avg ( &search[final_search[ii].basic_search_idx], field, 0 );
+	  break;
+	}
+      default:
+        abort_message ( "ERROR: start_search: interpolation not supported.", __FILE__, __LINE__ );
+      };
+    }
+    
+    free(interpolation_method);
+  }
+  free(field);
 
   for ( i = 0; i < nbr_final_searches; i++ ) {
 #ifdef VERBOSE
