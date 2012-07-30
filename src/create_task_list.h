@@ -34,7 +34,7 @@ struct final_search {
   int source_comp_id;    //!< global source component ID
   int source_domain_id;  //!< global source domain ID
   int target_comp_id;    //!< global target component ID
-  int target_domain_id;  //!< global target component ID
+  int target_domain_id;  //!< global target domain ID
   int no_interpolations; //!< number of interpolations requested
   int * interpolation;   //!< interpolation type
   int basic_search_idx;  //!< link to basic search
