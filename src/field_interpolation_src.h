@@ -10,6 +10,12 @@
  * @param[in] other_field_name name of the source field
  * @param[in] methods          interpolation method stack that is to be used for the interpolation
  * @return field interpolation object
+ *
+ * @remarks The interpolation starts by applying the first entry in methods to the points
+ *          that are to be interpolated. All points that could not be interpolated are
+ *          are passed to next interpolation in methods. This is done recursively until
+ *          until the last entry in methods is reached.
+ * @remarks the last entry in methods has to be NULL
  */
 struct field_interpolation *
 new_field_interpolation_src(struct coupling_field * field,
