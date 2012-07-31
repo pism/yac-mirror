@@ -216,6 +216,8 @@ int start_search ( int nbr_comps,
 
     enddef_field_interpolation(interpolation);
 
+    for (j = 0; j < final_search[i].no_interpolations; ++j)
+      delete_interpolation_method(interpolation_method_stack[j]);
     free(interpolation_method_stack);
   }
 
