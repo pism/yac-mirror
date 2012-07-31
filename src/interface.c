@@ -7,7 +7,7 @@
 #include "points.h"
 #include "mask.h"
 #include "fields.h"
-#include "exchange.h"
+#include "field_interpolation.h"
 #include "interface.h"
 #include "utils.h"
 #include "dep_list.h"
@@ -639,12 +639,18 @@ struct temp_subdomain {
                      int    *info,
                      int    *ierr ) {
 
-       *ierr = yac_get ( field_id,
-                         nbr_hor_points,
-                         nbr_vrt_bundles,
-                         recv_field,
-                         info );
+       struct field_interpolation *interpolation;
+       struct coupling_field *cpl_field;
 
+       *ierr = 1;
+       *info = 0;
+
+       cpl_field = unique_id_to_pointer(field_id);
+       interpolation = unique_id_to_pointer(cpl_field->interpolation_id);
+
+       // get_field ( interpolation, recv_field );
+
+       *ierr = 0;
        return;
      }
 
@@ -656,10 +662,17 @@ struct temp_subdomain {
                      double *send_field,
                      int    *ierr ) {
 
-       *ierr = yac_put ( field_id,
-                         nbr_hor_points,
-                         nbr_vrt_bundles,
-                         send_field );
+       struct field_interpolation *interpolation;
+       struct coupling_field *cpl_field;
+
+       *ierr = 1;
+
+       cpl_field = unique_id_to_pointer(field_id);
+       interpolation = unique_id_to_pointer(cpl_field->interpolation_id);
+
+       // put_field ( interpolation, send_field );
+
+       *ierr = 0;
        return;
      }
 
