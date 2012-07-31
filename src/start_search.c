@@ -14,6 +14,7 @@
 #include "interpolation_method.h"
 #include "interpolation_method_avg.h"
 #include "interpolation_method_fixed.h"
+#include "field_interpolation_src_tgt.h"
 
 int start_search ( int nbr_comps,
                    int * comp_ids,
@@ -166,11 +167,10 @@ int start_search ( int nbr_comps,
 
   int nbr_final_searches = get_number_of_final_searches ();
 
-  struct interpolation_method *interpolation_method;
+  struct field_interpolation * interpolation;
+  struct interpolation_method **interpolation_method_stack;
   struct coupling_field *field;
   struct communicator domain_comm; // where do we get this communicator ????
-
-  field = malloc ( 1 * sizeof*field);
 
   for ( i = 0 ; i < nbr_of_all_transient_couples; i++ ) {
 
@@ -178,7 +178,7 @@ int start_search ( int nbr_comps,
 
     ii = transient_couple[i].final_search_idx;
 
-    interpolation_method = malloc ( final_search[ii].no_interpolations * sizeof(*interpolation_method) );
+    *interpolation_method_stack = malloc ( (final_search[ii].no_interpolations+1) * sizeof(*interpolation_method_stack) );
 
     for ( j = 0; j< final_search[i].no_interpolations; j++ ) {
 
@@ -189,13 +189,13 @@ int start_search ( int nbr_comps,
 
           // is this correct????
 
-          interpolation_method[j] = *new_interpolation_method_fixed ( fixed_value, &search[final_search[ii].basic_search_idx], &domain_comm );
+          *interpolation_method_stack[j] = *new_interpolation_method_fixed ( fixed_value, &search[final_search[ii].basic_search_idx], &domain_comm );
           break;
         }
 
       case (AVERAGE):
         {
-          interpolation_method[j] = *new_interpolation_method_avg ( &search[final_search[ii].basic_search_idx], field, 0 );
+          *interpolation_method_stack[j] = *new_interpolation_method_avg ( &search[final_search[ii].basic_search_idx], field, 0 );
           break;
         }
       default:
@@ -203,9 +203,18 @@ int start_search ( int nbr_comps,
       };
     }
 
-    free(interpolation_method);
+    interpolation_method_stack[final_search[i].no_interpolations] = NULL;
+
+    interpolation = malloc ( 1 * sizeof(*interpolation) );
+
+    field->interpolation_id = pointer_to_unique_id(interpolation);
+
+    interpolation = new_field_interpolation_src_tgt ( field, &search[final_search[ii].basic_search_idx], field->name, interpolation_method_stack, 0 );
+
+    enddef_field_interpolation(interpolation);
+
+    free(interpolation_method_stack);
   }
-  free(field);
 
   for ( i = 0; i < nbr_final_searches; i++ ) {
 #ifdef VERBOSE
