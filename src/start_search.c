@@ -168,11 +168,13 @@ int start_search ( int nbr_comps,
   struct field_interpolation * interpolation;
   struct interpolation_method **interpolation_method_stack;
   struct coupling_field *field;
-  struct communicator domain_comm; // where do we get this communicator ????
+  struct communicator * domain_comm;
 
   for ( i = 0 ; i < nbr_of_all_transient_couples; i++ ) {
 
     field = unique_id_to_pointer(field_ids[i]);
+
+    domain_comm = get_domain_comm(field->domain);
 
     ii = transient_couple[i].final_search_idx;
 
@@ -187,7 +189,7 @@ int start_search ( int nbr_comps,
 
           // is this correct????
 
-          interpolation_method_stack[j] = new_interpolation_method_fixed ( fixed_value, &search[final_search[ii].basic_search_idx], &domain_comm );
+          interpolation_method_stack[j] = new_interpolation_method_fixed ( fixed_value, &search[final_search[ii].basic_search_idx], domain_comm );
           break;
         }
 
