@@ -189,17 +189,23 @@ int start_search ( int nbr_comps,
 
           // is this correct????
 
-          interpolation_method_stack[j] = new_interpolation_method_fixed ( fixed_value, &search[final_search[ii].basic_search_idx], domain_comm );
+          interpolation_method_stack[j] =
+            new_interpolation_method_fixed ( fixed_value,
+                                             &search[final_search[ii].basic_search_idx],
+                                             domain_comm );
           break;
         }
 
       case (AVERAGE):
         {
-          interpolation_method_stack[j] = new_interpolation_method_avg ( &search[final_search[ii].basic_search_idx], field, 0 );
+          interpolation_method_stack[j] =
+            new_interpolation_method_avg ( &search[final_search[ii].basic_search_idx],
+                                           field, 0 );
           break;
         }
       default:
-        abort_message ( "ERROR: start_search: interpolation not supported.", __FILE__, __LINE__ );
+        abort_message ( "ERROR: start_search: interpolation not supported.",
+                        __FILE__, __LINE__ );
       };
     }
 
@@ -207,7 +213,9 @@ int start_search ( int nbr_comps,
 
     field->interpolation_id = pointer_to_unique_id(interpolation);
 
-    interpolation = new_field_interpolation_src_tgt ( field, &search[final_search[ii].basic_search_idx], field->name, interpolation_method_stack, 0 );
+    interpolation =
+      new_field_interpolation_src_tgt ( field, &search[final_search[ii].basic_search_idx],
+                                        field->name, interpolation_method_stack, 0 );
 
     enddef_field_interpolation(interpolation);
 
