@@ -49,7 +49,7 @@ int start_search ( int nbr_comps,
 #endif
 
   /* Determine the role of the local process, whether it serves as a
-     target or a source and add intormation to transient_couple. */
+     target or a source and add information to transient_couple. */
 
 #ifdef VERBOSE
   printf (".. start_search: get_role\n");
@@ -61,7 +61,7 @@ int start_search ( int nbr_comps,
   }
 
   /* Find the domain on which the coupling field/transient is defined
-     and add intormation to transient_couple. */
+     and add information to transient_couple. */
 
 #ifdef VERBOSE
   printf (".. start_search: get_transient_domain\n");
