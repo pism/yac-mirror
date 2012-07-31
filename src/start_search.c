@@ -104,7 +104,6 @@ int start_search ( int nbr_comps,
   double fixed_value = 4711.0;
 
   search = malloc ( nbr_basic_searches * sizeof(*search) );
-  local_domain = malloc ( 1 * sizeof (*local_domain) );
 
   for ( i = 0; i < nbr_basic_searches; i++ ) {
 
@@ -204,8 +203,6 @@ int start_search ( int nbr_comps,
 
     interpolation_method_stack[final_search[i].no_interpolations] = NULL;
 
-    interpolation = malloc ( 1 * sizeof(*interpolation) );
-
     field->interpolation_id = pointer_to_unique_id(interpolation);
 
     interpolation = new_field_interpolation_src_tgt ( field, &search[final_search[ii].basic_search_idx], field->name, interpolation_method_stack, 0 );
@@ -225,6 +222,9 @@ int start_search ( int nbr_comps,
              final_search[i].interpolation[0]);
 #endif
   }
+  
+  free(global_comp_ids);
+
   return 0;
 }
 
