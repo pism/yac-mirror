@@ -99,7 +99,6 @@ int start_search ( int nbr_comps,
   struct global_search * search;
   struct domain * local_domain;
   char * remote_domain_name;
-  struct communicator * comm;
   struct communicator global_comm; // how to get the global communicator ?????
 
   double fixed_value = 4711.0;
