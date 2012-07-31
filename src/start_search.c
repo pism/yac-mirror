@@ -22,7 +22,7 @@ int start_search ( int nbr_comps,
 
   int i, ii, j;
 
-  struct transient_couple *transient_couple; 
+  struct transient_couple *transient_couple;
   int nbr_of_all_transient_couples;
   int action;
 
@@ -30,7 +30,7 @@ int start_search ( int nbr_comps,
   struct component * component;
 
   global_comp_ids = malloc ( nbr_comps * sizeof(*global_comp_ids) );
- 
+
   for ( i = 0; i < nbr_comps; i++ ) {
     component = unique_id_to_pointer(comp_ids[i]);
     global_comp_ids[i] = component->global_comp_id;
@@ -87,7 +87,7 @@ int start_search ( int nbr_comps,
   the end of the run? */
 
   destroy_config_xml ();
-  
+
   /* First do the basic search be using the cells only */
 
   int nbr_basic_searches = get_number_of_basic_searches ();
@@ -112,38 +112,38 @@ int start_search ( int nbr_comps,
 
     case (SENDER):
       {
-	local_domain_is_source = 1;
+        local_domain_is_source = 1;
         local_domain_is_target = 0;
 
-	local_domain = unique_id_to_pointer( basic_search[i].source_domain_id);
-	remote_domain_name = "dummy" ; // from where do we get this target domain name ????
-	break;
+        local_domain = unique_id_to_pointer( basic_search[i].source_domain_id);
+        remote_domain_name = "dummy" ; // from where do we get this target domain name ????
+        break;
       }
 
     case (RECEIVER):
       {
-	local_domain_is_source = 0;
-	local_domain_is_target = 1;
-	local_domain = unique_id_to_pointer( basic_search[i].target_domain_id);
-	remote_domain_name = "dummy" ; // from where do we get this source domain name ????
+        local_domain_is_source = 0;
+        local_domain_is_target = 1;
+        local_domain = unique_id_to_pointer( basic_search[i].target_domain_id);
+        remote_domain_name = "dummy" ; // from where do we get this source domain name ????
         break;
       }
 
     case (HYBRID):
       {
-	local_domain_is_source = 1;
-	local_domain_is_target = 1;
+        local_domain_is_source = 1;
+        local_domain_is_target = 1;
 
-	abort_message ( "ERROR: start_search: cannot yet handle HYBRID.", __FILE__, __LINE__ );
+        abort_message ( "ERROR: start_search: cannot yet handle HYBRID.", __FILE__, __LINE__ );
       }
 
     default:
       abort_message ( "ERROR: start_search: cannot yet handle NONE.", __FILE__, __LINE__ );
 
     };
- 
+
     init_global_search ( &search[i], local_domain, remote_domain_name, &global_comm,
-			 local_domain_is_source, local_domain_is_target );
+                         local_domain_is_source, local_domain_is_target );
   }
 
   for ( i = 0; i < nbr_basic_searches; i++ )
@@ -185,24 +185,24 @@ int start_search ( int nbr_comps,
       switch (final_search[i].interpolation[j]) {
 
       case (FIXED_VALUE):
-	{
+        {
 
-	  // is this correct????
+          // is this correct????
 
-	  interpolation_method[j] = *new_interpolation_method_fixed ( fixed_value, &search[final_search[ii].basic_search_idx], &domain_comm );
-	  break;
-	}
+          interpolation_method[j] = *new_interpolation_method_fixed ( fixed_value, &search[final_search[ii].basic_search_idx], &domain_comm );
+          break;
+        }
 
       case (AVERAGE):
-	{
-	  interpolation_method[j] = *new_interpolation_method_avg ( &search[final_search[ii].basic_search_idx], field, 0 );
-	  break;
-	}
+        {
+          interpolation_method[j] = *new_interpolation_method_avg ( &search[final_search[ii].basic_search_idx], field, 0 );
+          break;
+        }
       default:
         abort_message ( "ERROR: start_search: interpolation not supported.", __FILE__, __LINE__ );
       };
     }
-    
+
     free(interpolation_method);
   }
   free(field);
