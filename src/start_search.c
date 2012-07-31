@@ -176,7 +176,7 @@ int start_search ( int nbr_comps,
 
     ii = transient_couple[i].final_search_idx;
 
-    *interpolation_method_stack = malloc ( (final_search[ii].no_interpolations+1) * sizeof(*interpolation_method_stack) );
+    interpolation_method_stack = malloc ( (final_search[ii].no_interpolations+1) * sizeof(*interpolation_method_stack) );
 
     for ( j = 0; j< final_search[i].no_interpolations; j++ ) {
 
@@ -187,13 +187,13 @@ int start_search ( int nbr_comps,
 
           // is this correct????
 
-          *interpolation_method_stack[j] = *new_interpolation_method_fixed ( fixed_value, &search[final_search[ii].basic_search_idx], &domain_comm );
+          interpolation_method_stack[j] = new_interpolation_method_fixed ( fixed_value, &search[final_search[ii].basic_search_idx], &domain_comm );
           break;
         }
 
       case (AVERAGE):
         {
-          *interpolation_method_stack[j] = *new_interpolation_method_avg ( &search[final_search[ii].basic_search_idx], field, 0 );
+          interpolation_method_stack[j] = new_interpolation_method_avg ( &search[final_search[ii].basic_search_idx], field, 0 );
           break;
         }
       default:
