@@ -99,7 +99,7 @@ int start_search ( int nbr_comps,
   struct global_search * search;
   struct domain * local_domain;
   char * remote_domain_name;
-  struct communicator global_comm; // how to get the global communicator ?????
+  struct communicator * global_comm; // how to get the global communicator ?????
 
   double fixed_value = 4711.0;
 
@@ -141,7 +141,7 @@ int start_search ( int nbr_comps,
 
     };
 
-    init_global_search ( &search[i], local_domain, remote_domain_name, &global_comm,
+    init_global_search ( &search[i], local_domain, remote_domain_name, global_comm,
                          local_domain_is_source, local_domain_is_target );
   }
 
@@ -186,9 +186,6 @@ int start_search ( int nbr_comps,
 
       case (FIXED_VALUE):
         {
-
-          // is this correct????
-
           interpolation_method_stack[j] =
             new_interpolation_method_fixed ( fixed_value,
                                              &search[final_search[ii].basic_search_idx],
