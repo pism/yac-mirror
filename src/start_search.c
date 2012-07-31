@@ -9,12 +9,13 @@
 #include "config_xml.h"
 #include "create_task_list.h"
 #include "global_search.h"
+#include "points.h"
 #include "domain.h"
 #include "xml/interpolation_enum.h"
 #include "interpolation_method.h"
 #include "interpolation_method_avg.h"
 #include "interpolation_method_fixed.h"
-#include "field_interpolation_src_tgt.h"
+#include "field_interpolation.h"
 
 int start_search ( int nbr_comps,
                    int * comp_ids,
@@ -208,17 +209,47 @@ int start_search ( int nbr_comps,
 
     interpolation_method_stack[final_search[i].no_interpolations] = NULL;
 
-    field->interpolation_id = pointer_to_unique_id(interpolation);
+    switch (transient_couple[i].role) {
 
-    interpolation =
-      new_field_interpolation_src_tgt ( field, &search[final_search[ii].basic_search_idx],
-                                        field->name, interpolation_method_stack, 0 );
+    case (SENDER):
+      {
+        local_domain_is_source = 1;
+        local_domain_is_target = 0;
+        break;
+      }
+
+    case (RECEIVER):
+      {
+        local_domain_is_source = 0;
+        local_domain_is_target = 1;
+        break;
+      }
+
+    case (HYBRID):
+      {
+        local_domain_is_source = 1;
+        local_domain_is_target = 1;
+        break;
+      }
+
+    default:
+      abort_message ( "ERROR: start_search: cannot yet handle NONE.", __FILE__, __LINE__ );
+    };
+
+    // Rene: 0 should be replaced by the location, but how?
+    interpolation = 
+      new_field_interpolation ( field, &search[final_search[ii].basic_search_idx], field->name,
+                                local_domain_is_source, local_domain_is_target,
+                                interpolation_method_stack, 0 );
+
+    field->interpolation_id = pointer_to_unique_id(interpolation);
 
     enddef_field_interpolation(interpolation);
 
     for (j = 0; j < final_search[i].no_interpolations; ++j)
       delete_interpolation_method(interpolation_method_stack[j]);
     free(interpolation_method_stack);
+
   }
 
   for ( i = 0; i < nbr_final_searches; i++ ) {
