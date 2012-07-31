@@ -635,7 +635,7 @@ struct temp_subdomain {
      void yac_cget ( int const field_id,
                      int const nbr_hor_points,
                      int const nbr_vrt_bundles,
-                     double *recv_field,
+                     double **recv_field,  // recv_field[nSubdomains][Points]
                      int    *info,
                      int    *ierr ) {
 
@@ -648,7 +648,7 @@ struct temp_subdomain {
        cpl_field = unique_id_to_pointer(field_id);
        interpolation = unique_id_to_pointer(cpl_field->interpolation_id);
 
-       // get_field ( interpolation, recv_field );
+       get_field ( interpolation, recv_field );
 
        *ierr = 0;
        return;
@@ -659,7 +659,7 @@ struct temp_subdomain {
      void yac_cput ( int const field_id,
                      int const nbr_hor_points,
                      int const nbr_vrt_bundles,
-                     double *send_field,
+                     double ***send_field,   // send_field[nSubdomains][nPointSets][Points]
                      int    *ierr ) {
 
        struct field_interpolation *interpolation;
@@ -670,7 +670,7 @@ struct temp_subdomain {
        cpl_field = unique_id_to_pointer(field_id);
        interpolation = unique_id_to_pointer(cpl_field->interpolation_id);
 
-       // put_field ( interpolation, send_field );
+       put_field ( interpolation, send_field );
 
        *ierr = 0;
        return;

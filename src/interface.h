@@ -314,7 +314,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
      void yac_cget ( int const field_id,
                      int const nbr_hor_points,
                      int const nbr_vrt_bundles,
-                     double *recv_field,
+                     double **recv_field,
                      int    *info,
                      int    *ierror );
 
@@ -335,7 +335,7 @@ FCALLSCSUB6 ( yac_cget, YAC_CGET, yac_cget, INT, INT, INT, DOUBLEV, PINT, PINT )
      void yac_cput ( int const field_id,
                      int const nbr_hor_points,
                      int const nbr_vrt_bundles,
-                     double * const send_field,
+                     double *** const send_field,
                      int * ierror );
 
 #ifdef __WITHOUT_ISO_C_BINDING
