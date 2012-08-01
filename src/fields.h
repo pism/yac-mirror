@@ -74,6 +74,13 @@ void init_coupling_field(struct coupling_field * cpl_field, char * field_name,
                          struct domain * domain, struct points *** points,
                          struct mask *** masks, unsigned num_points_per_subdomain);
 
+/**
+ * gets the number of points sets per subdomain (it is assumes that all subdomains
+ * have the same number of points sets, in the same order(in respect to their
+ * location type))
+ * @param[in] field
+ * @return number of points sets per subdomain
+ */
 unsigned get_num_points_per_subdomain(struct coupling_field field);
 
 // destruction of fields
