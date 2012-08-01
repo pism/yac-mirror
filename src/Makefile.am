@@ -61,7 +61,6 @@ libyac_a_SOURCES = 							\
 	grid_unstruct.h							\
 	halo_data_exchange.c						\
 	halo_data_exchange.h						\
-	index_exchange.c						\
 	interface.c							\
 	interface.h							\
 	interpolation_method.c						\
