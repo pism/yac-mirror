@@ -691,62 +691,62 @@ struct temp_subdomain {
        num_points     = malloc(num_subdomains * num_pointsets * sizeof(*num_points));
 
        for ( i = 0; i < num_subdomains; i++) {
-	 for ( j = 0; j < num_pointsets; j++ ) {
-	   num_points[i*num_pointsets+j] = get_data_size(*(cpl_field->points[i][j]));
-	 }
+         for ( j = 0; j < num_pointsets; j++ ) {
+           num_points[i*num_pointsets+j] = get_data_size(*(cpl_field->points[i][j]));
+         }
        }
 
        /* --------------------------------------------------------------------
-	  Accumulation
-	  -------------------------------------------------------------------- */
+          Accumulation
+          -------------------------------------------------------------------- */
 
        if ( get_event_time_operation(cpl_field->event_id) != INSTANT ) {
 
-	 if ( cpl_field->send_field_acc == NULL ) {
+         if ( cpl_field->send_field_acc == NULL ) {
 
            /* Allocate memory for the accumulation */
 
-	   cpl_field->send_field_acc = malloc ( num_subdomains * sizeof(*(cpl_field->send_field_acc)) );
-	   if ( cpl_field->send_field_acc == NULL ) return;
+           cpl_field->send_field_acc = malloc ( num_subdomains * sizeof(*(cpl_field->send_field_acc)) );
+           if ( cpl_field->send_field_acc == NULL ) return;
 
-	   for ( i = 0; i < num_subdomains; i++) {
-	     cpl_field->send_field_acc[i] = malloc ( num_pointsets * sizeof(*(cpl_field->send_field_acc)) );
-	     if ( cpl_field->send_field_acc[i] == NULL ) return;
+           for ( i = 0; i < num_subdomains; i++) {
+             cpl_field->send_field_acc[i] = malloc ( num_pointsets * sizeof(*(cpl_field->send_field_acc)) );
+             if ( cpl_field->send_field_acc[i] == NULL ) return;
 
-	     for ( j = 0; j < num_pointsets; j++ ) {
+             for ( j = 0; j < num_pointsets; j++ ) {
                cpl_field->send_field_acc[i][j] = malloc ( num_points[i*num_pointsets+j] * sizeof(*(cpl_field->send_field_acc)) );
-  	       if ( cpl_field->send_field_acc[i] == NULL ) return;
-	     }
-	   }
+                 if ( cpl_field->send_field_acc[i] == NULL ) return;
+             }
+           }
 
            /* Initialise memory for the accumulation */
 
-	   cpl_field->time_accumulation_count = 0;
+           cpl_field->time_accumulation_count = 0;
 
-	   for ( i = 0; i < num_subdomains; i++) {
-	     for ( j = 0; j < num_pointsets; j++ ) {
-	       for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
-		 cpl_field->send_field_acc[i][j][m] = 0.0;
-	       }
-	     }
-	   }
-	 }
+           for ( i = 0; i < num_subdomains; i++) {
+             for ( j = 0; j < num_pointsets; j++ ) {
+               for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
+                 cpl_field->send_field_acc[i][j][m] = 0.0;
+               }
+             }
+           }
+         }
 
-	 cpl_field->time_accumulation_count++;
+         cpl_field->time_accumulation_count++;
 
-	 for ( i = 0; i < num_subdomains; i++) {
-	   for ( j = 0; j < num_pointsets; j++ ) {
-	     for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
-	       cpl_field->send_field_acc[i][j][m] += send_field[i][j][m];
-	     }
-	   }
-	 }
+         for ( i = 0; i < num_subdomains; i++) {
+           for ( j = 0; j < num_pointsets; j++ ) {
+             for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
+               cpl_field->send_field_acc[i][j][m] += send_field[i][j][m];
+             }
+           }
+         }
 
        }
 
        /* --------------------------------------------------------------------
-	  Check event
-	  -------------------------------------------------------------------- */
+          Check event
+          -------------------------------------------------------------------- */
 
        action = event_check   ( cpl_field->event_id );
        lag    = get_event_lag ( cpl_field->event_id );
@@ -757,60 +757,60 @@ struct temp_subdomain {
 
        /* --------------------------------------------------------------------
           Allocate memory for the send buffer
-	  -------------------------------------------------------------------- */
+          -------------------------------------------------------------------- */
 
        send_buffer = malloc ( num_subdomains * sizeof(*(send_buffer)) );
        if ( send_buffer == NULL ) return;
 
        for ( i = 0; i < num_subdomains; i++) {
-	 send_buffer[i] = malloc ( num_pointsets * sizeof(*(send_buffer)) );
-	 if ( send_buffer[i] == NULL ) return;
+         send_buffer[i] = malloc ( num_pointsets * sizeof(*(send_buffer)) );
+         if ( send_buffer[i] == NULL ) return;
 
-	 for ( j = 0; j < num_pointsets; j++ ) {
-	   send_buffer[i][j] = malloc ( num_points[i*num_pointsets+j] * sizeof(*(send_buffer)) );
-	   if ( send_buffer[i] == NULL ) return;
-	 }
+         for ( j = 0; j < num_pointsets; j++ ) {
+           send_buffer[i][j] = malloc ( num_points[i*num_pointsets+j] * sizeof(*(send_buffer)) );
+           if ( send_buffer[i] == NULL ) return;
+         }
        }
 
        if ( get_event_time_operation(cpl_field->event_id) == INSTANT ) {
-	 for ( i = 0; i < num_subdomains; i++) {
-	   for ( j = 0; j < num_pointsets; j++ ) {
-	     for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
-	       send_buffer[i][j][m] = send_field[i][j][m];
-	     }
-	   }
-	 }
+         for ( i = 0; i < num_subdomains; i++) {
+           for ( j = 0; j < num_pointsets; j++ ) {
+             for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
+               send_buffer[i][j][m] = send_field[i][j][m];
+             }
+           }
+         }
        }
 
        else {
 
-	 if ( get_event_time_operation(cpl_field->event_id) == AVERAGE )
-	   weight = 1.0 / cpl_field->time_accumulation_count;
-	 else
-	   weight = 1.0;
+         if ( get_event_time_operation(cpl_field->event_id) == AVERAGE )
+           weight = 1.0 / cpl_field->time_accumulation_count;
+         else
+           weight = 1.0;
 
-	 for ( i = 0; i < num_subdomains; i++) {
-	   for ( j = 0; j < num_pointsets; j++ ) {
-	     for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
-	       send_buffer[i][j][m] = weight * cpl_field->send_field_acc[i][j][m];
-	     }
-	   }
-	 }
+         for ( i = 0; i < num_subdomains; i++) {
+           for ( j = 0; j < num_pointsets; j++ ) {
+             for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
+               send_buffer[i][j][m] = weight * cpl_field->send_field_acc[i][j][m];
+             }
+           }
+         }
        }
 
        /* --------------------------------------------------------------------
           Apply interpolation and send away
-	  -------------------------------------------------------------------- */
+          -------------------------------------------------------------------- */
 
        interpolation = unique_id_to_pointer(cpl_field->interpolation_id);
 
        put_field ( interpolation, send_buffer );
 
        for ( j = 0; j < num_pointsets; j++ ) {
-	 for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
-	   free(send_buffer[j][m]);
-	 }
-	 free(send_buffer[j]);
+         for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
+           free(send_buffer[j][m]);
+         }
+         free(send_buffer[j]);
        }
        free (send_buffer);
        free (num_points);
