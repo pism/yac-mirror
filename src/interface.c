@@ -812,6 +812,28 @@ struct temp_subdomain {
          }
          free(send_buffer[j]);
        }
+
+       /* --------------------------------------------------------------------
+          Initialise memory for the next accumulation
+          -------------------------------------------------------------------- */
+
+	 if ( get_event_time_operation(cpl_field->event_id) != INSTANT ) {
+
+	   cpl_field->time_accumulation_count = 0;
+
+	   for ( i = 0; i < num_subdomains; i++) {
+	     for ( j = 0; j < num_pointsets; j++ ) {
+	       for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
+		 cpl_field->send_field_acc[i][j][m] = 0.0;
+	       }
+	     }
+	   }
+	 }
+
+       /* --------------------------------------------------------------------
+          Clean up and return
+          -------------------------------------------------------------------- */
+
        free (send_buffer);
        free (num_points);
 
