@@ -31,7 +31,7 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
    cpl_field->target_loc_size = 0;
    cpl_field->source_loc_size = 0;
 
-   cpl_field->accumulation_count = 0;
+   cpl_field->time_accumulation_count = 0;
 
    /* -------------- Basic settings ----------------
 
@@ -99,7 +99,7 @@ void free_field(struct coupling_field * cpl_field) {
   cpl_field->target_loc_size = 0;
   cpl_field->source_loc_size = 0;
 
-  cpl_field->accumulation_count = 0;
+  cpl_field->time_accumulation_count = 0;
 
   if (cpl_field->send_field_acc != NULL) free(cpl_field->send_field_acc);
   if (cpl_field->source_locs    != NULL) free(cpl_field->source_locs);

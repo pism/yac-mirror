@@ -62,8 +62,8 @@ struct coupling_field {
 
   // averaging and accumulation
 
-  int accumulation_count;
-  double * send_field_acc;
+  int time_accumulation_count;
+  double ***send_field_acc;
 
 };
 
