@@ -643,15 +643,28 @@ void yac_cget ( int const field_id,
   struct field_interpolation *interpolation;
   struct coupling_field *cpl_field;
 
-  *ierr = 1;
+  static int action;
+
+  *ierr = -1;
   *info = 0;
 
   cpl_field = unique_id_to_pointer(field_id);
+
+  action = event_check ( cpl_field->event_id );
+
+  if ( action == NONE ) {
+    *info = 0;
+    *ierr = 0;
+    return;
+  }
+
   interpolation = unique_id_to_pointer(cpl_field->interpolation_id);
 
   get_field ( interpolation, recv_field );
 
+  *info = 1;
   *ierr = 0;
+
   return;
 }
 
@@ -709,7 +722,7 @@ void yac_cput ( int const field_id,
   }
 
   /* --------------------------------------------------------------------
-     Accumulation & Avereraging
+     Accumulation & Averaging
      -------------------------------------------------------------------- */
 
   num_subdomains = get_num_subdomains(cpl_field->domain);
