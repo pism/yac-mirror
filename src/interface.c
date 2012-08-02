@@ -203,8 +203,12 @@ void yac_cconnect_subdomains ( int const nbr_subdomain_ids,
 
   subdomains[0] = (struct subdomain*)&(curr_subdomain->data);
 
-  // TODO: We will need to create a real domain communicator which only
-  //       contains the processes that have a part of this domain.
+  /** 
+   * \todo 
+   * - We will need to create a real domain communicator which only contains the processes that have a part of this domain.
+   *
+   **/
+
   struct communicator * domain_comm;
 
   domain_comm = malloc(1 * sizeof(*domain_comm));
@@ -242,8 +246,10 @@ void yac_cconnect_subdomains ( int const nbr_subdomain_ids,
 
   init_domain(domain, domain_comm, subdomains, nbr_subdomain_ids, domain_name );
 
-  // TODO: this call should be moved to a dedicated enddef routine for the
-  //       initialisation process
+  /**
+   *  \todo 
+   *  - The enddef_domain call should be moved to a dedicated enddef routine for the initialisation process
+   **/
 
   enddef_domain(domain);
 
@@ -639,6 +645,11 @@ void yac_cget ( int const field_id,
                 double **recv_field,  // recv_field[nSubdomains][Points]
                 int    *info,
                 int    *ierr ) {
+  /** 
+   *  \todo
+   *       - implement restart handling
+   *       - implement proper handling of Fortran interface
+   **/
 
   struct field_interpolation *interpolation;
   struct coupling_field *cpl_field;
@@ -675,6 +686,12 @@ void yac_cput ( int const field_id,
                 int const nbr_vrt_bundles,
                 double ***send_field,   // send_field[nSubdomains][nPointSets][Points]
                 int    *ierr ) {
+
+  /** 
+   *  \todo
+   *       - implement restart handling
+   *       - implement proper handling of Fortran interface
+   **/
 
   double ***send_buffer;
 

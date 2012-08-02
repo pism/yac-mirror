@@ -22,6 +22,13 @@ int start_search ( int nbr_comps,
                    int nbr_fields,
                    int * field_ids ) {
 
+/** 
+ * \todo
+ *   - construct global communicators for the global_search
+ *   - get the remote_domain_name from the xml side
+ *
+ **/
+
   int i, ii, j;
 
   struct transient_couple *transient_couple;
@@ -100,7 +107,7 @@ int start_search ( int nbr_comps,
   struct global_search * search;
   struct domain * local_domain;
   char * remote_domain_name;
-  struct communicator * global_comm; // how to get the global communicator ?????
+  struct communicator * global_comm;
 
   double fixed_value = 4711.0;
 
@@ -116,7 +123,7 @@ int start_search ( int nbr_comps,
         local_domain_is_target = 0;
 
         local_domain = unique_id_to_pointer( basic_search[i].source_domain_id);
-        remote_domain_name = "dummy" ; // from where do we get this target domain name ????
+        remote_domain_name = "dummy" ;
         break;
       }
 
@@ -125,7 +132,7 @@ int start_search ( int nbr_comps,
         local_domain_is_source = 0;
         local_domain_is_target = 1;
         local_domain = unique_id_to_pointer( basic_search[i].target_domain_id);
-        remote_domain_name = "dummy" ; // from where do we get this source domain name ????
+        remote_domain_name = "dummy" ;
         break;
       }
 
