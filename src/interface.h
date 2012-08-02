@@ -5,6 +5,11 @@
   *        ... currently with support of a Fortran user interface via \ref cfortran.h 
  **/
 
+/** \todo
+ *      - implement restart handling for put and get routines
+ *      - implement proper handling of Fortran interface for put and get
+ **/
+
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
