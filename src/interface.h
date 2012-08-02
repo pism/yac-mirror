@@ -240,7 +240,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 */
 
      void yac_cdef_point_connectivity ( int const point_id,
-                                        int const  nbr_points,
+                                        int const nbr_points,
                                         int const * nbr_connections,
                                         int const nbr_entries,
                                         int const * point_connectivity );
@@ -311,16 +311,23 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
      \param info               - returned info argument indicationg the action performed
      \param ierror             - returned error
 */
+     void yac_cget_ ( int const field_id,
+                      int const nbr_hor_points,
+                      int const nbr_vrt_bundles,
+                      double *recv_field_,
+                      int    *info,
+                      int    *ierror );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB6 ( yac_cget_, YAC_CGET_, yac_cget_, INT, INT, INT, DOUBLEV, PINT, PINT )
+#endif
+
      void yac_cget ( int const field_id,
                      int const nbr_hor_points,
                      int const nbr_vrt_bundles,
                      double **recv_field,
                      int    *info,
                      int    *ierror );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB6 ( yac_cget, YAC_CGET, yac_cget, INT, INT, INT, DOUBLEV, PINT, PINT )
-#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -332,15 +339,22 @@ FCALLSCSUB6 ( yac_cget, YAC_CGET, yac_cget, INT, INT, INT, DOUBLEV, PINT, PINT )
      \param send_field         - send buffer
      \param ierror             - returned error
 */
+
+     void yac_cput_ ( int const field_id,
+		      int const nbr_hor_points,
+		      int const nbr_vrt_bundles,
+		      double *send_field_,
+		      int    *ierr );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB5 ( yac_cput_, YAC_CPUT_, yac_cput_, INT, INT, INT, DOUBLEV, PINT )
+#endif
+
      void yac_cput ( int const field_id,
                      int const nbr_hor_points,
                      int const nbr_vrt_bundles,
                      double *** const send_field,
                      int * ierror );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB5 ( yac_cput, YAC_CPUT, yac_cput, INT, INT, INT, DOUBLEV, PINT )
-#endif
 
 /* -------------------------------------------------------------------------------- */
 

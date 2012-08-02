@@ -639,6 +639,46 @@ void yac_cdef_field ( char const * name,
 
 /* -------------------------------------------------------------------------------- */
 
+void yac_cget_ ( int const field_id,
+                 int const nbr_hor_points,
+                 int const nbr_vrt_bundles,
+                 double *recv_field,  // recv_field[nSubdomains][Points]
+                 int    *info,
+                 int    *ierr ) {
+
+  /* Needed to transfer from Fortran data structure to C */
+
+  struct coupling_field *cpl_field;
+
+  double **recv_field_;
+
+  unsigned i;
+
+  int num_subdomains, num_pointsets, num_points;
+
+  cpl_field = unique_id_to_pointer(field_id);
+
+  num_subdomains = get_num_subdomains(cpl_field->domain);
+  num_pointsets  = get_num_points_per_subdomain(*cpl_field);
+
+  /* we assume that the data comming from Fortran have the same size for each subdomain */
+
+  num_points = get_data_size(*cpl_field->points[0][0]);
+
+  recv_field_ = malloc(num_subdomains * sizeof(*recv_field_));
+
+  yac_cget ( field_id, nbr_hor_points, nbr_vrt_bundles, recv_field_, info, ierr );
+
+  int offset = 0;
+
+  for (i = 0; i < num_subdomains; i++) {
+    recv_field[offset] = *recv_field_[i];
+    offset += num_points;
+  }
+}
+
+/* -------------------------------------------------------------------------------- */
+
 void yac_cget ( int const field_id,
                 int const nbr_hor_points,
                 int const nbr_vrt_bundles,
@@ -648,7 +688,6 @@ void yac_cget ( int const field_id,
   /** 
    *  \todo
    *       - implement restart handling
-   *       - implement proper handling of Fortran interface
    **/
 
   struct field_interpolation *interpolation;
@@ -681,6 +720,65 @@ void yac_cget ( int const field_id,
 
 /* -------------------------------------------------------------------------------- */
 
+ 
+void yac_cput_ ( int const field_id,
+		 int const nbr_hor_points,
+		 int const nbr_vrt_bundles,
+		 double *send_field,   // send_field[nSubdomains][nPointSets][Points]
+		 int    *ierr ) {
+
+  /* Needed to transfer from Fortran data structure to C */
+
+  struct coupling_field *cpl_field;
+
+  double *** send_field_;
+
+  unsigned i, j;
+
+  int num_subdomains, num_pointsets, *num_points;
+
+  cpl_field = unique_id_to_pointer(field_id);
+
+  num_subdomains = get_num_subdomains(cpl_field->domain);
+  num_pointsets  = get_num_points_per_subdomain(*cpl_field);
+
+  num_points = malloc(num_pointsets * sizeof(*num_points));
+
+  /* we assume that the data comming from Fortran have the same size for each subdomain */
+
+    for ( j = 0; j < num_pointsets; j++ ) {
+      num_points[i] = get_data_size(*(cpl_field->points[0][j]));
+    }
+
+  send_field_ = malloc(num_subdomains * sizeof(*send_field_));
+
+  int offset = 0;
+
+  for (i = 0; i < num_subdomains; i++) {
+
+    send_field_[i] = malloc(num_pointsets * sizeof(**send_field_));
+
+    for (j = 0; j < num_pointsets; j++) {
+      send_field_[i][j] = send_field + offset;
+      offset += num_points[j];
+    }
+  }
+
+  /* We do not have to allocate a third dimension here. It should be sufficient
+     to pass the pointer. Upon return the real data should have been saved by
+     the comm_bsend of the MPI if not already communicated to the remote process */
+
+  yac_cput ( field_id, nbr_hor_points, nbr_vrt_bundles, send_field_, ierr );
+
+  for (i = 0; i < num_subdomains; ++i)
+    free(send_field_[i]);
+  free(send_field_);
+
+  free(num_points);
+}
+
+/* -------------------------------------------------------------------------------- */
+
 void yac_cput ( int const field_id,
                 int const nbr_hor_points,
                 int const nbr_vrt_bundles,
@@ -690,7 +788,6 @@ void yac_cput ( int const field_id,
   /** 
    *  \todo
    *       - implement restart handling
-   *       - implement proper handling of Fortran interface
    **/
 
   double ***send_buffer;
@@ -700,7 +797,7 @@ void yac_cput ( int const field_id,
 
   *ierr = -1;
 
-  int i, j, m;
+  unsigned i, j, m;
 
   int num_subdomains;
   int num_pointsets;

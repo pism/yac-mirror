@@ -811,11 +811,11 @@ module finterface_description
 
   interface
 
-     subroutine yac_cput ( field_id,         &
-                           nbr_hor_points,   &
-                           nbr_bundles,      &
-                           send_field,       &
-                           ierror ) bind(c)
+     subroutine yac_cput_ ( field_id,         &
+                            nbr_hor_points,   &
+                            nbr_bundles,      &
+                            send_field,       &
+                            ierror ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
@@ -826,7 +826,7 @@ module finterface_description
                                                             !< [IN] returned field handle
        integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
 
-     end subroutine yac_cput
+     end subroutine yac_cput_
 
   end interface
 
@@ -886,12 +886,12 @@ module finterface_description
 
   interface
 
-     subroutine yac_cget ( field_id,         &
-                           nbr_hor_points,   &
-                           nbr_bundles,      &
-                           recv_field,       &
-                           info,             &
-                           ierror ) bind(c)
+     subroutine yac_cget_ ( field_id,         &
+                            nbr_hor_points,   &
+                            nbr_bundles,      &
+                            recv_field,       &
+                            info,             &
+                            ierror ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
@@ -903,7 +903,7 @@ module finterface_description
        integer ( kind=c_int )        :: info                !< [OUT] returned info
        integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
 
-     end subroutine yac_cget
+     end subroutine yac_cget_
 
   end interface
 

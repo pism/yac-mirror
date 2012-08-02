@@ -506,11 +506,11 @@ subroutine yac_fput_r4 ( field_id,         &
 
   send_buffer = DBLE(send_field)
 
-  call yac_cput ( field_id,         &
-     &            nbr_hor_points,   &
-     &            nbr_bundles,      &
-     &            send_buffer,      &
-     &            ierror )
+  call yac_cput_ ( field_id,         &
+     &             nbr_hor_points,   &
+     &             nbr_bundles,      &
+     &             send_buffer,      &
+     &             ierror )
 
 end subroutine yac_fput_r4
 
@@ -529,11 +529,11 @@ subroutine yac_fput_r8 ( field_id,         &
                                                     !< [IN] returned field
   integer, intent (out)         :: ierror           !< [OUT] returned error
 
-  call yac_cput ( field_id,         &
-     &            nbr_hor_points,   &
-     &            nbr_bundles,      &
-     &            send_field,       &
-     &            ierror )
+  call yac_cput_ ( field_id,         &
+     &             nbr_hor_points,   &
+     &             nbr_bundles,      &
+     &             send_field,       &
+     &             ierror )
 
 end subroutine yac_fput_r8
 
@@ -558,12 +558,12 @@ subroutine yac_fget_r4 ( field_id,         &
 
   double precision :: recv_buffer(nbr_hor_points, nbr_bundles)
 
-  call yac_cget ( field_id,         &
-     &            nbr_hor_points,   &
-     &            nbr_bundles,      &
-     &            recv_buffer,      &
-     &            info,             &
-     &            ierror )
+  call yac_cget_ ( field_id,         &
+     &             nbr_hor_points,   &
+     &             nbr_bundles,      &
+     &             recv_buffer,      &
+     &             info,             &
+     &             ierror )
 
   recv_field = REAL(recv_buffer)
 
@@ -588,12 +588,12 @@ subroutine yac_fget_r8 ( field_id,         &
   integer, intent (out)         :: info             !< [OUT] returned info
   integer, intent (out)         :: ierror           !< [OUT] returned error
 
-  call yac_cget ( field_id,         &
-     &            nbr_hor_points,   &
-     &            nbr_bundles,      &
-     &            recv_field,       &
-     &            info,             &
-     &            ierror )
+  call yac_cget_ ( field_id,         &
+     &             nbr_hor_points,   &
+     &             nbr_bundles,      &
+     &             recv_field,       &
+     &             info,             &
+     &             ierror )
 
 end subroutine yac_fget_r8
 
