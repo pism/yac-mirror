@@ -667,14 +667,16 @@ void yac_cget_ ( int const field_id,
 
   recv_field_ = malloc(num_subdomains * sizeof(*recv_field_));
 
-  yac_cget ( field_id, nbr_hor_points, nbr_vrt_bundles, recv_field_, info, ierr );
-
   int offset = 0;
 
   for (i = 0; i < num_subdomains; i++) {
-    recv_field[offset] = *recv_field_[i];
+    recv_field_[i] = recv_field + offset;
     offset += num_points;
   }
+
+  yac_cget ( field_id, nbr_hor_points, nbr_vrt_bundles, recv_field_, info, ierr );
+
+  free(recv_field_);
 }
 
 /* -------------------------------------------------------------------------------- */
@@ -722,10 +724,10 @@ void yac_cget ( int const field_id,
 
  
 void yac_cput_ ( int const field_id,
-		 int const nbr_hor_points,
-		 int const nbr_vrt_bundles,
-		 double *send_field,   // send_field[nSubdomains][nPointSets][Points]
-		 int    *ierr ) {
+                 int const nbr_hor_points,
+                 int const nbr_vrt_bundles,
+                 double *send_field,   // send_field[nSubdomains][nPointSets][Points]
+                 int    *ierr ) {
 
   /* Needed to transfer from Fortran data structure to C */
 
@@ -746,9 +748,9 @@ void yac_cput_ ( int const field_id,
 
   /* we assume that the data comming from Fortran have the same size for each subdomain */
 
-    for ( j = 0; j < num_pointsets; j++ ) {
-      num_points[i] = get_data_size(*(cpl_field->points[0][j]));
-    }
+  for ( j = 0; j < num_pointsets; j++ ) {
+    num_points[j] = get_data_size(*(cpl_field->points[0][j]));
+  }
 
   send_field_ = malloc(num_subdomains * sizeof(*send_field_));
 
@@ -789,8 +791,6 @@ void yac_cput ( int const field_id,
    *  \todo
    *       - implement restart handling
    **/
-
-  double ***send_buffer;
 
   struct field_interpolation *interpolation;
   struct coupling_field *cpl_field;
@@ -858,11 +858,11 @@ void yac_cput ( int const field_id,
     if ( cpl_field->send_field_acc == NULL ) return;
 
     for ( i = 0; i < num_subdomains; i++) {
-      cpl_field->send_field_acc[i] = malloc ( num_pointsets * sizeof(*(cpl_field->send_field_acc)) );
+      cpl_field->send_field_acc[i] = malloc ( num_pointsets * sizeof(**(cpl_field->send_field_acc)) );
       if ( cpl_field->send_field_acc[i] == NULL ) return;
 
       for ( j = 0; j < num_pointsets; j++ ) {
-        cpl_field->send_field_acc[i][j] = malloc ( num_points[i*num_pointsets+j] * sizeof(*(cpl_field->send_field_acc)) );
+        cpl_field->send_field_acc[i][j] = malloc ( num_points[i*num_pointsets+j] * sizeof(***(cpl_field->send_field_acc)) );
         if ( cpl_field->send_field_acc[i] == NULL ) return;
       }
     }
