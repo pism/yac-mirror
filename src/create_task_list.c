@@ -11,7 +11,9 @@
 static int nbr_final_searches;
 static int nbr_basic_searches;
 
-int create_task_list ( int nbr_transient_couples, struct transient_couple * transient_couple, int nbr_components, int * component_ids ) {
+int create_task_list ( int nbr_transient_couples,
+                       struct transient_couple * transient_couple,
+                       int nbr_components, int * component_ids ) {
 
   int action;
 
@@ -272,6 +274,7 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
       printf ("... get_transient_configuration: fill %i\n", i);
 #endif
       (*transient_couple)[i].role              = NONE;
+      (*transient_couple)[i].final_search_idx  = -1;
       (*transient_couple)[i].global_field_id   = get_transient_couple_transient_id(couple,i);
       (*transient_couple)[i].source_comp_id    = get_source_component_id     (couple,i);
       (*transient_couple)[i].source_domain_id  = get_source_grid_id          (couple,i);
@@ -280,7 +283,7 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
       (*transient_couple)[i].no_interpolations = get_number_of_interpolations(couple,i);
       (*transient_couple)[i].interpolation = malloc ( (*transient_couple)[i].no_interpolations * sizeof( (*transient_couple)[i].interpolation[0]));
       for ( j = 0; j < (*transient_couple)[i].no_interpolations; j++ ) {
-	(*transient_couple)[i].interpolation[j]  = get_interpolation ( couple, i, j );
+        (*transient_couple)[i].interpolation[j]  = get_interpolation ( couple, i, j );
       }
 #ifdef VERBOSE
       printf ("... get_transient_configuration: source_comp_id %i \n", (*transient_couple)[i].source_comp_id); 
