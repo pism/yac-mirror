@@ -97,6 +97,8 @@ int start_search ( int nbr_comps,
 
   destroy_config_xml ();
 
+  create_global_comm ( nbr_of_all_transient_couples, transient_couple, nbr_comps, global_comp_ids );
+
   /* First do the basic search be using the cells only */
 
   int nbr_basic_searches = get_number_of_basic_searches ();

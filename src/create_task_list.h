@@ -48,6 +48,7 @@ struct basic_search {
   int target_comp_id;    //!< global target component ID
   int target_domain_id;  //!< global target domain ID
   int nbr_relations;     //!< number of connections covered
+  struct communicator * global_comm; //!< (MPI) communicator for the search
 };
 
 struct basic_search * basic_search;  //!< list of cell (or basic) search tasks
@@ -123,8 +124,23 @@ void get_transient_domain ( struct transient_couple * transient,
  * \remark nbr_fields and nbr_comps need to encompass the
  *         total number of fields and components defined on the local process
  */
-
 void get_transient_configuration ( int * nbr_transient_couples, struct transient_couple **transient_couple  );
+
+
+
+/**
+ * Constructs a global communicator for each pair of component processes and pair of domains
+ * on which data have to be exchanged.
+ * 
+ * @param[in] nbr_transient_couples number of pairs of coupling fields
+ * @param[in] transient_couple      relevant information extracted from the xml file
+ * @param[in] nbr_components        number of components defined on the process
+ * @param[in] component_ids         list of defined component ids
+ *
+ */
+void create_global_comm ( int nbr_transient_couples,
+			  struct transient_couple * transient_couple,
+			  int nbr_components, int * component_ids );
 
 /**
  *  \return total number of basic searches with participation of the local process

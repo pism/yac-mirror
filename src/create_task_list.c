@@ -394,3 +394,43 @@ int get_number_of_final_searches () {
   return nbr_of_final_searches;
 }
 
+/* ---------------------------------------- */
+
+void create_global_comm ( int nbr_transient_couples,
+			  struct transient_couple * transient_couple,
+			  int nbr_components, int * component_ids ) {
+
+  int i;
+  int color;
+
+  int key = 0;
+  int basic_index;
+  int final_index;
+
+  int *flg_split;
+  int num_splits = get_number_of_basic_searches();
+
+  flg_split = malloc (  num_splits * sizeof(*flg_split) );
+  for  ( i = 0; i < num_splits; i++ )
+    flg_split = 0;
+
+  for ( i = 0; i < nbr_transient_couples; i++ ) {
+
+    final_index = transient_couple[i].final_search_idx;
+    basic_index = final_search[final_index].basic_search_idx;
+
+    if ( flg_split[basic_index] < 1 ) {
+
+      if ( transient_couple[i].role != NONE )
+	color = 1;
+      else
+	color = 0;
+
+#ifdef USE_MPI
+      comm_split ( global_comm, color, key, basic_search[basic_index].global_comm );
+#endif
+      flg_split[basic_index] = 1;
+    }
+  }
+}
+
