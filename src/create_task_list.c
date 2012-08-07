@@ -443,7 +443,7 @@ void create_global_comm ( int nbr_transient_couples,
       else
         color = MPI_UNDEFINED;
 
-      comm_split ( global_comm, color, key, new_comm);
+      comm_split ( world_comm, color, key, new_comm );
 
       if ( color = 1 )
         basic_search[basic_index].global_comm = new_comm;

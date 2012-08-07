@@ -26,7 +26,7 @@ void init_component (struct component * component, char const * name) {
 #ifdef DEBUG
    printf ("global component id is %u \n", component->global_comp_id);
 #endif
-   comm_split (global_comm, component->global_comp_id, 0, &component->communicator);
+   comm_split (world_comm, component->global_comp_id, 0, &component->communicator);
 }
 
 void add_grid_to_component (struct component * component, struct grid * grid) {

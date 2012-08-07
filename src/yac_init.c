@@ -24,7 +24,7 @@ void yac_init ( ) {
   char err_string[MPI_MAX_ERROR_STRING];
 
   /* -------------------------------------------------------------------
-     Check MPI Initialization
+     ( Check of ) MPI Initialization
      ------------------------------------------------------------------- */
 
   MPI_is_initialized_by_yac = 0;
@@ -36,22 +36,23 @@ void yac_init ( ) {
     printf  ( "Error in MPI_Inititialized %s \n", err_string );
   }
   
-  if ( MPI_is_initialized == 0 ) {
-    MPI_Init(NULL, NULL);
-    init_mpi_comm(&global_comm);
+  if ( MPI_is_initialized == 0 )
     MPI_is_initialized_by_yac = 1;
-  }
+
+  /* calling MPI_Init if required and returning a copy of MPI_COMM_WORLD */
+
+  init_mpi_comm ( &world_comm );
 
   /* -------------------------------------------------------------------
      Size of coupled application and rank in the coupled system
      ------------------------------------------------------------------- */
 
-  global_rank = get_comm_rank(global_comm);
+  world_rank = get_comm_rank(world_comm);
 
-  global_size = get_comm_size(global_comm);
+  world_size = get_comm_size(world_comm);
 
   if ( l_debug == 1 )
-    strcpy (filename, "global_rank.log");
+    strcpy (filename, "world_rank.log");
 
   /* -------------------------------------------------------------------
      Initialise list of events (move to some other place later)
@@ -71,7 +72,7 @@ void yac_init ( ) {
   MPI_is_initialized        = 0;
 
   if ( l_debug == 1 )
-    strcpy (filename, "global_rank.log");
+    strcpy (filename, "world_rank.log");
 
 #endif
 

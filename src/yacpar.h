@@ -19,12 +19,12 @@
   int MPI_is_initialized_by_yac;
   int MPI_is_finalized;
 
-  struct communicator global_comm;
+struct communicator world_comm; //! derived from a copy of MPI_COMM_WORLD in yac_init
 
 #ifdef USE_MPI
 
-  int global_size;
-  int global_rank;
+  int world_size;
+  int world_rank;
 
   int err_len;
 
