@@ -79,8 +79,6 @@ void get_localcomm ( MPI_Fint *comm, int comp_id ) {
 
 void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
 
-  /* replace with communicator generated within init_comp */
-
   struct component * component;
   struct communicator new_comm;
 
@@ -109,8 +107,6 @@ void get_localcomm ( int *comm, int comp_id ) {
 
 void yac_cget_localcomm ( int * comm, int comp_id ) {
 
-  /* replace with communicator generated within init_comp */
-
   comm = 0;
 
   return;
@@ -124,15 +120,10 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 
   struct component * component;
 
-  // allocate memory for one component
-
   component = malloc(1 * sizeof (*component) );
-
-  // initialises component
 
   init_component(component, comp_name);
 
-  // generate a comp_id
 
   *comp_id = pointer_to_unique_id(component);
 
@@ -160,11 +151,7 @@ void yac_cdef_subdomain ( int const comp_id,
   subdomain->data.pre.edge.global_ids     = NULL;
   subdomain->data.pre.edge.global_ranks   = NULL;
 
-  // initialise the rest of the grid structure
-
   init_grid(subdomain->data.pre.grid);
-
-  // add component - grid link
 
   add_grid_to_component(unique_id_to_pointer(comp_id), subdomain->data.pre.grid);
   *subdomain_id = pointer_to_unique_id(subdomain);
@@ -584,13 +571,9 @@ void yac_cdef_field ( char const * name,
   struct domain * domain;
   domain = unique_id_to_pointer(domain_id);
 
-  // allocate memory for one coupling field
-
   struct coupling_field * cpl_field;
   cpl_field = malloc(1 * sizeof (*cpl_field));
   *field_id = pointer_to_unique_id(cpl_field);
-
-  // make a copy of provided data
 
   char * field_name;
   field_name = malloc((strlen(name) + 1) * sizeof(*field_name));
@@ -626,8 +609,6 @@ void yac_cdef_field ( char const * name,
   } else {
     masks = NULL;
   }
-
-  // initialise the field structure
 
   init_coupling_field ( cpl_field, field_name, component_id, domain,
                         points, masks, num_points_per_subdomain );
