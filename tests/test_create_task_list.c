@@ -7,6 +7,9 @@
 #include <string.h>
 
 #include "create_task_list.h"
+#ifdef USE_MPI
+#include "communicator_mpi.h"
+#endif
 
 void init_component_dummy (struct component * component, char const * name);
 
@@ -118,7 +121,7 @@ void init_component_dummy (struct component * component, char const * name) {
 #endif
 
 #ifdef USE_MPI
-   component->communicator = MPI_COMM_NULL;
+   init_mpi_comm(&(component->communicator));
 #else
    component->communicator = 0;
 #endif
