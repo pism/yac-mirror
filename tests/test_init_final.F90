@@ -22,9 +22,9 @@ program test_init_finalize
   comp_name = 'testcomp'
   call yac_fdef_comp ( comp_name, comp_id )
 
+#ifdef USE_MPI
   call yac_fget_localcomm ( local_communicator, comp_id )
 
-#ifdef USE_MPI
   call MPI_COMM_SIZE ( local_communicator, npes, ierror )
   call MPI_COMM_RANK ( local_communicator, mype, ierror )
 

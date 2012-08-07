@@ -1,6 +1,9 @@
 #include <stdlib.h>
 #include <stdio.h>
+
+#ifdef USE_MPI
 #include <mpi.h>
+#endif
 
 #include "tests.h"
 
@@ -31,7 +34,7 @@ int main (void) {
 
 #ifndef USE_MPI
    return EXIT_SKIP_TEST;
-#endif
+#else
 
    struct communicator global_comm;
 
@@ -65,6 +68,7 @@ int main (void) {
    MPI_Finalize();
 
    return TEST_EXIT_CODE;
+#endif
 }
 
 /*

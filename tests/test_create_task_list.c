@@ -119,12 +119,5 @@ void init_component_dummy (struct component * component, char const * name) {
 #ifdef DEBUG
    printf ("global component id is %u \n", component->global_comp_id);
 #endif
-
-#ifdef USE_MPI
-   init_mpi_comm(&(component->communicator));
-#else
-   component->communicator = 0;
-#endif
-
 }
 

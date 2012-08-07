@@ -662,6 +662,10 @@ void comm_split_mpi(struct communicator comm, int color, int key,
                     struct communicator * new_comm) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
+void comm_dup_mpi(struct communicator comm,
+                   struct communicator * new_comm) {
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
 void comm_split_intercomm_mpi(struct communicator comm, int group,
                               struct communicator * new_comm,
                               unsigned * local_group_ranks,
