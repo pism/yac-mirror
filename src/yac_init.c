@@ -2,7 +2,9 @@
 #include <string.h>
 #include "config_xml.h"
 #include "yacpar.h"
-
+#ifdef USE_MPI
+#include "communicator_mpi.h" 
+#endif
 void yac_init ( ) {
 
   char filename[132];
@@ -16,9 +18,6 @@ void yac_init ( ) {
 
   int ierr;
   int ierror;
-
-  int argc = 0;
-  char **argv = NULL;
 
   l_debug = 1;
 
@@ -38,44 +37,18 @@ void yac_init ( ) {
   }
   
   if ( MPI_is_initialized == 0 ) {
-
-    ierr = MPI_Init ( &argc, &argv );
-
-    if ( ierr != MPI_SUCCESS ) {
-      ierror = MPI_Error_string ( ierr, err_string, &err_len );
-      printf  ( "Error in MPI_Init %s \n", err_string );
-    } else
-      MPI_is_initialized_by_yac = 1;
-  }
-
-  /* -------------------------------------------------------------------
-     Create own communicator for coupling
-     ------------------------------------------------------------------- */
-
-  ierr = MPI_Comm_dup (MPI_COMM_WORLD, &global_comm);
-
-  if ( ierr != MPI_SUCCESS ) {
-    ierror = MPI_Error_string ( ierr, err_string, &err_len );
-    printf  ( "Error in MPI_Comm_dub %s \n", err_string );
+    MPI_Init(NULL, NULL);
+    init_mpi_comm(&global_comm);
+    MPI_is_initialized_by_yac = 1;
   }
 
   /* -------------------------------------------------------------------
      Size of coupled application and rank in the coupled system
      ------------------------------------------------------------------- */
 
-  ierr = MPI_Comm_rank ( global_comm, &global_rank );
+  global_rank = get_comm_rank(global_comm);
 
-  if ( ierr != MPI_SUCCESS ) {
-    ierror = MPI_Error_string ( ierr, err_string, &err_len  );
-    printf ( "Error in getting global rank %s \n", err_string );
-  }
-
-  ierr = MPI_Comm_size ( global_comm, &global_size );
-
-  if ( ierr != MPI_SUCCESS ) {
-    ierr = MPI_Error_string ( ierr, err_string, &err_len );
-    printf ( "Error in getting global rank %s \n", err_string );
-  }
+  global_size = get_comm_size(global_comm);
 
   if ( l_debug == 1 )
     strcpy (filename, "global_rank.log");

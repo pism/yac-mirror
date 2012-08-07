@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "communicator.h"
+#include "communicator_mpi.h"
 #include "component.h"
 #include "domain.h"
 #include "event.h"
@@ -59,23 +60,15 @@ void yac_cfinalize () {
 void get_localcomm ( MPI_Fint *comm, int comp_id ) {
 
   struct component * component;
-
-  int ierr, ierror;
-
-  MPI_Comm comm_local;
+  struct communicator new_comm;
 
   /* replace with communicator generated within init_comp */
 
   component = unique_id_to_pointer(comp_id);
 
-  ierr = MPI_Comm_dup ( component->communicator, &comm_local );
+  comm_dup ( component->communicator, &new_comm );
 
-  if ( ierr != MPI_SUCCESS ) {
-    ierror = MPI_Error_string ( ierr, err_string, &err_len );
-    printf  ( "Error in MPI_Inititialized %s \n", err_string );
-  }
-
-  MPI_Fint commf = MPI_Comm_c2f(comm_local);
+  MPI_Fint commf = MPI_Comm_c2f(get_comm_mpi(new_comm));
 
   *comm = commf;
 
@@ -89,10 +82,13 @@ void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
   /* replace with communicator generated within init_comp */
 
   struct component * component;
+  struct communicator new_comm;
 
   component = unique_id_to_pointer(comp_id);
 
-  comm = &(component->communicator);
+  comm_dup ( component->communicator, &new_comm );
+
+  *comm = get_comm_mpi(new_comm);
 
   return;
 }
