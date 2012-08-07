@@ -13,7 +13,7 @@
   *
  **/
 
-
+#include "communicator.h"
 #ifdef USE_MPI
 #include "yacpar.h"
 #endif
@@ -29,14 +29,8 @@ struct component {
   int numOfGrids;
   unsigned int global_comp_id;
   struct grid ** grids;
-#ifdef USE_MPI
-  MPI_Comm communicator;
-  MPI_Comm active_communicator;
-#else
-  int communicator;
-  int active_communicator;
-#endif
-
+  struct communicator communicator;
+  struct communicator active_communicator;
 };
 
 void init_component (struct component * component, char const * name);

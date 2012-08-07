@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include "component.h"
 #include "utils.h"
+#include "yacpar.h"
 
 void init_component (struct component * component, char const * name) {
 
@@ -25,13 +26,7 @@ void init_component (struct component * component, char const * name) {
 #ifdef DEBUG
    printf ("global component id is %u \n", component->global_comp_id);
 #endif
-
-#ifdef USE_MPI
-   component->communicator = split (component->global_comp_id);
-#else
-   component->communicator = 0;
-#endif
-
+   comm_split (global_comm, component->global_comp_id, 0, &component->communicator);
 }
 
 void add_grid_to_component (struct component * component, struct grid * grid) {
