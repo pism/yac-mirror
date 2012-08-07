@@ -231,6 +231,28 @@ void comm_allgatherv(void * send_buffer, unsigned send_count,
    };
 }
 
+void comm_dup(struct communicator comm,
+              struct communicator * new_comm) {
+
+#ifdef DEBUG
+   fprintf(stderr, "communicator comm_dup: src %d \n",
+           get_comm_rank(comm), color, key);
+#endif
+
+   switch (comm.type) {
+
+      case LOCAL: {
+
+         abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+      }
+      case MPI: {
+
+         comm_dup_mpi(comm, new_comm);
+         break;
+      }
+   };
+}
+
 void comm_split(struct communicator comm, int color, int key,
                 struct communicator * new_comm) {
 

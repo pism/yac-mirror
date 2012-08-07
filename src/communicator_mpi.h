@@ -13,7 +13,10 @@
  **/
 
 #include "communicator.h"
-
+#ifdef USE_MPI
+#include <mpi.h>
+MPI_Comm get_comm_mpi(struct communicator const comm);
+#endif
 void init_mpi_comm(struct communicator * comm);
 unsigned get_comm_size_mpi(struct communicator const comm);
 unsigned get_comm_rank_mpi(struct communicator const comm);
@@ -37,6 +40,8 @@ void comm_allgather_mpi(void * send_buffer, unsigned send_count,
 void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
                          void * recv_buffer, unsigned * recv_counts, 
                          enum comm_data_type data_type, struct communicator * comm);
+void comm_dup_mpi(struct communicator comm,
+                  struct communicator * new_comm);
 void comm_split_mpi(struct communicator comm, int color, int key,
                     struct communicator * new_comm);
 void comm_split_intercomm_mpi(struct communicator comm, int group,

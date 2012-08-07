@@ -176,6 +176,14 @@ void comm_allgatherv(void * send_buffer, unsigned send_count,
                      enum comm_data_type data_type, struct communicator * comm);
 
 /**
+ * duplicates a %communicator (similar to MPI_Comm_dup)
+ * @param[in] comm
+ * @param[out] new_comm
+ */
+void comm_dup(struct communicator comm,
+              struct communicator * new_comm);
+
+/**
  * splits a %communicator (similar to MPI_Comm_split)
  * @param[in] comm
  * @param[in] color processes with the same color are in the same new_comm
