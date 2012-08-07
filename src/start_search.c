@@ -22,7 +22,7 @@ int start_search ( int nbr_comps,
                    int nbr_fields,
                    int * field_ids ) {
 
-/** 
+/**
  * \todo
  *   - construct global communicators for the global_search
  *   - get the remote_domain_name from the xml side
@@ -40,7 +40,7 @@ int start_search ( int nbr_comps,
 
   global_comp_ids = malloc ( nbr_comps * sizeof(*global_comp_ids) );
 
-  for ( i = 0; i < nbr_comps; i++ ) {
+  for ( i = 0; i < nbr_comps; ++i ) {
     component = unique_id_to_pointer(comp_ids[i]);
     global_comp_ids[i] = component->global_comp_id;
   }
@@ -62,7 +62,7 @@ int start_search ( int nbr_comps,
 #ifdef VERBOSE
   printf (".. start_search: get_role\n");
 #endif
-  for ( i = 0 ; i < nbr_of_all_transient_couples; i++ ) {
+  for ( i = 0 ; i < nbr_of_all_transient_couples; ++i ) {
     transient_couple[i].role = get_role ( transient_couple[i].source_comp_id,
                                           transient_couple[i].target_comp_id,
                                           nbr_comps, global_comp_ids );
@@ -74,7 +74,7 @@ int start_search ( int nbr_comps,
 #ifdef VERBOSE
   printf (".. start_search: get_transient_domain\n");
 #endif
-  for ( i = 0 ; i < nbr_of_all_transient_couples; i++ ) {
+  for ( i = 0 ; i < nbr_of_all_transient_couples; ++i ) {
     get_transient_domain ( &transient_couple[i], nbr_fields, field_ids );
   }
 
@@ -97,9 +97,7 @@ int start_search ( int nbr_comps,
 
   destroy_config_xml ();
 
-  create_global_comm ( nbr_of_all_transient_couples, transient_couple, nbr_comps, global_comp_ids );
-
-  /* First do the basic search be using the cells only */
+  /* First do the basic search by using the cells only */
 
   int nbr_basic_searches = get_number_of_basic_searches ();
 
@@ -109,13 +107,12 @@ int start_search ( int nbr_comps,
   struct global_search * search;
   struct domain * local_domain;
   char * remote_domain_name;
-  struct communicator * global_comm;
 
   double fixed_value = 4711.0;
 
   search = malloc ( nbr_basic_searches * sizeof(*search) );
 
-  for ( i = 0; i < nbr_basic_searches; i++ ) {
+  for ( i = 0; i < nbr_basic_searches; ++i ) {
 
     switch (basic_search[i].role) {
 
@@ -151,23 +148,23 @@ int start_search ( int nbr_comps,
 
     };
 
-    init_global_search ( &search[i], local_domain, remote_domain_name, global_comm,
+    create_global_comm ( nbr_of_all_transient_couples, transient_couple );
+
+    init_global_search ( &search[i], local_domain, remote_domain_name, basic_search[i].global_comm,
                          local_domain_is_source, local_domain_is_target );
   }
 
-  for ( i = 0; i < nbr_basic_searches; i++ )
+  for ( i = 0; i < nbr_basic_searches; ++i )
     enddef_global_search ( &search[i] );
 
-  for ( i = 0; i < nbr_basic_searches; i++ ) {
 #ifdef VERBOSE
+  for ( i = 0; i < nbr_basic_searches; ++i ) {
     printf ( ".. start_search basic: %i : %i %i %i %i\n", i,
              basic_search[i].source_comp_id,
              basic_search[i].source_domain_id,
              basic_search[i].target_comp_id,
              basic_search[i].target_domain_id );
-#endif
   }
-#ifdef VERBOSE
   printf ( " ------------ \n");
 #endif
 
@@ -180,7 +177,7 @@ int start_search ( int nbr_comps,
   struct coupling_field *field;
   struct communicator * domain_comm;
 
-  for ( i = 0 ; i < nbr_of_all_transient_couples; i++ ) {
+  for ( i = 0 ; i < nbr_of_all_transient_couples; ++i ) {
 
     field = unique_id_to_pointer(field_ids[i]);
 
@@ -190,7 +187,7 @@ int start_search ( int nbr_comps,
 
     interpolation_method_stack = malloc ( (final_search[ii].no_interpolations+1) * sizeof(*interpolation_method_stack) );
 
-    for ( j = 0; j< final_search[i].no_interpolations; j++ ) {
+    for ( j = 0; j< final_search[i].no_interpolations; ++j ) {
 
       switch (final_search[i].interpolation[j]) {
 
@@ -261,17 +258,16 @@ int start_search ( int nbr_comps,
 
   }
 
-  for ( i = 0; i < nbr_final_searches; i++ ) {
 #ifdef VERBOSE
+  for ( i = 0; i < nbr_final_searches; ++i ) {
     printf ( ".. start_search final: %i : %i %i %i %i %i\n", i,
              final_search[i].source_comp_id,
              final_search[i].source_domain_id,
              final_search[i].target_comp_id,
              final_search[i].target_domain_id,
              final_search[i].interpolation[0]);
-#endif
   }
-  
+#endif
   free(global_comp_ids);
 
   return 0;

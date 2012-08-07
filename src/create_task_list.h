@@ -127,20 +127,15 @@ void get_transient_domain ( struct transient_couple * transient,
 void get_transient_configuration ( int * nbr_transient_couples, struct transient_couple **transient_couple  );
 
 
-
 /**
- * Constructs a global communicator for each pair of component processes and pair of domains
+ * Constructs a global communicator for each pair of domains
  * on which data have to be exchanged.
  * 
  * @param[in] nbr_transient_couples number of pairs of coupling fields
  * @param[in] transient_couple      relevant information extracted from the xml file
- * @param[in] nbr_components        number of components defined on the process
- * @param[in] component_ids         list of defined component ids
- *
  */
 void create_global_comm ( int nbr_transient_couples,
-			  struct transient_couple * transient_couple,
-			  int nbr_components, int * component_ids );
+			  struct transient_couple * transient_couple );
 
 /**
  *  \return total number of basic searches with participation of the local process

@@ -32,7 +32,7 @@ int create_task_list ( int nbr_transient_couples,
      action == 0 means that no search tasks are requested for the
      local process. */
 
-  for ( i = 0; i < nbr_transient_couples; i++ ) {
+  for ( i = 0; i < nbr_transient_couples; ++i ) {
 #ifdef VERBOSE
     printf ("... create_task_list: transient_couple[%i].role = %i\n", i, transient_couple[i].role);
 #endif
@@ -67,7 +67,7 @@ int create_task_list ( int nbr_transient_couples,
 
   final_search[0].interpolation = malloc ( final_search[0].no_interpolations * sizeof(final_search[0].interpolation[0]) );
 
-  for ( j = 0; j < final_search[0].no_interpolations; j++ ) {
+  for ( j = 0; j < final_search[0].no_interpolations; ++j ) {
     final_search[0].interpolation[j] = transient_couple[0].interpolation[j];
   }
 
@@ -75,9 +75,9 @@ int create_task_list ( int nbr_transient_couples,
 
   /* Loop over all exchanges defined in the xml file */
 
-  for ( j = 1; j < nbr_transient_couples; j++ ) {
+  for ( j = 1; j < nbr_transient_couples; ++j ) {
 
-    for ( i = 0; i < nbr_final_searches; i++ ) {
+    for ( i = 0; i < nbr_final_searches; ++i ) {
 
       if ( (transient_couple[j].source_comp_id    == final_search[i].source_comp_id)   &&
            (transient_couple[j].target_comp_id    == final_search[i].target_comp_id)   &&
@@ -85,7 +85,7 @@ int create_task_list ( int nbr_transient_couples,
            (transient_couple[j].target_domain_id  == final_search[i].target_domain_id) &&
            (transient_couple[j].no_interpolations == final_search[i].no_interpolations) ) {
 
-        for ( n = 0; n < final_search[i].no_interpolations; n++ )
+        for ( n = 0; n < final_search[i].no_interpolations; ++n )
           if ( transient_couple[j].interpolation[n] != final_search[i].interpolation[n] ) break;
 
         if ( n == final_search[i].no_interpolations ) {
@@ -116,7 +116,7 @@ int create_task_list ( int nbr_transient_couples,
          malloc ( transient_couple[j].no_interpolations *
                   sizeof(*(final_search[nbr_final_searches-1].interpolation)) );
 
-      for ( i = 0; i < transient_couple[j].no_interpolations; i++ ) {
+      for ( i = 0; i < transient_couple[j].no_interpolations; ++i ) {
         final_search[nbr_final_searches-1].interpolation[i] = transient_couple[j].interpolation[i];
       }
       /* remember the position where we can find the task descripton for a given transient couple */
@@ -125,7 +125,7 @@ int create_task_list ( int nbr_transient_couples,
     }
   }
 #ifdef VERBOSE
-  for ( i = 0; i < nbr_final_searches; i++ ) {
+  for ( i = 0; i < nbr_final_searches; ++i ) {
     printf ( "... create_task_list %i: %i %i %i %i %i \n", i,
              final_search[i].source_comp_id,
              final_search[i].source_domain_id,
@@ -155,9 +155,9 @@ int create_task_list ( int nbr_transient_couples,
   /* Loop over final search steps and find identical domain configurations.
      Note that the interpolation is ignored here.. */
 
-  for ( j = 1; j < nbr_final_searches ; j++ ) {
+  for ( j = 1; j < nbr_final_searches ; ++j ) {
 
-    for ( i = 0; i < nbr_basic_searches ; i++ ) {
+    for ( i = 0; i < nbr_basic_searches ; ++i ) {
 
       if ( (final_search[j].source_comp_id   == basic_search[i].source_comp_id)   &&
            (final_search[j].target_comp_id   == basic_search[i].target_comp_id)   &&
@@ -195,7 +195,7 @@ int create_task_list ( int nbr_transient_couples,
     }
   }
  #ifdef VERBOSE
-  for ( i = 0; i < nbr_basic_searches; i++ ) {
+  for ( i = 0; i < nbr_basic_searches; ++i ) {
     printf ( "... create_task_list %i: %i %i %i %i\n", i,
              final_search[i].source_comp_id,
              basic_search[i].source_domain_id,
@@ -216,7 +216,7 @@ void delete_task_list () {
   if (basic_search) free (basic_search);
 
   if (final_search) {
-    for ( i = 0; i < nbr_final_searches; i++ ) {
+    for ( i = 0; i < nbr_final_searches; ++i ) {
       free (final_search[i].interpolation);
     }
     free (final_search);
@@ -241,7 +241,7 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
 
   *nbr_transient_couples = 0;
 
-  for ( couple = 0; couple < nbr_couples; couple++ ) {
+  for ( couple = 0; couple < nbr_couples; ++couple ) {
 
     nbr_previous_transient_couples = *nbr_transient_couples;
     nbr_current_transient_couples  = nbr_previous_transient_couples;
@@ -269,7 +269,7 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
 #ifdef VERBOSE
     printf ("... get_transient_configuration: fill %i transient couple\n", nbr_current_transient_couples); 
 #endif
-    for ( i = nbr_previous_transient_couples; i < nbr_current_transient_couples; i++ ) {
+    for ( i = nbr_previous_transient_couples; i < nbr_current_transient_couples; ++i ) {
 #ifdef VERBOSE
       printf ("... get_transient_configuration: fill %i\n", i);
 #endif
@@ -282,7 +282,7 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
       (*transient_couple)[i].target_domain_id  = get_target_grid_id          (couple,i);
       (*transient_couple)[i].no_interpolations = get_number_of_interpolations(couple,i);
       (*transient_couple)[i].interpolation = malloc ( (*transient_couple)[i].no_interpolations * sizeof( (*transient_couple)[i].interpolation[0]));
-      for ( j = 0; j < (*transient_couple)[i].no_interpolations; j++ ) {
+      for ( j = 0; j < (*transient_couple)[i].no_interpolations; ++j ) {
         (*transient_couple)[i].interpolation[j]  = get_interpolation ( couple, i, j );
       }
 #ifdef VERBOSE
@@ -304,7 +304,7 @@ int get_role ( int source_comp_id, int target_comp_id,
 
   /* The search can be applied for a sending and/or receiving component. */
 
-  for ( i = 0; i < nbr_components; i++ ) {
+  for ( i = 0; i < nbr_components; ++i ) {
   
 #ifdef VERBOSE
     printf ("... get_role: comparing global component %i with %i and %i \n", component_ids[i], source_comp_id, target_comp_id ); 
@@ -360,7 +360,7 @@ void get_transient_domain ( struct transient_couple * transient,
 
   if ( transient->role != NONE ) {
 
-    for ( j = 0; j < nbr_fields; j++ ) {
+    for ( j = 0; j < nbr_fields; ++j ) {
       cpl_field = unique_id_to_pointer(field_ids[j]);
 
 #ifdef VERBOSE
@@ -397,40 +397,62 @@ int get_number_of_final_searches () {
 /* ---------------------------------------- */
 
 void create_global_comm ( int nbr_transient_couples,
-			  struct transient_couple * transient_couple,
-			  int nbr_components, int * component_ids ) {
-
-  int i;
+                          struct transient_couple * transient_couple ) {
+  int i, j;
   int color;
 
   int key = 0;
+  int index;
   int basic_index;
   int final_index;
 
-  int *flg_split;
-  int num_splits = get_number_of_basic_searches();
+  int *pair_of_domain_ids;
+  int nbr_splits = get_number_of_basic_searches();
 
-  flg_split = malloc (  num_splits * sizeof(*flg_split) );
-  for  ( i = 0; i < num_splits; i++ )
-    flg_split = 0;
+  struct communicator * new_comm;
 
-  for ( i = 0; i < nbr_transient_couples; i++ ) {
+  pair_of_domain_ids = malloc ( 2 * nbr_transient_couples * sizeof(*pair_of_domain_ids) );
+
+  for ( i = 0; i < 2 * nbr_transient_couples; ++i )
+    pair_of_domain_ids[i] = 0;
+
+  for ( i = 0; i < nbr_transient_couples; ++i ) {
 
     final_index = transient_couple[i].final_search_idx;
     basic_index = final_search[final_index].basic_search_idx;
 
-    if ( flg_split[basic_index] < 1 ) {
+    index = 0;
+
+    /* check whether we have handled the pair of grids already
+       a not very intelligent search through the list of domain pairs */
+
+    for ( j = 0; j < index; ++j ) {
+      if ( ( transient_couple[i].source_domain_id == pair_of_domain_ids[index*2+0] ) &&
+           ( transient_couple[i].target_domain_id == pair_of_domain_ids[index*2+1] ) ) break;
+    }
+
+    /* if not, create a new communicator */
+    if ( j > index ) {
 
       if ( transient_couple[i].role != NONE )
-	color = 1;
-      else
-	color = 0;
+        color = 1;
+
+      /* What do we have to do here in the non-MPI version ? */
 
 #ifdef USE_MPI
-      comm_split ( global_comm, color, key, basic_search[basic_index].global_comm );
+      else
+        color = MPI_UNDEFINED;
+
+      comm_split ( global_comm, color, key, new_comm);
+
+      if ( color = 1 )
+        basic_search[basic_index].global_comm = new_comm;
 #endif
-      flg_split[basic_index] = 1;
+      ++index;
+      pair_of_domain_ids[index*3+0] = transient_couple[i].source_domain_id;
+      pair_of_domain_ids[index*3+1] = transient_couple[i].target_domain_id;
     }
   }
+  free(pair_of_domain_ids);
 }
 
