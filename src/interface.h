@@ -10,7 +10,7 @@
 #endif
 
 #ifdef USE_MPI
-#include "yacpar.h"
+#include <mpi.h>
 #endif
 #ifdef __WITHOUT_ISO_C_BINDING
 #include "cfortran.h"
