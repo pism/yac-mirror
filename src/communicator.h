@@ -189,6 +189,10 @@ void comm_dup(struct communicator comm,
  * @param[in] color processes with the same color are in the same new_comm
  * @param[in] key specifies the rank of the local process in new_comm
  * @param[out] new_comm
+ *
+ * \remark comm_split_mpi sets negative colors to MPI_UNDEFINED.
+ *         Thus, processes calling comm_split with negative colors
+ *         will receive the equivalent to MPI_COMM_NULL.
  */
 void comm_split(struct communicator comm, int color, int key,
                 struct communicator * new_comm);

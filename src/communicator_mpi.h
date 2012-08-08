@@ -10,6 +10,10 @@
   *
   * Pendent to communicator_local, but for running parallel programms.
   *
+  *
+  * \remark comm_split_mpi interpretes negative colors as MPI_UNDEFINED.
+  *         Thus, processes calling comm_split with negative colors
+  *         will receive the equivalent to MPI_COMM_NULL .
  **/
 
 #include "communicator.h"

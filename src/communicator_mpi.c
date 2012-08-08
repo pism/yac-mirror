@@ -460,6 +460,8 @@ void comm_split_mpi(struct communicator comm, int color, int key,
 
    MPI_Comm new_mpi_comm;
 
+   if ( color < 0 ) color = MPI_UNDEFINED;
+
    mpi_err_handler(MPI_Comm_split(mpi_comm->comm, color, key, &new_mpi_comm),
                    mpi_comm->comm);
 
