@@ -4,6 +4,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
@@ -22,7 +23,7 @@ public class CouplingGUI extends JFrame {
 	
 	public CouplingGUI() {
         initMenuBar();
-        initDom();
+//        initDom();
         
         Panel panel = new Panel(handler);
         getContentPane().add(panel);
@@ -51,24 +52,32 @@ public class CouplingGUI extends JFrame {
 //        ImageIcon iconSave = new ImageIcon(getClass().getResource("save.png"));
 //        ImageIcon iconExit = new ImageIcon(getClass().getResource("exit.png"));
         
-        JMenu file = new JMenu("File");
-        file.setMnemonic(KeyEvent.VK_F);
+        JMenu fileMenu = new JMenu("File");
+        fileMenu.setMnemonic(KeyEvent.VK_F);
         
-        JMenu imp = new JMenu("Import");
-        imp.setMnemonic(KeyEvent.VK_M);
+//        JMenu importMenu = new JMenu("Import");
+//        importMenu.setMnemonic(KeyEvent.VK_M);
         
-        JMenuItem newsf = new JMenuItem("Import newsfeed list...");
-        JMenuItem bookm = new JMenuItem("Import bookmarks...");
-        JMenuItem mail = new JMenuItem("Import mail...");
-        imp.add(newsf);
-        imp.add(bookm);
-        imp.add(mail);
+//        JMenuItem newsf = new JMenuItem("Import newsfeed list...");
+//        JMenuItem bookm = new JMenuItem("Import bookmarks...");
+//        JMenuItem mail = new JMenuItem("Import mail...");
+//        importMenu.add(newsf);
+//        importMenu.add(bookm);
+//        importMenu.add(mail);
         
         JMenuItem fileNew = new JMenuItem("New");
         fileNew.setMnemonic(KeyEvent.VK_N);
         
         JMenuItem fileOpen = new JMenuItem("Open");
         fileNew.setMnemonic(KeyEvent.VK_O);
+        fileNew.setToolTipText("Open XML");
+        fileNew.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, ActionEvent.CTRL_MASK));
+        fileNew.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				openXML();
+			}
+		});
         
         JMenuItem fileSave = new JMenuItem("Save");
         fileSave.setMnemonic(KeyEvent.VK_S);
@@ -86,19 +95,26 @@ public class CouplingGUI extends JFrame {
 			}
 		});
 		
-		file.add(fileNew);
-        file.add(fileOpen);
-        file.add(fileSave);
-        file.addSeparator();
-        file.add(imp);
-        file.addSeparator();
-        file.add(fileExit);
+		fileMenu.add(fileNew);
+        fileMenu.add(fileOpen);
+        fileMenu.add(fileSave);
+//        fileMenu.addSeparator();
+//        fileMenu.add(importMenu);
+        fileMenu.addSeparator();
+        fileMenu.add(fileExit);
         
-        menuBar.add(file);
+        menuBar.add(fileMenu);
         setJMenuBar(menuBar);
 	}
 	
 	private void initDom() {
-		handler = new XmlDomHandler("res/xml/component1.xml");
+		handler = new XmlDomHandler("res/xml/component2.xml");
+	}
+	
+	private void openXML() {
+		final JFileChooser fc = new JFileChooser();
+		fc.showOpenDialog(this);
+		String xmlFile = fc.getSelectedFile().getPath();
+		handler = new XmlDomHandler(xmlFile);
 	}
 }
