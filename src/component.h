@@ -14,9 +14,6 @@
  **/
 
 #include "communicator.h"
-#ifdef USE_MPI
-#include "yacpar.h"
-#endif
 #include "grid.h"
 #include "dep_list.h"
 
