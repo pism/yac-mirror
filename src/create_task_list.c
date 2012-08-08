@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "component.h"
+#include "yacpar.h"
 #include "fields.h"
 #include "utils.h"
 #include "config_xml.h"
@@ -436,18 +437,16 @@ void create_global_comm ( int nbr_transient_couples,
 
       if ( transient_couple[i].role != NONE )
         color = 1;
+      else
+	color = -1;
+
+        comm_split ( world_comm, color, key, new_comm );
 
       /* What do we have to do here in the non-MPI version ? */
 
-#ifdef USE_MPI
-      else
-        color = MPI_UNDEFINED;
-
-      comm_split ( world_comm, color, key, new_comm );
-
       if ( color = 1 )
         basic_search[basic_index].global_comm = new_comm;
-#endif
+
       ++index;
       pair_of_domain_ids[index*3+0] = transient_couple[i].source_domain_id;
       pair_of_domain_ids[index*3+1] = transient_couple[i].target_domain_id;
