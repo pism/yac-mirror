@@ -34,17 +34,15 @@ static const char TRANSIENT_STANDARD_NAME_EXAMPLE[] = "sea_surface_temperature";
 
 int main(void) {
 
-
    //* initialization *********************************************************/
 
-	char* xml_filename = "./src/xml/coupling.xml";          // file ok
-//	char* xml_filename = "./src/xml/couplin.xml";           // file corrupt
-// char* xml_filename = "./src/xml/couplig.xml";           // file not found
-	char* schema_filename = "./src/xml/coupling.xsd";
+	char* xml_filename = "coupling.xml";            // file ok
+//	char* xml_filename = "../src/xml/couplin.xml";  // file corrupt
+//      char* xml_filename = "couplig.xml";             // file not found
+	char* schema_filename = "coupling.xsd";
 	init_config_xml(xml_filename, schema_filename);
 
-
-	//* components *************************************************************/
+   //* components *************************************************************/
 
    printf("\nTesting components:\n\n");
 
