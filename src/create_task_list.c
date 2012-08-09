@@ -66,7 +66,8 @@ int create_task_list ( int nbr_transient_couples,
   final_search[0].nbr_relations     = 1;
   final_search[0].no_interpolations = transient_couple[0].no_interpolations;
 
-  final_search[0].interpolation = malloc ( final_search[0].no_interpolations * sizeof(final_search[0].interpolation[0]) );
+  final_search[0].interpolation = malloc ( final_search[0].no_interpolations *
+                                            sizeof(final_search[0].interpolation[0]) );
 
   for ( j = 0; j < final_search[0].no_interpolations; ++j ) {
     final_search[0].interpolation[j] = transient_couple[0].interpolation[j];
@@ -282,7 +283,9 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
       (*transient_couple)[i].target_comp_id    = get_target_component_id     (couple,i);
       (*transient_couple)[i].target_domain_id  = get_target_grid_id          (couple,i);
       (*transient_couple)[i].no_interpolations = get_number_of_interpolations(couple,i);
-      (*transient_couple)[i].interpolation = malloc ( (*transient_couple)[i].no_interpolations * sizeof( (*transient_couple)[i].interpolation[0]));
+      (*transient_couple)[i].interpolation     = malloc ( (*transient_couple)[i].no_interpolations * 
+                                                            sizeof( (*transient_couple)[i].interpolation[0]));
+
       for ( j = 0; j < (*transient_couple)[i].no_interpolations; ++j ) {
         (*transient_couple)[i].interpolation[j]  = get_interpolation ( couple, i, j );
       }
@@ -433,14 +436,14 @@ void create_global_comm ( int nbr_transient_couples,
     }
 
     /* if not, create a new communicator */
-    if ( j > index ) {
+    if ( j == index ) {
 
       if ( transient_couple[i].role != NONE )
         color = 1;
       else
-	color = -1;
+        color = -1;
 
-        comm_split ( world_comm, color, key, new_comm );
+      comm_split ( world_comm, color, key, new_comm );
 
       /* What do we have to do here in the non-MPI version ? */
 
@@ -448,8 +451,8 @@ void create_global_comm ( int nbr_transient_couples,
         basic_search[basic_index].global_comm = new_comm;
 
       ++index;
-      pair_of_domain_ids[index*3+0] = transient_couple[i].source_domain_id;
-      pair_of_domain_ids[index*3+1] = transient_couple[i].target_domain_id;
+      pair_of_domain_ids[index*2+0] = transient_couple[i].source_domain_id;
+      pair_of_domain_ids[index*2+1] = transient_couple[i].target_domain_id;
     }
   }
   free(pair_of_domain_ids);
