@@ -9,6 +9,8 @@
     <xs:sequence>
       <xs:element name="components" type="components_type"
       	  minOccurs="1" maxOccurs="1" />
+      <xs:element name="transients" type="transients_type"
+          minOccurs="1" maxOccurs="1" />
       <xs:element name="couples" type="couples_type"
       	  minOccurs="1" maxOccurs="1" />
     </xs:sequence>
@@ -20,13 +22,18 @@
     <xs:field xpath="@id"/>
   </xs:key>
   <xs:key name="TransientKey">
-  	<xs:selector xpath="components/component/transients/transient"/>
+  	<xs:selector xpath="transients/transient"/>
     <xs:field xpath="@id"/>
   </xs:key>
   <xs:key name="GridKey">
   	<xs:selector xpath="components/component/grids/grid"/>
     <xs:field xpath="@id"/>
   </xs:key>
+  
+  <xs:keyref name="TransientKeyRef" refer="TransientKey">
+    <xs:selector xpath="components/component/transients/transient"/>
+    <xs:field xpath="transient" />
+  </xs:keyref>
   <xs:keyref name="Component1KeyRef" refer="ComponentKey">
 	<xs:selector xpath="couples/couple/component1"/>
     <xs:field xpath="@component_id"/>
@@ -35,13 +42,17 @@
 	<xs:selector xpath="couples/couple/component2"/>
     <xs:field xpath="@component_id"/>
   </xs:keyref>
-  <xs:keyref name="SourceTransientKeyRef" refer="TransientKey">
-  	<xs:selector xpath="couples/couple/transient_couple/source"/>
+  <xs:keyref name="CoupleTransientKeyRef" refer="TransientKey">
+  	<xs:selector xpath="couples/couple/transient_couple"/>
     <xs:field xpath="@transient_id"/>
   </xs:keyref>
-  <xs:keyref name="TargetTransientKeyRef" refer="TransientKey">
+  <xs:keyref name="SourceComponentKeyRef" refer="ComponentKey">
+  	<xs:selector xpath="couples/couple/transient_couple/source"/>
+    <xs:field xpath="@component_id"/>
+  </xs:keyref>
+  <xs:keyref name="TargetComponentKeyRef" refer="ComponentKey">
   	<xs:selector xpath="couples/couple/transient_couple/target"/>
-    <xs:field xpath="@transient_id"/>
+    <xs:field xpath="@component_id"/>
   </xs:keyref>
   <xs:keyref name="SourceGridKeyRef" refer="GridKey">
   	<xs:selector xpath="couples/couple/transient_couple/source"/>
@@ -62,7 +73,14 @@
           <xs:element name="name" type="xs:string" minOccurs="1" maxOccurs="1" />
           <xs:element name="model" type="xs:string" minOccurs="1" maxOccurs="1" />
           <xs:element name="simulated" type="xs:string" minOccurs="1" maxOccurs="1" />
-          <xs:element name="transients" type="transients_type" minOccurs="1" maxOccurs="1" />
+          <xs:element name="transients" minOccurs="1" maxOccurs="1">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="transient" type="xs:positiveInteger" 
+                    minOccurs="1" maxOccurs="unbounded" />
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
           <xs:element name="grids" type="grids_type" minOccurs="1" maxOccurs="1" />
         </xs:sequence>
         <xs:attribute name="id" type="xs:positiveInteger" use="required" />
@@ -136,8 +154,7 @@
     <xs:element name="interpolation_requirements" type="interpolation_type" 
     	minOccurs="1" maxOccurs="1" />
   </xs:sequence>
-  <xs:attribute name="from" type="component_local_id_type" use="required" />
-  <xs:attribute name="to" type="component_local_id_type" use="required" />
+  <xs:attribute name="transient_id" type="xs:positiveInteger" use="required" />
 </xs:complexType>
 
 <xs:simpleType name="component_local_id_type">
@@ -148,8 +165,8 @@
 </xs:simpleType>
 
 <xs:complexType name="transient_type">
-  <xs:attribute name="transient_id" type="xs:positiveInteger"/>
-  <xs:attribute name="uses_grid" type="xs:positiveInteger"/>
+  <xs:attribute name="component_id" type="component_local_id_type" />
+  <xs:attribute name="uses_grid" type="xs:positiveInteger" />
 </xs:complexType>
 
 <xs:complexType name="minimal_period_type">

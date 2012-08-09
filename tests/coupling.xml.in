@@ -12,11 +12,11 @@
 			<model>some_model...</model>
 			<simulated>ocean</simulated>
 			<transients>
-				<transient id="1" transient_standard_name="sea_surface_temperature" />
-				<transient id="2" transient_standard_name="wind_speed" />
-				<transient id="3" transient_standard_name="water_flux_into_sea_water" />
-				<transient id="4" transient_standard_name="grid_eastward_wind" />
-				<transient id="5" transient_standard_name="grid_northward_wind" />
+				<transient>1</transient>
+				<transient>2</transient>
+				<transient>3</transient>
+				<transient>4</transient>
+				<transient>5</transient>
 			</transients>
 			<grids>
 				<grid id="1">name1</grid>
@@ -28,11 +28,11 @@
 			<model>...</model>
 			<simulated>atmosphere</simulated>
 			<transients>
-				<transient id="1" transient_standard_name="sea_surface_temperature" />
-				<transient id="2" transient_standard_name="wind_speed" />
-				<transient id="3" transient_standard_name="water_flux_into_sea_water" />
-				<transient id="4" transient_standard_name="grid_eastward_wind" />
-				<transient id="5" transient_standard_name="grid_northward_wind" />
+				<transient>1</transient>
+				<transient>2</transient>
+				<transient>3</transient>
+				<transient>4</transient>
+				<transient>5</transient>
 			</transients>
 			<grids>
 				<grid id="3">name1</grid>
@@ -44,10 +44,10 @@
 			<model>...</model>
 			<simulated>atmosphere</simulated>
 			<transients>
-				<transient id="9" transient_standard_name="std_name_1" />
-				<transient id="10" transient_standard_name="std_name_2" />
-				<transient id="11" transient_standard_name="std_name_3" />
-				<transient id="12" transient_standard_name="std_name_4" />
+				<transient>6</transient>
+				<transient>7</transient>
+				<transient>8</transient>
+				<transient>9</transient>
 			</transients>
 			<grids>
 				<grid id="5">name1</grid>
@@ -55,6 +55,18 @@
 			</grids>
 		</component>
 	</components>
+	
+	<transients>
+		<transient id="1" transient_standard_name="sea_surface_temperature" />
+		<transient id="2" transient_standard_name="wind_speed" />
+		<transient id="3" transient_standard_name="water_flux_into_sea_water" />
+		<transient id="4" transient_standard_name="grid_eastward_wind" />
+		<transient id="5" transient_standard_name="grid_northward_wind" />
+		<transient id="6" transient_standard_name="std_name_1" />
+		<transient id="7" transient_standard_name="std_name_2" />
+		<transient id="8" transient_standard_name="std_name_3" />
+		<transient id="9" transient_standard_name="std_name_4" />
+	</transients>
 	
 	<couples>
 		<couple> 
@@ -64,9 +76,9 @@
 			
 			<minimal_period unit="nbr_secs">60</minimal_period>
 			
-			<transient_couple from="1" to="2">
-				<source transient_id="1" uses_grid="2" />
-				<target transient_id="1" uses_grid="3" />
+			<transient_couple transient_id="1">
+				<source component_id="1" uses_grid="2" />
+				<target component_id="2" uses_grid="3" />
 				<period_multiple>5</period_multiple>
 				<interpolation_requirements
 					interpolation_done_by="1">
@@ -75,9 +87,9 @@
 				</interpolation_requirements>
 			</transient_couple>
 			
-			<transient_couple from="2" to="1">
-				<source transient_id="3" uses_grid="1" />
-				<target transient_id="3" uses_grid="4" />
+			<transient_couple transient_id="2">
+				<source component_id="2" uses_grid="1" />
+				<target component_id="1" uses_grid="4" />
 				<period_multiple>6</period_multiple>
 				<interpolation_requirements
 					interpolation_done_by="2">
