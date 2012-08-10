@@ -17,25 +17,27 @@
 !!
 !! @par Fortran User API
 !!
-!! - yac_finit
-!! - yac_finalize
-!! - yac_fget_localcomm
+!! - \ref yac_finit
+!! - \ref yac_ffinalize
+!! - \ref yac_fget_localcomm
 !!
-!! - yac_fdef_comp
-!! - yac_fdef_subdomain
-!! - yac_fconnect_subdomains
-!! - yac_fdef_points
-!! - yac_fdef_elements
-!! - yac_fdef_mask
-!! - yac_fdef_point_connectivity
-!! - yac_fdef_index_location
+!! - \ref yac_fdef_comp
+!! - \ref yac_fdef_subdomain
+!! - \ref yac_fconnect_subdomains
+!! - \ref yac_fdef_points (*)
+!! - \ref yac_fdef_elements (*)
+!! - \ref yac_fdef_mask (*)
+!! - \ref yac_fdef_point_connectivity
+!! - \ref yac_fdef_index_location
 !!
-!! - yac_fsearch
+!! - \ref yac_fsearch
 !!
-!! - yac_fdef_put
-!! - yac_fdef_get
+!! - \ref yac_fput (*)
+!! - \ref yac_fget (*)
 !!
-!! For a detailed description of the Fortran interface please see finterface_description.F90
+!! For a detailed description of the Fortran interface please see finterface_description.F90.
+!! Functions marked with (*) are overloaded with respect to the data type. See finterface_description.F90
+!! for details.
 !!
 !! For a detailed description of the c interface please see cinterface.h
 !!
