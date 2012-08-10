@@ -625,12 +625,11 @@ void yac_cget_ ( int const field_id,
 
   unsigned i;
 
-  int num_subdomains, num_pointsets, num_points;
+  int num_subdomains, num_points;
 
   cpl_field = unique_id_to_pointer(field_id);
 
   num_subdomains = get_num_subdomains(cpl_field->domain);
-  num_pointsets  = get_num_points_per_subdomain(*cpl_field);
 
   /* we assume that the data comming from Fortran have the same size for each subdomain */
 
