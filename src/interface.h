@@ -2,7 +2,11 @@
 /** \file interface.h
   * \brief C User Interface
   *
-  *        ... currently with support of a Fortran user interface via \ref cfortran.h 
+  *        ... currently with support of a Fortran user interface via \ref cfortran.h
+  *
+  * For a detailed description of the Fortran interface please see
+  * \ref finterface_description.F90 and \ref finterface.F90 
+  *
  **/
 
 #ifdef HAVE_CONFIG_H

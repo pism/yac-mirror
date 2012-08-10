@@ -186,12 +186,6 @@ void yac_cconnect_subdomains ( int const nbr_subdomain_ids,
 
   subdomains[0] = (struct subdomain*)&(curr_subdomain->data);
 
-  /** 
-   * \todo 
-   * - We will need to create a real domain communicator which only contains the processes that have a part of this domain.
-   *
-   **/
-
   struct communicator * domain_comm;
 
   domain_comm = malloc(1 * sizeof(*domain_comm));

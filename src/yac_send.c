@@ -125,8 +125,8 @@ int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
 
       Date      Programmer    Action
   -----------   ----------    -----------
-  06 Jul 2003  H. Ritzdorf   created
-  01 Jun 2011  R. Redler     modified
+  06 Jul 2003  H. Ritzdorf   created for OASIS4
+  01 Jun 2011  R. Redler     modified for YAC
 
  ---------------------------------------------------------------------- */
 
