@@ -4,6 +4,8 @@
 package xml;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -11,6 +13,7 @@ import javax.xml.parsers.ParserConfigurationException;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 import org.xml.sax.ErrorHandler;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
@@ -20,6 +23,10 @@ import org.xml.sax.SAXParseException;
  *
  */
 public class XmlDomHandler {
+	
+	private static final String WARNING = "WARNING: ";
+	private static final String ERROR = "ERROR: ";
+	private static final String FATAL = "FATAL ERROR: ";
 	
 	private Document dom;
 	
@@ -47,25 +54,55 @@ public class XmlDomHandler {
 		}
 	}
 	
-	public Element getRootElement() {
-		return dom.getDocumentElement();
+	public Component buildComponent() {
+		NodeList ids = dom.getElementsByTagName(Dom.ID);
+		String id = ids.item(0).getTextContent();
+		NodeList names = dom.getElementsByTagName(Dom.NAME);
+		String name = names.item(0).getTextContent();
+		NodeList models = dom.getElementsByTagName(Dom.MODEL);
+		String model = models.item(0).getTextContent();
+		NodeList simulateds = dom.getElementsByTagName(Dom.SIMULATED);
+		String simulated = simulateds.item(0).getTextContent();
+
+		Map<Integer, String> transients = new HashMap<Integer, String>();
+		NodeList transientNodes = dom.getElementsByTagName(Dom.TRANSIENT);
+		for (int i = 0; i < transientNodes.getLength(); i++) {
+			Element transientElement = (Element) transientNodes.item(i);
+			String idAttribute = transientElement.getAttribute(Dom.ID);
+			String standardNameAttribute = transientElement
+					.getAttribute(Dom.TRANSIENT_STANDARD_NAME);
+			transients.put(new Integer(idAttribute), standardNameAttribute);
+		}
+
+		Map<Integer, String> grids = new HashMap<Integer, String>();
+		NodeList gridNodes = dom.getElementsByTagName(Dom.GRID);
+		for (int i = 0; i < gridNodes.getLength(); i++) {
+			Element gridElement = (Element) gridNodes.item(i);
+			String idAttribute = gridElement.getAttribute(Dom.ID);
+			String nameValue = gridElement.getTextContent();
+			grids.put(new Integer(idAttribute), nameValue);
+		}
+
+		Component component = new Component(id, name, model, simulated,
+				transients, grids);
+		return component;
 	}
 
 	// TODO make it write on Panel
 	public class SimpleErrorHandler implements ErrorHandler {
 		@Override
 	    public void warning(SAXParseException e) throws SAXException {
-	        System.out.println(e.getMessage());
+	        System.err.println(WARNING + e.getMessage());
 	    }
 
 		@Override
 	    public void error(SAXParseException e) throws SAXException {
-	        System.out.println(e.getMessage());
+	        System.err.println(ERROR + e.getMessage());
 	    }
 
 		@Override
 	    public void fatalError(SAXParseException e) throws SAXException {
-	        System.out.println(e.getMessage());
+	        System.err.println(FATAL + e.getMessage());
 	    }
 	}
 	
