@@ -39,7 +39,7 @@
 !! Functions marked with (*) are overloaded with respect to the data type. See finterface_description.F90
 !! for details.
 !!
-!! For a detailed description of the c interface please see cinterface.h
+!! For a detailed description of the c interface please see interface.h
 !!
 !<
 !
