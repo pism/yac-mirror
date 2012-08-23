@@ -31,6 +31,7 @@ static const char NON_EXISTENT[] = "Non-existent";
 static const char TRANSIENT_STANDARD_NAME_EXAMPLE[] = "sea_surface_temperature";
 
 
+int is_numeric(const char* s);
 
 int main(void) {
 
