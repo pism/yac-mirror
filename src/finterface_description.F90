@@ -781,7 +781,8 @@ module finterface_description
        integer, intent (in)          :: nbr_hor_points !< [IN] number of horizontal points
        integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
        integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
-       integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+       integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding
+                                                       !< yac_fconnect_subdomains call
        real, intent (in)             :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
                                                        !< [IN] returned field
        integer, intent (out)         :: ierror         !< [OUT] returned error handler
@@ -800,7 +801,8 @@ module finterface_description
        integer, intent (in)          :: nbr_hor_points !< [IN] number of horizontal points
        integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
        integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
-       integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+       integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding
+                                                       !< yac_fconnect_subdomains call
        double precision, intent (in) :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
                                                        !< [IN] returned field
        integer, intent (out)         :: ierror         !< [OUT] returned error handler
