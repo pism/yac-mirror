@@ -151,6 +151,7 @@ int create_task_list ( int nbr_transient_couples,
   basic_search[0].target_domain_id = final_search[0].target_domain_id;
   basic_search[0].role             = final_search[0].role;
   basic_search[0].nbr_relations    = 1;
+  basic_search[0].global_comm      = NULL;
 
   final_search[0].basic_search_idx = 0;
 
@@ -190,6 +191,7 @@ int create_task_list ( int nbr_transient_couples,
       basic_search[nbr_basic_searches-1].target_domain_id = final_search[j].target_domain_id;
       basic_search[nbr_basic_searches-1].role             = final_search[j].role;
       basic_search[nbr_basic_searches-1].nbr_relations    = 1;
+      basic_search[nbr_basic_searches-1].global_comm      = NULL;
 
       /* store relation to final search */
 
@@ -215,7 +217,14 @@ int create_task_list ( int nbr_transient_couples,
 
 void delete_task_list () {
   int i;
-  if (basic_search) free (basic_search);
+  if (basic_search)  {
+
+    if (basic_search->global_comm) {
+      free_communicator(basic_search->global_comm);
+      free(basic_search->global_comm);
+    }
+    free (basic_search);
+  }
 
   if (final_search) {
     for ( i = 0; i < nbr_final_searches; ++i ) {
@@ -411,7 +420,6 @@ void create_global_comm ( int nbr_transient_couples,
   int final_index;
 
   int *pair_of_domain_ids;
-  int nbr_splits = get_number_of_basic_searches();
 
   struct communicator * new_comm;
 
@@ -443,11 +451,13 @@ void create_global_comm ( int nbr_transient_couples,
       else
         color = -1;
 
+      new_comm = malloc(1 * sizeof(*new_comm));
+
       comm_split ( world_comm, color, key, new_comm );
 
       /* What do we have to do here in the non-MPI version ? */
 
-      if ( color = 1 )
+      if ( color == 1 )
         basic_search[basic_index].global_comm = new_comm;
 
       ++index;
