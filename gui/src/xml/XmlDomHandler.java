@@ -21,6 +21,7 @@ import org.xml.sax.SAXParseException;
 /**
  * @author teresa
  *
+ * TODO validation with local file
  */
 public class XmlDomHandler {
 	

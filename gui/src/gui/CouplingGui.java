@@ -24,11 +24,10 @@ public class CouplingGui extends JFrame {
 	
 	public CouplingGui() {
         initMenuBar();
-//        initDom();
         
         panel = new GuiPanel();
         getContentPane().add(panel);
-        panel.setLayout(null);
+        panel.setLayout(null);	// TODO suitable layout manager
         
         setTitle(TITLE);
 		setSize(600, 400);
@@ -85,21 +84,10 @@ public class CouplingGui extends JFrame {
         setJMenuBar(menuBar);
 	}
 	
-	private void initDom() {
-		handler = new XmlDomHandler("res/xml/component2.xml");
-	}
-	
-//	private void openXML() {
-//		final JFileChooser fc = new JFileChooser();
-//		fc.showOpenDialog(this);
-//		String xmlFile = fc.getSelectedFile().getPath();
-//		handler = new XmlDomHandler(xmlFile);
-//	}
-	
 	public void openXML(File xmlFile) {
 		String xml = xmlFile.getPath();
 		handler = new XmlDomHandler(xml);
-		panel.setComponent1(handler.buildComponent());
-		panel.paint(getGraphics());
+		panel.setComponent(handler.buildComponent());
+		panel.repaint();
 	}
 }
