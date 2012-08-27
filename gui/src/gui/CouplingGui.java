@@ -49,6 +49,8 @@ public class CouplingGui extends JFrame {
 	private void initMenuBar() {
 		JMenuBar menuBar = new JMenuBar();
         
+		// TODO remove unused menu items
+		
         JMenu fileMenu = new JMenu("File");
         fileMenu.setMnemonic(KeyEvent.VK_F);
         
