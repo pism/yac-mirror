@@ -1,4 +1,5 @@
 package gui;
+
 import java.awt.Color;
 import java.awt.Graphics;
 import java.util.ArrayList;
@@ -8,26 +9,24 @@ import java.util.Map;
 
 import javax.swing.JPanel;
 
-import org.w3c.dom.Element;
-import org.w3c.dom.NodeList;
-
 import xml.Component;
-import xml.Dom;
-import xml.XmlDomHandler;
 
-public class GuiPanel extends JPanel {
+public class ComponentPanel extends JPanel {
 
 	private static final long serialVersionUID = 6236075465182952575L;
 	
 	private Component component;
+	private String title;
+	
+	public ComponentPanel() {}
+	
+	public ComponentPanel(String defaultTitle) {
+		title = defaultTitle;
+	}
 	
 	public void setComponent(Component component) {
 		this.component = component;
 	}
-	
-	// TODO starting point px
-	// TODO component2 -> 2 panels on 1 GUI?
-	// TODO new file -> delete content of previous one
 
 	@Override
 	public void paintComponent(Graphics graphics) {
@@ -36,12 +35,14 @@ public class GuiPanel extends JPanel {
 		graphics.setColor(Color.black);
 		
 		if (component != null) {
+			
+			title = component.getName();
 
 			// <id>
 			graphics.drawString("ID: " + component.getId(), 25, 25);
 
 			// <name>
-			graphics.drawString("Name: " + component.getName(), 25, 50);
+			graphics.drawString("Name: " + title, 25, 50);
 
 			// <model>
 			graphics.drawString("Model: " + component.getModel(), 25, 75);
@@ -71,6 +72,8 @@ public class GuiPanel extends JPanel {
 				++i;
 			}
 			
+		} else if (title != null && !title.equals("")) {
+			graphics.drawString("Name: " + title, 25, 25);
 		}
 	}
 }

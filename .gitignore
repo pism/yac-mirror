@@ -5,6 +5,7 @@ gmon.out
 *~
 *.P
 *.Po
+*.class
 /doc/html
 /aclocal.m4
 /configure
