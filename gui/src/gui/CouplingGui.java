@@ -4,7 +4,6 @@ import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
-import java.io.File;
 
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
@@ -15,18 +14,13 @@ import javax.swing.JMenuItem;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
-import xml.XmlDomHandler;
-
 public class CouplingGui extends JFrame {
 
 	private static final long serialVersionUID = -7711453401208171541L;
 	private static final String TITLE = "Coupling GUI";
-	private static final String DEFAULT_TITLE_COMPONENT1 = "component1";
-	private static final String DEFAULT_TITLE_COMPONENT2 = "component2";
+	private static final String DEFAULT_TITLE_COMPONENT1 = "Component 1";
+	private static final String DEFAULT_TITLE_COMPONENT2 = "Component 2";
 	private static final int MARGIN = 10;
-
-	private XmlDomHandler handler;
-	private ComponentPanel componentPanel;
 
 	public CouplingGui() {
 		initMenuBar();
@@ -62,12 +56,13 @@ public class CouplingGui extends JFrame {
 		JMenu fileMenu = new JMenu("File");
 		fileMenu.setMnemonic(KeyEvent.VK_F);
 
+		// TODO 1 for each component; open component xml file
 		JMenuItem fileOpen = new JMenuItem("Open");
 		fileOpen.setMnemonic(KeyEvent.VK_O);
 		fileOpen.setToolTipText("Open XML");
 		fileOpen.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O,
 				ActionEvent.CTRL_MASK));
-		fileOpen.addActionListener(new OpenFileChooser(CouplingGui.this));
+//		fileOpen.addActionListener(new OpenFileChooser(CouplingGui.this));
 
 		JMenuItem fileSave = new JMenuItem("Save");
 		fileSave.setMnemonic(KeyEvent.VK_S);
@@ -94,10 +89,4 @@ public class CouplingGui extends JFrame {
 		setJMenuBar(menuBar);
 	}
 
-	public void openXML(File xmlFile) {
-		String xml = xmlFile.getPath();
-		handler = new XmlDomHandler(xml);
-		componentPanel.setComponent(handler.buildComponent());
-		componentPanel.repaint();
-	}
 }

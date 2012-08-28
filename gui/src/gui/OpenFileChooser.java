@@ -13,14 +13,14 @@ public class OpenFileChooser implements ActionListener {
 	private static final String FILTER_DESCRIPTION = "XML files";
 	private static final String FILTER_FILE_EXTENSION = "xml";
 	
-	private CouplingGui parentPanel;
+	private ComponentPanel parentPanel;
 	
-	public OpenFileChooser(CouplingGui parent) {
+	public OpenFileChooser(ComponentPanel parent) {
 		parentPanel = parent;
 	}
 
 	@Override
-	public void actionPerformed(ActionEvent arg0) {
+	public void actionPerformed(ActionEvent event) {
 		
 		JFileChooser fileChooser = new JFileChooser();
 		FileFilter filter = new FileNameExtensionFilter(FILTER_DESCRIPTION, 
