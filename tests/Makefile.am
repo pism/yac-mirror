@@ -25,6 +25,7 @@ test_PROGRAMS_ =							\
 	test_grid.x							\
 	test_init_final.x						\
 	test_interpolation_method.x					\
+	test_interpolation_method_nnn.x					\
 	test_interpolation_plan.x					\
 	test_mask.x							\
 	test_check_overlap.x						\
@@ -46,13 +47,15 @@ test_SCRIPTS_ = 							\
 	test_field_interpolation_parallel2.sh				\
 	test_field_interpolation_parallel3.sh				\
 	test_mpi_communicator.sh 					\
-	test_mpi_direct_data_exchange_coll.sh
+	test_mpi_direct_data_exchange_coll.sh				\
+	test_interpolation_method_nnn_parallel.sh
 
 noinst_PROGRAMS = $(test_PROGRAMS_)					\
 	test_interpolation_method_parallel.x				\
 	test_field_interpolation_parallel.x				\
 	test_field_interpolation_parallel2.x				\
-	test_field_interpolation_parallel3.x
+	test_field_interpolation_parallel3.x				\
+	test_interpolation_method_nnn_parallel.x
 
 test_area_x_SOURCES = test_area.c
 
@@ -132,6 +135,10 @@ test_field_interpolation_parallel_x_SOURCES = test_field_interpolation_parallel.
 test_field_interpolation_parallel2_x_SOURCES = test_field_interpolation_parallel2.c
 
 test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel3.c
+
+test_interpolation_method_nnn_x_SOURCES = test_interpolation_method_nnn.c
+
+test_interpolation_method_nnn_parallel_x_SOURCES = test_interpolation_method_nnn_parallel.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) -I$(srcdir)/../contrib
 

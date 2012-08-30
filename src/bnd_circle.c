@@ -84,7 +84,7 @@ double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
      Further information:
      http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
 
-static void LLtoXYZ(double lon, double lat, double p_out[]) {
+void LLtoXYZ(double lon, double lat, double p_out[]) {
    
       lat += pi * 0.5;
       p_out[0] = sin(lat) * cos(lon);

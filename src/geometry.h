@@ -29,7 +29,7 @@ struct bounding_circle {
    double base_point[2];
    //! the middle point of the spherical cap in cartesian coordinates (is a unit vector)
    double base_vector[3];
-   //! angle beteen the highest point an the boundary of the spherical cap
+   //! angle between the middle point and the boundary of the spherical cap
    double inc_angle; // height >= pi -> everything
 };
 
@@ -193,10 +193,27 @@ unsigned extents_overlap(struct bounding_circle * extent_a,
 
 /**
  * checks whether a point is within a bounding circle
- * param[in] point point to be checked (coordinates in degree)
- * param[in] bnd_circle bounding circle
+ * @param[in] point point to be checked (coordinates in degree)
+ * @param[in] bnd_circle bounding circle
  * @return 0 if point is not within the bounding circle
  */
 unsigned point_in_bounding_circle(struct point point,
                                   struct bounding_circle * bnd_circle);
+
+/**
+ * converts lon-lat coordinates into xyz ones
+ * @param[in]  lon   longitue coordinates in rad
+ * @param[in]  lat   latitude coordinates in rad
+ * @param[out] p_out xyz coordinates
+ */
+void LLtoXYZ(double lon, double lat, double p_out[]);
+
+/**
+ * computes the great circle distance in rad for two points given in xyz coordinates
+ * @param[in] a_vector point coordinates of point a
+ * @param[in] b_vector point coordinates of point b
+ * @return great circle distance in rad between both points
+ */
+double get_vector_angle_rad(double a_vector[3], double b_vector[3]);
+
 #endif // GEOMETRY_H

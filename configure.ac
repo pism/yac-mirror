@@ -138,6 +138,7 @@ AS_IF([test $have_xml2_c_bindings = no],
 AC_CONFIG_FILES([tests/test_mpi_communicator.sh			\
 	tests/test_mpi_direct_data_exchange_coll.sh		\
 	tests/test_interpolation_method_parallel.sh		\
+	tests/test_interpolation_method_nnn_parallel.sh		\
 	tests/test_field_interpolation_parallel.sh		\
 	tests/test_field_interpolation_parallel2.sh		\
 	tests/test_field_interpolation_parallel3.sh		\

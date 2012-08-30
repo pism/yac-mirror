@@ -16,6 +16,7 @@
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_avg.h"
 #include "fields.h"
+#include "utils.h"
 
 void check_data_request(struct interpolation_method_data_request * request,
                         struct interpolation_method_data_request * ref_request,
@@ -206,8 +207,9 @@ void source_main(struct communicator global_comm,
    struct coupling_field field;
    struct points * points_per_subdomain[2][1] = {{points+0},{points+1}};
    struct points ** points_set[2] = {points_per_subdomain[0],points_per_subdomain[1]};
+   unsigned component_id = pointer_to_unique_id(NULL);
 
-   init_coupling_field(&field, "source field", 0, &domain, points_set, NULL, 1);
+   init_coupling_field(&field, "source field", component_id, &domain, points_set, NULL, 1);
 
    struct interpolation_method * method_fixed, * method_avg;
    double fixed_value = 1337;

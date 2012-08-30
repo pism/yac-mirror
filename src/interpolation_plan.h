@@ -48,7 +48,7 @@ void init_interpolation_plan_element_fixed(struct interpolation_plan_element * p
  * @param[in]     num_points_per_subdomain number of struct points per subdomain
  *
  * \remarks src_indices has size 3*SUM(num_src_per_tgt[0..num_interpolated_points-1]),
- *          each entry contains two values, which are the indices to the
+ *          each entry contains three values, which are the indices to the
  *          input_data argument of routine \ref execute_interpolation_plan_element
  */
 void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element * plan,

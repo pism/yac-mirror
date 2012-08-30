@@ -42,7 +42,7 @@ double get_angle_deg(double a_lon, double b_lon) {
    return a_lon - b_lon;
 }
 
-static void LLtoXYZ(struct point p_in, double p_out[]) {
+static void LLtoXYZ_(struct point p_in, double p_out[]) {
 
 /*  convert from spherical to cartesian coordinates
     taken from:
@@ -149,10 +149,10 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
 
    // TODO check for special case: meridian
 
-   LLtoXYZ(edge_a.points[0], a_);
-   LLtoXYZ(edge_a.points[1], b_);
-   LLtoXYZ(edge_b.points[0], c_);
-   LLtoXYZ(edge_b.points[1], d_);
+   LLtoXYZ_(edge_a.points[0], a_);
+   LLtoXYZ_(edge_a.points[1], b_);
+   LLtoXYZ_(edge_b.points[0], c_);
+   LLtoXYZ_(edge_b.points[1], d_);
 
    // compute unit vector of ab plane (not normalised)
    crossproduct(a_, b_, e_ab);
@@ -671,8 +671,8 @@ int gcxlatc(struct edge edge_a, struct edge edge_b,
 
    double p_in[2][3], z_lat;
 
-   LLtoXYZ(edge_a.points[0], p_in[0]);
-   LLtoXYZ(edge_a.points[1], p_in[1]);
+   LLtoXYZ_(edge_a.points[0], p_in[0]);
+   LLtoXYZ_(edge_a.points[1], p_in[1]);
    z_lat = cos((edge_b.points[0].lat + 90.0) * rad);
 
    double n[3]; // norm vector of great circle plane

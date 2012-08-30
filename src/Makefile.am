@@ -69,6 +69,8 @@ libyac_a_SOURCES = 							\
 	interpolation_method_avg.h					\
 	interpolation_method_fixed.c					\
 	interpolation_method_fixed.h					\
+	interpolation_method_nnn.c					\
+	interpolation_method_nnn.h					\
 	interpolation_plan.c						\
 	interpolation_plan.h						\
 	mask.c								\
