@@ -308,7 +308,7 @@ receive_interpolation_init_header_callback(struct communicator * comm,
    enum location point_location;
 
    num_points = ((unsigned*)(msg.buffer))[0];
-   point_location = ((unsigned*)(msg.buffer))[1];
+   point_location = (enum location)(((unsigned*)(msg.buffer))[1]);
 
    // set up buffers for receiving points data and global ids
    double * dble_buffer;
