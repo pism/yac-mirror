@@ -187,6 +187,14 @@ void comm_bsend_local(void const * send_buffer, unsigned count,
          buffer_size = sizeof(double);
          break;
       }
+      case COMM_PACKED: {
+         buffer_size = 1;
+         break;
+      }
+      default : {
+         buffer_size = 0;
+         break;
+      }
    };
 
    buffer_size *= count;
@@ -344,21 +352,29 @@ void comm_recv_local(void * recv_buffer, unsigned * count,
     unsigned buffer_size;
 
     switch (data_type) {
-    case COMM_UINT: {
-         
-      buffer_size = sizeof(unsigned);
-      break;
-    }
-    case COMM_INT: {
-
-      buffer_size = sizeof(int);
-      break;
-    }
-    case COMM_DBLE: {
-
-      buffer_size = sizeof(double);
-      break;
-    }
+      case COMM_UINT: {
+      
+        buffer_size = sizeof(unsigned);
+        break;
+      }
+      case COMM_INT: {
+    
+        buffer_size = sizeof(int);
+        break;
+      }
+      case COMM_DBLE: {
+    
+        buffer_size = sizeof(double);
+        break;
+      }
+      case COMM_PACKED: {
+        buffer_size = 1;
+        break;
+      }
+      default : {
+        buffer_size = 0;
+        break;
+      }
     };
 
     buffer_size *= send_msg->message.count;
@@ -482,6 +498,88 @@ void free_communicator_local(struct communicator * comm) {
    free(local_comms);
    local_comms = NULL;
    num_local_comms = 0;
+}
+
+int comm_pack_size_local(int count, enum comm_data_type type, struct communicator comm) {
+
+   int buffer_size;
+
+   switch (type) {
+      case COMM_UINT: {
+      
+         buffer_size = sizeof(unsigned);
+         break;
+      }
+      case COMM_INT: {
+
+         buffer_size = sizeof(int);
+         break;
+      }
+      case COMM_DBLE: {
+
+         buffer_size = sizeof(double);
+         break;
+      }
+      case COMM_PACKED: {
+         buffer_size = 1;
+         break;
+      }
+      default: {
+
+         abort_message("ERROR: invalid datatype in comm_pack_size_local.",
+                       __FILE__, __LINE__);
+         buffer_size = 0;
+         break;
+      }
+   };
+
+   return buffer_size * count;
+}
+
+void comm_pack_local(void * in_buffer, int in_count, enum comm_data_type type,
+                     void * out_buffer, int out_buffer_size, int * position,
+                     struct communicator comm) {
+
+   int buffer_size;
+
+   buffer_size = comm_pack_size_local(in_count, type, comm);
+
+   if (*position < 0)
+      abort_message("ERROR: invalid position value in comm_pack_local (*position < 0).",
+                    __FILE__, __LINE__);
+
+   if (*position > out_buffer_size)
+      abort_message("ERROR: invalid position value in comm_pack_local (*position > out_buffer_size).",
+                 __FILE__, __LINE__);
+
+   if (out_buffer_size - *position < buffer_size)
+      abort_message("ERROR: out_buffer too small in comm_pack_local.",
+                    __FILE__, __LINE__);
+
+   memcpy((char*)out_buffer + *position, in_buffer, buffer_size);
+
+   *position += buffer_size;
+}
+
+void comm_unpack_local(void * in_buffer, int in_count, int * position,
+                       void * out_buffer, int out_buffer_size, enum comm_data_type type,
+                       struct communicator comm) {
+
+   int buffer_size;
+
+   buffer_size = comm_pack_size_local(in_count, type, comm);
+
+   if (*position < 0)
+      abort_message("ERROR: invalid position value in comm_unpack_local (*position < 0).",
+                    __FILE__, __LINE__);
+
+   if (out_buffer_size < buffer_size)
+      abort_message("ERROR: out_buffer too small in comm_unpack_local.",
+                    __FILE__, __LINE__);
+
+   memcpy((char*)out_buffer, (char*)in_buffer + *position, buffer_size);
+
+   *position += buffer_size;
 }
 
 void comm_finalize_local() {

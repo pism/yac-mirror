@@ -327,6 +327,61 @@ void comm_abort(struct communicator comm) {
    };
 }
 
+int comm_pack_size(int count, enum comm_data_type type, struct communicator comm) {
+
+   switch (comm.type) {
+
+      case LOCAL:
+         return comm_pack_size_local(count, type, comm);
+      case MPI:
+         return comm_pack_size_mpi(count, type, comm);
+      default:
+         return -1;
+   };
+}
+
+void comm_pack(void * in_buffer, int in_count, enum comm_data_type type,
+               void * out_buffer, int out_buffer_size, int * position,
+               struct communicator comm) {
+
+   switch (comm.type) {
+
+      case LOCAL: {
+
+         comm_pack_local(in_buffer, in_count, type, out_buffer, out_buffer_size,
+                         position, comm);
+         break;
+      }
+      case MPI: {
+
+         comm_pack_mpi(in_buffer, in_count, type, out_buffer, out_buffer_size,
+                       position, comm);
+         break;
+      }
+   };
+}
+
+void comm_unpack(void * in_buffer, int in_count, int * position,
+                 void * out_buffer, int out_buffer_size, enum comm_data_type type,
+                 struct communicator comm) {
+
+   switch (comm.type) {
+
+      case LOCAL: {
+
+         comm_unpack_local(in_buffer, in_count, position, out_buffer,
+                           out_buffer_size, type, comm);
+         break;
+      }
+      case MPI: {
+
+         comm_unpack_mpi(in_buffer, in_count, position, out_buffer,
+                         out_buffer_size, type, comm);
+         break;
+      }
+   };
+}
+
 void comm_finalize(enum comm_type type) {
 
    switch (type) {

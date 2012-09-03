@@ -22,6 +22,7 @@ enum comm_data_type {
    COMM_UINT,
    COMM_DBLE,
    COMM_INT,
+   COMM_PACKED,
 };
 
 enum comm_type {
@@ -236,6 +237,43 @@ void comm_abort(struct communicator comm);
  * @param[in] identifier_string unique string that is used to generate a unique tag
  */
 unsigned get_unique_comm_tag(struct communicator comm, char * identifier_string);
+
+/**
+ * determines the number in bytes that are required to pack the given datatype
+ * with the given count
+ * @param[in] count number if elements to be packed
+ * @param[in] type  datatype of the elements to be packed
+ * @param[in] comm
+ */
+int comm_pack_size(int count, enum comm_data_type type, struct communicator comm);
+
+/**
+ * packs data of given type and count into contiguous memory
+ * @param[in]     in_buffer       input buffer
+ * @param[in]     in_count        number of elements to be packed
+ * @param[in]     type            datatype of elements to be packed
+ * @param[out]    out_buffer      start address of output buffer
+ * @param[in]     out_buffer_size size of output buffer in byte
+ * @param[in,out] position        current write position in the input buffer in byte
+ * @param[in]     comm
+ */
+void comm_pack(void * in_buffer, int in_count, enum comm_data_type type,
+               void * out_buffer, int out_buffer_size, int * position,
+               struct communicator comm);
+
+/**
+ * unpacks data of given type and count into contiguous memory
+ * @param[in]     in_buffer  input buffer
+ * @param[in]     in_size    size of input buffer in byte
+ * @param[in,out] position   current write position in the input buffer in byte
+ * @param[out]    out_buffer start address of output buffer
+ * @param[in]     out_count  number of elements to be unpacked
+ * @param[in]     type       datatype of elements to be packed
+ * @param[in]     comm
+ */
+void comm_unpack(void * in_buffer, int in_size, int * position,
+                 void * out_buffer, int out_count, enum comm_data_type type,
+                 struct communicator comm);
 
 /**
  * terminates the parallel environment

@@ -1,6 +1,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#define VERBOSE
+
 #include "tests.h"
 
 #ifdef USE_MPI
@@ -354,6 +356,55 @@ int main (void) {
                PUT_ERR("error in comm_recv_callback\n")
 
             num_received_messages = 0;
+         }
+
+         { // test test packing and unpacking
+
+            double   send_data_dble[2][2] = {{0,1},{2,3}};
+            int      send_data_int [2][2] = {{4,5},{6,7}};
+            unsigned send_data_uint[2][2] = {{8,9},{10,11}};
+
+            unsigned buffer_size;
+            
+            buffer_size = comm_pack_size(2, COMM_DBLE, *comm) +
+                          comm_pack_size(2, COMM_INT,  *comm) +
+                          comm_pack_size(2, COMM_UINT, *comm);
+
+            char send_buffer[buffer_size];
+            int position = 0;
+
+            comm_pack(send_data_dble[rank], 2, COMM_DBLE, send_buffer, buffer_size,
+                      &position, *comm);
+            comm_pack(send_data_int[rank], 2, COMM_INT, send_buffer, buffer_size,
+                      &position, *comm);
+            comm_pack(send_data_uint[rank], 2, COMM_UINT, send_buffer, buffer_size,
+                      &position, *comm);
+
+            comm_bsend(send_buffer, buffer_size, COMM_PACKED, rank^1, 0, comm);
+
+            char recv_buffer[buffer_size];
+
+            comm_recv(recv_buffer, &buffer_size, COMM_PACKED, rank^1, 0, comm);
+
+            double   recv_data_dble[2];
+            int      recv_data_int [2];
+            unsigned recv_data_uint[2];
+
+            position = 0;
+
+            comm_unpack(recv_buffer, 2, &position, recv_data_dble, 2, COMM_DBLE, *comm);
+            comm_unpack(recv_buffer, 2, &position, recv_data_int, 2, COMM_INT, *comm);
+            comm_unpack(recv_buffer, 2, &position, recv_data_uint, 2, COMM_UINT, *comm);
+
+            for (int j = 0; j < 2; ++j) {
+
+               if (recv_data_dble[j] != send_data_dble[rank^1][j])
+                  PUT_ERR("error in packing/unpacking (dble)\n");
+               if (recv_data_int[j] != send_data_int[rank^1][j])
+                  PUT_ERR("error in packing/unpacking (int)\n");
+               if (recv_data_uint[j] != send_data_uint[rank^1][j])
+                  PUT_ERR("error in packing/unpacking (uint)\n");
+            }
          }
       }
 

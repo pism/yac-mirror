@@ -351,6 +351,76 @@ int main (void) {
          num_received_messages = 0;
       }
 
+      { // test packing and unpacking
+
+         double   send_data_dble[2][2] = {{0,1},{2,3}};
+         int      send_data_int [2][2] = {{4,5},{6,7}};
+         unsigned send_data_uint[2][2] = {{8,9},{10,11}};
+
+         if (comm_pack_size(2, COMM_DBLE, comm_a) != 2 * sizeof(double))
+            PUT_ERR("error in comm_pack_size\n");
+
+         if (comm_pack_size(2, COMM_INT,  comm_a) != 2 * sizeof(int))
+            PUT_ERR("error in comm_pack_size\n");
+
+         if (comm_pack_size(2, COMM_UINT, comm_a) != 2 * sizeof(unsigned))
+            PUT_ERR("error in comm_pack_size\n");
+
+         char send_buffer[2][2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned)];
+         struct communicator comm[2] = {comm_a, comm_b};
+
+         for (int i = 0; i < 2; ++i) {
+
+            int position = 0;
+
+            comm_pack(send_data_dble[i], 2, COMM_DBLE, send_buffer[i],
+                      2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned),
+                      &position, comm[i]);
+            comm_pack(send_data_int[i], 2, COMM_INT, send_buffer[i],
+                      2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned),
+                      &position, comm[i]);
+            comm_pack(send_data_uint[i], 2, COMM_UINT, send_buffer[i],
+                      2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned),
+                      &position, comm[i]);
+         }
+
+         unsigned count = 2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned);
+
+         for (int i = 0; i < 2; ++i)
+            comm_bsend(send_buffer[i], count, COMM_PACKED, i^1, 0, comm+i);
+
+         char recv_buffer[2][count];
+
+         for (int i = 0; i < 2; ++i)
+            comm_recv(recv_buffer[i], &count, COMM_PACKED, i^1, 0, comm+i);
+
+         double   recv_data_dble[2];
+         int      recv_data_int [2];
+         unsigned recv_data_uint[2];
+
+         for (int i = 0; i < 2; ++i) {
+
+            int position = 0;
+
+            comm_unpack(recv_buffer[i], 2, &position, recv_data_dble,
+                        2*sizeof(double), COMM_DBLE, comm[i]);
+            comm_unpack(recv_buffer[i], 2, &position, recv_data_int,
+                        2*sizeof(int), COMM_INT, comm[i]);
+            comm_unpack(recv_buffer[i], 2, &position, recv_data_uint,
+                        2*sizeof(unsigned), COMM_UINT, comm[i]);
+
+            for (int j = 0; j < 2; ++j) {
+
+               if (recv_data_dble[j] != send_data_dble[i^1][j])
+                  PUT_ERR("error in packing/unpacking (dble)\n");
+               if (recv_data_int[j] != send_data_int[i^1][j])
+                  PUT_ERR("error in packing/unpacking (int)\n");
+               if (recv_data_uint[j] != send_data_uint[i^1][j])
+                  PUT_ERR("error in packing/unpacking (uint)\n");
+            }
+         }
+      }
+
       free_communicator(&comm_a);
       free_communicator(&comm_b);
    }

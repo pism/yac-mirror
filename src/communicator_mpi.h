@@ -55,5 +55,12 @@ void comm_split_intercomm_mpi(struct communicator comm, int group,
 unsigned get_comm_remote_size_mpi(struct communicator const comm);
 void comm_abort_mpi(struct communicator comm);
 void free_communicator_mpi(struct communicator * comm);
+int comm_pack_size_mpi(int count, enum comm_data_type type, struct communicator comm);
+void comm_pack_mpi(void * in_buffer, int in_count, enum comm_data_type type,
+                     void * out_buffer, int out_buffer_size, int * position,
+                     struct communicator comm);
+void comm_unpack_mpi(void * in_buffer, int in_count, int * position,
+                       void * out_buffer, int out_buffer_size, enum comm_data_type type,
+                       struct communicator comm);
 void comm_finalize_mpi();
 #endif // COMMUNICATOR_MPI_H

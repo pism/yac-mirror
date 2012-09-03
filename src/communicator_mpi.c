@@ -109,7 +109,9 @@ MPI_Datatype get_mpi_datatype(enum comm_data_type type) {
          return MPI_DOUBLE;
       case(COMM_UINT):
       case(COMM_INT):
-         return MPI_INTEGER;
+         return MPI_INT;
+      case(COMM_PACKED):
+         return MPI_PACKED;
       default:
          return MPI_DATATYPE_NULL;
    };
@@ -202,6 +204,8 @@ unsigned get_data_type_size(enum comm_data_type type) {
          return sizeof(unsigned);
       case(COMM_INT):
          return sizeof(int);
+      case(COMM_PACKED):
+         return 1;
       default:
          return -1;
    };
@@ -610,6 +614,44 @@ void free_communicator_mpi(struct communicator * comm) {
    free(mpi_comm);
 }
 
+int comm_pack_size_mpi(int count, enum comm_data_type type, struct communicator comm) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm.derived_type_data;
+
+   int size;
+
+   mpi_err_handler(MPI_Pack_size(count, get_mpi_datatype(type), mpi_comm->comm,
+                                 &size), mpi_comm->comm);
+
+   return size;
+}
+
+void comm_pack_mpi(void * in_buffer, int in_count, enum comm_data_type type,
+                     void * out_buffer, int out_buffer_size, int * position,
+                     struct communicator comm) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm.derived_type_data;
+
+   mpi_err_handler(MPI_Pack(in_buffer, in_count, get_mpi_datatype(type), out_buffer,
+                            out_buffer_size, position, mpi_comm->comm), mpi_comm->comm);
+}
+
+void comm_unpack_mpi(void * in_buffer, int in_count, int * position,
+                       void * out_buffer, int out_buffer_size, enum comm_data_type type,
+                       struct communicator comm) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm.derived_type_data;
+
+   mpi_err_handler(MPI_Unpack(in_buffer, in_count, position, out_buffer, out_buffer_size,
+                              get_mpi_datatype(type), mpi_comm->comm), mpi_comm->comm);
+}
+
 void comm_finalize_mpi() {
 
    MPI_Finalize();
@@ -622,9 +664,11 @@ void init_mpi_comm(struct communicator * comm) {
 }
 unsigned get_comm_size_mpi(struct communicator const comm) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+   return -1;
 }
 unsigned get_comm_rank_mpi(struct communicator const comm) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+   return -1;
 }
 void comm_bsend_mpi(void const * send_buffer, unsigned count,
                     enum comm_data_type data_type, unsigned dest,
@@ -676,11 +720,26 @@ void comm_split_intercomm_mpi(struct communicator comm, int group,
 }
 unsigned get_comm_remote_size_mpi(struct communicator const comm) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+   return -1;
 }
 void comm_abort_mpi(struct communicator comm) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
 void free_communicator_mpi(struct communicator * comm) {
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
+int comm_pack_size_mpi(int count, enum comm_data_type type, struct communicator comm) {
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+   return -1;
+}
+void comm_pack_mpi(void * in_buffer, int in_count, enum comm_data_type type,
+                     void * out_buffer, int out_buffer_size, int * position,
+                     struct communicator comm) {
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
+void comm_unpack_mpi(void * in_buffer, int in_count, int * position,
+                       void * out_buffer, int out_buffer_size, enum comm_data_type type,
+                       struct communicator comm) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
 void comm_finalize_mpi() {
