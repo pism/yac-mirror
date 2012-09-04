@@ -19,7 +19,7 @@ program test_init_finalize
 
   call yac_finit ( )
 
-  comp_name = 'testcomp'
+  comp_name = 'ICON-ocean'
   call yac_fdef_comp ( comp_name, comp_id )
 
 #ifdef USE_MPI

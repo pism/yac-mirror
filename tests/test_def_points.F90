@@ -48,11 +48,11 @@ program test_def_points
   call yac_finit ( )
 #endif
 
-  comp_name = "dummy comp"
+  comp_name = "ICON-ocean"
   ! set up dummy component
   call yac_fdef_comp ( comp_name, comp_id )
 
-  grid_name = "dummy grid"
+  grid_name = "name1"
   ! set up dummy subdomain
   call yac_fdef_subdomain ( comp_id,    &
                             grid_name,  &
