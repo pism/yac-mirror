@@ -59,18 +59,16 @@ int main () {
 #endif
   for ( i = 0; i < nbr_comps; i++ ) {
     if ( i == 0 ) {
-      yac_cdef_comp_dummy ( "ICON-ocean", &comp_ids[i] );
+      yac_cdef_comp ( "ICON-ocean", &comp_ids[i] );
 #ifdef VERBOSE
-      printf ( ". main: defined one component with local comp ID %i and global comp ID %i \n",
-               comp_ids[i], global_comp_ids[i] );
+      printf ( ". main: defined one component with local comp ID %i \n", comp_ids[i] );
 #endif
       nbr_active_comps++;
     }
     if ( i == 1 ) {
-      yac_cdef_comp_dummy ( "ICON-atmosphere", &comp_ids[i] );
+      yac_cdef_comp ( "ICON-atmosphere", &comp_ids[i] );
 #ifdef VERBOSE
-      printf ( ". main: defined one component with local comp ID %i and global comp ID %i \n",
-               comp_ids[i], global_comp_ids[i] );
+      printf ( ". main: defined one component with local comp ID %i \n", comp_ids[i] );
 #endif
       nbr_active_comps++;
     }
