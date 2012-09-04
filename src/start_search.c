@@ -90,13 +90,6 @@ int start_search ( int nbr_comps,
 
   if ( action == 0 ) abort_message ( "ERROR: We could not detect any coupling in the XML config file.", __FILE__, __LINE__ );
 
-  /* End of reading in XML configuration
-
-  Is it save to do it here or do we have to keep this open until
-  the end of the run? */
-
-  destroy_config_xml ();
-
   /* First do the basic search by using the cells only */
 
   int nbr_basic_searches = get_number_of_basic_searches ();
@@ -121,8 +114,11 @@ int start_search ( int nbr_comps,
         local_domain_is_source = 1;
         local_domain_is_target = 0;
 
-        local_domain = unique_id_to_pointer( basic_search[i].source_domain_id);
-        remote_domain_name = "dummy" ;
+        local_domain = unique_id_to_pointer ( basic_search[i].domain_id );
+        remote_domain_name =  get_gridname_by_id ( basic_search[i].source_domain_id );
+#ifdef VERBOSE
+  printf (".. start_search: local domain ID of sender is %i \n",  basic_search[i].domain_id );
+#endif
         break;
       }
 
@@ -130,8 +126,12 @@ int start_search ( int nbr_comps,
       {
         local_domain_is_source = 0;
         local_domain_is_target = 1;
-        local_domain = unique_id_to_pointer( basic_search[i].target_domain_id);
-        remote_domain_name = "dummy" ;
+
+        local_domain = unique_id_to_pointer ( basic_search[i].domain_id);
+        remote_domain_name = get_gridname_by_id ( basic_search[i].target_domain_id );
+#ifdef VERBOSE
+  printf (".. start_search: local domain ID of receiver is %i \n",  basic_search[i].domain_id );
+#endif
         break;
       }
 
@@ -269,6 +269,10 @@ int start_search ( int nbr_comps,
   }
 #endif
   free(global_comp_ids);
+
+  /* XML configuration is no longer needed */
+
+  destroy_config_xml ();
 
   return 0;
 }

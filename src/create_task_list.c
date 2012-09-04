@@ -61,6 +61,7 @@ int create_task_list ( int nbr_transient_couples,
   final_search[0].role              = transient_couple[0].role;
   final_search[0].source_comp_id    = transient_couple[0].source_comp_id;
   final_search[0].target_comp_id    = transient_couple[0].target_comp_id;
+  final_search[0].domain_id         = transient_couple[0].domain_id;
   final_search[0].source_domain_id  = transient_couple[0].source_domain_id;
   final_search[0].target_domain_id  = transient_couple[0].target_domain_id;
   final_search[0].nbr_relations     = 1;
@@ -110,6 +111,7 @@ int create_task_list ( int nbr_transient_couples,
       final_search[nbr_final_searches-1].nbr_relations     = 1;
       final_search[nbr_final_searches-1].source_comp_id    = transient_couple[j].source_comp_id;
       final_search[nbr_final_searches-1].target_comp_id    = transient_couple[j].target_comp_id;
+      final_search[nbr_final_searches-1].domain_id         = transient_couple[j].domain_id;
       final_search[nbr_final_searches-1].source_domain_id  = transient_couple[j].source_domain_id;
       final_search[nbr_final_searches-1].target_domain_id  = transient_couple[j].target_domain_id;
       final_search[nbr_final_searches-1].no_interpolations = transient_couple[j].no_interpolations;
@@ -147,6 +149,7 @@ int create_task_list ( int nbr_transient_couples,
 
   basic_search[0].source_comp_id   = final_search[0].source_comp_id;
   basic_search[0].target_comp_id   = final_search[0].target_comp_id;
+  basic_search[0].domain_id        = final_search[0].domain_id;
   basic_search[0].source_domain_id = final_search[0].source_domain_id;
   basic_search[0].target_domain_id = final_search[0].target_domain_id;
   basic_search[0].role             = final_search[0].role;
@@ -187,6 +190,7 @@ int create_task_list ( int nbr_transient_couples,
       basic_search[nbr_basic_searches-1].role             = NONE;
       basic_search[nbr_basic_searches-1].source_comp_id   = final_search[j].source_comp_id;
       basic_search[nbr_basic_searches-1].target_comp_id   = final_search[j].target_comp_id;
+      basic_search[nbr_basic_searches-1].domain_id        = final_search[j].domain_id;
       basic_search[nbr_basic_searches-1].source_domain_id = final_search[j].source_domain_id;
       basic_search[nbr_basic_searches-1].target_domain_id = final_search[j].target_domain_id;
       basic_search[nbr_basic_searches-1].role             = final_search[j].role;
