@@ -60,6 +60,9 @@ program test_def_subdomain
 #endif
 
   domain_id = 0
+
+  ! does not work yet
+  !
   ! call yac_fconnect_subdomains ( 2, subdomain_id, domain_id )  
  
   result = ( domain_id /= -99 )
