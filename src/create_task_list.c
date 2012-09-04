@@ -395,6 +395,9 @@ void get_transient_domain ( struct transient_couple * transient,
     }
     else {
       transient->domain_id = pointer_to_unique_id(cpl_field->domain);
+#ifdef VERBOSE
+      printf ("... get_transient_domain: domain_id is %i \n",  transient->domain_id );
+#endif
     }
   }
 }

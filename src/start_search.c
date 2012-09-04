@@ -104,6 +104,7 @@ int start_search ( int nbr_comps,
   double fixed_value = 4711.0;
 
   search = malloc ( nbr_basic_searches * sizeof(*search) );
+  local_domain = malloc ( 1 * sizeof(*local_domain) );
 
   for ( i = 0; i < nbr_basic_searches; ++i ) {
 
@@ -115,9 +116,9 @@ int start_search ( int nbr_comps,
         local_domain_is_target = 0;
 
         local_domain = unique_id_to_pointer ( basic_search[i].domain_id );
-        remote_domain_name =  get_gridname_by_id ( basic_search[i].source_domain_id );
+        remote_domain_name = get_gridname_by_id ( basic_search[i].source_domain_id );
 #ifdef VERBOSE
-  printf (".. start_search: local domain ID of sender is %i \n",  basic_search[i].domain_id );
+	printf (".. start_search: local domain ID of sender is %i \n", basic_search[i].domain_id );
 #endif
         break;
       }
@@ -130,7 +131,7 @@ int start_search ( int nbr_comps,
         local_domain = unique_id_to_pointer ( basic_search[i].domain_id);
         remote_domain_name = get_gridname_by_id ( basic_search[i].target_domain_id );
 #ifdef VERBOSE
-  printf (".. start_search: local domain ID of receiver is %i \n",  basic_search[i].domain_id );
+	printf (".. start_search: local domain ID of receiver is %i \n", basic_search[i].domain_id );
 #endif
         break;
       }
@@ -150,6 +151,9 @@ int start_search ( int nbr_comps,
 
     create_global_comm ( nbr_of_all_transient_couples, transient_couple );
 
+#ifdef VERBOSE
+    printf ( ".. start_search basic: names %s %s \n", local_domain->name, remote_domain_name );
+#endif
     init_global_search ( &search[i], local_domain, remote_domain_name, basic_search[i].global_comm,
                          local_domain_is_source, local_domain_is_target );
   }
