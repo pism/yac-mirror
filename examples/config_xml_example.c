@@ -261,9 +261,15 @@ int main(void) {
 // grid* c_error_grid = malloc(sizeof(grid));
 // get_grid_by_id(THIRTEENTH_ID, c_error_grid);
 
+   char* grid_name;
 
+   grid_name = get_gridname_by_id(FIRST_ID);
+   printf("Get grid name by ID %d: '%s' \n", FIRST_ID, grid_name);
 
-   //* transients *************************************************************/
+   grid_name = get_gridname_by_id(SECOND_ID);
+   printf("Get grid name by ID %d: '%s' \n", SECOND_ID, grid_name);
+
+  //* transients *************************************************************/
 
 
    printf("\nTesting transients:\n\n");
