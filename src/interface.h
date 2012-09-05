@@ -116,12 +116,13 @@
      \param domain_id         -
 */
 
-     void yac_cconnect_subdomains ( int const nbr_subdomain_ids,
+     void yac_cconnect_subdomains ( int const comp_id,
+                                    int const nbr_subdomain_ids,
                                     int const *subdomain_ids,
                                     int * domain_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB3 ( yac_cconnect_subdomains, YAC_CCONNECT_SUBDOMAINS, yac_cconnect_subdomains, INT, INTV, PINT )
+FCALLSCSUB4 ( yac_cconnect_subdomains, YAC_CCONNECT_SUBDOMAINS, yac_cconnect_subdomains, INT, INT, INTV, PINT )
 #endif
 
 

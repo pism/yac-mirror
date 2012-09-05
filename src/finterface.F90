@@ -100,15 +100,17 @@ end subroutine yac_fdef_subdomain
 
 ! ------------------------ connect_subdomain ------------------------------------
 
-subroutine yac_fconnect_subdomains ( nbr_subdomain_ids, subdomain_ids, domain_id )
+subroutine yac_fconnect_subdomains ( comp_id, nbr_subdomain_ids, subdomain_ids, domain_id )
 
   use finterface_description, dummy => yac_fconnect_subdomains
 
+  integer, intent(in)  :: comp_id
   integer, intent(in)  :: nbr_subdomain_ids
   integer, intent(in)  :: subdomain_ids(nbr_subdomain_ids)
   integer, intent(out) :: domain_id
 
-  call yac_cconnect_subdomains ( nbr_subdomain_ids,  &
+  call yac_cconnect_subdomains ( comp_id,            &
+                                 nbr_subdomain_ids,  &
                                  subdomain_ids,      &
                                  domain_id )
 

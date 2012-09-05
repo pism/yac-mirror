@@ -161,7 +161,8 @@ void yac_cdef_subdomain ( int const comp_id,
 
 /* -------------------------------------------------------------------------------- */
 
-void yac_cconnect_subdomains ( int const nbr_subdomain_ids,
+void yac_cconnect_subdomains ( int const comp_id,
+                               int const nbr_subdomain_ids,
                                int const * subdomain_ids,
                                int * domain_id ) {
 
@@ -186,9 +187,7 @@ void yac_cconnect_subdomains ( int const nbr_subdomain_ids,
 
   subdomains[0] = (struct subdomain*)&(curr_subdomain->data);
 
-  struct communicator * domain_comm;
-
-  domain_comm = malloc(1 * sizeof(*domain_comm));
+  struct component * component = unique_id_to_pointer(comp_id);
 
   for (i = 1; i < nbr_subdomain_ids; i++ ) {
 
@@ -205,7 +204,7 @@ void yac_cconnect_subdomains ( int const nbr_subdomain_ids,
     curr_subdomain->is_final = 1 == 1;
 
     init_subdomain_unstruct( (struct subdomain*)&(curr_subdomain->data.final),
-                             curr_subdomain->data.pre.grid, *domain_comm,
+                             curr_subdomain->data.pre.grid, component->communicator,
                              curr_subdomain->data.pre.corner.global_ids,
                              curr_subdomain->data.pre.corner.global_ranks,
                              curr_subdomain->data.pre.cell.global_ids,
@@ -221,7 +220,7 @@ void yac_cconnect_subdomains ( int const nbr_subdomain_ids,
 
   domain = malloc(1 * sizeof(*domain));
 
-  init_domain(domain, domain_comm, subdomains, nbr_subdomain_ids, domain_name );
+  init_domain(domain, &component->communicator, subdomains, nbr_subdomain_ids, domain_name );
 
   /**
    *  \todo 

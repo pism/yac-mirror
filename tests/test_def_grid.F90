@@ -63,7 +63,7 @@ program test_def_subdomain
 
   ! does not work yet
   !
-  ! call yac_fconnect_subdomains ( 2, subdomain_id, domain_id )  
+  call yac_fconnect_subdomains ( comp_id, 2, subdomain_id, domain_id )  
  
   result = ( domain_id /= -99 )
 
