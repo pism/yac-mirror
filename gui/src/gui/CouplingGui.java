@@ -67,7 +67,7 @@ public class CouplingGui extends JFrame {
 //		getContentPane().add(layeredPane);
 		
 		getContentPane().add(componentsPanel, 0);
-		getContentPane().add(connectionsPanel, 1);
+//		getContentPane().add(connectionsPanel, 1);
 
 		setTitle(TITLE);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
