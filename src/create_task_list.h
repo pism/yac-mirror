@@ -105,7 +105,7 @@ int get_role ( int source_comp_id, int target_comp_id,
                int * component_ids );
 
 /**
- * Determine the domain (the lcoal source or target gird)
+ * Determine the domain (the local source or target grid)
  * on which the transient couple is defined.
  *
  * @param[in] transient  number of pairs of coupling fields

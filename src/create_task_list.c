@@ -370,11 +370,6 @@ void get_transient_domain ( struct transient_couple * transient,
      the same field name defined in more than one
      component of this process. */
 
-  /**  \todo Link domain with transient
-   *         - get global domain/grid IDs
-   *         - consider fields defined on several grid within one component
-   **/
-
   if ( transient->role != NONE ) {
 
     for ( j = 0; j < nbr_fields; ++j ) {

@@ -22,13 +22,6 @@ int start_search ( int nbr_comps,
                    int nbr_fields,
                    int * field_ids ) {
 
-/**
- * \todo
- *   - construct global communicators for the global_search
- *   - get the remote_domain_name from the xml side
- *
- **/
-
   int i, ii, j;
 
   struct transient_couple *transient_couple;
