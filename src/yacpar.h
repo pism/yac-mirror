@@ -6,6 +6,8 @@
 #include <mpi.h>
 #endif
 
+#include "communicator.h"
+
 /* Stuff for the parallelisation of the coupler
    --------------------------------------------
    - variables
@@ -17,48 +19,33 @@
   int MPI_is_initialized_by_yac;
   int MPI_is_finalized;
 
+struct communicator world_comm; //! derived from a copy of MPI_COMM_WORLD in yac_init
+
 #ifdef USE_MPI
 
-  MPI_Comm global_comm;
-
-  int global_size;
-  int global_rank;
+  int world_size;
+  int world_rank;
 
   int err_len;
 
   char err_string[MPI_MAX_ERROR_STRING];
 
-/* =======================================================================
-   Interfaces USE_MPI
-   ======================================================================= */
+/*  =======================================================================
+    Interfaces USE_MPI
+    ======================================================================= */
 
-/* -----------------------------------------------------------------------
-   - communicator splitting
-   ----------------------------------------------------------------------- */
+ /* -----------------------------------------------------------------------
+    - buffered send
+    ----------------------------------------------------------------------- */
 
-MPI_Comm split ( unsigned int global_comp_id );
+ /** \example test_bsend.c
+  *
+  * These are some examples on how to use \ref yac_bsend.
+  */
 
-/* -----------------------------------------------------------------------
-   - buffered send
-   ----------------------------------------------------------------------- */
-
-/** \example test_bsend.c
- *
- * These are some examples on how to use \ref yac_bsend.
- */
-
-int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
-                int dest, int tag, MPI_Comm comm );
-
-#else
-
-/* =======================================================================
-   Interfaces __without_MPI
-   ======================================================================= */
-
-int split ( unsigned int global_comp_id );
-
-#endif /* USE_MPI */
+  int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
+                 int dest, int tag, MPI_Comm comm );
+#endif
 
 /* =======================================================================
    Macros

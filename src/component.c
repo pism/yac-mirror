@@ -2,12 +2,12 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "component.h"
-#include "utils.h"
+#include "create_task_list.h"
+#include "yacpar.h"
 
 void init_component (struct component * component, char const * name) {
 
    unsigned name_length;
-   unsigned int id;
 
    name_length = strlen(name);
 
@@ -16,22 +16,15 @@ void init_component (struct component * component, char const * name) {
    // store user and derived data
 
    strcpy(component->name,name);
-   id = hash(name);
 
    component->numOfGrids     = 0;
    component->grids          = NULL;
-   component->global_comp_id = (int) id;
+   component->global_comp_id = get_component_id_by_component_name (name);
 
 #ifdef DEBUG
    printf ("global component id is %u \n", component->global_comp_id);
 #endif
-
-#ifdef USE_MPI
-   component->communicator = split (component->global_comp_id);
-#else
-   component->communicator = 0;
-#endif
-
+   comm_split (world_comm, component->global_comp_id, 0, &component->communicator);
 }
 
 void add_grid_to_component (struct component * component, struct grid * grid) {

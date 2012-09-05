@@ -61,7 +61,6 @@ libyac_a_SOURCES = 							\
 	grid_unstruct.h							\
 	halo_data_exchange.c						\
 	halo_data_exchange.h						\
-	index_exchange.c						\
 	interface.c							\
 	interface.h							\
 	interpolation_method.c						\
@@ -77,16 +76,15 @@ libyac_a_SOURCES = 							\
 	points.c							\
 	points.h							\
 	quicksort.c							\
-        split.c                                                         \
 	start_search.c							\
 	utils.c		 						\
 	utils.h								\
 	yac_init.c							\
 	yac_finalize.c							\
-	yac_send.c                                                      \
+        yac_send.c                                                      \
         xml/config_xml.c                                                \
         xml/config_xml.h						\
-        xml/interpolation_enum.c                                                \
+        xml/interpolation_enum.c                                        \
         xml/interpolation_enum.h
 
 AM_FCFLAGS = -I$(srcdir)/../src/xml

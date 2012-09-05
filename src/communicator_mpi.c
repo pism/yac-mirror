@@ -187,6 +187,11 @@ unsigned get_comm_rank_mpi(struct communicator const comm) {
    return ((struct mpi_communicator*)(comm.derived_type_data))->rank;
 }
 
+MPI_Comm get_comm_mpi(struct communicator const comm) {
+
+   return ((struct mpi_communicator*)(comm.derived_type_data))->comm;
+}
+
 unsigned get_data_type_size(enum comm_data_type type) {
 
    switch (type) {
@@ -431,6 +436,21 @@ void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
    check_open_requests(comm);
 }
 
+void comm_dup_mpi(struct communicator comm,
+                  struct communicator * new_comm) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm.derived_type_data;
+
+   MPI_Comm new_mpi_comm;
+
+   mpi_err_handler(MPI_Comm_dup(mpi_comm->comm, &new_mpi_comm),
+                   mpi_comm->comm);
+
+   init_mpi_comm_(new_comm, new_mpi_comm);
+}
+
 void comm_split_mpi(struct communicator comm, int color, int key,
                     struct communicator * new_comm) {
 
@@ -439,6 +459,8 @@ void comm_split_mpi(struct communicator comm, int color, int key,
    mpi_comm = comm.derived_type_data;
 
    MPI_Comm new_mpi_comm;
+
+   if ( color < 0 ) color = MPI_UNDEFINED;
 
    mpi_err_handler(MPI_Comm_split(mpi_comm->comm, color, key, &new_mpi_comm),
                    mpi_comm->comm);
@@ -640,6 +662,10 @@ void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
 }
 void comm_split_mpi(struct communicator comm, int color, int key,
                     struct communicator * new_comm) {
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
+void comm_dup_mpi(struct communicator comm,
+                   struct communicator * new_comm) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
 void comm_split_intercomm_mpi(struct communicator comm, int group,

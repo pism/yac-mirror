@@ -3,6 +3,7 @@
 
 static char bilinear[] = "bilinear";
 static char bicubic[] = "bicubic";
+static char average[] = "average";
 static char nearest_neighbor[] = "nearest_neighbor";
 static char n_nearest_neighbor[] = "n-nearest_neighbor";
 static char conservative[] = "conservative";
@@ -17,6 +18,8 @@ char* interpolation_enum_to_string(const enum interpolation_list interpolation) 
       return bilinear;
    case (BICUBIC):
          return bicubic;
+   case (AVERAGE):
+         return average;
    case (NEAREST_NEIGHBOR):
          return nearest_neighbor;
    case (N_NEAREST_NEIGHBOR):
@@ -56,6 +59,8 @@ char* interpolation_int_to_string(const int interpolation) {
          return user_defined;
    case (8):
          return index_based;
+   case (9):
+         return average;
    default:
       return NULL;
    }
@@ -66,6 +71,8 @@ enum interpolation_list interpolation_enum_from_string(const char* interpolation
       return BILINEAR;
    } else if (strcmp(interpolation, bicubic) == 0) {
       return BICUBIC;
+   } else if (strcmp(interpolation, average) == 0) {
+      return AVERAGE;
    } else if (strcmp(interpolation, nearest_neighbor) == 0) {
       return NEAREST_NEIGHBOR;
    } else if (strcmp(interpolation, n_nearest_neighbor) == 0) {
@@ -90,6 +97,8 @@ char* verified_interpolation(const char* interpolation) {
       return bilinear;
    } else if (strcmp(interpolation, bicubic) == 0) {
       return bicubic;
+   } else if (strcmp(interpolation, average) == 0) {
+      return average;
    } else if (strcmp(interpolation, nearest_neighbor) == 0) {
       return nearest_neighbor;
    } else if (strcmp(interpolation, n_nearest_neighbor) == 0) {

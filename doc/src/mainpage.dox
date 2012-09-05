@@ -95,44 +95,46 @@ the <em>cfortran.h</em> or, as an option, via the ISO-C standard.</p>
 <dl>
    <dt style="text-decoration: underline;">C User Interface in interface.h</dt>
    <dd>
-        yac_cinit                   <br />
-        yac_cget_localcomm          <br />
-        yac_cdef_subdomain          <br />
-        yac_cconnect_subdomains     <br />
-        yac_cdef_points_reg2d       <br />
-        yac_cdef_points_unstruct    <br />
-        yac_cdef_point_connectivity <br />
-        yac_cdef_elements_reg2d     <br />
-        yac_cdef_elements_unstruct  <br />
-        yac_cdef_mask               <br />
-        yac_cdef_index_location     <br />
-        yac_cdef_field              <br />
-        yac_csearch                 <br />
-        yac_cput                    <br />
-        yac_cget                    <br />
-        yac_cfinalize               <br />
+        \ref yac_cinit                   <br />
+        \ref yac_cget_localcomm          <br />
+        \ref yac_cdef_subdomain          <br />
+        \ref yac_cconnect_subdomains     <br />
+        \ref yac_cdef_points_reg2d       <br />
+        \ref yac_cdef_points_unstruct    <br />
+        \ref yac_cdef_point_connectivity <br />
+        \ref yac_cdef_elements_reg2d     <br />
+        \ref yac_cdef_elements_unstruct  <br />
+        \ref yac_cdef_mask               <br />
+        \ref yac_cdef_index_location     <br />
+        \ref yac_cdef_field              <br />
+        \ref yac_csearch                 <br />
+        \ref yac_cput                    <br />
+        \ref yac_cget                    <br />
+        \ref yac_cfinalize               <br />
    </dd>
 </dl>
 
 <dl>
-   <dt style="text-decoration: underline;">Fortran User Interface in finterface.F90</dt>
+   <dt style="text-decoration: underline;">Fortran User Interface in finterface.F90 and finterface_description.F90</dt>
    <dd>
-        yac_finit                   <br />
-        yac_fget_localcomm          <br />
-        yac_fdef_subdomain          <br />
-        yac_fconnect_subdomains     <br />
-        yac_fdef_points             <br />
-        yac_fdef_point_connectivity <br />
-        yac_fdef_elements           <br />
-        yac_fdef_mask               <br />
-        yac_fdef_index_location     <br />
-        yac_fdef_field              <br />
-        yac_fsearch                 <br />
-        yac_fput                    <br />
-        yac_fget                    <br />
-        yac_ffinalize               <br />
+        \ref yac_finit                   <br />
+        \ref yac_fget_localcomm          <br />
+        \ref yac_fdef_subdomain          <br />
+        \ref yac_fconnect_subdomains     <br />
+        \ref yac_fdef_points (*)         <br />
+        \ref yac_fdef_point_connectivity <br />
+        \ref yac_fdef_elements (*)       <br />
+        \ref yac_fdef_mask (*)           <br />
+        \ref yac_fdef_index_location     <br />
+        \ref yac_fdef_field              <br />
+        \ref yac_fsearch                 <br />
+        \ref yac_fput (*)                <br />
+        \ref yac_fget (*)                <br />
+        \ref yac_ffinalize               <br />
    </dd>
 </dl>
+
+Functions marked with (*) are overloaded with respect to the data type. See \ref finterface_description.F90 for details.
 
 The user interface is detailed in the Doxygen documentation which is not repeated here.
 Rather we provide a brief explanation of the vocabulary that we use in the code which

@@ -22,7 +22,7 @@ program test_def_subdomain
 
   subdomain_id = -99
 
-  comp_name = 'test_comp'
+  comp_name = 'ICON-ocean'
 
 #ifdef USE_MPI
   call yac_finit ( )
@@ -33,7 +33,7 @@ program test_def_subdomain
   print *, ' def_comp returned comp_id ', comp_id
 #endif
 
-  grid_name = 'Test_Grid'
+  grid_name = 'name1'
 
   call yac_fdef_subdomain ( comp_id,    &
                             grid_name,  &
@@ -60,7 +60,10 @@ program test_def_subdomain
 #endif
 
   domain_id = 0
-  ! call yac_fconnect_subdomains ( 2, subdomain_id, domain_id )  
+
+  ! does not work yet
+  !
+  call yac_fconnect_subdomains ( comp_id, 2, subdomain_id, domain_id )  
  
   result = ( domain_id /= -99 )
 

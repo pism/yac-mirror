@@ -31,20 +31,19 @@ static const char NON_EXISTENT[] = "Non-existent";
 static const char TRANSIENT_STANDARD_NAME_EXAMPLE[] = "sea_surface_temperature";
 
 
+int is_numeric(const char* s);
 
 int main(void) {
 
-
    //* initialization *********************************************************/
 
-	char* xml_filename = "./src/xml/coupling.xml";          // file ok
-//	char* xml_filename = "./src/xml/couplin.xml";           // file corrupt
-// char* xml_filename = "./src/xml/couplig.xml";           // file not found
-	char* schema_filename = "./src/xml/coupling.xsd";
+	char* xml_filename = "coupling.xml";            // file ok
+//	char* xml_filename = "../src/xml/couplin.xml";  // file corrupt
+//      char* xml_filename = "couplig.xml";             // file not found
+	char* schema_filename = "coupling.xsd";
 	init_config_xml(xml_filename, schema_filename);
 
-
-	//* components *************************************************************/
+   //* components *************************************************************/
 
    printf("\nTesting components:\n\n");
 
@@ -262,9 +261,15 @@ int main(void) {
 // grid* c_error_grid = malloc(sizeof(grid));
 // get_grid_by_id(THIRTEENTH_ID, c_error_grid);
 
+   char* grid_name;
 
+   grid_name = get_gridname_by_id(FIRST_ID);
+   printf("Get grid name by ID %d: '%s' \n", FIRST_ID, grid_name);
 
-   //* transients *************************************************************/
+   grid_name = get_gridname_by_id(SECOND_ID);
+   printf("Get grid name by ID %d: '%s' \n", SECOND_ID, grid_name);
+
+  //* transients *************************************************************/
 
 
    printf("\nTesting transients:\n\n");

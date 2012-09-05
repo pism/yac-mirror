@@ -336,6 +336,15 @@ void get_grids_by_component_id(const int component_id, grid grids[]);
 void get_grid_by_id(const int grid_id, grid* grid);
 
 
+/**
+ * Gets name of grid with given ID.
+ *
+ * Value of grid_id can be retrieved by e.g. \ref get_grids.
+ *
+ * @param grid_id ID specifying a &lt;grid&gt; element
+ */
+char* get_gridname_by_id(const int grid_id);
+
 
 //* interface functions for <transients> **************************************/
 

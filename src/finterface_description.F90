@@ -198,12 +198,13 @@ module finterface_description
 
   interface
 
-     subroutine yac_fconnect_subdomains ( nbr_subdomain_ids, &
+     subroutine yac_fconnect_subdomains ( comp_id,           &
+                                          nbr_subdomain_ids, &
                                           subdomain_ids,     &
                                           domain_id )
-
+       integer, intent(in)  :: comp_id                          !< [IN] component ID
        integer, intent(in)  :: nbr_subdomain_ids                !< [IN] number of subdomains
-       integer, intent(in)  :: subdomain_ids(nbr_subdomain_ids) !< [IN] list of subdomain ids
+       integer, intent(in)  :: subdomain_ids(nbr_subdomain_ids) !< [IN] list of subdomain IDs
        integer, intent(out) :: domain_id                        !< [OUT] domain ID
 
      end subroutine yac_fconnect_subdomains
@@ -220,11 +221,13 @@ module finterface_description
 
   interface
 
-     subroutine yac_cconnect_subdomains ( nbr_subdomain_ids, &
+     subroutine yac_cconnect_subdomains ( comp_id,           &
+                                          nbr_subdomain_ids, &
                                           subdomain_ids,     &
                                           domain_id ) bind( c )
        use, intrinsic :: iso_c_binding
 
+       integer ( kind=c_int ), value        :: comp_id
        integer ( kind=c_int ), value        :: nbr_subdomain_ids
        integer ( kind=c_int ), dimension(*) :: subdomain_ids
        integer ( kind=c_int )               :: domain_id
@@ -772,30 +775,40 @@ module finterface_description
      subroutine yac_fput_r4 ( field_id,         &
                               nbr_hor_points,   &
                               nbr_bundles,      &
+                              nbr_pointsets,    &
+                              nbr_subdomains,   &
                               send_field,       &
                               ierror )
 
-       integer, intent (in)          :: field_id              !< [IN] field identifier
-       integer, intent (in)          :: nbr_hor_points        !< [IN] number of horizontal points
-       integer, intent (in)          :: nbr_bundles           !< [IN] number of vertical level or bundles
-       real, intent (in)             :: send_field(nbr_hor_points,nbr_bundles)
-                                                              !< [IN] returned field
-       integer, intent (out)         :: ierror                !< [OUT] returned error handler
+       integer, intent (in)          :: field_id       !< [IN] field identifier
+       integer, intent (in)          :: nbr_hor_points !< [IN] number of horizontal points
+       integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
+       integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
+       integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding
+                                                       !< yac_fconnect_subdomains call
+       real, intent (in)             :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
+                                                       !< [IN] returned field
+       integer, intent (out)         :: ierror         !< [OUT] returned error handler
 
      end subroutine yac_fput_r4
 
      subroutine yac_fput_r8 ( field_id,         &
                               nbr_hor_points,   &
                               nbr_bundles,      &
+                              nbr_pointsets,    &
+                              nbr_subdomains,   &
                               send_field,       &
                               ierror )
 
-       integer, intent (in)          :: field_id              !< [IN] field identifier
-       integer, intent (in)          :: nbr_hor_points        !< [IN] number of horizontal points
-       integer, intent (in)          :: nbr_bundles           !< [IN] number of vertical level or bundles
-       double precision, intent (in) :: send_field(nbr_hor_points,nbr_bundles)
-                                                              !< [IN] returned field
-       integer, intent (out)         :: ierror                !< [OUT] returned error handler
+       integer, intent (in)          :: field_id       !< [IN] field identifier
+       integer, intent (in)          :: nbr_hor_points !< [IN] number of horizontal points
+       integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
+       integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
+       integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding
+                                                       !< yac_fconnect_subdomains call
+       double precision, intent (in) :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
+                                                       !< [IN] returned field
+       integer, intent (out)         :: ierror         !< [OUT] returned error handler
 
      end subroutine yac_fput_r8
 
@@ -811,22 +824,22 @@ module finterface_description
 
   interface
 
-     subroutine yac_cput ( field_id,         &
-                           nbr_hor_points,   &
-                           nbr_bundles,      &
-                           send_field,       &
-                           ierror ) bind(c)
+     subroutine yac_cput_ ( field_id,         &
+                            nbr_hor_points,   &
+                            nbr_bundles,      &
+                            send_field,       &
+                            ierror ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
        integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
        integer ( kind=c_int ), value :: nbr_hor_points      !< [IN] number of horizontal points
        integer ( kind=c_int ), value :: nbr_bundles         !< [IN] number of vertical level or bundles
-       real    ( kind=c_double )     :: send_field(nbr_hor_points,nbr_bundles)
+       real    ( kind=c_double )     :: send_field(*)
                                                             !< [IN] returned field handle
        integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
 
-     end subroutine yac_cput
+     end subroutine yac_cput_
 
   end interface
 
@@ -843,34 +856,42 @@ module finterface_description
      subroutine yac_fget_r4 ( field_id,         &
                               nbr_hor_points,   &
                               nbr_bundles,      &
+                              nbr_pointsets,    &
+                              nbr_subdomains,   &
                               recv_field,       &
                               info,             &
                               ierror )
 
-       integer, intent (in)  :: field_id                       !< [IN] field identifier
-       integer, intent (in)  :: nbr_hor_points                 !< [IN] number of horizontal points
-       integer, intent (in)  :: nbr_bundles                    !< [IN] number of vertical level or bundles
-       real, intent (out)    :: recv_field(nbr_hor_points,nbr_bundles)
-                                                               !< [OUT] returned field
-       integer, intent (out) :: info                           !< [OUT] returned info
-       integer, intent (out) :: ierror                         !< [OUT] returned error handler
+       integer, intent (in)  :: field_id       !< [IN] field identifier
+       integer, intent (in)  :: nbr_hor_points !< [IN] number of horizontal points
+       integer, intent (in)  :: nbr_bundles    !< [IN] number of vertical level or bundles
+       integer, intent (in)  :: nbr_pointsets  !< [IN] number of point sets
+       integer, intent (in)  :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+       real, intent (out)    :: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
+                                               !< [OUT] returned field
+       integer, intent (out) :: info           !< [OUT] returned info
+       integer, intent (out) :: ierror         !< [OUT] returned error handler
 
      end subroutine yac_fget_r4
 
      subroutine yac_fget_r8 ( field_id,         &
                               nbr_hor_points,   &
                               nbr_bundles,      &
+                              nbr_pointsets,    &
+                              nbr_subdomains,   &
                               recv_field,       &
                               info,             &
                               ierror )
 
-       integer, intent (in)  :: field_id                       !< [IN] field identifier
-       integer, intent (in)  :: nbr_hor_points                 !< [IN] number of horizontal points
-       integer, intent (in)  :: nbr_bundles                    !< [IN] number of vertical level or bundles
-       double precision, intent (out) :: recv_field(nbr_hor_points,nbr_bundles)
-                                                               !< [OUT] returned field
-       integer, intent (out) :: info                           !< [OUT] returned info
-       integer, intent (out) :: ierror                         !< [OUT] returned error handler
+       integer, intent (in)  :: field_id       !< [IN] field identifier
+       integer, intent (in)  :: nbr_hor_points !< [IN] number of horizontal points
+       integer, intent (in)  :: nbr_bundles    !< [IN] number of vertical level or bundles
+       integer, intent (in)  :: nbr_pointsets  !< [IN] number of point sets
+       integer, intent (in)  :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+       double precision, intent (out) :: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
+                                               !< [OUT] returned field
+       integer, intent (out) :: info           !< [OUT] returned info
+       integer, intent (out) :: ierror         !< [OUT] returned error handler
 
      end subroutine yac_fget_r8
 
@@ -886,24 +907,24 @@ module finterface_description
 
   interface
 
-     subroutine yac_cget ( field_id,         &
-                           nbr_hor_points,   &
-                           nbr_bundles,      &
-                           recv_field,       &
-                           info,             &
-                           ierror ) bind(c)
+     subroutine yac_cget_ ( field_id,         &
+                            nbr_hor_points,   &
+                            nbr_bundles,      &
+                            recv_field,       &
+                            info,             &
+                            ierror ) bind(c)
 
        use, intrinsic :: iso_c_binding
 
        integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
        integer ( kind=c_int ), value :: nbr_hor_points      !< [IN] number of horizontal points
        integer ( kind=c_int ), value :: nbr_bundles         !< [IN] number of vertical level or bundles
-       real    ( kind=c_double )     :: recv_field(nbr_hor_points,nbr_bundles)
+       real    ( kind=c_double )     :: recv_field(*)
                                                             !< [OUT] returned field
        integer ( kind=c_int )        :: info                !< [OUT] returned info
        integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
 
-     end subroutine yac_cget
+     end subroutine yac_cget_
 
   end interface
 

@@ -14,7 +14,8 @@ program test_def_elements
   integer :: subdomain_id
   integer :: comp_id
 
-  character(len=YAC_MAX_CHARLEN)  :: test_name
+  character(len=YAC_MAX_CHARLEN)  :: comp_name
+  character(len=YAC_MAX_CHARLEN)  :: grid_name
 
 #ifdef __use_REAL
   real :: x_vertices(nbr_vertices)
@@ -39,7 +40,7 @@ program test_def_elements
   comp_id      = -99
   subdomain_id = -99
 
-  test_name = 'dummy'
+  comp_name = 'ICON-ocean'
 
   nbr_vertices_per_cell(:) = 4
 
@@ -57,14 +58,16 @@ program test_def_elements
   !
   ! Get a comp_id
   !
-  call yac_fdef_comp ( test_name, comp_id )
+  call yac_fdef_comp ( comp_name, comp_id )
 
   !
   ! Get a subdomain_id
   !
 
+  grid_name = 'name1'
+
   call yac_fdef_subdomain ( comp_id,    &
-                            test_name,  &
+                            grid_name,  &
                             subdomain_id )
 
   result = subdomain_id /= -99

@@ -17,7 +17,8 @@ enum interpolation_list {
    NO_VALUE           = 5,
    FIXED_VALUE        = 6,
    USER_DEFINED       = 7,
-   INDEX_BASED        = 8
+   INDEX_BASED        = 8,
+   AVERAGE            = 9
 };
 
 char* interpolation_enum_to_string(const enum interpolation_list interpolation);

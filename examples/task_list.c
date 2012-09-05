@@ -26,6 +26,8 @@ int main () {
   int * global_comp_ids;
   int * comp_ids;
   int * field_ids;
+  int * domain_ids;
+  int * subdomain_ids;
 
   /* For simplicity we define the same 5 fields that are in the xml file */
 
@@ -52,29 +54,35 @@ int main () {
   nbr_active_comps = 0;
   nbr_comps = get_number_of_components();
 
-  comp_ids        = malloc ( nbr_comps * sizeof (comp_ids[0] ) );
-  global_comp_ids = malloc ( nbr_comps * sizeof (global_comp_ids[0] ) );
+  comp_ids        = malloc ( nbr_comps * sizeof (*comp_ids ) );
+  domain_ids      = malloc ( nbr_comps * sizeof (*domain_ids ) );
+  global_comp_ids = malloc ( nbr_comps * sizeof (*global_comp_ids ) );
+  subdomain_ids   = malloc (         1 * sizeof (*subdomain_ids ) );
+
 #ifdef VERBOSE
   printf (". main: calling yac_cdef_comp\n");
 #endif
   for ( i = 0; i < nbr_comps; i++ ) {
     if ( i == 0 ) {
-      yac_cdef_comp_dummy ( "ICON-ocean", &comp_ids[i] );
+      yac_cdef_comp ( "ICON-ocean", &comp_ids[i] );
 #ifdef VERBOSE
-      printf ( ". main: defined one component with local comp ID %i and global comp ID %i \n",
-               comp_ids[i], global_comp_ids[i] );
+      printf ( ". main: defined one component with local comp ID %i \n", comp_ids[i] );
 #endif
       nbr_active_comps++;
     }
     if ( i == 1 ) {
-      yac_cdef_comp_dummy ( "ICON-atmosphere", &comp_ids[i] );
+      yac_cdef_comp ( "ICON-atmosphere", &comp_ids[i] );
 #ifdef VERBOSE
-      printf ( ". main: defined one component with local comp ID %i and global comp ID %i \n",
-               comp_ids[i], global_comp_ids[i] );
+      printf ( ". main: defined one component with local comp ID %i \n", comp_ids[i] );
 #endif
       nbr_active_comps++;
     }
   }
+
+  /* Grid definition for the first component (ICON-ocean) */
+
+  yac_cdef_subdomain ( comp_ids[0], "name1", &subdomain_ids[0] );
+  yac_cconnect_subdomains ( 1, subdomain_ids, &domain_ids[0] );
 
   /* Field definition for the first component (ICON-ocean) */
 
@@ -97,6 +105,11 @@ int main () {
   }
 
   /* Field definition for the second component (ICON-atmosphere) */
+
+  yac_cdef_subdomain ( comp_ids[1], "name1", &subdomain_ids[0] );
+  yac_cconnect_subdomains ( 1, subdomain_ids, &domain_ids[1] );
+
+  /* Grid definition for the second component (ICON-atmosphere) */
 
   int compB = 1;
 

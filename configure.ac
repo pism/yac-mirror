@@ -142,8 +142,8 @@ AC_CONFIG_FILES([tests/test_mpi_communicator.sh			\
 	tests/test_field_interpolation_parallel2.sh		\
 	tests/test_field_interpolation_parallel3.sh		\
 	util/serialrun],[chmod a+x "$ac_file"])
-AC_CONFIG_FILES([tests/coupling.xml				\
-	tests/coupling.xsd],[ln -s -f -t examples ../"$ac_file"])
+AC_CONFIG_FILES([input/coupling.xml input/couplin.xml				\
+	input/coupling.xsd],[ln -s -f -t examples ../"$ac_file"; ln -s -f -t tests ../"$ac_file"])
 AC_CONFIG_FILES([Makefile src/Makefile contrib/Makefile tests/Makefile perf/Makefile \
                  examples/Makefile])
 AC_OUTPUT

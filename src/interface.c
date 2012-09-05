@@ -2,12 +2,14 @@
 #include <stdio.h>
 #include <string.h>
 #include "communicator.h"
+#include "communicator_mpi.h"
 #include "component.h"
 #include "domain.h"
+#include "event.h"
 #include "points.h"
 #include "mask.h"
 #include "fields.h"
-#include "exchange.h"
+#include "field_interpolation.h"
 #include "interface.h"
 #include "utils.h"
 #include "dep_list.h"
@@ -18,36 +20,36 @@
 
 struct pre_subdomain {
 
-   char * name;
-   struct grid * grid;
-   struct global_mapping corner; // contains mapping information
-   struct global_mapping cell;   // contains mapping information
-   struct global_mapping edge;   // contains mapping information
+  char * name;
+  struct grid * grid;
+  struct global_mapping corner; // contains mapping information
+  struct global_mapping cell;   // contains mapping information
+  struct global_mapping edge;   // contains mapping information
 };
 
 union subdomain_union {
 
-   struct pre_subdomain pre;
-   struct subdomain final;
+  struct pre_subdomain pre;
+  struct subdomain final;
 };
 
 struct temp_subdomain {
 
-   union subdomain_union data;
-   unsigned is_final;
+  union subdomain_union data;
+  unsigned is_final;
 };
 
-     void yac_cinit () {
-       yac_init();
-       return;
-     }
+void yac_cinit () {
+  yac_init();
+  return;
+}
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cfinalize () {
-       yac_finalize();
-       return;
-     }
+void yac_cfinalize () {
+  yac_finalize();
+  return;
+}
 
 /* -------------------------------------------------------------------------------- */
 
@@ -55,613 +57,860 @@ struct temp_subdomain {
 
 /* internal routine to serve the Fortran interface */
 
-     void get_localcomm ( MPI_Fint *comm, int comp_id ) {
+void get_localcomm ( MPI_Fint *comm, int comp_id ) {
 
-       struct component * component;
+  struct component * component;
+  struct communicator new_comm;
 
-       int ierr, ierror;
+  /* replace with communicator generated within init_comp */
 
-       MPI_Comm comm_local;
+  component = unique_id_to_pointer(comp_id);
 
-       /* replace with communicator generated within init_comp */
+  comm_dup ( component->communicator, &new_comm );
 
-       component = unique_id_to_pointer(comp_id);
+  MPI_Fint commf = MPI_Comm_c2f(get_comm_mpi(new_comm));
 
-       ierr = MPI_Comm_dup ( component->communicator, &comm_local );
+  *comm = commf;
 
-       if ( ierr != MPI_SUCCESS ) {
-         ierror = MPI_Error_string ( ierr, err_string, &err_len );
-         printf  ( "Error in MPI_Inititialized %s \n", err_string );
-       }
-
-       MPI_Fint commf = MPI_Comm_c2f(comm_local);
-
-       *comm = commf;
-
-       return;
-     }
+  return;
+}
 
 /* c interface routine */
 
-     void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
+void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
 
-       /* replace with communicator generated within init_comp */
+  struct component * component;
+  struct communicator new_comm;
 
-       struct component * component;
+  component = unique_id_to_pointer(comp_id);
 
-       component = unique_id_to_pointer(comp_id);
+  comm_dup ( component->communicator, &new_comm );
 
-       comm = &(component->communicator);
+  *comm = get_comm_mpi(new_comm);
 
-       return;
-     }
+  return;
+}
 
 
 #else
 
 /* internal routine to serve the Fortran interface */
 
-     void get_localcomm ( int *comm, int comp_id ) {
+void get_localcomm ( int *comm, int comp_id ) {
 
-       comm = 0;
+  comm = 0;
 
-       return;
-     }
+  return;
+}
 
 /* c interface routine */
 
-     void yac_cget_localcomm ( int * comm, int comp_id ) {
+void yac_cget_localcomm ( int * comm, int comp_id ) {
 
-       /* replace with communicator generated within init_comp */
+  comm = 0;
 
-       comm = 0;
-
-       return;
-     }
+  return;
+}
 
 #endif
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
+void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 
-       struct component * component;
+  struct component * component;
 
-       // allocate memory for one component
+  component = malloc(1 * sizeof (*component) );
 
-       component = malloc(1 * sizeof (*component) );
+  init_component(component, comp_name);
 
-       // initialises component
 
-       init_component(component, comp_name);
+  *comp_id = pointer_to_unique_id(component);
 
-       // generate a comp_id
-
-       *comp_id = pointer_to_unique_id(component);
-
-     }
+}
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_subdomain ( int const comp_id,
-                               char const * subdomain_name,
-                               int * subdomain_id ) {
+void yac_cdef_subdomain ( int const comp_id,
+                          char const * subdomain_name,
+                          int * subdomain_id ) {
 
-       struct temp_subdomain * subdomain;
+  struct temp_subdomain * subdomain;
 
-       subdomain = malloc(1 * sizeof(*subdomain));
+  subdomain = malloc(1 * sizeof(*subdomain));
 
-       subdomain->is_final = 1 == 0;
-       subdomain->data.pre.name = malloc((strlen(subdomain_name) + 1) * sizeof(*(subdomain->data.pre.name)));
-       strcpy(subdomain->data.pre.name, subdomain_name);
-       subdomain->data.pre.grid = malloc(1 * sizeof(*(subdomain->data.pre.grid)));
+  subdomain->is_final = 1 == 0;
+  subdomain->data.pre.name = malloc((strlen(subdomain_name) + 1) * sizeof(*(subdomain->data.pre.name)));
+  strcpy(subdomain->data.pre.name, subdomain_name);
+  subdomain->data.pre.grid = malloc(1 * sizeof(*(subdomain->data.pre.grid)));
 
-       subdomain->data.pre.corner.global_ids   = NULL;
-       subdomain->data.pre.corner.global_ranks = NULL;
-       subdomain->data.pre.cell.global_ids     = NULL;
-       subdomain->data.pre.cell.global_ranks   = NULL;
-       subdomain->data.pre.edge.global_ids     = NULL;
-       subdomain->data.pre.edge.global_ranks   = NULL;
+  subdomain->data.pre.corner.global_ids   = NULL;
+  subdomain->data.pre.corner.global_ranks = NULL;
+  subdomain->data.pre.cell.global_ids     = NULL;
+  subdomain->data.pre.cell.global_ranks   = NULL;
+  subdomain->data.pre.edge.global_ids     = NULL;
+  subdomain->data.pre.edge.global_ranks   = NULL;
 
-       // initialise the rest of the grid structure
+  init_grid(subdomain->data.pre.grid);
 
-       init_grid(subdomain->data.pre.grid);
+  add_grid_to_component(unique_id_to_pointer(comp_id), subdomain->data.pre.grid);
+  *subdomain_id = pointer_to_unique_id(subdomain);
 
-       // add component - grid link
-
-       add_grid_to_component(unique_id_to_pointer(comp_id), subdomain->data.pre.grid);
-       *subdomain_id = pointer_to_unique_id(subdomain);
-
-       return;
-     }
+  return;
+}
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cconnect_subdomains ( int const nbr_subdomain_ids,
-                                    int const * subdomain_ids,
-                                    int * domain_id ) {
+void yac_cconnect_subdomains ( int const comp_id,
+                               int const nbr_subdomain_ids,
+                               int const * subdomain_ids,
+                               int * domain_id ) {
 
-       if (nbr_subdomain_ids <= 0)
-         abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
+  if (nbr_subdomain_ids <= 0)
+    abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
 
-       int i;
+  int i;
 
-       struct temp_subdomain * curr_subdomain;
-       struct subdomain ** subdomains;
+  struct temp_subdomain * curr_subdomain;
+  struct subdomain ** subdomains;
 
-       subdomains = malloc(nbr_subdomain_ids * sizeof(*subdomains));
+  subdomains = malloc(nbr_subdomain_ids * sizeof(*subdomains));
 
-       curr_subdomain = unique_id_to_pointer(subdomain_ids[0]);
+  curr_subdomain = unique_id_to_pointer(subdomain_ids[0]);
 
-       char * domain_name;
+  char * domain_name;
 
-       domain_name = curr_subdomain->data.pre.name;
+  domain_name = curr_subdomain->data.pre.name;
 
-       if (curr_subdomain->is_final)
-         abort_message ( "ERROR: Subdomain used for more than one domain.", __FILE__, __LINE__ );
+  if (curr_subdomain->is_final)
+    abort_message ( "ERROR: Subdomain used for more than one domain.", __FILE__, __LINE__ );
 
-       subdomains[0] = (struct subdomain*)&(curr_subdomain->data);
+  subdomains[0] = (struct subdomain*)&(curr_subdomain->data);
 
-       // TODO: We will need to create a real domain communicator which only
-       //       contains the processes that have a part of this domain.
-       struct communicator * domain_comm;
+  struct component * component = unique_id_to_pointer(comp_id);
 
-       domain_comm = malloc(1 * sizeof(*domain_comm));
+  for (i = 1; i < nbr_subdomain_ids; i++ ) {
 
-       for (i = 1; i < nbr_subdomain_ids; i++ ) {
+    curr_subdomain = unique_id_to_pointer(subdomain_ids[i]);
+    subdomains[i] = (struct subdomain*)&(curr_subdomain->data);
 
-         curr_subdomain = unique_id_to_pointer(subdomain_ids[i]);
-         subdomains[i] = (struct subdomain*)&(curr_subdomain->data);
+    if (strcmp(domain_name, curr_subdomain->data.pre.name))
+      abort_message ( "ERROR: global grid IDs do not match.", __FILE__, __LINE__ );
 
-         if (strcmp(domain_name, curr_subdomain->data.pre.name))
-            abort_message ( "ERROR: global grid IDs do not match.", __FILE__, __LINE__ );
+    if (curr_subdomain->is_final)
+      abort_message ("Subdomain used for more than one domain.", __FILE__, __LINE__ );
 
-         if (curr_subdomain->is_final)
-            abort_message ("Subdomain used for more than one domain.", __FILE__, __LINE__ );
+    free(curr_subdomain->data.pre.name);
+    curr_subdomain->is_final = 1 == 1;
 
-         free(curr_subdomain->data.pre.name);
-         curr_subdomain->is_final = 1 == 1;
+    init_subdomain_unstruct( (struct subdomain*)&(curr_subdomain->data.final),
+                             curr_subdomain->data.pre.grid, component->communicator,
+                             curr_subdomain->data.pre.corner.global_ids,
+                             curr_subdomain->data.pre.corner.global_ranks,
+                             curr_subdomain->data.pre.cell.global_ids,
+                             curr_subdomain->data.pre.cell.global_ranks,
+                             curr_subdomain->data.pre.edge.global_ids,
+                             curr_subdomain->data.pre.edge.global_ranks
+                             );
+  }
 
-         init_subdomain_unstruct( (struct subdomain*)&(curr_subdomain->data.final),
-                                  curr_subdomain->data.pre.grid, *domain_comm,
-                                  curr_subdomain->data.pre.corner.global_ids,
-                                  curr_subdomain->data.pre.corner.global_ranks,
-                                  curr_subdomain->data.pre.cell.global_ids,
-                                  curr_subdomain->data.pre.cell.global_ranks,
-                                  curr_subdomain->data.pre.edge.global_ids,
-                                  curr_subdomain->data.pre.edge.global_ranks
-                                );
-       }
+  // routines to connect the grids
 
-       // routines to connect the grids
+  struct domain * domain;
 
-       struct domain * domain;
+  domain = malloc(1 * sizeof(*domain));
 
-       domain = malloc(1 * sizeof(*domain));
+  init_domain(domain, &component->communicator, subdomains, nbr_subdomain_ids, domain_name );
 
-       init_domain(domain, domain_comm, subdomains, nbr_subdomain_ids, domain_name );
+  /**
+   *  \todo 
+   *  - The enddef_domain call should be moved to a dedicated enddef routine for the initialisation process
+   **/
 
-       // TODO: this call should be moved to a dedicated enddef routine for the
-       //       initialisation process
+  enddef_domain(domain);
 
-       enddef_domain(domain);
+  free(domain_name);
 
-       free(domain_name);
+  *domain_id = pointer_to_unique_id(domain);
 
-       *domain_id = pointer_to_unique_id(domain);
-
-       return;
-     }
-
-/* -------------------------------------------------------------------------------- */
-
-     void yac_cdef_points_reg2d ( int const subdomain_id,
-                                  int const *nbr_points,
-                                  int const located,
-                                  double const *x_points,
-                                  double const *y_points,
-                                  int *point_id ) {
-
-       struct temp_subdomain * subdomain;
-       enum location location;
-
-       subdomain = unique_id_to_pointer(subdomain_id);
-
-       unsigned point_array_size[2];
-
-       location = get_location(located);
-
-       if (subdomain->is_final)
-         get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
-      else
-         get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
-
-       double * user_x_points;
-       double * user_y_points;
-
-       user_x_points = malloc( nbr_points[0] * sizeof (user_x_points[0]));
-       user_y_points = malloc( nbr_points[1] * sizeof (user_y_points[0]));
-
-       memcpy(user_x_points, x_points, nbr_points[0] * sizeof(user_x_points[0]));
-       memcpy(user_y_points, y_points, nbr_points[1] * sizeof(user_y_points[0]));
-
-       struct points * points;
-
-       points = malloc(1 * sizeof(points[0]));
-
-       if (subdomain->is_final)
-         init_points(points, subdomain->data.final.grid, location, user_x_points, user_y_points);
-      else
-         init_points(points, subdomain->data.pre.grid, location, user_x_points, user_y_points);
-
-       *point_id = pointer_to_unique_id(points);
-
-       return;
-     }
+  return;
+}
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_points_unstruct ( int const subdomain_id,
-                                     int const nbr_points,
-                                     int const located,
-                                     double const *x_points,
-                                     double const *y_points,
-                                     int *point_id ) {
+void yac_cdef_points_reg2d ( int const subdomain_id,
+                             int const *nbr_points,
+                             int const located,
+                             double const *x_points,
+                             double const *y_points,
+                             int *point_id ) {
 
-       struct temp_subdomain * subdomain;
-       enum location location;
+  struct temp_subdomain * subdomain;
+  enum location location;
 
-       subdomain = unique_id_to_pointer(subdomain_id);
+  subdomain = unique_id_to_pointer(subdomain_id);
 
-       unsigned point_array_size[2];
+  unsigned point_array_size[2];
 
-       location = get_location(located);
+  location = get_location(located);
 
-       if (subdomain->is_final)
-         get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
-      else
-         get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
+  if (subdomain->is_final)
+    get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
+  else
+    get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
 
-       double * user_x_points;
-       double * user_y_points;
+  double * user_x_points;
+  double * user_y_points;
 
-       user_x_points = malloc( nbr_points * sizeof (user_x_points[0]));
-       user_y_points = malloc( nbr_points * sizeof (user_y_points[0]));
+  user_x_points = malloc( nbr_points[0] * sizeof (user_x_points[0]));
+  user_y_points = malloc( nbr_points[1] * sizeof (user_y_points[0]));
 
-       memcpy(user_x_points, x_points, nbr_points * sizeof(user_x_points[0]));
-       memcpy(user_y_points, y_points, nbr_points * sizeof(user_y_points[0]));
+  memcpy(user_x_points, x_points, nbr_points[0] * sizeof(user_x_points[0]));
+  memcpy(user_y_points, y_points, nbr_points[1] * sizeof(user_y_points[0]));
 
-       struct points * points;
+  struct points * points;
 
-       points = malloc(1 * sizeof(points[0]));
+  points = malloc(1 * sizeof(points[0]));
 
-       if (subdomain->is_final)
-         init_points(points, subdomain->data.final.grid, location, user_x_points, user_y_points);
-      else
-         init_points(points, subdomain->data.pre.grid, location, user_x_points, user_y_points);
+  if (subdomain->is_final)
+    init_points(points, subdomain->data.final.grid, location, user_x_points, user_y_points);
+  else
+    init_points(points, subdomain->data.pre.grid, location, user_x_points, user_y_points);
 
-       *point_id = pointer_to_unique_id(points);
+  *point_id = pointer_to_unique_id(points);
 
-       return;
-     }
-
-/* -------------------------------------------------------------------------------- */
-
-     void yac_cdef_elements_unstruct ( int const subdomain_id,
-                                       int const nbr_vertices,
-                                       int const nbr_cells,
-                                       int *num_vertices_per_cell_in,
-                                       double *x_vertices,
-                                       double *y_vertices,
-                                       int *cell_to_vertex_in ) {
-       int i;
-       int len;
-
-       double *user_x_vertices;
-       double *user_y_vertices;
-
-       unsigned int *num_vertices_per_cell;
-       unsigned int *cell_to_vertex_dep;
-
-       struct dep_list cell_to_vertex;
-
-       struct temp_subdomain * subdomain;
-
-       subdomain = unique_id_to_pointer(subdomain_id);
-
-       if (subdomain->is_final)
-         abort_message( "Domain was built before grid definition was finished.", __FILE__, __LINE__ );
-
-       /* store connectivity data data */
-
-       num_vertices_per_cell = (unsigned *)num_vertices_per_cell_in;
-
-       len = 0;
-
-       for ( i=0; i < nbr_cells; i++ ) {
-          len = len + num_vertices_per_cell_in[i];
-       }
-
-       num_vertices_per_cell = malloc ( nbr_cells * sizeof (num_vertices_per_cell[0]) );
-       cell_to_vertex_dep = malloc ( len * sizeof (cell_to_vertex_dep[0]) );
-
-       memcpy(cell_to_vertex_dep, cell_to_vertex_in,
-              len * sizeof (cell_to_vertex_dep[0]));
-       memcpy(num_vertices_per_cell, num_vertices_per_cell_in,
-              nbr_cells * sizeof (num_vertices_per_cell[0]));
-
-       init_dep_list ( &cell_to_vertex );
-
-       set_dependencies ( &cell_to_vertex,
-                          nbr_cells,
-                          num_vertices_per_cell,
-                          cell_to_vertex_dep );
-
-       /* store vertex coordinates */
-
-       user_x_vertices = malloc( nbr_vertices * sizeof (*user_x_vertices) );
-       user_y_vertices = malloc( nbr_vertices * sizeof (*user_y_vertices) );
-
-       memcpy(user_x_vertices, x_vertices,
-              nbr_vertices * sizeof (user_x_vertices[0]));
-       memcpy(user_y_vertices, y_vertices,
-              nbr_vertices * sizeof (user_y_vertices[0]));
-
-       init_unstruct_grid ( subdomain->data.pre.grid,
-                            user_x_vertices,
-                            user_y_vertices,
-                            nbr_vertices,
-                            cell_to_vertex);
-
-       return;
-     }
+  return;
+}
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_elements_reg2d ( int const subdomain_id,
-                                    int const nbr_vertices[2],
-                                    int const cyclic[2],
-                                    double *x_vertices,
-                                    double *y_vertices ) {
+void yac_cdef_points_unstruct ( int const subdomain_id,
+                                int const nbr_points,
+                                int const located,
+                                double const *x_points,
+                                double const *y_points,
+                                int *point_id ) {
 
-       struct temp_subdomain * subdomain;
+  struct temp_subdomain * subdomain;
+  enum location location;
 
-       subdomain = unique_id_to_pointer(subdomain_id);
+  subdomain = unique_id_to_pointer(subdomain_id);
 
-       if (subdomain->is_final)
-         abort_message ( "Domain was built before grid definition was finished.", __FILE__, __LINE__ );
+  unsigned point_array_size[2];
 
-       double *user_x_vertices;
-       double *user_y_vertices;
-       unsigned user_nbr_cells[2];
-       unsigned user_cyclic[2];
+  location = get_location(located);
 
-       user_nbr_cells[0] = (unsigned)nbr_vertices[0];
-       user_nbr_cells[1] = (unsigned)nbr_vertices[1];
-       user_cyclic[0] = (unsigned)cyclic[0];
-       user_cyclic[1] = (unsigned)cyclic[1];
+  if (subdomain->is_final)
+    get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
+  else
+    get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
 
-       /* store vertex coordinates */
+  double * user_x_points;
+  double * user_y_points;
 
-       user_x_vertices = malloc( nbr_vertices[0] * sizeof (*user_x_vertices) );
-       user_y_vertices = malloc( nbr_vertices[1] * sizeof (*user_y_vertices) );
+  user_x_points = malloc( nbr_points * sizeof (user_x_points[0]));
+  user_y_points = malloc( nbr_points * sizeof (user_y_points[0]));
 
-       memcpy(user_x_vertices, x_vertices,
-              nbr_vertices[0] * sizeof (user_x_vertices[0]));
-       memcpy(user_y_vertices, y_vertices,
-              nbr_vertices[1] * sizeof (user_y_vertices[0]));
+  memcpy(user_x_points, x_points, nbr_points * sizeof(user_x_points[0]));
+  memcpy(user_y_points, y_points, nbr_points * sizeof(user_y_points[0]));
 
-       init_reg2d_grid ( subdomain->data.pre.grid,
-                         user_x_vertices,
-                         user_y_vertices,
-                         user_nbr_cells,
-                         user_cyclic);
+  struct points * points;
 
-       return;
-     }
+  points = malloc(1 * sizeof(points[0]));
+
+  if (subdomain->is_final)
+    init_points(points, subdomain->data.final.grid, location, user_x_points, user_y_points);
+  else
+    init_points(points, subdomain->data.pre.grid, location, user_x_points, user_y_points);
+
+  *point_id = pointer_to_unique_id(points);
+
+  return;
+}
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_mask ( int const * mask_data,
-                          int points_id,
-                          int * mask_id ) {
+void yac_cdef_elements_unstruct ( int const subdomain_id,
+                                  int const nbr_vertices,
+                                  int const nbr_cells,
+                                  int *num_vertices_per_cell_in,
+                                  double *x_vertices,
+                                  double *y_vertices,
+                                  int *cell_to_vertex_in ) {
+  int i;
+  int len;
+
+  double *user_x_vertices;
+  double *user_y_vertices;
+
+  unsigned int *num_vertices_per_cell;
+  unsigned int *cell_to_vertex_dep;
+
+  struct dep_list cell_to_vertex;
+
+  struct temp_subdomain * subdomain;
+
+  subdomain = unique_id_to_pointer(subdomain_id);
+
+  if (subdomain->is_final)
+    abort_message( "Domain was built before grid definition was finished.", __FILE__, __LINE__ );
+
+  /* store connectivity data data */
+
+  num_vertices_per_cell = (unsigned *)num_vertices_per_cell_in;
+
+  len = 0;
+
+  for ( i=0; i < nbr_cells; i++ ) {
+    len = len + num_vertices_per_cell_in[i];
+  }
+
+  num_vertices_per_cell = malloc ( nbr_cells * sizeof (num_vertices_per_cell[0]) );
+  cell_to_vertex_dep = malloc ( len * sizeof (cell_to_vertex_dep[0]) );
+
+  memcpy(cell_to_vertex_dep, cell_to_vertex_in,
+         len * sizeof (cell_to_vertex_dep[0]));
+  memcpy(num_vertices_per_cell, num_vertices_per_cell_in,
+         nbr_cells * sizeof (num_vertices_per_cell[0]));
+
+  init_dep_list ( &cell_to_vertex );
+
+  set_dependencies ( &cell_to_vertex,
+                     nbr_cells,
+                     num_vertices_per_cell,
+                     cell_to_vertex_dep );
+
+  /* store vertex coordinates */
+
+  user_x_vertices = malloc( nbr_vertices * sizeof (*user_x_vertices) );
+  user_y_vertices = malloc( nbr_vertices * sizeof (*user_y_vertices) );
+
+  memcpy(user_x_vertices, x_vertices,
+         nbr_vertices * sizeof (user_x_vertices[0]));
+  memcpy(user_y_vertices, y_vertices,
+         nbr_vertices * sizeof (user_y_vertices[0]));
+
+  init_unstruct_grid ( subdomain->data.pre.grid,
+                       user_x_vertices,
+                       user_y_vertices,
+                       nbr_vertices,
+                       cell_to_vertex);
+
+  return;
+}
+
+/* -------------------------------------------------------------------------------- */
+
+void yac_cdef_elements_reg2d ( int const subdomain_id,
+                               int const nbr_vertices[2],
+                               int const cyclic[2],
+                               double *x_vertices,
+                               double *y_vertices ) {
+
+  struct temp_subdomain * subdomain;
+
+  subdomain = unique_id_to_pointer(subdomain_id);
+
+  if (subdomain->is_final)
+    abort_message ( "Domain was built before grid definition was finished.", __FILE__, __LINE__ );
+
+  double *user_x_vertices;
+  double *user_y_vertices;
+  unsigned user_nbr_cells[2];
+  unsigned user_cyclic[2];
+
+  user_nbr_cells[0] = (unsigned)nbr_vertices[0];
+  user_nbr_cells[1] = (unsigned)nbr_vertices[1];
+  user_cyclic[0] = (unsigned)cyclic[0];
+  user_cyclic[1] = (unsigned)cyclic[1];
+
+  /* store vertex coordinates */
+
+  user_x_vertices = malloc( nbr_vertices[0] * sizeof (*user_x_vertices) );
+  user_y_vertices = malloc( nbr_vertices[1] * sizeof (*user_y_vertices) );
+
+  memcpy(user_x_vertices, x_vertices,
+         nbr_vertices[0] * sizeof (user_x_vertices[0]));
+  memcpy(user_y_vertices, y_vertices,
+         nbr_vertices[1] * sizeof (user_y_vertices[0]));
+
+  init_reg2d_grid ( subdomain->data.pre.grid,
+                    user_x_vertices,
+                    user_y_vertices,
+                    user_nbr_cells,
+                    user_cyclic);
+
+  return;
+}
+
+/* -------------------------------------------------------------------------------- */
+
+void yac_cdef_mask ( int const * mask_data,
+                     int points_id,
+                     int * mask_id ) {
        
-       struct mask * mask;
-       struct points * points;
+  struct mask * mask;
+  struct points * points;
 
-       points = (struct points*)unique_id_to_pointer(points_id);
+  points = (struct points*)unique_id_to_pointer(points_id);
 
-       mask = malloc(1 * sizeof (*mask) );
-       init_mask (mask, (unsigned const *)mask_data, points);
+  mask = malloc(1 * sizeof (*mask) );
+  init_mask (mask, (unsigned const *)mask_data, points);
 
-       *mask_id = pointer_to_unique_id(mask);
+  *mask_id = pointer_to_unique_id(mask);
 
-       return;
-     }
-
-/* -------------------------------------------------------------------------------- */
-
-     void yac_cdef_point_connectivity ( int const point_id,
-                                        int const nbr_points,
-                                        int const * nbr_connections,
-                                        int const nbr_entries,
-                                        int const * point_connectivity ) {
-
-       return;
-     }
+  return;
+}
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_index_location ( int const subdomain_id,
-                                    int const nbr_entries,
-                                    int const location,
-                                    int const * global_index,
-                                    int const * global_index_rank ) {
+void yac_cdef_point_connectivity ( int const point_id,
+                                   int const nbr_points,
+                                   int const * nbr_connections,
+                                   int const nbr_entries,
+                                   int const * point_connectivity ) {
 
-       struct temp_subdomain * subdomain;
-
-       subdomain = unique_id_to_pointer(subdomain_id);
-
-       if (subdomain->is_final)
-         abort_message ( "Domain was built before global id definition was finished.", __FILE__, __LINE__ );
-
-       switch (location) {
-
-          case (CORNER):
-
-             if (subdomain->data.pre.corner.global_ids != NULL)
-                free(subdomain->data.pre.corner.global_ids);
-             if (subdomain->data.pre.corner.global_ranks != NULL)
-                free(subdomain->data.pre.corner.global_ranks);
-             subdomain->data.pre.corner.global_ids   = malloc ( nbr_entries * sizeof(subdomain->data.pre.corner.global_ids[0]) );
-             subdomain->data.pre.corner.global_ranks = malloc ( nbr_entries * sizeof(subdomain->data.pre.corner.global_ranks[0]) );
-
-             memcpy ( subdomain->data.pre.corner.global_ids,
-                      global_index,
-                      nbr_entries * sizeof(subdomain->data.pre.corner.global_ids[0]) );
-
-             memcpy ( subdomain->data.pre.corner.global_ranks,
-                      global_index,
-                      nbr_entries * sizeof(subdomain->data.pre.corner.global_ranks[0]) );
-             break;
-
-          case (CELL):
-
-             if (subdomain->data.pre.cell.global_ids != NULL)
-                free(subdomain->data.pre.cell.global_ids);
-             if (subdomain->data.pre.cell.global_ranks != NULL)
-                free(subdomain->data.pre.cell.global_ranks);
-             subdomain->data.pre.cell.global_ids   = malloc ( nbr_entries * sizeof(subdomain->data.pre.cell.global_ids[0]) );
-             subdomain->data.pre.cell.global_ranks = malloc ( nbr_entries * sizeof(subdomain->data.pre.cell.global_ranks[0]) );
-
-             memcpy ( subdomain->data.pre.cell.global_ids,
-                      global_index,
-                      nbr_entries * sizeof(subdomain->data.pre.cell.global_ids[0]) );
-
-             memcpy ( subdomain->data.pre.cell.global_ranks,
-                      global_index,
-                      nbr_entries * sizeof(subdomain->data.pre.cell.global_ranks[0]) );
-             break;
-
-          case (EDGE):
-
-             if (subdomain->data.pre.edge.global_ids != NULL)
-                free(subdomain->data.pre.edge.global_ids);
-             if (subdomain->data.pre.edge.global_ranks != NULL)
-                free(subdomain->data.pre.edge.global_ranks);
-             subdomain->data.pre.edge.global_ids   = malloc ( nbr_entries * sizeof(subdomain->data.pre.edge.global_ids[0]) );
-             subdomain->data.pre.edge.global_ranks = malloc ( nbr_entries * sizeof(subdomain->data.pre.edge.global_ranks[0]) );
-
-             memcpy ( subdomain->data.pre.edge.global_ids,
-                      global_index,
-                      nbr_entries * sizeof(subdomain->data.pre.edge.global_ids[0]) );
-
-             memcpy ( subdomain->data.pre.edge.global_ranks,
-                      global_index,
-                      nbr_entries * sizeof(subdomain->data.pre.edge.global_ranks[0]) );
-             break;
-       }
-
-       return;
-     }
+  return;
+}
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cdef_field ( char const * name,
-                           int const component_id,
-                           int const domain_id,
-                           int const * point_ids,
-                           int const * mask_ids,
-                           int num_points_per_subdomain,
-                           int * field_id ) {
+void yac_cdef_index_location ( int const subdomain_id,
+                               int const nbr_entries,
+                               int const location,
+                               int const * global_index,
+                               int const * global_index_rank ) {
 
-       unsigned i;
-       int j;
+  struct temp_subdomain * subdomain;
 
-       struct domain * domain;
-       domain = unique_id_to_pointer(domain_id);
+  subdomain = unique_id_to_pointer(subdomain_id);
 
-       // allocate memory for one coupling field
+  if (subdomain->is_final)
+    abort_message ( "Domain was built before global id definition was finished.", __FILE__, __LINE__ );
 
-       struct coupling_field * cpl_field;
-       cpl_field = malloc(1 * sizeof (*cpl_field));
-       *field_id = pointer_to_unique_id(cpl_field);
+  switch (location) {
 
-       // make a copy of provided data
+  case (CORNER):
 
-       char * field_name;
-       field_name = malloc((strlen(name) + 1) * sizeof(*field_name));
-       strcpy(field_name,name);
+    if (subdomain->data.pre.corner.global_ids != NULL)
+      free(subdomain->data.pre.corner.global_ids);
+    if (subdomain->data.pre.corner.global_ranks != NULL)
+      free(subdomain->data.pre.corner.global_ranks);
+    subdomain->data.pre.corner.global_ids   = malloc ( nbr_entries * sizeof(subdomain->data.pre.corner.global_ids[0]) );
+    subdomain->data.pre.corner.global_ranks = malloc ( nbr_entries * sizeof(subdomain->data.pre.corner.global_ranks[0]) );
 
-       unsigned nbr_subdomains;
-       nbr_subdomains = get_num_subdomains(domain);
+    memcpy ( subdomain->data.pre.corner.global_ids,
+             global_index,
+             nbr_entries * sizeof(subdomain->data.pre.corner.global_ids[0]) );
 
-       struct points *** points;
+    memcpy ( subdomain->data.pre.corner.global_ranks,
+             global_index,
+             nbr_entries * sizeof(subdomain->data.pre.corner.global_ranks[0]) );
+    break;
 
-       if (point_ids != NULL) {
-          points = malloc(nbr_subdomains * sizeof(*points));
-          for (i = 0; i < nbr_subdomains; ++i) {
-             points[i] = malloc(num_points_per_subdomain * sizeof(**points));
-             for (j = 0; j < num_points_per_subdomain; ++i)
-               points[i][j] =
-                  unique_id_to_pointer(point_ids[i * num_points_per_subdomain + j]);
-          }
-       } else {
-          points = NULL;
-       }
+  case (CELL):
 
-       struct mask *** masks;
+    if (subdomain->data.pre.cell.global_ids != NULL)
+      free(subdomain->data.pre.cell.global_ids);
+    if (subdomain->data.pre.cell.global_ranks != NULL)
+      free(subdomain->data.pre.cell.global_ranks);
+    subdomain->data.pre.cell.global_ids   = malloc ( nbr_entries * sizeof(subdomain->data.pre.cell.global_ids[0]) );
+    subdomain->data.pre.cell.global_ranks = malloc ( nbr_entries * sizeof(subdomain->data.pre.cell.global_ranks[0]) );
 
-       if (mask_ids != NULL) {
-          masks = malloc(nbr_subdomains * sizeof(*masks));
-          for (i = 0; i < nbr_subdomains; ++i) {
-             masks[i] = malloc(num_points_per_subdomain * sizeof(**points));
-             for (j = 0; j < num_points_per_subdomain; ++j)
-               masks[i][j] =
-                  unique_id_to_pointer(mask_ids[i * num_points_per_subdomain + j]);
-          }
-       } else {
-          masks = NULL;
-       }
+    memcpy ( subdomain->data.pre.cell.global_ids,
+             global_index,
+             nbr_entries * sizeof(subdomain->data.pre.cell.global_ids[0]) );
 
-       // initialise the field structure
+    memcpy ( subdomain->data.pre.cell.global_ranks,
+             global_index,
+             nbr_entries * sizeof(subdomain->data.pre.cell.global_ranks[0]) );
+    break;
 
-       init_coupling_field ( cpl_field, field_name, component_id, domain,
-                             points, masks, num_points_per_subdomain );
-     }
+  case (EDGE):
 
-/* -------------------------------------------------------------------------------- */
+    if (subdomain->data.pre.edge.global_ids != NULL)
+      free(subdomain->data.pre.edge.global_ids);
+    if (subdomain->data.pre.edge.global_ranks != NULL)
+      free(subdomain->data.pre.edge.global_ranks);
+    subdomain->data.pre.edge.global_ids   = malloc ( nbr_entries * sizeof(subdomain->data.pre.edge.global_ids[0]) );
+    subdomain->data.pre.edge.global_ranks = malloc ( nbr_entries * sizeof(subdomain->data.pre.edge.global_ranks[0]) );
 
-     void yac_cget ( int const field_id,
-                     int const nbr_hor_points,
-                     int const nbr_vrt_bundles,
-                     double *recv_field,
-                     int    *info,
-                     int    *ierr ) {
+    memcpy ( subdomain->data.pre.edge.global_ids,
+             global_index,
+             nbr_entries * sizeof(subdomain->data.pre.edge.global_ids[0]) );
 
-       *ierr = yac_get ( field_id,
-                         nbr_hor_points,
-                         nbr_vrt_bundles,
-                         recv_field,
-                         info );
+    memcpy ( subdomain->data.pre.edge.global_ranks,
+             global_index,
+             nbr_entries * sizeof(subdomain->data.pre.edge.global_ranks[0]) );
+    break;
+  }
 
-       return;
-     }
+  return;
+}
 
 /* -------------------------------------------------------------------------------- */
 
-     void yac_cput ( int const field_id,
-                     int const nbr_hor_points,
-                     int const nbr_vrt_bundles,
-                     double *send_field,
-                     int    *ierr ) {
+void yac_cdef_field ( char const * name,
+                      int const component_id,
+                      int const domain_id,
+                      int const * point_ids,
+                      int const * mask_ids,
+                      int num_points_per_subdomain,
+                      int * field_id ) {
 
-       *ierr = yac_put ( field_id,
-                         nbr_hor_points,
-                         nbr_vrt_bundles,
-                         send_field );
-       return;
-     }
+  unsigned i;
+  int j;
+
+  struct domain * domain;
+  domain = unique_id_to_pointer(domain_id);
+
+  struct coupling_field * cpl_field;
+  cpl_field = malloc(1 * sizeof (*cpl_field));
+  *field_id = pointer_to_unique_id(cpl_field);
+
+  char * field_name;
+  field_name = malloc((strlen(name) + 1) * sizeof(*field_name));
+  strcpy(field_name,name);
+
+  unsigned nbr_subdomains;
+  nbr_subdomains = get_num_subdomains(domain);
+
+  struct points *** points;
+
+  if (point_ids != NULL) {
+    points = malloc(nbr_subdomains * sizeof(*points));
+    for (i = 0; i < nbr_subdomains; ++i) {
+      points[i] = malloc(num_points_per_subdomain * sizeof(**points));
+      for (j = 0; j < num_points_per_subdomain; ++i)
+        points[i][j] =
+          unique_id_to_pointer(point_ids[i * num_points_per_subdomain + j]);
+    }
+  } else {
+    points = NULL;
+  }
+
+  struct mask *** masks;
+
+  if (mask_ids != NULL) {
+    masks = malloc(nbr_subdomains * sizeof(*masks));
+    for (i = 0; i < nbr_subdomains; ++i) {
+      masks[i] = malloc(num_points_per_subdomain * sizeof(**points));
+      for (j = 0; j < num_points_per_subdomain; ++j)
+        masks[i][j] =
+          unique_id_to_pointer(mask_ids[i * num_points_per_subdomain + j]);
+    }
+  } else {
+    masks = NULL;
+  }
+
+  init_coupling_field ( cpl_field, field_name, component_id, domain,
+                        points, masks, num_points_per_subdomain );
+}
+
+/* -------------------------------------------------------------------------------- */
+
+void yac_cget_ ( int const field_id,
+                 int const nbr_hor_points,
+                 int const nbr_vrt_bundles,
+                 double *recv_field,  // recv_field[nSubdomains][Points]
+                 int    *info,
+                 int    *ierr ) {
+
+  /* Needed to transfer from Fortran data structure to C */
+
+  struct coupling_field *cpl_field;
+
+  double **recv_field_;
+
+  unsigned i;
+
+  int num_subdomains, num_points;
+
+  cpl_field = unique_id_to_pointer(field_id);
+
+  num_subdomains = get_num_subdomains(cpl_field->domain);
+
+  /* we assume that the data comming from Fortran have the same size for each subdomain */
+
+  num_points = get_data_size(*cpl_field->points[0][0]);
+
+  recv_field_ = malloc(num_subdomains * sizeof(*recv_field_));
+
+  int offset = 0;
+
+  for (i = 0; i < num_subdomains; i++) {
+    recv_field_[i] = recv_field + offset;
+    offset += num_points;
+  }
+
+  yac_cget ( field_id, nbr_hor_points, nbr_vrt_bundles, recv_field_, info, ierr );
+
+  free(recv_field_);
+}
+
+/* -------------------------------------------------------------------------------- */
+
+void yac_cget ( int const field_id,
+                int const nbr_hor_points,
+                int const nbr_vrt_bundles,
+                double **recv_field,  // recv_field[nSubdomains][Points]
+                int    *info,
+                int    *ierr ) {
+  /** 
+   *  \todo
+   *       - implement restart handling
+   **/
+
+  struct field_interpolation *interpolation;
+  struct coupling_field *cpl_field;
+
+  static int action;
+
+  *ierr = -1;
+  *info = 0;
+
+  cpl_field = unique_id_to_pointer(field_id);
+
+  action = event_check ( cpl_field->event_id );
+
+  if ( action == NONE ) {
+    *info = 0;
+    *ierr = 0;
+    return;
+  }
+
+  interpolation = unique_id_to_pointer(cpl_field->interpolation_id);
+
+  get_field ( interpolation, recv_field );
+
+  *info = 1;
+  *ierr = 0;
+
+  return;
+}
+
+/* -------------------------------------------------------------------------------- */
+
+ 
+void yac_cput_ ( int const field_id,
+                 int const nbr_hor_points,
+                 int const nbr_vrt_bundles,
+                 double *send_field,   // send_field[nSubdomains][nPointSets][Points]
+                 int    *ierr ) {
+
+  /* Needed to transfer from Fortran data structure to C */
+
+  struct coupling_field *cpl_field;
+
+  double *** send_field_;
+
+  unsigned i, j;
+
+  int num_subdomains, num_pointsets, *num_points;
+
+  cpl_field = unique_id_to_pointer(field_id);
+
+  num_subdomains = get_num_subdomains(cpl_field->domain);
+  num_pointsets  = get_num_points_per_subdomain(*cpl_field);
+
+  num_points = malloc(num_pointsets * sizeof(*num_points));
+
+  /* we assume that the data comming from Fortran have the same size for each subdomain */
+
+  for ( j = 0; j < num_pointsets; j++ ) {
+    num_points[j] = get_data_size(*(cpl_field->points[0][j]));
+  }
+
+  send_field_ = malloc(num_subdomains * sizeof(*send_field_));
+
+  int offset = 0;
+
+  for (i = 0; i < num_subdomains; i++) {
+
+    send_field_[i] = malloc(num_pointsets * sizeof(**send_field_));
+
+    for (j = 0; j < num_pointsets; j++) {
+      send_field_[i][j] = send_field + offset;
+      offset += num_points[j];
+    }
+  }
+
+  /* We do not have to allocate a third dimension here. It should be sufficient
+     to pass the pointer. Upon return the real data should have been saved by
+     the comm_bsend of the MPI if not already communicated to the remote process */
+
+  yac_cput ( field_id, nbr_hor_points, nbr_vrt_bundles, send_field_, ierr );
+
+  for (i = 0; i < num_subdomains; ++i)
+    free(send_field_[i]);
+  free(send_field_);
+
+  free(num_points);
+}
+
+/* -------------------------------------------------------------------------------- */
+
+void yac_cput ( int const field_id,
+                int const nbr_hor_points,
+                int const nbr_vrt_bundles,
+                double ***send_field,   // send_field[nSubdomains][nPointSets][Points]
+                int    *ierr ) {
+
+  /** 
+   *  \todo
+   *       - implement restart handling
+   **/
+
+  struct field_interpolation *interpolation;
+  struct coupling_field *cpl_field;
+
+  *ierr = -1;
+
+  unsigned i, j, m;
+
+  int num_subdomains;
+  int num_pointsets;
+  int *num_points;
+
+  static int lag;
+  static int action;
+  static int coupling   = 0;
+  static int end_of_run = 0;
+
+  double weight;
+
+  cpl_field = unique_id_to_pointer(field_id);
+
+  /* --------------------------------------------------------------------
+     Check event
+     -------------------------------------------------------------------- */
+
+  action = event_check   ( cpl_field->event_id );
+  lag    = get_event_lag ( cpl_field->event_id );
+
+  /* --------------------------------------------------------------------
+     First deal with instant sends
+     -------------------------------------------------------------------- */
+
+  if ( get_event_time_operation(cpl_field->event_id) == INSTANT ) {
+
+    if ( action == COUPLING && end_of_run == 1 && lag > 0 ) coupling = 0;
+    if ( action == NONE ) return;
+
+    interpolation = unique_id_to_pointer(cpl_field->interpolation_id);
+    put_field ( interpolation, send_field );
+    *ierr = 0;
+
+    return;
+  }
+
+  /* --------------------------------------------------------------------
+     Accumulation & Averaging
+     -------------------------------------------------------------------- */
+
+  num_subdomains = get_num_subdomains(cpl_field->domain);
+  num_pointsets  = get_num_points_per_subdomain(*cpl_field);
+
+  num_points     = malloc(num_subdomains * num_pointsets * sizeof(*num_points));
+
+  for ( i = 0; i < num_subdomains; i++) {
+    for ( j = 0; j < num_pointsets; j++ ) {
+      num_points[i*num_pointsets+j] = get_data_size(*(cpl_field->points[i][j]));
+    }
+  }
+
+  if ( cpl_field->send_field_acc == NULL ) {
+
+    /* Allocate memory for the accumulation */
+
+    cpl_field->send_field_acc = malloc ( num_subdomains * sizeof(*(cpl_field->send_field_acc)) );
+    if ( cpl_field->send_field_acc == NULL ) return;
+
+    for ( i = 0; i < num_subdomains; i++) {
+      cpl_field->send_field_acc[i] = malloc ( num_pointsets * sizeof(**(cpl_field->send_field_acc)) );
+      if ( cpl_field->send_field_acc[i] == NULL ) return;
+
+      for ( j = 0; j < num_pointsets; j++ ) {
+        cpl_field->send_field_acc[i][j] = malloc ( num_points[i*num_pointsets+j] * sizeof(***(cpl_field->send_field_acc)) );
+        if ( cpl_field->send_field_acc[i] == NULL ) return;
+      }
+    }
+
+    /* Initialise memory for the accumulation */
+
+    cpl_field->time_accumulation_count = 0;
+
+    for ( i = 0; i < num_subdomains; i++) {
+      for ( j = 0; j < num_pointsets; j++ ) {
+        for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
+          cpl_field->send_field_acc[i][j][m] = 0.0;
+        }
+      }
+    }
+  }
+
+  /* accumulate data */
+
+  cpl_field->time_accumulation_count++;
+
+  for ( i = 0; i < num_subdomains; i++) {
+    for ( j = 0; j < num_pointsets; j++ ) {
+      for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
+        cpl_field->send_field_acc[i][j][m] += send_field[i][j][m];
+      }
+    }
+  }
+
+  /* --------------------------------------------------------------------
+     Check whether we have to perform the coupling in this call
+     -------------------------------------------------------------------- */
+
+  if ( action == COUPLING && end_of_run == 1 && lag > 0 ) coupling = 0;
+
+  if ( action == NONE ) return;
+
+  /* --------------------------------------------------------------------
+     Average data if required
+     -------------------------------------------------------------------- */
+
+  if ( get_event_time_operation(cpl_field->event_id) == AVERAGE )
+    weight = 1.0 / cpl_field->time_accumulation_count;
+
+  for ( i = 0; i < num_subdomains; i++) {
+    for ( j = 0; j < num_pointsets; j++ ) {
+      for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
+        cpl_field->send_field_acc[i][j][m] *= weight;
+      }
+    }
+  }
+
+  /* --------------------------------------------------------------------
+     Apply interpolation and send away
+     -------------------------------------------------------------------- */
+
+  interpolation = unique_id_to_pointer(cpl_field->interpolation_id);
+
+  put_field ( interpolation, cpl_field->send_field_acc );
+
+  /* --------------------------------------------------------------------
+     Initialise memory for the next accumulation
+     -------------------------------------------------------------------- */
+
+  cpl_field->time_accumulation_count = 0;
+
+  for ( i = 0; i < num_subdomains; i++) {
+    for ( j = 0; j < num_pointsets; j++ ) {
+      for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
+        cpl_field->send_field_acc[i][j][m] = 0.0;
+      }
+    }
+  }
+
+  free (num_points);
+
+  *ierr = 0;
+  return;
+}
 
 /* -------------------------------------------------------------------------------- */
 

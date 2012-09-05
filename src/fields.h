@@ -31,40 +31,39 @@ struct source {
 
 struct coupling_field {
 
-   // general field related information
+  // general field related information
 
-   char * name;
+  char * name;
 
-   int local_comp_id;
+  int local_comp_id;
+  int global_comp_id;
+  int global_field_id;
+  int event_id;
 
-   int global_comp_id;
+  struct domain * domain;
 
-   int global_field_id;
+  // multiple points per subdomain are required when the field data
+  // is described by a set of functions that for example use
+  // sampling points at the corners and edges (currently only one
+  // "struct points" per subdomain is normally required)
+  struct points *** points; //!< dimensions [subdomain idx][points idx]
+  struct mask *** masks;    //!< dimensions [subdomain idx][points idx]
+  unsigned num_points_per_subdomain;
 
-   int event_id;
+  // data exchange
 
-   struct domain * domain;
+  int interpolation_id;
 
-   // multiple points per subdomain are required when the field data
-   // is described by a set of functions that for example use
-   // sampling points at the corners and edges (currently only one
-   // "struct points" per subdomain is normally required)
-   struct points *** points; //!< dimensions [subdomain idx][points idx]
-   struct mask *** masks;    //!< dimensions [subdomain idx][points idx]
-   unsigned num_points_per_subdomain;
+  int target_loc_size;
+  int source_loc_size;
 
-   // data exchange
+  struct target *target_locs;
+  struct source *source_locs;
 
-   int target_loc_size;
-   int source_loc_size;
+  // averaging and accumulation
 
-   struct target *target_locs;
-   struct source *source_locs;
-
-   // averaging and accumulation
-
-   int accumulation_count;
-   double * send_field_acc;
+  int time_accumulation_count;
+  double ***send_field_acc;
 
 };
 
@@ -75,6 +74,13 @@ void init_coupling_field(struct coupling_field * cpl_field, char * field_name,
                          struct domain * domain, struct points *** points,
                          struct mask *** masks, unsigned num_points_per_subdomain);
 
+/**
+ * gets the number of points sets per subdomain (it is assumes that all subdomains
+ * have the same number of points sets, in the same order(in respect to their
+ * location type))
+ * @param[in] field
+ * @return number of points sets per subdomain
+ */
 unsigned get_num_points_per_subdomain(struct coupling_field field);
 
 // destruction of fields

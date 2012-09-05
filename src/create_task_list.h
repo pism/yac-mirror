@@ -19,7 +19,7 @@ enum role {
 struct transient_couple {
   int role;              //!< SOURCE / TARGET / NONE
   int global_field_id;   //!< global ID for this transient field
-  int domain_id;         //!< local domain ID to ease memory access
+  int domain_id;         //!< domain ID pointing to local data structure
   int source_comp_id;    //!< global source component ID
   int source_domain_id;  //!< global source domain ID
   int target_comp_id;    //!< global target component ID
@@ -31,10 +31,11 @@ struct transient_couple {
 
 struct final_search {
   int role;              //!< SOURCE / TARGET / NONE
+  int domain_id;         //!< domain ID pointing to local data structure
   int source_comp_id;    //!< global source component ID
   int source_domain_id;  //!< global source domain ID
   int target_comp_id;    //!< global target component ID
-  int target_domain_id;  //!< global target component ID
+  int target_domain_id;  //!< global target domain ID
   int no_interpolations; //!< number of interpolations requested
   int * interpolation;   //!< interpolation type
   int basic_search_idx;  //!< link to basic search
@@ -43,11 +44,13 @@ struct final_search {
 
 struct basic_search {
   int role;              //!< SOURCE / TARGET / HYBRID / NONE
+  int domain_id;         //!< domain ID pointing to local data structure
   int source_comp_id;    //!< global source component ID
   int source_domain_id;  //!< global source domain ID
   int target_comp_id;    //!< global target component ID
   int target_domain_id;  //!< global target domain ID
   int nbr_relations;     //!< number of connections covered
+  struct communicator * global_comm; //!< (MPI) communicator for the search
 };
 
 struct basic_search * basic_search;  //!< list of cell (or basic) search tasks
@@ -123,8 +126,18 @@ void get_transient_domain ( struct transient_couple * transient,
  * \remark nbr_fields and nbr_comps need to encompass the
  *         total number of fields and components defined on the local process
  */
-
 void get_transient_configuration ( int * nbr_transient_couples, struct transient_couple **transient_couple  );
+
+
+/**
+ * Constructs a global communicator for each pair of domains
+ * on which data have to be exchanged.
+ * 
+ * @param[in] nbr_transient_couples number of pairs of coupling fields
+ * @param[in] transient_couple      relevant information extracted from the xml file
+ */
+void create_global_comm ( int nbr_transient_couples,
+			  struct transient_couple * transient_couple );
 
 /**
  *  \return total number of basic searches with participation of the local process

@@ -8,15 +8,30 @@
 #include "search.h"
 #include "config_xml.h"
 #include "create_task_list.h"
+#include "global_search.h"
+#include "points.h"
+#include "domain.h"
+#include "xml/interpolation_enum.h"
+#include "interpolation_method.h"
+#include "interpolation_method_avg.h"
+#include "interpolation_method_fixed.h"
+#include "field_interpolation.h"
 
 int start_search ( int nbr_comps,
                    int * comp_ids,
                    int nbr_fields,
                    int * field_ids ) {
 
-  int i;
+/**
+ * \todo
+ *   - construct global communicators for the global_search
+ *   - get the remote_domain_name from the xml side
+ *
+ **/
 
-  struct transient_couple *transient_couple; 
+  int i, ii, j;
+
+  struct transient_couple *transient_couple;
   int nbr_of_all_transient_couples;
   int action;
 
@@ -24,8 +39,8 @@ int start_search ( int nbr_comps,
   struct component * component;
 
   global_comp_ids = malloc ( nbr_comps * sizeof(*global_comp_ids) );
- 
-  for ( i = 0; i < nbr_comps; i++ ) {
+
+  for ( i = 0; i < nbr_comps; ++i ) {
     component = unique_id_to_pointer(comp_ids[i]);
     global_comp_ids[i] = component->global_comp_id;
   }
@@ -42,24 +57,24 @@ int start_search ( int nbr_comps,
 #endif
 
   /* Determine the role of the local process, whether it serves as a
-     target or a source and add intormation to transient_couple. */
+     target or a source and add information to transient_couple. */
 
 #ifdef VERBOSE
   printf (".. start_search: get_role\n");
 #endif
-  for ( i = 0 ; i < nbr_of_all_transient_couples; i++ ) {
+  for ( i = 0 ; i < nbr_of_all_transient_couples; ++i ) {
     transient_couple[i].role = get_role ( transient_couple[i].source_comp_id,
                                           transient_couple[i].target_comp_id,
                                           nbr_comps, global_comp_ids );
   }
 
   /* Find the domain on which the coupling field/transient is defined
-     and add intormation to transient_couple. */
+     and add information to transient_couple. */
 
 #ifdef VERBOSE
   printf (".. start_search: get_transient_domain\n");
 #endif
-  for ( i = 0 ; i < nbr_of_all_transient_couples; i++ ) {
+  for ( i = 0 ; i < nbr_of_all_transient_couples; ++i ) {
     get_transient_domain ( &transient_couple[i], nbr_fields, field_ids );
   }
 
@@ -75,27 +90,85 @@ int start_search ( int nbr_comps,
 
   if ( action == 0 ) abort_message ( "ERROR: We could not detect any coupling in the XML config file.", __FILE__, __LINE__ );
 
-  /* End of reading in XML configuration
-
-  Is it save to do it here or do we have to keep this open until
-  the end of the run? */
-
-  destroy_config_xml ();
-  
-  /* First do the basic search be using the cells only */
+  /* First do the basic search by using the cells only */
 
   int nbr_basic_searches = get_number_of_basic_searches ();
 
-  for ( i = 0; i < nbr_basic_searches; i++ ) {
+  unsigned local_domain_is_source;
+  unsigned local_domain_is_target;
+
+  struct global_search * search;
+  struct domain * local_domain;
+  char * remote_domain_name;
+
+  double fixed_value = 4711.0;
+
+  search = malloc ( nbr_basic_searches * sizeof(*search) );
+  local_domain = malloc ( 1 * sizeof(*local_domain) );
+
+  for ( i = 0; i < nbr_basic_searches; ++i ) {
+
+    switch (basic_search[i].role) {
+
+    case (SENDER):
+      {
+        local_domain_is_source = 1;
+        local_domain_is_target = 0;
+
+        local_domain = unique_id_to_pointer ( basic_search[i].domain_id );
+        remote_domain_name = get_gridname_by_id ( basic_search[i].source_domain_id );
 #ifdef VERBOSE
+	printf (".. start_search: local domain ID of sender is %i \n", basic_search[i].domain_id );
+#endif
+        break;
+      }
+
+    case (RECEIVER):
+      {
+        local_domain_is_source = 0;
+        local_domain_is_target = 1;
+
+        local_domain = unique_id_to_pointer ( basic_search[i].domain_id);
+        remote_domain_name = get_gridname_by_id ( basic_search[i].target_domain_id );
+#ifdef VERBOSE
+	printf (".. start_search: local domain ID of receiver is %i \n", basic_search[i].domain_id );
+#endif
+        break;
+      }
+
+    case (HYBRID):
+      {
+        local_domain_is_source = 1;
+        local_domain_is_target = 1;
+
+        abort_message ( "ERROR: start_search: cannot yet handle HYBRID.", __FILE__, __LINE__ );
+      }
+
+    default:
+      abort_message ( "ERROR: start_search: cannot yet handle NONE.", __FILE__, __LINE__ );
+
+    };
+
+    create_global_comm ( nbr_of_all_transient_couples, transient_couple );
+
+#ifdef VERBOSE
+    printf ( ".. start_search basic: names %s %s \n", local_domain->name, remote_domain_name );
+#endif
+    init_global_search ( &search[i], local_domain, remote_domain_name, basic_search[i].global_comm,
+                         local_domain_is_source, local_domain_is_target );
+  }
+
+  for ( i = 0; i < nbr_basic_searches; ++i )
+    enddef_global_search ( &search[i] );
+
+#ifdef VERBOSE
+  for ( i = 0; i < nbr_basic_searches; ++i ) {
     printf ( ".. start_search basic: %i : %i %i %i %i\n", i,
              basic_search[i].source_comp_id,
              basic_search[i].source_domain_id,
              basic_search[i].target_comp_id,
              basic_search[i].target_domain_id );
-#endif
   }
-#ifdef VERBOSE
   printf ( " ------------ \n");
 #endif
 
@@ -103,16 +176,108 @@ int start_search ( int nbr_comps,
 
   int nbr_final_searches = get_number_of_final_searches ();
 
-  for ( i = 0; i < nbr_final_searches; i++ ) {
+  struct field_interpolation * interpolation;
+  struct interpolation_method **interpolation_method_stack;
+  struct coupling_field *field;
+  struct communicator * domain_comm;
+
+  for ( i = 0 ; i < nbr_of_all_transient_couples; ++i ) {
+
+    field = unique_id_to_pointer(field_ids[i]);
+
+    domain_comm = get_domain_comm(field->domain);
+
+    ii = transient_couple[i].final_search_idx;
+
+    interpolation_method_stack = malloc ( (final_search[ii].no_interpolations+1) * sizeof(*interpolation_method_stack) );
+
+    for ( j = 0; j< final_search[i].no_interpolations; ++j ) {
+
+      switch (final_search[i].interpolation[j]) {
+
+      case (FIXED_VALUE):
+        {
+          interpolation_method_stack[j] =
+            new_interpolation_method_fixed ( fixed_value,
+                                             &search[final_search[ii].basic_search_idx],
+                                             domain_comm );
+          break;
+        }
+
+      case (AVERAGE):
+        {
+          interpolation_method_stack[j] =
+            new_interpolation_method_avg ( &search[final_search[ii].basic_search_idx],
+                                           field, 0 );
+          break;
+        }
+      default:
+        abort_message ( "ERROR: start_search: interpolation not supported.",
+                        __FILE__, __LINE__ );
+      };
+    }
+
+    interpolation_method_stack[final_search[i].no_interpolations] = NULL;
+
+    switch (transient_couple[i].role) {
+
+    case (SENDER):
+      {
+        local_domain_is_source = 1;
+        local_domain_is_target = 0;
+        break;
+      }
+
+    case (RECEIVER):
+      {
+        local_domain_is_source = 0;
+        local_domain_is_target = 1;
+        break;
+      }
+
+    case (HYBRID):
+      {
+        local_domain_is_source = 1;
+        local_domain_is_target = 1;
+        break;
+      }
+
+    default:
+      abort_message ( "ERROR: start_search: cannot yet handle NONE.", __FILE__, __LINE__ );
+    };
+
+    // Rene: 0 should be replaced by the location, but how?
+    interpolation = 
+      new_field_interpolation ( field, &search[final_search[ii].basic_search_idx], field->name,
+                                local_domain_is_source, local_domain_is_target,
+                                interpolation_method_stack, 0 );
+
+    field->interpolation_id = pointer_to_unique_id(interpolation);
+
+    enddef_field_interpolation(interpolation);
+
+    for (j = 0; j < final_search[i].no_interpolations; ++j)
+      delete_interpolation_method(interpolation_method_stack[j]);
+    free(interpolation_method_stack);
+
+  }
+
 #ifdef VERBOSE
+  for ( i = 0; i < nbr_final_searches; ++i ) {
     printf ( ".. start_search final: %i : %i %i %i %i %i\n", i,
              final_search[i].source_comp_id,
              final_search[i].source_domain_id,
              final_search[i].target_comp_id,
              final_search[i].target_domain_id,
              final_search[i].interpolation[0]);
-#endif
   }
+#endif
+  free(global_comp_ids);
+
+  /* XML configuration is no longer needed */
+
+  destroy_config_xml ();
+
   return 0;
 }
 

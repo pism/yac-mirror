@@ -176,11 +176,23 @@ void comm_allgatherv(void * send_buffer, unsigned send_count,
                      enum comm_data_type data_type, struct communicator * comm);
 
 /**
+ * duplicates a %communicator (similar to MPI_Comm_dup)
+ * @param[in] comm
+ * @param[out] new_comm
+ */
+void comm_dup(struct communicator comm,
+              struct communicator * new_comm);
+
+/**
  * splits a %communicator (similar to MPI_Comm_split)
  * @param[in] comm
  * @param[in] color processes with the same color are in the same new_comm
  * @param[in] key specifies the rank of the local process in new_comm
  * @param[out] new_comm
+ *
+ * \remark comm_split_mpi sets negative colors to MPI_UNDEFINED.
+ *         Thus, processes calling comm_split with negative colors
+ *         will receive the equivalent to MPI_COMM_NULL.
  */
 void comm_split(struct communicator comm, int color, int key,
                 struct communicator * new_comm);

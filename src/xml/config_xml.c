@@ -520,6 +520,27 @@ void get_grid_by_id(const int grid_id, grid* grid) {
 }
 
 
+char* get_gridname_by_id(const int grid_id) {
+   check_init(__LINE__);
+   xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
+   xmlNodePtr children = components_node->children;
+   while (children) {
+      if (!xmlStrcmp(children->name, (const xmlChar*) COMPONENT)) {
+         xmlNodePtr grids_node = get_node_by_name(children, GRIDS);
+         xmlNodePtr grid_node = get_child_element_by_id_attribute(grids_node,
+               grid_id);
+         if (grid_node != NULL) {
+            return (char*) grid_node->children->content;
+         }
+      }
+      children = children->next;
+   }
+   char message[100];
+   snprintf(message, sizeof(message), "No grid with ID %d found.", grid_id);
+   abort_message(message, __FILE__, __LINE__);
+}
+
+
 
 //* interface functions for <transients> **************************************/
 
