@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Graphics;
+import java.awt.GridLayout;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,8 +16,10 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 import javax.swing.border.Border;
 
 import xml.Component;
@@ -30,11 +33,17 @@ public class ComponentPanel extends JPanel {
 	private JPanel headerPanel;
 	private JPanel bodyPanel;
 	private JButton titleButton;
+	private Align align;
 	
-	public ComponentPanel(String defaultTitle) {
+	public enum Align {
+		LEFT, RIGHT
+	}
+	
+	public ComponentPanel(String defaultTitle, Align align) {
 		setLayout(new BorderLayout());
 		initHeader(defaultTitle);
 		initBody();
+		this.align = align;
 	}
 	
 	public void openXML(File xmlFile) {
@@ -70,19 +79,37 @@ public class ComponentPanel extends JPanel {
 			Map<Integer, String> transients = modelComponent.getTransients();
 			List<Integer> transientIds = new ArrayList<Integer>(transients.keySet());
 			Collections.sort(transientIds);
-			int i = 0;
 			for (Integer id : transientIds) {
-				JPanel transientPanel = new JPanel();
+				JPanel transientPanel = new JPanel();		
+				transientPanel.setLayout(new BoxLayout(transientPanel, BoxLayout.LINE_AXIS));
 				transientPanel.setBackground(Color.green);
-				transientPanel.setMaximumSize(new Dimension(250, 25));
-				JLabel text = new JLabel(transients.get(id));
-				transientPanel.add(text);
+				transientPanel.setMaximumSize(new Dimension(250, 25));				
+
+				JLabel text = new JLabel(transients.get(id),
+						SwingConstants.LEFT);
+				text.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));				
+				switch (align) {
+				case LEFT:
+					transientPanel.add(text);
+					transientPanel.add(Box.createHorizontalGlue());
+					JCheckBox checkBox = new JCheckBox();
+					checkBox.setBackground(Color.green);
+					transientPanel.add(checkBox);
+					break;
+				case RIGHT:
+					checkBox = new JCheckBox();
+					checkBox.setBackground(Color.green);
+					transientPanel.add(checkBox);
+					transientPanel.add(Box.createRigidArea(new Dimension(5, 0)));
+					transientPanel.add(text);
+					break;
+				default:
+					transientPanel.add(text);
+					break;
+				}
+				
 				bodyPanel.add(transientPanel);
 				bodyPanel.add(Box.createRigidArea(new Dimension(0, 10)));
-////				graphics.drawString("Tansient " + id
-////						+ ": Standard Name: " + transients.get(id), 25,
-////						125 + i * 25);
-				++i;
 			}
 //
 //			// <grids>
@@ -94,6 +121,8 @@ public class ComponentPanel extends JPanel {
 //						+ grids.get(id), 25, 125 + i * 25);
 //				++i;
 //			}
+			
+			validate();	// makes components appear e.g. after resize
 			
 		}
 	}
