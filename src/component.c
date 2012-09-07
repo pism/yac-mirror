@@ -4,6 +4,7 @@
 #include "component.h"
 #include "create_task_list.h"
 #include "yacpar.h"
+#include "xml/config_xml.h"
 
 void init_component (struct component * component, char const * name) {
 
