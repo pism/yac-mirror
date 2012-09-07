@@ -182,25 +182,21 @@ void yac_cconnect_subdomains ( int const comp_id,
 
   domain_name = curr_subdomain->data.pre.name;
 
-  if (curr_subdomain->is_final)
-    abort_message ( "ERROR: Subdomain used for more than one domain.", __FILE__, __LINE__ );
-
-  subdomains[0] = (struct subdomain*)&(curr_subdomain->data);
-
   struct component * component = unique_id_to_pointer(comp_id);
 
-  for (i = 1; i < nbr_subdomain_ids; i++ ) {
+  for (i = 0; i < nbr_subdomain_ids; i++ ) {
 
     curr_subdomain = unique_id_to_pointer(subdomain_ids[i]);
     subdomains[i] = (struct subdomain*)&(curr_subdomain->data);
 
     if (strcmp(domain_name, curr_subdomain->data.pre.name))
-      abort_message ( "ERROR: global grid IDs do not match.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: domain names do not match.", __FILE__, __LINE__ );
 
     if (curr_subdomain->is_final)
       abort_message ("Subdomain used for more than one domain.", __FILE__, __LINE__ );
 
-    free(curr_subdomain->data.pre.name);
+    if (i != 0)
+      free(curr_subdomain->data.pre.name);
     curr_subdomain->is_final = 1 == 1;
 
     init_subdomain_unstruct( (struct subdomain*)&(curr_subdomain->data.final),
