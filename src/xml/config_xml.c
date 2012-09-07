@@ -538,6 +538,7 @@ char* get_gridname_by_id(const int grid_id) {
    char message[100];
    snprintf(message, sizeof(message), "No grid with ID %d found.", grid_id);
    abort_message(message, __FILE__, __LINE__);
+   return NULL;
 }
 
 
