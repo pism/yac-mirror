@@ -82,7 +82,7 @@ int main () {
   /* Grid definition for the first component (ICON-ocean) */
 
   yac_cdef_subdomain ( comp_ids[0], "name1", &subdomain_ids[0] );
-  yac_cconnect_subdomains ( 1, subdomain_ids, &domain_ids[0] );
+  yac_cconnect_subdomains ( comp_ids[0], 1, subdomain_ids, &domain_ids[0] );
 
   /* Field definition for the first component (ICON-ocean) */
 
@@ -107,7 +107,7 @@ int main () {
   /* Field definition for the second component (ICON-atmosphere) */
 
   yac_cdef_subdomain ( comp_ids[1], "name1", &subdomain_ids[0] );
-  yac_cconnect_subdomains ( 1, subdomain_ids, &domain_ids[1] );
+  yac_cconnect_subdomains ( comp_ids[1], 1, subdomain_ids, &domain_ids[1] );
 
   /* Grid definition for the second component (ICON-atmosphere) */
 
