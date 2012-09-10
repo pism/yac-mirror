@@ -73,6 +73,8 @@ libyac_a_SOURCES = 							\
 	interpolation_plan.h						\
 	mask.c								\
 	mask.h								\
+	patch_recovery.c                                                \
+	patch_recovery.h                                                \
 	points.c							\
 	points.h							\
 	quicksort.c							\

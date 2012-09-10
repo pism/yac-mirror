@@ -28,6 +28,7 @@ test_PROGRAMS_ =							\
 	test_interpolation_plan.x					\
 	test_mask.x							\
 	test_check_overlap.x						\
+	test_patch_recovery.x						\
 	test_partial_weights.x						\
 	test_point_in_cell.x						\
 	test_point_search.x						\
@@ -54,6 +55,8 @@ noinst_PROGRAMS = $(test_PROGRAMS_)					\
 	test_field_interpolation_parallel3.x
 
 test_area_x_SOURCES = test_area.c
+
+test_patch_recovery_x_SOURCES = test_patch_recovery.c
 
 test_clipping_x_SOURCES = test_clipping.c
 
