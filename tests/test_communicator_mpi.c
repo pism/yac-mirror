@@ -392,9 +392,12 @@ int main (void) {
 
             position = 0;
 
-            comm_unpack(recv_buffer, 2, &position, recv_data_dble, 2, COMM_DBLE, *comm);
-            comm_unpack(recv_buffer, 2, &position, recv_data_int, 2, COMM_INT, *comm);
-            comm_unpack(recv_buffer, 2, &position, recv_data_uint, 2, COMM_UINT, *comm);
+            comm_unpack(recv_buffer, buffer_size, &position, recv_data_dble, 2,
+                        COMM_DBLE, *comm);
+            comm_unpack(recv_buffer, buffer_size, &position, recv_data_int, 2,
+                        COMM_INT, *comm);
+            comm_unpack(recv_buffer, buffer_size, &position, recv_data_uint, 2,
+                        COMM_UINT, *comm);
 
             for (int j = 0; j < 2; ++j) {
 

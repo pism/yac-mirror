@@ -402,12 +402,12 @@ int main (void) {
 
             int position = 0;
 
-            comm_unpack(recv_buffer[i], 2, &position, recv_data_dble,
-                        2*sizeof(double), COMM_DBLE, comm[i]);
-            comm_unpack(recv_buffer[i], 2, &position, recv_data_int,
-                        2*sizeof(int), COMM_INT, comm[i]);
-            comm_unpack(recv_buffer[i], 2, &position, recv_data_uint,
-                        2*sizeof(unsigned), COMM_UINT, comm[i]);
+            comm_unpack(recv_buffer[i], count, &position, recv_data_dble, 2, COMM_DBLE,
+                        comm[i]);
+            comm_unpack(recv_buffer[i], count, &position, recv_data_int, 2, COMM_INT,
+                        comm[i]);
+            comm_unpack(recv_buffer[i], count, &position, recv_data_uint, 2, COMM_UINT,
+                        comm[i]);
 
             for (int j = 0; j < 2; ++j) {
 

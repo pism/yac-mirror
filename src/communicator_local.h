@@ -39,8 +39,8 @@ int comm_pack_size_local(int count, enum comm_data_type type, struct communicato
 void comm_pack_local(void * in_buffer, int in_count, enum comm_data_type type,
                      void * out_buffer, int out_buffer_size, int * position,
                      struct communicator comm);
-void comm_unpack_local(void * in_buffer, int in_count, int * position,
-                       void * out_buffer, int out_buffer_size, enum comm_data_type type,
+void comm_unpack_local(void * in_buffer, int in_size, int * position,
+                       void * out_buffer, int out_count, enum comm_data_type type,
                        struct communicator comm);
 void comm_finalize_local();
 #endif // COMMUNICATOR_LOCAL_H

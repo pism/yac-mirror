@@ -640,15 +640,15 @@ void comm_pack_mpi(void * in_buffer, int in_count, enum comm_data_type type,
                             out_buffer_size, position, mpi_comm->comm), mpi_comm->comm);
 }
 
-void comm_unpack_mpi(void * in_buffer, int in_count, int * position,
-                       void * out_buffer, int out_buffer_size, enum comm_data_type type,
+void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
+                       void * out_buffer, int out_count, enum comm_data_type type,
                        struct communicator comm) {
 
    struct mpi_communicator * mpi_comm;
 
    mpi_comm = comm.derived_type_data;
 
-   mpi_err_handler(MPI_Unpack(in_buffer, in_count, position, out_buffer, out_buffer_size,
+   mpi_err_handler(MPI_Unpack(in_buffer, in_size, position, out_buffer, out_count,
                               get_mpi_datatype(type), mpi_comm->comm), mpi_comm->comm);
 }
 

@@ -561,20 +561,20 @@ void comm_pack_local(void * in_buffer, int in_count, enum comm_data_type type,
    *position += buffer_size;
 }
 
-void comm_unpack_local(void * in_buffer, int in_count, int * position,
-                       void * out_buffer, int out_buffer_size, enum comm_data_type type,
+void comm_unpack_local(void * in_buffer, int in_size, int * position,
+                       void * out_buffer, int out_count, enum comm_data_type type,
                        struct communicator comm) {
 
    int buffer_size;
 
-   buffer_size = comm_pack_size_local(in_count, type, comm);
+   buffer_size = comm_pack_size_local(out_count, type, comm);
 
    if (*position < 0)
       abort_message("ERROR: invalid position value in comm_unpack_local (*position < 0).",
                     __FILE__, __LINE__);
 
-   if (out_buffer_size < buffer_size)
-      abort_message("ERROR: out_buffer too small in comm_unpack_local.",
+   if (in_size < buffer_size)
+      abort_message("ERROR: in_buffer too small in comm_unpack_local.",
                     __FILE__, __LINE__);
 
    memcpy((char*)out_buffer, (char*)in_buffer + *position, buffer_size);
