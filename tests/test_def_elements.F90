@@ -11,6 +11,7 @@ program test_def_elements
   integer, parameter :: nbr_vertices = 5
   integer, parameter :: nbr_cells    = 20
 
+  integer :: domain_id
   integer :: subdomain_id
   integer :: comp_id
 
@@ -88,9 +89,13 @@ program test_def_elements
 
   ! perform another reasonable test for def_elements
 
-  ! result = subdomain_id /= -99
+  domain_id = 0
 
-  ! call test ( result )
+  call yac_fconnect_subdomains ( comp_id, 1, subdomain_id, domain_id )  
+ 
+  result = ( domain_id /= -99 )
+
+  call test ( result )
 
   call stop_test
 

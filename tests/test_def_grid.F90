@@ -59,15 +59,6 @@ program test_def_subdomain
   print *, ' def_subdomain returned subdomain_id ', subdomain_id(2)
 #endif
 
-  domain_id = 0
-
-  ! does not work yet
-  !
-  call yac_fconnect_subdomains ( comp_id, 2, subdomain_id, domain_id )  
- 
-  result = ( domain_id /= -99 )
-
-  call test ( result )
 
 #ifdef USE_MPI
   call yac_ffinalize ( )
