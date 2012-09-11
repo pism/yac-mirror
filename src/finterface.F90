@@ -92,8 +92,8 @@ subroutine yac_fdef_subdomain ( comp_id, grid_name, subdomain_id )
   character(len=YAC_MAX_CHARLEN), intent(in) :: grid_name
   integer, intent(out)                       :: subdomain_id
 
-  call yac_cdef_subdomain ( comp_id,    &
-                            grid_name,  &
+  call yac_cdef_subdomain ( comp_id,         &
+                            trim(grid_name), &
                             subdomain_id )
 
 end subroutine yac_fdef_subdomain
