@@ -7,8 +7,11 @@
 
 static double const Pi = 3.14159265358979323846264338327950288;
 
+static unsigned const nbr_gauss_points[7] = {1,3,4,6,7,12,13};
 
-double linear_gauss_legendre ( unsigned order, double * x, double * w ) {
+/* Abcissa and weights for 2D elements */
+
+void linear_gauss_legendre ( unsigned order, double * x, double * w ) {
 
   double const epsilon = 1.0e-14; // relative precision 
 
@@ -61,12 +64,7 @@ double linear_gauss_legendre ( unsigned order, double * x, double * w ) {
 
 }
 
-/* 2D Elements */
-
-void triangle_2d_weights ( unsigned order, double * locs, double * wgts ) {
- 
-  /* Numbers taken from Earth System Modeling Framework
-     ESMCI_Quadrature.C,v 1.5.4.1 2012/01/06 */
+void triangle_2d_gauss_legendre ( unsigned order, double * locs, double * wgts ) {
 
   if ( order == 1 ) {
     wgts[0]  =  0.50000000000000000;
@@ -227,28 +225,53 @@ void triangle_2d_weights ( unsigned order, double * locs, double * wgts ) {
 
 }
 
-/* ------------- */
+/* 2D quadrilateral */
 
 void quad_2d_weights ( unsigned order, double * locations, double * weights ) {
 
   unsigned i, j;
-  unsigned dim = 2;
   double *x, *w;
  
+  unsigned const dim = 2;
+
   x = malloc ( order * sizeof(*x) ) ;
   w = malloc ( order * sizeof(*w) ) ;
-
-  locations = malloc ( dim * dim * order * sizeof(*locations) ); 
-  weights   = malloc (       dim * order * sizeof(*weights) ); 
 
   linear_gauss_legendre ( order, x, w );
 
   for ( i = 0; i < order; ++i ) {
     for ( j = 0; j < order; ++j ) {
-      locations[(i*order+j)*dim] = x[i];
+      locations[(i*order+j)*dim]   = x[i];
       locations[(i*order+j)*dim+1] = x[j];
       weights[i*order+j] = w[i]*w[j];
     }
+  }
+
+  free(x);
+  free(w);
+
+}
+
+/* 2D triangle */
+
+void tri_2d_weights ( unsigned order, double * locations, double * weights ) {
+
+  unsigned i, j;
+  unsigned const nodes = 3;
+  double *x, *w;
+
+  unsigned nbr_points = nbr_gauss_points[order-1];
+
+  x = malloc ( 2 * nbr_points * sizeof(*x) ) ;
+  w = malloc (     nbr_points * sizeof(*w) ) ;
+
+  triangle_2d_gauss_legendre ( order, x, w );
+
+  for ( i = 0; i < nbr_points; ++i ) {
+    locations[i*nodes]   = x[i*2];                    // alpha
+    locations[i*nodes+1] = x[i*2+1];                  // beta
+    locations[i*nodes+2] = 1.0 - x[i*2] - x[i*2+1];   // gamma 
+    weights[i] = 2.0 * w[i];
   }
 
   free(x);
