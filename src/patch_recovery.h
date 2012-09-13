@@ -63,7 +63,7 @@ void linear_gauss_legendre ( unsigned n, double * abscissa, double * weight );
   *
  **/
 
-void triangle_2d_gauss_legendre ( unsigned order, double * locs, double * wgts ) ;
+void triangle_2d_gauss_legendre ( unsigned n, double * abscissa, double * weight ) ;
 
 /**  abscissas and weights for Gaussian Quadrature for 2D triangles
   *
@@ -73,7 +73,7 @@ void triangle_2d_gauss_legendre ( unsigned order, double * locs, double * wgts )
   *
  **/
 
-void tri_2d_weights ( unsigned order, double * locations, double * weights );
+void tri_2d_weights ( unsigned order, double * abscissa, double * weight );
 
 /**  abscissas and weights for Gaussian Quadrature for 2D quadrilaterals
   *
@@ -83,6 +83,6 @@ void tri_2d_weights ( unsigned order, double * locations, double * weights );
   *
  **/
 
-void quad_2d_weights ( unsigned order, double * locations, double * weights );
+void quad_2d_weights ( unsigned order, double * abscissa, double * weight );
 
 #endif // PATCH_RECOVERY_H
