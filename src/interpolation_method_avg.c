@@ -541,6 +541,15 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
       }
    }
 
+   unsigned num_points_per_subdomain;
+
+   num_points_per_subdomain = get_num_points_per_subdomain(*(((struct interpolation_method_avg*)(data->method_stack[0]))->field));
+
+   unsigned * num_remote_points_;
+
+   num_remote_points_ = calloc(num_points_per_subdomain, sizeof(*num_remote_points_));
+   num_remote_points_[points_idx] = num_remote_points;
+
    // generate a plan to execute the interpolation
    struct interpolation_plan_element * plan;
 
@@ -548,8 +557,9 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
    init_interpolation_plan_element_wpointsum(plan, *(data->num_interpolated_points),
                                      src_indices, num_src_per_tgt, weights,
-                                     &num_remote_points, 1);
+                                     &num_remote_points, num_points_per_subdomain);
 
+   free(num_remote_points_);
    free(num_src_per_tgt);
    free(src_indices);
    free(weights);
