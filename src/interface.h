@@ -68,7 +68,7 @@
 
 /** Providing the local MPI communicator
 
-     \param comp_id            - component Id
+     \param comp_id            - local component ID (from yac_def_comp), handle to the component struct 
      \param local_communicator - returned local communicator
 
 */
@@ -92,7 +92,7 @@
 
 /** Elementary definition of the grid.
 
-     \param comp_id        - component Id
+     \param comp_id        - local component ID (from yac_def_comp), handle to the component struct 
      \param subdomain_name - name of the complete grid
      \param subdomain_id   - returned handle to the subdomain struct
 */
@@ -111,6 +111,7 @@
 
 /** Connect grid elements
 
+     \param comp_id           - local component ID (from yac_def_comp), handle to the component struct 
      \param nbr_subdomain_ids - number of subdomains that have to be glued together
      \param subdomain_ids     - array of grid id from def_subdomain that have to be glued together
      \param domain_id         -
@@ -151,7 +152,7 @@ FCALLSCSUB4 ( yac_cconnect_subdomains, YAC_CCONNECT_SUBDOMAINS, yac_cconnect_sub
 /* -------------------------------------------------------------------------------- */
 /** Definition of a set of points for 2D unstructured grids.
 
-     \param subdomain_id    - handle to the grid struct (returned from yac_cdef_subdomain)
+     \param subdomain_id - handle to the grid struct (returned from yac_cdef_subdomain)
      \param nbr_points   - number of points
      \param location     - location of points [edge|vertex|center]
      \param x_points     - array of point longitudes
