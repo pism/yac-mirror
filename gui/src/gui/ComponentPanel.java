@@ -30,7 +30,7 @@ import xml.XmlDomHandler;
 public class ComponentPanel extends JPanel {
 
 	private static final long serialVersionUID = 6236075465182952575L;
-	private static final Color TRANSIENT_BACKGROUND = Color.green;
+	private static final Color TRANSIENT_BACKGROUND = Color.white;
 	private static final Dimension TRANSIENT_MAX_SIZE = new Dimension(250, 25);
 	private static final int TRANSIENT_GAP = 5;
 	private static final int BODY_GAP = 10;
@@ -142,7 +142,7 @@ public class ComponentPanel extends JPanel {
 			}
 			
 			if (checkBoxPosition == null) {
-				checkBoxPosition = getPointOnGlassPane();
+				setCheckBoxPosition();
 			}
 			
 			uncheckOthers();
@@ -163,6 +163,17 @@ public class ComponentPanel extends JPanel {
 				// set last selected to 0
 				parent.resetSelectedTransients();				
 			}			
+		}
+		
+		private void setCheckBoxPosition() {
+			int x = checkBox.getX();
+			int y = checkBox.getY();
+			y += checkBox.getHeight() / 2;
+			if (align == Align.LEFT) {
+				x += checkBox.getWidth();	
+			}
+			checkBoxPosition = SwingUtilities.convertPoint(this, x, y,
+					parent.getGlassPane());
 		}
 		
 		private Point getPointOnGlassPane() {
