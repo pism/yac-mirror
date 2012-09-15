@@ -3,12 +3,14 @@ package gui;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Graphics;
-import java.awt.GridLayout;
+import java.awt.Point;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -20,7 +22,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
-import javax.swing.border.Border;
+import javax.swing.SwingUtilities;
 
 import xml.Component;
 import xml.XmlDomHandler;
@@ -28,22 +30,180 @@ import xml.XmlDomHandler;
 public class ComponentPanel extends JPanel {
 
 	private static final long serialVersionUID = 6236075465182952575L;
+	private static final Color TRANSIENT_BACKGROUND = Color.green;
+	private static final Dimension TRANSIENT_MAX_SIZE = new Dimension(250, 25);
+	private static final int TRANSIENT_GAP = 5;
+	private static final int BODY_GAP = 10;
 	
+	private CouplingGui parent;
 	private Component modelComponent;
 	private JPanel headerPanel;
 	private JPanel bodyPanel;
 	private JButton titleButton;
-	private Align align;
+	private HashMap<String, TransientPanel> transientPanels;
+	private ArrayList<String> transientStandardNames;
+	private final Align align;
+	
 	
 	public enum Align {
-		LEFT, RIGHT
+		LEFT, RIGHT;
+		
+		public Align getOther() {
+			switch (this) {
+			case LEFT:
+				return RIGHT;
+			case RIGHT:
+				return LEFT;
+			default:
+				return null;
+			}
+		}
 	}
 	
-	public ComponentPanel(String defaultTitle, Align align) {
+	public enum Direction {
+		SOURCE, TARGET
+	}
+	
+	public class TransientPanel extends JPanel implements ActionListener {
+		
+		private static final long serialVersionUID = 839446233619483048L;
+		private String transientStandardName;
+		private int index;
+		private JCheckBox checkBox;
+		private Point checkBoxPosition;
+		private Direction direction;
+		private TransientPanel connection;
+		
+		public TransientPanel(String transientStandardName, int index) {
+			this.transientStandardName = transientStandardName;
+			this.index = index;
+			checkBox = new JCheckBox();			
+			setLayout(new BoxLayout(this, BoxLayout.LINE_AXIS));
+			setBackground(TRANSIENT_BACKGROUND);
+			setMaximumSize(TRANSIENT_MAX_SIZE);
+			JLabel label = new JLabel(transientStandardName,
+					SwingConstants.LEFT);
+			label.setBorder(BorderFactory.createEmptyBorder(TRANSIENT_GAP, 
+					TRANSIENT_GAP, TRANSIENT_GAP, TRANSIENT_GAP));
+			
+			switch (align) {
+			case LEFT:
+				add(label);
+				add(Box.createHorizontalGlue());
+				checkBox.setBackground(TRANSIENT_BACKGROUND);
+				add(checkBox);
+				break;
+			case RIGHT:
+				checkBox.setBackground(TRANSIENT_BACKGROUND);
+				add(checkBox);
+				add(Box.createRigidArea(new Dimension(TRANSIENT_GAP, 0)));
+				add(label);
+				break;
+			default:
+				add(label);
+				break;
+			}
+			
+			checkBox.addActionListener(this);
+		}
+		
+		public Point getCheckBoxPosition() {
+			return checkBoxPosition;
+		}
+		
+		public void uncheck() {
+			if (checkBox.isSelected()) {
+				checkBox.setSelected(false);
+			}
+		}
+		
+		public boolean isConnected() {
+			return (connection != null);
+		}
+		
+		public void setConnected(TransientPanel other) {
+			connection = other;
+		}
+		
+		public void setDisconnected() {
+			connection = null;
+			checkBox.setSelected(false);
+		}
+		
+		@Override
+		public void actionPerformed(ActionEvent arg0) {
+			
+			if (!checkBox.isSelected()) {
+				parent.resetSelectedTransients();
+				if (isConnected()) {
+					disconnect();
+				}
+				return;
+			}
+			
+			if (checkBoxPosition == null) {
+				checkBoxPosition = getPointOnGlassPane();
+			}
+			
+			uncheckOthers();
+			parent.setLastSelectedTransient(index, align);
+			if (parent.hasSelectedTransient(align.getOther())) {
+				
+				// register connection
+				connect();
+				
+				// draw line
+				if (checkBoxPosition == null) {
+					checkBoxPosition = getPointOnGlassPane();
+				}
+				Point otherPosition = connection.getCheckBoxPosition();
+				parent.drawLine(otherPosition.x, otherPosition.y, 
+						checkBoxPosition.x, checkBoxPosition.y);
+				
+				// set last selected to 0
+				parent.resetSelectedTransients();				
+			}			
+		}
+		
+		private Point getPointOnGlassPane() {
+			int x = checkBox.getX();
+			int y = checkBox.getY();
+			return SwingUtilities.convertPoint(this, x, y,
+					parent.getGlassPane());
+		}
+		
+		private void uncheckOthers() {
+			for (String name : transientStandardNames) {
+				if (name.equals(transientStandardName)) continue;
+				TransientPanel panel = transientPanels.get(name);
+				if (!panel.isConnected()) {
+					panel.uncheck();
+				}
+			}
+		}
+		
+		private void connect() {
+			connection = parent.getLastSelectedConnection(align.getOther());
+			connection.setConnected(this);
+		}
+		
+		private void disconnect() {
+			uncheckOthers();
+			connection.uncheckOthers();
+			connection.setDisconnected();
+			connection = null;
+			parent.removeLines(checkBoxPosition.x, checkBoxPosition.y);			
+		}
+	}
+	
+	public ComponentPanel(CouplingGui parent, String defaultTitle, Align align) {
 		setLayout(new BorderLayout());
 		initHeader(defaultTitle);
 		initBody();
+		this.parent = parent;
 		this.align = align;
+		transientPanels = new HashMap<String, TransientPanel>();
+		transientStandardNames = new ArrayList<String>();
 	}
 	
 	public void openXML(File xmlFile) {
@@ -51,6 +211,11 @@ public class ComponentPanel extends JPanel {
 		XmlDomHandler handler = new XmlDomHandler(xml);
 		modelComponent = handler.buildComponent();
 		repaint();
+	}
+	
+	public TransientPanel getTransientPanel(int index) {
+		String transientStandardName = transientStandardNames.get(index);
+		return transientPanels.get(transientStandardName);
 	}
 
 	@Override
@@ -66,50 +231,37 @@ public class ComponentPanel extends JPanel {
 			titleButton.setText(modelComponent.getName());
 			
 			// <id>
-			graphics.drawString("ID: " + modelComponent.getId(), 25, 50);
+//			graphics.drawString("ID: " + modelComponent.getId(), 25, 50);
 
 			// <model>
-			graphics.drawString("Model: " + modelComponent.getModel(), 25, 75);
+//			graphics.drawString("Model: " + modelComponent.getModel(), 25, 75);
 
 			// <simulated>
-			graphics.drawString("Simulated: " + modelComponent.getSimulated(), 25, 100);
+//			graphics.drawString("Simulated: " + modelComponent.getSimulated(), 25, 100);
 
 			// <transients>
-			bodyPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+			bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)));
 			Map<Integer, String> transients = modelComponent.getTransients();
 			List<Integer> transientIds = new ArrayList<Integer>(transients.keySet());
 			Collections.sort(transientIds);
+			int i = 0;
 			for (Integer id : transientIds) {
-				JPanel transientPanel = new JPanel();		
-				transientPanel.setLayout(new BoxLayout(transientPanel, BoxLayout.LINE_AXIS));
-				transientPanel.setBackground(Color.green);
-				transientPanel.setMaximumSize(new Dimension(250, 25));				
-
-				JLabel text = new JLabel(transients.get(id),
-						SwingConstants.LEFT);
-				text.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));				
-				switch (align) {
-				case LEFT:
-					transientPanel.add(text);
-					transientPanel.add(Box.createHorizontalGlue());
-					JCheckBox checkBox = new JCheckBox();
-					checkBox.setBackground(Color.green);
-					transientPanel.add(checkBox);
-					break;
-				case RIGHT:
-					checkBox = new JCheckBox();
-					checkBox.setBackground(Color.green);
-					transientPanel.add(checkBox);
-					transientPanel.add(Box.createRigidArea(new Dimension(5, 0)));
-					transientPanel.add(text);
-					break;
-				default:
-					transientPanel.add(text);
-					break;
-				}
+				TransientPanel transientPanel;
+				String transientStandardName = transients.get(id);
 				
+				// objects already present? -> just repaint? 
+				if (transientPanels.containsKey(transientStandardName)) {
+					// reuse old ones
+					transientPanel = transientPanels.get(transientStandardName);
+				} else {	
+					// create new objects
+					transientPanel = new TransientPanel(transientStandardName, i);	
+					transientPanels.put(transientStandardName, transientPanel);
+					transientStandardNames.add(transientStandardName);
+				}
 				bodyPanel.add(transientPanel);
-				bodyPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+				bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)));
+				++i;
 			}
 //
 //			// <grids>

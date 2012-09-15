@@ -1,15 +1,15 @@
 package gui;
 
-import java.awt.Color;
+import gui.ComponentPanel.Align;
+import gui.ComponentPanel.TransientPanel;
+
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 
 import javax.swing.BorderFactory;
-import javax.swing.JComponent;
 import javax.swing.JFrame;
-import javax.swing.JLayeredPane;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -24,54 +24,111 @@ public class CouplingGui extends JFrame {
 	private static final String DEFAULT_TITLE_COMPONENT1 = "Component 1";
 	private static final String DEFAULT_TITLE_COMPONENT2 = "Component 2";
 	private static final int MARGIN = 10;
+	private static final int NONE = -1;
 	
-	private ConnectionsPanel connectionsPanel;
-	private JPanel componentsPanel;
-
+	private ConnectionsGlassPane glassPane;
+	private ComponentPanel componentLeft;
+	private ComponentPanel componentRight;
+	private int lastSelectedTransientLeft;
+	private int lastSelectedTransientRight;
+	
 	public CouplingGui() {
 		initMenuBar();
-		
-//		getContentPane().setLayout(new GridLayout(1, 2, MARGIN, MARGIN));
-//		((JComponent) getContentPane()).setBorder(BorderFactory
-//				.createEmptyBorder(MARGIN, MARGIN, MARGIN, MARGIN));
-		
-		JLayeredPane layeredPane = new JLayeredPane();
-		
-		componentsPanel = new JPanel(new GridLayout(1, 2, MARGIN, MARGIN));
-		componentsPanel.setBorder(BorderFactory.createEmptyBorder(MARGIN,
+		lastSelectedTransientLeft = NONE;
+		lastSelectedTransientRight = NONE;
+	}
+	
+	public void createAndShowGUI() {
+		JPanel contentPanel = new JPanel();
+		glassPane = new ConnectionsGlassPane();
+				
+		contentPanel.setLayout(new GridLayout(1, 2, MARGIN, MARGIN));
+		contentPanel.setBorder(BorderFactory.createEmptyBorder(MARGIN,
 				MARGIN, MARGIN, MARGIN));
+		componentLeft = new ComponentPanel(this, DEFAULT_TITLE_COMPONENT1,
+				ComponentPanel.Align.LEFT);
+		componentRight = new ComponentPanel(this, DEFAULT_TITLE_COMPONENT2,
+				ComponentPanel.Align.RIGHT);
+		contentPanel.add(componentLeft);
+		contentPanel.add(componentRight);
 		
-		ComponentPanel component1 = new ComponentPanel(
-				DEFAULT_TITLE_COMPONENT1, ComponentPanel.Align.LEFT);
-		ComponentPanel component2 = new ComponentPanel(
-				DEFAULT_TITLE_COMPONENT2, ComponentPanel.Align.RIGHT);
-//		getContentPane().add(component1);
-//		getContentPane().add(component2);
+		setGlassPane(glassPane);
+		glassPane.setVisible(true);
 		
-		componentsPanel.add(component1);
-		componentsPanel.add(component2);
-		
-		// TODO transparency
-		
-//		component1.setOpaque(false);
-//		component2.setOpaque(false);
-//		componentsPanel.setOpaque(false);
-		
-		connectionsPanel = new ConnectionsPanel();
-		connectionsPanel.setOpaque(false);
-		connectionsPanel.setBackground(new Color(1f, 0f, 0f, 0.2f));
-		connectionsPanel.addLine(5, 5, 50, 50);
-		
-//		layeredPane.add(connectionsPanel, new Integer(0));
-//		layeredPane.add(componentsPanel, 1);
-//		getContentPane().add(layeredPane);
-		
-		getContentPane().add(componentsPanel, 0);
-//		getContentPane().add(connectionsPanel, 1);
-
+		setContentPane(contentPanel);
 		setTitle(TITLE);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setSize(600, 400);
+		setLocationRelativeTo(null);
+		setVisible(true);
+	}
+	
+	public void drawLine(int x1, int y1, int x2, int y2) {
+		glassPane.addLine(x1, y1, x2, y2);
+	}
+	
+	public void removeLines(int x, int y) {
+		glassPane.removeLinesAt(x, y);
+	}
+	
+	public void setLastSelectedTransient(int index, Align align) {
+		switch (align) {
+		case LEFT:
+			lastSelectedTransientLeft = index;
+			break;
+		case RIGHT:
+			lastSelectedTransientRight = index;
+			break;
+		default:
+			break;
+		}
+	}
+	
+	public void resetSelectedTransients() {
+		lastSelectedTransientLeft = NONE;
+		lastSelectedTransientRight = NONE;
+	}
+	
+	public boolean hasSelectedTransient(Align align) {
+		switch (align) {
+		case LEFT:
+			if (lastSelectedTransientLeft == NONE) {
+				return false;
+			} else {
+				return true;
+			}
+		case RIGHT:
+			if (lastSelectedTransientRight == NONE) {
+				return false;
+			} else {
+				return true;
+			}
+		default:
+			return false;
+		}
+	}
+	
+	public int getSelectedTransient(Align align) {
+		switch (align) {
+		case LEFT:
+			return lastSelectedTransientLeft;
+		case RIGHT:
+			return lastSelectedTransientRight;
+		default:
+			return NONE;
+		}
+	}
+	
+	public TransientPanel getLastSelectedConnection(Align align) {
+		if (!hasSelectedTransient(align)) return null;
+		switch (align) {
+		case LEFT:			
+			return componentLeft.getTransientPanel(lastSelectedTransientLeft);
+		case RIGHT:
+			return componentRight.getTransientPanel(lastSelectedTransientRight);
+		default:
+			return null;
+		}
 	}
 
 	public static void main(String[] args) {
@@ -79,7 +136,7 @@ public class CouplingGui extends JFrame {
 			@Override
 			public void run() {
 				CouplingGui gui = new CouplingGui();
-				gui.setVisible(true);
+				gui.createAndShowGUI();
 			}
 		});
 	}
@@ -92,13 +149,11 @@ public class CouplingGui extends JFrame {
 		JMenu fileMenu = new JMenu("File");
 		fileMenu.setMnemonic(KeyEvent.VK_F);
 
-		// TODO 1 for each component; open component xml file
 		JMenuItem fileOpen = new JMenuItem("Open");
 		fileOpen.setMnemonic(KeyEvent.VK_O);
 		fileOpen.setToolTipText("Open XML");
 		fileOpen.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O,
 				ActionEvent.CTRL_MASK));
-//		fileOpen.addActionListener(new OpenFileChooser(CouplingGui.this));
 
 		JMenuItem fileSave = new JMenuItem("Save");
 		fileSave.setMnemonic(KeyEvent.VK_S);

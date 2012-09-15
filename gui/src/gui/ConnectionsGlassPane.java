@@ -2,28 +2,37 @@ package gui;
 
 import java.awt.Graphics;
 import java.util.ArrayList;
+import java.util.Iterator;
 
-import javax.swing.JPanel;
+import javax.swing.JComponent;
 
-public class ConnectionsPanel extends JPanel {
+public class ConnectionsGlassPane extends JComponent {
 
-	private static final long serialVersionUID = 1147795614093016195L;
+	private static final long serialVersionUID = -44283032161666229L;
 	
 	private final ArrayList<Line> lines = new ArrayList<Line>();
 	
 	public void addLine(int x1, int y1, int x2, int y2) {
         this.lines.add(new Line(x1, y1, x2, y2));
-//        repaint();
-//        validate();
+        this.repaint();
     }
+	
+	public void removeLinesAt(int x, int y) {
+		Iterator<Line> iterator = lines.iterator();
+		while (iterator.hasNext()) {
+			if (iterator.next().hasPoint(x, y)) {
+				iterator.remove();
+			}
+		}
+		this.repaint();
+	}
 
-	@Override
-    public void paintComponent(Graphics graphics) {
+	protected void paintComponent(Graphics graphics) {
 		super.paintComponent(graphics);
         for(final Line l : lines) {
             l.paint(graphics);
         }
-    }
+	}
 	
 	public static class Line {
 		
@@ -41,6 +50,13 @@ public class ConnectionsPanel extends JPanel {
 	    
 	    public void paint(Graphics g) {
 	        g.drawLine(x1, y1, x2, y2);
+	    }
+	    
+	    public boolean hasPoint(int x, int y) {
+	    	if ((x1 == x && y1 == y) || (x2 == x && y2 == y)) {
+	    		return true;
+	    	}
+	    	return false;
 	    }
 	}
 }
