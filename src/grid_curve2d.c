@@ -284,7 +284,7 @@ static void generate_cell_neigh_dep_curve2d(struct grid * grid) {
       if (curve2d_grid->cyclic[1]) total_num_neighs += 4 * 2;
       if (curve2d_grid->cyclic[0] && curve2d_grid->cyclic[1])
          total_num_neighs += 4 * 1;
-   } else if (!((curve2d_grid->num_cells[0] == 1) && (curve2d_grid->num_cells[0] == 1))) {
+   } else if (!((curve2d_grid->num_cells[0] == 1) && (curve2d_grid->num_cells[1] == 1))) {
       total_num_neighs += 2;
       if ((curve2d_grid->num_cells[0] == 1) && curve2d_grid->cyclic[1])
          total_num_neighs += 2;

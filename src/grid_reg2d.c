@@ -310,7 +310,7 @@ static void generate_cell_neigh_dep_reg2d(struct grid * grid) {
       if (reg2d_grid->cyclic[1]) total_num_neighs += 4 * 2;
       if (reg2d_grid->cyclic[0] && reg2d_grid->cyclic[1])
          total_num_neighs += 4 * 1;
-   } else if (!((reg2d_grid->num_cells[0] == 1) && (reg2d_grid->num_cells[0] == 1))) {
+   } else if (!((reg2d_grid->num_cells[0] == 1) && (reg2d_grid->num_cells[1] == 1))) {
       total_num_neighs += 2;
       if ((reg2d_grid->num_cells[0] == 1) && reg2d_grid->cyclic[1])
          total_num_neighs += 2;
