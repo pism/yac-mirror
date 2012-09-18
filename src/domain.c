@@ -464,6 +464,8 @@ void match_global_ids(struct domain * domain, unsigned subdomain_idx,
 
    *num_matching_ids = 0;
 
+   if (num_global_ids == 0) return;
+
    unsigned i, j;
 
    i = 0;
