@@ -17,7 +17,12 @@ static double const rad = 3.14159265358979323846 / 180.0;
 
 double get_vector_angle_rad(double a_vector[3], double b_vector[3]) {
 
-   return acos(a_vector[0]*b_vector[0]+a_vector[1]*b_vector[1]+a_vector[2]*b_vector[2]);
+   double temp = a_vector[0]*b_vector[0]+a_vector[1]*b_vector[1]+a_vector[2]*b_vector[2];
+
+   if (temp >= 1) return 0;
+   if (temp <= -1) return pi;
+
+   return acos(temp);
 }
 
 // this routine computes the distance between two points in rad
@@ -35,6 +40,9 @@ double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
    cos_lat_b = cos(b_lat);
 
    temp = sin(a_lat)*sin(b_lat)+cos(a_lat)*cos(b_lat)*cos(a_lon - b_lon);
+
+   if (temp >= 1) return 0;
+   if (temp <= -1) return pi;
 
    return acos(temp);
 
