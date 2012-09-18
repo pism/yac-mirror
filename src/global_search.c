@@ -394,15 +394,18 @@ void get_matching_local_data(struct global_search * search,
 
    *num_matching_cells = global_ids_offset;
 
-   // sort the found global ids
-   quicksort_index(global_ids, *num_matching_cells, NULL);
+   if (global_ids_offset > 1) {
 
-   // remove double entries
-   for (i = 0, j = 0; i < *num_matching_cells; ++i)
-      if ((global_ids[i] != global_ids[j]) && (i != j))
-         global_ids[++j] = global_ids[i];
+      // sort the found global ids
+      quicksort_index(global_ids, *num_matching_cells, NULL);
 
-   *num_matching_cells = j + 1;
+      // remove double entries
+      for (i = 0, j = 0; i < *num_matching_cells; ++i)
+         if ((global_ids[i] != global_ids[j]) && (i != j))
+            global_ids[++j] = global_ids[i];
+
+      *num_matching_cells = j + 1;
+   }
 
    pack_domain(search->local_domain, global_ids, *num_matching_cells, buffer_dble,
                buffer_dble_size, buffer_int, buffer_int_size);
@@ -517,9 +520,6 @@ void global_search_receive_extents_callback(struct communicator * comm,
             comm_bsend(send_buffer_int, send_buffer_int_size, COMM_INT,
                        msg.src_rank, search->tags.global_search_grid_data, comm);
 
-            free(send_buffer_dble);
-            free(send_buffer_int);
-
             // set up receive for results of the detailed search on the source
             comm_recv_callback(1, COMM_UINT, msg.src_rank,
                                search->tags.global_search_results_header, comm,
@@ -528,6 +528,9 @@ void global_search_receive_extents_callback(struct communicator * comm,
          }
          comm_bsend(cell_data_header, 3, COMM_UINT, msg.src_rank,
                     search->tags.global_search_grid_data_header, comm);
+
+         free(send_buffer_dble);
+         free(send_buffer_int);
       }
    } else if (search->local_domain_is_source) {
 
