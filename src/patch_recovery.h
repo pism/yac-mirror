@@ -73,7 +73,7 @@ void triangle_2d_gauss_legendre ( unsigned n, double * abscissa, double * weight
   *
  **/
 
-void tri_2d_weights ( unsigned order, double * abscissa, double * weight );
+void tri_2d_locs_n_weights ( unsigned order, double * abscissa, double * weight );
 
 /**  abscissas and weights for Gaussian Quadrature for 2D quadrilaterals
   *
@@ -83,6 +83,60 @@ void tri_2d_weights ( unsigned order, double * abscissa, double * weight );
   *
  **/
 
-void quad_2d_weights ( unsigned order, double * abscissa, double * weight );
+void quad_2d_locs_n_weights ( unsigned order, double * abscissa, double * weight );
+
+/**  returns the number Gaussian Quadrature points for a particular order
+  *
+  *  @param[in]  order     order of the polynomial
+  *
+ **/
+
+unsigned get_number_of_quadrature_points ( unsigned order );
+
+/**  Conversion of Gaussian Quadrature points
+  *
+  *  The  Gaussian Quadrature points r are provided for the reference triangle
+  *  and are transformed to points X in the model element (defined by triangle_nodes)
+  *  using an affine mapping.
+  *
+  *  X = A x r + c
+  *
+  *  see e.g.
+  *
+  *  Mark S. Gockenbach (2006): Understanding and Implementing the Finite Element Method, Chap. 4.6
+  *
+  *  or
+  *
+  *  http://people.sc.fsu.edu/~jburkardt/presentations/cg_lab_mapping_triangles.pdf
+  *
+  *  
+  *  @param[in]  nbr_points           number of points to be transformed
+  *  @param[in]  triangle_nodes       nodes of the target triangle
+  *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
+  *  @param[out] transformed_location transformed Gauss quadrature points
+  *
+ **/
+
+void reference_to_triangle ( unsigned nbr_points, double * triangle_nodes,
+                             double * reference_location,
+                             double * transformed_location );
+
+/**  The inverse operation to  transform_quadrature_points
+  *
+  *  it delivers the locations of any set of points inside the original triangle
+  *  (defined by triangle_nodes) in the reference triangle.
+  *
+  *  r = A(^-1) x ( X - c )
+  *
+  *  @param[in]  nbr_points          number of points to be transformed
+  *  @param[in]  triangle_nodes      nodes of the target triangle
+  *  @param[out] reference_location  Gauss quadrature points of the reference triangle
+  *  @param[in] transformed_location transformed Gauss quadrature points
+  *
+  **/
+
+void triangle_to_reference ( unsigned nbr_points, double * triangle_nodes,
+                             double * reference_location,
+                             double * transformed_location );
 
 #endif // PATCH_RECOVERY_H

@@ -1,6 +1,7 @@
 //#define VERBOSE
 #include <stdlib.h>
 #include <stdio.h>
+#include <math.h>
 
 #include "tests.h"
 #include "patch_recovery.h"
@@ -11,6 +12,8 @@ int main (void) {
 
   double *abscissa;
   double *weight;
+
+  double const epsilon = 1.0e-15;
 
   for ( order = 1; order < 7; ++order ) {
 
@@ -30,7 +33,7 @@ int main (void) {
     free(weight);
   }
 
-  int dim = 2;
+  int const dim = 2;
 
 #ifdef VERBOSE
     printf ( " ========== \n");
@@ -41,7 +44,7 @@ int main (void) {
     abscissa = malloc ( dim * order * order * sizeof(*abscissa) ); 
     weight   = malloc (       order * order * sizeof(*weight) ); 
 
-    quad_2d_weights ( order, abscissa, weight );
+    quad_2d_locs_n_weights ( order, abscissa, weight );
 
 #ifdef VERBOSE
     for ( i = 0; i < order; ++i ) {
@@ -60,12 +63,9 @@ int main (void) {
     printf ( " +++ tri +++ tri +++ tri +++ \n");
 #endif
 
-
-  static unsigned const nbr_gauss_points[7] = {1,3,4,6,7,12,13};
-
   for ( order = 1; order < 7; ++order ) {
 
-    int nbr_points = nbr_gauss_points[order-1];
+    unsigned nbr_points = get_number_of_quadrature_points (order);
 
     abscissa = malloc ( 2* nbr_points * sizeof(*abscissa) );
     weight   = malloc (    nbr_points * sizeof(*weight  ) );
@@ -92,12 +92,12 @@ int main (void) {
 
   for ( order = 1; order < 7; ++order ) {
 
-    int nbr_points = nbr_gauss_points[order-1];
+    unsigned nbr_points = get_number_of_quadrature_points (order);
 
     abscissa = malloc ( nodes * nbr_points * sizeof(*abscissa) );
     weight   = malloc (         nbr_points * sizeof(*weight)   );
 
-    tri_2d_weights ( order, abscissa, weight );
+    tri_2d_locs_n_weights ( order, abscissa, weight );
 
 #ifdef VERBOSE
     for ( i = 0; i < nbr_points; ++i ) {
@@ -113,6 +113,50 @@ int main (void) {
     free(weight);
 
   }
+
+  /* Test for transformations between reference and real world triangle */
+
+  double *reference_location;
+  double *test_location;
+  double *triangle_location;
+
+  double node[6] = {0.0, 0.0, 0.0, 2.0, 3.0, 4.0};
+  order = 3;
+
+  unsigned nbr_points = get_number_of_quadrature_points (order);
+
+  triangle_location  = malloc ( 2* nbr_points * sizeof(*triangle_location) );
+  reference_location = malloc ( 2* nbr_points * sizeof(*reference_location) );
+  test_location      = malloc ( 2* nbr_points * sizeof(*test_location) );
+  weight             = malloc (    nbr_points * sizeof(*weight) );
+
+  triangle_2d_gauss_legendre ( order, reference_location, weight );
+
+#ifdef VERBOSE
+  for ( i = 0; i < nbr_points; ++i ) {
+    printf ( "locations in reference %f %f \n", reference_location[i*dim], reference_location[i*dim+1] );
+  }
+#endif
+
+  reference_to_triangle ( nbr_points, node, reference_location, triangle_location );
+
+  triangle_to_reference ( nbr_points, node, test_location, triangle_location );
+
+#ifdef VERBOSE
+  for ( i = 0; i < nbr_points; ++i ) {
+    printf ( "locations in reference %f %f \n", test_location[i*dim], test_location[i*dim+1] );
+  }
+#endif
+
+  for ( i = 0; i < 2*nbr_points; ++i ) {
+    if ( fabs(reference_location[i]-test_location[i]) > epsilon )
+      PUT_ERR("error in forward and backward transformation");
+  }
+
+  free (test_location);
+  free (reference_location);
+  free (triangle_location);
+  free (weight);
 
   return TEST_EXIT_CODE;
 }

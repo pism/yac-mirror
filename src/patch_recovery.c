@@ -47,18 +47,18 @@ void linear_gauss_legendre ( unsigned order, double * x, double * w ) {
 
       pp = order * ( z * p1 - p2 ) / ( z*z - 1.0 );
       z1 = z;
-      z = z1 - p1/pp;
+      z  = z1 - p1/pp;
 
     } while ( fabs(z-z1) > epsilon );
 
     /* abcsissa and its symmetric counterpart already scaled to [-1,1] */
 
-    x[i]     = -z;
+    x[i]         = -z;
     x[order-1-i] =  z;
 
     /* weights and their symmetric counterpart */
 
-    w[i]     = 2.0 / (( 1.0 - z*z) * pp*pp );
+    w[i]         = 2.0 / (( 1.0 - z*z) * pp*pp );
     w[order-1-i] = w[i];  
   }
 
@@ -225,9 +225,9 @@ void triangle_2d_gauss_legendre ( unsigned order, double * locs, double * wgts )
 
 }
 
-/* 2D quadrilateral */
+/* ------------- 2D quadrilateral --------------- */
 
-void quad_2d_weights ( unsigned order, double * locations, double * weights ) {
+void quad_2d_locs_n_weights ( unsigned order, double * locations, double * weights ) {
 
   unsigned i, j;
   double *x, *w;
@@ -252,15 +252,19 @@ void quad_2d_weights ( unsigned order, double * locations, double * weights ) {
 
 }
 
-/* 2D triangle */
+/* ------------ 2D triangle ------------- */
 
-void tri_2d_weights ( unsigned order, double * locations, double * weights ) {
+unsigned get_number_of_quadrature_points ( unsigned order ) {
+  return nbr_gauss_points[order-1];
+}
+
+void tri_2d_locs_n_weights ( unsigned order, double * locations, double * weights ) {
 
   unsigned i, j;
-  unsigned const nodes = 3;
+  unsigned const nbr_nodes = 3;
   double *x, *w;
 
-  unsigned nbr_points = nbr_gauss_points[order-1];
+  unsigned nbr_points = get_number_of_quadrature_points (order);
 
   x = malloc ( 2 * nbr_points * sizeof(*x) ) ;
   w = malloc (     nbr_points * sizeof(*w) ) ;
@@ -268,9 +272,9 @@ void tri_2d_weights ( unsigned order, double * locations, double * weights ) {
   triangle_2d_gauss_legendre ( order, x, w );
 
   for ( i = 0; i < nbr_points; ++i ) {
-    locations[i*nodes]   = x[i*2];                    // alpha
-    locations[i*nodes+1] = x[i*2+1];                  // beta
-    locations[i*nodes+2] = 1.0 - x[i*2] - x[i*2+1];   // gamma 
+    locations[i*nbr_nodes]   = x[i*2];                    // alpha
+    locations[i*nbr_nodes+1] = x[i*2+1];                  // beta
+    locations[i*nbr_nodes+2] = 1.0 - x[i*2] - x[i*2+1];   // gamma 
     weights[i] = 2.0 * w[i];
   }
 
@@ -278,4 +282,45 @@ void tri_2d_weights ( unsigned order, double * locations, double * weights ) {
   free(w);
 
 }
+
+void reference_to_triangle ( unsigned nbr_points, double * nodes,
+                             double * reference_location,
+                             double * transformed_location ) {
+  unsigned i, j;
+  unsigned const dim       = 2;
+  unsigned const nbr_nodes = 3;
+
+  for ( i = 0; i < nbr_points; ++i ) {
+    for ( j = 0; j < dim; ++j ) {
+      transformed_location[i*dim+j] = ( nodes[0*dim+j] - nodes[2*dim+j] ) * reference_location[i*dim]
+                                    + ( nodes[1*dim+j] - nodes[2*dim+j] ) * reference_location[i*dim+1]
+                                    +   nodes[2*dim+j];
+    }
+  }  
+}
+
+
+void triangle_to_reference ( unsigned nbr_points, double * nodes,
+                             double * reference_location,
+                             double * transformed_location ) {
+  unsigned i, j;
+  unsigned const dim       = 2;
+  unsigned const nbr_nodes = 3;
+
+  double detA;
+
+  detA = ( nodes[0*dim+0] - nodes[2*dim+0] ) * ( nodes[1*dim+1] - nodes[2*dim+1] )
+       - ( nodes[0*dim+1] - nodes[2*dim+1] ) * ( nodes[1*dim+0] - nodes[2*dim+0] );
+
+  for ( i = 0; i < nbr_points; ++i ) {
+    reference_location[i*dim+0] = 1.0 / detA * (
+               ( nodes[1*dim+1] - nodes[2*dim+1] ) * ( transformed_location[i*dim]   - nodes[2*dim+0] )
+             - ( nodes[1*dim+0] - nodes[2*dim+0] ) * ( transformed_location[i*dim+1] - nodes[2*dim+1] ) );
+
+    reference_location[i*dim+1] = 1.0 / detA * (
+             - ( nodes[0*dim+1] - nodes[2*dim+1] ) * ( transformed_location[i*dim]   - nodes[2*dim+0] )
+             + ( nodes[0*dim+0] - nodes[2*dim+0] ) * ( transformed_location[i*dim+1] - nodes[2*dim+1] ) );
+  }
+}
+
 
