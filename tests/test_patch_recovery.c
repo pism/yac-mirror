@@ -22,7 +22,7 @@ int main (void) {
 
   double *node;
 
-  double const epsilon = 1.0e-15;
+  double const epsilon = 1.0e-14;
 
   for ( order = 1; order < 7; ++order ) {
 
@@ -202,7 +202,7 @@ int main (void) {
 
   for ( i = 0; i < 2*nbr_points; ++i ) {
     if ( fabs(reference_location[i]-test_location[i]) > epsilon )
-      PUT_ERR("error in forward and backward transformation");
+      PUT_ERR("error in forward and backward transformation \n");
   }
 
   free (test_location);
