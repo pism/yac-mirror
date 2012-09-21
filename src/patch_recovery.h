@@ -139,4 +139,11 @@ void triangle_to_reference ( unsigned nbr_points, double * triangle_nodes,
                              double * reference_location,
                              double * transformed_location );
 
+void reference_to_quadrilateral ( unsigned nbr_points, double * nodes,
+                                  double * reference_location,
+                                  double * transformed_location );
+
+void quadrilateral_to_reference ( unsigned nbr_points, double * quad_node,
+                                  double * reference_location,
+                                  double * transformed_location );
 #endif // PATCH_RECOVERY_H

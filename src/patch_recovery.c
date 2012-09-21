@@ -252,6 +252,38 @@ void quad_2d_locs_n_weights ( unsigned order, double * locations, double * weigh
 
 }
 
+void reference_to_quadrilateral ( unsigned nbr_points, double * nodes,
+                                  double * reference_location,
+                                  double * transformed_location ) {
+  unsigned i, j, n;
+  unsigned const dim       = 2;
+  unsigned const nbr_nodes = 4;
+
+  double const xsi[4] = {-1.0,  1.0, 1.0, -1.0 };
+  double const eta[4] = {-1.0, -1.0, 1.0,  1.0 };
+
+  for ( i = 0; i < nbr_points; ++i ) {
+    for ( j = 0; j < dim; ++j ) {
+
+      transformed_location[i*dim+j] = 0.0;
+
+      for ( n = 0; n < nbr_nodes; ++ n ) {
+	transformed_location[i*dim+j] += 0.25 
+	  * ( 1 + xsi[n] * reference_location[i*dim] )
+	  * ( 1 + eta[n] * reference_location[i*dim+1] ) * nodes[n*dim+j];
+      }
+    }
+  }  
+}
+
+void quadrilateral_to_reference ( unsigned nbr_points, double * quad_node,
+                                  double * reference_location,
+                                  double * transformed_location ) {
+
+  printf ( "Transformation from quad to rectangle not implemented! \n");
+
+}
+
 /* ------------ 2D triangle ------------- */
 
 unsigned get_number_of_quadrature_points ( unsigned order ) {
