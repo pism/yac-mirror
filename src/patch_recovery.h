@@ -1,6 +1,7 @@
 #ifndef PATCH_RECOVERY_H
 #define PATCH_RECOVERY_H
 
+#include "grid.h"
 
 /** \file patch_recovery.h
  *  \brief Routines for the superconvergence patch recovery technique
@@ -111,13 +112,13 @@ unsigned get_number_of_quadrature_points ( unsigned order );
   *
   *  
   *  @param[in]  nbr_points           number of points to be transformed
-  *  @param[in]  triangle_nodes       nodes of the target triangle
+  *  @param[in]  cell                 containing the vertex coordinatesof the target triangle
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
   *  @param[out] transformed_location transformed Gauss quadrature points
   *
  **/
 
-void reference_to_triangle ( unsigned nbr_points, double * triangle_nodes,
+void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
                              double * reference_location,
                              double * transformed_location );
 
@@ -129,21 +130,43 @@ void reference_to_triangle ( unsigned nbr_points, double * triangle_nodes,
   *  r = A(^-1) x ( X - c )
   *
   *  @param[in]  nbr_points          number of points to be transformed
-  *  @param[in]  triangle_nodes      nodes of the target triangle
+  *  @param[in]  cell                containing the vertex coordinates of the target triangle
   *  @param[out] reference_location  Gauss quadrature points of the reference triangle
   *  @param[in] transformed_location transformed Gauss quadrature points
   *
   **/
 
-void triangle_to_reference ( unsigned nbr_points, double * triangle_nodes,
+void triangle_to_reference ( unsigned nbr_points, struct grid_cell cell,
                              double * reference_location,
                              double * transformed_location );
 
-void reference_to_quadrilateral ( unsigned nbr_points, double * nodes,
+/**  Conversion of Gaussian Quadrature points for quadrilaterals
+  *
+  *  The  Gaussian Quadrature points r are provided for the reference rectangle
+  *  and are transformed to points X in the model element (defined by nodes of the quadrilateral)
+  *  using an affine mapping.
+  *
+  *  X = A x r + c
+  *
+  *  see e.g.
+  *
+  *  Mark S. Gockenbach (2006): Understanding and Implementing the Finite Element Method, Chap. 4.6
+  *
+  *  or
+  *
+  *  http://people.sc.fsu.edu/~jburkardt/presentations/cg_lab_mapping_triangles.pdf
+  *
+  *  
+  *  @param[in]  nbr_points           number of points to be transformed
+  *  @param[in]  cell                 containing the vertex coordinatesof the target quadrilateral
+  *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
+  *  @param[out] transformed_location transformed Gauss quadrature points
+  *
+ **/
+
+void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
                                   double * reference_location,
                                   double * transformed_location );
 
-void quadrilateral_to_reference ( unsigned nbr_points, double * quad_node,
-                                  double * reference_location,
-                                  double * transformed_location );
+
 #endif // PATCH_RECOVERY_H

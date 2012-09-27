@@ -135,7 +135,7 @@ test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) -I$(srcdir)/../contrib
 
-LDADD = ../src/libyac.a $(XML2_C_LIB) -lm
+LDADD = ../src/libyac.a $(XML2_C_LIB) -lm -llapack
 
 AM_FCFLAGS = -I../src
 
@@ -160,5 +160,7 @@ test_def_points_x_LDADD = utest.$(OBJEXT) $(LDADD)
 
 test_init_final.$(OBJEXT): utest.$(OBJEXT)
 test_init_final_x_LDADD = utest.$(OBJEXT) $(LDADD)
+
+test_patch_recovery_x_LDADD = $(LDADD)
 
 AUTOMAKE_OPTIONS = color-tests
