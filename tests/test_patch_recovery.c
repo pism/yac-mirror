@@ -1,4 +1,4 @@
-//#define VERBOSE
+//#define VERBOSE_Test
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -18,8 +18,9 @@ int main (void) {
 
   double *reference_location;
   double *test_location;
-  double *triangle_location;
-  double *quad_location;
+
+  struct point *quad_location;
+  struct point *triangle_location;
 
   struct grid_cell test_cell;
 
@@ -103,7 +104,7 @@ int main (void) {
 #ifdef VERBOSE
   printf ( " ================= \n");
   for ( i = 0; i < nbr_points; ++i ) {
-    printf ( "locations in reference %f %f \n", test_location[i*dim], test_location[i*dim+1] );
+    printf ( "locations in reference %f %f \n", quad_location[i].lon, quad_location[i].lat );
   }
 #endif
 
@@ -184,7 +185,7 @@ int main (void) {
 
   nbr_points = get_number_of_quadrature_points (order);
 
-  triangle_location  = malloc ( 2* nbr_points * sizeof(*triangle_location) );
+  triangle_location  = malloc (    nbr_points * sizeof(*triangle_location) );
   reference_location = malloc ( 2* nbr_points * sizeof(*reference_location) );
   test_location      = malloc ( 2* nbr_points * sizeof(*test_location) );
   weight             = malloc (    nbr_points * sizeof(*weight) );
@@ -234,31 +235,39 @@ int main (void) {
 
   /* Define a patch of triangles */
 
-  double node_coordinates[24] = { 1.0, 0.0, 3.0, 0.0, 5.0, 0.0,
-                                  0.0, 2.0, 2.0, 2.0, 4.0, 2.0, 6.0, 2.0, 
-                                  1.0, 4.0, 3.0, 4.0, 5.0, 4.0,
-                                  2.0, 6.0, 4.0, 6.0 };
+#define NUM_CELLS 13
 
-  int connectivity[36] = { 0,  4,  3,
-                           0,  1,  4,
-                           1,  2,  5,
-                           3,  4,  7,
-                           4,  5,  8,
-                           5,  6,  9,
-                           7,  8, 10,
-                           8, 11, 10,
-                           8,  9, 11 };
+  int static num_cells = NUM_CELLS;
+
+  double node_coordinates[2*NUM_CELLS] = { 1.0, 0.0, 3.0, 0.0, 5.0, 0.0,
+                                           0.0, 2.0, 2.0, 2.0, 4.0, 2.0, 6.0, 2.0, 
+                                           1.0, 4.0, 3.0, 4.0, 5.0, 4.0,
+                                           2.0, 6.0, 4.0, 6.0 };
+
+  int connectivity[3*NUM_CELLS] = { 0,  4,  3,
+                                    0,  1,  4,
+                                    1,  5,  4,
+                                    1,  2,  5,
+                                    2,  6,  5,
+                                    3,  4,  7,
+                                    4,  8,  7,
+                                    4,  5,  8,
+                                    5,  9,  8,
+                                    5,  6,  9,
+                                    7,  8, 10,
+                                    8, 11, 10,
+                                    8,  9, 11};
 
   /* Define values at the center of the triangles */
 
-  double tracer[12] = { 2.0, 2.0, 3.0, 3.0, 4.0, 
-                        2.0, 3.0, 3.0, 4.0, 4.0,
-                        3.0, 4.0, 4.0 };
+  double tracer[NUM_CELLS] = { 2.0, 2.0, 3.0, 3.0, 4.0, 
+                               2.0, 3.0, 3.0, 4.0, 4.0,
+                               3.0, 4.0, 4.0 };
 
-  struct grid_cell cell[12];
+  struct grid_cell cell[NUM_CELLS];
   int ci;
 
-  for ( i = 0; i < 12; ++ i ) {
+  for ( i = 0; i < num_cells; ++ i ) {
 
     cell[i].num_corners   = 3;
     cell[i].coordinates_x = malloc (3 * sizeof(*cell[i].coordinates_x));
@@ -271,12 +280,92 @@ int main (void) {
     }
   }
 
-  for ( i = 0; i < 12; ++ i ) {
-    reference_to_triangle ( nbr_points, cell[i], reference_location, triangle_location );
+  /* Get Gauss integration points on the reference triangle and transform them to the patch elements */
+
+  order = 3;
+  nbr_points = get_number_of_quadrature_points (order);
+  reference_location = malloc ( 2* nbr_points * sizeof(*reference_location) );
+  weight             = malloc (    nbr_points * sizeof(*weight) );
+
+  triangle_2d_gauss_legendre ( order, reference_location, weight );
+
+  free(weight);
+
+  triangle_location  = malloc ( num_cells * nbr_points * sizeof(*triangle_location) );
+
+  for ( i = 0; i < num_cells; ++ i ) {
+    reference_to_triangle ( nbr_points, cell[i], reference_location, &triangle_location[i*nbr_points] );
   }
 
+  /* Get function values on each Gauss integration point
 
-  for ( i = 0; i < 12; ++ i ) {
+     For simplicity we first assume that we have a P0 element,
+     i.e. the value is constant of the whole element. 
+
+     Minimize Pa = b
+*/
+
+  double *gauss_values;
+  gauss_values = malloc ( num_cells * nbr_points * sizeof*(gauss_values) );
+
+  for ( i = 0; i < num_cells; ++i ) {
+    for ( n = 0; n < nbr_points; ++n ) {
+      gauss_values[i*nbr_points+n] = tracer[i];
+    }
+  }
+
+  /* Construct matrix P
+
+     1st order polynomial f(x,y) = a0 + a1 * x + a2 * y
+     2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * xy + a4 * x² + a5 * y²
+     3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + ...                         + ... + y³ */
+
+  unsigned polynom_order = 3;
+
+  unsigned nbr_coeff = 2 * polynom_order + pow(2,order-1);
+ 
+  double*P;
+  P = malloc ( num_cells*nbr_points*nbr_coeff  * sizeof(*P) );
+
+  if (  polynom_order == 1 ) 
+    p1_order ( num_cells * nbr_points, triangle_location, P );
+  else if (  polynom_order == 2 )
+    p2_order ( num_cells * nbr_points, triangle_location, P ); 
+  else if (  polynom_order == 3 )
+    p3_order ( num_cells * nbr_points, triangle_location, P );
+
+#ifdef VERBOSE_Test
+  for ( i = 0; i < num_cells * nbr_points; ++i ) {
+    printf ( " ======= %i ======= \n", i);
+    printf ( "geometric coefficients in P %f %f %f \n",
+	     P[i*nbr_coeff+0], P[i*nbr_coeff+1], P[i*nbr_coeff+2]  );
+  }
+#endif
+
+  double*a;
+  a = malloc ( num_cells*nbr_points*nbr_coeff * sizeof(*a) );
+
+  // get_polynom_coefficients ( num_cells, nbr_points, nbr_coeff, P, a, gauss_values );
+
+#ifdef VERBOSE_Test
+  for ( i = 0; i < num_cells; ++i ) {
+    printf ( " ======= %i ======= \n", i);
+    for ( n = 0; n < nbr_points; ++n ) {
+      printf ( "locations in reference %f %f \n",
+	       triangle_location[i*nbr_points+n].lon,
+	       triangle_location[i*nbr_points+n].lat );
+    }
+  }
+#endif
+
+  free(gauss_values);
+  free(P);
+  free(a);
+
+  free(triangle_location);
+  free(reference_location);
+
+  for ( i = 0; i < num_cells; ++ i ) {
     free(cell[i].coordinates_x);
     free(cell[i].coordinates_y);
   }
