@@ -172,6 +172,8 @@ void p1_order ( int nbr_rows, struct point *coordinates, double *P );
 void p2_order ( int nbr_rows, struct point *coordinates, double *P );
 void p3_order ( int nbr_rows, struct point *coordinates, double *P ); 
 
+double patch_value ( unsigned nbr_coeff, double *P, double *a, struct point *position );
+
 void get_polynom_coefficients ( unsigned num_cells, unsigned nbr_points, unsigned nbr_coeff, double *P, double *a, double *b );
 
 #endif // PATCH_RECOVERY_H
