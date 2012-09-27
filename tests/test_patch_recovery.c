@@ -239,10 +239,10 @@ int main (void) {
 
   int static num_cells = NUM_CELLS;
 
-  double node_coordinates[2*NUM_CELLS] = { 1.0, 0.0, 3.0, 0.0, 5.0, 0.0,
-                                           0.0, 2.0, 2.0, 2.0, 4.0, 2.0, 6.0, 2.0, 
-                                           1.0, 4.0, 3.0, 4.0, 5.0, 4.0,
-                                           2.0, 6.0, 4.0, 6.0 };
+  double node_coordinates[2*(NUM_CELLS-1)] = { 1.0, 0.0, 3.0, 0.0, 5.0, 0.0,
+                                               0.0, 2.0, 2.0, 2.0, 4.0, 2.0, 6.0, 2.0, 
+                                               1.0, 4.0, 3.0, 4.0, 5.0, 4.0,
+                                               2.0, 6.0, 4.0, 6.0 };
 
   int connectivity[3*NUM_CELLS] = { 0,  4,  3,
                                     0,  1,  4,
@@ -258,11 +258,15 @@ int main (void) {
                                     8, 11, 10,
                                     8,  9, 11};
 
-  /* Define values at the center of the triangles */
+  /* Define values at the center of the triangles
 
-  double tracer[NUM_CELLS] = { 2.0, 2.0, 3.0, 3.0, 4.0, 
+  double tracer[NUM_CELLS] = { 2.0, 2.0, 3.0, 3.0, 4.0,
                                2.0, 3.0, 3.0, 4.0, 4.0,
-                               3.0, 4.0, 4.0 };
+                               3.0, 4.0, 4.0 }; */
+
+  double tracer[NUM_CELLS] = { 2.0, 2.0, 2.0, 2.0, 2.0, 
+                               2.0, 2.0, 2.0, 2.0, 2.0,
+                               2.0, 2.0, 2.0 };
 
   struct grid_cell cell[NUM_CELLS];
   int ci;
@@ -282,7 +286,9 @@ int main (void) {
 
   /* Get Gauss integration points on the reference triangle and transform them to the patch elements */
 
-  order = 3;
+  order = 1;
+  unsigned polynom_order = 1;
+
   nbr_points = get_number_of_quadrature_points (order);
   reference_location = malloc ( 2* nbr_points * sizeof(*reference_location) );
   weight             = malloc (    nbr_points * sizeof(*weight) );
@@ -320,9 +326,7 @@ int main (void) {
      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * xy + a4 * x² + a5 * y²
      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + ...                         + ... + y³ */
 
-  unsigned polynom_order = 3;
-
-  unsigned nbr_coeff = 2 * polynom_order + pow(2,order-1);
+  unsigned nbr_coeff = 2 * polynom_order + pow(2, polynom_order-1);
  
   double*P;
   P = malloc ( num_cells*nbr_points*nbr_coeff  * sizeof(*P) );
@@ -334,28 +338,58 @@ int main (void) {
   else if (  polynom_order == 3 )
     p3_order ( num_cells * nbr_points, triangle_location, P );
 
-#ifdef VERBOSE_Test
-  for ( i = 0; i < num_cells * nbr_points; ++i ) {
-    printf ( " ======= %i ======= \n", i);
-    printf ( "geometric coefficients in P %f %f %f \n",
-	     P[i*nbr_coeff+0], P[i*nbr_coeff+1], P[i*nbr_coeff+2]  );
-  }
-#endif
-
   double*a;
-  a = malloc ( num_cells*nbr_points*nbr_coeff * sizeof(*a) );
+  a = malloc ( nbr_coeff * sizeof(*a) );
 
-  // get_polynom_coefficients ( num_cells, nbr_points, nbr_coeff, P, a, gauss_values );
+  /* P is fixed over time and can be stored for each patch as
+     long as the grid does notchange during the time of integration.
+     The gauss_values are the current values of the interpolation
+     source field at a particular time step and does chenge with time.
+
+     So do the a's.
+
+     Is there a clever way to administer the patches ?
+
+     During the interpolation this is what we have to do:
+ 
+ 
+     1st) Get the new a's
+
+             Attention: P and gauss_values get overwritten!
+
+  */
+
+  get_polynom_coefficients ( num_cells, nbr_points, nbr_coeff, P, gauss_values, a );
+
+  for ( i = 0; i < num_cells; ++i )
+    printf ( "rhs[%i] = %f  \n", i, gauss_values[i] );
+
+  /* 2nd) Get the P for the target point */
+
+  struct point *target_point;
+  double *target_P;
+
+  target_P     = malloc ( nbr_coeff * sizeof(*target_P) );
+  target_point = malloc ( 1 * sizeof(*target_point) );
+
+  target_point[0].lon = 2.5;
+  target_point[0].lat = 2.5;
+
+  if (  polynom_order == 1 ) 
+    p1_order ( 1, target_point, target_P );
+  else if (  polynom_order == 2 )
+    p2_order ( 1, target_point, target_P );
+  else if (  polynom_order == 3 )
+    p3_order ( 1, target_point, target_P );
+
+  /* 3rd) Get the new value at the target point */
+
+  double value = patch_value ( nbr_coeff, target_P, a, target_point );
 
 #ifdef VERBOSE_Test
-  for ( i = 0; i < num_cells; ++i ) {
-    printf ( " ======= %i ======= \n", i);
-    for ( n = 0; n < nbr_points; ++n ) {
-      printf ( "locations in reference %f %f \n",
-	       triangle_location[i*nbr_points+n].lon,
-	       triangle_location[i*nbr_points+n].lat );
-    }
-  }
+  for ( i = 0; i < nbr_coeff; ++i )
+    printf ( "Polynom coefficients Pa[%i] = %f * %f \n", i, target_P[i], a[i] );
+  printf ("value at test point %f %f is %f\n", (*target_point).lon, (*target_point).lat, value );
 #endif
 
   free(gauss_values);
