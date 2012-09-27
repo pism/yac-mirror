@@ -120,7 +120,7 @@ unsigned get_number_of_quadrature_points ( unsigned order );
 
 void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
                              double * reference_location,
-                             double * transformed_location );
+                             struct point * transformed_location );
 
 /**  The inverse operation to  transform_quadrature_points
   *
@@ -138,7 +138,7 @@ void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
 
 void triangle_to_reference ( unsigned nbr_points, struct grid_cell cell,
                              double * reference_location,
-                             double * transformed_location );
+                             struct point * transformed_location );
 
 /**  Conversion of Gaussian Quadrature points for quadrilaterals
   *
@@ -166,7 +166,12 @@ void triangle_to_reference ( unsigned nbr_points, struct grid_cell cell,
 
 void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
                                   double * reference_location,
-                                  double * transformed_location );
+                                  struct point * transformed_location );
 
+void p1_order ( int nbr_rows, struct point *coordinates, double *P ); 
+void p2_order ( int nbr_rows, struct point *coordinates, double *P );
+void p3_order ( int nbr_rows, struct point *coordinates, double *P ); 
+
+void get_polynom_coefficients ( unsigned num_cells, unsigned nbr_points, unsigned nbr_coeff, double *P, double *a, double *b );
 
 #endif // PATCH_RECOVERY_H

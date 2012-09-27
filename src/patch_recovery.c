@@ -243,7 +243,7 @@ void quad_2d_locs_n_weights ( unsigned order, double * locations, double * weigh
     for ( j = 0; j < order; ++j ) {
       locations[(i*order+j)*dim]   = x[i];
       locations[(i*order+j)*dim+1] = x[j];
-      weights[i*order+j] = w[i]*w[j];
+      weights[i*order+j]           = w[i]*w[j];
     }
   }
 
@@ -254,7 +254,7 @@ void quad_2d_locs_n_weights ( unsigned order, double * locations, double * weigh
 
 void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
                                   double * reference_location,
-                                  double * transformed_location ) {
+                                  struct point * transformed_location ) {
   unsigned i, j, n;
   unsigned const dim = 2;
 
@@ -263,16 +263,16 @@ void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
 
   for ( i = 0; i < nbr_points; ++i ) {
 
-    transformed_location[i*dim] = 0.0;
-    transformed_location[i*dim+1] = 0.0;
+    transformed_location[i].lon = 0.0;
+    transformed_location[i].lat = 0.0;
 
     for ( n = 0; n < cell.num_corners; ++ n ) {
 
-      transformed_location[i*dim] += 0.25 
+      transformed_location[i].lon += 0.25 
 	* ( 1 + xsi[n] * reference_location[i*dim] )
 	* ( 1 + eta[n] * reference_location[i*dim+1] ) * cell.coordinates_x[n];
 
-      transformed_location[i*dim+1] += 0.25 
+      transformed_location[i].lat += 0.25 
 	* ( 1 + xsi[n] * reference_location[i*dim] )
 	* ( 1 + eta[n] * reference_location[i*dim+1] ) * cell.coordinates_y[n];
     }
@@ -312,19 +312,19 @@ void tri_2d_locs_n_weights ( unsigned order, double * locations, double * weight
 
 void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
                              double * reference_location,
-                             double * transformed_location ) {
+                             struct point * transformed_location ) {
   unsigned i, j;
   unsigned const dim = 2;
 
   for ( i = 0; i < nbr_points; ++i ) {
 
-    transformed_location[i*dim+0] = ( cell.coordinates_x[0] - cell.coordinates_x[2] ) * reference_location[i*dim]
-                                  + ( cell.coordinates_x[1] - cell.coordinates_x[2] ) * reference_location[i*dim+1]
-                                  +   cell.coordinates_x[2];
+    transformed_location[i].lon = ( cell.coordinates_x[0] - cell.coordinates_x[2] ) * reference_location[i*dim]
+                                + ( cell.coordinates_x[1] - cell.coordinates_x[2] ) * reference_location[i*dim+1]
+                                +   cell.coordinates_x[2];
 
-    transformed_location[i*dim+1] = ( cell.coordinates_y[0] - cell.coordinates_y[2] ) * reference_location[i*dim]
-                                  + ( cell.coordinates_y[1] - cell.coordinates_y[2] ) * reference_location[i*dim+1]
-                                  +   cell.coordinates_y[2];
+    transformed_location[i].lat = ( cell.coordinates_y[0] - cell.coordinates_y[2] ) * reference_location[i*dim]
+                                + ( cell.coordinates_y[1] - cell.coordinates_y[2] ) * reference_location[i*dim+1]
+                                +   cell.coordinates_y[2];
 
   }
 }
@@ -332,24 +332,24 @@ void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
 
 void triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
                              double * reference_location,
-                             double * transformed_location ) {
+                             struct point * transformed_location ) {
   unsigned i, j;
   unsigned const dim       = 2;
   unsigned const nbr_nodes = 3;
 
   double detA;
 
-  detA = ( cell.coordinates_x[0] - cell.coordinates_x[2] ) * ( cell.coordinates_y[1] - cell.coordinates_y[2] )
-       - ( cell.coordinates_y[0] - cell.coordinates_y[2] ) * ( cell.coordinates_x[1] - cell.coordinates_x[2] );
+  detA = ( transformed_location[0].lon - transformed_location[2].lon ) * ( transformed_location[1].lat - transformed_location[2].lat )
+       - ( transformed_location[0].lat - transformed_location[2].lat ) * ( transformed_location[1].lon - transformed_location[2].lon );
 
   for ( i = 0; i < nbr_points; ++i ) {
-    reference_location[i*dim+0] = 1.0 / detA * (
-               ( cell.coordinates_y[1] - cell.coordinates_y[2] ) * ( transformed_location[i*dim]   - cell.coordinates_x[2] )
-             - ( cell.coordinates_x[1] - cell.coordinates_x[2] ) * ( transformed_location[i*dim+1] - cell.coordinates_y[2] ) );
+    reference_location[i*dim] = 1.0 / detA * (
+               ( transformed_location[1].lat - transformed_location[2].lat ) * ( transformed_location[i].lon - transformed_location[2].lon )
+             - ( transformed_location[1].lon - transformed_location[2].lon ) * ( transformed_location[i].lat - transformed_location[2].lat ) );
 
     reference_location[i*dim+1] = 1.0 / detA * (
-             - ( cell.coordinates_y[0] - cell.coordinates_y[2] ) * ( transformed_location[i*dim]   - cell.coordinates_x[2] )
-             + ( cell.coordinates_x[0] - cell.coordinates_x[2] ) * ( transformed_location[i*dim+1] - cell.coordinates_y[2] ) );
+             - ( transformed_location[0].lat - transformed_location[2].lat ) * ( transformed_location[i].lon - transformed_location[2].lon )
+             + ( transformed_location[0].lon - transformed_location[2].lon ) * ( transformed_location[i].lat - transformed_location[2].lat ) );
   }
 }
 
@@ -401,12 +401,77 @@ void triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
 static int dgels ( const char *trans, const int M, const int N, const int NRHS,
                    double *A, const int LDA, double *B, const int LDB, double *work, int lwork ) {
 
-  extern void dgels_ ( const char *trans, const int *M, const int *N, const int *nrhs,
-                       double *A, const int *lda, double *b, const int *ldb, double *work,
-                       const int * lwork, int *info);
+  extern void dgels_ ( const char *trans, const int M, const int N, const int nrhs,
+                       double *A, const int lda, double *b, const int ldb, double *work,
+                       const int *lwork, int *info);
   int info;
 
-  dgels_( trans, &M, &N, &NRHS, A, &LDA, B, &LDB, work, &lwork, &info);
+  dgels_( trans, M, N, NRHS, A, LDA, B, LDB, work, &lwork, &info);
 
   return info;
 }
+
+
+void p1_order ( int nbr_rows, struct point * coordinates, double *P ) {
+
+  unsigned const nbr_coeff = 3;
+  unsigned i;
+
+  for ( i = 0; i < nbr_rows; ++i ) {
+    P[i*nbr_coeff+0] = 1;
+    P[i*nbr_coeff+1] = coordinates[i].lon;
+    P[i*nbr_coeff+2] = coordinates[i].lat;
+  }
+}
+
+void p2_order ( int nbr_rows, struct point * coordinates, double *P ) {
+
+  unsigned const nbr_coeff = 6;
+  unsigned i;
+
+  for ( i = 0; i < nbr_rows; ++i ) {
+    P[i*nbr_coeff+0] = 1;
+    P[i*nbr_coeff+1] = coordinates[i].lon;
+    P[i*nbr_coeff+2] = coordinates[i].lat;
+    P[i*nbr_coeff+3] = coordinates[i].lon * coordinates[i].lon;
+    P[i*nbr_coeff+4] = coordinates[i].lon * coordinates[i].lat;
+    P[i*nbr_coeff+5] = coordinates[i].lat * coordinates[i].lon;
+  }
+}
+
+void p3_order ( int nbr_rows, struct point * coordinates, double *P ) {
+
+  unsigned const nbr_coeff = 10;
+  unsigned i;
+
+  for ( i = 0; i < nbr_rows; ++i ) {
+    P[i*nbr_coeff+0] = 1;
+    P[i*nbr_coeff+1] = coordinates[i].lon;
+    P[i*nbr_coeff+2] = coordinates[i].lat;
+    P[i*nbr_coeff+3] = coordinates[i].lon * coordinates[i].lon;
+    P[i*nbr_coeff+4] = coordinates[i].lon * coordinates[i].lat;
+    P[i*nbr_coeff+5] = coordinates[i].lat * coordinates[i].lon;
+    P[i*nbr_coeff+6] = coordinates[i].lon * coordinates[i].lon * coordinates[i].lat;
+    P[i*nbr_coeff+7] = coordinates[i].lat * coordinates[i].lat * coordinates[i].lon;
+    P[i*nbr_coeff+8] = coordinates[i].lon * coordinates[i].lon * coordinates[i].lon;
+    P[i*nbr_coeff+9] = coordinates[i].lat * coordinates[i].lat * coordinates[i].lat;
+  }
+}
+
+
+void get_polynom_coefficients ( unsigned num_cells, unsigned nbr_points, unsigned nbr_coeff, double *P, double *a, double *b ) {
+
+  double *work;
+  int i, info;
+  int nbr_rows = num_cells * nbr_points;
+  int lwork = MIN(nbr_rows, nbr_points) * (64+1);
+
+  work = malloc ( lwork * sizeof(*work) );
+
+  info = dgels ( "N", nbr_rows, nbr_coeff, 1, P, nbr_rows, b, nbr_rows, work, lwork);
+
+  for ( i = 0; i < nbr_rows * nbr_coeff; ++i ) a[i] = P[i];
+
+  free(work);
+
+};
