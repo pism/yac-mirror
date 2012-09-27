@@ -361,9 +361,6 @@ int main (void) {
 
   get_polynom_coefficients ( num_cells, nbr_points, nbr_coeff, P, gauss_values, a );
 
-  for ( i = 0; i < num_cells; ++i )
-    printf ( "rhs[%i] = %f  \n", i, gauss_values[i] );
-
   /* 2nd) Get the P for the target point */
 
   struct point *target_point;
