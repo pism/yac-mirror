@@ -231,9 +231,7 @@ int main (void) {
    - (optional) get the value at each node in the current patch (-> part of b)
    - determine P by inserting (x,y) into the different contributions for P
 
-  */
-
-  /* Define a patch of triangles */
+   Define a patch of triangles */
 
 #define NUM_CELLS 13
 
@@ -258,15 +256,15 @@ int main (void) {
                                     8, 11, 10,
                                     8,  9, 11};
 
-  /* Define values at the center of the triangles
+  /* Define values at the center of the triangles */
 
   double tracer[NUM_CELLS] = { 2.0, 2.0, 3.0, 3.0, 4.0,
                                2.0, 3.0, 3.0, 4.0, 4.0,
-                               3.0, 4.0, 4.0 }; */
+                               3.0, 4.0, 4.0 };
 
-  double tracer[NUM_CELLS] = { 2.0, 2.0, 2.0, 2.0, 2.0, 
-                               2.0, 2.0, 2.0, 2.0, 2.0,
-                               2.0, 2.0, 2.0 };
+  /* double tracer[NUM_CELLS] = { 2.0, 2.0, 2.0, 2.0, 2.0,
+                                  2.0, 2.0, 2.0, 2.0, 2.0,
+                                  2.0, 2.0, 2.0 }; */
 
   struct grid_cell cell[NUM_CELLS];
   int ci;
@@ -286,8 +284,8 @@ int main (void) {
 
   /* Get Gauss integration points on the reference triangle and transform them to the patch elements */
 
-  order = 1;
-  unsigned polynom_order = 1;
+  order = 2;
+  unsigned polynom_order = 2;
 
   nbr_points = get_number_of_quadrature_points (order);
   reference_location = malloc ( 2* nbr_points * sizeof(*reference_location) );
@@ -369,8 +367,8 @@ int main (void) {
   target_P     = malloc ( nbr_coeff * sizeof(*target_P) );
   target_point = malloc ( 1 * sizeof(*target_point) );
 
-  target_point[0].lon = 2.5;
-  target_point[0].lat = 2.5;
+  target_point[0].lon = 3.0;
+  target_point[0].lat = 3.0;
 
   if (  polynom_order == 1 ) 
     p1_order ( 1, target_point, target_P );
@@ -386,8 +384,11 @@ int main (void) {
 #ifdef VERBOSE_Test
   for ( i = 0; i < nbr_coeff; ++i )
     printf ( "Polynom coefficients Pa[%i] = %f * %f \n", i, target_P[i], a[i] );
-  printf ("value at test point %f %f is %f\n", (*target_point).lon, (*target_point).lat, value );
+  printf ("value at test point %f %f is %f\n", target_point[0].lon, target_point[0].lat, value );
 #endif
+
+  free(target_P);
+  free( target_point);
 
   free(gauss_values);
   free(P);

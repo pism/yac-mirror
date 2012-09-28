@@ -412,47 +412,44 @@ static int dgels ( char trans, int M, int N, int NRHS,
 
 void p1_order ( int nbr_rows, struct point * coordinates, double *P ) {
 
-  unsigned const nbr_coeff = 3;
   unsigned i;
 
   for ( i = 0; i < nbr_rows; ++i ) {
-    P[i*nbr_coeff+0] = 1.0;
-    P[i*nbr_coeff+1] = coordinates[i].lon;
-    P[i*nbr_coeff+2] = coordinates[i].lat;
+    P[0*nbr_rows+i] = 1.0;
+    P[1*nbr_rows+i] = coordinates[i].lon;
+    P[2*nbr_rows+i] = coordinates[i].lat;
   }
 }
 
 void p2_order ( int nbr_rows, struct point * coordinates, double *P ) {
 
-  unsigned const nbr_coeff = 6;
   unsigned i;
 
   for ( i = 0; i < nbr_rows; ++i ) {
-    P[i*nbr_coeff+0] = 1.0;
-    P[i*nbr_coeff+1] = coordinates[i].lon;
-    P[i*nbr_coeff+2] = coordinates[i].lat;
-    P[i*nbr_coeff+3] = coordinates[i].lon * coordinates[i].lon;
-    P[i*nbr_coeff+4] = coordinates[i].lon * coordinates[i].lat;
-    P[i*nbr_coeff+5] = coordinates[i].lat * coordinates[i].lat;
+    P[0*nbr_rows+i] = 1.0;
+    P[1*nbr_rows+i] = coordinates[i].lon;
+    P[2*nbr_rows+i] = coordinates[i].lat;
+    P[3*nbr_rows+i] = coordinates[i].lon * coordinates[i].lon;
+    P[4*nbr_rows+i] = coordinates[i].lon * coordinates[i].lat;
+    P[5*nbr_rows+i] = coordinates[i].lat * coordinates[i].lat;
   }
 }
 
 void p3_order ( int nbr_rows, struct point * coordinates, double *P ) {
 
-  unsigned const nbr_coeff = 10;
   unsigned i;
 
   for ( i = 0; i < nbr_rows; ++i ) {
-    P[i*nbr_coeff+0] = 1.0;
-    P[i*nbr_coeff+1] = coordinates[i].lon;
-    P[i*nbr_coeff+2] = coordinates[i].lat;
-    P[i*nbr_coeff+3] = coordinates[i].lon * coordinates[i].lon;
-    P[i*nbr_coeff+4] = coordinates[i].lon * coordinates[i].lat;
-    P[i*nbr_coeff+5] = coordinates[i].lat * coordinates[i].lat;
-    P[i*nbr_coeff+6] = coordinates[i].lon * coordinates[i].lon * coordinates[i].lat;
-    P[i*nbr_coeff+7] = coordinates[i].lat * coordinates[i].lat * coordinates[i].lon;
-    P[i*nbr_coeff+8] = coordinates[i].lon * coordinates[i].lon * coordinates[i].lon;
-    P[i*nbr_coeff+9] = coordinates[i].lat * coordinates[i].lat * coordinates[i].lat;
+    P[0*nbr_rows+i] = 1.0;
+    P[1*nbr_rows+i] = coordinates[i].lon;
+    P[2*nbr_rows+i] = coordinates[i].lat;
+    P[3*nbr_rows+i] = coordinates[i].lon * coordinates[i].lon;
+    P[4*nbr_rows+i] = coordinates[i].lon * coordinates[i].lat;
+    P[5*nbr_rows+i] = coordinates[i].lat * coordinates[i].lat;
+    P[6*nbr_rows+i] = coordinates[i].lon * coordinates[i].lon * coordinates[i].lat;
+    P[7*nbr_rows+i] = coordinates[i].lat * coordinates[i].lat * coordinates[i].lon;
+    P[8*nbr_rows+i] = coordinates[i].lon * coordinates[i].lon * coordinates[i].lon;
+    P[9*nbr_rows+i] = coordinates[i].lat * coordinates[i].lat * coordinates[i].lat;
   }
 }
 
