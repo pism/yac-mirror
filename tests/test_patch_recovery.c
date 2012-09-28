@@ -221,6 +221,7 @@ int main (void) {
   free (test_cell.coordinates_y);
 
   /* patch recovery test
+     -------------------
 
    Tasks for patch recovery
 
@@ -231,7 +232,42 @@ int main (void) {
    - (optional) get the value at each node in the current patch (-> part of b)
    - determine P by inserting (x,y) into the different contributions for P
 
-   Define a patch of triangles */
+   Define a patch of triangles 
+
+
+     |     Element numbers are given in the middle of the triangles
+     |     Node number are given at each node
+     | 
+     6                     11________12
+     |                    /\        /\
+     |                   /  \  11  /  \
+     |                  /    \    /    \
+     |                 /  10  \  /  12  \
+     4                8________\9________10
+     |               /\        /\        /\
+     |              /  \  6   /  \  8   /  \
+     |             /    \    /    \    /    \
+     |            /  5   \  /  7   \  /  9   \
+     2           4________\5________\6________7
+     |           \        /\        /\        /
+     |            \  0   /  \  2   /  \  4   /
+     |             \    /    \    /    \    /
+     |              \  /  1   \  /  3   \  /
+     0               \1________\2________\3
+     |
+     |_________________________________________________  
+                0         2         4          6
+
+     Element number 7 is the center element around which
+     the test patch is constructed.
+
+     Elements 1, 0, 5         with value 2.0
+     Elements 2, 3, 6,  7, 10 with value 3.0
+     Elements 4, 8, 9, 11, 12 with value 4.0
+
+     Alternative: constant value of 2.0 for each element
+
+*/
 
 #define NUM_CELLS 13
 
@@ -307,7 +343,7 @@ int main (void) {
      i.e. the value is constant of the whole element. 
 
      Minimize Pa = b
-*/
+  */
 
   double *gauss_values;
   gauss_values = malloc ( num_cells * nbr_points * sizeof*(gauss_values) );
@@ -322,7 +358,15 @@ int main (void) {
 
      1st order polynomial f(x,y) = a0 + a1 * x + a2 * y
      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * xy + a4 * x² + a5 * y²
-     3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + ...                         + ... + y³ */
+     3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + ...                         + ... + y³
+
+     As we are finally working on the sphere we may to extend this to 3D
+
+     1st order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z
+     2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z + a4 * xy + a5* xz + a6 * yz + a7 * x² + a8 * y² + a9 * z²
+     3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z +  ...  + ai * z³
+
+  */
 
   unsigned nbr_coeff = 2 * polynom_order + pow(2, polynom_order-1);
  
@@ -380,6 +424,13 @@ int main (void) {
   /* 3rd) Get the new value at the target point */
 
   double value = patch_value ( nbr_coeff, target_P, a, target_point );
+
+  if ( value < tracer[7] || value > tracer[8] ) {
+    for ( i = 0; i < nbr_coeff; ++i )
+      printf ( "Polynom coefficients Pa[%i] = %f * %f \n", i, target_P[i], a[i] );
+    printf ("value at test point %f %f is %f\n", target_point[0].lon, target_point[0].lat, value );
+    PUT_ERR("error in patch recovery \n");
+  }
 
 #ifdef VERBOSE_Test
   for ( i = 0; i < nbr_coeff; ++i )
