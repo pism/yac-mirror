@@ -6,10 +6,10 @@
 /** \file patch_recovery.h
  *  \brief Routines for the superconvergence patch recovery technique
  *
- *         Weights and locations for Gauss Quadrature points
+ *         Locations for Gauss Quadrature points
  **/
 
-/**  Calculation of abscissas and weights for Gauss-Legendre Polynomials
+/**  Calculation of abscissas for Gauss-Legendre Polynomials
   *  for Linear-Domain Gauss-Legendre Quadratures
   *
   *  Adopted from Numerical Recipies 3rd Ed., Press et. al., 2007.
@@ -22,23 +22,22 @@
   *
   *
   *  Given an n this routine returns arrays x and w of lengths n,
-  *  containing the abscissas and weights of the Gauss-Legendre
+  *  containing the abscissas of the Gauss-Legendre
   *  n-point quadrature formula in the intervall [-1,1].
   *
   *  @param[in]  n         size of abscissa and weight
   *  @param[out] abscissa  abscissa of the Gauss-Legendre n-poit quadrature formula
-  *  @param[out] weight    weights of the Gauss-Legendre n-poit quadrature formula
   *
  **/
 
-void linear_gauss_legendre ( unsigned n, double * abscissa, double * weight );
+void linear_gauss_legendre ( unsigned n, double * abscissa );
 
-/**  Tables of abscissas and weights for Gaussian Quadrature for triangles
+/**  Tables of abscissas for Gaussian Quadrature for triangles
   *
   *   Numbers taken from Earth System Modeling Framework
   *   ESMCI_Quadrature.C,v 1.5.4.1 2012/01/06 
   *
-  *   A program to calculate weights and locations is available from
+  *   A program to calculate locations is available from
   *
   *   http://people.sc.fsu.edu/~jburkardt/f_src/dunavant/dunavant.html
   *
@@ -59,32 +58,29 @@ void linear_gauss_legendre ( unsigned n, double * abscissa, double * weight );
   *  The weights given by Dunavant (1985) differ by a factor 2.
   *
   *  @param[in]  n         size of abscissa and weight
-  *  @param[out] abscissa  abscissa of the Gauss-Legendre n-poit quadrature formula
-  *  @param[out] weight    weights of the Gauss-Legendre n-poit quadrature formula
+  *  @param[out] abscissa  abscissa of the Gauss-Legendre n-point quadrature formula
   *
  **/
 
-void triangle_2d_gauss_legendre ( unsigned n, double * abscissa, double * weight ) ;
+void triangle_2d_gauss_legendre ( unsigned n, double * abscissa ) ;
 
-/**  abscissas and weights for Gaussian Quadrature for 2D triangles
+/**  abscissas for Gaussian Quadrature for 2D triangles
   *
   *  @param[in]  order     order of the polynomial
   *  @param[out] abscissa  x,y coordinates of the Gauss-Legendre points
-  *  @param[out] weight    weights for the Gauss-Legendre n-point quadrature formula
   *
  **/
 
-void tri_2d_locs_n_weights ( unsigned order, double * abscissa, double * weight );
+void tri_2d_locations ( unsigned order, double * abscissa );
 
 /**  abscissas and weights for Gaussian Quadrature for 2D quadrilaterals
   *
   *  @param[in]  order     order of the polynomial
   *  @param[out] abscissa  x,y coordinates of the Gauss-Legendre points
-  *  @param[out] weight    weights for the Gauss-Legendre n-point quadrature formula
   *
  **/
 
-void quad_2d_locs_n_weights ( unsigned order, double * abscissa, double * weight );
+void quad_2d_locations ( unsigned order, double * abscissa );
 
 /**  returns the number Gaussian Quadrature points for a particular order
   *

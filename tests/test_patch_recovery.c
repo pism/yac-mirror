@@ -1,4 +1,4 @@
-//#define VERBOSE
+#define VERBOSE
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -15,7 +15,6 @@ int main (void) {
   int i, j, n, gauss_order;
 
   double *abscissa;
-  double *weight;
 
   double *reference_location;
   double *test_location;
@@ -32,19 +31,17 @@ int main (void) {
   for ( gauss_order = 1; gauss_order < 7; ++gauss_order ) {
 
     abscissa = malloc ( gauss_order * sizeof(*abscissa) );
-    weight   = malloc ( gauss_order * sizeof(*weight) );
 
-    linear_gauss_legendre ( gauss_order, abscissa, weight );
+    linear_gauss_legendre ( gauss_order, abscissa );
 
 #ifdef VERBOSE
     for ( i = 0; i < gauss_order; ++i ) {
-      printf ( "gauss_order = %i : weight[%i] = %f, abscissa[%i] = %f \n", gauss_order, i, weight[i], i, abscissa[i] );
+      printf ( "gauss_order = %i : abscissa[%i] = %f \n", gauss_order, i, abscissa[i] );
     }
     printf ( " ----------- \n");
 #endif
 
     free(abscissa);
-    free(weight);
   }
 
   int const dim = 2;
@@ -56,21 +53,19 @@ int main (void) {
   for ( gauss_order = 1; gauss_order < 7; ++gauss_order ) {
 
     abscissa = malloc ( dim * gauss_order * gauss_order * sizeof(*abscissa) ); 
-    weight   = malloc (       gauss_order * gauss_order * sizeof(*weight) ); 
 
-    quad_2d_locs_n_weights ( gauss_order, abscissa, weight );
+    quad_2d_locations ( gauss_order, abscissa );
 
 #ifdef VERBOSE
     for ( i = 0; i < gauss_order; ++i ) {
       for ( j = 0; j < gauss_order; ++j ) {
-        printf ( "gauss_order = %i : %i %i weight = %f, abscissa = %f %f \n", gauss_order, i, j,
-                 weight[i*gauss_order+j], abscissa[(i*gauss_order+j)*dim], abscissa[(i*gauss_order+j)*dim+1] );
+        printf ( "gauss_order = %i : %i %i abscissa = %f %f \n", gauss_order, i, j,
+                 abscissa[(i*gauss_order+j)*dim], abscissa[(i*gauss_order+j)*dim+1] );
       }
     }
     printf ( " ----------- \n");
 #endif
     free(abscissa);
-    free(weight);
   }
 
   /* transformation from reference to real world quadrilateral */
@@ -90,9 +85,8 @@ int main (void) {
   quad_location      = malloc ( dim * nbr_points * sizeof(*quad_location) );
   test_location      = malloc ( dim * nbr_points * sizeof(*test_location) );
   reference_location = malloc ( dim * nbr_points * sizeof(*reference_location) );
-  weight             = malloc (       nbr_points * sizeof(*weight) );
 
-  quad_2d_locs_n_weights ( gauss_order, reference_location, weight );
+  quad_2d_locations ( gauss_order, reference_location );
 
 #ifdef VERBOSE
   for ( i = 0; i < nbr_points; ++i ) {
@@ -112,7 +106,7 @@ int main (void) {
   free (reference_location);
   free (quad_location);
   free (test_location);
-  free (weight);
+
   free (test_cell.coordinates_x);
   free (test_cell.coordinates_y);
 
@@ -127,20 +121,18 @@ int main (void) {
     nbr_points = get_number_of_quadrature_points (gauss_order);
 
     abscissa = malloc ( 2* nbr_points * sizeof(*abscissa) );
-    weight   = malloc (    nbr_points * sizeof(*weight  ) );
 
-    triangle_2d_gauss_legendre ( gauss_order, abscissa, weight );
+    triangle_2d_gauss_legendre ( gauss_order, abscissa );
 
 #ifdef VERBOSE
     for ( i = 0; i < nbr_points; ++i ) {
-      printf ( "gauss_order = %i : weight = %f, abscissa %f %f\n", gauss_order,
-               weight[i], abscissa[2*i], abscissa[2*i+1] );
+      printf ( "gauss_order = %i : abscissa %f %f\n", gauss_order,
+               abscissa[2*i], abscissa[2*i+1] );
     }
     printf ( " ----------- \n");
 #endif
 
     free(abscissa);
-    free(weight);
   }
 
 #ifdef VERBOSE
@@ -154,13 +146,12 @@ int main (void) {
     nbr_points = get_number_of_quadrature_points (gauss_order);
 
     abscissa = malloc ( test_cell.num_corners * nbr_points * sizeof(*abscissa) );
-    weight   = malloc (                         nbr_points * sizeof(*weight)   );
 
-    tri_2d_locs_n_weights ( gauss_order, abscissa, weight );
+    tri_2d_locations ( gauss_order, abscissa );
 
 #ifdef VERBOSE
     for ( i = 0; i < nbr_points; ++i ) {
-      printf ( "gauss_order = %i : weight = %f, abscissa %f %f %f \n", gauss_order, weight[i],
+      printf ( "gauss_order = %i : abscissa %f %f %f \n", gauss_order,
                abscissa[i*test_cell.num_corners],
                abscissa[i*test_cell.num_corners+1],
                abscissa[i*test_cell.num_corners+2] );
@@ -169,8 +160,6 @@ int main (void) {
 #endif
 
     free(abscissa);
-    free(weight);
-
   }
 
   /* transformations between reference and real world triangle */
@@ -189,9 +178,8 @@ int main (void) {
   triangle_location  = malloc (    nbr_points * sizeof(*triangle_location) );
   reference_location = malloc ( 2* nbr_points * sizeof(*reference_location) );
   test_location      = malloc ( 2* nbr_points * sizeof(*test_location) );
-  weight             = malloc (    nbr_points * sizeof(*weight) );
 
-  triangle_2d_gauss_legendre ( gauss_order, reference_location, weight );
+  triangle_2d_gauss_legendre ( gauss_order, reference_location );
 
 #ifdef VERBOSE
   for ( i = 0; i < nbr_points; ++i ) {
@@ -217,7 +205,7 @@ int main (void) {
   free (test_location);
   free (reference_location);
   free (triangle_location);
-  free (weight);
+
   free (test_cell.coordinates_x);
   free (test_cell.coordinates_y);
 
@@ -335,22 +323,22 @@ int main (void) {
 
   /* Get Gauss integration points on the reference triangle and transform them to the patch elements */
 
-  for ( gauss_order = 0; gauss_order < 7; ++gauss_order ) {
-    for ( polynom_order = 1; polynom_order < 3; ++polynom_order ) {
+#ifdef VERBOSE
+  printf ("Patch Recovery Test\n");
+#endif
+
+  for ( gauss_order = 0; gauss_order < 8; ++gauss_order ) {
+    for ( polynom_order = 0; polynom_order < 4; ++polynom_order ) {
 
       if ( gauss_order > 0 ) {
 
 	nbr_points = get_number_of_quadrature_points (gauss_order);
 
 	reference_location = malloc ( 2* nbr_points * sizeof(*reference_location) );
-	weight             = malloc (    nbr_points * sizeof(*weight) );
 
 	nbr_sampling_points = num_cells * nbr_points;
 
-	triangle_2d_gauss_legendre ( gauss_order, reference_location, weight );
-
-        free(weight);
-
+	triangle_2d_gauss_legendre ( gauss_order, reference_location );
       }
 
       else
@@ -401,6 +389,8 @@ int main (void) {
 
       unsigned nbr_coeff = 2 * polynom_order + pow(2, polynom_order-1);
  
+      nbr_coeff = MAX(1,nbr_coeff);
+
       /* Polynomial terms P and unkwown coefficients a */
 
       double*P;
@@ -447,7 +437,9 @@ int main (void) {
       /* 3rd) Get the new value at the target point */
 
       double value = patch_value ( nbr_coeff, target_pterm, a, target_location );
-
+#ifdef VERBOSE
+      printf ("Gauss order %i, Polynom order %i : difference %f\n", gauss_order, polynom_order, fabs(value-tracer[7]) );
+#endif
       test = (MIN(error_min,fabs(value-tracer[7])));
 
       if ( test < error_min ) {
@@ -464,7 +456,7 @@ int main (void) {
 	poly_order_max  = polynom_order;
       }
 
-      if ( fabs(value-tracer[7]) > 0.1 ) {
+      if ( fabs(value-tracer[7]) > 0.2 ) {
 	for ( i = 0; i < nbr_coeff; ++i )
 	  printf ( "Polynom coefficients Pa[%i] = %f * %f \n", i, target_pterm[i], a[i] );
 	  printf ("value at test point %f %f is %f\n", target_location[0].lon, target_location[0].lat, value );
@@ -485,7 +477,6 @@ int main (void) {
   }
 
 #ifdef VERBOSE
-  printf ("Patch Recovery Test\n");
   printf ("maximum error of %f with gauss order %i and polynom order %i\n", error_max, gauss_order_max, poly_order_max );
   printf ("minimum error of %f with gauss order %i and polynom order %i\n", error_min, gauss_order_min, poly_order_min );
 #endif
