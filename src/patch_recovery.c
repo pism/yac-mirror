@@ -438,10 +438,12 @@ void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point * co
   }
 
   if ( order > 2 ) {
-    P[6*nbr_rows+i] = x[i] * x[i] * y[i];
-    P[7*nbr_rows+i] = y[i] * y[i] * x[i];
-    P[8*nbr_rows+i] = x[i] * x[i] * x[i];
-    P[9*nbr_rows+i] = y[i] * y[i] * y[i];
+    for ( i = 0; i < nbr_rows; ++i ) {
+      P[6*nbr_rows+i] = x[i] * x[i] * x[i];
+      P[7*nbr_rows+i] = x[i] * x[i] * y[i];
+      P[8*nbr_rows+i] = x[i] * y[i] * y[i];
+      P[9*nbr_rows+i] = y[i] * y[i] * y[i];
+    }
   }
   free(x);
   free(y);

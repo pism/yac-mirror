@@ -335,8 +335,8 @@ int main (void) {
   reference.lon = node_coordinates[4*2];
   reference.lat = node_coordinates[4*2+1];
 
-  for ( gauss_order = 0; gauss_order < 4; ++gauss_order ) {
-    for ( polynom_order = 0; polynom_order < 3; ++polynom_order ) {
+  for ( gauss_order = 0; gauss_order < 8; ++gauss_order ) {
+    for ( polynom_order = 0; polynom_order < 4; ++polynom_order ) {
 
       if ( gauss_order > 0 ) {
 
