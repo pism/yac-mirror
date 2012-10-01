@@ -261,6 +261,8 @@ int main (void) {
 
 #define NUM_CELLS 13
 
+  double scale = 0.1; // scaling of coordinate space
+
   unsigned nbr_sampling_points;
 
   unsigned static num_cells = NUM_CELLS;
@@ -297,7 +299,9 @@ int main (void) {
   struct grid_cell cell[NUM_CELLS];
   int ci;
 
-  for ( i = 0; i < num_cells; ++ i ) {
+  for ( i = 0; i < 2*(num_cells-1); ++i ) node_coordinates[i] *= scale;
+
+  for ( i = 0; i < num_cells; ++i ) {
 
     cell[i].num_corners   = 3;
     cell[i].coordinates_x = malloc (3 * sizeof(*cell[i].coordinates_x));
@@ -331,7 +335,7 @@ int main (void) {
   reference.lon = node_coordinates[4*2];
   reference.lat = node_coordinates[4*2+1];
 
-  for ( gauss_order = 0; gauss_order < 6; ++gauss_order ) {
+  for ( gauss_order = 0; gauss_order < 4; ++gauss_order ) {
     for ( polynom_order = 0; polynom_order < 3; ++polynom_order ) {
 
       if ( gauss_order > 0 ) {
@@ -433,8 +437,8 @@ int main (void) {
       target_pterm    = malloc ( nbr_coeff * sizeof(*target_pterm) );
       target_location = malloc ( 1 * sizeof(*target_location) );
 
-      target_location[0].lon = 3.0;
-      target_location[0].lat = 2.0;
+      target_location[0].lon = scale * 3.0;
+      target_location[0].lat = scale * 2.0;
 
       set_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
 
