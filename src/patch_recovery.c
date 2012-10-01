@@ -405,34 +405,46 @@ static int dgels ( char trans, int M, int N, int NRHS,
   return info;
 }
 
-void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point * coordinates, double *P ) {
+void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point * coordinates, struct point reference, double *P ) {
 
   unsigned i;
+
+  double *x, *y;
+
+  x = malloc(nbr_rows*sizeof(*x));
+  y = malloc(nbr_rows*sizeof(*y));
+
+  for ( i = 0; i < nbr_rows; ++i ) {
+    x[i] = coordinates[i].lon - reference.lon;
+    y[i] = coordinates[i].lat - reference.lat;
+  }
 
   for ( i = 0; i < nbr_rows; ++i )
       P[0*nbr_rows+i] = 1.0;
 
   if ( order > 0 ) {
     for ( i = 0; i < nbr_rows; ++i ) {
-      P[1*nbr_rows+i] = coordinates[i].lon;
-      P[2*nbr_rows+i] = coordinates[i].lat;
+      P[1*nbr_rows+i] = x[i];
+      P[2*nbr_rows+i] = y[i];
     }
   }
 
   if ( order > 1 ) {
     for ( i = 0; i < nbr_rows; ++i ) {
-      P[3*nbr_rows+i] = coordinates[i].lon * coordinates[i].lon;
-      P[4*nbr_rows+i] = coordinates[i].lon * coordinates[i].lat;
-      P[5*nbr_rows+i] = coordinates[i].lat * coordinates[i].lat;
+      P[3*nbr_rows+i] = x[i] * x[i];
+      P[4*nbr_rows+i] = x[i] * y[i];
+      P[5*nbr_rows+i] = y[i] * y[i];
     }
   }
 
   if ( order > 2 ) {
-    P[6*nbr_rows+i] = coordinates[i].lon * coordinates[i].lon * coordinates[i].lat;
-    P[7*nbr_rows+i] = coordinates[i].lat * coordinates[i].lat * coordinates[i].lon;
-    P[8*nbr_rows+i] = coordinates[i].lon * coordinates[i].lon * coordinates[i].lon;
-    P[9*nbr_rows+i] = coordinates[i].lat * coordinates[i].lat * coordinates[i].lat;
+    P[6*nbr_rows+i] = x[i] * x[i] * y[i];
+    P[7*nbr_rows+i] = y[i] * y[i] * x[i];
+    P[8*nbr_rows+i] = x[i] * x[i] * x[i];
+    P[9*nbr_rows+i] = y[i] * y[i] * y[i];
   }
+  free(x);
+  free(y);
 }
 
 void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *P, double *b, double*a ) {
@@ -451,7 +463,7 @@ void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, doub
 
 };
 
-double patch_value ( unsigned nbr_coeff, double *P, double *a, struct point *position ) {
+double patch_value ( unsigned nbr_coeff, double *P, double *a ) {
   double value;
   unsigned i;
 

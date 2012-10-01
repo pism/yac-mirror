@@ -1,4 +1,4 @@
-#define VERBOSE
+//#define VERBOSE
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -21,6 +21,7 @@ int main (void) {
 
   struct point *quad_location;
   struct point *triangle_location;
+  struct point reference;
 
   struct grid_cell test_cell;
 
@@ -227,22 +228,22 @@ int main (void) {
      |     Element numbers are given in the middle of the triangles
      |     Node number are given at each node
      | 
-     6                     11________12
+     6                     10________11
      |                    /\        /\
      |                   /  \  11  /  \
      |                  /    \    /    \
      |                 /  10  \  /  12  \
-     4                8________\9________10
+     4                7________\8________9
      |               /\        /\        /\
      |              /  \  6   /  \  8   /  \
      |             /    \    /    \    /    \
      |            /  5   \  /  7   \  /  9   \
-     2           4________\5________\6________7
+     2           3________\4________\5________6
      |           \        /\        /\        /
      |            \  0   /  \  2   /  \  4   /
      |             \    /    \    /    \    /
      |              \  /  1   \  /  3   \  /
-     0               \1________\2________\3
+     0               \0________\1________\2
      |
      |_________________________________________________  
                 0         2         4          6
@@ -327,8 +328,11 @@ int main (void) {
   printf ("Patch Recovery Test\n");
 #endif
 
-  for ( gauss_order = 0; gauss_order < 8; ++gauss_order ) {
-    for ( polynom_order = 0; polynom_order < 4; ++polynom_order ) {
+  reference.lon = node_coordinates[4*2];
+  reference.lat = node_coordinates[4*2+1];
+
+  for ( gauss_order = 0; gauss_order < 6; ++gauss_order ) {
+    for ( polynom_order = 0; polynom_order < 3; ++polynom_order ) {
 
       if ( gauss_order > 0 ) {
 
@@ -396,7 +400,7 @@ int main (void) {
       double*P;
       P = malloc (  nbr_sampling_points*nbr_coeff * sizeof(*P) );
 
-      set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, P );
+      set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
 
       double*a;
       a = malloc ( nbr_coeff * sizeof(*a) );
@@ -432,11 +436,11 @@ int main (void) {
       target_location[0].lon = 3.0;
       target_location[0].lat = 2.0;
 
-      set_polynomial_terms ( polynom_order, 1, target_location, target_pterm );
+      set_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
 
       /* 3rd) Get the new value at the target point */
 
-      double value = patch_value ( nbr_coeff, target_pterm, a, target_location );
+      double value = patch_value ( nbr_coeff, target_pterm, a );
 #ifdef VERBOSE
       printf ("Gauss order %i, Polynom order %i : difference %f\n", gauss_order, polynom_order, fabs(value-tracer[7]) );
 #endif
