@@ -168,12 +168,50 @@ void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
                                   double * reference_location,
                                   struct point * transformed_location );
 
-void p1_order ( int nbr_rows, struct point *coordinates, double *P ); 
-void p2_order ( int nbr_rows, struct point *coordinates, double *P );
-void p3_order ( int nbr_rows, struct point *coordinates, double *P ); 
+/**  Set the polynomial terms x, y, xy, etc.
+  *
+  *  Pairs of locations (x,y) are provided on input. Based on the requested order of the
+  *  polynomial the linear, quadratic and qubic terms for the matric P are calculated
+  *  to later solve Pa = b.
+  *  
+  *  @param[in]  order        order of the polynomial ( 1 | 2 | 3 ), determines the number of colums
+  *  @param[in]  nbr_rows     number of rows of P, i.e. the number of coordinates
+  *  @param[in]  coordinates  cartesian corrdinates
+  *  @param[out] P            returned matrix
+  *
+ **/
+
+void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point *coordinates, double *P ); 
+
+/**  Returns a value for the patch at a given location
+  *
+  *  Pairs of locations (x,y) are provided on input. Based on the requested order of the
+  *  polynomial the linear, quadratic and qubic terms for the matric P are calculated
+  *  to later solve Pa = b.
+  *  
+  *  @param[in] nbr_coeff   number of coefficients of the polynomial
+  *  @param[in] P           matrix P containing the polynomial terms
+  *  @param[in] a           coefficients of the polyomial
+  *  @param[in] position    location at which the polynomial shall be evaluated.
+  *
+ **/
 
 double patch_value ( unsigned nbr_coeff, double *P, double *a, struct point *position );
 
-void get_polynom_coefficients ( unsigned num_cells, unsigned nbr_points, unsigned nbr_coeff, double *P, double *a, double *b );
+/**  Determine the unknown coefficients used a least square fit
+  *
+  *  Pairs of b(x,y) are provided on input. Based on the requested order of the
+  *  polynomial the linear, quadratic and qubic terms for the matric P are calculated
+  *  to later solve Pa = b.
+  *  
+  *  @param[in]  nbr_points  number of sampling (Gauss) points
+  *  @param[in]  nbr_coeff   number of coefficients of the polyomial
+  *  @param[in]  P           polynomial terms x, y, xy, ... for locations of Gauss points
+  *  @param[out] a           unknown coefficients
+  *  @param[in]  b           value at Gauss points
+  *
+ **/
+
+void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *P, double *a, double *b );
 
 #endif // PATCH_RECOVERY_H

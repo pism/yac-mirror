@@ -7,8 +7,6 @@
 
 static double const Pi = 3.14159265358979323846264338327950288;
 
-static unsigned const nbr_gauss_points[7] = {1,3,4,6,7,12,13};
-
 /* Abcissa and weights for 2D elements */
 
 void linear_gauss_legendre ( unsigned order, double * x, double * w ) {
@@ -281,8 +279,10 @@ void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
 
 /* ------------ 2D triangle ------------- */
 
+static unsigned const nbr_gauss_points[8] = {0,1,3,4,6,7,12,13};
+
 unsigned get_number_of_quadrature_points ( unsigned order ) {
-  return nbr_gauss_points[order-1];
+  return nbr_gauss_points[order];
 }
 
 void tri_2d_locs_n_weights ( unsigned order, double * locations, double * weights ) {
@@ -409,8 +409,7 @@ static int dgels ( char trans, int M, int N, int NRHS,
   return info;
 }
 
-
-void p1_order ( int nbr_rows, struct point * coordinates, double *P ) {
+void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point * coordinates, double *P ) {
 
   unsigned i;
 
@@ -419,39 +418,38 @@ void p1_order ( int nbr_rows, struct point * coordinates, double *P ) {
     P[1*nbr_rows+i] = coordinates[i].lon;
     P[2*nbr_rows+i] = coordinates[i].lat;
   }
-}
 
-void p2_order ( int nbr_rows, struct point * coordinates, double *P ) {
-
-  unsigned i;
-
-  for ( i = 0; i < nbr_rows; ++i ) {
-    P[0*nbr_rows+i] = 1.0;
-    P[1*nbr_rows+i] = coordinates[i].lon;
-    P[2*nbr_rows+i] = coordinates[i].lat;
-    P[3*nbr_rows+i] = coordinates[i].lon * coordinates[i].lon;
-    P[4*nbr_rows+i] = coordinates[i].lon * coordinates[i].lat;
-    P[5*nbr_rows+i] = coordinates[i].lat * coordinates[i].lat;
+  if ( order > 1 ) {
+    for ( i = 0; i < nbr_rows; ++i ) {
+      P[3*nbr_rows+i] = coordinates[i].lon * coordinates[i].lon;
+      P[4*nbr_rows+i] = coordinates[i].lon * coordinates[i].lat;
+      P[5*nbr_rows+i] = coordinates[i].lat * coordinates[i].lat;
+    }
   }
-}
 
-void p3_order ( int nbr_rows, struct point * coordinates, double *P ) {
-
-  unsigned i;
-
-  for ( i = 0; i < nbr_rows; ++i ) {
-    P[0*nbr_rows+i] = 1.0;
-    P[1*nbr_rows+i] = coordinates[i].lon;
-    P[2*nbr_rows+i] = coordinates[i].lat;
-    P[3*nbr_rows+i] = coordinates[i].lon * coordinates[i].lon;
-    P[4*nbr_rows+i] = coordinates[i].lon * coordinates[i].lat;
-    P[5*nbr_rows+i] = coordinates[i].lat * coordinates[i].lat;
+  if ( order > 2 ) {
     P[6*nbr_rows+i] = coordinates[i].lon * coordinates[i].lon * coordinates[i].lat;
     P[7*nbr_rows+i] = coordinates[i].lat * coordinates[i].lat * coordinates[i].lon;
     P[8*nbr_rows+i] = coordinates[i].lon * coordinates[i].lon * coordinates[i].lon;
     P[9*nbr_rows+i] = coordinates[i].lat * coordinates[i].lat * coordinates[i].lat;
   }
 }
+
+void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *P, double *b, double*a ) {
+
+  double *work;
+  int i, info;
+  int lwork = MIN(nbr_coeff, nbr_points) * 64;
+
+  work = malloc ( lwork * sizeof(*work) );
+
+  info = dgels ( 'N', nbr_points, nbr_coeff, 1, P, nbr_points, b, nbr_points, work, lwork);
+
+  for ( i = 0; i < nbr_coeff; ++i ) a[i] = b[i];
+
+  free(work);
+
+};
 
 double patch_value ( unsigned nbr_coeff, double *P, double *a, struct point *position ) {
   double value;
@@ -463,19 +461,3 @@ double patch_value ( unsigned nbr_coeff, double *P, double *a, struct point *pos
   return value;
 }
 
-void get_polynom_coefficients ( unsigned num_cells, unsigned nbr_points, unsigned nbr_coeff, double *P, double *b, double*a ) {
-
-  double *work;
-  int i, info;
-  int nbr_rows = num_cells * nbr_points;
-  int lwork = MIN(nbr_rows, nbr_points) * 64;
-
-  work = malloc ( lwork * sizeof(*work) );
-
-  info = dgels ( 'N', nbr_rows, nbr_coeff, 1, P, nbr_rows, b, nbr_rows, work, lwork);
-
-  for ( i = 0; i < nbr_coeff; ++i ) a[i] = b[i];
-
-  free(work);
-
-};
