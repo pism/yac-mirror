@@ -16,11 +16,11 @@ int main (void) {
 
   double *abscissa;
 
-  double *reference_location;
+  double *reference_location;      // location in reference element
   double *test_location;
 
-  struct point *quad_location;
-  struct point *triangle_location;
+  struct point *quad_location;     // location in real quadrilateral
+  struct point *triangle_location; // location in real triangle
   struct point reference;
 
   struct grid_cell test_cell;
@@ -261,7 +261,8 @@ int main (void) {
 
 #define NUM_CELLS 13
 
-  double scale = 0.1; // scaling of coordinate space
+  double fscale = 0.1; // scaling of field values
+  double cscale = 0.1; // scaling of coordinate space
 
   unsigned nbr_sampling_points;
 
@@ -299,7 +300,8 @@ int main (void) {
   struct grid_cell cell[NUM_CELLS];
   int ci;
 
-  for ( i = 0; i < 2*(num_cells-1); ++i ) node_coordinates[i] *= scale;
+  for ( i = 0; i < 2*(num_cells-1); ++i ) node_coordinates[i] *= cscale;
+  for ( i = 0; i < num_cells; ++i ) tracer[i] *= fscale;
 
   for ( i = 0; i < num_cells; ++i ) {
 
@@ -314,6 +316,12 @@ int main (void) {
     }
   }
 
+  struct point *target_location;
+  target_location = malloc ( 1 * sizeof(*target_location) );
+
+  target_location[0].lon = cscale * 3.0;
+  target_location[0].lat = cscale * 2.0;
+
   unsigned gauss_order_min = 0;
   unsigned gauss_order_max = 0;
 
@@ -323,6 +331,7 @@ int main (void) {
   double test;
   double error_min = 999.0;
   double error_max = -999.0;
+  double error_rel;
 
   unsigned polynom_order;
 
@@ -402,7 +411,7 @@ int main (void) {
       /* Polynomial terms P and unkwown coefficients a */
 
       double*P;
-      P = malloc (  nbr_sampling_points*nbr_coeff * sizeof(*P) );
+      P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
 
       set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
 
@@ -431,24 +440,25 @@ int main (void) {
 
       /* 2nd) Get the P for the target point */
 
-      struct point *target_location;
       double *target_pterm;
 
       target_pterm    = malloc ( nbr_coeff * sizeof(*target_pterm) );
-      target_location = malloc ( 1 * sizeof(*target_location) );
-
-      target_location[0].lon = scale * 3.0;
-      target_location[0].lat = scale * 2.0;
 
       set_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
+
+      for ( i = 0; i < nbr_coeff; ++i ) {
+	printf ("coeff %f %f \n", target_pterm[i], a[i] );
+      }
 
       /* 3rd) Get the new value at the target point */
 
       double value = patch_value ( nbr_coeff, target_pterm, a );
+
+      error_rel = fabs(value-tracer[7]) / tracer[7] * 100.0;
 #ifdef VERBOSE
-      printf ("Gauss order %i, Polynom order %i : difference %f\n", gauss_order, polynom_order, fabs(value-tracer[7]) );
+      printf ("Gauss order %i, Polynom order %i : rel. error %f percent\n", gauss_order, polynom_order, error_rel );
 #endif
-      test = (MIN(error_min,fabs(value-tracer[7])));
+      test = MIN(error_min,error_rel) ;
 
       if ( test < error_min ) {
 	error_min = test;
@@ -456,7 +466,7 @@ int main (void) {
 	poly_order_min  = polynom_order;
       }
 
-      test = (MAX(error_max,fabs(value-tracer[7])));
+      test = MAX(error_max,error_rel);
 
       if ( test > error_max ) {
 	error_max = test;
@@ -464,15 +474,14 @@ int main (void) {
 	poly_order_max  = polynom_order;
       }
 
-      if ( fabs(value-tracer[7]) > 0.2 ) {
+      if ( error_rel > 10.0 ) {
 	for ( i = 0; i < nbr_coeff; ++i )
 	  printf ( "Polynom coefficients Pa[%i] = %f * %f \n", i, target_pterm[i], a[i] );
 	  printf ("value at test point %f %f is %f\n", target_location[0].lon, target_location[0].lat, value );
-	PUT_ERR("error in patch recovery \n");
+	PUT_ERR("error in patch recovery, rel error too large \n");
       }
 
       free(target_pterm);
-      free(target_location);
 
       free(gauss_values);
       free(P);
@@ -485,9 +494,11 @@ int main (void) {
   }
 
 #ifdef VERBOSE
-  printf ("maximum error of %f with gauss order %i and polynom order %i\n", error_max, gauss_order_max, poly_order_max );
-  printf ("minimum error of %f with gauss order %i and polynom order %i\n", error_min, gauss_order_min, poly_order_min );
+  printf ("maximum rel. error: %f percent with gauss order %i and polynom order %i\n", error_max, gauss_order_max, poly_order_max );
+  printf ("minimum rel. error: %f percent with gauss order %i and polynom order %i\n", error_min, gauss_order_min, poly_order_min );
 #endif
+
+  free(target_location);
 
   for ( i = 0; i < num_cells; ++ i ) {
     free(cell[i].coordinates_x);

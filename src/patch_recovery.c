@@ -469,6 +469,8 @@ double patch_value ( unsigned nbr_coeff, double *P, double *a ) {
   double value;
   unsigned i;
 
+  value = 0.0;
+
   for ( i = 0; i < nbr_coeff; ++i ) {
     value += P[i] * a[i];
   }
