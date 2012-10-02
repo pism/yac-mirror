@@ -446,10 +446,6 @@ int main (void) {
 
       set_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
 
-      for ( i = 0; i < nbr_coeff; ++i ) {
-	printf ("coeff %f %f \n", target_pterm[i], a[i] );
-      }
-
       /* 3rd) Get the new value at the target point */
 
       double value = patch_value ( nbr_coeff, target_pterm, a );
