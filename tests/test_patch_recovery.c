@@ -289,11 +289,11 @@ int main (void) {
 
   /* Define values at the center of the triangles */
 
-  double tracer[NUM_CELLS] = { 2.0, 2.0, 3.0, 3.0, 4.0,
+  double cell_value[NUM_CELLS] = { 2.0, 2.0, 3.0, 3.0, 4.0,
                                2.0, 3.0, 3.0, 4.0, 4.0,
                                3.0, 4.0, 4.0 };
 
-  /* double tracer[NUM_CELLS] = { 2.0, 2.0, 2.0, 2.0, 2.0,
+  /* double cell_value[NUM_CELLS] = { 2.0, 2.0, 2.0, 2.0, 2.0,
                                   2.0, 2.0, 2.0, 2.0, 2.0,
                                   2.0, 2.0, 2.0 }; */
 
@@ -301,7 +301,7 @@ int main (void) {
   int ci;
 
   for ( i = 0; i < 2*(num_cells-1); ++i ) node_coordinates[i] *= cscale;
-  for ( i = 0; i < num_cells; ++i ) tracer[i] *= fscale;
+  for ( i = 0; i < num_cells; ++i ) cell_value[i] *= fscale;
 
   for ( i = 0; i < num_cells; ++i ) {
 
@@ -376,14 +376,14 @@ int main (void) {
 	for ( i = 0; i < nbr_sampling_points; ++ i ) {
 	  triangle_location[i].lon = node_coordinates[i*2];
 	  triangle_location[i].lat = node_coordinates[i*2+1];
-	  gauss_values[i] = tracer[i];
+	  gauss_values[i] = cell_value[i];
 	}
       }
       else {
 	for ( i = 0; i < num_cells; ++ i ) {
 	  reference_to_triangle ( nbr_points, cell[i], reference_location, &triangle_location[i*nbr_points] );
 	  for ( n = 0; n < nbr_points; ++n ) {
-	    gauss_values[i*nbr_points+n] = tracer[i];
+	    gauss_values[i*nbr_points+n] = cell_value[i];
 	  }
 	}
       }
@@ -450,7 +450,7 @@ int main (void) {
 
       double value = patch_value ( nbr_coeff, target_pterm, a );
 
-      error_rel = fabs(value-tracer[7]) / tracer[7] * 100.0;
+      error_rel = fabs(value-cell_value[7]) / cell_value[7] * 100.0;
 #ifdef VERBOSE
       printf ("Gauss order %i, Polynom order %i : rel. error %f percent\n", gauss_order, polynom_order, error_rel );
 #endif

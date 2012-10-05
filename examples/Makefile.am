@@ -1,7 +1,9 @@
 noinst_PROGRAMS =	     \
 	ICON2vtk.x           \
 	task_list.x          \
-	config_xml_example.x 
+	config_xml_example.x \
+	explore_patch_recovery.x
+
 AM_CFLAGS = $(XML2_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml
 
 LDADD = ../src/libyac.a $(XML2_C_LIB) -lm
@@ -12,8 +14,12 @@ task_list_x_LDADD = $(LDADD)
 
 config_xml_example_x_LDADD = $(LDADD)
 
+explore_patch_recovery_x_LDADD = $(LDADD) -llapack
+
 ICON2vtk_x_SOURCES = ICON2vtk.c
 
 task_list_x_SOURCES = task_list.c
 
 config_xml_example_x_SOURCES = config_xml_example.c
+
+explore_patch_recovery_x_SOURCES = explore_patch_recovery.c
