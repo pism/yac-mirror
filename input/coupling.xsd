@@ -177,8 +177,20 @@
 
 <xs:complexType name="interpolation_type">
   <xs:sequence>
-    <xs:element name="interpolation" type="xs:string" 
-    	minOccurs="1" maxOccurs="unbounded"/>
+    <xs:element name="interpolation" minOccurs="1" maxOccurs="unbounded">
+      <xs:complexType>
+        <xs:attribute name="method" type="xs:string" use="required" />
+        <xs:attribute name="n" type="xs:positiveInteger" use="optional" />
+        <xs:attribute name="mask_handling" type="xs:string" use="optional" />
+        <xs:attribute name="fallback" type="xs:double" use="optional" />
+        <xs:attribute name="polynomial_degree" type="xs:positiveInteger" use="optional" />
+        <xs:attribute name="polynomial_order" type="xs:positiveInteger" use="optional" />
+        <xs:attribute name="gauss_points" type="xs:boolean" use="optional" />
+        <xs:attribute name="node_points" type="xs:boolean" use="optional" />
+        <xs:attribute name="enforced_conservation" type="xs:boolean" use="optional" />
+        <xs:attribute name="partial_coverage" type="xs:boolean" use="optional" />
+      </xs:complexType>
+    </xs:element>
   </xs:sequence>
   <xs:attribute name="interpolation_done_by" type="component_local_id_type" use="required" />
 </xs:complexType>

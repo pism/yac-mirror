@@ -82,8 +82,8 @@
 				<lag unit="nbr_secs">60</lag>
 				<interpolation_requirements
 					interpolation_done_by="1">
-					<interpolation>bilinear</interpolation>
-					<interpolation>bicubic</interpolation>
+					<interpolation method="bilinear" />
+					<interpolation method="bicubic" />
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
 				<debug_mode output_done_by="source"
@@ -99,9 +99,13 @@
 				<lag unit="nbr_secs">30</lag>
 				<interpolation_requirements
 					interpolation_done_by="2">
-					<interpolation>nearest_neighbor</interpolation>
-					<interpolation>n-nearest_neighbor</interpolation>
-					<interpolation>conservative</interpolation>
+					<interpolation method="average"
+						mask_handling="partial_average" />
+					<interpolation method="n-nearest_neighbor" 
+						n="2" />
+					<interpolation method="conservative"
+						enforced_conservation="true"
+						partial_coverage="true" />
 				</interpolation_requirements>
 				<debug_mode output_done_by="source" />
 				<enforce_write_restart>false</enforce_write_restart>
