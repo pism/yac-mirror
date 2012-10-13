@@ -11,14 +11,14 @@
 enum interpolation_list {
    BILINEAR           = 0,
    BICUBIC            = 1,
-   NEAREST_NEIGHBOR   = 2,
-   N_NEAREST_NEIGHBOR = 3,
-   CONSERVATIVE       = 4,
-   NO_VALUE           = 5,
-   FIXED_VALUE        = 6,
-   USER_DEFINED       = 7,
-   INDEX_BASED        = 8,
-   AVERAGE            = 9
+   AVERAGE            = 2,
+   NEAREST_NEIGHBOR   = 3,
+   N_NEAREST_NEIGHBOR = 4,
+   CONSERVATIVE       = 5,
+   INDEX_BASED        = 6,
+   NO_VALUE           = 7,
+   FIXED_VALUE        = 8,
+   USER_DEFINED       = 9
 };
 
 char* interpolation_enum_to_string(const enum interpolation_list interpolation);

@@ -46,21 +46,21 @@ char* interpolation_int_to_string(const int interpolation) {
    case (1):
          return bicubic;
    case (2):
-         return nearest_neighbor;
-   case (3):
-         return n_nearest_neighbor;
-   case (4):
-         return conservative;
-   case (5):
-         return no_value;
-   case (6):
-         return fixed_value;
-   case (7):
-         return user_defined;
-   case (8):
-         return index_based;
-   case (9):
          return average;
+   case (3):
+         return nearest_neighbor;
+   case (4):
+         return n_nearest_neighbor;
+   case (5):
+         return conservative;
+   case (6):
+         return index_based;
+   case (7):
+         return no_value;
+   case (8):
+         return fixed_value;
+   case (9):
+         return user_defined;
    default:
       return NULL;
    }
