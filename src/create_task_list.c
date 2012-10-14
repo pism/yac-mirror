@@ -300,7 +300,7 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
                                                             sizeof( (*transient_couple)[i].interpolation[0]));
 
       for ( j = 0; j < (*transient_couple)[i].no_interpolations; ++j ) {
-        (*transient_couple)[i].interpolation[j]  = get_interpolation ( couple, i, j );
+        (*transient_couple)[i].interpolation[j]  = get_interpolation_method ( couple, i, j );
       }
 #ifdef VERBOSE
       printf ("... get_transient_configuration: source_comp_id %i \n", (*transient_couple)[i].source_comp_id); 

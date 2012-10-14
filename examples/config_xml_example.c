@@ -443,7 +443,7 @@ int main(void) {
 
    printf("Interpolations: \n");
    for (i = 0; i < no_interpolations; i++) {
-      enum interpolation_list interpolation = get_interpolation(FIRST, SECOND,
+      enum interpolation_list interpolation = get_interpolation_method(FIRST, SECOND,
             i);
       char* interpolation_name = interpolation_enum_to_string(interpolation);
       printf("   Interpolation #%d: %s \n", i, interpolation_name);
