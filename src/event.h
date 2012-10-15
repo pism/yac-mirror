@@ -64,6 +64,11 @@ void event_add_time  ( struct event * event, struct timeFormat addtime );
 
 void event_init ( int * event_id );
 
+/* Delete an event
+   ----------------------------------------- */
+
+void event_free ( int event_id );
+
 /* Fill in the information for an event
    ----------------------------------------  */
 

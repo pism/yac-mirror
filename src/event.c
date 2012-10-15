@@ -73,6 +73,15 @@ void event_init ( int * event_id ) {
 
 /* ---------------------------------------------------------------------- */
 
+void event_free ( int event_id ) {
+  struct event * event;
+  event = unique_id_to_pointer(event_id);
+  free(event);
+  --number_of_events;
+}
+
+/* ---------------------------------------------------------------------- */
+
 void event_add ( int event_id,
                  int delta_time,
                  int time_step,

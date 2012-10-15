@@ -90,11 +90,9 @@ unsigned get_num_points_per_subdomain(struct coupling_field field) {
 
 void free_field(struct coupling_field * cpl_field) {
 
-  cpl_field->global_field_id = -1;
+  event_free ( cpl_field->event_id );
 
-  cpl_field->send_field_acc = NULL;
-  cpl_field->source_locs    = NULL;
-  cpl_field->target_locs    = NULL;
+  cpl_field->global_field_id = -1;
 
   cpl_field->target_loc_size = 0;
   cpl_field->source_loc_size = 0;
