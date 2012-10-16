@@ -21,6 +21,7 @@ test_PROGRAMS_ =							\
 	test_find_overlap.x						\
 	test_gcxgc.x							\
 	test_gcxlatc.x							\
+	test_geometry.x							\
 	test_global_search.x						\
 	test_grid.x							\
 	test_init_final.x						\
@@ -139,6 +140,8 @@ test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel
 test_interpolation_method_nnn_x_SOURCES = test_interpolation_method_nnn.c
 
 test_interpolation_method_nnn_parallel_x_SOURCES = test_interpolation_method_nnn_parallel.c
+
+test_geometry_x_SOURCES = test_geometry.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) -I$(srcdir)/../contrib
 
