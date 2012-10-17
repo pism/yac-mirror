@@ -651,7 +651,10 @@ void get_all_transients(transient transients[]) {
    }
 }
 
+
+
 //* interface functions for \<grids\> *****************************************/
+
 
 int get_number_of_grids() {
    check_init(__LINE__);
@@ -716,7 +719,10 @@ void get_all_grids(grid grids[]) {
    }
 }
 
+
+
 //* interface functions for \<couples\> ***************************************/
+
 
 int get_number_of_couples() {
    check_init(__LINE__);
@@ -765,6 +771,28 @@ void get_transient_couple_transient(const int couple_index,
    int transient_id = get_transient_couple_attribute_value(couple_index,
          transient_couple_index, TRANSIENT_ID);
    get_transient_by_id(transient_id, transient);
+}
+
+int get_source_grid_id(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+   int component_id = get_source_component_id(couple_index,
+         transient_couple_index);
+   int transient_id = get_transient_couple_transient_id(couple_index,
+         transient_couple_index);
+   return get_grid_id_by_transient_id_by_component_id(component_id,
+         transient_id);
+}
+
+int get_target_grid_id(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+   int component_id = get_target_component_id(couple_index,
+         transient_couple_index);
+   int transient_id = get_transient_couple_transient_id(couple_index,
+         transient_couple_index);
+   return get_grid_id_by_transient_id_by_component_id(component_id,
+         transient_id);
 }
 
 int get_source_component_id(const int couple_index,

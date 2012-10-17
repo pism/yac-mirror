@@ -573,6 +573,13 @@ int get_transient_couple_transient_id(const int couple_index,
 void get_transient_couple_transient(const int couple_index,
       const int transient_couple_index, transient* transient);
 
+// TODO implement, test, doc
+int get_source_grid_id(const int couple_index,
+      const int transient_couple_index);
+
+int get_target_grid_id(const int couple_index,
+      const int transient_couple_index);
+
 /**
  * Gets global ID of source component of given transient couple in given couple.
  *
