@@ -477,3 +477,31 @@ double patch_value ( unsigned nbr_coeff, double *P, double *a ) {
   return value;
 }
 
+void gnomonic_projection ( double deg_lam_c, double deg_phi_c, double deg_lam, double deg_phi, double *x, double *y ) {
+
+  double k;
+
+  double phi      = Pi*deg_phi/180.0;
+  double phi_c    = Pi*deg_phi_c/180.0;
+  double lam_diff = Pi * (deg_lam-deg_lam_c) / 180.0;
+  
+  double sin_phi   = sin(phi);
+  double cos_phi   = cos(phi);
+
+  double sin_phi_c = sin(phi_c);
+  double cos_phi_c = cos(phi_c);
+
+  double sin_lam_d = sin(lam_diff);
+  double cos_lam_d = cos(lam_diff);
+
+  /* calculate the scale factor in a direction perpendicular to the radius from the center of the map
+     which is equivalnet to the inverse of the cosine of the angular distance of a given point from
+     the center of projection on a unit sphere */
+
+  k = 1.0 / ( sin_phi_c * sin_phi + cos_phi_c * cos_phi * cos_lam_d );
+
+  /* projection */
+
+  *x = k * cos_phi * sin_lam_d;
+  *y = k * ( cos_phi_c * sin_phi - sin_phi_c * cos_phi * cos_lam_d );
+}

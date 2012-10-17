@@ -262,7 +262,7 @@ int main (void) {
 #define NUM_CELLS 13
 
   double fscale = 0.1; // scaling of field values
-  double cscale = 0.1; // scaling of coordinate space
+  double cscale = 1.0; // scaling of coordinate space
 
   unsigned nbr_sampling_points;
 
@@ -496,6 +496,18 @@ int main (void) {
 
   free(target_location);
 
+  double x, y;
+
+  node_coordinates[0] = -100.0; // center longitude
+  node_coordinates[1] =   40.0; // center latitude
+  node_coordinates[2] = -110.0; // point longitude
+  node_coordinates[3] =   30.0; // point latitude
+
+  gnomonic_projection (  node_coordinates[0], node_coordinates[1],
+			 node_coordinates[2], node_coordinates[3], &x, &y );
+#ifdef VERBOSE
+  printf ("gnomonic projection point %f %f to %f %f \n", node_coordinates[2], node_coordinates[3], x, y);
+#endif
   for ( i = 0; i < num_cells; ++ i ) {
     free(cell[i].coordinates_x);
     free(cell[i].coordinates_y);

@@ -196,6 +196,24 @@ void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point *coo
 
 void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *P, double *a, double *b );
 
+/**  Gnomonic Projection from spherical polar coordinates onto a local tangent plane
+  *
+  *  see John P. Snyder (1987), Map Projections - A Working Manual, US Geological Survey professional paper 1395
+  *  formulas on pages 164-168 with an example on pages 334-335.
+  *
+  *  The advantage of this projection is that all great circles appear as straight lines in the projection.
+  *
+  *  @param[in]  deg_phi_c   center latitude in degree
+  *  @param[in]  deg_lam_c   center longitude in degree
+  *  @param[in]  deg_phi     point longitude in degree
+  *  @param[in]  deg_lam     point latitude in degree
+  *  @param[out] x           x-coordinate of projected point
+  *  @param[out] y           y-coordinate of projected point
+  *  
+ **/
+
+void gnomonic_projection ( double deg_lam_c, double deg_phi_c, double deg_lam, double deg_phi, double *x, double *y );
+
 /**  Returns a value for the patch at a given location
   *
   *  Pairs of locations (x,y) are provided on input. Based on the requested order of the
