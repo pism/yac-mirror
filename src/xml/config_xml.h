@@ -20,7 +20,9 @@
  * \ref config_xml_example_doc
  */
 
-
+/** \example config_xml_example.c
+ * Contains an example on how to use the config_xml routines.
+ */
 
 //* typedefs, enums ***********************************************************/
 
