@@ -349,18 +349,18 @@ int main (void) {
 
       if ( gauss_order > 0 ) {
 
-	nbr_points = get_number_of_quadrature_points (gauss_order);
+        nbr_points = get_number_of_quadrature_points (gauss_order);
 
-	reference_location = malloc ( 2* nbr_points * sizeof(*reference_location) );
+        reference_location = malloc ( 2* nbr_points * sizeof(*reference_location) );
 
-	nbr_sampling_points = num_cells * nbr_points;
+        nbr_sampling_points = num_cells * nbr_points;
 
-	triangle_2d_gauss_legendre ( gauss_order, reference_location );
+        triangle_2d_gauss_legendre ( gauss_order, reference_location );
       }
 
       else
 
-	nbr_sampling_points = num_cells - 1;
+        nbr_sampling_points = num_cells - 1;
 
       /* Get coordinates and function values on each sampling point
 
@@ -373,19 +373,19 @@ int main (void) {
       triangle_location = malloc ( nbr_sampling_points * sizeof(*triangle_location) );
 
       if ( gauss_order == 0 ) {
-	for ( i = 0; i < nbr_sampling_points; ++ i ) {
-	  triangle_location[i].lon = node_coordinates[i*2];
-	  triangle_location[i].lat = node_coordinates[i*2+1];
-	  gauss_values[i] = cell_value[i];
-	}
+        for ( i = 0; i < nbr_sampling_points; ++ i ) {
+          triangle_location[i].lon = node_coordinates[i*2];
+          triangle_location[i].lat = node_coordinates[i*2+1];
+          gauss_values[i] = cell_value[i];
+        }
       }
       else {
-	for ( i = 0; i < num_cells; ++ i ) {
-	  reference_to_triangle ( nbr_points, cell[i], reference_location, &triangle_location[i*nbr_points] );
-	  for ( n = 0; n < nbr_points; ++n ) {
-	    gauss_values[i*nbr_points+n] = cell_value[i];
-	  }
-	}
+        for ( i = 0; i < num_cells; ++ i ) {
+          reference_to_triangle ( nbr_points, cell[i], reference_location, &triangle_location[i*nbr_points] );
+          for ( n = 0; n < nbr_points; ++n ) {
+            gauss_values[i*nbr_points+n] = cell_value[i];
+          }
+        }
       }
 
       /*                                  Minimize Pa = b
@@ -419,20 +419,20 @@ int main (void) {
       a = malloc ( nbr_coeff * sizeof(*a) );
 
       /* P is fixed over time and can be stored for each patch as
-	 long as the grid does notchange during the time of integration.
-	 The gauss_values are the current values of the interpolation
-	 source field at a particular time step and does chenge with time.
+         long as the grid does notchange during the time of integration.
+         The gauss_values are the current values of the interpolation
+         source field at a particular time step and does chenge with time.
 
-	 So do the a's.
+         So do the a's.
 
-	 Is there a clever way to administer the patches ?
+         Is there a clever way to administer the patches ?
 
-	 During the interpolation this is what we have to do:
+         During the interpolation this is what we have to do:
  
  
-	 1st) Get the new a's
+         1st) Get the new a's
 
-	 Attention: P and gauss_values get overwritten!
+         Attention: P and gauss_values get overwritten!
 
       */
 
@@ -457,24 +457,24 @@ int main (void) {
       test = MIN(error_min,error_rel) ;
 
       if ( test < error_min ) {
-	error_min = test;
-	gauss_order_min = gauss_order;
-	poly_order_min  = polynom_order;
+        error_min = test;
+        gauss_order_min = gauss_order;
+        poly_order_min  = polynom_order;
       }
 
       test = MAX(error_max,error_rel);
 
       if ( test > error_max ) {
-	error_max = test;
-	gauss_order_max = gauss_order;
-	poly_order_max  = polynom_order;
+        error_max = test;
+        gauss_order_max = gauss_order;
+        poly_order_max  = polynom_order;
       }
 
       if ( error_rel > 10.0 ) {
-	for ( i = 0; i < nbr_coeff; ++i )
-	  printf ( "Polynom coefficients Pa[%i] = %f * %f \n", i, target_pterm[i], a[i] );
-	  printf ("value at test point %f %f is %f\n", target_location[0].lon, target_location[0].lat, value );
-	PUT_ERR("error in patch recovery, rel error too large \n");
+        for ( i = 0; i < nbr_coeff; ++i )
+          printf ( "Polynom coefficients Pa[%i] = %f * %f \n", i, target_pterm[i], a[i] );
+          printf ("value at test point %f %f is %f\n", target_location[0].lon, target_location[0].lat, value );
+        PUT_ERR("error in patch recovery, rel error too large \n");
       }
 
       free(target_pterm);
@@ -496,17 +496,18 @@ int main (void) {
 
   free(target_location);
 
-  double x, y;
+  double center_lon   =  -100.0; // center longitude
+  double center_lat   =    40.0; // center latitude
+  double point_lon[1] = {-110.0}; // point longitude
+  double point_lat[1] =   {30.0}; // point latitude
 
-  node_coordinates[0] = -100.0; // center longitude
-  node_coordinates[1] =   40.0; // center latitude
-  node_coordinates[2] = -110.0; // point longitude
-  node_coordinates[3] =   30.0; // point latitude
+  double x[1];
+  double y[1];
 
-  gnomonic_projection (  node_coordinates[0], node_coordinates[1],
-			 node_coordinates[2], node_coordinates[3], &x, &y );
+  gnomonic_projection ( 1, center_lon, center_lat,
+                           point_lon, point_lat, x, y );
 #ifdef VERBOSE
-  printf ("gnomonic projection point %f %f to %f %f \n", node_coordinates[2], node_coordinates[3], x, y);
+  printf ("gnomonic projection point %f %f to %f %f \n", point_lon[0], point_lat[0], x[0], y[0]);
 #endif
   for ( i = 0; i < num_cells; ++ i ) {
     free(cell[i].coordinates_x);

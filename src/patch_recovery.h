@@ -203,16 +203,18 @@ void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, doub
   *
   *  The advantage of this projection is that all great circles appear as straight lines in the projection.
   *
+  *  @param[in]  nbr_points  number of points to be transformed
   *  @param[in]  deg_phi_c   center latitude in degree
   *  @param[in]  deg_lam_c   center longitude in degree
-  *  @param[in]  deg_phi     point longitude in degree
-  *  @param[in]  deg_lam     point latitude in degree
+  *  @param[in]  deg_phi     point longitudes in degree (of size nbr_points)
+  *  @param[in]  deg_lam     point latitudes in degree (of size nbr_points)
   *  @param[out] x           x-coordinate of projected point
   *  @param[out] y           y-coordinate of projected point
   *  
  **/
 
-void gnomonic_projection ( double deg_lam_c, double deg_phi_c, double deg_lam, double deg_phi, double *x, double *y );
+void gnomonic_projection ( unsigned nbr_points, double deg_lam_c, double deg_phi_c,
+                           double *deg_lam, double *deg_phi, double *x, double *y );
 
 /**  Returns a value for the patch at a given location
   *
