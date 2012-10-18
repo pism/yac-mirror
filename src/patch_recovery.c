@@ -507,7 +507,7 @@ void gnomonic_projection ( unsigned nbr_points, double deg_lam_c, double deg_phi
 
     /* projection */
   
-    *x = k * cos_phi * sin_lam_d;
-    *y = k * ( cos_phi_c * sin_phi - sin_phi_c * cos_phi * cos_lam_d );
+    x[n] = k * cos_phi * sin_lam_d;
+    y[n] = k * ( cos_phi_c * sin_phi - sin_phi_c * cos_phi * cos_lam_d );
   }
 }

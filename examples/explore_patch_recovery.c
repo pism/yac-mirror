@@ -3,6 +3,8 @@
 #define ANSI_COLOR_BLUE    "\x1b[34m"
 #define ANSI_COLOR_RESET   "\x1b[0m"
 
+#define GNOMONIC
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -29,7 +31,7 @@ int main (void) {
   int i, j, n, m, gauss_order;
   int count;
 
-  int gauss_order_start   = 0;  // min allowed 0
+  int gauss_order_start   = 1;  // min allowed 0
   int gauss_order_end     = 7;  // max allowed 7
   int polynom_order_start = 1;  // min allowed 0
   int polynom_order_end   = 3;  // max allowed 3
@@ -117,10 +119,15 @@ int main (void) {
 
   unsigned static num_cells = NUM_CELLS;
 
-  double node_coordinates[2*(NUM_CELLS-1)] = { 1.0, 0.0, 3.0, 0.0, 5.0, 0.0,
-                                               0.0, 2.0, 2.0, 2.0, 4.0, 2.0, 6.0, 2.0, 
-                                               1.0, 4.0, 3.0, 4.0, 5.0, 4.0,
-                                               2.0, 6.0, 4.0, 6.0 };
+  double node_coordinates_lon[NUM_CELLS-1] = { 1.0, 3.0, 5.0,
+                                               0.0, 2.0, 4.0, 6.0, 
+                                               1.0, 3.0, 5.0,
+                                               2.0, 4.0 };
+
+  double node_coordinates_lat[NUM_CELLS-1] = { 0.0, 0.0, 0.0,
+                                               2.0, 2.0, 2.0, 2.0, 
+                                               4.0, 4.0, 4.0,
+                                               6.0, 6.0 };
 
   unsigned connectivity[3*NUM_CELLS] = { 0,  4,  3,
                                          0,  1,  4,
@@ -152,9 +159,29 @@ int main (void) {
                                   2.0, 2.0, 2.0 }; */
 
   struct grid_cell cell[NUM_CELLS];
-  int ci;
 
-  for ( i = 0; i < 2*(num_cells-1); ++i ) node_coordinates[i] *= cscale;
+#ifdef GNOMONIC
+
+  double gnomonic_lon[NUM_CELLS-1];
+  double gnomonic_lat[NUM_CELLS-1];
+
+  double center_lon =  node_coordinates_lon[4];
+  double center_lat =  node_coordinates_lat[4];
+
+  gnomonic_projection ( num_cells-1, center_lon, center_lat,
+                        node_coordinates_lon, node_coordinates_lat,
+                        gnomonic_lon, gnomonic_lat );
+  
+  for ( i = 0; i < num_cells-1; ++i ) node_coordinates_lon[i] = gnomonic_lon[i];
+  for ( i = 0; i < num_cells-1; ++i ) node_coordinates_lat[i] = gnomonic_lat[i];
+
+#else
+
+  for ( i = 0; i < num_cells-1; ++i ) node_coordinates_lon[i] *= cscale;
+  for ( i = 0; i < num_cells-1; ++i ) node_coordinates_lat[i] *= cscale;
+
+#endif
+
   for ( i = 0; i < num_cells; ++i ) cell_value[i] *= fscale;
 
   for ( i = 0; i < num_cells; ++i ) {
@@ -164,9 +191,9 @@ int main (void) {
     cell[i].coordinates_y = malloc (3 * sizeof(*cell[i].coordinates_y));
 
     for ( n = 0; n < 3; ++n ) {
-      ci = connectivity[i*3+n];
-      cell[i].coordinates_x[n] = node_coordinates[ci*2+0];
-      cell[i].coordinates_y[n] = node_coordinates[ci*2+1];
+      int ci = connectivity[i*3+n];
+      cell[i].coordinates_x[n] = node_coordinates_lon[ci];
+      cell[i].coordinates_y[n] = node_coordinates_lat[ci];
     }
   }
 
@@ -197,8 +224,8 @@ int main (void) {
 
   /* reference origin for the patch */
 
-  reference.lon = node_coordinates[4*2];
-  reference.lat = node_coordinates[4*2+1];
+  reference.lon = node_coordinates_lon[4];
+  reference.lat = node_coordinates_lat[4];
 
   for ( gauss_order = gauss_order_start; gauss_order <= gauss_order_end; ++gauss_order ) {
     for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order ) {
@@ -239,8 +266,8 @@ int main (void) {
 
       if ( gauss_order == 0 ) {
         for ( i = 0; i < nbr_sampling_points; ++ i ) {
-          triangle_location[i].lon = node_coordinates[i*2];
-          triangle_location[i].lat = node_coordinates[i*2+1];
+          triangle_location[i].lon = node_coordinates_lon[i];
+          triangle_location[i].lat = node_coordinates_lat[i];
           gauss_values[i] = node_value[i];
         }
       }
@@ -335,13 +362,31 @@ int main (void) {
                      1.0  1.5  2.0  2.5  3.0
                        1.0  1.5  2.0  2.5  3.0
                          1.0  1.5  2.0  2.5 
-	    */
+            */
 
             ref_value = fscale * ( 1.0 + 0.5 * target_location[0].lon + 0.25 * target_location[0].lat );
 
+#ifdef GNOMONIC
+
+            double *target_lon = malloc(1*sizeof(double));
+            double *target_lat = malloc(1*sizeof(double));
+
+            target_lon[0] = target_location[0].lon;
+            target_lat[0] = target_location[0].lat;
+
+            gnomonic_projection ( 1, center_lon, center_lat,
+                                  target_lon, target_lat,
+                                  gnomonic_lon, gnomonic_lat );
+
+            free(target_lon);
+            free(target_lat);
+
+            target_location[0].lon = gnomonic_lon[0];
+            target_location[0].lat = gnomonic_lat[0];
+#else
             target_location[0].lon *= cscale;
             target_location[0].lat *= cscale;
-
+#endif
             set_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
 
             /* 3rd) Get the interpolated value for the target point */
@@ -355,7 +400,7 @@ int main (void) {
             count++;
 
             //printf ("lon lat: %f %f, ref_value %f value %f\n",
-	    //      target_location[0].lon, target_location[0].lat, ref_value, value);
+            //      target_location[0].lon, target_location[0].lat, ref_value, value);
           }
         }
       }

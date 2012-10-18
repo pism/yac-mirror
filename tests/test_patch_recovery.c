@@ -496,6 +496,11 @@ int main (void) {
 
   free(target_location);
 
+  for ( i = 0; i < num_cells; ++ i ) {
+    free(cell[i].coordinates_x);
+    free(cell[i].coordinates_y);
+  }
+
   double center_lon   =  -100.0; // center longitude
   double center_lat   =    40.0; // center latitude
   double point_lon[1] = {-110.0}; // point longitude
@@ -509,10 +514,6 @@ int main (void) {
 #ifdef VERBOSE
   printf ("gnomonic projection point %f %f to %f %f \n", point_lon[0], point_lat[0], x[0], y[0]);
 #endif
-  for ( i = 0; i < num_cells; ++ i ) {
-    free(cell[i].coordinates_x);
-    free(cell[i].coordinates_y);
-  }
 
   return TEST_EXIT_CODE;
 }
