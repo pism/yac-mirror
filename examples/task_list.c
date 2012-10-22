@@ -16,7 +16,7 @@ void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids );
 
 int main () {
 
-  int i;
+  int i, n;
   int ierror = 0;
 
   int nbr_comps;
@@ -81,7 +81,32 @@ int main () {
 
   /* Grid definition for the first component (ICON-ocean) */
 
-  yac_cdef_subdomain ( comp_ids[0], "name1", &subdomain_ids[0] );
+  int nbr_vertices = 4;
+  int nbr_cells = 1;
+
+  int *cell_to_vertex;
+  int *nbr_vertices_per_cell;
+  double *x_vertices, *y_vertices;
+
+  nbr_vertices_per_cell = malloc ( nbr_cells * sizeof(*nbr_vertices_per_cell));
+  cell_to_vertex        = malloc ( nbr_cells *  nbr_vertices * sizeof(*cell_to_vertex));
+  x_vertices            = malloc ( nbr_vertices * sizeof(*x_vertices));
+  y_vertices            = malloc ( nbr_vertices * sizeof(*y_vertices));
+
+  for ( n = 0; n < nbr_cells; ++n ) {
+    nbr_vertices_per_cell[n] = 4;
+    for ( i = 0; i < nbr_vertices; ++i ) {
+      cell_to_vertex[n*nbr_vertices+i] = 1;
+      x_vertices[i] = 170.0;
+      y_vertices[i] = -80.0;
+    }
+  }
+
+  yac_cdef_subdomain ( comp_ids[0], "grid1", &subdomain_ids[0] );
+
+  yac_cdef_elements_unstruct ( subdomain_ids[0], nbr_vertices, nbr_cells, nbr_vertices_per_cell,
+		               x_vertices, y_vertices, cell_to_vertex );
+
   yac_cconnect_subdomains ( comp_ids[0], 1, subdomain_ids, &domain_ids[0] );
 
   /* Field definition for the first component (ICON-ocean) */
@@ -106,8 +131,19 @@ int main () {
 
   /* Field definition for the second component (ICON-atmosphere) */
 
-  yac_cdef_subdomain ( comp_ids[1], "name1", &subdomain_ids[0] );
+  yac_cdef_subdomain ( comp_ids[1], "grid2", &subdomain_ids[0] );
+
+  yac_cdef_elements_unstruct ( subdomain_ids[0], nbr_vertices, nbr_cells, nbr_vertices_per_cell,
+		               x_vertices, y_vertices, cell_to_vertex );
+
   yac_cconnect_subdomains ( comp_ids[1], 1, subdomain_ids, &domain_ids[1] );
+
+  /* As the grid is stored inside yac we can reuse our memory here */
+
+  free(x_vertices);
+  free(y_vertices);
+  free(nbr_vertices_per_cell);
+  free(cell_to_vertex);
 
   /* Grid definition for the second component (ICON-atmosphere) */
 
