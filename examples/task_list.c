@@ -140,7 +140,9 @@ int main () {
 
   for ( i = 0; i < nbr_fields; i++ ) {
     yac_cdef_field ( fieldName[i], comp_ids[0], domain_ids[0], NULL, NULL, 1, &field_ids[i] );
-    cpl_field = malloc ( 1 * sizeof(*cpl_field) );
+    cpl_field = unique_id_to_pointer ( field_ids[i] );
+
+    // these two lines need to go into yac_cdef_field
     cpl_field->global_field_id = get_transient_id_by_transient_standard_name ( fieldName[i] );
     cpl_field->global_comp_id  = global_comp_ids[0];
   }
