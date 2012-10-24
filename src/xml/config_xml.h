@@ -20,16 +20,14 @@
  * \ref config_xml_example_doc
  */
 
-/** \example config_xml_example.c
- * Contains an example on how to use the config_xml routines.
- */
+
 
 //* typedefs, enums ***********************************************************/
 
 
 /// type for component, transient, and grid
 typedef struct element_info {
-   char* name;
+   char * name;
    int global_id;
 } component, transient, grid;
 
@@ -49,7 +47,7 @@ typedef enum time_operation {
  * @param xml_filename     filename of xml instance with relative path
  * @param schema_filename  filename of xml schema with relative path
  */
-void init_config_xml(const char* xml_filename, const char* schema_filename);
+void init_config_xml(const char * xml_filename, const char * schema_filename);
 
 /**
  * Frees the document tree and sets the pointers of document and coupling to \c
@@ -74,7 +72,7 @@ int get_number_of_components();
  * @param component_name   name of component as specified in element \<component\>\<name\>
  * @returns 1 if true, 0 if false
  */
-int component_name_exists_in_xml(const char* component_name);
+int component_name_exists_in_xml(const char * component_name);
 
 /**
  * Checks if \<component\> element with given ID exists in coupling xml.
@@ -104,7 +102,7 @@ int get_component_id(const int component_index);
  * @returns value of id attribute of \<component\>
  * @returns -1 if there is no such \<component\> with given name
  */
-int get_component_id_by_component_name(const char* component_name);
+int get_component_id_by_component_name(const char * component_name);
 
 /**
  * Gets ID and name of given component.
@@ -117,7 +115,7 @@ int get_component_id_by_component_name(const char* component_name);
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @param component        component to set attributes
  */
-void get_component(const int component_index, component* component);
+void get_component(const int component_index, component * component);
 
 /**
  * Gets ID and name of component with given ID.
@@ -129,7 +127,7 @@ void get_component(const int component_index, component* component);
  * @param component     component to set attributes
  */
 void get_component_by_component_id(const int component_id,
-      component* component);
+      component * component);
 
 /**
  * Gets ID of component with given name.
@@ -140,8 +138,8 @@ void get_component_by_component_id(const int component_id,
  * @param component_name   name of component as specified in element \<component\>\<name\>
  * @param component        component to set attributes
  */
-void get_component_by_component_name(const char* component_name,
-      component* component);
+void get_component_by_component_name(const char * component_name,
+      component * component);
 
 /**
  * Gets name of given component.
@@ -153,7 +151,7 @@ void get_component_by_component_name(const char* component_name,
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns content of \<name\> element in \<component\>
  */
-char* get_component_name(const int component_index);
+const char * get_component_name(const int component_index);
 
 /**
  * Gets name of component with given ID.
@@ -163,7 +161,7 @@ char* get_component_name(const int component_index);
  * @param component_id  ID specifying a \<component\> element
  * @returns content of \<name\> element in \<component\>
  */
-char* get_component_name_by_component_id(const int component_id);
+const char * get_component_name_by_component_id(const int component_id);
 
 /**
  * Gets model name of given component.
@@ -175,7 +173,7 @@ char* get_component_name_by_component_id(const int component_id);
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns content of \<model\> element in \<component\>
  */
-char* get_component_model(const int component_index);
+const char * get_component_model(const int component_index);
 
 /**
  * Gets model name of component with given ID.
@@ -185,7 +183,7 @@ char* get_component_model(const int component_index);
  * @param component_id  ID specifying a \<component\> element
  * @returns content of \<model\> element in \<component\>
  */
-char* get_component_model_by_component_id(const int component_id);
+const char * get_component_model_by_component_id(const int component_id);
 
 /**
  * Gets information of what is simulated in given component.
@@ -197,7 +195,7 @@ char* get_component_model_by_component_id(const int component_id);
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns content of \<simulated\> element in \<component\>
  */
-char* get_component_simulated(const int component_index);
+const char * get_component_simulated(const int component_index);
 
 /**
  * Gets information of what is simulated in component with given ID.
@@ -207,7 +205,7 @@ char* get_component_simulated(const int component_index);
  * @param component_id  ID specifying a \<component\> element
  * @returns content of \<simulated\> element in \<component\>
  */
-char* get_component_simulated_by_component_id(const int component_id);
+const char * get_component_simulated_by_component_id(const int component_id);
 
 /**
  * Gets timestep of given component.
@@ -242,7 +240,7 @@ int get_component_timestep_by_component_id(const int component_id);
  * @returns content of "unit" attribute of \<timestep\> element in
  * \<component\>
  */
-char* get_component_timestep_unit(const int component_index);
+const char * get_component_timestep_unit(const int component_index);
 
 /**
  * Gets timestep unit of component with given ID.
@@ -253,7 +251,8 @@ char* get_component_timestep_unit(const int component_index);
  * @returns content of "unit" attribute of \<timestep\> element in
  * \<component\>
  */
-char* get_component_timestep_unit_by_component_id(const int component_id);
+const char * get_component_timestep_unit_by_component_id(
+      const int component_id);
 
 /**
  * Gets number of transient elements in given component.
@@ -294,7 +293,8 @@ int get_number_of_transients_in_component_by_component_id(
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @param transient[]      transient[] to set attributes
  */
-void get_transients_in_component(const int component_index, transient transient[]);
+void get_transients_in_component(const int component_index,
+      transient transient[]);
 
 /**
  * Gets IDs and names of all transients of component with given ID.
@@ -347,7 +347,7 @@ int get_grid_id_by_transient_id_by_component_id(const int component_id,
 
 
 
-//* interface functions for \<transients\> **************************************/
+//* interface functions for \<transients\> ************************************/
 
 
 /**
@@ -362,7 +362,7 @@ int get_number_of_transients();
  * @returns ID specifying \<transient\> element, or -1 if element does not exist
  */
 int get_transient_id_by_transient_standard_name(
-      const char* transient_standard_name);
+      const char * transient_standard_name);
 
 /**
  * Checks if \<transient\> element with given ID exists in coupling xml.
@@ -379,7 +379,8 @@ int transient_id_exists_in_xml(const int transient_id);
  * @returns value of attribute "transient_standard_name" of element
  * \<transient\>
  */
-char* get_transient_standard_name_by_transient_id(const int transient_id);
+const char * get_transient_standard_name_by_transient_id(
+      const int transient_id);
 
 /**
  * Checks if \<transient\> element with given transient standard name exists in
@@ -389,7 +390,7 @@ char* get_transient_standard_name_by_transient_id(const int transient_id);
  * transient_standard_name of \<transient\> element
  * @returns 1 if true, 0 if false
  */
-int transient_standard_name_exists_in_xml(const char* transient_standard_name);
+int transient_standard_name_exists_in_xml(const char * transient_standard_name);
 
 /**
  * Gets ID and transient standard name of given transient.
@@ -402,21 +403,23 @@ int transient_standard_name_exists_in_xml(const char* transient_standard_name);
  * @param transient_index  index specifying a \<transient\> element, [0,n)
  * @param transient        transient to set attributes
  */
-void get_transient(const int transient_index, transient* transient);
+void get_transient(const int transient_index, transient * transient);
 
 /**
  * Gets ID and name of transient with given ID.
  * Sets attributes of given transient type.
  *
- * Value of transient_id can be retrieved by e.g. \ref get_transients.
+ * Value of transient_id can be retrieved by e.g.
+ * \ref get_transient_id_by_transient_standard_name.
  *
  * @param transient_id  ID specifying a \<transient\> element
  * @param transient     transient to set attributes
  */
-void get_transient_by_id(const int transient_id, transient* transient);
+void get_transient_by_id(const int transient_id, transient * transient);
 
 /**
- * Gets IDs and transient standard names of all given transients in coupling xml.
+ * Gets IDs and transient standard names of all given transients in coupling
+ * xml.
  * Sets attributes of array given transient type.
  *
  * Make sure to allocate memory for as many transient types as given by
@@ -430,6 +433,7 @@ void get_all_transients(transient transients[]);
 
 
 //* interface functions for \<grids\> *****************************************/
+
 
 /**
  * @returns number of \<grid\> elements
@@ -447,11 +451,11 @@ int grid_id_exists_in_xml(const int grid_id);
 /**
  * Gets alias name of grid with given ID.
  *
- * Value of grid_id can be retrieved by e.g. \ref get_grids.
+ * Value of grid_id can be retrieved by e.g. \ref get_grid.
  *
  * @param grid_id ID specifying a \<grid\> element
  */
-char* get_grid_alias_name_by_grid_id(const int grid_id);
+const char * get_grid_alias_name_by_grid_id(const int grid_id);
 
 /**
  * Gets ID and alias name of given grid.
@@ -464,7 +468,7 @@ char* get_grid_alias_name_by_grid_id(const int grid_id);
  * @param grid_index  index specifying a \<grid\> element, [0,n)
  * @param grid        grid to set attributes
  */
-void get_grid(const int grid_index, grid* grid);
+void get_grid(const int grid_index, grid * grid);
 
 /**
  * Gets ID and alias name of grid with given ID.
@@ -473,7 +477,7 @@ void get_grid(const int grid_index, grid* grid);
  * @param grid_id ID specifying a \<grid\> element
  * @param grid    grid to set attributes
  */
-void get_grid_by_id(const int grid_id, grid* grid);
+void get_grid_by_id(const int grid_id, grid * grid);
 
 /**
  * Gets IDs and alias names of all given grids in coupling xml.
@@ -573,13 +577,6 @@ int get_transient_couple_transient_id(const int couple_index,
 void get_transient_couple_transient(const int couple_index,
       const int transient_couple_index, transient* transient);
 
-// TODO implement, test, doc
-int get_source_grid_id(const int couple_index,
-      const int transient_couple_index);
-
-int get_target_grid_id(const int couple_index,
-      const int transient_couple_index);
-
 /**
  * Gets global ID of source component of given transient couple in given couple.
  *
@@ -619,6 +616,44 @@ int get_target_component_id(const int couple_index,
       const int transient_couple_index);
 
 /**
+ * Gets global ID of source grid of given transient couple in given couple.
+ *
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param couple_index           index specifying a \<couple\> element, [0,n)
+ * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
+ * @returns ID of \<grid\> element referenced by source transient
+ */
+int get_source_grid_id(const int couple_index,
+      const int transient_couple_index);
+
+/**
+ * Gets global ID of target grid of given transient couple in given couple.
+ *
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param couple_index           index specifying a \<couple\> element, [0,n)
+ * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
+ * @returns ID of \<grid\> element referenced by target transient
+ */
+int get_target_grid_id(const int couple_index,
+      const int transient_couple_index);
+
+/**
  * Gets coupling period of given transient couple in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
@@ -653,7 +688,7 @@ int get_coupling_period(const int couple_index,
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns content of unit attribute of \<coupling_period\> element
  */
-char* get_coupling_period_unit(const int couple_index,
+const char * get_coupling_period_unit(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -710,7 +745,7 @@ int get_coupling_lag(const int couple_index, const int transient_couple_index);
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns content of unit attribute of \<lag\> element
  */
-char* get_coupling_lag_unit(const int couple_index,
+const char * get_coupling_lag_unit(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -833,7 +868,7 @@ int interpolation_has_parameters(const int couple_index,
  */
 int interpolation_has_parameter(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
-      const char* parameter);
+      const char * parameter);
 
 /**
  * Gets the value of the given parameter in given interpolation in given
@@ -862,9 +897,9 @@ int interpolation_has_parameter(const int couple_index,
  * @param parameter              name of attribute specifying the parameter
  * @returns value of attribute specified by parameter in \<interpolation\> element
  */
-char* get_interpolation_parameter_value(const int couple_index,
+const char * get_interpolation_parameter_value(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
-      const char* parameter);
+      const char * parameter);
 
 /**
  * Checks if given transient couple in given couple has a mask value.
@@ -920,7 +955,7 @@ double get_mask_value(const int couple_index, const int transient_couple_index);
  * @returns value of output_done_by attribute of \<debug_mode\> element,
  * i.e. "source" or "target"
  */
-char* get_debug_mode_output_done_by(const int couple_index,
+const char * get_debug_mode_output_done_by(const int couple_index,
       const int transient_couple_index);
 
 /**
