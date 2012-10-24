@@ -854,7 +854,7 @@ int interpolation_has_parameter(const int couple_index,
  * will be thrown.
  *
  * Make sure specified parameter exists in interpolation, otherwise an error
- * will be thrown. Can be checked by \interpolation_has_parameter
+ * will be thrown. Can be checked by \ref interpolation_has_parameter
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)

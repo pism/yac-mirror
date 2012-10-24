@@ -24,16 +24,16 @@
 !! - \ref yac_fdef_comp
 !! - \ref yac_fdef_subdomain
 !! - \ref yac_fconnect_subdomains
-!! - \ref yac_fdef_points (*)
-!! - \ref yac_fdef_elements (*)
-!! - \ref yac_fdef_mask (*)
+!! - \ref finterface_description::yac_fdef_points "yac_fdef_points (*)"
+!! - \ref finterface_description::yac_fdef_elements "yac_fdef_elements (*)"
+!! - \ref finterface_description::yac_fdef_mask "yac_fdef_mask (*)"
 !! - \ref yac_fdef_point_connectivity
 !! - \ref yac_fdef_index_location
 !!
 !! - \ref yac_fsearch
 !!
-!! - \ref yac_fput (*)
-!! - \ref yac_fget (*)
+!! - \ref finterface_description::yac_fput "yac_fput (*)"
+!! - \ref finterface_description::yac_fget "yac_fget (*)"
 !!
 !! For a detailed description of the Fortran interface please see finterface_description.F90.
 !! Functions marked with (*) are overloaded with respect to the data type. See finterface_description.F90
@@ -513,8 +513,7 @@ subroutine yac_fput_r4 ( field_id,         &
   integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
   integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
   integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
-  real, intent (in)             :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
-                                                  !< [IN] returned field
+  real, intent (in)             :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [IN] returned field
   integer, intent (out)         :: ierror         !< [OUT] returned error
 
   double precision :: send_buffer(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
@@ -544,8 +543,7 @@ subroutine yac_fput_r8 ( field_id,         &
   integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
   integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
   integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
-  double precision, intent (in) :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
-                                                  !< [IN] returned field
+  double precision, intent (in) :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [IN] returned field
   integer, intent (out)         :: ierror         !< [OUT] returned error
 
   call yac_cput_ ( field_id,         &
@@ -574,8 +572,7 @@ subroutine yac_fget_r4 ( field_id,         &
   integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
   integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
   integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
-  real, intent (out)            :: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
-                                                  !< [OUT] returned field
+  real, intent (out)            :: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [OUT] returned field
   integer, intent (out)         :: info           !< [OUT] returned info
   integer, intent (out)         :: ierror         !< [OUT] returned error
 
@@ -610,8 +607,7 @@ subroutine yac_fget_r8 ( field_id,         &
   integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
   integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
   integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
-  double precision, intent (out):: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
-                                                  !< [OUT] returned field
+  double precision, intent (out):: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [OUT] returned field
   integer, intent (out)         :: info           !< [OUT] returned info
   integer, intent (out)         :: ierror         !< [OUT] returned error
 

@@ -117,20 +117,20 @@ the <em>cfortran.h</em> or, as an option, via the ISO-C standard.</p>
 <dl>
    <dt style="text-decoration: underline;">Fortran User Interface in finterface.F90 and finterface_description.F90</dt>
    <dd>
-        \ref yac_finit                   <br />
-        \ref yac_fget_localcomm          <br />
-        \ref yac_fdef_subdomain          <br />
-        \ref yac_fconnect_subdomains     <br />
-        \ref yac_fdef_points (*)         <br />
-        \ref yac_fdef_point_connectivity <br />
-        \ref yac_fdef_elements (*)       <br />
-        \ref yac_fdef_mask (*)           <br />
-        \ref yac_fdef_index_location     <br />
-        \ref yac_fdef_field              <br />
-        \ref yac_fsearch                 <br />
-        \ref yac_fput (*)                <br />
-        \ref yac_fget (*)                <br />
-        \ref yac_ffinalize               <br />
+        \ref yac_finit                                                         <br />
+        \ref yac_fget_localcomm                                                <br />
+        \ref yac_fdef_subdomain                                                <br />
+        \ref yac_fconnect_subdomains                                           <br />
+        \ref finterface_description::yac_fdef_points "yac_fdef_points (*)"     <br />
+        \ref yac_fdef_point_connectivity                                       <br />
+        \ref finterface_description::yac_fdef_elements "yac_fdef_elements (*)" <br />
+        \ref finterface_description::yac_fdef_mask "yac_fdef_mask (*)"         <br />
+        \ref yac_fdef_index_location                                           <br />
+        \ref yac_fdef_field                                                    <br />
+        \ref yac_fsearch                                                       <br />
+        \ref finterface_description::yac_fput "yac_fput (*)"                   <br />
+        \ref finterface_description::yac_fget "yac_fget (*)"                   <br />
+        \ref yac_ffinalize                                                     <br />
    </dd>
 </dl>
 
