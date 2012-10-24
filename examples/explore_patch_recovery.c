@@ -28,7 +28,7 @@ int main (void) {
 
   unsigned nbr_points;
 
-  int i, j, n, m, gauss_order;
+  int i, n, m, gauss_order;
   int count;
 
   int gauss_order_start   = 1;  // min allowed 0
@@ -37,7 +37,6 @@ int main (void) {
   int polynom_order_end   = 3;  // max allowed 3
 
   double *reference_location;      // location in reference element
-  double *test_location;
 
   struct point *triangle_location; // location in real triangle
   struct point reference;
@@ -113,7 +112,9 @@ int main (void) {
 #define NUM_CELLS 13
 
   double fscale = 1.0; // scaling of field values
+#ifndef GNOMONIC
   double cscale = 1.0; // scaling of coordinate space
+#endif
 
   unsigned nbr_sampling_points;
 
@@ -197,7 +198,6 @@ int main (void) {
     }
   }
 
-  double mirror_location;
   struct point *target_location;
   target_location = malloc ( 1 * sizeof(*target_location) );
 

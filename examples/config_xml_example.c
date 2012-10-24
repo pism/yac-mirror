@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <ctype.h>
 #include "config_xml.h"
 
 
@@ -30,6 +31,8 @@ static const char FIRST_NAME[] = "ICON-ocean";
 static const char EMPTY[] = "";
 static const char NON_EXISTENT[] = "Non-existent";
 static const char TRANSIENT_STANDARD_NAME_EXAMPLE[] = "sea_surface_temperature";
+
+int is_numeric(const char* s);
 
 int main(void) {
 
@@ -659,4 +662,12 @@ int main(void) {
 
    destroy_config_xml();
    return EXIT_SUCCESS;
+}
+
+int is_numeric(const char* s) {
+   if (s == NULL || *s == '\0' || isspace(*s))
+      return 0;
+   char* p;
+   strtod(s, &p);
+   return (*p == '\0');
 }

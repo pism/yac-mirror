@@ -251,7 +251,7 @@ void quad_2d_locations ( unsigned order, double * locations ) {
 void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
                                   double * reference_location,
                                   struct point * transformed_location ) {
-  unsigned i, j, n;
+  unsigned i, n;
   unsigned const dim = 2;
 
   double const xsi[4] = {-1.0,  1.0, 1.0, -1.0 };
@@ -285,7 +285,7 @@ unsigned get_number_of_quadrature_points ( unsigned order ) {
 
 void tri_2d_locations ( unsigned order, double * locations ) {
 
-  unsigned i, j;
+  unsigned i;
   unsigned const nbr_nodes = 3;
   double *x;
 
@@ -309,7 +309,7 @@ void tri_2d_locations ( unsigned order, double * locations ) {
 void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
                              double * reference_location,
                              struct point * transformed_location ) {
-  unsigned i, j;
+  unsigned i;
   unsigned const dim = 2;
 
   for ( i = 0; i < nbr_points; ++i ) {
@@ -329,9 +329,8 @@ void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
 void triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
                              double * reference_location,
                              struct point * transformed_location ) {
-  unsigned i, j;
+  unsigned i;
   unsigned const dim       = 2;
-  unsigned const nbr_nodes = 3;
 
   double detA;
 
@@ -398,7 +397,7 @@ static int dgels ( char trans, int M, int N, int NRHS,
   extern void dgels_ ( char *trans, int *M, int *N, int *nrhs,
                        double *A, int *lda, double *b, int *ldb, double *work,
                        int *lwork, int *info);
-  int i, info;
+  int info;
 
   dgels_( &trans, &M, &N, &NRHS, A, &LDA, B, &LDB, work, &lwork, &info);
 
@@ -463,7 +462,7 @@ void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, doub
 
   free(work);
 
-};
+}
 
 double patch_value ( unsigned nbr_coeff, double *P, double *a ) {
   double value;

@@ -167,8 +167,6 @@ int start_search ( int nbr_comps,
 
   /* Next, perform the final search */
 
-  int nbr_final_searches = get_number_of_final_searches ();
-
   struct field_interpolation * interpolation;
   struct interpolation_method **interpolation_method_stack;
   struct coupling_field *field;
@@ -256,6 +254,8 @@ int start_search ( int nbr_comps,
   }
 
 #ifdef VERBOSE
+  int nbr_final_searches = get_number_of_final_searches ();
+
   for ( i = 0; i < nbr_final_searches; ++i ) {
     printf ( ".. start_search final: %i : %i %i %i %i %i\n", i,
              final_search[i].source_comp_id,
