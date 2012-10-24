@@ -11,6 +11,15 @@
  * source point, no value is assigned.
  */
 
+ /** \example test_interpolation_method_nnn.c
+ * This shows how the n-nearest-neighbour interpolation works
+ */
+
+/** \example test_interpolation_method_nnn_parallel.c
+ * This contains a parallel example for the n-nearest-neighbour interpolation
+ * method. The example uses four source processes and one target process.
+ */
+
 /**
  * constructor for a interpolation method of type interpolation_method_nnn
  * @param[in] search     global search object that is to be used for the interpolation
