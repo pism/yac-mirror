@@ -67,4 +67,4 @@ program test_def_subdomain
 
   call exit_tests
 
-3end program test_def_subdomain
+end program test_def_subdomain
