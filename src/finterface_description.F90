@@ -540,7 +540,7 @@ module finterface_description
   !!
   !----------------------------------------------------------------------
 
-  interface
+  interface yac_fdef_mask
 
      subroutine yac_fdef_imask ( mask_size,  &
                                  imask,      &
