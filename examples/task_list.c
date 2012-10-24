@@ -1,5 +1,6 @@
-//#define VERBOSE
+#define VERBOSE
 
+#include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include "config_xml.h"
@@ -15,6 +16,14 @@ void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids );
 /* ------------------------------------------------- */
 
 int main () {
+
+   int rank;
+   int npes;
+   int argc;
+
+   char **argv;
+
+   MPI_Comm comm;
 
   int i, n;
   int ierror = 0;
@@ -34,11 +43,11 @@ int main () {
   typedef char * string;
   string fieldName[5];
  
-  fieldName[0] = "sea_surface_temperature";
-  fieldName[1] = "wind_speed";
-  fieldName[2] = "water_flux_into_sea_water";
-  fieldName[3] = "grid_eastward_wind";
-  fieldName[4] = "grid_northward_wind";
+  fieldName[0] = "sea_surface_temperature\0";
+  fieldName[1] = "wind_speed\0";
+  fieldName[2] = "water_flux_into_sea_water\0";
+  fieldName[3] = "grid_eastward_wind\0";
+  fieldName[4] = "grid_northward_wind\0";
 
   struct component * component;
   struct coupling_field * cpl_field;
@@ -47,6 +56,17 @@ int main () {
 #ifdef VERBOSE
   printf (". main: calling yac_cinit\n");
 #endif
+
+  MPI_Init (&argc, &argv);
+
+  MPI_Comm_rank(MPI_COMM_WORLD,&rank);
+  MPI_Comm_size(MPI_COMM_WORLD,&npes);
+
+  if ( npes != 2 ) {
+    PUT_ERR("Example needs to be started using two MPI processes.\n");
+    return TEST_EXIT_CODE;
+  }
+
   yac_cinit ();
 
   /* The usual component definition, here for two sequential components on the same process */
@@ -62,21 +82,19 @@ int main () {
 #ifdef VERBOSE
   printf (". main: calling yac_cdef_comp\n");
 #endif
-  for ( i = 0; i < nbr_comps; i++ ) {
-    if ( i == 0 ) {
-      yac_cdef_comp ( "ICON-ocean", &comp_ids[i] );
+  if ( rank == 0 ) {
+    yac_cdef_comp ( "ICON-ocean", &comp_ids[i] );
 #ifdef VERBOSE
-      printf ( ". main: defined one component with local comp ID %i \n", comp_ids[i] );
+    printf ( ". main: defined one component with local comp ID %i \n", comp_ids[i] );
 #endif
-      nbr_active_comps++;
-    }
-    if ( i == 1 ) {
-      yac_cdef_comp ( "ICON-atmosphere", &comp_ids[i] );
+    nbr_active_comps++;
+  }
+  if ( rank == 1 ) {
+    yac_cdef_comp ( "ICON-atmosphere", &comp_ids[i] );
 #ifdef VERBOSE
-      printf ( ". main: defined one component with local comp ID %i \n", comp_ids[i] );
+    printf ( ". main: defined one component with local comp ID %i \n", comp_ids[i] );
 #endif
-      nbr_active_comps++;
-    }
+    nbr_active_comps++;
   }
 
   /* Grid definition for the first component (ICON-ocean) */
@@ -111,32 +129,21 @@ int main () {
 
   /* Field definition for the first component (ICON-ocean) */
 
-  int compA = 0;
-
-  component = unique_id_to_pointer(comp_ids[compA]);
-  global_comp_ids[compA] = component->global_comp_id;
+  component = unique_id_to_pointer(comp_ids[0]);
+  global_comp_ids[0] = component->global_comp_id;
  
-  nbr_fields = get_number_of_transients_in_component_by_component_id(global_comp_ids[compA]);
+  nbr_fields = get_number_of_transients_in_component_by_component_id(global_comp_ids[0]);
 #ifdef VERBOSE
-  printf (". main: number of fields in component %i is %i\n", global_comp_ids[compA], nbr_fields);
+  printf (". main: number of fields in component %i is %i\n", global_comp_ids[0], nbr_fields);
 #endif
   field_ids = malloc ( nbr_fields * sizeof(*field_ids) );
 
   for ( i = 0; i < nbr_fields; i++ ) {
+    yac_cdef_field ( fieldName[i], comp_ids[0], domain_ids[0], NULL, NULL, 1, &field_ids[i] );
     cpl_field = malloc ( 1 * sizeof(*cpl_field) );
-    field_ids[i] = pointer_to_unique_id(cpl_field);
     cpl_field->global_field_id = get_transient_id_by_transient_standard_name ( fieldName[i] );
-    cpl_field->global_comp_id  = global_comp_ids[compA];
+    cpl_field->global_comp_id  = global_comp_ids[0];
   }
-
-  /* Field definition for the second component (ICON-atmosphere) */
-
-  yac_cdef_subdomain ( comp_ids[1], "grid2", &subdomain_ids[0] );
-
-  yac_cdef_elements_unstruct ( subdomain_ids[0], nbr_vertices, nbr_cells, nbr_vertices_per_cell,
-		               x_vertices, y_vertices, cell_to_vertex );
-
-  yac_cconnect_subdomains ( comp_ids[1], 1, subdomain_ids, &domain_ids[1] );
 
   /* As the grid is stored inside yac we can reuse our memory here */
 
@@ -144,28 +151,6 @@ int main () {
   free(y_vertices);
   free(nbr_vertices_per_cell);
   free(cell_to_vertex);
-
-  /* Grid definition for the second component (ICON-atmosphere) */
-
-  int compB = 1;
-
-  component = unique_id_to_pointer(comp_ids[compB]);
-  global_comp_ids[compB] = component->global_comp_id;
-
-  int i0 = nbr_fields;
-
-  nbr_fields += get_number_of_transients_in_component_by_component_id(global_comp_ids[compB]);
-#ifdef VERBOSE
-  printf (". main: number of fields in component %i is %i\n", global_comp_ids[compB], nbr_fields-i0);
-#endif
-  field_ids = realloc ( field_ids, nbr_fields * sizeof(*field_ids) );
-
-  for ( i = i0; i < nbr_fields; i++ ) {
-    cpl_field = malloc ( 1 * sizeof(*cpl_field) );
-    field_ids[i] = pointer_to_unique_id(cpl_field);
-    cpl_field->global_field_id = get_transient_id_by_transient_standard_name ( fieldName[i-i0] );
-    cpl_field->global_comp_id  = global_comp_ids[compB];
-  }
 
   /* Search. */
 
@@ -176,6 +161,8 @@ int main () {
 
   free(global_comp_ids);
   free(comp_ids);
+
+  MPI_Finalize();
 
   return TEST_EXIT_CODE;
 }
