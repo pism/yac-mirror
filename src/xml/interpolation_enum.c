@@ -4,15 +4,14 @@
 static char bilinear[] = "bilinear";
 static char bicubic[] = "bicubic";
 static char average[] = "average";
-static char nearest_neighbor[] = "nearest_neighbor";
 static char n_nearest_neighbor[] = "n-nearest_neighbor";
 static char conservative[] = "conservative";
-static char no_value[] = "no_value";
+static char patch_recovery[] = "patch_recovery";
 static char fixed_value[] = "fixed_value";
 static char user_defined[] = "user_defined";
 static char index_based[] = "index_based";
 
-char* interpolation_enum_to_string(const enum interpolation_list interpolation) {
+char * interpolation_enum_to_string(const enum interpolation_list interpolation) {
    switch (interpolation) {
    case (BILINEAR):
       return bilinear;
@@ -20,14 +19,12 @@ char* interpolation_enum_to_string(const enum interpolation_list interpolation) 
          return bicubic;
    case (AVERAGE):
          return average;
-   case (NEAREST_NEIGHBOR):
-         return nearest_neighbor;
    case (N_NEAREST_NEIGHBOR):
          return n_nearest_neighbor;
    case (CONSERVATIVE):
          return conservative;
-   case (NO_VALUE):
-         return no_value;
+   case (PATCH_RECOVERY):
+         return patch_recovery;
    case (FIXED_VALUE):
          return fixed_value;
    case (USER_DEFINED):
@@ -39,7 +36,7 @@ char* interpolation_enum_to_string(const enum interpolation_list interpolation) 
    }
 }
 
-char* interpolation_int_to_string(const int interpolation) {
+char * interpolation_int_to_string(const int interpolation) {
    switch (interpolation) {
    case (0):
       return bilinear;
@@ -48,39 +45,35 @@ char* interpolation_int_to_string(const int interpolation) {
    case (2):
          return average;
    case (3):
-         return nearest_neighbor;
-   case (4):
          return n_nearest_neighbor;
-   case (5):
+   case (4):
          return conservative;
-   case (6):
+   case (5):
          return index_based;
+   case (6):
+         return patch_recovery;
    case (7):
-         return no_value;
-   case (8):
          return fixed_value;
-   case (9):
+   case (8):
          return user_defined;
    default:
       return NULL;
    }
 }
 
-enum interpolation_list interpolation_enum_from_string(const char* interpolation) {
+enum interpolation_list interpolation_enum_from_string(const char * interpolation) {
    if (strcmp(interpolation, bilinear) == 0) {
       return BILINEAR;
    } else if (strcmp(interpolation, bicubic) == 0) {
       return BICUBIC;
    } else if (strcmp(interpolation, average) == 0) {
       return AVERAGE;
-   } else if (strcmp(interpolation, nearest_neighbor) == 0) {
-      return NEAREST_NEIGHBOR;
    } else if (strcmp(interpolation, n_nearest_neighbor) == 0) {
       return N_NEAREST_NEIGHBOR;
    } else if (strcmp(interpolation, conservative) == 0) {
       return CONSERVATIVE;
-   } else if (strcmp(interpolation, no_value) == 0) {
-      return NO_VALUE;
+   } else if (strcmp(interpolation, patch_recovery) == 0) {
+      return PATCH_RECOVERY;
    } else if (strcmp(interpolation, fixed_value) == 0) {
       return FIXED_VALUE;
    } else if (strcmp(interpolation, user_defined) == 0) {
@@ -92,21 +85,19 @@ enum interpolation_list interpolation_enum_from_string(const char* interpolation
    }
 }
 
-char* verified_interpolation(const char* interpolation) {
+char * verified_interpolation(const char * interpolation) {
    if (strcmp(interpolation, bilinear) == 0) {
       return bilinear;
    } else if (strcmp(interpolation, bicubic) == 0) {
       return bicubic;
    } else if (strcmp(interpolation, average) == 0) {
       return average;
-   } else if (strcmp(interpolation, nearest_neighbor) == 0) {
-      return nearest_neighbor;
    } else if (strcmp(interpolation, n_nearest_neighbor) == 0) {
       return n_nearest_neighbor;
    } else if (strcmp(interpolation, conservative) == 0) {
       return conservative;
-   } else if (strcmp(interpolation, no_value) == 0) {
-      return no_value;
+   } else if (strcmp(interpolation, patch_recovery) == 0) {
+      return patch_recovery;
    } else if (strcmp(interpolation, fixed_value) == 0) {
       return fixed_value;
    } else if (strcmp(interpolation, user_defined) == 0) {
