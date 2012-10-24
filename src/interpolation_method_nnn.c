@@ -23,9 +23,9 @@
  * The Algorithm starts by matching the given target points with the
  * local source cells. The locally found target points are matched with the
  * results on the other source processes (\ref exchange_results_init).
- * Afterwards the found target points are removed all lists on all processes
+ * Afterwards the found target points are removed from all lists on all processes
  * except for the process, which the respective target point was assigned to.
- * (see \ref do_search and \ref do_search_continue_nnn)
+ * (see \ref do_search_interpolation_method_nnn and \ref do_search_continue_nnn)
  *
  * The remaining target points that did not match any source cell are distributed
  * among the source processes (\ref exchange_results_init).

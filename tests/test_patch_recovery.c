@@ -12,7 +12,7 @@ int main (void) {
 
   unsigned nbr_points;
 
-  int i, j, n, gauss_order;
+  int i, n, gauss_order;
 
   double *abscissa;
 
@@ -59,7 +59,7 @@ int main (void) {
 
 #ifdef VERBOSE
     for ( i = 0; i < gauss_order; ++i ) {
-      for ( j = 0; j < gauss_order; ++j ) {
+      for (int j = 0; j < gauss_order; ++j ) {
         printf ( "gauss_order = %i : %i %i abscissa = %f %f \n", gauss_order, i, j,
                  abscissa[(i*gauss_order+j)*dim], abscissa[(i*gauss_order+j)*dim+1] );
       }

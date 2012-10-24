@@ -8,7 +8,6 @@ program test_def_subdomain
   implicit none
 
   integer :: comp_id
-  integer :: domain_id
   integer :: subdomain_id(2)
 
   integer, parameter :: ndim = 3
@@ -68,4 +67,4 @@ program test_def_subdomain
 
   call exit_tests
 
-end program test_def_subdomain
+3end program test_def_subdomain

@@ -140,7 +140,7 @@ int get_element_child_count(xmlNodePtr parent_node);
 
 enum time_operation operation_enum_from_string(const char* operation_str);
 
-int is_numeric(const char* s);
+static int is_numeric(const char* s);
 
 
 
@@ -1397,7 +1397,7 @@ enum time_operation operation_enum_from_string(const char* operation_str) {
    }
 }
 
-int is_numeric(const char* s) {
+static int is_numeric(const char* s) {
    if (s == NULL || *s == '\0' || isspace(*s))
       return 0;
    char* p;
