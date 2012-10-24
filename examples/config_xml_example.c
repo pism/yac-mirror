@@ -27,7 +27,7 @@
 
 // constants for component names
 static const char FIRST_NAME[] = "ICON-ocean";
-static const char EMPTY[] = "";
+//static const char EMPTY[] = "";   // enable for testing for errors
 static const char NON_EXISTENT[] = "Non-existent";
 static const char TRANSIENT_STANDARD_NAME_EXAMPLE[] = "sea_surface_temperature";
 
@@ -37,11 +37,14 @@ int main(void) {
 
    //* initialization *********************************************************/
 
-   char* xml_filename = "coupling.xml";            // file ok
-// char* xml_filename = "../src/xml/couplin.xml";  // file corrupt
-//      char* xml_filename = "couplig.xml";             // file not found
-   char* schema_filename = "coupling.xsd";
+
+   char * xml_filename = "./src/xml/coupling.xml"; // file ok
+//	char* xml_filename = "./src/xml/couplin.xml";           // file corrupt
+// char * xml_filename = "./src/xml/couplig.xml";           // file not found
+   char * schema_filename = "./src/xml/coupling.xsd";
    init_config_xml(xml_filename, schema_filename);
+
+
 
    //* components *************************************************************/
 
@@ -79,7 +82,7 @@ int main(void) {
    printf("ID of component %d: %d\n", FIRST, b);
 
 // expected error: index out of bounds
-// int c_error = get_component_id(FOURTH);
+//	int c_error = get_component_id(FOURTH);
 
    int c = get_component_id_by_component_name(FIRST_NAME);
    printf("ID of component '%s': %d \n", FIRST_NAME, c);
@@ -87,10 +90,10 @@ int main(void) {
 // expected error: string NULL
 // int c_error1 = get_component_id_by_component_name(NULL);
 // expected error: string empty
-// int c_error2 = get_component_id_by_component_name(EMPTY);
+//	int c_error2 = get_component_id_by_component_name(EMPTY);
 // expected error: none, but return value of component id == -1
-// int c_error3 = get_component_id_by_component_name(NON_EXISTENT);
-// printf("ID of component '%s': %d \n", NON_EXISTENT, c_error3);
+//	int c_error3 = get_component_id_by_component_name(NON_EXISTENT);
+//	printf("ID of component '%s': %d \n", NON_EXISTENT, c_error3);
 
    component* a_component = malloc(sizeof(component));
    get_component(FIRST, a_component);
@@ -98,9 +101,9 @@ int main(void) {
          a_component->global_id);
    free(a_component);
 
-// expected error: index out of bounds
-// component* a_error_component = malloc(sizeof(component));
-// get_component(FOURTH, a_error_component);
+//	expected error: index out of bounds
+//	component* a_error_component = malloc(sizeof(component));
+//	get_component(FOURTH, a_error_component);
 
    component* b_component = malloc(sizeof(component));
    get_component_by_component_id(SECOND_ID, b_component);
@@ -109,58 +112,58 @@ int main(void) {
    free(b_component);
 
 // expected error: no such ID
-// component* error_component = malloc(sizeof(component));
-// get_component_by_component_id(FOURTH_ID, error_component);
+//	component* error_component = malloc(sizeof(component));
+//	get_component_by_component_id(FOURTH_ID, error_component);
 
    component* c_component = malloc(sizeof(component));
    get_component_by_component_name(FIRST_NAME, c_component);
    printf("Component by name w/ name %s and id %d\n", c_component->name,
-          c_component->global_id);
+         c_component->global_id);
    free(c_component);
 
-// component* c_error_component = malloc(sizeof(component));
+//	component* c_error_component = malloc(sizeof(component));
 // expected error: string NULL
-// get_component_by_component_name(NULL, c_error_component);
+//	get_component_by_component_name(NULL, c_error_component);
 // expected error: string empty
-// get_component_by_component_name(EMPTY, c_error_component);
+//	get_component_by_component_name(EMPTY, c_error_component);
 // expected error: no such ID
-// get_component_by_component_name(NON_EXISTENT, c_error_component);
+//	get_component_by_component_name(NON_EXISTENT, c_error_component);
 
-   char* a_name = get_component_name(FIRST);
+   const char * a_name = get_component_name(FIRST);
    printf("Get component name of %d: %s \n", FIRST, a_name);
 
 // expected error: index out of bounds
-// char* a_error_name = get_component_name(FOURTH);
+// char * a_error_name = get_component_name(FOURTH);
 
-   char* b_name = get_component_name_by_component_id(FIRST_ID);
+   const char * b_name = get_component_name_by_component_id(FIRST_ID);
    printf("Get component name by component ID %d: %s \n", FIRST_ID, b_name);
 
 // expected error: no such ID
-// char* b_error_name = get_component_name_by_component_id(FOURTH_ID);
+// char * b_error_name = get_component_name_by_component_id(FOURTH_ID);
 
-   char* a_model = get_component_model(FIRST);
+   const char * a_model = get_component_model(FIRST);
    printf("Get component model of %d: %s \n", FIRST, a_model);
 
 // expected error: index out of bounds
-// char* a_error_model = get_component_model(FOURTH);
+// char * a_error_model = get_component_model(FOURTH);
 
-   char* b_model = get_component_model_by_component_id(FIRST_ID);
+   const char * b_model = get_component_model_by_component_id(FIRST_ID);
    printf("Get component model by component ID %d: %s \n", FIRST_ID, b_model);
 
 // expected error: no such ID
-// char* b_error_model = get_component_model_by_component_id(FOURTH_ID);
+// char * b_error_model = get_component_model_by_component_id(FOURTH_ID);
 
-   char* a_simulated = get_component_simulated(FIRST);
+   const char * a_simulated = get_component_simulated(FIRST);
    printf("Get component simulated of %d: %s \n", FIRST, a_simulated);
 
 // expected error: index out of bounds
-// char* a_error_simulated = get_component_simulated(FOURTH);
+// char * a_error_simulated = get_component_simulated(FOURTH);
 
-   char* b_simulated = get_component_simulated_by_component_id(FIRST_ID);
+   const char * b_simulated = get_component_simulated_by_component_id(FIRST_ID);
    printf("Get component simulated by ID %d: %s \n", FIRST_ID, b_simulated);
 
 // expected error: no such ID
-// char* b_error_simulated = get_component_simulated_by_component_id(FOURTH_ID);
+// char * b_error_simulated = get_component_simulated_by_component_id(FOURTH_ID);
 
    int a_timestep = get_component_timestep(FIRST);
    printf("Get component timestep of %d: %d \n", FIRST, a_timestep);
@@ -174,19 +177,19 @@ int main(void) {
 // expected error: no such ID
 // int b_error_timestep = get_component_timestep_by_component_id(FOURTH_ID);
 
-   char* a_timestep_unit = get_component_timestep_unit(FIRST);
+   const char * a_timestep_unit = get_component_timestep_unit(FIRST);
    printf("Get component timestep unit of %d: %s \n", FIRST, a_timestep_unit);
 
 // expected error: index out of bounds
-//   char* a_error_timestep_unit = get_component_timestep_unit(FOURTH);
+//   char * a_error_timestep_unit = get_component_timestep_unit(FOURTH);
 
-   char* b_timestep_unit = get_component_timestep_unit_by_component_id(
+   const char * b_timestep_unit = get_component_timestep_unit_by_component_id(
          FIRST_ID);
    printf("Get component timestep unit by ID %d: %s \n", FIRST_ID,
          b_timestep_unit);
 
 // expected error: no such ID
-//   char* b_error_timestep_unit = get_component_timestep_unit_by_component_id(
+//   char * b_error_timestep_unit = get_component_timestep_unit_by_component_id(
 //            FOURTH_ID);
 
    int a_no_t = get_number_of_transients_in_component(FIRST);
@@ -263,13 +266,13 @@ int main(void) {
       printf("Transient with ID '%d' does not exist. \n", THIRTEENTH_ID);
    }
 
-   char* a_standard_name = get_transient_standard_name_by_transient_id(
+   const char * a_standard_name = get_transient_standard_name_by_transient_id(
          FIRST_ID);
    printf("Get transient standard name by transient ID %d: %s \n", FIRST_ID,
          a_standard_name);
 
    // expected error: no such ID
-//   char* a_error_standard_name = get_transient_standard_name_by_transient_id(
+//   char * a_error_standard_name = get_transient_standard_name_by_transient_id(
 //         THIRTEENTH_ID);
 
    // expected: exists == 1
@@ -339,7 +342,7 @@ int main(void) {
       printf("Grid with ID '%d' does not exist. \n", THIRTEENTH_ID);
    }
 
-   char* a_alias_name = get_grid_alias_name_by_grid_id(FIRST_ID);
+   const char * a_alias_name = get_grid_alias_name_by_grid_id(FIRST_ID);
    printf("Get grid alias name by grid ID %d: %s \n", FIRST_ID, a_alias_name);
 
    grid* g = malloc(sizeof(grid));
@@ -452,13 +455,13 @@ int main(void) {
 //   int error_coupling_period = get_coupling_period(FOURTH, SECOND);
 //   int error_coupling_period = get_coupling_period(FIRST, FOURTH);
 
-   char* coupling_unit = get_coupling_period_unit(FIRST, SECOND);
+   const char * coupling_unit = get_coupling_period_unit(FIRST, SECOND);
    printf("Get coupling period unit (of couple %d, transient couple %d): %s \n",
          FIRST, SECOND, coupling_unit);
 
    // expected error: index out of bounds
-//   char* error_coupling_unit = get_coupling_period_unit(FIRST, FOURTH);
-//   char* error_coupling_unit = get_coupling_period_unit(FOURTH, SECOND);
+//   char * error_coupling_unit = get_coupling_period_unit(FIRST, FOURTH);
+//   char * error_coupling_unit = get_coupling_period_unit(FOURTH, SECOND);
 
    operation o = get_coupling_period_operation(FIRST, SECOND);
    if (o == T_ACCUMULATE) {
@@ -487,7 +490,7 @@ int main(void) {
 //   int error_lag = get_coupling_lag(FOURTH, SECOND);
 //   int error_lag = get_coupling_lag(FIRST, FOURTH);
 
-   char* lag_unit = get_coupling_lag_unit(FIRST, SECOND);
+   const char * lag_unit = get_coupling_lag_unit(FIRST, SECOND);
    printf("Get coupling lag unit (of couple %d, transient couple %d): %s \n",
          FIRST, SECOND, lag_unit);
 
@@ -517,7 +520,7 @@ int main(void) {
    for (i = 0; i < no_interpolations; i++) {
       enum interpolation_list interpolation = get_interpolation_method(FIRST,
             SECOND, i);
-      char* interpolation_name = interpolation_enum_to_string(interpolation);
+      char * interpolation_name = interpolation_enum_to_string(interpolation);
       printf("   Interpolation #%d: %s \n", i, interpolation_name);
    }
 
@@ -548,7 +551,7 @@ int main(void) {
 //   int error_has_parameters = interpolation_has_parameters(FIRST, FIRST, FOURTH);
 
    // expected: has_parameter = 1
-   char* parameter = "n";
+   char * parameter = "n";
    int has_parameter = interpolation_has_parameter(FIRST, SECOND, SECOND,
          parameter);
    if (has_parameter) {
@@ -570,19 +573,19 @@ int main(void) {
 //   int error_has_parameter = interpolation_has_parameter(FIRST, FOURTH, FIRST, parameter);
 //   int error_has_parameter = interpolation_has_parameter(FIRST, FIRST, FOURTH, parameter);
 
-   char* parameter_value = get_interpolation_parameter_value(FIRST, SECOND,
+   const char * parameter_value = get_interpolation_parameter_value(FIRST, SECOND,
          SECOND, parameter);
    printf(
          "Parameter value of attribute '%s' (couple %d, transient couple %d, interpolation %d): '%s' \n",
          parameter, FIRST, SECOND, SECOND, parameter_value);
 
-//   char* error_parameter_value = get_interpolation_parameter_value(FOURTH,
+//   char * error_parameter_value = get_interpolation_parameter_value(FOURTH,
 //         SECOND, SECOND, parameter);
-//   char* error_parameter_value = get_interpolation_parameter_value(FIRST,
+//   char * error_parameter_value = get_interpolation_parameter_value(FIRST,
 //         FOURTH, SECOND, parameter);
-//   char* error_parameter_value = get_interpolation_parameter_value(FIRST,
+//   char * error_parameter_value = get_interpolation_parameter_value(FIRST,
 //         SECOND, FOURTH, parameter);
-//   char* error_parameter_value = get_interpolation_parameter_value(FIRST,
+//   char * error_parameter_value = get_interpolation_parameter_value(FIRST,
 //         SECOND, SECOND, NON_EXISTENT);
 
    // expected: exists == 1
@@ -611,14 +614,14 @@ int main(void) {
 //   double error_mask_value = get_mask_value(FIRST, FOURTH);
 //   double error_mask_value = get_mask_value(FOURTH, FIRST);
 
-   char* output_done_by = get_debug_mode_output_done_by(FIRST, FIRST);
+   const char * output_done_by = get_debug_mode_output_done_by(FIRST, FIRST);
    printf(
          "Get debug_mode output_done_by of transient couple %d in couple %d: %s \n",
          FIRST, FIRST, output_done_by);
 
    // expected error: index out of bounds
-//   char* error_output_done_by = get_debug_mode_output_done_by(FIRST, FOURTH);
-//   char* error_output_done_by = get_debug_mode_output_done_by(FOURTH, FIRST);
+//   char * error_output_done_by = get_debug_mode_output_done_by(FIRST, FOURTH);
+//   char * error_output_done_by = get_debug_mode_output_done_by(FOURTH, FIRST);
 
    // expected: exists == 1
    exists = has_debug_mode_before_interpolation_value(FIRST, FIRST);
@@ -649,13 +652,10 @@ int main(void) {
 
    printf("\n");
 
-   char* num = "hjkl";
-   int is_num = is_numeric(num);
-   printf("Is num: %d \n", is_num);
-
 
 
    //* destroy ****************************************************************/
+
 
    destroy_config_xml();
    return EXIT_SUCCESS;
