@@ -83,16 +83,16 @@ int main () {
   printf (". main: calling yac_cdef_comp\n");
 #endif
   if ( rank == 0 ) {
-    yac_cdef_comp ( "ICON-ocean", &comp_ids[i] );
+    yac_cdef_comp ( "ICON-ocean", &comp_ids[0] );
 #ifdef VERBOSE
-    printf ( ". main: defined one component with local comp ID %i \n", comp_ids[i] );
+    printf ( ". main: defined ICON-ocean      with local comp ID %i \n", comp_ids[0] );
 #endif
     nbr_active_comps++;
   }
   if ( rank == 1 ) {
-    yac_cdef_comp ( "ICON-atmosphere", &comp_ids[i] );
+    yac_cdef_comp ( "ICON-atmosphere", &comp_ids[0] );
 #ifdef VERBOSE
-    printf ( ". main: defined one component with local comp ID %i \n", comp_ids[i] );
+    printf ( ". main: defined ICON-atmosphere with local comp ID %i \n", comp_ids[0] );
 #endif
     nbr_active_comps++;
   }
