@@ -109,6 +109,7 @@ struct interpolation_method_nnn {
    unsigned points_idx;                       //!< index of the points set of field that is to be used for the interpolation
    struct interpolation_method_data_request ** data_request;
    struct interpolation_method_nnn_tags tags;
+   enum interpolation_method_nnn_mask_handing mask_handling;
 };
 
 /**
@@ -666,7 +667,8 @@ static double get_max_search_distance(struct tgt_point_search_data * tgt_point_d
 //! searches in the local data for source points
 static void
 nnn_search_local(struct search_data * search_data, unsigned points_idx,
-                 struct coupling_field * field, unsigned num_src_per_tgt) {
+                 struct coupling_field * field, unsigned num_src_per_tgt,
+                 enum interpolation_method_nnn_mask_handing mask_handling) {
 
    unsigned i, j, k, l;
    struct grid_cell cell;
@@ -778,6 +780,18 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
 
                src_point.distance = get_vector_angle_rad(xyz, curr_tgt_point_data->circle.base_vector);
                src_point.global_id = global_ids[local_point_idx[k]];
+
+               struct mask * mask;
+
+               if (field->masks != NULL)
+                  mask = field->masks[subdomain_id][points_idx];
+               else
+                  mask = NULL;
+
+               // if the point is masked and if we have to ignore masked points
+               if (mask != NULL && mask->mask[local_point_idx[k]] &&
+                   mask_handling == NNN_NO_MASKED_POINTS) continue;
+
                // if current point is a halo point
                if (is_halo_point(field->domain, subdomain_id, location,
                                  local_point_idx[k], &rank)) {
@@ -1544,7 +1558,8 @@ static void recv_results_callback(struct communicator * comm, struct comm_messag
    }
 
    // local search
-   nnn_search_local(search_data, method->points_idx, method->field, method->n);
+   nnn_search_local(search_data, method->points_idx, method->field, method->n,
+                    method->mask_handling);
 
    int request_flag;
 
@@ -1737,7 +1752,8 @@ static void receive_search_request_callback(struct communicator * comm,
                              method->field->domain, method->n, search_data, *comm);
 
    // local search
-   nnn_search_local(search_data, method->points_idx, method->field, method->n);
+   nnn_search_local(search_data, method->points_idx, method->field, method->n,
+                    method->mask_handling);
 
    int request_flag;
 
@@ -1806,9 +1822,10 @@ recv_results_or_search_request_callback(struct communicator * comm,
 
 //! constructor for a nearest neighbour interpolation method
 struct interpolation_method *
-new_interpolation_method_nnn(struct global_search * search,
-                             struct coupling_field * field,
-                             unsigned n, unsigned points_idx) {
+new_interpolation_method_nnn_mask(struct global_search * search,
+                                  struct coupling_field * field,
+                                  unsigned n, unsigned points_idx,
+                                  enum interpolation_method_nnn_mask_handing mask_handling) {
 
    struct interpolation_method_nnn * method;
 
@@ -1821,6 +1838,7 @@ new_interpolation_method_nnn(struct global_search * search,
    method->finish_user_data = NULL;
    method->n = n;
    method->points_idx = points_idx;
+   method->mask_handling = mask_handling;
 
    generate_interpolation_method_nnn_tag(method);
 
@@ -1836,6 +1854,16 @@ new_interpolation_method_nnn(struct global_search * search,
                      "index\n", __FILE__, __LINE__);
 
    return (struct interpolation_method *)method;
+}
+
+//! constructor for a nearest neighbour interpolation method
+struct interpolation_method *
+new_interpolation_method_nnn(struct global_search * search,
+                             struct coupling_field * field,
+                             unsigned n, unsigned points_idx) {
+
+   return (struct interpolation_method *)new_interpolation_method_nnn_mask(
+      search, field, n, points_idx, NNN_IGNORE);
 }
 
 /**
@@ -2017,7 +2045,7 @@ static void do_search_continue_nnn_2(void * user_data,
    check_initial_cells(&(data->search_data), method_nnn->field);
 
    nnn_search_local(&(data->search_data), method_nnn->points_idx, method_nnn->field,
-                    method_nnn->n);
+                    method_nnn->n, method_nnn->mask_handling);
 
    int request_flag;
 
