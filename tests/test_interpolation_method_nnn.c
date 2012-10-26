@@ -171,7 +171,7 @@ int main (void) {
       for (i = 0; i < 3; ++i) {
          do_search_interpolation_method(interpolation_method_stack[i],
             interpolation_plan_element_stack[i], global_ids[i], coordiantes_x_tgt[i],
-            coordiantes_y_tgt[i], num_points, num_interpolated_points+i, 0);
+            coordiantes_y_tgt[i], CELL, num_points, num_interpolated_points+i, 0);
          enddef_interpolation_method(interpolation_method_stack[i]);
       }
 
@@ -483,7 +483,7 @@ int main (void) {
          for (i = 0; i < 2; ++i)
             do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
-               coordiantes_x_tgt[i][j], coordiantes_y_tgt[i][j], num_points,
+               coordiantes_x_tgt[i][j], coordiantes_y_tgt[i][j], CELL, num_points,
                num_interpolated_points[i]+j, 0);
          for (i = 0; i < 2; ++i)
             enddef_interpolation_method(interpolation_method_stack[i][j]);
@@ -914,7 +914,7 @@ int main (void) {
          for (i = 0; i < 2; ++i)
             do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
-               coordiantes_x_tgt[i][j], coordiantes_y_tgt[i][j], num_points,
+               coordiantes_x_tgt[i][j], coordiantes_y_tgt[i][j], CELL, num_points,
                num_interpolated_points[i]+j, 0);
          for (i = 0; i < 2; ++i)
             enddef_interpolation_method(interpolation_method_stack[i][j]);
@@ -1317,7 +1317,7 @@ int main (void) {
          for (i = 0; i < 2; ++i)
             do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
-               coordiantes_x_tgt[i][j], coordiantes_y_tgt[i][j], num_points,
+               coordiantes_x_tgt[i][j], coordiantes_y_tgt[i][j], CELL, num_points,
                num_interpolated_points[i]+j, 0);
          for (i = 0; i < 2; ++i)
             enddef_interpolation_method(interpolation_method_stack[i][j]);

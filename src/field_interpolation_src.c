@@ -252,6 +252,10 @@ process_collected_target_requests(struct field_interpolation_src * interp_src,
 
    unsigned offset = 0;
 
+   enum location tgt_point_location;
+
+   tgt_point_location = search_data->target_requests[0].point_location;
+
    // merge information of all target requests
    for (i = 0; i < search_data->num_target_requests; ++i) {
 
@@ -269,6 +273,11 @@ process_collected_target_requests(struct field_interpolation_src * interp_src,
              sizeof(*(search_data->collected_y_coordinates)));
 
       offset += search_data->target_requests[i].num_points;
+
+      if (tgt_point_location != search_data->target_requests[i].point_location)
+        abort_message("ERROR: mismatching target point location"
+                      "(process_collected_target_requests)\n",
+                      __FILE__, __LINE__);
    }
 
    // apply method stack to collected target information
@@ -276,7 +285,7 @@ process_collected_target_requests(struct field_interpolation_src * interp_src,
                                   search_data->collected_global_ids,
                                   search_data->collected_x_coordinates,
                                   search_data->collected_y_coordinates,
-                                  search_data->total_num_points,
+                                  tgt_point_location, search_data->total_num_points,
                                   search_data->num_interpolated_points_per_method,
                                   interp_src->num_points_per_subdomain);
 }

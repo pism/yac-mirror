@@ -233,7 +233,7 @@ void source_main(struct communicator global_comm,
    // do the interpolation search
 
    do_search_interpolation_method(method_stack, plan_stack, global_ids,
-                                  tgt_coordinates_x, tgt_coordinates_y, num_points,
+                                  tgt_coordinates_x, tgt_coordinates_y, CELL, num_points,
                                   num_interpolated_points, 1);
    enddef_interpolation_method(method_stack);
 

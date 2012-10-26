@@ -376,7 +376,7 @@ void source_main(struct communicator global_comm,
    for (i = 0; i < 2; ++i) {
       do_search_interpolation_method(interpolation_method_stack[i],
          interpolation_plan_element_stack[i], global_ids[i], coordiantes_x_tgt[i],
-         coordiantes_y_tgt[i], num_points, num_interpolated_points+i, 0);
+         coordiantes_y_tgt[i], CORNER, num_points, num_interpolated_points+i, 0);
       enddef_interpolation_method(interpolation_method_stack[i]);
    }
 

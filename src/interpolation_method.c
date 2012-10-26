@@ -303,6 +303,7 @@ void do_search_interpolation_method(struct interpolation_method ** method,
                                     int * global_ids,
                                     double * x_coordinates,
                                     double * y_coordinates,
+                                    enum location location,
                                     unsigned num_points,
                                     unsigned * num_interpolated_points,
                                     unsigned num_points_per_subdomain) {

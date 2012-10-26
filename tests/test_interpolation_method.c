@@ -150,7 +150,7 @@ int main (void) {
       unsigned num_interpolated_points;
 
       do_search_interpolation_method(interpolation_method_stack,
-         interpolation_plan_element_stack, global_ids, NULL, NULL, num_points,
+         interpolation_plan_element_stack, global_ids, NULL, NULL, CORNER, num_points,
          &num_interpolated_points, 0);
       enddef_interpolation_method(interpolation_method_stack);
 
@@ -327,7 +327,7 @@ int main (void) {
       double coordiantes_y[12] = {0.5,0.5,0.5,1.5,1.5,1.5,2.5,2.5,2.5,3.5,3.5,3.5};
 
       do_search_interpolation_method(method_stack, plan_stack, global_ids,
-         coordiantes_x, coordiantes_y, num_points, num_interpolated_points, 1);
+         coordiantes_x, coordiantes_y, CORNER, num_points, num_interpolated_points, 1);
       enddef_interpolation_method(method_stack);
 
       //----------------------
@@ -585,10 +585,10 @@ int main (void) {
       double coordiantes_y_tgt_cells[2][8] = {{1,1,2,2,3,3,4,4},{1,1,2,2,3,3,4,4}};
 
       do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
-         global_ids[0], coordiantes_x_tgt_cells[0], coordiantes_y_tgt_cells[0],
+         global_ids[0], coordiantes_x_tgt_cells[0], coordiantes_y_tgt_cells[0], CORNER,
          num_points, num_interpolated_points+0, 1);
       do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
-         global_ids[1], coordiantes_x_tgt_cells[1], coordiantes_y_tgt_cells[1],
+         global_ids[1], coordiantes_x_tgt_cells[1], coordiantes_y_tgt_cells[1], CORNER,
          num_points, num_interpolated_points+1, 1);
       enddef_interpolation_method(method_stack[0]);
       enddef_interpolation_method(method_stack[1]);
@@ -857,10 +857,10 @@ int main (void) {
                                               {0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5}};
 
       do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
-         global_ids[0], coordiantes_x_tgt_cells[0], coordiantes_y_tgt_cells[0],
+         global_ids[0], coordiantes_x_tgt_cells[0], coordiantes_y_tgt_cells[0], CORNER,
          num_points, num_interpolated_points+0, 1);
       do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
-         global_ids[1], coordiantes_x_tgt_cells[1], coordiantes_y_tgt_cells[1],
+         global_ids[1], coordiantes_x_tgt_cells[1], coordiantes_y_tgt_cells[1], CORNER,
          num_points, num_interpolated_points+1, 1);
       enddef_interpolation_method(method_stack[0]);
       enddef_interpolation_method(method_stack[1]);
@@ -1161,10 +1161,10 @@ int main (void) {
                                               {0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5}};
 
       do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
-         global_ids[0], coordiantes_x_tgt_cells[0], coordiantes_y_tgt_cells[0],
+         global_ids[0], coordiantes_x_tgt_cells[0], coordiantes_y_tgt_cells[0], CORNER,
          num_points, num_interpolated_points+0, 2);
       do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
-         global_ids[1], coordiantes_x_tgt_cells[1], coordiantes_y_tgt_cells[1],
+         global_ids[1], coordiantes_x_tgt_cells[1], coordiantes_y_tgt_cells[1], CORNER,
          num_points, num_interpolated_points+1, 2);
       enddef_interpolation_method(method_stack[0]);
       enddef_interpolation_method(method_stack[1]);
@@ -1416,7 +1416,7 @@ int main (void) {
       for (i = 0; i < 4; ++i)
          do_search_interpolation_method(interpolation_method_stack[i],
             interpolation_plan_element_stack[i], global_ids[i], coordiantes_x_search,
-            coordiantes_y_search, num_points, num_interpolated_points+i, 0);
+            coordiantes_y_search, CORNER, num_points, num_interpolated_points+i, 0);
       for (i = 0; i < 4; ++i)
          enddef_interpolation_method(interpolation_method_stack[i]);
 
