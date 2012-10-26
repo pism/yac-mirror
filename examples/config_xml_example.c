@@ -85,7 +85,7 @@ int main(void) {
    printf("ID of component %d: %d\n", FIRST, b);
 
 // expected error: index out of bounds
-//	int c_error = get_component_id(FOURTH);
+// int c_error = get_component_id(FOURTH);
 
    int c = get_component_id_by_component_name(FIRST_NAME);
    printf("ID of component '%s': %d \n", FIRST_NAME, c);
@@ -93,20 +93,21 @@ int main(void) {
 // expected error: string NULL
 // int c_error1 = get_component_id_by_component_name(NULL);
 // expected error: string empty
-//	int c_error2 = get_component_id_by_component_name(EMPTY);
+// int c_error2 = get_component_id_by_component_name(EMPTY);
 // expected error: none, but return value of component id == -1
-//	int c_error3 = get_component_id_by_component_name(NON_EXISTENT);
-//	printf("ID of component '%s': %d \n", NON_EXISTENT, c_error3);
+// int c_error3 = get_component_id_by_component_name(NON_EXISTENT);
+// printf("ID of component '%s': %d \n", NON_EXISTENT, c_error3);
 
    component* a_component = malloc(sizeof(component));
    get_component(FIRST, a_component);
    printf("Get component %d: name %s and id %d\n", FIRST, a_component->name,
          a_component->global_id);
+//   free(a_component->name);
    free(a_component);
 
-//	expected error: index out of bounds
-//	component* a_error_component = malloc(sizeof(component));
-//	get_component(FOURTH, a_error_component);
+// expected error: index out of bounds
+// component* a_error_component = malloc(sizeof(component));
+// get_component(FOURTH, a_error_component);
 
    component* b_component = malloc(sizeof(component));
    get_component_by_component_id(SECOND_ID, b_component);
@@ -115,8 +116,8 @@ int main(void) {
    free(b_component);
 
 // expected error: no such ID
-//	component* error_component = malloc(sizeof(component));
-//	get_component_by_component_id(FOURTH_ID, error_component);
+// component* error_component = malloc(sizeof(component));
+// get_component_by_component_id(FOURTH_ID, error_component);
 
    component* c_component = malloc(sizeof(component));
    get_component_by_component_name(FIRST_NAME, c_component);
@@ -124,13 +125,13 @@ int main(void) {
          c_component->global_id);
    free(c_component);
 
-//	component* c_error_component = malloc(sizeof(component));
+// component* c_error_component = malloc(sizeof(component));
 // expected error: string NULL
-//	get_component_by_component_name(NULL, c_error_component);
+// get_component_by_component_name(NULL, c_error_component);
 // expected error: string empty
-//	get_component_by_component_name(EMPTY, c_error_component);
+// get_component_by_component_name(EMPTY, c_error_component);
 // expected error: no such ID
-//	get_component_by_component_name(NON_EXISTENT, c_error_component);
+// get_component_by_component_name(NON_EXISTENT, c_error_component);
 
    const char * a_name = get_component_name(FIRST);
    printf("Get component name of %d: %s \n", FIRST, a_name);
@@ -298,6 +299,12 @@ int main(void) {
    printf("Get transient %d: name '%s', ID %d \n", FIRST, a_t->name,
          a_t->global_id);
    free(a_t);
+
+   transient* b_t = malloc(sizeof(transient));
+   get_transient(FIRST, b_t);
+   printf("Get transient %d: name '%s', ID %d \n", FIRST, b_t->name,
+         b_t->global_id);
+   free(b_t);
 
    // expected error: index out of bounds
 //   transient* a_error_t = malloc(sizeof(transient));
@@ -576,11 +583,12 @@ int main(void) {
 //   int error_has_parameter = interpolation_has_parameter(FIRST, FOURTH, FIRST, parameter);
 //   int error_has_parameter = interpolation_has_parameter(FIRST, FIRST, FOURTH, parameter);
 
-   const char * parameter_value = get_interpolation_parameter_value(FIRST, SECOND,
+   char * parameter_value = get_interpolation_parameter_value(FIRST, SECOND,
          SECOND, parameter);
    printf(
          "Parameter value of attribute '%s' (couple %d, transient couple %d, interpolation %d): '%s' \n",
          parameter, FIRST, SECOND, SECOND, parameter_value);
+   free(parameter_value);
 
 //   char * error_parameter_value = get_interpolation_parameter_value(FOURTH,
 //         SECOND, SECOND, parameter);
@@ -662,12 +670,4 @@ int main(void) {
 
    destroy_config_xml();
    return EXIT_SUCCESS;
-}
-
-int is_numeric(const char* s) {
-   if (s == NULL || *s == '\0' || isspace(*s))
-      return 0;
-   char* p;
-   strtod(s, &p);
-   return (*p == '\0');
 }

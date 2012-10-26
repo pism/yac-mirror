@@ -897,7 +897,7 @@ int interpolation_has_parameter(const int couple_index,
  * @param parameter              name of attribute specifying the parameter
  * @returns value of attribute specified by parameter in \<interpolation\> element
  */
-const char * get_interpolation_parameter_value(const int couple_index,
+char * get_interpolation_parameter_value(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter);
 
