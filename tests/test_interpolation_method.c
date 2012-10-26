@@ -12,6 +12,7 @@
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_avg.h"
 #include "fields.h"
+#include "utils.h"
 
 void check_data_request(struct interpolation_method_data_request * request,
                         struct interpolation_method_data_request* ref_request,
@@ -25,6 +26,8 @@ delete_interpolation_method_data_request_stack(
 int main (void) {
 
    unsigned i, j;
+
+   unsigned component_id = pointer_to_unique_id(NULL);
 
    { // simple fixed value "interpolation" on a single process
 
@@ -126,7 +129,7 @@ int main (void) {
 
       struct coupling_field field;
 
-      init_coupling_field(&field, "field name", 0, &l_domain_p1, NULL, NULL, 0);
+      init_coupling_field(&field, "field name", component_id, &l_domain_p1, NULL, NULL, 0);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -300,7 +303,7 @@ int main (void) {
       struct points ** points_set_src[2] = {points_per_subdomain[0],
                                             points_per_subdomain[1]};
 
-      init_coupling_field(&field_src, "field name", 0, &domain_src, points_set_src, NULL, 1);
+      init_coupling_field(&field_src, "field name", component_id, &domain_src, points_set_src, NULL, 1);
 
       //-----------------------------------------
       // test generation of interpolation method
@@ -554,8 +557,8 @@ int main (void) {
       struct points ** point_sets[2][1] = {{points_per_subdomain[0]},
                                            {points_per_subdomain[1]}};
 
-      init_coupling_field(field_src+0, "field name", 0, &l_domain_p1_src, point_sets[0], NULL, 1);
-      init_coupling_field(field_src+1, "field name", 0, &l_domain_p2_src, point_sets[1], NULL, 1);
+      init_coupling_field(field_src+0, "field name", component_id, &l_domain_p1_src, point_sets[0], NULL, 1);
+      init_coupling_field(field_src+1, "field name", component_id, &l_domain_p2_src, point_sets[1], NULL, 1);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -826,8 +829,8 @@ int main (void) {
       struct points ** point_sets[2][1] = {{points_per_subdomain[0]},
                                            {points_per_subdomain[1]}};
 
-      init_coupling_field(field_src+0, "field name", 0, &l_domain_p1_src, point_sets[0], NULL, 1);
-      init_coupling_field(field_src+1, "field name", 0, &l_domain_p2_src, point_sets[1], NULL, 1);
+      init_coupling_field(field_src+0, "field name", component_id, &l_domain_p1_src, point_sets[0], NULL, 1);
+      init_coupling_field(field_src+1, "field name", component_id, &l_domain_p2_src, point_sets[1], NULL, 1);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -1130,8 +1133,8 @@ int main (void) {
       struct points ** point_sets[2][1] = {{points_per_subdomain[0]},
                                            {points_per_subdomain[1]}};
 
-      init_coupling_field(field_src+0, "field name", 0, &l_domain_p1_src, point_sets[0], NULL, 2);
-      init_coupling_field(field_src+1, "field name", 0, &l_domain_p2_src, point_sets[1], NULL, 2);
+      init_coupling_field(field_src+0, "field name", component_id, &l_domain_p1_src, point_sets[0], NULL, 2);
+      init_coupling_field(field_src+1, "field name", component_id, &l_domain_p2_src, point_sets[1], NULL, 2);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -1385,7 +1388,7 @@ int main (void) {
       struct coupling_field field[4];
 
       for (i = 0; i < 4; ++i)
-         init_coupling_field(field+i, "source field", 0, domain_src+i, NULL, NULL, 0);
+         init_coupling_field(field+i, "source field", component_id, domain_src+i, NULL, NULL, 0);
 
       //----------------------------------------
       // test generation of interpolation method
