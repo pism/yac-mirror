@@ -100,6 +100,9 @@ free_interpolation_method_data_request(struct interpolation_method_data_request 
  *
  * \remarks This routine only initialises the generation of the interpolation plan. It
  *          needs to be finalised by a call to \ref enddef_interpolation_method.
+ * \remarks It is valid to pass \c NULL as arguments for x_coordinates and y_coordinates,
+ *          some interpolations might not be able to handle this case and just all points
+ *          to the next interpolation on the method stack.
  */
 void do_search_interpolation_method(struct interpolation_method ** method,
                                     struct interpolation_plan_element ** plan_stack,
