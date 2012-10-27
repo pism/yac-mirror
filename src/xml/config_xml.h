@@ -49,6 +49,21 @@ typedef enum time_operation {
  */
 void init_config_xml(const char * xml_filename, const char * schema_filename);
 
+// TODO docu
+void free_xml_string(const char * string);
+
+// TODO docu
+void free_xml_transient(transient * transient);
+
+// TODO docu
+void free_xml_transients(transient * transients, const int n);
+
+// TODO docu
+void free_xml_grid(grid * grid);
+
+// TODO docu
+void free_xml_grids(grid * grids, const int n);
+
 /**
  * Frees the document tree and sets the pointers of document and coupling to \c
  * NULL.
@@ -897,7 +912,8 @@ int interpolation_has_parameter(const int couple_index,
  * @param parameter              name of attribute specifying the parameter
  * @returns value of attribute specified by parameter in \<interpolation\> element
  */
-char * get_interpolation_parameter_value(const int couple_index,
+// TODO doc: free
+const char * get_interpolation_parameter_value(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter);
 

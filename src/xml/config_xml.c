@@ -206,6 +206,36 @@ void init_config_xml(const char * xml_filename, const char * schema_filename) {
    xmlCleanupParser();
 }
 
+void free_xml_string(const char * string) {
+    xmlFree((void *) string);
+}
+
+void free_xml_transient(transient * transient) {
+   xmlFree((void *) transient->name);
+   free(transient);
+}
+
+void free_xml_transients(transient * transients, const int n) {
+   int i;
+   for (i = 0; i < n; i++) {
+      xmlFree((void *) transients[i].name);
+   }
+   free(transients);
+}
+
+void free_xml_grid(grid * grid) {
+   xmlFree((void *) grid->name);
+   free(grid);
+}
+
+void free_xml_grids(grid * grids, const int n) {
+   int i;
+   for (i = 0; i < n; i++) {
+      xmlFree((void *) grids[i].name);
+   }
+   free(grids);
+}
+
 void destroy_config_xml() {
    if (document != NULL) {
       xmlFreeDoc(document);
@@ -1102,7 +1132,7 @@ int interpolation_has_parameter(const int couple_index,
    return 0;   // does not have parameter
 }
 
-char * get_interpolation_parameter_value(const int couple_index,
+const char * get_interpolation_parameter_value(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
@@ -1117,11 +1147,7 @@ char * get_interpolation_parameter_value(const int couple_index,
       abort_message(message, __FILE__, __LINE__);
    }
 
-   // TODO better approach?
-   char * attr_cpy = malloc(sizeof(attr));
-   strcpy(attr_cpy, (char *) attr);
-   xmlFree(attr);
-   return attr_cpy;
+   return (const char *) attr;
 }
 
 int has_mask_value(const int couple_index, const int transient_couple_index) {
@@ -1148,9 +1174,7 @@ double get_mask_value(const int couple_index,
    char * value = (char *) mask_value_node->children->content;
 
    check_numeric_value(value, __LINE__);
-   double ret = atof(value);
-   xmlFree(value);
-   return ret;
+   return atof(value);
 }
 
 const char * get_debug_mode_output_done_by(const int couple_index,
