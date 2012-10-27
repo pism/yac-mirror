@@ -59,6 +59,41 @@ static const char ACCUMULATE_STR[]             = "accumulate";
 static const char AVERAGE_STR[]                = "average";
 static const char NONE_STR[]                   = "none";
 
+// strings for error messages
+static const char FILE_NOT_FOUND[] = "File %s could not be found.";
+static const char FILE_NOT_PARSED[] = "Could not parse file %s";
+static const char FILE_EMPTY[] = "File %s is empty.";
+static const char XML_NOT_VALIDATING[] = "XML does not validate against schema.";
+static const char XML_TREE_NOT_INITIALIZED[] = "XML tree not initialized.";
+static const char SCHEMA_MALFORMED[] = "Schema cannot be loaded or is not well-formed";
+static const char SCHEMA_NO_PARSER[] = "Unable to create parser context for schema";
+static const char SCHEMA_INVALID[] = "Schema is not valid";
+static const char SCHEMA_NO_VALIDATION[] = "Unable to create validation context for schema";
+static const char STRING_NULL[] = "Passed string is NULL.";
+static const char STRING_EMPTY[] = "Passed string is empty.";
+static const char NULL_POINTER_COMPONENT[] = "Passed component pointer is NULL.";
+static const char NULL_POINTER_TRANSIENT[] = "Passed transient pointer is NULL.";
+static const char NULL_POINTER_GRID[] = "Passed grid pointer is NULL.";
+static const char ATTRIBUTE_NOT_FOUND[] = "Attribute called '%s' not found.";
+static const char ATTRIBUTE_NOT_FOUND_IN_TRANSIENT_COUPLE[] = "No attribute %s found in transient couple %d in couple %d.";
+static const char COMPONENT_NOT_CONTAINED[] = "Component no. %d is not contained in XML tree. \n";
+static const char COMPONENT_INDEX_OUT_OF_BOUNDS[] = "Invalid parameter: component index out of bounds.";
+static const char TRANSIENT_NOT_CONTAINED[] = "Transient no. %d is not contained in XML tree. \n";
+static const char TRANSIENT_INDEX_OUT_OF_BOUNDS[] = "Invalid parameter: transient index out of bounds.";
+static const char GRID_NOT_CONTAINED[] = "Grid no. %d is not contained in XML tree. \n";
+static const char GRID_INDEX_OUT_OF_BOUNDS[] = "Invalid parameter: grid index out of bounds.";
+static const char COUPLE_NOT_CONTAINED[] = "Couple no. %d is not contained in XML tree. \n";
+static const char COUPLE_INDEX_OUT_OF_BOUNDS[] = "Invalid parameter: couple index out of bounds.";
+static const char TRANSIENT_COUPLE_NOT_CONTAINED[] = "Transient couple no. %d is not contained in couple no. %d in XML tree. \n";
+static const char TRANSIENT_COUPLE_INDEX_OUT_OF_BOUNDS[] = "Invalid parameter: transient couple index out of bounds.";
+static const char INTERPOLATION_NOT_CONTAINED[] = "Interpolation no. %d is not contained in XML tree. \n";
+static const char INTERPOLATION_OUT_OF_BOUNDS[] = "Invalid parameter: interpolation index out of bound.";
+static const char COMPONENT_ID_NOT_FOUND[] = "No component with ID %d found.";
+static const char TRANSIENT_ID_NOT_FOUND[] = "No transient with ID %d found.";
+static const char TRANSIENT_ID_NOT_FOUND_IN_COMPONENT_ID[] = "No transient with ID %d found in component with ID %d.";
+static const char GRID_ID_NOT_FOUND[] = "No grid with ID %d found.";
+static const char NUMERIC_VALUE_INVALID[] = "Value '%s' is not a numeric value.";
+
 //! holds the document tree
 xmlDocPtr document;
 
@@ -164,8 +199,7 @@ void init_config_xml(const char * xml_filename, const char * schema_filename) {
    // error if file does not exist
    if (!file_exists(xml_filename)) {
       char message[100];
-      snprintf(message, sizeof(message), "File %s could not be found.",
-            xml_filename);
+      snprintf(message, sizeof(message), FILE_NOT_FOUND, xml_filename);
       abort_message(message, __FILE__, __LINE__);
    }
 
@@ -174,15 +208,16 @@ void init_config_xml(const char * xml_filename, const char * schema_filename) {
    // error if parsing was not successful
    if (document == NULL) {
       char message[100];
-      snprintf(message, sizeof(message), "Could not parse file %s",
-            xml_filename);
+      snprintf(message, sizeof(message), FILE_NOT_PARSED, xml_filename);
       abort_message(message, __FILE__, __LINE__);
    }
 
    // validate XML against schema
-   if (!is_valid(document, schema_filename))
-      abort_message("XML does not validate against schema.", __FILE__,
-            __LINE__);
+   if (!is_valid(document, schema_filename)) {
+      char message[100];
+      snprintf(message, sizeof(message), XML_NOT_VALIDATING);
+      abort_message(message, __FILE__, __LINE__);
+   }
 #ifdef VERBOSE_XML
    else
    fprintf(stdout, "XML %s validates against schema.\n", xml_filename);
@@ -193,7 +228,7 @@ void init_config_xml(const char * xml_filename, const char * schema_filename) {
    // error if file was empty
    if (coupling == NULL) {
       char message[100];
-      snprintf(message, sizeof(message), "File %s is empty.", xml_filename);
+      snprintf(message, sizeof(message), FILE_EMPTY, xml_filename);
       abort_message(message, __FILE__, __LINE__);
    }
 
@@ -261,7 +296,9 @@ void destroy_config_xml() {
    no_of_couples = -1;
    free(no_of_transient_couples);
    no_of_transient_couples = NULL;
+#ifdef VERBOSE_XML
    fprintf(stdout, "Successfully freed document tree.\n");
+#endif
 }
 
 
@@ -606,8 +643,7 @@ int get_grid_id_by_transient_id_in_component(const int component_index,
 
    char message[100];
    snprintf(message, sizeof(message),
-         "No transient with ID %d found in component %d.", transient_id,
-         component_index);
+         TRANSIENT_ID_NOT_FOUND_IN_COMPONENT_ID, transient_id, component_index);
    abort_message(message, __FILE__, __LINE__);
    return -1;
 }
@@ -649,8 +685,7 @@ int get_grid_id_by_transient_id_by_component_id(const int component_id,
 
    char message[100];
    snprintf(message, sizeof(message),
-         "No transient with ID %d found in component with ID %d.", transient_id,
-         component_id);
+         TRANSIENT_ID_NOT_FOUND_IN_COMPONENT_ID, transient_id, component_id);
    abort_message(message, __FILE__, __LINE__);
    return -1;
 }
@@ -754,8 +789,7 @@ void get_transient_by_id(const int transient_id, transient * transient) {
    }
 
    char message[100];
-   snprintf(message, sizeof(message), "No transient with ID %d found.",
-         transient_id);
+   snprintf(message, sizeof(message), TRANSIENT_ID_NOT_FOUND, transient_id);
    abort_message(message, __FILE__, __LINE__);
 }
 
@@ -1169,8 +1203,7 @@ const char * get_interpolation_parameter_value(const int couple_index,
    xmlChar * attr = xmlGetProp(interpolation_node, (const xmlChar *) parameter);
    if (attr == NULL) {
       char message[100];
-      snprintf(message, sizeof(message), "Attribute called '%s' not found.",
-                  parameter);
+      snprintf(message, sizeof(message), ATTRIBUTE_NOT_FOUND, parameter);
       abort_message(message, __FILE__, __LINE__);
    }
 
@@ -1242,8 +1275,8 @@ int get_debug_mode_before_interpolation(const int couple_index,
          transient_couple_index)) {
       char message[100];
       snprintf(message, sizeof(message),
-            "No before_interpolation attribute at couple %d, transient couple %d.",
-            couple_index, transient_couple_index);
+            ATTRIBUTE_NOT_FOUND_IN_TRANSIENT_COUPLE, BEFORE_INTERPOLATION,
+            transient_couple_index, couple_index);
       abort_message(message, __FILE__, __LINE__);
    }
 
@@ -1294,28 +1327,25 @@ static int file_exists(const char * filename) {
 static int is_valid(const xmlDocPtr doc, const char * schema_filename) {
    xmlDocPtr schema_doc = xmlReadFile(schema_filename, NULL, XML_PARSE_NONET);
    if (schema_doc == NULL) {
-      abort_message("Schema cannot be loaded or is not well-formed", __FILE__,
-            __LINE__);
+      abort_message((char *) SCHEMA_MALFORMED, __FILE__, __LINE__);
    }
    xmlSchemaParserCtxtPtr parser_ctxt = xmlSchemaNewDocParserCtxt(schema_doc);
    if (parser_ctxt == NULL) {
       xmlFreeDoc(schema_doc);
-      abort_message("Unable to create parser context for schema", __FILE__,
-            __LINE__);
+      abort_message((char *) SCHEMA_NO_PARSER, __FILE__, __LINE__);
    }
    xmlSchemaPtr schema = xmlSchemaParse(parser_ctxt);
    if (schema == NULL) {
       xmlSchemaFreeParserCtxt(parser_ctxt);
       xmlFreeDoc(schema_doc);
-      abort_message("Schema is not valid", __FILE__, __LINE__);
+      abort_message((char *) SCHEMA_INVALID, __FILE__, __LINE__);
    }
    xmlSchemaValidCtxtPtr valid_ctxt = xmlSchemaNewValidCtxt(schema);
    if (valid_ctxt == NULL) {
       xmlSchemaFree(schema);
       xmlSchemaFreeParserCtxt(parser_ctxt);
       xmlFreeDoc(schema_doc);
-      abort_message("Unable to create validation context for schema", __FILE__,
-            __LINE__);
+      abort_message((char *) SCHEMA_NO_VALIDATION, __FILE__, __LINE__);
    }
    int is_valid = (xmlSchemaValidateDoc(valid_ctxt, doc) == 0);
    xmlSchemaFreeValidCtxt(valid_ctxt);
@@ -1329,35 +1359,35 @@ static void check_init(const int line) {
    if (document == NULL || coupling == NULL
          || no_of_transients == -1|| no_of_components == -1
          || no_of_couples == -1 || no_of_transient_couples == NULL) {
-      abort_message ("XML tree not initialized.", __FILE__, line);
+      abort_message ((char *) XML_TREE_NOT_INITIALIZED, __FILE__, line);
    }
 }
 
 static void check_string(const char * string, const int line) {
    check_init(line);
    if (string == NULL) {
-      abort_message("Passed string is NULL.", __FILE__, line);
+      abort_message((char *) STRING_NULL, __FILE__, line);
    }
    if (strcmp(string, "") == 0) {
-      abort_message("Passed string is empty.", __FILE__, line);
+      abort_message((char *) STRING_EMPTY, __FILE__, line);
    }
 }
 
 static void check_component_pointer(const component * ptr, const int line) {
    if (ptr == NULL) {
-      abort_message("Passed component pointer is NULL.", __FILE__, line);
+      abort_message((char *) NULL_POINTER_COMPONENT, __FILE__, line);
    }
 }
 
 static void check_transient_pointer(const transient * ptr, const int line) {
    if (ptr == NULL) {
-      abort_message("Passed transient pointer is NULL.", __FILE__, line);
+      abort_message((char *) NULL_POINTER_TRANSIENT, __FILE__, line);
    }
 }
 
 static void check_grid_pointer(const grid * ptr, const int line) {
    if (ptr == NULL) {
-      abort_message("Passed grid pointer is NULL.", __FILE__, line);
+      abort_message((char *) NULL_POINTER_GRID, __FILE__, line);
    }
 }
 
@@ -1366,10 +1396,9 @@ static void check_component_parameter(const int component_index,
    check_init(line);
    if (component_index >= no_of_components) {
       char message[256];
-      snprintf(message, sizeof(message),
-            "Component no. %d is not contained in XML tree. \n",
+      snprintf(message, sizeof(message), COMPONENT_NOT_CONTAINED,
             component_index);
-      strcat(message, "Invalid parameter: component index out of bounds.");
+      strcat(message, COMPONENT_INDEX_OUT_OF_BOUNDS);
       abort_message(message, __FILE__, line);
    }
 }
@@ -1379,10 +1408,9 @@ static void check_transient_parameter(const int transient_index,
    check_init(line);
    if (transient_index >= no_of_transients) {
       char message[256];
-      snprintf(message, sizeof(message),
-            "Transient no. %d is not contained in XML tree. \n",
+      snprintf(message, sizeof(message), TRANSIENT_NOT_CONTAINED,
             transient_index);
-      strcat(message, "Invalid parameter: transient index out of bounds.");
+      strcat(message, TRANSIENT_INDEX_OUT_OF_BOUNDS);
       abort_message(message, __FILE__, line);
    }
 }
@@ -1391,9 +1419,8 @@ static void check_grid_parameter(const int grid_index, const int line) {
    check_init(line);
    if (grid_index >= no_of_grids) {
       char message[256];
-      snprintf(message, sizeof(message),
-            "Grid no. %d is not contained in XML tree. \n", grid_index);
-      strcat(message, "Invalid parameter: grid index out of bounds.");
+      snprintf(message, sizeof(message), GRID_NOT_CONTAINED, grid_index);
+      strcat(message, GRID_INDEX_OUT_OF_BOUNDS);
       abort_message(message, __FILE__, line);
    }
 }
@@ -1402,9 +1429,8 @@ static void check_couple_parameter(const int couple_index, const int line) {
    check_init(line);
    if (couple_index >= no_of_couples) {
       char message[256];
-      snprintf(message, sizeof(message),
-            "Couple no. %d is not contained in XML tree. \n", couple_index);
-      strcat(message, "Invalid parameter: couple index out of bounds.");
+      snprintf(message, sizeof(message), COUPLE_NOT_CONTAINED, couple_index);
+      strcat(message, COUPLE_INDEX_OUT_OF_BOUNDS);
       abort_message(message, __FILE__, line);
    }
 }
@@ -1418,11 +1444,9 @@ static void check_couple_parameters(const int couple_index,
    }
    if (transient_couple_index >= no_of_transient_couples[couple_index]) {
       char message[256];
-      snprintf(message, sizeof(message),
-            "Transient couple no. %d is not contained in couple no. %d in XML tree. \n",
+      snprintf(message, sizeof(message), TRANSIENT_COUPLE_NOT_CONTAINED,
             transient_couple_index, couple_index);
-      strcat(message,
-            "Invalid parameter: transient couple index out of bounds.");
+      strcat(message, TRANSIENT_COUPLE_INDEX_OUT_OF_BOUNDS);
       abort_message(message, __FILE__, line);
    }
 }
@@ -1431,7 +1455,7 @@ static void check_component_id(xmlNodePtr component_node, const int id,
       const int line) {
    if (component_node == NULL) {
       char message[100];
-      snprintf(message, sizeof(message), "No component with ID %d found.", id);
+      snprintf(message, sizeof(message), COMPONENT_ID_NOT_FOUND, id);
       abort_message(message, __FILE__, line);
    }
 }
@@ -1439,8 +1463,7 @@ static void check_component_id(xmlNodePtr component_node, const int id,
 static void check_transient_id(const int transient_id, const int line) {
    if (!transient_id_exists_in_xml(transient_id)) {
       char message[100];
-      snprintf(message, sizeof(message), "No transient with ID %d found.",
-            transient_id);
+      snprintf(message, sizeof(message), TRANSIENT_ID_NOT_FOUND, transient_id);
       abort_message(message, __FILE__, line);
    }
 }
@@ -1449,7 +1472,7 @@ static void check_grid_id(const int grid_id, const int line) {
    check_init(line);
    if (!grid_id_exists_in_xml(grid_id)) {
       char message[100];
-      snprintf(message, sizeof(message), "No grid with ID %d found.", grid_id);
+      snprintf(message, sizeof(message), GRID_ID_NOT_FOUND, grid_id);
       abort_message(message, __FILE__, line);
    }
 }
@@ -1457,8 +1480,7 @@ static void check_grid_id(const int grid_id, const int line) {
 static void check_numeric_value(const char * value, const int line) {
    if (!is_numeric(value)) {
       char message[100];
-      snprintf(message, sizeof(message), "Value '%s' is not a numeric value.",
-            value);
+      snprintf(message, sizeof(message), NUMERIC_VALUE_INVALID, value);
       abort_message(message, __FILE__, line);
 //! \todo{Program will terminate here with an error. Is this really wanted?}
 //      fprintf(stderr, "Value '%s' is not a numeric value. At line %d", value,
@@ -1570,9 +1592,9 @@ static const xmlNodePtr get_interpolation_node(const int couple_index,
          INTERPOLATION);
    if (interpolation_index >= no) {
       char message[150];
-      snprintf(message, sizeof(message),
-            "Interpolation no. %d is not contained in XML tree. \nInvalid parameter: interpolation index out of bound.",
+      snprintf(message, sizeof(message), INTERPOLATION_NOT_CONTAINED,
             interpolation_index);
+      strcat(message, INTERPOLATION_OUT_OF_BOUNDS);
       abort_message(message, __FILE__, __LINE__);
    }
    return nth_node(interpolation_requirements_node, interpolation_index);
