@@ -53,6 +53,12 @@ void init_config_xml(const char * xml_filename, const char * schema_filename);
 void free_xml_string(const char * string);
 
 // TODO docu
+void free_xml_component(component * component);
+
+// TODO docu
+void free_xml_components(component * components);
+
+// TODO docu
 void free_xml_transient(transient * transient);
 
 // TODO docu
