@@ -326,7 +326,7 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
       // store requests to other source processes if necessary
       for (j = 0; j < num_src_points; ++j) {
 
-         if (is_halo_point(method_avg->field->domain, data->tgt_to_subdomain[i],
+         if (is_halo_value(method_avg->field->domain, data->tgt_to_subdomain[i],
                            CORNER, src_points[j], (unsigned *)&rank)) {
 
             if (rank != comm_rank) {
@@ -505,7 +505,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
       // store requests to other source processes if necessary
       for (k = 0; k < num_src_per_tgt[i]; ++k) {
 
-         if (is_halo_point(domain, data->tgt_to_subdomain[i], CORNER,
+         if (is_halo_value(domain, data->tgt_to_subdomain[i], CORNER,
                            src_points[k], (unsigned *)&rank)) {
 
             if (rank != comm_rank) {
@@ -651,7 +651,7 @@ static void do_search_continue_avg(void * user_data,
    method_avg->data_request[0] = malloc(num_points_per_subdomain *
                                         sizeof(*(method_avg->data_request[0])));
 
-   method_avg->data_request[0][points_idx].num_points = num_remote_points;
+   method_avg->data_request[0][points_idx].num_values = num_remote_points;
    method_avg->data_request[0][points_idx].global_ids = remote_points;
    method_avg->data_request[0][points_idx].ranks = remote_point_ranks;
 
@@ -659,7 +659,7 @@ static void do_search_continue_avg(void * user_data,
 
    for (i = 0; i < num_points_per_subdomain; ++i) {
       if (i != points_idx) {
-         method_avg->data_request[0][i].num_points = 0;
+         method_avg->data_request[0][i].num_values = 0;
          method_avg->data_request[0][i].global_ids = NULL;
          method_avg->data_request[0][i].ranks = NULL;
       }

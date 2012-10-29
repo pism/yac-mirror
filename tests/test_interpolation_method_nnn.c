@@ -529,7 +529,7 @@ int main (void) {
       // set requested remote data
       for (i = 0; i < 2; ++i)
          for (j = 0; j < 3; ++j)
-            for (k = 0; k < data_request_[i][j].num_points; ++k)
+            for (k = 0; k < data_request_[i][j].num_values; ++k)
                input_remote_data[i][j][k] = data_request_[i][j].global_ids[k];
 
       for (i = 0; i < 2; ++i)
@@ -962,7 +962,7 @@ int main (void) {
       // set requested remote data
       for (i = 0; i < 2; ++i)
          for (j = 0; j < 3; ++j)
-            for (k = 0; k < data_request_[i][j].num_points; ++k)
+            for (k = 0; k < data_request_[i][j].num_values; ++k)
                input_remote_data[i][j][k] = data_request_[i][j].global_ids[k];
 
       for (i = 0; i < 2; ++i) {
@@ -1365,7 +1365,7 @@ int main (void) {
       // set requested remote data
       for (i = 0; i < 2; ++i)
          for (j = 0; j < 3; ++j)
-            for (k = 0; k < data_request_[i][j].num_points; ++k)
+            for (k = 0; k < data_request_[i][j].num_values; ++k)
                input_remote_data[i][j][k] = data_request_[i][j].global_ids[k];
 
       for (i = 0; i < 2; ++i)
@@ -1480,10 +1480,10 @@ void check_data_request(struct interpolation_method_data_request * request,
 
    for (i = 0; i < num_points_per_subdomain; ++i) {
 
-      if (request[i].num_points != ref_request[i].num_points)
+      if (request[i].num_values != ref_request[i].num_values)
          PUT_ERR("wrong number of requested points\n");
 
-      for (j = 0; j < ref_request[i].num_points; ++j) {
+      for (j = 0; j < ref_request[i].num_values; ++j) {
 
          if (request[i].global_ids[j] != ref_request[i].global_ids[j])
             PUT_ERR("wrong global_id requested\n");

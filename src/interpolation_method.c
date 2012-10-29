@@ -78,8 +78,8 @@ struct global_ids_exchange_data {
    struct interpolation_method_tags tags;
 
    int * global_ids;
-   unsigned num_interpolated_points;
-   unsigned num_points;
+   unsigned num_interpolated_values;
+   unsigned num_values;
 
    int ** global_ids_to_remove;
    unsigned * global_ids_to_remove_array_size;
@@ -155,8 +155,8 @@ static void recv_global_ids_callback(struct communicator * comm,
 
    unsigned i, j;
    // match local data with remote data
-   for (i = (local_process_keeps_points)?data->num_interpolated_points:0;
-        i < data->num_points; ++i) {
+   for (i = (local_process_keeps_points)?data->num_interpolated_values:0;
+        i < data->num_values; ++i) {
       for (j = 0; j < num_remote_points; ++j) {
 
          if (data->global_ids[i] == remote_global_ids[j]) {
@@ -222,8 +222,8 @@ static void recv_global_ids_callback(struct communicator * comm,
 
 void exchange_results_init(struct interpolation_method * method,
                            int * global_ids,
-                           unsigned num_interpolated_points,
-                           unsigned num_points,
+                           unsigned num_interpolated_values,
+                           unsigned num_values,
                            struct communicator * comm,
                            void (*do_search_continue)(
                               void * user_data,
@@ -247,13 +247,13 @@ void exchange_results_init(struct interpolation_method * method,
 
    generate_interpolation_method_tag(method, &tags);
 
-   // send the global ids of the points that can be interpolated locally to the
+   // send the global ids of the values that can be interpolated locally to the
    // other source processes
    for (i = 0; i < comm_size; ++i)
       if (i != comm_rank) {
-         comm_bsend(global_ids, num_interpolated_points, COMM_INT, i,
+         comm_bsend(global_ids, num_interpolated_values, COMM_INT, i,
                     tags.results_global_ids_send, comm);
-         comm_bsend(&num_interpolated_points, 1, COMM_UINT, i,
+         comm_bsend(&num_interpolated_values, 1, COMM_UINT, i,
                     tags.results_global_ids_header_send, comm);
       }
 
@@ -265,8 +265,8 @@ void exchange_results_init(struct interpolation_method * method,
    exchange_data->tags = tags;
 
    exchange_data->global_ids = global_ids;
-   exchange_data->num_interpolated_points = num_interpolated_points;
-   exchange_data->num_points = num_points;
+   exchange_data->num_interpolated_values = num_interpolated_values;
+   exchange_data->num_values = num_values;
 
    exchange_data->global_ids_to_remove = malloc(comm_size * sizeof(*(exchange_data->global_ids_to_remove)));
    for (i = 0; i < comm_size; ++i)
@@ -304,8 +304,8 @@ void do_search_interpolation_method(struct interpolation_method ** method,
                                     double * x_coordinates,
                                     double * y_coordinates,
                                     enum location location,
-                                    unsigned num_points,
-                                    unsigned * num_interpolated_points,
+                                    unsigned num_values,
+                                    unsigned * num_interpolated_values,
                                     unsigned num_points_per_subdomain) {
 
    struct interpolation_method_data_request ** data_request;
@@ -318,7 +318,7 @@ void do_search_interpolation_method(struct interpolation_method ** method,
 
    // execute method stack
    method[0]->vtable->do_search( method, plan_stack, global_ids, x_coordinates,
-                                 y_coordinates, num_points, num_interpolated_points,
+                                 y_coordinates, num_values, num_interpolated_values,
                                  data_request);
 }
 
@@ -339,7 +339,7 @@ void get_source_exchange_data_interpolation_method(
    unsigned i, j;
 
    for (i = 0; i < num_points_per_subdomain; ++i) {
-      (*data_request)[i].num_points = 0;
+      (*data_request)[i].num_values = 0;
       (*data_request)[i].global_ids = NULL;
       (*data_request)[i].ranks = NULL;
    }
@@ -347,25 +347,25 @@ void get_source_exchange_data_interpolation_method(
    for (i = 0; method[i] != NULL; ++i) {
       if (method_data_request[i] != NULL) {
          for (j = 0; j < num_points_per_subdomain; ++j) {
-            if (method_data_request[i][j].num_points){
+            if (method_data_request[i][j].num_values){
 
-               (*data_request)[j].num_points += method_data_request[i][j].num_points;
+               (*data_request)[j].num_values += method_data_request[i][j].num_values;
                (*data_request)[j].global_ids = realloc((*data_request)[j].global_ids,
-                                                       (*data_request)[j].num_points *
+                                                       (*data_request)[j].num_values *
                                                        sizeof(*((*data_request)[j].global_ids)));
                (*data_request)[j].ranks = realloc((*data_request)[j].ranks,
-                                                  (*data_request)[j].num_points *
+                                                  (*data_request)[j].num_values *
                                                   sizeof(*((*data_request)[j].ranks)));
 
-               memcpy((*data_request)[j].global_ids + (*data_request)[j].num_points -
-                      method_data_request[i][j].num_points,
+               memcpy((*data_request)[j].global_ids + (*data_request)[j].num_values -
+                      method_data_request[i][j].num_values,
                       method_data_request[i][j].global_ids,
-                      method_data_request[i][j].num_points *
+                      method_data_request[i][j].num_values *
                       sizeof(*((*data_request)[j].global_ids)));
-               memcpy((*data_request)[j].ranks + (*data_request)[j].num_points -
-                      method_data_request[i][j].num_points,
+               memcpy((*data_request)[j].ranks + (*data_request)[j].num_values -
+                      method_data_request[i][j].num_values,
                       method_data_request[i][j].ranks,
-                      method_data_request[i][j].num_points *
+                      method_data_request[i][j].num_values *
                       sizeof(*((*data_request)[j].ranks)));
             }
          }

@@ -793,7 +793,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
                    mask_handling == NNN_NO_MASKED_POINTS) continue;
 
                // if current point is a halo point
-               if (is_halo_point(field->domain, subdomain_id, location,
+               if (is_halo_value(field->domain, subdomain_id, location,
                                  local_point_idx[k], &rank)) {
 
                   src_point.is_local = 0;
@@ -809,7 +809,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
             }
 
             // if current cell is halo cell
-            if (is_halo_point(field->domain, subdomain_id, CELL,
+            if (is_halo_value(field->domain, subdomain_id, CELL,
                               curr_tgt_point_data->local_cells[j].local_id, &rank)) {
 
                // if the point is halo point in one local subdomain and belongs to a
@@ -1225,7 +1225,7 @@ static void generate_data_request(struct intermediate_method_data * data) {
    unsigned i, j, k;
 
    for (i = 0; i < num_points_per_subdomain; ++i) {
-      data_request[i].num_points = 0;
+      data_request[i].num_values = 0;
       data_request[i].global_ids = NULL;
       data_request[i].ranks = NULL;
    }
@@ -1263,7 +1263,7 @@ static void generate_data_request(struct intermediate_method_data * data) {
       }
    }
 
-   data_request->num_points = num_requested_points;
+   data_request->num_values = num_requested_points;
    data_request->global_ids = realloc(data_request->global_ids, num_requested_points *
                                       sizeof(*(data_request->global_ids)));
    data_request->ranks = realloc(data_request->ranks, num_requested_points *
@@ -1344,7 +1344,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
          } else {
 
-            for (k = 0; k < data_request->num_points; ++k)
+            for (k = 0; k < data_request->num_values; ++k)
                if (data_request->global_ids[k] == tgt_results[i].results[j].global_id)
                   break;
 
@@ -1370,7 +1370,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
       weights[i] = 1.0 / (double)num_src_per_tgt;
    for (i = 0; i < num_interpolated_points; ++i)
       num_src_per_tgt_array[i] = num_src_per_tgt;
-   num_remote_points[points_idx] = data_request->num_points;
+   num_remote_points[points_idx] = data_request->num_values;
 
    // generate a plan to execute the interpolation
    struct interpolation_plan_element * plan;

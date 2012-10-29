@@ -398,10 +398,10 @@ void check_data_request(struct interpolation_method_data_request * request,
 
    for (i = 0; i < num_points_per_subdomain; ++i) {
 
-      if (request[i].num_points != ref_request[i].num_points)
+      if (request[i].num_values != ref_request[i].num_values)
          PUT_ERR("wrong number of requested points\n");
 
-      for (j = 0; j < ref_request[i].num_points; ++j) {
+      for (j = 0; j < ref_request[i].num_values; ++j) {
 
          if (request[i].global_ids[j] != ref_request[i].global_ids[j])
             PUT_ERR("wrong global_id requested\n");

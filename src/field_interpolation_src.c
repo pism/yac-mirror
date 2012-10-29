@@ -479,8 +479,8 @@ send_halo_requests(struct field_interpolation_src * interp_src,
    // get the total number of requested points from all interpolation methods on the
    // interpolation method stack
    for (i = 0; i < interp_src->num_points_per_subdomain; ++i) {
-      total_num_halo_points += data_request[i].num_points;
-      interp_src->num_halo_recv_points_per_points_set[i] = data_request[i].num_points;
+      total_num_halo_points += data_request[i].num_values;
+      interp_src->num_halo_recv_points_per_points_set[i] = data_request[i].num_values;
    }
 
    unsigned halo_comm_size, halo_comm_rank;
@@ -514,7 +514,7 @@ send_halo_requests(struct field_interpolation_src * interp_src,
 
          num_points_to_send_per_point_set[j] = 0;
 
-         for (k = 0; k < data_request[j].num_points; ++k) {
+         for (k = 0; k < data_request[j].num_values; ++k) {
 
             if (data_request[j].ranks[k] != (int)i) continue;
 

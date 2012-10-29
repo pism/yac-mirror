@@ -23,7 +23,7 @@ struct interpolation_method;
 
 struct interpolation_method_data_request {
 
-   unsigned num_points; //!< number of required points
+   unsigned num_values; //!< number of required values (on points or cells)
    int * global_ids;    //!< global ids of required points
    int * ranks;         //!< rank of process which has the respective points
 };
