@@ -288,11 +288,13 @@ void unpack_dep_list(struct dep_list * list, unsigned * buf, unsigned * data_siz
 
 void free_dep_list(struct dep_list * list) {
 
-   if (list->num_deps_per_element != NULL) free (list->num_deps_per_element);
-   if (list->dependencies != NULL) free (list->dependencies);
-   if (list->prescan != NULL) free (list->prescan);
+   if (list != NULL) {
+      if (list->num_deps_per_element != NULL) free (list->num_deps_per_element);
+      if (list->dependencies != NULL) free (list->dependencies);
+      if (list->prescan != NULL) free (list->prescan);
 
-   init_dep_list(list);
+      init_dep_list(list);
+   }
 }
 
 void remove_dependencies_of_elements(struct dep_list * dep, unsigned * element_indices,

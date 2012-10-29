@@ -861,98 +861,114 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
    method_avg->data_request = data_request;
 
-   unsigned points_idx;
-
-   points_idx = method_avg->points_idx;
-
-   struct dep_list * tgt_to_src;
-   unsigned num_subdomains;
-
-   num_subdomains = get_num_subdomains(method_avg->field->domain);
-
-   tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
-
-   // search for the received points in the local data
-   for (i = 0; i < num_subdomains; ++i)
-      do_point_search_p3(x_coordinates, y_coordinates, num_points,
-                         get_search_id(*(method_avg->search), i), tgt_to_src+i,
-                         method_avg->field->points[i][points_idx]);
-
-   // check for masked source points
-   enum masked * is_masked;
-   is_masked = calloc(num_points, sizeof(*(is_masked)));
-   if (method_avg->field->masks != NULL)
-   for (i = 0; i < num_subdomains; ++i)
-      if (method_avg->field->masks[i] != NULL &&
-          method_avg->field->masks[i][points_idx] != NULL)
-         check_mask(is_masked, tgt_to_src[i], method_avg->field->masks[i][points_idx]);
-
-   // contains for each interpolated target point the local source
-   // indices (independent of the subdomain index)
-   struct dep_list * compact_tgt_to_src;
-   // contains for each interpolated target point the respective subdomain index
-   unsigned * tgt_to_subdomain;
-
-   compact_tgt_to_src = malloc(1 * sizeof(*compact_tgt_to_src));
-   tgt_to_subdomain = malloc(num_points * sizeof(*tgt_to_subdomain));
-
-   //-------------------------------------------------------------
-   // compresses the search results returned by do_point_search_p3
-   //-------------------------------------------------------------
-   compact_search_results(compact_tgt_to_src, tgt_to_subdomain, num_interpolated_points,
-                          num_points, tgt_to_src, num_subdomains, is_masked,
-                          method_avg->mask_handling, method_avg->field->masks,
-                          method_avg->points_idx);
-
-   // if not all points can be interpolated
-   if (*num_interpolated_points != num_points) {
-
-      int * point_can_be_interpolated;
-      point_can_be_interpolated = calloc(num_points, sizeof(*point_can_be_interpolated));
-
-      for (i = 0; i < num_points && !point_can_be_interpolated[i]; ++i)
-         for (j = 0; j < num_subdomains; ++j)
-            if (tgt_to_src[j].num_deps_per_element[i] > 0 &&
-                ((method_avg->mask_handling == AVG_IGNORE) ||
-                 (!is_masked[i]) ||
-                 ((is_masked[i] == PARTIAL_MASKED) &&
-                  (method_avg->mask_handling == AVG_PARTIAL))))
-               { point_can_be_interpolated[i] = 1 == 1; break; }
-
-      // reorder global_ids, x_coordinates and y_coordinates such that the interpolated
-      // points are at the beginning of the array, while keeping the order of the
-      // points that can be interpolated intact
-      reorder_points(global_ids, x_coordinates, y_coordinates,
-                     point_can_be_interpolated, num_points, *num_interpolated_points);
-
-      free(point_can_be_interpolated);
-   }
-
-   free(is_masked);
-
-   // if not all points can be interpolated
-   if (*num_interpolated_points != num_points)
-      tgt_to_subdomain = realloc(tgt_to_subdomain, *num_interpolated_points * sizeof(*tgt_to_subdomain));
-
-   // cleanup
-   for (i = 0; i < num_subdomains; ++i)
-      free_dep_list(tgt_to_src+i);
-   free(tgt_to_src);
-
    struct search_data_avg * user_data;
 
    user_data = malloc(1 * sizeof(*user_data));
 
-   // store data that is to be passed to do_search_continue_avg
-   user_data->method_stack = method;
-   user_data->plan_stack = plan_stack;
-   user_data->global_ids = global_ids;
-   user_data->x_coordinates = x_coordinates;
-   user_data->y_coordinates = y_coordinates;
-   user_data->num_points = num_points;
-   user_data->num_interpolated_points = num_interpolated_points;
-   user_data->compact_tgt_to_src = compact_tgt_to_src;
-   user_data->tgt_to_subdomain = tgt_to_subdomain;
+   if (x_coordinates != NULL && y_coordinates != NULL) {
+
+      unsigned points_idx;
+
+      points_idx = method_avg->points_idx;
+
+      struct dep_list * tgt_to_src;
+      unsigned num_subdomains;
+
+      num_subdomains = get_num_subdomains(method_avg->field->domain);
+
+      tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
+
+      // search for the received points in the local data
+      for (i = 0; i < num_subdomains; ++i)
+         do_point_search_p3(x_coordinates, y_coordinates, num_points,
+                            get_search_id(*(method_avg->search), i), tgt_to_src+i,
+                            method_avg->field->points[i][points_idx]);
+
+      // check for masked source points
+      enum masked * is_masked;
+      is_masked = calloc(num_points, sizeof(*(is_masked)));
+      if (method_avg->field->masks != NULL)
+      for (i = 0; i < num_subdomains; ++i)
+         if (method_avg->field->masks[i] != NULL &&
+             method_avg->field->masks[i][points_idx] != NULL)
+            check_mask(is_masked, tgt_to_src[i], method_avg->field->masks[i][points_idx]);
+
+      // contains for each interpolated target point the local source
+      // indices (independent of the subdomain index)
+      struct dep_list * compact_tgt_to_src;
+      // contains for each interpolated target point the respective subdomain index
+      unsigned * tgt_to_subdomain;
+
+      compact_tgt_to_src = malloc(1 * sizeof(*compact_tgt_to_src));
+      tgt_to_subdomain = malloc(num_points * sizeof(*tgt_to_subdomain));
+
+      //-------------------------------------------------------------
+      // compresses the search results returned by do_point_search_p3
+      //-------------------------------------------------------------
+      compact_search_results(compact_tgt_to_src, tgt_to_subdomain, num_interpolated_points,
+                             num_points, tgt_to_src, num_subdomains, is_masked,
+                             method_avg->mask_handling, method_avg->field->masks,
+                             method_avg->points_idx);
+
+      // if not all points can be interpolated
+      if (*num_interpolated_points != num_points) {
+
+         int * point_can_be_interpolated;
+         point_can_be_interpolated = calloc(num_points, sizeof(*point_can_be_interpolated));
+
+         for (i = 0; i < num_points && !point_can_be_interpolated[i]; ++i)
+            for (j = 0; j < num_subdomains; ++j)
+               if (tgt_to_src[j].num_deps_per_element[i] > 0 &&
+                   ((method_avg->mask_handling == AVG_IGNORE) ||
+                    (!is_masked[i]) ||
+                    ((is_masked[i] == PARTIAL_MASKED) &&
+                     (method_avg->mask_handling == AVG_PARTIAL))))
+                  { point_can_be_interpolated[i] = 1 == 1; break; }
+
+         // reorder global_ids, x_coordinates and y_coordinates such that the interpolated
+         // points are at the beginning of the array, while keeping the order of the
+         // points that can be interpolated intact
+         reorder_points(global_ids, x_coordinates, y_coordinates,
+                        point_can_be_interpolated, num_points, *num_interpolated_points);
+
+         free(point_can_be_interpolated);
+      }
+
+      free(is_masked);
+
+      // if not all points can be interpolated
+      if (*num_interpolated_points != num_points)
+         tgt_to_subdomain = realloc(tgt_to_subdomain, *num_interpolated_points * sizeof(*tgt_to_subdomain));
+
+      // cleanup
+      for (i = 0; i < num_subdomains; ++i)
+         free_dep_list(tgt_to_src+i);
+      free(tgt_to_src);
+
+      // store data that is to be passed to do_search_continue_avg
+      user_data->method_stack = method;
+      user_data->plan_stack = plan_stack;
+      user_data->global_ids = global_ids;
+      user_data->x_coordinates = x_coordinates;
+      user_data->y_coordinates = y_coordinates;
+      user_data->num_points = num_points;
+      user_data->num_interpolated_points = num_interpolated_points;
+      user_data->compact_tgt_to_src = compact_tgt_to_src;
+      user_data->tgt_to_subdomain = tgt_to_subdomain;
+
+   } else { // if no target point coordinates were passed into this routine
+
+      user_data->method_stack = method;
+      user_data->plan_stack = plan_stack;
+      user_data->global_ids = global_ids;
+      user_data->x_coordinates = x_coordinates;
+      user_data->y_coordinates = y_coordinates;
+      user_data->num_points = num_points;
+      *num_interpolated_points = 0;
+      user_data->num_interpolated_points = num_interpolated_points;
+      user_data->compact_tgt_to_src = NULL;
+      user_data->tgt_to_subdomain = NULL;
+   }
 
    // exchange results with other source processes
    // (processing continues asynchronously at do_search_continue_avg
