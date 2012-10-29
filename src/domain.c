@@ -284,7 +284,7 @@ int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
    return NULL;
 }
 
-unsigned is_halo_point(struct domain * domain, unsigned subdomain_idx,
+unsigned is_halo_value(struct domain * domain, unsigned subdomain_idx,
                        enum location location, unsigned local_id, unsigned * rank) {
 
    if (subdomain_idx >= domain->num_subdomains) {

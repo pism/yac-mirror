@@ -197,11 +197,11 @@ int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
  *
  * \remark rank == NULL is valid, in this case no rank is returned
  */
-unsigned is_halo_point(struct domain * domain, unsigned subdomain_idx,
+unsigned is_halo_value(struct domain * domain, unsigned subdomain_idx,
                        enum location location, unsigned local_id, unsigned * rank);
 
 /**
- * searches for points in a subdomains that have global ids matching a given index range
+ * searches for values (on points or cells) in a subdomain that have global ids matching a given index range
  * @param[in] domain
  * @param[in] subdomain_idx index of the respective %subdomain
  * @param[in] data_location indicates whether the user want the points of the corners, cell, or edges

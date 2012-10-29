@@ -390,7 +390,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
                            num_local_ids + curr_num_points);
 
          for (k = 0; k < curr_num_points; ++k)
-            if (!is_halo_point(search->local_domain, i, point_location,
+            if (!is_halo_value(search->local_domain, i, point_location,
                                curr_local_ids[k], NULL))
                insertion_sort(curr_local_ids[k], local_ids,
                               &num_local_ids);

@@ -297,7 +297,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
                   // store respective local source cell ids
                   for (l = 0; l < temp_cell_search_results[j].num_deps_per_element[k]; ++l)
-                     if (!is_halo_point(search->local_domain, i, CELL, matching_cell_ids[l], NULL)) {
+                     if (!is_halo_value(search->local_domain, i, CELL, matching_cell_ids[l], NULL)) {
                         cell_search_results_dependencies[num_cell_search_results_dependencies++] =
                            matching_cell_ids[l];
                         num_deps_per_tgt_cell[num_matching_tgt_cells]++;
