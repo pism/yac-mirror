@@ -338,7 +338,7 @@ check_for_remote_cells ( int ** remote_cells, unsigned * num_remote_cells,
       // store requests to other source processes if necessary
       for (j = 0; j < num_src_cells; ++j) {
 
-         if (is_halo_point(method_conserv->field->domain, data->tgt_to_subdomain[i],
+         if (is_halo_value(method_conserv->field->domain, data->tgt_to_subdomain[i],
                            CELL, src_cells[j], (unsigned *)&rank)) {
 
             if (rank != comm_rank) {
@@ -520,7 +520,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
       // store requests to other source processes if necessary
       for (k = 0; k < num_src_per_tgt[i]; ++k) {
 
-         if (is_halo_point(domain, data->tgt_to_subdomain[i], CELL,
+         if (is_halo_value(domain, data->tgt_to_subdomain[i], CELL,
                            src_cells[k], (unsigned *)&rank)) {
 
             if (rank != comm_rank) {
@@ -665,7 +665,7 @@ static void do_search_continue_conserv ( void * user_data,
    method_conserv->data_request[0] = malloc(num_cells_per_subdomain *
                                         sizeof(*(method_conserv->data_request[0])));
 
-   method_conserv->data_request[0][points_idx].num_points = num_remote_cells;
+   method_conserv->data_request[0][points_idx].num_values = num_remote_cells;
    method_conserv->data_request[0][points_idx].global_ids = remote_cells;
    method_conserv->data_request[0][points_idx].ranks = remote_cell_ranks;
 
@@ -673,7 +673,7 @@ static void do_search_continue_conserv ( void * user_data,
 
    for (i = 0; i < num_cells_per_subdomain; ++i) {
       if (i != points_idx) {
-         method_conserv->data_request[0][i].num_points = 0;
+         method_conserv->data_request[0][i].num_values = 0;
          method_conserv->data_request[0][i].global_ids = NULL;
          method_conserv->data_request[0][i].ranks = NULL;
       }
