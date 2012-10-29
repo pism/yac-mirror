@@ -487,7 +487,9 @@ static struct tgt_point_search_data * tgt_point_search_data_new(unsigned num_poi
    unsigned i;
 
    for (i = 0; i < num_points; ++i)
-      init_tgt_search_data(data+i, num_src_per_tgt, x_coordinates[i], y_coordinates[i],
+      init_tgt_search_data(data+i, num_src_per_tgt,
+                           (x_coordinates != NULL) ? x_coordinates[i] : 0, 
+                           (y_coordinates != NULL) ? y_coordinates[i] : 0,
                            global_ids[i]);
 
    return data;
@@ -1451,9 +1453,10 @@ static void finish_nnn_interpolation(struct intermediate_method_data * data){
 
    // generate final results
    data->plan_stack[0] = generate_interpolation_plan_nnn(data);
+   if (data->plan_stack[0] != NULL) data->plan_stack++;
 
    struct interpolation_method ** method_stack     = data->method_stack+1;
-   struct interpolation_plan_element ** plan_stack = data->plan_stack+1;
+   struct interpolation_plan_element ** plan_stack = data->plan_stack;
    unsigned * num_interpolated_points              = data->num_interpolated_points+1;
    double * x_coordinates                          = data->x_coordinates+*(data->num_interpolated_points);
    double * y_coordinates                          = data->y_coordinates+*(data->num_interpolated_points);
@@ -2039,17 +2042,20 @@ static void do_search_continue_nnn_2(void * user_data,
    //--------------------------------------------------------------
    remove_points(num_global_ids, global_ids_to_remove, data);
 
-   //---------------------------------------------------------
-   // ensure that every target point has a initial source cell
-   //---------------------------------------------------------
-   check_initial_cells(&(data->search_data), method_nnn->field);
+   int request_flag = 0;
 
-   nnn_search_local(&(data->search_data), method_nnn->points_idx, method_nnn->field,
-                    method_nnn->n, method_nnn->mask_handling);
+   if (data->x_coordinates != NULL && data->y_coordinates != NULL) {
 
-   int request_flag;
+      //---------------------------------------------------------
+      // ensure that every target point has a initial source cell
+      //---------------------------------------------------------
+      check_initial_cells(&(data->search_data), method_nnn->field);
 
-   request_flag = nnn_search_remote(data, &(data->search_data));
+      nnn_search_local(&(data->search_data), method_nnn->points_idx, method_nnn->field,
+                       method_nnn->n, method_nnn->mask_handling);
+
+      request_flag = nnn_search_remote(data, &(data->search_data));
+   }
 
    // if there are no remote requests
    if (!request_flag)
@@ -2091,7 +2097,10 @@ static void do_search_continue_nnn(void * user_data,
    // distribute the target points that did not match any source cell
    //----------------------------------------------------------------
    unsigned old_num_interpolated_points = data->num_interpolated_points[0];
-   data->num_interpolated_points[0] = data->search_data.num_tgt_points;
+   if (data->x_coordinates != NULL && data->y_coordinates != NULL)
+      data->num_interpolated_points[0] = data->search_data.num_tgt_points;
+   else
+      data->num_interpolated_points[0] = 0;
 
    exchange_results_init((struct interpolation_method*)method_nnn,
                          data->global_ids+old_num_interpolated_points,
@@ -2165,6 +2174,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    data->method_stack = method;
    data->plan_stack = plan_stack;
    data->num_interpolated_points = num_interpolated_points;
+   *num_interpolated_points = 0;
    data->x_coordinates = x_coordinates;
    data->y_coordinates = y_coordinates;
    data->global_ids = global_ids;
@@ -2177,42 +2187,46 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    search_data->orig_rank = -1;
    data->num_open_finish_messages = comm_size;
 
-   struct dep_list tgt_to_src_cell;
-   unsigned num_subdomains;
-
-   num_subdomains = get_num_subdomains(method_nnn->field->domain);
-
-   int * put_to_front;
    unsigned num_matching_tgt_points = 0;
 
-   put_to_front = calloc(num_points, sizeof(*put_to_front));
+   if (x_coordinates != NULL && y_coordinates != NULL) {
 
-   // do an initial search that tries to find for each target point a matching
-   // local cell
-   for (i = 0; i < num_subdomains; ++i) {
+      struct dep_list tgt_to_src_cell;
+      unsigned num_subdomains;
 
-      do_point_search_c2(x_coordinates, y_coordinates, num_points,
-                         get_search_id(*(method_nnn->search), i), &tgt_to_src_cell);
+      num_subdomains = get_num_subdomains(method_nnn->field->domain);
 
-      add_initial_cells(search_data, method_nnn->field->domain, tgt_to_src_cell, i);
+      int * put_to_front;
 
-      for (j = 0; j < num_points; ++j)
-         put_to_front[j] |= search_data->tgt_point_data[j].num_cells_to_be_processed > 0;
+      put_to_front = calloc(num_points, sizeof(*put_to_front));
 
-      free_dep_list(&tgt_to_src_cell);
+      // do an initial search that tries to find for each target point a matching
+      // local cell
+      for (i = 0; i < num_subdomains; ++i) {
+
+         do_point_search_c2(x_coordinates, y_coordinates, num_points,
+                            get_search_id(*(method_nnn->search), i), &tgt_to_src_cell);
+
+         add_initial_cells(search_data, method_nnn->field->domain, tgt_to_src_cell, i);
+
+         for (j = 0; j < num_points; ++j)
+            put_to_front[j] |= search_data->tgt_point_data[j].num_cells_to_be_processed > 0;
+
+         free_dep_list(&tgt_to_src_cell);
+      }
+
+      // count the number of target points for which at least on matching source cell
+      // was found
+      for (i = 0; i < num_points; ++i) if (put_to_front[i]) ++num_matching_tgt_points;
+
+      *(data->num_interpolated_points) = num_matching_tgt_points;
+      reorder_points(global_ids, x_coordinates, y_coordinates, search_data->tgt_point_data,
+                     put_to_front, num_points, num_matching_tgt_points);
+
+      for (i = 0; i < num_points - num_matching_tgt_points; ++i)
+         free(search_data->tgt_point_data[num_matching_tgt_points+i].local_cells);
+      free(put_to_front);
    }
-
-   // count the number of target points for which at least on matching source cell
-   // was found
-   for (i = 0; i < num_points; ++i) if (put_to_front[i]) ++num_matching_tgt_points;
-
-   *(data->num_interpolated_points) = num_matching_tgt_points;
-   reorder_points(global_ids, x_coordinates, y_coordinates, search_data->tgt_point_data,
-                  put_to_front, num_points, num_matching_tgt_points);
-
-   for (i = 0; i < num_points - num_matching_tgt_points; ++i)
-      free(search_data->tgt_point_data[num_matching_tgt_points+i].local_cells);
-   free(put_to_front);
 
    // exchange the cells results of the initial search with the other source processes
    // and determine points for which multiple source processes have found matching
