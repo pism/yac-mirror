@@ -1,0 +1,1032 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <assert.h>
+
+#include "interpolation_method.h"
+#include "interpolation_method_conserv.h"
+#include "interpolation_plan.h"
+#include "search.h"
+#include "global_search.h"
+#include "ensure_array_size.h"
+#include "utils.h"
+
+#define SWAP(x, y) ((x)^=(y),(y)^=(x),(x)^=(y))
+
+enum masked {
+   NOT_MASKED     = 0, // associated source cells are not masked
+   PARTIAL_MASKED = 1, // associated source cells are partially masked
+   MASKED         = 2, // all associated cells are masked
+};
+
+static void
+do_search_interpolation_method_conserv ( struct interpolation_method ** method,
+                                         struct interpolation_plan_element ** plan_stack,
+                                         int * global_ids, double * x_coordinates,
+                                         double * y_coordinates, unsigned num_cells,
+                                         unsigned * num_interpolated_cells,
+                                         struct interpolation_method_data_request ** data_request );
+
+static void
+enddef_interpolation_method_conserv ( struct interpolation_method ** method );
+
+static void
+get_source_exchange_data_interpolation_method_conserv (
+   struct interpolation_method ** method,
+   struct interpolation_method_data_request *** data_request);
+
+static void
+delete_interpolation_method_conserv ( struct interpolation_method * method );
+
+static struct global_search const *
+get_global_search ( struct interpolation_method * method );
+
+static void
+set_finish_callback ( struct interpolation_method * method,
+                      void (*callback)(void * user_data),
+                      void * user_data);
+
+static struct interpolation_method_vtable
+   interpolation_method_conserv_vtable = {do_search_interpolation_method_conserv,
+                                          enddef_interpolation_method_conserv,
+                                          get_source_exchange_data_interpolation_method_conserv,
+                                          delete_interpolation_method_conserv,
+                                          get_global_search,
+                                          set_finish_callback};
+
+struct interpolation_method_conserv {
+   struct interpolation_method_vtable * vtable;
+   void (*finish_callback)(void * user_data);
+   void * finish_user_data;
+   struct global_search * search;
+   struct coupling_field * field;
+   unsigned points_idx;
+   struct interpolation_method_data_request ** data_request;
+   enum interpolation_method_conserv_mask_handing mask_handling;
+};
+
+struct interpolation_method *
+new_interpolation_method_conserv_mask ( struct global_search * search,
+                                        struct coupling_field * field,
+                                        unsigned points_idx,
+                                        enum interpolation_method_conserv_mask_handing mask_handling ) {
+
+   struct interpolation_method_conserv * method;
+
+   method = malloc(1 * sizeof(*method));
+
+   method->vtable = &interpolation_method_conserv_vtable;
+   method->search = search;
+   method->field = field;
+   method->finish_callback = NULL;
+   method->finish_user_data = NULL;
+   method->mask_handling = mask_handling;
+   method->points_idx = points_idx;
+
+   // ensure that field has the right cell data
+
+   if (get_num_points_per_subdomain(*field) == 0)
+      abort_message ("ERROR: field does have data.", __FILE__, __LINE__);
+   if (field->points[0][points_idx]->location != CELL)
+      abort_message ("ERROR: data of field have wrong location type"
+                     "(needs to be CELL).", __FILE__, __LINE__);
+
+   return (struct interpolation_method *)method;
+}
+
+struct interpolation_method *
+new_interpolation_method_conserv ( struct global_search * search,
+                                   struct coupling_field * field,
+                                   unsigned points_idx ) {
+
+   return new_interpolation_method_conserv_mask(search, field, points_idx, CONSERV_IGNORE);
+}
+
+static void insertion_sort_int(int element, int * a, unsigned * curr_length) {
+
+   unsigned i, j;
+
+   if (*curr_length > 0) {
+
+      for (i = 0; i < *curr_length; ++i)
+         if (a[i] >= element) break;
+
+      // if the element is already in the array
+      if ((i != *curr_length) && (a[i] == element)) return;
+
+      // copy new element into array and move bigger elements one position up
+      for (j = *curr_length; j > i; --j) {
+
+         a[j] = a[j-1];
+      }
+
+      a[i] = element;
+
+      // increase array length indicator
+      ++(*curr_length);
+
+   } else {
+
+      a[0] = element;
+      *curr_length = 1;
+   }
+}
+
+/** reorders the arrays global_ids, x_coordinates and y_coordinates such
+  * that the cells specified in the put_to_front array are at the
+  * beginning of the three arrays
+  */
+static
+void reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordinates,
+                     int * put_to_front, unsigned num_cells, unsigned num_cells_to_front ) {
+
+   unsigned i, j;
+
+   for (i = 0; i < num_cells_to_front; ++i) {
+
+      if (!put_to_front[i]) {
+
+         // find a cell to replace the current one
+         for (j = i + 1;!put_to_front[j];++j);
+
+         double temp_x, temp_y;
+         int temp_id, temp_put_to_front;
+
+         if ( x_coordinates != NULL )
+           temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
+         if ( y_coordinates != NULL )
+           temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
+
+         temp_id = global_ids[i], global_ids[i] = global_ids[j], global_ids[j] = temp_id;
+         temp_put_to_front = put_to_front[i], put_to_front[i] = put_to_front[j], put_to_front[j] = temp_put_to_front;
+      }
+   }
+}
+
+/**
+ * Data structure that is used to pass data from the routine
+ * do_search_interpolation_method_conserv to do_search_continue_conserv.
+ * (do_search_continue_conserv is the callback routine passed to
+ *  exchange_results_init)
+ */
+struct search_data_conserv {
+
+   struct interpolation_method ** method_stack;
+   struct interpolation_plan_element ** plan_stack;
+
+   int * global_ids;                     //!< global ids of target cells that are to be
+                                         //!< interpolated by the local process
+   double * x_coordinates;               //!< x (center) coordinates of the target cells
+   double * y_coordinates;               //!< y (center) coordinates of the target cells
+   unsigned num_cells;                   //!< number of target cells
+   unsigned * num_interpolated_cells;    //!< number of cells that are interpolated by
+                                         //!< the conservative reampping interpolation method (this is
+                                         //!< determined in \ref do_search_continue_conserv 
+                                         //!< ( \ref remove_cells ))
+
+   struct dep_list * compact_tgt_to_src; //!< dependency list containing the source to
+                                         //!< target cell relations
+   unsigned * tgt_to_subdomain;          //!< mapping of the target cells to local
+                                         //!< subdomain, which is able to interpolate
+                                         //!< the cell
+   enum masked * masked;                 //!< are the associated source cells for each
+                                         //!< target cells mask
+};
+
+/**
+ * Removes cells from the list of target cells (even if they could
+ * be interpolated by the local process). This because they are going
+ * to be interpolated by another source process, which might later
+ * request some data from the local process to do the interpolation.
+ *
+ * @param[in] num_cells_to_be_removed  number of cells that are interpolated
+ *                                     by another source process
+ * @param[in] global_ids_to_be_removed array with global ids of target cells
+ *                                     that are to be removed from the local list
+ * @param[in] data                     basic search data (see \ref search_data_conserv)
+ */
+static void
+remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
+               struct search_data_conserv * data) {
+
+   unsigned i, j;
+
+   if (num_cells_to_be_removed > 0) {
+
+      unsigned new_num_cells, new_num_src_indices, new_num_interpolated_cells;
+
+      unsigned * new_compact_tgt_to_src_deps;
+      unsigned new_num_tgt_to_src_deps = 0;;
+      unsigned * new_num_src_per_tgt;
+
+      new_compact_tgt_to_src_deps = malloc(get_total_num_dependencies(*(data->compact_tgt_to_src)) *
+                                           sizeof(*new_compact_tgt_to_src_deps));
+      new_num_src_per_tgt = malloc(data->num_cells * sizeof(*new_num_src_per_tgt));
+   
+      new_num_interpolated_cells = *(data->num_interpolated_cells);
+
+      // remove cells, which are interpolated by other source processes
+      for (i = 0, new_num_cells = 0, new_num_src_indices = 0;
+           i < data->num_cells; ++i) {
+
+         for (j = 0; j < num_cells_to_be_removed; ++j)
+            if (global_ids_to_be_removed[j] == data->global_ids[i])
+               break;
+
+         // if the current cell is not to be removed
+         if (j >= num_cells_to_be_removed) {
+
+            // if no cells have been removed yet -> the order in the arrays global_ids
+            // x_coordinates and y_coordinates is still correct to this point
+            if (i != new_num_cells) {
+
+               data->global_ids[new_num_cells] = data->global_ids[i];
+               if ( data->x_coordinates != NULL )
+                 data->x_coordinates[new_num_cells] = data->x_coordinates[i];
+               if ( data->y_coordinates != NULL )
+                 data->y_coordinates[new_num_cells] = data->y_coordinates[i];
+
+               // only for cells that can be interpolated the target to subdomain
+               // information is available
+               if (i < *(data->num_interpolated_cells))
+                 data->tgt_to_subdomain[new_num_cells] = data->tgt_to_subdomain[i];
+            }
+
+            // copy the target to source cell dependencies for the current target cell
+            if (i < *(data->num_interpolated_cells)) {
+               memcpy(new_compact_tgt_to_src_deps + new_num_tgt_to_src_deps,
+                      get_dependencies_of_element(*(data->compact_tgt_to_src),i),
+                      data->compact_tgt_to_src->num_deps_per_element[i] *
+                      sizeof(*new_compact_tgt_to_src_deps));
+               new_num_tgt_to_src_deps += data->compact_tgt_to_src->num_deps_per_element[i];
+               new_num_src_per_tgt[new_num_cells] =
+                  data->compact_tgt_to_src->num_deps_per_element[i];
+            }
+            ++new_num_cells;
+
+         // if a cell is to be removed that could be interpolated by
+         // this process
+         } else if (i < *(data->num_interpolated_cells))
+            --new_num_interpolated_cells;
+      }
+
+      // write back the data that was reduced by the cells that are interpolated by
+      // another source process
+      *(data->num_interpolated_cells) = new_num_interpolated_cells;
+      data->num_cells = new_num_cells;
+      data->tgt_to_subdomain = realloc(data->tgt_to_subdomain,
+                                       new_num_interpolated_cells *
+                                       sizeof(*(data->tgt_to_subdomain)));
+      free_dep_list(data->compact_tgt_to_src);
+      new_num_src_per_tgt = realloc(new_num_src_per_tgt, new_num_interpolated_cells *
+                                    sizeof(*new_num_src_per_tgt));
+      new_compact_tgt_to_src_deps = realloc(new_compact_tgt_to_src_deps,
+                                            new_num_tgt_to_src_deps *
+                                            sizeof(*new_compact_tgt_to_src_deps));
+      set_dependencies(data->compact_tgt_to_src, new_num_interpolated_cells,
+                       new_num_src_per_tgt, new_compact_tgt_to_src_deps);
+   }
+}
+
+/**
+ * Check for source cells the are required for the interpolation, which are located on
+ * other source processes or on another local subdomain (which the target cell is
+ * not assigned to).
+ *
+ * @param[out] remote_cells               global ids of source cells, required for
+ *                                        the interpolation, that are located on
+ *                                        remote source domains
+ * @param[out] num_remote_cells           number of cells in remote_cells
+ * @param[out] other_subdomain_cells      global ids of source cells, required for the
+ *                                        interpolation, that are located on a local
+ *                                        subdomain which is not the one the respective
+ *                                        target cell is assigned to (the global ids
+ *                                        are sorted)
+ * @param[out] num_other_subdomain_cells  number of cells in other_subdomain_cells
+ * @param[in]  data                       basic search data (see \ref search_data_conserv)
+ */
+static void
+check_for_remote_cells ( int ** remote_cells, unsigned * num_remote_cells,
+                         int ** other_subdomain_cells,
+                         unsigned * num_other_subdomain_cells,
+                         struct search_data_conserv * data ) {
+
+   struct interpolation_method_conserv * method_conserv;
+
+   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
+
+   unsigned remote_cells_size = 0;
+   unsigned other_subdomain_cells_size = 0;
+   int rank, comm_rank;
+   unsigned i, j;
+
+   comm_rank = get_comm_rank(*get_domain_comm(method_conserv->field->domain));
+
+   for (i = 0; i < *(data->num_interpolated_cells); ++i) {
+   //check for remote cells that are required for the interpolation
+
+      unsigned const * src_cells;
+      unsigned num_src_cells;
+      int const * global_src_ids;
+
+      // Rene: check
+      src_cells = get_dependencies_of_element(*(data->compact_tgt_to_src), i);
+      num_src_cells = data->compact_tgt_to_src->num_deps_per_element[i];
+      global_src_ids = get_global_ids(method_conserv->field->domain,
+                                      data->tgt_to_subdomain[i], CELL);
+
+      // store requests to other source processes if necessary
+      for (j = 0; j < num_src_cells; ++j) {
+
+         if (is_halo_point(method_conserv->field->domain, data->tgt_to_subdomain[i],
+                           CELL, src_cells[j], (unsigned *)&rank)) {
+
+            if (rank != comm_rank) {
+               ENSURE_ARRAY_SIZE(*remote_cells, remote_cells_size,
+                                 *num_remote_cells+1);
+
+               insertion_sort_int(global_src_ids[src_cells[j]],
+                                  *remote_cells, num_remote_cells);
+
+            } else {
+
+               ENSURE_ARRAY_SIZE(*other_subdomain_cells, other_subdomain_cells_size,
+                                 *num_other_subdomain_cells+1);
+               insertion_sort_int(global_src_ids[src_cells[j]],
+                                  *other_subdomain_cells, num_other_subdomain_cells);
+            }
+         }
+      }
+   }
+}
+
+/**
+ * Gets the subdomain indices and the local indices of source cells that are
+ * located on local subdomains, which are not the subdomains the target cells
+ * are assigned to.
+ *
+ * @param[in]  other_subdomain_cells            global ids of source cells, required for
+ *                                              the interpolation, that are located on a
+ *                                              local subdomain which is not the one the
+ *                                              respective target cell is assigned to
+ * @param[in]  num_other_subdomain_cells        number of cells in other_subdomain_cells
+ * @param[out] other_subdomain_indices          subdomain indices for the cells listed in
+ *                                              other_subdomain_cells
+ * @param[out] other_subdomain_cells_local_ids  local ids of the cells listed in
+ *                                              other_subdomain_cells
+ * @param[in]  domain                           the local domain
+ */
+static void
+get_subdomain_indices(int * other_subdomain_cells, unsigned num_other_subdomain_cells,
+                      unsigned * other_subdomain_indices,
+                      unsigned * other_subdomain_cells_local_ids,
+                      struct domain * domain) {
+
+   unsigned i, j, k;
+
+   if (num_other_subdomain_cells != 0) {
+
+      unsigned num_subdomains;
+      num_subdomains = get_num_subdomains(domain);
+
+      unsigned * matching_ids_idx;
+      unsigned num_matching_ids;
+      unsigned * temp_local_ids;
+      unsigned num_open_other_subdomain_cells;
+
+      num_open_other_subdomain_cells = num_other_subdomain_cells;
+
+      matching_ids_idx = malloc ( num_other_subdomain_cells * sizeof(*matching_ids_idx) );
+      temp_local_ids   = malloc ( num_other_subdomain_cells * sizeof(*temp_local_ids) );
+
+      // set subdomain index to not-found
+      for (i = 0; i < num_other_subdomain_cells; ++i)
+         other_subdomain_indices[i] = -1;
+
+      for (i = 0; i < num_subdomains; ++i) {
+
+         // search in the current subdomains for the cells in the open list
+         // (it is ensured that other_subdomain_cells (computed by
+         //  check_for_remote_cells) is sorted)
+
+         match_global_ids ( domain, i, CELL, other_subdomain_cells,
+                            num_open_other_subdomain_cells, NULL, matching_ids_idx,
+                            &num_matching_ids, temp_local_ids, 0 );
+
+         // set the subdomain index and the local index for the cells that
+         // where found in the current domain
+         for (j = 0; j < num_matching_ids; ++j) {
+            other_subdomain_indices[matching_ids_idx[j]] = i;
+            other_subdomain_cells_local_ids[matching_ids_idx[j]] = temp_local_ids[j];
+         }
+
+         // reduce the number of open cells by the number of found cells
+         num_open_other_subdomain_cells -= num_matching_ids;
+
+         if (num_open_other_subdomain_cells == 0)
+            break;
+
+         // put all not yet found cells to the beginning of the lists
+         // (the algorithm ensures that the not yet found global ids
+         // stay in a sorted order)
+         for (j = 0, k = 0; j < num_open_other_subdomain_cells; ++j) {
+
+            // if the current cell was not yet found
+            if (other_subdomain_indices[j] == (unsigned)-1)
+               continue;
+
+            if (k < j) k = j + 1;
+
+            // search for the next cell that was not yet found
+            while (k < num_other_subdomain_cells &&
+                   other_subdomain_indices[k] != (unsigned)-1) ++k;
+
+            SWAP(other_subdomain_cells[j], other_subdomain_cells[k]);
+            SWAP(other_subdomain_indices[j], other_subdomain_indices[k]);
+            SWAP(other_subdomain_cells_local_ids[j],
+                 other_subdomain_cells_local_ids[k]);
+         }
+      }
+      free(temp_local_ids);
+      free(matching_ids_idx);
+   }
+}
+
+/**
+ * generates the interpolation_plan_element based on the collected search data
+ *
+ * @param[in]  data                             basic search data (see \ref search_data_conserv)
+ * @param[in]  remote_cells                     global ids of source cells, required for
+ *                                              the interpolation, that are located on
+ *                                              remote source domains
+ * @param[out] remote_cell_ranks                ranks for the cells listed in
+ *                                              remote_cells
+ * @param[in]  num_remote_cells                 number of remote cells listed in
+ *                                              remote_cells
+ * @param[in]  other_subdomain_cells            global ids of source cells, required for
+ *                                              the interpolation, that are located on a
+ *                                              local subdomain which is not the one the
+ *                                              respective target cell is assigned to
+ * @param[in]  other_subdomain_indices          subdomain indices for the cells listed in
+ *                                              other_subdomain_cells
+ * @param[in]  other_subdomain_cells_local_ids  local ids of the cells listed in
+ *                                              other_subdomain_cells
+ * @param[in]  num_other_subdomain_cells        number of cells in other_subdomain_cells
+ */
+static struct interpolation_plan_element *
+generate_interpolation_plan_conserv ( struct search_data_conserv * data,
+                                      int * remote_cells, int * remote_cell_ranks,
+                                      unsigned num_remote_cells,
+                                      int * other_subdomain_cells,
+                                      unsigned * other_subdomain_indices,
+                                      unsigned * other_subdomain_cells_local_ids,
+                                      unsigned num_other_subdomain_cells ) {
+
+   if (*(data->num_interpolated_cells) == 0) return NULL;
+
+   struct domain * domain;
+   unsigned points_idx;
+   domain = ((struct interpolation_method_conserv*)(data->method_stack[0]))->field->domain;
+   points_idx = ((struct interpolation_method_conserv*)(data->method_stack[0]))->points_idx;
+
+   unsigned i, j, k;
+
+   unsigned num_tgt_to_src_deps;
+   unsigned * src_indices;
+   unsigned * num_src_per_tgt;
+   double * weights;
+   unsigned num_src_indices;
+
+   num_tgt_to_src_deps = get_total_num_dependencies(*(data->compact_tgt_to_src));
+
+   src_indices = malloc(3 * num_tgt_to_src_deps * sizeof(*src_indices));
+   num_src_per_tgt = malloc(*(data->num_interpolated_cells) * sizeof(*num_src_per_tgt));
+   memcpy(num_src_per_tgt, data->compact_tgt_to_src->num_deps_per_element,
+          *(data->num_interpolated_cells) * sizeof(*num_src_per_tgt));
+   weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
+
+   int rank, comm_rank;
+   comm_rank = get_comm_rank(*get_domain_comm(domain));
+
+   // for all cells that need to be interpolated
+   for (i = 0, num_src_indices = 0; i < *(data->num_interpolated_cells); ++i) {
+
+      unsigned const * src_cells;
+      int const * global_src_ids;
+
+      src_cells = get_dependencies_of_element(*(data->compact_tgt_to_src), i);
+      global_src_ids = get_global_ids(domain, data->tgt_to_subdomain[i], CELL);
+
+      // store requests to other source processes if necessary
+      for (k = 0; k < num_src_per_tgt[i]; ++k) {
+
+         if (is_halo_point(domain, data->tgt_to_subdomain[i], CELL,
+                           src_cells[k], (unsigned *)&rank)) {
+
+            if (rank != comm_rank) {
+
+               for (j = 0; j < num_remote_cells; ++j)
+                  if(remote_cells[j] == global_src_ids[src_cells[k]])
+                     break;
+
+               src_indices[3*num_src_indices+0] = 0;
+               src_indices[3*num_src_indices+1] = points_idx;
+               src_indices[3*num_src_indices+2] = j;
+               remote_cell_ranks[j] = rank;
+
+            } else {
+
+               j = 0;
+               while(other_subdomain_cells[j] != global_src_ids[src_cells[k]]) ++j;
+
+               src_indices[3*num_src_indices+0] = other_subdomain_indices[j] + 1;
+               src_indices[3*num_src_indices+1] = points_idx;
+               src_indices[3*num_src_indices+2] = other_subdomain_cells_local_ids[j];
+            }
+         } else {
+
+            src_indices[3*num_src_indices+0] = data->tgt_to_subdomain[i] + 1;
+            src_indices[3*num_src_indices+1] = points_idx;
+            src_indices[3*num_src_indices+2] = src_cells[k];
+         }
+
+         weights[num_src_indices] = 1.0 / (double) num_src_per_tgt[i];
+
+         num_src_indices++;
+      }
+   }
+
+   unsigned num_cells_per_subdomain;
+
+   num_cells_per_subdomain =
+     get_num_points_per_subdomain(*(((struct interpolation_method_conserv*)(data->method_stack[0]))->field));
+
+   unsigned * num_remote_cells_;
+
+   num_remote_cells_ = calloc(num_cells_per_subdomain, sizeof(*num_remote_cells_));
+   num_remote_cells_[points_idx] = num_remote_cells;
+
+   // generate a plan to execute the interpolation
+   struct interpolation_plan_element * plan;
+
+   plan = malloc(1 * sizeof(*plan));
+
+   init_interpolation_plan_element_wpointsum ( plan, *(data->num_interpolated_cells),
+                                               src_indices, num_src_per_tgt, weights,
+                                               &num_remote_cells, num_cells_per_subdomain );
+
+   free(num_remote_cells_);
+   free(num_src_per_tgt);
+   free(src_indices);
+   free(weights);
+
+   return plan;
+}
+
+/**
+ * callback routine passed to exchange_results_init by
+ * do_search_interpolation_method_conserv
+ */
+static void do_search_continue_conserv ( void * user_data,
+                                         int * global_ids_to_remove,
+                                         unsigned num_global_ids ) {
+
+   struct search_data_conserv * data;
+   struct interpolation_method_conserv * method_conserv;
+
+   data = user_data;
+   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
+
+   //--------------------------------------------------------------
+   // remove cells that are interpolated by another source process
+   //--------------------------------------------------------------
+   remove_cells ( num_global_ids, global_ids_to_remove, data );
+
+   int * remote_cells = NULL;
+   unsigned num_remote_cells = 0;
+   int * other_subdomain_cells = NULL;
+   unsigned num_other_subdomain_cells = 0;
+
+   //--------------------------------------------------------------------
+   // Check for source cells required for the interpolation that are not
+   // in the subdomain, which the target cells are assigned to. (can be
+   // on another local subdomain or on a remote source domain)
+   //--------------------------------------------------------------------
+   check_for_remote_cells ( &remote_cells, &num_remote_cells,
+                            &other_subdomain_cells, &num_other_subdomain_cells,
+                            data );
+
+   unsigned * other_subdomain_indices;
+   unsigned * other_subdomain_cells_local_ids;
+
+   other_subdomain_indices         = malloc(num_other_subdomain_cells * sizeof(*other_subdomain_indices));
+   other_subdomain_cells_local_ids = malloc(num_other_subdomain_cells * sizeof(*other_subdomain_cells_local_ids));
+
+   //------------------------------------------------------------------
+   // get the subdomain indices and local indices for all source cells
+   // in other_subdomain_cells
+   //------------------------------------------------------------------
+   get_subdomain_indices ( other_subdomain_cells, num_other_subdomain_cells,
+                           other_subdomain_indices, other_subdomain_cells_local_ids,
+                           method_conserv->field->domain );
+
+   int * remote_cell_ranks;
+
+   if (num_remote_cells > 0)
+      remote_cell_ranks = malloc(num_remote_cells * sizeof(*remote_cell_ranks));
+   else
+      remote_cell_ranks = NULL;
+
+   //----------------------------------------------------------
+   // generate a interpolation plan based on the collected data
+   //----------------------------------------------------------
+   data->plan_stack[0] = generate_interpolation_plan_conserv ( data, remote_cells,
+                                                               remote_cell_ranks,
+                                                               num_remote_cells,
+                                                               other_subdomain_cells,
+                                                               other_subdomain_indices,
+                                                               other_subdomain_cells_local_ids,
+                                                               num_other_subdomain_cells );
+
+   // advance interpolation plan stack if an interpolation plan was generated
+   if (data->plan_stack[0] != NULL) data->plan_stack++;
+
+   // cleanup
+   free(other_subdomain_cells);
+   free(other_subdomain_indices);
+   free(other_subdomain_cells_local_ids);
+
+   unsigned num_cells_per_subdomain;
+   unsigned points_idx;
+
+   points_idx = method_conserv->points_idx;
+
+   num_cells_per_subdomain = get_num_points_per_subdomain(*(method_conserv->field));
+   method_conserv->data_request[0] = malloc(num_cells_per_subdomain *
+                                        sizeof(*(method_conserv->data_request[0])));
+
+   method_conserv->data_request[0][points_idx].num_points = num_remote_cells;
+   method_conserv->data_request[0][points_idx].global_ids = remote_cells;
+   method_conserv->data_request[0][points_idx].ranks = remote_cell_ranks;
+
+   unsigned i;
+
+   for (i = 0; i < num_cells_per_subdomain; ++i) {
+      if (i != points_idx) {
+         method_conserv->data_request[0][i].num_points = 0;
+         method_conserv->data_request[0][i].global_ids = NULL;
+         method_conserv->data_request[0][i].ranks = NULL;
+      }
+   }
+
+   data->num_cells -= *(data->num_interpolated_cells);
+
+   // call the do search interpolation_method for the next method
+   if (data->method_stack[1] != NULL)
+      data->method_stack[1]->vtable->do_search(
+         data->method_stack+1, data->plan_stack,
+         data->global_ids+*(data->num_interpolated_cells),
+         data->x_coordinates+*(data->num_interpolated_cells),
+         data->y_coordinates+*(data->num_interpolated_cells),
+         data->num_cells,data->num_interpolated_cells+1,
+         method_conserv->data_request+1);
+
+   free(data->tgt_to_subdomain);
+   free_dep_list(data->compact_tgt_to_src);
+   free(data->compact_tgt_to_src);
+   free(data);
+
+   if (method_conserv->finish_callback != NULL)
+       method_conserv->finish_callback(method_conserv->finish_user_data);
+}
+
+/**
+ * checks for masked source cells in the search results
+ *
+ * @param[out] is_masked  contains for each target cell information on
+ *                        on masked source cells
+ * @param[in]  tgt_to_src contains for each target cell the associated
+ *                        source cells
+ * @param[in]  mask       source cells mask
+ */
+static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
+                       struct mask * mask) {
+
+   unsigned i, j;
+
+   unsigned num_tgt_cells = tgt_to_src.num_elements;
+
+   for (i = 0; i < num_tgt_cells; ++i) {
+      if (tgt_to_src.num_deps_per_element[i] > 0) {
+
+         unsigned num_source_cells;
+         unsigned const * source_cells;
+
+         num_source_cells = tgt_to_src.num_deps_per_element[i];
+         source_cells = get_dependencies_of_element(tgt_to_src, i);
+
+         unsigned num_masked_cells = 0;
+
+         for (j = 0; j < num_source_cells; ++j)
+            if (mask->mask[source_cells[j]])
+               ++num_masked_cells;
+
+         if (num_masked_cells) {
+            if (num_masked_cells == num_source_cells)
+               is_masked[i] = MASKED;
+            else
+               is_masked[i] = PARTIAL_MASKED;
+         }
+      }
+   }
+}
+
+/**
+ * compresses the search results into a single dependency list and an array containing
+ * a matching between found target cells and an associated local subdomain
+ *
+ * @param[out] compact_tgt_to_src      dependency list containing for each target cell,
+ *                                     which can be interpolated by this domain, the
+ *                                     associated source cells
+ * @param[out] tgt_to_subdomain        array containing for each target the local
+ *                                     subdomain that contains the source cells used
+ *                                     to interpolate it
+ * @param[out] num_interpolated_cells  number of target cells that can be interpolated
+ *                                     by the local domain
+ * @param[in]  num_tgt_cells           number of target cells
+ * @param[in]  tgt_to_src              array of dependency lists of size num_subdomains
+ *                                     containing for each target cell the associated
+ *                                     source cells
+ * @param[in]  num_subdomains          number of subdomains in the local domain
+ * @param[in]  is_masked               containing for each target cell whether its
+ *                                     associated source cells are masked
+ * @param[in]  mask_handling           how to handle target cells whose associated
+ *                                     source cellss are masked
+ * @param[in]  mask                    mask that is to be used in case mask_handling == CONSERV_PARTIAL
+ * @param[in]  points_idx              which cell set of the domain is to be used for
+ *                                     the interpolation
+ */
+ static void
+ compact_search_results(struct dep_list * compact_tgt_to_src,
+                        unsigned * tgt_to_subdomain, unsigned * num_interpolated_cells,
+                        unsigned num_tgt_cells, struct dep_list * tgt_to_src,
+                        unsigned num_subdomains,
+                        enum masked * is_masked,
+                        enum interpolation_method_conserv_mask_handing mask_handling,
+                        struct mask *** mask, unsigned points_idx) {
+
+   unsigned i, j, k;
+
+   // contains for each interpolated target cell the local source
+   // indices (independent of the subdomain index)
+   unsigned * compact_tgt_to_src_deps = NULL;
+   unsigned compact_tgt_to_src_deps_array_size = 0;
+   unsigned num_compact_tgt_to_src_deps = 0;
+   unsigned * num_src_per_tgt;
+
+   num_src_per_tgt = malloc(num_tgt_cells * sizeof(*num_src_per_tgt));
+
+   *num_interpolated_cells = 0;
+
+   // collects the search results for all target cells and prepare them to be
+   // stored in a more compact data format
+   for (i = 0; i < num_tgt_cells; ++i) {
+      for (j = 0; j < num_subdomains; ++j) {
+         if (tgt_to_src[j].num_deps_per_element[i] > 0) {
+            if (mask_handling == CONSERV_IGNORE || !is_masked[i]) {
+
+               unsigned const * curr_deps;
+
+               curr_deps = get_dependencies_of_element(tgt_to_src[j], i);
+
+               ENSURE_ARRAY_SIZE(compact_tgt_to_src_deps,
+                                 compact_tgt_to_src_deps_array_size,
+                                 num_compact_tgt_to_src_deps +
+                                 tgt_to_src[j].num_deps_per_element[i]);
+
+               memcpy(compact_tgt_to_src_deps+num_compact_tgt_to_src_deps,
+                      curr_deps, tgt_to_src[j].num_deps_per_element[i] *
+                      sizeof(*compact_tgt_to_src_deps));
+
+               num_compact_tgt_to_src_deps += tgt_to_src[j].num_deps_per_element[i];
+               num_src_per_tgt[*num_interpolated_cells] = tgt_to_src[j].num_deps_per_element[i];
+
+               tgt_to_subdomain[*num_interpolated_cells] = j;
+
+               ++*num_interpolated_cells;
+
+               break;
+            } else if (is_masked[i] == PARTIAL_MASKED &&
+                       mask_handling == CONSERV_PARTIAL) {
+
+               unsigned const * curr_deps;
+
+               curr_deps = get_dependencies_of_element(tgt_to_src[j], i);
+
+               ENSURE_ARRAY_SIZE(compact_tgt_to_src_deps,
+                                 compact_tgt_to_src_deps_array_size,
+                                 num_compact_tgt_to_src_deps +
+                                 tgt_to_src[j].num_deps_per_element[i]);
+
+               unsigned num_unmasked_source_cells = 0;
+
+               for (k = 0; k < tgt_to_src[j].num_deps_per_element[i]; ++k)
+                  if (!mask[j][points_idx]->mask[curr_deps[k]])
+                     compact_tgt_to_src_deps[num_compact_tgt_to_src_deps+
+                                             num_unmasked_source_cells++] = curr_deps[k];
+
+               num_compact_tgt_to_src_deps += num_unmasked_source_cells;
+               num_src_per_tgt[*num_interpolated_cells] = num_unmasked_source_cells;
+
+               tgt_to_subdomain[*num_interpolated_cells] = j;
+
+               ++*num_interpolated_cells;
+
+               break;
+            }
+         }
+      }
+   }
+
+   // if not all cells can be interpolated
+   if (*num_interpolated_cells != num_tgt_cells)
+      num_src_per_tgt = realloc(num_src_per_tgt, *num_interpolated_cells * sizeof(*num_src_per_tgt));
+
+
+   // store search results in a more compact data format
+   compact_tgt_to_src_deps = realloc(compact_tgt_to_src_deps,
+                                     num_compact_tgt_to_src_deps *
+                                     sizeof(*compact_tgt_to_src_deps));
+         
+   set_dependencies(compact_tgt_to_src, *num_interpolated_cells,
+                    num_src_per_tgt, compact_tgt_to_src_deps);
+}
+
+static void
+do_search_interpolation_method_conserv ( struct interpolation_method ** method,
+                                         struct interpolation_plan_element ** plan_stack,
+                                         int * global_ids, double * x_coordinates,
+                                         double * y_coordinates, unsigned num_cells,
+                                         unsigned * num_interpolated_cells,
+                                         struct interpolation_method_data_request ** data_request) {
+
+   unsigned i, j;
+
+   struct interpolation_method_conserv * method_conserv;
+   method_conserv = (struct interpolation_method_conserv*)(method[0]);
+
+   method_conserv->data_request = data_request;
+
+   unsigned points_idx;
+
+   points_idx = method_conserv->points_idx;
+
+   struct dep_list * tgt_to_src;
+   unsigned num_subdomains;
+
+   num_subdomains = get_num_subdomains(method_conserv->field->domain);
+
+   tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
+
+   // search for the received cells in the local data
+   for (i = 0; i < num_subdomains; ++i)
+      do_point_search_p3(x_coordinates, y_coordinates, num_cells,
+                         get_search_id(*(method_conserv->search), i), tgt_to_src+i,
+                         method_conserv->field->points[i][points_idx]);
+
+   // check for masked source cells
+   enum masked * is_masked;
+   is_masked = calloc(num_cells, sizeof(*(is_masked)));
+   if (method_conserv->field->masks != NULL)
+   for (i = 0; i < num_subdomains; ++i)
+      if (method_conserv->field->masks[i] != NULL &&
+          method_conserv->field->masks[i][points_idx] != NULL)
+         check_mask(is_masked, tgt_to_src[i], method_conserv->field->masks[i][points_idx]);
+
+   // contains for each interpolated target cell the local source cell
+   // indices (independent of the subdomain index)
+   struct dep_list * compact_tgt_to_src;
+   // contains for each interpolated target cell the respective subdomain index
+   unsigned * tgt_to_subdomain;
+
+   compact_tgt_to_src = malloc(1 * sizeof(*compact_tgt_to_src));
+   tgt_to_subdomain = malloc(num_cells * sizeof(*tgt_to_subdomain));
+
+   //-------------------------------------------------------------
+   // compresses the search results returned by do_point_search_p3
+   //-------------------------------------------------------------
+   compact_search_results(compact_tgt_to_src, tgt_to_subdomain, num_interpolated_cells,
+                          num_cells, tgt_to_src, num_subdomains, is_masked,
+                          method_conserv->mask_handling, method_conserv->field->masks,
+                          method_conserv->points_idx);
+
+   // if not all cells can be interpolated
+   if (*num_interpolated_cells != num_cells) {
+
+      int * cell_can_be_interpolated;
+      cell_can_be_interpolated = calloc(num_cells, sizeof(*cell_can_be_interpolated));
+
+      for (i = 0; i < num_cells && !cell_can_be_interpolated[i]; ++i)
+         for (j = 0; j < num_subdomains; ++j)
+            if (tgt_to_src[j].num_deps_per_element[i] > 0 &&
+                ((method_conserv->mask_handling == CONSERV_IGNORE) ||
+                 (!is_masked[i]) ||
+                 ((is_masked[i] == PARTIAL_MASKED) &&
+                  (method_conserv->mask_handling == CONSERV_PARTIAL))))
+               { cell_can_be_interpolated[i] = 1 == 1; break; }
+
+      // reorder global_ids, x_coordinates and y_coordinates such that the interpolated
+      // cells are at the beginning of the array, while keeping the order of the
+      // cells that can be interpolated intact
+      reorder_cells ( global_ids, x_coordinates, y_coordinates,
+                      cell_can_be_interpolated, num_cells, *num_interpolated_cells );
+
+      free(cell_can_be_interpolated);
+   }
+
+   free(is_masked);
+
+   // if not all cells can be interpolated
+   if (*num_interpolated_cells != num_cells)
+      tgt_to_subdomain = realloc(tgt_to_subdomain, *num_interpolated_cells * sizeof(*tgt_to_subdomain));
+
+   // cleanup
+   for (i = 0; i < num_subdomains; ++i)
+      free_dep_list(tgt_to_src+i);
+   free(tgt_to_src);
+
+   struct search_data_conserv * user_data;
+
+   user_data = malloc(1 * sizeof(*user_data));
+
+   // store data that is to be passed to do_search_continue_conserv
+   user_data->method_stack = method;
+   user_data->plan_stack = plan_stack;
+   user_data->global_ids = global_ids;
+   if ( user_data->x_coordinates != NULL )
+     user_data->x_coordinates = x_coordinates;
+   if ( user_data->y_coordinates != NULL )
+     user_data->y_coordinates = y_coordinates;
+   user_data->num_cells = num_cells;
+   user_data->num_interpolated_cells = num_interpolated_cells;
+   user_data->compact_tgt_to_src = compact_tgt_to_src;
+   user_data->tgt_to_subdomain = tgt_to_subdomain;
+
+   // exchange results with other source processes
+   // (processing continues asynchronously at do_search_continue_conserv
+   // once the results are exchanged between the source processes)
+   exchange_results_init(method[0], global_ids, *num_interpolated_cells,
+                         num_cells, method_conserv->field->domain->comm,
+                         do_search_continue_conserv, user_data);
+}
+
+static void 
+enddef_interpolation_method_conserv(struct interpolation_method ** method) {
+
+   struct interpolation_method_conserv * method_conserv;
+
+   method_conserv = (struct interpolation_method_conserv*)(method[0]);
+
+   exchange_results_finish(method[0], method_conserv->field->domain->comm);
+
+   if (method[1] != NULL)
+      method[1]->vtable->enddef(method + 1);
+}
+
+static void 
+get_source_exchange_data_interpolation_method_conserv(
+   struct interpolation_method ** method,
+   struct interpolation_method_data_request *** data_request) {
+
+   struct interpolation_method_conserv * method_conserv;
+
+   method_conserv = (struct interpolation_method_conserv*)(method[0]);
+
+   *data_request = method_conserv->data_request;
+   method_conserv->data_request = NULL;
+}
+
+static
+void delete_interpolation_method_conserv(struct interpolation_method * method) {
+
+   free(method);
+}
+
+ static struct global_search const *
+ get_global_search(struct interpolation_method * method) {
+ 
+   return ((struct interpolation_method_conserv*)(method))->search;
+ }
+
+ static void
+ set_finish_callback(struct interpolation_method * method,
+                     void (*callback)(void * user_data),
+                     void * user_data) {
+
+   struct interpolation_method_conserv * method_conserv;
+
+   method_conserv = (struct interpolation_method_conserv*)method;
+   
+   method_conserv->finish_callback = callback;
+   method_conserv->finish_user_data = user_data;
+}
