@@ -115,6 +115,7 @@ int create_task_list ( int nbr_transient_couples,
       final_search[nbr_final_searches-1].source_domain_id  = transient_couple[j].source_domain_id;
       final_search[nbr_final_searches-1].target_domain_id  = transient_couple[j].target_domain_id;
       final_search[nbr_final_searches-1].no_interpolations = transient_couple[j].no_interpolations;
+      final_search[nbr_final_searches-1].role              = transient_couple[j].role;
 
       final_search[nbr_final_searches-1].interpolation =
          malloc ( transient_couple[j].no_interpolations *
@@ -130,12 +131,13 @@ int create_task_list ( int nbr_transient_couples,
   }
 #ifdef VERBOSE
   for ( i = 0; i < nbr_final_searches; ++i ) {
-    printf ( "... create_task_list %i: %i %i %i %i %i \n", i,
+    printf ( "... create_task_list %i: %i %i %i %i %i, %i \n", i,
              final_search[i].source_comp_id,
              final_search[i].source_domain_id,
              final_search[i].target_comp_id,
              final_search[i].target_domain_id,
-             final_search[i].interpolation[0]);
+             final_search[i].interpolation[0],
+             final_search[i].role );
   }
   printf ( " ------------ \n");
 #endif
@@ -204,11 +206,12 @@ int create_task_list ( int nbr_transient_couples,
   }
  #ifdef VERBOSE
   for ( i = 0; i < nbr_basic_searches; ++i ) {
-    printf ( "... create_task_list %i: %i %i %i %i\n", i,
-             final_search[i].source_comp_id,
+    printf ( "... create_task_list %i: %i %i %i %i, %i\n", i,
+             basic_search[i].source_comp_id,
              basic_search[i].source_domain_id,
              basic_search[i].target_comp_id,
-             basic_search[i].target_domain_id );
+             basic_search[i].target_domain_id,
+             basic_search[i].role );
   }
   printf ( " ============= \n");
 #endif

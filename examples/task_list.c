@@ -138,7 +138,8 @@ int main () {
 #endif
   field_ids = malloc ( nbr_fields * sizeof(*field_ids) );
 
-  for ( i = 0; i < nbr_fields; i++ ) {
+  // for ( i = 0; i < nbr_fields; i++ ) {
+  for ( i = 0; i < 2; i++ ) {
     yac_cdef_field ( fieldName[i], comp_ids[0], domain_ids[0], NULL, NULL, 1, &field_ids[i] );
     cpl_field = unique_id_to_pointer ( field_ids[i] );
 
@@ -159,7 +160,7 @@ int main () {
 #ifdef VERBOSE
   printf (". main: calling yac_csearch\n");
 #endif
-  yac_csearch ( 2, comp_ids, nbr_fields, field_ids, &ierror );
+  yac_csearch ( nbr_active_comps, comp_ids, nbr_fields, field_ids, &ierror );
 
   free(global_comp_ids);
   free(comp_ids);
