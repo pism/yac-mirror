@@ -92,8 +92,8 @@ int start_search ( int nbr_comps,
 
   struct global_search * search;
   struct domain * local_domain;
-  char * remote_domain_name;
-  char * remote_component_name;
+  const char * remote_domain_name;
+  const char * remote_component_name;
   char * remote_name;
 
   double fixed_value = 4711.0;
