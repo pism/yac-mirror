@@ -93,6 +93,8 @@ int start_search ( int nbr_comps,
   struct global_search * search;
   struct domain * local_domain;
   char * remote_domain_name;
+  char * remote_component_name;
+  char * remote_name;
 
   double fixed_value = 4711.0;
 
@@ -110,8 +112,15 @@ int start_search ( int nbr_comps,
 
         local_domain = unique_id_to_pointer ( basic_search[i].domain_id );
         remote_domain_name = get_grid_alias_name_by_grid_id ( basic_search[i].target_domain_id );
+        remote_component_name = get_component_name_by_component_id(basic_search[i].target_comp_id);
+
+        remote_name = malloc((strlen(remote_domain_name) +
+                              strlen(remote_component_name) + 1) * sizeof(*(remote_name)));
+        strcpy(remote_name, remote_component_name);
+        strcpy(remote_name+strlen(remote_component_name), remote_domain_name);
+
 #ifdef VERBOSE
-	printf (".. start_search: local domain ID of sender is %i \n", basic_search[i].domain_id );
+        printf (".. start_search: local domain ID of sender is %i \n", basic_search[i].domain_id );
 #endif
         break;
       }
@@ -123,8 +132,16 @@ int start_search ( int nbr_comps,
 
         local_domain = unique_id_to_pointer ( basic_search[i].domain_id);
         remote_domain_name = get_grid_alias_name_by_grid_id ( basic_search[i].source_domain_id );
+
+        remote_component_name = get_component_name_by_component_id(basic_search[i].source_comp_id);
+
+        remote_name = malloc((strlen(remote_domain_name) +
+                              strlen(remote_component_name) + 1) * sizeof(*(remote_name)));
+        strcpy(remote_name, remote_component_name);
+        strcpy(remote_name+strlen(remote_component_name), remote_domain_name);
+
 #ifdef VERBOSE
-	printf (".. start_search: local domain ID of receiver is %i \n", basic_search[i].domain_id );
+        printf (".. start_search: local domain ID of receiver is %i \n", basic_search[i].domain_id );
 #endif
         break;
       }
@@ -145,11 +162,11 @@ int start_search ( int nbr_comps,
     create_global_comm ( nbr_of_all_transient_couples, transient_couple );
 
 #ifdef VERBOSE
-    printf ( ".. start_search basic: names %s %s \n", local_domain->name, remote_domain_name );
-    printf ("Rene global comm %i\n", basic_search[i].global_comm);
+    printf ( ".. start_search basic: names %s %s \n", local_domain->name, remote_name );
 #endif
-    init_global_search ( &search[i], local_domain, remote_domain_name, basic_search[i].global_comm,
+    init_global_search ( &search[i], local_domain, remote_name, basic_search[i].global_comm,
                          local_domain_is_source, local_domain_is_target );
+    free(remote_name);
   }
 
   for ( i = 0; i < nbr_basic_searches; ++i )

@@ -136,12 +136,19 @@ void yac_cdef_subdomain ( int const comp_id,
                           int * subdomain_id ) {
 
   struct temp_subdomain * subdomain;
+  struct component *component;
+
+  component = unique_id_to_pointer(comp_id);
 
   subdomain = malloc(1 * sizeof(*subdomain));
 
   subdomain->is_final = 1 == 0;
-  subdomain->data.pre.name = malloc((strlen(subdomain_name) + 1) * sizeof(*(subdomain->data.pre.name)));
-  strcpy(subdomain->data.pre.name, subdomain_name);
+  subdomain->data.pre.name = malloc((strlen(subdomain_name) +
+                                     strlen(component->name) + 1) * sizeof(*(subdomain->data.pre.name)));
+
+  strcpy(subdomain->data.pre.name, component->name);
+  strcpy(subdomain->data.pre.name+strlen(component->name), subdomain_name);
+
   subdomain->data.pre.grid = malloc(1 * sizeof(*(subdomain->data.pre.grid)));
 
   subdomain->data.pre.corner.global_ids   = NULL;
