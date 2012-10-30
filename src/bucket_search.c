@@ -41,9 +41,9 @@ void init_buckets(unsigned search_id, double grid_extent[2][2], unsigned num_cel
    unsigned cyclic[2] = {0,0};               // marker to indicate cyclic coordinates
    unsigned i;
 
-   bucket_cells[0] = sqrt((double)num_cells * 
-                          (grid_extent[0][1] - grid_extent[0][0]) / 
-                          (grid_extent[1][1] - grid_extent[1][0]));
+   bucket_cells[0] = MAX (sqrt((double)num_cells * 
+                         (grid_extent[0][1] - grid_extent[0][0]) / 
+			       (grid_extent[1][1] - grid_extent[1][0])),1);
 
    bucket_cells[1] = num_cells / bucket_cells[0];
 
