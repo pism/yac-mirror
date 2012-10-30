@@ -109,7 +109,7 @@ int start_search ( int nbr_comps,
         local_domain_is_target = 0;
 
         local_domain = unique_id_to_pointer ( basic_search[i].domain_id );
-        remote_domain_name = get_grid_alias_name_by_grid_id ( basic_search[i].source_domain_id );
+        remote_domain_name = get_grid_alias_name_by_grid_id ( basic_search[i].target_domain_id );
 #ifdef VERBOSE
 	printf (".. start_search: local domain ID of sender is %i \n", basic_search[i].domain_id );
 #endif
@@ -122,7 +122,7 @@ int start_search ( int nbr_comps,
         local_domain_is_target = 1;
 
         local_domain = unique_id_to_pointer ( basic_search[i].domain_id);
-        remote_domain_name = get_grid_alias_name_by_grid_id ( basic_search[i].target_domain_id );
+        remote_domain_name = get_grid_alias_name_by_grid_id ( basic_search[i].source_domain_id );
 #ifdef VERBOSE
 	printf (".. start_search: local domain ID of receiver is %i \n", basic_search[i].domain_id );
 #endif
@@ -146,6 +146,7 @@ int start_search ( int nbr_comps,
 
 #ifdef VERBOSE
     printf ( ".. start_search basic: names %s %s \n", local_domain->name, remote_domain_name );
+    printf ("Rene global comm %i\n", basic_search[i].global_comm);
 #endif
     init_global_search ( &search[i], local_domain, remote_domain_name, basic_search[i].global_comm,
                          local_domain_is_source, local_domain_is_target );

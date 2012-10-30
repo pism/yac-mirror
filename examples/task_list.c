@@ -41,13 +41,22 @@ int main () {
   /* For simplicity we define the same 5 fields that are in the xml file */
 
   typedef char * string;
+
   string fieldName[5];
+  string gridName[2];
+  string compName[2];
  
   fieldName[0] = "sea_surface_temperature\0";
   fieldName[1] = "wind_speed\0";
   fieldName[2] = "water_flux_into_sea_water\0";
   fieldName[3] = "grid_eastward_wind\0";
   fieldName[4] = "grid_northward_wind\0";
+
+  gridName[0] = "grid1\0";
+  gridName[1] = "grid2\0";
+
+  compName[0] = "ICON-ocean\0";
+  compName[1] = "ICON-atmosphere\0";
 
   struct component * component;
   struct coupling_field * cpl_field;
@@ -82,20 +91,13 @@ int main () {
 #ifdef VERBOSE
   printf (". main: calling yac_cdef_comp\n");
 #endif
-  if ( rank == 0 ) {
-    yac_cdef_comp ( "ICON-ocean", &comp_ids[0] );
+
+  yac_cdef_comp ( compName[rank], &comp_ids[0] );
 #ifdef VERBOSE
-    printf ( ". main: defined ICON-ocean      with local comp ID %i \n", comp_ids[0] );
+  printf ( ". main: defined %s with local comp ID %i \n", compName[rank], comp_ids[0] );
 #endif
-    nbr_active_comps++;
-  }
-  if ( rank == 1 ) {
-    yac_cdef_comp ( "ICON-atmosphere", &comp_ids[0] );
-#ifdef VERBOSE
-    printf ( ". main: defined ICON-atmosphere with local comp ID %i \n", comp_ids[0] );
-#endif
-    nbr_active_comps++;
-  }
+
+  nbr_active_comps++;
 
   /* Grid definition for the first component (ICON-ocean) */
 
@@ -115,15 +117,26 @@ int main () {
     nbr_vertices_per_cell[n] = 4;
     for ( i = 0; i < nbr_vertices; ++i ) {
       cell_to_vertex[n*nbr_vertices+i] = 1;
-      x_vertices[i] = 170.0;
-      y_vertices[i] = -80.0;
+      x_vertices[0] = 170.0;
+      y_vertices[0] = -80.0;
+      x_vertices[1] = 171.0;
+      y_vertices[1] = -80.0;
+      x_vertices[2] = 171.0;
+      y_vertices[2] = -81.0;
+      x_vertices[3] = 171.0;
+      y_vertices[3] = -81.0;
     }
   }
 
-  yac_cdef_subdomain ( comp_ids[0], "grid1", &subdomain_ids[0] );
+  yac_cdef_subdomain ( comp_ids[0], gridName[rank], &subdomain_ids[0] );
 
   yac_cdef_elements_unstruct ( subdomain_ids[0], nbr_vertices, nbr_cells, nbr_vertices_per_cell,
 		               x_vertices, y_vertices, cell_to_vertex );
+
+  int global_cell_id[1] = {0};
+  int global_index_rank[1] = {-1};
+
+  yac_cdef_index_location ( subdomain_ids[0], 1, CELL, global_cell_id, global_index_rank );
 
   yac_cconnect_subdomains ( comp_ids[0], 1, subdomain_ids, &domain_ids[0] );
 
