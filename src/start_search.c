@@ -157,15 +157,22 @@ int start_search ( int nbr_comps,
 	remote_domain_name = get_grid_alias_name_by_grid_id ( basic_search[i].source_domain_id );
 	remote_component_name = get_component_name_by_component_id ( basic_search[i].source_comp_id);
 
-        if ( strcmp(local_domain->name,remote_domain_name) != 0 ) {
-	  remote_domain_name = get_grid_alias_name_by_grid_id ( basic_search[i].target_domain_id );
-	  remote_component_name = get_component_name_by_component_id ( basic_search[i].target_comp_id);
-	}
-
 	remote_name = malloc((strlen(remote_domain_name) +
 			      strlen(remote_component_name) + 1) * sizeof(*(remote_name)));
 	strcpy(remote_name, remote_component_name);
 	strcpy(remote_name+strlen(remote_component_name), remote_domain_name);
+
+        // we need to find a more elegant way to achieve this
+        if ( strcmp(local_domain->name,remote_name) == 0 ) {
+          free(remote_name);
+
+	  remote_domain_name = get_grid_alias_name_by_grid_id ( basic_search[i].target_domain_id );
+	  remote_component_name = get_component_name_by_component_id ( basic_search[i].target_comp_id);
+	  remote_name = malloc((strlen(remote_domain_name) +
+				strlen(remote_component_name) + 1) * sizeof(*(remote_name)));
+	  strcpy(remote_name, remote_component_name);
+	  strcpy(remote_name+strlen(remote_component_name), remote_domain_name);
+	}
 
 #ifdef VERBOSE
         printf (".. start_search: HYBRID basic search\n");
