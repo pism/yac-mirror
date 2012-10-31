@@ -325,6 +325,13 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
          unsigned local_id;
          local_id = matching_local_cell_ids[j];
 
+         if (masks != NULL && masks[i] != NULL && masks[i][points_idx] != NULL &&
+             masks[i][points_idx]->mask[local_id] == 1) {
+
+            --*num_points_to_send;
+            continue;
+         }
+
          *(curr_global_id++) = subdomain_global_ids[local_id];
          if (has_cell_coordinates) {
             *(curr_point_coords++) = point_grid->cell_corners_x[get_corner_x_coord(*point_grid, local_id)];

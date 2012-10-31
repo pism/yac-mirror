@@ -508,7 +508,7 @@ void submain_2(struct communicator global_comm,
       double ref_target_data[2][2][4] =
          {{{3,3,8,8.5},
            {17.5,18.5,20,21}},
-          {{13,(11+16+17)/3.0,18,19},
+          {{-1,-1,18,19},
            {2.5,3.5,1338,1338}}};
 
       for (i = 0; i < 4; ++i)
