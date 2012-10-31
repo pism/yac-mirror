@@ -239,16 +239,25 @@ process_collected_target_requests(struct field_interpolation_src * interp_src,
    unsigned i;
 
    search_data->total_num_points = 0;
+   int point_coordinates_are_available = 1;
 
-   for (i = 0; i < search_data->num_target_requests; ++i)
+   for (i = 0; i < search_data->num_target_requests; ++i) {
       search_data->total_num_points += search_data->target_requests[i].num_points;
+      point_coordinates_are_available &= search_data->target_requests[i].x_coordinates !=
+                                         NULL;
+   }
 
    search_data->collected_global_ids = malloc(search_data->total_num_points *
       sizeof(*(search_data->collected_global_ids)));
-   search_data->collected_x_coordinates = malloc(search_data->total_num_points *
-      sizeof(*(search_data->collected_x_coordinates)));
-   search_data->collected_y_coordinates = malloc(search_data->total_num_points *
-      sizeof(*(search_data->collected_y_coordinates)));
+   if (point_coordinates_are_available) {
+      search_data->collected_x_coordinates = malloc(search_data->total_num_points *
+         sizeof(*(search_data->collected_x_coordinates)));
+      search_data->collected_y_coordinates = malloc(search_data->total_num_points *
+         sizeof(*(search_data->collected_y_coordinates)));
+   } else {
+      search_data->collected_x_coordinates = NULL;
+      search_data->collected_y_coordinates = NULL;
+   }
 
    unsigned offset = 0;
 
@@ -263,14 +272,16 @@ process_collected_target_requests(struct field_interpolation_src * interp_src,
              search_data->target_requests[i].global_ids,
              search_data->target_requests[i].num_points *
              sizeof(*(search_data->collected_global_ids)));
-      memcpy(search_data->collected_x_coordinates+offset,
-             search_data->target_requests[i].x_coordinates,
-             search_data->target_requests[i].num_points *
-             sizeof(*(search_data->collected_x_coordinates)));
-      memcpy(search_data->collected_y_coordinates+offset,
-             search_data->target_requests[i].y_coordinates,
-             search_data->target_requests[i].num_points *
-             sizeof(*(search_data->collected_y_coordinates)));
+      if (point_coordinates_are_available) {
+         memcpy(search_data->collected_x_coordinates+offset,
+                search_data->target_requests[i].x_coordinates,
+                search_data->target_requests[i].num_points *
+                sizeof(*(search_data->collected_x_coordinates)));
+         memcpy(search_data->collected_y_coordinates+offset,
+                search_data->target_requests[i].y_coordinates,
+                search_data->target_requests[i].num_points *
+                sizeof(*(search_data->collected_y_coordinates)));
+      }
 
       offset += search_data->target_requests[i].num_points;
 
@@ -335,18 +346,29 @@ receive_interpolation_init_header_callback(struct communicator * comm,
 
    // unpack coordinate data into x_coordinates and y_coordinates
    double * x_coordinates, * y_coordinates;
-   x_coordinates = dble_buffer;
-   y_coordinates = malloc(num_points * sizeof(*y_coordinates));
 
-   unsigned i;
+   // if no point coordinates were sent
+   if (dble_buffer_size == 0) {
 
-   for (i = 0; i < num_points; ++i) {
+      free(dble_buffer);
+      x_coordinates = NULL;
+      y_coordinates = NULL;
 
-      x_coordinates[i] = dble_buffer[i*2];
-      y_coordinates[i] = dble_buffer[i*2+1];
+   } else {
+
+      x_coordinates = dble_buffer;
+      y_coordinates = malloc(num_points * sizeof(*y_coordinates));
+
+      unsigned i;
+
+      for (i = 0; i < num_points; ++i) {
+
+         x_coordinates[i] = dble_buffer[i*2];
+         y_coordinates[i] = dble_buffer[i*2+1];
+      }
+
+      x_coordinates = realloc(x_coordinates, num_points * sizeof(*y_coordinates));
    }
-
-   x_coordinates = realloc(x_coordinates, num_points * sizeof(*y_coordinates));
 
    // set up target request
    struct field_interpolation_request * request;
