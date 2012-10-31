@@ -12,6 +12,8 @@
 static int nbr_final_searches;
 static int nbr_basic_searches;
 
+int set_basic_search_role ( struct basic_search basic_search, struct final_search final_search );
+
 int create_task_list ( int nbr_transient_couples,
                        struct transient_couple * transient_couple,
                        int nbr_components, int * component_ids ) {
@@ -167,16 +169,24 @@ int create_task_list ( int nbr_transient_couples,
 
     for ( i = 0; i < nbr_basic_searches ; ++i ) {
 
-      if ( (final_search[j].source_comp_id   == basic_search[i].source_comp_id)   &&
-           (final_search[j].target_comp_id   == basic_search[i].target_comp_id)   &&
-           (final_search[j].source_domain_id == basic_search[i].source_domain_id) &&
-           (final_search[j].target_domain_id == basic_search[i].target_domain_id) ) {
+      if ( ( (final_search[j].source_comp_id   == basic_search[i].source_comp_id)     &&
+             (final_search[j].target_comp_id   == basic_search[i].target_comp_id)     &&
+             (final_search[j].source_domain_id == basic_search[i].source_domain_id)   &&
+             (final_search[j].target_domain_id == basic_search[i].target_domain_id) ) || 
+             (final_search[j].source_comp_id   == basic_search[i].target_comp_id)     &&
+             (final_search[j].target_comp_id   == basic_search[i].source_comp_id)     &&
+             (final_search[j].source_domain_id == basic_search[i].target_domain_id)   &&
+             (final_search[j].target_domain_id == basic_search[i].source_domain_id) ) {
 
-        /* store relation to final search */
+        /* store relation to basic_search in final search */
 
         final_search[j].basic_search_idx = i;
         basic_search[i].nbr_relations++;
 
+        /* check for hybrid basic search */
+
+        if ( basic_search[i].role != HYBRID )
+          basic_search[i].role = set_basic_search_role ( basic_search[i], final_search[j] );
         break;
       }
     }
@@ -189,7 +199,6 @@ int create_task_list ( int nbr_transient_couples,
       nbr_basic_searches++;
       basic_search = realloc ( basic_search, nbr_basic_searches * sizeof(basic_search[0]) );
 
-      basic_search[nbr_basic_searches-1].role             = NONE;
       basic_search[nbr_basic_searches-1].source_comp_id   = final_search[j].source_comp_id;
       basic_search[nbr_basic_searches-1].target_comp_id   = final_search[j].target_comp_id;
       basic_search[nbr_basic_searches-1].domain_id        = final_search[j].domain_id;
@@ -359,6 +368,21 @@ int get_role ( int source_comp_id, int target_comp_id,
   // till now this routine will not reach this point
   return NONE;
 }
+
+/* ---------------------------------------- */
+
+int set_basic_search_role (  struct basic_search basic_search, struct final_search final_search ) {
+
+  int result = basic_search.role;
+
+    if ( ( final_search.source_comp_id   == basic_search.target_comp_id)     &&
+         ( final_search.target_comp_id   == basic_search.source_comp_id)     &&
+         ( final_search.source_domain_id == basic_search.target_domain_id)   &&
+         ( final_search.target_domain_id == basic_search.source_domain_id) )
+      return HYBRID;
+
+    return result;
+};
 
 /* ---------------------------------------- */
 
