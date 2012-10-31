@@ -107,8 +107,10 @@ static void do_search_continue_fixed(void * user_data,
             }
 
             data->global_ids[new_num_points] = data->global_ids[i];
-            data->x_coordinates[new_num_points] = data->x_coordinates[i];
-            data->y_coordinates[new_num_points] = data->y_coordinates[i];
+            if (data->x_coordinates != NULL)
+               data->x_coordinates[new_num_points] = data->x_coordinates[i];
+            if (data->y_coordinates != NULL)
+               data->y_coordinates[new_num_points] = data->y_coordinates[i];
 
             ++new_num_points;
 

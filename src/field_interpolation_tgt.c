@@ -296,6 +296,16 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
    curr_global_id = *global_ids;
    curr_point_coords = *point_coords;
 
+   unsigned has_cell_coordinates = 1;
+
+   for (i = 0; i < num_subdomains; ++i)
+      if (points == NULL || points[i] == NULL || points[i][points_idx] == NULL ||
+          points[i][points_idx]->coordinates_x == NULL ||
+          points[i][points_idx]->coordinates_x == NULL) {
+         has_cell_coordinates = 0;
+         break;
+      }
+
    // for all subdomains
    for (i = 0; i < num_subdomains; ++i) {
 
@@ -316,8 +326,10 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
          local_id = matching_local_cell_ids[j];
 
          *(curr_global_id++) = subdomain_global_ids[local_id];
-         *(curr_point_coords++) = point_grid->cell_corners_x[get_corner_x_coord(*point_grid, local_id)];
-         *(curr_point_coords++) = point_grid->cell_corners_y[get_corner_y_coord(*point_grid, local_id)];
+         if (has_cell_coordinates) {
+            *(curr_point_coords++) = point_grid->cell_corners_x[get_corner_x_coord(*point_grid, local_id)];
+            *(curr_point_coords++) = point_grid->cell_corners_y[get_corner_y_coord(*point_grid, local_id)];
+         }
       }
    }
 }
@@ -361,6 +373,16 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
    unsigned const * matching_local_cell_ids;
    unsigned num_matching_local_cell_ids;
 
+   unsigned has_point_coordinates = 1;
+
+   for (i = 0; i < num_subdomains; ++i)
+      if (points == NULL || points[i] == NULL || points[i][points_idx] == NULL ||
+          points[i][points_idx]->coordinates_x == NULL ||
+          points[i][points_idx]->coordinates_x == NULL) {
+         has_point_coordinates = 0;
+         break;
+      }
+
    // for all subdomains
    for (i = 0; i < num_subdomains; ++i) {
 
@@ -398,8 +420,11 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
       ENSURE_ARRAY_SIZE(*global_ids, global_ids_array_size,
                         *num_points_to_send + num_local_ids);
-      ENSURE_ARRAY_SIZE(*point_coords, point_coords_array_size,
-                        2 * (*num_points_to_send) + 2 * num_local_ids);
+
+      if (has_point_coordinates) {
+         ENSURE_ARRAY_SIZE(*point_coords, point_coords_array_size,
+                           2 * (*num_points_to_send) + 2 * num_local_ids);
+      }
 
       int const * subdomain_global_ids;
 
@@ -414,8 +439,9 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
          (*global_ids)[*num_points_to_send] = subdomain_global_ids[local_ids[j]];
 
-         get_point_coordinates(points[i][points_idx], local_ids[j],
-                               (*point_coords)+2 * (*num_points_to_send));
+         if (has_point_coordinates)
+            get_point_coordinates(points[i][points_idx], local_ids[j],
+                                  (*point_coords)+2 * (*num_points_to_send));
 
          ++*num_points_to_send;
       }
@@ -504,8 +530,12 @@ send_interpolation_data(struct field_interpolation_tgt * interp_tgt, unsigned ra
    // send point data
    if (num_points_to_send > 0) {
       // send packed data
-      comm_bsend(points, 2 * num_points_to_send, COMM_DBLE, rank,
-                 interp_tgt->tags.point_data_send, interp_tgt->comm);
+      if (points != NULL)
+         comm_bsend(points, 2 * num_points_to_send, COMM_DBLE, rank,
+                    interp_tgt->tags.point_data_send, interp_tgt->comm);
+      else
+         comm_bsend(NULL, 0, COMM_DBLE, rank,
+                    interp_tgt->tags.point_data_send, interp_tgt->comm);
       comm_bsend(global_ids, num_points_to_send, COMM_INT, rank,
                  interp_tgt->tags.point_data_send, interp_tgt->comm);
    }

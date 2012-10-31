@@ -1,0 +1,797 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include <math.h>
+
+#ifdef USE_MPI
+#include <mpi.h>
+#endif
+
+#include "tests.h"
+
+#include "grid.h"
+#include "grid_reg2d.h"
+#include "communicator.h"
+#include "communicator_mpi.h"
+#include "domain.h"
+#include "global_search.h"
+#include "interpolation_method_fixed.h"
+#include "interpolation_method_avg.h"
+#include "fields.h"
+#include "field_interpolation.h"
+#include "field_interpolation_src.h"
+#include "field_interpolation_tgt.h"
+
+void submain_src(struct communicator global_comm,
+                 struct communicator domain_comm);
+
+void submain_tgt(struct communicator global_comm,
+                 struct communicator domain_comm);
+
+int main (void) {
+
+#ifndef USE_MPI
+   return EXIT_SKIP_TEST;
+#else
+
+   struct communicator global_comm;
+
+   init_mpi_comm(&global_comm);
+
+   if (get_comm_size(global_comm) == 4)
+   {
+
+      int my_global_rank;
+
+      my_global_rank = get_comm_rank(global_comm);
+
+      struct communicator comm;
+
+      comm_split(global_comm, my_global_rank < 2, 0, &comm);
+
+      if (my_global_rank < 2)
+         submain_src(global_comm, comm);
+      else
+         submain_tgt(global_comm, comm);
+
+      free_communicator(&comm);
+   }
+
+   free_communicator(&global_comm);
+
+   MPI_Finalize();
+
+   return TEST_EXIT_CODE;
+#endif
+}
+
+/*
+ * The domain is distributed among 2 processes, with two subdomains each.
+ *
+ * The global domain is a 4x4 grid:
+ *
+ *    20--36--21--37--22--38--23--39--24
+ *    |       |       |       |       |
+ *    28  12  30  13  32  14  34  15  35
+ *    |       |       |       |       |
+ *    15--27--16--29--17--31--18--33--19
+ *    |       |       |       |       |
+ *    19  08  21  09  23  10  25  11  26
+ *    |       |       |       |       |
+ *    10--18--11--20--12--22--13--24--14
+ *    |       |       |       |       |
+ *    10  04  12  05  14  06  16  07  17
+ *    |       |       |       |       |
+ *    05--09--06--11--07--13--08--15--09
+ *    |       |       |       |       |
+ *    01  00  03  01  05  02  07  03  08
+ *    |       |       |       |       |
+ *    00--00--01--02--02--04--03--06--04
+ *
+ * Subdomains are distributed as follows (xy => x = domain, y = subdomain)
+ *
+ *    10--10--10--10--01--01--01--01--01
+ *    |       |       |       |       |
+ *    10  10  10  10  10  01  01  01  01
+ *    |       |       |       |       |
+ *    10--10--10--10--10--01--01--01--01
+ *    |       |       |       |       |
+ *    10  10  10  10  10  01  01  01  01
+ *    |       |       |       |       |
+ *    10--10--00--00--01--11--11--11--01
+ *    |       |       |       |       |
+ *    00  00  00  00  00  11  11  11  11
+ *    |       |       |       |       |
+ *    00--00--00--00--00--11--11--11--11
+ *    |       |       |       |       |
+ *    00  00  00  00  11  11  11  11  11
+ *    |       |       |       |       |
+ *    00--00--00--00--11--11--11--11--11
+ *
+ * The mask looks as follows (# = masked points)
+ *
+ *    +-------+-------+-------+-------+
+ *    |       |       |       |       |
+ *    |       |       |       |       |
+ *    |       |       |       |       |
+ *    #---#---#---#---#-------+-------+
+ *    |       |       |       |       |
+ *    #   #   #   #   #       |       |
+ *    |       |       |       |       |
+ *    #---#---#---#---#-------+-------+
+ *    |       |       |       |       |
+ *    |       |       |       |       |
+ *    |       |       |       |       |
+ *    +-------+-------+-------+-------+
+ *    |       |       |       |       |
+ *    |       |       |       |       |
+ *    |       |       |       |       |
+ *    +-------+-------+-------+-------+
+ */
+void submain_tgt(struct communicator global_comm,
+                 struct communicator domain_comm) {
+
+   unsigned i, j, my_rank;
+
+   my_rank = get_comm_rank(domain_comm);
+
+   struct grid grid[2];
+   unsigned num_cells[2] = {2,2};
+   unsigned cyclic[2] = {0,0};
+   double coordinates_x[2][2][3] = {{{0,1,2}, {2,3,4}},{{0,1,2}, {2,3,4}}};
+   double coordinates_y[2][2][3] = {{{0,1,2}, {2,3,4}},{{2,3,4}, {0,1,2}}};
+
+   for (i = 0; i < 2; ++i)
+      init_reg2d_grid(grid+i, coordinates_x[my_rank][i], coordinates_y[my_rank][i],
+                      num_cells, cyclic);
+
+   struct subdomain subdomain[2];
+
+   int global_corner_ids[2][2][9] =
+      {{{ 0, 1, 2, 5, 6, 7,10,11,12},{12,13,14,17,18,19,22,23,24}},
+       {{10,11,12,15,16,17,20,21,22},{ 2, 3, 4, 7, 8, 9,12,13,14}}};
+   unsigned corner_is_on_rank[2][2][9] =
+      {{{-1,-1, 1,-1,-1,-1, 1,-1, 0},{-1, 1,-1, 1,-1,-1,-1,-1,-1}},
+       {{-1, 0, 0,-1,-1,-1,-1,-1, 0},{-1,-1,-1, 0,-1,-1, 0,-1, 0}}};
+   int global_cell_ids[2][2][4] =
+      {{{ 0, 1, 4, 5},{10,11,14,15}},{{ 8, 9,12,13},{ 2, 3, 6 ,7}}};
+   unsigned cell_is_on_rank[2][2][4] =
+      {{{-1,-1,-1,-1},{-1,-1,-1,-1}},{{-1,-1,-1,-1},{-1,-1,-1,-1}}};
+   int global_edge_ids[2][2][12] =
+      {{{0,1,2,3,5,9,10,11,12,14,18,20},{22,23,24,25,26,31,32,33,34,35,38,39}},
+       {{18,19,20,21,23,27,28,29,30,32,36,37},{4,5,6,7,8,13,14,15,16,17,22,24}}};
+   unsigned edge_is_on_rank[2][2][12] =
+      {{{-1,-1,-1,-1,1,-1,-1,-1,-1,-1,1,-1},{1,1,1,-1,-1,-1,1,-1,-1,-1,-1,-1}},
+       {{-1,-1,0,-1,-1,-1,-1,-1,-1,-1,-1,-1},{-1,-1,-1,-1,-1,-1,0,-1,-1,-1,-1,-1}}};
+
+   for (i = 0; i < 2; ++i)
+      init_subdomain_unstruct(subdomain+i, grid+i, domain_comm,
+                              global_corner_ids[my_rank][i],
+                              corner_is_on_rank[my_rank][i],
+                              global_cell_ids[my_rank][i],
+                              cell_is_on_rank[my_rank][i],
+                              global_edge_ids[my_rank][i],
+                              edge_is_on_rank[my_rank][i]);
+
+   struct domain domain;
+   struct subdomain * subdomains[2] = {subdomain+0, subdomain+1};
+
+   init_domain(&domain, &domain_comm, subdomains, 2, "domain 2");
+   enddef_domain(&domain);
+
+   struct global_search search;
+
+   init_global_search(&search, &domain, "domain 1", &global_comm, 1, 1);
+   enddef_global_search(&search);
+
+   struct points points_corner[2], points_cells[2], points_edge[2];
+   
+   for (i = 0; i < 2; ++i) {
+      init_points(points_corner+i, grid+i, CORNER, NULL, NULL);
+      init_points(points_cells+i, grid+i, CELL, NULL, NULL);
+      init_points(points_edge+i, grid+i, EDGE, NULL, NULL);
+   }
+
+   struct mask mask_corner[2], mask_cell[2], mask_edge[2];
+   unsigned mask_corner_values[2][2][9] = {{{0,0,0, 0,0,0, 1,1,1},
+                                            {1,0,0, 1,0,0, 0,0,0}},
+                                           {{1,1,1, 1,1,1, 0,0,0},
+                                            {0,0,0, 0,0,0, 1,0,0}}};
+   unsigned mask_cell_values[2][2][4] = {{{0,0,0,0}, {0,0,0,0}},
+                                         {{1,1,0,0}, {0,0,0,0}}};
+   unsigned mask_edge_values[2][2][12] = {{{0,0,0,0,0,0,0,0,0,0,1,1},
+                                           {0,1,0,0,0,0,0,0,0,0,0,0}},
+                                          {{1,1,1,1,1,1,0,1,0,0,0,0},
+                                           {0,0,0,0,0,0,0,0,0,0,0,0}}};
+
+   for (i = 0; i < 2; ++i) {
+      init_mask(mask_corner+i, mask_corner_values[my_rank][i], points_corner+i);
+      init_mask(mask_cell+i, mask_cell_values[my_rank][i], points_cells+i);
+      init_mask(mask_edge+i, mask_edge_values[my_rank][i], points_edge+i);
+   }
+
+   struct coupling_field field;
+   struct points * points_per_subdomain[2][3] =
+      {{points_cells+0, points_corner+0, points_edge+0},
+       {points_cells+1, points_corner+1, points_edge+1}};
+
+   struct points ** points_set[2] = {points_per_subdomain[0], points_per_subdomain[1]};
+   struct mask * masks_per_subdomain[2][3] =
+      {{mask_cell+0, mask_corner+0, mask_edge+0},
+       {mask_cell+1, mask_corner+1, mask_edge+1}};
+   struct mask ** mask_set[2] = {masks_per_subdomain[0], masks_per_subdomain[1]};
+
+   init_coupling_field(&field, "field 2", 0, &domain, points_set, mask_set, 3);
+
+   { // test interpolation using a target mask (TGT_NO_INTERP)
+     // locally no points coordinates are given
+
+      //---------------------------
+      // set up field interpolation
+      //---------------------------
+
+      struct field_interpolation * interpolation;
+
+      interpolation = new_field_interpolation_tgt_mask(&field, &search, "field 1",
+                                                       1, TGT_NO_INTERP);
+
+      enddef_field_interpolation(interpolation);
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      double target_field[2][9] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1},
+                                   {-1,-1,-1,-1,-1,-1,-1,-1,-1}};
+      double * target_data[2] = {target_field[0], target_field[1]};
+
+      get_field(interpolation, target_data);
+
+      //----------------------------
+      // check interpolation results
+      //----------------------------
+
+      // dimension: rank, subdomain idx, point idx
+      double ref_target_data[2][2][9] = {{{1338,1338,-1,
+                                           1338,1338,1338,
+                                           -1,-1,-1},
+                                          {-1,-1,1338,
+                                           -1,1338,1338,
+                                           1338,1338,1338}},
+                                         {{-1,-1,-1,
+                                           -1,-1,-1,
+                                           1338,1338,-1},
+                                          {1338,1338,1338,
+                                           -1,1338,1338,
+                                           -1,1338,-1}}};
+
+      for (i = 0; i < 9; ++i)
+         for (j = 0; j < 2; ++j)
+            if (fabs(target_data[j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
+               PUT_ERR("error in interpolated data on target side\n");
+
+      //--------
+      // cleanup
+      //--------
+
+      delete_field_interpolation(interpolation);
+   }
+
+   { // test interpolation without a target mask (TGT_IGNORE_MASK)
+     // interpolating the edges
+     // locally no points coordinates are given
+
+      //---------------------------
+      // set up field interpolation
+      //---------------------------
+
+      struct field_interpolation * interpolation;
+
+      interpolation = new_field_interpolation_tgt_mask(&field, &search, "field 1",
+                                                       2, TGT_IGNORE_MASK);
+
+      enddef_field_interpolation(interpolation);
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      double target_field[2][12] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},
+                                    {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}};
+      double * target_data[2] = {target_field[0], target_field[1]};
+
+      get_field(interpolation, target_data);
+
+      //----------------------------
+      // check interpolation results
+      //----------------------------
+
+      // dimension: rank, subdomain idx, point idx
+      double ref_target_data[2][2][12] =
+         {{{1338,1338,1338,1338,-1,1338,1338,1338,1338,1338,-1,1338},
+           {-1,-1,-1,1338,1338,1338,-1,1338,1338,1338,1338,1338}},
+          {{1338,1338,-1,1338,1338,1338,1338,1338,1338,1338,1338,1338},
+           {1338,1338,1338,1338,1338,1338,-1,1338,1338,1338,1338,1338}}};
+
+      for (i = 0; i < 12; ++i)
+         for (j = 0; j < 2; ++j)
+            if (fabs(target_data[j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
+               PUT_ERR("error in interpolated data on target side\n");
+
+      //--------
+      // cleanup
+      //--------
+
+      delete_field_interpolation(interpolation);
+   }
+
+   { // test interpolation without a target mask (TGT_IGNORE_MASK)
+     // interpolating cells on one side and edges on the other
+     // locally no points coordinates are given
+
+      //---------------------------
+      // set up field interpolation
+      //---------------------------
+
+      struct field_interpolation * interpolation;
+
+      interpolation = new_field_interpolation_tgt_mask(&field, &search, "field 1",
+                                                       0, TGT_IGNORE_MASK);
+
+      enddef_field_interpolation(interpolation);
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      double target_field[2][4] = {{-1,-1,-1,-1},{-1,-1,-1,-1}};
+      double * target_data[2] = {target_field[0], target_field[1]};
+
+      get_field(interpolation, target_data);
+
+      //----------------------------
+      // check interpolation results
+      //----------------------------
+
+      // dimension: rank, subdomain idx, point idx
+      double ref_target_data[2][2][4] =
+         {{{1338,1338,1338,1338},
+           {1338,1338,1338,1338}},
+          {{1338,1338,1338,1338},
+           {1338,1338,1338,1338}}};
+
+      for (i = 0; i < 4; ++i)
+         for (j = 0; j < 2; ++j)
+            if (fabs(target_data[j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
+               PUT_ERR("error in interpolated data on target side\n");
+
+      //--------
+      // cleanup
+      //--------
+
+      delete_field_interpolation(interpolation);
+   }
+
+   { // test interpolation using a target mask (TGT_NO_INTERP)
+     // interpolating cells on one side and edges on the other
+     // locally no points coordinates are given
+
+      //---------------------------
+      // set up field interpolation
+      //---------------------------
+
+      struct field_interpolation * interpolation;
+
+      interpolation = new_field_interpolation_tgt_mask(&field, &search, "field 1",
+                                                       0, TGT_NO_INTERP);
+
+      enddef_field_interpolation(interpolation);
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      double target_field[2][4] = {{-1,-1,-1,-1},{-1,-1,-1,-1}};
+      double * target_data[2] = {target_field[0], target_field[1]};
+
+      get_field(interpolation, target_data);
+
+      //----------------------------
+      // check interpolation results
+      //----------------------------
+
+      // dimension: rank, subdomain idx, point idx
+      double ref_target_data[2][2][4] =
+         {{{1338,1338,1338,1338},
+           {1338,1338,1338,1338}},
+          {{-1,-1,1338,1338},
+           {1338,1338,1338,1338}}};
+
+      for (i = 0; i < 4; ++i)
+         for (j = 0; j < 2; ++j)
+            if (fabs(target_data[j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
+               PUT_ERR("error in interpolated data on target side\n");
+
+      //--------
+      // cleanup
+      //--------
+
+      delete_field_interpolation(interpolation);
+   }
+
+   //--------
+   // cleanup
+   //--------
+
+   free_field(&field);
+   free_global_search(&search);
+   free_domain(&domain);
+   for (i = 0; i < 2; ++i)
+      free_grid(grid+i);
+}
+
+/*
+ * The domain is distributed among 2 processes with two subdomains each
+ *
+ * The global domain is a 4x4 grid:
+ *
+ *    20--36--21--37--22--38--23--39--24
+ *    |       |       |       |       |
+ *    28  12  30  13  32  14  34  15  35
+ *    |       |       |       |       |
+ *    15--27--16--29--17--31--18--33--19
+ *    |       |       |       |       |
+ *    19  08  21  09  23  10  25  11  26
+ *    |       |       |       |       |
+ *    10--18--11--20--12--22--13--24--14
+ *    |       |       |       |       |
+ *    10  04  12  05  14  06  16  07  17
+ *    |       |       |       |       |
+ *    05--09--06--11--07--13--08--15--09
+ *    |       |       |       |       |
+ *    01  00  03  01  05  02  07  03  08
+ *    |       |       |       |       |
+ *    00--00--01--02--02--04--03--06--04
+ *
+ * Subdomains are distributed as follows (xy => x = domain, y = subdomain)
+ *
+ *    10--10--10--10--10--10--10--10--10
+ *    |       |       |       |       |
+ *    10  10  10  10  10  10  10  10  10
+ *    |       |       |       |       |
+ *    10--10--10--10--10--10--10--10--10
+ *    |       |       |       |       |
+ *    00  00  00  00  00  00  00  00  00
+ *    |       |       |       |       |
+ *    11--11--11--00--00--00--00--00--00
+ *    |       |       |       |       |
+ *    11  11  11  11  11  11  11  11  11
+ *    |       |       |       |       |
+ *    01--01--01--11--11--11--11--11--11
+ *    |       |       |       |       |
+ *    01  01  01  01  01  01  01  01  01
+ *    |       |       |       |       |
+ *    01--01--01--01--01--01--01--01--01
+ *
+ * The mask looks as follows (# = masked points)
+ *
+ *    +-------+-------+-------+-------+
+ *    |       |       |       |       |
+ *    |       |       |       |       |
+ *    |       |       |       |       |
+ *    +-------+-------+-------+-------+
+ *    |       |       |       |       |
+ *    |       |       |       |       |
+ *    |       |       |       |       |
+ *    +-------+-------#---#---#---#---#
+ *    |       |       |       |       |
+ *    |       |       #   #   #   #   #
+ *    |       |       |       |       |
+ *    +-------+-------#---#---#---#---#
+ *    |       |       |       |       |
+ *    |       |       |       |       |
+ *    |       |       |       |       |
+ *    +-------+-------+-------+-------+
+ */
+void submain_src(struct communicator global_comm,
+                 struct communicator domain_comm) {
+
+   int my_rank, i;
+
+   my_rank = get_comm_rank(domain_comm);
+
+   struct grid grid[2];
+   unsigned num_cells[2] = {4,1};
+   unsigned cyclic[2] = {0,0};
+   double coordinates_x[5] = {0.5,1.5,2.5,3.5,4.5};
+   double coordinates_y[2][2][2] = {{{2.5,3.5},{0.5,1.5}},{{3.5,4.5},{1.5,2.5}}};
+
+   for (i = 0; i < 2; ++i)
+      init_reg2d_grid(grid+i, coordinates_x, coordinates_y[my_rank][i],
+                      num_cells, cyclic);
+
+   struct subdomain subdomain[2];
+
+   int global_corner_ids[2][2][10] =
+      {{{10,11,12,13,14,15,16,17,18,19},{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9}},
+       {{15,16,17,18,19,20,21,22,23,24},{ 5, 6, 7, 8, 9,10,11,12,13,14}}};
+   unsigned corner_is_on_rank[2][2][10] =
+      {{{ 1, 1,-1,-1,-1, 1, 1, 1, 1, 1},{-1,-1,-1,-1,-1,-1,-1, 1, 1, 1}},
+       {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},{ 0, 0,-1,-1,-1,-1,-1, 0, 0, 0}}};
+   int global_cell_ids[2][2][4] =
+      {{{ 8, 9,10,11},{ 0, 1, 2, 3}},{{12,13,14,15},{ 4, 5, 6, 7}}};
+   unsigned cell_is_on_rank[2][2][4] =
+      {{{-1,-1,-1,-1},{-1,-1,-1,-1}},{{-1,-1,-1,-1},{-1,-1,-1,-1}}};
+   int global_edge_ids[2][2][13] =
+      {{{18,19,20,21,22,23,24,25,26,27,29,31,33},{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,11,13,15}},
+       {{27,28,29,30,31,32,33,34,35,36,37,38,39},{ 9,10,11,12,13,14,15,16,17,18,20,22,24}}};
+   unsigned edge_is_on_rank[2][2][13] =
+      {{{ 1,-1,-1,-1,-1,-1,-1,-1,-1, 1, 1, 1, 1},{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1, 1, 1, 1}},
+       {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},{ 0,-1,-1,-1,-1,-1,-1,-1,-1,-1, 0, 0, 0}}};
+
+   for (i = 0; i < 2; ++i)
+      init_subdomain_unstruct(subdomain+i, grid+i, domain_comm,
+                              global_corner_ids[my_rank][i],
+                              corner_is_on_rank[my_rank][i],
+                              global_cell_ids[my_rank][i],
+                              cell_is_on_rank[my_rank][i], 
+                              global_edge_ids[my_rank][i], 
+                              edge_is_on_rank[my_rank][i]);
+
+   struct domain domain;
+   struct subdomain * subdomains[2] = {subdomain+0,subdomain+1};
+
+   init_domain(&domain, &domain_comm, subdomains, 2, "domain 1");
+   enddef_domain(&domain);
+
+   struct global_search search;
+
+   init_global_search(&search, &domain, "domain 2", &global_comm, 1, 1);
+   enddef_global_search(&search);
+
+   struct points points_corner[2], points_edge[2];
+   double edge_coordinates_x[2][2][13] =
+      {{{1.25,0.5,2.25,1.5,3.25,2.5,4.25,3.5,4.5,1.25,2.25,3.25,4.25},
+        {1.25,0.5,2.25,1.5,3.25,2.5,4.25,3.5,4.5,1.25,2.25,3.25,4.25}},
+       {{1.25,0.5,2.25,1.5,3.25,2.5,4.25,3.5,4.5,1.25,2.25,3.25,4.25},
+        {1.25,0.5,2.25,1.5,3.25,2.5,4.25,3.5,4.5,1.25,2.25,3.25,4.25}}};
+   double edge_coordinates_y[2][2][13] = 
+      {{{2.5,3.25,2.5,3.25,2.5,3.25,2.5,3.25,3.25,3.5,3.5,3.5,3.5},
+        {0.5,1.25,0.5,1.25,0.5,1.25,0.5,1.25,1.25,1.5,1.5,1.5,1.5}},
+       {{3.5,4.25,3.5,4.25,3.5,4.25,3.5,4.25,4.25,4.5,4.5,4.5,4.5},
+        {1.5,2.25,1.5,2.25,1.5,2.25,1.5,2.25,2.25,2.5,2.5,2.5,2.5}}};
+
+   for (i = 0; i < 2; ++i) {
+      init_points(points_corner+i, grid+i, CORNER,
+                  coordinates_x, coordinates_y[my_rank][i]);
+      init_points(points_edge+i, grid+i, EDGE,
+                  edge_coordinates_x[my_rank][i], edge_coordinates_y[my_rank][i]);
+   }
+
+   struct mask mask_corner[2], mask_edge[2];
+   unsigned mask_corner_values[2][2][10] = {{{0,0,1,1,1, 0,0,0,0,0},
+                                             {0,0,0,0,0, 0,0,1,1,1}},
+                                            {{0,0,0,0,0, 0,0,0,0,0},
+                                             {0,0,1,1,1, 0,0,1,1,1}}};
+   unsigned mask_edge_values[2][2][13] = {{{0,0,0,0,1,0,1,0,0,0,0,0,0},
+                                           {0,0,0,0,0,0,0,0,0,0,0,1,1}},
+                                          {{0,0,0,0,0,0,0,0,0,0,0,0,0},
+                                           {0,0,0,0,1,1,1,1,1,0,0,1,1}}};
+
+
+   for (i = 0; i < 2; ++i) {
+      init_mask(mask_corner+i, mask_corner_values[my_rank][i], points_corner+i);
+      init_mask(mask_edge+i, mask_edge_values[my_rank][i], points_edge+i);
+   }
+
+   struct coupling_field field;
+   struct points * points_per_subdomain[2][2] =
+      {{points_corner+0, points_edge+0},
+       {points_corner+1, points_edge+1}};
+   struct points ** points_set[2] = {points_per_subdomain[0], points_per_subdomain[1]};
+   struct mask * masks_per_subdomain[2][2] =
+      {{mask_corner+0, mask_edge+0},{mask_corner+1, mask_edge+1}};
+   struct mask ** mask_set[2] = {masks_per_subdomain[0], masks_per_subdomain[1]};
+
+   init_coupling_field(&field, "field 1", 0, &domain, points_set, mask_set, 2);
+
+   { // test interpolation using a source and target mask (AVG_PARTIAL + TGT_NO_INTERP)
+
+      struct interpolation_method * method_fixed, * method_avg;
+      double fixed_value = 1337 + 1;
+
+      method_fixed = new_interpolation_method_fixed(fixed_value, &search,
+                                                    &domain_comm);
+      method_avg = new_interpolation_method_avg_mask(&search, &field, 0,
+                                                     AVG_PARTIAL);
+
+      //---------------------------
+      // set up field interpolation
+      //---------------------------
+
+      struct field_interpolation * interpolation;
+      struct interpolation_method * interpolation_method_stack[] = {method_avg,
+                                                                    method_fixed,
+                                                                    NULL};
+
+      interpolation = new_field_interpolation_src(&field, &search, "field 2",
+                                                  interpolation_method_stack);
+
+      enddef_field_interpolation(interpolation);
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      double source_field_point_data[2][2][10] =
+         {{{-1,-1,-2,-2,-2,-1,-1,-1,-1,-1},{ 0, 1, 2, 3, 4, 5, 6,-1,-1,-1}},
+          {{15,16,17,18,19,20,21,22,23,24},{-1,-1, -2, -2, -2,10,11,-1,-1,-1}}};
+      double * source_field_subdomain_data[2][1] = {{source_field_point_data[my_rank][0]},
+                                                    {source_field_point_data[my_rank][1]}};
+      double ** source_data[2] = {source_field_subdomain_data[0],
+                                  source_field_subdomain_data[1]};
+
+      put_field(interpolation, source_data);
+
+      //---------
+      // clean up
+      //---------
+
+      delete_field_interpolation(interpolation);
+      delete_interpolation_method(method_avg);
+      delete_interpolation_method(method_fixed);
+   }
+
+   { // test interpolation without a source and target mask (AVG_IGNORE + TGT_IGNORE_MASK)
+     // interpolating the edges
+
+      struct interpolation_method * method_fixed, * method_avg;
+      double fixed_value = 1337 + 1;
+
+      method_fixed = new_interpolation_method_fixed(fixed_value, &search,
+                                                    &domain_comm);
+      method_avg = new_interpolation_method_avg_mask(&search, &field, 0,
+                                                     AVG_IGNORE);
+
+      //---------------------------
+      // set up field interpolation
+      //---------------------------
+
+      struct field_interpolation * interpolation;
+      struct interpolation_method * interpolation_method_stack[] = {method_avg,
+                                                                    method_fixed,
+                                                                    NULL};
+
+      interpolation = new_field_interpolation_src(&field, &search, "field 2",
+                                                  interpolation_method_stack);
+
+      enddef_field_interpolation(interpolation);
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      double source_field_point_data[2][2][10] =
+         {{{-1,-1,12,13,14,-1,-1,-1,-1,-1},{ 0, 1, 2, 3, 4, 5, 6,-1,-1,-1}},
+          {{15,16,17,18,19,20,21,22,23,24},{-1,-1, 7, 8, 9,10,11,-1,-1,-1}}};
+      double * source_field_subdomain_data[2][1] = {{source_field_point_data[my_rank][0]},
+                                                    {source_field_point_data[my_rank][1]}};
+      double ** source_data[2] = {source_field_subdomain_data[0],
+                                  source_field_subdomain_data[1]};
+
+      put_field(interpolation, source_data);
+
+      //---------
+      // clean up
+      //---------
+
+      delete_field_interpolation(interpolation);
+      delete_interpolation_method(method_avg);
+      delete_interpolation_method(method_fixed);
+   }
+
+   { // test interpolation without a source and target mask (AVG_IGNORE + TGT_IGNORE_MASK)
+     // interpolating cells on one side and edges on the other
+
+      struct interpolation_method * method_fixed, * method_avg;
+      double fixed_value = 1337 + 1;
+
+      method_fixed = new_interpolation_method_fixed(fixed_value, &search,
+                                                    &domain_comm);
+      method_avg = new_interpolation_method_avg_mask(&search, &field, 0,
+                                                     AVG_IGNORE);
+
+      //---------------------------
+      // set up field interpolation
+      //---------------------------
+
+      struct field_interpolation * interpolation;
+      struct interpolation_method * interpolation_method_stack[] = {method_avg,
+                                                                    method_fixed,
+                                                                    NULL};
+
+      interpolation = new_field_interpolation_src(&field, &search, "field 2",
+                                                  interpolation_method_stack);
+
+      enddef_field_interpolation(interpolation);
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      double source_field_point_data[2][2][10] =
+         {{{-1,-1,12,13,14,-1,-1,-1,-1,-1},{ 0, 1, 2, 3, 4, 5, 6,-1,-1,-1}},
+          {{15,16,17,18,19,20,21,22,23,24},{-1,-1, 7, 8, 9,10,11,-1,-1,-1}}};
+      double * source_field_subdomain_data[2][1] = {{source_field_point_data[my_rank][0]},
+                                                    {source_field_point_data[my_rank][1]}};
+      double ** source_data[2] = {source_field_subdomain_data[0],
+                                  source_field_subdomain_data[1]};
+
+      put_field(interpolation, source_data);
+
+      //---------
+      // clean up
+      //---------
+
+      delete_field_interpolation(interpolation);
+      delete_interpolation_method(method_avg);
+      delete_interpolation_method(method_fixed);
+   }
+
+   { // test interpolation using a source and target mask (AVG_PARTIAL + TGT_NO_INTERP)
+     // interpolating cells on one side and edges on the other
+
+      struct interpolation_method * method_fixed, * method_avg;
+      double fixed_value = 1337 + 1;
+
+      method_fixed = new_interpolation_method_fixed(fixed_value, &search,
+                                                    &domain_comm);
+      method_avg = new_interpolation_method_avg_mask(&search, &field, 0,
+                                                     AVG_PARTIAL);
+
+      //---------------------------
+      // set up field interpolation
+      //---------------------------
+
+      struct field_interpolation * interpolation;
+      struct interpolation_method * interpolation_method_stack[] = {method_avg,
+                                                                    method_fixed,
+                                                                    NULL};
+
+      interpolation = new_field_interpolation_src(&field, &search, "field 2",
+                                                  interpolation_method_stack);
+
+      enddef_field_interpolation(interpolation);
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      double source_field_point_data[2][2][10] =
+         {{{-1,-1,-2,-2,-2,-1,-1,-1,-1,-1},{ 0, 1, 2, 3, 4, 5, 6,-1,-1,-1}},
+          {{15,16,17,18,19,20,21,22,23,24},{-1,-1, -2, -2, -2,10,11,-1,-1,-1}}};
+      double * source_field_subdomain_data[2][1] = {{source_field_point_data[my_rank][0]},
+                                                    {source_field_point_data[my_rank][1]}};
+      double ** source_data[2] = {source_field_subdomain_data[0],
+                                  source_field_subdomain_data[1]};
+
+      put_field(interpolation, source_data);
+
+      //---------
+      // clean up
+      //---------
+
+      delete_field_interpolation(interpolation);
+      delete_interpolation_method(method_avg);
+      delete_interpolation_method(method_fixed);
+   }
+
+   //---------
+   // clean up
+   //---------
+
+   free_field(&field);
+   free_global_search(&search);
+   free_domain(&domain);
+   for (i = 0; i < 2; ++i)
+      free_grid(grid+i);
+}
