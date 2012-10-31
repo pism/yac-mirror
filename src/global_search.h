@@ -194,6 +194,13 @@ unsigned get_lowest_other_domain_rank(struct global_search search);
 char const * get_local_domain_name(struct global_search search);
 
 /**
+ * returns the local domain
+ * @param[in] search
+ * @return local domain
+ */
+struct domain * get_local_domain(struct global_search search);
+
+/**
  * get the name of the remote domain
  * @param[in] search
  * @return name of the remote domain
