@@ -201,6 +201,19 @@ char const * get_local_domain_name(struct global_search search);
 char const * get_remote_domain_name(struct global_search search);
 
 /**
+ * after enddef_global_search was called for the given global search object,
+ * this routine returns a remote domain that for a given rank.
+ * @param[in] search
+ * @param[in] remote_domain_rank rank of the remote process
+ * @return copy of domain from remote process\n
+ *         NULL if the remote domain does not overlap with the local one
+ * @remarks the returned domain may only contain the cells of the remote domain
+ *          that overlap with the local data
+ */
+struct domain * get_remote_domain(struct global_search search,
+                                  unsigned remote_domain_rank);
+
+/**
  * frees all memory associated to the global search structure
  * @param[in] search
  */

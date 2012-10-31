@@ -795,6 +795,15 @@ char const * get_remote_domain_name(struct global_search search) {
    return search.remote_domain_name;
 }
 
+struct domain * get_remote_domain(struct global_search search,
+                                  unsigned remote_domain_rank) {
+
+   if (!search->remote_domain_is_initialised[remote_domain_rank])
+      return NULL;
+
+   return search->remote_domains[remote_domain_rank];
+}
+
 void free_global_search(struct global_search * search) {
 
    unsigned comm_size;
