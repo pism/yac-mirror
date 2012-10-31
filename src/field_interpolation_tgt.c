@@ -408,7 +408,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
       // pack the corners into the buffers
       for (j = 0; j < num_local_ids; ++j) {
 
-         if (masks != NULL &&
+         if (masks != NULL && masks[i] != NULL && masks[i][points_idx] != NULL &&
              masks[i][points_idx]->mask[local_ids[j]] == 1)
             continue;
 
