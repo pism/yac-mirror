@@ -173,10 +173,10 @@ int create_task_list ( int nbr_transient_couples,
              (final_search[j].target_comp_id   == basic_search[i].target_comp_id)     &&
              (final_search[j].source_domain_id == basic_search[i].source_domain_id)   &&
              (final_search[j].target_domain_id == basic_search[i].target_domain_id) ) || 
-             (final_search[j].source_comp_id   == basic_search[i].target_comp_id)     &&
+           ( (final_search[j].source_comp_id   == basic_search[i].target_comp_id)     &&
              (final_search[j].target_comp_id   == basic_search[i].source_comp_id)     &&
              (final_search[j].source_domain_id == basic_search[i].target_domain_id)   &&
-             (final_search[j].target_domain_id == basic_search[i].source_domain_id) ) {
+             (final_search[j].target_domain_id == basic_search[i].source_domain_id) ) ) {
 
         /* store relation to basic_search in final search */
 
@@ -382,7 +382,7 @@ int set_basic_search_role (  struct basic_search basic_search, struct final_sear
       return HYBRID;
 
     return result;
-};
+}
 
 /* ---------------------------------------- */
 
