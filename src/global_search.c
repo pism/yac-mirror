@@ -644,6 +644,10 @@ void init_global_search(struct global_search * search,
 
    if (local_domain_is_target) {
 
+      if (get_global_ids(local_domain, 0, CELL) == NULL)
+         abort_message("ERROR: global cell ids are not defined for the local domain",
+                       __FILE__, __LINE__);
+
       search->matching_local_cell_ids = malloc(comm_size * sizeof(*(search->matching_local_cell_ids)));
       for (i = 0; i < comm_size; ++i)
          init_dep_list(search->matching_local_cell_ids+i);
