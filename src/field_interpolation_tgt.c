@@ -287,15 +287,6 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
    for (i = 0; i < num_subdomains; ++i)
       *num_points_to_send += search_results->num_deps_per_element[i];
 
-   *global_ids = malloc(*num_points_to_send * sizeof(**global_ids));
-   *point_coords = malloc(*num_points_to_send * 2 * sizeof(**point_coords));
-
-   int * curr_global_id;
-   double * curr_point_coords;
-
-   curr_global_id = *global_ids;
-   curr_point_coords = *point_coords;
-
    unsigned has_cell_coordinates = 1;
 
    for (i = 0; i < num_subdomains; ++i)
@@ -305,6 +296,18 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
          has_cell_coordinates = 0;
          break;
       }
+
+   *global_ids = malloc(*num_points_to_send * sizeof(**global_ids));
+   if (has_cell_coordinates)
+      *point_coords = malloc(*num_points_to_send * 2 * sizeof(**point_coords));
+   else
+      *point_coords = NULL;
+
+   int * curr_global_id;
+   double * curr_point_coords;
+
+   curr_global_id = *global_ids;
+   curr_point_coords = *point_coords;
 
    // for all subdomains
    for (i = 0; i < num_subdomains; ++i) {
