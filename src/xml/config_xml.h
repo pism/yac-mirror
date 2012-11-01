@@ -44,6 +44,9 @@ typedef enum time_operation {
 /**
  * Parses the given xml file and initializes the document tree.
  *
+ * @throws error if xml or schema file does not exist
+ * @throws error if xml file could not be parsed, or parsing failed
+ * @throws error if xml file does not validate against schema
  * @param xml_filename     filename of xml instance with relative path
  * @param schema_filename  filename of xml schema with relative path
  */
@@ -80,7 +83,8 @@ void free_xml_transient(transient * transient);
 /**
  * Frees corresponding xmlChar in xml tree.
  *
- * @param transients  containing pointers to char in xml tree
+ * @param transients  array of transients containing pointers to char in xml tree
+ * @param n           size of array
  */
 void free_xml_transients(transient * transients, const int n);
 
@@ -94,7 +98,8 @@ void free_xml_grid(grid * grid);
 /**
  * Frees corresponding xmlChar in xml tree.
  *
- * @param grids  containing pointers to char in xml tree
+ * @param grids  array of grids containing pointers to char in xml tree
+ * @param n      size of array
  */
 void free_xml_grids(grid * grids, const int n);
 
