@@ -1,15 +1,16 @@
 #include <string.h>
 #include "interpolation_enum.h"
 
-static char bilinear[] = "bilinear";
-static char bicubic[] = "bicubic";
-static char average[] = "average";
+static char bilinear[]           = "bilinear";
+static char bicubic[]            = "bicubic";
+static char average[]            = "average";
 static char n_nearest_neighbor[] = "n-nearest_neighbor";
-static char conservative[] = "conservative";
-static char patch_recovery[] = "patch_recovery";
-static char fixed_value[] = "fixed_value";
-static char user_defined[] = "user_defined";
-static char index_based[] = "index_based";
+static char conservative[]       = "conservative";
+static char patch_recovery[]     = "patch_recovery";
+static char fixed_value[]        = "fixed_value";
+static char user_defined[]       = "user_defined";
+static char index_based[]        = "index_based";
+static char check[]              = "check";
 
 char * interpolation_enum_to_string(const enum interpolation_list interpolation) {
    switch (interpolation) {
@@ -31,6 +32,8 @@ char * interpolation_enum_to_string(const enum interpolation_list interpolation)
          return user_defined;
    case (INDEX_BASED):
          return index_based;
+   case (CHECK):
+         return check;
    default:
       return NULL;
    }
@@ -56,6 +59,8 @@ char * interpolation_int_to_string(const int interpolation) {
          return fixed_value;
    case (8):
          return user_defined;
+   case (9):
+         return check;
    default:
       return NULL;
    }
@@ -80,6 +85,8 @@ enum interpolation_list interpolation_enum_from_string(const char * interpolatio
       return USER_DEFINED;
    } else if (strcmp(interpolation, index_based) == 0) {
       return INDEX_BASED;
+   } else if (strcmp(interpolation, check) == 0) {
+      return CHECK;
    } else {
       return USER_DEFINED;
    }
@@ -104,6 +111,8 @@ char * verified_interpolation(const char * interpolation) {
       return user_defined;
    } else if (strcmp(interpolation, index_based) == 0) {
       return index_based;
+   } else if (strcmp(interpolation, check) == 0) {
+      return check;
    } else {
       return user_defined;
    }

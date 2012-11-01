@@ -1,10 +1,3 @@
-/*
- * interpolation_enum.h
- *
- *  Created on: May 30, 2012
- *      Author: teresa
- */
-
 #ifndef INTERPOLATION_ENUM_H_
 #define INTERPOLATION_ENUM_H_
 
@@ -17,7 +10,8 @@ enum interpolation_list {
    INDEX_BASED        = 5,
    PATCH_RECOVERY     = 6,
    FIXED_VALUE        = 7,
-   USER_DEFINED       = 8
+   USER_DEFINED       = 8,
+   CHECK              = 9
 };
 
 char * interpolation_enum_to_string(const enum interpolation_list interpolation);
