@@ -49,25 +49,53 @@ typedef enum time_operation {
  */
 void init_config_xml(const char * xml_filename, const char * schema_filename);
 
-// TODO docu
+/**
+ * Frees corresponding xmlChar in xml tree.
+ *
+ * @param string  pointer to char in xml tree
+ */
 void free_xml_string(const char * string);
 
-// TODO docu
+/**
+ * Frees corresponding xmlChar in xml tree.
+ *
+ * @param component  containing pointer to char in xml tree
+ */
 void free_xml_component(component * component);
 
-// TODO docu
+/**
+ * Frees corresponding xmlChar in xml tree.
+ *
+ * @param components  containing pointers to char in xml tree
+ */
 void free_xml_components(component * components);
 
-// TODO docu
+/**
+ * Frees corresponding xmlChar in xml tree.
+ *
+ * @param transient  containing pointer to char in xml tree
+ */
 void free_xml_transient(transient * transient);
 
-// TODO docu
+/**
+ * Frees corresponding xmlChar in xml tree.
+ *
+ * @param transients  containing pointers to char in xml tree
+ */
 void free_xml_transients(transient * transients, const int n);
 
-// TODO docu
+/**
+ * Frees corresponding xmlChar in xml tree.
+ *
+ * @param grid  containing pointer to char in xml tree
+ */
 void free_xml_grid(grid * grid);
 
-// TODO docu
+/**
+ * Frees corresponding xmlChar in xml tree.
+ *
+ * @param grids  containing pointers to char in xml tree
+ */
 void free_xml_grids(grid * grids, const int n);
 
 /**
@@ -133,6 +161,8 @@ int get_component_id_by_component_name(const char * component_name);
  * components, e.g. retrieved by \ref get_number_of_components. If the value
  * exceeds this range, an error will be thrown.
  *
+ * After using it, \ref free_xml_component has to be called on component.
+ *
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @param component        component to set attributes
  */
@@ -144,6 +174,8 @@ void get_component(const int component_index, component * component);
  *
  * Value of component_id can be retrieved by e.g. \ref get_component_id.
  *
+ * After using it, \ref free_xml_component has to be called on component.
+ *
  * @param component_id  ID specifying a \<component\> element
  * @param component     component to set attributes
  */
@@ -153,6 +185,8 @@ void get_component_by_component_id(const int component_id,
 /**
  * Gets ID of component with given name.
  * Sets attributes of given component type.
+ *
+ * After using it, \ref free_xml_component has to be called on component.
  *
  * @throws error if component_name is NULL or ""
  * @throws error if there is no such \<component\> with given name
@@ -257,6 +291,8 @@ int get_component_timestep_by_component_id(const int component_id);
  * components, e.g. retrieved by \ref get_number_of_components. If the value
  * exceeds this range, an error will be thrown.
  *
+ * After using it, \ref free_xml_string has to be called on returned char *.
+ *
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns content of "unit" attribute of \<timestep\> element in
  * \<component\>
@@ -267,6 +303,8 @@ const char * get_component_timestep_unit(const int component_index);
  * Gets timestep unit of component with given ID.
  *
  * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ *
+ * After using it, \ref free_xml_string has to be called on returned char *.
  *
  * @param component_id  ID specifying a \<component\> element
  * @returns content of "unit" attribute of \<timestep\> element in
@@ -396,6 +434,8 @@ int transient_id_exists_in_xml(const int transient_id);
 /**
  * Gets transient standard name of transient with given ID.
  *
+ * After using it, \ref free_xml_string has to be called on returned char *.
+ *
  * @param transient_id  ID specifying a \<transient\> element
  * @returns value of attribute "transient_standard_name" of element
  * \<transient\>
@@ -421,6 +461,8 @@ int transient_standard_name_exists_in_xml(const char * transient_standard_name);
  * transients, e.g. retrieved by \ref get_number_of_transients. If the value
  * exceeds this range, an error will be thrown.
  *
+ * After using it, \ref free_xml_transient has to be called on transient.
+ *
  * @param transient_index  index specifying a \<transient\> element, [0,n)
  * @param transient        transient to set attributes
  */
@@ -432,6 +474,8 @@ void get_transient(const int transient_index, transient * transient);
  *
  * Value of transient_id can be retrieved by e.g.
  * \ref get_transient_id_by_transient_standard_name.
+ *
+ * After using it, \ref free_xml_transient has to be called on transient.
  *
  * @param transient_id  ID specifying a \<transient\> element
  * @param transient     transient to set attributes
@@ -446,6 +490,8 @@ void get_transient_by_id(const int transient_id, transient * transient);
  * Make sure to allocate memory for as many transient types as given by
  * @ref get_number_of_transients<br>
  * Example: \code transient* transients = malloc(number_of_transients * sizeof(transient)); \endcode
+ *
+ * After using it, \ref free_xml_transients has to be called on transients[].
  *
  * @param transients[]     transient[] to set attributes
  */
@@ -474,6 +520,8 @@ int grid_id_exists_in_xml(const int grid_id);
  *
  * Value of grid_id can be retrieved by e.g. \ref get_grid.
  *
+ * After using it, \ref free_xml_string has to be called on returned char *.
+ *
  * @param grid_id ID specifying a \<grid\> element
  */
 const char * get_grid_alias_name_by_grid_id(const int grid_id);
@@ -486,6 +534,8 @@ const char * get_grid_alias_name_by_grid_id(const int grid_id);
  * grids, e.g. retrieved by \ref get_number_of_grids.
  * If the value exceeds this range, an error will be thrown.
  *
+ * After using it, \ref free_xml_grid has to be called on grid.
+ *
  * @param grid_index  index specifying a \<grid\> element, [0,n)
  * @param grid        grid to set attributes
  */
@@ -494,6 +544,8 @@ void get_grid(const int grid_index, grid * grid);
 /**
  * Gets ID and alias name of grid with given ID.
  * Sets attributes of given grid type.
+ *
+ * After using it, \ref free_xml_grid has to be called on grid.
  *
  * @param grid_id ID specifying a \<grid\> element
  * @param grid    grid to set attributes
@@ -507,6 +559,8 @@ void get_grid_by_id(const int grid_id, grid * grid);
  * Make sure to allocate memory for as many transient types as given by
  * @ref get_number_of_grids<br>
  * Example: \code grid* grids = malloc(number_of_grids * sizeof(grid)); \endcode
+ *
+ * After using it, \ref free_xml_grids has to be called on grid.
  *
  * @param grids[]     grid[] to set attributes
  */
@@ -589,6 +643,8 @@ int get_transient_couple_transient_id(const int couple_index,
  * number of transient_couples, e.g. retrieved by
  * \ref get_number_of_transient_couples. If the value exceeds this range, an
  * error will be thrown.
+ *
+ * After using it, \ref free_xml_transient has to be called on transient.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -705,6 +761,8 @@ int get_coupling_period(const int couple_index,
  * \ref get_number_of_transient_couples. If the value exceeds this range, an
  * error will be thrown.
  *
+ * After using it, \ref free_xml_string has to be called on returned char *.
+ *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns content of unit attribute of \<coupling_period\> element
@@ -761,6 +819,8 @@ int get_coupling_lag(const int couple_index, const int transient_couple_index);
  * number of transient_couples, e.g. retrieved by
  * \ref get_number_of_transient_couples. If the value exceeds this range, an
  * error will be thrown.
+ *
+ * After using it, \ref free_xml_string has to be called on returned char *.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -912,13 +972,14 @@ int interpolation_has_parameter(const int couple_index,
  * Make sure specified parameter exists in interpolation, otherwise an error
  * will be thrown. Can be checked by \ref interpolation_has_parameter
  *
+ * After using it, \ref free_xml_string has to be called on returned char *.
+ *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @param interpolation_index    index specifying a \<interpolation\> element [0,k]
  * @param parameter              name of attribute specifying the parameter
  * @returns value of attribute specified by parameter in \<interpolation\> element
  */
-// TODO doc: free
 const char * get_interpolation_parameter_value(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter);
@@ -971,6 +1032,8 @@ double get_mask_value(const int couple_index, const int transient_couple_index);
  * number of transient_couples, e.g. retrieved by
  * \ref get_number_of_transient_couples. If the value exceeds this range, an
  * error will be thrown.
+ *
+ * After using it, \ref free_xml_string has to be called on returned char *.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
