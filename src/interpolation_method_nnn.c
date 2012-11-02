@@ -2157,6 +2157,7 @@ static void do_search_continue_nnn(void * user_data,
                          data->global_ids+old_num_interpolated_points,
                          data->num_interpolated_points[0] - old_num_interpolated_points,
                          data->num_interpolated_points[0] - old_num_interpolated_points,
+                         method_nnn->tags.global_id_exchange_2,
                          method_nnn->field->domain->comm,
                          do_search_continue_nnn_2, data);
 }
@@ -2286,6 +2287,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    // do_search_continue_nnn
    exchange_results_init((struct interpolation_method*)method_nnn, global_ids,
                          num_matching_tgt_points, num_points,
+                         method_nnn->tags.global_id_exchange_2,
                          method_nnn->field->domain->comm, do_search_continue_nnn,
                          data);
 }
@@ -2301,7 +2303,10 @@ enddef_interpolation_method_nnn(struct interpolation_method ** method) {
 
    method_nnn = (struct interpolation_method_nnn*)(method[0]);
 
-   exchange_results_finish(method[0], method_nnn->field->domain->comm);
+   exchange_results_finish(method[0], method_nnn->tags.global_id_exchange_1,
+                           method_nnn->field->domain->comm);
+   exchange_results_finish(method[0], method_nnn->tags.global_id_exchange_2,
+                           method_nnn->field->domain->comm);
    comm_wait(method_nnn->field->domain->comm, method_nnn->tags.finished);
 
    comm_cancel_recv(method_nnn->field->domain->comm,

@@ -201,6 +201,8 @@ void init_interpolation_method(struct interpolation_method * method,
  *                                        the target points
  * @param[in,out] num_interpolated_points number of interpolated points
  * @param[in,out] num_points              total number of target points
+ * @param[in]     tag                     tag that unique for this operation but
+ *                                        identical on all participating processes
  * @param[in]     comm                    communicator that contains all source processes
  * @param[in]     do_search_continue      callback routine that is called once
  *                                        the exchange of results is finished,
@@ -216,6 +218,7 @@ void exchange_results_init(struct interpolation_method * method,
                            int * global_ids,
                            unsigned num_interpolated_points,
                            unsigned num_points,
+                           unsigned tag,
                            struct communicator * comm,
                            void (*do_search_continue)(
                               void * user_data,
@@ -227,10 +230,11 @@ void exchange_results_init(struct interpolation_method * method,
  * Ensures that the exchange initiated by \ref exchange_results_init is
  * complete and that the callback routine do_search_continue was called.
  * @param[in] method interpolation method
+ * @param[in] tag    tag that was provided to \ref exchange_results_init
  * @param[in] comm   communicator that contains all source processes
  */
 void exchange_results_finish(struct interpolation_method * method,
-                             struct communicator * comm);
+                             unsigned tag, struct communicator * comm);
 
 /**
  * This routine is only needed by by some tests that need to reset the internal

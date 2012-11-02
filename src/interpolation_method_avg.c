@@ -1052,7 +1052,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
    // once the results are exchanged between the source processes)
    exchange_results_init(method[0], global_ids, *num_interpolated_points,
                          num_points,
-                         // method_avg->tags.global_id_exchange,
+                         method_avg->tags.global_id_exchange,
                          method_avg->field->domain->comm,
                          do_search_continue_avg, user_data);
 }
@@ -1065,7 +1065,7 @@ enddef_interpolation_method_avg(struct interpolation_method ** method) {
    method_avg = (struct interpolation_method_avg*)(method[0]);
 
    exchange_results_finish((struct interpolation_method *)method_avg,
-                           // method_avg->tags.global_id_exchange,
+                           method_avg->tags.global_id_exchange,
                            method_avg->field->domain->comm);
 
    if (method[1] != NULL)

@@ -256,8 +256,8 @@ do_search_interpolation_method_fixed(struct interpolation_method ** method,
 
    // exchange results with other source processes
    exchange_results_init(method[0], global_ids, *num_interpolated_points,
-                         num_points, method_fixed->comm,
-                         do_search_continue_fixed, data);
+                         num_points, method_fixed->tags.global_id_exchange,
+                         method_fixed->comm, do_search_continue_fixed, data);
 
    return;
 }
@@ -269,7 +269,8 @@ enddef_interpolation_method_fixed(struct interpolation_method ** method) {
 
    method_fixed = (struct interpolation_method_fixed *)(method[0]);
 
-   exchange_results_finish(method[0], method_fixed->comm);
+   exchange_results_finish(method[0], method_fixed->tags.global_id_exchange,
+                           method_fixed->comm);
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);
