@@ -236,7 +236,7 @@ void comm_abort(struct communicator comm);
  * @param[in] comm
  * @param[in] identifier_string unique string that is used to generate a unique tag
  */
-unsigned get_unique_comm_tag(struct communicator comm, char * identifier_string);
+unsigned get_unique_comm_tag(struct communicator * comm, char * identifier_string);
 
 /**
  * determines the number in bytes that are required to pack the given datatype

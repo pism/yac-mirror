@@ -101,27 +101,27 @@ void generate_global_search_tags(struct global_search_tags * tags,
 
    generate_tag_string(str_buf, domain_a_name, domain_b_name,
                        str_global_search, str_global_search_extents_header);
-   tags->global_search_extents_header = get_unique_comm_tag(*comm, str_buf);
+   tags->global_search_extents_header = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, domain_a_name, domain_b_name,
                        str_global_search, str_global_search_extents);
-   tags->global_search_extents = get_unique_comm_tag(*comm, str_buf);
+   tags->global_search_extents = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, domain_a_name, domain_b_name,
                        str_global_search, str_global_search_grid_data_header);
-   tags->global_search_grid_data_header = get_unique_comm_tag(*comm, str_buf);
+   tags->global_search_grid_data_header = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, domain_a_name, domain_b_name,
                        str_global_search, str_global_search_grid_data);
-   tags->global_search_grid_data = get_unique_comm_tag(*comm, str_buf);
+   tags->global_search_grid_data = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, domain_a_name, domain_b_name,
                        str_global_search, str_global_search_results_header);
-   tags->global_search_results_header = get_unique_comm_tag(*comm, str_buf);
+   tags->global_search_results_header = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, domain_a_name, domain_b_name,
                        str_global_search, str_global_search_results);
-   tags->global_search_results = get_unique_comm_tag(*comm, str_buf);
+   tags->global_search_results = get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }

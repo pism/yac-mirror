@@ -264,19 +264,19 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method) 
 
    generate_tag_string(str_buf, str_base_str, source_domain_name,
                        target_domain_name, str_results_or_search_request_header);
-   method->tags.results_or_search_request_header = get_unique_comm_tag(*comm, str_buf);
+   method->tags.results_or_search_request_header = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, source_domain_name,
                        target_domain_name, str_search_request);
-   method->tags.search_request = get_unique_comm_tag(*comm, str_buf);
+   method->tags.search_request = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, source_domain_name,
                        target_domain_name, str_results);
-   method->tags.results = get_unique_comm_tag(*comm, str_buf);
+   method->tags.results = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, source_domain_name,
                        target_domain_name, str_finished);
-   method->tags.finished = get_unique_comm_tag(*comm, str_buf);
+   method->tags.finished = get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }

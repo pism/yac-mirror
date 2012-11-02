@@ -458,6 +458,11 @@ void comm_cancel_recv_local(struct communicator * comm, unsigned tag) {
    }
 }
 
+unsigned get_unique_comm_tag_local(struct communicator * comm, char * identifier_string) {
+
+   return hash(identifier_string);
+}
+
 void comm_abort_local(struct communicator comm) {
 
    fprintf(stderr, "comm_abort_local was called by rank %d\n", get_comm_rank(comm));

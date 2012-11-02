@@ -29,9 +29,9 @@ int main (void) {
       { // the unique id generation
          unsigned ids[3];
 
-         ids[0] = get_unique_comm_tag(comm, "corner");
-         ids[1] = get_unique_comm_tag(comm, "cell");
-         ids[2] = get_unique_comm_tag(comm, "edge");
+         ids[0] = get_unique_comm_tag(&comm, "corner");
+         ids[1] = get_unique_comm_tag(&comm, "cell");
+         ids[2] = get_unique_comm_tag(&comm, "edge");
 
          if (ids[0] == ids[1] || ids[0] == ids[2] || ids[1] == ids[2])
             PUT_ERR("error in get_unique_comm_tag\n")

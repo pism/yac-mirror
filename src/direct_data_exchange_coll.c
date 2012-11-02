@@ -100,28 +100,28 @@ void generate_direct_exchange_coll_tags(struct data_exchange * exchange) {
 
    generate_tag_string(str_buf, domain_a, domain_b, str_direct_coll,
                        location, str_intersection_data_header);
-   direct_exchange->tags.send_intersection_data_header = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.send_intersection_data_header = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, domain_b, domain_a, str_direct_coll,
                        location, str_intersection_data_header);
-   direct_exchange->tags.recv_intersection_data_header = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.recv_intersection_data_header = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, domain_a, domain_b, str_direct_coll,
                        location, str_intersection_data);
-   direct_exchange->tags.send_intersection_data = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.send_intersection_data = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, domain_b, domain_a, str_direct_coll,
                        location, str_intersection_data);
-   direct_exchange->tags.recv_intersection_data = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.recv_intersection_data = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, domain_a,
                        domain_b, str_direct_coll,
                        location, str_search_results);
-   direct_exchange->tags.send_search_results = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.send_search_results = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, domain_b, domain_a, str_direct_coll,
                        location, str_search_results);
-   direct_exchange->tags.recv_search_results = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.recv_search_results = get_unique_comm_tag(exchange->comm, str_buf);
 
    free(str_buf);
 }

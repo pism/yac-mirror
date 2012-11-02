@@ -414,13 +414,13 @@ void generate_halo_exchange_tags(struct data_exchange * exchange,
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
    generate_tag_string(str_buf, domain_name, str_halo, str_location, str_halo_exchange_init);
-   halo_exchange->tags.halo_exchange_init = get_unique_comm_tag(*(exchange->comm), str_buf);
+   halo_exchange->tags.halo_exchange_init = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, domain_name, str_halo, str_location, str_halo_exchange_init_ack);
-   halo_exchange->tags.halo_exchange_init_ack = get_unique_comm_tag(*(exchange->comm), str_buf);
+   halo_exchange->tags.halo_exchange_init_ack = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, domain_name, str_halo, str_location, str_halo_finish);
-   halo_exchange->tags.halo_finish = get_unique_comm_tag(*(exchange->comm), str_buf);
+   halo_exchange->tags.halo_finish = get_unique_comm_tag(exchange->comm, str_buf);
 
    free(str_buf);
 }

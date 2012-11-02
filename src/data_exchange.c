@@ -42,19 +42,19 @@ void generate_data_exchange_tags(struct data_exchange * exchange,
 
    generate_tag_string(str_buf, local_domain_name, remote_domain_name, str_type,
                        str_header);
-   exchange->tags.send_header = get_unique_comm_tag(*(exchange->comm), str_buf);
+   exchange->tags.send_header = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, remote_domain_name, local_domain_name, str_type,
                        str_header);
-   exchange->tags.recv_header = get_unique_comm_tag(*(exchange->comm), str_buf);
+   exchange->tags.recv_header = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, local_domain_name, remote_domain_name, str_type,
                        str_data);
-   exchange->tags.send_data = get_unique_comm_tag(*(exchange->comm), str_buf);
+   exchange->tags.send_data = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, remote_domain_name, local_domain_name, str_type,
                        str_data);
-   exchange->tags.recv_data = get_unique_comm_tag(*(exchange->comm), str_buf);
+   exchange->tags.recv_data = get_unique_comm_tag(exchange->comm, str_buf);
 
    free(str_buf);
 }

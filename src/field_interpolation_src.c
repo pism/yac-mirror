@@ -190,40 +190,40 @@ generate_field_interpolation_tag(struct field_interpolation_src * interp_src,
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_results);
-   interp_src->tags.results_send = get_unique_comm_tag(*search_comm, str_buf);
+   interp_src->tags.results_send = get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_point_data);
-   interp_src->tags.point_data_recv = get_unique_comm_tag(*search_comm, str_buf);
+   interp_src->tags.point_data_recv = get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_point_data_header);
-   interp_src->tags.point_data_header_recv = get_unique_comm_tag(*search_comm, str_buf);
+   interp_src->tags.point_data_header_recv = get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_halo);
-   interp_src->tags.halo_send = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_send = get_unique_comm_tag(interp_src->halo_comm, str_buf);
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_halo);
-   interp_src->tags.halo_recv = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_recv = get_unique_comm_tag(interp_src->halo_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_data);
-   interp_src->tags.halo_data_send = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_data_send = get_unique_comm_tag(interp_src->halo_comm, str_buf);
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_data);
-   interp_src->tags.halo_data_recv = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_data_recv = get_unique_comm_tag(interp_src->halo_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_exchange);
-   interp_src->tags.halo_exchange_send = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_exchange_send = get_unique_comm_tag(interp_src->halo_comm, str_buf);
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_exchange);
-   interp_src->tags.halo_exchange_recv = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_exchange_recv = get_unique_comm_tag(interp_src->halo_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_point_put_get);
-   interp_src->tags.put = get_unique_comm_tag(*search_comm, str_buf);
+   interp_src->tags.put = get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);
 }

@@ -63,11 +63,11 @@ generate_interpolation_method_tag(struct interpolation_method * method,
 
    generate_tag_string(str_buf, str_base_str, source_domain_name,
                        target_domain_name, str_global_ids_header);
-   tags->results_global_ids_header_send = get_unique_comm_tag(*comm, str_buf);
+   tags->results_global_ids_header_send = get_unique_comm_tag(comm, str_buf);
    tags->results_global_ids_header_recv = tags->results_global_ids_header_send;
    generate_tag_string(str_buf, str_base_str, source_domain_name,
                        target_domain_name, str_global_ids);
-   tags->results_global_ids_send = get_unique_comm_tag(*comm, str_buf);
+   tags->results_global_ids_send = get_unique_comm_tag(comm, str_buf);
    tags->results_global_ids_recv = tags->results_global_ids_send;
 
    free(str_buf);
