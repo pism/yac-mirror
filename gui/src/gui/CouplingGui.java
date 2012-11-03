@@ -7,8 +7,10 @@ import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
+import java.io.File;
 
 import javax.swing.BorderFactory;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
@@ -16,16 +18,38 @@ import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerConfigurationException;
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+
+import util.CouplingXMLBuilder;
 
 public class CouplingGui extends JFrame {
 
 	private static final long serialVersionUID = -7711453401208171541L;
+	private static final String MENU_FILE = "File";
+	private static final String MENU_OPEN = "Open...";
+	private static final String MENU_SAVE = "Save...";
+	private static final String MENU_EXIT = "Exit";
+	private static final String MENU_OPEN_TOOLTIP = "Open component XML";
+	private static final String MENU_SAVE_TOOLTIP = "Save current coupling";
+	private static final String MENU_EXIT_TOOLTIP = "Exit application";
 	private static final String TITLE = "Coupling GUI";
 	private static final String DEFAULT_TITLE_COMPONENT1 = "Component 1";
 	private static final String DEFAULT_TITLE_COMPONENT2 = "Component 2";
 	private static final int MARGIN = 10;
 	private static final int NONE = -1;
 	
+	private File savedContent;
 	private ConnectionsGlassPane glassPane;
 	private ComponentPanel componentLeft;
 	private ComponentPanel componentRight;
@@ -131,6 +155,9 @@ public class CouplingGui extends JFrame {
 		}
 	}
 
+	/**
+	 * Launches GUI.
+	 */
 	public static void main(String[] args) {
 		SwingUtilities.invokeLater(new Runnable() {
 			@Override
@@ -141,29 +168,42 @@ public class CouplingGui extends JFrame {
 		});
 	}
 
+	/**
+	 * Defines menu entries.
+	 */
 	private void initMenuBar() {
 		JMenuBar menuBar = new JMenuBar();
 
-		// TODO remove unused menu items
-
-		JMenu fileMenu = new JMenu("File");
+		// Main menu entries
+		JMenu fileMenu = new JMenu(MENU_FILE);
 		fileMenu.setMnemonic(KeyEvent.VK_F);
 
-		JMenuItem fileOpen = new JMenuItem("Open");
+		// File -> Open
+		JMenuItem fileOpen = new JMenuItem(MENU_OPEN);
 		fileOpen.setMnemonic(KeyEvent.VK_O);
-		fileOpen.setToolTipText("Open XML");
+		fileOpen.setToolTipText(MENU_OPEN_TOOLTIP);
 		fileOpen.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O,
 				ActionEvent.CTRL_MASK));
 
-		JMenuItem fileSave = new JMenuItem("Save");
+		// File -> Save
+		JMenuItem fileSave = new JMenuItem(MENU_SAVE);
 		fileSave.setMnemonic(KeyEvent.VK_S);
+		fileSave.setToolTipText(MENU_SAVE_TOOLTIP);
+		fileSave.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S,
+				ActionEvent.CTRL_MASK));
+		fileSave.addActionListener(new ActionListener() {			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				saveCurrentCoupling();
+			}
+		});
 
-		JMenuItem fileExit = new JMenuItem("Exit");
+		// File -> Exit
+		JMenuItem fileExit = new JMenuItem(MENU_EXIT);
 		fileExit.setMnemonic(KeyEvent.VK_C);
-		fileExit.setToolTipText("Exit application");
+		fileExit.setToolTipText(MENU_EXIT_TOOLTIP);
 		fileExit.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W,
 				ActionEvent.CTRL_MASK));
-
 		fileExit.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent event) {
@@ -180,4 +220,9 @@ public class CouplingGui extends JFrame {
 		setJMenuBar(menuBar);
 	}
 
+	private void saveCurrentCoupling() {
+		CouplingXMLBuilder.saveCurrentCoupling(componentLeft, componentRight,
+				savedContent);		
+	}
+	
 }

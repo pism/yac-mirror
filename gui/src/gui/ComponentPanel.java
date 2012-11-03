@@ -24,6 +24,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
+import util.OpenFileChooser;
 import xml.Component;
 import xml.XmlDomHandler;
 
@@ -36,7 +37,7 @@ public class ComponentPanel extends JPanel {
 	private static final int BODY_GAP = 10;
 	
 	private CouplingGui parent;
-	private Component modelComponent;
+	private Component componentModel;
 	private JPanel headerPanel;
 	private JPanel bodyPanel;
 	private JButton titleButton;
@@ -220,13 +221,17 @@ public class ComponentPanel extends JPanel {
 	public void openXML(File xmlFile) {
 		String xml = xmlFile.getPath();
 		XmlDomHandler handler = new XmlDomHandler(xml);
-		modelComponent = handler.buildComponent();
+		componentModel = handler.buildComponent();
 		repaint();
 	}
 	
 	public TransientPanel getTransientPanel(int index) {
 		String transientStandardName = transientStandardNames.get(index);
 		return transientPanels.get(transientStandardName);
+	}
+	
+	public Component getComponentModel() {
+		return componentModel;
 	}
 
 	@Override
@@ -237,9 +242,9 @@ public class ComponentPanel extends JPanel {
 		
 		bodyPanel.removeAll();
 		
-		if (modelComponent != null) {
+		if (componentModel != null) {
 			
-			titleButton.setText(modelComponent.getName());
+			titleButton.setText(componentModel.getName());
 			
 			// <id>
 //			graphics.drawString("ID: " + modelComponent.getId(), 25, 50);
@@ -252,7 +257,7 @@ public class ComponentPanel extends JPanel {
 
 			// <transients>
 			bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)));
-			Map<Integer, String> transients = modelComponent.getTransients();
+			Map<Integer, String> transients = componentModel.getTransients();
 			List<Integer> transientIds = new ArrayList<Integer>(transients.keySet());
 			Collections.sort(transientIds);
 			int i = 0;

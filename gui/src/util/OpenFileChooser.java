@@ -1,4 +1,6 @@
-package gui;
+package util;
+
+import gui.ComponentPanel;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
