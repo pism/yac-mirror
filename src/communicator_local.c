@@ -5,6 +5,7 @@
 #include "communicator.h"
 #include "communicator_local.h"
 #include "utils.h"
+#include "ensure_array_size.h"
 
 static struct communicator ** local_comms = NULL;
 static unsigned num_local_comms = 0;
@@ -30,6 +31,13 @@ struct local_comm {
    struct local_comm_message * free_messages;
 
    unsigned name_hash;
+
+   struct {
+      char * identifier_string;
+      unsigned tag;
+   } * unique_tags;
+   unsigned num_unique_tags;
+   unsigned unique_tags_array_size;
 };
 
 void remove_local_comm_message_from_list(struct local_comm_message ** list,
@@ -85,6 +93,10 @@ void init_named_local_comm(struct communicator * comm, char const * name) {
    local_comms[num_local_comms-1] = comm;
 
    local_comm_data->rank = get_comm_size_local(*comm) - 1;
+
+   local_comm_data->unique_tags = NULL;
+   local_comm_data->num_unique_tags = 0;
+   local_comm_data->unique_tags_array_size = 0;
 }
 
 void init_local_comm(struct communicator * comm) {
@@ -460,7 +472,78 @@ void comm_cancel_recv_local(struct communicator * comm, unsigned tag) {
 
 unsigned get_unique_comm_tag_local(struct communicator * comm, char * identifier_string) {
 
-   return hash(identifier_string);
+   struct local_comm * local_comm;
+
+   local_comm = (struct local_comm*)(comm->derived_type_data);
+
+   unsigned i, j;
+
+   unsigned tag;
+
+   if (identifier_string != NULL) {
+
+      for (i = 0; i < local_comm->num_unique_tags; ++i)
+         if (local_comm->unique_tags[i].tag != -1 &&
+             local_comm->unique_tags[i].identifier_string != NULL &&
+             !strcmp(identifier_string, local_comm->unique_tags[i].identifier_string))
+            break;
+
+      if (i != local_comm->num_unique_tags)
+         return local_comm->unique_tags[i].tag;
+
+      tag = hash(identifier_string);
+
+      for (unsigned i = 0; i < local_comm->num_unique_tags; ++i)
+         if (local_comm->unique_tags[i].tag == tag)
+            break;
+
+      if (i != local_comm->num_unique_tags) {
+         abort_message("ERROR: tag is not unique\n", __FILE__, __LINE__);
+         return -1;
+      }
+
+      if (tag == -1) {
+         abort_message("ERROR: generate tag was invalid\n", __FILE__, __LINE__);
+         return -1;
+      }
+
+   } else {
+
+      for (i = 0; i < 100; ++i) {
+
+         tag = rand();
+
+         for (j = 0; j < local_comm->num_unique_tags; ++j)
+            if (local_comm->unique_tags[j].tag == tag)
+               break;
+
+         if (j > 0 && j == local_comm->num_unique_tags) break;
+      }
+
+      if (i == 100) {
+         abort_message("ERROR: could not generate a unique tag", __FILE__, __LINE__);
+         return -1;
+      }
+   }
+
+   ENSURE_ARRAY_SIZE(local_comm->unique_tags, local_comm->unique_tags_array_size,
+                     local_comm->num_unique_tags + 1);
+
+   local_comm->unique_tags[local_comm->num_unique_tags].tag = tag;
+
+   if (identifier_string != NULL) {
+      size_t string_length = strlen(identifier_string) + 1;
+      local_comm->unique_tags[local_comm->num_unique_tags].identifier_string =
+         malloc(string_length);
+      strcpy(local_comm->unique_tags[local_comm->num_unique_tags].identifier_string,
+             identifier_string);
+   } else {
+      local_comm->unique_tags[local_comm->num_unique_tags].identifier_string = NULL;
+   }
+
+   local_comm->num_unique_tags++;
+
+   return tag;
 }
 
 void comm_abort_local(struct communicator comm) {

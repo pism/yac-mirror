@@ -235,6 +235,8 @@ void comm_abort(struct communicator comm);
  * this function is suitable to generate tags
  * @param[in] comm
  * @param[in] identifier_string unique string that is used to generate a unique tag
+ * @return identifier_string != NULL => unique tag specific for this string\n
+ *         identifier_string == NULL => random unique tag
  */
 unsigned get_unique_comm_tag(struct communicator * comm, char * identifier_string);
 

@@ -173,7 +173,8 @@ unsigned get_unique_comm_tag(struct communicator * comm, char * identifier_strin
 #endif
       fprintf(stderr, "communicator get_unique_comm_tag: src %d, tag %d, "
                       "identifier_string %s\n",
-              get_comm_rank(*comm), tag, identifier_string);
+              get_comm_rank(*comm), tag,
+              (identifier_string)?identifier_string:"NULL");
 
    return tag;
 }

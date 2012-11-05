@@ -410,42 +410,70 @@ unsigned get_unique_comm_tag_mpi(struct communicator * comm, char * identifier_s
 
    mpi_comm = comm->derived_type_data;
 
-   unsigned i;
+   unsigned i, j;
 
-   for (i = 0; i < mpi_comm->num_unique_tags; ++i)
-      if (mpi_comm->unique_tags[i].tag != -1 &&
-          mpi_comm->unique_tags[i].identifier_string != NULL &&
-          !strcmp(identifier_string, mpi_comm->unique_tags[i].identifier_string))
-         break;
+   unsigned tag;
 
-   if (i != mpi_comm->num_unique_tags)
-      return mpi_comm->unique_tags[i].tag;
+   if (identifier_string != NULL) {
 
-   unsigned tag = hash(identifier_string);
+      for (i = 0; i < mpi_comm->num_unique_tags; ++i)
+         if (mpi_comm->unique_tags[i].tag != -1 &&
+             mpi_comm->unique_tags[i].identifier_string != NULL &&
+             !strcmp(identifier_string, mpi_comm->unique_tags[i].identifier_string))
+            break;
 
-   if (tag == -1) {
-      abort_message("ERROR: generate tag was invalid\n", __FILE__, __LINE__);
-      return -1;
-   }
+      if (i != mpi_comm->num_unique_tags)
+         return mpi_comm->unique_tags[i].tag;
 
-   for (unsigned i = 0; i < mpi_comm->num_unique_tags; ++i)
-      if (mpi_comm->unique_tags[i].tag == tag)
-         break;
+      tag = hash(identifier_string);
 
-   if (i != mpi_comm->num_unique_tags) {
-      abort_message("ERROR: tag is not unique\n", __FILE__, __LINE__);
-      return -1;
+      for (unsigned i = 0; i < mpi_comm->num_unique_tags; ++i)
+         if (mpi_comm->unique_tags[i].tag == tag)
+            break;
+
+      if (i != mpi_comm->num_unique_tags) {
+         abort_message("ERROR: tag is not unique\n", __FILE__, __LINE__);
+         return -1;
+      }
+
+      if (tag == -1) {
+         abort_message("ERROR: generate tag was invalid\n", __FILE__, __LINE__);
+         return -1;
+      }
+
+   } else {
+
+      for (i = 0; i < 100; ++i) {
+
+         tag = rand();
+
+         for (j = 0; j < mpi_comm->num_unique_tags; ++j)
+            if (mpi_comm->unique_tags[j].tag == tag)
+               break;
+
+         if (j > 0 && j == mpi_comm->num_unique_tags) break;
+      }
+
+      if (i == 100) {
+         abort_message("ERROR: could not generate a unique tag", __FILE__, __LINE__);
+         return -1;
+      }
    }
 
    ENSURE_ARRAY_SIZE(mpi_comm->unique_tags, mpi_comm->unique_tags_array_size,
                      mpi_comm->num_unique_tags + 1);
 
    mpi_comm->unique_tags[mpi_comm->num_unique_tags].tag = tag;
-   size_t string_length = strlen(identifier_string) + 1;
-   mpi_comm->unique_tags[mpi_comm->num_unique_tags].identifier_string =
-      malloc(string_length);
-   strcpy(mpi_comm->unique_tags[mpi_comm->num_unique_tags].identifier_string,
-          identifier_string);
+
+   if (identifier_string != NULL) {
+      size_t string_length = strlen(identifier_string) + 1;
+      mpi_comm->unique_tags[mpi_comm->num_unique_tags].identifier_string =
+         malloc(string_length);
+      strcpy(mpi_comm->unique_tags[mpi_comm->num_unique_tags].identifier_string,
+             identifier_string);
+   } else {
+      mpi_comm->unique_tags[mpi_comm->num_unique_tags].identifier_string = NULL;
+   }
 
    mpi_comm->num_unique_tags++;
 
