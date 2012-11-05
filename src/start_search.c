@@ -12,6 +12,7 @@
 #include "points.h"
 #include "domain.h"
 #include "xml/interpolation_enum.h"
+#include "config_xml.h"
 #include "interpolation_method.h"
 #include "interpolation_method_avg.h"
 #include "interpolation_method_fixed.h"
@@ -226,16 +227,29 @@ int start_search ( int nbr_comps,
 
     interpolation_method_stack = malloc ( (final_search[ii].no_interpolations+1) * sizeof(*interpolation_method_stack) );
 
-    for ( j = 0; j< final_search[i].no_interpolations; ++j ) {
+    for ( j = 0; j < final_search[ii].no_interpolations; ++j ) {
 
-      switch (final_search[i].interpolation[j]) {
+      switch (final_search[ii].interpolation[j]) {
 
-      case (FIXED_VALUE):
+      case (BILINEAR):
         {
-          interpolation_method_stack[j] =
-            new_interpolation_method_fixed ( fixed_value,
-                                             &search[final_search[ii].basic_search_idx],
-                                             domain_comm );
+          abort_message ( "ERROR: start_search: bilinear interpolation not yet implemented!",
+                          __FILE__, __LINE__ );
+          //interpolation_method_stack[j] =
+          //  new_interpolation_method_bilinear ( fixed_value,
+          //                                      &search[final_search[ii].basic_search_idx],
+          //                                      domain_comm );
+          break;
+        }
+
+      case (BICUBIC):
+        {
+          abort_message ( "ERROR: start_search: bicubic interpolation not yet implemented!",
+                          __FILE__, __LINE__ );
+          //interpolation_method_stack[j] =
+          //  new_interpolation_method_bicubic ( fixed_value,
+          //                                     &search[final_search[ii].basic_search_idx],
+          //                                     domain_comm );
           break;
         }
 
@@ -246,13 +260,83 @@ int start_search ( int nbr_comps,
                                            field, 0 );
           break;
         }
+
+      case (N_NEAREST_NEIGHBOR):
+        {
+          // int nn = interpolation_has_parameter ( final_search[ii].couple, ii, j, "n");
+
+          interpolation_method_stack[j] =
+            new_interpolation_method_nnn ( &search[final_search[ii].basic_search_idx],
+                                           field, 4, 0 );
+          break;
+        }
+
+      case (CONSERVATIVE):
+        {
+          abort_message ( "ERROR: start_search: conservative remapping not yet implemented!",
+                          __FILE__, __LINE__ );
+          //interpolation_method_stack[j] =
+          //  new_interpolation_method_cons_remap ( &search[final_search[ii].basic_search_idx],
+          //                                 field, 0 );
+          break;
+        }
+
+      case (INDEX_BASED):
+        {
+          abort_message ( "ERROR: start_search: index based repartitioning not yet implemented!",
+                          __FILE__, __LINE__ );
+          //interpolation_method_stack[j] =
+          //  new_interpolation_method_index ( &search[final_search[ii].basic_search_idx],
+          //                                 field, 0 );
+          break;
+        }
+
+      case (PATCH_RECOVERY):
+        {
+          abort_message ( "ERROR: start_search: patch recovery interpolation not yet implemented!",
+                          __FILE__, __LINE__ );
+          //interpolation_method_stack[j] =
+          //  new_interpolation_method_nnn ( &search[final_search[ii].basic_search_idx],
+          //                                 field, 0 );
+          break;
+        }
+
+      case (FIXED_VALUE):
+        {
+          interpolation_method_stack[j] =
+            new_interpolation_method_fixed ( fixed_value,
+                                             &search[final_search[ii].basic_search_idx],
+                                             domain_comm );
+          break;
+        }
+
+      case (USER_DEFINED):
+        {
+          abort_message ( "ERROR: start_search: user defined interpolation not yet implemented!",
+                          __FILE__, __LINE__ );
+          //interpolation_method_stack[j] =
+          //  new_interpolation_method_user ( &search[final_search[ii].basic_search_idx],
+          //                                 field, 0 );
+          break;
+        }
+
+      case (CHECK):
+        {
+          abort_message ( "ERROR: start_search: interpolation check not yet implemented!",
+                          __FILE__, __LINE__ );
+          //interpolation_method_stack[j] =
+          //  new_interpolation_method_check ( &search[final_search[ii].basic_search_idx],
+          //                                 field, 0 );
+          break;
+        }
+
       default:
-        abort_message ( "ERROR: start_search: interpolation not supported.",
+        abort_message ( "ERROR: start_search: unknown interpolation!",
                         __FILE__, __LINE__ );
       };
     }
 
-    interpolation_method_stack[final_search[i].no_interpolations] = NULL;
+    interpolation_method_stack[final_search[ii].no_interpolations] = NULL;
 
     switch (transient_couple[i].role) {
 
@@ -291,7 +375,7 @@ int start_search ( int nbr_comps,
 
     enddef_field_interpolation(interpolation);
 
-    for (j = 0; j < final_search[i].no_interpolations; ++j)
+    for (j = 0; j < final_search[ii].no_interpolations; ++j)
       delete_interpolation_method(interpolation_method_stack[j]);
     free(interpolation_method_stack);
 

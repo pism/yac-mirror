@@ -61,6 +61,7 @@ int create_task_list ( int nbr_transient_couples,
   final_search = malloc ( nbr_final_searches * sizeof(*final_search) );
 
   final_search[0].role              = transient_couple[0].role;
+  final_search[0].couple            = transient_couple[0].couple;
   final_search[0].source_comp_id    = transient_couple[0].source_comp_id;
   final_search[0].target_comp_id    = transient_couple[0].target_comp_id;
   final_search[0].domain_id         = transient_couple[0].domain_id;
@@ -110,14 +111,15 @@ int create_task_list ( int nbr_transient_couples,
       final_search = realloc(final_search, ++nbr_final_searches *
                                            sizeof(*final_search));
 
-      final_search[nbr_final_searches-1].nbr_relations     = 1;
+      final_search[nbr_final_searches-1].role              = transient_couple[j].role;
+      final_search[nbr_final_searches-1].couple            = transient_couple[j].couple;
       final_search[nbr_final_searches-1].source_comp_id    = transient_couple[j].source_comp_id;
       final_search[nbr_final_searches-1].target_comp_id    = transient_couple[j].target_comp_id;
       final_search[nbr_final_searches-1].domain_id         = transient_couple[j].domain_id;
       final_search[nbr_final_searches-1].source_domain_id  = transient_couple[j].source_domain_id;
       final_search[nbr_final_searches-1].target_domain_id  = transient_couple[j].target_domain_id;
+      final_search[nbr_final_searches-1].nbr_relations     = 1;
       final_search[nbr_final_searches-1].no_interpolations = transient_couple[j].no_interpolations;
-      final_search[nbr_final_searches-1].role              = transient_couple[j].role;
 
       final_search[nbr_final_searches-1].interpolation =
          malloc ( transient_couple[j].no_interpolations *
@@ -151,12 +153,13 @@ int create_task_list ( int nbr_transient_couples,
 
   /* Initialise struct for first search round (without considering the interpolation */
 
+  basic_search[0].role             = final_search[0].role;
+  basic_search[0].couple           = final_search[0].couple;
   basic_search[0].source_comp_id   = final_search[0].source_comp_id;
   basic_search[0].target_comp_id   = final_search[0].target_comp_id;
   basic_search[0].domain_id        = final_search[0].domain_id;
   basic_search[0].source_domain_id = final_search[0].source_domain_id;
   basic_search[0].target_domain_id = final_search[0].target_domain_id;
-  basic_search[0].role             = final_search[0].role;
   basic_search[0].nbr_relations    = 1;
   basic_search[0].global_comm      = NULL;
 
@@ -199,12 +202,13 @@ int create_task_list ( int nbr_transient_couples,
       nbr_basic_searches++;
       basic_search = realloc ( basic_search, nbr_basic_searches * sizeof(basic_search[0]) );
 
+      basic_search[nbr_basic_searches-1].role             = final_search[j].role;
+      basic_search[nbr_basic_searches-1].couple           = final_search[j].couple;
       basic_search[nbr_basic_searches-1].source_comp_id   = final_search[j].source_comp_id;
       basic_search[nbr_basic_searches-1].target_comp_id   = final_search[j].target_comp_id;
       basic_search[nbr_basic_searches-1].domain_id        = final_search[j].domain_id;
       basic_search[nbr_basic_searches-1].source_domain_id = final_search[j].source_domain_id;
       basic_search[nbr_basic_searches-1].target_domain_id = final_search[j].target_domain_id;
-      basic_search[nbr_basic_searches-1].role             = final_search[j].role;
       basic_search[nbr_basic_searches-1].nbr_relations    = 1;
       basic_search[nbr_basic_searches-1].global_comm      = NULL;
 
@@ -301,6 +305,7 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
       printf ("... get_transient_configuration: fill %i\n", i);
 #endif
       (*transient_couple)[i].role              = NONE;
+      (*transient_couple)[i].couple            = couple;
       (*transient_couple)[i].final_search_idx  = -1;
       (*transient_couple)[i].global_field_id   = get_transient_couple_transient_id(couple,i);
       (*transient_couple)[i].source_comp_id    = get_source_component_id     (couple,i);
