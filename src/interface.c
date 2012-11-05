@@ -565,6 +565,7 @@ void yac_cdef_field ( char const * name,
   int j;
 
   struct domain * domain;
+
   domain = unique_id_to_pointer(domain_id);
 
   struct coupling_field * cpl_field;
@@ -584,7 +585,7 @@ void yac_cdef_field ( char const * name,
     points = malloc(nbr_subdomains * sizeof(*points));
     for (i = 0; i < nbr_subdomains; ++i) {
       points[i] = malloc(num_points_per_subdomain * sizeof(**points));
-      for (j = 0; j < num_points_per_subdomain; ++i)
+      for (j = 0; j < num_points_per_subdomain; ++j)
         points[i][j] =
           unique_id_to_pointer(point_ids[i * num_points_per_subdomain + j]);
     }
