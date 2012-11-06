@@ -87,7 +87,7 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
    }
 }
 
-unsigned get_num_points_per_subdomain(struct coupling_field field) {
+unsigned get_num_pointsets(struct coupling_field field) {
 
    return field.num_pointsets;
 }

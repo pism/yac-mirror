@@ -68,12 +68,12 @@ struct interpolation_method {
  * frees memory associated to an interpolation_method_data_request object
  *
  * @param[in] request
- * @param[in] num_points_per_subdomain number of struct points available for
+ * @param[in] num_pointsets number of struct points available for
  *                                     each subdomain
  */
 void
 free_interpolation_method_data_request(struct interpolation_method_data_request * request,
-                                       unsigned num_points_per_subdomain);
+                                       unsigned num_pointsets);
 
 /**
  * initialises the generation of an interpolation plan
@@ -95,7 +95,7 @@ free_interpolation_method_data_request(struct interpolation_method_data_request 
  *                                         y_coordinates.
  * @param[out]    num_interpolated_points  Each method returns in this array the number of
  *                                         points that it interpolates.
- * @param[in]     num_points_per_subdomain number of struct points available for
+ * @param[in]     num_pointsets number of struct points available for
  *                                         each subdomain
  *
  * \remarks This routine only initialises the generation of the interpolation plan. It
@@ -110,7 +110,7 @@ void do_search_interpolation_method(struct interpolation_method ** method,
                                     double * y_coordinates, enum location location,
                                     unsigned num_points,
                                     unsigned * num_interpolated_points,
-                                    unsigned num_points_per_subdomain);
+                                    unsigned num_pointsets);
 
 /**
  * waits until the interpolation plan is successfully generated
@@ -131,7 +131,7 @@ void enddef_interpolation_method(struct interpolation_method ** method);
  * @param[out] data_request             contains points required from other
  *                                      source processes, which are required for
  *                                      the interpolation
- * @param[in]  num_points_per_subdomain number of struct points available for
+ * @param[in]  num_pointsets number of struct points available for
  *                                      each subdomain
  *
  * \remarks it needs to be ensured that an interpolation is already generated, this
@@ -143,7 +143,7 @@ void enddef_interpolation_method(struct interpolation_method ** method);
 void get_source_exchange_data_interpolation_method(
    struct interpolation_method ** method,
    struct interpolation_method_data_request ** data_request,
-   unsigned num_points_per_subdomain);
+   unsigned num_pointsets);
 
 /**
  * registers a callback routine that is called once the lowest element on the method

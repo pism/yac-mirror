@@ -289,7 +289,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
      \param domain_id                - 
      \param point_ids                -  
      \param mask_ids                 - 
-     \param num_points_per_subdomain - number of point_ids per subdomain
+     \param num_pointsets            - number of point_ids per subdomain
      \param field_id                 - returned field_id which has to be used to identify coupling fields
                                        in yac_put and yac_get.
 */
@@ -299,7 +299,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
                              int const domain_id,
                              int const * point_ids,
                              int const * mask_ids,
-                             int num_points_per_subdomain,
+                             int num_pointsets,
                              int * field_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING

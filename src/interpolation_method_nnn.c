@@ -1210,13 +1210,13 @@ static void generate_data_request(struct intermediate_method_data * data) {
    struct interpolation_method_nnn * method;
    struct interpolation_method_data_request * data_request;
    unsigned points_idx;
-   unsigned num_points_per_subdomain;
+   unsigned num_pointsets;
 
    search_data = &(data->search_data);
    method = (struct interpolation_method_nnn *)(data->method_stack[0]);
    points_idx = method->points_idx;
-   num_points_per_subdomain = get_num_points_per_subdomain(*(method->field));
-   method->data_request[0] = malloc(num_points_per_subdomain *
+   num_pointsets = get_num_pointsets(*(method->field));
+   method->data_request[0] = malloc(num_pointsets *
                                     sizeof(*(method->data_request[0])));
    data_request = method->data_request[0];
 
@@ -1226,7 +1226,7 @@ static void generate_data_request(struct intermediate_method_data * data) {
 
    unsigned i, j, k;
 
-   for (i = 0; i < num_points_per_subdomain; ++i) {
+   for (i = 0; i < num_pointsets; ++i) {
       data_request[i].num_values = 0;
       data_request[i].global_ids = NULL;
       data_request[i].ranks = NULL;
@@ -1314,7 +1314,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    unsigned num_interpolated_points;
    struct tgt_point_search_data * tgt_results;
    struct interpolation_method_data_request * data_request;
-   unsigned num_points_per_subdomain;
+   unsigned num_pointsets;
 
    domain = ((struct interpolation_method_nnn*)(data->method_stack[0]))->field->domain;
    points_idx = ((struct interpolation_method_nnn*)(data->method_stack[0]))->points_idx;
@@ -1322,7 +1322,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    num_interpolated_points = data->num_interpolated_points[0];
    tgt_results = data->search_data.tgt_point_data;
    data_request = ((struct interpolation_method_nnn*)(data->method_stack[0]))->data_request[0];
-   num_points_per_subdomain = get_num_points_per_subdomain(*(((struct interpolation_method_nnn*)(data->method_stack[0]))->field));
+   num_pointsets = get_num_pointsets(*(((struct interpolation_method_nnn*)(data->method_stack[0]))->field));
 
    unsigned * src_indices;
 
@@ -1366,7 +1366,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    weights = malloc(num_interpolated_points * num_src_per_tgt * sizeof(*weights));
    num_src_per_tgt_array = malloc(num_interpolated_points *
                                   sizeof(*num_src_per_tgt_array));
-   num_remote_points = calloc(num_points_per_subdomain, sizeof(*num_remote_points));
+   num_remote_points = calloc(num_pointsets, sizeof(*num_remote_points));
 
    for (i = 0; i < num_interpolated_points * num_src_per_tgt; ++i)
       weights[i] = 1.0 / (double)num_src_per_tgt;
@@ -1381,7 +1381,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
    init_interpolation_plan_element_wpointsum(plan, num_interpolated_points,
                                              src_indices, num_src_per_tgt_array, weights,
-                                             num_remote_points, num_points_per_subdomain);
+                                             num_remote_points, num_pointsets);
 
    free(num_remote_points);
    free(num_src_per_tgt_array);
@@ -1847,12 +1847,12 @@ new_interpolation_method_nnn_mask(struct global_search * search,
 
    // ensure that field has the right point data
 
-   unsigned num_points_per_subdomain = get_num_points_per_subdomain(*field);
+   unsigned num_pointsets = get_num_pointsets(*field);
 
-   if (num_points_per_subdomain == 0)
+   if (num_pointsets == 0)
       abort_message ("ERROR(new_interpolation_method_nnn): field does have "
                      "data points\n", __FILE__, __LINE__);
-   if (num_points_per_subdomain <= points_idx)
+   if (num_pointsets <= points_idx)
       abort_message ("ERROR(new_interpolation_method_nnn): invalid points "
                      "index\n", __FILE__, __LINE__);
 

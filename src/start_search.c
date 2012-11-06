@@ -20,9 +20,9 @@
 #include "field_interpolation.h"
 
 struct interpolation_method **fill_interpolation_method_stack ( struct coupling_field *field,
-								struct final_search *final_search,
-								int final_search_idx,
-								struct global_search *search );
+                                                                struct final_search *final_search,
+                                                                int final_search_idx,
+                                                                struct global_search *search );
 
 int start_search ( int nbr_comps,
                    int * comp_ids,
@@ -157,32 +157,32 @@ int start_search ( int nbr_comps,
         local_domain_is_source = 1;
         local_domain_is_target = 1;
  
-	local_domain = unique_id_to_pointer ( basic_search[i].domain_id);
+        local_domain = unique_id_to_pointer ( basic_search[i].domain_id);
 
-	remote_domain_name = get_grid_alias_name_by_grid_id ( basic_search[i].source_domain_id );
-	remote_component_name = get_component_name_by_component_id ( basic_search[i].source_comp_id);
+        remote_domain_name = get_grid_alias_name_by_grid_id ( basic_search[i].source_domain_id );
+        remote_component_name = get_component_name_by_component_id ( basic_search[i].source_comp_id);
 
-	remote_name = malloc((strlen(remote_domain_name) +
-			      strlen(remote_component_name) + 1) * sizeof(*(remote_name)));
-	strcpy(remote_name, remote_component_name);
-	strcpy(remote_name+strlen(remote_component_name), remote_domain_name);
+        remote_name = malloc((strlen(remote_domain_name) +
+                              strlen(remote_component_name) + 1) * sizeof(*(remote_name)));
+        strcpy(remote_name, remote_component_name);
+        strcpy(remote_name+strlen(remote_component_name), remote_domain_name);
 
         // we need to find a more elegant way to achieve this
         if ( strcmp(local_domain->name,remote_name) == 0 ) {
           free(remote_name);
 
-	  remote_domain_name = get_grid_alias_name_by_grid_id ( basic_search[i].target_domain_id );
-	  remote_component_name = get_component_name_by_component_id ( basic_search[i].target_comp_id);
-	  remote_name = malloc((strlen(remote_domain_name) +
-				strlen(remote_component_name) + 1) * sizeof(*(remote_name)));
-	  strcpy(remote_name, remote_component_name);
-	  strcpy(remote_name+strlen(remote_component_name), remote_domain_name);
-	}
+          remote_domain_name = get_grid_alias_name_by_grid_id ( basic_search[i].target_domain_id );
+          remote_component_name = get_component_name_by_component_id ( basic_search[i].target_comp_id);
+          remote_name = malloc((strlen(remote_domain_name) +
+                                strlen(remote_component_name) + 1) * sizeof(*(remote_name)));
+          strcpy(remote_name, remote_component_name);
+          strcpy(remote_name+strlen(remote_component_name), remote_domain_name);
+        }
 
 #ifdef VERBOSE
         printf (".. start_search: HYBRID basic search\n");
 #endif
-	break;
+        break;
       }
 
     default:
@@ -260,13 +260,13 @@ int start_search ( int nbr_comps,
 
     // Rene: Do we have to loop over the second dim of points, the points_idx?
 
-    int nbr_point_sets = get_num_points_per_subdomain(*(field));
+    int nbr_point_sets = get_num_pointsets(*(field));
 
     for ( int points_idx = 0; points_idx < nbr_point_sets; ++points_idx ) {
       interpolation = 
-	new_field_interpolation ( field, &search[search_idx], field->name,
-				  local_domain_is_source, local_domain_is_target,
-				  interpolation_method_stack, points_idx );
+        new_field_interpolation ( field, &search[search_idx], field->name,
+                                  local_domain_is_source, local_domain_is_target,
+                                  interpolation_method_stack, points_idx );
 
       field->interpolation_id[points_idx] = pointer_to_unique_id(interpolation);
 
@@ -302,9 +302,9 @@ int start_search ( int nbr_comps,
 /* ------------------------------------------ */
 
 struct interpolation_method **fill_interpolation_method_stack ( struct coupling_field *field,
-								struct final_search *final_search,
-								int final_search_index,
-								struct global_search *search ) {
+                                                                struct final_search *final_search,
+                                                                int final_search_index,
+                                                                struct global_search *search ) {
 
   struct interpolation_method **interpolation_method_stack;
   struct communicator * domain_comm;
@@ -327,88 +327,88 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
 
     case (BILINEAR):
       {
-	abort_message ( "ERROR: start_search: bilinear interpolation not yet implemented!",
-			__FILE__, __LINE__ );
-	//interpolation_method_stack[j] = new_interpolation_method_bilinear ( fixed_value, &search, domain_comm );
-	break;
+        abort_message ( "ERROR: start_search: bilinear interpolation not yet implemented!",
+                        __FILE__, __LINE__ );
+        //interpolation_method_stack[j] = new_interpolation_method_bilinear ( fixed_value, &search, domain_comm );
+        break;
       }
 
     case (BICUBIC):
       {
-	abort_message ( "ERROR: start_search: bicubic interpolation not yet implemented!",
-			__FILE__, __LINE__ );
-	//interpolation_method_stack[j] = new_interpolation_method_bicubic ( fixed_value, &search, domain_comm );
-	break;
+        abort_message ( "ERROR: start_search: bicubic interpolation not yet implemented!",
+                        __FILE__, __LINE__ );
+        //interpolation_method_stack[j] = new_interpolation_method_bicubic ( fixed_value, &search, domain_comm );
+        break;
       }
 
     case (AVERAGE):
       {
-	interpolation_method_stack[j] =
-	  new_interpolation_method_avg ( search, field, 0 );
-	break;
+        interpolation_method_stack[j] =
+          new_interpolation_method_avg ( search, field, 0 );
+        break;
       }
 
     case (N_NEAREST_NEIGHBOR):
       {
-	if ( interpolation_has_parameter ( couple_index, transient_couple_index, interpolation_index, "n" ) == 0 )
-	  abort_message ( "ERROR: start_search:  N_NEAREST_NEIGHBOR requires n!",
-			  __FILE__, __LINE__ );
-	int nn = atoi(get_interpolation_parameter_value ( couple_index, transient_couple_index, interpolation_index, "n" ));
-	interpolation_method_stack[j] = new_interpolation_method_nnn ( search, field, nn, 0 );
-	break;
+        if ( interpolation_has_parameter ( couple_index, transient_couple_index, interpolation_index, "n" ) == 0 )
+          abort_message ( "ERROR: start_search:  N_NEAREST_NEIGHBOR requires n!",
+                          __FILE__, __LINE__ );
+        int nn = atoi(get_interpolation_parameter_value ( couple_index, transient_couple_index, interpolation_index, "n" ));
+        interpolation_method_stack[j] = new_interpolation_method_nnn ( search, field, nn, 0 );
+        break;
       }
 
     case (CONSERVATIVE):
       {
-	abort_message ( "ERROR: start_search: conservative remapping not yet implemented!",
-			__FILE__, __LINE__ );
-	//interpolation_method_stack[j] = new_interpolation_method_cons_remap ( search, field, 0 );
-	break;
+        abort_message ( "ERROR: start_search: conservative remapping not yet implemented!",
+                        __FILE__, __LINE__ );
+        //interpolation_method_stack[j] = new_interpolation_method_cons_remap ( search, field, 0 );
+        break;
       }
 
     case (INDEX_BASED):
       {
-	abort_message ( "ERROR: start_search: index based repartitioning not yet implemented!",
-			__FILE__, __LINE__ );
-	//interpolation_method_stack[j] = new_interpolation_method_index ( search, field, 0 );
-	break;
+        abort_message ( "ERROR: start_search: index based repartitioning not yet implemented!",
+                        __FILE__, __LINE__ );
+        //interpolation_method_stack[j] = new_interpolation_method_index ( search, field, 0 );
+        break;
       }
 
     case (PATCH_RECOVERY):
       {
-	abort_message ( "ERROR: start_search: patch recovery interpolation not yet implemented!",
-			__FILE__, __LINE__ );
-	//interpolation_method_stack[j] = new_interpolation_method_nnn ( search, field, 0 );
-	break;
+        abort_message ( "ERROR: start_search: patch recovery interpolation not yet implemented!",
+                        __FILE__, __LINE__ );
+        //interpolation_method_stack[j] = new_interpolation_method_nnn ( search, field, 0 );
+        break;
       }
 
     case (FIXED_VALUE):
       {
-	double fixed_value = 4711.0; // needs to be replaced by xml input
+        double fixed_value = 4711.0; // needs to be replaced by xml input
 
-	interpolation_method_stack[j] = new_interpolation_method_fixed ( fixed_value, search, domain_comm );
-	break;
+        interpolation_method_stack[j] = new_interpolation_method_fixed ( fixed_value, search, domain_comm );
+        break;
       }
 
     case (USER_DEFINED):
       {
-	abort_message ( "ERROR: start_search: user defined interpolation not yet implemented!",
-			__FILE__, __LINE__ );
-	//interpolation_method_stack[j] = new_interpolation_method_user ( search, field, 0 );
-	break;
+        abort_message ( "ERROR: start_search: user defined interpolation not yet implemented!",
+                        __FILE__, __LINE__ );
+        //interpolation_method_stack[j] = new_interpolation_method_user ( search, field, 0 );
+        break;
       }
 
     case (CHECK):
       {
-	abort_message ( "ERROR: start_search: interpolation check not yet implemented!",
-			__FILE__, __LINE__ );
-	//interpolation_method_stack[j] = new_interpolation_method_check ( search, field, 0 );
-	break;
+        abort_message ( "ERROR: start_search: interpolation check not yet implemented!",
+                        __FILE__, __LINE__ );
+        //interpolation_method_stack[j] = new_interpolation_method_check ( search, field, 0 );
+        break;
       }
 
     default:
       abort_message ( "ERROR: start_search: unknown interpolation!",
-		      __FILE__, __LINE__ );
+                      __FILE__, __LINE__ );
     };
   }
 

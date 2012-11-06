@@ -685,7 +685,7 @@ void yac_cget ( int const field_id,
     return;
   }
 
-  int num_pointsets = get_num_points_per_subdomain(*cpl_field);
+  int num_pointsets = get_num_pointsets(*cpl_field);
 
   for ( n = 0; n < num_pointsets; ++n ) {
     interpolation = unique_id_to_pointer(cpl_field->interpolation_id[n]);
@@ -720,7 +720,7 @@ void yac_cput_ ( int const field_id,
   cpl_field = unique_id_to_pointer(field_id);
 
   num_subdomains = get_num_subdomains(cpl_field->domain);
-  num_pointsets  = get_num_points_per_subdomain(*cpl_field);
+  num_pointsets  = get_num_pointsets(*cpl_field);
 
   num_points = malloc(num_pointsets * sizeof(*num_points));
 
@@ -800,7 +800,7 @@ void yac_cput ( int const field_id,
   if ( action == NONE ) return;
 
   num_subdomains = get_num_subdomains(cpl_field->domain);
-  num_pointsets  = get_num_points_per_subdomain(*cpl_field);
+  num_pointsets  = get_num_pointsets(*cpl_field);
   num_points     = malloc(num_subdomains * num_pointsets * sizeof(*num_points));
 
   for ( i = 0; i < num_subdomains; i++) {

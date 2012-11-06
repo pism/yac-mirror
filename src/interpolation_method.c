@@ -306,7 +306,7 @@ void do_search_interpolation_method(struct interpolation_method ** method,
                                     enum location location,
                                     unsigned num_values,
                                     unsigned * num_interpolated_values,
-                                    unsigned num_points_per_subdomain) {
+                                    unsigned num_pointsets) {
 
    struct interpolation_method_data_request ** data_request;
 
@@ -330,7 +330,7 @@ void enddef_interpolation_method(struct interpolation_method ** method) {
 void get_source_exchange_data_interpolation_method(
    struct interpolation_method ** method,
    struct interpolation_method_data_request ** data_request,
-   unsigned num_points_per_subdomain) {
+   unsigned num_pointsets) {
 
    struct interpolation_method_data_request ** method_data_request;
 
@@ -338,7 +338,7 @@ void get_source_exchange_data_interpolation_method(
 
    unsigned i, j;
 
-   for (i = 0; i < num_points_per_subdomain; ++i) {
+   for (i = 0; i < num_pointsets; ++i) {
       (*data_request)[i].num_values = 0;
       (*data_request)[i].global_ids = NULL;
       (*data_request)[i].ranks = NULL;
@@ -346,7 +346,7 @@ void get_source_exchange_data_interpolation_method(
 
    for (i = 0; method[i] != NULL; ++i) {
       if (method_data_request[i] != NULL) {
-         for (j = 0; j < num_points_per_subdomain; ++j) {
+         for (j = 0; j < num_pointsets; ++j) {
             if (method_data_request[i][j].num_values){
 
                (*data_request)[j].num_values += method_data_request[i][j].num_values;
@@ -370,7 +370,7 @@ void get_source_exchange_data_interpolation_method(
             }
          }
          free_interpolation_method_data_request(method_data_request[i],
-                                                num_points_per_subdomain);
+                                                num_pointsets);
       }
    }
    free(method_data_request);
@@ -387,13 +387,13 @@ void set_finish_callback_interpolation_method(struct interpolation_method ** met
 
 void
 free_interpolation_method_data_request(struct interpolation_method_data_request * request,
-                                       unsigned num_points_per_subdomain) {
+                                       unsigned num_pointsets) {
 
    if (request != NULL) {
 
       unsigned i;
 
-      for (i = 0; i < num_points_per_subdomain; ++i) {
+      for (i = 0; i < num_pointsets; ++i) {
          free(request[i].global_ids);
          free(request[i].ranks);
       }

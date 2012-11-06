@@ -81,7 +81,7 @@ new_interpolation_method_avg_mask(struct global_search * search,
 
    // ensure that field has the right point data
 
-   if (get_num_points_per_subdomain(*field) == 0)
+   if (get_num_pointsets(*field) == 0)
       abort_message ("ERROR: field does have data points.", __FILE__, __LINE__);
    if (field->points[0][points_idx]->location != CORNER)
       abort_message ("ERROR: data points of field have wrong location type"
@@ -541,13 +541,13 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
       }
    }
 
-   unsigned num_points_per_subdomain;
+   unsigned num_pointsets;
 
-   num_points_per_subdomain = get_num_points_per_subdomain(*(((struct interpolation_method_avg*)(data->method_stack[0]))->field));
+   num_pointsets = get_num_pointsets(*(((struct interpolation_method_avg*)(data->method_stack[0]))->field));
 
    unsigned * num_remote_points_;
 
-   num_remote_points_ = calloc(num_points_per_subdomain, sizeof(*num_remote_points_));
+   num_remote_points_ = calloc(num_pointsets, sizeof(*num_remote_points_));
    num_remote_points_[points_idx] = num_remote_points;
 
    // generate a plan to execute the interpolation
@@ -557,7 +557,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
    init_interpolation_plan_element_wpointsum(plan, *(data->num_interpolated_points),
                                      src_indices, num_src_per_tgt, weights,
-                                     &num_remote_points, num_points_per_subdomain);
+                                     &num_remote_points, num_pointsets);
 
    free(num_remote_points_);
    free(num_src_per_tgt);
@@ -642,13 +642,13 @@ static void do_search_continue_avg(void * user_data,
    free(other_subdomain_indices);
    free(other_subdomain_points_local_ids);
 
-   unsigned num_points_per_subdomain;
+   unsigned num_pointsets;
    unsigned points_idx;
 
    points_idx = method_avg->points_idx;
 
-   num_points_per_subdomain = get_num_points_per_subdomain(*(method_avg->field));
-   method_avg->data_request[0] = malloc(num_points_per_subdomain *
+   num_pointsets = get_num_pointsets(*(method_avg->field));
+   method_avg->data_request[0] = malloc(num_pointsets *
                                         sizeof(*(method_avg->data_request[0])));
 
    method_avg->data_request[0][points_idx].num_values = num_remote_points;
@@ -657,7 +657,7 @@ static void do_search_continue_avg(void * user_data,
 
    unsigned i;
 
-   for (i = 0; i < num_points_per_subdomain; ++i) {
+   for (i = 0; i < num_pointsets; ++i) {
       if (i != points_idx) {
          method_avg->data_request[0][i].num_values = 0;
          method_avg->data_request[0][i].global_ids = NULL;

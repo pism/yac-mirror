@@ -45,7 +45,7 @@ void init_interpolation_plan_element_fixed(struct interpolation_plan_element * p
  * @param[in]     num_remote_points_per_points_set number of source points from other
  *                                        source processes that are required for
  *                                        the interpolation
- * @param[in]     num_points_per_subdomain number of struct points per subdomain
+ * @param[in]     num_pointsets           number of struct points per subdomain
  *
  * \remarks src_indices has size 3*SUM(num_src_per_tgt[0..num_interpolated_points-1]),
  *          each entry contains three values, which are the indices to the
@@ -56,7 +56,7 @@ void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element
                                                unsigned * src_indices,
                                                unsigned * num_src_per_tgt, double * weights,
                                                unsigned * num_remote_points_per_points_set,
-                                               unsigned num_points_per_subdomain);
+                                               unsigned num_pointsets);
 
 /**
  * does an interpolation based on interpolation plans on the stack
