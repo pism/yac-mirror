@@ -56,7 +56,7 @@ public class XmlDomHandler {
 	}
 	
 	public Component buildComponent() {
-		NodeList ids = dom.getElementsByTagName(Dom.ID);
+		NodeList ids = dom.getElementsByTagName(Dom.Attribute.ID);
 		String id = ids.item(0).getTextContent();
 		NodeList names = dom.getElementsByTagName(Dom.NAME);
 		String name = names.item(0).getTextContent();
@@ -69,9 +69,10 @@ public class XmlDomHandler {
 		NodeList transientNodes = dom.getElementsByTagName(Dom.TRANSIENT);
 		for (int i = 0; i < transientNodes.getLength(); i++) {
 			Element transientElement = (Element) transientNodes.item(i);
-			String idAttribute = transientElement.getAttribute(Dom.ID);
+			String idAttribute = transientElement
+					.getAttribute(Dom.Attribute.ID);
 			String standardNameAttribute = transientElement
-					.getAttribute(Dom.TRANSIENT_STANDARD_NAME);
+					.getAttribute(Dom.Attribute.TRANSIENT_STANDARD_NAME);
 			transients.put(new Integer(idAttribute), standardNameAttribute);
 		}
 
@@ -79,7 +80,7 @@ public class XmlDomHandler {
 		NodeList gridNodes = dom.getElementsByTagName(Dom.GRID);
 		for (int i = 0; i < gridNodes.getLength(); i++) {
 			Element gridElement = (Element) gridNodes.item(i);
-			String idAttribute = gridElement.getAttribute(Dom.ID);
+			String idAttribute = gridElement.getAttribute(Dom.Attribute.ID);
 			String nameValue = gridElement.getTextContent();
 			grids.put(new Integer(idAttribute), nameValue);
 		}

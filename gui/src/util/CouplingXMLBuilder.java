@@ -1,6 +1,11 @@
 package util;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import gui.ComponentPanel;
 
@@ -47,27 +52,41 @@ public class CouplingXMLBuilder {
 		}
 		
 		try {
+			// instances for building the xml document
 			DocumentBuilderFactory docFactory = DocumentBuilderFactory
 					.newInstance();
 			DocumentBuilder docBuilder = docFactory.newDocumentBuilder();
+			
+			// models holding the components' data
+			Component component1Model = leftComponent.getComponentModel();
+			Component component2Model = rightComponent.getComponentModel();
 
 			// building the tree
+			// root element: <coupling>
 			Document doc = docBuilder.newDocument();
 			Element rootElement = doc.createElement(Dom.COUPLING);
 			doc.appendChild(rootElement);
 			
+			// first level elements: 
+			// <components>, <transients>, <grids>, <couples>
+			Element componentsElement = doc.createElement(Dom.COMPONENTS);
+			rootElement.appendChild(componentsElement);
+			Element transientsElement = doc.createElement(Dom.TRANSIENTS);
+			rootElement.appendChild(transientsElement);
+			Element gridsElement = doc.createElement(Dom.GRIDS);
+			rootElement.appendChild(gridsElement);
+			Element couplesElement = doc.createElement(Dom.COUPLES);
+			rootElement.appendChild(couplesElement);
+			
+			// <component>
 			Element component1 = doc.createElement(Dom.COMPONENT);
-			rootElement.appendChild(component1);
-			
+			componentsElement.appendChild(component1);	
+			component1.setAttribute("id", component1Model.getId());
 			Element component2 = doc.createElement(Dom.COMPONENT);
-			rootElement.appendChild(component2);
+			componentsElement.appendChild(component2);
+			component2.setAttribute("id", component2Model.getId());
 			
-			component1.setAttribute("id", "1");
-			component2.setAttribute("id", "2");
-			
-			Component component1Model = leftComponent.getComponentModel();
-			Component component2Model = rightComponent.getComponentModel();
-			
+			// <name>
 			Element name1 = doc.createElement(Dom.NAME);
 			name1.setTextContent(component1Model.getName());
 			component1.appendChild(name1);
@@ -75,6 +94,7 @@ public class CouplingXMLBuilder {
 			name2.setTextContent(component2Model.getName());
 			component2.appendChild(name2);
 			
+			// <model>
 			Element model1 = doc.createElement(Dom.MODEL);
 			model1.setTextContent(component1Model.getModel());
 			component1.appendChild(model1);
@@ -82,6 +102,7 @@ public class CouplingXMLBuilder {
 			model2.setTextContent(component2Model.getModel());
 			component2.appendChild(model2);
 			
+			// <simulated>
 			Element simulated1 = doc.createElement(Dom.SIMULATED);
 			simulated1.setTextContent(component1Model.getSimulated());
 			component1.appendChild(simulated1);
@@ -89,7 +110,8 @@ public class CouplingXMLBuilder {
 			simulated2.setTextContent(component2Model.getSimulated());
 			component2.appendChild(simulated2);
 			
-			// TODO this comes from the gui?
+			// <timestep>
+			// TODO this comes from the gui
 			Element timestep1 = doc.createElement(Dom.TIMESTEP);
 			timestep1.setTextContent(Dom.Default.TIMESTEP);
 			timestep1.setAttribute(Dom.Attribute.UNIT, 
@@ -101,7 +123,64 @@ public class CouplingXMLBuilder {
 					Dom.Default.TIMESTEP_ATTR_UNIT);
 			component2.appendChild(timestep2);
 			
+			// <transient>
+			Map<Integer, String> transients1 = component1Model.getTransients();
+			Map<Integer, String> transients2 = component2Model.getTransients();	
+			Map<Integer, String> allTransients = new HashMap<Integer, String>();
+			allTransients.putAll(transients1);
+			allTransients.putAll(transients2);	// existing transients are overwritten
+			// in <transients>
+			List<Integer> ids = new ArrayList<Integer>(allTransients.keySet());
+			Collections.sort(ids);
+			for (Integer id : ids) {
+				Element transientElement = doc.createElement(Dom.TRANSIENT);
+				transientElement.setAttribute(Dom.Attribute.ID, id.toString());
+				transientElement.setAttribute(
+						Dom.Attribute.TRANSIENT_STANDARD_NAME,
+						allTransients.get(id));
+				transientsElement.appendChild(transientElement);
+			}
+			// in <component> no. 1
+			ids.clear();
+			ids.addAll(transients1.keySet());
+			Collections.sort(ids);
+			for (Integer id : ids) {
+				Element transientElement = doc.createElement(Dom.TRANSIENT);
+				transientElement.setAttribute(Dom.Attribute.ID_REF,
+						id.toString());
+				// TODO uses_grid comes from the GUI
+				// transientElement.setAttribute(Dom.Attribute.USES_GRID, "0");
+				component1.appendChild(transientElement);
+			}
+			// in <component> no. 2
+			ids.clear();
+			ids.addAll(transients2.keySet());
+			Collections.sort(ids);
+			for (Integer id : ids) {
+				Element transientElement = doc.createElement(Dom.TRANSIENT);
+				transientElement.setAttribute(Dom.Attribute.ID_REF,
+						id.toString());
+				// TODO uses_grid comes from the GUI
+				// transientElement.setAttribute(Dom.Attribute.USES_GRID, "0");
+				component2.appendChild(transientElement);
+			}
 			
+			// <grid>
+			Map<Integer, String> allGrids = component1Model.getGrids();
+			allGrids.putAll(component2Model.getGrids());
+			ids.clear();
+			ids.addAll(allGrids.keySet());
+			Collections.sort(ids);
+			for (Integer id : ids) {
+				Element gridElement = doc.createElement(Dom.GRID);
+				gridElement.setAttribute(Dom.Attribute.ID, id.toString());
+				gridElement.setAttribute(Dom.Attribute.ALIAS_NAME,
+						allGrids.get(id));
+				gridsElement.appendChild(gridElement);
+			}
+			
+			// <couple>
+			// TODO get data from GUI
 
 			// write to xml file
 			TransformerFactory transformerFactory = TransformerFactory
@@ -109,6 +188,7 @@ public class CouplingXMLBuilder {
 			Transformer transformer = transformerFactory.newTransformer();
 			// TODO better way to do line breaks and indentation?
 			transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+			transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "3");
 			DOMSource source = new DOMSource(doc);
 			// TODO test if file == null
 			StreamResult result = new StreamResult(destination);
