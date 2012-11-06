@@ -7,7 +7,8 @@
 void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
                            const int local_comp_id,
                            struct domain * domain, struct points *** points,
-                           struct mask *** masks, unsigned num_points_per_subdomain) {
+                           struct mask *** masks, unsigned num_pointsets ) {
+   int i;
 
    struct component * component;
    component = unique_id_to_pointer(local_comp_id);
@@ -21,7 +22,7 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
    cpl_field->domain          = domain;
    cpl_field->points          = points;
    cpl_field->masks           = masks;
-   cpl_field->num_points_per_subdomain = num_points_per_subdomain;
+   cpl_field->num_pointsets   = num_pointsets;
    cpl_field->global_field_id = (int) hash(cpl_field->name);
 
    cpl_field->send_field_acc  = NULL;
@@ -32,6 +33,9 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
    cpl_field->source_loc_size = 0;
 
    cpl_field->time_accumulation_count = 0;
+
+   cpl_field->interpolation_id = malloc ( num_pointsets * sizeof(cpl_field->interpolation_id) );
+   for ( i = 0; i < num_pointsets; ++i ) cpl_field->interpolation_id[i] = -1; 
 
    /* -------------- Basic settings ----------------
 
@@ -76,7 +80,7 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
       num_subdomains = get_num_subdomains(domain);
 
       for (i = 1; i < num_subdomains; ++i)
-         for (j = 0; j < num_points_per_subdomain; ++j)
+         for (j = 0; j < num_pointsets; ++j)
             if (points[0][j]->location != points[i][j]->location)
                abort_message ( "ERROR: inconsistent points location in init_coupling_field",
                                __FILE__, __LINE__ );
@@ -85,7 +89,7 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
 
 unsigned get_num_points_per_subdomain(struct coupling_field field) {
 
-   return field.num_points_per_subdomain;
+   return field.num_pointsets;
 }
 
 void free_field(struct coupling_field * cpl_field) {
@@ -99,8 +103,9 @@ void free_field(struct coupling_field * cpl_field) {
 
   cpl_field->time_accumulation_count = 0;
 
-  if (cpl_field->send_field_acc != NULL) free(cpl_field->send_field_acc);
-  if (cpl_field->source_locs    != NULL) free(cpl_field->source_locs);
-  if (cpl_field->target_locs    != NULL) free(cpl_field->target_locs);
+  if (cpl_field->send_field_acc   != NULL) free(cpl_field->send_field_acc);
+  if (cpl_field->source_locs      != NULL) free(cpl_field->source_locs);
+  if (cpl_field->target_locs      != NULL) free(cpl_field->target_locs);
+  if (cpl_field->interpolation_id != NULL) free(cpl_field->interpolation_id);
 
 }
