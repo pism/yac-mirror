@@ -49,6 +49,11 @@ static struct interpolation_method_vtable
                                       get_global_search,
                                       set_finish_callback};
 
+struct interpolation_method_avg_tags {
+
+   unsigned global_id_exchange;
+};
+
 struct interpolation_method_avg {
 
    struct interpolation_method_vtable * vtable;
@@ -59,7 +64,76 @@ struct interpolation_method_avg {
    unsigned points_idx;
    struct interpolation_method_data_request ** data_request;
    enum interpolation_method_avg_mask_handing mask_handling;
+   struct interpolation_method_avg_tags tags;
 };
+
+static void generate_tag_string(char * buf, size_t buffer_size,
+                                char const * tag_base_str,
+                                char const * source_domain_name,
+                                char const * target_domain_name,
+                                char const * field_name,
+                                int points_idx,
+                                int unique_interpolation_method_id,
+                                char const * tag_str) {
+
+   int ret_val;
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%s", tag_base_str,
+                      source_domain_name, target_domain_name, field_name,
+                      points_idx, unique_interpolation_method_id, tag_str);
+
+   if (ret_val < 0 || ret_val >= buffer_size)
+      abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
+}
+
+static void
+generate_interpolation_method_avg_tag(struct interpolation_method_avg * method) {
+
+   char const * str_base_str           = "interpolation method avg";
+   char const * str_global_id_exchange = "global id exchange";
+
+   struct global_search const * search;
+
+   search = get_global_search((struct interpolation_method *)method);
+
+   struct communicator * comm;
+
+   comm = get_communicator(*search);
+
+   char const * source_domain_name;
+   char const * target_domain_name;
+
+   source_domain_name = get_local_domain_name(*search);
+   target_domain_name = get_remote_domain_name(*search);
+
+   char const * field_name;
+
+   field_name = method->field->name;
+
+   unsigned max_tag_strlen;
+
+   max_tag_strlen = strlen(str_global_id_exchange);
+
+   unsigned max_str_buf_size;
+
+   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
+                      strlen(source_domain_name) +
+                      strlen(target_domain_name) +
+                      strlen(field_name) + 10 + 10 + 1; // (+ 10) for points_idx
+                                                        // (+ 10) for unique_method_id
+                                                        // (+ 1)  for '\0'
+
+   char * str_buf;
+
+   str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_global_id_exchange);
+   method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
+
+   free(str_buf);
+}
 
 struct interpolation_method *
 new_interpolation_method_avg_mask(struct global_search * search,
@@ -80,6 +154,7 @@ new_interpolation_method_avg_mask(struct global_search * search,
    method->points_idx = points_idx;
 
    init_interpolation_method((struct interpolation_method *)method, search);
+   generate_interpolation_method_avg_tag(method);
 
    // ensure that field has the right point data
 
@@ -976,7 +1051,9 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
    // (processing continues asynchronously at do_search_continue_avg
    // once the results are exchanged between the source processes)
    exchange_results_init(method[0], global_ids, *num_interpolated_points,
-                         num_points, method_avg->field->domain->comm,
+                         num_points,
+                         // method_avg->tags.global_id_exchange,
+                         method_avg->field->domain->comm,
                          do_search_continue_avg, user_data);
 }
 
@@ -987,7 +1064,9 @@ enddef_interpolation_method_avg(struct interpolation_method ** method) {
 
    method_avg = (struct interpolation_method_avg*)(method[0]);
 
-   exchange_results_finish(method[0], method_avg->field->domain->comm);
+   exchange_results_finish((struct interpolation_method *)method_avg,
+                           // method_avg->tags.global_id_exchange,
+                           method_avg->field->domain->comm);
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);
