@@ -79,6 +79,8 @@ new_interpolation_method_avg_mask(struct global_search * search,
    method->mask_handling = mask_handling;
    method->points_idx = points_idx;
 
+   init_interpolation_method((struct interpolation_method *)method, search);
+
    // ensure that field has the right point data
 
    if (get_num_pointsets(*field) == 0)

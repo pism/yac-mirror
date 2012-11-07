@@ -1843,6 +1843,8 @@ new_interpolation_method_nnn_mask(struct global_search * search,
    method->points_idx = points_idx;
    method->mask_handling = mask_handling;
 
+   init_interpolation_method((struct interpolation_method *)method, search);
+
    generate_interpolation_method_nnn_tag(method);
 
    // ensure that field has the right point data

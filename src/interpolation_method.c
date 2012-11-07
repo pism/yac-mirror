@@ -5,6 +5,7 @@
 #include "communicator.h"
 #include "global_search.h"
 #include "ensure_array_size.h"
+#include "utils.h"
 
 struct interpolation_method_tags {
 
@@ -13,6 +14,15 @@ struct interpolation_method_tags {
    unsigned results_global_ids_send;
    unsigned results_global_ids_recv;
 };
+
+static struct {
+
+   struct global_search * search_pointer;
+   struct interpolation_method * method_pointer;
+   int id;
+} * id_lookup = NULL;
+
+static unsigned num_ids_in_lookup = 0;
 
 static void generate_tag_string(char * buf, char const * tag_base_str,
                                 char const * source_domain_name,
@@ -298,6 +308,13 @@ void exchange_results_finish(struct interpolation_method * method,
    comm_wait(comm, tags.results_global_ids_recv);
 }
 
+void reset_interpolation_method(void) {
+
+   free(id_lookup);
+   id_lookup = NULL;
+   num_ids_in_lookup = 0;
+}
+
 void do_search_interpolation_method(struct interpolation_method ** method,
                                     struct interpolation_plan_element ** plan_stack,
                                     int * global_ids,
@@ -385,6 +402,48 @@ void set_finish_callback_interpolation_method(struct interpolation_method ** met
    method[0]->vtable->set_finish_callback(method[0], callback, user_data);
 }
 
+void init_interpolation_method(struct interpolation_method * method,
+                               struct global_search * search) {
+
+   int id = 0;
+   int i;
+
+   if (method == NULL || search == NULL)
+      abort_message("ERROR(init_interpolation_method): invalid input data",
+                    __FILE__, __LINE__);
+
+   for (i = 0; i < num_ids_in_lookup; ++i) {
+      if (search == id_lookup[i].search_pointer) ++id;
+      if (method == id_lookup[i].method_pointer)
+         abort_message("ERROR(init_interpolation_method): method was already initialised",
+                       __FILE__, __LINE__);
+   }
+
+   id_lookup = realloc(id_lookup, (num_ids_in_lookup+1) * sizeof(*id_lookup));
+
+   id_lookup[num_ids_in_lookup].search_pointer = search;
+   id_lookup[num_ids_in_lookup].method_pointer = method;
+   id_lookup[num_ids_in_lookup].id = id;
+   num_ids_in_lookup++;
+}
+
+int get_unique_id_interpolation_method(struct interpolation_method * method) {
+
+   int i;
+
+   if (method == NULL)
+      abort_message("ERROR(get_unique_id_interpolation_method): invalid input data",
+                    __FILE__, __LINE__);
+
+   for (i = 0; i < num_ids_in_lookup; ++i)
+      if (id_lookup[i].method_pointer == method)
+         return id_lookup[i].id;
+
+   abort_message("ERROR(get_unique_id_interpolation_method): method was not initialised",
+                 __FILE__, __LINE__);
+   return -1;
+}
+
 void
 free_interpolation_method_data_request(struct interpolation_method_data_request * request,
                                        unsigned num_pointsets) {
@@ -403,6 +462,14 @@ free_interpolation_method_data_request(struct interpolation_method_data_request 
 }
 
 void delete_interpolation_method(struct interpolation_method * method) {
+
+   if (method == NULL)
+      abort_message("ERROR(delete_interpolation_method): invalid input data",
+                    __FILE__, __LINE__);
+
+   for (int i = 0; i < num_ids_in_lookup; ++i)
+      if (id_lookup[i].method_pointer == method)
+         id_lookup[i].method_pointer = NULL;
 
    method->vtable->delete(method);
 }

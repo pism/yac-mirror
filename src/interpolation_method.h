@@ -2,7 +2,11 @@
 #define INTERPOLATION_METHOD_H
 
 /** \file interpolation_method.h
-  * \brief methods to generate an interpolation plan \ref interpolation_plan_element
+  * \brief methods for using interpolation methods
+  *
+  * \remarks if interpolation methods are to be used across multiple processes,
+  *          the respective methods have to be built in the same order on all
+  *          processes.
  **/
 
 /** \example test_interpolation_method.c
@@ -164,6 +168,28 @@ void set_finish_callback_interpolation_method(struct interpolation_method ** met
 void delete_interpolation_method(struct interpolation_method * method);
 
 /**
+ * Every interpolation method constructor needs to call this routine. This
+ * ensures that calls to \ref exchange_results_init from different
+ * interpolation methods do not interfere with each other.
+ *
+ * @param[in] method interpolation method
+ * @param[in] search global search object used in the interpolation method
+ */
+void init_interpolation_method(struct interpolation_method * method,
+                               struct global_search * search);
+
+/**
+ * Returns a id that is unique for the global search that is used in the
+ * interpolation method and identical among all processes of the global search.
+ *
+ * @param[in] method interpolation method
+ *
+ * @remarks the method must have called \ref init_interpolation_method in order
+ *          for this routine not to generate an error
+ */
+ int get_unique_id_interpolation_method(struct interpolation_method * method);
+ 
+/**
  * Exchanges search results of an interpolation method between the source
  * processes and matches the search results of the local process with the
  * remote once. It then calls a callback routine, which allows the
@@ -205,4 +231,11 @@ void exchange_results_init(struct interpolation_method * method,
  */
 void exchange_results_finish(struct interpolation_method * method,
                              struct communicator * comm);
+
+/**
+ * This routine is only needed by by some tests that need to reset the internal
+ * state of interpolation method at the end of each test.
+ */
+void reset_interpolation_method(void);
+
 #endif //INTERPOLATION_METHOD_H

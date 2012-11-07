@@ -246,6 +246,8 @@ int main (void) {
 
       free_communicator(&comm_named_p1);
       free_communicator(&comm_named_p2);
+      
+      reset_interpolation_method();
    }
 
    { // interpolation on a two processes (2 src and 1 tgt), each source processes
@@ -623,6 +625,8 @@ int main (void) {
       free_communicator(comm_named_src+0);
       free_communicator(comm_named_src+1);
       free_communicator(&comm_named_tgt);
+
+      reset_interpolation_method();
    }
 
    { // interpolation on a two processes (2 src and 1 tgt), each source processes
@@ -915,6 +919,8 @@ int main (void) {
       free_communicator(comm_named_src+0);
       free_communicator(comm_named_src+1);
       free_communicator(&comm_named_tgt);
+
+      reset_interpolation_method();
    }
 
    { // interpolation on a two processes (2 src and 1 tgt), one source process has
@@ -1354,6 +1360,8 @@ int main (void) {
       free_communicator(comm_named_src+0);
       free_communicator(comm_named_src+1);
       free_communicator(&comm_named_tgt);
+
+      reset_interpolation_method();
    }
 
    { // interpolation on a two processes (2 src and 1 tgt), one source process has
@@ -1760,6 +1768,8 @@ int main (void) {
       free_communicator(comm_named_src+0);
       free_communicator(comm_named_src+1);
       free_communicator(&comm_named_tgt);
+
+      reset_interpolation_method();
    }
 
    return TEST_EXIT_CODE;

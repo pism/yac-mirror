@@ -555,8 +555,10 @@ void comm_abort_local(struct communicator comm) {
 void free_communicator_local(struct communicator * comm) {
 
    struct local_comm_message *curr_msg, *next_msg;
+   struct local_comm * local_comm;
 
-   curr_msg = ((struct local_comm*)(comm->derived_type_data))->free_messages;
+   local_comm = (struct local_comm*)(comm->derived_type_data);
+   curr_msg = local_comm->free_messages;
 
    while (curr_msg != NULL) {
       next_msg = curr_msg->next;
@@ -564,7 +566,7 @@ void free_communicator_local(struct communicator * comm) {
       curr_msg = next_msg;
    }
    
-   curr_msg = ((struct local_comm*)(comm->derived_type_data))->open_receives;
+   curr_msg = local_comm->open_receives;
 
    while (curr_msg != NULL) {
       next_msg = curr_msg->next;
@@ -572,7 +574,7 @@ void free_communicator_local(struct communicator * comm) {
       curr_msg = next_msg;
    }
 
-   curr_msg = ((struct local_comm*)(comm->derived_type_data))->open_sends;
+   curr_msg = local_comm->open_sends;
 
    while (curr_msg != NULL) {
       next_msg = curr_msg->next;
@@ -580,6 +582,11 @@ void free_communicator_local(struct communicator * comm) {
       free(curr_msg);
       curr_msg = next_msg;
    }
+
+   for (unsigned i = 0; i < local_comm->num_unique_tags; ++i)
+      free(local_comm->unique_tags[i].identifier_string);
+
+   free(local_comm->unique_tags);
 
    free(comm->derived_type_data);
 

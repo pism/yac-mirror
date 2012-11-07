@@ -201,6 +201,8 @@ int main (void) {
 
       free_communicator(&comm_named_p1);
       free_communicator(&comm_named_p2);
+
+      reset_interpolation_method();
    }
 
    { // linear point interpolation with one source process that has two domains and
@@ -397,6 +399,8 @@ int main (void) {
 
       free_communicator(&comm_named_src);
       free_communicator(&comm_named_tgt);
+
+      reset_interpolation_method();
    }
 
    { // fixed value point interpolation with two source processes and a single target process
@@ -669,6 +673,8 @@ int main (void) {
       free_communicator(&comm_named_p1_src);
       free_communicator(&comm_named_p2_src);
       free_communicator(&comm_named_p1_tgt);
+
+      reset_interpolation_method();
    }
 
    { // linear point interpolation with two source processes and a single target process
@@ -962,6 +968,8 @@ int main (void) {
       free_communicator(&comm_named_p1_src);
       free_communicator(&comm_named_p2_src);
       free_communicator(&comm_named_p1_tgt);
+
+      reset_interpolation_method();
    }
 
    { // linear point interpolation with two source processes and a single target process
@@ -1269,6 +1277,8 @@ int main (void) {
       free_communicator(&comm_named_p1_src);
       free_communicator(&comm_named_p2_src);
       free_communicator(&comm_named_p1_tgt);
+
+      reset_interpolation_method();
    }
 
    { // simple fixed value "interpolation" on four source processes and a
@@ -1485,6 +1495,8 @@ int main (void) {
       for (i = 0; i < 4; ++i)
          free_communicator(comm_named_src+i);
       free_communicator(&comm_named_tgt);
+
+      reset_interpolation_method();
    }
 
    return TEST_EXIT_CODE;

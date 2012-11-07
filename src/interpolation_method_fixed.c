@@ -61,6 +61,8 @@ new_interpolation_method_fixed(double fixed_value,
    method->finish_callback = NULL;
    method->finish_user_data = NULL;
 
+   init_interpolation_method((struct interpolation_method *)method, search);
+
    return (struct interpolation_method *)method;
 }
 

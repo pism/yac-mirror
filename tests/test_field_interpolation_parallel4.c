@@ -274,6 +274,8 @@ void submain_tgt(struct communicator global_comm,
       //--------
 
       delete_field_interpolation(interpolation);
+
+      reset_interpolation_method();
    }
 
    { // test interpolation without a target mask (TGT_IGNORE_MASK)
@@ -322,6 +324,8 @@ void submain_tgt(struct communicator global_comm,
       //--------
 
       delete_field_interpolation(interpolation);
+
+      reset_interpolation_method();
    }
 
    { // test interpolation without a target mask (TGT_IGNORE_MASK)
@@ -369,6 +373,8 @@ void submain_tgt(struct communicator global_comm,
       //--------
 
       delete_field_interpolation(interpolation);
+
+      reset_interpolation_method();
    }
 
    { // test interpolation using a target mask (TGT_NO_INTERP)
@@ -416,6 +422,8 @@ void submain_tgt(struct communicator global_comm,
       //--------
 
       delete_field_interpolation(interpolation);
+
+      reset_interpolation_method();
    }
 
    //--------
@@ -639,6 +647,8 @@ void submain_src(struct communicator global_comm,
       delete_field_interpolation(interpolation);
       delete_interpolation_method(method_avg);
       delete_interpolation_method(method_fixed);
+
+      reset_interpolation_method();
    }
 
    { // test interpolation without a source and target mask (AVG_IGNORE + TGT_IGNORE_MASK)
@@ -687,6 +697,8 @@ void submain_src(struct communicator global_comm,
       delete_field_interpolation(interpolation);
       delete_interpolation_method(method_avg);
       delete_interpolation_method(method_fixed);
+
+      reset_interpolation_method();
    }
 
    { // test interpolation without a source and target mask (AVG_IGNORE + TGT_IGNORE_MASK)
@@ -735,6 +747,8 @@ void submain_src(struct communicator global_comm,
       delete_field_interpolation(interpolation);
       delete_interpolation_method(method_avg);
       delete_interpolation_method(method_fixed);
+
+      reset_interpolation_method();
    }
 
    { // test interpolation using a source and target mask (AVG_PARTIAL + TGT_NO_INTERP)
@@ -783,6 +797,8 @@ void submain_src(struct communicator global_comm,
       delete_field_interpolation(interpolation);
       delete_interpolation_method(method_avg);
       delete_interpolation_method(method_fixed);
+
+      reset_interpolation_method();
    }
 
    //---------
