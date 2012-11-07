@@ -1,5 +1,6 @@
 #define VERBOSE
 
+#ifdef USE_MPI
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -199,3 +200,11 @@ int main () {
 
   return TEST_EXIT_CODE;
 }
+#else
+#include <stdlib.h>
+#include <stdio.h>
+int main () {
+  printf ("Examples requires compiling with MPI.\n");
+  return 0;
+}
+#endif

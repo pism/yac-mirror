@@ -54,7 +54,7 @@ static const char DEBUG_MODE[]                 = "debug_mode";
 static const char OUTPUT_DONE_BY[]             = "output_done_by";
 static const char BEFORE_INTERPOLATION[]       = "before_interpolation";
 static const char ENFORCE_WRITE_RESTART[]      = "enforce_write_restart";
-static const char TRUE[]                       = "true";
+static const char TRUE_STR[]                   = "true";
 static const char ACCUMULATE_STR[]             = "accumulate";
 static const char AVERAGE_STR[]                = "average";
 static const char NONE_STR[]                   = "none";
@@ -1286,7 +1286,7 @@ int get_debug_mode_before_interpolation(const int couple_index,
          DEBUG_MODE);
    xmlChar * value = xmlGetProp(debug_mode_node,
          (const xmlChar *) BEFORE_INTERPOLATION);
-   if (!xmlStrcmp(value, (const xmlChar *) TRUE)) {
+   if (!xmlStrcmp(value, (const xmlChar *) TRUE_STR)) {
       xmlFree(value);
       return 1;   // true
    }
@@ -1304,7 +1304,7 @@ int enforces_write_restart(const int couple_index,
          transient_couple_node, ENFORCE_WRITE_RESTART);
 
    if (!xmlStrcmp(enforce_write_restard_node->children->content,
-         (const xmlChar *) TRUE)) {
+         (const xmlChar *) TRUE_STR)) {
       return 1;   // true
    }
    return 0;      // false
