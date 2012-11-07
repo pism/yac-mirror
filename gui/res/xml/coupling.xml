@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Example XML document -->
+<coupling
+	xmlns="http://www.w3schools.com"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
+	
+	<components>
+		<component id="1"> 
+			<name>ICON-ocean</name>
+			<model>some_model...</model>
+			<simulated>ocean</simulated>
+			<timestep unit="nbr_secs">10</timestep>
+			<transients>
+				<transient id_ref="1" uses_grid="1" />
+				<transient id_ref="2" uses_grid="1" />
+				<transient id_ref="3" uses_grid="3" />
+				<transient id_ref="4" uses_grid="4" />
+				<transient id_ref="5" uses_grid="5" />
+			</transients>
+		</component>
+		<component id="2">
+			<name>ICON-atmosphere</name>
+			<model>...</model>
+			<simulated>atmosphere</simulated>
+			<timestep unit="nbr_secs">5</timestep>
+			<transients>
+				<transient id_ref="1" uses_grid="2" />
+				<transient id_ref="2" uses_grid="2" />
+				<transient id_ref="3" uses_grid="4" />
+				<transient id_ref="4" uses_grid="6" />
+				<transient id_ref="5" uses_grid="6" />
+			</transients>
+		</component>
+		<component id="3">
+			<name>...</name>
+			<model>...</model>
+			<simulated>atmosphere</simulated>
+			<timestep unit="nbr_secs">10</timestep>
+			<transients>
+				<transient id_ref="6" uses_grid="2" />
+				<transient id_ref="7" uses_grid="2" />
+				<transient id_ref="8" uses_grid="2" />
+				<transient id_ref="9" uses_grid="6" />
+			</transients>
+		</component>
+	</components>
+	
+	<transients>
+		<transient id="1" transient_standard_name="sea_surface_temperature" />
+		<transient id="2" transient_standard_name="wind_speed" />
+		<transient id="3" transient_standard_name="water_flux_into_sea_water" />
+		<transient id="4" transient_standard_name="grid_eastward_wind" />
+		<transient id="5" transient_standard_name="grid_northward_wind" />
+		<transient id="6" transient_standard_name="std_name_1" />
+		<transient id="7" transient_standard_name="std_name_2" />
+		<transient id="8" transient_standard_name="std_name_3" />
+		<transient id="9" transient_standard_name="std_name_4" />
+	</transients>
+	
+	<grids>
+		<grid id="1" alias_name="grid1" />
+		<grid id="2" alias_name="grid2" />
+		<grid id="3" alias_name="grid3" />
+		<grid id="4" alias_name="grid4" />
+		<grid id="5" alias_name="grid5" />
+		<grid id="6" alias_name="grid6" />
+	</grids>
+	
+	<couples>
+		<couple> 
+		
+			<component1 component_id="1" />
+			<component2 component_id="2" />
+			
+			<transient_couple transient_id="1">
+				<source component_ref="1" />
+				<target component_ref="2" />
+				<coupling_period unit="nbr_secs" 
+					operation="accumulate">60</coupling_period>
+				<lag unit="nbr_secs">60</lag>
+				<interpolation_requirements
+					interpolation_done_by="1">
+					<interpolation method="bilinear" />
+					<interpolation method="bicubic" />
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode output_done_by="source"
+					before_interpolation="true" />
+                <enforce_write_restart>true</enforce_write_restart>
+			</transient_couple>
+			
+			<transient_couple transient_id="2">
+				<source component_ref="2" />
+				<target component_ref="1" />
+				<coupling_period unit="nbr_secs" 
+					operation="average">10</coupling_period>
+				<lag unit="nbr_secs">30</lag>
+				<interpolation_requirements
+					interpolation_done_by="2">
+					<interpolation method="average"
+						mask_handling="partial_average" />
+					<interpolation method="n-nearest_neighbor" 
+						n="2" />
+					<interpolation method="conservative"
+						enforced_conservation="true"
+						partial_coverage="true" />
+				</interpolation_requirements>
+				<debug_mode output_done_by="source" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			
+		</couple>
+	</couples>
+</coupling>

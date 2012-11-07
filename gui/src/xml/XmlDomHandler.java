@@ -30,6 +30,11 @@ public class XmlDomHandler {
 	private static final String FATAL = "FATAL ERROR: ";
 	
 	private Document dom;
+	private Schema schema;
+	
+	private enum Schema {
+		COUPLING, COMPONENT
+	}
 	
 	public XmlDomHandler(String filename) {
 		parseXML(filename);
@@ -47,6 +52,7 @@ public class XmlDomHandler {
 			DocumentBuilder builder = factory.newDocumentBuilder();
 			builder.setErrorHandler(new SimpleErrorHandler());
 			dom = builder.parse(filename);
+			getSchema();			
 		} catch (ParserConfigurationException e) {
 			throw new Error(e); 
 		} catch (SAXException e) {
@@ -92,6 +98,8 @@ public class XmlDomHandler {
 	}
 	
 	public Coupling buildCoupling() {
+		Coupling coupling = new Coupling();
+		
 		// TODO
 		return new Coupling();
 	}
@@ -112,6 +120,27 @@ public class XmlDomHandler {
 	    public void fatalError(SAXParseException e) throws SAXException {
 	        System.err.println(FATAL + e.getMessage());
 	    }
+	}
+	
+	public boolean isCoupling() {
+		return schema == Schema.COUPLING;
+	}
+	
+	public boolean isComponent() {
+		return schema == Schema.COMPONENT;
+	}
+
+	private void getSchema() {
+		String rootName = dom.getDocumentElement().getNodeName();
+		if (rootName.equals("coupling")) {
+			schema = Schema.COUPLING;
+		} else if (rootName.equals("component")) {
+			schema = Schema.COMPONENT;
+		} else {
+			throw new Error(
+					"Root element should either be 'coupling' or 'component' but is '"
+							+ rootName + "'.");
+		}
 	}
 	
 }
