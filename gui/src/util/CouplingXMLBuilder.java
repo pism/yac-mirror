@@ -10,6 +10,7 @@ import java.util.Map;
 import gui.ComponentPanel;
 
 import javax.swing.JFileChooser;
+import javax.swing.JPanel;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -205,6 +206,15 @@ public class CouplingXMLBuilder {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}		
+	}
+	
+	public static void openCoupling(JPanel parent) {
+		OpenFileChooser fileChooser = new OpenFileChooser(parent);
+		File file = fileChooser.chooseFile();
+		// open file
+		// check against schema
+		// extract components
+		// extract coupling information
 	}
 	
 }

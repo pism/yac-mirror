@@ -39,6 +39,7 @@ public class XmlDomHandler {
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
 		factory.setValidating(true);
 		factory.setNamespaceAware(true);
+		// TODO validate against local schema file
 		factory.setAttribute(
 				"http://java.sun.com/xml/jaxp/properties/schemaLanguage", 
 				"http://www.w3.org/2001/XMLSchema");
@@ -88,6 +89,11 @@ public class XmlDomHandler {
 		Component component = new Component(id, name, model, simulated,
 				transients, grids);
 		return component;
+	}
+	
+	public Coupling buildCoupling() {
+		// TODO
+		return new Coupling();
 	}
 
 	// TODO make it write on Panel

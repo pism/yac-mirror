@@ -218,7 +218,7 @@ public class ComponentPanel extends JPanel {
 		transientStandardNames = new ArrayList<String>();
 	}
 	
-	public void openXML(File xmlFile) {
+	public void loadXML(File xmlFile) {
 		String xml = xmlFile.getPath();
 		XmlDomHandler handler = new XmlDomHandler(xml);
 		componentModel = handler.buildComponent();
@@ -301,7 +301,15 @@ public class ComponentPanel extends JPanel {
 		// TODO make it look nice
 //		titleButton.setBorderPainted(false);
 //		titleButton.setBackground(Color.white);
-		titleButton.addActionListener(new OpenFileChooser(ComponentPanel.this));
+		final JPanel parent = this;
+		titleButton.addActionListener(new ActionListener() {			
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				OpenFileChooser fileChooser = new OpenFileChooser(parent);
+				File file = fileChooser.chooseFile();
+				loadXML(file);
+			}
+		});
 		headerPanel.add(titleButton);
 		add(headerPanel, BorderLayout.NORTH);
 	}

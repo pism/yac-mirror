@@ -9,6 +9,7 @@ public class Component {
 	private String model;
 	private String simulated;
 	private Map<Integer, String> transients;
+	private Map<Integer, Integer> transientRefs;	// TODO needed?
 	private Map<Integer, String> grids;
 	
 	public Component(String id, String name, String model, String simulated, 
@@ -56,9 +57,17 @@ public class Component {
 	public Map<Integer, String> getTransients() {
 		return transients;
 	}
+	
+	public Map<Integer, Integer> getTransientRefs() {
+		return transientRefs;
+	}
 
 	public void setTransients(Map<Integer, String> transients) {
 		this.transients = transients;
+	}
+	
+	public void setTransientRefs(Map<Integer, Integer> transientRefs) {
+		this.transientRefs = transientRefs;
 	}
 
 	public Map<Integer, String> getGrids() {
