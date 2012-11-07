@@ -1,55 +1,14 @@
 package xml;
 
 import java.util.List;
+import java.util.Map;
 
 public class Coupling {
 	
 	private List<Component> components;
-	private List<Transient> transients;
-	private List<Grid> grids;
+	private Map<Integer, String> transients;
+	private Map<Integer, String> grids;
 	private List<Couple> couples;
-	
-	public class Transient {
-		private int id;
-		private String transientStandardName;
-		
-		public int getId() {
-			return id;
-		}
-		
-		public String getTransientStandardName() {
-			return transientStandardName;
-		}
-		
-		public void setId(int id) {
-			this.id = id;
-		}
-		
-		public void setTransientStandardName(String transientStandardName) {
-			this.transientStandardName = transientStandardName;
-		}
-	}
-
-	public class Grid {
-		private int id;
-		private String aliasName;
-		
-		public int getId() {
-			return id;
-		}
-		
-		public String getAliasName() {
-			return aliasName;
-		}
-		
-		public void setId(int id) {
-			this.id = id;
-		}
-		
-		public void setAliasName(String aliasName) {
-			this.aliasName = aliasName;
-		}
-	}
 	
 	public class Couple {
 		private Component component1;
@@ -207,12 +166,20 @@ public class Coupling {
 		return components;
 	}
 
-	public List<Transient> getTransients() {
+	public Map<Integer, String> getTransients() {
 		return transients;
 	}
 
-	public List<Grid> getGrids() {
+	public Map<Integer, String> getGrids() {
 		return grids;
+	}
+
+	public void setTransients(Map<Integer, String> transients) {
+		this.transients = transients;
+	}
+
+	public void setGrids(Map<Integer, String> grids) {
+		this.grids = grids;
 	}
 
 	public List<Couple> getCouples() {
@@ -221,14 +188,6 @@ public class Coupling {
 
 	public void setComponents(List<Component> components) {
 		this.components = components;
-	}
-
-	public void setTransients(List<Transient> transients) {
-		this.transients = transients;
-	}
-
-	public void setGrids(List<Grid> grids) {
-		this.grids = grids;
 	}
 
 	public void setCouples(List<Couple> couples) {

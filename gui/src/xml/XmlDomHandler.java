@@ -4,7 +4,9 @@
 package xml;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.xml.parsers.DocumentBuilder;
@@ -63,7 +65,7 @@ public class XmlDomHandler {
 	}
 	
 	public Component buildComponent() {
-		NodeList ids = dom.getElementsByTagName(Dom.Attribute.ID);
+		NodeList ids = dom.getElementsByTagName(Dom.ID);
 		String id = ids.item(0).getTextContent();
 		NodeList names = dom.getElementsByTagName(Dom.NAME);
 		String name = names.item(0).getTextContent();
@@ -97,8 +99,60 @@ public class XmlDomHandler {
 		return component;
 	}
 	
+	// TODO test!!
 	public Coupling buildCoupling() {
-		Coupling coupling = new Coupling();
+		
+		// <components>
+		NodeList componentNodes = dom.getElementsByTagName(Dom.COMPONENT);
+		List<Component> components = new ArrayList<Component>();
+		for (int i = 0; i < componentNodes.getLength(); i++) {
+			Element componentElement = (Element) componentNodes.item(i);
+			String id = componentElement.getAttribute(Dom.Attribute.ID);
+			String name = componentElement.getElementsByTagName(Dom.NAME)
+					.item(0).getTextContent();
+			String model = componentElement.getElementsByTagName(Dom.MODEL).item(0).getTextContent();
+			String simulated = componentElement.getElementsByTagName(Dom.SIMULATED).item(0).getTextContent();
+			Element timestepElement = (Element) componentElement.getElementsByTagName(Dom.TIMESTEP).item(0);
+			int timestep = Integer.parseInt(timestepElement.getTextContent());
+			String timestepUnit = timestepElement.getAttribute(Dom.Attribute.UNIT);
+			
+			NodeList transientNodes = componentElement.getElementsByTagName(Dom.TRANSIENT);
+			Map<Integer, Integer> transientRefs = new HashMap<Integer, Integer>();
+			for (int j = 0; j < transientNodes.getLength(); j++) {
+				Element transientElement = (Element) transientNodes.item(j);
+				Integer transientIdRef = Integer.parseInt(transientElement.getAttribute(Dom.Attribute.ID_REF));
+				Integer gridIdRef = Integer.parseInt(transientElement.getAttribute(Dom.Attribute.USES_GRID));
+				transientRefs.put(transientIdRef, gridIdRef);
+			}
+			
+			Component component = new Component(id, name, model, simulated, timestep, timestepUnit, transientRefs);
+			components.add(component);
+		}
+		
+		// <transients>
+		Element transientsElement = (Element) dom.getElementsByTagName(Dom.TRANSIENTS).item(0);
+		NodeList transientNodes = transientsElement.getElementsByTagName(Dom.TRANSIENT);
+		Map<Integer, String> transients = new HashMap<Integer, String>();
+		for (int i = 0; i < transientNodes.getLength(); i++) {
+			Element transientElement = (Element) transientNodes.item(i);
+			Integer id = Integer.parseInt(transientElement.getAttribute(Dom.Attribute.ID));
+			String transientStandardName = transientElement.getAttribute(Dom.Attribute.TRANSIENT_STANDARD_NAME);
+			transients.put(id, transientStandardName);
+		}
+		
+		// <grids>
+		Element gridsElement = (Element) dom.getElementsByTagName(Dom.GRIDS).item(0);
+		NodeList gridNodes = gridsElement.getElementsByTagName(Dom.GRID);
+		Map<Integer, String> grids = new HashMap<Integer, String>();
+		for (int i = 0; i < gridNodes.getLength(); i++) {
+			Element gridElement = (Element) gridNodes.item(i);
+			Integer id = Integer.parseInt(gridElement.getAttribute(Dom.Attribute.ID));
+			String aliasName = gridElement.getAttribute(Dom.Attribute.ALIAS_NAME);
+			grids.put(id, aliasName);
+		}
+		
+		// <couples>
+		
 		
 		// TODO
 		return new Coupling();
