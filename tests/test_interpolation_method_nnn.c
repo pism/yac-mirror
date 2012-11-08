@@ -169,12 +169,12 @@ int main (void) {
                                         {-0.75,  0.75, -0.75, 0.75},
                                         {-0.75,  0.75, -0.75, 0.75}};
 
-      for (i = 0; i < 3; ++i) {
+      for (i = 0; i < 3; ++i)
          do_search_interpolation_method(interpolation_method_stack[i],
             interpolation_plan_element_stack[i], global_ids[i], coordiantes_x_tgt[i],
             coordiantes_y_tgt[i], CELL, num_points, num_interpolated_points+i, 0);
+      for (i = 0; i < 3; ++i)
          enddef_interpolation_method(interpolation_method_stack[i]);
-      }
 
       //---------------------
       // do the interpolation
@@ -482,15 +482,15 @@ int main (void) {
                                               2.25, 2.25, 2.25, 2.25}}};
 
       
-      for (j = 0; j < 3; ++j) {
+      for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
                coordiantes_x_tgt[i][j], coordiantes_y_tgt[i][j], CELL, num_points,
                num_interpolated_points[i]+j, 0);
+      for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             enddef_interpolation_method(interpolation_method_stack[i][j]);
-      }
 
       //------------------------------------
       // get information on requested points
@@ -1209,15 +1209,15 @@ int main (void) {
                                               2.25, 2.25, 2.25, 2.25}}};
 
       
-      for (j = 0; j < 3; ++j) {
+      for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
                coordiantes_x_tgt[i][j], coordiantes_y_tgt[i][j], CELL, num_points,
                num_interpolated_points[i]+j, 0);
+      for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             enddef_interpolation_method(interpolation_method_stack[i][j]);
-      }
 
       //------------------------------------
       // get information on requested points
@@ -1614,15 +1614,15 @@ int main (void) {
                                               1.75, 2.25, 3.25, 3.25, 3.25}}};
 
       
-      for (j = 0; j < 3; ++j) {
+      for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
                coordiantes_x_tgt[i][j], coordiantes_y_tgt[i][j], CELL, num_points,
                num_interpolated_points[i]+j, 0);
+      for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             enddef_interpolation_method(interpolation_method_stack[i][j]);
-      }
 
       //------------------------------------
       // get information on requested points

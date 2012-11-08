@@ -373,12 +373,12 @@ void source_main(struct communicator global_comm,
                                        5.75,5.75,5.75,5.75,5.75,5.75,5.75,
                                        6.75,6.75,6.75,6.75,6.75,6.75,6.75}};
 
-   for (i = 0; i < 2; ++i) {
+   for (i = 0; i < 2; ++i)
       do_search_interpolation_method(interpolation_method_stack[i],
          interpolation_plan_element_stack[i], global_ids[i], coordiantes_x_tgt[i],
          coordiantes_y_tgt[i], CORNER, num_points, num_interpolated_points+i, 0);
+   for (i = 0; i < 2; ++i)
       enddef_interpolation_method(interpolation_method_stack[i]);
-   }
 
    //------------------------------------
    // get information on requested points
