@@ -159,10 +159,16 @@ new_interpolation_method_avg_mask(struct global_search * search,
    // ensure that field has the right point data
 
    if (get_num_pointsets(*field) == 0)
-      abort_message ("ERROR: field does have data points.", __FILE__, __LINE__);
+      abort_message ("ERROR(new_interpolation_method_avg_mask): field does "
+                     "have data points.", __FILE__, __LINE__);
+   if (field->points == NULL || field->points[0] == NULL ||
+      field->points[0][points_idx] == NULL)
+      abort_message ("ERROR(new_interpolation_method_avg_mask): no point set "
+                     "data available", __FILE__, __LINE__);
    if (field->points[0][points_idx]->location != CORNER)
-      abort_message ("ERROR: data points of field have wrong location type"
-                     "(needs to be CORNER).", __FILE__, __LINE__);
+      abort_message ("ERROR(new_interpolation_method_avg_mask): data points "
+                     "of field have wrong location type (needs to be CORNER).",
+                     __FILE__, __LINE__);
 
    return (struct interpolation_method *)method;
 }
