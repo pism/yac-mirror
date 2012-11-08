@@ -38,10 +38,6 @@ void bisection_search_int (int const * data, unsigned data_length,
                            int const * axis_data, unsigned axis_length,
                            int * position, int * found);
 
-void location (int const * data, unsigned data_length,
-               int const * axis_data, unsigned axis_length,
-               int * position, int * found);
-
 /**
  * initiates the search data for a grid
  * @param[in] grid_data
