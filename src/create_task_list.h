@@ -18,6 +18,7 @@ enum role {
 
 struct transient_couple {
   int role;              //!< SOURCE / TARGET / NONE
+  int couple;            //!< pointer to XML info
   int global_field_id;   //!< global ID for this transient field
   int domain_id;         //!< domain ID pointing to local data structure
   int source_comp_id;    //!< global source component ID
@@ -31,6 +32,7 @@ struct transient_couple {
 
 struct final_search {
   int role;              //!< SOURCE / TARGET / NONE
+  int couple;            //!< pointer to XML info
   int domain_id;         //!< domain ID pointing to local data structure
   int source_comp_id;    //!< global source component ID
   int source_domain_id;  //!< global source domain ID
@@ -44,6 +46,7 @@ struct final_search {
 
 struct basic_search {
   int role;              //!< SOURCE / TARGET / HYBRID / NONE
+  int couple;            //!< pointer to XML info
   int domain_id;         //!< domain ID pointing to local data structure
   int source_comp_id;    //!< global source component ID
   int source_domain_id;  //!< global source domain ID

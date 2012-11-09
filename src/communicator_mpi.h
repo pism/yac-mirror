@@ -37,6 +37,7 @@ void comm_recv_mpi(void * recv_buffer, unsigned * count,
                    unsigned tag, struct communicator * comm);
 void comm_wait_mpi(struct communicator * comm, unsigned tag);
 void comm_cancel_recv_mpi(struct communicator * comm, unsigned tag);
+unsigned get_unique_comm_tag_mpi(struct communicator * comm, char * identifier_string);
 void comm_allgather_mpi(void * send_buffer, unsigned send_count,
                         void * recv_buffer, unsigned recv_count, 
                         enum comm_data_type data_type,

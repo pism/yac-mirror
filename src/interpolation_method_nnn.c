@@ -96,6 +96,8 @@ struct interpolation_method_nnn_tags {
    unsigned search_request;        //!< tag for messages that contain the data for a search request
    unsigned results;               //!< tag for messages that contain the results of a search request
    unsigned finished;              //!< tag for messages that is send to inform other processes that a process has finished all its local work
+   unsigned global_id_exchange_1;  //!< tag for the first global id exchange in \ref do_search_interpolation_method_nnn
+   unsigned global_id_exchange_2;  //!< tag for the second global id exchange in \ref do_search_continue_nnn
 };
 
 struct interpolation_method_nnn {
@@ -214,15 +216,25 @@ struct intermediate_method_data {
                                       //!< missing finish messages
 };
 
-static void generate_tag_string(char * buf, char const * tag_base_str,
+static void generate_tag_string(char * buf,  size_t buffer_size,
+                                char const * tag_base_str,
                                 char const * source_domain_name,
                                 char const * target_domain_name,
+                                char const * field_name,
+                                unsigned points_idx,
+                                unsigned n,
+                                unsigned mask_handling,
+                                int unique_interpolation_method_id,
                                 char const * tag_str) {
 
-   strcpy(buf, tag_base_str);
-   strcat(buf, source_domain_name);
-   strcat(buf, target_domain_name);
-   strcat(buf, tag_str);
+   int ret_val;
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%d%d%s", tag_base_str,
+                      source_domain_name, target_domain_name, field_name,
+                      points_idx, n, mask_handling,
+                      unique_interpolation_method_id, tag_str);
+
+   if (ret_val < 0 || ret_val >= buffer_size)
+      abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
 }
 
 static void
@@ -232,6 +244,8 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method) 
    char const * str_results_or_search_request_header = "results or search request header";
    char const * str_search_request                   = "search request";
    char const * str_results                          = "results";
+   char const * str_global_id_exchange_1             = "global id exchange 1";
+   char const * str_global_id_exchange_2             = "global id exchange 2";
    char const * str_finished                         = "finished";
 
    struct global_search const * search;
@@ -248,6 +262,10 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method) 
    source_domain_name = get_local_domain_name(*search);
    target_domain_name = get_remote_domain_name(*search);
 
+   char const * field_name;
+
+   field_name = method->field->name;
+
    unsigned max_tag_strlen;
 
    max_tag_strlen = strlen(str_results_or_search_request_header);
@@ -256,27 +274,58 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method) 
 
    max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
                       strlen(source_domain_name) +
-                      strlen(target_domain_name) + 1;
+                      strlen(target_domain_name) +
+                      strlen(field_name) + 10 + 10 + 2 + 10 + 1; // (+ 10) for points_idx
+                                                                 // (+ 10) for n
+                                                                 // (+ 2)  for mask handling
+                                                                 // (+ 10) for unique_method_id
+                                                                 // (+ 1)  for '\0'
 
    char * str_buf;
 
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
-   generate_tag_string(str_buf, str_base_str, source_domain_name,
-                       target_domain_name, str_results_or_search_request_header);
-   method->tags.results_or_search_request_header = get_unique_comm_tag(*comm, str_buf);
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx, method->n,
+                       method->mask_handling,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_results_or_search_request_header);
+   method->tags.results_or_search_request_header = get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, str_base_str, source_domain_name,
-                       target_domain_name, str_search_request);
-   method->tags.search_request = get_unique_comm_tag(*comm, str_buf);
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx, method->n,
+                       method->mask_handling,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_search_request);
+   method->tags.search_request = get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, str_base_str, source_domain_name,
-                       target_domain_name, str_results);
-   method->tags.results = get_unique_comm_tag(*comm, str_buf);
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx, method->n,
+                       method->mask_handling,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_results);
+   method->tags.results = get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, str_base_str, source_domain_name,
-                       target_domain_name, str_finished);
-   method->tags.finished = get_unique_comm_tag(*comm, str_buf);
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx, method->n,
+                       method->mask_handling,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_global_id_exchange_1);
+   method->tags.global_id_exchange_1 = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx, method->n,
+                       method->mask_handling,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_global_id_exchange_2);
+   method->tags.global_id_exchange_2 = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx, method->n,
+                       method->mask_handling,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_finished);
+   method->tags.finished = get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }
@@ -1210,13 +1259,13 @@ static void generate_data_request(struct intermediate_method_data * data) {
    struct interpolation_method_nnn * method;
    struct interpolation_method_data_request * data_request;
    unsigned points_idx;
-   unsigned num_points_per_subdomain;
+   unsigned num_pointsets;
 
    search_data = &(data->search_data);
    method = (struct interpolation_method_nnn *)(data->method_stack[0]);
    points_idx = method->points_idx;
-   num_points_per_subdomain = get_num_points_per_subdomain(*(method->field));
-   method->data_request[0] = malloc(num_points_per_subdomain *
+   num_pointsets = get_num_pointsets(*(method->field));
+   method->data_request[0] = malloc(num_pointsets *
                                     sizeof(*(method->data_request[0])));
    data_request = method->data_request[0];
 
@@ -1226,7 +1275,7 @@ static void generate_data_request(struct intermediate_method_data * data) {
 
    unsigned i, j, k;
 
-   for (i = 0; i < num_points_per_subdomain; ++i) {
+   for (i = 0; i < num_pointsets; ++i) {
       data_request[i].num_values = 0;
       data_request[i].global_ids = NULL;
       data_request[i].ranks = NULL;
@@ -1314,7 +1363,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    unsigned num_interpolated_points;
    struct tgt_point_search_data * tgt_results;
    struct interpolation_method_data_request * data_request;
-   unsigned num_points_per_subdomain;
+   unsigned num_pointsets;
 
    domain = ((struct interpolation_method_nnn*)(data->method_stack[0]))->field->domain;
    points_idx = ((struct interpolation_method_nnn*)(data->method_stack[0]))->points_idx;
@@ -1322,7 +1371,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    num_interpolated_points = data->num_interpolated_points[0];
    tgt_results = data->search_data.tgt_point_data;
    data_request = ((struct interpolation_method_nnn*)(data->method_stack[0]))->data_request[0];
-   num_points_per_subdomain = get_num_points_per_subdomain(*(((struct interpolation_method_nnn*)(data->method_stack[0]))->field));
+   num_pointsets = get_num_pointsets(*(((struct interpolation_method_nnn*)(data->method_stack[0]))->field));
 
    unsigned * src_indices;
 
@@ -1366,7 +1415,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    weights = malloc(num_interpolated_points * num_src_per_tgt * sizeof(*weights));
    num_src_per_tgt_array = malloc(num_interpolated_points *
                                   sizeof(*num_src_per_tgt_array));
-   num_remote_points = calloc(num_points_per_subdomain, sizeof(*num_remote_points));
+   num_remote_points = calloc(num_pointsets, sizeof(*num_remote_points));
 
    for (i = 0; i < num_interpolated_points * num_src_per_tgt; ++i)
       weights[i] = 1.0 / (double)num_src_per_tgt;
@@ -1381,7 +1430,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
    init_interpolation_plan_element_wpointsum(plan, num_interpolated_points,
                                              src_indices, num_src_per_tgt_array, weights,
-                                             num_remote_points, num_points_per_subdomain);
+                                             num_remote_points, num_pointsets);
 
    free(num_remote_points);
    free(num_src_per_tgt_array);
@@ -1843,16 +1892,18 @@ new_interpolation_method_nnn_mask(struct global_search * search,
    method->points_idx = points_idx;
    method->mask_handling = mask_handling;
 
+   init_interpolation_method((struct interpolation_method *)method, search);
+
    generate_interpolation_method_nnn_tag(method);
 
    // ensure that field has the right point data
 
-   unsigned num_points_per_subdomain = get_num_points_per_subdomain(*field);
+   unsigned num_pointsets = get_num_pointsets(*field);
 
-   if (num_points_per_subdomain == 0)
+   if (num_pointsets == 0)
       abort_message ("ERROR(new_interpolation_method_nnn): field does have "
                      "data points\n", __FILE__, __LINE__);
-   if (num_points_per_subdomain <= points_idx)
+   if (num_pointsets <= points_idx)
       abort_message ("ERROR(new_interpolation_method_nnn): invalid points "
                      "index\n", __FILE__, __LINE__);
 
@@ -2106,6 +2157,7 @@ static void do_search_continue_nnn(void * user_data,
                          data->global_ids+old_num_interpolated_points,
                          data->num_interpolated_points[0] - old_num_interpolated_points,
                          data->num_interpolated_points[0] - old_num_interpolated_points,
+                         method_nnn->tags.global_id_exchange_2,
                          method_nnn->field->domain->comm,
                          do_search_continue_nnn_2, data);
 }
@@ -2235,6 +2287,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    // do_search_continue_nnn
    exchange_results_init((struct interpolation_method*)method_nnn, global_ids,
                          num_matching_tgt_points, num_points,
+                         method_nnn->tags.global_id_exchange_2,
                          method_nnn->field->domain->comm, do_search_continue_nnn,
                          data);
 }
@@ -2250,7 +2303,10 @@ enddef_interpolation_method_nnn(struct interpolation_method ** method) {
 
    method_nnn = (struct interpolation_method_nnn*)(method[0]);
 
-   exchange_results_finish(method[0], method_nnn->field->domain->comm);
+   exchange_results_finish(method[0], method_nnn->tags.global_id_exchange_1,
+                           method_nnn->field->domain->comm);
+   exchange_results_finish(method[0], method_nnn->tags.global_id_exchange_2,
+                           method_nnn->field->domain->comm);
    comm_wait(method_nnn->field->domain->comm, method_nnn->tags.finished);
 
    comm_cancel_recv(method_nnn->field->domain->comm,

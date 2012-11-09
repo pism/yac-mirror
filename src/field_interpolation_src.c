@@ -67,7 +67,7 @@ struct field_interpolation_src {
    unsigned total_num_interpolated_points;
 
    unsigned num_subdomains;
-   unsigned num_points_per_subdomain;
+   unsigned num_pointsets;
 
    struct communicator * halo_comm;
 
@@ -190,40 +190,40 @@ generate_field_interpolation_tag(struct field_interpolation_src * interp_src,
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_results);
-   interp_src->tags.results_send = get_unique_comm_tag(*search_comm, str_buf);
+   interp_src->tags.results_send = get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_point_data);
-   interp_src->tags.point_data_recv = get_unique_comm_tag(*search_comm, str_buf);
+   interp_src->tags.point_data_recv = get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_point_data_header);
-   interp_src->tags.point_data_header_recv = get_unique_comm_tag(*search_comm, str_buf);
+   interp_src->tags.point_data_header_recv = get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_halo);
-   interp_src->tags.halo_send = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_send = get_unique_comm_tag(interp_src->halo_comm, str_buf);
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_halo);
-   interp_src->tags.halo_recv = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_recv = get_unique_comm_tag(interp_src->halo_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_data);
-   interp_src->tags.halo_data_send = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_data_send = get_unique_comm_tag(interp_src->halo_comm, str_buf);
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_data);
-   interp_src->tags.halo_data_recv = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_data_recv = get_unique_comm_tag(interp_src->halo_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_exchange);
-   interp_src->tags.halo_exchange_send = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_exchange_send = get_unique_comm_tag(interp_src->halo_comm, str_buf);
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_exchange);
-   interp_src->tags.halo_exchange_recv = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_exchange_recv = get_unique_comm_tag(interp_src->halo_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_point_put_get);
-   interp_src->tags.put = get_unique_comm_tag(*search_comm, str_buf);
+   interp_src->tags.put = get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);
 }
@@ -298,7 +298,7 @@ process_collected_target_requests(struct field_interpolation_src * interp_src,
                                   search_data->collected_y_coordinates,
                                   tgt_point_location, search_data->total_num_points,
                                   search_data->num_interpolated_points_per_method,
-                                  interp_src->num_points_per_subdomain);
+                                  interp_src->num_pointsets);
 }
 
 /**
@@ -494,13 +494,13 @@ send_halo_requests(struct field_interpolation_src * interp_src,
    struct interpolation_method_data_request * data_request;
 
    // get the data_requests of the interpolation methods
-   data_request = malloc(interp_src->num_points_per_subdomain * sizeof(*data_request));
+   data_request = malloc(interp_src->num_pointsets * sizeof(*data_request));
    get_source_exchange_data_interpolation_method(methods, &data_request,
-                                                 interp_src->num_points_per_subdomain);
+                                                 interp_src->num_pointsets);
 
    // get the total number of requested points from all interpolation methods on the
    // interpolation method stack
-   for (i = 0; i < interp_src->num_points_per_subdomain; ++i) {
+   for (i = 0; i < interp_src->num_pointsets; ++i) {
       total_num_halo_points += data_request[i].num_values;
       interp_src->num_halo_recv_points_per_points_set[i] = data_request[i].num_values;
    }
@@ -515,7 +515,7 @@ send_halo_requests(struct field_interpolation_src * interp_src,
    unsigned num_points_to_send;
    unsigned * num_points_to_send_per_point_set;
 
-   num_points_to_send_per_point_set = malloc(interp_src->num_points_per_subdomain *
+   num_points_to_send_per_point_set = malloc(interp_src->num_pointsets *
                                              sizeof(*num_points_to_send_per_point_set));
 
    interp_src->halo_recv_points = malloc(total_num_halo_points *
@@ -532,7 +532,7 @@ send_halo_requests(struct field_interpolation_src * interp_src,
 
       num_points_to_send = 0;
 
-      for (j = 0; j < interp_src->num_points_per_subdomain; ++j) {
+      for (j = 0; j < interp_src->num_pointsets; ++j) {
 
          num_points_to_send_per_point_set[j] = 0;
 
@@ -562,13 +562,13 @@ send_halo_requests(struct field_interpolation_src * interp_src,
 
       // the matching receive can be found in the field_interpolation_src constructor
       // (new_field_interpolation_src)
-      comm_bsend(num_points_to_send_per_point_set, interp_src->num_points_per_subdomain,
+      comm_bsend(num_points_to_send_per_point_set, interp_src->num_pointsets,
                  COMM_UINT, i, interp_src->tags.halo_send, interp_src->halo_comm);
    }
 
    free(num_points_to_send_per_point_set);
    free_interpolation_method_data_request(data_request,
-                                          interp_src->num_points_per_subdomain);
+                                          interp_src->num_pointsets);
    free(send_buffer);
 }
 
@@ -649,7 +649,7 @@ receive_interpolation_halo_callback(struct communicator * comm,
    // calculate the total number of points that are requested
    total_num_points_to_recv = 0;
    max_num_points_to_recv = 0;
-   for (i = 0; i < interp_src->num_points_per_subdomain; ++i) {
+   for (i = 0; i < interp_src->num_pointsets; ++i) {
       total_num_points_to_recv += num_points_to_recv[i];
       if (max_num_points_to_recv < num_points_to_recv[i])
          max_num_points_to_recv = num_points_to_recv[i];
@@ -691,7 +691,7 @@ receive_interpolation_halo_callback(struct communicator * comm,
 
    curr_global_ids = global_ids;
 
-   for (j = 0; j < interp_src->num_points_per_subdomain; ++j) {
+   for (j = 0; j < interp_src->num_pointsets; ++j) {
       if (num_points_to_recv[j] > 0) {
 
          for (i = 0; i < num_points_to_recv[j]; ++i)
@@ -761,7 +761,7 @@ new_field_interpolation_src(struct coupling_field * field,
    interp_src->search = search;
    interp_src->comm = get_communicator(*search);
    interp_src->num_subdomains = get_num_subdomains(interp_src->search->local_domain);
-   interp_src->num_points_per_subdomain = get_num_points_per_subdomain(*field);
+   interp_src->num_pointsets = get_num_pointsets(*field);
    interp_src->halo_comm = get_domain_comm(field->domain);
    generate_field_interpolation_tag(interp_src, field->name, other_field_name);
 
@@ -832,7 +832,7 @@ new_field_interpolation_src(struct coupling_field * field,
    interp_src->num_halo_recv_messages = 0;
 
    interp_src->num_halo_recv_points_per_points_set =
-      malloc(interp_src->num_points_per_subdomain *
+      malloc(interp_src->num_pointsets *
              sizeof(*(interp_src->num_halo_recv_points_per_points_set)));
 
    for (i = 0; i < halo_comm_size; ++i)
@@ -841,15 +841,15 @@ new_field_interpolation_src(struct coupling_field * field,
          struct temp_halo_search_data * halo_search_data;
 
          halo_search_data = malloc(1 * sizeof(*halo_search_data));
-         halo_search_data->locations = malloc(interp_src->num_points_per_subdomain *
+         halo_search_data->locations = malloc(interp_src->num_pointsets *
                                               sizeof(*(halo_search_data->locations)));
-         for (j = 0; j < interp_src->num_points_per_subdomain; ++j)
+         for (j = 0; j < interp_src->num_pointsets; ++j)
             halo_search_data->locations[j] = field->points[0][j]->location;
          halo_search_data->local_domain = interp_src->search->local_domain;
          halo_search_data->interp_src = interp_src;
 
          // the matching send can be found in the routine \ref send_halo_requests
-         comm_recv_callback(interp_src->num_points_per_subdomain, COMM_UINT, i,
+         comm_recv_callback(interp_src->num_pointsets, COMM_UINT, i,
                             interp_src->tags.halo_recv, interp_src->halo_comm,
                             halo_search_data, receive_interpolation_halo_callback, NULL);
       }
@@ -963,8 +963,8 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
                              // other source processes
 
    extended_data = malloc((interp_src->num_subdomains + 1) * sizeof(*extended_data));
-   extended_data[0] = malloc(interp_src->num_points_per_subdomain * sizeof(**extended_data));
-   for (i = 0; i < interp_src->num_points_per_subdomain; ++i)
+   extended_data[0] = malloc(interp_src->num_pointsets * sizeof(**extended_data));
+   for (i = 0; i < interp_src->num_pointsets; ++i)
       if (interp_src->num_halo_recv_points_per_points_set[i])
          extended_data[0][i] = malloc(interp_src->num_halo_recv_points_per_points_set[i] *
                                       sizeof(***extended_data));
@@ -1008,7 +1008,7 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
    }
 
    free(send_buffer);
-   for (i = 0; i < interp_src->num_points_per_subdomain; ++i)
+   for (i = 0; i < interp_src->num_pointsets; ++i)
       free(extended_data[0][i]);
    free(extended_data[0]);
    free(extended_data);

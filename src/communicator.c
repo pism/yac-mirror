@@ -150,16 +150,31 @@ void comm_cancel_recv(struct communicator * comm, unsigned tag) {
    };
 }
 
-unsigned get_unique_comm_tag(struct communicator comm, char * identifier_string) {
+unsigned get_unique_comm_tag(struct communicator * comm, char * identifier_string) {
 
-   unsigned tag = hash(identifier_string);
+   unsigned tag;
+
+   switch (comm->type) {
+
+      case LOCAL: {
+
+         tag = get_unique_comm_tag_local(comm, identifier_string);
+         break;
+      }
+      case MPI: {
+
+         tag = get_unique_comm_tag_mpi(comm, identifier_string);
+         break;
+      }
+   };
 
 #ifndef DEBUG
    if (0)
 #endif
       fprintf(stderr, "communicator get_unique_comm_tag: src %d, tag %d, "
                       "identifier_string %s\n",
-              get_comm_rank(comm), tag, identifier_string);
+              get_comm_rank(*comm), tag,
+              (identifier_string)?identifier_string:"NULL");
 
    return tag;
 }

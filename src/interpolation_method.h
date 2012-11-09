@@ -2,7 +2,11 @@
 #define INTERPOLATION_METHOD_H
 
 /** \file interpolation_method.h
-  * \brief methods to generate an interpolation plan \ref interpolation_plan_element
+  * \brief methods for using interpolation methods
+  *
+  * \remarks if interpolation methods are to be used across multiple processes,
+  *          the respective methods have to be built in the same order on all
+  *          processes.
  **/
 
 /** \example test_interpolation_method.c
@@ -68,12 +72,12 @@ struct interpolation_method {
  * frees memory associated to an interpolation_method_data_request object
  *
  * @param[in] request
- * @param[in] num_points_per_subdomain number of struct points available for
+ * @param[in] num_pointsets number of struct points available for
  *                                     each subdomain
  */
 void
 free_interpolation_method_data_request(struct interpolation_method_data_request * request,
-                                       unsigned num_points_per_subdomain);
+                                       unsigned num_pointsets);
 
 /**
  * initialises the generation of an interpolation plan
@@ -95,7 +99,7 @@ free_interpolation_method_data_request(struct interpolation_method_data_request 
  *                                         y_coordinates.
  * @param[out]    num_interpolated_points  Each method returns in this array the number of
  *                                         points that it interpolates.
- * @param[in]     num_points_per_subdomain number of struct points available for
+ * @param[in]     num_pointsets number of struct points available for
  *                                         each subdomain
  *
  * \remarks This routine only initialises the generation of the interpolation plan. It
@@ -110,7 +114,7 @@ void do_search_interpolation_method(struct interpolation_method ** method,
                                     double * y_coordinates, enum location location,
                                     unsigned num_points,
                                     unsigned * num_interpolated_points,
-                                    unsigned num_points_per_subdomain);
+                                    unsigned num_pointsets);
 
 /**
  * waits until the interpolation plan is successfully generated
@@ -131,7 +135,7 @@ void enddef_interpolation_method(struct interpolation_method ** method);
  * @param[out] data_request             contains points required from other
  *                                      source processes, which are required for
  *                                      the interpolation
- * @param[in]  num_points_per_subdomain number of struct points available for
+ * @param[in]  num_pointsets number of struct points available for
  *                                      each subdomain
  *
  * \remarks it needs to be ensured that an interpolation is already generated, this
@@ -143,7 +147,7 @@ void enddef_interpolation_method(struct interpolation_method ** method);
 void get_source_exchange_data_interpolation_method(
    struct interpolation_method ** method,
    struct interpolation_method_data_request ** data_request,
-   unsigned num_points_per_subdomain);
+   unsigned num_pointsets);
 
 /**
  * registers a callback routine that is called once the lowest element on the method
@@ -164,6 +168,28 @@ void set_finish_callback_interpolation_method(struct interpolation_method ** met
 void delete_interpolation_method(struct interpolation_method * method);
 
 /**
+ * Every interpolation method constructor needs to call this routine. This
+ * ensures that calls to \ref exchange_results_init from different
+ * interpolation methods do not interfere with each other.
+ *
+ * @param[in] method interpolation method
+ * @param[in] search global search object used in the interpolation method
+ */
+void init_interpolation_method(struct interpolation_method * method,
+                               struct global_search * search);
+
+/**
+ * Returns a id that is unique for the global search that is used in the
+ * interpolation method and identical among all processes of the global search.
+ *
+ * @param[in] method interpolation method
+ *
+ * @remarks the method must have called \ref init_interpolation_method in order
+ *          for this routine not to generate an error
+ */
+ int get_unique_id_interpolation_method(struct interpolation_method * method);
+ 
+/**
  * Exchanges search results of an interpolation method between the source
  * processes and matches the search results of the local process with the
  * remote once. It then calls a callback routine, which allows the
@@ -175,6 +201,8 @@ void delete_interpolation_method(struct interpolation_method * method);
  *                                        the target points
  * @param[in,out] num_interpolated_points number of interpolated points
  * @param[in,out] num_points              total number of target points
+ * @param[in]     tag                     tag that unique for this operation but
+ *                                        identical on all participating processes
  * @param[in]     comm                    communicator that contains all source processes
  * @param[in]     do_search_continue      callback routine that is called once
  *                                        the exchange of results is finished,
@@ -190,6 +218,7 @@ void exchange_results_init(struct interpolation_method * method,
                            int * global_ids,
                            unsigned num_interpolated_points,
                            unsigned num_points,
+                           unsigned tag,
                            struct communicator * comm,
                            void (*do_search_continue)(
                               void * user_data,
@@ -201,8 +230,16 @@ void exchange_results_init(struct interpolation_method * method,
  * Ensures that the exchange initiated by \ref exchange_results_init is
  * complete and that the callback routine do_search_continue was called.
  * @param[in] method interpolation method
+ * @param[in] tag    tag that was provided to \ref exchange_results_init
  * @param[in] comm   communicator that contains all source processes
  */
 void exchange_results_finish(struct interpolation_method * method,
-                             struct communicator * comm);
+                             unsigned tag, struct communicator * comm);
+
+/**
+ * This routine is only needed by by some tests that need to reset the internal
+ * state of interpolation method at the end of each test.
+ */
+void reset_interpolation_method(void);
+
 #endif //INTERPOLATION_METHOD_H

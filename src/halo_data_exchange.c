@@ -52,10 +52,9 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
 
    buffer_position = malloc(msg.count * sizeof(*buffer_position));
 
-   unsigned * num_points_per_subdomain;
+   unsigned * num_pointsets;
 
-   num_points_per_subdomain = malloc(domain->num_subdomains *
-                                     sizeof(*num_points_per_subdomain));
+   num_pointsets = malloc(domain->num_subdomains * sizeof(*num_pointsets));
 
    unsigned offset = 0;
 
@@ -92,7 +91,7 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
             break;
       };
       offset += num_points;
-      num_points_per_subdomain[i] = num_points;
+      num_pointsets[i] = num_points;
    }
 
    // since we have sorted the buffer before, we now have to adjust the
@@ -107,7 +106,7 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
    // processes in case of a halo exchange
    exchange->data[src_rank].send_buffer_position = buffer_position;
    set_dependencies(&(exchange->data[src_rank].send_points_per_subdomain),
-                    domain->num_subdomains, num_points_per_subdomain, local_ids);
+                    domain->num_subdomains, num_pointsets, local_ids);
 
    // send acknowledgment message to other process
    unsigned dummy = 0;
@@ -415,13 +414,13 @@ void generate_halo_exchange_tags(struct data_exchange * exchange,
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
    generate_tag_string(str_buf, domain_name, str_halo, str_location, str_halo_exchange_init);
-   halo_exchange->tags.halo_exchange_init = get_unique_comm_tag(*(exchange->comm), str_buf);
+   halo_exchange->tags.halo_exchange_init = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, domain_name, str_halo, str_location, str_halo_exchange_init_ack);
-   halo_exchange->tags.halo_exchange_init_ack = get_unique_comm_tag(*(exchange->comm), str_buf);
+   halo_exchange->tags.halo_exchange_init_ack = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, domain_name, str_halo, str_location, str_halo_finish);
-   halo_exchange->tags.halo_finish = get_unique_comm_tag(*(exchange->comm), str_buf);
+   halo_exchange->tags.halo_finish = get_unique_comm_tag(exchange->comm, str_buf);
 
    free(str_buf);
 }

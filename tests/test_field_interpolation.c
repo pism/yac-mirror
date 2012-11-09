@@ -199,6 +199,8 @@ int main(void) {
 
       free_communicator(&comm_named_p1);
       free_communicator(&comm_named_p2);
+
+      reset_interpolation_method();
    }
    return TEST_EXIT_CODE;
 }

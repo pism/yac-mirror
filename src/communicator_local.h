@@ -33,6 +33,7 @@ void comm_recv_local(void * recv_buffer, unsigned * count,
                      unsigned tag, struct communicator * comm);
 void comm_wait_local(struct communicator * comm, unsigned tag);
 void comm_cancel_recv_local(struct communicator * comm, unsigned tag);
+unsigned get_unique_comm_tag_local(struct communicator * comm, char * identifier_string);
 void comm_abort_local(struct communicator comm);
 void free_communicator_local(struct communicator * comm);
 int comm_pack_size_local(int count, enum comm_data_type type, struct communicator comm);

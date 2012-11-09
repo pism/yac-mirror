@@ -61,12 +61,33 @@ int main (void) {
       { // test generation of unique ids
          unsigned ids[3];
 
-         ids[0] = get_unique_comm_tag(*comm, "corner");
-         ids[1] = get_unique_comm_tag(*comm, "cell");
-         ids[2] = get_unique_comm_tag(*comm, "edge");
+         ids[0] = get_unique_comm_tag(comm, "corner");
+         ids[1] = get_unique_comm_tag(comm, "cell");
+         ids[2] = get_unique_comm_tag(comm, "edge");
 
          if (ids[0] == ids[1] || ids[0] == ids[2] || ids[1] == ids[2])
             PUT_ERR("error in get_unique_comm_tag\n")
+
+         unsigned tag;
+
+         tag = get_unique_comm_tag(comm, "corner");
+
+         if (tag != ids[0])
+            PUT_ERR("error in get_unique_comm_tag\n")
+
+         unsigned ids_2[3];
+
+         ids_2[0] = get_unique_comm_tag(comm, NULL);
+         ids_2[1] = get_unique_comm_tag(comm, NULL);
+         ids_2[2] = get_unique_comm_tag(comm, NULL);
+
+         if (ids_2[0] == ids_2[1] || ids_2[0] == ids_2[2] || ids_2[1] == ids_2[2])
+            PUT_ERR("error in get_unique_comm_tag\n")
+
+         for (int i = 0; i < 3; ++i)
+            for (int j = 0; j < 3; ++j)
+               if (ids[i] == ids_2[j])
+                  PUT_ERR("error in get_unique_comm_tag\n")
       }
 
       { // test sending of data (first send then recv)

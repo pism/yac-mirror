@@ -4,7 +4,7 @@ noinst_PROGRAMS =	     \
 	config_xml_example.x \
 	explore_patch_recovery.x
 
-AM_CFLAGS = $(XML2_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml
+AM_CFLAGS = $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml
 
 LDADD = ../src/libyac.a $(XML2_C_LIB) -lm
 

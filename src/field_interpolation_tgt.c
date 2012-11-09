@@ -134,19 +134,19 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_results);
-   interp_tgt->tags.results_recv = get_unique_comm_tag(*search_comm, str_buf);
+   interp_tgt->tags.results_recv = get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_point_data);
-   interp_tgt->tags.point_data_send = get_unique_comm_tag(*search_comm, str_buf);
+   interp_tgt->tags.point_data_send = get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_point_data_header);
-   interp_tgt->tags.point_data_header_send = get_unique_comm_tag(*search_comm, str_buf);
+   interp_tgt->tags.point_data_header_send = get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_point_put_get);
-   interp_tgt->tags.get = get_unique_comm_tag(*search_comm, str_buf);
+   interp_tgt->tags.get = get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);
 }
@@ -287,15 +287,6 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
    for (i = 0; i < num_subdomains; ++i)
       *num_points_to_send += search_results->num_deps_per_element[i];
 
-   *global_ids = malloc(*num_points_to_send * sizeof(**global_ids));
-   *point_coords = malloc(*num_points_to_send * 2 * sizeof(**point_coords));
-
-   int * curr_global_id;
-   double * curr_point_coords;
-
-   curr_global_id = *global_ids;
-   curr_point_coords = *point_coords;
-
    unsigned has_cell_coordinates = 1;
 
    for (i = 0; i < num_subdomains; ++i)
@@ -305,6 +296,18 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
          has_cell_coordinates = 0;
          break;
       }
+
+   *global_ids = malloc(*num_points_to_send * sizeof(**global_ids));
+   if (has_cell_coordinates)
+      *point_coords = malloc(*num_points_to_send * 2 * sizeof(**point_coords));
+   else
+      *point_coords = NULL;
+
+   int * curr_global_id;
+   double * curr_point_coords;
+
+   curr_global_id = *global_ids;
+   curr_point_coords = *point_coords;
 
    // for all subdomains
    for (i = 0; i < num_subdomains; ++i) {

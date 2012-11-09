@@ -558,13 +558,14 @@ void yac_cdef_field ( char const * name,
                       int const domain_id,
                       int const * point_ids,
                       int const * mask_ids,
-                      int num_points_per_subdomain,
+                      int num_pointsets,
                       int * field_id ) {
 
   unsigned i;
   int j;
 
   struct domain * domain;
+
   domain = unique_id_to_pointer(domain_id);
 
   struct coupling_field * cpl_field;
@@ -583,10 +584,10 @@ void yac_cdef_field ( char const * name,
   if (point_ids != NULL) {
     points = malloc(nbr_subdomains * sizeof(*points));
     for (i = 0; i < nbr_subdomains; ++i) {
-      points[i] = malloc(num_points_per_subdomain * sizeof(**points));
-      for (j = 0; j < num_points_per_subdomain; ++i)
+      points[i] = malloc(num_pointsets * sizeof(**points));
+      for (j = 0; j < num_pointsets; ++j)
         points[i][j] =
-          unique_id_to_pointer(point_ids[i * num_points_per_subdomain + j]);
+          unique_id_to_pointer(point_ids[i * num_pointsets + j]);
     }
   } else {
     points = NULL;
@@ -597,17 +598,17 @@ void yac_cdef_field ( char const * name,
   if (mask_ids != NULL) {
     masks = malloc(nbr_subdomains * sizeof(*masks));
     for (i = 0; i < nbr_subdomains; ++i) {
-      masks[i] = malloc(num_points_per_subdomain * sizeof(**points));
-      for (j = 0; j < num_points_per_subdomain; ++j)
+      masks[i] = malloc(num_pointsets * sizeof(**points));
+      for (j = 0; j < num_pointsets; ++j)
         masks[i][j] =
-          unique_id_to_pointer(mask_ids[i * num_points_per_subdomain + j]);
+          unique_id_to_pointer(mask_ids[i * num_pointsets + j]);
     }
   } else {
     masks = NULL;
   }
 
   init_coupling_field ( cpl_field, field_name, component_id, domain,
-                        points, masks, num_points_per_subdomain );
+                        points, masks, num_pointsets );
 }
 
 /* -------------------------------------------------------------------------------- */
@@ -669,6 +670,8 @@ void yac_cget ( int const field_id,
 
   static int action;
 
+  int n;
+
   *ierr = -1;
   *info = 0;
 
@@ -682,9 +685,12 @@ void yac_cget ( int const field_id,
     return;
   }
 
-  interpolation = unique_id_to_pointer(cpl_field->interpolation_id);
+  int num_pointsets = get_num_pointsets(*cpl_field);
 
-  get_field ( interpolation, recv_field );
+  for ( n = 0; n < num_pointsets; ++n ) {
+    interpolation = unique_id_to_pointer(cpl_field->interpolation_id[n]);
+    get_field ( interpolation, recv_field );
+  }
 
   *info = 1;
   *ierr = 0;
@@ -714,7 +720,7 @@ void yac_cput_ ( int const field_id,
   cpl_field = unique_id_to_pointer(field_id);
 
   num_subdomains = get_num_subdomains(cpl_field->domain);
-  num_pointsets  = get_num_points_per_subdomain(*cpl_field);
+  num_pointsets  = get_num_pointsets(*cpl_field);
 
   num_points = malloc(num_pointsets * sizeof(*num_points));
 
@@ -791,6 +797,18 @@ void yac_cput ( int const field_id,
   action = event_check   ( cpl_field->event_id );
   lag    = get_event_lag ( cpl_field->event_id );
 
+  if ( action == NONE ) return;
+
+  num_subdomains = get_num_subdomains(cpl_field->domain);
+  num_pointsets  = get_num_pointsets(*cpl_field);
+  num_points     = malloc(num_subdomains * num_pointsets * sizeof(*num_points));
+
+  for ( i = 0; i < num_subdomains; i++) {
+    for ( j = 0; j < num_pointsets; j++ ) {
+      num_points[i*num_pointsets+j] = get_data_size(*(cpl_field->points[i][j]));
+    }
+  }
+
   /* --------------------------------------------------------------------
      First deal with instant sends
      -------------------------------------------------------------------- */
@@ -798,10 +816,15 @@ void yac_cput ( int const field_id,
   if ( get_event_time_operation(cpl_field->event_id) == INSTANT ) {
 
     if ( action == COUPLING && end_of_run == 1 && lag > 0 ) coupling = 0;
-    if ( action == NONE ) return;
 
-    interpolation = unique_id_to_pointer(cpl_field->interpolation_id);
-    put_field ( interpolation, send_field );
+    for ( i = 0; i < num_subdomains; i++) {
+      for ( j = 0; j < num_pointsets; j++ ) {
+	interpolation = unique_id_to_pointer(cpl_field->interpolation_id[j]);
+        // Rene: we need to restrict this to  send_field[i][j][*]
+	put_field ( interpolation, send_field );
+      }
+    }
+
     *ierr = 0;
 
     return;
@@ -810,17 +833,6 @@ void yac_cput ( int const field_id,
   /* --------------------------------------------------------------------
      Accumulation & Averaging
      -------------------------------------------------------------------- */
-
-  num_subdomains = get_num_subdomains(cpl_field->domain);
-  num_pointsets  = get_num_points_per_subdomain(*cpl_field);
-
-  num_points     = malloc(num_subdomains * num_pointsets * sizeof(*num_points));
-
-  for ( i = 0; i < num_subdomains; i++) {
-    for ( j = 0; j < num_pointsets; j++ ) {
-      num_points[i*num_pointsets+j] = get_data_size(*(cpl_field->points[i][j]));
-    }
-  }
 
   if ( cpl_field->send_field_acc == NULL ) {
 
@@ -870,8 +882,6 @@ void yac_cput ( int const field_id,
 
   if ( action == COUPLING && end_of_run == 1 && lag > 0 ) coupling = 0;
 
-  if ( action == NONE ) return;
-
   /* --------------------------------------------------------------------
      Average data if required
      -------------------------------------------------------------------- */
@@ -891,9 +901,13 @@ void yac_cput ( int const field_id,
      Apply interpolation and send away
      -------------------------------------------------------------------- */
 
-  interpolation = unique_id_to_pointer(cpl_field->interpolation_id);
-
-  put_field ( interpolation, cpl_field->send_field_acc );
+  for ( i = 0; i < num_subdomains; i++) {
+    for ( j = 0; j < num_pointsets; j++ ) {
+       interpolation = unique_id_to_pointer(cpl_field->interpolation_id[j]);
+        // Rene: we need to restrict this to  send_field[i][j][*]
+       put_field ( interpolation, cpl_field->send_field_acc );
+    }
+  }
 
   /* --------------------------------------------------------------------
      Initialise memory for the next accumulation
