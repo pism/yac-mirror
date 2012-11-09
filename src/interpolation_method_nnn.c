@@ -1094,8 +1094,10 @@ void reorder_points(int * global_ids, double * x_coordinates, double * y_coordin
          int temp_id, temp_put_to_front;
          struct tgt_point_search_data temp_search_data;
 
-         temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
-         temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
+         if (x_coordinates != NULL)
+            temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
+         if (y_coordinates != NULL)
+            temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
          temp_search_data = search_data[i], search_data[i] = search_data[j], search_data[j] = temp_search_data;
          temp_id = global_ids[i], global_ids[i] = global_ids[j], global_ids[j] = temp_id;
          temp_put_to_front = put_to_front[i], put_to_front[i] = put_to_front[j], put_to_front[j] = temp_put_to_front;
