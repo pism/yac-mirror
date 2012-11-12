@@ -1,35 +1,64 @@
+/**
+ * @file data_exchange.h
+ * @brief Structs and interfaces to handle the exchange of data
+ *
+ * Routines for exchanging data between an arbitrary set of processes. Usually data
+ * are preceded by a header message followed by the actual data. The exchange routines
+ * support the exchange of one or more one-dimensional data arrays. Data is exchanged by
+ * put and get operations.
+ *
+ * A data_exchange data structure can be initialised by \ref init_direct_data_exchange ,
+ * \ref init_direct_data_exchange_coll or \ref init_halo_data_exchange.
+ *
+ * A 2D data exchange is done via the following routines:
+ * - \ref exchange_data_put
+ * - \ref exchange_data_get
+ * - \ref exchange_data_get_async
+ * The dimensions are usually used as follows: \n
+ *    data[subdomain index][data point index]
+ *
+ * A bundled 2D data exchange is done via the following routines (the exchange is performed identically for each element of the bundle):
+ * - \ref exchange_data_bundle_put
+ * - \ref exchange_data_bundle_get
+ * - \ref exchange_data_bundle_get_async
+ * The dimensions are usually used as follows: \n
+ *    data[bundle index][subdomain index][data point index]
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #ifndef DATA_EXCHANGE_H
 #define DATA_EXCHANGE_H
 
 /** \example test_data_exchange.c
  * These are some examples on how to work with struct data_exchange.
  */
-
-/** \file data_exchange.h
-  * \brief Structs and interfaces to handle the exchange of data
-  *
-  * Routines for exchanging data between an arbitrary set of processes. Usually data
-  * are preceded by a header message followed by the actual data. The exchange routines
-  * support the exchange of one or more one-dimensional data arrays. Data is exchanged by
-  * put and get operations.
-  *
-  * A data_exchange data structure can be initialised by \ref init_direct_data_exchange ,
-  * \ref init_direct_data_exchange_coll or \ref init_halo_data_exchange.
-  *
-  * A 2D data exchange is done via the following routines:
-  * - \ref exchange_data_put
-  * - \ref exchange_data_get
-  * - \ref exchange_data_get_async
-  * The dimensions are usually used as follows: \n
-  *    data[subdomain index][data point index]
-  *
-  * A bundled 2D data exchange is done via the following routines (the exchange is performed identically for each element of the bundle):
-  * - \ref exchange_data_bundle_put
-  * - \ref exchange_data_bundle_get
-  * - \ref exchange_data_bundle_get_async
-  * The dimensions are usually used as follows: \n
-  *    data[bundle index][subdomain index][data point index]
- **/
 
 #include "communicator.h"
 

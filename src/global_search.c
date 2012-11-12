@@ -1,3 +1,77 @@
+/**
+ * @file global_search.c
+ *
+ *  \msc
+ *    Target,Source;
+ *    |||;
+ *    Target rbox Target [label="init_global_search", URL="\ref init_global_search", ID="1"],
+ *    Source rbox Source [label="init_global_search", URL="\ref init_global_search", ID="1"];
+ *    #Target->Source [label="extents header", arcskip="2", ID="1.1"],
+ *    #Target<-Source [label="extents header", arcskip="2", ID="1.1"];
+ *    #Target<-Source [label="domain extents", arcskip="2", ID="1.2"];
+ *    Target->Source [label="extents header", ID="1.1"];
+ *    Target<-Source [label="extents header", ID="1.1"];
+ *    Target<-Source [label="domain extents", ID="1.2"];
+ *    #|||;
+ *    Source rbox Source [label="global_search_receive_extents_callback", URL="\ref global_search_receive_extents_callback", ID="2.1"];
+ *    Target rbox Target [label="global_search_receive_extents_callback", URL="\ref global_search_receive_extents_callback", ID="2.2"];
+ *    #Target->Source [label="matching cells", arcskip="1"];
+ *    Target->Source [label="matching cells"];
+ *    #|||;
+ *    Source rbox Source [label="global_search_receive_grid_callback", URL="\ref global_search_receive_grid_callback", ID="3"];
+ *    #Target<-Source [label="global ids of matching cells", arcskip="1"];
+ *    Target<-Source [label="global ids of matching cells"];
+ *    #|||;
+ *    Target rbox Target [label="global_search_receive_results_callback", URL="\ref global_search_receive_results_callback", ID="4"];
+ *
+ * \endmsc
+ *
+ * <ol>
+ *    <li>The routine \ref init_global_search computes the extents of the local domain and sends them to all other processes.<br>Messages being send by this routine are:
+ *       <ol>
+ *          <li>"extents header": the hash value of the name of the local domain and the number of its extents
+ *          <li>"domain extents": the actual extents of the local domain (this message is only sent by target processes)
+ *       </ol>
+ *    </li>
+ *    <li>The routine \ref global_search_receive_extents_callback processes the messages sent by \ref init_global_search.<br> The behavior of this routine depends on whether the process has the role of source or target:
+ *       <ol>
+ *          <li> source: the receive for the data sent by \ref global_search_receive_extents_callback (on target process) is set up. Once the message is received the communication layer will call \ref global_search_receive_grid_callback.
+ *          <li> target: the process matches the received extents of the source with the local domain data and send the matching cells including their global ids to the source.
+ *       </ol>
+ *    </li>
+ *    <li> The routine \ref global_search_receive_grid_callback receives the target cells that match the extents previously sent by this process. It matches these target cells agains the local data and returns the global ids of the target cells that actually have an overlap with local data.
+ *    <li> \ref global_search_receive_results_callback receives the global ids of its local cells that have an overlap with the data of the source process.
+ * </ol>
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #include <stdlib.h>
 #include <string.h>
 

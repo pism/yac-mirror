@@ -1,24 +1,6 @@
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <assert.h>
-
-#include "interpolation_method.h"
-#include "interpolation_method_nnn.h"
-#include "interpolation_plan.h"
-#include "search.h"
-#include "global_search.h"
-#include "ensure_array_size.h"
-#include "utils.h"
-#include "geometry.h"
-#include "grid.h"
-#include "fields.h"
-
-#define MIN(a,b) ((a) < (b) ? (a) : (b))
-
 /**
- * \file
- * \brief implementation of the n-Nearest Neighbour interpolation method
+ * @file interpolation_method_nnn.c
+ * @brief implementation of the n-Nearest Neighbour interpolation method
  *
  * The Algorithm starts by matching the given target points with the
  * local source cells. The locally found target points are matched with the
@@ -54,7 +36,53 @@
  * In order to avoid race conditions the handling of forwarded search requests and
  * the receiving and evaluation of search request results cannot be done in
  * parallel. However, they can occur in an arbitrary order.
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
  */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <assert.h>
+
+#include "interpolation_method.h"
+#include "interpolation_method_nnn.h"
+#include "interpolation_plan.h"
+#include "search.h"
+#include "global_search.h"
+#include "ensure_array_size.h"
+#include "utils.h"
+#include "geometry.h"
+#include "grid.h"
+#include "fields.h"
+
+#define MIN(a,b) ((a) < (b) ? (a) : (b))
 
 static double const rad = 3.14159265358979323846 / 180.0;
 
