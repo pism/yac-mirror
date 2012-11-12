@@ -83,50 +83,6 @@
 #include "utils.h"
 #include "ensure_array_size.h"
 
-/** \file
-   \msc
-      Target,Source;
-      |||;
-      Target rbox Target [label="init_global_search", URL="\ref init_global_search", ID="1"],
-      Source rbox Source [label="init_global_search", URL="\ref init_global_search", ID="1"];
-      #Target->Source [label="extents header", arcskip="2", ID="1.1"],
-      #Target<-Source [label="extents header", arcskip="2", ID="1.1"];
-      #Target<-Source [label="domain extents", arcskip="2", ID="1.2"];
-      Target->Source [label="extents header", ID="1.1"];
-      Target<-Source [label="extents header", ID="1.1"];
-      Target<-Source [label="domain extents", ID="1.2"];
-      #|||;
-      Source rbox Source [label="global_search_receive_extents_callback", URL="\ref global_search_receive_extents_callback", ID="2.1"];
-      Target rbox Target [label="global_search_receive_extents_callback", URL="\ref global_search_receive_extents_callback", ID="2.2"];
-      #Target->Source [label="matching cells", arcskip="1"];
-      Target->Source [label="matching cells"];
-      #|||;
-      Source rbox Source [label="global_search_receive_grid_callback", URL="\ref global_search_receive_grid_callback", ID="3"];
-      #Target<-Source [label="global ids of matching cells", arcskip="1"];
-      Target<-Source [label="global ids of matching cells"];
-      #|||;
-      Target rbox Target [label="global_search_receive_results_callback", URL="\ref global_search_receive_results_callback", ID="4"];
-
-   \endmsc
-
-   <ol>
-      <li>The routine \ref init_global_search computes the extents of the local domain and sends them to all other processes.<br>Messages being send by this routine are:
-         <ol>
-            <li>"extents header": the hash value of the name of the local domain and the number of its extents
-            <li>"domain extents": the actual extents of the local domain (this message is only sent by target processes)
-         </ol>
-      </li>
-      <li>The routine \ref global_search_receive_extents_callback processes the messages sent by \ref init_global_search.<br> The behavior of this routine depends on whether the process has the role of source or target:
-         <ol>
-            <li> source: the receive for the data sent by \ref global_search_receive_extents_callback (on target process) is set up. Once the message is received the communication layer will call \ref global_search_receive_grid_callback.
-            <li> target: the process matches the received extents of the source with the local domain data and send the matching cells including their global ids to the source.
-         </ol>
-      </li>
-      <li> The routine \ref global_search_receive_grid_callback receives the target cells that match the extents previously sent by this process. It matches these target cells agains the local data and returns the global ids of the target cells that actually have an overlap with local data.
-      <li> \ref global_search_receive_results_callback receives the global ids of its local cells that have an overlap with the data of the source process.
-   </ol>
- */
-
 static void generate_tag_string(char * buf, char const * domain_a,
                                 char const * domain_b, char const * type,
                                 char const * tag_str) {
