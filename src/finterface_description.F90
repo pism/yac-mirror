@@ -1,5 +1,6 @@
 !>
 !! @file finterface_description.F90
+!! @brief Implementation of the YAC Fortran user interface description
 !!
 !! @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
 !!                                 Rene Redler <rene.redler@mpimet.mpg.de>
