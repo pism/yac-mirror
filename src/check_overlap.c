@@ -1,21 +1,49 @@
+/**
+ * @file check_overlap.c
+ * @brief Set of functions to determine an overlap between any two cells 
+ *
+ * Compared to \ref check_overlap.c these routine take care of how vertex
+ * points of a cell are connected, either by great circles or along the loxodrome.
+ *
+ * very interesting literature:
+ * - http://geospatialmethods.org/spheres/GCIntersect.html
+ *
+ * Note: Not all functions are documented by Doxygen. See the source code
+ * and \ref geometry.h for further details.
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #include <stdlib.h>
 #include <math.h>
 #include "search.h"
 #include "utils.h"
-
-/** \file check_overlap.c
-  * \brief Set of functions to determine an overlap between any two cells 
-  *
-  * Compared to \ref check_overlap.c these routine take care of how vertex
-  * points of a cell are connected, either by great circles or along the loxodrome.
-  *
-  * very interesting literature:
-  * - http://geospatialmethods.org/spheres/GCIntersect.html
-  *
-  * Note: Not all functions are documented by Doxygen. See the source code
-  * and \ref geometry.h for further details.
-  *
- **/
 
 static double const tol = 1.0e-12;
 static double const pi = 3.14159265358979323846;

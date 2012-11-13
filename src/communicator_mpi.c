@@ -1,14 +1,51 @@
+/**
+ * @file communicator_mpi.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *                                 Thomas Jahns <jahns@dkrz.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ *         Thomas Jahns <jahns@dkrz.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ *             Thomas Jahns <jahns@dkrz.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
 
 #include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 
 #include "communicator.h"
 #include "communicator_mpi.h"
 #include "yacpar.h"
 #include "utils.h"
+#include "ensure_array_size.h"
 
 #ifdef USE_MPI
 
@@ -33,6 +70,13 @@ struct mpi_communicator {
    MPI_Request * requests;
    unsigned requests_size;
    struct mpi_communicator_message * mpi_messages; // same size as requests
+
+   struct {
+      char * identifier_string;
+      unsigned tag;
+   } * unique_tags;
+   unsigned num_unique_tags;
+   unsigned unique_tags_array_size;
 };
 
 //taken from http://beige.ucs.indiana.edu/I590/node85.html
@@ -81,6 +125,10 @@ void init_mpi_comm_(struct communicator * comm, MPI_Comm mpi_comm) {
    mpi_comm_data->mpi_messages = NULL;
    mpi_err_handler(MPI_Comm_rank(mpi_comm, &(mpi_comm_data->rank)), mpi_comm);
    mpi_err_handler(MPI_Comm_size(mpi_comm, &(mpi_comm_data->size)), mpi_comm);
+
+   mpi_comm_data->unique_tags = NULL;
+   mpi_comm_data->num_unique_tags = 0;
+   mpi_comm_data->unique_tags_array_size = 0;
 }
 
 void init_mpi_comm(struct communicator * comm) {
@@ -391,6 +439,82 @@ void comm_cancel_recv_mpi(struct communicator * comm, unsigned tag) {
    check_open_requests(comm);
 }
 
+unsigned get_unique_comm_tag_mpi(struct communicator * comm, char * identifier_string) {
+
+   struct mpi_communicator * mpi_comm;
+
+   mpi_comm = comm->derived_type_data;
+
+   unsigned i, j;
+
+   unsigned tag;
+
+   if (identifier_string != NULL) {
+
+      for (i = 0; i < mpi_comm->num_unique_tags; ++i)
+         if (mpi_comm->unique_tags[i].tag != -1 &&
+             mpi_comm->unique_tags[i].identifier_string != NULL &&
+             !strcmp(identifier_string, mpi_comm->unique_tags[i].identifier_string))
+            break;
+
+      if (i != mpi_comm->num_unique_tags)
+         return mpi_comm->unique_tags[i].tag;
+
+      tag = hash(identifier_string);
+
+      for (unsigned i = 0; i < mpi_comm->num_unique_tags; ++i)
+         if (mpi_comm->unique_tags[i].tag == tag)
+            break;
+
+      if (i != mpi_comm->num_unique_tags) {
+         abort_message("ERROR: tag is not unique\n", __FILE__, __LINE__);
+         return -1;
+      }
+
+      if (tag == -1) {
+         abort_message("ERROR: generate tag was invalid\n", __FILE__, __LINE__);
+         return -1;
+      }
+
+   } else {
+
+      for (i = 0; i < 100; ++i) {
+
+         tag = rand();
+
+         for (j = 0; j < mpi_comm->num_unique_tags; ++j)
+            if (mpi_comm->unique_tags[j].tag == tag)
+               break;
+
+         if (j > 0 && j == mpi_comm->num_unique_tags) break;
+      }
+
+      if (i == 100) {
+         abort_message("ERROR: could not generate a unique tag", __FILE__, __LINE__);
+         return -1;
+      }
+   }
+
+   ENSURE_ARRAY_SIZE(mpi_comm->unique_tags, mpi_comm->unique_tags_array_size,
+                     mpi_comm->num_unique_tags + 1);
+
+   mpi_comm->unique_tags[mpi_comm->num_unique_tags].tag = tag;
+
+   if (identifier_string != NULL) {
+      size_t string_length = strlen(identifier_string) + 1;
+      mpi_comm->unique_tags[mpi_comm->num_unique_tags].identifier_string =
+         malloc(string_length);
+      strcpy(mpi_comm->unique_tags[mpi_comm->num_unique_tags].identifier_string,
+             identifier_string);
+   } else {
+      mpi_comm->unique_tags[mpi_comm->num_unique_tags].identifier_string = NULL;
+   }
+
+   mpi_comm->num_unique_tags++;
+
+   return tag;
+}
+
 void comm_allgather_mpi(void * send_buffer, unsigned send_count,
                         void * recv_buffer, unsigned recv_count, 
                         enum comm_data_type data_type,
@@ -607,6 +731,10 @@ void free_communicator_mpi(struct communicator * comm) {
          cancel_recv_callback_message(comm, i);
       }
    }
+
+   for (i = 0; i < mpi_comm->num_unique_tags; ++i)
+      free(mpi_comm->unique_tags[i].identifier_string);
+   free(mpi_comm->unique_tags);
 
    free(mpi_comm->requests);
    free(mpi_comm->mpi_messages);

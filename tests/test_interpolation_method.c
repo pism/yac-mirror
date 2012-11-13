@@ -1,3 +1,34 @@
+/**
+ * @file test_interpolation_method.c
+ *
+ * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -201,6 +232,8 @@ int main (void) {
 
       free_communicator(&comm_named_p1);
       free_communicator(&comm_named_p2);
+
+      reset_interpolation_method();
    }
 
    { // linear point interpolation with one source process that has two domains and
@@ -397,6 +430,8 @@ int main (void) {
 
       free_communicator(&comm_named_src);
       free_communicator(&comm_named_tgt);
+
+      reset_interpolation_method();
    }
 
    { // fixed value point interpolation with two source processes and a single target process
@@ -669,6 +704,8 @@ int main (void) {
       free_communicator(&comm_named_p1_src);
       free_communicator(&comm_named_p2_src);
       free_communicator(&comm_named_p1_tgt);
+
+      reset_interpolation_method();
    }
 
    { // linear point interpolation with two source processes and a single target process
@@ -962,6 +999,8 @@ int main (void) {
       free_communicator(&comm_named_p1_src);
       free_communicator(&comm_named_p2_src);
       free_communicator(&comm_named_p1_tgt);
+
+      reset_interpolation_method();
    }
 
    { // linear point interpolation with two source processes and a single target process
@@ -1269,6 +1308,8 @@ int main (void) {
       free_communicator(&comm_named_p1_src);
       free_communicator(&comm_named_p2_src);
       free_communicator(&comm_named_p1_tgt);
+
+      reset_interpolation_method();
    }
 
    { // simple fixed value "interpolation" on four source processes and a
@@ -1485,6 +1526,8 @@ int main (void) {
       for (i = 0; i < 4; ++i)
          free_communicator(comm_named_src+i);
       free_communicator(&comm_named_tgt);
+
+      reset_interpolation_method();
    }
 
    return TEST_EXIT_CODE;

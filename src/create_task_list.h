@@ -1,13 +1,38 @@
+/**
+ * @file create_task_list.h
+ * @brief Generate a list of search tasks out of the XML config input
+ *
+ * The xml input is evaluated and a list of tasks is generated
+ * to trigger the search.
+ *
+ * @copyright Copyright  (C)  2013 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #ifndef CREATE_TASK_LIST_H
 #define CREATE_TASK_LIST_H
-
-/** \file create_task_list.h
- *  \brief Generate a list of search tasks out of the XML config input
- *
- *  The xml input is evaluated and a list of tasks is generated
- *  to trigger the search.
- *
- **/
 
 enum role {
    SENDER   =  0,        //!< source component in search

@@ -1,3 +1,35 @@
+/**
+ * @file field_interpolation_src.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -190,40 +222,40 @@ generate_field_interpolation_tag(struct field_interpolation_src * interp_src,
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_results);
-   interp_src->tags.results_send = get_unique_comm_tag(*search_comm, str_buf);
+   interp_src->tags.results_send = get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_point_data);
-   interp_src->tags.point_data_recv = get_unique_comm_tag(*search_comm, str_buf);
+   interp_src->tags.point_data_recv = get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_point_data_header);
-   interp_src->tags.point_data_header_recv = get_unique_comm_tag(*search_comm, str_buf);
+   interp_src->tags.point_data_header_recv = get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_halo);
-   interp_src->tags.halo_send = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_send = get_unique_comm_tag(interp_src->halo_comm, str_buf);
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_halo);
-   interp_src->tags.halo_recv = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_recv = get_unique_comm_tag(interp_src->halo_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_data);
-   interp_src->tags.halo_data_send = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_data_send = get_unique_comm_tag(interp_src->halo_comm, str_buf);
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_data);
-   interp_src->tags.halo_data_recv = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_data_recv = get_unique_comm_tag(interp_src->halo_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_exchange);
-   interp_src->tags.halo_exchange_send = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_exchange_send = get_unique_comm_tag(interp_src->halo_comm, str_buf);
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_exchange);
-   interp_src->tags.halo_exchange_recv = get_unique_comm_tag(*(interp_src->halo_comm), str_buf);
+   interp_src->tags.halo_exchange_recv = get_unique_comm_tag(interp_src->halo_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_point_put_get);
-   interp_src->tags.put = get_unique_comm_tag(*search_comm, str_buf);
+   interp_src->tags.put = get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);
 }

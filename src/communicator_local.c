@@ -1,3 +1,35 @@
+/**
+ * @file communicator_local.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -5,6 +37,7 @@
 #include "communicator.h"
 #include "communicator_local.h"
 #include "utils.h"
+#include "ensure_array_size.h"
 
 static struct communicator ** local_comms = NULL;
 static unsigned num_local_comms = 0;
@@ -30,6 +63,13 @@ struct local_comm {
    struct local_comm_message * free_messages;
 
    unsigned name_hash;
+
+   struct {
+      char * identifier_string;
+      unsigned tag;
+   } * unique_tags;
+   unsigned num_unique_tags;
+   unsigned unique_tags_array_size;
 };
 
 void remove_local_comm_message_from_list(struct local_comm_message ** list,
@@ -85,6 +125,10 @@ void init_named_local_comm(struct communicator * comm, char const * name) {
    local_comms[num_local_comms-1] = comm;
 
    local_comm_data->rank = get_comm_size_local(*comm) - 1;
+
+   local_comm_data->unique_tags = NULL;
+   local_comm_data->num_unique_tags = 0;
+   local_comm_data->unique_tags_array_size = 0;
 }
 
 void init_local_comm(struct communicator * comm) {
@@ -458,6 +502,82 @@ void comm_cancel_recv_local(struct communicator * comm, unsigned tag) {
    }
 }
 
+unsigned get_unique_comm_tag_local(struct communicator * comm, char * identifier_string) {
+
+   struct local_comm * local_comm;
+
+   local_comm = (struct local_comm*)(comm->derived_type_data);
+
+   unsigned i, j;
+
+   unsigned tag;
+
+   if (identifier_string != NULL) {
+
+      for (i = 0; i < local_comm->num_unique_tags; ++i)
+         if (local_comm->unique_tags[i].tag != -1 &&
+             local_comm->unique_tags[i].identifier_string != NULL &&
+             !strcmp(identifier_string, local_comm->unique_tags[i].identifier_string))
+            break;
+
+      if (i != local_comm->num_unique_tags)
+         return local_comm->unique_tags[i].tag;
+
+      tag = hash(identifier_string);
+
+      for (unsigned i = 0; i < local_comm->num_unique_tags; ++i)
+         if (local_comm->unique_tags[i].tag == tag)
+            break;
+
+      if (i != local_comm->num_unique_tags) {
+         abort_message("ERROR: tag is not unique\n", __FILE__, __LINE__);
+         return -1;
+      }
+
+      if (tag == -1) {
+         abort_message("ERROR: generate tag was invalid\n", __FILE__, __LINE__);
+         return -1;
+      }
+
+   } else {
+
+      for (i = 0; i < 100; ++i) {
+
+         tag = rand();
+
+         for (j = 0; j < local_comm->num_unique_tags; ++j)
+            if (local_comm->unique_tags[j].tag == tag)
+               break;
+
+         if (j > 0 && j == local_comm->num_unique_tags) break;
+      }
+
+      if (i == 100) {
+         abort_message("ERROR: could not generate a unique tag", __FILE__, __LINE__);
+         return -1;
+      }
+   }
+
+   ENSURE_ARRAY_SIZE(local_comm->unique_tags, local_comm->unique_tags_array_size,
+                     local_comm->num_unique_tags + 1);
+
+   local_comm->unique_tags[local_comm->num_unique_tags].tag = tag;
+
+   if (identifier_string != NULL) {
+      size_t string_length = strlen(identifier_string) + 1;
+      local_comm->unique_tags[local_comm->num_unique_tags].identifier_string =
+         malloc(string_length);
+      strcpy(local_comm->unique_tags[local_comm->num_unique_tags].identifier_string,
+             identifier_string);
+   } else {
+      local_comm->unique_tags[local_comm->num_unique_tags].identifier_string = NULL;
+   }
+
+   local_comm->num_unique_tags++;
+
+   return tag;
+}
+
 void comm_abort_local(struct communicator comm) {
 
    fprintf(stderr, "comm_abort_local was called by rank %d\n", get_comm_rank(comm));
@@ -467,8 +587,10 @@ void comm_abort_local(struct communicator comm) {
 void free_communicator_local(struct communicator * comm) {
 
    struct local_comm_message *curr_msg, *next_msg;
+   struct local_comm * local_comm;
 
-   curr_msg = ((struct local_comm*)(comm->derived_type_data))->free_messages;
+   local_comm = (struct local_comm*)(comm->derived_type_data);
+   curr_msg = local_comm->free_messages;
 
    while (curr_msg != NULL) {
       next_msg = curr_msg->next;
@@ -476,7 +598,7 @@ void free_communicator_local(struct communicator * comm) {
       curr_msg = next_msg;
    }
    
-   curr_msg = ((struct local_comm*)(comm->derived_type_data))->open_receives;
+   curr_msg = local_comm->open_receives;
 
    while (curr_msg != NULL) {
       next_msg = curr_msg->next;
@@ -484,7 +606,7 @@ void free_communicator_local(struct communicator * comm) {
       curr_msg = next_msg;
    }
 
-   curr_msg = ((struct local_comm*)(comm->derived_type_data))->open_sends;
+   curr_msg = local_comm->open_sends;
 
    while (curr_msg != NULL) {
       next_msg = curr_msg->next;
@@ -492,6 +614,11 @@ void free_communicator_local(struct communicator * comm) {
       free(curr_msg);
       curr_msg = next_msg;
    }
+
+   for (unsigned i = 0; i < local_comm->num_unique_tags; ++i)
+      free(local_comm->unique_tags[i].identifier_string);
+
+   free(local_comm->unique_tags);
 
    free(comm->derived_type_data);
 

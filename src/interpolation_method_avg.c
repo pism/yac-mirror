@@ -1,3 +1,35 @@
+/**
+ * @file interpolation_method_avg.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -49,6 +81,11 @@ static struct interpolation_method_vtable
                                       get_global_search,
                                       set_finish_callback};
 
+struct interpolation_method_avg_tags {
+
+   unsigned global_id_exchange;
+};
+
 struct interpolation_method_avg {
 
    struct interpolation_method_vtable * vtable;
@@ -59,7 +96,76 @@ struct interpolation_method_avg {
    unsigned points_idx;
    struct interpolation_method_data_request ** data_request;
    enum interpolation_method_avg_mask_handing mask_handling;
+   struct interpolation_method_avg_tags tags;
 };
+
+static void generate_tag_string(char * buf, size_t buffer_size,
+                                char const * tag_base_str,
+                                char const * source_domain_name,
+                                char const * target_domain_name,
+                                char const * field_name,
+                                int points_idx,
+                                int unique_interpolation_method_id,
+                                char const * tag_str) {
+
+   int ret_val;
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%s", tag_base_str,
+                      source_domain_name, target_domain_name, field_name,
+                      points_idx, unique_interpolation_method_id, tag_str);
+
+   if (ret_val < 0 || ret_val >= buffer_size)
+      abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
+}
+
+static void
+generate_interpolation_method_avg_tag(struct interpolation_method_avg * method) {
+
+   char const * str_base_str           = "interpolation method avg";
+   char const * str_global_id_exchange = "global id exchange";
+
+   struct global_search const * search;
+
+   search = get_global_search((struct interpolation_method *)method);
+
+   struct communicator * comm;
+
+   comm = get_communicator(*search);
+
+   char const * source_domain_name;
+   char const * target_domain_name;
+
+   source_domain_name = get_local_domain_name(*search);
+   target_domain_name = get_remote_domain_name(*search);
+
+   char const * field_name;
+
+   field_name = method->field->name;
+
+   unsigned max_tag_strlen;
+
+   max_tag_strlen = strlen(str_global_id_exchange);
+
+   unsigned max_str_buf_size;
+
+   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
+                      strlen(source_domain_name) +
+                      strlen(target_domain_name) +
+                      strlen(field_name) + 10 + 10 + 1; // (+ 10) for points_idx
+                                                        // (+ 10) for unique_method_id
+                                                        // (+ 1)  for '\0'
+
+   char * str_buf;
+
+   str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_global_id_exchange);
+   method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
+
+   free(str_buf);
+}
 
 struct interpolation_method *
 new_interpolation_method_avg_mask(struct global_search * search,
@@ -79,13 +185,22 @@ new_interpolation_method_avg_mask(struct global_search * search,
    method->mask_handling = mask_handling;
    method->points_idx = points_idx;
 
+   init_interpolation_method((struct interpolation_method *)method, search);
+   generate_interpolation_method_avg_tag(method);
+
    // ensure that field has the right point data
 
    if (get_num_pointsets(*field) == 0)
-      abort_message ("ERROR: field does have data points.", __FILE__, __LINE__);
+      abort_message ("ERROR(new_interpolation_method_avg_mask): field does "
+                     "have data points.", __FILE__, __LINE__);
+   if (field->points == NULL || field->points[0] == NULL ||
+      field->points[0][points_idx] == NULL)
+      abort_message ("ERROR(new_interpolation_method_avg_mask): no point set "
+                     "data available", __FILE__, __LINE__);
    if (field->points[0][points_idx]->location != CORNER)
-      abort_message ("ERROR: data points of field have wrong location type"
-                     "(needs to be CORNER).", __FILE__, __LINE__);
+      abort_message ("ERROR(new_interpolation_method_avg_mask): data points "
+                     "of field have wrong location type (needs to be CORNER).",
+                     __FILE__, __LINE__);
 
    return (struct interpolation_method *)method;
 }
@@ -148,8 +263,10 @@ void reorder_points(int * global_ids, double * x_coordinates, double * y_coordin
          double temp_x, temp_y;
          int temp_id, temp_put_to_front;
 
-         temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
-         temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
+         if (x_coordinates != NULL)
+            temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
+         if (y_coordinates != NULL)
+            temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
          temp_id = global_ids[i], global_ids[i] = global_ids[j], global_ids[j] = temp_id;
          temp_put_to_front = put_to_front[i], put_to_front[i] = put_to_front[j], put_to_front[j] = temp_put_to_front;
       }
@@ -974,7 +1091,9 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
    // (processing continues asynchronously at do_search_continue_avg
    // once the results are exchanged between the source processes)
    exchange_results_init(method[0], global_ids, *num_interpolated_points,
-                         num_points, method_avg->field->domain->comm,
+                         num_points,
+                         method_avg->tags.global_id_exchange,
+                         method_avg->field->domain->comm,
                          do_search_continue_avg, user_data);
 }
 
@@ -985,7 +1104,9 @@ enddef_interpolation_method_avg(struct interpolation_method ** method) {
 
    method_avg = (struct interpolation_method_avg*)(method[0]);
 
-   exchange_results_finish(method[0], method_avg->field->domain->comm);
+   exchange_results_finish((struct interpolation_method *)method_avg,
+                           method_avg->tags.global_id_exchange,
+                           method_avg->field->domain->comm);
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);

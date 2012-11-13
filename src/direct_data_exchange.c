@@ -1,3 +1,35 @@
+/**
+ * @file direct_data_exchange.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -105,39 +137,39 @@ void generate_direct_exchange_tags(struct data_exchange * exchange) {
       generate_tag_string(str_buf, direct_exchange->remote_domain_name, direct_exchange->local_domain->name,
                           str_direct, location, str_global_ids_exchange_init_tag);
 
-   direct_exchange->tags.global_ids_exchange_init = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.global_ids_exchange_init = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, direct_exchange->local_domain->name, direct_exchange->remote_domain_name,
                        str_direct, location, str_global_ids_exchange_ranges_tag);
-   direct_exchange->tags.global_ids_exchange_ranges_send = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.global_ids_exchange_ranges_send = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, direct_exchange->remote_domain_name, direct_exchange->local_domain->name,
                        str_direct, location, str_global_ids_exchange_ranges_tag);
-   direct_exchange->tags.global_ids_exchange_ranges_recv = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.global_ids_exchange_ranges_recv = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, direct_exchange->local_domain->name, direct_exchange->remote_domain_name,
                        str_direct, location, str_global_ids_exchange_data_header_tag);
-   direct_exchange->tags.global_ids_exchange_data_header_send = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.global_ids_exchange_data_header_send = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, direct_exchange->remote_domain_name, direct_exchange->local_domain->name,
                        str_direct, location, str_global_ids_exchange_data_header_tag);
-   direct_exchange->tags.global_ids_exchange_data_header_recv = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.global_ids_exchange_data_header_recv = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, direct_exchange->local_domain->name, direct_exchange->remote_domain_name,
                        str_direct, location, str_global_ids_exchange_data_tag);
-   direct_exchange->tags.global_ids_exchange_data_send = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.global_ids_exchange_data_send = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, direct_exchange->remote_domain_name, direct_exchange->local_domain->name,
                        str_direct, location, str_global_ids_exchange_data_tag);
-   direct_exchange->tags.global_ids_exchange_data_recv = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.global_ids_exchange_data_recv = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, direct_exchange->local_domain->name, direct_exchange->remote_domain_name,
                        str_direct, location, str_global_ids_exchange_results_tag);
-   direct_exchange->tags.global_ids_exchange_results_send = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.global_ids_exchange_results_send = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, direct_exchange->remote_domain_name, direct_exchange->local_domain->name,
                        str_direct, location, str_global_ids_exchange_results_tag);
-   direct_exchange->tags.global_ids_exchange_results_recv = get_unique_comm_tag(*(exchange->comm), str_buf);
+   direct_exchange->tags.global_ids_exchange_results_recv = get_unique_comm_tag(exchange->comm, str_buf);
 
    free(str_buf);
 }

@@ -1,3 +1,35 @@
+/**
+ * @file interpolation_method.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -5,72 +37,32 @@
 #include "communicator.h"
 #include "global_search.h"
 #include "ensure_array_size.h"
+#include "utils.h"
 
 struct interpolation_method_tags {
 
-   unsigned results_global_ids_header_send;
-   unsigned results_global_ids_header_recv;
-   unsigned results_global_ids_send;
-   unsigned results_global_ids_recv;
+   // header tags are given by the calling interpolation method
+   unsigned results_global_ids_header; // attach unique send tag to header
+   unsigned results_global_ids_send; // unique send tag
+   // unsigned results_global_ids_recv; // is received by sender
 };
 
-static void generate_tag_string(char * buf, char const * tag_base_str,
-                                char const * source_domain_name,
-                                char const * target_domain_name,
-                                char const * tag_str) {
+static struct {
 
-   strcpy(buf, tag_base_str);
-   strcat(buf, source_domain_name);
-   strcat(buf, target_domain_name);
-   strcat(buf, tag_str);
-}
+   struct global_search * search_pointer;
+   struct interpolation_method * method_pointer;
+   int id;
+} * id_lookup = NULL;
+
+static unsigned num_ids_in_lookup = 0;
 
 static void
-generate_interpolation_method_tag(struct interpolation_method * method,
+generate_interpolation_method_tag(struct communicator * comm,
+                                  unsigned tag,
                                   struct interpolation_method_tags * tags) {
 
-   char const * str_base_str          = "interpolation method";
-   char const * str_global_ids_header = "exchange global ids header";
-   char const * str_global_ids        = "exchange global ids";
-
-   struct global_search const * search;
-
-   search = method->vtable->get_global_search(method);
-
-   struct communicator * comm;
-
-   comm = get_communicator(*search);
-
-   char const * source_domain_name;
-   char const * target_domain_name;
-
-   source_domain_name = get_local_domain_name(*search);
-   target_domain_name = get_remote_domain_name(*search);
-
-   unsigned max_tag_strlen;
-
-   max_tag_strlen = strlen(str_global_ids_header);
-
-   unsigned max_str_buf_size;
-
-   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
-                      strlen(source_domain_name) +
-                      strlen(target_domain_name) + 1;
-
-   char * str_buf;
-
-   str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
-
-   generate_tag_string(str_buf, str_base_str, source_domain_name,
-                       target_domain_name, str_global_ids_header);
-   tags->results_global_ids_header_send = get_unique_comm_tag(*comm, str_buf);
-   tags->results_global_ids_header_recv = tags->results_global_ids_header_send;
-   generate_tag_string(str_buf, str_base_str, source_domain_name,
-                       target_domain_name, str_global_ids);
-   tags->results_global_ids_send = get_unique_comm_tag(*comm, str_buf);
-   tags->results_global_ids_recv = tags->results_global_ids_send;
-
-   free(str_buf);
+   tags->results_global_ids_header = tag;
+   tags->results_global_ids_send = get_unique_comm_tag(comm, NULL);
 }
 
 struct global_ids_exchange_data {
@@ -136,7 +128,8 @@ static void recv_global_ids_callback(struct communicator * comm,
 
    struct global_ids_exchange_data * data = user_data;
 
-   unsigned num_remote_points = *(unsigned *)(msg.buffer);
+   unsigned num_remote_points = ((unsigned *)(msg.buffer))[0];
+   unsigned recv_tag = ((unsigned *)(msg.buffer))[1];
 
    // receive the global ids of the points that can be interpolated by the
    // current other source process
@@ -145,7 +138,7 @@ static void recv_global_ids_callback(struct communicator * comm,
    remote_global_ids = malloc(num_remote_points * sizeof(*remote_global_ids));
 
    comm_recv(remote_global_ids, &num_remote_points, COMM_INT, msg.src_rank,
-             data->tags.results_global_ids_recv, comm);
+             recv_tag, comm);
 
    // determine which process will take care of points that can be
    // handled by the local and the remote process
@@ -224,6 +217,7 @@ void exchange_results_init(struct interpolation_method * method,
                            int * global_ids,
                            unsigned num_interpolated_values,
                            unsigned num_values,
+                           unsigned tag,
                            struct communicator * comm,
                            void (*do_search_continue)(
                               void * user_data,
@@ -245,16 +239,16 @@ void exchange_results_init(struct interpolation_method * method,
 
    struct interpolation_method_tags tags;
 
-   generate_interpolation_method_tag(method, &tags);
+   generate_interpolation_method_tag(comm, tag, &tags);
 
    // send the global ids of the values that can be interpolated locally to the
    // other source processes
    for (i = 0; i < comm_size; ++i)
       if (i != comm_rank) {
+         unsigned header[2] = {num_interpolated_values, tags.results_global_ids_send};
          comm_bsend(global_ids, num_interpolated_values, COMM_INT, i,
                     tags.results_global_ids_send, comm);
-         comm_bsend(&num_interpolated_values, 1, COMM_UINT, i,
-                    tags.results_global_ids_header_send, comm);
+         comm_bsend(header, 2, COMM_UINT, i, tags.results_global_ids_header, comm);
       }
 
    struct global_ids_exchange_data * exchange_data;
@@ -283,19 +277,23 @@ void exchange_results_init(struct interpolation_method * method,
    for (i = 0; i < comm_size; ++i)
       if (i != comm_rank)
          // the matching send can be found a few lines above in this routine
-         comm_recv_callback(1, COMM_UINT, i, tags.results_global_ids_header_recv,
+         comm_recv_callback(2, COMM_UINT, i, tags.results_global_ids_header,
                             comm, exchange_data, recv_global_ids_callback, NULL);
 }
 
 void exchange_results_finish(struct interpolation_method * method,
+                             unsigned tag,
                              struct communicator * comm) {
 
-   struct interpolation_method_tags tags;
+   comm_wait(comm, tag);
+   comm_wait(comm, tag);
+}
 
-   generate_interpolation_method_tag(method, &tags);
+void reset_interpolation_method(void) {
 
-   comm_wait(comm, tags.results_global_ids_header_recv);
-   comm_wait(comm, tags.results_global_ids_recv);
+   free(id_lookup);
+   id_lookup = NULL;
+   num_ids_in_lookup = 0;
 }
 
 void do_search_interpolation_method(struct interpolation_method ** method,
@@ -385,6 +383,48 @@ void set_finish_callback_interpolation_method(struct interpolation_method ** met
    method[0]->vtable->set_finish_callback(method[0], callback, user_data);
 }
 
+void init_interpolation_method(struct interpolation_method * method,
+                               struct global_search * search) {
+
+   int id = 0;
+   int i;
+
+   if (method == NULL || search == NULL)
+      abort_message("ERROR(init_interpolation_method): invalid input data",
+                    __FILE__, __LINE__);
+
+   for (i = 0; i < num_ids_in_lookup; ++i) {
+      if (search == id_lookup[i].search_pointer) ++id;
+      if (method == id_lookup[i].method_pointer)
+         abort_message("ERROR(init_interpolation_method): method was already initialised",
+                       __FILE__, __LINE__);
+   }
+
+   id_lookup = realloc(id_lookup, (num_ids_in_lookup+1) * sizeof(*id_lookup));
+
+   id_lookup[num_ids_in_lookup].search_pointer = search;
+   id_lookup[num_ids_in_lookup].method_pointer = method;
+   id_lookup[num_ids_in_lookup].id = id;
+   num_ids_in_lookup++;
+}
+
+int get_unique_id_interpolation_method(struct interpolation_method * method) {
+
+   int i;
+
+   if (method == NULL)
+      abort_message("ERROR(get_unique_id_interpolation_method): invalid input data",
+                    __FILE__, __LINE__);
+
+   for (i = 0; i < num_ids_in_lookup; ++i)
+      if (id_lookup[i].method_pointer == method)
+         return id_lookup[i].id;
+
+   abort_message("ERROR(get_unique_id_interpolation_method): method was not initialised",
+                 __FILE__, __LINE__);
+   return -1;
+}
+
 void
 free_interpolation_method_data_request(struct interpolation_method_data_request * request,
                                        unsigned num_pointsets) {
@@ -403,6 +443,14 @@ free_interpolation_method_data_request(struct interpolation_method_data_request 
 }
 
 void delete_interpolation_method(struct interpolation_method * method) {
+
+   if (method == NULL)
+      abort_message("ERROR(delete_interpolation_method): invalid input data",
+                    __FILE__, __LINE__);
+
+   for (int i = 0; i < num_ids_in_lookup; ++i)
+      if (id_lookup[i].method_pointer == method)
+         id_lookup[i].method_pointer = NULL;
 
    method->vtable->delete(method);
 }

@@ -1,3 +1,37 @@
+/**
+ * @file test_interpolation_method_nnn_parallel.c
+ *
+ * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *
+ */
+/*
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -373,12 +407,12 @@ void source_main(struct communicator global_comm,
                                        5.75,5.75,5.75,5.75,5.75,5.75,5.75,
                                        6.75,6.75,6.75,6.75,6.75,6.75,6.75}};
 
-   for (i = 0; i < 2; ++i) {
+   for (i = 0; i < 2; ++i)
       do_search_interpolation_method(interpolation_method_stack[i],
          interpolation_plan_element_stack[i], global_ids[i], coordiantes_x_tgt[i],
          coordiantes_y_tgt[i], CORNER, num_points, num_interpolated_points+i, 0);
+   for (i = 0; i < 2; ++i)
       enddef_interpolation_method(interpolation_method_stack[i]);
-   }
 
    //------------------------------------
    // get information on requested points

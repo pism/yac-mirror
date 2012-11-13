@@ -1,3 +1,39 @@
+/**
+ * @file test_communicator_local.c
+ *
+ * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ */
+/*
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -29,12 +65,33 @@ int main (void) {
       { // the unique id generation
          unsigned ids[3];
 
-         ids[0] = get_unique_comm_tag(comm, "corner");
-         ids[1] = get_unique_comm_tag(comm, "cell");
-         ids[2] = get_unique_comm_tag(comm, "edge");
+         ids[0] = get_unique_comm_tag(&comm, "corner");
+         ids[1] = get_unique_comm_tag(&comm, "cell");
+         ids[2] = get_unique_comm_tag(&comm, "edge");
 
          if (ids[0] == ids[1] || ids[0] == ids[2] || ids[1] == ids[2])
             PUT_ERR("error in get_unique_comm_tag\n")
+
+         unsigned tag;
+
+         tag = get_unique_comm_tag(&comm, "corner");
+
+         if (tag != ids[0])
+            PUT_ERR("error in get_unique_comm_tag\n")
+
+         unsigned ids_2[3];
+
+         ids_2[0] = get_unique_comm_tag(&comm, NULL);
+         ids_2[1] = get_unique_comm_tag(&comm, NULL);
+         ids_2[2] = get_unique_comm_tag(&comm, NULL);
+
+         if (ids_2[0] == ids_2[1] || ids_2[0] == ids_2[2] || ids_2[1] == ids_2[2])
+            PUT_ERR("error in get_unique_comm_tag\n")
+
+         for (int i = 0; i < 3; ++i)
+            for (int j = 0; j < 3; ++j)
+               if (ids[i] == ids_2[j])
+                  PUT_ERR("error in get_unique_comm_tag\n")
       }
 
       { // tests sending of data (first send then recv)

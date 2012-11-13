@@ -1,24 +1,6 @@
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <assert.h>
-
-#include "interpolation_method.h"
-#include "interpolation_method_nnn.h"
-#include "interpolation_plan.h"
-#include "search.h"
-#include "global_search.h"
-#include "ensure_array_size.h"
-#include "utils.h"
-#include "geometry.h"
-#include "grid.h"
-#include "fields.h"
-
-#define MIN(a,b) ((a) < (b) ? (a) : (b))
-
 /**
- * \file
- * \brief implementation of the n-Nearest Neighbour interpolation method
+ * @file interpolation_method_nnn.c
+ * @brief implementation of the n-Nearest Neighbour interpolation method
  *
  * The Algorithm starts by matching the given target points with the
  * local source cells. The locally found target points are matched with the
@@ -54,7 +36,53 @@
  * In order to avoid race conditions the handling of forwarded search requests and
  * the receiving and evaluation of search request results cannot be done in
  * parallel. However, they can occur in an arbitrary order.
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
  */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <assert.h>
+
+#include "interpolation_method.h"
+#include "interpolation_method_nnn.h"
+#include "interpolation_plan.h"
+#include "search.h"
+#include "global_search.h"
+#include "ensure_array_size.h"
+#include "utils.h"
+#include "geometry.h"
+#include "grid.h"
+#include "fields.h"
+
+#define MIN(a,b) ((a) < (b) ? (a) : (b))
 
 static double const rad = 3.14159265358979323846 / 180.0;
 
@@ -96,6 +124,8 @@ struct interpolation_method_nnn_tags {
    unsigned search_request;        //!< tag for messages that contain the data for a search request
    unsigned results;               //!< tag for messages that contain the results of a search request
    unsigned finished;              //!< tag for messages that is send to inform other processes that a process has finished all its local work
+   unsigned global_id_exchange_1;  //!< tag for the first global id exchange in \ref do_search_interpolation_method_nnn
+   unsigned global_id_exchange_2;  //!< tag for the second global id exchange in \ref do_search_continue_nnn
 };
 
 struct interpolation_method_nnn {
@@ -214,15 +244,25 @@ struct intermediate_method_data {
                                       //!< missing finish messages
 };
 
-static void generate_tag_string(char * buf, char const * tag_base_str,
+static void generate_tag_string(char * buf,  size_t buffer_size,
+                                char const * tag_base_str,
                                 char const * source_domain_name,
                                 char const * target_domain_name,
+                                char const * field_name,
+                                unsigned points_idx,
+                                unsigned n,
+                                unsigned mask_handling,
+                                int unique_interpolation_method_id,
                                 char const * tag_str) {
 
-   strcpy(buf, tag_base_str);
-   strcat(buf, source_domain_name);
-   strcat(buf, target_domain_name);
-   strcat(buf, tag_str);
+   int ret_val;
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%d%d%s", tag_base_str,
+                      source_domain_name, target_domain_name, field_name,
+                      points_idx, n, mask_handling,
+                      unique_interpolation_method_id, tag_str);
+
+   if (ret_val < 0 || ret_val >= buffer_size)
+      abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
 }
 
 static void
@@ -232,6 +272,8 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method) 
    char const * str_results_or_search_request_header = "results or search request header";
    char const * str_search_request                   = "search request";
    char const * str_results                          = "results";
+   char const * str_global_id_exchange_1             = "global id exchange 1";
+   char const * str_global_id_exchange_2             = "global id exchange 2";
    char const * str_finished                         = "finished";
 
    struct global_search const * search;
@@ -248,6 +290,10 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method) 
    source_domain_name = get_local_domain_name(*search);
    target_domain_name = get_remote_domain_name(*search);
 
+   char const * field_name;
+
+   field_name = method->field->name;
+
    unsigned max_tag_strlen;
 
    max_tag_strlen = strlen(str_results_or_search_request_header);
@@ -256,27 +302,58 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method) 
 
    max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
                       strlen(source_domain_name) +
-                      strlen(target_domain_name) + 1;
+                      strlen(target_domain_name) +
+                      strlen(field_name) + 10 + 10 + 2 + 10 + 1; // (+ 10) for points_idx
+                                                                 // (+ 10) for n
+                                                                 // (+ 2)  for mask handling
+                                                                 // (+ 10) for unique_method_id
+                                                                 // (+ 1)  for '\0'
 
    char * str_buf;
 
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
-   generate_tag_string(str_buf, str_base_str, source_domain_name,
-                       target_domain_name, str_results_or_search_request_header);
-   method->tags.results_or_search_request_header = get_unique_comm_tag(*comm, str_buf);
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx, method->n,
+                       method->mask_handling,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_results_or_search_request_header);
+   method->tags.results_or_search_request_header = get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, str_base_str, source_domain_name,
-                       target_domain_name, str_search_request);
-   method->tags.search_request = get_unique_comm_tag(*comm, str_buf);
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx, method->n,
+                       method->mask_handling,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_search_request);
+   method->tags.search_request = get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, str_base_str, source_domain_name,
-                       target_domain_name, str_results);
-   method->tags.results = get_unique_comm_tag(*comm, str_buf);
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx, method->n,
+                       method->mask_handling,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_results);
+   method->tags.results = get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, str_base_str, source_domain_name,
-                       target_domain_name, str_finished);
-   method->tags.finished = get_unique_comm_tag(*comm, str_buf);
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx, method->n,
+                       method->mask_handling,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_global_id_exchange_1);
+   method->tags.global_id_exchange_1 = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx, method->n,
+                       method->mask_handling,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_global_id_exchange_2);
+   method->tags.global_id_exchange_2 = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx, method->n,
+                       method->mask_handling,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_finished);
+   method->tags.finished = get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }
@@ -1045,8 +1122,10 @@ void reorder_points(int * global_ids, double * x_coordinates, double * y_coordin
          int temp_id, temp_put_to_front;
          struct tgt_point_search_data temp_search_data;
 
-         temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
-         temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
+         if (x_coordinates != NULL)
+            temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
+         if (y_coordinates != NULL)
+            temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
          temp_search_data = search_data[i], search_data[i] = search_data[j], search_data[j] = temp_search_data;
          temp_id = global_ids[i], global_ids[i] = global_ids[j], global_ids[j] = temp_id;
          temp_put_to_front = put_to_front[i], put_to_front[i] = put_to_front[j], put_to_front[j] = temp_put_to_front;
@@ -1843,6 +1922,8 @@ new_interpolation_method_nnn_mask(struct global_search * search,
    method->points_idx = points_idx;
    method->mask_handling = mask_handling;
 
+   init_interpolation_method((struct interpolation_method *)method, search);
+
    generate_interpolation_method_nnn_tag(method);
 
    // ensure that field has the right point data
@@ -2106,6 +2187,7 @@ static void do_search_continue_nnn(void * user_data,
                          data->global_ids+old_num_interpolated_points,
                          data->num_interpolated_points[0] - old_num_interpolated_points,
                          data->num_interpolated_points[0] - old_num_interpolated_points,
+                         method_nnn->tags.global_id_exchange_2,
                          method_nnn->field->domain->comm,
                          do_search_continue_nnn_2, data);
 }
@@ -2235,6 +2317,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    // do_search_continue_nnn
    exchange_results_init((struct interpolation_method*)method_nnn, global_ids,
                          num_matching_tgt_points, num_points,
+                         method_nnn->tags.global_id_exchange_2,
                          method_nnn->field->domain->comm, do_search_continue_nnn,
                          data);
 }
@@ -2250,7 +2333,10 @@ enddef_interpolation_method_nnn(struct interpolation_method ** method) {
 
    method_nnn = (struct interpolation_method_nnn*)(method[0]);
 
-   exchange_results_finish(method[0], method_nnn->field->domain->comm);
+   exchange_results_finish(method[0], method_nnn->tags.global_id_exchange_1,
+                           method_nnn->field->domain->comm);
+   exchange_results_finish(method[0], method_nnn->tags.global_id_exchange_2,
+                           method_nnn->field->domain->comm);
    comm_wait(method_nnn->field->domain->comm, method_nnn->tags.finished);
 
    comm_cancel_recv(method_nnn->field->domain->comm,

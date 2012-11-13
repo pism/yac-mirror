@@ -1,3 +1,37 @@
+/**
+ * @file test_interpolation_method_nnn.c
+ *
+ * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *
+ */
+/*
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -169,12 +203,12 @@ int main (void) {
                                         {-0.75,  0.75, -0.75, 0.75},
                                         {-0.75,  0.75, -0.75, 0.75}};
 
-      for (i = 0; i < 3; ++i) {
+      for (i = 0; i < 3; ++i)
          do_search_interpolation_method(interpolation_method_stack[i],
             interpolation_plan_element_stack[i], global_ids[i], coordiantes_x_tgt[i],
             coordiantes_y_tgt[i], CELL, num_points, num_interpolated_points+i, 0);
+      for (i = 0; i < 3; ++i)
          enddef_interpolation_method(interpolation_method_stack[i]);
-      }
 
       //---------------------
       // do the interpolation
@@ -246,6 +280,8 @@ int main (void) {
 
       free_communicator(&comm_named_p1);
       free_communicator(&comm_named_p2);
+      
+      reset_interpolation_method();
    }
 
    { // interpolation on a two processes (2 src and 1 tgt), each source processes
@@ -480,15 +516,15 @@ int main (void) {
                                               2.25, 2.25, 2.25, 2.25}}};
 
       
-      for (j = 0; j < 3; ++j) {
+      for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
                coordiantes_x_tgt[i][j], coordiantes_y_tgt[i][j], CELL, num_points,
                num_interpolated_points[i]+j, 0);
+      for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             enddef_interpolation_method(interpolation_method_stack[i][j]);
-      }
 
       //------------------------------------
       // get information on requested points
@@ -623,6 +659,8 @@ int main (void) {
       free_communicator(comm_named_src+0);
       free_communicator(comm_named_src+1);
       free_communicator(&comm_named_tgt);
+
+      reset_interpolation_method();
    }
 
    { // interpolation on a two processes (2 src and 1 tgt), each source processes
@@ -915,6 +953,8 @@ int main (void) {
       free_communicator(comm_named_src+0);
       free_communicator(comm_named_src+1);
       free_communicator(&comm_named_tgt);
+
+      reset_interpolation_method();
    }
 
    { // interpolation on a two processes (2 src and 1 tgt), one source process has
@@ -1203,15 +1243,15 @@ int main (void) {
                                               2.25, 2.25, 2.25, 2.25}}};
 
       
-      for (j = 0; j < 3; ++j) {
+      for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
                coordiantes_x_tgt[i][j], coordiantes_y_tgt[i][j], CELL, num_points,
                num_interpolated_points[i]+j, 0);
+      for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             enddef_interpolation_method(interpolation_method_stack[i][j]);
-      }
 
       //------------------------------------
       // get information on requested points
@@ -1354,6 +1394,8 @@ int main (void) {
       free_communicator(comm_named_src+0);
       free_communicator(comm_named_src+1);
       free_communicator(&comm_named_tgt);
+
+      reset_interpolation_method();
    }
 
    { // interpolation on a two processes (2 src and 1 tgt), one source process has
@@ -1606,15 +1648,15 @@ int main (void) {
                                               1.75, 2.25, 3.25, 3.25, 3.25}}};
 
       
-      for (j = 0; j < 3; ++j) {
+      for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
                coordiantes_x_tgt[i][j], coordiantes_y_tgt[i][j], CELL, num_points,
                num_interpolated_points[i]+j, 0);
+      for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             enddef_interpolation_method(interpolation_method_stack[i][j]);
-      }
 
       //------------------------------------
       // get information on requested points
@@ -1760,6 +1802,8 @@ int main (void) {
       free_communicator(comm_named_src+0);
       free_communicator(comm_named_src+1);
       free_communicator(&comm_named_tgt);
+
+      reset_interpolation_method();
    }
 
    return TEST_EXIT_CODE;

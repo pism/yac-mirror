@@ -1,9 +1,42 @@
+/**
+ * @file interpolation_method.h
+ * @brief methods for using interpolation methods
+ *
+ * @remarks if interpolation methods are to be used across multiple processes,
+ *          the respective methods have to be built in the same order on all
+ *          processes.
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 #ifndef INTERPOLATION_METHOD_H
 #define INTERPOLATION_METHOD_H
-
-/** \file interpolation_method.h
-  * \brief methods to generate an interpolation plan \ref interpolation_plan_element
- **/
 
 /** \example test_interpolation_method.c
  * This shows how to use the interpolation method routines
@@ -164,6 +197,28 @@ void set_finish_callback_interpolation_method(struct interpolation_method ** met
 void delete_interpolation_method(struct interpolation_method * method);
 
 /**
+ * Every interpolation method constructor needs to call this routine. This
+ * ensures that calls to \ref exchange_results_init from different
+ * interpolation methods do not interfere with each other.
+ *
+ * @param[in] method interpolation method
+ * @param[in] search global search object used in the interpolation method
+ */
+void init_interpolation_method(struct interpolation_method * method,
+                               struct global_search * search);
+
+/**
+ * Returns a id that is unique for the global search that is used in the
+ * interpolation method and identical among all processes of the global search.
+ *
+ * @param[in] method interpolation method
+ *
+ * @remarks the method must have called \ref init_interpolation_method in order
+ *          for this routine not to generate an error
+ */
+ int get_unique_id_interpolation_method(struct interpolation_method * method);
+ 
+/**
  * Exchanges search results of an interpolation method between the source
  * processes and matches the search results of the local process with the
  * remote once. It then calls a callback routine, which allows the
@@ -175,6 +230,8 @@ void delete_interpolation_method(struct interpolation_method * method);
  *                                        the target points
  * @param[in,out] num_interpolated_points number of interpolated points
  * @param[in,out] num_points              total number of target points
+ * @param[in]     tag                     tag that unique for this operation but
+ *                                        identical on all participating processes
  * @param[in]     comm                    communicator that contains all source processes
  * @param[in]     do_search_continue      callback routine that is called once
  *                                        the exchange of results is finished,
@@ -190,6 +247,7 @@ void exchange_results_init(struct interpolation_method * method,
                            int * global_ids,
                            unsigned num_interpolated_points,
                            unsigned num_points,
+                           unsigned tag,
                            struct communicator * comm,
                            void (*do_search_continue)(
                               void * user_data,
@@ -201,8 +259,16 @@ void exchange_results_init(struct interpolation_method * method,
  * Ensures that the exchange initiated by \ref exchange_results_init is
  * complete and that the callback routine do_search_continue was called.
  * @param[in] method interpolation method
+ * @param[in] tag    tag that was provided to \ref exchange_results_init
  * @param[in] comm   communicator that contains all source processes
  */
 void exchange_results_finish(struct interpolation_method * method,
-                             struct communicator * comm);
+                             unsigned tag, struct communicator * comm);
+
+/**
+ * This routine is only needed by by some tests that need to reset the internal
+ * state of interpolation method at the end of each test.
+ */
+void reset_interpolation_method(void);
+
 #endif //INTERPOLATION_METHOD_H

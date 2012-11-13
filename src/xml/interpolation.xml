@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<interpolations>
+	<interpolation method="bilinear"/>
+	<interpolation method="bicubic"/>
+	<interpolation method="average">
+		<parameter name="mask_handling" type="string/enum">
+			<option>none</option>
+			<option>partial_average</option>
+		</parameter>
+	</interpolation>
+	<interpolation method="n-nearest_neighbor">
+		<parameter name="n" type="positiveInteger"/>
+	</interpolation>
+	<interpolation method="conservative">
+		<parameter name="enforced_conservation" type="boolean"/>
+		<parameter name="partial_coverage" type="string/enum">
+			<!-- dummy: fill in real values -->
+			<option>a</option>
+			<option>b</option>
+			<option>c</option>
+		</parameter>
+	</interpolation>
+	<interpolation method="index_based"/>
+	<interpolation method="patch_recovery">
+		<parameter name="polynomial_degree" type="positiveInteger"/>
+		<parameter name="polynomial_order" type="positiveInteger"/>
+		<parameter name="gauss_points" type="boolean"/>
+		<parameter name="node_points" type="boolean"/>
+	</interpolation>
+	<interpolation method="fixed_value">
+		<parameter name="fallback" type="double"/>
+	</interpolation>
+	<interpolation method="user_defined"/>
+	<interpolation method="check"/>
+</interpolations>
