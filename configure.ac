@@ -102,6 +102,17 @@ AS_IF([test x"$enable_hdf5" != xno],
   ])
 dnl
 dnl ----------------------------------------------------------------------
+dnl   test for curl library, possibly needed by netCDF DAP
+dnl
+ACX_C_PACKAGE([curl],[curl/curl.h],,,
+  [AC_MSG_NOTICE([curl library header not found, netCDF remote protocols might be unsupported])],
+  [curl_easy_init],[curl],,,
+  [AC_MSG_NOTICE([cannot link curl library, netCDF remote protocols might be unsupported])])
+AS_IF([test $have_curl_c_bindings = no],
+  [ASX_VAR_UNSET([CURL_C_INCLUDE])
+   ASX_VAR_UNSET([CURL_C_LIB])])
+dnl
+dnl ----------------------------------------------------------------------
 dnl   test for netCDF file format library
 dnl
 AC_ARG_ENABLE([netcdf],
@@ -111,7 +122,7 @@ AC_ARG_ENABLE([netcdf],
 AS_IF([test x"$enable_netcdf" != xno],
   [ACX_C_PACKAGE([NetCDF],[netcdf.h],,,
     [AC_MSG_NOTICE([Include netcdf.h not found or not compilable.])],
-    [nc_open],[netcdf],ACX_M4_GENERATE_SUBSETS([[-lnetcdf],[-lhdf5_hl],[$HDF5_C_LIB]],[ ]),,dnl
+    [nc_open],[netcdf],ACX_M4_GENERATE_SUBSETS([[$CURL_C_LIB],[-lhdf5_hl],[$HDF5_C_LIB]],[ ]),,dnl
     [AC_MSG_NOTICE([Cannot link with NetCDF library.])],[])
    AS_IF([test x$have_NetCDF_c_bindings = xyes],
      [AC_DEFINE([HAVE_C_NETCDF],[1],[netCDF C bindings present if defined to 1])],dnl
