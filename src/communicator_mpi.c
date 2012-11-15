@@ -878,9 +878,4 @@ void comm_unpack_mpi(void * in_buffer, int in_count, int * position,
 void comm_finalize_mpi() {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
-
-unsigned get_unique_comm_tag_mpi(struct communicator * comm, char * identifier_string) {
-   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
-}
-
 #endif
