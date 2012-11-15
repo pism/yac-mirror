@@ -30,6 +30,7 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -140,7 +141,7 @@ void comm_split_local(struct communicator comm, int color, int key,
                       struct communicator * new_comm) {
 
    if ( color > -1 )
-     new_comm->derived_type_data = color;
+     new_comm->derived_type_data = (void *)(intptr_t)color;
 
    init_local_comm (new_comm);
 }
