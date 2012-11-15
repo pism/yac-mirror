@@ -77,9 +77,7 @@ program test_def_points
   integer  :: i, j
   logical  :: result
 
-#ifdef USE_MPI
   call yac_finit ( )
-#endif
 
   comp_name = "ICON-ocean"
   ! set up dummy component
@@ -142,8 +140,6 @@ program test_def_points
 
   call exit_tests
 
-#ifdef USE_MPI
   call yac_ffinalize ( )
-#endif
 
 end program test_def_points

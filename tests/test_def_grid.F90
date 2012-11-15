@@ -58,9 +58,8 @@ program test_def_subdomain
 
   comp_name = 'ICON-ocean'
 
-#ifdef USE_MPI
   call yac_finit ( )
-#endif
+
   call yac_fdef_comp ( comp_name, comp_id )
 
 #ifdef VERBOSE
@@ -93,10 +92,7 @@ program test_def_subdomain
   print *, ' def_subdomain returned subdomain_id ', subdomain_id(2)
 #endif
 
-
-#ifdef USE_MPI
-  call yac_ffinalize ( )
-#endif
+  call yac_ffinalize ( );
 
   call stop_test
 
