@@ -150,11 +150,12 @@ test_interpolation_method_nnn_parallel_x_SOURCES = test_interpolation_method_nnn
 
 test_geometry_x_SOURCES = test_geometry.c
 
-AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) -I$(srcdir)/../contrib
+AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
+	-I$(srcdir)/../contrib $(MPI_C_INCLUDE)
 
-LDADD = ../src/libyac.a $(XML2_C_LIB) -lm -llapack
+LDADD = ../src/libyac.a $(MPI_C_LIB) $(XML2_C_LIB) -lm -llapack
 
-AM_FCFLAGS = -I../src
+AM_FCFLAGS = -I../src $(MPI_FC_INCLUDE)
 
 if ! use_iso_c_fortran
 AM_FCFLAGS += $(FPP_DEFOPT)__WITHOUT_ISO_C_BINDING
@@ -166,17 +167,19 @@ endif
 
 TESTS = $(test_PROGRAMS_) $(test_SCRIPTS_)
 
+FCLDADD = ../src/libyac.a $(MPI_FC_LIB) $(XML2_C_LIB) -llapack
+
 test_def_elements.$(OBJEXT): utest.$(OBJEXT)
-test_def_elements_x_LDADD = utest.$(OBJEXT) $(LDADD)
+test_def_elements_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
 
 test_def_grid.$(OBJEXT): utest.$(OBJEXT)
-test_def_grid_x_LDADD = utest.$(OBJEXT) $(LDADD)
+test_def_grid_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
 
 test_def_points.$(OBJEXT): utest.$(OBJEXT)
-test_def_points_x_LDADD = utest.$(OBJEXT) $(LDADD)
+test_def_points_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
 
 test_init_final.$(OBJEXT): utest.$(OBJEXT)
-test_init_final_x_LDADD = utest.$(OBJEXT) $(LDADD)
+test_init_final_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
 
 test_patch_recovery_x_LDADD = $(LDADD)
 
