@@ -41,6 +41,8 @@
  */
 
 void init_local_comm(struct communicator * comm);
+void comm_split_local(struct communicator comm, int color, int key,
+                      struct communicator * new_comm);
 void init_named_local_comm(struct communicator * comm, char const * name);
    // name local comm is a special communicator, which is necessary because comm splitting
    // is problematic for local comms

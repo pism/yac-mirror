@@ -136,6 +136,15 @@ void init_local_comm(struct communicator * comm) {
    init_named_local_comm(comm, "comm world");
 }
 
+void comm_split_local(struct communicator comm, int color, int key,
+                      struct communicator * new_comm) {
+
+   if ( color > -1 )
+     new_comm->derived_type_data = color;
+
+   init_local_comm (new_comm);
+}
+
 unsigned get_comm_size_local(struct communicator const comm) {
 
    unsigned i;
