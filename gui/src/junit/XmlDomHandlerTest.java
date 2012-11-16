@@ -39,6 +39,10 @@ import xml.Interpolation;
 import xml.TransientCouple;
 import xml.XmlDomHandler;
 
+/**
+ * JUnit tests for {@link XmlDomHandler}.
+ *
+ */
 public class XmlDomHandlerTest {
 
 	private final static String EXAMPLE_COMPONENT_XML_FILEPATH = "res/xml/component1.xml";
