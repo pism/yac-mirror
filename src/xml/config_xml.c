@@ -1225,7 +1225,7 @@ int interpolation_has_parameter(const int couple_index,
    return 0;   // does not have parameter
 }
 
-const char * get_interpolation_parameter_value(const int couple_index,
+const char * get_interpolation_parameter_value_string(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
@@ -1240,6 +1240,24 @@ const char * get_interpolation_parameter_value(const int couple_index,
    }
 
    return (const char *) attr;
+}
+
+const int get_interpolation_parameter_value_int(const int couple_index,
+      const int transient_couple_index, const int interpolation_index,
+      const char * parameter) {
+   const char * value = get_interpolation_parameter_value_string(couple_index,
+         transient_couple_index, interpolation_index, parameter);
+   check_numeric_value(value, __LINE__);
+   return atoi(value);
+}
+
+const double get_interpolation_parameter_value_double(const int couple_index,
+      const int transient_couple_index, const int interpolation_index,
+      const char * parameter) {
+   const char * value = get_interpolation_parameter_value_string(couple_index,
+            transient_couple_index, interpolation_index, parameter);
+   check_numeric_value(value, __LINE__);
+   return atof(value);
 }
 
 int has_mask_value(const int couple_index, const int transient_couple_index) {

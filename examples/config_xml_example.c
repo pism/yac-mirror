@@ -36,14 +36,12 @@
 #include <ctype.h>
 #include "config_xml.h"
 
-
 /**
  * Executes all given interface functions.
  *
  * Examples that are commented out are there to show that the correct error is
  * thrown. To test an error, uncomment such a line.
  */
-
 
 // macros for indices
 #define FIRST          0
@@ -66,14 +64,9 @@ static const char FIRST_NAME[] = "ICON-ocean";
 static const char NON_EXISTENT[] = "Non-existent";
 static const char TRANSIENT_STANDARD_NAME_EXAMPLE[] = "sea_surface_temperature";
 
-
-
 int main(void) {
 
-
-
    //* initialization *********************************************************/
-
 
    char * xml_filename = "coupling.xml"; // file ok
 // char * xml_filename = "../src/xml/couplin.xml";  // file corrupt
@@ -81,10 +74,7 @@ int main(void) {
    char * schema_filename = "coupling.xsd";
    init_config_xml(xml_filename, schema_filename);
 
-
-
    //* components *************************************************************/
-
 
    printf("\nTesting components:\n\n");
 
@@ -662,22 +652,70 @@ int main(void) {
    //   int error_has_parameter = interpolation_has_parameter(FIRST, FIRST, FOURTH,
    //         parameter);
 
-   const char * parameter_value = get_interpolation_parameter_value(FIRST,
-         SECOND, SECOND, parameter);
+   const char * parameter_value = get_interpolation_parameter_value_string(
+         FIRST, SECOND, SECOND, parameter);
    printf(
          "Parameter value of attribute '%s' (couple %d, transient couple %d, interpolation %d): '%s' \n",
          parameter, FIRST, SECOND, SECOND, parameter_value);
    free_xml_string(parameter_value);
 
    // expected error: index out of bounds
-   //   char * error_parameter_value = get_interpolation_parameter_value(FOURTH,
-   //         SECOND, SECOND, parameter);
-   //   char * error_parameter_value = get_interpolation_parameter_value(FIRST,
-   //         FOURTH, SECOND, parameter);
-   //   char * error_parameter_value = get_interpolation_parameter_value(FIRST,
-   //         SECOND, FOURTH, parameter);
-   //   char * error_parameter_value = get_interpolation_parameter_value(FIRST,
-   //         SECOND, SECOND, NON_EXISTENT);
+   //   const char * error_parameter_value =
+   //         get_interpolation_parameter_value_string(FOURTH, SECOND, SECOND,
+   //               parameter);
+   //   const char * error_parameter_value =
+   //         get_interpolation_parameter_value_string(FIRST, FOURTH, SECOND,
+   //               parameter);
+   //   const char * error_parameter_value =
+   //         get_interpolation_parameter_value_string(FIRST, SECOND, FOURTH,
+   //               parameter);
+   //   const char * error_parameter_value =
+   //         get_interpolation_parameter_value_string(FIRST, SECOND, SECOND,
+   //               NON_EXISTENT);
+
+   const int parameter_value_int = get_interpolation_parameter_value_int(FIRST,
+         SECOND, SECOND, parameter);
+   printf(
+         "Parameter value (int) of attribute '%s' (couple %d, transient couple %d, interpolation %d): %d \n",
+         parameter, FIRST, SECOND, SECOND, parameter_value_int);
+
+   // expected error: index out of bounds
+   //   const int error_parameter_value_int = get_interpolation_parameter_value_int(
+   //         FOURTH, SECOND, SECOND, parameter);
+   //   const int error_parameter_value_int = get_interpolation_parameter_value_int(
+   //         FIRST, FOURTH, SECOND, parameter);
+   //   const int error_parameter_value_int = get_interpolation_parameter_value_int(
+   //         FIRST, SECOND, FOURTH, parameter);
+   //   const int error_parameter_value_int = get_interpolation_parameter_value_int(
+   //         FIRST, SECOND, SECOND, NON_EXISTENT);
+   // expected error: no numeric value
+   //   const int error_parameter_value_int = get_interpolation_parameter_value_int(
+   //         FIRST, SECOND, FIRST, "mask_handling");
+
+   const double parameter_value_double =
+         get_interpolation_parameter_value_double(FIRST, SECOND, SECOND,
+               parameter);
+   printf(
+         "Parameter value (double) of attribute '%s' (couple %d, transient couple %d, interpolation %d): %f \n",
+         parameter, FIRST, SECOND, SECOND, parameter_value_double);
+
+   // expected error: index out of bounds
+   //   const double error_parameter_value_double =
+   //         get_interpolation_parameter_value_double(FOURTH, SECOND, SECOND,
+   //               parameter);
+   //   const double error_parameter_value_double =
+   //         get_interpolation_parameter_value_double(FIRST, FOURTH, SECOND,
+   //               parameter);
+   //   const double error_parameter_value_double =
+   //         get_interpolation_parameter_value_double(FIRST, SECOND, FOURTH,
+   //               parameter);
+   //   const double error_parameter_value_double =
+   //         get_interpolation_parameter_value_double(FIRST, SECOND, SECOND,
+   //               NON_EXISTENT);
+   // expected error: no numeric value
+   //   const double error_parameter_value_double =
+   //         get_interpolation_parameter_value_double(FIRST, SECOND, FIRST,
+   //               "mask_handling");
 
    // expected: exists == 1
    exists = has_mask_value(FIRST, FIRST);
