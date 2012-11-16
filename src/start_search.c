@@ -384,7 +384,7 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
         if ( interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "n" ) == 0 )
           abort_message ( "ERROR: start_search:  N_NEAREST_NEIGHBOR requires n!", __FILE__, __LINE__ );
 
-        int nn = atoi(get_interpolation_parameter_value_string ( couple_idx, transient_idx, interpolation_idx, "n" ));
+        int nn = get_interpolation_parameter_value_int ( couple_idx, transient_idx, interpolation_idx, "n" );
 	printf ("n nearest neighbours: %i\n", nn);
 
         interpolation_method_stack[j] = new_interpolation_method_nnn ( search, field, nn, 0 );
