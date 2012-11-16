@@ -45,8 +45,9 @@ import javax.swing.SwingUtilities;
 import util.CouplingXMLBuilder;
 
 /**
- * Main class of CouplingGUI.
+ * Main class of CouplingGUI.<br>
  *
+ * Frame that holds ComponentPanels.
  */
 public class CouplingGui extends JFrame {
 
@@ -280,6 +281,9 @@ public class CouplingGui extends JFrame {
 		setJMenuBar(menuBar);
 	}
 
+	/**
+	 * Save current coupling to xml file.
+	 */
 	private void saveCurrentCoupling() {
 		CouplingXMLBuilder.saveCurrentCoupling(componentLeft, componentRight,
 				savedContent);		

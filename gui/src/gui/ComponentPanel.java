@@ -52,6 +52,15 @@ import util.OpenFileChooser;
 import xml.Component;
 import xml.XmlDomHandler;
 
+/**
+ * javax.swing.JPanel for Component, holding transients with coupling 
+ * information.<br>
+ * 
+ * Visualizes Component on GUI.<br>
+ * 
+ * Member Component componentModel holds information about represented 
+ * component.
+ */
 public class ComponentPanel extends JPanel {
 
 	private static final long serialVersionUID = 6236075465182952575L;
@@ -70,9 +79,16 @@ public class ComponentPanel extends JPanel {
 	private final Align align;
 	
 	
+	/**
+	 * In a 2-component coupling, a component can be positioned on the left or 
+	 * right side.
+	 */
 	public enum Align {
 		LEFT, RIGHT;
 		
+		/**
+		 * @return align of the other component
+		 */
 		public Align getOther() {
 			switch (this) {
 			case LEFT:
@@ -85,10 +101,19 @@ public class ComponentPanel extends JPanel {
 		}
 	}
 	
+	/**
+	 * Coupling direction: for a coupling, the transient can be either source or 
+	 * target.
+	 */
 	public enum Direction {
 		SOURCE, TARGET
 	}
 	
+	/**
+	 * javax.swing.JPanel for Transient.<br>
+	 * 
+	 * Visualizes transient of component with coupling information.
+	 */
 	public class TransientPanel extends JPanel implements ActionListener {
 		
 		private static final long serialVersionUID = 839446233619483048L;
@@ -99,6 +124,10 @@ public class ComponentPanel extends JPanel {
 		private Direction direction;
 		private TransientPanel connection;
 		
+		/**
+		 * @param transientStandardName Transient Standard Name of transient
+		 * @param index	position where to appear on the panel
+		 */
 		public TransientPanel(String transientStandardName, int index) {
 			this.transientStandardName = transientStandardName;
 			this.index = index;
@@ -132,29 +161,53 @@ public class ComponentPanel extends JPanel {
 			checkBox.addActionListener(this);
 		}
 		
+		/**
+		 * @return position of CheckBox relative to GlassPane
+		 */
 		public Point getCheckBoxPosition() {
 			return checkBoxPosition;
 		}
 		
+		/**
+		 * Uncheck the CheckBox.
+		 */
 		public void uncheck() {
 			if (checkBox.isSelected()) {
 				checkBox.setSelected(false);
 			}
 		}
 		
+		/**
+		 * @return true if transient is connected to another on the other 
+		 * component
+		 */
 		public boolean isConnected() {
 			return (connection != null);
 		}
 		
+		/**
+		 * Connects transient to given transient on other component.
+		 * 
+		 * @param other reference to TransientPanel on other component
+		 */
 		public void setConnected(TransientPanel other) {
 			connection = other;
 		}
 		
+		/**
+		 * Disconnect transient from coupled transient on other component.
+		 */
 		public void setDisconnected() {
 			connection = null;
 			checkBox.setSelected(false);
 		}
 		
+		/**
+		 * Specifies behavior of checking/unchecking CheckBox.
+		 */
+		/* (non-Javadoc)
+		 * @see java.awt.event.ActionListener#actionPerformed(java.awt.event.ActionEvent)
+		 */
 		@Override
 		public void actionPerformed(ActionEvent arg0) {
 			
@@ -190,6 +243,10 @@ public class ComponentPanel extends JPanel {
 			}			
 		}
 		
+		/**
+		 * Calculates the position of CheckBox relative to GlassPane and saves 
+		 * it in member checkBoxPosition.
+		 */
 		private void setCheckBoxPosition() {
 			int x = checkBox.getX();
 			int y = checkBox.getY();
@@ -201,6 +258,11 @@ public class ComponentPanel extends JPanel {
 					parent.getGlassPane());
 		}
 		
+		/**
+		 * Calculates position of CheckBox on GlassPane.
+		 * 
+		 * @return position of CheckBox on GlassPane
+		 */
 		private Point getPointOnGlassPane() {
 			int x = checkBox.getX();
 			int y = checkBox.getY();
@@ -208,6 +270,10 @@ public class ComponentPanel extends JPanel {
 					parent.getGlassPane());
 		}
 		
+		/**
+		 * Uncheck CheckBoxes of all other transients if it is not connected to 
+		 * a transient on the other component.
+		 */
 		private void uncheckOthers() {
 			for (String name : transientStandardNames) {
 				if (name.equals(transientStandardName)) continue;
@@ -218,11 +284,18 @@ public class ComponentPanel extends JPanel {
 			}
 		}
 		
+		/**
+		 * Connect this transient to the last selected transient of the other 
+		 * component.
+		 */
 		private void connect() {
 			connection = parent.getLastSelectedConnection(align.getOther());
 			connection.setConnected(this);
 		}
 		
+		/**
+		 * Disconnect this transient from transient on other component.
+		 */
 		private void disconnect() {
 			uncheckOthers();
 			connection.uncheckOthers();
@@ -230,8 +303,14 @@ public class ComponentPanel extends JPanel {
 			connection = null;
 			parent.removeLines(checkBoxPosition.x, checkBoxPosition.y);			
 		}
-	}
+		
+	} // public class TransientPanel extends JPanel implements ActionListener {
 	
+	/**
+	 * @param parent CouplingGui where ComponentPanel will be placed on
+	 * @param defaultTitle will be printed as title
+	 * @param align positioned at left or right side
+	 */
 	public ComponentPanel(CouplingGui parent, String defaultTitle, Align align) {
 		setLayout(new BorderLayout());
 		initHeader(defaultTitle);
@@ -242,6 +321,11 @@ public class ComponentPanel extends JPanel {
 		transientStandardNames = new ArrayList<String>();
 	}
 	
+	/**
+	 * Load component from XML and repaint panel.
+	 * 
+	 * @param xmlFile component xml file
+	 */
 	public void loadXML(File xmlFile) {
 		String xml = xmlFile.getPath();
 		XmlDomHandler handler = new XmlDomHandler(xml);
@@ -249,15 +333,30 @@ public class ComponentPanel extends JPanel {
 		repaint();
 	}
 	
+	/**
+	 * Return TransientPanel at given index.
+	 * 
+	 * @param index of transient
+	 * @return TransientPanel at index
+	 */
 	public TransientPanel getTransientPanel(int index) {
 		String transientStandardName = transientStandardNames.get(index);
 		return transientPanels.get(transientStandardName);
 	}
 	
+	/**
+	 * @return data model of this component
+	 */
 	public Component getComponentModel() {
 		return componentModel;
 	}
 
+	/**
+	 * Paint component panel with all transients.
+	 */
+	/* (non-Javadoc)
+	 * @see javax.swing.JComponent#paintComponent(java.awt.Graphics)
+	 */
 	@Override
 	public void paintComponent(Graphics graphics) {
 		super.paintComponent(graphics);
@@ -319,6 +418,12 @@ public class ComponentPanel extends JPanel {
 		}
 	}
 	
+	/**
+	 * Initialize empty header panel with title button and its onClick 
+	 * functionality.
+	 * 
+	 * @param defaultTitle will set the default title of title button
+	 */
 	private void initHeader(String defaultTitle) {
 		headerPanel = new JPanel();
 		titleButton = new JButton(defaultTitle);
@@ -338,6 +443,9 @@ public class ComponentPanel extends JPanel {
 		add(headerPanel, BorderLayout.NORTH);
 	}
 	
+	/**
+	 * Initialize empty body panel.
+	 */
 	private void initBody() {
 		bodyPanel = new JPanel();
 		bodyPanel.setLayout(new BoxLayout(bodyPanel, BoxLayout.PAGE_AXIS));
