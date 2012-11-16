@@ -312,7 +312,7 @@ void comm_split(struct communicator comm, int color, int key,
 
       case LOCAL: {
 
-         comm_split_local(comm, color, key, new_comm);
+         abort_message ( "ERROR: comm_split must not be called in non-MPI cases!", __FILE__, __LINE__ );
          break;
       }
       case MPI: {
