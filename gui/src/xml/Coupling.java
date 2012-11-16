@@ -11,15 +11,22 @@ public class Coupling {
 	private List<Couple> couples;
 	
 	public class Couple {
-		private Component component1;
-		private Component component2;
+		private int component1;
+		private int component2;
 		private List<TransientCouple> transientCouples;
 		
-		public Component getComponent1() {
+		public Couple(int component1, int component2,
+				List<TransientCouple> transientCouples) {
+			this.component1 = component1;
+			this.component2 = component2;
+			this.transientCouples = transientCouples;
+		}
+		
+		public int getComponent1() {
 			return component1;
 		}
 		
-		public Component getComponent2() {
+		public int getComponent2() {
 			return component2;
 		}
 		
@@ -27,11 +34,11 @@ public class Coupling {
 			return transientCouples;
 		}
 		
-		public void setComponent1(Component component1) {
+		public void setComponent1(int component1) {
 			this.component1 = component1;
 		}
 		
-		public void setComponent2(Component component2) {
+		public void setComponent2(int component2) {
 			this.component2 = component2;
 		}
 		
@@ -41,8 +48,9 @@ public class Coupling {
 	}
 	
 	public class TransientCouple {
-		private Component source;
-		private Component target;
+		private int transientID;
+		private int source;
+		private int target;
 		private int couplingPeriod;
 		private String couplingPeriodUnit;
 		private String couplingOperation;
@@ -55,11 +63,39 @@ public class Coupling {
 		private boolean debugOutputBeforeInterpolation;
 		private boolean enforceWriteRestart;
 		
-		public Component getSource() {
+		public TransientCouple(int transientID, int source, int target, 
+				int couplingPeriod, String couplingPeriodUnit, 
+				String couplingOperation, int lag, String lagUnit, 
+				int interpolationDoneBy, List<String> interpolationMethod, 
+				double maskValue, int debugOutputDoneBy, 
+				boolean debugOutputBeforeInterpolation, 
+				boolean enforceWriteRestart) {
+			this.transientID = transientID;
+			this.source = source;
+			this.target = target;
+			this.couplingPeriod = couplingPeriod;
+			this.couplingPeriodUnit = couplingPeriodUnit;
+			this.couplingOperation = couplingOperation;
+			this.lag = lag;
+			this.lagUnit = lagUnit;
+			this.interpolationDoneBy = interpolationDoneBy;
+			this.interpolationMethod = interpolationMethod;
+			this.maskValue = maskValue;
+			this.debugOutputDoneBy = debugOutputDoneBy;
+			this.debugOutputBeforeInterpolation = 
+					debugOutputBeforeInterpolation;
+			this.enforceWriteRestart = enforceWriteRestart;
+		}
+		
+		public int getTransientID() {
+			return transientID;
+		}
+		
+		public int getSource() {
 			return source;
 		}
 		
-		public Component getTarget() {
+		public int getTarget() {
 			return target;
 		}
 		
@@ -107,11 +143,15 @@ public class Coupling {
 			return enforceWriteRestart;
 		}
 		
-		public void setSource(Component source) {
+		public void setTransientID(int transientID) {
+			this.transientID = transientID;
+		}
+		
+		public void setSource(int source) {
 			this.source = source;
 		}
 		
-		public void setTarget(Component target) {
+		public void setTarget(int target) {
 			this.target = target;
 		}
 		

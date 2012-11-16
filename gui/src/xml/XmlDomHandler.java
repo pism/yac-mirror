@@ -15,10 +15,16 @@ import javax.xml.parsers.ParserConfigurationException;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.ErrorHandler;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
+
+import xml.Coupling.Couple;
+import xml.Interpolation;
+import xml.Coupling.TransientCouple;
 
 /**
  * @author teresa
@@ -152,7 +158,62 @@ public class XmlDomHandler {
 		}
 		
 		// <couples>
-		
+		Element couplesElement = (Element) dom.getElementsByTagName(Dom.COUPLES).item(0);
+		NodeList coupleNodes = couplesElement.getElementsByTagName(Dom.COUPLE);
+		List<Couple> couples = new ArrayList<Couple>();
+		for (int i = 0; i < coupleNodes.getLength(); i++) {
+			Element coupleElement = (Element) coupleNodes.item(i);
+			Element component1Element = (Element) coupleElement.getElementsByTagName(Dom.COMPONENT1).item(0);
+			int component1id = Integer.parseInt(component1Element.getAttribute(Dom.Attribute.COMPONENT_ID));
+			Element component2Element = (Element) coupleElement.getElementsByTagName(Dom.COMPONENT2).item(0);
+			int component2id = Integer.parseInt(component2Element.getAttribute(Dom.Attribute.COMPONENT_ID));
+			
+			// <transient_couples>
+			List<TransientCouple> transientCouples = new ArrayList<TransientCouple>();
+			NodeList transientCoupleNodes = coupleElement.getElementsByTagName(Dom.TRANSIENT_COUPLE);
+			for (int j = 0; j < transientCoupleNodes.getLength(); j++) {
+				Element transientCoupleElement = (Element) transientCoupleNodes.item(j);
+				int transientId = Integer.parseInt(transientCoupleElement.getAttribute(Dom.Attribute.TRANSIENT_ID));
+				Element sourceElement = (Element) transientCoupleElement.getElementsByTagName(Dom.SOURCE);
+				int source = Integer.parseInt(sourceElement.getAttribute(Dom.Attribute.COMPONENT_REF));
+				Element targetElement = (Element) transientCoupleElement.getElementsByTagName(Dom.TARGET);
+				int target = Integer.parseInt(targetElement.getAttribute(Dom.Attribute.COMPONENT_REF));
+				Element couplingPeriodElement = (Element) transientCoupleElement.getElementsByTagName(Dom.COUPLING_PERIOD);
+				String couplingPeriodUnit = couplingPeriodElement.getAttribute(Dom.Attribute.UNIT);
+				String couplingPeriodOperation = couplingPeriodElement.getAttribute(Dom.Attribute.OPERATION);
+				int couplingPeriod = Integer.parseInt(couplingPeriodElement.getTextContent());
+				Element lagElement = (Element) transientCoupleElement.getElementsByTagName(Dom.LAG);
+				String lagUnit = lagElement.getAttribute(Dom.Attribute.UNIT);
+				int lag = Integer.parseInt(lagElement.getTextContent());
+				Element interpolationRequirementsElement = (Element) transientCoupleElement.getElementsByTagName(Dom.INTERPOLATION_REQUIREMENTS);
+				int interpolationDoneBy = Integer.parseInt(interpolationRequirementsElement.getAttribute(Dom.Attribute.INTERPOLATION_DONE_BY));
+				
+				// <interpolation>
+				List<Interpolation> interpolations = new ArrayList<Interpolation>();
+				NodeList interpolationNodes = interpolationRequirementsElement.getElementsByTagName(Dom.TRANSIENT);
+				for (int k = 0; k < interpolationNodes.getLength(); k++) {
+					Element interpolationElement = (Element) interpolationNodes.item(k);
+					String method = interpolationElement.getAttribute(Dom.Attribute.METHOD);
+					
+					List<String[]> attributes = new ArrayList<String[]>();
+					NamedNodeMap attributeNodes = interpolationElement.getAttributes();
+					int number = attributeNodes.getLength();
+					if (number > 1) {
+						for (int l = 1; k < number; k++) {
+							Node attributeNode = attributeNodes.item(l);
+							String attributeName = attributeNode.getNodeName();
+							String attributeValue = attributeNode.getTextContent();
+							String[] attribute = new String[]{attributeName, attributeValue};
+							attributes.add(attribute);
+						}
+					}
+					
+					Interpolation interpolation = new Interpolation(method, attributes);
+				}
+				
+				// TODO
+			}
+		}
 		
 		// TODO
 		return new Coupling();

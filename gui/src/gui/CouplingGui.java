@@ -20,6 +20,10 @@ import javax.swing.SwingUtilities;
 
 import util.CouplingXMLBuilder;
 
+/**
+ * Main class of CouplingGUI.
+ *
+ */
 public class CouplingGui extends JFrame {
 
 	private static final long serialVersionUID = -7711453401208171541L;
@@ -49,6 +53,9 @@ public class CouplingGui extends JFrame {
 		lastSelectedTransientRight = NONE;
 	}
 	
+	/**
+	 * Initializes AWT/Swing GUI, draws content, and shows GUI.
+	 */
 	public void createAndShowGUI() {
 		JPanel contentPanel = new JPanel();
 		glassPane = new ConnectionsGlassPane();
@@ -74,14 +81,40 @@ public class CouplingGui extends JFrame {
 		setVisible(true);
 	}
 	
+	/**
+	 * Draws line on glass pane (upper transparent layer).
+	 * 
+	 * This line is the connection of two transients. If the line is drawn, 
+	 * these two transients will build a transient couple.
+	 * 
+	 * The points specify the location of the checkbox of the transient.
+	 * 
+	 * @param x1	x value of start point
+	 * @param y1	y value of start point
+	 * @param x2	x value of end point
+	 * @param y2	y value of end point
+	 */
 	public void drawLine(int x1, int y1, int x2, int y2) {
 		glassPane.addLine(x1, y1, x2, y2);
 	}
 	
+	/**
+	 * Removes line from glass page (upper transparent layer) that starts or 
+	 * ends in given point.
+	 * 
+	 * @param x		x value of start or end point
+	 * @param y		y value of start or end point
+	 */
 	public void removeLines(int x, int y) {
 		glassPane.removeLinesAt(x, y);
 	}
 	
+	/**
+	 * Specifies the last selected transient.
+	 * 
+	 * @param index		index of the transient
+	 * @param align		LEFT or RIGHT
+	 */
 	public void setLastSelectedTransient(int index, Align align) {
 		switch (align) {
 		case LEFT:
@@ -95,11 +128,21 @@ public class CouplingGui extends JFrame {
 		}
 	}
 	
+	/**
+	 * Resets last selection. After calling this function, none of the 
+	 * transients of either component will be selected.
+	 */
 	public void resetSelectedTransients() {
 		lastSelectedTransientLeft = NONE;
 		lastSelectedTransientRight = NONE;
 	}
 	
+	/**
+	 * Checks if component specified by align has a selected transient.
+	 * 
+	 * @param align	LEFT or RIGTH
+	 * @return true if it has a transient selected
+	 */
 	public boolean hasSelectedTransient(Align align) {
 		switch (align) {
 		case LEFT:
@@ -119,6 +162,12 @@ public class CouplingGui extends JFrame {
 		}
 	}
 	
+	/**
+	 * Gets the index of the selected transient of component specified by align.
+	 * 
+	 * @param align	LEFT or RIGHT
+	 * @return index of selected transient, or -1 if no transient selected
+	 */
 	public int getSelectedTransient(Align align) {
 		switch (align) {
 		case LEFT:
