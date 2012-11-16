@@ -1,5 +1,12 @@
 package xml;
 
+/**
+ * String constants for &lt;coupling&gt; and &lt;component&gt; xml Java 
+ * representations.<br>
+ *
+ * Element names and attribtue names according to coupling.xsd and 
+ * component.xsd.
+ */
 public class Dom {
 
 	public static final String COUPLING = "coupling";

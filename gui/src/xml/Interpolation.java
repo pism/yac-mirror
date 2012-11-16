@@ -28,4 +28,11 @@ public class Interpolation {
 	public void setParameters(List<String[]> parameters) {
 		this.parameters = parameters;
 	}
+	
+	@Override
+	public String toString() {
+		String toString = "[Interpolation method='" + method 
+				+ "', parameters='" + parameters + "']";
+		return toString;
+	}
 }

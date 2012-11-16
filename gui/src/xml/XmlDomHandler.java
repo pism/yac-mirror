@@ -22,7 +22,7 @@ import org.xml.sax.ErrorHandler;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 
-import xml.Coupling.Couple;
+import xml.Couple;
 import xml.Interpolation;
 import xml.TransientCouple;
 
@@ -44,6 +44,10 @@ public class XmlDomHandler {
 		COUPLING, COMPONENT
 	}
 	
+	/**
+	 * Test
+	 * @param filename
+	 */
 	public XmlDomHandler(String filename) {
 		parseXML(filename);
 	}
@@ -105,7 +109,16 @@ public class XmlDomHandler {
 		return component;
 	}
 	
-	// TODO test!!
+	// TODO test
+	/**
+	 * Converts Dom to Coupling representation of &lt;coupling&gt; element of 
+	 * coupling xml.<br>
+	 * 
+	 * XmlDomHandler instance has to hold dom representation of coupling xml 
+	 * document that satisfies coupling.xsd. See {@link #XmlDomHandler(String) XmlDomHandler()}.
+	 * 
+	 * @return Coupling representation of xml represented in DOM
+	 */
 	public Coupling buildCoupling() {
 		
 		// <components>
@@ -136,7 +149,14 @@ public class XmlDomHandler {
 		}
 		
 		// <transients>
-		Element transientsElement = (Element) dom.getElementsByTagName(Dom.TRANSIENTS).item(0);
+		NodeList transientsElements = dom.getElementsByTagName(Dom.TRANSIENTS);
+		Element transientsElement = null;
+		for (int i = 0; i < transientsElements.getLength(); i++) {
+			Element candidate = (Element) transientsElements.item(i);
+			if (candidate.getParentNode().getNodeName().equals(Dom.COUPLING)) {
+				transientsElement = candidate;
+			}
+		}
 		NodeList transientNodes = transientsElement.getElementsByTagName(Dom.TRANSIENT);
 		Map<Integer, String> transients = new HashMap<Integer, String>();
 		for (int i = 0; i < transientNodes.getLength(); i++) {
@@ -174,23 +194,23 @@ public class XmlDomHandler {
 			for (int j = 0; j < transientCoupleNodes.getLength(); j++) {
 				Element transientCoupleElement = (Element) transientCoupleNodes.item(j);
 				int transientId = Integer.parseInt(transientCoupleElement.getAttribute(Dom.Attribute.TRANSIENT_ID));
-				Element sourceElement = (Element) transientCoupleElement.getElementsByTagName(Dom.SOURCE);
+				Element sourceElement = (Element) transientCoupleElement.getElementsByTagName(Dom.SOURCE).item(0);
 				int source = Integer.parseInt(sourceElement.getAttribute(Dom.Attribute.COMPONENT_REF));
-				Element targetElement = (Element) transientCoupleElement.getElementsByTagName(Dom.TARGET);
+				Element targetElement = (Element) transientCoupleElement.getElementsByTagName(Dom.TARGET).item(0);
 				int target = Integer.parseInt(targetElement.getAttribute(Dom.Attribute.COMPONENT_REF));
-				Element couplingPeriodElement = (Element) transientCoupleElement.getElementsByTagName(Dom.COUPLING_PERIOD);
+				Element couplingPeriodElement = (Element) transientCoupleElement.getElementsByTagName(Dom.COUPLING_PERIOD).item(0);
 				String couplingPeriodUnit = couplingPeriodElement.getAttribute(Dom.Attribute.UNIT);
 				String couplingPeriodOperation = couplingPeriodElement.getAttribute(Dom.Attribute.OPERATION);
 				int couplingPeriod = Integer.parseInt(couplingPeriodElement.getTextContent());
-				Element lagElement = (Element) transientCoupleElement.getElementsByTagName(Dom.LAG);
+				Element lagElement = (Element) transientCoupleElement.getElementsByTagName(Dom.LAG).item(0);
 				String lagUnit = lagElement.getAttribute(Dom.Attribute.UNIT);
 				int lag = Integer.parseInt(lagElement.getTextContent());
-				Element interpolationRequirementsElement = (Element) transientCoupleElement.getElementsByTagName(Dom.INTERPOLATION_REQUIREMENTS);
+				Element interpolationRequirementsElement = (Element) transientCoupleElement.getElementsByTagName(Dom.INTERPOLATION_REQUIREMENTS).item(0);
 				int interpolationDoneBy = Integer.parseInt(interpolationRequirementsElement.getAttribute(Dom.Attribute.INTERPOLATION_DONE_BY));
 				
 				// <interpolation>
 				List<Interpolation> interpolations = new ArrayList<Interpolation>();
-				NodeList interpolationNodes = interpolationRequirementsElement.getElementsByTagName(Dom.TRANSIENT);
+				NodeList interpolationNodes = interpolationRequirementsElement.getElementsByTagName(Dom.INTERPOLATION);
 				for (int k = 0; k < interpolationNodes.getLength(); k++) {
 					Element interpolationElement = (Element) interpolationNodes.item(k);
 					String method = interpolationElement.getAttribute(Dom.Attribute.METHOD);
@@ -212,24 +232,27 @@ public class XmlDomHandler {
 					interpolations.add(interpolation);
 				}
 				
-				Element maskValueElement = (Element) transientCoupleElement.getElementsByTagName(Dom.MASK_VALUE);
+				Element maskValueElement = (Element) transientCoupleElement.getElementsByTagName(Dom.MASK_VALUE).item(0);
 				Double maskValue = null;
 				if (maskValueElement != null) {
 					maskValue = Double.parseDouble(maskValueElement.getTextContent());
 				}
-				Element debugModeElement = (Element) transientCoupleElement.getElementsByTagName(Dom.DEBUG_MODE);
+				Element debugModeElement = (Element) transientCoupleElement.getElementsByTagName(Dom.DEBUG_MODE).item(0);
 				String debugOutputDoneBy = debugModeElement.getAttribute(Dom.Attribute.OUTPUT_DONE_BY);
 				boolean debugOutputBeforeInterpolation = Boolean.parseBoolean(debugModeElement.getAttribute(Dom.Attribute.BEFORE_INTERPOLATION));
-				Element enforceWriteRestartElement = (Element) transientCoupleElement.getElementsByTagName(Dom.ENFORCE_WRITE_RESTART);
+				Element enforceWriteRestartElement = (Element) transientCoupleElement.getElementsByTagName(Dom.ENFORCE_WRITE_RESTART).item(0);
 				boolean enforceWriteRestart = Boolean.parseBoolean(enforceWriteRestartElement.getTextContent());
 				
 				TransientCouple transientCouple = new TransientCouple(transientId, source, target, couplingPeriod, couplingPeriodUnit, couplingPeriodOperation, lag, lagUnit, interpolationDoneBy, interpolations, maskValue, debugOutputDoneBy, debugOutputBeforeInterpolation, enforceWriteRestart);
 				transientCouples.add(transientCouple);
 			}
+			
+			Couple couple = new Couple(component1id, component2id, transientCouples);
+			couples.add(couple);
 		}
 		
-		// TODO
-		return new Coupling();
+		Coupling coupling = new Coupling(components, transients, grids, couples);
+		return coupling;
 	}
 
 	// TODO make it write on Panel

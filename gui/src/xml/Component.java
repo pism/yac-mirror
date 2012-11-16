@@ -11,7 +11,7 @@ public class Component {
 	private int timestep;
 	private String timestepUnit;
 	private Map<Integer, String> transients;
-	private Map<Integer, Integer> transientRefs;	// TODO needed?
+	private Map<Integer, Integer> transientRefs;
 	private Map<Integer, String> grids;
 	
 	public Component(String id, String name, String model, String simulated, 
@@ -106,5 +106,39 @@ public class Component {
 
 	public void setGrids(Map<Integer, String> grids) {
 		this.grids = grids;
+	}
+	
+	@Override
+	public String toString() {
+		StringBuilder builder = new StringBuilder();
+		builder.append("[Component id='");
+		builder.append(id);
+		builder.append("'\n");
+		builder.append("name='");
+		builder.append(name);
+		builder.append("'\n");
+		builder.append("model='");
+		builder.append(model);
+		builder.append("'\n");
+		builder.append("simulated='");
+		builder.append(simulated);
+		builder.append("'\n");
+		builder.append("timestep='");
+		builder.append(timestep);
+		builder.append("'\n");
+		builder.append("timestepUnit='");
+		builder.append(timestepUnit);
+		builder.append("'\n");
+		builder.append("transients='");
+		builder.append(transients);
+		builder.append("'\n");
+		builder.append("transientRefs='");
+		builder.append(transientRefs);
+		builder.append("'\n");
+		builder.append("grids='");
+		builder.append(grids);
+		builder.append("'\n");
+		builder.append("]");
+		return builder.toString();
 	}
 }

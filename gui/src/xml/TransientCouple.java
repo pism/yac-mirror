@@ -156,4 +156,24 @@ public class TransientCouple {
 	public void setEnforceWriteRestart(boolean enforceWriteRestart) {
 		this.enforceWriteRestart = enforceWriteRestart;
 	}
+	
+	@Override
+	public String toString() {
+		String toString = "[TransientCouple \n\t" +
+				"transientID='" + transientID + "'\n\t" +
+				"source='" + source + "'\n\t" +
+				"target='" + target + "'\n\t" +
+				"couplingPeriod='" + couplingPeriod + "'\n\t" +
+				"couplingPeriodUnit='" + couplingPeriodUnit + "'\n\t" +
+				"couplingOperation='" + couplingOperation + "'\n\t" +
+				"lag='" + lag + "'\n\t" +
+				"lagUnit='" + lagUnit + "'\n\t" +
+				"interpolationDoneBy='" + interpolationDoneBy + "'\n\t" +
+				"interpolations='" + interpolations + "'\n\t" +
+				"maskValue='" + maskValue + "'\n\t" +
+				"debugOutputDoneBy='" + debugOutputDoneBy + "'\n\t" +
+				"debugOutputBeforeInterpolation='" + debugOutputBeforeInterpolation + "'\n\t" +
+				"enforceWriteRestart='" + enforceWriteRestart + "'\n\t]";
+		return toString;
+	}
 }
