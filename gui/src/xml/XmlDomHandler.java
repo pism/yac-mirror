@@ -24,7 +24,7 @@ import org.xml.sax.SAXParseException;
 
 import xml.Coupling.Couple;
 import xml.Interpolation;
-import xml.Coupling.TransientCouple;
+import xml.TransientCouple;
 
 /**
  * @author teresa
@@ -209,9 +209,22 @@ public class XmlDomHandler {
 					}
 					
 					Interpolation interpolation = new Interpolation(method, attributes);
+					interpolations.add(interpolation);
 				}
 				
-				// TODO
+				Element maskValueElement = (Element) transientCoupleElement.getElementsByTagName(Dom.MASK_VALUE);
+				Double maskValue = null;
+				if (maskValueElement != null) {
+					maskValue = Double.parseDouble(maskValueElement.getTextContent());
+				}
+				Element debugModeElement = (Element) transientCoupleElement.getElementsByTagName(Dom.DEBUG_MODE);
+				String debugOutputDoneBy = debugModeElement.getAttribute(Dom.Attribute.OUTPUT_DONE_BY);
+				boolean debugOutputBeforeInterpolation = Boolean.parseBoolean(debugModeElement.getAttribute(Dom.Attribute.BEFORE_INTERPOLATION));
+				Element enforceWriteRestartElement = (Element) transientCoupleElement.getElementsByTagName(Dom.ENFORCE_WRITE_RESTART);
+				boolean enforceWriteRestart = Boolean.parseBoolean(enforceWriteRestartElement.getTextContent());
+				
+				TransientCouple transientCouple = new TransientCouple(transientId, source, target, couplingPeriod, couplingPeriodUnit, couplingPeriodOperation, lag, lagUnit, interpolationDoneBy, interpolations, maskValue, debugOutputDoneBy, debugOutputBeforeInterpolation, enforceWriteRestart);
+				transientCouples.add(transientCouple);
 			}
 		}
 		
