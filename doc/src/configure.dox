@@ -1,11 +1,10 @@
 /**
  * \page Configuration Configuration examples for different systems
-   \tableofcontents
-   - \ref Blizzard
-   - \ref MPI-Met
-   - \ref Thunder
-   - \ref Kubuntu
-
+\tableofcontents
+   - <A HREF="http://www.dkrz.de/Nutzerportal-en/doku/blizzard">Blizzard</A>
+   - MPI-Met
+   - <A HREF="http://cis.zmaw.de/hardware/compute/linux-cluster-thunder.html">Thunder</A>
+   - Kubuntu
 
 \section Blizzard Blizzard AIX61 Power6
 
@@ -37,10 +36,11 @@ Here, -Wl,-brtl invokes the Run-Time-Link mode of the loader. An alternative wou
 
 \code
 configure FC=xlf95_r CC=xlc_r CFLAGS="-g -DANSI_C" \
---with-netcdf-root=/sw/aix61/netcdf-4.2.1.1-64bit-threadsafe \
---with-hdf5-root=/sw/aix61/hdf5-1.8.9-64bit-threadsafe \
+--with-netcdf-root=/sw/aix61/netcdf-4.2.1.1-64bit \
+--with-hdf5-root=/sw/aix61/hdf5-1.8.9-64bit \
 --with-zlib-root=/sw/aix61/zlib-1.2.6 \
---with-szip-root=/sw/aix61/szip-2.1-64bit-threadsafe \
+--with-szip-root=/sw/aix61/szip-2.1-64bit \
+--with-curl-root=/sw/aix61/curl-7.21.3 \
 --with-xml2-include=/sw/aix61/libxml2-2.7.8/include/libxml2 \
 --with-xml2-lib=/sw/aix61/libxml2-2.7.8/lib
 \endcode
@@ -48,7 +48,7 @@ configure FC=xlf95_r CC=xlc_r CFLAGS="-g -DANSI_C" \
 \todo
  - replace lapack with essl on blizzard
 
-\section MPI-Met MPI-Met PC cluster 
+\section MPI-Met MPI-Met PC cluster Debian 5.0 (lenny)
 
 \code
 module unload openmpi
@@ -58,14 +58,14 @@ module load openmpi/1.4.3-static-gcc46
 \endcode
 
 \code
-configure CC=mpicc CFLAGS="-g -pg -DUSE_MPI" FC=mpif90 FFLAGS="-g -pg" \
+configure CC=mpicc CFLAGS="-g -pg" FC=mpif90 FFLAGS="-g -pg" \
 LDFLAGS="-g -pg" LIBS="-lmpi -lpthread -lrt" \
---with-netcdf-include=/sw/lenny-x64/netcdf-4.1.3-gccsys/root \
+--with-netcdf-root=/sw/lenny-x64/netcdf-4.1.3-gccsys \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib
 \endcode
 
-\section Thunder Thunder Linux-Cluster
+\section Thunder Thunder Linux-Cluster Debian 6.0 (squeeze)
 
 module load openmpi/1.6.2-static-gcc46
 
@@ -76,7 +76,7 @@ configure FC=mpif90 CC=mpicc \
 \endcode
 
 
-\section Kubuntu Kubuntu Laptop
+\section Kubuntu Kubuntu 12.04 (precise pangolin)
 
 OpenMPI-1.4.4 for use with gfortran, the respective mpi90 and mpicc are
 already included in the path.
