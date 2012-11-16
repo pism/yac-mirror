@@ -35,8 +35,11 @@
 #include "config_xml.h"
 #include "yacpar.h"
 #ifdef USE_MPI
-#include "communicator_mpi.h" 
+#include "communicator_mpi.h"
+#else
+#include "communicator_local.h"
 #endif
+
 void yac_init ( ) {
 
   char filename[132];
@@ -99,6 +102,8 @@ void yac_init ( ) {
      ------------------------------------------------------------------- */
 
   l_debug = 1;
+
+  init_local_comm ( &world_comm );
 
   MPI_is_initialized_by_yac = 0;
   MPI_is_initialized        = 0;

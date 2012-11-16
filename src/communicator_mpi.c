@@ -846,6 +846,11 @@ void comm_split_intercomm_mpi(struct communicator comm, int group,
                               unsigned * remote_group_rank) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
+unsigned get_unique_comm_tag_mpi(struct communicator * comm, char * identifier_string) {
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+   return -1;
+}
+
 unsigned get_comm_remote_size_mpi(struct communicator const comm) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
    return -1;

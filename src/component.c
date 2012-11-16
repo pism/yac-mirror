@@ -57,7 +57,19 @@ void init_component (struct component * component, char const * name) {
 #ifdef DEBUG
    printf ("global component id is %u \n", component->global_comp_id);
 #endif
-   comm_split (world_comm, component->global_comp_id, 0, &component->communicator);
+   switch (world_comm.type) {
+
+      case LOCAL: {
+
+         init_named_local_comm ( &component->communicator, name);
+         break;
+      }
+      case MPI: {
+
+         comm_split (world_comm, component->global_comp_id, 0, &component->communicator);
+         break;
+      }
+   };
 }
 
 void add_grid_to_component (struct component * component, struct grid * grid) {

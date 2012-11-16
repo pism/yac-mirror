@@ -9,23 +9,23 @@
 !!
 !
 !  Keywords:
-! 
+!
 !  Maintainer: Moritz Hanke <hanke@dkrz.de>
-! 
+!
 !  URL: https://redmine.dkrz.de/doc/YAC/html/index.html
-! 
+!
 !  This file is part of YAC.
-! 
+!
 !  YAC is free software: you can redistribute it and/or modify
 !  it under the terms of the GNU General Public License as published by
 !  the Free Software Foundation, either version 3 of the License, or
 !  (at your option) any later version.
-! 
+!
 !  YAC is distributed in the hope that it will be useful,
 !  but WITHOUT ANY WARRANTY; without even the implied warranty of
 !  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 !  GNU General Public License for more details.
-! 
+!
 !  You should have received a copy of the GNU General Public License
 !  along with YAC.  If not, see <http://www.gnu.org/licenses/>.
 !
@@ -34,13 +34,13 @@
 
 program test_init_finalize
 
-#ifdef USE_MPI
-  use mpi
-#endif
   use utest
   use finterface_description, only : yac_finit, &
                                      yac_ffinalize, YAC_MAX_CHARLEN
   implicit none
+#ifdef USE_MPI
+  include 'mpif.h'
+#endif
 
   character(len=YAC_MAX_CHARLEN) :: comp_name
   integer  :: comp_id

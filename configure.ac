@@ -102,6 +102,17 @@ AS_IF([test x"$enable_hdf5" != xno],
   ])
 dnl
 dnl ----------------------------------------------------------------------
+dnl   test for curl library, possibly needed by netCDF DAP
+dnl
+ACX_C_PACKAGE([curl],[curl/curl.h],,,
+  [AC_MSG_NOTICE([curl library header not found, netCDF remote protocols might be unsupported])],
+  [curl_easy_init],[curl],,,
+  [AC_MSG_NOTICE([cannot link curl library, netCDF remote protocols might be unsupported])])
+AS_IF([test $have_curl_c_bindings = no],
+  [ASX_VAR_UNSET([CURL_C_INCLUDE])
+   ASX_VAR_UNSET([CURL_C_LIB])])
+dnl
+dnl ----------------------------------------------------------------------
 dnl   test for netCDF file format library
 dnl
 AC_ARG_ENABLE([netcdf],
@@ -111,7 +122,7 @@ AC_ARG_ENABLE([netcdf],
 AS_IF([test x"$enable_netcdf" != xno],
   [ACX_C_PACKAGE([NetCDF],[netcdf.h],,,
     [AC_MSG_NOTICE([Include netcdf.h not found or not compilable.])],
-    [nc_open],[netcdf],ACX_M4_GENERATE_SUBSETS([[-lnetcdf],[-lhdf5_hl],[$HDF5_C_LIB]],[ ]),,dnl
+    [nc_open],[netcdf],ACX_M4_GENERATE_SUBSETS([[$CURL_C_LIB],[-lhdf5_hl],[$HDF5_C_LIB]],[ ]),,dnl
     [AC_MSG_NOTICE([Cannot link with NetCDF library.])],[])
    AS_IF([test x$have_NetCDF_c_bindings = xyes],
      [AC_DEFINE([HAVE_C_NETCDF],[1],[netCDF C bindings present if defined to 1])],dnl
@@ -128,11 +139,8 @@ dnl ----------------------------------------------------------------------
 dnl   test for XML library
 dnl
 ACX_C_PACKAGE([xml2],[libxml/xmlversion.h],,,
-  [AC_MSG_NOTICE([xml2 library header not found, xml2 not supported])],[xmlReadFile],[xml2],,,dnl
-  [AC_MSG_NOTICE([cannot link xml2 library, xml2 not supported])])
-AS_IF([test $have_xml2_c_bindings = no],
-  [ASX_VAR_UNSET([XML2_C_INCLUDE])
-   ASX_VAR_UNSET([XML2_C_LIB])])
+  [AC_MSG_FAILURE([xml2 library header not found])],[xmlReadFile],[xml2],,,dnl
+  [AC_MSG_FAILURE([cannot link xml2 library])])
 
 # output
 AC_CONFIG_FILES([tests/test_mpi_communicator.sh			\
@@ -145,7 +153,10 @@ AC_CONFIG_FILES([tests/test_mpi_communicator.sh			\
 	tests/test_field_interpolation_parallel4.sh		\
 	util/serialrun],[chmod a+x "$ac_file"])
 AC_CONFIG_FILES([input/coupling.xml 				\
-	input/coupling.xsd],[ln -s -f -t examples ../"$ac_file"; ln -s -f -t tests ../"$ac_file"])
+	input/coupling.xsd],[as_dir=examples; as_fn_mkdir_p examples
+as_dir=tests; as_fn_mkdir_p
+ln -s -f ../"$ac_file" examples/
+ln -s -f ../"$ac_file" tests/])
 AC_CONFIG_FILES([Makefile src/Makefile contrib/Makefile tests/Makefile perf/Makefile \
                  examples/Makefile])
 AC_OUTPUT

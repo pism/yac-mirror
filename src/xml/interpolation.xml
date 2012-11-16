@@ -29,7 +29,7 @@
 		<parameter name="node_points" type="boolean"/>
 	</interpolation>
 	<interpolation method="fixed_value">
-		<parameter name="fallback" type="double"/>
+		<parameter name="user_value" type="double"/>
 	</interpolation>
 	<interpolation method="user_defined"/>
 	<interpolation method="check"/>
