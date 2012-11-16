@@ -1024,10 +1024,70 @@ const char * get_interpolation_parameter_value_string(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter);
 
+/**
+ * Gets the integer value of the given parameter in given interpolation in given
+ * transient couple in given couple.
+ *
+ * Only use this function if the expected type of the given parameter is of type
+ * int. If it is not, an error will be thrown.
+ *
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * Make sure that interpolation_index is in range of [0,k) where k is the
+ * number of interpolations, e.g. retrieved by
+ * \ref get_number_of_interpolations. If the value exceeds this range, an error
+ * will be thrown.
+ *
+ * Make sure specified parameter exists in interpolation, otherwise an error
+ * will be thrown. Can be checked by \ref interpolation_has_parameter
+ *
+ * @param couple_index           index specifying a \<couple\> element, [0,n)
+ * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
+ * @param interpolation_index    index specifying a \<interpolation\> element [0,k]
+ * @param parameter              name of attribute specifying the parameter
+ * @returns int value of attribute specified by parameter in \<interpolation\> element
+ */
 const int get_interpolation_parameter_value_int(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter);
 
+/**
+ * Gets the double value of the given parameter in given interpolation in given
+ * transient couple in given couple.
+ *
+ * Only use this function if the expected type of the given parameter is of type
+ * double. If it is not, an error will be thrown.
+ *
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * Make sure that interpolation_index is in range of [0,k) where k is the
+ * number of interpolations, e.g. retrieved by
+ * \ref get_number_of_interpolations. If the value exceeds this range, an error
+ * will be thrown.
+ *
+ * Make sure specified parameter exists in interpolation, otherwise an error
+ * will be thrown. Can be checked by \ref interpolation_has_parameter
+ *
+ * @param couple_index           index specifying a \<couple\> element, [0,n)
+ * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
+ * @param interpolation_index    index specifying a \<interpolation\> element [0,k]
+ * @param parameter              name of attribute specifying the parameter
+ * @returns double value of attribute specified by parameter in \<interpolation\> element
+ */
 const double get_interpolation_parameter_value_double(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter);
