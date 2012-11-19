@@ -4,7 +4,7 @@
 #include "interpolation_method.h"
 
 /** \file interpolation_method_conserv.h
- *  \brief simple average interpolation method
+ *  \brief 1st order conservative interpolation method
  *
  * cell interpolation method that searches for each target cell the overlapping
  * source cells. Polygon intersections are determined and partial areas are 

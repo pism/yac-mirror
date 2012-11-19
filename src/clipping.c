@@ -91,7 +91,8 @@ void polygon_partial_weights ( unsigned N, struct grid_cell * source_cell, struc
     target_polygon.vertex[n].lat = target_cell.coordinates_y[n];
   }
 
-  target_area = polygon_area ( target_polygon );
+  target_area = girards_area ( target_polygon );
+  // target_area = polygon_area ( target_polygon );
 
   /* Initialise polygons for N source-target relations */
 
@@ -104,7 +105,8 @@ void polygon_partial_weights ( unsigned N, struct grid_cell * source_cell, struc
   /* Get the partial areas for the overlapping regions */
 
   for ( n = 0; n < N; n++ ) {
-    partial_weights[n] = polygon_area ( polygon[n] ) / target_area;
+    partial_weights[n] = girards_area ( polygon[n] ) / target_area;
+    // partial_weights[n] = polygon_area ( polygon[n] ) / target_area;
   }
 
   /* Free memory */

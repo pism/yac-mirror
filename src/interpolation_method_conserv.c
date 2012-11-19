@@ -6,12 +6,32 @@
 #include "interpolation_method.h"
 #include "interpolation_method_conserv.h"
 #include "interpolation_plan.h"
+#include "clipping.h"
 #include "search.h"
 #include "global_search.h"
 #include "ensure_array_size.h"
 #include "utils.h"
 
 #define SWAP(x, y) ((x)^=(y),(y)^=(x),(x)^=(y))
+
+/**
+ * \file
+ * \brief implementation of the 1st order conservative remapping method
+ *
+ * The Algorithm starts by matching the given target cells with the
+ * local source cells. The locally found target cells are matched with the
+ * results on the other source processes (\ref exchange_results_init).
+ * Afterwards the found target cells are removed from all lists on all processes
+ * except for the process, which the respective target cell was assigned to.
+ * (see \ref do_search_interpolation_method_conserv and \ref do_search_continue_conserv)
+ *
+ * Intersection polygons between source and target cells are determined and
+ * the area is calculated for each of these polygon under the assumption
+ * that the edges of the polygon follow great circles. The areas are normalised
+ * and corrected such that the sum of the partial weights equals 1.0 up to
+ * numerical precision (1.0e-15).
+ * 
+ */
 
 enum masked {
    NOT_MASKED     = 0, // associated source cells are not masked
@@ -33,7 +53,7 @@ enddef_interpolation_method_conserv ( struct interpolation_method ** method );
 static void
 get_source_exchange_data_interpolation_method_conserv (
    struct interpolation_method ** method,
-   struct interpolation_method_data_request *** data_request);
+   struct interpolation_method_data_request *** data_request );
 
 static void
 delete_interpolation_method_conserv ( struct interpolation_method * method );
@@ -102,7 +122,7 @@ new_interpolation_method_conserv ( struct global_search * search,
    return new_interpolation_method_conserv_mask(search, field, points_idx, CONSERV_IGNORE);
 }
 
-static void insertion_sort_int(int element, int * a, unsigned * curr_length) {
+static void insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
 
    unsigned i, j;
 
@@ -195,8 +215,8 @@ struct search_data_conserv {
 
 /**
  * Removes cells from the list of target cells (even if they could
- * be interpolated by the local process). This because they are going
- * to be interpolated by another source process, which might later
+ * be interpolated by the local process). This is because they are going
+ * to be interpolated by another source process which might later
  * request some data from the local process to do the interpolation.
  *
  * @param[in] num_cells_to_be_removed  number of cells that are interpolated
@@ -207,7 +227,7 @@ struct search_data_conserv {
  */
 static void
 remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
-               struct search_data_conserv * data) {
+               struct search_data_conserv * data ) {
 
    unsigned i, j;
 
@@ -377,10 +397,10 @@ check_for_remote_cells ( int ** remote_cells, unsigned * num_remote_cells,
  * @param[in]  domain                           the local domain
  */
 static void
-get_subdomain_indices(int * other_subdomain_cells, unsigned num_other_subdomain_cells,
-                      unsigned * other_subdomain_indices,
-                      unsigned * other_subdomain_cells_local_ids,
-                      struct domain * domain) {
+get_subdomain_indices ( int * other_subdomain_cells, unsigned num_other_subdomain_cells,
+                        unsigned * other_subdomain_indices,
+                        unsigned * other_subdomain_cells_local_ids,
+                        struct domain * domain ) {
 
    unsigned i, j, k;
 
@@ -523,31 +543,36 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
          if (is_halo_value(domain, data->tgt_to_subdomain[i], CELL,
                            src_cells[k], (unsigned *)&rank)) {
 
-            if (rank != comm_rank) {
+           // ToDo:
+           //
+           // 1.) Get weights from neighbouring processes
+           // 2.) Build weght matrix
 
-               for (j = 0; j < num_remote_cells; ++j)
-                  if(remote_cells[j] == global_src_ids[src_cells[k]])
-                     break;
+	   if (rank != comm_rank) {
 
-               src_indices[3*num_src_indices+0] = 0;
-               src_indices[3*num_src_indices+1] = points_idx;
-               src_indices[3*num_src_indices+2] = j;
-               remote_cell_ranks[j] = rank;
+	     for (j = 0; j < num_remote_cells; ++j)
+	       if(remote_cells[j] == global_src_ids[src_cells[k]])
+		 break;
 
-            } else {
+	     src_indices[3*num_src_indices+0] = 0;
+	     src_indices[3*num_src_indices+1] = points_idx;
+	     src_indices[3*num_src_indices+2] = j;
+	     remote_cell_ranks[j] = rank;
 
-               j = 0;
-               while(other_subdomain_cells[j] != global_src_ids[src_cells[k]]) ++j;
+	   } else {
 
-               src_indices[3*num_src_indices+0] = other_subdomain_indices[j] + 1;
-               src_indices[3*num_src_indices+1] = points_idx;
-               src_indices[3*num_src_indices+2] = other_subdomain_cells_local_ids[j];
-            }
+	     j = 0;
+	     while(other_subdomain_cells[j] != global_src_ids[src_cells[k]]) ++j;
+
+	     src_indices[3*num_src_indices+0] = other_subdomain_indices[j] + 1;
+	     src_indices[3*num_src_indices+1] = points_idx;
+	     src_indices[3*num_src_indices+2] = other_subdomain_cells_local_ids[j];
+	   }
          } else {
 
-            src_indices[3*num_src_indices+0] = data->tgt_to_subdomain[i] + 1;
-            src_indices[3*num_src_indices+1] = points_idx;
-            src_indices[3*num_src_indices+2] = src_cells[k];
+	   src_indices[3*num_src_indices+0] = data->tgt_to_subdomain[i] + 1;
+	   src_indices[3*num_src_indices+1] = points_idx;
+	   src_indices[3*num_src_indices+2] = src_cells[k];
          }
 
          weights[num_src_indices] = 1.0 / (double) num_src_per_tgt[i];
@@ -709,8 +734,8 @@ static void do_search_continue_conserv ( void * user_data,
  *                        source cells
  * @param[in]  mask       source cells mask
  */
-static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
-                       struct mask * mask) {
+static void check_mask ( enum masked * is_masked, struct dep_list tgt_to_src,
+                         struct mask * mask ) {
 
    unsigned i, j;
 
@@ -767,13 +792,13 @@ static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
  *                                     the interpolation
  */
  static void
- compact_search_results(struct dep_list * compact_tgt_to_src,
-                        unsigned * tgt_to_subdomain, unsigned * num_interpolated_cells,
-                        unsigned num_tgt_cells, struct dep_list * tgt_to_src,
-                        unsigned num_subdomains,
-                        enum masked * is_masked,
-                        enum interpolation_method_conserv_mask_handing mask_handling,
-                        struct mask *** mask, unsigned points_idx) {
+ compact_search_results ( struct dep_list * compact_tgt_to_src,
+                          unsigned * tgt_to_subdomain, unsigned * num_interpolated_cells,
+                          unsigned num_tgt_cells, struct dep_list * tgt_to_src,
+                          unsigned num_subdomains,
+                          enum masked * is_masked,
+                          enum interpolation_method_conserv_mask_handing mask_handling,
+                          struct mask *** mask, unsigned points_idx ) {
 
    unsigned i, j, k;
 
@@ -868,7 +893,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                                          int * global_ids, double * x_coordinates,
                                          double * y_coordinates, unsigned num_cells,
                                          unsigned * num_interpolated_cells,
-                                         struct interpolation_method_data_request ** data_request) {
+                                         struct interpolation_method_data_request ** data_request ) {
 
    unsigned i, j;
 
@@ -889,10 +914,16 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
    tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
 
    // search for the received cells in the local data
+   // Rene: this has already been done in the very first general search step (see /ref do_point_search_c).
+   // So here we only need to access the results again. Stored behind get_search_id(*(method_conserv->search), i)
+
    for (i = 0; i < num_subdomains; ++i)
-      do_point_search_p3(x_coordinates, y_coordinates, num_cells,
-                         get_search_id(*(method_conserv->search), i), tgt_to_src+i,
-                         method_conserv->field->points[i][points_idx]);
+     get_search_id(*(method_conserv->search), i);
+
+     // Rene: ToDo
+     //  get_search_results      : relation between the target and source cells (per subdomain)
+     //  polygon_partial_weights : determine the partial weights
+     //  correct_weights         : normalize the partial areas (weights) of the intersections with the target area 
 
    // check for masked source cells
    enum masked * is_masked;
@@ -972,21 +1003,25 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
    user_data->compact_tgt_to_src = compact_tgt_to_src;
    user_data->tgt_to_subdomain = tgt_to_subdomain;
 
+   // Rene : ToDo
+   //
    // exchange results with other source processes
    // (processing continues asynchronously at do_search_continue_conserv
    // once the results are exchanged between the source processes)
-   exchange_results_init(method[0], global_ids, *num_interpolated_cells,
-                         num_cells, method_conserv->field->domain->comm,
-                         do_search_continue_conserv, user_data);
+   //
+   // provide an alternative to exchange_results_init
+   // - remove target cells from list which are treated elsewhere
+   // - send own information to handling process
+
 }
 
 static void 
-enddef_interpolation_method_conserv(struct interpolation_method ** method) {
+enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
 
    struct interpolation_method_conserv * method_conserv;
 
    method_conserv = (struct interpolation_method_conserv*)(method[0]);
-
+   //Rene: and this ?
    exchange_results_finish(method[0], method_conserv->field->domain->comm);
 
    if (method[1] != NULL)
@@ -994,9 +1029,9 @@ enddef_interpolation_method_conserv(struct interpolation_method ** method) {
 }
 
 static void 
-get_source_exchange_data_interpolation_method_conserv(
+get_source_exchange_data_interpolation_method_conserv (
    struct interpolation_method ** method,
-   struct interpolation_method_data_request *** data_request) {
+   struct interpolation_method_data_request *** data_request ) {
 
    struct interpolation_method_conserv * method_conserv;
 
@@ -1007,21 +1042,21 @@ get_source_exchange_data_interpolation_method_conserv(
 }
 
 static
-void delete_interpolation_method_conserv(struct interpolation_method * method) {
+void delete_interpolation_method_conserv ( struct interpolation_method * method ) {
 
    free(method);
 }
 
  static struct global_search const *
- get_global_search(struct interpolation_method * method) {
+ get_global_search ( struct interpolation_method * method ) {
  
    return ((struct interpolation_method_conserv*)(method))->search;
  }
 
  static void
- set_finish_callback(struct interpolation_method * method,
-                     void (*callback)(void * user_data),
-                     void * user_data) {
+ set_finish_callback ( struct interpolation_method * method,
+                       void (*callback)(void * user_data),
+                      void * user_data ) {
 
    struct interpolation_method_conserv * method_conserv;
 
