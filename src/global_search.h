@@ -56,6 +56,18 @@ struct global_search_tags {
    unsigned global_search_results;
 };
 
+struct source_search_results {
+
+  int global_id;
+  int tgt_rank;
+  struct domain * tgt_domain;
+  int unsigned local_cell_id; // id in the local copy of the remote tgt domain
+
+  unsigned ** overlapping_src_cells; // local ids of overlapping source cells
+                                     // [subdomain id]
+  unsigned * num_overlapping_src_cells_per_subdomain; // [subdomain id]
+};
+
 struct global_search {
 
    struct domain * local_domain;
@@ -97,6 +109,13 @@ struct global_search {
    struct dep_list ** cell_search_results; //!< contains for each target cell the
                                            //!< local ids of overlapping source cells
                                            //!< (dimension [remote process rank][local %subdomain index]) 
+
+  int * overlapping_tgt_ranks; // contains ranks of all target processes that have an
+                               // overlap with this source domain
+  unsigned num_overlapping_tgt_processes;
+  struct source_search_results * search_results; // contains search results for all target cells
+                                                 // is sorted by the the global tgt id
+  unsigned num_search_results; // number of entries in search_results
 };
 
 /**
@@ -193,6 +212,16 @@ int const * get_matching_global_tgt_ids(struct global_search const search,
  */
 struct dep_list * get_matching_local_cell_ids(struct global_search const search,
                                               unsigned rank);
+
+/**
+ * results the search results for a given target cell
+ * @param[in] search
+ * @param[in] global_cell_id global id of target cell
+ * @param[in] search results for the given target cell\n
+ *            NULL if there matching local source cells were found
+ */
+struct source_search_results const * get_search_results_for_tgt_cell (
+   struct global_search search, int global_cell_id);
 
 /**
  * gets the search %communicator

@@ -203,6 +203,11 @@ void global_search_receive_results_callback(struct communicator * comm,
    free(matching_global_cell_ids);
 }
 
+static int compare_int(const void * a, const void * b) {
+
+  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+}
+
 void global_search_receive_grid_callback(struct communicator * comm,
                                          struct comm_message msg, void * user_data) {
 
@@ -268,6 +273,47 @@ void global_search_receive_grid_callback(struct communicator * comm,
       unsigned global_tgt_ids_array_size = 0;
       unsigned num_global_tgt_ids = 0;
 
+      struct source_search_results * search_results;
+      unsigned num_remote_grid_cells = 0;
+
+      // count number of remote grid cells
+      for (i = 0; i < num_subdomains; ++i)
+         for (j = 0; j < num_remote_subdomains; ++j)
+            num_remote_grid_cells +=
+               get_num_grid_cells(
+                  *get_subdomain_grid(search->remote_domains[msg.src_rank], j));
+
+      search_results = malloc(num_remote_grid_cells * sizeof(*search_results));
+
+      {
+         unsigned offset = 0;
+
+         // get all global tgt ids
+         for (i = 0; i < num_subdomains; ++i)
+            for (j = 0; j < num_remote_subdomains; ++j) {
+
+               unsigned curr_num_global_ids = get_num_grid_cells(
+                  *get_subdomain_grid(search->remote_domains[msg.src_rank], j));
+               int const * curr_global_ids = get_global_ids(search->remote_domains+msg.src_rank,j, CELL);
+
+               for (k = 0; k < curr_num_global_ids; ++k) {
+                  search_results[k + offset].global_id = curr_global_ids[k];
+                  search_results[k + offset].tgt_rank = msg.src_rank;
+                  search_results[k + offset].tgt_domain = search->remote_domains +
+                                                          msg.src_rank;
+                  search_results[k + offset].local_cell_id = k;
+                  search_results[k + offset].overlapping_src_cells =
+                     calloc(num_subdomains,
+                            sizeof(*(search_results[k + offset].overlapping_src_cells)));
+                  search_results[k + offset].num_overlapping_src_cells_per_subdomain =
+                     calloc(num_subdomains,
+                            sizeof(*(search_results[k + offset].num_overlapping_src_cells_per_subdomain)));
+               }
+
+               offset += curr_num_global_ids;
+            }
+      }
+
       // do search
       for (i = 0; i < num_subdomains; ++i) {
 
@@ -275,6 +321,46 @@ void global_search_receive_grid_callback(struct communicator * comm,
          for (j = 0; j < num_remote_subdomains; ++j)
             do_cell_search(*get_subdomain_grid(search->remote_domains[msg.src_rank], j),
                            search->search_ids[i], temp_cell_search_results+j);
+
+         {
+            unsigned offset = 0;
+
+            for (j = 0; j < num_remote_subdomains; ++j) {
+
+               unsigned curr_num_cells = get_num_grid_cells(
+                  *get_subdomain_grid(search->remote_domains[msg.src_rank], j));
+
+               for (k = 0; k < curr_num_cells; ++k) {
+
+                  if (temp_cell_search_results[j].num_deps_per_element[k] != 0 &&
+                      search_results[offset + k].num_overlapping_src_cells_per_subdomain[i] == 0) {
+
+                     search_results[offset + k].overlapping_src_cells[i] =
+                        malloc(temp_cell_search_results[j].num_deps_per_element[k] *
+                           sizeof(*(search_results[offset + k].overlapping_src_cells[i])));
+
+                     const unsigned * matching_cell_ids =
+                        get_dependencies_of_element(temp_cell_search_results[j], k);
+                     unsigned num_matching_cells = 0;
+
+                     for (l = 0; l < temp_cell_search_results[j].num_deps_per_element[k]; ++l)
+                        if (!is_halo_value(search->local_domain, i, CELL, matching_cell_ids[l], NULL))
+                           search_results[offset + k].overlapping_src_cells[i][num_matching_cells++] =
+                              matching_cell_ids[l];
+
+                     if (num_matching_cells == 0) {
+                        free(search_results[offset + k].overlapping_src_cells[i]);
+                        search_results[offset + k].overlapping_src_cells[i] = NULL;
+                     }
+                     search_results[offset + k].num_overlapping_src_cells_per_subdomain[i] =
+                        num_matching_cells;
+                  }
+               }
+
+               offset += get_num_grid_cells(
+                  *get_subdomain_grid(search->remote_domains[msg.src_rank], j));
+            }
+         }
 
          unsigned * cell_search_results_dependencies = NULL;
          unsigned num_cell_search_results_dependencies = 0;
@@ -358,6 +444,66 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
          for (j = 0; j < num_remote_subdomains; ++j)
             free_dep_list(temp_cell_search_results + j);
+      }
+
+      // sort by global target ids
+      qsort(search_results, num_remote_grid_cells,
+            sizeof(*search_results), compare_int);
+
+      // extract cells for which no source cells were found
+      {
+         unsigned new_num_remote_grid_cells = 0;
+
+         // find remaining valid entries and remove double entries
+         for (i = 0; i < num_remote_grid_cells; ++i) {
+
+            if ((i != 0) && (search_results[i].global_id == search_results[i-1].global_id)) {
+
+               for (j = 0; j < num_subdomains; ++j)
+                  free(search_results[i].overlapping_src_cells[j]);
+               free(search_results[i].overlapping_src_cells);
+               free(search_results[i].num_overlapping_src_cells_per_subdomain);
+               continue;
+            }
+
+            for (j = 0; j < num_subdomains; ++j)
+               if (search_results[i].num_overlapping_src_cells_per_subdomain[j] != 0)
+                  break;
+
+            if (j != num_subdomains) {
+
+               if (new_num_remote_grid_cells != i)
+                  search_results[new_num_remote_grid_cells] = search_results[i];
+
+               ++new_num_remote_grid_cells;
+
+            } else {
+
+               free(search_results[i].overlapping_src_cells);
+               free(search_results[i].num_overlapping_src_cells_per_subdomain);
+            }
+         }
+
+         search->search_results = realloc(search->search_results,
+                                          (search->num_search_results +
+                                           new_num_remote_grid_cells) *
+                                          sizeof(*(search->search_results)));
+
+         memcpy(search->search_results + search->num_search_results,
+                search_results, new_num_remote_grid_cells *
+                sizeof(*search_results));
+
+         free(search_results);
+         search->num_search_results += new_num_remote_grid_cells;
+
+         if (new_num_remote_grid_cells > 0) {
+
+            search->overlapping_tgt_ranks = realloc(search->overlapping_tgt_ranks,
+                                                    (search->num_overlapping_tgt_processes + 1) *
+                                                    sizeof(*(search->overlapping_tgt_ranks)));
+
+            search->overlapping_tgt_ranks[search->num_overlapping_tgt_processes++] = msg.src_rank;
+         }
       }
 
       global_tgt_ids = realloc(global_tgt_ids, num_global_tgt_ids * sizeof(*global_tgt_ids));
@@ -609,6 +755,10 @@ void init_global_search(struct global_search * search,
    search->num_other_domain_processes = 0;
    search->same_domain_ranks = malloc(comm_size * sizeof(*(search->same_domain_ranks)));
    search->other_domain_ranks = malloc(comm_size * sizeof(*(search->other_domain_ranks)));
+   search->overlapping_tgt_ranks = NULL;
+   search->num_overlapping_tgt_processes = 0;
+   search->search_results = NULL;
+   search->num_search_results = 0;
 
    unsigned remote_domain_name_length;
 
@@ -699,6 +849,13 @@ void enddef_global_search(struct global_search * search) {
    comm_wait(search->comm, search->tags.global_search_grid_data);
    comm_wait(search->comm, search->tags.global_search_results_header);
    comm_wait(search->comm, search->tags.global_search_results);
+
+   // sort the search results by global tgt_ids
+   qsort(search->search_results, search->num_search_results,
+         sizeof(*(search->search_results)), compare_int);
+   // sort ranks of all processes that have an overlap with the local rank
+   qsort(search->overlapping_tgt_ranks, search->num_overlapping_tgt_processes,
+         sizeof(*(search->overlapping_tgt_ranks)), compare_int);
 }
 
 unsigned get_search_id(struct global_search const search,
@@ -720,18 +877,13 @@ int source_process_has_overlap_with(struct global_search search,
       abort_message ( "ERROR: local domain is not registered as a souce.", __FILE__, __LINE__ );
 
    unsigned i;
-   unsigned num_subdomains;
 
-   num_subdomains = get_num_subdomains(search.local_domain);
-
-   if (search.cell_search_results[rank] == NULL)
-      return 1 == 0;
-
-   for (i = 0; i < num_subdomains; ++i)
-      if (0 < get_total_num_dependencies(search.cell_search_results[rank][i]))
+   for (i = 0; i < search.num_overlapping_tgt_processes; ++i)
+      if (search.overlapping_tgt_ranks[i] == rank)
          break;
 
-   return (i != num_subdomains);
+   return (i != search.num_overlapping_tgt_processes);
+   unsigned num_subdomains;
 }
 
 int target_process_has_overlap_with(struct global_search search,
@@ -772,7 +924,10 @@ int const * get_matching_global_tgt_ids(struct global_search const search,
    if (rank >= get_comm_size(*(search.comm)))
       abort_message ( "ERROR: rank does not fit.", __FILE__, __LINE__ );
 
-   return search.global_tgt_ids[rank][subdomain_idx];
+   if (search.global_tgt_ids[rank] == NULL)
+      return NULL;
+   else
+      return search.global_tgt_ids[rank][subdomain_idx];
 }
 
 struct dep_list * get_matching_local_cell_ids(struct global_search const search,
@@ -788,6 +943,16 @@ struct dep_list * get_matching_local_cell_ids(struct global_search const search,
    }
 
    return search.matching_local_cell_ids + rank;
+}
+
+struct source_search_results const * get_search_results_for_tgt_cell (
+   struct global_search search, int global_cell_id) {
+
+   for (unsigned i = 0; i < search.num_search_results; ++i)
+      if (search.search_results[i].global_id == global_cell_id)
+         return search.search_results+i;
+
+   return NULL;
 }
 
 struct communicator * get_communicator(struct global_search search) {
@@ -893,6 +1058,17 @@ void free_global_search(struct global_search * search) {
       free(search->remote_domains);
       free(search->remote_domain_is_initialised);
    }
+
+   free(search->overlapping_tgt_ranks);
+
+   for (i = 0; i < search->num_search_results; ++i) {
+
+      for (j = 0; j < num_subdomains; ++j)
+         free(search->search_results[i].overlapping_src_cells[j]);
+      free(search->search_results[i].overlapping_src_cells);
+      free(search->search_results[i].num_overlapping_src_cells_per_subdomain);
+   }
+   free(search->search_results);
 
    free(search->same_domain_ranks);
    free(search->other_domain_ranks);
