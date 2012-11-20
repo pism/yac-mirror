@@ -86,7 +86,9 @@ public class XmlDomHandlerTest {
 			assertTrue(component.getId() != null);
 			assertTrue(component.getName() != null);
 			assertTrue(component.getModel() != null);
-			// TODO ...
+			assertTrue(component.getSimulated() != null);
+			// TODO test for timestep
+			assertTrue(component.getTimestepUnit() != null);
 		}
 		
 		Map<Integer, String> transients = coupling.getTransients();
@@ -101,21 +103,54 @@ public class XmlDomHandlerTest {
 		assertTrue(couples != null);
 		assertTrue(couples.size() > 0);
 		for (Couple couple : couples) {
+			assertTrue(couple != null);
+			assertTrue(couple.getComponent1() != couple.getComponent2());	
+			
 			List<TransientCouple> transientCouples = couple
 					.getTransientCouples();
 			assertTrue(transientCouples != null);
 			assertTrue(transientCouples.size() > 0);
-			// TODO ...
+			
 			for (TransientCouple transientCouple : transientCouples) {
 				System.out.println(transientCouple);
 				assertTrue(transientCouple != null);
+				
+				assertTrue(transientCouple.getSource() != transientCouple
+						.getTarget());
+				assertTrue(transientCouple.getCouplingPeriod() > 0);
+				assertTrue(transientCouple.getCouplingPeriodUnit() != null);
+				assertTrue(transientCouple.getCouplingOperation() != null);
+				// TODO test for lag
+				assertTrue(transientCouple.getLagUnit() != null);
+				// TODO reference or {1,2} ?
+				// assertTrue(transientCouple.getInterpolationDoneBy()...);
+				
 				List<Interpolation> interpolations = transientCouple
 						.getInterpolations();
 				assertTrue(interpolations != null);
 				assertTrue(interpolations.size() > 0);
-				// TODO ...
+				for (Interpolation interpolation : interpolations) {
+					assertTrue(interpolation != null);
+					assertTrue(interpolation.getMethod() != null);
+				}
+				
+				assertTrue(transientCouple.getDebugOutputDoneBy() != null);
+				// TODO test for enforce_write_restart
 			}
 		}
 	}
+	
+	@Test
+	public void testIsCoupling() {
+		handler = new XmlDomHandler(EXAMPLE_COUPLING_XML_FILEPATH);
+		assertTrue(handler.isCoupling());
+		assertFalse(handler.isComponent());
+	}
 
+	@Test
+	public void testIsComponent() {
+		handler = new XmlDomHandler(EXAMPLE_COMPONENT_XML_FILEPATH);
+		assertTrue(handler.isComponent());
+		assertFalse(handler.isCoupling());		
+	}
 }

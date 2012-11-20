@@ -36,6 +36,7 @@ import java.util.Map;
  */
 public class Component {
 
+	// TODO consistency: String OR int at id and timestep
 	private String id;
 	private String name;
 	private String model;
