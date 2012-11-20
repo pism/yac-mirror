@@ -32,12 +32,12 @@ import java.util.Map;
 import org.junit.Ignore;
 import org.junit.Test;
 
+import util.XmlDomHandler;
 import xml.Component;
 import xml.Couple;
 import xml.Coupling;
 import xml.Interpolation;
 import xml.TransientCouple;
-import xml.XmlDomHandler;
 
 /**
  * JUnit tests for {@link XmlDomHandler}.

@@ -22,7 +22,7 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package xml;
+package util;
 
 import gui.ComponentPanel;
 
@@ -56,8 +56,10 @@ import org.xml.sax.ErrorHandler;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
 
-import util.OpenFileChooser;
+import xml.Component;
 import xml.Couple;
+import xml.Coupling;
+import xml.Dom;
 import xml.Interpolation;
 import xml.TransientCouple;
 

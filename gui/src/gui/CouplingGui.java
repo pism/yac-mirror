@@ -42,7 +42,7 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
-import xml.XmlDomHandler;
+import util.XmlDomHandler;
 
 /**
  * Main class of CouplingGUI.<br>

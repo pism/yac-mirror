@@ -49,8 +49,8 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 import util.OpenFileChooser;
+import util.XmlDomHandler;
 import xml.Component;
-import xml.XmlDomHandler;
 
 /**
  * javax.swing.JPanel for Component, holding transients with coupling 
