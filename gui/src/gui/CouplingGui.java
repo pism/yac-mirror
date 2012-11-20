@@ -42,7 +42,7 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
-import util.CouplingXMLBuilder;
+import xml.XmlDomHandler;
 
 /**
  * Main class of CouplingGUI.<br>
@@ -285,7 +285,7 @@ public class CouplingGui extends JFrame {
 	 * Save current coupling to xml file.
 	 */
 	private void saveCurrentCoupling() {
-		CouplingXMLBuilder.saveCurrentCoupling(componentLeft, componentRight,
+		XmlDomHandler.saveCurrentCoupling(componentLeft, componentRight,
 				savedContent);		
 	}
 	

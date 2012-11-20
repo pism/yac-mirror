@@ -26,6 +26,10 @@ package xml;
 
 import java.util.List;
 
+/**
+ * Java representation of &lt;interpolation&gt; xml element as specified in
+ * coupling.xsd.
+ */
 public class Interpolation {
 	
 	private String method;

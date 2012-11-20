@@ -26,6 +26,14 @@ package xml;
 
 import java.util.Map;
 
+/**
+ * Java representation of &lt;component&gt; xml element as specified in
+ * <li>coupling.xsd</li>
+ * <li>component.xsd</li>
+ * 
+ * <br>
+ * Each representation can be created by using the corresponding constructor.
+ */
 public class Component {
 
 	private String id;
@@ -35,9 +43,20 @@ public class Component {
 	private int timestep;
 	private String timestepUnit;
 	private Map<Integer, String> transients;
-	private Map<Integer, Integer> transientRefs;
+	private Map<Integer, Integer> transientGridRefs;
 	private Map<Integer, String> grids;
 	
+	/**
+	 * Creates representation of &lt;component&gt; xml element as specified in
+	 * component.xsd.
+	 * 
+	 * @param id			text content of &lt;id&gt; element
+	 * @param name			text content of &lt;name&gt; element
+	 * @param model			text content of &lt;model&gt; element
+	 * @param simulated		text content of &lt;simulated&gt; element
+	 * @param transients	mapped values of attributes 'id' and 'transient_standard_name' of &lt;transient&gt; elements
+	 * @param grids			mapped values of 'id' attribute and text content of &lt;grid&gt; elements
+	 */
 	public Component(String id, String name, String model, String simulated, 
 			Map<Integer, String> transients, Map<Integer, String> grids) {
 		this.id = id;
@@ -48,6 +67,18 @@ public class Component {
 		this.grids = grids;
 	}
 	
+	/**
+	 * Creates representation of &lt;component&gt; xml element as specified in
+	 * coupling.xsd.
+	 * 
+	 * @param id				value of attribute 'id' of &lt;component&gt; element
+	 * @param name				text content of &lt;name&gt; element
+	 * @param model				text content of &lt;model&gt; element
+	 * @param simulated			text content of &lt;simulated&gt; element
+	 * @param timestep			text content of &lt;timestep&gt; element
+	 * @param timestepUnit		value of attribute 'unit' of &lt;timestep&gt; element
+	 * @param transientGridRefs	mapped values of attributes 'id_ref' and 'uses_grid' of &lt;transient&gt; element
+	 */
 	public Component(String id, String name, String model, String simulated, 
 			int timestep, String timestepUnit, 
 			Map<Integer, Integer> transientRefs) {
@@ -57,7 +88,7 @@ public class Component {
 		this.simulated = simulated;
 		this.timestep = timestep;
 		this.timestepUnit = timestepUnit;
-		this.transientRefs = transientRefs;
+		this.transientGridRefs = transientRefs;
 	}
 
 	public String getId() {
@@ -117,11 +148,11 @@ public class Component {
 	}
 	
 	public Map<Integer, Integer> getTransientRefs() {
-		return transientRefs;
+		return transientGridRefs;
 	}
 	
 	public void setTransientRefs(Map<Integer, Integer> transientRefs) {
-		this.transientRefs = transientRefs;
+		this.transientGridRefs = transientRefs;
 	}
 
 	public Map<Integer, String> getGrids() {
@@ -157,7 +188,7 @@ public class Component {
 		builder.append(transients);
 		builder.append("'\n");
 		builder.append("transientRefs='");
-		builder.append(transientRefs);
+		builder.append(transientGridRefs);
 		builder.append("'\n");
 		builder.append("grids='");
 		builder.append(grids);

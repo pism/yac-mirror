@@ -26,6 +26,11 @@ package xml;
 
 import java.util.List;
 
+/**
+ * Java representation of &lt;couple&gt; xml element as specified in
+ * coupling.xsd.
+ *
+ */
 public class Couple {
 	
 	private int component1;

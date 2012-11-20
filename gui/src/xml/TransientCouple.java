@@ -26,6 +26,10 @@ package xml;
 
 import java.util.List;
 
+/**
+ * Java representation of &lt;transient_couple&gt; xml element as specified in
+ * coupling.xsd.
+ */
 public class TransientCouple {
 	
 	private int transientID;

@@ -28,7 +28,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Java representation of &lt;coupling&gt; element, according to coupling.xsd.
+ * Java representation of &lt;coupling&gt; xml element as specified in
+ * coupling.xsd.
  */
 public class Coupling {
 	

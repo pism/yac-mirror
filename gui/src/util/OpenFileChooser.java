@@ -31,6 +31,9 @@ import javax.swing.JPanel;
 import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
+/**
+ * File chooser for opening XML files.
+ */
 public class OpenFileChooser {
 	
 	private static final String FILTER_DESCRIPTION = "XML files";
@@ -38,10 +41,20 @@ public class OpenFileChooser {
 	
 	private JPanel parentPanel;
 	
+	/**
+	 * @param parent JPanel that opens dialog window with JFileChooser
+	 */
 	public OpenFileChooser(JPanel parent) {
 		parentPanel = parent;
 	}
 	
+	/**
+	 * Creates JFileChooser.<br>
+	 * 
+	 * Filters files with '.xml' extension.
+	 * 
+	 * @return File chosen by user
+	 */
 	public File chooseFile() {
 		JFileChooser fileChooser = new JFileChooser();
 		FileFilter filter = new FileNameExtensionFilter(FILTER_DESCRIPTION, 
