@@ -424,7 +424,7 @@ int main (void) {
             PUT_ERR("error in comm_pack_size\n");
 
          char send_buffer[2][2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned)];
-         struct communicator comm[2] = {comm_a, comm_b};
+         struct communicator * comm[2] = {&comm_a, &comm_b};
 
          for (int i = 0; i < 2; ++i) {
 
@@ -432,24 +432,24 @@ int main (void) {
 
             comm_pack(send_data_dble[i], 2, COMM_DBLE, send_buffer[i],
                       2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned),
-                      &position, comm[i]);
+                      &position, *comm[i]);
             comm_pack(send_data_int[i], 2, COMM_INT, send_buffer[i],
                       2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned),
-                      &position, comm[i]);
+                      &position, *comm[i]);
             comm_pack(send_data_uint[i], 2, COMM_UINT, send_buffer[i],
                       2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned),
-                      &position, comm[i]);
+                      &position, *comm[i]);
          }
 
          unsigned count = 2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned);
 
          for (int i = 0; i < 2; ++i)
-            comm_bsend(send_buffer[i], count, COMM_PACKED, i^1, 0, comm+i);
+            comm_bsend(send_buffer[i], count, COMM_PACKED, i^1, 0, comm[i]);
 
          char recv_buffer[2][count];
 
          for (int i = 0; i < 2; ++i)
-            comm_recv(recv_buffer[i], &count, COMM_PACKED, i^1, 0, comm+i);
+            comm_recv(recv_buffer[i], &count, COMM_PACKED, i^1, 0, comm[i]);
 
          double   recv_data_dble[2];
          int      recv_data_int [2];
@@ -460,11 +460,11 @@ int main (void) {
             int position = 0;
 
             comm_unpack(recv_buffer[i], count, &position, recv_data_dble, 2, COMM_DBLE,
-                        comm[i]);
+                        *comm[i]);
             comm_unpack(recv_buffer[i], count, &position, recv_data_int, 2, COMM_INT,
-                        comm[i]);
+                        *comm[i]);
             comm_unpack(recv_buffer[i], count, &position, recv_data_uint, 2, COMM_UINT,
-                        comm[i]);
+                        *comm[i]);
 
             for (int j = 0; j < 2; ++j) {
 
