@@ -177,19 +177,6 @@ int target_process_has_overlap_with(struct global_search search,
                                     int rank);
 
 /**
- * returns the search results for a given %subdomain and rank
- * @param[in] search
- * @param[in] subdomain_idx index of the respective %subdomain
- * @param[in] rank of a process in the search %communicator
- * @return dependency list containing for all target cells that
- *         have an overlap with the local subdomain the matching
- *         local cell ids(only available on domains that are source)
- */
-struct dep_list * get_search_results(struct global_search const search,
-                                     unsigned subdomain_idx,
-                                     unsigned rank);
-
-/**
  * returns the global ids of the target cell that have an overlap with the given %subdomain
  * @param[in] search
  * @param[in] subdomain_idx index of the respective %subdomain

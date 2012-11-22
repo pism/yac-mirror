@@ -895,22 +895,6 @@ int target_process_has_overlap_with(struct global_search search,
    return (0 < get_total_num_dependencies(search.matching_local_cell_ids[rank]));
 }
 
-struct dep_list * get_search_results(struct global_search const search,
-                                     unsigned subdomain_idx,
-                                     unsigned rank) {
-
-   if (!search.local_domain_is_source)
-      abort_message ( "ERROR: local domain is not registered as a source.", __FILE__, __LINE__ );
-
-   if (subdomain_idx >= search.local_domain->num_subdomains)
-      abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
-
-   if (rank >= get_comm_size(*(search.comm)))
-      abort_message ( "ERROR: rank does not fit.", __FILE__, __LINE__ );
-
-   return search.cell_search_results[rank] + subdomain_idx;
-}
-
 int const * get_matching_global_tgt_ids(struct global_search const search,
                                         unsigned subdomain_idx,
                                         unsigned rank) {

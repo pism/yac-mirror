@@ -163,10 +163,8 @@ int main (void) {
       // check source results
       //---------------------
 
-      struct dep_list * results;
       int const * global_tgt_ids;
 
-      results = get_search_results(search[0], 0, 1);
       global_tgt_ids = get_matching_global_tgt_ids(search[0], 0, 1);
 
       unsigned ref_num_src_per_tgt[4] = {1,2,2,4};
