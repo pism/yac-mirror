@@ -94,12 +94,16 @@ struct global_search {
    unsigned * other_domain_ranks;
 
    // data of target domains
-   struct dep_list * matching_local_cell_ids;
-                                   //!< contains for all ranks in comm a dependency list
-                                   //!< that contains for each local subdomain the local
-                                   //!< ids of cells that have an overlap with the
-                                   //!< respective remote process
-                                   //!< (dimension [rank])
+   struct {
+      struct dep_list matching_local_cell_ids;
+                                      //!< contains for all ranks in comm a dependency list
+                                      //!< that contains for each local subdomain the local
+                                      //!< ids of cells that have an overlap with the
+                                      //!< respective remote process
+                                      //!< (dimension [rank])
+      int rank;
+   } * tgt_search_results;
+   unsigned num_overlapping_src_processes;
 
    // data of source domains
    unsigned * search_ids;  //!< search id (see \ref search_init) for each local %subdomain
@@ -107,9 +111,9 @@ struct global_search {
   int * overlapping_tgt_ranks; //!< contains ranks of all target processes that have an
                                //!< overlap with this source domain
   unsigned num_overlapping_tgt_processes;
-  struct source_search_results * search_results; //!< contains search results for all target cells
-                                                 //!< is sorted by the the global tgt id
-  unsigned num_search_results; //!< number of entries in search_results
+  struct source_search_results * src_search_results; //!< contains search results for all target cells
+                                                     //!< is sorted by the the global tgt id
+  unsigned num_src_search_results; //!< number of entries in search_results
 };
 
 /**
@@ -176,10 +180,12 @@ int target_process_has_overlap_with(struct global_search search,
  * valid for target domains)
  * @param[in] search
  * @param[in] rank   rank of a process
- * @return           dependency list containing the overlapping local cell ids of each subdomain
+ * @return           dependency list containing the overlapping local cell
+ *                   ids of each subdomain \n
+ *                   NULL if there is no overlap with the given process
  */
-struct dep_list * get_matching_local_cell_ids(struct global_search const search,
-                                              unsigned rank);
+struct dep_list const * get_matching_local_cell_ids(struct global_search const search,
+                                                    unsigned rank);
 
 /**
  * results the search results for a given target cell

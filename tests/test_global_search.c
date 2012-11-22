@@ -208,7 +208,7 @@ int main (void) {
       // check target results
       //---------------------
 
-      struct dep_list * matching_local_cells;
+      struct dep_list const * matching_local_cells;
 
       matching_local_cells = get_matching_local_cell_ids(search[1], 0);
 
@@ -397,7 +397,7 @@ int main (void) {
       // check target results
       //---------------------
 
-      struct dep_list * matching_local_cells;
+      struct dep_list const * matching_local_cells;
 
       for (k = 0; k < 2; ++k) {
 
@@ -615,7 +615,7 @@ int main (void) {
       // check target results
       //---------------------
 
-      struct dep_list * matching_local_cells;
+      struct dep_list const * matching_local_cells;
 
       for (k = 0; k < 2; ++k) {
 

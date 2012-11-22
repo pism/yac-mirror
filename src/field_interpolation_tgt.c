@@ -306,7 +306,7 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
    unsigned i, j;
 
-   struct dep_list * search_results;
+   struct dep_list const * search_results;
 
    search_results = get_matching_local_cell_ids(*search, rank);
 
@@ -314,10 +314,13 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
    unsigned num_matching_local_cell_ids;
 
    *num_points_to_send = 0;
+   *point_coords = NULL;
+   *global_ids = NULL;
 
-   // for all subdomains
-   for (i = 0; i < num_subdomains; ++i)
-      *num_points_to_send += search_results->num_deps_per_element[i];
+   if (search_results != NULL)
+      // for all subdomains
+      for (i = 0; i < num_subdomains; ++i)
+         *num_points_to_send += search_results->num_deps_per_element[i];
 
    unsigned has_cell_coordinates = 1;
 
@@ -332,8 +335,8 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
    *global_ids = malloc(*num_points_to_send * sizeof(**global_ids));
    if (has_cell_coordinates)
       *point_coords = malloc(*num_points_to_send * 2 * sizeof(**point_coords));
-   else
-      *point_coords = NULL;
+
+   if (search_results == NULL) return;
 
    int * curr_global_id;
    double * curr_point_coords;
@@ -408,9 +411,11 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
    *point_coords = NULL;
    unsigned point_coords_array_size = 0;
 
-   struct dep_list * search_results;
+   struct dep_list const * search_results;
 
    search_results = get_matching_local_cell_ids(*search, rank);
+
+   if (search_results == NULL) return;
 
    unsigned const * matching_local_cell_ids;
    unsigned num_matching_local_cell_ids;
@@ -627,9 +632,11 @@ void print_non_overlapping_cells(struct field_interpolation_tgt * interp_tgt,
 
       if (i == comm_rank) continue;
 
-      struct dep_list * overlapping_cells;
+      struct dep_list const * overlapping_cells;
 
       overlapping_cells = get_matching_local_cell_ids(*search, i);
+
+      if (overlapping_cells == NULL) continue;
 
       if (get_total_num_dependencies(*(struct dep_list*)overlapping_cells) == 0)
          continue;
