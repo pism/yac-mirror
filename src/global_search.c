@@ -253,10 +253,6 @@ void global_search_receive_grid_callback(struct communicator * comm,
       num_subdomains = get_num_subdomains(search->local_domain);
       num_remote_subdomains = get_num_subdomains(search->remote_domains+msg.src_rank);
 
-      struct dep_list * temp_cell_search_results;
-
-      temp_cell_search_results = malloc(num_remote_subdomains * sizeof(*temp_cell_search_results));
-
       int * matching_remote_global_ids;
       unsigned matching_remote_global_ids_array_size;
       unsigned num_matching_remote_global_ids;
@@ -311,53 +307,49 @@ void global_search_receive_grid_callback(struct communicator * comm,
       // do search
       for (i = 0; i < num_subdomains; ++i) {
 
-         // search the remote points on the local process
-         for (j = 0; j < num_remote_subdomains; ++j)
+         unsigned offset = 0;
+         struct dep_list temp_cell_search_results;
+
+         for (j = 0; j < num_remote_subdomains; ++j) {
+
             do_cell_search(*get_subdomain_grid(search->remote_domains[msg.src_rank], j),
-                           search->search_ids[i], temp_cell_search_results+j);
+                           search->search_ids[i], &temp_cell_search_results);
 
-         {
-            unsigned offset = 0;
+            unsigned curr_num_cells = get_num_grid_cells(
+               *get_subdomain_grid(search->remote_domains[msg.src_rank], j));
 
-            for (j = 0; j < num_remote_subdomains; ++j) {
+            for (k = 0; k < curr_num_cells; ++k) {
 
-               unsigned curr_num_cells = get_num_grid_cells(
-                  *get_subdomain_grid(search->remote_domains[msg.src_rank], j));
+               if (temp_cell_search_results.num_deps_per_element[k] != 0 &&
+                   search_results[offset + k].num_overlapping_src_cells_per_subdomain[i] == 0) {
 
-               for (k = 0; k < curr_num_cells; ++k) {
+                  search_results[offset + k].overlapping_src_cells[i] =
+                     malloc(temp_cell_search_results.num_deps_per_element[k] *
+                        sizeof(*(search_results[offset + k].overlapping_src_cells[i])));
 
-                  if (temp_cell_search_results[j].num_deps_per_element[k] != 0 &&
-                      search_results[offset + k].num_overlapping_src_cells_per_subdomain[i] == 0) {
+                  const unsigned * matching_cell_ids =
+                     get_dependencies_of_element(temp_cell_search_results, k);
+                  unsigned num_matching_cells = 0;
 
-                     search_results[offset + k].overlapping_src_cells[i] =
-                        malloc(temp_cell_search_results[j].num_deps_per_element[k] *
-                           sizeof(*(search_results[offset + k].overlapping_src_cells[i])));
+                  for (l = 0; l < temp_cell_search_results.num_deps_per_element[k]; ++l)
+                     if (!is_halo_value(search->local_domain, i, CELL, matching_cell_ids[l], NULL))
+                        search_results[offset + k].overlapping_src_cells[i][num_matching_cells++] =
+                           matching_cell_ids[l];
 
-                     const unsigned * matching_cell_ids =
-                        get_dependencies_of_element(temp_cell_search_results[j], k);
-                     unsigned num_matching_cells = 0;
-
-                     for (l = 0; l < temp_cell_search_results[j].num_deps_per_element[k]; ++l)
-                        if (!is_halo_value(search->local_domain, i, CELL, matching_cell_ids[l], NULL))
-                           search_results[offset + k].overlapping_src_cells[i][num_matching_cells++] =
-                              matching_cell_ids[l];
-
-                     if (num_matching_cells == 0) {
-                        free(search_results[offset + k].overlapping_src_cells[i]);
-                        search_results[offset + k].overlapping_src_cells[i] = NULL;
-                     }
-                     search_results[offset + k].num_overlapping_src_cells_per_subdomain[i] =
-                        num_matching_cells;
+                  if (num_matching_cells == 0) {
+                     free(search_results[offset + k].overlapping_src_cells[i]);
+                     search_results[offset + k].overlapping_src_cells[i] = NULL;
                   }
+                  search_results[offset + k].num_overlapping_src_cells_per_subdomain[i] =
+                     num_matching_cells;
                }
-
-               offset += get_num_grid_cells(
-                  *get_subdomain_grid(search->remote_domains[msg.src_rank], j));
             }
-         }
 
-         for (j = 0; j < num_remote_subdomains; ++j)
-            free_dep_list(temp_cell_search_results + j);
+            offset += get_num_grid_cells(
+               *get_subdomain_grid(search->remote_domains[msg.src_rank], j));
+
+            free_dep_list(&temp_cell_search_results);
+         }
       }
 
       // sort by global target ids
@@ -438,8 +430,6 @@ void global_search_receive_grid_callback(struct communicator * comm,
       // send header
       comm_bsend(&num_global_tgt_ids, 1, COMM_UINT, msg.src_rank,
                  search->tags.global_search_results_header, comm);
-
-      free(temp_cell_search_results);
    }
 }
 
