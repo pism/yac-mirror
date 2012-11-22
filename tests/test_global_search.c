@@ -163,17 +163,9 @@ int main (void) {
       // check source results
       //---------------------
 
-      int const * global_tgt_ids;
-
-      global_tgt_ids = get_matching_global_tgt_ids(search[0], 0, 1);
-
       unsigned ref_num_src_per_tgt[4] = {1,2,2,4};
       unsigned ref_src_per_tgt[4][4] = {{0},{0,1},{0,2},{0,1,2,3}};
       int ref_global_tgt_ids[4] = {0,1,2,3};
-
-      if (!check_ids(global_tgt_ids, ref_global_tgt_ids, 4))
-         PUT_ERR("error in get_matching_global_tgt_ids; wrong global target ids "
-                 "(onedirectional 2 PEs)\n");
 
       for (i = 0; i < 4; ++i) {
 
@@ -356,20 +348,12 @@ int main (void) {
       // check source results
       //---------------------
 
-      int const * global_tgt_ids;
-
       unsigned ref_num_src_per_tgt[2][4] = {{1,2,2,4},{4,2,2,1}};
       unsigned ref_src_per_tgt[2][4][4] = {{{0},{0,1},{0,2},{0,1,2,3}},
                                            {{0,1,2,3},{1,3},{2,3},{3}}};
       int ref_global_tgt_ids[4] = {0,1,2,3};
 
       for (k = 0; k < 2; ++k) {
-
-         global_tgt_ids = get_matching_global_tgt_ids(search[k], 0, k^1);
-
-         if (!check_ids(global_tgt_ids, ref_global_tgt_ids, 4))
-            PUT_ERR("error in get_matching_global_tgt_ids; wrong global target ids "
-                    "(bidirectional 2 PEs)\n");
 
          for (i = 0; i < 4; ++i) {
 
@@ -578,20 +562,12 @@ int main (void) {
       // check source results
       //---------------------
 
-      int const * global_tgt_ids;
-
       unsigned ref_num_src_per_tgt[2][6] = {{4,2,4,2,4,2},{2,4,2,4,2,4}};
       unsigned ref_src_per_tgt[2][6][4] = {{{0,1,3,4},{1,4},{3,4,6,7},{4,7},{6,7,9,10},{7,10}},
                                            {{1,4},{1,2,4,5},{4,7},{4,5,7,8},{7,10},{7,8,10,11}}};
       int ref_global_tgt_ids[2][6] = {{0,1,3,4,6,7},{1,2,4,5,7,8}};
 
       for (k = 0; k < 2; ++k) {
-
-         global_tgt_ids = get_matching_global_tgt_ids(search[k], 0, 2);
-
-         if (!check_ids(global_tgt_ids, ref_global_tgt_ids[k], 4))
-            PUT_ERR("error in get_matching_global_tgt_ids; wrong global target ids "
-                    "(onedirectional 2 PEs)\n");
 
          for (i = 0; i < 6; ++i) {
 
@@ -804,8 +780,6 @@ int main (void) {
       // check source results
       //---------------------
 
-      int const * global_tgt_ids;
-
       unsigned ref_num_src_per_tgt[2][2][16] = {{{2,1,0,0,4,2,0,0,4,2,0,0,2,1,0,0},
                                                  {0,0,1,2,0,0,2,4,0,0,2,4,0,0,1,2}},
                                                 {{2,4,1,2,0,0,0,0,4,2,2,1,0,0,0,0},
@@ -818,8 +792,6 @@ int main (void) {
                                                 {2,3,6,7},{3,7},{6,7},{7},{-1},{-1},{-1},{-1}},
                                                {{-1},{-1},{-1},{-1},{0},{0,1},{0,4},{0,1,4,5},
                                                 {-1},{-1},{-1},{-1},{2,3},{3},{2,3,6,7},{3,7}}}};
-      int ref_global_tgt_ids[2][2][8] = {{{0,1,4,5,8,9,12,13},{2,3,6,7,10,11,14,15}},
-                                         {{0,1,2,3,8,9,10,11},{4,5,6,7,12,13,14,15}}};
 
       // for both processes
       for (k = 0; k < 2; ++k) {
@@ -867,17 +839,6 @@ int main (void) {
                      PUT_ERR("error in get_search_results_for_tgt_cell; wrong "
                              "source cells (bidirectional 2 PEs 2 subdomains)\n");
                }
-            }
-         }
-
-         // for both subdomains
-         for(i = 0; i < 2; ++i) {
-
-            global_tgt_ids = get_matching_global_tgt_ids(search[k], i, k^1);
-
-            if (!check_ids(global_tgt_ids, ref_global_tgt_ids[k][i], 8)) {
-               PUT_ERR("error in get_matching_global_tgt_ids; wrong global target ids "
-                       "(bidirectional 2 PEs 2 subdomains)\n");
             }
          }
 
@@ -1008,10 +969,6 @@ int main (void) {
       //---------------------
       // check source results
       //---------------------
-
-      if (get_matching_global_tgt_ids(search[0], 0, 1) != NULL)
-         PUT_ERR("error in routine get_matching_global_tgt_ids "
-                 "(onedirectional 2 PEs)\n");
 
       if (source_process_has_overlap_with(search[0], 0))
          PUT_ERR("error in routine source_process_has_overlap_with\n");
