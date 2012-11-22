@@ -196,6 +196,13 @@ int main (void) {
              (int*)ref_src_per_tgt[i], ref_num_src_per_tgt[i]))
             PUT_ERR("error in get_search_results_for_tgt_cell; wrong "
                     "source cells (onedirectional 2 PEs)\n");
+
+         if (curr_result->num_other_src_ranks != 0)
+            PUT_ERR("error in get_search_results_for_tgt_cell; wrong number of "
+                    "other source ranks\n");
+
+         if (curr_result->other_src_ranks != NULL)
+            PUT_ERR("error in get_search_results_for_tgt_cell; other source ranks\n");
       }
 
       if (source_process_has_overlap_with(search[0], 0))
@@ -384,6 +391,13 @@ int main (void) {
                 (int*)ref_src_per_tgt[k][i], ref_num_src_per_tgt[k][i]))
                PUT_ERR("error in get_search_results_for_tgt_cell; wrong "
                        "source cells (bidirectional 2 PEs)\n");
+
+            if (curr_result->num_other_src_ranks != 0)
+               PUT_ERR("error in get_search_results_for_tgt_cell; wrong number of "
+                       "other source ranks\n");
+
+            if (curr_result->other_src_ranks != NULL)
+               PUT_ERR("error in get_search_results_for_tgt_cell; other source ranks\n");
          }
 
          if (!source_process_has_overlap_with(search[k], k^1))
@@ -566,6 +580,8 @@ int main (void) {
       unsigned ref_src_per_tgt[2][6][4] = {{{0,1,3,4},{1,4},{3,4,6,7},{4,7},{6,7,9,10},{7,10}},
                                            {{1,4},{1,2,4,5},{4,7},{4,5,7,8},{7,10},{7,8,10,11}}};
       int ref_global_tgt_ids[2][6] = {{0,1,3,4,6,7},{1,2,4,5,7,8}};
+      unsigned ref_num_other_src_ranks[2][6] = {{0,1,0,1,0,1},{1,0,1,0,1,0}};
+      unsigned ref_other_src_ranks[2][6] = {{-1,1,-1,1,-1,1},{0,-1,0,-1,0,-1}};
 
       for (k = 0; k < 2; ++k) {
 
@@ -598,6 +614,20 @@ int main (void) {
                 (int*)ref_src_per_tgt[k][i], ref_num_src_per_tgt[k][i]))
                PUT_ERR("error in get_search_results_for_tgt_cell; wrong "
                        "source cells (onedirectional 2 PEs)\n");
+
+            if (curr_result->num_other_src_ranks != ref_num_other_src_ranks[k][i])
+               PUT_ERR("error in get_search_results_for_tgt_cell; "
+                       "wrong number of other source ranks (onedirectional 2 PEs)\n");
+
+            if (ref_num_other_src_ranks[k][i] == 0) {
+               if (curr_result->other_src_ranks != NULL)
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong "
+                          "other source ranks (onedirectional 2 PEs)\n");
+            } else {
+               if (curr_result->other_src_ranks[0] != ref_other_src_ranks[k][i])
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong "
+                          "other source ranks (onedirectional 2 PEs)\n");
+            }
          }
 
          if (source_process_has_overlap_with(search[k], k))
@@ -825,6 +855,14 @@ int main (void) {
                if (curr_result->tgt_domain == NULL)
                   PUT_ERR("error in get_search_results_for_tgt_cell; no target domain "
                           "(bidirectional 2 PEs 2 subdomains)\n");
+
+               if (curr_result->num_other_src_ranks != 0)
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong number "
+                          "of other source ranks(bidirectional 2 PEs 2 subdomains)\n");
+
+               if (curr_result->other_src_ranks != NULL)
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong "
+                          "other source ranks(bidirectional 2 PEs 2 subdomains)\n");
 
                // for all subdomains
                for (i = 0; i < 2; ++i) {

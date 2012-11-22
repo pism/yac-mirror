@@ -64,6 +64,10 @@ struct global_search_tags {
    unsigned global_search_send_results;
    unsigned global_search_recv_results_header;
    unsigned global_search_recv_results;
+   unsigned global_search_send_multi_match_cells_header;
+   unsigned global_search_send_multi_match_cells;
+   unsigned global_search_recv_multi_match_cells_header;
+   unsigned global_search_recv_multi_match_cells;
 };
 
 struct source_search_results {
@@ -76,6 +80,11 @@ struct source_search_results {
   unsigned ** overlapping_src_cells; // local ids of overlapping source cells
                                      // [subdomain id]
   unsigned * num_overlapping_src_cells_per_subdomain; // [subdomain id]
+
+  unsigned * other_src_ranks;   // ranks of other source processes that
+                                // have an overlap with this target cell
+  unsigned num_other_src_ranks; // number of other source processes that
+                                // have an overlap with this target cell
 };
 
 struct global_search {
@@ -109,13 +118,14 @@ struct global_search {
 
    // data of target domains
    struct {
-      struct dep_list matching_local_cell_ids;
-                                      //!< contains for all ranks in comm a dependency list
-                                      //!< that contains for each local subdomain the local
-                                      //!< ids of cells that have an overlap with the
-                                      //!< respective remote process
-                                      //!< (dimension [rank])
       int rank;
+      struct dep_list matching_local_cell_ids;
+                                      //!< contains for all source processes in comm a
+                                      //!< dependency list that contains for each local
+                                      //!< subdomain the local ids of cells that have an
+                                      //!< overlap with the respective source process
+      int * global_tgt_ids;
+      unsigned num_global_tgt_ids;
    } * tgt_search_results;
    unsigned num_overlapping_src_processes;
 
