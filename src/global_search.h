@@ -104,12 +104,12 @@ struct global_search {
    // data of source domains
    unsigned * search_ids;  //!< search id (see \ref search_init) for each local %subdomain
 
-  int * overlapping_tgt_ranks; // contains ranks of all target processes that have an
-                               // overlap with this source domain
+  int * overlapping_tgt_ranks; //!< contains ranks of all target processes that have an
+                               //!< overlap with this source domain
   unsigned num_overlapping_tgt_processes;
-  struct source_search_results * search_results; // contains search results for all target cells
-                                                 // is sorted by the the global tgt id
-  unsigned num_search_results; // number of entries in search_results
+  struct source_search_results * search_results; //!< contains search results for all target cells
+                                                 //!< is sorted by the the global tgt id
+  unsigned num_search_results; //!< number of entries in search_results
 };
 
 /**
