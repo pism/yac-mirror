@@ -48,6 +48,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
+import util.Align;
 import util.OpenFileChooser;
 import util.XmlDomHandler;
 import xml.Component;
@@ -77,29 +78,6 @@ public class ComponentPanel extends JPanel {
 	private HashMap<String, TransientPanel> transientPanels;
 	private ArrayList<String> transientStandardNames;
 	private final Align align;
-	
-	
-	/**
-	 * In a 2-component coupling, a component can be positioned on the left or 
-	 * right side.
-	 */
-	public enum Align {
-		LEFT, RIGHT;
-		
-		/**
-		 * @return align of the other component
-		 */
-		public Align getOther() {
-			switch (this) {
-			case LEFT:
-				return RIGHT;
-			case RIGHT:
-				return LEFT;
-			default:
-				return null;
-			}
-		}
-	}
 	
 	/**
 	 * Coupling direction: for a coupling, the transient can be either source or 

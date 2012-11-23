@@ -24,6 +24,8 @@
 
 package xml;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -45,6 +47,32 @@ public class Coupling {
 		this.transients = transients;
 		this.grids = grids;
 		this.couples = couples;
+	}
+	
+	/**
+	 * Creates Coupling with the data of 2 Components. These 2 Components have 
+	 * to be representations of XML that validates against component.xsd.
+	 * 
+	 * @param component1	Component with transients and grids
+	 * @param component2	Component with transients and grids
+	 */
+	public Coupling(Component component1, Component component2) {
+		components = new ArrayList<Component>();
+		components.add(component1);
+		components.add(component2);
+		if (component1.getTransients() == null
+				|| component2.getTransients() == null
+				|| component1.getGrids() == null
+				|| component2.getGrids() == null) {
+			throw new Error("Components have to validate against component.xsd");
+		}
+		transients = new HashMap<Integer, String>();
+		transients.putAll(component1.getTransients());
+		transients.putAll(component2.getTransients());
+		grids = new HashMap<Integer, String>();
+		grids.putAll(component1.getGrids());
+		grids.putAll(component2.getGrids());
+		couples = new ArrayList<Couple>();
 	}
 
 	public List<Component> getComponents() {

@@ -166,7 +166,6 @@ public class XmlDomHandler {
 		return component;
 	}
 	
-	// TODO test
 	/**
 	 * Converts Dom to Coupling representation of &lt;coupling&gt; element of 
 	 * coupling xml.<br>
@@ -546,8 +545,7 @@ public class XmlDomHandler {
 	public static void openCoupling(JPanel parent) {
 		OpenFileChooser fileChooser = new OpenFileChooser(parent);
 		File file = fileChooser.chooseFile();
-		// open file
-		// check against schema
+		
 		// extract components
 		// extract coupling information
 	}

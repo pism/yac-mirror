@@ -27,6 +27,7 @@ package gui;
 import java.awt.Graphics;
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 
 import javax.swing.JComponent;
 
@@ -37,7 +38,7 @@ public class ConnectionsGlassPane extends JComponent {
 
 	private static final long serialVersionUID = -44283032161666229L;
 	
-	private final ArrayList<Line> lines = new ArrayList<Line>();
+	private final List<Line> lines = new ArrayList<Line>();
 	
 	/**
 	 * Add line to GlassPane and draw it.
@@ -51,6 +52,13 @@ public class ConnectionsGlassPane extends JComponent {
         this.lines.add(new Line(x1, y1, x2, y2));
         this.repaint();
     }
+	
+	/**
+	 * @return all Lines on GlassPane
+	 */
+	public List<Line> getLines() {
+		return lines;
+	}
 	
 	/**
 	 * If a line starts or ends at this point, remove it from GlassPane.

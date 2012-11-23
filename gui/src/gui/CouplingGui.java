@@ -24,7 +24,6 @@
 
 package gui;
 
-import gui.ComponentPanel.Align;
 import gui.ComponentPanel.TransientPanel;
 
 import java.awt.GridLayout;
@@ -42,6 +41,7 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
+import util.Align;
 import util.XmlDomHandler;
 
 /**
@@ -65,6 +65,7 @@ public class CouplingGui extends JFrame {
 	private static final int MARGIN = 10;
 	private static final int NONE = -1;
 	
+	private JPanel contentPanel;
 	private File savedContent;
 	private ConnectionsGlassPane glassPane;
 	private ComponentPanel componentLeft;
@@ -82,16 +83,16 @@ public class CouplingGui extends JFrame {
 	 * Initializes AWT/Swing GUI, draws content, and shows GUI.
 	 */
 	public void createAndShowGUI() {
-		JPanel contentPanel = new JPanel();
+		contentPanel = new JPanel();
 		glassPane = new ConnectionsGlassPane();
 				
 		contentPanel.setLayout(new GridLayout(1, 2, MARGIN, MARGIN));
 		contentPanel.setBorder(BorderFactory.createEmptyBorder(MARGIN,
 				MARGIN, MARGIN, MARGIN));
 		componentLeft = new ComponentPanel(this, DEFAULT_TITLE_COMPONENT1,
-				ComponentPanel.Align.LEFT);
+				Align.LEFT);
 		componentRight = new ComponentPanel(this, DEFAULT_TITLE_COMPONENT2,
-				ComponentPanel.Align.RIGHT);
+				Align.RIGHT);
 		contentPanel.add(componentLeft);
 		contentPanel.add(componentRight);
 		
@@ -245,6 +246,12 @@ public class CouplingGui extends JFrame {
 		fileOpen.setToolTipText(MENU_OPEN_TOOLTIP);
 		fileOpen.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O,
 				ActionEvent.CTRL_MASK));
+		fileOpen.addActionListener(new ActionListener() {			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				XmlDomHandler.openCoupling(contentPanel);
+			}
+		});
 
 		// File -> Save
 		JMenuItem fileSave = new JMenuItem(MENU_SAVE);
@@ -255,7 +262,8 @@ public class CouplingGui extends JFrame {
 		fileSave.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				saveCurrentCoupling();
+				XmlDomHandler.saveCurrentCoupling(componentLeft, componentRight,
+						savedContent);
 			}
 		});
 
@@ -279,14 +287,6 @@ public class CouplingGui extends JFrame {
 
 		menuBar.add(fileMenu);
 		setJMenuBar(menuBar);
-	}
-
-	/**
-	 * Save current coupling to xml file.
-	 */
-	private void saveCurrentCoupling() {
-		XmlDomHandler.saveCurrentCoupling(componentLeft, componentRight,
-				savedContent);		
 	}
 	
 }
