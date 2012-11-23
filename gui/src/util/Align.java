@@ -10,7 +10,7 @@ public enum Align {
 	RIGHT;
 	
 	/**
-	 * @return align of the other component
+	 * @return align of the opposite component
 	 */
 	public Align getOther() {
 		switch (this) {
@@ -20,6 +20,34 @@ public enum Align {
 			return LEFT;
 		default:
 			return null;
+		}
+	}
+	
+	/**
+	 * @return true if instance is LEFT, false otherwise
+	 */
+	public boolean isLeft() {
+		switch (this) {
+		case LEFT:
+			return true;
+		case RIGHT:
+			return false;
+		default:
+			return false;
+		}
+	}
+	
+	/**
+	 * @return true if instance is RIGHT, false otherwise
+	 */
+	public boolean isRight() {
+		switch (this) {
+		case LEFT:
+			return false;
+		case RIGHT:
+			return true;
+		default:
+			return false;
 		}
 	}
 	
