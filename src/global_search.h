@@ -52,6 +52,10 @@ struct global_search_tags {
    unsigned global_search_extents;
    unsigned global_search_grid_data_header;
    unsigned global_search_grid_data;
+   unsigned global_search_send_domain_ranks_header;
+   unsigned global_search_send_domain_ranks;
+   unsigned global_search_recv_domain_ranks_header;
+   unsigned global_search_recv_domain_ranks;
    unsigned global_search_results_header;
    unsigned global_search_results;
 };
@@ -71,8 +75,11 @@ struct source_search_results {
 struct global_search {
 
    struct domain * local_domain;
-   struct domain * remote_domains;
-   unsigned * remote_domain_is_initialised;
+   struct {
+      struct domain * remote_domain;
+      unsigned rank;
+   } * remote_domains;
+   unsigned num_remote_domains;
    char * remote_domain_name;
 
    struct global_search_tags tags;
@@ -87,11 +94,12 @@ struct global_search {
 
    struct communicator * comm;
 
-   unsigned num_same_domain_processes;
-   unsigned num_other_domain_processes;
-
-   unsigned * same_domain_ranks;
-   unsigned * other_domain_ranks;
+   unsigned * local_domain_ranks;  //!< ranks of all process of the local domain
+                                   //!< within the global search communicator
+   unsigned * remote_domain_ranks; //!< ranks of all process of the remote domain
+                                   //!< within the global search communicator
+   unsigned local_domain_size;  //!< number of processes in the local domain
+   unsigned remote_domain_size; //!< number of processes in the remote domain
 
    // data of target domains
    struct {
@@ -205,18 +213,22 @@ struct source_search_results const * get_search_results_for_tgt_cell (
 struct communicator * get_communicator(struct global_search search);
 
 /**
- * gets the lowest rank of a process in the search %communicator that is part of the same global %domain as the local process
+ * gets the lowest rank of a process in the search %communicator that is part of
+ * the same global %domain as the local process
  * @param[in] search
- * @return lowest rank of a process in the search %communicator that is part of the same global %domain as the local process
+ * @return lowest rank of a process in the search %communicator that is part of
+ *         the same global %domain as the local process
  */
-unsigned get_lowest_same_domain_rank(struct global_search search);
+unsigned get_lowest_local_domain_rank(struct global_search search);
 
 /**
- * gets the lowest rank of a process in the search %communicator that is part of the remote global %domain
+ * gets the lowest rank of a process in the search %communicator that is part of
+ * the remote global %domain
  * @param[in] search
- * @return lowest rank of a process in the search %communicator that is part of the remote global %domain
+ * @return lowest rank of a process in the search %communicator that is part of
+ *         the remote global %domain
  */
-unsigned get_lowest_other_domain_rank(struct global_search search);
+unsigned get_lowest_remote_domain_rank(struct global_search search);
 
 /**
  * get the name of the local domain

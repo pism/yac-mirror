@@ -98,17 +98,19 @@ void generate_global_search_tags(struct global_search_tags * tags,
                                  char const * domain_b_name,
                                  struct communicator * comm) {
 
-   char const * str_global_search_extents_header   = "global search extents header";
-   char const * str_global_search_extents          = "global search extents";
-   char const * str_global_search_grid_data_header = "global search grid data header";
-   char const * str_global_search_grid_data        = "global search grid data";
-   char const * str_global_search_results_header   = "global search results header";
-   char const * str_global_search_results          = "global search results";
+   char const * str_global_search_extents_header      = "extents header";
+   char const * str_global_search_extents             = "extents";
+   char const * str_global_search_grid_data_header    = "grid data header";
+   char const * str_global_search_grid_data           = "grid data";
+   char const * str_global_search_ranks_domain_header = "domain ranks header";
+   char const * str_global_search_ranks_domain        = "domain ranks";
+   char const * str_global_search_results_header      = "results header";
+   char const * str_global_search_results             = "results";
 
 
    unsigned max_tag_strlen;
 
-   max_tag_strlen = strlen(str_global_search_grid_data_header);
+   max_tag_strlen = strlen(str_global_search_ranks_domain_header);
 
    char const * str_global_search = "global search";
 
@@ -120,6 +122,23 @@ void generate_global_search_tags(struct global_search_tags * tags,
    char * str_buf;
 
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
+
+
+   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+                       str_global_search, str_global_search_ranks_domain_header);
+   tags->global_search_recv_domain_ranks_header = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+                       str_global_search, str_global_search_ranks_domain);
+   tags->global_search_recv_domain_ranks = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+                       str_global_search, str_global_search_ranks_domain_header);
+   tags->global_search_send_domain_ranks_header = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+                       str_global_search, str_global_search_ranks_domain);
+   tags->global_search_send_domain_ranks = get_unique_comm_tag(comm, str_buf);
 
    if (hash(domain_a_name) > hash(domain_b_name)) {
 
@@ -246,10 +265,18 @@ void global_search_receive_grid_callback(struct communicator * comm,
       comm_recv(recv_buffer_int, &recv_buffer_int_size, COMM_INT, msg.src_rank,
                 search->tags.global_search_grid_data, comm);
 
+      struct domain * remote_domain;
+      search->remote_domains = realloc(search->remote_domains,
+                                       (search->num_remote_domains+1) *
+                                       sizeof(*(search->remote_domains)));
+      remote_domain = malloc(1 * sizeof(*remote_domain));
+      search->remote_domains[search->num_remote_domains].remote_domain = remote_domain;
+      search->remote_domains[search->num_remote_domains].rank = msg.src_rank;
+      search->num_remote_domains++;
+
       // generate a domain containing the grid data of the other process
-      unpack_domain(search->remote_domains+msg.src_rank, NULL, NULL, recv_buffer_dble,
-                    &recv_buffer_dble_size, recv_buffer_int, &recv_buffer_int_size);
-      search->remote_domain_is_initialised[msg.src_rank] = 1 == 1;
+      unpack_domain(remote_domain, NULL, NULL, recv_buffer_dble, &recv_buffer_dble_size,
+                    recv_buffer_int, &recv_buffer_int_size);
 
       free(recv_buffer_dble);
       free(recv_buffer_int);
@@ -257,7 +284,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
       unsigned num_subdomains, num_remote_subdomains;
 
       num_subdomains = get_num_subdomains(search->local_domain);
-      num_remote_subdomains = get_num_subdomains(search->remote_domains+msg.src_rank);
+      num_remote_subdomains = get_num_subdomains(remote_domain);
 
       int * matching_remote_global_ids;
       unsigned matching_remote_global_ids_array_size;
@@ -277,37 +304,35 @@ void global_search_receive_grid_callback(struct communicator * comm,
          for (j = 0; j < num_remote_subdomains; ++j)
             num_remote_grid_cells +=
                get_num_grid_cells(
-                  *get_subdomain_grid(search->remote_domains[msg.src_rank], j));
+                  *get_subdomain_grid(*remote_domain, j));
 
       src_search_results = malloc(num_remote_grid_cells * sizeof(*src_search_results));
 
-      {
-         unsigned offset = 0;
+      unsigned offset = 0;
 
-         // get all global tgt ids
-         for (i = 0; i < num_subdomains; ++i)
-            for (j = 0; j < num_remote_subdomains; ++j) {
+      // get all global tgt ids
+      for (i = 0; i < num_subdomains; ++i) {
+         for (j = 0; j < num_remote_subdomains; ++j) {
 
-               unsigned curr_num_global_ids = get_num_grid_cells(
-                  *get_subdomain_grid(search->remote_domains[msg.src_rank], j));
-               int const * curr_global_ids = get_global_ids(search->remote_domains+msg.src_rank,j, CELL);
+            unsigned curr_num_global_ids = get_num_grid_cells(
+               *get_subdomain_grid(*remote_domain, j));
+            int const * curr_global_ids = get_global_ids(remote_domain,j, CELL);
 
-               for (k = 0; k < curr_num_global_ids; ++k) {
-                  src_search_results[k + offset].global_id = curr_global_ids[k];
-                  src_search_results[k + offset].tgt_rank = msg.src_rank;
-                  src_search_results[k + offset].tgt_domain = search->remote_domains +
-                                                          msg.src_rank;
-                  src_search_results[k + offset].local_cell_id = k;
-                  src_search_results[k + offset].overlapping_src_cells =
-                     calloc(num_subdomains,
-                            sizeof(*(src_search_results[k + offset].overlapping_src_cells)));
-                  src_search_results[k + offset].num_overlapping_src_cells_per_subdomain =
-                     calloc(num_subdomains,
-                            sizeof(*(src_search_results[k + offset].num_overlapping_src_cells_per_subdomain)));
-               }
-
-               offset += curr_num_global_ids;
+            for (k = 0; k < curr_num_global_ids; ++k) {
+               src_search_results[k + offset].global_id = curr_global_ids[k];
+               src_search_results[k + offset].tgt_rank = msg.src_rank;
+               src_search_results[k + offset].tgt_domain = remote_domain;
+               src_search_results[k + offset].local_cell_id = k;
+               src_search_results[k + offset].overlapping_src_cells =
+                  calloc(num_subdomains,
+                         sizeof(*(src_search_results[k + offset].overlapping_src_cells)));
+               src_search_results[k + offset].num_overlapping_src_cells_per_subdomain =
+                  calloc(num_subdomains,
+                         sizeof(*(src_search_results[k + offset].num_overlapping_src_cells_per_subdomain)));
             }
+
+            offset += curr_num_global_ids;
+         }
       }
 
       // do search
@@ -318,11 +343,11 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
          for (j = 0; j < num_remote_subdomains; ++j) {
 
-            do_cell_search(*get_subdomain_grid(search->remote_domains[msg.src_rank], j),
+            do_cell_search(*get_subdomain_grid(*remote_domain, j),
                            search->search_ids[i], &temp_cell_search_results);
 
-            unsigned curr_num_cells = get_num_grid_cells(
-               *get_subdomain_grid(search->remote_domains[msg.src_rank], j));
+            unsigned curr_num_cells =
+               get_num_grid_cells(*get_subdomain_grid(*remote_domain, j));
 
             for (k = 0; k < curr_num_cells; ++k) {
 
@@ -352,7 +377,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
             }
 
             offset += get_num_grid_cells(
-               *get_subdomain_grid(search->remote_domains[msg.src_rank], j));
+               *get_subdomain_grid(*remote_domain, j));
 
             free_dep_list(&temp_cell_search_results);
          }
@@ -538,99 +563,210 @@ void global_search_receive_extents_callback(struct communicator * comm,
 
    search = user_data;
 
-   unsigned remote_domain_name_hash, num_remote_extents;
+   unsigned num_remote_extents;
 
-   remote_domain_name_hash = ((unsigned *)(msg.buffer))[0];
-   num_remote_extents = ((unsigned *)(msg.buffer))[1];
+   num_remote_extents = ((unsigned *)(msg.buffer))[0];
 
-   if (search->local_domain_name_hash != remote_domain_name_hash) {
+   double * buffer;
+   unsigned buffer_size;
 
-      search->other_domain_ranks[search->num_other_domain_processes++] = msg.src_rank;
+   buffer_size = 6 * num_remote_extents;
+   buffer = malloc(buffer_size * sizeof(*buffer));
 
-      if (search->local_domain_is_source) {
+   comm_recv(buffer, &buffer_size, COMM_DBLE, msg.src_rank,
+             search->tags.global_search_extents, comm);
 
+   struct bounding_circle * extents;
+
+   extents = malloc(num_remote_extents * sizeof(*extents));
+
+   // unpack extents received from source
+   unpack_extents(buffer, extents, num_remote_extents);
+
+   free(buffer);
+
+   double * send_buffer_dble;
+   int * send_buffer_int;
+   unsigned send_buffer_dble_size, send_buffer_int_size;
+   unsigned num_matching_cells;
+
+   send_buffer_dble = NULL, send_buffer_int = NULL;
+   send_buffer_dble_size = 0, send_buffer_int_size = 0;
+
+   // match local data with received extents
+   get_matching_local_data(search, extents, num_remote_extents,
+                           &send_buffer_dble, &send_buffer_dble_size,
+                           &send_buffer_int, &send_buffer_int_size,
+                           &num_matching_cells);
+
+   free(extents);
+
+   unsigned cell_data_header[3];
+
+   cell_data_header[0] = num_matching_cells;
+   cell_data_header[1] = send_buffer_dble_size;
+   cell_data_header[2] = send_buffer_int_size;
+
+   // send matching cell data to source process
+   if (num_matching_cells > 0) {
+      comm_bsend(send_buffer_dble, send_buffer_dble_size, COMM_DBLE,
+                 msg.src_rank, search->tags.global_search_grid_data, comm);
+      comm_bsend(send_buffer_int, send_buffer_int_size, COMM_INT,
+                 msg.src_rank, search->tags.global_search_grid_data, comm);
+
+      // set up receive for results of the detailed search on the source
+      comm_recv_callback(1, COMM_UINT, msg.src_rank,
+                         search->tags.global_search_results_header, comm,
+                         search, global_search_receive_results_callback,
+                         NULL);
+   }
+   comm_bsend(cell_data_header, 3, COMM_UINT, msg.src_rank,
+              search->tags.global_search_grid_data_header, comm);
+
+   free(send_buffer_dble);
+   free(send_buffer_int);
+}
+
+void global_search_receive_domain_ranks_dummy(struct communicator * comm,
+                                              struct comm_message msg,
+                                              void * user_data) {
+
+   struct global_search * search;
+
+   search = user_data;
+
+   unsigned * dummy = malloc(search->local_domain_size * sizeof(*dummy));
+
+   comm_recv(dummy, &search->local_domain_size, COMM_UINT, msg.src_rank,
+             search->tags.global_search_send_domain_ranks, comm);
+
+   free(dummy);
+}
+
+void global_search_receive_remote_domain_ranks(struct communicator * comm,
+                                               struct comm_message msg, void * user_data) {
+
+   struct global_search * search;
+
+   search = user_data;
+
+   unsigned comm_rank = get_comm_rank(*comm);
+   unsigned domain_rank = get_comm_rank(*get_domain_comm(search->local_domain));
+   unsigned i;
+
+   // store the ranks from the remote domain
+   search->remote_domain_size = ((unsigned *)(msg.buffer))[0];
+   search->remote_domain_ranks = malloc(search->remote_domain_size *
+                                        sizeof(*(search->remote_domain_ranks)));
+   comm_recv(search->remote_domain_ranks, &(search->remote_domain_size), COMM_UINT,
+             msg.src_rank, search->tags.global_search_recv_domain_ranks, comm);
+
+   // check whether the local domain contains the global root
+   for (i = 0; i < search->local_domain_size; ++i)
+      if (search->local_domain_ranks[i] == 0)
+         break;
+
+   // if this is global root
+   if (comm_rank == 0) {
+
+      // we have to distribute the ranks among the other process that are in
+      // the same domain
+
+      // remark: we have to use the recv tag for sending because we send the
+      // message from within the current domain
+      for (unsigned i = 0; i < search->local_domain_size; ++i)
+         if (search->local_domain_ranks[i] != 0) {
+            comm_bsend(search->remote_domain_ranks, search->remote_domain_size,
+                       COMM_UINT, search->local_domain_ranks[i],
+                       search->tags.global_search_recv_domain_ranks, comm);
+            comm_bsend(&(search->remote_domain_size), 1,
+                       COMM_UINT, search->local_domain_ranks[i],
+                       search->tags.global_search_recv_domain_ranks_header, comm);
+         }
+
+      // check whether global root is also part of the remote domain
+      for (i = 0; i < search->remote_domain_size; ++i)
+         if (search->remote_domain_ranks[i] == 0)
+            break;
+
+      // if there is no global root in the remote domain
+      if (i == search->remote_domain_size) {
+
+         // There is no one to receive the ranks of the local domain, which were
+         // sent by the the root of the local domain in init_global_search. Therefore,
+         // we have to receive this message here and send the ranks of the local domain
+         // to the root of the remote domain
+         comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,
+                            search->tags.global_search_send_domain_ranks_header, comm,
+                            search, global_search_receive_domain_ranks_dummy, NULL);
+         comm_bsend(search->local_domain_ranks, search->local_domain_size, COMM_UINT, 
+                    search->remote_domain_ranks[0],
+                    search->tags.global_search_send_domain_ranks, comm);
+         comm_bsend(&(search->local_domain_size), 1, COMM_UINT, 
+                    search->remote_domain_ranks[0],
+                    search->tags.global_search_send_domain_ranks_header, comm);
+      }
+
+   // if the local domain does not contain the global root and this is the domain root
+   } else if ((domain_rank == 0) && (i == search->local_domain_size)) {
+
+      // we have to distribute the ranks among the other process that are in
+      // the same domain
+
+      // remark: we have to use the recv tag for sending because we send the
+      // message from within the current domain
+      for (unsigned i = 1; i < search->local_domain_size; ++i) {
+         comm_bsend(search->remote_domain_ranks, search->remote_domain_size,
+                    COMM_UINT, search->local_domain_ranks[i],
+                    search->tags.global_search_recv_domain_ranks, comm);
+         comm_bsend(&(search->remote_domain_size), 1,
+                    COMM_UINT, search->local_domain_ranks[i],
+                    search->tags.global_search_recv_domain_ranks_header, comm);
+      }
+   }
+
+   if (search->local_domain_is_source) {
+
+      unsigned num_subdomains  = get_num_subdomains(search->local_domain);
+
+      search->search_ids = malloc(num_subdomains * sizeof(*(search->search_ids)));
+
+      for (i = 0; i < num_subdomains; ++i)
+         search->search_ids[i] = search_init(search->local_domain->subdomains[i]->grid);
+
+      double * send_buffer;
+      send_buffer = malloc(num_subdomains * 6 * sizeof(*send_buffer));
+
+      pack_extents(send_buffer, search->local_extents, num_subdomains);
+
+      // send extents to target domain
+      for (i = 0; i < search->remote_domain_size; ++i) {
+         comm_bsend(send_buffer, 6 * num_subdomains, COMM_DBLE,
+                    search->remote_domain_ranks[i], search->tags.global_search_extents,
+                    comm);
+         comm_bsend(&num_subdomains, 1, COMM_UINT, search->remote_domain_ranks[i],
+                    search->tags.global_search_extents_header, comm);
          // set up receive for header of cell data matching local extents
          // from the source
-         comm_recv_callback(3, COMM_UINT, msg.src_rank,
+         comm_recv_callback(3, COMM_UINT, search->remote_domain_ranks[i],
                             search->tags.global_search_grid_data_header, comm,
                             search, global_search_receive_grid_callback, NULL);
       }
 
-      if (search->local_domain_is_target) {
+      free(send_buffer);
+   }
 
-         double * buffer;
-         unsigned buffer_size;
+   if (search->local_domain_is_target) {
 
-         buffer_size = 6 * num_remote_extents;
-         buffer = malloc(buffer_size * sizeof(*buffer));
+      if (get_global_ids(search->local_domain, 0, CELL) == NULL)
+         abort_message("ERROR: global cell ids are not defined for the local domain",
+                       __FILE__, __LINE__);
 
-         comm_recv(buffer, &buffer_size, COMM_DBLE, msg.src_rank,
-                   search->tags.global_search_extents, comm);
-
-         struct bounding_circle * extents;
-
-         extents = malloc(num_remote_extents * sizeof(*extents));
-
-         // unpack extents received from source
-         unpack_extents(buffer, extents, num_remote_extents);
-
-         free(buffer);
-
-         double * send_buffer_dble;
-         int * send_buffer_int;
-         unsigned send_buffer_dble_size, send_buffer_int_size;
-         unsigned num_matching_cells;
-
-         send_buffer_dble = NULL, send_buffer_int = NULL;
-         send_buffer_dble_size = 0, send_buffer_int_size = 0;
-
-         // match local data with received extents
-         get_matching_local_data(search, extents, num_remote_extents,
-                                 &send_buffer_dble, &send_buffer_dble_size,
-                                 &send_buffer_int, &send_buffer_int_size,
-                                 &num_matching_cells);
-
-         free(extents);
-
-         unsigned cell_data_header[3];
-
-         cell_data_header[0] = num_matching_cells;
-         cell_data_header[1] = send_buffer_dble_size;
-         cell_data_header[2] = send_buffer_int_size;
-
-         // send matching cell data to source process
-         if (num_matching_cells > 0) {
-            comm_bsend(send_buffer_dble, send_buffer_dble_size, COMM_DBLE,
-                       msg.src_rank, search->tags.global_search_grid_data, comm);
-            comm_bsend(send_buffer_int, send_buffer_int_size, COMM_INT,
-                       msg.src_rank, search->tags.global_search_grid_data, comm);
-
-            // set up receive for results of the detailed search on the source
-            comm_recv_callback(1, COMM_UINT, msg.src_rank,
-                               search->tags.global_search_results_header, comm,
-                               search, global_search_receive_results_callback,
-                               NULL);
-         }
-         comm_bsend(cell_data_header, 3, COMM_UINT, msg.src_rank,
-                    search->tags.global_search_grid_data_header, comm);
-
-         free(send_buffer_dble);
-         free(send_buffer_int);
-      }
-   } else if (search->local_domain_is_source) {
-
-      search->same_domain_ranks[search->num_same_domain_processes++] = msg.src_rank;
-
-      double * buffer;
-      unsigned buffer_size;
-
-      buffer_size = 6 * num_remote_extents;
-      buffer = malloc(buffer_size * sizeof(*buffer));
-
-      comm_recv(buffer, &buffer_size, COMM_DBLE, msg.src_rank,
-                search->tags.global_search_extents, comm);
-
-      free(buffer);
+      // set up receive callback for extents from source domain
+      for (i = 0; i < search->remote_domain_size; ++i)
+         comm_recv_callback(2, COMM_UINT, search->remote_domain_ranks[i],
+                            search->tags.global_search_extents_header, comm, search,
+                            global_search_receive_extents_callback, NULL);
    }
 }
 
@@ -640,18 +776,24 @@ void init_global_search(struct global_search * search,
                         unsigned local_domain_is_source,
                         unsigned local_domain_is_target) {
 
-   unsigned comm_size, comm_rank;
+   unsigned comm_size, comm_rank, domain_rank, domain_size;
+   struct communicator * domain_comm;
 
+   domain_comm = get_domain_comm(local_domain);
    comm_size = get_comm_size(*comm);
    comm_rank = get_comm_rank(*comm);
+   domain_rank = get_comm_rank(*domain_comm);
+   domain_size = get_comm_size(*domain_comm);
 
    // generate tags
    generate_global_search_tags(&(search->tags), local_domain->name, remote_domain_name,
                                comm);
 
+   unsigned num_subdomains = get_num_subdomains(local_domain);
+
    search->local_domain = local_domain;
    search->remote_domains = NULL;
-   search->remote_domain_is_initialised = NULL;
+   search->num_remote_domains = 0;
    search->local_domain_is_source = local_domain_is_source;
    search->local_domain_is_target = local_domain_is_target;
    search->local_domain_name_hash = hash(local_domain->name);
@@ -660,14 +802,13 @@ void init_global_search(struct global_search * search,
    search->tgt_search_results = NULL;
    search->num_overlapping_src_processes = 0;
    search->search_ids = NULL;
-   search->num_same_domain_processes = 1;
-   search->num_other_domain_processes = 0;
-   search->same_domain_ranks = malloc(comm_size * sizeof(*(search->same_domain_ranks)));
-   search->other_domain_ranks = malloc(comm_size * sizeof(*(search->other_domain_ranks)));
    search->overlapping_tgt_ranks = NULL;
    search->num_overlapping_tgt_processes = 0;
    search->src_search_results = NULL;
    search->num_src_search_results = 0;
+   search->local_extents = malloc(num_subdomains * sizeof(*search->local_extents));
+   get_subdomain_extents(*search->local_domain, search->local_extents);
+   search->num_local_extents = num_subdomains;
 
    unsigned remote_domain_name_length;
 
@@ -676,76 +817,34 @@ void init_global_search(struct global_search * search,
                                        sizeof(*(search->remote_domain_name)));
    strcpy(search->remote_domain_name, remote_domain_name);
 
-   unsigned num_subdomains;
+   search->local_domain_size = domain_size;
+   search->local_domain_ranks = malloc(domain_size * sizeof(*(search->local_domain_ranks)));
 
-   num_subdomains = get_num_subdomains(local_domain);
+   // determine ranks of all processes of the local domain within
+   // the global search communicator
+   comm_translate_ranks(*comm, *domain_comm, search->local_domain_ranks);
 
-   struct bounding_circle * extents;
-   extents = malloc(num_subdomains * sizeof(*extents));
-   get_subdomain_extents(*local_domain, extents);
-   search->local_extents = extents;
-   search->num_local_extents = num_subdomains;
+   // if domain root
+   if (domain_rank == 0) {
 
-   unsigned i;
-
-   if (local_domain_is_source) {
-
-      double * send_buffer;
-
-      send_buffer = malloc(num_subdomains * 6 * sizeof(*send_buffer));
-
-      pack_extents(send_buffer, extents, num_subdomains);
-
-      // send extents
-      for (i = 0; i < comm_size; ++i) {
-         if (i != comm_rank) {
-            comm_bsend(send_buffer, 6 * num_subdomains, COMM_DBLE, i,
-                       search->tags.global_search_extents, comm);
-         }
-      }
-
-      free(send_buffer);
-
-      search->search_ids = malloc(num_subdomains * sizeof(*(search->search_ids)));
-
-      for (i = 0; i < num_subdomains; ++i)
-         search->search_ids[i] = search_init(local_domain->subdomains[i]->grid);
-
-      search->remote_domains = malloc(comm_size * sizeof(*(search->remote_domains)));
-      search->remote_domain_is_initialised = calloc(comm_size, sizeof(*(search->remote_domain_is_initialised)));
+      // send ranks of local domain processes to global root
+      comm_bsend(search->local_domain_ranks, domain_size, COMM_UINT, 0,
+                 search->tags.global_search_send_domain_ranks, comm);
+      comm_bsend(&domain_size, 1, COMM_UINT, 0,
+                 search->tags.global_search_send_domain_ranks_header, comm);
    }
 
-   unsigned extents_header[2];
-
-   extents_header[0] = search->local_domain_name_hash;
-   extents_header[1] = num_subdomains;
-
-   // send extents
-   for (i = 0; i < comm_size; ++i) {
-      if (i != comm_rank) {
-
-         comm_bsend(extents_header, 2, COMM_UINT, i,
-                    search->tags.global_search_extents_header, comm);
-      }
-   }
-
-   if (local_domain_is_target) {
-
-      if (get_global_ids(local_domain, 0, CELL) == NULL)
-         abort_message("ERROR: global cell ids are not defined for the local domain",
-                       __FILE__, __LINE__);
-   }
-
-   // set up receive callback for extents
-   for (i = 0; i < comm_size; ++i)
-      if (i != comm_rank)
-         comm_recv_callback(2, COMM_UINT, i, search->tags.global_search_extents_header,
-                            comm, search, global_search_receive_extents_callback, NULL);
+   // set up receive for remote domain ranks
+   comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,
+                      search->tags.global_search_recv_domain_ranks_header, comm,
+                      search, global_search_receive_remote_domain_ranks, NULL);
 }
 
 void enddef_global_search(struct global_search * search) {
 
    // wait until all requests are handled
+   comm_wait(search->comm, search->tags.global_search_recv_domain_ranks_header);
+   comm_wait(search->comm, search->tags.global_search_recv_domain_ranks);
    comm_wait(search->comm, search->tags.global_search_extents_header);
    comm_wait(search->comm, search->tags.global_search_extents);
    comm_wait(search->comm, search->tags.global_search_grid_data_header);
@@ -842,26 +941,26 @@ struct communicator * get_communicator(struct global_search search) {
    return search.comm;
 }
 
-unsigned get_lowest_same_domain_rank(struct global_search search) {
+unsigned get_lowest_local_domain_rank(struct global_search search) {
 
    unsigned i, lowest;
 
-   lowest = search.same_domain_ranks[0];
-   for (i = 1; i < search.num_same_domain_processes; ++i)
-      if (lowest > search.same_domain_ranks[i])
-         lowest = search.same_domain_ranks[i];
+   lowest = search.local_domain_ranks[0];
+   for (i = 1; i < search.local_domain_size; ++i)
+      if (lowest > search.local_domain_ranks[i])
+         lowest = search.local_domain_ranks[i];
 
    return lowest;
 }
 
-unsigned get_lowest_other_domain_rank(struct global_search search) {
+unsigned get_lowest_remote_domain_rank(struct global_search search) {
 
    unsigned i, lowest;
 
-   lowest = search.other_domain_ranks[0];
-   for (i = 1; i < search.num_other_domain_processes; ++i)
-      if (lowest > search.other_domain_ranks[i])
-         lowest = search.other_domain_ranks[i];
+   lowest = search.remote_domain_ranks[0];
+   for (i = 1; i < search.remote_domain_size; ++i)
+      if (lowest > search.remote_domain_ranks[i])
+         lowest = search.remote_domain_ranks[i];
 
    return lowest;
 }
@@ -884,10 +983,11 @@ char const * get_remote_domain_name(struct global_search search) {
 struct domain * get_remote_domain(struct global_search search,
                                   unsigned remote_domain_rank) {
 
-   if (!search.remote_domain_is_initialised[remote_domain_rank])
-      return NULL;
+   for (unsigned i = 0; i < search.num_remote_domains; ++i)
+      if (search.remote_domains[i].rank == remote_domain_rank)
+         return search.remote_domains[i].remote_domain;
 
-   return search.remote_domains+remote_domain_rank;
+   return NULL;
 }
 
 void free_global_search(struct global_search * search) {
@@ -916,11 +1016,11 @@ void free_global_search(struct global_search * search) {
          free_search(search->search_ids[i]);
       free(search->search_ids);
 
-      for (i = 0; i < comm_size; ++i)
-         if (search->remote_domain_is_initialised[i])
-            free_domain(search->remote_domains+i);
+      for (i = 0; i < search->num_remote_domains; ++i) {
+         free_domain(search->remote_domains[i].remote_domain);
+         free(search->remote_domains[i].remote_domain);
+      }
       free(search->remote_domains);
-      free(search->remote_domain_is_initialised);
    }
 
    free(search->overlapping_tgt_ranks);
@@ -934,6 +1034,6 @@ void free_global_search(struct global_search * search) {
    }
    free(search->src_search_results);
 
-   free(search->same_domain_ranks);
-   free(search->other_domain_ranks);
+   free(search->local_domain_ranks);
+   free(search->remote_domain_ranks);
 }
