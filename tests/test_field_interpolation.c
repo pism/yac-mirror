@@ -66,8 +66,8 @@ int main(void) {
          // named comms for the domains on both processes
          struct communicator comm_named_p1, comm_named_p2;
 
-         init_named_local_comm(&comm_named_p1, "P1");
-         init_named_local_comm(&comm_named_p2, "P2");
+         init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
+         init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
 
          // define a domain on P1
 

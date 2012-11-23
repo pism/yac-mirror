@@ -41,7 +41,8 @@
  */
 
 void init_local_comm(struct communicator * comm);
-void init_named_local_comm(struct communicator * comm, char const * name);
+void init_named_local_comm(struct communicator const * parent_comm,
+                           struct communicator * comm, char const * name);
    // name local comm is a special communicator, which is necessary because comm splitting
    // is problematic for local comms
 unsigned get_comm_size_local(struct communicator const comm);

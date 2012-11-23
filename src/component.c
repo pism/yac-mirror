@@ -61,7 +61,7 @@ void init_component (struct component * component, char const * name) {
 
       case LOCAL: {
 
-         init_named_local_comm ( &component->communicator, name);
+         init_named_local_comm (&world_comm, &component->communicator, name);
          break;
       }
       case MPI: {

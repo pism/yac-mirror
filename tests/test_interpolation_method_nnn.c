@@ -84,8 +84,8 @@ int main (void) {
          // named comms for the domains on both processes
          struct communicator comm_named_p1, comm_named_p2;
 
-         init_named_local_comm(&comm_named_p1, "P1");
-         init_named_local_comm(&comm_named_p2, "P2");
+         init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
+         init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
 
          // define a domain on P1
 
@@ -334,9 +334,9 @@ int main (void) {
          // named comms for the domains on both processes
          struct communicator comm_named_src[2], comm_named_tgt;
 
-         init_named_local_comm(comm_named_src+0, "src");
-         init_named_local_comm(comm_named_src+1, "src");
-         init_named_local_comm(&comm_named_tgt, "tgt");
+         init_named_local_comm(comm_src+0, comm_named_src+0, "src");
+         init_named_local_comm(comm_src+1, comm_named_src+1, "src");
+         init_named_local_comm(&comm_tgt, &comm_named_tgt, "tgt");
 
          // define a domain on source side
 
@@ -714,9 +714,9 @@ int main (void) {
          // named comms for the domains on both processes
          struct communicator comm_named_src[2], comm_named_tgt;
 
-         init_named_local_comm(comm_named_src+0, "src");
-         init_named_local_comm(comm_named_src+1, "src");
-         init_named_local_comm(&comm_named_tgt, "tgt");
+         init_named_local_comm(comm_src+0, comm_named_src+0, "src");
+         init_named_local_comm(comm_src+1, comm_named_src+1, "src");
+         init_named_local_comm(&comm_tgt, &comm_named_tgt, "tgt");
 
          // define a domain on source side
 
@@ -1034,9 +1034,9 @@ int main (void) {
          // named comms for the domains on both processes
          struct communicator comm_named_src[2], comm_named_tgt;
 
-         init_named_local_comm(comm_named_src+0, "src");
-         init_named_local_comm(comm_named_src+1, "src");
-         init_named_local_comm(&comm_named_tgt, "tgt");
+         init_named_local_comm(comm_src+0, comm_named_src+0, "src");
+         init_named_local_comm(comm_src+1, comm_named_src+1, "src");
+         init_named_local_comm(&comm_tgt, &comm_named_tgt, "tgt");
 
          // define a domain on source side
 
@@ -1451,9 +1451,9 @@ int main (void) {
          // named comms for the domains on both processes
          struct communicator comm_named_src[2], comm_named_tgt;
 
-         init_named_local_comm(comm_named_src+0, "src");
-         init_named_local_comm(comm_named_src+1, "src");
-         init_named_local_comm(&comm_named_tgt, "tgt");
+         init_named_local_comm(comm_src+0, comm_named_src+0, "src");
+         init_named_local_comm(comm_src+1, comm_named_src+1, "src");
+         init_named_local_comm(&comm_tgt, &comm_named_tgt, "tgt");
 
          // define a domain on source side
 

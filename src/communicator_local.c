@@ -58,6 +58,8 @@ struct local_comm {
                   // but multiple local comms can communicate with each other
                   // this is a little hack in order to simulate multiple processes
 
+   struct communicator const * parent_comm;
+
    struct local_comm_message * open_receives;
    struct local_comm_message * open_sends;
    struct local_comm_message * free_messages;
@@ -110,7 +112,8 @@ void add_local_comm_message_to_end_of_list(struct local_comm_message ** list,
    }
 }
 
-void init_named_local_comm(struct communicator * comm, char const * name) {
+void init_named_local_comm(struct communicator const * parent_comm,
+                           struct communicator * comm, char const * name) {
 
    comm->type = LOCAL;
    struct local_comm * local_comm_data;
@@ -120,6 +123,7 @@ void init_named_local_comm(struct communicator * comm, char const * name) {
    local_comm_data->open_sends = NULL;
    local_comm_data->free_messages = NULL;
    local_comm_data->name_hash = hash(name);
+   local_comm_data->parent_comm = parent_comm;
 
    local_comms = realloc(local_comms, ++num_local_comms * sizeof(*local_comms));
    local_comms[num_local_comms-1] = comm;
@@ -133,7 +137,7 @@ void init_named_local_comm(struct communicator * comm, char const * name) {
 
 void init_local_comm(struct communicator * comm) {
 
-   init_named_local_comm(comm, "comm world");
+   init_named_local_comm(NULL, comm, "comm world");
 }
 
 unsigned get_comm_size_local(struct communicator const comm) {

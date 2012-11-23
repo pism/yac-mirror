@@ -106,9 +106,9 @@ int main (void) {
       // named comms for the domains on both processes
       struct communicator comm_named_p1_src, comm_named_p2_src, comm_named_p1_tgt;
 
-      init_named_local_comm(&comm_named_p1_src, "src");
-      init_named_local_comm(&comm_named_p2_src, "src");
-      init_named_local_comm(&comm_named_p1_tgt, "tgt");
+      init_named_local_comm(&comm_p1_src, &comm_named_p1_src, "src");
+      init_named_local_comm(&comm_p2_src, &comm_named_p2_src, "src");
+      init_named_local_comm(&comm_p1_tgt, &comm_named_p1_tgt, "tgt");
 
          // define domains on source
 

@@ -79,8 +79,8 @@ int main (void) {
       // named comms for the domains on both processes
       struct communicator comm_named_p1, comm_named_p2;
 
-      init_named_local_comm(&comm_named_p1, "P1");
-      init_named_local_comm(&comm_named_p2, "P2");
+      init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
+      init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
 
          // define a domain on P1
 
@@ -264,8 +264,8 @@ int main (void) {
       // named comms for the domains on both processes
       struct communicator comm_named_p1, comm_named_p2;
 
-      init_named_local_comm(&comm_named_p1, "P1");
-      init_named_local_comm(&comm_named_p2, "P2");
+      init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
+      init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
 
          // define a domain on P1
 
@@ -459,9 +459,9 @@ int main (void) {
       struct communicator comm_named_source_p1, comm_named_source_p2,
                           comm_named_target;
 
-      init_named_local_comm(&comm_named_source_p1, "source");
-      init_named_local_comm(&comm_named_source_p2, "source");
-      init_named_local_comm(&comm_named_target, "target");
+      init_named_local_comm(&comm_source_p1, &comm_named_source_p1, "source");
+      init_named_local_comm(&comm_source_p2, &comm_named_source_p2, "source");
+      init_named_local_comm(&comm_target, &comm_named_target, "target");
 
          // define the two source domains
 
@@ -680,8 +680,8 @@ int main (void) {
       // named comms for the domains on both processes
       struct communicator comm_named[2];
 
-      init_named_local_comm(comm_named+0, "P1");
-      init_named_local_comm(comm_named+1, "P2");
+      init_named_local_comm(comm+0, comm_named+0, "P1");
+      init_named_local_comm(comm+1, comm_named+1, "P2");
 
          // define the domain on process 1
 
@@ -755,7 +755,7 @@ int main (void) {
 
          struct subdomain * subdomains_p2[2] = {subdomain_p2+0,subdomain_p2+1};
 
-         init_domain(&domain_p2, comm_named+0, subdomains_p2, 2, "p2 domain");
+         init_domain(&domain_p2, comm_named+1, subdomains_p2, 2, "p2 domain");
 
          // finish domain definition
          enddef_domain(&domain_p1);
@@ -886,8 +886,8 @@ int main (void) {
       // named comms for the domains on both processes
       struct communicator comm_named_p1, comm_named_p2;
 
-      init_named_local_comm(&comm_named_p1, "P1");
-      init_named_local_comm(&comm_named_p2, "P2");
+      init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
+      init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
 
          // define a domain on P1
 
