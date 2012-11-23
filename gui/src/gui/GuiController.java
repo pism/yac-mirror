@@ -3,6 +3,7 @@ package gui;
 import java.io.File;
 
 import util.Align;
+import util.XmlDomHandler;
 import xml.Component;
 import xml.Coupling;
 
@@ -50,23 +51,41 @@ public class GuiController {
 		return instance;
 	}
 	
+	// Methods for updating the data models
+	
 	public void loadComponentIntoComponentPanel(File componentXmlFile, 
 			ComponentPanel target, Align align) {
-		// load Component
-//		switch (state) {
-//		case EMPTY:
-//			state = GuiState.HALF_LOADED;
-//			break;
-//		case HALF_LOADED:
-//			// update coupling model
-//			state = GuiState.FULLY_LOADED;
-//			break;
-//		case FULLY_LOADED:
-//			state = GuiState.HALF_LOADED;
-//			break;
-//		default:
-//			break;
-//		}
+		XmlDomHandler handler = new XmlDomHandler(componentXmlFile.getPath());
+		if (align.isLeft()) {
+			componentLeft = handler.buildComponent();
+		} else {
+			componentRight = handler.buildComponent();
+		}
+		switch (state) {
+		case EMPTY:
+			state = align.isLeft() ? GuiState.LEFT_LOADED
+					: GuiState.RIGHT_LOADED;
+			break;
+		case LEFT_LOADED:
+			if (align.isRight()) {
+				// TODO load GUI
+				state = GuiState.FULLY_LOADED;
+			}
+			break;
+		case RIGHT_LOADED:
+			if (align.isLeft()) {
+				// TODO load GUI
+				state = GuiState.FULLY_LOADED;
+			}
+			break;
+		case FULLY_LOADED:
+			state = align.isLeft() ? GuiState.LEFT_LOADED
+					: GuiState.RIGHT_LOADED;
+			break;
+		default:
+			break;
+		}
+		target.repaint();
 	}
 	
 	/**
@@ -81,6 +100,12 @@ public class GuiController {
 	 */
 	public void updateCoupling(Component component1, Component component2) {
 		couplingModel = new Coupling(component1, component2);
+	}
+	
+	// Methods for passing information to the GUI panels
+
+	public Component getComponentModel(Align align) {
+		return align.isLeft() ? componentLeft : componentRight;
 	}
 
 }

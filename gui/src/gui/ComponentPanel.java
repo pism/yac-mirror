@@ -71,7 +71,8 @@ public class ComponentPanel extends JPanel {
 	private static final int BODY_GAP = 10;
 	
 	private CouplingGui parent;
-	private Component componentModel;
+//	private Component componentModel;
+	private GuiController guiController;
 	private JPanel headerPanel;
 	private JPanel bodyPanel;
 	private JButton titleButton;
@@ -295,6 +296,7 @@ public class ComponentPanel extends JPanel {
 		initBody();
 		this.parent = parent;
 		this.align = align;
+		guiController = GuiController.getInstance();
 		transientPanels = new HashMap<String, TransientPanel>();
 		transientStandardNames = new ArrayList<String>();
 	}
@@ -304,12 +306,12 @@ public class ComponentPanel extends JPanel {
 	 * 
 	 * @param xmlFile component xml file
 	 */
-	public void loadXML(File xmlFile) {
-		String xml = xmlFile.getPath();
-		XmlDomHandler handler = new XmlDomHandler(xml);
-		componentModel = handler.buildComponent();
-		repaint();
-	}
+//	public void loadXML(File xmlFile) {
+//		String xml = xmlFile.getPath();
+//		XmlDomHandler handler = new XmlDomHandler(xml);
+//		componentModel = handler.buildComponent();
+//		repaint();
+//	}
 	
 	/**
 	 * Return TransientPanel at given index.
@@ -325,9 +327,9 @@ public class ComponentPanel extends JPanel {
 	/**
 	 * @return data model of this component
 	 */
-	public Component getComponentModel() {
-		return componentModel;
-	}
+//	public Component getComponentModel() {
+//		return componentModel;
+//	}
 
 	/**
 	 * Paint component panel with all transients.
@@ -343,6 +345,7 @@ public class ComponentPanel extends JPanel {
 		
 		bodyPanel.removeAll();
 		
+		Component componentModel = guiController.getComponentModel(align);
 		if (componentModel != null) {
 			
 			titleButton.setText(componentModel.getName());
@@ -408,13 +411,14 @@ public class ComponentPanel extends JPanel {
 		// TODO make it look nice
 //		titleButton.setBorderPainted(false);
 //		titleButton.setBackground(Color.white);
-		final JPanel parent = this;
+		final ComponentPanel parent = this;
 		titleButton.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				OpenFileChooser fileChooser = new OpenFileChooser(parent);
 				File file = fileChooser.chooseFile();
-				loadXML(file);
+				guiController.loadComponentIntoComponentPanel(file, parent,
+						align);
 			}
 		});
 		headerPanel.add(titleButton);

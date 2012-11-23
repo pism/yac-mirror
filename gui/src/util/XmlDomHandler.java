@@ -25,6 +25,7 @@
 package util;
 
 import gui.ComponentPanel;
+import gui.GuiController;
 
 import java.io.File;
 import java.io.IOException;
@@ -384,9 +385,12 @@ public class XmlDomHandler {
 					.newInstance();
 			DocumentBuilder docBuilder = docFactory.newDocumentBuilder();
 			
+			// TODO get ALL data from GuiController
+			GuiController guiController = GuiController.getInstance();
+			
 			// models holding the components' data
-			Component component1Model = leftComponent.getComponentModel();
-			Component component2Model = rightComponent.getComponentModel();
+			Component component1Model = guiController.getComponentModel(Align.LEFT);
+			Component component2Model = guiController.getComponentModel(Align.RIGHT);
 
 			// building the tree
 			// root element: <coupling>
