@@ -430,6 +430,28 @@ void comm_unpack(void * in_buffer, int in_count, int * position,
    };
 }
 
+void comm_translate_ranks(struct communicator comm_a, struct communicator comm_b,
+                          unsigned * ranks) {
+
+   if (comm_a.type != comm_b.type)
+      abort_message ("ERROR: communicators are of different type.",
+                     __FILE__, __LINE__);
+
+   switch (comm_a.type) {
+
+      case LOCAL: {
+
+         comm_translate_ranks_local(comm_a, comm_b, ranks);
+         break;
+      }
+      case MPI: {
+
+         comm_translate_ranks_mpi(comm_a, comm_b, ranks);
+         break;
+      }
+   };
+}
+
 void comm_finalize(enum comm_type type) {
 
    switch (type) {

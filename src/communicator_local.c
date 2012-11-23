@@ -701,16 +701,58 @@ void comm_unpack_local(void * in_buffer, int in_size, int * position,
    buffer_size = comm_pack_size_local(out_count, type, comm);
 
    if (*position < 0)
-      abort_message("ERROR: invalid position value in comm_unpack_local (*position < 0).",
-                    __FILE__, __LINE__);
+      abort_message("ERROR: invalid position value in comm_unpack_local "
+                    "(*position < 0).\n", __FILE__, __LINE__);
 
    if (in_size < buffer_size)
-      abort_message("ERROR: in_buffer too small in comm_unpack_local.",
+      abort_message("ERROR: in_buffer too small in comm_unpack_local.\n",
                     __FILE__, __LINE__);
 
    memcpy((char*)out_buffer, (char*)in_buffer + *position, buffer_size);
 
    *position += buffer_size;
+}
+
+void comm_translate_ranks_local(struct communicator comm_a, struct communicator comm_b,
+                                unsigned * ranks) {
+
+   struct local_comm * comm_local_a = comm_a.derived_type_data;
+   struct local_comm * comm_local_b = comm_b.derived_type_data;
+
+   if (comm_local_b->parent_comm == NULL)
+      abort_message("ERROR: invalid parent_comm (NULL).\n",
+                    __FILE__, __LINE__);
+
+   unsigned parent_name_hash =
+      ((struct local_comm*)(comm_local_b->parent_comm->derived_type_data))->name_hash;
+   unsigned child_name_hash = comm_local_b->name_hash;
+
+   if (parent_name_hash != comm_local_a->name_hash)
+      abort_message("ERROR: invalid comm_local_a (does not match parent of "
+                    "comm_local_b).\n", __FILE__, __LINE__);
+
+   for (unsigned i = 0; i < num_local_comms; ++i) {
+
+      struct local_comm * curr_comm_local =
+         ((struct local_comm*)(local_comms[i]->derived_type_data));
+
+      if (curr_comm_local->name_hash == child_name_hash) {
+
+         if (curr_comm_local->parent_comm == NULL)
+            if (comm_local_b->parent_comm == NULL)
+               abort_message("ERROR: invalid parent_comm (NULL).\n",
+                             __FILE__, __LINE__);
+
+         struct local_comm * curr_parent_comm_local =
+            ((struct local_comm*)(curr_comm_local->parent_comm->derived_type_data));
+
+         if (curr_parent_comm_local->name_hash != parent_name_hash)
+            abort_message("ERROR: invalid parent comm (does not match parent of "
+                          "comm_local_b).\n", __FILE__, __LINE__);
+
+         ranks[curr_comm_local->rank] = curr_parent_comm_local->rank;
+      }
+   }
 }
 
 void comm_finalize_local() {
