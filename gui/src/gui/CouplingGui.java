@@ -24,8 +24,6 @@
 
 package gui;
 
-import gui.ComponentPanel.TransientPanel;
-
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -65,8 +63,9 @@ public class CouplingGui extends JFrame {
 	private static final int MARGIN = 10;
 	private static final int NONE = -1;
 	
+	private GuiController guiController;
 	private JPanel contentPanel;
-	private File savedContent;
+	private File savedContent;	// TODO put into GuiController
 	private ConnectionsGlassPane glassPane;
 	private ComponentPanel componentLeft;
 	private ComponentPanel componentRight;
@@ -83,15 +82,16 @@ public class CouplingGui extends JFrame {
 	 * Initializes AWT/Swing GUI, draws content, and shows GUI.
 	 */
 	public void createAndShowGUI() {
+		guiController = GuiController.getInstance();
 		contentPanel = new JPanel();
 		glassPane = new ConnectionsGlassPane();
 				
 		contentPanel.setLayout(new GridLayout(1, 2, MARGIN, MARGIN));
 		contentPanel.setBorder(BorderFactory.createEmptyBorder(MARGIN,
 				MARGIN, MARGIN, MARGIN));
-		componentLeft = new ComponentPanel(this, DEFAULT_TITLE_COMPONENT1,
+		componentLeft = new ComponentPanel(DEFAULT_TITLE_COMPONENT1, 
 				Align.LEFT);
-		componentRight = new ComponentPanel(this, DEFAULT_TITLE_COMPONENT2,
+		componentRight = new ComponentPanel(DEFAULT_TITLE_COMPONENT2,
 				Align.RIGHT);
 		contentPanel.add(componentLeft);
 		contentPanel.add(componentRight);
@@ -105,6 +105,24 @@ public class CouplingGui extends JFrame {
 		setSize(600, 400);
 		setLocationRelativeTo(null);
 		setVisible(true);
+		guiController.registerCouplingGui(this);
+	}
+	
+	/**
+	 * Returns the component panel of the side given by align.
+	 * 
+	 * @param align LEFT or RIGHT
+	 * @return Component of left or right side
+	 */
+	public ComponentPanel getComponentPanel(Align align) {
+		switch (align) {
+		case LEFT:
+			return componentLeft;
+		case RIGHT:
+			return componentRight;
+		default:
+			return null;
+		}
 	}
 	
 	/**
@@ -205,6 +223,12 @@ public class CouplingGui extends JFrame {
 		}
 	}
 	
+	/**
+	 * Gets the last selected TransientPanel of given align.
+	 * 
+	 * @param align LEFT or RIGHT
+	 * @return TransientPanel that was selected last
+	 */
 	public TransientPanel getLastSelectedConnection(Align align) {
 		if (!hasSelectedTransient(align)) return null;
 		switch (align) {

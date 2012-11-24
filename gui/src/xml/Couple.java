@@ -24,6 +24,7 @@
 
 package xml;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -42,6 +43,20 @@ public class Couple {
 		this.component1 = component1;
 		this.component2 = component2;
 		this.transientCouples = transientCouples;
+	}
+	
+	/**
+	 * Constructor creates Couple with empty list of TransientCouples.<br>
+	 * If list of transientCouples stays empty, this object will not conform to 
+	 * the &lt;couple&gt; element as specified in coupling.xsd.
+	 * 
+	 * @param component1 ID of &lt;component1&gt;
+	 * @param component2 ID of &lt;component2&gt;
+	 */
+	public Couple(int component1, int component2) {
+		this.component1 = component1;
+		this.component2 = component2;
+		this.transientCouples = new ArrayList<TransientCouple>();
 	}
 	
 	public int getComponent1() {

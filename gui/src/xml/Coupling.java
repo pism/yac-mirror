@@ -40,6 +40,14 @@ public class Coupling {
 	private Map<Integer, String> grids;
 	private List<Couple> couples;
 	
+	/**
+	 * Standard constructor.
+	 * 
+	 * @param components list of Component representations
+	 * @param transients list of transients, mapping ID to transient standard name
+	 * @param grids list of grids, mapping ID to alias name
+	 * @param couples list of Couple representations
+	 */
 	public Coupling(List<Component> components,
 			Map<Integer, String> transients, Map<Integer, String> grids,
 			List<Couple> couples) {
@@ -51,7 +59,7 @@ public class Coupling {
 	
 	/**
 	 * Creates Coupling with the data of 2 Components. These 2 Components have 
-	 * to be representations of XML that validates against component.xsd.
+	 * to be representations of XML that validates against component.xsd.<br>
 	 * 
 	 * @param component1	Component with transients and grids
 	 * @param component2	Component with transients and grids
@@ -73,6 +81,9 @@ public class Coupling {
 		grids.putAll(component1.getGrids());
 		grids.putAll(component2.getGrids());
 		couples = new ArrayList<Couple>();
+		Couple emptyCouple = new Couple(Integer.parseInt(component1.getId()),
+				Integer.parseInt(component2.getId()));
+		couples.add(emptyCouple);
 	}
 
 	public List<Component> getComponents() {
