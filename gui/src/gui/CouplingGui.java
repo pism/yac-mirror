@@ -61,21 +61,15 @@ public class CouplingGui extends JFrame {
 	private static final String DEFAULT_TITLE_COMPONENT1 = "Component 1";
 	private static final String DEFAULT_TITLE_COMPONENT2 = "Component 2";
 	private static final int MARGIN = 10;
-	private static final int NONE = -1;
 	
 	private GuiController guiController;
 	private JPanel contentPanel;
 	private File savedContent;	// TODO put into GuiController
-	private ConnectionsGlassPane glassPane;
 	private ComponentPanel componentLeft;
 	private ComponentPanel componentRight;
-	private int lastSelectedTransientLeft;
-	private int lastSelectedTransientRight;
 	
 	public CouplingGui() {
 		initMenuBar();
-		lastSelectedTransientLeft = NONE;
-		lastSelectedTransientRight = NONE;
 	}
 	
 	/**
@@ -84,7 +78,6 @@ public class CouplingGui extends JFrame {
 	public void createAndShowGUI() {
 		guiController = GuiController.getInstance();
 		contentPanel = new JPanel();
-		glassPane = new ConnectionsGlassPane();
 				
 		contentPanel.setLayout(new GridLayout(1, 2, MARGIN, MARGIN));
 		contentPanel.setBorder(BorderFactory.createEmptyBorder(MARGIN,
@@ -96,8 +89,8 @@ public class CouplingGui extends JFrame {
 		contentPanel.add(componentLeft);
 		contentPanel.add(componentRight);
 		
-		setGlassPane(glassPane);
-		glassPane.setVisible(true);
+		setGlassPane(guiController.getGlassPane());
+		guiController.setGlassPaneVisible();
 		
 		setContentPane(contentPanel);
 		setTitle(TITLE);
@@ -120,122 +113,6 @@ public class CouplingGui extends JFrame {
 			return componentLeft;
 		case RIGHT:
 			return componentRight;
-		default:
-			return null;
-		}
-	}
-	
-	/**
-	 * Draws line on glass pane (upper transparent layer).
-	 * 
-	 * This line is the connection of two transients. If the line is drawn, 
-	 * these two transients will build a transient couple.
-	 * 
-	 * The points specify the location of the checkbox of the transient.
-	 * 
-	 * @param x1	x value of start point
-	 * @param y1	y value of start point
-	 * @param x2	x value of end point
-	 * @param y2	y value of end point
-	 */
-	public void drawLine(int x1, int y1, int x2, int y2) {
-		glassPane.addLine(x1, y1, x2, y2);
-	}
-	
-	/**
-	 * Removes line from glass page (upper transparent layer) that starts or 
-	 * ends in given point.
-	 * 
-	 * @param x		x value of start or end point
-	 * @param y		y value of start or end point
-	 */
-	public void removeLines(int x, int y) {
-		glassPane.removeLinesAt(x, y);
-	}
-	
-	/**
-	 * Specifies the last selected transient.
-	 * 
-	 * @param index		index of the transient
-	 * @param align		LEFT or RIGHT
-	 */
-	public void setLastSelectedTransient(int index, Align align) {
-		switch (align) {
-		case LEFT:
-			lastSelectedTransientLeft = index;
-			break;
-		case RIGHT:
-			lastSelectedTransientRight = index;
-			break;
-		default:
-			break;
-		}
-	}
-	
-	/**
-	 * Resets last selection. After calling this function, none of the 
-	 * transients of either component will be selected.
-	 */
-	public void resetSelectedTransients() {
-		lastSelectedTransientLeft = NONE;
-		lastSelectedTransientRight = NONE;
-	}
-	
-	/**
-	 * Checks if component specified by align has a selected transient.
-	 * 
-	 * @param align	LEFT or RIGTH
-	 * @return true if it has a transient selected
-	 */
-	public boolean hasSelectedTransient(Align align) {
-		switch (align) {
-		case LEFT:
-			if (lastSelectedTransientLeft == NONE) {
-				return false;
-			} else {
-				return true;
-			}
-		case RIGHT:
-			if (lastSelectedTransientRight == NONE) {
-				return false;
-			} else {
-				return true;
-			}
-		default:
-			return false;
-		}
-	}
-	
-	/**
-	 * Gets the index of the selected transient of component specified by align.
-	 * 
-	 * @param align	LEFT or RIGHT
-	 * @return index of selected transient, or -1 if no transient selected
-	 */
-	public int getSelectedTransient(Align align) {
-		switch (align) {
-		case LEFT:
-			return lastSelectedTransientLeft;
-		case RIGHT:
-			return lastSelectedTransientRight;
-		default:
-			return NONE;
-		}
-	}
-	
-	/**
-	 * Gets the last selected TransientPanel of given align.
-	 * 
-	 * @param align LEFT or RIGHT
-	 * @return TransientPanel that was selected last
-	 */
-	public TransientPanel getLastSelectedConnection(Align align) {
-		if (!hasSelectedTransient(align)) return null;
-		switch (align) {
-		case LEFT:			
-			return componentLeft.getTransientPanel(lastSelectedTransientLeft);
-		case RIGHT:
-			return componentRight.getTransientPanel(lastSelectedTransientRight);
 		default:
 			return null;
 		}

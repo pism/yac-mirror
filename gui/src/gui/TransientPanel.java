@@ -121,11 +121,8 @@ public class TransientPanel extends JPanel implements ActionListener {
 		guiController.setLastSelectedTransient(align, index);		
 		if (guiController.hasSelectedTransient(align.getOther())) {
 
-			// register connection
+			// connect to other side and draw line
 			guiController.connectTransientToOtherSide(align, index);
-
-			// draw line
-			guiController.drawLineFromTransientToConnected(align, index);
 
 			// set last selected to 0
 			guiController.resetSelectedTransients();
@@ -153,7 +150,6 @@ public class TransientPanel extends JPanel implements ActionListener {
 		guiController.uncheckOtherTransientCheckBoxes(align, index);
 		guiController.uncheckOtherTransientCheckBoxes(align.getOther(), index);
 		guiController.disconnectTransient(align, index);
-		guiController.removeLine(checkBoxPosition.x, checkBoxPosition.y);
 	}
 
 }

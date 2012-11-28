@@ -29,9 +29,10 @@ public class GuiController {
 	/** Singleton instance of GuiController */
 	private static GuiController instance;
 	
-	private Coupling couplingModel;
 	private CouplingGui couplingGui;
 	private GuiState state;
+	private ConnectionsGlassPane glassPane;
+	private Coupling couplingModel;
 	private Half left;
 	private Half right;
 	
@@ -88,6 +89,7 @@ public class GuiController {
 	 */
 	private GuiController() {
 		state = GuiState.EMPTY;
+		glassPane = new ConnectionsGlassPane();
 		left = new Half();
 		right = new Half();
 	}
@@ -120,7 +122,81 @@ public class GuiController {
 		return (couplingGui != null);
 	}
 	
-	// Methods for updating the data models with XML data
+	// GlassPane
+	
+	/**
+	 * @return ConnectionsGlassPane for registering it at GUI
+	 */
+	public ConnectionsGlassPane getGlassPane() {
+		return glassPane;
+	}
+	
+	/**
+	 * Sets ConnectionsGlassPane visible.
+	 */
+	public void setGlassPaneVisible() {
+		glassPane.setVisible(true);
+	}
+	
+	/**
+	 * Draws line on GlassPane (upper transparent layer).
+	 * 
+	 * This line is the connection of two transients. If the line is drawn, 
+	 * these two transients will build a transient couple.
+	 * 
+	 * The points specify the location of the CheckBox of the transient.
+	 * 
+	 * @param x1	x value of start point
+	 * @param y1	y value of start point
+	 * @param x2	x value of end point
+	 * @param y2	y value of end point
+	 */
+	private void drawLine(int x1, int y1, int x2, int y2) {
+		glassPane.addLine(x1, y1, x2, y2);
+	}
+	
+	/**
+	 * Removes line from glass page (upper transparent layer) that starts or 
+	 * ends in given point.
+	 * 
+	 * @param x		x value of start or end point
+	 * @param y		y value of start or end point
+	 */
+	private void removeLine(int x, int y) {
+		glassPane.removeLinesAt(x, y);
+	}
+	
+	/**
+	 * Draws line on GlassPane, from TransientPanel given by align and index to 
+	 * its connected TransientPanel.
+	 * 
+	 * @param thisSide 	LEFT or RIGHT
+	 * @param thisIndex index of TransientPanel
+	 */
+	private void drawLineFromTransientToConnected(Align thisSide, 
+			int thisIndex) {
+		Point thisPosition = getCheckBoxPosition(thisSide, thisIndex);
+		Connector thisConnector = getHalf(thisSide).connections.get(thisIndex);
+		int thatIndex = thisConnector.connection.index;
+		Point thatPosition = getCheckBoxPosition(thisSide.getOther(), thatIndex);
+		drawLine(thisPosition.x, thisPosition.y, thatPosition.x, 
+				thatPosition.y);
+	}
+	
+	/**
+	 * Removes line from GlassPane that starts or ends at the CheckBox position 
+	 * of the TransientPanel on the given side at given index.
+	 * 
+	 * @param thisSide	LEFT or RIGHT
+	 * @param thisIndex index of TransientPanel
+	 */
+	private void removeLineFromTransientToConnected(Align thisSide, 
+			int thisIndex) {
+		Point thisPosition = getCheckBoxPosition(thisSide, thisIndex);
+		removeLine(thisPosition.x, thisPosition.y);
+	}
+	
+	// Component model
 	
 	/**
 	 * Loads data model from given component XML file, and updates GUI of given 
@@ -184,8 +260,7 @@ public class GuiController {
 	 * @param component1 Component validating against component.xsd
 	 * @param component2 Component validating against component.xsd
 	 */
-	@Deprecated
-	public void updateCoupling(Component component1, Component component2) {
+	private void updateCoupling(Component component1, Component component2) {
 		couplingModel = new Coupling(component1, component2);
 	}
 	
@@ -208,41 +283,11 @@ public class GuiController {
 		}
 	}
 	
-	/**
-	 * Delegates {@link #drawLine()} to {@link CouplingGui}.
-	 * 
-	 * TODO: decouple GlassPane from CouplingGui
-	 */
-	@Deprecated
-	public void drawLine(int x1, int y1, int x2, int y2) {
-		couplingGui.drawLine(x1, y1, x2, y2);
-	}
+
 	
-	/**
-	 * Draws line from TransientPanel given by align and index to its connected 
-	 * TransientPanel.
-	 * 
-	 * @param align LEFT or RIGHT
-	 * @param index index of TransientPanel
-	 */
-	public void drawLineFromTransientToConnected(Align align, int index) {
-		Point thisPosition = getCheckBoxPosition(align, index);
-		Connector thisConnector = getHalf(align).connections.get(index);
-		int thatIndex = thisConnector.connection.index;
-		Point thatPosition = getCheckBoxPosition(align.getOther(), thatIndex);
-		drawLine(thisPosition.x, thisPosition.y, thatPosition.x, 
-				thatPosition.y);
-	}
+
 	
-	/**
-	 * Removes line from GlassPane that starts or ends at given point.
-	 * 
-	 * @param x coordinate of end or start point
-	 * @param y coordinate of end or start point
-	 */
-	public void removeLine(int x, int y) {
-		couplingGui.removeLines(x, y);
-	}
+
 	
 	// Methods that get data from/to GUI elements
 	
@@ -292,9 +337,9 @@ public class GuiController {
 	public boolean hasSelectedTransient(Align align) {
 		if (align.isLeft()) {
 			return (left.lastSelected != NONE);
-		} else {
-			return (right.lastSelected != NONE);
 		}
+		// else
+		return (right.lastSelected != NONE);
 	}
 	
 	/**
@@ -307,9 +352,9 @@ public class GuiController {
 	public boolean isConnectedTransient(Align align, int index) {
 		if (align.isLeft()) {
 			return left.connections.get(index).isConnected();
-		} else {
-			return right.connections.get(index).isConnected();
 		}
+		// else
+		return right.connections.get(index).isConnected();
 	}
 	
 	// Methods that manipulate the data model
@@ -339,7 +384,9 @@ public class GuiController {
 	
 	/**
 	 * Set up a connection from transient on given side at given index with the 
-	 * last selected transient of the other side.<br>
+	 * last selected transient of the other side.<br><br>
+	 * 
+	 * Draws line on GlassPane between connected CheckBoxes.<br>
 	 * 
 	 * @param thisSide LEFT or RIGHT
 	 * @param thisIndex index of TransientPanel
@@ -351,11 +398,14 @@ public class GuiController {
 		Connector thatConnector = getHalf(thatSide).connections.get(thatIndex);
 		thisConnector.connect(thatConnector);
 		thatConnector.connect(thisConnector);
+		drawLineFromTransientToConnected(thisSide, thisIndex);
 	}
 	
 	/**
 	 * Remove the connection involving transient on given side at given 
-	 * index.<br>
+	 * index.<br><br>
+	 * 
+	 * Removes line on GlassPane that connected the two CheckBoxes.
 	 * 
 	 * @param thisSide LEFT or RIGHT
 	 * @param thisIndex index of TransientPanel
@@ -364,6 +414,7 @@ public class GuiController {
 		Connector thisConnector = getHalf(thisSide).connections.get(thisIndex);
 		thisConnector.connection.disconnect();
 		thisConnector.disconnect();
+		removeLineFromTransientToConnected(thisSide, thisIndex);
 	}
 	
 	// private methods
@@ -431,19 +482,11 @@ public class GuiController {
 	}
 	
 	private Half getHalf(Align align) {
-		if (align.isLeft()) {
-			return left;
-		} else {
-			return right;
-		}
+		return (align.isLeft()) ? left : right;
 	}
 	
 	private int getLastSelected(Align align) {
-		if (align.isLeft()) {
-			return left.lastSelected;
-		} else {
-			return right.lastSelected;
-		}
+		return (align.isLeft()) ? left.lastSelected : right.lastSelected;
 	}
 	
 	/**
@@ -455,7 +498,7 @@ public class GuiController {
 	 * @param component has to validate against component.xsd
 	 * @return transient standard names sorted by transient IDs
 	 */
-	private List<String> getTransientStandardNames(Component component) {
+	private static List<String> getTransientStandardNames(Component component) {
 		List<String> transientStandardNames = new ArrayList<String>();
 		Map<Integer, String> transients = component.getTransients();
 		List<Integer> keys = new ArrayList<Integer>(transients.keySet());
