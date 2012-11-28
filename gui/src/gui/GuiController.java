@@ -81,8 +81,6 @@ public class GuiController {
 		}
 	}
 	
-	// Constructor and singleton methods
-	
 	/**
 	 * Private constructor: hide from outside to prevent creation of several
 	 * instances.
@@ -121,8 +119,6 @@ public class GuiController {
 	public boolean isGuiRegistered() {
 		return (couplingGui != null);
 	}
-	
-	// GlassPane
 	
 	/**
 	 * @return ConnectionsGlassPane for registering it at GUI
@@ -223,12 +219,6 @@ public class GuiController {
 				couplingGui.getGlassPane());
 	}
 	
-	// Component model
-	
-	
-	
-	// Methods that manipulate the GUI elements
-	
 	/**
 	 * Unchecks all checkboxes of TransientPanels of the side given by align, 
 	 * exept the one at given index.<br>
@@ -252,6 +242,13 @@ public class GuiController {
 			if (!getHalf(align).connections.get(i).isConnected()) {				
 				componentPanel.getTransientPanel(i).uncheck();
 			}
+		}
+	}
+	
+	public void uncheckAll(Align align) {
+		ComponentPanel componentPanel = couplingGui.getComponentPanel(align);
+		for (int i = 0; i < getHalf(align).getSize(); i++) {			
+			componentPanel.getTransientPanel(i).uncheck();
 		}
 	}
 	
@@ -281,8 +278,6 @@ public class GuiController {
 		// else
 		return right.connections.get(index).isConnected();
 	}
-	
-	// Methods that manipulate the data model
 	
 	/**
 	 * Saves the index of the last selected transient on given side at given 
@@ -418,7 +413,9 @@ public class GuiController {
 		return align.isLeft() ? left.component : right.component;
 	}
 	
-	// private methods
+	public boolean guiStateisFullyLoaded() {
+		return (state == GuiState.FULLY_LOADED);
+	}
 	
 	/**
 	 * Checks if LEFT_LOADED prerequisites are fullfilled, clears coupling and 

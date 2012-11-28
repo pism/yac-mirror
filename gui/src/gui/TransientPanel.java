@@ -101,6 +101,11 @@ public class TransientPanel extends JPanel implements ActionListener {
 	 */
 	@Override
 	public void actionPerformed(ActionEvent arg0) {
+		
+		if (!guiController.guiStateisFullyLoaded()) {
+			guiController.uncheckAll(align);
+			return;
+		}
 
 		// checkbox has been unchecked
 		if (!checkBox.isSelected()) {		
