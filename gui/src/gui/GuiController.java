@@ -227,6 +227,7 @@ public class GuiController {
 	 * @param index uncheck all but this
 	 */
 	public void uncheckOtherTransientCheckBoxes(Align align, int index) {
+		if (!guiStateisFullyLoaded()) return;
 		ComponentPanel componentPanel = couplingGui.getComponentPanel(align);
 		for (int i = 0; i < getHalf(align).getSize(); i++) {
 			if (i == index) continue;
@@ -237,6 +238,7 @@ public class GuiController {
 	}
 	
 	public void uncheckTransientCheckBoxes(Align align) {
+		if (!guiStateisFullyLoaded()) return;
 		ComponentPanel componentPanel = couplingGui.getComponentPanel(align);
 		for (int i = 0; i < getHalf(align).getSize(); i++) {
 			if (!getHalf(align).connections.get(i).isConnected()) {				
@@ -257,6 +259,9 @@ public class GuiController {
 	 * @return true if component of given side has a selected transient
 	 */
 	public boolean hasSelectedTransient(Align align) {
+		if (!guiStateisFullyLoaded()) {
+			throw new Error("GUI state is not fully loaded.");
+		}
 		if (align.isLeft()) {
 			return (left.lastSelected != NONE);
 		}
@@ -272,6 +277,9 @@ public class GuiController {
 	 * @return true if transient has a connection
 	 */
 	public boolean isConnectedTransient(Align align, int index) {
+		if (!guiStateisFullyLoaded()) {
+			throw new Error("GUI state is not fully loaded.");
+		}
 		if (align.isLeft()) {
 			return left.connections.get(index).isConnected();
 		}
@@ -287,6 +295,7 @@ public class GuiController {
 	 * @param index of last selected transient
 	 */
 	public void setLastSelectedTransient(Align align, int index) {
+		if (!guiStateisFullyLoaded()) return;
 		if (align.isLeft()) {
 			left.lastSelected = index;
 		} else {
@@ -312,6 +321,7 @@ public class GuiController {
 	 * @param thisIndex index of TransientPanel
 	 */
 	public void connectTransientToOtherSide(Align thisSide, int thisIndex) {
+		if (!guiStateisFullyLoaded()) return;
 		int thatIndex = getLastSelected(thisSide.getOther());
 		Align thatSide = thisSide.getOther();
 		Connector thisConnector = getHalf(thisSide).connections.get(thisIndex);
@@ -331,6 +341,7 @@ public class GuiController {
 	 * @param thisIndex index of TransientPanel
 	 */
 	public void disconnectTransient(Align thisSide, int thisIndex) {
+		if (!guiStateisFullyLoaded()) return;
 		Connector thisConnector = getHalf(thisSide).connections.get(thisIndex);
 		thisConnector.connection.disconnect();
 		thisConnector.disconnect();
@@ -413,12 +424,17 @@ public class GuiController {
 		return align.isLeft() ? left.component : right.component;
 	}
 	
+	/**
+	 * Checks if both sides have loaded components.
+	 * 
+	 * @return true if state is FULLY_LOADED
+	 */
 	public boolean guiStateisFullyLoaded() {
 		return (state == GuiState.FULLY_LOADED);
 	}
 	
 	/**
-	 * Checks if LEFT_LOADED prerequisites are fullfilled, clears coupling and 
+	 * Checks if LEFT_LOADED prerequisites are fulfilled, clears coupling and 
 	 * right, and switches state to LEFT_LOADED.
 	 */
 	private void goToStateLeftLoaded() {

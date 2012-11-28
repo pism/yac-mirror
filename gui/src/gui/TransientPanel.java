@@ -102,6 +102,7 @@ public class TransientPanel extends JPanel implements ActionListener {
 	@Override
 	public void actionPerformed(ActionEvent arg0) {
 		
+		// if the other side is not loaded do nothing
 		if (!guiController.guiStateisFullyLoaded()) {
 			guiController.uncheckAll(align);
 			return;
