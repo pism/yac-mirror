@@ -196,73 +196,36 @@ public class GuiController {
 		removeLine(thisPosition.x, thisPosition.y);
 	}
 	
-	// Component model
+	/**
+	 * Gets the position of the CheckBox of the TransientPanel on given side at 
+	 * given index.<br>
+	 * 
+	 * @param align LEFT or RIGHT
+	 * @param index index of TransientPanel
+	 * @return position relative to GlassPane
+	 */
+	private Point getCheckBoxPosition(Align align, int index) {
+		ComponentPanel componentPanel = couplingGui.getComponentPanel(align);
+		TransientPanel transientPanel = componentPanel.getTransientPanel(index);
+		return transientPanel.getCheckBoxPosition();
+	}
 	
 	/**
-	 * Loads data model from given component XML file, and updates GUI of given 
-	 * target ComponentPanel.
+	 * Converts point on source to point on GlassPane.
 	 * 
-	 * @param componentXmlFile must validate against component.xsd
-	 * @param target ComponentPanel to be updated
-	 * @param align LEFT or RIGHT
+	 * @param source AWT element with point
+	 * @param x	coordinate of point
+	 * @param y coordinate of point
+	 * @return Point on GlassPane
 	 */
-	public void loadComponentIntoComponentPanel(File componentXmlFile, 
-			ComponentPanel target, Align align) {
-		XmlDomHandler handler = new XmlDomHandler(componentXmlFile.getPath());
-		Component component = handler.buildComponent();
-		if (align.isLeft()) {
-			fillHalfWithDataFromComponent(left, component);
-		} else {
-			fillHalfWithDataFromComponent(right, component);
-		}
-		
-		switch (state) {
-		case EMPTY:
-			if (align.isLeft()) {
-				goToStateLeftLoaded();
-			} else {
-				goToStateRightLoaded();
-			}
-			break;
-		case LEFT_LOADED:
-			if (align.isRight()) {
-				updateCoupling(left.component, right.component);
-				goToStateFullyLoaded();
-			} // else no state change
-			break;
-		case RIGHT_LOADED:
-			if (align.isLeft()) {
-				updateCoupling(left.component, right.component);
-				goToStateFullyLoaded();
-			} // else no state change
-			break;
-		case FULLY_LOADED:
-			if (align.isLeft()) {
-				goToStateLeftLoaded();
-			} else {
-				goToStateRightLoaded();
-			}
-			break;
-		default:
-			break;
-		}
-		
-		target.repaint();
+	public Point getPointOnGlassPane(java.awt.Component source, int x, int y) {
+		return SwingUtilities.convertPoint(source, x, y, 
+				couplingGui.getGlassPane());
 	}
-
-	/**
-	 * Creates new Coupling from given components.
-	 * 
-	 * <br>
-	 * Old coupling model will be overridden with the new data. Coupling 
-	 * information will be lost.
-	 * 
-	 * @param component1 Component validating against component.xsd
-	 * @param component2 Component validating against component.xsd
-	 */
-	private void updateCoupling(Component component1, Component component2) {
-		couplingModel = new Coupling(component1, component2);
-	}
+	
+	// Component model
+	
+	
 	
 	// Methods that manipulate the GUI elements
 	
@@ -283,51 +246,13 @@ public class GuiController {
 		}
 	}
 	
-
-	
-
-	
-
-	
-	// Methods that get data from/to GUI elements
-	
-	/**
-	 * Get the right or left component model.
-	 * 
-	 * @param align LEFT or RIGHT
-	 * @return Component model according to align
-	 */
-	public Component getComponentModel(Align align) {
-		return align.isLeft() ? left.component : right.component;
-	}
-	
-	/**
-	 * Gets the position of the CheckBox of the TransientPanel on given side at 
-	 * given index.<br>
-	 * 
-	 * @param align LEFT or RIGHT
-	 * @param index index of TransientPanel
-	 * @return position relative to GlassPane
-	 */
-	public Point getCheckBoxPosition(Align align, int index) {
+	public void uncheckTransientCheckBoxes(Align align) {
 		ComponentPanel componentPanel = couplingGui.getComponentPanel(align);
-		TransientPanel transientPanel = componentPanel.getTransientPanel(index);
-		return transientPanel.getCheckBoxPosition();
-	}
-	
-	/**
-	 * Converts point on source to point on GlassPane.
-	 * 
-	 * TODO: decouple GlassPane from CouplingGui
-	 * 
-	 * @param source AWT element with point
-	 * @param x	coordinate of point
-	 * @param y coordinate of point
-	 * @return Point on GlassPane
-	 */
-	public Point getPointOnGlassPane(java.awt.Component source, int x, int y) {
-		return SwingUtilities.convertPoint(source, x, y, 
-				couplingGui.getGlassPane());
+		for (int i = 0; i < getHalf(align).getSize(); i++) {
+			if (!getHalf(align).connections.get(i).isConnected()) {				
+				componentPanel.getTransientPanel(i).uncheck();
+			}
+		}
 	}
 	
 	/**
@@ -417,6 +342,82 @@ public class GuiController {
 		removeLineFromTransientToConnected(thisSide, thisIndex);
 	}
 	
+	/**
+	 * Loads data model from given component XML file, and updates GUI of given 
+	 * target ComponentPanel.
+	 * 
+	 * @param componentXmlFile must validate against component.xsd
+	 * @param target ComponentPanel to be updated
+	 * @param align LEFT or RIGHT
+	 */
+	public void loadComponentIntoComponentPanel(File componentXmlFile, 
+			ComponentPanel target, Align align) {
+		XmlDomHandler handler = new XmlDomHandler(componentXmlFile.getPath());
+		Component component = handler.buildComponent();
+		if (align.isLeft()) {
+			fillHalfWithDataFromComponent(left, component);
+		} else {
+			fillHalfWithDataFromComponent(right, component);
+		}
+		
+		switch (state) {
+		case EMPTY:
+			if (align.isLeft()) {
+				goToStateLeftLoaded();
+			} else {
+				goToStateRightLoaded();
+			}
+			break;
+		case LEFT_LOADED:
+			if (align.isRight()) {
+				updateCoupling(left.component, right.component);
+				goToStateFullyLoaded();
+			} // else no state change
+			break;
+		case RIGHT_LOADED:
+			if (align.isLeft()) {
+				updateCoupling(left.component, right.component);
+				goToStateFullyLoaded();
+			} // else no state change
+			break;
+		case FULLY_LOADED:
+			if (align.isLeft()) {
+				goToStateLeftLoaded();
+			} else {
+				goToStateRightLoaded();
+			}
+			break;
+		default:
+			break;
+		}
+		
+		target.repaint();
+	}
+
+	/**
+	 * Creates new Coupling from given components.
+	 * 
+	 * <br>
+	 * Old coupling model will be overridden with the new data. Coupling 
+	 * information will be lost.
+	 * 
+	 * @param component1 Component validating against component.xsd
+	 * @param component2 Component validating against component.xsd
+	 */
+	private void updateCoupling(Component component1, Component component2) {
+		couplingModel = new Coupling(component1, component2);
+	}
+	
+	/**
+	 * Get the right or left component model.
+	 * 
+	 * @param align LEFT or RIGHT
+	 * @return Component model according to align
+	 */
+	public Component getComponentModel(Align align) {
+		return align.isLeft() ? left.component : right.component;
+	}
+	
 	// private methods
 	
 	/**
@@ -430,7 +431,7 @@ public class GuiController {
 					"State switch to LEFT_LOADED: left should be complete but is not.");
 		}
 		clearCouplingModel();
-		right = null;
+		right = new Half();
 		state = GuiState.LEFT_LOADED;
 	}
 	
@@ -445,7 +446,7 @@ public class GuiController {
 					"State switch to RIGHT_LOADED: right should be complete but is not.");
 		}
 		clearCouplingModel();
-		left = null;
+		left = new Half();
 		state = GuiState.RIGHT_LOADED;
 	}
 	
@@ -475,10 +476,11 @@ public class GuiController {
 		half.component = component;
 		half.transientStandardNames = getTransientStandardNames(component);
 		int size = half.transientStandardNames.size();
-		List<Connector> connections = new ArrayList<Connector>(size);
+		half.connections = new ArrayList<Connector>(size);
 		for (int i = 0; i < size; i++) {
-			connections.add(i, new Connector(i));
+			half.connections.add(i, new Connector(i));
 		}
+		half.lastSelected = NONE;
 	}
 	
 	private Half getHalf(Align align) {

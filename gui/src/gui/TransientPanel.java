@@ -148,8 +148,8 @@ public class TransientPanel extends JPanel implements ActionListener {
 	 */
 	private void disconnect() {
 		guiController.uncheckOtherTransientCheckBoxes(align, index);
-		guiController.uncheckOtherTransientCheckBoxes(align.getOther(), index);
 		guiController.disconnectTransient(align, index);
+		guiController.uncheckTransientCheckBoxes(align.getOther());		
 	}
 
 }
