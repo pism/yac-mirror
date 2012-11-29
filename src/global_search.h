@@ -48,16 +48,22 @@
 
 struct global_search_tags {
 
-   unsigned global_search_extents_header;
-   unsigned global_search_extents;
-   unsigned global_search_grid_data_header;
-   unsigned global_search_grid_data;
+   unsigned global_search_send_extents_header;
+   unsigned global_search_send_extents;
+   unsigned global_search_recv_extents_header;
+   unsigned global_search_recv_extents;
+   unsigned global_search_send_grid_data_header;
+   unsigned global_search_send_grid_data;
+   unsigned global_search_recv_grid_data_header;
+   unsigned global_search_recv_grid_data;
    unsigned global_search_send_domain_ranks_header;
    unsigned global_search_send_domain_ranks;
    unsigned global_search_recv_domain_ranks_header;
    unsigned global_search_recv_domain_ranks;
-   unsigned global_search_results_header;
-   unsigned global_search_results;
+   unsigned global_search_send_results_header;
+   unsigned global_search_send_results;
+   unsigned global_search_recv_results_header;
+   unsigned global_search_recv_results;
 };
 
 struct source_search_results {

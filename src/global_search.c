@@ -180,37 +180,53 @@ void generate_global_search_tags(struct global_search_tags * tags,
                        str_global_search, str_global_search_ranks_domain);
    tags->global_search_send_domain_ranks = get_unique_comm_tag(comm, str_buf);
 
-   if (hash(domain_a_name) > hash(domain_b_name)) {
-
-      char const * swap;
-      swap = domain_a_name;
-      domain_a_name = domain_b_name;
-      domain_b_name = swap;
-   }
-
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
-                       str_global_search, str_global_search_extents_header);
-   tags->global_search_extents_header = get_unique_comm_tag(comm, str_buf);
-
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
-                       str_global_search, str_global_search_extents);
-   tags->global_search_extents = get_unique_comm_tag(comm, str_buf);
-
    generate_tag_string(str_buf, domain_a_name, domain_b_name,
                        str_global_search, str_global_search_grid_data_header);
-   tags->global_search_grid_data_header = get_unique_comm_tag(comm, str_buf);
+   tags->global_search_send_grid_data_header = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, domain_a_name, domain_b_name,
                        str_global_search, str_global_search_grid_data);
-   tags->global_search_grid_data = get_unique_comm_tag(comm, str_buf);
+   tags->global_search_send_grid_data = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+                       str_global_search, str_global_search_grid_data_header);
+   tags->global_search_recv_grid_data_header = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+                       str_global_search, str_global_search_grid_data);
+   tags->global_search_recv_grid_data = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+                       str_global_search, str_global_search_extents_header);
+   tags->global_search_send_extents_header = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+                       str_global_search, str_global_search_extents);
+   tags->global_search_send_extents = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+                       str_global_search, str_global_search_extents_header);
+   tags->global_search_recv_extents_header = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+                       str_global_search, str_global_search_extents);
+   tags->global_search_recv_extents = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, domain_a_name, domain_b_name,
                        str_global_search, str_global_search_results_header);
-   tags->global_search_results_header = get_unique_comm_tag(comm, str_buf);
+   tags->global_search_send_results_header = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, domain_a_name, domain_b_name,
                        str_global_search, str_global_search_results);
-   tags->global_search_results = get_unique_comm_tag(comm, str_buf);
+   tags->global_search_send_results = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+                       str_global_search, str_global_search_results_header);
+   tags->global_search_recv_results_header = get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+                       str_global_search, str_global_search_results);
+   tags->global_search_recv_results = get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }
@@ -242,7 +258,7 @@ void global_search_receive_results_callback(struct communicator * comm,
 
    // receive results
    comm_recv(matching_global_cell_ids, &num_matching_cells, COMM_INT, msg.src_rank,
-             search->tags.global_search_results, comm);
+             search->tags.global_search_recv_results, comm);
 
    // the input data to match_global_ids needs to sorted
    quicksort_index (matching_global_cell_ids, num_matching_cells, NULL);
@@ -301,9 +317,9 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
       // receive grid data
       comm_recv(recv_buffer_dble, &recv_buffer_dble_size, COMM_DBLE, msg.src_rank,
-                search->tags.global_search_grid_data, comm);
+                search->tags.global_search_recv_grid_data, comm);
       comm_recv(recv_buffer_int, &recv_buffer_int_size, COMM_INT, msg.src_rank,
-                search->tags.global_search_grid_data, comm);
+                search->tags.global_search_recv_grid_data, comm);
 
       struct domain * remote_domain;
       search->remote_domains = realloc(search->remote_domains,
@@ -494,13 +510,13 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
       // send global_tgt_ids to target
       comm_bsend(global_tgt_ids, num_global_tgt_ids, COMM_INT,
-                 msg.src_rank, search->tags.global_search_results, comm);
+                 msg.src_rank, search->tags.global_search_send_results, comm);
 
       free(global_tgt_ids);
 
       // send header
       comm_bsend(&num_global_tgt_ids, 1, COMM_UINT, msg.src_rank,
-                 search->tags.global_search_results_header, comm);
+                 search->tags.global_search_send_results_header, comm);
    }
 }
 
@@ -614,7 +630,7 @@ void global_search_receive_extents_callback(struct communicator * comm,
    buffer = malloc(buffer_size * sizeof(*buffer));
 
    comm_recv(buffer, &buffer_size, COMM_DBLE, msg.src_rank,
-             search->tags.global_search_extents, comm);
+             search->tags.global_search_recv_extents, comm);
 
    struct bounding_circle * extents;
 
@@ -650,18 +666,18 @@ void global_search_receive_extents_callback(struct communicator * comm,
    // send matching cell data to source process
    if (num_matching_cells > 0) {
       comm_bsend(send_buffer_dble, send_buffer_dble_size, COMM_DBLE,
-                 msg.src_rank, search->tags.global_search_grid_data, comm);
+                 msg.src_rank, search->tags.global_search_send_grid_data, comm);
       comm_bsend(send_buffer_int, send_buffer_int_size, COMM_INT,
-                 msg.src_rank, search->tags.global_search_grid_data, comm);
+                 msg.src_rank, search->tags.global_search_send_grid_data, comm);
 
       // set up receive for results of the detailed search on the source
       comm_recv_callback(1, COMM_UINT, msg.src_rank,
-                         search->tags.global_search_results_header, comm,
+                         search->tags.global_search_recv_results_header, comm,
                          search, global_search_receive_results_callback,
                          NULL);
    }
    comm_bsend(cell_data_header, 3, COMM_UINT, msg.src_rank,
-              search->tags.global_search_grid_data_header, comm);
+              search->tags.global_search_send_grid_data_header, comm);
 
    free(send_buffer_dble);
    free(send_buffer_int);
@@ -782,14 +798,14 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
       // send extents to target domain
       for (i = 0; i < search->remote_domain_size; ++i) {
          comm_bsend(send_buffer, 6 * num_subdomains, COMM_DBLE,
-                    search->remote_domain_ranks[i], search->tags.global_search_extents,
-                    comm);
+                    search->remote_domain_ranks[i],
+                    search->tags.global_search_send_extents, comm);
          comm_bsend(&num_subdomains, 1, COMM_UINT, search->remote_domain_ranks[i],
-                    search->tags.global_search_extents_header, comm);
+                    search->tags.global_search_send_extents_header, comm);
          // set up receive for header of cell data matching local extents
          // from the source
          comm_recv_callback(3, COMM_UINT, search->remote_domain_ranks[i],
-                            search->tags.global_search_grid_data_header, comm,
+                            search->tags.global_search_recv_grid_data_header, comm,
                             search, global_search_receive_grid_callback, NULL);
       }
 
@@ -805,8 +821,8 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
       // set up receive callback for extents from source domain
       for (i = 0; i < search->remote_domain_size; ++i)
          comm_recv_callback(2, COMM_UINT, search->remote_domain_ranks[i],
-                            search->tags.global_search_extents_header, comm, search,
-                            global_search_receive_extents_callback, NULL);
+                            search->tags.global_search_recv_extents_header, comm,
+                            search, global_search_receive_extents_callback, NULL);
    }
 }
 
@@ -885,12 +901,12 @@ void enddef_global_search(struct global_search * search) {
    // wait until all requests are handled
    comm_wait(search->comm, search->tags.global_search_recv_domain_ranks_header);
    comm_wait(search->comm, search->tags.global_search_recv_domain_ranks);
-   comm_wait(search->comm, search->tags.global_search_extents_header);
-   comm_wait(search->comm, search->tags.global_search_extents);
-   comm_wait(search->comm, search->tags.global_search_grid_data_header);
-   comm_wait(search->comm, search->tags.global_search_grid_data);
-   comm_wait(search->comm, search->tags.global_search_results_header);
-   comm_wait(search->comm, search->tags.global_search_results);
+   comm_wait(search->comm, search->tags.global_search_recv_extents_header);
+   comm_wait(search->comm, search->tags.global_search_recv_extents);
+   comm_wait(search->comm, search->tags.global_search_recv_grid_data_header);
+   comm_wait(search->comm, search->tags.global_search_recv_grid_data);
+   comm_wait(search->comm, search->tags.global_search_recv_results_header);
+   comm_wait(search->comm, search->tags.global_search_recv_results);
 
    // sort the search results by global tgt_ids
    qsort(search->src_search_results, search->num_src_search_results,
