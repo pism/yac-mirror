@@ -9,6 +9,12 @@
 	<name>ICON-atmosphere</name>
 	<model>...</model>
 	<simulated>atmosphere</simulated>
+	<transient_refs>
+		<transient_ref id_ref="1" uses_grid="1"/>
+		<transient_ref id_ref="2" uses_grid="2"/>
+		<transient_ref id_ref="3" uses_grid="1"/>
+		<transient_ref id_ref="4" uses_grid="2"/>
+	</transient_refs>
 	<transients>
 		<transient id="1" transient_standard_name="sea_surface_temperature" />
 		<transient id="2" transient_standard_name="age_of_sea_ice" />
