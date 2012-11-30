@@ -40,7 +40,7 @@ public class TransientCouple {
 	private String couplingOperation;
 	private int lag;
 	private String lagUnit;
-	private int interpolationDoneBy;
+	private int interpolationDoneBy;	// id refs or [1,2] ?
 	private List<Interpolation> interpolations;	// TODO enum
 	private Double maskValue;
 	private String debugOutputDoneBy;

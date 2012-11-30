@@ -26,6 +26,7 @@ package util;
 
 import gui.ComponentPanel;
 import gui.GuiController;
+import gui.GuiController.Connector;
 import gui.GuiController.Half;
 
 import java.io.File;
@@ -489,8 +490,88 @@ public class XmlDomHandler {
 			}
 			
 			// <couple>
+			Element coupleElement = doc.createElement(Dom.COUPLE);
+			couplesElement.appendChild(coupleElement);
+			Element component1Element = doc.createElement(Dom.COMPONENT1);
+			component1Element.setAttribute(Dom.Attribute.COMPONENT_ID, componentModelLeft.getId());
+			coupleElement.appendChild(component1Element);
+			Element component2Element = doc.createElement(Dom.COMPONENT2);
+			component2Element.setAttribute(Dom.Attribute.COMPONENT_ID, componentModelRight.getId());
+			coupleElement.appendChild(component2Element);
 			
 			// TODO get data from GUI
+			// <transient_couples>
+			List<Connector> connections = leftModel.getConnections();
+			for (Connector connector : connections) {
+				if (connector.isConnected()) {
+					int thisTransientId = connector.getId();
+					int thatTransientId = connector.getConnection().getId();
+					if (thisTransientId != thatTransientId) {
+						// TODO disable in GUI; is it really impossible?
+						System.err.println(WARNING + "Transients with different ids have been connected");
+					}
+					// TODO enable direction
+					int sourceComponentId = Integer.parseInt(componentModelLeft.getId());
+					int targetComponentId = Integer.parseInt(componentModelRight.getId());
+					// TODO set by GUI
+					int couplingPeriod = Integer.parseInt(Dom.Default.COUPLING_PERIOD);
+					String couplingPeriodUnit = Dom.Default.COUPLING_PERIOD_UNIT;
+					String couplingOperation = Dom.Default.COUPLING_OPERATION;
+					int lag = Integer.parseInt(Dom.Default.LAG);
+					String lagUnit = Dom.Default.LAG_UNIT;
+					int interpolationDoneBy = 1; // TODO !
+					List<Interpolation> interpolations = new ArrayList<Interpolation>();
+					String debugOutputDoneBy = Dom.Default.DEBUG_OUTPUT_DONE_BY;
+					boolean debugOutputBeforeInterpolation = false;
+					boolean enforceWriteRestart = false;
+					
+					// <transient_couple>
+					Element transientCoupleElement = doc.createElement(Dom.TRANSIENT_COUPLE);
+					transientCoupleElement.setAttribute(Dom.Attribute.TRANSIENT_ID, String.valueOf(thisTransientId));
+					coupleElement.appendChild(transientCoupleElement);
+					
+					// <source>
+					Element sourceElement = doc.createElement(Dom.SOURCE);
+					sourceElement.setAttribute(Dom.Attribute.COMPONENT_REF, String.valueOf(sourceComponentId));
+					transientCoupleElement.appendChild(sourceElement);
+					// <target>
+					Element targetElement = doc.createElement(Dom.TARGET);
+					targetElement.setAttribute(Dom.Attribute.COMPONENT_REF, String.valueOf(targetComponentId));
+					transientCoupleElement.appendChild(sourceElement);
+					
+					// <coupling_period>
+					Element couplingPeriodElement = doc.createElement(Dom.COUPLING_PERIOD);
+					couplingPeriodElement.setTextContent(String.valueOf(couplingPeriod));
+					couplingPeriodElement.setAttribute(Dom.Attribute.UNIT, couplingPeriodUnit);
+					couplingPeriodElement.setAttribute(Dom.Attribute.OPERATION, couplingOperation);
+					transientCoupleElement.appendChild(couplingPeriodElement);
+					
+					// <lag>
+					Element lagElement = doc.createElement(Dom.LAG);
+					lagElement.setTextContent(String.valueOf(lag));
+					lagElement.setAttribute(Dom.Attribute.UNIT, lagUnit);
+					transientCoupleElement.appendChild(lagElement);
+					
+					// <interpolation_requirements>
+					Element interpolationRequirementsElement = doc.createElement(Dom.INTERPOLATION_REQUIREMENTS);
+					interpolationRequirementsElement.setAttribute(Dom.Attribute.INTERPOLATION_DONE_BY, String.valueOf(interpolationDoneBy));
+					transientCoupleElement.appendChild(interpolationRequirementsElement);
+					// TODO interpolation methods
+					
+					// <mask_value> TODO
+					
+					// <debug_mode>
+					Element debugModeElement = doc.createElement(Dom.DEBUG_MODE);
+					debugModeElement.setAttribute(Dom.Attribute.OUTPUT_DONE_BY, debugOutputDoneBy);
+					transientCoupleElement.appendChild(debugModeElement);
+					// TODO before_interpolation
+					
+					// <enforce_write_restart>
+					Element enforceWriteRestartElement = doc.createElement(Dom.ENFORCE_WRITE_RESTART);
+					enforceWriteRestartElement.setTextContent(String.valueOf(enforceWriteRestart));
+					transientCoupleElement.appendChild(enforceWriteRestartElement);
+				}
+			}
 
 			// write to xml file
 			TransformerFactory transformerFactory = TransformerFactory

@@ -52,12 +52,16 @@ public class GuiController {
 	 */
 	public class Half {
 		private Component component;
+		private List<Integer> ids;
 		private List<String> transientStandardNames;
 		private List<Connector> connections;
 		private int lastSelected;
 		
 		public Component getComponent() {
 			return component;
+		}
+		public List<Integer> getIds() {
+			return ids;
 		}
 		public List<String> getTransientStandardNames() {
 			return transientStandardNames;
@@ -77,13 +81,18 @@ public class GuiController {
 	 * Each transient has an assigned Connector that keeps track of if this one 
 	 * is connected to another transient on the other component.
 	 */
-	private class Connector {		
+	public class Connector {		
 		private Connector connection;
 		private int index;
+		private int id;
 		
-		public Connector(int index) {
+		public Connector(int index, int id) {
 			this.index = index;
-		}		
+			this.id = id;
+		}
+		public int getId() {
+			return id;
+		}
 		public void connect(Connector connection) {
 			this.connection = connection;
 		}		
@@ -92,6 +101,9 @@ public class GuiController {
 		}		
 		public void disconnect() {
 			connection = null;
+		}
+		public Connector getConnection() {
+			return connection;
 		}
 	}
 	
@@ -516,11 +528,12 @@ public class GuiController {
 	 */
 	private void fillHalfWithDataFromComponent(Half half, Component component) {
 		half.component = component;
+		half.ids = getTransientIds(component);
 		half.transientStandardNames = getTransientStandardNames(component);
 		int size = half.transientStandardNames.size();
 		half.connections = new ArrayList<Connector>(size);
 		for (int i = 0; i < size; i++) {
-			half.connections.add(i, new Connector(i));
+			half.connections.add(i, new Connector(i, half.ids.get(i)));
 		}
 		half.lastSelected = NONE;
 	}
@@ -552,6 +565,13 @@ public class GuiController {
 			transientStandardNames.add(transientStandardName);
 		}
 		return transientStandardNames;
+	}
+	
+	private static List<Integer> getTransientIds(Component component) {
+		Map<Integer, String> transients = component.getTransients();
+		List<Integer> keys = new ArrayList<Integer>(transients.keySet());
+		Collections.sort(keys);
+		return keys;
 	}
 
 }

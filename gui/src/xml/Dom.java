@@ -82,6 +82,10 @@ public class Dom {
 		public static final String TIMESTEP_ATTR_UNIT = "nbr_secs";
 		public static final String LAG = "60";
 		public static final String LAG_UNIT = "nbr_secs";
+		public static final String COUPLING_PERIOD = "60";
+		public static final String COUPLING_PERIOD_UNIT = "nbr_secs";
+		public static final String COUPLING_OPERATION = "average";
+		public static final String DEBUG_OUTPUT_DONE_BY = "source";
 	}
 
 }
