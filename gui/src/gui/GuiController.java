@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import javax.swing.JFileChooser;
 import javax.swing.SwingUtilities;
 
 import util.Align;
@@ -15,10 +16,11 @@ import xml.Component;
 import xml.Coupling;
 
 /**
- * GuiController holds the Coupling model and acts as central controller that 
- * manipulates the GUI according to the model state and vice versa.
+ * TODO: state behavior
  * 
- * <br>
+ * GuiController holds the Coupling model and acts as central controller that 
+ * manipulates the GUI according to the model state and vice versa.<br><br>
+ * 
  * This class is a singleton, that is there will only be 1 instance of it. It 
  * can be accessed via the static method {@link #getInstance()}.
  */
@@ -48,12 +50,24 @@ public class GuiController {
 	 * One half of the 2 sides of the coupling.<br> 
 	 * Contains objects that appear on each side of the coupling.
 	 */
-	private class Half {
+	public class Half {
 		private Component component;
 		private List<String> transientStandardNames;
 		private List<Connector> connections;
 		private int lastSelected;
 		
+		public Component getComponent() {
+			return component;
+		}
+		public List<String> getTransientStandardNames() {
+			return transientStandardNames;
+		}
+		public List<Connector> getConnections() {
+			return connections;
+		}
+		public int getLastSelected() {
+			return lastSelected;
+		}
 		public int getSize() {
 			return transientStandardNames.size();
 		}
@@ -431,6 +445,21 @@ public class GuiController {
 	 */
 	public boolean guiStateisFullyLoaded() {
 		return (state == GuiState.FULLY_LOADED);
+	}
+	
+	public void saveCoupling() {
+		File destination = null;
+		JFileChooser fileChooser = new JFileChooser();
+		if (fileChooser.showSaveDialog(couplingGui) == JFileChooser.
+				APPROVE_OPTION) {
+			// TODO save as .xml
+			destination = fileChooser.getSelectedFile();
+		}
+		XmlDomHandler.saveCurrentCoupling(destination, left, right);
+	}
+	
+	public void saveTempCoupling() {
+		// TODO
 	}
 	
 	/**

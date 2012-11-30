@@ -26,6 +26,7 @@ package util;
 
 import gui.ComponentPanel;
 import gui.GuiController;
+import gui.GuiController.Half;
 
 import java.io.File;
 import java.io.IOException;
@@ -357,40 +358,17 @@ public class XmlDomHandler {
 	 * @param rightComponent	right ComponentPanel with coupling configuration
 	 * @param destination		file where to save content
 	 */
-	public static void saveCurrentCoupling(ComponentPanel leftComponent,
-			ComponentPanel rightComponent, File destination) {
+	public static void saveCurrentCoupling(File destination, Half leftModel, 
+			Half rightModel) {
 		
-		// test if components have been loaded
-		if (leftComponent == null) {
-			// TODO little popup with info
-			return;
-		} else if (rightComponent == null) {
-			// TODO little popup with info
-			return;
-		}
-		
-		// test if destination file exists
-		if (destination == null) {
-			JFileChooser fileChooser = new JFileChooser();
-			if (fileChooser.showSaveDialog(leftComponent) == JFileChooser.
-					APPROVE_OPTION) {
-				// TODO save as .xml
-				destination = fileChooser.getSelectedFile();
-			}
-		}
+		Component componentModelLeft = leftModel.getComponent();
+		Component componentModelRight = rightModel.getComponent();
 		
 		try {
 			// instances for building the xml document
 			DocumentBuilderFactory docFactory = DocumentBuilderFactory
 					.newInstance();
 			DocumentBuilder docBuilder = docFactory.newDocumentBuilder();
-			
-			// TODO get ALL data from GuiController
-			GuiController guiController = GuiController.getInstance();
-			
-			// models holding the components' data
-			Component component1Model = guiController.getComponentModel(Align.LEFT);
-			Component component2Model = guiController.getComponentModel(Align.RIGHT);
 
 			// building the tree
 			// root element: <coupling>
@@ -412,33 +390,33 @@ public class XmlDomHandler {
 			// <component>
 			Element component1 = doc.createElement(Dom.COMPONENT);
 			componentsElement.appendChild(component1);	
-			component1.setAttribute("id", component1Model.getId());
+			component1.setAttribute("id", componentModelLeft.getId());
 			Element component2 = doc.createElement(Dom.COMPONENT);
 			componentsElement.appendChild(component2);
-			component2.setAttribute("id", component2Model.getId());
+			component2.setAttribute("id", componentModelRight.getId());
 			
 			// <name>
 			Element name1 = doc.createElement(Dom.NAME);
-			name1.setTextContent(component1Model.getName());
+			name1.setTextContent(componentModelLeft.getName());
 			component1.appendChild(name1);
 			Element name2 = doc.createElement(Dom.NAME);
-			name2.setTextContent(component2Model.getName());
+			name2.setTextContent(componentModelRight.getName());
 			component2.appendChild(name2);
 			
 			// <model>
 			Element model1 = doc.createElement(Dom.MODEL);
-			model1.setTextContent(component1Model.getModel());
+			model1.setTextContent(componentModelLeft.getModel());
 			component1.appendChild(model1);
 			Element model2 = doc.createElement(Dom.MODEL);
-			model2.setTextContent(component2Model.getModel());
+			model2.setTextContent(componentModelRight.getModel());
 			component2.appendChild(model2);
 			
 			// <simulated>
 			Element simulated1 = doc.createElement(Dom.SIMULATED);
-			simulated1.setTextContent(component1Model.getSimulated());
+			simulated1.setTextContent(componentModelLeft.getSimulated());
 			component1.appendChild(simulated1);
 			Element simulated2 = doc.createElement(Dom.SIMULATED);
-			simulated2.setTextContent(component2Model.getSimulated());
+			simulated2.setTextContent(componentModelRight.getSimulated());
 			component2.appendChild(simulated2);
 			
 			// <timestep>
@@ -455,8 +433,8 @@ public class XmlDomHandler {
 			component2.appendChild(timestep2);
 			
 			// <transient>
-			Map<Integer, String> transients1 = component1Model.getTransients();
-			Map<Integer, String> transients2 = component2Model.getTransients();	
+			Map<Integer, String> transients1 = componentModelLeft.getTransients();
+			Map<Integer, String> transients2 = componentModelRight.getTransients();	
 			Map<Integer, String> allTransients = new HashMap<Integer, String>();
 			allTransients.putAll(transients1);
 			allTransients.putAll(transients2);	// existing transients are overwritten
@@ -497,8 +475,8 @@ public class XmlDomHandler {
 			}
 			
 			// <grid>
-			Map<Integer, String> allGrids = component1Model.getGrids();
-			allGrids.putAll(component2Model.getGrids());
+			Map<Integer, String> allGrids = componentModelLeft.getGrids();
+			allGrids.putAll(componentModelRight.getGrids());
 			ids.clear();
 			ids.addAll(allGrids.keySet());
 			Collections.sort(ids);
@@ -511,6 +489,7 @@ public class XmlDomHandler {
 			}
 			
 			// <couple>
+			
 			// TODO get data from GUI
 
 			// write to xml file

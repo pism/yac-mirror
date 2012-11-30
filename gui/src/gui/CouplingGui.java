@@ -31,6 +31,7 @@ import java.awt.event.KeyEvent;
 import java.io.File;
 
 import javax.swing.BorderFactory;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
@@ -163,10 +164,13 @@ public class CouplingGui extends JFrame {
 		fileSave.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				XmlDomHandler.saveCurrentCoupling(componentLeft, componentRight,
-						savedContent);
+				// TODO only if state == fully loaded
+				guiController.saveCoupling();
+//				XmlDomHandler.saveCurrentCoupling(componentLeft, componentRight,
+//						savedContent);
 			}
 		});
+		// TODO save (save as)
 
 		// File -> Exit
 		JMenuItem fileExit = new JMenuItem(MENU_EXIT);
