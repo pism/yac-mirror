@@ -59,11 +59,13 @@ public class Component {
 	 * @param grids			mapped values of 'id' attribute and text content of &lt;grid&gt; elements
 	 */
 	public Component(String id, String name, String model, String simulated, 
+			Map<Integer, Integer> transientRefs, 
 			Map<Integer, String> transients, Map<Integer, String> grids) {
 		this.id = id;
 		this.name = name;
 		this.model = model;
 		this.simulated = simulated;
+		this.transientGridRefs = transientRefs;
 		this.transients = transients;
 		this.grids = grids;
 	}

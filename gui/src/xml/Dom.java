@@ -36,6 +36,7 @@ public class Dom {
 	public static final String COUPLING = "coupling";
 	public static final String COMPONENTS = "components";
 	public static final String TRANSIENTS = "transients";
+	public static final String TRANSIENT_REFS = "transient_refs";
 	public static final String GRIDS = "grids";
 	public static final String COUPLES = "couples";
 	public static final String COMPONENT = "component";
@@ -45,6 +46,7 @@ public class Dom {
 	public static final String SIMULATED = "simulated";
 	public static final String TIMESTEP = "timestep";
 	public static final String TRANSIENT = "transient";
+	public static final String TRANSIENT_REF = "transient_ref";
 	public static final String GRID = "grid";
 	public static final String COUPLE = "couple";
 	public static final String COMPONENT1 = "component1";

@@ -24,8 +24,6 @@
 
 package util;
 
-import gui.ComponentPanel;
-import gui.GuiController;
 import gui.GuiController.Connector;
 import gui.GuiController.Half;
 
@@ -37,7 +35,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.swing.JFileChooser;
 import javax.swing.JPanel;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -163,9 +160,18 @@ public class XmlDomHandler {
 			String nameValue = gridElement.getTextContent();
 			grids.put(new Integer(idAttribute), nameValue);
 		}
+		
+		Map<Integer, Integer> transientRefs = new HashMap<Integer, Integer>();
+		NodeList transientRefNodes = dom.getElementsByTagName(Dom.TRANSIENT_REF);
+		for (int i = 0; i < transientRefNodes.getLength(); i++) {
+			Element transientRefElement = (Element) transientRefNodes.item(i);
+			String idRefAttribute = transientRefElement.getAttribute(Dom.Attribute.ID_REF);
+			String usesGridAttribute = transientRefElement.getAttribute(Dom.Attribute.USES_GRID);
+			transientRefs.put(new Integer(idRefAttribute), new Integer(usesGridAttribute));
+		}
 
 		Component component = new Component(id, name, model, simulated,
-				transients, grids);
+				transientRefs, transients, grids);
 		return component;
 	}
 	
@@ -458,6 +464,9 @@ public class XmlDomHandler {
 				Element transientElement = doc.createElement(Dom.TRANSIENT);
 				transientElement.setAttribute(Dom.Attribute.ID_REF,
 						id.toString());
+				
+				int usesGrid = componentModelLeft.getTransientRefs().get(id);
+				transientElement.setAttribute(Dom.Attribute.USES_GRID, String.valueOf(usesGrid));
 				// TODO uses_grid comes from the GUI
 				// transientElement.setAttribute(Dom.Attribute.USES_GRID, "0");
 				component1.appendChild(transientElement);
