@@ -145,6 +145,7 @@ static void generate_tag_string(char * buf, char const * domain_a,
    strcat(buf, tag_str);
 }
 
+static
 void generate_global_search_tags(struct global_search_tags * tags,
                                  char const * domain_a_name,
                                  char const * domain_b_name,
@@ -412,6 +413,7 @@ decrement_num_open_source_requests(struct intermediate_global_search_data * sear
       search_data->num_open_source_requests--;
 }
 
+static
 void global_search_receive_results_callback(struct communicator * comm,
                                             struct comm_message msg, void * user_data) {
 
@@ -470,6 +472,7 @@ void global_search_receive_results_callback(struct communicator * comm,
    decrement_num_open_target_requests(search_data);
 }
 
+static
 void global_search_receive_multi_match_tgt_cells_callback(struct communicator * comm,
                                                           struct comm_message msg,
                                                           void * user_data) {
@@ -516,6 +519,7 @@ void global_search_receive_multi_match_tgt_cells_callback(struct communicator * 
    decrement_num_open_source_requests(search_data);
 }
 
+static
 void global_search_receive_grid_callback(struct communicator * comm,
                                          struct comm_message msg, void * user_data) {
 
@@ -759,6 +763,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
       decrement_num_open_source_requests(search_data);
 }
 
+static
 void get_matching_local_data(struct global_search * search,
                              struct bounding_circle * extents, unsigned num_extents,
                              double ** buffer_dble, unsigned * buffer_dble_size,
@@ -818,6 +823,7 @@ void get_matching_local_data(struct global_search * search,
    free(global_ids);
 }
 
+static
 void pack_extents(double * buf, struct bounding_circle * extents,
                   unsigned num_extents) {
 
@@ -835,6 +841,7 @@ void pack_extents(double * buf, struct bounding_circle * extents,
    }
 }
 
+static
 void unpack_extents(double * buf, struct bounding_circle * extents,
                     unsigned num_extents) {
 
@@ -851,6 +858,7 @@ void unpack_extents(double * buf, struct bounding_circle * extents,
    }
 }
 
+static
 void global_search_receive_extents_callback(struct communicator * comm,
                                             struct comm_message msg, void * user_data) {
 
@@ -927,6 +935,7 @@ void global_search_receive_extents_callback(struct communicator * comm,
    free(send_buffer_int);
 }
 
+static
 void global_search_receive_domain_ranks_dummy(struct communicator * comm,
                                               struct comm_message msg,
                                               void * user_data) {
@@ -945,6 +954,7 @@ void global_search_receive_domain_ranks_dummy(struct communicator * comm,
    free(dummy);
 }
 
+static
 void global_search_receive_remote_domain_ranks(struct communicator * comm,
                                                struct comm_message msg, void * user_data) {
 
