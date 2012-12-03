@@ -149,15 +149,15 @@ int main (void) {
       //---------
       // init global search on both processes
 
-      struct global_search search[2];
+      struct global_search * search[2];
 
-      init_global_search(search + 0, &l_domain_p1, "domain_p2", &comm_p1, 1,0);
-      init_global_search(search + 1, &l_domain_p2, "domain_p1", &comm_p2, 0,1);
+      search[0] = global_search_new(&l_domain_p1, "domain_p2", &comm_p1, 1,0);
+      search[1] = global_search_new(&l_domain_p2, "domain_p1", &comm_p2, 0,1);
 
       // finish initialisation of global search
 
-      enddef_global_search(search + 0);
-      enddef_global_search(search + 1);
+      enddef_global_search(search[0]);
+      enddef_global_search(search[1]);
 
       //---------------------
       // check source results
@@ -240,8 +240,8 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      free_global_search(search + 0);
-      free_global_search(search + 1);
+      global_search_delete(search[0]);
+      global_search_delete(search[1]);
 
       free_domain(&l_domain_p1);
       free_domain(&l_domain_p2);
@@ -341,15 +341,15 @@ int main (void) {
       //---------------
       // init global search on both processes
 
-      struct global_search search[2];
+      struct global_search * search[2];
 
-      init_global_search(search + 0, &l_domain_p1, "domain_p2", &comm_p1, 1,1);
-      init_global_search(search + 1, &l_domain_p2, "domain_p1", &comm_p2, 1,1);
+      search[0] = global_search_new(&l_domain_p1, "domain_p2", &comm_p1, 1,1);
+      search[1] = global_search_new(&l_domain_p2, "domain_p1", &comm_p2, 1,1);
 
       // finish initialisation of global search
 
-      enddef_global_search(search + 0);
-      enddef_global_search(search + 1);
+      enddef_global_search(search[0]);
+      enddef_global_search(search[1]);
 
       //---------------------
       // check source results
@@ -440,8 +440,8 @@ int main (void) {
       // cleanunp
       //---------------
 
-      free_global_search(search + 0);
-      free_global_search(search + 1);
+      global_search_delete(search[0]);
+      global_search_delete(search[1]);
 
       free_domain(&l_domain_p1);
       free_domain(&l_domain_p2);
@@ -560,17 +560,17 @@ int main (void) {
       //---------------
       // init global search on all processes
 
-      struct global_search search[3];
+      struct global_search * search[3];
 
-      init_global_search(search + 0, &l_domain_source_p1, "target", &comm_source_p1, 1,0);
-      init_global_search(search + 1, &l_domain_source_p2, "target", &comm_source_p2, 1,0);
-      init_global_search(search + 2, &l_domain_target, "source", &comm_target, 0,1);
+      search[0] = global_search_new(&l_domain_source_p1, "target", &comm_source_p1, 1,0);
+      search[1] = global_search_new(&l_domain_source_p2, "target", &comm_source_p2, 1,0);
+      search[2] = global_search_new(&l_domain_target, "source", &comm_target, 0,1);
 
       // finish initialisation of global search
 
-      enddef_global_search(search + 0);
-      enddef_global_search(search + 1);
-      enddef_global_search(search + 2);
+      enddef_global_search(search[0]);
+      enddef_global_search(search[1]);
+      enddef_global_search(search[2]);
 
       //---------------------
       // check source results
@@ -674,9 +674,9 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      free_global_search(search + 0);
-      free_global_search(search + 1);
-      free_global_search(search + 2);
+      global_search_delete(search[0]);
+      global_search_delete(search[1]);
+      global_search_delete(search[2]);
 
       free_domain(&l_domain_source_p1);
       free_domain(&l_domain_source_p2);
@@ -796,15 +796,15 @@ int main (void) {
       //---------------
       // init global search on all processes
 
-      struct global_search search[2];
+      struct global_search * search[2];
 
-      init_global_search(search + 0, &domain_p1, "p2 domain", comm+0, 1,1);
-      init_global_search(search + 1, &domain_p2, "p1 domain", comm+1, 1,1);
+      search[0] = global_search_new(&domain_p1, "p2 domain", comm+0, 1,1);
+      search[1] = global_search_new(&domain_p2, "p1 domain", comm+1, 1,1);
 
       // finish initialisation of global search
 
-      enddef_global_search(search + 0);
-      enddef_global_search(search + 1);
+      enddef_global_search(search[0]);
+      enddef_global_search(search[1]);
 
       //---------------------
       // check source results
@@ -890,8 +890,8 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      free_global_search(search + 0);
-      free_global_search(search + 1);
+      global_search_delete(search[0]);
+      global_search_delete(search[1]);
 
       free_domain(&domain_p1);
       free_domain(&domain_p2);
@@ -994,15 +994,15 @@ int main (void) {
       //---------
       // init global search on both processes
 
-      struct global_search search[2];
+      struct global_search * search[2];
 
-      init_global_search(search + 0, &l_domain_p1, "domain_p2", &comm_p1, 1,0);
-      init_global_search(search + 1, &l_domain_p2, "domain_p1", &comm_p2, 0,1);
+      search[0] = global_search_new(&l_domain_p1, "domain_p2", &comm_p1, 1,0);
+      search[1] = global_search_new(&l_domain_p2, "domain_p1", &comm_p2, 0,1);
 
       // finish initialisation of global search
 
-      enddef_global_search(search + 0);
-      enddef_global_search(search + 1);
+      enddef_global_search(search[0]);
+      enddef_global_search(search[1]);
 
       //---------------------
       // check source results
@@ -1023,8 +1023,8 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      free_global_search(search + 0);
-      free_global_search(search + 1);
+      global_search_delete(search[0]);
+      global_search_delete(search[1]);
 
       free_domain(&l_domain_p1);
       free_domain(&l_domain_p2);

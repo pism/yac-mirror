@@ -46,30 +46,6 @@
 #include "domain.h"
 #include "communicator.h"
 
-struct global_search_tags {
-
-   unsigned global_search_send_extents_header;
-   unsigned global_search_send_extents;
-   unsigned global_search_recv_extents_header;
-   unsigned global_search_recv_extents;
-   unsigned global_search_send_grid_data_header;
-   unsigned global_search_send_grid_data;
-   unsigned global_search_recv_grid_data_header;
-   unsigned global_search_recv_grid_data;
-   unsigned global_search_send_domain_ranks_header;
-   unsigned global_search_send_domain_ranks;
-   unsigned global_search_recv_domain_ranks_header;
-   unsigned global_search_recv_domain_ranks;
-   unsigned global_search_send_results_header;
-   unsigned global_search_send_results;
-   unsigned global_search_recv_results_header;
-   unsigned global_search_recv_results;
-   unsigned global_search_send_multi_match_cells_header;
-   unsigned global_search_send_multi_match_cells;
-   unsigned global_search_recv_multi_match_cells_header;
-   unsigned global_search_recv_multi_match_cells;
-};
-
 struct source_search_results {
 
   int global_id;
@@ -87,79 +63,26 @@ struct source_search_results {
                                 // have an overlap with this target cell
 };
 
-struct global_search {
-
-   struct domain * local_domain;
-   struct {
-      struct domain * remote_domain;
-      unsigned rank;
-   } * remote_domains;
-   unsigned num_remote_domains;
-   char * remote_domain_name;
-
-   struct global_search_tags tags;
-
-   unsigned local_domain_name_hash;
-
-   unsigned local_domain_is_source;
-   unsigned local_domain_is_target;
-
-   struct bounding_circle * local_extents;
-   unsigned num_local_extents;
-
-   struct communicator * comm;
-
-   unsigned * local_domain_ranks;  //!< ranks of all process of the local domain
-                                   //!< within the global search communicator
-   unsigned * remote_domain_ranks; //!< ranks of all process of the remote domain
-                                   //!< within the global search communicator
-   unsigned local_domain_size;  //!< number of processes in the local domain
-   unsigned remote_domain_size; //!< number of processes in the remote domain
-
-   // data of target domains
-   struct {
-      int rank;
-      struct dep_list matching_local_cell_ids;
-                                      //!< contains for all source processes in comm a
-                                      //!< dependency list that contains for each local
-                                      //!< subdomain the local ids of cells that have an
-                                      //!< overlap with the respective source process
-      int * global_tgt_ids;
-      unsigned num_global_tgt_ids;
-   } * tgt_search_results;
-   unsigned num_overlapping_src_processes;
-
-   // data of source domains
-   unsigned * search_ids;  //!< search id (see \ref search_init) for each local %subdomain
-
-  int * overlapping_tgt_ranks; //!< contains ranks of all target processes that have an
-                               //!< overlap with this source domain
-  unsigned num_overlapping_tgt_processes;
-  struct source_search_results * src_search_results; //!< contains search results for all target cells
-                                                     //!< is sorted by the the global tgt id
-  unsigned num_src_search_results; //!< number of entries in search_results
-};
-
 /**
- * initiates the global search between two global domains \n the initialisation is
- * asynchronous, a call to \ref enddef_global_search is necessary to ensure that the
- * global search is finished
- * @param[out] search object associated to the search
+ * generates and starts the initialisation of a global search object for two global
+ * domains \n the initialisation is asynchronous, a call to \ref enddef_global_search
+ * is necessary to ensure that the global search is finished
  * @param[in] local_domain %domain of the local process
  * @param[in] remote_domain_name name of the remote %domain
  * @param[in] comm %communicator containing the all processes of both global domains
  * @param[in] local_domain_is_source specifies whether the local %domain acts as a source
  * @param[in] local_domain_is_target specifies whether the local %domain acts as a target
+ * @return global search object
  * @see enddef_global_search
  *
  * \remark it is valid to specify that the local %domain is both source an target
  * \remark the values for local_domain_is_source and local_domain_is_target must match with the values provided on the remote %domain
  */
-void init_global_search(struct global_search * search,
-                        struct domain * local_domain, char * remote_domain_name,
-                        struct communicator * comm,
-                        unsigned local_domain_is_source,
-                        unsigned local_domain_is_target);
+struct global_search * global_search_new(struct domain * local_domain,
+                                         char * remote_domain_name,
+                                         struct communicator * comm,
+                                         unsigned local_domain_is_source,
+                                         unsigned local_domain_is_target);
 
 /**
  * blocks until the global search is finished
@@ -173,8 +96,7 @@ void enddef_global_search(struct global_search * search);
  * @param[in] subdomain_idx index of the respective %subdomain
  * @return search_id for the grid of the specified %subdomain
  */
-unsigned get_search_id(struct global_search const search,
-                       unsigned subdomain_idx);
+unsigned get_search_id(struct global_search * search, unsigned subdomain_idx);
 
 /**
  * determines whether the local source process has an overlap with a potential
@@ -184,7 +106,7 @@ unsigned get_search_id(struct global_search const search,
  * @return 0 if the other process is no target or has no overlap with the
  *         local process
  */
-int source_process_has_overlap_with(struct global_search search,
+int source_process_has_overlap_with(struct global_search * search,
                                     int rank);
 
 /**
@@ -195,7 +117,7 @@ int source_process_has_overlap_with(struct global_search search,
  * @return 0 if the other process is no source or has no overlap with the
  *         local process
  */
-int target_process_has_overlap_with(struct global_search search,
+int target_process_has_overlap_with(struct global_search * search,
                                     int rank);
 
 /**
@@ -208,7 +130,7 @@ int target_process_has_overlap_with(struct global_search search,
  *                   ids of each subdomain \n
  *                   NULL if there is no overlap with the given process
  */
-struct dep_list const * get_matching_local_cell_ids(struct global_search const search,
+struct dep_list const * get_matching_local_cell_ids(struct global_search * search,
                                                     unsigned rank);
 
 /**
@@ -219,14 +141,14 @@ struct dep_list const * get_matching_local_cell_ids(struct global_search const s
  *            NULL if there matching local source cells were found
  */
 struct source_search_results const * get_search_results_for_tgt_cell (
-   struct global_search search, int global_cell_id);
+   struct global_search * search, int global_cell_id);
 
 /**
  * gets the search %communicator
  * @param[in] search
  * @return %communicator associated to search
  */
-struct communicator * get_communicator(struct global_search search);
+struct communicator * get_communicator(struct global_search * search);
 
 /**
  * gets the lowest rank of a process in the search %communicator that is part of
@@ -235,7 +157,7 @@ struct communicator * get_communicator(struct global_search search);
  * @return lowest rank of a process in the search %communicator that is part of
  *         the same global %domain as the local process
  */
-unsigned get_lowest_local_domain_rank(struct global_search search);
+unsigned get_lowest_local_domain_rank(struct global_search * search);
 
 /**
  * gets the lowest rank of a process in the search %communicator that is part of
@@ -244,28 +166,28 @@ unsigned get_lowest_local_domain_rank(struct global_search search);
  * @return lowest rank of a process in the search %communicator that is part of
  *         the remote global %domain
  */
-unsigned get_lowest_remote_domain_rank(struct global_search search);
+unsigned get_lowest_remote_domain_rank(struct global_search * search);
 
 /**
  * get the name of the local domain
  * @param[in] search
  * @return name of the local domain
  */
-char const * get_local_domain_name(struct global_search search);
+char const * get_local_domain_name(struct global_search * search);
 
 /**
  * returns the local domain
  * @param[in] search
  * @return local domain
  */
-struct domain * get_local_domain(struct global_search search);
+struct domain * get_local_domain(struct global_search * search);
 
 /**
  * get the name of the remote domain
  * @param[in] search
  * @return name of the remote domain
  */
-char const * get_remote_domain_name(struct global_search search);
+char const * get_remote_domain_name(struct global_search * search);
 
 /**
  * after enddef_global_search was called for the given global search object,
@@ -277,13 +199,13 @@ char const * get_remote_domain_name(struct global_search search);
  * @remarks the returned domain may only contain the cells of the remote domain
  *          that overlap with the local data
  */
-struct domain * get_remote_domain(struct global_search search,
+struct domain * get_remote_domain(struct global_search * search,
                                   unsigned remote_domain_rank);
 
 /**
- * frees all memory associated to the global search structure
+ * frees all memory associated to the global search object
  * @param[in] search
  */
-void free_global_search(struct global_search * search);
+void global_search_delete(struct global_search * search);
 
 #endif // GLOBAL_SEARCH_H

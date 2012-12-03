@@ -190,19 +190,19 @@ int main (void) {
          // init global search on both processes
          //-------------------------------------
 
-         struct global_search search[3];
+         struct global_search * search[3];
 
-         init_global_search(search + 0, &l_domain_p1_src, "domain_tgt", &comm_p1_src, 1,0);
-         init_global_search(search + 1, &l_domain_p2_src, "domain_tgt", &comm_p2_src, 1,0);
-         init_global_search(search + 2, &l_domain_tgt, "domain_src", &comm_p1_tgt, 0,1);
+         search[0] = global_search_new(&l_domain_p1_src, "domain_tgt", &comm_p1_src, 1,0);
+         search[1] = global_search_new(&l_domain_p2_src, "domain_tgt", &comm_p2_src, 1,0);
+         search[2] = global_search_new(&l_domain_tgt, "domain_src", &comm_p1_tgt, 0,1);
 
          //---------------------------------------
          // finish initialisation of global search
          //---------------------------------------
 
-         enddef_global_search(search + 0);
-         enddef_global_search(search + 1);
-         enddef_global_search(search + 2);
+         enddef_global_search(search[0]);
+         enddef_global_search(search[1]);
+         enddef_global_search(search[2]);
 
       //---------------------------------
       // initialise points on source side
@@ -244,10 +244,10 @@ int main (void) {
       struct interpolation_method * method_avg[2];
       struct interpolation_method * method_fixed[2];
 
-      method_avg[0] = new_interpolation_method_avg(search+0,field_src+0, 0);
-      method_avg[1] = new_interpolation_method_avg(search+1,field_src+1, 0);
-      method_fixed[0] = new_interpolation_method_fixed(1337, search+0, &comm_named_p1_src);
-      method_fixed[1] = new_interpolation_method_fixed(1337, search+1, &comm_named_p2_src);
+      method_avg[0] = new_interpolation_method_avg(search[0],field_src+0, 0);
+      method_avg[1] = new_interpolation_method_avg(search[1],field_src+1, 0);
+      method_fixed[0] = new_interpolation_method_fixed(1337, search[0], &comm_named_p1_src);
+      method_fixed[1] = new_interpolation_method_fixed(1337, search[1], &comm_named_p2_src);
 
       //----------
       // do search
@@ -356,9 +356,9 @@ int main (void) {
       free_points(cell_points_src+0);
       free_points(cell_points_src+1);
 
-      free_global_search(search + 0);
-      free_global_search(search + 1);
-      free_global_search(search + 2);
+      global_search_delete(search[0]);
+      global_search_delete(search[1]);
+      global_search_delete(search[2]);
 
       free_domain(&l_domain_p1_src);
       free_domain(&l_domain_p2_src);

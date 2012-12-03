@@ -85,7 +85,7 @@ struct interpolation_method_vtable {
    // cleanup (close open requests and free memory)
    void (*delete)(struct interpolation_method * method);
 
-   struct global_search const * (*get_global_search)(struct interpolation_method * method);
+   struct global_search * (*get_global_search)(struct interpolation_method * method);
 
    void (*set_finish_callback)(struct interpolation_method * method,
                                void (*callback)(void * user_data),

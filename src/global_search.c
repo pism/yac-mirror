@@ -128,6 +128,83 @@
 #include "utils.h"
 #include "ensure_array_size.h"
 
+struct global_search_tags {
+
+   unsigned global_search_send_extents_header;
+   unsigned global_search_send_extents;
+   unsigned global_search_recv_extents_header;
+   unsigned global_search_recv_extents;
+   unsigned global_search_send_grid_data_header;
+   unsigned global_search_send_grid_data;
+   unsigned global_search_recv_grid_data_header;
+   unsigned global_search_recv_grid_data;
+   unsigned global_search_send_domain_ranks_header;
+   unsigned global_search_send_domain_ranks;
+   unsigned global_search_recv_domain_ranks_header;
+   unsigned global_search_recv_domain_ranks;
+   unsigned global_search_send_results_header;
+   unsigned global_search_send_results;
+   unsigned global_search_recv_results_header;
+   unsigned global_search_recv_results;
+   unsigned global_search_send_multi_match_cells_header;
+   unsigned global_search_send_multi_match_cells;
+   unsigned global_search_recv_multi_match_cells_header;
+   unsigned global_search_recv_multi_match_cells;
+};
+
+struct global_search {
+
+   struct domain * local_domain;
+   struct {
+      struct domain * remote_domain;
+      unsigned rank;
+   } * remote_domains;
+   unsigned num_remote_domains;
+   char * remote_domain_name;
+
+   struct global_search_tags tags;
+
+   unsigned local_domain_name_hash;
+
+   unsigned local_domain_is_source;
+   unsigned local_domain_is_target;
+
+   struct bounding_circle * local_extents;
+   unsigned num_local_extents;
+
+   struct communicator * comm;
+
+   unsigned * local_domain_ranks;  //!< ranks of all process of the local domain
+                                   //!< within the global search communicator
+   unsigned * remote_domain_ranks; //!< ranks of all process of the remote domain
+                                   //!< within the global search communicator
+   unsigned local_domain_size;  //!< number of processes in the local domain
+   unsigned remote_domain_size; //!< number of processes in the remote domain
+
+   // data of target domains
+   struct {
+      int rank;
+      struct dep_list matching_local_cell_ids;
+                                      //!< contains for all source processes in comm a
+                                      //!< dependency list that contains for each local
+                                      //!< subdomain the local ids of cells that have an
+                                      //!< overlap with the respective source process
+      int * global_tgt_ids;
+      unsigned num_global_tgt_ids;
+   } * tgt_search_results;
+   unsigned num_overlapping_src_processes;
+
+   // data of source domains
+   unsigned * search_ids;  //!< search id (see \ref search_init) for each local %subdomain
+
+  int * overlapping_tgt_ranks; //!< contains ranks of all target processes that have an
+                               //!< overlap with this source domain
+  unsigned num_overlapping_tgt_processes;
+  struct source_search_results * src_search_results; //!< contains search results for all target cells
+                                                     //!< is sorted by the the global tgt id
+  unsigned num_src_search_results; //!< number of entries in search_results
+};
+
 struct intermediate_global_search_data {
 
    unsigned num_open_target_requests;
@@ -1089,11 +1166,15 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
    }
 }
 
-void init_global_search(struct global_search * search,
-                        struct domain * local_domain, char * remote_domain_name,
-                        struct communicator * comm,
-                        unsigned local_domain_is_source,
-                        unsigned local_domain_is_target) {
+struct global_search * global_search_new(struct domain * local_domain,
+                                         char * remote_domain_name,
+                                         struct communicator * comm,
+                                         unsigned local_domain_is_source,
+                                         unsigned local_domain_is_target) {
+
+   struct global_search * search;
+
+   search = malloc(1 * sizeof(*search));
 
    unsigned comm_size, comm_rank, domain_rank, domain_size;
    struct communicator * domain_comm;
@@ -1163,6 +1244,8 @@ void init_global_search(struct global_search * search,
    comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,
                       search->tags.global_search_recv_domain_ranks_header, comm,
                       search_data, global_search_receive_remote_domain_ranks, NULL);
+
+   return search;
 }
 
 void enddef_global_search(struct global_search * search) {
@@ -1189,137 +1272,140 @@ void enddef_global_search(struct global_search * search) {
    }
 }
 
-unsigned get_search_id(struct global_search const search,
+unsigned get_search_id(struct global_search * search,
                        unsigned subdomain_idx) {
 
-   if (!search.local_domain_is_source)
+   if (!search->local_domain_is_source)
       abort_message ( "ERROR: local domain is not registered as a souce.", __FILE__, __LINE__ );
 
-   if (subdomain_idx >= search.local_domain->num_subdomains)
+   if (subdomain_idx >= search->local_domain->num_subdomains)
       abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
 
-   return search.search_ids[subdomain_idx];
+   return search->search_ids[subdomain_idx];
 }
 
-int source_process_has_overlap_with(struct global_search search,
+int source_process_has_overlap_with(struct global_search * search,
                                     int rank) {
 
-   if (!search.local_domain_is_source)
+   if (!search->local_domain_is_source)
       abort_message ( "ERROR: local domain is not registered as a souce.", __FILE__, __LINE__ );
 
    unsigned i;
 
-   for (i = 0; i < search.num_overlapping_tgt_processes; ++i)
-      if (search.overlapping_tgt_ranks[i] == rank)
+   for (i = 0; i < search->num_overlapping_tgt_processes; ++i)
+      if (search->overlapping_tgt_ranks[i] == rank)
          break;
 
-   return (i != search.num_overlapping_tgt_processes);
+   return (i != search->num_overlapping_tgt_processes);
 }
 
-int target_process_has_overlap_with(struct global_search search,
+int target_process_has_overlap_with(struct global_search * search,
                                     int rank) {
 
-   if (!search.local_domain_is_target)
+   if (!search->local_domain_is_target)
       abort_message ( "ERROR: local domain is not registered as a target.",
                      __FILE__, __LINE__ );
 
    unsigned i;
 
-   for (i = 0; i < search.num_overlapping_src_processes; ++i)
-      if (search.tgt_search_results[i].rank == rank)
+   for (i = 0; i < search->num_overlapping_src_processes; ++i)
+      if (search->tgt_search_results[i].rank == rank)
          break;
       
-   return (i != search.num_overlapping_src_processes);
+   return (i != search->num_overlapping_src_processes);
 }
 
-struct dep_list const * get_matching_local_cell_ids(struct global_search const search,
+struct dep_list const * get_matching_local_cell_ids(struct global_search * search,
                                                     unsigned rank) {
 
-   if (!search.local_domain_is_target)
+   if (!search->local_domain_is_target)
       abort_message ( "ERROR: local domain is not registered as a target.",
                      __FILE__, __LINE__ );
 
-   if (rank >= get_comm_size(*(search.comm)))
+   if (rank >= get_comm_size(*(search->comm)))
       abort_message ( "ERROR: local domain is not registered as a target.",
                      __FILE__, __LINE__ );
 
    unsigned i;
 
-   for (i = 0; i < search.num_overlapping_src_processes; ++i)
-      if (search.tgt_search_results[i].rank == rank)
+   for (i = 0; i < search->num_overlapping_src_processes; ++i)
+      if (search->tgt_search_results[i].rank == rank)
          break;
 
-   if (i != search.num_overlapping_src_processes)
-      return &(search.tgt_search_results[i].matching_local_cell_ids);
+   if (i != search->num_overlapping_src_processes)
+      return &(search->tgt_search_results[i].matching_local_cell_ids);
    else
       return NULL;
 }
 
 struct source_search_results const * get_search_results_for_tgt_cell (
-   struct global_search search, int global_cell_id) {
+   struct global_search * search, int global_cell_id) {
 
-   for (unsigned i = 0; i < search.num_src_search_results; ++i)
-      if (search.src_search_results[i].global_id == global_cell_id)
-         return search.src_search_results+i;
+   for (unsigned i = 0; i < search->num_src_search_results; ++i)
+      if (search->src_search_results[i].global_id == global_cell_id)
+         return search->src_search_results+i;
 
    return NULL;
 }
 
-struct communicator * get_communicator(struct global_search search) {
+struct communicator * get_communicator(struct global_search * search) {
 
-   return search.comm;
+   return search->comm;
 }
 
-unsigned get_lowest_local_domain_rank(struct global_search search) {
+unsigned get_lowest_local_domain_rank(struct global_search * search) {
 
    unsigned i, lowest;
 
-   lowest = search.local_domain_ranks[0];
-   for (i = 1; i < search.local_domain_size; ++i)
-      if (lowest > search.local_domain_ranks[i])
-         lowest = search.local_domain_ranks[i];
+   lowest = search->local_domain_ranks[0];
+   for (i = 1; i < search->local_domain_size; ++i)
+      if (lowest > search->local_domain_ranks[i])
+         lowest = search->local_domain_ranks[i];
 
    return lowest;
 }
 
-unsigned get_lowest_remote_domain_rank(struct global_search search) {
+unsigned get_lowest_remote_domain_rank(struct global_search * search) {
 
    unsigned i, lowest;
 
-   lowest = search.remote_domain_ranks[0];
-   for (i = 1; i < search.remote_domain_size; ++i)
-      if (lowest > search.remote_domain_ranks[i])
-         lowest = search.remote_domain_ranks[i];
+   lowest = search->remote_domain_ranks[0];
+   for (i = 1; i < search->remote_domain_size; ++i)
+      if (lowest > search->remote_domain_ranks[i])
+         lowest = search->remote_domain_ranks[i];
 
    return lowest;
 }
 
-char const * get_local_domain_name(struct global_search search) {
+char const * get_local_domain_name(struct global_search * search) {
 
-   return search.local_domain->name;
+   return search->local_domain->name;
 }
 
-struct domain * get_local_domain(struct global_search search) {
+struct domain * get_local_domain(struct global_search * search) {
 
-   return search.local_domain;
+   return search->local_domain;
 }
 
-char const * get_remote_domain_name(struct global_search search) {
+char const * get_remote_domain_name(struct global_search * search) {
 
-   return search.remote_domain_name;
+   return search->remote_domain_name;
 }
 
-struct domain * get_remote_domain(struct global_search search,
+struct domain * get_remote_domain(struct global_search * search,
                                   unsigned remote_domain_rank) {
 
-   for (unsigned i = 0; i < search.num_remote_domains; ++i)
-      if (search.remote_domains[i].rank == remote_domain_rank)
-         return search.remote_domains[i].remote_domain;
+   for (unsigned i = 0; i < search->num_remote_domains; ++i)
+      if (search->remote_domains[i].rank == remote_domain_rank)
+         return search->remote_domains[i].remote_domain;
 
    return NULL;
 }
 
-void free_global_search(struct global_search * search) {
+void global_search_delete(struct global_search * search) {
+
+   if (search == NULL)
+      return;
 
    unsigned comm_size;
    unsigned num_subdomains;
@@ -1368,4 +1454,6 @@ void free_global_search(struct global_search * search) {
 
    free(search->local_domain_ranks);
    free(search->remote_domain_ranks);
+
+   free(search);
 }

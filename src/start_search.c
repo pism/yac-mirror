@@ -129,7 +129,7 @@ int start_search ( int nbr_comps,
   unsigned local_domain_is_source;
   unsigned local_domain_is_target;
 
-  struct global_search * search;
+  struct global_search ** search;
   struct domain * local_domain;
   const char * remote_domain_name;
   const char * remote_component_name;
@@ -227,13 +227,13 @@ int start_search ( int nbr_comps,
 #ifdef VERBOSE
     printf ( ".. start_search basic: names %s %s \n", local_domain->name, remote_name );
 #endif
-    init_global_search ( &search[i], local_domain, remote_name, basic_search[i].global_comm,
+    search[i] = global_search_new ( local_domain, remote_name, basic_search[i].global_comm,
                          local_domain_is_source, local_domain_is_target );
     free(remote_name);
   }
 
   for ( i = 0; i < nbr_basic_searches; ++i )
-    enddef_global_search ( &search[i] );
+    enddef_global_search ( search[i] );
 
 #ifdef VERBOSE
   for ( i = 0; i < nbr_basic_searches; ++i ) {
@@ -260,7 +260,7 @@ int start_search ( int nbr_comps,
     int search_idx = final_search[final_search_idx].basic_search_idx;
 
     interpolation_method_stack =
-      fill_interpolation_method_stack ( field, final_search, final_search_idx, &search[search_idx] );
+      fill_interpolation_method_stack ( field, final_search, final_search_idx, search[search_idx] );
 
     switch (transient_couple[i].role) {
 
@@ -293,7 +293,7 @@ int start_search ( int nbr_comps,
 
     for ( int points_idx = 0; points_idx < nbr_point_sets; ++points_idx ) {
       interpolation = 
-        new_field_interpolation ( field, &search[search_idx], field->name,
+        new_field_interpolation ( field, search[search_idx], field->name,
                                   local_domain_is_source, local_domain_is_target,
                                   interpolation_method_stack, points_idx );
 

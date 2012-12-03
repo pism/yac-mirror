@@ -133,14 +133,14 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
 
    struct communicator * search_comm, * domain_comm;
 
-   search_comm = get_communicator(*search);
+   search_comm = get_communicator(search);
    domain_comm = get_domain_comm(field->domain);
 
    char const * local_domain_name;
    char const * remote_domain_name;
 
-   local_domain_name  = get_local_domain_name(*search);
-   remote_domain_name = get_remote_domain_name(*search);
+   local_domain_name  = get_local_domain_name(search);
+   remote_domain_name = get_remote_domain_name(search);
 
    char const * local_field_name;
    char const * remote_field_name;
@@ -302,13 +302,13 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
    unsigned num_subdomains;
 
-   num_subdomains = get_num_subdomains(search->local_domain);
+   num_subdomains = get_num_subdomains(get_local_domain(search));
 
    unsigned i, j;
 
    struct dep_list const * search_results;
 
-   search_results = get_matching_local_cell_ids(*search, rank);
+   search_results = get_matching_local_cell_ids(search, rank);
 
    unsigned const * matching_local_cell_ids;
    unsigned num_matching_local_cell_ids;
@@ -352,7 +352,7 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
       int const * subdomain_global_ids;
 
-      subdomain_global_ids = get_global_ids(search->local_domain, i, point_location);
+      subdomain_global_ids = get_global_ids(get_local_domain(search), i, point_location);
 
       struct grid * point_grid;
 
@@ -397,7 +397,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
    unsigned num_subdomains;
 
-   num_subdomains = get_num_subdomains(search->local_domain);
+   num_subdomains = get_num_subdomains(get_local_domain(search));
 
    unsigned i, j, k;
 
@@ -413,7 +413,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
    struct dep_list const * search_results;
 
-   search_results = get_matching_local_cell_ids(*search, rank);
+   search_results = get_matching_local_cell_ids(search, rank);
 
    if (search_results == NULL) return;
 
@@ -440,7 +440,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
       struct grid * grid;
 
-      grid = get_subdomain_grid(*(search->local_domain), i);
+      grid = get_subdomain_grid(*get_local_domain(search), i);
 
       for (j = 0; j < num_matching_local_cell_ids; ++j) {
 
@@ -459,7 +459,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
                            num_local_ids + curr_num_points);
 
          for (k = 0; k < curr_num_points; ++k)
-            if (!is_halo_value(search->local_domain, i, point_location,
+            if (!is_halo_value(get_local_domain(search), i, point_location,
                                curr_local_ids[k], NULL))
                insertion_sort(curr_local_ids[k], local_ids,
                               &num_local_ids);
@@ -475,7 +475,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
       int const * subdomain_global_ids;
 
-      subdomain_global_ids = get_global_ids(search->local_domain, i, point_location);
+      subdomain_global_ids = get_global_ids(get_local_domain(search), i, point_location);
 
       // pack the corners into the buffers
       for (j = 0; j < num_local_ids; ++j) {
@@ -538,7 +538,7 @@ send_interpolation_data(struct field_interpolation_tgt * interp_tgt, unsigned ra
 
    unsigned num_subdomains;
 
-   num_subdomains = get_num_subdomains(search->local_domain);
+   num_subdomains = get_num_subdomains(get_local_domain(search));
 
    enum location point_location;
 
@@ -562,7 +562,7 @@ send_interpolation_data(struct field_interpolation_tgt * interp_tgt, unsigned ra
 
    search_data = malloc(1 * sizeof(*search_data));
 
-   search_data->local_domain = search->local_domain;
+   search_data->local_domain = get_local_domain(search);
    search_data->point_location = point_location;
    search_data->interp_tgt = interp_tgt;
 
@@ -611,8 +611,8 @@ void print_non_overlapping_cells(struct field_interpolation_tgt * interp_tgt,
 
    unsigned comm_rank, comm_size;
 
-   comm_rank = get_comm_rank(*get_communicator(*search));
-   comm_size = get_comm_size(*get_communicator(*search));
+   comm_rank = get_comm_rank(*get_communicator(search));
+   comm_size = get_comm_size(*get_communicator(search));
 
    int **cell_has_overlap;
    unsigned num_subdomains;
@@ -661,13 +661,13 @@ void print_non_overlapping_cells(struct field_interpolation_tgt * interp_tgt,
 
       int local_domain_hash, remote_domain_hash;
 
-      local_domain_hash = hash(get_local_domain_name(*search));
-      remote_domain_hash = hash(get_remote_domain_name(*search));
+      local_domain_hash = hash(get_local_domain_name(search));
+      remote_domain_hash = hash(get_remote_domain_name(search));
 
       fprintf(stderr, "The following %d target cells of target domain \"%s\"(%d) have no"
                       " overlap with the source domain \"%s\"(%d).\n", num_missing_cells,
-              get_local_domain_name(*search), local_domain_hash,
-              get_remote_domain_name(*search), remote_domain_hash);
+              get_local_domain_name(search), local_domain_hash,
+              get_remote_domain_name(search), remote_domain_hash);
       fprintf(stderr, "rank|tgt domain|src domain|subdomain id|local cell id|"
                       "global cell id\n");
 
@@ -704,8 +704,8 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
    interp_tgt = malloc(1 * sizeof(*interp_tgt));
 
    interp_tgt->vtable = &field_interpolation_tgt_vtable;
-   interp_tgt->num_subdomains = get_num_subdomains(search->local_domain);
-   interp_tgt->comm = get_communicator(*search);
+   interp_tgt->num_subdomains = get_num_subdomains(get_local_domain(search));
+   interp_tgt->comm = get_communicator(search);
 #ifdef DEBUG
    interp_tgt->domain = search->local_domain;
    interp_tgt->point_location = field->points[0][points_idx]->location;
@@ -723,7 +723,7 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
    num_result_requests = 0;
 
    for (i = 0; i < comm_size; ++i) {
-      has_overlap[i] = target_process_has_overlap_with(*search, i);
+      has_overlap[i] = target_process_has_overlap_with(search, i);
       if (has_overlap[i])
          num_result_requests++;
    }

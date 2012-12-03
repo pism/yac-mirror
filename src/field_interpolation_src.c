@@ -186,19 +186,19 @@ generate_field_interpolation_tag(struct field_interpolation_src * interp_src,
    char const * str_point_data        = "point data";
    char const * str_point_put_get     = "point put get";
 
-   struct global_search const * search;
+   struct global_search * search;
 
    search = interp_src->search;
 
    struct communicator * search_comm;
 
-   search_comm = get_communicator(*search);
+   search_comm = get_communicator(search);
 
    char const * local_domain_name;
    char const * remote_domain_name;
 
-   local_domain_name  = get_local_domain_name(*search);
-   remote_domain_name = get_remote_domain_name(*search);
+   local_domain_name  = get_local_domain_name(search);
+   remote_domain_name = get_remote_domain_name(search);
 
    char const * remote_field_name;
 
@@ -791,8 +791,8 @@ new_field_interpolation_src(struct coupling_field * field,
 
    interp_src->vtable = &field_interpolation_src_vtable;
    interp_src->search = search;
-   interp_src->comm = get_communicator(*search);
-   interp_src->num_subdomains = get_num_subdomains(interp_src->search->local_domain);
+   interp_src->comm = get_communicator(search);
+   interp_src->num_subdomains = get_num_subdomains(get_local_domain(interp_src->search));
    interp_src->num_pointsets = get_num_pointsets(*field);
    interp_src->halo_comm = get_domain_comm(field->domain);
    generate_field_interpolation_tag(interp_src, field->name, other_field_name);
@@ -828,7 +828,7 @@ new_field_interpolation_src(struct coupling_field * field,
 
       search_data->num_open_target_requests = 0;
       for (i = 0; i < comm_size; ++i)
-         if (source_process_has_overlap_with(*(interp_src->search), i))
+         if (source_process_has_overlap_with(interp_src->search, i))
             search_data->num_open_target_requests++;
       search_data->num_target_requests = 0;
       search_data->target_requests = malloc(search_data->num_open_target_requests *
@@ -837,7 +837,7 @@ new_field_interpolation_src(struct coupling_field * field,
       interp_src->max_send_buffer_size = 0;
 
       for (i = 0; i < comm_size; ++i)
-         if (source_process_has_overlap_with(*(interp_src->search), i))
+         if (source_process_has_overlap_with(interp_src->search, i))
             // the matching send can be found in field_interpolation_tgt routine
             // send_interpolation_data
             comm_recv_callback(2, COMM_UINT, i, interp_src->tags.point_data_header_recv,
@@ -877,7 +877,7 @@ new_field_interpolation_src(struct coupling_field * field,
                                               sizeof(*(halo_search_data->locations)));
          for (j = 0; j < interp_src->num_pointsets; ++j)
             halo_search_data->locations[j] = field->points[0][j]->location;
-         halo_search_data->local_domain = interp_src->search->local_domain;
+         halo_search_data->local_domain = get_local_domain(interp_src->search);
          halo_search_data->interp_src = interp_src;
 
          // the matching send can be found in the routine \ref send_halo_requests
