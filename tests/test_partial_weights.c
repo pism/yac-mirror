@@ -284,14 +284,14 @@ int main (void) {
   polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
 
   if ( fabs(weight[0]-1.0) > epsilon ) {
-    printf ("weight %f\n", n, weight[0] );
+    printf ("weight %lf\n", weight[0] );
     PUT_ERR("weight deviates from expected value of 1.0!\n");
   }
 
   correct_weights ( nSourceCells, weight );
 
   if ( fabs(weight[0]-1.0) > epsilon ) {
-    printf ("weight %f\n", n, weight[0] );
+    printf ("weight %lf\n", weight[0] );
     PUT_ERR("weight deviates from expected value of 1.0!\n");
   }
 
@@ -316,14 +316,14 @@ int main (void) {
   polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
 
   if ( fabs(weight[0]-1.0) > epsilon ) {
-    printf ("weight %f\n", n, weight[0] );
+    printf ("weight %lf\n", weight[0] );
     PUT_ERR("weight deviates from expected value of 1.0!\n");
   }
 
   correct_weights ( nSourceCells, weight );
 
   if ( fabs(weight[0]-1.0) > epsilon ) {
-    printf ("weight %f\n", n, weight[0] );
+    printf ("weight %lf\n", weight[0] );
     PUT_ERR("weight deviates from expected value of 1.0!\n");
   }
 
@@ -357,13 +357,13 @@ void correct_weights ( unsigned nSourceCells, double * weight ) {
 
     if ( iter == 0 ) {
       for ( n = 0; n < nSourceCells; n++ ) {
-	weight_sum += weight[n];
+        weight_sum += weight[n];
       }
     }
     else {
       for ( n = 0; n < nSourceCells; n++ ) {
-	weight[n] += weight[n] * weight_diff;
-	weight_sum += weight[n];
+        weight[n] += weight[n] * weight_diff;
+        weight_sum += weight[n];
       }
     }
     weight_diff = 1.0 - weight_sum;

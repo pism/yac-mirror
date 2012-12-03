@@ -61,7 +61,7 @@ int start_search ( int nbr_comps,
                    int nbr_fields,
                    int * field_ids ) {
 
-  int i, ii, j;
+  int i, j;
 
   struct transient_couple *transient_couple;
   int nbr_of_all_transient_couples;
@@ -251,7 +251,6 @@ int start_search ( int nbr_comps,
   struct field_interpolation * interpolation;
   struct interpolation_method **interpolation_method_stack;
   struct coupling_field *field;
-  struct communicator * domain_comm;
 
   for ( i = 0 ; i < nbr_of_all_transient_couples; ++i ) {
 
@@ -373,7 +372,7 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
 
     case (AVERAGE):
       {
-        int mh = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "mask_handling" );
+        // int mh = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "mask_handling" );
         interpolation_method_stack[j] = new_interpolation_method_avg ( search, field, 0 );
         break;
       }
@@ -425,18 +424,25 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
         int g_order;
 
         if ( interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "polynomial_order" ) == 1 )
-	  p_order = get_interpolation_parameter_value_int ( couple_idx, transient_idx, interpolation_idx, "polynomial_order" );
-	else
-	  p_order = 2;
+          p_order = get_interpolation_parameter_value_int ( couple_idx, transient_idx, interpolation_idx, "polynomial_order" );
+        else
+          p_order = 2;
 
         // if gauss_order is zero we work on nodes else we have to get the gauss points
 
-	if ( interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "gauss_order" ) )
+        if ( interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "gauss_order" ) )
           g_order = get_interpolation_parameter_value_int ( couple_idx, transient_idx, interpolation_idx, "gauss_order" );
-	else
-	  g_order = 1;
+       else
+         g_order = 1;
 
-	printf ("polynomial_degree: %i, polynomial_order: %i, gauss_points: %i, node_points: %i\n", p_order, g_order );
+        printf (
+         // "polynomial_degree: %i "
+         "polynomial_order: %i "
+         // "gauss_points: %i "
+         "gauss_order: %i "
+         // "node_points: %i"
+         "\n",
+         p_order, g_order );
 
         abort_message ( "ERROR: start_search: patch recovery interpolation not yet implemented!",
                         __FILE__, __LINE__ );
