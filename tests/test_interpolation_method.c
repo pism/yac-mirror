@@ -77,8 +77,8 @@ int main (void) {
          // named comms for the domains on both processes
          struct communicator comm_named_p1, comm_named_p2;
 
-         init_named_local_comm(&comm_named_p1, "P1");
-         init_named_local_comm(&comm_named_p2, "P2");
+         init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
+         init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
 
          // define a domain on P1
 
@@ -144,15 +144,15 @@ int main (void) {
 
          // init global search on both processes
 
-         struct global_search search[2];
+         struct global_search * search[2];
 
-         init_global_search(search + 0, &l_domain_p1, "domain_p2", &comm_p1, 1,0);
-         init_global_search(search + 1, &l_domain_p2, "domain_p1", &comm_p2, 0,1);
+         search[0] = global_search_new(&l_domain_p1, "domain_p2", &comm_p1, 1,0);
+         search[1] = global_search_new(&l_domain_p2, "domain_p1", &comm_p2, 0,1);
 
          // finish initialisation of global search
 
-         enddef_global_search(search + 0);
-         enddef_global_search(search + 1);
+         enddef_global_search(search[0]);
+         enddef_global_search(search[1]);
 
       //----------------------
       // set up coupling field
@@ -169,7 +169,7 @@ int main (void) {
       struct interpolation_method * method_fixed;
       double fixed_value = 1337;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search,
+      method_fixed = new_interpolation_method_fixed(fixed_value, search[0],
                                                     &comm_named_p1);
 
       //----------
@@ -218,8 +218,8 @@ int main (void) {
 
       free_field(&field);
 
-      free_global_search(search + 0);
-      free_global_search(search + 1);
+      global_search_delete(search[0]);
+      global_search_delete(search[1]);
 
       free_domain(&l_domain_p1);
       free_domain(&l_domain_p2);
@@ -249,8 +249,8 @@ int main (void) {
 
       init_local_comm(&comm_src);
       init_local_comm(&comm_tgt);
-      init_named_local_comm(&comm_named_src, "source");
-      init_named_local_comm(&comm_named_tgt, "target");
+      init_named_local_comm(&comm_src, &comm_named_src, "source");
+      init_named_local_comm(&comm_tgt, &comm_named_tgt, "target");
 
       // grid
 
@@ -312,13 +312,13 @@ int main (void) {
 
       // global search
 
-      struct global_search search_src, search_tgt;
+      struct global_search * search_src, * search_tgt;
 
-      init_global_search(&search_src, &domain_src, "target domain", &comm_src, 1, 0);
-      init_global_search(&search_tgt, &domain_tgt, "source domain", &comm_tgt, 0, 1);
+      search_src = global_search_new(&domain_src, "target domain", &comm_src, 1, 0);
+      search_tgt = global_search_new(&domain_tgt, "source domain", &comm_tgt, 0, 1);
 
-      enddef_global_search(&search_src);
-      enddef_global_search(&search_tgt);
+      enddef_global_search(search_src);
+      enddef_global_search(search_tgt);
 
       // points
 
@@ -345,9 +345,9 @@ int main (void) {
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, &search_src,
+      method_fixed = new_interpolation_method_fixed(fixed_value, search_src,
                                                     &comm_named_src);
-      method_avg = new_interpolation_method_avg(&search_src, &field_src, 0);
+      method_avg = new_interpolation_method_avg(search_src, &field_src, 0);
 
       //----------------
       // do the search
@@ -415,8 +415,8 @@ int main (void) {
       free_points(points_src+0);
       free_points(points_src+1);
 
-      free_global_search(&search_src);
-      free_global_search(&search_tgt);
+      global_search_delete(search_src);
+      global_search_delete(search_tgt);
 
       free_domain(&domain_src);
       free_domain(&domain_tgt);
@@ -474,9 +474,9 @@ int main (void) {
       // named comms for the domains on both processes
       struct communicator comm_named_p1_src, comm_named_p2_src, comm_named_p1_tgt;
 
-      init_named_local_comm(&comm_named_p1_src, "src");
-      init_named_local_comm(&comm_named_p2_src, "src");
-      init_named_local_comm(&comm_named_p1_tgt, "tgt");
+      init_named_local_comm(&comm_p1_src, &comm_named_p1_src, "src");
+      init_named_local_comm(&comm_p2_src, &comm_named_p2_src, "src");
+      init_named_local_comm(&comm_p1_tgt, &comm_named_p1_tgt, "tgt");
 
          // define domains on source
 
@@ -558,19 +558,19 @@ int main (void) {
          // init global search on both processes
          //-------------------------------------
 
-         struct global_search search[3];
+         struct global_search * search[3];
 
-         init_global_search(search + 0, &l_domain_p1_src, "domain_tgt", &comm_p1_src, 1,0);
-         init_global_search(search + 1, &l_domain_p2_src, "domain_tgt", &comm_p2_src, 1,0);
-         init_global_search(search + 2, &l_domain_tgt, "domain_src", &comm_p1_tgt, 0,1);
+         search[0] = global_search_new(&l_domain_p1_src, "domain_tgt", &comm_p1_src, 1,0);
+         search[1] = global_search_new(&l_domain_p2_src, "domain_tgt", &comm_p2_src, 1,0);
+         search[2] = global_search_new(&l_domain_tgt, "domain_src", &comm_p1_tgt, 0,1);
 
          //---------------------------------------
          // finish initialisation of global search
          //---------------------------------------
 
-         enddef_global_search(search + 0);
-         enddef_global_search(search + 1);
-         enddef_global_search(search + 2);
+         enddef_global_search(search[0]);
+         enddef_global_search(search[1]);
+         enddef_global_search(search[2]);
 
       //---------------------------------
       // initialise points on source side
@@ -602,9 +602,9 @@ int main (void) {
       struct interpolation_method * method_fixed[2];
       double fixed_value = 1337;
 
-      method_fixed[0] = new_interpolation_method_fixed(fixed_value, search+0,
+      method_fixed[0] = new_interpolation_method_fixed(fixed_value, search[0],
                                                        &comm_named_p1_src);
-      method_fixed[1] = new_interpolation_method_fixed(2*fixed_value, search+1,
+      method_fixed[1] = new_interpolation_method_fixed(2*fixed_value, search[1],
                                                        &comm_named_p2_src);
       //----------
       // do search
@@ -685,9 +685,9 @@ int main (void) {
       free_points(points_src+0);
       free_points(points_src+1);
 
-      free_global_search(search + 0);
-      free_global_search(search + 1);
-      free_global_search(search + 2);
+      global_search_delete(search[0]);
+      global_search_delete(search[1]);
+      global_search_delete(search[2]);
 
       free_domain(&l_domain_p1_src);
       free_domain(&l_domain_p2_src);
@@ -748,9 +748,9 @@ int main (void) {
       // named comms for the domains on both processes
       struct communicator comm_named_p1_src, comm_named_p2_src, comm_named_p1_tgt;
 
-      init_named_local_comm(&comm_named_p1_src, "src");
-      init_named_local_comm(&comm_named_p2_src, "src");
-      init_named_local_comm(&comm_named_p1_tgt, "tgt");
+      init_named_local_comm(&comm_p1_src, &comm_named_p1_src, "src");
+      init_named_local_comm(&comm_p2_src, &comm_named_p2_src, "src");
+      init_named_local_comm(&comm_p1_tgt, &comm_named_p1_tgt, "tgt");
 
          // define domains on source
 
@@ -832,19 +832,19 @@ int main (void) {
          // init global search on both processes
          //-------------------------------------
 
-         struct global_search search[3];
+         struct global_search * search[3];
 
-         init_global_search(search + 0, &l_domain_p1_src, "domain_tgt", &comm_p1_src, 1,0);
-         init_global_search(search + 1, &l_domain_p2_src, "domain_tgt", &comm_p2_src, 1,0);
-         init_global_search(search + 2, &l_domain_tgt, "domain_src", &comm_p1_tgt, 0,1);
+         search[0] = global_search_new(&l_domain_p1_src, "domain_tgt", &comm_p1_src, 1,0);
+         search[1] = global_search_new(&l_domain_p2_src, "domain_tgt", &comm_p2_src, 1,0);
+         search[2] = global_search_new(&l_domain_tgt, "domain_src", &comm_p1_tgt, 0,1);
 
          //---------------------------------------
          // finish initialisation of global search
          //---------------------------------------
 
-         enddef_global_search(search + 0);
-         enddef_global_search(search + 1);
-         enddef_global_search(search + 2);
+         enddef_global_search(search[0]);
+         enddef_global_search(search[1]);
+         enddef_global_search(search[2]);
 
       //---------------------------------
       // initialise points on source side
@@ -875,8 +875,8 @@ int main (void) {
 
       struct interpolation_method * method_avg[2];
 
-      method_avg[0] = new_interpolation_method_avg(search+0,field_src+0, 0);
-      method_avg[1] = new_interpolation_method_avg(search+1,field_src+1, 0);
+      method_avg[0] = new_interpolation_method_avg(search[0],field_src+0, 0);
+      method_avg[1] = new_interpolation_method_avg(search[1],field_src+1, 0);
 
       //----------
       // do search
@@ -980,9 +980,9 @@ int main (void) {
       free_points(points_src+0);
       free_points(points_src+1);
 
-      free_global_search(search + 0);
-      free_global_search(search + 1);
-      free_global_search(search + 2);
+      global_search_delete(search[0]);
+      global_search_delete(search[1]);
+      global_search_delete(search[2]);
 
       free_domain(&l_domain_p1_src);
       free_domain(&l_domain_p2_src);
@@ -1044,9 +1044,9 @@ int main (void) {
       // named comms for the domains on both processes
       struct communicator comm_named_p1_src, comm_named_p2_src, comm_named_p1_tgt;
 
-      init_named_local_comm(&comm_named_p1_src, "src");
-      init_named_local_comm(&comm_named_p2_src, "src");
-      init_named_local_comm(&comm_named_p1_tgt, "tgt");
+      init_named_local_comm(&comm_p1_src, &comm_named_p1_src, "src");
+      init_named_local_comm(&comm_p2_src, &comm_named_p2_src, "src");
+      init_named_local_comm(&comm_p1_tgt, &comm_named_p1_tgt, "tgt");
 
          // define domains on source
 
@@ -1128,19 +1128,19 @@ int main (void) {
          // init global search on both processes
          //-------------------------------------
 
-         struct global_search search[3];
+         struct global_search * search[3];
 
-         init_global_search(search + 0, &l_domain_p1_src, "domain_tgt", &comm_p1_src, 1,0);
-         init_global_search(search + 1, &l_domain_p2_src, "domain_tgt", &comm_p2_src, 1,0);
-         init_global_search(search + 2, &l_domain_tgt, "domain_src", &comm_p1_tgt, 0,1);
+         search[0] = global_search_new(&l_domain_p1_src, "domain_tgt", &comm_p1_src, 1,0);
+         search[1] = global_search_new(&l_domain_p2_src, "domain_tgt", &comm_p2_src, 1,0);
+         search[2] = global_search_new(&l_domain_tgt, "domain_src", &comm_p1_tgt, 0,1);
 
          //---------------------------------------
          // finish initialisation of global search
          //---------------------------------------
 
-         enddef_global_search(search + 0);
-         enddef_global_search(search + 1);
-         enddef_global_search(search + 2);
+         enddef_global_search(search[0]);
+         enddef_global_search(search[1]);
+         enddef_global_search(search[2]);
 
       //---------------------------------
       // initialise points on source side
@@ -1181,8 +1181,8 @@ int main (void) {
 
       struct interpolation_method * method_avg[2];
 
-      method_avg[0] = new_interpolation_method_avg(search+0,field_src+0, 0);
-      method_avg[1] = new_interpolation_method_avg(search+1,field_src+1, 0);
+      method_avg[0] = new_interpolation_method_avg(search[0],field_src+0, 0);
+      method_avg[1] = new_interpolation_method_avg(search[1],field_src+1, 0);
 
       //----------
       // do search
@@ -1289,9 +1289,9 @@ int main (void) {
       free_points(cell_points_src+0);
       free_points(cell_points_src+1);
 
-      free_global_search(search + 0);
-      free_global_search(search + 1);
-      free_global_search(search + 2);
+      global_search_delete(search[0]);
+      global_search_delete(search[1]);
+      global_search_delete(search[2]);
 
       free_domain(&l_domain_p1_src);
       free_domain(&l_domain_p2_src);
@@ -1334,8 +1334,8 @@ int main (void) {
          struct communicator comm_named_src[4], comm_named_tgt;
 
          for (i = 0; i < 4; ++i)
-            init_named_local_comm(comm_named_src+i, "source");
-         init_named_local_comm(&comm_named_tgt, "target");
+            init_named_local_comm(comm_src+i, comm_named_src+i, "source");
+         init_named_local_comm(&comm_tgt, &comm_named_tgt, "target");
 
          // define a domain on the source processes
 
@@ -1409,18 +1409,18 @@ int main (void) {
 
          // init global search on both processes
 
-         struct global_search search_src[4];
-         struct global_search search_tgt;
+         struct global_search * search_src[4];
+         struct global_search * search_tgt;
 
          for (i = 0; i < 4; ++i)
-            init_global_search(search_src+i, domain_src+i, "target domain", comm_src+i, 1,0);
-         init_global_search(&search_tgt, &domain_tgt, "source domain", &comm_tgt, 0,1);
+            search_src[i] = global_search_new(domain_src+i, "target domain", comm_src+i, 1,0);
+         search_tgt = global_search_new(&domain_tgt, "source domain", &comm_tgt, 0,1);
 
          // finish initialisation of global search
 
          for (i = 0; i < 4; ++i)
-            enddef_global_search(search_src+i);
-         enddef_global_search(&search_tgt);
+            enddef_global_search(search_src[i]);
+         enddef_global_search(search_tgt);
 
       //----------------------
       // set up coupling field
@@ -1439,7 +1439,7 @@ int main (void) {
       double fixed_value = 1337;
 
       for (i = 0; i < 4; ++i)
-         method_fixed[i] = new_interpolation_method_fixed(fixed_value, search_src+i,
+         method_fixed[i] = new_interpolation_method_fixed(fixed_value, search_src[i],
                                                           comm_named_src+i);
 
       //----------
@@ -1508,8 +1508,8 @@ int main (void) {
          free_field(field+i);
 
       for (i = 0; i < 4; ++i)
-         free_global_search(search_src+i);
-      free_global_search(&search_tgt);
+         global_search_delete(search_src[i]);
+      global_search_delete(search_tgt);
 
       for (i = 0; i < 4; ++i)
          free_domain(domain_src+i);

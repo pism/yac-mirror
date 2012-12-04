@@ -10,8 +10,6 @@
  * @author Moritz Hanke <hanke@dkrz.de>
  *         Rene Redler  <rene.redler@mpimet.mpg.de>
  *
- */
-/*
  * Keywords:
  *
  * Maintainer: Moritz Hanke <hanke@dkrz.de>
@@ -36,7 +34,6 @@
  *
  */
 
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -58,6 +55,8 @@ int main (void) {
   */
 
   double weight[100];
+
+  double const epsilon = 1.0e-14; // relative precision 
 
   struct grid_cell *SourceCell;
   struct grid_cell  TargetCell;
@@ -85,7 +84,6 @@ int main (void) {
 
   TargetCell.coordinates_x = malloc ( nct * sizeof(*TargetCell.coordinates_x) );
   TargetCell.coordinates_y = malloc ( nct * sizeof(*TargetCell.coordinates_y) );
-
 
   /* 1.) 4 source elements overlapping a target cell
 
@@ -252,6 +250,90 @@ int main (void) {
   }
   free (SourceCell);
 
+  /* ------------------------------ */
+
+  nSourceCells = 1;
+
+  SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+
+  for ( n = 0; n < nSourceCells; n++ ) {
+    SourceCell[n].num_corners   = ncs;
+    SourceCell[n].edge_type     = quad_type;
+    SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+    SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+  }
+
+  TargetCell.coordinates_x[0] =  -180;
+  TargetCell.coordinates_y[0] =   -90;
+  TargetCell.coordinates_x[1] =  -150;
+  TargetCell.coordinates_y[1] =   -90;
+  TargetCell.coordinates_x[2] =  -150;
+  TargetCell.coordinates_y[2] =   -60;
+  TargetCell.coordinates_x[3] =  -180;
+  TargetCell.coordinates_y[3] =   -60;
+
+  SourceCell[0].coordinates_x[0] = -180;
+  SourceCell[0].coordinates_y[0] =  -90;
+  SourceCell[0].coordinates_x[1] = -150;
+  SourceCell[0].coordinates_y[1] =  -90;
+  SourceCell[0].coordinates_x[2] = -150;
+  SourceCell[0].coordinates_y[2] =  -60;
+  SourceCell[0].coordinates_x[3] = -180;
+  SourceCell[0].coordinates_y[3] =  -60;
+
+  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
+
+  if ( fabs(weight[0]-1.0) > epsilon ) {
+    printf ("weight %lf\n", weight[0] );
+    PUT_ERR("weight deviates from expected value of 1.0!\n");
+  }
+
+  correct_weights ( nSourceCells, weight );
+
+  if ( fabs(weight[0]-1.0) > epsilon ) {
+    printf ("weight %lf\n", weight[0] );
+    PUT_ERR("weight deviates from expected value of 1.0!\n");
+  }
+
+  TargetCell.coordinates_x[0] =  -180;
+  TargetCell.coordinates_y[0] =    60;
+  TargetCell.coordinates_x[1] =  -150;
+  TargetCell.coordinates_y[1] =    60;
+  TargetCell.coordinates_x[2] =  -150;
+  TargetCell.coordinates_y[2] =    90;
+  TargetCell.coordinates_x[3] =  -180;
+  TargetCell.coordinates_y[3] =    90;
+
+  SourceCell[0].coordinates_x[0] = -180;
+  SourceCell[0].coordinates_y[0] =   60;
+  SourceCell[0].coordinates_x[1] = -150;
+  SourceCell[0].coordinates_y[1] =   60;
+  SourceCell[0].coordinates_x[2] = -150;
+  SourceCell[0].coordinates_y[2] =   90;
+  SourceCell[0].coordinates_x[3] = -180;
+  SourceCell[0].coordinates_y[3] =   90;
+
+  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
+
+  if ( fabs(weight[0]-1.0) > epsilon ) {
+    printf ("weight %lf\n", weight[0] );
+    PUT_ERR("weight deviates from expected value of 1.0!\n");
+  }
+
+  correct_weights ( nSourceCells, weight );
+
+  if ( fabs(weight[0]-1.0) > epsilon ) {
+    printf ("weight %lf\n", weight[0] );
+    PUT_ERR("weight deviates from expected value of 1.0!\n");
+  }
+
+  for ( n = 0; n < nSourceCells; n++ ) {
+    free(SourceCell[n].coordinates_x);
+    free(SourceCell[n].coordinates_y);
+  }
+
+  free (SourceCell);
+
   free (TargetCell.coordinates_x);
   free (TargetCell.coordinates_y);
 
@@ -275,13 +357,13 @@ void correct_weights ( unsigned nSourceCells, double * weight ) {
 
     if ( iter == 0 ) {
       for ( n = 0; n < nSourceCells; n++ ) {
-	weight_sum += weight[n];
+        weight_sum += weight[n];
       }
     }
     else {
       for ( n = 0; n < nSourceCells; n++ ) {
-	weight[n] += weight[n] * weight_diff;
-	weight_sum += weight[n];
+        weight[n] += weight[n] * weight_diff;
+        weight_sum += weight[n];
       }
     }
     weight_diff = 1.0 - weight_sum;
@@ -295,6 +377,6 @@ void correct_weights ( unsigned nSourceCells, double * weight ) {
 #ifdef VERBOSE
     printf ("weight sum is %.15f \n", weight_sum);
 #endif
-    abort_message("Partial weights do not sum up to 1.0!", __FILE__, __LINE__);
+    PUT_ERR("Partial weights do not sum up to 1.0!\n");
   }
 }

@@ -60,8 +60,6 @@ int main () {
 
    char **argv;
 
-   MPI_Comm comm;
-
   int i, n;
   int ierror = 0;
 
@@ -183,7 +181,7 @@ int main () {
   yac_cdef_subdomain ( comp_ids[0], gridName[rank], &subdomain_ids[0] );
 
   yac_cdef_elements_unstruct ( subdomain_ids[0], nbr_vertices, nbr_cells, nbr_vertices_per_cell,
-		               x_vertices, y_vertices, cell_to_vertex );
+                               x_vertices, y_vertices, cell_to_vertex );
 
   yac_cdef_points_unstruct ( subdomain_ids[0], nbr_points, CORNER, x_points, y_points, &point_ids[0] );
 

@@ -223,10 +223,10 @@ void source_main(struct communicator global_comm,
    init_domain(&domain, &source_comm, subdomains, num_subdomains, "source_domain");
    enddef_domain(&domain);
 
-   struct global_search search;
+   struct global_search * search;
 
-   init_global_search(&search, &domain, "target_domain", &global_comm, 1, 0);
-   enddef_global_search(&search);
+   search = global_search_new(&domain, "target_domain", &global_comm, 1, 0);
+   enddef_global_search(search);
 
    struct points points[2];
 
@@ -248,9 +248,9 @@ void source_main(struct communicator global_comm,
    struct interpolation_method * method_fixed, * method_avg;
    double fixed_value = 1337;
 
-   method_fixed = new_interpolation_method_fixed(fixed_value, &search,
+   method_fixed = new_interpolation_method_fixed(fixed_value, search,
                                                  &source_comm);
-   method_avg = new_interpolation_method_avg(&search, &field, 0);
+   method_avg = new_interpolation_method_avg(search, &field, 0);
 
    struct interpolation_method * method_stack[] = {method_avg, method_fixed, NULL};
    struct interpolation_plan_element * plan_stack[] = {NULL, NULL, NULL};
@@ -336,7 +336,7 @@ void source_main(struct communicator global_comm,
    delete_interpolation_method(method_avg);
    delete_interpolation_method(method_fixed);
    free_field(&field);
-   free_global_search(&search);
+   global_search_delete(search);
    free_domain(&domain);
    for (i = 0; i < num_subdomains; ++i)
       free_grid(grid+i);
@@ -414,12 +414,12 @@ void target_main(struct communicator global_comm,
    init_domain(&domain, &target_comm, subdomains, 1, "target_domain");
    enddef_domain(&domain);
 
-   struct global_search search;
+   struct global_search * search;
 
-   init_global_search(&search, &domain, "source_domain", &global_comm, 0, 1);
-   enddef_global_search(&search);
+   search = global_search_new(&domain, "source_domain", &global_comm, 0, 1);
+   enddef_global_search(search);
 
-   free_global_search(&search);
+   global_search_delete(search);
    free_domain(&domain);
    free_grid(&grid);
 }

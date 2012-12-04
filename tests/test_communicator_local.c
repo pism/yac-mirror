@@ -54,8 +54,10 @@ int main (void) {
 
    { // tests with a single local rank
       struct communicator comm;
+      struct communicator child_comm;
 
       init_local_comm(&comm);
+      init_named_local_comm(&comm, &child_comm, "child");
 
       { // tests the size of the communicator
          if (get_comm_size(comm) != 1)
@@ -262,14 +264,29 @@ int main (void) {
                PUT_ERR("error in comm_recv recv_data\n")
       }
 
+      { // test translation of ranks
+
+         unsigned rank = -1;
+
+         comm_translate_ranks(comm, child_comm, &rank);
+
+         if (rank != 0)
+            PUT_ERR("error in comm_translate_ranks\n");
+      }
+
+      free_communicator(&child_comm);
       free_communicator(&comm);
    }
 
    { // tests with two local rank (two local communicators)
       struct communicator comm_a, comm_b;
+      struct communicator child_comm_a, child_comm_b;
 
       init_local_comm(&comm_a);
       init_local_comm(&comm_b);
+
+      init_named_local_comm(&comm_a, &child_comm_a, "child");
+      init_named_local_comm(&comm_b, &child_comm_b, "child");
 
       { // tests size of communicator
          if ((get_comm_size(comm_a) != 2) || (get_comm_size(comm_b) != 2))
@@ -424,7 +441,7 @@ int main (void) {
             PUT_ERR("error in comm_pack_size\n");
 
          char send_buffer[2][2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned)];
-         struct communicator comm[2] = {comm_a, comm_b};
+         struct communicator * comm[2] = {&comm_a, &comm_b};
 
          for (int i = 0; i < 2; ++i) {
 
@@ -432,24 +449,24 @@ int main (void) {
 
             comm_pack(send_data_dble[i], 2, COMM_DBLE, send_buffer[i],
                       2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned),
-                      &position, comm[i]);
+                      &position, *comm[i]);
             comm_pack(send_data_int[i], 2, COMM_INT, send_buffer[i],
                       2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned),
-                      &position, comm[i]);
+                      &position, *comm[i]);
             comm_pack(send_data_uint[i], 2, COMM_UINT, send_buffer[i],
                       2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned),
-                      &position, comm[i]);
+                      &position, *comm[i]);
          }
 
          unsigned count = 2*sizeof(double)+2*sizeof(int)+2*sizeof(unsigned);
 
          for (int i = 0; i < 2; ++i)
-            comm_bsend(send_buffer[i], count, COMM_PACKED, i^1, 0, comm+i);
+            comm_bsend(send_buffer[i], count, COMM_PACKED, i^1, 0, comm[i]);
 
          char recv_buffer[2][count];
 
          for (int i = 0; i < 2; ++i)
-            comm_recv(recv_buffer[i], &count, COMM_PACKED, i^1, 0, comm+i);
+            comm_recv(recv_buffer[i], &count, COMM_PACKED, i^1, 0, comm[i]);
 
          double   recv_data_dble[2];
          int      recv_data_int [2];
@@ -460,11 +477,11 @@ int main (void) {
             int position = 0;
 
             comm_unpack(recv_buffer[i], count, &position, recv_data_dble, 2, COMM_DBLE,
-                        comm[i]);
+                        *comm[i]);
             comm_unpack(recv_buffer[i], count, &position, recv_data_int, 2, COMM_INT,
-                        comm[i]);
+                        *comm[i]);
             comm_unpack(recv_buffer[i], count, &position, recv_data_uint, 2, COMM_UINT,
-                        comm[i]);
+                        *comm[i]);
 
             for (int j = 0; j < 2; ++j) {
 
@@ -478,6 +495,20 @@ int main (void) {
          }
       }
 
+      { // test translation of ranks
+
+         unsigned rank[2][2] = {{-1,-1},{-1,-1}};
+
+         comm_translate_ranks(comm_a, child_comm_a, rank[0]);
+         comm_translate_ranks(comm_b, child_comm_b, rank[1]);
+
+         for (int i = 0; i < 4; ++i)
+            if (rank[i&1][i>>1] != i>>1)
+               PUT_ERR("error in comm_translate_ranks\n");
+      }
+
+      free_communicator(&child_comm_a);
+      free_communicator(&child_comm_b);
       free_communicator(&comm_a);
       free_communicator(&comm_b);
    }

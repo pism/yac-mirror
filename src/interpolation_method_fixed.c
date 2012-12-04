@@ -51,7 +51,7 @@ get_source_exchange_data_interpolation_method_fixed(
    struct interpolation_method ** method,
    struct interpolation_method_data_request *** data_request);
 void delete_interpolation_method_fixed(struct interpolation_method * method);
-static struct global_search const *
+static struct global_search *
 get_global_search(struct interpolation_method * method);
 static void
 set_finish_callback(struct interpolation_method * method,
@@ -105,19 +105,19 @@ generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * meth
    char const * str_base_str           = "interpolation method fixed";
    char const * str_global_id_exchange = "global id exchange";
 
-   struct global_search const * search;
+   struct global_search * search;
 
    search = get_global_search((struct interpolation_method *)method);
 
    struct communicator * comm;
 
-   comm = get_communicator(*search);
+   comm = get_communicator(search);
 
    char const * source_domain_name;
    char const * target_domain_name;
 
-   source_domain_name = get_local_domain_name(*search);
-   target_domain_name = get_remote_domain_name(*search);
+   source_domain_name = get_local_domain_name(search);
+   target_domain_name = get_remote_domain_name(search);
 
    unsigned max_tag_strlen;
 
@@ -323,7 +323,7 @@ void delete_interpolation_method_fixed(struct interpolation_method * method) {
    free(method);
 }
 
-static struct global_search const *
+static struct global_search *
 get_global_search(struct interpolation_method * method) {
 
    return ((struct interpolation_method_fixed*)(method))->search;

@@ -61,7 +61,7 @@ int start_search ( int nbr_comps,
                    int nbr_fields,
                    int * field_ids ) {
 
-  int i, ii, j;
+  int i, j;
 
   struct transient_couple *transient_couple;
   int nbr_of_all_transient_couples;
@@ -129,7 +129,7 @@ int start_search ( int nbr_comps,
   unsigned local_domain_is_source;
   unsigned local_domain_is_target;
 
-  struct global_search * search;
+  struct global_search ** search;
   struct domain * local_domain;
   const char * remote_domain_name;
   const char * remote_component_name;
@@ -227,13 +227,13 @@ int start_search ( int nbr_comps,
 #ifdef VERBOSE
     printf ( ".. start_search basic: names %s %s \n", local_domain->name, remote_name );
 #endif
-    init_global_search ( &search[i], local_domain, remote_name, basic_search[i].global_comm,
+    search[i] = global_search_new ( local_domain, remote_name, basic_search[i].global_comm,
                          local_domain_is_source, local_domain_is_target );
     free(remote_name);
   }
 
   for ( i = 0; i < nbr_basic_searches; ++i )
-    enddef_global_search ( &search[i] );
+    enddef_global_search ( search[i] );
 
 #ifdef VERBOSE
   for ( i = 0; i < nbr_basic_searches; ++i ) {
@@ -251,7 +251,6 @@ int start_search ( int nbr_comps,
   struct field_interpolation * interpolation;
   struct interpolation_method **interpolation_method_stack;
   struct coupling_field *field;
-  struct communicator * domain_comm;
 
   for ( i = 0 ; i < nbr_of_all_transient_couples; ++i ) {
 
@@ -261,7 +260,7 @@ int start_search ( int nbr_comps,
     int search_idx = final_search[final_search_idx].basic_search_idx;
 
     interpolation_method_stack =
-      fill_interpolation_method_stack ( field, final_search, final_search_idx, &search[search_idx] );
+      fill_interpolation_method_stack ( field, final_search, final_search_idx, search[search_idx] );
 
     switch (transient_couple[i].role) {
 
@@ -294,7 +293,7 @@ int start_search ( int nbr_comps,
 
     for ( int points_idx = 0; points_idx < nbr_point_sets; ++points_idx ) {
       interpolation = 
-        new_field_interpolation ( field, &search[search_idx], field->name,
+        new_field_interpolation ( field, search[search_idx], field->name,
                                   local_domain_is_source, local_domain_is_target,
                                   interpolation_method_stack, points_idx );
 
@@ -373,33 +372,39 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
 
     case (AVERAGE):
       {
-        int mh = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "mask_handling" );
-        interpolation_method_stack[j] =
-          new_interpolation_method_avg ( search, field, 0 );
+        // int mh = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "mask_handling" );
+        interpolation_method_stack[j] = new_interpolation_method_avg ( search, field, 0 );
         break;
       }
 
     case (N_NEAREST_NEIGHBOR):
       {
+        int nn;
+
         if ( interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "n" ) == 0 )
           abort_message ( "ERROR: start_search:  N_NEAREST_NEIGHBOR requires n!", __FILE__, __LINE__ );
 
-        int nn = get_interpolation_parameter_value_int ( couple_idx, transient_idx, interpolation_idx, "n" );
+        nn = get_interpolation_parameter_value_int ( couple_idx, transient_idx, interpolation_idx, "n" );
 	printf ("n nearest neighbours: %i\n", nn);
 
         interpolation_method_stack[j] = new_interpolation_method_nnn ( search, field, nn, 0 );
+
         break;
       }
 
     case (CONSERVATIVE):
       {
-        // currently we assume that the parameter is true when set.
-        int ec = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "enforced_conservation" );
-        int pc = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "partial_coverage" );
-	printf ("CONSERVATIVE: enforced_conservation: %i, partial_coverage: %i\n", ec, pc);
+        int enforced_cons;
+        int partial_cov;
 
-        abort_message ( "ERROR: start_search: conservative remapping not yet implemented!",
-                        __FILE__, __LINE__ );
+        // currently we assume that the parameter is true when set.
+        enforced_cons = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "enforced_conservation" );
+        partial_cov   = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "partial_coverage" );
+
+	printf ("CONSERVATIVE: enforced_conservation: %i, partial_coverage: %i\n", enforced_cons, partial_cov);
+
+        abort_message ( "ERROR: start_search: conservative remapping not yet implemented!", __FILE__, __LINE__ );
+
         //interpolation_method_stack[j] = new_interpolation_method_cons_remap ( search, field, 0 );
         break;
       }
@@ -414,11 +419,30 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
 
     case (PATCH_RECOVERY):
       {
-        int pd = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "polynomial_degree" );
-        int po = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "polynomial_order" );
-        int gp = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "gauss_points" );
-        int np = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "node_points" );
-	printf ("polynomial_degree: %i, polynomial_order: %i, gauss_points: %i, node_points: %i\n", pd, po, gp, np);
+
+        int p_order;
+        int g_order;
+
+        if ( interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "polynomial_order" ) == 1 )
+          p_order = get_interpolation_parameter_value_int ( couple_idx, transient_idx, interpolation_idx, "polynomial_order" );
+        else
+          p_order = 2;
+
+        // if gauss_order is zero we work on nodes else we have to get the gauss points
+
+        if ( interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "gauss_order" ) )
+          g_order = get_interpolation_parameter_value_int ( couple_idx, transient_idx, interpolation_idx, "gauss_order" );
+       else
+         g_order = 1;
+
+        printf (
+         // "polynomial_degree: %i "
+         "polynomial_order: %i "
+         // "gauss_points: %i "
+         "gauss_order: %i "
+         // "node_points: %i"
+         "\n",
+         p_order, g_order );
 
         abort_message ( "ERROR: start_search: patch recovery interpolation not yet implemented!",
                         __FILE__, __LINE__ );
@@ -428,7 +452,12 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
 
     case (FIXED_VALUE):
       {
-        double fixed_value = 4711.0; // needs to be replaced by xml input
+        double fixed_value;
+
+	if ( interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "user_value" ) == 0 )
+          abort_message ( "ERROR: start_search: FIXED_VALUE requires a value defined by the user!", __FILE__, __LINE__ );
+
+	fixed_value = get_interpolation_parameter_value_double ( couple_idx, transient_idx, interpolation_idx, "user_value" );
 
         interpolation_method_stack[j] = new_interpolation_method_fixed ( fixed_value, search, domain_comm );
         break;

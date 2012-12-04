@@ -8,8 +8,6 @@
  * @author Moritz Hanke <hanke@dkrz.de>
  *         Rene Redler  <rene.redler@mpimet.mpg.de>
  *
- */
-/*
  * Keywords:
  *
  * Maintainer: Moritz Hanke <hanke@dkrz.de>
@@ -195,6 +193,33 @@ int main (void) {
   printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
 #endif
 
+  Tri.vertex[0].lon = -150.000000;
+  Tri.vertex[0].lat = -60.000000;
+  Tri.vertex[1].lon = -180.000000;
+  Tri.vertex[1].lat = -60.000000;
+  Tri.vertex[2].lon = -180.000000;
+  Tri.vertex[2].lat = -90.00000;
+
+  area = polygon_approx_area ( Tri );
+#ifdef VERBOSE
+  printf ( "Approx area of triangle over South Pole is %f sqr Km \n", area );
+#endif
+
+  area = girards_area ( Tri );
+#ifdef VERBOSE
+  printf ( "Girard area of triangle over South Pole is %f sqr Km \n", area );
+#endif
+
+  area = triangle_area ( Tri );
+#ifdef VERBOSE
+  printf ( "ICON   area of triangle over South Pole is %f sqr km\n", area );
+#endif
+
+  area = polygon_area ( Tri );
+#ifdef VERBOSE
+  printf ( "ICON   area of triangle over South Pole is %f sqr km\n", area );
+#endif
+
   /* set the test data over the North Pole
 
   90.0                0.0 (lon)
@@ -231,6 +256,56 @@ int main (void) {
   area = polygon_area ( Quad );
 #ifdef VERBOSE
   printf ( "ICON   area of quad     over North Pole is %f sqr km\n", area );
+#endif
+
+  Quad.vertex[0].lon =  -180;
+  Quad.vertex[0].lat =    60;
+  Quad.vertex[1].lon =  -150;
+  Quad.vertex[1].lat =    60;
+  Quad.vertex[2].lon =  -150;
+  Quad.vertex[2].lat =    90;
+  Quad.vertex[3].lon =  -180;
+  Quad.vertex[3].lat =    90;
+
+  area = polygon_approx_area ( Quad );
+#ifdef VERBOSE
+  printf ( "Approx area of quad     near North Pole is %f sqr Km \n", area );
+#endif
+
+  area = girards_area ( Quad );
+#ifdef VERBOSE
+  printf ( "Girard area of quad     near North Pole is %f sqr Km \n", area );
+#endif
+
+  area = polygon_area ( Quad );
+#ifdef VERBOSE
+  printf ( "ICON   area of quad     near North Pole is %f sqr km\n", area );
+#endif
+
+  Quad.vertex[0].lon =  -180;
+  Quad.vertex[0].lat =   -90;
+  Quad.vertex[1].lon =  -150;
+  Quad.vertex[1].lat =   -90;
+  Quad.vertex[2].lon =  -150;
+  Quad.vertex[2].lat =   -60;
+  Quad.vertex[3].lon =  -180;
+  Quad.vertex[3].lat =   -60;
+
+  area = polygon_approx_area ( Quad );
+#ifdef VERBOSE
+  printf ( "Approx area of quad     near South Pole is %f sqr Km \n", area );
+#endif
+
+  area = girards_area ( Quad );
+#ifdef VERBOSE
+  printf ( "Girard area of quad     near South Pole is %f sqr Km \n", area );
+#endif
+
+  /* would deliver NaN
+     area = polygon_area ( Quad ); */
+
+#ifdef VERBOSE
+  printf ( "ICON   area of quad     near South Pole is %f sqr km\n", area );
 #endif
 
   free(Quad.vertex);

@@ -91,8 +91,13 @@ void polygon_partial_weights ( unsigned N, struct grid_cell * source_cell, struc
     target_polygon.vertex[n].lat = target_cell.coordinates_y[n];
   }
 
+  // apparently girards_area is more robust than polygon_area
+ 
   target_area = girards_area ( target_polygon );
-  // target_area = polygon_area ( target_polygon );
+
+#ifdef VERBOSE
+  printf ( "Target area : %f\n", target_area );
+#endif
 
   /* Initialise polygons for N source-target relations */
 
@@ -104,10 +109,13 @@ void polygon_partial_weights ( unsigned N, struct grid_cell * source_cell, struc
 
   /* Get the partial areas for the overlapping regions */
 
-  for ( n = 0; n < N; n++ ) {
+  for ( n = 0; n < N; n++ )
     partial_weights[n] = girards_area ( polygon[n] ) / target_area;
-    // partial_weights[n] = polygon_area ( polygon[n] ) / target_area;
-  }
+
+#ifdef VERBOSE
+  for ( n = 0; n < N; n++ )
+    printf ( "Polygon area : %f\n", girards_area ( polygon[n] ) );
+#endif
 
   /* Free memory */
 
@@ -443,15 +451,12 @@ int polygon_add_vertex ( int trail, int intersect, unsigned const n, struct poin
   if ( m > 1 )
     if ( equal_points(point,polygon[n].vertex[0]  ) ) return END_OF_POLYGON;
 
-#ifndef VERBOSE
-if (0)
-#endif
-  {
+#ifdef VERBOSE
     if ( trail == SOURCE )
-      printf ( "on source trail: add point to polygon %u : %f %f \n", intersect, point.lon, point.lat );
+      printf ( "on source trail: add point to polygon %u : %i %f %f \n", intersect, m, point.lon, point.lat );
     else if ( trail == TARGET )
-      printf ( "on target trail: add point to polygon %u : %f %f \n", intersect, point.lon, point.lat );
-  }
+      printf ( "on target trail: add point to polygon %u : %i %f %f \n", intersect, m, point.lon, point.lat );
+#endif
 
   polygon[n].M++;
   polygon[n].vertex[m] = point;

@@ -66,7 +66,7 @@ get_source_exchange_data_interpolation_method_avg(
    struct interpolation_method_data_request *** data_request);
 static void
 delete_interpolation_method_avg(struct interpolation_method * method);
-static struct global_search const *
+static struct global_search *
 get_global_search(struct interpolation_method * method);
 static void
 set_finish_callback(struct interpolation_method * method,
@@ -123,19 +123,19 @@ generate_interpolation_method_avg_tag(struct interpolation_method_avg * method) 
    char const * str_base_str           = "interpolation method avg";
    char const * str_global_id_exchange = "global id exchange";
 
-   struct global_search const * search;
+   struct global_search * search;
 
    search = get_global_search((struct interpolation_method *)method);
 
    struct communicator * comm;
 
-   comm = get_communicator(*search);
+   comm = get_communicator(search);
 
    char const * source_domain_name;
    char const * target_domain_name;
 
-   source_domain_name = get_local_domain_name(*search);
-   target_domain_name = get_remote_domain_name(*search);
+   source_domain_name = get_local_domain_name(search);
+   target_domain_name = get_remote_domain_name(search);
 
    char const * field_name;
 
@@ -998,7 +998,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
       // search for the received points in the local data
       for (i = 0; i < num_subdomains; ++i)
          do_point_search_p3(x_coordinates, y_coordinates, num_points,
-                            get_search_id(*(method_avg->search), i), tgt_to_src+i,
+                            get_search_id(method_avg->search, i), tgt_to_src+i,
                             method_avg->field->points[i][points_idx]);
 
       // check for masked source points
@@ -1131,7 +1131,7 @@ void delete_interpolation_method_avg(struct interpolation_method * method) {
    free(method);
 }
 
- static struct global_search const *
+ static struct global_search *
  get_global_search(struct interpolation_method * method) {
  
    return ((struct interpolation_method_avg*)(method))->search;

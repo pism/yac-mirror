@@ -37,6 +37,7 @@
 #include "create_task_list.h"
 #include "yacpar.h"
 #include "xml/config_xml.h"
+#include "communicator_local.h"
 
 void init_component (struct component * component, char const * name) {
 
@@ -61,7 +62,7 @@ void init_component (struct component * component, char const * name) {
 
       case LOCAL: {
 
-         init_named_local_comm ( &component->communicator, name);
+         init_named_local_comm (&world_comm, &component->communicator, name);
          break;
       }
       case MPI: {

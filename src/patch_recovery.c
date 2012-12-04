@@ -260,7 +260,8 @@ void triangle_2d_gauss_legendre ( unsigned order, double * locs ) {
 void quad_2d_locations ( unsigned order, double * locations ) {
 
   unsigned i, j;
-  double *x, *w;
+  double *x;
+  // double *w;
  
   unsigned const dim = 2;
 
