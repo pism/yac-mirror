@@ -166,7 +166,7 @@ void do_point_search_p2 (double * x_coordinates, double * y_coordinates,
  *                                  which the respective target point falls
  * @param[in]  points               point set to be used for the search
  *                                  (points can have location type CELL or CORNER)
- * @see init_global_search
+ * @see global_search_new
  */
 void do_point_search_p3 (double * x_coordinates, double * y_coordinates,
                          unsigned num_points, unsigned const search_id,

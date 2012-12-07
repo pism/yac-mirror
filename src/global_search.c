@@ -20,7 +20,7 @@
  *
  * \endmsc
  *
- * -# The routine \ref init_global_search initiates the exchange of global ranks
+ * -# The routine \ref global_search_new initiates the exchange of global ranks
  *    between the source and target domains (see
  *    \ref global_search_communication_rank_exchange).
  * -# When the global ranks are exchanged:
@@ -69,7 +69,7 @@
  *
  * \endmsc
  *
- * -# In \ref init_global_search the processes of each domain (source and target)
+ * -# In \ref global_search_new the processes of each domain (source and target)
  *    compute the matching between their ranks in their domain communicator and the
  *    ranks in the global communicator, which contains of the union of both domains.
  * -# The roots of both domains send the global ranks of their domain to the global
@@ -1089,7 +1089,7 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
       if (i == search->remote_domain_size) {
 
          // There is no one to receive the ranks of the local domain, which were
-         // sent by the the root of the local domain in init_global_search. Therefore,
+         // sent by the the root of the local domain in global_search_new. Therefore,
          // we have to receive this message here and send the ranks of the local domain
          // to the root of the remote domain
          comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,
