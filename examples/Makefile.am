@@ -14,7 +14,7 @@ LDADD = ../src/libyac.a $(XML2_C_LIB) -lm
 
 ICON2vtk_x_LDADD = ../contrib/libgridio.a ../src/libyac.a -lm $(NETCDF_C_LIB)
 
-task_list_x_LDADD = $(LDADD)
+task_list_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
 config_xml_example_x_LDADD = $(LDADD)
 
