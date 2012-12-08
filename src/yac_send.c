@@ -42,6 +42,7 @@
    All rights reserved. Use is subject to OASIS4 license terms.
    --------------------------------------------------------------------- */
 
+#include <inttypes.h>
 #include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -506,10 +507,10 @@ static void error_in_testany (int ibeg, int ind, int error)
             error);
 #if SIZEOF_MPI_Request == SIZEOF_void
    fprintf (stderr, "ind %d request %p nalloc %d ibeg %d:\n",
-            ind, (void*) requests[ind], nalloc, ibeg);
+            ind, (void *)(intptr_t)requests[ind], nalloc, ibeg);
 #elif SIZEOF_MPI_Request == SIZEOF_int
    fprintf (stderr, "ind %d request %d nalloc %d ibeg %d:\n",
-            ind, (int) requests[ind], nalloc, ibeg);
+            ind, (int)(intptr_t)requests[ind], nalloc, ibeg);
 #else
    fprintf (stderr, "ind %d nalloc %d ibeg %d:\n",
             ind, nalloc, ibeg);
