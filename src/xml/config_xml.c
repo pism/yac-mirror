@@ -1715,7 +1715,9 @@ static int is_numeric(const char * s) {
 #else
 
 void init_config_xml(const char * xml_filename, const char * schema_filename) {
-      abort_message("xml2 is reuqired!\n", __FILE__, __LINE__);
+#ifdef VERBOSE
+  printf ( "WARNING: Compiled without xml support!\n");
+#endif
 }
 
 #endif
