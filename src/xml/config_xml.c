@@ -38,7 +38,7 @@
 #include "config_xml.h"
 #include "interpolation_enum.h"
 
-
+#ifdef USE_XML
 
 //* macros and constants representing xml elements and attributes *************/
 
@@ -1710,3 +1710,12 @@ static int is_numeric(const char * s) {
    strtod(s, &p);
    return (*p == '\0');
 }
+
+
+#else
+
+void init_config_xml(const char * xml_filename, const char * schema_filename) {
+      abort_message("xml2 is reuqired!\n", __FILE__, __LINE__);
+}
+
+#endif

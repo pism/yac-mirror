@@ -38,7 +38,9 @@
 #include "yacpar.h"
 #include "xml/config_xml.h"
 #include "communicator_local.h"
-
+#ifndef USE_XML2
+#include "utils.h"
+#endif
 void init_component (struct component * component, char const * name) {
 
    unsigned name_length;
@@ -53,7 +55,11 @@ void init_component (struct component * component, char const * name) {
 
    component->numOfGrids     = 0;
    component->grids          = NULL;
+#ifdef USE_XML2
    component->global_comp_id = get_component_id_by_component_name (name);
+#else
+   component->global_comp_id = hash(name);
+#endif
 
 #ifdef DEBUG
    printf ("global component id is %u \n", component->global_comp_id);

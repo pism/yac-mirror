@@ -61,6 +61,8 @@ int start_search ( int nbr_comps,
                    int nbr_fields,
                    int * field_ids ) {
 
+#ifdef USE_XML2
+
   int i, j;
 
   struct transient_couple *transient_couple;
@@ -325,6 +327,8 @@ int start_search ( int nbr_comps,
 
   destroy_config_xml ();
 
+#endif
+
   return 0;
 }
 
@@ -347,6 +351,8 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
   domain_comm = get_domain_comm(field->domain);
 
   interpolation_method_stack = malloc ( (no_interpolations+1) * sizeof(*interpolation_method_stack) );
+
+#ifdef USE_XML2
 
   for ( j = 0; j < no_interpolations; ++j ) {
 
@@ -484,7 +490,7 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
                       __FILE__, __LINE__ );
     };
   }
-
+#endif
   interpolation_method_stack[no_interpolations] = NULL;
 
   return interpolation_method_stack;

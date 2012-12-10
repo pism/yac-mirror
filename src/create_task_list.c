@@ -292,7 +292,7 @@ void delete_task_list () {
 /* ---------------------------------------- */
 
 void get_transient_configuration ( int * nbr_transient_couples, struct transient_couple **transient_couple ) {
-
+#ifdef USE_XML2
   int i,j;
   int nbr_couples;
   int couple;
@@ -361,6 +361,7 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
     }
   }
   *nbr_transient_couples = nbr_current_transient_couples;
+#endif
 }
 
 /* ---------------------------------------- */

@@ -36,9 +36,11 @@
 #ifndef CONFIG_XML_H
 #define CONFIG_XML_H
 
+#ifdef USE_XML2
 #include <libxml/parser.h>
 #include <libxml/tree.h>
 #include <libxml/xmlschemas.h>
+#endif
 #include "interpolation_enum.h"
 
 
