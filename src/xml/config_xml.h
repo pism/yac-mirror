@@ -36,6 +36,10 @@
 #ifndef CONFIG_XML_H
 #define CONFIG_XML_H
 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 #ifdef USE_XML2
 #include <libxml/parser.h>
 #include <libxml/tree.h>

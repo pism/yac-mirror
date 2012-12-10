@@ -29,7 +29,6 @@
  * You should have received a copy of the GNU General Public License
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
-
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
@@ -38,7 +37,7 @@
 #include "config_xml.h"
 #include "interpolation_enum.h"
 
-#ifdef USE_XML
+#ifdef USE_XML2
 
 //* macros and constants representing xml elements and attributes *************/
 

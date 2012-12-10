@@ -142,7 +142,7 @@ ACX_C_PACKAGE([xml2],[libxml/xmlversion.h],,,
   [AC_MSG_NOTICE([xml2 library header not found])],[xmlReadFile],[xml2],,,dnl
   [AC_MSG_NOTICE([cannot link xml2 library])])
 AM_CONDITIONAL([USE_C_XML2],[test x$have_xml2_c_bindings = xyes])
-AS_IF([test x"have_xml2_bindings" = xyes],
+AS_IF([test x"$have_xml2_c_bindings" = xyes],
   [AC_DEFINE([USE_XML2],[1],[enable library parts making use of xml2])])
 
 # output
