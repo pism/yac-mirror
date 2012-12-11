@@ -46,21 +46,30 @@
 #include "domain.h"
 #include "communicator.h"
 
+//! search results for a target cell
 struct source_search_results {
 
-  int global_id;
-  int tgt_rank;
-  struct domain * tgt_domain;
-  int unsigned local_cell_id; // id in the local copy of the remote tgt domain
+  int global_id;              //!< global id of the target cell
+  int tgt_rank;               //!< rank of process, which is the owner of the target
+                              //!< cell
+  struct domain * tgt_domain; //!< local copy of the remote target domain
+  unsigned local_tgt_cell_id; //!< local cell id of the target cell in the local copy
+                              //!< of the remote target domain
+  unsigned tgt_subdomain_idx; //!< subdomain id in the local copy of the remote
+                              //!< target domain
 
-  unsigned ** overlapping_src_cells; // local ids of overlapping source cells
-                                     // [subdomain id]
-  unsigned * num_overlapping_src_cells_per_subdomain; // [subdomain id]
+  unsigned ** overlapping_src_cells;                  //!< local ids of overlapping
+                                                      //!< source cells
+                                                      //!< (dimensions [subdomain id][src cell])
+  unsigned * num_overlapping_src_cells_per_subdomain; //!< number of cell of each local
+                                                      //!< source subdomain that overlap
+                                                      //!< with the target cell(dimensions
+                                                      //!< [subdomain id])
 
-  unsigned * other_src_ranks;   // ranks of other source processes that
-                                // have an overlap with this target cell
-  unsigned num_other_src_ranks; // number of other source processes that
-                                // have an overlap with this target cell
+  unsigned * other_src_ranks;   //!< ranks of other source processes that
+                                //!< have an overlap with this target cell
+  unsigned num_other_src_ranks; //!< number of other source processes that
+                                //!< have an overlap with this target cell
 };
 
 /**
