@@ -74,7 +74,7 @@
 #include "interpolation_method.h"
 #include "interpolation_method_nnn.h"
 #include "interpolation_plan.h"
-#include "search.h"
+#include "grid_search.h"
 #include "global_search.h"
 #include "ensure_array_size.h"
 #include "utils.h"
@@ -2295,8 +2295,8 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
       // local cell
       for (i = 0; i < num_subdomains; ++i) {
 
-         do_point_search_c2(x_coordinates, y_coordinates, num_points,
-                            get_search_id(method_nnn->search, i), &tgt_to_src_cell);
+         do_point_search_c2(get_grid_search(method_nnn->search, i), x_coordinates,
+                            y_coordinates, num_points, &tgt_to_src_cell);
 
          add_initial_cells(search_data, method_nnn->field->domain, tgt_to_src_cell, i);
 

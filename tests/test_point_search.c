@@ -35,7 +35,8 @@
  */
 
 #include "tests.h"
-#include "search.h"
+#include "grid_search.h"
+#include "bucket_search.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "grid_unstruct.h"
@@ -73,12 +74,12 @@ int main (void) {
    // testing
    //---------------
    { // test do_point_search
-      unsigned search_id;
+      struct grid_search * search;
       struct dep_list deps;
 
-      search_id = search_init(&grid_data_a);
+      search = bucket_search_new(&grid_data_a);
 
-      do_point_search_c(grid_data_b, search_id, &deps);
+      do_point_search_c(search, grid_data_b, &deps);
 
       {
          unsigned ref_num_deps[9] = {1,1,0,1,1,0,0,0,0};
@@ -107,12 +108,12 @@ int main (void) {
    }
 
    { // test do_point_search2
-      unsigned search_id;
+      struct grid_search * search;
       struct dep_list deps;
 
-      search_id = search_init(&grid_data_a);
+      search = bucket_search_new(&grid_data_a);
 
-      do_point_search_p(grid_data_b, search_id, &deps);
+      do_point_search_p(search, grid_data_b, &deps);
 
       {
          unsigned ref_num_deps[9] = {4,4,0,4,4,0,0,0,0};
@@ -178,9 +179,9 @@ int main (void) {
                                    sizeof(search_points_coord_x[0]);
 
       // init search data structure
-      unsigned search_id;
+      struct grid_search * search;
 
-      search_id = search_init(&reg_grid);
+      search = bucket_search_new(&reg_grid);
 
       //--------------
       // testing
@@ -189,8 +190,8 @@ int main (void) {
       struct dep_list search_results;
 
       // do search
-      do_point_search_p3 (search_points_coord_x, search_points_coord_y,
-                          num_search_points, search_id, &search_results, &points);
+      do_point_search_p3 (search, search_points_coord_x, search_points_coord_y,
+                          num_search_points, &search_results, &points);
 
       {
          unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};

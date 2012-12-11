@@ -38,7 +38,7 @@
 #include "interpolation_method.h"
 #include "interpolation_method_avg.h"
 #include "interpolation_plan.h"
-#include "search.h"
+#include "grid_search.h"
 #include "global_search.h"
 #include "ensure_array_size.h"
 #include "utils.h"
@@ -1001,8 +1001,8 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
       // search for the received points in the local data
       for (i = 0; i < num_subdomains; ++i)
-         do_point_search_p3(x_coordinates, y_coordinates, num_points,
-                            get_search_id(method_avg->search, i), tgt_to_src+i,
+         do_point_search_p3(get_grid_search(method_avg->search, i), x_coordinates,
+                            y_coordinates, num_points, tgt_to_src+i,
                             method_avg->field->points[i][points_idx]);
 
       // check for masked source points

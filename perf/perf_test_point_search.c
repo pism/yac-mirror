@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
-#include "search.h"
+#include "grid_search.h"
+#include "bucket_search.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 
@@ -52,12 +53,12 @@ int main (void) {
    generate_grid(&small_grid_b, offset_small_b, range, num_cells_small, cyclic);
 
    {
-      unsigned search_id;
+      struct grid_search * search;
       struct dep_list deps;
 
-      search_id = search_init(&big_grid_a);
+      search = bucket_search_new(&big_grid_a);
 
-      do_point_search_p(big_grid_b, search_id, &deps);
+      do_point_search_p(search, big_grid_b, &deps);
    }
 
    return (EXIT_SUCCESS);

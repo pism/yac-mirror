@@ -120,7 +120,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "search.h"
+#include "grid_search.h"
+#include "bucket_search.h"
 #include "global_search.h"
 #include "domain.h"
 #include "communicator.h"
@@ -197,7 +198,7 @@ struct global_search {
    unsigned num_overlapping_src_processes;
 
    // data of source domains
-   unsigned * search_ids;  //!< search id (see \ref search_init) for each local %subdomain
+   struct grid_search ** grid_search;  //!< grid search object for each local %subdomain
 
   int * overlapping_tgt_ranks; //!< contains ranks of all target processes that have an
                                //!< overlap with this source domain
@@ -763,8 +764,9 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
          for (j = 0; j < num_remote_subdomains; ++j) {
 
-            do_cell_search(*get_subdomain_grid(*remote_domain, j),
-                           search->search_ids[i], &temp_cell_search_results);
+            do_cell_search(search->grid_search[i],
+                           *get_subdomain_grid(*remote_domain, j),
+                           &temp_cell_search_results);
 
             unsigned curr_num_cells =
                get_num_grid_cells(*get_subdomain_grid(*remote_domain, j));
@@ -1176,10 +1178,11 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
 
       unsigned num_subdomains  = get_num_subdomains(search->local_domain);
 
-      search->search_ids = malloc(num_subdomains * sizeof(*(search->search_ids)));
+      search->grid_search = malloc(num_subdomains * sizeof(*(search->grid_search)));
 
       for (i = 0; i < num_subdomains; ++i)
-         search->search_ids[i] = search_init(search->local_domain->subdomains[i]->grid);
+         search->grid_search[i] =
+            bucket_search_new(search->local_domain->subdomains[i]->grid);
 
       double * send_buffer;
       send_buffer = malloc(num_subdomains * 6 * sizeof(*send_buffer));
@@ -1252,7 +1255,7 @@ struct global_search * global_search_new(struct domain * local_domain,
    search->comm = comm;
    search->tgt_search_results = NULL;
    search->num_overlapping_src_processes = 0;
-   search->search_ids = NULL;
+   search->grid_search = NULL;
    search->overlapping_tgt_ranks = NULL;
    search->num_overlapping_tgt_processes = 0;
    search->src_search_results = NULL;
@@ -1328,8 +1331,8 @@ void enddef_global_search(struct global_search * search) {
    }
 }
 
-unsigned get_search_id(struct global_search * search,
-                       unsigned subdomain_idx) {
+struct grid_search * get_grid_search(struct global_search * search,
+                                     unsigned subdomain_idx) {
 
    if (!search->local_domain_is_source)
       abort_message ( "ERROR: local domain is not registered as a souce.", __FILE__, __LINE__ );
@@ -1337,7 +1340,7 @@ unsigned get_search_id(struct global_search * search,
    if (subdomain_idx >= search->local_domain->num_subdomains)
       abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
 
-   return search->search_ids[subdomain_idx];
+   return search->grid_search[subdomain_idx];
 }
 
 int source_process_has_overlap_with(struct global_search * search,
@@ -1486,8 +1489,8 @@ void global_search_delete(struct global_search * search) {
    if (search->local_domain_is_source) {
 
       for (i = 0; i < num_subdomains; ++i)
-         free_search(search->search_ids[i]);
-      free(search->search_ids);
+         grid_search_delete(search->grid_search[i]);
+      free(search->grid_search);
 
       for (i = 0; i < search->num_remote_domains; ++i) {
          free_domain(search->remote_domains[i].remote_domain);

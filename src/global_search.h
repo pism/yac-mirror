@@ -101,12 +101,13 @@ struct global_search * global_search_new(struct domain * local_domain,
 void enddef_global_search(struct global_search * search);
 
 /**
- * returns the search id for a given %subdomain (only available on domains that are targets)
+ * returns the grid search object for a given %subdomain (only available on domains
+ * that are targets)
  * @param[in] search
  * @param[in] subdomain_idx index of the respective %subdomain
- * @return search_id for the grid of the specified %subdomain
+ * @return grid search objext for the grid of the specified %subdomain
  */
-unsigned get_search_id(struct global_search * search, unsigned subdomain_idx);
+struct grid_search * get_grid_search(struct global_search * search, unsigned subdomain_idx);
 
 /**
  * determines whether the local source process has an overlap with a potential

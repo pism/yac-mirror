@@ -35,7 +35,8 @@
  */
 
 #include "tests.h"
-#include "search.h"
+#include "grid_search.h"
+#include "bucket_search.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "grid_unstruct.h"
@@ -58,7 +59,7 @@ int main (void) {
 
       unsigned i, j, k;
 
-      unsigned search_id;
+      struct grid_search * search;
       struct dep_list deps;
 
       // set up grid data
@@ -78,9 +79,9 @@ int main (void) {
       // testing
       //---------------
 
-      search_id = search_init(&grid_data_a);
+      search = bucket_search_new(&grid_data_a);
 
-      do_cell_search(grid_data_b, search_id, &deps);
+      do_cell_search(search, grid_data_b, &deps);
 
       // test whether the search returned something in deps
       if (deps.num_elements == 0 || deps.num_deps_per_element == NULL || 
@@ -149,16 +150,16 @@ int main (void) {
    
       init_reg2d_grid(&grid_b, coords_x_b, coords_y_b, num_cells_b, cyclic_b);
 
-      unsigned search_id;
+      struct grid_search * search;
 
       //---------------
       // testing
       //---------------
-      search_id = search_init(&grid_a);
+      search = bucket_search_new(&grid_a);
 
       struct dep_list deps;
 
-      do_cell_search(grid_b, search_id, &deps);
+      do_cell_search(search, grid_b, &deps);
 
       // test whether the number of found cells is correct
       if (deps.num_elements != 60)
