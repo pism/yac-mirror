@@ -3,6 +3,7 @@
 #include <string.h>
 #include <assert.h>
 
+#include "grid.h"
 #include "interpolation_method.h"
 #include "interpolation_method_conserv.h"
 #include "interpolation_plan.h"
@@ -58,7 +59,7 @@ get_source_exchange_data_interpolation_method_conserv (
 static void
 delete_interpolation_method_conserv ( struct interpolation_method * method );
 
-static struct global_search const *
+static struct global_search *
 get_global_search ( struct interpolation_method * method );
 
 static void
@@ -74,6 +75,11 @@ static struct interpolation_method_vtable
                                           get_global_search,
                                           set_finish_callback};
 
+struct interpolation_method_conserv_tags {
+   unsigned global_id_exchange;
+};
+
+
 struct interpolation_method_conserv {
    struct interpolation_method_vtable * vtable;
    void (*finish_callback)(void * user_data);
@@ -83,7 +89,81 @@ struct interpolation_method_conserv {
    unsigned points_idx;
    struct interpolation_method_data_request ** data_request;
    enum interpolation_method_conserv_mask_handing mask_handling;
+   struct interpolation_method_conserv_tags tags;
 };
+
+
+static void generate_tag_string(char * buf, size_t buffer_size,
+                                char const * tag_base_str,
+                                char const * source_domain_name,
+                                char const * target_domain_name,
+                                char const * field_name,
+                                int points_idx,
+                                int unique_interpolation_method_id,
+                                char const * tag_str) {
+
+   int ret_val;
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%s", tag_base_str,
+                      source_domain_name, target_domain_name, field_name,
+                      points_idx, unique_interpolation_method_id, tag_str);
+
+   if (ret_val < 0 || ret_val >= buffer_size)
+      abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
+}
+
+
+static void
+generate_interpolation_method_conserv_tag(struct interpolation_method_conserv * method) {
+
+   char const * str_base_str           = "interpolation method conserv";
+   char const * str_global_id_exchange = "global id exchange";
+
+   struct global_search * search;
+
+   search = get_global_search((struct interpolation_method *)method);
+
+   struct communicator * comm;
+
+   comm = get_communicator(search);
+
+   char const * source_domain_name;
+   char const * target_domain_name;
+
+   source_domain_name = get_local_domain_name(search);
+   target_domain_name = get_remote_domain_name(search);
+
+   char const * field_name;
+
+   field_name = method->field->name;
+
+   unsigned max_tag_strlen;
+
+   max_tag_strlen = strlen(str_global_id_exchange);
+
+   unsigned max_str_buf_size;
+
+   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
+                      strlen(source_domain_name) +
+                      strlen(target_domain_name) +
+                      strlen(field_name) + 10 + 10 + 1; // (+ 10) for points_idx
+                                                        // (+ 10) for unique_method_id
+                                                        // (+ 1)  for '\0'
+
+   char * str_buf;
+
+   str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_global_id_exchange);
+   method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
+
+   free(str_buf);
+}
+
+
+
 
 struct interpolation_method *
 new_interpolation_method_conserv_mask ( struct global_search * search,
@@ -105,7 +185,7 @@ new_interpolation_method_conserv_mask ( struct global_search * search,
 
    // ensure that field has the right cell data
 
-   if (get_num_points_per_subdomain(*field) == 0)
+   if (get_num_pointsets(*field) == 0)
       abort_message ("ERROR: field does have data.", __FILE__, __LINE__);
    if (field->points[0][points_idx]->location != CELL)
       abort_message ("ERROR: data of field have wrong location type"
@@ -113,6 +193,9 @@ new_interpolation_method_conserv_mask ( struct global_search * search,
 
    return (struct interpolation_method *)method;
 }
+
+
+
 
 struct interpolation_method *
 new_interpolation_method_conserv ( struct global_search * search,
@@ -581,14 +664,14 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
       }
    }
 
-   unsigned num_cells_per_subdomain;
+   unsigned num_pointsets;
 
-   num_cells_per_subdomain =
-     get_num_points_per_subdomain(*(((struct interpolation_method_conserv*)(data->method_stack[0]))->field));
+   num_pointsets =
+     get_num_pointsets(*(((struct interpolation_method_conserv*)(data->method_stack[0]))->field));
 
    unsigned * num_remote_cells_;
 
-   num_remote_cells_ = calloc(num_cells_per_subdomain, sizeof(*num_remote_cells_));
+   num_remote_cells_ = calloc(num_pointsets, sizeof(*num_remote_cells_));
    num_remote_cells_[points_idx] = num_remote_cells;
 
    // generate a plan to execute the interpolation
@@ -598,7 +681,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
    init_interpolation_plan_element_wpointsum ( plan, *(data->num_interpolated_cells),
                                                src_indices, num_src_per_tgt, weights,
-                                               &num_remote_cells, num_cells_per_subdomain );
+                                               &num_remote_cells, num_pointsets );
 
    free(num_remote_cells_);
    free(num_src_per_tgt);
@@ -681,13 +764,14 @@ static void do_search_continue_conserv ( void * user_data,
    free(other_subdomain_indices);
    free(other_subdomain_cells_local_ids);
 
-   unsigned num_cells_per_subdomain;
+   unsigned num_pointsets;
    unsigned points_idx;
 
    points_idx = method_conserv->points_idx;
 
-   num_cells_per_subdomain = get_num_points_per_subdomain(*(method_conserv->field));
-   method_conserv->data_request[0] = malloc(num_cells_per_subdomain *
+   num_pointsets = get_num_pointsets(*(method_conserv->field));
+ 
+   method_conserv->data_request[0] = malloc(num_pointsets *
                                         sizeof(*(method_conserv->data_request[0])));
 
    method_conserv->data_request[0][points_idx].num_values = num_remote_cells;
@@ -696,12 +780,12 @@ static void do_search_continue_conserv ( void * user_data,
 
    unsigned i;
 
-   for (i = 0; i < num_cells_per_subdomain; ++i) {
-      if (i != points_idx) {
-         method_conserv->data_request[0][i].num_values = 0;
-         method_conserv->data_request[0][i].global_ids = NULL;
-         method_conserv->data_request[0][i].ranks = NULL;
-      }
+   for (i = 0; i < num_pointsets; ++i) {
+     if (i != points_idx) {
+       method_conserv->data_request[0][i].num_values = 0;
+       method_conserv->data_request[0][i].global_ids = NULL;
+       method_conserv->data_request[0][i].ranks = NULL;
+     }
    }
 
    data->num_cells -= *(data->num_interpolated_cells);
@@ -908,22 +992,72 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
    struct dep_list * tgt_to_src;
    unsigned num_subdomains;
+   unsigned src_subdomain_idx;
+
+   struct grid * grid;
+
+   unsigned nSourceCells;
+
+   struct grid_cell *SourceCell;
+   struct grid_cell  TargetCell;
+
+   double * weight;
 
    num_subdomains = get_num_subdomains(method_conserv->field->domain);
 
    tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
 
-   // search for the received cells in the local data
-   // Rene: this has already been done in the very first general search step (see /ref do_point_search_c).
-   // So here we only need to access the results again. Stored behind get_search_id(*(method_conserv->search), i)
+   // Loop over all target cells
 
-   for (i = 0; i < num_subdomains; ++i)
-     get_search_id(*(method_conserv->search), i);
+   for ( i = 0; i < num_cells; ++i ) {
 
-     // Rene: ToDo
-     //  get_search_results      : relation between the target and source cells (per subdomain)
-     //  polygon_partial_weights : determine the partial weights
-     //  correct_weights         : normalize the partial areas (weights) of the intersections with the target area 
+     struct source_search_results const * source_target_relation =
+       get_search_results_for_tgt_cell(method_conserv->search, global_ids[i]);
+
+     // Build target cell
+
+     grid = get_subdomain_grid ( *(source_target_relation->tgt_domain), source_target_relation->tgt_subdomain_idx );
+
+     get_grid_cell ( *(grid), global_ids[i], &TargetCell );
+
+     // do we neet to free the grid before resusing it? Do we need to free it at the end?
+
+     // Build the list of source cells
+
+     nSourceCells = 0;
+     int n = 0;
+
+     for ( i = 0; i < num_subdomains; ++i )
+       for ( j = 0; j < *(source_target_relation->num_overlapping_src_cells_per_subdomain); ++j )
+	 nSourceCells += *(source_target_relation->num_overlapping_src_cells_per_subdomain);
+
+     SourceCell = malloc(nSourceCells * sizeof(*SourceCell));
+     weight = malloc(nSourceCells * sizeof(*weight));
+
+     for ( i = 0; i < nSourceCells; ++i )
+       init_grid_cell ( &SourceCell[i] );
+
+     for ( src_subdomain_idx = 0; src_subdomain_idx < num_subdomains; ++src_subdomain_idx ) {
+       grid = get_subdomain_grid ( *(method_conserv->field->domain), src_subdomain_idx );
+       for ( j = 0; j < *(source_target_relation->num_overlapping_src_cells_per_subdomain); ++j ) {
+	 get_grid_cell ( *(grid), source_target_relation->overlapping_src_cells[src_subdomain_idx][j], &SourceCell[i] );
+	 ++i;
+       }
+     }
+
+     // determine the partial weights
+
+     polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
+
+     // normalize the partial areas (weights) of the intersections with the target area 
+
+     correct_weights ( nSourceCells, weight );
+
+     for ( i = 0; i < nSourceCells; ++i )
+       free_grid_cell ( &SourceCell[i] );
+
+     free(SourceCell);
+   }
 
    // check for masked source cells
    enum masked * is_masked;
@@ -1015,53 +1149,52 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
 }
 
+
 static void 
 enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
 
-   struct interpolation_method_conserv * method_conserv;
+  struct interpolation_method_conserv * method_conserv;
 
-   method_conserv = (struct interpolation_method_conserv*)(method[0]);
-   //Rene: and this ?
-   exchange_results_finish(method[0], method_conserv->field->domain->comm);
+  method_conserv = (struct interpolation_method_conserv*)(method[0]);
+  //Rene: and this ?
+  exchange_results_finish(method[0], method_conserv->tags.global_id_exchange, method_conserv->field->domain->comm);
 
-   if (method[1] != NULL)
-      method[1]->vtable->enddef(method + 1);
+  if (method[1] != NULL)
+    method[1]->vtable->enddef(method + 1);
 }
+
 
 static void 
-get_source_exchange_data_interpolation_method_conserv (
-   struct interpolation_method ** method,
-   struct interpolation_method_data_request *** data_request ) {
+get_source_exchange_data_interpolation_method_conserv ( struct interpolation_method ** method,
+						        struct interpolation_method_data_request *** data_request ) {
 
-   struct interpolation_method_conserv * method_conserv;
+  struct interpolation_method_conserv * method_conserv;
 
-   method_conserv = (struct interpolation_method_conserv*)(method[0]);
+  method_conserv = (struct interpolation_method_conserv*)(method[0]);
 
-   *data_request = method_conserv->data_request;
-   method_conserv->data_request = NULL;
+  *data_request = method_conserv->data_request;
+  method_conserv->data_request = NULL;
 }
+
 
 static
 void delete_interpolation_method_conserv ( struct interpolation_method * method ) {
-
-   free(method);
+  free(method);
 }
 
- static struct global_search const *
- get_global_search ( struct interpolation_method * method ) {
- 
-   return ((struct interpolation_method_conserv*)(method))->search;
- }
 
- static void
- set_finish_callback ( struct interpolation_method * method,
-                       void (*callback)(void * user_data),
+static void
+set_finish_callback ( struct interpolation_method * method,
+		      void (*callback)(void * user_data),
                       void * user_data ) {
 
-   struct interpolation_method_conserv * method_conserv;
+  struct interpolation_method_conserv * method_conserv;
 
-   method_conserv = (struct interpolation_method_conserv*)method;
+  method_conserv = (struct interpolation_method_conserv*)method;
    
-   method_conserv->finish_callback = callback;
-   method_conserv->finish_user_data = user_data;
+  method_conserv->finish_callback = callback;
+  method_conserv->finish_user_data = user_data;
 }
+
+
+
