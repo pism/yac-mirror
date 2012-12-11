@@ -32,7 +32,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
 
@@ -569,42 +569,58 @@ int main (void) {
       // split if there is more than one process
       if (get_comm_size(*comm) == 4) {
 
-         //---------------
-         // testing
-         //---------------
+         { // testing comm_split_intercomm
+            struct communicator intercomm;
 
-         struct communicator intercomm;
+            // generate intercommunicator with process 0 in one group and 1,2,3 in the other
+            comm_split_intercomm(*comm, rank?1:0, &intercomm, NULL, NULL);
 
-         // generate intercommunicator with process 0 in one group and 1,2,3 in the other
-         comm_split_intercomm(*comm, rank?1:0, &intercomm, NULL, NULL);
+            int comm_size;
 
-         int comm_size;
+            comm_size = get_comm_size(intercomm);
 
-         comm_size = get_comm_size(intercomm);
+            if (((rank == 0) && (comm_size != 1)) || ((rank != 0) && (comm_size != 3)))
+               PUT_ERR("error in get_comm_size intercomm\n");
 
-         if (((rank == 0) && (comm_size != 1)) || ((rank != 0) && (comm_size != 3)))
-            PUT_ERR("error in get_comm_size intercomm\n");
+            comm_size = get_comm_remote_size(intercomm);
 
-         comm_size = get_comm_remote_size(intercomm);
+            if (((rank == 0) && (comm_size != 3)) || ((rank != 0) && (comm_size != 1)))
+               PUT_ERR("error in get_comm_remote_size intercomm\n");
 
-         if (((rank == 0) && (comm_size != 3)) || ((rank != 0) && (comm_size != 1)))
-            PUT_ERR("error in get_comm_remote_size intercomm\n");
+            if ((rank == 0) || (rank == 1)) {
 
-         if ((rank == 0) || (rank == 1)) {
+               int recv_buffer;
+               unsigned count;
 
-            int recv_buffer;
-            unsigned count;
+               count = 1;
 
-            count = 1;
+               comm_bsend(&rank, count, COMM_INT, 0, 0, &intercomm);
+               comm_recv(&recv_buffer, &count, COMM_INT, 0, 0, &intercomm);
 
-            comm_bsend(&rank, count, COMM_INT, 0, 0, &intercomm);
-            comm_recv(&recv_buffer, &count, COMM_INT, 0, 0, &intercomm);
+               if (rank != (recv_buffer^1))
+                  PUT_ERR("error in comm_recv intercomm\n");
+            }
 
-            if (rank != (recv_buffer^1))
-               PUT_ERR("error in comm_recv intercomm\n");
+            free_communicator(&intercomm);
          }
 
-         free_communicator(&intercomm);
+         { // test comm_translate_ranks
+
+            struct communicator temp_comm;
+
+            comm_split(*comm, rank&1, rank>>1, &temp_comm);
+
+            unsigned ref_ranks[2][2] = {{0,2},{1,3}};
+            unsigned ranks[2];
+
+            comm_translate_ranks(*comm, temp_comm, ranks);
+
+            if ((ranks[0] != ref_ranks[rank&1][0]) ||
+                (ranks[1] != ref_ranks[rank&1][1]))
+               PUT_ERR("error in comm_translate_ranks\n");
+
+            free_communicator(&temp_comm);
+         }
       }
 
       //---------------

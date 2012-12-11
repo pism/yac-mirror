@@ -32,7 +32,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 #ifndef INTERPOLATION_METHOD_H
@@ -85,7 +85,7 @@ struct interpolation_method_vtable {
    // cleanup (close open requests and free memory)
    void (*delete)(struct interpolation_method * method);
 
-   struct global_search const * (*get_global_search)(struct interpolation_method * method);
+   struct global_search * (*get_global_search)(struct interpolation_method * method);
 
    void (*set_finish_callback)(struct interpolation_method * method,
                                void (*callback)(void * user_data),

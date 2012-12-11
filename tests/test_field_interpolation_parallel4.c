@@ -28,7 +28,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
 
@@ -212,10 +212,10 @@ void submain_tgt(struct communicator global_comm,
    init_domain(&domain, &domain_comm, subdomains, 2, "domain 2");
    enddef_domain(&domain);
 
-   struct global_search search;
+   struct global_search * search;
 
-   init_global_search(&search, &domain, "domain 1", &global_comm, 1, 1);
-   enddef_global_search(&search);
+   search = global_search_new(&domain, "domain 1", &global_comm, 1, 1);
+   enddef_global_search(search);
 
    struct points points_corner[2], points_cells[2], points_edge[2];
    
@@ -265,7 +265,7 @@ void submain_tgt(struct communicator global_comm,
 
       struct field_interpolation * interpolation;
 
-      interpolation = new_field_interpolation_tgt_mask(&field, &search, "field 1",
+      interpolation = new_field_interpolation_tgt_mask(&field, search, "field 1",
                                                        1, TGT_NO_INTERP);
 
       enddef_field_interpolation(interpolation);
@@ -322,7 +322,7 @@ void submain_tgt(struct communicator global_comm,
 
       struct field_interpolation * interpolation;
 
-      interpolation = new_field_interpolation_tgt_mask(&field, &search, "field 1",
+      interpolation = new_field_interpolation_tgt_mask(&field, search, "field 1",
                                                        2, TGT_IGNORE_MASK);
 
       enddef_field_interpolation(interpolation);
@@ -372,7 +372,7 @@ void submain_tgt(struct communicator global_comm,
 
       struct field_interpolation * interpolation;
 
-      interpolation = new_field_interpolation_tgt_mask(&field, &search, "field 1",
+      interpolation = new_field_interpolation_tgt_mask(&field, search, "field 1",
                                                        0, TGT_IGNORE_MASK);
 
       enddef_field_interpolation(interpolation);
@@ -421,7 +421,7 @@ void submain_tgt(struct communicator global_comm,
 
       struct field_interpolation * interpolation;
 
-      interpolation = new_field_interpolation_tgt_mask(&field, &search, "field 1",
+      interpolation = new_field_interpolation_tgt_mask(&field, search, "field 1",
                                                        0, TGT_NO_INTERP);
 
       enddef_field_interpolation(interpolation);
@@ -465,7 +465,7 @@ void submain_tgt(struct communicator global_comm,
    //--------
 
    free_field(&field);
-   free_global_search(&search);
+   global_search_delete(search);
    free_domain(&domain);
    for (i = 0; i < 2; ++i)
       free_grid(grid+i);
@@ -585,10 +585,10 @@ void submain_src(struct communicator global_comm,
    init_domain(&domain, &domain_comm, subdomains, 2, "domain 1");
    enddef_domain(&domain);
 
-   struct global_search search;
+   struct global_search * search;
 
-   init_global_search(&search, &domain, "domain 2", &global_comm, 1, 1);
-   enddef_global_search(&search);
+   search = global_search_new(&domain, "domain 2", &global_comm, 1, 1);
+   enddef_global_search(search);
 
    struct points points_corner[2], points_edge[2];
    double edge_coordinates_x[2][2][13] =
@@ -641,9 +641,9 @@ void submain_src(struct communicator global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, &search,
+      method_fixed = new_interpolation_method_fixed(fixed_value, search,
                                                     &domain_comm);
-      method_avg = new_interpolation_method_avg_mask(&search, &field, 0,
+      method_avg = new_interpolation_method_avg_mask(search, &field, 0,
                                                      AVG_PARTIAL);
 
       //---------------------------
@@ -655,7 +655,7 @@ void submain_src(struct communicator global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src(&field, &search, "field 2",
+      interpolation = new_field_interpolation_src(&field, search, "field 2",
                                                   interpolation_method_stack);
 
       enddef_field_interpolation(interpolation);
@@ -691,9 +691,9 @@ void submain_src(struct communicator global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, &search,
+      method_fixed = new_interpolation_method_fixed(fixed_value, search,
                                                     &domain_comm);
-      method_avg = new_interpolation_method_avg_mask(&search, &field, 0,
+      method_avg = new_interpolation_method_avg_mask(search, &field, 0,
                                                      AVG_IGNORE);
 
       //---------------------------
@@ -705,7 +705,7 @@ void submain_src(struct communicator global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src(&field, &search, "field 2",
+      interpolation = new_field_interpolation_src(&field, search, "field 2",
                                                   interpolation_method_stack);
 
       enddef_field_interpolation(interpolation);
@@ -741,9 +741,9 @@ void submain_src(struct communicator global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, &search,
+      method_fixed = new_interpolation_method_fixed(fixed_value, search,
                                                     &domain_comm);
-      method_avg = new_interpolation_method_avg_mask(&search, &field, 0,
+      method_avg = new_interpolation_method_avg_mask(search, &field, 0,
                                                      AVG_IGNORE);
 
       //---------------------------
@@ -755,7 +755,7 @@ void submain_src(struct communicator global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src(&field, &search, "field 2",
+      interpolation = new_field_interpolation_src(&field, search, "field 2",
                                                   interpolation_method_stack);
 
       enddef_field_interpolation(interpolation);
@@ -791,9 +791,9 @@ void submain_src(struct communicator global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, &search,
+      method_fixed = new_interpolation_method_fixed(fixed_value, search,
                                                     &domain_comm);
-      method_avg = new_interpolation_method_avg_mask(&search, &field, 0,
+      method_avg = new_interpolation_method_avg_mask(search, &field, 0,
                                                      AVG_PARTIAL);
 
       //---------------------------
@@ -805,7 +805,7 @@ void submain_src(struct communicator global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src(&field, &search, "field 2",
+      interpolation = new_field_interpolation_src(&field, search, "field 2",
                                                   interpolation_method_stack);
 
       enddef_field_interpolation(interpolation);
@@ -840,7 +840,7 @@ void submain_src(struct communicator global_comm,
    //---------
 
    free_field(&field);
-   free_global_search(&search);
+   global_search_delete(search);
    free_domain(&domain);
    for (i = 0; i < 2; ++i)
       free_grid(grid+i);

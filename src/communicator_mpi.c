@@ -30,7 +30,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -780,6 +780,30 @@ void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
                               get_mpi_datatype(type), mpi_comm->comm), mpi_comm->comm);
 }
 
+void comm_translate_ranks_mpi(struct communicator comm_a, struct communicator comm_b,
+                              unsigned * ranks) {
+
+   struct mpi_communicator * mpi_comm_a, * mpi_comm_b;
+
+   mpi_comm_a = comm_a.derived_type_data;
+   mpi_comm_b = comm_b.derived_type_data;
+
+   MPI_Group group_a, group_b;
+
+   mpi_err_handler(MPI_Comm_group(mpi_comm_a->comm, &group_a), mpi_comm_a->comm);
+   mpi_err_handler(MPI_Comm_group(mpi_comm_b->comm, &group_b), mpi_comm_b->comm);
+
+   int * ranks_b = malloc(mpi_comm_b->size * sizeof(*ranks_b));
+
+   for (unsigned i = 0; i < mpi_comm_b->size; ++i)
+      ranks_b[i] = i;
+
+   mpi_err_handler(MPI_Group_translate_ranks(group_b, mpi_comm_b->size, ranks_b,
+                                             group_a, (int*)ranks), mpi_comm_a->comm);
+
+   free(ranks_b);
+}
+
 void comm_finalize_mpi() {
 
    MPI_Finalize();
@@ -873,6 +897,10 @@ void comm_pack_mpi(void * in_buffer, int in_count, enum comm_data_type type,
 void comm_unpack_mpi(void * in_buffer, int in_count, int * position,
                        void * out_buffer, int out_buffer_size, enum comm_data_type type,
                        struct communicator comm) {
+   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+}
+void comm_translate_ranks_mpi(struct communicator comm_a, struct communicator comm_b,
+                              unsigned * ranks) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
 void comm_finalize_mpi() {

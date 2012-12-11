@@ -27,7 +27,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 #include <stdlib.h>
@@ -260,7 +260,8 @@ void triangle_2d_gauss_legendre ( unsigned order, double * locs ) {
 void quad_2d_locations ( unsigned order, double * locations ) {
 
   unsigned i, j;
-  double *x, *w;
+  double *x;
+  // double *w;
  
   unsigned const dim = 2;
 

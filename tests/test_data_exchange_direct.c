@@ -30,7 +30,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
 
@@ -69,8 +69,8 @@ int main(void) {
       // named comms for the domains on both processes
       struct communicator comm_named_p1, comm_named_p2;
 
-      init_named_local_comm(&comm_named_p1, "P1");
-      init_named_local_comm(&comm_named_p2, "P2");
+      init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
+      init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
 
          // define a domain on P1
 
@@ -250,10 +250,10 @@ int main(void) {
       // named comms for the domains on both processes
       struct communicator comm_named[4];
 
-      init_named_local_comm(comm_named+0, "P1");
-      init_named_local_comm(comm_named+1, "P1");
-      init_named_local_comm(comm_named+2, "P2");
-      init_named_local_comm(comm_named+3, "P2");
+      init_named_local_comm(comm+0, comm_named+0, "P1");
+      init_named_local_comm(comm+1, comm_named+1, "P1");
+      init_named_local_comm(comm+2, comm_named+2, "P2");
+      init_named_local_comm(comm+3, comm_named+3, "P2");
 
          // define the local grid parts
 
@@ -433,8 +433,8 @@ int main(void) {
       // named comms for the domains on both processes
       struct communicator comm_named[2];
 
-      init_named_local_comm(comm_named+0, "P1");
-      init_named_local_comm(comm_named+1, "P2");
+      init_named_local_comm(comm+0, comm_named+0, "P1");
+      init_named_local_comm(comm+1, comm_named+1, "P2");
 
          // define the local grid parts
 

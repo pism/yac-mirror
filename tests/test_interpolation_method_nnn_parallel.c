@@ -28,7 +28,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
 
@@ -291,13 +291,13 @@ void source_main(struct communicator global_comm,
 
    // init global search on both processes
 
-   struct global_search search;
+   struct global_search * search;
 
-   init_global_search(&search, &domain, "target_domain", &global_comm, 1,0);
+   search = global_search_new(&domain, "target_domain", &global_comm, 1,0);
 
    // finish initialisation of global search
 
-   enddef_global_search(&search);
+   enddef_global_search(search);
 
    // points
 
@@ -349,9 +349,9 @@ void source_main(struct communicator global_comm,
 
    struct interpolation_method * method_1nn, * method_5nn;
 
-   method_1nn = new_interpolation_method_nnn_mask(&search, &field, 1, 0,
+   method_1nn = new_interpolation_method_nnn_mask(search, &field, 1, 0,
                                                   NNN_NO_MASKED_POINTS);
-   method_5nn = new_interpolation_method_nnn_mask(&search, &field, 5, 0,
+   method_5nn = new_interpolation_method_nnn_mask(search, &field, 5, 0,
                                                   NNN_NO_MASKED_POINTS);
 
    //----------
@@ -544,7 +544,7 @@ void source_main(struct communicator global_comm,
    }
 
    free_field(&field);
-   free_global_search(&search);
+   global_search_delete(search);
    free_domain(&domain);
    free_mask(&mask);
    free_points(&points);
@@ -609,12 +609,12 @@ void target_main(struct communicator global_comm,
    init_domain(&domain, &target_comm, subdomains, 1, "target_domain");
    enddef_domain(&domain);
 
-   struct global_search search;
+   struct global_search * search;
 
-   init_global_search(&search, &domain, "source_domain", &global_comm, 0, 1);
-   enddef_global_search(&search);
+   search = global_search_new(&domain, "source_domain", &global_comm, 0, 1);
+   enddef_global_search(search);
 
-   free_global_search(&search);
+   global_search_delete(search);
    free_domain(&domain);
    free_grid(&grid);
 }

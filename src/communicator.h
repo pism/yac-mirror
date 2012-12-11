@@ -34,7 +34,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 #ifndef COMMUNICATOR_H
@@ -307,6 +307,20 @@ void comm_pack(void * in_buffer, int in_count, enum comm_data_type type,
 void comm_unpack(void * in_buffer, int in_size, int * position,
                  void * out_buffer, int out_count, enum comm_data_type type,
                  struct communicator comm);
+
+/**
+ * routine translates ranks of all processes in comm_b to those of comm_a
+ * @param[in]  comm_a communicator a
+ * @param[in]  comm_b communicator b
+ * @param[out] ranks  array of translated ranks (sorted by the ranks in comm_b)
+ * @remarks the user needs to provide an array for rank that needs to be big
+ *          enougth for all ranks of comm_b
+ * @remarks all processes of comm_b must be within comm_a, otherwise the result
+ *          is undefinede
+ * @remarks the translated ranks are ordered by the order of ranks in comm_b
+ */
+void comm_translate_ranks(struct communicator comm_a, struct communicator comm_b,
+                          unsigned * ranks);
 
 /**
  * terminates the parallel environment

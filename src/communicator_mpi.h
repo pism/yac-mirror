@@ -34,7 +34,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 #ifndef COMMUNICATOR_MPI_H
@@ -91,5 +91,7 @@ void comm_pack_mpi(void * in_buffer, int in_count, enum comm_data_type type,
 void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
                        void * out_buffer, int out_count, enum comm_data_type type,
                        struct communicator comm);
+void comm_translate_ranks_mpi(struct communicator comm_a, struct communicator comm_b,
+                              unsigned * ranks);
 void comm_finalize_mpi();
 #endif // COMMUNICATOR_MPI_H

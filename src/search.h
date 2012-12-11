@@ -27,7 +27,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 #include "dep_list.h"
@@ -166,7 +166,7 @@ void do_point_search_p2 (double * x_coordinates, double * y_coordinates,
  *                                  which the respective target point falls
  * @param[in]  points               point set to be used for the search
  *                                  (points can have location type CELL or CORNER)
- * @see init_global_search
+ * @see global_search_new
  */
 void do_point_search_p3 (double * x_coordinates, double * y_coordinates,
                          unsigned num_points, unsigned const search_id,

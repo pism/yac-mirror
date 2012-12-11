@@ -23,10 +23,8 @@
 	</interpolation>
 	<interpolation method="index_based"/>
 	<interpolation method="patch_recovery">
-		<parameter name="polynomial_degree" type="positiveInteger"/>
 		<parameter name="polynomial_order" type="positiveInteger"/>
-		<parameter name="gauss_points" type="boolean"/>
-		<parameter name="node_points" type="boolean"/>
+		<parameter name="gauss_order" type="positiveInteger"/>
 	</interpolation>
 	<interpolation method="fixed_value">
 		<parameter name="user_value" type="double"/>

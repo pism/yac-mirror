@@ -28,7 +28,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
 
@@ -65,7 +65,7 @@ static const char NON_EXISTENT[] = "Non-existent";
 static const char TRANSIENT_STANDARD_NAME_EXAMPLE[] = "sea_surface_temperature";
 
 int main(void) {
-
+#ifdef USE_XML2
    //* initialization *********************************************************/
 
    char * xml_filename = "coupling.xml"; // file ok
@@ -787,4 +787,7 @@ int main(void) {
 
    destroy_config_xml();
    return EXIT_SUCCESS;
+#else
+   printf("Example test does not work. Compile with --with-xml2-include and --with-xml-lib.\n");
+#endif
 }
