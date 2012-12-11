@@ -688,7 +688,8 @@ void global_search_receive_grid_callback(struct communicator * comm,
                src_search_results[k + offset].global_id = curr_global_ids[k];
                src_search_results[k + offset].tgt_rank = msg.src_rank;
                src_search_results[k + offset].tgt_domain = remote_domain;
-               src_search_results[k + offset].local_cell_id = k;
+               src_search_results[k + offset].local_tgt_cell_id = k;
+               src_search_results[k + offset].tgt_subdomain_idx = j;
                src_search_results[k + offset].overlapping_src_cells =
                   calloc(num_subdomains,
                          sizeof(*(src_search_results[k + offset].overlapping_src_cells)));
