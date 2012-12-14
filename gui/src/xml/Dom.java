@@ -89,5 +89,12 @@ public class Dom {
 		public static final String COUPLING_OPERATION = "average";
 		public static final String DEBUG_OUTPUT_DONE_BY = "source";
 	}
+	
+	/**
+	 * Dom can either satisfy coupling.xsd or component.xsd.
+	 */
+	public enum Schema {
+		COUPLING, COMPONENT
+	}
 
 }

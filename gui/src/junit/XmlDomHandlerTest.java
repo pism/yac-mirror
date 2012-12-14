@@ -77,13 +77,13 @@ public class XmlDomHandlerTest {
 		assertTrue(coupling != null);
 //		System.out.println(coupling);
 		
-		List<Component> components = coupling.getComponents();
+		Map<Integer, Component> components = coupling.getComponents();
 		System.out.println(components);
 		assertTrue(components != null);
 		assertTrue(components.size() > 0);
-		for (Component component : components) {
+		for (Component component : components.values()) {
 			assertTrue(component != null);
-			assertTrue(component.getId() != null);
+//			assertTrue(component.getId() != null); TODO test for getId()
 			assertTrue(component.getName() != null);
 			assertTrue(component.getModel() != null);
 			assertTrue(component.getSimulated() != null);

@@ -62,6 +62,7 @@ import xml.Coupling;
 import xml.Dom;
 import xml.Interpolation;
 import xml.TransientCouple;
+import xml.Dom.Schema;
 
 /**
  * Handler for xml DOM representations.
@@ -84,12 +85,12 @@ public class XmlDomHandler {
 	private Document dom;
 	private Schema schema;
 	
-	/**
-	 * Dom can either satisfy coupling.xsd or component.xsd.
-	 */
-	private enum Schema {
-		COUPLING, COMPONENT
-	}
+//	/**
+//	 * Dom can either satisfy coupling.xsd or component.xsd.
+//	 */
+//	private enum Schema {
+//		COUPLING, COMPONENT
+//	}
 	
 	/**
 	 * TODO Test
@@ -133,7 +134,7 @@ public class XmlDomHandler {
 	 */
 	public Component buildComponent() {
 		NodeList ids = dom.getElementsByTagName(Dom.ID);
-		String id = ids.item(0).getTextContent();
+		int id = Integer.parseInt(ids.item(0).getTextContent());
 		NodeList names = dom.getElementsByTagName(Dom.NAME);
 		String name = names.item(0).getTextContent();
 		NodeList models = dom.getElementsByTagName(Dom.MODEL);
@@ -188,10 +189,10 @@ public class XmlDomHandler {
 		
 		// <components>
 		NodeList componentNodes = dom.getElementsByTagName(Dom.COMPONENT);
-		List<Component> components = new ArrayList<Component>();
+		Map<Integer, Component> components = new HashMap<Integer, Component>();
 		for (int i = 0; i < componentNodes.getLength(); i++) {
 			Element componentElement = (Element) componentNodes.item(i);
-			String id = componentElement.getAttribute(Dom.Attribute.ID);
+			int id = Integer.parseInt(componentElement.getAttribute(Dom.Attribute.ID));
 			String name = componentElement.getElementsByTagName(Dom.NAME)
 					.item(0).getTextContent();
 			String model = componentElement.getElementsByTagName(Dom.MODEL).item(0).getTextContent();
@@ -210,7 +211,7 @@ public class XmlDomHandler {
 			}
 			
 			Component component = new Component(id, name, model, simulated, timestep, timestepUnit, transientRefs);
-			components.add(component);
+			components.put(id, component);
 		}
 		
 		// <transients>
@@ -397,10 +398,10 @@ public class XmlDomHandler {
 			// <component>
 			Element component1 = doc.createElement(Dom.COMPONENT);
 			componentsElement.appendChild(component1);	
-			component1.setAttribute("id", componentModelLeft.getId());
+			component1.setAttribute("id", String.valueOf(componentModelLeft.getId()));
 			Element component2 = doc.createElement(Dom.COMPONENT);
 			componentsElement.appendChild(component2);
-			component2.setAttribute("id", componentModelRight.getId());
+			component2.setAttribute("id", String.valueOf(componentModelRight.getId()));
 			
 			// <name>
 			Element name1 = doc.createElement(Dom.NAME);
@@ -502,10 +503,10 @@ public class XmlDomHandler {
 			Element coupleElement = doc.createElement(Dom.COUPLE);
 			couplesElement.appendChild(coupleElement);
 			Element component1Element = doc.createElement(Dom.COMPONENT1);
-			component1Element.setAttribute(Dom.Attribute.COMPONENT_ID, componentModelLeft.getId());
+			component1Element.setAttribute(Dom.Attribute.COMPONENT_ID, String.valueOf(componentModelLeft.getId()));
 			coupleElement.appendChild(component1Element);
 			Element component2Element = doc.createElement(Dom.COMPONENT2);
-			component2Element.setAttribute(Dom.Attribute.COMPONENT_ID, componentModelRight.getId());
+			component2Element.setAttribute(Dom.Attribute.COMPONENT_ID, String.valueOf(componentModelRight.getId()));
 			coupleElement.appendChild(component2Element);
 			
 			// TODO get data from GUI
@@ -520,8 +521,8 @@ public class XmlDomHandler {
 						System.err.println(WARNING + "Transients with different ids have been connected");
 					}
 					// TODO enable direction
-					int sourceComponentId = Integer.parseInt(componentModelLeft.getId());
-					int targetComponentId = Integer.parseInt(componentModelRight.getId());
+					int sourceComponentId = componentModelLeft.getId();
+					int targetComponentId = componentModelRight.getId();
 					// TODO set by GUI
 					int couplingPeriod = Integer.parseInt(Dom.Default.COUPLING_PERIOD);
 					String couplingPeriodUnit = Dom.Default.COUPLING_PERIOD_UNIT;

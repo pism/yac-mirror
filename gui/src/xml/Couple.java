@@ -27,6 +27,7 @@ package xml;
 import java.util.ArrayList;
 import java.util.List;
 
+
 /**
  * Java representation of &lt;couple&gt; xml element as specified in
  * coupling.xsd.

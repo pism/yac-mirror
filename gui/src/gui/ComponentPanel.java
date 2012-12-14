@@ -116,14 +116,16 @@ public class ComponentPanel extends JPanel {
 
 			// <transients>
 			bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)));
-			Map<Integer, String> transients = componentModel.getTransients();
-			List<Integer> transientIds = new ArrayList<Integer>(
-					transients.keySet());
-			Collections.sort(transientIds);
+//			List<Integer> transientIds = guiController.getTransientIds(align);
+			List<String> transientStandardNames = guiController.getTransientStandardNames(align);
+//			Map<Integer, String> transients = componentModel.getTransients()();
+//			List<Integer> transientIds = new ArrayList<Integer>(
+//					transients.keySet());
+//			Collections.sort(transientIds);
 			int i = 0;
-			for (Integer id : transientIds) {
+			for (String transientStandardName : transientStandardNames) {
 				TransientPanel transientPanel;
-				String transientStandardName = transients.get(id);
+//				String transientStandardName = transientStandardNames.get(i);
 				
 				// objects already present? -> just repaint? 
 				if (transientPanels.containsKey(transientStandardName)) {
@@ -134,7 +136,7 @@ public class ComponentPanel extends JPanel {
 					transientPanel = new TransientPanel(transientStandardName,
 							i, align);
 					transientPanels.put(transientStandardName, transientPanel);
-					transientStandardNames.add(transientStandardName);
+					this.transientStandardNames.add(transientStandardName);
 				}
 				bodyPanel.add(transientPanel);
 				bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)));

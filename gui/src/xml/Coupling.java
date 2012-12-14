@@ -29,13 +29,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+
 /**
  * Java representation of &lt;coupling&gt; xml element as specified in
  * coupling.xsd.
  */
 public class Coupling {
 	
-	private List<Component> components;
+	private Map<Integer, Component> components;
 	private Map<Integer, String> transients;
 	private Map<Integer, String> grids;
 	private List<Couple> couples;
@@ -48,7 +49,7 @@ public class Coupling {
 	 * @param grids list of grids, mapping ID to alias name
 	 * @param couples list of Couple representations
 	 */
-	public Coupling(List<Component> components,
+	public Coupling(Map<Integer, Component> components,
 			Map<Integer, String> transients, Map<Integer, String> grids,
 			List<Couple> couples) {
 		this.components = components;
@@ -57,36 +58,35 @@ public class Coupling {
 		this.couples = couples;
 	}
 	
-	/**
-	 * Creates Coupling with the data of 2 Components. These 2 Components have 
-	 * to be representations of XML that validates against component.xsd.<br>
-	 * 
-	 * @param component1	Component with transients and grids
-	 * @param component2	Component with transients and grids
-	 */
-	public Coupling(Component component1, Component component2) {
-		components = new ArrayList<Component>();
-		components.add(component1);
-		components.add(component2);
-		if (component1.getTransients() == null
-				|| component2.getTransients() == null
-				|| component1.getGrids() == null
-				|| component2.getGrids() == null) {
-			throw new Error("Components have to validate against component.xsd");
-		}
-		transients = new HashMap<Integer, String>();
-		transients.putAll(component1.getTransients());
-		transients.putAll(component2.getTransients());
-		grids = new HashMap<Integer, String>();
-		grids.putAll(component1.getGrids());
-		grids.putAll(component2.getGrids());
-		couples = new ArrayList<Couple>();
-		Couple emptyCouple = new Couple(Integer.parseInt(component1.getId()),
-				Integer.parseInt(component2.getId()));
-		couples.add(emptyCouple);
-	}
+//	/**
+//	 * Creates Coupling with the data of 2 Components. These 2 Components have 
+//	 * to be representations of XML that validates against component.xsd.<br>
+//	 * 
+//	 * @param component1	Component with transients and grids
+//	 * @param component2	Component with transients and grids
+//	 */
+//	public Coupling(Component component1, Component component2) {
+//		components = new HashMap<Integer, Component>();
+//		components.put(component1.getId(), component1);
+//		components.put(component1.getId(), component2);
+//		if (component1.getTransients() == null
+//				|| component2.getTransients() == null
+//				|| component1.getGrids() == null
+//				|| component2.getGrids() == null) {
+//			throw new Error("Components have to validate against component.xsd");
+//		}
+//		transients = new HashMap<Integer, String>();
+//		transients.putAll(component1.getTransients());
+//		transients.putAll(component2.getTransients());
+//		grids = new HashMap<Integer, String>();
+//		grids.putAll(component1.getGrids());
+//		grids.putAll(component2.getGrids());
+//		couples = new ArrayList<Couple>();
+//		Couple emptyCouple = new Couple(component1.getId(), component2.getId());
+//		couples.add(emptyCouple);
+//	}
 
-	public List<Component> getComponents() {
+	public Map<Integer, Component> getComponents() {
 		return components;
 	}
 
@@ -110,7 +110,7 @@ public class Coupling {
 		return couples;
 	}
 
-	public void setComponents(List<Component> components) {
+	public void setComponents(Map<Integer, Component> components) {
 		this.components = components;
 	}
 
@@ -122,7 +122,8 @@ public class Coupling {
 		StringBuilder builder = new StringBuilder();
 		builder.append("[Coupling\n");
 		builder.append("Components=\n");
-		for (Component component : components) {
+		for (int key : components.keySet()) {
+			Component component = components.get(key);
 			builder.append(component.toString());
 			builder.append("\n");
 		}

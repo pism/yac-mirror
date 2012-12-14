@@ -28,8 +28,7 @@ import java.util.Map;
 
 /**
  * Java representation of &lt;component&gt; xml element as specified in
- * <li>coupling.xsd</li>
- * <li>component.xsd</li>
+ * component.xsd.
  * 
  * <br>
  * Each representation can be created by using the corresponding constructor.
@@ -37,7 +36,7 @@ import java.util.Map;
 public class Component {
 
 	// TODO consistency: String OR int at id and timestep
-	private String id;
+	private int id;
 	private String name;
 	private String model;
 	private String simulated;
@@ -58,7 +57,7 @@ public class Component {
 	 * @param transients	mapped values of attributes 'id' and 'transient_standard_name' of &lt;transient&gt; elements
 	 * @param grids			mapped values of 'id' attribute and text content of &lt;grid&gt; elements
 	 */
-	public Component(String id, String name, String model, String simulated, 
+	public Component(int id, String name, String model, String simulated, 
 			Map<Integer, Integer> transientRefs, 
 			Map<Integer, String> transients, Map<Integer, String> grids) {
 		this.id = id;
@@ -82,7 +81,7 @@ public class Component {
 	 * @param timestepUnit		value of attribute 'unit' of &lt;timestep&gt; element
 	 * @param transientGridRefs	mapped values of attributes 'id_ref' and 'uses_grid' of &lt;transient&gt; element
 	 */
-	public Component(String id, String name, String model, String simulated, 
+	public Component(int id, String name, String model, String simulated, 
 			int timestep, String timestepUnit, 
 			Map<Integer, Integer> transientRefs) {
 		this.id = id;
@@ -94,11 +93,11 @@ public class Component {
 		this.transientGridRefs = transientRefs;
 	}
 
-	public String getId() {
+	public int getId() {
 		return id;
 	}
 
-	public void setId(String id) {
+	public void setId(int id) {
 		this.id = id;
 	}
 

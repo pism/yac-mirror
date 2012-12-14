@@ -28,10 +28,8 @@ import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
-import java.io.File;
 
 import javax.swing.BorderFactory;
-import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
@@ -65,7 +63,6 @@ public class CouplingGui extends JFrame {
 	
 	private GuiController guiController;
 	private JPanel contentPanel;
-	private File savedContent;	// TODO put into GuiController
 	private ComponentPanel componentLeft;
 	private ComponentPanel componentRight;
 	
@@ -100,6 +97,13 @@ public class CouplingGui extends JFrame {
 		setLocationRelativeTo(null);
 		setVisible(true);
 		guiController.registerCouplingGui(this);
+	}
+	
+	/**
+	 * @return contentPanel
+	 */
+	public JPanel getContentPanel() {
+		return contentPanel;
 	}
 	
 	/**
@@ -151,7 +155,8 @@ public class CouplingGui extends JFrame {
 		fileOpen.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				XmlDomHandler.openCoupling(contentPanel);
+//				XmlDomHandler.openCoupling(contentPanel);
+				guiController.openCoupling();
 			}
 		});
 
@@ -164,10 +169,7 @@ public class CouplingGui extends JFrame {
 		fileSave.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				// TODO only if state == fully loaded
 				guiController.saveCoupling();
-//				XmlDomHandler.saveCurrentCoupling(componentLeft, componentRight,
-//						savedContent);
 			}
 		});
 		// TODO save (save as)
