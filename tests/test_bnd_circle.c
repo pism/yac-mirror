@@ -155,8 +155,8 @@ void test_circle(struct grid grid, struct bounding_circle circle) {
 
    for (i = 0; i < num_corners; ++i) {
 
-      if (!point_in_circle(grid.cell_corners_x[get_corner_x_coord(grid, i)],
-                           grid.cell_corners_y[get_corner_y_coord(grid, i)],
+      if (!point_in_circle(grid.cell_corners_x[get_corner_x_coord_index(grid, i)],
+                           grid.cell_corners_y[get_corner_y_coord_index(grid, i)],
                            circle)) {
 
          PUT_ERR("point is not in bounding circle\n");

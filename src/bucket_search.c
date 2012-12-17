@@ -472,8 +472,8 @@ void bucket_search_do_point_search_c (struct grid_search * search,
    // for all corners of the target grid
    for (i = 0; i < num_tgt_corners; ++i) {
 
-      curr_corner_index_x = get_corner_x_coord(grid_data, i);
-      curr_corner_index_y = get_corner_y_coord(grid_data, i);
+      curr_corner_index_x = get_corner_x_coord_index(grid_data, i);
+      curr_corner_index_y = get_corner_y_coord_index(grid_data, i);
 
       // if the current target corner was not found on the source grid
       if (!found_x[curr_corner_index_x] || !found_y[curr_corner_index_y]) continue; // continue with next corner

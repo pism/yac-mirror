@@ -157,8 +157,8 @@ void get_point_coordinates (struct points * points, unsigned local_point_id,
       {
          struct grid * grid = get_point_grid(points);
 
-         coordinates[0] = points->coordinates_x[get_corner_x_coord(*grid, local_point_id)];
-         coordinates[1] = points->coordinates_y[get_corner_y_coord(*grid, local_point_id)];
+         coordinates[0] = points->coordinates_x[get_corner_x_coord_index(*grid, local_point_id)];
+         coordinates[1] = points->coordinates_y[get_corner_y_coord_index(*grid, local_point_id)];
 
          break;
       }

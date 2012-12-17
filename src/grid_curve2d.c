@@ -88,12 +88,12 @@ static unsigned const * get_cell_y_coord_indices_curve2d(struct grid const grid,
    return get_cell_x_coord_indices_curve2d(grid, cell_index);
 }
 
-static unsigned get_corner_x_coord_curve2d(struct grid const grid, unsigned corner_index) {
+static unsigned get_corner_x_coord_index_curve2d(struct grid const grid, unsigned corner_index) {
 
    return corner_index;
 }
 
-static unsigned get_corner_y_coord_curve2d(struct grid const grid, unsigned corner_index) {
+static unsigned get_corner_y_coord_index_curve2d(struct grid const grid, unsigned corner_index) {
 
    return corner_index;
 }
@@ -807,7 +807,7 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
       corner_stack = malloc(get_num_grid_corners_curve2d(*grid) * sizeof(corner_stack[0]));
 
       corner_stack[corner_stack_size++] = 0;
-      extent[0][0] = extent[0][1] = grid->cell_corners_x[get_corner_x_coord(*grid, 0)];
+      extent[0][0] = extent[0][1] = grid->cell_corners_x[get_corner_x_coord_index(*grid, 0)];
 
       unsigned curr_corner;
       unsigned const * curr_neigh_corners;
@@ -822,8 +822,8 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
          double edge_angle;
          double edge_x_coord[2];
 
-         edge_x_coord[0] =grid->cell_corners_x[get_corner_x_coord_curve2d(*grid,
-                                                                          curr_corner)];
+         edge_x_coord[0] =grid->cell_corners_x[
+            get_corner_x_coord_index_curve2d(*grid, curr_corner)];
 
          for (i = 0; i < curr_num_neigh_corners; ++i) {
 
@@ -834,7 +834,8 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
                checked_corners[curr_neigh_corners[i]] = 1 == 1;
             }
 
-            edge_x_coord[1] = grid->cell_corners_x[get_corner_x_coord_curve2d(*grid, curr_neigh_corners[i])];
+            edge_x_coord[1] = grid->cell_corners_x[
+               get_corner_x_coord_index_curve2d(*grid, curr_neigh_corners[i])];
             edge_angle = fabs(get_angle_deg(edge_x_coord[0], edge_x_coord[1]));
 
             // if the current edge crosses the up boundary of the current extent
@@ -1165,8 +1166,8 @@ static void set_child_callback(struct child_grid_data * child) {
    child->get_corner_cell_indices     = get_corner_cell_indices_curve2d;
    child->get_cell_x_coord_indices    = get_cell_x_coord_indices_curve2d;
    child->get_cell_y_coord_indices    = get_cell_y_coord_indices_curve2d;
-   child->get_corner_x_coord          = get_corner_x_coord_curve2d;
-   child->get_corner_y_coord          = get_corner_y_coord_curve2d;
+   child->get_corner_x_coord_index    = get_corner_x_coord_index_curve2d;
+   child->get_corner_y_coord_index    = get_corner_y_coord_index_curve2d;
    child->get_aux_grid_cell           = get_aux_grid_cell_curve2d;
    child->get_cell_neigh_dep_list     = get_cell_neigh_dep_list_curve2d;
    child->get_boundary_corners        = get_boundary_corners_curve2d;

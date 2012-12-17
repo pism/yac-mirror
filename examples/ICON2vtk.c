@@ -567,8 +567,8 @@ static void get_grid_xyz_coordinates(struct grid grid, double * vertices) {
    num_corners = get_num_grid_corners(grid);
 
    for (i = 0; i < num_corners; ++i) {
-      lon = grid.cell_corners_x[get_corner_x_coord(grid, i)] * rad;
-      lat = grid.cell_corners_y[get_corner_y_coord(grid, i)] * rad;
+      lon = grid.cell_corners_x[get_corner_x_coord_index(grid, i)] * rad;
+      lat = grid.cell_corners_y[get_corner_y_coord_index(grid, i)] * rad;
       LLtoXYZ(lon, lat, vertices + 3 * i);
    }
 }
