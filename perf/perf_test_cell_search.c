@@ -47,7 +47,7 @@ int main (void) {
 
    search = bucket_search_new(&grid_data_a);
 
-   do_cell_search(search, grid_data_b, &deps);
+   do_cell_search(search, &grid_data_b, &deps);
 
    return (EXIT_SUCCESS);
 }

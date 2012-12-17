@@ -81,7 +81,7 @@ int main (void) {
 
       search = bucket_search_new(&grid_data_a);
 
-      do_cell_search(search, grid_data_b, &deps);
+      do_cell_search(search, &grid_data_b, &deps);
 
       // test whether the search returned something in deps
       if (deps.num_elements == 0 || deps.num_deps_per_element == NULL || 
@@ -159,7 +159,7 @@ int main (void) {
 
       struct dep_list deps;
 
-      do_cell_search(search, grid_b, &deps);
+      do_cell_search(search, &grid_b, &deps);
 
       // test whether the number of found cells is correct
       if (deps.num_elements != 60)

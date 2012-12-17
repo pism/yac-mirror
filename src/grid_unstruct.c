@@ -128,6 +128,26 @@ static unsigned get_size_y_coords_unstruct(struct grid const grid) {
    return unstruct_grid->num_vertices;
 }
 
+static double const * get_x_coords_unstruct(struct grid * grid) {
+
+   return grid->cell_corners_x;
+}
+
+static double const * get_y_coords_unstruct(struct grid * grid) {
+
+   return grid->cell_corners_y;
+}
+
+static void set_x_coords_unstruct(struct grid * grid, double * x_coords) {
+
+   grid->cell_corners_x = x_coords;
+}
+
+static void set_y_coords_unstruct(struct grid * grid, double * y_coords) {
+
+   grid->cell_corners_y = y_coords;
+}
+
 static unsigned get_size_cell_grid_x_coords_unstruct(struct grid const grid) {
 
    struct unstruct_grid * unstruct_grid;
@@ -1350,6 +1370,10 @@ static void set_child_callback(struct child_grid_data * child) {
    child->get_grid_cell               = get_grid_cell_unstruct;
    child->get_size_x_coords           = get_size_x_coords_unstruct;
    child->get_size_y_coords           = get_size_y_coords_unstruct;
+   child->get_x_coords                = get_x_coords_unstruct;
+   child->get_y_coords                = get_y_coords_unstruct;
+   child->set_x_coords                = set_x_coords_unstruct;
+   child->set_y_coords                = set_y_coords_unstruct;
    child->get_size_cell_grid_x_coords = get_size_cell_grid_x_coords_unstruct;
    child->get_size_cell_grid_y_coords = get_size_cell_grid_y_coords_unstruct;
    child->get_num_grid_cells          = get_num_grid_cells_unstruct;

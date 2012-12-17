@@ -79,7 +79,7 @@ int main (void) {
 
       search = bucket_search_new(&grid_data_a);
 
-      do_point_search_c(search, grid_data_b, &deps);
+      do_point_search_c(search, &grid_data_b, &deps);
 
       {
          unsigned ref_num_deps[9] = {1,1,0,1,1,0,0,0,0};
@@ -113,7 +113,7 @@ int main (void) {
 
       search = bucket_search_new(&grid_data_a);
 
-      do_point_search_p(search, grid_data_b, &deps);
+      do_point_search_p(search, &grid_data_b, &deps);
 
       {
          unsigned ref_num_deps[9] = {4,4,0,4,4,0,0,0,0};

@@ -247,6 +247,56 @@ unsigned get_size_y_coords(struct grid const grid) {
    return -1;
 }
 
+double const * get_x_coords(struct grid * grid) {
+
+   if (grid->status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (grid->child_callback->get_x_coords != NULL)
+      return grid->child_callback->get_x_coords(grid);
+   else
+      abort_message ( "ERROR: get_x_coords: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return NULL;
+}
+
+double const * get_y_coords(struct grid * grid) {
+
+   if (grid->status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (grid->child_callback->get_y_coords != NULL)
+      return grid->child_callback->get_y_coords(grid);
+   else
+      abort_message ( "ERROR: get_y_coords: grid declaration is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return NULL;
+}
+
+void set_x_coords(struct grid * grid, double * x_coords) {
+
+   if (grid->status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (grid->child_callback->set_x_coords != NULL)
+      grid->child_callback->set_x_coords(grid, x_coords);
+   else
+      abort_message ( "ERROR: set_x_coords: grid declaration is missing.", __FILE__, __LINE__ );
+}
+
+void set_y_coords(struct grid * grid, double * y_coords) {
+
+   if (grid->status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (grid->child_callback->set_y_coords != NULL)
+      grid->child_callback->set_y_coords(grid, y_coords);
+   else
+      abort_message ( "ERROR: set_y_coords: grid declaration is missing.", __FILE__, __LINE__ );
+}
+
 unsigned get_size_cell_grid_x_coords(struct grid const grid) {
 
    if (grid.status == UNDECLARED)

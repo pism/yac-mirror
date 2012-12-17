@@ -179,6 +179,26 @@ static unsigned get_size_y_coords_curve2d(struct grid const grid) {
           (curve2d_grid->num_cells[1] + 1);
 }
 
+static double const * get_x_coords_curve2d(struct grid * grid) {
+
+   return grid->cell_corners_x;
+}
+
+static double const * get_y_coords_curve2d(struct grid * grid) {
+
+   return grid->cell_corners_y;
+}
+
+static void set_x_coords_curve2d(struct grid * grid, double * x_coords) {
+
+   grid->cell_corners_x = x_coords;
+}
+
+static void set_y_coords_curve2d(struct grid * grid, double * y_coords) {
+
+   grid->cell_corners_y = y_coords;
+}
+
 static unsigned get_size_cell_grid_x_coords_curve2d(struct grid const grid) {
 
    struct curve2d_grid * curve2d_grid;
@@ -1161,6 +1181,10 @@ static void set_child_callback(struct child_grid_data * child) {
    child->get_grid_cell               = get_grid_cell_curve2d;
    child->get_size_x_coords           = get_size_x_coords_curve2d;
    child->get_size_y_coords           = get_size_y_coords_curve2d;
+   child->get_x_coords                = get_x_coords_curve2d;
+   child->get_y_coords                = get_y_coords_curve2d;
+   child->set_x_coords                = set_x_coords_curve2d;
+   child->set_y_coords                = set_y_coords_curve2d;
    child->get_size_cell_grid_x_coords = get_size_cell_grid_x_coords_curve2d;
    child->get_size_cell_grid_y_coords = get_size_cell_grid_y_coords_curve2d;
    child->get_num_grid_cells          = get_num_grid_cells_curve2d;

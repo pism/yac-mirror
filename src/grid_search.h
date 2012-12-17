@@ -38,14 +38,14 @@ struct grid_search;
 
 struct grid_search_vtable {
 
-   void (*do_cell_search)(struct grid_search * search, struct grid const grid_data,
+   void (*do_cell_search)(struct grid_search * search, struct grid * grid_data,
                           struct dep_list * tgt_to_src_cells);
-   void (*do_point_search_c) (struct grid_search * search, struct grid const grid_data,
+   void (*do_point_search_c) (struct grid_search * search, struct grid * grid_data,
                               struct dep_list * tgt_to_src_cells);
    void (*do_point_search_c2) (struct grid_search * search, double * x_coordinates,
                                double * y_coordinates, unsigned num_points,
                                struct dep_list * tgt_to_src_cells);
-   void (*do_point_search_p) (struct grid_search * search, struct grid const grid_data,
+   void (*do_point_search_p) (struct grid_search * search, struct grid * grid_data,
                               struct dep_list * target_to_src_points);
    void (*do_point_search_p2) (struct grid_search * search, double * x_coordinates,
                                double * y_coordinates, unsigned num_points,
@@ -73,7 +73,7 @@ struct grid_search {
  * @param[out] tgt_to_src_cells dependency containing the mapping of target to
  *                              source cells
  */
-void do_cell_search (struct grid_search * search, struct grid const grid_data,
+void do_cell_search (struct grid_search * search, struct grid * grid_data,
                      struct dep_list * tgt_to_src_cells);
 
 /** \example test_point_search.c
@@ -87,7 +87,7 @@ void do_cell_search (struct grid_search * search, struct grid const grid_data,
  * @param[out] tgt_to_src_cells dependency list that contains for every target
  *                              grid corner the respective source cell index
  */
-void do_point_search_c (struct grid_search * search, struct grid const grid_data,
+void do_point_search_c (struct grid_search * search, struct grid * grid_data,
                         struct dep_list * tgt_to_src_cells);
 
 /**
@@ -112,7 +112,7 @@ void do_point_search_c2 (struct grid_search * search, double * x_coordinates,
  *                                  grid corner the source grid corner indices of
  *                                  the matching cell
  */
-void do_point_search_p (struct grid_search * search, struct grid const grid_data,
+void do_point_search_p (struct grid_search * search, struct grid * grid_data,
                         struct dep_list * target_to_src_points);
 
 /**

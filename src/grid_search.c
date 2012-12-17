@@ -31,7 +31,7 @@
 #include "grid_search.h"
 #include "utils.h"
 
-void do_cell_search (struct grid_search * search, struct grid const grid_data,
+void do_cell_search (struct grid_search * search, struct grid * grid_data,
                      struct dep_list * tgt_to_src_cells) {
 
    if (search->vtable->do_cell_search == NULL)
@@ -41,7 +41,7 @@ void do_cell_search (struct grid_search * search, struct grid const grid_data,
    search->vtable->do_cell_search(search, grid_data, tgt_to_src_cells);
 }
 
-void do_point_search_c (struct grid_search * search, struct grid const grid_data,
+void do_point_search_c (struct grid_search * search, struct grid * grid_data,
                         struct dep_list * tgt_to_src_cells) {
 
    if (search->vtable->do_point_search_c == NULL)
@@ -63,7 +63,7 @@ void do_point_search_c2 (struct grid_search * search, double * x_coordinates,
                                      num_points, tgt_to_src_cells);
 }
 
-void do_point_search_p (struct grid_search * search, struct grid const grid_data,
+void do_point_search_p (struct grid_search * search, struct grid * grid_data,
                         struct dep_list * target_to_src_points) {
 
    if (search->vtable->do_point_search_p == NULL)

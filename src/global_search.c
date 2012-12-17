@@ -765,7 +765,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
          for (j = 0; j < num_remote_subdomains; ++j) {
 
             do_cell_search(search->grid_search[i],
-                           *get_subdomain_grid(*remote_domain, j),
+                           get_subdomain_grid(*remote_domain, j),
                            &temp_cell_search_results);
 
             unsigned curr_num_cells =

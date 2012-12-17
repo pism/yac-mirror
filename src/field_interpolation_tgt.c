@@ -383,8 +383,8 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
          *(curr_global_id++) = subdomain_global_ids[local_id];
          if (has_cell_coordinates) {
-            *(curr_point_coords++) = point_grid->cell_corners_x[get_corner_x_coord_index(*point_grid, local_id)];
-            *(curr_point_coords++) = point_grid->cell_corners_y[get_corner_y_coord_index(*point_grid, local_id)];
+            *(curr_point_coords++) = get_corner_x_coord(*point_grid, local_id);
+            *(curr_point_coords++) = get_corner_y_coord(*point_grid, local_id);
          }
       }
    }
