@@ -65,8 +65,8 @@ struct grid * get_point_grid(struct points * points) {
          case (CORNER):
          {
             copy_grid(*(points->base_grid), &(points->point_grid));
-            points->point_grid.cell_corners_x = points->coordinates_x;
-            points->point_grid.cell_corners_y = points->coordinates_y;
+            set_x_coords(&(points->point_grid), points->coordinates_x);
+            set_y_coords(&(points->point_grid), points->coordinates_y);
 
             break;;
          }
