@@ -1331,8 +1331,8 @@ void enddef_global_search(struct global_search * search) {
    }
 }
 
-struct grid_search * get_grid_search(struct global_search * search,
-                                     unsigned subdomain_idx) {
+struct grid_search * get_subdomain_grid_search(struct global_search * search,
+                                               unsigned subdomain_idx) {
 
    if (!search->local_domain_is_source)
       abort_message ( "ERROR: local domain is not registered as a souce.", __FILE__, __LINE__ );

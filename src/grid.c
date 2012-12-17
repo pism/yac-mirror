@@ -43,6 +43,7 @@
 #include "geometry.h"
 #include "utils.h"
 #include "ensure_array_size.h"
+#include "bucket_search.h"
 
 void init_grid_cell(struct grid_cell * cell) {
 
@@ -660,6 +661,11 @@ void unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
    unsigned i;
    for (i = 1; i <= num_corners; ++i)
      cell->edge_type[i-1] = (enum edge_type)uint_buf[i];
+}
+
+struct grid_search * get_grid_search(struct grid * grid) {
+
+   return bucket_search_new(grid);
 }
 
 void free_grid(struct grid * grid) {

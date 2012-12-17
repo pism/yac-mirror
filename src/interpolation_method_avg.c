@@ -1001,7 +1001,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
       // search for the received points in the local data
       for (i = 0; i < num_subdomains; ++i)
-         do_point_search_p3(get_grid_search(method_avg->search, i), x_coordinates,
+         do_point_search_p3(get_subdomain_grid_search(method_avg->search, i), x_coordinates,
                             y_coordinates, num_points, tgt_to_src+i,
                             method_avg->field->points[i][points_idx]);
 

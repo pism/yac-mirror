@@ -132,6 +132,7 @@ struct child_grid_data {
                             unsigned **, unsigned **, unsigned **);
    void (*pack_grid)(struct grid const, double **, unsigned, unsigned *, unsigned *,
                      unsigned **, unsigned, unsigned *, unsigned *);
+   struct grid_search * (*get_grid_search)(struct grid * grid);
    void (*free_grid)(struct grid *);
 };
 
@@ -472,6 +473,13 @@ void pack_grid(struct grid const grid, double ** dble_buf,
  */
 void unpack_grid(struct grid * grid, double * dble_buf, unsigned * dble_buf_data_size,
                  unsigned * uint_buf, unsigned * uint_buf_data_size);
+
+/**
+ * generates a grid search object for the given grid
+ * @param[in] grid
+ * @return 
+ */
+struct grid_search * get_grid_search(struct grid * grid);
 
 /**
  * frees all memory associated with the given %grid (memory objects provided by the user must be taken care of by him; e.g. coordinates_x and coordinates_y provided to \ref init_reg2d_grid)

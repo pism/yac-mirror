@@ -107,7 +107,7 @@ void enddef_global_search(struct global_search * search);
  * @param[in] subdomain_idx index of the respective %subdomain
  * @return grid search objext for the grid of the specified %subdomain
  */
-struct grid_search * get_grid_search(struct global_search * search, unsigned subdomain_idx);
+struct grid_search * get_subdomain_grid_search(struct global_search * search, unsigned subdomain_idx);
 
 /**
  * determines whether the local source process has an overlap with a potential
