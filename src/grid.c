@@ -461,6 +461,34 @@ unsigned const * get_cell_y_coord_indices (struct grid const grid, unsigned cell
    return NULL;
 }
 
+double get_corner_x_coord (struct grid const grid, unsigned corner_index) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (grid.child_callback->get_corner_x_coord != NULL)
+      return grid.child_callback->get_corner_x_coord(grid, corner_index);
+   else
+      abort_message ( "ERROR: get_corner_x_coord: grid declaration  is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
+}
+
+double get_corner_y_coord (struct grid const grid, unsigned corner_index) {
+
+   if (grid.status == UNDECLARED)
+      grid_is_undeclared();
+
+   if (grid.child_callback->get_corner_y_coord != NULL)
+      return grid.child_callback->get_corner_y_coord(grid, corner_index);
+   else
+      abort_message ( "ERROR: get_corner_y_coord: grid declaration  is missing.", __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
+}
+
 unsigned get_corner_x_coord_index (struct grid const grid, unsigned corner_index) {
 
    if (grid.status == UNDECLARED)

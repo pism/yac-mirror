@@ -90,6 +90,16 @@ static unsigned const * get_cell_y_coord_indices_unstruct (struct grid const gri
    return get_cell_x_coord_indices_unstruct(grid, cell_index);
 }
 
+static double get_corner_x_coord_unstruct (struct grid const grid, unsigned corner_index) {
+
+   return grid.cell_corners_x[corner_index];
+}
+
+static double get_corner_y_coord_unstruct (struct grid const grid, unsigned corner_index) {
+
+   return grid.cell_corners_y[corner_index];
+}
+
 static unsigned get_corner_x_coord_index_unstruct (struct grid const grid, unsigned corner_index) {
 
    return corner_index;
@@ -1357,6 +1367,8 @@ static void set_child_callback(struct child_grid_data * child) {
    child->get_cell_y_coord_indices    = get_cell_y_coord_indices_unstruct;
    child->get_corner_x_coord_index    = get_corner_x_coord_index_unstruct;
    child->get_corner_y_coord_index    = get_corner_y_coord_index_unstruct;
+   child->get_corner_x_coord          = get_corner_x_coord_unstruct;
+   child->get_corner_y_coord          = get_corner_y_coord_unstruct;
    child->get_aux_grid_cell           = get_aux_grid_cell_unstruct;
    child->get_cell_neigh_dep_list     = get_cell_neigh_dep_list_unstruct;
    child->get_boundary_corners        = get_boundary_corners_unstruct;

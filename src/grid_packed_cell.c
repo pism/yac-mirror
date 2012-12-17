@@ -204,6 +204,8 @@ static void set_child_callback(struct child_grid_data * child) {
    child->get_cell_y_coord_indices    = get_cell_y_coord_indices_packed;
    child->get_corner_x_coord_index    = NULL; // not implemented
    child->get_corner_y_coord_index    = NULL; // not implemented
+   child->get_corner_x_coord          = NULL; // not implemented
+   child->get_corner_y_coord          = NULL; // not implemented
    child->get_aux_grid_cell           = NULL; // not implemented
    child->get_cell_neigh_dep_list     = NULL; // not implemented
    child->get_boundary_corners        = NULL; // not implemented

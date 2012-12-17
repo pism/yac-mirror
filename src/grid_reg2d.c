@@ -103,6 +103,36 @@ static unsigned const * get_cell_y_coord_indices_reg2d(struct grid const grid,
    return cell_corners;
 }
 
+static double get_corner_x_coord_reg2d(struct grid const grid, unsigned corner_index) {
+
+   struct reg2d_grid * reg2d_grid;
+
+   reg2d_grid = grid.child_data;
+
+   unsigned y_index;
+
+   if (!reg2d_grid->cyclic[0]) {
+      y_index = corner_index / (reg2d_grid->num_cells[0] + 1);
+      return grid.cell_corners_x[corner_index - y_index * (reg2d_grid->num_cells[0] + 1)];
+   } else {
+      y_index = corner_index / reg2d_grid->num_cells[0];
+      return grid.cell_corners_x[corner_index - y_index * reg2d_grid->num_cells[0]];
+   }
+}
+
+static double get_corner_y_coord_reg2d(struct grid const grid, unsigned corner_index) {
+
+   struct reg2d_grid * reg2d_grid;
+
+   reg2d_grid = grid.child_data;
+
+   if (!reg2d_grid->cyclic[0]) {
+      return grid.cell_corners_y[corner_index / (reg2d_grid->num_cells[0] + 1)];
+   } else {
+      return grid.cell_corners_y[corner_index / reg2d_grid->num_cells[0]];
+   }
+}
+
 static unsigned get_corner_x_coord_index_reg2d(struct grid const grid, unsigned corner_index) {
 
    struct reg2d_grid * reg2d_grid;
@@ -1214,6 +1244,8 @@ static void set_child_callback(struct child_grid_data * child) {
    child->get_cell_y_coord_indices    = get_cell_y_coord_indices_reg2d;
    child->get_corner_x_coord_index    = get_corner_x_coord_index_reg2d;
    child->get_corner_y_coord_index    = get_corner_y_coord_index_reg2d;
+   child->get_corner_x_coord          = get_corner_x_coord_reg2d;
+   child->get_corner_y_coord          = get_corner_y_coord_reg2d;
    child->get_aux_grid_cell           = get_aux_grid_cell_reg2d;
    child->get_cell_neigh_dep_list     = get_cell_neigh_dep_list_reg2d;
    child->get_boundary_corners        = get_boundary_corners_reg2d;
