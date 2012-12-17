@@ -73,8 +73,8 @@ static unsigned get_num_corner_cells_unstruct (struct grid const grid, unsigned 
    return unstruct_grid->vertex_to_cell.num_deps_per_element[corner_index];
 }
 
-static unsigned const * get_cell_x_coords_unstruct (struct grid const grid,
-                                                    unsigned cell_index) {
+static unsigned const * get_cell_x_coord_indices_unstruct (struct grid const grid,
+                                                           unsigned cell_index) {
 
    struct unstruct_grid * unstruct_grid;
 
@@ -84,10 +84,10 @@ static unsigned const * get_cell_x_coords_unstruct (struct grid const grid,
       unstruct_grid->cell_to_vertex, cell_index);
 }
 
-static unsigned const * get_cell_y_coords_unstruct (struct grid const grid,
-                                                    unsigned cell_index) {
+static unsigned const * get_cell_y_coord_indices_unstruct (struct grid const grid,
+                                                           unsigned cell_index) {
 
-   return get_cell_x_coords_unstruct(grid, cell_index);
+   return get_cell_x_coord_indices_unstruct(grid, cell_index);
 }
 
 static unsigned get_corner_x_coord_unstruct (struct grid const grid, unsigned corner_index) {
@@ -1353,8 +1353,8 @@ static void set_child_callback(struct child_grid_data * child) {
    child->get_edge_type               = get_edge_type_unstruct;
    child->get_cell_corner_indices     = get_cell_corner_indices_unstruct;
    child->get_corner_cell_indices     = get_corner_cell_indices_unstruct;
-   child->get_cell_x_coords           = get_cell_x_coords_unstruct;
-   child->get_cell_y_coords           = get_cell_y_coords_unstruct;
+   child->get_cell_x_coord_indices    = get_cell_x_coord_indices_unstruct;
+   child->get_cell_y_coord_indices    = get_cell_y_coord_indices_unstruct;
    child->get_corner_x_coord          = get_corner_x_coord_unstruct;
    child->get_corner_y_coord          = get_corner_y_coord_unstruct;
    child->get_aux_grid_cell           = get_aux_grid_cell_unstruct;

@@ -433,29 +433,29 @@ unsigned const * get_corner_cell_indices (struct grid const grid, unsigned corne
    return NULL;
 }
 
-unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index) {
+unsigned const * get_cell_x_coord_indices (struct grid const grid, unsigned cell_index) {
 
    if (grid.status == UNDECLARED)
       grid_is_undeclared();
 
-   if (grid.child_callback->get_cell_x_coords != NULL)
-      return grid.child_callback->get_cell_x_coords(grid, cell_index);
+   if (grid.child_callback->get_cell_x_coord_indices != NULL)
+      return grid.child_callback->get_cell_x_coord_indices(grid, cell_index);
    else
-      abort_message ( "ERROR: get_cell_x_coords: grid declaration  is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: get_cell_x_coord_indices: grid declaration  is missing.", __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
 }
 
-unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index) {
+unsigned const * get_cell_y_coord_indices (struct grid const grid, unsigned cell_index) {
 
    if (grid.status == UNDECLARED)
       grid_is_undeclared();
 
-   if (grid.child_callback->get_cell_y_coords != NULL)
-      return grid.child_callback->get_cell_y_coords(grid, cell_index);
+   if (grid.child_callback->get_cell_y_coord_indices != NULL)
+      return grid.child_callback->get_cell_y_coord_indices(grid, cell_index);
    else
-      abort_message ( "ERROR: get_cell_y_coords: grid declaration  is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: get_cell_y_coord_indices: grid declaration  is missing.", __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;

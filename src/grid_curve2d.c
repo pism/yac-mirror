@@ -49,8 +49,8 @@ struct curve2d_grid {
    unsigned cyclic[2];
 };
 
-static unsigned const * get_cell_x_coords_curve2d(struct grid const grid,
-                                                  unsigned cell_index) {
+static unsigned const * get_cell_x_coord_indices_curve2d(struct grid const grid,
+                                                         unsigned cell_index) {
 
    struct curve2d_grid * curve2d_grid;
 
@@ -82,10 +82,10 @@ static unsigned const * get_cell_x_coords_curve2d(struct grid const grid,
    return cell_corners;
 }
 
-static unsigned const * get_cell_y_coords_curve2d(struct grid const grid,
-                                                  unsigned cell_index) {
+static unsigned const * get_cell_y_coord_indices_curve2d(struct grid const grid,
+                                                         unsigned cell_index) {
 
-   return get_cell_x_coords_curve2d(grid, cell_index);
+   return get_cell_x_coord_indices_curve2d(grid, cell_index);
 }
 
 static unsigned get_corner_x_coord_curve2d(struct grid const grid, unsigned corner_index) {
@@ -511,8 +511,8 @@ static void get_grid_cell_curve2d(struct grid const grid, unsigned cell_index,
    unsigned const * x_indices, * y_indices;
    unsigned i;
 
-   x_indices = get_cell_x_coords(grid, cell_index);
-   y_indices = get_cell_y_coords(grid, cell_index);
+   x_indices = get_cell_x_coord_indices(grid, cell_index);
+   y_indices = get_cell_y_coord_indices(grid, cell_index);
 
    for (i = 0; i < 4; ++i) {
       cell->coordinates_x[i] = grid.cell_corners_x[x_indices[i]];
@@ -1026,8 +1026,8 @@ static void generate_subgrid_curve2d(struct grid * grid, unsigned * selected_loc
 
    unsigned index_range[2][2];
 
-   index_range[0][0] = index_range[0][1] = get_cell_x_coords_curve2d(*grid, selected_local_cell_ids[0])[0]%num_lon_per_lat;
-   index_range[1][0] = index_range[1][1] = get_cell_y_coords_curve2d(*grid, selected_local_cell_ids[0])[0]/num_lon_per_lat;
+   index_range[0][0] = index_range[0][1] = get_cell_x_coord_indices_curve2d(*grid, selected_local_cell_ids[0])[0]%num_lon_per_lat;
+   index_range[1][0] = index_range[1][1] = get_cell_y_coord_indices_curve2d(*grid, selected_local_cell_ids[0])[0]/num_lon_per_lat;
 
    unsigned i, j, k, l; 
 
@@ -1035,8 +1035,8 @@ static void generate_subgrid_curve2d(struct grid * grid, unsigned * selected_loc
 
       unsigned const * cell_x_coords, * cell_y_coords;
 
-      cell_x_coords = get_cell_x_coords_curve2d(*grid, selected_local_cell_ids[i]);
-      cell_y_coords = get_cell_y_coords_curve2d(*grid, selected_local_cell_ids[i]);
+      cell_x_coords = get_cell_x_coord_indices_curve2d(*grid, selected_local_cell_ids[i]);
+      cell_y_coords = get_cell_y_coord_indices_curve2d(*grid, selected_local_cell_ids[i]);
 
       for (j = 0; j < 4; ++j) {
 
@@ -1163,8 +1163,8 @@ static void set_child_callback(struct child_grid_data * child) {
    child->get_edge_type               = get_edge_type_curve2d;
    child->get_cell_corner_indices     = get_cell_corner_indices_curve2d;
    child->get_corner_cell_indices     = get_corner_cell_indices_curve2d;
-   child->get_cell_x_coords           = get_cell_x_coords_curve2d;
-   child->get_cell_y_coords           = get_cell_y_coords_curve2d;
+   child->get_cell_x_coord_indices    = get_cell_x_coord_indices_curve2d;
+   child->get_cell_y_coord_indices    = get_cell_y_coord_indices_curve2d;
    child->get_corner_x_coord          = get_corner_x_coord_curve2d;
    child->get_corner_y_coord          = get_corner_y_coord_curve2d;
    child->get_aux_grid_cell           = get_aux_grid_cell_curve2d;

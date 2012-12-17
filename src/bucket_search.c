@@ -213,8 +213,8 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid co
 
       num_corners = get_num_cell_corners(grid_data, i);
 
-      curr_x_coords = get_cell_x_coords(grid_data, i);
-      curr_y_coords = get_cell_y_coords(grid_data, i);
+      curr_x_coords = get_cell_x_coord_indices(grid_data, i);
+      curr_y_coords = get_cell_y_coord_indices(grid_data, i);
 
       for (j = 0; j < num_corners; ++j) {
 

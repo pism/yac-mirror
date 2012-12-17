@@ -120,8 +120,8 @@ struct child_grid_data {
    enum edge_type (*get_edge_type)(struct grid const, unsigned);
    unsigned const * (*get_cell_corner_indices)(struct grid const, unsigned);
    unsigned const * (*get_corner_cell_indices)(struct grid, unsigned);
-   unsigned const * (*get_cell_x_coords) (struct grid const, unsigned);
-   unsigned const * (*get_cell_y_coords) (struct grid const, unsigned);
+   unsigned const * (*get_cell_x_coord_indices) (struct grid const, unsigned);
+   unsigned const * (*get_cell_y_coord_indices) (struct grid const, unsigned);
    unsigned (*get_corner_x_coord) (struct grid const, unsigned);
    unsigned (*get_corner_y_coord) (struct grid const, unsigned);
    int (*get_aux_grid_cell)(struct grid *, unsigned, unsigned *, enum edge_type *);
@@ -317,7 +317,7 @@ unsigned const * get_corner_cell_indices (struct grid grid, unsigned corner_inde
  * @return array containing an index for each corner for the respective cell; these indices can be used to access grid::cell_corners_x (these indices are not the local corner ids)
  * @see get_num_cell_corners
  */
-unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index);
+unsigned const * get_cell_x_coord_indices (struct grid const grid, unsigned cell_index);
 
 /**
  * gets indices to access grid::cell_corners_y for all corners of a cell for a given %grid
@@ -326,7 +326,7 @@ unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index)
  * @return array containing an index for each corner for the respective cell; these indices can be used to access grid::cell_corners_y (these indices are not the local corner ids)
  * @see get_num_cell_corners
  */
-unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index);
+unsigned const * get_cell_y_coord_indices (struct grid const grid, unsigned cell_index);
 
 /**
  * gets an index that can used to access grid::cell_corners_x for a corner of a given %grid

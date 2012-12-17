@@ -56,8 +56,8 @@ static unsigned get_num_cell_corners_packed(struct grid const grid, unsigned cel
    return packed_cell_grid->num_cell_corners[cell_index];
 }
 
-static unsigned const * get_cell_x_coords_packed(struct grid const grid,
-                                                 unsigned cell_index) {
+static unsigned const * get_cell_x_coord_indices_packed(struct grid const grid,
+                                                        unsigned cell_index) {
 
    struct packed_cell_grid * packed_cell_grid;
 
@@ -85,10 +85,10 @@ static unsigned const * get_cell_x_coords_packed(struct grid const grid,
    return cell_corners;
 }
 
-static unsigned const * get_cell_y_coords_packed(struct grid const grid,
-                                                 unsigned cell_index) {
+static unsigned const * get_cell_y_coord_indices_packed(struct grid const grid,
+                                                        unsigned cell_index) {
 
-   return get_cell_x_coords_packed(grid, cell_index);
+   return get_cell_x_coord_indices_packed(grid, cell_index);
 }
 
 static unsigned get_size_x_coords_packed(struct grid const grid) {
@@ -200,8 +200,8 @@ static void set_child_callback(struct child_grid_data * child) {
    child->get_edge_type               = NULL; // not implemented
    child->get_cell_edge_indices       = NULL; // not implemented
    child->get_cell_corner_indices     = NULL; // not implemented
-   child->get_cell_x_coords           = get_cell_x_coords_packed;
-   child->get_cell_y_coords           = get_cell_y_coords_packed;
+   child->get_cell_x_coord_indices    = get_cell_x_coord_indices_packed;
+   child->get_cell_y_coord_indices    = get_cell_y_coord_indices_packed;
    child->get_corner_x_coord          = NULL; // not implemented
    child->get_corner_y_coord          = NULL; // not implemented
    child->get_aux_grid_cell           = NULL; // not implemented

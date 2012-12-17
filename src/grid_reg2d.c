@@ -54,8 +54,8 @@ static unsigned get_num_cell_corners_reg2d(struct grid const grid, unsigned cell
    return 4;
 }
 
-static unsigned const * get_cell_x_coords_reg2d(struct grid const grid,
-                                                unsigned cell_index) {
+static unsigned const * get_cell_x_coord_indices_reg2d(struct grid const grid,
+                                                       unsigned cell_index) {
 
    struct reg2d_grid * reg2d_grid;
 
@@ -83,8 +83,8 @@ static unsigned const * get_cell_x_coords_reg2d(struct grid const grid,
    return cell_corners;
 }
 
-static unsigned const * get_cell_y_coords_reg2d(struct grid const grid,
-                                                unsigned cell_index) {
+static unsigned const * get_cell_y_coord_indices_reg2d(struct grid const grid,
+                                                       unsigned cell_index) {
 
    struct reg2d_grid * reg2d_grid;
 
@@ -539,8 +539,8 @@ static void get_grid_cell_reg2d(struct grid const grid, unsigned cell_index,
    unsigned const * x_indices, * y_indices;
    unsigned i;
 
-   x_indices = get_cell_x_coords_reg2d(grid, cell_index);
-   y_indices = get_cell_y_coords_reg2d(grid, cell_index);
+   x_indices = get_cell_x_coord_indices_reg2d(grid, cell_index);
+   y_indices = get_cell_y_coord_indices_reg2d(grid, cell_index);
 
    for (i = 0; i < 4; ++i) {
       cell->coordinates_x[i] = grid.cell_corners_x[x_indices[i]];
@@ -1086,8 +1086,8 @@ static void generate_subgrid_reg2d(struct grid * grid, unsigned * selected_local
 
    unsigned index_range[2][2];
 
-   index_range[0][0] = index_range[0][1] = get_cell_x_coords_reg2d(*grid, selected_local_cell_ids[0])[0];
-   index_range[1][0] = index_range[1][1] = get_cell_y_coords_reg2d(*grid, selected_local_cell_ids[0])[0];
+   index_range[0][0] = index_range[0][1] = get_cell_x_coord_indices_reg2d(*grid, selected_local_cell_ids[0])[0];
+   index_range[1][0] = index_range[1][1] = get_cell_y_coord_indices_reg2d(*grid, selected_local_cell_ids[0])[0];
 
    unsigned i, j, k, l; 
 
@@ -1095,8 +1095,8 @@ static void generate_subgrid_reg2d(struct grid * grid, unsigned * selected_local
 
       unsigned const * cell_x_coords, * cell_y_coords;
 
-      cell_x_coords = get_cell_x_coords_reg2d(*grid, selected_local_cell_ids[i]);
-      cell_y_coords = get_cell_y_coords_reg2d(*grid, selected_local_cell_ids[i]);
+      cell_x_coords = get_cell_x_coord_indices_reg2d(*grid, selected_local_cell_ids[i]);
+      cell_y_coords = get_cell_y_coord_indices_reg2d(*grid, selected_local_cell_ids[i]);
 
       for (j = 0; j < 4; ++j) {
 
@@ -1210,8 +1210,8 @@ static void set_child_callback(struct child_grid_data * child) {
    child->get_edge_type               = get_edge_type_reg2d;
    child->get_cell_corner_indices     = get_cell_corner_indices_reg2d;
    child->get_corner_cell_indices     = get_corner_cell_indices_reg2d;
-   child->get_cell_x_coords           = get_cell_x_coords_reg2d;
-   child->get_cell_y_coords           = get_cell_y_coords_reg2d;
+   child->get_cell_x_coord_indices    = get_cell_x_coord_indices_reg2d;
+   child->get_cell_y_coord_indices    = get_cell_y_coord_indices_reg2d;
    child->get_corner_x_coord          = get_corner_x_coord_reg2d;
    child->get_corner_y_coord          = get_corner_y_coord_reg2d;
    child->get_aux_grid_cell           = get_aux_grid_cell_reg2d;
