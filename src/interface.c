@@ -542,7 +542,7 @@ void yac_cdef_index_location ( int const subdomain_id,
              nbr_entries * sizeof(subdomain->data.pre.corner.global_ids[0]) );
 
     memcpy ( subdomain->data.pre.corner.global_ranks,
-             global_index,
+             global_index_rank,
              nbr_entries * sizeof(subdomain->data.pre.corner.global_ranks[0]) );
     break;
 
@@ -560,7 +560,7 @@ void yac_cdef_index_location ( int const subdomain_id,
              nbr_entries * sizeof(subdomain->data.pre.cell.global_ids[0]) );
 
     memcpy ( subdomain->data.pre.cell.global_ranks,
-             global_index,
+             global_index_rank,
              nbr_entries * sizeof(subdomain->data.pre.cell.global_ranks[0]) );
     break;
 
@@ -578,7 +578,7 @@ void yac_cdef_index_location ( int const subdomain_id,
              nbr_entries * sizeof(subdomain->data.pre.edge.global_ids[0]) );
 
     memcpy ( subdomain->data.pre.edge.global_ranks,
-             global_index,
+             global_index_rank,
              nbr_entries * sizeof(subdomain->data.pre.edge.global_ranks[0]) );
     break;
   }
