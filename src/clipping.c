@@ -597,6 +597,5 @@ void correct_weights ( unsigned nSourceCells, double * weight ) {
 #ifdef VERBOSE
     printf ("weight sum is %.15f \n", weight_sum);
 #endif
-    PUT_ERR("Partial weights do not sum up to 1.0!\n");
   }
 }
