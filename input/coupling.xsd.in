@@ -226,7 +226,7 @@
 
 <xs:complexType name="time_type">
   <xs:simpleContent>
-    <xs:extension base="xs:positiveInteger">
+    <xs:extension base="xs:integer">
       <xs:attribute name="unit" type="xs:string" />
       <xs:attribute name="operation" type="operation_type" />
     </xs:extension>
