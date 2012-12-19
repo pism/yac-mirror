@@ -631,31 +631,31 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
            // 1.) Get weights from neighbouring processes
            // 2.) Build weght matrix
 
-	   if (rank != comm_rank) {
+           if (rank != comm_rank) {
 
-	     for (j = 0; j < num_remote_cells; ++j)
-	       if(remote_cells[j] == global_src_ids[src_cells[k]])
-		 break;
+             for (j = 0; j < num_remote_cells; ++j)
+               if(remote_cells[j] == global_src_ids[src_cells[k]])
+                 break;
 
-	     src_indices[3*num_src_indices+0] = 0;
-	     src_indices[3*num_src_indices+1] = points_idx;
-	     src_indices[3*num_src_indices+2] = j;
-	     remote_cell_ranks[j] = rank;
+             src_indices[3*num_src_indices+0] = 0;
+             src_indices[3*num_src_indices+1] = points_idx;
+             src_indices[3*num_src_indices+2] = j;
+             remote_cell_ranks[j] = rank;
 
-	   } else {
+           } else {
 
-	     j = 0;
-	     while(other_subdomain_cells[j] != global_src_ids[src_cells[k]]) ++j;
+             j = 0;
+             while(other_subdomain_cells[j] != global_src_ids[src_cells[k]]) ++j;
 
-	     src_indices[3*num_src_indices+0] = other_subdomain_indices[j] + 1;
-	     src_indices[3*num_src_indices+1] = points_idx;
-	     src_indices[3*num_src_indices+2] = other_subdomain_cells_local_ids[j];
-	   }
+             src_indices[3*num_src_indices+0] = other_subdomain_indices[j] + 1;
+             src_indices[3*num_src_indices+1] = points_idx;
+             src_indices[3*num_src_indices+2] = other_subdomain_cells_local_ids[j];
+           }
          } else {
 
-	   src_indices[3*num_src_indices+0] = data->tgt_to_subdomain[i] + 1;
-	   src_indices[3*num_src_indices+1] = points_idx;
-	   src_indices[3*num_src_indices+2] = src_cells[k];
+           src_indices[3*num_src_indices+0] = data->tgt_to_subdomain[i] + 1;
+           src_indices[3*num_src_indices+1] = points_idx;
+           src_indices[3*num_src_indices+2] = src_cells[k];
          }
 
          weights[num_src_indices] = 1.0 / (double) num_src_per_tgt[i];
@@ -979,7 +979,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                                          unsigned * num_interpolated_cells,
                                          struct interpolation_method_data_request ** data_request ) {
 
-   unsigned i, j;
+  unsigned i, j, n;
 
    struct interpolation_method_conserv * method_conserv;
    method_conserv = (struct interpolation_method_conserv*)(method[0]);
@@ -1007,57 +1007,181 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
    tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
 
+   /*
+     source_target_relation:
+     -----------------------
+ 
+      int             global_id                 global id of the target cell
+      int             tgt_rank
+   +  struct domain * tgt_domain                local copy of the remote target domain
+      unsigned        local_tgt_cell_id
+   +  unsigned        tgt_subdomain_idx
+   +  unsigned **     overlapping_src_cells
+   +  unsigned *      num_overlapping_src_cells_per_subdomain
+      unsigned *      other_src_ranks
+      unsigned        num_other_src_ranks
+ 
+   */
+
    // Loop over all target cells
 
-   for ( i = 0; i < num_cells; ++i ) {
+   struct weight_provenance {
+     int target_cell_id;
+     int master_rank;
+     int nbr_servant_ranks;
+     int * servant_ranks;
+     int nbr_weights;
+     int * source_cell_id;
+     int * source_subdomain_id;
+     double * weight;
+   };
+
+   struct weight_provenance *weight_provenance;
+
+   weight_provenance = malloc ( num_cells * sizeof(*weight_provenance) );
+
+   struct communicator * comm;
+
+   comm = get_communicator(method_conserv->search);
+
+   unsigned comm_rank;
+
+   comm_rank = get_comm_rank(*comm);
+
+   for ( n = 0; n < num_cells; ++n ) {
+
+     weight_provenance[n].target_cell_id = global_ids[n];
 
      struct source_search_results const * source_target_relation =
-       get_search_results_for_tgt_cell(method_conserv->search, global_ids[i]);
+       get_search_results_for_tgt_cell(method_conserv->search, global_ids[n]);
 
      // Build target cell
 
-     grid = get_subdomain_grid ( *(source_target_relation->tgt_domain), source_target_relation->tgt_subdomain_idx );
+     grid = get_subdomain_grid ( *source_target_relation->tgt_domain, source_target_relation->tgt_subdomain_idx );
 
-     get_grid_cell ( *(grid), global_ids[i], &TargetCell );
+     get_grid_cell ( *grid, global_ids[n], &TargetCell );
 
-     // do we neet to free the grid before resusing it? Do we need to free it at the end?
+     // do we need to free the grid before resusing it? Do we need to free it at the end?
+
+     // set up communication among source processes
+
+     int *source_rank_list;
+     int source_rank_list_size = 0;
+     int *num_sources = 0;
+
+     weight_provenance[n].master_rank = comm_rank;
+
+     for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i ) {
+
+       ENSURE_ARRAY_SIZE(source_rank_list, source_rank_list_size,
+			 *num_sources+1);
+
+       insertion_sort_int ( source_target_relation->other_src_ranks[i],
+			    source_rank_list, num_sources);
+
+       weight_provenance[n].master_rank = 
+	 MIN(weight_provenance[n].master_rank,source_target_relation->other_src_ranks[i]);
+     }
+
+     // if we are master we have to receive n messages,
+     // if we are servant e have to send one message to the master
+
+     if ( comm_rank == weight_provenance[n].master_rank ) {
+       weight_provenance[n].nbr_servant_ranks = source_target_relation->num_other_src_ranks;
+       weight_provenance[n].servant_ranks =
+	 malloc ( source_target_relation->num_other_src_ranks * sizeof(weight_provenance[n].servant_ranks) );
+       for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i ) 
+	 weight_provenance[n].servant_ranks[i] = source_target_relation->other_src_ranks[i];
+     }
+     else
+       weight_provenance[n].nbr_servant_ranks = 0;
 
      // Build the list of source cells
 
      nSourceCells = 0;
-     int n = 0;
 
      for ( i = 0; i < num_subdomains; ++i )
-       for ( j = 0; j < *(source_target_relation->num_overlapping_src_cells_per_subdomain); ++j )
-	 nSourceCells += *(source_target_relation->num_overlapping_src_cells_per_subdomain);
+       for ( j = 0; j < *source_target_relation->num_overlapping_src_cells_per_subdomain; ++j )
+         nSourceCells += *source_target_relation->num_overlapping_src_cells_per_subdomain;
 
      SourceCell = malloc(nSourceCells * sizeof(*SourceCell));
-     weight = malloc(nSourceCells * sizeof(*weight));
+
+     weight_provenance[n].weight =
+       malloc(nSourceCells * sizeof((*weight_provenance).weight));
+     weight_provenance[n].source_cell_id =
+       malloc(nSourceCells * sizeof((*weight_provenance).source_cell_id));
+     weight_provenance[n].source_subdomain_id =
+       malloc(nSourceCells * sizeof((*weight_provenance).source_subdomain_id));
 
      for ( i = 0; i < nSourceCells; ++i )
        init_grid_cell ( &SourceCell[i] );
 
+     i = 0;
      for ( src_subdomain_idx = 0; src_subdomain_idx < num_subdomains; ++src_subdomain_idx ) {
-       grid = get_subdomain_grid ( *(method_conserv->field->domain), src_subdomain_idx );
-       for ( j = 0; j < *(source_target_relation->num_overlapping_src_cells_per_subdomain); ++j ) {
-	 get_grid_cell ( *(grid), source_target_relation->overlapping_src_cells[src_subdomain_idx][j], &SourceCell[i] );
-	 ++i;
+       grid = get_subdomain_grid ( *method_conserv->field->domain, src_subdomain_idx );
+
+       int const * global_src_ids = get_global_ids(method_conserv->field->domain, src_subdomain_idx, CELL);
+
+       for ( j = 0; j < *source_target_relation->num_overlapping_src_cells_per_subdomain; ++j ) {
+         get_grid_cell ( *grid, source_target_relation->overlapping_src_cells[src_subdomain_idx][j], &SourceCell[i] );
+         weight_provenance[n].source_subdomain_id[i] = src_subdomain_idx;
+         weight_provenance[n].source_cell_id[i] = 
+	   global_src_ids[source_target_relation->overlapping_src_cells[src_subdomain_idx][j]];
+         ++i;
        }
      }
 
      // determine the partial weights
 
-     polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
+     polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight_provenance[n].weight );
 
      // normalize the partial areas (weights) of the intersections with the target area 
 
-     correct_weights ( nSourceCells, weight );
+     // correct_weights ( nSourceCells, weight_provenance[n].weight );
 
      for ( i = 0; i < nSourceCells; ++i )
        free_grid_cell ( &SourceCell[i] );
 
      free(SourceCell);
    }
+
+   /*
+   // rearrange weights on source processes
+
+   for ( i = 0; i < num_sources; ++i )
+     master_rank = MAX(master_rank,src_rank_list[i]);
+
+   if ( num_sources > 0 ) {
+
+     msg_buffer = malloc ( num_sources * sizeof(*msg_buffer) );
+
+     for ( n = 0; n < num_cells; ++n ) {
+
+       struct source_search_results const * source_target_relation =
+	 get_search_results_for_tgt_cell(method_conserv->search, global_ids[n]);
+
+       if ( *source_target_relation->num_other_src_ranks > 0 ) {
+	 for ( i = 0; i < *source_target_relation->num_other_src_ranks; ++i ) {
+
+           if ( my_rank == master_rank ) {
+	     // build receive lists
+	   };
+	   else {
+	     // build send lists
+	   };
+       }
+
+     }
+
+   }
+
+         comm_recv_callback(4, COMM_UINT, 0, 1, &comm, send_data[0],
+                            recv_callback, NULL);
+
+         comm_bsend(send_data[0], 4, COMM_UINT, 0, 2, &comm);
+
+
+   */
 
    // check for masked source cells
    enum masked * is_masked;
@@ -1166,7 +1290,7 @@ enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
 
 static void 
 get_source_exchange_data_interpolation_method_conserv ( struct interpolation_method ** method,
-						        struct interpolation_method_data_request *** data_request ) {
+                                                        struct interpolation_method_data_request *** data_request ) {
 
   struct interpolation_method_conserv * method_conserv;
 
@@ -1183,9 +1307,27 @@ void delete_interpolation_method_conserv ( struct interpolation_method * method 
 }
 
 
+static struct global_search *
+get_global_search(struct interpolation_method * method) {
+ 
+  return ((struct interpolation_method_conserv*)(method))->search;
+} 
+
+
+
+
+void recv_callback(struct communicator * comm, struct comm_message message,
+                   void * orig_data) {
+
+  int num_received_messages;
+  num_received_messages++;
+}
+
+
+
 static void
 set_finish_callback ( struct interpolation_method * method,
-		      void (*callback)(void * user_data),
+                      void (*callback)(void * user_data),
                       void * user_data ) {
 
   struct interpolation_method_conserv * method_conserv;
@@ -1195,6 +1337,3 @@ set_finish_callback ( struct interpolation_method * method,
   method_conserv->finish_callback = callback;
   method_conserv->finish_user_data = user_data;
 }
-
-
-
