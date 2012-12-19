@@ -354,6 +354,10 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
       subdomain_global_ids = get_global_ids(get_local_domain(search), i, point_location);
 
+      if (subdomain_global_ids == NULL)
+         abort_message("ERROR(field_interpolation_tgt):global cell ids "
+                       "are undefined\n", __FILE__, __LINE__);
+
       struct grid * point_grid;
 
       point_grid = get_point_grid(points[i][points_idx]);
