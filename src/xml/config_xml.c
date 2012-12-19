@@ -1180,6 +1180,45 @@ int get_number_of_interpolations(const int couple_index,
    return no;
 }
 
+int compare_interpolation_lists(const int couple_index_1,
+      const int transient_couple_index_1, const int couple_index_2,
+      const int transient_couple_index_2) {
+   check_couple_parameters(couple_index_1, transient_couple_index_1, __LINE__);
+   check_couple_parameters(couple_index_2, transient_couple_index_2, __LINE__);
+
+   xmlNodePtr transient_couple_node_1 = get_transient_couple_node(
+         couple_index_1, transient_couple_index_1);
+   xmlNodePtr interpolation_requirements_node_1 = get_node_by_name(
+         transient_couple_node_1, INTERPOLATION_REQUIREMENTS);
+
+   xmlNodePtr transient_couple_node_2 = get_transient_couple_node(
+         couple_index_2, transient_couple_index_2);
+   xmlNodePtr interpolation_requirements_node_2 = get_node_by_name(
+         transient_couple_node_2, INTERPOLATION_REQUIREMENTS);
+
+   int no_1 = get_number_of_elements_of_name(interpolation_requirements_node_1,
+            INTERPOLATION);
+   int no_2 = get_number_of_elements_of_name(interpolation_requirements_node_2,
+               INTERPOLATION);
+   if (no_1 != no_2) {
+      return 0;
+   }
+
+   int i;
+   for (i = 0; i < no_1; i++) {
+      enum interpolation_list interpolation_method_1 = get_interpolation_method(
+            couple_index_1, transient_couple_index_1, i);
+      enum interpolation_list interpolation_method_2 = get_interpolation_method(
+            couple_index_2, transient_couple_index_2, i);
+      if (interpolation_method_1 != interpolation_method_2) {
+         return 0;
+      }
+   }
+
+   return 1;
+}
+
+
 enum interpolation_list get_interpolation_method(const int couple_index,
       const int transient_couple_index, const int interpolation_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
