@@ -97,6 +97,7 @@ int create_task_list ( int nbr_transient_couples,
 
   final_search[0].role              = transient_couple[0].role;
   final_search[0].couple            = transient_couple[0].couple;
+  final_search[0].index             = transient_couple[0].index;
   final_search[0].source_comp_id    = transient_couple[0].source_comp_id;
   final_search[0].target_comp_id    = transient_couple[0].target_comp_id;
   final_search[0].domain_id         = transient_couple[0].domain_id;
@@ -126,8 +127,10 @@ int create_task_list ( int nbr_transient_couples,
            (transient_couple[j].target_domain_id  == final_search[i].target_domain_id) &&
            (transient_couple[j].no_interpolations == final_search[i].no_interpolations) ) {
 
-        for ( n = 0; n < final_search[i].no_interpolations; ++n )
-          if ( transient_couple[j].interpolation[n] != final_search[i].interpolation[n] ) break;
+	int new_interpolation = compare_interpolation_lists ( transient_couple[j].couple, transient_couple[j].index,
+							      final_search[i].couple, final_search[i].index );
+
+        if ( new_interpolation > 0 ) break;
 
         if ( n == final_search[i].no_interpolations ) {
           transient_couple[j].final_search_idx = i;
@@ -148,6 +151,7 @@ int create_task_list ( int nbr_transient_couples,
 
       final_search[nbr_final_searches-1].role              = transient_couple[j].role;
       final_search[nbr_final_searches-1].couple            = transient_couple[j].couple;
+      final_search[nbr_final_searches-1].index             = transient_couple[j].index;
       final_search[nbr_final_searches-1].source_comp_id    = transient_couple[j].source_comp_id;
       final_search[nbr_final_searches-1].target_comp_id    = transient_couple[j].target_comp_id;
       final_search[nbr_final_searches-1].domain_id         = transient_couple[j].domain_id;
@@ -190,6 +194,7 @@ int create_task_list ( int nbr_transient_couples,
 
   basic_search[0].role             = final_search[0].role;
   basic_search[0].couple           = final_search[0].couple;
+  basic_search[0].index            = final_search[0].index;
   basic_search[0].source_comp_id   = final_search[0].source_comp_id;
   basic_search[0].target_comp_id   = final_search[0].target_comp_id;
   basic_search[0].domain_id        = final_search[0].domain_id;
@@ -239,6 +244,7 @@ int create_task_list ( int nbr_transient_couples,
 
       basic_search[nbr_basic_searches-1].role             = final_search[j].role;
       basic_search[nbr_basic_searches-1].couple           = final_search[j].couple;
+      basic_search[nbr_basic_searches-1].index            = final_search[j].index;
       basic_search[nbr_basic_searches-1].source_comp_id   = final_search[j].source_comp_id;
       basic_search[nbr_basic_searches-1].target_comp_id   = final_search[j].target_comp_id;
       basic_search[nbr_basic_searches-1].domain_id        = final_search[j].domain_id;
@@ -341,6 +347,7 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
 #endif
       (*transient_couple)[i].role              = NONE;
       (*transient_couple)[i].couple            = couple;
+      (*transient_couple)[i].index             = i;
       (*transient_couple)[i].final_search_idx  = -1;
       (*transient_couple)[i].global_field_id   = get_transient_couple_transient_id(couple,i);
       (*transient_couple)[i].source_comp_id    = get_source_component_id     (couple,i);
@@ -349,7 +356,7 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
       (*transient_couple)[i].target_domain_id  = get_target_grid_id          (couple,i);
       (*transient_couple)[i].no_interpolations = get_number_of_interpolations(couple,i);
       (*transient_couple)[i].interpolation     = malloc ( (*transient_couple)[i].no_interpolations * 
-                                                            sizeof( (*transient_couple)[i].interpolation[0]));
+							  sizeof( (*transient_couple)[i].interpolation[0]));
 
       for ( j = 0; j < (*transient_couple)[i].no_interpolations; ++j ) {
         (*transient_couple)[i].interpolation[j]  = get_interpolation_method ( couple, i, j );
