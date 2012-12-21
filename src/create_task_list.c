@@ -126,10 +126,12 @@ int create_task_list ( int nbr_transient_couples,
            (transient_couple[j].source_domain_id  == final_search[i].source_domain_id) &&
            (transient_couple[j].target_domain_id  == final_search[i].target_domain_id) &&
            (transient_couple[j].no_interpolations == final_search[i].no_interpolations) ) {
-
+#ifdef USE_XML2
 	int new_interpolation = compare_interpolation_lists ( transient_couple[j].couple, transient_couple[j].index,
 							      final_search[i].couple, final_search[i].index );
-
+#else
+        int new_interpolation = 0;
+#endif
         if ( new_interpolation > 0 ) break;
 
         if ( n == final_search[i].no_interpolations ) {

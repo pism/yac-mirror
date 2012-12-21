@@ -145,9 +145,9 @@ void init_component_dummy (struct component * component, char const * name) {
    name_length = strlen(name);
 
    component->name = malloc ((name_length + 1) * sizeof(component->name[0]));
-
+#ifdef USE_XML2
    init_config_xml ("coupling.xml", "coupling.xsd");
-
+#endif
    // store user and derived data
 
    strcpy(component->name,name);
