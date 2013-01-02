@@ -75,6 +75,10 @@ struct temp_subdomain {
   unsigned is_final;
 };
 
+int nbr_defined_domains = 0;
+int current_domain_id_size = 0;
+int *list_of_domain_ids;
+
 int nbr_defined_fields = 0;
 int current_field_id_size = 0;
 int *list_of_field_ids;
@@ -93,7 +97,12 @@ void yac_cfinalize () {
   int i;
   for ( i = 0; i < nbr_defined_fields; ++ i ) {
     struct coupling_field * cpl_field = unique_id_to_pointer(list_of_field_ids[i]);
-    free_field(cpl_field);
+    free_field ( cpl_field );
+  }
+
+  for ( i = 0; i < nbr_defined_domains; ++ i ) {
+    struct domain * domain = unique_id_to_pointer(list_of_domain_ids[i]);
+    free_domain ( domain );
   }
 
   /* close MPI */
@@ -175,7 +184,6 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
   component = malloc(1 * sizeof (*component) );
 
   init_component(component, comp_name);
-
 
   *comp_id = pointer_to_unique_id(component);
 
@@ -287,6 +295,10 @@ void yac_cconnect_subdomains ( int const comp_id,
   free(domain_name);
 
   *domain_id = pointer_to_unique_id(domain);
+
+  nbr_defined_domains++;
+  ENSURE_ARRAY_SIZE(list_of_domain_ids, current_domain_id_size, nbr_defined_domains);
+  list_of_domain_ids[nbr_defined_domains-1] = *domain_id;
 
   return;
 }
