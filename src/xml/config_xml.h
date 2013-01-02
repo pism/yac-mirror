@@ -918,6 +918,34 @@ int get_number_of_interpolations(const int couple_index,
       const int transient_couple_index);
 
 /**
+ * Compares child elements of 2 \<interpolation_requirement\> elements.
+ *
+ * If the lists specify the same sequence of interpolation methods, the method
+ * will return 1. This will be the case even if the parameters of same methods
+ * specify different values.
+ *
+ * Make sure that couple_index_1 and couple_index_2 are in range of [0,n) where
+ * n is the number of couples, e.g. retrieved by \ref get_number_of_couples.
+ * If the value exceeds this range, an error will be thrown. couple_index_1 and
+ * couple_index_2 can have the same value, ergo specifying the same couple
+ * element.
+ *
+ * Make sure that transient_couple_index_1 and transient_couple_index_2 are in
+ * range of [0,m) where m is the number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param couple_index_1            index specifying a \<couple\> element, [0,n)
+ * @param transient_couple_index_1  index specifying a \<transient_couple\> element, [0,m)
+ * @param couple_index_2            index specifying a \<couple\> element, [0,n)
+ * @param transient_couple_index_2  index specifying a \<transient_couple\> element, [0,m)
+ * @returns 1 if interpolation lists are equal, 0 otherwise
+ */
+int compare_interpolation_lists(const int couple_index_1,
+      const int transient_couple_index_1, const int couple_index_2,
+      const int transient_couple_index_2);
+
+/**
  * Gets interpolation method of given interpolation in given transient couple
  * in given couple.
  *

@@ -230,6 +230,8 @@ int main () {
   free(global_comp_ids);
   free(comp_ids);
 
+  yac_cfinalize();
+
   MPI_Finalize();
 
   return TEST_EXIT_CODE;

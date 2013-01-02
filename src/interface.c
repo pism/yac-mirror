@@ -39,19 +39,20 @@
 #include "communicator.h"
 #include "communicator_mpi.h"
 #include "component.h"
+#include "dep_list.h"
 #include "domain.h"
+#include "ensure_array_size.h"
 #include "event.h"
-#include "points.h"
-#include "mask.h"
 #include "fields.h"
 #include "field_interpolation.h"
-#include "interface.h"
-#include "utils.h"
-#include "dep_list.h"
 #include "grid.h"
-#include "grid_unstruct.h"
 #include "grid_reg2d.h"
+#include "grid_unstruct.h"
+#include "interface.h"
+#include "mask.h"
+#include "points.h"
 #include "search.h"
+#include "utils.h"
 
 struct pre_subdomain {
 
@@ -74,6 +75,14 @@ struct temp_subdomain {
   unsigned is_final;
 };
 
+int nbr_defined_domains = 0;
+int current_domain_id_size = 0;
+int *list_of_domain_ids;
+
+int nbr_defined_fields = 0;
+int current_field_id_size = 0;
+int *list_of_field_ids;
+
 void yac_cinit () {
   yac_init();
   return;
@@ -82,7 +91,24 @@ void yac_cinit () {
 /* -------------------------------------------------------------------------------- */
 
 void yac_cfinalize () {
+
+  /* free memory */
+
+  int i;
+  for ( i = 0; i < nbr_defined_fields; ++ i ) {
+    struct coupling_field * cpl_field = unique_id_to_pointer(list_of_field_ids[i]);
+    free_field ( cpl_field );
+  }
+
+  for ( i = 0; i < nbr_defined_domains; ++ i ) {
+    struct domain * domain = unique_id_to_pointer(list_of_domain_ids[i]);
+    free_domain ( domain );
+  }
+
+  /* close MPI */
+
   yac_finalize();
+
   return;
 }
 
@@ -158,7 +184,6 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
   component = malloc(1 * sizeof (*component) );
 
   init_component(component, comp_name);
-
 
   *comp_id = pointer_to_unique_id(component);
 
@@ -270,6 +295,10 @@ void yac_cconnect_subdomains ( int const comp_id,
   free(domain_name);
 
   *domain_id = pointer_to_unique_id(domain);
+
+  nbr_defined_domains++;
+  ENSURE_ARRAY_SIZE(list_of_domain_ids, current_domain_id_size, nbr_defined_domains);
+  list_of_domain_ids[nbr_defined_domains-1] = *domain_id;
 
   return;
 }
@@ -644,6 +673,10 @@ void yac_cdef_field ( char const * name,
 
   init_coupling_field ( cpl_field, field_name, component_id, domain,
                         points, masks, num_pointsets );
+
+  nbr_defined_fields++;
+  ENSURE_ARRAY_SIZE(list_of_field_ids, current_field_id_size, nbr_defined_fields);
+  list_of_field_ids[nbr_defined_fields-1] = *field_id;
 }
 
 /* -------------------------------------------------------------------------------- */
@@ -854,9 +887,9 @@ void yac_cput ( int const field_id,
 
     for ( i = 0; i < num_subdomains; i++) {
       for ( j = 0; j < num_pointsets; j++ ) {
-	interpolation = unique_id_to_pointer(cpl_field->interpolation_id[j]);
+        interpolation = unique_id_to_pointer(cpl_field->interpolation_id[j]);
         // Rene: we need to restrict this to  send_field[i][j][*]
-	put_field ( interpolation, send_field );
+        put_field ( interpolation, send_field );
       }
     }
 
@@ -921,7 +954,7 @@ void yac_cput ( int const field_id,
      Average data if required
      -------------------------------------------------------------------- */
 
-  if ( get_event_time_operation(cpl_field->event_id) == AVERAGE )
+  if ( get_event_time_operation(cpl_field->event_id) == TIME_AVERAGE )
     weight = 1.0 / cpl_field->time_accumulation_count;
 
   for ( i = 0; i < num_subdomains; i++) {

@@ -74,7 +74,7 @@ int create_task_list ( int nbr_transient_couples,
 #ifdef VERBOSE
     printf ("... create_task_list: transient_couple[%i].role = %i\n", i, transient_couple[i].role);
 #endif
-    if ( transient_couple[i].role != NONE ) {
+    if ( transient_couple[i].role != INACTIVE ) {
       action = 1;
       break;
     }
@@ -97,6 +97,7 @@ int create_task_list ( int nbr_transient_couples,
 
   final_search[0].role              = transient_couple[0].role;
   final_search[0].couple            = transient_couple[0].couple;
+  final_search[0].index             = transient_couple[0].index;
   final_search[0].source_comp_id    = transient_couple[0].source_comp_id;
   final_search[0].target_comp_id    = transient_couple[0].target_comp_id;
   final_search[0].domain_id         = transient_couple[0].domain_id;
@@ -125,9 +126,13 @@ int create_task_list ( int nbr_transient_couples,
            (transient_couple[j].source_domain_id  == final_search[i].source_domain_id) &&
            (transient_couple[j].target_domain_id  == final_search[i].target_domain_id) &&
            (transient_couple[j].no_interpolations == final_search[i].no_interpolations) ) {
-
-        for ( n = 0; n < final_search[i].no_interpolations; ++n )
-          if ( transient_couple[j].interpolation[n] != final_search[i].interpolation[n] ) break;
+#ifdef USE_XML2
+        int new_interpolation = compare_interpolation_lists ( transient_couple[j].couple, transient_couple[j].index,
+                                                              final_search[i].couple, final_search[i].index );
+#else
+        int new_interpolation = 0;
+#endif
+        if ( new_interpolation > 0 ) break;
 
         if ( n == final_search[i].no_interpolations ) {
           transient_couple[j].final_search_idx = i;
@@ -148,6 +153,7 @@ int create_task_list ( int nbr_transient_couples,
 
       final_search[nbr_final_searches-1].role              = transient_couple[j].role;
       final_search[nbr_final_searches-1].couple            = transient_couple[j].couple;
+      final_search[nbr_final_searches-1].index             = transient_couple[j].index;
       final_search[nbr_final_searches-1].source_comp_id    = transient_couple[j].source_comp_id;
       final_search[nbr_final_searches-1].target_comp_id    = transient_couple[j].target_comp_id;
       final_search[nbr_final_searches-1].domain_id         = transient_couple[j].domain_id;
@@ -190,6 +196,7 @@ int create_task_list ( int nbr_transient_couples,
 
   basic_search[0].role             = final_search[0].role;
   basic_search[0].couple           = final_search[0].couple;
+  basic_search[0].index            = final_search[0].index;
   basic_search[0].source_comp_id   = final_search[0].source_comp_id;
   basic_search[0].target_comp_id   = final_search[0].target_comp_id;
   basic_search[0].domain_id        = final_search[0].domain_id;
@@ -239,6 +246,7 @@ int create_task_list ( int nbr_transient_couples,
 
       basic_search[nbr_basic_searches-1].role             = final_search[j].role;
       basic_search[nbr_basic_searches-1].couple           = final_search[j].couple;
+      basic_search[nbr_basic_searches-1].index            = final_search[j].index;
       basic_search[nbr_basic_searches-1].source_comp_id   = final_search[j].source_comp_id;
       basic_search[nbr_basic_searches-1].target_comp_id   = final_search[j].target_comp_id;
       basic_search[nbr_basic_searches-1].domain_id        = final_search[j].domain_id;
@@ -339,18 +347,40 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
 #ifdef VERBOSE
       printf ("... get_transient_configuration: fill %i\n", i);
 #endif
-      (*transient_couple)[i].role              = NONE;
+      (*transient_couple)[i].role              = INACTIVE;
       (*transient_couple)[i].couple            = couple;
+      (*transient_couple)[i].index             = i;
       (*transient_couple)[i].final_search_idx  = -1;
-      (*transient_couple)[i].global_field_id   = get_transient_couple_transient_id(couple,i);
-      (*transient_couple)[i].source_comp_id    = get_source_component_id     (couple,i);
-      (*transient_couple)[i].source_domain_id  = get_source_grid_id          (couple,i);
-      (*transient_couple)[i].target_comp_id    = get_target_component_id     (couple,i);
-      (*transient_couple)[i].target_domain_id  = get_target_grid_id          (couple,i);
+      (*transient_couple)[i].global_field_id   = get_transient_couple_transient_id ( couple, i );
+      (*transient_couple)[i].source_comp_id    = get_source_component_id ( couple, i );
+      (*transient_couple)[i].target_comp_id    = get_target_component_id ( couple, i );
+      (*transient_couple)[i].source_domain_id  = get_source_grid_id ( couple, i );
+      (*transient_couple)[i].target_domain_id  = get_target_grid_id ( couple, i );
+
+      /* get the timing information for coupling */
+
+      (*transient_couple)[i].time_step         = get_component_timestep_by_component_id ((*transient_couple)[i].source_comp_id);
+      (*transient_couple)[i].coupling_period   = get_coupling_period ( couple, i );
+      (*transient_couple)[i].lag               = get_coupling_lag ( couple, i );
+
+      enum time_operation time_operation       = get_coupling_period_operation (couple,i);
+
+      if ( time_operation == T_AVERAGE ) 
+        (*transient_couple)[i].time_operation = TIME_AVERAGE;
+      else if ( time_operation == T_ACCUMULATE )
+        (*transient_couple)[i].time_operation = ACCUMULATE;
+      else
+        (*transient_couple)[i].time_operation = INSTANT;
+
+      // const char * get_component_timestep_unit_by_component_id ((*transient_couple)[i].source_comp_id);
+      // const char * get_coupling_period_unit (couple,i);
+      // const char *         get_coupling_lag_unit (couple,i);
+
+      /* get info about the interpolation */
+
       (*transient_couple)[i].no_interpolations = get_number_of_interpolations(couple,i);
       (*transient_couple)[i].interpolation     = malloc ( (*transient_couple)[i].no_interpolations * 
-                                                            sizeof( (*transient_couple)[i].interpolation[0]));
-
+                                                          sizeof( (*transient_couple)[i].interpolation[0]));
       for ( j = 0; j < (*transient_couple)[i].no_interpolations; ++j ) {
         (*transient_couple)[i].interpolation[j]  = get_interpolation_method ( couple, i, j );
       }
@@ -400,14 +430,14 @@ int get_role ( int source_comp_id, int target_comp_id,
     }         
     else {
 #ifdef VERBOSE
-      printf ("... get_role: global component %i is NONE\n", component_ids[i] ); 
+      printf ("... get_role: global component %i is INACTIVE\n", component_ids[i] ); 
 #endif
-      return NONE;
+      return INACTIVE;
     }
   }
 
   // till now this routine will not reach this point
-  return NONE;
+  return INACTIVE;
 }
 
 /* ---------------------------------------- */
@@ -438,7 +468,7 @@ void get_transient_domain ( struct transient_couple * transient,
      the same field name defined in more than one
      component of this process. */
 
-  if ( transient->role != NONE ) {
+  if ( transient->role != INACTIVE ) {
 
     for ( j = 0; j < nbr_fields; ++j ) {
       cpl_field = unique_id_to_pointer(field_ids[j]);
@@ -453,14 +483,76 @@ void get_transient_domain ( struct transient_couple * transient,
     }
 
     if ( j == nbr_fields ) {
-      printf ("WARNING: role is reset to NONE because we did not find any corresponding coupling field.\n");
-      transient->role = NONE;
+      printf ("WARNING: role is reset to INACTIVE because we did not find any corresponding coupling field.\n");
+      transient->role = INACTIVE;
     }
     else {
       transient->domain_id = pointer_to_unique_id(cpl_field->domain);
 #ifdef VERBOSE
       printf ("... get_transient_domain: domain_id is %i \n",  transient->domain_id );
 #endif
+    }
+  }
+}
+
+/* ---------------------------------------- */
+
+void set_cpl_field_events ( struct transient_couple * transient,
+                            int nbr_fields,
+                            int * field_ids ) {
+  int j;
+
+  struct coupling_field * cpl_field;
+
+  /* get the correct coupling field as we may have
+     the same field name defined in more than one
+     component of this process. */
+
+  if ( transient->role != INACTIVE ) {
+
+    for ( j = 0; j < nbr_fields; ++j ) {
+      cpl_field = unique_id_to_pointer(field_ids[j]);
+
+#ifdef VERBOSE
+      printf ("... set_cpl_field_events for %s: global_field_id %i %i \n", 
+              cpl_field->name, cpl_field->global_field_id, transient->global_field_id );
+#endif
+        if ( ( ( cpl_field->global_comp_id  == transient->source_comp_id )   ||
+               ( cpl_field->global_comp_id  == transient->target_comp_id ) ) &&
+               ( cpl_field->global_field_id == transient->global_field_id ) ) break;
+    }
+
+    if ( j == nbr_fields )
+      printf ("WARNING: No corresponding coupling field has been found for %s.\n", cpl_field->name);
+    else {
+
+      /* -------------- Basic settings ---------------
+
+      Get these values from an input file        */
+
+      struct timeFormat current;
+      struct timeFormat final;
+
+      current.day    = 0;
+      current.second = 0;
+
+      final.day      = 30;
+      final.second   = 0;
+
+      /* -------------------------------------------- */
+
+#ifdef VERBOSE
+      printf ("event for coupling field %s has been found with event ID %i .\n",
+	      cpl_field->name, cpl_field->event_id);
+#endif
+      event_add ( cpl_field->event_id,
+		  transient->coupling_period,
+		  transient->time_step,
+		  transient->lag,
+		  transient->time_operation,
+		  current,
+		  final );
+
     }
   }
 }
@@ -516,7 +608,7 @@ void create_global_comm ( int nbr_transient_couples,
     /* if not, create a new communicator */
     if ( j == index ) {
 
-      if ( transient_couple[i].role != NONE )
+      if ( transient_couple[i].role != INACTIVE )
         color = 1;
       else
         color = -1;

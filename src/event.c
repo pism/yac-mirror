@@ -87,12 +87,12 @@ void event_init ( int * event_id ) {
 
   /* initialise the struct */
 
-  event->is_set       = 0;
-  event->delta_time   = 0;
-  event->time_step    = 0;
-  event->elapsed_time = 0;
-  event->lag          = 0;
-  event->time_operation = INSTANT;
+  event->is_set          = 0;
+  event->coupling_period = 0;
+  event->time_step       = 0;
+  event->elapsed_time    = 0;
+  event->lag             = 0;
+  event->time_operation  = INSTANT;
 
   event_init_time ( event );
 
@@ -112,7 +112,7 @@ void event_free ( int event_id ) {
 /* ---------------------------------------------------------------------- */
 
 void event_add ( int event_id,
-                 int delta_time,
+                 int coupling_period,
                  int time_step,
                  int lag,
                  enum reduction_type time_operation, 
@@ -126,17 +126,16 @@ void event_add ( int event_id,
 
   /* check for free event handles is the existing list */
 
-  if ( event->is_set != 0 ) {
-    printf ("Event is not initialised. We have to stop.\n");
-  }
+  if ( event->is_set != 0 )
+    printf ("Event is not initialised. We should better stop here.\n");
 
   /* set the event triggering parameters */
 
-  event->is_set         = 1;
-  event->delta_time     = delta_time;
-  event->time_step      = time_step;
-  event->lag            = lag;
-  event->time_operation = time_operation;
+  event->is_set          = 1;
+  event->coupling_period = coupling_period;
+  event->time_step       = time_step;
+  event->lag             = lag;
+  event->time_operation  = time_operation;
 
   event->julian.current.day    = current.day;
   event->julian.current.second = current.second;
@@ -144,9 +143,8 @@ void event_add ( int event_id,
   event->julian.final.day      = final.day;
   event->julian.final.second   = final.second;
 
-  if ( lag < 0 ) {
-    printf ("The lag has to be greater than zero. We have to stop.\n");
-  }
+  if ( lag < 0 )
+    printf ("The lag has to be greater than zero. We should better stop here.\n");
 
   /* add lag times delta(t) to the current date such that we can detect
      a restart event which has to be performed lag times delta(t) before
@@ -213,7 +211,7 @@ int event_check ( int event_id ) {
 
   event->elapsed_time = event->elapsed_time + event->time_step;
 
-  if ( event->elapsed_time >= event->delta_time ) {
+  if ( event->elapsed_time >= event->coupling_period ) {
     if ( event->action == RESTART ) {
       event->action = CHECKPOINT;
     } else {
@@ -268,7 +266,7 @@ int get_event_elapsed_time ( int event_id ) {
 
 /* ----------------------------------------- */
 
-int get_event_delta_time ( int event_id ) {
+int get_event_coupling_period ( int event_id ) {
 
   struct event * event;
 
@@ -276,7 +274,7 @@ int get_event_delta_time ( int event_id ) {
 
   event = unique_id_to_pointer(event_id);
 
-  return event->delta_time;
+  return event->coupling_period;
 }
 
 /* ----------------------------------------- */

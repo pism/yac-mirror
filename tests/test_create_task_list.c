@@ -63,7 +63,7 @@ int main () {
   int action;
 
   component = malloc ( 1 * sizeof (*component) );
-  init_component_dummy ( component, "test" );
+  init_component_dummy ( component, "ICON-ocean" );
   component_ids[0] = pointer_to_unique_id(component);
 
   nbr_transient_couples = 2;
@@ -101,9 +101,12 @@ int main () {
   }
   free(transient_couple);
 
-  /* Free test for playing around */
+  /* test for playing around. As create_task_list is
+     now accessing xml info for interpolation comparison
+     nbr_transient_couples must not be larger than the
+     number of transients specified in the xml file.  */
 
-  nbr_transient_couples = 100;
+  nbr_transient_couples = 2;
 
   transient_couple = malloc ( nbr_transient_couples * sizeof(*transient_couple) );
 
@@ -142,7 +145,9 @@ void init_component_dummy (struct component * component, char const * name) {
    name_length = strlen(name);
 
    component->name = malloc ((name_length + 1) * sizeof(component->name[0]));
-
+#ifdef USE_XML2
+   init_config_xml ("coupling.xml", "coupling.xsd");
+#endif
    // store user and derived data
 
    strcpy(component->name,name);
