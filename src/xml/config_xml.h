@@ -1026,6 +1026,65 @@ int interpolation_has_parameter(const int couple_index,
       const char * parameter);
 
 /**
+ * Gets the number of parameters of given interpolation in given transient
+ * couple in given couple.
+ *
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * Make sure that interpolation_index is in range of [0,k) where k is the
+ * number of interpolations, e.g. retrieved by
+ * \ref get_number_of_interpolations. If the value exceeds this range, an error
+ * will be thrown.
+ *
+ * @param couple_index           index specifying a \<couple\> element, [0,n)
+ * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
+ * @param interpolation_index    index specifying a \<interpolation\> element [0,k]
+ * @returns number of parameters
+ */
+int get_interpolation_number_of_parameters(const int couple_index,
+      const int transient_couple_index, const int interpolation_index);
+
+/**
+ * Gets the name of the given parameter in given interpolation in given
+ * transient couple in given couple.
+ *
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * Make sure that interpolation_index is in range of [0,k) where k is the
+ * number of interpolations, e.g. retrieved by
+ * \ref get_number_of_interpolations. If the value exceeds this range, an error
+ * will be thrown.
+ *
+ * Make sure that parameter_index is in range of [0,l) where l is the number of
+ * parameters, e.g. retrieved by \ref get_interpolation_number_of_parameters.
+ * If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param couple_index           index specifying a \<couple\> element, [0,n)
+ * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
+ * @param interpolation_index    index specifying a \<interpolation\> element, [0,k]
+ * @param parameter_index        index specifying the parameter, [0,l)
+ * @returns name of attribute specified by parameter in \<interpolation\> element
+ */
+const char * get_interpolation_parameter_name(const int couple_index,
+      const int transient_couple_index, const int interpolation_index,
+      const int parameter_index);
+
+/**
  * Gets the value of the given parameter in given interpolation in given
  * transient couple in given couple.
  *
