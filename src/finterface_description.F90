@@ -125,9 +125,9 @@ module finterface_description
   !----------------------------------------------------------------------
 
   interface
-     subroutine yac_finalize () bind( c )
+     subroutine yac_cfinalize () bind( c )
        use, intrinsic :: iso_c_binding
-     end subroutine yac_finalize
+     end subroutine yac_cfinalize
   end interface
 
 #endif

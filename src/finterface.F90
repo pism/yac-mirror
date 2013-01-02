@@ -81,9 +81,12 @@ end subroutine yac_finit
 
 subroutine yac_ffinalize ( )
 
+#ifndef __WITHOUT_ISO_C_BINDING
+  use, intrinsic :: iso_c_binding
+#endif
   use finterface_description, dummy => yac_ffinalize
 
-  call yac_finalize ( )
+  call yac_cfinalize ( )
 
 end subroutine yac_ffinalize
 

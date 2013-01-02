@@ -39,19 +39,20 @@
 #include "communicator.h"
 #include "communicator_mpi.h"
 #include "component.h"
+#include "dep_list.h"
 #include "domain.h"
+#include "ensure_array_size.h"
 #include "event.h"
-#include "points.h"
-#include "mask.h"
 #include "fields.h"
 #include "field_interpolation.h"
-#include "interface.h"
-#include "utils.h"
-#include "dep_list.h"
 #include "grid.h"
-#include "grid_unstruct.h"
 #include "grid_reg2d.h"
+#include "grid_unstruct.h"
+#include "interface.h"
+#include "mask.h"
+#include "points.h"
 #include "search.h"
+#include "utils.h"
 
 struct pre_subdomain {
 
@@ -74,6 +75,10 @@ struct temp_subdomain {
   unsigned is_final;
 };
 
+int nbr_defined_fields = 0;
+int current_field_id_size = 0;
+int *list_of_field_ids;
+
 void yac_cinit () {
   yac_init();
   return;
@@ -82,7 +87,19 @@ void yac_cinit () {
 /* -------------------------------------------------------------------------------- */
 
 void yac_cfinalize () {
+
+  /* free memory */
+
+  int i;
+  for ( i = 0; i < nbr_defined_fields; ++ i ) {
+    struct coupling_field * cpl_field = unique_id_to_pointer(list_of_field_ids[i]);
+    free_field(cpl_field);
+  }
+
+  /* close MPI */
+
   yac_finalize();
+
   return;
 }
 
@@ -644,6 +661,10 @@ void yac_cdef_field ( char const * name,
 
   init_coupling_field ( cpl_field, field_name, component_id, domain,
                         points, masks, num_pointsets );
+
+  nbr_defined_fields++;
+  ENSURE_ARRAY_SIZE(list_of_field_ids, current_field_id_size, nbr_defined_fields);
+  list_of_field_ids[nbr_defined_fields-1] = *field_id;
 }
 
 /* -------------------------------------------------------------------------------- */
