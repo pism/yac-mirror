@@ -854,9 +854,9 @@ void yac_cput ( int const field_id,
 
     for ( i = 0; i < num_subdomains; i++) {
       for ( j = 0; j < num_pointsets; j++ ) {
-	interpolation = unique_id_to_pointer(cpl_field->interpolation_id[j]);
+        interpolation = unique_id_to_pointer(cpl_field->interpolation_id[j]);
         // Rene: we need to restrict this to  send_field[i][j][*]
-	put_field ( interpolation, send_field );
+        put_field ( interpolation, send_field );
       }
     }
 
@@ -921,7 +921,7 @@ void yac_cput ( int const field_id,
      Average data if required
      -------------------------------------------------------------------- */
 
-  if ( get_event_time_operation(cpl_field->event_id) == AVERAGE )
+  if ( get_event_time_operation(cpl_field->event_id) == TIME_AVERAGE )
     weight = 1.0 / cpl_field->time_accumulation_count;
 
   for ( i = 0; i < num_subdomains; i++) {

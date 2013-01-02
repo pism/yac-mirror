@@ -34,11 +34,13 @@
 #ifndef CREATE_TASK_LIST_H
 #define CREATE_TASK_LIST_H
 
+#include "event.h"
+
 enum role {
    SENDER   =  0,        //!< source component in search
    RECEIVER =  1,        //!< target component in search
    HYBRID   =  2,        //!< source and target component in search
-   NONE     = -1         //!< neither source nor target
+   INACTIVE = -1         //!< neither source nor target
 };
 
 struct transient_couple {
@@ -54,6 +56,10 @@ struct transient_couple {
   int no_interpolations; //!< number of interpolations requested
   int * interpolation;   //!< list of interpolation types
   int final_search_idx;  //!< link to final search  
+  int time_step;         //!< component time step
+  int coupling_period;   //!< coupling period for field
+  int lag;               //!< coupling time lag for field
+  enum reduction_type time_operation; //!< time reduction AVERAGE|ACCUMULATE|INSTANT
 };
 
 struct final_search {
@@ -149,6 +155,18 @@ void get_transient_domain ( struct transient_couple * transient,
                             int * field_ids );
 
 /**
+ * Insert time event information from xml file in coupling field struct.
+ *
+ * @param[in] transient  number of pairs of coupling fields
+ * @param[in] nbr_fields number of fields defined by def_field on the process
+ * @param[in] field_ids  list of (the nbr_fields) field ids
+ *
+ */
+void set_cpl_field_events ( struct transient_couple * transient,
+                            int nbr_fields,
+                            int * field_ids );
+
+/**
  * Transfer all relevant data for the search from the XML tree
  *
  * @param[in]  nbr_transient_couples  number of pairs of coupling fields
@@ -168,7 +186,7 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
  * @param[in] transient_couple      relevant information extracted from the xml file
  */
 void create_global_comm ( int nbr_transient_couples,
-			  struct transient_couple * transient_couple );
+                          struct transient_couple * transient_couple );
 
 /**
  *  \return total number of basic searches with participation of the local process

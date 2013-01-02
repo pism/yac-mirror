@@ -78,7 +78,7 @@ int main (void) {
   delta_time = 100;
   time_step  = 10;
   lag        = 0;
-  time_operation = AVERAGE;
+  time_operation = TIME_AVERAGE;
 
   event_add ( id, delta_time, time_step, lag, time_operation, current, final );
 
