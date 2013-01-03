@@ -50,7 +50,7 @@
 ! GNU General Public License for more details.
 !
 ! You should have received a copy of the GNU General Public License
-! along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+! along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
 !
 
 module finterface_description
@@ -125,9 +125,9 @@ module finterface_description
   !----------------------------------------------------------------------
 
   interface
-     subroutine yac_finalize () bind( c )
+     subroutine yac_cfinalize () bind( c )
        use, intrinsic :: iso_c_binding
-     end subroutine yac_finalize
+     end subroutine yac_cfinalize
   end interface
 
 #endif

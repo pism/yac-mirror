@@ -28,7 +28,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 #ifndef CLIPPING_H
@@ -115,5 +115,16 @@ void polygon_partial_weights ( unsigned N, struct grid_cell * source_cell, struc
   *
  **/
 void polygon_destroy ( unsigned const N );
+
+/**
+  * \brief correct interpolation weights
+  *
+  * Returns weights with a sum close to 1.0
+  *
+  * @param[in]  N                 number of source cells
+  * @param[out] weight            list of N partial weigths
+  *
+ **/
+void correct_weights ( unsigned N, double * weight );
 
 #endif // CLIPPING_H

@@ -30,7 +30,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
 
@@ -78,7 +78,7 @@ int main (void) {
   delta_time = 100;
   time_step  = 10;
   lag        = 0;
-  time_operation = AVERAGE;
+  time_operation = TIME_AVERAGE;
 
   event_add ( id, delta_time, time_step, lag, time_operation, current, final );
 

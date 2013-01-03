@@ -27,7 +27,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 #include <stdlib.h>
@@ -354,6 +354,10 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
       subdomain_global_ids = get_global_ids(get_local_domain(search), i, point_location);
 
+      if (subdomain_global_ids == NULL)
+         abort_message("ERROR(field_interpolation_tgt):global cell ids "
+                       "are undefined\n", __FILE__, __LINE__);
+
       struct grid * point_grid;
 
       point_grid = get_point_grid(points[i][points_idx]);
@@ -476,6 +480,10 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
       int const * subdomain_global_ids;
 
       subdomain_global_ids = get_global_ids(get_local_domain(search), i, point_location);
+
+      if (subdomain_global_ids == NULL)
+         abort_message("ERROR(field_interpolation_tgt):global corner or edge ids "
+                       "are undefined\n", __FILE__, __LINE__);
 
       // pack the corners into the buffers
       for (j = 0; j < num_local_ids; ++j) {

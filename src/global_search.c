@@ -20,7 +20,7 @@
  *
  * \endmsc
  *
- * -# The routine \ref init_global_search initiates the exchange of global ranks
+ * -# The routine \ref global_search_new initiates the exchange of global ranks
  *    between the source and target domains (see
  *    \ref global_search_communication_rank_exchange).
  * -# When the global ranks are exchanged:
@@ -69,7 +69,7 @@
  *
  * \endmsc
  *
- * -# In \ref init_global_search the processes of each domain (source and target)
+ * -# In \ref global_search_new the processes of each domain (source and target)
  *    compute the matching between their ranks in their domain communicator and the
  *    ranks in the global communicator, which contains of the union of both domains.
  * -# The roots of both domains send the global ranks of their domain to the global
@@ -114,7 +114,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 #include <stdlib.h>
@@ -688,7 +688,8 @@ void global_search_receive_grid_callback(struct communicator * comm,
                src_search_results[k + offset].global_id = curr_global_ids[k];
                src_search_results[k + offset].tgt_rank = msg.src_rank;
                src_search_results[k + offset].tgt_domain = remote_domain;
-               src_search_results[k + offset].local_cell_id = k;
+               src_search_results[k + offset].local_tgt_cell_id = k;
+               src_search_results[k + offset].tgt_subdomain_idx = j;
                src_search_results[k + offset].overlapping_src_cells =
                   calloc(num_subdomains,
                          sizeof(*(src_search_results[k + offset].overlapping_src_cells)));
@@ -1089,7 +1090,7 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
       if (i == search->remote_domain_size) {
 
          // There is no one to receive the ranks of the local domain, which were
-         // sent by the the root of the local domain in init_global_search. Therefore,
+         // sent by the the root of the local domain in global_search_new. Therefore,
          // we have to receive this message here and send the ranks of the local domain
          // to the root of the remote domain
          comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,

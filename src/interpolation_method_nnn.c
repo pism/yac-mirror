@@ -63,7 +63,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 #include <stdlib.h>
@@ -2151,8 +2151,12 @@ static void do_search_continue_nnn_2(void * user_data,
       comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE, method_nnn->tags.finished,
                          method_nnn->field->domain->comm, data,
                          receive_finish_msg_callback, NULL);
-   } else
+   } else {
       free_intermediate_method_data(data);
+
+      if (method_nnn->finish_callback != NULL)
+         method_nnn->finish_callback(method_nnn->finish_user_data);
+   }
 }
 
 /**

@@ -27,7 +27,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 //#define VERBOSE
@@ -51,7 +51,7 @@
 #include "interpolation_method_fixed.h"
 #include "field_interpolation.h"
 
-struct interpolation_method **fill_interpolation_method_stack ( struct coupling_field *field,
+struct interpolation_method **fill_interpolation_method_stack ( struct coupling_field *cpl_field,
                                                                 struct final_search *final_search,
                                                                 int final_search_idx,
                                                                 struct global_search *search );
@@ -60,6 +60,8 @@ int start_search ( int nbr_comps,
                    int * comp_ids,
                    int nbr_fields,
                    int * field_ids ) {
+
+#ifdef USE_XML2
 
   int i, j;
 
@@ -106,15 +108,17 @@ int start_search ( int nbr_comps,
 #ifdef VERBOSE
   printf (".. start_search: get_transient_domain\n");
 #endif
-  for ( i = 0 ; i < nbr_of_all_transient_couples; ++i ) {
+  for ( i = 0 ; i < nbr_of_all_transient_couples; ++i )
     get_transient_domain ( &transient_couple[i], nbr_fields, field_ids );
-  }
 
 #ifdef VERBOSE
   printf (".. start_search: calling create_task_list\n");
 #endif
 
   action = create_task_list ( nbr_of_all_transient_couples, transient_couple, nbr_comps, global_comp_ids );
+
+  for ( i = 0 ; i < nbr_of_all_transient_couples; ++i )
+    set_cpl_field_events ( &transient_couple[i], nbr_fields, field_ids );
 
 #ifdef VERBOSE
   printf (".. start_search: create_task_list returned %i\n", action);
@@ -250,17 +254,17 @@ int start_search ( int nbr_comps,
 
   struct field_interpolation * interpolation;
   struct interpolation_method **interpolation_method_stack;
-  struct coupling_field *field;
+  struct coupling_field *cpl_field;
 
   for ( i = 0 ; i < nbr_of_all_transient_couples; ++i ) {
 
-    field = unique_id_to_pointer(field_ids[i]);
+    cpl_field = unique_id_to_pointer(field_ids[i]);
 
     int final_search_idx = transient_couple[i].final_search_idx;
     int search_idx = final_search[final_search_idx].basic_search_idx;
 
     interpolation_method_stack =
-      fill_interpolation_method_stack ( field, final_search, final_search_idx, search[search_idx] );
+      fill_interpolation_method_stack ( cpl_field, final_search, final_search_idx, search[search_idx] );
 
     switch (transient_couple[i].role) {
 
@@ -289,15 +293,15 @@ int start_search ( int nbr_comps,
       abort_message ( "ERROR: start_search: cannot yet handle NONE.", __FILE__, __LINE__ );
     };
 
-    int nbr_point_sets = get_num_pointsets(*(field));
+    int nbr_point_sets = get_num_pointsets(*(cpl_field));
 
     for ( int points_idx = 0; points_idx < nbr_point_sets; ++points_idx ) {
       interpolation = 
-        new_field_interpolation ( field, search[search_idx], field->name,
+        new_field_interpolation ( cpl_field, search[search_idx], cpl_field->name,
                                   local_domain_is_source, local_domain_is_target,
                                   interpolation_method_stack, points_idx );
 
-      field->interpolation_id[points_idx] = pointer_to_unique_id(interpolation);
+      cpl_field->interpolation_id[points_idx] = pointer_to_unique_id(interpolation);
 
       enddef_field_interpolation(interpolation);
     }
@@ -325,12 +329,14 @@ int start_search ( int nbr_comps,
 
   destroy_config_xml ();
 
+#endif
+
   return 0;
 }
 
 /* ------------------------------------------ */
 
-struct interpolation_method **fill_interpolation_method_stack ( struct coupling_field *field,
+struct interpolation_method **fill_interpolation_method_stack ( struct coupling_field *cpl_field,
                                                                 struct final_search *final_search,
                                                                 int final_search_idx,
                                                                 struct global_search *search ) {
@@ -344,9 +350,11 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
   int couple_idx      = final_search[final_search_idx].couple;
   int no_interpolations = final_search[final_search_idx].no_interpolations;
 
-  domain_comm = get_domain_comm(field->domain);
+  domain_comm = get_domain_comm(cpl_field->domain);
 
   interpolation_method_stack = malloc ( (no_interpolations+1) * sizeof(*interpolation_method_stack) );
+
+#ifdef USE_XML2
 
   for ( j = 0; j < no_interpolations; ++j ) {
 
@@ -373,7 +381,7 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
     case (AVERAGE):
       {
         // int mh = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "mask_handling" );
-        interpolation_method_stack[j] = new_interpolation_method_avg ( search, field, 0 );
+        interpolation_method_stack[j] = new_interpolation_method_avg ( search, cpl_field, 0 );
         break;
       }
 
@@ -385,9 +393,8 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
           abort_message ( "ERROR: start_search:  N_NEAREST_NEIGHBOR requires n!", __FILE__, __LINE__ );
 
         nn = get_interpolation_parameter_value_int ( couple_idx, transient_idx, interpolation_idx, "n" );
-	printf ("n nearest neighbours: %i\n", nn);
 
-        interpolation_method_stack[j] = new_interpolation_method_nnn ( search, field, nn, 0 );
+        interpolation_method_stack[j] = new_interpolation_method_nnn ( search, cpl_field, nn, 0 );
 
         break;
       }
@@ -401,11 +408,11 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
         enforced_cons = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "enforced_conservation" );
         partial_cov   = interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "partial_coverage" );
 
-	printf ("CONSERVATIVE: enforced_conservation: %i, partial_coverage: %i\n", enforced_cons, partial_cov);
+        printf ("CONSERVATIVE: enforced_conservation: %i, partial_coverage: %i\n", enforced_cons, partial_cov);
 
         abort_message ( "ERROR: start_search: conservative remapping not yet implemented!", __FILE__, __LINE__ );
 
-        //interpolation_method_stack[j] = new_interpolation_method_cons_remap ( search, field, 0 );
+        //interpolation_method_stack[j] = new_interpolation_method_cons_remap ( search, cpl_field, 0 );
         break;
       }
 
@@ -413,7 +420,7 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
       {
         abort_message ( "ERROR: start_search: index based repartitioning not yet implemented!",
                         __FILE__, __LINE__ );
-        //interpolation_method_stack[j] = new_interpolation_method_index ( search, field, 0 );
+        //interpolation_method_stack[j] = new_interpolation_method_index ( search, cpl_field, 0 );
         break;
       }
 
@@ -446,7 +453,7 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
 
         abort_message ( "ERROR: start_search: patch recovery interpolation not yet implemented!",
                         __FILE__, __LINE__ );
-        //interpolation_method_stack[j] = new_interpolation_method_nnn ( search, field, 0 );
+        //interpolation_method_stack[j] = new_interpolation_method_nnn ( search, cpl_field, 0 );
         break;
       }
 
@@ -454,10 +461,10 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
       {
         double fixed_value;
 
-	if ( interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "user_value" ) == 0 )
+        if ( interpolation_has_parameter ( couple_idx, transient_idx, interpolation_idx, "user_value" ) == 0 )
           abort_message ( "ERROR: start_search: FIXED_VALUE requires a value defined by the user!", __FILE__, __LINE__ );
 
-	fixed_value = get_interpolation_parameter_value_double ( couple_idx, transient_idx, interpolation_idx, "user_value" );
+        fixed_value = get_interpolation_parameter_value_double ( couple_idx, transient_idx, interpolation_idx, "user_value" );
 
         interpolation_method_stack[j] = new_interpolation_method_fixed ( fixed_value, search, domain_comm );
         break;
@@ -467,7 +474,7 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
       {
         abort_message ( "ERROR: start_search: user defined interpolation not yet implemented!",
                         __FILE__, __LINE__ );
-        //interpolation_method_stack[j] = new_interpolation_method_user ( search, field, 0 );
+        //interpolation_method_stack[j] = new_interpolation_method_user ( search, cpl_field, 0 );
         break;
       }
 
@@ -475,7 +482,7 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
       {
         abort_message ( "ERROR: start_search: interpolation check not yet implemented!",
                         __FILE__, __LINE__ );
-        //interpolation_method_stack[j] = new_interpolation_method_check ( search, field, 0 );
+        //interpolation_method_stack[j] = new_interpolation_method_check ( search, cpl_field, 0 );
         break;
       }
 
@@ -484,7 +491,7 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
                       __FILE__, __LINE__ );
     };
   }
-
+#endif
   interpolation_method_stack[no_interpolations] = NULL;
 
   return interpolation_method_stack;

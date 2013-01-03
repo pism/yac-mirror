@@ -32,7 +32,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
 
@@ -229,6 +229,8 @@ int main () {
 
   free(global_comp_ids);
   free(comp_ids);
+
+  yac_cfinalize();
 
   MPI_Finalize();
 

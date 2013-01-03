@@ -30,7 +30,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 #ifdef HAVE_CONFIG_H
@@ -899,8 +899,8 @@ void comm_unpack_mpi(void * in_buffer, int in_count, int * position,
                        struct communicator comm) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
-void comm_translate_ranks(struct communicator comm_a, struct communicator comm_b,
-                          unsigned * ranks) {
+void comm_translate_ranks_mpi(struct communicator comm_a, struct communicator comm_b,
+                              unsigned * ranks) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
 void comm_finalize_mpi() {

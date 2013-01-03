@@ -32,7 +32,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 #ifndef EVENT_H
@@ -50,9 +50,9 @@ enum action_type {
 };
 
 enum reduction_type {
-  INSTANT    = 0,
-  ACCUMULATE = 1,
-  AVERAGE    = 2,
+  INSTANT      = 0,
+  ACCUMULATE   = 1,
+  TIME_AVERAGE = 2,
 };
 
 struct timeFormat {
@@ -67,8 +67,8 @@ struct timeStruct {
 
 struct event {
   int is_set;
-  int delta_time;
   int time_step;
+  int coupling_period;
   int elapsed_time;
   int lag;
   struct timeStruct julian;
@@ -103,7 +103,7 @@ void event_free ( int event_id );
 
 void event_add ( int event_id,
                  int delta_time,
-                 int time_step,
+                 int coupling_period,
                  int lag, 
                  enum reduction_type time_operation, 
                  struct timeFormat current,
@@ -116,11 +116,11 @@ int event_check ( int event_id );
 
 int get_event_lag ( int event_id );
 
+int get_event_coupling_period ( int event_id );
+
 int get_event_time_step ( int event_id );
 
 int get_event_elapsed_time ( int event_id );
-
-int get_event_delta_time ( int event_id );
 
 int get_event_time_operation ( int event_id );
 

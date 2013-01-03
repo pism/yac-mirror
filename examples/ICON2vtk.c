@@ -30,13 +30,12 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
 
 #include <stdlib.h>
 #include <stdio.h>
-#include <malloc.h>
 #include <math.h>
 #include <string.h>
 #ifndef ANSI_C

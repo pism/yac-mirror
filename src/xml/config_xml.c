@@ -27,9 +27,8 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
-
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
@@ -38,7 +37,7 @@
 #include "config_xml.h"
 #include "interpolation_enum.h"
 
-
+#ifdef USE_XML2
 
 //* macros and constants representing xml elements and attributes *************/
 
@@ -106,6 +105,8 @@ static const char STRING_EMPTY[] = "Passed string is empty.";
 static const char NULL_POINTER_COMPONENT[] = "Passed component pointer is NULL.";
 static const char NULL_POINTER_TRANSIENT[] = "Passed transient pointer is NULL.";
 static const char NULL_POINTER_GRID[] = "Passed grid pointer is NULL.";
+static const char PARAMETER_NOT_CONTAINED[] = "Interpolation parameter no. %d is not contained in XML tree. \n";
+static const char ATTRIBUTE_INDEX_OUT_OF_BOUNDS[] = "Invalid parameter: attribute index out of bounds.";
 static const char ATTRIBUTE_NOT_FOUND[] = "Attribute called '%s' not found.";
 static const char ATTRIBUTE_NOT_FOUND_IN_TRANSIENT_COUPLE[] = "No attribute %s found in transient couple %d in couple %d.";
 static const char COMPONENT_NOT_CONTAINED[] = "Component no. %d is not contained in XML tree. \n";
@@ -207,6 +208,8 @@ static const xmlNodePtr get_interpolation_node(const int couple_index,
       const int transient_couple_index, const int interpolation_index);
 
 static const xmlNodePtr nth_node(xmlNodePtr parent_node, int n);
+
+static const xmlAttrPtr nth_attribute(xmlNodePtr parent_node, int n);
 
 static const xmlNodePtr get_node_by_name(xmlNodePtr parent_node,
       const char * name);
@@ -1181,6 +1184,79 @@ int get_number_of_interpolations(const int couple_index,
    return no;
 }
 
+int compare_interpolation_lists(const int couple_index_1,
+      const int transient_couple_index_1, const int couple_index_2,
+      const int transient_couple_index_2) {
+   check_couple_parameters(couple_index_1, transient_couple_index_1, __LINE__);
+   check_couple_parameters(couple_index_2, transient_couple_index_2, __LINE__);
+
+   // first list
+   xmlNodePtr transient_couple_node_1 = get_transient_couple_node(
+         couple_index_1, transient_couple_index_1);
+   xmlNodePtr interpolation_requirements_node_1 = get_node_by_name(
+         transient_couple_node_1, INTERPOLATION_REQUIREMENTS);
+
+   // second list
+   xmlNodePtr transient_couple_node_2 = get_transient_couple_node(
+         couple_index_2, transient_couple_index_2);
+   xmlNodePtr interpolation_requirements_node_2 = get_node_by_name(
+         transient_couple_node_2, INTERPOLATION_REQUIREMENTS);
+
+   int no_1 = get_number_of_elements_of_name(interpolation_requirements_node_1,
+            INTERPOLATION);
+   int no_2 = get_number_of_elements_of_name(interpolation_requirements_node_2,
+            INTERPOLATION);
+   if (no_1 != no_2) {
+      return 0;
+   }
+
+   // compare all interpolations in list
+   int i;
+   for (i = 0; i < no_1; i++) {
+      enum interpolation_list interpolation_method_1 = get_interpolation_method(
+            couple_index_1, transient_couple_index_1, i);
+      enum interpolation_list interpolation_method_2 = get_interpolation_method(
+            couple_index_2, transient_couple_index_2, i);
+      if (interpolation_method_1 != interpolation_method_2) {
+         return 0;
+      }
+      
+      int parameters_1 = get_interpolation_number_of_parameters(couple_index_1,
+            transient_couple_index_1, i);
+      int parameters_2 = get_interpolation_number_of_parameters(couple_index_2,
+            transient_couple_index_2, i);
+      if (parameters_1 != parameters_2) {
+         return 0;
+      }
+      
+      // compare all parameters in interpolation
+      int j;
+      for (j = 0; j < parameters_1; j++) {
+         // check if parameter names are different
+         const char * name_1 = get_interpolation_parameter_name(couple_index_1,
+               transient_couple_index_1, i, j);
+         const char * name_2 = get_interpolation_parameter_name(couple_index_2,
+               transient_couple_index_2, i, j);
+         if (strcmp(name_1, name_2)) {
+            return 0;
+         }
+
+         // check if parameter values are different
+         const char * value_1 = get_interpolation_parameter_value_string(
+               couple_index_1, transient_couple_index_1, i, name_1);
+         const char * value_2 = get_interpolation_parameter_value_string(
+               couple_index_2, transient_couple_index_2, i, name_2);
+         if (strcmp(value_1, value_2)) {
+            return 0;
+         }
+      }
+      
+   }
+
+   return 1;
+}
+
+
 enum interpolation_list get_interpolation_method(const int couple_index,
       const int transient_couple_index, const int interpolation_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
@@ -1223,6 +1299,46 @@ int interpolation_has_parameter(const int couple_index,
       return 1;   // has parameter
    }
    return 0;   // does not have parameter
+}
+
+int get_interpolation_number_of_parameters(const int couple_index,
+      const int transient_couple_index, const int interpolation_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr interpolation_node = get_interpolation_node(couple_index,
+         transient_couple_index, interpolation_index);
+   xmlAttrPtr attr;
+   int number = 0;
+   for (attr = interpolation_node->properties; attr != NULL; attr =
+         attr->next) {
+      // if attribute different from "method"
+      if (xmlStrcmp(attr->name, (const xmlChar *) METHOD)) {
+         number = number + 1;
+      }
+   }
+
+   return number;
+}
+
+const char * get_interpolation_parameter_name(const int couple_index,
+      const int transient_couple_index, const int interpolation_index,
+      const int parameter_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr interpolation_node = get_interpolation_node(couple_index,
+         transient_couple_index, interpolation_index);
+   // parameter_index + 1, because we don't want to count attribute 'method'
+   xmlAttrPtr attr = nth_attribute(interpolation_node, parameter_index + 1);
+   if (attr == NULL) {
+      char message[100];
+      snprintf(message, sizeof(message), PARAMETER_NOT_CONTAINED,
+            parameter_index);
+      strcat(message, ATTRIBUTE_INDEX_OUT_OF_BOUNDS);
+      abort_message(message, __FILE__, __LINE__);
+   }
+
+   xmlChar * attr_name = attr->name;
+   return (const char *) attr_name;
 }
 
 const char * get_interpolation_parameter_value_string(const int couple_index,
@@ -1665,6 +1781,18 @@ static const xmlNodePtr nth_node(xmlNodePtr parents_node, int n) {
    return NULL;
 }
 
+static const xmlAttrPtr nth_attribute(xmlNodePtr parent_node, int n) {
+   xmlAttrPtr attr;
+   int i = 0;
+   for (attr = parent_node->properties; attr != NULL; attr = attr->next) {
+      if (i == n) {
+         return attr;
+      }
+      ++i;
+   }
+   return NULL;
+}
+
 static const xmlNodePtr get_node_by_name(xmlNodePtr parent_node,
       const char * name) {
    xmlNodePtr node = parent_node->children;
@@ -1710,3 +1838,14 @@ static int is_numeric(const char * s) {
    strtod(s, &p);
    return (*p == '\0');
 }
+
+
+#else
+
+void init_config_xml(const char * xml_filename, const char * schema_filename) {
+#ifdef VERBOSE
+  printf ( "WARNING: Compiled without xml support!\n");
+#endif
+}
+
+#endif

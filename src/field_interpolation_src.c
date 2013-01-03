@@ -27,7 +27,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 #include <stdlib.h>
@@ -92,6 +92,7 @@ struct field_interpolation_src {
    struct field_interpolation_vtable * vtable;
    struct communicator * comm;
    struct global_search * search;
+   struct interpolation_method ** methods;
 
    struct field_interpolation_src_tags tags;
 
@@ -795,6 +796,7 @@ new_field_interpolation_src(struct coupling_field * field,
    interp_src->num_subdomains = get_num_subdomains(get_local_domain(interp_src->search));
    interp_src->num_pointsets = get_num_pointsets(*field);
    interp_src->halo_comm = get_domain_comm(field->domain);
+   interp_src->methods = methods;
    generate_field_interpolation_tag(interp_src, field->name, other_field_name);
 
    unsigned i, j, comm_size;
@@ -898,6 +900,8 @@ field_interpolation_src_enddef(struct field_interpolation * interpolation) {
 
    comm_wait(interp_src->comm, interp_src->tags.point_data_header_recv);
    comm_wait(interp_src->halo_comm, interp_src->tags.halo_recv);
+   enddef_interpolation_method(interp_src->methods);
+   interp_src->methods = NULL;
 }
 
 /**

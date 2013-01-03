@@ -27,7 +27,7 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
 #include <stdlib.h>
@@ -67,6 +67,7 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
    cpl_field->time_accumulation_count = 0;
 
    cpl_field->interpolation_id = malloc ( num_pointsets * sizeof(cpl_field->interpolation_id) );
+
    for ( i = 0; i < num_pointsets; ++i ) cpl_field->interpolation_id[i] = -1; 
 
    /* -------------- Basic settings ----------------
@@ -95,11 +96,14 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
    delta_time = 100;
    time_step  = 10;
    lag        = 0;
-   time_operation = AVERAGE;
+   time_operation = INSTANT;
+
+   // initialise the event handling
 
    event_init ( &(cpl_field->event_id) );
-   event_add ( cpl_field->event_id, delta_time, time_step, lag, time_operation, current,
-               final );
+
+   // events are defined in create_task_list.c by routine set_cpl_field_events
+   // based on what we got from the xml world.
 
    //-------------------------------
    // test consistency of input data

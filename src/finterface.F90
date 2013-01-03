@@ -63,7 +63,7 @@
 ! GNU General Public License for more details.
 !
 ! You should have received a copy of the GNU General Public License
-! along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+! along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
 !
 
 !
@@ -81,9 +81,12 @@ end subroutine yac_finit
 
 subroutine yac_ffinalize ( )
 
+#ifndef __WITHOUT_ISO_C_BINDING
+  use, intrinsic :: iso_c_binding
+#endif
   use finterface_description, dummy => yac_ffinalize
 
-  call yac_finalize ( )
+  call yac_cfinalize ( )
 
 end subroutine yac_ffinalize
 
