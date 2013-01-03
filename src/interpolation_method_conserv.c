@@ -1067,7 +1067,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     get_grid_cell ( *grid, global_ids[n], &TargetCell );
 
-    // initialise a the list of source cells
+    // initialise the list of source cells
 
     nSourceCells = 0;
 
@@ -1098,6 +1098,9 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // in case we have to share information we have to determine
     // master and servants for each target cells 
 
+    weight_provenance[n].master_rank       = comm_rank;
+    weight_provenance[n].nbr_servant_ranks = 0;
+
     if ( source_target_relation->num_other_src_ranks > 0 ) {
 
       for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i )
@@ -1107,16 +1110,11 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
       if ( comm_rank == weight_provenance[n].master_rank ) {
         weight_provenance[n].nbr_servant_ranks = source_target_relation->num_other_src_ranks;
         weight_provenance[n].servant_ranks =
-          malloc ( source_target_relation->num_other_src_ranks * sizeof(weight_provenance[n].servant_ranks) );
+          malloc ( source_target_relation->num_other_src_ranks * sizeof((*weight_provenance).servant_ranks) );
         for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i ) 
           weight_provenance[n].servant_ranks[i] = source_target_relation->other_src_ranks[i];
       }
       else weight_provenance[n].nbr_servant_ranks = -1 * source_target_relation->num_other_src_ranks;
-    }
-
-    else {
-      weight_provenance[n].master_rank = comm_rank;
-      weight_provenance[n].nbr_servant_ranks = 0;
     }
 
     i = 0;
@@ -1151,6 +1149,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     for ( i = 0; i < nSourceCells; ++i )
       free_grid_cell ( &SourceCell[i] );
 
+    free_grid_cell ( &TargetCell );
+
     free(SourceCell);
   }
 
@@ -1162,11 +1162,14 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   int *num_sends = 0;
   int in_place;
 
+  // detetermine the send and receive operations
+
   for ( n = 0; n < num_cells; ++n ) {
 
     if ( weight_provenance[n].nbr_servant_ranks != 0 ) {
 
-      // prepare exchange among source cells for this target
+      // prepare exchange among source cells for this target.
+      // note that master_rank can be different for individual target cells.
 
       if ( weight_provenance[n].master_rank == comm_rank ) {
 
@@ -1205,38 +1208,72 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   // fill send buffer
   // todo: initialise send_msg[index].nbr_weights and send_msg[index].nbr_target_cells
 
-  for ( n = 0; n < num_cells; ++n ) {
+  struct send_buffer {
+    unsigned tgt_buffer_size;
+    unsigned wgt_buffer_size;
+    unsigned nbr_target_cells;
+    unsigned nbr_target_weights;
+    unsigned nbr_items[2];
+    int * source_cell_id;
+    int * target_cell_id;
+    int * source_subdomain_id;
+    int * nbr_weights;
+    double * weight;
+  };
 
-    if ( weight_provenance[n].rank_list_index > -1 ) {
+  struct send_buffer * send_msg;
 
-      int index = weight_provenance[n].rank_list_index;
+  if ( *num_sends > 0 ) {
 
-      if ( weight_provenance[n].master_rank == comm_rank ) {
+    send_msg = malloc ( *num_sends * sizeof(*send_msg) );
 
-        int j = send_msg[index].nbr_weights
-
-        send_msg[index].nbr_target_cells++;
-
-	send_msg[index].target_cell_id[i] = weight_provenance[n].target_cell_id;
-	send_msg[index].nbr_weights      += weight_provenance[n].nbr_weights;
-
-	for ( i = 0; i < weight_provenance[n].nbr_weights; ++i ) {
-	   send_msg[index].source_cell_id[j+i]      = weight_provenance[n].source_cell_id[i];
-	   send_msg[index].source_subdomain_id[j+i] = weight_provenance[n].source_subdomain_id[i];
-	   send_msg[index].weight[j+i]              = weight_provenance[n].weight[i];
-	}
-      }
-
-      else {
-        recv_msg[index].size++;
-
-      }
-
+    for ( i = 0; i < *num_sends; ++i ) {
+      send_msg[i].tgt_buffer_size     = 0;
+      send_msg[i].wgt_buffer_size     = 0;
+      send_msg[i].nbr_items[0]        = 0;
+      send_msg[i].nbr_items[1]        = 0;
+      send_msg[i].nbr_weights         = malloc ( send_msg[i].tgt_buffer_size * sizeof((*send_msg).nbr_weights) );
+      send_msg[i].target_cell_id      = malloc ( send_msg[i].tgt_buffer_size * sizeof((*send_msg).target_cell_id) );
+      send_msg[i].source_subdomain_id = malloc ( send_msg[i].wgt_buffer_size * sizeof((*send_msg).source_subdomain_id) );
+      send_msg[i].source_cell_id      = malloc ( send_msg[i].wgt_buffer_size * sizeof((*send_msg).source_cell_id) );
+      send_msg[i].weight              = malloc ( send_msg[i].wgt_buffer_size * sizeof((*send_msg).weight) );
     }
 
+    for ( n = 0; n < num_cells; ++n ) {
+
+      if ( ( weight_provenance[n].master_rank == comm_rank ) &&
+           ( weight_provenance[n].nbr_servant_ranks > 0    ) ) {
+
+        int index = weight_provenance[n].rank_list_index;
+
+        int j = send_msg[index].nbr_target_weights;
+
+        send_msg[index].nbr_items[0]++;
+        send_msg[index].nbr_items[1] += weight_provenance[n].nbr_weights;
+
+	ENSURE_ARRAY_SIZE ( send_msg[index].nbr_weights,    send_msg[index].tgt_buffer_size, send_msg[index].nbr_items[0] );
+	ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id, send_msg[index].tgt_buffer_size, send_msg[index].nbr_items[0] );
+
+	ENSURE_ARRAY_SIZE ( send_msg[index].source_cell_id,      send_msg[index].wgt_buffer_size, send_msg[index].nbr_items[1] );
+	ENSURE_ARRAY_SIZE ( send_msg[index].source_subdomain_id, send_msg[index].wgt_buffer_size, send_msg[index].nbr_items[1] );
+	ENSURE_ARRAY_SIZE ( send_msg[index].weight,              send_msg[index].wgt_buffer_size, send_msg[index].nbr_items[1] );
+
+        // store data in send buffer
+
+        send_msg[index].target_cell_id[i] = weight_provenance[n].target_cell_id;
+        send_msg[index].nbr_weights[i]    = weight_provenance[n].nbr_weights;
+
+        for ( i = 0; i < weight_provenance[n].nbr_weights; ++i ) {
+          send_msg[index].source_cell_id[j+i]      = weight_provenance[n].source_cell_id[i];
+          send_msg[index].source_subdomain_id[j+i] = weight_provenance[n].source_subdomain_id[i];
+          send_msg[index].weight[j+i]              = weight_provenance[n].weight[i];
+        }
+
+      }
+    }
   }
 
-  int nbr_items;
+  int nbr_items[2];
   int recv_buffer_size = 0;
   int * recv_buffer_int;
   double * recv_buffer_dble;
@@ -1245,44 +1282,67 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     // receive header to get the length of data
 
-    comm_recv_callback ( 1, COMM_UINT, receives_rank_list[i],
+    comm_recv_callback ( 2, COMM_UINT, receives_rank_list[i],
                          method_conserv->tags.header_exchange,
-                         comm, &nbr_items, recv_callback, NULL );
+                         comm, nbr_items, recv_callback, NULL );
 
     // receive data; instead, receive data in callback routine??
     // use COMM_ANYSOURCE instead?? In this case the third argument would contain the sender rank.
     // can we make use of struct comm_message ?
 
-    ENSURE_ARRAY_SIZE ( recv_buffer_int, recv_buffer_size, nbr_items );
-    ENSURE_ARRAY_SIZE ( recv_buffer_dble, recv_buffer_size, nbr_items );
+    ENSURE_ARRAY_SIZE ( recv_buffer_int, recv_buffer_size, nbr_items[0] );
 
-    comm_recv_callback ( nbr_items, COMM_UINT, receives_rank_list[i],
+    // receive list of target cell IDs
+    comm_recv_callback ( nbr_items[0], COMM_INT, receives_rank_list[i],
                          method_conserv->tags.global_id_exchange,
                          comm, recv_buffer_int, recv_callback, NULL );
 
-    comm_recv_callback ( nbr_items, COMM_DBLE, receives_rank_list[i],
+    // receive number of weights per target cell
+    comm_recv_callback ( nbr_items[0], COMM_INT, receives_rank_list[i],
+                         method_conserv->tags.global_id_exchange,
+                         comm, recv_buffer_int, recv_callback, NULL );
+
+    ENSURE_ARRAY_SIZE ( recv_buffer_int, recv_buffer_size, nbr_items[1] );
+    ENSURE_ARRAY_SIZE ( recv_buffer_dble, recv_buffer_size, nbr_items[1] );
+
+    // receive source cell IDs
+    comm_recv_callback ( nbr_items[1], COMM_INT, receives_rank_list[i],
+                         method_conserv->tags.weight_exchange,
+                         comm, recv_buffer_dble, recv_callback, NULL );
+
+    // receive subdomain IDs
+    comm_recv_callback ( nbr_items[1], COMM_INT, receives_rank_list[i],
+                         method_conserv->tags.weight_exchange,
+                         comm, recv_buffer_dble, recv_callback, NULL );
+
+    // receive weights
+    comm_recv_callback ( nbr_items[1], COMM_DBLE, receives_rank_list[i],
                          method_conserv->tags.weight_exchange,
                          comm, recv_buffer_dble, recv_callback, NULL );
   }
-
-  int send_buffer_size = 0;
-  int * send_buffer_int;
-  double * send_buffer_dble;
 
   for ( i = 0; i < *num_sends; ++i ) {
 
     // send header
 
-    comm_bsend ( &nbr_items, 1, COMM_UINT, sends_rank_list[i],
+    comm_bsend ( &send_msg[i].nbr_items, 2, COMM_UINT, sends_rank_list[i],
                  method_conserv->tags.header_exchange, comm );
 
-    ENSURE_ARRAY_SIZE ( send_buffer_int, recv_buffer_size, nbr_items );
-    ENSURE_ARRAY_SIZE ( send_buffer_dble, recv_buffer_size, nbr_items );
+    // send data
 
-    comm_bsend ( send_buffer_int, nbr_items, COMM_UINT, sends_rank_list[i],
+    comm_bsend ( &send_msg[i].target_cell_id, nbr_items[0], COMM_INT, sends_rank_list[i],
                  method_conserv->tags.global_id_exchange, comm );
 
-    comm_bsend ( send_buffer_dble, nbr_items, COMM_DBLE, sends_rank_list[i],
+    comm_bsend ( &send_msg[i].nbr_weights, nbr_items[0], COMM_INT, sends_rank_list[i],
+                 method_conserv->tags.global_id_exchange, comm );
+
+    comm_bsend ( &send_msg[i].source_cell_id, nbr_items[1], COMM_INT, sends_rank_list[i],
+                 method_conserv->tags.weight_exchange, comm );
+
+    comm_bsend ( &send_msg[i].source_subdomain_id, nbr_items[1], COMM_INT, sends_rank_list[i],
+                 method_conserv->tags.weight_exchange, comm );
+
+    comm_bsend ( &send_msg[i].weight, nbr_items[1], COMM_DBLE, sends_rank_list[i],
                  method_conserv->tags.weight_exchange, comm );
 
   }
