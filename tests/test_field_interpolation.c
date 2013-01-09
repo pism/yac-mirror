@@ -44,10 +44,13 @@
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_avg.h"
 #include "field_interpolation.h"
+#include "utils.h"
 
 int main(void) {
 
    unsigned i;
+
+   int component_id = pointer_to_unique_id(NULL);
 
    { // simple fixed value "interpolation" on a single process
 
@@ -159,8 +162,8 @@ int main(void) {
          struct points ** points_set[2] = {points_per_subdomain[0],
                                            points_per_subdomain[1]};
 
-         init_coupling_field(field+0, "source field", 0, &l_domain_p1, points_set + 0, NULL, 1);
-         init_coupling_field(field+1, "target field", 2, &l_domain_p2, points_set + 1, NULL, 1);
+         init_coupling_field(field+0, "source field", component_id, &l_domain_p1, points_set + 0, NULL, 1);
+         init_coupling_field(field+1, "target field", component_id, &l_domain_p2, points_set + 1, NULL, 1);
 
          // set up fixed interpolation method
 
