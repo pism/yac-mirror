@@ -125,6 +125,16 @@ public class Model {
 	public List<String> getTransientStandardNames(Align align) {
 		return getHalf(align).transientStandardNames;
 	}
+	
+	public boolean hasSeveral(Align align, String transientStandardName) {
+		int number = 0;
+		for (String name : getHalf(align).transientStandardNames) {
+			if (name.equals(transientStandardName)) {
+				++number;
+			}
+		}
+		return (number > 1);
+	}
 
 	public List<String> getGridNames(Align align) {
 		return getHalf(align).gridNames;

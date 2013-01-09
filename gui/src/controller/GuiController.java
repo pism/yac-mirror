@@ -189,33 +189,37 @@ public class GuiController {
 	public void checkCheckBox(Align align, int index) {
 		model.setLastSelectedTransientPanelIndex(align, index);
 		uncheckUnconnectedTransientCheckBoxes(align);
-		
+
 		// if target checkbox for couple
 		if (model.hasLastSelectedTransient(align.getOther())) {
 			Connection connection = model.setConnection(align, index);
-			drawLine(align.getOther(), align, connection.getSourceIndex(), 
+			drawLine(align.getOther(), align, connection.getSourceIndex(),
 					index);
 			resetLastSelectedTransientPanelIndices();
-//			expandTransientPanel(align.getOther(), connection.getSourceIndex());
+			// expandTransientPanel(align.getOther(),
+			// connection.getSourceIndex());
 			// enable all checkboxes again
 			enableAllCheckBoxes();
-		} 
-		
+		}
+
 		// if source checkbox
-		else {	
+		else {
 			// disable all but the ones with the same transient standard name
 			String transientStandardName = model.getTransientStandardName(
 					align, index);
-			disableCheckBoxes(align.getOther(), transientStandardName);
-			disableAllCheckBoxesButThis(align, index);
+			disableAllCheckBoxesBut(align.getOther(), transientStandardName);
+			disableAllCheckBoxesBut(align, index);
 		}
-		
+
 		check(align, index);
 	}
 
 	public void uncheckCheckBox(Align align, int index) {
 		// if source has been checked again
-		if (model.isSource(align, index)) {
+		String transientStandardName = model.getTransientStandardName(align,
+				index);
+		if (model.isSource(align, index)
+				&& model.hasSeveral(align.getOther(), transientStandardName)) {
 			checkCheckBox(align, index);			
 			return;
 		}
@@ -228,7 +232,7 @@ public class GuiController {
 		uncheckUnconnectedTransientCheckBoxes(align.getOther());
 		enableAllCheckBoxes();
 	}
-	
+
 	private TransientPanel getTransientPanel(Align align, int index) {
 		return gui.getComponentPanel(align).getTransientPanel(index);
 	}
@@ -291,7 +295,7 @@ public class GuiController {
 		model.resetLastSelectedTransientPanelIndex(Align.LEFT);
 		model.resetLastSelectedTransientPanelIndex(Align.RIGHT);
 	}
-	
+
 	private void check(Align align, int index) {
 		getTransientPanel(align, index).check();
 	}
@@ -314,12 +318,20 @@ public class GuiController {
 		}
 	}
 
-	private void disableCheckBoxes(Align align, String transientStandardName) {
+	/**
+	 * Disables all CheckBoxes on side align but the ones that have the given
+	 * transient standard name.
+	 * 
+	 * @param align
+	 *            LEFT or RIGHT
+	 * @param transientStandardName
+	 */
+	private void disableAllCheckBoxesBut(Align align,
+			String transientStandardName) {
 		for (int i = 0; i < model.getSize(align); i++) {
-			ComponentPanel componentPanel = gui.getComponentPanel(align);
-			TransientPanel transientPanel = componentPanel.getTransientPanel(i);
+			TransientPanel transientPanel = getTransientPanel(align, i);
 			if (model.getTransientStandardName(align, i).equals(
-					transientStandardName)) {
+					transientStandardName) && !model.isConnected(align, i)) {
 				transientPanel.enableCheckBox();
 			} else {
 				transientPanel.disableCheckBox();
@@ -327,23 +339,21 @@ public class GuiController {
 		}
 	}
 
-//	private void enableCheckBoxes(Align align, String transientStandardName) {
-//		for (int i = 0; i < model.getSize(align); i++) {
-//			ComponentPanel componentPanel = gui.getComponentPanel(align);
-//			componentPanel.getTransientPanel(i).enableCheckBox();
-//		}
-//	}
-	
-	private void disableAllCheckBoxesButThis(Align align, int index) {
+	/**
+	 * Disables all CheckBoxes on side align but the one at index.
+	 * 
+	 * @param align
+	 * @param index
+	 */
+	private void disableAllCheckBoxesBut(Align align, int index) {
 		for (int i = 0; i < model.getSize(align); i++) {
 			if (i == index) {
 				continue;
 			}
-			ComponentPanel componentPanel = gui.getComponentPanel(align);
-			componentPanel.getTransientPanel(i).disableCheckBox();
+			getTransientPanel(align, i).disableCheckBox();
 		}
 	}
-	
+
 	private void enableAllCheckBoxes() {
 		for (int i = 0; i < model.getSize(Align.LEFT); i++) {
 			ComponentPanel componentPanel = gui.getComponentPanel(Align.LEFT);
