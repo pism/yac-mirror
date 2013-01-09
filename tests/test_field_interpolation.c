@@ -219,6 +219,9 @@ int main(void) {
       free_field(field+0);
       free_field(field+1);
 
+      free_points(points+0);
+      free_points(points+1);
+
       global_search_delete(search[0]);
       global_search_delete(search[1]);
 
