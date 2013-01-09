@@ -854,8 +854,6 @@ void yac_cput ( int const field_id,
   static int coupling   = 0;
   static int end_of_run = 0;
 
-  double weight;
-
   cpl_field = unique_id_to_pointer(field_id);
 
   /* --------------------------------------------------------------------
@@ -954,13 +952,14 @@ void yac_cput ( int const field_id,
      Average data if required
      -------------------------------------------------------------------- */
 
-  if ( get_event_time_operation(cpl_field->event_id) == TIME_AVERAGE )
-    weight = 1.0 / cpl_field->time_accumulation_count;
+  if ( get_event_time_operation(cpl_field->event_id) == TIME_AVERAGE ) {
+    double weight = 1.0 / cpl_field->time_accumulation_count;
 
-  for ( i = 0; i < num_subdomains; i++) {
-    for ( j = 0; j < num_pointsets; j++ ) {
-      for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
-        cpl_field->send_field_acc[i][j][m] *= weight;
+    for ( i = 0; i < num_subdomains; i++) {
+      for ( j = 0; j < num_pointsets; j++ ) {
+        for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
+          cpl_field->send_field_acc[i][j][m] *= weight;
+        }
       }
     }
   }
