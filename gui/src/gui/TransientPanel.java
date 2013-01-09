@@ -1,7 +1,12 @@
+/**
+ * 
+ */
 package gui;
 
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.Point;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -12,150 +17,199 @@ import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
 
 import util.Align;
+import controller.GuiController;
 
 /**
- * javax.swing.JPanel for Transient.<br>
+ * @author teresa
  * 
- * Visualizes transient of component with coupling information.
  */
 public class TransientPanel extends JPanel implements ActionListener {
-	
-	private static final long serialVersionUID = 839446233619483048L;
+
+	private static final long serialVersionUID = 4825501860818004826L;
+
 	private static final Color TRANSIENT_BACKGROUND = Color.white;
-	private static final Dimension TRANSIENT_MAX_SIZE = new Dimension(250, 25);
 	private static final int TRANSIENT_GAP = 5;
+	private static final String GRID_LABEL_PREFIX = "Grid: ";
 
+	private JCheckBox checkBox;
+
+	private Align align;
+	private int index;
 	private GuiController guiController;
-	private final Align align;
-	private final int index;
-	private final JCheckBox checkBox;
-	private Point checkBoxPosition;
 
-	/**
-	 * @param transientStandardName transient standard name of transient
-	 * @param index position where to appear on the panel
-	 */
-	public TransientPanel(String transientStandardName, int index, Align align) {
+	public TransientPanel(Align align, int index, String transientStandardName,
+			String gridName) {
+
+		// init members
 		this.index = index;
 		this.align = align;
 		guiController = GuiController.getInstance();
-		checkBox = new JCheckBox();
-		setLayout(new BoxLayout(this, BoxLayout.LINE_AXIS));
+
+		// init layout
+		setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
 		setBackground(TRANSIENT_BACKGROUND);
-		setMaximumSize(TRANSIENT_MAX_SIZE);
-		JLabel label = new JLabel(transientStandardName, SwingConstants.LEFT);
+
+		JPanel basePanel = new JPanel();
+		basePanel.setLayout(new GridBagLayout());
+		GridBagConstraints c = new GridBagConstraints();
+		basePanel.setBackground(TRANSIENT_BACKGROUND);
+		
+		// label: transient standard name
+		JLabel label = new JLabel(transientStandardName);
 		label.setBorder(BorderFactory.createEmptyBorder(TRANSIENT_GAP,
 				TRANSIENT_GAP, TRANSIENT_GAP, TRANSIENT_GAP));
-
-		switch (align) {
-		case LEFT:
-			add(label);
-			add(Box.createHorizontalGlue());
-			checkBox.setBackground(TRANSIENT_BACKGROUND);
-			add(checkBox);
-			break;
-		case RIGHT:
-			checkBox.setBackground(TRANSIENT_BACKGROUND);
-			add(checkBox);
-			add(Box.createRigidArea(new Dimension(TRANSIENT_GAP, 0)));
-			add(label);
-			break;
-		default:
-			add(label);
-			break;
+		
+		// label: grid name
+		JLabel gridLabel = new JLabel(GRID_LABEL_PREFIX + gridName);
+		gridLabel.setBorder(BorderFactory.createEmptyBorder(0, TRANSIENT_GAP,
+				0, TRANSIENT_GAP));
+		
+		// checkbox
+		checkBox = new JCheckBox();
+		checkBox.setBackground(TRANSIENT_BACKGROUND);
+		
+		// arrange: left side
+		if (align.isLeft()) {
+			
+			// label
+			c.fill = GridBagConstraints.HORIZONTAL;
+			c.anchor = GridBagConstraints.LINE_START;
+			c.weightx = 1;
+			c.gridx = 0;
+			c.gridy = 0;
+			basePanel.add(label, c);
+			
+			// checkbox
+			c.anchor = GridBagConstraints.LINE_END;
+			c.weightx = 0;
+			c.gridx = 1;
+			c.gridy = 0;
+			basePanel.add(checkBox, c);
+			
+			// grid
+			c.anchor = GridBagConstraints.LINE_START;
+			c.weightx = 1;
+			c.gridx = 0;
+			c.gridy = 1;
+			basePanel.add(gridLabel, c);
+		} 
+		
+		// arrange: right side
+		else {
+			
+			// checkbox
+			c.fill = GridBagConstraints.HORIZONTAL;
+			c.anchor = GridBagConstraints.LINE_START;
+			c.weightx = 0;
+			c.gridx = 0;
+			c.gridy = 0;
+			basePanel.add(checkBox, c);
+			
+			// label
+			c.anchor = GridBagConstraints.LINE_START;
+			c.weightx = 1;
+			c.gridx = 1;
+			c.gridy = 0;
+			basePanel.add(label, c);
+			
+			// grid
+			c.anchor = GridBagConstraints.LINE_START;
+			c.weightx = 1;
+			c.gridx = 1;
+			c.gridy = 1;
+			basePanel.add(gridLabel, c);
 		}
+
+		add(basePanel);
 
 		checkBox.addActionListener(this);
 	}
 
-	/**
-	 * @return position of CheckBox relative to GlassPane
-	 */
-	public Point getCheckBoxPosition() {
-		if (checkBoxPosition == null) {
-			calculateCheckBoxPosition();
+	@Deprecated
+	public void expand() {
+		JPanel expandingPanel = new JPanel();
+		expandingPanel.setLayout(new BoxLayout(expandingPanel,
+				BoxLayout.LINE_AXIS));
+		expandingPanel.setBackground(TRANSIENT_BACKGROUND);
+		JCheckBox checkBox = new JCheckBox();
+		checkBox.setBackground(TRANSIENT_BACKGROUND);
+		if (align.isLeft()) {
+			// fill space to the right
+			expandingPanel.add(Box.createHorizontalGlue());
+			// checkbox
+			expandingPanel.add(checkBox);
+		} else {
+			// checkbox
+			expandingPanel.add(checkBox);
+			// gap
+			expandingPanel.add(Box.createRigidArea(new Dimension(TRANSIENT_GAP,
+					0)));
+			// fill space to the right
+			expandingPanel.add(Box.createHorizontalGlue());
 		}
-		return checkBoxPosition;
+		add(expandingPanel);
 	}
 
-	/**
-	 * Uncheck the CheckBox.
-	 */
 	public void uncheck() {
 		if (checkBox.isSelected()) {
 			checkBox.setSelected(false);
 		}
 	}
+	
+	public void check() {
+		if (!checkBox.isSelected()) {
+			checkBox.setSelected(true);
+		}
+	}
+	
+	public boolean isChecked() {
+		return checkBox.isSelected();
+	}
+	
+	public void disableCheckBox() {
+		checkBox.setEnabled(false);
+	}
+	
+	public void enableCheckBox() {
+		checkBox.setEnabled(true);
+	}
 
-	/**
-	 * Specifies behavior of checking/unchecking CheckBox.
-	 */
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see
-	 * java.awt.event.ActionListener#actionPerformed(java.awt.event.ActionEvent)
-	 */
+	public Point getCheckBoxPosition() {
+		return calculateCheckBoxPosition();
+	}
+
 	@Override
-	public void actionPerformed(ActionEvent arg0) {
-		
+	public void actionPerformed(ActionEvent actionEvent) {
+
 		// if the other side is not loaded do nothing
-		if (!guiController.guiStateisFullyLoaded()) {
-			guiController.uncheckAll(align);
+		if (!guiController.stateFullyLoaded()) {
+			guiController.uncheckAllCheckBoxes(align);
+			// TODO look if it was unchecked
 			return;
 		}
 
 		// checkbox has been unchecked
-		if (!checkBox.isSelected()) {		
-			guiController.resetSelectedTransients();
-			if (guiController.isConnectedTransient(align, index)) {
-				disconnect();
-			}
+		if (!checkBox.isSelected()) {
+			guiController.uncheckCheckBox(align, index);
+			// TODO look if it was unchecked
 			return;
 		}
 
-		// if checkBox position has not been calculated yet, do it now
-		if (checkBoxPosition == null) {
-			calculateCheckBoxPosition();
-		}
-
 		// checkbox has been checked
-		guiController.uncheckOtherTransientCheckBoxes(align, index);
-		guiController.setLastSelectedTransient(align, index);		
-		if (guiController.hasSelectedTransient(align.getOther())) {
+		guiController.checkCheckBox(align, index);
 
-			// connect to other side and draw line
-			guiController.connectTransientToOtherSide(align, index);
-
-			// set last selected to 0
-			guiController.resetSelectedTransients();
-		}
 	}
 
-	/**
-	 * Calculates the position of CheckBox relative to GlassPane and saves it in
-	 * member checkBoxPosition.
-	 */
-	private void calculateCheckBoxPosition() {
+	private Point calculateCheckBoxPosition() {
 		int x = checkBox.getX();
 		int y = checkBox.getY();
 		y += checkBox.getHeight() / 2;
 		if (align.isLeft()) {
 			x += checkBox.getWidth();
 		}
-		checkBoxPosition = guiController.getPointOnGlassPane(this, x, y);
-	}
-
-	/**
-	 * Disconnect this transient from transient on other component.
-	 */
-	private void disconnect() {
-		guiController.uncheckOtherTransientCheckBoxes(align, index);
-		guiController.disconnectTransient(align, index);
-		guiController.uncheckTransientCheckBoxes(align.getOther());		
+		return new Point(x, y);
 	}
 
 }

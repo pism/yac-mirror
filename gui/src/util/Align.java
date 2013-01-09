@@ -5,7 +5,7 @@ package util;
  * right side.
  */
 public enum Align {
-
+	
 	LEFT,
 	RIGHT;
 	
@@ -50,5 +50,5 @@ public enum Align {
 			return false;
 		}
 	}
-	
+
 }

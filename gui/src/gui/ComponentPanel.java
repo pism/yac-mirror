@@ -1,186 +1,142 @@
 /**
- * @file ComponentPanel.java
- *
- * @copyright Copyright  (C)  2013 Teresa Holfeld <teresa.holfeld@zmaw.de>
- *
- * @version 1.0
- * @author Teresa Holfeld <teresa.holfeld@zmaw.de>
- *
- * This file is part of YAC.
- *
- * YAC is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * YAC is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with YAC.  If not, see <http://www.gnu.org/licenses/>.
+ * 
  */
-
 package gui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.File;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 
 import util.Align;
-import util.OpenFileChooser;
-import xml.Component;
+import util.ConsoleErrorHandler;
+import controller.GuiController;
 
 /**
- * javax.swing.JPanel for Component, holding transients with coupling 
- * information.<br>
+ * @author teresa
  * 
- * Visualizes Component on GUI.<br>
- * 
- * Member Component componentModel holds information about represented 
- * component.
  */
 public class ComponentPanel extends JPanel {
 
-	private static final long serialVersionUID = 6236075465182952575L;
+	private static final long serialVersionUID = 616085318672002223L;
+
+	private static final String DEFAULT_TITLE_LEFT = "Component 1";
+	private static final String DEFAULT_TITLE_RIGHT = "Component 2";
+	private static final String BUTTON_TOOLTIP = "Click to load component";
+	private static final String BODY_TITLE = "Transients";
 	private static final int BODY_GAP = 10;
-	
-	private GuiController guiController;
+
 	private JPanel headerPanel;
 	private JPanel bodyPanel;
 	private JButton titleButton;
-	private HashMap<String, TransientPanel> transientPanels;
-	private ArrayList<String> transientStandardNames;
-	private final Align align;
-	
-	/**
-	 * @param parent CouplingGui where ComponentPanel will be placed on
-	 * @param defaultTitle will be printed as title
-	 * @param align positioned at left or right side
-	 */
-	public ComponentPanel(String defaultTitle, Align align) {
-		guiController = GuiController.getInstance();
-		transientPanels = new HashMap<String, TransientPanel>();
-		transientStandardNames = new ArrayList<String>();
+	private HashMap<Integer, TransientPanel> transientPanels;
+
+	private Align align;
+	private GuiController guiController;
+
+	public ComponentPanel(Align align) {
 		this.align = align;
 		setLayout(new BorderLayout());
-		initHeader(defaultTitle);
+		guiController = GuiController.getInstance();
+		transientPanels = new HashMap<Integer, TransientPanel>();
+		initHeader();
 		initBody();
 	}
-	
-	/**
-	 * Return TransientPanel at given index.
-	 * 
-	 * @param index of transient
-	 * @return TransientPanel at index
-	 */
-	public TransientPanel getTransientPanel(int index) {
-		String transientStandardName = transientStandardNames.get(index);
-		return transientPanels.get(transientStandardName);
+
+	public void setButtonTitle(String title) {
+		titleButton.setText(title);
 	}
 
-	/**
-	 * Paint component panel with all transients.
-	 */
-	/* (non-Javadoc)
-	 * @see javax.swing.JComponent#paintComponent(java.awt.Graphics)
-	 */
+	public void loadTransientPanels(List<String> transientStandardNames,
+			List<String> gridNames) {
+		transientPanels.clear();
+		if (transientStandardNames.size() != gridNames.size()) {
+			ConsoleErrorHandler
+					.error("Lists transientStandardNames and gridNames are expected to be of equal size.");
+			return;
+		}
+		for (int i = 0; i < transientStandardNames.size(); i++) {
+			TransientPanel panel = new TransientPanel(align, i,
+					transientStandardNames.get(i), gridNames.get(i));
+			transientPanels.put(i, panel);
+		}
+	}
+
+	public TransientPanel getTransientPanel(int index) {
+		return transientPanels.get(index);
+	}
+
 	@Override
 	public void paintComponent(Graphics graphics) {
 		super.paintComponent(graphics);
 		this.setBackground(Color.white);
 		graphics.setColor(Color.black);
-		
-		bodyPanel.removeAll();
-		
-		Component componentModel = guiController.getComponentModel(align);
-		if (componentModel != null) {
-			
-			titleButton.setText(componentModel.getName());
 
-			// <transients>
-			bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)));
-//			List<Integer> transientIds = guiController.getTransientIds(align);
-			List<String> transientStandardNames = guiController.getTransientStandardNames(align);
-//			Map<Integer, String> transients = componentModel.getTransients()();
-//			List<Integer> transientIds = new ArrayList<Integer>(
-//					transients.keySet());
-//			Collections.sort(transientIds);
-			int i = 0;
-			for (String transientStandardName : transientStandardNames) {
-				TransientPanel transientPanel;
-//				String transientStandardName = transientStandardNames.get(i);
+		bodyPanel.removeAll();
+
+		if (!transientPanels.isEmpty()) {
+			GridBagConstraints c = new GridBagConstraints();
+			for (int i = 0; i < transientPanels.size(); i++) {
 				
-				// objects already present? -> just repaint? 
-				if (transientPanels.containsKey(transientStandardName)) {
-					// reuse old ones
-					transientPanel = transientPanels.get(transientStandardName);
-				} else {	
-					// create new objects
-					transientPanel = new TransientPanel(transientStandardName,
-							i, align);
-					transientPanels.put(transientStandardName, transientPanel);
-					this.transientStandardNames.add(transientStandardName);
-				}
-				bodyPanel.add(transientPanel);
-				bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)));
-				++i;
+				// add TransientPanel to body
+				c.fill = GridBagConstraints.HORIZONTAL;
+				c.gridx = 0;
+				c.gridy = i*2;
+				c.weightx = 1;
+				bodyPanel.add(transientPanels.get(i), c);
+				
+				// leave some space
+				c.gridx = 0;
+				c.gridy = i * 2 + 1;
+				bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)),
+						c);
 			}
 			
-			validate();	// makes components appear e.g. after resize
-			
+			// fill space on bottom to make transients start on top
+			c.weighty = 1;
+			bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)),
+					c);
 		}
+
+		validate();
 	}
-	
-	/**
-	 * Initialize empty header panel with title button and its onClick 
-	 * functionality.
-	 * 
-	 * @param defaultTitle will set the default title of title button
-	 */
-	private void initHeader(String defaultTitle) {
+
+	private void initHeader() {
 		headerPanel = new JPanel();
-		titleButton = new JButton(defaultTitle);
-		// TODO make it look nice
-//		titleButton.setBorderPainted(false);
-//		titleButton.setBackground(Color.white);
-		final ComponentPanel parent = this;
-		titleButton.addActionListener(new ActionListener() {			
+		if (align.isLeft()) {
+			titleButton = new JButton(DEFAULT_TITLE_LEFT);
+		} else {
+			titleButton = new JButton(DEFAULT_TITLE_RIGHT);
+		}
+		titleButton.setToolTipText(BUTTON_TOOLTIP);
+		titleButton.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				OpenFileChooser fileChooser = new OpenFileChooser(parent);
-				File file = fileChooser.chooseFile();
-				guiController.loadComponentIntoComponentPanel(file, parent,
-						align);
+				guiController.openComponent(align);
 			}
 		});
 		headerPanel.add(titleButton);
 		add(headerPanel, BorderLayout.NORTH);
 	}
-	
-	/**
-	 * Initialize empty body panel.
-	 */
+
 	private void initBody() {
 		bodyPanel = new JPanel();
-		bodyPanel.setLayout(new BoxLayout(bodyPanel, BoxLayout.PAGE_AXIS));
-		bodyPanel.setBorder(BorderFactory.createTitledBorder("Transients"));
+//		bodyPanel.setLayout(new BoxLayout(bodyPanel, BoxLayout.PAGE_AXIS));
+//		bodyPanel.setBorder(BorderFactory.createTitledBorder(BODY_TITLE));
+		bodyPanel.setLayout(new GridBagLayout());
+		bodyPanel.setBorder(BorderFactory.createTitledBorder(BODY_TITLE));
 		add(bodyPanel, BorderLayout.CENTER);
 	}
+
 }
