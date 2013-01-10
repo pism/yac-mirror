@@ -40,6 +40,8 @@ enum masked {
    MASKED         = 2, // all associated cells are masked
 };
 
+// -----------------------------------------------------------------------------
+
 static void
 do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                                          struct interpolation_plan_element ** plan_stack,
@@ -70,6 +72,8 @@ set_finish_callback ( struct interpolation_method * method,
                       void (*callback)(void * user_data),
                       void * user_data);
 
+// -----------------------------------------------------------------------------
+
 static struct interpolation_method_vtable
 interpolation_method_conserv_vtable = {do_search_interpolation_method_conserv,
 				       enddef_interpolation_method_conserv,
@@ -96,6 +100,26 @@ struct interpolation_method_conserv {
   struct interpolation_method_conserv_tags tags;
 };
 
+/**
+ * Data structure that is used to pass data from the routine
+ * do_search_interpolation_method_conserv to do_search_continue_conserv.
+ * (do_search_continue_conserv is the callback routine passed to
+ *  exchange_results_init)
+ */
+
+struct weight_provenance {
+  int rank_list_index;
+  int target_cell_id;
+  int master_rank;
+  int nbr_servant_ranks;
+  int * servant_ranks;
+  int nbr_weights;
+  int * source_cell_id;
+  double * weight;
+};
+
+// -----------------------------------------------------------------------------
+
 static void generate_tag_string ( char * buf, size_t buffer_size,
                                   char const * tag_base_str,
                                   char const * source_domain_name,
@@ -114,6 +138,7 @@ static void generate_tag_string ( char * buf, size_t buffer_size,
     abort_message ( "ERROR(generate_tag_string): truncation", __FILE__, __LINE__ );
 }
 
+// -----------------------------------------------------------------------------
 
 static void
 generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv * method ) {
@@ -182,6 +207,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    free(str_buf);
 }
 
+// -----------------------------------------------------------------------------
 
 struct interpolation_method *
 new_interpolation_method_conserv_mask ( struct global_search * search,
@@ -216,8 +242,7 @@ new_interpolation_method_conserv_mask ( struct global_search * search,
   return (struct interpolation_method *)method;
 }
 
-
-
+// -----------------------------------------------------------------------------
 
 struct interpolation_method *
 new_interpolation_method_conserv ( struct global_search * search,
@@ -260,6 +285,8 @@ static int insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
   }
 }
 
+// -----------------------------------------------------------------------------
+
 /** reorders the arrays global_ids, x_coordinates and y_coordinates such
   * that the cells specified in the put_to_front array are at the
   * beginning of the three arrays
@@ -292,23 +319,7 @@ void reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordi
   }
 }
 
-/**
- * Data structure that is used to pass data from the routine
- * do_search_interpolation_method_conserv to do_search_continue_conserv.
- * (do_search_continue_conserv is the callback routine passed to
- *  exchange_results_init)
- */
-
-struct weight_provenance {
-  int rank_list_index;
-  int target_cell_id;
-  int master_rank;
-  int nbr_servant_ranks;
-  int * servant_ranks;
-  int nbr_weights;
-  int * source_cell_id;
-  double * weight;
-};
+// -----------------------------------------------------------------------------
 
 struct search_data_conserv {
 
@@ -431,6 +442,8 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
   }
 }
 
+// -----------------------------------------------------------------------------
+
 /**
  * Check for source cells that are required for the interpolation, which are located on
  * other source processes or on another local subdomain (which the target cell is
@@ -503,6 +516,8 @@ check_for_remote_cells ( int ** remote_cells, unsigned * num_remote_cells,
     }
   }
 }
+
+// -----------------------------------------------------------------------------
 
 /**
  * Gets the subdomain indices and the local indices of source cells that are
@@ -596,6 +611,8 @@ get_subdomain_indices ( int * other_subdomain_cells, unsigned num_other_subdomai
   }
 }
 
+// -----------------------------------------------------------------------------
+
 /**
  * generates the interpolation_plan_element based on the collected search data
  *
@@ -617,6 +634,7 @@ get_subdomain_indices ( int * other_subdomain_cells, unsigned num_other_subdomai
  *                                              other_subdomain_cells
  * @param[in]  num_other_subdomain_cells        number of cells in other_subdomain_cells
  */
+
 static struct interpolation_plan_element *
 generate_interpolation_plan_conserv ( struct search_data_conserv * data,
                                       int * remote_cells, int * remote_cell_ranks,
@@ -731,6 +749,8 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
   return plan;
 }
+
+// -----------------------------------------------------------------------------
 
 /**
  * callback routine passed to exchange_results_init by
@@ -862,6 +882,8 @@ static void do_search_continue_conserv ( void * user_data,
        method_conserv->finish_callback(method_conserv->finish_user_data);
 }
 
+// -----------------------------------------------------------------------------
+
 /**
  * checks for masked source cells in the search results
  *
@@ -903,6 +925,8 @@ static void check_mask ( enum masked * is_masked, struct dep_list tgt_to_src,
    }
 }
 
+// -----------------------------------------------------------------------------
+
 /**
  * compresses the search results into a single dependency list and an array containing
  * a matching between found target cells and an associated local subdomain
@@ -928,6 +952,7 @@ static void check_mask ( enum masked * is_masked, struct dep_list tgt_to_src,
  * @param[in]  points_idx              which cell set of the domain is to be used for
  *                                     the interpolation
  */
+
  static void
  compact_search_results ( struct dep_list * compact_tgt_to_src,
                           unsigned * tgt_to_subdomain, unsigned * num_interpolated_cells,
@@ -1023,6 +1048,8 @@ static void check_mask ( enum masked * is_masked, struct dep_list tgt_to_src,
    set_dependencies(compact_tgt_to_src, *num_interpolated_cells,
                     num_src_per_tgt, compact_tgt_to_src_deps);
 }
+
+// -----------------------------------------------------------------------------
 
 static void
 do_search_interpolation_method_conserv ( struct interpolation_method ** method,
@@ -1424,6 +1451,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
 }
 
+// -----------------------------------------------------------------------------
 
 static void 
 enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
@@ -1438,6 +1466,7 @@ enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
     method[1]->vtable->enddef(method + 1);
 }
 
+// -----------------------------------------------------------------------------
 
 static void 
 get_source_exchange_data_interpolation_method_conserv ( struct interpolation_method ** method,
@@ -1451,12 +1480,14 @@ get_source_exchange_data_interpolation_method_conserv ( struct interpolation_met
   method_conserv->data_request = NULL;
 }
 
+// -----------------------------------------------------------------------------
 
 static
 void delete_interpolation_method_conserv ( struct interpolation_method * method ) {
   free(method);
 }
 
+// -----------------------------------------------------------------------------
 
 static struct global_search *
 get_global_search(struct interpolation_method * method) {
@@ -1464,8 +1495,7 @@ get_global_search(struct interpolation_method * method) {
   return ((struct interpolation_method_conserv*)(method))->search;
 } 
 
-
-
+// -----------------------------------------------------------------------------
 
 static void
 recv_callback ( struct communicator * comm, struct comm_message message, void * user_data ) {
@@ -1570,7 +1600,7 @@ recv_callback ( struct communicator * comm, struct comm_message message, void * 
   free(weights);
 }
 
-
+// -----------------------------------------------------------------------------
 
 // Rene: needs to stay like this
 
