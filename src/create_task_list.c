@@ -622,9 +622,9 @@ void create_global_comm ( int nbr_transient_couples,
       if ( color == 1 )
         basic_search[basic_index].global_comm = new_comm;
 
-      ++index;
       pair_of_domain_ids[index*2+0] = transient_couple[i].source_domain_id;
       pair_of_domain_ids[index*2+1] = transient_couple[i].target_domain_id;
+      index++;
     }
   }
   free(pair_of_domain_ids);
