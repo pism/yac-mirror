@@ -29,7 +29,6 @@
  * You should have received a copy of the GNU General Public License
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
-
 #include <stdlib.h>
 #include <string.h>
 #ifdef DEBUG
@@ -642,7 +641,7 @@ void print_non_overlapping_cells(struct field_interpolation_tgt * interp_tgt,
 
       struct dep_list const * overlapping_cells;
 
-      overlapping_cells = get_matching_local_cell_ids(*search, i);
+      overlapping_cells = get_matching_local_cell_ids(search, i);
 
       if (overlapping_cells == NULL) continue;
 
@@ -715,7 +714,7 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
    interp_tgt->num_subdomains = get_num_subdomains(get_local_domain(search));
    interp_tgt->comm = get_communicator(search);
 #ifdef DEBUG
-   interp_tgt->domain = search->local_domain;
+   interp_tgt->domain = get_local_domain(search);
    interp_tgt->point_location = field->points[0][points_idx]->location;
 #endif
    generate_field_interpolation_tag(interp_tgt, search, field, other_field_name);
@@ -805,7 +804,7 @@ void print_non_interpolated_points(struct field_interpolation_tgt * interp_tgt) 
          unsigned const * curr_interpolated_points;
 
          num_interpolated_points = curr_recv_list_to->num_deps_per_element[j];
-         curr_interpolated_points = get_dependencies_of_element(curr_recv_list_to, j);
+         curr_interpolated_points = get_dependencies_of_element(*curr_recv_list_to, j);
 
          for (k = 0; k < num_interpolated_points; ++k)
             if (point_is_interpolated[j][curr_interpolated_points[k]] == 0) {

@@ -798,6 +798,9 @@ new_field_interpolation_src(struct coupling_field * field,
    interp_src->halo_comm = get_domain_comm(field->domain);
    interp_src->methods = methods;
    generate_field_interpolation_tag(interp_src, field->name, other_field_name);
+   interp_src->total_num_interpolated_points = 0;
+   init_dep_list(&interp_src->send_list);
+   interp_src->send_ranks = NULL;
 
    unsigned i, j, comm_size;
 
@@ -812,26 +815,26 @@ new_field_interpolation_src(struct coupling_field * field,
                               sizeof(*(interp_src->plans)));
    for (i = 0; i < num_interpolation_methods+1; ++i)
       interp_src->plans[i] = NULL;
-   unsigned * num_interpolated_points_per_method;
-   num_interpolated_points_per_method = calloc(
-      num_interpolation_methods,
-      sizeof(*(num_interpolated_points_per_method)));
 
-   {
+   unsigned num_open_target_requests = 0;
+   for (i = 0; i < comm_size; ++i)
+      if (source_process_has_overlap_with(interp_src->search, i))
+         num_open_target_requests++;
+
+   if (num_open_target_requests > 0) {
+
       struct temp_point_search_data * search_data;
       search_data = malloc(1 * sizeof(*search_data));
       search_data->methods = methods;
       search_data->interp_src = interp_src;
       search_data->num_interpolation_methods = num_interpolation_methods;
-      search_data->num_interpolated_points_per_method = num_interpolated_points_per_method;
+      search_data->num_interpolated_points_per_method = calloc(
+         num_interpolation_methods, sizeof(*(search_data->num_interpolated_points_per_method)));
 
       set_finish_callback_interpolation_method(methods, method_finish_callback,
                                                search_data);
 
-      search_data->num_open_target_requests = 0;
-      for (i = 0; i < comm_size; ++i)
-         if (source_process_has_overlap_with(interp_src->search, i))
-            search_data->num_open_target_requests++;
+      search_data->num_open_target_requests = num_open_target_requests;
       search_data->num_target_requests = 0;
       search_data->target_requests = malloc(search_data->num_open_target_requests *
                                             sizeof(*(search_data->target_requests)));
@@ -854,19 +857,19 @@ new_field_interpolation_src(struct coupling_field * field,
 
    interp_src->halo_send_points = NULL;
    interp_src->halo_recv_points = NULL;
-   interp_src->num_halo_send_points_per_msg = malloc(halo_comm_size *
+   interp_src->num_halo_send_points_per_msg = calloc(halo_comm_size,
       sizeof(*(interp_src->num_halo_send_points_per_msg)));
-   interp_src->num_halo_recv_points_per_msg = malloc(halo_comm_size *
+   interp_src->num_halo_recv_points_per_msg = calloc(halo_comm_size,
       sizeof(*(interp_src->num_halo_recv_points_per_msg)));
-   interp_src->halo_send_ranks = malloc(halo_comm_size *
+   interp_src->halo_send_ranks = calloc(halo_comm_size,
       sizeof(*(interp_src->halo_send_ranks)));
-   interp_src->halo_recv_ranks = malloc(halo_comm_size *
+   interp_src->halo_recv_ranks = calloc(halo_comm_size,
       sizeof(*(interp_src->halo_recv_ranks)));
    interp_src->num_halo_send_messages = 0;
    interp_src->num_halo_recv_messages = 0;
 
    interp_src->num_halo_recv_points_per_points_set =
-      malloc(interp_src->num_pointsets *
+      calloc(interp_src->num_pointsets,
              sizeof(*(interp_src->num_halo_recv_points_per_points_set)));
 
    for (i = 0; i < halo_comm_size; ++i)

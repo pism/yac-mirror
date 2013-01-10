@@ -44,10 +44,13 @@
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_avg.h"
 #include "field_interpolation.h"
+#include "utils.h"
 
 int main(void) {
 
    unsigned i;
+
+   int component_id = pointer_to_unique_id(NULL);
 
    { // simple fixed value "interpolation" on a single process
 
@@ -159,8 +162,8 @@ int main(void) {
          struct points ** points_set[2] = {points_per_subdomain[0],
                                            points_per_subdomain[1]};
 
-         init_coupling_field(field+0, "source field", 0, &l_domain_p1, points_set + 0, NULL, 1);
-         init_coupling_field(field+1, "target field", 2, &l_domain_p2, points_set + 1, NULL, 1);
+         init_coupling_field(field+0, "source field", component_id, &l_domain_p1, points_set + 0, NULL, 1);
+         init_coupling_field(field+1, "target field", component_id, &l_domain_p2, points_set + 1, NULL, 1);
 
          // set up fixed interpolation method
 
@@ -219,6 +222,9 @@ int main(void) {
       free_field(field+0);
       free_field(field+1);
 
+      free_points(points+0);
+      free_points(points+1);
+
       global_search_delete(search[0]);
       global_search_delete(search[1]);
 
@@ -236,5 +242,200 @@ int main(void) {
 
       reset_interpolation_method();
    }
+
+   { // simple fixed value "interpolation" on a single process
+     // for two domains that do not overlap -> points are not interpolated
+     // add "#define DEBUG" in field_interpolation_tgt.c to get a list of
+     // the respective points
+
+      //--------------------
+      // set up global search
+      //--------------------
+
+         // one directional global search with two domains on two processes with one subdomain each
+
+         // comm worlds on both processes
+         struct communicator comm_p1, comm_p2;
+
+         init_local_comm(&comm_p1);
+         init_local_comm(&comm_p2);
+         
+         // named comms for the domains on both processes
+         struct communicator comm_named_p1, comm_named_p2;
+
+         init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
+         init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
+
+         // define a domain on P1
+
+         struct grid grid_p1;
+         unsigned num_cells[2] = {2,2};
+         unsigned cyclic[2] = {0,0};
+         double coordiantes_x[2][3] = {{-1,0,1}, {-181.5,-180.5,180.5}};
+         double coordiantes_y[2][3] = {{-1,0,1}, {-1,0,1}};
+
+         init_reg2d_grid(&grid_p1, coordiantes_x[0], coordiantes_y[0],
+                         num_cells, cyclic);
+
+         struct subdomain subdomain_p1;
+
+         int global_corner_ids_p1[9] = {0,1,2,3,4,5,6,7,8};
+         unsigned corner_is_on_rank_p1[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
+         int global_cell_ids_p1[4] = {0,1,2,3};
+         unsigned cell_is_on_rank_p1[4] = {-1,-1,-1,-1};
+         int global_edge_ids_p1[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
+         unsigned edge_is_on_rank_p1[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
+
+         init_subdomain_unstruct(&subdomain_p1, &grid_p1, comm_named_p1,
+                                 global_corner_ids_p1, corner_is_on_rank_p1,
+                                 global_cell_ids_p1, cell_is_on_rank_p1,
+                                 global_edge_ids_p1, edge_is_on_rank_p1);
+
+         struct domain l_domain_p1;
+
+         struct subdomain * blocks_p1[1] = {&subdomain_p1};
+
+         init_domain(&l_domain_p1, &comm_named_p1, blocks_p1, 1, "domain_p1");
+
+         // define a domain on P2, which matches the one on P1
+
+         struct grid grid_p2;
+
+         init_reg2d_grid(&grid_p2, coordiantes_x[1], coordiantes_y[1],
+                         num_cells, cyclic);
+
+         struct subdomain subdomain_p2;
+
+         int global_corner_ids_p2[9] = {0,1,2,3,4,5,6,7,8};
+         unsigned corner_is_on_rank_p2[9] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
+         int global_cell_ids_p2[4] = {0,1,2,3};
+         unsigned cell_is_on_rank_p2[4] = {-1,-1,-1,-1};
+         int global_edge_ids_p2[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
+         unsigned edge_is_on_rank_p2[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
+
+         init_subdomain_unstruct(&subdomain_p2, &grid_p2, comm_named_p2,
+                                 global_corner_ids_p2, corner_is_on_rank_p2,
+                                 global_cell_ids_p2, cell_is_on_rank_p2,
+                                 global_edge_ids_p2, edge_is_on_rank_p2);
+
+         struct domain l_domain_p2;
+
+         struct subdomain * blocks_p2[1] = {&subdomain_p2};
+
+         init_domain(&l_domain_p2, &comm_named_p2, blocks_p2, 1, "domain_p2");
+
+         // finish domain definition
+         enddef_domain(&l_domain_p1);
+         enddef_domain(&l_domain_p2);
+
+         // init global search on both processes
+
+         struct global_search * search[2];
+
+         search[0] = global_search_new(&l_domain_p1, "domain_p2", &comm_p1, 1,0);
+         search[1] = global_search_new(&l_domain_p2, "domain_p1", &comm_p2, 0,1);
+
+         // finish initialisation of global search
+
+         enddef_global_search(search[0]);
+         enddef_global_search(search[1]);
+
+         // define points
+
+         struct points points[2];
+
+         init_points(points+0,&grid_p1, CORNER,
+                     coordiantes_x[0], coordiantes_y[0]);
+         init_points(points+1,&grid_p2, CORNER,
+                     coordiantes_x[1], coordiantes_y[1]);
+
+         // set up coupling field
+
+         struct coupling_field field[2];
+         struct points * points_per_subdomain[2][1] = {{points+0}, {points+1}};
+         struct points ** points_set[2] = {points_per_subdomain[0],
+                                           points_per_subdomain[1]};
+
+         init_coupling_field(field+0, "source field", component_id, &l_domain_p1, points_set + 0, NULL, 1);
+         init_coupling_field(field+1, "target field", component_id, &l_domain_p2, points_set + 1, NULL, 1);
+
+         // set up fixed interpolation method
+
+         struct interpolation_method * method_fixed;
+         double fixed_value = 1337;
+
+         method_fixed = new_interpolation_method_fixed(fixed_value, search[0],
+                                                       &comm_named_p1);
+
+      //---------------------------
+      // set up field interpolation
+      //---------------------------
+
+      struct field_interpolation * interpolation[2];
+      struct interpolation_method * interpolation_method_stack[] = {method_fixed,
+                                                                    NULL};
+
+      interpolation[0] = new_field_interpolation(field+0, search[0], "target field",
+                                                 1, 0, interpolation_method_stack, 0);
+      interpolation[1] = new_field_interpolation(field+1, search[1], "source field",
+                                                 0, 1, NULL, 0);
+      enddef_field_interpolation(interpolation[0]);
+      enddef_field_interpolation(interpolation[1]);
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      double source_field[9] = {1,1,1, 1,1,1, 1,1,1};
+      double * source_field_[1] = {source_field};
+      double target_field[9] = {-1,-1,-1, -1,-1,-1, -1,-1,-1};
+
+      double ** source_data[1] = {source_field_};
+      double * target_data[1] = {target_field};
+
+      put_field(interpolation[0], source_data);
+      get_field(interpolation[1], target_data);
+
+      //---------------------------------
+      // testing results of interpolation
+      //---------------------------------
+
+      for (i = 0; i < 9; ++i)
+         if (target_field[i] != -1)
+            PUT_ERR("error in results\n");
+
+      //---------------
+      // cleanup
+      //---------------
+
+      delete_field_interpolation(interpolation[0]);
+      delete_field_interpolation(interpolation[1]);
+
+      delete_interpolation_method(method_fixed);
+
+      free_field(field+0);
+      free_field(field+1);
+
+      free_points(points+0);
+      free_points(points+1);
+
+      global_search_delete(search[0]);
+      global_search_delete(search[1]);
+
+      free_domain(&l_domain_p1);
+      free_domain(&l_domain_p2);
+
+      free_grid(&grid_p1);
+      free_grid(&grid_p2);
+
+      free_communicator(&comm_p1);
+      free_communicator(&comm_p2);
+
+      free_communicator(&comm_named_p1);
+      free_communicator(&comm_named_p2);
+
+      reset_interpolation_method();
+   }
+
    return TEST_EXIT_CODE;
 }
