@@ -207,7 +207,7 @@ receive_interpolation_results_callback(struct communicator * comm,
    unsigned * matching_ids_idx_sorted;
 
    recv_points = malloc(msg.count * sizeof(*recv_points));
-   num_recv_points_per_subdomain = malloc(msg.count * sizeof(*num_recv_points_per_subdomain));
+   num_recv_points_per_subdomain = malloc(interp_tgt->num_subdomains * sizeof(*num_recv_points_per_subdomain));
    matching_ids_idx_sorted = malloc(msg.count * sizeof(*matching_ids_idx_sorted));
 
    unsigned i, offset = 0;
@@ -248,9 +248,10 @@ receive_interpolation_results_callback(struct communicator * comm,
                     interp_tgt->num_subdomains, num_recv_points_per_subdomain,
                     matching_ids_idx);
    unsigned * num_recv_points_per_subdomain_;
-   num_recv_points_per_subdomain_ = malloc(msg.count * sizeof(*num_recv_points_per_subdomain_));
+   num_recv_points_per_subdomain_ = malloc(interp_tgt->num_subdomains *
+                                           sizeof(*num_recv_points_per_subdomain_));
    memcpy(num_recv_points_per_subdomain_, num_recv_points_per_subdomain,
-          msg.count * sizeof(*num_recv_points_per_subdomain_));
+          interp_tgt->num_subdomains * sizeof(*num_recv_points_per_subdomain_));
    set_dependencies(interp_tgt->recv_list_to + interp_tgt->num_recv_messages,
                     interp_tgt->num_subdomains, num_recv_points_per_subdomain_,
                     recv_points);

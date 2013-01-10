@@ -329,11 +329,11 @@ void yac_cdef_points_reg2d ( int const subdomain_id,
   double * user_x_points;
   double * user_y_points;
 
-  user_x_points = malloc( nbr_points[0] * sizeof (user_x_points[0]));
-  user_y_points = malloc( nbr_points[1] * sizeof (user_y_points[0]));
+  user_x_points = malloc(point_array_size[0] * sizeof(*user_x_points));
+  user_y_points = malloc(point_array_size[1] * sizeof(*user_y_points));
 
-  memcpy(user_x_points, x_points, nbr_points[0] * sizeof(user_x_points[0]));
-  memcpy(user_y_points, y_points, nbr_points[1] * sizeof(user_y_points[0]));
+  memcpy(user_x_points, x_points, point_array_size[0] * sizeof(*user_x_points));
+  memcpy(user_y_points, y_points, point_array_size[1] * sizeof(*user_y_points));
 
   struct points * points;
 
@@ -493,13 +493,16 @@ void yac_cdef_elements_reg2d ( int const subdomain_id,
 
   /* store vertex coordinates */
 
-  user_x_vertices = malloc( nbr_vertices[0] * sizeof (*user_x_vertices) );
-  user_y_vertices = malloc( nbr_vertices[1] * sizeof (*user_y_vertices) );
+  unsigned x_vertices_size, y_vertices_size;
 
-  memcpy(user_x_vertices, x_vertices,
-         nbr_vertices[0] * sizeof (user_x_vertices[0]));
-  memcpy(user_y_vertices, y_vertices,
-         nbr_vertices[1] * sizeof (user_y_vertices[0]));
+  x_vertices_size = (nbr_vertices[0] + (cyclic[0]?0:1)) * sizeof(*user_x_vertices);
+  y_vertices_size = (nbr_vertices[1] + (cyclic[1]?0:1)) * sizeof(*user_y_vertices);
+
+  user_x_vertices = malloc(x_vertices_size);
+  user_y_vertices = malloc(y_vertices_size);
+
+  memcpy(user_x_vertices, x_vertices, x_vertices_size);
+  memcpy(user_y_vertices, y_vertices, y_vertices_size);
 
   init_reg2d_grid ( subdomain->data.pre.grid,
                     user_x_vertices,

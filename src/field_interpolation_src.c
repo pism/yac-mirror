@@ -821,34 +821,26 @@ new_field_interpolation_src(struct coupling_field * field,
       if (source_process_has_overlap_with(interp_src->search, i))
          num_open_target_requests++;
 
-   if (num_open_target_requests > 0) {
+   struct temp_point_search_data * search_data;
+   search_data = malloc(1 * sizeof(*search_data));
+   search_data->methods = methods;
+   search_data->interp_src = interp_src;
+   search_data->num_interpolation_methods = num_interpolation_methods;
+   search_data->num_interpolated_points_per_method = calloc(
+      num_interpolation_methods, sizeof(*(search_data->num_interpolated_points_per_method)));
 
-      struct temp_point_search_data * search_data;
-      search_data = malloc(1 * sizeof(*search_data));
-      search_data->methods = methods;
-      search_data->interp_src = interp_src;
-      search_data->num_interpolation_methods = num_interpolation_methods;
-      search_data->num_interpolated_points_per_method = calloc(
-         num_interpolation_methods, sizeof(*(search_data->num_interpolated_points_per_method)));
+   set_finish_callback_interpolation_method(methods, method_finish_callback,
+                                            search_data);
 
-      set_finish_callback_interpolation_method(methods, method_finish_callback,
-                                               search_data);
+   search_data->num_open_target_requests = num_open_target_requests;
+   search_data->num_target_requests = 0;
+   search_data->target_requests = malloc(search_data->num_open_target_requests *
+                                         sizeof(*(search_data->target_requests)));
+   search_data->collected_global_ids = NULL;
+   search_data->collected_x_coordinates = NULL;
+   search_data->collected_y_coordinates = NULL;
 
-      search_data->num_open_target_requests = num_open_target_requests;
-      search_data->num_target_requests = 0;
-      search_data->target_requests = malloc(search_data->num_open_target_requests *
-                                            sizeof(*(search_data->target_requests)));
-
-      interp_src->max_send_buffer_size = 0;
-
-      for (i = 0; i < comm_size; ++i)
-         if (source_process_has_overlap_with(interp_src->search, i))
-            // the matching send can be found in field_interpolation_tgt routine
-            // send_interpolation_data
-            comm_recv_callback(2, COMM_UINT, i, interp_src->tags.point_data_header_recv,
-                               interp_src->comm, search_data,
-                               receive_interpolation_init_header_callback, NULL);
-   }
+   interp_src->max_send_buffer_size = 0;
 
    unsigned halo_comm_size, halo_comm_rank;
 
@@ -871,6 +863,23 @@ new_field_interpolation_src(struct coupling_field * field,
    interp_src->num_halo_recv_points_per_points_set =
       calloc(interp_src->num_pointsets,
              sizeof(*(interp_src->num_halo_recv_points_per_points_set)));
+
+   if (num_open_target_requests > 0) {
+
+      for (i = 0; i < comm_size; ++i)
+         if (source_process_has_overlap_with(interp_src->search, i))
+            // the matching send can be found in field_interpolation_tgt routine
+            // send_interpolation_data
+            comm_recv_callback(2, COMM_UINT, i, interp_src->tags.point_data_header_recv,
+                               interp_src->comm, search_data,
+                               receive_interpolation_init_header_callback, NULL);
+   } else {
+      // call interpolation method stack
+      do_search_interpolation_method(search_data->methods, interp_src->plans,
+                                     NULL, NULL, NULL, CORNER, 0,
+                                     search_data->num_interpolated_points_per_method,
+                                     interp_src->num_pointsets);
+   }
 
    for (i = 0; i < halo_comm_size; ++i)
       if (i != halo_comm_rank) {
