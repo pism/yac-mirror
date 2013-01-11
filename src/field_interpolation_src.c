@@ -69,6 +69,8 @@ struct field_interpolation_src_tags {
    unsigned halo_data_recv;
    unsigned halo_exchange_send;
    unsigned halo_exchange_recv;
+   unsigned tgt_point_location_request;
+   unsigned tgt_point_location_recv;
    unsigned put;
 };
 
@@ -178,14 +180,16 @@ generate_field_interpolation_tag(struct field_interpolation_src * interp_src,
                                  char const * local_field_name,
                                  char const * other_field_name) {
 
-   char const * str_base_str          = "field interpolation";
-   char const * str_results           = "results";
-   char const * str_point_data_header = "point data header";
-   char const * str_halo              = "halo init header";
-   char const * str_halo_data         = "halo init data";
-   char const * str_halo_exchange     = "halo exchange data";
-   char const * str_point_data        = "point data";
-   char const * str_point_put_get     = "point put get";
+   char const * str_base_str                   = "field interpolation";
+   char const * str_results                    = "results";
+   char const * str_point_data_header          = "point data header";
+   char const * str_halo                       = "halo init header";
+   char const * str_halo_data                  = "halo init data";
+   char const * str_halo_exchange              = "halo exchange data";
+   char const * str_point_data                 = "point data";
+   char const * str_point_put_get              = "point put get";
+   char const * str_tgt_point_location_request = "tgt point location request";
+   char const * str_tgt_point_location_recv    = "tgt point location recv";
 
    struct global_search * search;
 
@@ -207,7 +211,7 @@ generate_field_interpolation_tag(struct field_interpolation_src * interp_src,
 
    unsigned max_tag_strlen;
 
-   max_tag_strlen = strlen(str_halo_exchange);
+   max_tag_strlen = strlen(str_tgt_point_location_request);
 
    unsigned max_str_buf_size;
 
@@ -257,6 +261,15 @@ generate_field_interpolation_tag(struct field_interpolation_src * interp_src,
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_point_put_get);
    interp_src->tags.put = get_unique_comm_tag(search_comm, str_buf);
+
+   generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name,
+                       str_tgt_point_location_request);
+   interp_src->tags.tgt_point_location_request = get_unique_comm_tag(search_comm, str_buf);
+
+   generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name, str_tgt_point_location_recv);
+   interp_src->tags.tgt_point_location_recv = get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);
 }
@@ -780,6 +793,27 @@ receive_interpolation_halo_callback(struct communicator * comm,
    free(halo_search_data);
 }
 
+// in case the source process has no overlap with any target process, is requests
+// the target point location from a target process. This is required for calling
+// the interpolation method stack.
+// (the matching recv_callback call for this routine can be found in
+//  \ref new_field_interpolation_src)
+// (the matching send can be found in \ref recv_target_point_location_request_callback)
+static void tgt_point_location_recv_callback(struct communicator * comm,
+                                             struct comm_message msg, void * user_data) {
+
+   struct temp_point_search_data * search_data =
+      (struct temp_point_search_data *)user_data;
+
+   unsigned target_point_location = *(unsigned *)msg.buffer;
+
+   // call interpolation method stack
+   do_search_interpolation_method(search_data->methods, search_data->interp_src->plans,
+                                  NULL, NULL, NULL, target_point_location, 0,
+                                  search_data->num_interpolated_points_per_method,
+                                  search_data->interp_src->num_pointsets);
+}
+
 struct field_interpolation *
 new_field_interpolation_src(struct coupling_field * field,
                             struct global_search * search,
@@ -874,11 +908,19 @@ new_field_interpolation_src(struct coupling_field * field,
                                interp_src->comm, search_data,
                                receive_interpolation_init_header_callback, NULL);
    } else {
-      // call interpolation method stack
-      do_search_interpolation_method(search_data->methods, interp_src->plans,
-                                     NULL, NULL, NULL, CORNER, 0,
-                                     search_data->num_interpolated_points_per_method,
-                                     interp_src->num_pointsets);
+
+      unsigned target_rank = get_lowest_remote_domain_rank(interp_src->search);
+
+      // get the target point location
+      comm_recv_callback(1, COMM_UINT, target_rank,
+                         interp_src->tags.tgt_point_location_recv,
+                         interp_src->comm, search_data, tgt_point_location_recv_callback,
+                         NULL);
+
+      // send request for the target point location
+      comm_bsend(&(interp_src->tags.tgt_point_location_recv), 1, COMM_UINT,
+                 target_rank, interp_src->tags.tgt_point_location_request,
+                 interp_src->comm);
    }
 
    for (i = 0; i < halo_comm_size; ++i)
@@ -910,6 +952,7 @@ field_interpolation_src_enddef(struct field_interpolation * interpolation) {
 
    interp_src = (struct field_interpolation_src *)interpolation;
 
+   comm_wait(interp_src->comm, interp_src->tags.tgt_point_location_recv);
    comm_wait(interp_src->comm, interp_src->tags.point_data_header_recv);
    comm_wait(interp_src->halo_comm, interp_src->tags.halo_recv);
    enddef_interpolation_method(interp_src->methods);

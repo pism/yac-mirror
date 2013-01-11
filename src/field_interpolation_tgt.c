@@ -64,6 +64,7 @@ struct field_interpolation_tags {
    unsigned results_recv;
    unsigned point_data_send;
    unsigned point_data_header_send;
+   unsigned tgt_point_location_request;
    unsigned get;
 };
 
@@ -124,11 +125,12 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
                                  struct coupling_field * field,
                                  char const * other_field_name) {
 
-   char const * str_base_str          = "field interpolation";
-   char const * str_results           = "results";
-   char const * str_point_data_header = "point data header";
-   char const * str_point_data        = "point data";
-   char const * str_point_put_get     = "point put get";
+   char const * str_base_str                   = "field interpolation";
+   char const * str_results                    = "results";
+   char const * str_point_data_header          = "point data header";
+   char const * str_point_data                 = "point data";
+   char const * str_point_put_get              = "point put get";
+   char const * str_tgt_point_location_request = "tgt point location request";
 
    struct communicator * search_comm, * domain_comm;
 
@@ -149,7 +151,7 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
 
    unsigned max_tag_strlen;
 
-   max_tag_strlen = strlen(str_point_data_header);
+   max_tag_strlen = strlen(str_tgt_point_location_request);
 
    unsigned max_str_buf_size;
 
@@ -178,6 +180,11 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_point_put_get);
    interp_tgt->tags.get = get_unique_comm_tag(search_comm, str_buf);
+
+   generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
+                       remote_field_name, local_field_name,
+                       str_tgt_point_location_request);
+   interp_tgt->tags.tgt_point_location_request = get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);
 }
@@ -700,6 +707,29 @@ void print_non_overlapping_cells(struct field_interpolation_tgt * interp_tgt,
 }
 #endif
 
+static void recv_target_point_location_request_callback_cancel(
+   struct communicator * comm, void * user_data) {
+
+   free(user_data);
+}
+
+static void recv_target_point_location_request_callback(struct communicator * comm,
+                                                        struct comm_message msg,
+                                                        void * user_data) {
+
+   unsigned tag = ((unsigned*)(msg.buffer))[0];
+
+   // in case a source process has no overlap with any target process it can ask
+   // any target process about the location of the target data points. It needs
+   // these for calling the interpolation method stack.
+   comm_bsend(user_data, 1, COMM_UINT, msg.src_rank, tag, comm);
+
+   // set up new request
+   comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE, msg.tag, comm, user_data,
+                      recv_target_point_location_request_callback,
+                      recv_target_point_location_request_callback_cancel);
+}
+
 struct field_interpolation *
 new_field_interpolation_tgt_mask(struct coupling_field * field,
                                  struct global_search * search,
@@ -723,6 +753,18 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
    unsigned i, comm_size;
 
    comm_size = get_comm_size(*interp_tgt->comm);
+
+   // in case a source process has no overlap with any target process it can ask
+   // any target process about the location of the target data points. It needs
+   // these for calling the interpolation method stack.
+   int * tgt_location;
+   tgt_location = malloc(1 * sizeof(*tgt_location));
+   *tgt_location = field->points[0][points_idx]->location;
+
+   comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,
+                      interp_tgt->tags.tgt_point_location_request, interp_tgt->comm,
+                      tgt_location, recv_target_point_location_request_callback,
+                      recv_target_point_location_request_callback_cancel);
 
    int * has_overlap;
    unsigned num_result_requests;
@@ -943,6 +985,8 @@ field_interpolation_tgt_delete(struct field_interpolation * interpolation) {
    int comm_size;
 
    comm_size = get_comm_size(*interp_tgt->comm);
+   
+   comm_cancel_recv(interp_tgt->comm, interp_tgt->tags.tgt_point_location_request);
 
    for (i = 0; i < interp_tgt->num_recv_messages; ++i) {
       free_dep_list(interp_tgt->recv_list_from+i);
