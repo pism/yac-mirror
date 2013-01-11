@@ -55,7 +55,7 @@ enddef_interpolation_method_conserv ( struct interpolation_method ** method );
 
 static void
 get_source_exchange_data_interpolation_method_conserv ( struct interpolation_method ** method,
-						        struct interpolation_method_data_request *** data_request );
+                                                        struct interpolation_method_data_request *** data_request );
 
 static void
 delete_interpolation_method_conserv ( struct interpolation_method * method );
@@ -76,11 +76,11 @@ set_finish_callback ( struct interpolation_method * method,
 
 static struct interpolation_method_vtable
 interpolation_method_conserv_vtable = {do_search_interpolation_method_conserv,
-				       enddef_interpolation_method_conserv,
-				       get_source_exchange_data_interpolation_method_conserv,
-				       delete_interpolation_method_conserv,
-				       get_global_search,
-				       set_finish_callback};
+                                       enddef_interpolation_method_conserv,
+                                       get_source_exchange_data_interpolation_method_conserv,
+                                       delete_interpolation_method_conserv,
+                                       get_global_search,
+                                       set_finish_callback};
 
 struct interpolation_method_conserv_tags {
   unsigned header_exchange;
@@ -123,16 +123,16 @@ struct weight_provenance {
 static void generate_tag_string ( char * buf, size_t buffer_size,
                                   char const * tag_base_str,
                                   char const * source_domain_name,
-				  char const * target_domain_name,
-				  char const * field_name,
-				  int points_idx,
-				  int unique_interpolation_method_id,
-				  char const * tag_str) {
+                                  char const * target_domain_name,
+                                  char const * field_name,
+                                  int points_idx,
+                                  int unique_interpolation_method_id,
+                                  char const * tag_str) {
 
   int ret_val;
   ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%s", tag_base_str,
-		       source_domain_name, target_domain_name, field_name,
-		       points_idx, unique_interpolation_method_id, tag_str);
+                       source_domain_name, target_domain_name, field_name,
+                       points_idx, unique_interpolation_method_id, tag_str);
 
   if ( ret_val < 0 || ret_val >= buffer_size )
     abort_message ( "ERROR(generate_tag_string): truncation", __FILE__, __LINE__ );
@@ -184,23 +184,23 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-			 target_domain_name, field_name, method->points_idx,
-			 get_unique_id_interpolation_method((struct interpolation_method *)method),
-			 str_header_exchange );
+                         target_domain_name, field_name, method->points_idx,
+                         get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         str_header_exchange );
 
    method->tags.header_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-			 target_domain_name, field_name, method->points_idx,
-			 get_unique_id_interpolation_method((struct interpolation_method *)method),
-			 str_global_id_exchange );
+                         target_domain_name, field_name, method->points_idx,
+                         get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         str_global_id_exchange );
 
    method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-			 target_domain_name, field_name, method->points_idx,
-			 get_unique_id_interpolation_method((struct interpolation_method *)method),
-			 str_weight_exchange );
+                         target_domain_name, field_name, method->points_idx,
+                         get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         str_weight_exchange );
 
    method->tags.weight_exchange = get_unique_comm_tag(comm, str_buf);
 
@@ -237,7 +237,7 @@ new_interpolation_method_conserv_mask ( struct global_search * search,
     abort_message ("ERROR: field does have data.", __FILE__, __LINE__);
   if (field->points[0][points_idx]->location != CELL)
     abort_message ("ERROR: data of field have wrong location type"
-		   "(needs to be CELL).", __FILE__, __LINE__);
+                   "(needs to be CELL).", __FILE__, __LINE__);
 
   return (struct interpolation_method *)method;
 }
@@ -309,9 +309,9 @@ void reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordi
       int temp_id, temp_put_to_front;
 
       if ( x_coordinates != NULL )
-	temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
+        temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
       if ( y_coordinates != NULL )
-	temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
+        temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
 
       temp_id = global_ids[i], global_ids[i] = global_ids[j], global_ids[j] = temp_id;
       temp_put_to_front = put_to_front[i], put_to_front[i] = put_to_front[j], put_to_front[j] = temp_put_to_front;
@@ -374,54 +374,54 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
     unsigned * new_num_src_per_tgt;
 
     new_compact_tgt_to_src_deps = malloc(get_total_num_dependencies(*(data->compact_tgt_to_src)) *
-					 sizeof(*new_compact_tgt_to_src_deps));
+                                         sizeof(*new_compact_tgt_to_src_deps));
     new_num_src_per_tgt = malloc(data->num_cells * sizeof(*new_num_src_per_tgt));
    
     new_num_interpolated_cells = *(data->num_interpolated_cells);
 
     // remove cells, which are interpolated by other source processes
     for (i = 0, new_num_cells = 0, new_num_src_indices = 0;
-	 i < data->num_cells; ++i) {
+         i < data->num_cells; ++i) {
 
       for (j = 0; j < num_cells_to_be_removed; ++j)
-	if (global_ids_to_be_removed[j] == data->global_ids[i])
-	  break;
+        if (global_ids_to_be_removed[j] == data->global_ids[i])
+          break;
 
       // if the current cell is not to be removed
       if (j >= num_cells_to_be_removed) {
 
-	// if no cells have been removed yet -> the order in the arrays global_ids
-	// x_coordinates and y_coordinates is still correct to this point
-	if (i != new_num_cells) {
+        // if no cells have been removed yet -> the order in the arrays global_ids
+        // x_coordinates and y_coordinates is still correct to this point
+        if (i != new_num_cells) {
 
-	  data->global_ids[new_num_cells] = data->global_ids[i];
-	  if ( data->x_coordinates != NULL )
-	    data->x_coordinates[new_num_cells] = data->x_coordinates[i];
-	  if ( data->y_coordinates != NULL )
-	    data->y_coordinates[new_num_cells] = data->y_coordinates[i];
+          data->global_ids[new_num_cells] = data->global_ids[i];
+          if ( data->x_coordinates != NULL )
+            data->x_coordinates[new_num_cells] = data->x_coordinates[i];
+          if ( data->y_coordinates != NULL )
+            data->y_coordinates[new_num_cells] = data->y_coordinates[i];
 
-	  // only for cells that can be interpolated the target to subdomain
-	  // information is available
-	  if (i < *(data->num_interpolated_cells))
-	    data->tgt_to_subdomain[new_num_cells] = data->tgt_to_subdomain[i];
-	}
+          // only for cells that can be interpolated the target to subdomain
+          // information is available
+          if (i < *(data->num_interpolated_cells))
+            data->tgt_to_subdomain[new_num_cells] = data->tgt_to_subdomain[i];
+        }
 
-	// copy the target to source cell dependencies for the current target cell
-	if (i < *(data->num_interpolated_cells)) {
-	  memcpy(new_compact_tgt_to_src_deps + new_num_tgt_to_src_deps,
-		 get_dependencies_of_element(*(data->compact_tgt_to_src),i),
-		 data->compact_tgt_to_src->num_deps_per_element[i] *
-		 sizeof(*new_compact_tgt_to_src_deps));
-	  new_num_tgt_to_src_deps += data->compact_tgt_to_src->num_deps_per_element[i];
-	  new_num_src_per_tgt[new_num_cells] =
-	    data->compact_tgt_to_src->num_deps_per_element[i];
-	}
-	++new_num_cells;
+        // copy the target to source cell dependencies for the current target cell
+        if (i < *(data->num_interpolated_cells)) {
+          memcpy(new_compact_tgt_to_src_deps + new_num_tgt_to_src_deps,
+                 get_dependencies_of_element(*(data->compact_tgt_to_src),i),
+                 data->compact_tgt_to_src->num_deps_per_element[i] *
+                 sizeof(*new_compact_tgt_to_src_deps));
+          new_num_tgt_to_src_deps += data->compact_tgt_to_src->num_deps_per_element[i];
+          new_num_src_per_tgt[new_num_cells] =
+            data->compact_tgt_to_src->num_deps_per_element[i];
+        }
+        ++new_num_cells;
 
-	// if a cell is to be removed that could be interpolated by
-	// this process
+        // if a cell is to be removed that could be interpolated by
+        // this process
       } else if (i < *(data->num_interpolated_cells))
-	--new_num_interpolated_cells;
+        --new_num_interpolated_cells;
     }
 
     // write back the data that was reduced by the cells that are interpolated by
@@ -429,16 +429,16 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
     *(data->num_interpolated_cells) = new_num_interpolated_cells;
     data->num_cells = new_num_cells;
     data->tgt_to_subdomain = realloc(data->tgt_to_subdomain,
-				     new_num_interpolated_cells *
-				     sizeof(*(data->tgt_to_subdomain)));
+                                     new_num_interpolated_cells *
+                                     sizeof(*(data->tgt_to_subdomain)));
     free_dep_list(data->compact_tgt_to_src);
     new_num_src_per_tgt = realloc(new_num_src_per_tgt, new_num_interpolated_cells *
-				  sizeof(*new_num_src_per_tgt));
+                                  sizeof(*new_num_src_per_tgt));
     new_compact_tgt_to_src_deps = realloc(new_compact_tgt_to_src_deps,
-					  new_num_tgt_to_src_deps *
-					  sizeof(*new_compact_tgt_to_src_deps));
+                                          new_num_tgt_to_src_deps *
+                                          sizeof(*new_compact_tgt_to_src_deps));
     set_dependencies(data->compact_tgt_to_src, new_num_interpolated_cells,
-		     new_num_src_per_tgt, new_compact_tgt_to_src_deps);
+                     new_num_src_per_tgt, new_compact_tgt_to_src_deps);
   }
 }
 
@@ -490,28 +490,28 @@ check_for_remote_cells ( int ** remote_cells, unsigned * num_remote_cells,
     src_cells = get_dependencies_of_element(*(data->compact_tgt_to_src), i);
     num_src_cells = data->compact_tgt_to_src->num_deps_per_element[i];
     global_src_ids = get_global_ids(method_conserv->field->domain,
-				    data->tgt_to_subdomain[i], CELL);
+                                    data->tgt_to_subdomain[i], CELL);
 
     // store requests to other source processes if necessary
     for (j = 0; j < num_src_cells; ++j) {
 
       if (is_halo_value(method_conserv->field->domain, data->tgt_to_subdomain[i],
-			CELL, src_cells[j], (unsigned *)&rank)) {
+                        CELL, src_cells[j], (unsigned *)&rank)) {
 
-	if (rank != comm_rank) {
-	  ENSURE_ARRAY_SIZE(*remote_cells, remote_cells_size,
-			    *num_remote_cells+1);
+        if (rank != comm_rank) {
+          ENSURE_ARRAY_SIZE(*remote_cells, remote_cells_size,
+                            *num_remote_cells+1);
 
-	  in_place = insertion_sort_int(global_src_ids[src_cells[j]],
-					*remote_cells, num_remote_cells);
+          in_place = insertion_sort_int(global_src_ids[src_cells[j]],
+                                        *remote_cells, num_remote_cells);
 
-	} else {
+        } else {
 
-	  ENSURE_ARRAY_SIZE(*other_subdomain_cells, other_subdomain_cells_size,
-			    *num_other_subdomain_cells+1);
-	  in_place = insertion_sort_int(global_src_ids[src_cells[j]],
-					*other_subdomain_cells, num_other_subdomain_cells);
-	}
+          ENSURE_ARRAY_SIZE(*other_subdomain_cells, other_subdomain_cells_size,
+                            *num_other_subdomain_cells+1);
+          in_place = insertion_sort_int(global_src_ids[src_cells[j]],
+                                        *other_subdomain_cells, num_other_subdomain_cells);
+        }
       }
     }
   }
@@ -569,41 +569,41 @@ get_subdomain_indices ( int * other_subdomain_cells, unsigned num_other_subdomai
       //  check_for_remote_cells) is sorted)
 
       match_global_ids ( domain, i, CELL, other_subdomain_cells,
-			 num_open_other_subdomain_cells, NULL, matching_ids_idx,
-			 &num_matching_ids, temp_local_ids, 0 );
+                         num_open_other_subdomain_cells, NULL, matching_ids_idx,
+                         &num_matching_ids, temp_local_ids, 0 );
 
       // set the subdomain index and the local index for the cells that
       // where found in the current domain
       for (j = 0; j < num_matching_ids; ++j) {
-	other_subdomain_indices[matching_ids_idx[j]] = i;
-	other_subdomain_cells_local_ids[matching_ids_idx[j]] = temp_local_ids[j];
+        other_subdomain_indices[matching_ids_idx[j]] = i;
+        other_subdomain_cells_local_ids[matching_ids_idx[j]] = temp_local_ids[j];
       }
 
       // reduce the number of open cells by the number of found cells
       num_open_other_subdomain_cells -= num_matching_ids;
 
       if (num_open_other_subdomain_cells == 0)
-	break;
+        break;
 
       // put all not yet found cells to the beginning of the lists
       // (the algorithm ensures that the not yet found global ids
       // stay in a sorted order)
       for (j = 0, k = 0; j < num_open_other_subdomain_cells; ++j) {
 
-	// if the current cell was not yet found
-	if (other_subdomain_indices[j] == (unsigned)-1)
-	  continue;
+        // if the current cell was not yet found
+        if (other_subdomain_indices[j] == (unsigned)-1)
+          continue;
 
-	if (k < j) k = j + 1;
+        if (k < j) k = j + 1;
 
-	// search for the next cell that was not yet found
-	while (k < num_other_subdomain_cells &&
-	       other_subdomain_indices[k] != (unsigned)-1) ++k;
+        // search for the next cell that was not yet found
+        while (k < num_other_subdomain_cells &&
+               other_subdomain_indices[k] != (unsigned)-1) ++k;
 
-	SWAP(other_subdomain_cells[j], other_subdomain_cells[k]);
-	SWAP(other_subdomain_indices[j], other_subdomain_indices[k]);
-	SWAP(other_subdomain_cells_local_ids[j],
-	     other_subdomain_cells_local_ids[k]);
+        SWAP(other_subdomain_cells[j], other_subdomain_cells[k]);
+        SWAP(other_subdomain_indices[j], other_subdomain_indices[k]);
+        SWAP(other_subdomain_cells_local_ids[j],
+             other_subdomain_cells_local_ids[k]);
       }
     }
     free(temp_local_ids);
@@ -664,7 +664,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
   src_indices = malloc(3 * num_tgt_to_src_deps * sizeof(*src_indices));
   num_src_per_tgt = malloc(*(data->num_interpolated_cells) * sizeof(*num_src_per_tgt));
   memcpy(num_src_per_tgt, data->compact_tgt_to_src->num_deps_per_element,
-	 *(data->num_interpolated_cells) * sizeof(*num_src_per_tgt));
+         *(data->num_interpolated_cells) * sizeof(*num_src_per_tgt));
   weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
 
   int rank, comm_rank;
@@ -683,38 +683,38 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
     for (k = 0; k < num_src_per_tgt[i]; ++k) {
 
       if (is_halo_value(domain, data->tgt_to_subdomain[i], CELL,
-			src_cells[k], (unsigned *)&rank)) {
+                        src_cells[k], (unsigned *)&rank)) {
 
-	// ToDo:
-	//
-	// 1.) Get weights from neighbouring processes
-	// 2.) Build weight matrix
+        // ToDo:
+        //
+        // 1.) Get weights from neighbouring processes
+        // 2.) Build weight matrix
 
-	if (rank != comm_rank) {
+        if (rank != comm_rank) {
 
-	  for (j = 0; j < num_remote_cells; ++j)
-	    if(remote_cells[j] == global_src_ids[src_cells[k]])
-	      break;
+          for (j = 0; j < num_remote_cells; ++j)
+            if(remote_cells[j] == global_src_ids[src_cells[k]])
+              break;
 
-	  src_indices[3*num_src_indices+0] = 0;
-	  src_indices[3*num_src_indices+1] = points_idx;
-	  src_indices[3*num_src_indices+2] = j;
-	  remote_cell_ranks[j] = rank;
+          src_indices[3*num_src_indices+0] = 0;
+          src_indices[3*num_src_indices+1] = points_idx;
+          src_indices[3*num_src_indices+2] = j;
+          remote_cell_ranks[j] = rank;
 
-	} else {
+        } else {
 
-	  j = 0;
-	  while(other_subdomain_cells[j] != global_src_ids[src_cells[k]]) ++j;
+          j = 0;
+          while(other_subdomain_cells[j] != global_src_ids[src_cells[k]]) ++j;
 
-	  src_indices[3*num_src_indices+0] = other_subdomain_indices[j] + 1;
-	  src_indices[3*num_src_indices+1] = points_idx;
-	  src_indices[3*num_src_indices+2] = other_subdomain_cells_local_ids[j];
-	}
+          src_indices[3*num_src_indices+0] = other_subdomain_indices[j] + 1;
+          src_indices[3*num_src_indices+1] = points_idx;
+          src_indices[3*num_src_indices+2] = other_subdomain_cells_local_ids[j];
+        }
       } else {
 
-	src_indices[3*num_src_indices+0] = data->tgt_to_subdomain[i] + 1;
-	src_indices[3*num_src_indices+1] = points_idx;
-	src_indices[3*num_src_indices+2] = src_cells[k];
+        src_indices[3*num_src_indices+0] = data->tgt_to_subdomain[i] + 1;
+        src_indices[3*num_src_indices+1] = points_idx;
+        src_indices[3*num_src_indices+2] = src_cells[k];
       }
 
       weights[num_src_indices] = 1.0 / (double) num_src_per_tgt[i];
@@ -739,8 +739,8 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
   plan = malloc(1 * sizeof(*plan));
 
   init_interpolation_plan_element_wpointsum ( plan, *(data->num_interpolated_cells),
-					      src_indices, num_src_per_tgt, weights,
-					      &num_remote_cells, num_pointsets );
+                                              src_indices, num_src_per_tgt, weights,
+                                              &num_remote_cells, num_pointsets );
 
   free(num_remote_cells_);
   free(num_src_per_tgt);
@@ -1099,8 +1099,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   if (method_conserv->field->masks != NULL)
     for (i = 0; i < num_subdomains; ++i)
       if (method_conserv->field->masks[i] != NULL &&
-	  method_conserv->field->masks[i][points_idx] != NULL)
-	check_mask(is_masked, tgt_to_src[i], method_conserv->field->masks[i][points_idx]);
+          method_conserv->field->masks[i][points_idx] != NULL)
+        check_mask(is_masked, tgt_to_src[i], method_conserv->field->masks[i][points_idx]);
 
   // contains for each interpolated target point the local source
   // indices (independent of the subdomain index)
@@ -1313,11 +1313,11 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         send_msg[index].nbr_items[0]++;
         send_msg[index].nbr_items[1] += weight_provenance[n].nbr_weights;
 
-	ENSURE_ARRAY_SIZE ( send_msg[index].nbr_weights,    send_msg[index].tgt_buffer_size, send_msg[index].nbr_items[0] );
-	ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id, send_msg[index].tgt_buffer_size, send_msg[index].nbr_items[0] );
+        ENSURE_ARRAY_SIZE ( send_msg[index].nbr_weights,    send_msg[index].tgt_buffer_size, send_msg[index].nbr_items[0] );
+        ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id, send_msg[index].tgt_buffer_size, send_msg[index].nbr_items[0] );
 
-	ENSURE_ARRAY_SIZE ( send_msg[index].source_cell_id, send_msg[index].wgt_buffer_size, send_msg[index].nbr_items[1] );
-	ENSURE_ARRAY_SIZE ( send_msg[index].weight,         send_msg[index].wgt_buffer_size, send_msg[index].nbr_items[1] );
+        ENSURE_ARRAY_SIZE ( send_msg[index].source_cell_id, send_msg[index].wgt_buffer_size, send_msg[index].nbr_items[1] );
+        ENSURE_ARRAY_SIZE ( send_msg[index].weight,         send_msg[index].wgt_buffer_size, send_msg[index].nbr_items[1] );
 
         // store data in send buffer
 
@@ -1377,7 +1377,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
   // Rene: special case, if no message have to be processed -> final work, e.g. adjustment of weights
 
- 
   // receive first header to get the length of data, all
   // following header messages are received inside recv_callback
   // for a well defined source use receives_rank_list[0], note
@@ -1526,22 +1525,22 @@ recv_callback ( struct communicator * comm, struct comm_message message, void * 
 
   // receive list of target cell IDs
   comm_recv ( target_cell_ids, &nbr_items[0], COMM_INT, src_rank,
-	      method_conserv->tags.global_id_exchange, comm );
+              method_conserv->tags.global_id_exchange, comm );
 
   // receive number of weights per target cell
   comm_recv ( nbr_weights, &nbr_items[0], COMM_INT, src_rank,
-	      method_conserv->tags.global_id_exchange, comm );
+              method_conserv->tags.global_id_exchange, comm );
 
   ENSURE_ARRAY_SIZE ( source_cell_ids, source_cell_size, nbr_items[1] );
   ENSURE_ARRAY_SIZE ( weights, weights_size, nbr_items[1] );
 
   // receive source cell IDs
   comm_recv ( source_cell_ids, &nbr_items[1], COMM_INT, src_rank,
-	      method_conserv->tags.weight_exchange, comm );
+              method_conserv->tags.weight_exchange, comm );
 
   // receive weights
   comm_recv ( weights, &nbr_items[1], COMM_DBLE, src_rank,
-	      method_conserv->tags.weight_exchange, comm );
+              method_conserv->tags.weight_exchange, comm );
 
   data->num_messages_to_receive--;
 
@@ -1559,13 +1558,13 @@ recv_callback ( struct communicator * comm, struct comm_message message, void * 
 
     data->weight_provenance[m].source_cell_id = 
       realloc ( data->weight_provenance[m].source_cell_id,
-		( data->weight_provenance[m].nbr_weights + nbr_weights[n] ) *
-		sizeof(*(data->weight_provenance[m].source_cell_id)) );
+                ( data->weight_provenance[m].nbr_weights + nbr_weights[n] ) *
+                sizeof(*(data->weight_provenance[m].source_cell_id)) );
 
     data->weight_provenance[m].weight = 
       realloc ( data->weight_provenance[m].weight,
-		( data->weight_provenance[m].nbr_weights + nbr_weights[n] ) *
-		sizeof(*(data->weight_provenance[m].weight)) );
+                ( data->weight_provenance[m].nbr_weights + nbr_weights[n] ) *
+                sizeof(*(data->weight_provenance[m].weight)) );
 
     offset = data->weight_provenance[m].nbr_weights;
     data->weight_provenance[m].nbr_weights += nbr_weights[n];
