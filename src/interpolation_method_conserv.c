@@ -1059,7 +1059,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                                          unsigned * num_interpolated_cells,
                                          struct interpolation_method_data_request ** data_request ) {
 
-  unsigned i, j, n;
+  unsigned i, j, n, m;
   unsigned src_subdomain_idx;
 
   struct dep_list * tgt_to_src;
@@ -1201,10 +1201,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // of ingoing SourceCells (and the sequence of source cell ids).
 
     polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight_provenance[n].weight );
-
-    // normalize the partial areas (weights) of the intersections with the target area 
-
-    // correct_weights ( nSourceCells, weight_provenance[n].weight );
 
   }
 
@@ -1386,6 +1382,87 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                        method_conserv->tags.header_exchange,
                        comm, user_data, recv_callback, NULL );
 
+  // upon returning from comm_recv_callback the weight list shall be complete.
+  // now we can check whether the source cell information is complete for the
+  // target cells.
+
+  static double const tol = 1.0e-13;
+
+  int initialised_sends = 0;
+  int nmax_sends = 0;
+
+  sends_rank_list_size = 0;
+  *num_sends = 0;
+
+  for ( n = 0; n < num_cells; ++n ) {
+
+    double weight_sum = 1.0;
+
+    // criterion for not being able to handle target cells
+    // consider masks as well
+
+    for ( m = 0; m < weight_provenance[n].nbr_weights; m++ )
+      weight_sum -= weight_provenance[n].weight[m];
+
+    if ( ( weight_provenance[n].master_rank == comm_rank ) &&
+	 ( weight_provenance[n].nbr_servant_ranks > 0    ) ) {
+
+      for ( m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m ) {
+
+	ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size, *num_sends+1 );
+
+	int index = insertion_sort_int ( weight_provenance[n].servant_ranks[i],
+					 sends_rank_list, num_sends );
+
+	ENSURE_ARRAY_SIZE ( send_msg, nmax_sends, *num_sends );
+
+	for ( i = initialised_sends; i < nmax_sends; ++i )
+	  send_msg[i].nbr_items[0] = 0;
+
+	initialised_sends = nmax_sends;
+
+	ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
+			    send_msg[index].tgt_buffer_size,
+			    send_msg[index].nbr_items[0] );
+
+	if ( weight_sum > tol ) {
+
+	  // store data in send buffer
+
+	  send_msg[index].nbr_items[0]++;
+	  send_msg[index].target_cell_id[i] = weight_provenance[n].target_cell_id;
+
+	}
+      }
+    }
+
+    // normalize the partial areas (weights) of the intersections with the target area
+    // in other words: minimise the error and take care that the summ of weights is as
+    // close as possible to 1.0
+
+    correct_weights ( weight_provenance[n].nbr_weights, weight_provenance[n].weight );
+
+  }
+
+  for ( i = 0; i < *num_sends; ++i ) {
+
+    // send data before sending header, this does not give a
+    // conflict as messages are identified by their tag.
+
+    comm_bsend ( &send_msg[i].target_cell_id, send_msg[i].nbr_items[0], COMM_INT, sends_rank_list[i],
+                 method_conserv->tags.global_id_exchange, comm );
+
+    // send header
+
+    comm_bsend ( &send_msg[i].nbr_items[0], 1, COMM_UINT, sends_rank_list[i],
+                 method_conserv->tags.header_exchange, comm );
+  }
+
+  free(sends_rank_list);
+  free(send_msg);
+
+  // Rene: somewhere we need to receive the target IDs and erase all that can be treated
+  //       elsewhere from the servant's list.
   // Rene: check for masked source cells, already consider during calculation of weights?
 
   // if not all cells can be interpolated
