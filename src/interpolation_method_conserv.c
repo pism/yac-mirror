@@ -756,6 +756,9 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
  * callback routine passed to exchange_results_init by
  * do_search_interpolation_method_conserv
  */
+
+// Rene: currently this routine is not called anywhere
+
 static void do_search_continue_conserv ( void * user_data,
                                          int * global_ids_to_remove,
                                          unsigned num_global_ids ) {
@@ -1394,6 +1397,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   sends_rank_list_size = 0;
   *num_sends = 0;
 
+  *num_interpolated_cells = num_cells;
+
   for ( n = 0; n < num_cells; ++n ) {
 
     double weight_sum = 1.0;
@@ -1404,35 +1409,37 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     for ( m = 0; m < weight_provenance[n].nbr_weights; m++ )
       weight_sum -= weight_provenance[n].weight[m];
 
+    if ( weight_sum > tol ) *num_interpolated_cells--;
+
     if ( ( weight_provenance[n].master_rank == comm_rank ) &&
-	 ( weight_provenance[n].nbr_servant_ranks > 0    ) ) {
+         ( weight_provenance[n].nbr_servant_ranks > 0    ) ) {
 
       for ( m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m ) {
 
-	ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size, *num_sends+1 );
+        ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size, *num_sends+1 );
 
-	int index = insertion_sort_int ( weight_provenance[n].servant_ranks[i],
-					 sends_rank_list, num_sends );
+        int index = insertion_sort_int ( weight_provenance[n].servant_ranks[i],
+                                         sends_rank_list, num_sends );
 
-	ENSURE_ARRAY_SIZE ( send_msg, nmax_sends, *num_sends );
+        ENSURE_ARRAY_SIZE ( send_msg, nmax_sends, *num_sends );
 
-	for ( i = initialised_sends; i < nmax_sends; ++i )
-	  send_msg[i].nbr_items[0] = 0;
+        for ( i = initialised_sends; i < nmax_sends; ++i )
+          send_msg[i].nbr_items[0] = 0;
 
-	initialised_sends = nmax_sends;
+        initialised_sends = nmax_sends;
 
-	ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
-			    send_msg[index].tgt_buffer_size,
-			    send_msg[index].nbr_items[0] );
+        ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
+                            send_msg[index].tgt_buffer_size,
+                            send_msg[index].nbr_items[0] );
 
-	if ( weight_sum > tol ) {
+        if ( weight_sum > tol ) {
 
-	  // store data in send buffer
+          // store data in send buffer
 
-	  send_msg[index].nbr_items[0]++;
-	  send_msg[index].target_cell_id[i] = weight_provenance[n].target_cell_id;
+          send_msg[index].nbr_items[0]++;
+          send_msg[index].target_cell_id[i] = weight_provenance[n].target_cell_id;
 
-	}
+        }
       }
     }
 
@@ -1471,11 +1478,10 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     // Rene: for finish
     // -----------------
-    // Rene: e.g. in case the sum of weights is < 1 oder 0, somethings needs to be done on the master
+    //
     // Rene: Servants need to erase cells which have finally been passed to the master from their list
     // when calling the next interpolation stage
     //
-    // Rene: num_interpolated_cells get value of number of target cells for which the local process is the master
     // Rene: in case next Interpolation is NULL, signal that everything is ready
 
     int * cell_can_be_interpolated;
@@ -1496,6 +1502,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // reorder global_ids, x_coordinates and y_coordinates such that the interpolated
     // cells are at the beginning of the array, while keeping the order of the
     // cells that can be interpolated intact
+
     reorder_cells ( global_ids, x_coordinates, y_coordinates,
                     cell_can_be_interpolated, num_cells, *num_interpolated_cells );
 
@@ -1518,8 +1525,12 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   // Rene : ToDo
   //
   // exchange results with other source processes
+  // 
   // (processing continues asynchronously at do_search_continue_conserv
   // once the results are exchanged between the source processes)
+  // currently, do_search_continue_conserv is not used anywhere.
+  //
+  // create a finish routine. is this equivalent to the existing enddef?
   //
   // provide an alternative to exchange_results_init
   // - remove target cells from list which are treated elsewhere
@@ -1628,10 +1639,12 @@ recv_callback ( struct communicator * comm, struct comm_message message, void * 
   int list_offset = 0;
 
   for ( n = 0; n <  nbr_items[0] ; ++n ) {
+
     while ( target_cell_ids[n] != data->weight_provenance[m].target_cell_id ) ++m;
+
     if ( m == data->num_cells ) break;
  
-   // increase size of data->weight_provenance[m].source_cell_id
+    // increase size of data->weight_provenance[m].source_cell_id
 
     data->weight_provenance[m].source_cell_id = 
       realloc ( data->weight_provenance[m].source_cell_id,
@@ -1653,8 +1666,6 @@ recv_callback ( struct communicator * comm, struct comm_message message, void * 
 
     list_offset += nbr_weights[n];
 
-    // Rene: need to store the rank where the data came from here as well?
-
   }
 
   if ( data->num_messages_to_receive > 0 ) {
@@ -1665,7 +1676,7 @@ recv_callback ( struct communicator * comm, struct comm_message message, void * 
   else {
 
     // Rene: call finish routine
-    // Rene: do final processing, e.g.. weight correction, Plan generation,
+    // Rene: do final processing, e.g. weight correction, Plan generation,
     //        calling next interpolation method as well as tasks as defined above.
 
   }
