@@ -37,6 +37,7 @@
 #include "tests.h"
 #include "component.h"
 #include "utils.h"
+#include "config_xml.h"
 
 #include <stdlib.h>
 #include <stdio.h>

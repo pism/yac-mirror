@@ -57,7 +57,7 @@ int create_task_list ( int nbr_transient_couples,
 
   /* returned action: 0 if no search has to be performed
                       1 if some search has to be performed. */
-  int i,j,n;
+  int i,j;
 
   /* Initialisation */
 
@@ -134,12 +134,8 @@ int create_task_list ( int nbr_transient_couples,
 #endif
         if ( new_interpolation > 0 ) break;
 
-        if ( n == final_search[i].no_interpolations ) {
-          transient_couple[j].final_search_idx = i;
-          final_search[i].nbr_relations++;
-
-          break;
-        }
+        transient_couple[j].final_search_idx = i;
+        final_search[i].nbr_relations++;
       }
     }
 

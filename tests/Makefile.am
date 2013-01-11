@@ -151,7 +151,7 @@ test_interpolation_method_nnn_parallel_x_SOURCES = test_interpolation_method_nnn
 test_geometry_x_SOURCES = test_geometry.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
-	-I$(srcdir)/../contrib $(MPI_C_INCLUDE)
+	-I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) -I$(srcdir)/../src/xml
 
 LDADD = ../src/libyac.a $(MPI_C_LIB) $(XML2_C_LIB) -lm -llapack
 
