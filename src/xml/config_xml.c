@@ -1337,7 +1337,7 @@ const char * get_interpolation_parameter_name(const int couple_index,
       abort_message(message, __FILE__, __LINE__);
    }
 
-   xmlChar * attr_name = attr->name;
+   const xmlChar * attr_name = attr->name;
    return (const char *) attr_name;
 }
 
