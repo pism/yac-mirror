@@ -6,13 +6,25 @@
 /** \file vtk_output.h
   * \brief general routines for writing vtk files
   *
-  * these routines should be called in a specific order:
+  * To create a vtk file you have to execute the following
+  * steps in the specified order:
   *
-  * -# \ref vtk_open
-  * -# \ref vtk_write_point_data
-  * -# \ref vtk_write_cell_data
-  * -# \ref vtk_write_scalars_uint and/or \ref vtk_write_scalars_int (these routines can be called multiple times)
-  * -# \ref vtk_close
+  * -# generate a vtk file (\ref vtk_open)
+  * -# define the grid
+  *   -# write the point data (\ref vtk_write_point_data)
+  *   -# write the cell data (\ref vtk_write_cell_data)
+  * -# provide the field data (these routines can be called in any order)
+  *   -# field cell data
+  *     -# \ref vtk_write_cell_scalars_uint
+  *     -# \ref vtk_write_cell_scalars_int
+  *     -# \ref vtk_write_cell_scalars_float
+  *     -# \ref vtk_write_cell_scalars_double
+  *   -# field point data
+  *     -# \ref vtk_write_point_scalars_uint
+  *     -# \ref vtk_write_point_scalars_int
+  *     -# \ref vtk_write_point_scalars_float
+  *     -# \ref vtk_write_point_scalars_double
+  * -# close the vtk file (\ref vtk_close)
  **/
 
 typedef struct VTK_FILE_ VTK_FILE;
@@ -64,6 +76,19 @@ void vtk_write_cell_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars,
                                  unsigned num_cells, char * name);
 
 /**
+ * writes an array of unsigned integer scalar point data values for each point to a vtk file
+ * @param[in] vtk_file file pointer to an already open file
+ * @param[in] scalars and array containing a scalar value for each point
+ * @param[in] num_points number of points
+ * @param[in] name name of the written field
+ *
+ * /remark num_points should be identically to the number of points passed to a previous call to vtk_write_point_data
+ * /remark the size of scalars should be num_points
+ */
+void vtk_write_point_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars,
+                                  unsigned num_points, char * name);
+
+/**
  * writes an array of integer scalar cell data values for each cell to a vtk file
  * @param[in] vtk_file file pointer to an already open file
  * @param[in] scalars and array containing a scalar value for each cell
@@ -75,6 +100,19 @@ void vtk_write_cell_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars,
  */
 void vtk_write_cell_scalars_int(VTK_FILE * vtk_file, int * scalars, unsigned num_cells,
                                 char * name);
+
+/**
+ * writes an array of integer scalar point data values for each point to a vtk file
+ * @param[in] vtk_file file pointer to an already open file
+ * @param[in] scalars and array containing a scalar value for each point
+ * @param[in] num_points number of points
+ * @param[in] name name of the written field
+ *
+ * /remark num_points should be identically to the number of points passed to a previous call to vtk_write_point_data
+ * /remark the size of scalars should be num_points
+ */
+void vtk_write_point_scalars_int(VTK_FILE * vtk_file, int * scalars,
+                                 unsigned num_points, char * name);
 
 /**
  * writes an array of float scalar cell data values for each cell to a vtk file
@@ -90,6 +128,19 @@ void vtk_write_cell_scalars_float(VTK_FILE * vtk_file, float * scalars,
                                   unsigned num_cells, char * name);
 
 /**
+ * writes an array of float scalar point data values for each point to a vtk file
+ * @param[in] vtk_file file pointer to an already open file
+ * @param[in] scalars and array containing a scalar value for each point
+ * @param[in] num_points number of points
+ * @param[in] name name of the written field
+ *
+ * /remark num_points should be identically to the number of points passed to a previous call to vtk_write_point_data
+ * /remark the size of scalars should be num_points
+ */
+void vtk_write_point_scalars_float(VTK_FILE * vtk_file, float * scalars,
+                                   unsigned num_points, char * name);
+
+/**
  * writes an array of double scalar cell data values for each cell to a vtk file
  * @param[in] vtk_file file pointer to an already open file
  * @param[in] scalars and array containing a scalar value for each cell
@@ -102,6 +153,19 @@ void vtk_write_cell_scalars_float(VTK_FILE * vtk_file, float * scalars,
 
 void vtk_write_cell_scalars_double(VTK_FILE * vtk_file, double * scalars,
                                    unsigned num_cells, char * name);
+
+/**
+ * writes an array of double scalar point data values for each point to a vtk file
+ * @param[in] vtk_file file pointer to an already open file
+ * @param[in] scalars and array containing a scalar value for each point
+ * @param[in] num_points number of points
+ * @param[in] name name of the written field
+ *
+ * /remark num_points should be identically to the number of points passed to a previous call to vtk_write_point_data
+ * /remark the size of scalars should be num_points
+ */
+void vtk_write_point_scalars_double(VTK_FILE * vtk_file, double * scalars,
+                                    unsigned num_points, char * name);
 
 /**
  * closes a vtk file
