@@ -51,7 +51,7 @@ void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
                          unsigned * num_points_per_cell, unsigned num_cells);
 
 /**
- * writes an array of unsigned integer scalar values for each cell to a vtk file
+ * writes an array of unsigned integer scalar cell data values for each cell to a vtk file
  * @param[in] vtk_file file pointer to an already open file
  * @param[in] scalars and array containing a scalar value for each cell
  * @param[in] num_cells number of cells
@@ -60,11 +60,11 @@ void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
  * /remark num_cells should be identically to the number of cells passed to a previous call to vtk_write_cell_data
  * /remark the size of scalars should be num_cells
  */
-void vtk_write_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars, unsigned num_cells,
-                            char * name);
+void vtk_write_cell_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars,
+                                 unsigned num_cells, char * name);
 
 /**
- * writes an array of integer scalar values for each cell to a vtk file
+ * writes an array of integer scalar cell data values for each cell to a vtk file
  * @param[in] vtk_file file pointer to an already open file
  * @param[in] scalars and array containing a scalar value for each cell
  * @param[in] num_cells number of cells
@@ -73,11 +73,11 @@ void vtk_write_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars, unsigned nu
  * /remark num_cells should be identically to the number of cells passed to a previous call to vtk_write_cell_data
  * /remark the size of scalars should be num_cells
  */
-void vtk_write_scalars_int(VTK_FILE * vtk_file, int * scalars, unsigned num_cells,
-                           char * name);
+void vtk_write_cell_scalars_int(VTK_FILE * vtk_file, int * scalars, unsigned num_cells,
+                                char * name);
 
 /**
- * writes an array of float scalar values for each cell to a vtk file
+ * writes an array of float scalar cell data values for each cell to a vtk file
  * @param[in] vtk_file file pointer to an already open file
  * @param[in] scalars and array containing a scalar value for each cell
  * @param[in] num_cells number of cells
@@ -86,11 +86,11 @@ void vtk_write_scalars_int(VTK_FILE * vtk_file, int * scalars, unsigned num_cell
  * /remark num_cells should be identically to the number of cells passed to a previous call to vtk_write_cell_data
  * /remark the size of scalars should be num_cells
  */
-void vtk_write_scalars_float(VTK_FILE * vtk_file, float * scalars, unsigned num_cells,
-                             char * name);
+void vtk_write_cell_scalars_float(VTK_FILE * vtk_file, float * scalars,
+                                  unsigned num_cells, char * name);
 
 /**
- * writes an array of double scalar values for each cell to a vtk file
+ * writes an array of double scalar cell data values for each cell to a vtk file
  * @param[in] vtk_file file pointer to an already open file
  * @param[in] scalars and array containing a scalar value for each cell
  * @param[in] num_cells number of cells
@@ -100,8 +100,8 @@ void vtk_write_scalars_float(VTK_FILE * vtk_file, float * scalars, unsigned num_
  * /remark the size of scalars should be num_cells
  */
 
-void vtk_write_scalars_double(VTK_FILE * vtk_file, double * scalars, unsigned num_cells,
-                              char * name);
+void vtk_write_cell_scalars_double(VTK_FILE * vtk_file, double * scalars,
+                                   unsigned num_cells, char * name);
 
 /**
  * closes a vtk file

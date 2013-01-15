@@ -377,8 +377,8 @@ static void write_vtk_restart ( struct grid grid, struct userInput userInput ) {
     for ( j = 0; (int)j < fieldInfo.nbrBundles; j++ ) {
       if ( fieldInfo.nbrBundles > 1 ) printf ("bundle nr %i \n", j+1);
       sprintf ( fieldName, fieldName_template, i+j );
-      vtk_write_scalars_double ( vtkFile, cell_data+j*fieldInfo.nbrHorPoints, 
-                                    fieldInfo.nbrHorPoints, fieldName );
+      vtk_write_cell_scalars_double ( vtkFile, cell_data+j*fieldInfo.nbrHorPoints, 
+                                      fieldInfo.nbrHorPoints, fieldName );
     }
     free(cell_data);
   }
@@ -508,14 +508,14 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
 
         switch( fieldInfo[fieldNumber].varType ) {
           case FLOAT:
-            vtk_write_scalars_float ( vtkFile, (float*) field_data,
-                                      fieldInfo[fieldNumber].nbrHorPoints,
-                                      userInput.fieldName[fieldNumber]);
+            vtk_write_cell_scalars_float ( vtkFile, (float*) field_data,
+                                           fieldInfo[fieldNumber].nbrHorPoints,
+                                           userInput.fieldName[fieldNumber]);
             break;
           case DOUBLE:
-            vtk_write_scalars_double( vtkFile, (double*) field_data,
-                                      fieldInfo[fieldNumber].nbrHorPoints,
-                                      userInput.fieldName[fieldNumber]);
+            vtk_write_cell_scalars_double( vtkFile, (double*) field_data,
+                                           fieldInfo[fieldNumber].nbrHorPoints,
+                                           userInput.fieldName[fieldNumber]);
             break;
           default:
             fprintf(stdout, "Datatype not supported \n");

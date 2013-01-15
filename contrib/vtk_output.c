@@ -106,8 +106,8 @@ void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
 #endif
 }
 
-void vtk_write_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars, unsigned num_cells,
-                            char * name) {
+void vtk_write_cell_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars,
+                                 unsigned num_cells, char * name) {
 
    FILE * file = vtk_file->file;
 
@@ -125,8 +125,8 @@ void vtk_write_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars, unsigned nu
 #endif
 }
 
-void vtk_write_scalars_int(VTK_FILE * vtk_file, int * scalars, unsigned num_cells,
-                            char * name) {
+void vtk_write_cell_scalars_int(VTK_FILE * vtk_file, int * scalars,
+                                unsigned num_cells, char * name) {
 
    FILE * file = vtk_file->file;
 
@@ -144,8 +144,8 @@ void vtk_write_scalars_int(VTK_FILE * vtk_file, int * scalars, unsigned num_cell
 #endif
 }
 
-void vtk_write_scalars_float(VTK_FILE * vtk_file, float * scalars, unsigned num_cells,
-                             char * name) {
+void vtk_write_cell_scalars_float(VTK_FILE * vtk_file, float * scalars,
+                                  unsigned num_cells, char * name) {
 
    FILE * file = vtk_file->file;
 
@@ -163,8 +163,8 @@ void vtk_write_scalars_float(VTK_FILE * vtk_file, float * scalars, unsigned num_
 #endif
 }
 
-void vtk_write_scalars_double(VTK_FILE * vtk_file, double * scalars, unsigned num_cells,
-                              char * name) {
+void vtk_write_cell_scalars_double(VTK_FILE * vtk_file, double * scalars,
+                                   unsigned num_cells, char * name) {
 
    FILE * file = vtk_file->file;
 
