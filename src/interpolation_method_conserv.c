@@ -769,141 +769,231 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 /**
  * finalising the search for conservative remapping
  *
+ * call remove, reorder, generate plan, generate data request,
+ * call next method, set_finish_callback
+ *
+ * in addition it could do the weight correction as well
+ *
  */
 
-static void do_search_final_conserv ( struct search_data_conserv * data,
-                                      int * global_ids_to_remove,
-                                      unsigned num_global_ids ) {
+static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
-   struct interpolation_method_conserv * method_conserv;
+  unsigned  i, j, n;
 
-   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
+  struct interpolation_method_conserv * method_conserv;
 
-   // Rene: something like that (remove_cells) needs to be done for all target cells of servants
+  method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
 
-   // Rene: master needs to tell back, whether target cell can be processed/interpolated at all.
-   //       Only then it can be erased from the servants list for subsequent interpolations.
+  unsigned num_subdomains = get_num_subdomains(method_conserv->field->domain);
 
-   //--------------------------------------------------------------
-   // remove cells that are interpolated by another source process
-   //--------------------------------------------------------------
+  struct dep_list * tgt_to_src;
 
-   remove_cells ( num_global_ids, global_ids_to_remove, data );
+  tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
 
-   int * remote_cells = NULL;
-   unsigned num_remote_cells = 0;
-   int * other_subdomain_cells = NULL;
-   unsigned num_other_subdomain_cells = 0;
+  // Rene: erase all target IDs from the servant's list that can be treated elsewhere.
+  // Rene: check for masked source cells, already consider during calculation of weights?
 
-   // Rene: store rejected cells in list, see recv_callback_rejected
-   // Rene: reorder_cells, or merge remove and reorder
+  // if not all cells can be interpolated
 
-   //--------------------------------------------------------------------
-   // Check for source cells required for the interpolation that are not
-   // in the subdomain, which the target cells are assigned to. (can be
-   // on another local subdomain or on a remote source domain)
-   //--------------------------------------------------------------------
+  unsigned *num_interpolated_cells = data->num_interpolated_cells;
+  unsigned num_cells = data->num_cells;
 
-   // Rene: needed in this case, but call it at the very beginning.
+  enum masked * is_masked;
+  is_masked = calloc(num_cells, sizeof(*(is_masked)));
 
-   check_for_remote_cells ( &remote_cells, &num_remote_cells,
-                            &other_subdomain_cells, &num_other_subdomain_cells,
-                            data );
+  if (*num_interpolated_cells != num_cells) {
 
-   // Rene: revise
+    // Rene: Servants need to erase cells which have finally been passed to the master from their list
+    // when calling the next interpolation stage
+    //
+    // Rene: in case next Interpolation is NULL, signal that everything is ready
 
-   unsigned * other_subdomain_indices;
-   unsigned * other_subdomain_cells_local_ids;
+    int * cell_can_be_interpolated;
+    cell_can_be_interpolated = calloc(num_cells, sizeof(*cell_can_be_interpolated));
 
-   other_subdomain_indices         = malloc(num_other_subdomain_cells * sizeof(*other_subdomain_indices));
-   other_subdomain_cells_local_ids = malloc(num_other_subdomain_cells * sizeof(*other_subdomain_cells_local_ids));
 
-   //------------------------------------------------------------------
-   // get the subdomain indices and local indices for all source cells
-   // in other_subdomain_cells
-   //------------------------------------------------------------------
+    for (i = 0; i < num_cells && !cell_can_be_interpolated[i]; ++i)
+      for (j = 0; j < num_subdomains; ++j)
+        if (tgt_to_src[j].num_deps_per_element[i] > 0 &&
+            ((method_conserv->mask_handling == CONSERV_IGNORE) ||
+             (!is_masked[i]) ||
+             ((is_masked[i] == PARTIAL_MASKED) &&
+              (method_conserv->mask_handling == CONSERV_PARTIAL))))
+          { cell_can_be_interpolated[i] = 1 == 1; break; }
 
-   // Rene: not needed, provided that the list does not contain any halo cells.
+    // Rene: new routine for local reorder with increasing source IDs, again something for the finish
 
-   get_subdomain_indices ( other_subdomain_cells, num_other_subdomain_cells,
-                           other_subdomain_indices, other_subdomain_cells_local_ids,
-                           method_conserv->field->domain );
+    // Rene: for finish
+    // reorder global_ids, x_coordinates and y_coordinates such that the interpolated
+    // cells are at the beginning of the array, while keeping the order of the
+    // cells that can be interpolated intact
 
-   int * remote_cell_ranks;
+    reorder_cells ( data->global_ids, data->x_coordinates, data->y_coordinates,
+                    cell_can_be_interpolated, num_cells, *num_interpolated_cells );
 
-   if (num_remote_cells > 0)
-      remote_cell_ranks = malloc(num_remote_cells * sizeof(*remote_cell_ranks));
-   else
-      remote_cell_ranks = NULL;
+    free(cell_can_be_interpolated);
+  }
 
-   //----------------------------------------------------------
-   // generate a interpolation plan based on the collected data
-   //----------------------------------------------------------
+  // Rene: interpolation_method_avg: see finish_callback for NULL
 
-   data->plan_stack[0] = generate_interpolation_plan_conserv ( data, remote_cells,
-                                                               remote_cell_ranks,
-                                                               num_remote_cells,
-                                                               other_subdomain_cells,
-                                                               other_subdomain_indices,
-                                                               other_subdomain_cells_local_ids,
-                                                               num_other_subdomain_cells );
+  free(is_masked);
 
-   // advance interpolation plan stack if an interpolation plan was generated
+  // if not all cells can be interpolated
+  if (*num_interpolated_cells != num_cells)
+    data->tgt_to_subdomain = realloc(data->tgt_to_subdomain, *num_interpolated_cells * sizeof(*(data->tgt_to_subdomain)));
 
-   if (data->plan_stack[0] != NULL) data->plan_stack++;
+  // cleanup
+  for (i = 0; i < num_subdomains; ++i)
+    free_dep_list(tgt_to_src+i);
+  free(tgt_to_src);
 
-   // cleanup
+  // Rene : ToDo
+  //
+  // exchange results with other source processes
+  // 
+  // (processing continues asynchronously at do_search_continue_conserv
+  // once the results are exchanged between the source processes)
+  // currently, do_search_continue_conserv is not used anywhere.
+  //
+  // create a finish routine. is this equivalent to the existing enddef?
+  //
+  // provide an alternative to exchange_results_init
+  // - remove target cells from list which are treated elsewhere
+  // - send own information to handling process
 
-   free(other_subdomain_cells);
-   free(other_subdomain_indices);
-   free(other_subdomain_cells_local_ids);
+  // Rene: something like that (remove_cells) needs to be done for all target cells of servants
 
-   unsigned num_pointsets;
-   unsigned points_idx;
+  // Rene: master needs to tell back, whether target cell can be processed/interpolated at all.
+  //       Only then it can be erased from the servants list for subsequent interpolations.
 
-   points_idx = method_conserv->points_idx;
+  //--------------------------------------------------------------
+  // remove cells that are interpolated by another source process
+  //--------------------------------------------------------------
 
-   num_pointsets = get_num_pointsets(*(method_conserv->field));
+  int * global_ids_to_remove;
+  unsigned num_global_ids;
+
+  remove_cells ( num_global_ids, global_ids_to_remove, data );
+
+  int * remote_cells = NULL;
+  unsigned num_remote_cells = 0;
+  int * other_subdomain_cells = NULL;
+  unsigned num_other_subdomain_cells = 0;
+
+  // Rene: store rejected cells in list, see recv_callback_rejected
+  // Rene: reorder_cells, or merge remove and reorder
+
+  //--------------------------------------------------------------------
+  // Check for source cells required for the interpolation that are not
+  // in the subdomain, which the target cells are assigned to. (can be
+  // on another local subdomain or on a remote source domain)
+  //--------------------------------------------------------------------
+
+  // Rene: needed in this case, but call it at the very beginning.
+
+  check_for_remote_cells ( &remote_cells, &num_remote_cells,
+			   &other_subdomain_cells, &num_other_subdomain_cells,
+			   data );
+
+  // Rene: revise
+
+  unsigned * other_subdomain_indices;
+  unsigned * other_subdomain_cells_local_ids;
+
+  other_subdomain_indices         = malloc(num_other_subdomain_cells * sizeof(*other_subdomain_indices));
+  other_subdomain_cells_local_ids = malloc(num_other_subdomain_cells * sizeof(*other_subdomain_cells_local_ids));
+
+  //------------------------------------------------------------------
+  // get the subdomain indices and local indices for all source cells
+  // in other_subdomain_cells
+  //------------------------------------------------------------------
+
+  // Rene: not needed, provided that the list does not contain any halo cells.
+
+  get_subdomain_indices ( other_subdomain_cells, num_other_subdomain_cells,
+			  other_subdomain_indices, other_subdomain_cells_local_ids,
+			  method_conserv->field->domain );
+
+  int * remote_cell_ranks;
+
+  if (num_remote_cells > 0)
+    remote_cell_ranks = malloc(num_remote_cells * sizeof(*remote_cell_ranks));
+  else
+    remote_cell_ranks = NULL;
+
+  // normalize the partial areas (weights) of the intersections with the target area
+  // in other words: minimise the error and take care that the sum of weights is as
+  // close as possible to 1.0
+
+  for ( n = 0; n < data->num_cells; ++n )
+    correct_weights ( data->weight_provenance[n].nbr_weights, data->weight_provenance[n].weight );
+
+  //----------------------------------------------------------
+  // generate a interpolation plan based on the collected data
+  //----------------------------------------------------------
+
+  data->plan_stack[0] = generate_interpolation_plan_conserv ( data, remote_cells,
+							      remote_cell_ranks,
+							      num_remote_cells,
+							      other_subdomain_cells,
+							      other_subdomain_indices,
+							      other_subdomain_cells_local_ids,
+							      num_other_subdomain_cells );
+
+  // advance interpolation plan stack if an interpolation plan was generated
+
+  if (data->plan_stack[0] != NULL) data->plan_stack++;
+
+  // cleanup
+
+  free(other_subdomain_cells);
+  free(other_subdomain_indices);
+  free(other_subdomain_cells_local_ids);
+
+  unsigned num_pointsets;
+  unsigned points_idx;
+
+  points_idx = method_conserv->points_idx;
+
+  num_pointsets = get_num_pointsets(*(method_conserv->field));
  
-   // Rene: structure of data_request is given
+  // Rene: structure of data_request is given
 
-   method_conserv->data_request[0] = malloc(num_pointsets *
-                                        sizeof(*(method_conserv->data_request[0])));
+  method_conserv->data_request[0] = malloc(num_pointsets *
+					   sizeof(*(method_conserv->data_request[0])));
 
-   method_conserv->data_request[0][points_idx].num_values = num_remote_cells;
-   method_conserv->data_request[0][points_idx].global_ids = remote_cells;
-   method_conserv->data_request[0][points_idx].ranks = remote_cell_ranks;
+  method_conserv->data_request[0][points_idx].num_values = num_remote_cells;
+  method_conserv->data_request[0][points_idx].global_ids = remote_cells;
+  method_conserv->data_request[0][points_idx].ranks = remote_cell_ranks;
 
-   unsigned i;
+  for (i = 0; i < num_pointsets; ++i) {
+    if (i != points_idx) {
+      method_conserv->data_request[0][i].num_values = 0;
+      method_conserv->data_request[0][i].global_ids = NULL;
+      method_conserv->data_request[0][i].ranks = NULL;
+    }
+  }
 
-   for (i = 0; i < num_pointsets; ++i) {
-     if (i != points_idx) {
-       method_conserv->data_request[0][i].num_values = 0;
-       method_conserv->data_request[0][i].global_ids = NULL;
-       method_conserv->data_request[0][i].ranks = NULL;
-     }
-   }
+  data->num_cells -= *(data->num_interpolated_cells);
 
-   data->num_cells -= *(data->num_interpolated_cells);
+  // call the do search interpolation_method for the next method
 
-   // call the do search interpolation_method for the next method
+  if (data->method_stack[1] != NULL)
+    data->method_stack[1]->vtable->do_search(
+					     data->method_stack+1, data->plan_stack,
+					     data->global_ids+*(data->num_interpolated_cells),
+					     data->x_coordinates+*(data->num_interpolated_cells),
+					     data->y_coordinates+*(data->num_interpolated_cells),
+					     data->num_cells,data->num_interpolated_cells+1,
+					     method_conserv->data_request+1);
 
-   if (data->method_stack[1] != NULL)
-      data->method_stack[1]->vtable->do_search(
-         data->method_stack+1, data->plan_stack,
-         data->global_ids+*(data->num_interpolated_cells),
-         data->x_coordinates+*(data->num_interpolated_cells),
-         data->y_coordinates+*(data->num_interpolated_cells),
-         data->num_cells,data->num_interpolated_cells+1,
-         method_conserv->data_request+1);
+  free(data->tgt_to_subdomain);
+  free_dep_list(data->compact_tgt_to_src);
+  free(data->compact_tgt_to_src);
+  free(data);
 
-   free(data->tgt_to_subdomain);
-   free_dep_list(data->compact_tgt_to_src);
-   free(data->compact_tgt_to_src);
-   free(data);
-
-   if (method_conserv->finish_callback != NULL)
-       method_conserv->finish_callback(method_conserv->finish_user_data);
+  if (method_conserv->finish_callback != NULL)
+    method_conserv->finish_callback(method_conserv->finish_user_data);
 }
 
 // -----------------------------------------------------------------------------
@@ -1134,7 +1224,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   unsigned * tgt_to_subdomain;
 
   compact_tgt_to_src = malloc(1 * sizeof(*compact_tgt_to_src));
-  tgt_to_subdomain = malloc(num_cells * sizeof(*tgt_to_subdomain));
 
   // Rene: check for remote cells = erase halo cells 
 
@@ -1494,14 +1583,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
       }
     }
 
-    // Rene: do this elsewhere after the lists have been cleaned up
-    //
-    // normalize the partial areas (weights) of the intersections with the target area
-    // in other words: minimise the error and take care that the sum of weights is as
-    // close as possible to 1.0
-
-    // correct_weights ( weight_provenance[n].nbr_weights, weight_provenance[n].weight );
-
   }
 
   for ( i = 0; i < *num_sends; ++i ) {
@@ -1527,73 +1608,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                        method_conserv->tags.header_exchange,
                        comm, user_data, recv_callback_rejects, NULL );
 
-  // Rene: erase all target IDs from the servant's list that can be treated elsewhere.
-  // Rene: check for masked source cells, already consider during calculation of weights?
-
-  // if not all cells can be interpolated
-
-  if (*num_interpolated_cells != num_cells) {
-
-    // Rene: for finish
-    // -----------------
-    //
-    // Rene: Servants need to erase cells which have finally been passed to the master from their list
-    // when calling the next interpolation stage
-    //
-    // Rene: in case next Interpolation is NULL, signal that everything is ready
-
-    int * cell_can_be_interpolated;
-    cell_can_be_interpolated = calloc(num_cells, sizeof(*cell_can_be_interpolated));
-
-    for (i = 0; i < num_cells && !cell_can_be_interpolated[i]; ++i)
-      for (j = 0; j < num_subdomains; ++j)
-        if (tgt_to_src[j].num_deps_per_element[i] > 0 &&
-            ((method_conserv->mask_handling == CONSERV_IGNORE) ||
-             (!is_masked[i]) ||
-             ((is_masked[i] == PARTIAL_MASKED) &&
-              (method_conserv->mask_handling == CONSERV_PARTIAL))))
-          { cell_can_be_interpolated[i] = 1 == 1; break; }
-
-    // Rene: new routine for local reorder with increasing source IDs, again something for the finish
-
-    // Rene: for finish
-    // reorder global_ids, x_coordinates and y_coordinates such that the interpolated
-    // cells are at the beginning of the array, while keeping the order of the
-    // cells that can be interpolated intact
-
-    reorder_cells ( global_ids, x_coordinates, y_coordinates,
-                    cell_can_be_interpolated, num_cells, *num_interpolated_cells );
-
-    free(cell_can_be_interpolated);
-  }
-
-  // Rene: interpolation_method_avg: see finish_callback for NULL
-
-  free(is_masked);
-
-  // if not all cells can be interpolated
-  if (*num_interpolated_cells != num_cells)
-    tgt_to_subdomain = realloc(tgt_to_subdomain, *num_interpolated_cells * sizeof(*tgt_to_subdomain));
-
-  // cleanup
-  for (i = 0; i < num_subdomains; ++i)
-    free_dep_list(tgt_to_src+i);
-  free(tgt_to_src);
-
-  // Rene : ToDo
-  //
-  // exchange results with other source processes
-  // 
-  // (processing continues asynchronously at do_search_continue_conserv
-  // once the results are exchanged between the source processes)
-  // currently, do_search_continue_conserv is not used anywhere.
-  //
-  // create a finish routine. is this equivalent to the existing enddef?
-  //
-  // provide an alternative to exchange_results_init
-  // - remove target cells from list which are treated elsewhere
-  // - send own information to handling process
-
+  // do_search_final_conserv is called from recv_callback routines
 }
 
 // -----------------------------------------------------------------------------
@@ -1745,15 +1760,7 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
 
   else if ( data->num_rejects_messages_to_receive == 0 ) {
 
-    int * global_ids_to_remove;
-    int num_global_ids;
-
-    do_search_final_conserv ( data, global_ids_to_remove, num_global_ids );
-
-    // Rene: 
-    // call remove, reorder, generate plan, generate data request, call next method, set_finish_callback
-    // e.g. do weight correction as well
-    // do all in one routine, e.g. final_..._conserv
+    do_search_final_conserv ( data );
 
   }
 
@@ -1802,10 +1809,7 @@ recv_callback_rejects ( struct communicator * comm, struct comm_message message,
   }
   else if ( data->num_weights_messages_to_receive == 0 ) {
 
-    // Rene:
-    // call remove, reorder, generate plan, generate data request, call next method, set_finish_callback
-    // e.g. do weight correction as well
-    // do all in one routine, e.g. final_..._conserv
+    do_search_final_conserv ( data );
 
   }
 
