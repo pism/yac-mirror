@@ -5,19 +5,34 @@
 
 #define WRITE_ASCII
 
-void vtk_write_header(FILE * file, char * name) {
+struct VTK_FILE_ {
+
+   FILE * file;
+};
+
+VTK_FILE * vtk_open(const char * filename, const char * title) {
+
+   VTK_FILE * vtk_file = malloc(1 * sizeof(*vtk_file));
+   FILE * file;
+
+   file = fopen(filename, "w+");
+   vtk_file->file = file;
 
    fprintf(file, "# vtk DataFile Version 2.0\n");
-   fprintf(file, "%s\n", name);
+   fprintf(file, "%s\n", title);
 #ifdef WRITE_ASCII
    fprintf(file, "ASCII\n");
 #else
    fprintf(file, "BINARY\n");
 #endif
    fprintf(file, "DATASET UNSTRUCTURED_GRID\n");
+
+   return vtk_file;
 }
 
-void vtk_write_point_data(FILE * file, double * point_data, unsigned num_points) {
+void vtk_write_point_data(VTK_FILE * vtk_file, double * point_data, unsigned num_points) {
+
+   FILE * file = vtk_file->file;
 
    unsigned i;
 
@@ -31,8 +46,10 @@ void vtk_write_point_data(FILE * file, double * point_data, unsigned num_points)
 #endif
 }
 
-void vtk_write_cell_data(FILE * file, unsigned * cell_corners,
+void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
                          unsigned * num_points_per_cell, unsigned num_cells) {
+
+   FILE * file = vtk_file->file;
 
    unsigned i, j, k;
    unsigned total_num_cell_corners = 0;
@@ -89,8 +106,10 @@ void vtk_write_cell_data(FILE * file, unsigned * cell_corners,
 #endif
 }
 
-void vtk_write_scalars_uint(FILE * file, unsigned * scalars, unsigned num_cells,
+void vtk_write_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars, unsigned num_cells,
                             char * name) {
+
+   FILE * file = vtk_file->file;
 
    unsigned i;
 
@@ -106,8 +125,10 @@ void vtk_write_scalars_uint(FILE * file, unsigned * scalars, unsigned num_cells,
 #endif
 }
 
-void vtk_write_scalars_int(FILE * file, int * scalars, unsigned num_cells,
+void vtk_write_scalars_int(VTK_FILE * vtk_file, int * scalars, unsigned num_cells,
                             char * name) {
+
+   FILE * file = vtk_file->file;
 
    unsigned i;
 
@@ -123,8 +144,10 @@ void vtk_write_scalars_int(FILE * file, int * scalars, unsigned num_cells,
 #endif
 }
 
-void vtk_write_scalars_float(FILE * file, float * scalars, unsigned num_cells,
+void vtk_write_scalars_float(VTK_FILE * vtk_file, float * scalars, unsigned num_cells,
                              char * name) {
+
+   FILE * file = vtk_file->file;
 
    unsigned i;
 
@@ -140,8 +163,10 @@ void vtk_write_scalars_float(FILE * file, float * scalars, unsigned num_cells,
 #endif
 }
 
-void vtk_write_scalars_double(FILE * file, double * scalars, unsigned num_cells,
+void vtk_write_scalars_double(VTK_FILE * vtk_file, double * scalars, unsigned num_cells,
                               char * name) {
+
+   FILE * file = vtk_file->file;
 
    unsigned i;
 
@@ -155,4 +180,13 @@ void vtk_write_scalars_double(FILE * file, double * scalars, unsigned num_cells,
    fwrite(scalars, sizeof(*scalars), num_cells, file);
    fprintf(file, "\n");
 #endif
+}
+
+void vtk_close(VTK_FILE * vtk_file) {
+
+   FILE * file = vtk_file->file;
+
+   fclose(file);
+
+   free(vtk_file);
 }

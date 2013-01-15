@@ -62,11 +62,7 @@ struct userInput {
 
 int verbose = 0;
 
-static void open_vtk_output_file       ( char * filename, FILE **fileId );
-
-static void init_vtk_output_file       ( struct grid grid, FILE * fileId );
-
-static void close_vtk_output_file      ( FILE * fileId );
+static void init_vtk_output_file       ( struct grid grid, VTK_FILE * fileId );
 
 static void write_vtk_restart          ( struct grid grid, struct userInput userInput );
 
@@ -259,17 +255,7 @@ int main( int argc, char **argv ) {
 
 /* ---------------------------------------------------------------- */
 
-static void open_vtk_output_file( char * filename, FILE **file ) {
-  *file = fopen(filename, "w+");
-}
-
-static void close_vtk_output_file( FILE *file ) {
-  fclose(file);
-}
-
-static void init_vtk_output_file(struct grid grid, FILE * file) {
-
-   vtk_write_header( file, "ICON data" );
+static void init_vtk_output_file(struct grid grid, VTK_FILE * vtk_file) {
 
    //--------------------------------------
    // generate vertex data for the vtk file
@@ -288,7 +274,7 @@ static void init_vtk_output_file(struct grid grid, FILE * file) {
 
    // write cartesian coordinates to vtk file
 
-   vtk_write_point_data( file, vertices, num_corners );
+   vtk_write_point_data( vtk_file, vertices, num_corners );
 
    free (vertices);
 
@@ -324,7 +310,7 @@ static void init_vtk_output_file(struct grid grid, FILE * file) {
 
    get_grid_cell_data(grid, cell_data);
 
-   vtk_write_cell_data(file, cell_data, num_vertices_per_cell, num_grid_cells );
+   vtk_write_cell_data(vtk_file, cell_data, num_vertices_per_cell, num_grid_cells );
 
    free (num_vertices_per_cell);
    free (cell_data);
@@ -337,7 +323,7 @@ static void init_vtk_output_file(struct grid grid, FILE * file) {
 
 static void write_vtk_restart ( struct grid grid, struct userInput userInput ) {
 
-  FILE *vtkFile;
+  VTK_FILE *vtkFile;
   FILE *inputFile;
   unsigned i, j;
 
@@ -365,7 +351,7 @@ static void write_vtk_restart ( struct grid grid, struct userInput userInput ) {
     exit(1);
   }
 
-  open_vtk_output_file ( filename, &vtkFile );
+  vtkFile = vtk_open ( filename, "ICON data" );
   init_vtk_output_file ( grid, vtkFile );
 
   unsigned nbrCouplingFields = 3;
@@ -399,7 +385,7 @@ static void write_vtk_restart ( struct grid grid, struct userInput userInput ) {
 
   /* ... close files */
 
-  close_vtk_output_file ( vtkFile );
+  vtk_close ( vtkFile );
   fclose(inputFile);
 
   /* free memory */
@@ -413,7 +399,7 @@ static void write_vtk_restart ( struct grid grid, struct userInput userInput ) {
 
 static void write_vtk_field ( struct grid grid, struct userInput userInput) {
 
-  FILE *vtkFile;
+  VTK_FILE * vtkFile;
   int iconFile;
 
   int fieldNumber;
@@ -508,8 +494,8 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
       if ( verbose ) printf ("Write relative time step %i to file %s \n", timeStep,
                              outputFile );
 
-      open_vtk_output_file( outputFile, &vtkFile );
-      init_vtk_output_file( grid, vtkFile );
+      vtkFile = vtk_open ( outputFile, "ICON data" );
+      init_vtk_output_file ( grid, vtkFile );
 
       for ( fieldNumber = 0; fieldNumber < userInput.numFields; fieldNumber++ ) {
 
@@ -539,7 +525,7 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
 
       if ( verbose) printf ("Closing %s \n", outputFile );
 
-      close_vtk_output_file(vtkFile);
+      vtk_close(vtkFile);
 
     } // timestep loop
 
