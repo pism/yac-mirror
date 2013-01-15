@@ -795,7 +795,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data,
    int * other_subdomain_cells = NULL;
    unsigned num_other_subdomain_cells = 0;
 
-   // Rene: generate call_back function to receive cells to be removed and store in list.
+   // Rene: store rejected cells in list, see recv_callback_rejected
    // Rene: reorder_cells, or merge remove and reorder
 
    //--------------------------------------------------------------------
@@ -1238,12 +1238,18 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
       }
     }
 
+    // store current size of weight_provenance[n].weight
+
+    weight_provenance[n].nbr_weights = nSourceCells;
+
     // determine the partial weights. the sequence of returned weights corresponds to the sequence
     // of ingoing SourceCells (and the sequence of source cell ids).
 
     polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight_provenance[n].weight );
 
   }
+
+  // from hereon we work with the weight_provenance data which does not contain any halo cells
 
   for ( i = 0; i < nmaxSourceCells; ++i )
     free_grid_cell ( &SourceCell[i] );
@@ -1488,11 +1494,13 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
       }
     }
 
+    // Rene: do this elsewhere after the lists have been cleaned up
+    //
     // normalize the partial areas (weights) of the intersections with the target area
-    // in other words: minimise the error and take care that the summ of weights is as
+    // in other words: minimise the error and take care that the sum of weights is as
     // close as possible to 1.0
 
-    correct_weights ( weight_provenance[n].nbr_weights, weight_provenance[n].weight );
+    // correct_weights ( weight_provenance[n].nbr_weights, weight_provenance[n].weight );
 
   }
 
@@ -1513,8 +1521,13 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   free(sends_rank_list);
   free(send_msg);
 
-  // Rene: somewhere we need to receive the target IDs and erase all that can be treated
-  //       elsewhere from the servant's list.
+  // receive target IDs that cann not be treated
+
+  comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
+                       method_conserv->tags.header_exchange,
+                       comm, user_data, recv_callback_rejects, NULL );
+
+  // Rene: erase all target IDs from the servant's list that can be treated elsewhere.
   // Rene: check for masked source cells, already consider during calculation of weights?
 
   // if not all cells can be interpolated
@@ -1729,10 +1742,16 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
                          method_conserv->tags.header_exchange,
                          comm, user_data, recv_callback_weights, NULL );
   }
-  else {
 
-    // Rene: check second counter
-    // if both are zero: remove, reorder, generate plan, generate data request, call next method, call finish_call_back
+  else if ( data->num_rejects_messages_to_receive == 0 ) {
+
+    int * global_ids_to_remove;
+    int num_global_ids;
+
+    do_search_final_conserv ( data, global_ids_to_remove, num_global_ids );
+
+    // Rene: 
+    // call remove, reorder, generate plan, generate data request, call next method, set_finish_callback
     // e.g. do weight correction as well
     // do all in one routine, e.g. final_..._conserv
 
@@ -1781,10 +1800,10 @@ recv_callback_rejects ( struct communicator * comm, struct comm_message message,
                          method_conserv->tags.header_exchange,
                          comm, user_data, recv_callback_rejects, NULL );
   }
-  else {
+  else if ( data->num_weights_messages_to_receive == 0 ) {
 
-    // Rene: check second counter
-    // if both are zero: remove, reorder, generate plan, generate data request, call next method, call finish_call_back
+    // Rene:
+    // call remove, reorder, generate plan, generate data request, call next method, set_finish_callback
     // e.g. do weight correction as well
     // do all in one routine, e.g. final_..._conserv
 
