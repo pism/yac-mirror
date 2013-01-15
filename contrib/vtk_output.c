@@ -1,13 +1,38 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "vtk_output.h"
+#include "utils.h"
 
 #define WRITE_ASCII
+
+enum scalars_dt {
+   INT = 0,
+   UINT = 1,
+   FLOAT = 2,
+   DOUBLE = 3,
+};
+
+const char * scalars_dt_names[4] = {
+   "int",
+   "unsigned_int",
+   "float",
+   "double"
+};
 
 struct VTK_FILE_ {
 
    FILE * file;
+
+   unsigned num_cells;
+
+   struct {
+      enum scalars_dt dt;
+      void * data;
+      char * name;
+   } * scalars_cell_data;
+   unsigned num_scalars_cell_data;
 };
 
 VTK_FILE * vtk_open(const char * filename, const char * title) {
@@ -17,6 +42,8 @@ VTK_FILE * vtk_open(const char * filename, const char * title) {
 
    file = fopen(filename, "w+");
    vtk_file->file = file;
+   vtk_file->scalars_cell_data = NULL;
+   vtk_file->num_scalars_cell_data = 0;
 
    fprintf(file, "# vtk DataFile Version 2.0\n");
    fprintf(file, "%s\n", title);
@@ -50,6 +77,8 @@ void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
                          unsigned * num_points_per_cell, unsigned num_cells) {
 
    FILE * file = vtk_file->file;
+
+   vtk_file->num_cells = num_cells;
 
    unsigned i, j, k;
    unsigned total_num_cell_corners = 0;
@@ -90,11 +119,78 @@ void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
    fprintf(file, "\n");
 #endif
 
-   fprintf(file, "CELL_DATA %d\n", num_cells);
+}
+
+void vtk_write_cell_scalars(VTK_FILE * vtk_file, void * scalars,
+                            unsigned num_cells, char * name, enum scalars_dt dt) {
+
+   if (vtk_file->num_cells != num_cells)
+      abort_message("ERROR: vtk_write_cell_scalars number of cells does not match\n",
+                    __FILE__, __LINE__);
+
+   int scalar_index = vtk_file->num_scalars_cell_data++;
+                    
+   vtk_file->scalars_cell_data = realloc(vtk_file->scalars_cell_data,
+                                         vtk_file->num_scalars_cell_data *
+                                         sizeof(*(vtk_file->scalars_cell_data)));
+
+   size_t data_size = num_cells;
+
+   switch(dt) {
+      case(INT) :
+         data_size *= sizeof(int);
+         break;
+      case(UINT) :
+         data_size *= sizeof(unsigned);
+         break;
+      case(FLOAT) :
+         data_size *= sizeof(float);
+         break;
+      case(DOUBLE) :
+         data_size *= sizeof(double);
+         break;
+   }
+
+   vtk_file->scalars_cell_data[scalar_index].dt = dt;
+   vtk_file->scalars_cell_data[scalar_index].data = malloc(data_size);
+   memcpy(vtk_file->scalars_cell_data[scalar_index].data, scalars, data_size);
+   vtk_file->scalars_cell_data[scalar_index].name = malloc((strlen(name) + 1));
+   memcpy(vtk_file->scalars_cell_data[scalar_index].name, name, strlen(name) + 1);
+}
+
+void vtk_write_cell_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars,
+                                 unsigned num_cells, char * name) {
+
+   vtk_write_cell_scalars(vtk_file, scalars, num_cells, name, UINT);
+}
+
+void vtk_write_cell_scalars_int(VTK_FILE * vtk_file, int * scalars,
+                                unsigned num_cells, char * name) {
+
+   vtk_write_cell_scalars(vtk_file, scalars, num_cells, name, INT);
+}
+
+void vtk_write_cell_scalars_float(VTK_FILE * vtk_file, float * scalars,
+                                  unsigned num_cells, char * name) {
+
+   vtk_write_cell_scalars(vtk_file, scalars, num_cells, name, FLOAT);
+}
+
+void vtk_write_cell_scalars_double(VTK_FILE * vtk_file, double * scalars,
+                                   unsigned num_cells, char * name) {
+
+   vtk_write_cell_scalars(vtk_file, scalars, num_cells, name, DOUBLE);
+}
+
+static void vtk_flush_scalar_cell_data(VTK_FILE * vtk_file) {
+
+   FILE * file = vtk_file->file;
+
+   fprintf(file, "CELL_DATA %d\n", vtk_file->num_cells);
 
    fprintf(file, "SCALARS cell_ids int 1\n");
    fprintf(file, "LOOKUP_TABLE default\n");
-   for (i = 0; i < num_cells; ++i) {
+   for (int i = 0; i < vtk_file->num_cells; ++i) {
 #ifdef WRITE_ASCII
       fprintf(file, "%d\n", i);
 #else
@@ -104,87 +200,60 @@ void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
 #ifndef WRITE_ASCII
    fprintf(file, "\n");
 #endif
-}
 
-void vtk_write_cell_scalars_uint(VTK_FILE * vtk_file, unsigned * scalars,
-                                 unsigned num_cells, char * name) {
+   for (int i = 0; i < vtk_file->num_scalars_cell_data; ++i) {
 
-   FILE * file = vtk_file->file;
+      fprintf(file, "SCALARS %s %s 1\n", vtk_file->scalars_cell_data[i].name,
+              scalars_dt_names[vtk_file->scalars_cell_data[i].dt]);
+      fprintf(file, "LOOKUP_TABLE default\n");
 
-   unsigned i;
-
-   fprintf(file, "SCALARS %s unsigned_int 1\n", name);
-   fprintf(file, "LOOKUP_TABLE default\n");
+      for (int j = 0; j < vtk_file->num_cells; ++j) {
 #ifdef WRITE_ASCII
-   for (i = 0; i < num_cells; ++i) {
-      fprintf(file, "%d\n", scalars[i]);
-   }
+         switch (vtk_file->scalars_cell_data[i].dt) {
+
+            case (INT) :
+               fprintf(file, "%d\n", ((int*)(vtk_file->scalars_cell_data[i].data))[j]);
+               break;
+            case (UINT) :
+               fprintf(file, "%d\n", ((unsigned*)(vtk_file->scalars_cell_data[i].data))[j]);
+               break;
+            case (FLOAT) :
+               fprintf(file, "%f\n", ((float*)(vtk_file->scalars_cell_data[i].data))[j]);
+               break;
+            case (DOUBLE):
+               fprintf(file, "%lf\n", ((double*)(vtk_file->scalars_cell_data[i].data))[j]);
+               break;
+         }
 #else
-   fwrite(scalars, sizeof(*scalars), num_cells, file);
-   fprintf(file, "\n");
+         switch (vtk_file->scalars_cell_data[i].dt) {
+
+            case (INT) :
+               fwrite(vtk_file->scalars_cell_data[i].data, sizeof(int), num_cells, file);
+               break;
+            case (UINT) :
+               fwrite(vtk_file->scalars_cell_data[i].data, sizeof(unsigned), num_cells, file);
+               break;
+            case (FLOAT) :
+               fwrite(vtk_file->scalars_cell_data[i].data, sizeof(float), num_cells, file);
+               break;
+            case (DOUBLE):
+               fwrite(vtk_file->scalars_cell_data[i].data, sizeof(double), num_cells, file);
+               break;
+         }
+         fprintf(file, "\n");
 #endif
-}
-
-void vtk_write_cell_scalars_int(VTK_FILE * vtk_file, int * scalars,
-                                unsigned num_cells, char * name) {
-
-   FILE * file = vtk_file->file;
-
-   unsigned i;
-
-   fprintf(file, "SCALARS %s int 1\n", name);
-   fprintf(file, "LOOKUP_TABLE default\n");
-#ifdef WRITE_ASCII
-   for (i = 0; i < num_cells; ++i) {
-      fprintf(file, "%d\n", scalars[i]);
+      }
+      free(vtk_file->scalars_cell_data[i].data);
+      free(vtk_file->scalars_cell_data[i].name);
    }
-#else
-   fwrite(scalars, sizeof(*scalars), num_cells, file);
-   fprintf(file, "\n");
-#endif
-}
-
-void vtk_write_cell_scalars_float(VTK_FILE * vtk_file, float * scalars,
-                                  unsigned num_cells, char * name) {
-
-   FILE * file = vtk_file->file;
-
-   unsigned i;
-
-   fprintf(file, "SCALARS %s float 1\n", name);
-   fprintf(file, "LOOKUP_TABLE default\n");
-#ifdef WRITE_ASCII
-   for (i = 0; i < num_cells; ++i) {
-      fprintf(file, "%f\n", scalars[i]);
-   }
-#else
-   fwrite(scalars, sizeof(*scalars), num_cells, file);
-   fprintf(file, "\n");
-#endif
-}
-
-void vtk_write_cell_scalars_double(VTK_FILE * vtk_file, double * scalars,
-                                   unsigned num_cells, char * name) {
-
-   FILE * file = vtk_file->file;
-
-   unsigned i;
-
-   fprintf(file, "SCALARS %s double 1\n", name);
-   fprintf(file, "LOOKUP_TABLE default\n");
-#ifdef WRITE_ASCII
-   for (i = 0; i < num_cells; ++i) {
-      fprintf(file, "%f\n", scalars[i]);
-   }
-#else
-   fwrite(scalars, sizeof(*scalars), num_cells, file);
-   fprintf(file, "\n");
-#endif
 }
 
 void vtk_close(VTK_FILE * vtk_file) {
 
    FILE * file = vtk_file->file;
+
+   vtk_flush_scalar_cell_data(vtk_file);
+   free(vtk_file->scalars_cell_data);
 
    fclose(file);
 
