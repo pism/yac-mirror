@@ -282,8 +282,8 @@ new_interpolation_method_conserv ( struct global_search * search,
 int index_location ( unsigned len, unsigned * list, unsigned list_req ) {
 
   //
-  // simple bisection algorithm
-  // --------------------------
+  // simple bisection algorithm, list must be ordered.
+  // -------------------------------------------------
 
   int j1, j2, j3;
 
@@ -295,7 +295,7 @@ int index_location ( unsigned len, unsigned * list, unsigned list_req ) {
 
   j3 = len;
 
-  while ( j3-j1 > 1 ) {
+  while ( (j3-j1) > 0 ) {
 
     // Compute midpoint
 
@@ -630,7 +630,7 @@ check_for_remote_cells ( int ** remote_cells, unsigned * num_remote_cells,
                           *num_other_subdomain_cells+1);
 
         in_place = insertion_sort_int ( global_src_ids[weight_provenance[i].source_cell_id[k]],
-                                           *other_subdomain_cells, num_other_subdomain_cells );
+                                        *other_subdomain_cells, num_other_subdomain_cells );
       }
     }
   }
