@@ -69,11 +69,22 @@
 !
 ! -------------------------- init -------------------------------------
 
-subroutine yac_finit ( )
+subroutine yac_finit ( xml_filename, schema_filename )
 
+#ifndef __WITHOUT_ISO_C_BINDING
+  use, intrinsic :: iso_c_binding
+#endif
   use finterface_description, dummy => yac_finit
 
-  call yac_init ( )
+  character(len=YAC_MAX_CHARLEN), intent(in) :: xml_filename
+  character(len=YAC_MAX_CHARLEN), intent(in) :: schema_filename
+
+#ifndef __WITHOUT_ISO_C_BINDING
+  call yac_cinit ( TRIM(xml_filename)    // c_null_char, &
+                   TRIM(schema_filename) // c_null_char )
+#else
+  call yac_cinit ( TRIM(xml_filename), TRIM(schema_filename) )
+#endif
 
 end subroutine yac_finit
 

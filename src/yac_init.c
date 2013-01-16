@@ -40,14 +40,14 @@
 #include "communicator_local.h"
 #endif
 
-void yac_init ( ) {
+void yac_init ( const char * xml_filename, const char * schema_filename ) {
 
   char filename[132];
   int l_debug;
 
   /* Get the XML configuration tree */
 
-  init_config_xml ("coupling.xml", "coupling.xsd");
+  init_config_xml ( xml_filename , schema_filename );
 
 #ifdef USE_MPI 
 

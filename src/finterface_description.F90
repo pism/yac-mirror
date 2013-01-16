@@ -9,8 +9,8 @@
 !!
 !!  Interface descriptions for
 !!
-!!  - yac_init
-!!  - yac_finalize
+!!  - yac_finit
+!!  - yac_ffinalize
 !!  - yac_fsearch
 !!
 !!  - yac_fdef_subdomain
@@ -89,8 +89,16 @@ module finterface_description
   !----------------------------------------------------------------------
 
   interface
-     subroutine yac_finit ()
+
+     subroutine yac_finit ( xml_filename, schema_filename )
+
+       import :: YAC_MAX_CHARLEN
+
+       character(len=YAC_MAX_CHARLEN), intent(in) :: xml_filename    !< [IN] xml description
+       character(len=YAC_MAX_CHARLEN), intent(in) :: schema_filename !< [IN] xml schema
+
      end subroutine yac_finit
+
   end interface
 
   !----------------------------------------------------------------------
@@ -113,9 +121,14 @@ module finterface_description
   !----------------------------------------------------------------------
 
   interface
-     subroutine yac_init () bind( c )
+     subroutine yac_cinit ( xml_filename, schema_filename ) bind( c )
        use, intrinsic :: iso_c_binding
-     end subroutine yac_init
+
+       character ( kind=c_char), dimension(*) :: xml_filename
+       character ( kind=c_char), dimension(*) :: schema_filename
+
+     end subroutine yac_cinit
+
   end interface
 
   !----------------------------------------------------------------------

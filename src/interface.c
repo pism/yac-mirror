@@ -83,8 +83,8 @@ int nbr_defined_fields = 0;
 int current_field_id_size = 0;
 int *list_of_field_ids;
 
-void yac_cinit () {
-  yac_init();
+void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
+  yac_init ( xml_filename, schema_filename );
   return;
 }
 
