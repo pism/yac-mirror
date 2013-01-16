@@ -73,11 +73,15 @@ program test_def_points
 
   character(len=YAC_MAX_CHARLEN) :: comp_name
   character(len=YAC_MAX_CHARLEN) :: grid_name
+  character(len=YAC_MAX_CHARLEN) :: xml_name
+  character(len=YAC_MAX_CHARLEN) :: schema_name
 
   integer  :: i, j
   logical  :: result
 
-  call yac_finit ( )
+  xml_name    = 'coupling.xml'
+  schema_name = 'coupling.xsd'
+  call yac_finit ( xml_name , schema_name )
 
   comp_name = "ICON-ocean"
   ! set up dummy component

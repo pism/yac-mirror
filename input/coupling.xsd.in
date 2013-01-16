@@ -7,14 +7,12 @@
 <xs:element name="coupling">
   <xs:complexType>
     <xs:sequence>
-      <xs:element name="components" type="components_type"
-      	  minOccurs="1" maxOccurs="1" />
-      <xs:element name="transients" type="transients_type"
-          minOccurs="1" maxOccurs="1" />
-      <xs:element name="grids" type="grids_type"
-          minOccurs="1" maxOccurs="1" />
-      <xs:element name="couples" type="couples_type"
-      	  minOccurs="1" maxOccurs="1" />
+      <xs:element name="components" type="components_type" minOccurs="1" maxOccurs="1" />
+      <xs:element name="transients" type="transients_type" minOccurs="1" maxOccurs="1" />
+      <xs:element name="grids" type="grids_type" minOccurs="1" maxOccurs="1" />
+      <xs:element name="dates" type="dates_type" minOccurs="1" maxOccurs="1" />
+      <xs:element name="timestep_unit" type="xs:string" minOccurs="1" maxOccurs="1" />
+      <xs:element name="couples" type="couples_type" minOccurs="1" maxOccurs="1" />
     </xs:sequence>
   </xs:complexType>
 
@@ -74,7 +72,6 @@
           <xs:element name="name" type="xs:string" minOccurs="1" maxOccurs="1" />
           <xs:element name="model" type="xs:string" minOccurs="1" maxOccurs="1" />
           <xs:element name="simulated" type="xs:string" minOccurs="1" maxOccurs="1" />
-          <xs:element name="timestep" type="time_type" minOccurs="1" maxOccurs="1" />
           <xs:element name="transients" minOccurs="1" maxOccurs="1">
             <xs:complexType>
               <xs:sequence>
@@ -122,6 +119,17 @@
   </xs:sequence>
 </xs:complexType>
 
+<!-- dates -->
+
+<xs:complexType name="dates_type">
+  <xs:sequence>
+    <xs:element name="start_date" type="xs:string"
+    	minOccurs="1" maxOccurs="1" />
+    <xs:element name="end_date" type="xs:string"
+    	minOccurs="1" maxOccurs="1" />
+  </xs:sequence>
+</xs:complexType>
+
 <!-- couples -->
 
 <xs:complexType name="couples_type">
@@ -152,9 +160,7 @@
     	minOccurs="1" maxOccurs="1" />
     <xs:element name="target" type="transient_type" 
     	minOccurs="1" maxOccurs="1" />
-    <xs:element name="coupling_period" type="time_type"
-    	minOccurs="1" maxOccurs="1" />
-    <xs:element name="lag" type="time_type"
+    <xs:element name="timestep" type="timestep_type"
     	minOccurs="1" maxOccurs="1" />
     <xs:element name="interpolation_requirements" type="interpolation_type" 
     	minOccurs="1" maxOccurs="1" />
@@ -175,6 +181,15 @@
   <xs:attribute name="component_ref" type="component_local_id_type" />
 </xs:complexType>
 
+<xs:complexType name="timestep_type">
+  <xs:sequence>
+    <xs:element name="source" type="xs:positiveInteger" minOccurs="1" maxOccurs="1" />
+    <xs:element name="target" type="xs:positiveInteger" minOccurs="1" maxOccurs="1" />
+    <xs:element name="coupling_period" type="time_type" minOccurs="1" maxOccurs="1" />
+    <xs:element name="lag" type="xs:positiveInteger" minOccurs="1" maxOccurs="1" />
+  </xs:sequence>
+</xs:complexType>
+
 <xs:complexType name="interpolation_type">
   <xs:sequence>
     <xs:element name="interpolation" minOccurs="1" maxOccurs="unbounded">
@@ -183,8 +198,10 @@
         <xs:attribute name="n" type="xs:positiveInteger" use="optional" />
         <xs:attribute name="mask_handling" type="xs:string" use="optional" />
         <xs:attribute name="user_value" type="xs:double" use="optional" />
+        <xs:attribute name="polynomial_degree" type="xs:positiveInteger" use="optional" />
         <xs:attribute name="polynomial_order" type="xs:positiveInteger" use="optional" />
-        <xs:attribute name="gauss_order" type="xs:positiveInteger" use="optional" />
+        <xs:attribute name="gauss_points" type="xs:boolean" use="optional" />
+        <xs:attribute name="node_points" type="xs:boolean" use="optional" />
         <xs:attribute name="enforced_conservation" type="xs:boolean" use="optional" />
         <xs:attribute name="partial_coverage" use="optional">
           <xs:simpleType>
@@ -226,9 +243,8 @@
 
 <xs:complexType name="time_type">
   <xs:simpleContent>
-    <xs:extension base="xs:integer">
-      <xs:attribute name="unit" type="xs:string" />
-      <xs:attribute name="operation" type="operation_type" />
+    <xs:extension base="xs:positiveInteger">
+      <xs:attribute name="operation" type="operation_type" use="required" />
     </xs:extension>
   </xs:simpleContent>
 </xs:complexType>

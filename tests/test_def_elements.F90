@@ -54,6 +54,8 @@ program test_def_elements
 
   character(len=YAC_MAX_CHARLEN)  :: comp_name
   character(len=YAC_MAX_CHARLEN)  :: grid_name
+  character(len=YAC_MAX_CHARLEN) :: xml_name
+  character(len=YAC_MAX_CHARLEN) :: schema_name
 
 #ifdef __use_REAL
   real :: x_vertices(nbr_vertices)
@@ -69,7 +71,9 @@ program test_def_elements
   integer  :: i, j
   logical  :: result
 
-  call yac_finit ( )
+  xml_name    = 'coupling.xml'
+  schema_name = 'coupling.xsd'
+  call yac_finit ( xml_name , schema_name )
 
   call start_test("yac_fdef_elements")
 
