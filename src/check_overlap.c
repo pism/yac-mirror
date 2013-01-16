@@ -1049,8 +1049,9 @@ int point_in_cell (struct point point, struct grid_cell cell) {
 
          // if the intersection is the point itself
 
-         if (fabs(get_angle_deg(point.lon, intersection.lon)) < tol &&
-             fabs(point.lat - intersection.lat) < tol) {
+         if ((fabs(point.lat - intersection.lat) < tol) &&
+             ((fabs(get_angle_deg(point.lon, intersection.lon)) < tol) ||
+              (fabs(fabs(point.lat) - 90.0) < tol))) {
 
             return 1;
 
