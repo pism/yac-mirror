@@ -70,7 +70,7 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
                         void * user_data );
 
 static void
-recv_callback_rejects ( struct communicator * comm, struct comm_message message,
+recv_callback_accepts ( struct communicator * comm, struct comm_message message,
                         void * user_data );
 
 static void
@@ -93,7 +93,7 @@ struct interpolation_method_conserv_tags {
   unsigned header2_exchange;
   unsigned global_id_exchange;
   unsigned weights_exchange;
-  unsigned rejects_exchange;
+  unsigned accepts_exchange;
 };
 
 struct interpolation_method_conserv {
@@ -157,7 +157,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
   char const * str_header2_exchange   = "header2 exchange";
   char const * str_global_id_exchange = "global id exchange";
   char const * str_weights_exchange   = "weights exchange";
-  char const * str_rejects_exchange   = "rejects exchange";
+  char const * str_accepts_exchange   = "accepts exchange";
 
   struct global_search * search;
 
@@ -225,9 +225,9 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
-                         str_rejects_exchange );
+                         str_accepts_exchange );
 
-   method->tags.rejects_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.accepts_exchange = get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }
@@ -369,7 +369,7 @@ struct search_data_conserv {
   enum masked * masked;                          //!< are the associated source cells for each
                                                  //!< target cells mask
   unsigned num_weights_messages_to_receive;       //!< number of open message for source cell exchange
-  unsigned num_rejects_messages_to_receive;       //!< number of open message for rejected target cells
+  unsigned num_accepts_messages_to_receive;       //!< number of open message for rejected target cells
 
   struct weight_provenance * weight_provenance;  //!< weights and metadata calculated based on intersections
 };
@@ -504,44 +504,45 @@ check_for_remote_cells ( int ** remote_cells, unsigned * num_remote_cells,
   int comm_rank;
   unsigned i, k;
 
-  // Rene: this routine should mark all remote cells and not only those living in a halo.
-  // We should work on the weight_provenance here, and this does not inlcude any halo cells
-  // anymore as they have already been filtered out during the communication procedure.
-  // thus, do not use is_halo_value here but rather compare with the list of received IDS.
-
   comm_rank = get_comm_rank(*get_domain_comm(method_conserv->field->domain));
 
   struct weight_provenance * weight_provenance = data->weight_provenance;
 
-  for (i = 0; i < *(data->num_interpolated_cells); ++i) {
+  for ( i = 0; i < *(data->num_interpolated_cells); ++i ) {
 
     // these are required for the interpolation but the natives are
     // located on a different process, therefore they are marked here.
 
     unsigned const * src_cells;
     int const * global_src_ids;
-    int in_place;
+    int index;
 
     src_cells = get_dependencies_of_element(*(data->compact_tgt_to_src), i);
-    global_src_ids = get_global_ids(method_conserv->field->domain,
-                                    data->tgt_to_subdomain[i], CELL);
+    global_src_ids = get_global_ids ( method_conserv->field->domain,
+				      data->tgt_to_subdomain[i], CELL);
 
-    for  (k = 0; k < data->compact_tgt_to_src->num_deps_per_element[i]; ++k ) {
+    for  ( k = 0; k < data->compact_tgt_to_src->num_deps_per_element[i]; ++k ) {
  
       if ( weight_provenance[i].source_cell_rank[k] != comm_rank ) {
 
-	ENSURE_ARRAY_SIZE(*remote_cells, remote_cells_size,
-			  *num_remote_cells+1);
+	// remote cells
 
-	in_place = insertion_sort_int(global_src_ids[weight_provenance[i].source_cell_id[k]],
-				      *remote_cells, num_remote_cells);
+	ENSURE_ARRAY_SIZE ( *remote_cells, remote_cells_size,
+			    *num_remote_cells+1 );
+
+	index = insertion_sort_int ( global_src_ids[weight_provenance[i].source_cell_id[k]],
+				     *remote_cells, num_remote_cells );
+
+	// cells in other subdomains
+	// Rene: what is the appropriate condition for that
 
       } else {
 
 	ENSURE_ARRAY_SIZE(*other_subdomain_cells, other_subdomain_cells_size,
 			  *num_other_subdomain_cells+1);
-	in_place = insertion_sort_int(global_src_ids[weight_provenance[i].source_cell_id[k]],
-				      *other_subdomain_cells, num_other_subdomain_cells);
+
+	index = insertion_sort_int ( global_src_ids[weight_provenance[i].source_cell_id[k]],
+				     *other_subdomain_cells, num_other_subdomain_cells );
       }
     }
   }
@@ -972,7 +973,6 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
   tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
 
-  // Rene: erase all target IDs from the servant's list that can be treated elsewhere.
   // Rene: check for masked source cells, already consider during calculation of weights?
 
   // if not all cells can be interpolated
@@ -991,9 +991,11 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
     cell_can_be_interpolated = calloc(num_cells, sizeof(*cell_can_be_interpolated));
 
     // Rene: the criteria for cell_can_be_interpolated needs to be revised, still old code here
-    // The task here is that servants need to erase cells which have finally been passed to the
-    // master from their list such that they are not considered when calling the next interpolation
-    // stage
+    //
+    // The task here is that masters need to flag cells which cannot be handled either because
+    // the sum of weights is less than 1.0 +- tol or because of masked source cells.
+    //
+    // Note that masks of source cells are not yet communicated to the master nor are they stored.
 
     for (i = 0; i < num_cells && !cell_can_be_interpolated[i]; ++i)
       for (j = 0; j < num_subdomains; ++j)
@@ -1044,15 +1046,6 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
   // - send own information to handling process
 
   // Rene: something like that (remove_cells) needs to be done for all target cells of servants
-
-  //--------------------------------------------------------------
-  // remove cells that are interpolated by another source process
-  //--------------------------------------------------------------
-
-  int * global_ids_to_remove;
-  unsigned num_global_ids;
-
-  remove_cells ( num_global_ids, global_ids_to_remove, data );
 
   int * remote_cells = NULL;
   unsigned num_remote_cells = 0;
@@ -1496,7 +1489,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   user_data->num_cells = num_cells;
   user_data->num_interpolated_cells = num_interpolated_cells;
   user_data->num_weights_messages_to_receive = *num_receives;
-  user_data->num_rejects_messages_to_receive = *num_sends;
+  user_data->num_accepts_messages_to_receive = *num_sends;
   user_data->weight_provenance = weight_provenance;
 
   // receive first header to get the length of data, all
@@ -1509,9 +1502,13 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                          method_conserv->tags.header1_exchange,
                          comm, user_data, recv_callback_weights, NULL );
 
+  // 2nd part
+  //
   // upon returning from comm_recv_callback_weights the weight list shall be complete.
   // now we can check whether the source cell information is complete for the
-  // target cells.
+  // target cells. The master ranks send back a list of target cells which can
+  // be processed (are accepted) by the master. Thus, these can be erased on the
+  // servant side (see recv_callback_accepts)
 
   static double const tol = 1.0e-13;
 
@@ -1535,6 +1532,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     if ( weight_sum > tol ) *num_interpolated_cells--;
 
+    // Rene: somewhere masters own target cells need to be flagged as well.
+ 
     if ( ( weight_provenance[n].master_rank == comm_rank ) &&
          ( weight_provenance[n].nbr_servant_ranks > 0    ) ) {
 
@@ -1556,9 +1555,9 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                             send_msg[index].tgt_buffer_size,
                             send_msg[index].nbr_items[0] );
 
-        if ( weight_sum > tol ) {
+        if ( weight_sum < tol ) {
 
-          // store data in send buffer
+          // store target cell IDs which can be erased on the servant side in send buffer
 
           send_msg[index].nbr_items[0]++;
           send_msg[index].target_cell_id[i] = weight_provenance[n].target_cell_id;
@@ -1575,7 +1574,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // conflict as messages are identified by their tag.
 
     comm_bsend ( &send_msg[i].target_cell_id, send_msg[i].nbr_items[0], COMM_INT, sends_rank_list[i],
-                 method_conserv->tags.rejects_exchange, comm );
+                 method_conserv->tags.accepts_exchange, comm );
 
     // send header
 
@@ -1591,7 +1590,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   if ( *num_receives > 0 )
     comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header2_exchange,
-                         comm, user_data, recv_callback_rejects, NULL );
+                         comm, user_data, recv_callback_accepts, NULL );
 
   // do_search_final_conserv is called by the callback function in case
   // messages have to be processed from other source ranks. If no messages
@@ -1753,7 +1752,7 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
                          method_conserv->tags.header1_exchange,
                          comm, user_data, recv_callback_weights, NULL );
 
-  } else if ( data->num_rejects_messages_to_receive == 0 ) {
+  } else if ( data->num_accepts_messages_to_receive == 0 ) {
 
     do_search_final_conserv ( data );
 
@@ -1768,7 +1767,7 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
 // -----------------------------------------------------------------------------
 
 static void
-recv_callback_rejects ( struct communicator * comm, struct comm_message message, void * user_data ) {
+recv_callback_accepts ( struct communicator * comm, struct comm_message message, void * user_data ) {
 
   unsigned target_cell_size = 0;
 
@@ -1780,29 +1779,43 @@ recv_callback_rejects ( struct communicator * comm, struct comm_message message,
   struct search_data_conserv * data;
   struct interpolation_method_conserv * method_conserv;
 
-  int i, n;
+  int i;
 
   data = user_data;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
 
   ENSURE_ARRAY_SIZE ( target_cell_ids, target_cell_size, nbr_items[0] );
 
-  // receive list of target cell IDs that cannot be processed by the master
+  // receive list of target cell IDs that can be processed by the master
 
   comm_recv ( target_cell_ids, &nbr_items[0], COMM_INT, src_rank,
-              method_conserv->tags.rejects_exchange, comm );
+              method_conserv->tags.accepts_exchange, comm );
+
+  // ... and remove those from the servants lists 
+
+  int * global_ids_to_remove;
+  unsigned list_size = 0;
+
+  ENSURE_ARRAY_SIZE ( global_ids_to_remove, list_size, nbr_items[0] );
+
+  for ( i = 0; i < nbr_items[0]; ++i ) {
+    int index = insertion_sort_int ( target_cell_ids[i],
+				     global_ids_to_remove, &list_size );
+  }
+
+  remove_cells ( nbr_items[0], global_ids_to_remove, data );
 
   // decrement here for thread safety
 
-  data->num_rejects_messages_to_receive--;
+  data->num_accepts_messages_to_receive--;
 
   // send the next header message
 
-  if ( data->num_rejects_messages_to_receive > 0 ) {
+  if ( data->num_accepts_messages_to_receive > 0 ) {
 
     comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header2_exchange,
-                         comm, user_data, recv_callback_rejects, NULL );
+                         comm, user_data, recv_callback_accepts, NULL );
 
   } else if ( data->num_weights_messages_to_receive == 0 ) {
 
@@ -1811,6 +1824,7 @@ recv_callback_rejects ( struct communicator * comm, struct comm_message message,
   }
 
   free(target_cell_ids);
+  free(global_ids_to_remove);
 
 }
 
