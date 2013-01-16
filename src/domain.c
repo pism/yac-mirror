@@ -857,27 +857,31 @@ void unpack_domain(struct domain * domain, struct communicator * comm, char * do
 
    struct subdomain ** subdomains;
 
-   subdomains = malloc(num_subdomains * sizeof(*subdomains));
-   subdomains[0] = malloc(num_subdomains * sizeof(**subdomains));
+   if (num_subdomains > 0) {
 
-   for (i = 1; i < num_subdomains; ++i)
-      subdomains[i] = subdomains[0] + i;
+      subdomains = malloc(num_subdomains * sizeof(*subdomains));
+      subdomains[0] = malloc(num_subdomains * sizeof(**subdomains));
 
-   unsigned dble_offset, int_offset;
+      for (i = 1; i < num_subdomains; ++i)
+         subdomains[i] = subdomains[0] + i;
 
-   dble_offset = 0;
-   int_offset = 1;
+      unsigned dble_offset, int_offset;
 
-   for (i = 0; i < num_subdomains; ++i) {
+      dble_offset = 0;
+      int_offset = 1;
 
-      unsigned dble_data_size, int_data_size;
+      for (i = 0; i < num_subdomains; ++i) {
 
-      unpack_subdomain(subdomains[i], dble_buf + dble_offset, &dble_data_size,
-                       int_buf + int_offset, &int_data_size);
+         unsigned dble_data_size, int_data_size;
 
-      dble_offset += dble_data_size;
-      int_offset += int_data_size;
-   }
+         unpack_subdomain(subdomains[i], dble_buf + dble_offset, &dble_data_size,
+                          int_buf + int_offset, &int_data_size);
+
+         dble_offset += dble_data_size;
+         int_offset += int_data_size;
+      }
+   } else
+      subdomains = NULL;
 
    init_domain_data(domain, comm, subdomains, num_subdomains, domain_name);
 

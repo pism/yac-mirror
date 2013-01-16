@@ -355,7 +355,8 @@ void get_transient_configuration ( int * nbr_transient_couples, struct transient
 
       /* get the timing information for coupling */
 
-      (*transient_couple)[i].time_step         = get_component_timestep_by_component_id ((*transient_couple)[i].source_comp_id);
+      // TODO: *transient_couple should have a field "source_timestep" and "target_timestep"
+      (*transient_couple)[i].time_step         = get_source_timestep ( couple, i ); // get_component_timestep_by_component_id ((*transient_couple)[i].source_comp_id);
       (*transient_couple)[i].coupling_period   = get_coupling_period ( couple, i );
       (*transient_couple)[i].lag               = get_coupling_lag ( couple, i );
 

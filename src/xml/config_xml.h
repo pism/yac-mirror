@@ -318,7 +318,7 @@ const char * get_component_simulated_by_component_id(const int component_id);
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns content of \<timestep\> element in \<component\>
  */
-int get_component_timestep(const int component_index);
+//int get_component_timestep(const int component_index);
 
 /**
  * Gets timestep of component with given ID.
@@ -328,7 +328,7 @@ int get_component_timestep(const int component_index);
  * @param component_id  ID specifying a \<component\> element
  * @returns content of \<timestep\> element in \<component\>
  */
-int get_component_timestep_by_component_id(const int component_id);
+//int get_component_timestep_by_component_id(const int component_id);
 
 /**
  * Gets timestep unit of given component.
@@ -343,7 +343,7 @@ int get_component_timestep_by_component_id(const int component_id);
  * @returns content of "unit" attribute of \<timestep\> element in
  * \<component\>
  */
-const char * get_component_timestep_unit(const int component_index);
+//const char * get_component_timestep_unit(const int component_index);
 
 /**
  * Gets timestep unit of component with given ID.
@@ -356,8 +356,8 @@ const char * get_component_timestep_unit(const int component_index);
  * @returns content of "unit" attribute of \<timestep\> element in
  * \<component\>
  */
-const char * get_component_timestep_unit_by_component_id(
-      const int component_id);
+//const char * get_component_timestep_unit_by_component_id(
+//      const int component_id);
 
 /**
  * Gets number of transient elements in given component.
@@ -614,6 +614,26 @@ void get_all_grids(grid grids[]);
 
 
 
+//* interface functions for \<dates\> and \<timestep_unit\> *******************/
+
+
+/**
+ * @returns value of \<start_date\> element in \<dates\>
+ */
+const char * get_start_date();
+
+/**
+ * @returns value of \<end_date\> element in \<dates\>
+ */
+const char * get_end_date();
+
+/**
+ * @returns value of \<timestep_unit\> element
+ */
+const char * get_timestep_unit();
+
+
+
 //* interface functions for \<couples\> ***************************************/
 
 
@@ -777,6 +797,44 @@ int get_target_grid_id(const int couple_index,
       const int transient_couple_index);
 
 /**
+ * Gets the source timestep of given transient couple in given couple.
+ *
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param couple_index           index specifying a \<couple\> element, [0,n)
+ * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
+ * @returns value of \<source\> element in <\timestep\> element
+ */
+int get_source_timestep(const int couple_index,
+      const int transient_couple_index);
+
+/**
+ * Gets the target timestep of given transient couple in given couple.
+ *
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
+ * this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref get_number_of_transient_couples. If the value exceeds this range, an
+ * error will be thrown.
+ *
+ * @param couple_index           index specifying a \<couple\> element, [0,n)
+ * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
+ * @returns value of \<target\> element in <\timestep\> element
+ */
+int get_target_timestep(const int couple_index,
+      const int transient_couple_index);
+
+/**
  * Gets coupling period of given transient couple in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
@@ -790,7 +848,7 @@ int get_target_grid_id(const int couple_index,
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns content of \<coupling_period\> element
+ * @returns content of \<coupling_period\> element in <\timestep\> element
  */
 int get_coupling_period(const int couple_index,
       const int transient_couple_index);
@@ -811,27 +869,7 @@ int get_coupling_period(const int couple_index,
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns content of unit attribute of \<coupling_period\> element
- */
-const char * get_coupling_period_unit(const int couple_index,
-      const int transient_couple_index);
-
-/**
- * Gets time operation of coupling period of given transient couple in given
- * couple.
- *
- * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
- *
- * Make sure that transient_couple_index is in range of [0,m) where m is the
- * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
- *
- * @param couple_index           index specifying a \<couple\> element, [0,n)
- * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns content of operation attribute of \<coupling_period\> element, {accumulate, average, none}
+ * @returns content of operation attribute of \<coupling_period\> element in <\timestep\> element
  */
 operation get_coupling_period_operation(const int couple_index,
       const int transient_couple_index);
@@ -850,30 +888,9 @@ operation get_coupling_period_operation(const int couple_index,
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns content of \<lag\> element
+ * @returns content of \<lag\> element in <\timestep\> element
  */
 int get_coupling_lag(const int couple_index, const int transient_couple_index);
-
-/**
- * Gets coupling lag unit of given transient couple in given couple.
- *
- * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
- *
- * Make sure that transient_couple_index is in range of [0,m) where m is the
- * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
- *
- * After using it, \ref free_xml_string has to be called on returned char *.
- *
- * @param couple_index           index specifying a \<couple\> element, [0,n)
- * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns content of unit attribute of \<lag\> element
- */
-const char * get_coupling_lag_unit(const int couple_index,
-      const int transient_couple_index);
 
 /**
  * Gets global ID of component that does the interpolation.
@@ -1103,7 +1120,7 @@ const char * get_interpolation_parameter_name(const int couple_index,
  * will be thrown.
  *
  * Make sure specified parameter exists in interpolation, otherwise an error
- * will be thrown. Can be checked by \ref interpolation_has_parameter
+ * will be thrown. Can be checked by \ref interpolation_has_parameter.
  *
  * After using it, \ref free_xml_string has to be called on returned char *.
  *
