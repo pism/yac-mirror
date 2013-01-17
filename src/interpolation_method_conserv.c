@@ -129,6 +129,7 @@ struct weight_provenance {
   int * servant_ranks;
   int nbr_weights;
   struct weight * weight;
+  int cell_can_be_interpolated;
 };
 
 // -----------------------------------------------------------------------------
@@ -572,7 +573,7 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
  * @param[in]  data                       basic search data (see \ref search_data_conserv)
  */
 static void
-check_for_remote_cells ( int ** remote_cells, unsigned * num_remote_cells,
+check_for_remote_cells ( unsigned * num_remote_cells,
                          int ** other_subdomain_cells,
                          unsigned * num_other_subdomain_cells,
                          struct search_data_conserv * data ) {
@@ -608,12 +609,7 @@ check_for_remote_cells ( int ** remote_cells, unsigned * num_remote_cells,
       if ( weight_provenance[i].weight[k].rank != comm_rank ) {
 
         // remote cells
-
-        ENSURE_ARRAY_SIZE ( *remote_cells, remote_cells_size,
-                            *num_remote_cells+1 );
-
-        in_place = insertion_sort_int ( global_src_ids[weight_provenance[i].weight[k].id],
-                                        *remote_cells, num_remote_cells );
+        *num_remote_cells = *num_remote_cells + 1;
 
         // cells in other subdomains
         // Rene: what is the appropriate condition for that
@@ -750,7 +746,7 @@ get_subdomain_indices ( int * other_subdomain_cells, unsigned num_other_subdomai
 
 static struct interpolation_plan_element *
 generate_interpolation_plan_conserv ( struct search_data_conserv * data,
-                                      int * remote_cells, int * remote_cell_ranks,
+                                      int * remote_cell_ranks,
                                       unsigned num_remote_cells,
                                       int * other_subdomain_cells,
                                       unsigned * other_subdomain_indices,
@@ -1049,30 +1045,28 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
 
-  unsigned num_subdomains = get_num_subdomains(method_conserv->field->domain);
-
-  struct dep_list * tgt_to_src;
-
-  tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
-
   // if not all cells can be interpolated
 
   unsigned *num_interpolated_cells = data->num_interpolated_cells;
   unsigned num_cells = data->num_cells;
 
-  enum masked * is_masked;
-  is_masked = calloc(num_cells, sizeof(*(is_masked)));
-
   if (*num_interpolated_cells != num_cells) {
+
+    unsigned num_subdomains = get_num_subdomains(method_conserv->field->domain);
+
+    struct dep_list * tgt_to_src;
+
+    tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
+
+    enum masked * is_masked;
+    is_masked = calloc(num_cells, sizeof(*(is_masked)));
 
     int * cell_can_be_interpolated;
     cell_can_be_interpolated = calloc(num_cells, sizeof(*cell_can_be_interpolated));
 
     // Rene: the criteria for cell_can_be_interpolated needs to be revised, still old code here
-    //
     // The task here is that masters need to flag cells which cannot be handled either because
     // the sum of weights is less than 1.0 +- tol or because of masked source cells.
-    //
     // Note that masks of source cells are not yet communicated to the master nor are they stored.
 
     for (i = 0; i < num_cells && !cell_can_be_interpolated[i]; ++i)
@@ -1084,30 +1078,24 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
               (method_conserv->mask_handling == CONSERV_PARTIAL))))
           { cell_can_be_interpolated[i] = 1 == 1; break; }
 
-    // reorder global_ids, x_coordinates and y_coordinates such that the interpolated
-    // cells are at the beginning of the array, while keeping the order of the
-    // cells that can be interpolated intact
+    // cleanup
+    for (i = 0; i < num_subdomains; ++i)
+      free_dep_list(tgt_to_src+i);
+    free(tgt_to_src);
+    free(cell_can_be_interpolated);
+    free(is_masked);
 
     reorder_cells ( data->global_ids, data->x_coordinates, data->y_coordinates,
                     cell_can_be_interpolated, num_cells, *num_interpolated_cells );
 
-    free(cell_can_be_interpolated);
+    data->tgt_to_subdomain = realloc(data->tgt_to_subdomain, *num_interpolated_cells * sizeof(*(data->tgt_to_subdomain)));
+
   }
 
   // Rene: in case next Interpolation is NULL, signal that everything is ready
 
   // Rene: interpolation_method_avg: see finish_callback for NULL
 
-  free(is_masked);
-
-  // if not all cells can be interpolated
-  if (*num_interpolated_cells != num_cells)
-    data->tgt_to_subdomain = realloc(data->tgt_to_subdomain, *num_interpolated_cells * sizeof(*(data->tgt_to_subdomain)));
-
-  // cleanup
-  for (i = 0; i < num_subdomains; ++i)
-    free_dep_list(tgt_to_src+i);
-  free(tgt_to_src);
 
   //--------------------------------------------------------------------
   // Check for source cells required for the interpolation that are not
@@ -1120,7 +1108,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
   int * other_subdomain_cells = NULL;
   unsigned num_other_subdomain_cells = 0;
 
-  check_for_remote_cells ( &remote_cells, &num_remote_cells,
+  check_for_remote_cells ( &num_remote_cells,
                            &other_subdomain_cells, &num_other_subdomain_cells,
                            data );
 
@@ -1175,7 +1163,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
   // generate a interpolation plan based on the collected data
   //----------------------------------------------------------
 
-  data->plan_stack[0] = generate_interpolation_plan_conserv ( data, remote_cells,
+  data->plan_stack[0] = generate_interpolation_plan_conserv ( data,
                                                               remote_cell_ranks,
                                                               num_remote_cells,
                                                               other_subdomain_cells,
@@ -1379,16 +1367,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     weight_provenance[n].nbr_weights = nSourceCells;
 
-    // Rene: make the reordering optional
-
-    unsigned reorder = 0;
-
-    for ( i = 1; i < nSourceCells; ++i )
-      if ( weight_provenance[n].weight[i].id < weight_provenance[n].weight[i-1].id ) reorder = 1;
-
-    if ( reorder == 1 )
-      reorder_weights ( nSourceCells, weight_provenance[n].weight );
-
     // determine the partial weights. the sequence of returned weights corresponds to the sequence
     // of ingoing SourceCells (and the sequence of source cell ids).
 
@@ -1403,6 +1381,15 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     for ( i = 0; i < nSourceCells; ++i )
       weight_provenance[n].weight[i].value = weight[i];
 
+    // reorder weights by increasing source cell id
+
+    unsigned reorder = 0;
+
+    for ( i = 1; i < nSourceCells; ++i )
+      if ( weight_provenance[n].weight[i].id < weight_provenance[n].weight[i-1].id ) reorder = 1;
+
+    if ( reorder == 1 )
+      reorder_weights ( nSourceCells, weight_provenance[n].weight );
   }
 
   // from hereon we work with the weight_provenance data which does not contain any halo cells
@@ -1679,12 +1666,19 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
         if ( weight_sum < tol ) {
 
+          weight_provenance[n].cell_can_be_interpolated = 1;
+
           // store target cell IDs which can be erased on the servant side in send buffer
 
           send_msg[index].nbr_items[0]++;
           send_msg[index].target_cell_id[i] = weight_provenance[n].target_cell_id;
 
         }
+
+        else
+
+          weight_provenance[n].cell_can_be_interpolated = 0;
+
       }
     }
 
