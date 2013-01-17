@@ -324,6 +324,10 @@ void do_cell_search (struct grid const grid_data, unsigned const search_id,
       for (j = 0; j < tgt_to_bucket.num_deps_per_element[i]; ++j) {
 
          curr_bucket = curr_buckets[j];
+
+         if (curr_bucket >= search_structures[search_id].bucket_to_cell.num_elements)
+            continue;
+
          curr_src_cells = get_dependencies_of_element(
             (search_structures[search_id].bucket_to_cell), curr_bucket);
 
@@ -433,6 +437,9 @@ void do_point_search_c (struct grid const grid_data, unsigned const search_id,
          (unsigned)position_y[curr_corner_index_y] *
          search_structures[search_id].num_buckets[0];
 
+      if (curr_bucket >= search_structures[search_id].bucket_to_cell.num_elements)
+         continue;
+
       curr_src_cells = get_dependencies_of_element(
          (search_structures[search_id].bucket_to_cell), curr_bucket);
       // for all source cells associated with the current bucket cell
@@ -522,6 +529,9 @@ void do_point_search_c2 (double * x_coordinates, double * y_coordinates,
       // compute the current bucket cell index
       curr_bucket = (unsigned)position_x[i] + (unsigned)position_y[i] *
          search_structures[search_id].num_buckets[0];
+
+      if (curr_bucket >= search_structures[search_id].bucket_to_cell.num_elements)
+         continue;
 
       curr_src_cells = get_dependencies_of_element(
          search_structures[search_id].bucket_to_cell, curr_bucket);
