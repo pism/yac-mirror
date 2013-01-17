@@ -115,6 +115,12 @@ struct interpolation_method_conserv {
  *  exchange_results_init)
  */
 
+struct weight {
+  int id;       // source cell ID of for weight
+  int rank;     // source cell rank for weight
+  double value; // source cell partial weight
+};
+
 struct weight_provenance {
   int rank_list_index;
   int target_cell_id;
@@ -122,9 +128,7 @@ struct weight_provenance {
   int nbr_servant_ranks;
   int * servant_ranks;
   int nbr_weights;
-  int * source_cell_id;
-  int * source_cell_rank;
-  double * weight;
+  struct weight * weight;
 };
 
 // -----------------------------------------------------------------------------
@@ -389,45 +393,35 @@ void reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordi
 
 // -----------------------------------------------------------------------------
 
-/** reorders the arrays weight_provenance[n].source_cell_id,  weight_provenance[n].weight
-  * and SourceCell with increasing order of weight_provenance[n].source_cell_id.
+/** reorders the arrays weight_provenance[n].weight
+  * with increasing order of weight_provenance[n].weight[m].id
   *
   */
 
 static
-void reorder_source_cells ( unsigned nSourceCells, struct grid_cell * SourceCell,
-                            struct weight_provenance * weight_provenance ) {
+void reorder_weights ( unsigned nbr_weights, struct weight * weight ) {
 
   int n;
 
-  unsigned * index;
+  int * list;
   int * new_list;
-  int * new_rank;
-  double * new_weight;
+  struct weight * new_weight;
 
-  struct grid_cell * new_SourceCell;
+  list       = malloc ( nbr_weights * sizeof(*list) );
+  new_weight = malloc ( nbr_weights * sizeof(*new_weight) );
 
-  new_list       = malloc ( nSourceCells * sizeof(*new_list) );
-  new_weight     = malloc ( nSourceCells * sizeof(*new_weight) );
-  new_rank       = malloc ( nSourceCells * sizeof(*new_rank) );
-  new_SourceCell = malloc ( nSourceCells * sizeof(*new_SourceCell) );
+  for ( n = 0; n < nbr_weights; ++n )
+    list[n] = weight[n].id;
 
-  quicksort_index ( weight_provenance->source_cell_id, nSourceCells, new_list );
+  quicksort_index ( list, nbr_weights, new_list );
 
-  for ( n = 0; n < nSourceCells; ++n ) {
-    new_weight[n]     = weight_provenance->weight[new_list[n]];
-    new_rank[n]       = weight_provenance->source_cell_rank[new_list[n]];
-    new_SourceCell[n] = SourceCell[n];
-  }
+  for ( n = 0; n < nbr_weights; ++n )
+    new_weight[n] = weight[new_list[n]];
 
-  memcpy ( weight_provenance->source_cell_rank, new_rank, nSourceCells * sizeof(*new_rank) );
-  memcpy ( weight_provenance->weight, new_weight, nSourceCells * sizeof(*new_weight) );
-  memcpy ( SourceCell, new_SourceCell, nSourceCells * sizeof(*SourceCell) );
+  memcpy ( weight, new_weight, nbr_weights * sizeof(*new_weight) );
 
-  free(new_list);
+  free(list);
   free(new_weight);
-  free(new_rank);
-  free(new_SourceCell);
   
 }
 
@@ -611,14 +605,14 @@ check_for_remote_cells ( int ** remote_cells, unsigned * num_remote_cells,
 
     for  ( k = 0; k < data->compact_tgt_to_src->num_deps_per_element[i]; ++k ) {
  
-      if ( weight_provenance[i].source_cell_rank[k] != comm_rank ) {
+      if ( weight_provenance[i].weight[k].rank != comm_rank ) {
 
         // remote cells
 
         ENSURE_ARRAY_SIZE ( *remote_cells, remote_cells_size,
                             *num_remote_cells+1 );
 
-        in_place = insertion_sort_int ( global_src_ids[weight_provenance[i].source_cell_id[k]],
+        in_place = insertion_sort_int ( global_src_ids[weight_provenance[i].weight[k].id],
                                         *remote_cells, num_remote_cells );
 
         // cells in other subdomains
@@ -629,7 +623,7 @@ check_for_remote_cells ( int ** remote_cells, unsigned * num_remote_cells,
         ENSURE_ARRAY_SIZE(*other_subdomain_cells, other_subdomain_cells_size,
                           *num_other_subdomain_cells+1);
 
-        in_place = insertion_sort_int ( global_src_ids[weight_provenance[i].source_cell_id[k]],
+        in_place = insertion_sort_int ( global_src_ids[weight_provenance[i].weight[k].id],
                                         *other_subdomain_cells, num_other_subdomain_cells );
       }
     }
@@ -805,20 +799,20 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
     // store requests to other source processes if necessary
     for ( i = 0; i < num_src_per_tgt[n]; ++i ) {
  
-      if ( weight_provenance[n].source_cell_rank[i] != comm_rank ) {
+      if ( weight_provenance[n].weight[i].rank != comm_rank ) {
 
         // source cell weights come from a remote rank
 
         src_indices[3*num_src_indices+0] = 0;
         src_indices[3*num_src_indices+1] = points_idx;
-        src_indices[3*num_src_indices+2] = weight_provenance[n].source_cell_id[i];
+        src_indices[3*num_src_indices+2] = weight_provenance[n].weight[i].id;
         // remote_cell_ranks is filled here and returned
-        remote_cell_ranks[j] = weight_provenance[n].source_cell_rank[i];
+        remote_cell_ranks[j] = weight_provenance[n].weight[i].rank;
 
       } else {
 
         j = 0;
-        while ( other_subdomain_cells[j] != global_src_ids[weight_provenance[n].source_cell_id[i]] ) ++j;
+        while ( other_subdomain_cells[j] != global_src_ids[weight_provenance[n].weight[i].id] ) ++j;
 
         // source cell data are on a local rank but on another subdomain
         src_indices[3*num_src_indices+0] = other_subdomain_indices[j] + 1;
@@ -827,14 +821,14 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
         if ( j == num_other_subdomain_cells ) {
           // we have the source cell data in our own subdomain
-          src_indices[3*num_src_indices+0] = data->tgt_to_subdomain[n] + 1; // source subdomain ID + 1
+          src_indices[3*num_src_indices+0] = data->tgt_to_subdomain[n] + 1;     // source subdomain ID + 1
           src_indices[3*num_src_indices+1] = points_idx;
-          src_indices[3*num_src_indices+2] = weight_provenance[n].source_cell_id[i]; // local source cell ID 
+          src_indices[3*num_src_indices+2] = weight_provenance[n].weight[i].id; // local source cell ID 
         }
 
       }
 
-      weights[num_src_indices] = weight_provenance[n].weight[i];
+      weights[num_src_indices] = weight_provenance[n].weight[i].value;
 
       num_src_indices++;
     }
@@ -1160,8 +1154,22 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
   // in other words: minimise the error and take care that the sum of weights is as
   // close as possible to 1.0
 
-  for ( n = 0; n < data->num_cells; ++n )
-    correct_weights ( data->weight_provenance[n].nbr_weights, data->weight_provenance[n].weight );
+  unsigned nmaxWeights = 0;
+
+  for ( n = 0; n < data->num_cells; ++n ) {
+
+    double * weight;
+    ENSURE_ARRAY_SIZE ( weight, nmaxWeights, data->weight_provenance[n].nbr_weights );
+
+    for ( i = 0; i < data->weight_provenance[n].nbr_weights; ++i )
+      weight[i] =  data->weight_provenance[n].weight[i].value;
+
+    correct_weights ( data->weight_provenance[n].nbr_weights, weight );
+
+    for ( i = 0; i < data->weight_provenance[n].nbr_weights; ++i )
+       data->weight_provenance[n].weight[i].value = weight[i];
+
+  }
 
   //----------------------------------------------------------
   // generate a interpolation plan based on the collected data
@@ -1249,6 +1257,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   unsigned nSourceCells;
   unsigned nmaxSourceCells;
   unsigned initialisedSourceCells = 0;
+  unsigned nmaxWeights;
 
   struct grid_cell *SourceCell;
   struct grid_cell  TargetCell;
@@ -1308,10 +1317,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     weight_provenance[n].weight =
       malloc(nSourceCells * sizeof((*weight_provenance).weight));
-    weight_provenance[n].source_cell_id =
-      malloc(nSourceCells * sizeof((*weight_provenance).source_cell_id));
-    weight_provenance[n].source_cell_rank =
-      malloc(nSourceCells * sizeof((*weight_provenance).source_cell_rank));
 
     // set up prerequisites for communication among source processes
     //
@@ -1361,9 +1366,9 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
           // add cell for weight calculation
 
           get_grid_cell ( *grid, source_target_relation->overlapping_src_cells[src_subdomain_idx][j], &SourceCell[i] );
-          weight_provenance[n].source_cell_id[i] = 
+          weight_provenance[n].weight[i].id = 
             global_src_ids[source_target_relation->overlapping_src_cells[src_subdomain_idx][j]];
-          weight_provenance[n].source_cell_rank[i] = comm_rank; 
+          weight_provenance[n].weight[i].rank = comm_rank; 
           ++i;
 
         }
@@ -1376,18 +1381,27 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     // Rene: make the reordering optional
 
-    unsigned reorder_cells = 0;
+    unsigned reorder = 0;
 
     for ( i = 1; i < nSourceCells; ++i )
-      if ( weight_provenance[n].source_cell_id[i] < weight_provenance[n].source_cell_id[i-1] ) reorder_cells = 1;
+      if ( weight_provenance[n].weight[i].id < weight_provenance[n].weight[i-1].id ) reorder = 1;
 
-    if ( reorder_cells == 1 )
-      reorder_source_cells ( nSourceCells, SourceCell, &weight_provenance[n] );
+    if ( reorder == 1 )
+      reorder_weights ( nSourceCells, weight_provenance[n].weight );
 
     // determine the partial weights. the sequence of returned weights corresponds to the sequence
     // of ingoing SourceCells (and the sequence of source cell ids).
 
-    polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight_provenance[n].weight );
+    double * weight;
+    ENSURE_ARRAY_SIZE ( weight, nmaxWeights, nSourceCells );
+
+    for ( i = 0; i < nSourceCells; ++i )
+      weight[i] = weight_provenance[n].weight[i].value;
+
+    polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
+
+    for ( i = 0; i < nSourceCells; ++i )
+      weight_provenance[n].weight[i].value = weight[i];
 
   }
 
@@ -1539,8 +1553,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         send_msg[index].nbr_weights[i]    = weight_provenance[n].nbr_weights;
 
         for ( i = 0; i < weight_provenance[n].nbr_weights; ++i ) {
-          send_msg[index].source_cell_id[j+i] = weight_provenance[n].source_cell_id[i];
-          send_msg[index].weight[j+i]         = weight_provenance[n].weight[i];
+          send_msg[index].source_cell_id[j+i] = weight_provenance[n].weight[i].id;
+          send_msg[index].weight[j+i]         = weight_provenance[n].weight[i].value;
         }
 
       }
@@ -1631,7 +1645,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // consider masks as well
 
     for ( m = 0; m < weight_provenance[n].nbr_weights; m++ )
-      weight_sum -= weight_provenance[n].weight[m];
+      weight_sum -= weight_provenance[n].weight[m].value;
 
     if ( weight_sum > tol ) *num_interpolated_cells--;
 
@@ -1806,8 +1820,8 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
                 method_conserv->tags.weights_exchange, comm );
   }
 
-  int offset = 0;
-  int list_offset = 0;
+  unsigned offset = 0;
+  unsigned list_offset = 0;
 
   for ( n = 0; n < data->num_cells; ++n ) {
 
@@ -1818,17 +1832,7 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
 
     if ( m == nbr_items[0] ) continue;
  
-    // increase size of data->weight_provenance[m].source_cell_id
-
-    data->weight_provenance[m].source_cell_id = 
-      realloc ( data->weight_provenance[m].source_cell_id,
-                ( data->weight_provenance[m].nbr_weights + nbr_weights[n] ) *
-                sizeof(*(data->weight_provenance[m].source_cell_id)) );
-
-    data->weight_provenance[m].source_cell_rank = 
-      realloc ( data->weight_provenance[m].source_cell_rank,
-                ( data->weight_provenance[m].nbr_weights + nbr_weights[n] ) *
-                sizeof(*(data->weight_provenance[m].source_cell_rank)) );
+    // increase size of data->weight_provenance[m].weight
 
     data->weight_provenance[m].weight = 
       realloc ( data->weight_provenance[m].weight,
@@ -1839,9 +1843,9 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
     data->weight_provenance[m].nbr_weights += nbr_weights[n];
 
     for ( i = 0; i < nbr_weights[n]; ++i ) {
-      data->weight_provenance[m].source_cell_rank[offset+i] = src_rank;
-      data->weight_provenance[m].source_cell_id[offset+i] = source_cell_ids[list_offset+i];
-      data->weight_provenance[m].weight[offset+i] = weights[list_offset+i];
+      data->weight_provenance[m].weight[offset+i].rank  = src_rank;
+      data->weight_provenance[m].weight[offset+i].id    = source_cell_ids[list_offset+i];
+      data->weight_provenance[m].weight[offset+i].value = weights        [list_offset+i];
     }
 
     list_offset += nbr_weights[n];
