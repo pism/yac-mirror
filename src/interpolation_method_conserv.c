@@ -1112,8 +1112,6 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
                            &other_subdomain_cells, &num_other_subdomain_cells,
                            data );
 
-  // Rene: revise
-
   unsigned * other_subdomain_indices;
   unsigned * other_subdomain_cells_local_ids;
 
@@ -1636,8 +1634,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     if ( weight_sum > tol ) *num_interpolated_cells--;
 
-    // Rene: somewhere masters own target cells need to be flagged as well.
- 
     if ( ( weight_provenance[n].master_rank == comm_rank ) &&
          ( weight_provenance[n].nbr_servant_ranks > 0    ) ) {
 
@@ -1666,6 +1662,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
         if ( weight_sum < tol ) {
 
+          // flag target cell IDs as being interpolated
+
           weight_provenance[n].cell_can_be_interpolated = 1;
 
           // store target cell IDs which can be erased on the servant side in send buffer
@@ -1676,6 +1674,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         }
 
         else
+
+          // flag target cell IDs as not being interpolated
 
           weight_provenance[n].cell_can_be_interpolated = 0;
 
