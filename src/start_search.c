@@ -234,6 +234,7 @@ int start_search ( int nbr_comps,
     search[i] = global_search_new ( local_domain, remote_name, basic_search[i].global_comm,
                          local_domain_is_source, local_domain_is_target );
     free(remote_name);
+    free_xml_string(remote_domain_name);
   }
 
   for ( i = 0; i < nbr_basic_searches; ++i )

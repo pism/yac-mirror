@@ -63,6 +63,8 @@ int main(void) {
 #ifdef WRITE_VTK_GRID_FILE
    write_grid_to_file(icon_grid, "icon");
 #endif // WRITE_VTK_GRID_FILE
+
+   free_grid(&icon_grid);
 }
 
 // taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
@@ -208,16 +210,14 @@ void write_grid_to_file(struct grid grid, char * name) {
    //------------------------------------
    // generate the actual vtk file
    //------------------------------------
-   FILE * file;
+   VTK_FILE * file;
 
-   file = fopen(filename, "w+");
-
-   vtk_write_header(file, "grid data");
+   file = vtk_open(filename, "grid data");
    vtk_write_point_data(file, points, num_grid_corners + num_points_per_great_circle);
    vtk_write_cell_data(file, cell_data, num_points_per_cell, num_grid_cells + 1);
-   vtk_write_scalars_uint(file, cell_type, num_grid_cells + 1, "cell_type");
+   vtk_write_cell_scalars_uint(file, cell_type, num_grid_cells + 1, "cell_type");
    
-   fclose(file);
+   vtk_close(file);
 
    //------------------------------------
    // some final cleanup
