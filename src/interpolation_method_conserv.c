@@ -126,7 +126,7 @@ struct weight_provenance {
   int target_cell_id;
   int master_rank;
   int nbr_servant_ranks;
-  int * servant_ranks;
+  unsigned * servant_ranks;
   int nbr_weights;
   struct weight * weight;
   int cell_can_be_interpolated;
@@ -284,7 +284,7 @@ new_interpolation_method_conserv ( struct global_search * search,
 
 // -----------------------------------------------------------------------------
 
-int index_location ( unsigned len, unsigned * list, unsigned list_req ) {
+int index_location ( unsigned len, int * list, unsigned list_req ) {
 
   //
   // simple bisection algorithm, list must be ordered.
@@ -409,6 +409,7 @@ void reorder_weights ( unsigned nbr_weights, struct weight * weight ) {
   struct weight * new_weight;
 
   list       = malloc ( nbr_weights * sizeof(*list) );
+  new_list   = malloc ( nbr_weights * sizeof(*new_list) );
   new_weight = malloc ( nbr_weights * sizeof(*new_weight) );
 
   for ( n = 0; n < nbr_weights; ++n )
@@ -422,6 +423,7 @@ void reorder_weights ( unsigned nbr_weights, struct weight * weight ) {
   memcpy ( weight, new_weight, nbr_weights * sizeof(*new_weight) );
 
   free(list);
+  free(new_list);
   free(new_weight);
   
 }
@@ -477,7 +479,7 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
 
   if (num_cells_to_be_removed > 0) {
 
-    unsigned new_num_cells, new_num_src_indices, new_num_interpolated_cells;
+    unsigned new_num_cells, new_num_interpolated_cells;
 
     unsigned * new_compact_tgt_to_src_deps;
     unsigned new_num_tgt_to_src_deps = 0;;
@@ -490,8 +492,7 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
     new_num_interpolated_cells = *(data->num_interpolated_cells);
 
     // remove cells, which are interpolated by other source processes
-    for (i = 0, new_num_cells = 0, new_num_src_indices = 0;
-         i < data->num_cells; ++i) {
+    for (i = 0, new_num_cells = 0; i < data->num_cells; ++i) {
 
       for (j = 0; j < num_cells_to_be_removed; ++j)
         if (global_ids_to_be_removed[j] == data->global_ids[i])
@@ -582,7 +583,6 @@ check_for_remote_cells ( unsigned * num_remote_cells,
 
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
 
-  unsigned remote_cells_size = 0;
   unsigned other_subdomain_cells_size = 0;
   int comm_rank;
   unsigned i, k;
@@ -776,20 +776,20 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
          *(data->num_interpolated_cells) * sizeof(*num_src_per_tgt));
   weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
 
-  int rank, comm_rank;
+  int comm_rank;
   comm_rank = get_comm_rank(*get_domain_comm(domain));
 
   // loop over all target cells that can be interpolated by this process
 
   struct weight_provenance *weight_provenance;
-  data->weight_provenance = weight_provenance;
+  weight_provenance = data->weight_provenance;
 
   for ( n = 0, num_src_indices = 0; n < *(data->num_interpolated_cells); ++n ) {
 
     unsigned const * src_cells;
     int const * global_src_ids;
 
-    src_cells = get_dependencies_of_element(*(data->compact_tgt_to_src), i);
+    src_cells = get_dependencies_of_element(*(data->compact_tgt_to_src), n);
     global_src_ids = get_global_ids(domain, data->tgt_to_subdomain[n], CELL);
 
     // store requests to other source processes if necessary
@@ -803,7 +803,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
         src_indices[3*num_src_indices+1] = points_idx;
         src_indices[3*num_src_indices+2] = weight_provenance[n].weight[i].id;
         // remote_cell_ranks is filled here and returned
-        remote_cell_ranks[j] = weight_provenance[n].weight[i].rank;
+        remote_cell_ranks[n] = weight_provenance[n].weight[i].rank;
 
       } else {
 
@@ -1241,9 +1241,9 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   struct grid * grid;
 
   unsigned nSourceCells;
-  unsigned nmaxSourceCells;
+  unsigned nmaxSourceCells = 0;
   unsigned initialisedSourceCells = 0;
-  unsigned nmaxWeights;
+  unsigned nmaxWeights = 0;
 
   struct grid_cell *SourceCell;
   struct grid_cell  TargetCell;
@@ -1251,8 +1251,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(method[0]);
   method_conserv->data_request = data_request;
-
-  unsigned points_idx = method_conserv->points_idx;
 
   unsigned num_subdomains = get_num_subdomains(method_conserv->field->domain);
 
@@ -1400,11 +1398,14 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   free_grid_cell ( &TargetCell );
 
   int *receives_rank_list;
-  int receives_rank_list_size = 0;
-  int *num_receives = 0;
   int *sends_rank_list;
-  int sends_rank_list_size = 0;
-  int *num_sends = 0;
+
+  unsigned receives_rank_list_size = 0;
+  unsigned sends_rank_list_size = 0;
+
+  unsigned *num_receives = 0;
+  unsigned *num_sends = 0;
+
   int in_place;
 
   // detetermine the send and receive operations
@@ -1624,16 +1625,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
   for ( n = 0; n < num_cells; ++n ) {
 
-    double weight_sum = 1.0;
-
-    // criterion for not being able to handle target cells
-    // consider masks as well
-
-    for ( m = 0; m < weight_provenance[n].nbr_weights; m++ )
-      weight_sum -= weight_provenance[n].weight[m].value;
-
-    if ( weight_sum > tol ) *num_interpolated_cells--;
-
     if ( ( weight_provenance[n].master_rank == comm_rank ) &&
          ( weight_provenance[n].nbr_servant_ranks > 0    ) ) {
 
@@ -1650,39 +1641,51 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
       for ( i = 0; i < nmax_sends; ++i )
         send_msg[i].nbr_items[0] = 0;
 
-      for ( m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m ) {
+      double weight_sum = 1.0;
 
-        int index = index_location ( *num_sends,
-                                     sends_rank_list,
-                                     weight_provenance[n].servant_ranks[m] );
+      // criterion for not being able to handle target cells
+      // consider masks as well
 
-        ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
-                            send_msg[index].tgt_buffer_size,
-                            send_msg[index].nbr_items[0] );
+      for ( m = 0; m < weight_provenance[n].nbr_weights; m++ )
+	weight_sum -= weight_provenance[n].weight[m].value;
 
-        if ( weight_sum < tol ) {
+      if ( weight_sum < tol ) {
 
-          // flag target cell IDs as being interpolated
+	for ( m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m ) {
 
-          weight_provenance[n].cell_can_be_interpolated = 1;
+	  int index = index_location ( *num_sends,
+				       sends_rank_list,
+				       weight_provenance[n].servant_ranks[m] );
 
-          // store target cell IDs which can be erased on the servant side in send buffer
+	  ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
+			      send_msg[index].tgt_buffer_size,
+			      send_msg[index].nbr_items[0] );
 
-          send_msg[index].nbr_items[0]++;
-          send_msg[index].target_cell_id[i] = weight_provenance[n].target_cell_id;
+	  // store target cell IDs which can be erased on the servant side in send buffer
 
-        }
+	  send_msg[index].nbr_items[0]++;
+	  send_msg[index].target_cell_id[i] = weight_provenance[n].target_cell_id;
 
-        else
+	}
 
-          // flag target cell IDs as not being interpolated
+	// flag target cell IDs as being interpolated
 
-          weight_provenance[n].cell_can_be_interpolated = 0;
+	weight_provenance[n].cell_can_be_interpolated = 1;
 
       }
-    }
 
+      else {
+
+	// flag target cell IDs as not being interpolated
+
+	weight_provenance[n].cell_can_be_interpolated = 0;
+
+	*num_interpolated_cells--;
+      }
+    }
   }
+
+  user_data->num_interpolated_cells = num_interpolated_cells;
 
   for ( i = 0; i < *num_sends; ++i ) {
 
