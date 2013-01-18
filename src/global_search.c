@@ -344,80 +344,114 @@ static
 void pack_multi_overlap_cells(struct global_search * search, int ** pack_buffer_per_rank,
                               int * pack_size_per_rank) {
 
-   int * other_src_ranks = NULL;
-   unsigned other_src_ranks_array_size = 0;
+   if (search->num_overlapping_src_processes == 1)
+      return;
+
+   int * curr_global_tgt_id_per_rank = calloc(search->num_overlapping_src_processes,
+                                              sizeof(*curr_global_tgt_id_per_rank));
+
+   int smallest_idx[2];
+   int * other_src_ranks =
+      malloc(search->num_overlapping_src_processes * sizeof(*other_src_ranks));
    int * pack_buffer_per_rank_array_size =
       calloc(search->num_overlapping_src_processes,
              sizeof(*pack_buffer_per_rank_array_size));
 
-   ENSURE_ARRAY_SIZE(other_src_ranks, other_src_ranks_array_size, 1);
+   while (1) {
 
-   for (unsigned i = 0; i < search->num_overlapping_src_processes; ++i) {
+      // find rank with the smallest global_tgt_id
+      {
+         unsigned i;
+         for (i = 0; i < search->num_overlapping_src_processes; ++i)
+            if (search->tgt_search_results[i].num_global_tgt_ids >
+                curr_global_tgt_id_per_rank[i])
+               break;
 
-      other_src_ranks[0] = search->tgt_search_results[i].rank;
+         if (i == search->num_overlapping_src_processes)
+            break;
 
-      for (unsigned j = 0; j < search->tgt_search_results[i].num_global_tgt_ids; ++j) {
+         smallest_idx[0] = i;
+      }
 
-         unsigned k;
+      for (unsigned i = 0; i < search->num_overlapping_src_processes; ++i)
+         if ((search->tgt_search_results[i].num_global_tgt_ids >
+                curr_global_tgt_id_per_rank[i]) &&
+             (search->tgt_search_results[smallest_idx[0]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[0]]] >
+              search->tgt_search_results[i].global_tgt_ids[curr_global_tgt_id_per_rank[i]]))
+            smallest_idx[0] = i;
 
-         // check whether we have the current global id already in our buffer
-         for (k = 0; k < pack_size_per_rank[i] && pack_buffer_per_rank[i][k] !=
-              search->tgt_search_results[i].global_tgt_ids[j];
-              k += pack_buffer_per_rank[i][k+1] + 2);
+      // find rank with the second smallest global_tgt_id
+      {
+         unsigned i;
+         for (i = 0; i < search->num_overlapping_src_processes; ++i)
+            if ((i != smallest_idx[0]) &&
+                (search->tgt_search_results[i].num_global_tgt_ids >
+                 curr_global_tgt_id_per_rank[i]))
+               break;
 
-         // if the current global id is not yet in the buffer for the current rank
-         if (k != pack_size_per_rank[i])
-            continue;
+         if (i == search->num_overlapping_src_processes)
+            break;
 
-         unsigned num_other_src = 0;
+         smallest_idx[1] = i;
+      }
 
-         for (unsigned k = i+1; k < search->num_overlapping_src_processes; ++k) {
+      for (unsigned i = 0; i < search->num_overlapping_src_processes; ++i)
+         if ((i != smallest_idx[0]) &&
+             (search->tgt_search_results[i].num_global_tgt_ids >
+              curr_global_tgt_id_per_rank[i]) &&
+             (search->tgt_search_results[smallest_idx[1]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[1]]] >
+              search->tgt_search_results[i].global_tgt_ids[curr_global_tgt_id_per_rank[i]]))
+            smallest_idx[1] = i;
 
-            unsigned l;
+      // increment global_id counter of smallest rank until it is not smaller than
+      // the second smallest
+      while ((search->tgt_search_results[smallest_idx[0]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[0]]] <
+              search->tgt_search_results[smallest_idx[1]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[1]]]) &&
+             (curr_global_tgt_id_per_rank[smallest_idx[0]] <
+              search->tgt_search_results[smallest_idx[0]].num_global_tgt_ids))
+         curr_global_tgt_id_per_rank[smallest_idx[0]]++;
 
-            for (l = 0; l < search->tgt_search_results[k].num_global_tgt_ids &&
-                        search->tgt_search_results[k].global_tgt_ids[l] <
-                        search->tgt_search_results[i].global_tgt_ids[j]; ++l);
+      // if smallest and second smallest global_tgt_id are identical
+      if ((curr_global_tgt_id_per_rank[smallest_idx[0]] <
+           search->tgt_search_results[smallest_idx[0]].num_global_tgt_ids) &&
+          (search->tgt_search_results[smallest_idx[0]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[0]]] ==
+           search->tgt_search_results[smallest_idx[1]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[1]]])) {
 
-            if (l != search->tgt_search_results[k].num_global_tgt_ids &&
-                search->tgt_search_results[k].global_tgt_ids[l] ==
-                search->tgt_search_results[i].global_tgt_ids[j]) {
+         int curr_global_tgt_id = search->tgt_search_results[smallest_idx[0]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[0]]];
+         int num_other_src_ranks = 0;
 
-               ENSURE_ARRAY_SIZE(other_src_ranks, other_src_ranks_array_size,
-                                 num_other_src + 1);
+         // how many ranks with the same global_tgt_id are there
+         for (int i = 0; i < search->num_overlapping_src_processes; ++i)
+            if ((curr_global_tgt_id_per_rank[i] <
+                 search->tgt_search_results[i].num_global_tgt_ids) && 
+                (search->tgt_search_results[i].global_tgt_ids[curr_global_tgt_id_per_rank[i]] ==
+                 curr_global_tgt_id))
+               other_src_ranks[num_other_src_ranks++] = i;
 
-               //add rank to results
-               other_src_ranks[++num_other_src] =
-                  search->tgt_search_results[k].rank;
-            }
-         }
 
-         if (num_other_src > 0) {
+         // pack the data for the current global_tgt_id
+         for (int i = 0; i < num_other_src_ranks; ++i) {
 
-            unsigned l = i;
+            ENSURE_ARRAY_SIZE(pack_buffer_per_rank[other_src_ranks[i]],
+                              pack_buffer_per_rank_array_size[other_src_ranks[i]],
+                              pack_size_per_rank[other_src_ranks[i]] + 2 + num_other_src_ranks);
 
-            for (unsigned k = 0; k <= num_other_src; ++k) {
+            pack_buffer_per_rank[other_src_ranks[i]][pack_size_per_rank[other_src_ranks[i]]++] =
+               curr_global_tgt_id;
+            pack_buffer_per_rank[other_src_ranks[i]][pack_size_per_rank[other_src_ranks[i]]++] =
+               num_other_src_ranks-1;
+            curr_global_tgt_id_per_rank[other_src_ranks[i]]++;
 
-               for (; other_src_ranks[k] != search->tgt_search_results[l].rank; ++l);
-
-               ENSURE_ARRAY_SIZE(pack_buffer_per_rank[l],
-                                 pack_buffer_per_rank_array_size[l],
-                                 pack_size_per_rank[l] + 2 + num_other_src);
-
-               pack_buffer_per_rank[l][pack_size_per_rank[l]++] =
-                  search->tgt_search_results[i].global_tgt_ids[j];
-               pack_buffer_per_rank[l][pack_size_per_rank[l]++] = num_other_src;
-
-               for (unsigned m = 0; m <= num_other_src; ++m)
-                  if (m != k)
-                     pack_buffer_per_rank[l][pack_size_per_rank[l]++] =
-                        other_src_ranks[m];
-            }
+            for (int j = 0; j < num_other_src_ranks; ++j)
+               if (i != j)
+                  pack_buffer_per_rank[other_src_ranks[i]][pack_size_per_rank[other_src_ranks[i]]++] =
+                     search->tgt_search_results[other_src_ranks[j]].rank;
          }
       }
-   }
+   } // while
 
    free(other_src_ranks);
+   free(curr_global_tgt_id_per_rank);
    free(pack_buffer_per_rank_array_size);
 }
 
