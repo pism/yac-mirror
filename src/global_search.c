@@ -152,6 +152,17 @@ struct global_search_tags {
    unsigned global_search_recv_multi_match_cells;
 };
 
+struct tgt_search_result {
+  int rank;
+  struct dep_list matching_local_cell_ids;
+                                  //!< contains for all source processes in comm a
+                                  //!< dependency list that contains for each local
+                                  //!< subdomain the local ids of cells that have an
+                                  //!< overlap with the respective source process
+  int * global_tgt_ids;
+  unsigned num_global_tgt_ids;
+};
+
 struct global_search {
 
    struct domain * local_domain;
@@ -182,16 +193,7 @@ struct global_search {
    unsigned remote_domain_size; //!< number of processes in the remote domain
 
    // data of target domains
-   struct {
-      int rank;
-      struct dep_list matching_local_cell_ids;
-                                      //!< contains for all source processes in comm a
-                                      //!< dependency list that contains for each local
-                                      //!< subdomain the local ids of cells that have an
-                                      //!< overlap with the respective source process
-      int * global_tgt_ids;
-      unsigned num_global_tgt_ids;
-   } * tgt_search_results;
+   struct tgt_search_result * tgt_search_results;
    unsigned num_overlapping_src_processes;
 
    // data of source domains
@@ -419,16 +421,19 @@ void pack_multi_overlap_cells(struct global_search * search, int ** pack_buffer_
    free(pack_buffer_per_rank_array_size);
 }
 
-static int compare_int(const void * a, const void * b) {
+static int compare_tgt_search_results(const void * a, const void * b) {
 
-  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+  int rank_a = ((struct tgt_search_result *)a)->rank;
+  int rank_b = ((struct tgt_search_result *)b)->rank;
+
+  return ((rank_a) > (rank_b)) - ((rank_a) < (rank_b));
 }
 
 static void return_multi_match_cells(struct global_search * search) {
 
    // sort the search results by source ranks
    qsort(search->tgt_search_results, search->num_overlapping_src_processes,
-         sizeof(*(search->tgt_search_results)), compare_int);
+         sizeof(*(search->tgt_search_results)), compare_tgt_search_results);
 
    search->tgt_search_results = realloc(search->tgt_search_results,
                                         search->num_overlapping_src_processes *
@@ -599,6 +604,14 @@ void global_search_receive_multi_match_tgt_cells_callback(struct communicator * 
    decrement_num_open_source_requests(search_data);
 }
 
+static int compare_source_search_results(const void * a, const void * b) {
+
+  int global_id_a = ((struct source_search_results *)a)->global_id;
+  int global_id_b = ((struct source_search_results *)b)->global_id;
+
+  return ((global_id_a) > (global_id_b)) - ((global_id_a) < (global_id_b));
+}
+
 static
 void global_search_receive_grid_callback(struct communicator * comm,
                                          struct comm_message msg, void * user_data) {
@@ -757,7 +770,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
       // sort by global target ids
       qsort(src_search_results, num_remote_grid_cells,
-            sizeof(*src_search_results), compare_int);
+            sizeof(*src_search_results), compare_source_search_results);
 
       int * global_tgt_ids;
       unsigned num_global_tgt_ids;
@@ -1256,6 +1269,11 @@ struct global_search * global_search_new(struct domain * local_domain,
    return search;
 }
 
+static int compare_int(const void * a, const void * b) {
+
+  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+}
+
 void enddef_global_search(struct global_search * search) {
 
    // wait until all requests are handled
@@ -1273,7 +1291,7 @@ void enddef_global_search(struct global_search * search) {
    if (search->local_domain_is_source) {
       // sort the search results by global tgt_ids
       qsort(search->src_search_results, search->num_src_search_results,
-            sizeof(*(search->src_search_results)), compare_int);
+            sizeof(*(search->src_search_results)), compare_source_search_results);
       // sort ranks of all processes that have an overlap with the local rank
       qsort(search->overlapping_tgt_ranks, search->num_overlapping_tgt_processes,
             sizeof(*(search->overlapping_tgt_ranks)), compare_int);
