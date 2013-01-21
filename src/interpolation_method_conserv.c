@@ -1,6 +1,58 @@
+/**
+ * @file interpolation_method_conserv.c
+ *
+ * \brief implementation of the 1st order conservative remapping method
+ *
+ * \section interpolation_method_conserv Communication schema for conservative remapping
+ *
+ * Prerequsite for this algorith is the availability of a list of target cells
+ * with its assoctaited overlapping source cell on the local rank plus information
+ * about ranks which may contain additional source cell overlapping the target.
+ *
+ * Intersection polygons between source and target cells are determined and
+ * the area is calculated for each of these polygon under the assumption
+ * that the edges of the polygon follow great circles.
+ *
+ * The source processes exchange information, and for each target cell
+ * a master is identified which collects the weights from other source
+ * ranks where an overlap with the particular target cell was detected.
+ * Information is sent back from the master ranks to the servant ranks
+ * if target cells can be processed or not. Target calls that can be handled
+ * by the master ranks are eliminated on the server ranks, and the next interpolation
+ * method is called. 
+ *
+ * The areas are normalised and corrected such that the sum of the partial
+ * weights equals 1.0 up to numerical precision (1.0e-15).
+ *
+ *
+ *  \msc
+ *    width = "800";
+ *    "Master Sources","Servant Sources";
+ *    |||;
+ *    "Master Sources" box "Servant Sources" [label="build target and overlapping source cells",
+ *                       URL="\ref do_search_interpolation_method_conserv",
+ *                       ID="1"];
+ *    |||;
+ *    "Master Sources" box "Servant Sources" [label="exclude source cells which are located in halos"];
+ *    "Master Sources" box "Servant Sources" [label="calulate weights",ID="2"];
+ *    "Master Sources" box "Servant Sources" [label="reorder weights according to increasing global cell ID"];
+ *    "Master Sources" box "Servant Sources" [label="identify master and servant ranks"];
+ *    "Master Sources" box "Servant Sources" [label="determine send and receive information"];
+ *    "Master Sources"<-"Servant Sources" [label="weights and provenance data"];
+ *    "Master Sources" box "Master Sources" [label="check if target cell is fully covered"];
+ *    "Master Sources"->"Servant Sources" [label="list of cells which can be processed by the master"];
+ *    "Servant Sources" box "Servant Sources" [label="erase target cells from local list"];
+ *
+ * \endmsc
+ *
+ *  \todo make use of check_mask
+ *
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <math.h>
 #include <assert.h>
 
 #include "grid.h"
@@ -14,27 +66,6 @@
 #include "utils.h"
 
 #define SWAP(x, y) ((x)^=(y),(y)^=(x),(x)^=(y))
-
-/**
- * \file
- * \brief implementation of the 1st order conservative remapping method
- *
- * The Algorithm starts by matching the given target cells with the
- * local source cells. The locally found target cells are matched with the
- * results on the other source processes (\ref exchange_results_init).
- * Afterwards the found target cells are removed from all lists on all processes
- * except for the process, which the respective target cell was assigned to.
- * (see \ref do_search_interpolation_method_conserv and \ref do_search_continue_conserv)
- *
- * Intersection polygons between source and target cells are determined and
- * the area is calculated for each of these polygon under the assumption
- * that the edges of the polygon follow great circles. The areas are normalised
- * and corrected such that the sum of the partial weights equals 1.0 up to
- * numerical precision (1.0e-15).
- * 
- *  \todo make use of check_mask
- *
- */
 
 enum masked {
    NOT_MASKED     = 0, // associated source cells are not masked
@@ -116,9 +147,11 @@ struct interpolation_method_conserv {
  */
 
 struct weight {
-  int id;       // source cell ID of for weight
-  int rank;     // source cell rank for weight
-  double value; // source cell partial weight
+  int subdomain_id;   // global source cell subdomain ID
+  int global_cell_id; // global source cell ID
+  int local_cell_id;  // local source cell ID
+  int rank;           // source cell rank
+  double value;       // source cell partial weight
 };
 
 struct weight_provenance {
@@ -131,6 +164,18 @@ struct weight_provenance {
   struct weight * weight;
   int cell_can_be_interpolated;
 };
+
+  struct send_buffer {
+    unsigned tgt_buffer_size;
+    unsigned wgt_buffer_size;
+    unsigned nbr_target_cells;
+    unsigned nbr_target_weights;
+    unsigned nbr_items[2];
+    int * source_cell_id;
+    int * target_cell_id;
+    int * nbr_weights;
+    double * weight;
+  };
 
 // -----------------------------------------------------------------------------
 
@@ -323,7 +368,7 @@ int index_location ( unsigned len, int * list, unsigned list_req ) {
 
 // -----------------------------------------------------------------------------
 
-static int insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
+static void insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
 
   unsigned i, j;
 
@@ -333,7 +378,7 @@ static int insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
       if (a[i] >= element) break;
 
     // if the element is already in the array
-    if ((i != *curr_length) && (a[i] == element)) return i;
+    if ((i != *curr_length) && (a[i] == element)) return;
 
     // copy new element into array and move bigger elements one position up
     for (j = *curr_length; j > i; --j) {
@@ -346,13 +391,11 @@ static int insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
     // increase array length indicator
     ++(*curr_length);
 
-    return i;
-
   } else {
 
     a[0] = element;
     *curr_length = 1;
-    return 0;
+
   }
 }
 
@@ -395,7 +438,7 @@ void reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordi
 // -----------------------------------------------------------------------------
 
 /** reorders the arrays weight_provenance[n].weight
-  * with increasing order of weight_provenance[n].weight[m].id
+  * with increasing order of weight_provenance[n].weight[m]..global_cell_id
   *
   */
 
@@ -412,8 +455,10 @@ void reorder_weights ( unsigned nbr_weights, struct weight * weight ) {
   new_list   = malloc ( nbr_weights * sizeof(*new_list) );
   new_weight = malloc ( nbr_weights * sizeof(*new_weight) );
 
-  for ( n = 0; n < nbr_weights; ++n )
-    list[n] = weight[n].id;
+  for ( n = 0; n < nbr_weights; ++n ) {
+    list[n] = weight[n].global_cell_id;
+    new_list[n] = n;
+  }
 
   quicksort_index ( list, nbr_weights, new_list );
 
@@ -445,12 +490,6 @@ struct search_data_conserv {
                                                  //!< the conservative reampping interpolation method (this is
                                                  //!< determined in \ref do_search_continue_conserv 
                                                  //!< ( \ref remove_cells ))
-
-  struct dep_list * compact_tgt_to_src;          //!< dependency list containing the source to
-                                                 //!< target cell relations
-  unsigned * tgt_to_subdomain;                   //!< mapping of the target cells to local
-                                                 //!< subdomain, which is able to interpolate
-                                                 //!< the cell
   enum masked * masked;                          //!< are the associated source cells for each
                                                  //!< target cells mask
   unsigned num_weights_messages_to_receive;       //!< number of open message for source cell exchange
@@ -475,20 +514,12 @@ static void
 remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
                struct search_data_conserv * data ) {
 
-  unsigned i, j;
+  unsigned i, j, n;
 
   if (num_cells_to_be_removed > 0) {
 
     unsigned new_num_cells, new_num_interpolated_cells;
 
-    unsigned * new_compact_tgt_to_src_deps;
-    unsigned new_num_tgt_to_src_deps = 0;;
-    unsigned * new_num_src_per_tgt;
-
-    new_compact_tgt_to_src_deps = malloc(get_total_num_dependencies(*(data->compact_tgt_to_src)) *
-                                         sizeof(*new_compact_tgt_to_src_deps));
-    new_num_src_per_tgt = malloc(data->num_cells * sizeof(*new_num_src_per_tgt));
-   
     new_num_interpolated_cells = *(data->num_interpolated_cells);
 
     // remove cells, which are interpolated by other source processes
@@ -505,55 +536,34 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
         // x_coordinates and y_coordinates is still correct to this point
         if (i != new_num_cells) {
 
+	  data->weight_provenance[new_num_cells] = data->weight_provenance[i];
+
           data->global_ids[new_num_cells] = data->global_ids[i];
           if ( data->x_coordinates != NULL )
             data->x_coordinates[new_num_cells] = data->x_coordinates[i];
           if ( data->y_coordinates != NULL )
             data->y_coordinates[new_num_cells] = data->y_coordinates[i];
 
-          // only for cells that can be interpolated the target to subdomain
-          // information is available
-          if (i < *(data->num_interpolated_cells))
-            data->tgt_to_subdomain[new_num_cells] = data->tgt_to_subdomain[i];
         }
 
-        // copy the target to source cell dependencies for the current target cell
-        if (i < *(data->num_interpolated_cells)) {
-          memcpy(new_compact_tgt_to_src_deps + new_num_tgt_to_src_deps,
-                 get_dependencies_of_element(*(data->compact_tgt_to_src),i),
-                 data->compact_tgt_to_src->num_deps_per_element[i] *
-                 sizeof(*new_compact_tgt_to_src_deps));
-          new_num_tgt_to_src_deps += data->compact_tgt_to_src->num_deps_per_element[i];
-          new_num_src_per_tgt[new_num_cells] =
-            data->compact_tgt_to_src->num_deps_per_element[i];
-        }
         ++new_num_cells;
 
-        // if a cell is to be removed that could be interpolated by
-        // this process
+      } else {
 
-      } else if (i < *(data->num_interpolated_cells))
-        --new_num_interpolated_cells;
+        // if a cell is to be removed
+
+	free (data->weight_provenance[i].weight);
+	free (data->weight_provenance[i].servant_ranks);
+
+      }
+
+      // write back the data that was reduced by the cells that are interpolated by
+      // another source process
+
+      data->num_cells = new_num_cells;
     }
-
-    // write back the data that was reduced by the cells that are interpolated by
-    // another source process
-    *(data->num_interpolated_cells) = new_num_interpolated_cells;
-    data->num_cells = new_num_cells;
-    data->tgt_to_subdomain = realloc(data->tgt_to_subdomain,
-                                     new_num_interpolated_cells *
-                                     sizeof(*(data->tgt_to_subdomain)));
-    free_dep_list(data->compact_tgt_to_src);
-    new_num_src_per_tgt = realloc(new_num_src_per_tgt, new_num_interpolated_cells *
-                                  sizeof(*new_num_src_per_tgt));
-    new_compact_tgt_to_src_deps = realloc(new_compact_tgt_to_src_deps,
-                                          new_num_tgt_to_src_deps *
-                                          sizeof(*new_compact_tgt_to_src_deps));
-    set_dependencies(data->compact_tgt_to_src, new_num_interpolated_cells,
-                     new_num_src_per_tgt, new_compact_tgt_to_src_deps);
   }
 }
-
 // -----------------------------------------------------------------------------
 
 /**
@@ -575,55 +585,44 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
  */
 static void
 check_for_remote_cells ( unsigned * num_remote_cells,
-                         int ** other_subdomain_cells,
-                         unsigned * num_other_subdomain_cells,
+                         int ** remote_cells,
+                         int ** remote_cell_ranks,
                          struct search_data_conserv * data ) {
 
   struct interpolation_method_conserv * method_conserv;
-
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
+  int comm_rank = get_comm_rank(*get_communicator(method_conserv->search));
 
-  unsigned other_subdomain_cells_size = 0;
-  int comm_rank;
   unsigned i, k;
-
-  comm_rank = get_comm_rank(*get_domain_comm(method_conserv->field->domain));
+  int remote_cells_size = 0;
+  int remote_cell_ranks_size = 0;
 
   struct weight_provenance * weight_provenance = data->weight_provenance;
 
   for ( i = 0; i < *(data->num_interpolated_cells); ++i ) {
 
-    // these are required for the interpolation but the natives are
-    // located on a different process, therefore they are marked here.
-
-    unsigned const * src_cells;
-    int const * global_src_ids;
-    int in_place;
-
-    src_cells = get_dependencies_of_element(*(data->compact_tgt_to_src), i);
-    global_src_ids = get_global_ids ( method_conserv->field->domain,
-                                      data->tgt_to_subdomain[i], CELL);
-
-    for  ( k = 0; k < data->compact_tgt_to_src->num_deps_per_element[i]; ++k ) {
+    for  ( k = 0; k < weight_provenance[i].nbr_weights; ++k ) {
  
       if ( weight_provenance[i].weight[k].rank != comm_rank ) {
 
         // remote cells
         *num_remote_cells = *num_remote_cells + 1;
 
-        // cells in other subdomains
-        // Rene: what is the appropriate condition for that
+        ENSURE_ARRAY_SIZE(*remote_cells, remote_cells_size,
+                          *num_remote_cells);
 
-      } else {
+        ENSURE_ARRAY_SIZE(*remote_cell_ranks, remote_cell_ranks_size,
+                          *num_remote_cells);
 
-        ENSURE_ARRAY_SIZE(*other_subdomain_cells, other_subdomain_cells_size,
-                          *num_other_subdomain_cells+1);
+	*remote_cells[*num_remote_cells-1] = weight_provenance[i].weight[k].global_cell_id;
+	*remote_cell_ranks[*num_remote_cells-1] = weight_provenance[i].weight[k].rank;
 
-        in_place = insertion_sort_int ( global_src_ids[weight_provenance[i].weight[k].id],
-                                        *other_subdomain_cells, num_other_subdomain_cells );
       }
     }
   }
+
+  quicksort_index ( *remote_cells, *num_remote_cells, *remote_cell_ranks );
+
 }
 
 // -----------------------------------------------------------------------------
@@ -746,12 +745,8 @@ get_subdomain_indices ( int * other_subdomain_cells, unsigned num_other_subdomai
 
 static struct interpolation_plan_element *
 generate_interpolation_plan_conserv ( struct search_data_conserv * data,
-                                      int * remote_cell_ranks,
-                                      unsigned num_remote_cells,
-                                      int * other_subdomain_cells,
-                                      unsigned * other_subdomain_indices,
-                                      unsigned * other_subdomain_cells_local_ids,
-                                      unsigned num_other_subdomain_cells ) {
+                                      int * remote_cells,
+                                      unsigned num_remote_cells ) {
 
   if (*(data->num_interpolated_cells) == 0) return NULL;
 
@@ -768,60 +763,49 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
   double * weights;
   unsigned num_src_indices;
 
-  num_tgt_to_src_deps = get_total_num_dependencies(*(data->compact_tgt_to_src));
-
-  src_indices = malloc(3 * num_tgt_to_src_deps * sizeof(*src_indices));
   num_src_per_tgt = malloc(*(data->num_interpolated_cells) * sizeof(*num_src_per_tgt));
-  memcpy(num_src_per_tgt, data->compact_tgt_to_src->num_deps_per_element,
-         *(data->num_interpolated_cells) * sizeof(*num_src_per_tgt));
-  weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
 
-  int comm_rank;
-  comm_rank = get_comm_rank(*get_domain_comm(domain));
-
-  // loop over all target cells that can be interpolated by this process
+  int num_total_weights = 0;
 
   struct weight_provenance *weight_provenance;
   weight_provenance = data->weight_provenance;
 
+  struct interpolation_method_conserv * method_conserv;
+  method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
+
+  int comm_rank = get_comm_rank(*get_communicator(method_conserv->search));
+
+  for (n = 0; n < *(data->num_interpolated_cells); ++n ) {
+    num_src_per_tgt[n] = weight_provenance[n].nbr_weights;
+    num_total_weights += weight_provenance[n].nbr_weights;
+  }
+
+  weights = malloc(num_total_weights * sizeof(*weights));
+  src_indices = malloc(3 * num_total_weights * sizeof(*src_indices));
+
+  // loop over all target cells that can be interpolated by this process
+
   for ( n = 0, num_src_indices = 0; n < *(data->num_interpolated_cells); ++n ) {
 
-    unsigned const * src_cells;
-    int const * global_src_ids;
-
-    src_cells = get_dependencies_of_element(*(data->compact_tgt_to_src), n);
-    global_src_ids = get_global_ids(domain, data->tgt_to_subdomain[n], CELL);
-
     // store requests to other source processes if necessary
-    for ( i = 0; i < num_src_per_tgt[n]; ++i ) {
+    for ( i = 0; i < weight_provenance[n].nbr_weights; ++i ) {
  
       if ( weight_provenance[n].weight[i].rank != comm_rank ) {
 
         // source cell weights come from a remote rank
 
+	int index = index_location ( num_remote_cells, remote_cells, weight_provenance[n].weight[i].global_cell_id );
+
         src_indices[3*num_src_indices+0] = 0;
         src_indices[3*num_src_indices+1] = points_idx;
-        src_indices[3*num_src_indices+2] = weight_provenance[n].weight[i].id;
-        // remote_cell_ranks is filled here and returned
-        remote_cell_ranks[n] = weight_provenance[n].weight[i].rank;
+        src_indices[3*num_src_indices+2] = index;
 
       } else {
 
-        j = 0;
-        while ( other_subdomain_cells[j] != global_src_ids[weight_provenance[n].weight[i].id] ) ++j;
-
-        // source cell data are on a local rank but on another subdomain
-        src_indices[3*num_src_indices+0] = other_subdomain_indices[j] + 1;
-        src_indices[3*num_src_indices+1] = points_idx;
-        src_indices[3*num_src_indices+2] = other_subdomain_cells_local_ids[j];
-
-        if ( j == num_other_subdomain_cells ) {
-          // we have the source cell data in our own subdomain
-          src_indices[3*num_src_indices+0] = data->tgt_to_subdomain[n] + 1;     // source subdomain ID + 1
-          src_indices[3*num_src_indices+1] = points_idx;
-          src_indices[3*num_src_indices+2] = weight_provenance[n].weight[i].id; // local source cell ID 
-        }
-
+	// we have the source cell data in our own subdomain
+	src_indices[3*num_src_indices+0] = weight_provenance[n].weight[i].subdomain_id + 1; // source subdomain ID + 1
+	src_indices[3*num_src_indices+1] = points_idx;
+	src_indices[3*num_src_indices+2] = weight_provenance[n].weight[i].local_cell_id;    // local source cell ID 
       }
 
       weights[num_src_indices] = weight_provenance[n].weight[i].value;
@@ -1085,17 +1069,12 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
     free(cell_can_be_interpolated);
     free(is_masked);
 
+    // Rene: needed at the end.
+
     reorder_cells ( data->global_ids, data->x_coordinates, data->y_coordinates,
                     cell_can_be_interpolated, num_cells, *num_interpolated_cells );
 
-    data->tgt_to_subdomain = realloc(data->tgt_to_subdomain, *num_interpolated_cells * sizeof(*(data->tgt_to_subdomain)));
-
   }
-
-  // Rene: in case next Interpolation is NULL, signal that everything is ready
-
-  // Rene: interpolation_method_avg: see finish_callback for NULL
-
 
   //--------------------------------------------------------------------
   // Check for source cells required for the interpolation that are not
@@ -1104,37 +1083,10 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
   //--------------------------------------------------------------------
 
   int * remote_cells = NULL;
+  int * remote_cell_ranks = NULL;
   unsigned num_remote_cells = 0;
-  int * other_subdomain_cells = NULL;
-  unsigned num_other_subdomain_cells = 0;
 
-  check_for_remote_cells ( &num_remote_cells,
-                           &other_subdomain_cells, &num_other_subdomain_cells,
-                           data );
-
-  unsigned * other_subdomain_indices;
-  unsigned * other_subdomain_cells_local_ids;
-
-  other_subdomain_indices         = malloc(num_other_subdomain_cells * sizeof(*other_subdomain_indices));
-  other_subdomain_cells_local_ids = malloc(num_other_subdomain_cells * sizeof(*other_subdomain_cells_local_ids));
-
-  //------------------------------------------------------------------
-  // get the subdomain indices and local indices for all source cells
-  // in other_subdomain_cells
-  //------------------------------------------------------------------
-
-  // Rene: not needed, provided that the list does not contain any halo cells. True statement?
-
-  get_subdomain_indices ( other_subdomain_cells, num_other_subdomain_cells,
-                          other_subdomain_indices, other_subdomain_cells_local_ids,
-                          method_conserv->field->domain );
-
-  int * remote_cell_ranks;
-
-  if (num_remote_cells > 0)
-    remote_cell_ranks = malloc(num_remote_cells * sizeof(*remote_cell_ranks));
-  else
-    remote_cell_ranks = NULL;
+  check_for_remote_cells ( &num_remote_cells, &remote_cells, &remote_cell_ranks, data );
 
   // normalize the partial areas (weights) of the intersections with the target area
   // in other words: minimise the error and take care that the sum of weights is as
@@ -1162,22 +1114,12 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
   //----------------------------------------------------------
 
   data->plan_stack[0] = generate_interpolation_plan_conserv ( data,
-                                                              remote_cell_ranks,
-                                                              num_remote_cells,
-                                                              other_subdomain_cells,
-                                                              other_subdomain_indices,
-                                                              other_subdomain_cells_local_ids,
-                                                              num_other_subdomain_cells );
+                                                              remote_cells,
+                                                              num_remote_cells );
 
   // advance interpolation plan stack if an interpolation plan was generated
 
   if (data->plan_stack[0] != NULL) data->plan_stack++;
-
-  // cleanup
-
-  free(other_subdomain_cells);
-  free(other_subdomain_indices);
-  free(other_subdomain_cells_local_ids);
 
   unsigned num_pointsets;
   unsigned points_idx;
@@ -1215,13 +1157,138 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
                                                data->num_cells,data->num_interpolated_cells+1,
                                                method_conserv->data_request+1);
 
-  free(data->tgt_to_subdomain);
-  free_dep_list(data->compact_tgt_to_src);
-  free(data->compact_tgt_to_src);
-  free(data);
+  for ( n = 0; n < data->weight_provenance[n].nbr_weights; ++n ) {
+    free(data->weight_provenance[n].servant_ranks);
+    free(data->weight_provenance[n].weight);
+  }
+
+  free(data->weight_provenance);
 
   if (method_conserv->finish_callback != NULL)
     method_conserv->finish_callback(method_conserv->finish_user_data);
+}
+
+// ------------------------------------------------
+
+static void
+do_search_interpolation_method_conserv_continue ( struct search_data_conserv * user_data ) {
+
+  // 2nd part
+  //
+  // upon returning from comm_recv_callback_weights the weight list shall be complete.
+  // now we can check whether the source cell information is complete for the
+  // target cells. The master ranks send back a list of target cells which can
+  // be processed (are accepted) by the master. Thus, these can be erased on the
+  // servant side (see recv_callback_accepts)
+
+  static double const tol = 1.0e-13;
+
+  int n, m, i;
+  int index;
+
+  int * sends_rank_list;
+
+  int num_sends = 0;
+  int nmax_sends = 0;
+  int sends_rank_list_size = 0;
+
+  struct send_buffer * send_msg;
+
+  user_data->num_interpolated_cells[0] = user_data->num_cells;
+
+  struct weight_provenance * weight_provenance = user_data->weight_provenance;
+  struct interpolation_method_conserv * method_conserv = (struct interpolation_method_conserv *) (user_data->method_stack[0]);
+  int comm_rank = get_comm_rank(*get_communicator(method_conserv->search));
+  struct communicator * comm = get_communicator(method_conserv->search);
+
+  sends_rank_list = NULL;
+  send_msg = NULL;
+
+  for ( n = 0; n < user_data->num_cells; ++n ) {
+
+    if ( ( weight_provenance[n].master_rank == comm_rank ) &&
+         ( weight_provenance[n].nbr_servant_ranks > 0    ) ) {
+
+      for ( m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m ) {
+
+        ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size, num_sends+1 );
+
+        insertion_sort_int ( weight_provenance[n].servant_ranks[m],
+                             sends_rank_list, &num_sends );
+      }
+
+      ENSURE_ARRAY_SIZE ( send_msg, nmax_sends, num_sends );
+
+      for ( i = 0; i < nmax_sends; ++i )
+        send_msg[i].nbr_items[0] = 0;
+
+      double weight_sum = 1.0;
+
+      // criterion for not being able to handle target cells
+      // consider masks as well
+
+      for ( m = 0; m < weight_provenance[n].nbr_weights; m++ )
+	weight_sum -= weight_provenance[n].weight[m].value;
+
+      if ( fabs(weight_sum) < tol ) {
+
+	for ( m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m ) {
+
+	  int index = index_location ( num_sends,
+				       sends_rank_list,
+				       weight_provenance[n].servant_ranks[m] );
+
+	  ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
+			      send_msg[index].tgt_buffer_size,
+			      send_msg[index].nbr_items[0] );
+
+	  // store target cell IDs which can be erased on the servant side in send buffer
+
+	  send_msg[index].nbr_items[0]++;
+	  send_msg[index].target_cell_id[i] = weight_provenance[n].target_cell_id;
+
+	}
+
+	// flag target cell IDs as being interpolated
+
+	weight_provenance[n].cell_can_be_interpolated = 1;
+
+      }
+
+      else {
+
+	// flag target cell IDs as not being interpolated
+
+	weight_provenance[n].cell_can_be_interpolated = 0;
+
+	user_data->num_interpolated_cells[0]--;
+      }
+    }
+  }
+
+  // receive target IDs that cann not be treated
+
+  for ( i = 0; i < num_sends; ++i ) {
+
+    // send data before sending header, this does not give a
+    // conflict as messages are identified by their tag.
+
+    if ( send_msg[i].nbr_items[0] > 0 ) {
+      comm_bsend ( &send_msg[i].target_cell_id, send_msg[i].nbr_items[0], COMM_INT, sends_rank_list[i],
+		   method_conserv->tags.accepts_exchange, comm );
+
+      free(send_msg[i].target_cell_id);
+
+    }
+
+    // send header
+
+    comm_bsend ( &send_msg[i].nbr_items[0], 1, COMM_UINT, sends_rank_list[i],
+                 method_conserv->tags.header2_exchange, comm );
+  }
+
+  free(sends_rank_list);
+  free(send_msg);
 }
 
 // -----------------------------------------------------------------------------
@@ -1248,6 +1315,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   struct grid_cell *SourceCell;
   struct grid_cell  TargetCell;
 
+  init_grid_cell ( &TargetCell );
+
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(method[0]);
   method_conserv->data_request = data_request;
@@ -1273,8 +1342,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // Build target cell
 
     grid = get_subdomain_grid ( *source_target_relation->tgt_domain, source_target_relation->tgt_subdomain_idx );
-
-    if ( n == 0 ) init_grid_cell ( &TargetCell );
 
     get_grid_cell ( *grid, source_target_relation->local_tgt_cell_id, &TargetCell );
 
@@ -1325,7 +1392,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i ) 
           weight_provenance[n].servant_ranks[i] = source_target_relation->other_src_ranks[i];
       }
-      else weight_provenance[n].nbr_servant_ranks = -1 * source_target_relation->num_other_src_ranks;
+      else weight_provenance[n].nbr_servant_ranks = -1 * source_target_relation->num_other_src_ranks; // Rene: check if needed
     }
 
     i = 0;
@@ -1340,17 +1407,22 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
       for ( j = 0; j < *source_target_relation->num_overlapping_src_cells_per_subdomain; ++j ) {
 
+	// Rene: Perform mask handling for source cells already here
+
         // do not consider halo cells for the weights to avoid duplication
 
         if ( is_halo_value ( method_conserv->field->domain, src_subdomain_idx, CELL,
                              global_src_ids[source_target_relation->overlapping_src_cells[src_subdomain_idx][j]],
-                             (unsigned *)&rank)) nSourceCells--;
+                             NULL ) ) nSourceCells--;
         else {
 
           // add cell for weight calculation
 
           get_grid_cell ( *grid, source_target_relation->overlapping_src_cells[src_subdomain_idx][j], &SourceCell[i] );
-          weight_provenance[n].weight[i].id = 
+
+          weight_provenance[n].weight[i].local_cell_id  = source_target_relation->overlapping_src_cells[src_subdomain_idx][j];
+          weight_provenance[n].weight[i].subdomain_id   = src_subdomain_idx;
+          weight_provenance[n].weight[i].global_cell_id = 
             global_src_ids[source_target_relation->overlapping_src_cells[src_subdomain_idx][j]];
           weight_provenance[n].weight[i].rank = comm_rank; 
           ++i;
@@ -1369,20 +1441,17 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     double * weight;
     ENSURE_ARRAY_SIZE ( weight, nmaxWeights, nSourceCells );
 
-    for ( i = 0; i < nSourceCells; ++i )
-      weight[i] = weight_provenance[n].weight[i].value;
-
     polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
 
     for ( i = 0; i < nSourceCells; ++i )
       weight_provenance[n].weight[i].value = weight[i];
 
-    // reorder weights by increasing source cell id
+    // reorder weights by increasing source cell id, Rene: do this at the end
 
     unsigned reorder = 0;
 
     for ( i = 1; i < nSourceCells; ++i )
-      if ( weight_provenance[n].weight[i].id < weight_provenance[n].weight[i-1].id ) reorder = 1;
+      if ( weight_provenance[n].weight[i].global_cell_id < weight_provenance[n].weight[i-1].global_cell_id ) reorder = 1;
 
     if ( reorder == 1 )
       reorder_weights ( nSourceCells, weight_provenance[n].weight );
@@ -1403,10 +1472,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   unsigned receives_rank_list_size = 0;
   unsigned sends_rank_list_size = 0;
 
-  unsigned *num_receives = 0;
-  unsigned *num_sends = 0;
-
-  int in_place;
+  unsigned num_receives = 0;
+  unsigned num_sends = 0;
 
   // detetermine the send and receive operations
 
@@ -1424,10 +1491,10 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         for ( i = 0; i < weight_provenance[n].nbr_servant_ranks; ++i ) {
 
           ENSURE_ARRAY_SIZE ( receives_rank_list, receives_rank_list_size,
-                              *num_receives+1 );
+                              num_receives+1 );
 
-          in_place = insertion_sort_int ( weight_provenance[n].servant_ranks[i],
-                                          receives_rank_list, num_receives );
+          insertion_sort_int ( weight_provenance[n].servant_ranks[i],
+                               receives_rank_list, &num_receives );
         }
       }
 
@@ -1435,10 +1502,10 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
         // build/fill send lists
 
-        ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size, *num_sends+1 );
+        ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size, num_sends+1 );
 
-        in_place = insertion_sort_int ( weight_provenance[n].master_rank,
-                                        sends_rank_list, num_sends );
+        insertion_sort_int ( weight_provenance[n].master_rank,
+                             sends_rank_list, &num_sends );
       }
 
     }
@@ -1480,49 +1547,52 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     }
   }
 
-  free(sends_rank_list);
-  free(receives_rank_list);
+  struct search_data_conserv * user_data;
+
+  user_data = malloc(1 * sizeof(*user_data));
+
+  // store data that is to be passed to do_search_final_conserv (via recv_callback_weights)
+  user_data->method_stack = method;
+  user_data->plan_stack = plan_stack;
+  user_data->global_ids = global_ids;
+  if ( user_data->x_coordinates != NULL )
+    user_data->x_coordinates = x_coordinates;
+  if ( user_data->y_coordinates != NULL )
+    user_data->y_coordinates = y_coordinates;
+  user_data->num_cells = num_cells;
+  user_data->num_interpolated_cells = num_interpolated_cells;
+  user_data->num_weights_messages_to_receive = num_receives;
+  user_data->num_accepts_messages_to_receive = num_sends;
+  user_data->weight_provenance = weight_provenance;
 
   // fill send buffer
   // todo: initialise send_msg[index].nbr_weights and send_msg[index].nbr_target_cells
 
-  struct send_buffer {
-    unsigned tgt_buffer_size;
-    unsigned wgt_buffer_size;
-    unsigned nbr_target_cells;
-    unsigned nbr_target_weights;
-    unsigned nbr_items[2];
-    int * source_cell_id;
-    int * target_cell_id;
-    int * nbr_weights;
-    double * weight;
-  };
-
   struct send_buffer * send_msg;
 
-  if ( *num_sends > 0 ) {
+  if ( num_sends > 0 ) {
 
-    send_msg = malloc ( *num_sends * sizeof(*send_msg) );
+    send_msg = malloc ( num_sends * sizeof(*send_msg) );
 
-    for ( i = 0; i < *num_sends; ++i ) {
-      send_msg[i].tgt_buffer_size = 0;
-      send_msg[i].wgt_buffer_size = 0;
-      send_msg[i].nbr_items[0]    = 0;
-      send_msg[i].nbr_items[1]    = 0;
-      send_msg[i].nbr_weights     = malloc ( send_msg[i].tgt_buffer_size * sizeof((*send_msg).nbr_weights) );
-      send_msg[i].target_cell_id  = malloc ( send_msg[i].tgt_buffer_size * sizeof((*send_msg).target_cell_id) );
-      send_msg[i].source_cell_id  = malloc ( send_msg[i].wgt_buffer_size * sizeof((*send_msg).source_cell_id) );
-      send_msg[i].weight          = malloc ( send_msg[i].wgt_buffer_size * sizeof((*send_msg).weight) );
+    for ( i = 0; i < num_sends; ++i ) {
+      send_msg[i].tgt_buffer_size    = 0;
+      send_msg[i].wgt_buffer_size    = 0;
+      send_msg[i].nbr_items[0]       = 0;
+      send_msg[i].nbr_items[1]       = 0;
+      send_msg[i].nbr_weights     = NULL;
+      send_msg[i].target_cell_id  = NULL;
+      send_msg[i].source_cell_id  = NULL;
+      send_msg[i].weight          = NULL;
     }
 
     for ( n = 0; n < num_cells; ++n ) {
 
-      if ( ( weight_provenance[n].master_rank == comm_rank ) &&
-           ( weight_provenance[n].nbr_servant_ranks > 0    ) ) {
+      if ( ( weight_provenance[n].master_rank != comm_rank ) &&
+           ( weight_provenance[n].nbr_servant_ranks < 0    ) ) {
 
         int index = weight_provenance[n].rank_list_index;
 
-        int j = send_msg[index].nbr_target_weights;
+        int j = send_msg[index].nbr_items[1];
 
         send_msg[index].nbr_items[0]++;
         send_msg[index].nbr_items[1] += weight_provenance[n].nbr_weights;
@@ -1539,18 +1609,25 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         send_msg[index].nbr_weights[i]    = weight_provenance[n].nbr_weights;
 
         for ( i = 0; i < weight_provenance[n].nbr_weights; ++i ) {
-          send_msg[index].source_cell_id[j+i] = weight_provenance[n].weight[i].id;
+          send_msg[index].source_cell_id[j+i] = weight_provenance[n].weight[i].global_cell_id;
           send_msg[index].weight[j+i]         = weight_provenance[n].weight[i].value;
         }
-
       }
     }
+
+    // We expect an answer from the master rank in the second part in any case
+
+    comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
+                         method_conserv->tags.header2_exchange,
+                         comm, user_data, recv_callback_accepts, NULL );
   }
 
-  for ( i = 0; i < *num_sends; ++i ) {
+  for ( i = 0; i < num_sends; ++i ) {
 
     // send data before sending header, this does not give a
     // conflict as messages are identified by their tag.
+
+    // Rene: check if conditions
 
     if ( send_msg[i].nbr_items[0] > 0 ) {
 
@@ -1559,6 +1636,9 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
       comm_bsend ( &send_msg[i].nbr_weights, send_msg[i].nbr_items[0], COMM_INT, sends_rank_list[i],
                    method_conserv->tags.global_id_exchange, comm );
+
+      free(send_msg[i].nbr_weights);
+      free(send_msg[i].target_cell_id);
     }
 
     if ( send_msg[i].nbr_items[1] > 0 ) {
@@ -1568,6 +1648,10 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
       comm_bsend ( &send_msg[i].weight, send_msg[i].nbr_items[1], COMM_DBLE, sends_rank_list[i],
                    method_conserv->tags.weights_exchange, comm );
+
+      free(send_msg[i].source_cell_id);
+      free(send_msg[i].weight);
+
     }
 
     // send header
@@ -1576,146 +1660,28 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                  method_conserv->tags.header1_exchange, comm );
   }
 
+  free(sends_rank_list);
+  free(receives_rank_list);
+
+  // Rene: check usage of receives_rank_list
+
   free(send_msg);
-
-  struct search_data_conserv * user_data;
-
-  user_data = malloc(1 * sizeof(*user_data));
-
-  // store data that is to be passed to do_search_final_conserv (via recv_callback_weights)
-  user_data->method_stack = method;
-  user_data->plan_stack = plan_stack;
-  user_data->global_ids = global_ids;
-  if ( user_data->x_coordinates != NULL )
-       user_data->x_coordinates = x_coordinates;
-  if ( user_data->y_coordinates != NULL )
-       user_data->y_coordinates = y_coordinates;
-  user_data->num_cells = num_cells;
-  user_data->num_interpolated_cells = num_interpolated_cells;
-  user_data->num_weights_messages_to_receive = *num_receives;
-  user_data->num_accepts_messages_to_receive = *num_sends;
-  user_data->weight_provenance = weight_provenance;
 
   // receive first header to get the length of data, all
   // following header messages are received inside recv_callback_weights
   // for a well defined source use receives_rank_list[0], note
   // that these are currently freed and not available.
 
-  if ( *num_receives > 0 )
+  if ( num_receives > 0 )
     comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header1_exchange,
                          comm, user_data, recv_callback_weights, NULL );
-
-  // 2nd part
-  //
-  // upon returning from comm_recv_callback_weights the weight list shall be complete.
-  // now we can check whether the source cell information is complete for the
-  // target cells. The master ranks send back a list of target cells which can
-  // be processed (are accepted) by the master. Thus, these can be erased on the
-  // servant side (see recv_callback_accepts)
-
-  static double const tol = 1.0e-13;
-
-  int nmax_sends = 0;
-
-  sends_rank_list_size = 0;
-  *num_sends = 0;
-
-  *num_interpolated_cells = num_cells;
-
-  for ( n = 0; n < num_cells; ++n ) {
-
-    if ( ( weight_provenance[n].master_rank == comm_rank ) &&
-         ( weight_provenance[n].nbr_servant_ranks > 0    ) ) {
-
-      for ( m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m ) {
-
-        ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size, *num_sends+1 );
-
-        int in_place = insertion_sort_int ( weight_provenance[n].servant_ranks[m],
-                                            sends_rank_list, num_sends );
-      }
-
-      ENSURE_ARRAY_SIZE ( send_msg, nmax_sends, *num_sends );
-
-      for ( i = 0; i < nmax_sends; ++i )
-        send_msg[i].nbr_items[0] = 0;
-
-      double weight_sum = 1.0;
-
-      // criterion for not being able to handle target cells
-      // consider masks as well
-
-      for ( m = 0; m < weight_provenance[n].nbr_weights; m++ )
-	weight_sum -= weight_provenance[n].weight[m].value;
-
-      if ( weight_sum < tol ) {
-
-	for ( m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m ) {
-
-	  int index = index_location ( *num_sends,
-				       sends_rank_list,
-				       weight_provenance[n].servant_ranks[m] );
-
-	  ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
-			      send_msg[index].tgt_buffer_size,
-			      send_msg[index].nbr_items[0] );
-
-	  // store target cell IDs which can be erased on the servant side in send buffer
-
-	  send_msg[index].nbr_items[0]++;
-	  send_msg[index].target_cell_id[i] = weight_provenance[n].target_cell_id;
-
-	}
-
-	// flag target cell IDs as being interpolated
-
-	weight_provenance[n].cell_can_be_interpolated = 1;
-
-      }
-
-      else {
-
-	// flag target cell IDs as not being interpolated
-
-	weight_provenance[n].cell_can_be_interpolated = 0;
-
-	*num_interpolated_cells--;
-      }
-    }
-  }
-
-  user_data->num_interpolated_cells = num_interpolated_cells;
-
-  for ( i = 0; i < *num_sends; ++i ) {
-
-    // send data before sending header, this does not give a
-    // conflict as messages are identified by their tag.
-
-    comm_bsend ( &send_msg[i].target_cell_id, send_msg[i].nbr_items[0], COMM_INT, sends_rank_list[i],
-                 method_conserv->tags.accepts_exchange, comm );
-
-    // send header
-
-    comm_bsend ( &send_msg[i].nbr_items[0], 1, COMM_UINT, sends_rank_list[i],
-                 method_conserv->tags.header2_exchange, comm );
-  }
-
-  free(sends_rank_list);
-  free(send_msg);
-
-  // receive target IDs that cann not be treated
-
-  if ( *num_receives > 0 )
-    comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
-                         method_conserv->tags.header2_exchange,
-                         comm, user_data, recv_callback_accepts, NULL );
 
   // do_search_final_conserv is called by the callback function in case
   // messages have to be processed from other source ranks. If no messages
   // are expected we call do_search_final_conserv here.
 
-  if ( *num_receives == 0 )
+  if ( num_receives == 0 && num_sends == 0 )
     do_search_final_conserv ( user_data );
 }
 
@@ -1840,12 +1806,26 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
     data->weight_provenance[m].nbr_weights += nbr_weights[n];
 
     for ( i = 0; i < nbr_weights[n]; ++i ) {
-      data->weight_provenance[m].weight[offset+i].rank  = src_rank;
-      data->weight_provenance[m].weight[offset+i].id    = source_cell_ids[list_offset+i];
-      data->weight_provenance[m].weight[offset+i].value = weights        [list_offset+i];
+      data->weight_provenance[m].weight[offset+i].rank           = src_rank;
+      data->weight_provenance[m].weight[offset+i].global_cell_id = source_cell_ids[list_offset+i];
+      data->weight_provenance[m].weight[offset+i].value          = weights        [list_offset+i];
     }
 
     list_offset += nbr_weights[n];
+
+  }
+
+  // send the next header message
+
+  if ( data->num_weights_messages_to_receive > 1 ) {
+
+    comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
+                         method_conserv->tags.header1_exchange,
+                         comm, user_data, recv_callback_weights, NULL );
+
+  } else {
+
+    do_search_interpolation_method_conserv_continue ( data );
 
   }
 
@@ -1853,19 +1833,9 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
 
   data->num_weights_messages_to_receive--;
 
-  // send the next header message
-
-  if ( data->num_weights_messages_to_receive > 0 ) {
-
-    comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
-                         method_conserv->tags.header1_exchange,
-                         comm, user_data, recv_callback_weights, NULL );
-
-  } else if ( data->num_accepts_messages_to_receive == 0 ) {
-
+  if ( data->num_accepts_messages_to_receive == 0 &&
+       data->num_weights_messages_to_receive == 0 )
     do_search_final_conserv ( data );
-
-  }
 
   free(source_cell_ids);
   free(target_cell_ids);
@@ -1893,45 +1863,39 @@ recv_callback_accepts ( struct communicator * comm, struct comm_message message,
   data = user_data;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
 
-  ENSURE_ARRAY_SIZE ( target_cell_ids, target_cell_size, nbr_items[0] );
+  target_cell_ids = malloc (nbr_items[0] * sizeof(*target_cell_ids) );
 
   // receive list of target cell IDs that can be processed by the master
 
-  comm_recv ( target_cell_ids, &nbr_items[0], COMM_INT, src_rank,
-              method_conserv->tags.accepts_exchange, comm );
+  if ( &nbr_items[0] > 0 ) {
+    comm_recv ( target_cell_ids, &nbr_items[0], COMM_INT, src_rank,
+		method_conserv->tags.accepts_exchange, comm );
 
-  // ... and remove those from the servants lists 
+    // ... and remove those from the servants lists 
 
-  int * global_ids_to_remove;
-  unsigned list_size = 0;
+    quicksort_index ( target_cell_ids, nbr_items[0], NULL );
 
-  ENSURE_ARRAY_SIZE ( global_ids_to_remove, list_size, nbr_items[0] );
+    remove_cells ( nbr_items[0], target_cell_ids, data );
 
-  for ( i = 0; i < nbr_items[0]; ++i ) {
-    int in_place = insertion_sort_int ( target_cell_ids[i],
-                                        global_ids_to_remove, &list_size );
   }
-
-  remove_cells ( nbr_items[0], global_ids_to_remove, data );
-
-  // decrement here for thread safety
-
-  data->num_accepts_messages_to_receive--;
 
   // send the next header message
 
-  if ( data->num_accepts_messages_to_receive > 0 )
+  if ( data->num_accepts_messages_to_receive > 1 )
 
     comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header2_exchange,
                          comm, user_data, recv_callback_accepts, NULL );
 
-  else if ( data->num_weights_messages_to_receive == 0 )
+    // decrement here for thread safety
 
+  data->num_accepts_messages_to_receive--;
+
+  if ( data->num_weights_messages_to_receive == 0 &&
+       data->num_accepts_messages_to_receive == 0 )
     do_search_final_conserv ( data );
 
   free(target_cell_ids);
-  free(global_ids_to_remove);
 
 }
 
