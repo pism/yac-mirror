@@ -65,8 +65,6 @@
 #include "ensure_array_size.h"
 #include "utils.h"
 
-#define SWAP(x, y) ((x)^=(y),(y)^=(x),(x)^=(y))
-
 enum masked {
    NOT_MASKED     = 0, // associated source cells are not masked
    PARTIAL_MASKED = 1, // associated source cells are partially masked
@@ -628,100 +626,6 @@ check_for_remote_cells ( unsigned * num_remote_cells,
 // -----------------------------------------------------------------------------
 
 /**
- * Gets the subdomain indices and the local indices of source cells that are
- * located on local subdomains, which are not the subdomains the target cells
- * are assigned to.
- *
- * @param[in]  other_subdomain_cells            global ids of source cells, required for
- *                                              the interpolation, that are located on a
- *                                              local subdomain which is not the one the
- *                                              respective target cell is assigned to
- * @param[in]  num_other_subdomain_cells        number of cells in other_subdomain_cells
- * @param[out] other_subdomain_indices          subdomain indices for the cells listed in
- *                                              other_subdomain_cells
- * @param[out] other_subdomain_cells_local_ids  local ids of the cells listed in
- *                                              other_subdomain_cells
- * @param[in]  domain                           the local domain
- */
-static void
-get_subdomain_indices ( int * other_subdomain_cells, unsigned num_other_subdomain_cells,
-                        unsigned * other_subdomain_indices,
-                        unsigned * other_subdomain_cells_local_ids,
-                        struct domain * domain ) {
-
-  unsigned i, j, k;
-
-  if (num_other_subdomain_cells != 0) {
-
-    unsigned num_subdomains;
-    num_subdomains = get_num_subdomains(domain);
-
-    unsigned * matching_ids_idx;
-    unsigned num_matching_ids;
-    unsigned * temp_local_ids;
-    unsigned num_open_other_subdomain_cells;
-
-    num_open_other_subdomain_cells = num_other_subdomain_cells;
-
-    matching_ids_idx = malloc ( num_other_subdomain_cells * sizeof(*matching_ids_idx) );
-    temp_local_ids   = malloc ( num_other_subdomain_cells * sizeof(*temp_local_ids) );
-
-    // set subdomain index to not-found
-    for (i = 0; i < num_other_subdomain_cells; ++i)
-      other_subdomain_indices[i] = -1;
-
-    for (i = 0; i < num_subdomains; ++i) {
-
-      // search in the current subdomains for the cells in the open list
-      // (it is ensured that other_subdomain_cells (computed by
-      //  check_for_remote_cells) is sorted)
-
-      match_global_ids ( domain, i, CELL, other_subdomain_cells,
-                         num_open_other_subdomain_cells, NULL, matching_ids_idx,
-                         &num_matching_ids, temp_local_ids, 0 );
-
-      // set the subdomain index and the local index for the cells that
-      // where found in the current domain
-      for (j = 0; j < num_matching_ids; ++j) {
-        other_subdomain_indices[matching_ids_idx[j]] = i;
-        other_subdomain_cells_local_ids[matching_ids_idx[j]] = temp_local_ids[j];
-      }
-
-      // reduce the number of open cells by the number of found cells
-      num_open_other_subdomain_cells -= num_matching_ids;
-
-      if (num_open_other_subdomain_cells == 0)
-        break;
-
-      // put all not yet found cells to the beginning of the lists
-      // (the algorithm ensures that the not yet found global ids
-      // stay in a sorted order)
-      for (j = 0, k = 0; j < num_open_other_subdomain_cells; ++j) {
-
-        // if the current cell was not yet found
-        if (other_subdomain_indices[j] == (unsigned)-1)
-          continue;
-
-        if (k < j) k = j + 1;
-
-        // search for the next cell that was not yet found
-        while (k < num_other_subdomain_cells &&
-               other_subdomain_indices[k] != (unsigned)-1) ++k;
-
-        SWAP(other_subdomain_cells[j], other_subdomain_cells[k]);
-        SWAP(other_subdomain_indices[j], other_subdomain_indices[k]);
-        SWAP(other_subdomain_cells_local_ids[j],
-             other_subdomain_cells_local_ids[k]);
-      }
-    }
-    free(temp_local_ids);
-    free(matching_ids_idx);
-  }
-}
-
-// -----------------------------------------------------------------------------
-
-/**
  * generates the interpolation_plan_element based on the collected search data
  *
  * @param[in]  data                             basic search data (see \ref search_data_conserv)
@@ -882,131 +786,6 @@ static void check_mask ( enum masked * is_masked, struct dep_list tgt_to_src,
          }
       }
    }
-}
-
-// -----------------------------------------------------------------------------
-
-/**
- * compresses the search results into a single dependency list and an array containing
- * a matching between found target cells and an associated local subdomain
- *
- * @param[out] compact_tgt_to_src      dependency list containing for each target cell,
- *                                     which can be interpolated by this domain, the
- *                                     associated source cells
- * @param[out] tgt_to_subdomain        array containing for each target the local
- *                                     subdomain that contains the source cells used
- *                                     to interpolate it
- * @param[out] num_interpolated_cells  number of target cells that can be interpolated
- *                                     by the local domain
- * @param[in]  num_tgt_cells           number of target cells
- * @param[in]  tgt_to_src              array of dependency lists of size num_subdomains
- *                                     containing for each target cell the associated
- *                                     source cells
- * @param[in]  num_subdomains          number of subdomains in the local domain
- * @param[in]  is_masked               containing for each target cell whether its
- *                                     associated source cells are masked
- * @param[in]  mask_handling           how to handle target cells whose associated
- *                                     source cellss are masked
- * @param[in]  mask                    mask that is to be used in case mask_handling == CONSERV_PARTIAL
- * @param[in]  points_idx              which cell set of the domain is to be used for
- *                                     the interpolation
- */
-
- static void
- compact_search_results ( struct dep_list * compact_tgt_to_src,
-                          unsigned * tgt_to_subdomain, unsigned * num_interpolated_cells,
-                          unsigned num_tgt_cells, struct dep_list * tgt_to_src,
-                          unsigned num_subdomains,
-                          enum masked * is_masked,
-                          enum interpolation_method_conserv_mask_handing mask_handling,
-                          struct mask *** mask, unsigned points_idx ) {
-
-   unsigned i, j, k;
-
-   // contains for each interpolated target cell the local source
-   // indices (independent of the subdomain index)
-   unsigned * compact_tgt_to_src_deps = NULL;
-   unsigned compact_tgt_to_src_deps_array_size = 0;
-   unsigned num_compact_tgt_to_src_deps = 0;
-   unsigned * num_src_per_tgt;
-
-   num_src_per_tgt = malloc(num_tgt_cells * sizeof(*num_src_per_tgt));
-
-   *num_interpolated_cells = 0;
-
-   // collects the search results for all target cells and prepare them to be
-   // stored in a more compact data format
-   for (i = 0; i < num_tgt_cells; ++i) {
-      for (j = 0; j < num_subdomains; ++j) {
-         if (tgt_to_src[j].num_deps_per_element[i] > 0) {
-            if (mask_handling == CONSERV_IGNORE || !is_masked[i]) {
-
-               unsigned const * curr_deps;
-
-               curr_deps = get_dependencies_of_element(tgt_to_src[j], i);
-
-               ENSURE_ARRAY_SIZE(compact_tgt_to_src_deps,
-                                 compact_tgt_to_src_deps_array_size,
-                                 num_compact_tgt_to_src_deps +
-                                 tgt_to_src[j].num_deps_per_element[i]);
-
-               memcpy(compact_tgt_to_src_deps+num_compact_tgt_to_src_deps,
-                      curr_deps, tgt_to_src[j].num_deps_per_element[i] *
-                      sizeof(*compact_tgt_to_src_deps));
-
-               num_compact_tgt_to_src_deps += tgt_to_src[j].num_deps_per_element[i];
-               num_src_per_tgt[*num_interpolated_cells] = tgt_to_src[j].num_deps_per_element[i];
-
-               tgt_to_subdomain[*num_interpolated_cells] = j;
-
-               ++*num_interpolated_cells;
-
-               break;
-
-            } else if ( is_masked[i] == PARTIAL_MASKED &&
-                        mask_handling == CONSERV_PARTIAL ) {
-
-               unsigned const * curr_deps;
-
-               curr_deps = get_dependencies_of_element(tgt_to_src[j], i);
-
-               ENSURE_ARRAY_SIZE(compact_tgt_to_src_deps,
-                                 compact_tgt_to_src_deps_array_size,
-                                 num_compact_tgt_to_src_deps +
-                                 tgt_to_src[j].num_deps_per_element[i]);
-
-               unsigned num_unmasked_source_cells = 0;
-
-               for (k = 0; k < tgt_to_src[j].num_deps_per_element[i]; ++k)
-                  if (!mask[j][points_idx]->mask[curr_deps[k]])
-                     compact_tgt_to_src_deps[num_compact_tgt_to_src_deps+
-                                             num_unmasked_source_cells++] = curr_deps[k];
-
-               num_compact_tgt_to_src_deps += num_unmasked_source_cells;
-               num_src_per_tgt[*num_interpolated_cells] = num_unmasked_source_cells;
-
-               tgt_to_subdomain[*num_interpolated_cells] = j;
-
-               ++*num_interpolated_cells;
-
-               break;
-            }
-         }
-      }
-   }
-
-   // if not all cells can be interpolated
-   if (*num_interpolated_cells != num_tgt_cells)
-      num_src_per_tgt = realloc(num_src_per_tgt, *num_interpolated_cells * sizeof(*num_src_per_tgt));
-
-
-   // store search results in a more compact data format
-   compact_tgt_to_src_deps = realloc(compact_tgt_to_src_deps,
-                                     num_compact_tgt_to_src_deps *
-                                     sizeof(*compact_tgt_to_src_deps));
-         
-   set_dependencies(compact_tgt_to_src, *num_interpolated_cells,
-                    num_src_per_tgt, compact_tgt_to_src_deps);
 }
 
 // -----------------------------------------------------------------------------
@@ -1253,6 +1032,16 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
 	weight_provenance[n].cell_can_be_interpolated = 1;
 
+	// reorder weights in accordance with increasing source cell id
+
+	unsigned reorder = 0;
+
+	for ( i = 1; i < weight_provenance[n].nbr_weights; ++i )
+	  if ( weight_provenance[n].weight[i].global_cell_id < weight_provenance[n].weight[i-1].global_cell_id ) reorder = 1;
+
+	if ( reorder == 1 )
+	  reorder_weights ( weight_provenance[n].nbr_weights, weight_provenance[n].weight );
+
       }
 
       else {
@@ -1446,15 +1235,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     for ( i = 0; i < nSourceCells; ++i )
       weight_provenance[n].weight[i].value = weight[i];
 
-    // reorder weights by increasing source cell id, Rene: do this at the end
-
-    unsigned reorder = 0;
-
-    for ( i = 1; i < nSourceCells; ++i )
-      if ( weight_provenance[n].weight[i].global_cell_id < weight_provenance[n].weight[i-1].global_cell_id ) reorder = 1;
-
-    if ( reorder == 1 )
-      reorder_weights ( nSourceCells, weight_provenance[n].weight );
   }
 
   // from hereon we work with the weight_provenance data which does not contain any halo cells
@@ -1566,7 +1346,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   user_data->weight_provenance = weight_provenance;
 
   // fill send buffer
-  // todo: initialise send_msg[index].nbr_weights and send_msg[index].nbr_target_cells
 
   struct send_buffer * send_msg;
 
