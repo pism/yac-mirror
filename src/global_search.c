@@ -485,10 +485,10 @@ static void return_multi_match_cells(struct global_search * search) {
       // send to source
       if (pack_size_per_rank[i] != 0)
          comm_bsend(pack_buffer_per_rank[i], pack_size_per_rank[i], COMM_INT,
-                    search->remote_domain_ranks[i],
+                    search->tgt_search_results[i].rank,
                     search->tags.global_search_send_multi_match_cells,
                     search->comm);
-      comm_bsend(pack_size_per_rank+i, 1, COMM_INT, search->remote_domain_ranks[i],
+      comm_bsend(pack_size_per_rank+i, 1, COMM_INT, search->tgt_search_results[i].rank,
                  search->tags.global_search_send_multi_match_cells_header,
                  search->comm);
    }
