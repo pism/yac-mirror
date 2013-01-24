@@ -948,6 +948,8 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
 
       num_points_to_recv = get_total_num_dependencies(interp_tgt->recv_list_to[i]);
 
+      if (num_points_to_recv == 0) continue;
+
       comm_recv(recv_buffer, &num_points_to_recv, COMM_DBLE, interp_tgt->recv_ranks[i], 
                 interp_tgt->tags.get, interp_tgt->comm);
 
