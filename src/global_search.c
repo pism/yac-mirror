@@ -782,9 +782,8 @@ void global_search_receive_grid_callback(struct communicator * comm,
                   unsigned num_matching_cells = 0;
 
                   for (l = 0; l < temp_cell_search_results.num_deps_per_element[k]; ++l)
-                     if (!is_halo_value(search->local_domain, i, CELL, matching_cell_ids[l], NULL))
-                        src_search_results[offset + k].overlapping_src_cells[i][num_matching_cells++] =
-                           matching_cell_ids[l];
+                     src_search_results[offset + k].overlapping_src_cells[i][num_matching_cells++] =
+                        matching_cell_ids[l];
 
                   if (num_matching_cells == 0) {
                      free(src_search_results[offset + k].overlapping_src_cells[i]);
