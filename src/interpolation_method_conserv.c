@@ -430,44 +430,6 @@ void reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordi
   }
 }
 
-// -----------------------------------------------------------------------------
-
-/** reorders the arrays weight_provenance[n].weight
-  * with increasing order of weight_provenance[n].weight[m]..global_cell_id
-  *
-  */
-
-static
-void reorder_weights ( unsigned nbr_weights, struct weight * weight ) {
-
-  int n;
-
-  int * list;
-  int * new_list;
-  struct weight * new_weight;
-
-  list       = malloc ( nbr_weights * sizeof(*list) );
-  new_list   = malloc ( nbr_weights * sizeof(*new_list) );
-  new_weight = malloc ( nbr_weights * sizeof(*new_weight) );
-
-  for ( n = 0; n < nbr_weights; ++n ) {
-    list[n] = weight[n].global_cell_id;
-    new_list[n] = n;
-  }
-
-  quicksort_index ( list, nbr_weights, new_list );
-
-  for ( n = 0; n < nbr_weights; ++n )
-    new_weight[n] = weight[new_list[n]];
-
-  memcpy ( weight, new_weight, nbr_weights * sizeof(*new_weight) );
-
-  free(list);
-  free(new_list);
-  free(new_weight);
-
-}
-
 
 // -----------------------------------------------------------------------------
 
@@ -855,6 +817,15 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
 // ------------------------------------------------
 
+static int compare_weight(const void * a, const void * b) {
+
+  struct weight * w_a = (struct weight *)a;
+  struct weight * w_b = (struct weight *)b;
+
+  return (w_a->global_cell_id > w_b->global_cell_id) -
+         (w_a->global_cell_id < w_b->global_cell_id);
+}
+
 static void
 do_search_interpolation_method_conserv_continue ( struct search_data_conserv * user_data ) {
 
@@ -949,7 +920,8 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
                weight_provenance[n].weight[i-1].global_cell_id ) reorder = 1;
 
         if ( reorder == 1 )
-          reorder_weights ( weight_provenance[n].nbr_weights, weight_provenance[n].weight );
+          qsort(weight_provenance[n].weight, weight_provenance[n].nbr_weights,
+                sizeof(*weight_provenance[n].weight), compare_weight);
 
       } else {
 
