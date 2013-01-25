@@ -934,7 +934,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
     }
   }
 
-  // send target IDs that cannot be treated
+  // send target IDs that can be treated
 
   for ( i = 0; i < num_sends; ++i ) {
 
