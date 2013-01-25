@@ -1106,7 +1106,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
       int const * global_src_ids = get_global_ids ( method_conserv->field->domain,
                                                     src_subdomain_idx, CELL );
 
-      for ( j = 0; j < *source_target_relation->num_overlapping_src_cells_per_subdomain; ++j ) {
+      for ( j = 0; j < source_target_relation->num_overlapping_src_cells_per_subdomain[src_subdomain_idx]; ++j ) {
 
         // Perform mask handling for source cells already here
 
