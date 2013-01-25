@@ -1316,10 +1316,10 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     if ( send_msg[i].nbr_items[0] > 0 ) {
 
-      comm_bsend ( &send_msg[i].target_cell_id, send_msg[i].nbr_items[0], COMM_INT, sends_rank_list[i],
+      comm_bsend ( send_msg[i].target_cell_id, send_msg[i].nbr_items[0], COMM_INT, sends_rank_list[i],
                    method_conserv->tags.global_id_exchange, comm );
 
-      comm_bsend ( &send_msg[i].nbr_weights, send_msg[i].nbr_items[0], COMM_INT, sends_rank_list[i],
+      comm_bsend ( send_msg[i].nbr_weights, send_msg[i].nbr_items[0], COMM_INT, sends_rank_list[i],
                    method_conserv->tags.global_id_exchange, comm );
 
       free(send_msg[i].nbr_weights);
@@ -1328,10 +1328,10 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     if ( send_msg[i].nbr_items[1] > 0 ) {
 
-      comm_bsend ( &send_msg[i].source_cell_id, send_msg[i].nbr_items[1], COMM_INT, sends_rank_list[i],
+      comm_bsend ( send_msg[i].source_cell_id, send_msg[i].nbr_items[1], COMM_INT, sends_rank_list[i],
                    method_conserv->tags.weights_exchange, comm );
 
-      comm_bsend ( &send_msg[i].weight, send_msg[i].nbr_items[1], COMM_DBLE, sends_rank_list[i],
+      comm_bsend ( send_msg[i].weight, send_msg[i].nbr_items[1], COMM_DBLE, sends_rank_list[i],
                    method_conserv->tags.weights_exchange, comm );
 
       free(send_msg[i].source_cell_id);
@@ -1341,7 +1341,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     // send header
 
-    comm_bsend ( &send_msg[i].nbr_items, 2, COMM_UINT, sends_rank_list[i],
+    comm_bsend ( send_msg[i].nbr_items, 2, COMM_UINT, sends_rank_list[i],
                  method_conserv->tags.header1_exchange, comm );
   }
 
