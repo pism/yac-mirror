@@ -872,24 +872,20 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
   int n, m, i;
   int index;
 
-  int * sends_rank_list;
+  int * sends_rank_list = NULL;
+  struct send_buffer * send_msg = NULL;
 
   int num_sends = 0;
   int nmax_sends = 0;
   int sends_rank_list_size = 0;
-
-  struct send_buffer * send_msg;
 
   user_data->num_interpolated_cells[0] = user_data->num_cells;
 
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
   struct interpolation_method_conserv * method_conserv =
     (struct interpolation_method_conserv *) (user_data->method_stack[0]);
-  int comm_rank = get_comm_rank(*get_communicator(method_conserv->search));
   struct communicator * comm = get_communicator(method_conserv->search);
-
-  sends_rank_list = NULL;
-  send_msg = NULL;
+  int comm_rank = get_comm_rank(*comm);
 
   for ( n = 0; n < user_data->num_cells; ++n ) {
 
@@ -906,7 +902,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
       ENSURE_ARRAY_SIZE ( send_msg, nmax_sends, num_sends );
 
-      for ( i = 0; i < nmax_sends; ++i )
+      for ( i = 0; i < num_sends; ++i )
         send_msg[i].nbr_items[0] = 0;
 
       double weight_sum = 1.0;
@@ -951,9 +947,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
         if ( reorder == 1 )
           reorder_weights ( weight_provenance[n].nbr_weights, weight_provenance[n].weight );
 
-      }
-
-      else {
+      } else {
 
         // flag target cell IDs as not being interpolated
 
