@@ -42,7 +42,7 @@
  *    "Master Sources" box "Master Sources" [label="post receive_callback_weights for weights and provenance data"];
  *    "Servant Sources" box "Servant Sources" [label="post 2nd set of callback receive message"];
  *    |||;
- *    "Master Sources" box "Servant Sources" [label="continue with second part"],
+ *    "Master Sources" box "Servant Sources" [label="continue with second part",
  *                       URL="\ref do_search_interpolation_method_conserv_continue"];
  *    |||;
  *    "Master Sources" box "Master Sources" [label="check if target cell is fully covered"];
@@ -50,8 +50,8 @@
  *    "Master Sources" box "Servant Sources" [label="reorder weights according to increasing global cell ID"];
  *    "Servant Sources" box "Servant Sources" [label="erase target cells from local list"];
  *    |||;
+ *  \endmsc
  *
- * \endmsc
  *
  *  \todo implement mask handling
  *
@@ -565,17 +565,13 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
  * other source processes or on another local subdomain (which the target cell is
  * not assigned to).
  *
- * @param[out] remote_cells               global ids of source cells, required for
- *                                        the interpolation, that are located on
- *                                        remote source domains
- * @param[out] num_remote_cells           number of cells in remote_cells
- * @param[out] other_subdomain_cells      global ids of source cells, required for the
- *                                        interpolation, that are located on a local
- *                                        subdomain which is not the one the respective
- *                                        target cell is assigned to (the global ids
- *                                        are sorted)
- * @param[out] num_other_subdomain_cells  number of cells in other_subdomain_cells
- * @param[in]  data                       basic search data (see \ref search_data_conserv)
+ * @param[out] num_remote_cells  number of cells in remote_cells
+ * @param[out] remote_cells      global ids of source cells, required for
+ *                               the interpolation, that are located on
+ *                               remote source domains
+ * @param[out] remote_cell_ranks rank for process that has the respective
+ *                               remote cell
+ * @param[in]  data              basic search data (see \ref search_data_conserv)
  */
 static void
 check_for_remote_cells ( unsigned * num_remote_cells,
@@ -628,19 +624,8 @@ check_for_remote_cells ( unsigned * num_remote_cells,
  * @param[in]  remote_cells                     global ids of source cells, required for
  *                                              the interpolation, that are located on
  *                                              remote source domains
- * @param[out] remote_cell_ranks                ranks for the cells listed in
- *                                              remote_cells
  * @param[in]  num_remote_cells                 number of remote cells listed in
  *                                              remote_cells
- * @param[in]  other_subdomain_cells            global ids of source cells, required for
- *                                              the interpolation, that are located on a
- *                                              local subdomain which is not the one the
- *                                              respective target cell is assigned to
- * @param[in]  other_subdomain_indices          subdomain indices for the cells listed in
- *                                              other_subdomain_cells
- * @param[in]  other_subdomain_cells_local_ids  local ids of the cells listed in
- *                                              other_subdomain_cells
- * @param[in]  num_other_subdomain_cells        number of cells in other_subdomain_cells
  */
 
 static struct interpolation_plan_element *
