@@ -20,7 +20,7 @@
  * Information is sent back from the master ranks to the servant ranks
  * if target cells can be processed or not. Target calls that can be handled
  * by the master ranks are eliminated on the server ranks, and the next
- * interpolation method is called. 
+ * interpolation method is called.
  *
  * The areas are normalised and corrected such that the sum of the partial
  * weights equals 1.0 up to numerical precision (1.0e-15).
@@ -164,7 +164,7 @@ struct weight_provenance {
 
 // -----------------------------------------------------------------------------
 
-static void 
+static void
 recv_callback_weights ( struct communicator * comm, struct comm_message message,
                         void * user_data );
 
@@ -466,7 +466,7 @@ void reorder_weights ( unsigned nbr_weights, struct weight * weight ) {
   free(list);
   free(new_list);
   free(new_weight);
-  
+
 }
 
 
@@ -592,7 +592,7 @@ check_for_remote_cells ( unsigned * num_remote_cells,
   for ( i = 0; i < *(data->num_interpolated_cells); ++i ) {
 
     for  ( k = 0; k < weight_provenance[i].nbr_weights; ++k ) {
- 
+
       if ( weight_provenance[i].weight[k].rank != comm_rank ) {
 
         // remote cells
@@ -674,7 +674,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
     // store requests to other source processes if necessary
     for ( i = 0; i < weight_provenance[n].nbr_weights; ++i ) {
- 
+
       if ( weight_provenance[n].weight[i].rank != comm_rank ) {
 
         // source cell weights come from a remote rank
@@ -690,7 +690,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
         // we have the source cell data in our own subdomain
         src_indices[3*num_src_indices+0] = weight_provenance[n].weight[i].subdomain_id + 1; // source subdomain ID + 1
         src_indices[3*num_src_indices+1] = points_idx;
-        src_indices[3*num_src_indices+2] = weight_provenance[n].weight[i].local_cell_id;    // local source cell ID 
+        src_indices[3*num_src_indices+2] = weight_provenance[n].weight[i].local_cell_id;    // local source cell ID
       }
 
       weights[num_src_indices] = weight_provenance[n].weight[i].value;
@@ -812,7 +812,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
   points_idx = method_conserv->points_idx;
 
   num_pointsets = get_num_pointsets(*(method_conserv->field));
- 
+
   // structure of data_request is given and cannot be modified
 
   method_conserv->data_request[0] = malloc(num_pointsets *
@@ -1069,7 +1069,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // check whether we are alone or if we have to share information
     // with other sources for this particular target cell.
     // in case we have to share information we have to determine
-    // master and servants for each target cells 
+    // master and servants for each target cells
 
     weight_provenance[n].master_rank       = comm_rank;
     weight_provenance[n].nbr_servant_ranks = 0;
@@ -1077,14 +1077,14 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     if ( source_target_relation->num_other_src_ranks > 0 ) {
 
       for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i )
-        weight_provenance[n].master_rank = 
+        weight_provenance[n].master_rank =
           MIN(weight_provenance[n].master_rank,source_target_relation->other_src_ranks[i]);
 
       if ( comm_rank == weight_provenance[n].master_rank ) {
         weight_provenance[n].nbr_servant_ranks = source_target_relation->num_other_src_ranks;
         weight_provenance[n].servant_ranks =
           malloc ( source_target_relation->num_other_src_ranks * sizeof((*weight_provenance).servant_ranks) );
-        for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i ) 
+        for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i )
           weight_provenance[n].servant_ranks[i] = source_target_relation->other_src_ranks[i];
       }
       // servants get negative numbers, used to distinguish later
@@ -1118,9 +1118,9 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
           weight_provenance[n].weight[i].local_cell_id  = source_target_relation->overlapping_src_cells[src_subdomain_idx][j];
           weight_provenance[n].weight[i].subdomain_id   = src_subdomain_idx;
-          weight_provenance[n].weight[i].global_cell_id = 
+          weight_provenance[n].weight[i].global_cell_id =
             global_src_ids[source_target_relation->overlapping_src_cells[src_subdomain_idx][j]];
-          weight_provenance[n].weight[i].rank = comm_rank; 
+          weight_provenance[n].weight[i].rank = comm_rank;
           ++i;
 
         }
@@ -1370,7 +1370,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
 // -----------------------------------------------------------------------------
 
-static void 
+static void
 enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
 
   struct interpolation_method_conserv * method_conserv;
@@ -1385,7 +1385,7 @@ enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
 
 // -----------------------------------------------------------------------------
 
-static void 
+static void
 get_source_exchange_data_interpolation_method_conserv ( struct interpolation_method ** method,
                                                         struct interpolation_method_data_request *** data_request ) {
 
@@ -1408,9 +1408,9 @@ void delete_interpolation_method_conserv ( struct interpolation_method * method 
 
 static struct global_search *
 get_global_search(struct interpolation_method * method) {
- 
+
   return ((struct interpolation_method_conserv*)(method))->search;
-} 
+}
 
 // -----------------------------------------------------------------------------
 
@@ -1478,10 +1478,10 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
     while ( target_cell_ids[m] != data->weight_provenance[n].target_cell_id ) ++m;
 
     if ( m == nbr_items[0] ) continue;
- 
+
     // increase size of data->weight_provenance[m].weight
 
-    data->weight_provenance[m].weight = 
+    data->weight_provenance[m].weight =
       realloc ( data->weight_provenance[m].weight,
                 ( data->weight_provenance[m].nbr_weights + nbr_weights[n] ) *
                 sizeof(*(data->weight_provenance[m].weight)) );
@@ -1531,8 +1531,8 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
 
 static void
 recv_callback_accepts ( struct communicator * comm,
-			struct comm_message message,
-			void * user_data ) {
+                        struct comm_message message,
+                        void * user_data ) {
 
   unsigned target_cell_size = 0;
 
@@ -1557,7 +1557,7 @@ recv_callback_accepts ( struct communicator * comm,
     comm_recv ( target_cell_ids, &nbr_items[0], COMM_INT, src_rank,
                 method_conserv->tags.accepts_exchange, comm );
 
-    // ... and remove those from the servants lists 
+    // ... and remove those from the servants lists
 
     quicksort_index ( target_cell_ids, nbr_items[0], NULL );
 
@@ -1595,7 +1595,7 @@ set_finish_callback ( struct interpolation_method * method,
   struct interpolation_method_conserv * method_conserv;
 
   method_conserv = (struct interpolation_method_conserv*)method;
-   
+
   method_conserv->finish_callback = callback;
   method_conserv->finish_user_data = user_data;
 }
