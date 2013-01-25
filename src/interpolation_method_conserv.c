@@ -1437,15 +1437,17 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
   unsigned offset = 0;
   unsigned list_offset = 0;
 
-  for ( n = 0; n < data->num_cells; ++n ) {
+  for ( n = 0; n < nbr_items[0]; ++n ) {
 
     // stupid n^2 search to find matching m
     // something better is needed, probably a sorted lists
 
-    unsigned m = 0;
-    while ( target_cell_ids[m] != data->weight_provenance[n].target_cell_id ) ++m;
+    unsigned m;
 
-    if ( m == nbr_items[0] ) continue;
+    for (m = 0; m < data->num_cells; ++m)
+      if ( target_cell_ids[n] == data->weight_provenance[m].target_cell_id ) break;
+
+    if ( m == data->num_cells ) continue;
 
     // increase size of data->weight_provenance[m].weight
 
@@ -1466,6 +1468,11 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
     list_offset += nbr_weights[n];
 
   }
+
+  free(source_cell_ids);
+  free(target_cell_ids);
+  free(nbr_weights);
+  free(weights);
 
   // send the next header message
 
@@ -1488,11 +1495,6 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
   if ( data->num_accepts_messages_to_receive == 0 &&
        data->num_weights_messages_to_receive == 0 )
     do_search_final_conserv ( data );
-
-  free(source_cell_ids);
-  free(target_cell_ids);
-  free(nbr_weights);
-  free(weights);
 }
 
 // -----------------------------------------------------------------------------
