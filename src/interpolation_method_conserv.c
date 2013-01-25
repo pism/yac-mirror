@@ -416,6 +416,7 @@ void reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordi
 
       double temp_x, temp_y;
       int temp_id, temp_put_to_front;
+      struct weight_provenance temp_weight_provenance;
 
       if ( x_coordinates != NULL )
         temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
@@ -423,9 +424,9 @@ void reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordi
         temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
 
       temp_id = global_ids[i], global_ids[i] = global_ids[j], global_ids[j] = temp_id;
-      temp_put_to_front = weight_provenance[i].cell_can_be_interpolated,
-        weight_provenance[i].cell_can_be_interpolated = weight_provenance[j].cell_can_be_interpolated,
-        weight_provenance[j].cell_can_be_interpolated = temp_put_to_front;
+      temp_weight_provenance = weight_provenance[i];
+      weight_provenance[i] = weight_provenance[j];
+      weight_provenance[j] = temp_weight_provenance;
     }
   }
 }
