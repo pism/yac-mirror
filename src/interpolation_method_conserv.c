@@ -859,7 +859,8 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
   // 2nd part
   //
-  // upon returning from comm_recv_callback_weights the weight list shall be complete.
+  // once all weights have been received by comm_recv_callback_weights the weight
+  // list shall be complete.
   // now we can check whether the source cell information is complete for the
   // target cells. The master ranks send back a list of target cells which can
   // be processed (are accepted) by the master. Thus, these can be erased on the
