@@ -737,11 +737,11 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
   // close as possible to 1.0
 
   unsigned nmaxWeights = 0;
+  double * weight = NULL;
   unsigned i, n;
 
   for ( n = 0; n < data->num_cells; ++n ) {
 
-    double * weight;
     ENSURE_ARRAY_SIZE ( weight, nmaxWeights, data->weight_provenance[n].nbr_weights );
 
     for ( i = 0; i < data->weight_provenance[n].nbr_weights; ++i )
@@ -753,6 +753,8 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
        data->weight_provenance[n].weight[i].value = weight[i];
 
   }
+
+  free(weight);
 
   //----------------------------------------------------------
   // generate a interpolation plan based on the collected data
