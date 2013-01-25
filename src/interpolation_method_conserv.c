@@ -140,7 +140,6 @@ struct weight {
 };
 
 struct weight_provenance {
-  int rank_list_index;
   int target_cell_id;
   int master_rank;
   int nbr_servant_ranks;
@@ -1206,35 +1205,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
   }
 
-  for ( n = 0; n < num_cells; ++n ) {
-
-    if ( weight_provenance[n].nbr_servant_ranks != 0 ) {
-
-      // prepare exchange among source cells for this target.
-      // note that master_rank can be different for individual target cells.
-
-      if ( weight_provenance[n].master_rank == comm_rank ) {
-
-        // find rank receive lists
-
-        for ( i = 0; i < weight_provenance[n].nbr_servant_ranks; ++i ) {
-
-          weight_provenance[n].rank_list_index = index_location ( num_receives, receives_rank_list,
-                                                                  weight_provenance[n].servant_ranks[i] );
-        }
-      } else {
-
-        // find rank send lists
-
-        weight_provenance[n].rank_list_index = index_location ( num_sends, sends_rank_list,
-                                                                weight_provenance[n].master_rank );
-      }
-    } else {
-      // no exchange among source cells for this target
-      weight_provenance[n].rank_list_index = -1;
-    }
-  }
-
   struct search_data_conserv * user_data;
 
   user_data = malloc(1 * sizeof(*user_data));
@@ -1275,7 +1245,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
       if ( ( weight_provenance[n].master_rank != comm_rank ) &&
            ( weight_provenance[n].nbr_servant_ranks < 0    ) ) {
 
-        int index = weight_provenance[n].rank_list_index;
+        int index = index_location ( num_sends, sends_rank_list,
+                                     weight_provenance[n].master_rank );
 
         int offset = send_msg[index].nbr_items[1];
 
