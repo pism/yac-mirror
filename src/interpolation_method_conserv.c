@@ -1061,7 +1061,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // additional costly checking in loops further down.
 
     weight_provenance[n].weight =
-      malloc(nSourceCells * sizeof((*weight_provenance).weight));
+      malloc(nSourceCells * sizeof(*(weight_provenance[n].weight)));
 
     // set up prerequisites for communication among source processes
     //
@@ -1084,7 +1084,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         weight_provenance[n].nbr_servant_ranks =
           source_target_relation->num_other_src_ranks;
         weight_provenance[n].servant_ranks =
-          malloc ( source_target_relation->num_other_src_ranks * sizeof((*weight_provenance).servant_ranks) );
+          malloc ( source_target_relation->num_other_src_ranks *
+                   sizeof(*(weight_provenance[n].servant_ranks)) );
         for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i )
           weight_provenance[n].servant_ranks[i] =
             source_target_relation->other_src_ranks[i];
