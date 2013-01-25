@@ -927,12 +927,12 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
           ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
                               send_msg[index].tgt_buffer_size,
-                              send_msg[index].nbr_items[0] );
+                              send_msg[index].nbr_items[0] + 1 );
 
           // store target cell IDs which can be erased on the servant side in send buffer
 
-          send_msg[index].nbr_items[0]++;
-          send_msg[index].target_cell_id[i] = weight_provenance[n].target_cell_id;
+          send_msg[index].target_cell_id[send_msg[index].nbr_items[0]++] =
+            weight_provenance[n].target_cell_id;
 
         }
 
