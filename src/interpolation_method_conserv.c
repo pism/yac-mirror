@@ -705,9 +705,9 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
   // if not all cells can be interpolated
 
   unsigned num_cells = data->num_cells;
-  unsigned *num_interpolated_cells = data->num_interpolated_cells;
+  unsigned num_interpolated_cells = data->num_interpolated_cells[0];
 
-  if (*num_interpolated_cells != num_cells) {
+  if (num_interpolated_cells != num_cells) {
 
     // The criteria for cell_can_be_interpolated needs to be revised
     // Note that masks of source cells are not yet communicated to the master
@@ -716,7 +716,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
     // move cells to the end for further treatement that cannot be interpolated
 
     reorder_cells ( data->global_ids, data->x_coordinates, data->y_coordinates,
-                    data->weight_provenance, num_cells, *num_interpolated_cells );
+                    data->weight_provenance, num_cells, num_interpolated_cells );
   }
 
   //--------------------------------------------------------------------
@@ -792,15 +792,15 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
     }
   }
 
-  data->num_cells -= *(data->num_interpolated_cells);
+  data->num_cells -= num_interpolated_cells;
 
   // call the do search interpolation_method for the next method
 
   if (data->method_stack[1] != NULL)
     data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
-                                               data->global_ids+*(data->num_interpolated_cells),
-                                               data->x_coordinates+*(data->num_interpolated_cells),
-                                               data->y_coordinates+*(data->num_interpolated_cells),
+                                               data->global_ids+num_interpolated_cells,
+                                               data->x_coordinates+num_interpolated_cells,
+                                               data->y_coordinates+num_interpolated_cells,
                                                data->num_cells,data->num_interpolated_cells+1,
                                                method_conserv->data_request+1);
 
