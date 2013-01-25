@@ -811,6 +811,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
   }
 
   free(data->weight_provenance);
+  free(data);
 
   if (method_conserv->finish_callback != NULL)
     method_conserv->finish_callback(method_conserv->finish_user_data);
