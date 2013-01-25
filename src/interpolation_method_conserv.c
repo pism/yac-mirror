@@ -285,6 +285,14 @@ new_interpolation_method_conserv_mask ( struct global_search * search,
                                         unsigned points_idx,
                                         enum interpolation_method_conserv_mask_handing mask_handling ) {
 
+  // ensure that field has the right cell data
+
+  if (get_num_pointsets(*field) == 0)
+    abort_message ("ERROR: field does have data.", __FILE__, __LINE__);
+  if (field->points[0][points_idx]->location != CELL)
+    abort_message ("ERROR: data of field have wrong location type"
+                   "(needs to be CELL).", __FILE__, __LINE__);
+
   struct interpolation_method_conserv * method;
 
   method = malloc(1 * sizeof(*method));
@@ -300,14 +308,6 @@ new_interpolation_method_conserv_mask ( struct global_search * search,
   init_interpolation_method((struct interpolation_method *)method, search);
 
   generate_interpolation_method_conserv_tag(method);
-
-  // ensure that field has the right cell data
-
-  if (get_num_pointsets(*field) == 0)
-    abort_message ("ERROR: field does have data.", __FILE__, __LINE__);
-  if (field->points[0][points_idx]->location != CELL)
-    abort_message ("ERROR: data of field have wrong location type"
-                   "(needs to be CELL).", __FILE__, __LINE__);
 
   return (struct interpolation_method *)method;
 }
