@@ -1051,10 +1051,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     ENSURE_ARRAY_SIZE ( SourceCell, nmaxSourceCells, nSourceCells );
 
-    for ( i = initialisedSourceCells; i < nmaxSourceCells; ++i )
-      init_grid_cell ( &SourceCell[i] );
-
-    initialisedSourceCells = nmaxSourceCells;
+    while (initialisedSourceCells < nSourceCells)
+      init_grid_cell ( &SourceCell[initialisedSourceCells++] );
 
     // allocate memory for weights and associated provenance data
     // probably we only have to store provenance info if we do not
@@ -1152,7 +1150,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
   // from hereon we work with the weight_provenance data which does not contain any halo cells
 
-  for ( i = 0; i < nmaxSourceCells; ++i )
+  for ( i = 0; i < initialisedSourceCells; ++i )
     free_grid_cell ( &SourceCell[i] );
 
   free(SourceCell);
