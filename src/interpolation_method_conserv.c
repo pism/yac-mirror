@@ -415,7 +415,7 @@ void reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordi
       for (j = i + 1;!weight_provenance[j].cell_can_be_interpolated;++j);
 
       double temp_x, temp_y;
-      int temp_id, temp_put_to_front;
+      int temp_id;
       struct weight_provenance temp_weight_provenance;
 
       if ( x_coordinates != NULL )
@@ -470,7 +470,7 @@ static void
 remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
                struct search_data_conserv * data ) {
 
-  unsigned i, j, n;
+  unsigned i, j;
 
   if (num_cells_to_be_removed > 0) {
 
@@ -607,9 +607,8 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
   domain = method_conserv->field->domain;
   points_idx = method_conserv->points_idx;
 
-  unsigned i, j, n;
+  unsigned i, n;
 
-  unsigned num_tgt_to_src_deps;
   unsigned * src_indices;
   unsigned * num_src_per_tgt;
   double * weights;
@@ -843,7 +842,6 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
   static double const tol = 1.0e-13;
 
   int n, m, i;
-  int index;
 
   int * sends_rank_list = NULL;
   struct send_buffer * send_msg = NULL;
@@ -970,9 +968,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                                          double * y_coordinates, unsigned num_cells,
                                          unsigned * num_interpolated_cells,
                                          struct interpolation_method_data_request ** data_request ) {
-  int rank;
 
-  unsigned i, j, n, m;
+  unsigned i, j, n;
   unsigned src_subdomain_idx;
 
   struct grid * grid;
@@ -1365,9 +1362,6 @@ get_global_search(struct interpolation_method * method) {
 static void
 recv_callback_weights ( struct communicator * comm, struct comm_message message, void * user_data ) {
 
-  unsigned nbr_weights_size = 0;
-  unsigned weights_size = 0;
-
   int * source_cell_ids = NULL;
   int * target_cell_ids = NULL;
   int * nbr_weights = NULL;
@@ -1482,8 +1476,6 @@ recv_callback_accepts ( struct communicator * comm,
                         struct comm_message message,
                         void * user_data ) {
 
-  unsigned target_cell_size = 0;
-
   int * target_cell_ids;
 
   unsigned * nbr_items = (unsigned *)(message.buffer);
@@ -1491,8 +1483,6 @@ recv_callback_accepts ( struct communicator * comm,
 
   struct search_data_conserv * data;
   struct interpolation_method_conserv * method_conserv;
-
-  int i;
 
   data = user_data;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
