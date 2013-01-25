@@ -1243,10 +1243,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   user_data->method_stack = method;
   user_data->plan_stack = plan_stack;
   user_data->global_ids = global_ids;
-  if ( user_data->x_coordinates != NULL )
-    user_data->x_coordinates = x_coordinates;
-  if ( user_data->y_coordinates != NULL )
-    user_data->y_coordinates = y_coordinates;
+  user_data->x_coordinates = x_coordinates;
+  user_data->y_coordinates = y_coordinates;
   user_data->num_cells = num_cells;
   user_data->num_interpolated_cells = num_interpolated_cells;
   user_data->num_weights_messages_to_receive = num_receives;
