@@ -1320,10 +1320,12 @@ static void
 enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
 
   struct interpolation_method_conserv * method_conserv;
-
   method_conserv = (struct interpolation_method_conserv*)(method[0]);
 
-  exchange_results_finish(method[0], method_conserv->tags.global_id_exchange, method_conserv->field->domain->comm);
+  struct communicator * comm = get_communicator(method_conserv->search);
+
+  comm_wait(comm, method_conserv->tags.header1_exchange);
+  comm_wait(comm, method_conserv->tags.header2_exchange);
 
   if (method[1] != NULL)
     method[1]->vtable->enddef(method + 1);
