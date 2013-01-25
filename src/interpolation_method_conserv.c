@@ -902,8 +902,12 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
       ENSURE_ARRAY_SIZE ( send_msg, nmax_sends, num_sends );
 
-      for ( i = 0; i < num_sends; ++i )
+      for ( i = 0; i < num_sends; ++i ) {
+        
+        send_msg[i].target_cell_id = NULL;
+        send_msg[i].tgt_buffer_size = 0;
         send_msg[i].nbr_items[0] = 0;
+      }
 
       double weight_sum = 1.0;
 
