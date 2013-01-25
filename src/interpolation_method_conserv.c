@@ -1007,7 +1007,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   unsigned initialisedSourceCells = 0;
   unsigned nmaxWeights = 0;
 
-  struct grid_cell *SourceCell;
+  struct grid_cell * SourceCell = NULL;
   struct grid_cell  TargetCell;
 
   init_grid_cell ( &TargetCell );
@@ -1159,8 +1159,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
   free_grid_cell ( &TargetCell );
 
-  int *receives_rank_list;
-  int *sends_rank_list;
+  int *receives_rank_list = NULL;
+  int *sends_rank_list = NULL;
 
   unsigned receives_rank_list_size = 0;
   unsigned sends_rank_list_size = 0;
