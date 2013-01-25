@@ -678,7 +678,8 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
         // source cell weights come from a remote rank
 
-        int index = index_location ( num_remote_cells, remote_cells, weight_provenance[n].weight[i].global_cell_id );
+        int index = index_location ( num_remote_cells, remote_cells,
+                                     weight_provenance[n].weight[i].global_cell_id );
 
         src_indices[3*num_src_indices+0] = 0;
         src_indices[3*num_src_indices+1] = points_idx;
@@ -882,7 +883,8 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
   user_data->num_interpolated_cells[0] = user_data->num_cells;
 
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
-  struct interpolation_method_conserv * method_conserv = (struct interpolation_method_conserv *) (user_data->method_stack[0]);
+  struct interpolation_method_conserv * method_conserv =
+    (struct interpolation_method_conserv *) (user_data->method_stack[0]);
   int comm_rank = get_comm_rank(*get_communicator(method_conserv->search));
   struct communicator * comm = get_communicator(method_conserv->search);
 
@@ -943,7 +945,8 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
         unsigned reorder = 0;
 
         for ( i = 1; i < weight_provenance[n].nbr_weights; ++i )
-          if ( weight_provenance[n].weight[i].global_cell_id < weight_provenance[n].weight[i-1].global_cell_id ) reorder = 1;
+          if ( weight_provenance[n].weight[i].global_cell_id <
+               weight_provenance[n].weight[i-1].global_cell_id ) reorder = 1;
 
         if ( reorder == 1 )
           reorder_weights ( weight_provenance[n].nbr_weights, weight_provenance[n].weight );
