@@ -1497,7 +1497,7 @@ recv_callback_accepts ( struct communicator * comm,
 
   // receive list of target cell IDs that can be processed by the master
 
-  if ( &nbr_items[0] > 0 ) {
+  if ( nbr_items[0] > 0 ) {
     comm_recv ( target_cell_ids, &nbr_items[0], COMM_INT, src_rank,
                 method_conserv->tags.accepts_exchange, comm );
 
