@@ -597,10 +597,15 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
   if (*(data->num_interpolated_cells) == 0) return NULL;
 
+  struct weight_provenance *weight_provenance;
+  struct interpolation_method_conserv * method_conserv;
   struct domain * domain;
   unsigned points_idx;
-  domain = ((struct interpolation_method_conserv*)(data->method_stack[0]))->field->domain;
-  points_idx = ((struct interpolation_method_conserv*)(data->method_stack[0]))->points_idx;
+
+  weight_provenance = data->weight_provenance;
+  method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
+  domain = method_conserv->field->domain;
+  points_idx = method_conserv->points_idx;
 
   unsigned i, j, n;
 
@@ -613,12 +618,6 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
   num_src_per_tgt = malloc(*(data->num_interpolated_cells) * sizeof(*num_src_per_tgt));
 
   int num_total_weights = 0;
-
-  struct weight_provenance *weight_provenance;
-  weight_provenance = data->weight_provenance;
-
-  struct interpolation_method_conserv * method_conserv;
-  method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
 
   int comm_rank = get_comm_rank(*get_communicator(method_conserv->search));
 
@@ -664,8 +663,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
   unsigned num_pointsets;
 
-  num_pointsets =
-    get_num_pointsets(*(((struct interpolation_method_conserv*)(data->method_stack[0]))->field));
+  num_pointsets = get_num_pointsets(*(method_conserv->field));
 
   unsigned * num_remote_cells_;
 
