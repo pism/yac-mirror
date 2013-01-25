@@ -1219,16 +1219,14 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
         for ( i = 0; i < weight_provenance[n].nbr_servant_ranks; ++i ) {
 
-          weight_provenance[n].rank_list_index = index_location ( receives_rank_list_size,
-                                                                  receives_rank_list,
+          weight_provenance[n].rank_list_index = index_location ( num_receives, receives_rank_list,
                                                                   weight_provenance[n].servant_ranks[i] );
         }
       } else {
 
         // find rank send lists
 
-        weight_provenance[n].rank_list_index = index_location ( sends_rank_list_size,
-                                                                sends_rank_list,
+        weight_provenance[n].rank_list_index = index_location ( num_sends, sends_rank_list,
                                                                 weight_provenance[n].master_rank );
       }
     } else {
