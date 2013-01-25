@@ -846,7 +846,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
   int * sends_rank_list = NULL;
   struct send_buffer * send_msg = NULL;
 
-  int num_sends = 0;
+  unsigned num_sends = 0;
   int nmax_sends = 0;
   int sends_rank_list_size = 0;
 
