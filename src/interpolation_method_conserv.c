@@ -1005,6 +1005,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   unsigned nSourceCells;
   unsigned nmaxSourceCells = 0;
   unsigned initialisedSourceCells = 0;
+  double * weights = NULL;
   unsigned nmaxWeights = 0;
 
   struct grid_cell * SourceCell = NULL;
@@ -1142,15 +1143,15 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // determine the partial weights. the sequence of returned weights corresponds to the sequence
     // of ingoing SourceCells (and the sequence of source cell ids).
 
-    double * weight;
-    ENSURE_ARRAY_SIZE ( weight, nmaxWeights, nSourceCells );
+    ENSURE_ARRAY_SIZE ( weights, nmaxWeights, nSourceCells );
 
-    polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
+    polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weights );
 
     for ( i = 0; i < nSourceCells; ++i )
-      weight_provenance[n].weight[i].value = weight[i];
-
+      weight_provenance[n].weight[i].value = weights[i];
   }
+
+  free(weights);
 
   // from hereon we work with the weight_provenance data which does not contain any halo cells
 
