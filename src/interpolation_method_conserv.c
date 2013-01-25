@@ -1105,29 +1105,32 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
       int const * global_src_ids = get_global_ids ( method_conserv->field->domain,
                                                     src_subdomain_idx, CELL );
+      const unsigned num_overlapping_src_cells =
+        source_target_relation->num_overlapping_src_cells_per_subdomain[src_subdomain_idx];
+      const unsigned * overlapping_src_cells =
+        source_target_relation->overlapping_src_cells[src_subdomain_idx];
 
-      for ( j = 0; j < source_target_relation->num_overlapping_src_cells_per_subdomain[src_subdomain_idx]; ++j ) {
+      for ( j = 0; j < num_overlapping_src_cells; ++j ) {
 
         // Perform mask handling for source cells already here
 
         // do not consider halo cells for the weights to avoid duplication
 
         if ( is_halo_value ( method_conserv->field->domain, src_subdomain_idx, CELL,
-                             global_src_ids[source_target_relation->overlapping_src_cells[src_subdomain_idx][j]],
-                             NULL ) ) nSourceCells--;
-        else {
+                             global_src_ids[overlapping_src_cells[j]], NULL ) ) {
+          nSourceCells--;
+
+        } else {
 
           // add cell for weight calculation
 
-          get_grid_cell ( *grid, source_target_relation->overlapping_src_cells[src_subdomain_idx][j], &SourceCell[i] );
+          get_grid_cell ( *grid, overlapping_src_cells[j], &SourceCell[i] );
 
-          weight_provenance[n].weight[i].local_cell_id  = source_target_relation->overlapping_src_cells[src_subdomain_idx][j];
+          weight_provenance[n].weight[i].local_cell_id  = overlapping_src_cells[j];
           weight_provenance[n].weight[i].subdomain_id   = src_subdomain_idx;
-          weight_provenance[n].weight[i].global_cell_id =
-            global_src_ids[source_target_relation->overlapping_src_cells[src_subdomain_idx][j]];
-          weight_provenance[n].weight[i].rank = comm_rank;
+          weight_provenance[n].weight[i].global_cell_id = global_src_ids[overlapping_src_cells[j]];
+          weight_provenance[n].weight[i].rank           = comm_rank;
           ++i;
-
         }
       }
     }
@@ -1188,9 +1191,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
           insertion_sort_int ( weight_provenance[n].servant_ranks[i],
                                receives_rank_list, &num_receives );
         }
-      }
-
-      else {
+      } else {
 
         // build/fill send lists
 
@@ -1221,9 +1222,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                                                                   receives_rank_list,
                                                                   weight_provenance[n].servant_ranks[i] );
         }
-      }
-
-      else {
+      } else {
 
         // find rank send lists
 
@@ -1231,9 +1230,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                                                                 sends_rank_list,
                                                                 weight_provenance[n].master_rank );
       }
-    }
-
-    else {
+    } else {
       // no exchange among source cells for this target
       weight_provenance[n].rank_list_index = -1;
     }
