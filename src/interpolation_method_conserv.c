@@ -1387,15 +1387,13 @@ get_global_search(struct interpolation_method * method) {
 static void
 recv_callback_weights ( struct communicator * comm, struct comm_message message, void * user_data ) {
 
-  unsigned source_cell_size = 0;
-  unsigned target_cell_size = 0;
   unsigned nbr_weights_size = 0;
   unsigned weights_size = 0;
 
-  int * source_cell_ids;
-  int * target_cell_ids;
-  int * nbr_weights;
-  double * weights;
+  int * source_cell_ids = NULL;
+  int * target_cell_ids = NULL;
+  int * nbr_weights = NULL;
+  double * weights = NULL;
 
   unsigned * nbr_items = (unsigned *)(message.buffer);
   unsigned    src_rank = (unsigned)(message.src_rank);
@@ -1410,8 +1408,8 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
 
   if ( nbr_items[0] > 0 ) {
 
-    ENSURE_ARRAY_SIZE ( target_cell_ids, target_cell_size, nbr_items[0] );
-    ENSURE_ARRAY_SIZE ( nbr_weights, nbr_weights_size, nbr_items[0] );
+    target_cell_ids = malloc(nbr_items[0] * sizeof(*target_cell_ids));
+    nbr_weights = malloc(nbr_items[0] * sizeof(*nbr_weights));
 
     // receive list of target cell IDs
     comm_recv ( target_cell_ids, &nbr_items[0], COMM_INT, src_rank,
@@ -1424,8 +1422,8 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
 
   if ( nbr_items[1] > 0 ) {
 
-    ENSURE_ARRAY_SIZE ( source_cell_ids, source_cell_size, nbr_items[1] );
-    ENSURE_ARRAY_SIZE ( weights, weights_size, nbr_items[1] );
+    source_cell_ids = malloc(nbr_items[1] * sizeof(*source_cell_ids));
+    weights = malloc(nbr_items[1] * sizeof(*weights));
 
     // receive source cell IDs
     comm_recv ( source_cell_ids, &nbr_items[1], COMM_INT, src_rank,
