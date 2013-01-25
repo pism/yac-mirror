@@ -942,7 +942,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
     // conflict as messages are identified by their tag.
 
     if ( send_msg[i].nbr_items[0] > 0 ) {
-      comm_bsend ( &send_msg[i].target_cell_id, send_msg[i].nbr_items[0], COMM_INT, sends_rank_list[i],
+      comm_bsend ( send_msg[i].target_cell_id, send_msg[i].nbr_items[0], COMM_INT, sends_rank_list[i],
                    method_conserv->tags.accepts_exchange, comm );
 
       free(send_msg[i].target_cell_id);
