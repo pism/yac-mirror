@@ -1036,7 +1036,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     // Build target cell
 
-    grid = get_subdomain_grid ( *source_target_relation->tgt_domain, source_target_relation->tgt_subdomain_idx );
+    grid = get_subdomain_grid ( *source_target_relation->tgt_domain,
+                                source_target_relation->tgt_subdomain_idx );
 
     get_grid_cell ( *grid, source_target_relation->local_tgt_cell_id, &TargetCell );
 
@@ -1078,17 +1079,21 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
       for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i )
         weight_provenance[n].master_rank =
-          MIN(weight_provenance[n].master_rank,source_target_relation->other_src_ranks[i]);
+          MIN(weight_provenance[n].master_rank,
+              source_target_relation->other_src_ranks[i]);
 
       if ( comm_rank == weight_provenance[n].master_rank ) {
-        weight_provenance[n].nbr_servant_ranks = source_target_relation->num_other_src_ranks;
+        weight_provenance[n].nbr_servant_ranks =
+          source_target_relation->num_other_src_ranks;
         weight_provenance[n].servant_ranks =
           malloc ( source_target_relation->num_other_src_ranks * sizeof((*weight_provenance).servant_ranks) );
         for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i )
-          weight_provenance[n].servant_ranks[i] = source_target_relation->other_src_ranks[i];
-      }
-      // servants get negative numbers, used to distinguish later
-      else weight_provenance[n].nbr_servant_ranks = -1 * source_target_relation->num_other_src_ranks;
+          weight_provenance[n].servant_ranks[i] =
+            source_target_relation->other_src_ranks[i];
+
+      } else // servants get negative numbers, used to distinguish later
+        weight_provenance[n].nbr_servant_ranks =
+          - source_target_relation->num_other_src_ranks;
     }
 
     i = 0;
@@ -1099,7 +1104,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
       grid = get_subdomain_grid ( *method_conserv->field->domain, src_subdomain_idx );
 
-      int const * global_src_ids = get_global_ids ( method_conserv->field->domain, src_subdomain_idx, CELL );
+      int const * global_src_ids = get_global_ids ( method_conserv->field->domain,
+                                                    src_subdomain_idx, CELL );
 
       for ( j = 0; j < *source_target_relation->num_overlapping_src_cells_per_subdomain; ++j ) {
 
