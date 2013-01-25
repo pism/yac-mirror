@@ -1153,7 +1153,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
   free(weights);
 
-  // from hereon we work with the weight_provenance data which does not contain any halo cells
+  // from here on we work with the weight_provenance data, which does not contain any halo cells
 
   for ( i = 0; i < initialisedSourceCells; ++i )
     free_grid_cell ( &SourceCell[i] );
