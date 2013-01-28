@@ -31,8 +31,10 @@ import org.xml.sax.SAXException;
 import xml.Component;
 import xml.Couple;
 import xml.Coupling;
+import xml.Dates;
 import xml.Dom;
 import xml.Interpolation;
+import xml.Timestep;
 import xml.TransientCouple;
 import xml.Dom.Schema;
 import xml.Grid;
@@ -164,11 +166,11 @@ public class XmlDomHandler {
 			String simulated = componentElement
 					.getElementsByTagName(Dom.SIMULATED).item(0)
 					.getTextContent();
-			Element timestepElement = (Element) componentElement
-					.getElementsByTagName(Dom.TIMESTEP).item(0);
-			int timestep = Integer.parseInt(timestepElement.getTextContent());
-			String timestepUnit = timestepElement
-					.getAttribute(Dom.Attribute.UNIT);
+//			Element timestepElement = (Element) componentElement
+//					.getElementsByTagName(Dom.TIMESTEP).item(0);
+//			int timestep = Integer.parseInt(timestepElement.getTextContent());
+//			String timestepUnit = timestepElement
+//					.getAttribute(Dom.Attribute.UNIT);
 
 			NodeList transientNodes = componentElement
 					.getElementsByTagName(Dom.TRANSIENT);
@@ -184,7 +186,7 @@ public class XmlDomHandler {
 			}
 
 			Component component = new Component(id, name, model, simulated,
-					timestep, timestepUnit, transientRefs);
+					transientRefs);
 			components.put(id, component);
 		}
 
@@ -226,6 +228,22 @@ public class XmlDomHandler {
 			grids.put(id, grid);
 		}
 
+		// <dates>
+		Element datesElement = (Element) dom.getElementsByTagName(Dom.DATES)
+				.item(0);
+		Element startDateElement = (Element) datesElement.getElementsByTagName(
+				Dom.START_DATE).item(0);
+		String startDate = startDateElement.getTextContent();
+		Element endDateElement = (Element) datesElement.getElementsByTagName(
+				Dom.END_DATE).item(0);
+		String endDate = endDateElement.getTextContent();
+		Dates dates = new Dates(startDate, endDate);
+
+		// <timestep_unit>
+		Element timestepUnitElement = (Element) dom.getElementsByTagName(
+				Dom.TIMESTEP_UNIT).item(0);
+		String timestepUnit = timestepUnitElement.getTextContent();
+
 		// <couples>
 		Element couplesElement = (Element) dom
 				.getElementsByTagName(Dom.COUPLES).item(0);
@@ -259,18 +277,44 @@ public class XmlDomHandler {
 						.getElementsByTagName(Dom.TARGET).item(0);
 				int target = Integer.parseInt(targetElement
 						.getAttribute(Dom.Attribute.COMPONENT_REF));
-				Element couplingPeriodElement = (Element) transientCoupleElement
+				
+				Element timestepElement = (Element) transientCoupleElement
+						.getElementsByTagName(Dom.TIMESTEP).item(0);
+				Element sourceTimestepElement = (Element) timestepElement
+						.getElementsByTagName(Dom.SOURCE).item(0);
+				int sourceTimestep = Integer.parseInt(sourceTimestepElement
+						.getTextContent());
+				Element targetTimestepElement = (Element) timestepElement
+						.getElementsByTagName(Dom.TARGET).item(0);
+				int targetTimestep = Integer.parseInt(targetTimestepElement
+						.getTextContent());
+				Element couplingPeriodElement = (Element) timestepElement
 						.getElementsByTagName(Dom.COUPLING_PERIOD).item(0);
-				String couplingPeriodUnit = couplingPeriodElement
-						.getAttribute(Dom.Attribute.UNIT);
 				String couplingPeriodOperation = couplingPeriodElement
 						.getAttribute(Dom.Attribute.OPERATION);
 				int couplingPeriod = Integer.parseInt(couplingPeriodElement
 						.getTextContent());
-				Element lagElement = (Element) transientCoupleElement
+				Element lagElement = (Element) timestepElement
 						.getElementsByTagName(Dom.LAG).item(0);
-				String lagUnit = lagElement.getAttribute(Dom.Attribute.UNIT);
 				int lag = Integer.parseInt(lagElement.getTextContent());
+				Timestep timestep = new Timestep(sourceTimestep, targetTimestep, 
+						couplingPeriod, couplingPeriodOperation, lag);
+//
+//				// TODO
+//				Element couplingPeriodElement = (Element) transientCoupleElement
+//						.getElementsByTagName(Dom.COUPLING_PERIOD).item(0);
+//				String couplingPeriodUnit = couplingPeriodElement
+//						.getAttribute(Dom.Attribute.UNIT);
+//				String couplingPeriodOperation = couplingPeriodElement
+//						.getAttribute(Dom.Attribute.OPERATION);
+//				int couplingPeriod = Integer.parseInt(couplingPeriodElement
+//						.getTextContent());
+//				// TODO
+//				Element lagElement = (Element) transientCoupleElement
+//						.getElementsByTagName(Dom.LAG).item(0);
+//				String lagUnit = lagElement.getAttribute(Dom.Attribute.UNIT);
+//				int lag = Integer.parseInt(lagElement.getTextContent());
+
 				Element interpolationRequirementsElement = (Element) transientCoupleElement
 						.getElementsByTagName(Dom.INTERPOLATION_REQUIREMENTS)
 						.item(0);
@@ -331,11 +375,10 @@ public class XmlDomHandler {
 								.getTextContent());
 
 				TransientCouple transientCouple = new TransientCouple(
-						transientId, source, target, couplingPeriod,
-						couplingPeriodUnit, couplingPeriodOperation, lag,
-						lagUnit, interpolationDoneBy, interpolations,
-						maskValue, debugOutputDoneBy,
-						debugOutputBeforeInterpolation, enforceWriteRestart);
+						transientId, source, target, timestep, 
+						interpolationDoneBy, interpolations, maskValue, 
+						debugOutputDoneBy, debugOutputBeforeInterpolation, 
+						enforceWriteRestart);
 				transientCouples.add(transientCouple);
 			}
 
@@ -344,17 +387,18 @@ public class XmlDomHandler {
 			couples.add(couple);
 		}
 
-		Coupling coupling = new Coupling(components, transients, grids, couples);
+		Coupling coupling = new Coupling(components, transients, grids, dates, 
+				timestepUnit, couples);
 		return coupling;
 	}
 
 	public static void writeCouplingToFile(File destination, Model model) {
-		
+
 		if (destination == null) {
 			ConsoleErrorHandler.error("File destination is null.");
 			return;
 		}
-		
+
 		try {
 			// instances for building the xml document
 			DocumentBuilderFactory docFactory = DocumentBuilderFactory
@@ -368,13 +412,17 @@ public class XmlDomHandler {
 			doc.appendChild(rootElement);
 
 			// first level elements:
-			// <components>, <transients>, <grids>, <couples>
+			// <components>, <transients>, <grids>, <dates>, <timestep_unit>, <couples>
 			Element componentsElement = doc.createElement(Dom.COMPONENTS);
 			rootElement.appendChild(componentsElement);
 			Element transientsElement = doc.createElement(Dom.TRANSIENTS);
 			rootElement.appendChild(transientsElement);
 			Element gridsElement = doc.createElement(Dom.GRIDS);
 			rootElement.appendChild(gridsElement);
+			Element datesElement = doc.createElement(Dom.DATES);
+			rootElement.appendChild(datesElement);
+			Element timestepUnitElement = doc.createElement(Dom.TIMESTEP_UNIT);
+			rootElement.appendChild(timestepUnitElement);
 			Element couplesElement = doc.createElement(Dom.COUPLES);
 			rootElement.appendChild(couplesElement);
 
@@ -418,19 +466,19 @@ public class XmlDomHandler {
 			simulated2Element.setTextContent(simulated2);
 			component2.appendChild(simulated2Element);
 
-			// <timestep>
-			// TODO this comes from the gui
-			Element timestep1 = doc.createElement(Dom.TIMESTEP);
-			timestep1.setTextContent(Dom.Default.TIMESTEP);
-			timestep1.setAttribute(Dom.Attribute.UNIT,
-					Dom.Default.TIMESTEP_ATTR_UNIT);
-			component1.appendChild(timestep1);
-			Element timestep2 = doc.createElement(Dom.TIMESTEP);
-			timestep2.setTextContent(Dom.Default.TIMESTEP);
-			timestep2.setAttribute(Dom.Attribute.UNIT,
-					Dom.Default.TIMESTEP_ATTR_UNIT);
-			component2.appendChild(timestep2);
-			
+//			// <timestep>
+//			// TODO this comes from the gui
+//			Element timestep1 = doc.createElement(Dom.TIMESTEP);
+//			timestep1.setTextContent(Dom.Default.TIMESTEP);
+//			timestep1.setAttribute(Dom.Attribute.UNIT,
+//					Dom.Default.TIMESTEP_ATTR_UNIT);
+//			component1.appendChild(timestep1);
+//			Element timestep2 = doc.createElement(Dom.TIMESTEP);
+//			timestep2.setTextContent(Dom.Default.TIMESTEP);
+//			timestep2.setAttribute(Dom.Attribute.UNIT,
+//					Dom.Default.TIMESTEP_ATTR_UNIT);
+//			component2.appendChild(timestep2);
+
 			// <transients>
 			Map<Integer, Transient> transients = model.getTransients();
 			List<Integer> ids = new ArrayList<Integer>(transients.keySet());
@@ -444,7 +492,7 @@ public class XmlDomHandler {
 				transientsElement.appendChild(transientElement);
 			}
 
-			// <transients> in <component> 
+			// <transients> in <component>
 			Element transients1 = doc.createElement(Dom.TRANSIENTS);
 			component1.appendChild(transients1);
 			Element transients2 = doc.createElement(Dom.TRANSIENTS);
@@ -453,10 +501,8 @@ public class XmlDomHandler {
 					.getComponentTransientRefs(Align.LEFT);
 			Map<Integer, TransientRef> transientRefs2 = model
 					.getComponentTransientRefs(Align.RIGHT);
-			List<Integer> ids1 = new ArrayList<Integer>(transientRefs1
-					.keySet());
-			List<Integer> ids2 = new ArrayList<Integer>(transientRefs2
-					.keySet());
+			List<Integer> ids1 = new ArrayList<Integer>(transientRefs1.keySet());
+			List<Integer> ids2 = new ArrayList<Integer>(transientRefs2.keySet());
 			Collections.sort(ids1);
 			Collections.sort(ids2);
 			for (Integer id : ids1) {
@@ -477,7 +523,7 @@ public class XmlDomHandler {
 						String.valueOf(usesGrid));
 				transients2.appendChild(transientElement);
 			}
-			
+
 			// <grid>
 			Map<Integer, Grid> grids = model.getGrids();
 			List<Integer> gridIds = new ArrayList<Integer>(grids.keySet());
@@ -489,6 +535,10 @@ public class XmlDomHandler {
 				gridElement.setAttribute(Dom.Attribute.ALIAS_NAME, aliasName);
 				gridsElement.appendChild(gridElement);
 			}
+			
+			// <dates>
+			// <timestep_unit>
+			// TODO get from model
 
 			// <couple>
 			// for now, we only support one <couple> element
@@ -496,11 +546,11 @@ public class XmlDomHandler {
 			couplesElement.appendChild(coupleElement);
 			// for now, component1 will be the left component, and vice versa
 			// <component1>
-			Element component1Element = doc.createElement(Dom.COMPONENT1);			
-			int component1Id = model.getComponentId(Align.LEFT);			
+			Element component1Element = doc.createElement(Dom.COMPONENT1);
+			int component1Id = model.getComponentId(Align.LEFT);
 			component1Element.setAttribute(Dom.Attribute.COMPONENT_ID,
-					String.valueOf(component1Id));			
-			coupleElement.appendChild(component1Element);			
+					String.valueOf(component1Id));
+			coupleElement.appendChild(component1Element);
 			// <component2>
 			Element component2Element = doc.createElement(Dom.COMPONENT2);
 			int component2Id = model.getComponentId(Align.RIGHT);

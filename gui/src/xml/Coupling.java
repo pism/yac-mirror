@@ -11,14 +11,18 @@ public class Coupling {
 	private Map<Integer, Transient> transients;
 	/** gridId : Grid */
 	private Map<Integer, Grid> grids;
+	private Dates dates;
+	private String timestepUnit;
 	private List<Couple> couples;
 	
 	public Coupling(Map<Integer, Component> components,
 			Map<Integer, Transient> transients, Map<Integer, Grid> grids,
-			List<Couple> couples) {
+			Dates dates, String timestepUnit, List<Couple> couples) {
 		this.components = components;
 		this.transients = transients;
 		this.grids = grids;
+		this.dates = dates;
+		this.timestepUnit = timestepUnit;
 		this.couples = couples;
 	}
 
@@ -32,6 +36,14 @@ public class Coupling {
 
 	public Map<Integer, Grid> getGrids() {
 		return grids;
+	}
+	
+	public Dates getDates() {
+		return dates;
+	}
+	
+	public String getTimestepUnit() {
+		return timestepUnit;
 	}
 
 	public List<Couple> getCouples() {

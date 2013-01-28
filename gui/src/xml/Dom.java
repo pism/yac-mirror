@@ -14,6 +14,10 @@ public class Dom {
 	public static final String TRANSIENTS = "transients";
 	public static final String TRANSIENT_REFS = "transient_refs";
 	public static final String GRIDS = "grids";
+	public static final String DATES = "dates";
+	public static final String START_DATE = "start_date";
+	public static final String END_DATE = "end_date";
+	public static final String TIMESTEP_UNIT = "timestep_unit";
 	public static final String COUPLES = "couples";
 	public static final String COMPONENT = "component";
 	public static final String ID = "id";

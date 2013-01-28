@@ -12,8 +12,6 @@ public class Component {
 	private String name;
 	private String model;
 	private String simulated;
-	private int timestep;
-	private String timestepUnit;
 	/** index : TransientRef */
 	private Map<Integer, TransientRef> transientRefs;
 	/** transientId : Transient */
@@ -57,15 +55,12 @@ public class Component {
 	 * @param transientRefs
 	 */
 	public Component(int id, String name, String model, String simulated,
-			int timestep, String timestepUnit,
 			Map<Integer, TransientRef> transientRefs) {
 		this.schema = Schema.COUPLING;
 		this.id = id;
 		this.name = name;
 		this.model = model;
 		this.simulated = simulated;
-		this.timestep = timestep;
-		this.timestepUnit = timestepUnit;
 		this.transientRefs = transientRefs;
 	}
 

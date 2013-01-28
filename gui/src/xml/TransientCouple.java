@@ -10,11 +10,7 @@ public class TransientCouple {
 	private int source;
 	/** target component: {1,2} */
 	private int target;
-	private int couplingPeriod;
-	private String couplingPeriodUnit;
-	private String couplingOperation;
-	private int lag;
-	private String lagUnit;
+	private Timestep timestep;
 	/** first or second component: {1,2} */
 	private int interpolationDoneBy;
 	private List<Interpolation> interpolations;
@@ -25,8 +21,7 @@ public class TransientCouple {
 	private boolean enforceWriteRestart;
 	
 	public TransientCouple(int transientId, int source, int target,
-			int couplingPeriod, String couplingPeriodUnit,
-			String couplingOperation, int lag, String lagUnit,
+			Timestep timestep,
 			int interpolationDoneBy, List<Interpolation> interpolations,
 			Double maskValue, String debugOutputDoneBy,
 			boolean debugOutputBeforeInterpolation, 
@@ -34,11 +29,7 @@ public class TransientCouple {
 		this.transientId = transientId;
 		this.source = source;
 		this.target = target;
-		this.couplingPeriod = couplingPeriod;
-		this.couplingPeriodUnit = couplingPeriodUnit;
-		this.couplingOperation = couplingOperation;
-		this.lag = lag;
-		this.lagUnit = lagUnit;
+		this.timestep = timestep;
 		this.interpolationDoneBy = interpolationDoneBy;
 		this.interpolations = interpolations;
 		this.maskValue = maskValue;
@@ -58,25 +49,9 @@ public class TransientCouple {
 	public int getTarget() {
 		return target;
 	}
-
-	public int getCouplingPeriod() {
-		return couplingPeriod;
-	}
-
-	public String getCouplingPeriodUnit() {
-		return couplingPeriodUnit;
-	}
-
-	public String getCouplingOperation() {
-		return couplingOperation;
-	}
-
-	public int getLag() {
-		return lag;
-	}
-
-	public String getLagUnit() {
-		return lagUnit;
+	
+	public Timestep getTimestep() {
+		return timestep;
 	}
 
 	public int getInterpolationDoneBy() {
