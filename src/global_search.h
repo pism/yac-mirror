@@ -51,7 +51,8 @@ struct source_search_results {
 
   int global_id;              //!< global id of the target cell
   int tgt_rank;               //!< rank of process, which is the owner of the target
-                              //!< cell
+                              //!< cell (there may be other target processes that
+                              //!< have the same cell but are not mentioned here)
   struct domain * tgt_domain; //!< local copy of the remote target domain
   unsigned local_tgt_cell_id; //!< local cell id of the target cell in the local copy
                               //!< of the remote target domain
