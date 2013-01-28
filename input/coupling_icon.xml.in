@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Example XML document -->
+<coupling
+	xmlns="http://www.w3schools.com"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
+	
+	<components>
+		<component id="1"> 
+			<name>ICON-ocean</name>
+			<model>some_model...</model>
+			<simulated>ocean</simulated>
+			<transients>
+				<transient id_ref="1" uses_grid="1" />
+				<transient id_ref="2" uses_grid="1" />
+				<transient id_ref="3" uses_grid="1" />
+				<transient id_ref="4" uses_grid="1" />
+				<transient id_ref="5" uses_grid="1" />
+			</transients>
+		</component>
+		<component id="2">
+			<name>ICON-atmosphere</name>
+			<model>...</model>
+			<simulated>atmosphere</simulated>
+			<transients>
+				<transient id_ref="1" uses_grid="2" />
+				<transient id_ref="2" uses_grid="2" />
+				<transient id_ref="3" uses_grid="2" />
+				<transient id_ref="4" uses_grid="2" />
+				<transient id_ref="5" uses_grid="2" />
+			</transients>
+		</component>
+	</components>
+	
+	<transients>
+		<transient id="1" transient_standard_name="sea_surface_temperature" />
+		<transient id="2" transient_standard_name="wind_speed" />
+		<transient id="3" transient_standard_name="water_flux_into_sea_water" />
+		<transient id="4" transient_standard_name="grid_eastward_wind" />
+		<transient id="5" transient_standard_name="grid_northward_wind" />
+	</transients>
+	
+	<grids>
+		<grid id="1" alias_name="grid1" />
+		<grid id="2" alias_name="grid2" />
+	</grids>
+	
+	<dates>
+		<start_date>2008-03-09 16:05:07Z</start_date>
+		<end_date>2008-03-10 16:05:07Z</end_date>
+	</dates>
+	<timestep_unit>nbr_secs</timestep_unit>
+	
+	<couples>
+		<couple> 
+		
+			<component1 component_id="1" />
+			<component2 component_id="2" />
+			
+			<transient_couple transient_id="1">
+				<source component_ref="1" />
+				<target component_ref="2" />
+				<timestep>
+					<source>2</source>
+					<target>2</target>
+					<coupling_period operation="accumulate">2</coupling_period>
+					<lag>0</lag>
+				</timestep>				
+				<interpolation_requirements
+					interpolation_done_by="1">
+					<interpolation method="average"
+						mask_handling="partial_average" />
+					<interpolation method="fixed_value" user_value="-3.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode output_done_by="source"
+					before_interpolation="true" />
+                <enforce_write_restart>true</enforce_write_restart>
+			</transient_couple>
+			
+			<transient_couple transient_id="2">
+				<source component_ref="2" />
+				<target component_ref="1" />
+				<timestep>
+					<source>2</source>
+					<target>2</target>
+					<coupling_period operation="accumulate">2</coupling_period>
+					<lag>0</lag>
+				</timestep>				
+				<interpolation_requirements
+					interpolation_done_by="2">
+					<interpolation method="average"
+						mask_handling="partial_average" />
+					<interpolation method="fixed_value" user_value="-2.0"/>
+				</interpolation_requirements>
+				<debug_mode output_done_by="source" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			
+		</couple>
+	</couples>
+</coupling>

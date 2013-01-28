@@ -152,6 +152,17 @@ struct global_search_tags {
    unsigned global_search_recv_multi_match_cells;
 };
 
+struct tgt_search_result {
+  int rank;
+  struct dep_list matching_local_cell_ids;
+                                  //!< contains for all source processes in comm a
+                                  //!< dependency list that contains for each local
+                                  //!< subdomain the local ids of cells that have an
+                                  //!< overlap with the respective source process
+  int * global_tgt_ids;
+  unsigned num_global_tgt_ids;
+};
+
 struct global_search {
 
    struct domain * local_domain;
@@ -182,16 +193,7 @@ struct global_search {
    unsigned remote_domain_size; //!< number of processes in the remote domain
 
    // data of target domains
-   struct {
-      int rank;
-      struct dep_list matching_local_cell_ids;
-                                      //!< contains for all source processes in comm a
-                                      //!< dependency list that contains for each local
-                                      //!< subdomain the local ids of cells that have an
-                                      //!< overlap with the respective source process
-      int * global_tgt_ids;
-      unsigned num_global_tgt_ids;
-   } * tgt_search_results;
+   struct tgt_search_result * tgt_search_results;
    unsigned num_overlapping_src_processes;
 
    // data of source domains
@@ -342,93 +344,130 @@ static
 void pack_multi_overlap_cells(struct global_search * search, int ** pack_buffer_per_rank,
                               int * pack_size_per_rank) {
 
-   int * other_src_ranks = NULL;
-   unsigned other_src_ranks_array_size = 0;
+   if (search->num_overlapping_src_processes == 1)
+      return;
+
+   int * curr_global_tgt_id_per_rank = calloc(search->num_overlapping_src_processes,
+                                              sizeof(*curr_global_tgt_id_per_rank));
+
+   int smallest_idx[2];
+   int * other_src_ranks =
+      malloc(search->num_overlapping_src_processes * sizeof(*other_src_ranks));
    int * pack_buffer_per_rank_array_size =
       calloc(search->num_overlapping_src_processes,
              sizeof(*pack_buffer_per_rank_array_size));
 
-   ENSURE_ARRAY_SIZE(other_src_ranks, other_src_ranks_array_size, 1);
+   while (1) {
 
-   for (unsigned i = 0; i < search->num_overlapping_src_processes; ++i) {
+      // find rank with the smallest global_tgt_id
+      {
+         unsigned i;
+         for (i = 0; i < search->num_overlapping_src_processes; ++i)
+            if (search->tgt_search_results[i].num_global_tgt_ids >
+                curr_global_tgt_id_per_rank[i])
+               break;
 
-      other_src_ranks[0] = search->tgt_search_results[i].rank;
+         if (i == search->num_overlapping_src_processes)
+            break;
 
-      for (unsigned j = 0; j < search->tgt_search_results[i].num_global_tgt_ids; ++j) {
+         smallest_idx[0] = i;
+      }
 
-         unsigned k;
+      for (unsigned i = 0; i < search->num_overlapping_src_processes; ++i)
+         if ((search->tgt_search_results[i].num_global_tgt_ids >
+                curr_global_tgt_id_per_rank[i]) &&
+             (search->tgt_search_results[smallest_idx[0]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[0]]] >
+              search->tgt_search_results[i].global_tgt_ids[curr_global_tgt_id_per_rank[i]]))
+            smallest_idx[0] = i;
 
-         // check whether we have the current global id already in our buffer
-         for (k = 0; k < pack_size_per_rank[i] && pack_buffer_per_rank[i][k] !=
-              search->tgt_search_results[i].global_tgt_ids[j];
-              k += pack_buffer_per_rank[i][k+1] + 2);
+      // find rank with the second smallest global_tgt_id
+      {
+         unsigned i;
+         for (i = 0; i < search->num_overlapping_src_processes; ++i)
+            if ((i != smallest_idx[0]) &&
+                (search->tgt_search_results[i].num_global_tgt_ids >
+                 curr_global_tgt_id_per_rank[i]))
+               break;
 
-         // if the current global id is not yet in the buffer for the current rank
-         if (k != pack_size_per_rank[i])
-            continue;
+         if (i == search->num_overlapping_src_processes)
+            break;
 
-         unsigned num_other_src = 0;
+         smallest_idx[1] = i;
+      }
 
-         for (unsigned k = i+1; k < search->num_overlapping_src_processes; ++k) {
+      for (unsigned i = 0; i < search->num_overlapping_src_processes; ++i)
+         if ((i != smallest_idx[0]) &&
+             (search->tgt_search_results[i].num_global_tgt_ids >
+              curr_global_tgt_id_per_rank[i]) &&
+             (search->tgt_search_results[smallest_idx[1]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[1]]] >
+              search->tgt_search_results[i].global_tgt_ids[curr_global_tgt_id_per_rank[i]]))
+            smallest_idx[1] = i;
 
-            unsigned l;
+      // increment global_id counter of smallest rank until it is not smaller than
+      // the second smallest
+      while ((search->tgt_search_results[smallest_idx[0]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[0]]] <
+              search->tgt_search_results[smallest_idx[1]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[1]]]) &&
+             (curr_global_tgt_id_per_rank[smallest_idx[0]] <
+              search->tgt_search_results[smallest_idx[0]].num_global_tgt_ids))
+         curr_global_tgt_id_per_rank[smallest_idx[0]]++;
 
-            for (l = 0; l < search->tgt_search_results[k].num_global_tgt_ids &&
-                        search->tgt_search_results[k].global_tgt_ids[l] <
-                        search->tgt_search_results[i].global_tgt_ids[j]; ++l);
+      // if smallest and second smallest global_tgt_id are identical
+      if ((curr_global_tgt_id_per_rank[smallest_idx[0]] <
+           search->tgt_search_results[smallest_idx[0]].num_global_tgt_ids) &&
+          (search->tgt_search_results[smallest_idx[0]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[0]]] ==
+           search->tgt_search_results[smallest_idx[1]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[1]]])) {
 
-            if (l != search->tgt_search_results[k].num_global_tgt_ids &&
-                search->tgt_search_results[k].global_tgt_ids[l] ==
-                search->tgt_search_results[i].global_tgt_ids[j]) {
+         int curr_global_tgt_id = search->tgt_search_results[smallest_idx[0]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[0]]];
+         int num_other_src_ranks = 0;
 
-               ENSURE_ARRAY_SIZE(other_src_ranks, other_src_ranks_array_size,
-                                 num_other_src + 1);
+         // how many ranks with the same global_tgt_id are there
+         for (int i = 0; i < search->num_overlapping_src_processes; ++i)
+            if ((curr_global_tgt_id_per_rank[i] <
+                 search->tgt_search_results[i].num_global_tgt_ids) && 
+                (search->tgt_search_results[i].global_tgt_ids[curr_global_tgt_id_per_rank[i]] ==
+                 curr_global_tgt_id))
+               other_src_ranks[num_other_src_ranks++] = i;
 
-               //add rank to results
-               other_src_ranks[++num_other_src] =
-                  search->tgt_search_results[k].rank;
-            }
-         }
 
-         if (num_other_src > 0) {
+         // pack the data for the current global_tgt_id
+         for (int i = 0; i < num_other_src_ranks; ++i) {
 
-            unsigned l = i;
+            ENSURE_ARRAY_SIZE(pack_buffer_per_rank[other_src_ranks[i]],
+                              pack_buffer_per_rank_array_size[other_src_ranks[i]],
+                              pack_size_per_rank[other_src_ranks[i]] + 2 + num_other_src_ranks);
 
-            for (unsigned k = 0; k <= num_other_src; ++k) {
+            pack_buffer_per_rank[other_src_ranks[i]][pack_size_per_rank[other_src_ranks[i]]++] =
+               curr_global_tgt_id;
+            pack_buffer_per_rank[other_src_ranks[i]][pack_size_per_rank[other_src_ranks[i]]++] =
+               num_other_src_ranks-1;
+            curr_global_tgt_id_per_rank[other_src_ranks[i]]++;
 
-               for (; other_src_ranks[k] != search->tgt_search_results[l].rank; ++l);
-
-               ENSURE_ARRAY_SIZE(pack_buffer_per_rank[l],
-                                 pack_buffer_per_rank_array_size[l],
-                                 pack_size_per_rank[l] + 2 + num_other_src);
-
-               pack_buffer_per_rank[l][pack_size_per_rank[l]++] =
-                  search->tgt_search_results[i].global_tgt_ids[j];
-               pack_buffer_per_rank[l][pack_size_per_rank[l]++] = num_other_src;
-
-               for (unsigned m = 0; m <= num_other_src; ++m)
-                  if (m != k)
-                     pack_buffer_per_rank[l][pack_size_per_rank[l]++] =
-                        other_src_ranks[m];
-            }
+            for (int j = 0; j < num_other_src_ranks; ++j)
+               if (i != j)
+                  pack_buffer_per_rank[other_src_ranks[i]][pack_size_per_rank[other_src_ranks[i]]++] =
+                     search->tgt_search_results[other_src_ranks[j]].rank;
          }
       }
-   }
+   } // while
 
    free(other_src_ranks);
+   free(curr_global_tgt_id_per_rank);
    free(pack_buffer_per_rank_array_size);
 }
 
-static int compare_int(const void * a, const void * b) {
+static int compare_tgt_search_results(const void * a, const void * b) {
 
-  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+  int rank_a = ((struct tgt_search_result *)a)->rank;
+  int rank_b = ((struct tgt_search_result *)b)->rank;
+
+  return ((rank_a) > (rank_b)) - ((rank_a) < (rank_b));
 }
 
 static void return_multi_match_cells(struct global_search * search) {
 
    // sort the search results by source ranks
    qsort(search->tgt_search_results, search->num_overlapping_src_processes,
-         sizeof(*(search->tgt_search_results)), compare_int);
+         sizeof(*(search->tgt_search_results)), compare_tgt_search_results);
 
    search->tgt_search_results = realloc(search->tgt_search_results,
                                         search->num_overlapping_src_processes *
@@ -446,10 +485,10 @@ static void return_multi_match_cells(struct global_search * search) {
       // send to source
       if (pack_size_per_rank[i] != 0)
          comm_bsend(pack_buffer_per_rank[i], pack_size_per_rank[i], COMM_INT,
-                    search->remote_domain_ranks[i],
+                    search->tgt_search_results[i].rank,
                     search->tags.global_search_send_multi_match_cells,
                     search->comm);
-      comm_bsend(pack_size_per_rank+i, 1, COMM_INT, search->remote_domain_ranks[i],
+      comm_bsend(pack_size_per_rank+i, 1, COMM_INT, search->tgt_search_results[i].rank,
                  search->tags.global_search_send_multi_match_cells_header,
                  search->comm);
    }
@@ -599,6 +638,14 @@ void global_search_receive_multi_match_tgt_cells_callback(struct communicator * 
    decrement_num_open_source_requests(search_data);
 }
 
+static int compare_source_search_results(const void * a, const void * b) {
+
+  int global_id_a = ((struct source_search_results *)a)->global_id;
+  int global_id_b = ((struct source_search_results *)b)->global_id;
+
+  return ((global_id_a) > (global_id_b)) - ((global_id_a) < (global_id_b));
+}
+
 static
 void global_search_receive_grid_callback(struct communicator * comm,
                                          struct comm_message msg, void * user_data) {
@@ -735,9 +782,8 @@ void global_search_receive_grid_callback(struct communicator * comm,
                   unsigned num_matching_cells = 0;
 
                   for (l = 0; l < temp_cell_search_results.num_deps_per_element[k]; ++l)
-                     if (!is_halo_value(search->local_domain, i, CELL, matching_cell_ids[l], NULL))
-                        src_search_results[offset + k].overlapping_src_cells[i][num_matching_cells++] =
-                           matching_cell_ids[l];
+                     src_search_results[offset + k].overlapping_src_cells[i][num_matching_cells++] =
+                        matching_cell_ids[l];
 
                   if (num_matching_cells == 0) {
                      free(src_search_results[offset + k].overlapping_src_cells[i]);
@@ -757,7 +803,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
       // sort by global target ids
       qsort(src_search_results, num_remote_grid_cells,
-            sizeof(*src_search_results), compare_int);
+            sizeof(*src_search_results), compare_source_search_results);
 
       int * global_tgt_ids;
       unsigned num_global_tgt_ids;
@@ -1256,6 +1302,11 @@ struct global_search * global_search_new(struct domain * local_domain,
    return search;
 }
 
+static int compare_int(const void * a, const void * b) {
+
+  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+}
+
 void enddef_global_search(struct global_search * search) {
 
    // wait until all requests are handled
@@ -1273,7 +1324,7 @@ void enddef_global_search(struct global_search * search) {
    if (search->local_domain_is_source) {
       // sort the search results by global tgt_ids
       qsort(search->src_search_results, search->num_src_search_results,
-            sizeof(*(search->src_search_results)), compare_int);
+            sizeof(*(search->src_search_results)), compare_source_search_results);
       // sort ranks of all processes that have an overlap with the local rank
       qsort(search->overlapping_tgt_ranks, search->num_overlapping_tgt_processes,
             sizeof(*(search->overlapping_tgt_ranks)), compare_int);

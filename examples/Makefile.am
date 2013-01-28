@@ -1,7 +1,9 @@
-noinst_PROGRAMS =	     \
-	ICON2vtk.x           \
-	task_list.x          \
-	config_xml_example.x \
+noinst_PROGRAMS =			\
+	ICON2vtk.x			\
+	ICON_toy_reg2d.x		\
+	ICON_toy_unstruct.x		\
+	task_list.x			\
+	config_xml_example.x		\
 	explore_patch_recovery.x
 
 AM_CFLAGS = $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml
@@ -12,13 +14,21 @@ endif
 
 LDADD = ../src/libyac.a $(XML2_C_LIB) -lm
 
-ICON2vtk_x_LDADD = ../contrib/libgridio.a ../src/libyac.a -lm $(NETCDF_C_LIB)
+ICON2vtk_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
+
+ICON_toy_reg2d_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
+
+ICON_toy_unstruct_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
 
 task_list_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
 explore_patch_recovery_x_LDADD = $(LDADD) -llapack
 
 ICON2vtk_x_SOURCES = ICON2vtk.c
+
+ICON_toy_reg2d_x_SOURCES = ICON_toy_reg2d.c
+
+ICON_toy_unstruct_x_SOURCES = ICON_toy_unstruct.c
 
 task_list_x_SOURCES = task_list.c
 

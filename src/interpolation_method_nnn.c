@@ -282,7 +282,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method) 
 
    struct communicator * comm;
 
-   comm = get_communicator(search);
+   comm = method->field->domain->comm;
 
    char const * source_domain_name;
    char const * target_domain_name;
