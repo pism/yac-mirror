@@ -27,6 +27,7 @@ test_PROGRAMS_ =							\
 	test_init_final.x						\
 	test_interpolation_method.x					\
 	test_interpolation_method_avg.x					\
+	test_interpolation_method_conserv.x					\
 	test_interpolation_method_nnn.x					\
 	test_interpolation_plan.x					\
 	test_mask.x							\
@@ -143,6 +144,8 @@ test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel
 test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel4.c
 
 test_interpolation_method_avg_x_SOURCES = test_interpolation_method_avg.c
+
+test_interpolation_method_conserv_x_SOURCES = test_interpolation_method_conserv.c
 
 test_interpolation_method_nnn_x_SOURCES = test_interpolation_method_nnn.c
 
