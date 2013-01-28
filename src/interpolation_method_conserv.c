@@ -209,7 +209,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
   struct communicator * comm;
 
-  comm = get_communicator(search);
+  comm = get_domain_comm(get_local_domain(search));
 
   char const * source_domain_name;
   char const * target_domain_name;
@@ -543,7 +543,8 @@ check_for_remote_cells ( unsigned * num_remote_cells,
 
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
-  int comm_rank = get_comm_rank(*get_communicator(method_conserv->search));
+  struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
+  int comm_rank = get_comm_rank(*comm);
 
   unsigned i, k;
   int remote_cells_size = 0;
@@ -618,7 +619,8 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
   int num_total_weights = 0;
 
-  int comm_rank = get_comm_rank(*get_communicator(method_conserv->search));
+  struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
+  int comm_rank = get_comm_rank(*comm);
 
   for (n = 0; n < *(data->num_interpolated_cells); ++n ) {
     num_src_per_tgt[n] = weight_provenance[n].nbr_weights;
@@ -855,7 +857,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
   struct interpolation_method_conserv * method_conserv =
     (struct interpolation_method_conserv *) (user_data->method_stack[0]);
-  struct communicator * comm = get_communicator(method_conserv->search);
+  struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
   int comm_rank = get_comm_rank(*comm);
 
   for ( n = 0; n < user_data->num_cells; ++n ) {
@@ -994,7 +996,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   struct weight_provenance *weight_provenance;
   weight_provenance = malloc ( num_cells * sizeof(*weight_provenance) );
 
-  struct communicator * comm = get_communicator(method_conserv->search);
+  struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
 
   unsigned comm_rank = get_comm_rank(*comm);
 
@@ -1319,7 +1321,7 @@ enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(method[0]);
 
-  struct communicator * comm = get_communicator(method_conserv->search);
+  struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
 
   comm_wait(comm, method_conserv->tags.header1_exchange);
   comm_wait(comm, method_conserv->tags.header2_exchange);
