@@ -129,7 +129,7 @@ generate_interpolation_method_avg_tag(struct interpolation_method_avg * method) 
 
    struct communicator * comm;
 
-   comm = get_communicator(search);
+   comm = get_domain_comm(get_local_domain(search));
 
    char const * source_domain_name;
    char const * target_domain_name;
