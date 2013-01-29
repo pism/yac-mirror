@@ -794,6 +794,13 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
     }
   }
 
+  for ( n = 0; n < data->num_cells; ++n ) {
+    free(data->weight_provenance[n].servant_ranks);
+    free(data->weight_provenance[n].weight);
+  }
+
+  free(data->weight_provenance);
+
   data->num_cells -= num_interpolated_cells;
 
   // call the do search interpolation_method for the next method
@@ -805,13 +812,6 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
                                                data->y_coordinates+num_interpolated_cells,
                                                data->num_cells,data->num_interpolated_cells+1,
                                                method_conserv->data_request+1);
-
-  for ( n = 0; n < data->weight_provenance[n].nbr_weights; ++n ) {
-    free(data->weight_provenance[n].servant_ranks);
-    free(data->weight_provenance[n].weight);
-  }
-
-  free(data->weight_provenance);
   free(data);
 
   if (method_conserv->finish_callback != NULL)
@@ -862,8 +862,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
   for ( n = 0; n < user_data->num_cells; ++n ) {
 
-    if ( ( weight_provenance[n].master_rank == comm_rank ) &&
-         ( weight_provenance[n].nbr_servant_ranks > 0    ) ) {
+    if ( weight_provenance[n].master_rank == comm_rank ) {
 
       for ( m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m ) {
 
@@ -1021,8 +1020,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     nSourceCells = 0;
 
     for ( i = 0; i < num_subdomains; ++i )
-      for ( j = 0; j < *source_target_relation->num_overlapping_src_cells_per_subdomain; ++j )
-        nSourceCells += *source_target_relation->num_overlapping_src_cells_per_subdomain;
+      nSourceCells += source_target_relation->num_overlapping_src_cells_per_subdomain[i];
 
     ENSURE_ARRAY_SIZE ( SourceCell, nmaxSourceCells, nSourceCells );
 
@@ -1047,6 +1045,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     weight_provenance[n].master_rank       = comm_rank;
     weight_provenance[n].nbr_servant_ranks = 0;
+    weight_provenance[n].servant_ranks     = NULL;
 
     if ( source_target_relation->num_other_src_ranks > 0 ) {
 
@@ -1198,7 +1197,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
   // fill send buffer
 
-  struct send_buffer * send_msg;
+  struct send_buffer * send_msg = NULL;
 
   if ( num_sends > 0 ) {
 
@@ -1305,12 +1304,15 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                          method_conserv->tags.header1_exchange,
                          comm, user_data, recv_callback_weights, NULL );
 
-  // do_search_final_conserv is called by the callback function in case
+  // do_search_final_conserv and do_search_interpolation_method_conserv_continue
+  // are called by the callback function in case
   // messages have to be processed from other source ranks. If no messages
   // are expected we call do_search_final_conserv here.
 
-  if ( num_receives == 0 && num_sends == 0 )
+  if ( num_receives == 0 && num_sends == 0 ) {
+    do_search_interpolation_method_conserv_continue ( user_data );
     do_search_final_conserv ( user_data );
+  }
 }
 
 // -----------------------------------------------------------------------------
