@@ -150,7 +150,9 @@ struct weight_provenance {
 };
 
   struct send_buffer {
-    unsigned tgt_buffer_size;
+    unsigned nwg_buffer_size;
+    unsigned tid_buffer_size;
+    unsigned sid_buffer_size;
     unsigned wgt_buffer_size;
     unsigned nbr_target_cells;
     unsigned nbr_target_weights;
@@ -552,6 +554,10 @@ check_for_remote_cells ( unsigned * num_remote_cells,
 
   struct weight_provenance * weight_provenance = data->weight_provenance;
 
+  *num_remote_cells = 0;
+  *remote_cells = NULL;
+  *remote_cell_ranks = NULL;
+
   for ( i = 0; i < *(data->num_interpolated_cells); ++i ) {
 
     for  ( k = 0; k < weight_provenance[i].nbr_weights; ++k ) {
@@ -567,8 +573,8 @@ check_for_remote_cells ( unsigned * num_remote_cells,
         ENSURE_ARRAY_SIZE(*remote_cell_ranks, remote_cell_ranks_size,
                           *num_remote_cells);
 
-        *remote_cells[*num_remote_cells-1] = weight_provenance[i].weight[k].global_cell_id;
-        *remote_cell_ranks[*num_remote_cells-1] = weight_provenance[i].weight[k].rank;
+        (*remote_cells)[*num_remote_cells-1] = weight_provenance[i].weight[k].global_cell_id;
+        (*remote_cell_ranks)[*num_remote_cells-1] = weight_provenance[i].weight[k].rank;
 
       }
     }
@@ -877,7 +883,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
       for ( i = 0; i < num_sends; ++i ) {
         
         send_msg[i].target_cell_id = NULL;
-        send_msg[i].tgt_buffer_size = 0;
+        send_msg[i].tid_buffer_size = 0;
         send_msg[i].nbr_items[0] = 0;
       }
 
@@ -898,7 +904,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
                                        weight_provenance[n].servant_ranks[m] );
 
           ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
-                              send_msg[index].tgt_buffer_size,
+                              send_msg[index].tid_buffer_size,
                               send_msg[index].nbr_items[0] + 1 );
 
           // store target cell IDs which can be erased on the servant side in send buffer
@@ -980,6 +986,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   unsigned initialisedSourceCells = 0;
   double * weights = NULL;
   unsigned nmaxWeights = 0;
+
+  num_interpolated_cells[0] = 0;
 
   struct grid_cell * SourceCell = NULL;
   struct grid_cell  TargetCell;
@@ -1204,7 +1212,9 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     send_msg = malloc ( num_sends * sizeof(*send_msg) );
 
     for ( i = 0; i < num_sends; ++i ) {
-      send_msg[i].tgt_buffer_size    = 0;
+      send_msg[i].nwg_buffer_size    = 0;
+      send_msg[i].tid_buffer_size    = 0;
+      send_msg[i].sid_buffer_size    = 0;
       send_msg[i].wgt_buffer_size    = 0;
       send_msg[i].nbr_items[0]       = 0;
       send_msg[i].nbr_items[1]       = 0;
@@ -1227,16 +1237,16 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         send_msg[index].nbr_items[0]++;
         send_msg[index].nbr_items[1] += weight_provenance[n].nbr_weights;
 
-        ENSURE_ARRAY_SIZE ( send_msg[index].nbr_weights,    send_msg[index].tgt_buffer_size, send_msg[index].nbr_items[0] );
-        ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id, send_msg[index].tgt_buffer_size, send_msg[index].nbr_items[0] );
+        ENSURE_ARRAY_SIZE ( send_msg[index].nbr_weights,    send_msg[index].nwg_buffer_size, send_msg[index].nbr_items[0] );
+        ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id, send_msg[index].tid_buffer_size, send_msg[index].nbr_items[0] );
 
-        ENSURE_ARRAY_SIZE ( send_msg[index].source_cell_id, send_msg[index].wgt_buffer_size, send_msg[index].nbr_items[1] );
+        ENSURE_ARRAY_SIZE ( send_msg[index].source_cell_id, send_msg[index].sid_buffer_size, send_msg[index].nbr_items[1] );
         ENSURE_ARRAY_SIZE ( send_msg[index].weight,         send_msg[index].wgt_buffer_size, send_msg[index].nbr_items[1] );
 
         // store data in send buffer
 
-        send_msg[index].target_cell_id[i] = weight_provenance[n].target_cell_id;
-        send_msg[index].nbr_weights[i]    = weight_provenance[n].nbr_weights;
+        send_msg[index].target_cell_id[send_msg[index].nbr_items[0]-1] = weight_provenance[n].target_cell_id;
+        send_msg[index].nbr_weights[send_msg[index].nbr_items[0]-1]    = weight_provenance[n].nbr_weights;
 
         for ( i = 0; i < weight_provenance[n].nbr_weights; ++i ) {
           send_msg[index].source_cell_id[offset+i] = weight_provenance[n].weight[i].global_cell_id;
