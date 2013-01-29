@@ -841,7 +841,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
   // be processed (are accepted) by the master. Thus, these can be erased on the
   // servant side (see recv_callback_accepts)
 
-  static double const tol = 1.0e-13;
+  static double const tol = 1.0e-10;
 
   int n, m, i;
 
