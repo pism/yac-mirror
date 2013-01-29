@@ -35,6 +35,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <math.h>
 
 #include "tests.h"
 
@@ -58,6 +59,8 @@ delete_interpolation_method_data_request_stack(
    unsigned num_points_per_subdomain);
 
 int main (void) {
+
+   static double tol = 1.0e-10;
 
    unsigned i;
 
@@ -246,7 +249,7 @@ int main (void) {
       if (ref_global_ids[0] != global_ids[0])
          PUT_ERR("wrong global id order\n");
 
-      if (send_buffer[0] != ref_out_data[0])
+      if ( fabs(send_buffer[0] - ref_out_data[0] ) > tol )
          PUT_ERR("wrong result buffer\n");
 
       //---------------
