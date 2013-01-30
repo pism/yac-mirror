@@ -11,10 +11,10 @@
 	<simulated>ocean</simulated>
 	<transient_refs>
 		<transient_ref id_ref="1" uses_grid="1"/>
-		<transient_ref id_ref="2" uses_grid="2"/>
+		<transient_ref id_ref="2" uses_grid="1"/>
 		<transient_ref id_ref="3" uses_grid="2"/>
-		<transient_ref id_ref="4" uses_grid="1"/>
 		<transient_ref id_ref="4" uses_grid="2"/>
+		<transient_ref id_ref="4" uses_grid="1"/>
 	</transient_refs>
 	<transients>
 		<transient id="1" transient_standard_name="sea_surface_temperature" />
@@ -23,8 +23,8 @@
 		<transient id="4" transient_standard_name="air_pressure_at_sea_level" />
 	</transients>
 	<grids>
-		<grid id="1">name1</grid>
-		<grid id="2">name2</grid>
+		<grid id="1">R2B06</grid>
+		<grid id="2">R2B06_pacific</grid>
 	</grids>
 
 </component>

@@ -17,7 +17,7 @@ import xml.Component;
 import xml.Coupling;
 import gui.ComponentPanel;
 import gui.ConnectionsGlassPane;
-import gui.CouplingDialog;
+import gui.TransientCouplingDialog;
 import gui.CouplingGui;
 import gui.TransientPanel;
 import gui.XmlFileChooser;
@@ -256,8 +256,8 @@ public class GuiController {
 			
 			String transientStandardName = model.getTransientStandardName(
 					align, index);
-			CouplingDialog dialog = new CouplingDialog(transientStandardName,
-					left + " -- " + right + "\n");
+			TransientCouplingDialog dialog = new TransientCouplingDialog(transientStandardName,
+					left, right);
 			dialog.pack();
 			dialog.setLocationRelativeTo(parent);
 			dialog.setVisible(true);
