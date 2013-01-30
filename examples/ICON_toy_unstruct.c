@@ -103,6 +103,8 @@ int main () {
 
   int rank, size;
 
+  double tic, toc, time;
+
   MPI_Comm_rank(local_comm,&rank);
   MPI_Comm_size(local_comm,&size);
 
@@ -121,7 +123,7 @@ int main () {
 
   /* Grid definition for the first component (ICON-ocean) */
 
-  char * filename = "iconR2B03-grid.nc";
+  char * filename = "iconR2B05-grid.nc";
   int nbr_vertices;
   int nbr_cells;
   int * num_vertices_per_cell;
@@ -144,6 +146,8 @@ int main () {
 
   x_points = x_vertices;
   y_points = y_vertices;
+
+  tic=MPI_Wtime();
 
   yac_cdef_subdomain ( comp_id, "grid2", &subdomain_id );
 
@@ -176,12 +180,24 @@ int main () {
     cpl_field->global_comp_id  = global_comp_id;
   }
 
+  toc=MPI_Wtime();
+  time = toc-tic;
+
+  printf ("ICON_unstruct: Time for initialisation %f\n", time ); 
+
   /* Search. */
 
 #ifdef VERBOSE
   printf (". main: calling yac_csearch\n");
 #endif
+
+  tic=MPI_Wtime();
+
   yac_csearch ( 1, &comp_id, nbr_fields, field_ids, &ierror );
+
+  toc=MPI_Wtime();
+  time = toc-tic;
+  printf ("ICON_unstruct: Time for search %f\n", time ); 
 
   double sst_point_data[nbr_vertices];
   double ws_point_data[nbr_vertices];
@@ -196,11 +212,17 @@ int main () {
     ws_point_data[i] = global_corner_id[i];
   }
 
+  tic=MPI_Wtime();
+
   yac_cget(field_ids[0], 1, 1, point_set_data, &info, &err);
 
   point_set_data[0] = ws_point_data;
 
   yac_cput(field_ids[1], 1, 1, domain_data, &err);
+
+  toc=MPI_Wtime();
+  time = toc-tic;
+  printf ("ICON_unstruct: Time for ping-pong %f\n", time ); 
 
   //----------------------------------------------------------
   // write field to vtk output file

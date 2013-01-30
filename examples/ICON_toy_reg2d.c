@@ -77,6 +77,10 @@ int main () {
   printf (". main: calling yac_cinit\n");
 #endif
 
+  double tic, toc, time;
+
+  tic=MPI_Wtime();
+
   yac_cinit ("coupling_icon.xml", "coupling.xsd");
 
   /* The usual component definition, here for two sequential components on the same process */
@@ -116,8 +120,8 @@ int main () {
 
   /* Grid definition for the second component (ICON-atmosphere) */
 
-#define NUM_CELLS_X (128)
-#define NUM_CELLS_Y (64)
+#define NUM_CELLS_X (720)
+#define NUM_CELLS_Y (360)
 
   int total_nbr_cells[2] = {NUM_CELLS_X, NUM_CELLS_Y};
   int num_procs[2];
@@ -315,12 +319,23 @@ int main () {
     cpl_field->global_comp_id  = global_comp_id;
   }
 
+  toc=MPI_Wtime();
+  time = toc-tic;
+  printf ("ICON_reg2d: Time for initialisation %f\n", time ); 
+
   /* Search. */
 
 #ifdef VERBOSE
   printf (". main: calling yac_csearch\n");
 #endif
+
+  tic=MPI_Wtime();
+
   yac_csearch ( 1, &comp_id, nbr_fields, field_ids, &ierror );
+
+  toc=MPI_Wtime();
+  time = toc-tic;
+  printf ("ICON_reg2d: Time for search %f\n", time ); 
 
   double sst_point_data[nbr_points[0] * nbr_points[1]];
   double ws_point_data[nbr_points[0] * nbr_points[1]];
@@ -335,11 +350,17 @@ int main () {
     ws_point_data[i] = -1;
   }
   
+  tic=MPI_Wtime();
+
   yac_cput(field_ids[0], 1, 1, domain_data, &err);
 
   point_set_data[0] = ws_point_data;
 
   yac_cget(field_ids[1], 1, 1, point_set_data, &info, &err);
+
+  toc=MPI_Wtime();
+  time = toc-tic;
+  printf ("ICON_reg2d: Time for ping-pong %f\n", time ); 
 
   //----------------------------------------------------------
   // write field to vtk output file
