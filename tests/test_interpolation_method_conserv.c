@@ -287,7 +287,6 @@ int main (void) {
       free_communicator(&comm_named_tgt);
    }
 
-
    { // conservative remapping with two source and one target processes
 
       // the global source domain is a 2x2 grid:
@@ -338,10 +337,10 @@ int main (void) {
 
          int global_corner_ids_src[9] = {0,1,2, 3,4,5, 6,7,8};
          unsigned corner_is_on_rank_src[2][9] = {{-1,-1, 1, -1,-1, 1, -1,-1, 1},
-						 { 0,-1,-1,  0,-1,-1,  0,-1,-1}};
+                                                 { 0,-1,-1,  0,-1,-1,  0,-1,-1}};
          int global_cell_ids_src[4] = {0,1,2,3};
          unsigned cell_is_on_rank_src[2][4] = {{-1, 1,-1, 1},
-					       { 0,-1, 0,-1}};
+                                               { 0,-1, 0,-1}};
 
          init_subdomain_unstruct(&subdomain_src[0], &grid_src[0], comm_named_src[0],
                                  global_corner_ids_src, corner_is_on_rank_src[0],
@@ -483,7 +482,8 @@ int main (void) {
       //---------------------------------
 
       struct interpolation_method_data_request data_request_[2];
-      struct interpolation_method_data_request * data_request[2] = {&data_request_[0],&data_request_[1]};
+      struct interpolation_method_data_request * data_request[2] =
+         {&data_request_[0],&data_request_[1]};
 
       get_source_exchange_data_interpolation_method(method_stack[0], &data_request[0], 1);
       get_source_exchange_data_interpolation_method(method_stack[1], &data_request[1], 1);
@@ -491,8 +491,8 @@ int main (void) {
       int ref_requested_global_ids[2] = {1,3};
       int ref_requested_ranks[2] = {1,1};
 
-      struct interpolation_method_data_request ref_data_request[2] = {{2, ref_requested_global_ids,  ref_requested_ranks},
-								      {0,NULL,NULL}};
+      struct interpolation_method_data_request ref_data_request[2] =
+         {{2, ref_requested_global_ids,  ref_requested_ranks}, {0,NULL,NULL}};
 
       unsigned ref_num_interpolated_points[2] = {1,0};
       int ref_global_ids[1] = {0};
@@ -500,17 +500,16 @@ int main (void) {
 
       for ( j = 0; j < 2; ++j ) {
 
-        check_data_request(data_request[j], &ref_data_request[j], 1);
+         check_data_request(data_request[j], &ref_data_request[j], 1);
 
-	if (ref_num_interpolated_points[j] != num_interpolated_points[j][0])
-	  PUT_ERR("wrong number of interpolated points\n");
+         if (ref_num_interpolated_points[j] != num_interpolated_points[j][0])
+            PUT_ERR("wrong number of interpolated points\n");
 
-	if (ref_global_ids[0] != global_ids[j][0])
-	  PUT_ERR("wrong global id order\n");
+         if (ref_global_ids[0] != global_ids[j][0])
+            PUT_ERR("wrong global id order\n");
 
-	if ( fabs(send_buffer[j][0] - ref_out_data[j] ) > tol )
-	  PUT_ERR("wrong result buffer\n");
-
+         if ( fabs(send_buffer[j][0] - ref_out_data[j] ) > tol )
+            PUT_ERR("wrong result buffer\n");
       }
 
       //---------------
@@ -518,16 +517,15 @@ int main (void) {
       //---------------
 
       for ( j = 0; j < 2; ++j ) {
-	for (i = 0; i < sizeof(method_stack[j]) /
-	       sizeof(method_stack[j][0]); ++i)
-	  if (method_stack[j][i] != NULL)
-            delete_interpolation_method(method_stack[j][i]);
-	for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
-	       sizeof(interpolation_plan_element_stack[j][0]); ++i) {
-	  free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
-	  free(interpolation_plan_element_stack[j][i]);
-	}
-        delete_interpolation_method_data_request_stack(data_request[j], 1);
+         for (i = 0; i < sizeof(method_stack[j])/sizeof(method_stack[j][0]); ++i)
+            if (method_stack[j][i] != NULL)
+               delete_interpolation_method(method_stack[j][i]);
+         for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
+              sizeof(interpolation_plan_element_stack[j][0]); ++i) {
+            free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
+            free(interpolation_plan_element_stack[j][i]);
+         }
+         delete_interpolation_method_data_request_stack(data_request[j], 1);
       }
 
       free_field(&field_src[0]);
@@ -555,7 +553,6 @@ int main (void) {
       free_communicator(&comm_named_src[1]);
       free_communicator(&comm_named_src[0]);
       free_communicator(&comm_named_tgt);
-
    }
 
    return TEST_EXIT_CODE;
