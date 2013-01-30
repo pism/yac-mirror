@@ -182,7 +182,6 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-
   printf ("ICON_unstruct: Time for initialisation %f\n", time ); 
 
   /* Search. */
