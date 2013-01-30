@@ -1099,7 +1099,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         // do not consider halo cells for the weights to avoid duplication
 
         if ( is_halo_value ( method_conserv->field->domain, src_subdomain_idx, CELL,
-                             global_src_ids[overlapping_src_cells[j]], NULL ) ) {
+                             overlapping_src_cells[j], NULL ) ) {
           nSourceCells--;
 
         } else {
