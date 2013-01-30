@@ -6,6 +6,8 @@ package controller;
 import java.awt.Point;
 import java.io.File;
 
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 import util.Align;
@@ -15,6 +17,7 @@ import xml.Component;
 import xml.Coupling;
 import gui.ComponentPanel;
 import gui.ConnectionsGlassPane;
+import gui.CouplingDialog;
 import gui.CouplingGui;
 import gui.TransientPanel;
 import gui.XmlFileChooser;
@@ -193,7 +196,7 @@ public class GuiController {
 		// if target checkbox for couple
 		if (model.hasLastSelectedTransient(align.getOther())) {
 			Connection connection = model.setConnection(align, index);
-			drawLine(align.getOther(), align, connection.getSourceIndex(),
+			drawArrow(align.getOther(), align, connection.getSourceIndex(),
 					index);
 			resetLastSelectedTransientPanelIndices();
 			// expandTransientPanel(align.getOther(),
@@ -220,10 +223,10 @@ public class GuiController {
 				index);
 		if (model.isSource(align, index)
 				&& model.hasSeveral(align.getOther(), transientStandardName)) {
-			checkCheckBox(align, index);			
+			checkCheckBox(align, index);
 			return;
 		}
-		
+
 		// if unchecked
 		resetLastSelectedTransientPanelIndices();
 		model.removeConnection(align, index);
@@ -231,6 +234,34 @@ public class GuiController {
 		uncheckUnconnectedTransientCheckBoxes(align);
 		uncheckUnconnectedTransientCheckBoxes(align.getOther());
 		enableAllCheckBoxes();
+	}
+
+	public void reactToClickEvent(JPanel parent, Align align, int index) {
+		if (model.isConnected(align, index)) {
+			String left;
+			String right;
+			Connection connection = model.getConnection(align, index);
+			int otherIndex = connection.getConnectedIndex(align).get(0);
+			if (align.isLeft()) {
+				left = model.getGridName(align, index);
+				right = model.getGridName(align.getOther(), otherIndex);
+			} else {
+				right = model.getGridName(align, index);
+				left = model.getGridName(align.getOther(), otherIndex);
+			}
+
+			// TODO test: showing up message at boxselect
+//			JOptionPane.showMessageDialog(parent, left + " -- " + right + "\n"
+//					+ "Eggs are not supposed to be green.");
+			
+			String transientStandardName = model.getTransientStandardName(
+					align, index);
+			CouplingDialog dialog = new CouplingDialog(transientStandardName,
+					left + " -- " + right + "\n");
+			dialog.pack();
+			dialog.setLocationRelativeTo(parent);
+			dialog.setVisible(true);
+		}
 	}
 
 	private TransientPanel getTransientPanel(Align align, int index) {
@@ -331,7 +362,8 @@ public class GuiController {
 		for (int i = 0; i < model.getSize(align); i++) {
 			TransientPanel transientPanel = getTransientPanel(align, i);
 			if (model.getTransientStandardName(align, i).equals(
-					transientStandardName) && !model.isConnected(align, i)) {
+					transientStandardName)
+					&& !model.isConnected(align, i)) {
 				transientPanel.enableCheckBox();
 			} else {
 				transientPanel.disableCheckBox();
@@ -374,6 +406,7 @@ public class GuiController {
 		return glassPanePoint;
 	}
 
+	@Deprecated
 	private void drawLine(Align sourceAlign, Align targetAlign,
 			int sourceIndex, int targetIndex) {
 		Point sourcePosition = getCheckBoxPosition(sourceAlign, sourceIndex);
@@ -381,6 +414,14 @@ public class GuiController {
 		glassPane.addLine(sourcePosition.x, sourcePosition.y, targetPosition.x,
 				targetPosition.y);
 		// TODO make arrow
+	}
+	
+	private void drawArrow(Align sourceAlign, Align targetAlign,
+			int sourceIndex, int targetIndex) {
+		Point sourcePosition = getCheckBoxPosition(sourceAlign, sourceIndex);
+		Point targetPosition = getCheckBoxPosition(targetAlign, targetIndex);
+		glassPane.addArrow(sourcePosition.x, sourcePosition.y, targetPosition.x,
+				targetPosition.y);
 	}
 
 	private void removeLines(Align align, int index) {

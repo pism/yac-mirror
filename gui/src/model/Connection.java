@@ -28,6 +28,7 @@ public class Connection {
 		return targetIndex.contains(Integer.valueOf(index));
 	}
 
+	@Deprecated
 	public boolean contains(int index) {
 		return (sourceIndex == index || targetIndex.contains(Integer
 				.valueOf(index)));
@@ -42,6 +43,15 @@ public class Connection {
 	}
 	
 	public int getSourceIndex() {
+		return sourceIndex;
+	}
+	
+	public List<Integer> getConnectedIndex(Align align) {
+		if (align == sourceAlign) {
+			return targetIndex;
+		}
+		List<Integer> sourceIndex = new ArrayList<Integer>();
+		sourceIndex.add(this.sourceIndex);
 		return sourceIndex;
 	}
 }

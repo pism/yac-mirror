@@ -143,6 +143,10 @@ public class Model {
 	public String getTransientStandardName(Align align, int index) {
 		return getHalf(align).transientStandardNames.get(index);
 	}
+	
+	public String getGridName(Align align, int index) {
+		return getHalf(align).gridNames.get(index);
+	}
 
 	public Map<Integer, TransientRef> getComponentTransientRefs(Align align) {
 		return getHalf(align).component.getTransientRefs();
@@ -196,6 +200,23 @@ public class Model {
 			}
 		}
 		return false;
+	}
+	
+	public Connection getConnection(Align align, int index) {
+		if (!isConnected(align, index)) {
+			return null;
+		}
+		Connection connected = null;
+		for (Connection connection : connections) {
+			if (connection.getSourceAlign() == align
+					&& connection.containsAsSource(index)) {
+				return connection;
+			} else if (connection.getTargetAlign() == align
+					&& connection.containsAsTarget(index)) {
+				return connection;
+			}
+		}
+		return connected;
 	}
 
 	public Connection setConnection(Align align, int index) {
