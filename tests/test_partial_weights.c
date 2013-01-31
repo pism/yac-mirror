@@ -56,7 +56,7 @@ int main (void) {
 
   double weight[100];
 
-  double const epsilon = 1.0e-14; // relative precision 
+  double const epsilon = 1.0e-13; // relative precision 
 
   struct grid_cell *SourceCell;
   struct grid_cell  TargetCell;
@@ -263,23 +263,23 @@ int main (void) {
     SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
   }
 
-  TargetCell.coordinates_x[0] =  -180;
-  TargetCell.coordinates_y[0] =   -90;
-  TargetCell.coordinates_x[1] =  -150;
-  TargetCell.coordinates_y[1] =   -90;
-  TargetCell.coordinates_x[2] =  -150;
-  TargetCell.coordinates_y[2] =   -60;
-  TargetCell.coordinates_x[3] =  -180;
-  TargetCell.coordinates_y[3] =   -60;
+  TargetCell.coordinates_x[0] =  -180.0;
+  TargetCell.coordinates_y[0] =   -90.0;
+  TargetCell.coordinates_x[1] =  -150.0;
+  TargetCell.coordinates_y[1] =   -90.0;
+  TargetCell.coordinates_x[2] =  -150.0;
+  TargetCell.coordinates_y[2] =   -60.0;
+  TargetCell.coordinates_x[3] =  -180.0;
+  TargetCell.coordinates_y[3] =   -60.0;
 
-  SourceCell[0].coordinates_x[0] = -180;
-  SourceCell[0].coordinates_y[0] =  -90;
-  SourceCell[0].coordinates_x[1] = -150;
-  SourceCell[0].coordinates_y[1] =  -90;
-  SourceCell[0].coordinates_x[2] = -150;
-  SourceCell[0].coordinates_y[2] =  -60;
-  SourceCell[0].coordinates_x[3] = -180;
-  SourceCell[0].coordinates_y[3] =  -60;
+  SourceCell[0].coordinates_x[0] = -180.0;
+  SourceCell[0].coordinates_y[0] =  -90.0;
+  SourceCell[0].coordinates_x[1] = -150.0;
+  SourceCell[0].coordinates_y[1] =  -90.0;
+  SourceCell[0].coordinates_x[2] = -150.0;
+  SourceCell[0].coordinates_y[2] =  -60.0;
+  SourceCell[0].coordinates_x[3] = -180.0;
+  SourceCell[0].coordinates_y[3] =  -60.0;
 
   polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
 
@@ -295,23 +295,23 @@ int main (void) {
     PUT_ERR("weight deviates from expected value of 1.0!\n");
   }
 
-  TargetCell.coordinates_x[0] =  -180;
-  TargetCell.coordinates_y[0] =    60;
-  TargetCell.coordinates_x[1] =  -150;
-  TargetCell.coordinates_y[1] =    60;
-  TargetCell.coordinates_x[2] =  -150;
-  TargetCell.coordinates_y[2] =    90;
-  TargetCell.coordinates_x[3] =  -180;
-  TargetCell.coordinates_y[3] =    90;
+  TargetCell.coordinates_x[0] =  -180.0;
+  TargetCell.coordinates_y[0] =    60.0;
+  TargetCell.coordinates_x[1] =  -150.0;
+  TargetCell.coordinates_y[1] =    60.0;
+  TargetCell.coordinates_x[2] =  -150.0;
+  TargetCell.coordinates_y[2] =    90.0;
+  TargetCell.coordinates_x[3] =  -180.0;
+  TargetCell.coordinates_y[3] =    90.0;
 
-  SourceCell[0].coordinates_x[0] = -180;
-  SourceCell[0].coordinates_y[0] =   60;
-  SourceCell[0].coordinates_x[1] = -150;
-  SourceCell[0].coordinates_y[1] =   60;
-  SourceCell[0].coordinates_x[2] = -150;
-  SourceCell[0].coordinates_y[2] =   90;
-  SourceCell[0].coordinates_x[3] = -180;
-  SourceCell[0].coordinates_y[3] =   90;
+  SourceCell[0].coordinates_x[0] = -180.0;
+  SourceCell[0].coordinates_y[0] =   60.0;
+  SourceCell[0].coordinates_x[1] = -150.0;
+  SourceCell[0].coordinates_y[1] =   60.0;
+  SourceCell[0].coordinates_x[2] = -150.0;
+  SourceCell[0].coordinates_y[2] =   90.0;
+  SourceCell[0].coordinates_x[3] = -180.0;
+  SourceCell[0].coordinates_y[3] =   90.0;
 
   polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
 
@@ -369,7 +369,7 @@ void correct_weights ( unsigned nSourceCells, double * weight ) {
     weight_diff = 1.0 - weight_sum;
 #ifdef VERBOSE
     printf ("weight sum is %.15f \n", weight_sum); 
-    printf ("weights are   %.15f %.15f %.15f  %.15f \n", weight[0],weight[1],weight[2],weight[3] ); 
+    for ( n = 0; n < nSourceCells; n++ ) printf ("weights are %.15f \n", weight[n] ); 
 #endif
     if ( fabs(weight_diff) < tol ) break;
   }

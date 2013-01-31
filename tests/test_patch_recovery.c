@@ -443,7 +443,7 @@ int main (void) {
 
       unsigned nbr_coeff = 2 * polynom_order + pow(2, polynom_order-1);
  
-      nbr_coeff = MAX(1,nbr_coeff);
+      nbr_coeff = MAX(1,(int)nbr_coeff);
 
       /* Polynomial terms P and unkwown coefficients a */
 
@@ -472,7 +472,6 @@ int main (void) {
          Attention: P and gauss_values get overwritten!
 
       */
-
       get_polynomial_coefficients ( nbr_sampling_points, nbr_coeff, P, gauss_values, a );
 
       /* 2nd) Get the P for the target point */
