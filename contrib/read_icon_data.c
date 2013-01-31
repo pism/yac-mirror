@@ -42,7 +42,7 @@ void read_icon_dimensions ( int fileId, char * fieldName,
   int varDimids[NC_MAX_VAR_DIMS];   // dimension NetCDF IDs
 
   int varId;
-  int varType;
+  nc_type varType;
   int timeId;
   int depthId;
   int cellId;
