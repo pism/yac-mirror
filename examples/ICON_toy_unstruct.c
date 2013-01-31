@@ -198,8 +198,8 @@ int main () {
   time = toc-tic;
   printf ("ICON_unstruct: Time for search %f\n", time ); 
 
-  double sst_point_data[nbr_vertices];
-  double ws_point_data[nbr_vertices];
+  double * sst_point_data = malloc(nbr_vertices * sizeof(*sst_point_data));
+  double * ws_point_data = malloc(nbr_vertices * sizeof(*ws_point_data));
   double *point_set_data[1] = {sst_point_data};
   double **domain_data[1] = {point_set_data};
   int err;
@@ -256,6 +256,9 @@ int main () {
   yac_cfinalize();
 
   MPI_Finalize();
+
+  free(ws_point_data);
+  free(sst_point_data);
 
   return TEST_EXIT_CODE;
 }

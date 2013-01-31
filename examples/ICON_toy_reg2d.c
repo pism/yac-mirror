@@ -120,8 +120,8 @@ int main () {
 
   /* Grid definition for the second component (ICON-atmosphere) */
 
-#define NUM_CELLS_X (720)
-#define NUM_CELLS_Y (360)
+#define NUM_CELLS_X (360)
+#define NUM_CELLS_Y (180)
 
   int total_nbr_cells[2] = {NUM_CELLS_X, NUM_CELLS_Y};
   int num_procs[2];
@@ -160,8 +160,8 @@ int main () {
 
   nbr_points[1] = nbr_cells[1] + 1;
 
-  double global_x_vertices[NUM_CELLS_X+3];
-  double global_y_vertices[NUM_CELLS_Y+1];
+  double * global_x_vertices = malloc((NUM_CELLS_X+3) * sizeof(*global_x_vertices));
+  double * global_y_vertices = malloc((NUM_CELLS_Y+1) * sizeof(*global_y_vertices));;
   double * x_vertices;
   double * y_vertices;
   double * x_points;
@@ -191,25 +191,25 @@ int main () {
 
   yac_cdef_points_reg2d ( subdomain_id, nbr_points, CORNER, x_points, y_points, &point_id );
 
-  int global_global_cell_id[NUM_CELLS_Y][NUM_CELLS_X + 2];
-  int global_global_cell_id_rank[NUM_CELLS_Y][NUM_CELLS_X + 2];
-  int global_global_corner_id[NUM_CELLS_Y + 1][NUM_CELLS_X + 3];
+  int * global_global_cell_id = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
+  int * global_global_cell_id_rank = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
+  int * global_global_corner_id = malloc((NUM_CELLS_Y + 1) * (NUM_CELLS_X + 3) * sizeof(*global_global_corner_id));
 
   for (int j = 0, id = 0; j < NUM_CELLS_Y; ++j) {
 
     for (int i = 1; i <= NUM_CELLS_X; ++i) {
 
-      global_global_cell_id[j][i] = id;
-      global_global_cell_id_rank[j][i] = (id%NUM_CELLS_X) / block_size[0] +
-                                         ((id/NUM_CELLS_X) / block_size[1]) * num_procs[0];
+      global_global_cell_id[j * (NUM_CELLS_X + 2) + i] = id;
+      global_global_cell_id_rank[j * (NUM_CELLS_X + 2) + i] =
+         (id%NUM_CELLS_X) / block_size[0] + ((id/NUM_CELLS_X) / block_size[1]) * num_procs[0];
       id++;
     }
   }
   for (int i = 0; i < NUM_CELLS_Y; ++i) {
-    global_global_cell_id[i][0] = global_global_cell_id[i][NUM_CELLS_X];
-    global_global_cell_id_rank[i][0] = global_global_cell_id_rank[i][NUM_CELLS_X];
-    global_global_cell_id[i][NUM_CELLS_X+1] = global_global_cell_id[i][1];
-    global_global_cell_id_rank[i][NUM_CELLS_X+1] = global_global_cell_id_rank[i][1];
+    global_global_cell_id[i * (NUM_CELLS_X + 2) + 0] = global_global_cell_id[i * (NUM_CELLS_X + 2) + NUM_CELLS_X];
+    global_global_cell_id_rank[i * (NUM_CELLS_X + 2) + 0] = global_global_cell_id_rank[i * (NUM_CELLS_X + 2) + NUM_CELLS_X];
+    global_global_cell_id[i * (NUM_CELLS_X + 2) + NUM_CELLS_X+1] = global_global_cell_id[i * (NUM_CELLS_X + 2) + 1];
+    global_global_cell_id_rank[i * (NUM_CELLS_X + 2) + NUM_CELLS_X+1] = global_global_cell_id_rank[i * (NUM_CELLS_X + 2) + 1];
   }
 
   if (num_procs[0] == 1) {
@@ -222,7 +222,7 @@ int main () {
         cell_pos[1] = j - (j != 0);
         cell_pos[0] = i;
 
-        global_global_corner_id[j][i] = id++;
+        global_global_corner_id[j * (NUM_CELLS_X + 3) + i] = id++;
       }
     }
   } else {
@@ -235,24 +235,24 @@ int main () {
         cell_pos[1] = j - (j != 0);
         cell_pos[0] = i - (i != 1);
 
-        global_global_corner_id[j][i] = id++;
+        global_global_corner_id[j * (NUM_CELLS_X + 3) + i] = id++;
       }
     }
 
     for (int i = 0; i < NUM_CELLS_Y + 1; ++i) {
 
-      global_global_corner_id[i][0] = global_global_corner_id[i][NUM_CELLS_X + 1];
-      global_global_corner_id[i][NUM_CELLS_X + 2] = global_global_corner_id[i][1];
+      global_global_corner_id[i * (NUM_CELLS_X + 3) + 0] = global_global_corner_id[i * (NUM_CELLS_X + 3) + NUM_CELLS_X + 1];
+      global_global_corner_id[i * (NUM_CELLS_X + 3) + NUM_CELLS_X + 2] = global_global_corner_id[i * (NUM_CELLS_X + 3) + 1];
     }
   }
 
   for (int i = 0; i < (NUM_CELLS_Y)*(NUM_CELLS_X + 2); ++i)
-    if(((int*)global_global_cell_id_rank)[i] == rank) ((int*)global_global_cell_id_rank)[i] = -1;
+    if(global_global_cell_id_rank[i] == rank) global_global_cell_id_rank[i] = -1;
 
-  int local_global_cell_id[nbr_cells[1]][nbr_cells[0]];
-  int local_global_cell_id_rank[nbr_cells[1]][nbr_cells[0]];
-  int local_global_corner_id[nbr_points[1]][nbr_points[0]];
-  int local_global_corner_id_rank[nbr_points[1]][nbr_points[0]];
+  int * local_global_cell_id = malloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id));
+  int * local_global_cell_id_rank = malloc(nbr_cells[1] * nbr_cells[0] * sizeof(*local_global_cell_id_rank));
+  int * local_global_corner_id = malloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id));
+  int * local_global_corner_id_rank = malloc(nbr_points[1] * nbr_points[0] * sizeof(*local_global_corner_id_rank));
 
   int offset_x, offset_y;
 
@@ -264,39 +264,42 @@ int main () {
 
   for (int j = 0; j < nbr_cells[1]; ++j) {
     for (int i = 0; i < nbr_cells[0]; ++i) {
-      local_global_cell_id[j][i] = global_global_cell_id[j+offset_y][i+offset_x];
-      local_global_cell_id_rank[j][i] = global_global_cell_id_rank[j+offset_y][i+offset_x];
+      local_global_cell_id[j * nbr_cells[0] + i] = global_global_cell_id[(j+offset_y) * (NUM_CELLS_X + 2) + i+offset_x];
+      local_global_cell_id_rank[j * nbr_cells[0] + i] = global_global_cell_id_rank[(j+offset_y) * (NUM_CELLS_X + 2) +i+offset_x];
     }
   }
 
-  for (int j = 0; j < nbr_points[1]; ++j)
-    for (int i = 0; i < nbr_points[0]; ++i)
-      local_global_corner_id[j][i] = global_global_corner_id[j+offset_y][i+offset_x];
+  free(global_global_cell_id_rank);
+  free(global_global_cell_id);
 
   for (int j = 0; j < nbr_points[1]; ++j)
     for (int i = 0; i < nbr_points[0]; ++i)
-      local_global_corner_id_rank[j][i] = -1;
+      local_global_corner_id[j * nbr_points[0] + i] = global_global_corner_id[(j+offset_y) * (NUM_CELLS_X + 3) +i+offset_x];
+
+   free(global_global_corner_id);
+
+  for (int j = 0; j < nbr_points[1]; ++j)
+    for (int i = 0; i < nbr_points[0]; ++i)
+      local_global_corner_id_rank[j * nbr_points[0] + i] = -1;
 
   for (int i = 0; i < nbr_points[0]-2; ++i) {
-    local_global_corner_id_rank[0][i] = local_global_cell_id_rank[0][i];
-    local_global_corner_id_rank[nbr_points[1]-1][i] = local_global_cell_id_rank[nbr_cells[1]-1][i];
+    local_global_corner_id_rank[0 * nbr_points[0] + i] = local_global_cell_id_rank[0 * nbr_cells[0] + i];
+    local_global_corner_id_rank[(nbr_points[1]-1) * nbr_points[0] + i] = local_global_cell_id_rank[(nbr_cells[1]-1) * nbr_cells[0] + i];
   }
   for (int j = 0; j < nbr_points[1]-2; ++j) {
-    local_global_corner_id_rank[j][0] = local_global_cell_id_rank[j][0];
-    local_global_corner_id_rank[j][nbr_points[0]-1] = local_global_cell_id_rank[j][nbr_cells[0]-1];
+    local_global_corner_id_rank[j * nbr_points[0] + 0] = local_global_cell_id_rank[j * nbr_cells[0] + 0];
+    local_global_corner_id_rank[j * nbr_points[0] + nbr_points[0]-1] = local_global_cell_id_rank[j * nbr_cells[0] + nbr_cells[0]-1];
   }
-  local_global_corner_id_rank[nbr_points[1]-1][nbr_points[0]-1] = local_global_cell_id_rank[nbr_cells[1]-1][nbr_cells[0]-1];
-  local_global_corner_id_rank[nbr_points[1]-2][0] = local_global_cell_id_rank[nbr_cells[1]-2][0];
-  local_global_corner_id_rank[0][nbr_points[0]-2] = local_global_cell_id_rank[0][nbr_cells[0]-2];
-  local_global_corner_id_rank[nbr_points[1]-2][nbr_points[0]-1] = local_global_cell_id_rank[nbr_cells[1]-2][nbr_cells[0]-1];
-  local_global_corner_id_rank[nbr_points[1]-1][nbr_points[0]-2] = local_global_cell_id_rank[nbr_cells[1]-1][nbr_cells[0]-2];
+  local_global_corner_id_rank[(nbr_points[1]-1)* nbr_points[0] + nbr_points[0]-1] = local_global_cell_id_rank[(nbr_cells[1]-1) * nbr_cells[0] + nbr_cells[0]-1];
+  local_global_corner_id_rank[(nbr_points[1]-2)* nbr_points[0] + 0] = local_global_cell_id_rank[(nbr_cells[1]-2) * nbr_cells[0] + 0];
+  local_global_corner_id_rank[0 * nbr_points[0] + nbr_points[0]-2] = local_global_cell_id_rank[0 * nbr_cells[0] + nbr_cells[0]-2];
+  local_global_corner_id_rank[(nbr_points[1]-2) * nbr_points[0] + nbr_points[0]-1] = local_global_cell_id_rank[(nbr_cells[1]-2) * nbr_cells[0] + nbr_cells[0]-1];
+  local_global_corner_id_rank[(nbr_points[1]-1) * nbr_points[0] + nbr_points[0]-2] = local_global_cell_id_rank[(nbr_cells[1]-1) * nbr_cells[0] + nbr_cells[0]-2];
 
   yac_cdef_index_location ( subdomain_id, nbr_cells[1]*nbr_cells[0], CELL,
-                            (int*)local_global_cell_id,
-                            (int*)local_global_cell_id_rank );
+                            local_global_cell_id, local_global_cell_id_rank );
   yac_cdef_index_location ( subdomain_id, nbr_points[1]*nbr_points[0], CORNER,
-                            (int*)local_global_corner_id,
-                            (int*)local_global_corner_id_rank );
+                            local_global_corner_id, local_global_corner_id_rank );
 
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
@@ -337,8 +340,8 @@ int main () {
   time = toc-tic;
   printf ("ICON_reg2d: Time for search %f\n", time ); 
 
-  double sst_point_data[nbr_points[0] * nbr_points[1]];
-  double ws_point_data[nbr_points[0] * nbr_points[1]];
+  double * sst_point_data = malloc(nbr_points[0] * nbr_points[1] * sizeof(*sst_point_data));
+  double * ws_point_data = malloc(nbr_points[0] * nbr_points[1] * sizeof(*ws_point_data));
   double *point_set_data[1] = {sst_point_data};
   double **domain_data[1] = {point_set_data};
   int err;
@@ -346,7 +349,7 @@ int main () {
 
   for (int i = 0; i < nbr_points[0] * nbr_points[1]; ++i) {
 
-    sst_point_data[i] = ((int*)local_global_corner_id)[i];
+    sst_point_data[i] = local_global_corner_id[i];
     ws_point_data[i] = -1;
   }
   
@@ -366,18 +369,18 @@ int main () {
   // write field to vtk output file
   //----------------------------------------------------------
 
-  double point_data[nbr_points[0]*nbr_points[1]][3];
+  double * point_data = malloc(nbr_points[0] * nbr_points[1] * 3 * sizeof(*point_data));
   for (int i = 0; i < nbr_points[1]; ++i) {
     for (int j = 0; j < nbr_points[0]; ++j) {
 
       LLtoXYZ(x_vertices[j] * rad, y_vertices[i] * rad,
-              point_data[i * nbr_points[0] + j]);
+              &point_data[3*(i * nbr_points[0] + j)]);
     }
   }
 
   unsigned num_cells = nbr_cells[0] * nbr_cells[1];
-  unsigned cell_corners[num_cells][4];
-  unsigned num_points_per_cell[num_cells];
+  unsigned * cell_corners = malloc(num_cells * 4 * sizeof(*cell_corners));
+  unsigned * num_points_per_cell = malloc(num_cells * sizeof(*num_points_per_cell));
   for (int i = 0; i < num_cells; ++i) {
 
     {
@@ -388,22 +391,22 @@ int main () {
 
       if (!cyclic[0]) {
       
-        cell_corners[i][0] =  y_index      * (nbr_cells[0] + 1) + x_index;
-        cell_corners[i][1] =  y_index      * (nbr_cells[0] + 1) + x_index + 1;
-        cell_corners[i][2] = (y_index + 1) * (nbr_cells[0] + 1) + x_index + 1;
-        cell_corners[i][3] = (y_index + 1) * (nbr_cells[0] + 1) + x_index;
+        cell_corners[i*4+0] =  y_index      * (nbr_cells[0] + 1) + x_index;
+        cell_corners[i*4+1] =  y_index      * (nbr_cells[0] + 1) + x_index + 1;
+        cell_corners[i*4+2] = (y_index + 1) * (nbr_cells[0] + 1) + x_index + 1;
+        cell_corners[i*4+3] = (y_index + 1) * (nbr_cells[0] + 1) + x_index;
 
       } else {
       
-        cell_corners[i][0] = y_index * nbr_cells[0] + x_index;
+        cell_corners[i*4+0] = y_index * nbr_cells[0] + x_index;
         if (x_index + 1 != nbr_cells[0]) {
-          cell_corners[i][1] =  y_index      * nbr_cells[0] + x_index + 1;
-          cell_corners[i][2] = (y_index + 1) * nbr_cells[0] + x_index + 1;
+          cell_corners[i*4+1] =  y_index      * nbr_cells[0] + x_index + 1;
+          cell_corners[i*4+2] = (y_index + 1) * nbr_cells[0] + x_index + 1;
         } else {
-          cell_corners[i][1] =  y_index      * nbr_cells[0];
-          cell_corners[i][2] = (y_index + 1) * nbr_cells[0];
+          cell_corners[i*4+1] =  y_index      * nbr_cells[0];
+          cell_corners[i*4+2] = (y_index + 1) * nbr_cells[0];
         }
-        cell_corners[i][3] = (y_index + 1) * nbr_cells[0] + x_index;
+        cell_corners[i*4+3] = (y_index + 1) * nbr_cells[0] + x_index;
       }
     }
     num_points_per_cell[i] = 4;
@@ -414,22 +417,34 @@ int main () {
   sprintf(vtk_filename, "reg2d_out_%d.vtk", rank);
 
   VTK_FILE *vtk_file = vtk_open(vtk_filename, "reg2d_out");
-  vtk_write_point_data(vtk_file, (double *)point_data, nbr_points[0]*nbr_points[1]);
-  vtk_write_cell_data(vtk_file, (unsigned *)cell_corners, num_points_per_cell, num_cells);
+  vtk_write_point_data(vtk_file, point_data, nbr_points[0]*nbr_points[1]);
+  vtk_write_cell_data(vtk_file, cell_corners, num_points_per_cell, num_cells);
   vtk_write_point_scalars_double(vtk_file, ws_point_data, nbr_points[0]*nbr_points[1], "wind_speed");
-  vtk_write_point_scalars_int(vtk_file, (int*)local_global_corner_id_rank,
+  vtk_write_point_scalars_int(vtk_file, local_global_corner_id_rank,
                               nbr_points[0]*nbr_points[1], "vertex_is_on_rank");
-  vtk_write_point_scalars_int(vtk_file, (int*)local_global_corner_id,
+  vtk_write_point_scalars_int(vtk_file, local_global_corner_id,
                               nbr_points[0]*nbr_points[1], "global_corner_id");
-  vtk_write_cell_scalars_int(vtk_file, (int*)local_global_cell_id_rank, num_cells,
+  vtk_write_cell_scalars_int(vtk_file, local_global_cell_id_rank, num_cells,
                              "cell_is_on_rank");
-  vtk_write_cell_scalars_int(vtk_file, (int*)local_global_cell_id, num_cells,
+  vtk_write_cell_scalars_int(vtk_file, local_global_cell_id, num_cells,
                              "global_cell_id");
   vtk_close(vtk_file);
 
   yac_cfinalize();
 
   MPI_Finalize();
+
+  free(num_points_per_cell);
+  free(cell_corners);
+  free(point_data);
+  free(ws_point_data);
+  free(sst_point_data);
+  free(local_global_corner_id_rank);
+  free(local_global_corner_id);
+  free(local_global_cell_id_rank);
+  free(local_global_cell_id);
+  free(global_x_vertices);
+  free(global_y_vertices);
 
   return TEST_EXIT_CODE;
 }
