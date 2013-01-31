@@ -1141,7 +1141,7 @@ int main (void) {
             struct source_search_results const * curr_result =
                get_search_results_for_tgt_cell(search[k], j);
 
-            if ((ref_num_src_per_tgt[k][0] == 0) && (ref_num_src_per_tgt[k][1] == 0)) {
+            if ((ref_num_src_per_tgt[k][0][j] == 0) && (ref_num_src_per_tgt[k][1][j] == 0)) {
 
                if (curr_result != NULL)
                   PUT_ERR("error in get_search_results_for_tgt_cell "
