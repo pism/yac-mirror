@@ -248,18 +248,16 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
       printf ( "%i %i: processing source edge %i and target edge %i \n", source_edge_count, target_edge_count, source_edge%ncs, target_edge%nct );
 #endif
 
-      /* with the revised while condition this test is not needed anymore
-
-      if ( source_edge_count > 0 && source_edge%ncs == source_edge_start ) { 
-        if ( target_edge_count > 0 && target_edge%nct == target_edge_start ) {
-#ifdef VERBOSE
-          printf ("break condition reached\n");
-#endif
-          break;
-        }
+      while ( fabs(source_cell[n].coordinates_y[source_edge%ncs]) == 90.0 &&
+              fabs(source_cell[n].coordinates_y[source_edge+1%ncs]) == 90.0 ) {
+         source_edge++;
+         source_edge_count++;
       }
-
-      */
+      while ( fabs(target_cell.coordinates_y[target_edge%nct]) == 90.0 &&
+              fabs(target_cell.coordinates_y[target_edge+1%nct]) == 90.0 ) {
+         target_edge++;
+         target_edge_count++;
+      }
 
       edge_s.points[0].lon = source_cell[n].coordinates_x[source_edge%ncs];
       edge_s.points[0].lat = source_cell[n].coordinates_y[source_edge%ncs];
