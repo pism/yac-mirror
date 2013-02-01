@@ -454,6 +454,9 @@ struct search_data_conserv {
   unsigned num_accepts_messages_to_receive;      //!< number of open message for rejected target cells
 
   struct weight_provenance * weight_provenance;  //!< weights and metadata calculated based on intersections
+
+  int * target_cell_ids_to_remove;               //!< array containing all global target cell ids of cells that have to be removed
+  int num_target_cell_ids_to_remove;             //!< number of ids in target_cell_ids_to_remove
 };
 
 /**
@@ -707,6 +710,16 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
  */
 
 static void do_search_final_conserv ( struct search_data_conserv * data ) {
+
+  // remove all cells that are interpolated by other source processes
+
+  quicksort_index ( data->target_cell_ids_to_remove,
+                    data->num_target_cell_ids_to_remove, NULL );
+
+  remove_cells ( data->num_target_cell_ids_to_remove,
+                 data->target_cell_ids_to_remove, data );
+
+  free(data->target_cell_ids_to_remove);
 
   // if not all cells can be interpolated
 
@@ -1227,6 +1240,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   user_data->num_weights_messages_to_receive = num_receives;
   user_data->num_accepts_messages_to_receive = num_sends;
   user_data->weight_provenance = weight_provenance;
+  user_data->target_cell_ids_to_remove = NULL;
+  user_data->num_target_cell_ids_to_remove = 0;
 
   // fill send buffer
 
@@ -1532,21 +1547,22 @@ recv_callback_accepts ( struct communicator * comm,
   // receive list of target cell IDs that can be processed by the master
 
   if ( nbr_items[0] > 0 ) {
-    comm_recv ( target_cell_ids, &nbr_items[0], COMM_INT, src_rank,
+
+    data->target_cell_ids_to_remove = realloc(data->target_cell_ids_to_remove,
+                                              (data->num_target_cell_ids_to_remove +
+                                               nbr_items[0]) *
+                                              sizeof(*(data->target_cell_ids_to_remove)));
+
+    comm_recv ( data->target_cell_ids_to_remove + data->num_target_cell_ids_to_remove,
+                &nbr_items[0], COMM_INT, src_rank,
                 method_conserv->tags.accepts_exchange, comm );
 
-    // ... and remove those from the servants lists
-
-    quicksort_index ( target_cell_ids, nbr_items[0], NULL );
-
-    remove_cells ( nbr_items[0], target_cell_ids, data );
-
+    data->num_target_cell_ids_to_remove += nbr_items[0];
   }
 
   // send the next header message
 
   if ( data->num_accepts_messages_to_receive > 1 )
-
     comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header2_exchange,
                          comm, user_data, recv_callback_accepts, NULL );
@@ -1560,7 +1576,6 @@ recv_callback_accepts ( struct communicator * comm,
     do_search_final_conserv ( data );
 
   free(target_cell_ids);
-
 }
 
 // -----------------------------------------------------------------------------
