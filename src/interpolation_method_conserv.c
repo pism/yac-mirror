@@ -1243,6 +1243,12 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   user_data->target_cell_ids_to_remove = NULL;
   user_data->num_target_cell_ids_to_remove = 0;
 
+  // if we do not require any weights from other source processes, we have to call
+  // do_search_interpolation_method_conserv_continue here in order for it to not
+  // interfere with a call to do_search_final_conserv from recv_callback_accepts
+  if (num_receives == 0)
+    do_search_interpolation_method_conserv_continue ( user_data );
+
   // fill send buffer
 
   struct send_buffer * send_msg = NULL;
@@ -1360,10 +1366,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   // messages have to be processed from other source ranks. If no messages
   // are expected we call do_search_final_conserv here.
 
-  if ( num_receives == 0 && num_sends == 0 ) {
-    do_search_interpolation_method_conserv_continue ( user_data );
+  if ( num_receives == 0 && num_sends == 0 )
     do_search_final_conserv ( user_data );
-  }
 }
 
 // -----------------------------------------------------------------------------
