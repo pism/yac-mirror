@@ -855,10 +855,9 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
   struct send_buffer * send_msg = NULL;
 
   unsigned num_sends = 0;
-  int nmax_sends = 0;
   int sends_rank_list_size = 0;
 
-  user_data->num_interpolated_cells[0] = user_data->num_cells;
+  user_data->num_interpolated_cells[0] = 0;
 
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
   struct interpolation_method_conserv * method_conserv =
@@ -877,15 +876,21 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
         insertion_sort_int ( weight_provenance[n].servant_ranks[m],
                              sends_rank_list, &num_sends );
       }
+    }
+  }
 
-      ENSURE_ARRAY_SIZE ( send_msg, nmax_sends, num_sends );
+  send_msg = malloc(num_sends * sizeof(*send_msg));
 
-      for ( i = 0; i < num_sends; ++i ) {
-        
-        send_msg[i].target_cell_id = NULL;
-        send_msg[i].tid_buffer_size = 0;
-        send_msg[i].nbr_items[0] = 0;
-      }
+  for ( i = 0; i < num_sends; ++i ) {
+    
+    send_msg[i].target_cell_id = NULL;
+    send_msg[i].tid_buffer_size = 0;
+    send_msg[i].nbr_items[0] = 0;
+  }
+
+  for ( n = 0; n < user_data->num_cells; ++n ) {
+
+    if ( weight_provenance[n].master_rank == comm_rank ) {
 
       double weight_sum = 1.0;
 
@@ -896,6 +901,8 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
         weight_sum -= weight_provenance[n].weight[m].value;
 
       if ( fabs(weight_sum) < tol ) {
+
+        user_data->num_interpolated_cells[0]++;
 
         for ( m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m ) {
 
@@ -930,13 +937,6 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
           qsort(weight_provenance[n].weight, weight_provenance[n].nbr_weights,
                 sizeof(*weight_provenance[n].weight), compare_weight);
 
-      } else {
-
-        // flag target cell IDs as not being interpolated
-
-        weight_provenance[n].cell_can_be_interpolated = 0;
-
-        user_data->num_interpolated_cells[0]--;
       }
     }
   }
@@ -1028,6 +1028,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   for ( n = 0; n < num_cells; ++n ) {
 
     weight_provenance[n].target_cell_id = global_ids[n];
+    weight_provenance[n].cell_can_be_interpolated = 0;
 
     struct source_search_results const * source_target_relation =
       get_search_results_for_tgt_cell(method_conserv->search, global_ids[n]);
