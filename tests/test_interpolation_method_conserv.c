@@ -839,7 +839,7 @@ int main (void) {
             free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);
          }
-         // delete_interpolation_method_data_request_stack(data_request[j], 1);
+         delete_interpolation_method_data_request_stack(data_request[j], 1);
       }
 
       for (int i = 0; i < NUM_SRC; ++i)
