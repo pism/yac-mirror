@@ -674,7 +674,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
    init_interpolation_plan_element_wpointsum(plan, *(data->num_interpolated_points),
                                      src_indices, num_src_per_tgt, weights,
-                                     &num_remote_points, num_pointsets);
+                                     num_remote_points_, num_pointsets);
 
    free(num_remote_points_);
    free(num_src_per_tgt);
