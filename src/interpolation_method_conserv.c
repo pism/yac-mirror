@@ -517,12 +517,12 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
         free (data->weight_provenance[i].servant_ranks);
 
       }
-
-      // write back the data that was reduced by the cells that are interpolated by
-      // another source process
-
-      data->num_cells = new_num_cells;
     }
+
+    // write back the data that was reduced by the cells that are interpolated by
+    // another source process
+
+    data->num_cells = new_num_cells;
   }
 }
 // -----------------------------------------------------------------------------
