@@ -966,6 +966,17 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
   free(send_msg);
 }
 
+static unsigned translate_rank(unsigned rank, unsigned * ranks, unsigned num_ranks) {
+
+   for (unsigned i = 0; i < num_ranks; ++i)
+      if (rank == ranks[i])
+         return i;
+
+   abort_message("ERROR: could not translate rank\n", __FILE__, __LINE__);
+
+   return -1;
+}
+
 // -----------------------------------------------------------------------------
 
 static void
@@ -1006,6 +1017,11 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
 
   unsigned comm_rank = get_comm_rank(*comm);
+  unsigned comm_size = get_comm_size(*comm);
+  unsigned * domain_to_global_ranks = malloc(comm_size * sizeof(*domain_to_global_ranks));
+
+  comm_translate_ranks(*get_communicator(method_conserv->search), *comm,
+                       domain_to_global_ranks);
 
   // Loop over all target cells
 
@@ -1015,6 +1031,12 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     struct source_search_results const * source_target_relation =
       get_search_results_for_tgt_cell(method_conserv->search, global_ids[n]);
+
+    // if there are no search results for a requested cell, we do not know how the
+    // other source processes handle this cell -> we cannot deal with it
+    if (source_target_relation == NULL)
+      abort_message("ERROR: there are no search results for a requested cell\n",
+                    __FILE__, __LINE__);
 
     // Build target cell
 
@@ -1060,7 +1082,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
       for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i )
         weight_provenance[n].master_rank =
           MIN(weight_provenance[n].master_rank,
-              source_target_relation->other_src_ranks[i]);
+              translate_rank(source_target_relation->other_src_ranks[i],
+                             domain_to_global_ranks, comm_size));
 
       if ( comm_rank == weight_provenance[n].master_rank ) {
         weight_provenance[n].nbr_servant_ranks =
@@ -1070,7 +1093,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                    sizeof(*(weight_provenance[n].servant_ranks)) );
         for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i )
           weight_provenance[n].servant_ranks[i] =
-            source_target_relation->other_src_ranks[i];
+            translate_rank(source_target_relation->other_src_ranks[i],
+                           domain_to_global_ranks, comm_size);
 
       } else // servants get negative numbers, used to distinguish later
         weight_provenance[n].nbr_servant_ranks =
@@ -1303,6 +1327,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   free(sends_rank_list);
   free(receives_rank_list);
   free(send_msg);
+  free(domain_to_global_ranks);
 
   // receive first header to get the length of data, all
   // following header messages are received inside recv_callback_weights
