@@ -551,7 +551,7 @@ check_for_remote_cells ( unsigned * num_remote_cells,
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
   int comm_rank = get_comm_rank(*comm);
 
-  unsigned i, k;
+  unsigned i, j, k;
   int remote_cells_size = 0;
   int remote_cell_ranks_size = 0;
 
@@ -566,6 +566,13 @@ check_for_remote_cells ( unsigned * num_remote_cells,
     for  ( k = 0; k < weight_provenance[i].nbr_weights; ++k ) {
 
       if ( weight_provenance[i].weight[k].rank != comm_rank ) {
+
+        // avoid double entries
+        for (j = 0; j < *num_remote_cells; ++j)
+          if ((*remote_cells)[j] == weight_provenance[i].weight[k].global_cell_id)
+            break;
+
+        if ((j != *num_remote_cells) && (*num_remote_cells > 0)) continue;
 
         // remote cells
         *num_remote_cells = *num_remote_cells + 1;
@@ -652,6 +659,10 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
         int index = index_location ( num_remote_cells, remote_cells,
                                      weight_provenance[n].weight[i].global_cell_id );
+
+        if (index == -1)
+          abort_message("ERROR: could not find source point in remote data\n",
+                        __FILE__, __LINE__);
 
         src_indices[3*num_src_indices+0] = 0;
         src_indices[3*num_src_indices+1] = points_idx;
