@@ -556,3 +556,44 @@ void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell cell_b, 
   * edge_index_b = index_b;
   return;
 }
+
+
+void correct_weights ( unsigned nSourceCells, double * weight ) {
+
+  static unsigned maxIter = 10; // number of iterations to get better accuracy of the weights
+  static double const tol = 1.0e-15;
+
+  unsigned n;
+  unsigned iter;
+
+  double weight_diff;
+  double weight_sum;
+
+  for ( iter = 0; iter < maxIter; iter++ ) {
+
+    weight_sum = 0.0;
+
+    if ( iter == 0 ) {
+      for ( n = 0; n < nSourceCells; n++ ) {
+        weight_sum += weight[n];
+      }
+    }
+    else {
+      for ( n = 0; n < nSourceCells; n++ ) {
+        weight[n] += weight[n] * weight_diff;
+        weight_sum += weight[n];
+      }
+    }
+    weight_diff = 1.0 - weight_sum;
+#ifdef VERBOSE
+    printf ("weight sum is %.15f \n", weight_sum); 
+    printf ("weights are   %.15f %.15f %.15f  %.15f \n", weight[0],weight[1],weight[2],weight[3] ); 
+#endif
+    if ( fabs(weight_diff) < tol ) break;
+  }
+  if ( fabs(weight_diff) > tol ) {
+#ifdef VERBOSE
+    printf ("weight sum is %.15f \n", weight_sum);
+#endif
+  }
+}

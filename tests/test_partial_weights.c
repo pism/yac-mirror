@@ -43,8 +43,6 @@
 #include "utils.h"
 #include "tests.h"
 
-void correct_weights ( unsigned nSourceCells, double * weight );
-
 int main (void) {
 
   /* For the test at the Equator we cannot get better than 1.0e-11, while
@@ -340,43 +338,3 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-void correct_weights ( unsigned nSourceCells, double * weight ) {
-
-  static unsigned maxIter = 10; // number of iterations to get better accuracy of the weights
-  static double const tol = 1.0e-15;
-
-  unsigned n;
-  unsigned iter;
-
-  double weight_diff;
-  double weight_sum;
-
-  for ( iter = 0; iter < maxIter; iter++ ) {
-
-    weight_sum = 0.0;
-
-    if ( iter == 0 ) {
-      for ( n = 0; n < nSourceCells; n++ ) {
-        weight_sum += weight[n];
-      }
-    }
-    else {
-      for ( n = 0; n < nSourceCells; n++ ) {
-        weight[n] += weight[n] * weight_diff;
-        weight_sum += weight[n];
-      }
-    }
-    weight_diff = 1.0 - weight_sum;
-#ifdef VERBOSE
-    printf ("weight sum is %.15f \n", weight_sum); 
-    for ( n = 0; n < nSourceCells; n++ ) printf ("weights are %.15f \n", weight[n] ); 
-#endif
-    if ( fabs(weight_diff) < tol ) break;
-  }
-  if ( fabs(weight_diff) > tol ) {
-#ifdef VERBOSE
-    printf ("weight sum is %.15f \n", weight_sum);
-#endif
-    PUT_ERR("Partial weights do not sum up to 1.0!\n");
-  }
-}
