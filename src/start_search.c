@@ -49,6 +49,7 @@
 #include "interpolation_method_avg.h"
 #include "interpolation_method_nnn.h"
 #include "interpolation_method_fixed.h"
+#include "interpolation_method_conserv.h"
 #include "field_interpolation.h"
 
 struct interpolation_method **fill_interpolation_method_stack ( struct coupling_field *cpl_field,
@@ -411,9 +412,7 @@ struct interpolation_method **fill_interpolation_method_stack ( struct coupling_
 
         printf ("CONSERVATIVE: enforced_conservation: %i, partial_coverage: %i\n", enforced_cons, partial_cov);
 
-        abort_message ( "ERROR: start_search: conservative remapping not yet implemented!", __FILE__, __LINE__ );
-
-        //interpolation_method_stack[j] = new_interpolation_method_cons_remap ( search, cpl_field, 0 );
+        interpolation_method_stack[j] = new_interpolation_method_conserv ( search, cpl_field, 0 );
         break;
       }
 
