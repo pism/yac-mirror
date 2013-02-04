@@ -45,6 +45,12 @@ struct polygon {
   struct point * vertex;           //!< M vertices in deg lon and deg lat of the polynom
 };
 
+struct polygons {
+  unsigned maxPA;                  //!< already allocated memory for partial areas
+  struct polygon * part_area;
+  struct polygon target;
+};
+
 /**
   * \brief allocates the memory for the polygon
   *
@@ -54,9 +60,10 @@ struct polygon {
   * @param[in] N            number of source cells
   * @param[in] source_cell  list of source cells
   * @param[in] target_cell  target cell
+  * @param[in] polygons     struct containing polygons for target and partial area
   *
  **/
-void polygon_init ( unsigned const N, struct grid_cell * source_cell, struct grid_cell target_cell );
+void polygon_init ( unsigned const N, struct grid_cell * source_cell, struct grid_cell target_cell, struct polygons *polygons );
 
 /**
   * \brief cell clipping to get the polygon describing the intersections
@@ -72,11 +79,15 @@ void polygon_init ( unsigned const N, struct grid_cell * source_cell, struct gri
   * @param[in] N            number of source cells
   * @param[in] source_cell  list of source cells
   * @param[in] target_cell  target cell
+  * @param[in] polygons     struct containing polygons for target and partial area
   *
   * \remark Valid for convex cells only!
   *
  **/
-void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell );
+void polygon_clipping ( unsigned N,
+			struct grid_cell * source_cell,
+			struct grid_cell target_cell,
+			struct polygons *polygons );
 
 /**
   * \brief calculates interpolation weights for conservative remapping
@@ -111,10 +122,10 @@ void polygon_partial_weights ( unsigned N, struct grid_cell * source_cell, struc
 /**
   * \brief destroys the memory of the polygon allocated by polygon_init
   *
-  * @param[in]  N                 number of source cells
+  * @param[in] polygons     struct containing polygons for target and partial area
   *
  **/
-void polygon_destroy ( unsigned const N );
+void polygon_destroy ( struct polygons *polygons );
 
 /**
   * \brief correct interpolation weights
