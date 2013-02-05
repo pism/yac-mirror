@@ -1029,6 +1029,9 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
   init_grid_cell ( &TargetCell );
 
+  struct polygons polygons;
+  polygon_create ( &polygons );
+
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(method[0]);
   method_conserv->data_request = data_request;
@@ -1175,7 +1178,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     ENSURE_ARRAY_SIZE ( weights, nmaxWeights, nSourceCells );
 
-    polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weights );
+    polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weights, &polygons );
 
     for ( i = 0; i < nSourceCells; ++i )
       weight_provenance[n].weight[i].value = weights[i];
@@ -1184,6 +1187,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   free(weights);
 
   // from here on we work with the weight_provenance data, which does not contain any halo cells
+
+  polygon_destroy ( &polygons );
 
   for ( i = 0; i < initialisedSourceCells; ++i )
     free_grid_cell ( &SourceCell[i] );

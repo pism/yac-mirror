@@ -68,6 +68,10 @@ int main (void) {
 
   enum edge_type quad_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
+  struct polygons polygons;
+
+  polygon_create ( &polygons );
+
   SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
 
   for ( n = 0; n <  nSourceCells; n++ ) {
@@ -163,7 +167,7 @@ int main (void) {
   SourceCell[3].coordinates_x[3] =  1.0;
   SourceCell[3].coordinates_y[3] = -0.6; 
 
-  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
+  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
 
   correct_weights ( nSourceCells, weight );
 
@@ -236,7 +240,7 @@ int main (void) {
   SourceCell[3].coordinates_x[3] =  -45.0;
   SourceCell[3].coordinates_y[3] =   88.5; 
 
-  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
+  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
 
   correct_weights ( nSourceCells, weight );
 
@@ -279,7 +283,7 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = -180.0;
   SourceCell[0].coordinates_y[3] =  -60.0;
 
-  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
+  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
 
   if ( fabs(weight[0]-1.0) > epsilon ) {
     printf ("weight %lf\n", weight[0] );
@@ -311,7 +315,7 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = -180.0;
   SourceCell[0].coordinates_y[3] =   90.0;
 
-  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight );
+  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
 
   if ( fabs(weight[0]-1.0) > epsilon ) {
     printf ("weight %lf\n", weight[0] );
@@ -334,6 +338,8 @@ int main (void) {
 
   free (TargetCell.coordinates_x);
   free (TargetCell.coordinates_y);
+
+  polygon_destroy ( &polygons );
 
   return TEST_EXIT_CODE;
 }

@@ -46,8 +46,11 @@ struct polygon {
 };
 
 struct polygons {
-  unsigned maxPA;                  //!< already allocated memory for partial areas
-  struct polygon * part_area;
+  unsigned maxTCv;                 //!< maximum number of target cell vertices
+  unsigned maxPC;                  //!< already allocated memory for partial cells
+  unsigned maxPCv;                 //!< maximum number of partial cell vertices
+  unsigned initialised;            //!< number of initialsed partial cells
+  struct polygon * partial_cell;
   struct polygon target;
 };
 
@@ -112,12 +115,25 @@ void polygon_clipping ( unsigned N,
   * @param[in]  source_cell       list of source cells
   * @param[in]  target_cell       target cell
   * @param[out] partial_weights   list of N partial weigths, one weight for each source-target intersection 
+  * @param[in] polygons     struct containing polygons for target and partial area
   *
   *
   * \remark Valid for convex cells only!
   *
  **/
-void polygon_partial_weights ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell, double * partial_weights );
+void polygon_partial_weights ( unsigned N,
+                               struct grid_cell * source_cell,
+                               struct grid_cell target_cell,
+                               double * partial_weights,
+                               struct polygons * polygons );
+
+/**
+  * \brief creates basic struct for the polygons
+  *
+  * @param[in] polygons     struct containing polygons for target and partial area
+  *
+ **/
+void polygon_create ( struct polygons *polygons );
 
 /**
   * \brief destroys the memory of the polygon allocated by polygon_init
