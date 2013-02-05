@@ -242,12 +242,12 @@ void polygon_clipping ( unsigned N,
 #endif
 
       while ( fabs(source_cell[n].coordinates_y[source_edge%ncs]) == 90.0 &&
-              fabs(source_cell[n].coordinates_y[source_edge+1%ncs]) == 90.0 ) {
+              fabs(source_cell[n].coordinates_y[(source_edge+1)%ncs]) == 90.0 ) {
          source_edge++;
          source_edge_count++;
       }
       while ( fabs(target_cell.coordinates_y[target_edge%nct]) == 90.0 &&
-              fabs(target_cell.coordinates_y[target_edge+1%nct]) == 90.0 ) {
+              fabs(target_cell.coordinates_y[(target_edge+1)%nct]) == 90.0 ) {
          target_edge++;
          target_edge_count++;
       }
