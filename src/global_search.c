@@ -405,10 +405,10 @@ void pack_multi_overlap_cells(struct global_search * search, int ** pack_buffer_
 
       // increment global_id counter of smallest rank until it is not smaller than
       // the second smallest
-      while ((search->tgt_search_results[smallest_idx[0]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[0]]] <
-              search->tgt_search_results[smallest_idx[1]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[1]]]) &&
-             (curr_global_tgt_id_per_rank[smallest_idx[0]] <
-              search->tgt_search_results[smallest_idx[0]].num_global_tgt_ids))
+      while ((curr_global_tgt_id_per_rank[smallest_idx[0]] <
+              search->tgt_search_results[smallest_idx[0]].num_global_tgt_ids) &&
+             (search->tgt_search_results[smallest_idx[0]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[0]]] <
+              search->tgt_search_results[smallest_idx[1]].global_tgt_ids[curr_global_tgt_id_per_rank[smallest_idx[1]]]))
          curr_global_tgt_id_per_rank[smallest_idx[0]]++;
 
       // if smallest and second smallest global_tgt_id are identical
