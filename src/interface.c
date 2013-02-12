@@ -321,19 +321,23 @@ void yac_cdef_points_reg2d ( int const subdomain_id,
 
   location = get_location(located);
 
+  double * user_x_points = NULL;
+  double * user_y_points = NULL;
+
   if (subdomain->is_final)
     get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
   else
     get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
 
-  double * user_x_points;
-  double * user_y_points;
+  if (x_points != NULL) {
+    user_x_points = malloc(point_array_size[0] * sizeof(*user_x_points));
+    memcpy(user_x_points, x_points, point_array_size[0] * sizeof(*user_x_points));
+  }
 
-  user_x_points = malloc(point_array_size[0] * sizeof(*user_x_points));
-  user_y_points = malloc(point_array_size[1] * sizeof(*user_y_points));
-
-  memcpy(user_x_points, x_points, point_array_size[0] * sizeof(*user_x_points));
-  memcpy(user_y_points, y_points, point_array_size[1] * sizeof(*user_y_points));
+  if (y_points != NULL) {
+    user_y_points = malloc(point_array_size[1] * sizeof(*user_y_points));
+    memcpy(user_y_points, y_points, point_array_size[1] * sizeof(*user_y_points));
+  }
 
   struct points * points;
 
@@ -367,19 +371,23 @@ void yac_cdef_points_unstruct ( int const subdomain_id,
 
   location = get_location(located);
 
+  double * user_x_points = NULL;
+  double * user_y_points = NULL;
+
   if (subdomain->is_final)
     get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
   else
     get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
 
-  double * user_x_points;
-  double * user_y_points;
+  if (x_points != NULL) {
+    user_x_points = malloc( nbr_points * sizeof (user_x_points[0]));
+    memcpy(user_x_points, x_points, nbr_points * sizeof(user_x_points[0]));
+  }
 
-  user_x_points = malloc( nbr_points * sizeof (user_x_points[0]));
-  user_y_points = malloc( nbr_points * sizeof (user_y_points[0]));
-
-  memcpy(user_x_points, x_points, nbr_points * sizeof(user_x_points[0]));
-  memcpy(user_y_points, y_points, nbr_points * sizeof(user_y_points[0]));
+  if (y_points != NULL) {
+    user_y_points = malloc( nbr_points * sizeof (user_y_points[0]));
+    memcpy(user_y_points, y_points, nbr_points * sizeof(user_y_points[0]));
+  }
 
   struct points * points;
 
