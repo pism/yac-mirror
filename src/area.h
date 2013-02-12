@@ -167,7 +167,7 @@ double triangle_area ( struct polygon polygon );
   *
   *  S = [ Theta - (n-2) * pi ] * R*R
   *
-  *  @param[in] polygon polygon for which he area shal be calculated
+  *  @param[in] polygon polygon for which he area shall be calculated
   *
   **/
 
@@ -195,7 +195,7 @@ double polygon_area ( struct polygon polygon );
   *
   *  S = [ Theta - (n-2) * pi ] * R*R
   *
-  *  @param[in] polygon polygon for which he area shal be calculated
+  *  @param[in] polygon polygon for which he area shall be calculated
   *
   **/
 double girards_area ( struct polygon polygon );

@@ -82,10 +82,10 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
 
       get_grid_cell (src_grid, src_index, &src_grid_cell);
 
-      //check whether the current stack can hold the inital number of tgt cells
+      //check whether the current stack can hold the initial number of tgt cells
       ENSURE_ARRAY_SIZE(stack, curr_stack_size,
                         initial_src_to_tgt_dep.num_deps_per_element[src_index]);
-      // add inital results to stack
+      // add initial results to stack
       num_elements_on_stack = 0;
       {
          unsigned const * initial_src_deps = 
@@ -111,7 +111,7 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
          // check overlap between src and tgt cell
          // TODO: this check needs to be revisited because it has problems at the
          //       poles and does not take different properties of regular and
-         //       unstructured grids into accout
+         //       unstructured grids into account
          if (check_overlap_cells(src_grid_cell, tgt_grid_cell)) {
 
             //check whether the current dependency list can hold another dependency

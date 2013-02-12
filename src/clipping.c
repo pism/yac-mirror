@@ -462,7 +462,7 @@ void polygon_init ( unsigned const N,
                     struct polygons *polygons ) {
   unsigned n;
 
-  unsigned maxM;                          // naximum possible degree of the polygon
+  unsigned maxM;                          // maximum possible degree of the polygon
 
   unsigned nct = target_cell.num_corners; // number of vertices of target cell
   unsigned ncs = 0;                       // number of vertices of source cell

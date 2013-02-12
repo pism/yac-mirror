@@ -140,9 +140,9 @@ void comm_bsend(void const * send_buffer, unsigned count, enum comm_data_type da
  * @param[in] source rank in comm of the sender
  * @param[in] tag tag for identifying the message
  * @param[in] comm
- * @param[in] user_data a pointer that is passt to recv_callback or recv_callback_cancel if the respective routine is called
+ * @param[in] user_data a pointer that is passed to recv_callback or recv_callback_cancel if the respective routine is called
  * @param[in] recv_callback pointer to a routine that is called once the message is received
- * @param[in] recv_callback_cancel pointer to a routine that is called once this receive is cancelled
+ * @param[in] recv_callback_cancel pointer to a routine that is called once this receive is canceled
  * @see comm_cancel_recv
  *
  * \remark NULL is a valid value for user_data, recv_callback, and recv_callback_cancel
@@ -316,7 +316,7 @@ void comm_unpack(void * in_buffer, int in_size, int * position,
  * @remarks the user needs to provide an array for rank that needs to be big
  *          enougth for all ranks of comm_b
  * @remarks all processes of comm_b must be within comm_a, otherwise the result
- *          is undefinede
+ *          is undefined
  * @remarks the translated ranks are ordered by the order of ranks in comm_b
  */
 void comm_translate_ranks(struct communicator comm_a, struct communicator comm_b,

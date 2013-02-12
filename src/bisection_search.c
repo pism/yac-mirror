@@ -38,10 +38,10 @@
 #endif
 
 /** \file bisection_search.c
- *  \brief bisction search along 1d arrays
+ *  \brief bisection search along 1d arrays
  **/
 
-/** bisection seach for double arrays
+/** bisection search for double arrays
  *
  * @param[in]  data         double data array to be searched
  * @param[in]  data_length  length of data array

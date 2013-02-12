@@ -490,7 +490,7 @@ void free_data_exchange(struct data_exchange * exchange) {
 
    comm_size = get_comm_size(*(exchange->comm));
 
-   // for al
+   // for all
    for (i = 0; i < comm_size; ++i)
       free_exchange_data(exchange->data + i);
    free(exchange->data);

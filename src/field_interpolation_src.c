@@ -348,7 +348,7 @@ process_collected_target_requests(struct field_interpolation_src * interp_src,
 }
 
 /**
- * receives and collectes the points that have to be interpolated
+ * receives and collects the points that have to be interpolated
  * by the target processes
  *
  * once all points are collected an interpolation method stack

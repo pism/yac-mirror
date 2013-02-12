@@ -86,7 +86,7 @@ int create_task_list ( int nbr_transient_couples,
   nbr_final_searches = 1;
   nbr_basic_searches = 1;
 
-  /* First, we establish the complete list for the final seach. Out of this
+  /* First, we establish the complete list for the final search. Out of this
      a possibly reduced list is generated for the initial search, a search
      which does not consider any interpolation but just performs a cell search
      for all couples. Note that a cell search is the starting point for all

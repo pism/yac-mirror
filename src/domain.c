@@ -310,6 +310,7 @@ int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
          return subdomain->edge.global_ids;
       default:
          abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+         break;
    };
 
    // routine will never reach this points
@@ -321,7 +322,7 @@ unsigned is_halo_value(struct domain * domain, unsigned subdomain_idx,
 
    if (subdomain_idx >= domain->num_subdomains) {
 
-      abort_message ( "ERROR: subdmain index too large", __FILE__, __LINE__ );
+      abort_message ( "ERROR: subdomain index too large", __FILE__, __LINE__ );
    }
 
    struct subdomain * subdomain;
@@ -342,6 +343,7 @@ unsigned is_halo_value(struct domain * domain, unsigned subdomain_idx,
          break;
       default:
          abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+         break;
    }
 
    if (rank == NULL) {
@@ -390,6 +392,7 @@ struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdo
          return subdomain->edge.halo_points;
       default:
          abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+         break;
    };
 
    // routine will never reach this points
@@ -788,7 +791,7 @@ void pack_domain(struct domain * domain, int * global_cell_ids,
 
       if (num_matching_cells > 0) {
 
-         // pack the reqested data into the buffers
+         // pack the requested data into the buffers
          pack_subdomain(domain->subdomains[i], local_cell_ids, num_matching_cells,
                         dble_buf, dble_buf_offset, &dble_buf_data_size, dble_buf_size,
                         int_buf, int_buf_offset, &int_buf_data_size, int_buf_size);

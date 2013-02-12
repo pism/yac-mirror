@@ -150,7 +150,7 @@ struct tgt_point_results {
    double distance; //!< distance between the source and target point in rad
    int global_id;   //!< global id of the source point
 
-   int is_local;    //!< true if the point is available in the local domaion
+   int is_local;    //!< true if the point is available in the local domain
 
    union {
 
@@ -167,13 +167,13 @@ struct tgt_point_results {
 };
 
 /**
- * contains all temorary search specific data for one target point
+ * contains all temporary search specific data for one target point
  */
 struct tgt_point_search_data {
 
    int global_id;                 //!< global id of the target point
    struct bounding_circle circle; //!< current bounding circle used to identify
-                                  //!< potential source points (the center of the
+                                  //!< potential source points (the centre of the
                                   //!< bounding circle is the target point)
 
    struct tgt_point_results * results; //!< the source points found for the target point
@@ -183,7 +183,7 @@ struct tgt_point_search_data {
       unsigned subdomain_id;
       int global_id;
    } * local_cells; //!< contains all local (including halo) cells that have
-                    //!< beeen and have to be checked for the target point \n
+                    //!< been and have to be checked for the target point \n
                     //!< the first "num_processed_cells" entries contain
                     //!< cells that have already been processes, these are
                     //!< followed by "num_cells_to_be_processed" cells that
@@ -775,7 +775,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
 
       curr_tgt_point_data = search_data->tgt_point_data + i;
 
-      // get the bounding circle of the previouse call to
+      // get the bounding circle of the previous call to
       // nnn_search_local for this target points
       prev_circle = curr_tgt_point_data->circle;
 

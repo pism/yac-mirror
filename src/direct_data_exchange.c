@@ -82,7 +82,7 @@ static void generate_tag_string(char * buf, char const * domain_a,
 
 // local routine:
 // generates unique tags for the direct exchange initialisation process
-// via function call get_unique_comm_tag which delivers a hsh value
+// via function call get_unique_comm_tag which delivers a hash value
 // based on the (hopefully) unique tag string ( str_global_ids_exchange_*_tag ).
 void generate_direct_exchange_tags(struct data_exchange * exchange) {
 

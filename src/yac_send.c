@@ -272,7 +272,7 @@ int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
                return ierror;
             }
 
-            /* Initialize newly allocated parts of control vectors */
+            /* Initialise newly allocated parts of control vectors */
 #pragma vdir vector
             for (i=nalloc; i < max_alloc; i++) {
                requests[i] = MPI_REQUEST_NULL;
@@ -388,7 +388,7 @@ int free_buffers (long long len_bytes, int free_memory)
          return imin;
       }
 
-      /* no request fullfilled ? */
+      /* no request fulfilled ? */
 
 
       if (! flag || ind == MPI_UNDEFINED) return imin;

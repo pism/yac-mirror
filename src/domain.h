@@ -119,7 +119,7 @@ struct domain {
 };
 
 /**
- * initiates a subdomain making no assumtion on the underlying grid data
+ * initiates a subdomain making no assumption on the underlying grid data
  * @param[out] subdomain %subdomain to be initialised
  * @param[in] grid pointer to valid %grid structure
  * @param[in] comm communicator containing all processes that are part of the same global %domain
@@ -132,7 +132,7 @@ struct domain {
  *
  * \remark the position of each point in the global_*_ids and *_is_on_rank array matches its respective local id
  * \remark if not needed that user can provide NULL for global_*_ids and its matching *_is_on_rank array
- * \remark the routine makes no copy of the arrays associated with the global_*_ids and *_is_on_rank arrays, pointers to global_*_ids are stored interally for later use
+ * \remark the routine makes no copy of the arrays associated with the global_*_ids and *_is_on_rank arrays, pointers to global_*_ids are stored internally for later use
  */
 void init_subdomain_unstruct(struct subdomain * subdomain,
                              struct grid * grid,
@@ -237,7 +237,7 @@ unsigned is_halo_value(struct domain * domain, unsigned subdomain_idx,
  * @param[in,out] buffer matching global ids are written to this buffer (if required the buffer is reallocated)
  * @param[in] buffer_offset number of elements already in the buffer (this data is not overwritten by this routine)
  * @param[out] data_size number of elements added to the buffer by this routine
- * @param[in,out] buffer_size size of buffer (this is adjusted in case this routine reallocats buffer)
+ * @param[in,out] buffer_size size of buffer (this is adjusted in case this routine reallocates buffer)
  * @param[in] include_remote_points indicates whether this routine is supposed to take halo points into account
  *
  * \remark *buffer == NULL and *buffer_size = 0 are valid values
@@ -293,8 +293,8 @@ unsigned get_num_halo_points(struct subdomain subdomain, enum location data_loca
  * gets the halo points of a subdomain for a given rank
  * @param[in] subdomain
  * @param[in] data_location indicates whether the user wants the halo points of the corners, cell, or edges
- * @param[out] global_ids array containing the global ids of points the are located on the proces with the given rank
- * @param[out] local_ids array containing the local ids of points the are located on the proces with the given rank
+ * @param[out] global_ids array containing the global ids of points the are located on the process with the given rank
+ * @param[out] local_ids array containing the local ids of points the are located on the process with the given rank
  * @param[in] rank the rank of a process in the domain communicator
  * @see get_num_halo_points
  *
@@ -353,7 +353,7 @@ void get_subdomain_extents(struct domain domain,
 /**
  * gets all cells of a domain that have an overlap with the given extent
  * @param[in] domain
- * @param[in] extent extent agains which the cells of the domain are being tested
+ * @param[in] extent extent against which the cells of the domain are being tested
  * @param[in,out] matching_cells array containing the matching cells (if required the array will be reallocated)
  * @param[in,out] curr_matching_cells_array_size size of matching_cells array (if the matching_cells array is reallocated the size will be updated as well)
  * @param[in,out] global_ids global ids of the cells being found (if required the array will be reallocated)

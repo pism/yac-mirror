@@ -21,4 +21,6 @@ Makefile
 libyac.a
 libgridio.a
 a.out
+.project
+.cproject
 

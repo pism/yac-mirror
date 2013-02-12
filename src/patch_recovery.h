@@ -39,7 +39,7 @@
 /**  Calculation of abscissas for Gauss-Legendre Polynomials
   *  for Linear-Domain Gauss-Legendre Quadratures
   *
-  *  Adopted from Numerical Recipies 3rd Ed., Press et. al., 2007.
+  *  Adopted from Numerical Recipes 3rd Ed., Press et. al., 2007.
   *
   *  For results see e.g.
   *
@@ -50,10 +50,10 @@
   *
   *  Given an n this routine returns arrays x and w of lengths n,
   *  containing the abscissas of the Gauss-Legendre
-  *  n-point quadrature formula in the intervall [-1,1].
+  *  n-point quadrature formula in the interval [-1,1].
   *
   *  @param[in]  n         size of abscissa and weight
-  *  @param[out] abscissa  abscissa of the Gauss-Legendre n-poit quadrature formula
+  *  @param[out] abscissa  abscissa of the Gauss-Legendre n-point quadrature formula
   *
  **/
 
@@ -135,7 +135,7 @@ unsigned get_number_of_quadrature_points ( unsigned order );
   *
   *  
   *  @param[in]  nbr_points           number of points to be transformed
-  *  @param[in]  cell                 containing the vertex coordinatesof the target triangle
+  *  @param[in]  cell                 containing the vertex coordinates of the target triangle
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
   *  @param[out] transformed_location transformed Gauss quadrature points
   *
@@ -181,7 +181,7 @@ void triangle_to_reference ( unsigned nbr_points, struct grid_cell cell,
   *
   *  
   *  @param[in]  nbr_points           number of points to be transformed
-  *  @param[in]  cell                 containing the vertex coordinatesof the target quadrilateral
+  *  @param[in]  cell                 containing the vertex coordinates of the target quadrilateral
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
   *  @param[out] transformed_location transformed Gauss quadrature points
   *
@@ -194,12 +194,12 @@ void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
 /**  Set the polynomial terms x, y, xy, etc.
   *
   *  Pairs of locations (x,y) are provided on input. Based on the requested order of the
-  *  polynomial the linear, quadratic and qubic terms for the matric P are calculated
+  *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
   *  to later solve Pa = b.
   *  
-  *  @param[in]  order        order of the polynomial ( 1 | 2 | 3 ), determines the number of colums
+  *  @param[in]  order        order of the polynomial ( 1 | 2 | 3 ), determines the number of columns
   *  @param[in]  nbr_rows     number of rows of P, i.e. the number of coordinates
-  *  @param[in]  coordinates  cartesian corrdinates
+  *  @param[in]  coordinates  cartesian coordinates
   *  @param[in]  reference    reference by which the patch will be shifted
   *  @param[out] P            returned matrix
   *
@@ -210,11 +210,11 @@ void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point *coo
 /**  Determine the unknown coefficients used a least square fit
   *
   *  Pairs of b(x,y) are provided on input. Based on the requested order of the
-  *  polynomial the linear, quadratic and qubic terms for the matric P are calculated
+  *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
   *  to later solve Pa = b.
   *  
   *  @param[in]  nbr_points  number of sampling (Gauss) points
-  *  @param[in]  nbr_coeff   number of coefficients of the polyomial
+  *  @param[in]  nbr_coeff   number of coefficients of the polynomial
   *  @param[in]  P           polynomial terms x, y, xy, ... for locations of Gauss points
   *  @param[out] a           unknown coefficients
   *  @param[in]  b           value at Gauss points
@@ -231,8 +231,8 @@ void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, doub
   *  The advantage of this projection is that all great circles appear as straight lines in the projection.
   *
   *  @param[in]  nbr_points  number of points to be transformed
-  *  @param[in]  deg_phi_c   center latitude in degree
-  *  @param[in]  deg_lam_c   center longitude in degree
+  *  @param[in]  deg_phi_c   centre latitude in degree
+  *  @param[in]  deg_lam_c   centre longitude in degree
   *  @param[in]  deg_phi     point longitudes in degree (of size nbr_points)
   *  @param[in]  deg_lam     point latitudes in degree (of size nbr_points)
   *  @param[out] x           x-coordinate of projected point
@@ -246,12 +246,12 @@ void gnomonic_projection ( unsigned nbr_points, double deg_lam_c, double deg_phi
 /**  Returns a value for the patch at a given location
   *
   *  Pairs of locations (x,y) are provided on input. Based on the requested order of the
-  *  polynomial the linear, quadratic and qubic terms for the matric P are calculated
+  *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
   *  to later solve Pa = b.
   *  
   *  @param[in] nbr_coeff   number of coefficients of the polynomial
   *  @param[in] P           matrix P containing the polynomial terms
-  *  @param[in] a           coefficients of the polyomial
+  *  @param[in] a           coefficients of the polynomial
   *
  **/
 

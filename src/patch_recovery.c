@@ -39,7 +39,7 @@
 
 static double const Pi = 3.14159265358979323846264338327950288;
 
-/* Abcissa (and weights) for 2D elements */
+/* Abscissa (and weights) for 2D elements */
 
 void linear_gauss_legendre ( unsigned order, double * x ) {
 
@@ -49,7 +49,7 @@ void linear_gauss_legendre ( unsigned order, double * x ) {
 
   double p1, p2, p3, pp, z, z1;
 
-  /* roots are symmetric in the intervall so we only have to find half of them */
+  /* roots are symmetric in the interval so we only have to find half of them */
 
   m = (order+1)/2;
 
@@ -81,7 +81,7 @@ void linear_gauss_legendre ( unsigned order, double * x ) {
 
     } while ( fabs(z-z1) > epsilon );
 
-    /* abcsissa and its symmetric counterpart already scaled to [-1,1] */
+    /* Abscissa and its symmetric counterpart already scaled to [-1,1] */
 
     x[i]         = -z;
     x[order-1-i] =  z;
@@ -384,11 +384,11 @@ void triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
 
 /* Interface to LAPACK routines
 
-   dgels: solve the linear least squares problem  min || b - Pa ||²
+   dgels: solve the linear least squares problem  min || b - Pa ||ï¿½
 
    P_1 = a0 + a1 * x + a2 * y
-   P_2 = a0 + a1 * x + a2 * y + a3 * x² + a4 * xy + a5 * y²
-   P_3 = a0 + a1 * x + a2 * y + a3 * x² + a4 * xy + a5 * y² + a6 * x²y + a6 * y²x + a8 * x³ + a9 * y³  
+   P_2 = a0 + a1 * x + a2 * y + a3 * xï¿½ + a4 * xy + a5 * yï¿½
+   P_3 = a0 + a1 * x + a2 * y + a3 * xï¿½ + a4 * xy + a5 * yï¿½ + a6 * xï¿½y + a6 * yï¿½x + a8 * xï¿½ + a9 * yï¿½  
 
    For P_1 and for Gauss points, this would look like e.g.:
  
@@ -531,9 +531,9 @@ void gnomonic_projection ( unsigned nbr_points, double deg_lam_c, double deg_phi
     double cos_lam_d = cos(lam_diff);
 
     /* calculate the scale factor in a direction perpendicular
-       to the radius from the center of the map which is equivalnet
+       to the radius from the centre of the map which is equivalent
        to the inverse of the cosine of the angular distance of a
-       given point from the center of projection on a unit sphere */
+       given point from the centre of projection on a unit sphere */
 
     double k = 1.0 / ( sin_phi_c * sin_phi + cos_phi_c * cos_phi * cos_lam_d );
 

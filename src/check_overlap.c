@@ -164,7 +164,7 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
   *    - 2nd bit will be set if q is between a and b
   *    - 3rd bit will be set if p is between c and d
   *    - 4th bit will be set if q is between c and d
-  *    - 5th bit will be set if both greate circles are identically
+  *    - 5th bit will be set if both great circles are identically
   *
   * based on
   * - http://www.geoclub.de/viewtopic.php?f=54&t=29689
@@ -314,7 +314,7 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
  * if p and q are != NULL they contain the intersection points
  * the return value is:
  *      - 0 if the intersection points are neither between (a and b) or (c and d)
- *      - -1 if an error occured
+ *      - -1 if an error occurred
  *      - 1st bit will be set if p is between a and b
  *      - 2nd bit will be set if q is between a and b
  *      - 3rd bit will be set if p is between c and d
@@ -429,7 +429,7 @@ int latcxlatc (struct edge edge_a, struct edge edge_b,
  * if p and q are != NULL they contain the intersection points
  * the return value is:
  *      - 0 if the intersection points are neither between (a and b) or (c and d)
- *      - -1 if an error occured
+ *      - -1 if an error occurred
  *      - 1st bit will be set if p is between a and b
  *      - 2nd bit will be set if q is between a and b
  *      - 3rd bit will be set if p is between c and d
@@ -556,12 +556,12 @@ int loncxlonc (struct edge edge_a, struct edge edge_b,
 
 /** \brief compute the intersection point of a meridian and a parallel
  *
- * compute the intersection points of a circle of longitue (defined by a and b)
+ * compute the intersection points of a circle of longitude (defined by a and b)
  * and a circle of latitude (defined by c and d)
  * if p and q are != NULL they contain the intersection points
  * the return value is:
  *      - 0 if the intersection points are neither between (a and b) or (c and d)
- *      - -1 if an error occured
+ *      - -1 if an error occurred
  *      - 1st bit will be set if p is between a and b
  *      - 2nd bit will be set if q is between a and b
  *      - 3rd bit will be set if p is between c and d
@@ -664,7 +664,7 @@ int loncxlatc (struct edge edge_a, struct edge edge_b,
  * if p and q are != NULL they contain the intersection points
  * the return value is:
  *    - 0 if the intersection points are neither between (a and b) or (c and d)
- *    - -1 if the two circles do not intersect or an error occured
+ *    - -1 if the two circles do not intersect or an error occurred
  *    - 1st bit will be set if p is between a and b
  *    - 2nd bit will be set if q is between a and b
  *    - 3rd bit will be set if p is between c and d
@@ -678,7 +678,7 @@ int loncxlatc (struct edge edge_a, struct edge edge_b,
 int gcxlatc(struct edge edge_a, struct edge edge_b,
             struct point * p, struct point * q) {
 
-   // if the great circle is nearly a lon circle, then the accurary of the normal
+   // if the great circle is nearly a lon circle, then the accuracy of the normal
    // computation gets messy, therefore we handle it as a lon circle...
 
    if (fabs(edge_a.points[0].lon - edge_a.points[1].lon) < tol) {
@@ -689,7 +689,7 @@ int gcxlatc(struct edge edge_a, struct edge edge_b,
       return loncxlatc(edge_a, edge_b, p, q);
    }
 
-   // if the greate circle is the equator, we handle the greate circle as a circle of latitude
+   // if the great circle is the equator, we handle the great circle as a circle of latitude
    if (fabs(edge_a.points[0].lat) < tol && fabs(edge_a.points[0].lat) < tol) {
 
       edge_a.points[0].lat = edge_a.points[1].lat = 0;
@@ -882,13 +882,13 @@ static int intersect (struct edge const edge_a, struct edge const edge_b,
       switch_edges = 1;
       intersect_func = gcxlatc;
 
-   // if one edge a is on a circle of longitue and edge b on a circle of latitude
+   // if one edge a is on a circle of longitude and edge b on a circle of latitude
    } else if (edge_a.edge_type == LON_CIRCLE &&
               edge_b.edge_type == LAT_CIRCLE) {
 
       intersect_func = loncxlatc;
 
-   // if one edge a is on a circle of latitude and edge b on a circle of longitue
+   // if one edge a is on a circle of latitude and edge b on a circle of longitude
    } else if (edge_a.edge_type == LAT_CIRCLE &&
               edge_b.edge_type == LON_CIRCLE ) {
 
@@ -1071,11 +1071,11 @@ int point_in_cell (struct point point, struct grid_cell cell) {
                       fabs(get_angle_deg(cell_edge.points[1].lon, intersection.lon)) < tol))) {
 
             // check the direction of the cell edge (edge can have a positive or
-            // negative direction in terms of longitues)
+            // negative direction in terms of longitudes)
             // each cell endpoint is checked twice (for each adjacent edge)
-            // If the dirction for two adjacent edges sharing an endpoint that
+            // If the direction for two adjacent edges sharing an endpoint that
             // is crossed by the point edge, then the related endpoint
-            // intersection can be classified as caes 3.
+            // intersection can be classified as case 3.
             // case 1 and 2 result in no change to through_cell_corner
             // case 3 result in an in/decrease of through_cell_corner by 2
             through_cell_corner += edge_direction(cell_edge);

@@ -147,7 +147,7 @@ void exchange_data_get(struct data_exchange exchange, double ** data);
 
 /**
  * receives data asynchronously \n
- * a call to \ref exchange_data_sync is requierd, to ensure that all data is received
+ * a call to \ref exchange_data_sync is required, to ensure that all data is received
  *
  * @param[in] exchange data_exchange that defines to which processes which data needs to be sent
  * @param[out] data arrays into which the received data is to be written
@@ -174,7 +174,7 @@ void exchange_data_bundle_get(struct data_exchange exchange, unsigned bundle_siz
 
 /**
  * receives data asynchronously \n
- * a call to \ref exchange_data_sync is requierd, to ensure that all data is received
+ * a call to \ref exchange_data_sync is required, to ensure that all data is received
  *
  * @param[in] exchange data_exchange that defines to which processes which data needs to be sent
  * @param[in] bundle_size size of the bundle
@@ -205,7 +205,7 @@ void free_data_exchange(struct data_exchange * exchange);
  * @param[in] comm              communicator in which the data exchange will take place
  * @param[in] local_domain_name identifier for the local domain (provided by the user | local model component)
  * @param[in] remote_domain_name identifier for the remote domain (provided by the user | remote model component)
- * @param[in] child_enddef_callback specifes the enddef routine that is called by \ref enddef_data_exchange
+ * @param[in] child_enddef_callback specifies the enddef routine that is called by \ref enddef_data_exchange
  * @param[in] child_free_callback specifies the free routine that is called by \ref free_data_exchange
  * @param[in] child_data currently unused
  */

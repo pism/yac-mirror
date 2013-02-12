@@ -49,7 +49,7 @@ struct polygons {
   unsigned maxTCv;                 //!< maximum number of target cell vertices
   unsigned maxPC;                  //!< already allocated memory for partial cells
   unsigned maxPCv;                 //!< maximum number of partial cell vertices
-  unsigned initialised;            //!< number of initialsed partial cells
+  unsigned initialised;            //!< number of initialised partial cells
   struct polygon * partial_cell;
   struct polygon target;
 };
@@ -114,7 +114,7 @@ void polygon_clipping ( unsigned N,
   * @param[in]  N                 number of source cells
   * @param[in]  source_cell       list of source cells
   * @param[in]  target_cell       target cell
-  * @param[out] partial_weights   list of N partial weigths, one weight for each source-target intersection 
+  * @param[out] partial_weights   list of N partial weights, one weight for each source-target intersection
   * @param[in] polygons     struct containing polygons for target and partial area
   *
   *
@@ -149,7 +149,7 @@ void polygon_destroy ( struct polygons *polygons );
   * Returns weights with a sum close to 1.0
   *
   * @param[in]  N                 number of source cells
-  * @param[out] weight            list of N partial weigths
+  * @param[out] weight            list of N partial weights
   *
  **/
 void correct_weights ( unsigned N, double * weight );

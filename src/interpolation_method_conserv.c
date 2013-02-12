@@ -443,8 +443,8 @@ struct search_data_conserv {
 
   int * global_ids;                              //!< global ids of target cells that are to be
                                                  //!< interpolated by the local process
-  double * x_coordinates;                        //!< x (center) coordinates of the target cells
-  double * y_coordinates;                        //!< y (center) coordinates of the target cells
+  double * x_coordinates;                        //!< x (centre) coordinates of the target cells
+  double * y_coordinates;                        //!< y (centre) coordinates of the target cells
   unsigned num_cells;                            //!< number of target cells
   unsigned * num_interpolated_cells;             //!< number of cells that are interpolated by
                                                  //!< the conservative remapping interpolation method (this is
@@ -743,7 +743,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
     // Note that masks of source cells are not yet communicated to the master
     // nor are they used or stored.
 
-    // move cells to the end for further treatement that cannot be interpolated
+    // move cells to the end for further treatment that cannot be interpolated
 
     reorder_cells ( data->global_ids, data->x_coordinates, data->y_coordinates,
                     data->weight_provenance, num_cells, num_interpolated_cells );
@@ -761,7 +761,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
   check_for_remote_cells ( &num_remote_cells, &remote_cells, &remote_cell_ranks, data );
 
-  // normalize the partial areas (weights) of the intersections with the target area
+  // normalise the partial areas (weights) of the intersections with the target area
   // in other words: minimise the error and take care that the sum of weights is as
   // close as possible to 1.0
 
@@ -1206,7 +1206,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   unsigned num_receives = 0;
   unsigned num_sends = 0;
 
-  // detetermine the send and receive operations
+  // determine the send and receive operations
 
   for ( n = 0; n < num_cells; ++n ) {
 
@@ -1329,7 +1329,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // send data before sending header, this does not give a
     // conflict as messages are identified by their tag.
 
-    // for safety we treat nbr_items[0] and nbr_items[1] seperately
+    // for safety we treat nbr_items[0] and nbr_items[1] separately
 
     if ( send_msg[i].nbr_items[0] > 0 ) {
 

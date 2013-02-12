@@ -538,6 +538,7 @@ pack_point_data(double ** point_coords, int ** global_ids,
          break;
       default:
          abort_message("ERROR: invalid point location in pack_point_data\n", __FILE__, __LINE__);
+         break;
    };
 }
 

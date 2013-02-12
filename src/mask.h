@@ -44,8 +44,8 @@ struct mask {
 };
 
 /**
-  * initialises mask data structur
-  * @param[in,out] mask        mask data structur that is to be initialised
+  * initialises mask data struct
+  * @param[in,out] mask        mask data struct that is to be initialised
   * @param[in]     mask_values contains for each point the mask value
   * @param[in]     points      points set the mask is associated with
   */

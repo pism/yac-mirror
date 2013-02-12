@@ -232,7 +232,7 @@ FCALLSCSUB7 ( yac_cdef_elements_unstruct, YAC_CDEF_ELEMENTS_UNSTRUCT, yac_cdef_e
 
      \param subdomain_id          - handle to the grid struct (returned from yac_cdef_subdomain)
      \param nbr_cells             - 2d array containing the number of cells in each dimension
-     \param cyclic                - 2d array containing information about cyclic behavior in each dimension
+     \param cyclic                - 2d array containing information about cyclic behaviour in each dimension
      \param x_vertices            - array of vertex longitudes
      \param y_vertices            - array of vertex latitudes
 
@@ -251,7 +251,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 
 /** Definition of the mask
 
-     \param mask         - mask: 0 for unvalid, 1 for valid cells
+     \param mask         - mask: 0 for invalid, 1 for valid cells
      \param points_id    - id of points/cells, which the mask is associated to
      \param mask_id      - returned handle to mask struct
 */
@@ -344,7 +344,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
      \param nbr_hor_points     - 
      \param nbr_vrt_bundles    - 
      \param recv_field_        - receive buffer
-     \param info               - returned info argument indicationg the action performed
+     \param info               - returned info argument indicating the action performed
      \param ierror             - returned error
 */
      void yac_cget_ ( int const field_id,

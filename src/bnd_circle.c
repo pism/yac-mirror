@@ -58,10 +58,10 @@ double get_vector_angle_rad(double a_vector[3], double b_vector[3]) {
 }
 
 // this routine computes the distance between two points in rad
-// be carefull when using this routine for small angles, because it is very inaccurate
+// be careful when using this routine for small angles, because it is very inaccurate
 double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
 
-   // this formular is very inaccurate for small distances
+   // this formula is very inaccurate for small distances
    double temp;
 
    double sin_lat_a, sin_lat_b, cos_lat_a, cos_lat_b;
@@ -295,7 +295,7 @@ static void merge_bounding_circles(struct bounding_circle * dest_circle,
       dest_circle->inc_angle = MIN((base_vector_angle +
                                     circle->inc_angle +
                                     dest_circle->inc_angle) * 0.5,
-                                   M_PI);
+                                    M_PI);
 
       dest_circle->base_vector[0] = rotated_vector[0];
       dest_circle->base_vector[1] = rotated_vector[1];

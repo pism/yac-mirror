@@ -242,7 +242,7 @@ void comm_allgather(void * send_buffer, unsigned send_count,
       case LOCAL: {
 
          abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
-
+         break;
       }
       case MPI: {
 
@@ -267,7 +267,7 @@ void comm_allgatherv(void * send_buffer, unsigned send_count,
       case LOCAL: {
 
          abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
-
+         break;
       }
       case MPI: {
 
@@ -291,6 +291,7 @@ void comm_dup(struct communicator comm,
       case LOCAL: {
 
          abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+         break;
       }
       case MPI: {
 
@@ -338,6 +339,7 @@ void comm_split_intercomm(struct communicator comm, int group,
       case LOCAL: {
 
          abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+         break;
       }
       case MPI: {
 

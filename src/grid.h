@@ -440,11 +440,11 @@ void generate_subgrid(struct grid * grid, unsigned * selected_local_cell_ids,
  * @param[in,out] dble_buf pointer to double buffer (buffer is reallocated by this routine if necessary)
  * @param[in] dble_buf_offset number of elements already in the buffer (this data is not overwritten by this routine)
  * @param[out] dble_buf_data_size number of elements added to the buffer by this routine
- * @param[in,out] dble_buf_size size of dble_buf (this is adjusted in case this routine reallocats dble_buf)
+ * @param[in,out] dble_buf_size size of dble_buf (this is adjusted in case this routine reallocates dble_buf)
  * @param[in,out] uint_buf pointer to double buffer (buffer is reallocated by this routine if necessary)
  * @param[in] uint_buf_offset number of elements already in the buffer (this data is not overwritten by this routine)
  * @param[out] uint_buf_data_size number of elements added to the buffer by this routine
- * @param[in,out] uint_buf_size size of uint_buf (this is adjusted in case this routine reallocats uint_buf)
+ * @param[in,out] uint_buf_size size of uint_buf (this is adjusted in case this routine reallocates uint_buf)
  * @see unpack_grid
  */
 void pack_grid(struct grid const grid, double ** dble_buf,

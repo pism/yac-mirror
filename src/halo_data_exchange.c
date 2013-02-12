@@ -140,7 +140,7 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
    set_dependencies(&(exchange->data[src_rank].send_points_per_subdomain),
                     domain->num_subdomains, num_pointsets, local_ids);
 
-   // send acknowledgment message to other process
+   // send acknowledgement message to other process
    unsigned dummy = 0;
    comm_bsend(&dummy, 1, COMM_UINT, msg.src_rank,
               halo_exchange->tags.halo_exchange_init_ack, comm);
@@ -172,7 +172,7 @@ void send_halo_finish_messages(struct data_exchange * exchange) {
 }
 
 // this routine is automatically called once the communication layer receives an
-// acknowledgment message (sent by halo_data_exchange_recv_callback)
+// acknowledgement message (sent by halo_data_exchange_recv_callback)
 void halo_data_exchange_recv_callback_ack(struct communicator * comm,
                                           struct comm_message msg, void * user_data) {
 
@@ -182,14 +182,14 @@ void halo_data_exchange_recv_callback_ack(struct communicator * comm,
    exchange = user_data;
    halo_exchange = exchange->child.child_data;
 
-   // there should be at least on open acknowledgment message
+   // there should be at least on open acknowledgement message
    if (halo_exchange->open_halo_acks == 0)
       abort_message ( "ERROR: no open acknowledgement messages.", __FILE__, __LINE__ );
 
-   // decrease the number of open acknowledgment messages
+   // decrease the number of open acknowledgement messages
    halo_exchange->open_halo_acks--;
 
-   // if there are no more open acknowledgment messages and the local process is
+   // if there are no more open acknowledgement messages and the local process is
    // finished with its work for the halo exchange
    if (halo_exchange->open_halo_acks == 0 &&
        halo_exchange->local_process_is_finished) {
@@ -199,7 +199,7 @@ void halo_data_exchange_recv_callback_ack(struct communicator * comm,
    }
 }
 
-// sets up an asynchronouse receive of halo request from other processes
+// sets up an asynchronous receive of halo request from other processes
 // if a request is received, the communication layer will call halo_data_exchange_recv_callback
 void set_up_halo_request_handler(struct data_exchange * exchange) {
 
@@ -334,7 +334,7 @@ void send_halo_request_to_remote(struct data_exchange * exchange) {
       comm_bsend(buffer, num_halo_points_per_rank[i], COMM_INT, i,
                  halo_exchange->tags.halo_exchange_init, exchange->comm);
 
-      // set up a receive to get acknowledgment
+      // set up a receive to get acknowledgement
       halo_exchange->open_halo_acks++;
       comm_recv_callback(1, COMM_UINT, i, halo_exchange->tags.halo_exchange_init_ack,
                          exchange->comm, exchange,
@@ -536,7 +536,7 @@ void init_halo_data_exchange(struct domain * domain,
    // initialisation are set up
    halo_exchange->local_process_is_finished = 1;
 
-   // if the halo data receive acknowledgment handler
+   // if the halo data receive acknowledgement handler
    // will not be able to send out finish messages
    if (halo_exchange->open_halo_acks == 0)
       send_halo_finish_messages(exchange);

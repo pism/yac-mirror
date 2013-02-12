@@ -131,8 +131,8 @@ void delete_task_list ();
  * \return RECEIVER if some search has to be performed as a target
  * \return HYBRID   if some search has to be performed as source and target
  *
- * @param[in] source_comp_id  global source componet ID
- * @param[in] target_comp_id  global target componet ID
+ * @param[in] source_comp_id  global source component ID
+ * @param[in] target_comp_id  global target component ID
  * @param[in] nbr_components  number of components defined by def_comp on the process
  * @param[in] component_ids   list of (the nbr_comp) component ids
  *

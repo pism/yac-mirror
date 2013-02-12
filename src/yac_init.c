@@ -59,7 +59,7 @@ void yac_init ( const char * xml_filename, const char * schema_filename ) {
   char err_string[MPI_MAX_ERROR_STRING];
 
   /* -------------------------------------------------------------------
-     ( Check of ) MPI Initialization
+     ( Check of ) MPI Initialisation
      ------------------------------------------------------------------- */
 
   MPI_is_initialized_by_yac = 0;

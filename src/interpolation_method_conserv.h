@@ -21,7 +21,7 @@ enum interpolation_method_conserv_mask_handing  {
    CONSERV_NO_INTERP, //!< target cells for which one or more associated source
                       //!< cells are masked will not be interpolated
    CONSERV_PARTIAL,   //!< if not all associated source cells are masked, the
-                      //!< interpolated value will be detetermined by the contributions
+                      //!< interpolated value will be determined by the contributions
                       //!< of the remaining cells
    CONSERV_IGNORE,    //!< ignores the mask (this is the default)
 };

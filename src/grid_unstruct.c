@@ -50,7 +50,7 @@ struct unstruct_grid {
    unsigned num_vertices;
 
    // dependency list that contains for each corner the other corners that are connected via an edge
-   // it only stores each edge once (for the point with the lowerest id)
+   // it only stores each edge once (for the point with the lowest id)
    struct dep_list corner_to_corner;
    struct dep_list inv_corner_to_corner; // inverted version of corner_to_corner
 };
@@ -261,7 +261,7 @@ static void generate_unstruct_edges(struct grid * grid) {
    }
 
    //----------------------
-   // get the actual adges
+   // get the actual edges
    //----------------------
 
    num_edges = 0;
@@ -525,7 +525,7 @@ static void get_grid_cell_unstruct(struct grid const grid, unsigned cell_index,
 
    num_corners = get_num_cell_corners_unstruct(grid, cell_index);
 
-   // if the memory for the coordintes needs to be reallocated
+   // if the memory for the coordinates needs to be reallocated
    if (num_corners != cell->num_corners) {
       cell->coordinates_x = realloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
       cell->coordinates_y = realloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
@@ -753,12 +753,12 @@ static void generate_cell_grid_unstruct(struct grid * grid, double * coordinates
    size_cell_corner_dependencies = 0;
    num_total_cell_corner_dependencies = 0;
 
-   // for all corners of the original grid (possible centers of cells of the cell grid)
+   // for all corners of the original grid (possible centres of cells of the cell grid)
    for (i = 0; i < get_num_grid_corners_unstruct(*grid); ++i) {
 
-      // check wether the current corner is the center of a cell of the cell grid
+      // check whether the current corner is the centre of a cell of the cell grid
 
-      // if the current corner has not enough adjacent cell to form the center
+      // if the current corner has not enough adjacent cell to form the centre
       // of a new cell of the cell grid
       if (corner_to_cell.num_deps_per_element[i] <= 2)
          continue;
@@ -799,7 +799,7 @@ static void generate_cell_grid_unstruct(struct grid * grid, double * coordinates
 
          // for all corners of the current cell
          // find the current corner (i) in the boundary definition of the
-         // curren cell (curr_adjacent_cells[j])
+         // current cell (curr_adjacent_cells[j])
          for (k = 0; k < num_curr_corners_of_cell; ++k)
             if (curr_corners_of_cell[k] == i) break;
 
@@ -839,7 +839,7 @@ static void generate_cell_grid_unstruct(struct grid * grid, double * coordinates
       for (j = 0; j < num_adjacent_corners; ++j)
          if (num_cell_per_edge[j] != 2) break;
 
-      // if the current corner is the center of a cell grid cell
+      // if the current corner is the centre of a cell grid cell
       if (j == num_adjacent_corners) {
 
          // check whether we have not enough space to store the new cell
@@ -930,7 +930,7 @@ static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
    unsigned * edge_to_cell;
    unsigned * num_cell_per_edge;
 
-   // if the current corner has not enough adjacent cell to form the center
+   // if the current corner has not enough adjacent cell to form the centre
    // of a new cell of the cell grid
    if (unstruct_grid->vertex_to_cell.num_deps_per_element[corner_index] <= 2)
       return 1 == 0;
@@ -960,7 +960,7 @@ static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
 
       // for all corners of the current cell
       // find the given corner in the boundary definition of the
-      // curren cell (adjacent_cells[j])
+      // current cell (adjacent_cells[j])
       for (k = 0; k < num_curr_corners_of_cell; ++k)
          if (curr_corners_of_cell[k] == corner_index) break;
 
@@ -1002,7 +1002,7 @@ static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
 
    free(num_cell_per_edge);
 
-   // if the current corner is the center of a cell grid cell
+   // if the current corner is the centre of a cell grid cell
    if (j == num_adjacent_corners) {
 
       unsigned curr_corner;

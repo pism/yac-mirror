@@ -89,8 +89,8 @@ int check_overlap_cells (struct grid_cell const cell_a,
 int point_in_cell (struct point point, struct grid_cell cell);
 
 /**
- * computes the angle between two longitue coordinates (in rad) \n
- * takes into account that longitue have a periode of 2 pi
+ * computes the angle between two longitude coordinates (in rad) \n
+ * takes into account that longitude have a period of 2 pi
  * @param[in] a_lon
  * @param[in] b_lon
  * @return angle between both coordinates (in rad)
@@ -98,8 +98,8 @@ int point_in_cell (struct point point, struct grid_cell cell);
 double get_angle_rad(double a_lon, double b_lon);
 
 /**
- * computes the angle between two longitue coordinates (in deg) \n
- * takes into account that longitue have a periode of 360 degree
+ * computes the angle between two longitude coordinates (in deg) \n
+ * takes into account that longitude have a period of 360 degree
  * @param[in] a_lon
  * @param[in] b_lon
  * @return angle between both coordinates (in deg)
@@ -153,7 +153,7 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
  * compute the intersection points of a great circles
  * and a circle of latitude \n
  * based on http://geospatialmethods.org/spheres/GCIntersect.html
- * @param[in] edge_a edge defining a greate circle
+ * @param[in] edge_a edge defining a great circle
  * @param[in] edge_b edge defining a circle of latitude
  * @param[out] p intersection point
  * @param[out] q intersection point
@@ -193,7 +193,7 @@ void get_grid_bounding_circle(struct grid grid,
 /**
  * gets all cells of a grid that have an overlap with the area defined by the given bounding circle
  * @param[in] grid
- * @param[in] extent bounding circle defining an area agains which all cells of the grid are going to checked
+ * @param[in] extent bounding circle defining an area against which all cells of the grid are going to checked
  * @param[in,out] matching_cells array containing the matching cells (if required the array will be reallocated)
  * @param[in,out] curr_matching_cells_array_size size of matching_cells array (if the matching_cells array is reallocated the size will be updated as well)
  * @param[in,out] local_ids local ids of the matching cells (if required the array will be reallocated)
@@ -231,7 +231,7 @@ unsigned point_in_bounding_circle(struct point point,
 
 /**
  * converts lon-lat coordinates into xyz ones
- * @param[in]  lon   longitue coordinates in rad
+ * @param[in]  lon   longitude coordinates in rad
  * @param[in]  lat   latitude coordinates in rad
  * @param[out] p_out xyz coordinates
  */

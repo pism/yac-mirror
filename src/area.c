@@ -199,7 +199,7 @@ double polygon_area ( struct polygon polygon ) {
   a  = malloc ( M * sizeof(a[0]) );
   ca = malloc ( M * sizeof(ca[0]) );
 
-  /* Convert into cartesian coordiantes */
+  /* Convert into cartesian coordinates */
 
   for ( m = 0; m < M; m++ ) {
     LLtoXYZ ( polygon.vertex[m].lon*rad, polygon.vertex[m].lat*rad, &p[m]);
@@ -312,6 +312,7 @@ double girards_area ( struct polygon polygon  ) {
     for ( m = 0; m < M; m++ ) {
       theta[m] = partial_area ( polygon.vertex[(m+1)%M], polygon.vertex[(m+2)%M], polygon.vertex[m] );
     }
+    break;
   };
 
   /*  Sum up partial areas */

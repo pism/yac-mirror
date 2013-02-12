@@ -118,7 +118,7 @@ void init_buckets(unsigned search_id, double grid_extent[2][2], unsigned num_cel
 // ==============================================================================
 // Search for the grid cells on the bucket grid
 //------------------------------------------------------------------
-// Because of the poperties of the bucket grid this search is
+// Because of the properties of the bucket grid this search is
 // being optimised by usage of the function bisection_search.
 //------------------------------------------------------------------
 
@@ -147,7 +147,7 @@ void search_on_bucket_grid (struct grid const grid_data, unsigned const search_i
             position_y, found_y, 0);
 
    //----------------------------------------------
-   // generate inital cell->bucket dependency list
+   // generate initial cell->bucket dependency list
    //----------------------------------------------
 
    unsigned curr_cell_x_corner, curr_cell_y_corner;
@@ -287,7 +287,7 @@ void do_cell_search (struct grid const grid_data, unsigned const search_id,
    search_on_bucket_grid (grid_data, search_id, &tgt_to_bucket);
 
    //----------------------------------------------------------
-   // use inital cell-to-bucket-results to fill initial result
+   // use initial cell-to-bucket-results to fill initial result
    // for src to tgt grid dependencies
    //----------------------------------------------------------
 
@@ -501,7 +501,7 @@ void do_point_search_c2 (double * x_coordinates, double * y_coordinates,
             position_y, found_y, 0);
 
    //----------------------------------------------------------
-   // use inital cell-to-bucket-results to find the find the
+   // use initial cell-to-bucket-results to find the find the
    // actual tgt point to src cell dependency
    //----------------------------------------------------------
 
@@ -584,7 +584,7 @@ void do_point_search_p (struct grid const grid_data, unsigned const search_id,
    unsigned num_total_src_deps;
    unsigned curr_src_cell;
 
-   // compute the number of src corners per cell und the total number of
+   // compute the number of src corners per cell and the total number of
    // "target corner to source corner"-dependencies
    num_src_per_tgt = calloc (num_target_corners, sizeof(num_src_per_tgt[0]));
    num_total_src_deps = 0;
@@ -643,7 +643,7 @@ void do_point_search_p2 (double * x_coordinates, double * y_coordinates,
    unsigned num_total_src_deps;
    unsigned curr_src_cell;
 
-   // compute the number of src corners per cell und the total number of
+   // compute the number of src corners per cell and the total number of
    // "target corner to source corner"-dependencies
    num_src_per_tgt = calloc (num_points, sizeof(num_src_per_tgt[0]));
    num_total_src_deps = 0;
