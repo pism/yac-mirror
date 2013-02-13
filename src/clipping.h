@@ -88,9 +88,9 @@ void polygon_init ( unsigned const N, struct grid_cell * source_cell, struct gri
   *
  **/
 void polygon_clipping ( unsigned N,
-			struct grid_cell * source_cell,
-			struct grid_cell target_cell,
-			struct polygons *polygons );
+                        struct grid_cell * source_cell,
+                        struct grid_cell target_cell,
+                        struct polygons *polygons );
 
 /**
   * \brief calculates interpolation weights for conservative remapping
