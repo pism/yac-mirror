@@ -523,6 +523,7 @@ void polygon_create ( struct polygons *polygons ) {
   polygons->maxTCv = 0;
   polygons->target.M = 0;
   polygons->target.vertex = NULL;
+  polygons->initialised = 0;
 }
 
 void polygon_destroy ( struct polygons *polygons ) {
