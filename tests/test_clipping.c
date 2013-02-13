@@ -468,6 +468,57 @@ int main (void) {
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
   polygon_destroy  ( &polygons );
 
+  /* 5.) Special case from ICON_toy */
+
+#ifdef VERBOSE
+  printf ("\n Special case from ICON_toy 5.)\n\n");
+#endif
+  /* 5.) source cell test data
+
+     +------+
+     |      |
+     |      |
+     |      |
+     +------+
+  */
+
+  SourceCell[0].coordinates_x[0] = 90;
+  SourceCell[0].coordinates_y[0] = -22.5;
+  SourceCell[0].coordinates_x[1] = 112.5;
+  SourceCell[0].coordinates_y[1] = -22.5;
+  SourceCell[0].coordinates_x[2] = 112.5;
+  SourceCell[0].coordinates_y[2] = 0;
+  SourceCell[0].coordinates_x[3] = 90;
+  SourceCell[0].coordinates_y[3] = 0;
+
+  /* target cell test data
+
+     /|
+    / |
+   /  |
+  /   |
+  \   |
+   \  |
+    \ |
+     \|
+  */
+
+  TargetCell.coordinates_x[0] = 108;
+  TargetCell.coordinates_y[0] = -7.2167;
+  TargetCell.coordinates_x[1] = 88.4979;
+  TargetCell.coordinates_y[1] = -19.2921;
+  TargetCell.coordinates_x[2] = 108;
+  TargetCell.coordinates_y[2] = -26.565;
+  TargetCell.num_corners = 3;
+
+  polygon_create   ( &polygons );
+  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 5)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
+  polygon_destroy  ( &polygons );
+
+
   /* Free memory allocated in main */
 
   for ( i = 0; i < 2; i++ ) {
@@ -486,4 +537,6 @@ int main (void) {
 
   free (TriTargetCell.coordinates_x);
   free (TriTargetCell.coordinates_y);
+
+  return TEST_EXIT_CODE;
 }
