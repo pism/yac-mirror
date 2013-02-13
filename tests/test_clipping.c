@@ -137,7 +137,7 @@ int main (void) {
   TargetCell.coordinates_y[2] = -0.6;
 
   polygon_create   ( &polygons );
-  polygon_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
   polygon_destroy  ( &polygons );
 
@@ -193,7 +193,7 @@ int main (void) {
   TargetCell.coordinates_y[3] = -0.6;
 
   polygon_create   ( &polygons );
-  polygon_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
   polygon_destroy  ( &polygons );
 
@@ -213,7 +213,7 @@ int main (void) {
   TargetCell.coordinates_y[1] = -0.6;
 
   polygon_create   ( &polygons );
-  polygon_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
   polygon_destroy  ( &polygons );
 
@@ -239,7 +239,7 @@ int main (void) {
   TriTargetCell.coordinates_y[2] =  0.0;
 
   polygon_create   ( &polygons );
-  polygon_init     ( 1, SourceCell, TriTargetCell, &polygons );
+  polygons_init     ( 1, SourceCell, TriTargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TriTargetCell, &polygons );
   polygon_destroy  ( &polygons );
 
@@ -265,7 +265,7 @@ int main (void) {
   TriTargetCell.coordinates_y[2] =  0.1;
 
   polygon_create   ( &polygons );
-  polygon_init     ( 1, SourceCell, TriTargetCell, &polygons );
+  polygons_init     ( 1, SourceCell, TriTargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TriTargetCell, &polygons );
   polygon_destroy  ( &polygons );
 
@@ -291,7 +291,7 @@ int main (void) {
   TriSourceCell[0].coordinates_y[2] =  0.1;
 
   polygon_create   ( &polygons );
-  polygon_init     ( 1, TriSourceCell, TriTargetCell, &polygons );
+  polygons_init     ( 1, TriSourceCell, TriTargetCell, &polygons );
   polygon_clipping ( 1, TriSourceCell, TriTargetCell, &polygons );
   polygon_destroy  ( &polygons );
 
@@ -369,7 +369,7 @@ int main (void) {
   TriSourceCell[1].coordinates_y[2] = -0.5;
 
   polygon_create   ( &polygons );
-  polygon_init     ( 2, TriSourceCell, TargetCell, &polygons );
+  polygons_init     ( 2, TriSourceCell, TargetCell, &polygons );
   polygon_clipping ( 2, TriSourceCell, TargetCell, &polygons );
   polygon_destroy  ( &polygons );
 
@@ -403,7 +403,7 @@ int main (void) {
   printf ("\n Identical source and target cell\n\n");
 #endif
   polygon_create   ( &polygons );
-  polygon_init     ( 2, TriSourceCell, TargetCell, &polygons );
+  polygons_init     ( 2, TriSourceCell, TargetCell, &polygons );
   polygon_clipping ( 2, TriSourceCell, TargetCell, &polygons );
   polygon_destroy  ( &polygons );
 
@@ -413,7 +413,7 @@ int main (void) {
   }
 
   polygon_create   ( &polygons );
-  polygon_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
   polygon_destroy  ( &polygons );
 
@@ -430,7 +430,7 @@ int main (void) {
   SourceCell[0].coordinates_y[3] =  0.0;
 
   polygon_create   ( &polygons );
-  polygon_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
   polygon_destroy  ( &polygons );
 
@@ -447,7 +447,7 @@ int main (void) {
   SourceCell[0].coordinates_y[3] =  0.0;
 
   polygon_create   ( &polygons );
-  polygon_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
   polygon_destroy  ( &polygons );
 
@@ -464,7 +464,7 @@ int main (void) {
   SourceCell[0].coordinates_y[3] =  0.5;
 
   polygon_create   ( &polygons );
-  polygon_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
   polygon_destroy  ( &polygons );
 

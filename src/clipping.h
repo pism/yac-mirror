@@ -41,15 +41,13 @@
  */
 
 struct polygon {
-  unsigned M;                      //!< degree of the polynom
+  unsigned M;                      //!< current degree of the polynom
+  unsigned maxM;                   //!< maximum degree of the polynom
   struct point * vertex;           //!< M vertices in deg lon and deg lat of the polynom
 };
 
 struct polygons {
-  unsigned maxTCv;                 //!< maximum number of target cell vertices
   unsigned maxPC;                  //!< already allocated memory for partial cells
-  unsigned maxPCv;                 //!< maximum number of partial cell vertices
-  unsigned initialised;            //!< number of initialised partial cells
   struct polygon * partial_cell;
   struct polygon target;
 };
@@ -66,7 +64,7 @@ struct polygons {
   * @param[in] polygons     struct containing polygons for target and partial area
   *
  **/
-void polygon_init ( unsigned const N, struct grid_cell * source_cell, struct grid_cell target_cell, struct polygons *polygons );
+void polygons_init ( unsigned const N, struct grid_cell * source_cell, struct grid_cell target_cell, struct polygons *polygons );
 
 /**
   * \brief cell clipping to get the polygon describing the intersections
@@ -136,7 +134,7 @@ void polygon_partial_weights ( unsigned N,
 void polygon_create ( struct polygons *polygons );
 
 /**
-  * \brief destroys the memory of the polygon allocated by polygon_init
+  * \brief destroys the memory of the polygon allocated by \ref polygons_init
   *
   * @param[in] polygons     struct containing polygons for target and partial area
   *

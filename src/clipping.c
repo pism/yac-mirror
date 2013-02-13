@@ -56,21 +56,17 @@ static int const END_OF_POLYGON = 1;
 
 static int const edgeVertex = 1;
 
-static struct polygon * polygon = NULL;
-
-static struct polygons polygons;
-
 /* all about polygons */
 
-void polygon_zero ( unsigned * M );
+static void polygon_zero ( struct polygon * polygon );
 
-int  polygon_add_vertex ( int trail, int intersect, unsigned const n, struct point point, struct polygons * polygons );
+static int polygon_add_vertex ( int trail, int intersect, unsigned const n, struct point point, struct polygons * polygons );
 
 /* internal helper routines */
 
-int equal_points ( struct point point_a,  struct point point_b );
+static int equal_points ( struct point point_a,  struct point point_b );
 
-void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell cell_b, unsigned * edge_index_b, unsigned * edge_index_a );
+static void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell cell_b, unsigned * edge_index_b, unsigned * edge_index_a );
 
 /* ------------------------- */
 
@@ -85,7 +81,7 @@ void polygon_partial_weights ( unsigned N,
 
   /* Initialise polygons for N source-target relations */
 
-  polygon_init ( N, source_cell, target_cell, polygons );
+  polygons_init ( N, source_cell, target_cell, polygons );
 
   /* Determine the target cell area
 
@@ -209,7 +205,6 @@ void polygon_clipping ( unsigned N,
     }
 
     /* Second, for the less simple case calculate intersection and store the resulting polygon */
-
 
     /* start on the source edge */
 
@@ -420,7 +415,7 @@ void polygon_clipping ( unsigned N,
     /* three points minimum */
 
     if ( polygons->partial_cell[n].M < 3 ) {
-      polygon_zero ( &(*polygons).partial_cell[n].M );
+      polygon_zero ( polygons->partial_cell + n );
       continue;
     }
 
@@ -430,7 +425,7 @@ void polygon_clipping ( unsigned N,
 
 /* ---------------------------------------------------- */
 
-int polygon_add_vertex ( int trail, int intersect, unsigned const n, struct point point, struct polygons *polygons  ) {
+static int polygon_add_vertex ( int trail, int intersect, unsigned const n, struct point point, struct polygons *polygons  ) {
 
   unsigned m;
 
@@ -443,108 +438,93 @@ int polygon_add_vertex ( int trail, int intersect, unsigned const n, struct poin
     if ( equal_points(point,polygons->partial_cell[n].vertex[0]  ) ) return END_OF_POLYGON;
 
 #ifdef VERBOSE
-    if ( trail == SOURCE )
-      printf ( "on source trail: add point to polygon %u : %i %f %f \n", intersect, m, point.lon, point.lat );
-    else if ( trail == TARGET )
-      printf ( "on target trail: add point to polygon %u : %i %f %f \n", intersect, m, point.lon, point.lat );
+  if ( trail == SOURCE )
+    printf ( "on source trail: add point to polygon %u : %i %f %f \n", intersect, m, point.lon, point.lat );
+  else if ( trail == TARGET )
+    printf ( "on target trail: add point to polygon %u : %i %f %f \n", intersect, m, point.lon, point.lat );
 #endif
 
   polygons->partial_cell[n].M++;
+  ENSURE_ARRAY_SIZE(polygons->partial_cell[n].vertex, polygons->partial_cell[n].maxM,
+                    polygons->partial_cell[n].M);
   polygons->partial_cell[n].vertex[m] = point;
   return 0;
 }
 
 /* ---------------------------------------------------- */
 
-void polygon_init ( unsigned const N,
-                    struct grid_cell * source_cell,
-                    struct grid_cell target_cell,
-                    struct polygons *polygons ) {
-  unsigned n;
+static void init_polygon(struct polygon * polygon) {
 
-  unsigned maxM;                          // maximum possible degree of the polygon
-
-  unsigned nct = target_cell.num_corners; // number of vertices of target cell
-  unsigned ncs = 0;                       // number of vertices of source cell
-
-  if (  polygons->maxTCv < nct )
-    ENSURE_ARRAY_SIZE ( polygons->target.vertex, polygons->maxTCv, nct );
-
-  polygons->target.M = nct;
-
-  for ( n = 0; n < nct; n++ ) {
-    polygons->target.vertex[n].lon = target_cell.coordinates_x[n];
-    polygons->target.vertex[n].lat = target_cell.coordinates_y[n];
-  }
-
-  for ( n = 0; n < N; n++ )
-    ncs = MAX ( source_cell[n].num_corners, ncs );
-
-  maxM = 2 * MIN ( ncs, nct );
-
-  if ( polygons->maxPCv < maxM ) {
-    for ( n = 0; n < polygons->maxPC; n++ )
-      free(polygons->partial_cell[n].vertex);
-    free(polygons->partial_cell);
-    polygons->maxPC = 0;
-    polygons->maxPCv = maxM;
-    polygons->initialised = 0;
-  }
-
-  if ( N > polygons->maxPC )
-    ENSURE_ARRAY_SIZE ( polygons->partial_cell, polygons->maxPC, N );
-
-  for ( n = 0; n < N; n++ )
-    polygons->partial_cell[n].M = 0;
-
-  for ( n = polygons->initialised; n < N; ++n ) {
-    polygons->partial_cell[n].vertex =
-      malloc ( polygons->maxPCv * sizeof(polygons->partial_cell[n].vertex[0]) );
-    polygons->initialised = N;
-  }
-
+  polygon->M = 0;
+  polygon->maxM = 0;
+  polygon->vertex = NULL;
 }
 
 /* ---------------------------------------------------- */
 
-void polygon_zero ( unsigned * M ) {
+void polygons_init ( unsigned const N,
+                    struct grid_cell * source_cell,
+                    struct grid_cell target_cell,
+                    struct polygons *polygons ) {
+
+  ENSURE_ARRAY_SIZE ( polygons->target.vertex, polygons->target.maxM,
+                      target_cell.num_corners );
+  polygons->target.M = target_cell.num_corners;
+
+  for (unsigned n = 0; n < target_cell.num_corners; n++) {
+
+    polygons->target.vertex[n].lon = target_cell.coordinates_x[n];
+    polygons->target.vertex[n].lat = target_cell.coordinates_y[n];
+  }
+
+  unsigned oldMaxPC = polygons->maxPC;
+
+  ENSURE_ARRAY_SIZE(polygons->partial_cell, polygons->maxPC, N);
+
+  unsigned i;
+
+  for (i = 0; i < oldMaxPC; ++i)
+    polygons->partial_cell[i].M = 0;
+  for (; i < polygons->maxPC; ++i)
+    init_polygon(polygons->partial_cell + i);
+}
+
+/* ---------------------------------------------------- */
+
+static void polygon_zero ( struct polygon * polygon ) {
 #ifdef VERBOSE
   printf ( "zero out polygon\n");
 #endif
-  M = 0;
+  polygon->M = 0;
 }
 
 /* ---------------------------------------------------- */
 
 void polygon_create ( struct polygons *polygons ) {
   polygons->maxPC = 0;
-  polygons->maxPCv = 0;
   polygons->partial_cell = NULL;
-  polygons->maxTCv = 0;
-  polygons->target.M = 0;
-  polygons->target.vertex = NULL;
-  polygons->initialised = 0;
+  init_polygon(&polygons->target);
 }
+
+/* ---------------------------------------------------- */
 
 void polygon_destroy ( struct polygons *polygons ) {
 
   unsigned n;
 
-  for ( n = 0; n < polygons->initialised; n++ )
+  for ( n = 0; n < polygons->maxPC; n++ )
     free(polygons->partial_cell[n].vertex);
 
   free(polygons->partial_cell);
+  polygons->partial_cell = NULL;
   free(polygons->target.vertex);
-
   polygons->maxPC  = 0;
-  polygons->maxPCv = 0;
-  polygons->maxTCv = 0;
-  polygons->target.M = 0;
+  init_polygon(&polygons->target);
 }
 
 /* ---------------------------------------------------- */
 
-int equal_points ( struct point point_a,  struct point point_b ) {
+static int equal_points ( struct point point_a,  struct point point_b ) {
 
   /* required, otherwise we get intersections on vertices twice. */
 
@@ -555,7 +535,7 @@ int equal_points ( struct point point_a,  struct point point_b ) {
 
 /* ---------------------------------------------------- */
 
-void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell cell_b, unsigned * edge_index_a, unsigned * edge_index_b ) {
+static void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell cell_b, unsigned * edge_index_a, unsigned * edge_index_b ) {
 
   struct point p, q;
   struct edge edge_a, edge_b;
