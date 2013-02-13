@@ -833,13 +833,17 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
   data->num_cells -= num_interpolated_cells;
 
+  if (data->x_coordinates != NULL)
+    data->x_coordinates += num_interpolated_cells;
+  if (data->y_coordinates != NULL)
+    data->y_coordinates += num_interpolated_cells;
+
   // call the do search interpolation_method for the next method
 
   if (data->method_stack[1] != NULL)
     data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
                                                data->global_ids+num_interpolated_cells,
-                                               data->x_coordinates+num_interpolated_cells,
-                                               data->y_coordinates+num_interpolated_cells,
+                                               data->x_coordinates, data->y_coordinates,
                                                data->num_cells,data->num_interpolated_cells+1,
                                                method_conserv->data_request+1);
   free(data);

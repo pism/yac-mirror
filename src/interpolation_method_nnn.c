@@ -1537,10 +1537,15 @@ static void finish_nnn_interpolation(struct intermediate_method_data * data){
    struct interpolation_method ** method_stack     = data->method_stack+1;
    struct interpolation_plan_element ** plan_stack = data->plan_stack;
    unsigned * num_interpolated_points              = data->num_interpolated_points+1;
-   double * x_coordinates                          = data->x_coordinates+*(data->num_interpolated_points);
-   double * y_coordinates                          = data->y_coordinates+*(data->num_interpolated_points);
+   double * x_coordinates                          = data->x_coordinates;
+   double * y_coordinates                          = data->y_coordinates;
    int * global_ids                                = data->global_ids+*(data->num_interpolated_points);
    unsigned num_tgt_points                         = data->search_data.num_tgt_points;
+
+   if (x_coordinates != NULL)
+      x_coordinates += *(data->num_interpolated_points);
+   if (y_coordinates != NULL)
+      y_coordinates += *(data->num_interpolated_points);
 
    if (comm_size > 1) {
 

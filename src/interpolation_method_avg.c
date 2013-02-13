@@ -784,13 +784,17 @@ static void do_search_continue_avg(void * user_data,
 
    data->num_points -= *(data->num_interpolated_points);
 
+   if (data->x_coordinates != NULL)
+      data->x_coordinates += *(data->num_interpolated_points);
+   if (data->y_coordinates != NULL)
+      data->y_coordinates += *(data->num_interpolated_points);
+
    // call the do search interpolation_method for the next method
    if (data->method_stack[1] != NULL)
       data->method_stack[1]->vtable->do_search(
          data->method_stack+1, data->plan_stack,
          data->global_ids+*(data->num_interpolated_points),
-         data->x_coordinates+*(data->num_interpolated_points),
-         data->y_coordinates+*(data->num_interpolated_points),
+         data->x_coordinates, data->y_coordinates,
          data->num_points,data->num_interpolated_points+1,
          method_avg->data_request+1);
 
