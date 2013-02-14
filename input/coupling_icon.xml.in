@@ -16,7 +16,6 @@
 				<transient id_ref="2" uses_grid="1" />
 				<transient id_ref="3" uses_grid="1" />
 				<transient id_ref="4" uses_grid="1" />
-				<transient id_ref="5" uses_grid="1" />
 			</transients>
 		</component>
 		<component id="2">
@@ -28,7 +27,6 @@
 				<transient id_ref="2" uses_grid="2" />
 				<transient id_ref="3" uses_grid="2" />
 				<transient id_ref="4" uses_grid="2" />
-				<transient id_ref="5" uses_grid="2" />
 			</transients>
 		</component>
 	</components>
@@ -66,17 +64,18 @@
 					<target>2</target>
 					<coupling_period operation="accumulate">2</coupling_period>
 					<lag>0</lag>
-				</timestep>				
+				</timestep>
 				<interpolation_requirements
 					interpolation_done_by="1">
-					<interpolation method="average"
-						mask_handling="partial_average" />
-					<interpolation method="fixed_value" user_value="-3.0"/>
+					<interpolation method="conservative"
+						enforced_conservation="true"
+						partial_coverage="a" />
+					<interpolation method="fixed_value" user_value="-2.0"/>
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
 				<debug_mode output_done_by="source"
 					before_interpolation="true" />
-                <enforce_write_restart>true</enforce_write_restart>
+					<enforce_write_restart>true</enforce_write_restart>
 			</transient_couple>
 			
 			<transient_couple transient_id="2">
@@ -87,12 +86,53 @@
 					<target>2</target>
 					<coupling_period operation="accumulate">2</coupling_period>
 					<lag>0</lag>
-				</timestep>				
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="2">
+					<interpolation method="conservative"
+						enforced_conservation="true"
+						partial_coverage="a" />
+					<interpolation method="fixed_value" user_value="-3.0"/>
+				</interpolation_requirements>
+				<debug_mode output_done_by="source" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			
+			<transient_couple transient_id="3">
+				<source component_ref="1" />
+				<target component_ref="2" />
+				<timestep>
+					<source>2</source>
+					<target>2</target>
+					<coupling_period operation="accumulate">2</coupling_period>
+					<lag>0</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1">
+					<interpolation method="average"
+						mask_handling="partial_average" />
+					<interpolation method="fixed_value" user_value="-4.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode output_done_by="source"
+					before_interpolation="true" />
+					<enforce_write_restart>true</enforce_write_restart>
+			</transient_couple>
+			
+			<transient_couple transient_id="3">
+				<source component_ref="2" />
+				<target component_ref="1" />
+				<timestep>
+					<source>2</source>
+					<target>2</target>
+					<coupling_period operation="accumulate">2</coupling_period>
+					<lag>0</lag>
+				</timestep>
 				<interpolation_requirements
 					interpolation_done_by="2">
 					<interpolation method="average"
 						mask_handling="partial_average" />
-					<interpolation method="fixed_value" user_value="-2.0"/>
+					<interpolation method="fixed_value" user_value="-5.0"/>
 				</interpolation_requirements>
 				<debug_mode output_done_by="source" />
 				<enforce_write_restart>false</enforce_write_restart>

@@ -110,9 +110,9 @@ int main () {
 
   int nbr_fields = 1;
   int global_comp_id;
-  int point_id;
+  int point_id[2];
   
-  int field_ids[2];
+  int field_ids[4];
   int domain_id;
   int subdomain_id;
 
@@ -152,7 +152,8 @@ int main () {
   yac_cdef_elements_unstruct ( subdomain_id, nbr_vertices, nbr_cells, num_vertices_per_cell,
                                x_vertices, y_vertices, cell_to_vertex );
 
-  yac_cdef_points_unstruct ( subdomain_id, nbr_vertices, CORNER, x_points, y_points, &point_id );
+  yac_cdef_points_unstruct ( subdomain_id, nbr_cells, CELL, NULL, NULL, &point_id[0] );
+  yac_cdef_points_unstruct ( subdomain_id, nbr_vertices, CORNER, x_points, y_points, &point_id[1] );
 
   yac_cdef_index_location ( subdomain_id, nbr_cells, CELL, global_cell_id, global_cell_id_rank );
   yac_cdef_index_location ( subdomain_id, nbr_vertices, CORNER, global_corner_id, global_corner_id_rank );
@@ -169,8 +170,8 @@ int main () {
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
 #endif
 
-  for ( int i = 0; i < 2; i++ ) {
-    yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id, NULL, 1, &field_ids[i] );
+  for ( int i = 0; i < 4; i++ ) {
+    yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i>>1], NULL, 1, &field_ids[i] );
     cpl_field = unique_id_to_pointer ( field_ids[i] );
 
     // these two lines need to go into yac_cdef_field
@@ -196,26 +197,34 @@ int main () {
   time = toc-tic;
   printf ("ICON_unstruct: Time for search %f\n", time ); 
 
-  double * sst_point_data = malloc(nbr_vertices * sizeof(*sst_point_data));
-  double * ws_point_data = malloc(nbr_vertices * sizeof(*ws_point_data));
-  double *point_set_data[1] = {sst_point_data};
+  double * sst_point_data = malloc(nbr_cells * sizeof(*sst_point_data));
+  double * ws_point_data = malloc(nbr_cells * sizeof(*ws_point_data));
+  double * wfisw_point_data = malloc(nbr_vertices * sizeof(*wfisw_point_data));
+  double * gew_point_data = malloc(nbr_vertices * sizeof(*gew_point_data));
+  double *point_set_data[2] = {ws_point_data, gew_point_data};
   double **domain_data[1] = {point_set_data};
   int err;
   int info;
 
-  for (int i = 0; i < nbr_vertices; ++i) {
+  for (int i = 0; i < nbr_cells; ++i) {
 
     sst_point_data[i] = -10;
-    ws_point_data[i] = global_corner_id[i];
+    ws_point_data[i] = global_cell_id[i];
+  }
+
+  for (int i = 0; i < nbr_vertices; ++i) {
+
+    wfisw_point_data[i] = -10;
+    gew_point_data[i] = global_corner_id[i];
   }
 
   tic=MPI_Wtime();
 
-  yac_cget(field_ids[0], 1, 1, point_set_data, &info, &err);
-
-  point_set_data[0] = ws_point_data;
+  yac_cget(field_ids[0], 1, 1, &sst_point_data, &info, &err);
+  yac_cget(field_ids[2], 1, 1, &wfisw_point_data, &info, &err);
 
   yac_cput(field_ids[1], 1, 1, domain_data, &err);
+  yac_cput(field_ids[3], 1, 1, domain_data, &err);
 
   toc=MPI_Wtime();
   time = toc-tic;
@@ -238,16 +247,18 @@ int main () {
   vtk_write_point_data(vtk_file, (double *)point_data, nbr_vertices);
   vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
                       (unsigned*)num_vertices_per_cell, nbr_cells);
-  vtk_write_point_scalars_double(vtk_file, sst_point_data, nbr_vertices,
-                                 "sea_surface_temperature");
   vtk_write_point_scalars_int(vtk_file, global_corner_id_rank, nbr_vertices,
                               "vertex_is_on_rank");
   vtk_write_point_scalars_int(vtk_file, global_corner_id, nbr_vertices,
                               "global_corner_id");
+  vtk_write_point_scalars_double(vtk_file, wfisw_point_data, nbr_vertices,
+                                 "water_flux_into_sea_water");
   vtk_write_cell_scalars_int(vtk_file, global_cell_id_rank, nbr_cells,
                              "cell_is_on_rank");
   vtk_write_cell_scalars_int(vtk_file, global_cell_id, nbr_cells,
                              "global_cell_id");
+  vtk_write_cell_scalars_double(vtk_file, sst_point_data, nbr_cells,
+                                "sea_surface_temperature");
   vtk_close(vtk_file);
 
   yac_cfinalize();
