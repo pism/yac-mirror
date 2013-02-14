@@ -52,6 +52,103 @@ void init_grid_cell(struct grid_cell * cell) {
    cell->num_corners = 0;
 }
 
+void convert_grid_cell_edges_to_gc(struct grid_cell * cell) {
+
+   double const tol = 1e-10;
+   unsigned const num_corners_per_lat_circle = 20;
+
+   int flag = 0;
+
+   for (unsigned i = 0; i < cell->num_corners; ++i) {
+      if (cell->edge_type[i] == LON_CIRCLE) cell->edge_type[i] = GREAT_CIRCLE;
+      else if (cell->edge_type[i] == LAT_CIRCLE) flag = 1;
+   }
+
+   // check whether there is at least on circle of latitude that needs to be converted
+   if (!flag) return;
+
+   unsigned new_num_corners = 0;
+
+   // compute the number of points we will require for the new cell
+   for (unsigned i = 0; i < cell->num_corners; ++i) {
+
+      if (cell->edge_type[i] == GREAT_CIRCLE) {
+
+         new_num_corners++;
+         continue;
+
+      } else if (cell->edge_type[i] != LAT_CIRCLE)
+         abort_message("ERROR: unknown edge type\n", __FILE__, __LINE__);
+
+      // if the circle of latitude is on the equator (is a greate circle)
+      if (fabs(cell->coordinates_y[i]) < tol) {
+
+         new_num_corners++;
+         cell->edge_type[i] = GREAT_CIRCLE;
+         continue;
+      }
+
+      // if the circle of latitude is on a pole -> skip this edge
+      if (fabs(90.0 - fabs(cell->coordinates_y[i])) < tol)
+         continue;
+
+      new_num_corners += num_corners_per_lat_circle;
+   }
+
+   // if we have an invalid number of corners
+   if (new_num_corners < 3)
+      abort_message("ERROR: invalid number of cell corners\n", __FILE__, __LINE__);
+
+   double * new_coordinates_x = malloc(new_num_corners * sizeof(*new_coordinates_x));
+   double * new_coordinates_y = malloc(new_num_corners * sizeof(*new_coordinates_y));
+   enum edge_type * new_edge_types = malloc(new_num_corners * sizeof(*new_edge_types));
+
+   for (unsigned i = 0; i < new_num_corners; ++i)
+      new_edge_types[i] = GREAT_CIRCLE;
+
+   unsigned curr_edge_index = 0;
+
+   for (unsigned i = 0; i < cell->num_corners; ++i) {
+
+      if ((cell->edge_type[i] == GREAT_CIRCLE) ||
+          (fabs(cell->coordinates_y[i]) < tol)) {
+
+         new_coordinates_x[curr_edge_index] = cell->coordinates_x[i];
+         new_coordinates_y[curr_edge_index] = cell->coordinates_y[i];
+         curr_edge_index++;
+
+      // if the circle of latitude is on a pole -> skip this edge
+      } else if (fabs(90.0 - fabs(cell->coordinates_y[i])) < tol) {
+
+         // continue without adding a new corner
+         continue;
+
+      } else {
+
+         // approximate the current circle of latitude
+         double part_angle = -get_angle_deg(cell->coordinates_x[i],
+                                            cell->coordinates_x[(i+1)%cell->num_corners]) /
+                             (double) num_corners_per_lat_circle;
+
+         for (unsigned j = 0; j < num_corners_per_lat_circle; ++j) {
+
+            new_coordinates_x[curr_edge_index+j] = cell->coordinates_x[i] +
+                                       (double)j * part_angle;
+            new_coordinates_y[curr_edge_index+j] = cell->coordinates_y[i];
+         }
+         curr_edge_index += num_corners_per_lat_circle;
+      }
+   }
+
+   free(cell->coordinates_x);
+   free(cell->coordinates_y);
+   free(cell->edge_type);
+   cell->coordinates_x = new_coordinates_x;
+   cell->coordinates_y = new_coordinates_y;
+   cell->edge_type = new_edge_types;
+   cell->num_corners = new_num_corners;
+}
+
 void free_grid_cell(struct grid_cell * cell) {
 
    if (cell->coordinates_x != NULL) free(cell->coordinates_x);
