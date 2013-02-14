@@ -568,6 +568,60 @@ int main (void) {
     PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
+  /* 7.) Special case in which no corner on any square is within the other */
+
+#ifdef VERBOSE
+  printf ("\n Special case in which no corner on any square is within the other 7.)\n\n");
+#endif
+  /* 7.) source cell test data
+
+     +------+  0.5
+     |      |
+     |      |
+     |      |
+     +------+ -0.5
+   -0.5    0.5
+  */
+
+  SourceCell[0].coordinates_x[0] = -0.5;
+  SourceCell[0].coordinates_y[0] = -0.5;
+  SourceCell[0].coordinates_x[1] =  0.5;
+  SourceCell[0].coordinates_y[1] = -0.5;
+  SourceCell[0].coordinates_x[2] =  0.5;
+  SourceCell[0].coordinates_y[2] =  0.5;
+  SourceCell[0].coordinates_x[3] = -0.5;
+  SourceCell[0].coordinates_y[3] =  0.5;
+
+  /* target cell test data
+
+   -0.7  0.0  0.7
+          /\     0.7
+         /  \
+        /    \
+       /      \  0.0
+       \      /
+        \    /
+         \  /
+          \/    -0.7
+  */
+
+  TargetCell.coordinates_x[0] =  0.0;
+  TargetCell.coordinates_y[0] = -0.7;
+  TargetCell.coordinates_x[1] =  0.7;
+  TargetCell.coordinates_y[1] =  0.0;
+  TargetCell.coordinates_x[2] =  0.0;
+  TargetCell.coordinates_y[2] =  0.7;
+  TargetCell.coordinates_x[2] = -0.7;
+  TargetCell.coordinates_y[2] =  0.0;
+  TargetCell.num_corners = 4;
+
+  polygon_create   ( &polygons );
+  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 8)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
+  polygon_destroy  ( &polygons );
+
   /* Free memory allocated in main */
 
   for ( i = 0; i < 2; i++ ) {
