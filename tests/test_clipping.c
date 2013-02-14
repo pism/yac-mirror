@@ -611,8 +611,8 @@ int main (void) {
   TargetCell.coordinates_y[1] =  0.0;
   TargetCell.coordinates_x[2] =  0.0;
   TargetCell.coordinates_y[2] =  0.7;
-  TargetCell.coordinates_x[2] = -0.7;
-  TargetCell.coordinates_y[2] =  0.0;
+  TargetCell.coordinates_x[3] = -0.7;
+  TargetCell.coordinates_y[3] =  0.0;
   TargetCell.num_corners = 4;
 
   polygon_create   ( &polygons );
