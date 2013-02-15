@@ -292,7 +292,17 @@ void polygon_clipping ( unsigned N,
           }
           else {
 
+            if ( point_in_cell ( edge_s.points[0], target_cell ) ) {
+              source_edge++;
+              source_edge_count++;
+#ifdef VERBOSE
+              printf ("..... stay on source trail, increment source edge to %i \n", source_edge%ncs );
+#endif
+              continue;
+	    }
+
             /* change trail intersection */
+
             trail ^= 1;
 #ifdef VERBOSE
               printf ("..... change to target trail \n" );
@@ -335,6 +345,15 @@ void polygon_clipping ( unsigned N,
             continue;
           }
           else {
+
+            if ( point_in_cell ( edge_t.points[0], source_cell[n] ) ) {
+              target_edge++;
+              target_edge_count++;
+#ifdef VERBOSE
+              printf ("..... stay on target trail, increment target edge to %i \n", target_edge%nct );
+#endif
+              continue;
+            }
 
             /* change trail intersection */
             trail ^= 1;
