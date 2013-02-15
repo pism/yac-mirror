@@ -110,13 +110,13 @@ int main(void) {
       // generate a communicator for each domain
       comm_split(comm, color, key, &domain_comm);
 
-      struct grid grid[2];
+      struct grid * grid[2];
       unsigned num_cells[2][2] = {{2,2}, {1,4}};
       unsigned cyclic[2] = {0,0};
 
       // generate a grid
-      init_reg2d_grid(grid+0, NULL, NULL, num_cells[color], cyclic);
-      init_reg2d_grid(grid+1, NULL, NULL, num_cells[color], cyclic);
+      grid[0] = reg2d_grid_new(NULL, NULL, num_cells[color], cyclic);
+      grid[1] = reg2d_grid_new(NULL, NULL, num_cells[color], cyclic);
 
       // [global domain id][rank within domain comm][subdomain idx][points idx]
       int global_cell_ids[2][2][2][4] = {{{{0,1,4,5}, {10,11,14,15}},{{2,3,6,7},{8,9,12,13}}},
@@ -126,10 +126,10 @@ int main(void) {
       struct subdomain subdomain[2];
 
       // generate subdomains (global corner and edge ids are irrelevant in this test => NULL)
-      init_subdomain_unstruct(subdomain+0, grid+0, domain_comm, NULL, NULL,
+      init_subdomain_unstruct(subdomain+0, grid[0], domain_comm, NULL, NULL,
                               global_cell_ids[color][key][0], cell_is_on_rank,
                               NULL, NULL);
-      init_subdomain_unstruct(subdomain+1, grid+1, domain_comm, NULL, NULL,
+      init_subdomain_unstruct(subdomain+1, grid[1], domain_comm, NULL, NULL,
                               global_cell_ids[color][key][1], cell_is_on_rank,
                               NULL, NULL);
 

@@ -43,8 +43,8 @@ int main (void) {
    // setup
    //---------------
 
-   struct grid reg_tgt_grid;
-   struct grid reg_src_grid;
+   struct grid * reg_tgt_grid;
+   struct grid * reg_src_grid;
 
    double coordinates_x[2][3] = {{0,1,2}, {0.5,1.5,2.5}};
    double coordinates_y[2][3] = {{0,1,2}, {0.5,1.5,2.5}};
@@ -68,8 +68,8 @@ int main (void) {
    unsigned const * curr_overlaps;
 
    // set up grid data
-   init_reg2d_grid(&reg_src_grid, coordinates_x[0], coordinates_y[0], num_cells, cyclic);
-   init_reg2d_grid(&reg_tgt_grid, coordinates_x[1], coordinates_y[1], num_cells, cyclic);
+   reg_src_grid = reg2d_grid_new(coordinates_x[0], coordinates_y[0], num_cells, cyclic);
+   reg_tgt_grid = reg2d_grid_new(coordinates_x[1], coordinates_y[1], num_cells, cyclic);
 
    // set up inital_src_to_tgt
    init_dep_list(&inital_src_to_tgt);

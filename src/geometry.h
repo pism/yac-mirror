@@ -118,7 +118,7 @@ double get_angle_deg(double a_lon, double b_lon);
  * @param[in] initial_src_to_tgt_dep dependency list containing for each source cell a list of target cell that might overlap
  * @param[out] src_to_tgt_dep dependency list containing the result of the search
  */
-void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_grid,
+void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
                              struct dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep);
 
@@ -187,7 +187,7 @@ void get_cell_bounding_circle(struct grid_cell cell,
  * @param[in] grid
  * @param[out] bnd_circle bounding circle of the grid
  */
-void get_grid_bounding_circle(struct grid grid,
+void get_grid_bounding_circle(struct grid * grid,
                               struct bounding_circle * bnd_circle);
 
 /**

@@ -5,8 +5,8 @@
 #include "grid.h"
 #include "grid_reg2d.h"
 
-void generate_grid(struct grid * grid, double offset[2], double range[2][2],
-                   unsigned * num_cells, unsigned * cyclic) {
+struct grid * generate_grid(double offset[2], double range[2][2],
+                            unsigned * num_cells, unsigned * cyclic) {
 
    double *coords_x, *coords_y;
 
@@ -29,12 +29,12 @@ void generate_grid(struct grid * grid, double offset[2], double range[2][2],
       coords_y[i] = range[1][0] + dy * (double)i + offset[0];
    }
 
-   init_reg2d_grid(grid, coords_x, coords_y, num_cells, cyclic);
+   return reg2d_grid_new(coords_x, coords_y, num_cells, cyclic);
 }
 
 int main (void) {
 
-   struct grid big_grid_a, big_grid_b, small_grid_a, small_grid_b;
+   struct grid * big_grid_a, * big_grid_b, * small_grid_a, * small_grid_b;
 
    unsigned num_cells_big[2] = {1024,1024};
    unsigned num_cells_small[2] = {128,128};
@@ -47,18 +47,18 @@ int main (void) {
 
    double range[2][2] = {{-180,180},{-80,80}};
 
-   generate_grid(&big_grid_a,   offset_big_a,   range, num_cells_big,   cyclic);
-   generate_grid(&big_grid_b,   offset_big_b,   range, num_cells_big,   cyclic);
-   generate_grid(&small_grid_a, offset_small_a, range, num_cells_small, cyclic);
-   generate_grid(&small_grid_b, offset_small_b, range, num_cells_small, cyclic);
+   big_grid_a =   generate_grid(offset_big_a,   range, num_cells_big,   cyclic);
+   big_grid_b =   generate_grid(offset_big_b,   range, num_cells_big,   cyclic);
+   small_grid_a = generate_grid(offset_small_a, range, num_cells_small, cyclic);
+   small_grid_b = generate_grid(offset_small_b, range, num_cells_small, cyclic);
 
    {
       struct grid_search * search;
       struct dep_list deps;
 
-      search = bucket_search_new(&big_grid_a);
+      search = bucket_search_new(big_grid_a);
 
-      do_point_search_p(search, &big_grid_b, &deps);
+      do_point_search_p(search, big_grid_b, &deps);
    }
 
    return (EXIT_SUCCESS);

@@ -71,7 +71,7 @@ static void bucket_search_delete(struct grid_search * search);
 
 struct bucket_search {
    struct grid_search_vtable * vtable;
-   struct grid bucket_grid;
+   struct grid * bucket_grid;
    double * bucket_grid_x_coords;
    double * bucket_grid_y_coords;
    struct grid * grid_data;
@@ -96,7 +96,7 @@ static void bucket_search_delete(struct grid_search * search) {
 
    free(bucket_search->bucket_grid_x_coords);
    free(bucket_search->bucket_grid_y_coords);
-   free_grid(&(bucket_search->bucket_grid));
+   free_grid(bucket_search->bucket_grid);
    free_dep_list(&(bucket_search->bucket_to_cell));
    free(search);
 }
@@ -152,8 +152,8 @@ void init_buckets(struct bucket_search * bucket_search, double grid_extent[2][2]
 
    // register the bucket grid as a regular grid in lon and lat
 
-   init_reg2d_grid(&bucket_search->bucket_grid, coordinates_x, 
-                   coordinates_y, bucket_cells, cyclic);
+   bucket_search->bucket_grid = reg2d_grid_new(coordinates_x, coordinates_y,
+                                               bucket_cells, cyclic);
 
    init_dep_list(&bucket_search->bucket_to_cell);
 }
@@ -176,8 +176,8 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
    x_coords = get_x_coords(grid_data);
    y_coords = get_y_coords(grid_data);
 
-   num_x_coords = get_size_x_coords(*grid_data);
-   num_y_coords = get_size_y_coords(*grid_data);
+   num_x_coords = get_size_x_coords(grid_data);
+   num_y_coords = get_size_y_coords(grid_data);
 
    found_x    = malloc (num_x_coords * sizeof(*found_x));
    found_y    = malloc (num_y_coords * sizeof(*found_y));
@@ -210,7 +210,7 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
 
    unsigned i, j, num_corners;
 
-   num_cells = get_num_grid_cells(*grid_data);
+   num_cells = get_num_grid_cells(grid_data);
    cell_to_bucket_dependencies_size = num_cells * 4;
    cell_to_bucket_dependencies = malloc (cell_to_bucket_dependencies_size *
                                          sizeof (cell_to_bucket_dependencies[0]));
@@ -221,10 +221,10 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
    // for all cells
    for (i = 0; i < num_cells; ++i) {
 
-      num_corners = get_num_cell_corners(*grid_data, i);
+      num_corners = get_num_cell_corners(grid_data, i);
 
-      curr_x_coords = get_cell_x_coord_indices(*grid_data, i);
-      curr_y_coords = get_cell_y_coord_indices(*grid_data, i);
+      curr_x_coords = get_cell_x_coord_indices(grid_data, i);
+      curr_y_coords = get_cell_y_coord_indices(grid_data, i);
 
       for (j = 0; j < num_corners; ++j) {
 
@@ -261,7 +261,7 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
    //----------------------------------------------
 
    init_dep_list(cell_to_bucket);
-   find_overlapping_cells (*grid_data, bucket_search->bucket_grid,
+   find_overlapping_cells (grid_data, bucket_search->bucket_grid,
                            initial_cell_to_bucket, cell_to_bucket);
    //-------------
    // free memory
@@ -283,7 +283,7 @@ struct grid_search * bucket_search_new (struct grid * grid_data) {
 
    double grid_extent[2][2];
 
-   if (get_num_grid_corners(*grid_data) == 0)
+   if (get_num_grid_corners(grid_data) == 0)
       abort_message("ERROR: bucket_search_new empty input grid\n",
                     __FILE__, __LINE__);
 
@@ -295,7 +295,7 @@ struct grid_search * bucket_search_new (struct grid * grid_data) {
 
    search->grid_data = grid_data;
 
-   init_buckets (search, grid_extent, get_num_grid_cells(*grid_data));
+   init_buckets (search, grid_extent, get_num_grid_cells(grid_data));
 
    //----------------------------------------------
    // generate cell->bucket dependency list
@@ -358,9 +358,9 @@ void bucket_search_do_cell_search (struct grid_search * search,
 
    unsigned i, j, k;
 
-   num_tgt_grid_cells = get_num_grid_cells(*grid_data);
+   num_tgt_grid_cells = get_num_grid_cells(grid_data);
    initial_num_srcs_per_tgt = calloc(num_tgt_grid_cells, sizeof(initial_num_srcs_per_tgt[0]));
-   num_src_grid_cells = get_num_grid_cells(*(bucket_search->grid_data));
+   num_src_grid_cells = get_num_grid_cells(bucket_search->grid_data);
    src_cell_mask = calloc(num_src_grid_cells, sizeof(src_cell_mask[0]));
 
    num_total_initial_tgt_to_src_deps = 0;
@@ -409,7 +409,7 @@ void bucket_search_do_cell_search (struct grid_search * search,
    // generate actual src to tgt grid dependencies
    //----------------------------------------------
 
-   find_overlapping_cells(*grid_data, *(bucket_search->grid_data),
+   find_overlapping_cells(grid_data, bucket_search->grid_data,
                           initial_tgt_to_src, tgt_to_src_cells);
    //-------------
    // free memory
@@ -443,8 +443,8 @@ void bucket_search_do_point_search_c (struct grid_search * search,
    x_coords = get_x_coords(grid_data);
    y_coords = get_y_coords(grid_data);
 
-   num_x_coords = get_size_x_coords(*grid_data);
-   num_y_coords = get_size_y_coords(*grid_data);
+   num_x_coords = get_size_x_coords(grid_data);
+   num_y_coords = get_size_y_coords(grid_data);
 
    found_x    = malloc (num_x_coords * sizeof(*found_x));
    found_y    = malloc (num_y_coords * sizeof(*found_y));
@@ -477,7 +477,7 @@ void bucket_search_do_point_search_c (struct grid_search * search,
    unsigned * num_src_per_tgt;
    unsigned num_total_dependencies;
 
-   num_tgt_corners = get_num_grid_corners(*grid_data);
+   num_tgt_corners = get_num_grid_corners(grid_data);
    num_total_dependencies = 0;
    num_src_per_tgt = calloc (num_tgt_corners, sizeof (num_src_per_tgt[0]));
    tgt_to_src_cell = malloc (num_tgt_corners * sizeof (tgt_to_src_cell[0]));
@@ -487,8 +487,8 @@ void bucket_search_do_point_search_c (struct grid_search * search,
    // for all corners of the target grid
    for (i = 0; i < num_tgt_corners; ++i) {
 
-      curr_corner_index_x = get_corner_x_coord_index(*grid_data, i);
-      curr_corner_index_y = get_corner_y_coord_index(*grid_data, i);
+      curr_corner_index_x = get_corner_x_coord_index(grid_data, i);
+      curr_corner_index_y = get_corner_y_coord_index(grid_data, i);
 
       // if the current target corner was not found on the source grid
       if (!found_x[curr_corner_index_x] || !found_y[curr_corner_index_y]) continue; // continue with next corner
@@ -506,7 +506,7 @@ void bucket_search_do_point_search_c (struct grid_search * search,
       // for all source cells associated with the current bucket cell
       for (j = 0; j < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket]; ++j) {
 
-         get_grid_cell(*(bucket_search->grid_data), curr_src_cells[j],
+         get_grid_cell(bucket_search->grid_data, curr_src_cells[j],
                        &src_cell);
 
          tgt_point.lon = x_coords[curr_corner_index_x];
@@ -603,7 +603,7 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
       // for all source cells associated with the current bucket cell
       for (j = 0; j < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket]; ++j) {
 
-         get_grid_cell(*(bucket_search->grid_data), curr_src_cells[j],
+         get_grid_cell(bucket_search->grid_data, curr_src_cells[j],
                        &src_cell);
 
          tgt_point.lon = x_coordinates[i];
@@ -641,7 +641,7 @@ void bucket_search_do_point_search_p (struct grid_search * search,
 
    unsigned num_target_corners;
    // determine the number of target points
-   num_target_corners = get_num_grid_corners(*grid_data);
+   num_target_corners = get_num_grid_corners(grid_data);
 
    struct dep_list tgt_corner_to_src_cell;
    
@@ -662,7 +662,7 @@ void bucket_search_do_point_search_p (struct grid_search * search,
       if (tgt_corner_to_src_cell.num_deps_per_element[i] == 1) {
 
          curr_src_cell = get_dependencies_of_element(tgt_corner_to_src_cell, i)[0];
-         num_src_per_tgt[i] = get_num_cell_corners(*(bucket_search->grid_data),
+         num_src_per_tgt[i] = get_num_cell_corners(bucket_search->grid_data,
                                                    curr_src_cell);
          num_total_src_deps += num_src_per_tgt[i];
       } else {
@@ -683,7 +683,7 @@ void bucket_search_do_point_search_p (struct grid_search * search,
       if (tgt_corner_to_src_cell.num_deps_per_element[i] == 1) {
 
          curr_src_cell = get_dependencies_of_element(tgt_corner_to_src_cell, i)[0];
-         curr_src_corners = get_cell_corner_indices (*(bucket_search->grid_data),
+         curr_src_corners = get_cell_corner_indices (bucket_search->grid_data,
                                                      curr_src_cell);
          for (j = 0; j < num_src_per_tgt[i]; ++j) {
 
@@ -725,7 +725,7 @@ void bucket_search_do_point_search_p2 (struct grid_search * search,
       if (tgt_point_to_src_cell.num_deps_per_element[i] == 1) {
 
          curr_src_cell = get_dependencies_of_element(tgt_point_to_src_cell, i)[0];
-         num_src_per_tgt[i] = get_num_cell_corners(*(bucket_search->grid_data),
+         num_src_per_tgt[i] = get_num_cell_corners(bucket_search->grid_data,
                                                    curr_src_cell);
          num_total_src_deps += num_src_per_tgt[i];
       } else {
@@ -746,7 +746,7 @@ void bucket_search_do_point_search_p2 (struct grid_search * search,
       if (tgt_point_to_src_cell.num_deps_per_element[i] == 1) {
 
          curr_src_cell = get_dependencies_of_element(tgt_point_to_src_cell, i)[0];
-         curr_src_corners = get_cell_corner_indices (*(bucket_search->grid_data),
+         curr_src_corners = get_cell_corner_indices (bucket_search->grid_data,
                                                      curr_src_cell);
          for (j = 0; j < num_src_per_tgt[i]; ++j) {
 
@@ -772,8 +772,8 @@ static int check_point_grid_cells_(struct point point, unsigned cell_index,
    unsigned const * cell_indices;
 
    // cell indices of the base grid are the corner indices of the point grid
-   num_cells = get_num_corner_cells(*point_grid, cell_index);
-   cell_indices = get_corner_cell_indices(*point_grid, cell_index);
+   num_cells = get_num_corner_cells(point_grid, cell_index);
+   cell_indices = get_corner_cell_indices(point_grid, cell_index);
 
    unsigned i;
 
@@ -783,7 +783,7 @@ static int check_point_grid_cells_(struct point point, unsigned cell_index,
 
    for (i = 0; i < num_cells; ++i) {
 
-      get_grid_cell(*point_grid, cell_indices[i], &cell);
+      get_grid_cell(point_grid, cell_indices[i], &cell);
 
       if (point_in_cell(point, cell)) {
 
@@ -847,11 +847,11 @@ static int check_point_grid_cells(double x_coordinate, double y_coordinate,
 
       point_grid = get_point_grid(points);
 
-      *num_matching_cell_corners = get_num_cell_corners(*point_grid, point_cell_index);
+      *num_matching_cell_corners = get_num_cell_corners(point_grid, point_cell_index);
 
       unsigned const * corner_indices;
 
-      corner_indices = get_cell_corner_indices(*point_grid, point_cell_index);
+      corner_indices = get_cell_corner_indices(point_grid, point_cell_index);
 
       ENSURE_ARRAY_SIZE(*matching_cell_corners, *matching_cell_corners_array_size,
                         *num_matching_cell_corners + offset);

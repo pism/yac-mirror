@@ -34,7 +34,7 @@
 #include <stdlib.h>
 #include "ensure_array_size.h"
 
-void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_grid,
+void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
                              struct dep_list initial_src_to_tgt_dep, 
                              struct dep_list * src_to_tgt_dep) {
 
@@ -57,7 +57,7 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
 
    unsigned * tgts_already_touched;
 
-   struct grid tgt_grid_copy;
+   struct grid * tgt_grid_copy;
 
    num_tgt_cells = get_num_grid_cells (tgt_grid);
    num_src_cells = get_num_grid_cells (src_grid);
@@ -74,8 +74,8 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
    init_grid_cell (&tgt_grid_cell);
    init_grid_cell (&src_grid_cell);
 
-   copy_grid(tgt_grid, &tgt_grid_copy);
-   struct dep_list tgt_cell_neigh_dep = get_cell_neigh_dep_list(&tgt_grid_copy);
+   tgt_grid_copy = copy_grid(tgt_grid);
+   struct dep_list tgt_cell_neigh_dep = get_cell_neigh_dep_list(tgt_grid_copy);
 
    // for all src cells
    for (src_index = 0; src_index < num_src_cells; ++src_index) {
@@ -146,7 +146,7 @@ void find_overlapping_cells (struct grid const src_grid, struct grid const tgt_g
    set_dependencies(src_to_tgt_dep, num_src_cells, num_tgt_per_src_cell,
                     src_tgt_dependencies);
 
-   free_grid(&tgt_grid_copy);
+   free_grid(tgt_grid_copy);
    free_grid_cell(&tgt_grid_cell);
    free_grid_cell(&src_grid_cell);
    free(stack);

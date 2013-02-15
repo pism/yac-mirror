@@ -303,7 +303,7 @@ static void merge_bounding_circles(struct bounding_circle * dest_circle,
    }
 }
 
-void get_grid_bounding_circle(struct grid grid,
+void get_grid_bounding_circle(struct grid * grid,
                               struct bounding_circle * bnd_circle) {
 
    unsigned num_grid_cells;
@@ -380,7 +380,7 @@ void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
 
    unsigned num_grid_cells;
 
-   num_grid_cells = get_num_grid_cells(*grid);
+   num_grid_cells = get_num_grid_cells(grid);
 
    unsigned i, j;
    struct grid_cell cell;
@@ -392,7 +392,7 @@ void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
 
    for (i = 0; i < num_grid_cells; ++i) {
 
-      get_grid_cell(*grid, i, &cell);
+      get_grid_cell(grid, i, &cell);
 
       for (j = 0; j < cell.num_corners; ++j) {
 

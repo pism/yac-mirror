@@ -44,17 +44,17 @@
 #include "vtk_output.h"
 #include "grid.h"
 
-void write_grid_to_file(struct grid grid, char * name);
+void write_grid_to_file(struct grid * grid, char * name);
 int file_exists(const char * filename);
 
 int main(void) {
 
-   struct grid icon_grid;
+   struct grid * icon_grid;
 
    if (!file_exists("iconR2B00-grid.nc"))
       return EXIT_SKIP_TEST;
 
-   read_icon_grid(&icon_grid, "iconR2B00-grid.nc");
+   icon_grid = read_icon_grid("iconR2B00-grid.nc");
 
    if (get_num_grid_cells(icon_grid) != 80)
       PUT_ERR("wrong number of grid cells");
@@ -64,7 +64,7 @@ int main(void) {
    write_grid_to_file(icon_grid, "icon");
 #endif // WRITE_VTK_GRID_FILE
 
-   free_grid(&icon_grid);
+   free_grid(icon_grid);
 }
 
 // taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
@@ -76,7 +76,7 @@ static void LLtoXYZ(double lon, double lat, double p_out[]) {
       p_out[2] = cos(lat);
 }
 
-void get_grid_xyz_coordinates(struct grid grid, double * points) {
+void get_grid_xyz_coordinates(struct grid * grid, double * points) {
 
    unsigned i, num_corners;
    double lon, lat;
@@ -92,7 +92,7 @@ void get_grid_xyz_coordinates(struct grid grid, double * points) {
    }
 }
 
-void get_grid_cell_data(struct grid grid, unsigned * cell_data) {
+void get_grid_cell_data(struct grid * grid, unsigned * cell_data) {
 
    unsigned i, j, k;
    unsigned num_grid_cells;
@@ -130,7 +130,7 @@ void get_equator_point_data(unsigned num_points, double * points) {
    }
 }
 
-void write_grid_to_file(struct grid grid, char * name) {
+void write_grid_to_file(struct grid * grid, char * name) {
 
    unsigned num_grid_corners;
    unsigned num_grid_cells;

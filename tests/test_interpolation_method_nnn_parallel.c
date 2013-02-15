@@ -189,7 +189,7 @@ void source_main(struct communicator global_comm,
 
    // define a domain on P1
 
-   struct grid grid;
+   struct grid * grid;
    unsigned num_cells[4][2] = {{7,3},{4,5},{5,5},{7,3}};
    unsigned cyclic[2] = {0,0};
    double coordiantes_x[4][8] = {{0,1,2,3,4,5,6,7},{0,1,2,3,4},
@@ -197,8 +197,8 @@ void source_main(struct communicator global_comm,
    double coordiantes_y[4][8] = {{0,1,2,3},{1,2,3,4,5,6},
                                  {1,2,3,4,5,6},{4,5,6,7}};
 
-   init_reg2d_grid(&grid, coordiantes_x[my_source_rank], coordiantes_y[my_source_rank],
-                   num_cells[my_source_rank], cyclic);
+   grid = reg2d_grid_new(coordiantes_x[my_source_rank], coordiantes_y[my_source_rank],
+                         num_cells[my_source_rank], cyclic);
 
    struct subdomain subdomain;
 
@@ -274,7 +274,7 @@ void source_main(struct communicator global_comm,
                                         3, 3, 3, 3, 3, 3, 3,
                                         3, 3, 3, 3, 3, 3, 3}};
 
-   init_subdomain_unstruct(&subdomain, &grid, source_comm,
+   init_subdomain_unstruct(&subdomain, grid, source_comm,
                            global_corner_ids[my_source_rank],
                            corner_is_on_rank[my_source_rank],
                            global_cell_ids[my_source_rank],
@@ -303,7 +303,7 @@ void source_main(struct communicator global_comm,
 
    struct points points;
 
-   init_points(&points, &grid, CORNER, coordiantes_x[my_source_rank],
+   init_points(&points, grid, CORNER, coordiantes_x[my_source_rank],
                coordiantes_y[my_source_rank]);
 
    // masks
@@ -548,19 +548,19 @@ void source_main(struct communicator global_comm,
    free_domain(&domain);
    free_mask(&mask);
    free_points(&points);
-   free_grid(&grid);
+   free_grid(grid);
 }
 
 void target_main(struct communicator global_comm,
                  struct communicator target_comm) {
 
-   struct grid grid;
+   struct grid * grid;
    unsigned num_cells[2] = {7,7};
    unsigned cyclic[2] = {0,0};
    double coordinates_x[8] = {0,1,2,3,4,5,6,7};
    double coordinates_y[8] = {0,1,2,3,4,5,6,7};
 
-   init_reg2d_grid(&grid, coordinates_x, coordinates_y, num_cells, cyclic);
+   grid = reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
 
    struct subdomain subdomain;
 
@@ -599,7 +599,7 @@ void target_main(struct communicator global_comm,
        -1,-1,-1,-1,-1,-1,-1,
        -1,-1,-1,-1,-1,-1,-1};
 
-   init_subdomain_unstruct(&subdomain, &grid, target_comm,
+   init_subdomain_unstruct(&subdomain, grid, target_comm,
                            global_corner_ids, corner_is_on_rank,
                            global_cell_ids, cell_is_on_rank, NULL, NULL);
 
@@ -616,7 +616,7 @@ void target_main(struct communicator global_comm,
 
    global_search_delete(search);
    free_domain(&domain);
-   free_grid(&grid);
+   free_grid(grid);
 }
 
 void check_data_request(struct interpolation_method_data_request * request,

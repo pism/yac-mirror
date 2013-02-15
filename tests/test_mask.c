@@ -42,16 +42,16 @@ int main (void) {
 
    unsigned num_cells[2] = {2,2};
    unsigned cyclic[2] = {0,0};
-   struct grid grid;
+   struct grid * grid;
    struct points points_corner, points_cell;
 
    { // set up data structures required for the testing the mask
 
-      init_reg2d_grid(&grid, NULL, NULL, num_cells, cyclic);
-      init_points(&points_corner, &grid, CORNER, NULL, NULL);
+      grid = reg2d_grid_new(NULL, NULL, num_cells, cyclic);
+      init_points(&points_corner, grid, CORNER, NULL, NULL);
 
-      init_reg2d_grid(&grid, NULL, NULL, num_cells, cyclic);
-      init_points(&points_cell, &grid, CELL, NULL, NULL);
+      grid = reg2d_grid_new(NULL, NULL, num_cells, cyclic);
+      init_points(&points_cell, grid, CELL, NULL, NULL);
    }
 
    {
@@ -77,7 +77,7 @@ int main (void) {
    // clean up
    free_points(&points_cell);
    free_points(&points_corner);
-   free_grid(&grid);
+   free_grid(grid);
 
    return TEST_EXIT_CODE;
 }

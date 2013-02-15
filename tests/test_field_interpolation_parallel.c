@@ -163,7 +163,7 @@ void source_main(struct communicator global_comm,
    else
       num_subdomains = 1;
 
-   struct grid grid[2];
+   struct grid * grid[2];
    unsigned num_cells_p0[2][2] = {{2,2},{5,2}},
             num_cells_p1[2] =  {3,3};
    unsigned cyclic[2] = {0,0};
@@ -174,11 +174,11 @@ void source_main(struct communicator global_comm,
 
    if (my_rank == 0)
       for (i = 0; i < 2; ++i)
-         init_reg2d_grid(grid+i, coordinates_x_p0[i], coordinates_y_p0[i],
-                         num_cells_p0[i], cyclic);
+         grid[i] = reg2d_grid_new(coordinates_x_p0[i], coordinates_y_p0[i],
+                                  num_cells_p0[i], cyclic);
    else
-      init_reg2d_grid(grid+0, coordinates_x_p1, coordinates_y_p1,
-                      num_cells_p1, cyclic);
+      grid[0] = reg2d_grid_new(coordinates_x_p1, coordinates_y_p1,
+                               num_cells_p1, cyclic);
 
    struct subdomain subdomain[2];
 
@@ -206,11 +206,11 @@ void source_main(struct communicator global_comm,
 
    if (my_rank == 0)
       for (i = 0; i < 2; ++i)
-         init_subdomain_unstruct(subdomain+i, grid+i, source_comm,
+         init_subdomain_unstruct(subdomain+i, grid[i], source_comm,
                                  global_corner_ids_p0[i], corner_is_on_rank_p0[i],
                                  global_cell_ids_p0[i], cell_is_on_rank_p0[i], NULL, NULL);
    else
-      init_subdomain_unstruct(subdomain+0, grid+0, source_comm,
+      init_subdomain_unstruct(subdomain+0, grid[0], source_comm,
                               global_corner_ids_p1, corner_is_on_rank_p1,
                               global_cell_ids_p1, cell_is_on_rank_p1, NULL, NULL);
 
@@ -229,10 +229,10 @@ void source_main(struct communicator global_comm,
 
    if (my_rank == 0)
       for (i = 0; i < 2; ++i)
-         init_points(points+i, grid+i, CORNER,
+         init_points(points+i, grid[i], CORNER,
                      coordinates_x_p0[i], coordinates_y_p0[i]);
    else
-      init_points(points+0, grid+0, CORNER,
+      init_points(points+0, grid[0], CORNER,
                   coordinates_x_p1, coordinates_y_p1);
 
    struct coupling_field field;
@@ -308,7 +308,7 @@ void source_main(struct communicator global_comm,
    global_search_delete(search);
    free_domain(&domain);
    for (i = 0; i < num_subdomains; ++i)
-      free_grid(grid+i);
+      free_grid(grid[i]);
 }
 
 /*
@@ -353,14 +353,14 @@ void target_main(struct communicator global_comm,
 
    my_rank = get_comm_rank(target_comm);
 
-   struct grid grid;
+   struct grid * grid;
    unsigned num_cells[2] = {3,3};
    unsigned cyclic[2] = {0,0};
    double coordinates_x[2][4] = {{0.5,1.5,2.5,3.5},{3.5,4.5,5.5,6.5}};
    double coordinates_y[4] = {0.5,1.5,2.5,3.5};
 
-   init_reg2d_grid(&grid, coordinates_x[my_rank], coordinates_y,
-                   num_cells, cyclic);
+   grid = reg2d_grid_new(coordinates_x[my_rank], coordinates_y,
+                         num_cells, cyclic);
 
    struct subdomain subdomain;
 
@@ -374,7 +374,7 @@ void target_main(struct communicator global_comm,
    unsigned cell_is_on_rank[2][9] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1},
                                      {-1,-1,-1,-1,-1,-1,-1,-1,-1}};
 
-   init_subdomain_unstruct(&subdomain, &grid, target_comm,
+   init_subdomain_unstruct(&subdomain, grid, target_comm,
                            global_corner_ids[my_rank], corner_is_on_rank[my_rank],
                            global_cell_ids[my_rank], cell_is_on_rank[my_rank], NULL, NULL);
 
@@ -391,7 +391,7 @@ void target_main(struct communicator global_comm,
 
    struct points points;
 
-   init_points(&points, &grid, CORNER, coordinates_x[my_rank], coordinates_y);
+   init_points(&points, grid, CORNER, coordinates_x[my_rank], coordinates_y);
 
    struct coupling_field field;
    struct points * points_per_subdomain[1] = {&points};
@@ -449,7 +449,7 @@ void target_main(struct communicator global_comm,
    free_field(&field);
    global_search_delete(search);
    free_domain(&domain);
-   free_grid(&grid);
+   free_grid(grid);
 }
 
 void check_data_request(struct interpolation_method_data_request * request,

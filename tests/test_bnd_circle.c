@@ -42,7 +42,7 @@
 #include "grid_unstruct.h"
 
 // tests whether all corners of grid are withing the bouding circle
-void test_circle(struct grid grid, struct bounding_circle circle);
+void test_circle(struct grid * grid, struct bounding_circle circle);
 // tests whether a point is within the bounding circle
 unsigned point_in_circle(double lon, double lat, struct bounding_circle circle);
 
@@ -56,9 +56,9 @@ int main (void) {
       double coord_y[3] = {0,1,2};
       unsigned num_cells[2] = {2,2};
       unsigned cyclic[2] = {0,0};
-      struct grid grid;
+      struct grid * grid;
 
-      init_reg2d_grid(&grid, coord_x, coord_y, num_cells, cyclic);
+      grid = reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       //---------------
       // testing
@@ -72,7 +72,7 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      free_grid(&grid);
+      free_grid(grid);
    }
 
    { // test pole example (2x2 unstructured grid that contains the north pole)
@@ -86,13 +86,13 @@ int main (void) {
       unsigned num_corners_per_cell[4] = {4,4,4,4};
       unsigned cell_to_corner_dep[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7};
       struct dep_list cell_to_vertex;
-      struct grid grid;
+      struct grid * grid;
 
       init_dep_list(&cell_to_vertex);
       set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
-      init_unstruct_grid(&grid, coord_x, coord_y, num_corners, cell_to_vertex);
+      grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       //---------------
       // testing
@@ -106,7 +106,7 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      free_grid(&grid);
+      free_grid(grid);
    }
 
    { // test ring around the globe on the equator (1x8 unstructured grid around the equator)
@@ -121,13 +121,13 @@ int main (void) {
       unsigned cell_to_corner_dep[4*8] = {0,1,9,8, 1,2,10,9, 2,3,11,10, 3,4,12,11,
                                           4,5,13,12, 5,6,14,13, 6,7,15,14, 7,0,8,15};
       struct dep_list cell_to_vertex;
-      struct grid grid;
+      struct grid * grid;
 
       init_dep_list(&cell_to_vertex);
       set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
-      init_unstruct_grid(&grid, coord_x, coord_y, num_corners, cell_to_vertex);
+      grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       //---------------
       // testing
@@ -141,13 +141,13 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      free_grid(&grid);
+      free_grid(grid);
    }
 
    return TEST_EXIT_CODE;
 }
 
-void test_circle(struct grid grid, struct bounding_circle circle) {
+void test_circle(struct grid * grid, struct bounding_circle circle) {
 
    unsigned i, num_corners;
 

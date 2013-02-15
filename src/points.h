@@ -55,7 +55,7 @@ struct points {
 
    struct grid * base_grid;
 
-   struct grid point_grid;
+   struct grid * point_grid;
 };
 
 enum location get_location(int const location);

@@ -113,10 +113,10 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
 
       switch (halo_exchange->data_location) {
          case (CORNER):
-            data_size += get_num_grid_corners(*(domain->subdomains[i]->grid));
+            data_size += get_num_grid_corners(domain->subdomains[i]->grid);
             break;
          case (CELL):
-            data_size += get_num_grid_cells(*(domain->subdomains[i]->grid));
+            data_size += get_num_grid_cells(domain->subdomains[i]->grid);
             break;
          case (EDGE):
             data_size += get_num_grid_edges(domain->subdomains[i]->grid);
@@ -217,10 +217,10 @@ void set_up_halo_request_handler(struct data_exchange * exchange) {
 
       switch (halo_exchange->data_location) {
          case(CORNER):
-            data_size += get_num_grid_corners(*(halo_exchange->domain->subdomains[i]->grid));
+            data_size += get_num_grid_corners(halo_exchange->domain->subdomains[i]->grid);
             break;
          case(CELL):
-            data_size += get_num_grid_cells(*(halo_exchange->domain->subdomains[i]->grid));
+            data_size += get_num_grid_cells(halo_exchange->domain->subdomains[i]->grid);
             break;
          case(EDGE):
             data_size += get_num_grid_edges(halo_exchange->domain->subdomains[i]->grid);

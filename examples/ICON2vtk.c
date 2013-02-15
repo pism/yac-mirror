@@ -62,21 +62,21 @@ struct userInput {
 
 int verbose = 0;
 
-static void init_vtk_output_file       ( struct grid grid, VTK_FILE * fileId );
+static void init_vtk_output_file       ( struct grid * grid, VTK_FILE * fileId );
 
-static void write_vtk_restart          ( struct grid grid, struct userInput userInput );
+static void write_vtk_restart          ( struct grid * grid, struct userInput userInput );
 
-static void write_vtk_field            ( struct grid grid, struct userInput userInput );
+static void write_vtk_field            ( struct grid * grid, struct userInput userInput );
 
-static void get_grid_cell_data         ( struct grid grid, unsigned * cell_data ) ;
+static void get_grid_cell_data         ( struct grid * grid, unsigned * cell_data ) ;
 
-static void get_grid_xyz_coordinates   ( struct grid grid, double * vertices );
+static void get_grid_xyz_coordinates   ( struct grid * grid, double * vertices );
 
 static void print_help();
 
 /* ---------------------------------------------------------------- */
 
-struct grid icon_grid;
+struct grid * icon_grid;
 int err = -1;
 
 int main( int argc, char **argv ) {
@@ -91,7 +91,7 @@ int main( int argc, char **argv ) {
   printf ("Enter ICON grid file: ");
   if ( scanf("%s",userInput.gridFileName) != 1 ) printf("failed to read name of grid file.\n");
 
-  read_icon_grid( &icon_grid, userInput.gridFileName );
+  icon_grid = read_icon_grid( userInput.gridFileName );
 
   printf ("Enter data file base name <basename>_????.nc or restart_cpl : ");
   if ( scanf("%s",userInput.dataFileName) != 1 ) printf("failed to read basename.\n");
@@ -226,7 +226,7 @@ int main( int argc, char **argv ) {
 
   if ( userInput.endIdx == 0 ) userInput.endIdx = userInput.startIdx;
 
-  read_icon_grid( &icon_grid, userInput.gridFileName );
+  icon_grid = read_icon_grid( userInput.gridFileName );
 
   if ( restart == 1 ) {
     write_vtk_restart (icon_grid, userInput);
@@ -255,7 +255,7 @@ int main( int argc, char **argv ) {
 
 /* ---------------------------------------------------------------- */
 
-static void init_vtk_output_file(struct grid grid, VTK_FILE * vtk_file) {
+static void init_vtk_output_file(struct grid * grid, VTK_FILE * vtk_file) {
 
    //--------------------------------------
    // generate vertex data for the vtk file
@@ -321,7 +321,7 @@ static void init_vtk_output_file(struct grid grid, VTK_FILE * vtk_file) {
    coupling restart fields from Fortran binary files
    ------------------------------------------------- */
 
-static void write_vtk_restart ( struct grid grid, struct userInput userInput ) {
+static void write_vtk_restart ( struct grid * grid, struct userInput userInput ) {
 
   VTK_FILE *vtkFile;
   FILE *inputFile;
@@ -397,7 +397,7 @@ static void write_vtk_restart ( struct grid grid, struct userInput userInput ) {
 /* Read in, convert and write out fields from ICON NetCDf output files
    ------------------------------------------------------------------- */
 
-static void write_vtk_field ( struct grid grid, struct userInput userInput) {
+static void write_vtk_field ( struct grid * grid, struct userInput userInput) {
 
   VTK_FILE * vtkFile;
   int iconFile;
@@ -557,7 +557,7 @@ static void LLtoXYZ(double lon, double lat, double p_out[]) {
       p_out[2] = cos(lat);
 }
 
-static void get_grid_xyz_coordinates(struct grid grid, double * vertices) {
+static void get_grid_xyz_coordinates(struct grid * grid, double * vertices) {
 
    unsigned i, num_corners;
    double lon, lat;
@@ -573,7 +573,7 @@ static void get_grid_xyz_coordinates(struct grid grid, double * vertices) {
    }
 }
 
-static void get_grid_cell_data(struct grid grid, unsigned * cell_data) {
+static void get_grid_cell_data(struct grid * grid, unsigned * cell_data) {
 
    unsigned i, j, k;
    unsigned num_grid_cells;

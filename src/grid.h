@@ -46,40 +46,62 @@
 
 #include "dep_list.h"
 
-/**
-  *  possible status of definition 
- **/
-enum status_type {
-   UNDECLARED = 0, //!< the grid was only initialised by \ref init_grid and is only an abstract object
-   DECLARED   = 1, //!< the grid was initialised by a grid routine like init_reg2d_grid
-};
-
-/** \brief general %grid structure
-  *
-  *        grid is only an abstract %grid object. The %grid type specific data of the "child class"
-  *        is stored in \ref child_data and set by the respective initialisation routine. \n
-  *        Most %grid routines are only virtual routines. Pointers to the actual routines
-  *        are stored in \ref child_callback, which is a pointer to an struct child_grid_data object.
-  *        These pointers are set by the initialisation routines of the specific %grid type
-  *       (e.g. \ref init_reg2d_grid).
-  **/
-struct grid {
-
-   // general grid data
-   struct dep_list cell_to_neigh;           //!< dependency list containing cell neighbourhood information (automatically generated once it is needed)
-   enum status_type status;                 //!< contains status whether this is fully initialised grid or not
-
-   double * cell_corners_x,                 //!< latitude data
-          * cell_corners_y;                 //!< longitude data
-
-   struct child_grid_data * child_callback; //!< pointer to object of type struct \ref child_grid_data containing pointers to %grid type specific implementations of grid routines
-   void * child_data;                       //!< pointer to "child class" data
-};
+// forward declaration required by grid_vtable
+struct grid;
+struct grid_cell;
 
 enum edge_type {
    GREAT_CIRCLE = 0, //!< great circle
    LAT_CIRCLE   = 1, //!< latitude circle
    LON_CIRCLE   = 2, //!< longitude circle
+};
+
+struct grid_vtable {
+
+   struct grid * (*copy)(struct grid *);
+   void (*get_2d_extent)(struct grid *, double (* extent)[2]);
+   void (*get_grid_cell) (struct grid *, unsigned, struct grid_cell *);
+   unsigned (*get_size_x_coords)(struct grid *);
+   unsigned (*get_size_y_coords)(struct grid *);
+   double const * (*get_x_coords)(struct grid *);
+   double const * (*get_y_coords)(struct grid *);
+   void (*set_x_coords)(struct grid *, double *);
+   void (*set_y_coords)(struct grid *, double *);
+   unsigned (*get_size_cell_grid_x_coords)(struct grid *);
+   unsigned (*get_size_cell_grid_y_coords)(struct grid *);
+   unsigned (*get_num_grid_cells)(struct grid *);
+   unsigned (*get_num_grid_corners)(struct grid *);
+   unsigned (*get_num_cell_corners)(struct grid *, unsigned);
+   unsigned (*get_num_corner_cells)(struct grid *, unsigned);
+   unsigned (*get_num_grid_edges)(struct grid *);
+   unsigned (*get_num_corner_edges)(struct grid *, unsigned);
+   unsigned (*get_num_cell_edges) (struct grid *, unsigned);
+   unsigned const * (*get_corner_edges)(struct grid *, unsigned);
+   unsigned const * (*get_cell_edge_indices)(struct grid *, unsigned);
+   enum edge_type (*get_edge_type)(struct grid *, unsigned);
+   unsigned const * (*get_cell_corner_indices)(struct grid *, unsigned);
+   unsigned const * (*get_corner_cell_indices)(struct grid *, unsigned);
+   unsigned const * (*get_cell_x_coord_indices) (struct grid *, unsigned);
+   unsigned const * (*get_cell_y_coord_indices) (struct grid *, unsigned);
+   double (*get_corner_x_coord) (struct grid *, unsigned);
+   double (*get_corner_y_coord) (struct grid *, unsigned);
+   unsigned (*get_corner_x_coord_index) (struct grid *, unsigned);
+   unsigned (*get_corner_y_coord_index) (struct grid *, unsigned);
+   int (*get_aux_grid_cell)(struct grid *, unsigned, unsigned *, enum edge_type *);
+   struct dep_list (*get_cell_neigh_dep_list)(struct grid *);
+   void (*get_boundary_corners) (struct grid *, unsigned *, unsigned *);
+   struct grid * (*generate_cell_grid)(struct grid *, double *, double *);
+   struct grid * (*generate_subgrid)(struct grid *, unsigned *, unsigned,
+                                     unsigned **, unsigned **, unsigned **);
+   void (*pack_grid)(struct grid *, double **, unsigned, unsigned *, unsigned *,
+                     unsigned **, unsigned, unsigned *, unsigned *);
+   struct grid_search * (*get_grid_search)(struct grid * grid);
+   void (*free)(struct grid *);
+};
+
+struct grid {
+
+   struct grid_vtable *vtable;
 };
 
 struct grid_cell {
@@ -96,58 +118,6 @@ struct edge {
    struct point points[2];
    enum edge_type edge_type;
 };
-
-/**
-  *  contains pointers to %grid type specific implementations of %grid routines.
- **/
-struct child_grid_data {
-
-   void (*copy_grid)(struct grid const, struct grid *);
-   void (*get_2d_grid_extent)(struct grid *, double (* extent)[2]);
-   void (*get_grid_cell) (struct grid const, unsigned, struct grid_cell *);
-   unsigned (*get_size_x_coords)(struct grid const);
-   unsigned (*get_size_y_coords)(struct grid const);
-   double const * (*get_x_coords)(struct grid *);
-   double const * (*get_y_coords)(struct grid *);
-   void (*set_x_coords)(struct grid *, double *);
-   void (*set_y_coords)(struct grid *, double *);
-   unsigned (*get_size_cell_grid_x_coords)(struct grid const);
-   unsigned (*get_size_cell_grid_y_coords)(struct grid const);
-   unsigned (*get_num_grid_cells)(struct grid const);
-   unsigned (*get_num_grid_corners)(struct grid const);
-   unsigned (*get_num_cell_corners)(struct grid const, unsigned);
-   unsigned (*get_num_corner_cells)(struct grid , unsigned);
-   unsigned (*get_num_grid_edges)(struct grid *);
-   unsigned (*get_num_corner_edges)(struct grid *, unsigned);
-   unsigned const * (*get_corner_edges)(struct grid *, unsigned);
-   unsigned const * (*get_cell_edge_indices)(struct grid *, unsigned);
-   enum edge_type (*get_edge_type)(struct grid const, unsigned);
-   unsigned const * (*get_cell_corner_indices)(struct grid const, unsigned);
-   unsigned const * (*get_corner_cell_indices)(struct grid, unsigned);
-   unsigned const * (*get_cell_x_coord_indices) (struct grid const, unsigned);
-   unsigned const * (*get_cell_y_coord_indices) (struct grid const, unsigned);
-   double (*get_corner_x_coord) (struct grid const, unsigned);
-   double (*get_corner_y_coord) (struct grid const, unsigned);
-   unsigned (*get_corner_x_coord_index) (struct grid const, unsigned);
-   unsigned (*get_corner_y_coord_index) (struct grid const, unsigned);
-   int (*get_aux_grid_cell)(struct grid *, unsigned, unsigned *, enum edge_type *);
-   struct dep_list (*get_cell_neigh_dep_list)(struct grid *);
-   void (*get_boundary_corners) (struct grid *, unsigned *, unsigned *);
-   void (*generate_cell_grid)(struct grid *, double *, double *, struct grid *);
-   void (*generate_subgrid)(struct grid *, unsigned *, unsigned, struct grid *,
-                            unsigned **, unsigned **, unsigned **);
-   void (*pack_grid)(struct grid const, double **, unsigned, unsigned *, unsigned *,
-                     unsigned **, unsigned, unsigned *, unsigned *);
-   struct grid_search * (*get_grid_search)(struct grid * grid);
-   void (*free_grid)(struct grid *);
-};
-
-/**
- * initiates an abstract grid object (%grid routines do not work for abstract %grid objects)
- * @param[in] grid is a pointer to an uninitialised %grid object
- * @see free_grid
- */
-void init_grid(struct grid * grid);
 
 /**
  * initiates a grid_cell object
@@ -180,20 +150,20 @@ void get_2d_grid_extent(struct grid * grid, double (* extent)[2]);
  * @param[out] cell requested cell (grid_cell object has be initialised once before)
  * @see init_grid_cell
  */
-void get_grid_cell (struct grid const grid, unsigned cell_index, 
+void get_grid_cell (struct grid * grid, unsigned cell_index, 
                     struct grid_cell * cell);
 
 /**
  * @param[in] grid
  * @return size of the array returned by \ref get_x_coords
  */
-unsigned get_size_x_coords(struct grid const grid);
+unsigned get_size_x_coords(struct grid * grid);
 
 /**
  * @param[in] grid
  * @return size of the array returned by \ref get_y_coords
  */
-unsigned get_size_y_coords(struct grid const grid);
+unsigned get_size_y_coords(struct grid * grid);
 
 /**
  * returns an array that contains the x coordinates of all corners of the grid
@@ -229,7 +199,7 @@ void set_y_coords(struct grid * grid, double * y_coords);
  * @return size of x coordiante for a potential cell grid
  * @see generate_cell_grid
  */
-unsigned get_size_cell_grid_x_coords(struct grid const grid);
+unsigned get_size_cell_grid_x_coords(struct grid * grid);
 
 /**
  * gets the size of the y coordiante array of a cell %grid generated by \ref generate_cell_grid for the given %grid object
@@ -237,21 +207,21 @@ unsigned get_size_cell_grid_x_coords(struct grid const grid);
  * @return size of y coordiante array for a potential cell grid
  * @see generate_cell_grid
  */
-unsigned get_size_cell_grid_y_coords(struct grid const grid);
+unsigned get_size_cell_grid_y_coords(struct grid * grid);
 
 /**
  * gets the number of cells in the given %grid
  * @param[in] grid
  * @return number of cells in the %grid
  */
-unsigned get_num_grid_cells (struct grid const grid);
+unsigned get_num_grid_cells (struct grid * grid);
 
 /**
  * gets the number of corners in the given %grid
  * @param[in] grid
  * @return number of corners in the %grid
  */
-unsigned get_num_grid_corners (struct grid const grid); 
+unsigned get_num_grid_corners (struct grid * grid); 
 
 /**
  * gets the number of corners for a cell of a given %grid
@@ -259,7 +229,7 @@ unsigned get_num_grid_corners (struct grid const grid);
  * @param[in] cell_index local id of the respective cell
  * @return number of corners for the specified cell in %grid
  */
-unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index);
+unsigned get_num_cell_corners (struct grid * grid, unsigned cell_index);
 
 /**
  * gets the number of cells associated to a corner of a given %grid
@@ -267,7 +237,7 @@ unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index);
  * @param[in] corner_index local id of the respective corner
  * @return number of cells for the specified corner in %grid
  */
-unsigned get_num_corner_cells (struct grid grid, unsigned corner_index);
+unsigned get_num_corner_cells (struct grid * grid, unsigned corner_index);
 
 /**
  * gets the number of edges in the given %grid
@@ -292,7 +262,7 @@ unsigned get_num_corner_edges (struct grid * grid, unsigned corner_index);
  * @return number of edges for the specified cell in %grid
  * @see get_num_cell_corners
  */
-unsigned get_num_cell_edges (struct grid const grid, unsigned cell_index);
+unsigned get_num_cell_edges (struct grid * grid, unsigned cell_index);
 
 /**
  * gets neighbour corners of a corner of a given %grid
@@ -318,7 +288,7 @@ unsigned const * get_cell_edge_indices (struct grid * grid, unsigned cell_index)
  * @param[in] edge_index local id of the respective edge
  * @return type of the specified %edge
  */
-enum edge_type get_edge_type(struct grid const grid, unsigned edge_index);
+enum edge_type get_edge_type(struct grid * grid, unsigned edge_index);
 
 /**
  * gets the corners of a cell for a given grid
@@ -327,7 +297,7 @@ enum edge_type get_edge_type(struct grid const grid, unsigned edge_index);
  * @return array that contains the local ids of all corners for the given cell
  * @see get_num_cell_corners
  */
-unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_index);
+unsigned const * get_cell_corner_indices (struct grid * grid, unsigned cell_index);
 
 /**
  * gets the cells associated with a corner for a given grid
@@ -336,7 +306,7 @@ unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_
  * @return array that contains the local ids of all cells for the given cell
  * @see get_num_corner_cells
  */
-unsigned const * get_corner_cell_indices (struct grid grid, unsigned corner_index);
+unsigned const * get_corner_cell_indices (struct grid * grid, unsigned corner_index);
 
 
 /**
@@ -346,7 +316,7 @@ unsigned const * get_corner_cell_indices (struct grid grid, unsigned corner_inde
  * @return array containing an index for each corner for the respective cell; these indices can be used to access x coordiante array (these indices are not the local corner ids)
  * @see get_num_cell_corners
  */
-unsigned const * get_cell_x_coord_indices (struct grid const grid, unsigned cell_index);
+unsigned const * get_cell_x_coord_indices (struct grid * grid, unsigned cell_index);
 
 /**
  * gets indices to access y coordiante array for all corners of a cell for a given %grid
@@ -355,7 +325,7 @@ unsigned const * get_cell_x_coord_indices (struct grid const grid, unsigned cell
  * @return array containing an index for each corner for the respective cell; these indices can be used to access y coordiante array (these indices are not the local corner ids)
  * @see get_num_cell_corners
  */
-unsigned const * get_cell_y_coord_indices (struct grid const grid, unsigned cell_index);
+unsigned const * get_cell_y_coord_indices (struct grid * grid, unsigned cell_index);
 
 /**
  * gets the x coordinate for a corner of a given %grid
@@ -364,7 +334,7 @@ unsigned const * get_cell_y_coord_indices (struct grid const grid, unsigned cell
  * @return x coordinate of the given corner
  * @see get_num_grid_corners
  */
-double get_corner_x_coord (struct grid const grid, unsigned corner_index);
+double get_corner_x_coord (struct grid * grid, unsigned corner_index);
 
 /**
  * gets the y coordinate for a corner of a given %grid
@@ -373,7 +343,7 @@ double get_corner_x_coord (struct grid const grid, unsigned corner_index);
  * @return y coordinate of the given corner
  * @see get_num_grid_corners
  */
-double get_corner_y_coord (struct grid const grid, unsigned corner_index);
+double get_corner_y_coord (struct grid * grid, unsigned corner_index);
 
 /**
  * gets an index that can used to access x coordiante array for a corner of a given %grid
@@ -382,7 +352,7 @@ double get_corner_y_coord (struct grid const grid, unsigned corner_index);
  * @return index that can be used to get the actual coordinate from x coordiante array (this is not the local corner id)
  * @see get_num_grid_corners
  */
-unsigned get_corner_x_coord_index (struct grid const grid, unsigned corner_index);
+unsigned get_corner_x_coord_index (struct grid * grid, unsigned corner_index);
 
 /**
  * gets an index that can used to access y coordiante array for a corner of a given %grid
@@ -391,7 +361,7 @@ unsigned get_corner_x_coord_index (struct grid const grid, unsigned corner_index
  * @return index that can be used to get the actual coordinate from y coordiante array (this is not the local corner id)
  * @see get_num_grid_corners
  */
-unsigned get_corner_y_coord_index (struct grid const grid, unsigned corner_index);
+unsigned get_corner_y_coord_index (struct grid * grid, unsigned corner_index);
 
 /**
  * computes the cell, whose corners are the cells, which have the given corner
@@ -417,10 +387,10 @@ struct dep_list get_cell_neigh_dep_list(struct grid * grid);
 
 /**
  * makes a complete copy of a grid
- * @param[in] source
- * @param[out] target
+ * @param[in] grid grid to be copied
+ * @returns copy of the given grid
  */
-void copy_grid(struct grid const source, struct grid * target);
+struct grid * copy_grid(struct grid * grid);
 
 /**
  * frees all memory associated with a grid_cell object
@@ -456,14 +426,10 @@ void get_boundary_corners (struct grid * grid, unsigned * bnd_corners,
  * @param[in] grid input %grid
  * @param[in] coordinates_x longitude data for the corners of the cell %grid (the layout of this array depends on the %grid type)
  * @param[in] coordinates_y latitude data for the corners of the cell %grid (the layout of this array depends on the %grid type)
- * @param[out] cell_grid the generated cell grid
+ * @returns the generated cell grid
  */
-void generate_cell_grid(struct grid * grid, double * coordinates_x, 
-                        double * coordinates_y, struct grid * cell_grid);
-                                              // generates a grid that contains a corner
-                                              // for every cell of the original grid, these
-                                              // corners are ordered in the same order as the
-                                              // cells of the original grid
+struct grid * generate_cell_grid(struct grid * grid, double * coordinates_x, 
+                                 double * coordinates_y);
 
 void pack_grid_cell(struct grid_cell cell, double ** dble_buf,
                     unsigned dble_buf_offset, unsigned * dble_buf_data_size,
@@ -480,15 +446,14 @@ void unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
  * @param[in] grid input %grid
  * @param[in] selected_local_cell_ids local ids of all cells that are to be included in the subgrid
  * @param[in] num_local_cells num of local ids in selected_local_cell_ids
- * @param[out] subgrid the generated sub %grid
  * @param[out] local_cell_ids pointer to an array containing the local ids of the input %grid for all cells of subgrid (the user is responsible for freeing the memory of the array)
  * @param[out] local_corner_ids pointer to an array containing the local ids of the input %grid for all corners of subgrid (the user is responsible for freeing the memory of the array)
  * @param[out] local_edge_ids pointer to an array containing the local ids of the input %grid for all edges of subgrid (the user is responsible for freeing the memory of the array)
+ * @returns the generate subgrid
  */
-void generate_subgrid(struct grid * grid, unsigned * selected_local_cell_ids,
-                      unsigned num_local_cells, struct grid * subgrid,
-                      unsigned ** local_cell_ids, unsigned ** local_corner_ids,
-                      unsigned ** local_edge_ids);
+struct grid * generate_subgrid(struct grid * grid, unsigned * selected_local_cell_ids,
+                               unsigned num_local_cells, unsigned ** local_cell_ids,
+                               unsigned ** local_corner_ids, unsigned ** local_edge_ids);
 
 /**
  * packs given grid into a double and unsigned buffer
@@ -503,7 +468,7 @@ void generate_subgrid(struct grid * grid, unsigned * selected_local_cell_ids,
  * @param[in,out] uint_buf_size size of uint_buf (this is adjusted in case this routine reallocates uint_buf)
  * @see unpack_grid
  */
-void pack_grid(struct grid const grid, double ** dble_buf,
+void pack_grid(struct grid * grid, double ** dble_buf,
                unsigned dble_buf_offset, unsigned * dble_buf_data_size,
                unsigned * dble_buf_size, unsigned ** uint_buf,
                unsigned uint_buf_offset, unsigned * uint_buf_data_size,
@@ -511,15 +476,15 @@ void pack_grid(struct grid const grid, double ** dble_buf,
 
 /**
  * unpacks a grid from the provided double and unsigned buffers; the unpacked grid is identical to the one packed into these buffers by \ref pack_grid
- * @param[out] grid
  * @param[in] dble_buf
  * @param[out] dble_buf_data_size number of elements extracted from dble_buf
  * @param[in] uint_buf
  * @param[out] uint_buf_data_size number of elements extracted from uint_buf
+ * @returns unpacked grid
  * @see pack_grid
  */
-void unpack_grid(struct grid * grid, double * dble_buf, unsigned * dble_buf_data_size,
-                 unsigned * uint_buf, unsigned * uint_buf_data_size);
+struct grid * unpack_grid(double * dble_buf, unsigned * dble_buf_data_size,
+                          unsigned * uint_buf, unsigned * uint_buf_data_size);
 
 /**
  * generates a grid search object for the given grid

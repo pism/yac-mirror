@@ -168,15 +168,15 @@ void submain_tgt(struct communicator global_comm,
 
    my_rank = get_comm_rank(domain_comm);
 
-   struct grid grid[2];
+   struct grid * grid[2];
    unsigned num_cells[2] = {2,2};
    unsigned cyclic[2] = {0,0};
    double coordinates_x[2][2][3] = {{{0,1,2}, {2,3,4}},{{0,1,2}, {2,3,4}}};
    double coordinates_y[2][2][3] = {{{0,1,2}, {2,3,4}},{{2,3,4}, {0,1,2}}};
 
    for (i = 0; i < 2; ++i)
-      init_reg2d_grid(grid+i, coordinates_x[my_rank][i], coordinates_y[my_rank][i],
-                      num_cells, cyclic);
+      grid[i] = reg2d_grid_new(coordinates_x[my_rank][i], coordinates_y[my_rank][i],
+                               num_cells, cyclic);
 
    struct subdomain subdomain[2];
 
@@ -198,7 +198,7 @@ void submain_tgt(struct communicator global_comm,
        {{-1,-1,0,-1,-1,-1,-1,-1,-1,-1,-1,-1},{-1,-1,-1,-1,-1,-1,0,-1,-1,-1,-1,-1}}};
 
    for (i = 0; i < 2; ++i)
-      init_subdomain_unstruct(subdomain+i, grid+i, domain_comm,
+      init_subdomain_unstruct(subdomain+i, grid[i], domain_comm,
                               global_corner_ids[my_rank][i],
                               corner_is_on_rank[my_rank][i],
                               global_cell_ids[my_rank][i],
@@ -220,9 +220,9 @@ void submain_tgt(struct communicator global_comm,
    struct points points_corner[2], points_cells[2], points_edge[2];
    
    for (i = 0; i < 2; ++i) {
-      init_points(points_corner+i, grid+i, CORNER, NULL, NULL);
-      init_points(points_cells+i, grid+i, CELL, NULL, NULL);
-      init_points(points_edge+i, grid+i, EDGE, NULL, NULL);
+      init_points(points_corner+i, grid[i], CORNER, NULL, NULL);
+      init_points(points_cells+i, grid[i], CELL, NULL, NULL);
+      init_points(points_edge+i, grid[i], EDGE, NULL, NULL);
    }
 
    struct mask mask_corner[2], mask_cell[2], mask_edge[2];
@@ -468,7 +468,7 @@ void submain_tgt(struct communicator global_comm,
    global_search_delete(search);
    free_domain(&domain);
    for (i = 0; i < 2; ++i)
-      free_grid(grid+i);
+      free_grid(grid[i]);
 }
 
 /*
@@ -541,15 +541,15 @@ void submain_src(struct communicator global_comm,
 
    my_rank = get_comm_rank(domain_comm);
 
-   struct grid grid[2];
+   struct grid * grid[2];
    unsigned num_cells[2] = {4,1};
    unsigned cyclic[2] = {0,0};
    double coordinates_x[5] = {0.5,1.5,2.5,3.5,4.5};
    double coordinates_y[2][2][2] = {{{2.5,3.5},{0.5,1.5}},{{3.5,4.5},{1.5,2.5}}};
 
    for (i = 0; i < 2; ++i)
-      init_reg2d_grid(grid+i, coordinates_x, coordinates_y[my_rank][i],
-                      num_cells, cyclic);
+      grid[i] = reg2d_grid_new(coordinates_x, coordinates_y[my_rank][i],
+                               num_cells, cyclic);
 
    struct subdomain subdomain[2];
 
@@ -571,7 +571,7 @@ void submain_src(struct communicator global_comm,
        {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},{ 0,-1,-1,-1,-1,-1,-1,-1,-1,-1, 0, 0, 0}}};
 
    for (i = 0; i < 2; ++i)
-      init_subdomain_unstruct(subdomain+i, grid+i, domain_comm,
+      init_subdomain_unstruct(subdomain+i, grid[i], domain_comm,
                               global_corner_ids[my_rank][i],
                               corner_is_on_rank[my_rank][i],
                               global_cell_ids[my_rank][i],
@@ -603,9 +603,9 @@ void submain_src(struct communicator global_comm,
         {1.5,2.25,1.5,2.25,1.5,2.25,1.5,2.25,2.25,2.5,2.5,2.5,2.5}}};
 
    for (i = 0; i < 2; ++i) {
-      init_points(points_corner+i, grid+i, CORNER,
+      init_points(points_corner+i, grid[i], CORNER,
                   coordinates_x, coordinates_y[my_rank][i]);
-      init_points(points_edge+i, grid+i, EDGE,
+      init_points(points_edge+i, grid[i], EDGE,
                   edge_coordinates_x[my_rank][i], edge_coordinates_y[my_rank][i]);
    }
 
@@ -843,5 +843,5 @@ void submain_src(struct communicator global_comm,
    global_search_delete(search);
    free_domain(&domain);
    for (i = 0; i < 2; ++i)
-      free_grid(grid+i);
+      free_grid(grid[i]);
 }

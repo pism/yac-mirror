@@ -721,7 +721,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
          for (j = 0; j < num_remote_subdomains; ++j)
             num_remote_grid_cells +=
                get_num_grid_cells(
-                  *get_subdomain_grid(*remote_domain, j));
+                  get_subdomain_grid(*remote_domain, j));
 
       src_search_results = malloc(num_remote_grid_cells * sizeof(*src_search_results));
 
@@ -731,7 +731,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
       for (j = 0; j < num_remote_subdomains; ++j) {
 
          unsigned curr_num_global_ids =
-            get_num_grid_cells(*get_subdomain_grid(*remote_domain, j));
+            get_num_grid_cells(get_subdomain_grid(*remote_domain, j));
          int const * curr_global_ids = get_global_ids(remote_domain,j, CELL);
 
          for (k = 0; k < curr_num_global_ids; ++k) {
@@ -769,7 +769,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
                            &temp_cell_search_results);
 
             unsigned curr_num_cells =
-               get_num_grid_cells(*get_subdomain_grid(*remote_domain, j));
+               get_num_grid_cells(get_subdomain_grid(*remote_domain, j));
             int const * curr_global_ids = get_global_ids(remote_domain,j, CELL);
 
             for (k = 0; k < curr_num_cells; ++k) {

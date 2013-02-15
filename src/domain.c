@@ -135,7 +135,7 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
    if (global_corner_ids != NULL && corner_is_on_rank != NULL) {
 
       init_halo_data(corner_is_on_rank, get_comm_size(comm), global_corner_ids,
-                     get_num_grid_corners(*grid),
+                     get_num_grid_corners(grid),
                      &(subdomain->corner.halo_points));
    } else {
       init_dep_list(&(subdomain->corner.halo_points));
@@ -145,7 +145,7 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
    if (global_cell_ids != NULL && cell_is_on_rank != NULL) {
 
       init_halo_data(cell_is_on_rank, get_comm_size(comm), global_cell_ids,
-                     get_num_grid_cells(*grid), &(subdomain->cell.halo_points));
+                     get_num_grid_cells(grid), &(subdomain->cell.halo_points));
    } else {
       init_dep_list(&(subdomain->cell.halo_points));
    }
@@ -273,9 +273,9 @@ unsigned get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
 
    switch (data_location) {
       case CORNER:
-         return get_num_grid_corners(*(subdomain->grid));
+         return get_num_grid_corners(subdomain->grid);
       case CELL:
-         return get_num_grid_cells(*(subdomain->grid));
+         return get_num_grid_cells(subdomain->grid);
       case EDGE:
          return get_num_grid_edges(subdomain->grid);
       default:
@@ -408,11 +408,11 @@ void get_global_id_subdomain_ranges(struct subdomain subdomain, int * range,
 
    switch (data_location) {
       case CORNER:
-         num_global_ids = get_num_grid_corners(*(subdomain.grid));
+         num_global_ids = get_num_grid_corners(subdomain.grid);
          global_ids = subdomain.corner.global_ids;
          break;
       case CELL:
-         num_global_ids = get_num_grid_cells(*(subdomain.grid));
+         num_global_ids = get_num_grid_cells(subdomain.grid);
          global_ids = subdomain.cell.global_ids;
          break;
       case EDGE:
@@ -608,7 +608,7 @@ void get_subdomain_extents(struct domain domain,
 
    for (i = 0; i < domain.num_subdomains; ++i) {
 
-      get_grid_bounding_circle(*(domain.subdomains[i]->grid), extents+i);
+      get_grid_bounding_circle(domain.subdomains[i]->grid, extents+i);
    }
 }
 
@@ -624,9 +624,8 @@ void free_subdomain(struct subdomain * subdomain) {
       free(subdomain->edge.global_ids);
    }
 
-   free_grid(subdomain->grid);
    if (!subdomain->grid_by_user)
-      free(subdomain->grid);
+      free_grid(subdomain->grid);
 }
 
 void free_domain(struct domain * domain) {
@@ -694,15 +693,15 @@ void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
                     unsigned int_buf_offset, unsigned * int_buf_data_size,
                     unsigned * int_buf_size) {
 
-   struct grid subgrid;
+   struct grid * subgrid;
    unsigned * selected_local_cell_ids;
    unsigned * selected_local_edge_ids;
    unsigned * selected_local_corner_ids;
    // generate a grid that contains all local cell ids but is probably smaller than the
    // original one
-   generate_subgrid(subdomain->grid, local_cell_ids, num_local_cell_ids, &subgrid,
-                    &selected_local_cell_ids, &selected_local_corner_ids,
-                    &selected_local_edge_ids);
+   subgrid = generate_subgrid(subdomain->grid, local_cell_ids, num_local_cell_ids,
+                              &selected_local_cell_ids, &selected_local_corner_ids,
+                              &selected_local_edge_ids);
 
    unsigned dble_buf_subgrid_data_size, int_buf_subgrid_data_size;
 
@@ -717,7 +716,7 @@ void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
 
    num_corners = (subdomain->corner.global_ids != NULL)?get_num_grid_corners(subgrid):0;
    num_cells = (subdomain->cell.global_ids != NULL)?get_num_grid_cells(subgrid):0;
-   num_edges = (subdomain->edge.global_ids != NULL)?get_num_grid_edges(&subgrid):0;
+   num_edges = (subdomain->edge.global_ids != NULL)?get_num_grid_edges(subgrid):0;
 
    ENSURE_ARRAY_SIZE(*int_buf, *int_buf_size, int_buf_offset + num_corners + num_cells +
                      num_edges + 3);
@@ -738,7 +737,7 @@ void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
    *dble_buf_data_size = dble_buf_subgrid_data_size;
    *int_buf_data_size = int_buf_subgrid_data_size + num_corners + num_cells + num_edges + 3;
 
-   free_grid(&subgrid);
+   free_grid(subgrid);
    free(selected_local_cell_ids);
    free(selected_local_corner_ids);
    free(selected_local_edge_ids);
@@ -816,9 +815,7 @@ void unpack_subdomain(struct subdomain * subdomain, double * dble_buf,
 
    struct grid * grid;
 
-   grid = malloc(1 * sizeof(*grid));
-
-   unpack_grid(grid, dble_buf, dble_buf_data_size, (unsigned*)int_buf, int_buf_data_size);
+   grid = unpack_grid(dble_buf, dble_buf_data_size, (unsigned*)int_buf, int_buf_data_size);
 
    unsigned i;
 

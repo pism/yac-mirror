@@ -54,7 +54,7 @@ int main (void) {
       double vertex_coordinates_y[2][9] = {{0,0,0, 1,1,1, 2,2,2},
                                            {0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5}};
 
-      struct grid grid_data_a, grid_data_b;
+      struct grid * grid_data_a, * grid_data_b;
       struct dep_list cell_to_vertex_a, cell_to_vertex_b;
 
       unsigned i, j, k;
@@ -66,22 +66,22 @@ int main (void) {
       init_dep_list(&cell_to_vertex_a);
       set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
 
-      init_unstruct_grid(&grid_data_a, vertex_coordinates_x[0], vertex_coordinates_y[0], 
-                         9, cell_to_vertex_a);
+      grid_data_a = unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
+                                      9, cell_to_vertex_a);
 
       init_dep_list(&cell_to_vertex_b);
       set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
 
-      init_unstruct_grid(&grid_data_b, vertex_coordinates_x[1], vertex_coordinates_y[1], 
-                         9, cell_to_vertex_b);
+      grid_data_b = unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
+                                      9, cell_to_vertex_b);
 
       //---------------
       // testing
       //---------------
 
-      search = bucket_search_new(&grid_data_a);
+      search = bucket_search_new(grid_data_a);
 
-      do_cell_search(search, &grid_data_b, &deps);
+      do_cell_search(search, grid_data_b, &deps);
 
       // test whether the search returned something in deps
       if (deps.num_elements == 0 || deps.num_deps_per_element == NULL || 
@@ -126,40 +126,40 @@ int main (void) {
       // cleanup
       //---------------
       free_dep_list(&deps);
-      free_grid(&grid_data_a);
-      free_grid(&grid_data_b);
+      free_grid(grid_data_a);
+      free_grid(grid_data_b);
    }
 
    { // test cell search for cyclic grids
       //---------------
       // setup
       //---------------
-      struct grid grid_a;
+      struct grid * grid_a;
       double coords_x_a[12] = {-180, -150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150};
       double coords_y_a[7] = {-90, -60, -30, 0, 30, 60, 90};
       unsigned num_cells_a[2] = {12,6};
       unsigned cyclic_a[2] = {1,0};
    
-      init_reg2d_grid(&grid_a, coords_x_a, coords_y_a, num_cells_a, cyclic_a);
+      grid_a = reg2d_grid_new(coords_x_a, coords_y_a, num_cells_a, cyclic_a);
 
-      struct grid grid_b;
+      struct grid * grid_b;
       double coords_x_b[11] = {-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50};
       double coords_y_b[7] = {-30, -20, -10, 0, 10, 20, 30};
       unsigned num_cells_b[2] = {10,6};
       unsigned cyclic_b[2] = {0,0};
    
-      init_reg2d_grid(&grid_b, coords_x_b, coords_y_b, num_cells_b, cyclic_b);
+      grid_b = reg2d_grid_new(coords_x_b, coords_y_b, num_cells_b, cyclic_b);
 
       struct grid_search * search;
 
       //---------------
       // testing
       //---------------
-      search = bucket_search_new(&grid_a);
+      search = bucket_search_new(grid_a);
 
       struct dep_list deps;
 
-      do_cell_search(search, &grid_b, &deps);
+      do_cell_search(search, grid_b, &deps);
 
       // test whether the number of found cells is correct
       if (deps.num_elements != 60)
@@ -169,8 +169,8 @@ int main (void) {
       // cleanup
       //---------------
       free_dep_list(&deps);
-      free_grid(&grid_a);
-      free_grid(&grid_b);
+      free_grid(grid_a);
+      free_grid(grid_b);
    }
 
    return TEST_EXIT_CODE;

@@ -89,14 +89,14 @@ int main (void) {
 
          // define a domain on P1
 
-         struct grid grid_p1;
+         struct grid * grid_p1;
          unsigned num_cells[2] = {2,2};
          unsigned cyclic[2] = {0,0};
          double coordiantes_x[3] = {-1,0,1};
          double coordiantes_y[3] = {-1,0,1};
 
-         init_reg2d_grid(&grid_p1, coordiantes_x, coordiantes_y,
-                         num_cells, cyclic);
+         grid_p1 = reg2d_grid_new(coordiantes_x, coordiantes_y,
+                                  num_cells, cyclic);
 
          struct subdomain subdomain_p1;
 
@@ -107,7 +107,7 @@ int main (void) {
          int global_edge_ids_p1[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p1[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_p1, &grid_p1, comm_named_p1,
+         init_subdomain_unstruct(&subdomain_p1, grid_p1, comm_named_p1,
                                  global_corner_ids_p1, corner_is_on_rank_p1,
                                  global_cell_ids_p1, cell_is_on_rank_p1,
                                  global_edge_ids_p1, edge_is_on_rank_p1);
@@ -120,10 +120,10 @@ int main (void) {
 
          // define a domain on P2, which matches the one on P1
 
-         struct grid grid_p2;
+         struct grid * grid_p2;
 
-         init_reg2d_grid(&grid_p2, coordiantes_x, coordiantes_y,
-                         num_cells, cyclic);
+         grid_p2 = reg2d_grid_new(coordiantes_x, coordiantes_y,
+                                  num_cells, cyclic);
 
          struct subdomain subdomain_p2;
 
@@ -134,7 +134,7 @@ int main (void) {
          int global_edge_ids_p2[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p2[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_p2, &grid_p2, comm_named_p2,
+         init_subdomain_unstruct(&subdomain_p2, grid_p2, comm_named_p2,
                                  global_corner_ids_p2, corner_is_on_rank_p2,
                                  global_cell_ids_p2, cell_is_on_rank_p2,
                                  global_edge_ids_p2, edge_is_on_rank_p2);
@@ -165,7 +165,7 @@ int main (void) {
 
          struct points points_p1;
 
-         init_points(&points_p1, &grid_p1, CORNER, coordiantes_x, coordiantes_y);
+         init_points(&points_p1, grid_p1, CORNER, coordiantes_x, coordiantes_y);
 
          // field
 
@@ -272,8 +272,8 @@ int main (void) {
 
       free_points(&points_p1);
 
-      free_grid(&grid_p1);
-      free_grid(&grid_p2);
+      free_grid(grid_p1);
+      free_grid(grid_p2);
 
       free_communicator(&comm_p1);
       free_communicator(&comm_p2);
@@ -340,14 +340,14 @@ int main (void) {
 
          // define a domain on source side
 
-         struct grid grid_src[2];
+         struct grid * grid_src[2];
          unsigned num_cells_src[2] = {3,3};
          unsigned cyclic_src[2] = {0,0};
          double coordiantes_src_x[2][4] = {{0,1,2,3},{1,2,3,4}};
          double coordiantes_src_y[2][4] = {{0,1,2,3},{0,1,2,3}};
 
-         init_reg2d_grid(grid_src+0, coordiantes_src_x[0], coordiantes_src_y[0], num_cells_src, cyclic_src);
-         init_reg2d_grid(grid_src+1, coordiantes_src_x[1], coordiantes_src_y[1], num_cells_src, cyclic_src);
+         grid_src[0] = reg2d_grid_new(coordiantes_src_x[0], coordiantes_src_y[0], num_cells_src, cyclic_src);
+         grid_src[1] = reg2d_grid_new(coordiantes_src_x[1], coordiantes_src_y[1], num_cells_src, cyclic_src);
 
          struct subdomain subdomain_src[2];
 
@@ -366,7 +366,7 @@ int main (void) {
                                                  0,0,-1,0,-1,-1,-1, 0,-1,-1}};
 
          for (i = 0; i < 2; ++i)
-            init_subdomain_unstruct(subdomain_src+i, grid_src+i, comm_named_src[i],
+            init_subdomain_unstruct(subdomain_src+i, grid_src[i], comm_named_src[i],
                                     global_corner_ids_src[i], corner_is_on_rank_src[i],
                                     global_cell_ids_src[i], cell_is_on_rank_src[i],
                                     global_edge_ids_src[i], edge_is_on_rank_src[i]);
@@ -380,14 +380,14 @@ int main (void) {
 
          // define a domain on the target, which matches the one on the source processes
 
-         struct grid grid_tgt;
+         struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {4,3};
          unsigned cyclic_tgt[2] = {0,0};
          double coordiantes_tgt_x[5] = {0,1,2,3,4};
          double coordiantes_tgt_y[4] = {0,1,2,3};
 
-         init_reg2d_grid(&grid_tgt, coordiantes_tgt_x, coordiantes_tgt_y,
-                         num_cells_tgt, cyclic_tgt);
+         grid_tgt = reg2d_grid_new(coordiantes_tgt_x, coordiantes_tgt_y,
+                                   num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
 
@@ -401,7 +401,7 @@ int main (void) {
          unsigned edge_is_on_rank_tgt[31] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
                                              -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_tgt, &grid_tgt, comm_named_tgt,
+         init_subdomain_unstruct(&subdomain_tgt, grid_tgt, comm_named_tgt,
                                  global_corner_ids_tgt, corner_is_on_rank_tgt,
                                  global_cell_ids_tgt, cell_is_on_rank_tgt,
                                  global_edge_ids_tgt, edge_is_on_rank_tgt);
@@ -435,8 +435,8 @@ int main (void) {
 
          struct points points_src[2];
 
-         init_points(points_src+0, grid_src+0, CORNER, coordiantes_src_x[0], coordiantes_src_y[0]);
-         init_points(points_src+1, grid_src+1, CORNER, coordiantes_src_x[1], coordiantes_src_y[1]);
+         init_points(points_src+0, grid_src[0], CORNER, coordiantes_src_x[0], coordiantes_src_y[0]);
+         init_points(points_src+1, grid_src[1], CORNER, coordiantes_src_x[1], coordiantes_src_y[1]);
 
          // field
 
@@ -648,9 +648,9 @@ int main (void) {
       free_points(points_src+0);
       free_points(points_src+1);
 
-      free_grid(grid_src+0);
-      free_grid(grid_src+1);
-      free_grid(&grid_tgt);
+      free_grid(grid_src[0]);
+      free_grid(grid_src[1]);
+      free_grid(grid_tgt);
 
       free_communicator(comm_src+0);
       free_communicator(comm_src+1);
@@ -720,14 +720,14 @@ int main (void) {
 
          // define a domain on source side
 
-         struct grid grid_src[2];
+         struct grid * grid_src[2];
          unsigned num_cells_src[2] = {3,3};
          unsigned cyclic_src[2] = {0,0};
          double coordiantes_src_x[2][4] = {{0,1,2,3},{1,2,3,4}};
          double coordiantes_src_y[2][4] = {{0,1,2,3},{0,1,2,3}};
 
-         init_reg2d_grid(grid_src+0, coordiantes_src_x[0], coordiantes_src_y[0], num_cells_src, cyclic_src);
-         init_reg2d_grid(grid_src+1, coordiantes_src_x[1], coordiantes_src_y[1], num_cells_src, cyclic_src);
+         grid_src[0] = reg2d_grid_new(coordiantes_src_x[0], coordiantes_src_y[0], num_cells_src, cyclic_src);
+         grid_src[1] = reg2d_grid_new(coordiantes_src_x[1], coordiantes_src_y[1], num_cells_src, cyclic_src);
 
          struct subdomain subdomain_src[2];
 
@@ -746,7 +746,7 @@ int main (void) {
                                                  0,0,-1,0,-1,-1,-1, 0,-1,-1}};
 
          for (i = 0; i < 2; ++i)
-            init_subdomain_unstruct(subdomain_src+i, grid_src+i, comm_named_src[i],
+            init_subdomain_unstruct(subdomain_src+i, grid_src[i], comm_named_src[i],
                                     global_corner_ids_src[i], corner_is_on_rank_src[i],
                                     global_cell_ids_src[i], cell_is_on_rank_src[i],
                                     global_edge_ids_src[i], edge_is_on_rank_src[i]);
@@ -760,14 +760,14 @@ int main (void) {
 
          // define a domain on the target, which matches the one on the source processes
 
-         struct grid grid_tgt;
+         struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {4,3};
          unsigned cyclic_tgt[2] = {0,0};
          double coordiantes_tgt_x[5] = {0,1,2,3,4};
          double coordiantes_tgt_y[4] = {0,1,2,3};
 
-         init_reg2d_grid(&grid_tgt, coordiantes_tgt_x, coordiantes_tgt_y,
-                         num_cells_tgt, cyclic_tgt);
+         grid_tgt = reg2d_grid_new(coordiantes_tgt_x, coordiantes_tgt_y,
+                                   num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
 
@@ -781,7 +781,7 @@ int main (void) {
          unsigned edge_is_on_rank_tgt[31] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
                                              -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_tgt, &grid_tgt, comm_named_tgt,
+         init_subdomain_unstruct(&subdomain_tgt, grid_tgt, comm_named_tgt,
                                  global_corner_ids_tgt, corner_is_on_rank_tgt,
                                  global_cell_ids_tgt, cell_is_on_rank_tgt,
                                  global_edge_ids_tgt, edge_is_on_rank_tgt);
@@ -815,8 +815,8 @@ int main (void) {
 
          struct points points_src[2];
 
-         init_points(points_src+0, grid_src+0, CORNER, coordiantes_src_x[0], coordiantes_src_y[0]);
-         init_points(points_src+1, grid_src+1, CORNER, coordiantes_src_x[1], coordiantes_src_y[1]);
+         init_points(points_src+0, grid_src[0], CORNER, coordiantes_src_x[0], coordiantes_src_y[0]);
+         init_points(points_src+1, grid_src[1], CORNER, coordiantes_src_x[1], coordiantes_src_y[1]);
 
          // field
 
@@ -942,9 +942,9 @@ int main (void) {
       free_points(points_src+0);
       free_points(points_src+1);
 
-      free_grid(grid_src+0);
-      free_grid(grid_src+1);
-      free_grid(&grid_tgt);
+      free_grid(grid_src[0]);
+      free_grid(grid_src[1]);
+      free_grid(grid_tgt);
 
       free_communicator(comm_src+0);
       free_communicator(comm_src+1);
@@ -1040,8 +1040,8 @@ int main (void) {
 
          // define a domain on source side
 
-         struct grid grid_src_p0;
-         struct grid grid_src_p1[2];
+         struct grid * grid_src_p0;
+         struct grid * grid_src_p1[2];
          unsigned num_cells_src_p0[2] = {3,3};
          unsigned num_cells_src_p1_0[2] = {3,3};
          unsigned num_cells_src_p1_1[2] = {3,2};
@@ -1053,9 +1053,9 @@ int main (void) {
          double coordiantes_src_x_p1_1[4] = {1,2,3,4};
          double coordiantes_src_y_p1_1[3] = {1,2,3};
 
-         init_reg2d_grid(&grid_src_p0, coordiantes_src_x_p0, coordiantes_src_y_p0, num_cells_src_p0, cyclic_src);
-         init_reg2d_grid(grid_src_p1+0, coordiantes_src_x_p1_0, coordiantes_src_y_p1_0, num_cells_src_p1_0, cyclic_src);
-         init_reg2d_grid(grid_src_p1+1, coordiantes_src_x_p1_1, coordiantes_src_y_p1_1, num_cells_src_p1_1, cyclic_src);
+         grid_src_p0 = reg2d_grid_new(coordiantes_src_x_p0, coordiantes_src_y_p0, num_cells_src_p0, cyclic_src);
+         grid_src_p1[0] = reg2d_grid_new(coordiantes_src_x_p1_0, coordiantes_src_y_p1_0, num_cells_src_p1_0, cyclic_src);
+         grid_src_p1[1] = reg2d_grid_new(coordiantes_src_x_p1_1, coordiantes_src_y_p1_1, num_cells_src_p1_1, cyclic_src);
 
          struct subdomain subdomain_src_p0;
          struct subdomain subdomain_src_p1[2];
@@ -1079,15 +1079,15 @@ int main (void) {
          unsigned edge_is_on_rank_src_p1_0[24] = {0,0,-1,-1,-1,-1,-1, 0,0,-1,0,-1,-1,-1, 0,0,1,0,1,1,1, 0,1,1};
          unsigned edge_is_on_rank_src_p1_1[17] = {0,0,1,0,1,1,1, 0,0,-1,0,-1,-1,-1, 0,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_src_p0, &grid_src_p0, comm_named_src[0],
+         init_subdomain_unstruct(&subdomain_src_p0, grid_src_p0, comm_named_src[0],
                                  global_corner_ids_src_p0, corner_is_on_rank_src_p0,
                                  global_cell_ids_src_p0, cell_is_on_rank_src_p0,
                                  global_edge_ids_src_p0, edge_is_on_rank_src_p0);
-         init_subdomain_unstruct(subdomain_src_p1+0, grid_src_p1+0, comm_named_src[1],
+         init_subdomain_unstruct(subdomain_src_p1+0, grid_src_p1[0], comm_named_src[1],
                                  global_corner_ids_src_p1_0, corner_is_on_rank_src_p1_0,
                                  global_cell_ids_src_p1_0, cell_is_on_rank_src_p1_0,
                                  global_edge_ids_src_p1_0, edge_is_on_rank_src_p1_0);
-         init_subdomain_unstruct(subdomain_src_p1+1, grid_src_p1+1, comm_named_src[1],
+         init_subdomain_unstruct(subdomain_src_p1+1, grid_src_p1[1], comm_named_src[1],
                                  global_corner_ids_src_p1_1, corner_is_on_rank_src_p1_1,
                                  global_cell_ids_src_p1_1, cell_is_on_rank_src_p1_1,
                                  global_edge_ids_src_p1_1, edge_is_on_rank_src_p1_1);
@@ -1102,14 +1102,14 @@ int main (void) {
 
          // define a domain on the target, which matches the one on the source processes
 
-         struct grid grid_tgt;
+         struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {4,3};
          unsigned cyclic_tgt[2] = {0,0};
          double coordiantes_tgt_x[5] = {0,1,2,3,4};
          double coordiantes_tgt_y[4] = {0,1,2,3};
 
-         init_reg2d_grid(&grid_tgt, coordiantes_tgt_x, coordiantes_tgt_y,
-                         num_cells_tgt, cyclic_tgt);
+         grid_tgt = reg2d_grid_new(coordiantes_tgt_x, coordiantes_tgt_y,
+                                   num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
 
@@ -1123,7 +1123,7 @@ int main (void) {
          unsigned edge_is_on_rank_tgt[31] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
                                              -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_tgt, &grid_tgt, comm_named_tgt,
+         init_subdomain_unstruct(&subdomain_tgt, grid_tgt, comm_named_tgt,
                                  global_corner_ids_tgt, corner_is_on_rank_tgt,
                                  global_cell_ids_tgt, cell_is_on_rank_tgt,
                                  global_edge_ids_tgt, edge_is_on_rank_tgt);
@@ -1158,9 +1158,9 @@ int main (void) {
          struct points points_src_p0;
          struct points points_src_p1[2];
 
-         init_points(&points_src_p0, &grid_src_p0, CORNER, coordiantes_src_x_p0, coordiantes_src_y_p0);
-         init_points(points_src_p1+0, grid_src_p1+0, CORNER, coordiantes_src_x_p1_0, coordiantes_src_y_p1_0);
-         init_points(points_src_p1+1, grid_src_p1+1, CORNER, coordiantes_src_x_p1_1, coordiantes_src_y_p1_1);
+         init_points(&points_src_p0, grid_src_p0, CORNER, coordiantes_src_x_p0, coordiantes_src_y_p0);
+         init_points(points_src_p1+0, grid_src_p1[0], CORNER, coordiantes_src_x_p1_0, coordiantes_src_y_p1_0);
+         init_points(points_src_p1+1, grid_src_p1[1], CORNER, coordiantes_src_x_p1_1, coordiantes_src_y_p1_1);
 
          // field
 
@@ -1382,10 +1382,10 @@ int main (void) {
       free_points(points_src_p1+0);
       free_points(points_src_p1+1);
 
-      free_grid(&grid_src_p0);
-      free_grid(grid_src_p1+0);
-      free_grid(grid_src_p1+1);
-      free_grid(&grid_tgt);
+      free_grid(grid_src_p0);
+      free_grid(grid_src_p1[0]);
+      free_grid(grid_src_p1[1]);
+      free_grid(grid_tgt);
 
       free_communicator(comm_src+0);
       free_communicator(comm_src+1);
@@ -1457,8 +1457,8 @@ int main (void) {
 
          // define a domain on source side
 
-         struct grid grid_src_p0;
-         struct grid grid_src_p1[2];
+         struct grid * grid_src_p0;
+         struct grid * grid_src_p1[2];
          unsigned num_cells_src_p0[2] = {3,3};
          unsigned num_cells_src_p1_0[2] = {3,3};
          unsigned num_cells_src_p1_1[2] = {3,2};
@@ -1470,9 +1470,9 @@ int main (void) {
          double coordiantes_src_x_p1_1[4] = {1,2,3,4};
          double coordiantes_src_y_p1_1[3] = {1,2,3};
 
-         init_reg2d_grid(&grid_src_p0, coordiantes_src_x_p0, coordiantes_src_y_p0, num_cells_src_p0, cyclic_src);
-         init_reg2d_grid(grid_src_p1+0, coordiantes_src_x_p1_0, coordiantes_src_y_p1_0, num_cells_src_p1_0, cyclic_src);
-         init_reg2d_grid(grid_src_p1+1, coordiantes_src_x_p1_1, coordiantes_src_y_p1_1, num_cells_src_p1_1, cyclic_src);
+         grid_src_p0 = reg2d_grid_new(coordiantes_src_x_p0, coordiantes_src_y_p0, num_cells_src_p0, cyclic_src);
+         grid_src_p1[0] = reg2d_grid_new(coordiantes_src_x_p1_0, coordiantes_src_y_p1_0, num_cells_src_p1_0, cyclic_src);
+         grid_src_p1[1] = reg2d_grid_new(coordiantes_src_x_p1_1, coordiantes_src_y_p1_1, num_cells_src_p1_1, cyclic_src);
 
          struct subdomain subdomain_src_p0;
          struct subdomain subdomain_src_p1[2];
@@ -1496,15 +1496,15 @@ int main (void) {
          unsigned edge_is_on_rank_src_p1_0[24] = {0,0,-1,-1,-1,-1,-1, 0,0,-1,0,-1,-1,-1, 0,0,1,0,1,1,1, 0,1,1};
          unsigned edge_is_on_rank_src_p1_1[17] = {0,0,1,0,1,1,1, 0,0,-1,0,-1,-1,-1, 0,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_src_p0, &grid_src_p0, comm_named_src[0],
+         init_subdomain_unstruct(&subdomain_src_p0, grid_src_p0, comm_named_src[0],
                                  global_corner_ids_src_p0, corner_is_on_rank_src_p0,
                                  global_cell_ids_src_p0, cell_is_on_rank_src_p0,
                                  global_edge_ids_src_p0, edge_is_on_rank_src_p0);
-         init_subdomain_unstruct(subdomain_src_p1+0, grid_src_p1+0, comm_named_src[1],
+         init_subdomain_unstruct(subdomain_src_p1+0, grid_src_p1[0], comm_named_src[1],
                                  global_corner_ids_src_p1_0, corner_is_on_rank_src_p1_0,
                                  global_cell_ids_src_p1_0, cell_is_on_rank_src_p1_0,
                                  global_edge_ids_src_p1_0, edge_is_on_rank_src_p1_0);
-         init_subdomain_unstruct(subdomain_src_p1+1, grid_src_p1+1, comm_named_src[1],
+         init_subdomain_unstruct(subdomain_src_p1+1, grid_src_p1[1], comm_named_src[1],
                                  global_corner_ids_src_p1_1, corner_is_on_rank_src_p1_1,
                                  global_cell_ids_src_p1_1, cell_is_on_rank_src_p1_1,
                                  global_edge_ids_src_p1_1, edge_is_on_rank_src_p1_1);
@@ -1519,14 +1519,14 @@ int main (void) {
 
          // define a domain on the target, which matches the one on the source processes
 
-         struct grid grid_tgt;
+         struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {4,3};
          unsigned cyclic_tgt[2] = {0,0};
          double coordiantes_tgt_x[5] = {0,1,2,3,4};
          double coordiantes_tgt_y[4] = {0,1,2,3};
 
-         init_reg2d_grid(&grid_tgt, coordiantes_tgt_x, coordiantes_tgt_y,
-                         num_cells_tgt, cyclic_tgt);
+         grid_tgt = reg2d_grid_new(coordiantes_tgt_x, coordiantes_tgt_y,
+                                   num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
 
@@ -1540,7 +1540,7 @@ int main (void) {
          unsigned edge_is_on_rank_tgt[31] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
                                              -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_tgt, &grid_tgt, comm_named_tgt,
+         init_subdomain_unstruct(&subdomain_tgt, grid_tgt, comm_named_tgt,
                                  global_corner_ids_tgt, corner_is_on_rank_tgt,
                                  global_cell_ids_tgt, cell_is_on_rank_tgt,
                                  global_edge_ids_tgt, edge_is_on_rank_tgt);
@@ -1575,9 +1575,9 @@ int main (void) {
          struct points points_src_p0;
          struct points points_src_p1[2];
 
-         init_points(&points_src_p0, &grid_src_p0, CORNER, coordiantes_src_x_p0, coordiantes_src_y_p0);
-         init_points(points_src_p1+0, grid_src_p1+0, CORNER, coordiantes_src_x_p1_0, coordiantes_src_y_p1_0);
-         init_points(points_src_p1+1, grid_src_p1+1, CORNER, coordiantes_src_x_p1_1, coordiantes_src_y_p1_1);
+         init_points(&points_src_p0, grid_src_p0, CORNER, coordiantes_src_x_p0, coordiantes_src_y_p0);
+         init_points(points_src_p1+0, grid_src_p1[0], CORNER, coordiantes_src_x_p1_0, coordiantes_src_y_p1_0);
+         init_points(points_src_p1+1, grid_src_p1[1], CORNER, coordiantes_src_x_p1_1, coordiantes_src_y_p1_1);
 
          // field
 
@@ -1790,10 +1790,10 @@ int main (void) {
       free_points(points_src_p1+0);
       free_points(points_src_p1+1);
 
-      free_grid(&grid_src_p0);
-      free_grid(grid_src_p1+0);
-      free_grid(grid_src_p1+1);
-      free_grid(&grid_tgt);
+      free_grid(grid_src_p0);
+      free_grid(grid_src_p1[0]);
+      free_grid(grid_src_p1[1]);
+      free_grid(grid_tgt);
 
       free_communicator(comm_src+0);
       free_communicator(comm_src+1);

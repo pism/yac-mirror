@@ -7,7 +7,7 @@
 
 int main (void) {
 
-   struct grid grid_data_a, grid_data_b;
+   struct grid * grid_data_a, * grid_data_b;
 
    double * coords_x_a, * coords_x_b;
    double * coords_y_a, * coords_y_b;
@@ -39,15 +39,15 @@ int main (void) {
       coords_y_b[i] = y_min + dy * 0.5 + dy * (double)i;
    }
 
-   init_reg2d_grid(&grid_data_a, coords_x_a, coords_y_a, num_cells, cylcic);
-   init_reg2d_grid(&grid_data_b, coords_x_b, coords_y_b, num_cells, cylcic);
+   grid_data_a = reg2d_grid_new(coords_x_a, coords_y_a, num_cells, cylcic);
+   grid_data_b = reg2d_grid_new(coords_x_b, coords_y_b, num_cells, cylcic);
 
    struct grid_search * search;
    struct dep_list deps;
 
-   search = bucket_search_new(&grid_data_a);
+   search = bucket_search_new(grid_data_a);
 
-   do_cell_search(search, &grid_data_b, &deps);
+   do_cell_search(search, grid_data_b, &deps);
 
    return (EXIT_SUCCESS);
 }

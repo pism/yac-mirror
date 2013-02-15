@@ -209,7 +209,7 @@ void yac_cdef_subdomain ( int const comp_id,
   strcpy(subdomain->data.pre.name, component->name);
   strcpy(subdomain->data.pre.name+strlen(component->name), subdomain_name);
 
-  subdomain->data.pre.grid = malloc(1 * sizeof(*(subdomain->data.pre.grid)));
+  subdomain->data.pre.grid = NULL;
 
   subdomain->data.pre.corner.global_ids   = NULL;
   subdomain->data.pre.corner.global_ranks = NULL;
@@ -218,9 +218,6 @@ void yac_cdef_subdomain ( int const comp_id,
   subdomain->data.pre.edge.global_ids     = NULL;
   subdomain->data.pre.edge.global_ranks   = NULL;
 
-  init_grid(subdomain->data.pre.grid);
-
-  add_grid_to_component(unique_id_to_pointer(comp_id), subdomain->data.pre.grid);
   *subdomain_id = pointer_to_unique_id(subdomain);
 
   return;
@@ -324,10 +321,15 @@ void yac_cdef_points_reg2d ( int const subdomain_id,
   double * user_x_points = NULL;
   double * user_y_points = NULL;
 
-  if (subdomain->is_final)
+  if (subdomain->is_final) {
+    if (subdomain->data.final.grid == NULL)
+      abort_message("ERROR: yac_cdef_points_reg2d: grid not yet defined\n", __FILE__, __LINE__);
     get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
-  else
+  } else {
+    if (subdomain->data.pre.grid == NULL)
+      abort_message("ERROR: yac_cdef_points_reg2d: grid not yet defined\n", __FILE__, __LINE__);
     get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
+  }
 
   if (x_points != NULL) {
     user_x_points = malloc(point_array_size[0] * sizeof(*user_x_points));
@@ -374,10 +376,15 @@ void yac_cdef_points_unstruct ( int const subdomain_id,
   double * user_x_points = NULL;
   double * user_y_points = NULL;
 
-  if (subdomain->is_final)
+  if (subdomain->is_final) {
+    if (subdomain->data.final.grid == NULL)
+      abort_message("ERROR: yac_cdef_points_unstruct: grid not yet defined\n", __FILE__, __LINE__);
     get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
-  else
+  } else {
+    if (subdomain->data.final.grid == NULL)
+      abort_message("ERROR: yac_cdef_points_unstruct: grid not yet defined\n", __FILE__, __LINE__);
     get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
+  }
 
   if (x_points != NULL) {
     user_x_points = malloc( nbr_points * sizeof (user_x_points[0]));
@@ -465,7 +472,7 @@ void yac_cdef_elements_unstruct ( int const subdomain_id,
   memcpy(user_y_vertices, y_vertices,
          nbr_vertices * sizeof (user_y_vertices[0]));
 
-  init_unstruct_grid ( subdomain->data.pre.grid,
+  subdomain->data.pre.grid = unstruct_grid_new (
                        user_x_vertices,
                        user_y_vertices,
                        nbr_vertices,
@@ -512,7 +519,7 @@ void yac_cdef_elements_reg2d ( int const subdomain_id,
   memcpy(user_x_vertices, x_vertices, x_vertices_size);
   memcpy(user_y_vertices, y_vertices, y_vertices_size);
 
-  init_reg2d_grid ( subdomain->data.pre.grid,
+  subdomain->data.pre.grid = reg2d_grid_new (
                     user_x_vertices,
                     user_y_vertices,
                     user_nbr_cells,

@@ -53,21 +53,21 @@ int main (void) {
    double vertex_coordinates_y[2][9] = {{0,0,0, 1,1,1, 2,2,2},
                                         {0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5}};
 
-   struct grid grid_data_a, grid_data_b;
+   struct grid * grid_data_a, * grid_data_b;
    struct dep_list cell_to_vertex_a, cell_to_vertex_b;
 
    { // set up grid data
    init_dep_list(&cell_to_vertex_a);
    set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
 
-   init_unstruct_grid(&grid_data_a, vertex_coordinates_x[0], vertex_coordinates_y[0], 
-                      9, cell_to_vertex_a);
+   grid_data_a = unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
+                                   9, cell_to_vertex_a);
 
    init_dep_list(&cell_to_vertex_b);
    set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
 
-   init_unstruct_grid(&grid_data_b, vertex_coordinates_x[1], vertex_coordinates_y[1], 
-                      9, cell_to_vertex_b);
+   grid_data_b = unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
+                                   9, cell_to_vertex_b);
    }
 
    //---------------
@@ -77,9 +77,9 @@ int main (void) {
       struct grid_search * search;
       struct dep_list deps;
 
-      search = bucket_search_new(&grid_data_a);
+      search = bucket_search_new(grid_data_a);
 
-      do_point_search_c(search, &grid_data_b, &deps);
+      do_point_search_c(search, grid_data_b, &deps);
 
       {
          unsigned ref_num_deps[9] = {1,1,0,1,1,0,0,0,0};
@@ -111,9 +111,9 @@ int main (void) {
       struct grid_search * search;
       struct dep_list deps;
 
-      search = bucket_search_new(&grid_data_a);
+      search = bucket_search_new(grid_data_a);
 
-      do_point_search_p(search, &grid_data_b, &deps);
+      do_point_search_p(search, grid_data_b, &deps);
 
       {
          unsigned ref_num_deps[9] = {4,4,0,4,4,0,0,0,0};
@@ -165,11 +165,11 @@ int main (void) {
       double points_coord_y[] = {0.5, 1.5, 2.5, 3.5, 4.5};
       unsigned num_cells[2] = {5,5};
       unsigned cyclic[2] = {0,0};
-      struct grid reg_grid;
+      struct grid * reg_grid;
       struct points points;
 
-      init_reg2d_grid(&reg_grid, grid_coord_x, grid_coord_y, num_cells, cyclic);
-      init_points(&points, &reg_grid, CELL, points_coord_x, points_coord_y);
+      reg_grid = reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
+      init_points(&points, reg_grid, CELL, points_coord_x, points_coord_y);
 
       // define points that are to be seached for
 
@@ -181,7 +181,7 @@ int main (void) {
       // init search data structure
       struct grid_search * search;
 
-      search = bucket_search_new(&reg_grid);
+      search = bucket_search_new(reg_grid);
 
       //--------------
       // testing

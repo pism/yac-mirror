@@ -108,7 +108,7 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
    free(vertex_of_cell);
 }
 
-void read_icon_grid(struct grid * icon_grid, char * filename) {
+struct grid * read_icon_grid(char * filename) {
 
    int nbr_vertices;
    int nbr_cells;
@@ -126,8 +126,8 @@ void read_icon_grid(struct grid * icon_grid, char * filename) {
    set_dependencies(&cell_to_vertex_dep_list, nbr_cells,
                     (unsigned*)num_vertices_per_cell, (unsigned*)cell_to_vertex);
 
-   init_unstruct_grid(icon_grid, x_vertices, y_vertices, nbr_vertices,
-                      cell_to_vertex_dep_list);
+   return unstruct_grid_new(x_vertices, y_vertices, nbr_vertices,
+                            cell_to_vertex_dep_list);
 }
 
 static void open_icon_file (int *ncid, const char *filename) {

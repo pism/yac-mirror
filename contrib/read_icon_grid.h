@@ -6,10 +6,10 @@
 
 /**
  * reads in an icon grid netcdf file and generates a struct %grid from it
- * @param[out] icon_grid %grid structure that contains the icon grid
  * @param[in] filename name of the icon grid netcdf file
+ * @returns %grid structure that contains the icon grid
  */
-void read_icon_grid(struct grid * icon_grid, char * filename);
+struct grid * read_icon_grid(char * filename);
 
 /**
  * reads in an icon grid netcdf file and return the grid information in
