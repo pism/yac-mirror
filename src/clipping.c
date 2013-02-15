@@ -232,7 +232,7 @@ void polygon_clipping ( unsigned N,
     */
 
     while ( ((source_edge_count < ncs  ) || (target_edge_count < nct  )) &&
-             (source_edge_count < 2*ncs) && (target_edge_count < 2*nct) ) {
+             (source_edge_count <= ncs) && (target_edge_count <= nct) ) {
 
 #ifdef VERBOSE
       printf ( "%i %i: processing source edge %i and target edge %i \n", source_edge_count, target_edge_count, source_edge%ncs, target_edge%nct );
@@ -292,15 +292,6 @@ void polygon_clipping ( unsigned N,
           }
           else {
 
-            if ( point_in_cell ( edge_s.points[0], target_cell ) ) {
-              source_edge++;
-              source_edge_count++;
-#ifdef VERBOSE
-              printf ("..... stay on source trail, increment source edge to %i \n", source_edge%ncs );
-#endif
-              continue;
-	    }
-
             /* change trail intersection */
 
             trail ^= 1;
@@ -320,6 +311,13 @@ void polygon_clipping ( unsigned N,
               printf ("..... increment source edge to %i \n", source_edge%ncs );
 #endif
             }
+	    else if ( point_in_cell ( edge_s.points[0], target_cell ) ) {
+              source_edge++;
+              source_edge_count++;
+#ifdef VERBOSE
+              printf ("..... increment source edge to %i \n", source_edge%ncs );
+#endif
+	    }
             else {
               target_edge++;
               target_edge_count++;
@@ -346,15 +344,6 @@ void polygon_clipping ( unsigned N,
           }
           else {
 
-            if ( point_in_cell ( edge_t.points[0], source_cell[n] ) ) {
-              target_edge++;
-              target_edge_count++;
-#ifdef VERBOSE
-              printf ("..... stay on target trail, increment target edge to %i \n", target_edge%nct );
-#endif
-              continue;
-            }
-
             /* change trail intersection */
             trail ^= 1;
 #ifdef VERBOSE
@@ -373,6 +362,13 @@ void polygon_clipping ( unsigned N,
               printf ("..... increment target edge to %i \n", target_edge%nct );
 #endif
             }
+	    else if ( point_in_cell ( edge_t.points[0], source_cell[n] ) ) {
+              target_edge++;
+              target_edge_count++;
+#ifdef VERBOSE
+              printf ("..... increment target edge to %i \n", target_edge%nct );
+#endif
+	    }
             else {
               source_edge++;
               source_edge_count++;
@@ -630,6 +626,8 @@ static void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell c
       return;
     }
   }
+  * edge_index_a = index_a;
+  * edge_index_b = index_b;
 }
 
 
