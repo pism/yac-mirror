@@ -151,9 +151,6 @@ static double const common_grid_range[3][2] = {{-180,180},{-90,90},{0,0}};
  */
 void init_grid(struct grid * grid);
 
-void init_packed_cell_grid(struct grid * grid, double * dble_buf,
-                           unsigned * uint_buf, unsigned num_cells);
-
 /**
  * initiates a grid_cell object
  * before the first being used a grid_cell object has to be initialised
