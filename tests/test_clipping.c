@@ -137,8 +137,10 @@ int main (void) {
   TargetCell.coordinates_y[2] = -0.6;
 
   polygon_create   ( &polygons );
-  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 6)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
   /* 2.) Anticlockwise elements */
@@ -193,8 +195,10 @@ int main (void) {
   TargetCell.coordinates_y[3] = -0.6;
 
   polygon_create   ( &polygons );
-  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 6)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
   /* 2.b) same target cell but with rotated indexing */
@@ -213,8 +217,10 @@ int main (void) {
   TargetCell.coordinates_y[1] = -0.6;
 
   polygon_create   ( &polygons );
-  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 6)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
@@ -239,8 +245,10 @@ int main (void) {
   TriTargetCell.coordinates_y[2] =  0.0;
 
   polygon_create   ( &polygons );
-  polygons_init     ( 1, SourceCell, TriTargetCell, &polygons );
+  polygons_init    ( 1, SourceCell, TriTargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TriTargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 6)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
@@ -265,8 +273,10 @@ int main (void) {
   TriTargetCell.coordinates_y[2] =  0.1;
 
   polygon_create   ( &polygons );
-  polygons_init     ( 1, SourceCell, TriTargetCell, &polygons );
+  polygons_init    ( 1, SourceCell, TriTargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TriTargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 3)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
@@ -291,8 +301,10 @@ int main (void) {
   TriSourceCell[0].coordinates_y[2] =  0.1;
 
   polygon_create   ( &polygons );
-  polygons_init     ( 1, TriSourceCell, TriTargetCell, &polygons );
+  polygons_init    ( 1, TriSourceCell, TriTargetCell, &polygons );
   polygon_clipping ( 1, TriSourceCell, TriTargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 3)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
@@ -369,7 +381,7 @@ int main (void) {
   TriSourceCell[1].coordinates_y[2] = -0.5;
 
   polygon_create   ( &polygons );
-  polygons_init     ( 2, TriSourceCell, TargetCell, &polygons );
+  polygons_init    ( 2, TriSourceCell, TargetCell, &polygons );
   polygon_clipping ( 2, TriSourceCell, TargetCell, &polygons );
   polygon_destroy  ( &polygons );
 
@@ -403,8 +415,10 @@ int main (void) {
   printf ("\n Identical source and target cell\n\n");
 #endif
   polygon_create   ( &polygons );
-  polygons_init     ( 2, TriSourceCell, TargetCell, &polygons );
+  polygons_init    ( 2, TriSourceCell, TargetCell, &polygons );
   polygon_clipping ( 2, TriSourceCell, TargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 3)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
   for ( i = 0; i < 4; i++ ) {
@@ -413,8 +427,10 @@ int main (void) {
   }
 
   polygon_create   ( &polygons );
-  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 4)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
@@ -430,8 +446,10 @@ int main (void) {
   SourceCell[0].coordinates_y[3] =  0.0;
 
   polygon_create   ( &polygons );
-  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 4)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
@@ -447,8 +465,10 @@ int main (void) {
   SourceCell[0].coordinates_y[3] =  0.0;
 
   polygon_create   ( &polygons );
-  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 4)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
@@ -464,8 +484,10 @@ int main (void) {
   SourceCell[0].coordinates_y[3] =  0.5;
 
   polygon_create   ( &polygons );
-  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 0)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
   /* 5.) Special case from ICON_toy */
@@ -512,7 +534,7 @@ int main (void) {
   TargetCell.num_corners = 3;
 
   polygon_create   ( &polygons );
-  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
   if (polygons.partial_cell[0].M != 5)
     PUT_ERR("ERROR: wrong number intersection polygon corners\n");
@@ -562,7 +584,7 @@ int main (void) {
   TargetCell.num_corners = 3;
 
   polygon_create   ( &polygons );
-  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
   if (polygons.partial_cell[0].M != 5)
     PUT_ERR("ERROR: wrong number intersection polygon corners\n");
@@ -616,7 +638,7 @@ int main (void) {
   TargetCell.num_corners = 4;
 
   polygon_create   ( &polygons );
-  polygons_init     ( 1, SourceCell, TargetCell, &polygons );
+  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
   if (polygons.partial_cell[0].M != 8)
     PUT_ERR("ERROR: wrong number intersection polygon corners\n");
