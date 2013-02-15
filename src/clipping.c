@@ -238,13 +238,13 @@ void polygon_clipping ( unsigned N,
       printf ( "%i %i: processing source edge %i and target edge %i \n", source_edge_count, target_edge_count, source_edge%ncs, target_edge%nct );
 #endif
 
-      while ( fabs(source_cell[n].coordinates_y[source_edge%ncs]) == 90.0 &&
-              fabs(source_cell[n].coordinates_y[(source_edge+1)%ncs]) == 90.0 ) {
+      while ( fabs(fabs(source_cell[n].coordinates_y[source_edge%ncs])     - 90.0 ) < tol &&
+	      fabs(fabs(source_cell[n].coordinates_y[(source_edge+1)%ncs]) - 90.0 ) < tol ) {
          source_edge++;
          source_edge_count++;
       }
-      while ( fabs(target_cell.coordinates_y[target_edge%nct]) == 90.0 &&
-              fabs(target_cell.coordinates_y[(target_edge+1)%nct]) == 90.0 ) {
+      while ( fabs(fabs(target_cell.coordinates_y[target_edge%nct])     - 90.0 ) < tol &&
+	      fabs(fabs(target_cell.coordinates_y[(target_edge+1)%nct]) - 90.0 ) < tol ) {
          target_edge++;
          target_edge_count++;
       }
@@ -604,8 +604,6 @@ static void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell c
 
 	if ( intersect[n] == p_intersection ) dist = distance ( edge_a.points[0], p[n] );
 	if ( intersect[n] == q_intersection ) dist = distance ( edge_a.points[0], q[n] );
-
-        // printf ( "Rene %i %f \n",  edge_marker[n], dist );
 
         if ( n > 0 && dist < old_dist )
 	  * edge_index_b = edge_marker[n];
