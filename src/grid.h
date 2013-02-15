@@ -142,8 +142,6 @@ struct child_grid_data {
    void (*free_grid)(struct grid *);
 };
 
-static double const common_grid_range[3][2] = {{-180,180},{-90,90},{0,0}};
-
 /**
  * initiates an abstract grid object (%grid routines do not work for abstract %grid objects)
  * @param[in] grid is a pointer to an uninitialised %grid object
