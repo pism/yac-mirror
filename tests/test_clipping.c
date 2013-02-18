@@ -247,7 +247,7 @@ int main (void) {
   polygon_create   ( &polygons );
   polygons_init    ( 1, SourceCell, TriTargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TriTargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 6)
+  if (polygons.partial_cell[0].M != 5)
     PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
@@ -305,7 +305,7 @@ int main (void) {
   polygon_clipping ( 1, TriSourceCell, TriTargetCell, &polygons );
   if (polygons.partial_cell[0].M != 3)
     PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  polygon_destroy ( &polygons );
 
 #ifdef VERBOSE
   printf ("\n Two source cells overlapping one target cell\n\n");
@@ -418,6 +418,8 @@ int main (void) {
   polygons_init    ( 2, TriSourceCell, TargetCell, &polygons );
   polygon_clipping ( 2, TriSourceCell, TargetCell, &polygons );
   if (polygons.partial_cell[0].M != 3)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
+  if (polygons.partial_cell[1].M != 3)
     PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
