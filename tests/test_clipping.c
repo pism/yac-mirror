@@ -86,7 +86,7 @@ int main (void) {
   TriTargetCell.edge_type      = tri_type;
 
 #ifdef VERBOSE
-  printf ("\n Clockwise element test ( same as ex. 2.b )\n\n");
+  printf ("\n 1.) Clockwise element test ( same as ex. 2.b )\n\n");
 #endif
   /* 1.) Clockwise element test
 
@@ -146,7 +146,7 @@ int main (void) {
   /* 2.) Anticlockwise elements */
 
 #ifdef VERBOSE
-  printf ("\n Anticlockwise elements 2.a)\n\n");
+  printf ("\n 2.a) Anticlockwise elements \n\n");
 #endif
   /* 2.a) source cell test data
 
@@ -204,7 +204,7 @@ int main (void) {
   /* 2.b) same target cell but with rotated indexing */
 
 #ifdef VERBOSE
-  printf ("\n Anticlockwise elements 2.b)\n\n");
+  printf ("\n 2.b) Anticlockwise elements \n\n");
 #endif
 
   TargetCell.coordinates_x[2] =  0.6;
@@ -224,7 +224,7 @@ int main (void) {
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
-  printf ("\n Anticlockwise elements 2.c)\n\n");
+  printf ("\n 2.c) Anticlockwise elements \n\n");
 #endif
   /* 2.c) set the target cell test data
 
@@ -252,7 +252,7 @@ int main (void) {
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
-  printf ("\n Anticlockwise elements 2.d)\n\n");
+  printf ("\n 2.d) Anticlockwise elements \n\n");
 #endif
   /* 2.d) set the target cell test data
 
@@ -280,7 +280,7 @@ int main (void) {
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
-  printf ("\n Anticlockwise elements 2.e)\n\n");
+  printf ("\n 2.e) Anticlockwise elements \n\n");
 #endif
   /* 2.e) set the source cell test data
 
@@ -308,9 +308,9 @@ int main (void) {
   polygon_destroy ( &polygons );
 
 #ifdef VERBOSE
-  printf ("\n Two source cells overlapping one target cell\n\n");
+  printf ("\n 3.) Two source cells overlapping one target cell\n\n");
 #endif
-  /* 3. Two source cells overlapping one target cell
+  /* 3.) Two source cells overlapping one target cell
 
      target cell test data
 
@@ -385,7 +385,7 @@ int main (void) {
   polygon_clipping ( 2, TriSourceCell, TargetCell, &polygons );
   polygon_destroy  ( &polygons );
 
-  /* 4. Simple cases: identity, inside, outside
+  /* 4.) Simple cases: identity, inside, outside, degenerated
 
      target cell test data
 
@@ -412,7 +412,7 @@ int main (void) {
   TargetCell.coordinates_y[3] =  0.0;
 
 #ifdef VERBOSE
-  printf ("\n Identical source and target cell\n\n");
+  printf ("\n 4.a) Identical source and target cell\n\n");
 #endif
   polygon_create   ( &polygons );
   polygons_init    ( 2, TriSourceCell, TargetCell, &polygons );
@@ -436,7 +436,7 @@ int main (void) {
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
-  printf ("\n Source inside target cell\n\n");
+  printf ("\n 4.b) Source inside target cell\n\n");
 #endif
   SourceCell[0].coordinates_x[0] =  0.0;
   SourceCell[0].coordinates_y[0] =  0.4;
@@ -455,7 +455,7 @@ int main (void) {
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
-  printf ("\n Target inside source cell\n\n");
+  printf ("\n 4.c) Target inside source cell\n\n");
 #endif
   SourceCell[0].coordinates_x[0] =  0.0;
   SourceCell[0].coordinates_y[0] =  0.6;
@@ -474,7 +474,7 @@ int main (void) {
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
-  printf ("\n Degenerated polygon \n\n");
+  printf ("\n 4.d) Degenerated polygon \n\n");
 #endif
   SourceCell[0].coordinates_x[0] =  0.0;
   SourceCell[0].coordinates_y[0] =  0.5;
@@ -495,7 +495,7 @@ int main (void) {
   /* 5.) Special case from ICON_toy */
 
 #ifdef VERBOSE
-  printf ("\n Special case from ICON_toy 5.)\n\n");
+  printf ("\n 5.) Special case from ICON_toy \n\n");
 #endif
   /* 5.) source cell test data
 
@@ -545,7 +545,7 @@ int main (void) {
   /* 6.) Special case abstracted from ICON_toy */
 
 #ifdef VERBOSE
-  printf ("\n Special case from ICON_toy 6.)\n\n");
+  printf ("\n 6.) Special case from ICON_toy \n\n");
 #endif
   /* 6.) source cell test data
 
@@ -595,7 +595,7 @@ int main (void) {
   /* 7.) Special case in which no corner on any square is within the other */
 
 #ifdef VERBOSE
-  printf ("\n Special case in which no corner on any square is within the other 7.)\n\n");
+  printf ("\n 7.) Special case in which no corner on any square is within the other \n\n");
 #endif
   /* 7.) source cell test data
 
