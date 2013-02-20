@@ -244,18 +244,6 @@ void polygon_clipping ( unsigned N,
                source_edge_count, target_edge_count, source_edge%ncs, target_edge%nct );
 #endif
 
-      while ( fabs(fabs(source_cell[n].coordinates_y[source_edge%ncs])     - 90.0 ) < tol &&
-              fabs(fabs(source_cell[n].coordinates_y[(source_edge+1)%ncs]) - 90.0 ) < tol ) {
-        source_edge++;
-        source_edge_count++;
-      }
-
-      while ( fabs(fabs(target_cell.coordinates_y[target_edge%nct])     - 90.0 ) < tol &&
-              fabs(fabs(target_cell.coordinates_y[(target_edge+1)%nct]) - 90.0 ) < tol ) {
-        target_edge++;
-        target_edge_count++;
-      }
-
       edge_s.points[0].lon = source_cell[n].coordinates_x[source_edge%ncs];
       edge_s.points[0].lat = source_cell[n].coordinates_y[source_edge%ncs];
       edge_s.points[1].lon = source_cell[n].coordinates_x[(source_edge+1)%ncs];
@@ -617,7 +605,13 @@ static int equal_points ( struct point point_a,  struct point point_b ) {
 
   int ep = ( fabs(get_angle_deg(point_a.lon,point_b.lon)) < tol &&
              fabs(point_a.lat - point_b.lat)              < tol );
-  return ep;
+
+  /* special case for pole */
+
+  int pp = ( fabs(fabs(point_a.lat)-90.0) < tol ) &&
+           ( fabs(fabs(point_b.lat)-90.0) < tol );
+
+  return (ep+pp) ;
 }
 
 /* ---------------------------------------------------- */
@@ -660,6 +654,13 @@ static void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell c
 
       if ( (intersect[intersection] & p_intersection) == p_intersection ||
            (intersect[intersection] & q_intersection) == q_intersection ) {
+
+        // do not use pole points as starting point
+
+	if ( ( ( (intersect[intersection] & p_intersection) == p_intersection ) &&
+	       ( fabs(fabs(p[intersection].lat)-90.0) > tol ) ) ||
+             ( ( (intersect[intersection] & q_intersection) == q_intersection ) &&
+               ( fabs(fabs(q[intersection].lat)-90.0) > tol ) ) );
 
         edge_marker[intersection] = index_b;
         intersection++;
