@@ -155,15 +155,15 @@ void polygon_clipping ( unsigned N,
   int trail; 
   int action;
 
-  /* Loop over all source cells */
-
   nct = target_cell.num_corners;
+
+  /* Loop over all source cells */
 
   for ( n = 0; n < N; n++ ) {
 
     ncs = source_cell[n].num_corners;
 
-    /* First, we try to find a first intersection point to start the polygon */
+    /* First, we (try to) find a first intersection point to start the polygon */
 
     get_intersecting_edges ( source_cell[n], target_cell, &source_edge_start, &target_edge_start );
 
@@ -176,7 +176,7 @@ void polygon_clipping ( unsigned N,
       point.lat = source_cell[n].coordinates_y[0];
 
       inside = point_in_cell ( point, target_cell );
- 
+
       if ( inside ) {
         trail = SOURCE;
 #ifdef VERBOSE
@@ -232,27 +232,28 @@ void polygon_clipping ( unsigned N,
 
     /* Start clipping of the source cell polygon with target cell polygon 
 
-       See e.g. Joseph O'Rourke, Computational Geometry in C, 2nd Ed.
-       Sec. 7.6 Intersections of Convex Polygons on page 253.
+    See e.g. Joseph O'Rourke, Computational Geometry in C, 2nd Ed.
+    Sec. 7.6 Intersections of Convex Polygons on page 253.
 
     */
 
-      while ( (source_edge_count <= ncs)  && (target_edge_count <= nct) ) {    
+    while ( (source_edge_count <= ncs)  && (target_edge_count <= nct) ) {    
 
 #ifdef VERBOSE
       printf ( "%i %i: processing source edge %i and target edge %i \n",
-         source_edge_count, target_edge_count, source_edge%ncs, target_edge%nct );
+               source_edge_count, target_edge_count, source_edge%ncs, target_edge%nct );
 #endif
 
       while ( fabs(fabs(source_cell[n].coordinates_y[source_edge%ncs])     - 90.0 ) < tol &&
               fabs(fabs(source_cell[n].coordinates_y[(source_edge+1)%ncs]) - 90.0 ) < tol ) {
-         source_edge++;
-         source_edge_count++;
+        source_edge++;
+        source_edge_count++;
       }
+
       while ( fabs(fabs(target_cell.coordinates_y[target_edge%nct])     - 90.0 ) < tol &&
               fabs(fabs(target_cell.coordinates_y[(target_edge+1)%nct]) - 90.0 ) < tol ) {
-         target_edge++;
-         target_edge_count++;
+        target_edge++;
+        target_edge_count++;
       }
 
       edge_s.points[0].lon = source_cell[n].coordinates_x[source_edge%ncs];
@@ -270,9 +271,11 @@ void polygon_clipping ( unsigned N,
 
       intersect = gcxgc ( edge_s, edge_t, &p, &q);
 
-      if ( (intersect & p_intersection) == p_intersection ) action = polygon_add_vertex ( trail, intersect, n, p, polygons );
+      if ( (intersect & p_intersection) == p_intersection )
+        action = polygon_add_vertex ( trail, intersect, n, p, polygons );
 
-      if ( (intersect & q_intersection) == q_intersection ) action = polygon_add_vertex ( trail, intersect, n, q, polygons );
+      if ( (intersect & q_intersection) == q_intersection )
+        action = polygon_add_vertex ( trail, intersect, n, q, polygons );
 
       if ( action == END_OF_POLYGON ) break;
 
@@ -293,8 +296,9 @@ void polygon_clipping ( unsigned N,
           //   action = polygon_add_vertex ( trail, intersect, n, edge_t.points[edgeVertex], polygons );
 
           if ( point_in_cell ( edge_s.points[edgeVertex], target_cell ) ) {
-             action = polygon_add_vertex ( trail, intersect, n, edge_s.points[edgeVertex], polygons );
-             if ( action == END_OF_POLYGON ) break;
+
+            action = polygon_add_vertex ( trail, intersect, n, edge_s.points[edgeVertex], polygons );
+            if ( action == END_OF_POLYGON ) break;
 
             /* stay on trail and take next edge */
             source_edge++;
@@ -316,6 +320,7 @@ void polygon_clipping ( unsigned N,
             //   action = polygon_add_vertex ( trail, intersect, n, edge_t.points[edgeVertex], polygons );
 
             if ( point_in_cell ( edge_t.points[edgeVertex], source_cell[n] ) ) {
+
               action = polygon_add_vertex ( trail, intersect, n, edge_t.points[edgeVertex], polygons );
               if ( action == END_OF_POLYGON ) break;
 
@@ -332,7 +337,8 @@ void polygon_clipping ( unsigned N,
             else if ( point_in_cell ( edge_s.points[0], target_cell ) ) {
 
               if ( equal_points(p,edge_s.points[0]) ||
-                        equal_points(q,edge_s.points[0]) ) {
+                   equal_points(q,edge_s.points[0]) ) {
+
                 target_edge++;
                 target_edge_count++;
 #ifdef VERBOSE
@@ -340,6 +346,7 @@ void polygon_clipping ( unsigned N,
 #endif
               }
               else {
+
                 source_edge++;
                 source_edge_count++;
 #ifdef VERBOSE
@@ -348,6 +355,7 @@ void polygon_clipping ( unsigned N,
               }
             }
             else {
+
               target_edge++;
               target_edge_count++;
 #ifdef VERBOSE
@@ -364,6 +372,7 @@ void polygon_clipping ( unsigned N,
           //   action = polygon_add_vertex ( trail, intersect, n, edge_s.points[edgeVertex], polygons );
 
           if ( point_in_cell ( edge_t.points[edgeVertex], source_cell[n] ) ) {
+
             action = polygon_add_vertex ( trail, intersect, n, edge_t.points[edgeVertex], polygons );
             if ( action == END_OF_POLYGON ) break;
 
@@ -386,6 +395,7 @@ void polygon_clipping ( unsigned N,
             //   action = polygon_add_vertex ( trail, intersect, n, edge_t.points[edgeVertex], polygons );
 
             if (  point_in_cell ( edge_s.points[edgeVertex], target_cell ) ) {
+
               action = polygon_add_vertex ( trail, intersect, n, edge_s.points[edgeVertex], polygons );
               if ( action == END_OF_POLYGON ) break;
 
@@ -399,8 +409,10 @@ void polygon_clipping ( unsigned N,
 #endif
             }
             else if ( point_in_cell ( edge_t.points[0], source_cell[n] ) ) {
+
               if ( equal_points(p,edge_t.points[0]) ||
-                        equal_points(q,edge_t.points[0]) ) {
+                   equal_points(q,edge_t.points[0]) ) {
+
                 source_edge++;
                 source_edge_count++;
 #ifdef VERBOSE
@@ -408,6 +420,7 @@ void polygon_clipping ( unsigned N,
 #endif
               }
               else {
+
                 target_edge++;
                 target_edge_count++;
 #ifdef VERBOSE
@@ -416,6 +429,7 @@ void polygon_clipping ( unsigned N,
               }
             }
             else {
+
               source_edge++;
               source_edge_count++;
 #ifdef VERBOSE
@@ -428,7 +442,6 @@ void polygon_clipping ( unsigned N,
       } /* end if intersect */
 
       /* If this was not an intersection check the inside points */
-
 
       if ( (intersect & p_intersection) != p_intersection &&
            (intersect & q_intersection) != q_intersection ) {
@@ -536,9 +549,9 @@ static void init_polygon(struct polygon * polygon) {
 /* ---------------------------------------------------- */
 
 void polygons_init ( unsigned const N,
-                    struct grid_cell * source_cell,
-                    struct grid_cell target_cell,
-                    struct polygons *polygons ) {
+                     struct grid_cell * source_cell,
+                     struct grid_cell target_cell,
+                     struct polygons *polygons ) {
 
   ENSURE_ARRAY_SIZE ( polygons->target.vertex, polygons->target.maxM,
                       target_cell.num_corners );
@@ -558,6 +571,7 @@ void polygons_init ( unsigned const N,
 
   for (i = 0; i < oldMaxPC; ++i)
     polygons->partial_cell[i].M = 0;
+
   for (; i < polygons->maxPC; ++i)
     init_polygon(polygons->partial_cell + i);
 }
@@ -625,7 +639,7 @@ static void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell c
   unsigned ncb = cell_b.num_corners;
 
   double old_dist = -1.0;
-  double dist = -1.0;
+  double dist     = -1.0;
 
   for ( index_a = 0; index_a < nca; index_a++ ) {
     intersection = 0;
@@ -644,8 +658,8 @@ static void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell c
 
       intersect[intersection] = gcxgc ( edge_a, edge_b, &p[intersection], &q[intersection]);
 
-      if ( intersect[intersection] == p_intersection ||
-           intersect[intersection] == q_intersection ) {
+      if ( (intersect[intersection] & p_intersection) == p_intersection ||
+           (intersect[intersection] & q_intersection) == q_intersection ) {
 
         edge_marker[intersection] = index_b;
         intersection++;
@@ -656,6 +670,7 @@ static void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell c
     // to the start vertex of edge a and give back the respective edge b.
 
     if ( intersection == 1 ) {
+      // one intersection only, we are done
       * edge_index_a = index_a;
       * edge_index_b = edge_marker[0];
       return;
@@ -669,8 +684,8 @@ static void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell c
 
         old_dist = dist;
 
-        if ( intersect[n] == p_intersection ) dist = distance ( edge_a.points[0], p[n] );
-        if ( intersect[n] == q_intersection ) dist = distance ( edge_a.points[0], q[n] );
+        if ( (intersect[n] & p_intersection) == p_intersection ) dist = distance ( edge_a.points[0], p[n] );
+        if ( (intersect[n] & q_intersection) == q_intersection ) dist = distance ( edge_a.points[0], q[n] );
 
         if ( n > 0 && dist < old_dist ) * edge_index_b = edge_marker[n];
       }
@@ -681,6 +696,7 @@ static void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell c
   * edge_index_b = index_b;
 }
 
+/* ---------------------------------------------------- */
 
 void correct_weights ( unsigned nSourceCells, double * weight ) {
 
@@ -722,6 +738,7 @@ void correct_weights ( unsigned nSourceCells, double * weight ) {
   }
 }
 
+/* ---------------------------------------------------- */
 
 double distance ( struct point a, struct point b ) {
   double dist = acos( sin(a.lat*rad)*sin(b.lat*rad) + cos(a.lat*rad)*cos(b.lat*rad)*cos(b.lon*rad-a.lon*rad) );

@@ -69,11 +69,11 @@ void polygons_init ( unsigned const N, struct grid_cell * source_cell, struct gr
 /**
   * \brief cell clipping to get the polygon describing the intersections
   *
-  * The routine takes (a list of) source cells and a target cell. It determines the
-  * clipping points of the intersection between a source and the target cells and
-  * stores/prints the resulting polygon.
+  * The routine takes (a list of) source cells and a target cell. It sets the
+  * target cell data and does some further initialisation. Thus it needs to be
+  * called for each new target cell intersection calculation
   *
-  * The vertices of source and target cells can be either provides in a clockwise
+  * The vertices of source and target cells can be either provided in a clockwise
   * or anticlockwise sense. However, the same sense must be used for source and
   * target cells.
   *
@@ -105,7 +105,7 @@ void polygon_clipping ( unsigned N,
   * target cell is fully covered by N source cells the N partial weights should add
   * up to one.
   *
-  * The vertices of source and target cells can be either provides in a clockwise
+  * The vertices of source and target cells can be either provided in a clockwise
   * or anticlockwise sense. However, the same sense must be used for source and
   * target cells.
   *
