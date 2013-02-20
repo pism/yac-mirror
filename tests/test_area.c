@@ -43,14 +43,17 @@
 
 int main (void) {
 
+  struct polygon Quin;
   struct polygon Quad;
   struct polygon Tri;
 
   double area;
 
+  Quin.vertex = malloc( 5 * sizeof(Quin.vertex[0]) );
   Quad.vertex = malloc( 4 * sizeof(Quad.vertex[0]) );
   Tri.vertex  = malloc( 3 * sizeof(Tri.vertex[0])  );
 
+  Quin.M = 5;
   Quad.M = 4;
   Tri.M  = 3;
 
@@ -308,6 +311,33 @@ int main (void) {
   printf ( "ICON   area of quad     near South Pole is %f sqr km\n", area );
 #endif
 
+  Quin.vertex[0].lon =  -180.0;
+  Quin.vertex[0].lat =    60.0;
+  Quin.vertex[1].lon =  -150.0;
+  Quin.vertex[1].lat =    60.0;
+  Quin.vertex[2].lon =     0.0;
+  Quin.vertex[2].lat =    90.0;
+  Quin.vertex[3].lon =  -150.0;
+  Quin.vertex[3].lat =    90.0;
+  Quin.vertex[4].lon =  -180.0;
+  Quin.vertex[4].lat =    90.0;
+
+  area = polygon_approx_area ( Quin );
+#ifdef VERBOSE
+  printf ( "Approx area of quin     near North Pole is %f sqr Km \n", area );
+#endif
+
+  area = girards_area ( Quin );
+#ifdef VERBOSE
+  printf ( "Girard area of quin     near North Pole is %f sqr Km \n", area );
+#endif
+
+  area = polygon_area ( Quin );
+#ifdef VERBOSE
+  printf ( "ICON   area of quin     near North Pole is %f sqr km\n", area );
+#endif
+
+  free(Quin.vertex);
   free(Quad.vertex);
   free(Tri.vertex);
 
