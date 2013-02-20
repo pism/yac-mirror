@@ -53,8 +53,9 @@ int main (void) {
   */
 
   double weight[100];
+  double weight_sum;
 
-  double const epsilon = 1.0e-13; // relative precision 
+  double const epsilon = 1.0e-10; // relative precision 
 
   struct grid_cell *SourceCell;
   struct grid_cell  TargetCell;
@@ -86,6 +87,10 @@ int main (void) {
 
   TargetCell.coordinates_x = malloc ( nct * sizeof(*TargetCell.coordinates_x) );
   TargetCell.coordinates_y = malloc ( nct * sizeof(*TargetCell.coordinates_y) );
+
+#ifdef VERBOSE
+  printf (" ---------- test 1.) ----------- \n");
+#endif
 
   /* 1.) 4 source elements overlapping a target cell
 
@@ -169,9 +174,29 @@ int main (void) {
 
   polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
 
+  weight_sum = 0.0;
+  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+
+  if ( fabs(weight_sum-1.0) > epsilon ) {
+    printf ("test 1.) weight %lf\n", weight_sum );
+    PUT_ERR("test 1.) weight deviates from expected value of 1.0!\n");
+  }
+
   correct_weights ( nSourceCells, weight );
 
-  /* Next test is over the pole
+  weight_sum = 0.0;
+  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+
+  if ( fabs(weight_sum-1.0) > epsilon ) {
+    printf ("test 1.) weight %lf\n", weight_sum );
+    PUT_ERR("test 1.) weight deviates from expected value of 1.0!\n");
+  }
+
+#ifdef VERBOSE
+  printf (" ---------- test 2.) ----------- \n");
+#endif
+
+  /* 2.) Next test is over the pole
 
      Target cell located over the pole o with
      vertices x and source cells 0 to 3 arranged as
@@ -242,8 +267,23 @@ int main (void) {
 
   polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
 
+  weight_sum = 0.0;
+  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+
+  if ( fabs(weight_sum-1.0) > epsilon ) {
+    printf ("test 2.) weight %lf\n", weight_sum );
+    PUT_ERR("test 2.) weight deviates from expected value of 1.0!\n");
+  }
+
   correct_weights ( nSourceCells, weight );
 
+  weight_sum = 0.0;
+  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+
+  if ( fabs(weight_sum-1.0) > epsilon ) {
+    printf ("test 2.) weight %lf\n", weight_sum );
+    PUT_ERR("test 2.) weight deviates from expected value of 1.0!\n");
+  }
   /* Free memory allocated in main */
 
   for ( n = 0; n < nSourceCells; n++ ) {
@@ -252,7 +292,9 @@ int main (void) {
   }
   free (SourceCell);
 
-  /* ------------------------------ */
+#ifdef VERBOSE
+  printf (" ---------- test 3.) ----------- \n");
+#endif
 
   nSourceCells = 1;
 
@@ -285,17 +327,27 @@ int main (void) {
 
   polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
 
-  if ( fabs(weight[0]-1.0) > epsilon ) {
-    printf ("weight %lf\n", weight[0] );
-    PUT_ERR("weight deviates from expected value of 1.0!\n");
+  weight_sum = 0.0;
+  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+
+  if ( fabs(weight_sum-1.0) > epsilon ) {
+    printf ("test 3.) weight %lf\n", weight_sum );
+    PUT_ERR("test 3.) weight deviates from expected value of 1.0!\n");
   }
 
   correct_weights ( nSourceCells, weight );
 
-  if ( fabs(weight[0]-1.0) > epsilon ) {
-    printf ("weight %lf\n", weight[0] );
-    PUT_ERR("weight deviates from expected value of 1.0!\n");
+  weight_sum = 0.0;
+  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+
+  if ( fabs(weight_sum-1.0) > epsilon ) {
+    printf ("test 3.) weight %lf\n", weight_sum );
+    PUT_ERR("test 3.) weight deviates from expected value of 1.0!\n");
   }
+
+#ifdef VERBOSE
+  printf (" ---------- test 4.) ----------- \n");
+#endif
 
   TargetCell.coordinates_x[0] =  -180.0;
   TargetCell.coordinates_y[0] =    60.0;
@@ -317,16 +369,22 @@ int main (void) {
 
   polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
 
-  if ( fabs(weight[0]-1.0) > epsilon ) {
-    printf ("weight %lf\n", weight[0] );
-    PUT_ERR("weight deviates from expected value of 1.0!\n");
+  weight_sum = 0.0;
+  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+
+  if ( fabs(weight_sum-1.0) > epsilon ) {
+    printf ("test 4.) weight %lf\n", weight_sum );
+    PUT_ERR("test 4.) weight deviates from expected value of 1.0!\n");
   }
 
   correct_weights ( nSourceCells, weight );
 
-  if ( fabs(weight[0]-1.0) > epsilon ) {
-    printf ("weight %lf\n", weight[0] );
-    PUT_ERR("weight deviates from expected value of 1.0!\n");
+  weight_sum = 0.0;
+  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+
+  if ( fabs(weight_sum-1.0) > epsilon ) {
+    printf ("test 4.) weight %lf\n", weight_sum );
+    PUT_ERR("test 4.) weight deviates from expected value of 1.0!\n");
   }
 
   for ( n = 0; n < nSourceCells; n++ ) {
