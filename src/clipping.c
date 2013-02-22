@@ -660,7 +660,7 @@ static void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell c
 	if ( ( ( (intersect[intersection] & p_intersection) == p_intersection ) &&
 	       ( fabs(fabs(p[intersection].lat)-90.0) > tol ) ) ||
              ( ( (intersect[intersection] & q_intersection) == q_intersection ) &&
-               ( fabs(fabs(q[intersection].lat)-90.0) > tol ) ) );
+               ( fabs(fabs(q[intersection].lat)-90.0) > tol ) ) )
 
         edge_marker[intersection] = index_b;
         intersection++;

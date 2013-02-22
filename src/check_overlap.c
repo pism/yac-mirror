@@ -918,12 +918,12 @@ static int intersect (struct edge const edge_a, struct edge const edge_b,
    if (ret_value > 0) {
 
       // check for intersection of the edges
-      if (ret_value & p_on_a && ret_value & p_on_b) {
+      if ( (ret_value & p_on_a) && (ret_value & p_on_b) ) {
 
          if (intersection != NULL) *intersection = p;
          return 1;
 
-      } else if (ret_value & q_on_a && ret_value & q_on_b) {
+      } else if ( (ret_value & q_on_a) && (ret_value & q_on_b) ) {
 
          if (intersection != NULL) *intersection = q;
          return 1;
