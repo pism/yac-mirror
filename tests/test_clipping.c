@@ -646,6 +646,55 @@ int main (void) {
     PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
+#ifdef VERBOSE
+  printf ("\n 8.) Test non intersecting cells \n\n");
+#endif
+  /* 7.) source cell test data
+
+     +------+ 1
+     |      |
+     |      |
+     |      |
+     +------+ 0
+     0      1
+  */
+
+  SourceCell[0].coordinates_x[0] =  0.0;
+  SourceCell[0].coordinates_y[0] =  0.0;
+  SourceCell[0].coordinates_x[1] =  1.0;
+  SourceCell[0].coordinates_y[1] =  0.0;
+  SourceCell[0].coordinates_x[2] =  1.0;
+  SourceCell[0].coordinates_y[2] =  1.0;
+  SourceCell[0].coordinates_x[3] =  0.0;
+  SourceCell[0].coordinates_y[3] =  1.0;
+
+  /* target cell test data
+
+     +------+ 1
+     |      |
+     |      |
+     |      |
+     +------+ 0
+     2      3
+  */
+
+  SourceCell[0].coordinates_x[0] =  2.0;
+  SourceCell[0].coordinates_y[0] =  0.0;
+  SourceCell[0].coordinates_x[1] =  3.0;
+  SourceCell[0].coordinates_y[1] =  0.0;
+  SourceCell[0].coordinates_x[2] =  3.0;
+  SourceCell[0].coordinates_y[2] =  1.0;
+  SourceCell[0].coordinates_x[3] =  2.0;
+  SourceCell[0].coordinates_y[3] =  1.0;
+  TargetCell.num_corners = 4;
+
+  polygon_create   ( &polygons );
+  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
+  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 0)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
+  polygon_destroy  ( &polygons );
+
   /* Free memory allocated in main */
 
   for ( i = 0; i < 2; i++ ) {
