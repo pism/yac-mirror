@@ -125,7 +125,6 @@ void polygon_clipping ( unsigned N,
    *      - handle gcxgc return of -1
    **/
 
-  struct point point;         /* temporary storage for a vertex */
   struct point p, q;          /* intersection points */
 
   struct edge edge_s, edge_t; /* temporary storage for source and target edges */
@@ -139,17 +138,12 @@ void polygon_clipping ( unsigned N,
   unsigned source_edge_start; /* first processed source edge with intersection */
   unsigned target_edge_start; /* first processed target edge with intersection */
 
-  unsigned source_vertex;     /* source vertex index */
-  unsigned target_vertex;     /* target vertex index */
-
   unsigned source_edge;       /* source edge index */
   unsigned target_edge;       /* target edge index */
 
   unsigned ncs;               /* number of vertices of source cell */
   unsigned nct;               /* number of vertices of target cell */
   unsigned n;                 /* loop index over source cells */
-
-  unsigned inside = 0;
 
   int intersect   = 0;
   int action      = 0;
@@ -172,42 +166,35 @@ void polygon_clipping ( unsigned N,
       /* If no intersection is found we check whether the source is in
          the target or vice versa and take the inside cell as a polygon. */
 
-      point.lon = source_cell[n].coordinates_x[0];
-      point.lat = source_cell[n].coordinates_y[0];
+      struct point src_point, tgt_point;
 
-      inside = point_in_cell ( point, target_cell );
+      src_point.lon = source_cell[n].coordinates_x[0];
+      src_point.lat = source_cell[n].coordinates_y[0];
+      tgt_point.lon =  target_cell.coordinates_x[0];
+      tgt_point.lat =  target_cell.coordinates_y[0];
 
-      if ( inside ) {
-        trail = SOURCE;
+      if ( point_in_cell ( src_point, target_cell ) ) {
+
 #ifdef VERBOSE
         printf ( "source inside target cell\n");
 #endif
-        for ( source_vertex = 0; source_vertex < ncs; source_vertex++ ) {
-          point.lon = source_cell[n].coordinates_x[source_vertex];
-          point.lat = source_cell[n].coordinates_y[source_vertex];
-          action = polygon_add_vertex ( trail, intersect, n, point, polygons );
+        for ( unsigned source_vertex = 0; source_vertex < ncs; source_vertex++ ) {
+          src_point.lon = source_cell[n].coordinates_x[source_vertex];
+          src_point.lat = source_cell[n].coordinates_y[source_vertex];
+          polygon_add_vertex ( SOURCE, intersect, n, src_point, polygons );
         }
-        continue;
-      }
+      } else if ( point_in_cell ( tgt_point, source_cell[n] ) ) {
 
-      point.lon =  target_cell.coordinates_x[0];
-      point.lat =  target_cell.coordinates_y[0];
-
-      inside = point_in_cell ( point, source_cell[n] );
-
-      if ( inside ) {
-        trail = TARGET;
 #ifdef VERBOSE
         printf ( "target inside source cell\n");
 #endif
-        for ( target_vertex = 0; target_vertex < ncs; target_vertex++ ) {
-          point.lon = target_cell.coordinates_x[target_vertex];
-          point.lat = target_cell.coordinates_y[target_vertex];
-          action = polygon_add_vertex ( trail, intersect, n, point, polygons );
+        for ( unsigned target_vertex = 0; target_vertex < ncs; target_vertex++ ) {
+          tgt_point.lon = target_cell.coordinates_x[target_vertex];
+          tgt_point.lat = target_cell.coordinates_y[target_vertex];
+          polygon_add_vertex ( TARGET, intersect, n, tgt_point, polygons );
         }
-        continue;
       }
-      if ( ! inside ) continue;
+      continue;
     }
 
     /* Second, for the less simple case calculate intersection and store the resulting polygon */
