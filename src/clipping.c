@@ -152,8 +152,8 @@ void polygon_clipping ( unsigned N,
   unsigned inside = 0;
 
   int intersect   = 0;
+  int action      = 0;
   int trail; 
-  int action;
 
   nct = target_cell.num_corners;
 
@@ -207,6 +207,7 @@ void polygon_clipping ( unsigned N,
         }
         continue;
       }
+      if ( ! inside ) continue;
     }
 
     /* Second, for the less simple case calculate intersection and store the resulting polygon */
