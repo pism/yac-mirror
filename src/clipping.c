@@ -146,7 +146,7 @@ void polygon_clipping ( unsigned N,
   unsigned n;                 /* loop index over source cells */
 
   int intersect   = 0;
-  int action      = 0;
+  int action;
   int trail; 
 
   nct = target_cell.num_corners;
@@ -246,6 +246,8 @@ void polygon_clipping ( unsigned N,
          This can happen if the intersection is on the upstream edge vertex. */
 
       intersect = gcxgc ( edge_s, edge_t, &p, &q);
+
+      action = 0;
 
       if ( (intersect & p_intersection) == p_intersection )
         action = polygon_add_vertex ( trail, intersect, n, p, polygons );
