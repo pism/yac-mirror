@@ -394,6 +394,84 @@ int main (void) {
 
   free (SourceCell);
 
+#ifdef VERBOSE
+  printf (" ---------- test 5.) ----------- \n");
+#endif
+
+  nSourceCells = 3;
+
+  SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+
+  for ( n = 0; n < nSourceCells; n++ ) {
+    SourceCell[n].num_corners   = ncs;
+    SourceCell[n].edge_type     = quad_type;
+    SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+    SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+  }
+
+  TargetCell.coordinates_x[0] =    25.0;
+  TargetCell.coordinates_y[0] =    75.0;
+  TargetCell.coordinates_x[1] =    30.0;
+  TargetCell.coordinates_y[1] =    75.0;
+  TargetCell.coordinates_x[2] =    30.0;
+  TargetCell.coordinates_y[2] =    80.0;
+  TargetCell.coordinates_x[3] =    25.0;
+  TargetCell.coordinates_y[3] =    80.0;
+
+  SourceCell[0].coordinates_x[0] =   30.0;
+  SourceCell[0].coordinates_y[0] =   75.0;
+  SourceCell[0].coordinates_x[1] =   35.0;
+  SourceCell[0].coordinates_y[1] =   75.0;
+  SourceCell[0].coordinates_x[2] =   35.0;
+  SourceCell[0].coordinates_y[2] =   80.0;
+  SourceCell[0].coordinates_x[3] =   30.0;
+  SourceCell[0].coordinates_y[3] =   80.0;
+
+  SourceCell[1].coordinates_x[0] =   25.0;
+  SourceCell[1].coordinates_y[0] =   75.0;
+  SourceCell[1].coordinates_x[1] =   30.0;
+  SourceCell[1].coordinates_y[1] =   75.0;
+  SourceCell[1].coordinates_x[2] =   30.0;
+  SourceCell[1].coordinates_y[2] =   80.0;
+  SourceCell[1].coordinates_x[3] =   25.0;
+  SourceCell[1].coordinates_y[3] =   80.0;
+
+  SourceCell[2].coordinates_x[0] =   20.0;
+  SourceCell[2].coordinates_y[0] =   75.0;
+  SourceCell[2].coordinates_x[1] =   25.0;
+  SourceCell[2].coordinates_y[1] =   75.0;
+  SourceCell[2].coordinates_x[2] =   25.0;
+  SourceCell[2].coordinates_y[2] =   80.0;
+  SourceCell[2].coordinates_x[3] =   20.0;
+  SourceCell[2].coordinates_y[3] =   80.0;
+
+  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
+
+  weight_sum = 0.0;
+  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+
+  if ( fabs(weight_sum-1.0) > epsilon ) {
+    printf ("test 5.) weight %lf\n", weight_sum );
+    PUT_ERR("test 5.) weight deviates from expected value of 1.0!\n");
+  }
+
+  correct_weights ( nSourceCells, weight );
+
+  weight_sum = 0.0;
+  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+
+  if ( fabs(weight_sum-1.0) > epsilon ) {
+    printf ("test 5.) weight %lf\n", weight_sum );
+    PUT_ERR("test 5.) weight deviates from expected value of 1.0!\n");
+  }
+
+  for ( n = 0; n < nSourceCells; n++ ) {
+    free(SourceCell[n].coordinates_x);
+    free(SourceCell[n].coordinates_y);
+  }
+
+  free (SourceCell);
+
   free (TargetCell.coordinates_x);
   free (TargetCell.coordinates_y);
 
