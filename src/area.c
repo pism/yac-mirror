@@ -299,6 +299,11 @@ double girards_area ( struct polygon polygon  ) {
 
   switch (M) {
 
+  case (0):
+
+    area = 0.0;
+    break;
+
   case (3):
     {
       for ( m = 0; m < M; m++ ) {
@@ -317,10 +322,11 @@ double girards_area ( struct polygon polygon  ) {
 
   /*  Sum up partial areas */
 
-  area = - (double) (M-2) * Pi;
-
-  for ( m = 0; m < M; m++ ) {
-    area += theta[m];
+  if ( M > 2 ) {
+    area = - (double) (M-2) * Pi;
+    for ( m = 0; m < M; m++ ) {
+      area += theta[m];
+    }
   }
 
   /* Area on Sphere with radius EarthRadius */
