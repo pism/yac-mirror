@@ -1392,8 +1392,8 @@ int main (void) {
 
       test_grid_2x2(grid_copy, "regular 2d grid", REG2D);
 
-      free_grid(grid_copy);
-      free_grid(reg_grid);
+      delete_grid(grid_copy);
+      delete_grid(reg_grid);
    }
 
    { // test setting up of unstructured 2x2 grids
@@ -1424,8 +1424,8 @@ int main (void) {
 
       test_grid_2x2(grid_copy, "unstructured grid", UNSTRUCT);
 
-      free_grid(unstruct_grid);
-      free_grid(grid_copy);
+      delete_grid(unstruct_grid);
+      delete_grid(grid_copy);
    }
 
    { // test setting up of curvilinear 2x2 grids
@@ -1449,8 +1449,8 @@ int main (void) {
 
       test_grid_2x2(grid_copy, "curvilinear grid", CURVE2D);
 
-      free_grid(curvi_grid);
-      free_grid(grid_copy);
+      delete_grid(curvi_grid);
+      delete_grid(grid_copy);
    }
 
    { // test setting up of 2d regular 2x2 grids
@@ -1474,8 +1474,8 @@ int main (void) {
 
       test_grid_2x3(grid_copy, "regular 2d grid", REG2D);
 
-      free_grid(reg_grid);
-      free_grid(grid_copy);
+      delete_grid(reg_grid);
+      delete_grid(grid_copy);
    }
 
    { // test setting up of unstructured 2x2 grids
@@ -1506,8 +1506,8 @@ int main (void) {
 
       test_grid_2x3(grid_copy, "unstructured grid", UNSTRUCT);
 
-      free_grid(unstruct_grid);
-      free_grid(grid_copy);
+      delete_grid(unstruct_grid);
+      delete_grid(grid_copy);
    }
 
    { // test setting up of curvilinear 2x2 grids
@@ -1531,8 +1531,8 @@ int main (void) {
 
       test_grid_2x3(grid_copy, "curvilinear grid", CURVE2D);
 
-      free_grid(curvi_grid);
-      free_grid(grid_copy);
+      delete_grid(curvi_grid);
+      delete_grid(grid_copy);
    }
 
    { // test neighbour dependencies of 2d regular grids
@@ -1551,8 +1551,8 @@ int main (void) {
 
       test_grid_cell_neigh_dep_3x3_0x0(grid_copy, "regular 2d grid");
 
-      free_grid(reg_grid);
-      free_grid(grid_copy);
+      delete_grid(reg_grid);
+      delete_grid(grid_copy);
    }
 
    { // test neighbour dependencies of unstructured grids
@@ -1580,8 +1580,8 @@ int main (void) {
 
       test_grid_cell_neigh_dep_3x3_0x0(grid_copy, "unstructured grid");
 
-      free_grid(unstruct_grid);
-      free_grid(grid_copy);
+      delete_grid(unstruct_grid);
+      delete_grid(grid_copy);
    }
 
    { // test neighbour dependencies of curvilinear grids
@@ -1600,8 +1600,8 @@ int main (void) {
 
       test_grid_cell_neigh_dep_3x3_0x0(grid_copy, "curvilinear grid");
 
-      free_grid(curvi_grid);
-      free_grid(grid_copy);
+      delete_grid(curvi_grid);
+      delete_grid(grid_copy);
    }
 
    { // test neighbour dependencies of 2d regular grids
@@ -1620,8 +1620,8 @@ int main (void) {
 
       test_grid_cell_neigh_dep_3x2_0x0(grid_copy, "regular 2d grid");
 
-      free_grid(reg_grid);
-      free_grid(grid_copy);
+      delete_grid(reg_grid);
+      delete_grid(grid_copy);
    }
 
    { // test neighbour dependencies of unstructured grids
@@ -1648,8 +1648,8 @@ int main (void) {
 
       test_grid_cell_neigh_dep_3x2_0x0(grid_copy, "unstructured grid");
 
-      free_grid(unstruct_grid);
-      free_grid(grid_copy);
+      delete_grid(unstruct_grid);
+      delete_grid(grid_copy);
    }
 
    { // test neighbour dependencies of curvilinear grids
@@ -1668,8 +1668,8 @@ int main (void) {
 
       test_grid_cell_neigh_dep_3x2_0x0(grid_copy, "curvilinear grid");
 
-      free_grid(curvi_grid);
-      free_grid(grid_copy);
+      delete_grid(curvi_grid);
+      delete_grid(grid_copy);
    }
 
    { // test neighbour dependencies of 2d regular grids
@@ -1688,8 +1688,8 @@ int main (void) {
 
       test_grid_cell_neigh_dep_4x1_0x0(grid_copy, "regular 2d grid");
 
-      free_grid(reg_grid);
-      free_grid(grid_copy);
+      delete_grid(reg_grid);
+      delete_grid(grid_copy);
    }
 
    { // test neighbour dependencies of unstructured grids
@@ -1715,8 +1715,8 @@ int main (void) {
 
       test_grid_cell_neigh_dep_4x1_0x0(grid_copy, "unstructured grid");
 
-      free_grid(unstruct_grid);
-      free_grid(grid_copy);
+      delete_grid(unstruct_grid);
+      delete_grid(grid_copy);
    }
 
    { // test neighbour dependencies of curvilinear grids
@@ -1735,8 +1735,8 @@ int main (void) {
 
       test_grid_cell_neigh_dep_4x1_0x0(grid_copy, "curvilinear grid");
 
-      free_grid(curvi_grid);
-      free_grid(grid_copy);
+      delete_grid(curvi_grid);
+      delete_grid(grid_copy);
    }
 
    { // test neighbour dependencies of 2d regular grids
@@ -1755,8 +1755,8 @@ int main (void) {
 
       test_grid_cell_neigh_dep_1x4_0x0(grid_copy, "regular 2d grid");
 
-      free_grid(reg_grid);
-      free_grid(grid_copy);
+      delete_grid(reg_grid);
+      delete_grid(grid_copy);
    }
 
    { // test neighbour dependencies of unstructured grids
@@ -1782,8 +1782,8 @@ int main (void) {
 
       test_grid_cell_neigh_dep_1x4_0x0(grid_copy, "unstructured grid");
 
-      free_grid(unstruct_grid);
-      free_grid(grid_copy);
+      delete_grid(unstruct_grid);
+      delete_grid(grid_copy);
    }
 
    { // test neighbour dependencies of curvilinear grids
@@ -1802,8 +1802,8 @@ int main (void) {
 
       test_grid_cell_neigh_dep_1x4_0x0(grid_copy, "curvilinear grid");
 
-      free_grid(curvi_grid);
-      free_grid(grid_copy);
+      delete_grid(curvi_grid);
+      delete_grid(grid_copy);
    }
 
    { // test cell grid generation for 2d regular grids
@@ -1823,8 +1823,8 @@ int main (void) {
 
       test_grid_2x2(cell_grid, "regular 2d grid", REG2D);
 
-      free_grid(reg_grid);
-      free_grid(cell_grid);
+      delete_grid(reg_grid);
+      delete_grid(cell_grid);
    }
 
    { // test cell grid generation for unstructured grids
@@ -1853,8 +1853,8 @@ int main (void) {
 
       test_grid_2x2(cell_grid, "unstructured grid", UNSTRUCT);
 
-      free_grid(unstruct_grid);
-      free_grid(cell_grid);
+      delete_grid(unstruct_grid);
+      delete_grid(cell_grid);
    }
 
    { // test cell grid generation for curvilinear grids
@@ -1874,8 +1874,8 @@ int main (void) {
 
       test_grid_2x2(cell_grid, "curvilinear grid", CURVE2D);
 
-      free_grid(curvi_grid);
-      free_grid(cell_grid);
+      delete_grid(curvi_grid);
+      delete_grid(cell_grid);
    }
 
    { // test a cyclic behaviour for 2d regular grids and packing feature
@@ -1917,12 +1917,12 @@ int main (void) {
       test_grid_3x3_1x0(grid_unpacked[0], "regular 2d grid", REG2D);
       test_grid_3x2_1x0(grid_unpacked[1], "regular 2d grid", REG2D);
 
-      free_grid(grid_unpacked[0]);
-      free_grid(grid_unpacked[1]);
+      delete_grid(grid_unpacked[0]);
+      delete_grid(grid_unpacked[1]);
       free(pack_dble_buf);
       free(pack_uint_buf);
-      free_grid(cell_grid);
-      free_grid(reg_grid);
+      delete_grid(cell_grid);
+      delete_grid(reg_grid);
    }
 
    { // test a cyclic behaviour for unstructured grids and packing feature
@@ -1973,12 +1973,12 @@ int main (void) {
       test_grid_3x3_1x0(grid_unpacked[0], "unstructured grid", UNSTRUCT);
       test_grid_3x2_1x0(grid_unpacked[1], "unstructured grid", UNSTRUCT);
 
-      free_grid(grid_unpacked[0]);
-      free_grid(grid_unpacked[1]);
+      delete_grid(grid_unpacked[0]);
+      delete_grid(grid_unpacked[1]);
       free(pack_dble_buf);
       free(pack_uint_buf);
-      free_grid(unstruct_grid);
-      free_grid(cell_grid);
+      delete_grid(unstruct_grid);
+      delete_grid(cell_grid);
    }
 
    { // test a cyclic behaviour for curvilinear grids and packing feature
@@ -2021,12 +2021,12 @@ int main (void) {
       test_grid_3x3_1x0(grid_unpacked[0], "unstructured grid", UNSTRUCT);
       test_grid_3x2_1x0(grid_unpacked[1], "unstructured grid", UNSTRUCT);
 
-      free_grid(grid_unpacked[0]);
-      free_grid(grid_unpacked[1]);
+      delete_grid(grid_unpacked[0]);
+      delete_grid(grid_unpacked[1]);
       free(pack_dble_buf);
       free(pack_uint_buf);
-      free_grid(curvi_grid);
-      free_grid(cell_grid);
+      delete_grid(curvi_grid);
+      delete_grid(cell_grid);
    }
 
    { // test get_2d_grid_extent on some mean cases
@@ -2055,7 +2055,7 @@ int main (void) {
              grid_extent[1][1] != 90.0)
             PUT_ERR("error in get_2d_grid_extent\n")
 
-         free_grid(unstruct_grid);
+         delete_grid(unstruct_grid);
       }
 
       {
@@ -2082,7 +2082,7 @@ int main (void) {
              grid_extent[1][1] != 90.0)
             PUT_ERR("error in get_2d_grid_extent\n")
 
-         free_grid(unstruct_grid);
+         delete_grid(unstruct_grid);
       }
    }
 
@@ -2127,8 +2127,8 @@ int main (void) {
          free(included_cells);
          free(included_corners);
          free(included_edges);
-         free_grid(subgrid);
-         free_grid(reg_grid);
+         delete_grid(subgrid);
+         delete_grid(reg_grid);
       }
 
       { // unstructured grids
@@ -2172,8 +2172,8 @@ int main (void) {
          free(included_cells);
          free(included_corners);
          free(included_edges);
-         free_grid(subgrid);
-         free_grid(unstruct_grid);
+         delete_grid(subgrid);
+         delete_grid(unstruct_grid);
       }
 
       { // curve2d grids
@@ -2207,8 +2207,8 @@ int main (void) {
          free(included_cells);
          free(included_corners);
          free(included_edges);
-         free_grid(subgrid);
-         free_grid(curve2d_grid);
+         delete_grid(subgrid);
+         delete_grid(curve2d_grid);
       }
    }
 

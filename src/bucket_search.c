@@ -96,7 +96,7 @@ static void bucket_search_delete(struct grid_search * search) {
 
    free(bucket_search->bucket_grid_x_coords);
    free(bucket_search->bucket_grid_y_coords);
-   free_grid(bucket_search->bucket_grid);
+   delete_grid(bucket_search->bucket_grid);
    free_dep_list(&(bucket_search->bucket_to_cell));
    free(search);
 }

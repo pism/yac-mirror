@@ -83,7 +83,7 @@ int main (void) {
          // cleanup
          //---------------
          free_domain(&domain);
-         free_grid(grid);
+         delete_grid(grid);
       }
 
       { // tests a domain (4x3) that is distributed among two subdomain on the
@@ -299,8 +299,8 @@ int main (void) {
          //---------------
 
          free_domain(&domain);
-         free_grid(grid_a);
-         free_grid(grid_b);
+         delete_grid(grid_a);
+         delete_grid(grid_b);
       }
       
       free_communicator(&comm);
@@ -613,7 +613,7 @@ int main (void) {
          for (i = 0; i < 4; ++i)
             free_domain(domain + i);
          for (i = 0; i < 4; ++i)
-            free_grid(grid[i]);
+            delete_grid(grid[i]);
       }
 
       for (i = 0; i < 4; ++i)
@@ -821,9 +821,9 @@ int main (void) {
          for (i = 0; i < 4; ++i)
             free_domain(domain + i);
          for (i = 0; i < 2; ++i)
-            free_grid(grid_a[i]);
+            delete_grid(grid_a[i]);
          for (i = 0; i < 2; ++i)
-            free_grid(grid_b[i]);
+            delete_grid(grid_b[i]);
       }
 
       for (i = 0; i < 2; ++i)
@@ -892,7 +892,7 @@ int main (void) {
          free(int_buf);
 
          free_domain(&unpacked_domain);
-         free_grid(grid);
+         delete_grid(grid);
       }
 
       { // tests a domain (4x3) that is distributed among two subdomain on the
@@ -1022,8 +1022,8 @@ int main (void) {
          // cleanup
          //---------------
          free_domain(&domain);
-         free_grid(grid_a);
-         free_grid(grid_b);
+         delete_grid(grid_a);
+         delete_grid(grid_b);
       }
 
       free_communicator(&comm);

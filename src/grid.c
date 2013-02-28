@@ -666,13 +666,13 @@ struct grid_search * get_grid_search(struct grid * grid) {
    return NULL;
 }
 
-void free_grid(struct grid * grid) {
+void delete_grid(struct grid * grid) {
 
    if (grid == NULL)
       return;
 
-   if (grid->vtable->free != NULL)
-      grid->vtable->free(grid);
+   if (grid->vtable->delete != NULL)
+      grid->vtable->delete(grid);
    else
-      abort_message("ERROR: missing implementation for free_grid", __FILE__, __LINE__);
+      abort_message("ERROR: missing implementation for delete_grid", __FILE__, __LINE__);
 }

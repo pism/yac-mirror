@@ -548,7 +548,7 @@ void source_main(struct communicator global_comm,
    free_domain(&domain);
    free_mask(&mask);
    free_points(&points);
-   free_grid(grid);
+   delete_grid(grid);
 }
 
 void target_main(struct communicator global_comm,
@@ -616,7 +616,7 @@ void target_main(struct communicator global_comm,
 
    global_search_delete(search);
    free_domain(&domain);
-   free_grid(grid);
+   delete_grid(grid);
 }
 
 void check_data_request(struct interpolation_method_data_request * request,

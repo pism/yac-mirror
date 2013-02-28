@@ -89,7 +89,7 @@ int main (void) {
       }
 
       free_points(&points);
-      free_grid(reg_grid);
+      delete_grid(reg_grid);
    }
 
    { // testing points that are defined in the cells of the base grid
@@ -139,7 +139,7 @@ int main (void) {
       }
 
       free_points(&points);
-      free_grid(reg_grid);
+      delete_grid(reg_grid);
    }
 
    { // testing points that are defined on the edges of the base grid
@@ -180,7 +180,7 @@ int main (void) {
       }
 
       free_points(&points);
-      free_grid(reg_grid);
+      delete_grid(reg_grid);
    }
 
    return TEST_EXIT_CODE;

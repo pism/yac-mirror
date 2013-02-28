@@ -130,7 +130,7 @@ unsigned get_data_size(struct points points) {
 
 void free_points(struct points * points) {
 
-   free_grid(points->point_grid);
+   delete_grid(points->point_grid);
 }
 
 enum location get_location(int const location) {

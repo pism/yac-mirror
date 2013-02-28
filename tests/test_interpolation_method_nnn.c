@@ -272,8 +272,8 @@ int main (void) {
 
       free_points(&points_p1);
 
-      free_grid(grid_p1);
-      free_grid(grid_p2);
+      delete_grid(grid_p1);
+      delete_grid(grid_p2);
 
       free_communicator(&comm_p1);
       free_communicator(&comm_p2);
@@ -648,9 +648,9 @@ int main (void) {
       free_points(points_src+0);
       free_points(points_src+1);
 
-      free_grid(grid_src[0]);
-      free_grid(grid_src[1]);
-      free_grid(grid_tgt);
+      delete_grid(grid_src[0]);
+      delete_grid(grid_src[1]);
+      delete_grid(grid_tgt);
 
       free_communicator(comm_src+0);
       free_communicator(comm_src+1);
@@ -942,9 +942,9 @@ int main (void) {
       free_points(points_src+0);
       free_points(points_src+1);
 
-      free_grid(grid_src[0]);
-      free_grid(grid_src[1]);
-      free_grid(grid_tgt);
+      delete_grid(grid_src[0]);
+      delete_grid(grid_src[1]);
+      delete_grid(grid_tgt);
 
       free_communicator(comm_src+0);
       free_communicator(comm_src+1);
@@ -1382,10 +1382,10 @@ int main (void) {
       free_points(points_src_p1+0);
       free_points(points_src_p1+1);
 
-      free_grid(grid_src_p0);
-      free_grid(grid_src_p1[0]);
-      free_grid(grid_src_p1[1]);
-      free_grid(grid_tgt);
+      delete_grid(grid_src_p0);
+      delete_grid(grid_src_p1[0]);
+      delete_grid(grid_src_p1[1]);
+      delete_grid(grid_tgt);
 
       free_communicator(comm_src+0);
       free_communicator(comm_src+1);
@@ -1790,10 +1790,10 @@ int main (void) {
       free_points(points_src_p1+0);
       free_points(points_src_p1+1);
 
-      free_grid(grid_src_p0);
-      free_grid(grid_src_p1[0]);
-      free_grid(grid_src_p1[1]);
-      free_grid(grid_tgt);
+      delete_grid(grid_src_p0);
+      delete_grid(grid_src_p1[0]);
+      delete_grid(grid_src_p1[1]);
+      delete_grid(grid_tgt);
 
       free_communicator(comm_src+0);
       free_communicator(comm_src+1);

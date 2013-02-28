@@ -277,8 +277,8 @@ int main (void) {
       free_domain(&l_domain_src);
       free_domain(&l_domain_tgt);
 
-      free_grid(grid_src);
-      free_grid(grid_tgt);
+      delete_grid(grid_src);
+      delete_grid(grid_tgt);
 
       free_communicator(&comm_src);
       free_communicator(&comm_tgt);
@@ -542,9 +542,9 @@ int main (void) {
       free_domain(&l_domain_src[1]);
       free_domain(&l_domain_tgt);
 
-      free_grid(grid_src[0]);
-      free_grid(grid_src[1]);
-      free_grid(grid_tgt);
+      delete_grid(grid_src[0]);
+      delete_grid(grid_src[1]);
+      delete_grid(grid_tgt);
 
       free_communicator(&comm_src[0]);
       free_communicator(&comm_src[1]);
@@ -857,9 +857,9 @@ int main (void) {
          free_domain(&l_domain_tgt[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
-         free_grid(grid_src[i]);
+         delete_grid(grid_src[i]);
       for (int i = 0; i < NUM_TGT; ++i)
-         free_grid(grid_tgt[i]);
+         delete_grid(grid_tgt[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
          free_communicator(&comm_src[i]);

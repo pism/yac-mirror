@@ -364,9 +364,9 @@ int main (void) {
       free_domain(&l_domain_p2_src);
       free_domain(&l_domain_tgt);
 
-      free_grid(grid_p1_src);
-      free_grid(grid_p2_src);
-      free_grid(grid_tgt);
+      delete_grid(grid_p1_src);
+      delete_grid(grid_p2_src);
+      delete_grid(grid_tgt);
 
       free_communicator(&comm_p1_src);
       free_communicator(&comm_p2_src);

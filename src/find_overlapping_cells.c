@@ -146,7 +146,7 @@ void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
    set_dependencies(src_to_tgt_dep, num_src_cells, num_tgt_per_src_cell,
                     src_tgt_dependencies);
 
-   free_grid(tgt_grid_copy);
+   delete_grid(tgt_grid_copy);
    free_grid_cell(&tgt_grid_cell);
    free_grid_cell(&src_grid_cell);
    free(stack);

@@ -95,7 +95,7 @@ static void pack_grid_unstruct(struct grid * grid, double ** dble_buf,
                                unsigned * dble_buf_size, unsigned ** uint_buf,
                                unsigned uint_buf_offset, unsigned * uint_buf_data_size,
                                unsigned * uint_buf_size);
-static void free_grid_unstruct(struct grid * grid);
+static void delete_grid_unstruct(struct grid * grid);
 
 static struct grid_vtable unstruct_grid_vtable = {
 
@@ -135,7 +135,7 @@ static struct grid_vtable unstruct_grid_vtable = {
    .generate_subgrid            = generate_subgrid_unstruct,
    .pack_grid                   = pack_grid_unstruct,
    .get_grid_search             = NULL,
-   .free                        = free_grid_unstruct
+   .delete                      = delete_grid_unstruct
 };
 
 struct unstruct_grid {
@@ -1339,7 +1339,7 @@ struct grid * unpack_unstruct_grid(double * dble_buf, unsigned * dble_buf_data_s
    return (struct grid *)unstruct_grid;
 }
 
-static void free_grid_unstruct(struct grid * grid) {
+static void delete_grid_unstruct(struct grid * grid) {
 
    struct unstruct_grid * unstruct_grid;
 

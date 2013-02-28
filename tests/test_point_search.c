@@ -151,8 +151,8 @@ int main (void) {
       free_dep_list(&deps);
    }
 
-   free_grid(grid_data_a);
-   free_grid(grid_data_b);
+   delete_grid(grid_data_a);
+   delete_grid(grid_data_b);
 
    { // test do_point_search_p3
 
@@ -228,7 +228,7 @@ int main (void) {
          }
       }
 
-      free_grid(reg_grid);
+      delete_grid(reg_grid);
    }
    return TEST_EXIT_CODE;
 }

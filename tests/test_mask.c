@@ -77,8 +77,8 @@ int main (void) {
    // clean up
    free_points(&points_cell);
    free_points(&points_corner);
-   free_grid(grid[0]);
-   free_grid(grid[1]);
+   delete_grid(grid[0]);
+   delete_grid(grid[1]);
 
    return TEST_EXIT_CODE;
 }

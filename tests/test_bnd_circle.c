@@ -72,7 +72,7 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      free_grid(grid);
+      delete_grid(grid);
    }
 
    { // test pole example (2x2 unstructured grid that contains the north pole)
@@ -106,7 +106,7 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      free_grid(grid);
+      delete_grid(grid);
    }
 
    { // test ring around the globe on the equator (1x8 unstructured grid around the equator)
@@ -141,7 +141,7 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      free_grid(grid);
+      delete_grid(grid);
    }
 
    return TEST_EXIT_CODE;

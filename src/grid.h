@@ -96,7 +96,7 @@ struct grid_vtable {
    void (*pack_grid)(struct grid *, double **, unsigned, unsigned *, unsigned *,
                      unsigned **, unsigned, unsigned *, unsigned *);
    struct grid_search * (*get_grid_search)(struct grid * grid);
-   void (*free)(struct grid *);
+   void (*delete)(struct grid *);
 };
 
 struct grid {
@@ -497,6 +497,6 @@ struct grid_search * get_grid_search(struct grid * grid);
  * frees all memory associated with the given %grid (memory objects provided by the user must be taken care of by him; e.g. coordinates_x and coordinates_y provided to \ref reg2d_grid_new)
  * @param[in] grid
  */
-void free_grid(struct grid * grid);
+void delete_grid(struct grid * grid);
 
 #endif // GRID_H

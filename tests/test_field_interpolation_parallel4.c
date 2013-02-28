@@ -468,7 +468,7 @@ void submain_tgt(struct communicator global_comm,
    global_search_delete(search);
    free_domain(&domain);
    for (i = 0; i < 2; ++i)
-      free_grid(grid[i]);
+      delete_grid(grid[i]);
 }
 
 /*
@@ -843,5 +843,5 @@ void submain_src(struct communicator global_comm,
    global_search_delete(search);
    free_domain(&domain);
    for (i = 0; i < 2; ++i)
-      free_grid(grid[i]);
+      delete_grid(grid[i]);
 }

@@ -64,7 +64,7 @@ int main(void) {
    write_grid_to_file(icon_grid, "icon");
 #endif // WRITE_VTK_GRID_FILE
 
-   free_grid(icon_grid);
+   delete_grid(icon_grid);
 }
 
 // taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689

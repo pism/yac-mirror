@@ -126,8 +126,8 @@ int main (void) {
       // cleanup
       //---------------
       free_dep_list(&deps);
-      free_grid(grid_data_a);
-      free_grid(grid_data_b);
+      delete_grid(grid_data_a);
+      delete_grid(grid_data_b);
    }
 
    { // test cell search for cyclic grids
@@ -169,8 +169,8 @@ int main (void) {
       // cleanup
       //---------------
       free_dep_list(&deps);
-      free_grid(grid_a);
-      free_grid(grid_b);
+      delete_grid(grid_a);
+      delete_grid(grid_b);
    }
 
    return TEST_EXIT_CODE;

@@ -625,7 +625,7 @@ void free_subdomain(struct subdomain * subdomain) {
    }
 
    if (!subdomain->grid_by_user)
-      free_grid(subdomain->grid);
+      delete_grid(subdomain->grid);
 }
 
 void free_domain(struct domain * domain) {
@@ -737,7 +737,7 @@ void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
    *dble_buf_data_size = dble_buf_subgrid_data_size;
    *int_buf_data_size = int_buf_subgrid_data_size + num_corners + num_cells + num_edges + 3;
 
-   free_grid(subgrid);
+   delete_grid(subgrid);
    free(selected_local_cell_ids);
    free(selected_local_corner_ids);
    free(selected_local_edge_ids);

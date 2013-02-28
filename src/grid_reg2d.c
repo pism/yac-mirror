@@ -98,7 +98,7 @@ static void pack_grid_reg2d(struct grid * grid, double ** dble_buf,
                             unsigned uint_buf_offset, unsigned * uint_buf_data_size,
                             unsigned * uint_buf_size);
 struct grid_search * get_grid_search_reg2d(struct grid * grid);
-static void free_grid_reg2d(struct grid * grid);
+static void delete_grid_reg2d(struct grid * grid);
 
 static struct grid_vtable reg2d_grid_vtable = {
 
@@ -138,7 +138,7 @@ static struct grid_vtable reg2d_grid_vtable = {
    .generate_subgrid            = generate_subgrid_reg2d,
    .pack_grid                   = pack_grid_reg2d,
    .get_grid_search             = get_grid_search_reg2d,
-   .free                        = free_grid_reg2d
+   .delete                      = delete_grid_reg2d
 };
 
 struct reg2d_grid {
@@ -1274,7 +1274,7 @@ struct grid * unpack_reg2d_grid(double * dble_buf, unsigned * dble_buf_data_size
    return (struct grid *)reg2d_grid;
 }
 
-static void free_grid_reg2d(struct grid * grid) {
+static void delete_grid_reg2d(struct grid * grid) {
 
    struct reg2d_grid * reg2d_grid;
 
