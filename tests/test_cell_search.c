@@ -125,7 +125,7 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      grid_search_delete(search);
+      delete_grid_search(search);
       free_dep_list(&deps);
       delete_grid(grid_data_a);
       delete_grid(grid_data_b);
@@ -169,7 +169,7 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      grid_search_delete(search);
+      delete_grid_search(search);
       free_dep_list(&deps);
       delete_grid(grid_a);
       delete_grid(grid_b);

@@ -98,11 +98,11 @@ void do_point_search_p3 (struct grid_search * search, double * x_coordinates,
                                       num_points, target_to_src_points, points);
 }
 
-void grid_search_delete (struct grid_search * search) {
+void delete_grid_search (struct grid_search * search) {
 
-   if (search->vtable->grid_search_delete == NULL)
-      abort_message("ERROR: routine not implemented: grid_search_delete",
+   if (search->vtable->delete_grid_search == NULL)
+      abort_message("ERROR: routine not implemented: delete_grid_search",
                     __FILE__, __LINE__);
 
-   search->vtable->grid_search_delete(search);
+   search->vtable->delete_grid_search(search);
 }

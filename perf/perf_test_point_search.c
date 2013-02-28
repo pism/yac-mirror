@@ -60,7 +60,7 @@ int main (void) {
 
       do_point_search_p(search, big_grid_b, &deps);
 
-      grid_search_delete(search);
+      delete_grid_search(search);
    }
 
    return (EXIT_SUCCESS);

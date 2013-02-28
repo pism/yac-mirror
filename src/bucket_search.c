@@ -67,7 +67,7 @@ void bucket_search_do_point_search_p3 (struct grid_search * search,
                                        double * y_coordinates, unsigned num_points,
                                        struct dep_list * target_to_src_points,
                                        struct points * points);
-static void bucket_search_delete(struct grid_search * search);
+static void delete_bucket_search(struct grid_search * search);
 
 struct bucket_search {
    struct grid_search_vtable * vtable;
@@ -87,10 +87,10 @@ static struct grid_search_vtable bucket_search_vtable =
    .do_point_search_p  = bucket_search_do_point_search_p,
    .do_point_search_p2 = bucket_search_do_point_search_p2,
    .do_point_search_p3 = bucket_search_do_point_search_p3,
-   .grid_search_delete = bucket_search_delete
+   .delete_grid_search = delete_bucket_search
 };
 
-static void bucket_search_delete(struct grid_search * search) {
+static void delete_bucket_search(struct grid_search * search) {
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
 

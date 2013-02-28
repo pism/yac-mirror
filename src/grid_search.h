@@ -54,7 +54,7 @@ struct grid_search_vtable {
                                double * y_coordinates, unsigned num_points,
                                struct dep_list * target_to_src_points,
                                struct points * points);
-   void (*grid_search_delete) (struct grid_search * search);
+   void (*delete_grid_search) (struct grid_search * search);
 };
 
 struct grid_search {
@@ -155,6 +155,6 @@ void do_point_search_p3 (struct grid_search * search, double * x_coordinates,
  * frees all memory associated with a grid search object
  * @param[in,out] search grid search object
  */
-void grid_search_delete(struct grid_search * search);
+void delete_grid_search(struct grid_search * search);
 
 #endif
