@@ -138,7 +138,7 @@ static struct grid_vtable curve2d_grid_vtable = {
    .generate_cell_grid          = generate_cell_grid_curve2d,
    .generate_subgrid            = generate_subgrid_curve2d,
    .pack_grid                   = pack_grid_curve2d,
-   .get_grid_search             = get_grid_cell_curve2d,
+   .get_grid_search             = get_grid_search_curve2d,
    .delete                      = delete_grid_curve2d
 };
 
