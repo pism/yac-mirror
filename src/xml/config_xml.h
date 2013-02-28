@@ -308,7 +308,7 @@ const char * get_component_simulated(const int component_index);
  */
 const char * get_component_simulated_by_component_id(const int component_id);
 
-/**
+/*
  * Gets timestep of given component.
  *
  * Make sure that component_index is in range of [0,n) where n is the number of
@@ -320,7 +320,7 @@ const char * get_component_simulated_by_component_id(const int component_id);
  */
 //int get_component_timestep(const int component_index);
 
-/**
+/*
  * Gets timestep of component with given ID.
  *
  * Value of component_id can be retrieved by e.g. \ref get_component_id.
@@ -330,7 +330,7 @@ const char * get_component_simulated_by_component_id(const int component_id);
  */
 //int get_component_timestep_by_component_id(const int component_id);
 
-/**
+/*
  * Gets timestep unit of given component.
  *
  * Make sure that component_index is in range of [0,n) where n is the number of
@@ -345,7 +345,7 @@ const char * get_component_simulated_by_component_id(const int component_id);
  */
 //const char * get_component_timestep_unit(const int component_index);
 
-/**
+/*
  * Gets timestep unit of component with given ID.
  *
  * Value of component_id can be retrieved by e.g. \ref get_component_id.
@@ -810,7 +810,7 @@ int get_target_grid_id(const int couple_index,
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns value of \<source\> element in <\timestep\> element
+ * @returns value of \<source\> element in \<timestep\> element
  */
 int get_source_timestep(const int couple_index,
       const int transient_couple_index);
@@ -829,7 +829,7 @@ int get_source_timestep(const int couple_index,
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns value of \<target\> element in <\timestep\> element
+ * @returns value of \<target\> element in \<timestep\> element
  */
 int get_target_timestep(const int couple_index,
       const int transient_couple_index);

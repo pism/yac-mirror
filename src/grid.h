@@ -494,7 +494,7 @@ struct grid * unpack_grid(double * dble_buf, unsigned * dble_buf_data_size,
 struct grid_search * get_grid_search(struct grid * grid);
 
 /**
- * frees all memory associated with the given %grid (memory objects provided by the user must be taken care of by him; e.g. coordinates_x and coordinates_y provided to \ref init_reg2d_grid)
+ * frees all memory associated with the given %grid (memory objects provided by the user must be taken care of by him; e.g. coordinates_x and coordinates_y provided to \ref reg2d_grid_new)
  * @param[in] grid
  */
 void free_grid(struct grid * grid);

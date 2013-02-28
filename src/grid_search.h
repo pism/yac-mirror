@@ -153,7 +153,7 @@ void do_point_search_p3 (struct grid_search * search, double * x_coordinates,
 
 /**
  * frees all memory associated with a grid search object
- * @param[inout] search grid search object
+ * @param[in,out] search grid search object
  */
 void grid_search_delete(struct grid_search * search);
 
