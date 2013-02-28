@@ -151,6 +151,9 @@ int main (void) {
       free_dep_list(&deps);
    }
 
+   free_grid(grid_data_a);
+   free_grid(grid_data_b);
+
    { // test do_point_search_p3
 
       //-------------------
@@ -224,6 +227,8 @@ int main (void) {
                PUT_ERR("error in do_point_search_p3(get_dependencies_of_element)\n");
          }
       }
+
+      free_grid(reg_grid);
    }
    return TEST_EXIT_CODE;
 }
