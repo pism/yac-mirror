@@ -40,6 +40,7 @@
 #include "dep_list.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
+#include "bucket_search.h"
 
 // routine declarations
 
@@ -97,6 +98,7 @@ static void pack_grid_curve2d(struct grid * grid, double ** dble_buf,
                               unsigned * dble_buf_size, unsigned ** uint_buf,
                               unsigned uint_buf_offset, unsigned * uint_buf_data_size,
                               unsigned * uint_buf_size);
+struct grid_search * get_grid_search_curve2d(struct grid * grid);
 static void delete_grid_curve2d(struct grid * grid);
 
 static struct grid_vtable curve2d_grid_vtable = {
@@ -136,7 +138,7 @@ static struct grid_vtable curve2d_grid_vtable = {
    .generate_cell_grid          = generate_cell_grid_curve2d,
    .generate_subgrid            = generate_subgrid_curve2d,
    .pack_grid                   = pack_grid_curve2d,
-   .get_grid_search             = NULL,
+   .get_grid_search             = get_grid_cell_curve2d,
    .delete                      = delete_grid_curve2d
 };
 
@@ -1372,4 +1374,9 @@ struct grid * curve2d_grid_new(double * coordinates_x, double * coordinates_y,
    curve2d_grid->cell_corners_y_by_user = 1 == 1;
 
    return (struct grid *)curve2d_grid;
+}
+
+struct grid_search * get_grid_search_curve2d(struct grid * grid) {
+
+   return bucket_search_new(grid);
 }

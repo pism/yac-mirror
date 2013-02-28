@@ -38,6 +38,7 @@
 #include "geometry.h"
 #include "utils.h"
 #include "ensure_array_size.h"
+#include "bucket_search.h"
 
 // routine declarations
 
@@ -95,6 +96,7 @@ static void pack_grid_unstruct(struct grid * grid, double ** dble_buf,
                                unsigned * dble_buf_size, unsigned ** uint_buf,
                                unsigned uint_buf_offset, unsigned * uint_buf_data_size,
                                unsigned * uint_buf_size);
+struct grid_search * get_grid_search_unstruct(struct grid * grid);
 static void delete_grid_unstruct(struct grid * grid);
 
 static struct grid_vtable unstruct_grid_vtable = {
@@ -134,7 +136,7 @@ static struct grid_vtable unstruct_grid_vtable = {
    .generate_cell_grid          = generate_cell_grid_unstruct,
    .generate_subgrid            = generate_subgrid_unstruct,
    .pack_grid                   = pack_grid_unstruct,
-   .get_grid_search             = NULL,
+   .get_grid_search             = get_grid_search_unstruct,
    .delete                      = delete_grid_unstruct
 };
 
@@ -1570,4 +1572,9 @@ struct grid * unstruct_grid_new(double * coordinates_x, double * coordinates_y,
    unstruct_grid->cell_corners_y_by_user = 1 == 1;
 
    return (struct grid *)unstruct_grid;
+}
+
+struct grid_search * get_grid_search_unstruct(struct grid * grid) {
+
+   return bucket_search_new(grid);
 }
