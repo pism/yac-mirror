@@ -95,7 +95,7 @@ void do_point_search_p3 (struct grid_search * search, double * x_coordinates,
                     __FILE__, __LINE__);
 
    search->vtable->do_point_search_p3(search, x_coordinates, y_coordinates, 
-                                     num_points, target_to_src_points, points);
+                                      num_points, target_to_src_points, points);
 }
 
 void grid_search_delete (struct grid_search * search) {

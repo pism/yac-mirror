@@ -49,5 +49,7 @@ int main (void) {
 
    do_cell_search(search, grid_data_b, &deps);
 
+   grid_search_delete(search);
+
    return (EXIT_SUCCESS);
 }

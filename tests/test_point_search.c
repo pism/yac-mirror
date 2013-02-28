@@ -105,6 +105,7 @@ int main (void) {
       }
 
       free_dep_list(&deps);
+      grid_search_delete(search);
    }
 
    { // test do_point_search2
@@ -149,6 +150,7 @@ int main (void) {
       }
 
       free_dep_list(&deps);
+      grid_search_delete(search);
    }
 
    delete_grid(grid_data_a);
@@ -228,7 +230,10 @@ int main (void) {
          }
       }
 
+      free_dep_list(&search_results);
+      grid_search_delete(search);
       delete_grid(reg_grid);
+      free_points(&points);
    }
    return TEST_EXIT_CODE;
 }
