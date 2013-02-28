@@ -154,8 +154,6 @@ void init_component_dummy (struct component * component, char const * name) {
    strcpy(component->name,name);
    id = hash(name);
 
-   component->numOfGrids     = 0;
-   component->grids          = NULL;
    component->global_comp_id = (int) id;
 
 #ifdef DEBUG

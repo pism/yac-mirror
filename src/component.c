@@ -53,8 +53,6 @@ void init_component (struct component * component, char const * name) {
 
    strcpy(component->name,name);
 
-   component->numOfGrids     = 0;
-   component->grids          = NULL;
 #ifdef USE_XML2
    component->global_comp_id = get_component_id_by_component_name (name);
 #else
@@ -78,12 +76,3 @@ void init_component (struct component * component, char const * name) {
       }
    };
 }
-
-void add_grid_to_component (struct component * component, struct grid * grid) {
-
-   ++component->numOfGrids;
-   component->grids = realloc(component->grids, component->numOfGrids * 
-                              sizeof (component->grids[0]));
-   component->grids[component->numOfGrids-1] = grid;
-}
-

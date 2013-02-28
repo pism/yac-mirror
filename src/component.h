@@ -51,14 +51,11 @@ struct component {
   // general component data
 
   char * name;
-  int numOfGrids;
   unsigned int global_comp_id;
-  struct grid ** grids;
   struct communicator communicator;
   struct communicator active_communicator;
 };
 
 void init_component (struct component * component, char const * name);
-void add_grid_to_component (struct component * component, struct grid * grid);
 
 #endif
