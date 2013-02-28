@@ -87,6 +87,9 @@ int main (void) {
              coordinates[1] != ref_coordinates[i][1])
             PUT_ERR("error in get_point_coordinates");
       }
+
+      free_points(&points);
+      free_grid(reg_grid);
    }
 
    { // testing points that are defined in the cells of the base grid
@@ -134,6 +137,9 @@ int main (void) {
              coordinates[1] != ref_coordinates[i][1])
             PUT_ERR("error in get_point_coordinates");
       }
+
+      free_points(&points);
+      free_grid(reg_grid);
    }
 
    { // testing points that are defined on the edges of the base grid
@@ -172,6 +178,9 @@ int main (void) {
              coordinates[1] != points_coord_y[i])
             PUT_ERR("error in get_point_coordinates");
       }
+
+      free_points(&points);
+      free_grid(reg_grid);
    }
 
    return TEST_EXIT_CODE;
