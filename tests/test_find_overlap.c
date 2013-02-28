@@ -105,5 +105,9 @@ int main (void) {
          PUT_ERR("wrong overlaps in src_to_tgt\n")
    }
 
+   free_dep_list(&src_to_tgt);
+   free_grid(reg_src_grid);
+   free_grid(reg_tgt_grid);
+
    return TEST_EXIT_CODE;
 }
