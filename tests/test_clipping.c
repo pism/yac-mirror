@@ -696,6 +696,54 @@ int main (void) {
     PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
+#ifdef VERBOSE
+  printf ("\n 9.) triangle-square intersection \n\n");
+#endif
+  /* 7.) source cell test data
+
+    -1.5     1.5
+      --------  0.5
+      \      /
+       \    /
+        \  /
+         \/    -0.5
+  */
+
+  SourceCell[0].coordinates_x[0] =  1.5;
+  SourceCell[0].coordinates_y[0] =  0.5;
+  SourceCell[0].coordinates_x[1] = -1.5;
+  SourceCell[0].coordinates_y[1] =  0.5;
+  SourceCell[0].coordinates_x[2] =  0.0;
+  SourceCell[0].coordinates_y[2] = -0.5;
+  SourceCell[0].num_corners = 3;
+
+  /* target cell test data
+
+     +------+  1
+     |      |
+     |      |
+     |      |
+     +------+ -1
+    -1      1
+  */
+
+  TargetCell.coordinates_x[0] = -1;
+  TargetCell.coordinates_y[0] = -1;
+  TargetCell.coordinates_x[1] =  1;
+  TargetCell.coordinates_y[1] = -1;
+  TargetCell.coordinates_x[2] =  1;
+  TargetCell.coordinates_y[2] =  1;
+  TargetCell.coordinates_x[3] = -1;
+  TargetCell.coordinates_y[3] =  1;
+  TargetCell.num_corners = 4;
+
+  polygon_create   ( &polygons );
+  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
+  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 5)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
+  polygon_destroy  ( &polygons );
+
   /* Free memory allocated in main */
 
   for ( i = 0; i < 2; i++ ) {
