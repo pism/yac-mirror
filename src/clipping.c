@@ -627,12 +627,14 @@ static void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell c
 
   for ( index_a = 0; index_a < nca; index_a++ ) {
     intersection = 0;
+
+    edge_a.points[0].lon = cell_a.coordinates_x[index_a];
+    edge_a.points[0].lat = cell_a.coordinates_y[index_a];
+    edge_a.points[1].lon = cell_a.coordinates_x[(index_a+1)%nca];
+    edge_a.points[1].lat = cell_a.coordinates_y[(index_a+1)%nca];
+
     for ( index_b = 0; index_b < ncb; index_b++ ) {
 
-      edge_a.points[0].lon = cell_a.coordinates_x[index_a];
-      edge_a.points[0].lat = cell_a.coordinates_y[index_a];
-      edge_a.points[1].lon = cell_a.coordinates_x[(index_a+1)%nca];
-      edge_a.points[1].lat = cell_a.coordinates_y[(index_a+1)%nca];
       edge_b.points[0].lon = cell_b.coordinates_x[index_b];
       edge_b.points[0].lat = cell_b.coordinates_y[index_b];
       edge_b.points[1].lon = cell_b.coordinates_x[(index_b+1)%ncb];
@@ -647,8 +649,8 @@ static void get_intersecting_edges ( struct grid_cell cell_a, struct grid_cell c
 
         // do not use pole points as starting point
 
-	if ( ( ( (intersect[intersection] & p_intersection) == p_intersection ) &&
-	       ( fabs(fabs(p[intersection].lat)-90.0) > tol ) ) ||
+        if ( ( ( (intersect[intersection] & p_intersection) == p_intersection ) &&
+               ( fabs(fabs(p[intersection].lat)-90.0) > tol ) ) ||
              ( ( (intersect[intersection] & q_intersection) == q_intersection ) &&
                ( fabs(fabs(q[intersection].lat)-90.0) > tol ) ) )
 
