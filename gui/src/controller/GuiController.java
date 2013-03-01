@@ -17,10 +17,10 @@ import xml.Component;
 import xml.Coupling;
 import gui.ComponentPanel;
 import gui.ConnectionsGlassPane;
-import gui.TransientCouplingDialog;
 import gui.CouplingGui;
 import gui.TransientPanel;
 import gui.XmlFileChooser;
+import gui.dialog.TransientCouplingDialog;
 import model.Connection;
 import model.Model;
 

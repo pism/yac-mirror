@@ -72,6 +72,10 @@ public class CouplingGui extends JFrame {
 		contentPanel.add(componentPanelLeft);
 		contentPanel.add(componentPanelRight);
 		
+		// general settings
+		JPanel general1 = new JPanel();
+		
+		
 		// init glass pane
 		glassPane = new ConnectionsGlassPane();
 		setGlassPane(glassPane);
