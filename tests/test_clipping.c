@@ -96,7 +96,7 @@ int main (void) {
               0.7 (lat)
               / \
              /   \
-   -0.5 [1] /     \  0.0  [3]
+   -0.5 [1] /     \  0.5  [3]
     0.0     \     /  0.0
              \   /
               \ /
@@ -104,14 +104,14 @@ int main (void) {
              -0.5         
   */
 
-  SourceCell[0].coordinates_x[3] =  0.5;
-  SourceCell[0].coordinates_y[3] =  0.0;
-  SourceCell[0].coordinates_x[2] =  0.0;
-  SourceCell[0].coordinates_y[2] =  0.7;
-  SourceCell[0].coordinates_x[1] = -0.5;
-  SourceCell[0].coordinates_y[1] =  0.0;
   SourceCell[0].coordinates_x[0] =  0.0;
   SourceCell[0].coordinates_y[0] = -0.5;
+  SourceCell[0].coordinates_x[1] = -0.5;
+  SourceCell[0].coordinates_y[1] =  0.0;
+  SourceCell[0].coordinates_x[2] =  0.0;
+  SourceCell[0].coordinates_y[2] =  0.7;
+  SourceCell[0].coordinates_x[3] =  0.5;
+  SourceCell[0].coordinates_y[3] =  0.0;
 
   /* target cell test data
 
@@ -127,14 +127,14 @@ int main (void) {
             -0.6  
   */
 
-  TargetCell.coordinates_x[1] =  0.6;
-  TargetCell.coordinates_y[1] =  0.0;
   TargetCell.coordinates_x[0] =  0.0;
   TargetCell.coordinates_y[0] =  0.6;
-  TargetCell.coordinates_x[3] = -0.6;
-  TargetCell.coordinates_y[3] =  0.0;
+  TargetCell.coordinates_x[1] =  0.6;
+  TargetCell.coordinates_y[1] =  0.0;
   TargetCell.coordinates_x[2] =  0.0;
   TargetCell.coordinates_y[2] = -0.6;
+  TargetCell.coordinates_x[3] = -0.6;
+  TargetCell.coordinates_y[3] =  0.0;
 
   polygon_create   ( &polygons );
   polygons_init    ( 1, SourceCell, TargetCell, &polygons );
