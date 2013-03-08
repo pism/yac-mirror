@@ -134,11 +134,11 @@ void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
  * @param[out] p intersection point
  * @param[out] q intersection point
  * @return  0 if the intersection points are neither on edge a or b \n
- *         -1 if the great circles are identically (p, q will not be set in this case) \n
  *          1st bit will be set if p is on edge a \n
  *          2nd bit will be set if q is on edge a \n
  *          3rd bit will be set if p is on edge b \n
  *          4th bit will be set if q is on edge b
+  *         5th bit will be set if both great circles are identically
  *
  * \remark the user can provide NULL for p and/or q in that case the intersection points will not be returned
  */

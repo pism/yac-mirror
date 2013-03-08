@@ -157,7 +157,6 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
   *
   * the return value is :
   *    -  0 if the intersection points are neither between (a and b) or (c and d)
-  *    - -1 if the great circles are identically (p, q will not be set in this case)
   *    - 1st bit will be set if p is between a and b
   *    - 2nd bit will be set if q is between a and b
   *    - 3rd bit will be set if p is between c and d
