@@ -280,6 +280,7 @@ int main (void) {
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
+  // it should be mentioned, that the resulting polygon is concave with 4 corners
   printf ("\n 2.e) Anticlockwise elements \n\n");
 #endif
   /* 2.e) set the source cell test data
@@ -303,7 +304,7 @@ int main (void) {
   polygon_create   ( &polygons );
   polygons_init    ( 1, TriSourceCell, TriTargetCell, &polygons );
   polygon_clipping ( 1, TriSourceCell, TriTargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 3)
+  if (polygons.partial_cell[0].M != 4)
     PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy ( &polygons );
 
