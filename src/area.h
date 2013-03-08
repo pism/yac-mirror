@@ -42,14 +42,6 @@
   *
   **/
 
-#define EARTH_RADIUS 6371.2290
-#define PI_DOUBLE    3.14159265358979323846264338327950288
-
-static double const EarthRadius  = EARTH_RADIUS;
-static double const Pi           = PI_DOUBLE;
-static double const rad          = PI_DOUBLE / 180.0;
-static double const EarthRadius2 = EARTH_RADIUS * EARTH_RADIUS / 2.0 ;
-
 struct vector_3d {
   double x[3];
 };
