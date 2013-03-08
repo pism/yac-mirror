@@ -372,8 +372,8 @@ static void init_tgt_search_data(struct tgt_point_search_data * data,
    data->global_id = global_id;
    data->circle.base_point[0] = x_coordinate * rad;
    data->circle.base_point[1] = y_coordinate * rad;
-   LLtoXYZ(data->circle.base_point[0], data->circle.base_point[1],
-           data->circle.base_vector);
+   LLtoXYZ_rad(data->circle.base_point[0], data->circle.base_point[1],
+               data->circle.base_vector);
    data->circle.inc_angle = 0;
 
    data->results = malloc(num_src_per_tgt * sizeof(*(data->results)));
@@ -853,7 +853,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
                get_point_coordinates(field->points[subdomain_id][points_idx],
                                      local_point_idx[k], lonlat);
 
-               LLtoXYZ(lonlat[0]*rad, lonlat[1]*rad, xyz);
+               LLtoXYZ_deg(lonlat[0], lonlat[1], xyz);
 
                struct tgt_point_results src_point;
 

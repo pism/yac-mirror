@@ -70,22 +70,20 @@ double get_angle_deg(double a_lon, double b_lon) {
    return a_lon - b_lon;
 }
 
-static void LLtoXYZ_(struct point p_in, double p_out[]) {
+void XYZtoLL_rad (double p_in[], struct point * p_out) {
 
-/*  convert from spherical to cartesian coordinates
+/*  convert from cartesian to spherical coordinates
     taken from:
     http://www.geoclub.de/viewtopic.php?f=54&t=29689
 
     Further information:
     http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
 
-      p_in.lat += 90.0;
-      p_out[0] = sin(p_in.lat * rad) * cos(p_in.lon * rad);
-      p_out[1] = sin(p_in.lat * rad) * sin(p_in.lon * rad);
-      p_out[2] = cos(p_in.lat * rad);
+   p_out->lon = atan2(p_in[1] , p_in[0]);
+   p_out->lat = acos(p_in[2]) - (pi * 0.5);
 }
 
-static void XYZtoLL (double p_in[], struct point * p_out) {
+void XYZtoLL_deg (double p_in[], struct point * p_out) {
 
 /*  convert from cartesian to spherical coordinates
     taken from:
@@ -177,10 +175,10 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
 
    // TODO check for special case: meridian
 
-   LLtoXYZ_(edge_a.points[0], a_);
-   LLtoXYZ_(edge_a.points[1], b_);
-   LLtoXYZ_(edge_b.points[0], c_);
-   LLtoXYZ_(edge_b.points[1], d_);
+   LLtoXYZ_deg(edge_a.points[0].lon, edge_a.points[0].lat, a_);
+   LLtoXYZ_deg(edge_a.points[1].lon, edge_a.points[1].lat, b_);
+   LLtoXYZ_deg(edge_b.points[0].lon, edge_b.points[0].lat, c_);
+   LLtoXYZ_deg(edge_b.points[1].lon, edge_b.points[1].lat, d_);
 
    // compute unit vector of ab plane (not normalised)
    crossproduct(a_, b_, e_ab);
@@ -294,8 +292,8 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
    q_[2]=-p_[2];
 
    // set p and q
-   if (p != 0) XYZtoLL(p_, p);
-   if (q != 0) XYZtoLL(q_, q);
+   if (p != 0) XYZtoLL_deg(p_, p);
+   if (q != 0) XYZtoLL_deg(q_, q);
 
    int result;
 
@@ -699,8 +697,8 @@ int gcxlatc(struct edge edge_a, struct edge edge_b,
 
    double p_in[2][3], z_lat;
 
-   LLtoXYZ_(edge_a.points[0], p_in[0]);
-   LLtoXYZ_(edge_a.points[1], p_in[1]);
+   LLtoXYZ_deg(edge_a.points[0].lon, edge_a.points[0].lat, p_in[0]);
+   LLtoXYZ_deg(edge_a.points[1].lon, edge_a.points[1].lat, p_in[1]);
    z_lat = cos((edge_b.points[0].lat + 90.0) * rad);
 
    double n[3]; // norm vector of great circle plane

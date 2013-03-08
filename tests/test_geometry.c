@@ -50,9 +50,9 @@ int main (void) {
 
       double base_vector[3], vector_a[3], vector_b[3];
 
-      LLtoXYZ(base_point[0], base_point[1], base_vector);
-      LLtoXYZ(point_a[0], point_a[1], vector_a);
-      LLtoXYZ(point_b[0], point_b[1], vector_b);
+      LLtoXYZ_rad(base_point[0], base_point[1], base_vector);
+      LLtoXYZ_rad(point_a[0], point_a[1], vector_a);
+      LLtoXYZ_rad(point_b[0], point_b[1], vector_b);
 
       double distance_a, distance_b;
 

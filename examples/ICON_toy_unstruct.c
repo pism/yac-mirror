@@ -52,8 +52,6 @@
 #include "vtk_output.h"
 #include "read_icon_grid.h"
 
-static double const rad = 3.14159265358979323846 / 180.0;
-
 /* ------------------------------------------------- */
 
 /* For simplicity we define the same 5 fields that are in the xml file */
@@ -233,8 +231,7 @@ int main () {
 
   double point_data[nbr_vertices][3];
   for (int i = 0; i < nbr_vertices; ++i) {
-   LLtoXYZ(x_vertices[i] * rad, y_vertices[i] * rad,
-           point_data[i]);
+   LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
   VTK_FILE *vtk_file = vtk_open(vtk_filename, "unstruct_out");

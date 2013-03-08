@@ -235,7 +235,29 @@ unsigned point_in_bounding_circle(struct point point,
  * @param[in]  lat   latitude coordinates in rad
  * @param[out] p_out xyz coordinates
  */
-void LLtoXYZ(double lon, double lat, double p_out[]);
+void LLtoXYZ_rad(double lon, double lat, double p_out[]);
+
+/**
+ * converts lon-lat coordinates into xyz ones
+ * @param[in]  lon   longitude coordinates in deg
+ * @param[in]  lat   latitude coordinates in deg
+ * @param[out] p_out xyz coordinates
+ */
+void LLtoXYZ_deg(double lon, double lat, double p_out[]);
+
+/**
+ * converts lon-lat coordinates into xyz ones
+ * @param[in]  p_in  xyz coordinates
+ * @param[out] p_out longitude and latitude coordinates in rad
+ */
+void XYZtoLL_rad (double p_in[], struct point * p_out);
+
+/**
+ * converts lon-lat coordinates into xyz ones
+ * @param[in]  p_in  xyz coordinates
+ * @param[out] p_out longitude and latitude coordinates in deg
+ */
+void XYZtoLL_deg (double p_in[], struct point * p_out);
 
 /**
  * computes the great circle distance in rad for two points given in xyz coordinates

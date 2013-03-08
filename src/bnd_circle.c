@@ -116,15 +116,31 @@ double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
      Further information:
      http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
 
-void LLtoXYZ(double lon, double lat, double p_out[]) {
-   
-      lat += pi * 0.5;
-      p_out[0] = sin(lat) * cos(lon);
-      p_out[1] = sin(lat) * sin(lon);
-      p_out[2] = cos(lat);
+void LLtoXYZ_rad(double lon, double lat, double p_out[]) {
+
+   lat += pi * 0.5;
+   p_out[0] = sin(lat) * cos(lon);
+   p_out[1] = sin(lat) * sin(lon);
+   p_out[2] = cos(lat);
 }
 
-static void XYZtoLL (double p_in[], double * lon, double * lat) {
+  /* Taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
+
+     Further information:
+     http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
+
+void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
+
+   lon *= rad;
+   lat *= rad;
+
+   lat += pi * 0.5;
+   p_out[0] = sin(lat) * cos(lon);
+   p_out[1] = sin(lat) * sin(lon);
+   p_out[2] = cos(lat);
+}
+
+static void XYZtoLL_ (double p_in[], double * lon, double * lat) {
    *lon = atan2(p_in[1] , p_in[0]);
    *lat = acos(p_in[2]) - pi * 0.5;
 }
@@ -146,16 +162,12 @@ void get_cell_bounding_circle(struct grid_cell cell,
                               struct bounding_circle * bnd_circle) {
 
    static unsigned buffer_size = 0;
-   static double * rad_coords_x = NULL;
-   static double * rad_coords_y = NULL;
    static double * coordinates_3d = NULL;
 
    if (buffer_size < cell.num_corners) {
 
-      free(rad_coords_x), free(rad_coords_y), free(coordinates_3d);
+      free(coordinates_3d);
       buffer_size = cell.num_corners;
-      rad_coords_x = malloc(buffer_size * sizeof(*rad_coords_x));
-      rad_coords_y = malloc(buffer_size * sizeof(*rad_coords_y));
       coordinates_3d = malloc(buffer_size * 3 * sizeof(*coordinates_3d));
    }
 
@@ -169,10 +181,8 @@ void get_cell_bounding_circle(struct grid_cell cell,
    // compute the coordinates in rad and 3d
    for (i = 0; i < cell.num_corners; ++i) {
 
-      rad_coords_x[i] = rad * cell.coordinates_x[i];
-      rad_coords_y[i] = rad * cell.coordinates_y[i];
-
-      LLtoXYZ(rad_coords_x[i], rad_coords_y[i], coordinates_3d + 3 * i);
+      LLtoXYZ_deg(cell.coordinates_x[i], cell.coordinates_y[i],
+                  coordinates_3d + 3 * i);
 
       middle_point[0] += (coordinates_3d + 3 * i)[0];
       middle_point[1] += (coordinates_3d + 3 * i)[1];
@@ -214,7 +224,7 @@ void get_cell_bounding_circle(struct grid_cell cell,
 
    bnd_circle->inc_angle = max_angle;
 
-   XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
+   XYZtoLL_(bnd_circle->base_vector, bnd_circle->base_point+0,
         bnd_circle->base_point+1);
 }
 
@@ -347,7 +357,7 @@ void get_grid_bounding_circle(struct grid * grid,
 
    free_grid_cell(&cell);
 
-   XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
+   XYZtoLL_(bnd_circle->base_vector, bnd_circle->base_point+0,
            bnd_circle->base_point+1);
 }
 
@@ -366,7 +376,7 @@ unsigned point_in_bounding_circle(struct point point,
 
    double point_vector[3];
 
-   LLtoXYZ(point.lon * rad, point.lat * rad, point_vector);
+   LLtoXYZ_deg(point.lon, point.lat, point_vector);
 
    return bnd_circle->inc_angle + tol >=
           get_vector_angle_rad(bnd_circle->base_vector, point_vector);
