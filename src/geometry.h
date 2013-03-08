@@ -145,6 +145,27 @@ void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
 int gcxgc (struct edge edge_a, struct edge edge_b,
            struct point * p, struct point * q);
 
+/**
+ * computes the intersection points of two great circles \n
+ * based on http://www.geoclub.de/viewtopic.php?f=54&t=29689
+ * @param[in] a first point of edge a the is on a great circle
+ * @param[in] b second point of edge a the is on a great circle
+ * @param[in] c first point of edge b the is on a great circle
+ * @param[in] d second point of edge b the is on a great circle
+ * @param[out] p intersection point
+ * @param[out] q intersection point
+ * @return  0 if the intersection points are neither on edge a or b \n
+ *          1st bit will be set if p is on edge a \n
+ *          2nd bit will be set if q is on edge a \n
+ *          3rd bit will be set if p is on edge b \n
+ *          4th bit will be set if q is on edge b
+  *         5th bit will be set if both great circles are identically
+ *
+ * \remark the user can provide NULL for p and/or q in that case the intersection points will not be returned
+ */
+ int gcxgc_vec (double a[3], double b[3], double c[3], double d[3],
+                double p[3], double q[3]);
+
 /** \example test_gcxlatc.c
  * This contains examples on 
  */

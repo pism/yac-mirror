@@ -305,6 +305,176 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
    return result;
 }
 
+/** \brief compute the intersection points of two great circles
+  *
+  * if p and q are != NULL they contain the intersection points
+  *
+  * the return value is :
+  *    -  0 if the intersection points are neither between (a and b) or (c and d)
+  *    - 1st bit will be set if p is between a and b
+  *    - 2nd bit will be set if q is between a and b
+  *    - 3rd bit will be set if p is between c and d
+  *    - 4th bit will be set if q is between c and d
+  *    - 5th bit will be set if both great circles are identically
+  *
+  * based on
+  * - http://www.geoclub.de/viewtopic.php?f=54&t=29689
+  **/
+ int gcxgc_vec (double a[3], double b[3], double c[3], double d[3],
+                double p[3], double q[3]) {
+
+   double e_ab[3], e_cd[3];
+
+   // compute unit vector of ab plane (not normalised)
+   crossproduct(a, b, e_ab);
+
+   // compute unit vector of cd plane (not normalised)
+   crossproduct(c, d, e_cd);
+
+   double f1, f2;
+
+   // compute cos between e and c_/d_ times length of e
+   f1 = e_ab[0] * c[0] + e_ab[1] * c[1] + e_ab[2] * c[2];
+   f2 = e_ab[0] * d[0] + e_ab[1] * d[1] + e_ab[2] * d[2];
+
+   // if both great circles are nearly identically
+   if ((fabs(f1) < tol) && (fabs(f2) < tol)) {
+
+      int ret_value = 1 << 4;
+   
+      // if c is between a and b
+      if (vector_is_between(a, b, c, e_ab) > 0) {
+
+         if (p != NULL) {
+            p[0] = c[0];
+            p[1] = c[1];
+            p[2] = c[2];
+         }
+
+         if (q != NULL) {
+            q[0] = -c[0];
+            q[1] = -c[1];
+            q[2] = -c[2];
+         }
+
+         ret_value |= (1 << 0) | (1 << 2);
+
+      // if d is between a and b
+      } else if (vector_is_between(a, b, d, e_ab) > 0) {
+
+         if (p != NULL) {
+            p[0] = d[0];
+            p[1] = d[1];
+            p[2] = d[2];
+         }
+
+         if (q != NULL) {
+            q[0] = -d[0];
+            q[1] = -d[1];
+            q[2] = -d[2];
+         }
+
+         ret_value |= (1 << 0) | (1 << 2);
+
+      // if a is between c and d
+      } else if (vector_is_between(c, d, a, e_cd)) {
+
+         if (p != NULL) {
+            p[0] = a[0];
+            p[1] = a[1];
+            p[2] = a[2];
+         }
+
+         if (q != NULL) {
+            q[0] = -a[0];
+            q[1] = -a[1];
+            q[2] = -a[2];
+         }
+
+         ret_value |= (1 << 0) | (1 << 2);
+
+      } else {
+
+         if (p != NULL) {
+            p[0] = a[0];
+            p[1] = a[1];
+            p[2] = a[2];
+         }
+
+         if (q != NULL) {
+            q[0] = -a[0];
+            q[1] = -a[1];
+            q[2] = -a[2];
+         }
+
+         ret_value |= 1 << 0;
+      }
+
+      return ret_value;
+  }
+
+   double n;
+   double g[3];
+
+   // compute line intersection of both planes defined by the two great circles
+   if (fabs(f1) > fabs(f2)) {
+
+      n = - (f2 / f1);
+
+      g[0] = n * c[0] + d[0];
+      g[1] = n * c[1] + d[1];
+      g[2] = n * c[2] + d[2];
+
+   } else {
+
+      n = - (f1 / f2);
+
+      g[0] = c[0] + n * d[0];
+      g[1] = c[1] + n * d[1];
+      g[2] = c[2] + n * d[2];
+   }
+
+   // normalise g
+   n = sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
+
+   g[0]=g[0]/n;
+   g[1]=g[1]/n;
+   g[2]=g[2]/n;
+
+   // determine p and q
+   double p_[3], q_[3];
+
+   p_[0]= g[0];
+   p_[1]= g[1];
+   p_[2]= g[2];
+
+   q_[0]=-p_[0];
+   q_[1]=-p_[1];
+   q_[2]=-p_[2];
+
+   // set p and q
+   if (p != 0) {
+      p[0] = p_[0];
+      p[1] = p_[1];
+      p[2] = p_[2];
+   }
+   if (q != 0) {
+      q[0] = q_[0];
+      q[1] = q_[1];
+      q[2] = q_[2];
+   }
+
+   int result;
+
+   result = 0;
+   if (vector_is_between(a, b, p_, e_ab)) result |= 1 << 0;
+   if (vector_is_between(a, b, q_, e_ab)) result |= 1 << 1;
+   if (vector_is_between(c, d, p_, e_cd)) result |= 1 << 2;
+   if (vector_is_between(c, d, q_, e_cd)) result |= 1 << 3;
+
+   return result;
+}
+
 /** \brief compute the intersection point two circles of latitude
  *
  * compute the intersection points of two circle of latitude
