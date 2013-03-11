@@ -129,6 +129,15 @@ struct edge {
 void init_grid_cell(struct grid_cell * cell);
 
 /**
+ * copies a given grid cell
+ * @param[in]  in_cell  cell to be copied
+ * @param[out] out_cell copied cell
+ * @remarks out_cell needs to be a cell that has previously been
+ *          initialised or a cell that already contains valid data
+ */
+void copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell);
+
+/**
  * converts all non great circle edges into great circle ones by approximation
  * @param[in,out] cell cell to be converted
  * @remarks the number of edges for this cell may change due to the approximation

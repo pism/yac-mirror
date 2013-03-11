@@ -52,6 +52,41 @@ void init_grid_cell(struct grid_cell * cell) {
    cell->num_corners = 0;
 }
 
+void copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell) {
+
+   int flag;
+
+   flag = ((out_cell->coordinates_x == NULL) << 0) +
+          ((out_cell->coordinates_y == NULL) << 1) +
+          ((out_cell->edge_type == NULL)     << 2);
+
+   if (flag != 0 && flag != 7)
+      abort_message("ERROR: inconsistent grid_cell data structure\n",
+                    __FILE__, __LINE__);
+
+   if ((out_cell->coordinates_x == NULL) ||
+       (in_cell.num_corners > out_cell->num_corners)) {
+
+      free(out_cell->coordinates_x);
+      free(out_cell->coordinates_y);
+      free(out_cell->edge_type);
+      out_cell->coordinates_x = malloc(in_cell.num_corners *
+                                       sizeof(*(out_cell->coordinates_x)));
+      out_cell->coordinates_y = malloc(in_cell.num_corners *
+                                       sizeof(*(out_cell->coordinates_y)));
+      out_cell->edge_type = malloc(in_cell.num_corners *
+                                   sizeof(*(out_cell->edge_type)));
+   }
+
+   memcpy(out_cell->coordinates_x, in_cell.coordinates_x,
+          in_cell.num_corners * sizeof(*(out_cell->coordinates_x)));
+   memcpy(out_cell->coordinates_y, in_cell.coordinates_y,
+          in_cell.num_corners * sizeof(*(out_cell->coordinates_y)));
+   memcpy(out_cell->edge_type, in_cell.edge_type,
+          in_cell.num_corners * sizeof(*(out_cell->edge_type)));
+   out_cell->num_corners = in_cell.num_corners;
+}
+
 void convert_grid_cell_edges_to_gc(struct grid_cell * cell) {
 
    double const tol = 1e-10;
