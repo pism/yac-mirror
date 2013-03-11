@@ -85,6 +85,8 @@ static int equal_points ( struct point point_a,  struct point point_b );
 
 static void init_point_list(struct point_list * list);
 
+static void reset_point_list(struct point_list * list);
+
 static void generate_point_list(struct point_list * list, struct grid_cell cell);
 
 static struct point_list_element *
@@ -336,6 +338,11 @@ void polygon_clipping ( unsigned N,
           if (!prev_is_inside && (prev_src_point != source_list.last))
             // remove prev_point
             remove_point(&source_list, prev_src_point);
+
+          // if we now have a polygon with only two conrners
+          if ((source_list.first != NULL) &&
+              (source_list.first->next == source_list.last))
+            reset_point_list(&source_list);
         }
 
         prev_src_point = curr_src_point;
@@ -348,6 +355,11 @@ void polygon_clipping ( unsigned N,
       // if the last point is not inside, we can delete him here
       if (!prev_is_inside)
         remove_point(&source_list, prev_src_point);
+
+      // if we now have a polygon with only two conrners
+      if ((source_list.first != NULL) &&
+          (source_list.first->next == source_list.last))
+        reset_point_list(&source_list);
 
       // if there are no more corners in the source polygon
       if (source_list.first == NULL) break;
@@ -566,10 +578,7 @@ static void init_point_list(struct point_list * list) {
   list->free_elements = NULL;
 }
 
-static void generate_point_list(struct point_list * list,
-                                struct grid_cell cell) {
-
-  /** \todo allow all types of edges -> convert if necessary*/
+static void reset_point_list(struct point_list * list) {
 
   if (list->first != NULL) {
 
@@ -578,7 +587,16 @@ static void generate_point_list(struct point_list * list,
 
     list->first = NULL;
     list->last = NULL;
-  }
+  } else
+    list->last = NULL;
+}
+
+static void generate_point_list(struct point_list * list,
+                                struct grid_cell cell) {
+
+  /** \todo allow all types of edges -> convert if necessary*/
+
+  reset_point_list(list);
 
   if (cell.num_corners == 0) return;
 
@@ -654,6 +672,8 @@ get_free_point_list_element(struct point_list * list) {
 
 static void remove_point(struct point_list * list,
                          struct point_list_element * element) {
+
+  if (list->first == NULL) return;
 
   struct point_list_element * curr = list->first;
 

@@ -699,7 +699,7 @@ int main (void) {
 #ifdef VERBOSE
   printf ("\n 9.) triangle-square intersection \n\n");
 #endif
-  /* 7.) source cell test data
+  /* 9.) source cell test data
 
     -1.5     1.5
       --------  0.5
@@ -741,6 +741,79 @@ int main (void) {
   polygons_init    ( 1, SourceCell, TargetCell, &polygons );
   polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
   if (polygons.partial_cell[0].M != 5)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
+  polygon_destroy  ( &polygons );
+
+#ifdef VERBOSE
+  printf ("\n 10.1) touching edges of two triangles \n\n");
+#endif
+  /* 10.1) source cell test data
+
+       /\     1
+      /  \
+     /    \
+    /      \
+    --------  0
+    0      2
+  */
+
+  SourceCell[0].coordinates_x[0] =  0;
+  SourceCell[0].coordinates_y[0] =  0;
+  SourceCell[0].coordinates_x[1] =  2;
+  SourceCell[0].coordinates_y[1] =  0;
+  SourceCell[0].coordinates_x[2] =  1;
+  SourceCell[0].coordinates_y[2] =  1;
+  SourceCell[0].num_corners = 3;
+
+  /* target cell test data
+
+      --------  0.0
+      \      /
+       \    /
+        \  /
+         \/    -0.5
+     0  0.5  1
+  */
+
+  TargetCell.coordinates_x[0] =  0;
+  TargetCell.coordinates_y[0] =  0;
+  TargetCell.coordinates_x[1] =  1;
+  TargetCell.coordinates_y[1] =  0;
+  TargetCell.coordinates_x[2] =  0.5;
+  TargetCell.coordinates_y[2] = -0.5;
+  TargetCell.num_corners = 3;
+
+  polygon_create   ( &polygons );
+  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
+  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 0)
+    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
+  polygon_destroy  ( &polygons );
+
+#ifdef VERBOSE
+  printf ("\n 10.2) touching edges \n\n");
+#endif
+
+  SourceCell[0].coordinates_x[0] =  160;
+  SourceCell[0].coordinates_y[0] =  65;
+  SourceCell[0].coordinates_x[1] =  180;
+  SourceCell[0].coordinates_y[1] =  65;
+  SourceCell[0].coordinates_x[2] =  180;
+  SourceCell[0].coordinates_y[2] =  90;
+  SourceCell[0].num_corners = 3;
+
+  TargetCell.coordinates_x[0] =  180;
+  TargetCell.coordinates_y[0] =  70;
+  TargetCell.coordinates_x[1] =  200;
+  TargetCell.coordinates_y[1] =  70;
+  TargetCell.coordinates_x[2] =  0;
+  TargetCell.coordinates_y[2] =  90;
+  TargetCell.num_corners = 3;
+
+  polygon_create   ( &polygons );
+  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
+  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
+  if (polygons.partial_cell[0].M != 0)
     PUT_ERR("ERROR: wrong number intersection polygon corners\n");
   polygon_destroy  ( &polygons );
 
