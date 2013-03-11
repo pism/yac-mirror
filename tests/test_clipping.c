@@ -280,7 +280,6 @@ int main (void) {
   polygon_destroy  ( &polygons );
 
 #ifdef VERBOSE
-  // it should be mentioned, that the resulting polygon is concave with 4 corners
   printf ("\n 2.e) Anticlockwise elements \n\n");
 #endif
   /* 2.e) set the source cell test data
