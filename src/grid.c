@@ -208,9 +208,19 @@ void get_grid_cell (struct grid * grid, unsigned cell_index,
                     struct grid_cell * cell) {
 
    if (grid->vtable->get_grid_cell != NULL)
-      grid->vtable->get_grid_cell(grid, cell_index, cell);
+       grid->vtable->get_grid_cell(grid, cell_index, cell);
    else
       abort_message ( "ERROR: missing implementation for get_grid_cell",
+                      __FILE__, __LINE__ );
+}
+
+void get_grid_cell_rad (struct grid * grid, unsigned cell_index,
+                        struct grid_cell * cell) {
+
+   if (grid->vtable->get_grid_cell_rad != NULL)
+       grid->vtable->get_grid_cell_rad(grid, cell_index, cell);
+   else
+      abort_message ( "ERROR: missing implementation for get_grid_cell_rad",
                       __FILE__, __LINE__ );
 }
 

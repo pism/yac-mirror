@@ -46,6 +46,14 @@
 
 #include "dep_list.h"
 
+#define EARTH_RADIUS 6371.2290
+#define PI_DOUBLE    3.14159265358979323846264338327950288
+
+static double const EarthRadius  = EARTH_RADIUS;
+static double const Pi           = PI_DOUBLE;
+static double const rad          = PI_DOUBLE / 180.0;
+static double const EarthRadius2 = EARTH_RADIUS * EARTH_RADIUS / 2.0 ;
+
 // forward declaration required by grid_vtable
 struct grid;
 struct grid_cell;
@@ -61,6 +69,7 @@ struct grid_vtable {
    struct grid * (*copy)(struct grid *);
    void (*get_2d_extent)(struct grid *, double (* extent)[2]);
    void (*get_grid_cell) (struct grid *, unsigned, struct grid_cell *);
+   void (*get_grid_cell_rad) (struct grid *, unsigned, struct grid_cell *);
    unsigned (*get_size_x_coords)(struct grid *);
    unsigned (*get_size_y_coords)(struct grid *);
    double const * (*get_x_coords)(struct grid *);
@@ -125,6 +134,7 @@ struct edge {
  * @param[in] cell object to be initialised
  * @see free_grid_cell
  * @see get_grid_cell
+ * @see get_grid_cell_rad
  */
 void init_grid_cell(struct grid_cell * cell);
 
@@ -161,6 +171,16 @@ void get_2d_grid_extent(struct grid * grid, double (* extent)[2]);
  */
 void get_grid_cell (struct grid * grid, unsigned cell_index, 
                     struct grid_cell * cell);
+
+/**
+ * gets a %grid cell from a grid object with cell corrdinates in radian
+ * @param[in] grid
+ * @param[in] cell_index local cell index of the requested cell
+ * @param[out] cell requested cell (grid_cell object has be initialised once before)
+ * @see init_grid_cell
+ */
+void get_grid_cell_rad (struct grid * grid, unsigned cell_index, 
+                        struct grid_cell * cell);
 
 /**
  * @param[in] grid

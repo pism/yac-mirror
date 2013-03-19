@@ -48,6 +48,8 @@ static struct grid * copy_grid_reg2d(struct grid * grid);
 static void get_2d_grid_extent_reg2d(struct grid * grid, double (* extent)[2]);
 static void get_grid_cell_reg2d(struct grid * grid, unsigned cell_index,
                                 struct grid_cell * cell);
+static void get_grid_cell_reg2d_rad(struct grid * grid, unsigned cell_index,
+                                    struct grid_cell * cell);
 static unsigned get_size_x_coords_reg2d(struct grid * grid);
 static unsigned get_size_y_coords_reg2d(struct grid * grid);
 static double const * get_x_coords_reg2d(struct grid * grid);
@@ -105,6 +107,7 @@ static struct grid_vtable reg2d_grid_vtable = {
    .copy                        = copy_grid_reg2d,
    .get_2d_extent               = get_2d_grid_extent_reg2d,
    .get_grid_cell               = get_grid_cell_reg2d,
+   .get_grid_cell_rad           = get_grid_cell_reg2d_rad,
    .get_size_x_coords           = get_size_x_coords_reg2d,
    .get_size_y_coords           = get_size_y_coords_reg2d,
    .get_x_coords                = get_x_coords_reg2d,
@@ -747,6 +750,46 @@ static void get_grid_cell_reg2d(struct grid * grid, unsigned cell_index,
    for (i = 0; i < 4; ++i) {
       cell->coordinates_x[i] = reg2d_grid->cell_corners_x[x_indices[i]];
       cell->coordinates_y[i] = reg2d_grid->cell_corners_y[y_indices[i]];
+   }
+
+
+   // set the edge type for the cell
+   cell->edge_type[0] = LAT_CIRCLE;
+   cell->edge_type[1] = LON_CIRCLE;
+   cell->edge_type[2] = LAT_CIRCLE;
+   cell->edge_type[3] = LON_CIRCLE;
+}
+
+static void get_grid_cell_reg2d_rad(struct grid * grid, unsigned cell_index,
+                                    struct grid_cell * cell) {
+
+   struct reg2d_grid * reg2d_grid;
+
+   reg2d_grid = (struct reg2d_grid *)grid;
+
+   unsigned num_corners;
+
+   num_corners = get_num_cell_corners_reg2d(grid, cell_index);
+
+   // if the memory for the coordinates needs to be reallocated
+   if (num_corners != cell->num_corners) {
+      cell->coordinates_x = realloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
+      cell->coordinates_y = realloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
+      cell->edge_type = realloc (cell->edge_type, num_corners * sizeof(cell->edge_type[0]));
+   }
+
+   cell->num_corners = num_corners;
+
+   // set the corners for of the cell
+   unsigned const * x_indices, * y_indices;
+   unsigned i;
+
+   x_indices = get_cell_x_coord_indices_reg2d(grid, cell_index);
+   y_indices = get_cell_y_coord_indices_reg2d(grid, cell_index);
+
+   for (i = 0; i < 4; ++i) {
+      cell->coordinates_x[i] = reg2d_grid->cell_corners_x[x_indices[i]]*rad;
+      cell->coordinates_y[i] = reg2d_grid->cell_corners_y[y_indices[i]]*rad;
    }
 
 
