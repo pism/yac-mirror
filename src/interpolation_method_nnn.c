@@ -84,8 +84,6 @@
 
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 
-static double const rad = 3.14159265358979323846 / 180.0;
-
 static void
 do_search_interpolation_method_nnn(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,

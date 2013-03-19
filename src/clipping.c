@@ -56,8 +56,6 @@ static int const END_OF_POLYGON = 1;
 
 static int const edgeVertex = 1;
 
-static double const rad = 3.14159265358979323846 / 180.0;
-
 struct point_list_element {
 
   double vec_coords[3];
@@ -282,7 +280,7 @@ void polygon_clipping ( unsigned N,
 
         if ((((curr_is_inside == 0) && (prev_is_inside != 0)) ||
              ((curr_is_inside != 0) && (prev_is_inside == 0))) &&
-            ((curr_is_inside != 2) && (prev_is_inside != 2))){
+             ((curr_is_inside != 2) && (prev_is_inside != 2))){
 
           double p[3], q[3];
           int intersect;
@@ -481,7 +479,7 @@ static int equal_points ( struct point point_a,  struct point point_b ) {
 
   /* required, otherwise we get intersections on vertices twice. */
 
-  int ep = ( fabs(get_angle_deg(point_a.lon,point_b.lon)) < tol &&
+  int ep = ( fabs(get_angle_rad(point_a.lon,point_b.lon)) < tol &&
              fabs(point_a.lat - point_b.lat)              < tol );
 
   /* special case for pole */
@@ -608,13 +606,13 @@ static void generate_point_list(struct point_list * list,
   struct point_list_element * curr = get_free_point_list_element(list);
 
   list->first = curr;
-  LLtoXYZ_deg(cell.coordinates_x[0], cell.coordinates_y[0], curr->vec_coords);
+  LLtoXYZ_rad(cell.coordinates_x[0], cell.coordinates_y[0], curr->vec_coords);
 
   for (unsigned i = 1; i < cell.num_corners; ++i) {
 
     double vec_coords[3];
 
-    LLtoXYZ_deg(cell.coordinates_x[i], cell.coordinates_y[i], vec_coords);
+    LLtoXYZ_rad(cell.coordinates_x[i], cell.coordinates_y[i], vec_coords);
 
     // if the new point is identical to the first or the previouse one
     // -> ignore it (might happen at pole corners)
@@ -728,7 +726,7 @@ static void generate_polygon(struct point_list * list, unsigned n,
 
     struct point p;
 
-    XYZtoLL_deg(curr->vec_coords, &p);
+    XYZtoLL_rad(curr->vec_coords, &p);
 
     if (polygon_add_vertex(n, p, polygons) == END_OF_POLYGON)
       abort_message("ERROR: no corner should occur twice in the intersection polygon\n",

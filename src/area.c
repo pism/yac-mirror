@@ -39,14 +39,6 @@
 #include "clipping.h"
 #include "grid.h"
 
-#define EARTH_RADIUS 6371.2290
-#define PI_DOUBLE    3.14159265358979323846264338327950288
-
-static double const EarthRadius  = EARTH_RADIUS;
-static double const Pi           = PI_DOUBLE;
-static double const rad          = PI_DOUBLE / 180.0;
-static double const EarthRadius2 = EARTH_RADIUS * EARTH_RADIUS / 2.0 ;
-
 static void LLtoXYZ(double lon, double lat, struct vector_3d * p_out );
 
 static double scalar_product ( struct vector_3d a, struct vector_3d b );
@@ -70,10 +62,10 @@ double polygon_approx_area ( struct polygon polygon ) {
   M = polygon.M;
 
   for ( m = 0; m < M; m++ ) {
-    SUM += ( polygon.vertex[(m+2)%M].lon - polygon.vertex[m].lon ) * sin(rad*polygon.vertex[(m+1)%M].lat);
+    SUM += ( polygon.vertex[(m+2)%M].lon - polygon.vertex[m].lon ) * sin(polygon.vertex[(m+1)%M].lat);
   }
 
-  area = -EarthRadius2 * rad * SUM;
+  area = -EarthRadius2 * SUM;
 
   return area;
 }
@@ -107,7 +99,7 @@ double triangle_area ( struct polygon polygon ) {
   /* Convert into cartesian coordiantes */
 
   for ( m = 0; m < M; m++ ) {
-    LLtoXYZ ( polygon.vertex[m].lon*rad, polygon.vertex[m].lat*rad, &p[m]);
+    LLtoXYZ ( polygon.vertex[m].lon, polygon.vertex[m].lat, &p[m]);
   }
 
   triangle.x0 = p[0];
@@ -210,7 +202,7 @@ double polygon_area ( struct polygon polygon ) {
   /* Convert into cartesian coordinates */
 
   for ( m = 0; m < M; m++ ) {
-    LLtoXYZ ( polygon.vertex[m].lon*rad, polygon.vertex[m].lat*rad, &p[m]);
+    LLtoXYZ ( polygon.vertex[m].lon, polygon.vertex[m].lat, &p[m]);
   }
 
   /* First, compute cross products Uij = Vi x Vj. */
@@ -368,10 +360,10 @@ double partial_area ( struct point vertexc, struct point vertexf, struct point v
 
 double inner_angle ( double plat, double plon, double qlat, double qlon ) {
 
-  double t = sin((qlon-plon)*rad)*cos(qlat*rad);
+  double t = sin((qlon-plon))*cos(qlat);
 
-  double b = sin(qlat*rad)*cos(plat*rad)
-           - cos(qlat*rad)*sin(plat*rad) * cos((qlon-plon)*rad);
+  double b = sin(qlat)*cos(plat)
+           - cos(qlat)*sin(plat) * cos((qlon-plon));
 
   return atan2(b,t);
 }

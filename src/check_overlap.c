@@ -46,16 +46,14 @@
 #include "utils.h"
 
 static double const tol = 1.0e-12;
-static double const pi = 3.14159265358979323846;
-static double const rad = 3.14159265358979323846 / 180.0;
 static double const deg = 180.0 / 3.14159265358979323846;
 
 /** \brief compute longitude angle between two points in radian 
 **/
 double get_angle_rad(double a_lon, double b_lon) {
 
-   while (a_lon - b_lon >   pi) b_lon += 2 * pi;
-   while (a_lon - b_lon < - pi) b_lon -= 2 * pi;
+   while (a_lon - b_lon >   Pi) b_lon += 2 * Pi;
+   while (a_lon - b_lon < - Pi) b_lon -= 2 * Pi;
 
    return a_lon - b_lon;
 }
@@ -80,7 +78,7 @@ void XYZtoLL_rad (double p_in[], struct point * p_out) {
     http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
 
    p_out->lon = atan2(p_in[1] , p_in[0]);
-   p_out->lat = acos(p_in[2]) - (pi * 0.5);
+   p_out->lat = acos(p_in[2]) - (Pi * 0.5);
 }
 
 void XYZtoLL_deg (double p_in[], struct point * p_out) {
