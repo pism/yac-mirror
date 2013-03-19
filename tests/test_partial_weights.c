@@ -108,14 +108,14 @@ int main (void) {
              -0.5         
   */
 
-  TargetCell.coordinates_x[0] =  0.5;
-  TargetCell.coordinates_y[0] =  0.0;
-  TargetCell.coordinates_x[1] =  0.0;
-  TargetCell.coordinates_y[1] =  0.7;
-  TargetCell.coordinates_x[2] = -0.5;
-  TargetCell.coordinates_y[2] =  0.0;
-  TargetCell.coordinates_x[3] =  0.0;
-  TargetCell.coordinates_y[3] = -0.5;
+  TargetCell.coordinates_x[0] =  0.5*rad;
+  TargetCell.coordinates_y[0] =  0.0*rad;
+  TargetCell.coordinates_x[1] =  0.0*rad;
+  TargetCell.coordinates_y[1] =  0.7*rad;
+  TargetCell.coordinates_x[2] = -0.5*rad;
+  TargetCell.coordinates_y[2] =  0.0*rad;
+  TargetCell.coordinates_x[3] =  0.0*rad;
+  TargetCell.coordinates_y[3] = -0.5*rad;
 
   /* source cell test data
 
@@ -136,41 +136,41 @@ int main (void) {
                       -0.6
   */
 
-  SourceCell[0].coordinates_x[0] =  1.0;
-  SourceCell[0].coordinates_y[0] =  1.8;
-  SourceCell[0].coordinates_x[1] =  0.0;
-  SourceCell[0].coordinates_y[1] =  1.8;
-  SourceCell[0].coordinates_x[2] =  0.0;
-  SourceCell[0].coordinates_y[2] =  0.6;
-  SourceCell[0].coordinates_x[3] =  1.0;
-  SourceCell[0].coordinates_y[3] =  0.6;
+  SourceCell[0].coordinates_x[0] =  1.0*rad;
+  SourceCell[0].coordinates_y[0] =  1.8*rad;
+  SourceCell[0].coordinates_x[1] =  0.0*rad;
+  SourceCell[0].coordinates_y[1] =  1.8*rad;
+  SourceCell[0].coordinates_x[2] =  0.0*rad;
+  SourceCell[0].coordinates_y[2] =  0.6*rad;
+  SourceCell[0].coordinates_x[3] =  1.0*rad;
+  SourceCell[0].coordinates_y[3] =  0.6*rad;
 
   SourceCell[1].coordinates_x[0] =  SourceCell[0].coordinates_x[1];
   SourceCell[1].coordinates_y[0] =  SourceCell[0].coordinates_y[1];
-  SourceCell[1].coordinates_x[1] = -1.0;
-  SourceCell[1].coordinates_y[1] =  1.8;
-  SourceCell[1].coordinates_x[2] = -1.0;
-  SourceCell[1].coordinates_y[2] =  0.6;
+  SourceCell[1].coordinates_x[1] = -1.0*rad;
+  SourceCell[1].coordinates_y[1] =  1.8*rad;
+  SourceCell[1].coordinates_x[2] = -1.0*rad;
+  SourceCell[1].coordinates_y[2] =  0.6*rad;
   SourceCell[1].coordinates_x[3] =  SourceCell[0].coordinates_x[2];
   SourceCell[1].coordinates_y[3] =  SourceCell[0].coordinates_y[2];
 
   SourceCell[2].coordinates_x[0] =  SourceCell[0].coordinates_x[2];
   SourceCell[2].coordinates_y[0] =  SourceCell[0].coordinates_y[2];
-  SourceCell[2].coordinates_x[1] = -1.0;
-  SourceCell[2].coordinates_y[1] =  0.6;
-  SourceCell[2].coordinates_x[2] = -1.0;
-  SourceCell[2].coordinates_y[2] = -0.6;
-  SourceCell[2].coordinates_x[3] =  0.0;
-  SourceCell[2].coordinates_y[3] = -0.6; 
+  SourceCell[2].coordinates_x[1] = -1.0*rad;
+  SourceCell[2].coordinates_y[1] =  0.6*rad;
+  SourceCell[2].coordinates_x[2] = -1.0*rad;
+  SourceCell[2].coordinates_y[2] = -0.6*rad;
+  SourceCell[2].coordinates_x[3] =  0.0*rad;
+  SourceCell[2].coordinates_y[3] = -0.6*rad; 
 
   SourceCell[3].coordinates_x[0] =  SourceCell[0].coordinates_x[3];
   SourceCell[3].coordinates_y[0] =  SourceCell[0].coordinates_y[3];
   SourceCell[3].coordinates_x[1] =  SourceCell[0].coordinates_x[2];
   SourceCell[3].coordinates_y[1] =  SourceCell[0].coordinates_y[2];
-  SourceCell[3].coordinates_x[2] =  0.0;
-  SourceCell[3].coordinates_y[2] = -0.6;
-  SourceCell[3].coordinates_x[3] =  1.0;
-  SourceCell[3].coordinates_y[3] = -0.6; 
+  SourceCell[3].coordinates_x[2] =  0.0*rad;
+  SourceCell[3].coordinates_y[2] = -0.6*rad;
+  SourceCell[3].coordinates_x[3] =  1.0*rad;
+  SourceCell[3].coordinates_y[3] = -0.6*rad; 
 
   polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
 
@@ -220,50 +220,50 @@ int main (void) {
 
   */
 
-  TargetCell.coordinates_x[0] =    0.0;
-  TargetCell.coordinates_y[0] =   89.5;
-  TargetCell.coordinates_x[1] =   90.0;
-  TargetCell.coordinates_y[1] =   89.5;
-  TargetCell.coordinates_x[2] = -180.0;
-  TargetCell.coordinates_y[2] =   89.5;
-  TargetCell.coordinates_x[3] =  -90.0;
-  TargetCell.coordinates_y[3] =   89.5;
+  TargetCell.coordinates_x[0] =    0.0*rad;
+  TargetCell.coordinates_y[0] =   89.5*rad;
+  TargetCell.coordinates_x[1] =   90.0*rad;
+  TargetCell.coordinates_y[1] =   89.5*rad;
+  TargetCell.coordinates_x[2] = -180.0*rad;
+  TargetCell.coordinates_y[2] =   89.5*rad;
+  TargetCell.coordinates_x[3] =  -90.0*rad;
+  TargetCell.coordinates_y[3] =   89.5*rad;
 
-  SourceCell[0].coordinates_x[0] =   45.0;
-  SourceCell[0].coordinates_y[0] =   88.5;
-  SourceCell[0].coordinates_x[1] =   90.0;
-  SourceCell[0].coordinates_y[1] =   89.0;
-  SourceCell[0].coordinates_x[2] = -180.0;
-  SourceCell[0].coordinates_y[2] =   90.0;
-  SourceCell[0].coordinates_x[3] =    0.0;
-  SourceCell[0].coordinates_y[3] =   89.0;
+  SourceCell[0].coordinates_x[0] =   45.0*rad;
+  SourceCell[0].coordinates_y[0] =   88.5*rad;
+  SourceCell[0].coordinates_x[1] =   90.0*rad;
+  SourceCell[0].coordinates_y[1] =   89.0*rad;
+  SourceCell[0].coordinates_x[2] = -180.0*rad;
+  SourceCell[0].coordinates_y[2] =   90.0*rad;
+  SourceCell[0].coordinates_x[3] =    0.0*rad;
+  SourceCell[0].coordinates_y[3] =   89.0*rad;
 
   SourceCell[1].coordinates_x[0] =  SourceCell[0].coordinates_x[1];
   SourceCell[1].coordinates_y[0] =  SourceCell[0].coordinates_y[1];
-  SourceCell[1].coordinates_x[1] =  135.0;
-  SourceCell[1].coordinates_y[1] =   88.5;
-  SourceCell[1].coordinates_x[2] = -180.0;
-  SourceCell[1].coordinates_y[2] =   89.0;
+  SourceCell[1].coordinates_x[1] =  135.0*rad;
+  SourceCell[1].coordinates_y[1] =   88.5*rad;
+  SourceCell[1].coordinates_x[2] = -180.0*rad;
+  SourceCell[1].coordinates_y[2] =   89.0*rad;
   SourceCell[1].coordinates_x[3] =  SourceCell[0].coordinates_x[2];
   SourceCell[1].coordinates_y[3] =  SourceCell[0].coordinates_y[2];
 
   SourceCell[2].coordinates_x[0] =  SourceCell[0].coordinates_x[2];
   SourceCell[2].coordinates_y[0] =  SourceCell[0].coordinates_y[2];
-  SourceCell[2].coordinates_x[1] = -180.0;
-  SourceCell[2].coordinates_y[1] =   89.0;
-  SourceCell[2].coordinates_x[2] = -135.0;
-  SourceCell[2].coordinates_y[2] =   88.5;
-  SourceCell[2].coordinates_x[3] =  -90.0;
-  SourceCell[2].coordinates_y[3] =   89.0; 
+  SourceCell[2].coordinates_x[1] = -180.0*rad;
+  SourceCell[2].coordinates_y[1] =   89.0*rad;
+  SourceCell[2].coordinates_x[2] = -135.0*rad;
+  SourceCell[2].coordinates_y[2] =   88.5*rad;
+  SourceCell[2].coordinates_x[3] =  -90.0*rad;
+  SourceCell[2].coordinates_y[3] =   89.0*rad; 
 
   SourceCell[3].coordinates_x[0] =  SourceCell[0].coordinates_x[3];
   SourceCell[3].coordinates_y[0] =  SourceCell[0].coordinates_y[3];
   SourceCell[3].coordinates_x[1] =  SourceCell[0].coordinates_x[2];
   SourceCell[3].coordinates_y[1] =  SourceCell[0].coordinates_y[2];
-  SourceCell[3].coordinates_x[2] =  -90.0;
-  SourceCell[3].coordinates_y[2] =   89.0;
-  SourceCell[3].coordinates_x[3] =  -45.0;
-  SourceCell[3].coordinates_y[3] =   88.5; 
+  SourceCell[3].coordinates_x[2] =  -90.0*rad;
+  SourceCell[3].coordinates_y[2] =   89.0*rad;
+  SourceCell[3].coordinates_x[3] =  -45.0*rad;
+  SourceCell[3].coordinates_y[3] =   88.5*rad; 
 
   polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
 
@@ -307,23 +307,23 @@ int main (void) {
     SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
   }
 
-  TargetCell.coordinates_x[0] =  -180.0;
-  TargetCell.coordinates_y[0] =   -90.0;
-  TargetCell.coordinates_x[1] =  -150.0;
-  TargetCell.coordinates_y[1] =   -90.0;
-  TargetCell.coordinates_x[2] =  -150.0;
-  TargetCell.coordinates_y[2] =   -60.0;
-  TargetCell.coordinates_x[3] =  -180.0;
-  TargetCell.coordinates_y[3] =   -60.0;
+  TargetCell.coordinates_x[0] =  -180.0*rad;
+  TargetCell.coordinates_y[0] =   -90.0*rad;
+  TargetCell.coordinates_x[1] =  -150.0*rad;
+  TargetCell.coordinates_y[1] =   -90.0*rad;
+  TargetCell.coordinates_x[2] =  -150.0*rad;
+  TargetCell.coordinates_y[2] =   -60.0*rad;
+  TargetCell.coordinates_x[3] =  -180.0*rad;
+  TargetCell.coordinates_y[3] =   -60.0*rad;
 
-  SourceCell[0].coordinates_x[0] = -180.0;
-  SourceCell[0].coordinates_y[0] =  -90.0;
-  SourceCell[0].coordinates_x[1] = -150.0;
-  SourceCell[0].coordinates_y[1] =  -90.0;
-  SourceCell[0].coordinates_x[2] = -150.0;
-  SourceCell[0].coordinates_y[2] =  -60.0;
-  SourceCell[0].coordinates_x[3] = -180.0;
-  SourceCell[0].coordinates_y[3] =  -60.0;
+  SourceCell[0].coordinates_x[0] = -180.0*rad;
+  SourceCell[0].coordinates_y[0] =  -90.0*rad;
+  SourceCell[0].coordinates_x[1] = -150.0*rad;
+  SourceCell[0].coordinates_y[1] =  -90.0*rad;
+  SourceCell[0].coordinates_x[2] = -150.0*rad;
+  SourceCell[0].coordinates_y[2] =  -60.0*rad;
+  SourceCell[0].coordinates_x[3] = -180.0*rad;
+  SourceCell[0].coordinates_y[3] =  -60.0*rad;
 
   polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
 
@@ -349,23 +349,23 @@ int main (void) {
   printf (" ---------- test 4.) ----------- \n");
 #endif
 
-  TargetCell.coordinates_x[0] =  -180.0;
-  TargetCell.coordinates_y[0] =    60.0;
-  TargetCell.coordinates_x[1] =  -150.0;
-  TargetCell.coordinates_y[1] =    60.0;
-  TargetCell.coordinates_x[2] =  -150.0;
-  TargetCell.coordinates_y[2] =    90.0;
-  TargetCell.coordinates_x[3] =  -180.0;
-  TargetCell.coordinates_y[3] =    90.0;
+  TargetCell.coordinates_x[0] =  -180.0*rad;
+  TargetCell.coordinates_y[0] =    60.0*rad;
+  TargetCell.coordinates_x[1] =  -150.0*rad;
+  TargetCell.coordinates_y[1] =    60.0*rad;
+  TargetCell.coordinates_x[2] =  -150.0*rad;
+  TargetCell.coordinates_y[2] =    90.0*rad;
+  TargetCell.coordinates_x[3] =  -180.0*rad;
+  TargetCell.coordinates_y[3] =    90.0*rad;
 
-  SourceCell[0].coordinates_x[0] = -180.0;
-  SourceCell[0].coordinates_y[0] =   60.0;
-  SourceCell[0].coordinates_x[1] = -150.0;
-  SourceCell[0].coordinates_y[1] =   60.0;
-  SourceCell[0].coordinates_x[2] = -150.0;
-  SourceCell[0].coordinates_y[2] =   90.0;
-  SourceCell[0].coordinates_x[3] = -180.0;
-  SourceCell[0].coordinates_y[3] =   90.0;
+  SourceCell[0].coordinates_x[0] = -180.0*rad;
+  SourceCell[0].coordinates_y[0] =   60.0*rad;
+  SourceCell[0].coordinates_x[1] = -150.0*rad;
+  SourceCell[0].coordinates_y[1] =   60.0*rad;
+  SourceCell[0].coordinates_x[2] = -150.0*rad;
+  SourceCell[0].coordinates_y[2] =   90.0*rad;
+  SourceCell[0].coordinates_x[3] = -180.0*rad;
+  SourceCell[0].coordinates_y[3] =   90.0*rad;
 
   polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
 
@@ -409,41 +409,41 @@ int main (void) {
     SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
   }
 
-  TargetCell.coordinates_x[0] =    25.0;
-  TargetCell.coordinates_y[0] =    75.0;
-  TargetCell.coordinates_x[1] =    30.0;
-  TargetCell.coordinates_y[1] =    75.0;
-  TargetCell.coordinates_x[2] =    30.0;
-  TargetCell.coordinates_y[2] =    80.0;
-  TargetCell.coordinates_x[3] =    25.0;
-  TargetCell.coordinates_y[3] =    80.0;
+  TargetCell.coordinates_x[0] =    25.0*rad;
+  TargetCell.coordinates_y[0] =    75.0*rad;
+  TargetCell.coordinates_x[1] =    30.0*rad;
+  TargetCell.coordinates_y[1] =    75.0*rad;
+  TargetCell.coordinates_x[2] =    30.0*rad;
+  TargetCell.coordinates_y[2] =    80.0*rad;
+  TargetCell.coordinates_x[3] =    25.0*rad;
+  TargetCell.coordinates_y[3] =    80.0*rad;
 
-  SourceCell[0].coordinates_x[0] =   30.0;
-  SourceCell[0].coordinates_y[0] =   75.0;
-  SourceCell[0].coordinates_x[1] =   35.0;
-  SourceCell[0].coordinates_y[1] =   75.0;
-  SourceCell[0].coordinates_x[2] =   35.0;
-  SourceCell[0].coordinates_y[2] =   80.0;
-  SourceCell[0].coordinates_x[3] =   30.0;
-  SourceCell[0].coordinates_y[3] =   80.0;
+  SourceCell[0].coordinates_x[0] =   30.0*rad;
+  SourceCell[0].coordinates_y[0] =   75.0*rad;
+  SourceCell[0].coordinates_x[1] =   35.0*rad;
+  SourceCell[0].coordinates_y[1] =   75.0*rad;
+  SourceCell[0].coordinates_x[2] =   35.0*rad;
+  SourceCell[0].coordinates_y[2] =   80.0*rad;
+  SourceCell[0].coordinates_x[3] =   30.0*rad;
+  SourceCell[0].coordinates_y[3] =   80.0*rad;
 
-  SourceCell[1].coordinates_x[0] =   25.0;
-  SourceCell[1].coordinates_y[0] =   75.0;
-  SourceCell[1].coordinates_x[1] =   30.0;
-  SourceCell[1].coordinates_y[1] =   75.0;
-  SourceCell[1].coordinates_x[2] =   30.0;
-  SourceCell[1].coordinates_y[2] =   80.0;
-  SourceCell[1].coordinates_x[3] =   25.0;
-  SourceCell[1].coordinates_y[3] =   80.0;
+  SourceCell[1].coordinates_x[0] =   25.0*rad;
+  SourceCell[1].coordinates_y[0] =   75.0*rad;
+  SourceCell[1].coordinates_x[1] =   30.0*rad;
+  SourceCell[1].coordinates_y[1] =   75.0*rad;
+  SourceCell[1].coordinates_x[2] =   30.0*rad;
+  SourceCell[1].coordinates_y[2] =   80.0*rad;
+  SourceCell[1].coordinates_x[3] =   25.0*rad;
+  SourceCell[1].coordinates_y[3] =   80.0*rad;
 
-  SourceCell[2].coordinates_x[0] =   20.0;
-  SourceCell[2].coordinates_y[0] =   75.0;
-  SourceCell[2].coordinates_x[1] =   25.0;
-  SourceCell[2].coordinates_y[1] =   75.0;
-  SourceCell[2].coordinates_x[2] =   25.0;
-  SourceCell[2].coordinates_y[2] =   80.0;
-  SourceCell[2].coordinates_x[3] =   20.0;
-  SourceCell[2].coordinates_y[3] =   80.0;
+  SourceCell[2].coordinates_x[0] =   20.0*rad;
+  SourceCell[2].coordinates_y[0] =   75.0*rad;
+  SourceCell[2].coordinates_x[1] =   25.0*rad;
+  SourceCell[2].coordinates_y[1] =   75.0*rad;
+  SourceCell[2].coordinates_x[2] =   25.0*rad;
+  SourceCell[2].coordinates_y[2] =   80.0*rad;
+  SourceCell[2].coordinates_x[3] =   20.0*rad;
+  SourceCell[2].coordinates_y[3] =   80.0*rad;
 
   polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
 

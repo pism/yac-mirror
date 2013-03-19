@@ -124,7 +124,7 @@ void convert_grid_cell_edges_to_gc(struct grid_cell * cell) {
       }
 
       // if the circle of latitude is on a pole -> skip this edge
-      if (fabs(90.0 - fabs(cell->coordinates_y[i])) < tol)
+      if (fabs(Pi_2 - fabs(cell->coordinates_y[i])) < tol)
          continue;
 
       new_num_corners += num_corners_per_lat_circle;
@@ -153,7 +153,7 @@ void convert_grid_cell_edges_to_gc(struct grid_cell * cell) {
          curr_edge_index++;
 
       // if the circle of latitude is on a pole -> skip this edge
-      } else if (fabs(90.0 - fabs(cell->coordinates_y[i])) < tol) {
+      } else if (fabs(Pi_2 - fabs(cell->coordinates_y[i])) < tol) {
 
          // continue without adding a new corner
          continue;
@@ -161,7 +161,7 @@ void convert_grid_cell_edges_to_gc(struct grid_cell * cell) {
       } else {
 
          // approximate the current circle of latitude
-         double part_angle = -get_angle_deg(cell->coordinates_x[i],
+         double part_angle = -get_angle_rad(cell->coordinates_x[i],
                                             cell->coordinates_x[(i+1)%cell->num_corners]) /
                              (double) num_corners_per_lat_circle;
 
@@ -208,9 +208,19 @@ void get_grid_cell (struct grid * grid, unsigned cell_index,
                     struct grid_cell * cell) {
 
    if (grid->vtable->get_grid_cell != NULL)
-      grid->vtable->get_grid_cell(grid, cell_index, cell);
+       grid->vtable->get_grid_cell(grid, cell_index, cell);
    else
       abort_message ( "ERROR: missing implementation for get_grid_cell",
+                      __FILE__, __LINE__ );
+}
+
+void get_grid_cell_deg (struct grid * grid, unsigned cell_index,
+                        struct grid_cell * cell) {
+
+   if (grid->vtable->get_grid_cell_deg != NULL)
+       grid->vtable->get_grid_cell_deg(grid, cell_index, cell);
+   else
+      abort_message ( "ERROR: missing implementation for get_grid_cell_deg",
                       __FILE__, __LINE__ );
 }
 
@@ -555,27 +565,28 @@ struct dep_list get_cell_neigh_dep_list(struct grid * grid) {
 unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon, 
                                                  double * const corners_lat) {
 
+   double const tol = 1e-10;
+
    unsigned i;
 
    int sense;
 
    // test if any corner is directly on the pole
    for (i = 0; i < num_corners; ++i)
-      if (fabs(corners_lat[i]) == 90.0) return 1;
-
+      if (fabs(Pi_2 - fabs(corners_lat[i])) < tol ) return 1;
    sense = 0;
 
    // for all edges
 
    for (i = 0; i < num_corners-1; ++i) {
 
-      if (get_angle_deg(corners_lon[i+1], corners_lon[i]) >= 0.0)
+      if (get_angle_rad(corners_lon[i+1], corners_lon[i]) >= 0.0)
          ++sense;
       else 
          --sense;
    }
 
-   if (get_angle_deg(corners_lon[0], corners_lon[num_corners-1]) >= 0.0)
+   if (get_angle_rad(corners_lon[0], corners_lon[num_corners-1]) >= 0.0)
       ++sense;
    else 
       --sense;

@@ -79,7 +79,7 @@ struct triangle_3d {
   * described in a clockwise direction, the area computed will be negative.)
   *
   * The location of each vertex is given by latitude and longitude. In this
-  * algorithm, latitude and longitude are expressed in radians.
+  * algorithm, latitude and longitude are expressed in radian.
   *
   * Latitude is zero at the equator; north is positive, south is negative.
   * The latitude of point i is denoted by lat.i or lat.(i)

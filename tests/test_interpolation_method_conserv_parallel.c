@@ -165,13 +165,20 @@ void source_main(struct communicator global_comm,
    struct grid * grid;
    unsigned num_cells[4][2] = {{4,3}, {4,3}, {4,4}, {4,4}};
    unsigned cyclic[2] = {0,0};
-   double coordiantes_x[4][5] = {{-3,-2,-1,0,1},{-1,0,1,2,3},
+   double coordinates_x[4][5] = {{-3,-2,-1,0,1},{-1,0,1,2,3},
                                  {-3,-2,-1,0,1},{-1,0,1,2,3}};
-   double coordiantes_y[4][5] = {{-3,-2,-1,0},{-3,-2,-1,0},
+   double coordinates_y[4][5] = {{-3,-2,-1,0},{-3,-2,-1,0},
                                  {-2,-1,0,1,2},{-2,-1,0,1,2}};
 
-   grid = reg2d_grid_new(coordiantes_x[my_source_rank],
-                         coordiantes_y[my_source_rank],
+   for ( unsigned i = 0; i < 4; ++i ) {
+      for ( unsigned j = 0; i < 5; ++i ) {
+         coordinates_x[i][j] *= rad;
+         coordinates_y[i][j] *= rad;
+      }
+   }
+
+   grid = reg2d_grid_new(coordinates_x[my_source_rank],
+                         coordinates_y[my_source_rank],
                          num_cells[my_source_rank], cyclic);
 
    struct subdomain subdomain;
@@ -406,16 +413,23 @@ void target_main(struct communicator global_comm,
    struct grid * grid;
    unsigned num_cells[4][2] = {{4,4},{3,4},{3,4},{4,4}};
    unsigned cyclic[2] = {0,0};
-   double coordiantes_x[4][5] = {{-2.5,-1.5,-0.5,0.5,1.5},
+   double coordinates_x[4][5] = {{-2.5,-1.5,-0.5,0.5,1.5},
                                  {-0.5,0.5,1.5,2.5},
                                  {-2.5,-1.5,-0.5,0.5},
                                  {-1.5,-0.5,0.5,1.5,2.5}};
-   double coordiantes_y[4][5] = {{-2.5,-1.5,-0.5,0.5,1.5},
+   double coordinates_y[4][5] = {{-2.5,-1.5,-0.5,0.5,1.5},
                                  {-2.5,-1.5,-0.5,0.5,1.5},
                                  {-0.5,0.5,1.5,2.5,3.5},
                                  {-0.5,0.5,1.5,2.5,3.5}};
 
-   grid = reg2d_grid_new(coordiantes_x[my_target_rank], coordiantes_y[my_target_rank],
+   for ( unsigned i = 0; i < 4; ++i ) {
+      for ( unsigned j = 0; i < 5; ++i ) {
+         coordinates_x[i][j] *= rad;
+         coordinates_y[i][j] *= rad;
+      }
+   }
+
+   grid = reg2d_grid_new(coordinates_x[my_target_rank], coordinates_y[my_target_rank],
                          num_cells[my_target_rank], cyclic);
 
    struct subdomain subdomain;

@@ -44,15 +44,13 @@
  **/
 
 static double const tol = 1.0e-12;
-static double const pi = 3.14159265358979323846;
-static double const rad = 3.14159265358979323846 / 180.0;
 
 double get_vector_angle_rad(double a_vector[3], double b_vector[3]) {
 
    double temp = a_vector[0]*b_vector[0]+a_vector[1]*b_vector[1]+a_vector[2]*b_vector[2];
 
    if (temp >= 1) return 0;
-   if (temp <= -1) return pi;
+   if (temp <= -1) return Pi;
 
    return acos(temp);
 }
@@ -74,7 +72,7 @@ double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
    temp = sin(a_lat)*sin(b_lat)+cos(a_lat)*cos(b_lat)*cos(a_lon - b_lon);
 
    if (temp >= 1) return 0;
-   if (temp <= -1) return pi;
+   if (temp <= -1) return Pi;
 
    return acos(temp);
 
@@ -118,7 +116,7 @@ double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
 
 void LLtoXYZ_rad(double lon, double lat, double p_out[]) {
 
-   lat += pi * 0.5;
+   lat += Pi * 0.5;
    p_out[0] = sin(lat) * cos(lon);
    p_out[1] = sin(lat) * sin(lon);
    p_out[2] = cos(lat);
@@ -134,7 +132,7 @@ void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
    lon *= rad;
    lat *= rad;
 
-   lat += pi * 0.5;
+   lat += Pi * 0.5;
    p_out[0] = sin(lat) * cos(lon);
    p_out[1] = sin(lat) * sin(lon);
    p_out[2] = cos(lat);
@@ -142,7 +140,7 @@ void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
 
 static void XYZtoLL_ (double p_in[], double * lon, double * lat) {
    *lon = atan2(p_in[1] , p_in[0]);
-   *lat = acos(p_in[2]) - pi * 0.5;
+   *lat = acos(p_in[2]) - Pi * 0.5;
 }
 
 static void normalise_vector(double v[]) {
@@ -348,7 +346,7 @@ void get_grid_bounding_circle(struct grid * grid,
 
    get_grid_cell(grid, 0, &cell);
 
-   get_cell_bounding_circle_deg(cell, bnd_circle);
+   get_cell_bounding_circle_rad(cell, bnd_circle);
 
    unsigned i;
    struct bounding_circle curr_bnd_circle;
@@ -357,7 +355,7 @@ void get_grid_bounding_circle(struct grid * grid,
    for (i = 1; i < num_grid_cells; ++i) {
 
       get_grid_cell(grid, i, &cell);
-      get_cell_bounding_circle_deg(cell, &curr_bnd_circle);
+      get_cell_bounding_circle_rad(cell, &curr_bnd_circle);
 
       // check whether the bounding circle of the cell is within the current
       // global bounding circle
@@ -392,7 +390,7 @@ unsigned point_in_bounding_circle(struct point point,
 
    double point_vector[3];
 
-   LLtoXYZ_deg(point.lon, point.lat, point_vector);
+   LLtoXYZ_rad(point.lon, point.lat, point_vector);
 
    return bnd_circle->inc_angle + tol >=
           get_vector_angle_rad(bnd_circle->base_vector, point_vector);
@@ -422,7 +420,7 @@ void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
 
       for (j = 0; j < cell.num_corners; ++j) {
 
-         dist = get_dist_rad(cell.coordinates_x[j]*rad, cell.coordinates_y[j]*rad,
+         dist = get_dist_rad(cell.coordinates_x[j], cell.coordinates_y[j],
                              extent.base_point[0], extent.base_point[1]);
 
          if (dist - tol <= extent.inc_angle) {

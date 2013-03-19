@@ -48,6 +48,8 @@ static struct grid * copy_grid_curve2d(struct grid * grid);
 static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2]);
 static void get_grid_cell_curve2d(struct grid * grid, unsigned cell_index,
                                   struct grid_cell * cell);
+static void get_grid_cell_curve2d_deg(struct grid * grid, unsigned cell_index,
+                                      struct grid_cell * cell);
 static unsigned get_size_x_coords_curve2d(struct grid * grid);
 static unsigned get_size_y_coords_curve2d(struct grid * grid);
 static void set_x_coords_curve2d(struct grid * grid, double * x_coords);
@@ -106,6 +108,7 @@ static struct grid_vtable curve2d_grid_vtable = {
    .copy                        = copy_grid_curve2d,
    .get_2d_extent               = get_2d_grid_extent_curve2d,
    .get_grid_cell               = get_grid_cell_curve2d,
+   .get_grid_cell_deg           = get_grid_cell_curve2d_deg,
    .get_size_x_coords           = get_size_x_coords_curve2d,
    .get_size_y_coords           = get_size_y_coords_curve2d,
    .get_x_coords                = get_x_coords_curve2d,
@@ -712,12 +715,59 @@ static void get_grid_cell_curve2d(struct grid * grid, unsigned cell_index,
 
    // set the edge type for the cell
    for (i = 0; i < cell->num_corners-1; ++i)
-      if (fabs(get_angle_deg(cell->coordinates_x[i], cell->coordinates_x[i+1])) < tol)
+      if (fabs(get_angle_rad(cell->coordinates_x[i], cell->coordinates_x[i+1])) < tol)
          cell->edge_type[i] = LON_CIRCLE;
       else
          cell->edge_type[i] = GREAT_CIRCLE;
 
-   if (fabs(get_angle_deg(cell->coordinates_x[i], cell->coordinates_x[0])) < tol)
+   if (fabs(get_angle_rad(cell->coordinates_x[i], cell->coordinates_x[0])) < tol)
+      cell->edge_type[i] = LON_CIRCLE;
+   else
+      cell->edge_type[i] = GREAT_CIRCLE;
+}
+
+static void get_grid_cell_curve2d_deg(struct grid * grid, unsigned cell_index,
+                                      struct grid_cell * cell) {
+
+   struct curve2d_grid * curve2d_grid;
+
+   curve2d_grid = (struct curve2d_grid *)grid;
+
+   unsigned num_corners;
+
+   double const tol = 1e-12;
+
+   num_corners = get_num_cell_corners_curve2d(grid, cell_index);
+
+   // if the memory for the coordintes needs to be reallocated
+   if (num_corners != cell->num_corners) {
+      cell->coordinates_x = realloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
+      cell->coordinates_y = realloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
+      cell->edge_type = realloc (cell->edge_type, num_corners * sizeof(cell->edge_type[0]));
+   }
+
+   cell->num_corners = num_corners;
+
+   // set the corners for of the cell
+   unsigned const * x_indices, * y_indices;
+   unsigned i;
+
+   x_indices = get_cell_x_coord_indices(grid, cell_index);
+   y_indices = get_cell_y_coord_indices(grid, cell_index);
+
+   for (i = 0; i < 4; ++i) {
+      cell->coordinates_x[i] = curve2d_grid->cell_corners_x[x_indices[i]] * rad;
+      cell->coordinates_y[i] = curve2d_grid->cell_corners_y[y_indices[i]] * rad;
+   }
+
+   // set the edge type for the cell
+   for (i = 0; i < cell->num_corners-1; ++i)
+      if (fabs(get_angle_rad(cell->coordinates_x[i], cell->coordinates_x[i+1])) < tol)
+         cell->edge_type[i] = LON_CIRCLE;
+      else
+         cell->edge_type[i] = GREAT_CIRCLE;
+
+   if (fabs(get_angle_rad(cell->coordinates_x[i], cell->coordinates_x[0])) < tol)
       cell->edge_type[i] = LON_CIRCLE;
    else
       cell->edge_type[i] = GREAT_CIRCLE;
@@ -977,7 +1027,7 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
    if (curve2d_grid->cyclic[0]) {
 
       extent[0][0] = 0;
-      extent[0][1] = 360;
+      extent[0][1] = 2*Pi;
    } else {
 
       unsigned num_edges;
@@ -1027,24 +1077,24 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
 
             edge_x_coord[1] = curve2d_grid->cell_corners_x[
                get_corner_x_coord_index_curve2d(grid, curr_neigh_corners[i])];
-            edge_angle = fabs(get_angle_deg(edge_x_coord[0], edge_x_coord[1]));
+            edge_angle = fabs(get_angle_rad(edge_x_coord[0], edge_x_coord[1]));
 
             // if the current edge crosses the up boundary of the current extent
-            if (fabs(get_angle_deg(edge_x_coord[0], extent[0][1])) <= edge_angle + tol &&
-                fabs(get_angle_deg(edge_x_coord[1], extent[0][1])) <= edge_angle + tol &&
-                get_angle_deg(extent[0][1], edge_x_coord[1]) <= 0)
+            if (fabs(get_angle_rad(edge_x_coord[0], extent[0][1])) <= edge_angle + tol &&
+                fabs(get_angle_rad(edge_x_coord[1], extent[0][1])) <= edge_angle + tol &&
+                get_angle_rad(extent[0][1], edge_x_coord[1]) <= 0)
                extent[0][1] = edge_x_coord[1];
 
             // if the current edge crosses the up boundary of the current extent
-            if (fabs(get_angle_deg(edge_x_coord[0], extent[0][0])) <= edge_angle + tol &&
-                fabs(get_angle_deg(edge_x_coord[1], extent[0][0])) <= edge_angle + tol &&
-                get_angle_deg(extent[0][0], edge_x_coord[1]) >= 0)
+            if (fabs(get_angle_rad(edge_x_coord[0], extent[0][0])) <= edge_angle + tol &&
+                fabs(get_angle_rad(edge_x_coord[1], extent[0][0])) <= edge_angle + tol &&
+                get_angle_rad(extent[0][0], edge_x_coord[1]) >= 0)
                extent[0][0] = edge_x_coord[1];
 
-            // if we already have 360 degree
-            if (get_angle_deg(extent[0][1], extent[0][0]) <= tol) {
+            // if we already have 2*Pi (360 degree)
+            if (get_angle_rad(extent[0][1], extent[0][0]) <= tol) {
                extent[0][0] = 0;
-               extent[0][1] = 360;
+               extent[0][1] = 2.0 * Pi;
                corner_stack_size = 0;
                break;
             }
@@ -1073,9 +1123,9 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
       if (cell_covers_pole(cell.num_corners, cell.coordinates_x, cell.coordinates_y)) {
 
          if (cell.coordinates_y[0] > 0)
-            extent[1][1] = 90.0;
+            extent[1][1] = Pi_2;
          else
-            extent[1][0] = -90.0;
+            extent[1][0] = -Pi_2;
       }
    } // i
 
