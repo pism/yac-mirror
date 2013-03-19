@@ -75,7 +75,7 @@ struct point_list {
 
 static void polygon_zero ( struct polygon * polygon );
 
-static int polygon_add_vertex ( int trail, int intersect, unsigned const n, struct point point, struct polygons * polygons );
+static int polygon_add_vertex ( unsigned const n, struct point point, struct polygons * polygons );
 
 /* internal helper routines */
 
@@ -381,7 +381,7 @@ void polygon_clipping ( unsigned N,
 
 /* ---------------------------------------------------- */
 
-static int polygon_add_vertex ( int trail, int intersect, unsigned const n, struct point point, struct polygons *polygons  ) {
+static int polygon_add_vertex ( unsigned const n, struct point point, struct polygons *polygons  ) {
 
   unsigned m;
 
@@ -393,17 +393,13 @@ static int polygon_add_vertex ( int trail, int intersect, unsigned const n, stru
   if ( m > 1 )
     if ( equal_points(point,polygons->partial_cell[n].vertex[0]  ) ) return END_OF_POLYGON;
 
-#ifdef VERBOSE
-  if ( trail == SOURCE )
-    printf ( "on source trail: add point to polygon %u : %i %f %f \n", intersect, m, point.lon, point.lat );
-  else if ( trail == TARGET )
-    printf ( "on target trail: add point to polygon %u : %i %f %f \n", intersect, m, point.lon, point.lat );
-#endif
-
   polygons->partial_cell[n].M++;
   ENSURE_ARRAY_SIZE(polygons->partial_cell[n].vertex, polygons->partial_cell[n].maxM,
                     polygons->partial_cell[n].M);
   polygons->partial_cell[n].vertex[m] = point;
+#ifdef VERBOSE
+  printf ( "on source trail: add point to polygon %i : %f %f \n", m, point.lon, point.lat );
+#endif
   return 0;
 }
 
@@ -734,7 +730,7 @@ static void generate_polygon(struct point_list * list, unsigned n,
 
     XYZtoLL_deg(curr->vec_coords, &p);
 
-    if (polygon_add_vertex(-1, -1, n, p, polygons) == END_OF_POLYGON)
+    if (polygon_add_vertex(n, p, polygons) == END_OF_POLYGON)
       abort_message("ERROR: no corner should occur twice in the intersection polygon\n",
                     __FILE__, __LINE__);
 
