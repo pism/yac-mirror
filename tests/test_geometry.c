@@ -39,8 +39,6 @@
 
 #include "geometry.h"
 
-static double const rad = 3.14159265358979323846 / 180.0;
-
 int main (void) {
 
    {

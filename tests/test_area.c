@@ -75,14 +75,14 @@ int main (void) {
             -0.5         
   */
 
-  Quad.vertex[0].lon =  0.5;
-  Quad.vertex[0].lat =  0.0;
-  Quad.vertex[1].lon =  0.0;
-  Quad.vertex[1].lat =  0.5;
-  Quad.vertex[2].lon = -0.5;
-  Quad.vertex[2].lat =  0.0;
-  Quad.vertex[3].lon =  0.0;
-  Quad.vertex[3].lat = -0.5;
+  Quad.vertex[0].lon =  0.5*rad;
+  Quad.vertex[0].lat =  0.0*rad;
+  Quad.vertex[1].lon =  0.0*rad;
+  Quad.vertex[1].lat =  0.5*rad;
+  Quad.vertex[2].lon = -0.5*rad;
+  Quad.vertex[2].lat =  0.0*rad;
+  Quad.vertex[3].lon =  0.0*rad;
+  Quad.vertex[3].lat = -0.5*rad;
 
   area = polygon_approx_area ( Quad );
 #ifdef VERBOSE
@@ -142,14 +142,14 @@ int main (void) {
 
   */
 
-  Quad.vertex[0].lon = -0.5;
-  Quad.vertex[0].lat = -0.5;
-  Quad.vertex[1].lon =  0.5;
-  Quad.vertex[1].lat = -0.5;
-  Quad.vertex[2].lon =  0.5;
-  Quad.vertex[2].lat =  0.5;
-  Quad.vertex[3].lon = -0.5;
-  Quad.vertex[3].lat =  0.5;
+  Quad.vertex[0].lon = -0.5*rad;
+  Quad.vertex[0].lat = -0.5*rad;
+  Quad.vertex[1].lon =  0.5*rad;
+  Quad.vertex[1].lat = -0.5*rad;
+  Quad.vertex[2].lon =  0.5*rad;
+  Quad.vertex[2].lat =  0.5*rad;
+  Quad.vertex[3].lon = -0.5*rad;
+  Quad.vertex[3].lat =  0.5*rad;
 
   area = polygon_approx_area ( Quad );
 #ifdef VERBOSE
@@ -196,12 +196,12 @@ int main (void) {
   printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
 #endif
 
-  Tri.vertex[0].lon = -150.000000;
-  Tri.vertex[0].lat = -60.000000;
-  Tri.vertex[1].lon = -180.000000;
-  Tri.vertex[1].lat = -60.000000;
-  Tri.vertex[2].lon = -180.000000;
-  Tri.vertex[2].lat = -90.00000;
+  Tri.vertex[0].lon = -150.0*rad;
+  Tri.vertex[0].lat =  -60.0*rad;
+  Tri.vertex[1].lon = -180.0*rad;
+  Tri.vertex[1].lat =  -60.0*rad;
+  Tri.vertex[2].lon = -180.0*rad;
+  Tri.vertex[2].lat =  -90.0*rad;
 
   area = polygon_approx_area ( Tri );
 #ifdef VERBOSE
@@ -237,14 +237,14 @@ int main (void) {
 
   */
 
-  Quad.vertex[0].lon =   0.0;
-  Quad.vertex[0].lat =  89.5;
-  Quad.vertex[1].lon =  90.0;
-  Quad.vertex[1].lat =  89.5;
-  Quad.vertex[2].lon =-180.0;
-  Quad.vertex[2].lat =  89.5;
-  Quad.vertex[3].lon = -90.0;
-  Quad.vertex[3].lat =  89.5;
+  Quad.vertex[0].lon =   0.0*rad;
+  Quad.vertex[0].lat =  89.5*rad;
+  Quad.vertex[1].lon =  90.0*rad;
+  Quad.vertex[1].lat =  89.5*rad;
+  Quad.vertex[2].lon =-180.0*rad;
+  Quad.vertex[2].lat =  89.5*rad;
+  Quad.vertex[3].lon = -90.0*rad;
+  Quad.vertex[3].lat =  89.5*rad;
 
   area = polygon_approx_area ( Quad );
 #ifdef VERBOSE
@@ -261,14 +261,14 @@ int main (void) {
   printf ( "ICON   area of quad     over North Pole is %f sqr km\n", area );
 #endif
 
-  Quad.vertex[0].lon =  -180;
-  Quad.vertex[0].lat =    60;
-  Quad.vertex[1].lon =  -150;
-  Quad.vertex[1].lat =    60;
-  Quad.vertex[2].lon =  -150;
-  Quad.vertex[2].lat =    90;
-  Quad.vertex[3].lon =  -180;
-  Quad.vertex[3].lat =    90;
+  Quad.vertex[0].lon =  -180.0*rad;
+  Quad.vertex[0].lat =    60.0*rad;
+  Quad.vertex[1].lon =  -150.0*rad;
+  Quad.vertex[1].lat =    60.0*rad;
+  Quad.vertex[2].lon =  -150.0*rad;
+  Quad.vertex[2].lat =    90.0*rad;
+  Quad.vertex[3].lon =  -180.0*rad;
+  Quad.vertex[3].lat =    90.0*rad;
 
   area = polygon_approx_area ( Quad );
 #ifdef VERBOSE
@@ -285,14 +285,14 @@ int main (void) {
   printf ( "ICON   area of quad     near North Pole is %f sqr km\n", area );
 #endif
 
-  Quad.vertex[0].lon =  -180;
-  Quad.vertex[0].lat =   -90;
-  Quad.vertex[1].lon =  -150;
-  Quad.vertex[1].lat =   -90;
-  Quad.vertex[2].lon =  -150;
-  Quad.vertex[2].lat =   -60;
-  Quad.vertex[3].lon =  -180;
-  Quad.vertex[3].lat =   -60;
+  Quad.vertex[0].lon =  -180.0*rad;
+  Quad.vertex[0].lat =   -90.0*rad;
+  Quad.vertex[1].lon =  -150.0*rad;
+  Quad.vertex[1].lat =   -90.0*rad;
+  Quad.vertex[2].lon =  -150.0*rad;
+  Quad.vertex[2].lat =   -60.0*rad;
+  Quad.vertex[3].lon =  -180.0*rad;
+  Quad.vertex[3].lat =   -60.0*rad;
 
   area = polygon_approx_area ( Quad );
 #ifdef VERBOSE
@@ -311,16 +311,16 @@ int main (void) {
   printf ( "ICON   area of quad     near South Pole is %f sqr km\n", area );
 #endif
 
-  Quin.vertex[0].lon =  -180.0;
-  Quin.vertex[0].lat =    60.0;
-  Quin.vertex[1].lon =  -150.0;
-  Quin.vertex[1].lat =    60.0;
-  Quin.vertex[2].lon =     0.0;
-  Quin.vertex[2].lat =    90.0;
-  Quin.vertex[3].lon =  -150.0;
-  Quin.vertex[3].lat =    90.0;
-  Quin.vertex[4].lon =  -180.0;
-  Quin.vertex[4].lat =    90.0;
+  Quin.vertex[0].lon =  -180.0*rad;
+  Quin.vertex[0].lat =    60.0*rad;
+  Quin.vertex[1].lon =  -150.0*rad;
+  Quin.vertex[1].lat =    60.0*rad;
+  Quin.vertex[2].lon =     0.0*rad;
+  Quin.vertex[2].lat =    90.0*rad;
+  Quin.vertex[3].lon =  -150.0*rad;
+  Quin.vertex[3].lat =    90.0*rad;
+  Quin.vertex[4].lon =  -180.0*rad;
+  Quin.vertex[4].lat =    90.0*rad;
 
   area = polygon_approx_area ( Quin );
 #ifdef VERBOSE

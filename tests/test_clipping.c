@@ -104,14 +104,14 @@ int main (void) {
              -0.5         
   */
 
-  SourceCell[0].coordinates_x[0] =  0.0;
-  SourceCell[0].coordinates_y[0] = -0.5;
-  SourceCell[0].coordinates_x[1] = -0.5;
-  SourceCell[0].coordinates_y[1] =  0.0;
-  SourceCell[0].coordinates_x[2] =  0.0;
-  SourceCell[0].coordinates_y[2] =  0.7;
-  SourceCell[0].coordinates_x[3] =  0.5;
-  SourceCell[0].coordinates_y[3] =  0.0;
+  SourceCell[0].coordinates_x[0] =  0.0*rad;
+  SourceCell[0].coordinates_y[0] = -0.5*rad;
+  SourceCell[0].coordinates_x[1] = -0.5*rad;
+  SourceCell[0].coordinates_y[1] =  0.0*rad;
+  SourceCell[0].coordinates_x[2] =  0.0*rad;
+  SourceCell[0].coordinates_y[2] =  0.7*rad;
+  SourceCell[0].coordinates_x[3] =  0.5*rad;
+  SourceCell[0].coordinates_y[3] =  0.0*rad;
 
   /* target cell test data
 
@@ -127,14 +127,14 @@ int main (void) {
             -0.6  
   */
 
-  TargetCell.coordinates_x[0] =  0.0;
-  TargetCell.coordinates_y[0] =  0.6;
-  TargetCell.coordinates_x[1] =  0.6;
-  TargetCell.coordinates_y[1] =  0.0;
-  TargetCell.coordinates_x[2] =  0.0;
-  TargetCell.coordinates_y[2] = -0.6;
-  TargetCell.coordinates_x[3] = -0.6;
-  TargetCell.coordinates_y[3] =  0.0;
+  TargetCell.coordinates_x[0] =  0.0*rad;
+  TargetCell.coordinates_y[0] =  0.6*rad;
+  TargetCell.coordinates_x[1] =  0.6*rad;
+  TargetCell.coordinates_y[1] =  0.0*rad;
+  TargetCell.coordinates_x[2] =  0.0*rad;
+  TargetCell.coordinates_y[2] = -0.6*rad;
+  TargetCell.coordinates_x[3] = -0.6*rad;
+  TargetCell.coordinates_y[3] =  0.0*rad;
 
   polygon_create   ( &polygons );
   polygons_init    ( 1, SourceCell, TargetCell, &polygons );
@@ -162,14 +162,14 @@ int main (void) {
              -0.5         
   */
 
-  SourceCell[0].coordinates_x[0] =  0.5;
-  SourceCell[0].coordinates_y[0] =  0.0;
-  SourceCell[0].coordinates_x[1] =  0.0;
-  SourceCell[0].coordinates_y[1] =  0.7;
-  SourceCell[0].coordinates_x[2] = -0.5;
-  SourceCell[0].coordinates_y[2] =  0.0;
-  SourceCell[0].coordinates_x[3] =  0.0;
-  SourceCell[0].coordinates_y[3] = -0.5;
+  SourceCell[0].coordinates_x[0] =  0.5*rad;
+  SourceCell[0].coordinates_y[0] =  0.0*rad;
+  SourceCell[0].coordinates_x[1] =  0.0*rad;
+  SourceCell[0].coordinates_y[1] =  0.7*rad;
+  SourceCell[0].coordinates_x[2] = -0.5*rad;
+  SourceCell[0].coordinates_y[2] =  0.0*rad;
+  SourceCell[0].coordinates_x[3] =  0.0*rad;
+  SourceCell[0].coordinates_y[3] = -0.5*rad;
 
   /* target cell test data
 
@@ -185,14 +185,14 @@ int main (void) {
             -0.6  
   */
 
-  TargetCell.coordinates_x[0] =  0.6;
-  TargetCell.coordinates_y[0] =  0.0;
-  TargetCell.coordinates_x[1] =  0.0;
-  TargetCell.coordinates_y[1] =  0.6;
-  TargetCell.coordinates_x[2] = -0.6;
-  TargetCell.coordinates_y[2] =  0.0;
-  TargetCell.coordinates_x[3] =  0.0;
-  TargetCell.coordinates_y[3] = -0.6;
+  TargetCell.coordinates_x[0] =  0.6*rad;
+  TargetCell.coordinates_y[0] =  0.0*rad;
+  TargetCell.coordinates_x[1] =  0.0*rad;
+  TargetCell.coordinates_y[1] =  0.6*rad;
+  TargetCell.coordinates_x[2] = -0.6*rad;
+  TargetCell.coordinates_y[2] =  0.0*rad;
+  TargetCell.coordinates_x[3] =  0.0*rad;
+  TargetCell.coordinates_y[3] = -0.6*rad;
 
   polygon_create   ( &polygons );
   polygons_init    ( 1, SourceCell, TargetCell, &polygons );
@@ -207,14 +207,14 @@ int main (void) {
   printf ("\n 2.b) Anticlockwise elements \n\n");
 #endif
 
-  TargetCell.coordinates_x[2] =  0.6;
-  TargetCell.coordinates_y[2] =  0.0;
-  TargetCell.coordinates_x[3] =  0.0;
-  TargetCell.coordinates_y[3] =  0.6;
-  TargetCell.coordinates_x[0] = -0.6;
-  TargetCell.coordinates_y[0] =  0.0;
-  TargetCell.coordinates_x[1] =  0.0;
-  TargetCell.coordinates_y[1] = -0.6;
+  TargetCell.coordinates_x[2] =  0.6*rad;
+  TargetCell.coordinates_y[2] =  0.0*rad;
+  TargetCell.coordinates_x[3] =  0.0*rad;
+  TargetCell.coordinates_y[3] =  0.6*rad;
+  TargetCell.coordinates_x[0] = -0.6*rad;
+  TargetCell.coordinates_y[0] =  0.0*rad;
+  TargetCell.coordinates_x[1] =  0.0*rad;
+  TargetCell.coordinates_y[1] = -0.6*rad;
 
   polygon_create   ( &polygons );
   polygons_init    ( 1, SourceCell, TargetCell, &polygons );
@@ -237,12 +237,12 @@ int main (void) {
 
   */
 
-  TriTargetCell.coordinates_x[0] =  0.6;
-  TriTargetCell.coordinates_y[0] =  0.0;
-  TriTargetCell.coordinates_x[1] =  0.0;
-  TriTargetCell.coordinates_y[1] =  0.6;
-  TriTargetCell.coordinates_x[2] = -0.6;
-  TriTargetCell.coordinates_y[2] =  0.0;
+  TriTargetCell.coordinates_x[0] =  0.6*rad;
+  TriTargetCell.coordinates_y[0] =  0.0*rad;
+  TriTargetCell.coordinates_x[1] =  0.0*rad;
+  TriTargetCell.coordinates_y[1] =  0.6*rad;
+  TriTargetCell.coordinates_x[2] = -0.6*rad;
+  TriTargetCell.coordinates_y[2] =  0.0*rad;
 
   polygon_create   ( &polygons );
   polygons_init    ( 1, SourceCell, TriTargetCell, &polygons );
@@ -265,12 +265,12 @@ int main (void) {
 
   */
 
-  TriTargetCell.coordinates_x[0] =  1.0;
-  TriTargetCell.coordinates_y[0] =  0.1;
-  TriTargetCell.coordinates_x[1] =  0.6;
-  TriTargetCell.coordinates_y[1] =  0.6;
-  TriTargetCell.coordinates_x[2] =  0.0;
-  TriTargetCell.coordinates_y[2] =  0.1;
+  TriTargetCell.coordinates_x[0] =  1.0*rad;
+  TriTargetCell.coordinates_y[0] =  0.1*rad;
+  TriTargetCell.coordinates_x[1] =  0.6*rad;
+  TriTargetCell.coordinates_y[1] =  0.6*rad;
+  TriTargetCell.coordinates_x[2] =  0.0*rad;
+  TriTargetCell.coordinates_y[2] =  0.1*rad;
 
   polygon_create   ( &polygons );
   polygons_init    ( 1, SourceCell, TriTargetCell, &polygons );
@@ -293,12 +293,12 @@ int main (void) {
 
   */
 
-  TriSourceCell[0].coordinates_x[0] =  0.5;
-  TriSourceCell[0].coordinates_y[0] =  0.1;
-  TriSourceCell[0].coordinates_x[1] =  0.0;
-  TriSourceCell[0].coordinates_y[1] =  0.6;
-  TriSourceCell[0].coordinates_x[2] = -0.5;
-  TriSourceCell[0].coordinates_y[2] =  0.1;
+  TriSourceCell[0].coordinates_x[0] =  0.5*rad;
+  TriSourceCell[0].coordinates_y[0] =  0.1*rad;
+  TriSourceCell[0].coordinates_x[1] =  0.0*rad;
+  TriSourceCell[0].coordinates_y[1] =  0.6*rad;
+  TriSourceCell[0].coordinates_x[2] = -0.5*rad;
+  TriSourceCell[0].coordinates_y[2] =  0.1*rad;
 
   polygon_create   ( &polygons );
   polygons_init    ( 1, TriSourceCell, TriTargetCell, &polygons );
@@ -327,14 +327,14 @@ int main (void) {
 
   */
 
-  TargetCell.coordinates_x[0] =  0.5;
-  TargetCell.coordinates_y[0] =  0.0;
-  TargetCell.coordinates_x[1] =  0.0;
-  TargetCell.coordinates_y[1] =  0.7;
-  TargetCell.coordinates_x[2] = -0.5;
-  TargetCell.coordinates_y[2] =  0.0;
-  TargetCell.coordinates_x[3] =  0.0;
-  TargetCell.coordinates_y[3] = -0.7;
+  TargetCell.coordinates_x[0] =  0.5*rad;
+  TargetCell.coordinates_y[0] =  0.0*rad;
+  TargetCell.coordinates_x[1] =  0.0*rad;
+  TargetCell.coordinates_y[1] =  0.7*rad;
+  TargetCell.coordinates_x[2] = -0.5*rad;
+  TargetCell.coordinates_y[2] =  0.0*rad;
+  TargetCell.coordinates_x[3] =  0.0*rad;
+  TargetCell.coordinates_y[3] = -0.7*rad;
 
   free (TriSourceCell[0].coordinates_x);
   free (TriSourceCell[0].coordinates_y);
@@ -366,19 +366,19 @@ int main (void) {
             -0.5
   */
 
-  TriSourceCell[0].coordinates_x[0] =  0.6;
-  TriSourceCell[0].coordinates_y[0] =  0.0;
-  TriSourceCell[0].coordinates_x[1] =  0.0;
-  TriSourceCell[0].coordinates_y[1] =  0.5;
-  TriSourceCell[0].coordinates_x[2] = -0.6;
-  TriSourceCell[0].coordinates_y[2] =  0.0;
+  TriSourceCell[0].coordinates_x[0] =  0.6*rad;
+  TriSourceCell[0].coordinates_y[0] =  0.0*rad;
+  TriSourceCell[0].coordinates_x[1] =  0.0*rad;
+  TriSourceCell[0].coordinates_y[1] =  0.5*rad;
+  TriSourceCell[0].coordinates_x[2] = -0.6*rad;
+  TriSourceCell[0].coordinates_y[2] =  0.0*rad;
 
-  TriSourceCell[1].coordinates_x[0] =  0.6;
-  TriSourceCell[1].coordinates_y[0] =  0.0;
-  TriSourceCell[1].coordinates_x[1] = -0.6;
-  TriSourceCell[1].coordinates_y[1] =  0.0;
-  TriSourceCell[1].coordinates_x[2] =  0.0;
-  TriSourceCell[1].coordinates_y[2] = -0.5;
+  TriSourceCell[1].coordinates_x[0] =  0.6*rad;
+  TriSourceCell[1].coordinates_y[0] =  0.0*rad;
+  TriSourceCell[1].coordinates_x[1] = -0.6*rad;
+  TriSourceCell[1].coordinates_y[1] =  0.0*rad;
+  TriSourceCell[1].coordinates_x[2] =  0.0*rad;
+  TriSourceCell[1].coordinates_y[2] = -0.5*rad;
 
   polygon_create   ( &polygons );
   polygons_init    ( 2, TriSourceCell, TargetCell, &polygons );
@@ -402,14 +402,14 @@ int main (void) {
 
   */
 
-  TargetCell.coordinates_x[0] =  0.0;
-  TargetCell.coordinates_y[0] =  0.5;
-  TargetCell.coordinates_x[1] = -0.6;
-  TargetCell.coordinates_y[1] =  0.0;
-  TargetCell.coordinates_x[2] =  0.0;
-  TargetCell.coordinates_y[2] = -0.5;
-  TargetCell.coordinates_x[3] =  0.6;
-  TargetCell.coordinates_y[3] =  0.0;
+  TargetCell.coordinates_x[0] =  0.0*rad;
+  TargetCell.coordinates_y[0] =  0.5*rad;
+  TargetCell.coordinates_x[1] = -0.6*rad;
+  TargetCell.coordinates_y[1] =  0.0*rad;
+  TargetCell.coordinates_x[2] =  0.0*rad;
+  TargetCell.coordinates_y[2] = -0.5*rad;
+  TargetCell.coordinates_x[3] =  0.6*rad;
+  TargetCell.coordinates_y[3] =  0.0*rad;
 
 #ifdef VERBOSE
   printf ("\n 4.a) Identical source and target cell\n\n");
@@ -438,14 +438,14 @@ int main (void) {
 #ifdef VERBOSE
   printf ("\n 4.b) Source inside target cell\n\n");
 #endif
-  SourceCell[0].coordinates_x[0] =  0.0;
-  SourceCell[0].coordinates_y[0] =  0.4;
-  SourceCell[0].coordinates_x[1] = -0.5;
-  SourceCell[0].coordinates_y[1] =  0.0;
-  SourceCell[0].coordinates_x[2] =  0.0;
-  SourceCell[0].coordinates_y[2] = -0.4;
-  SourceCell[0].coordinates_x[3] =  0.5;
-  SourceCell[0].coordinates_y[3] =  0.0;
+  SourceCell[0].coordinates_x[0] =  0.0*rad;
+  SourceCell[0].coordinates_y[0] =  0.4*rad;
+  SourceCell[0].coordinates_x[1] = -0.5*rad;
+  SourceCell[0].coordinates_y[1] =  0.0*rad;
+  SourceCell[0].coordinates_x[2] =  0.0*rad;
+  SourceCell[0].coordinates_y[2] = -0.4*rad;
+  SourceCell[0].coordinates_x[3] =  0.5*rad;
+  SourceCell[0].coordinates_y[3] =  0.0*rad;
 
   polygon_create   ( &polygons );
   polygons_init    ( 1, SourceCell, TargetCell, &polygons );
@@ -457,14 +457,14 @@ int main (void) {
 #ifdef VERBOSE
   printf ("\n 4.c) Target inside source cell\n\n");
 #endif
-  SourceCell[0].coordinates_x[0] =  0.0;
-  SourceCell[0].coordinates_y[0] =  0.6;
-  SourceCell[0].coordinates_x[1] = -0.7;
-  SourceCell[0].coordinates_y[1] =  0.0;
-  SourceCell[0].coordinates_x[2] =  0.0;
-  SourceCell[0].coordinates_y[2] = -0.6;
-  SourceCell[0].coordinates_x[3] =  0.7;
-  SourceCell[0].coordinates_y[3] =  0.0;
+  SourceCell[0].coordinates_x[0] =  0.0*rad;
+  SourceCell[0].coordinates_y[0] =  0.6*rad;
+  SourceCell[0].coordinates_x[1] = -0.7*rad;
+  SourceCell[0].coordinates_y[1] =  0.0*rad;
+  SourceCell[0].coordinates_x[2] =  0.0*rad;
+  SourceCell[0].coordinates_y[2] = -0.6*rad;
+  SourceCell[0].coordinates_x[3] =  0.7*rad;
+  SourceCell[0].coordinates_y[3] =  0.0*rad;
 
   polygon_create   ( &polygons );
   polygons_init    ( 1, SourceCell, TargetCell, &polygons );
@@ -476,14 +476,14 @@ int main (void) {
 #ifdef VERBOSE
   printf ("\n 4.d) Degenerated polygon \n\n");
 #endif
-  SourceCell[0].coordinates_x[0] =  0.0;
-  SourceCell[0].coordinates_y[0] =  0.5;
-  SourceCell[0].coordinates_x[1] =  0.6;
-  SourceCell[0].coordinates_y[1] =  0.0;
-  SourceCell[0].coordinates_x[2] =  1.0;
-  SourceCell[0].coordinates_y[2] =  0.0;
-  SourceCell[0].coordinates_x[3] =  0.5;
-  SourceCell[0].coordinates_y[3] =  0.5;
+  SourceCell[0].coordinates_x[0] =  0.0*rad;
+  SourceCell[0].coordinates_y[0] =  0.5*rad;
+  SourceCell[0].coordinates_x[1] =  0.6*rad;
+  SourceCell[0].coordinates_y[1] =  0.0*rad;
+  SourceCell[0].coordinates_x[2] =  1.0*rad;
+  SourceCell[0].coordinates_y[2] =  0.0*rad;
+  SourceCell[0].coordinates_x[3] =  0.5*rad;
+  SourceCell[0].coordinates_y[3] =  0.5*rad;
 
   polygon_create   ( &polygons );
   polygons_init    ( 1, SourceCell, TargetCell, &polygons );
@@ -506,14 +506,14 @@ int main (void) {
      +------+
   */
 
-  SourceCell[0].coordinates_x[0] = 90;
-  SourceCell[0].coordinates_y[0] = -22.5;
-  SourceCell[0].coordinates_x[1] = 112.5;
-  SourceCell[0].coordinates_y[1] = -22.5;
-  SourceCell[0].coordinates_x[2] = 112.5;
-  SourceCell[0].coordinates_y[2] = 0;
-  SourceCell[0].coordinates_x[3] = 90;
-  SourceCell[0].coordinates_y[3] = 0;
+  SourceCell[0].coordinates_x[0] =  90.0*rad;
+  SourceCell[0].coordinates_y[0] = -22.5*rad;
+  SourceCell[0].coordinates_x[1] = 112.5*rad;
+  SourceCell[0].coordinates_y[1] = -22.5*rad;
+  SourceCell[0].coordinates_x[2] = 112.5*rad;
+  SourceCell[0].coordinates_y[2] =   0.0*rad;
+  SourceCell[0].coordinates_x[3] =  90.0*rad;
+  SourceCell[0].coordinates_y[3] =   0.0*rad;
 
   /* target cell test data
 
@@ -527,12 +527,12 @@ int main (void) {
      \|
   */
 
-  TargetCell.coordinates_x[0] = 108;
-  TargetCell.coordinates_y[0] = -7.2167;
-  TargetCell.coordinates_x[1] = 88.4979;
-  TargetCell.coordinates_y[1] = -19.2921;
-  TargetCell.coordinates_x[2] = 108;
-  TargetCell.coordinates_y[2] = -26.565;
+  TargetCell.coordinates_x[0] = 108.0000*rad;
+  TargetCell.coordinates_y[0] =  -7.2167*rad;
+  TargetCell.coordinates_x[1] =  88.4979*rad;
+  TargetCell.coordinates_y[1] = -19.2921*rad;
+  TargetCell.coordinates_x[2] = 108.0000*rad;
+  TargetCell.coordinates_y[2] = -26.5650*rad;
   TargetCell.num_corners = 3;
 
   polygon_create   ( &polygons );
@@ -557,14 +557,14 @@ int main (void) {
    -0.5    0.5
   */
 
-  SourceCell[0].coordinates_x[0] = -0.5;
-  SourceCell[0].coordinates_y[0] = -0.5;
-  SourceCell[0].coordinates_x[1] =  0.5;
-  SourceCell[0].coordinates_y[1] = -0.5;
-  SourceCell[0].coordinates_x[2] =  0.5;
-  SourceCell[0].coordinates_y[2] =  0.5;
-  SourceCell[0].coordinates_x[3] = -0.5;
-  SourceCell[0].coordinates_y[3] =  0.5;
+  SourceCell[0].coordinates_x[0] = -0.5*rad;
+  SourceCell[0].coordinates_y[0] = -0.5*rad;
+  SourceCell[0].coordinates_x[1] =  0.5*rad;
+  SourceCell[0].coordinates_y[1] = -0.5*rad;
+  SourceCell[0].coordinates_x[2] =  0.5*rad;
+  SourceCell[0].coordinates_y[2] =  0.5*rad;
+  SourceCell[0].coordinates_x[3] = -0.5*rad;
+  SourceCell[0].coordinates_y[3] =  0.5*rad;
 
   /* target cell test data
 
@@ -577,12 +577,12 @@ int main (void) {
             \| -0.75
   */
 
-  TargetCell.coordinates_x[0] =  0.0;
-  TargetCell.coordinates_y[0] =  0.0;
-  TargetCell.coordinates_x[1] = -0.75;
-  TargetCell.coordinates_y[1] =  0.0;
-  TargetCell.coordinates_x[2] =  0.0;
-  TargetCell.coordinates_y[2] = -0.75;
+  TargetCell.coordinates_x[0] =  0.0 *rad;
+  TargetCell.coordinates_y[0] =  0.0 *rad;
+  TargetCell.coordinates_x[1] = -0.75*rad;
+  TargetCell.coordinates_y[1] =  0.0 *rad;
+  TargetCell.coordinates_x[2] =  0.0 *rad;
+  TargetCell.coordinates_y[2] = -0.75*rad;
   TargetCell.num_corners = 3;
 
   polygon_create   ( &polygons );
@@ -607,14 +607,14 @@ int main (void) {
    -0.5    0.5
   */
 
-  SourceCell[0].coordinates_x[0] = -0.5;
-  SourceCell[0].coordinates_y[0] = -0.5;
-  SourceCell[0].coordinates_x[1] =  0.5;
-  SourceCell[0].coordinates_y[1] = -0.5;
-  SourceCell[0].coordinates_x[2] =  0.5;
-  SourceCell[0].coordinates_y[2] =  0.5;
-  SourceCell[0].coordinates_x[3] = -0.5;
-  SourceCell[0].coordinates_y[3] =  0.5;
+  SourceCell[0].coordinates_x[0] = -0.5*rad;
+  SourceCell[0].coordinates_y[0] = -0.5*rad;
+  SourceCell[0].coordinates_x[1] =  0.5*rad;
+  SourceCell[0].coordinates_y[1] = -0.5*rad;
+  SourceCell[0].coordinates_x[2] =  0.5*rad;
+  SourceCell[0].coordinates_y[2] =  0.5*rad;
+  SourceCell[0].coordinates_x[3] = -0.5*rad;
+  SourceCell[0].coordinates_y[3] =  0.5*rad;
 
   /* target cell test data
 
@@ -629,14 +629,14 @@ int main (void) {
           \/    -0.7
   */
 
-  TargetCell.coordinates_x[0] =  0.0;
-  TargetCell.coordinates_y[0] = -0.7;
-  TargetCell.coordinates_x[1] =  0.7;
-  TargetCell.coordinates_y[1] =  0.0;
-  TargetCell.coordinates_x[2] =  0.0;
-  TargetCell.coordinates_y[2] =  0.7;
-  TargetCell.coordinates_x[3] = -0.7;
-  TargetCell.coordinates_y[3] =  0.0;
+  TargetCell.coordinates_x[0] =  0.0*rad;
+  TargetCell.coordinates_y[0] = -0.7*rad;
+  TargetCell.coordinates_x[1] =  0.7*rad;
+  TargetCell.coordinates_y[1] =  0.0*rad;
+  TargetCell.coordinates_x[2] =  0.0*rad;
+  TargetCell.coordinates_y[2] =  0.7*rad;
+  TargetCell.coordinates_x[3] = -0.7*rad;
+  TargetCell.coordinates_y[3] =  0.0*rad;
   TargetCell.num_corners = 4;
 
   polygon_create   ( &polygons );
@@ -659,14 +659,14 @@ int main (void) {
      0      1
   */
 
-  SourceCell[0].coordinates_x[0] =  0.0;
-  SourceCell[0].coordinates_y[0] =  0.0;
-  SourceCell[0].coordinates_x[1] =  1.0;
-  SourceCell[0].coordinates_y[1] =  0.0;
-  SourceCell[0].coordinates_x[2] =  1.0;
-  SourceCell[0].coordinates_y[2] =  1.0;
-  SourceCell[0].coordinates_x[3] =  0.0;
-  SourceCell[0].coordinates_y[3] =  1.0;
+  SourceCell[0].coordinates_x[0] =  0.0*rad;
+  SourceCell[0].coordinates_y[0] =  0.0*rad;
+  SourceCell[0].coordinates_x[1] =  1.0*rad;
+  SourceCell[0].coordinates_y[1] =  0.0*rad;
+  SourceCell[0].coordinates_x[2] =  1.0*rad;
+  SourceCell[0].coordinates_y[2] =  1.0*rad;
+  SourceCell[0].coordinates_x[3] =  0.0*rad;
+  SourceCell[0].coordinates_y[3] =  1.0*rad;
   SourceCell[0].num_corners = 4;
 
   /* target cell test data
@@ -679,14 +679,14 @@ int main (void) {
      2      3
   */
 
-  TargetCell.coordinates_x[0] =  2.0;
-  TargetCell.coordinates_y[0] =  0.0;
-  TargetCell.coordinates_x[1] =  3.0;
-  TargetCell.coordinates_y[1] =  0.0;
-  TargetCell.coordinates_x[2] =  3.0;
-  TargetCell.coordinates_y[2] =  1.0;
-  TargetCell.coordinates_x[3] =  2.0;
-  TargetCell.coordinates_y[3] =  1.0;
+  TargetCell.coordinates_x[0] =  2.0*rad;
+  TargetCell.coordinates_y[0] =  0.0*rad;
+  TargetCell.coordinates_x[1] =  3.0*rad;
+  TargetCell.coordinates_y[1] =  0.0*rad;
+  TargetCell.coordinates_x[2] =  3.0*rad;
+  TargetCell.coordinates_y[2] =  1.0*rad;
+  TargetCell.coordinates_x[3] =  2.0*rad;
+  TargetCell.coordinates_y[3] =  1.0*rad;
   TargetCell.num_corners = 4;
 
   polygon_create   ( &polygons );
@@ -709,12 +709,12 @@ int main (void) {
          \/    -0.5
   */
 
-  SourceCell[0].coordinates_x[0] =  1.5;
-  SourceCell[0].coordinates_y[0] =  0.5;
-  SourceCell[0].coordinates_x[1] = -1.5;
-  SourceCell[0].coordinates_y[1] =  0.5;
-  SourceCell[0].coordinates_x[2] =  0.0;
-  SourceCell[0].coordinates_y[2] = -0.5;
+  SourceCell[0].coordinates_x[0] =  1.5*rad;
+  SourceCell[0].coordinates_y[0] =  0.5*rad;
+  SourceCell[0].coordinates_x[1] = -1.5*rad;
+  SourceCell[0].coordinates_y[1] =  0.5*rad;
+  SourceCell[0].coordinates_x[2] =  0.0*rad;
+  SourceCell[0].coordinates_y[2] = -0.5*rad;
   SourceCell[0].num_corners = 3;
 
   /* target cell test data
@@ -727,14 +727,14 @@ int main (void) {
     -1      1
   */
 
-  TargetCell.coordinates_x[0] = -1;
-  TargetCell.coordinates_y[0] = -1;
-  TargetCell.coordinates_x[1] =  1;
-  TargetCell.coordinates_y[1] = -1;
-  TargetCell.coordinates_x[2] =  1;
-  TargetCell.coordinates_y[2] =  1;
-  TargetCell.coordinates_x[3] = -1;
-  TargetCell.coordinates_y[3] =  1;
+  TargetCell.coordinates_x[0] = -1.0*rad;
+  TargetCell.coordinates_y[0] = -1.0*rad;
+  TargetCell.coordinates_x[1] =  1.0*rad;
+  TargetCell.coordinates_y[1] = -1.0*rad;
+  TargetCell.coordinates_x[2] =  1.0*rad;
+  TargetCell.coordinates_y[2] =  1.0*rad;
+  TargetCell.coordinates_x[3] = -1.0*rad;
+  TargetCell.coordinates_y[3] =  1.0*rad;
   TargetCell.num_corners = 4;
 
   polygon_create   ( &polygons );
@@ -757,12 +757,12 @@ int main (void) {
     0      2
   */
 
-  SourceCell[0].coordinates_x[0] =  0;
-  SourceCell[0].coordinates_y[0] =  0;
-  SourceCell[0].coordinates_x[1] =  2;
-  SourceCell[0].coordinates_y[1] =  0;
-  SourceCell[0].coordinates_x[2] =  1;
-  SourceCell[0].coordinates_y[2] =  1;
+  SourceCell[0].coordinates_x[0] =  0.0*rad;
+  SourceCell[0].coordinates_y[0] =  0.0*rad;
+  SourceCell[0].coordinates_x[1] =  2.0*rad;
+  SourceCell[0].coordinates_y[1] =  0.0*rad;
+  SourceCell[0].coordinates_x[2] =  1.0*rad;
+  SourceCell[0].coordinates_y[2] =  1.0*rad;
   SourceCell[0].num_corners = 3;
 
   /* target cell test data
@@ -775,12 +775,12 @@ int main (void) {
      0  0.5  1
   */
 
-  TargetCell.coordinates_x[0] =  0;
-  TargetCell.coordinates_y[0] =  0;
-  TargetCell.coordinates_x[1] =  1;
-  TargetCell.coordinates_y[1] =  0;
-  TargetCell.coordinates_x[2] =  0.5;
-  TargetCell.coordinates_y[2] = -0.5;
+  TargetCell.coordinates_x[0] =  0.0*rad;
+  TargetCell.coordinates_y[0] =  0.0*rad;
+  TargetCell.coordinates_x[1] =  1.0*rad;
+  TargetCell.coordinates_y[1] =  0.0*rad;
+  TargetCell.coordinates_x[2] =  0.5*rad;
+  TargetCell.coordinates_y[2] = -0.5*rad;
   TargetCell.num_corners = 3;
 
   polygon_create   ( &polygons );
@@ -794,20 +794,20 @@ int main (void) {
   printf ("\n 10.2) touching edges \n\n");
 #endif
 
-  SourceCell[0].coordinates_x[0] =  160;
-  SourceCell[0].coordinates_y[0] =  65;
-  SourceCell[0].coordinates_x[1] =  180;
-  SourceCell[0].coordinates_y[1] =  65;
-  SourceCell[0].coordinates_x[2] =  180;
-  SourceCell[0].coordinates_y[2] =  90;
+  SourceCell[0].coordinates_x[0] =  160.0*rad;
+  SourceCell[0].coordinates_y[0] =   65.0*rad;
+  SourceCell[0].coordinates_x[1] =  180.0*rad;
+  SourceCell[0].coordinates_y[1] =   65.0*rad;
+  SourceCell[0].coordinates_x[2] =  180.0*rad;
+  SourceCell[0].coordinates_y[2] =   90.0*rad;
   SourceCell[0].num_corners = 3;
 
-  TargetCell.coordinates_x[0] =  180;
-  TargetCell.coordinates_y[0] =  70;
-  TargetCell.coordinates_x[1] =  200;
-  TargetCell.coordinates_y[1] =  70;
-  TargetCell.coordinates_x[2] =  0;
-  TargetCell.coordinates_y[2] =  90;
+  TargetCell.coordinates_x[0] =  180.0*rad;
+  TargetCell.coordinates_y[0] =   70.0*rad;
+  TargetCell.coordinates_x[1] =  200.0*rad;
+  TargetCell.coordinates_y[1] =   70.0*rad;
+  TargetCell.coordinates_x[2] =    0.0*rad;
+  TargetCell.coordinates_y[2] =   90.0*rad;
   TargetCell.num_corners = 3;
 
   polygon_create   ( &polygons );

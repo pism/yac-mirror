@@ -37,8 +37,6 @@
 #include "utils.h"
 #include "patch_recovery.h"
 
-static double const Pi = 3.14159265358979323846264338327950288;
-
 /* Abscissa (and weights) for 2D elements */
 
 void linear_gauss_legendre ( unsigned order, double * x ) {
