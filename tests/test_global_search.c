@@ -1,3 +1,4 @@
+#define VERBOSE
 /**
  * @file test_global_search.c
  *
@@ -87,10 +88,17 @@ int main (void) {
          struct grid * grid_p1;
          unsigned num_cells[2] = {2,2};
          unsigned cyclic[2] = {0,0};
-         double coordiantes_x[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
-         double coordiantes_y[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
+         double coordinates_x[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
+         double coordinates_y[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
 
-         grid_p1 = reg2d_grid_new(coordiantes_x[0], coordiantes_y[0],
+         for ( unsigned i = 0; i < 2; ++i ) {
+            for ( unsigned j = 0; j < 3; ++j ) {
+               coordinates_x[i][j] *= rad;
+               coordinates_y[i][j] *= rad;
+            }
+         }
+
+         grid_p1 = reg2d_grid_new(coordinates_x[0], coordinates_y[0],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p1;
@@ -117,7 +125,7 @@ int main (void) {
 
          struct grid * grid_p2;
 
-         grid_p2 = reg2d_grid_new(coordiantes_x[1], coordiantes_y[1],
+         grid_p2 = reg2d_grid_new(coordinates_x[1], coordinates_y[1],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p2;
@@ -280,10 +288,17 @@ int main (void) {
          struct grid * grid_p1;
          unsigned num_cells[2] = {2,2};
          unsigned cyclic[2] = {0,0};
-         double coordiantes_x[2][3] = {{-1,0,1}, {-181.5,-180.5,180.5}};
-         double coordiantes_y[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
+         double coordinates_x[2][3] = {{-1,0,1}, {-181.5,-180.5,180.5}};
+         double coordinates_y[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
 
-         grid_p1 = reg2d_grid_new(coordiantes_x[0], coordiantes_y[0],
+         for ( unsigned i = 0; i < 2; ++i ) {
+            for ( unsigned j = 0; j < 3; ++j ) {
+               coordinates_x[i][j] *= rad;
+               coordinates_y[i][j] *= rad;
+            }
+         }
+
+         grid_p1 = reg2d_grid_new(coordinates_x[0], coordinates_y[0],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p1;
@@ -310,7 +325,7 @@ int main (void) {
 
          struct grid * grid_p2;
 
-         grid_p2 = reg2d_grid_new(coordiantes_x[1], coordiantes_y[1],
+         grid_p2 = reg2d_grid_new(coordinates_x[1], coordinates_y[1],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p2;
@@ -434,10 +449,17 @@ int main (void) {
          struct grid * grid_p1;
          unsigned num_cells[2] = {2,2};
          unsigned cyclic[2] = {0,0};
-         double coordiantes_x[2][3] = {{0,1,2}, {0,1,2}};
-         double coordiantes_y[2][3] = {{0,1,2}, {2.0001, 3.0001, 4.0001}};
+         double coordinates_x[2][3] = {{0,1,2}, {0,1,2}};
+         double coordinates_y[2][3] = {{0,1,2}, {2.0001, 3.0001, 4.0001}};
 
-         grid_p1 = reg2d_grid_new(coordiantes_x[0], coordiantes_y[0],
+         for ( unsigned i = 0; i < 2; ++i ) {
+            for ( unsigned j = 0; j < 3; ++j ) {
+               coordinates_x[i][j] *= rad;
+               coordinates_y[i][j] *= rad;
+            }
+         }
+
+         grid_p1 = reg2d_grid_new(coordinates_x[0], coordinates_y[0],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p1;
@@ -464,7 +486,7 @@ int main (void) {
 
          struct grid * grid_p2;
 
-         grid_p2 = reg2d_grid_new(coordiantes_x[1], coordiantes_y[1],
+         grid_p2 = reg2d_grid_new(coordinates_x[1], coordinates_y[1],
                          num_cells, cyclic);
 
          struct subdomain subdomain_p2;
@@ -586,10 +608,17 @@ int main (void) {
          struct grid * grid_p1;
          unsigned num_cells[2] = {2,2};
          unsigned cyclic[2] = {0,0};
-         double coordiantes_x[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
-         double coordiantes_y[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
+         double coordinates_x[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
+         double coordinates_y[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
 
-         grid_p1 = reg2d_grid_new(coordiantes_x[0], coordiantes_y[0],
+         for ( unsigned i = 0; i < 2; ++i ) {
+            for ( unsigned j = 0; j < 3; ++j ) {
+               coordinates_x[i][j] *= rad;
+               coordinates_y[i][j] *= rad;
+            }
+         }
+
+         grid_p1 = reg2d_grid_new(coordinates_x[0], coordinates_y[0],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p1;
@@ -616,7 +645,7 @@ int main (void) {
 
          struct grid * grid_p2;
 
-         grid_p2 = reg2d_grid_new(coordiantes_x[1], coordiantes_y[1],
+         grid_p2 = reg2d_grid_new(coordinates_x[1], coordinates_y[1],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p2;
@@ -789,13 +818,21 @@ int main (void) {
          struct grid * grid_source_p1, * grid_source_p2;
          unsigned num_cells[2] = {3,4};
          unsigned cyclic[2] = {0,0};
-         double coordiantes_source_x[2][4] = {{0,1,2,3}, {1,2,3,4}};
-         double coordiantes_source_y[2][5] = {{0,1,2,3,4}, {0,1,2,3,4}};
+         double coordinates_source_x[2][4] = {{0,1,2,3}, {1,2,3,4}};
+         double coordinates_source_y[2][5] = {{0,1,2,3,4}, {0,1,2,3,4}};
 
-         grid_source_p1 = reg2d_grid_new(coordiantes_source_x[0],
-                                         coordiantes_source_y[0], num_cells, cyclic);
-         grid_source_p2 = reg2d_grid_new(coordiantes_source_x[1],
-                                         coordiantes_source_y[1], num_cells, cyclic);
+         for ( unsigned i = 0; i < 2; ++i )
+            for ( unsigned j = 0; j < 4; ++j )
+               coordinates_source_x[i][j] *= rad;
+
+         for ( unsigned i = 0; i < 2; ++i )
+            for ( unsigned j = 0; j < 5; ++j )
+               coordinates_source_y[i][j] *= rad;
+
+         grid_source_p1 = reg2d_grid_new(coordinates_source_x[0],
+                                         coordinates_source_y[0], num_cells, cyclic);
+         grid_source_p2 = reg2d_grid_new(coordinates_source_x[1],
+                                         coordinates_source_y[1], num_cells, cyclic);
 
          struct subdomain subdomain_source_p1, subdomain_source_p2;
 
@@ -831,10 +868,15 @@ int main (void) {
          struct grid * grid_target;
          unsigned num_cells_target[2] = {3,3};
          unsigned cyclic_target[2] = {0,0};
-         double coordiantes_target_x[4] = {0.5,1.5,2.5,3.5};
-         double coordiantes_target_y[4] = {0.5,1.5,2.5,3.5};
+         double coordinates_target_x[4] = {0.5,1.5,2.5,3.5};
+         double coordinates_target_y[4] = {0.5,1.5,2.5,3.5};
 
-         grid_target = reg2d_grid_new(coordiantes_target_x, coordiantes_target_y,
+         for ( i = 0; i < 4; ++i ) {
+            coordinates_target_x[i] *= rad;
+            coordinates_target_y[i] *= rad;
+         }
+
+         grid_target = reg2d_grid_new(coordinates_target_x, coordinates_target_y,
                                       num_cells_target, cyclic_target);
 
          struct subdomain subdomain_target;
@@ -1027,11 +1069,19 @@ int main (void) {
          struct grid * grid_p1[2];
          unsigned num_cells_p1[2] = {2,4};
          unsigned cyclic_p1[2] = {0,0};
-         double coordiantes_x_p1[2][3] = {{0,1,2},{3,4,5}};
-         double coordiantes_y_p1[2][5] = {{0,1,2,3,4},{0,1,2,3,4}};
+         double coordinates_x_p1[2][3] = {{0,1,2},{3,4,5}};
+         double coordinates_y_p1[2][5] = {{0,1,2,3,4},{0,1,2,3,4}};
+
+         for ( unsigned i = 0; i < 2; ++i )
+            for ( unsigned j = 0; j < 3; ++j )
+               coordinates_x_p1[i][j] *= rad;
+
+         for ( unsigned i = 0; i < 2; ++i )
+            for ( unsigned j = 0; j < 5; ++j )
+               coordinates_y_p1[i][j] *= rad;
 
          for (i = 0; i < 2; ++i)
-            grid_p1[i] = reg2d_grid_new(coordiantes_x_p1[i], coordiantes_y_p1[i],
+            grid_p1[i] = reg2d_grid_new(coordinates_x_p1[i], coordinates_y_p1[i],
                                         num_cells_p1, cyclic_p1);
 
          struct subdomain subdomain_p1[2];
@@ -1064,11 +1114,19 @@ int main (void) {
          struct grid * grid_p2[2];
          unsigned num_cells_p2[2] = {4,2};
          unsigned cyclic_p2[2] = {0,0};
-         double coordiantes_x_p2[2][5] = {{0.5,1.5,2.5,3.5,4.5},{0.5,1.5,2.5,3.5,4.5}};
-         double coordiantes_y_p2[2][3] = {{-0.5,0.5,1.5},{2.5,3.5,4.5}};
+         double coordinates_x_p2[2][5] = {{0.5,1.5,2.5,3.5,4.5},{0.5,1.5,2.5,3.5,4.5}};
+         double coordinates_y_p2[2][3] = {{-0.5,0.5,1.5},{2.5,3.5,4.5}};
+
+         for ( i = 0; i < 2; ++i )
+            for ( j = 0; j < 5; ++j )
+               coordinates_x_p2[i][j] *= rad;
+
+         for ( i = 0; i < 2; ++i )
+            for ( j = 0; j < 3; ++j )
+               coordinates_y_p2[i][j] *= rad;
 
          for (i = 0; i < 2; ++i)
-            grid_p2[i] = reg2d_grid_new(coordiantes_x_p2[i], coordiantes_y_p2[i],
+            grid_p2[i] = reg2d_grid_new(coordinates_x_p2[i], coordinates_y_p2[i],
                                         num_cells_p2, cyclic_p2);
 
          struct subdomain subdomain_p2[2];
@@ -1241,10 +1299,17 @@ int main (void) {
          struct grid * grid_p1;
          unsigned num_cells[2] = {2,2};
          unsigned cyclic[2] = {0,0};
-         double coordiantes_x[2][3] = {{-10,-9,-8}, {8,9,10}};
-         double coordiantes_y[2][3] = {{-10,-9,-8}, {8,9,10}};
+         double coordinates_x[2][3] = {{-10,-9,-8}, {8,9,10}};
+         double coordinates_y[2][3] = {{-10,-9,-8}, {8,9,10}};
 
-         grid_p1 = reg2d_grid_new(coordiantes_x[0], coordiantes_y[0],
+         for ( unsigned i = 0; i < 2; ++i ) {
+            for ( unsigned j = 0; j < 3; ++j ) {
+               coordinates_x[i][j] *= rad;
+               coordinates_y[i][j] *= rad;
+            }
+         }
+
+         grid_p1 = reg2d_grid_new(coordinates_x[0], coordinates_y[0],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p1;
@@ -1271,7 +1336,7 @@ int main (void) {
 
          struct grid * grid_p2;
 
-         grid_p2 = reg2d_grid_new(coordiantes_x[1], coordiantes_y[1],
+         grid_p2 = reg2d_grid_new(coordinates_x[1], coordinates_y[1],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p2;
@@ -1375,11 +1440,19 @@ int main (void) {
          struct grid * grid_d1[2];
          unsigned num_cells_d1[2] = {3,4};
          unsigned cyclic_d1[2] = {0,0};
-         double coordiantes_x_d1[2][4] = {{0,1,2,3},{1,2,3,4}};
-         double coordiantes_y_d1[2][5] = {{0,1,2,3,4},{0,1,2,3,4}};
+         double coordinates_x_d1[2][4] = {{0,1,2,3},{1,2,3,4}};
+         double coordinates_y_d1[2][5] = {{0,1,2,3,4},{0,1,2,3,4}};
+
+         for ( unsigned i = 0; i < 2; ++i )
+            for ( unsigned j = 0; j < 4; ++j )
+               coordinates_x_d1[i][j] *= rad;
+
+         for ( unsigned i = 0; i < 2; ++i )
+            for ( unsigned j = 0; j < 5; ++j )
+               coordinates_y_d1[i][j] *= rad;
 
          for (i = 0; i < 2; ++i)
-            grid_d1[i] = reg2d_grid_new(coordiantes_x_d1[i], coordiantes_y_d1[i],
+            grid_d1[i] = reg2d_grid_new(coordinates_x_d1[i], coordinates_y_d1[i],
                                         num_cells_d1, cyclic_d1);
 
          struct subdomain subdomain_d1[2];
@@ -1413,11 +1486,19 @@ int main (void) {
          struct grid * grid_d2[2];
          unsigned num_cells_d2[2] = {4,3};
          unsigned cyclic_d2[2] = {0,0};
-         double coordiantes_x_d2[2][5] = {{0.5,1.5,2.5,3.5,4.5},{0.5,1.5,2.5,3.5,4.5}};
-         double coordiantes_y_d2[2][4] = {{0.5,1.5,2.5,3.5},{1.5,2.5,3.5,4.5}};
+         double coordinates_x_d2[2][5] = {{0.5,1.5,2.5,3.5,4.5},{0.5,1.5,2.5,3.5,4.5}};
+         double coordinates_y_d2[2][4] = {{0.5,1.5,2.5,3.5},{1.5,2.5,3.5,4.5}};
+
+         for ( unsigned i = 0; i < 2; ++i )
+            for ( unsigned j = 0; j < 5; ++j )
+               coordinates_x_d2[i][j] *= rad;
+
+         for ( unsigned i = 0; i < 2; ++i )
+            for ( unsigned j = 0; j < 4; ++j )
+               coordinates_y_d2[i][j] *= rad;
 
          for (i = 0; i < 2; ++i)
-            grid_d2[i] = reg2d_grid_new(coordiantes_x_d2[i], coordiantes_y_d2[i],
+            grid_d2[i] = reg2d_grid_new(coordinates_x_d2[i], coordinates_y_d2[i],
                                         num_cells_d2, cyclic_d2);
 
          struct subdomain subdomain_d2[2];
@@ -1623,11 +1704,19 @@ int main (void) {
          struct grid * grid_d1[2];
          unsigned num_cells_d1[2] = {3,4};
          unsigned cyclic_d1[2] = {0,0};
-         double coordiantes_x_d1[2][4] = {{0,1,2,3},{1,2,3,4}};
-         double coordiantes_y_d1[2][5] = {{0,1,2,3,4},{0,1,2,3,4}};
+         double coordinates_x_d1[2][4] = {{0,1,2,3},{1,2,3,4}};
+         double coordinates_y_d1[2][5] = {{0,1,2,3,4},{0,1,2,3,4}};
+
+         for ( unsigned i = 0; i < 2; ++i )
+            for ( unsigned j = 0; j < 4; ++j )
+               coordinates_x_d1[i][j] *= rad;
+
+         for ( unsigned i = 0; i < 2; ++i )
+            for ( unsigned j = 0; j < 5; ++j )
+               coordinates_y_d1[i][j] *= rad;
 
          for (i = 0; i < 2; ++i)
-            grid_d1[i] = reg2d_grid_new(coordiantes_x_d1[i], coordiantes_y_d1[i],
+            grid_d1[i] = reg2d_grid_new(coordinates_x_d1[i], coordinates_y_d1[i],
                                         num_cells_d1, cyclic_d1);
 
          struct subdomain subdomain_d1[2];
@@ -1661,11 +1750,19 @@ int main (void) {
          struct grid * grid_d2[2];
          unsigned num_cells_d2[2] = {4,3};
          unsigned cyclic_d2[2] = {0,0};
-         double coordiantes_x_d2[2][5] = {{0.5,1.5,2.5,3.5,4.5},{0.5,1.5,2.5,3.5,4.5}};
-         double coordiantes_y_d2[2][4] = {{0.5,1.5,2.5,3.5},{1.5,2.5,3.5,4.5}};
+         double coordinates_x_d2[2][5] = {{0.5,1.5,2.5,3.5,4.5},{0.5,1.5,2.5,3.5,4.5}};
+         double coordinates_y_d2[2][4] = {{0.5,1.5,2.5,3.5},{1.5,2.5,3.5,4.5}};
+
+         for ( unsigned i = 0; i < 2; ++i )
+            for ( unsigned j = 0; j < 5; ++j )
+               coordinates_x_d2[i][j] *= rad;
+
+         for ( unsigned i = 0; i < 2; ++i )
+            for ( unsigned j = 0; j < 4; ++j )
+               coordinates_y_d2[i][j] *= rad;
 
          for (i = 0; i < 2; ++i)
-            grid_d2[i] = reg2d_grid_new(coordiantes_x_d2[i], coordiantes_y_d2[i],
+            grid_d2[i] = reg2d_grid_new(coordinates_x_d2[i], coordinates_y_d2[i],
                                         num_cells_d2, cyclic_d2);
 
          struct subdomain subdomain_d2[2];
