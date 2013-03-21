@@ -201,7 +201,7 @@ int main () {
   double * ws_point_data = malloc(nbr_cells * sizeof(*ws_point_data));
   double * wfisw_point_data = malloc(nbr_vertices * sizeof(*wfisw_point_data));
   double * gew_point_data = malloc(nbr_vertices * sizeof(*gew_point_data));
-  double *point_set_data[2] = {ws_point_data, gew_point_data};
+  double *point_set_data[1];
   double **domain_data[1] = {point_set_data};
   int err;
   int info;
@@ -223,7 +223,9 @@ int main () {
   yac_cget(field_ids[0], 1, 1, &sst_point_data, &info, &err);
   yac_cget(field_ids[2], 1, 1, &wfisw_point_data, &info, &err);
 
+  point_set_data[0] = ws_point_data;
   yac_cput(field_ids[1], 1, 1, domain_data, &err);
+  point_set_data[0] = gew_point_data;
   yac_cput(field_ids[3], 1, 1, domain_data, &err);
 
   toc=MPI_Wtime();
