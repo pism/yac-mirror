@@ -1075,7 +1075,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     grid = get_subdomain_grid ( *source_target_relation->tgt_domain,
                                 source_target_relation->tgt_subdomain_idx );
 
-    get_grid_cell_rad ( grid, source_target_relation->local_tgt_cell_id, &TargetCell );
+    get_grid_cell ( grid, source_target_relation->local_tgt_cell_id, &TargetCell );
 
     // initialise the list of source cells
 
@@ -1162,7 +1162,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
           // add cell for weight calculation
 
-          get_grid_cell_rad ( grid, overlapping_src_cells[j], &SourceCell[i] );
+          get_grid_cell ( grid, overlapping_src_cells[j], &SourceCell[i] );
 
           weight_provenance[n].weight[i].local_cell_id  = overlapping_src_cells[j];
           weight_provenance[n].weight[i].subdomain_id   = src_subdomain_idx;
