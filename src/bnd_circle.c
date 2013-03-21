@@ -158,8 +158,9 @@ static void normalise_vector(double v[]) {
    v[2] *= norm;
 }
 
-void get_cell_bounding_circle(struct grid_cell cell,
-                              struct bounding_circle * bnd_circle) {
+static void get_cell_bounding_circle_(struct grid_cell cell,
+                                      struct bounding_circle * bnd_circle,
+                                      unsigned cell_is_in_deg) {
 
    static unsigned buffer_size = 0;
    static double * coordinates_3d = NULL;
@@ -181,8 +182,12 @@ void get_cell_bounding_circle(struct grid_cell cell,
    // compute the coordinates in rad and 3d
    for (i = 0; i < cell.num_corners; ++i) {
 
-      LLtoXYZ_deg(cell.coordinates_x[i], cell.coordinates_y[i],
-                  coordinates_3d + 3 * i);
+      if (cell_is_in_deg)
+        LLtoXYZ_deg(cell.coordinates_x[i], cell.coordinates_y[i],
+                    coordinates_3d + 3 * i);
+      else
+        LLtoXYZ_rad(cell.coordinates_x[i], cell.coordinates_y[i],
+                    coordinates_3d + 3 * i);
 
       middle_point[0] += (coordinates_3d + 3 * i)[0];
       middle_point[1] += (coordinates_3d + 3 * i)[1];
@@ -226,6 +231,17 @@ void get_cell_bounding_circle(struct grid_cell cell,
 
    XYZtoLL_(bnd_circle->base_vector, bnd_circle->base_point+0,
         bnd_circle->base_point+1);
+}
+
+void get_cell_bounding_circle_deg(struct grid_cell cell,
+                                  struct bounding_circle * bnd_circle) {
+
+   get_cell_bounding_circle_(cell, bnd_circle, 1);
+}
+
+void get_cell_bounding_circle_rad(struct grid_cell cell,
+                                  struct bounding_circle * bnd_circle) {
+   get_cell_bounding_circle_(cell, bnd_circle, 0);
 }
 
 // based on http://inside.mines.edu/~gmurray/ArbitraryAxisRotation/
@@ -332,7 +348,7 @@ void get_grid_bounding_circle(struct grid * grid,
 
    get_grid_cell(grid, 0, &cell);
 
-   get_cell_bounding_circle(cell, bnd_circle);
+   get_cell_bounding_circle_deg(cell, bnd_circle);
 
    unsigned i;
    struct bounding_circle curr_bnd_circle;
@@ -341,7 +357,7 @@ void get_grid_bounding_circle(struct grid * grid,
    for (i = 1; i < num_grid_cells; ++i) {
 
       get_grid_cell(grid, i, &cell);
-      get_cell_bounding_circle(cell, &curr_bnd_circle);
+      get_cell_bounding_circle_deg(cell, &curr_bnd_circle);
 
       // check whether the bounding circle of the cell is within the current
       // global bounding circle

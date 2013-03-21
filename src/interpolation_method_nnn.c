@@ -725,7 +725,7 @@ static double get_max_search_distance(struct tgt_point_search_data * tgt_point_d
          tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].local_id,
          cell);
 
-      get_cell_bounding_circle(*cell, &cell_bnd_circle);
+      get_cell_bounding_circle_deg(*cell, &cell_bnd_circle);
 
       double curr_angle;
 
@@ -2080,7 +2080,7 @@ static void check_initial_cells(struct search_data * search_data,
 
          struct bounding_circle cell_circle;
 
-         get_cell_bounding_circle(cell, &cell_circle);
+         get_cell_bounding_circle_deg(cell, &cell_circle);
 
          for (k = 0; k < num_missing_cells; ++k) {
 

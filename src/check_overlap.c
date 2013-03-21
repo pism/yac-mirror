@@ -1131,7 +1131,7 @@ int point_in_cell (struct point point, struct grid_cell cell) {
 
    struct bounding_circle bnd_circle;
 
-   get_cell_bounding_circle(cell, &bnd_circle);
+   get_cell_bounding_circle_deg(cell, &bnd_circle);
 
    // check whether the point is within the bounding circle of the cell;
 
@@ -1386,8 +1386,8 @@ int check_overlap_cells (struct grid_cell const cell_a,
       struct bounding_circle circle_a, circle_b;
 
       // get the bounding circles of both cells
-      get_cell_bounding_circle(cell_a, &circle_a);
-      get_cell_bounding_circle(cell_b, &circle_b);
+      get_cell_bounding_circle_deg(cell_a, &circle_a);
+      get_cell_bounding_circle_deg(cell_b, &circle_b);
 
       // check whether the cells have the potential to overlap
       if (!extents_overlap(&circle_a, &circle_b)) return 0;
