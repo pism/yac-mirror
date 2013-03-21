@@ -170,10 +170,10 @@ void source_main(struct communicator global_comm,
    unsigned num_cells_p0[2][2] = {{2,2},{5,2}},
             num_cells_p1[2] =  {3,3};
    unsigned cyclic[2] = {0,0};
-   double coordinates_x_p0[2][6] = {{0,1,2}, {0,1,2,3,4,5}},
-          coordinates_x_p1[4] = {2,3,4,5};
-   double coordinates_y_p0[2][3] = {{0,1,2},{2,3,4}};
-   double coordinates_y_p1[4] = {0,1,2,3};
+   double coordinates_x_p0[2][6] = {{0,1*rad,2*rad}, {0,1*rad,2*rad,3*rad,4*rad,5*rad}},
+          coordinates_x_p1[4] = {2*rad,3*rad,4*rad,5*rad};
+   double coordinates_y_p0[2][3] = {{0,1*rad,2*rad},{2*rad,3*rad,4*rad}};
+   double coordinates_y_p1[4] = {0,1*rad,2*rad,3*rad};
 
    if (my_rank == 0)
       for (i = 0; i < 2; ++i)
@@ -261,6 +261,10 @@ void source_main(struct communicator global_comm,
                                    0.5,1.5,2.5,3.5,4.5,5.5, 0.5,1.5,2.5,3.5,4.5,5.5};
    double tgt_coordinates_y[24] = {0.5,0.5,0.5,0.5,0.5,0.5, 1.5,1.5,1.5,1.5,1.5,1.5,
                                    2.5,2.5,2.5,2.5,2.5,2.5, 3.5,3.5,3.5,3.5,3.5,3.5};
+   for ( i = 0; i < 24; ++i ) {
+      tgt_coordinates_x[i] *= rad;
+      tgt_coordinates_y[i] *= rad;
+   }
    unsigned num_points = sizeof(global_ids) / sizeof(global_ids[0]);
    unsigned num_interpolated_points[2];
 
@@ -389,6 +393,13 @@ void target_main(struct communicator global_comm,
    unsigned cyclic[2] = {0,0};
    double coordinates_x[2][4] = {{0.5,1.5,2.5,3.5},{3.5,4.5,5.5}};
    double coordinates_y[4] = {0.5,1.5,2.5,3.5};
+
+   for ( unsigned j = 0; j < j; ++j ) {
+      coordinates_y[j] *= rad;
+      for ( unsigned i = 0; i < 2; ++i ) {
+         coordinates_x[i][j] *= rad;
+      }
+   }
 
    grid = reg2d_grid_new(coordinates_x[my_rank], coordinates_y,
                          num_cells[my_rank], cyclic);

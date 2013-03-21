@@ -192,12 +192,19 @@ void source_main(struct communicator global_comm,
    struct grid * grid;
    unsigned num_cells[4][2] = {{7,3},{4,5},{5,5},{7,3}};
    unsigned cyclic[2] = {0,0};
-   double coordiantes_x[4][8] = {{0,1,2,3,4,5,6,7},{0,1,2,3,4},
+   double coordinates_x[4][8] = {{0,1,2,3,4,5,6,7},{0,1,2,3,4},
                                  {2,3,4,5,6,7},{0,1,2,3,4,5,6,7}};
-   double coordiantes_y[4][8] = {{0,1,2,3},{1,2,3,4,5,6},
+   double coordinates_y[4][8] = {{0,1,2,3},{1,2,3,4,5,6},
                                  {1,2,3,4,5,6},{4,5,6,7}};
 
-   grid = reg2d_grid_new(coordiantes_x[my_source_rank], coordiantes_y[my_source_rank],
+   for ( i = 0; i < 4; ++i ) {
+      for ( j = 0; j < 8; ++j ) {
+         coordinates_x[i][j] *= rad;
+         coordinates_y[i][j] *= rad;
+      }
+   }
+
+   grid = reg2d_grid_new(coordinates_x[my_source_rank], coordinates_y[my_source_rank],
                          num_cells[my_source_rank], cyclic);
 
    struct subdomain subdomain;
@@ -303,8 +310,8 @@ void source_main(struct communicator global_comm,
 
    struct points points;
 
-   init_points(&points, grid, CORNER, coordiantes_x[my_source_rank],
-               coordiantes_y[my_source_rank]);
+   init_points(&points, grid, CORNER, coordinates_x[my_source_rank],
+               coordinates_y[my_source_rank]);
 
    // masks
 
@@ -378,7 +385,7 @@ void source_main(struct communicator global_comm,
                              42,43,44,45,46,47,48}};
    unsigned num_points = 49;
    unsigned num_interpolated_points[2];
-   double coordiantes_x_tgt[2][49] = {{0.75,1.75,2.75,3.75,4.75,5.75,6.75,
+   double coordinates_x_tgt[2][49] = {{0.75,1.75,2.75,3.75,4.75,5.75,6.75,
                                        0.75,1.75,2.75,3.75,4.75,5.75,6.75,
                                        0.75,1.75,2.75,3.75,4.75,5.75,6.75,
                                        0.75,1.75,2.75,3.75,4.75,5.75,6.75,
@@ -392,7 +399,7 @@ void source_main(struct communicator global_comm,
                                        0.75,1.75,2.75,3.75,4.75,5.75,6.75,
                                        0.75,1.75,2.75,3.75,4.75,5.75,6.75,
                                        0.75,1.75,2.75,3.75,4.75,5.75,6.75}};
-   double coordiantes_y_tgt[2][49] = {{0.75,0.75,0.75,0.75,0.75,0.75,0.75,
+   double coordinates_y_tgt[2][49] = {{0.75,0.75,0.75,0.75,0.75,0.75,0.75,
                                        1.75,1.75,1.75,1.75,1.75,1.75,1.75,
                                        2.75,2.75,2.75,2.75,2.75,2.75,2.75,
                                        3.75,3.75,3.75,3.75,3.75,3.75,3.75,
@@ -407,10 +414,17 @@ void source_main(struct communicator global_comm,
                                        5.75,5.75,5.75,5.75,5.75,5.75,5.75,
                                        6.75,6.75,6.75,6.75,6.75,6.75,6.75}};
 
+   for ( i = 0; i < 2; ++i ) {
+      for ( j = 0; j < 49; ++j ) {
+         coordinates_x_tgt[i][j] *= rad;
+         coordinates_y_tgt[i][j] *= rad;
+      }
+   }
+
    for (i = 0; i < 2; ++i)
       do_search_interpolation_method(interpolation_method_stack[i],
-         interpolation_plan_element_stack[i], global_ids[i], coordiantes_x_tgt[i],
-         coordiantes_y_tgt[i], CORNER, num_points, num_interpolated_points+i, 0);
+         interpolation_plan_element_stack[i], global_ids[i], coordinates_x_tgt[i],
+         coordinates_y_tgt[i], CORNER, num_points, num_interpolated_points+i, 0);
    for (i = 0; i < 2; ++i)
       enddef_interpolation_method(interpolation_method_stack[i]);
 
@@ -559,6 +573,11 @@ void target_main(struct communicator global_comm,
    unsigned cyclic[2] = {0,0};
    double coordinates_x[8] = {0,1,2,3,4,5,6,7};
    double coordinates_y[8] = {0,1,2,3,4,5,6,7};
+
+   for ( unsigned i = 0; i < 8; ++i ) {
+      coordinates_x[i] *= rad;
+      coordinates_y[i] *= rad;
+   }
 
    grid = reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
 

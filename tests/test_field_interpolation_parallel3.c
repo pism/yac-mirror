@@ -167,7 +167,7 @@ int main (void) {
 void submain_2(struct communicator global_comm,
                struct communicator domain_comm) {
 
-   unsigned i, j, my_rank;
+   unsigned i, j, k, my_rank;
 
    my_rank = get_comm_rank(domain_comm);
 
@@ -176,6 +176,15 @@ void submain_2(struct communicator global_comm,
    unsigned cyclic[2] = {0,0};
    double coordinates_x[2][2][3] = {{{0,1,2}, {2,3,4}},{{0,1,2}, {2,3,4}}};
    double coordinates_y[2][2][3] = {{{0,1,2}, {2,3,4}},{{2,3,4}, {0,1,2}}};
+
+   for (i = 0; i < 2; ++i) {
+      for (j = 0; j < 2; ++j) {
+         for (k = 0; k < 3; ++k) {
+            coordinates_x[i][j][k] *= rad;
+            coordinates_y[i][j][k] *= rad;
+         }
+      }
+   }
 
    for (i = 0; i < 2; ++i)
       grid[i] = reg2d_grid_new(coordinates_x[my_rank][i], coordinates_y[my_rank][i],
@@ -235,6 +244,24 @@ void submain_2(struct communicator global_comm,
         {2.0,2.75,2.0,2.75,2.75,3.0,3.75,3.0,3.75,3.75,4.0,4.0}},
        {{2.0,2.75,2.0,2.75,2.75,3.0,3.75,3.0,3.75,3.75,4.0,4.0},
         {0.0,0.75,0.0,0.75,0.75,1.0,1.75,1.0,1.75,1.75,2.0,2.0}}};
+
+   for (i = 0; i < 2; ++i) {
+      for (j = 0; j < 2; ++j) {
+         for (k = 0; k < 2; ++k) {
+            cell_coordinates_x[i][j][k] *= rad;
+            cell_coordinates_y[i][j][k] *= rad;
+         }
+      }
+   }
+
+   for (i = 0; i < 2; ++i) {
+      for (j = 0; j < 2; ++j) {
+         for (k = 0; k < 12; ++k) {
+            edge_coordinates_x[i][j][k] *= rad;
+            edge_coordinates_y[i][j][k] *= rad;
+         }
+      }
+   }
 
    for (i = 0; i < 2; ++i) {
       init_points(points_corner+i, grid[i], CORNER,
@@ -644,7 +671,7 @@ void submain_2(struct communicator global_comm,
 void submain_1(struct communicator global_comm,
                struct communicator domain_comm) {
 
-   int my_rank, i, j;
+   int my_rank, i, j, k;
 
    my_rank = get_comm_rank(domain_comm);
 
@@ -653,6 +680,17 @@ void submain_1(struct communicator global_comm,
    unsigned cyclic[2] = {0,0};
    double coordinates_x[5] = {0.5,1.5,2.5,3.5,4.5};
    double coordinates_y[2][2][2] = {{{2.5,3.5},{0.5,1.5}},{{3.5,4.5},{1.5,2.5}}};
+
+   for (i = 0; i < 5; ++i)
+      coordinates_x[i] *= rad;
+
+   for (i = 0; i < 2; ++i) {
+      for (j = 0; j < 2; ++j) {
+         for (k = 0; k < 2; ++k) {
+            coordinates_y[i][j][k] *= rad;
+         }
+      }
+   }
 
    for (i = 0; i < 2; ++i)
       grid[i] = reg2d_grid_new(coordinates_x, coordinates_y[my_rank][i],
@@ -708,6 +746,15 @@ void submain_1(struct communicator global_comm,
         {0.5,1.25,0.5,1.25,0.5,1.25,0.5,1.25,1.25,1.5,1.5,1.5,1.5}},
        {{3.5,4.25,3.5,4.25,3.5,4.25,3.5,4.25,4.25,4.5,4.5,4.5,4.5},
         {1.5,2.25,1.5,2.25,1.5,2.25,1.5,2.25,2.25,2.5,2.5,2.5,2.5}}};
+
+   for (i = 0; i < 2; ++i) {
+      for (j = 0; j < 2; ++j) {
+         for (k = 0; k < 13; ++k) {
+            edge_coordinates_x[i][j][k] *= rad;
+            edge_coordinates_y[i][j][k] *= rad;
+         }
+      }
+   }
 
    for (i = 0; i < 2; ++i) {
       init_points(points_corner+i, grid[i], CORNER,

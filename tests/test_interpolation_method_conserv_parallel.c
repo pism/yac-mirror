@@ -171,7 +171,7 @@ void source_main(struct communicator global_comm,
                                  {-2,-1,0,1,2},{-2,-1,0,1,2}};
 
    for ( unsigned i = 0; i < 4; ++i ) {
-      for ( unsigned j = 0; i < 5; ++i ) {
+      for ( unsigned j = 0; j < 5; ++j ) {
          coordinates_x[i][j] *= rad;
          coordinates_y[i][j] *= rad;
       }
@@ -423,7 +423,7 @@ void target_main(struct communicator global_comm,
                                  {-0.5,0.5,1.5,2.5,3.5}};
 
    for ( unsigned i = 0; i < 4; ++i ) {
-      for ( unsigned j = 0; i < 5; ++i ) {
+      for ( unsigned j = 0; j < 5; ++j ) {
          coordinates_x[i][j] *= rad;
          coordinates_y[i][j] *= rad;
       }
