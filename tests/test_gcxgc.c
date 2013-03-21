@@ -66,13 +66,13 @@ int main (void) {
    edge_b.edge_type = GREAT_CIRCLE;
 
    // simple example
-   edge_a.points[0].lon = -10, edge_a.points[0].lat =   0;
-   edge_a.points[1].lon =  10, edge_a.points[1].lat =   0;
-   edge_b.points[0].lon =   0, edge_b.points[0].lat =  10;
-   edge_b.points[1].lon =   0, edge_b.points[1].lat = -10;
+   edge_a.points[0].lon = -10*rad, edge_a.points[0].lat =   0*rad;
+   edge_a.points[1].lon =  10*rad, edge_a.points[1].lat =   0*rad;
+   edge_b.points[0].lon =   0*rad, edge_b.points[0].lat =  10*rad;
+   edge_b.points[1].lon =   0*rad, edge_b.points[1].lat = -10*rad;
 
-   ref_p.lon = 0, ref_p.lat = 0;
-   ref_q.lon = 180, ref_q.lat = 0;
+   ref_p.lon =   0*rad, ref_p.lat = 0*rad;
+   ref_q.lon = 180*rad, ref_q.lat = 0*rad;
    ref_ret_value = p_between_ab + p_between_cd;
 
    //---------------
@@ -86,13 +86,13 @@ int main (void) {
    // setup
    //---------------
    // d at north pole
-   edge_a.points[0].lon = -10, edge_a.points[0].lat =   0;
-   edge_a.points[1].lon =  10, edge_a.points[1].lat =   0;
-   edge_b.points[0].lon =   0, edge_b.points[0].lat = -20;
-   edge_b.points[1].lon =   0, edge_b.points[1].lat =  90;
+   edge_a.points[0].lon = -10*rad, edge_a.points[0].lat =   0*rad;
+   edge_a.points[1].lon =  10*rad, edge_a.points[1].lat =   0*rad;
+   edge_b.points[0].lon =   0*rad, edge_b.points[0].lat = -20*rad;
+   edge_b.points[1].lon =   0*rad, edge_b.points[1].lat =  90*rad;
 
-   ref_p.lon = 0, ref_p.lat = 0;
-   ref_q.lon = 180, ref_q.lat = 0;
+   ref_p.lon =   0*rad, ref_p.lat = 0*rad;
+   ref_q.lon = 180*rad, ref_q.lat = 0*rad;
    ref_ret_value = p_between_ab + p_between_cd;
 
    //---------------
@@ -106,12 +106,12 @@ int main (void) {
    // setup
    //---------------
    // edge_a == edge_b
-   edge_a.points[0].lon = -10, edge_a.points[0].lat =   0;
-   edge_a.points[1].lon =  10, edge_a.points[1].lat =   0;
+   edge_a.points[0].lon = -10*rad, edge_a.points[0].lat =   0*rad;
+   edge_a.points[1].lon =  10*rad, edge_a.points[1].lat =   0*rad;
    edge_b = edge_a;
 
    ref_p = edge_a.points[0];
-   ref_q.lon = ref_p.lon + 180, ref_q.lat = - ref_p.lat;
+   ref_q.lon = ref_p.lon + 180*rad, ref_q.lat = - ref_p.lat;
    ref_ret_value = p_between_ab + p_between_cd + circles_are_identically;
 
    //---------------
@@ -125,13 +125,13 @@ int main (void) {
    // setup
    //---------------
    // both circles on the same plane but no intersection
-   edge_a.points[0].lon = -45, edge_a.points[0].lat =  45;
-   edge_a.points[1].lon =   0, edge_a.points[1].lat =   0;
-   edge_b.points[0].lon = 225, edge_b.points[0].lat =  45;
-   edge_b.points[1].lon = 135, edge_b.points[1].lat = -45;
+   edge_a.points[0].lon = -45*rad, edge_a.points[0].lat =  45*rad;
+   edge_a.points[1].lon =   0*rad, edge_a.points[1].lat =   0*rad;
+   edge_b.points[0].lon = 225*rad, edge_b.points[0].lat =  45*rad;
+   edge_b.points[1].lon = 135*rad, edge_b.points[1].lat = -45*rad;
 
    ref_p = edge_a.points[0];
-   ref_q.lon = ref_p.lon + 180, ref_q.lat = - ref_p.lat;
+   ref_q.lon = ref_p.lon + 180*rad, ref_q.lat = - ref_p.lat;
    ref_ret_value = p_between_ab + circles_are_identically;
 
    //---------------
@@ -145,13 +145,13 @@ int main (void) {
    // setup
    //---------------
    // normal case + some cyclic stuff
-   edge_a.points[0].lon =   45, edge_a.points[0].lat =   3;
-   edge_a.points[1].lon =   45, edge_a.points[1].lat = -10;
-   edge_b.points[0].lon =  -45, edge_b.points[0].lat =   0;
-   edge_b.points[1].lon = -135, edge_b.points[1].lat = -45;
+   edge_a.points[0].lon =   45*rad, edge_a.points[0].lat =   3*rad;
+   edge_a.points[1].lon =   45*rad, edge_a.points[1].lat = -10*rad;
+   edge_b.points[0].lon =  -45*rad, edge_b.points[0].lat =   0*rad;
+   edge_b.points[1].lon = -135*rad, edge_b.points[1].lat = -45*rad;
 
-   ref_p.lon = 45, ref_p.lat = 45;
-   ref_q.lon = -135, ref_q.lat = -45;
+   ref_p.lon =   45*rad, ref_p.lat =  45*rad;
+   ref_q.lon = -135*rad, ref_q.lat = -45*rad;
    ref_ret_value = q_between_cd;
 
    //---------------
@@ -165,13 +165,13 @@ int main (void) {
    // setup
    //---------------
    // normal case + some heavier cyclic stuff
-   edge_a.points[0].lon = 67.5, edge_a.points[0].lat =  40;
-   edge_a.points[1].lon = 67.5, edge_a.points[1].lat = -13;
-   edge_b.points[0].lon =  405, edge_b.points[0].lat =   0; //45, 0
-   edge_b.points[1].lon =  450, edge_b.points[1].lat =   0; //90, 0
+   edge_a.points[0].lon = 67.5*rad, edge_a.points[0].lat =  40*rad;
+   edge_a.points[1].lon = 67.5*rad, edge_a.points[1].lat = -13*rad;
+   edge_b.points[0].lon =  405*rad, edge_b.points[0].lat =   0*rad; //45*rad, 0*rad
+   edge_b.points[1].lon =  450*rad, edge_b.points[1].lat =   0*rad; //90*rad, 0*rad
 
-   ref_p.lon = -112.5, ref_p.lat = 0;
-   ref_q.lon = 67.5, ref_q.lat = 0;
+   ref_p.lon = -112.5*rad, ref_p.lat = 0*rad;
+   ref_q.lon =   67.5*rad, ref_q.lat = 0*rad;
    ref_ret_value = q_between_ab + q_between_cd;
 
    //---------------
@@ -185,13 +185,13 @@ int main (void) {
    // setup
    //---------------
    // normal case + some heavier cyclic stuff + shifted end of edge b
-   edge_a.points[0].lon = 67.5, edge_a.points[0].lat =  40;
-   edge_a.points[1].lon = 67.5, edge_a.points[1].lat = -13;
-   edge_b.points[0].lon =   45, edge_b.points[0].lat =   0;
-   edge_b.points[1].lon =  450, edge_b.points[1].lat =   0; //90, 0
+   edge_a.points[0].lon = 67.5*rad, edge_a.points[0].lat =  40*rad;
+   edge_a.points[1].lon = 67.5*rad, edge_a.points[1].lat = -13*rad;
+   edge_b.points[0].lon =   45*rad, edge_b.points[0].lat =   0*rad;
+   edge_b.points[1].lon =  450*rad, edge_b.points[1].lat =   0*rad; //90*rad, 0*rad
 
-   ref_p.lon = -112.5, ref_p.lat = 0;
-   ref_q.lon = 67.5, ref_q.lat = 0;
+   ref_p.lon = -112.5*rad, ref_p.lat = 0*rad;
+   ref_q.lon =   67.5*rad, ref_q.lat = 0*rad;
    ref_ret_value = q_between_ab + q_between_cd;
 
    //---------------
@@ -206,13 +206,13 @@ int main (void) {
 
 int test_points(struct point p, struct point ref_p) {
 
-   double const shift [3] = {-360, 0, 360};
+   double const shift [3] = {-Pi2, 0, Pi2};
    double const tol = 1.0e-12;
 
    if (fabs(p.lat - ref_p.lat) < tol) {
 
-      // for lat == 90 lon does not matter
-      if (fabs(abs(p.lat) - 90.0) > tol) {
+      // for lat == Pi/2 (90 deg) lon does not matter
+      if (fabs(abs(p.lat) - Pi_2) > tol) {
 
          if (!(fabs(p.lon - ref_p.lon + shift[0]) < tol ||
                fabs(p.lon - ref_p.lon + shift[1]) < tol ||

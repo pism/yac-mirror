@@ -77,10 +77,17 @@ int main(void) {
          struct grid * grid_p1;
          unsigned num_cells[2] = {2,2};
          unsigned cyclic[2] = {0,0};
-         double coordiantes_x[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
-         double coordiantes_y[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
+         double coordinates_x[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
+         double coordinates_y[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
 
-         grid_p1 = reg2d_grid_new(coordiantes_x[0], coordiantes_y[0],
+         for ( unsigned i = 0; i < 2; ++i ) {
+            for ( unsigned j = 0; j < 3; ++j ) {
+               coordinates_x[i][j] *= rad;
+               coordinates_y[i][j] *= rad;
+            }
+         }
+
+         grid_p1 = reg2d_grid_new(coordinates_x[0], coordinates_y[0],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p1;
@@ -107,7 +114,7 @@ int main(void) {
 
          struct grid * grid_p2;
 
-         grid_p2 = reg2d_grid_new(coordiantes_x[1], coordiantes_y[1],
+         grid_p2 = reg2d_grid_new(coordinates_x[1], coordinates_y[1],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p2;
@@ -151,9 +158,9 @@ int main(void) {
          struct points points[2];
 
          init_points(points+0,grid_p1, CORNER,
-                     coordiantes_x[0], coordiantes_y[0]);
+                     coordinates_x[0], coordinates_y[0]);
          init_points(points+1,grid_p2, CORNER,
-                     coordiantes_x[1], coordiantes_y[1]);
+                     coordinates_x[1], coordinates_y[1]);
 
          // set up coupling field
 
@@ -271,10 +278,17 @@ int main(void) {
          struct grid * grid_p1;
          unsigned num_cells[2] = {2,2};
          unsigned cyclic[2] = {0,0};
-         double coordiantes_x[2][3] = {{-1,0,1}, {-181.5,-180.5,180.5}};
-         double coordiantes_y[2][3] = {{-1,0,1}, {-1,0,1}};
+         double coordinates_x[2][3] = {{-1,0,1}, {-181.5,-180.5,180.5}};
+         double coordinates_y[2][3] = {{-1,0,1}, {-1,0,1}};
 
-         grid_p1 = reg2d_grid_new(coordiantes_x[0], coordiantes_y[0],
+         for ( unsigned i = 0; i < 2; ++i ) {
+            for ( unsigned j = 0; j < 3; ++j ) {
+               coordinates_x[i][j] *= rad;
+               coordinates_y[i][j] *= rad;
+            }
+         }
+
+         grid_p1 = reg2d_grid_new(coordinates_x[0], coordinates_y[0],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p1;
@@ -301,7 +315,7 @@ int main(void) {
 
          struct grid * grid_p2;
 
-         grid_p2 = reg2d_grid_new(coordiantes_x[1], coordiantes_y[1],
+         grid_p2 = reg2d_grid_new(coordinates_x[1], coordinates_y[1],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p2;
@@ -345,9 +359,9 @@ int main(void) {
          struct points points[2];
 
          init_points(points+0, grid_p1, CORNER,
-                     coordiantes_x[0], coordiantes_y[0]);
+                     coordinates_x[0], coordinates_y[0]);
          init_points(points+1, grid_p2, CORNER,
-                     coordiantes_x[1], coordiantes_y[1]);
+                     coordinates_x[1], coordinates_y[1]);
 
          // set up coupling field
 
