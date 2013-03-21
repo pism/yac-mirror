@@ -296,6 +296,35 @@ void reset_interpolation_method(void) {
    num_ids_in_lookup = 0;
 }
 
+void do_search_interpolation_method_deg(struct interpolation_method ** method,
+                                        struct interpolation_plan_element ** plan_stack,
+                                        int * global_ids,
+                                        double * x_coordinates,
+                                        double * y_coordinates,
+                                        enum location location,
+                                        unsigned num_values,
+                                        unsigned * num_interpolated_values,
+                                        unsigned num_pointsets) {
+
+   for ( unsigned i = 0 ; i < num_values; ++i ) {
+      x_coordinates[i] *= rad;
+      y_coordinates[i] *= rad;
+   }
+
+   struct interpolation_method_data_request ** data_request;
+
+   unsigned num_interpolation_methods = 0;
+
+   while (method[num_interpolation_methods] != NULL) ++num_interpolation_methods;
+
+   data_request = calloc(num_interpolation_methods, sizeof(*data_request));
+
+   // execute method stack
+   method[0]->vtable->do_search( method, plan_stack, global_ids, x_coordinates,
+                                 y_coordinates, num_values, num_interpolated_values,
+                                 data_request);
+}
+
 void do_search_interpolation_method(struct interpolation_method ** method,
                                     struct interpolation_plan_element ** plan_stack,
                                     int * global_ids,
