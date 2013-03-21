@@ -48,7 +48,7 @@ static struct grid * copy_grid_reg2d(struct grid * grid);
 static void get_2d_grid_extent_reg2d(struct grid * grid, double (* extent)[2]);
 static void get_grid_cell_reg2d(struct grid * grid, unsigned cell_index,
                                 struct grid_cell * cell);
-static void get_grid_cell_reg2d_rad(struct grid * grid, unsigned cell_index,
+static void get_grid_cell_reg2d_deg(struct grid * grid, unsigned cell_index,
                                     struct grid_cell * cell);
 static unsigned get_size_x_coords_reg2d(struct grid * grid);
 static unsigned get_size_y_coords_reg2d(struct grid * grid);
@@ -107,7 +107,7 @@ static struct grid_vtable reg2d_grid_vtable = {
    .copy                        = copy_grid_reg2d,
    .get_2d_extent               = get_2d_grid_extent_reg2d,
    .get_grid_cell               = get_grid_cell_reg2d,
-   .get_grid_cell_rad           = get_grid_cell_reg2d_rad,
+   .get_grid_cell_deg           = get_grid_cell_reg2d_deg,
    .get_size_x_coords           = get_size_x_coords_reg2d,
    .get_size_y_coords           = get_size_y_coords_reg2d,
    .get_x_coords                = get_x_coords_reg2d,
@@ -760,7 +760,7 @@ static void get_grid_cell_reg2d(struct grid * grid, unsigned cell_index,
    cell->edge_type[3] = LON_CIRCLE;
 }
 
-static void get_grid_cell_reg2d_rad(struct grid * grid, unsigned cell_index,
+static void get_grid_cell_reg2d_deg(struct grid * grid, unsigned cell_index,
                                     struct grid_cell * cell) {
 
    struct reg2d_grid * reg2d_grid;
