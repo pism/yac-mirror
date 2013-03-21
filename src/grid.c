@@ -214,13 +214,13 @@ void get_grid_cell (struct grid * grid, unsigned cell_index,
                       __FILE__, __LINE__ );
 }
 
-void get_grid_cell_rad (struct grid * grid, unsigned cell_index,
+void get_grid_cell_deg (struct grid * grid, unsigned cell_index,
                         struct grid_cell * cell) {
 
-   if (grid->vtable->get_grid_cell_rad != NULL)
-       grid->vtable->get_grid_cell_rad(grid, cell_index, cell);
+   if (grid->vtable->get_grid_cell_deg != NULL)
+       grid->vtable->get_grid_cell_deg(grid, cell_index, cell);
    else
-      abort_message ( "ERROR: missing implementation for get_grid_cell_rad",
+      abort_message ( "ERROR: missing implementation for get_grid_cell_deg",
                       __FILE__, __LINE__ );
 }
 
