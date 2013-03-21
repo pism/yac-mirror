@@ -121,7 +121,7 @@ void init_buckets(struct bucket_search * bucket_search, double grid_extent[2][2]
 
 
    // if the grid is cyclic
-   if (fabs(360.0 - (grid_extent[0][1] - grid_extent[0][0])) < 1e-10)
+   if (fabs(Pi2 - (grid_extent[0][1] - grid_extent[0][0])) < 1e-10)
       cyclic[0] = 1;
 
    // even though we do not need "bucket_cells[0]+1" coordinates in case of a
@@ -187,7 +187,7 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
    bisection_search(x_coords, num_x_coords, 
             bucket_search->bucket_grid_x_coords, 
             bucket_search->num_buckets[0]+1, 
-            position_x, found_x, 360.0);
+            position_x, found_x, Pi2);
 
    bisection_search(y_coords, num_y_coords, 
             bucket_search->bucket_grid_y_coords, 

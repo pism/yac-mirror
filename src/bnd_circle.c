@@ -346,7 +346,7 @@ void get_grid_bounding_circle(struct grid * grid,
 
    get_grid_cell(grid, 0, &cell);
 
-   get_cell_bounding_circle_deg(cell, bnd_circle);
+   get_cell_bounding_circle_rad(cell, bnd_circle);
 
    unsigned i;
    struct bounding_circle curr_bnd_circle;
@@ -355,7 +355,7 @@ void get_grid_bounding_circle(struct grid * grid,
    for (i = 1; i < num_grid_cells; ++i) {
 
       get_grid_cell(grid, i, &cell);
-      get_cell_bounding_circle_deg(cell, &curr_bnd_circle);
+      get_cell_bounding_circle_rad(cell, &curr_bnd_circle);
 
       // check whether the bounding circle of the cell is within the current
       // global bounding circle
@@ -390,7 +390,7 @@ unsigned point_in_bounding_circle(struct point point,
 
    double point_vector[3];
 
-   LLtoXYZ_deg(point.lon, point.lat, point_vector);
+   LLtoXYZ_rad(point.lon, point.lat, point_vector);
 
    return bnd_circle->inc_angle + tol >=
           get_vector_angle_rad(bnd_circle->base_vector, point_vector);
@@ -420,7 +420,7 @@ void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
 
       for (j = 0; j < cell.num_corners; ++j) {
 
-         dist = get_dist_rad(cell.coordinates_x[j]*rad, cell.coordinates_y[j]*rad,
+         dist = get_dist_rad(cell.coordinates_x[j], cell.coordinates_y[j],
                              extent.base_point[0], extent.base_point[1]);
 
          if (dist - tol <= extent.inc_angle) {

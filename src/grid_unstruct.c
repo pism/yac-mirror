@@ -913,10 +913,10 @@ static void get_2d_grid_extent_unstruct(struct grid * grid, double (* extent)[2]
    // check if the grid covers the whole sphere
    if (circle.inc_angle - tol >= M_PI) {
 
-      extent[0][0] =  -90;
-      extent[0][1] =   90;
-      extent[1][0] = -180;
-      extent[1][1] =  180;
+      extent[0][0] =  -Pi_2;
+      extent[0][1] =   Pi_2;
+      extent[1][0] = -M_PI;
+      extent[1][1] =  M_PI;
 
       return;
    }
@@ -924,19 +924,19 @@ static void get_2d_grid_extent_unstruct(struct grid * grid, double (* extent)[2]
    double deg_inc_angle;
    double base_point[2];
 
-   deg_inc_angle = circle.inc_angle * 180.0 / M_PI + tol;
-   base_point[0] = circle.base_point[0] * 180.0 / M_PI + tol;
-   base_point[1] = circle.base_point[1] * 180.0 / M_PI + tol;
+   deg_inc_angle = circle.inc_angle + tol;
+   base_point[0] = circle.base_point[0] + tol;
+   base_point[1] = circle.base_point[1] + tol;
 
-   extent[1][0] = MAX(-90.0, base_point[1] - deg_inc_angle);
-   extent[1][1] = MIN( 90.0, base_point[1] + deg_inc_angle);
+   extent[1][0] = MAX(-Pi_2, base_point[1] - deg_inc_angle);
+   extent[1][1] = MIN( Pi_2, base_point[1] + deg_inc_angle);
 
    // check if the circle covers a pole
-   if (fabs(extent[1][0] + 90.0) <= tol ||
-       fabs(extent[1][1] - 90.0) <= tol) {
+   if (fabs(extent[1][0] + Pi_2) <= tol ||
+       fabs(extent[1][1] - Pi_2) <= tol) {
 
-      extent[0][0] = -180;
-      extent[0][1] =  180;
+      extent[0][0] = -M_PI;
+      extent[0][1] =  M_PI;
    } else {
       extent[0][0] = base_point[0] - deg_inc_angle;
       extent[0][1] = base_point[0] + deg_inc_angle;

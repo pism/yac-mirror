@@ -1090,15 +1090,15 @@ static void get_2d_grid_extent_reg2d(struct grid * grid, double (* extent)[2]) {
    for (i = 1; i < get_size_y_coords(grid); ++i) {
 
       if (extent[1][0] > reg2d_grid->cell_corners_y[i])
-         extent[1][0] = reg2d_grid->cell_corners_y[i];
+          extent[1][0] = reg2d_grid->cell_corners_y[i];
       if (extent[1][1] < reg2d_grid->cell_corners_y[i])
-         extent[1][1] = reg2d_grid->cell_corners_y[i];
+          extent[1][1] = reg2d_grid->cell_corners_y[i];
    }
 
    if (reg2d_grid->cyclic[0]) {
 
       extent[0][0] = 0;
-      extent[0][1] = 360;
+      extent[0][1] = Pi2;
    } else {
 
       unsigned num_edges;
@@ -1162,7 +1162,7 @@ static void get_2d_grid_extent_reg2d(struct grid * grid, double (* extent)[2]) {
             // if we already have 360 degree
             if (get_angle_deg(extent[0][1], extent[0][0]) <= tol) {
                extent[0][0] = 0;
-               extent[0][1] = 360;
+               extent[0][1] = Pi2;
                corner_stack_size = 0;
                break;
             }
@@ -1191,9 +1191,9 @@ static void get_2d_grid_extent_reg2d(struct grid * grid, double (* extent)[2]) {
       if (cell_covers_pole(cell.num_corners, cell.coordinates_x, cell.coordinates_y)) {
 
          if (cell.coordinates_y[0] > 0)
-            extent[1][1] = 90.0;
+            extent[1][1] = Pi_2;
          else
-            extent[1][0] = -90.0;
+            extent[1][0] = -Pi_2;
       }
    } // i
 

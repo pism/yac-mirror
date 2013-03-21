@@ -46,7 +46,6 @@
 #include "utils.h"
 
 static double const tol = 1.0e-12;
-static double const deg = 180.0 / 3.14159265358979323846;
 
 /** \brief compute longitude angle between two points in radian 
 **/
@@ -166,16 +165,16 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
   **/
 
  int gcxgc (struct edge edge_a, struct edge edge_b,
-           struct point * p, struct point * q) {
+            struct point * p, struct point * q) {
 
    double a_[3], b_[3], c_[3], d_[3], e_ab[3], e_cd[3];
 
    // TODO check for special case: meridian
 
-   LLtoXYZ_deg(edge_a.points[0].lon, edge_a.points[0].lat, a_);
-   LLtoXYZ_deg(edge_a.points[1].lon, edge_a.points[1].lat, b_);
-   LLtoXYZ_deg(edge_b.points[0].lon, edge_b.points[0].lat, c_);
-   LLtoXYZ_deg(edge_b.points[1].lon, edge_b.points[1].lat, d_);
+   LLtoXYZ_rad(edge_a.points[0].lon, edge_a.points[0].lat, a_);
+   LLtoXYZ_rad(edge_a.points[1].lon, edge_a.points[1].lat, b_);
+   LLtoXYZ_rad(edge_b.points[0].lon, edge_b.points[0].lat, c_);
+   LLtoXYZ_rad(edge_b.points[1].lon, edge_b.points[1].lat, d_);
 
    // compute unit vector of ab plane (not normalised)
    crossproduct(a_, b_, e_ab);
@@ -201,7 +200,7 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
             *p = edge_b.points[0];
 
          if (q != NULL) {
-            q->lon = edge_b.points[0].lon + 180;
+            q->lon = edge_b.points[0].lon + Pi;
             q->lat = - edge_b.points[0].lat;
          }
 
@@ -214,7 +213,7 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
             *p = edge_b.points[1];
 
          if (q != NULL) {
-            q->lon = edge_b.points[1].lon + 180;
+            q->lon = edge_b.points[1].lon + Pi;
             q->lat = - edge_b.points[1].lat;
          }
 
@@ -227,7 +226,7 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
             *p = edge_a.points[0];
 
          if (q != NULL) {
-            q->lon = edge_a.points[0].lon + 180;
+            q->lon = edge_a.points[0].lon + Pi;
             q->lat = - edge_a.points[0].lat;
          }
 
@@ -239,7 +238,7 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
             *p = edge_a.points[0];
 
          if (q != NULL) {
-            q->lon = edge_a.points[0].lon + 180;
+            q->lon = edge_a.points[0].lon + Pi;
             q->lat = - edge_a.points[0].lat;
          }
 
@@ -289,8 +288,8 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
    q_[2]=-p_[2];
 
    // set p and q
-   if (p != 0) XYZtoLL_deg(p_, p);
-   if (q != 0) XYZtoLL_deg(q_, q);
+   if (p != 0) XYZtoLL_rad(p_, p);
+   if (q != 0) XYZtoLL_rad(q_, q);
 
    int result;
 
@@ -502,34 +501,34 @@ int latcxlatc (struct edge edge_a, struct edge edge_b,
    double angle_bd;
    double angle_cd;
 
-   angle_ab = fabs(get_angle_deg(edge_a.points[0].lon, edge_a.points[1].lon));
-   angle_ac = fabs(get_angle_deg(edge_a.points[0].lon, edge_b.points[0].lon));
-   angle_ad = fabs(get_angle_deg(edge_a.points[0].lon, edge_b.points[1].lon));
-   angle_bc = fabs(get_angle_deg(edge_a.points[1].lon, edge_b.points[0].lon));
-   angle_bd = fabs(get_angle_deg(edge_a.points[1].lon, edge_b.points[1].lon));
-   angle_cd = fabs(get_angle_deg(edge_b.points[0].lon, edge_b.points[1].lon));
+   angle_ab = fabs(get_angle_rad(edge_a.points[0].lon, edge_a.points[1].lon));
+   angle_ac = fabs(get_angle_rad(edge_a.points[0].lon, edge_b.points[0].lon));
+   angle_ad = fabs(get_angle_rad(edge_a.points[0].lon, edge_b.points[1].lon));
+   angle_bc = fabs(get_angle_rad(edge_a.points[1].lon, edge_b.points[0].lon));
+   angle_bd = fabs(get_angle_rad(edge_a.points[1].lon, edge_b.points[1].lon));
+   angle_cd = fabs(get_angle_rad(edge_b.points[0].lon, edge_b.points[1].lon));
 
    int ret_value = 1 << 4;
 
    // if the both edges are on the north pole
-   if (fabs(90 - edge_a.points[0].lat) < tol) {
+   if (fabs(Pi_2 - edge_a.points[0].lat) < tol) {
 
       if (p != NULL)
-         p->lon = 0, p->lat = 90;
+         p->lon = 0, p->lat = Pi_2;
 
       if (q != NULL)
-         q->lon = 180, q->lat = 90;
+         q->lon = Pi, q->lat = Pi_2;
 
       ret_value |= (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);
 
    // if the both edges are on the south pole
-   } else if (fabs(90 + edge_a.points[0].lat) < tol) {
+   } else if (fabs(Pi_2 + edge_a.points[0].lat) < tol) {
 
       if (p != NULL)
-         p->lon = 0, p->lat = -90;
+         p->lon = 0, p->lat = -Pi_2;
 
       if (q != NULL)
-         q->lon = 180, q->lat = -90;
+         q->lon = Pi, q->lat = -Pi_2;
 
       ret_value |= (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);
 
@@ -541,7 +540,7 @@ int latcxlatc (struct edge edge_a, struct edge edge_b,
 
       if (q != NULL) {
          *q = edge_b.points[0];
-         q->lon += 180;
+         q->lon += Pi;
       }
 
       ret_value |= (1 << 0) | (1 << 2);
@@ -554,7 +553,7 @@ int latcxlatc (struct edge edge_a, struct edge edge_b,
 
       if (q != NULL) {
          *q = edge_b.points[1];
-         q->lon += 180;
+         q->lon += Pi;
       }
 
       ret_value |= (1 << 0) | (1 << 2);
@@ -567,7 +566,7 @@ int latcxlatc (struct edge edge_a, struct edge edge_b,
 
       if (q != NULL) {
          *q = edge_a.points[0];
-         q->lon += 180;
+         q->lon += Pi;
       }
 
       ret_value |= (1 << 0) | (1 << 2);
@@ -579,7 +578,7 @@ int latcxlatc (struct edge edge_a, struct edge edge_b,
 
       if (q != NULL) {
          *q = edge_a.points[0];
-         q->lon += 180;
+         q->lon += Pi;
       }
 
       ret_value |= 1 << 0;
@@ -604,23 +603,23 @@ int latcxlatc (struct edge edge_a, struct edge edge_b,
 int loncxlonc (struct edge edge_a, struct edge edge_b,
                struct point * p, struct point * q) {
 
-   double angle_ac = fabs(get_angle_deg(edge_a.points[0].lon, edge_b.points[0].lon));
-   double angle_ab = fabs(get_angle_deg(edge_a.points[0].lon, edge_a.points[1].lon));
-   double angle_cd = fabs(get_angle_deg(edge_b.points[0].lon, edge_b.points[1].lon));
+   double angle_ac = fabs(get_angle_rad(edge_a.points[0].lon, edge_b.points[0].lon));
+   double angle_ab = fabs(get_angle_rad(edge_a.points[0].lon, edge_a.points[1].lon));
+   double angle_cd = fabs(get_angle_rad(edge_b.points[0].lon, edge_b.points[1].lon));
 
    int ret_value = 0;
 
    // if both edges are on the same circle of longitude
-   if ((angle_ac < tol) || (fabs(180 - angle_ac) < tol))
+   if ((angle_ac < tol) || (fabs(Pi - angle_ac) < tol))
       ret_value |= 1 << 4;
 
    // check whether both edges cross a pole
-   if (fabs(180 - angle_ab) < tol && fabs(180 - angle_cd) < tol) {
+   if (fabs(Pi - angle_ab) < tol && fabs(Pi - angle_cd) < tol) {
 
       if (p != NULL)
-         p->lon = edge_a.points[0].lon, p->lat = 90;
+         p->lon = edge_a.points[0].lon, p->lat = Pi_2;
       if (q != NULL)
-         q->lon = edge_a.points[0].lon+180, q->lat = -90;
+         q->lon = edge_a.points[0].lon+Pi, q->lat = -Pi_2;
 
       //check if both edges cross the north pole
       if (edge_a.points[0].lat > 0 && edge_b.points[0].lat > 0)
@@ -634,25 +633,25 @@ int loncxlonc (struct edge edge_a, struct edge edge_b,
    } else if (ret_value & (1 << 4) ) {
 
       // if the first edge crosses the pole
-      if (fabs(180 - angle_ab) < tol) {
+      if (fabs(Pi - angle_ab) < tol) {
 
          if (angle_ac < tol) {
             edge_a.points[1].lon = edge_a.points[0].lon;
-            edge_a.points[1].lat = (edge_a.points[1].lat > 0)?90:-90;
+            edge_a.points[1].lat = (edge_a.points[1].lat > 0)?Pi_2:-Pi_2;
          } else {
             edge_a.points[0].lon = edge_a.points[1].lon;
-            edge_a.points[0].lat = (edge_a.points[0].lat > 0)?90:-90;
+            edge_a.points[0].lat = (edge_a.points[0].lat > 0)?Pi_2:-Pi_2;
          }
 
       // if the second edge crosse the pole
-      } else if (fabs(180 - angle_cd) < tol) {
+      } else if (fabs(Pi - angle_cd) < tol) {
 
          if (angle_ac < tol) {
             edge_b.points[1].lon = edge_b.points[0].lon;
-            edge_b.points[1].lat = (edge_b.points[1].lat > 0)?90:-90;
+            edge_b.points[1].lat = (edge_b.points[1].lat > 0)?Pi_2:-Pi_2;
          } else {
             edge_b.points[0].lon = edge_b.points[1].lon;
-            edge_b.points[0].lat = (edge_b.points[0].lat > 0)?90:-90;
+            edge_b.points[0].lat = (edge_b.points[0].lat > 0)?Pi_2:-Pi_2;
          }
       }
 
@@ -670,7 +669,7 @@ int loncxlonc (struct edge edge_a, struct edge edge_b,
             *p = edge_b.points[0];
 
          if (q != NULL) {
-            q->lon = edge_b.points[0].lon + 180;
+            q->lon = edge_b.points[0].lon + Pi;
             q->lat = - edge_b.points[0].lat;
          }
 
@@ -683,7 +682,7 @@ int loncxlonc (struct edge edge_a, struct edge edge_b,
             *p = edge_b.points[1];
 
          if (q != NULL) {
-            q->lon = edge_b.points[1].lon + 180;
+            q->lon = edge_b.points[1].lon + Pi;
             q->lat = - edge_b.points[1].lat;
          }
 
@@ -696,7 +695,7 @@ int loncxlonc (struct edge edge_a, struct edge edge_b,
             *p = edge_a.points[0];
 
          if (q != NULL) {
-            q->lon = edge_a.points[0].lon + 180;
+            q->lon = edge_a.points[0].lon + Pi;
             q->lat = - edge_a.points[0].lat;
          }
 
@@ -708,7 +707,7 @@ int loncxlonc (struct edge edge_a, struct edge edge_b,
             *p = edge_a.points[0];
 
          if (q != NULL) {
-            q->lon = edge_a.points[0].lon + 180;
+            q->lon = edge_a.points[0].lon + Pi;
             q->lat = - edge_a.points[0].lat;
          }
 
@@ -767,16 +766,16 @@ int loncxlatc (struct edge edge_a, struct edge edge_b,
    unsigned a_goes_across_pole;
    unsigned b_is_on_pole;
 
-   a_goes_across_pole = fabs(get_angle_deg(edge_a.points[0].lon,
+   a_goes_across_pole = fabs(get_angle_rad(edge_a.points[0].lon,
                                            edge_a.points[1].lon)) > tol;
-   b_is_on_pole = fabs(90.0 - fabs(lat_b)) < tol;
+   b_is_on_pole = fabs(Pi_2 - fabs(lat_b)) < tol;
 
    if (b_is_on_pole) {
 
       if (p != NULL) *p = edge_b.points[0];
-      if (q != NULL) *q = edge_b.points[0], q->lon += 180.0;
+      if (q != NULL) *q = edge_b.points[0], q->lon += Pi;
 
-      if (((a_goes_across_pole) && (fabs(lat_b - lat_a[0]) < 90.0)) || 
+      if (((a_goes_across_pole) && (fabs(lat_b - lat_a[0]) < Pi_2)) ||
           ((fabs(lat_b - lat_a[0]) < tol) ||
            (fabs(lat_b - lat_a[1]) < tol))){
 
@@ -788,13 +787,13 @@ int loncxlatc (struct edge edge_a, struct edge edge_b,
    } else {
 
       if (p != NULL) p->lon = lon_a, p->lat = lat_b;
-      if (q != NULL) q->lon = lon_a + 180, q->lat = lat_b;
+      if (q != NULL) q->lon = lon_a + Pi, q->lat = lat_b;
 
       double angle_cd, angle_cp, angle_cq;
 
-      angle_cd = get_angle_deg(lon_b[0], lon_b[1]);
-      angle_cp = get_angle_deg(lon_b[0], lon_a);
-      angle_cq = get_angle_deg(lon_b[0], lon_a + 180.0);
+      angle_cd = get_angle_rad(lon_b[0], lon_b[1]);
+      angle_cp = get_angle_rad(lon_b[0], lon_a);
+      angle_cq = get_angle_rad(lon_b[0], lon_a + Pi);
 
       if (angle_cd > 0) {
          if (angle_cp <= angle_cd + tol && angle_cp > -tol) ret_value |= 1 << 2;
@@ -864,9 +863,9 @@ int gcxlatc(struct edge edge_a, struct edge edge_b,
 
    double p_in[2][3], z_lat;
 
-   LLtoXYZ_deg(edge_a.points[0].lon, edge_a.points[0].lat, p_in[0]);
-   LLtoXYZ_deg(edge_a.points[1].lon, edge_a.points[1].lat, p_in[1]);
-   z_lat = cos((edge_b.points[0].lat + 90.0) * rad);
+   LLtoXYZ_rad(edge_a.points[0].lon, edge_a.points[0].lat, p_in[0]);
+   LLtoXYZ_rad(edge_a.points[1].lon, edge_a.points[1].lat, p_in[1]);
+   z_lat = cos(edge_b.points[0].lat + Pi_2);
 
    double n[3]; // norm vector of great circle plane
 
@@ -901,8 +900,8 @@ int gcxlatc(struct edge edge_a, struct edge edge_b,
 
       x_1 = -(x_2 = sqrt(temp));
 
-      p_lon = atan2(y , x_1) * deg;
-      q_lon = atan2(y , x_2) * deg;
+      p_lon = atan2(y , x_1);
+      q_lon = atan2(y , x_2);
 
    } else if (fabs(n[1]) < tol) {
 
@@ -920,8 +919,8 @@ int gcxlatc(struct edge edge_a, struct edge edge_b,
 
       y_1 = -(y_2 = sqrt(temp));
 
-      p_lon = atan2(y_1 , x) * deg;
-      q_lon = atan2(y_2 , x) * deg;
+      p_lon = atan2(y_1 , x);
+      q_lon = atan2(y_2 , x);
 
    } else {
 
@@ -948,23 +947,23 @@ int gcxlatc(struct edge edge_a, struct edge edge_b,
       x_1 = -(n[1]*y_1 + n[2]*z_lat)/n[0];
       x_2 = -(n[1]*y_2 + n[2]*z_lat)/n[0];
 
-      p_lon = atan2(y_1 , x_1) * deg;
-      q_lon = atan2(y_2 , x_2) * deg;
+      p_lon = atan2(y_1 , x_1);
+      q_lon = atan2(y_2 , x_2);
    }
 
    // compute angle between a[0]->p, a[0]->q and a[0]->a[1]
    double angle_ap, angle_aq, angle_ab;
 
-   angle_ap = get_angle_deg(edge_a.points[0].lon, p_lon);
-   angle_aq = get_angle_deg(edge_a.points[0].lon, q_lon);
-   angle_ab = get_angle_deg(edge_a.points[0].lon, edge_a.points[1].lon);
+   angle_ap = get_angle_rad(edge_a.points[0].lon, p_lon);
+   angle_aq = get_angle_rad(edge_a.points[0].lon, q_lon);
+   angle_ab = get_angle_rad(edge_a.points[0].lon, edge_a.points[1].lon);
 
    // compute angle between b[0]->p, b[0]->q, b[0]->b[1]
    double angle_cp, angle_cq, angle_cd;
 
-   angle_cp = get_angle_deg(edge_b.points[0].lon, p_lon);
-   angle_cq = get_angle_deg(edge_b.points[0].lon, q_lon);
-   angle_cd = get_angle_deg(edge_b.points[0].lon, edge_b.points[1].lon);
+   angle_cp = get_angle_rad(edge_b.points[0].lon, p_lon);
+   angle_cq = get_angle_rad(edge_b.points[0].lon, q_lon);
+   angle_cd = get_angle_rad(edge_b.points[0].lon, edge_b.points[1].lon);
 
    int result = 0;
 
@@ -1104,24 +1103,24 @@ static int intersect (struct edge const edge_a, struct edge const edge_b,
 static int edge_direction(struct edge edge) {
 
    // check if the edge is a meridian
-   if (fabs(90.0 - fabs(edge.points[0].lat)) < tol ||
-       fabs(90.0 - fabs(edge.points[1].lat)) < tol ||
-       fabs(get_angle_deg(edge.points[0].lon, edge.points[1].lon)) < tol)
+   if (fabs(Pi_2 - fabs(edge.points[0].lat)) < tol ||
+       fabs(Pi_2 - fabs(edge.points[1].lat)) < tol ||
+       fabs(get_angle_rad(edge.points[0].lon, edge.points[1].lon)) < tol)
       return 0;
 
-   return (get_angle_deg(edge.points[0].lon, edge.points[1].lon) > 0.0) ? 1 : -1;
+   return (get_angle_rad(edge.points[0].lon, edge.points[1].lon) > 0.0) ? 1 : -1;
 }
 
 // MoHa: currently not in use
 // static int edge_direction2(struct point a, struct point b) {
 
    // // check if the edge is a meridian
-   // if (fabs(90.0 - fabs(a.lat)) < tol ||
-       // fabs(90.0 - fabs(b.lat)) < tol ||
-       // fabs(get_angle_deg(a.lon, b.lon)) < tol)
+   // if (fabs(Pi_2 - fabs(a.lat)) < tol ||
+       // fabs(Pi_2 - fabs(b.lat)) < tol ||
+       // fabs(get_angle_rad(a.lon, b.lon)) < tol)
       // return 0;
 
-   // return (get_angle_deg(a.lon, b.lon) > 0.0) ? 1 : -1;
+   // return (get_angle_rad(a.lon, b.lon) > 0.0) ? 1 : -1;
 // }
 
 // checks whether a point is within a cell
@@ -1129,7 +1128,7 @@ int point_in_cell (struct point point, struct grid_cell cell) {
 
    struct bounding_circle bnd_circle;
 
-   get_cell_bounding_circle_deg(cell, &bnd_circle);
+   get_cell_bounding_circle_rad(cell, &bnd_circle);
 
    // check whether the point is within the bounding circle of the cell;
 
@@ -1154,20 +1153,20 @@ int point_in_cell (struct point point, struct grid_cell cell) {
 
    // determine a point that is outside of cell a
    // if point is not at a pole
-   if (fabs(90 - fabs(point_edge.points[0].lat)) > tol) {
+   if (fabs(Pi_2 - fabs(point_edge.points[0].lat)) > tol) {
 
       // use north or south pole as the point outside of cell a
       point_edge.points[1].lon = point_edge.points[0].lon;
 
       if (closer_to_north_pole) {
 
-         point_edge.points[1].lat = -90;
-         line_lat_extent[0] = -90.0, line_lat_extent[1] = point_edge.points[0].lat;
+         point_edge.points[1].lat = -Pi_2;
+         line_lat_extent[0] = -Pi_2, line_lat_extent[1] = point_edge.points[0].lat;
 
       } else {
 
-         point_edge.points[1].lat =  90;
-         line_lat_extent[0] = point_edge.points[0].lat, line_lat_extent[1] = 90.0;
+         point_edge.points[1].lat = Pi_2;
+         line_lat_extent[0] = point_edge.points[0].lat, line_lat_extent[1] = Pi_2;
       }
 
    } else { // point is at pole
@@ -1175,13 +1174,13 @@ int point_in_cell (struct point point, struct grid_cell cell) {
       // use a point on the equator, which is as far away as possible from cell a,
       // as the outside point
       point_edge.points[1].lat = 0;
-      point_edge.points[1].lon = 180 + bnd_circle.base_point[0] * deg;
+      point_edge.points[1].lon = Pi + bnd_circle.base_point[0];
       point_edge.points[0].lon = point_edge.points[1].lon;
 
       if (point_edge.points[0].lat < 0)
-         line_lat_extent[0] = -90.0, line_lat_extent[1] =  0.0;
+         line_lat_extent[0] = -Pi_2, line_lat_extent[1] =  0.0;
       else
-         line_lat_extent[0] =   0.0, line_lat_extent[1] = 90.0;
+         line_lat_extent[0] =   0.0, line_lat_extent[1] = Pi_2;
    }
 
    int through_cell_corner;
@@ -1215,8 +1214,8 @@ int point_in_cell (struct point point, struct grid_cell cell) {
          // if the intersection is the point itself
 
          if ((fabs(point.lat - intersection.lat) < tol) &&
-             ((fabs(get_angle_deg(point.lon, intersection.lon)) < tol) ||
-              (fabs(fabs(point.lat) - 90.0) < tol))) {
+             ((fabs(get_angle_rad(point.lon, intersection.lon)) < tol) ||
+              (fabs(fabs(point.lat) - Pi_2) < tol))) {
 
             return 1;
 
@@ -1229,11 +1228,11 @@ int point_in_cell (struct point point, struct grid_cell cell) {
          //-------
 
          } else if ((fabs(cell_edge.points[0].lat - intersection.lat) < tol &&
-                     (fabs(90.0 - fabs(intersection.lat)) < tol ||
-                      fabs(get_angle_deg(cell_edge.points[0].lon, intersection.lon)) < tol)) ||
+                     (fabs(Pi_2 - fabs(intersection.lat)) < tol ||
+                      fabs(get_angle_rad(cell_edge.points[0].lon, intersection.lon)) < tol)) ||
                     (fabs(cell_edge.points[1].lat - intersection.lat) < tol &&
-                     (fabs(90.0 - fabs(intersection.lat)) < tol ||
-                      fabs(get_angle_deg(cell_edge.points[1].lon, intersection.lon)) < tol))) {
+                     (fabs(Pi_2 - fabs(intersection.lat)) < tol ||
+                      fabs(get_angle_rad(cell_edge.points[1].lon, intersection.lon)) < tol))) {
 
             // check the direction of the cell edge (edge can have a positive or
             // negative direction in terms of longitudes)
@@ -1294,7 +1293,7 @@ static int exact (struct grid_cell const cell_a,
    for (i = 0; i < cell_a.num_corners; ++i) {
       for (j = 0; j < cell_b.num_corners; ++j) {
 
-         if (fabs(get_angle_deg(cell_a.coordinates_x[i], cell_b.coordinates_x[j])) < tol &&
+         if (fabs(get_angle_rad(cell_a.coordinates_x[i], cell_b.coordinates_x[j])) < tol &&
              fabs(cell_a.coordinates_y[i] - cell_b.coordinates_y[j]) < tol) {
 
             if (++n > 2) return 1;
@@ -1325,15 +1324,15 @@ unsigned regular_cells_intersect(struct grid_cell const cell_a,
 
    double lon_diff_a, lon_diff_b;
 
-   lon_diff_a = fabs(get_angle_deg(cell_a.coordinates_x[0], cell_a.coordinates_x[1]));
-   lon_diff_b = fabs(get_angle_deg(cell_b.coordinates_x[0], cell_b.coordinates_x[1]));
+   lon_diff_a = fabs(get_angle_rad(cell_a.coordinates_x[0], cell_a.coordinates_x[1]));
+   lon_diff_b = fabs(get_angle_rad(cell_b.coordinates_x[0], cell_b.coordinates_x[1]));
 
    double lon_diff_ab[4];
 
-   lon_diff_ab[0] = fabs(get_angle_deg(cell_a.coordinates_x[0], cell_b.coordinates_x[0]));
-   lon_diff_ab[1] = fabs(get_angle_deg(cell_a.coordinates_x[0], cell_b.coordinates_x[1]));
-   lon_diff_ab[2] = fabs(get_angle_deg(cell_a.coordinates_x[1], cell_b.coordinates_x[0]));
-   lon_diff_ab[3] = fabs(get_angle_deg(cell_a.coordinates_x[1], cell_b.coordinates_x[1]));
+   lon_diff_ab[0] = fabs(get_angle_rad(cell_a.coordinates_x[0], cell_b.coordinates_x[0]));
+   lon_diff_ab[1] = fabs(get_angle_rad(cell_a.coordinates_x[0], cell_b.coordinates_x[1]));
+   lon_diff_ab[2] = fabs(get_angle_rad(cell_a.coordinates_x[1], cell_b.coordinates_x[0]));
+   lon_diff_ab[3] = fabs(get_angle_rad(cell_a.coordinates_x[1], cell_b.coordinates_x[1]));
 
    double min_lat_a, max_lat_a, min_lat_b, max_lat_b;
 
@@ -1363,7 +1362,7 @@ unsigned regular_cells_intersect(struct grid_cell const cell_a,
 /** \brief checks whether two cells overlap
  *
  * the cells can be concave but the extents of the cells
- * should be below 90 degree in lon and lat direction
+ * should be below Pi/2 in lon and lat direction
  *
  **/
 int check_overlap_cells (struct grid_cell const cell_a, 
@@ -1384,8 +1383,8 @@ int check_overlap_cells (struct grid_cell const cell_a,
       struct bounding_circle circle_a, circle_b;
 
       // get the bounding circles of both cells
-      get_cell_bounding_circle_deg(cell_a, &circle_a);
-      get_cell_bounding_circle_deg(cell_b, &circle_b);
+      get_cell_bounding_circle_rad(cell_a, &circle_a);
+      get_cell_bounding_circle_rad(cell_b, &circle_b);
 
       // check whether the cells have the potential to overlap
       if (!extents_overlap(&circle_a, &circle_b)) return 0;

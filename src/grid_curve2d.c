@@ -715,12 +715,12 @@ static void get_grid_cell_curve2d(struct grid * grid, unsigned cell_index,
 
    // set the edge type for the cell
    for (i = 0; i < cell->num_corners-1; ++i)
-      if (fabs(get_angle_deg(cell->coordinates_x[i], cell->coordinates_x[i+1])) < tol)
+      if (fabs(get_angle_rad(cell->coordinates_x[i], cell->coordinates_x[i+1])) < tol)
          cell->edge_type[i] = LON_CIRCLE;
       else
          cell->edge_type[i] = GREAT_CIRCLE;
 
-   if (fabs(get_angle_deg(cell->coordinates_x[i], cell->coordinates_x[0])) < tol)
+   if (fabs(get_angle_rad(cell->coordinates_x[i], cell->coordinates_x[0])) < tol)
       cell->edge_type[i] = LON_CIRCLE;
    else
       cell->edge_type[i] = GREAT_CIRCLE;
@@ -1027,7 +1027,7 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
    if (curve2d_grid->cyclic[0]) {
 
       extent[0][0] = 0;
-      extent[0][1] = 360;
+      extent[0][1] = 2*Pi;
    } else {
 
       unsigned num_edges;
@@ -1077,24 +1077,24 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
 
             edge_x_coord[1] = curve2d_grid->cell_corners_x[
                get_corner_x_coord_index_curve2d(grid, curr_neigh_corners[i])];
-            edge_angle = fabs(get_angle_deg(edge_x_coord[0], edge_x_coord[1]));
+            edge_angle = fabs(get_angle_rad(edge_x_coord[0], edge_x_coord[1]));
 
             // if the current edge crosses the up boundary of the current extent
-            if (fabs(get_angle_deg(edge_x_coord[0], extent[0][1])) <= edge_angle + tol &&
-                fabs(get_angle_deg(edge_x_coord[1], extent[0][1])) <= edge_angle + tol &&
-                get_angle_deg(extent[0][1], edge_x_coord[1]) <= 0)
+            if (fabs(get_angle_rad(edge_x_coord[0], extent[0][1])) <= edge_angle + tol &&
+                fabs(get_angle_rad(edge_x_coord[1], extent[0][1])) <= edge_angle + tol &&
+                get_angle_rad(extent[0][1], edge_x_coord[1]) <= 0)
                extent[0][1] = edge_x_coord[1];
 
             // if the current edge crosses the up boundary of the current extent
-            if (fabs(get_angle_deg(edge_x_coord[0], extent[0][0])) <= edge_angle + tol &&
-                fabs(get_angle_deg(edge_x_coord[1], extent[0][0])) <= edge_angle + tol &&
-                get_angle_deg(extent[0][0], edge_x_coord[1]) >= 0)
+            if (fabs(get_angle_rad(edge_x_coord[0], extent[0][0])) <= edge_angle + tol &&
+                fabs(get_angle_rad(edge_x_coord[1], extent[0][0])) <= edge_angle + tol &&
+                get_angle_rad(extent[0][0], edge_x_coord[1]) >= 0)
                extent[0][0] = edge_x_coord[1];
 
-            // if we already have 360 degree
-            if (get_angle_deg(extent[0][1], extent[0][0]) <= tol) {
+            // if we already have 2*Pi (360 degree)
+            if (get_angle_rad(extent[0][1], extent[0][0]) <= tol) {
                extent[0][0] = 0;
-               extent[0][1] = 360;
+               extent[0][1] = 2.0 * Pi;
                corner_stack_size = 0;
                break;
             }
@@ -1123,9 +1123,9 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
       if (cell_covers_pole(cell.num_corners, cell.coordinates_x, cell.coordinates_y)) {
 
          if (cell.coordinates_y[0] > 0)
-            extent[1][1] = 90.0;
+            extent[1][1] = Pi_2;
          else
-            extent[1][0] = -90.0;
+            extent[1][0] = -Pi_2;
       }
    } // i
 
