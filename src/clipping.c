@@ -337,7 +337,7 @@ void polygon_clipping ( unsigned N,
             // remove prev_point
             remove_point(&source_list, prev_src_point);
 
-          // if we now have a polygon with only two conrners
+          // if we now have a polygon with only two corners
           if ((source_list.first != NULL) &&
               (source_list.first->next == source_list.last))
             reset_point_list(&source_list);
@@ -354,7 +354,7 @@ void polygon_clipping ( unsigned N,
       if (!prev_is_inside)
         remove_point(&source_list, prev_src_point);
 
-      // if we now have a polygon with only two conrners
+      // if we now have a polygon with only two corners
       if ((source_list.first != NULL) &&
           (source_list.first->next == source_list.last))
         reset_point_list(&source_list);
@@ -614,7 +614,7 @@ static void generate_point_list(struct point_list * list,
 
     LLtoXYZ_rad(cell.coordinates_x[i], cell.coordinates_y[i], vec_coords);
 
-    // if the new point is identical to the first or the previouse one
+    // if the new point is identical to the first or the previous one
     // -> ignore it (might happen at pole corners)
     if ((fabs(list->first->vec_coords[0] - vec_coords[0]) < tol &&
          fabs(list->first->vec_coords[1] - vec_coords[1]) < tol &&
