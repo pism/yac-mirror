@@ -306,10 +306,13 @@ void do_search_interpolation_method_deg(struct interpolation_method ** method,
                                         unsigned * num_interpolated_values,
                                         unsigned num_pointsets) {
 
-   for ( unsigned i = 0 ; i < num_values; ++i ) {
-      x_coordinates[i] *= rad;
-      y_coordinates[i] *= rad;
-   }
+   if ( x_coordinates != NULL )
+      for ( unsigned i = 0 ; i < num_values; ++i )
+         x_coordinates[i] *= rad;
+
+   if ( y_coordinates != NULL )
+      for ( unsigned i = 0 ; i < num_values; ++i )
+         y_coordinates[i] *= rad;
 
    struct interpolation_method_data_request ** data_request;
 
