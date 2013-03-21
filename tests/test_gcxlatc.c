@@ -1,3 +1,4 @@
+#define VERBOSE
 /**
  * @file test_gcxlatc.c
  *
@@ -42,7 +43,7 @@
 
 // tests whether two points are at the same location
 int test_points(struct point p, struct point ref_p);
-// checks results returned by gcxgc agains given results
+// checks results returned by gcxgc against given results
 void test_results(struct point p,     struct point q,     int ret_val,
                   struct point ref_p, struct point ref_q,
                   unsigned ref_ret_value);
@@ -57,13 +58,13 @@ int main (void) {
    int ret_val, ref_ret_value;
 
    // simple example
-   edge_a.points[0].lon = -10, edge_a.points[0].lat =  10;
-   edge_a.points[1].lon =  10, edge_a.points[1].lat =  10;
-   edge_b.points[0].lon = -10, edge_b.points[0].lat =   0;
-   edge_b.points[1].lon =  10, edge_b.points[1].lat =   0;
+   edge_a.points[0].lon = -10*rad, edge_a.points[0].lat =  10*rad;
+   edge_a.points[1].lon =  10*rad, edge_a.points[1].lat =  10*rad;
+   edge_b.points[0].lon = -10*rad, edge_b.points[0].lat =   0*rad;
+   edge_b.points[1].lon =  10*rad, edge_b.points[1].lat =   0*rad;
 
-   ref_p.lon =  90, ref_p.lat = 0;
-   ref_q.lon = -90, ref_q.lat = 0;
+   ref_p.lon =  90*rad, ref_p.lat = 0*rad;
+   ref_q.lon = -90*rad, ref_q.lat = 0*rad;
    ref_ret_value = 0;
 
    //---------------
@@ -77,14 +78,14 @@ int main (void) {
    // setup
    //---------------
    // simple example
-   edge_a.points[0].lon = -10, edge_a.points[0].lat =  10;
-   edge_a.points[1].lon =  10, edge_a.points[1].lat = -10;
-   edge_b.points[0].lon = -10, edge_b.points[0].lat =   0;
-   edge_b.points[1].lon =  10, edge_b.points[1].lat =   0;
+   edge_a.points[0].lon = -10*rad, edge_a.points[0].lat =  10*rad;
+   edge_a.points[1].lon =  10*rad, edge_a.points[1].lat = -10*rad;
+   edge_b.points[0].lon = -10*rad, edge_b.points[0].lat =   0*rad;
+   edge_b.points[1].lon =  10*rad, edge_b.points[1].lat =   0*rad;
 
-   ref_p.lon = 180, ref_p.lat = 0;
-   ref_q.lon =   0, ref_q.lat = 0;
-   ref_ret_value = 10;
+   ref_p.lon = 180*rad, ref_p.lat = 0*rad;
+   ref_q.lon =   0*rad, ref_q.lat = 0*rad;
+   ref_ret_value = 10*rad;
 
    //---------------
    // testing
@@ -97,13 +98,13 @@ int main (void) {
    // setup
    //---------------
    // example from test program
-   edge_a.points[0].lon =   0, edge_a.points[0].lat =  90;
-   edge_a.points[1].lon = 140, edge_a.points[1].lat =  60;
-   edge_b.points[0].lon =  90, edge_b.points[0].lat = -45;
-   edge_b.points[1].lon =  39, edge_b.points[1].lat = -45;
+   edge_a.points[0].lon =   0*rad, edge_a.points[0].lat =  90*rad;
+   edge_a.points[1].lon = 140*rad, edge_a.points[1].lat =  60*rad;
+   edge_b.points[0].lon =  90*rad, edge_b.points[0].lat = -45*rad;
+   edge_b.points[1].lon =  39*rad, edge_b.points[1].lat = -45*rad;
 
-   ref_p.lon = 140, ref_p.lat = -45;
-   ref_q.lon = -40, ref_q.lat = -45;
+   ref_p.lon = 140*rad, ref_p.lat = -45*rad;
+   ref_q.lon = -40*rad, ref_q.lat = -45*rad;
    ref_ret_value = 0;
 
    //---------------
@@ -118,13 +119,13 @@ int main (void) {
 
 int test_points(struct point p, struct point ref_p) {
 
-   double const shift [3] = {-360, 0, 360};
+   double const shift [3] = {-Pi2, 0, Pi2};
    double const tol = 1.0e-6;
 
    if (fabs(p.lat - ref_p.lat) < tol) {
 
-      // for lat == 90 lon does not matter
-      if (fabs(abs(p.lat) - 90.0) > tol) {
+      // for lat == 90 (Pi/2) lon does not matter
+      if (fabs(abs(p.lat) - Pi_2) > tol) {
 
          if (!(fabs(p.lon - ref_p.lon + shift[0]) < tol ||
                fabs(p.lon - ref_p.lon + shift[1]) < tol ||
