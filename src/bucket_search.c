@@ -454,7 +454,7 @@ void bucket_search_do_point_search_c (struct grid_search * search,
    bisection_search(x_coords, num_x_coords, 
             bucket_search->bucket_grid_x_coords, 
             bucket_search->num_buckets[0]+1, 
-            position_x, found_x, 360.0);
+            position_x, found_x, Pi2);
 
    bisection_search(y_coords, num_y_coords, 
             bucket_search->bucket_grid_y_coords, 
@@ -558,7 +558,7 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
    bisection_search(x_coordinates, num_points, 
             bucket_search->bucket_grid_x_coords, 
             bucket_search->num_buckets[0]+1, 
-            position_x, found_x, 360.0);
+            position_x, found_x, Pi2);
 
    bisection_search(y_coordinates, num_points, 
             bucket_search->bucket_grid_y_coords, 
