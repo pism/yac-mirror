@@ -507,10 +507,9 @@ double patch_value ( unsigned nbr_coeff, double *P, double *a ) {
   return value;
 }
 
-void gnomonic_projection ( unsigned nbr_points, double deg_lam_c, double deg_phi_c,
-                           double *deg_lam, double *deg_phi, double *x, double *y ) {
+void gnomonic_projection ( unsigned nbr_points, double lam_c, double phi_c,
+                           double *lam, double *phi, double *x, double *y ) {
 
-  double phi_c    = Pi*deg_phi_c/180.0;
   double sin_phi_c = sin(phi_c);
   double cos_phi_c = cos(phi_c);
 
@@ -518,12 +517,10 @@ void gnomonic_projection ( unsigned nbr_points, double deg_lam_c, double deg_phi
 
   for ( n = 0; n < nbr_points; ++n ) {
 
-    double phi      = Pi*deg_phi[n]/180.0;
+    double sin_phi   = sin(phi[n]);
+    double cos_phi   = cos(phi[n]);
 
-    double sin_phi   = sin(phi);
-    double cos_phi   = cos(phi);
-
-    double lam_diff = Pi * (deg_lam[n]-deg_lam_c) / 180.0;
+    double lam_diff = lam[n]-lam_c;
 
     double sin_lam_d = sin(lam_diff);
     double cos_lam_d = cos(lam_diff);

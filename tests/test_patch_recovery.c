@@ -1,5 +1,3 @@
-//#define VERBOSE
-
 /**
  * @file test_patch_recovery.c
  *
@@ -327,8 +325,8 @@ int main (void) {
   /* Define values at the center of the triangles */
 
   double cell_value[NUM_CELLS] = { 2.0, 2.0, 3.0, 3.0, 4.0,
-                               2.0, 3.0, 3.0, 4.0, 4.0,
-                               3.0, 4.0, 4.0 };
+                                   2.0, 3.0, 3.0, 4.0, 4.0,
+                                   3.0, 4.0, 4.0 };
 
   /* double cell_value[NUM_CELLS] = { 2.0, 2.0, 2.0, 2.0, 2.0,
                                   2.0, 2.0, 2.0, 2.0, 2.0,
@@ -430,14 +428,14 @@ int main (void) {
       Construct matrix P
 
       1st order polynomial f(x,y) = a0 + a1 * x + a2 * y
-      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * xy + a4 * x² + a5 * y²
-      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + ...                         + ... + y³
+      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * xy + a4 * xï¿½ + a5 * yï¿½
+      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + ...                         + ... + yï¿½
 
       As we are finally working on the sphere we may to extend this to 3D
 
       1st order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z
-      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z + a4 * xy + a5* xz + a6 * yz + a7 * x² + a8 * y² + a9 * z²
-      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z +  ...  + ai * z³
+      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z + a4 * xy + a5* xz + a6 * yz + a7 * xï¿½ + a8 * yï¿½ + a9 * zï¿½
+      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z +  ...  + ai * zï¿½
 
       */
 
@@ -537,10 +535,10 @@ int main (void) {
     free(cell[i].coordinates_y);
   }
 
-  double center_lon   =  -100.0; // center longitude
-  double center_lat   =    40.0; // center latitude
-  double point_lon[1] = {-110.0}; // point longitude
-  double point_lat[1] =   {30.0}; // point latitude
+  double center_lon   =  -100.0*rad; // center longitude
+  double center_lat   =    40.0*rad; // center latitude
+  double point_lon[1] = {-110.0*rad}; // point longitude
+  double point_lat[1] =   {30.0*rad}; // point latitude
 
   double x[1];
   double y[1];
@@ -548,7 +546,7 @@ int main (void) {
   gnomonic_projection ( 1, center_lon, center_lat,
                            point_lon, point_lat, x, y );
 #ifdef VERBOSE
-  printf ("gnomonic projection point %f %f to %f %f \n", point_lon[0], point_lat[0], x[0], y[0]);
+  printf ("gnomonic projection point %f %f to %f %f \n", point_lon[0]*deg, point_lat[0]*deg, x[0], y[0]);
 #endif
 
   return TEST_EXIT_CODE;

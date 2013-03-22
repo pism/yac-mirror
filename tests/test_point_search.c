@@ -96,10 +96,9 @@ int main (void) {
          if (get_total_num_dependencies(deps) != 4)
             PUT_ERR("error in do_point_search_c(get_total_num_dependencies(deps))\n");
 
-         for (i = 0; i < 9; ++i) {
+         for (i = 0; i < 9; ++i)
             if (deps.num_deps_per_element[i] != ref_num_deps[i])
                PUT_ERR("error in do_point_search_c(deps.num_deps_per_element[i])\n");
-         }
 
          for (i = 0; i < 9; ++i) {
 
