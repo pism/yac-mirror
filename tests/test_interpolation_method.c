@@ -1,3 +1,4 @@
+#define VERBOSE
 /**
  * @file test_interpolation_method.c
  *
@@ -85,10 +86,17 @@ int main (void) {
          struct grid * grid_p1;
          unsigned num_cells[2] = {2,2};
          unsigned cyclic[2] = {0,0};
-         double coordiantes_x[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
-         double coordiantes_y[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
+         double coordinates_x[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
+         double coordinates_y[2][3] = {{-1,0,1}, {-1.5,-0.5,0.5}};
 
-         grid_p1 = reg2d_grid_new(coordiantes_x[0], coordiantes_y[0],
+         for ( i = 0; i < 2; ++i ) {
+            for ( j = 0; j < 3; ++j ) {
+               coordinates_x[i][j] *= rad;
+               coordinates_y[i][j] *= rad;
+            }
+         }
+
+         grid_p1 = reg2d_grid_new(coordinates_x[0], coordinates_y[0],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p1;
@@ -115,7 +123,7 @@ int main (void) {
 
          struct grid * grid_p2;
 
-         grid_p2 = reg2d_grid_new(coordiantes_x[1], coordiantes_y[1],
+         grid_p2 = reg2d_grid_new(coordinates_x[1], coordinates_y[1],
                                   num_cells, cyclic);
 
          struct subdomain subdomain_p2;
@@ -202,7 +210,7 @@ int main (void) {
 
       for (i = 0; i < 9; ++i)
          if (send_buffer[i] != fixed_value)
-            PUT_ERR("wrong result buffer\n");
+            PUT_ERR("wrong result buffer a\n");
 
       //---------------
       // cleanup
@@ -258,16 +266,30 @@ int main (void) {
       unsigned num_cells_src[2][2] = {{2,4},{2,4}};
       unsigned num_cells_tgt[2] = {2,3};
       unsigned cyclic[2] = {0,0};
-      double coordiantes_x_src[2][3] = {{0,1,2},{3,4,5}};
-      double coordiantes_y_src[2][5] = {{0,1,2,3,4},{0,1,2,3,4}};
-      double coordiantes_x_tgt[3] = {0.5,1.5,2.5};
-      double coordiantes_y_tgt[4] = {0.5,1.5,2.5,3.5};
+      double coordinates_x_src[2][3] = {{0,1,2},{3,4,5}};
+      double coordinates_y_src[2][5] = {{0,1,2,3,4},{0,1,2,3,4}};
+      double coordinates_x_tgt[3] = {0.5,1.5,2.5};
+      double coordinates_y_tgt[4] = {0.5,1.5,2.5,3.5};
 
-      grid_src[0] = reg2d_grid_new(coordiantes_x_src[0], coordiantes_y_src[0],
+      for ( i = 0; i < 2; ++i )
+         for ( j = 0; j < 3; ++j )
+            coordinates_x_src[i][j] *= rad;
+
+      for ( i = 0; i < 2; ++i )
+         for ( j = 0; j < 5; ++j )
+            coordinates_y_src[i][j] *= rad;
+
+      for ( i = 0; i < 3; ++i )
+         coordinates_x_tgt[i] *= rad;
+
+      for ( i = 0; i < 4; ++i )
+         coordinates_y_tgt[i] *= rad;
+
+      grid_src[0] = reg2d_grid_new(coordinates_x_src[0], coordinates_y_src[0],
                                    num_cells_src[0], cyclic);
-      grid_src[1] = reg2d_grid_new(coordiantes_x_src[1], coordiantes_y_src[1],
+      grid_src[1] = reg2d_grid_new(coordinates_x_src[1], coordinates_y_src[1],
                                    num_cells_src[1], cyclic);
-      grid_tgt = reg2d_grid_new(coordiantes_x_tgt, coordiantes_y_tgt,
+      grid_tgt = reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
                                 num_cells_tgt, cyclic);
 
       // subdomain
@@ -325,9 +347,9 @@ int main (void) {
       struct points points_src[2];
 
       init_points(points_src+0, grid_src[0], CORNER,
-                  coordiantes_x_src[0], coordiantes_y_src[0]);
+                  coordinates_x_src[0], coordinates_y_src[0]);
       init_points(points_src+1, grid_src[1], CORNER,
-                  coordiantes_x_src[1], coordiantes_y_src[1]);
+                  coordinates_x_src[1], coordinates_y_src[1]);
 
       // field
 
@@ -359,11 +381,16 @@ int main (void) {
       int global_ids[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
       unsigned num_points = 12;
       unsigned num_interpolated_points[3] = {0,0,0};
-      double coordiantes_x[12] = {1.5,2.5,3.5,1.5,2.5,3.5,1.5,2.5,3.5,1.5,2.5,3.5};
-      double coordiantes_y[12] = {0.5,0.5,0.5,1.5,1.5,1.5,2.5,2.5,2.5,3.5,3.5,3.5};
+      double coordinates_x[12] = {1.5,2.5,3.5,1.5,2.5,3.5,1.5,2.5,3.5,1.5,2.5,3.5};
+      double coordinates_y[12] = {0.5,0.5,0.5,1.5,1.5,1.5,2.5,2.5,2.5,3.5,3.5,3.5};
+
+      for ( i = 0; i < 12; ++i ) {
+         coordinates_x[i] *= rad;
+         coordinates_y[i] *= rad;
+      }
 
       do_search_interpolation_method(method_stack, plan_stack, global_ids,
-         coordiantes_x, coordiantes_y, CORNER, num_points, num_interpolated_points, 1);
+         coordinates_x, coordinates_y, CORNER, num_points, num_interpolated_points, 1);
       enddef_interpolation_method(method_stack);
 
       //----------------------
@@ -385,6 +412,7 @@ int main (void) {
       double ref_out_data[12] = {0.5,5.5,1.5,6.5,2.5,7.5,3.5,8.5,
                                  fixed_value,fixed_value,
                                  fixed_value,fixed_value};
+
       int ref_global_ids[12] = {0,2,3,5,6,8,9,11,1,4,10,7};
 
       for (i = 0; i < 12; ++i)
@@ -483,12 +511,20 @@ int main (void) {
          struct grid * grid_p1_src, * grid_p2_src;
          unsigned num_cells_src[2] = {3,2};
          unsigned cyclic_src[2] = {0,0};
-         double coordiantes_x_src[2][4] = {{0,1,2,3}, {1,2,3,4}};
-         double coordiantes_y_src[2][3] = {{0,1,2},   {0,1,2}};
+         double coordinates_x_src[2][4] = {{0,1,2,3}, {1,2,3,4}};
+         double coordinates_y_src[2][3] = {{0,1,2},   {0,1,2}};
 
-         grid_p1_src = reg2d_grid_new(coordiantes_x_src[0], coordiantes_y_src[0],
+         for ( i = 0; i < 2; ++i )
+            for ( j = 0; j < 4; ++j )
+               coordinates_x_src[i][j] *= rad;
+
+         for ( i = 0; i < 2; ++i )
+            for ( j = 0; j < 3; ++j )
+               coordinates_y_src[i][j] *= rad;
+
+         grid_p1_src = reg2d_grid_new(coordinates_x_src[0], coordinates_y_src[0],
                                       num_cells_src, cyclic_src);
-         grid_p2_src = reg2d_grid_new(coordiantes_x_src[1], coordiantes_y_src[1],
+         grid_p2_src = reg2d_grid_new(coordinates_x_src[1], coordinates_y_src[1],
                                       num_cells_src, cyclic_src);
 
          struct subdomain subdomain_p1_src, subdomain_p2_src;
@@ -525,10 +561,15 @@ int main (void) {
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {4,2};
          unsigned cyclic_tgt[2] = {0,0};
-         double coordiantes_x_tgt[5] = {0.5,1.5,2.5,3.5,4.5};
-         double coordiantes_y_tgt[3] = {0.5,1.5,2.5};
+         double coordinates_x_tgt[5] = {0.5,1.5,2.5,3.5,4.5};
+         double coordinates_y_tgt[3] = {0.5,1.5,2.5};
 
-         grid_tgt = reg2d_grid_new(coordiantes_x_tgt, coordiantes_y_tgt,
+         for ( i = 0; i < 5; ++i )
+            coordinates_x_tgt[i] *= rad;
+         for ( i = 0; i < 3; ++i )
+            coordinates_y_tgt[i] *= rad;
+
+         grid_tgt = reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
                                    num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
@@ -579,9 +620,9 @@ int main (void) {
       struct points points_src[2];
 
       init_points(points_src+0, grid_p1_src, CORNER,
-                  coordiantes_x_src[0], coordiantes_y_src[0]);
+                  coordinates_x_src[0], coordinates_y_src[0]);
       init_points(points_src+1, grid_p2_src, CORNER,
-                  coordiantes_x_src[1], coordiantes_y_src[1]);
+                  coordinates_x_src[1], coordinates_y_src[1]);
 
       //-------------------------------------
       // set up coupling field on source side
@@ -619,14 +660,21 @@ int main (void) {
       int global_ids[2][8] = {{0,1,2,3,4,5,6,7}, {0,1,2,3,4,5,6,7}};
       unsigned num_points = 8;
       unsigned num_interpolated_points[2];
-      double coordiantes_x_tgt_cells[2][8] = {{1,2,1,2,1,2,1,2},{1,2,1,2,1,2,1,2}};
-      double coordiantes_y_tgt_cells[2][8] = {{1,1,2,2,3,3,4,4},{1,1,2,2,3,3,4,4}};
+      double coordinates_x_tgt_cells[2][8] = {{1,2,1,2,1,2,1,2},{1,2,1,2,1,2,1,2}};
+      double coordinates_y_tgt_cells[2][8] = {{1,1,2,2,3,3,4,4},{1,1,2,2,3,3,4,4}};
+
+      for ( i = 0; i < 2; ++i ) {
+         for ( j = 0; j < 8; ++j ) {
+            coordinates_x_tgt_cells[i][j] *= rad;
+            coordinates_y_tgt_cells[i][j] *= rad;
+         }
+      }
 
       do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
-         global_ids[0], coordiantes_x_tgt_cells[0], coordiantes_y_tgt_cells[0], CORNER,
+         global_ids[0], coordinates_x_tgt_cells[0], coordinates_y_tgt_cells[0], CORNER,
          num_points, num_interpolated_points+0, 1);
       do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
-         global_ids[1], coordiantes_x_tgt_cells[1], coordiantes_y_tgt_cells[1], CORNER,
+         global_ids[1], coordinates_x_tgt_cells[1], coordinates_y_tgt_cells[1], CORNER,
          num_points, num_interpolated_points+1, 1);
       enddef_interpolation_method(method_stack[0]);
       enddef_interpolation_method(method_stack[1]);
@@ -661,7 +709,7 @@ int main (void) {
          
       for (i = 0; i < 8; ++i)
          if (send_buffer[1][i] != ref_out_data[i])
-            PUT_ERR("wrong result buffer\n");
+            PUT_ERR("wrong result buffer c\n");
 
       //---------------
       // cleanup
@@ -757,12 +805,19 @@ int main (void) {
          struct grid * grid_p1_src, * grid_p2_src;
          unsigned num_cells_src[2] = {2,2};
          unsigned cyclic_src[2] = {0,0};
-         double coordiantes_x_src[2][3] = {{0,1,2}, {1,2,3}};
-         double coordiantes_y_src[2][3] = {{0,1,2}, {0,1,2}};
+         double coordinates_x_src[2][3] = {{0,1,2}, {1,2,3}};
+         double coordinates_y_src[2][3] = {{0,1,2}, {0,1,2}};
 
-         grid_p1_src = reg2d_grid_new(coordiantes_x_src[0], coordiantes_y_src[0],
+         for ( i = 0; i < 2; ++i ) {
+            for ( j = 0; j < 3; ++j ) {
+               coordinates_x_src[i][j] *= rad;
+               coordinates_y_src[i][j] *= rad;
+            }
+         }
+
+         grid_p1_src = reg2d_grid_new(coordinates_x_src[0], coordinates_y_src[0],
                                       num_cells_src, cyclic_src);
-         grid_p2_src = reg2d_grid_new(coordiantes_x_src[1], coordiantes_y_src[1],
+         grid_p2_src = reg2d_grid_new(coordinates_x_src[1], coordinates_y_src[1],
                                       num_cells_src, cyclic_src);
 
          struct subdomain subdomain_p1_src, subdomain_p2_src;
@@ -799,10 +854,10 @@ int main (void) {
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {2,2};
          unsigned cyclic_tgt[2] = {0,0};
-         double coordiantes_x_tgt[5] = {0.5,1.5,2.5};
-         double coordiantes_y_tgt[3] = {0.5,1.5,2.5};
+         double coordinates_x_tgt[5] = {0.5*rad,1.5*rad,2.5*rad};
+         double coordinates_y_tgt[3] = {0.5*rad,1.5*rad,2.5*rad};
 
-         grid_tgt = reg2d_grid_new(coordiantes_x_tgt, coordiantes_y_tgt,
+         grid_tgt = reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
                                    num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
@@ -853,9 +908,9 @@ int main (void) {
       struct points points_src[2];
 
       init_points(points_src+0, grid_p1_src, CORNER,
-                  coordiantes_x_src[0], coordiantes_y_src[0]);
+                  coordinates_x_src[0], coordinates_y_src[0]);
       init_points(points_src+1, grid_p2_src, CORNER,
-                  coordiantes_x_src[1], coordiantes_y_src[1]);
+                  coordinates_x_src[1], coordinates_y_src[1]);
 
       //-------------------------------------
       // set up coupling field on source side
@@ -891,16 +946,23 @@ int main (void) {
       int global_ids[2][9] = {{0,1,2,3,4,5,6,7,8}, {0,1,2,3,4,5,6,7,8}};
       unsigned num_points = 9;
       unsigned num_interpolated_points[2];
-      double coordiantes_x_tgt_cells[2][9] = {{0.5,1.5,2.5, 0.5,1.5,2.5, 0.5,1.5,2.5},
+      double coordinates_x_tgt_cells[2][9] = {{0.5,1.5,2.5, 0.5,1.5,2.5, 0.5,1.5,2.5},
                                               {0.5,1.5,2.5, 0.5,1.5,2.5, 0.5,1.5,2.5}};
-      double coordiantes_y_tgt_cells[2][9] = {{0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5},
+      double coordinates_y_tgt_cells[2][9] = {{0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5},
                                               {0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5}};
 
+      for ( i = 0; i < 2; ++i ) {
+         for ( j = 0; j < 9; ++j ) {
+            coordinates_x_tgt_cells[i][j] *= rad;
+            coordinates_y_tgt_cells[i][j] *= rad;
+         }
+      }
+
       do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
-         global_ids[0], coordiantes_x_tgt_cells[0], coordiantes_y_tgt_cells[0], CORNER,
+         global_ids[0], coordinates_x_tgt_cells[0], coordinates_y_tgt_cells[0], CORNER,
          num_points, num_interpolated_points+0, 1);
       do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
-         global_ids[1], coordiantes_x_tgt_cells[1], coordiantes_y_tgt_cells[1], CORNER,
+         global_ids[1], coordinates_x_tgt_cells[1], coordinates_y_tgt_cells[1], CORNER,
          num_points, num_interpolated_points+1, 1);
       enddef_interpolation_method(method_stack[0]);
       enddef_interpolation_method(method_stack[1]);
@@ -941,6 +1003,7 @@ int main (void) {
 
       unsigned ref_num_interpolated_points[2] = {2,4};
       double ref_out_data[2][4] = {{2.5,6.5},{3.5,4.5,7.5,8.5}};
+
       int ref_global_ids[2][4] = {{0,3},{1,2,4,5}};
 
       for (i = 0; i < 2; ++i)
@@ -954,7 +1017,7 @@ int main (void) {
                PUT_ERR("wrong global id order\n");
 
             if (send_buffer[i][j] != ref_out_data[i][j])
-               PUT_ERR("wrong result buffer\n");
+               PUT_ERR("wrong result buffer d\n");
          }
 
       //---------------
@@ -1034,6 +1097,8 @@ int main (void) {
       // setup
       //---------------
 
+      printf ("THIS TEST STILL CAUSES PROBLEMS\n");
+
       // comm worlds on both processes
       struct communicator comm_p1_src, comm_p2_src, comm_p1_tgt;
 
@@ -1053,12 +1118,19 @@ int main (void) {
          struct grid * grid_p1_src, * grid_p2_src;
          unsigned num_cells_src[2] = {2,2};
          unsigned cyclic_src[2] = {0,0};
-         double coordiantes_x_src[2][3] = {{0,1,2}, {1,2,3}};
-         double coordiantes_y_src[2][3] = {{0,1,2}, {0,1,2}};
+         double coordinates_x_src[2][3] = {{0,1,2}, {1,2,3}};
+         double coordinates_y_src[2][3] = {{0,1,2}, {0,1,2}};
 
-         grid_p1_src = reg2d_grid_new(coordiantes_x_src[0], coordiantes_y_src[0],
+         for ( i = 0; i < 2; ++i ) {
+            for ( j = 0; j < 3; ++j ) {
+               coordinates_x_src[i][j] *= rad;
+               coordinates_y_src[i][j] *= rad;
+            }
+         }
+
+         grid_p1_src = reg2d_grid_new(coordinates_x_src[0], coordinates_y_src[0],
                                       num_cells_src, cyclic_src);
-         grid_p2_src = reg2d_grid_new(coordiantes_x_src[1], coordiantes_y_src[1],
+         grid_p2_src = reg2d_grid_new(coordinates_x_src[1], coordinates_y_src[1],
                                       num_cells_src, cyclic_src);
 
          struct subdomain subdomain_p1_src, subdomain_p2_src;
@@ -1095,10 +1167,10 @@ int main (void) {
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {2,2};
          unsigned cyclic_tgt[2] = {0,0};
-         double coordiantes_x_tgt[5] = {0.5,1.5,2.5};
-         double coordiantes_y_tgt[3] = {0.5,1.5,2.5};
+         double coordinates_x_tgt[3] = {0.5*rad,1.5*rad,2.5*rad};
+         double coordinates_y_tgt[3] = {0.5*rad,1.5*rad,2.5*rad};
 
-         grid_tgt = reg2d_grid_new(coordiantes_x_tgt, coordiantes_y_tgt,
+         grid_tgt = reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
                                    num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
@@ -1150,12 +1222,19 @@ int main (void) {
       struct points cell_points_src[2];
 
       init_points(corner_points_src+0, grid_p1_src, CORNER,
-                  coordiantes_x_src[0], coordiantes_y_src[0]);
+                  coordinates_x_src[0], coordinates_y_src[0]);
       init_points(corner_points_src+1, grid_p2_src, CORNER,
-                  coordiantes_x_src[1], coordiantes_y_src[1]);
+                  coordinates_x_src[1], coordinates_y_src[1]);
 
       double cell_coordinates_x_src[2][2] = {{0.5,1.5},{1.5,2.5}};
       double cell_coordinates_y_src[2][2] = {{0.5,1.5},{0.5,1.5}};
+
+      for ( i = 0; i < 2; ++i ) {
+         for ( j = 0; j < 2; ++j ) {
+            coordinates_x_src[i][j] *= rad;
+            coordinates_y_src[i][j] *= rad;
+         }
+      }
 
       init_points(cell_points_src+0, grid_p1_src, CELL,
                   cell_coordinates_x_src[0], cell_coordinates_y_src[0]);
@@ -1197,16 +1276,23 @@ int main (void) {
       int global_ids[2][9] = {{0,1,2,3,4,5,6,7,8}, {0,1,2,3,4,5,6,7,8}};
       unsigned num_points = 9;
       unsigned num_interpolated_points[2];
-      double coordiantes_x_tgt_cells[2][9] = {{0.5,1.5,2.5, 0.5,1.5,2.5, 0.5,1.5,2.5},
+      double coordinates_x_tgt_cells[2][9] = {{0.5,1.5,2.5, 0.5,1.5,2.5, 0.5,1.5,2.5},
                                               {0.5,1.5,2.5, 0.5,1.5,2.5, 0.5,1.5,2.5}};
-      double coordiantes_y_tgt_cells[2][9] = {{0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5},
+      double coordinates_y_tgt_cells[2][9] = {{0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5},
                                               {0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5}};
 
+      for ( i = 0; i < 2; ++i ) {
+         for ( j = 0; j < 9; ++j ) {
+            coordinates_x_tgt_cells[i][j] *= rad;
+            coordinates_y_tgt_cells[i][j] *= rad;
+         }
+      }
+
       do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
-         global_ids[0], coordiantes_x_tgt_cells[0], coordiantes_y_tgt_cells[0], CORNER,
+         global_ids[0], coordinates_x_tgt_cells[0], coordinates_y_tgt_cells[0], CORNER,
          num_points, num_interpolated_points+0, 2);
       do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
-         global_ids[1], coordiantes_x_tgt_cells[1], coordiantes_y_tgt_cells[1], CORNER,
+         global_ids[1], coordinates_x_tgt_cells[1], coordinates_y_tgt_cells[1], CORNER,
          num_points, num_interpolated_points+1, 2);
       enddef_interpolation_method(method_stack[0]);
       enddef_interpolation_method(method_stack[1]);
@@ -1248,6 +1334,7 @@ int main (void) {
 
       unsigned ref_num_interpolated_points[2] = {2,4};
       double ref_out_data[2][4] = {{2.5,6.5},{3.5,4.5,7.5,8.5}};
+
       int ref_global_ids[2][4] = {{0,3},{1,2,4,5}};
 
       for (i = 0; i < 2; ++i)
@@ -1342,11 +1429,11 @@ int main (void) {
          struct grid * grid_src[4];
          unsigned num_cells[2] = {1,1};
          unsigned cyclic[2] = {0,0};
-         double coordiantes_x[2] = {0,1};
-         double coordiantes_y[2] = {0,1};
+         double coordinates_x[2] = {0,1*rad};
+         double coordinates_y[2] = {0,1*rad};
 
          for (i = 0; i < 4; ++i)
-            grid_src[i] = reg2d_grid_new(coordiantes_x, coordiantes_y,
+            grid_src[i] = reg2d_grid_new(coordinates_x, coordinates_y,
                                          num_cells, cyclic);
 
          struct subdomain subdomain_src[4];
@@ -1380,7 +1467,7 @@ int main (void) {
 
          struct grid * grid_tgt;
 
-         grid_tgt = reg2d_grid_new(coordiantes_x, coordiantes_y,
+         grid_tgt = reg2d_grid_new(coordinates_x, coordinates_y,
                                    num_cells, cyclic);
 
          struct subdomain subdomain_tgt;
@@ -1452,15 +1539,15 @@ int main (void) {
       struct interpolation_plan_element * interpolation_plan_element_stack[4][2] =
          {{NULL, NULL}, {NULL, NULL}, {NULL, NULL}, {NULL, NULL}};
       int global_ids[4][1] = {{0},{0},{0},{0}};
-      double coordiantes_x_search[1] = {0.5};
-      double coordiantes_y_search[1] = {0.5};
+      double coordinates_x_search[1] = {0.5*rad};
+      double coordinates_y_search[1] = {0.5*rad};
       unsigned num_points = 1;
       unsigned num_interpolated_points[4];
 
       for (i = 0; i < 4; ++i)
          do_search_interpolation_method(interpolation_method_stack[i],
-            interpolation_plan_element_stack[i], global_ids[i], coordiantes_x_search,
-            coordiantes_y_search, CORNER, num_points, num_interpolated_points+i, 0);
+            interpolation_plan_element_stack[i], global_ids[i], coordinates_x_search,
+            coordinates_y_search, CORNER, num_points, num_interpolated_points+i, 0);
       for (i = 0; i < 4; ++i)
          enddef_interpolation_method(interpolation_method_stack[i]);
 
@@ -1485,10 +1572,10 @@ int main (void) {
          else if (send_buffer[i][0] == -1)
             num_no_interp++;
          else
-            PUT_ERR("wrong result buffer\n");
+            PUT_ERR("wrong result buffer f\n");
 
       if (num_fixed != 1 || num_no_interp != 3)
-         PUT_ERR("wrong result buffer\n");
+         PUT_ERR("wrong result buffer g\n");
 
       //---------------
       // cleanup
