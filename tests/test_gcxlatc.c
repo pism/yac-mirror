@@ -85,7 +85,7 @@ int main (void) {
 
    ref_p.lon = 180*rad, ref_p.lat = 0*rad;
    ref_q.lon =   0*rad, ref_q.lat = 0*rad;
-   ref_ret_value = 10*rad;
+   ref_ret_value = 10;
 
    //---------------
    // testing
