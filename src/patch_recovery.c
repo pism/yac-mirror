@@ -53,7 +53,7 @@ void linear_gauss_legendre ( unsigned order, double * x ) {
 
   for ( i = 0; i < m; ++i ) {
 
-    z = cos ( Pi * ( i + 0.75 ) / ( order + 0.5 ) );
+    z = cos ( M_PI * ( i + 0.75 ) / ( order + 0.5 ) );
 
     /* Starting with the above approximation to the ith root,
        we enter the main loop of refinement by Newtons's method */

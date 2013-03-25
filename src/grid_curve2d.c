@@ -1027,7 +1027,7 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
    if (curve2d_grid->cyclic[0]) {
 
       extent[0][0] = 0;
-      extent[0][1] = 2*Pi;
+      extent[0][1] = 2*M_PI;
    } else {
 
       unsigned num_edges;
@@ -1094,7 +1094,7 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
             // if we already have 2*Pi (360 degree)
             if (get_angle_rad(extent[0][1], extent[0][0]) <= tol) {
                extent[0][0] = 0;
-               extent[0][1] = 2.0 * Pi;
+               extent[0][1] = 2.0 * M_PI;
                corner_stack_size = 0;
                break;
             }
@@ -1123,9 +1123,9 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
       if (cell_covers_pole(cell.num_corners, cell.coordinates_x, cell.coordinates_y)) {
 
          if (cell.coordinates_y[0] > 0)
-            extent[1][1] = Pi_2;
+            extent[1][1] = M_PI_2;
          else
-            extent[1][0] = -Pi_2;
+            extent[1][0] = -M_PI_2;
       }
    } // i
 

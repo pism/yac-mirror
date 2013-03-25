@@ -484,8 +484,8 @@ static int equal_points ( struct point point_a,  struct point point_b ) {
 
   /* special case for pole */
 
-  int pp = ( fabs(fabs(point_a.lat)-Pi_2) < tol ) &&
-           ( fabs(fabs(point_b.lat)-Pi_2) < tol );
+  int pp = ( fabs(fabs(point_a.lat)-M_PI_2) < tol ) &&
+           ( fabs(fabs(point_b.lat)-M_PI_2) < tol );
 
   return (ep+pp) ;
 }

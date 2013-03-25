@@ -58,10 +58,10 @@ int test_grid_cell_corner(struct grid_cell cell_a, unsigned corner_index_a,
 
    temp = cell_a.coordinates_x[corner_index_a];
 
-   while (cell_b.coordinates_x[corner_index_b] - temp > Pi)
-      temp += Pi2;
-   while (temp - cell_b.coordinates_x[corner_index_b] > Pi)
-      temp -= Pi2;
+   while (cell_b.coordinates_x[corner_index_b] - temp > M_PI)
+      temp += 2*M_PI;
+   while (temp - cell_b.coordinates_x[corner_index_b] > M_PI)
+      temp -= 2*M_PI;
 
    return (temp == cell_b.coordinates_x[corner_index_b] &&
            cell_a.coordinates_y[corner_index_a] == cell_b.coordinates_y[corner_index_b]);

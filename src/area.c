@@ -165,7 +165,7 @@ double triangle_area ( struct polygon polygon ) {
 
       here for a unit sphere: */
 
-  area = ( a1+a2+a3-Pi ) * EarthRadius * EarthRadius;
+  area = ( a1+a2+a3-M_PI ) * EarthRadius * EarthRadius;
 
   if ( area < 0.0 ) area = 0.0;
 
@@ -260,7 +260,7 @@ double polygon_area ( struct polygon polygon ) {
 
         here for a unit sphere: */
 
-    area = - (double) (M-2) * Pi;
+    area = - (double) (M-2) * M_PI;
 
     for ( m = 0; m < M; m++ ) {
       area += a[m];
@@ -323,7 +323,7 @@ double girards_area ( struct polygon polygon  ) {
   /*  Sum up partial areas */
 
   if ( M > 2 ) {
-    area = - (double) (M-2) * Pi;
+    area = - (double) (M-2) * M_PI;
     for ( m = 0; m < M; m++ ) {
       area += theta[m];
     }
@@ -351,7 +351,7 @@ double partial_area ( struct point vertexc, struct point vertexf, struct point v
 
   theta = angle_b - angle_f;
 
-  if ( theta < 0.0 ) theta = theta + Pi + Pi;
+  if ( theta < 0.0 ) theta = theta + M_PI + M_PI;
 
   return theta;
 }
@@ -388,7 +388,7 @@ struct vector_3d cross_product ( struct vector_3d a, struct vector_3d b ) {
 
 static void LLtoXYZ(double lon, double lat, struct vector_3d * p_out ) {
 
-  lat += Pi * 0.5;
+  lat += M_PI_2;
   p_out->x[0] = sin(lat) * cos(lon);
   p_out->x[1] = sin(lat) * sin(lon);
   p_out->x[2] = cos(lat);
