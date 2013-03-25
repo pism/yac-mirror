@@ -854,7 +854,7 @@ int main (void) {
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {2,2};
          unsigned cyclic_tgt[2] = {0,0};
-         double coordinates_x_tgt[5] = {0.5*rad,1.5*rad,2.5*rad};
+         double coordinates_x_tgt[3] = {0.5*rad,1.5*rad,2.5*rad};
          double coordinates_y_tgt[3] = {0.5*rad,1.5*rad,2.5*rad};
 
          grid_tgt = reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
