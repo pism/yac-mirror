@@ -1097,8 +1097,6 @@ int main (void) {
       // setup
       //---------------
 
-      printf ("THIS TEST STILL CAUSES PROBLEMS\n");
-
       // comm worlds on both processes
       struct communicator comm_p1_src, comm_p2_src, comm_p1_tgt;
 
@@ -1231,8 +1229,8 @@ int main (void) {
 
       for ( i = 0; i < 2; ++i ) {
          for ( j = 0; j < 2; ++j ) {
-            coordinates_x_src[i][j] *= rad;
-            coordinates_y_src[i][j] *= rad;
+            cell_coordinates_x_src[i][j] *= rad;
+            cell_coordinates_y_src[i][j] *= rad;
          }
       }
 
