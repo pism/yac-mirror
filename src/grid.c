@@ -124,7 +124,7 @@ void convert_grid_cell_edges_to_gc(struct grid_cell * cell) {
       }
 
       // if the circle of latitude is on a pole -> skip this edge
-      if (fabs(Pi_2 - fabs(cell->coordinates_y[i])) < tol)
+      if (fabs(M_PI_2 - fabs(cell->coordinates_y[i])) < tol)
          continue;
 
       new_num_corners += num_corners_per_lat_circle;
@@ -153,7 +153,7 @@ void convert_grid_cell_edges_to_gc(struct grid_cell * cell) {
          curr_edge_index++;
 
       // if the circle of latitude is on a pole -> skip this edge
-      } else if (fabs(Pi_2 - fabs(cell->coordinates_y[i])) < tol) {
+      } else if (fabs(M_PI_2 - fabs(cell->coordinates_y[i])) < tol) {
 
          // continue without adding a new corner
          continue;
@@ -573,7 +573,7 @@ unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon,
 
    // test if any corner is directly on the pole
    for (i = 0; i < num_corners; ++i)
-      if (fabs(Pi_2 - fabs(corners_lat[i])) < tol ) return 1;
+      if (fabs(M_PI_2 - fabs(corners_lat[i])) < tol ) return 1;
    sense = 0;
 
    // for all edges

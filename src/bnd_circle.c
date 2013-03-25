@@ -50,7 +50,7 @@ double get_vector_angle_rad(double a_vector[3], double b_vector[3]) {
    double temp = a_vector[0]*b_vector[0]+a_vector[1]*b_vector[1]+a_vector[2]*b_vector[2];
 
    if (temp >= 1) return 0;
-   if (temp <= -1) return Pi;
+   if (temp <= -1) return M_PI;
 
    return acos(temp);
 }
@@ -72,7 +72,7 @@ double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
    temp = sin(a_lat)*sin(b_lat)+cos(a_lat)*cos(b_lat)*cos(a_lon - b_lon);
 
    if (temp >= 1) return 0;
-   if (temp <= -1) return Pi;
+   if (temp <= -1) return M_PI;
 
    return acos(temp);
 
@@ -116,7 +116,7 @@ double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
 
 void LLtoXYZ_rad(double lon, double lat, double p_out[]) {
 
-   lat += Pi * 0.5;
+   lat += M_PI_2;
    p_out[0] = sin(lat) * cos(lon);
    p_out[1] = sin(lat) * sin(lon);
    p_out[2] = cos(lat);
@@ -132,7 +132,7 @@ void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
    lon *= rad;
    lat *= rad;
 
-   lat += Pi * 0.5;
+   lat += M_PI_2;
    p_out[0] = sin(lat) * cos(lon);
    p_out[1] = sin(lat) * sin(lon);
    p_out[2] = cos(lat);
@@ -140,7 +140,7 @@ void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
 
 static void XYZtoLL_ (double p_in[], double * lon, double * lat) {
    *lon = atan2(p_in[1] , p_in[0]);
-   *lat = acos(p_in[2]) - Pi * 0.5;
+   *lat = acos(p_in[2]) - M_PI_2;
 }
 
 static void normalise_vector(double v[]) {

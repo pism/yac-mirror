@@ -119,13 +119,13 @@ int main (void) {
 
 int test_points(struct point p, struct point ref_p) {
 
-   double const shift [3] = {-Pi2, 0, Pi2};
+   double const shift [3] = {-2*M_PI, 0, 2*M_PI};
    double const tol = 1.0e-6;
 
    if (fabs(p.lat - ref_p.lat) < tol) {
 
       // for lat == 90 (Pi/2) lon does not matter
-      if (fabs(abs(p.lat) - Pi_2) > tol) {
+      if (fabs(abs(p.lat) - M_PI_2) > tol) {
 
          if (!(fabs(p.lon - ref_p.lon + shift[0]) < tol ||
                fabs(p.lon - ref_p.lon + shift[1]) < tol ||
