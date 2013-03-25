@@ -334,11 +334,13 @@ void yac_cdef_points_reg2d ( int const subdomain_id,
   if (x_points != NULL) {
     user_x_points = malloc(point_array_size[0] * sizeof(*user_x_points));
     memcpy(user_x_points, x_points, point_array_size[0] * sizeof(*user_x_points));
+    for ( unsigned i = 0; i < point_array_size[0]; ++i ) user_x_points[i] *= rad;
   }
 
   if (y_points != NULL) {
     user_y_points = malloc(point_array_size[1] * sizeof(*user_y_points));
     memcpy(user_y_points, y_points, point_array_size[1] * sizeof(*user_y_points));
+    for ( unsigned i = 0; i < point_array_size[1]; ++i ) user_y_points[i] *= rad;
   }
 
   struct points * points;
@@ -389,11 +391,13 @@ void yac_cdef_points_unstruct ( int const subdomain_id,
   if (x_points != NULL) {
     user_x_points = malloc( nbr_points * sizeof (user_x_points[0]));
     memcpy(user_x_points, x_points, nbr_points * sizeof(user_x_points[0]));
+    for ( unsigned i = 0; i < nbr_points; ++i ) user_x_points[i] *= rad;
   }
 
   if (y_points != NULL) {
     user_y_points = malloc( nbr_points * sizeof (user_y_points[0]));
     memcpy(user_y_points, y_points, nbr_points * sizeof(user_y_points[0]));
+    for ( unsigned i = 0; i < nbr_points; ++i ) user_y_points[i] *= rad;
   }
 
   struct points * points;
@@ -472,6 +476,11 @@ void yac_cdef_elements_unstruct ( int const subdomain_id,
   memcpy(user_y_vertices, y_vertices,
          nbr_vertices * sizeof (user_y_vertices[0]));
 
+  for ( unsigned i = 0; i < nbr_vertices; ++i ) {
+     user_x_vertices[i] *= rad;
+     user_y_vertices[i] *= rad;
+  }
+
   subdomain->data.pre.grid = unstruct_grid_new (
                        user_x_vertices,
                        user_y_vertices,
@@ -518,6 +527,9 @@ void yac_cdef_elements_reg2d ( int const subdomain_id,
 
   memcpy(user_x_vertices, x_vertices, x_vertices_size);
   memcpy(user_y_vertices, y_vertices, y_vertices_size);
+
+  for ( unsigned i = 0; i < nbr_vertices[0]; ++i ) user_x_vertices[i] *= rad;
+  for ( unsigned i = 0; i < nbr_vertices[1]; ++i ) user_y_vertices[i] *= rad;
 
   subdomain->data.pre.grid = reg2d_grid_new (
                     user_x_vertices,
