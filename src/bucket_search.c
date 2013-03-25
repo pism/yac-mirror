@@ -39,6 +39,8 @@
 #include "utils.h"
 #include "ensure_array_size.h"
 
+static double const tol = 1.0e-12;
+
 static
 void bucket_search_do_cell_search (struct grid_search * search,
                                    struct grid * grid_data,
@@ -208,7 +210,7 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
 
    unsigned const * curr_x_coords, * curr_y_coords;
 
-   unsigned i, j, num_corners;
+   unsigned i, j, k, num_corners;
 
    num_cells = get_num_grid_cells(grid_data);
    cell_to_bucket_dependencies_size = num_cells * 4;
@@ -234,16 +236,95 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
          if (!found_x[curr_cell_x_corner] || !found_y[curr_cell_y_corner])
             continue;
 
+         unsigned num_matching_buckets = 1;
+         unsigned bucket_flags = 0;
+         unsigned matching_buckets[4] = {(unsigned)position_x[curr_cell_x_corner] +
+                                         (unsigned)position_y[curr_cell_y_corner] *
+                                         bucket_search->num_buckets[0]};
+
+         // if the current point falls onto the left edge of the bucket
+         if ((position_x[curr_cell_x_corner] != 0) &&
+             (fabs(x_coords[curr_cell_x_corner] -
+                   bucket_search->bucket_grid_x_coords[position_x[curr_cell_x_corner]]) < tol)) {
+
+            matching_buckets[num_matching_buckets++] =
+               (unsigned)position_x[curr_cell_x_corner] - 1 +
+               (unsigned)position_y[curr_cell_y_corner] *
+               bucket_search->num_buckets[0];
+
+            bucket_flags |= 1;
+
+         // if the current point falls onto the right edge of the bucket
+         } else if ((position_x[curr_cell_x_corner] != bucket_search->num_buckets[0] - 1) &&
+             (fabs(x_coords[curr_cell_x_corner] -
+                   bucket_search->bucket_grid_x_coords[position_x[curr_cell_x_corner] + 1]) < tol)) {
+
+            matching_buckets[num_matching_buckets++] =
+               (unsigned)position_x[curr_cell_x_corner] + 1 +
+               (unsigned)position_y[curr_cell_y_corner] *
+               bucket_search->num_buckets[0];
+
+            bucket_flags |= 2;
+         }
+
+         // if the current point falls onto the lower edge of the bucket
+         if ((position_y[curr_cell_y_corner] != 0) &&
+             (fabs(y_coords[curr_cell_y_corner] -
+                   bucket_search->bucket_grid_y_coords[position_y[curr_cell_y_corner]]) < tol)) {
+
+            matching_buckets[num_matching_buckets++] =
+               (unsigned)position_x[curr_cell_x_corner] +
+               ((unsigned)position_y[curr_cell_y_corner] - 1) *
+               bucket_search->num_buckets[0];
+
+            bucket_flags |= 4;
+
+         // if the current point falls onto the upper edge of the bucket
+         } else if ((position_y[curr_cell_y_corner] != bucket_search->num_buckets[1] - 1) &&
+             (fabs(y_coords[curr_cell_y_corner] -
+                   bucket_search->bucket_grid_y_coords[position_y[curr_cell_y_corner]+1]) < tol)) {
+
+            matching_buckets[num_matching_buckets++] =
+               (unsigned)position_x[curr_cell_x_corner] +
+               ((unsigned)position_y[curr_cell_y_corner] + 1) *
+               bucket_search->num_buckets[0];
+
+            bucket_flags |= 8;
+         }
+
+         if (bucket_flags == 5)
+            matching_buckets[num_matching_buckets++] =
+               (unsigned)position_x[curr_cell_x_corner] - 1 +
+               ((unsigned)position_y[curr_cell_y_corner] - 1) *
+               bucket_search->num_buckets[0];
+         else if (bucket_flags == 9)
+            matching_buckets[num_matching_buckets++] =
+               (unsigned)position_x[curr_cell_x_corner] - 1 +
+               ((unsigned)position_y[curr_cell_y_corner] + 1) *
+               bucket_search->num_buckets[0];
+         else if (bucket_flags == 6)
+            matching_buckets[num_matching_buckets++] =
+               (unsigned)position_x[curr_cell_x_corner] + 1 +
+               ((unsigned)position_y[curr_cell_y_corner] - 1) *
+               bucket_search->num_buckets[0];
+         else if (bucket_flags == 10)
+            matching_buckets[num_matching_buckets++] =
+               (unsigned)position_x[curr_cell_x_corner] + 1 +
+               ((unsigned)position_y[curr_cell_y_corner] + 1) *
+               bucket_search->num_buckets[0];
+
+         if (num_matching_buckets > 4)
+            abort_message("ERROR: too many matching buckets\n", __FILE__, __LINE__);
+
          ENSURE_ARRAY_SIZE(cell_to_bucket_dependencies,
                            cell_to_bucket_dependencies_size,
-                           num_total_dependencies+1);
+                           num_total_dependencies+num_matching_buckets);
 
-         cell_to_bucket_dependencies[num_total_dependencies++] = 
-            (unsigned)position_x[curr_cell_x_corner] +
-            (unsigned)position_y[curr_cell_y_corner] *
-            bucket_search->num_buckets[0];
+         for (k = 0; k < num_matching_buckets; ++k) {
 
-         num_buckets_per_cell[i]++;
+            cell_to_bucket_dependencies[num_total_dependencies++] = matching_buckets[k];
+            num_buckets_per_cell[i]++;
+         }
       }
    }
 
