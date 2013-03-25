@@ -562,13 +562,11 @@ static void get_grid_xyz_coordinates(struct grid * grid, double * vertices) {
    unsigned i, num_corners;
    double lon, lat;
 
-   double const rad = M_PI / 180.0;
-
    num_corners = get_num_grid_corners(grid);
 
    for (i = 0; i < num_corners; ++i) {
-      lon = get_corner_x_coord(grid, i) * rad;
-      lat = get_corner_y_coord(grid, i) * rad;
+      lon = get_corner_x_coord(grid, i);
+      lat = get_corner_y_coord(grid, i);
       LLtoXYZ(lon, lat, vertices + 3 * i);
    }
 }

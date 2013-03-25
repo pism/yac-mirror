@@ -1,7 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <netcdf.h>
-#include <math.h>
 
 #include "grid.h"
 #include "grid_unstruct.h"
@@ -222,7 +221,7 @@ static void get_icon_centers (int ncid,
 
   }
 
-  /* read center coordinates and convert radians into degrees */
+  /* read centre coordinates given in radian */
 
   size_t *start;
   size_t *count;
@@ -261,11 +260,6 @@ static void get_icon_centers (int ncid,
     status = nc_get_vara (ncid, glat_id, start, count, *center_lat);
     if (status != NC_NOERR) handle_error(status);
 
-    for ( i = 0; i < length; i++ ) {
-      ((float*)*center_lon)[i] = ((float*)*center_lon)[i] * 180.0 / M_PI;
-      ((float*)*center_lat)[i] = ((float*)*center_lat)[i] * 180.0 / M_PI;
-    }
-
     break;
 
   case NC_DOUBLE:
@@ -278,11 +272,6 @@ static void get_icon_centers (int ncid,
 
     status = nc_get_vara (ncid, glat_id, start, count, *center_lat);
     if (status != NC_NOERR) handle_error(status);
-
-    for ( i = 0; i < length; i++ ) {
-      ((double*)*center_lon)[i] = ((double*)*center_lon)[i] * 180.0 / M_PI;
-      ((double*)*center_lat)[i] = ((double*)*center_lat)[i] * 180.0 / M_PI;
-    }
 
     break;
 
@@ -384,11 +373,6 @@ static void get_icon_vertices ( int ncid,
     status = nc_get_vara (ncid, glat_id, &start, nbr_vertices, (*vertex_lat));
     if (status != NC_NOERR) handle_error(status);
 
-    for (int i = 0; i < *nbr_vertices; i++ ) {
-      ((float*)*vertex_lon)[i] = ((float*)*vertex_lon)[i] * 180.0 / M_PI;
-      ((float*)*vertex_lat)[i] = ((float*)*vertex_lat)[i] * 180.0 / M_PI;
-    }
-
     break;
 
   case NC_DOUBLE:
@@ -401,11 +385,6 @@ static void get_icon_vertices ( int ncid,
 
     status = nc_get_vara_double (ncid, glat_id, &start, nbr_vertices, (*vertex_lat));
     if (status != NC_NOERR) handle_error(status);
-
-    for (int i = 0; i < *nbr_vertices; i++ ) {
-      ((double*)*vertex_lon)[i] = ((double*)*vertex_lon)[i] * 180.0 / M_PI;
-      ((double*)*vertex_lat)[i] = ((double*)*vertex_lat)[i] * 180.0 / M_PI;
-    }
 
     break;
 
