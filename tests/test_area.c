@@ -337,6 +337,55 @@ int main (void) {
   printf ( "ICON   area of quin     near North Pole is %f sqr km\n", area );
 #endif
 
+  {
+    Quad.vertex[0].lon = 0*rad;
+    Quad.vertex[0].lat = 0*rad;
+    Quad.vertex[1].lon = 1*rad;
+    Quad.vertex[1].lat = 0*rad;
+    Quad.vertex[2].lon = 1*rad;
+    Quad.vertex[2].lat = 1*rad;
+    Quad.vertex[3].lon = 0*rad;
+    Quad.vertex[3].lat = 1*rad;
+
+
+    double base_area = girards_area(Quad);
+
+    double dx[] = {1e-19, 1e-18, 1e-17, 1e-16, 1e-15, 1e-14, 1e-13, 1e-12, 1e-11, 1e-10,
+                   1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1,
+                   0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9};
+
+    for (int i = 0; i < sizeof(dx) / sizeof(dx[0]); ++i) {
+
+      if ((1-dx[i]) == 1) continue;
+
+      Quad.vertex[0].lon = 0*rad;
+      Quad.vertex[0].lat = 0*rad;
+      Quad.vertex[1].lon = (1-dx[i])*rad;
+      Quad.vertex[1].lat = 0*rad;
+      Quad.vertex[2].lon = 1*rad;
+      Quad.vertex[2].lat = 1*rad;
+      Quad.vertex[3].lon = 0*rad;
+      Quad.vertex[3].lat = 1*rad;
+
+      Tri.vertex[0].lon = (1-dx[i])*rad;
+      Tri.vertex[0].lat = 0*rad;
+      Tri.vertex[1].lon = 1*rad;
+      Tri.vertex[1].lat = 0*rad;
+      Tri.vertex[2].lon = 1*rad;
+      Tri.vertex[2].lat = 1*rad;
+
+      double partial_area = girards_area(Quad) + girards_area(Tri);
+
+      if (fabs(base_area - partial_area) >= area_tol)
+        PUT_ERR("girards_area computed wrong area\n");
+
+#ifdef VERBOSE
+      printf ("accuracy check fabs(base_area - partial_area) %8.1e sqr km for dx %.1e\n",
+              base_area - partial_area, dx[i]);
+#endif
+    }
+  }
+
   free(Quin.vertex);
   free(Quad.vertex);
   free(Tri.vertex);

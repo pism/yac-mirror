@@ -39,6 +39,8 @@
 #include "clipping.h"
 #include "grid.h"
 
+const double area_tol = 1e-7;
+
 static void LLtoXYZ(double lon, double lat, struct vector_3d * p_out );
 
 static double scalar_product ( struct vector_3d a, struct vector_3d b );

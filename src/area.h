@@ -42,6 +42,8 @@
   *
   **/
 
+extern const double area_tol;
+
 struct vector_3d {
   double x[3];
 };
