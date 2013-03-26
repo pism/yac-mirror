@@ -145,6 +145,12 @@ int main () {
   x_points = x_vertices;
   y_points = y_vertices;
 
+  for (int i = 0; i < nbr_vertices; ++i) {
+
+    x_points[i] *= deg;
+    y_points[i] *= deg;
+  }
+
   tic=MPI_Wtime();
 
   yac_cdef_subdomain ( comp_id, "grid2", &subdomain_id );
