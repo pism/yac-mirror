@@ -39,7 +39,7 @@
 #include "clipping.h"
 #include "grid.h"
 
-const double area_tol = 1e-7;
+const double area_tol = 1e-8;
 
 static void LLtoXYZ(double lon, double lat, struct vector_3d * p_out );
 
@@ -286,7 +286,15 @@ double polygon_area ( struct polygon polygon ) {
 
 double girards_area ( struct polygon polygon  ) {
 
-  /* Bevis and Cambareri, 1987 */
+  /* Bevis and Cambareri, 1987
+
+     this algorithm provides wrong results if one
+     of the inner angles becomes less than 1e-18 rad
+
+     (R. Redler, M. Hanke 2013)
+  */
+
+  const double tol = 1e-18;
 
   int M;
   int m;
@@ -310,6 +318,10 @@ double girards_area ( struct polygon polygon  ) {
     {
       for ( m = 0; m < M; m++ ) {
         theta[m] = partial_area ( polygon.vertex[m], polygon.vertex[(m+1)%M], polygon.vertex[(m+2)%M] );
+        if ( theta[m] < tol ) {
+           area = 0.0;
+           return area;
+        }
       }
     }
     break;
@@ -318,6 +330,10 @@ double girards_area ( struct polygon polygon  ) {
 
     for ( m = 0; m < M; m++ ) {
       theta[m] = partial_area ( polygon.vertex[(m+1)%M], polygon.vertex[(m+2)%M], polygon.vertex[m] );
+      if ( theta[m] < tol ) {
+         area = 0.0;
+         return area;
+      }
     }
     break;
   };
@@ -336,6 +352,8 @@ double girards_area ( struct polygon polygon  ) {
   area *= EarthRadius * EarthRadius;
 
   free ( theta );
+
+  if ( area < 0.0 ) area = 0.0;
 
   return area;
 }
