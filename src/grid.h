@@ -48,7 +48,6 @@
 #include "math.h"
 
 #define EARTH_RADIUS 6371.2290
-#define PI_DOUBLE    3.14159265358979323846264338327950288
 
 static double const EarthRadius  = EARTH_RADIUS;
 static double const rad          = M_PI / 180.0;
