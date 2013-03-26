@@ -72,6 +72,7 @@
 #include "global_search.h"
 #include "ensure_array_size.h"
 #include "utils.h"
+#include "area.h"
 
 // -----------------------------------------------------------------------------
 
@@ -875,8 +876,6 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
   // be processed (are accepted) by the master. Thus, these can be erased on the
   // servant side (see recv_callback_accepts)
 
-  static double const tol = 1.0e-8;
-
   int n, m, i;
 
   int * sends_rank_list = NULL;
@@ -928,7 +927,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
       for ( m = 0; m < weight_provenance[n].nbr_weights; m++ )
         weight_sum -= weight_provenance[n].weight[m].value;
 
-      if ( fabs(weight_sum) < tol ) {
+      if ( fabs(weight_sum) < area_tol ) {
 
         user_data->num_interpolated_cells[0]++;
 
