@@ -506,7 +506,7 @@ int main (void) {
 
   polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
 
-  if ( weight[0] <= 0 ) {
+  if ( weight[0] < 0 ) {
     printf ("test 6.) weight is smaller than zero (%.2e)\n", weight[0] );
     PUT_ERR("test 6.) weight deviates from expected value > 0.0!\n");
   }

@@ -347,7 +347,6 @@ int main (void) {
     Quad.vertex[3].lon = 0*rad;
     Quad.vertex[3].lat = 1*rad;
 
-
     double base_area = girards_area(Quad);
 
     double dx[] = {1e-19, 1e-18, 1e-17, 1e-16, 1e-15, 1e-14, 1e-13, 1e-12, 1e-11, 1e-10,
@@ -380,7 +379,7 @@ int main (void) {
         PUT_ERR("girards_area computed wrong area\n");
 
 #ifdef VERBOSE
-      printf ("accuracy check fabs(base_area - partial_area) %8.1e sqr km for dx %.1e\n",
+      printf ("accuracy check for (base_area - partial_area) %8.1e sqr km for dx %.1e\n",
               base_area - partial_area, dx[i]);
 #endif
     }
@@ -396,7 +395,7 @@ int main (void) {
 
    area = girards_area(Tri);
 
-   if (area <= 0)
+   if (area < 0)
       PUT_ERR("girards_area computed wrong area\n");
 
 #ifdef VERBOSE
