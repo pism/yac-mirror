@@ -370,7 +370,7 @@ static void init_tgt_search_data(struct tgt_point_search_data * data,
    data->global_id = global_id;
    data->circle.base_point[0] = x_coordinate;
    data->circle.base_point[1] = y_coordinate;
-   LLtoXYZ_rad(data->circle.base_point[0], data->circle.base_point[1],
+   LLtoXYZ(data->circle.base_point[0], data->circle.base_point[1],
                data->circle.base_vector);
    data->circle.inc_angle = 0;
 
@@ -723,11 +723,11 @@ static double get_max_search_distance(struct tgt_point_search_data * tgt_point_d
          tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].local_id,
          cell);
 
-      get_cell_bounding_circle_rad(*cell, &cell_bnd_circle);
+      get_cell_bounding_circle(*cell, &cell_bnd_circle);
 
       double curr_angle;
 
-      curr_angle = get_vector_angle_rad(tgt_point_data->circle.base_vector,
+      curr_angle = get_vector_angle(tgt_point_data->circle.base_vector,
                                         cell_bnd_circle.base_vector) +
                    cell_bnd_circle.inc_angle;
 
@@ -851,11 +851,11 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
                get_point_coordinates(field->points[subdomain_id][points_idx],
                                      local_point_idx[k], lonlat);
 
-               LLtoXYZ_rad(lonlat[0], lonlat[1], xyz);
+               LLtoXYZ(lonlat[0], lonlat[1], xyz);
 
                struct tgt_point_results src_point;
 
-               src_point.distance = get_vector_angle_rad(xyz, curr_tgt_point_data->circle.base_vector);
+               src_point.distance = get_vector_angle(xyz, curr_tgt_point_data->circle.base_vector);
                src_point.global_id = global_ids[local_point_idx[k]];
 
                struct mask * mask;
@@ -2078,13 +2078,13 @@ static void check_initial_cells(struct search_data * search_data,
 
          struct bounding_circle cell_circle;
 
-         get_cell_bounding_circle_rad(cell, &cell_circle);
+         get_cell_bounding_circle(cell, &cell_circle);
 
          for (k = 0; k < num_missing_cells; ++k) {
 
             double angle;
 
-            angle = get_vector_angle_rad(
+            angle = get_vector_angle(
                search_data->tgt_point_data[tgt_point_ids[k]].circle.base_vector,
                cell_circle.base_vector);
 

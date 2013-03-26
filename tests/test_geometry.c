@@ -48,14 +48,14 @@ int main (void) {
 
       double base_vector[3], vector_a[3], vector_b[3];
 
-      LLtoXYZ_rad(base_point[0], base_point[1], base_vector);
-      LLtoXYZ_rad(point_a[0], point_a[1], vector_a);
-      LLtoXYZ_rad(point_b[0], point_b[1], vector_b);
+      LLtoXYZ(base_point[0], base_point[1], base_vector);
+      LLtoXYZ(point_a[0], point_a[1], vector_a);
+      LLtoXYZ(point_b[0], point_b[1], vector_b);
 
       double distance_a, distance_b;
 
-      distance_a = get_vector_angle_rad(base_vector, vector_a);
-      distance_b = get_vector_angle_rad(base_vector, vector_b);
+      distance_a = get_vector_angle(base_vector, vector_a);
+      distance_b = get_vector_angle(base_vector, vector_b);
 
       if (distance_a >= distance_b)
          PUT_ERR("error in distance calculation\n");

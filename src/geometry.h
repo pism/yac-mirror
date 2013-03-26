@@ -95,16 +95,7 @@ int point_in_cell (struct point point, struct grid_cell cell);
  * @param[in] b_lon
  * @return angle between both coordinates (in rad)
  */
-double get_angle_rad(double a_lon, double b_lon);
-
-/**
- * computes the angle between two longitude coordinates (in deg) \n
- * takes into account that longitude have a period of 360 degree
- * @param[in] a_lon
- * @param[in] b_lon
- * @return angle between both coordinates (in deg)
- */
-double get_angle_deg(double a_lon, double b_lon);
+double get_angle(double a_lon, double b_lon);
 
 /** \example test_find_overlap.c
  * This contains an example on how to use find_overlapping_cells.
@@ -192,19 +183,11 @@ int gcxlatc (struct edge edge_a, struct edge edge_b,
 
 /**
  * gets the bounding circle for a grid cell
- * @param[in] cell grid cell (coordinates have to be in degree)
+ * @param[in] cell grid cell (coordinates have to be in radian)
  * @param[out] bnd_circle bounding circle of the grid cell
  */
-void get_cell_bounding_circle_deg(struct grid_cell cell,
-                                  struct bounding_circle * bnd_circle);
-
-/**
- * gets the bounding circle for a grid cell
- * @param[in] cell grid cell (coordinates have to be in radiant)
- * @param[out] bnd_circle bounding circle of the grid cell
- */
-void get_cell_bounding_circle_rad(struct grid_cell cell,
-                                  struct bounding_circle * bnd_circle);
+void get_cell_bounding_circle(struct grid_cell cell,
+                              struct bounding_circle * bnd_circle);
 
 /** \example test_bnd_circle.c
  * These are some examples on how to use \ref get_grid_bounding_circle.
@@ -250,7 +233,7 @@ unsigned extents_overlap(struct bounding_circle * extent_a,
 
 /**
  * checks whether a point is within a bounding circle
- * @param[in] point point to be checked (coordinates in degree)
+ * @param[in] point point to be checked (coordinates in radian)
  * @param[in] bnd_circle bounding circle
  * @return 0 if point is not within the bounding circle
  */
@@ -259,33 +242,26 @@ unsigned point_in_bounding_circle(struct point point,
 
 /**
  * converts lon-lat coordinates into xyz ones
- * @param[in]  lon   longitude coordinates in rad
- * @param[in]  lat   latitude coordinates in rad
+ * @param[in]  lon   longitude coordinates in radian
+ * @param[in]  lat   latitude coordinates in radian
  * @param[out] p_out xyz coordinates
  */
-void LLtoXYZ_rad(double lon, double lat, double p_out[]);
+void LLtoXYZ(double lon, double lat, double p_out[]);
 
 /**
  * converts lon-lat coordinates into xyz ones
- * @param[in]  lon   longitude coordinates in deg
- * @param[in]  lat   latitude coordinates in deg
+ * @param[in]  lon   longitude coordinates in radian
+ * @param[in]  lat   latitude coordinates in radian
  * @param[out] p_out xyz coordinates
  */
 void LLtoXYZ_deg(double lon, double lat, double p_out[]);
 
 /**
  * converts lon-lat coordinates into xyz ones
- * @param[in]  p_in  xyz coordinates
- * @param[out] p_out longitude and latitude coordinates in rad
+ * @param[in]  p_in  xyz coordinates in degree
+ * @param[out] p_out longitude and latitude coordinates in radian
  */
-void XYZtoLL_rad (double p_in[], struct point * p_out);
-
-/**
- * converts lon-lat coordinates into xyz ones
- * @param[in]  p_in  xyz coordinates
- * @param[out] p_out longitude and latitude coordinates in deg
- */
-void XYZtoLL_deg (double p_in[], struct point * p_out);
+void XYZtoLL(double p_in[], struct point * p_out);
 
 /**
  * computes the great circle distance in rad for two points given in xyz coordinates
@@ -293,6 +269,6 @@ void XYZtoLL_deg (double p_in[], struct point * p_out);
  * @param[in] b_vector point coordinates of point b
  * @return great circle distance in rad between both points
  */
-double get_vector_angle_rad(double a_vector[3], double b_vector[3]);
+double get_vector_angle(double a_vector[3], double b_vector[3]);
 
 #endif // GEOMETRY_H
