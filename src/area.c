@@ -39,7 +39,7 @@
 #include "clipping.h"
 #include "grid.h"
 
-const double area_tol = 1e-8;
+const double area_tol = 1e-7;
 
 static void LLtoXYZ(double lon, double lat, struct vector_3d * p_out );
 
@@ -98,7 +98,7 @@ double triangle_area ( struct polygon polygon ) {
     return -1;
   }
 
-  /* Convert into cartesian coordiantes */
+  /* Convert into cartesian coordinates */
 
   for ( m = 0; m < M; m++ ) {
     LLtoXYZ ( polygon.vertex[m].lon, polygon.vertex[m].lat, &p[m]);
