@@ -528,8 +528,8 @@ void yac_cdef_elements_reg2d ( int const subdomain_id,
   memcpy(user_x_vertices, x_vertices, x_vertices_size);
   memcpy(user_y_vertices, y_vertices, y_vertices_size);
 
-  for ( unsigned i = 0; i < nbr_vertices[0]; ++i ) user_x_vertices[i] *= rad;
-  for ( unsigned i = 0; i < nbr_vertices[1]; ++i ) user_y_vertices[i] *= rad;
+  for ( unsigned i = 0; i < nbr_vertices[0] + (cyclic[0]?0:1); ++i ) user_x_vertices[i] *= rad;
+  for ( unsigned i = 0; i < nbr_vertices[1] + (cyclic[1]?0:1); ++i ) user_y_vertices[i] *= rad;
 
   subdomain->data.pre.grid = reg2d_grid_new (
                     user_x_vertices,
