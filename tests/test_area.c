@@ -386,6 +386,24 @@ int main (void) {
     }
   }
 
+  {
+   Tri.vertex[0].lon = 0.09817477;
+   Tri.vertex[0].lat = 0.353325247;
+   Tri.vertex[1].lon = 0.09817477;
+   Tri.vertex[1].lat = 0.353335501;
+   Tri.vertex[2].lon = 0.098174496;
+   Tri.vertex[2].lat = 0.353335609;
+
+   area = girards_area(Tri);
+
+   if (area <= 0)
+      PUT_ERR("girards_area computed wrong area\n");
+
+#ifdef VERBOSE
+   printf ("accuracy check of very small area %.2e sqr km\n", area);
+#endif
+  }
+
   free(Quin.vertex);
   free(Quad.vertex);
   free(Tri.vertex);

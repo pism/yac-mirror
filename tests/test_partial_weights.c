@@ -472,6 +472,52 @@ int main (void) {
 
   free (SourceCell);
 
+#ifdef VERBOSE
+  printf (" ---------- test 6.) ----------- \n");
+#endif
+
+  nSourceCells = 1;
+
+  SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+
+  for ( n = 0; n < nSourceCells; n++ ) {
+    SourceCell[n].num_corners   = 3;
+    SourceCell[n].edge_type     = quad_type;
+    SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+    SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+  }
+
+  TargetCell.coordinates_x[0] = 0.098707396293595859;
+  TargetCell.coordinates_y[0] = 0.33303337284067219;
+  TargetCell.coordinates_x[1] = 0.11782629535552268;
+  TargetCell.coordinates_y[1] = 0.34548477527681493;
+  TargetCell.coordinates_x[2] = 0.098174496441371703;
+  TargetCell.coordinates_y[2] = 0.35333560925858365;
+  TargetCell.num_corners      = 3;
+
+  SourceCell[0].coordinates_x[0] = 0.073631077818510776;
+  SourceCell[0].coordinates_y[0] = 0.34361169648638362;
+  SourceCell[0].coordinates_x[1] = 0.098174770424681035;
+  SourceCell[0].coordinates_y[1] = 0.34361169648638362;
+  SourceCell[0].coordinates_x[2] = 0.098174770424681035;
+  SourceCell[0].coordinates_y[2] = 0.36815538909255391;
+  SourceCell[0].coordinates_x[3] = 0.073631077818510776;
+  SourceCell[0].coordinates_y[3] = 0.36815538909255391;
+
+  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
+
+  if ( weight[0] <= 0 ) {
+    printf ("test 6.) weight is smaller than zero (%.2e)\n", weight[0] );
+    PUT_ERR("test 6.) weight deviates from expected value > 0.0!\n");
+  }
+
+  for ( n = 0; n < nSourceCells; n++ ) {
+    free(SourceCell[n].coordinates_x);
+    free(SourceCell[n].coordinates_y);
+  }
+
+  free (SourceCell);
+
   free (TargetCell.coordinates_x);
   free (TargetCell.coordinates_y);
 
