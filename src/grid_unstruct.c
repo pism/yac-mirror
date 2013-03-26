@@ -46,8 +46,6 @@ static struct grid * copy_grid_unstruct(struct grid * grid);
 static void get_2d_grid_extent_unstruct(struct grid * grid, double (* extent)[2]);
 static void get_grid_cell_unstruct(struct grid * grid, unsigned cell_index,
                                    struct grid_cell * cell);
-static void get_grid_cell_unstruct_deg(struct grid * grid, unsigned cell_index,
-                                       struct grid_cell * cell);
 static unsigned get_size_x_coords_unstruct(struct grid * grid);
 static unsigned get_size_y_coords_unstruct(struct grid * grid);
 static double const * get_x_coords_unstruct(struct grid * grid);
@@ -106,7 +104,6 @@ static struct grid_vtable unstruct_grid_vtable = {
    .copy                        = copy_grid_unstruct,
    .get_2d_extent               = get_2d_grid_extent_unstruct,
    .get_grid_cell               = get_grid_cell_unstruct,
-   .get_grid_cell_deg           = get_grid_cell_unstruct_deg,
    .get_size_x_coords           = get_size_x_coords_unstruct,
    .get_size_y_coords           = get_size_y_coords_unstruct,
    .get_x_coords                = get_x_coords_unstruct,
@@ -747,44 +744,6 @@ static void get_grid_cell_unstruct(struct grid * grid, unsigned cell_index,
          cell->edge_type[i] = GREAT_CIRCLE;
 }
 
-static void get_grid_cell_unstruct_deg(struct grid * grid, unsigned cell_index,
-                                       struct grid_cell * cell) {
-
-   struct unstruct_grid * unstruct_grid;
-
-   unstruct_grid = (struct unstruct_grid *)grid;
-
-   unsigned num_corners;
-
-   num_corners = get_num_cell_corners_unstruct(grid, cell_index);
-
-   // if the memory for the coordinates needs to be reallocated
-   if (num_corners != cell->num_corners) {
-      cell->coordinates_x = realloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
-      cell->coordinates_y = realloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
-      cell->edge_type = realloc (cell->edge_type, num_corners * sizeof(cell->edge_type[0]));
-   }
-
-   cell->num_corners = num_corners;
-
-   // set the corners for of the cell
-   unsigned i;
-   unsigned const * curr_vertex;
-
-   curr_vertex = get_dependencies_of_element (
-      unstruct_grid->cell_to_vertex, cell_index);
-
-   for (i = 0; i < cell->num_corners; ++i) {
-
-      cell->coordinates_x[i] = unstruct_grid->cell_corners_x[curr_vertex[i]] * rad;
-      cell->coordinates_y[i] = unstruct_grid->cell_corners_y[curr_vertex[i]] * rad;
-   }
-
-   // set the edge type for the cell
-   for (i = 0; i < cell->num_corners; ++i)
-         cell->edge_type[i] = GREAT_CIRCLE;
-}
-
 static unsigned const * get_corner_edges_unstruct(struct grid * grid, unsigned corner_index) {
 
    struct unstruct_grid * unstruct_grid;
@@ -921,15 +880,15 @@ static void get_2d_grid_extent_unstruct(struct grid * grid, double (* extent)[2]
       return;
    }
 
-   double deg_inc_angle;
+   double rad_inc_angle;
    double base_point[2];
 
-   deg_inc_angle = circle.inc_angle + tol;
+   rad_inc_angle = circle.inc_angle + tol;
    base_point[0] = circle.base_point[0] + tol;
    base_point[1] = circle.base_point[1] + tol;
 
-   extent[1][0] = MAX(-M_PI_2, base_point[1] - deg_inc_angle);
-   extent[1][1] = MIN( M_PI_2, base_point[1] + deg_inc_angle);
+   extent[1][0] = MAX(-M_PI_2, base_point[1] - rad_inc_angle);
+   extent[1][1] = MIN( M_PI_2, base_point[1] + rad_inc_angle);
 
    // check if the circle covers a pole
    if (fabs(extent[1][0] + M_PI_2) <= tol ||
@@ -938,8 +897,8 @@ static void get_2d_grid_extent_unstruct(struct grid * grid, double (* extent)[2]
       extent[0][0] = -M_PI;
       extent[0][1] =  M_PI;
    } else {
-      extent[0][0] = base_point[0] - deg_inc_angle;
-      extent[0][1] = base_point[0] + deg_inc_angle;
+      extent[0][0] = base_point[0] - rad_inc_angle;
+      extent[0][1] = base_point[0] + rad_inc_angle;
    }
 }
 

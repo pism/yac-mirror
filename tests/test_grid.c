@@ -2447,7 +2447,7 @@ int main (void) {
          
             for (unsigned i = 0; i < ref_num_corners; ++i) {
 
-               if (get_angle_rad(ref_coords_x[i], cell.coordinates_x[i]) > tol)
+               if (get_angle(ref_coords_x[i], cell.coordinates_x[i]) > tol)
                   PUT_ERR("ERROR(convert_grid_cell_edges_to_gc): wrong x coordinate\n");
                if (fabs(ref_coords_y[i] - cell.coordinates_y[i]) > tol)
                   PUT_ERR("ERROR(convert_grid_cell_edges_to_gc): wrong y coordinate\n");
@@ -2497,7 +2497,7 @@ int main (void) {
          
             for (unsigned i = 0; i < ref_num_corners; ++i) {
 
-               if (get_angle_rad(ref_coords_x[i], cell.coordinates_x[i]) > tol)
+               if (get_angle(ref_coords_x[i], cell.coordinates_x[i]) > tol)
                   PUT_ERR("ERROR(convert_grid_cell_edges_to_gc): wrong x coordinate\n");
                if (fabs(ref_coords_y[i] - cell.coordinates_y[i]) > tol)
                   PUT_ERR("ERROR(convert_grid_cell_edges_to_gc): wrong y coordinate\n");
@@ -2548,7 +2548,7 @@ int main (void) {
          
             for (unsigned i = 0; i < ref_num_corners; ++i) {
 
-               if (get_angle_rad(ref_coords_x[i], cell.coordinates_x[i]) > tol)
+               if (get_angle(ref_coords_x[i], cell.coordinates_x[i]) > tol)
                   PUT_ERR("ERROR(convert_grid_cell_edges_to_gc): wrong x coordinate\n");
                if (fabs(ref_coords_y[i] - cell.coordinates_y[i]) > tol)
                   PUT_ERR("ERROR(convert_grid_cell_edges_to_gc): wrong y coordinate\n");
@@ -2599,7 +2599,7 @@ int main (void) {
          
             for (unsigned i = 0; i < ref_num_corners; ++i) {
 
-               if (get_angle_rad(ref_coords_x[i], cell.coordinates_x[i]) > tol)
+               if (get_angle(ref_coords_x[i], cell.coordinates_x[i]) > tol)
                   PUT_ERR("ERROR(convert_grid_cell_edges_to_gc): wrong x coordinate\n");
                if (fabs(ref_coords_y[i] - cell.coordinates_y[i]) > tol)
                   PUT_ERR("ERROR(convert_grid_cell_edges_to_gc): wrong y coordinate\n");
@@ -2649,7 +2649,7 @@ int main (void) {
          
             for (unsigned i = 0; i < ref_num_corners; ++i) {
 
-               if (get_angle_rad(ref_coords_x[i], cell.coordinates_x[i]) > tol)
+               if (get_angle(ref_coords_x[i], cell.coordinates_x[i]) > tol)
                   PUT_ERR("ERROR(convert_grid_cell_edges_to_gc): wrong x coordinate\n");
                if (fabs(ref_coords_y[i] - cell.coordinates_y[i]) > tol)
                   PUT_ERR("ERROR(convert_grid_cell_edges_to_gc): wrong y coordinate\n");

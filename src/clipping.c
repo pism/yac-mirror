@@ -479,7 +479,7 @@ static int equal_points ( struct point point_a,  struct point point_b ) {
 
   /* required, otherwise we get intersections on vertices twice. */
 
-  int ep = ( fabs(get_angle_rad(point_a.lon,point_b.lon)) < tol &&
+  int ep = ( fabs(get_angle(point_a.lon,point_b.lon)) < tol &&
              fabs(point_a.lat - point_b.lat)              < tol );
 
   /* special case for pole */
@@ -606,13 +606,13 @@ static void generate_point_list(struct point_list * list,
   struct point_list_element * curr = get_free_point_list_element(list);
 
   list->first = curr;
-  LLtoXYZ_rad(cell.coordinates_x[0], cell.coordinates_y[0], curr->vec_coords);
+  LLtoXYZ(cell.coordinates_x[0], cell.coordinates_y[0], curr->vec_coords);
 
   for (unsigned i = 1; i < cell.num_corners; ++i) {
 
     double vec_coords[3];
 
-    LLtoXYZ_rad(cell.coordinates_x[i], cell.coordinates_y[i], vec_coords);
+    LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i], vec_coords);
 
     // if the new point is identical to the first or the previous one
     // -> ignore it (might happen at pole corners)
@@ -726,7 +726,7 @@ static void generate_polygon(struct point_list * list, unsigned n,
 
     struct point p;
 
-    XYZtoLL_rad(curr->vec_coords, &p);
+    XYZtoLL(curr->vec_coords, &p);
 
     if (polygon_add_vertex(n, p, polygons) == END_OF_POLYGON)
       abort_message("ERROR: no corner should occur twice in the intersection polygon\n",

@@ -45,7 +45,7 @@
 
 static double const tol = 1.0e-12;
 
-double get_vector_angle_rad(double a_vector[3], double b_vector[3]) {
+double get_vector_angle(double a_vector[3], double b_vector[3]) {
 
    double temp = a_vector[0]*b_vector[0]+a_vector[1]*b_vector[1]+a_vector[2]*b_vector[2];
 
@@ -57,7 +57,7 @@ double get_vector_angle_rad(double a_vector[3], double b_vector[3]) {
 
 // this routine computes the distance between two points in rad
 // be careful when using this routine for small angles, because it is very inaccurate
-double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
+double get_dist(double a_lon, double a_lat, double b_lon, double b_lat) {
 
    // this formula is very inaccurate for small distances
    double temp;
@@ -114,7 +114,7 @@ double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
      Further information:
      http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
 
-void LLtoXYZ_rad(double lon, double lat, double p_out[]) {
+void LLtoXYZ(double lon, double lat, double p_out[]) {
 
    lat += M_PI_2;
    p_out[0] = sin(lat) * cos(lon);
@@ -184,8 +184,8 @@ static void get_cell_bounding_circle_(struct grid_cell cell,
         LLtoXYZ_deg(cell.coordinates_x[i], cell.coordinates_y[i],
                     coordinates_3d + 3 * i);
       else
-        LLtoXYZ_rad(cell.coordinates_x[i], cell.coordinates_y[i],
-                    coordinates_3d + 3 * i);
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                coordinates_3d + 3 * i);
 
       middle_point[0] += (coordinates_3d + 3 * i)[0];
       middle_point[1] += (coordinates_3d + 3 * i)[1];
@@ -211,12 +211,12 @@ static void get_cell_bounding_circle_(struct grid_cell cell,
 
       double corner_corner_angle;
 
-      corner_corner_angle = get_vector_angle_rad((coordinates_3d + 3 * i),
-                                                 (coordinates_3d + 3 * i + 3));
+      corner_corner_angle = get_vector_angle((coordinates_3d + 3 * i),
+                                             (coordinates_3d + 3 * i + 3));
 
       double edge_middle_angle;
 
-      edge_middle_angle = get_vector_angle_rad(edge_middle_point, middle_point);
+      edge_middle_angle = get_vector_angle(edge_middle_point, middle_point);
 
       max_angle = MAX(max_angle, edge_middle_angle + corner_corner_angle * 0.5);
    }
@@ -231,13 +231,7 @@ static void get_cell_bounding_circle_(struct grid_cell cell,
         bnd_circle->base_point+1);
 }
 
-void get_cell_bounding_circle_deg(struct grid_cell cell,
-                                  struct bounding_circle * bnd_circle) {
-
-   get_cell_bounding_circle_(cell, bnd_circle, 1);
-}
-
-void get_cell_bounding_circle_rad(struct grid_cell cell,
+void get_cell_bounding_circle(struct grid_cell cell,
                                   struct bounding_circle * bnd_circle) {
    get_cell_bounding_circle_(cell, bnd_circle, 0);
 }
@@ -290,7 +284,7 @@ static void merge_bounding_circles(struct bounding_circle * dest_circle,
    double base_vector_angle;
 
    // check whether one circle is within the other
-   base_vector_angle = get_vector_angle_rad(circle->base_vector,
+   base_vector_angle = get_vector_angle(circle->base_vector,
                                             dest_circle->base_vector);
 
    if (dest_circle->inc_angle >= base_vector_angle + circle->inc_angle) {
@@ -346,7 +340,7 @@ void get_grid_bounding_circle(struct grid * grid,
 
    get_grid_cell(grid, 0, &cell);
 
-   get_cell_bounding_circle_rad(cell, bnd_circle);
+   get_cell_bounding_circle(cell, bnd_circle);
 
    unsigned i;
    struct bounding_circle curr_bnd_circle;
@@ -355,12 +349,12 @@ void get_grid_bounding_circle(struct grid * grid,
    for (i = 1; i < num_grid_cells; ++i) {
 
       get_grid_cell(grid, i, &cell);
-      get_cell_bounding_circle_rad(cell, &curr_bnd_circle);
+      get_cell_bounding_circle(cell, &curr_bnd_circle);
 
       // check whether the bounding circle of the cell is within the current
       // global bounding circle
-      base_vector_angle = get_vector_angle_rad(bnd_circle->base_vector,
-                                               curr_bnd_circle.base_vector);
+      base_vector_angle = get_vector_angle(bnd_circle->base_vector,
+                                           curr_bnd_circle.base_vector);
 
       if (bnd_circle->inc_angle <
           base_vector_angle + curr_bnd_circle.inc_angle) {
@@ -380,7 +374,7 @@ unsigned extents_overlap(struct bounding_circle * extent_a,
 
    double angle;
 
-   angle = get_vector_angle_rad(extent_a->base_vector, extent_b->base_vector);
+   angle = get_vector_angle(extent_a->base_vector, extent_b->base_vector);
 
    return angle - tol <= extent_a->inc_angle + extent_b->inc_angle;
 }
@@ -390,10 +384,10 @@ unsigned point_in_bounding_circle(struct point point,
 
    double point_vector[3];
 
-   LLtoXYZ_rad(point.lon, point.lat, point_vector);
+   LLtoXYZ(point.lon, point.lat, point_vector);
 
    return bnd_circle->inc_angle + tol >=
-          get_vector_angle_rad(bnd_circle->base_vector, point_vector);
+          get_vector_angle(bnd_circle->base_vector, point_vector);
 }
 
 void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
@@ -420,8 +414,8 @@ void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
 
       for (j = 0; j < cell.num_corners; ++j) {
 
-         dist = get_dist_rad(cell.coordinates_x[j], cell.coordinates_y[j],
-                             extent.base_point[0], extent.base_point[1]);
+         dist = get_dist(cell.coordinates_x[j], cell.coordinates_y[j],
+                         extent.base_point[0], extent.base_point[1]);
 
          if (dist - tol <= extent.inc_angle) {
 
