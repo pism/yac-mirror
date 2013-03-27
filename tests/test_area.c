@@ -386,20 +386,48 @@ int main (void) {
   }
 
   {
-   Tri.vertex[0].lon = 0.09817477;
-   Tri.vertex[0].lat = 0.353325247;
-   Tri.vertex[1].lon = 0.09817477;
-   Tri.vertex[1].lat = 0.353335501;
-   Tri.vertex[2].lon = 0.098174496;
-   Tri.vertex[2].lat = 0.353335609;
+    Tri.vertex[0].lon = 0.09817477;
+    Tri.vertex[0].lat = 0.353325247;
+    Tri.vertex[1].lon = 0.09817477;
+    Tri.vertex[1].lat = 0.353335501;
+    Tri.vertex[2].lon = 0.098174496;
+    Tri.vertex[2].lat = 0.353335609;
 
-   area = girards_area(Tri);
+    area = girards_area(Tri);
 
-   if (area < 0)
-      PUT_ERR("girards_area computed wrong area\n");
+    if (area < 0)
+       PUT_ERR("girards_area computed wrong area\n");
 
 #ifdef VERBOSE
-   printf ("accuracy check of very small area %.2e sqr km\n", area);
+    printf ("accuracy check of very small area %.2e sqr km\n", area);
+#endif
+  }
+
+  {
+     double edge_length_deg = 1.0e-5; // ~1.11 m
+     double edge_length_km  = 2 * M_PI * EarthRadius / 360.0 * edge_length_deg;
+
+     Quad.vertex[0].lon = 0.0;
+     Quad.vertex[0].lat = 0.0;
+     Quad.vertex[1].lon = edge_length_deg*rad;
+     Quad.vertex[1].lat = 0.0;
+     Quad.vertex[2].lon = edge_length_deg*rad;
+     Quad.vertex[2].lat = edge_length_deg*rad;
+     Quad.vertex[3].lon = 0.0;
+     Quad.vertex[3].lat = edge_length_deg*rad;
+
+     area = girards_area(Quad);
+
+     double true_area = edge_length_km * edge_length_km;
+
+     if (area < 0)
+        PUT_ERR("girards_area computed wrong area\n");
+
+#ifdef VERBOSE
+     printf ("accuracy check for square with edge length %.3e m\n", edge_length_km*1.e3);
+     printf ("... calculated area: %.3e sqr m\n", area*1.0e6);
+     printf ("... true area:       %.3e sqr m\n", true_area*1.0e6);
+     printf ("... area difference: %.3e sqr m\n", (area-true_area)*1.0e6);
 #endif
   }
 
