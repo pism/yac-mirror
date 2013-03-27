@@ -516,4 +516,6 @@ struct grid_search * get_grid_search(struct grid * grid);
  */
 void delete_grid(struct grid * grid);
 
+#undef EARTH_RADIUS
+
 #endif // GRID_H
