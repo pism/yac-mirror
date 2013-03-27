@@ -294,66 +294,32 @@ double girards_area ( struct polygon polygon  ) {
      (R. Redler, M. Hanke 2013)
   */
 
-  const double tol = 1e-18;
-
-  int M;
   int m;
+  const double tol = 1e-18;
+  double area = 0.0;
 
-  double area;
+  int M = polygon.M;
+  if (M < 3) return area;  // a degenerate polygon
 
-  double * theta;
+  double * theta = malloc ( M * sizeof(theta[0]) );
 
-  M = polygon.M;
-
-  theta = malloc ( M * sizeof(theta[0]) );
-
-  switch (M) {
-
-  case (0):
-
-    area = 0.0;
-    break;
-
-  case (3):
-    {
-      for ( m = 0; m < M; m++ ) {
-        theta[m] = partial_area ( polygon.vertex[m], polygon.vertex[(m+1)%M], polygon.vertex[(m+2)%M] );
-        if ( theta[m] < tol ) {
-           area = 0.0;
-           return area;
-        }
-      }
-    }
-    break;
-
-  default:
-
-    for ( m = 0; m < M; m++ ) {
-      theta[m] = partial_area ( polygon.vertex[(m+1)%M], polygon.vertex[(m+2)%M], polygon.vertex[m] );
-      if ( theta[m] < tol ) {
-         area = 0.0;
-         return area;
-      }
-    }
-    break;
-  };
+  for ( m = 0; m < M; m++ ) {
+     theta[m] = partial_area ( polygon.vertex[(m+1)%M], polygon.vertex[(m+2)%M], polygon.vertex[m] );
+     if ( theta[m] < tol )
+        return area;
+  }
 
   /*  Sum up partial areas */
 
-  if ( M > 2 ) {
-    area = - (double) (M-2) * M_PI;
-    for ( m = 0; m < M; m++ ) {
-      area += theta[m];
-    }
-  }
+  area = - (double) (M-2) * M_PI;
+  for ( m = 0; m < M; m++ )
+    area += theta[m];
 
   /* Area on Sphere with radius EarthRadius */
 
   area *= EarthRadius * EarthRadius;
 
   free ( theta );
-
-  // if ( area < 0.0 ) area = 0.0;
 
   if ( area < 0.0 ) area = polygon3d_area ( polygon );
 
@@ -368,14 +334,14 @@ double girards_area ( struct polygon polygon  ) {
 
    after http://geomalgorithms.com/a01-_area.html */
 
-double polygon3d_area( struct polygon polygon )
-{
+double polygon3d_area( struct polygon polygon ) {
+
    int M;
+   double area = 0.0;
 
    M = polygon.M;
-   if (M < 3) return 0;  // a degenerate polygon
+   if (M < 3) return area;  // a degenerate polygon
 
-   double area = 0;
    double an, ax, ay, az; // abs value of normal and its coords
 
    int  coord;           // coord to ignore: 1=x[1], 2=x[2], 3=x[3]
@@ -451,10 +417,12 @@ double polygon3d_area( struct polygon polygon )
         break;
       case 3:
         area *= (an / (2*az));
+        break;
     }
 
     free (V);
     // printf (" plane polygon area is %8.1e\n", area);
+
     return area;
 }
 
