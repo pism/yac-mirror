@@ -63,9 +63,8 @@ double polygon_approx_area ( struct polygon polygon ) {
 
   M = polygon.M;
 
-  for ( m = 0; m < M; m++ ) {
+  for ( m = 0; m < M; m++ )
     SUM += ( polygon.vertex[(m+2)%M].lon - polygon.vertex[m].lon ) * sin(polygon.vertex[(m+1)%M].lat);
-  }
 
   area = -EarthRadius2 * SUM;
 
@@ -100,9 +99,8 @@ double triangle_area ( struct polygon polygon ) {
 
   /* Convert into cartesian coordinates */
 
-  for ( m = 0; m < M; m++ ) {
+  for ( m = 0; m < M; m++ )
     LLtoXYZ ( polygon.vertex[m].lon, polygon.vertex[m].lat, &p[m]);
-  }
 
   triangle.x0 = p[0];
   triangle.x1 = p[1];
@@ -203,15 +201,13 @@ double polygon_area ( struct polygon polygon ) {
 
   /* Convert into cartesian coordinates */
 
-  for ( m = 0; m < M; m++ ) {
+  for ( m = 0; m < M; m++ )
     LLtoXYZ ( polygon.vertex[m].lon, polygon.vertex[m].lat, &p[m]);
-  }
 
   /* First, compute cross products Uij = Vi x Vj. */
 
-  for ( m = 0; m < M; m++ ) {
+  for ( m = 0; m < M; m++ )
     u[m] = cross_product ( p[m], p[(m+1)%M] );
-  }
 
   /*  Normalize Uij to unit vectors. */
 
@@ -226,15 +222,12 @@ double polygon_area ( struct polygon polygon ) {
 
   if ( area != 0.0 ) {
 
-    for ( m = 0; m < M; m++ ) {
+    for ( m = 0; m < M; m++ )
       s[m] = sqrt(s[m]);
-    }
 
-    for ( m = 0; m < M; m++ ) {
-      for ( i = 0; i < 3; i++ ) {
+    for ( m = 0; m < M; m++ )
+      for ( i = 0; i < 3; i++ )
         u[m].x[i] = u[m].x[i]/s[m];
-      }
-    }
 
     /*  Compute interior angles Ai as the dihedral angles between planes
         by using the definition of the scalar product
@@ -264,9 +257,8 @@ double polygon_area ( struct polygon polygon ) {
 
     area = - (double) (M-2) * M_PI;
 
-    for ( m = 0; m < M; m++ ) {
+    for ( m = 0; m < M; m++ )
       area += a[m];
-    }
 
     area *= EarthRadius * EarthRadius;
 
@@ -328,19 +320,15 @@ double girards_area ( struct polygon polygon  ) {
 
 /* ----------------------------------- */
 
-/* polygon3d_area(): compute the area of a 3D planar polygon
-
-   Input:  Point N = a normal vector of the polygon's plane
-
-   after http://geomalgorithms.com/a01-_area.html */
-
 double polygon3d_area( struct polygon polygon ) {
+
+   /* http://geomalgorithms.com/a01-_area.html */
 
    int M;
    double area = 0.0;
 
    M = polygon.M;
-   if (M < 3) return area;  // a degenerate polygon
+   if (M < 3) return area;  // a degenerated polygon
 
    double an, ax, ay, az; // abs value of normal and its coords
 
@@ -353,15 +341,11 @@ double polygon3d_area( struct polygon polygon ) {
 
    V  = malloc ( M * sizeof(V[0]) );
 
-   // transform into cartesian coordinates on the Earth surface
-   for ( i = 0; i < M; i++ ) {
+   /* transform vertices into cartesian coordinates on the unit sphere */
+   for ( i = 0; i < M; i++ )
       LLtoXYZ ( polygon.vertex[i].lon, polygon.vertex[i].lat, &V[i]);
-      V[i].x[0] *= EarthRadius;
-      V[i].x[1] *= EarthRadius;
-      V[i].x[2] *= EarthRadius;
-   }
-   // compute normal vector
 
+   /* compute normal vector */
    edge1.x[0] = V[0].x[0] - V[1].x[0];
    edge1.x[1] = V[0].x[1] - V[1].x[1];
    edge2.x[0] = V[1].x[0] - V[2].x[0];
@@ -369,7 +353,7 @@ double polygon3d_area( struct polygon polygon ) {
 
    Norm = cross_product ( edge1, edge2 );
 
-   // select largest abs coordinate to ignore for projection
+   /* select largest abs coordinate to ignore for projection */
    ax = (Norm.x[0]>0 ? Norm.x[0] : -Norm.x[0]);    // abs x-coord
    ay = (Norm.x[1]>0 ? Norm.x[1] : -Norm.x[1]);    // abs y-coord
    az = (Norm.x[2]>0 ? Norm.x[2] : -Norm.x[2]);    // abs z-coord
@@ -380,7 +364,7 @@ double polygon3d_area( struct polygon polygon ) {
    }
    else if (ay > az) coord = 2;  // ignore y-coord x[1]
 
-   // compute area of the 2D projection
+   /* compute area of the 2D projection */
    for (i=1, j=2, k=0; i<M; i++, j++, k++) {
         switch (coord) {
           case 1:
@@ -406,7 +390,7 @@ double polygon3d_area( struct polygon polygon ) {
         break;
     }
 
-    // scale to get area before projection
+    /* scale to get area before projection */
     an = sqrt( ax*ax + ay*ay + az*az); // length of normal vector
     switch (coord) {
       case 1:
@@ -421,7 +405,9 @@ double polygon3d_area( struct polygon polygon ) {
     }
 
     free (V);
-    // printf (" plane polygon area is %8.1e\n", area);
+
+    /* Area on Sphere with radius EarthRadius */
+    area *= EarthRadius * EarthRadius;
 
     return area;
 }
