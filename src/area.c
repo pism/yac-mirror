@@ -304,6 +304,7 @@ double girards_area ( struct polygon polygon  ) {
   /*  Sum up partial areas */
 
   area = - (double) (M-2) * M_PI;
+
   for ( m = 0; m < M; m++ )
     area += theta[m];
 
@@ -341,9 +342,14 @@ double polygon3d_area( struct polygon polygon ) {
 
    V  = malloc ( M * sizeof(V[0]) );
 
-   /* transform vertices into cartesian coordinates on the unit sphere */
-   for ( i = 0; i < M; i++ )
+   /* transform vertices into cartesian coordinates on the earth surface
+      must be done already here to avoid round-off errors later */
+   for ( i = 0; i < M; i++ ) {
       LLtoXYZ ( polygon.vertex[i].lon, polygon.vertex[i].lat, &V[i]);
+      V[i].x[0] *= EarthRadius;
+      V[i].x[1] *= EarthRadius;
+      V[i].x[2] *= EarthRadius;
+   }
 
    /* compute normal vector */
    edge1.x[0] = V[0].x[0] - V[1].x[0];
@@ -405,9 +411,6 @@ double polygon3d_area( struct polygon polygon ) {
     }
 
     free (V);
-
-    /* Area on Sphere with radius EarthRadius */
-    area *= EarthRadius * EarthRadius;
 
     return area;
 }
