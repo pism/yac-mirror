@@ -353,9 +353,109 @@ double girards_area ( struct polygon polygon  ) {
 
   free ( theta );
 
-  if ( area < 0.0 ) area = 0.0;
+  // if ( area < 0.0 ) area = 0.0;
+
+  if ( area < 0.0 ) area = polygon3d_area ( polygon );
 
   return area;
+}
+
+/* ----------------------------------- */
+
+/* polygon3d_area(): compute the area of a 3D planar polygon
+
+   Input:  Point N = a normal vector of the polygon's plane
+
+   after http://geomalgorithms.com/a01-_area.html */
+
+double polygon3d_area( struct polygon polygon )
+{
+   int M;
+
+   M = polygon.M;
+   if (M < 3) return 0;  // a degenerate polygon
+
+   double area = 0;
+   double an, ax, ay, az; // abs value of normal and its coords
+
+   int  coord;           // coord to ignore: 1=x[1], 2=x[2], 3=x[3]
+   int  i, j, k;         // loop indices
+
+   struct vector_3d * V;
+   struct vector_3d Norm;
+   struct vector_3d edge1, edge2;
+
+   V  = malloc ( M * sizeof(V[0]) );
+
+   // transform into cartesian coordinates on the Earth surface
+   for ( i = 0; i < M; i++ ) {
+      LLtoXYZ ( polygon.vertex[i].lon, polygon.vertex[i].lat, &V[i]);
+      V[i].x[0] *= EarthRadius;
+      V[i].x[1] *= EarthRadius;
+      V[i].x[2] *= EarthRadius;
+   }
+   // compute normal vector
+
+   edge1.x[0] = V[0].x[0] - V[1].x[0];
+   edge1.x[1] = V[0].x[1] - V[1].x[1];
+   edge2.x[0] = V[1].x[0] - V[2].x[0];
+   edge2.x[1] = V[1].x[1] - V[2].x[1];
+
+   Norm = cross_product ( edge1, edge2 );
+
+   // select largest abs coordinate to ignore for projection
+   ax = (Norm.x[0]>0 ? Norm.x[0] : -Norm.x[0]);    // abs x-coord
+   ay = (Norm.x[1]>0 ? Norm.x[1] : -Norm.x[1]);    // abs y-coord
+   az = (Norm.x[2]>0 ? Norm.x[2] : -Norm.x[2]);    // abs z-coord
+
+   coord = 3;                    // ignore z-coord x[2]
+   if (ax > ay) {
+       if (ax > az) coord = 1;   // ignore x-coord x[0]
+   }
+   else if (ay > az) coord = 2;  // ignore y-coord x[1]
+
+   // compute area of the 2D projection
+   for (i=1, j=2, k=0; i<M; i++, j++, k++) {
+        switch (coord) {
+          case 1:
+            area += (V[i%M].x[1] * (V[j%M].x[2] - V[k%M].x[2]));
+            continue;
+          case 2:
+            area += (V[i%M].x[0] * (V[j%M].x[2] - V[k%M].x[2]));
+            continue;
+          case 3:
+            area += (V[i%M].x[0] * (V[j%M].x[1] - V[k%M].x[1]));
+            continue;
+        }
+    }
+    switch (coord) {    // wrap-around term
+      case 1:
+        area += (V[0].x[1] * (V[1].x[2] - V[M-1].x[2]));
+        break;
+      case 2:
+        area += (V[0].x[0] * (V[1].x[2] - V[M-1].x[2]));
+        break;
+      case 3:
+        area += (V[0].x[0] * (V[1].x[1] - V[M-1].x[1]));
+        break;
+    }
+
+    // scale to get area before projection
+    an = sqrt( ax*ax + ay*ay + az*az); // length of normal vector
+    switch (coord) {
+      case 1:
+        area *= (an / (2*ax));
+        break;
+      case 2:
+        area *= (an / (2*ay));
+        break;
+      case 3:
+        area *= (an / (2*az));
+    }
+
+    free (V);
+    // printf (" plane polygon area is %8.1e\n", area);
+    return area;
 }
 
 /* ----------------------------------- */

@@ -136,6 +136,8 @@ double polygon_approx_area ( struct polygon polygon );
   *
   *  @param[in] polygon polygon for which he area shal be calculated
   *
+  *  @return approximate area of the polygon
+  *
   **/
 
 double triangle_area ( struct polygon polygon );
@@ -162,6 +164,8 @@ double triangle_area ( struct polygon polygon );
   *  S = [ Theta - (n-2) * pi ] * R*R
   *
   *  @param[in] polygon polygon for which he area shall be calculated
+  *
+  *  @return area of the triangle
   *
   **/
 
@@ -195,7 +199,7 @@ double polygon_area ( struct polygon polygon );
   *  This algorithm does not work for very small elements. In this case negative
   *  areas are delivered which are set to zero currently. An alternative would be
   *  to transform the coordinates into the cartesian space, ignore the curvature
-  *  of the edges (as they can be neglegted for small elements) and calculate the
+  *  of the edges (as they can be neglected for small elements) and calculate the
   *  area of a plane triangle.
   *
   *  http://www.mathopenref.com/coordpolygonarea2.html
@@ -204,10 +208,27 @@ double polygon_area ( struct polygon polygon );
   *  
   *  @param[in] polygon polygon for which the area shall be calculated
   *
+  *  @return area of the polygon
+  *
   **/
 double girards_area ( struct polygon polygon );
 
-#undef EARTH_RADIUS
-#undef PI_DOUBLE
+/** \brief Calculate the area of a polygon in a 3d plane
+  *
+  *  see http://geomalgorithms.com/a01-_area.html
+  *
+  *  other references:
+  *
+  *  http://www.mathopenref.com/coordpolygonarea2.html
+  *  http://geomalgorithms.com/a01-_area.html
+  *  http://stackoverflow.com/questions/2350604/get-the-area-of-a-3d-surface
+  *
+  *  @param[in] polygon polygon for which the area shall be calculated
+  *
+  *  @return area of the polygon
+  *
+  **/
+
+double polygon3d_area( struct polygon polygon );
 
 #endif // AREA_H
