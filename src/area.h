@@ -189,7 +189,20 @@ double polygon_area ( struct polygon polygon );
   *
   *  S = [ Theta - (n-2) * pi ] * R*R
   *
-  *  @param[in] polygon polygon for which he area shall be calculated
+  *  \todo
+  *  - implement an alternative for very small elements
+  *
+  *  This algorithm does not work for very small elements. In this case negative
+  *  areas are delivered which are set to zero currently. An alternative would be
+  *  to transform the coordinates into the cartesian space, ignore the curvature
+  *  of the edges (as they can be neglegted for small elements) and calculate the
+  *  area of a plane triangle.
+  *
+  *  http://www.mathopenref.com/coordpolygonarea2.html
+  *  http://geomalgorithms.com/a01-_area.html
+  *  http://stackoverflow.com/questions/2350604/get-the-area-of-a-3d-surface
+  *  
+  *  @param[in] polygon polygon for which the area shall be calculated
   *
   **/
 double girards_area ( struct polygon polygon );
