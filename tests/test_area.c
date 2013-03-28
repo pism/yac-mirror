@@ -404,31 +404,37 @@ int main (void) {
   }
 
   {
-     double edge_length_deg = 1.0e-5; // ~1.11 m
-     double edge_length_km  = 2 * M_PI * EarthRadius / 360.0 * edge_length_deg;
-
-     Quad.vertex[0].lon = 0.0;
-     Quad.vertex[0].lat = 0.0;
-     Quad.vertex[1].lon = edge_length_deg*rad;
-     Quad.vertex[1].lat = 0.0;
-     Quad.vertex[2].lon = edge_length_deg*rad;
-     Quad.vertex[2].lat = edge_length_deg*rad;
-     Quad.vertex[3].lon = 0.0;
-     Quad.vertex[3].lat = edge_length_deg*rad;
-
-     area = girards_area(Quad);
-
-     double true_area = edge_length_km * edge_length_km;
-
-     if (area < 0)
-        PUT_ERR("girards_area computed wrong area\n");
+     double edge_length_deg = 1.0e-6; // ~1.11 m
 
 #ifdef VERBOSE
-     printf ("accuracy check for square with edge length %.3e m\n", edge_length_km*1.e3);
-     printf ("... calculated area: %.3e sqr m\n", area*1.0e6);
-     printf ("... true area:       %.3e sqr m\n", true_area*1.0e6);
-     printf ("... area difference: %.3e sqr m\n", (area-true_area)*1.0e6);
+     printf ("\n accuracy check for a unit square\n");
+     printf (" edge length [m] |       girard       |        plain       |   simple\n");
+     printf (" --------------------------------------------------------------------\n");
 #endif
+     for ( unsigned i = 1; i < 8; ++i ) {
+
+        double edge_length_m  = 2 * M_PI * EarthRadius / 360.0 * edge_length_deg * 1.0e3;
+
+        Quad.vertex[0].lon = 0.0;
+        Quad.vertex[0].lat = 0.0;
+        Quad.vertex[1].lon = edge_length_deg*rad;
+        Quad.vertex[1].lat = 0.0;
+        Quad.vertex[2].lon = edge_length_deg*rad;
+        Quad.vertex[2].lat = edge_length_deg*rad;
+        Quad.vertex[3].lon = 0.0;
+        Quad.vertex[3].lat = edge_length_deg*rad;
+
+        double g_area = girards_area(Quad) * 1.0e6;
+        double p_area = polygon3d_area(Quad) * 1.0e6;
+        double t_area = edge_length_m * edge_length_m;
+
+#ifdef VERBOSE
+        printf (" %.8e m %.8e sqr m %.8e sqr m %.8e sqr m\n", edge_length_m, g_area, p_area, t_area);
+#endif
+
+        edge_length_deg *= 10.0;
+     }
+
   }
 
   free(Quin.vertex);
