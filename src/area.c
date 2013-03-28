@@ -354,8 +354,10 @@ double polygon3d_area( struct polygon polygon ) {
    /* compute normal vector */
    edge1.x[0] = V[0].x[0] - V[1].x[0];
    edge1.x[1] = V[0].x[1] - V[1].x[1];
-   edge2.x[0] = V[1].x[0] - V[2].x[0];
-   edge2.x[1] = V[1].x[1] - V[2].x[1];
+   edge1.x[2] = V[0].x[2] - V[1].x[2];
+   edge2.x[0] = V[0].x[0] - V[2].x[0];
+   edge2.x[1] = V[0].x[1] - V[2].x[1];
+   edge2.x[2] = V[0].x[2] - V[2].x[2];
 
    Norm = cross_product ( edge1, edge2 );
 
@@ -370,29 +372,33 @@ double polygon3d_area( struct polygon polygon ) {
    }
    else if (ay > az) coord = 2;  // ignore y-coord x[1]
 
-   /* compute area of the 2D projection */
+   /* compute area of the 2D projection
+
+      fabs is used to remain independent from
+      cyclic or anticyclic ordering of vertices */
+
    for (i=1, j=2, k=0; i<M; i++, j++, k++) {
         switch (coord) {
           case 1:
-            area += (V[i%M].x[1] * (V[j%M].x[2] - V[k%M].x[2]));
+            area += fabs(V[i%M].x[1] * (V[j%M].x[2] - V[k%M].x[2]));
             continue;
           case 2:
-            area += (V[i%M].x[0] * (V[j%M].x[2] - V[k%M].x[2]));
+            area += fabs(V[i%M].x[0] * (V[j%M].x[2] - V[k%M].x[2]));
             continue;
           case 3:
-            area += (V[i%M].x[0] * (V[j%M].x[1] - V[k%M].x[1]));
+            area += fabs(V[i%M].x[0] * (V[j%M].x[1] - V[k%M].x[1]));
             continue;
         }
     }
     switch (coord) {    // wrap-around term
       case 1:
-        area += (V[0].x[1] * (V[1].x[2] - V[M-1].x[2]));
+        area += fabs(V[0].x[1] * (V[1].x[2] - V[M-1].x[2]));
         break;
       case 2:
-        area += (V[0].x[0] * (V[1].x[2] - V[M-1].x[2]));
+        area += fabs(V[0].x[0] * (V[1].x[2] - V[M-1].x[2]));
         break;
       case 3:
-        area += (V[0].x[0] * (V[1].x[1] - V[M-1].x[1]));
+        area += fabs(V[0].x[0] * (V[1].x[1] - V[M-1].x[1]));
         break;
     }
 
