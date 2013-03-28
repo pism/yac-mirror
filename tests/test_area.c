@@ -349,8 +349,9 @@ int main (void) {
 
     double base_area = girards_area(Quad);
 
-    double dx[] = {1e-19, 1e-18, 1e-17, 1e-16, 1e-15, 1e-14, 1e-13, 1e-12, 1e-11, 1e-10,
-                   1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1,
+    /* A dx of 1e-8 deg corresponds to a dx of ~1 mm on the Earth surface */
+
+    double dx[] = {1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1,
                    0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9};
 
     for (int i = 0; i < sizeof(dx) / sizeof(dx[0]); ++i) {
@@ -404,14 +405,14 @@ int main (void) {
   }
 
   {
-     double edge_length_deg = 1.0e-6; // ~1.11 m
+     double edge_length_deg = 1.0e-8; // ~1.11 mm
 
 #ifdef VERBOSE
      printf ("\n accuracy check for a unit square\n");
      printf (" edge length [m] |       girard       |        plain       |   simple\n");
      printf (" --------------------------------------------------------------------\n");
 #endif
-     for ( unsigned i = 1; i < 8; ++i ) {
+     for ( unsigned i = 1; i < 12; ++i ) {
 
         double edge_length_m  = 2 * M_PI * EarthRadius / 360.0 * edge_length_deg * 1.0e3;
 

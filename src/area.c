@@ -297,8 +297,10 @@ double girards_area ( struct polygon polygon  ) {
 
   for ( m = 0; m < M; m++ ) {
      theta[m] = partial_area ( polygon.vertex[(m+1)%M], polygon.vertex[(m+2)%M], polygon.vertex[m] );
-     if ( theta[m] < tol )
-        return area;
+     if ( theta[m] < tol ) {
+       area = polygon3d_area ( polygon );
+       return area;
+     }
   }
 
   /*  Sum up partial areas */
@@ -314,7 +316,7 @@ double girards_area ( struct polygon polygon  ) {
 
   free ( theta );
 
-  if ( area < 0.0 ) area = polygon3d_area ( polygon );
+  if ( area <= 0.0 ) area = polygon3d_area ( polygon );
 
   return area;
 }
@@ -344,12 +346,8 @@ double polygon3d_area( struct polygon polygon ) {
 
    /* transform vertices into cartesian coordinates on the earth surface
       must be done already here to avoid round-off errors later */
-   for ( i = 0; i < M; i++ ) {
+   for ( i = 0; i < M; i++ )
       LLtoXYZ ( polygon.vertex[i].lon, polygon.vertex[i].lat, &V[i]);
-      V[i].x[0] *= EarthRadius;
-      V[i].x[1] *= EarthRadius;
-      V[i].x[2] *= EarthRadius;
-   }
 
    /* compute normal vector */
    edge1.x[0] = V[0].x[0] - V[1].x[0];
@@ -406,17 +404,28 @@ double polygon3d_area( struct polygon polygon ) {
     an = sqrt( ax*ax + ay*ay + az*az); // length of normal vector
     switch (coord) {
       case 1:
-        area *= (an / (2*ax));
+	if ( ax > 0 )
+          area *= (an / (2*ax));
+	else
+	  area = 0.0;
         break;
       case 2:
-        area *= (an / (2*ay));
+	if ( ay > 0 )
+	  area *= (an / (2*ay));
+	else
+	  area = 0.0;
         break;
       case 3:
-        area *= (an / (2*az));
+	if ( az > 0 )
+	  area *= (an / (2*az));
+	else
+	  area = 0.0;
         break;
     }
 
     free (V);
+
+    area *= EarthRadius * EarthRadius;
 
     return area;
 }
