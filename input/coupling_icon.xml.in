@@ -32,11 +32,10 @@
 	</components>
 	
 	<transients>
-		<transient id="1" transient_standard_name="sea_surface_temperature" />
-		<transient id="2" transient_standard_name="wind_speed" />
-		<transient id="3" transient_standard_name="water_flux_into_sea_water" />
-		<transient id="4" transient_standard_name="grid_eastward_wind" />
-		<transient id="5" transient_standard_name="grid_northward_wind" />
+		<transient id="1" transient_standard_name="reg2d_to_unstruct_conserv" />
+		<transient id="2" transient_standard_name="unstruct_to_reg2d_conserv" />
+		<transient id="3" transient_standard_name="reg2d_to_unstruct_avg" />
+		<transient id="4" transient_standard_name="unstruct_to_reg2d_avg" />
 	</transients>
 	
 	<grids>
