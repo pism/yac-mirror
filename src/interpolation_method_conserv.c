@@ -1528,23 +1528,28 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
 
   if ( data->num_weights_messages_to_receive > 1 ) {
 
+    data->num_weights_messages_to_receive--;
+
     comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header1_exchange,
                          comm, user_data, recv_callback_weights, NULL );
 
   } else {
 
+    // num_weights_messages_to_receive must be decreased after
+    // do_search_interpolation_method_conserv_continue was called, because
+    // otherwise it would be possible that recv_callback_accepts might call
+    // do_search_final_conserv before do_search_interpolation_method_conserv_continue
+    // was finished, which is mandatory
+
     do_search_interpolation_method_conserv_continue ( data );
 
+    data->num_weights_messages_to_receive--;
+
+    if ( data->num_accepts_messages_to_receive == 0 &&
+         data->num_weights_messages_to_receive == 0 )
+      do_search_final_conserv ( data );
   }
-
-  // decrement here for thread safety
-
-  data->num_weights_messages_to_receive--;
-
-  if ( data->num_accepts_messages_to_receive == 0 &&
-       data->num_weights_messages_to_receive == 0 )
-    do_search_final_conserv ( data );
 }
 
 // -----------------------------------------------------------------------------
@@ -1585,14 +1590,12 @@ recv_callback_accepts ( struct communicator * comm,
 
   // send the next header message
 
-  if ( data->num_accepts_messages_to_receive > 1 )
+  data->num_accepts_messages_to_receive--;
+
+  if ( data->num_accepts_messages_to_receive > 0 )
     comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header2_exchange,
                          comm, user_data, recv_callback_accepts, NULL );
-
-    // decrement here for thread safety
-
-  data->num_accepts_messages_to_receive--;
 
   if ( data->num_weights_messages_to_receive == 0 &&
        data->num_accepts_messages_to_receive == 0 )
