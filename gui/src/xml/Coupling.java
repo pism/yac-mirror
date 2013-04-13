@@ -15,6 +15,8 @@ public class Coupling {
 	private String timestepUnit;
 	private List<Couple> couples;
 	
+	public Coupling() {}
+	
 	public Coupling(Map<Integer, Component> components,
 			Map<Integer, Transient> transients, Map<Integer, Grid> grids,
 			Dates dates, String timestepUnit, List<Couple> couples) {

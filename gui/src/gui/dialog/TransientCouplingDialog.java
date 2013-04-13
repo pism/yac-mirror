@@ -27,6 +27,7 @@ import javax.swing.border.EmptyBorder;
  * @author teresa
  * 
  */
+@Deprecated
 public class TransientCouplingDialog extends JDialog {
 
 	private static final long serialVersionUID = 4524241296615105726L;

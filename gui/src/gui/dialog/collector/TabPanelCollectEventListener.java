@@ -1,4 +1,6 @@
-package gui.dialog;
+package gui.dialog.collector;
+
+import gui.dialog.tabpanel.TabPanel;
 
 import java.util.EventObject;
 

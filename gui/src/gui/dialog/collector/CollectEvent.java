@@ -1,4 +1,4 @@
-package gui.dialog;
+package gui.dialog.collector;
 
 import java.util.EventObject;
 

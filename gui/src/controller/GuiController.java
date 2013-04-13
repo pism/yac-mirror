@@ -5,6 +5,7 @@ package controller;
 
 import java.awt.Point;
 import java.io.File;
+import java.util.List;
 
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -20,6 +21,7 @@ import gui.ConnectionsGlassPane;
 import gui.CouplingGui;
 import gui.TransientPanel;
 import gui.XmlFileChooser;
+import gui.dialog.CouplingDialog;
 import gui.dialog.TransientCouplingDialog;
 import model.Connection;
 import model.Model;
@@ -256,12 +258,33 @@ public class GuiController {
 			
 			String transientStandardName = model.getTransientStandardName(
 					align, index);
-			TransientCouplingDialog dialog = new TransientCouplingDialog(transientStandardName,
-					left, right);
+//			TransientCouplingDialog dialog = new TransientCouplingDialog(transientStandardName,
+//					left, right);
+			CouplingDialog dialog = new CouplingDialog(transientStandardName, left, right);
 			dialog.pack();
 			dialog.setLocationRelativeTo(parent);
 			dialog.setVisible(true);
 		}
+	}
+	
+	public void setCouplingData(String transientStandardName, String grid1, 
+			String grid2, List<String> interpolations) {
+		model.setCouplingData(transientStandardName, grid1, grid2, 
+				interpolations);
+	}
+	
+	public void setCouplingData(String transientStandardName, String grid1, 
+			String grid2, int sourceTimestep, int targetTimestep,
+			int couplingPeriod, String operation, int lag) {
+		model.setCouplingData(transientStandardName, grid1, grid2, 
+				sourceTimestep, targetTimestep, couplingPeriod, operation, lag);
+	}
+	
+	public void setCouplingData(String transientStandardName, String grid1, 
+			String grid2, double maskValue, String outputDoneBy, 
+			boolean beforeInterpolation, boolean enforceWriteRestart) {
+		model.setCouplingData(transientStandardName, grid1, grid2, maskValue, 
+				outputDoneBy, beforeInterpolation, enforceWriteRestart);
 	}
 
 	private TransientPanel getTransientPanel(Align align, int index) {

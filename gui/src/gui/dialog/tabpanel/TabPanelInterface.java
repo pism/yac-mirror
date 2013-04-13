@@ -1,4 +1,4 @@
-package gui.dialog;
+package gui.dialog.tabpanel;
 
 public interface TabPanelInterface {
 	

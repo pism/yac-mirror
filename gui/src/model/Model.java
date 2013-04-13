@@ -12,6 +12,7 @@ import xml.Couple;
 import xml.Coupling;
 import xml.Grid;
 import xml.Transient;
+import xml.TransientCouple;
 import xml.TransientRef;
 
 public class Model {
@@ -37,6 +38,7 @@ public class Model {
 	private Map<Integer, Transient> transients;
 	private Map<Integer, Grid> grids;
 	private List<Connection> connections;
+	private Coupling coupling;
 
 	public Model() {
 		left = new Half();
@@ -44,9 +46,11 @@ public class Model {
 		transients = new HashMap<Integer, Transient>();
 		grids = new HashMap<Integer, Grid>();
 		connections = new ArrayList<Connection>();
+		coupling = new Coupling();
 	}
 
 	public void loadComponent(Component component, Align align) {
+		// TODO load data into coupling
 		Half half = new Half();
 		half.component = component;
 		Map<Integer, Transient> componentTransients = component.getTransients();
@@ -87,6 +91,7 @@ public class Model {
 	}
 
 	public void loadCoupling(Coupling coupling) {
+		// TODO load data into coupling
 		Couple couple = coupling.getCouples().get(0);
 		int component1Id = couple.getComponent1Id();
 		int component2Id = couple.getComponent2Id();
@@ -245,6 +250,23 @@ public class Model {
 		if (!toBeRemoved.isEmpty()) {
 			connections.removeAll(toBeRemoved);
 		}
+	}
+	
+	public void setCouplingData(String transientStandardName, 
+			String grid1, String grid2, List<String> interpolations) {
+		// TODO
+	}
+	
+	public void setCouplingData(String transientStandardName, String grid1, 
+			String grid2, int sourceTimestep, int targetTimestep, 
+			int couplingPeriod, String operation, int lag) {
+		// TODO
+	}
+	
+	public void setCouplingData(String transientStandardName, String grid1, 
+			String grid2, double maskValue, String outputDoneBy, 
+			boolean beforeInterpolation, boolean enforceWriteRestart) {
+		// TODO
 	}
 
 	private Half getHalf(Align align) {
