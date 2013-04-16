@@ -442,6 +442,12 @@ double pole_area ( struct polygon polygon ) {
 
   int closer_to_south_pole = polygon.vertex[0].lat < 0;
 
+  // it would also be possible to use the equator instead
+  // of the poles as the baseline
+  // this could be used as special case for polygon close
+  // the equator (were the other method is probably most
+  // inaccurate)
+
   for (int i = 0; i < M; ++i) {
 
     struct point * p1 = polygon.vertex + i;
@@ -450,7 +456,7 @@ double pole_area ( struct polygon polygon ) {
     // if one of the points it at the pole
     if (fabs(fabs(p1->lat) - M_PI_2) < 1e-12) continue;
     if (fabs(fabs(p2->lat) - M_PI_2) < 1e-12) {
-      ++i;
+      ++i; // we can skip the next edge
       continue;
     }
 
