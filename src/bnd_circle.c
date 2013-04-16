@@ -55,6 +55,17 @@ double get_vector_angle(double a_vector[3], double b_vector[3]) {
    return acos(temp);
 }
 
+double get_point_angle(struct point * a, struct point * b) {
+
+  /* method 1*/
+  // return acos(sin(a->lat)*sin(b->lat)+cos(a->lat)*cos(b->lat)*cos(a->lon-b->lon));
+
+  /* method 2 - haversine formula (supposed to be more accurate)*/
+  double t_1 = sin((a->lat - b->lat)*0.5);
+  double t_2 = sin((a->lon - b->lon)*0.5);
+  return 2.0 * asin(sqrt(t_1*t_1 + cos(a->lat)*cos(b->lat)*t_2*t_2));
+}
+
 // this routine computes the distance between two points in rad
 // be careful when using this routine for small angles, because it is very inaccurate
 double get_dist(double a_lon, double a_lat, double b_lon, double b_lat) {

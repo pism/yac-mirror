@@ -38,10 +38,12 @@
 #include "area.h"
 #include "clipping.h"
 #include "grid.h"
+#include "geometry.h"
+#include "utils.h"
 
 const double area_tol = 1e-6;
 
-static void LLtoXYZ(double lon, double lat, struct vector_3d * p_out );
+static void LLtoXYZ_(double lon, double lat, struct vector_3d * p_out );
 
 static double scalar_product ( struct vector_3d a, struct vector_3d b );
 
@@ -100,7 +102,7 @@ double triangle_area ( struct polygon polygon ) {
   /* Convert into cartesian coordinates */
 
   for ( m = 0; m < M; m++ )
-    LLtoXYZ ( polygon.vertex[m].lon, polygon.vertex[m].lat, &p[m]);
+    LLtoXYZ_ ( polygon.vertex[m].lon, polygon.vertex[m].lat, &p[m]);
 
   triangle.x0 = p[0];
   triangle.x1 = p[1];
@@ -202,7 +204,7 @@ double polygon_area ( struct polygon polygon ) {
   /* Convert into cartesian coordinates */
 
   for ( m = 0; m < M; m++ )
-    LLtoXYZ ( polygon.vertex[m].lon, polygon.vertex[m].lat, &p[m]);
+    LLtoXYZ_ ( polygon.vertex[m].lon, polygon.vertex[m].lat, &p[m]);
 
   /* First, compute cross products Uij = Vi x Vj. */
 
@@ -347,7 +349,7 @@ double polygon3d_area( struct polygon polygon ) {
    /* transform vertices into cartesian coordinates on the earth surface
       must be done already here to avoid round-off errors later */
    for ( i = 0; i < M; i++ )
-      LLtoXYZ ( polygon.vertex[i].lon, polygon.vertex[i].lat, &V[i]);
+      LLtoXYZ_ ( polygon.vertex[i].lon, polygon.vertex[i].lat, &V[i]);
 
    /* compute normal vector */
    edge1.x[0] = V[0].x[0] - V[1].x[0];
@@ -430,6 +432,83 @@ double polygon3d_area( struct polygon polygon ) {
     return area;
 }
 
+double pole_area ( struct polygon polygon ) {
+
+  double area = 0.0;
+
+  int M = polygon.M;
+
+  if (M <= 2) return 0.0;
+
+  int closer_to_south_pole = polygon.vertex[0].lat < 0;
+
+  for (int i = 0; i < M; ++i) {
+
+    struct point * p1 = polygon.vertex + i;
+    struct point * p2 = polygon.vertex + ((i+1)%M);
+
+    // if one of the points it at the pole
+    if (fabs(fabs(p1->lat) - M_PI_2) < 1e-12) continue;
+    if (fabs(fabs(p2->lat) - M_PI_2) < 1e-12) {
+      ++i;
+      continue;
+    }
+
+    double p1_lat, p2_lat;
+
+    if (closer_to_south_pole) {
+
+      p1_lat = p1->lat + M_PI_2;
+      p2_lat = p2->lat + M_PI_2;
+    } else {
+
+      p1_lat = M_PI_2 - p1->lat;
+      p2_lat = M_PI_2 - p2->lat;
+    }
+
+    double alpha = get_angle(p1->lon, p2->lon);
+    double sign = 1.0;
+
+    if (alpha < 0) {
+
+      alpha = -alpha;
+      sign = -1.0;
+    }
+
+    // difference at aquator im m:
+    // d = d_lon * 40,075,000 / (2 * pi)
+    // for d_lon == 1e-12 this is around 6 cm
+    if (alpha < 1e-9) continue;
+
+    double edge_length = get_point_angle(p1, p2);
+
+    if (edge_length <= 0)
+      abort_message("ERROR: internal error in south_area (edge_length <= 0))",
+                    __FILE__, __LINE__);
+
+    // the following method has the problem that sine has no one-to-one
+    // correspondance for angles between 0 and pi
+    // http://de.wikipedia.org/wiki/Sph%C3%A4rische_Trigonometrie#Sinussatz
+    // double temp = sin(alpha)/sin(edge_length);
+    // double beta = asin(sin(p1_lat) * temp);
+    // double gamma = asin(sin(p2_lat) * temp);
+
+    // http://de.wikipedia.org/wiki/Sph%C3%A4rische_Trigonometrie#Seiten-Kosinussatz
+    double sin_a = sin(edge_length);
+    double cos_a = cos(edge_length);
+    double sin_b = sin(p1_lat);
+    double cos_b = cos(p1_lat);
+    double sin_c = sin(p2_lat);
+    double cos_c = cos(p2_lat);
+    double beta = acos((cos_b - cos_a * cos_c) / (sin_a * sin_c));
+    double gamma = acos((cos_c - cos_a * cos_b) / (sin_a * sin_b));
+
+    area += sign * (alpha + beta + gamma - M_PI);
+  }
+
+  return fabs(area * EarthRadius * EarthRadius);
+}
+
 /* ----------------------------------- */
 
 double partial_area ( struct point vertexc, struct point vertexf, struct point vertexb ) {
@@ -478,7 +557,7 @@ struct vector_3d cross_product ( struct vector_3d a, struct vector_3d b ) {
 
 /* ----------------------------------- */
 
-static void LLtoXYZ(double lon, double lat, struct vector_3d * p_out ) {
+static void LLtoXYZ_(double lon, double lat, struct vector_3d * p_out ) {
 
   lat += M_PI_2;
   p_out->x[0] = sin(lat) * cos(lon);

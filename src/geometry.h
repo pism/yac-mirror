@@ -271,4 +271,12 @@ void XYZtoLL(double p_in[], struct point * p_out);
  */
 double get_vector_angle(double a_vector[3], double b_vector[3]);
 
+/**
+ * computes the great circle distance in rad for two points given in lon-lat coordinates
+ * @param[in] a point coordinates of point a (in rad)
+ * @param[in] b point coordinates of point b (in rad)
+ * @return great circle distance in rad between both points
+ */
+double get_point_angle(struct point * a, struct point * b);
+
 #endif // GEOMETRY_H

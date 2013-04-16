@@ -99,6 +99,11 @@ int main (void) {
   printf ( "ICON   area of quad     over Equator    is %f sqr km\n", area );
 #endif
 
+  area = pole_area ( Quad );
+#ifdef VERBOSE
+  printf ( "pole   area of quad     over Equator    is %f sqr km\n", area );
+#endif
+
   /* Triangle, half of the above Quad */
 
   Tri.vertex[0].lon = Quad.vertex[0].lon;
@@ -123,9 +128,9 @@ int main (void) {
   printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
 #endif
 
-  area = polygon_area ( Tri );
+  area = pole_area ( Tri );
 #ifdef VERBOSE
-  printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
+  printf ( "pole   area of triangle over Equator    is %f sqr km\n", area );
 #endif
 
   /* set the test data over the Equator
@@ -166,6 +171,11 @@ int main (void) {
   printf ( "ICON   area of quad     over Equator    is %f sqr km\n", area );
 #endif
 
+  area = pole_area ( Quad );
+#ifdef VERBOSE
+  printf ( "pole   area of quad     over Equator    is %f sqr km\n", area );
+#endif
+
 
   /* Half of the above Quad */
 
@@ -196,6 +206,11 @@ int main (void) {
   printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
 #endif
 
+  area = pole_area ( Tri );
+#ifdef VERBOSE
+  printf ( "pole   area of triangle over Equator    is %f sqr km\n", area );
+#endif
+
   Tri.vertex[0].lon = -150.0*rad;
   Tri.vertex[0].lat =  -60.0*rad;
   Tri.vertex[1].lon = -180.0*rad;
@@ -221,6 +236,11 @@ int main (void) {
   area = polygon_area ( Tri );
 #ifdef VERBOSE
   printf ( "ICON   area of triangle over South Pole is %f sqr km\n", area );
+#endif
+
+  area = pole_area ( Tri );
+#ifdef VERBOSE
+  printf ( "pole   area of triangle over South Pole is %f sqr km\n", area );
 #endif
 
   /* set the test data over the North Pole
@@ -261,6 +281,11 @@ int main (void) {
   printf ( "ICON   area of quad     over North Pole is %f sqr km\n", area );
 #endif
 
+  area = pole_area ( Quad );
+#ifdef VERBOSE
+  printf ( "pole   area of quad     over North Pole is %f sqr km\n", area );
+#endif
+
   Quad.vertex[0].lon =  -180.0*rad;
   Quad.vertex[0].lat =    60.0*rad;
   Quad.vertex[1].lon =  -150.0*rad;
@@ -283,6 +308,11 @@ int main (void) {
   area = polygon_area ( Quad );
 #ifdef VERBOSE
   printf ( "ICON   area of quad     near North Pole is %f sqr km\n", area );
+#endif
+
+  area = pole_area ( Quad );
+#ifdef VERBOSE
+  printf ( "pole   area of quad     near North Pole is %f sqr km\n", area );
 #endif
 
   Quad.vertex[0].lon =  -180.0*rad;
@@ -311,6 +341,11 @@ int main (void) {
   printf ( "ICON   area of quad     near South Pole is %f sqr km\n", area );
 #endif
 
+  area = pole_area ( Quad );
+#ifdef VERBOSE
+  printf ( "pole   area of quad     near South Pole is %f sqr Km \n", area );
+#endif
+
   Quin.vertex[0].lon =  -180.0*rad;
   Quin.vertex[0].lat =    60.0*rad;
   Quin.vertex[1].lon =  -150.0*rad;
@@ -335,6 +370,11 @@ int main (void) {
   area = polygon_area ( Quin );
 #ifdef VERBOSE
   printf ( "ICON   area of quin     near North Pole is %f sqr km\n", area );
+#endif
+
+  area = pole_area ( Quin );
+#ifdef VERBOSE
+  printf ( "pole   area of quin     near North Pole is %f sqr km\n", area );
 #endif
 
   {
@@ -400,7 +440,16 @@ int main (void) {
        PUT_ERR("girards_area computed wrong area\n");
 
 #ifdef VERBOSE
-    printf ("accuracy check of very small area %.2e sqr km\n", area);
+    printf ("Girard accuracy check of very small area %.2e sqr km\n", area);
+#endif
+
+    area = pole_area(Tri);
+
+    if (area < 0)
+       PUT_ERR("pole_area computed wrong area\n");
+
+#ifdef VERBOSE
+    printf ("pole   accuracy check of very small area %.2e sqr km\n", area);
 #endif
   }
 
@@ -409,8 +458,8 @@ int main (void) {
 
 #ifdef VERBOSE
      printf ("\n accuracy check for a unit square\n");
-     printf (" edge length [m] |       girard       |        plain       |   simple\n");
-     printf (" --------------------------------------------------------------------\n");
+     printf (" edge length [m] |       girard       |        plain       |       simple       |        pole\n");
+     printf (" ----------------+--------------------+--------------------+--------------------+--------------------\n");
 #endif
      for ( unsigned i = 1; i < 12; ++i ) {
 
@@ -428,9 +477,11 @@ int main (void) {
         double g_area = girards_area(Quad) * 1.0e6;
         double p_area = polygon3d_area(Quad) * 1.0e6;
         double t_area = edge_length_m * edge_length_m;
+        double s_area = pole_area(Quad) * 1.0e6;
 
 #ifdef VERBOSE
-        printf (" %.8e m %.8e sqr m %.8e sqr m %.8e sqr m\n", edge_length_m, g_area, p_area, t_area);
+        printf (" %.8e m|%.8e sqr m|%.8e sqr m|%.8e sqr m|%.8e sqr m\n",
+                edge_length_m, g_area, p_area, t_area, s_area);
 #endif
 
         edge_length_deg *= 10.0;

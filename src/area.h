@@ -231,4 +231,22 @@ double girards_area ( struct polygon polygon );
 
 double polygon3d_area( struct polygon polygon );
 
+/** \brief Calculate the area of a polygon on a sphere
+  *
+  * based on:
+  *
+  * Robert.G. Chamberlain, William.H. Duquette
+  * Jet Propulsion Laboratory
+  * Some Algorithms for Polygons on a Sphere.
+  * Association of American Geographers Annual Meeting San Francisco, California
+  * 17 - 21 April 2007
+  * http://trs-new.jpl.nasa.gov/dspace/bitstream/2014/40409/1/07-03.pdf
+  *
+  * uses different formula to compute the area of the pole triangles
+  *
+  * \todo enable routine to be able to handle latitude circle edges
+  */
+
+double pole_area ( struct polygon polygon );
+
 #endif // AREA_H
