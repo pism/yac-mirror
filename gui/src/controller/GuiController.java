@@ -7,7 +7,6 @@ import java.awt.Point;
 import java.io.File;
 import java.util.List;
 
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
@@ -22,7 +21,6 @@ import gui.CouplingGui;
 import gui.TransientPanel;
 import gui.XmlFileChooser;
 import gui.dialog.CouplingDialog;
-import gui.dialog.TransientCouplingDialog;
 import model.Connection;
 import model.Model;
 

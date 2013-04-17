@@ -16,6 +16,8 @@ import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
+import controller.GuiController;
+
 import gui.dialog.collector.Collector;
 
 public class MoreTabPanel extends TabPanel {
@@ -53,8 +55,9 @@ public class MoreTabPanel extends TabPanel {
 
 	@Override
 	protected void collect() {
-
-		// TODO get all field's information
+		GuiController.getInstance().setCouplingData(transientStandardName, 
+				grid1, grid2, maskValue, outputDoneBy.toString(), 
+				beforeInterpolation, enforceWriteRestart);
 	}
 
 	@Override

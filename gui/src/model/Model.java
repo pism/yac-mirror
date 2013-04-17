@@ -50,12 +50,17 @@ public class Model {
 	}
 
 	public void loadComponent(Component component, Align align) {
-		// TODO load data into coupling
+		
+		// add Component to Coupling
+		coupling.addComponent(component);
+		
+		// create and set up Half
 		Half half = new Half();
 		half.component = component;
 		Map<Integer, Transient> componentTransients = component.getTransients();
 		Map<Integer, Grid> componentGrids = component.getGrids();
 		Map<Integer, TransientRef> transientRefs = component.getTransientRefs();
+		
 		for (Integer index : transientRefs.keySet()) {
 			TransientRef ref = transientRefs.get(index);
 			int transientId = ref.getIdRef();
@@ -254,6 +259,8 @@ public class Model {
 	
 	public void setCouplingData(String transientStandardName, 
 			String grid1, String grid2, List<String> interpolations) {
+		Couple couple = getCouple();
+		
 		// TODO
 	}
 	
@@ -267,6 +274,21 @@ public class Model {
 			String grid2, double maskValue, String outputDoneBy, 
 			boolean beforeInterpolation, boolean enforceWriteRestart) {
 		// TODO
+	}
+	
+	private Couple getCouple() {
+		Couple couple = coupling.getCouples().get(0);
+		if (couple == null) {
+			int component1Id = left.component.getId();
+			int component2Id = right.component.getId();
+			List<TransientCouple> transientCouples = 
+					new ArrayList<TransientCouple>();
+			couple = new Couple(component1Id, component2Id, transientCouples);
+			List<Couple> couples = new ArrayList<Couple>();
+			couples.add(couple);
+			coupling.setCouples(couples);
+		}
+		return couple;
 	}
 
 	private Half getHalf(Align align) {
