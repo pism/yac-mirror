@@ -434,6 +434,10 @@ void generate_halo_exchange_tags(struct data_exchange * exchange,
       case EDGE:
          str_location = str_edge;
          break;
+      default:
+         abort_message("ERROR: invalid data location (generate_halo_exchange_tags)\n",
+                       __FILE__, __LINE__);
+         exit(EXIT_FAILURE);
    };
 
    unsigned max_str_buf_size;
@@ -509,6 +513,10 @@ void init_halo_data_exchange(struct domain * domain,
       case (EDGE):
          exchange = &(domain->halo_exchange.edges);
          break;
+      default:
+         abort_message("ERROR: invalid data location (init_halo_data_exchange)\n",
+                       __FILE__, __LINE__);
+         exit(EXIT_FAILURE);
    };
 
    struct halo_data_exchange * halo_exchange;

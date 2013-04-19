@@ -1039,7 +1039,7 @@ static int intersect (struct edge const edge_a, struct edge const edge_b,
    } else {
 
       abort_message ( "ERROR: unknown edge type.", __FILE__, __LINE__ );
-
+      exit(EXIT_FAILURE);
    }
 
    unsigned const p_on_a = 1 << 0;

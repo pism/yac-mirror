@@ -176,6 +176,10 @@ unsigned get_num_halo_points(struct subdomain subdomain, enum location data_loca
       case (EDGE):
          halo_points = &(subdomain.edge.halo_points);
          break;
+      default:
+         abort_message("ERROR: invalid data location (get_num_halo_points)\n",
+                       __FILE__, __LINE__);
+         exit(EXIT_FAILURE);
    };
 
    if (halo_points->num_elements == 0)
@@ -205,6 +209,10 @@ void get_halo_points(struct subdomain subdomain, enum location data_location,
       case (EDGE):
          mapping = subdomain.edge;
          break;
+      default:
+         abort_message("ERROR: invalid data location (get_halo_points)\n",
+                       __FILE__, __LINE__);
+         exit(EXIT_FAILURE);
    };
 
    unsigned const * halo_points;
@@ -342,8 +350,9 @@ unsigned is_halo_value(struct domain * domain, unsigned subdomain_idx,
          halo_points = &(subdomain->edge.halo_points);
          break;
       default:
-         abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
-         break;
+         abort_message ("ERROR: data location must be one of CORNER/EDGE/CELL.",
+                        __FILE__, __LINE__);
+         exit(EXIT_FAILURE);
    }
 
    if (rank == NULL) {
@@ -419,6 +428,10 @@ void get_global_id_subdomain_ranges(struct subdomain subdomain, int * range,
          num_global_ids = get_num_grid_edges(subdomain.grid);
          global_ids = subdomain.edge.global_ids;
          break;
+      default:
+         abort_message("ERROR: invalid data location (get_global_id_subdomain_ranges)\n",
+                       __FILE__, __LINE__);
+         exit(EXIT_FAILURE);
    };
 
    unsigned i;

@@ -479,10 +479,12 @@ int main (void) {
         double t_area = edge_length_m * edge_length_m;
         double s_area = pole_area(Quad) * 1.0e6;
 
-#ifdef VERBOSE
-        printf (" %.8e m|%.8e sqr m|%.8e sqr m|%.8e sqr m|%.8e sqr m\n",
-                edge_length_m, g_area, p_area, t_area, s_area);
+#ifndef VERBOSE
+        if (0)
 #endif
+          printf (" %.8e m|%.8e sqr m|%.8e sqr m|%.8e sqr m|%.8e sqr m\n",
+                  edge_length_m, g_area, p_area, t_area, s_area);
+
 
         edge_length_deg *= 10.0;
      }

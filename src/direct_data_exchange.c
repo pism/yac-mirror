@@ -118,6 +118,10 @@ void generate_direct_exchange_tags(struct data_exchange * exchange) {
       case EDGE:
          location = str_location_edge;
          break;
+      default:
+         abort_message("ERROR: invalid data location (generate_direct_exchange_tags)\n",
+                       __FILE__, __LINE__);
+         exit(EXIT_FAILURE);
    };
 
    unsigned max_str_buf_size;

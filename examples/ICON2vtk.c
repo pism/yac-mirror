@@ -137,7 +137,7 @@ int main( int argc, char **argv ) {
 
   /* values set by input argument */
 
-  char * fieldList;
+  char * fieldList = NULL;
   int restart  = 0;
 
   /* based on http://en.wikipedia.org/wiki/Getopt */

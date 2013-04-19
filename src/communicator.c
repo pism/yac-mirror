@@ -198,6 +198,10 @@ unsigned get_unique_comm_tag(struct communicator * comm, char * identifier_strin
          tag = get_unique_comm_tag_mpi(comm, identifier_string);
          break;
       }
+      default:
+         abort_message ("ERROR: unsupported communicator type (get_unique_comm_tag)",
+                        __FILE__, __LINE__);
+         exit(EXIT_FAILURE);
    };
 
 #ifndef DEBUG

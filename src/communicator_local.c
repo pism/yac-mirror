@@ -253,7 +253,7 @@ void comm_bsend_local(void const * send_buffer, unsigned count,
 
    // get the comm of the receiver rank
 
-   struct communicator * recv_comm;
+   struct communicator * recv_comm = NULL;
    unsigned i;
 
    for (i = 0; i < num_local_comms; ++i) {
@@ -265,11 +265,9 @@ void comm_bsend_local(void const * send_buffer, unsigned count,
       }
    }
 
-   if (i == num_local_comms) {
-
-      abort_message ( "ERROR: Failed to identify a proper receiver.", __FILE__, __LINE__ );
-
-   }
+   if (recv_comm == NULL)
+      abort_message ("ERROR: Failed to identify a proper receiver.",
+                     __FILE__, __LINE__);
 
    struct local_comm_message * recv_msg, * send_msg;
 
