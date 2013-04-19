@@ -501,35 +501,31 @@ void correct_weights ( unsigned nSourceCells, double * weight ) {
   unsigned iter;
 
   double weight_diff;
-  double weight_sum;
 
-  for ( iter = 0; iter < maxIter; iter++ ) {
+  for ( iter = 1; iter < maxIter; iter++ ) {
 
-    weight_sum = 0.0;
+    weight_diff = 1.0;
 
-    if ( iter == 0 ) {
-      for ( n = 0; n < nSourceCells; n++ ) {
-        weight_sum += weight[n];
-      }
-    }
-    else {
-      for ( n = 0; n < nSourceCells; n++ ) {
-        weight[n] += weight[n] * weight_diff;
-        weight_sum += weight[n];
-      }
-    }
-    weight_diff = 1.0 - weight_sum;
+    for ( n = 0; n < nSourceCells; n++ )
+      weight_diff -= weight[n];
+
 #ifdef VERBOSE
     printf ("weight sum is %.15f \n", weight_sum); 
-    printf ("weights are   %.15f %.15f %.15f  %.15f \n", weight[0],weight[1],weight[2],weight[3] ); 
+    printf ("weights are  "); 
+    for (unsigned i = 0; i < nSourceCells; ++i)
+      printf (" %.15f", weight[i]); 
+    printf("\n");
 #endif
+
     if ( fabs(weight_diff) < tol ) break;
+
+    for ( n = 0; n < nSourceCells; n++ )
+      weight[n] += weight[n] * weight_diff;
   }
-  if ( fabs(weight_diff) > tol ) {
 #ifdef VERBOSE
+  if ( fabs(weight_diff) > tol )
     printf ("weight sum is %.15f \n", weight_sum);
 #endif
-  }
 }
 
 /* ---------------------------------------------------- */
