@@ -8,7 +8,7 @@
 	
 	<components>
 		<component id="1"> 
-			<name>ICON-ocean</name>
+			<name>ICON</name>
 			<model>some_model...</model>
 			<simulated>ocean</simulated>
 			<transients>
@@ -16,10 +16,12 @@
 				<transient id_ref="2" uses_grid="1" />
 				<transient id_ref="3" uses_grid="1" />
 				<transient id_ref="4" uses_grid="1" />
+				<transient id_ref="5" uses_grid="1" />
+				<transient id_ref="6" uses_grid="1" />
 			</transients>
 		</component>
 		<component id="2">
-			<name>ICON-atmosphere</name>
+			<name>ECHAM</name>
 			<model>...</model>
 			<simulated>atmosphere</simulated>
 			<transients>
@@ -27,20 +29,38 @@
 				<transient id_ref="2" uses_grid="2" />
 				<transient id_ref="3" uses_grid="2" />
 				<transient id_ref="4" uses_grid="2" />
+				<transient id_ref="5" uses_grid="2" />
+				<transient id_ref="6" uses_grid="2" />
+			</transients>
+		</component>
+		<component id="3">
+			<name>MPIOM</name>
+			<model>...</model>
+			<simulated>ocean</simulated>
+			<transients>
+				<transient id_ref="1" uses_grid="3" />
+				<transient id_ref="2" uses_grid="3" />
+				<transient id_ref="3" uses_grid="3" />
+				<transient id_ref="4" uses_grid="3" />
+				<transient id_ref="5" uses_grid="3" />
+				<transient id_ref="6" uses_grid="3" />
 			</transients>
 		</component>
 	</components>
 	
 	<transients>
-		<transient id="1" transient_standard_name="reg2d_to_unstruct_conserv" />
-		<transient id="2" transient_standard_name="unstruct_to_reg2d_conserv" />
-		<transient id="3" transient_standard_name="reg2d_to_unstruct_avg" />
-		<transient id="4" transient_standard_name="unstruct_to_reg2d_avg" />
+		<transient id="1"  transient_standard_name="reg2d_conserv_field_out" />
+		<transient id="2"  transient_standard_name="unstruct_conserv_field_out" />
+		<transient id="3"  transient_standard_name="unstruct_2_conserv_field_out" />
+		<transient id="4"  transient_standard_name="reg2d_avg_field_out" />
+		<transient id="5"  transient_standard_name="unstruct_avg_field_out" />
+		<transient id="6"  transient_standard_name="unstruct_2_avg_field_out" />
 	</transients>
 	
 	<grids>
 		<grid id="1" alias_name="grid1" />
 		<grid id="2" alias_name="grid2" />
+		<grid id="3" alias_name="grid3" />
 	</grids>
 	
 	<dates>
@@ -55,7 +75,7 @@
 			<component1 component_id="1" />
 			<component2 component_id="2" />
 			
-			<transient_couple transient_id="1">
+			<transient_couple transient_id="2">
 				<source component_ref="1" />
 				<target component_ref="2" />
 				<timestep>
@@ -77,7 +97,7 @@
 					<enforce_write_restart>true</enforce_write_restart>
 			</transient_couple>
 			
-			<transient_couple transient_id="2">
+			<transient_couple transient_id="1">
 				<source component_ref="2" />
 				<target component_ref="1" />
 				<timestep>
@@ -97,7 +117,7 @@
 				<enforce_write_restart>false</enforce_write_restart>
 			</transient_couple>
 			
-			<transient_couple transient_id="3">
+			<transient_couple transient_id="5">
 				<source component_ref="1" />
 				<target component_ref="2" />
 				<timestep>
@@ -129,6 +149,184 @@
 				</timestep>
 				<interpolation_requirements
 					interpolation_done_by="2">
+					<interpolation method="average"
+						mask_handling="partial_average" />
+					<interpolation method="fixed_value" user_value="-5.0"/>
+				</interpolation_requirements>
+				<debug_mode output_done_by="source" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			
+		</couple>
+		
+		<couple>
+		
+			<component1 component_id="1" />
+			<component2 component_id="3" />
+			
+			<transient_couple transient_id="2">
+				<source component_ref="1" />
+				<target component_ref="2" />
+				<timestep>
+					<source>2</source>
+					<target>2</target>
+					<coupling_period operation="accumulate">2</coupling_period>
+					<lag>0</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1">
+					<interpolation method="conservative"
+						enforced_conservation="true"
+						partial_coverage="a" />
+					<interpolation method="fixed_value" user_value="-2.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode output_done_by="source"
+					before_interpolation="true" />
+					<enforce_write_restart>true</enforce_write_restart>
+			</transient_couple>
+			
+			<transient_couple transient_id="3">
+				<source component_ref="2" />
+				<target component_ref="1" />
+				<timestep>
+					<source>2</source>
+					<target>2</target>
+					<coupling_period operation="accumulate">2</coupling_period>
+					<lag>0</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="2">
+					<interpolation method="conservative"
+						enforced_conservation="true"
+						partial_coverage="a" />
+					<interpolation method="fixed_value" user_value="-3.0"/>
+				</interpolation_requirements>
+				<debug_mode output_done_by="source" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			
+			<transient_couple transient_id="5">
+				<source component_ref="1" />
+				<target component_ref="2" />
+				<timestep>
+					<source>2</source>
+					<target>2</target>
+					<coupling_period operation="accumulate">2</coupling_period>
+					<lag>0</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1">
+					<interpolation method="average"
+						mask_handling="partial_average" />
+					<interpolation method="fixed_value" user_value="-4.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode output_done_by="source"
+					before_interpolation="true" />
+					<enforce_write_restart>true</enforce_write_restart>
+			</transient_couple>
+			
+			<transient_couple transient_id="6">
+				<source component_ref="2" />
+				<target component_ref="1" />
+				<timestep>
+					<source>2</source>
+					<target>2</target>
+					<coupling_period operation="accumulate">2</coupling_period>
+					<lag>0</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="2">
+					<interpolation method="average"
+						mask_handling="partial_average" />
+					<interpolation method="fixed_value" user_value="-5.0"/>
+				</interpolation_requirements>
+				<debug_mode output_done_by="source" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			
+		</couple>
+		
+		<couple>
+		
+			<component1 component_id="2" />
+			<component2 component_id="3" />
+			
+			<transient_couple transient_id="3">
+				<source component_ref="2" />
+				<target component_ref="1" />
+				<timestep>
+					<source>2</source>
+					<target>2</target>
+					<coupling_period operation="accumulate">2</coupling_period>
+					<lag>0</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="2">
+					<interpolation method="conservative"
+						enforced_conservation="true"
+						partial_coverage="a" />
+					<interpolation method="fixed_value" user_value="-2.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode output_done_by="source"
+					before_interpolation="true" />
+					<enforce_write_restart>true</enforce_write_restart>
+			</transient_couple>
+			
+			<transient_couple transient_id="1">
+				<source component_ref="1" />
+				<target component_ref="2" />
+				<timestep>
+					<source>2</source>
+					<target>2</target>
+					<coupling_period operation="accumulate">2</coupling_period>
+					<lag>0</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1">
+					<interpolation method="conservative"
+						enforced_conservation="true"
+						partial_coverage="a" />
+					<interpolation method="fixed_value" user_value="-3.0"/>
+				</interpolation_requirements>
+				<debug_mode output_done_by="source" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			
+			<transient_couple transient_id="6">
+				<source component_ref="2" />
+				<target component_ref="1" />
+				<timestep>
+					<source>2</source>
+					<target>2</target>
+					<coupling_period operation="accumulate">2</coupling_period>
+					<lag>0</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="2">
+					<interpolation method="average"
+						mask_handling="partial_average" />
+					<interpolation method="fixed_value" user_value="-4.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode output_done_by="source"
+					before_interpolation="true" />
+					<enforce_write_restart>true</enforce_write_restart>
+			</transient_couple>
+			
+			<transient_couple transient_id="4">
+				<source component_ref="1" />
+				<target component_ref="2" />
+				<timestep>
+					<source>2</source>
+					<target>2</target>
+					<coupling_period operation="accumulate">2</coupling_period>
+					<lag>0</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1">
 					<interpolation method="average"
 						mask_handling="partial_average" />
 					<interpolation method="fixed_value" user_value="-5.0"/>

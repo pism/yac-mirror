@@ -55,10 +55,12 @@
 
 /* For simplicity we define the same 5 fields that are in the xml file */
 
-const char * fieldName[5] = {"reg2d_to_unstruct_conserv",
-                             "unstruct_to_reg2d_conserv",
-                             "reg2d_to_unstruct_avg",
-                             "unstruct_to_reg2d_avg"};
+const char * fieldName[] = {"reg2d_conserv_field_out",
+                            "unstruct_conserv_field_out",
+                            "unstruct_2_conserv_field_out",
+                            "reg2d_avg_field_out",
+                            "unstruct_avg_field_out",
+                            "unstruct_2_avg_field_out"};
 
 void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
                                      int * nbr_cells, int ** num_vertices_per_cell,
@@ -87,8 +89,9 @@ int main () {
 #endif
 
   int comp_id;
+  char * comp_name = "ICON";
 
-  yac_cdef_comp ( "ICON-atmosphere", &comp_id );
+  yac_cdef_comp ( comp_name, &comp_id );
 #ifdef VERBOSE
   printf ( ". main: defined %s with local comp ID %i \n", "ICON-atmosphere", comp_id );
 #endif
@@ -110,7 +113,7 @@ int main () {
   int global_comp_id;
   int point_id[2];
   
-  int field_ids[4];
+  int field_ids[6];
   int domain_id;
   int subdomain_id;
 
@@ -151,7 +154,7 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_cdef_subdomain ( comp_id, "grid2", &subdomain_id );
+  yac_cdef_subdomain ( comp_id, "grid1", &subdomain_id );
 
   yac_cdef_elements_unstruct ( subdomain_id, nbr_vertices, nbr_cells, num_vertices_per_cell,
                                x_vertices, y_vertices, cell_to_vertex );
@@ -174,8 +177,8 @@ int main () {
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
 #endif
 
-  for ( int i = 0; i < 4; i++ ) {
-    yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i>>1], NULL, 1, &field_ids[i] );
+  for ( int i = 0; i < 6; i++ ) {
+    yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i/3], NULL, 1, &field_ids[i] );
     cpl_field = unique_id_to_pointer ( field_ids[i] );
 
     // these two lines need to go into yac_cdef_field
@@ -201,12 +204,12 @@ int main () {
   time = toc-tic;
   printf ("ICON_unstruct: Time for search %f\n", time ); 
 
-  double * cell_in_point_data = malloc(nbr_cells * sizeof(*cell_in_point_data));
+  double * cell_in_reg2d_point_data = malloc(nbr_cells * sizeof(*cell_in_reg2d_point_data));
+  double * cell_in_unstruct_2_point_data = malloc(nbr_cells * sizeof(*cell_in_unstruct_2_point_data));
   double * cell_out_point_data = malloc(nbr_cells * sizeof(*cell_out_point_data));
-  double * cell_diff_point_data = malloc(nbr_cells * sizeof(*cell_diff_point_data));
-  double * corner_in_point_data = malloc(nbr_vertices * sizeof(*corner_in_point_data));
+  double * corner_in_reg2d_point_data = malloc(nbr_vertices * sizeof(*corner_in_reg2d_point_data));
+  double * corner_in_unstruct_2_point_data = malloc(nbr_vertices * sizeof(*corner_in_unstruct_2_point_data));
   double * corner_out_point_data = malloc(nbr_vertices * sizeof(*corner_out_point_data));
-  double * corner_diff_point_data = malloc(nbr_vertices * sizeof(*corner_diff_point_data));
   double *point_set_data[1];
   double **domain_data[1] = {point_set_data};
   int err;
@@ -245,36 +248,35 @@ int main () {
 
     cell_to_vertex_offset += num_vertices_per_cell[i];
 
-    cell_in_point_data[i] = -10;
+    cell_in_reg2d_point_data[i] = -10;
+    cell_in_unstruct_2_point_data[i] = -10;
     cell_out_point_data[i] = sin(point.lon * 2) *
                              cos(point.lat * 3);
   }
 
   for (int i = 0; i < nbr_vertices; ++i) {
 
-    corner_in_point_data[i] = -10;
+    corner_in_reg2d_point_data[i] = -10;
+    corner_in_unstruct_2_point_data[i] = -10;
     corner_out_point_data[i] = sin(x_points[i] * 2 * rad) *
                                cos(y_points[i] * 3 * rad);
   }
 
   tic=MPI_Wtime();
 
-  yac_cget(field_ids[0], 1, 1, &cell_in_point_data, &info, &err);
-  yac_cget(field_ids[2], 1, 1, &corner_in_point_data, &info, &err);
-
   point_set_data[0] = cell_out_point_data;
   yac_cput(field_ids[1], 1, 1, domain_data, &err);
   point_set_data[0] = corner_out_point_data;
-  yac_cput(field_ids[3], 1, 1, domain_data, &err);
+  yac_cput(field_ids[4], 1, 1, domain_data, &err);
+
+  yac_cget(field_ids[0], 1, 1, &cell_in_reg2d_point_data, &info, &err);
+  yac_cget(field_ids[2], 1, 1, &cell_in_unstruct_2_point_data, &info, &err);
+  yac_cget(field_ids[3], 1, 1, &corner_in_reg2d_point_data, &info, &err);
+  yac_cget(field_ids[5], 1, 1, &corner_in_unstruct_2_point_data, &info, &err);
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_unstruct: Time for ping-pong %f\n", time ); 
-
-  for (int i = 0; i < nbr_cells; ++i)
-    cell_diff_point_data[i] = cell_in_point_data[i] - cell_out_point_data[i];
-  for (int i = 0; i < nbr_vertices; ++i)
-    corner_diff_point_data[i] = corner_in_point_data[i] - corner_out_point_data[i];
+  printf ("ICON_unstruct: Time for ping-pong %f\n", time );
 
   //----------------------------------------------------------
   // write field to vtk output file
@@ -297,27 +299,31 @@ int main () {
                               "vertex_is_on_rank");
   vtk_write_point_scalars_int(vtk_file, global_corner_id, nbr_vertices,
                               "global_corner_id");
-  vtk_write_point_scalars_double(vtk_file, corner_in_point_data, nbr_vertices,
-                                 "corner_in");
+  vtk_write_point_scalars_double(vtk_file, corner_in_reg2d_point_data, nbr_vertices,
+                                 "corner_in_reg2d");
+  vtk_write_point_scalars_double(vtk_file, corner_in_unstruct_2_point_data, nbr_vertices,
+                                 "corner_in_unstruct_2");
   vtk_write_point_scalars_double(vtk_file, corner_out_point_data, nbr_vertices,
                                  "corner_out");
-  vtk_write_point_scalars_double(vtk_file, corner_diff_point_data, nbr_vertices,
-                                 "corner_diff");
   vtk_write_cell_scalars_int(vtk_file, global_cell_id_rank, nbr_cells,
                              "cell_is_on_rank");
   vtk_write_cell_scalars_int(vtk_file, global_cell_id, nbr_cells,
                              "global_cell_id");
-  vtk_write_cell_scalars_double(vtk_file, cell_in_point_data, nbr_cells, "cell_in");
+  vtk_write_cell_scalars_double(vtk_file, cell_in_reg2d_point_data, nbr_cells, "cell_in_reg2d");
+  vtk_write_cell_scalars_double(vtk_file, cell_in_unstruct_2_point_data, nbr_cells, "cell_in_unstruct_2");
   vtk_write_cell_scalars_double(vtk_file, cell_out_point_data, nbr_cells, "cell_out");
-  vtk_write_cell_scalars_double(vtk_file, cell_diff_point_data, nbr_cells, "cell_diff");
   vtk_close(vtk_file);
 
   yac_cfinalize();
 
   MPI_Finalize();
 
+  free(corner_out_point_data);
+  free(corner_in_unstruct_2_point_data);
+  free(corner_in_reg2d_point_data);
   free(cell_out_point_data);
-  free(cell_in_point_data);
+  free(cell_in_unstruct_2_point_data);
+  free(cell_in_reg2d_point_data);
 
   return TEST_EXIT_CODE;
 }
