@@ -29,6 +29,6 @@ public class Couple {
 		return transientCouples;
 	}
 	
-	public TransientCouple getTransientCouple(String transientStandardName, )
+//	public TransientCouple getTransientCouple(String transientStandardName, )
 	
 }

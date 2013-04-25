@@ -1,5 +1,7 @@
 package gui;
 
+import java.awt.BorderLayout;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -7,6 +9,7 @@ import java.awt.event.KeyEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -45,6 +48,7 @@ public class CouplingGui extends JFrame {
 	private static final int MARGIN = 10;
 	
 	private JPanel contentPanel;
+	private JPanel settingsPanel;
 	private ComponentPanel componentPanelLeft;
 	private ComponentPanel componentPanelRight;
 	private ConnectionsGlassPane glassPane;
@@ -55,16 +59,22 @@ public class CouplingGui extends JFrame {
 	 */
 	public void createAndShowGui() {
 		
+		JPanel base = new JPanel();
+		base.setLayout(new BorderLayout());
+		setContentPane(base);
+		
+		// init window
+		setTitle(TITLE);
+		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setSize(700, 480);
+		setLocationRelativeTo(null);	
+		
 		// init content panel
 		contentPanel = new JPanel();
 		contentPanel.setLayout(new GridLayout(1, 2, MARGIN, MARGIN));
 		contentPanel.setBorder(BorderFactory.createEmptyBorder(MARGIN,
 				MARGIN, MARGIN, MARGIN));
-		setContentPane(contentPanel);
-		setTitle(TITLE);
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		setSize(600, 400);
-		setLocationRelativeTo(null);
+		base.add(contentPanel, BorderLayout.CENTER);
 		
 		// init component panels
 		componentPanelLeft = new ComponentPanel(Align.LEFT);
@@ -73,8 +83,9 @@ public class CouplingGui extends JFrame {
 		contentPanel.add(componentPanelRight);
 		
 		// general settings
-		JPanel general1 = new JPanel();
-		
+		settingsPanel = new SettingsPanel();
+		base.add(settingsPanel, BorderLayout.PAGE_END);
+		settingsPanel.setVisible(false);
 		
 		// init glass pane
 		glassPane = new ConnectionsGlassPane();
@@ -138,6 +149,13 @@ public class CouplingGui extends JFrame {
 	public void disableMenuFileSaveAs() {
 		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_AS_INDEX)
 				.setEnabled(false);
+	}
+	
+	/**
+	 * Shows hidden settings panel.
+	 */
+	public void showSettings() {
+		settingsPanel.setVisible(true);
 	}
 	
 	/**

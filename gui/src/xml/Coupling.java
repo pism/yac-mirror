@@ -21,7 +21,7 @@ public class Coupling {
 	/** for now only 1 element */
 	private List<Couple> couples;
 	
-	public Coupling() {}
+//	public Coupling() {}
 	
 	public Coupling(Map<Integer, Component> components,
 			Map<Integer, Transient> transients, Map<Integer, Grid> grids,

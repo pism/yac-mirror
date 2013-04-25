@@ -38,7 +38,6 @@ public class Model {
 	private Map<Integer, Transient> transients;
 	private Map<Integer, Grid> grids;
 	private List<Connection> connections;
-	private Coupling coupling;
 
 	public Model() {
 		left = new Half();
@@ -46,13 +45,9 @@ public class Model {
 		transients = new HashMap<Integer, Transient>();
 		grids = new HashMap<Integer, Grid>();
 		connections = new ArrayList<Connection>();
-		coupling = new Coupling();
 	}
 
 	public void loadComponent(Component component, Align align) {
-		
-		// add Component to Coupling
-		coupling.addComponent(component);
 		
 		// create and set up Half
 		Half half = new Half();
@@ -257,38 +252,37 @@ public class Model {
 		}
 	}
 	
+	// TODO Dummies. replace by Coupling
+	private Map<String[], List<String>> coupleInterpolations;
+	private Map<String[], List<String>> coupleTimingData;
+	
 	public void setCouplingData(String transientStandardName, 
 			String grid1, String grid2, List<String> interpolations) {
-		Couple couple = getCouple();
+		if (coupleInterpolations == null) {
+			coupleInterpolations = new HashMap<String[], List<String>>();
+		}
+		String[] id = new String[] { transientStandardName, grid1, grid2 };
+		coupleInterpolations.put(id, interpolations);
 		
-		// TODO
+		// TODO use Coupling for saving information
 	}
 	
 	public void setCouplingData(String transientStandardName, String grid1, 
 			String grid2, int sourceTimestep, int targetTimestep, 
 			int couplingPeriod, String operation, int lag) {
-		// TODO
+		if (coupleTimingData == null) {
+			coupleTimingData = new HashMap<String[], List<String>>();
+		}
+		String[] id = new String[] { transientStandardName, grid1, grid2 };
+		List<String> timingData = new ArrayList<String>();
+		
+		// TODO use Coupling for saving information
 	}
 	
 	public void setCouplingData(String transientStandardName, String grid1, 
 			String grid2, double maskValue, String outputDoneBy, 
 			boolean beforeInterpolation, boolean enforceWriteRestart) {
 		// TODO
-	}
-	
-	private Couple getCouple() {
-		Couple couple = coupling.getCouples().get(0);
-		if (couple == null) {
-			int component1Id = left.component.getId();
-			int component2Id = right.component.getId();
-			List<TransientCouple> transientCouples = 
-					new ArrayList<TransientCouple>();
-			couple = new Couple(component1Id, component2Id, transientCouples);
-			List<Couple> couples = new ArrayList<Couple>();
-			couples.add(couple);
-			coupling.setCouples(couples);
-		}
-		return couple;
 	}
 
 	private Half getHalf(Align align) {

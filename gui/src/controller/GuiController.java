@@ -310,6 +310,7 @@ public class GuiController {
 	private void goToStateFullyLoaded() {
 		gui.enableMenuFileSave();
 		gui.enableMenuFileSaveAs();
+		gui.showSettings();
 		state = GuiState.FULLY_LOADED;
 	}
 

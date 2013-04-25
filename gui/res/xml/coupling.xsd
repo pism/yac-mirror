@@ -72,10 +72,10 @@
           <xs:element name="name" type="xs:string" minOccurs="1" maxOccurs="1" />
           <xs:element name="model" type="xs:string" minOccurs="1" maxOccurs="1" />
           <xs:element name="simulated" type="xs:string" minOccurs="1" maxOccurs="1" />
-          <xs:element name="transients" minOccurs="1" maxOccurs="1">
+          <xs:element name="transient_refs" minOccurs="1" maxOccurs="1">
             <xs:complexType>
               <xs:sequence>
-                <xs:element name="transient" type="transient_ref_type" 
+                <xs:element name="transient_ref" type="transient_ref_type" 
                     minOccurs="1" maxOccurs="unbounded" />
               </xs:sequence>
             </xs:complexType>
@@ -88,6 +88,7 @@
 </xs:complexType>
 
 <xs:complexType name="transient_ref_type">
+  <xs:attribute name="id" type="xs:positiveInteger" use="required" />
   <xs:attribute name="id_ref" type="xs:positiveInteger" use="required" />
   <xs:attribute name="uses_grid" type="xs:positiveInteger" use="required" />
 </xs:complexType>
@@ -178,7 +179,8 @@
 </xs:complexType>
 
 <xs:complexType name="transient_type">
-  <xs:attribute name="component_ref" type="component_local_id_type" />
+  <xs:attribute name="component_ref" type="component_local_id_type" use="required" />
+  <xs:attribute name="transient_ref" type="xs:positiveInteger" use="required" />
 </xs:complexType>
 
 <xs:complexType name="timestep_type">
