@@ -1,0 +1,884 @@
+/**
+ * @file couple_config.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "couple_config.h"
+#include "utils.h"
+#include "communicator.h"
+#include "domain.h"
+#include "config_xml.h"
+#include "event.h"
+#include "yacpar.h"
+#include "fields.h"
+#include "component.h"
+#include "global_search.h"
+#include "xml/interpolation_enum.h"
+#include "interpolation_method.h"
+#include "interpolation_method_avg.h"
+#include "interpolation_method_nnn.h"
+#include "interpolation_method_fixed.h"
+#include "interpolation_method_conserv.h"
+#include "field_interpolation.h"
+#include "field_interpolation_src.h"
+#include "field_interpolation_tgt.h"
+
+enum couple_status {
+  INITIALISED  = 0,
+  FINILISED    = 1,
+  FREED        = 2
+};
+
+enum transient_type {
+
+  SRC = 1,
+  TGT = 2
+};
+
+/**
+ * contains all information of a transient
+ */
+struct transient {
+
+  struct coupling_field * field;
+  enum transient_type type;
+  unsigned points_idx;
+
+  struct field_interpolation * interpolation;
+
+  int couple_idx;    //!< couple index for XML access
+  int transient_idx; //!< transient index for XML access
+
+  struct interpolation_method ** interpolation_method_stack;
+
+  int event_id;
+};
+
+/**
+ * contains all coupling information on a specific domain pair
+ */
+struct domain_pair_couple {
+
+  struct domain * local_domain;
+  char * remote_domain_name;
+
+  struct global_search * search;
+
+  struct transient * transients;
+  unsigned num_transients;
+};
+
+/**
+ * contains all coupling information on a specific component pair
+ */
+struct component_pair_couple {
+
+  struct component * local_component;
+  const char* remote_component_name;
+
+  struct communicator comm;
+
+  struct domain_pair_couple * domain_pairs;
+  unsigned num_domain_pairs;
+};
+
+/**
+ * global coupling information
+ */
+static struct {
+
+  enum couple_status status;
+
+  struct component_pair_couple * component_pairs;
+  unsigned num_component_pairs;
+
+} couple_config = {.status = FREED,
+                   .component_pairs = NULL,
+                   .num_component_pairs = 0};
+
+void check_status(enum couple_status desired_status) {
+
+  if (couple_config.status != desired_status) {
+
+    char const * msg_template = "ERROR: couple_config status is %d, "
+                                "but should be %d\n";
+    char msg[sizeof(msg_template)];
+    sprintf(msg, msg_template, couple_config.status, desired_status);
+    abort_message(msg, __FILE__, __LINE__);
+    exit(EXIT_FAILURE);
+  }
+}
+
+void check_status_or(enum couple_status desired_status_a,
+                     enum couple_status desired_status_b) {
+
+  if (couple_config.status != desired_status_a &&
+      couple_config.status != desired_status_b) {
+
+    char const * msg_template = "ERROR: couple_config status is %d, "
+                                "but should be %d or %d\n";
+    char msg[sizeof(msg_template)];
+    sprintf(msg, msg_template, couple_config.status, desired_status_a,
+            desired_status_b);
+    abort_message(msg, __FILE__, __LINE__);
+    exit(EXIT_FAILURE);
+  }
+}
+
+static struct interpolation_method **
+generate_interpolation_method_stack(int couple_idx, int transient_idx,
+                                    struct global_search * search,
+                                    struct coupling_field * field,
+                                    unsigned points_idx) {
+
+  int num_interpolations = get_number_of_interpolations(couple_idx,
+                                                        transient_idx);
+
+  struct interpolation_method ** interpolation_method_stack =
+    malloc((num_interpolations + 1) * sizeof(*interpolation_method_stack));
+  interpolation_method_stack[num_interpolations] = NULL;
+
+  for (int i = 0; i < num_interpolations; ++i) {
+
+    enum interpolation_list interpolation_method_type =
+      get_interpolation_method(couple_idx, transient_idx, i);
+
+    struct interpolation_method * interp_method;
+
+    switch (interpolation_method_type) {
+
+      case (BILINEAR):
+      {
+        abort_message("ERROR: start_search: bilinear interpolation not yet "
+                      "implemented!", __FILE__, __LINE__ );
+        // interp_method = new_interpolation_method_bilinear(fixed_value, &search, domain_comm);
+        break;
+      }
+      case (BICUBIC):
+      {
+        abort_message("ERROR: start_search: bicubic interpolation not yet "
+                      "implemented!", __FILE__, __LINE__ );
+        // interp_method = new_interpolation_method_bicubic(fixed_value, &search, domain_comm);
+        break;
+      }
+      case (AVERAGE):
+      {
+        interp_method = new_interpolation_method_avg(search, field, points_idx);
+        break;
+      }
+      case (N_NEAREST_NEIGHBOR):
+      {
+        int nn;
+
+        if (interpolation_has_parameter(couple_idx, transient_idx, i, "n") == 0)
+          abort_message("ERROR: start_search:  N_NEAREST_NEIGHBOR requires n!",
+            __FILE__, __LINE__ );
+
+        nn = get_interpolation_parameter_value_int(couple_idx, transient_idx,
+                                                   i, "n" );
+        interp_method = new_interpolation_method_nnn(search, field,
+                                                     nn, points_idx);
+        break;
+      }
+      case (CONSERVATIVE):
+      {
+        int enforced_cons;
+        int partial_cov;
+
+        // currently we assume that the parameter is true when set.
+        enforced_cons = interpolation_has_parameter(couple_idx, transient_idx,
+                                                    i, "enforced_conservation");
+        partial_cov   = interpolation_has_parameter(couple_idx, transient_idx,
+                                                    i, "partial_coverage" );
+
+        interp_method = new_interpolation_method_conserv(search, field,
+                                                         points_idx);
+        break;
+      }
+      case (INDEX_BASED):
+      {
+        abort_message("ERROR: start_search: index based repartitioning not "
+                      "yet implemented!", __FILE__, __LINE__ );
+        // interp_method = new_interpolation_method_index(search, field,
+        //                                                points_idx);
+        break;
+      }
+      case (PATCH_RECOVERY):
+      {
+        int p_order;
+        int g_order;
+
+        if (interpolation_has_parameter(couple_idx, transient_idx, i,
+                                        "polynomial_order" ) == 1)
+          p_order =
+            get_interpolation_parameter_value_int(couple_idx, transient_idx,
+                                                  i, "polynomial_order" );
+        else
+          p_order = 2;
+
+        // if gauss_order is zero we work on nodes else we have to get the gauss points
+
+        if (interpolation_has_parameter(couple_idx, transient_idx, i,
+                                        "gauss_order" ) == 1)
+          g_order =
+            get_interpolation_parameter_value_int(couple_idx, transient_idx,
+                                                  i, "gauss_order" );
+       else
+         g_order = 1;
+
+        abort_message("ERROR: start_search: patch recovery interpolation not "
+                      "yet implemented!", __FILE__, __LINE__ );
+        // interp_method = ;
+        break;
+      }
+      case (FIXED_VALUE):
+      {
+        double fixed_value;
+
+        if (interpolation_has_parameter(couple_idx, transient_idx,
+                                        i, "user_value" ) == 0)
+          abort_message("ERROR: start_search: FIXED_VALUE requires a value "
+                         "defined by the user!", __FILE__, __LINE__);
+
+        fixed_value =
+          get_interpolation_parameter_value_double(couple_idx, transient_idx,
+                                                   i, "user_value" );
+
+        struct communicator * domain_comm = get_domain_comm(field->domain);
+
+        interp_method = new_interpolation_method_fixed(fixed_value, search,
+                                                       domain_comm);
+        break;
+      }
+      case (USER_DEFINED):
+      {
+        abort_message("ERROR: start_search: user defined interpolation not "
+                      "yet implemented!", __FILE__, __LINE__ );
+        // interp_method = new_interpolation_method_user(search, field,
+        //                                               points_idx);
+        break;
+      }
+      case (CHECK):
+      {
+        abort_message("ERROR: start_search: interpolation check not "
+                      "yet implemented!", __FILE__, __LINE__);
+        // interp_method = new_interpolation_method_check(search, field,
+        //                                                points_idx);
+        break;
+      }
+
+      default:
+        abort_message ( "ERROR: start_search: unknown interpolation!",
+                        __FILE__, __LINE__ );
+    };
+
+    interpolation_method_stack[i] = interp_method;
+  }
+
+  return interpolation_method_stack;
+}
+
+void generate_transient(struct domain_pair_couple * domain_pair,
+                        enum transient_type type, int couple_idx,
+                        int transient_idx, unsigned num_fields,
+                        struct coupling_field * coupling_fields[num_fields]) {
+
+  struct transient * curr_transient = NULL;
+
+  domain_pair->transients =
+    realloc(domain_pair->transients,
+            (domain_pair->num_transients + 1) *
+            sizeof(*(domain_pair->transients)));
+  curr_transient = domain_pair->transients +
+                   domain_pair->num_transients;
+  domain_pair->num_transients++;
+
+  const char * transient_name =
+    get_transient_standard_name_by_transient_id(
+      get_transient_couple_transient_id(couple_idx, transient_idx));
+
+  curr_transient->field = NULL;
+
+  for (int i = 0; i < num_fields; ++i) {
+
+    if (strcmp(transient_name,
+               get_coupling_field_name(coupling_fields[i])) == 0) {
+
+      curr_transient->field = coupling_fields[i];
+      break;
+    }
+  }
+
+  if (curr_transient->field == NULL)
+    abort_message("ERROR: could not find field for current transient\n",
+                  __FILE__, __LINE__);
+
+
+  curr_transient->couple_idx = couple_idx;
+  curr_transient->transient_idx = transient_idx;
+  curr_transient->type = type;
+  curr_transient->points_idx = 0; //!< \todo get points_idx from somewhere (XML?)
+  curr_transient->interpolation_method_stack = NULL;
+  curr_transient->interpolation = NULL;
+
+  enum reduction_type reduction_operation;
+  struct timeFormat current_time, final_time;
+
+  switch (get_coupling_period_operation(couple_idx, transient_idx)) {
+    case (T_AVERAGE):
+      reduction_operation = TIME_AVERAGE;
+      break;
+    case (T_ACCUMULATE):
+      reduction_operation = ACCUMULATE;
+      break;
+    default:
+      reduction_operation = INSTANT;
+      break;
+  };
+
+  current_time.day    = 0;
+  current_time.second = 0;
+
+  //! \todo this needs to be read from XML file
+  final_time.day      = 30;
+  final_time.second   = 0;
+
+  // generate event
+  event_init(&(curr_transient->event_id));
+  event_add(curr_transient->event_id,
+            get_coupling_period(couple_idx, transient_idx),
+            get_source_timestep(couple_idx, transient_idx),
+            get_coupling_lag(couple_idx, transient_idx),
+            reduction_operation,
+            current_time, final_time);
+
+  free_xml_string(transient_name);
+}
+
+static struct domain *
+get_local_domain_(const char * domain_name, unsigned num_fields,
+                 struct coupling_field * coupling_fields[num_fields]) {
+
+  for (unsigned i = 0; i < num_fields; ++i)
+    if (strcmp(domain_name, get_domain_name(coupling_fields[i]->domain)) == 0)
+      return coupling_fields[i]->domain;
+
+  return NULL;
+}
+
+void generate_domain_pairs(struct component_pair_couple * comp_pair,
+                           int couple_idx, unsigned num_components,
+                           struct component * components[num_components],
+                           int local_global_component_id,
+                           unsigned num_fields,
+                           struct coupling_field * coupling_fields[num_fields]) {
+
+  int num_transients = get_number_of_transient_couples(couple_idx);
+
+  const char * local_component_name =
+    component_get_name(comp_pair->local_component);
+  const char * remote_component_name =
+    comp_pair->remote_component_name;
+
+  size_t max_comp_name_length;
+
+  if (strlen(local_component_name) > strlen(remote_component_name))
+    max_comp_name_length = strlen(local_component_name);
+  else
+    max_comp_name_length = strlen(remote_component_name);
+
+  if (max_comp_name_length > 1023)
+    abort_message("ERROR: component name is too long\n",
+                  __FILE__, __LINE__);
+
+  char local_domain_name[1024];
+  char remote_domain_name[1024];
+
+  for (int transient_idx = 0; transient_idx < num_transients;
+       ++transient_idx) {
+
+    int source_comp_id = get_source_component_id(couple_idx, transient_idx);
+    int target_comp_id = get_target_component_id(couple_idx, transient_idx);
+
+    if (source_comp_id == target_comp_id)
+      abort_message("ERROR: source and target component are the same for a "
+                    "transient\n", __FILE__, __LINE__);
+
+    enum transient_type transient_type;
+
+    if (source_comp_id == local_global_component_id)
+      transient_type = SRC;
+    else if (target_comp_id == local_global_component_id)
+      transient_type = TGT;
+    else {
+      abort_message("ERROR: local component is neither source nor target\n",
+                    __FILE__, __LINE__);
+      exit(EXIT_FAILURE);
+    }
+
+    int source_grid_id = get_source_grid_id(couple_idx, transient_idx);
+    const char * source_grid_name =
+      get_grid_alias_name_by_grid_id(source_grid_id);
+    int target_grid_id = get_target_grid_id(couple_idx, transient_idx);
+    const char * target_grid_name =
+      get_grid_alias_name_by_grid_id(target_grid_id);
+
+    if ((max_comp_name_length + strlen(source_grid_name) > 1023) ||
+        (max_comp_name_length + strlen(target_grid_name) > 1023))
+      abort_message("ERROR: grid name is too long\n", __FILE__, __LINE__);
+
+    strcpy(local_domain_name, local_component_name);
+    strcpy(remote_domain_name, remote_component_name);
+
+    if (transient_type == SRC) {
+
+      strcat(local_domain_name, source_grid_name);
+      strcat(remote_domain_name, target_grid_name);
+    } else {
+      strcat(local_domain_name, target_grid_name);
+      strcat(remote_domain_name, source_grid_name);
+    }
+
+    int found = 0;
+
+    for (int i = 0; i < comp_pair->num_domain_pairs; ++i) {
+
+      char const * curr_local_domain_name =
+        get_domain_name(comp_pair->domain_pairs[i].local_domain);
+      char const * curr_remote_domain_name =
+        comp_pair->domain_pairs[i].remote_domain_name;
+
+      if (strcmp(local_domain_name, curr_local_domain_name) == 0 &&
+          strcmp(remote_domain_name, curr_remote_domain_name) == 0) {
+
+        generate_transient(comp_pair->domain_pairs + i, transient_type, couple_idx,
+                           transient_idx, num_fields, coupling_fields);
+        found = 1;
+      }
+    }
+
+    if (found) {
+
+      free_xml_string(target_grid_name);
+      free_xml_string(source_grid_name);
+      continue;
+    }
+
+    struct domain * local_domains[2] = {
+      get_local_domain_(local_domain_name, num_fields, coupling_fields),
+      get_local_domain_(remote_domain_name, num_fields, coupling_fields)};
+
+    if (local_domains[0] == NULL && local_domains[1] == NULL)
+      abort_message("ERROR: could not find matching local domain\n",
+                    __FILE__, __LINE__);
+
+    for (int i = 0; i < 2; ++i) {
+
+      if (local_domains[i] == NULL) continue;
+
+      comp_pair->domain_pairs =
+        realloc(comp_pair->domain_pairs,
+                (comp_pair->num_domain_pairs + 1) *
+                sizeof(*(comp_pair->domain_pairs)));
+
+      struct domain_pair_couple * curr_domain_pair = 
+        comp_pair->domain_pairs + comp_pair->num_domain_pairs;
+
+      comp_pair->num_domain_pairs++;
+
+      curr_domain_pair->local_domain = local_domains[i];
+      curr_domain_pair->remote_domain_name = malloc((strlen(remote_domain_name) + 1));
+      strcpy(curr_domain_pair->remote_domain_name, remote_domain_name);
+      curr_domain_pair->search = NULL;
+
+      curr_domain_pair->transients = NULL;
+      curr_domain_pair->num_transients = 0;
+
+      generate_transient(curr_domain_pair, transient_type, couple_idx,
+                         transient_idx, num_fields, coupling_fields);
+
+      if (transient_type == SRC)
+        transient_type = TGT;
+      else
+        transient_type = SRC;
+    }
+
+    free_xml_string(target_grid_name);
+    free_xml_string(source_grid_name);
+  }
+}
+
+static struct component *
+get_local_component(int global_comp_id, unsigned num_components,
+                    struct component * components[num_components]) {
+
+  for (unsigned i = 0; i < num_components; ++i)
+    if (components[i]->global_comp_id == global_comp_id)
+      return components[i];
+
+  return NULL;
+}
+
+void generate_component_pairs(unsigned num_components,
+                              struct component * components[num_components],
+                              unsigned num_fields,
+                              struct coupling_field * coupling_fields[num_fields]) {
+
+  int num_couples = get_number_of_couples();
+
+  couple_config.component_pairs =
+    malloc(2 * num_couples * sizeof(*(couple_config.component_pairs)));
+  couple_config.num_component_pairs = 0;
+
+  struct {
+    int local, remote;
+  } * global_component_ids = malloc(2 * num_couples * sizeof(*global_component_ids));
+
+  for (int couple_idx = 0; couple_idx < num_couples; ++couple_idx) {
+
+    int global_comp_ids[2] = {get_first_component_id(couple_idx),
+                              get_second_component_id(couple_idx)};
+
+    if (global_comp_ids[0] == global_comp_ids[1])
+      abort_message("ERROR: both global component ids are identical\n",
+                    __FILE__, __LINE__);
+
+    int found = 0;
+
+    for (int i = 0; i < couple_config.num_component_pairs; ++i) {
+      if (global_component_ids[i].local  == global_comp_ids[0] &&
+          global_component_ids[i].remote == global_comp_ids[1]) {
+
+        generate_domain_pairs(couple_config.component_pairs + i, couple_idx,
+                              num_components, components,
+                              global_component_ids[i].local,
+                              num_fields, coupling_fields);
+        found = 1;
+      } else if (global_component_ids[i].remote == global_comp_ids[0] &&
+                 global_component_ids[i].local  == global_comp_ids[1]) {
+
+        generate_domain_pairs(couple_config.component_pairs + i, couple_idx,
+                              num_components, components,
+                              global_component_ids[i].local,
+                              num_fields, coupling_fields);
+        found = 1;
+      }
+    }
+
+    if (found) continue;
+
+    // check if the components are available locally
+
+    struct component * local_component[2] =
+      {get_local_component(global_comp_ids[0], num_components, components),
+       get_local_component(global_comp_ids[1], num_components, components)};
+
+    struct communicator comm;
+
+    comm_split(world_comm, (local_component[0] != NULL ||
+               local_component[1] != NULL)?1:-1, 0, &comm);
+
+    if (local_component[0] == NULL && local_component[1] == NULL) {
+
+      // none of the components is available locally
+      // -> we do not need a component pair for this
+      free_communicator(&comm);
+      continue;
+    }
+
+    for (int i = 0; i < 2; ++i) {
+
+      if (local_component[i] == NULL) continue;
+
+      struct component_pair_couple * curr_comp_pair =
+        couple_config.component_pairs + couple_config.num_component_pairs;
+      global_component_ids[couple_config.num_component_pairs].local =
+        global_comp_ids[i];
+      global_component_ids[couple_config.num_component_pairs].remote =
+        global_comp_ids[i^1];
+
+      couple_config.num_component_pairs++;
+
+      curr_comp_pair->local_component = local_component[i];
+      curr_comp_pair->remote_component_name =
+        get_component_name_by_component_id(global_comp_ids[i^1]);
+      curr_comp_pair->comm = comm;
+      curr_comp_pair->domain_pairs = NULL;
+      curr_comp_pair->num_domain_pairs = 0;
+
+      generate_domain_pairs(curr_comp_pair, couple_idx, num_components,
+                            components, global_comp_ids[i], num_fields,
+                            coupling_fields);
+    }
+  }
+  
+  free(global_component_ids);
+
+  couple_config.component_pairs =
+    realloc(couple_config.component_pairs,
+            couple_config.num_component_pairs *
+            sizeof(*(couple_config.component_pairs)));
+}
+
+void generate_global_search_information() {
+
+  for (int component_pair_idx = 0;
+       component_pair_idx < couple_config.num_component_pairs;
+       ++component_pair_idx) {
+
+    struct component_pair_couple * curr_comp_pair =
+      couple_config.component_pairs + component_pair_idx;
+
+    for (int domain_pair_idx = 0;
+         domain_pair_idx < curr_comp_pair->num_domain_pairs;
+         ++domain_pair_idx) {
+
+      struct domain_pair_couple * curr_domain_pair =
+        curr_comp_pair->domain_pairs + domain_pair_idx;
+
+      unsigned is_source = 0, is_target = 0;
+
+      for (int i = 0; i < curr_domain_pair->num_transients; ++i) {
+
+        switch (curr_domain_pair->transients[i].type) {
+          case (SRC):
+            is_source = 1;
+            break;
+          case (TGT):
+            is_target = 1;
+            break;
+          default:
+            abort_message("ERROR: invalid transient type (has to be SRC or "
+                          "TGT)\n", __FILE__, __LINE__);
+            exit(EXIT_FAILURE);
+        };
+      }
+
+      curr_domain_pair->search =
+        global_search_new(curr_domain_pair->local_domain,
+                          curr_domain_pair->remote_domain_name,
+                          &(curr_comp_pair->comm), is_source, is_target);
+    }
+  }
+
+  for (int component_pair_idx = 0;
+       component_pair_idx < couple_config.num_component_pairs;
+       ++component_pair_idx) {
+
+    struct component_pair_couple * curr_comp_pair =
+      couple_config.component_pairs + component_pair_idx;
+
+    for (int domain_pair_idx = 0;
+         domain_pair_idx < curr_comp_pair->num_domain_pairs;
+         ++domain_pair_idx) {
+
+      struct domain_pair_couple * curr_domain_pair =
+        curr_comp_pair->domain_pairs + domain_pair_idx;
+
+      enddef_global_search(curr_domain_pair->search);
+    }
+  }
+}
+
+static void
+generate_interpolations() {
+
+  // for all component pairs
+  for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
+
+    struct component_pair_couple * curr_comp_pair =
+      couple_config.component_pairs + i;
+
+    // for all domain pairs
+    for (unsigned j = 0; j < curr_comp_pair->num_domain_pairs; ++j) {
+
+      struct domain_pair_couple * curr_domain_pair =
+        curr_comp_pair->domain_pairs + j;
+
+      // for all transients
+      for (unsigned k = 0; k < curr_domain_pair->num_transients; ++k) {
+
+        struct transient * curr_transient =
+          curr_domain_pair->transients + k;
+
+        if (curr_transient->type == SRC) {
+
+          // generate interpolation method stack
+          curr_transient->interpolation_method_stack =
+            generate_interpolation_method_stack(curr_transient->couple_idx,
+                                                curr_transient->transient_idx,
+                                                curr_domain_pair->search,
+                                                curr_transient->field,
+                                                curr_transient->points_idx);
+
+          // generate field_interpolation
+          curr_transient->interpolation =
+            new_field_interpolation_src(curr_transient->field,
+                                        curr_domain_pair->search,
+                                        get_coupling_field_name(
+                                          curr_transient->field),
+                                        curr_transient->interpolation_method_stack);
+        } else {
+
+          curr_transient->interpolation_method_stack = NULL;
+
+          curr_transient->interpolation =
+            new_field_interpolation_tgt(curr_transient->field,
+                                        curr_domain_pair->search,
+                                        get_coupling_field_name(
+                                          curr_transient->field),
+                                        curr_transient->points_idx);
+        }
+      }
+    }
+  }
+}
+
+static void
+finalise_interpolations() {
+
+  // for all component pairs
+  for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
+
+    struct component_pair_couple * curr_comp_pair =
+      couple_config.component_pairs + i;
+
+    // for all domain pairs
+    for (unsigned j = 0; j < curr_comp_pair->num_domain_pairs; ++j) {
+
+      struct domain_pair_couple * curr_domain_pair =
+        curr_comp_pair->domain_pairs + j;
+
+      // for all transients
+      for (unsigned k = 0; k < curr_domain_pair->num_transients; ++k) {
+
+        struct transient * curr_transient =
+          curr_domain_pair->transients + k;
+
+        enddef_field_interpolation(curr_transient->interpolation);
+
+        if (curr_transient->type == SRC) {
+
+          set_coupling_field_put(curr_transient->field, curr_transient->event_id,
+                                 curr_transient->interpolation);
+
+          for (int i = 0; curr_transient->interpolation_method_stack[i] != NULL; ++i)
+            delete_interpolation_method(
+              curr_transient->interpolation_method_stack[i]);
+
+          free(curr_transient->interpolation_method_stack);
+          curr_transient->interpolation_method_stack = NULL;
+
+        } else
+          set_coupling_field_get(curr_transient->field, curr_transient->event_id,
+                                 curr_transient->interpolation);
+                                 
+        curr_transient->event_id = -1;
+        curr_transient->interpolation = NULL;
+      }
+    }
+  }
+}
+
+void setup_couple_config(unsigned num_components,
+                         struct component * components[num_components],
+                         unsigned num_fields,
+                         struct coupling_field * coupling_fields[num_fields]) {
+
+  check_status(FREED);
+
+  generate_component_pairs(num_components, components, num_fields, coupling_fields);
+
+  generate_global_search_information();
+
+  generate_interpolations();
+
+  couple_config.status = INITIALISED;
+}
+
+void enddef_couple_config() {
+
+  check_status(INITIALISED);
+
+  finalise_interpolations();
+
+  couple_config.status = FINILISED;
+}
+
+static void
+free_transient(struct transient * transient) {
+
+  // note: interpolation_method_stack has already been deleted by
+  //       finalise_interpolations
+  // note: event_id and interpolation are freed by the coupling field
+  //       they were generated for
+
+  return;
+}
+
+static void
+free_domain_pair(struct domain_pair_couple * domain_pair) {
+
+  for (unsigned i = 0; i < domain_pair->num_transients; ++i)
+    free_transient(domain_pair->transients + i);
+
+  free(domain_pair->remote_domain_name);
+  global_search_delete(domain_pair->search);
+  free(domain_pair->transients);
+}
+
+static void
+free_component_pair(struct component_pair_couple * comp_pair) {
+
+  for (unsigned i = 0; i < comp_pair->num_domain_pairs; ++i)
+    free_domain_pair(comp_pair->domain_pairs + i);
+
+  free_communicator(&(comp_pair->comm));
+  free(comp_pair->domain_pairs);
+}
+
+void free_couple_config() {
+
+  check_status_or(FINILISED, FREED);
+
+  for (unsigned i = 0; i < couple_config.num_component_pairs; ++i)
+    free_component_pair(couple_config.component_pairs + i);
+
+  free(couple_config.component_pairs);
+
+  couple_config.component_pairs = NULL;
+  couple_config.num_component_pairs = 0;
+
+  couple_config.status = FREED;
+}

@@ -54,6 +54,8 @@ libyac_a_SOURCES = 							\
 	communicator_mpi.h						\
 	component.c							\
 	component.h							\
+	couple_config.c							\
+	couple_config.h							\
 	create_task_list.c                                              \
 	create_task_list.h                                              \
 	data_exchange.c							\

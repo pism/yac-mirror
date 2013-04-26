@@ -155,10 +155,14 @@ AC_CONFIG_FILES([tests/test_mpi_communicator.sh			\
 	tests/test_field_interpolation_parallel2.sh		\
 	tests/test_field_interpolation_parallel3.sh		\
 	tests/test_field_interpolation_parallel4.sh		\
+	tests/test_couple_config_parallel.sh			\
 	examples/ICON_toy.sh					\
 	util/serialrun],[chmod a+x "$ac_file"])
 AC_CONFIG_FILES([input/coupling.xml 				\
 	input/coupling.xsd					\
+	input/couple_config_test_1.xml				\
+	input/couple_config_test_2.xml				\
+	input/couple_config_test_3.xml				\
 	input/coupling_icon.xml],[as_dir=examples; as_fn_mkdir_p examples
 as_dir=tests; as_fn_mkdir_p
 ln -s -f ../"$ac_file" examples/

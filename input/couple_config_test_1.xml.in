@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Example XML document -->
+<coupling
+	xmlns="http://www.w3schools.com"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
+	
+	<components>
+		<component id="1"> 
+			<name>comp_1</name>
+			<model>some_model...</model>
+			<simulated>ocean</simulated>
+			<transients>
+				<transient id_ref="1" uses_grid="1" />
+			</transients>
+		</component>
+		<component id="2">
+			<name>comp_2</name>
+			<model>some_model...</model>
+			<simulated>ocean</simulated>
+			<transients>
+				<transient id_ref="1" uses_grid="2" />
+			</transients>
+		</component>
+	</components>
+	
+	<transients>
+		<transient id="1" transient_standard_name="transient_1" />
+	</transients>
+	
+	<grids>
+		<grid id="1" alias_name="grid1" />
+		<grid id="2" alias_name="grid2" />
+	</grids>
+	
+	<dates>
+		<start_date>2008-03-09 16:05:07Z</start_date>
+		<end_date>2008-03-10 16:05:07Z</end_date>
+	</dates>
+	<timestep_unit>nbr_secs</timestep_unit>
+	
+	<couples>
+		<couple> 
+		
+			<component1 component_id="1" />
+			<component2 component_id="2" />
+			
+			<transient_couple transient_id="1">
+				<source component_ref="1" />
+				<target component_ref="2" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements interpolation_done_by="1">
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode output_done_by="source"
+					before_interpolation="true" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			
+		</couple>
+	</couples>
+</coupling>

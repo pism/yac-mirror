@@ -53,7 +53,8 @@ test_SCRIPTS_ = 							\
 	test_mpi_communicator.sh 					\
 	test_mpi_direct_data_exchange_coll.sh				\
 	test_interpolation_method_conserv_parallel.sh			\
-	test_interpolation_method_nnn_parallel.sh
+	test_interpolation_method_nnn_parallel.sh			\
+	test_couple_config_parallel.sh
 
 noinst_PROGRAMS = $(test_PROGRAMS_)					\
 	test_interpolation_method_parallel.x				\
@@ -62,7 +63,8 @@ noinst_PROGRAMS = $(test_PROGRAMS_)					\
 	test_field_interpolation_parallel3.x				\
 	test_field_interpolation_parallel4.x				\
 	test_interpolation_method_conserv_parallel.x			\
-	test_interpolation_method_nnn_parallel.x
+	test_interpolation_method_nnn_parallel.x			\
+	test_couple_config_1.x
 
 test_area_x_SOURCES = test_area.c
 
@@ -156,6 +158,8 @@ test_interpolation_method_nnn_x_SOURCES = test_interpolation_method_nnn.c
 test_interpolation_method_nnn_parallel_x_SOURCES = test_interpolation_method_nnn_parallel.c
 
 test_geometry_x_SOURCES = test_geometry.c
+
+test_couple_config_1_x_SOURCES = test_couple_config_1.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
 	-I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) -I$(srcdir)/../src/xml
