@@ -12,11 +12,14 @@ public class Component {
 	private String name;
 	private String model;
 	private String simulated;
-	/** index : TransientRef */
+	
+	/** TransientRef.id : TransientRef */
 	private Map<Integer, TransientRef> transientRefs;
-	/** transientId : Transient */
+	
+	/** Transient.id : Transient. Only for component.xsd */
 	private Map<Integer, Transient> transients;
-	/** gridId : Grid */
+	
+	/** Grid.id : Grid. Only for component.xsd */
 	private Map<Integer, Grid> grids;
 	
 	/**

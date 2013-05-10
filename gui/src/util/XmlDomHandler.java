@@ -79,8 +79,8 @@ public class XmlDomHandler {
 	 */
 	public Component buildComponent() {
 		if (schema != Schema.COMPONENT) {
-			ConsoleErrorHandler
-					.error("DOM does not hold xml validating to component.xsd.");
+			ConsoleErrorHandler.error(
+					"DOM does not hold xml validating to component.xsd.");
 			return null;
 		}
 
@@ -106,12 +106,15 @@ public class XmlDomHandler {
 				.getElementsByTagName(Dom.TRANSIENT_REF);
 		for (int i = 0; i < transientRefNodes.getLength(); i++) {
 			Element transientRefElement = (Element) transientRefNodes.item(i);
+			int tr_id = Integer.parseInt(transientRefElement
+					.getAttribute(Dom.Attribute.ID));
 			int idRef = Integer.parseInt(transientRefElement
 					.getAttribute(Dom.Attribute.ID_REF));
 			int usesGrid = Integer.parseInt(transientRefElement
 					.getAttribute(Dom.Attribute.USES_GRID));
-			TransientRef transientRef = new TransientRef(idRef, usesGrid);
-			transientRefs.put(i, transientRef);
+			TransientRef transientRef = new TransientRef(tr_id, idRef, 
+					usesGrid);
+			transientRefs.put(tr_id, transientRef);
 		}
 
 		// <transients>
@@ -145,6 +148,11 @@ public class XmlDomHandler {
 		return component;
 	}
 
+	/**
+	 * Creates Coupling from xml DOM that validates to coupling.xsd.
+	 * 
+	 * @return Coupling or null if DOM does not validate against coupling.xml
+	 */
 	public Coupling buildCoupling() {
 		if (schema != Schema.COUPLING) {
 			ConsoleErrorHandler
@@ -157,32 +165,40 @@ public class XmlDomHandler {
 		Map<Integer, Component> components = new HashMap<Integer, Component>();
 		for (int i = 0; i < componentNodes.getLength(); i++) {
 			Element componentElement = (Element) componentNodes.item(i);
+			
+			// id="..."
 			int id = Integer.parseInt(componentElement
 					.getAttribute(Dom.Attribute.ID));
+			
+			// <name>
 			String name = componentElement.getElementsByTagName(Dom.NAME)
 					.item(0).getTextContent();
+			
+			// <model>
 			String model = componentElement.getElementsByTagName(Dom.MODEL)
 					.item(0).getTextContent();
+			
+			// <simulated>
 			String simulated = componentElement
 					.getElementsByTagName(Dom.SIMULATED).item(0)
 					.getTextContent();
-//			Element timestepElement = (Element) componentElement
-//					.getElementsByTagName(Dom.TIMESTEP).item(0);
-//			int timestep = Integer.parseInt(timestepElement.getTextContent());
-//			String timestepUnit = timestepElement
-//					.getAttribute(Dom.Attribute.UNIT);
 
+			// <transient_refs>
 			NodeList transientNodes = componentElement
-					.getElementsByTagName(Dom.TRANSIENT);
-			Map<Integer, TransientRef> transientRefs = new HashMap<Integer, TransientRef>();
+					.getElementsByTagName(Dom.TRANSIENT_REF);
+			Map<Integer, TransientRef> transientRefs = new HashMap<Integer, 
+					TransientRef>();
 			for (int j = 0; j < transientNodes.getLength(); j++) {
-				Element transientElement = (Element) transientNodes.item(j);
-				int idRef = Integer.parseInt(transientElement
+				Element transientRefElement = (Element) transientNodes.item(j);
+				int tr_id = Integer.parseInt(transientRefElement
+						.getAttribute(Dom.Attribute.ID));
+				int idRef = Integer.parseInt(transientRefElement
 						.getAttribute(Dom.Attribute.ID_REF));
-				int usesGrid = Integer.parseInt(transientElement
+				int usesGrid = Integer.parseInt(transientRefElement
 						.getAttribute(Dom.Attribute.USES_GRID));
-				TransientRef transientRef = new TransientRef(idRef, usesGrid);
-				transientRefs.put(j, transientRef);
+				TransientRef transientRef = new TransientRef(tr_id, idRef, 
+						usesGrid);
+				transientRefs.put(tr_id, transientRef);
 			}
 
 			Component component = new Component(id, name, model, simulated,

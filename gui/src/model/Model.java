@@ -34,6 +34,8 @@ public class Model {
 
 	private Half left;
 	private Half right;
+	
+	private Couple couple;
 
 	private Map<Integer, Transient> transients;
 	private Map<Integer, Grid> grids;

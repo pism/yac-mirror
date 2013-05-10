@@ -3,6 +3,11 @@ package xml;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Java representation of &lt;coupling&gt; element.
+ * 
+ * @author Teresa Holfeld, teresa.holfeld@zmaw.de
+ */
 public class Coupling {
 
 	/** componentId : Component */
@@ -16,7 +21,7 @@ public class Coupling {
 	
 	private Dates dates;
 	
-	private String timestepUnit;
+	private TimestepUnit timestepUnit;
 	
 	/** for now only 1 element */
 	private List<Couple> couples;
@@ -25,7 +30,7 @@ public class Coupling {
 	
 	public Coupling(Map<Integer, Component> components,
 			Map<Integer, Transient> transients, Map<Integer, Grid> grids,
-			Dates dates, String timestepUnit, List<Couple> couples) {
+			Dates dates, TimestepUnit timestepUnit, List<Couple> couples) {
 		this.components = components;
 		this.transients = transients;
 		this.grids = grids;
@@ -65,7 +70,7 @@ public class Coupling {
 		return dates;
 	}
 	
-	public String getTimestepUnit() {
+	public TimestepUnit getTimestepUnit() {
 		return timestepUnit;
 	}
 

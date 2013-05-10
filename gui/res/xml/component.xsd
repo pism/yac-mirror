@@ -22,6 +22,7 @@
   <xs:sequence>
     <xs:element name="transient_ref" minOccurs="1" maxOccurs="unbounded">
       <xs:complexType>
+        <xs:attribute name="id" type="xs:positiveInteger" use="required"/>
         <xs:attribute name="id_ref" type="xs:positiveInteger" use="required"/>
         <xs:attribute name="uses_grid" type="xs:positiveInteger" use="required"/>
       </xs:complexType>
