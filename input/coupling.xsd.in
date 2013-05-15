@@ -11,7 +11,7 @@
       <xs:element name="transients" type="transients_type" minOccurs="1" maxOccurs="1" />
       <xs:element name="grids" type="grids_type" minOccurs="1" maxOccurs="1" />
       <xs:element name="dates" type="dates_type" minOccurs="1" maxOccurs="1" />
-      <xs:element name="timestep_unit" type="xs:string" minOccurs="1" maxOccurs="1" />
+      <xs:element name="timestep_unit" type="timestep_unit_type" minOccurs="1" maxOccurs="1" />
       <xs:element name="couples" type="couples_type" minOccurs="1" maxOccurs="1" />
     </xs:sequence>
   </xs:complexType>
@@ -72,10 +72,10 @@
           <xs:element name="name" type="xs:string" minOccurs="1" maxOccurs="1" />
           <xs:element name="model" type="xs:string" minOccurs="1" maxOccurs="1" />
           <xs:element name="simulated" type="xs:string" minOccurs="1" maxOccurs="1" />
-          <xs:element name="transients" minOccurs="1" maxOccurs="1">
+          <xs:element name="transient_refs" minOccurs="1" maxOccurs="1">
             <xs:complexType>
               <xs:sequence>
-                <xs:element name="transient" type="transient_ref_type" 
+                <xs:element name="transient_ref" type="transient_ref_type" 
                     minOccurs="1" maxOccurs="unbounded" />
               </xs:sequence>
             </xs:complexType>
@@ -88,6 +88,7 @@
 </xs:complexType>
 
 <xs:complexType name="transient_ref_type">
+  <xs:attribute name="id" type="xs:positiveInteger" use="required" />
   <xs:attribute name="id_ref" type="xs:positiveInteger" use="required" />
   <xs:attribute name="uses_grid" type="xs:positiveInteger" use="required" />
 </xs:complexType>
@@ -156,9 +157,9 @@
 
 <xs:complexType name="transient_couple_type">
   <xs:sequence>
-    <xs:element name="source" type="transient_type" 
+    <xs:element name="source" type="source_type" 
     	minOccurs="1" maxOccurs="1" />
-    <xs:element name="target" type="transient_type" 
+    <xs:element name="target" type="target_type" 
     	minOccurs="1" maxOccurs="1" />
     <xs:element name="timestep" type="timestep_type"
     	minOccurs="1" maxOccurs="1" />
@@ -177,8 +178,14 @@
   <xs:attribute name="transient_id" type="xs:positiveInteger" use="required" />
 </xs:complexType>
 
-<xs:complexType name="transient_type">
-  <xs:attribute name="component_ref" type="component_local_id_type" />
+<xs:complexType name="source_type">
+  <xs:attribute name="component_ref" type="component_local_id_type" use="required" />
+  <xs:attribute name="transient_ref" type="xs:positiveInteger" use="required" />
+</xs:complexType>
+
+<xs:complexType name="target_type">
+  <xs:attribute name="component_ref" type="component_local_id_type" use="optional" />
+  <xs:attribute name="transient_ref" type="xs:positiveInteger" use="required" />
 </xs:complexType>
 
 <xs:complexType name="timestep_type">
@@ -186,7 +193,7 @@
     <xs:element name="source" type="xs:positiveInteger" minOccurs="1" maxOccurs="1" />
     <xs:element name="target" type="xs:positiveInteger" minOccurs="1" maxOccurs="1" />
     <xs:element name="coupling_period" type="time_type" minOccurs="1" maxOccurs="1" />
-    <xs:element name="lag" type="xs:integer" minOccurs="1" maxOccurs="1" />
+    <xs:element name="lag" type="xs:positiveInteger" minOccurs="1" maxOccurs="1" />
   </xs:sequence>
 </xs:complexType>
 
@@ -226,17 +233,9 @@
 </xs:simpleType>
 
 <xs:complexType name="debug_mode_type">
-  <xs:attribute name="output_done_by" use="required">
-    <xs:simpleType>
-      <xs:restriction base="xs:string">
-        <xs:enumeration value="none"/>
-        <xs:enumeration value="source"/>
-        <xs:enumeration value="target"/>
-        <xs:enumeration value="both"/>
-      </xs:restriction>
-    </xs:simpleType>
-  </xs:attribute>
-  <xs:attribute name="before_interpolation" type="xs:boolean" use="optional" />
+  <xs:attribute name="at_source_before_interpolation" type="xs:boolean" use="required" />
+  <xs:attribute name="at_source_after_interpolation" type="xs:boolean" use="required" />
+  <xs:attribute name="at_target" type="xs:boolean" use="required" />
 </xs:complexType>
 
 <!-- global -->
@@ -254,6 +253,18 @@
     <xs:enumeration value="accumulate"/>
     <xs:enumeration value="average"/>
     <xs:enumeration value="none"/>
+  </xs:restriction>
+</xs:simpleType>
+
+<xs:simpleType name="timestep_unit_type">
+  <xs:restriction base="xs:string">
+    <xs:enumeration value="second"/>
+    <xs:enumeration value="minute"/>
+    <xs:enumeration value="hour"/>
+    <xs:enumeration value="day"/>
+    <xs:enumeration value="month"/>
+    <xs:enumeration value="year"/>
+    <xs:enumeration value="millisecond"/>
   </xs:restriction>
 </xs:simpleType>
   

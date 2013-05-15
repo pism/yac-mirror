@@ -11,36 +11,36 @@
 			<name>ICON-ocean</name>
 			<model>some_model...</model>
 			<simulated>ocean</simulated>
-			<transients>
-				<transient id_ref="1" uses_grid="1" />
-				<transient id_ref="2" uses_grid="1" />
-				<transient id_ref="3" uses_grid="1" />
-				<transient id_ref="4" uses_grid="1" />
-				<transient id_ref="5" uses_grid="1" />
-			</transients>
+			<transient_grid_refs>
+				<transient_grid_ref id="1" transient_ref="1" grid_ref="1" />
+				<transient_grid_ref id="2" transient_ref="1" grid_ref="2" />
+				<transient_grid_ref id="3" transient_ref="3" grid_ref="3" />
+				<transient_grid_ref id="4" transient_ref="4" grid_ref="4" />
+				<transient_grid_ref id="5" transient_ref="5" grid_ref="5" />
+			</transient_grid_refs>
 		</component>
 		<component id="2">
 			<name>ICON-atmosphere</name>
 			<model>...</model>
 			<simulated>atmosphere</simulated>
-			<transients>
-				<transient id_ref="1" uses_grid="2" />
-				<transient id_ref="2" uses_grid="2" />
-				<transient id_ref="3" uses_grid="2" />
-				<transient id_ref="4" uses_grid="2" />
-				<transient id_ref="5" uses_grid="2" />
-			</transients>
+			<transient_grid_refs>
+				<transient_grid_ref id="1" transient_ref="1" grid_ref="2" />
+				<transient_grid_ref id="2" transient_ref="2" grid_ref="2" />
+				<transient_grid_ref id="3" transient_ref="3" grid_ref="2" />
+				<transient_grid_ref id="4" transient_ref="4" grid_ref="6" />
+				<transient_grid_ref id="5" transient_ref="5" grid_ref="6" />
+			</transient_grid_refs>
 		</component>
 		<component id="3">
 			<name>...</name>
 			<model>...</model>
 			<simulated>atmosphere</simulated>
-			<transients>
-				<transient id_ref="6" uses_grid="3" />
-				<transient id_ref="7" uses_grid="3" />
-				<transient id_ref="8" uses_grid="3" />
-				<transient id_ref="9" uses_grid="3" />
-			</transients>
+			<transient_grid_refs>
+				<transient_grid_ref id="1" transient_ref="6" grid_ref="2" />
+				<transient_grid_ref id="2" transient_ref="7" grid_ref="2" />
+				<transient_grid_ref id="3" transient_ref="8" grid_ref="2" />
+				<transient_grid_ref id="4" transient_ref="9" grid_ref="6" />
+			</transient_grid_refs>
 		</component>
 	</components>
 	
@@ -60,23 +60,26 @@
 		<grid id="1" alias_name="grid1" />
 		<grid id="2" alias_name="grid2" />
 		<grid id="3" alias_name="grid3" />
+		<grid id="4" alias_name="grid4" />
+		<grid id="5" alias_name="grid5" />
+		<grid id="6" alias_name="grid6" />
 	</grids>
 	
 	<dates>
 		<start_date>2008-03-09 16:05:07Z</start_date>
 		<end_date>2008-03-10 16:05:07Z</end_date>
 	</dates>
-	<timestep_unit>nbr_secs</timestep_unit>
+	<timestep_unit>second</timestep_unit>
 	
 	<couples>
 		<couple> 
 		
-			<component1 component_id="1" />
+			<component1 component_id="6" />
 			<component2 component_id="2" />
 			
 			<transient_couple transient_id="1">
-				<source component_ref="1" />
-				<target component_ref="2" />
+				<source component_ref="1" transient_grid_ref="1" />
+				<target                   transient_grid_ref="1" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>
@@ -89,14 +92,15 @@
 					<interpolation method="bicubic" />
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
-				<debug_mode output_done_by="source"
-					before_interpolation="true" />
-				<enforce_write_restart>true</enforce_write_restart>
+				<debug_mode at_source_before_interpolation="true"
+					at_source_after_interpolation="true"
+					at_target="false" />
+                <enforce_write_restart>true</enforce_write_restart>
 			</transient_couple>
 			
 			<transient_couple transient_id="2">
-				<source component_ref="2" />
-				<target component_ref="1" />
+				<source component_ref="2" transient_grid_ref="2" />
+				<target                   transient_grid_ref="2" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>
@@ -113,10 +117,13 @@
 						enforced_conservation="true"
 						partial_coverage="a" />
 				</interpolation_requirements>
-				<debug_mode output_done_by="source" />
+				<debug_mode at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
 			</transient_couple>
 			
 		</couple>
 	</couples>
 </coupling>
+

@@ -11,17 +11,30 @@
       <xs:element name="name" type="xs:string" />
       <xs:element name="model" type="xs:string" />
       <xs:element name="simulated" type="xs:string" />
+      <xs:element name="transient_refs" type="transientRefsType"/>
       <xs:element name="transients" type="transientsType" />
       <xs:element name="grids" type="gridsType" />
     </xs:sequence>
   </xs:complexType>
 </xs:element>
 
+<xs:complexType name="transientRefsType">
+  <xs:sequence>
+    <xs:element name="transient_ref" minOccurs="1" maxOccurs="unbounded">
+      <xs:complexType>
+        <xs:attribute name="id" type="xs:positiveInteger" use="required"/>
+        <xs:attribute name="id_ref" type="xs:positiveInteger" use="required"/>
+        <xs:attribute name="uses_grid" type="xs:positiveInteger" use="required"/>
+      </xs:complexType>
+    </xs:element>
+  </xs:sequence>
+</xs:complexType>
+
 <xs:complexType name="transientsType">
   <xs:sequence>
     <xs:element name="transient" minOccurs="1" maxOccurs="unbounded">
       <xs:complexType>
-        <xs:attribute name="id" type="xs:positiveInteger" />
+        <xs:attribute name="id" type="xs:positiveInteger" use="required" />
         <xs:attribute name="transient_standard_name" type="xs:string" use="required" />
       </xs:complexType>
     </xs:element>
