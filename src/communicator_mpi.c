@@ -807,7 +807,8 @@ void free_communicator_mpi(struct communicator * comm) {
    free(mpi_comm->unique_tags);
 
    free(mpi_comm->message_indices);
-   mpi_err_handler(MPI_Comm_free(&(mpi_comm->comm)), MPI_COMM_WORLD);
+   if (mpi_comm->comm != MPI_COMM_NULL)
+    mpi_err_handler(MPI_Comm_free(&(mpi_comm->comm)), MPI_COMM_WORLD);
    free(mpi_comm);
 }
 

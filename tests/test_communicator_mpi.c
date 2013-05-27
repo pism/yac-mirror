@@ -293,6 +293,14 @@ int main (void) {
                PUT_ERR("error in comm_recv recv_data\n")
       }
 
+      { // test generation and freeing of NULL communicator
+
+        struct communicator null_comm;
+
+        comm_split(*comm, -1, -1, &null_comm);
+        free_communicator(&null_comm);
+      }
+
       //---------------
       // cleanup
       //---------------
