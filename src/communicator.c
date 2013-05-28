@@ -213,6 +213,11 @@ unsigned get_unique_comm_tag(struct communicator * comm, char * identifier_strin
 
 void free_communicator(struct communicator * comm) {
 
+#ifdef DEBUG
+   fprintf(stderr, "communicator free_communicator: rank %d\n",
+           get_comm_rank(*comm));
+#endif
+
    switch (comm->type) {
 
       case LOCAL: {
@@ -305,7 +310,7 @@ void comm_split(struct communicator comm, int color, int key,
                 struct communicator * new_comm) {
 
 #ifdef DEBUG
-   fprintf(stderr, "communicator comm_split: src %d, color %d, key %d\n",
+   fprintf(stderr, "communicator comm_split: rank %d, color %d, key %d\n",
            get_comm_rank(comm), color, key);
 #endif
 
@@ -455,6 +460,10 @@ void comm_translate_ranks(struct communicator comm_a, struct communicator comm_b
 }
 
 void comm_finalize(enum comm_type type) {
+
+#ifdef DEBUG
+   fprintf(stderr, "communicator comm_finalize\n");
+#endif
 
    switch (type) {
 
