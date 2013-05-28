@@ -76,3 +76,8 @@ void init_component (struct component * component, char const * name) {
       }
    };
 }
+
+const char * component_get_name(struct component * component) {
+
+  return component->name;
+}
