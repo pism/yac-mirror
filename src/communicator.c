@@ -283,7 +283,7 @@ void comm_dup(struct communicator comm,
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_dup: src %d \n",
-           get_comm_rank(comm), color, key);
+           get_comm_rank(comm));
 #endif
 
    switch (comm.type) {
