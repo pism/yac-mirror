@@ -81,3 +81,9 @@ const char * component_get_name(struct component * component) {
 
   return component->name;
 }
+
+void free_component(struct component * component) {
+
+  free(component->name);
+  free_communicator(&(component->communicator));
+}
