@@ -889,3 +889,8 @@ void unpack_domain(struct domain * domain, struct communicator * comm, char * do
 
    domain->subdomains_by_user = 0;
 }
+
+const char * get_domain_name(struct domain * domain) {
+
+  return domain->name;
+}

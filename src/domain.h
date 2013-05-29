@@ -406,6 +406,13 @@ void unpack_domain(struct domain * domain, struct communicator * comm, char * do
                    unsigned * int_buf_data_size);
 
 /**
+ * gets the name of the domain
+ * @param[in] domain
+ * @return name of the domain
+ */
+const char * get_domain_name(struct domain * domain);
+
+/**
  * frees memory associated the a %domain
  * @param[in] domain
  */
