@@ -128,6 +128,11 @@ unsigned get_num_pointsets(struct coupling_field field) {
    return field.num_pointsets;
 }
 
+const char * get_coupling_field_name(struct coupling_field * field) {
+
+  return field->name;
+}
+
 void free_field(struct coupling_field * cpl_field) {
 
   event_free ( cpl_field->event_id );

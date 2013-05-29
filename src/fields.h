@@ -112,6 +112,13 @@ void init_coupling_field(struct coupling_field * cpl_field, char * field_name,
  */
 unsigned get_num_pointsets(struct coupling_field field);
 
+/**
+ * gets the name of the coupling field
+ * @param[in] field
+ * @return name of the coupling field
+ */
+const char * get_coupling_field_name(struct coupling_field * field);
+
 // destruction of fields
 
 void free_field(struct coupling_field * cpl_field);
