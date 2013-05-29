@@ -35,6 +35,7 @@
 #include "utils.h"
 #include "component.h"
 #include "fields.h"
+#include "field_interpolation.h"
 
 void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
                            const int local_comp_id,
@@ -104,6 +105,7 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
 
    // events are defined in create_task_list.c by routine set_cpl_field_events
    // based on what we got from the xml world.
+   cpl_field->exchange_type = NOTHING;
 
    //-------------------------------
    // test consistency of input data
@@ -133,20 +135,69 @@ const char * get_coupling_field_name(struct coupling_field * field) {
   return field->name;
 }
 
-void free_field(struct coupling_field * cpl_field) {
+static void
+init_coupling_field_exchange(struct coupling_field * field,
+                             int event_id,
+                             struct field_interpolation * interpolation) {
 
-  event_free ( cpl_field->event_id );
+   field->send_field_acc  = NULL;
+   field->time_accumulation_count = 0;
+   field->event_id = event_id;
+   field->interpolation = interpolation;
+}
+
+void set_coupling_field_put(struct coupling_field * field, int event_id,
+                            struct field_interpolation * interpolation) {
+
+   if (field->exchange_type != NOTHING)
+      abort_message("ERROR: a put or get operation has already been set\n",
+                    __FILE__, __LINE__);
+   field->exchange_type = SOURCE;
+   init_coupling_field_exchange(field, event_id, interpolation);
+}
+
+void set_coupling_field_get(struct coupling_field * field, int event_id,
+                            struct field_interpolation * interpolation) {
+
+   if (field->exchange_type != NOTHING)
+      abort_message("ERROR: a put or get operation has already been set\n",
+                    __FILE__, __LINE__);
+   field->exchange_type = TARGET;
+   init_coupling_field_exchange(field, event_id, interpolation);
+}
+
+void free_field(struct coupling_field * cpl_field) {
 
   cpl_field->global_field_id = -1;
 
   cpl_field->target_loc_size = 0;
   cpl_field->source_loc_size = 0;
+  unsigned num_subdomains = get_num_subdomains(cpl_field->domain);
+  unsigned num_pointsets = cpl_field->num_pointsets;
 
   cpl_field->time_accumulation_count = 0;
+  if (cpl_field->exchange_type != NOTHING) {
 
   if (cpl_field->send_field_acc   != NULL) free(cpl_field->send_field_acc);
   if (cpl_field->source_locs      != NULL) free(cpl_field->source_locs);
   if (cpl_field->target_locs      != NULL) free(cpl_field->target_locs);
   if (cpl_field->interpolation_id != NULL) free(cpl_field->interpolation_id);
+    cpl_field->time_accumulation_count = 0;
+    cpl_field->exchange_type = NOTHING;
 
+    if (cpl_field->send_field_acc != NULL) {
+
+      for (unsigned i = 0; i < num_subdomains; ++i) {
+
+        for (unsigned j = 0; j < num_pointsets; ++j)
+          free(cpl_field->send_field_acc[i][j]);
+
+        free(cpl_field->send_field_acc[i]);
+      }
+      free(cpl_field->send_field_acc);
+    }
+
+    event_free(cpl_field->event_id);
+    delete_field_interpolation(cpl_field->interpolation);
+  }
 }

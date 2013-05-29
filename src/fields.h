@@ -58,6 +58,16 @@ struct source {
   int * source_list;
 };
 
+enum field_exchange_type {
+  NOTHING,
+  SOURCE,
+  TARGET,
+};
+
+// some forward declarations
+struct coupling_field_exchange;
+struct field_interpolation;
+
 struct coupling_field {
 
   // general field related information
@@ -88,6 +98,8 @@ struct coupling_field {
 
   struct target *target_locs;
   struct source *source_locs;
+  struct field_interpolation * interpolation;
+  int exchange_type;
 
   // averaging and accumulation
 
@@ -118,6 +130,28 @@ unsigned get_num_pointsets(struct coupling_field field);
  * @return name of the coupling field
  */
 const char * get_coupling_field_name(struct coupling_field * field);
+
+/**
+ * sets the put operation for the coupling field
+ * @param[in,out] field
+ * @param[in]     event_id      event id of the operation
+ * @param[in]     interpolation interpolation to be executed
+ * @remarks the coupling field takes control of the input data, it will be
+ *          free/deleted by the coupling field
+ */
+void set_coupling_field_put(struct coupling_field * field, int event_id,
+                            struct field_interpolation * interpolation);
+
+/**
+ * set the get operation for the coupling field
+ * @param[in,out] field
+ * @param[in]     event_id      event id of the operation
+ * @param[in]     interpolation interpolation to be executed
+ * @remarks the coupling field takes control of the input data, it will be
+ *          free/deleted by the coupling field
+ */
+void set_coupling_field_get(struct coupling_field * field, int event_id,
+                            struct field_interpolation * interpolation);
 
 // destruction of fields
 
