@@ -701,7 +701,12 @@ receive_interpolation_halo_callback(struct communicator * comm,
          max_num_points_to_recv = num_points_to_recv[i];
    }
 
-   if (total_num_points_to_recv == 0)  return;
+   if (total_num_points_to_recv == 0) {
+
+      free(halo_search_data->locations);
+      free(halo_search_data);
+      return;
+   }
 
    int * global_ids;
    int * global_ids_sort_idx;
