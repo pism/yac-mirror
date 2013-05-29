@@ -56,8 +56,6 @@ libyac_a_SOURCES = 							\
 	component.h							\
 	couple_config.c							\
 	couple_config.h							\
-	create_task_list.c                                              \
-	create_task_list.h                                              \
 	data_exchange.c							\
 	data_exchange.h							\
 	dep_list.c							\
@@ -121,7 +119,6 @@ libyac_a_SOURCES = 							\
 	points.c							\
 	points.h							\
 	quicksort.c							\
-	start_search.c							\
 	utils.c		 						\
 	utils.h								\
 	yac_init.c							\

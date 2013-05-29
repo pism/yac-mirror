@@ -34,7 +34,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "component.h"
-#include "create_task_list.h"
 #include "yacpar.h"
 #include "xml/config_xml.h"
 #include "communicator_local.h"

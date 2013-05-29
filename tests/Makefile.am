@@ -7,7 +7,6 @@ test_PROGRAMS_ =							\
 	test_clipping.x							\
 	test_communicator_local.x					\
 	test_communicator_mpi.x						\
-        test_create_task_list.x                                         \
 	test_data_exchange.x						\
 	test_data_exchange_direct.x					\
 	test_data_exchange_direct_coll.x				\
@@ -125,8 +124,6 @@ test_data_exchange_direct_coll_x_SOURCES = test_data_exchange_direct_coll.c
 test_bnd_circle_x_SOURCES = test_bnd_circle.c
 
 test_global_search_x_SOURCES = test_global_search.c
-
-test_create_task_list_x_SOURCES = test_create_task_list.c
 
 test_read_icon_x_SOURCES = test_read_icon.c
 test_read_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)

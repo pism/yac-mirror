@@ -91,13 +91,6 @@ struct coupling_field {
 
   // data exchange
 
-  int *interpolation_id;
-
-  int target_loc_size;
-  int source_loc_size;
-
-  struct target *target_locs;
-  struct source *source_locs;
   struct field_interpolation * interpolation;
   int exchange_type;
 

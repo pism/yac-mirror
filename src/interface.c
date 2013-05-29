@@ -53,6 +53,7 @@
 #include "points.h"
 #include "search.h"
 #include "utils.h"
+#include "couple_config.h"
 
 struct pre_subdomain {
 
@@ -104,6 +105,8 @@ void yac_cfinalize () {
     struct domain * domain = unique_id_to_pointer(list_of_domain_ids[i]);
     free_domain ( domain );
   }
+
+  free_couple_config();
 
   /* close MPI */
 
@@ -763,17 +766,17 @@ void yac_cget ( int const field_id,
    *       - implement restart handling
    **/
 
-  struct field_interpolation *interpolation;
   struct coupling_field *cpl_field;
 
   static int action;
-
-  int n;
 
   *ierr = -1;
   *info = 0;
 
   cpl_field = unique_id_to_pointer(field_id);
+
+  if (cpl_field->exchange_type != TARGET)
+    return;
 
   action = event_check ( cpl_field->event_id );
 
@@ -783,12 +786,7 @@ void yac_cget ( int const field_id,
     return;
   }
 
-  int num_pointsets = get_num_pointsets(*cpl_field);
-
-  for ( n = 0; n < num_pointsets; ++n ) {
-    interpolation = unique_id_to_pointer(cpl_field->interpolation_id[n]);
-    get_field ( interpolation, recv_field );
-  }
+  get_field ( cpl_field->interpolation, recv_field );
 
   *info = 1;
   *ierr = 0;
@@ -868,7 +866,6 @@ void yac_cput ( int const field_id,
    *       - implement restart handling
    **/
 
-  struct field_interpolation *interpolation;
   struct coupling_field *cpl_field;
 
   *ierr = -1;
@@ -885,6 +882,9 @@ void yac_cput ( int const field_id,
   static int end_of_run = 0;
 
   cpl_field = unique_id_to_pointer(field_id);
+
+  if (cpl_field->exchange_type != SOURCE)
+    return;
 
   /* --------------------------------------------------------------------
      Check event
@@ -913,13 +913,7 @@ void yac_cput ( int const field_id,
 
     if ( action == COUPLING && end_of_run == 1 && lag > 0 ) coupling = 0;
 
-    for ( i = 0; i < num_subdomains; i++) {
-      for ( j = 0; j < num_pointsets; j++ ) {
-        interpolation = unique_id_to_pointer(cpl_field->interpolation_id[j]);
-        // Rene: we need to restrict this to  send_field[i][j][*]
-        put_field ( interpolation, send_field );
-      }
-    }
+    put_field ( cpl_field->interpolation, send_field );
 
     *ierr = 0;
 
@@ -998,13 +992,7 @@ void yac_cput ( int const field_id,
      Apply interpolation and send away
      -------------------------------------------------------------------- */
 
-  for ( i = 0; i < num_subdomains; i++) {
-    for ( j = 0; j < num_pointsets; j++ ) {
-       interpolation = unique_id_to_pointer(cpl_field->interpolation_id[j]);
-        // Rene: we need to restrict this to  send_field[i][j][*]
-       put_field ( interpolation, cpl_field->send_field_acc );
-    }
-  }
+  put_field ( cpl_field->interpolation, cpl_field->send_field_acc );
 
   /* --------------------------------------------------------------------
      Initialise memory for the next accumulation
@@ -1034,5 +1022,18 @@ void yac_csearch ( int nbr_comps,
                    int * field_ids,
                    int * ierror ) {
 
-  *ierror = start_search ( nbr_comps, comp_ids, nbr_fields, field_ids );
+  struct component ** components = malloc(nbr_comps * sizeof(*components));
+  for (int i = 0; i < nbr_comps; ++i)
+    components[i] = unique_id_to_pointer(comp_ids[i]);
+  struct coupling_field ** fields = malloc(nbr_fields * sizeof(*fields));
+  for (int i = 0; i < nbr_fields; ++i)
+    fields[i] = unique_id_to_pointer(field_ids[i]);
+
+  setup_couple_config(nbr_comps, components, nbr_fields, fields);
+  enddef_couple_config();
+
+  free(components);
+  free(fields);
+
+  *ierror = 0;
 }
