@@ -734,7 +734,7 @@ static void recv_target_point_location_request_callback(struct communicator * co
 struct field_interpolation *
 new_field_interpolation_tgt_mask(struct coupling_field * field,
                                  struct global_search * search,
-                                 char * other_field_name,
+                                 const char * other_field_name,
                                  unsigned points_idx,
                                  enum field_interpolation_tgt_mask_handling mask_handling) {
 
@@ -807,7 +807,7 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
 struct field_interpolation *
 new_field_interpolation_tgt(struct coupling_field * field,
                             struct global_search * search,
-                            char * other_field_name,
+                            const char * other_field_name,
                             unsigned points_idx) {
 
    return new_field_interpolation_tgt_mask(field, search, other_field_name,

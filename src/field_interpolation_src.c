@@ -822,7 +822,7 @@ static void tgt_point_location_recv_callback(struct communicator * comm,
 struct field_interpolation *
 new_field_interpolation_src(struct coupling_field * field,
                             struct global_search * search,
-                            char * other_field_name,
+                            const char * other_field_name,
                             struct interpolation_method ** methods) {
 
    struct field_interpolation_src * interp_src;

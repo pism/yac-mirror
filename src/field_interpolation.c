@@ -46,7 +46,7 @@
 struct field_interpolation *
 new_field_interpolation_mask(struct coupling_field * field,
                              struct global_search * search,
-                             char * other_field_name,
+                             const char * other_field_name,
                              unsigned is_source, unsigned is_target,
                              struct interpolation_method ** methods,
                              unsigned points_idx,
@@ -71,7 +71,7 @@ new_field_interpolation_mask(struct coupling_field * field,
 struct field_interpolation *
 new_field_interpolation(struct coupling_field * field,
                         struct global_search * search,
-                        char * other_field_name,
+                        const char * other_field_name,
                         unsigned is_source, unsigned is_target,
                         struct interpolation_method ** methods,
                         unsigned points_idx) {
