@@ -118,7 +118,7 @@
 					<enforce_write_restart>true</enforce_write_restart>
 			</transient_couple>
 			
-			<transient_couple transient_id="3">
+			<transient_couple transient_id="4">
 				<source component_ref="2" />
 				<target component_ref="1" />
 				<timestep>
