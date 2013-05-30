@@ -119,7 +119,7 @@ int main () {
     return TEST_EXIT_CODE;
   }
 
-  yac_cinit ();
+  yac_cinit ("coupling.xml", "coupling.xsd");
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -231,7 +231,7 @@ int main () {
 #ifdef VERBOSE
   printf (". main: calling yac_csearch\n");
 #endif
-  yac_csearch ( nbr_active_comps, comp_ids, nbr_fields, field_ids, &ierror );
+  yac_csearch ( nbr_active_comps, comp_ids, 2, field_ids, &ierror );
 
   free(global_comp_ids);
   free(comp_ids);
