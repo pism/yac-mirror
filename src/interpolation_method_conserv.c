@@ -1526,6 +1526,21 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
 
   // send the next header message
 
+  // even though the following part looks rather simple, you have to be really
+  // careful when changing it
+  // do_search_final_conserv has to be called once all accept messages and all
+  // weight messages have been received. It is only allowed to be called ONCE by
+  // EITHER recv_callback_accepts or recv_callback_weights. It is possible that
+  // both routines are on the stack. So you have to ensure, that only call on
+  // the stack sees:
+  // "data->num_accepts_messages_to_receive == 0 &&
+  //  data->num_weights_messages_to_receive == 0"
+  // On the other hand you also have to ensure that when calling
+  // comm_recv_callback the respective message counter
+  // (num_accepts_messages_to_receive or num_weights_messages_to_receive) is
+  // correct. Because otherwise comm_recv_callback will be called to often,
+  // which causes a deadlock in enddef_interpolation_method_conserv.
+
   if ( data->num_weights_messages_to_receive > 1 ) {
 
     data->num_weights_messages_to_receive--;
@@ -1559,8 +1574,6 @@ recv_callback_accepts ( struct communicator * comm,
                         struct comm_message message,
                         void * user_data ) {
 
-  int * target_cell_ids;
-
   unsigned * nbr_items = (unsigned *)(message.buffer);
   unsigned    src_rank = (unsigned)(message.src_rank);
 
@@ -1569,8 +1582,6 @@ recv_callback_accepts ( struct communicator * comm,
 
   data = user_data;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
-
-  target_cell_ids = malloc (nbr_items[0] * sizeof(*target_cell_ids) );
 
   // receive list of target cell IDs that can be processed by the master
 
@@ -1590,18 +1601,33 @@ recv_callback_accepts ( struct communicator * comm,
 
   // send the next header message
 
+  // even though the following part looks rather simple, you have to be really
+  // careful when changing it
+  // do_search_final_conserv has to be called once all accept messages and all
+  // weight messages have been received. It is only allowed to be called ONCE by
+  // EITHER recv_callback_accepts or recv_callback_weights. It is possible that
+  // both routines are on the stack. So you have to ensure, that only call on
+  // the stack sees:
+  // "data->num_accepts_messages_to_receive == 0 &&
+  //  data->num_weights_messages_to_receive == 0"
+  // On the other hand you also have to ensure that when calling
+  // comm_recv_callback the respective message counter
+  // (num_accepts_messages_to_receive or num_weights_messages_to_receive) is
+  // correct. Because otherwise comm_recv_callback will be called to often,
+  // which causes a deadlock in enddef_interpolation_method_conserv.
+
   data->num_accepts_messages_to_receive--;
 
-  if ( data->num_accepts_messages_to_receive > 0 )
+  if ( data->num_accepts_messages_to_receive > 0 ) {
+
     comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header2_exchange,
                          comm, user_data, recv_callback_accepts, NULL );
 
-  if ( data->num_weights_messages_to_receive == 0 &&
-       data->num_accepts_messages_to_receive == 0 )
-    do_search_final_conserv ( data );
+  } else if ( data->num_weights_messages_to_receive == 0) {
 
-  free(target_cell_ids);
+    do_search_final_conserv ( data );
+  }
 }
 
 // -----------------------------------------------------------------------------
