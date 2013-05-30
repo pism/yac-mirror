@@ -13,10 +13,10 @@
 			<simulated>ocean</simulated>
 			<transients>
 				<transient id_ref="1" uses_grid="1" />
-				<transient id_ref="2" uses_grid="2" />
-				<transient id_ref="3" uses_grid="3" />
-				<transient id_ref="4" uses_grid="4" />
-				<transient id_ref="5" uses_grid="5" />
+				<transient id_ref="2" uses_grid="1" />
+				<transient id_ref="3" uses_grid="1" />
+				<transient id_ref="4" uses_grid="1" />
+				<transient id_ref="5" uses_grid="1" />
 			</transients>
 		</component>
 		<component id="2">
@@ -27,8 +27,8 @@
 				<transient id_ref="1" uses_grid="2" />
 				<transient id_ref="2" uses_grid="2" />
 				<transient id_ref="3" uses_grid="2" />
-				<transient id_ref="4" uses_grid="6" />
-				<transient id_ref="5" uses_grid="6" />
+				<transient id_ref="4" uses_grid="2" />
+				<transient id_ref="5" uses_grid="2" />
 			</transients>
 		</component>
 		<component id="3">
@@ -36,10 +36,10 @@
 			<model>...</model>
 			<simulated>atmosphere</simulated>
 			<transients>
-				<transient id_ref="6" uses_grid="2" />
-				<transient id_ref="7" uses_grid="2" />
-				<transient id_ref="8" uses_grid="2" />
-				<transient id_ref="9" uses_grid="6" />
+				<transient id_ref="6" uses_grid="3" />
+				<transient id_ref="7" uses_grid="3" />
+				<transient id_ref="8" uses_grid="3" />
+				<transient id_ref="9" uses_grid="3" />
 			</transients>
 		</component>
 	</components>
@@ -60,9 +60,6 @@
 		<grid id="1" alias_name="grid1" />
 		<grid id="2" alias_name="grid2" />
 		<grid id="3" alias_name="grid3" />
-		<grid id="4" alias_name="grid4" />
-		<grid id="5" alias_name="grid5" />
-		<grid id="6" alias_name="grid6" />
 	</grids>
 	
 	<dates>
@@ -94,7 +91,7 @@
 				<mask_value>999.0</mask_value>
 				<debug_mode output_done_by="source"
 					before_interpolation="true" />
-                <enforce_write_restart>true</enforce_write_restart>
+				<enforce_write_restart>true</enforce_write_restart>
 			</transient_couple>
 			
 			<transient_couple transient_id="2">
