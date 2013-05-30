@@ -60,11 +60,11 @@
 /** Elementary definition of the whole system
 
 */
-     void yac_init ();
-     void yac_cinit ();
+     void yac_init ( const char * xml_filename, const char * schema_filename ) ;
+     void yac_cinit ( const char * xml_filename, const char * schema_filename );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB0 ( yac_init, YAC_INIT, yac_init )
+     FCALLSCSUB2 ( yac_init, YAC_INIT, yac_init, STRING, STRING )
 #endif
 
 /* -------------------------------------------------------------------------------- */
