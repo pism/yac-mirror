@@ -41,7 +41,8 @@
 #include "geometry.h"
 #include "utils.h"
 
-const double area_tol = 1e-6;
+// area tolerance (100 m*m = 0.0001 km*km)
+const double area_tol = 1e-4;
 
 static void LLtoXYZ_(double lon, double lat, struct vector_3d * p_out );
 

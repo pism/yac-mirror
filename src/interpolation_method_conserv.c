@@ -148,6 +148,7 @@ struct weight_provenance {
   int nbr_weights;
   struct weight * weight;
   int cell_can_be_interpolated;
+  double weight_tolerance;
 };
 
   struct send_buffer {
@@ -927,7 +928,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
       for ( m = 0; m < weight_provenance[n].nbr_weights; m++ )
         weight_sum -= weight_provenance[n].weight[m].value;
 
-      if ( fabs(weight_sum) < area_tol ) {
+      if ( fabs(weight_sum) < weight_provenance[n].weight_tolerance ) {
 
         user_data->num_interpolated_cells[0]++;
 
@@ -1182,6 +1183,16 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     ENSURE_ARRAY_SIZE ( weights, nmaxWeights, nSourceCells );
 
     polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weights, &polygons );
+
+    double target_cell_area = girards_area(polygons.target);
+
+    //! \todo how to we handle the case when the area of the target cell is
+    //!       around the area tolerance of the computation
+    // if (target_cell_area <= area_tol * 100)
+      // abort_message("ERROR: target cell is too small\n", __FILE__, __LINE__);
+
+    // scale area tolerance to target cell area
+    weight_provenance[n].weight_tolerance = area_tol / target_cell_area;
 
     for ( i = 0; i < nSourceCells; ++i )
       weight_provenance[n].weight[i].value = weights[i];
