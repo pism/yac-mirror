@@ -45,19 +45,6 @@
 
 // general coupling field struct
 
-struct target {
-  int source_rank;
-  int source_list_len;
-  int *source_list;
-  int offset;
-};
-
-struct source {
-  int target_rank;
-  int source_list_len;
-  int * source_list;
-};
-
 enum field_exchange_type {
   NOTHING,
   SOURCE,
