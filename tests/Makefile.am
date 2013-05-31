@@ -63,7 +63,7 @@ noinst_PROGRAMS = $(test_PROGRAMS_)					\
 	test_field_interpolation_parallel4.x				\
 	test_interpolation_method_conserv_parallel.x			\
 	test_interpolation_method_nnn_parallel.x			\
-	test_couple_config_1.x
+	test_couple_config.x
 
 test_area_x_SOURCES = test_area.c
 
@@ -156,7 +156,7 @@ test_interpolation_method_nnn_parallel_x_SOURCES = test_interpolation_method_nnn
 
 test_geometry_x_SOURCES = test_geometry.c
 
-test_couple_config_1_x_SOURCES = test_couple_config_1.c
+test_couple_config_x_SOURCES = test_couple_config.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
 	-I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) -I$(srcdir)/../src/xml
