@@ -64,8 +64,7 @@ enum field_exchange_type {
   TARGET,
 };
 
-// some forward declarations
-struct coupling_field_exchange;
+// forward declaration
 struct field_interpolation;
 
 struct coupling_field {
@@ -77,7 +76,6 @@ struct coupling_field {
   int local_comp_id;
   int global_comp_id;
   int global_field_id;
-  int event_id;
 
   struct domain * domain;
 
@@ -91,14 +89,23 @@ struct coupling_field {
 
   // data exchange
 
-  struct field_interpolation * interpolation;
   int exchange_type;
 
-  // averaging and accumulation
-
-  int time_accumulation_count;
-  double ***send_field_acc;
-
+  union {
+    struct {
+      struct {
+        int event_id;
+        struct field_interpolation * interpolation;
+        int time_accumulation_count;
+        double ***send_field_acc;
+      } * puts;
+      unsigned num_puts;
+    } put;
+    struct {
+      int event_id;
+      struct field_interpolation * interpolation;
+    } get;
+  } exchange_data;
 };
 
 // initialisation of fields

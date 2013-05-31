@@ -87,25 +87,30 @@ const char * get_coupling_field_name(struct coupling_field * field) {
   return field->name;
 }
 
-static void
-init_coupling_field_exchange(struct coupling_field * field,
-                             int event_id,
-                             struct field_interpolation * interpolation) {
-
-   field->send_field_acc  = NULL;
-   field->time_accumulation_count = 0;
-   field->event_id = event_id;
-   field->interpolation = interpolation;
-}
-
 void set_coupling_field_put(struct coupling_field * field, int event_id,
                             struct field_interpolation * interpolation) {
 
-   if (field->exchange_type != NOTHING)
-      abort_message("ERROR: a put or get operation has already been set\n",
+   if (field->exchange_type == TARGET)
+      abort_message("ERROR: a get operation has already been set\n",
                     __FILE__, __LINE__);
-   field->exchange_type = SOURCE;
-   init_coupling_field_exchange(field, event_id, interpolation);
+
+   if (field->exchange_type == NOTHING) {
+      field->exchange_data.put.puts = NULL;
+      field->exchange_data.put.num_puts = 0;
+      field->exchange_type = SOURCE;
+   }
+
+   unsigned num_puts = field->exchange_data.put.num_puts;
+   field->exchange_data.put.num_puts++;
+
+   field->exchange_data.put.puts =
+      realloc(field->exchange_data.put.puts, (num_puts + 1) *
+              sizeof(*(field->exchange_data.put.puts)));
+
+   field->exchange_data.put.puts[num_puts].event_id = event_id;
+   field->exchange_data.put.puts[num_puts].interpolation = interpolation;
+   field->exchange_data.put.puts[num_puts].time_accumulation_count = 0;
+   field->exchange_data.put.puts[num_puts].send_field_acc = NULL;
 }
 
 void set_coupling_field_get(struct coupling_field * field, int event_id,
@@ -115,7 +120,8 @@ void set_coupling_field_get(struct coupling_field * field, int event_id,
       abort_message("ERROR: a put or get operation has already been set\n",
                     __FILE__, __LINE__);
    field->exchange_type = TARGET;
-   init_coupling_field_exchange(field, event_id, interpolation);
+   field->exchange_data.get.event_id = event_id;
+   field->exchange_data.get.interpolation = interpolation;
 }
 
 void free_field(struct coupling_field * cpl_field) {
@@ -125,24 +131,39 @@ void free_field(struct coupling_field * cpl_field) {
   unsigned num_subdomains = get_num_subdomains(cpl_field->domain);
   unsigned num_pointsets = cpl_field->num_pointsets;
 
-  if (cpl_field->exchange_type != NOTHING) {
+  if (cpl_field->exchange_type == SOURCE) {
 
-    cpl_field->time_accumulation_count = 0;
-    cpl_field->exchange_type = NOTHING;
+    for (unsigned put_idx = 0; put_idx < cpl_field->exchange_data.put.num_puts;
+         ++put_idx) {
 
-    if (cpl_field->send_field_acc != NULL) {
+      int event_id = cpl_field->exchange_data.put.puts[put_idx].event_id;
+      struct field_interpolation * interpolation =
+        cpl_field->exchange_data.put.puts[put_idx].interpolation;
+      double ***send_field_acc =
+        cpl_field->exchange_data.put.puts[put_idx].send_field_acc;
 
-      for (unsigned i = 0; i < num_subdomains; ++i) {
+      if (send_field_acc != NULL) {
+        for (unsigned i = 0; i < num_subdomains; ++i) {
 
-        for (unsigned j = 0; j < num_pointsets; ++j)
-          free(cpl_field->send_field_acc[i][j]);
+          for (unsigned j = 0; j < num_pointsets; ++j)
+            free(send_field_acc[i][j]);
 
-        free(cpl_field->send_field_acc[i]);
+          free(send_field_acc[i]);
+        }
+        free(send_field_acc);
       }
-      free(cpl_field->send_field_acc);
+
+      event_free(event_id);
+      delete_field_interpolation(interpolation);
     }
 
-    event_free(cpl_field->event_id);
-    delete_field_interpolation(cpl_field->interpolation);
+    free(cpl_field->exchange_data.put.puts);
+
+  } else if (cpl_field->exchange_type == TARGET) {
+
+    event_free(cpl_field->exchange_data.get.event_id);
+    delete_field_interpolation(cpl_field->exchange_data.get.interpolation);
   }
+
+  cpl_field->exchange_type = NOTHING;
 }
