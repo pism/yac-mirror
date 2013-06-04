@@ -49,6 +49,8 @@
 
 int main (void) {
 
+#ifdef USE_XML2
+
   init_mpi_comm ( &world_comm );
 
   if (get_comm_size(world_comm) != 3) {
@@ -371,4 +373,10 @@ int main (void) {
   comm_finalize(MPI);
 
   return TEST_EXIT_CODE;
+
+#else // USE_XML2
+
+  return EXIT_SKIP_TEST;
+
+#endif // USE_XML2
 }

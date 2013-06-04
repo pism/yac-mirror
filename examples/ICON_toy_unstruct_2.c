@@ -71,6 +71,8 @@ void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
 int main () {
 
+#ifdef USE_XML2
+
   // Initialisation of MPI
 
   MPI_Init (0, NULL);
@@ -319,7 +321,15 @@ int main () {
   free(cell_in_reg2d_point_data);
   free(cell_in_unstruct_point_data);
 
-  return TEST_EXIT_CODE;
+  return EXIT_SUCCESS;
+
+#else
+
+  fprintf(stderr, "ERROR: ICON_toy requires XML2\n");
+
+  return EXIT_FAILURE;
+
+#endif // USE_XML2
 }
 
 void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,

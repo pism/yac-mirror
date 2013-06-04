@@ -53,6 +53,8 @@ void yac_cdef_comp_dummy ( char const * comp_name, int * comp_ids );
 
 int main () {
 
+#ifdef USE_XML2
+
    int rank;
    int npes;
    int argc;
@@ -239,7 +241,16 @@ int main () {
 
   MPI_Finalize();
 
-  return TEST_EXIT_CODE;
+  return EXIT_SUCCESS;
+
+#else
+
+  fprintf(stderr, "ERROR: task_list example requires XML2\n");
+
+  return EXIT_FAILURE;
+
+#endif // USE_XML2
+
 }
 #else
 #include <stdlib.h>

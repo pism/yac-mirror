@@ -66,6 +66,8 @@ void compute_reg2d_decomp(int num_points[2], int total_num_procs, int * num_proc
 
 int main () {
 
+#ifdef USE_XML2
+
   // Initialisation of MPI
 
   MPI_Init (0, NULL);
@@ -483,7 +485,15 @@ int main () {
   free(global_x_vertices);
   free(global_y_vertices);
 
-  return TEST_EXIT_CODE;
+  return EXIT_SUCCESS;
+
+#else
+
+  fprintf(stderr, "ERROR: ICON_toy requires XML2\n");
+
+  return EXIT_FAILURE;
+
+#endif // USE_XML2
 }
 
 void compute_reg2d_decomp(int num_points[2], int total_num_procs, int * num_procs) {

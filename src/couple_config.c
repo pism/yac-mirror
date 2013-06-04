@@ -54,6 +54,8 @@
 #include "field_interpolation_src.h"
 #include "field_interpolation_tgt.h"
 
+#ifdef USE_XML2
+
 enum couple_status {
   INITIALISED  = 0,
   FINILISED    = 1,
@@ -890,3 +892,18 @@ void free_couple_config() {
 
   couple_config.status = FREED;
 }
+
+#else // USE_XML2
+
+void setup_couple_config(unsigned num_components,
+                         struct component * components[num_components],
+                         unsigned num_fields,
+                         struct coupling_field * coupling_fields[num_fields]) {
+#ifdef VERBOSE
+  fprintf (stderr, "WARNING: Compiled without xml support!\n");
+#endif
+}
+void enddef_couple_config() {return;}
+void free_couple_config() {return;}
+
+#endif // USE_XML2
