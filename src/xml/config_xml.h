@@ -369,6 +369,7 @@ const char * get_component_simulated_by_component_id(const int component_id);
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns number of \<transient\> child elements of \<component\>
  */
+// TODO rename
 int get_number_of_transients_in_component(const int component_index);
 
 /**
@@ -379,6 +380,7 @@ int get_number_of_transients_in_component(const int component_index);
  * @param component_id  ID specifying a \<component\> element
  * @returns number of \<transient\> child elements of \<component\>
  */
+// TODO rename
 int get_number_of_transients_in_component_by_component_id(
       const int component_id);
 
@@ -398,6 +400,7 @@ int get_number_of_transients_in_component_by_component_id(
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @param transient[]      transient[] to set attributes
  */
+// TODO rename
 void get_transients_in_component(const int component_index,
       transient transient[]);
 
@@ -415,6 +418,7 @@ void get_transients_in_component(const int component_index,
  * @param component_id  ID specifying a \<component\> element
  * @param transient[]   transient[] to set attributes
  */
+// TODO rename
 void get_transients_in_component_by_component_id(const int component_id,
       transient transient[]);
 
@@ -432,6 +436,7 @@ void get_transients_in_component_by_component_id(const int component_id,
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @param transient_id     ID specifying a \<transient\> element
  */
+// TODO rename
 int get_grid_id_by_transient_id_in_component(const int component_index,
       const int transient_id);
 
@@ -447,6 +452,7 @@ int get_grid_id_by_transient_id_in_component(const int component_index,
  * @param component_id  ID specifying a \<component\> element
  * @param transient_id  ID specifying a \<transient\> element
  */
+// TODO rename
 int get_grid_id_by_transient_id_by_component_id(const int component_id,
       const int transient_id);
 
@@ -630,6 +636,7 @@ const char * get_end_date();
 /**
  * @returns value of \<timestep_unit\> element
  */
+// TODO enum
 const char * get_timestep_unit();
 
 
@@ -638,7 +645,7 @@ const char * get_timestep_unit();
 
 
 /**
- * @returns number of \<component\> elements
+ * @returns number of \<couple\> elements
  */
 int get_number_of_couples();
 
