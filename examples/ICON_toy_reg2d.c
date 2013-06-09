@@ -308,7 +308,7 @@ int main () {
   component = unique_id_to_pointer(comp_id);
   global_comp_id = component->global_comp_id;
  
-  nbr_fields = get_number_of_transients_in_component_by_component_id(global_comp_id);
+  nbr_fields = get_number_of_transient_grid_refs_by_component_id(global_comp_id);
 #ifdef VERBOSE
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
 #endif

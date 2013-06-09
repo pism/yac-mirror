@@ -447,10 +447,18 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
       exit(EXIT_FAILURE);
     }
 
-    int source_grid_id = get_source_grid_id(couple_idx, transient_idx);
+	int source_transient_grid_ref_id = 
+	  get_source_transient_grid_ref_id(couple_idx, transient_idx);
+	int source_grid_id = 
+	  get_grid_id_by_transient_grid_ref_id_by_component_id(source_comp_id, 
+	  source_transient_grid_ref_id);
     const char * source_grid_name =
       get_grid_alias_name_by_grid_id(source_grid_id);
-    int target_grid_id = get_target_grid_id(couple_idx, transient_idx);
+    int target_transient_grid_ref_id = 
+	  get_target_transient_grid_ref_id(couple_idx, transient_idx);
+	int target_grid_id = 
+	  get_grid_id_by_transient_grid_ref_id_by_component_id(target_comp_id, 
+	  target_transient_grid_ref_id);
     const char * target_grid_name =
       get_grid_alias_name_by_grid_id(target_grid_id);
 
