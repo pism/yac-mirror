@@ -172,7 +172,7 @@ int main () {
   component = unique_id_to_pointer(comp_id);
   global_comp_id = component->global_comp_id;
  
-  nbr_fields = get_number_of_transient_grid_refs_by_component_id(global_comp_id);
+  nbr_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
   
 #ifdef VERBOSE
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
@@ -183,7 +183,7 @@ int main () {
     cpl_field = unique_id_to_pointer ( field_ids[i] );
 
     // these two lines need to go into yac_cdef_field
-    cpl_field->global_field_id = get_transient_id_by_transient_standard_name ( fieldName[i] );
+    cpl_field->global_field_id = yac_xml_get_transient_id_by_transient_standard_name ( fieldName[i] );
     cpl_field->global_comp_id  = global_comp_id;
   }
 

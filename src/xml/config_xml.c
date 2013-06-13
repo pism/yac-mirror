@@ -42,8 +42,8 @@
 //* macros and constants representing xml elements and attributes *************/
 
 
-// first \<transient\> is element of index 3 in \<couple\>
-#define FIRSTTRANSIENT 2
+// first \<transient_couple\> is element of index 3 in \<couple\>
+#define FIRSTTRANSIENTCOUPLE 2
 
 // names of xml elements and attributes
 static const char UTF8[] = "UTF-8";
@@ -270,7 +270,7 @@ static int is_numeric(const char * s);
 
 //* init and destroy **********************************************************/
 
-void init_config_xml(const char * xml_filename, const char * schema_filename) {
+void yac_xml_init_config_xml(const char * xml_filename, const char * schema_filename) {
    document = NULL;
    coupling = NULL;
 
@@ -325,24 +325,24 @@ void init_config_xml(const char * xml_filename, const char * schema_filename) {
    xmlCleanupParser();
 }
 
-void free_xml_string(const char * string) {
+void yac_xml_free_xml_string(const char * string) {
    xmlFree((void *) string);
 }
 
-void free_xml_component(component * component) {
+void yac_xml_free_xml_component(component * component) {
    free(component);
 }
 
-void free_xml_components(component * components) {
+void yac_xml_free_xml_components(component * components) {
    free(components);
 }
 
-void free_xml_transient(transient * transient) {
+void yac_xml_free_xml_transient(transient * transient) {
    xmlFree((void *) transient->name);
    free(transient);
 }
 
-void free_xml_transients(transient * transients, const int n) {
+void yac_xml_free_xml_transients(transient * transients, const int n) {
    int i;
    for (i = 0; i < n; i++) {
       xmlFree((void *) transients[i].name);
@@ -350,12 +350,12 @@ void free_xml_transients(transient * transients, const int n) {
    free(transients);
 }
 
-void free_xml_grid(grid * grid) {
+void yac_xml_free_xml_grid(grid * grid) {
    xmlFree((void *) grid->name);
    free(grid);
 }
 
-void free_xml_grids(grid * grids, const int n) {
+void yac_xml_free_xml_grids(grid * grids, const int n) {
    int i;
    for (i = 0; i < n; i++) {
       xmlFree((void *) grids[i].name);
@@ -363,7 +363,7 @@ void free_xml_grids(grid * grids, const int n) {
    free(grids);
 }
 
-void destroy_config_xml() {
+void yac_xml_destroy_config_xml() {
    if (document != NULL) {
       xmlFreeDoc(document);
    }
@@ -381,12 +381,12 @@ void destroy_config_xml() {
 
 //* interface functions for \<components\> ************************************/
 
-int get_number_of_components() {
+int yac_xml_get_number_of_components() {
    check_init(__LINE__);
    return no_of_components;
 }
 
-int component_name_exists_in_xml(const char * component_name) {
+int yac_xml_component_name_exists_in_xml(const char * component_name) {
    check_init(__LINE__);
 
    // input string well-formed?
@@ -417,7 +417,7 @@ int component_name_exists_in_xml(const char * component_name) {
    return 0;
 }
 
-int component_id_exists_in_xml(const int component_id) {
+int yac_xml_component_id_exists_in_xml(const int component_id) {
    check_init(__LINE__);
 
    xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
@@ -429,7 +429,7 @@ int component_id_exists_in_xml(const int component_id) {
    return 0;
 }
 
-int get_component_id(const int component_index) {
+int yac_xml_get_component_id(const int component_index) {
    check_component_parameter(component_index, __LINE__);
 
    xmlNodePtr component_node = get_component_node(component_index);
@@ -441,7 +441,7 @@ int get_component_id(const int component_index) {
    return ret;
 }
 
-int get_component_id_by_component_name(const char * component_name) {
+int yac_xml_get_component_id_by_component_name(const char * component_name) {
    check_string(component_name, __LINE__);
 
    xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
@@ -468,7 +468,7 @@ int get_component_id_by_component_name(const char * component_name) {
    return ret;
 }
 
-void get_component(const int component_index, component * component) {
+void yac_xml_get_component(const int component_index, component * component) {
    check_component_parameter(component_index, __LINE__);
    check_component_pointer(component, __LINE__);
 
@@ -483,7 +483,7 @@ void get_component(const int component_index, component * component) {
    xmlFree(id_value);
 }
 
-void get_component_by_component_id(const int component_id,
+void yac_xml_get_component_by_component_id(const int component_id,
       component * component) {
    check_init(__LINE__);
    check_component_pointer(component, __LINE__);
@@ -502,16 +502,16 @@ void get_component_by_component_id(const int component_id,
    xmlFree(id_value);
 }
 
-void get_component_by_component_name(const char * component_name,
+void yac_xml_get_component_by_component_name(const char * component_name,
       component * component) {
    check_string(component_name, __LINE__);
    check_component_pointer(component, __LINE__);
 
-   int id = get_component_id_by_component_name(component_name);
-   get_component_by_component_id(id, component);
+   int id = yac_xml_get_component_id_by_component_name(component_name);
+   yac_xml_get_component_by_component_id(id, component);
 }
 
-const char * get_component_name(const int component_index) {
+const char * yac_xml_get_component_name(const int component_index) {
    check_component_parameter(component_index, __LINE__);
 
    xmlNodePtr component_node = get_component_node(component_index);
@@ -519,7 +519,7 @@ const char * get_component_name(const int component_index) {
    return (const char *) name_node->children->content;
 }
 
-const char * get_component_name_by_component_id(const int component_id) {
+const char * yac_xml_get_component_name_by_component_id(const int component_id) {
    check_init(__LINE__);
 
    xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
@@ -530,7 +530,7 @@ const char * get_component_name_by_component_id(const int component_id) {
    return (const char *) name_node->children->content;
 }
 
-const char * get_component_model(const int component_index) {
+const char * yac_xml_get_component_model(const int component_index) {
    check_component_parameter(component_index, __LINE__);
 
    xmlNodePtr component_node = get_component_node(component_index);
@@ -538,7 +538,7 @@ const char * get_component_model(const int component_index) {
    return (const char *) model_node->children->content;
 }
 
-const char * get_component_model_by_component_id(const int component_id) {
+const char * yac_xml_get_component_model_by_component_id(const int component_id) {
    check_init(__LINE__);
 
    xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
@@ -549,7 +549,7 @@ const char * get_component_model_by_component_id(const int component_id) {
    return (const char *) name_node->children->content;
 }
 
-const char * get_component_simulated(const int component_index) {
+const char * yac_xml_get_component_simulated(const int component_index) {
    check_component_parameter(component_index, __LINE__);
 
    xmlNodePtr component_node = get_component_node(component_index);
@@ -557,7 +557,7 @@ const char * get_component_simulated(const int component_index) {
    return (const char *) simulated_node->children->content;
 }
 
-const char * get_component_simulated_by_component_id(const int component_id) {
+const char * yac_xml_get_component_simulated_by_component_id(const int component_id) {
    check_init(__LINE__);
 
    xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
@@ -568,7 +568,7 @@ const char * get_component_simulated_by_component_id(const int component_id) {
    return (const char *) simulated_node->children->content;
 }
 
-int get_number_of_transient_grid_refs(const int component_index) {
+int yac_xml_get_number_of_transient_grid_refs(const int component_index) {
    check_component_parameter(component_index, __LINE__);
 
    xmlNodePtr component_node = get_component_node(component_index);
@@ -578,7 +578,7 @@ int get_number_of_transient_grid_refs(const int component_index) {
          TRANSIENT_GRID_REF);
 }
 
-int get_number_of_transient_grid_refs_by_component_id(const int component_id) {
+int yac_xml_get_number_of_transient_grid_refs_by_component_id(const int component_id) {
    check_init(__LINE__);
 
    xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
@@ -592,7 +592,7 @@ int get_number_of_transient_grid_refs_by_component_id(const int component_id) {
          TRANSIENT_GRID_REF);
 }
 
-int get_transient_grid_ref_id(const int component_index,
+int yac_xml_get_transient_grid_ref_id(const int component_index,
       const int transient_grid_ref_index) {
    check_component_parameters(component_index, transient_grid_ref_index,
          __LINE__);
@@ -609,7 +609,7 @@ int get_transient_grid_ref_id(const int component_index,
    return id;
 }
 
-int get_transient_grid_ref_id_by_component_id(const int component_id,
+int yac_xml_get_transient_grid_ref_id_by_component_id(const int component_id,
       const int transient_grid_ref_index) {
    check_init(__LINE__);
 
@@ -632,7 +632,7 @@ int get_transient_grid_ref_id_by_component_id(const int component_id,
    return id;
 }
 
-int get_transient_id_by_transient_grid_ref_id(const int component_index,
+int yac_xml_get_transient_id_by_transient_grid_ref_id(const int component_index,
       const int transient_grid_ref_id) {
    check_component_parameter(component_index, __LINE__);
 
@@ -653,7 +653,7 @@ int get_transient_id_by_transient_grid_ref_id(const int component_index,
    return id;
 }
 
-int get_transient_id_by_transient_grid_ref_id_by_component_id(
+int yac_xml_get_transient_id_by_transient_grid_ref_id_by_component_id(
       const int component_id, const int transient_grid_ref_id) {
    check_init(__LINE__);
 
@@ -677,7 +677,7 @@ int get_transient_id_by_transient_grid_ref_id_by_component_id(
    return id;
 }
 
-int get_grid_id_by_transient_grid_ref_id(const int component_index,
+int yac_xml_get_grid_id_by_transient_grid_ref_id(const int component_index,
       const int transient_grid_ref_id) {
    check_component_parameter(component_index, __LINE__);
 
@@ -697,7 +697,7 @@ int get_grid_id_by_transient_grid_ref_id(const int component_index,
    return id;
 }
 
-int get_grid_id_by_transient_grid_ref_id_by_component_id(const int component_id,
+int yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(const int component_id,
       const int transient_grid_ref_id) {
    check_init(__LINE__);
 
@@ -723,12 +723,12 @@ int get_grid_id_by_transient_grid_ref_id_by_component_id(const int component_id,
 
 //* interface functions for \<transients\> ************************************/
 
-int get_number_of_transients() {
+int yac_xml_get_number_of_transients() {
    check_init(__LINE__);
    return no_of_transients;
 }
 
-int get_transient_id_by_transient_standard_name(
+int yac_xml_get_transient_id_by_transient_standard_name(
       const char * transient_standard_name) {
    check_string(transient_standard_name, __LINE__);
 
@@ -748,7 +748,7 @@ int get_transient_id_by_transient_standard_name(
    return ret;
 }
 
-int transient_id_exists_in_xml(const int transient_id) {
+int yac_xml_transient_id_exists_in_xml(const int transient_id) {
    check_init(__LINE__);
 
    xmlNodePtr transients_node = get_node_by_name(coupling, TRANSIENTS);
@@ -761,7 +761,7 @@ int transient_id_exists_in_xml(const int transient_id) {
    return 0; // not found
 }
 
-const char * get_transient_standard_name_by_transient_id(const int transient_id) {
+const char * yac_xml_get_transient_standard_name_by_transient_id(const int transient_id) {
    check_init(__LINE__);
    check_transient_id(transient_id, __LINE__);
 
@@ -772,7 +772,7 @@ const char * get_transient_standard_name_by_transient_id(const int transient_id)
          (const xmlChar *) TRANSIENT_STANDARD_NAME);
 }
 
-int transient_standard_name_exists_in_xml(const char * transient_standard_name) {
+int yac_xml_transient_standard_name_exists_in_xml(const char * transient_standard_name) {
    check_init(__LINE__);
 
    xmlNodePtr transients_node = get_node_by_name(coupling, TRANSIENTS);
@@ -785,7 +785,7 @@ int transient_standard_name_exists_in_xml(const char * transient_standard_name) 
    return 0; // not found
 }
 
-void get_transient(const int transient_index, transient * transient) {
+void yac_xml_get_transient(const int transient_index, transient * transient) {
    check_transient_parameter(transient_index, __LINE__);
    check_transient_pointer(transient, __LINE__);
 
@@ -800,7 +800,7 @@ void get_transient(const int transient_index, transient * transient) {
    xmlFree(id_value);
 }
 
-void get_transient_by_id(const int transient_id, transient * transient) {
+void yac_xml_get_transient_by_id(const int transient_id, transient * transient) {
    check_init(__LINE__);
    check_transient_pointer(transient, __LINE__);
 
@@ -819,7 +819,7 @@ void get_transient_by_id(const int transient_id, transient * transient) {
    abort_message(message, __FILE__, __LINE__);
 }
 
-void get_all_transients(transient transients[]) {
+void yac_xml_get_all_transients(transient transients[]) {
    check_init(__LINE__);
    check_transient_pointer(transients, __LINE__);
 
@@ -848,12 +848,12 @@ void get_all_transients(transient transients[]) {
 
 //* interface functions for \<grids\> *****************************************/
 
-int get_number_of_grids() {
+int yac_xml_get_number_of_grids() {
    check_init(__LINE__);
    return no_of_grids;
 }
 
-int grid_id_exists_in_xml(const int grid_id) {
+int yac_xml_grid_id_exists_in_xml(const int grid_id) {
    check_init(__LINE__);
 
    xmlNodePtr grids_node = get_node_by_name(coupling, GRIDS);
@@ -866,7 +866,7 @@ int grid_id_exists_in_xml(const int grid_id) {
    return 0; // not found
 }
 
-const char * get_grid_alias_name_by_grid_id(const int grid_id) {
+const char * yac_xml_get_grid_alias_name_by_grid_id(const int grid_id) {
    check_grid_id(grid_id, __LINE__);
 
    xmlNodePtr grids_node = get_node_by_name(coupling, GRIDS);
@@ -875,7 +875,7 @@ const char * get_grid_alias_name_by_grid_id(const int grid_id) {
    return (const char *) xmlGetProp(grid_node, (const xmlChar *) ALIAS_NAME);
 }
 
-void get_grid(const int grid_index, grid * grid) {
+void yac_xml_get_grid(const int grid_index, grid * grid) {
    check_grid_parameter(grid_index, __LINE__);
    check_grid_pointer(grid, __LINE__);
 
@@ -888,7 +888,7 @@ void get_grid(const int grid_index, grid * grid) {
    xmlFree(id_value);
 }
 
-void get_grid_by_id(const int grid_id, grid * grid) {
+void yac_xml_get_grid_by_id(const int grid_id, grid * grid) {
    check_grid_id(grid_id, __LINE__);
    check_grid_pointer(grid, __LINE__);
 
@@ -899,7 +899,7 @@ void get_grid_by_id(const int grid_id, grid * grid) {
    grid->global_id = grid_id;
 }
 
-void get_all_grids(grid grids[]) {
+void yac_xml_get_all_grids(grid grids[]) {
    check_init(__LINE__);
    check_grid_pointer(grids, __LINE__);
 
@@ -926,7 +926,7 @@ void get_all_grids(grid grids[]) {
 
 //* interface functions for \<dates\> *****************************************/
 
-const char * get_start_date() {
+const char * yac_xml_get_start_date() {
    check_init(__LINE__);
    xmlNodePtr dates_node = get_node_by_name(coupling, DATES);
    xmlNodePtr start_date_node = get_node_by_name(dates_node, START_DATE);
@@ -934,7 +934,7 @@ const char * get_start_date() {
    return start_date;
 }
 
-const char * get_end_date() {
+const char * yac_xml_get_end_date() {
    check_init(__LINE__);
    xmlNodePtr dates_node = get_node_by_name(coupling, DATES);
    xmlNodePtr end_date_node = get_node_by_name(dates_node, END_DATE);
@@ -944,7 +944,7 @@ const char * get_end_date() {
 
 //* interface functions for \<timestep_unit\> *********************************/
 
-timestep_unit get_timestep_unit() {
+timestep_unit yac_xml_get_timestep_unit() {
    check_init(__LINE__);
    xmlNodePtr timestep_unit_node = get_node_by_name(coupling, TIMESTEP_UNIT);
    char * timestep_unit_str = (char *) timestep_unit_node->children->content;
@@ -955,12 +955,12 @@ timestep_unit get_timestep_unit() {
 
 //* interface functions for \<couples\> ***************************************/
 
-int get_number_of_couples() {
+int yac_xml_get_number_of_couples() {
    check_init(__LINE__);
    return no_of_couples;
 }
 
-int get_first_component_id(const int couple_index) {
+int yac_xml_get_first_component_id(const int couple_index) {
    check_couple_parameter(couple_index, __LINE__);
 
    xmlNodePtr couple_node = get_couple_node(couple_index);
@@ -974,7 +974,7 @@ int get_first_component_id(const int couple_index) {
    return ret;
 }
 
-int get_second_component_id(const int couple_index) {
+int yac_xml_get_second_component_id(const int couple_index) {
    check_couple_parameter(couple_index, __LINE__);
 
    xmlNodePtr couple_node = get_couple_node(couple_index);
@@ -988,7 +988,7 @@ int get_second_component_id(const int couple_index) {
    return ret;
 }
 
-int get_number_of_transient_couples(const int couple_index) {
+int yac_xml_get_number_of_transient_couples(const int couple_index) {
    check_couple_parameter(couple_index, __LINE__);
 
    xmlNodePtr couple_node = get_couple_node(couple_index);
@@ -998,23 +998,23 @@ int get_number_of_transient_couples(const int couple_index) {
    return transient_couples;
 }
 
-int get_transient_couple_transient_id(const int couple_index,
+int yac_xml_get_transient_couple_transient_id(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
    return get_transient_couple_attribute_value(couple_index,
          transient_couple_index, TRANSIENT_ID);
 }
 
-void get_transient_couple_transient(const int couple_index,
+void yac_xml_get_transient_couple_transient(const int couple_index,
       const int transient_couple_index, transient * transient) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
    int transient_id = get_transient_couple_attribute_value(couple_index,
          transient_couple_index, TRANSIENT_ID);
-   get_transient_by_id(transient_id, transient);
+   yac_xml_get_transient_by_id(transient_id, transient);
 }
 
-int get_source_component_id(const int couple_index,
+int yac_xml_get_source_component_id(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1030,10 +1030,10 @@ int get_source_component_id(const int couple_index,
    int global_component_id;
    switch (source_local_id) {
    case (1):
-      global_component_id = get_first_component_id(couple_index);
+      global_component_id = yac_xml_get_first_component_id(couple_index);
       break;
    case (2):
-      global_component_id = get_second_component_id(couple_index);
+      global_component_id = yac_xml_get_second_component_id(couple_index);
       break;
    default:
       error_message_invalid_component_reference_value(__LINE__);
@@ -1043,7 +1043,7 @@ int get_source_component_id(const int couple_index,
    return global_component_id;
 }
 
-int get_target_component_id(const int couple_index,
+int yac_xml_get_target_component_id(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1059,10 +1059,10 @@ int get_target_component_id(const int couple_index,
    int global_component_id;
    switch (target_local_id) {
    case (1):
-      global_component_id = get_second_component_id(couple_index);
+      global_component_id = yac_xml_get_second_component_id(couple_index);
       break;
    case (2):
-      global_component_id = get_first_component_id(couple_index);
+      global_component_id = yac_xml_get_first_component_id(couple_index);
       break;
    default:
       error_message_invalid_component_reference_value(__LINE__);
@@ -1072,7 +1072,7 @@ int get_target_component_id(const int couple_index,
    return global_component_id;
 }
 
-int get_source_transient_grid_ref_id(const int couple_index,
+int yac_xml_get_source_transient_grid_ref_id(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1085,7 +1085,7 @@ int get_source_transient_grid_ref_id(const int couple_index,
    return  atoi(attribute_value);
 }
 
-int get_target_transient_grid_ref_id(const int couple_index,
+int yac_xml_get_target_transient_grid_ref_id(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1098,7 +1098,7 @@ int get_target_transient_grid_ref_id(const int couple_index,
    return  atoi(attribute_value);
 }
 
-int get_source_timestep(const int couple_index,
+int yac_xml_get_source_timestep(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1111,7 +1111,7 @@ int get_source_timestep(const int couple_index,
    return atoi(value);
 }
 
-int get_target_timestep(const int couple_index,
+int yac_xml_get_target_timestep(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1124,7 +1124,7 @@ int get_target_timestep(const int couple_index,
    return atoi(value);
 }
 
-int get_coupling_period(const int couple_index,
+int yac_xml_get_coupling_period(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1138,7 +1138,7 @@ int get_coupling_period(const int couple_index,
    return atoi(value);
 }
 
-operation get_coupling_period_operation(const int couple_index,
+operation yac_xml_get_coupling_period_operation(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1154,7 +1154,7 @@ operation get_coupling_period_operation(const int couple_index,
    return ret;
 }
 
-int get_coupling_lag(const int couple_index, const int transient_couple_index) {
+int yac_xml_get_coupling_lag(const int couple_index, const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
@@ -1167,7 +1167,7 @@ int get_coupling_lag(const int couple_index, const int transient_couple_index) {
    return atoi(value);
 }
 
-int get_component_id_of_interpolation_done_by(const int couple_index,
+int yac_xml_get_component_id_of_interpolation_done_by(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1184,10 +1184,10 @@ int get_component_id_of_interpolation_done_by(const int couple_index,
    int global_component_id;
    switch (local_id) {
    case (1):
-      global_component_id = get_first_component_id(couple_index);
+      global_component_id = yac_xml_get_first_component_id(couple_index);
       break;
    case (2):
-      global_component_id = get_second_component_id(couple_index);
+      global_component_id = yac_xml_get_second_component_id(couple_index);
       break;
    default:
       global_component_id = -1;
@@ -1196,7 +1196,7 @@ int get_component_id_of_interpolation_done_by(const int couple_index,
    return global_component_id;
 }
 
-int get_number_of_interpolations(const int couple_index,
+int yac_xml_get_number_of_interpolations(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1209,7 +1209,7 @@ int get_number_of_interpolations(const int couple_index,
    return no;
 }
 
-int compare_interpolation_lists(const int couple_index_1,
+int yac_xml_compare_interpolation_lists(const int couple_index_1,
       const int transient_couple_index_1, const int couple_index_2,
       const int transient_couple_index_2) {
    check_couple_parameters(couple_index_1, transient_couple_index_1, __LINE__);
@@ -1238,17 +1238,17 @@ int compare_interpolation_lists(const int couple_index_1,
    // compare all interpolations in list
    int i;
    for (i = 0; i < no_1; i++) {
-      enum interpolation_list interpolation_method_1 = get_interpolation_method(
+      enum interpolation_list interpolation_method_1 = yac_xml_get_interpolation_method(
             couple_index_1, transient_couple_index_1, i);
-      enum interpolation_list interpolation_method_2 = get_interpolation_method(
+      enum interpolation_list interpolation_method_2 = yac_xml_get_interpolation_method(
             couple_index_2, transient_couple_index_2, i);
       if (interpolation_method_1 != interpolation_method_2) {
          return 0;
       }
 
-      int parameters_1 = get_interpolation_number_of_parameters(couple_index_1,
+      int parameters_1 = yac_xml_get_interpolation_number_of_parameters(couple_index_1,
             transient_couple_index_1, i);
-      int parameters_2 = get_interpolation_number_of_parameters(couple_index_2,
+      int parameters_2 = yac_xml_get_interpolation_number_of_parameters(couple_index_2,
             transient_couple_index_2, i);
       if (parameters_1 != parameters_2) {
          return 0;
@@ -1258,18 +1258,18 @@ int compare_interpolation_lists(const int couple_index_1,
       int j;
       for (j = 0; j < parameters_1; j++) {
          // check if parameter names are different
-         const char * name_1 = get_interpolation_parameter_name(couple_index_1,
+         const char * name_1 = yac_xml_get_interpolation_parameter_name(couple_index_1,
                transient_couple_index_1, i, j);
-         const char * name_2 = get_interpolation_parameter_name(couple_index_2,
+         const char * name_2 = yac_xml_get_interpolation_parameter_name(couple_index_2,
                transient_couple_index_2, i, j);
          if (strcmp(name_1, name_2)) {
             return 0;
          }
 
          // check if parameter values are different
-         const char * value_1 = get_interpolation_parameter_value_string(
+         const char * value_1 = yac_xml_get_interpolation_parameter_value_string(
                couple_index_1, transient_couple_index_1, i, name_1);
-         const char * value_2 = get_interpolation_parameter_value_string(
+         const char * value_2 = yac_xml_get_interpolation_parameter_value_string(
                couple_index_2, transient_couple_index_2, i, name_2);
          if (strcmp(value_1, value_2)) {
             return 0;
@@ -1281,7 +1281,7 @@ int compare_interpolation_lists(const int couple_index_1,
    return 1;
 }
 
-enum interpolation_list get_interpolation_method(const int couple_index,
+enum interpolation_list yac_xml_get_interpolation_method(const int couple_index,
       const int transient_couple_index, const int interpolation_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1294,7 +1294,7 @@ enum interpolation_list get_interpolation_method(const int couple_index,
    return interpolation_enum_from_string(interpolation_method);
 }
 
-int interpolation_has_parameters(const int couple_index,
+int yac_xml_interpolation_has_parameters(const int couple_index,
       const int transient_couple_index, const int interpolation_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1310,7 +1310,7 @@ int interpolation_has_parameters(const int couple_index,
    return 0; // no other attribute
 }
 
-int interpolation_has_parameter(const int couple_index,
+int yac_xml_interpolation_has_parameter(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
@@ -1325,7 +1325,7 @@ int interpolation_has_parameter(const int couple_index,
    return 0; // does not have parameter
 }
 
-int get_interpolation_number_of_parameters(const int couple_index,
+int yac_xml_get_interpolation_number_of_parameters(const int couple_index,
       const int transient_couple_index, const int interpolation_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1344,7 +1344,7 @@ int get_interpolation_number_of_parameters(const int couple_index,
    return number;
 }
 
-const char * get_interpolation_parameter_name(const int couple_index,
+const char * yac_xml_get_interpolation_parameter_name(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const int parameter_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
@@ -1365,7 +1365,7 @@ const char * get_interpolation_parameter_name(const int couple_index,
    return (const char *) attr_name;
 }
 
-const char * get_interpolation_parameter_value_string(const int couple_index,
+const char * yac_xml_get_interpolation_parameter_value_string(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
@@ -1382,25 +1382,25 @@ const char * get_interpolation_parameter_value_string(const int couple_index,
    return (const char *) attr;
 }
 
-const int get_interpolation_parameter_value_int(const int couple_index,
+const int yac_xml_get_interpolation_parameter_value_int(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter) {
-   const char * value = get_interpolation_parameter_value_string(couple_index,
+   const char * value = yac_xml_get_interpolation_parameter_value_string(couple_index,
          transient_couple_index, interpolation_index, parameter);
    check_numeric_value(value, __LINE__);
    return atoi(value);
 }
 
-const double get_interpolation_parameter_value_double(const int couple_index,
+const double yac_xml_get_interpolation_parameter_value_double(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter) {
-   const char * value = get_interpolation_parameter_value_string(couple_index,
+   const char * value = yac_xml_get_interpolation_parameter_value_string(couple_index,
          transient_couple_index, interpolation_index, parameter);
    check_numeric_value(value, __LINE__);
    return atof(value);
 }
 
-int has_mask_value(const int couple_index, const int transient_couple_index) {
+int yac_xml_has_mask_value(const int couple_index, const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
@@ -1413,7 +1413,7 @@ int has_mask_value(const int couple_index, const int transient_couple_index) {
    return 0; // does not exist
 }
 
-double get_mask_value(const int couple_index, const int transient_couple_index) {
+double yac_xml_get_mask_value(const int couple_index, const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
@@ -1426,7 +1426,7 @@ double get_mask_value(const int couple_index, const int transient_couple_index) 
    return atof(value);
 }
 
-int debug_mode_at_source_before_interpolation(const int couple_index,
+int yac_xml_debug_mode_at_source_before_interpolation(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1444,7 +1444,7 @@ int debug_mode_at_source_before_interpolation(const int couple_index,
    return 0; // false
 }
 
-int debug_mode_at_source_after_interpolation(const int couple_index,
+int yac_xml_debug_mode_at_source_after_interpolation(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1462,7 +1462,7 @@ int debug_mode_at_source_after_interpolation(const int couple_index,
    return 0; // false
 }
 
-int debug_mode_at_target(const int couple_index,
+int yac_xml_debug_mode_at_target(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1479,7 +1479,7 @@ int debug_mode_at_target(const int couple_index,
    return 0; // false
 }
 
-int enforce_write_restart(const int couple_index,
+int yac_xml_enforce_write_restart(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1587,7 +1587,7 @@ static void check_component_parameter(const int component_index, const int line)
 static void check_component_parameters(const int component_index,
       const int transient_grid_ref_index, const int line) {
    check_component_parameter(component_index, line);
-   int no_of_transient_grid_refs = get_number_of_transient_grid_refs(
+   int no_of_transient_grid_refs = yac_xml_get_number_of_transient_grid_refs(
          component_index);
    if (transient_grid_ref_index >= no_of_transient_grid_refs) {
       char message[256];
@@ -1601,7 +1601,7 @@ static void check_component_parameters(const int component_index,
 static void check_transient_grid_ref_index(const int component_id,
       const int transient_grid_ref_index, const int line) {
    int no_of_transient_grid_refs =
-         get_number_of_transient_grid_refs_by_component_id(component_id);
+         yac_xml_get_number_of_transient_grid_refs_by_component_id(component_id);
    if (transient_grid_ref_index >= no_of_transient_grid_refs) {
       char message[256];
       snprintf(message, sizeof(message),
@@ -1647,7 +1647,7 @@ static void check_couple_parameters(const int couple_index,
       const int transient_couple_index, const int line) {
    check_couple_parameter(couple_index, line);
    if (no_of_transient_couples[couple_index] == 0) {
-      no_of_transient_couples[couple_index] = get_number_of_transient_couples(
+      no_of_transient_couples[couple_index] = yac_xml_get_number_of_transient_couples(
             couple_index);
    }
    if (transient_couple_index >= no_of_transient_couples[couple_index]) {
@@ -1678,7 +1678,7 @@ static void check_transient_grid_ref_id(xmlNodePtr transient_grid_ref_node,
 }
 
 static void check_transient_id(const int transient_id, const int line) {
-   if (!transient_id_exists_in_xml(transient_id)) {
+   if (!yac_xml_transient_id_exists_in_xml(transient_id)) {
       char message[100];
       snprintf(message, sizeof(message), TRANSIENT_ID_NOT_FOUND, transient_id);
       abort_message(message, __FILE__, line);
@@ -1687,7 +1687,7 @@ static void check_transient_id(const int transient_id, const int line) {
 
 static void check_grid_id(const int grid_id, const int line) {
    check_init(line);
-   if (!grid_id_exists_in_xml(grid_id)) {
+   if (!yac_xml_grid_id_exists_in_xml(grid_id)) {
       char message[100];
       snprintf(message, sizeof(message), GRID_ID_NOT_FOUND, grid_id);
       abort_message(message, __FILE__, line);
@@ -1803,7 +1803,7 @@ static const xmlNodePtr get_couple_node(const int couple_index) {
 static const xmlNodePtr get_transient_couple_node(const int couple_index,
       const int transient_couple) {
    xmlNodePtr couple_node = get_couple_node(couple_index);
-   return nth_node(couple_node, FIRSTTRANSIENT + transient_couple);
+   return nth_node(couple_node, FIRSTTRANSIENTCOUPLE + transient_couple);
 }
 
 static const xmlNodePtr get_interpolation_node(const int couple_index,
@@ -1923,7 +1923,7 @@ static int is_numeric(const char * s) {
 
 #else
 
-void init_config_xml(const char * xml_filename, const char * schema_filename) {
+void yac_xml_init_config_xml(const char * xml_filename, const char * schema_filename) {
 #ifdef VERBOSE
   printf ( "WARNING: Compiled without xml support!\n");
 #endif

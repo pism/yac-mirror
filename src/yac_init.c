@@ -47,7 +47,7 @@ void yac_init ( const char * xml_filename, const char * schema_filename ) {
 
   /* Get the XML configuration tree */
 
-  init_config_xml ( xml_filename , schema_filename );
+  yac_xml_init_config_xml ( xml_filename , schema_filename );
 
 #ifdef USE_MPI 
 

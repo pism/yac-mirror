@@ -162,7 +162,7 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
                                     struct coupling_field * field,
                                     unsigned points_idx) {
 
-  int num_interpolations = get_number_of_interpolations(couple_idx,
+  int num_interpolations = yac_xml_get_number_of_interpolations(couple_idx,
                                                         transient_idx);
 
   struct interpolation_method ** interpolation_method_stack =
@@ -172,7 +172,7 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
   for (int i = 0; i < num_interpolations; ++i) {
 
     enum interpolation_list interpolation_method_type =
-      get_interpolation_method(couple_idx, transient_idx, i);
+      yac_xml_get_interpolation_method(couple_idx, transient_idx, i);
 
     struct interpolation_method * interp_method;
 
@@ -201,11 +201,11 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
       {
         int nn;
 
-        if (interpolation_has_parameter(couple_idx, transient_idx, i, "n") == 0)
+        if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx, i, "n") == 0)
           abort_message("ERROR: start_search:  N_NEAREST_NEIGHBOR requires n!",
             __FILE__, __LINE__ );
 
-        nn = get_interpolation_parameter_value_int(couple_idx, transient_idx,
+        nn = yac_xml_get_interpolation_parameter_value_int(couple_idx, transient_idx,
                                                    i, "n" );
         interp_method = new_interpolation_method_nnn(search, field,
                                                      nn, points_idx);
@@ -217,9 +217,9 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
         int partial_cov;
 
         // currently we assume that the parameter is true when set.
-        enforced_cons = interpolation_has_parameter(couple_idx, transient_idx,
+        enforced_cons = yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
                                                     i, "enforced_conservation");
-        partial_cov   = interpolation_has_parameter(couple_idx, transient_idx,
+        partial_cov   = yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
                                                     i, "partial_coverage" );
 
         interp_method = new_interpolation_method_conserv(search, field,
@@ -239,20 +239,20 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
         int p_order;
         int g_order;
 
-        if (interpolation_has_parameter(couple_idx, transient_idx, i,
+        if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx, i,
                                         "polynomial_order" ) == 1)
           p_order =
-            get_interpolation_parameter_value_int(couple_idx, transient_idx,
+            yac_xml_get_interpolation_parameter_value_int(couple_idx, transient_idx,
                                                   i, "polynomial_order" );
         else
           p_order = 2;
 
         // if gauss_order is zero we work on nodes else we have to get the gauss points
 
-        if (interpolation_has_parameter(couple_idx, transient_idx, i,
+        if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx, i,
                                         "gauss_order" ) == 1)
           g_order =
-            get_interpolation_parameter_value_int(couple_idx, transient_idx,
+            yac_xml_get_interpolation_parameter_value_int(couple_idx, transient_idx,
                                                   i, "gauss_order" );
        else
          g_order = 1;
@@ -266,13 +266,13 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
       {
         double fixed_value;
 
-        if (interpolation_has_parameter(couple_idx, transient_idx,
+        if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
                                         i, "user_value" ) == 0)
           abort_message("ERROR: start_search: FIXED_VALUE requires a value "
                          "defined by the user!", __FILE__, __LINE__);
 
         fixed_value =
-          get_interpolation_parameter_value_double(couple_idx, transient_idx,
+          yac_xml_get_interpolation_parameter_value_double(couple_idx, transient_idx,
                                                    i, "user_value" );
 
         struct communicator * domain_comm = get_domain_comm(field->domain);
@@ -325,8 +325,8 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   domain_pair->num_transients++;
 
   const char * transient_name =
-    get_transient_standard_name_by_transient_id(
-      get_transient_couple_transient_id(couple_idx, transient_idx));
+    yac_xml_get_transient_standard_name_by_transient_id(
+      yac_xml_get_transient_couple_transient_id(couple_idx, transient_idx));
 
   curr_transient->field = NULL;
 
@@ -355,7 +355,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   enum reduction_type reduction_operation;
   struct timeFormat current_time, final_time;
 
-  switch (get_coupling_period_operation(couple_idx, transient_idx)) {
+  switch (yac_xml_get_coupling_period_operation(couple_idx, transient_idx)) {
     case (T_AVERAGE):
       reduction_operation = TIME_AVERAGE;
       break;
@@ -377,13 +377,13 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   // generate event
   event_init(&(curr_transient->event_id));
   event_add(curr_transient->event_id,
-            get_coupling_period(couple_idx, transient_idx),
-            get_source_timestep(couple_idx, transient_idx),
-            get_coupling_lag(couple_idx, transient_idx),
+            yac_xml_get_coupling_period(couple_idx, transient_idx),
+            yac_xml_get_source_timestep(couple_idx, transient_idx),
+            yac_xml_get_coupling_lag(couple_idx, transient_idx),
             reduction_operation,
             current_time, final_time);
 
-  free_xml_string(transient_name);
+  yac_xml_free_xml_string(transient_name);
 }
 
 static struct domain *
@@ -404,7 +404,7 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
                            unsigned num_fields,
                            struct coupling_field * coupling_fields[num_fields]) {
 
-  int num_transients = get_number_of_transient_couples(couple_idx);
+  int num_transients = yac_xml_get_number_of_transient_couples(couple_idx);
 
   const char * local_component_name =
     component_get_name(comp_pair->local_component);
@@ -428,8 +428,8 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
   for (int transient_idx = 0; transient_idx < num_transients;
        ++transient_idx) {
 
-    int source_comp_id = get_source_component_id(couple_idx, transient_idx);
-    int target_comp_id = get_target_component_id(couple_idx, transient_idx);
+    int source_comp_id = yac_xml_get_source_component_id(couple_idx, transient_idx);
+    int target_comp_id = yac_xml_get_target_component_id(couple_idx, transient_idx);
 
     if (source_comp_id == target_comp_id)
       abort_message("ERROR: source and target component are the same for a "
@@ -448,19 +448,19 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
     }
 
 	int source_transient_grid_ref_id = 
-	  get_source_transient_grid_ref_id(couple_idx, transient_idx);
+	  yac_xml_get_source_transient_grid_ref_id(couple_idx, transient_idx);
 	int source_grid_id = 
-	  get_grid_id_by_transient_grid_ref_id_by_component_id(source_comp_id, 
+	  yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(source_comp_id, 
 	  source_transient_grid_ref_id);
     const char * source_grid_name =
-      get_grid_alias_name_by_grid_id(source_grid_id);
+      yac_xml_get_grid_alias_name_by_grid_id(source_grid_id);
     int target_transient_grid_ref_id = 
-	  get_target_transient_grid_ref_id(couple_idx, transient_idx);
+	  yac_xml_get_target_transient_grid_ref_id(couple_idx, transient_idx);
 	int target_grid_id = 
-	  get_grid_id_by_transient_grid_ref_id_by_component_id(target_comp_id, 
+	  yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(target_comp_id, 
 	  target_transient_grid_ref_id);
     const char * target_grid_name =
-      get_grid_alias_name_by_grid_id(target_grid_id);
+      yac_xml_get_grid_alias_name_by_grid_id(target_grid_id);
 
     if ((max_comp_name_length + strlen(source_grid_name) > 1023) ||
         (max_comp_name_length + strlen(target_grid_name) > 1023))
@@ -498,8 +498,8 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
 
     if (found) {
 
-      free_xml_string(target_grid_name);
-      free_xml_string(source_grid_name);
+      yac_xml_free_xml_string(target_grid_name);
+      yac_xml_free_xml_string(source_grid_name);
       continue;
     }
 
@@ -542,8 +542,8 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
         transient_type = SRC;
     }
 
-    free_xml_string(target_grid_name);
-    free_xml_string(source_grid_name);
+    yac_xml_free_xml_string(target_grid_name);
+    yac_xml_free_xml_string(source_grid_name);
   }
 }
 
@@ -563,7 +563,7 @@ void generate_component_pairs(unsigned num_components,
                               unsigned num_fields,
                               struct coupling_field * coupling_fields[num_fields]) {
 
-  int num_couples = get_number_of_couples();
+  int num_couples = yac_xml_get_number_of_couples();
 
   couple_config.component_pairs =
     malloc(2 * num_couples * sizeof(*(couple_config.component_pairs)));
@@ -575,8 +575,8 @@ void generate_component_pairs(unsigned num_components,
 
   for (int couple_idx = 0; couple_idx < num_couples; ++couple_idx) {
 
-    int global_comp_ids[2] = {get_first_component_id(couple_idx),
-                              get_second_component_id(couple_idx)};
+    int global_comp_ids[2] = {yac_xml_get_first_component_id(couple_idx),
+                              yac_xml_get_second_component_id(couple_idx)};
 
     if (global_comp_ids[0] == global_comp_ids[1])
       abort_message("ERROR: both global component ids are identical\n",
@@ -640,7 +640,7 @@ void generate_component_pairs(unsigned num_components,
 
       curr_comp_pair->local_component = local_component[i];
       curr_comp_pair->remote_component_name =
-        get_component_name_by_component_id(global_comp_ids[i^1]);
+        yac_xml_get_component_name_by_component_id(global_comp_ids[i^1]);
       curr_comp_pair->comm = comm;
       curr_comp_pair->domain_pairs = NULL;
       curr_comp_pair->num_domain_pairs = 0;

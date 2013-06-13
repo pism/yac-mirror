@@ -53,7 +53,7 @@ void init_component (struct component * component, char const * name) {
    strcpy(component->name,name);
 
 #ifdef USE_XML2
-   component->global_comp_id = get_component_id_by_component_name (name);
+   component->global_comp_id = yac_xml_get_component_id_by_component_name (name);
 #else
    component->global_comp_id = hash(name);
 #endif

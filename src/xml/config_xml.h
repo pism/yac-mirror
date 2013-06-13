@@ -96,35 +96,35 @@ typedef enum time_operation {
  * @param xml_filename     filename of xml instance with relative path
  * @param schema_filename  filename of xml schema with relative path
  */
-void init_config_xml(const char * xml_filename, const char * schema_filename);
+void yac_xml_init_config_xml(const char * xml_filename, const char * schema_filename);
 
 /**
  * Frees corresponding xmlChar in xml tree.
  *
  * @param string  pointer to char in xml tree
  */
-void free_xml_string(const char * string);
+void yac_xml_free_xml_string(const char * string);
 
 /**
  * Frees corresponding xmlChar in xml tree.
  *
  * @param component  containing pointer to char in xml tree
  */
-void free_xml_component(component * component);
+void yac_xml_free_xml_component(component * component);
 
 /**
  * Frees corresponding xmlChar in xml tree.
  *
  * @param components  containing pointers to char in xml tree
  */
-void free_xml_components(component * components);
+void yac_xml_free_xml_components(component * components);
 
 /**
  * Frees corresponding xmlChar in xml tree.
  *
  * @param transient  containing pointer to char in xml tree
  */
-void free_xml_transient(transient * transient);
+void yac_xml_free_xml_transient(transient * transient);
 
 /**
  * Frees corresponding xmlChar in xml tree.
@@ -132,14 +132,14 @@ void free_xml_transient(transient * transient);
  * @param transients  array of transients containing pointers to char in xml tree
  * @param n           size of array
  */
-void free_xml_transients(transient * transients, const int n);
+void yac_xml_free_xml_transients(transient * transients, const int n);
 
 /**
  * Frees corresponding xmlChar in xml tree.
  *
  * @param grid  containing pointer to char in xml tree
  */
-void free_xml_grid(grid * grid);
+void yac_xml_free_xml_grid(grid * grid);
 
 /**
  * Frees corresponding xmlChar in xml tree.
@@ -147,13 +147,13 @@ void free_xml_grid(grid * grid);
  * @param grids  array of grids containing pointers to char in xml tree
  * @param n      size of array
  */
-void free_xml_grids(grid * grids, const int n);
+void yac_xml_free_xml_grids(grid * grids, const int n);
 
 /**
  * Frees the document tree and sets the pointers of document and coupling to \c
  * NULL.
  */
-void destroy_config_xml();
+void yac_xml_destroy_config_xml();
 
 
 
@@ -163,7 +163,7 @@ void destroy_config_xml();
 /**
  * @returns number of \<component\> elements
  */
-int get_number_of_components();
+int yac_xml_get_number_of_components();
 
 /**
  * Checks if \<component\> element with given \<name\> value exists in
@@ -172,7 +172,7 @@ int get_number_of_components();
  * @param component_name   name of component as specified in element \<component\>\<name\>
  * @returns 1 if true, 0 if false
  */
-int component_name_exists_in_xml(const char * component_name);
+int yac_xml_component_name_exists_in_xml(const char * component_name);
 
 /**
  * Checks if \<component\> element with given ID exists in coupling xml.
@@ -180,7 +180,7 @@ int component_name_exists_in_xml(const char * component_name);
  * @param component_id  ID specifying a \<component\> element
  * @returns 1 if true, 0 if false
  */
-int component_id_exists_in_xml(const int component_id);
+int yac_xml_component_id_exists_in_xml(const int component_id);
 
 /**
  * Gets ID of given component.
@@ -192,7 +192,7 @@ int component_id_exists_in_xml(const int component_id);
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns value of id attribute of \<component\>
  */
-int get_component_id(const int component_index);
+int yac_xml_get_component_id(const int component_index);
 
 /**
  * Gets ID of component with given name.
@@ -202,7 +202,7 @@ int get_component_id(const int component_index);
  * @returns value of id attribute of \<component\>
  * @returns -1 if there is no such \<component\> with given name
  */
-int get_component_id_by_component_name(const char * component_name);
+int yac_xml_get_component_id_by_component_name(const char * component_name);
 
 /**
  * Gets ID and name of given component.
@@ -217,7 +217,7 @@ int get_component_id_by_component_name(const char * component_name);
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @param component        component to set attributes
  */
-void get_component(const int component_index, component * component);
+void yac_xml_get_component(const int component_index, component * component);
 
 /**
  * Gets ID and name of component with given ID.
@@ -230,7 +230,7 @@ void get_component(const int component_index, component * component);
  * @param component_id  ID specifying a \<component\> element
  * @param component     component to set attributes
  */
-void get_component_by_component_id(const int component_id,
+void yac_xml_get_component_by_component_id(const int component_id,
       component * component);
 
 /**
@@ -244,7 +244,7 @@ void get_component_by_component_id(const int component_id,
  * @param component_name   name of component as specified in element \<component\>\<name\>
  * @param component        component to set attributes
  */
-void get_component_by_component_name(const char * component_name,
+void yac_xml_get_component_by_component_name(const char * component_name,
       component * component);
 
 /**
@@ -257,7 +257,7 @@ void get_component_by_component_name(const char * component_name,
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns content of \<name\> element in \<component\>
  */
-const char * get_component_name(const int component_index);
+const char * yac_xml_get_component_name(const int component_index);
 
 /**
  * Gets name of component with given ID.
@@ -267,7 +267,7 @@ const char * get_component_name(const int component_index);
  * @param component_id  ID specifying a \<component\> element
  * @returns content of \<name\> element in \<component\>
  */
-const char * get_component_name_by_component_id(const int component_id);
+const char * yac_xml_get_component_name_by_component_id(const int component_id);
 
 /**
  * Gets model name of given component.
@@ -279,7 +279,7 @@ const char * get_component_name_by_component_id(const int component_id);
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns content of \<model\> element in \<component\>
  */
-const char * get_component_model(const int component_index);
+const char * yac_xml_get_component_model(const int component_index);
 
 /**
  * Gets model name of component with given ID.
@@ -289,7 +289,7 @@ const char * get_component_model(const int component_index);
  * @param component_id  ID specifying a \<component\> element
  * @returns content of \<model\> element in \<component\>
  */
-const char * get_component_model_by_component_id(const int component_id);
+const char * yac_xml_get_component_model_by_component_id(const int component_id);
 
 /**
  * Gets information of what is simulated in given component.
@@ -301,7 +301,7 @@ const char * get_component_model_by_component_id(const int component_id);
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns content of \<simulated\> element in \<component\>
  */
-const char * get_component_simulated(const int component_index);
+const char * yac_xml_get_component_simulated(const int component_index);
 
 /**
  * Gets information of what is simulated in component with given ID.
@@ -311,7 +311,7 @@ const char * get_component_simulated(const int component_index);
  * @param component_id  ID specifying a \<component\> element
  * @returns content of \<simulated\> element in \<component\>
  */
-const char * get_component_simulated_by_component_id(const int component_id);
+const char * yac_xml_get_component_simulated_by_component_id(const int component_id);
 
 /**
  * Gets number of transient_grid_ref elements in given component.
@@ -323,7 +323,7 @@ const char * get_component_simulated_by_component_id(const int component_id);
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns number of \<transient_grid_ref\> child elements of \<component\>
  */
-int get_number_of_transient_grid_refs(const int component_index);
+int yac_xml_get_number_of_transient_grid_refs(const int component_index);
 
 /**
  * Gets number of transient_grid_ref elements in component with given ID.
@@ -333,7 +333,7 @@ int get_number_of_transient_grid_refs(const int component_index);
  * @param component_id  ID specifying a \<component\> element
  * @returns number of \<transient_grid_ref\> child elements of \<component\>
  */
-int get_number_of_transient_grid_refs_by_component_id(const int component_id);
+int yac_xml_get_number_of_transient_grid_refs_by_component_id(const int component_id);
 
 /**
  * Gets the ID of transient_grid_ref element at given transient_grid_ref_index
@@ -352,7 +352,7 @@ int get_number_of_transient_grid_refs_by_component_id(const int component_id);
  * @param transient_grid_ref_index  index specifying a \<transient_grid_ref\> element, [0,m)
  * @returns value of parameter "id" in \<transient_grid_ref\> element
  */
-int get_transient_grid_ref_id(const int component_index,
+int yac_xml_get_transient_grid_ref_id(const int component_index,
       const int transient_grid_ref_index);
 
 /**
@@ -370,7 +370,7 @@ int get_transient_grid_ref_id(const int component_index,
  * @param transient_grid_ref_index  index specifying a \<transient_grid_ref\> element, [0,m)
  * @returns value of parameter "id" in \<transient_grid_ref\> element
  */
-int get_transient_grid_ref_id_by_component_id(const int component_id,
+int yac_xml_get_transient_grid_ref_id_by_component_id(const int component_id,
       const int transient_grid_ref_index);
 
 /**
@@ -388,7 +388,7 @@ int get_transient_grid_ref_id_by_component_id(const int component_id,
  * @param transient_grid_ref_id  ID specifying a \<transient_grid_ref\> element
  * @returns value of parameter "transient_ref" in \<transient_grid_ref\> element
  */
-int get_transient_id_by_transient_grid_ref_id(const int component_index,
+int yac_xml_get_transient_id_by_transient_grid_ref_id(const int component_index,
       const int transient_grid_ref_id);
 
 /**
@@ -404,7 +404,7 @@ int get_transient_id_by_transient_grid_ref_id(const int component_index,
  * @param transient_grid_ref_id  ID specifying a \<transient_grid_ref\> element
  * @returns value of parameter "transient_ref" in \<transient_grid_ref\> element
  */
-int get_transient_id_by_transient_grid_ref_id_by_component_id(
+int yac_xml_get_transient_id_by_transient_grid_ref_id_by_component_id(
       const int component_id, const int transient_grid_ref_id);
 
 /**
@@ -422,7 +422,7 @@ int get_transient_id_by_transient_grid_ref_id_by_component_id(
  * @param transient_grid_ref_id  ID specifying a \<transient_grid_ref\> element
  * @returns value of parameter "grid_ref" in \<transient_grid_ref\> element
  */
-int get_grid_id_by_transient_grid_ref_id(const int component_index,
+int yac_xml_get_grid_id_by_transient_grid_ref_id(const int component_index,
       const int transient_grid_ref_id);
 
 /**
@@ -438,7 +438,7 @@ int get_grid_id_by_transient_grid_ref_id(const int component_index,
  * @param transient_grid_ref_id  ID specifying a \<transient_grid_ref\> element
  * @returns value of parameter "grid_ref" in \<transient_grid_ref\> element
  */
-int get_grid_id_by_transient_grid_ref_id_by_component_id(const int component_id,
+int yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(const int component_id,
       const int transient_grid_ref_id);
 
 
@@ -449,7 +449,7 @@ int get_grid_id_by_transient_grid_ref_id_by_component_id(const int component_id,
 /**
  * @returns number of \<transient\> elements
  */
-int get_number_of_transients();
+int yac_xml_get_number_of_transients();
 
 /**
  * Gets ID of transient with given transient standard name.
@@ -457,7 +457,7 @@ int get_number_of_transients();
  * @param transient_standard_name   as specified in attribute transient_standard_name of \<transient\> element
  * @returns ID specifying \<transient\> element, or -1 if element does not exist
  */
-int get_transient_id_by_transient_standard_name(
+int yac_xml_get_transient_id_by_transient_standard_name(
       const char * transient_standard_name);
 
 /**
@@ -466,7 +466,7 @@ int get_transient_id_by_transient_standard_name(
  * @param transient_id  ID specifying a \<transient\> element
  * @returns 1 if true, 0 if false
  */
-int transient_id_exists_in_xml(const int transient_id);
+int yac_xml_transient_id_exists_in_xml(const int transient_id);
 
 /**
  * Gets transient standard name of transient with given ID.
@@ -477,7 +477,7 @@ int transient_id_exists_in_xml(const int transient_id);
  * @returns value of attribute "transient_standard_name" of element
  * \<transient\>
  */
-const char * get_transient_standard_name_by_transient_id(
+const char * yac_xml_get_transient_standard_name_by_transient_id(
       const int transient_id);
 
 /**
@@ -488,7 +488,7 @@ const char * get_transient_standard_name_by_transient_id(
  * transient_standard_name of \<transient\> element
  * @returns 1 if true, 0 if false
  */
-int transient_standard_name_exists_in_xml(const char * transient_standard_name);
+int yac_xml_transient_standard_name_exists_in_xml(const char * transient_standard_name);
 
 /**
  * Gets ID and transient standard name of given transient.
@@ -503,7 +503,7 @@ int transient_standard_name_exists_in_xml(const char * transient_standard_name);
  * @param transient_index  index specifying a \<transient\> element, [0,n)
  * @param transient        transient to set attributes
  */
-void get_transient(const int transient_index, transient * transient);
+void yac_xml_get_transient(const int transient_index, transient * transient);
 
 /**
  * Gets ID and name of transient with given ID.
@@ -517,7 +517,7 @@ void get_transient(const int transient_index, transient * transient);
  * @param transient_id  ID specifying a \<transient\> element
  * @param transient     transient to set attributes
  */
-void get_transient_by_id(const int transient_id, transient * transient);
+void yac_xml_get_transient_by_id(const int transient_id, transient * transient);
 
 /**
  * Gets IDs and transient standard names of all given transients in coupling
@@ -532,7 +532,7 @@ void get_transient_by_id(const int transient_id, transient * transient);
  *
  * @param transients[]     transient[] to set attributes
  */
-void get_all_transients(transient transients[]);
+void yac_xml_get_all_transients(transient transients[]);
 
 
 
@@ -542,7 +542,7 @@ void get_all_transients(transient transients[]);
 /**
  * @returns number of \<grid\> elements
  */
-int get_number_of_grids();
+int yac_xml_get_number_of_grids();
 
 /**
  * Checks if \<grid\> element with given ID exists in coupling xml.
@@ -550,7 +550,7 @@ int get_number_of_grids();
  * @param grid_id  ID specifying a \<grid\> element
  * @returns 1 if true, 0 if false
  */
-int grid_id_exists_in_xml(const int grid_id);
+int yac_xml_grid_id_exists_in_xml(const int grid_id);
 
 /**
  * Gets alias name of grid with given ID.
@@ -561,7 +561,7 @@ int grid_id_exists_in_xml(const int grid_id);
  *
  * @param grid_id ID specifying a \<grid\> element
  */
-const char * get_grid_alias_name_by_grid_id(const int grid_id);
+const char * yac_xml_get_grid_alias_name_by_grid_id(const int grid_id);
 
 /**
  * Gets ID and alias name of given grid.
@@ -576,7 +576,7 @@ const char * get_grid_alias_name_by_grid_id(const int grid_id);
  * @param grid_index  index specifying a \<grid\> element, [0,n)
  * @param grid        grid to set attributes
  */
-void get_grid(const int grid_index, grid * grid);
+void yac_xml_get_grid(const int grid_index, grid * grid);
 
 /**
  * Gets ID and alias name of grid with given ID.
@@ -587,7 +587,7 @@ void get_grid(const int grid_index, grid * grid);
  * @param grid_id ID specifying a \<grid\> element
  * @param grid    grid to set attributes
  */
-void get_grid_by_id(const int grid_id, grid * grid);
+void yac_xml_get_grid_by_id(const int grid_id, grid * grid);
 
 /**
  * Gets IDs and alias names of all given grids in coupling xml.
@@ -601,7 +601,7 @@ void get_grid_by_id(const int grid_id, grid * grid);
  *
  * @param grids[]     grid[] to set attributes
  */
-void get_all_grids(grid grids[]);
+void yac_xml_get_all_grids(grid grids[]);
 
 
 
@@ -611,17 +611,17 @@ void get_all_grids(grid grids[]);
 /**
  * @returns value of \<start_date\> element in \<dates\>
  */
-const char * get_start_date();
+const char * yac_xml_get_start_date();
 
 /**
  * @returns value of \<end_date\> element in \<dates\>
  */
-const char * get_end_date();
+const char * yac_xml_get_end_date();
 
 /**
  * @returns value of \<timestep_unit\> element
  */
-timestep_unit get_timestep_unit();
+timestep_unit yac_xml_get_timestep_unit();
 
 
 
@@ -631,7 +631,7 @@ timestep_unit get_timestep_unit();
 /**
  * @returns number of \<component\> elements
  */
-int get_number_of_couples();
+int yac_xml_get_number_of_couples();
 
 /**
  * Gets global ID of first component of given couple.
@@ -643,7 +643,7 @@ int get_number_of_couples();
  * @param couple_index  index specifying a \<couple\> element, [0,n)
  * @returns ID of referenced \<component\> element
  */
-int get_first_component_id(const int couple_index);
+int yac_xml_get_first_component_id(const int couple_index);
 
 /**
  * Gets global ID of second component of given couple.
@@ -655,7 +655,7 @@ int get_first_component_id(const int couple_index);
  * @param couple_index  index specifying a \<couple\> element, [0,n)
  * @returns ID of referenced \<component\> element
  */
-int get_second_component_id(const int couple_index);
+int yac_xml_get_second_component_id(const int couple_index);
 
 /**
  * Gets number of transient couples of given couple.
@@ -667,7 +667,7 @@ int get_second_component_id(const int couple_index);
  * @param couple_index  index specifying a \<couple\> element, [0,n)
  * @returns number of \<transient_couple\> elements in \<couple\>
  */
-int get_number_of_transient_couples(const int couple_index);
+int yac_xml_get_number_of_transient_couples(const int couple_index);
 
 /**
  * Gets ID of transient of given transient couple.
@@ -685,7 +685,7 @@ int get_number_of_transient_couples(const int couple_index);
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns ID of referenced \<transient\> element
  */
-int get_transient_couple_transient_id(const int couple_index,
+int yac_xml_get_transient_couple_transient_id(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -708,7 +708,7 @@ int get_transient_couple_transient_id(const int couple_index,
  * @param transient     transient to set attributes
  * @returns ID of referenced \<transient\> element
  */
-void get_transient_couple_transient(const int couple_index,
+void yac_xml_get_transient_couple_transient(const int couple_index,
       const int transient_couple_index, transient* transient);
 
 /**
@@ -727,7 +727,7 @@ void get_transient_couple_transient(const int couple_index,
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns ID of referenced \<component\> element listed as source
  */
-int get_source_component_id(const int couple_index,
+int yac_xml_get_source_component_id(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -746,7 +746,7 @@ int get_source_component_id(const int couple_index,
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns ID of referenced \<component\> element listed as target
  */
-int get_target_component_id(const int couple_index,
+int yac_xml_get_target_component_id(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -766,7 +766,7 @@ int get_target_component_id(const int couple_index,
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns value of attribute 'transient_grid_ref' in \<source\> element
  */
-int get_source_transient_grid_ref_id(const int couple_index,
+int yac_xml_get_source_transient_grid_ref_id(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -786,7 +786,7 @@ int get_source_transient_grid_ref_id(const int couple_index,
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns value of attribute 'transient_grid_ref' in \<target\> element
  */
-int get_target_transient_grid_ref_id(const int couple_index,
+int yac_xml_get_target_transient_grid_ref_id(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -805,7 +805,7 @@ int get_target_transient_grid_ref_id(const int couple_index,
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns value of \<source\> element in <\timestep\> element
  */
-int get_source_timestep(const int couple_index,
+int yac_xml_get_source_timestep(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -824,7 +824,7 @@ int get_source_timestep(const int couple_index,
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns value of \<target\> element in <\timestep\> element
  */
-int get_target_timestep(const int couple_index,
+int yac_xml_get_target_timestep(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -843,7 +843,7 @@ int get_target_timestep(const int couple_index,
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns content of \<coupling_period\> element in <\timestep\> element
  */
-int get_coupling_period(const int couple_index,
+int yac_xml_get_coupling_period(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -864,7 +864,7 @@ int get_coupling_period(const int couple_index,
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns content of operation attribute of \<coupling_period\> element in <\timestep\> element
  */
-operation get_coupling_period_operation(const int couple_index,
+operation yac_xml_get_coupling_period_operation(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -883,7 +883,7 @@ operation get_coupling_period_operation(const int couple_index,
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns content of \<lag\> element in <\timestep\> element
  */
-int get_coupling_lag(const int couple_index, const int transient_couple_index);
+int yac_xml_get_coupling_lag(const int couple_index, const int transient_couple_index);
 
 /**
  * Gets global ID of component that does the interpolation.
@@ -904,7 +904,7 @@ int get_coupling_lag(const int couple_index, const int transient_couple_index);
  * @returns ID of \<component\> element referenced by 'interpolation_done_by'
  * attribute in \<interpolation_requirements\> element
  */
-int get_component_id_of_interpolation_done_by(const int couple_index,
+int yac_xml_get_component_id_of_interpolation_done_by(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -924,7 +924,7 @@ int get_component_id_of_interpolation_done_by(const int couple_index,
  * @returns number of \<interpolation\> elements in
  * \<couple\>\<transient_couple\>\<interpolation_requirements\>
  */
-int get_number_of_interpolations(const int couple_index,
+int yac_xml_get_number_of_interpolations(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -951,7 +951,7 @@ int get_number_of_interpolations(const int couple_index,
  * @param transient_couple_index_2  index specifying a \<transient_couple\> element, [0,m)
  * @returns 1 if interpolation lists are equal, 0 otherwise
  */
-int compare_interpolation_lists(const int couple_index_1,
+int yac_xml_compare_interpolation_lists(const int couple_index_1,
       const int transient_couple_index_1, const int couple_index_2,
       const int transient_couple_index_2);
 
@@ -978,7 +978,7 @@ int compare_interpolation_lists(const int couple_index_1,
  * @param interpolation_index    index specifying a \<interpolation\> element [0,k]
  * @returns enum value of method attribute of \<interpolation\> element
  */
-enum interpolation_list get_interpolation_method(const int couple_index,
+enum interpolation_list yac_xml_get_interpolation_method(const int couple_index,
       const int transient_couple_index, const int interpolation_index);
 
 /**
@@ -1004,7 +1004,7 @@ enum interpolation_list get_interpolation_method(const int couple_index,
  * @param interpolation_index    index specifying a \<interpolation\> element [0,k]
  * @returns 1 if parameter was specified, 0 otherwise
  */
-int interpolation_has_parameters(const int couple_index,
+int yac_xml_interpolation_has_parameters(const int couple_index,
       const int transient_couple_index, const int interpolation_index);
 
 /**
@@ -1031,7 +1031,7 @@ int interpolation_has_parameters(const int couple_index,
  * @param parameter              name of attribute specifying the parameter
  * @returns 1 if parameter was specified, 0 otherwise
  */
-int interpolation_has_parameter(const int couple_index,
+int yac_xml_interpolation_has_parameter(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter);
 
@@ -1058,7 +1058,7 @@ int interpolation_has_parameter(const int couple_index,
  * @param interpolation_index    index specifying a \<interpolation\> element [0,k]
  * @returns number of parameters
  */
-int get_interpolation_number_of_parameters(const int couple_index,
+int yac_xml_get_interpolation_number_of_parameters(const int couple_index,
       const int transient_couple_index, const int interpolation_index);
 
 /**
@@ -1090,7 +1090,7 @@ int get_interpolation_number_of_parameters(const int couple_index,
  * @param parameter_index        index specifying the parameter, [0,l)
  * @returns name of attribute specified by parameter in \<interpolation\> element
  */
-const char * get_interpolation_parameter_name(const int couple_index,
+const char * yac_xml_get_interpolation_parameter_name(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const int parameter_index);
 
@@ -1123,7 +1123,7 @@ const char * get_interpolation_parameter_name(const int couple_index,
  * @param parameter              name of attribute specifying the parameter
  * @returns value of attribute specified by parameter in \<interpolation\> element
  */
-const char * get_interpolation_parameter_value_string(const int couple_index,
+const char * yac_xml_get_interpolation_parameter_value_string(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter);
 
@@ -1157,7 +1157,7 @@ const char * get_interpolation_parameter_value_string(const int couple_index,
  * @param parameter              name of attribute specifying the parameter
  * @returns int value of attribute specified by parameter in \<interpolation\> element
  */
-const int get_interpolation_parameter_value_int(const int couple_index,
+const int yac_xml_get_interpolation_parameter_value_int(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter);
 
@@ -1191,7 +1191,7 @@ const int get_interpolation_parameter_value_int(const int couple_index,
  * @param parameter              name of attribute specifying the parameter
  * @returns double value of attribute specified by parameter in \<interpolation\> element
  */
-const double get_interpolation_parameter_value_double(const int couple_index,
+const double yac_xml_get_interpolation_parameter_value_double(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter);
 
@@ -1211,7 +1211,7 @@ const double get_interpolation_parameter_value_double(const int couple_index,
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns 1 if \<mask_value\> element exists, 0 otherwise
  */
-int has_mask_value(const int couple_index, const int transient_couple_index);
+int yac_xml_has_mask_value(const int couple_index, const int transient_couple_index);
 
 /**
  * Gets mask value of given transient couple in given couple.
@@ -1232,7 +1232,7 @@ int has_mask_value(const int couple_index, const int transient_couple_index);
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns content of \<mask_value\> element
  */
-double get_mask_value(const int couple_index, const int transient_couple_index);
+double yac_xml_get_mask_value(const int couple_index, const int transient_couple_index);
 
 /**
  * Checks if debug output is done at source before interpolation.
@@ -1251,7 +1251,7 @@ double get_mask_value(const int couple_index, const int transient_couple_index);
  * @returns 1 if value of attribute 'at_source_before_interpolation' of element
  * \<debug_mode\> is 'true', 0 otherwise
  */
-int debug_mode_at_source_before_interpolation(const int couple_index,
+int yac_xml_debug_mode_at_source_before_interpolation(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -1271,7 +1271,7 @@ int debug_mode_at_source_before_interpolation(const int couple_index,
  * @returns 1 if value of attribute 'at_source_after_interpolation' of element
  * \<debug_mode\> is 'true', 0 otherwise
  */
-int debug_mode_at_source_after_interpolation(const int couple_index,
+int yac_xml_debug_mode_at_source_after_interpolation(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -1291,7 +1291,7 @@ int debug_mode_at_source_after_interpolation(const int couple_index,
  * @returns 1 if value of attribute 'at_target' of element \<debug_mode\> is
  * 'true', 0 otherwise
  */
-int debug_mode_at_target(const int couple_index,
+int yac_xml_debug_mode_at_target(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -1310,7 +1310,7 @@ int debug_mode_at_target(const int couple_index,
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns 1 if content \<enforce_write_restart\> is "true", 0 otherwise
  */
-int enforce_write_restart(const int couple_index,
+int yac_xml_enforce_write_restart(const int couple_index,
       const int transient_couple_index);
 
 #endif /* CONFIG_XML_H */
