@@ -48,7 +48,7 @@
 			
 			<transient_couple transient_id="1">
 				<source component_ref="1" transient_grid_ref="1" />
-				<target 				  transient_grid_ref="1" />
+				<target                   transient_grid_ref="1" />
 				<timestep>
 					<source>10</source>
 					<target>20</target>
