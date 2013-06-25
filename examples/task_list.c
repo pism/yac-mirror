@@ -87,20 +87,20 @@ int main () {
   string xmlFilename;
   string schemaFilename;
 
-  fieldName[0] = "sea_surface_temperature\0";
-  fieldName[1] = "wind_speed\0";
-  fieldName[2] = "water_flux_into_sea_water\0";
-  fieldName[3] = "grid_eastward_wind\0";
-  fieldName[4] = "grid_northward_wind\0";
+  fieldName[0] = "sea_surface_temperature";
+  fieldName[1] = "wind_speed";
+  fieldName[2] = "water_flux_into_sea_water";
+  fieldName[3] = "grid_eastward_wind";
+  fieldName[4] = "grid_northward_wind";
 
-  gridName[0] = "grid1\0";
-  gridName[1] = "grid2\0";
+  gridName[0] = "grid1";
+  gridName[1] = "grid2";
 
-  compName[0] = "ICON-ocean\0";
-  compName[1] = "ICON-atmosphere\0";
+  compName[0] = "ICON-ocean";
+  compName[1] = "ICON-atmosphere";
 
-  xmlFilename = "coupling.xml\0";
-  schemaFilename = "coupling.xsd\0";
+  xmlFilename = "coupling.xml";
+  schemaFilename = "coupling.xsd";
 
   struct component * component;
 
