@@ -103,7 +103,6 @@ int main () {
   schemaFilename = "coupling.xsd\0";
 
   struct component * component;
-  struct coupling_field * cpl_field;
 
   /* The initialisation phase includes the reading of the XML file */
 #ifdef VERBOSE
@@ -213,7 +212,6 @@ int main () {
   // for ( i = 0; i < nbr_fields; i++ ) {
   for ( i = 0; i < 2; i++ ) {
     yac_cdef_field ( fieldName[i], comp_ids[0], domain_ids[0], point_ids, NULL, 1, &field_ids[i] );
-    cpl_field = unique_id_to_pointer ( field_ids[i] );
   }
 
   /* As the grid is stored inside yac we can reuse our memory here */
