@@ -119,7 +119,7 @@ int main () {
     return TEST_EXIT_CODE;
   }
 
-  yac_cinit ("coupling.xml", "coupling.xsd");
+  yac_cinit (xmlFilename, schemaFilename);
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -192,9 +192,12 @@ int main () {
   yac_cdef_points_unstruct ( subdomain_ids[0], nbr_points, CORNER, x_points, y_points, &point_ids[0] );
 
   int global_cell_id[1] = {0};
-  int global_index_rank[1] = {-1};
+  int global_cell_id_rank[1] = {-1};
+  int global_corner_id[4] = {0,1,2,3};
+  int global_corner_id_rank[4] = {-1,-1,-1,-1};
 
-  yac_cdef_index_location ( subdomain_ids[0], 1, CELL, global_cell_id, global_index_rank );
+  yac_cdef_index_location ( subdomain_ids[0], 1, CELL, global_cell_id, global_cell_id_rank );
+  yac_cdef_index_location ( subdomain_ids[0], 4, CORNER, global_corner_id, global_corner_id_rank );
 
   yac_cconnect_subdomains ( comp_ids[0], 1, subdomain_ids, &domain_ids[0] );
 

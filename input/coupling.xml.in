@@ -13,10 +13,10 @@
 			<simulated>ocean</simulated>
 			<transient_grid_refs>
 				<transient_grid_ref id="1" transient_ref="1" grid_ref="1" />
-				<transient_grid_ref id="2" transient_ref="1" grid_ref="2" />
-				<transient_grid_ref id="3" transient_ref="3" grid_ref="3" />
-				<transient_grid_ref id="4" transient_ref="4" grid_ref="4" />
-				<transient_grid_ref id="5" transient_ref="5" grid_ref="5" />
+				<transient_grid_ref id="2" transient_ref="1" grid_ref="1" />
+				<transient_grid_ref id="3" transient_ref="3" grid_ref="1" />
+				<transient_grid_ref id="4" transient_ref="4" grid_ref="1" />
+				<transient_grid_ref id="5" transient_ref="5" grid_ref="1" />
 			</transient_grid_refs>
 		</component>
 		<component id="2">
@@ -27,8 +27,8 @@
 				<transient_grid_ref id="1" transient_ref="1" grid_ref="2" />
 				<transient_grid_ref id="2" transient_ref="2" grid_ref="2" />
 				<transient_grid_ref id="3" transient_ref="3" grid_ref="2" />
-				<transient_grid_ref id="4" transient_ref="4" grid_ref="6" />
-				<transient_grid_ref id="5" transient_ref="5" grid_ref="6" />
+				<transient_grid_ref id="4" transient_ref="4" grid_ref="2" />
+				<transient_grid_ref id="5" transient_ref="5" grid_ref="2" />
 			</transient_grid_refs>
 		</component>
 		<component id="3">
@@ -39,7 +39,7 @@
 				<transient_grid_ref id="1" transient_ref="6" grid_ref="2" />
 				<transient_grid_ref id="2" transient_ref="7" grid_ref="2" />
 				<transient_grid_ref id="3" transient_ref="8" grid_ref="2" />
-				<transient_grid_ref id="4" transient_ref="9" grid_ref="6" />
+				<transient_grid_ref id="4" transient_ref="9" grid_ref="2" />
 			</transient_grid_refs>
 		</component>
 	</components>
@@ -59,10 +59,6 @@
 	<grids>
 		<grid id="1" alias_name="grid1" />
 		<grid id="2" alias_name="grid2" />
-		<grid id="3" alias_name="grid3" />
-		<grid id="4" alias_name="grid4" />
-		<grid id="5" alias_name="grid5" />
-		<grid id="6" alias_name="grid6" />
 	</grids>
 	
 	<dates>
@@ -74,7 +70,7 @@
 	<couples>
 		<couple> 
 		
-			<component1 component_id="6" />
+			<component1 component_id="1" />
 			<component2 component_id="2" />
 			
 			<transient_couple transient_id="1">
@@ -85,11 +81,12 @@
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
 					<lag>60</lag>
-				</timestep>				
+				</timestep>
 				<interpolation_requirements
 					interpolation_done_by="1">
-					<interpolation method="bilinear" />
-					<interpolation method="bicubic" />
+					<interpolation method="fixed_value" user_value="-1.0"/>
+					<!--interpolation method="bilinear" /-->
+					<!--interpolation method="bicubic" /-->
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
 				<debug_mode at_source_before_interpolation="true"
@@ -106,16 +103,13 @@
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
 					<lag>30</lag>
-				</timestep>				
+				</timestep>
 				<interpolation_requirements
 					interpolation_done_by="2">
 					<interpolation method="average"
 						mask_handling="partial_average" />
 					<interpolation method="n-nearest_neighbor" 
 						n="2" />
-					<interpolation method="conservative"
-						enforced_conservation="true"
-						partial_coverage="a" />
 				</interpolation_requirements>
 				<debug_mode at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
