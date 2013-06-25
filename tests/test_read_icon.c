@@ -65,6 +65,8 @@ int main(void) {
 #endif // WRITE_VTK_GRID_FILE
 
    delete_grid(icon_grid);
+
+   return TEST_EXIT_CODE;
 }
 
 // taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689

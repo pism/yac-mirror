@@ -40,7 +40,7 @@ test_PROGRAMS_ =							\
 	test_quicksort.x
 
 if USE_C_NETCDF
-test_PROGRAMS_ += test_read_icon.x
+test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x
 endif
 
 test_SCRIPTS_ = 							\
@@ -127,6 +127,9 @@ test_global_search_x_SOURCES = test_global_search.c
 
 test_read_icon_x_SOURCES = test_read_icon.c
 test_read_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
+
+test_read_mpiom_x_SOURCES = test_read_mpiom.c
+test_read_mpiom_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
 test_interpolation_plan_x_SOURCES = test_interpolation_plan.c
 
