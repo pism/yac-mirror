@@ -74,9 +74,9 @@
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
 				<debug_mode 
-				    at_source_before_interpolation="true"
-				    at_source_after_interpolation="false"
-				    at_target="false" />
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
 			</transient_couple>
 			
@@ -100,9 +100,9 @@
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
 				<debug_mode 
-				    at_source_before_interpolation="true"
-				    at_source_after_interpolation="false"
-				    at_target="false" />
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
 			</transient_couple>
 			
@@ -126,9 +126,9 @@
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
 				<debug_mode 
-				    at_source_before_interpolation="true"
-				    at_source_after_interpolation="false"
-				    at_target="false" />
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
 			</transient_couple>
 			
