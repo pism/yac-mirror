@@ -214,10 +214,6 @@ int main () {
   for ( i = 0; i < 2; i++ ) {
     yac_cdef_field ( fieldName[i], comp_ids[0], domain_ids[0], point_ids, NULL, 1, &field_ids[i] );
     cpl_field = unique_id_to_pointer ( field_ids[i] );
-
-    // these two lines need to go into yac_cdef_field
-    cpl_field->global_field_id = yac_xml_get_transient_id_by_transient_standard_name ( fieldName[i] );
-    cpl_field->global_comp_id  = global_comp_ids[0];
   }
 
   /* As the grid is stored inside yac we can reuse our memory here */

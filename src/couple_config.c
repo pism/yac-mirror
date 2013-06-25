@@ -277,7 +277,8 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
           yac_xml_get_interpolation_parameter_value_double(couple_idx, transient_idx,
                                                    i, "user_value" );
 
-        struct communicator * domain_comm = get_domain_comm(field->domain);
+        struct communicator * domain_comm =
+          get_domain_comm(get_coupling_field_domain(field));
 
         interp_method = new_interpolation_method_fixed(fixed_value, search,
                                                        domain_comm);
@@ -392,9 +393,13 @@ static struct domain *
 get_local_domain_(const char * domain_name, unsigned num_fields,
                  struct coupling_field * coupling_fields[num_fields]) {
 
-  for (unsigned i = 0; i < num_fields; ++i)
-    if (strcmp(domain_name, get_domain_name(coupling_fields[i]->domain)) == 0)
-      return coupling_fields[i]->domain;
+  for (unsigned i = 0; i < num_fields; ++i) {
+
+    struct domain * domain = get_coupling_field_domain(coupling_fields[i]);
+
+    if (strcmp(domain_name, get_domain_name(domain)) == 0)
+      return domain;
+  }
 
   return NULL;
 }
@@ -800,8 +805,9 @@ finalise_interpolations() {
 
         if (curr_transient->type == SRC) {
 
-          set_coupling_field_put(curr_transient->field, curr_transient->event_id,
-                                 curr_transient->interpolation);
+          set_coupling_field_put_op(curr_transient->field,
+                                    curr_transient->event_id,
+                                    curr_transient->interpolation);
 
           for (int i = 0; curr_transient->interpolation_method_stack[i] != NULL; ++i)
             delete_interpolation_method(
@@ -811,8 +817,9 @@ finalise_interpolations() {
           curr_transient->interpolation_method_stack = NULL;
 
         } else
-          set_coupling_field_get(curr_transient->field, curr_transient->event_id,
-                                 curr_transient->interpolation);
+          set_coupling_field_get_op(curr_transient->field,
+                                    curr_transient->event_id,
+                                    curr_transient->interpolation);
                                  
         curr_transient->event_id = -1;
         curr_transient->interpolation = NULL;

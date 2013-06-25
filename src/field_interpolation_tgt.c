@@ -135,7 +135,7 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
    struct communicator * search_comm, * domain_comm;
 
    search_comm = get_communicator(search);
-   domain_comm = get_domain_comm(field->domain);
+   domain_comm = get_domain_comm(get_coupling_field_domain(field));
 
    char const * local_domain_name;
    char const * remote_domain_name;
@@ -146,7 +146,7 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
    char const * local_field_name;
    char const * remote_field_name;
 
-   local_field_name  = field->name;
+   local_field_name  = get_coupling_field_name(field);
    remote_field_name = other_field_name;
 
    unsigned max_tag_strlen;
@@ -558,7 +558,7 @@ send_interpolation_data(struct field_interpolation_tgt * interp_tgt, unsigned ra
 
    enum location point_location;
 
-   point_location = field->points[0][points_idx]->location;
+   point_location = get_coupling_field_pointset_location(field, points_idx);
 
    double * points;
    int * global_ids;
@@ -566,13 +566,14 @@ send_interpolation_data(struct field_interpolation_tgt * interp_tgt, unsigned ra
    struct mask *** masks;
 
    if (mask_handling == TGT_NO_INTERP)
-      masks = field->masks;
+      masks = get_coupling_field_masks(field);
    else
       masks = NULL;
 
    // generate list of cells/points might be interpolated by the other process
    pack_point_data(&points, &global_ids, &num_points_to_send,
-                   search, point_location, field->points, masks, points_idx, rank);
+                   search, point_location, get_coupling_field_pointsets(field),
+                   masks, points_idx, rank);
 
    struct temp_search_data * search_data;
 
@@ -738,8 +739,7 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
                                  unsigned points_idx,
                                  enum field_interpolation_tgt_mask_handling mask_handling) {
 
-   if (get_num_pointsets(*field) == 0 ||
-       field->points == NULL)
+   if (get_num_pointsets(field) == 0)
       abort_message("ERROR: no point set defined\n", __FILE__, __LINE__);
 
    struct field_interpolation_tgt * interp_tgt;
@@ -764,7 +764,7 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
    // these for calling the interpolation method stack.
    int * tgt_location;
    tgt_location = malloc(1 * sizeof(*tgt_location));
-   *tgt_location = field->points[0][points_idx]->location;
+   *tgt_location = get_coupling_field_pointset_location(field, points_idx);
 
    comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,
                       interp_tgt->tags.tgt_point_location_request, interp_tgt->comm,

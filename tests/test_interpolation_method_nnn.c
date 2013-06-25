@@ -169,11 +169,11 @@ int main (void) {
 
          // field
 
-         struct coupling_field field;
+         struct coupling_field * field;
          struct points * points_per_subdomain[1] = {&points_p1};
          struct points ** points_set[1] = {&(points_per_subdomain[0])};
 
-         init_coupling_field(&field, "field name", component_id, &l_domain_p1, points_set, NULL, 1);
+         field = coupling_field_new("field name", component_id, &l_domain_p1, points_set, NULL, 1);
 
       //----------------------------------------
       // generation of interpolation method
@@ -181,9 +181,9 @@ int main (void) {
 
       struct interpolation_method * method_1nn, * method_3nn, * method_4nn;
 
-      method_1nn = new_interpolation_method_nnn(search[0], &field, 1, 0);
-      method_3nn = new_interpolation_method_nnn(search[0], &field, 3, 0);
-      method_4nn = new_interpolation_method_nnn(search[0], &field, 4, 0);
+      method_1nn = new_interpolation_method_nnn(search[0], field, 1, 0);
+      method_3nn = new_interpolation_method_nnn(search[0], field, 3, 0);
+      method_4nn = new_interpolation_method_nnn(search[0], field, 4, 0);
 
       //----------
       // do search
@@ -269,7 +269,7 @@ int main (void) {
          }
       }
 
-      free_field(&field);
+      coupling_field_delete(field);
 
       global_search_delete(search[0]);
       global_search_delete(search[1]);
@@ -454,13 +454,13 @@ int main (void) {
 
          // field
 
-         struct coupling_field field[2];
+         struct coupling_field * field[2];
          struct points * points_per_subdomain[2][1] = {{points_src+0},{points_src+1}};
          struct points ** points_set[2][1] = {{points_per_subdomain[0]},
                                               {points_per_subdomain[1]}};
 
-         init_coupling_field(field+0, "field name", component_id, domain_src+0, points_set[0], NULL, 1);
-         init_coupling_field(field+1, "field name", component_id, domain_src+1, points_set[1], NULL, 1);
+         field[0] = coupling_field_new("field name", component_id, domain_src+0, points_set[0], NULL, 1);
+         field[1] = coupling_field_new("field name", component_id, domain_src+1, points_set[1], NULL, 1);
 
       //----------------------------------------
       // generation of interpolation method
@@ -469,9 +469,9 @@ int main (void) {
       struct interpolation_method * method_1nn[2], * method_3nn[2], * method_4nn[2];
 
       for (i = 0; i < 2; ++i) {
-         method_1nn[i] = new_interpolation_method_nnn(search[i], field+i, 1, 0);
-         method_3nn[i] = new_interpolation_method_nnn(search[i], field+i, 3, 0);
-         method_4nn[i] = new_interpolation_method_nnn(search[i], field+i, 4, 0);
+         method_1nn[i] = new_interpolation_method_nnn(search[i], field[i], 1, 0);
+         method_3nn[i] = new_interpolation_method_nnn(search[i], field[i], 3, 0);
+         method_4nn[i] = new_interpolation_method_nnn(search[i], field[i], 4, 0);
       }
 
       //----------
@@ -656,8 +656,8 @@ int main (void) {
          }
       }
 
-      free_field(field+0);
-      free_field(field+1);
+      coupling_field_delete(field[0]);
+      coupling_field_delete(field[1]);
 
       global_search_delete(search[0]);
       global_search_delete(search[1]);
@@ -849,13 +849,13 @@ int main (void) {
 
          // field
 
-         struct coupling_field field[2];
+         struct coupling_field * field[2];
          struct points * points_per_subdomain[2][1] = {{points_src+0},{points_src+1}};
          struct points ** points_set[2][1] = {{points_per_subdomain[0]},
                                               {points_per_subdomain[1]}};
 
-         init_coupling_field(field+0, "field name", component_id, domain_src+0, points_set[0], NULL, 1);
-         init_coupling_field(field+1, "field name", component_id, domain_src+1, points_set[1], NULL, 1);
+         field[0] = coupling_field_new("field name", component_id, domain_src+0, points_set[0], NULL, 1);
+         field[1] = coupling_field_new("field name", component_id, domain_src+1, points_set[1], NULL, 1);
 
       //----------------------------------------
       // generation of interpolation method
@@ -865,7 +865,7 @@ int main (void) {
       struct interpolation_method * method_fixed[2];
 
       for (i = 0; i < 2; ++i) {
-         method_1nn[i] = new_interpolation_method_nnn(search[i], field+i, 1, 0);
+         method_1nn[i] = new_interpolation_method_nnn(search[i], field[i], 1, 0);
          method_fixed[i] = new_interpolation_method_fixed(1337, search[i], comm_named_src+i);
       }
 
@@ -957,8 +957,8 @@ int main (void) {
          delete_interpolation_method_data_request_stack(data_request_[k], 1);
       }
 
-      free_field(field+0);
-      free_field(field+1);
+      coupling_field_delete(field[0]);
+      coupling_field_delete(field[1]);
 
       global_search_delete(search[0]);
       global_search_delete(search[1]);
@@ -1193,7 +1193,7 @@ int main (void) {
 
          // field
 
-         struct coupling_field field[2];
+         struct coupling_field * field[2];
          struct points * points_per_subdomain_p0[1] = {&points_src_p0};
          struct points * points_per_subdomain_p1[2][1] = {{points_src_p1+0},
                                                           {points_src_p1+1}};
@@ -1201,8 +1201,8 @@ int main (void) {
          struct points ** points_set_p1[2] = {points_per_subdomain_p1[0],
                                               points_per_subdomain_p1[1]};
 
-         init_coupling_field(field+0, "field name", component_id, domain_src+0, points_set_p0, NULL, 1);
-         init_coupling_field(field+1, "field name", component_id, domain_src+1, points_set_p1, NULL, 1);
+         field[0] = coupling_field_new("field name", component_id, domain_src+0, points_set_p0, NULL, 1);
+         field[1] = coupling_field_new("field name", component_id, domain_src+1, points_set_p1, NULL, 1);
 
       //----------------------------------------
       // generation of interpolation method
@@ -1211,9 +1211,9 @@ int main (void) {
       struct interpolation_method * method_1nn[2], * method_3nn[2], * method_4nn[2];
 
       for (i = 0; i < 2; ++i) {
-         method_1nn[i] = new_interpolation_method_nnn(search[i], field+i, 1, 0);
-         method_3nn[i] = new_interpolation_method_nnn(search[i], field+i, 3, 0);
-         method_4nn[i] = new_interpolation_method_nnn(search[i], field+i, 4, 0);
+         method_1nn[i] = new_interpolation_method_nnn(search[i], field[i], 1, 0);
+         method_3nn[i] = new_interpolation_method_nnn(search[i], field[i], 3, 0);
+         method_4nn[i] = new_interpolation_method_nnn(search[i], field[i], 4, 0);
       }
 
       //----------
@@ -1404,8 +1404,8 @@ int main (void) {
          }
       }
 
-      free_field(field+0);
-      free_field(field+1);
+      coupling_field_delete(field[0]);
+      coupling_field_delete(field[1]);
 
       global_search_delete(search[0]);
       global_search_delete(search[1]);
@@ -1618,7 +1618,7 @@ int main (void) {
 
          // field
 
-         struct coupling_field field[2];
+         struct coupling_field * field[2];
          struct points * points_per_subdomain_p0[1] = {&points_src_p0};
          struct points * points_per_subdomain_p1[2][1] = {{points_src_p1+0},
                                                           {points_src_p1+1}};
@@ -1626,8 +1626,8 @@ int main (void) {
          struct points ** points_set_p1[2] = {points_per_subdomain_p1[0],
                                               points_per_subdomain_p1[1]};
 
-         init_coupling_field(field+0, "field name", component_id, domain_src+0, points_set_p0, NULL, 1);
-         init_coupling_field(field+1, "field name", component_id, domain_src+1, points_set_p1, NULL, 1);
+         field[0] = coupling_field_new("field name", component_id, domain_src+0, points_set_p0, NULL, 1);
+         field[1] = coupling_field_new("field name", component_id, domain_src+1, points_set_p1, NULL, 1);
 
       //----------------------------------------
       // generation of interpolation method
@@ -1636,9 +1636,9 @@ int main (void) {
       struct interpolation_method * method_1nn[2], * method_3nn[2], * method_4nn[2];
 
       for (i = 0; i < 2; ++i) {
-         method_1nn[i] = new_interpolation_method_nnn(search[i], field+i, 1, 0);
-         method_3nn[i] = new_interpolation_method_nnn(search[i], field+i, 3, 0);
-         method_4nn[i] = new_interpolation_method_nnn(search[i], field+i, 4, 0);
+         method_1nn[i] = new_interpolation_method_nnn(search[i], field[i], 1, 0);
+         method_3nn[i] = new_interpolation_method_nnn(search[i], field[i], 3, 0);
+         method_4nn[i] = new_interpolation_method_nnn(search[i], field[i], 4, 0);
       }
 
       //----------
@@ -1820,8 +1820,8 @@ int main (void) {
          }
       }
 
-      free_field(field+0);
-      free_field(field+1);
+      coupling_field_delete(field[0]);
+      coupling_field_delete(field[1]);
 
       global_search_delete(search[0]);
       global_search_delete(search[1]);

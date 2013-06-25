@@ -37,11 +37,54 @@
 #include "fields.h"
 #include "field_interpolation.h"
 
-void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
-                           const int local_comp_id,
-                           struct domain * domain, struct points *** points,
-                           struct mask *** masks, unsigned num_pointsets ) {
 
+struct coupling_field {
+
+  // general field related information
+
+  char * name;
+
+  int local_comp_id;
+  int global_comp_id;
+  int global_field_id;
+
+  struct domain * domain;
+
+  // multiple points per subdomain are required when the field data
+  // is described by a set of functions that for example use
+  // sampling points at the corners and edges (currently only one
+  // "struct points" per subdomain is normally required)
+  struct points *** points; //!< dimensions [subdomain idx][point set idx]
+  struct mask *** masks;    //!< dimensions [subdomain idx][point set idx]
+  unsigned num_pointsets;   //!< number of point indices
+
+  // data exchange
+
+  int exchange_type;
+
+  union {
+    struct {
+      struct {
+        int event_id;
+        struct field_interpolation * interpolation;
+        int time_accumulation_count;
+        double *** send_field_acc;
+      } * puts;
+      unsigned num_puts;
+    } put;
+    struct {
+      int event_id;
+      struct field_interpolation * interpolation;
+    } get;
+  } exchange_data;
+};
+
+struct coupling_field *
+coupling_field_new(char * field_name, const int local_comp_id,
+                   struct domain * domain, struct points *** points,
+                   struct mask *** masks, unsigned num_pointsets ) {
+
+   struct coupling_field * cpl_field = malloc(1 * sizeof(*cpl_field));
    struct component * component;
    component = unique_id_to_pointer(local_comp_id);
 
@@ -59,6 +102,10 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
 
    cpl_field->exchange_type = NOTHING;
 
+   if ((num_pointsets != 0) && (points == NULL))
+      abort_message("ERROR: num_pointsets > 0 but not point sets provided",
+                    __FILE__, __LINE__);
+
    //-------------------------------
    // test consistency of input data
    //-------------------------------
@@ -75,11 +122,13 @@ void init_coupling_field ( struct coupling_field * cpl_field, char * field_name,
                abort_message ( "ERROR: inconsistent points location in init_coupling_field",
                                __FILE__, __LINE__ );
    }
+
+   return cpl_field;
 }
 
-unsigned get_num_pointsets(struct coupling_field field) {
+unsigned get_num_pointsets(struct coupling_field * field) {
 
-   return field.num_pointsets;
+   return field->num_pointsets;
 }
 
 const char * get_coupling_field_name(struct coupling_field * field) {
@@ -87,8 +136,191 @@ const char * get_coupling_field_name(struct coupling_field * field) {
   return field->name;
 }
 
-void set_coupling_field_put(struct coupling_field * field, int event_id,
-                            struct field_interpolation * interpolation) {
+struct domain * get_coupling_field_domain(struct coupling_field * field) {
+
+  return field->domain;
+}
+
+enum location
+get_coupling_field_pointset_location(struct coupling_field * field,
+                                     unsigned points_idx) {
+
+  if (field->points == NULL)
+    abort_message("ERROR: not point set defined", __FILE__, __LINE__);
+
+  if (points_idx >= field->num_pointsets)
+    abort_message("ERROR: invalid point set index", __FILE__, __LINE__);
+
+  return field->points[0][points_idx]->location;
+}
+
+struct points *** get_coupling_field_pointsets(struct coupling_field * field) {
+
+  return field->points;
+}
+
+struct mask *** get_coupling_field_masks(struct coupling_field * field) {
+
+  return field->masks;
+}
+
+enum field_exchange_type
+get_coupling_field_exchange_type(struct coupling_field * field) {
+
+  return field->exchange_type;
+}
+
+double ***
+get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
+                                         unsigned put_idx) {
+
+  if (field->exchange_type != SOURCE)
+    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+
+  if (put_idx >= field->exchange_data.put.num_puts)
+    abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+
+  if (field->exchange_data.put.puts[put_idx].send_field_acc != NULL)
+    return field->exchange_data.put.puts[put_idx].send_field_acc;
+
+  int num_subdomains = get_num_subdomains(field->domain);
+  int num_pointsets = field->num_pointsets;
+  double *** send_field_acc;
+
+  /* Allocate memory for the accumulation */
+
+  send_field_acc = malloc(num_subdomains * sizeof(*send_field_acc));
+
+  for (int i = 0; i < num_subdomains; i++) {
+    send_field_acc[i] = malloc(num_pointsets * sizeof(**send_field_acc));
+
+    for (int j = 0; j < num_pointsets; j++ ) {
+      send_field_acc[i][j] = malloc(get_data_size(*(field->points[i][j])) *
+                                    sizeof(***send_field_acc));
+    }
+  }
+
+  field->exchange_data.put.puts[put_idx].send_field_acc = send_field_acc;
+
+  /* Initialise memory for the accumulation */
+
+  init_coupling_field_put_op_send_field_acc(field, put_idx, 0.0);
+  
+
+  return send_field_acc;
+}
+
+double ***
+init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
+                                          unsigned put_idx,
+                                          double init_value) {
+
+  if (field->exchange_type != SOURCE)
+    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+
+  if (put_idx >= field->exchange_data.put.num_puts)
+    abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+
+  if (field->exchange_data.put.puts[put_idx].send_field_acc == NULL) {
+
+    return get_coupling_field_put_op_send_field_acc(field, put_idx);
+  }
+
+  int num_subdomains = get_num_subdomains(field->domain);
+  int num_pointsets = field->num_pointsets;
+  double *** send_field_acc =
+    field->exchange_data.put.puts[put_idx].send_field_acc;
+
+  for (int i = 0; i < num_subdomains; i++) {
+    for (int j = 0; j < num_pointsets; j++) {
+      int num_points = get_data_size(*(field->points[i][j]));
+      for (int m = 0; m < num_points; m++ ) {
+        send_field_acc[i][j][m] = 0.0;
+      }
+    }
+  }
+
+  return send_field_acc;
+}
+
+int get_coupling_field_put_op_event_id(struct coupling_field * field,
+                                       unsigned put_idx) {
+
+  if (field->exchange_type != SOURCE)
+    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+
+  if (put_idx >= field->exchange_data.put.num_puts)
+    abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+
+  return field->exchange_data.put.puts[put_idx].event_id;
+}
+
+struct field_interpolation *
+get_coupling_field_put_op_interpolation(struct coupling_field * field,
+                                        unsigned put_idx) {
+
+  if (field->exchange_type != SOURCE)
+    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+
+  if (put_idx >= field->exchange_data.put.num_puts)
+    abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+
+  return field->exchange_data.put.puts[put_idx].interpolation;
+}
+
+int
+get_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
+                                                  unsigned put_idx) {
+
+  if (field->exchange_type != SOURCE)
+    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+
+  if (put_idx >= field->exchange_data.put.num_puts)
+    abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+
+  return field->exchange_data.put.puts[put_idx].time_accumulation_count;
+}
+
+void
+set_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
+                                                  unsigned put_idx, int count) {
+
+  if (field->exchange_type != SOURCE)
+    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+
+  if (put_idx >= field->exchange_data.put.num_puts)
+    abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+
+  field->exchange_data.put.puts[put_idx].time_accumulation_count = count;
+}
+
+unsigned get_coupling_field_num_puts(struct coupling_field * field) {
+
+  if (field->exchange_type != SOURCE)
+    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+
+  return field->exchange_data.put.num_puts;
+}
+
+int get_coupling_field_get_op_event_id(struct coupling_field * field) {
+
+  if (field->exchange_type != TARGET)
+    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+
+  return field->exchange_data.get.event_id;
+}
+
+struct field_interpolation *
+get_coupling_field_get_op_interpolation(struct coupling_field * field) {
+
+  if (field->exchange_type != TARGET)
+    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+
+  return field->exchange_data.get.interpolation;
+}
+
+void set_coupling_field_put_op(struct coupling_field * field, int event_id,
+                               struct field_interpolation * interpolation) {
 
    if (field->exchange_type == TARGET)
       abort_message("ERROR: a get operation has already been set\n",
@@ -113,8 +345,8 @@ void set_coupling_field_put(struct coupling_field * field, int event_id,
    field->exchange_data.put.puts[num_puts].send_field_acc = NULL;
 }
 
-void set_coupling_field_get(struct coupling_field * field, int event_id,
-                            struct field_interpolation * interpolation) {
+void set_coupling_field_get_op(struct coupling_field * field, int event_id,
+                               struct field_interpolation * interpolation) {
 
    if (field->exchange_type != NOTHING)
       abort_message("ERROR: a put or get operation has already been set\n",
@@ -124,9 +356,7 @@ void set_coupling_field_get(struct coupling_field * field, int event_id,
    field->exchange_data.get.interpolation = interpolation;
 }
 
-void free_field(struct coupling_field * cpl_field) {
-
-  cpl_field->global_field_id = -1;
+void coupling_field_delete(struct coupling_field * cpl_field) {
 
   unsigned num_subdomains = get_num_subdomains(cpl_field->domain);
   unsigned num_pointsets = cpl_field->num_pointsets;
@@ -165,5 +395,5 @@ void free_field(struct coupling_field * cpl_field) {
     delete_field_interpolation(cpl_field->exchange_data.get.interpolation);
   }
 
-  cpl_field->exchange_type = NOTHING;
+  free(cpl_field);
 }

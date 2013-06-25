@@ -342,13 +342,13 @@ void source_main(struct communicator global_comm,
 
    // field
 
-   struct coupling_field field;
+   struct coupling_field * field;
    struct points * points_per_subdomain[1] = {&points};
    struct points ** points_set[1] = {&(points_per_subdomain[0])};
    struct mask * masks_per_subdomain[1] = {&mask};
    struct mask ** masks_set[1] = {&(masks_per_subdomain[0])};
 
-   init_coupling_field(&field, "source field", 0, &domain, points_set, masks_set, 1);
+   field = coupling_field_new("source field", 0, &domain, points_set, masks_set, 1);
 
    //----------------------------------------
    // generation of interpolation method
@@ -356,9 +356,9 @@ void source_main(struct communicator global_comm,
 
    struct interpolation_method * method_1nn, * method_5nn;
 
-   method_1nn = new_interpolation_method_nnn_mask(search, &field, 1, 0,
+   method_1nn = new_interpolation_method_nnn_mask(search, field, 1, 0,
                                                   NNN_NO_MASKED_POINTS);
-   method_5nn = new_interpolation_method_nnn_mask(search, &field, 5, 0,
+   method_5nn = new_interpolation_method_nnn_mask(search, field, 5, 0,
                                                   NNN_NO_MASKED_POINTS);
 
    //----------
@@ -557,7 +557,7 @@ void source_main(struct communicator global_comm,
       delete_interpolation_method_data_request_stack(data_request_+j, 1);
    }
 
-   free_field(&field);
+   coupling_field_delete(field);
    global_search_delete(search);
    free_domain(&domain);
    free_mask(&mask);

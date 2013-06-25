@@ -98,7 +98,7 @@ void yac_cfinalize () {
   int i;
   for ( i = 0; i < nbr_defined_fields; ++ i ) {
     struct coupling_field * cpl_field = unique_id_to_pointer(list_of_field_ids[i]);
-    free_field ( cpl_field );
+    coupling_field_delete ( cpl_field );
   }
 
   for ( i = 0; i < nbr_defined_domains; ++ i ) {
@@ -665,10 +665,6 @@ void yac_cdef_field ( char const * name,
 
   domain = unique_id_to_pointer(domain_id);
 
-  struct coupling_field * cpl_field;
-  cpl_field = malloc(1 * sizeof (*cpl_field));
-  *field_id = pointer_to_unique_id(cpl_field);
-
   char * field_name;
   field_name = malloc((strlen(name) + 1) * sizeof(*field_name));
   strcpy(field_name,name);
@@ -704,8 +700,11 @@ void yac_cdef_field ( char const * name,
     masks = NULL;
   }
 
-  init_coupling_field ( cpl_field, field_name, component_id, domain,
-                        points, masks, num_pointsets );
+  struct coupling_field * cpl_field =
+    coupling_field_new(field_name, component_id, domain, points, masks,
+                       num_pointsets);
+
+  *field_id = pointer_to_unique_id(cpl_field);
 
   nbr_defined_fields++;
   ENSURE_ARRAY_SIZE(list_of_field_ids, current_field_id_size, nbr_defined_fields);
@@ -733,11 +732,11 @@ void yac_cget_ ( int const field_id,
 
   cpl_field = unique_id_to_pointer(field_id);
 
-  num_subdomains = get_num_subdomains(cpl_field->domain);
+  num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
 
   /* we assume that the data coming from Fortran have the same size for each subdomain */
 
-  num_points = get_data_size(*cpl_field->points[0][0]);
+  num_points = get_data_size(***get_coupling_field_pointsets(cpl_field));
 
   recv_field_ = malloc(num_subdomains * sizeof(*recv_field_));
 
@@ -775,10 +774,10 @@ void yac_cget ( int const field_id,
 
   cpl_field = unique_id_to_pointer(field_id);
 
-  if (cpl_field->exchange_type != TARGET)
+  if (get_coupling_field_exchange_type(cpl_field) != TARGET)
     return;
 
-  action = event_check ( cpl_field->exchange_data.get.event_id );
+  action = event_check(get_coupling_field_get_op_event_id(cpl_field));
 
   if ( action == NONE ) {
     *info = 0;
@@ -786,7 +785,7 @@ void yac_cget ( int const field_id,
     return;
   }
 
-  get_field ( cpl_field->exchange_data.get.interpolation, recv_field );
+  get_field(get_coupling_field_get_op_interpolation(cpl_field), recv_field );
 
   *info = 1;
   *ierr = 0;
@@ -815,15 +814,17 @@ void yac_cput_ ( int const field_id,
 
   cpl_field = unique_id_to_pointer(field_id);
 
-  num_subdomains = get_num_subdomains(cpl_field->domain);
-  num_pointsets  = get_num_pointsets(*cpl_field);
+  num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
+  num_pointsets  = get_num_pointsets(cpl_field);
 
   num_points = malloc(num_pointsets * sizeof(*num_points));
 
   /* we assume that the data comming from Fortran have the same size for each subdomain */
 
+  struct points *** points = get_coupling_field_pointsets(cpl_field);
+
   for ( j = 0; j < num_pointsets; j++ ) {
-    num_points[j] = get_data_size(*(cpl_field->points[0][j]));
+    num_points[j] = get_data_size(*(points[0][j]));
   }
 
   send_field_ = malloc(num_subdomains * sizeof(*send_field_));
@@ -879,25 +880,28 @@ void yac_cput ( int const field_id,
 
   cpl_field = unique_id_to_pointer(field_id);
 
-  int num_subdomains = get_num_subdomains(cpl_field->domain);
-  int num_pointsets = get_num_pointsets(*cpl_field);
+  int num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
+  int num_pointsets = get_num_pointsets(cpl_field);
   int * num_points = NULL;
 
-  if (cpl_field->exchange_type != SOURCE)
+  if (get_coupling_field_exchange_type(cpl_field) != SOURCE)
     return;
 
-  for (unsigned put_idx = 0; put_idx < cpl_field->exchange_data.put.num_puts;
+  for (unsigned put_idx = 0; put_idx < get_coupling_field_num_puts(cpl_field);
        ++put_idx) {
 
   /* --------------------------------------------------------------------
      Check event
      -------------------------------------------------------------------- */
 
-    int event_id = cpl_field->exchange_data.put.puts[put_idx].event_id;
+    int event_id = get_coupling_field_put_op_event_id(cpl_field, put_idx);
     struct field_interpolation * interpolation =
-      cpl_field->exchange_data.put.puts[put_idx].interpolation;
-    double ***send_field_acc =
-      cpl_field->exchange_data.put.puts[put_idx].send_field_acc;
+      get_coupling_field_put_op_interpolation(cpl_field, put_idx);
+    double *** send_field_acc =
+      get_coupling_field_put_op_send_field_acc(cpl_field, put_idx);
+    struct points *** points = get_coupling_field_pointsets(cpl_field);
+    int time_accumulation_count =
+      get_coupling_field_put_op_time_accumulation_count(cpl_field, put_idx);
 
     action = event_check   ( event_id );
     lag    = get_event_lag ( event_id );
@@ -910,7 +914,7 @@ void yac_cput ( int const field_id,
 
       for ( i = 0; i < num_subdomains; i++) {
         for ( j = 0; j < num_pointsets; j++ ) {
-          num_points[i*num_pointsets+j] = get_data_size(*(cpl_field->points[i][j]));
+          num_points[i*num_pointsets+j] = get_data_size(*(points[i][j]));
         }
       }
     }
@@ -934,41 +938,9 @@ void yac_cput ( int const field_id,
      Accumulation & Averaging
      -------------------------------------------------------------------- */
 
-    if ( send_field_acc == NULL ) {
-
-      /* Allocate memory for the accumulation */
-
-      send_field_acc = malloc ( num_subdomains * sizeof(*(send_field_acc)) );
-      if ( send_field_acc == NULL ) return;
-
-      for ( i = 0; i < num_subdomains; i++) {
-        send_field_acc[i] = malloc ( num_pointsets * sizeof(**(send_field_acc)) );
-        if ( send_field_acc[i] == NULL ) return;
-
-        for ( j = 0; j < num_pointsets; j++ ) {
-          send_field_acc[i][j] = malloc ( num_points[i*num_pointsets+j] * sizeof(***(send_field_acc)) );
-          if ( send_field_acc[i] == NULL ) return;
-        }
-      }
-
-      /* Initialise memory for the accumulation */
-
-      cpl_field->exchange_data.put.puts[put_idx].time_accumulation_count = 0;
-
-      for ( i = 0; i < num_subdomains; i++) {
-        for ( j = 0; j < num_pointsets; j++ ) {
-          for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
-            send_field_acc[i][j][m] = 0.0;
-          }
-        }
-      }
-
-      cpl_field->exchange_data.put.puts[put_idx].send_field_acc = send_field_acc;
-    }
-
     /* accumulate data */
 
-    cpl_field->exchange_data.put.puts[put_idx].time_accumulation_count++;
+    time_accumulation_count++;
 
     for ( i = 0; i < num_subdomains; i++) {
       for ( j = 0; j < num_pointsets; j++ ) {
@@ -982,14 +954,19 @@ void yac_cput ( int const field_id,
      Check whether we have to perform the coupling in this call
      -------------------------------------------------------------------- */
 
-    if ( action == COUPLING && end_of_run == 1 && lag > 0 ) coupling = 0;
+    if ( action == COUPLING && end_of_run == 1 && lag > 0 ) {
+      coupling = 0;
+      set_coupling_field_put_op_time_accumulation_count(
+        cpl_field, put_idx, time_accumulation_count);
+      continue;
+    }
 
   /* --------------------------------------------------------------------
      Average data if required
      -------------------------------------------------------------------- */
 
     if ( get_event_time_operation(event_id) == TIME_AVERAGE ) {
-      double weight = 1.0 / cpl_field->exchange_data.put.puts[put_idx].time_accumulation_count;
+      double weight = 1.0 / time_accumulation_count;
 
       for ( i = 0; i < num_subdomains; i++) {
         for ( j = 0; j < num_pointsets; j++ ) {
@@ -1010,17 +987,9 @@ void yac_cput ( int const field_id,
      Initialise memory for the next accumulation
      -------------------------------------------------------------------- */
 
-    cpl_field->exchange_data.put.puts[put_idx].time_accumulation_count = 0;
-
-    for ( i = 0; i < num_subdomains; i++) {
-      for ( j = 0; j < num_pointsets; j++ ) {
-        for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
-          send_field_acc[i][j][m] = 0.0;
-        }
-      }
-    }
+    init_coupling_field_put_op_send_field_acc(cpl_field, put_idx, 0.0);
+    set_coupling_field_put_op_time_accumulation_count(cpl_field, put_idx, 0);
   }
-
   free (num_points);
 
   *ierr = 0;

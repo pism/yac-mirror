@@ -164,13 +164,13 @@ int main(void) {
 
          // set up coupling field
 
-         struct coupling_field field[2];
+         struct coupling_field * field[2];
          struct points * points_per_subdomain[2][1] = {{points+0}, {points+1}};
          struct points ** points_set[2] = {points_per_subdomain[0],
                                            points_per_subdomain[1]};
 
-         init_coupling_field(field+0, "source field", component_id, &l_domain_p1, points_set + 0, NULL, 1);
-         init_coupling_field(field+1, "target field", component_id, &l_domain_p2, points_set + 1, NULL, 1);
+         field[0] = coupling_field_new("source field", component_id, &l_domain_p1, points_set + 0, NULL, 1);
+         field[1] = coupling_field_new("target field", component_id, &l_domain_p2, points_set + 1, NULL, 1);
 
          // set up fixed interpolation method
 
@@ -188,9 +188,9 @@ int main(void) {
       struct interpolation_method * interpolation_method_stack[] = {method_fixed,
                                                                     NULL};
 
-      interpolation[0] = new_field_interpolation(field+0, search[0], "target field",
+      interpolation[0] = new_field_interpolation(field[0], search[0], "target field",
                                                  1, 0, interpolation_method_stack, 0);
-      interpolation[1] = new_field_interpolation(field+1, search[1], "source field",
+      interpolation[1] = new_field_interpolation(field[1], search[1], "source field",
                                                  0, 1, NULL, 0);
       enddef_field_interpolation(interpolation[0]);
       enddef_field_interpolation(interpolation[1]);
@@ -226,8 +226,8 @@ int main(void) {
 
       delete_interpolation_method(method_fixed);
 
-      free_field(field+0);
-      free_field(field+1);
+      coupling_field_delete(field[0]);
+      coupling_field_delete(field[1]);
 
       free_points(points+0);
       free_points(points+1);
@@ -365,13 +365,13 @@ int main(void) {
 
          // set up coupling field
 
-         struct coupling_field field[2];
+         struct coupling_field * field[2];
          struct points * points_per_subdomain[2][1] = {{points+0}, {points+1}};
          struct points ** points_set[2] = {points_per_subdomain[0],
                                            points_per_subdomain[1]};
 
-         init_coupling_field(field+0, "source field", component_id, &l_domain_p1, points_set + 0, NULL, 1);
-         init_coupling_field(field+1, "target field", component_id, &l_domain_p2, points_set + 1, NULL, 1);
+         field[0] = coupling_field_new("source field", component_id, &l_domain_p1, points_set + 0, NULL, 1);
+         field[1] = coupling_field_new("target field", component_id, &l_domain_p2, points_set + 1, NULL, 1);
 
          // set up fixed interpolation method
 
@@ -389,9 +389,9 @@ int main(void) {
       struct interpolation_method * interpolation_method_stack[] = {method_fixed,
                                                                     NULL};
 
-      interpolation[0] = new_field_interpolation(field+0, search[0], "target field",
+      interpolation[0] = new_field_interpolation(field[0], search[0], "target field",
                                                  1, 0, interpolation_method_stack, 0);
-      interpolation[1] = new_field_interpolation(field+1, search[1], "source field",
+      interpolation[1] = new_field_interpolation(field[1], search[1], "source field",
                                                  0, 1, NULL, 0);
       enddef_field_interpolation(interpolation[0]);
       enddef_field_interpolation(interpolation[1]);
@@ -427,8 +427,8 @@ int main(void) {
 
       delete_interpolation_method(method_fixed);
 
-      free_field(field+0);
-      free_field(field+1);
+      coupling_field_delete(field[0]);
+      coupling_field_delete(field[1]);
 
       free_points(points+0);
       free_points(points+1);

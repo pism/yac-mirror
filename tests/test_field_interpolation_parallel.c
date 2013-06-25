@@ -235,21 +235,21 @@ void source_main(struct communicator global_comm,
       init_points(points+0, grid[0], CORNER,
                   coordinates_x_p1, coordinates_y_p1);
 
-   struct coupling_field field;
+   struct coupling_field * field;
    struct points * points_per_subdomain[2][1] = {{points+0},{points+1}};
    struct points ** points_set[2] = {points_per_subdomain[0], points_per_subdomain[1]};
 
    if (my_rank == 0)
-      init_coupling_field(&field, "source field", 0, &domain, points_set, NULL, 1);
+      field = coupling_field_new("source field", 0, &domain, points_set, NULL, 1);
    else
-      init_coupling_field(&field, "source field", 0, &domain, points_set, NULL, 1);
+      field = coupling_field_new("source field", 0, &domain, points_set, NULL, 1);
 
    struct interpolation_method * method_fixed, * method_avg;
    double fixed_value = 1337;
 
    method_fixed = new_interpolation_method_fixed(fixed_value, search,
                                                  &source_comm);
-   method_avg = new_interpolation_method_avg(search, &field, 0);
+   method_avg = new_interpolation_method_avg(search, field, 0);
 
    //---------------------------
    // set up field interpolation
@@ -260,7 +260,7 @@ void source_main(struct communicator global_comm,
                                                                  method_fixed,
                                                                  NULL};
 
-   interpolation = new_field_interpolation_src(&field, search, "target field",
+   interpolation = new_field_interpolation_src(field, search, "target field",
                                                interpolation_method_stack);
 
    enddef_field_interpolation(interpolation);
@@ -304,7 +304,7 @@ void source_main(struct communicator global_comm,
    delete_field_interpolation(interpolation);
    delete_interpolation_method(method_avg);
    delete_interpolation_method(method_fixed);
-   free_field(&field);
+   coupling_field_delete(field);
    global_search_delete(search);
    free_domain(&domain);
    for (i = 0; i < num_subdomains; ++i)
@@ -400,11 +400,11 @@ void target_main(struct communicator global_comm,
 
    init_points(&points, grid, CORNER, coordinates_x[my_rank], coordinates_y);
 
-   struct coupling_field field;
+   struct coupling_field * field;
    struct points * points_per_subdomain[1] = {&points};
    struct points ** points_set[1] = {points_per_subdomain};
 
-   init_coupling_field(&field, "target field", 1, &domain, points_set, NULL, 1);
+   field = coupling_field_new("target field", 1, &domain, points_set, NULL, 1);
 
    //---------------------------
    // set up field interpolation
@@ -412,7 +412,7 @@ void target_main(struct communicator global_comm,
 
    struct field_interpolation * interpolation;
 
-   interpolation = new_field_interpolation_tgt(&field, search, "source field", 0);
+   interpolation = new_field_interpolation_tgt(field, search, "source field", 0);
 
    enddef_field_interpolation(interpolation);
 
@@ -453,7 +453,7 @@ void target_main(struct communicator global_comm,
    //---------
 
    delete_field_interpolation(interpolation);
-   free_field(&field);
+   coupling_field_delete(field);
    global_search_delete(search);
    free_domain(&domain);
    delete_grid(grid);

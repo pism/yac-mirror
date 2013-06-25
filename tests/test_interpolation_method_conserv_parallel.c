@@ -235,19 +235,19 @@ void source_main(struct communicator global_comm,
    // set up coupling field on source side
    //-------------------------------------
 
-   struct coupling_field field;
+   struct coupling_field * field;
    struct points * points_per_subdomain = &cell_points;
    struct points ** point_sets = &points_per_subdomain;
 
-   init_coupling_field(&field, "field name", component_id,
-                       &l_domain, &point_sets, NULL, 1);
+   field = coupling_field_new("field name", component_id,
+                              &l_domain, &point_sets, NULL, 1);
 
    //----------------------------------------
    // test generation of interpolation method
    //----------------------------------------
 
    struct interpolation_method * method_conserv;
-   method_conserv = new_interpolation_method_conserv(search, &field, 0);
+   method_conserv = new_interpolation_method_conserv(search, field, 0);
 
    //----------
    // do search
@@ -346,7 +346,7 @@ void source_main(struct communicator global_comm,
    }
    delete_interpolation_method_data_request_stack(data_request, 1);
 
-   free_field(&field);
+   coupling_field_delete(field);
    free_points(&cell_points);
    global_search_delete(search);
    free_domain(&l_domain);

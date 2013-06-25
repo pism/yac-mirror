@@ -223,7 +223,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
   char const * field_name;
 
-  field_name = method->field->name;
+  field_name = get_coupling_field_name(method->field);
 
   unsigned max_tag_strlen;
 
@@ -290,9 +290,9 @@ new_interpolation_method_conserv_mask ( struct global_search * search,
 
   // ensure that field has the right cell data
 
-  if (get_num_pointsets(*field) == 0)
+  if (get_num_pointsets(field) == 0)
     abort_message ("ERROR: field does have data.", __FILE__, __LINE__);
-  if (field->points[0][points_idx]->location != CELL)
+  if (get_coupling_field_pointsets(field)[0][points_idx]->location != CELL)
     abort_message ("ERROR: data of field have wrong location type"
                    "(needs to be CELL).", __FILE__, __LINE__);
 
@@ -623,7 +623,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
   weight_provenance = data->weight_provenance;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
-  domain = method_conserv->field->domain;
+  domain = get_coupling_field_domain(method_conserv->field);
   points_idx = method_conserv->points_idx;
 
   unsigned i, n;
@@ -686,7 +686,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
   unsigned num_pointsets;
 
-  num_pointsets = get_num_pointsets(*(method_conserv->field));
+  num_pointsets = get_num_pointsets(method_conserv->field);
 
   unsigned * num_remote_cells_;
 
@@ -807,7 +807,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
   points_idx = method_conserv->points_idx;
 
-  num_pointsets = get_num_pointsets(*(method_conserv->field));
+  num_pointsets = get_num_pointsets(method_conserv->field);
 
   // structure of data_request is given and cannot be modified
 
@@ -1040,7 +1040,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   method_conserv = (struct interpolation_method_conserv*)(method[0]);
   method_conserv->data_request = data_request;
 
-  unsigned num_subdomains = get_num_subdomains(method_conserv->field->domain);
+  struct domain * domain = get_coupling_field_domain(method_conserv->field);
+  unsigned num_subdomains = get_num_subdomains(domain);
 
   struct weight_provenance *weight_provenance;
   weight_provenance = malloc ( num_cells * sizeof(*weight_provenance) );
@@ -1139,9 +1140,9 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     for ( src_subdomain_idx = 0; src_subdomain_idx < num_subdomains; ++src_subdomain_idx ) {
 
-      grid = get_subdomain_grid ( *method_conserv->field->domain, src_subdomain_idx );
+      grid = get_subdomain_grid ( *domain, src_subdomain_idx );
 
-      int const * global_src_ids = get_global_ids ( method_conserv->field->domain,
+      int const * global_src_ids = get_global_ids ( domain,
                                                     src_subdomain_idx, CELL );
       const unsigned num_overlapping_src_cells =
         source_target_relation->num_overlapping_src_cells_per_subdomain[src_subdomain_idx];
@@ -1154,7 +1155,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
         // do not consider halo cells for the weights to avoid duplication
 
-        if ( is_halo_value ( method_conserv->field->domain, src_subdomain_idx, CELL,
+        if ( is_halo_value ( domain, src_subdomain_idx, CELL,
                              overlapping_src_cells[j], NULL ) ) {
           nSourceCells--;
 

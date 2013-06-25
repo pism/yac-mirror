@@ -115,17 +115,16 @@ int main (void) {
       init_points(&points, grid, CORNER, coordinates_x[rank],
                   coordinates_y[rank]);
 
-      struct coupling_field coupling_field;
-      struct coupling_field * coupling_fields[1] = {&coupling_field};
+      struct coupling_field * coupling_fields[1];
       char * field_name = "transient_1";
 
-      init_coupling_field(&coupling_field, field_name, component_id,
-                          &domain, point_sets, NULL, 1);
+      coupling_fields[0] = coupling_field_new(field_name, component_id,
+                                              &domain, point_sets, NULL, 1);
 
       setup_couple_config(1, components, 1, coupling_fields);
       enddef_couple_config();
 
-      free_field(&coupling_field);
+      coupling_field_delete(coupling_fields[0]);
       free_points(&points);
       free_domain(&domain);
       delete_grid(grid);
@@ -186,21 +185,19 @@ int main (void) {
 
       init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
 
-      struct coupling_field coupling_field[2];
-      struct coupling_field * coupling_fields[2] = {coupling_field + 0,
-                                                    coupling_field + 1};
+      struct coupling_field * coupling_fields[2];
       char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
 
-      init_coupling_field(coupling_field + 0, field_name[rank], component_id,
-                          &domain, point_sets, NULL, 1);
-      init_coupling_field(coupling_field + 1, field_name[(rank + 2) % 3], component_id,
-                          &domain, point_sets, NULL, 1);
+      coupling_fields[0] = coupling_field_new(field_name[rank], component_id,
+                                              &domain, point_sets, NULL, 1);
+      coupling_fields[1] = coupling_field_new(field_name[(rank + 2) % 3], component_id,
+                                              &domain, point_sets, NULL, 1);
 
       setup_couple_config(1, components, 2, coupling_fields);
       enddef_couple_config();
 
-      free_field(coupling_field + 0);
-      free_field(coupling_field + 1);
+      coupling_field_delete(coupling_fields[0]);
+      coupling_field_delete(coupling_fields[1]);
       free_points(&points);
       free_domain(&domain);
       delete_grid(grid);
@@ -261,30 +258,29 @@ int main (void) {
 
       init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
 
-      struct coupling_field coupling_field[4];
-      struct coupling_field * coupling_fields[4] = {coupling_field + 0,
-                                                    coupling_field + 1,
-                                                    coupling_field + 2,
-                                                    coupling_field + 3};
+      struct coupling_field * coupling_fields[4];
       char * field_name[6] = {"transient_1", "transient_2", "transient_3",
                               "transient_4", "transient_5", "transient_6"};
 
-      init_coupling_field(coupling_field + 0, field_name[rank], component_id,
-                          &domain, point_sets, NULL, 1);
-      init_coupling_field(coupling_field + 1, field_name[(rank + 2) % 3],
-                          component_id, &domain, point_sets, NULL, 1);
-      init_coupling_field(coupling_field + 2, field_name[rank + 3],
-                          component_id, &domain, point_sets, NULL, 1);
-      init_coupling_field(coupling_field + 3, field_name[((rank + 2) % 3) + 3],
-                          component_id, &domain, point_sets, NULL, 1);
+      coupling_fields[0] = coupling_field_new(field_name[rank], component_id,
+                                              &domain, point_sets, NULL, 1);
+      coupling_fields[1] = coupling_field_new(field_name[(rank + 2) % 3],
+                                              component_id, &domain, point_sets,
+                                              NULL, 1);
+      coupling_fields[2] = coupling_field_new(field_name[rank + 3],
+                                              component_id, &domain, point_sets,
+                                              NULL, 1);
+      coupling_fields[3] = coupling_field_new(field_name[((rank + 2) % 3) + 3],
+                                              component_id, &domain, point_sets,
+                                              NULL, 1);
 
       setup_couple_config(1, components, 4, coupling_fields);
       enddef_couple_config();
 
-      free_field(coupling_field + 0);
-      free_field(coupling_field + 1);
-      free_field(coupling_field + 2);
-      free_field(coupling_field + 3);
+      coupling_field_delete(coupling_fields[0]);
+      coupling_field_delete(coupling_fields[1]);
+      coupling_field_delete(coupling_fields[2]);
+      coupling_field_delete(coupling_fields[3]);
       free_points(&points);
       free_domain(&domain);
       delete_grid(grid);
@@ -346,17 +342,16 @@ int main (void) {
 
       init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
 
-      struct coupling_field coupling_field;
-      struct coupling_field * coupling_fields[1] = {&coupling_field};
+      struct coupling_field * coupling_fields[1];
       char * field_name = "transient_1";
 
-      init_coupling_field(&coupling_field, field_name, component_id,
-                          &domain, point_sets, NULL, 1);
+      coupling_fields[0] = coupling_field_new(field_name, component_id,
+                                              &domain, point_sets, NULL, 1);
 
       setup_couple_config(1, components, 1, coupling_fields);
       enddef_couple_config();
 
-      free_field(&coupling_field);
+      coupling_field_delete(coupling_fields[0]);
       free_points(&points);
       free_domain(&domain);
       delete_grid(grid);
