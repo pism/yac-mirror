@@ -126,7 +126,7 @@ coupling_field_new(char * field_name, const int local_comp_id,
    return cpl_field;
 }
 
-unsigned get_num_pointsets(struct coupling_field * field) {
+unsigned get_coupling_field_num_pointsets(struct coupling_field * field) {
 
    return field->num_pointsets;
 }

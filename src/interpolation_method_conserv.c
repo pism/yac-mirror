@@ -290,7 +290,7 @@ new_interpolation_method_conserv_mask ( struct global_search * search,
 
   // ensure that field has the right cell data
 
-  if (get_num_pointsets(field) == 0)
+  if (get_coupling_field_num_pointsets(field) == 0)
     abort_message ("ERROR: field does have data.", __FILE__, __LINE__);
   if (get_coupling_field_pointsets(field)[0][points_idx]->location != CELL)
     abort_message ("ERROR: data of field have wrong location type"
@@ -686,7 +686,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
   unsigned num_pointsets;
 
-  num_pointsets = get_num_pointsets(method_conserv->field);
+  num_pointsets = get_coupling_field_num_pointsets(method_conserv->field);
 
   unsigned * num_remote_cells_;
 
@@ -807,7 +807,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
   points_idx = method_conserv->points_idx;
 
-  num_pointsets = get_num_pointsets(method_conserv->field);
+  num_pointsets = get_coupling_field_num_pointsets(method_conserv->field);
 
   // structure of data_request is given and cannot be modified
 

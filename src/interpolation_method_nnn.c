@@ -1300,7 +1300,7 @@ static void generate_data_request(struct intermediate_method_data * data) {
    search_data = &(data->search_data);
    method = (struct interpolation_method_nnn *)(data->method_stack[0]);
    points_idx = method->points_idx;
-   num_pointsets = get_num_pointsets(method->field);
+   num_pointsets = get_coupling_field_num_pointsets(method->field);
    method->data_request[0] = malloc(num_pointsets *
                                     sizeof(*(method->data_request[0])));
    data_request = method->data_request[0];
@@ -1408,7 +1408,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    num_interpolated_points = data->num_interpolated_points[0];
    tgt_results = data->search_data.tgt_point_data;
    data_request = ((struct interpolation_method_nnn*)(data->method_stack[0]))->data_request[0];
-   num_pointsets = get_num_pointsets(((struct interpolation_method_nnn*)(data->method_stack[0]))->field);
+   num_pointsets = get_coupling_field_num_pointsets(((struct interpolation_method_nnn*)(data->method_stack[0]))->field);
 
    unsigned * src_indices;
 
@@ -1942,7 +1942,7 @@ new_interpolation_method_nnn_mask(struct global_search * search,
 
    // ensure that field has the right point data
 
-   unsigned num_pointsets = get_num_pointsets(field);
+   unsigned num_pointsets = get_coupling_field_num_pointsets(field);
 
    if (num_pointsets == 0)
       abort_message ("ERROR(new_interpolation_method_nnn): field does have "

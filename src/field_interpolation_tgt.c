@@ -739,7 +739,7 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
                                  unsigned points_idx,
                                  enum field_interpolation_tgt_mask_handling mask_handling) {
 
-   if (get_num_pointsets(field) == 0)
+   if (get_coupling_field_num_pointsets(field) == 0)
       abort_message("ERROR: no point set defined\n", __FILE__, __LINE__);
 
    struct field_interpolation_tgt * interp_tgt;

@@ -70,7 +70,7 @@ coupling_field_new(char * field_name, const int local_comp_id,
  * @param[in] field
  * @return number of points sets per subdomain
  */
-unsigned get_num_pointsets(struct coupling_field * field);
+unsigned get_coupling_field_num_pointsets(struct coupling_field * field);
 
 /**
  * gets the name of the coupling field

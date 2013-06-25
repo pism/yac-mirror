@@ -815,7 +815,7 @@ void yac_cput_ ( int const field_id,
   cpl_field = unique_id_to_pointer(field_id);
 
   num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
-  num_pointsets  = get_num_pointsets(cpl_field);
+  num_pointsets  = get_coupling_field_num_pointsets(cpl_field);
 
   num_points = malloc(num_pointsets * sizeof(*num_points));
 
@@ -881,7 +881,7 @@ void yac_cput ( int const field_id,
   cpl_field = unique_id_to_pointer(field_id);
 
   int num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
-  int num_pointsets = get_num_pointsets(cpl_field);
+  int num_pointsets = get_coupling_field_num_pointsets(cpl_field);
   int * num_points = NULL;
 
   if (get_coupling_field_exchange_type(cpl_field) != SOURCE)

@@ -190,7 +190,7 @@ new_interpolation_method_avg_mask(struct global_search * search,
 
    // ensure that field has the right point data
 
-   if (get_num_pointsets(field) == 0)
+   if (get_coupling_field_num_pointsets(field) == 0)
       abort_message ("ERROR(new_interpolation_method_avg_mask): field does "
                      "have data points.", __FILE__, __LINE__);
 
@@ -666,7 +666,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    unsigned num_pointsets;
 
    num_pointsets =
-      get_num_pointsets(
+      get_coupling_field_num_pointsets(
          ((struct interpolation_method_avg*)(data->method_stack[0]))->field);
 
    unsigned * num_remote_points_;
@@ -771,7 +771,7 @@ static void do_search_continue_avg(void * user_data,
 
    points_idx = method_avg->points_idx;
 
-   num_pointsets = get_num_pointsets(method_avg->field);
+   num_pointsets = get_coupling_field_num_pointsets(method_avg->field);
    method_avg->data_request[0] = malloc(num_pointsets *
                                         sizeof(*(method_avg->data_request[0])));
 

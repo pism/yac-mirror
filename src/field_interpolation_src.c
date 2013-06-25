@@ -833,7 +833,7 @@ new_field_interpolation_src(struct coupling_field * field,
    interp_src->search = search;
    interp_src->comm = get_communicator(search);
    interp_src->num_subdomains = get_num_subdomains(get_local_domain(interp_src->search));
-   interp_src->num_pointsets = get_num_pointsets(field);
+   interp_src->num_pointsets = get_coupling_field_num_pointsets(field);
    interp_src->halo_comm = get_domain_comm(get_coupling_field_domain(field));
    interp_src->methods = methods;
    generate_field_interpolation_tag(interp_src, get_coupling_field_name(field),
