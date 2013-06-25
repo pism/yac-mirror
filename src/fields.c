@@ -46,7 +46,6 @@ struct coupling_field {
 
   int local_comp_id;
   int global_comp_id;
-  int global_field_id;
 
   struct domain * domain;
 
@@ -98,7 +97,6 @@ coupling_field_new(char * field_name, const int local_comp_id,
    cpl_field->points          = points;
    cpl_field->masks           = masks;
    cpl_field->num_pointsets   = num_pointsets;
-   cpl_field->global_field_id = (int) hash(cpl_field->name);
 
    cpl_field->exchange_type = NOTHING;
 
