@@ -9,22 +9,22 @@
 	<name>ICON-ocean</name>
 	<model>some_model...</model>
 	<simulated>ocean</simulated>
-	<transient_refs>
-		<transient_ref id="1" id_ref="1" uses_grid="1"/>
-		<transient_ref id="2" id_ref="2" uses_grid="1"/>
-		<transient_ref id="3" id_ref="3" uses_grid="2"/>
-		<transient_ref id="4" id_ref="4" uses_grid="2"/>
-		<transient_ref id="5" id_ref="4" uses_grid="1"/>
-	</transient_refs>
+	<transient_grid_refs>
+		<transient_grid_ref id="1" transient_ref="1" grid_ref="1"/>
+		<transient_grid_ref id="2" transient_ref="2" grid_ref="1"/>
+		<transient_grid_ref id="3" transient_ref="3" grid_ref="2"/>
+		<transient_grid_ref id="4" transient_ref="4" grid_ref="2"/>
+		<transient_grid_ref id="5" transient_ref="4" grid_ref="1"/>
+	</transient_grid_refs>
 	<transients>
-		<transient id="1" transient_standard_name="sea_surface_temperature" />
-		<transient id="2" transient_standard_name="age_of_sea_ice" />
-		<transient id="3" transient_standard_name="air_density" />
-		<transient id="4" transient_standard_name="air_pressure_at_sea_level" />
+		<transient id="1" transient_standard_name="sea_surface_temperature"/>
+		<transient id="2" transient_standard_name="age_of_sea_ice"/>
+		<transient id="3" transient_standard_name="air_density"/>
+		<transient id="4" transient_standard_name="air_pressure_at_sea_level"/>
 	</transients>
 	<grids>
-		<grid id="1">R2B06</grid>
-		<grid id="2">R2B06_pacific</grid>
+		<grid id="1" alias_name="R2B06"/>
+		<grid id="2" alias_name="R2B06_pacific"/>
 	</grids>
 
 </component>
