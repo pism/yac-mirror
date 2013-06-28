@@ -186,8 +186,8 @@ int yac_xml_component_id_exists_in_xml(const int component_id);
  * Gets ID of given component.
  *
  * Make sure that component_index is in range of [0,n) where n is the number of
- * components, e.g. retrieved by \ref get_number_of_components. If the value
- * exceeds this range, an error will be thrown.
+ * components, e.g. retrieved by \ref yac_xml_get_number_of_components. If the
+ * value exceeds this range, an error will be thrown.
  *
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns value of id attribute of \<component\>
@@ -209,10 +209,11 @@ int yac_xml_get_component_id_by_component_name(const char * component_name);
  * Sets attributes of given component type.
  *
  * Make sure that component_index is in range of [0,n) where n is the number of
- * components, e.g. retrieved by \ref get_number_of_components. If the value
- * exceeds this range, an error will be thrown.
+ * components, e.g. retrieved by \ref yac_xml_get_number_of_components. If the
+ * value exceeds this range, an error will be thrown.
  *
- * After using it, \ref free_xml_component has to be called on component.
+ * After using it, \ref yac_xml_free_xml_component has to be called on
+ * component.
  *
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @param component        component to set attributes
@@ -223,9 +224,10 @@ void yac_xml_get_component(const int component_index, component * component);
  * Gets ID and name of component with given ID.
  * Sets attributes of given component type.
  *
- * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ * Value of component_id can be retrieved by e.g. \ref yac_xml_get_component_id.
  *
- * After using it, \ref free_xml_component has to be called on component.
+ * After using it, \ref yac_xml_free_xml_component has to be called on
+ * component.
  *
  * @param component_id  ID specifying a \<component\> element
  * @param component     component to set attributes
@@ -237,7 +239,8 @@ void yac_xml_get_component_by_component_id(const int component_id,
  * Gets ID of component with given name.
  * Sets attributes of given component type.
  *
- * After using it, \ref free_xml_component has to be called on component.
+ * After using it, \ref yac_xml_free_xml_component has to be called on
+ * component.
  *
  * @throws error if component_name is NULL or ""
  * @throws error if there is no such \<component\> with given name
@@ -251,8 +254,8 @@ void yac_xml_get_component_by_component_name(const char * component_name,
  * Gets name of given component.
  *
  * Make sure that component_index is in range of [0,n) where n is the number of
- * components, e.g. retrieved by \ref get_number_of_components. If the value
- * exceeds this range, an error will be thrown.
+ * components, e.g. retrieved by \ref yac_xml_get_number_of_components. If the
+ * value exceeds this range, an error will be thrown.
  *
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns content of \<name\> element in \<component\>
@@ -262,7 +265,7 @@ const char * yac_xml_get_component_name(const int component_index);
 /**
  * Gets name of component with given ID.
  *
- * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ * Value of component_id can be retrieved by e.g. \ref yac_xml_get_component_id.
  *
  * @param component_id  ID specifying a \<component\> element
  * @returns content of \<name\> element in \<component\>
@@ -273,8 +276,8 @@ const char * yac_xml_get_component_name_by_component_id(const int component_id);
  * Gets model name of given component.
  *
  * Make sure that component_index is in range of [0,n) where n is the number of
- * components, e.g. retrieved by \ref get_number_of_components. If the value
- * exceeds this range, an error will be thrown.
+ * components, e.g. retrieved by \ref yac_xml_get_number_of_components. If the
+ * value exceeds this range, an error will be thrown.
  *
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns content of \<model\> element in \<component\>
@@ -284,7 +287,7 @@ const char * yac_xml_get_component_model(const int component_index);
 /**
  * Gets model name of component with given ID.
  *
- * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ * Value of component_id can be retrieved by e.g. \ref yac_xml_get_component_id.
  *
  * @param component_id  ID specifying a \<component\> element
  * @returns content of \<model\> element in \<component\>
@@ -295,8 +298,8 @@ const char * yac_xml_get_component_model_by_component_id(const int component_id)
  * Gets information of what is simulated in given component.
  *
  * Make sure that component_index is in range of [0,n) where n is the number of
- * components, e.g. retrieved by \ref get_number_of_components. If the value
- * exceeds this range, an error will be thrown.
+ * components, e.g. retrieved by \ref yac_xml_get_number_of_components. If the
+ * value exceeds this range, an error will be thrown.
  *
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns content of \<simulated\> element in \<component\>
@@ -306,7 +309,7 @@ const char * yac_xml_get_component_simulated(const int component_index);
 /**
  * Gets information of what is simulated in component with given ID.
  *
- * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ * Value of component_id can be retrieved by e.g. \ref yac_xml_get_component_id.
  *
  * @param component_id  ID specifying a \<component\> element
  * @returns content of \<simulated\> element in \<component\>
@@ -317,8 +320,8 @@ const char * yac_xml_get_component_simulated_by_component_id(const int component
  * Gets number of transient_grid_ref elements in given component.
  *
  * Make sure that component_index is in range of [0,n) where n is the number of
- * components, e.g. retrieved by \ref get_number_of_components. If the value
- * exceeds this range, an error will be thrown.
+ * components, e.g. retrieved by \ref yac_xml_get_number_of_components. If the
+ * value exceeds this range, an error will be thrown.
  *
  * @param component_index  index specifying a \<component\> element, [0,n)
  * @returns number of \<transient_grid_ref\> child elements of \<component\>
@@ -328,7 +331,7 @@ int yac_xml_get_number_of_transient_grid_refs(const int component_index);
 /**
  * Gets number of transient_grid_ref elements in component with given ID.
  *
- * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ * Value of component_id can be retrieved by e.g. \ref yac_xml_get_component_id.
  *
  * @param component_id  ID specifying a \<component\> element
  * @returns number of \<transient_grid_ref\> child elements of \<component\>
@@ -340,13 +343,13 @@ int yac_xml_get_number_of_transient_grid_refs_by_component_id(const int componen
  * in component at given component_index.
  *
  * Make sure that component_index is in range of [0,n) where n is the number of
- * components, e.g. retrieved by \ref get_number_of_components. If the value
- * exceeds this range, an error will be thrown.
+ * components, e.g. retrieved by \ref yac_xml_get_number_of_components. If the
+ * value exceeds this range, an error will be thrown.
  *
  * Make sure that transient_grid_ref_index is in range of [0,m) where m is the
  * number of transient_grid_ref elements in the given component, e.g. retrieved
- * by \ref get_number_of_transient_grid_refs. If the value exceeds this range,
- * an error will be thrown.
+ * by \ref yac_xml_get_number_of_transient_grid_refs. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param component_index           index specifying a \<component\> element, [0,n)
  * @param transient_grid_ref_index  index specifying a \<transient_grid_ref\> element, [0,m)
@@ -359,12 +362,12 @@ int yac_xml_get_transient_grid_ref_id(const int component_index,
  * Gets the ID of transient_grid_ref element at given transient_grid_ref_index
  * in component with given ID.
  *
- * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ * Value of component_id can be retrieved by e.g. \ref yac_xml_get_component_id.
  *
  * Make sure that transient_grid_ref_index is in range of [0,m) where m is the
  * number of transient_grid_ref elements in the given component, e.g. retrieved
- * by \ref get_number_of_transient_grid_refs. If the value exceeds this range,
- * an error will be thrown.
+ * by \ref yac_xml_get_number_of_transient_grid_refs. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param component_id  ID specifying a \<component\> element
  * @param transient_grid_ref_index  index specifying a \<transient_grid_ref\> element, [0,m)
@@ -378,11 +381,11 @@ int yac_xml_get_transient_grid_ref_id_by_component_id(const int component_id,
  * given component.
  *
  * Make sure that component_index is in range of [0,n) where n is the number of
- * components, e.g. retrieved by \ref get_number_of_components. If the value
- * exceeds this range, an error will be thrown.
+ * components, e.g. retrieved by \ref yac_xml_get_number_of_components. If the
+ * value exceeds this range, an error will be thrown.
  *
  * Value of transient_grid_ref_id can be retrieved by e.g.
- * \ref get_transient_grid_ref_id.
+ * \ref yac_xml_get_transient_grid_ref_id.
  *
  * @param component_index        index specifying a \<component\> element, [0,n)
  * @param transient_grid_ref_id  ID specifying a \<transient_grid_ref\> element
@@ -395,10 +398,10 @@ int yac_xml_get_transient_id_by_transient_grid_ref_id(const int component_index,
  * Gets the ID of transient referenced by transient_grid_ref with given ID in
  * component with given ID.
  *
- * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ * Value of component_id can be retrieved by e.g. \ref yac_xml_get_component_id.
  *
  * Value of transient_grid_ref_id can be retrieved by e.g.
- * \ref get_transient_grid_ref_id.
+ * \ref yac_xml_get_transient_grid_ref_id.
  *
  * @param component_id           ID specifying a \<component\> element
  * @param transient_grid_ref_id  ID specifying a \<transient_grid_ref\> element
@@ -412,11 +415,11 @@ int yac_xml_get_transient_id_by_transient_grid_ref_id_by_component_id(
  * component.
  *
  * Make sure that component_index is in range of [0,n) where n is the number of
- * components, e.g. retrieved by \ref get_number_of_components. If the value
- * exceeds this range, an error will be thrown.
+ * components, e.g. retrieved by \ref yac_xml_get_number_of_components. If the
+ * value exceeds this range, an error will be thrown.
  *
  * Value of transient_grid_ref_id can be retrieved by e.g.
- * \ref get_transient_grid_ref_id.
+ * \ref yac_xml_get_transient_grid_ref_id.
  *
  * @param component_index        index specifying a \<component\> element, [0,n)
  * @param transient_grid_ref_id  ID specifying a \<transient_grid_ref\> element
@@ -429,10 +432,10 @@ int yac_xml_get_grid_id_by_transient_grid_ref_id(const int component_index,
  * Gets the ID of grid referenced by transient_grid_ref with given ID in
  * component with given ID.
  *
- * Value of component_id can be retrieved by e.g. \ref get_component_id.
+ * Value of component_id can be retrieved by e.g. \ref yac_xml_get_component_id.
  *
  * Value of transient_grid_ref_id can be retrieved by e.g.
- * \ref get_transient_grid_ref_id.
+ * \ref yac_xml_get_transient_grid_ref_id.
  *
  * @param component_id           ID specifying a \<component\> element
  * @param transient_grid_ref_id  ID specifying a \<transient_grid_ref\> element
@@ -471,7 +474,8 @@ int yac_xml_transient_id_exists_in_xml(const int transient_id);
 /**
  * Gets transient standard name of transient with given ID.
  *
- * After using it, \ref free_xml_string has to be called on returned char *.
+ * After using it, \ref yac_xml_free_xml_string has to be called on returned
+ * char *.
  *
  * @param transient_id  ID specifying a \<transient\> element
  * @returns value of attribute "transient_standard_name" of element
@@ -495,10 +499,11 @@ int yac_xml_transient_standard_name_exists_in_xml(const char * transient_standar
  * Sets attributes of given transient type.
  *
  * Make sure that transient_index is in range of [0,n) where n is the number of
- * transients, e.g. retrieved by \ref get_number_of_transients. If the value
- * exceeds this range, an error will be thrown.
+ * transients, e.g. retrieved by \ref yac_xml_get_number_of_transients. If the
+ * value exceeds this range, an error will be thrown.
  *
- * After using it, \ref free_xml_transient has to be called on transient.
+ * After using it, \ref yac_xml_free_xml_transient has to be called on
+ * transient.
  *
  * @param transient_index  index specifying a \<transient\> element, [0,n)
  * @param transient        transient to set attributes
@@ -510,9 +515,10 @@ void yac_xml_get_transient(const int transient_index, transient * transient);
  * Sets attributes of given transient type.
  *
  * Value of transient_id can be retrieved by e.g.
- * \ref get_transient_id_by_transient_standard_name.
+ * \ref yac_xml_get_transient_id_by_transient_standard_name.
  *
- * After using it, \ref free_xml_transient has to be called on transient.
+ * After using it, \ref yac_xml_free_xml_transient has to be called on
+ * transient.
  *
  * @param transient_id  ID specifying a \<transient\> element
  * @param transient     transient to set attributes
@@ -525,10 +531,11 @@ void yac_xml_get_transient_by_id(const int transient_id, transient * transient);
  * Sets attributes of array given transient type.
  *
  * Make sure to allocate memory for as many transient types as given by
- * @ref get_number_of_transients<br>
+ * @ref yac_xml_get_number_of_transients<br>
  * Example: \code transient* transients = malloc(number_of_transients * sizeof(transient)); \endcode
  *
- * After using it, \ref free_xml_transients has to be called on transients[].
+ * After using it, \ref yac_xml_free_xml_transients has to be called on
+ * transients[].
  *
  * @param transients[]     transient[] to set attributes
  */
@@ -555,9 +562,10 @@ int yac_xml_grid_id_exists_in_xml(const int grid_id);
 /**
  * Gets alias name of grid with given ID.
  *
- * Value of grid_id can be retrieved by e.g. \ref get_grid.
+ * Value of grid_id can be retrieved by e.g. \ref yac_xml_get_grid.
  *
- * After using it, \ref free_xml_string has to be called on returned char *.
+ * After using it, \ref yac_xml_free_xml_string has to be called on returned
+ * char *.
  *
  * @param grid_id ID specifying a \<grid\> element
  */
@@ -568,10 +576,10 @@ const char * yac_xml_get_grid_alias_name_by_grid_id(const int grid_id);
  * Sets attributes of given grid type.
  *
  * Make sure that grid_index is in range of [0,n) where n is the number of
- * grids, e.g. retrieved by \ref get_number_of_grids.
+ * grids, e.g. retrieved by \ref yac_xml_get_number_of_grids.
  * If the value exceeds this range, an error will be thrown.
  *
- * After using it, \ref free_xml_grid has to be called on grid.
+ * After using it, \ref yac_xml_free_xml_grid has to be called on grid.
  *
  * @param grid_index  index specifying a \<grid\> element, [0,n)
  * @param grid        grid to set attributes
@@ -582,7 +590,7 @@ void yac_xml_get_grid(const int grid_index, grid * grid);
  * Gets ID and alias name of grid with given ID.
  * Sets attributes of given grid type.
  *
- * After using it, \ref free_xml_grid has to be called on grid.
+ * After using it, \ref yac_xml_free_xml_grid has to be called on grid.
  *
  * @param grid_id ID specifying a \<grid\> element
  * @param grid    grid to set attributes
@@ -594,10 +602,10 @@ void yac_xml_get_grid_by_id(const int grid_id, grid * grid);
  * Sets attributes of array given grid type.
  *
  * Make sure to allocate memory for as many transient types as given by
- * @ref get_number_of_grids<br>
+ * @ref yac_xml_get_number_of_grids<br>
  * Example: \code grid* grids = malloc(number_of_grids * sizeof(grid)); \endcode
  *
- * After using it, \ref free_xml_grids has to be called on grid.
+ * After using it, \ref yac_xml_free_xml_grids has to be called on grid.
  *
  * @param grids[]     grid[] to set attributes
  */
@@ -637,8 +645,8 @@ int yac_xml_get_number_of_couples();
  * Gets global ID of first component of given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * @param couple_index  index specifying a \<couple\> element, [0,n)
  * @returns ID of referenced \<component\> element
@@ -649,8 +657,8 @@ int yac_xml_get_first_component_id(const int couple_index);
  * Gets global ID of second component of given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * @param couple_index  index specifying a \<couple\> element, [0,n)
  * @returns ID of referenced \<component\> element
@@ -661,8 +669,8 @@ int yac_xml_get_second_component_id(const int couple_index);
  * Gets number of transient couples of given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * @param couple_index  index specifying a \<couple\> element, [0,n)
  * @returns number of \<transient_couple\> elements in \<couple\>
@@ -673,13 +681,13 @@ int yac_xml_get_number_of_transient_couples(const int couple_index);
  * Gets ID of transient of given transient couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -693,19 +701,20 @@ int yac_xml_get_transient_couple_transient_id(const int couple_index,
  * Sets attributes of given transient type.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
- * After using it, \ref free_xml_transient has to be called on transient.
+ * After using it, \ref yac_xml_free_xml_transient has to be called on
+ * transient.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @param transient     transient to set attributes
+ * @param transient              transient to set attributes
  * @returns ID of referenced \<transient\> element
  */
 void yac_xml_get_transient_couple_transient(const int couple_index,
@@ -715,13 +724,13 @@ void yac_xml_get_transient_couple_transient(const int couple_index,
  * Gets global ID of source component of given transient couple in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -734,13 +743,13 @@ int yac_xml_get_source_component_id(const int couple_index,
  * Gets global ID of target component of given transient couple in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -754,13 +763,13 @@ int yac_xml_get_target_component_id(const int couple_index,
  * in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -770,17 +779,17 @@ int yac_xml_get_source_transient_grid_ref_id(const int couple_index,
       const int transient_couple_index);
 
 /**
- * Gets ID of referenced transient grid ref of target in given transient couple
+ * Gets ID of referenced transient_grid_ref of target in given transient couple
  * in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -793,13 +802,13 @@ int yac_xml_get_target_transient_grid_ref_id(const int couple_index,
  * Gets the source timestep of given transient couple in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -812,13 +821,13 @@ int yac_xml_get_source_timestep(const int couple_index,
  * Gets the target timestep of given transient couple in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -831,13 +840,13 @@ int yac_xml_get_target_timestep(const int couple_index,
  * Gets coupling period of given transient couple in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -850,15 +859,16 @@ int yac_xml_get_coupling_period(const int couple_index,
  * Gets unit of coupling period of given transient couple in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
- * After using it, \ref free_xml_string has to be called on returned char *.
+ * After using it, \ref yac_xml_free_xml_string has to be called on returned
+ * char *.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -871,13 +881,13 @@ operation yac_xml_get_coupling_period_operation(const int couple_index,
  * Gets coupling lag of given transient couple in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -891,13 +901,13 @@ int yac_xml_get_coupling_lag(const int couple_index, const int transient_couple_
  * given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -911,13 +921,13 @@ int yac_xml_get_component_id_of_interpolation_done_by(const int couple_index,
  * Gets number of interpolation of given transient couple in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -935,15 +945,16 @@ int yac_xml_get_number_of_interpolations(const int couple_index,
  * specify different values.
  *
  * Make sure that couple_index_1 and couple_index_2 are in range of [0,n) where
- * n is the number of couples, e.g. retrieved by \ref get_number_of_couples.
+ * n is the number of couples, e.g. retrieved by
+ * \ref yac_xml_get_number_of_couples.
  * If the value exceeds this range, an error will be thrown. couple_index_1 and
  * couple_index_2 can have the same value, ergo specifying the same couple
  * element.
  *
  * Make sure that transient_couple_index_1 and transient_couple_index_2 are in
  * range of [0,m) where m is the number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index_1            index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index_1  index specifying a \<transient_couple\> element, [0,m)
@@ -960,18 +971,18 @@ int yac_xml_compare_interpolation_lists(const int couple_index_1,
  * in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * Make sure that interpolation_index is in range of [0,k) where k is the
  * number of interpolations, e.g. retrieved by
- * \ref get_number_of_interpolations. If the value exceeds this range, an error
- * will be thrown.
+ * \ref yac_xml_get_number_of_interpolations. If the value exceeds this range,
+ * an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -986,18 +997,18 @@ enum interpolation_list yac_xml_get_interpolation_method(const int couple_index,
  * parameter specified.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * Make sure that interpolation_index is in range of [0,k) where k is the
  * number of interpolations, e.g. retrieved by
- * \ref get_number_of_interpolations. If the value exceeds this range, an error
- * will be thrown.
+ * \ref yac_xml_get_number_of_interpolations. If the value exceeds this range,
+ * an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -1012,18 +1023,18 @@ int yac_xml_interpolation_has_parameters(const int couple_index,
  * a given parameter specified.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * Make sure that interpolation_index is in range of [0,k) where k is the
  * number of interpolations, e.g. retrieved by
- * \ref get_number_of_interpolations. If the value exceeds this range, an error
- * will be thrown.
+ * \ref yac_xml_get_number_of_interpolations. If the value exceeds this range,
+ * an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -1040,18 +1051,18 @@ int yac_xml_interpolation_has_parameter(const int couple_index,
  * couple in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * Make sure that interpolation_index is in range of [0,k) where k is the
  * number of interpolations, e.g. retrieved by
- * \ref get_number_of_interpolations. If the value exceeds this range, an error
- * will be thrown.
+ * \ref yac_xml_get_number_of_interpolations. If the value exceeds this range,
+ * an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -1066,23 +1077,23 @@ int yac_xml_get_interpolation_number_of_parameters(const int couple_index,
  * transient couple in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * Make sure that interpolation_index is in range of [0,k) where k is the
  * number of interpolations, e.g. retrieved by
- * \ref get_number_of_interpolations. If the value exceeds this range, an error
- * will be thrown.
+ * \ref yac_xml_get_number_of_interpolations. If the value exceeds this range,
+ * an error will be thrown.
  *
  * Make sure that parameter_index is in range of [0,l) where l is the number of
- * parameters, e.g. retrieved by \ref get_interpolation_number_of_parameters.
- * If the value exceeds this range, an
- * error will be thrown.
+ * parameters, e.g. retrieved by
+ * \ref yac_xml_get_interpolation_number_of_parameters.
+ * If the value exceeds this range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -1099,23 +1110,24 @@ const char * yac_xml_get_interpolation_parameter_name(const int couple_index,
  * transient couple in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * Make sure that interpolation_index is in range of [0,k) where k is the
  * number of interpolations, e.g. retrieved by
- * \ref get_number_of_interpolations. If the value exceeds this range, an error
- * will be thrown.
+ * \ref yac_xml_get_number_of_interpolations. If the value exceeds this range,
+ * an error will be thrown.
  *
  * Make sure specified parameter exists in interpolation, otherwise an error
- * will be thrown. Can be checked by \ref interpolation_has_parameter.
+ * will be thrown. Can be checked by \ref yac_xml_interpolation_has_parameter.
  *
- * After using it, \ref free_xml_string has to be called on returned char *.
+ * After using it, \ref yac_xml_free_xml_string has to be called on returned
+ * char *.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -1135,21 +1147,21 @@ const char * yac_xml_get_interpolation_parameter_value_string(const int couple_i
  * int. If it is not, an error will be thrown.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * Make sure that interpolation_index is in range of [0,k) where k is the
  * number of interpolations, e.g. retrieved by
- * \ref get_number_of_interpolations. If the value exceeds this range, an error
- * will be thrown.
+ * \ref yac_xml_get_number_of_interpolations. If the value exceeds this range,
+ * an error will be thrown.
  *
  * Make sure specified parameter exists in interpolation, otherwise an error
- * will be thrown. Can be checked by \ref interpolation_has_parameter
+ * will be thrown. Can be checked by \ref yac_xml_interpolation_has_parameter
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -1169,21 +1181,21 @@ const int yac_xml_get_interpolation_parameter_value_int(const int couple_index,
  * double. If it is not, an error will be thrown.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * Make sure that interpolation_index is in range of [0,k) where k is the
  * number of interpolations, e.g. retrieved by
- * \ref get_number_of_interpolations. If the value exceeds this range, an error
- * will be thrown.
+ * \ref yac_xml_get_number_of_interpolations. If the value exceeds this range,
+ * an error will be thrown.
  *
  * Make sure specified parameter exists in interpolation, otherwise an error
- * will be thrown. Can be checked by \ref interpolation_has_parameter
+ * will be thrown. Can be checked by \ref yac_xml_interpolation_has_parameter
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -1199,13 +1211,13 @@ const double yac_xml_get_interpolation_parameter_value_double(const int couple_i
  * Checks if given transient couple in given couple has a mask value.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -1217,16 +1229,16 @@ int yac_xml_has_mask_value(const int couple_index, const int transient_couple_in
  * Gets mask value of given transient couple in given couple.
  *
  * Make sure that element \<mask_value\> exists. This can be done with
- * \ref has_mask_value.
+ * \ref yac_xml_has_mask_value.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -1238,13 +1250,13 @@ double yac_xml_get_mask_value(const int couple_index, const int transient_couple
  * Checks if debug output is done at source before interpolation.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -1258,13 +1270,13 @@ int yac_xml_debug_mode_at_source_before_interpolation(const int couple_index,
  * Checks if debug output is done at source after interpolation.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -1278,13 +1290,13 @@ int yac_xml_debug_mode_at_source_after_interpolation(const int couple_index,
  * Checks if debug output is done at target.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
@@ -1298,13 +1310,13 @@ int yac_xml_debug_mode_at_target(const int couple_index,
  * Checks if transient couple enforces write restart.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref get_number_of_couples. If the value exceeds
- * this range, an error will be thrown.
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
  *
  * Make sure that transient_couple_index is in range of [0,m) where m is the
  * number of transient_couples, e.g. retrieved by
- * \ref get_number_of_transient_couples. If the value exceeds this range, an
- * error will be thrown.
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
