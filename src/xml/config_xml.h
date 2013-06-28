@@ -66,21 +66,21 @@
 //* typedefs, enums ***********************************************************/
 
 
-/// type for component, transient, and grid
-typedef struct element_info {
+/// type for component, transient, and yac_xml_grid
+typedef struct Yac_xml_element_info {
    char * name;
    int global_id;
-} component, transient, grid;
+} yac_xml_component, yac_xml_transient, yac_xml_grid;
 
 /// enum for time unit
-typedef enum time_unit {
+typedef enum Yac_xml_time_unit {
    T_SECOND, T_MINUTE, T_HOUR, T_DAY, T_MONTH, T_YEAR, T_MILLISECOND
-} timestep_unit;
+} yac_xml_timestep_unit;
 
-/// enum for time operation in coupling period
-typedef enum time_operation {
+/// enum for time yac_xml_operation in coupling period
+typedef enum Yac_xml_time_operation {
    T_ACCUMULATE, T_AVERAGE, T_NONE
-} operation;
+} yac_xml_operation;
 
 
 
@@ -108,46 +108,46 @@ void yac_xml_free_xml_string(const char * string);
 /**
  * Frees corresponding xmlChar in xml tree.
  *
- * @param component  containing pointer to char in xml tree
+ * @param component  array of yac_xml_component containing pointer to char in xml tree
  */
-void yac_xml_free_xml_component(component * component);
+void yac_xml_free_xml_component(yac_xml_component * component);
 
 /**
  * Frees corresponding xmlChar in xml tree.
  *
- * @param components  containing pointers to char in xml tree
+ * @param components  array of yac_xml_component containing pointers to char in xml tree
  */
-void yac_xml_free_xml_components(component * components);
+void yac_xml_free_xml_components(yac_xml_component * components);
 
 /**
  * Frees corresponding xmlChar in xml tree.
  *
- * @param transient  containing pointer to char in xml tree
+ * @param transient  array of yac_xml_transient containing pointer to char in xml tree
  */
-void yac_xml_free_xml_transient(transient * transient);
+void yac_xml_free_xml_transient(yac_xml_transient * transient);
 
 /**
  * Frees corresponding xmlChar in xml tree.
  *
- * @param transients  array of transients containing pointers to char in xml tree
+ * @param transients  array of yac_xml_transient containing pointers to char in xml tree
  * @param n           size of array
  */
-void yac_xml_free_xml_transients(transient * transients, const int n);
+void yac_xml_free_xml_transients(yac_xml_transient * transients, const int n);
 
 /**
  * Frees corresponding xmlChar in xml tree.
  *
- * @param grid  containing pointer to char in xml tree
+ * @param grid  array of yac_xml_grid containing pointer to char in xml tree
  */
-void yac_xml_free_xml_grid(grid * grid);
+void yac_xml_free_xml_grid(yac_xml_grid * grid);
 
 /**
  * Frees corresponding xmlChar in xml tree.
  *
- * @param grids  array of grids containing pointers to char in xml tree
+ * @param grids  array of yac_xml_grid containing pointers to char in xml tree
  * @param n      size of array
  */
-void yac_xml_free_xml_grids(grid * grids, const int n);
+void yac_xml_free_xml_grids(yac_xml_grid * grids, const int n);
 
 /**
  * Frees the document tree and sets the pointers of document and coupling to \c
@@ -206,7 +206,7 @@ int yac_xml_get_component_id_by_component_name(const char * component_name);
 
 /**
  * Gets ID and name of given component.
- * Sets attributes of given component type.
+ * Sets attributes of given yac_xml_component type.
  *
  * Make sure that component_index is in range of [0,n) where n is the number of
  * components, e.g. retrieved by \ref yac_xml_get_number_of_components. If the
@@ -216,13 +216,14 @@ int yac_xml_get_component_id_by_component_name(const char * component_name);
  * component.
  *
  * @param component_index  index specifying a \<component\> element, [0,n)
- * @param component        component to set attributes
+ * @param component        yac_xml_component to set attributes
  */
-void yac_xml_get_component(const int component_index, component * component);
+void yac_xml_get_component(const int component_index,
+      yac_xml_component * component);
 
 /**
  * Gets ID and name of component with given ID.
- * Sets attributes of given component type.
+ * Sets attributes of given yac_xml_component type.
  *
  * Value of component_id can be retrieved by e.g. \ref yac_xml_get_component_id.
  *
@@ -230,14 +231,14 @@ void yac_xml_get_component(const int component_index, component * component);
  * component.
  *
  * @param component_id  ID specifying a \<component\> element
- * @param component     component to set attributes
+ * @param component     yac_xml_component to set attributes
  */
 void yac_xml_get_component_by_component_id(const int component_id,
-      component * component);
+      yac_xml_component * component);
 
 /**
  * Gets ID of component with given name.
- * Sets attributes of given component type.
+ * Sets attributes of given yac_xml_component type.
  *
  * After using it, \ref yac_xml_free_xml_component has to be called on
  * component.
@@ -245,10 +246,10 @@ void yac_xml_get_component_by_component_id(const int component_id,
  * @throws error if component_name is NULL or ""
  * @throws error if there is no such \<component\> with given name
  * @param component_name   name of component as specified in element \<component\>\<name\>
- * @param component        component to set attributes
+ * @param component        yac_xml_component to set attributes
  */
 void yac_xml_get_component_by_component_name(const char * component_name,
-      component * component);
+      yac_xml_component * component);
 
 /**
  * Gets name of given component.
@@ -292,7 +293,8 @@ const char * yac_xml_get_component_model(const int component_index);
  * @param component_id  ID specifying a \<component\> element
  * @returns content of \<model\> element in \<component\>
  */
-const char * yac_xml_get_component_model_by_component_id(const int component_id);
+const char * yac_xml_get_component_model_by_component_id(
+      const int component_id);
 
 /**
  * Gets information of what is simulated in given component.
@@ -314,7 +316,8 @@ const char * yac_xml_get_component_simulated(const int component_index);
  * @param component_id  ID specifying a \<component\> element
  * @returns content of \<simulated\> element in \<component\>
  */
-const char * yac_xml_get_component_simulated_by_component_id(const int component_id);
+const char * yac_xml_get_component_simulated_by_component_id(
+      const int component_id);
 
 /**
  * Gets number of transient_grid_ref elements in given component.
@@ -336,7 +339,8 @@ int yac_xml_get_number_of_transient_grid_refs(const int component_index);
  * @param component_id  ID specifying a \<component\> element
  * @returns number of \<transient_grid_ref\> child elements of \<component\>
  */
-int yac_xml_get_number_of_transient_grid_refs_by_component_id(const int component_id);
+int yac_xml_get_number_of_transient_grid_refs_by_component_id(
+      const int component_id);
 
 /**
  * Gets the ID of transient_grid_ref element at given transient_grid_ref_index
@@ -429,7 +433,7 @@ int yac_xml_get_grid_id_by_transient_grid_ref_id(const int component_index,
       const int transient_grid_ref_id);
 
 /**
- * Gets the ID of grid referenced by transient_grid_ref with given ID in
+ * Gets the ID of yac_xml_grid referenced by transient_grid_ref with given ID in
  * component with given ID.
  *
  * Value of component_id can be retrieved by e.g. \ref yac_xml_get_component_id.
@@ -441,8 +445,8 @@ int yac_xml_get_grid_id_by_transient_grid_ref_id(const int component_index,
  * @param transient_grid_ref_id  ID specifying a \<transient_grid_ref\> element
  * @returns value of parameter "grid_ref" in \<transient_grid_ref\> element
  */
-int yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(const int component_id,
-      const int transient_grid_ref_id);
+int yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(
+      const int component_id, const int transient_grid_ref_id);
 
 
 
@@ -492,11 +496,12 @@ const char * yac_xml_get_transient_standard_name_by_transient_id(
  * transient_standard_name of \<transient\> element
  * @returns 1 if true, 0 if false
  */
-int yac_xml_transient_standard_name_exists_in_xml(const char * transient_standard_name);
+int yac_xml_transient_standard_name_exists_in_xml(
+      const char * transient_standard_name);
 
 /**
  * Gets ID and transient standard name of given transient.
- * Sets attributes of given transient type.
+ * Sets attributes of given yac_xml_transient type.
  *
  * Make sure that transient_index is in range of [0,n) where n is the number of
  * transients, e.g. retrieved by \ref yac_xml_get_number_of_transients. If the
@@ -506,13 +511,14 @@ int yac_xml_transient_standard_name_exists_in_xml(const char * transient_standar
  * transient.
  *
  * @param transient_index  index specifying a \<transient\> element, [0,n)
- * @param transient        transient to set attributes
+ * @param transient        yac_xml_transient to set attributes
  */
-void yac_xml_get_transient(const int transient_index, transient * transient);
+void yac_xml_get_transient(const int transient_index,
+      yac_xml_transient * transient);
 
 /**
  * Gets ID and name of transient with given ID.
- * Sets attributes of given transient type.
+ * Sets attributes of given yac_xml_transient type.
  *
  * Value of transient_id can be retrieved by e.g.
  * \ref yac_xml_get_transient_id_by_transient_standard_name.
@@ -521,25 +527,26 @@ void yac_xml_get_transient(const int transient_index, transient * transient);
  * transient.
  *
  * @param transient_id  ID specifying a \<transient\> element
- * @param transient     transient to set attributes
+ * @param transient     yac_xml_transient to set attributes
  */
-void yac_xml_get_transient_by_id(const int transient_id, transient * transient);
+void yac_xml_get_transient_by_id(const int transient_id,
+      yac_xml_transient * transient);
 
 /**
  * Gets IDs and transient standard names of all given transients in coupling
  * xml.
- * Sets attributes of array given transient type.
+ * Sets attributes of given array of yac_xml_transient types.
  *
  * Make sure to allocate memory for as many transient types as given by
  * @ref yac_xml_get_number_of_transients<br>
- * Example: \code transient* transients = malloc(number_of_transients * sizeof(transient)); \endcode
+ * Example: \code yac_xml_transient * transients = malloc(number_of_transients * sizeof(yac_xml_transient)); \endcode
  *
  * After using it, \ref yac_xml_free_xml_transients has to be called on
  * transients[].
  *
- * @param transients[]     transient[] to set attributes
+ * @param transients[]     yac_xml_transient[] to set attributes
  */
-void yac_xml_get_all_transients(transient transients[]);
+void yac_xml_get_all_transients(yac_xml_transient transients[]);
 
 
 
@@ -573,7 +580,7 @@ const char * yac_xml_get_grid_alias_name_by_grid_id(const int grid_id);
 
 /**
  * Gets ID and alias name of given grid.
- * Sets attributes of given grid type.
+ * Sets attributes of given yac_xml_grid type.
  *
  * Make sure that grid_index is in range of [0,n) where n is the number of
  * grids, e.g. retrieved by \ref yac_xml_get_number_of_grids.
@@ -582,34 +589,34 @@ const char * yac_xml_get_grid_alias_name_by_grid_id(const int grid_id);
  * After using it, \ref yac_xml_free_xml_grid has to be called on grid.
  *
  * @param grid_index  index specifying a \<grid\> element, [0,n)
- * @param grid        grid to set attributes
+ * @param grid        yac_xml_grid to set attributes
  */
-void yac_xml_get_grid(const int grid_index, grid * grid);
+void yac_xml_get_grid(const int grid_index, yac_xml_grid * grid);
 
 /**
  * Gets ID and alias name of grid with given ID.
- * Sets attributes of given grid type.
+ * Sets attributes of given yac_xml_grid type.
  *
  * After using it, \ref yac_xml_free_xml_grid has to be called on grid.
  *
- * @param grid_id ID specifying a \<grid\> element
- * @param grid    grid to set attributes
+ * @param grid_id    ID specifying a \<grid\> element
+ * @param grid       yac_xml_grid to set attributes
  */
-void yac_xml_get_grid_by_id(const int grid_id, grid * grid);
+void yac_xml_get_grid_by_id(const int grid_id, yac_xml_grid * grid);
 
 /**
  * Gets IDs and alias names of all given grids in coupling xml.
- * Sets attributes of array given grid type.
+ * Sets attributes of array given yac_xml_grid type.
  *
  * Make sure to allocate memory for as many transient types as given by
  * @ref yac_xml_get_number_of_grids<br>
- * Example: \code grid* grids = malloc(number_of_grids * sizeof(grid)); \endcode
+ * Example: \code yac_xml_grid * grids = malloc(number_of_grids * sizeof(yac_xml_grid)); \endcode
  *
  * After using it, \ref yac_xml_free_xml_grids has to be called on grid.
  *
- * @param grids[]     grid[] to set attributes
+ * @param grids[]     yac_xml_grid[] to set attributes
  */
-void yac_xml_get_all_grids(grid grids[]);
+void yac_xml_get_all_grids(yac_xml_grid grids[]);
 
 
 
@@ -629,7 +636,7 @@ const char * yac_xml_get_end_date();
 /**
  * @returns value of \<timestep_unit\> element
  */
-timestep_unit yac_xml_get_timestep_unit();
+yac_xml_timestep_unit yac_xml_get_timestep_unit();
 
 
 
@@ -698,7 +705,7 @@ int yac_xml_get_transient_couple_transient_id(const int couple_index,
 
 /**
  * Gets ID and transient standard name of transient of given transient couple.
- * Sets attributes of given transient type.
+ * Sets attributes of given yac_xml_transient type.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
  * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
@@ -714,11 +721,11 @@ int yac_xml_get_transient_couple_transient_id(const int couple_index,
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @param transient              transient to set attributes
+ * @param transient              yac_xml_transient to set attributes
  * @returns ID of referenced \<transient\> element
  */
 void yac_xml_get_transient_couple_transient(const int couple_index,
-      const int transient_couple_index, transient* transient);
+      const int transient_couple_index, yac_xml_transient * transient);
 
 /**
  * Gets global ID of source component of given transient couple in given couple.
@@ -759,7 +766,7 @@ int yac_xml_get_target_component_id(const int couple_index,
       const int transient_couple_index);
 
 /**
- * Gets ID of referenced transient grid ref of source in given transient couple
+ * Gets ID of referenced transient yac_xml_grid ref of source in given transient couple
  * in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
@@ -872,9 +879,9 @@ int yac_xml_get_coupling_period(const int couple_index,
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns content of operation attribute of \<coupling_period\> element in \<timestep\> element
+ * @returns content of yac_xml_operation attribute of \<coupling_period\> element in \<timestep\> element
  */
-operation yac_xml_get_coupling_period_operation(const int couple_index,
+yac_xml_operation yac_xml_get_coupling_period_operation(const int couple_index,
       const int transient_couple_index);
 
 /**
@@ -893,7 +900,8 @@ operation yac_xml_get_coupling_period_operation(const int couple_index,
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns content of \<lag\> element in \<timestep\> element
  */
-int yac_xml_get_coupling_lag(const int couple_index, const int transient_couple_index);
+int yac_xml_get_coupling_lag(const int couple_index,
+      const int transient_couple_index);
 
 /**
  * Gets global ID of component that does the interpolation.
@@ -1135,9 +1143,9 @@ const char * yac_xml_get_interpolation_parameter_name(const int couple_index,
  * @param parameter              name of attribute specifying the parameter
  * @returns value of attribute specified by parameter in \<interpolation\> element
  */
-const char * yac_xml_get_interpolation_parameter_value_string(const int couple_index,
-      const int transient_couple_index, const int interpolation_index,
-      const char * parameter);
+const char * yac_xml_get_interpolation_parameter_value_string(
+      const int couple_index, const int transient_couple_index,
+      const int interpolation_index, const char * parameter);
 
 /**
  * Gets the integer value of the given parameter in given interpolation in given
@@ -1203,9 +1211,9 @@ const int yac_xml_get_interpolation_parameter_value_int(const int couple_index,
  * @param parameter              name of attribute specifying the parameter
  * @returns double value of attribute specified by parameter in \<interpolation\> element
  */
-const double yac_xml_get_interpolation_parameter_value_double(const int couple_index,
-      const int transient_couple_index, const int interpolation_index,
-      const char * parameter);
+const double yac_xml_get_interpolation_parameter_value_double(
+      const int couple_index, const int transient_couple_index,
+      const int interpolation_index, const char * parameter);
 
 /**
  * Checks if given transient couple in given couple has a mask value.
@@ -1223,7 +1231,8 @@ const double yac_xml_get_interpolation_parameter_value_double(const int couple_i
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns 1 if \<mask_value\> element exists, 0 otherwise
  */
-int yac_xml_has_mask_value(const int couple_index, const int transient_couple_index);
+int yac_xml_has_mask_value(const int couple_index,
+      const int transient_couple_index);
 
 /**
  * Gets mask value of given transient couple in given couple.
@@ -1244,7 +1253,8 @@ int yac_xml_has_mask_value(const int couple_index, const int transient_couple_in
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
  * @returns content of \<mask_value\> element
  */
-double yac_xml_get_mask_value(const int couple_index, const int transient_couple_index);
+double yac_xml_get_mask_value(const int couple_index,
+      const int transient_couple_index);
 
 /**
  * Checks if debug output is done at source before interpolation.

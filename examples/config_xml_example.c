@@ -37,12 +37,14 @@
 #include <ctype.h>
 #include "config_xml.h"
 
+
 /**
  * Executes all given interface functions.
  *
  * Examples that are commented out are there to show that the correct error is
  * thrown. To test an error, uncomment such a line.
  */
+
 
 // macros for indices
 #define FIRST          0
@@ -65,8 +67,11 @@ static const char FIRST_NAME[] = "ICON-ocean";
 static const char NON_EXISTENT[] = "Non-existent";
 static const char TRANSIENT_STANDARD_NAME_EXAMPLE[] = "sea_surface_temperature";
 
+
+
 int main(void) {
 #ifdef USE_XML2
+
    //* initialization *********************************************************/
 
    char * xml_filename = "coupling.xml"; // file ok
@@ -74,6 +79,8 @@ int main(void) {
 // char * xml_filename = "couplig.xml";             // file not found
    char * schema_filename = "coupling.xsd";
    yac_xml_init_config_xml(xml_filename, schema_filename);
+
+
 
    //* components *************************************************************/
 
@@ -124,7 +131,7 @@ int main(void) {
    //   int c_error3 = get_component_id_by_component_name(NON_EXISTENT);
    //   printf("ID of component '%s': %d \n", NON_EXISTENT, c_error3);
 
-   component * a_component = malloc(sizeof(component));
+   yac_xml_component * a_component = malloc(sizeof(yac_xml_component));
    yac_xml_get_component(FIRST, a_component);
    printf("Get component %d: name %s and id %d\n", FIRST, a_component->name,
          a_component->global_id);
@@ -137,7 +144,7 @@ int main(void) {
    //   component * error_component = NULL;
    //   get_component(FIRST, error_component);
 
-   component * b_component = malloc(sizeof(component));
+   yac_xml_component * b_component = malloc(sizeof(yac_xml_component));
    yac_xml_get_component_by_component_id(SECOND_ID, b_component);
    printf("Get component by ID %d: name %s and id %d\n", SECOND_ID,
          b_component->name, b_component->global_id);
@@ -150,7 +157,7 @@ int main(void) {
    //   component * error_component = NULL;
    //   get_component_by_component_id(SECOND_ID, error_component);
 
-   component * c_component = malloc(sizeof(component));
+   yac_xml_component * c_component = malloc(sizeof(yac_xml_component));
    yac_xml_get_component_by_component_name(FIRST_NAME, c_component);
    printf("Component by name w/ name %s and id %d\n", c_component->name,
          c_component->global_id);
@@ -342,7 +349,7 @@ int main(void) {
             NON_EXISTENT);
    }
 
-   transient * a_t = malloc(sizeof(transient));
+   yac_xml_transient * a_t = malloc(sizeof(yac_xml_transient));
    yac_xml_get_transient(FIRST, a_t);
    printf("Get transient %d: name '%s', ID %d \n", FIRST, a_t->name,
          a_t->global_id);
@@ -355,7 +362,7 @@ int main(void) {
    //   transient * error_transient = NULL;
    //   get_transient(FIRST, error_transient);
 
-   transient * t_by_id = malloc(sizeof(transient));
+   yac_xml_transient * t_by_id = malloc(sizeof(yac_xml_transient));
    yac_xml_get_transient_by_id(FIRST_ID, t_by_id);
    printf("Get transient by ID %d: name '%s', ID %d \n", FIRST_ID,
          t_by_id->name, t_by_id->global_id);
@@ -368,7 +375,7 @@ int main(void) {
    //   transient * error_transient = NULL;
    //   get_transient_by_id(FIRST_ID, error_transient);
 
-   transient * transients = malloc(no_t_total * sizeof(transient));
+   yac_xml_transient * transients = malloc(no_t_total * sizeof(yac_xml_transient));
    yac_xml_get_all_transients(transients);
    printf("Get all transients: \n");
    int i;
@@ -408,33 +415,33 @@ int main(void) {
    // expected error: no such ID
    //   const char * a_error_name = get_grid_alias_name_by_grid_id(THIRTEENTH_ID);
 
-   grid * g = malloc(sizeof(grid));
+   yac_xml_grid * g = malloc(sizeof(yac_xml_grid));
    yac_xml_get_grid(FIRST, g);
    printf("Get grid %d: ID %d, alias name '%s' \n", FIRST, g->global_id,
          g->name);
    yac_xml_free_xml_grid(g);
 
    // expected error: index out of bounds
-   //   g = malloc(sizeof(grid));
+   //   g = malloc(sizeof(yac_xml_grid));
    //   get_grid(THIRTEENTH, g);
    // expected error: pointer is NULL
-   //   grid * error_grid = NULL;
+   //   yac_xml_grid * error_grid = NULL;
    //   get_grid(FIRST_ID, error_grid);
 
-   grid * g_by_id = malloc(sizeof(grid));
+   yac_xml_grid * g_by_id = malloc(sizeof(yac_xml_grid));
    yac_xml_get_grid_by_id(SECOND_ID, g_by_id);
    printf("Get grid by ID %d: ID %d, alias name '%s' \n", SECOND_ID,
          g_by_id->global_id, g_by_id->name);
    yac_xml_free_xml_grid(g_by_id);
 
    // expected error: no such ID
-   //   g_by_id = malloc(sizeof(grid));
+   //   g_by_id = malloc(sizeof(yac_xml_grid));
    //   get_grid_by_id(THIRTEENTH_ID, g_by_id);
    // expected error: pointer is NULL
-   //   grid * error_grid = NULL;
+   //   yac_xml_grid * error_grid = NULL;
    //   get_grid_by_id(SECOND_ID, error_grid);
 
-   grid * grids = malloc(a_no_grids * sizeof(grid));
+   yac_xml_grid * grids = malloc(a_no_grids * sizeof(yac_xml_grid));
    yac_xml_get_all_grids(grids);
    for (i = 0; i < a_no_grids; i++) {
       printf("   Alias name: '%s', ID: %d \n", grids[i].name,
@@ -443,7 +450,7 @@ int main(void) {
    yac_xml_free_xml_grids(grids, a_no_grids);
 
    // expected error: pointer is NULL
-   //   grid * error_grids = NULL;
+   //   yac_xml_grid * error_grids = NULL;
    //   get_all_grids(error_grids);
 
    //* dates and timestep *****************************************************/
@@ -456,7 +463,7 @@ int main(void) {
    const char * end_date = yac_xml_get_end_date();
    printf("End date: %s \n", end_date);
 
-   timestep_unit unit = yac_xml_get_timestep_unit();
+   yac_xml_timestep_unit unit = yac_xml_get_timestep_unit();
    switch (unit) {
    case T_SECOND:
       printf("Timestep unit: T_SECOND \n");
@@ -519,7 +526,7 @@ int main(void) {
    //   int error_t_c_id = get_transient_couple_transient_id(FOURTH, FIRST);
    //   int error_t_c_id = get_transient_couple_transient_id(FIRST, FOURTH);
 
-   transient * t_c_t = malloc(sizeof(transient));
+   yac_xml_transient * t_c_t = malloc(sizeof(yac_xml_transient));
    yac_xml_get_transient_couple_transient(FIRST, FIRST, t_c_t);
    printf(
          "Get transient couple transient (od couple %d, transient %d): standard name '%s', ID %d \n",
@@ -598,7 +605,7 @@ int main(void) {
    //   int error_coupling_period = get_coupling_period(FOURTH, SECOND);
    //   int error_coupling_period = get_coupling_period(FIRST, FOURTH);
 
-   operation o = yac_xml_get_coupling_period_operation(FIRST, SECOND);
+   yac_xml_operation o = yac_xml_get_coupling_period_operation(FIRST, SECOND);
    if (o == T_ACCUMULATE) {
       printf(
             "Get coupling period operation (of couple %d, transient couple %d): accumulate \n",
@@ -614,8 +621,8 @@ int main(void) {
    }
 
    // expected error: index out of bounds
-   //   operation error_o = get_coupling_period_operation(FOURTH, SECOND);
-   //   operation error_o = get_coupling_period_operation(FIRST, FOURTH);
+   //   yac_xml_operation error_o = get_coupling_period_operation(FOURTH, SECOND);
+   //   yac_xml_operation error_o = get_coupling_period_operation(FIRST, FOURTH);
 
    int lag = yac_xml_get_coupling_lag(FIRST, SECOND);
    printf("Get coupling lag (of couple %d, transient couple %d): %d \n", FIRST,
@@ -882,7 +889,9 @@ int main(void) {
 
    yac_xml_destroy_config_xml();
    return EXIT_SUCCESS;
+   
 #else
    printf("Example test does not work. Compile with --with-xml2-include and --with-xml-lib.\n");
 #endif
+
 }
