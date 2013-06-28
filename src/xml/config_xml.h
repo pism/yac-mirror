@@ -812,7 +812,7 @@ int yac_xml_get_target_transient_grid_ref_id(const int couple_index,
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns value of \<source\> element in <\timestep\> element
+ * @returns value of \<source\> element in \<timestep\> element
  */
 int yac_xml_get_source_timestep(const int couple_index,
       const int transient_couple_index);
@@ -831,7 +831,7 @@ int yac_xml_get_source_timestep(const int couple_index,
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns value of \<target\> element in <\timestep\> element
+ * @returns value of \<target\> element in \<timestep\> element
  */
 int yac_xml_get_target_timestep(const int couple_index,
       const int transient_couple_index);
@@ -850,7 +850,7 @@ int yac_xml_get_target_timestep(const int couple_index,
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns content of \<coupling_period\> element in <\timestep\> element
+ * @returns content of \<coupling_period\> element in \<timestep\> element
  */
 int yac_xml_get_coupling_period(const int couple_index,
       const int transient_couple_index);
@@ -872,7 +872,7 @@ int yac_xml_get_coupling_period(const int couple_index,
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns content of operation attribute of \<coupling_period\> element in <\timestep\> element
+ * @returns content of operation attribute of \<coupling_period\> element in \<timestep\> element
  */
 operation yac_xml_get_coupling_period_operation(const int couple_index,
       const int transient_couple_index);
@@ -891,7 +891,7 @@ operation yac_xml_get_coupling_period_operation(const int couple_index,
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns content of \<lag\> element in <\timestep\> element
+ * @returns content of \<lag\> element in \<timestep\> element
  */
 int yac_xml_get_coupling_lag(const int couple_index, const int transient_couple_index);
 
