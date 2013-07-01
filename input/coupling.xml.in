@@ -11,48 +11,36 @@
 			<name>ICON-ocean</name>
 			<model>some_model...</model>
 			<simulated>ocean</simulated>
-			<transients>
-				<transient>1</transient>
-				<transient>2</transient>
-				<transient>3</transient>
-				<transient>4</transient>
-				<transient>5</transient>
-			</transients>
-			<grids>
-				<grid id="1">name1</grid>
-				<grid id="2">name2</grid>
-			</grids>
+			<transient_grid_refs>
+				<transient_grid_ref id="1" transient_ref="1" grid_ref="1" />
+				<transient_grid_ref id="2" transient_ref="1" grid_ref="1" />
+				<transient_grid_ref id="3" transient_ref="3" grid_ref="1" />
+				<transient_grid_ref id="4" transient_ref="4" grid_ref="1" />
+				<transient_grid_ref id="5" transient_ref="5" grid_ref="1" />
+			</transient_grid_refs>
 		</component>
 		<component id="2">
 			<name>ICON-atmosphere</name>
 			<model>...</model>
 			<simulated>atmosphere</simulated>
-			<transients>
-				<transient>1</transient>
-				<transient>2</transient>
-				<transient>3</transient>
-				<transient>4</transient>
-				<transient>5</transient>
-			</transients>
-			<grids>
-				<grid id="3">name1</grid>
-				<grid id="4">name2</grid>
-			</grids>
+			<transient_grid_refs>
+				<transient_grid_ref id="1" transient_ref="1" grid_ref="2" />
+				<transient_grid_ref id="2" transient_ref="2" grid_ref="2" />
+				<transient_grid_ref id="3" transient_ref="3" grid_ref="2" />
+				<transient_grid_ref id="4" transient_ref="4" grid_ref="2" />
+				<transient_grid_ref id="5" transient_ref="5" grid_ref="2" />
+			</transient_grid_refs>
 		</component>
 		<component id="3">
 			<name>...</name>
 			<model>...</model>
 			<simulated>atmosphere</simulated>
-			<transients>
-				<transient>6</transient>
-				<transient>7</transient>
-				<transient>8</transient>
-				<transient>9</transient>
-			</transients>
-			<grids>
-				<grid id="5">name1</grid>
-				<grid id="6">name2</grid>
-			</grids>
+			<transient_grid_refs>
+				<transient_grid_ref id="1" transient_ref="6" grid_ref="2" />
+				<transient_grid_ref id="2" transient_ref="7" grid_ref="2" />
+				<transient_grid_ref id="3" transient_ref="8" grid_ref="2" />
+				<transient_grid_ref id="4" transient_ref="9" grid_ref="2" />
+			</transient_grid_refs>
 		</component>
 	</components>
 	
@@ -68,37 +56,68 @@
 		<transient id="9" transient_standard_name="std_name_4" />
 	</transients>
 	
+	<grids>
+		<grid id="1" alias_name="grid1" />
+		<grid id="2" alias_name="grid2" />
+	</grids>
+	
+	<dates>
+		<start_date>2008-03-09 16:05:07Z</start_date>
+		<end_date>2008-03-10 16:05:07Z</end_date>
+	</dates>
+	<timestep_unit>second</timestep_unit>
+	
 	<couples>
 		<couple> 
 		
 			<component1 component_id="1" />
 			<component2 component_id="2" />
 			
-			<minimal_period unit="nbr_secs">60</minimal_period>
-			
 			<transient_couple transient_id="1">
-				<source component_id="1" uses_grid="2" />
-				<target component_id="2" uses_grid="3" />
-				<period_multiple>5</period_multiple>
+				<source component_ref="1" transient_grid_ref="1" />
+				<target                   transient_grid_ref="1" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
 				<interpolation_requirements
 					interpolation_done_by="1">
-					<interpolation>bilinear</interpolation>
-					<interpolation>bicubic</interpolation>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+					<!--interpolation method="bilinear" /-->
+					<!--interpolation method="bicubic" /-->
 				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode at_source_before_interpolation="true"
+					at_source_after_interpolation="true"
+					at_target="false" />
+                <enforce_write_restart>true</enforce_write_restart>
 			</transient_couple>
 			
 			<transient_couple transient_id="2">
-				<source component_id="2" uses_grid="1" />
-				<target component_id="1" uses_grid="4" />
-				<period_multiple>6</period_multiple>
+				<source component_ref="2" transient_grid_ref="2" />
+				<target                   transient_grid_ref="2" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>30</lag>
+				</timestep>
 				<interpolation_requirements
 					interpolation_done_by="2">
-					<interpolation>nearest_neighbor</interpolation>
-					<interpolation>n-nearest_neighbor</interpolation>
-					<interpolation>conservative</interpolation>
+					<interpolation method="average"
+						mask_handling="partial_average" />
+					<interpolation method="n-nearest_neighbor" 
+						n="2" />
 				</interpolation_requirements>
+				<debug_mode at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
 			</transient_couple>
 			
 		</couple>
 	</couples>
 </coupling>
+

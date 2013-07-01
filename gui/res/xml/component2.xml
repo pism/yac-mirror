@@ -9,20 +9,20 @@
 	<name>ECHAM-atmosphere</name>
 	<model>...</model>
 	<simulated>atmosphere</simulated>
-	<transient_refs>
-		<transient_ref id_ref="1" uses_grid="1"/>
-		<transient_ref id_ref="2" uses_grid="1"/>
-		<transient_ref id_ref="3" uses_grid="1"/>
-		<transient_ref id_ref="4" uses_grid="1"/>
-	</transient_refs>
+	<transient_grid_refs>
+		<transient_grid_ref id="1" transient_ref="1" grid_ref="1"/>
+		<transient_grid_ref id="2" transient_ref="2" grid_ref="1"/>
+		<transient_grid_ref id="3" transient_ref="3" grid_ref="1"/>
+		<transient_grid_ref id="4" transient_ref="4" grid_ref="1"/>
+	</transient_grid_refs>
 	<transients>
-		<transient id="1" transient_standard_name="sea_surface_temperature" />
-		<transient id="2" transient_standard_name="age_of_sea_ice" />
-		<transient id="3" transient_standard_name="air_density" />
-		<transient id="4" transient_standard_name="air_pressure_at_sea_level" />
+		<transient id="1" transient_standard_name="sea_surface_temperature"/>
+		<transient id="2" transient_standard_name="age_of_sea_ice"/>
+		<transient id="3" transient_standard_name="air_density"/>
+		<transient id="4" transient_standard_name="air_pressure_at_sea_level"/>
 	</transients>
 	<grids>
-		<grid id="1">T255</grid>
+		<grid id="1" alias_name="T255"/>
 	</grids>
 
 </component>
