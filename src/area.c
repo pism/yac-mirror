@@ -516,6 +516,94 @@ double pole_area ( struct polygon polygon ) {
   return fabs(area * EarthRadius * EarthRadius);
 }
 
+/** area of a spherical triangle based on L'Huilier's Theorem
+  * (http://mathworld.wolfram.com/LHuiliersTheorem.html)
+  * (http://mathforum.org/library/drmath/view/65316.html)
+  * (http://math.stackexchange.com/questions/9819/area-of-a-spherical-triangle)
+  *
+  * source code is taken from code by Robert Oehmke of Earth System Modeling
+  * Framework (www.earthsystemmodeling.org)
+  *
+  * the license statement fo this routine is as follows:
+  * Earth System Modeling Framework
+  * Copyright 2002-2013, University Corporation for Atmospheric Research,
+  * Massachusetts Institute of Technology, Geophysical Fluid Dynamics
+  * Laboratory, University of Michigan, National Centers for Environmental
+  * Prediction, Los Alamos National Laboratory, Argonne National Laboratory,
+  * NASA Goddard Space Flight Center.
+  * Licensed under the University of Illinois-NCSA License.
+  */
+static double
+tri_area(struct vector_3d u, struct vector_3d v, struct vector_3d w) {
+#define CROSS_PRODUCT3D(out,a,b) \
+  out.x[0]=a.x[1]*b.x[2]-a.x[2]*b.x[1]; \
+  out.x[1]=a.x[2]*b.x[0]-a.x[0]*b.x[2]; \
+  out.x[2]=a.x[0]*b.x[1]-a.x[1]*b.x[0];
+#define NORM(a) sqrt(a.x[0]*a.x[0]+a.x[1]*a.x[1]+a.x[2]*a.x[2])
+
+  struct vector_3d tmp_vec;
+
+  CROSS_PRODUCT3D(tmp_vec,u,v);
+  double sina=NORM(tmp_vec);
+  double a=asin(sina);
+
+  CROSS_PRODUCT3D(tmp_vec,u,w);
+  double sinb=NORM(tmp_vec);
+  double b=asin(sinb);
+
+  CROSS_PRODUCT3D(tmp_vec,w,v);
+  double sinc=NORM(tmp_vec);
+  double c=asin(sinc);
+
+  double s=0.5*(a+b+c);
+
+  double t = tan ( s / 2.0 ) * tan ( ( s - a ) / 2.0 ) *
+             tan ( ( s - b ) / 2.0 ) * tan ( ( s - c ) / 2.0 );
+
+  return fabs ( 4.0 * atan ( sqrt (fabs ( t ) ) ) );;
+
+#undef CROSS_PRODUCT3D
+#undef NORM
+}
+
+
+ /*
+  * source code is taken from code by Robert Oehmke of Earth System Modeling
+  * Framework (www.earthsystemmodeling.org) and adjusted to YAC data structures
+  *
+  * the license statement fo this routine is as follows:
+  * Earth System Modeling Framework
+  * Copyright 2002-2013, University Corporation for Atmospheric Research,
+  * Massachusetts Institute of Technology, Geophysical Fluid Dynamics
+  * Laboratory, University of Michigan, National Centers for Environmental
+  * Prediction, Los Alamos National Laboratory, Argonne National Laboratory,
+  * NASA Goddard Space Flight Center.
+  * Licensed under the University of Illinois-NCSA License.
+  */
+double huiliers_area(struct polygon polygon) {
+
+  if (polygon.M < 3) return 0;
+
+  // sum areas around polygon
+  double sum = 0.0;
+  struct vector_3d pnt0, pnt1, pnt2;
+
+  LLtoXYZ_(polygon.vertex[0].lon, polygon.vertex[0].lat, &pnt0);
+  LLtoXYZ_(polygon.vertex[1].lon, polygon.vertex[1].lat, &pnt2);
+
+  for (int i = 2; i < polygon.M; i++) {
+    // points that make up a side of polygon
+    pnt1 = pnt2;
+    LLtoXYZ_(polygon.vertex[i].lon, polygon.vertex[i].lat, &pnt2);
+
+    // compute angle for pnt1
+    sum += tri_area(pnt0, pnt1, pnt2);
+  }
+
+  // return area
+  return sum * EarthRadius * EarthRadius;
+}
+
 /* ----------------------------------- */
 
 double partial_area ( struct point vertexc, struct point vertexf, struct point vertexb ) {

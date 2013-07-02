@@ -246,7 +246,16 @@ double polygon3d_area( struct polygon polygon );
   *
   * \todo enable routine to be able to handle latitude circle edges
   */
-
 double pole_area ( struct polygon polygon );
+
+/**
+  * \brief Area calculation taken from ESMF based on L'Huilier's Theorem
+  *
+  * the polygon in split up into triangles that all have one corner in common,
+  * then the area for each of the triangle is computed and summed up to build
+  * the area of the polygon\n
+  * to compute the area of the triangles L'Huilier's Theorem is used
+  */
+double huiliers_area(struct polygon polygon);
 
 #endif // AREA_H
