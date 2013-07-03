@@ -410,7 +410,8 @@ struct dep_list get_cell_neigh_dep_list(struct grid * grid);
 struct grid * copy_grid(struct grid * grid);
 
 /**
- * frees all memory associated with a grid_cell object
+ * frees all memory associated with a grid_cell object and reinitialised
+ * the cell
  * @param[in,out] cell
  */
 void free_grid_cell(struct grid_cell * cell);
