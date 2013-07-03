@@ -3,27 +3,27 @@
  *
  * \brief implementation of the 1st order conservative remapping method
  *
- * \section interpolation_method_conserv Communication schema for conservative remapping
+ * \section interpolation_method_conserv Communication schema for conservative
+ *          remapping
  *
- * Prerequsite for this algorith is the availability of a list of target
- * cells with its assoctaited overlapping source cell on the local rank
+ * Prerequisite for this algorithm is the availability of a list of target
+ * cells with its associated overlapping source cell on the local rank
  * plus information about ranks which may contain additional source cell
  * overlapping the target.
  *
  * Intersection polygons between source and target cells are determined
- * and the area is calculated for each of these polygon under the assumption
- * that the edges of the polygon follow great circles.
+ * and the area is calculated for each of these polygon.
  *
  * The source processes exchange information, and for each target cell
- * a master is identified which collects the weights from other source
+ * a master is identified, which collects the partial_areas from other source
  * ranks where an overlap with the particular target cell was detected.
- * Information is sent back from the master ranks to the servant ranks
- * if target cells can be processed or not. Target calls that can be handled
- * by the master ranks are eliminated on the server ranks, and the next
- * interpolation method is called.
+ * Information is sent back from the master ranks to the servant ranks,
+ * whether target cells can be processed or not. Target cells that can be
+ * handled by the master ranks are eliminated on the server ranks, and the
+ * next interpolation method is called.
  *
- * The areas are normalised and corrected such that the sum of the partial
- * weights equals 1.0 up to numerical precision (1.0e-15).
+ * The weights are normalised and corrected such that the sum of all weights
+ * per target cell equals 1.0.
  *
  *  \msc
  *    width = "800";
@@ -33,20 +33,20 @@
  *                       URL="\ref do_search_interpolation_method_conserv"];
  *    |||;
  *    "Master Sources" box "Servant Sources" [label="construct source and target cells"];
- *    "Master Sources" box "Servant Sources" [label="exclude source cells which are located in halos"];
- *    "Master Sources" box "Servant Sources" [label="calculate weights"];
+ *    "Master Sources" box "Servant Sources" [label="exclude source cells that are located in halos"];
+ *    "Master Sources" box "Servant Sources" [label="calculate partial areas"];
  *    "Master Sources" box "Servant Sources" [label="identify master and servant ranks"];
  *    "Master Sources" box "Servant Sources" [label="determine send and receive information"];
  *    "Servant Sources" box "Servant Sources" [label="post receive_callback_accepted for answer from master ranks"];
- *    "Master Sources"<-"Servant Sources" [label="weights and provenance data"];
- *    "Master Sources" box "Master Sources" [label="post receive_callback_weights for weights and provenance data"];
+ *    "Master Sources"<-"Servant Sources" [label="partial areas and provenance data"];
+ *    "Master Sources" box "Master Sources" [label="post receive_callback_partial_areas for partial areas and provenance data"];
  *    "Servant Sources" box "Servant Sources" [label="post 2nd set of callback receive message"];
  *    |||;
  *    "Master Sources" box "Servant Sources" [label="continue with second part",
  *                       URL="\ref do_search_interpolation_method_conserv_continue"];
  *    |||;
  *    "Master Sources" box "Master Sources" [label="check if target cell is fully covered"];
- *    "Master Sources"->"Servant Sources" [label="list of cells which can be processed by the master"];
+ *    "Master Sources"->"Servant Sources" [label="list of cells that can be processed by the master"];
  *    "Master Sources" box "Servant Sources" [label="reorder weights according to increasing global cell ID"];
  *    "Servant Sources" box "Servant Sources" [label="erase target cells from local list"];
  *    |||;
@@ -116,7 +116,7 @@ struct interpolation_method_conserv_tags {
   unsigned header1_exchange;
   unsigned header2_exchange;
   unsigned global_id_exchange;
-  unsigned weights_exchange;
+  unsigned partial_areas_exchange;
   unsigned accepts_exchange;
 };
 
@@ -137,8 +137,8 @@ struct weight {
   int global_cell_id; // global source cell ID
   int local_cell_id;  // local source cell ID
   int rank;           // source cell rank
-  double value;       // source cell partial weight
   double area;        // area associated with cell
+  double value;       // source cell partial weight
 };
 
 struct weight_provenance {
@@ -149,28 +149,29 @@ struct weight_provenance {
   int nbr_weights;
   struct weight * weight;
   int cell_can_be_interpolated;
-  double weight_tolerance;
+  double target_cell_area;
 };
 
   struct send_buffer {
     unsigned nwg_buffer_size;
     unsigned tid_buffer_size;
     unsigned sid_buffer_size;
-    unsigned wgt_buffer_size;
+    unsigned pa_buffer_size;
     unsigned nbr_target_cells;
-    unsigned nbr_target_weights;
+    unsigned nbr_target_partial_areas;
     unsigned nbr_items[2];
     int * source_cell_id;
     int * target_cell_id;
-    int * nbr_weights;
-    double * weight;
+    int * nbr_partial_areas;
+    double * partial_area;
   };
 
 // -----------------------------------------------------------------------------
 
 static void
-recv_callback_weights ( struct communicator * comm, struct comm_message message,
-                        void * user_data );
+recv_callback_partial_areas ( struct communicator * comm,
+                              struct comm_message message,
+                              void * user_data );
 
 static void
 recv_callback_accepts ( struct communicator * comm, struct comm_message message,
@@ -201,12 +202,12 @@ static void generate_tag_string ( char * buf, size_t buffer_size,
 static void
 generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv * method ) {
 
-  char const * str_base_str           = "interpolation method conserv";
-  char const * str_header1_exchange   = "header1 exchange";
-  char const * str_header2_exchange   = "header2 exchange";
-  char const * str_global_id_exchange = "global id exchange";
-  char const * str_weights_exchange   = "weights exchange";
-  char const * str_accepts_exchange   = "accepts exchange";
+  char const * str_base_str               = "interpolation method conserv";
+  char const * str_header1_exchange       = "header1 exchange";
+  char const * str_header2_exchange       = "header2 exchange";
+  char const * str_global_id_exchange     = "global id exchange";
+  char const * str_partial_areas_exchange = "partial_areas exchange";
+  char const * str_accepts_exchange       = "accepts exchange";
 
   struct global_search * search;
 
@@ -267,9 +268,9 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
-                         str_weights_exchange );
+                         str_partial_areas_exchange );
 
-   method->tags.weights_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.partial_areas_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
@@ -444,22 +445,22 @@ struct search_data_conserv {
   struct interpolation_method ** method_stack;
   struct interpolation_plan_element ** plan_stack;
 
-  int * global_ids;                              //!< global ids of target cells that are to be
-                                                 //!< interpolated by the local process
-  double * x_coordinates;                        //!< x (centre) coordinates of the target cells
-  double * y_coordinates;                        //!< y (centre) coordinates of the target cells
-  unsigned num_cells;                            //!< number of target cells
-  unsigned * num_interpolated_cells;             //!< number of cells that are interpolated by
-                                                 //!< the conservative remapping interpolation method (this is
-                                                 //!< determined in \ref do_search_interpolation_method_conserv_continue
-                                                 //!< ( \ref remove_cells ))
-  unsigned num_weights_messages_to_receive;      //!< number of open message for source cell exchange
-  unsigned num_accepts_messages_to_receive;      //!< number of open message for rejected target cells
+  int * global_ids;                               //!< global ids of target cells that are to be
+                                                  //!< interpolated by the local process
+  double * x_coordinates;                         //!< x (centre) coordinates of the target cells
+  double * y_coordinates;                         //!< y (centre) coordinates of the target cells
+  unsigned num_cells;                             //!< number of target cells
+  unsigned * num_interpolated_cells;              //!< number of cells that are interpolated by
+                                                  //!< the conservative remapping interpolation method (this is
+                                                  //!< determined in \ref do_search_interpolation_method_conserv_continue
+                                                  //!< ( \ref remove_cells ))
+  unsigned num_partial_areas_messages_to_receive; //!< number of open message for source cell exchange
+  unsigned num_accepts_messages_to_receive;       //!< number of open message for rejected target cells
 
-  struct weight_provenance * weight_provenance;  //!< weights and metadata calculated based on intersections
+  struct weight_provenance * weight_provenance;   //!< partial areas, weights and metadata calculated based on intersections
 
-  int * target_cell_ids_to_remove;               //!< array containing all global target cell ids of cells that have to be removed
-  int num_target_cell_ids_to_remove;             //!< number of ids in target_cell_ids_to_remove
+  int * target_cell_ids_to_remove;                //!< array containing all global target cell ids of cells that have to be removed
+  int num_target_cell_ids_to_remove;              //!< number of ids in target_cell_ids_to_remove
 };
 
 /**
@@ -594,7 +595,6 @@ check_for_remote_cells ( unsigned * num_remote_cells,
   }
 
   quicksort_index ( *remote_cells, *num_remote_cells, *remote_cell_ranks );
-
 }
 
 // -----------------------------------------------------------------------------
@@ -871,10 +871,10 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
   // 2nd part
   //
-  // once all weights have been received by comm_recv_callback_weights the weight
-  // list shall be complete.
+  // once all partial areas have been received by comm_recv_callback_partial_areas
+  // the partial area list shall be complete.
   // now we can check whether the source cell information is complete for the
-  // target cells. The master ranks send back a list of target cells which can
+  // target cells. The master ranks send back a list of target cells, which can
   // be processed (are accepted) by the master. Thus, these can be erased on the
   // servant side (see recv_callback_accepts)
 
@@ -921,15 +921,22 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
     if ( weight_provenance[n].master_rank == comm_rank ) {
 
-      double weight_sum = 1.0;
+      double target_cell_area_diff = weight_provenance[n].target_cell_area;
 
-      // criterion for not being able to handle target cells
-      // consider masks as well
+      //! \todo consider masks as well
 
       for ( m = 0; m < weight_provenance[n].nbr_weights; m++ )
-        weight_sum -= weight_provenance[n].weight[m].value;
+        target_cell_area_diff -= weight_provenance[n].weight[m].area;
 
-      if ( fabs(weight_sum) < weight_provenance[n].weight_tolerance ) {
+      // if the target cell is completely covered by non-masked source cells
+      if ( fabs(target_cell_area_diff) < area_tol ) {
+
+        double target_cell_area = weight_provenance[n].target_cell_area;
+
+        // compute the weights
+        for ( m = 0; m < weight_provenance[n].nbr_weights; m++ )
+          weight_provenance[n].weight[m].value =
+            weight_provenance[n].weight[m].area / target_cell_area;
 
         user_data->num_interpolated_cells[0]++;
 
@@ -1194,11 +1201,11 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
       // abort_message("ERROR: target cell is too small\n", __FILE__, __LINE__);
 
     // scale area tolerance to target cell area
-    weight_provenance[n].weight_tolerance = area_tol / target_cell_area;
+    weight_provenance[n].target_cell_area = target_cell_area;
 
     for ( i = 0; i < nSourceCells; ++i ) {
       weight_provenance[n].weight[i].area = areas[i];
-      weight_provenance[n].weight[i].value = areas[i] / target_cell_area;
+      weight_provenance[n].weight[i].value = 0.0;
     }
   }
 
@@ -1263,7 +1270,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
   user_data = malloc(1 * sizeof(*user_data));
 
-  // store data that is to be passed to do_search_final_conserv (via recv_callback_weights)
+  // store data that is to be passed to do_search_final_conserv (via
+  // recv_callback_partial_areas)
   user_data->method_stack = method;
   user_data->plan_stack = plan_stack;
   user_data->global_ids = global_ids;
@@ -1271,7 +1279,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   user_data->y_coordinates = y_coordinates;
   user_data->num_cells = num_cells;
   user_data->num_interpolated_cells = num_interpolated_cells;
-  user_data->num_weights_messages_to_receive = num_receives;
+  user_data->num_partial_areas_messages_to_receive = num_receives;
   user_data->num_accepts_messages_to_receive = num_sends;
   user_data->weight_provenance = weight_provenance;
   user_data->target_cell_ids_to_remove = NULL;
@@ -1292,16 +1300,16 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     send_msg = malloc ( num_sends * sizeof(*send_msg) );
 
     for ( i = 0; i < num_sends; ++i ) {
-      send_msg[i].nwg_buffer_size    = 0;
-      send_msg[i].tid_buffer_size    = 0;
-      send_msg[i].sid_buffer_size    = 0;
-      send_msg[i].wgt_buffer_size    = 0;
-      send_msg[i].nbr_items[0]       = 0;
-      send_msg[i].nbr_items[1]       = 0;
-      send_msg[i].nbr_weights     = NULL;
-      send_msg[i].target_cell_id  = NULL;
-      send_msg[i].source_cell_id  = NULL;
-      send_msg[i].weight          = NULL;
+      send_msg[i].nwg_buffer_size   = 0;
+      send_msg[i].tid_buffer_size   = 0;
+      send_msg[i].sid_buffer_size   = 0;
+      send_msg[i].pa_buffer_size    = 0;
+      send_msg[i].nbr_items[0]      = 0;
+      send_msg[i].nbr_items[1]      = 0;
+      send_msg[i].nbr_partial_areas = NULL;
+      send_msg[i].target_cell_id    = NULL;
+      send_msg[i].source_cell_id    = NULL;
+      send_msg[i].partial_area      = NULL;
     }
 
     for ( n = 0; n < num_cells; ++n ) {
@@ -1317,20 +1325,32 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         send_msg[index].nbr_items[0]++;
         send_msg[index].nbr_items[1] += weight_provenance[n].nbr_weights;
 
-        ENSURE_ARRAY_SIZE ( send_msg[index].nbr_weights,    send_msg[index].nwg_buffer_size, send_msg[index].nbr_items[0] );
-        ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id, send_msg[index].tid_buffer_size, send_msg[index].nbr_items[0] );
+        ENSURE_ARRAY_SIZE ( send_msg[index].nbr_partial_areas,
+                            send_msg[index].nwg_buffer_size,
+                            send_msg[index].nbr_items[0] );
+        ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
+                            send_msg[index].tid_buffer_size,
+                            send_msg[index].nbr_items[0] );
 
-        ENSURE_ARRAY_SIZE ( send_msg[index].source_cell_id, send_msg[index].sid_buffer_size, send_msg[index].nbr_items[1] );
-        ENSURE_ARRAY_SIZE ( send_msg[index].weight,         send_msg[index].wgt_buffer_size, send_msg[index].nbr_items[1] );
+        ENSURE_ARRAY_SIZE ( send_msg[index].source_cell_id,
+                            send_msg[index].sid_buffer_size,
+                            send_msg[index].nbr_items[1] );
+        ENSURE_ARRAY_SIZE ( send_msg[index].partial_area,
+                            send_msg[index].pa_buffer_size,
+                            send_msg[index].nbr_items[1] );
 
         // store data in send buffer
 
-        send_msg[index].target_cell_id[send_msg[index].nbr_items[0]-1] = weight_provenance[n].target_cell_id;
-        send_msg[index].nbr_weights[send_msg[index].nbr_items[0]-1]    = weight_provenance[n].nbr_weights;
+        send_msg[index].target_cell_id[send_msg[index].nbr_items[0]-1] =
+          weight_provenance[n].target_cell_id;
+        send_msg[index].nbr_partial_areas[send_msg[index].nbr_items[0]-1] =
+          weight_provenance[n].nbr_weights;
 
         for ( i = 0; i < weight_provenance[n].nbr_weights; ++i ) {
-          send_msg[index].source_cell_id[offset+i] = weight_provenance[n].weight[i].global_cell_id;
-          send_msg[index].weight[offset+i]         = weight_provenance[n].weight[i].value;
+          send_msg[index].source_cell_id[offset+i] =
+            weight_provenance[n].weight[i].global_cell_id;
+          send_msg[index].partial_area[offset+i] =
+            weight_provenance[n].weight[i].area;
         }
       }
     }
@@ -1351,26 +1371,30 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     if ( send_msg[i].nbr_items[0] > 0 ) {
 
-      comm_bsend ( send_msg[i].target_cell_id, send_msg[i].nbr_items[0], COMM_INT, sends_rank_list[i],
+      comm_bsend ( send_msg[i].target_cell_id, send_msg[i].nbr_items[0],
+                   COMM_INT, sends_rank_list[i],
                    method_conserv->tags.global_id_exchange, comm );
 
-      comm_bsend ( send_msg[i].nbr_weights, send_msg[i].nbr_items[0], COMM_INT, sends_rank_list[i],
+      comm_bsend ( send_msg[i].nbr_partial_areas, send_msg[i].nbr_items[0],
+                   COMM_INT, sends_rank_list[i],
                    method_conserv->tags.global_id_exchange, comm );
 
-      free(send_msg[i].nbr_weights);
+      free(send_msg[i].nbr_partial_areas);
       free(send_msg[i].target_cell_id);
     }
 
     if ( send_msg[i].nbr_items[1] > 0 ) {
 
-      comm_bsend ( send_msg[i].source_cell_id, send_msg[i].nbr_items[1], COMM_INT, sends_rank_list[i],
-                   method_conserv->tags.weights_exchange, comm );
+      comm_bsend ( send_msg[i].source_cell_id, send_msg[i].nbr_items[1],
+                   COMM_INT, sends_rank_list[i],
+                   method_conserv->tags.partial_areas_exchange, comm );
 
-      comm_bsend ( send_msg[i].weight, send_msg[i].nbr_items[1], COMM_DBLE, sends_rank_list[i],
-                   method_conserv->tags.weights_exchange, comm );
+      comm_bsend ( send_msg[i].partial_area, send_msg[i].nbr_items[1],
+                   COMM_DBLE, sends_rank_list[i],
+                   method_conserv->tags.partial_areas_exchange, comm );
 
       free(send_msg[i].source_cell_id);
-      free(send_msg[i].weight);
+      free(send_msg[i].partial_area);
 
     }
 
@@ -1386,14 +1410,14 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   free(domain_to_global_ranks);
 
   // receive first header to get the length of data, all
-  // following header messages are received inside recv_callback_weights
+  // following header messages are received inside recv_callback_partial_areas
   // for a well defined source use receives_rank_list[0], note
   // that these are currently freed and not available.
 
   if ( num_receives > 0 )
     comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header1_exchange,
-                         comm, user_data, recv_callback_weights, NULL );
+                         comm, user_data, recv_callback_partial_areas, NULL );
 
   // do_search_final_conserv and do_search_interpolation_method_conserv_continue
   // are called by the callback function in case
@@ -1412,7 +1436,8 @@ enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(method[0]);
 
-  struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
+  struct communicator * comm =
+    get_domain_comm(get_local_domain(method_conserv->search));
 
   comm_wait(comm, method_conserv->tags.header1_exchange);
   comm_wait(comm, method_conserv->tags.header2_exchange);
@@ -1424,8 +1449,9 @@ enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
 // -----------------------------------------------------------------------------
 
 static void
-get_source_exchange_data_interpolation_method_conserv ( struct interpolation_method ** method,
-                                                        struct interpolation_method_data_request *** data_request ) {
+get_source_exchange_data_interpolation_method_conserv (
+  struct interpolation_method ** method,
+  struct interpolation_method_data_request *** data_request ) {
 
   struct interpolation_method_conserv * method_conserv;
 
@@ -1437,8 +1463,8 @@ get_source_exchange_data_interpolation_method_conserv ( struct interpolation_met
 
 // -----------------------------------------------------------------------------
 
-static
-void delete_interpolation_method_conserv ( struct interpolation_method * method ) {
+static void
+delete_interpolation_method_conserv(struct interpolation_method * method) {
   free(method);
 }
 
@@ -1453,12 +1479,14 @@ get_global_search(struct interpolation_method * method) {
 // -----------------------------------------------------------------------------
 
 static void
-recv_callback_weights ( struct communicator * comm, struct comm_message message, void * user_data ) {
+recv_callback_partial_areas ( struct communicator * comm,
+                               struct comm_message message,
+                               void * user_data ) {
 
   int * source_cell_ids = NULL;
   int * target_cell_ids = NULL;
-  int * nbr_weights = NULL;
-  double * weights = NULL;
+  int * nbr_partial_areas = NULL;
+  double * partial_areas = NULL;
 
   unsigned * nbr_items = (unsigned *)(message.buffer);
   unsigned    src_rank = (unsigned)(message.src_rank);
@@ -1474,29 +1502,29 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
   if ( nbr_items[0] > 0 ) {
 
     target_cell_ids = malloc(nbr_items[0] * sizeof(*target_cell_ids));
-    nbr_weights = malloc(nbr_items[0] * sizeof(*nbr_weights));
+    nbr_partial_areas = malloc(nbr_items[0] * sizeof(*nbr_partial_areas));
 
     // receive list of target cell IDs
     comm_recv ( target_cell_ids, &nbr_items[0], COMM_INT, src_rank,
                 method_conserv->tags.global_id_exchange, comm );
 
-    // receive number of weights per target cell
-    comm_recv ( nbr_weights, &nbr_items[0], COMM_INT, src_rank,
+    // receive number of partial_areas per target cell
+    comm_recv ( nbr_partial_areas, &nbr_items[0], COMM_INT, src_rank,
                 method_conserv->tags.global_id_exchange, comm );
   }
 
   if ( nbr_items[1] > 0 ) {
 
     source_cell_ids = malloc(nbr_items[1] * sizeof(*source_cell_ids));
-    weights = malloc(nbr_items[1] * sizeof(*weights));
+    partial_areas = malloc(nbr_items[1] * sizeof(*partial_areas));
 
     // receive source cell IDs
     comm_recv ( source_cell_ids, &nbr_items[1], COMM_INT, src_rank,
-                method_conserv->tags.weights_exchange, comm );
+                method_conserv->tags.partial_areas_exchange, comm );
 
-    // receive weights
-    comm_recv ( weights, &nbr_items[1], COMM_DBLE, src_rank,
-                method_conserv->tags.weights_exchange, comm );
+    // receive partial_areas
+    comm_recv ( partial_areas, &nbr_items[1], COMM_DBLE, src_rank,
+                method_conserv->tags.partial_areas_exchange, comm );
   }
 
   unsigned offset = 0;
@@ -1518,55 +1546,55 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
 
     data->weight_provenance[m].weight =
       realloc ( data->weight_provenance[m].weight,
-                ( data->weight_provenance[m].nbr_weights + nbr_weights[n] ) *
+                ( data->weight_provenance[m].nbr_weights + nbr_partial_areas[n] ) *
                 sizeof(*(data->weight_provenance[m].weight)) );
 
     offset = data->weight_provenance[m].nbr_weights;
-    data->weight_provenance[m].nbr_weights += nbr_weights[n];
+    data->weight_provenance[m].nbr_weights += nbr_partial_areas[n];
 
-    for ( i = 0; i < nbr_weights[n]; ++i ) {
+    for ( i = 0; i < nbr_partial_areas[n]; ++i ) {
       data->weight_provenance[m].weight[offset+i].rank = src_rank;
       data->weight_provenance[m].weight[offset+i].global_cell_id = source_cell_ids[list_offset+i];
-      data->weight_provenance[m].weight[offset+i].value = weights[list_offset+i];
+      data->weight_provenance[m].weight[offset+i].area = partial_areas[list_offset+i];
     }
 
-    list_offset += nbr_weights[n];
+    list_offset += nbr_partial_areas[n];
 
   }
 
   free(source_cell_ids);
   free(target_cell_ids);
-  free(nbr_weights);
-  free(weights);
+  free(nbr_partial_areas);
+  free(partial_areas);
 
   // send the next header message
 
-  // even though the following part looks rather simple, you have to be really
-  // careful when changing it
+  // Even though the following part looks rather simple, you have to be really
+  // careful when changing it!
   // do_search_final_conserv has to be called once all accept messages and all
-  // weight messages have been received. It is only allowed to be called ONCE by
-  // EITHER recv_callback_accepts or recv_callback_weights. It is possible that
-  // both routines are on the stack. So you have to ensure, that only call on
-  // the stack sees:
+  // partial_area messages have been received. It is only allowed to be called
+  // ONCE by EITHER recv_callback_accepts or recv_callback_partial_areas. It is
+  // possible that both routines are on the stack. So you have to ensure, that
+  // only one call on the stack sees:
   // "data->num_accepts_messages_to_receive == 0 &&
-  //  data->num_weights_messages_to_receive == 0"
+  //  data->num_partial_areas_messages_to_receive == 0"
   // On the other hand you also have to ensure that when calling
   // comm_recv_callback the respective message counter
-  // (num_accepts_messages_to_receive or num_weights_messages_to_receive) is
-  // correct. Because otherwise comm_recv_callback will be called to often,
+  // (num_accepts_messages_to_receive or num_partial_areas_messages_to_receive)
+  // is correct. Because otherwise comm_recv_callback will be called to often,
   // which causes a deadlock in enddef_interpolation_method_conserv.
 
-  if ( data->num_weights_messages_to_receive > 1 ) {
+  if ( data->num_partial_areas_messages_to_receive > 1 ) {
 
-    data->num_weights_messages_to_receive--;
+    data->num_partial_areas_messages_to_receive--;
 
     comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header1_exchange,
-                         comm, user_data, recv_callback_weights, NULL );
+                         comm, user_data, recv_callback_partial_areas, NULL );
 
   } else {
 
-    // num_weights_messages_to_receive must be decreased after
+    // num_partial_areas_messages_to_receive must be decreased after
     // do_search_interpolation_method_conserv_continue was called, because
     // otherwise it would be possible that recv_callback_accepts might call
     // do_search_final_conserv before do_search_interpolation_method_conserv_continue
@@ -1574,10 +1602,10 @@ recv_callback_weights ( struct communicator * comm, struct comm_message message,
 
     do_search_interpolation_method_conserv_continue ( data );
 
-    data->num_weights_messages_to_receive--;
+    data->num_partial_areas_messages_to_receive--;
 
     if ( data->num_accepts_messages_to_receive == 0 &&
-         data->num_weights_messages_to_receive == 0 )
+         data->num_partial_areas_messages_to_receive == 0 )
       do_search_final_conserv ( data );
   }
 }
@@ -1616,19 +1644,19 @@ recv_callback_accepts ( struct communicator * comm,
 
   // send the next header message
 
-  // even though the following part looks rather simple, you have to be really
-  // careful when changing it
+  // Even though the following part looks rather simple, you have to be really
+  // careful when changing it!
   // do_search_final_conserv has to be called once all accept messages and all
-  // weight messages have been received. It is only allowed to be called ONCE by
-  // EITHER recv_callback_accepts or recv_callback_weights. It is possible that
-  // both routines are on the stack. So you have to ensure, that only call on
-  // the stack sees:
+  // partial_area messages have been received. It is only allowed to be called
+  // ONCE by EITHER recv_callback_accepts or recv_callback_partial_areas. It is
+  // possible that both routines are on the stack. So you have to ensure, that
+  // only one call on the stack sees:
   // "data->num_accepts_messages_to_receive == 0 &&
-  //  data->num_weights_messages_to_receive == 0"
+  //  data->num_partial_areas_messages_to_receive == 0"
   // On the other hand you also have to ensure that when calling
   // comm_recv_callback the respective message counter
-  // (num_accepts_messages_to_receive or num_weights_messages_to_receive) is
-  // correct. Because otherwise comm_recv_callback will be called to often,
+  // (num_accepts_messages_to_receive or num_partial_areas_messages_to_receive)
+  // is correct. Because otherwise comm_recv_callback will be called to often,
   // which causes a deadlock in enddef_interpolation_method_conserv.
 
   data->num_accepts_messages_to_receive--;
@@ -1639,7 +1667,7 @@ recv_callback_accepts ( struct communicator * comm,
                          method_conserv->tags.header2_exchange,
                          comm, user_data, recv_callback_accepts, NULL );
 
-  } else if ( data->num_weights_messages_to_receive == 0) {
+  } else if ( data->num_partial_areas_messages_to_receive == 0) {
 
     do_search_final_conserv ( data );
   }
