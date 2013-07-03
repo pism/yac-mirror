@@ -37,7 +37,7 @@ test_PROGRAMS_ =							\
 	test_mask.x							\
 	test_check_overlap.x						\
 	test_patch_recovery.x						\
-	test_partial_weights.x						\
+	test_partial_areas.x						\
 	test_point_in_cell.x						\
 	test_point_search.x						\
 	test_points.x							\
@@ -76,7 +76,7 @@ test_patch_recovery_x_SOURCES = test_patch_recovery.c
 
 test_clipping_x_SOURCES = test_clipping.c
 
-test_partial_weights_x_SOURCES = test_partial_weights.c
+test_partial_areas_x_SOURCES = test_partial_areas.c
 
 test_bsend_x_SOURCES = test_bsend.c
 
