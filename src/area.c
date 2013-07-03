@@ -52,11 +52,13 @@ static struct vector_3d cross_product ( struct vector_3d a, struct vector_3d b )
 
 static double inner_angle ( double plat, double plon, double qlon, double qlat );
 
-static double partial_area ( struct point vertexc, struct point vertexf, struct point vertexb );
+static double partial_area ( double a_lon, double a_lat,
+                             double b_lon, double b_lat,
+                             double c_lon, double c_lat );
 
 /* ----------------------------------- */
 
-double polygon_approx_area ( struct polygon polygon ) {
+double cell_approx_area ( struct grid_cell cell ) {
 
   /* adopted from Robert.G. Chamberlain and William.H. Duquette */
 
@@ -64,10 +66,11 @@ double polygon_approx_area ( struct polygon polygon ) {
   double SUM = 0.0;
   double area;
 
-  M = polygon.M;
+  M = cell.num_corners;
 
   for ( m = 0; m < M; m++ )
-    SUM += ( polygon.vertex[(m+2)%M].lon - polygon.vertex[m].lon ) * sin(polygon.vertex[(m+1)%M].lat);
+    SUM += ( cell.coordinates_x[(m+2)%M] - cell.coordinates_x[m] ) *
+             sin(cell.coordinates_y[(m+1)%M]);
 
   area = -EarthRadius2 * SUM;
 
@@ -76,7 +79,7 @@ double polygon_approx_area ( struct polygon polygon ) {
 
 /* ----------------------------------- */
 
-double triangle_area ( struct polygon polygon ) {
+double triangle_area ( struct grid_cell cell ) {
 
   /* taken from the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
@@ -93,7 +96,7 @@ double triangle_area ( struct polygon polygon ) {
   struct vector_3d u01, u12, u20;
   struct vector_3d p[3];
 
-  M = polygon.M;
+  M = cell.num_corners;
 
   if ( M != 3 ) {
     printf ("Only for triangles!\n");
@@ -103,7 +106,7 @@ double triangle_area ( struct polygon polygon ) {
   /* Convert into cartesian coordinates */
 
   for ( m = 0; m < M; m++ )
-    LLtoXYZ_ ( polygon.vertex[m].lon, polygon.vertex[m].lat, &p[m]);
+    LLtoXYZ_ ( cell.coordinates_x[m], cell.coordinates_y[m], &p[m]);
 
   triangle.x0 = p[0];
   triangle.x1 = p[1];
@@ -177,7 +180,7 @@ double triangle_area ( struct polygon polygon ) {
 
 /* ----------------------------------- */
 
-double polygon_area ( struct polygon polygon ) {
+double cell_area ( struct grid_cell cell ) {
 
   /* generalised version based on the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
@@ -194,7 +197,7 @@ double polygon_area ( struct polygon polygon ) {
   struct vector_3d * p;
   struct vector_3d * u;
 
-  M = polygon.M;
+  M = cell.num_corners;
 
   p  = malloc ( M * sizeof(p[0]) );
   u  = malloc ( M * sizeof(u[0]) );
@@ -205,7 +208,7 @@ double polygon_area ( struct polygon polygon ) {
   /* Convert into cartesian coordinates */
 
   for ( m = 0; m < M; m++ )
-    LLtoXYZ_ ( polygon.vertex[m].lon, polygon.vertex[m].lat, &p[m]);
+    LLtoXYZ_ ( cell.coordinates_x[m], cell.coordinates_y[m], &p[m]);
 
   /* First, compute cross products Uij = Vi x Vj. */
 
@@ -221,7 +224,7 @@ double polygon_area ( struct polygon polygon ) {
     area += s[m];
   }
 
-  /* Test for a degenerated polygon associated with collinear vertices. */
+  /* Test for a degenerated cells associated with collinear vertices. */
 
   if ( area != 0.0 ) {
 
@@ -243,7 +246,7 @@ double polygon_area ( struct polygon polygon ) {
 
         There is no explanation so far for the - in the loop below.
         But otherwise we don't get the correct results for triangles
-        and polygons. Must have something to do with the theorem.
+        and cells. Must have something to do with the theorem.
 
      */
 
@@ -279,7 +282,7 @@ double polygon_area ( struct polygon polygon ) {
 
 /* ----------------------------------- */
 
-double girards_area ( struct polygon polygon  ) {
+double girards_area ( struct grid_cell cell  ) {
 
   /* Bevis and Cambareri, 1987
 
@@ -293,15 +296,17 @@ double girards_area ( struct polygon polygon  ) {
   const double tol = 1e-18;
   double area = 0.0;
 
-  int M = polygon.M;
-  if (M < 3) return area;  // a degenerate polygon
+  int M = cell.num_corners;
+  if (M < 3) return area;  // a degenerate cell
 
   double * theta = malloc ( M * sizeof(theta[0]) );
 
   for ( m = 0; m < M; m++ ) {
-     theta[m] = partial_area ( polygon.vertex[(m+1)%M], polygon.vertex[(m+2)%M], polygon.vertex[m] );
+     theta[m] = partial_area(cell.coordinates_x[(m+1)%M], cell.coordinates_y[(m+1)%M],
+                             cell.coordinates_x[(m+2)%M], cell.coordinates_y[(m+2)%M],
+                             cell.coordinates_x[m%M], cell.coordinates_y[m%M]);
      if ( theta[m] < tol ) {
-       area = polygon3d_area ( polygon );
+       area = cell3d_area ( cell );
        return area;
      }
   }
@@ -319,22 +324,22 @@ double girards_area ( struct polygon polygon  ) {
 
   free ( theta );
 
-  if ( area <= 0.0 ) area = polygon3d_area ( polygon );
+  if ( area <= 0.0 ) area = cell3d_area ( cell );
 
   return area;
 }
 
 /* ----------------------------------- */
 
-double polygon3d_area( struct polygon polygon ) {
+double cell3d_area( struct grid_cell cell ) {
 
    /* http://geomalgorithms.com/a01-_area.html */
 
    int M;
    double area = 0.0;
 
-   M = polygon.M;
-   if (M < 3) return area;  // a degenerated polygon
+   M = cell.num_corners;
+   if (M < 3) return area;  // a degenerated cell
 
    double an, ax, ay, az; // abs value of normal and its coords
 
@@ -350,7 +355,7 @@ double polygon3d_area( struct polygon polygon ) {
    /* transform vertices into cartesian coordinates on the earth surface
       must be done already here to avoid round-off errors later */
    for ( i = 0; i < M; i++ )
-      LLtoXYZ_ ( polygon.vertex[i].lon, polygon.vertex[i].lat, &V[i]);
+      LLtoXYZ_ ( cell.coordinates_x[i], cell.coordinates_y[i], &V[i]);
 
    /* compute normal vector */
    edge1.x[0] = V[0].x[0] - V[1].x[0];
@@ -433,30 +438,32 @@ double polygon3d_area( struct polygon polygon ) {
     return area;
 }
 
-double pole_area ( struct polygon polygon ) {
+double pole_area ( struct grid_cell cell ) {
 
   double area = 0.0;
 
-  int M = polygon.M;
+  int M = cell.num_corners;
 
   if (M <= 2) return 0.0;
 
-  int closer_to_south_pole = polygon.vertex[0].lat < 0;
+  int closer_to_south_pole = cell.coordinates_y[0] < 0;
 
   // it would also be possible to use the equator instead
   // of the poles as the baseline
-  // this could be used as special case for polygon close
+  // this could be used as special case for cell close
   // the equator (were the other method is probably most
   // inaccurate)
 
   for (int i = 0; i < M; ++i) {
 
-    struct point * p1 = polygon.vertex + i;
-    struct point * p2 = polygon.vertex + ((i+1)%M);
+    struct point p1 = {.lon = cell.coordinates_x[i],
+                       .lat = cell.coordinates_y[i]};
+    struct point p2 = {.lon = cell.coordinates_x[(i+1)%M],
+                       .lat = cell.coordinates_y[(i+1)%M]};
 
     // if one of the points it at the pole
-    if (fabs(fabs(p1->lat) - M_PI_2) < 1e-12) continue;
-    if (fabs(fabs(p2->lat) - M_PI_2) < 1e-12) {
+    if (fabs(fabs(p1.lat) - M_PI_2) < 1e-12) continue;
+    if (fabs(fabs(p2.lat) - M_PI_2) < 1e-12) {
       ++i; // we can skip the next edge
       continue;
     }
@@ -465,15 +472,15 @@ double pole_area ( struct polygon polygon ) {
 
     if (closer_to_south_pole) {
 
-      p1_lat = p1->lat + M_PI_2;
-      p2_lat = p2->lat + M_PI_2;
+      p1_lat = p1.lat + M_PI_2;
+      p2_lat = p2.lat + M_PI_2;
     } else {
 
-      p1_lat = M_PI_2 - p1->lat;
-      p2_lat = M_PI_2 - p2->lat;
+      p1_lat = M_PI_2 - p1.lat;
+      p2_lat = M_PI_2 - p2.lat;
     }
 
-    double alpha = get_angle(p1->lon, p2->lon);
+    double alpha = get_angle(p1.lon, p2.lon);
     double sign = 1.0;
 
     if (alpha < 0) {
@@ -487,7 +494,7 @@ double pole_area ( struct polygon polygon ) {
     // for d_lon == 1e-12 this is around 6 cm
     if (alpha < 1e-9) continue;
 
-    double edge_length = get_point_angle(p1, p2);
+    double edge_length = get_point_angle(&p1, &p2);
 
     if (edge_length <= 0)
       abort_message("ERROR: internal error in south_area (edge_length <= 0))",
@@ -579,21 +586,21 @@ tri_area(struct vector_3d u, struct vector_3d v, struct vector_3d w) {
   * NASA Goddard Space Flight Center.
   * Licensed under the University of Illinois-NCSA License.
   */
-double huiliers_area(struct polygon polygon) {
+double huiliers_area(struct grid_cell cell) {
 
-  if (polygon.M < 3) return 0;
+  if (cell.num_corners < 3) return 0;
 
-  // sum areas around polygon
+  // sum areas around cell
   double sum = 0.0;
   struct vector_3d pnt0, pnt1, pnt2;
 
-  LLtoXYZ_(polygon.vertex[0].lon, polygon.vertex[0].lat, &pnt0);
-  LLtoXYZ_(polygon.vertex[1].lon, polygon.vertex[1].lat, &pnt2);
+  LLtoXYZ_(cell.coordinates_x[0], cell.coordinates_y[0], &pnt0);
+  LLtoXYZ_(cell.coordinates_x[1], cell.coordinates_y[1], &pnt2);
 
-  for (int i = 2; i < polygon.M; i++) {
-    // points that make up a side of polygon
+  for (int i = 2; i < cell.num_corners; i++) {
+    // points that make up a side of cell
     pnt1 = pnt2;
-    LLtoXYZ_(polygon.vertex[i].lon, polygon.vertex[i].lat, &pnt2);
+    LLtoXYZ_(cell.coordinates_x[i], cell.coordinates_y[i], &pnt2);
 
     // compute angle for pnt1
     sum += tri_area(pnt0, pnt1, pnt2);
@@ -605,14 +612,16 @@ double huiliers_area(struct polygon polygon) {
 
 /* ----------------------------------- */
 
-double partial_area ( struct point vertexc, struct point vertexf, struct point vertexb ) {
+double partial_area ( double a_lon, double a_lat,
+                      double b_lon, double b_lat,
+                      double c_lon, double c_lat ) {
 
   double theta;
   double angle_f;
   double angle_b;
 
-  angle_f = inner_angle ( vertexc.lat, vertexc.lon, vertexf.lat, vertexf.lon );
-  angle_b = inner_angle ( vertexc.lat, vertexc.lon, vertexb.lat, vertexb.lon );
+  angle_f = inner_angle ( a_lat, a_lon, b_lat, b_lon );
+  angle_b = inner_angle ( a_lat, a_lon, c_lat, c_lon );
 
   theta = angle_b - angle_f;
 

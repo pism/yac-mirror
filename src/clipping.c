@@ -52,7 +52,6 @@ static double const tol = 1.0e-12;
 
 static int const SOURCE = 1;
 static int const TARGET = 0;
-static int const END_OF_POLYGON = 1;
 
 static int const edgeVertex = 1;
 
@@ -68,16 +67,6 @@ struct point_list {
   struct point_list_element * last;
   struct point_list_element * free_elements;
 };
-
-/* all about polygons */
-
-static void polygon_zero ( struct polygon * polygon );
-
-static int polygon_add_vertex ( unsigned const n, struct point point, struct polygons * polygons );
-
-/* internal helper routines */
-
-static int equal_points ( struct point point_a,  struct point point_b );
 
 /* internal helper routines for working with linked lists of points */
 
@@ -97,34 +86,46 @@ static void free_point_list(struct point_list * list);
 
 static unsigned get_cell_points_ordering(struct point_list * cell);
 
-static void generate_polygon(struct point_list * list, unsigned n,
-                             struct polygons * polygons);
+static void generate_overlap_cell(struct point_list * list,
+                                  struct grid_cell * cell);
 
 /* ------------------------- */
 
-void polygon_partial_areas ( unsigned N,
-                             struct grid_cell * source_cell,
-                             struct grid_cell target_cell,
-                             double * partial_areas,
-                             struct polygons * polygons ) {
-  unsigned n;
+void compute_overlap_areas(unsigned N,
+                           struct grid_cell * source_cell,
+                           struct grid_cell target_cell,
+                           double * partial_areas) {
 
-  /* Initialise polygons for N source-target relations */
+  static struct grid_cell * overlap_buffer = NULL;
+  static unsigned overlap_buffer_size = 0;
 
-  polygons_init ( N, source_cell, target_cell, polygons );
+  // ensure that there are enough buffer cells
 
-  /* Do the clipping and get the polygon for the overlapping area */
+  if (overlap_buffer_size < N) {
 
-  polygon_clipping ( N, source_cell, target_cell, polygons );
+    unsigned old_overlap_buffer_size = overlap_buffer_size;
+
+    ENSURE_ARRAY_SIZE(overlap_buffer, overlap_buffer_size, N);
+
+    for (; old_overlap_buffer_size < overlap_buffer_size;
+         ++old_overlap_buffer_size)
+      init_grid_cell(overlap_buffer + old_overlap_buffer_size);
+  }
+
+  /* Do the clipping and get the cell for the overlapping area */
+
+  cell_clipping ( N, source_cell, target_cell, overlap_buffer);
 
   /* Get the partial areas for the overlapping regions */
 
-  for ( n = 0; n < N; n++ )
-    partial_areas[n] = huiliers_area ( polygons->partial_cell[n] );
+  for (unsigned n = 0; n < N; n++) {
+    partial_areas[n] = huiliers_area (overlap_buffer[n]);
+    free_grid_cell(overlap_buffer + n);
+  }
 
 #ifdef VERBOSE
-  for ( n = 0; n < N; n++ )
-    printf ( "Polygon area : %f\n", huiliers_area ( polygons->partial_cell[n] ) );
+  for (unsigned n = 0; n < N; n++)
+    printf("overlap area : %lf\n", partial_areas[n]);
 #endif
 }
 
@@ -191,12 +192,12 @@ static unsigned is_inside(double point[], double norm_vec[],
 }
 
 /**
- * polygon clipping using Sutherland–Hodgman algorithm;
+ * cell clipping using Sutherland–Hodgman algorithm;
  */
-void polygon_clipping ( unsigned N,
-                        struct grid_cell * source_cell,
-                        struct grid_cell target_cell,
-                        struct polygons * polygons ) {
+void cell_clipping(unsigned N,
+                   struct grid_cell * source_cell,
+                   struct grid_cell target_cell,
+                   struct grid_cell * overlap_buffer) {
 
   unsigned ncs;               /* number of vertices of source cell */
   unsigned nct;               /* number of vertices of target cell */
@@ -211,13 +212,12 @@ void polygon_clipping ( unsigned N,
 
   norm_vec = malloc(3 * nct * sizeof(*norm_vec));
 
-  // generate point list for target cell (clip polygon)
+  // generate point list for target cell (clip cell)
   init_point_list(&target_list);
   generate_point_list(&target_list, target_cell);
 
   struct point_list_element * curr_tgt_point = target_list.first;
   struct point_list_element * prev_tgt_point = target_list.last;
-
 
   // compute norm vectors for all edges
   for (unsigned i = 0; i < nct; ++i) {
@@ -237,11 +237,8 @@ void polygon_clipping ( unsigned N,
 
     ncs = source_cell[n].num_corners;
 
-    if (ncs < 3) {
-
-      polygon_zero ( polygons->partial_cell + n );
+    if (ncs < 3)
       continue;
-    }
 
     // generate point list for current source list
     generate_point_list(&source_list, source_cell[n]);
@@ -259,7 +256,8 @@ void polygon_clipping ( unsigned N,
       prev_is_inside = is_inside(prev_src_point->vec_coords, norm_vec + 3 * i,
                                  target_ordering);
 
-      // for all edges of the target polygon
+      // for all edges of the target cell
+      //! \todo keep edge type information
       do {
 
         curr_is_inside = is_inside(curr_src_point->vec_coords, norm_vec + 3 * i,
@@ -324,7 +322,7 @@ void polygon_clipping ( unsigned N,
             // remove prev_point
             remove_point(&source_list, prev_src_point);
 
-          // if we now have a polygon with only two corners
+          // if we now have a cell with only two corners
           if ((source_list.first != NULL) &&
               (source_list.first->next == source_list.last))
             reset_point_list(&source_list);
@@ -341,12 +339,12 @@ void polygon_clipping ( unsigned N,
       if (!prev_is_inside)
         remove_point(&source_list, prev_src_point);
 
-      // if we now have a polygon with only two corners
+      // if we now have a cell with only two corners
       if ((source_list.first != NULL) &&
           (source_list.first->next == source_list.last))
         reset_point_list(&source_list);
 
-      // if there are no more corners in the source polygon
+      // if there are no more corners in the source cell
       if (source_list.first == NULL) break;
 
       prev_tgt_point = curr_tgt_point;
@@ -354,127 +352,12 @@ void polygon_clipping ( unsigned N,
     }
 
     if (source_list.first != NULL)
-      generate_polygon(&source_list, n, polygons);
-    else
-      polygon_zero ( polygons->partial_cell + n );
+      generate_overlap_cell(&source_list, overlap_buffer + n);
   }
 
   free(norm_vec);
   free_point_list(&source_list);
   free_point_list(&target_list);
-}
-
-/* ---------------------------------------------------- */
-
-static int polygon_add_vertex ( unsigned const n, struct point point, struct polygons *polygons  ) {
-
-  unsigned m;
-
-  m = polygons->partial_cell[n].M;
-
-  if ( m > 0 )
-    if ( equal_points(point,polygons->partial_cell[n].vertex[m-1]) ) return 0;
-
-  if ( m > 1 )
-    if ( equal_points(point,polygons->partial_cell[n].vertex[0]  ) ) return END_OF_POLYGON;
-
-  polygons->partial_cell[n].M++;
-  ENSURE_ARRAY_SIZE(polygons->partial_cell[n].vertex, polygons->partial_cell[n].maxM,
-                    polygons->partial_cell[n].M);
-  polygons->partial_cell[n].vertex[m] = point;
-#ifdef VERBOSE
-  printf ( "on source trail: add point to polygon %i : %f %f \n", m, point.lon, point.lat );
-#endif
-  return 0;
-}
-
-/* ---------------------------------------------------- */
-
-static void init_polygon(struct polygon * polygon) {
-
-  polygon->M = 0;
-  polygon->maxM = 0;
-  polygon->vertex = NULL;
-}
-
-/* ---------------------------------------------------- */
-
-void polygons_init ( unsigned const N,
-                     struct grid_cell * source_cell,
-                     struct grid_cell target_cell,
-                     struct polygons *polygons ) {
-
-  ENSURE_ARRAY_SIZE ( polygons->target.vertex, polygons->target.maxM,
-                      target_cell.num_corners );
-  polygons->target.M = target_cell.num_corners;
-
-  for (unsigned n = 0; n < target_cell.num_corners; n++) {
-
-    polygons->target.vertex[n].lon = target_cell.coordinates_x[n];
-    polygons->target.vertex[n].lat = target_cell.coordinates_y[n];
-  }
-
-  unsigned oldMaxPC = polygons->maxPC;
-
-  ENSURE_ARRAY_SIZE(polygons->partial_cell, polygons->maxPC, N);
-
-  unsigned i;
-
-  for (i = 0; i < oldMaxPC; ++i)
-    polygons->partial_cell[i].M = 0;
-
-  for (; i < polygons->maxPC; ++i)
-    init_polygon(polygons->partial_cell + i);
-}
-
-/* ---------------------------------------------------- */
-
-static void polygon_zero ( struct polygon * polygon ) {
-#ifdef VERBOSE
-  printf ( "zero out polygon\n");
-#endif
-  polygon->M = 0;
-}
-
-/* ---------------------------------------------------- */
-
-void polygon_create ( struct polygons *polygons ) {
-  polygons->maxPC = 0;
-  polygons->partial_cell = NULL;
-  init_polygon(&polygons->target);
-}
-
-/* ---------------------------------------------------- */
-
-void polygon_destroy ( struct polygons *polygons ) {
-
-  unsigned n;
-
-  for ( n = 0; n < polygons->maxPC; n++ )
-    free(polygons->partial_cell[n].vertex);
-
-  free(polygons->partial_cell);
-  polygons->partial_cell = NULL;
-  free(polygons->target.vertex);
-  polygons->maxPC  = 0;
-  init_polygon(&polygons->target);
-}
-
-/* ---------------------------------------------------- */
-
-static int equal_points ( struct point point_a,  struct point point_b ) {
-
-  /* required, otherwise we get intersections on vertices twice. */
-
-  int ep = ( fabs(get_angle(point_a.lon,point_b.lon)) < tol &&
-             fabs(point_a.lat - point_b.lat)              < tol );
-
-  /* special case for pole */
-
-  int pp = ( fabs(fabs(point_a.lat)-M_PI_2) < tol ) &&
-           ( fabs(fabs(point_b.lat)-M_PI_2) < tol );
-
-  return (ep+pp) ;
 }
 
 /* ---------------------------------------------------- */
@@ -700,25 +583,79 @@ static void free_point_list(struct point_list * list) {
   list->free_elements = NULL;
 }
 
-static void generate_polygon(struct point_list * list, unsigned n,
-                             struct polygons * polygons) {
+//! returns number of edges/corners
+static unsigned remove_zero_length_edges(struct point_list * list) {
+
+#define DOT_PRODUCT(a,b) (a->vec_coords[0] * b->vec_coords[0] + \
+                          a->vec_coords[1] * b->vec_coords[1] + \
+                          a->vec_coords[2] * b->vec_coords[2])
 
   struct point_list_element * curr = list->first;
 
-  do {
+  if (curr == NULL) return 0;
+
+  unsigned num_edges = 1;
+
+  while (curr != list->last) {
+
+    curr = curr->next;
+    num_edges++;
+  } 
+
+  for (unsigned i = 0; i < num_edges; ++i) {
+
+    // if both points are nearly identical (angle between them is very small)
+    if (acos(DOT_PRODUCT(curr, curr->next)) < tol) {
+
+      remove_point(list, curr->next);
+      num_edges--;
+
+    } else
+      curr = curr->next;
+
+  }
+
+  // if there is only one point
+  if (list->first != NULL && list->first == list->last) {
+
+    remove_point(list, list->first);
+    num_edges = 0;
+  }
+
+  return num_edges;
+}
+
+static void generate_overlap_cell(struct point_list * list,
+                                  struct grid_cell * cell) {
+
+  //! \todo test whether all points of the cell are on a single
+  //!       great circle --> empty cell
+
+  unsigned num_edges = remove_zero_length_edges(list);
+  
+  if (num_edges < 3) {
+
+    reset_point_list(list);
+    return;
+  }
+
+  cell->coordinates_x = malloc(num_edges * sizeof(*cell->coordinates_x));
+  cell->coordinates_y = malloc(num_edges * sizeof(*cell->coordinates_y));
+  cell->edge_type = malloc(num_edges * sizeof(*cell->edge_type));
+  cell->num_corners = num_edges;
+
+  struct point_list_element * curr = list->first;
+
+  for (unsigned i = 0; i < num_edges; ++i) {
 
     struct point p;
 
     XYZtoLL(curr->vec_coords, &p);
 
-    if (polygon_add_vertex(n, p, polygons) == END_OF_POLYGON)
-      abort_message("ERROR: no corner should occur twice in the intersection polygon\n",
-                    __FILE__, __LINE__);
+    cell->coordinates_x[i] = p.lon;
+    cell->coordinates_y[i] = p.lat;
+    cell->edge_type[i] = GREAT_CIRCLE;
 
     curr = curr->next;
-
-  } while (curr != list->first);
-
-  if ( polygons->partial_cell[n].M < 3 )
-    polygon_zero ( polygons->partial_cell + n );
+  }
 }

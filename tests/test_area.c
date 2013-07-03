@@ -43,394 +43,397 @@
 
 int main (void) {
 
-  struct polygon Quin;
-  struct polygon Quad;
-  struct polygon Tri;
+  enum edge_type edge_types[5] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
+                                  GREAT_CIRCLE, GREAT_CIRCLE};
+
+  struct grid_cell Quin = {.coordinates_x = NULL,
+                           .coordinates_y = NULL,
+                           .edge_type = edge_types,
+                           .num_corners = 5};
+  struct grid_cell Quad = {.coordinates_x = NULL,
+                           .coordinates_y = NULL,
+                           .edge_type = edge_types,
+                           .num_corners = 4};
+  struct grid_cell Tri = {.coordinates_x = NULL,
+                          .coordinates_y = NULL,
+                          .edge_type = edge_types,
+                          .num_corners = 3};
 
   double area;
-
-  Quin.vertex = malloc( 5 * sizeof(Quin.vertex[0]) );
-  Quad.vertex = malloc( 4 * sizeof(Quad.vertex[0]) );
-  Tri.vertex  = malloc( 3 * sizeof(Tri.vertex[0])  );
-
-  Quin.M = 5;
-  Quad.M = 4;
-  Tri.M  = 3;
 
 #ifdef VERBOSE
   puts ("----- calculating area -----\n");
 #endif
-   
-  /* set the test data over the Equator
-
-             0.0 (lon)
-             0.5 (lat)
-             / \
-            /   \
-  -0.5     /     \  0.5
-   0.0     \     /  0.0
-            \   /
-             \ /
-             0.0
-            -0.5         
-  */
-
-  Quad.vertex[0].lon =  0.5*rad;
-  Quad.vertex[0].lat =  0.0*rad;
-  Quad.vertex[1].lon =  0.0*rad;
-  Quad.vertex[1].lat =  0.5*rad;
-  Quad.vertex[2].lon = -0.5*rad;
-  Quad.vertex[2].lat =  0.0*rad;
-  Quad.vertex[3].lon =  0.0*rad;
-  Quad.vertex[3].lat = -0.5*rad;
-
-  area = polygon_approx_area ( Quad );
-#ifdef VERBOSE
-  printf ( "Approx area of quad     over Equator    is %f sqr Km \n", area );
-#endif
-
-  area = girards_area ( Quad );
-#ifdef VERBOSE
-  printf ( "Girard area of quad     over Equator    is %f sqr Km \n", area );
-#endif
-
-  area = polygon_area ( Quad );
-#ifdef VERBOSE
-  printf ( "ICON   area of quad     over Equator    is %f sqr km\n", area );
-#endif
-
-  area = pole_area ( Quad );
-#ifdef VERBOSE
-  printf ( "pole   area of quad     over Equator    is %f sqr km\n", area );
-#endif
-
-  area = huiliers_area ( Quad );
-#ifdef VERBOSE
-  printf ( "huiliers area of quad     over Equator    is %f sqr km\n", area );
-#endif
-
-  /* Triangle, half of the above Quad */
-
-  Tri.vertex[0].lon = Quad.vertex[0].lon;
-  Tri.vertex[0].lat = Quad.vertex[0].lat;
-  Tri.vertex[1].lon = Quad.vertex[1].lon;
-  Tri.vertex[1].lat = Quad.vertex[1].lat;
-  Tri.vertex[2].lon = Quad.vertex[2].lon;
-  Tri.vertex[2].lat = Quad.vertex[2].lat;
-
-  area = polygon_approx_area ( Tri );
-#ifdef VERBOSE
-  printf ( "Approx area of triangle over Equator    is %f sqr Km \n", area );
-#endif
-
-  area = girards_area ( Tri );
-#ifdef VERBOSE
-  printf ( "Girard area of triangle over Equator    is %f sqr Km \n", area );
-#endif
-
-  area = triangle_area ( Tri );
-#ifdef VERBOSE
-  printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
-#endif
-
-  area = pole_area ( Tri );
-#ifdef VERBOSE
-  printf ( "pole   area of triangle over Equator    is %f sqr km\n", area );
-#endif
-
-  area = huiliers_area ( Tri );
-#ifdef VERBOSE
-  printf ( "huiliers area of triangle over Equator    is %f sqr km\n", area );
-#endif
-
-  /* set the test data over the Equator
-
-  -0.5               0.5 (lon)
-  0.5  -----------  0.5 (lat)
-       |         |
-       |         |
-       |         |
-       |         |
-       |         |
-  -0.5  -----------  0.5
-  -0.5              -0.5
-
-  */
-
-  Quad.vertex[0].lon = -0.5*rad;
-  Quad.vertex[0].lat = -0.5*rad;
-  Quad.vertex[1].lon =  0.5*rad;
-  Quad.vertex[1].lat = -0.5*rad;
-  Quad.vertex[2].lon =  0.5*rad;
-  Quad.vertex[2].lat =  0.5*rad;
-  Quad.vertex[3].lon = -0.5*rad;
-  Quad.vertex[3].lat =  0.5*rad;
-
-  area = polygon_approx_area ( Quad );
-#ifdef VERBOSE
-  printf ( "Approx area of quad     over Equator    is %f sqr Km \n", area );
-#endif
-
-  area = girards_area ( Quad );
-#ifdef VERBOSE
-  printf ( "Girard area of quad     over Equator    is %f sqr Km \n", area );
-#endif
-
-  area = polygon_area ( Quad );
-#ifdef VERBOSE
-  printf ( "ICON   area of quad     over Equator    is %f sqr km\n", area );
-#endif
-
-  area = pole_area ( Quad );
-#ifdef VERBOSE
-  printf ( "pole   area of quad     over Equator    is %f sqr km\n", area );
-#endif
-
-  area = huiliers_area ( Quad );
-#ifdef VERBOSE
-  printf ( "huiliers area of quad     over Equator    is %f sqr km\n", area );
-#endif
-
-
-  /* Half of the above Quad */
-
-  Tri.vertex[0].lon = Quad.vertex[0].lon;
-  Tri.vertex[0].lat = Quad.vertex[0].lat;
-  Tri.vertex[1].lon = Quad.vertex[1].lon;
-  Tri.vertex[1].lat = Quad.vertex[1].lat;
-  Tri.vertex[2].lon = Quad.vertex[3].lon;
-  Tri.vertex[2].lat = Quad.vertex[3].lat;
-
-  area = polygon_approx_area ( Tri );
-#ifdef VERBOSE
-  printf ( "Approx area of triangle over Equator    is %f sqr Km \n", area );
-#endif
-
-  area = girards_area ( Tri );
-#ifdef VERBOSE
-  printf ( "Girard area of triangle over Equator    is %f sqr Km \n", area );
-#endif
-
-  area = triangle_area ( Tri );
-#ifdef VERBOSE
-  printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
-#endif
-
-  area = polygon_area ( Tri );
-#ifdef VERBOSE
-  printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
-#endif
-
-  area = pole_area ( Tri );
-#ifdef VERBOSE
-  printf ( "pole   area of triangle over Equator    is %f sqr km\n", area );
-#endif
-
-  area = huiliers_area ( Tri );
-#ifdef VERBOSE
-  printf ( "huiliers area of triangle over Equator    is %f sqr km\n", area );
-#endif
-
-  Tri.vertex[0].lon = -150.0*rad;
-  Tri.vertex[0].lat =  -60.0*rad;
-  Tri.vertex[1].lon = -180.0*rad;
-  Tri.vertex[1].lat =  -60.0*rad;
-  Tri.vertex[2].lon = -180.0*rad;
-  Tri.vertex[2].lat =  -90.0*rad;
-
-  area = polygon_approx_area ( Tri );
-#ifdef VERBOSE
-  printf ( "Approx area of triangle over South Pole is %f sqr Km \n", area );
-#endif
-
-  area = girards_area ( Tri );
-#ifdef VERBOSE
-  printf ( "Girard area of triangle over South Pole is %f sqr Km \n", area );
-#endif
-
-  area = triangle_area ( Tri );
-#ifdef VERBOSE
-  printf ( "ICON   area of triangle over South Pole is %f sqr km\n", area );
-#endif
-
-  area = polygon_area ( Tri );
-#ifdef VERBOSE
-  printf ( "ICON   area of triangle over South Pole is %f sqr km\n", area );
-#endif
-
-  area = pole_area ( Tri );
-#ifdef VERBOSE
-  printf ( "pole   area of triangle over South Pole is %f sqr km\n", area );
-#endif
-
-  area = huiliers_area ( Tri );
-#ifdef VERBOSE
-  printf ( "huiliers area of triangle over South Pole is %f sqr km\n", area );
-#endif
-
-  /* set the test data over the North Pole
-
-  90.0                0.0 (lon)
-  89.5  -----------  89.5 (lat)
-        |         |
-        |         |
-        |    x    |
-        |         |
-        |         |
-  180.0  ----------- 270.0
-  89.5               89.5
-
-  */
-
-  Quad.vertex[0].lon =   0.0*rad;
-  Quad.vertex[0].lat =  89.5*rad;
-  Quad.vertex[1].lon =  90.0*rad;
-  Quad.vertex[1].lat =  89.5*rad;
-  Quad.vertex[2].lon =-180.0*rad;
-  Quad.vertex[2].lat =  89.5*rad;
-  Quad.vertex[3].lon = -90.0*rad;
-  Quad.vertex[3].lat =  89.5*rad;
-
-  area = polygon_approx_area ( Quad );
-#ifdef VERBOSE
-  printf ( "Approx area of quad     over North Pole is %f sqr Km \n", area );
-#endif
-
-  area = girards_area ( Quad );
-#ifdef VERBOSE
-  printf ( "Girard area of quad     over North Pole is %f sqr Km \n", area );
-#endif
-
-  area = polygon_area ( Quad );
-#ifdef VERBOSE
-  printf ( "ICON   area of quad     over North Pole is %f sqr km\n", area );
-#endif
-
-  area = pole_area ( Quad );
-#ifdef VERBOSE
-  printf ( "pole   area of quad     over North Pole is %f sqr km\n", area );
-#endif
-
-  area = huiliers_area ( Quad );
-#ifdef VERBOSE
-  printf ( "huiliers area of quad     over North Pole is %f sqr km\n", area );
-#endif
-
-  Quad.vertex[0].lon =  -180.0*rad;
-  Quad.vertex[0].lat =    60.0*rad;
-  Quad.vertex[1].lon =  -150.0*rad;
-  Quad.vertex[1].lat =    60.0*rad;
-  Quad.vertex[2].lon =  -150.0*rad;
-  Quad.vertex[2].lat =    90.0*rad;
-  Quad.vertex[3].lon =  -180.0*rad;
-  Quad.vertex[3].lat =    90.0*rad;
-
-  area = polygon_approx_area ( Quad );
-#ifdef VERBOSE
-  printf ( "Approx area of quad     near North Pole is %f sqr Km \n", area );
-#endif
-
-  area = girards_area ( Quad );
-#ifdef VERBOSE
-  printf ( "Girard area of quad     near North Pole is %f sqr Km \n", area );
-#endif
-
-  area = polygon_area ( Quad );
-#ifdef VERBOSE
-  printf ( "ICON   area of quad     near North Pole is %f sqr km\n", area );
-#endif
-
-  area = pole_area ( Quad );
-#ifdef VERBOSE
-  printf ( "pole   area of quad     near North Pole is %f sqr km\n", area );
-#endif
-
-  area = huiliers_area ( Quad );
-#ifdef VERBOSE
-  printf ( "huiliers area of quad     near North Pole is %f sqr km\n", area );
-#endif
-
-  Quad.vertex[0].lon =  -180.0*rad;
-  Quad.vertex[0].lat =   -90.0*rad;
-  Quad.vertex[1].lon =  -150.0*rad;
-  Quad.vertex[1].lat =   -90.0*rad;
-  Quad.vertex[2].lon =  -150.0*rad;
-  Quad.vertex[2].lat =   -60.0*rad;
-  Quad.vertex[3].lon =  -180.0*rad;
-  Quad.vertex[3].lat =   -60.0*rad;
-
-  area = polygon_approx_area ( Quad );
-#ifdef VERBOSE
-  printf ( "Approx area of quad     near South Pole is %f sqr Km \n", area );
-#endif
-
-  area = girards_area ( Quad );
-#ifdef VERBOSE
-  printf ( "Girard area of quad     near South Pole is %f sqr Km \n", area );
-#endif
-
-  /* would deliver NaN
-     area = polygon_area ( Quad ); */
-
-#ifdef VERBOSE
-  printf ( "ICON   area of quad     near South Pole is %f sqr km\n", area );
-#endif
-
-  area = pole_area ( Quad );
-#ifdef VERBOSE
-  printf ( "pole   area of quad     near South Pole is %f sqr Km \n", area );
-#endif
-
-  area = huiliers_area ( Quad );
-#ifdef VERBOSE
-  printf ( "huiliers area of quad     near South Pole is %f sqr Km \n", area );
-#endif
-
-  Quin.vertex[0].lon =  -180.0*rad;
-  Quin.vertex[0].lat =    60.0*rad;
-  Quin.vertex[1].lon =  -150.0*rad;
-  Quin.vertex[1].lat =    60.0*rad;
-  Quin.vertex[2].lon =     0.0*rad;
-  Quin.vertex[2].lat =    90.0*rad;
-  Quin.vertex[3].lon =  -150.0*rad;
-  Quin.vertex[3].lat =    90.0*rad;
-  Quin.vertex[4].lon =  -180.0*rad;
-  Quin.vertex[4].lat =    90.0*rad;
-
-  area = polygon_approx_area ( Quin );
-#ifdef VERBOSE
-  printf ( "Approx area of quin     near North Pole is %f sqr Km \n", area );
-#endif
-
-  area = girards_area ( Quin );
-#ifdef VERBOSE
-  printf ( "Girard area of quin     near North Pole is %f sqr Km \n", area );
-#endif
-
-  area = polygon_area ( Quin );
-#ifdef VERBOSE
-  printf ( "ICON   area of quin     near North Pole is %f sqr km\n", area );
-#endif
-
-  area = pole_area ( Quin );
-#ifdef VERBOSE
-  printf ( "pole   area of quin     near North Pole is %f sqr km\n", area );
-#endif
-
-  area = huiliers_area ( Quin );
-#ifdef VERBOSE
-  printf ( "huiliers area of quin     near North Pole is %f sqr km\n", area );
-#endif
 
   {
-    Quad.vertex[0].lon = 0*rad;
-    Quad.vertex[0].lat = 0*rad;
-    Quad.vertex[1].lon = 1*rad;
-    Quad.vertex[1].lat = 0*rad;
-    Quad.vertex[2].lon = 1*rad;
-    Quad.vertex[2].lat = 1*rad;
-    Quad.vertex[3].lon = 0*rad;
-    Quad.vertex[3].lat = 1*rad;
+    /* set the test data over the Equator
+
+               0.0 (lon)
+               0.5 (lat)
+               / \
+              /   \
+    -0.5     /     \  0.5
+     0.0     \     /  0.0
+              \   /
+               \ /
+               0.0
+              -0.5         
+    */
+
+    double coordinates_x[4] = {0.5*rad, 0.0*rad, -0.5*rad, 0.0*rad};
+    double coordinates_y[4] = {0.0*rad, 0.5*rad, 0.0*rad, -0.5*rad};
+
+    Quad.coordinates_x = coordinates_x;
+    Quad.coordinates_y = coordinates_y;
+
+    area = cell_approx_area ( Quad );
+#ifdef VERBOSE
+    printf ( "Approx area of quad     over Equator    is %f sqr Km \n", area );
+#endif
+
+    area = girards_area ( Quad );
+#ifdef VERBOSE
+    printf ( "Girard area of quad     over Equator    is %f sqr Km \n", area );
+#endif
+
+    area = cell_area ( Quad );
+#ifdef VERBOSE
+    printf ( "ICON   area of quad     over Equator    is %f sqr km\n", area );
+#endif
+
+    area = pole_area ( Quad );
+#ifdef VERBOSE
+    printf ( "pole   area of quad     over Equator    is %f sqr km\n", area );
+#endif
+
+    area = huiliers_area ( Quad );
+#ifdef VERBOSE
+    printf ( "huiliers area of quad     over Equator    is %f sqr km\n", area );
+#endif
+  }
+
+  {
+  /* Triangle, half of the above Quad */
+
+    double coordinates_x[3] = {0.5*rad, 0.0*rad, -0.5*rad};
+    double coordinates_y[3] = {0.0*rad, 0.5*rad, 0.0*rad};
+
+    Tri.coordinates_x = coordinates_x;
+    Tri.coordinates_y = coordinates_y;
+
+    area = cell_approx_area ( Tri );
+#ifdef VERBOSE
+    printf ( "Approx area of triangle over Equator    is %f sqr Km \n", area );
+#endif
+
+    area = girards_area ( Tri );
+#ifdef VERBOSE
+    printf ( "Girard area of triangle over Equator    is %f sqr Km \n", area );
+#endif
+
+    area = triangle_area ( Tri );
+#ifdef VERBOSE
+    printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
+#endif
+
+    area = pole_area ( Tri );
+#ifdef VERBOSE
+    printf ( "pole   area of triangle over Equator    is %f sqr km\n", area );
+#endif
+
+    area = huiliers_area ( Tri );
+#ifdef VERBOSE
+    printf ( "huiliers area of triangle over Equator    is %f sqr km\n", area );
+#endif
+  }
+
+  {
+    /* set the test data over the Equator
+
+    -0.5               0.5 (lon)
+    0.5  -----------  0.5 (lat)
+         |         |
+         |         |
+         |         |
+         |         |
+         |         |
+    -0.5  -----------  0.5
+    -0.5              -0.5
+
+    */
+
+    double coordinates_x[4] = {-0.5*rad, 0.5*rad, 0.5*rad, -0.5*rad};
+    double coordinates_y[4] = {-0.5*rad, -0.5*rad, 0.5*rad, 0.5*rad};
+
+    Quad.coordinates_x = coordinates_x;
+    Quad.coordinates_y = coordinates_y;
+
+    area = cell_approx_area ( Quad );
+#ifdef VERBOSE
+    printf ( "Approx area of quad     over Equator    is %f sqr Km \n", area );
+#endif
+
+    area = girards_area ( Quad );
+#ifdef VERBOSE
+    printf ( "Girard area of quad     over Equator    is %f sqr Km \n", area );
+#endif
+
+    area = cell_area ( Quad );
+#ifdef VERBOSE
+    printf ( "ICON   area of quad     over Equator    is %f sqr km\n", area );
+#endif
+
+    area = pole_area ( Quad );
+#ifdef VERBOSE
+    printf ( "pole   area of quad     over Equator    is %f sqr km\n", area );
+#endif
+
+    area = huiliers_area ( Quad );
+#ifdef VERBOSE
+    printf ( "huiliers area of quad     over Equator    is %f sqr km\n", area );
+#endif
+  }
+
+  {
+    /* Half of the above Quad */
+
+    double coordinates_x[3] = {-0.5*rad, 0.5*rad, 0.5*rad};
+    double coordinates_y[3] = {-0.5*rad, -0.5*rad, 0.5*rad};
+
+    Tri.coordinates_x = coordinates_x;
+    Tri.coordinates_y = coordinates_y;
+
+    area = cell_approx_area ( Tri );
+#ifdef VERBOSE
+    printf ( "Approx area of triangle over Equator    is %f sqr Km \n", area );
+#endif
+
+    area = girards_area ( Tri );
+#ifdef VERBOSE
+    printf ( "Girard area of triangle over Equator    is %f sqr Km \n", area );
+#endif
+
+    area = triangle_area ( Tri );
+#ifdef VERBOSE
+    printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
+#endif
+
+    area = cell_area ( Tri );
+#ifdef VERBOSE
+    printf ( "ICON   area of triangle over Equator    is %f sqr km\n", area );
+#endif
+
+    area = pole_area ( Tri );
+#ifdef VERBOSE
+    printf ( "pole   area of triangle over Equator    is %f sqr km\n", area );
+#endif
+
+    area = huiliers_area ( Tri );
+#ifdef VERBOSE
+    printf ( "huiliers area of triangle over Equator    is %f sqr km\n", area );
+#endif
+  }
+
+  {
+    double coordinates_x[3] = {150.0*rad, 180.0*rad, 180.0*rad};
+    double coordinates_y[3] = {-60.0*rad, -60.0*rad, -90.0*rad};
+
+    Tri.coordinates_x = coordinates_x;
+    Tri.coordinates_y = coordinates_y;
+
+    area = cell_approx_area ( Tri );
+#ifdef VERBOSE
+    printf ( "Approx area of triangle over South Pole is %f sqr Km \n", area );
+#endif
+
+    area = girards_area ( Tri );
+#ifdef VERBOSE
+    printf ( "Girard area of triangle over South Pole is %f sqr Km \n", area );
+#endif
+
+    area = triangle_area ( Tri );
+#ifdef VERBOSE
+    printf ( "ICON   area of triangle over South Pole is %f sqr km\n", area );
+#endif
+
+    area = cell_area ( Tri );
+#ifdef VERBOSE
+    printf ( "ICON   area of triangle over South Pole is %f sqr km\n", area );
+#endif
+
+    area = pole_area ( Tri );
+#ifdef VERBOSE
+    printf ( "pole   area of triangle over South Pole is %f sqr km\n", area );
+#endif
+
+    area = huiliers_area ( Tri );
+#ifdef VERBOSE
+    printf ( "huiliers area of triangle over South Pole is %f sqr km\n", area );
+#endif
+  }
+
+  {
+    /* set the test data over the North Pole
+
+    90.0                0.0 (lon)
+    89.5  -----------  89.5 (lat)
+          |         |
+          |         |
+          |    x    |
+          |         |
+          |         |
+    180.0  ----------- 270.0
+    89.5               89.5
+
+    */
+
+    double coordinates_x[4] = {0.0*rad, 90.0*rad, -180.0*rad, -90.0*rad};
+    double coordinates_y[4] = {89.5*rad, 89.5*rad, 89.5*rad, 89.5*rad};
+
+    Quad.coordinates_x = coordinates_x;
+    Quad.coordinates_y = coordinates_y;
+
+    area = cell_approx_area ( Quad );
+#ifdef VERBOSE
+    printf ( "Approx area of quad     over North Pole is %f sqr Km \n", area );
+#endif
+
+    area = girards_area ( Quad );
+#ifdef VERBOSE
+    printf ( "Girard area of quad     over North Pole is %f sqr Km \n", area );
+#endif
+
+    area = cell_area ( Quad );
+#ifdef VERBOSE
+    printf ( "ICON   area of quad     over North Pole is %f sqr km\n", area );
+#endif
+
+    area = pole_area ( Quad );
+#ifdef VERBOSE
+    printf ( "pole   area of quad     over North Pole is %f sqr km\n", area );
+#endif
+
+    area = huiliers_area ( Quad );
+#ifdef VERBOSE
+    printf ( "huiliers area of quad     over North Pole is %f sqr km\n", area );
+#endif
+  }
+
+  {
+
+    double coordinates_x[4] = {-180.0*rad, -150.0*rad, -150.0*rad, -180.0*rad};
+    double coordinates_y[4] = {60.0*rad, 60.0*rad, 90.0*rad, 90.0*rad};
+
+    Quad.coordinates_x = coordinates_x;
+    Quad.coordinates_y = coordinates_y;
+
+    area = cell_approx_area ( Quad );
+#ifdef VERBOSE
+    printf ( "Approx area of quad     near North Pole is %f sqr Km \n", area );
+#endif
+
+    area = girards_area ( Quad );
+#ifdef VERBOSE
+    printf ( "Girard area of quad     near North Pole is %f sqr Km \n", area );
+#endif
+
+    area = cell_area ( Quad );
+#ifdef VERBOSE
+    printf ( "ICON   area of quad     near North Pole is %f sqr km\n", area );
+#endif
+
+    area = pole_area ( Quad );
+#ifdef VERBOSE
+    printf ( "pole   area of quad     near North Pole is %f sqr km\n", area );
+#endif
+
+    area = huiliers_area ( Quad );
+#ifdef VERBOSE
+    printf ( "huiliers area of quad     near North Pole is %f sqr km\n", area );
+#endif
+  }
+
+  {
+
+    double coordinates_x[4] = {-180.0*rad, -150.0*rad, -150.0*rad, -180.0*rad};
+    double coordinates_y[4] = {-90.0*rad, -90.0*rad, -60.0*rad, -60.0*rad};
+
+    Quad.coordinates_x = coordinates_x;
+    Quad.coordinates_y = coordinates_y;
+
+    area = cell_approx_area ( Quad );
+#ifdef VERBOSE
+    printf ( "Approx area of quad     near South Pole is %f sqr Km \n", area );
+#endif
+
+    area = girards_area ( Quad );
+#ifdef VERBOSE
+    printf ( "Girard area of quad     near South Pole is %f sqr Km \n", area );
+#endif
+
+    /* would deliver NaN
+       area = cell_area ( Quad ); */
+
+#ifdef VERBOSE
+    printf ( "ICON   area of quad     near South Pole is %f sqr km\n", area );
+#endif
+
+    area = pole_area ( Quad );
+#ifdef VERBOSE
+    printf ( "pole   area of quad     near South Pole is %f sqr Km \n", area );
+#endif
+
+    area = huiliers_area ( Quad );
+#ifdef VERBOSE
+    printf ( "huiliers area of quad     near South Pole is %f sqr Km \n", area );
+#endif
+  }
+
+  {
+
+    double coordinates_x[5] = {-180.0*rad, -150.0*rad, 0.0*rad, -150.0*rad, -180.0*rad};
+    double coordinates_y[5] = {60.0*rad, 60.0*rad, 90.0*rad, 90.0*rad, 90.0*rad};
+
+    Quin.coordinates_x = coordinates_x;
+    Quin.coordinates_y = coordinates_y;
+
+    area = cell_approx_area ( Quin );
+#ifdef VERBOSE
+    printf ( "Approx area of quin     near North Pole is %f sqr Km \n", area );
+#endif
+
+    area = girards_area ( Quin );
+#ifdef VERBOSE
+    printf ( "Girard area of quin     near North Pole is %f sqr Km \n", area );
+#endif
+
+    area = cell_area ( Quin );
+#ifdef VERBOSE
+    printf ( "ICON   area of quin     near North Pole is %f sqr km\n", area );
+#endif
+
+    area = pole_area ( Quin );
+#ifdef VERBOSE
+    printf ( "pole   area of quin     near North Pole is %f sqr km\n", area );
+#endif
+
+    area = huiliers_area ( Quin );
+#ifdef VERBOSE
+    printf ( "huiliers area of quin     near North Pole is %f sqr km\n", area );
+#endif
+  }
+
+  {
+
+    double coordinates_x[2][4] = {{0*rad, 1*rad, 1*rad, 0*rad},
+                                  {1*rad, 1*rad, 1*rad}};
+    double coordinates_y[2][4] = {{0*rad, 0*rad, 1*rad, 1*rad},
+                                  {0*rad, 0*rad, 1*rad}};
+
+    Quad.coordinates_x = coordinates_x[0];
+    Quad.coordinates_y = coordinates_y[0];
+    Tri.coordinates_x = coordinates_x[1];
+    Tri.coordinates_y = coordinates_y[1];
 
     double base_area = girards_area(Quad);
 
@@ -443,21 +446,8 @@ int main (void) {
 
       if ((1-dx[i]) == 1) continue;
 
-      Quad.vertex[0].lon = 0*rad;
-      Quad.vertex[0].lat = 0*rad;
-      Quad.vertex[1].lon = (1-dx[i])*rad;
-      Quad.vertex[1].lat = 0*rad;
-      Quad.vertex[2].lon = 1*rad;
-      Quad.vertex[2].lat = 1*rad;
-      Quad.vertex[3].lon = 0*rad;
-      Quad.vertex[3].lat = 1*rad;
-
-      Tri.vertex[0].lon = (1-dx[i])*rad;
-      Tri.vertex[0].lat = 0*rad;
-      Tri.vertex[1].lon = 1*rad;
-      Tri.vertex[1].lat = 0*rad;
-      Tri.vertex[2].lon = 1*rad;
-      Tri.vertex[2].lat = 1*rad;
+      coordinates_x[0][1] = (1-dx[i])*rad;
+      coordinates_x[1][0] = (1-dx[i])*rad;
 
       double partial_area = girards_area(Quad) + girards_area(Tri);
 
@@ -472,12 +462,12 @@ int main (void) {
   }
 
   {
-    Tri.vertex[0].lon = 0.09817477;
-    Tri.vertex[0].lat = 0.353325247;
-    Tri.vertex[1].lon = 0.09817477;
-    Tri.vertex[1].lat = 0.353335501;
-    Tri.vertex[2].lon = 0.098174496;
-    Tri.vertex[2].lat = 0.353335609;
+
+    double coordinates_x[3] = {0.09817477, 0.09817477, 0.098174496};
+    double coordinates_y[3] = {0.353325247, 0.353335501, 0.353335609};
+
+    Tri.coordinates_x = coordinates_x;
+    Tri.coordinates_y = coordinates_y;
 
     area = girards_area(Tri);
 
@@ -508,7 +498,13 @@ int main (void) {
   }
 
   {
-     double edge_length_deg = 1.0e-8; // ~1.11 mm
+    double edge_length_deg = 1.0e-8; // ~1.11 mm
+
+    double coordinates_x[4] = {0, 0, 0, 0};
+    double coordinates_y[4] = {0, 0, 0, 0};
+
+    Quad.coordinates_x = coordinates_x;
+    Quad.coordinates_y = coordinates_y;
 
 #ifdef VERBOSE
      printf ("\n accuracy check for a unit square\n");
@@ -519,20 +515,16 @@ int main (void) {
 
         double edge_length_m  = 2 * M_PI * EarthRadius / 360.0 * edge_length_deg * 1.0e3;
 
-        Quad.vertex[0].lon = 0.0;
-        Quad.vertex[0].lat = 0.0;
-        Quad.vertex[1].lon = edge_length_deg*rad;
-        Quad.vertex[1].lat = 0.0;
-        Quad.vertex[2].lon = edge_length_deg*rad;
-        Quad.vertex[2].lat = edge_length_deg*rad;
-        Quad.vertex[3].lon = 0.0;
-        Quad.vertex[3].lat = edge_length_deg*rad;
+        coordinates_x[1] = edge_length_deg*rad;
+        coordinates_x[2] = edge_length_deg*rad;
+        coordinates_y[2] = edge_length_deg*rad;
+        coordinates_y[3] = edge_length_deg*rad;
 
         double g_area = girards_area(Quad) * 1.0e6;
-        double p_area = polygon3d_area(Quad) * 1.0e6;
+        double p_area = cell3d_area(Quad) * 1.0e6;
         double t_area = edge_length_m * edge_length_m;
         double s_area = pole_area(Quad) * 1.0e6;
-        double h_area =  huiliers_area(Quad) * 1.0e6;
+        double h_area = huiliers_area(Quad) * 1.0e6;
 
 #ifndef VERBOSE
         if (0)
@@ -545,10 +537,6 @@ int main (void) {
      }
 
   }
-
-  free(Quin.vertex);
-  free(Quad.vertex);
-  free(Tri.vertex);
 
   return TEST_EXIT_CODE;
 }

@@ -48,15 +48,17 @@ int main (void) {
 
   unsigned i;
 
-  struct polygons polygons;
-
   struct grid_cell *SourceCell, *TriSourceCell;
   struct grid_cell  TargetCell,  TriTargetCell;
+  struct grid_cell overlap_cell[2];
 
   int ncs  = 4;
   int nct  = 4;
   int nctt = 3;
   int ncts = 3;
+
+  init_grid_cell(overlap_cell);
+  init_grid_cell(overlap_cell+1);
 
   SourceCell    = malloc ( 1 * sizeof(SourceCell[0]));
   TriSourceCell = malloc ( 1 * sizeof(TriSourceCell[0]));
@@ -136,12 +138,10 @@ int main (void) {
   TargetCell.coordinates_x[3] = -0.6*rad;
   TargetCell.coordinates_y[3] =  0.0*rad;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 6)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 6)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
   /* 2.) Anticlockwise elements */
 
@@ -194,12 +194,10 @@ int main (void) {
   TargetCell.coordinates_x[3] =  0.0*rad;
   TargetCell.coordinates_y[3] = -0.6*rad;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 6)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 6)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
   /* 2.b) same target cell but with rotated indexing */
 
@@ -216,12 +214,10 @@ int main (void) {
   TargetCell.coordinates_x[1] =  0.0*rad;
   TargetCell.coordinates_y[1] = -0.6*rad;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 6)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 6)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
   printf ("\n 2.c) Anticlockwise elements \n\n");
@@ -244,12 +240,10 @@ int main (void) {
   TriTargetCell.coordinates_x[2] = -0.6*rad;
   TriTargetCell.coordinates_y[2] =  0.0*rad;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TriTargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TriTargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 5)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TriTargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 5)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
   printf ("\n 2.d) Anticlockwise elements \n\n");
@@ -272,12 +266,10 @@ int main (void) {
   TriTargetCell.coordinates_x[2] =  0.0*rad;
   TriTargetCell.coordinates_y[2] =  0.1*rad;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TriTargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TriTargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 3)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TriTargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 3)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
   printf ("\n 2.e) Anticlockwise elements \n\n");
@@ -300,12 +292,10 @@ int main (void) {
   TriSourceCell[0].coordinates_x[2] = -0.5*rad;
   TriSourceCell[0].coordinates_y[2] =  0.1*rad;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, TriSourceCell, TriTargetCell, &polygons );
-  polygon_clipping ( 1, TriSourceCell, TriTargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 4)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy ( &polygons );
+  cell_clipping ( 1, TriSourceCell, TriTargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 4)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
   printf ("\n 3.) Two source cells overlapping one target cell\n\n");
@@ -380,10 +370,9 @@ int main (void) {
   TriSourceCell[1].coordinates_x[2] =  0.0*rad;
   TriSourceCell[1].coordinates_y[2] = -0.5*rad;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 2, TriSourceCell, TargetCell, &polygons );
-  polygon_clipping ( 2, TriSourceCell, TargetCell, &polygons );
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 2, TriSourceCell, TargetCell, overlap_cell );
+  free_grid_cell(overlap_cell);
+  free_grid_cell(overlap_cell+1);
 
   /* 4.) Simple cases: identity, inside, outside, degenerated
 
@@ -414,26 +403,23 @@ int main (void) {
 #ifdef VERBOSE
   printf ("\n 4.a) Identical source and target cell\n\n");
 #endif
-  polygon_create   ( &polygons );
-  polygons_init    ( 2, TriSourceCell, TargetCell, &polygons );
-  polygon_clipping ( 2, TriSourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 3)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  if (polygons.partial_cell[1].M != 3)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 2, TriSourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 3)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
+  if (overlap_cell[1].num_corners != 3)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell + 1);
 
   for ( i = 0; i < 4; i++ ) {
     SourceCell[0].coordinates_x[i] = TargetCell.coordinates_x[i];
     SourceCell[0].coordinates_y[i] = TargetCell.coordinates_y[i];
   }
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 4)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 4)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
   printf ("\n 4.b) Source inside target cell\n\n");
@@ -447,12 +433,10 @@ int main (void) {
   SourceCell[0].coordinates_x[3] =  0.5*rad;
   SourceCell[0].coordinates_y[3] =  0.0*rad;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 4)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 4)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
   printf ("\n 4.c) Target inside source cell\n\n");
@@ -466,15 +450,13 @@ int main (void) {
   SourceCell[0].coordinates_x[3] =  0.7*rad;
   SourceCell[0].coordinates_y[3] =  0.0*rad;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 4)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 4)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
-  printf ("\n 4.d) Degenerated polygon \n\n");
+  printf ("\n 4.d) Degenerated cell \n\n");
 #endif
   SourceCell[0].coordinates_x[0] =  0.0*rad;
   SourceCell[0].coordinates_y[0] =  0.5*rad;
@@ -485,12 +467,10 @@ int main (void) {
   SourceCell[0].coordinates_x[3] =  0.5*rad;
   SourceCell[0].coordinates_y[3] =  0.5*rad;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 0)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 0)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
   /* 5.) Special case from ICON_toy */
 
@@ -535,12 +515,10 @@ int main (void) {
   TargetCell.coordinates_y[2] = -26.5650*rad;
   TargetCell.num_corners = 3;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 5)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 5)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
   /* 6.) Special case abstracted from ICON_toy */
 
@@ -585,12 +563,10 @@ int main (void) {
   TargetCell.coordinates_y[2] = -0.75*rad;
   TargetCell.num_corners = 3;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 5)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 5)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
   /* 7.) Special case in which no corner on any square is within the other */
 
@@ -639,12 +615,10 @@ int main (void) {
   TargetCell.coordinates_y[3] =  0.0*rad;
   TargetCell.num_corners = 4;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 8)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 8)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
   printf ("\n 8.) Test non intersecting cells \n\n");
@@ -689,12 +663,10 @@ int main (void) {
   TargetCell.coordinates_y[3] =  1.0*rad;
   TargetCell.num_corners = 4;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 0)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 0)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
   printf ("\n 9.) triangle-square intersection \n\n");
@@ -737,12 +709,10 @@ int main (void) {
   TargetCell.coordinates_y[3] =  1.0*rad;
   TargetCell.num_corners = 4;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 5)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 5)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
   printf ("\n 10.1) touching edges of two triangles \n\n");
@@ -783,12 +753,10 @@ int main (void) {
   TargetCell.coordinates_y[2] = -0.5*rad;
   TargetCell.num_corners = 3;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 0)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 0)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell( overlap_cell );
 
 #ifdef VERBOSE
   printf ("\n 10.2) touching edges \n\n");
@@ -810,12 +778,10 @@ int main (void) {
   TargetCell.coordinates_y[2] =   90.0*rad;
   TargetCell.num_corners = 3;
 
-  polygon_create   ( &polygons );
-  polygons_init    ( 1, SourceCell, TargetCell, &polygons );
-  polygon_clipping ( 1, SourceCell, TargetCell, &polygons );
-  if (polygons.partial_cell[0].M != 0)
-    PUT_ERR("ERROR: wrong number intersection polygon corners\n");
-  polygon_destroy  ( &polygons );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 0)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell( overlap_cell );
 
   /* Free memory allocated in main */
 

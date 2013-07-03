@@ -11,8 +11,8 @@
  * plus information about ranks which may contain additional source cell
  * overlapping the target.
  *
- * Intersection polygons between source and target cells are determined
- * and the area is calculated for each of these polygon.
+ * Intersection cells between source and target cells are determined
+ * and the area is calculated for each of these cells.
  *
  * The source processes exchange information, and for each target cell
  * a master is identified, which collects the partial_areas from other source
@@ -1054,9 +1054,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
   init_grid_cell ( &TargetCell );
 
-  struct polygons polygons;
-  polygon_create ( &polygons );
-
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(method[0]);
   method_conserv->data_request = data_request;
@@ -1204,9 +1201,9 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     ENSURE_ARRAY_SIZE ( areas, nmaxAreas, nSourceCells );
 
-    polygon_partial_areas ( nSourceCells, SourceCell, TargetCell, areas, &polygons );
+    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, areas);
 
-    double target_cell_area = huiliers_area(polygons.target);
+    double target_cell_area = huiliers_area(TargetCell);
 
     //! \todo how to we handle the case when the area of the target cell is
     //!       around the area tolerance of the computation
@@ -1225,8 +1222,6 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   free(areas);
 
   // from here on we work with the weight_provenance data, which does not contain any halo cells
-
-  polygon_destroy ( &polygons );
 
   for ( i = 0; i < initialisedSourceCells; ++i )
     free_grid_cell ( &SourceCell[i] );

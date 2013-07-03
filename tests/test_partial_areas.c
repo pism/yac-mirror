@@ -72,10 +72,6 @@ int main (void) {
 
   enum edge_type quad_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
-  struct polygons polygons;
-
-  polygon_create ( &polygons );
-
   SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
 
   for ( n = 0; n <  nSourceCells; n++ ) {
@@ -175,9 +171,9 @@ int main (void) {
   SourceCell[3].coordinates_x[3] =  1.0*rad;
   SourceCell[3].coordinates_y[3] = -0.6*rad; 
 
-  polygon_partial_areas ( nSourceCells, SourceCell, TargetCell, area, &polygons );
+  compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-  tgt_area = huiliers_area(polygons.target);
+  tgt_area = huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
@@ -272,9 +268,9 @@ int main (void) {
   SourceCell[3].coordinates_x[3] =  -45.0*rad;
   SourceCell[3].coordinates_y[3] =   88.5*rad; 
 
-  polygon_partial_areas ( nSourceCells, SourceCell, TargetCell, area, &polygons );
+  compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-  tgt_area = huiliers_area(polygons.target);
+  tgt_area = huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
@@ -336,9 +332,9 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = -180.0*rad;
   SourceCell[0].coordinates_y[3] =  -60.0*rad;
 
-  polygon_partial_areas ( nSourceCells, SourceCell, TargetCell, area, &polygons );
+  compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-  tgt_area = huiliers_area(polygons.target);
+  tgt_area = huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
@@ -382,9 +378,9 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = -180.0*rad;
   SourceCell[0].coordinates_y[3] =   90.0*rad;
 
-  polygon_partial_areas ( nSourceCells, SourceCell, TargetCell, area, &polygons );
+  compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-  tgt_area = huiliers_area(polygons.target);
+  tgt_area = huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
@@ -464,9 +460,9 @@ int main (void) {
   SourceCell[2].coordinates_x[3] =   20.0*rad;
   SourceCell[2].coordinates_y[3] =   80.0*rad;
 
-  polygon_partial_areas ( nSourceCells, SourceCell, TargetCell, area, &polygons );
+  compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-  tgt_area = huiliers_area(polygons.target);
+  tgt_area = huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
@@ -527,9 +523,9 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = 0.073631077818510776;
   SourceCell[0].coordinates_y[3] = 0.36815538909255391;
 
-  polygon_partial_areas ( nSourceCells, SourceCell, TargetCell, area, &polygons );
+  compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-  tgt_area = huiliers_area(polygons.target);
+  tgt_area = huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
@@ -547,8 +543,6 @@ int main (void) {
 
   free (TargetCell.coordinates_x);
   free (TargetCell.coordinates_y);
-
-  polygon_destroy ( &polygons );
 
   return TEST_EXIT_CODE;
 }
