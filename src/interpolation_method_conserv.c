@@ -138,6 +138,7 @@ struct weight {
   int local_cell_id;  // local source cell ID
   int rank;           // source cell rank
   double value;       // source cell partial weight
+  double area;        // area associated with cell
 };
 
 struct weight_provenance {
@@ -1023,8 +1024,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   unsigned nSourceCells;
   unsigned nmaxSourceCells = 0;
   unsigned initialisedSourceCells = 0;
-  double * weights = NULL;
-  unsigned nmaxWeights = 0;
+  double * areas = NULL;
+  unsigned nmaxAreas = 0;
 
   num_interpolated_cells[0] = 0;
 
@@ -1181,9 +1182,9 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // determine the partial weights. the sequence of returned weights corresponds to the sequence
     // of ingoing SourceCells (and the sequence of source cell ids).
 
-    ENSURE_ARRAY_SIZE ( weights, nmaxWeights, nSourceCells );
+    ENSURE_ARRAY_SIZE ( areas, nmaxAreas, nSourceCells );
 
-    polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weights, &polygons );
+    polygon_partial_areas ( nSourceCells, SourceCell, TargetCell, areas, &polygons );
 
     double target_cell_area = huiliers_area(polygons.target);
 
@@ -1195,11 +1196,13 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // scale area tolerance to target cell area
     weight_provenance[n].weight_tolerance = area_tol / target_cell_area;
 
-    for ( i = 0; i < nSourceCells; ++i )
-      weight_provenance[n].weight[i].value = weights[i];
+    for ( i = 0; i < nSourceCells; ++i ) {
+      weight_provenance[n].weight[i].area = areas[i];
+      weight_provenance[n].weight[i].value = areas[i] / target_cell_area;
+    }
   }
 
-  free(weights);
+  free(areas);
 
   // from here on we work with the weight_provenance data, which does not contain any halo cells
 

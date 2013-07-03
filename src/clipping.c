@@ -102,28 +102,16 @@ static void generate_polygon(struct point_list * list, unsigned n,
 
 /* ------------------------- */
 
-void polygon_partial_weights ( unsigned N,
-                               struct grid_cell * source_cell,
-                               struct grid_cell target_cell,
-                               double * partial_weights,
-                               struct polygons * polygons ) {
+void polygon_partial_areas ( unsigned N,
+                             struct grid_cell * source_cell,
+                             struct grid_cell target_cell,
+                             double * partial_areas,
+                             struct polygons * polygons ) {
   unsigned n;
-
-  double target_area;
 
   /* Initialise polygons for N source-target relations */
 
   polygons_init ( N, source_cell, target_cell, polygons );
-
-  /* Determine the target cell area
-
-  apparently girards_area is more robust than polygon_area */
- 
-  target_area = huiliers_area ( polygons->target );
-
-#ifdef VERBOSE
-  printf ( "Target area : %f\n", target_area );
-#endif
 
   /* Do the clipping and get the polygon for the overlapping area */
 
@@ -132,13 +120,12 @@ void polygon_partial_weights ( unsigned N,
   /* Get the partial areas for the overlapping regions */
 
   for ( n = 0; n < N; n++ )
-    partial_weights[n] = huiliers_area ( polygons->partial_cell[n] ) / target_area;
+    partial_areas[n] = huiliers_area ( polygons->partial_cell[n] );
 
 #ifdef VERBOSE
   for ( n = 0; n < N; n++ )
     printf ( "Polygon area : %f\n", huiliers_area ( polygons->partial_cell[n] ) );
 #endif
-
 }
 
 /* ------------------------- */

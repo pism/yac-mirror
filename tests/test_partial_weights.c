@@ -41,6 +41,7 @@
 #include "grid.h"
 #include "clipping.h"
 #include "utils.h"
+#include "area.h"
 #include "tests.h"
 
 int main (void) {
@@ -52,6 +53,8 @@ int main (void) {
 
   */
 
+  double area[100];
+  double tgt_area;
   double weight[100];
   double weight_sum;
 
@@ -172,7 +175,11 @@ int main (void) {
   SourceCell[3].coordinates_x[3] =  1.0*rad;
   SourceCell[3].coordinates_y[3] = -0.6*rad; 
 
-  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
+  polygon_partial_areas ( nSourceCells, SourceCell, TargetCell, area, &polygons );
+
+  tgt_area = huiliers_area(polygons.target);
+  for (n = 0; n < nSourceCells; ++n)
+    weight[n] = area[n] / tgt_area;
 
   weight_sum = 0.0;
   for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
@@ -265,7 +272,11 @@ int main (void) {
   SourceCell[3].coordinates_x[3] =  -45.0*rad;
   SourceCell[3].coordinates_y[3] =   88.5*rad; 
 
-  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
+  polygon_partial_areas ( nSourceCells, SourceCell, TargetCell, area, &polygons );
+
+  tgt_area = huiliers_area(polygons.target);
+  for (n = 0; n < nSourceCells; ++n)
+    weight[n] = area[n] / tgt_area;
 
   weight_sum = 0.0;
   for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
@@ -325,7 +336,11 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = -180.0*rad;
   SourceCell[0].coordinates_y[3] =  -60.0*rad;
 
-  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
+  polygon_partial_areas ( nSourceCells, SourceCell, TargetCell, area, &polygons );
+
+  tgt_area = huiliers_area(polygons.target);
+  for (n = 0; n < nSourceCells; ++n)
+    weight[n] = area[n] / tgt_area;
 
   weight_sum = 0.0;
   for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
@@ -367,7 +382,11 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = -180.0*rad;
   SourceCell[0].coordinates_y[3] =   90.0*rad;
 
-  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
+  polygon_partial_areas ( nSourceCells, SourceCell, TargetCell, area, &polygons );
+
+  tgt_area = huiliers_area(polygons.target);
+  for (n = 0; n < nSourceCells; ++n)
+    weight[n] = area[n] / tgt_area;
 
   weight_sum = 0.0;
   for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
@@ -445,7 +464,11 @@ int main (void) {
   SourceCell[2].coordinates_x[3] =   20.0*rad;
   SourceCell[2].coordinates_y[3] =   80.0*rad;
 
-  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
+  polygon_partial_areas ( nSourceCells, SourceCell, TargetCell, area, &polygons );
+
+  tgt_area = huiliers_area(polygons.target);
+  for (n = 0; n < nSourceCells; ++n)
+    weight[n] = area[n] / tgt_area;
 
   weight_sum = 0.0;
   for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
@@ -504,7 +527,11 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = 0.073631077818510776;
   SourceCell[0].coordinates_y[3] = 0.36815538909255391;
 
-  polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weight, &polygons );
+  polygon_partial_areas ( nSourceCells, SourceCell, TargetCell, area, &polygons );
+
+  tgt_area = huiliers_area(polygons.target);
+  for (n = 0; n < nSourceCells; ++n)
+    weight[n] = area[n] / tgt_area;
 
   if ( weight[0] < 0 ) {
     printf ("test 6.) weight is smaller than zero (%.2e)\n", weight[0] );

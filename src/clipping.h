@@ -91,7 +91,8 @@ void polygon_clipping ( unsigned N,
                         struct polygons *polygons );
 
 /**
-  * \brief calculates interpolation weights for conservative remapping
+  * \brief calculates partial areas for all overlapping parts of the source
+  *        cells, this is required for conservative remapping
   *
   * Some of the underlying concepts can be found in
   *
@@ -101,29 +102,30 @@ void polygon_clipping ( unsigned N,
   * The routine takes (a list of) source cells and a target cell. It determines the
   * clipping points of the intersection between a source and the target cells using
   * polygon_clipping internally. In a second step areas are calculated for each
-  * intersection described be the polygons. Areas are converted to weights. If a
-  * target cell is fully covered by N source cells the N partial weights should add
-  * up to one.
+  * intersection described be the polygons. If a target cell is fully covered by
+  * N source cells the N partial areas should add up to the area of the target
+  * cell.
   *
   * The vertices of source and target cells can be either provided in a clockwise
   * or anticlockwise sense. However, the same sense must be used for source and
   * target cells.
   *
-  * @param[in]  N                 number of source cells
-  * @param[in]  source_cell       list of source cells
-  * @param[in]  target_cell       target cell
-  * @param[out] partial_weights   list of N partial weights, one weight for each source-target intersection
-  * @param[in] polygons     struct containing polygons for target and partial area
-  *
+  * @param[in]  N             number of source cells
+  * @param[in]  source_cell   list of source cells
+  * @param[in]  target_cell   target cell
+  * @param[out] partial_areas list of N partial weights, one weight for each
+  *                           source-target intersection
+  * @param[in]  polygons      struct containing polygons for target and partial
+  *                           area
   *
   * \remark Valid for convex cells only!
   *
  **/
-void polygon_partial_weights ( unsigned N,
-                               struct grid_cell * source_cell,
-                               struct grid_cell target_cell,
-                               double * partial_weights,
-                               struct polygons * polygons );
+void polygon_partial_areas ( unsigned N,
+                             struct grid_cell * source_cell,
+                             struct grid_cell target_cell,
+                             double * partial_areas,
+                             struct polygons * polygons );
 
 /**
   * \brief creates basic struct for the polygons
