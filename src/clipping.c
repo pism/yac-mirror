@@ -119,7 +119,7 @@ void polygon_partial_weights ( unsigned N,
 
   apparently girards_area is more robust than polygon_area */
  
-  target_area = girards_area ( polygons->target );
+  target_area = huiliers_area ( polygons->target );
 
 #ifdef VERBOSE
   printf ( "Target area : %f\n", target_area );
@@ -132,11 +132,11 @@ void polygon_partial_weights ( unsigned N,
   /* Get the partial areas for the overlapping regions */
 
   for ( n = 0; n < N; n++ )
-    partial_weights[n] = girards_area ( polygons->partial_cell[n] ) / target_area;
+    partial_weights[n] = huiliers_area ( polygons->partial_cell[n] ) / target_area;
 
 #ifdef VERBOSE
   for ( n = 0; n < N; n++ )
-    printf ( "Polygon area : %f\n", girards_area ( polygons->partial_cell[n] ) );
+    printf ( "Polygon area : %f\n", huiliers_area ( polygons->partial_cell[n] ) );
 #endif
 
 }

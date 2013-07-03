@@ -1185,7 +1185,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     polygon_partial_weights ( nSourceCells, SourceCell, TargetCell, weights, &polygons );
 
-    double target_cell_area = girards_area(polygons.target);
+    double target_cell_area = huiliers_area(polygons.target);
 
     //! \todo how to we handle the case when the area of the target cell is
     //!       around the area tolerance of the computation

@@ -566,7 +566,6 @@ tri_area(struct vector_3d u, struct vector_3d v, struct vector_3d w) {
 #undef NORM
 }
 
-
  /*
   * source code is taken from code by Robert Oehmke of Earth System Modeling
   * Framework (www.earthsystemmodeling.org) and adjusted to YAC data structures
