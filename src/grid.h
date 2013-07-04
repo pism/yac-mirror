@@ -146,14 +146,6 @@ void init_grid_cell(struct grid_cell * cell);
 void copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell);
 
 /**
- * converts all non great circle edges into great circle ones by approximation
- * @param[in,out] cell cell to be converted
- * @remarks the number of edges for this cell may change due to the approximation
- * @remarks circles of latitudes on the poles are removed
- */
-void convert_grid_cell_edges_to_gc(struct grid_cell * cell);
-
-/**
  * computes the 2d %grid extent of a given %grid
  * @param[in] grid is a pointer to a declared grid object
  * @param[out] extent is the computed 2d extent

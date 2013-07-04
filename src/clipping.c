@@ -454,20 +454,9 @@ static void reset_point_list(struct point_list * list) {
 static void generate_point_list(struct point_list * list,
                                 struct grid_cell cell) {
 
-  /** \todo allow all types of edges -> convert if necessary*/
-
   reset_point_list(list);
 
   if (cell.num_corners == 0) return;
-
-  // check all edges for lat circles
-
-  // if there is a lat circle edge
-
-    // copy grid cell
-
-    // convert grid cell
-    // convert_grid_cell_edges_to_gc(cell);
 
   struct point_list_element * curr = get_free_point_list_element(list);
 
