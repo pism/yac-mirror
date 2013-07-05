@@ -412,22 +412,22 @@ double cell3d_area( struct grid_cell cell ) {
     an = sqrt( ax*ax + ay*ay + az*az); // length of normal vector
     switch (coord) {
       case 1:
-	if ( ax > 0 )
-          area *= (an / (2*ax));
-	else
-	  area = 0.0;
-        break;
+        if ( ax > 0 )
+                area *= (an / (2*ax));
+        else
+          area = 0.0;
+              break;
       case 2:
-	if ( ay > 0 )
-	  area *= (an / (2*ay));
-	else
-	  area = 0.0;
-        break;
+        if ( ay > 0 )
+          area *= (an / (2*ay));
+        else
+          area = 0.0;
+              break;
       case 3:
-	if ( az > 0 )
-	  area *= (an / (2*az));
-	else
-	  area = 0.0;
+        if ( az > 0 )
+          area *= (an / (2*az));
+        else
+          area = 0.0;
         break;
     }
 
