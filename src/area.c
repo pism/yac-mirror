@@ -438,91 +438,6 @@ double cell3d_area( struct grid_cell cell ) {
     return area;
 }
 
-double pole_area ( struct grid_cell cell ) {
-
-  double area = 0.0;
-
-  int M = cell.num_corners;
-
-  if (M <= 2) return 0.0;
-
-  int closer_to_south_pole = cell.coordinates_y[0] < 0;
-
-  // it would also be possible to use the equator instead
-  // of the poles as the baseline
-  // this could be used as special case for cell close
-  // the equator (were the other method is probably most
-  // inaccurate)
-
-  for (int i = 0; i < M; ++i) {
-
-    struct point p1 = {.lon = cell.coordinates_x[i],
-                       .lat = cell.coordinates_y[i]};
-    struct point p2 = {.lon = cell.coordinates_x[(i+1)%M],
-                       .lat = cell.coordinates_y[(i+1)%M]};
-
-    // if one of the points it at the pole
-    if (fabs(fabs(p1.lat) - M_PI_2) < 1e-12) continue;
-    if (fabs(fabs(p2.lat) - M_PI_2) < 1e-12) {
-      ++i; // we can skip the next edge
-      continue;
-    }
-
-    double p1_lat, p2_lat;
-
-    if (closer_to_south_pole) {
-
-      p1_lat = p1.lat + M_PI_2;
-      p2_lat = p2.lat + M_PI_2;
-    } else {
-
-      p1_lat = M_PI_2 - p1.lat;
-      p2_lat = M_PI_2 - p2.lat;
-    }
-
-    double alpha = get_angle(p1.lon, p2.lon);
-    double sign = 1.0;
-
-    if (alpha < 0) {
-
-      alpha = -alpha;
-      sign = -1.0;
-    }
-
-    // difference at aquator im m:
-    // d = d_lon * 40,075,000 / (2 * pi)
-    // for d_lon == 1e-12 this is around 6 cm
-    if (alpha < 1e-9) continue;
-
-    double edge_length = get_point_angle(&p1, &p2);
-
-    if (edge_length <= 0)
-      abort_message("ERROR: internal error in south_area (edge_length <= 0))",
-                    __FILE__, __LINE__);
-
-    // the following method has the problem that sine has no one-to-one
-    // correspondance for angles between 0 and pi
-    // http://de.wikipedia.org/wiki/Sph%C3%A4rische_Trigonometrie#Sinussatz
-    // double temp = sin(alpha)/sin(edge_length);
-    // double beta = asin(sin(p1_lat) * temp);
-    // double gamma = asin(sin(p2_lat) * temp);
-
-    // http://de.wikipedia.org/wiki/Sph%C3%A4rische_Trigonometrie#Seiten-Kosinussatz
-    double sin_a = sin(edge_length);
-    double cos_a = cos(edge_length);
-    double sin_b = sin(p1_lat);
-    double cos_b = cos(p1_lat);
-    double sin_c = sin(p2_lat);
-    double cos_c = cos(p2_lat);
-    double beta = acos((cos_b - cos_a * cos_c) / (sin_a * sin_c));
-    double gamma = acos((cos_c - cos_a * cos_b) / (sin_a * sin_b));
-
-    area += sign * (alpha + beta + gamma - M_PI);
-  }
-
-  return fabs(area * EarthRadius * EarthRadius);
-}
-
 /** area of a spherical triangle based on L'Huilier's Theorem
   *
   * source code is taken from code by Robert Oehmke of Earth System Modeling
@@ -538,36 +453,92 @@ double pole_area ( struct grid_cell cell ) {
   * Licensed under the University of Illinois-NCSA License.
   */
 static double
-tri_area(struct vector_3d u, struct vector_3d v, struct vector_3d w) {
-#define CROSS_PRODUCT3D(out,a,b) \
-  out.x[0]=a.x[1]*b.x[2]-a.x[2]*b.x[1]; \
-  out.x[1]=a.x[2]*b.x[0]-a.x[0]*b.x[2]; \
-  out.x[2]=a.x[0]*b.x[1]-a.x[1]*b.x[0];
-#define NORM(a) sqrt(a.x[0]*a.x[0]+a.x[1]*a.x[1]+a.x[2]*a.x[2])
+tri_area(double u[3], double v[3], double w[3]) {
 
-  struct vector_3d tmp_vec;
-
-  CROSS_PRODUCT3D(tmp_vec,u,v);
-  double sina=NORM(tmp_vec);
-  double a=asin(sina);
-
-  CROSS_PRODUCT3D(tmp_vec,u,w);
-  double sinb=NORM(tmp_vec);
-  double b=asin(sinb);
-
-  CROSS_PRODUCT3D(tmp_vec,w,v);
-  double sinc=NORM(tmp_vec);
-  double c=asin(sinc);
+  double a = get_vector_angle(u,v);
+  double b = get_vector_angle(u,w);
+  double c = get_vector_angle(w,v);
 
   double s=0.5*(a+b+c);
 
-  double t = tan ( s / 2.0 ) * tan ( ( s - a ) / 2.0 ) *
+  double t = tan ( s / 2.0 ) * tan ( ( s - a ) / 2.0 ) * 
              tan ( ( s - b ) / 2.0 ) * tan ( ( s - c ) / 2.0 );
 
   return fabs ( 4.0 * atan ( sqrt (fabs ( t ) ) ) );;
+}
 
-#undef CROSS_PRODUCT3D
-#undef NORM
+double pole_area ( struct grid_cell cell ) {
+
+  double area = 0.0;
+
+  int M = cell.num_corners;
+
+  if (M < 2) return 0.0;
+
+  int closer_to_south_pole = cell.coordinates_y[0] < 0;
+  
+  struct vector_3d pole_vec = {.x = {0, 0, (closer_to_south_pole)?-1:1}};
+
+  // it would also be possible to use the equator instead
+  // of the poles as the baseline
+  // this could be used as special case for cell close
+  // the equator (were the other method is probably most
+  // inaccurate)
+
+  for (int i = 0; i < M; ++i) {
+
+    // if one of the points it at the pole
+    if (fabs(fabs(cell.coordinates_y[i]) - M_PI_2) < 1e-12) continue;
+    if (fabs(fabs(cell.coordinates_y[(i+1)%M]) - M_PI_2) < 1e-12) {
+      ++i; // we can skip the next edge
+      continue;
+    }
+
+    if (cell.edge_type[i] == GREAT_CIRCLE || cell.edge_type[i] == LON_CIRCLE) {
+
+      struct vector_3d a;
+      struct vector_3d b;
+
+      LLtoXYZ_(cell.coordinates_x[i], cell.coordinates_y[i], &a);
+      LLtoXYZ_(cell.coordinates_x[(i+1)%M], cell.coordinates_y[(i+1)%M], &b);
+
+      double edge_direction = a.x[0]*b.x[1]-a.x[1]*b.x[0]; // 3. component of cross product
+
+      // if the edge is nearly on a circle of longitude
+      if (fabs(edge_direction) < 1e-12) continue;
+
+      double tmp_area = tri_area(a.x, b.x, pole_vec.x);
+
+      // or the other way round
+      if (edge_direction > 0) area -= tmp_area;
+      else                    area += tmp_area;
+
+    } else if (cell.edge_type[i] == LAT_CIRCLE) {
+
+      // the area of a sphere cap is:
+      // A = 2 * PI * r * h (where r == 1 and h == 1 - cos(d_lat))
+      // scaled with the longitude angle this is:
+      // A' = (d_lon / (2 * PI)) * A
+      // => A' = d_lon * (1 - cos(d_lat))
+
+      double d_lon = get_angle(cell.coordinates_x[i], cell.coordinates_x[(i+1)%M]);
+      double d_lat = M_PI_2;
+
+      if (closer_to_south_pole)
+        d_lat += cell.coordinates_y[i];
+      else
+        d_lat -= cell.coordinates_y[i];
+
+      double h = 1 - cos(d_lat);
+
+      area += d_lon * h;
+
+    } else {
+
+      abort_message("ERROR: unsupported edge type\n", __FILE__, __LINE__);
+    }
+  }
+  return fabs(area * EarthRadius * EarthRadius);
 }
 
  /*
@@ -600,7 +571,7 @@ double huiliers_area(struct grid_cell cell) {
     LLtoXYZ_(cell.coordinates_x[i], cell.coordinates_y[i], &pnt2);
 
     // compute angle for pnt1
-    sum += tri_area(pnt0, pnt1, pnt2);
+    sum += tri_area(pnt0.x, pnt1.x, pnt2.x);
   }
 
   // return area
