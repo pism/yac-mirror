@@ -47,12 +47,39 @@ static double const tol = 1.0e-12;
 
 double get_vector_angle(double a_vector[3], double b_vector[3]) {
 
-   double temp = a_vector[0]*b_vector[0]+a_vector[1]*b_vector[1]+a_vector[2]*b_vector[2];
+   double dot_product = a_vector[0]*b_vector[0]+a_vector[1]*b_vector[1]+a_vector[2]*b_vector[2];
 
-   if (temp >= 1) return 0;
-   if (temp <= -1) return M_PI;
+   double angle;
 
-   return acos(temp);
+   // the acos most accurate in the range [-0.5;0.5]
+   if (fabs(dot_product) < M_SQRT1_2) // the range in which the acos is most accurate
+      angle = acos(dot_product);
+   else {
+
+#define CROSS_PRODUCT3D(out,a,b) \
+  out[0]=a[1]*b[2]-a[2]*b[1]; \
+  out[1]=a[2]*b[0]-a[0]*b[2]; \
+  out[2]=a[0]*b[1]-a[1]*b[0];
+#define NORM(a) sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])
+
+      double temp_vector[3];
+
+      CROSS_PRODUCT3D(temp_vector, a_vector, b_vector);
+
+      double asin_tmp = asin(NORM(temp_vector));
+
+      if (dot_product < 0.0) // if the angle is bigger than (PI / 2)
+         angle = M_PI - asin_tmp;
+      else
+         angle = asin_tmp;
+
+#undef NORM
+#undef CROSS_PRODUCT3D
+   }
+
+   if (angle < 0.0) return 0;
+   if (angle > M_PI) return M_PI;
+   return angle;
 }
 
 double get_point_angle(struct point * a, struct point * b) {
