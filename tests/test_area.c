@@ -538,5 +538,22 @@ int main (void) {
 
   }
 
+  { // cell with two edges (one great circle and one circle of latitude)
+
+    for (double y = -90; y <= 90; y += 5) {
+      double coordinates_x[2] = {0.0 * rad, 20.0 * rad};
+      double coordinates_y[2] = {y * rad, y * rad};
+      enum edge_type edge_types[2] = {GREAT_CIRCLE, LAT_CIRCLE};
+      struct grid_cell cell = {.coordinates_x = coordinates_x,
+                               .coordinates_y = coordinates_y,
+                               .edge_type = edge_types,
+                               .num_corners = 2};
+
+      area = pole_area(cell);
+
+      printf("y = %3.0lf, area: %5.0lf\n", y, area);
+    }
+  }
+
   return TEST_EXIT_CODE;
 }
