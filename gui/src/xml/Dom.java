@@ -55,7 +55,13 @@ public class Dom {
 		public static final String OPERATION = "operation";
 		public static final String INTERPOLATION_DONE_BY = "interpolation_done_by";
 		public static final String METHOD = "method";
-		//TODO interpolation attributes
+		public static final String MASK_HANDLING = "mask_handling";
+		public static final String N = "n";
+		public static final String ENFORCED_CONSERVATION = "enforced_conservation";
+		public static final String PARTIAL_COVERAGE = "partial_coverage";
+		public static final String POLYNOMIAL_ORDER = "polynomial_order";
+		public static final String GAUSS_ORDER = "gauss_order";
+		public static final String USER_VALUE = "user_value";		
 		public static final String AT_SOURCE_BEFORE_INTERPOLATION = "at_source_before_interpolation";
 		public static final String AT_SOURCE_AFTER_INTERPOLATION = "at_source_after_interpolation";
 		public static final String AT_TARGET = "at_target";
