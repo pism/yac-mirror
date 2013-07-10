@@ -1,0 +1,53 @@
+package xml;
+
+/**
+ * Java representation of &lt;transient_grid_ref&gt; element.
+ * 
+ * @author Teresa Holfeld, teresa.holfeld@zmaw.de
+ */
+public class TransientGridRef {
+	
+	/** ID of this TransientGridRef */
+	private int id;
+	
+	/** ID of references Transient */
+	private int transientRef;
+	
+	/** ID of references Grid */
+	private int gridRef;
+	
+	/**
+	 * Creates a TransientGridRef object with id, transientRef and usersGrid.
+	 * 
+	 * @param id			ID of this TransientGridRef
+	 * @param transientRef	ID of referenced Transient 
+	 * @param gridRef		ID of referenced Grid
+	 */
+	public TransientGridRef(int id, int transientRef, int gridRef) {
+		this.id = id;
+		this.transientRef = transientRef;
+		this.gridRef = gridRef;
+	}
+	
+	/**
+	 * @return id: ID of this TransientGridRef.
+	 */
+	public int getId() {
+		return id;
+	}
+
+	/**
+	 * @return transientRef: ID of referenced Transient.
+	 */
+	public int getTransientRef() {
+		return transientRef;
+	}
+
+	/**
+	 * @return gridRef: ID of referenced Grid.
+	 */
+	public int getGridRef() {
+		return gridRef;
+	}
+
+}
