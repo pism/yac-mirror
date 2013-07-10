@@ -1,5 +1,6 @@
 package xml;
 
+
 /**
  * Class representing &lt;interpolation&gt; element.
  * 
@@ -10,35 +11,32 @@ package xml;
  * @author teresa
  *
  */
-public abstract class Interpolation {
-
-	private InterpolationMethod method;
+public class Interpolation {
 	
-	private int nrOfAttributes;
-	
-	protected Interpolation(int nrOfAttributes) throws IllegalAccessException {
-		if (nrOfAttributes < 0) {
-			throw new IllegalAccessException(
-					"nrOfAttributes must be bigger than 0");
+	public abstract static class AbstractInterpolation {
+		
+		protected InterpolationMethod method;
+		
+		protected int nrOfAttributes;
+		
+		public InterpolationMethod getInterpolationMethod() {
+			return method;
 		}
-		this.nrOfAttributes = nrOfAttributes;
+		
+		public int getNrOfAttributes() {
+			return nrOfAttributes;
+		}
+		
+		public abstract String getAttributeName(int index);
+		
+		public abstract String getAttributeValue(int index);
 	}
+
 	
-	public InterpolationMethod getInterpolationMethod() {
-		return method;
-	}
 	
-	public int getNrOfAttributes() {
-		return nrOfAttributes;
-	}
-	
-	public abstract String getAttributeName(int index);
-	
-	public abstract String getAttributeValue(int index);
-	
-	public class Bilinear extends Interpolation {		
-		public Bilinear() throws IllegalAccessException {
-			super(0);
+	public static class Bilinear extends AbstractInterpolation {		
+		public Bilinear() {
+			nrOfAttributes = 0;
 			method = InterpolationMethod.BILINEAR;
 		}
 		public String getAttributeName(int index) {
@@ -49,9 +47,9 @@ public abstract class Interpolation {
 		}
 	}
 	
-	public class Bicubic extends Interpolation {		
-		public Bicubic() throws IllegalAccessException {
-			super(0);
+	public static class Bicubic extends AbstractInterpolation {		
+		public Bicubic() {
+			nrOfAttributes = 0;
 			method = InterpolationMethod.BICUBIC;
 		}
 		public String getAttributeName(int index) {
@@ -62,11 +60,10 @@ public abstract class Interpolation {
 		}
 	}
 	
-	public class Average extends Interpolation {
+	public static class Average extends AbstractInterpolation {
 		private MaskHandling maskHandling;		
-		public Average(MaskHandling maskHandling) 
-				throws IllegalAccessException {
-			super(1);
+		public Average(MaskHandling maskHandling) {
+			nrOfAttributes = 0;
 			method = InterpolationMethod.AVERAGE;
 			this.maskHandling = maskHandling;
 		}
@@ -74,26 +71,26 @@ public abstract class Interpolation {
 			return maskHandling;
 		}
 		public String getAttributeName(int index) {
-			if (index == 1) {
+			if (index == 0) {
 				return Dom.Attribute.MASK_HANDLING;
 			}
 			return null;
 		}
 		public String getAttributeValue(int index) {
-			if (index == 1) {
+			if (index == 0) {
 				return maskHandling.toString();
 			}
 			return null;
 		}
 	}
 	
-	public class NNearestNeighbor extends Interpolation {
+	public static class NNearestNeighbor extends AbstractInterpolation {
 		private int n;
-		public NNearestNeighbor(int n) throws IllegalAccessException {
-			super(1);
+		public NNearestNeighbor(int n) throws IllegalArgumentException {
 			if (n < 1) {
-				throw new IllegalAccessException("n must be bigger than 0");
+				throw new IllegalArgumentException("n must be bigger than 0");
 			}
+			nrOfAttributes = 1;
 			method = InterpolationMethod.N_NEAREST_NEIGHBOR;
 			this.n = n;
 		}
@@ -101,25 +98,25 @@ public abstract class Interpolation {
 			return n;
 		}
 		public String getAttributeName(int index) {
-			if (index == 1) {
+			if (index == 0) {
 				return Dom.Attribute.N;
 			}
 			return null;
 		}
 		public String getAttributeValue(int index) {
-			if (index == 1) {
+			if (index == 0) {
 				return String.valueOf(n);
 			}
 			return null;
 		}
 	}
 	
-	public class Conservative extends Interpolation {
+	public static class Conservative extends AbstractInterpolation {
 		private boolean enforcedConservation;
 		private PartialCoverage partialCoverage;
 		public Conservative(boolean enforcedConservation, 
-				PartialCoverage partialCoverage) throws IllegalAccessException {
-			super(2);
+				PartialCoverage partialCoverage) {
+			nrOfAttributes = 2;
 			method = InterpolationMethod.CONSERVATIVE;
 			this.enforcedConservation = enforcedConservation;
 			this.partialCoverage = partialCoverage;
@@ -131,26 +128,26 @@ public abstract class Interpolation {
 			return partialCoverage;
 		}
 		public String getAttributeName(int index) {
-			if (index == 1) {
+			if (index == 0) {
 				return Dom.Attribute.ENFORCED_CONSERVATION;
-			} else if (index == 2) {
+			} else if (index == 1) {
 				return Dom.Attribute.PARTIAL_COVERAGE;
 			}
 			return null;
 		}
 		public String getAttributeValue(int index) {
-			if (index == 1) {
+			if (index == 0) {
 				return String.valueOf(enforcedConservation);
-			} else if (index == 2) {
+			} else if (index == 1) {
 				return partialCoverage.toString();
 			}
 			return null;
 		}
 	}
 	
-	public class IndexBased extends Interpolation {
-		public IndexBased() throws IllegalAccessException {
-			super(0);
+	public static class IndexBased extends AbstractInterpolation {
+		public IndexBased() {
+			nrOfAttributes = 0;
 			method = InterpolationMethod.INDEX_BASED;
 		}
 		public String getAttributeName(int index) {
@@ -161,20 +158,20 @@ public abstract class Interpolation {
 		}
 	}
 	
-	public class PatchRecovery extends Interpolation {
+	public static class PatchRecovery extends AbstractInterpolation {
 		private int polynomialOrder;
 		private int gaussOrder;
 		public PatchRecovery(int polynomialOrder, int gaussOrder) 
-				throws IllegalAccessException {
-			super(2);
+				throws IllegalArgumentException {
 			if (polynomialOrder < 1) {
-				throw new IllegalAccessException(
+				throw new IllegalArgumentException(
 						"polynomialOrder must be bigger than 0");
 			}
 			if (gaussOrder < 1) {
-				throw new IllegalAccessException(
+				throw new IllegalArgumentException(
 						"gaussOrder must be bigger than 0");
 			}
+			nrOfAttributes = 2;
 			method = InterpolationMethod.PATCH_RECOVERY;
 			this.polynomialOrder = polynomialOrder;
 			this.gaussOrder = gaussOrder;
@@ -186,27 +183,27 @@ public abstract class Interpolation {
 			return gaussOrder;
 		}
 		public String getAttributeName(int index) {
-			if (index == 1) {
+			if (index == 0) {
 				return Dom.Attribute.POLYNOMIAL_ORDER;
-			} else if (index == 2) {
+			} else if (index == 1) {
 				return Dom.Attribute.GAUSS_ORDER;
 			}
 			return null;
 		}
 		public String getAttributeValue(int index) {
-			if (index == 1) {
+			if (index == 0) {
 				return String.valueOf(polynomialOrder);
-			} else if (index == 2) {
+			} else if (index == 1) {
 				return String.valueOf(gaussOrder);
 			}
 			return null;
 		}
 	}
 	
-	public class FixedValue extends Interpolation {
+	public static class FixedValue extends AbstractInterpolation {
 		private double userValue;
-		public FixedValue(double userValue) throws IllegalAccessException {
-			super(1);
+		public FixedValue(double userValue) {
+			nrOfAttributes = 1;
 			method = InterpolationMethod.FIXED_VALUE;
 			this.userValue = userValue;
 		}
@@ -214,22 +211,22 @@ public abstract class Interpolation {
 			return userValue;
 		}
 		public String getAttributeName(int index) {
-			if (index == 1) {
+			if (index == 0) {
 				return Dom.Attribute.USER_VALUE;
 			}
 			return null;
 		}
 		public String getAttributeValue(int index) {
-			if (index == 1) {
+			if (index == 0) {
 				return String.valueOf(userValue);
 			}
 			return null;
 		}
 	}
 	
-	public class UserDefined extends Interpolation {
-		public UserDefined() throws IllegalAccessException {
-			super(0);
+	public static class UserDefined extends AbstractInterpolation {
+		public UserDefined() {
+			nrOfAttributes = 0;
 			method = InterpolationMethod.USER_DEFINED;
 		}
 		public String getAttributeName(int index) {
@@ -240,9 +237,9 @@ public abstract class Interpolation {
 		}
 	}
 	
-	public class Check extends Interpolation {
-		public Check() throws IllegalAccessException {
-			super(0);
+	public static class Check extends AbstractInterpolation {
+		public Check() {
+			nrOfAttributes = 0;
 			method = InterpolationMethod.CHECK;
 		}
 		public String getAttributeName(int index) {
@@ -255,19 +252,42 @@ public abstract class Interpolation {
 	
 	public enum MaskHandling {
 		NONE, PARTIAL_AVERAGE;
+		public static boolean isValidString(String s) {
+			return (s.equals(Dom.Value.NONE) 
+					|| s.equals(Dom.Value.PARTIAL_AVERAGE));
+		}
+		public static MaskHandling objectFromString(String s) {
+			if (s.equals(Dom.Value.PARTIAL_AVERAGE))
+				return PARTIAL_AVERAGE;
+			// TODO default option (error?)
+			return NONE;
+		}
 		@Override
 		public String toString() {
 			if (this == NONE) return "none";
+			// TODO default option (error?)
 			return "partial_average";
 		}
 	}
 	
 	public enum PartialCoverage {
 		A, B, C;
+		public static boolean isValidString(String s) {
+			return (s.equals(Dom.Value.A) || 
+					s.equals(Dom.Value.B) || 
+					s.equals(Dom.Value.C));
+		}
+		public static PartialCoverage objectFromString(String s) {
+			if (s.equals(Dom.Value.A)) return A;
+			else if (s.equals(Dom.Value.B)) return B;
+			// TODO default option (error?)
+			return C;
+		}
 		@Override
 		public String toString() {
 			if (this == A) return "a";
 			else if (this == B) return "b";
+			// TODO default option (error?)
 			return "c";
 		}
 	}

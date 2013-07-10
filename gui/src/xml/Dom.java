@@ -67,6 +67,15 @@ public class Dom {
 		public static final String AT_TARGET = "at_target";
 	}
 	
+	public class Value {
+		public static final String NONE = "none";
+		public static final String PARTIAL_AVERAGE = "partial_average";
+		// TODO the following 3 are dummies for partial_coverage
+		public static final String A = "a";
+		public static final String B = "b";
+		public static final String C = "c";
+	}
+	
 	public class Default {
 		public static final String TIMESTEP = "10";
 		public static final String TIMESTEP_UNIT = "second";

@@ -2,6 +2,9 @@ package xml;
 
 import java.util.List;
 
+import xml.Interpolation.AbstractInterpolation;
+
+
 public class TransientCouple {
 	
 	/** ID referencing same Transient on both sides */
@@ -17,7 +20,7 @@ public class TransientCouple {
 	private int sourceTransientGridRefId;
 	
 	/** ID referencing TransientGridRef on targetComponent side */
-	private int targetGridTransientRefId;
+	private int targetTransientGridRefId;
 	
 	/** time step */
 	private Timestep timestep;
@@ -26,7 +29,7 @@ public class TransientCouple {
 	private int interpolationDoneBy;
 	
 	/** Interpolation sequence */
-	private List<Interpolation> interpolations;
+	private List<AbstractInterpolation> interpolations;
 	
 	/** mask value (optional, can be null) */
 	private Double maskValue;
@@ -43,7 +46,7 @@ public class TransientCouple {
 	 * @param transientId ID referencing same Transient on both sides
 	 * @param sourceComponent sourceComponent component, can be 1 or 2, otherwise an IllegalArgumentException is thrown
 	 * @param sourceTransientGridRefId ID referencing TransientGridRef on sourceComponent side
-	 * @param targetGridTransientRefId ID referencing TransientGridRef on targetComponent side
+	 * @param targetTransientGridRefId ID referencing TransientGridRef on targetComponent side
 	 * @param timestep time step
 	 * @param interpolationDoneBy first or second component, can be 1 or 2, otherwise an IllegalArgumentException is thrown
 	 * @param interpolations Interpolation sequence
@@ -52,24 +55,24 @@ public class TransientCouple {
 	 * @param debugOutputBeforeInterpolation debug output done before interpolation (optional, can be null)
 	 * @param enforceWriteRestart enforce write restart
 	 */
-	public TransientCouple(int transientId, int source,
-			int sourceTransientRefId, int targetTransientRefId,
+	public TransientCouple(int transientId, int sourceComponentRef,
+			int sourceTransientGridRefId, int targetTransienGridtRefId,
 			Timestep timestep, int interpolationDoneBy,
-			List<Interpolation> interpolations, Double maskValue,
+			List<AbstractInterpolation> interpolations, Double maskValue,
 			DebugMode debugMode, boolean enforceWriteRestart) {
 		
 		this.transientId = transientId;
-		if (source == 1) {
+		if (sourceComponentRef == 1) {
 			this.sourceComponent = 1;
 			this.targetComponent = 2;
-		} else if (source == 2) {
+		} else if (sourceComponentRef == 2) {
 			this.sourceComponent = 2;
 			this.targetComponent = 1;
 		} else {
 			throw new IllegalArgumentException("sourceComponent must be 1 or 2");
 		}
-		this.sourceTransientGridRefId = sourceTransientRefId;
-		this.targetGridTransientRefId = targetTransientRefId;
+		this.sourceTransientGridRefId = sourceTransientGridRefId;
+		this.targetTransientGridRefId = targetTransienGridtRefId;
 		this.timestep = timestep;
 		if (interpolationDoneBy == 1 || interpolationDoneBy == 2) {
 			this.interpolationDoneBy = interpolationDoneBy;
@@ -99,7 +102,7 @@ public class TransientCouple {
 	}
 	
 	public int getTargetTransientRefIf() {
-		return targetGridTransientRefId;
+		return targetTransientGridRefId;
 	}
 	
 	public Timestep getTimestep() {
@@ -110,7 +113,7 @@ public class TransientCouple {
 		return interpolationDoneBy;
 	}
 
-	public List<Interpolation> getInterpolations() {
+	public List<AbstractInterpolation> getInterpolations() {
 		return interpolations;
 	}
 
