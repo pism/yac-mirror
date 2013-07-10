@@ -39,7 +39,7 @@ import xml.TransientCouple;
 import xml.Dom.Schema;
 import xml.Grid;
 import xml.Transient;
-import xml.TransientRef;
+import xml.TransientGridRef;
 
 public class XmlDomHandler {
 
@@ -101,7 +101,7 @@ public class XmlDomHandler {
 		String simulated = simulateds.item(0).getTextContent();
 
 		// <transient_refs>
-		Map<Integer, TransientRef> transientRefs = new HashMap<Integer, TransientRef>();
+		Map<Integer, TransientGridRef> transientGridRefs = new HashMap<Integer, TransientGridRef>();
 		NodeList transientRefNodes = dom
 				.getElementsByTagName(Dom.TRANSIENT_REF);
 		for (int i = 0; i < transientRefNodes.getLength(); i++) {
@@ -109,12 +109,12 @@ public class XmlDomHandler {
 			int tr_id = Integer.parseInt(transientRefElement
 					.getAttribute(Dom.Attribute.ID));
 			int idRef = Integer.parseInt(transientRefElement
-					.getAttribute(Dom.Attribute.ID_REF));
+					.getAttribute(Dom.Attribute.TRANSIENT_REF));
 			int usesGrid = Integer.parseInt(transientRefElement
-					.getAttribute(Dom.Attribute.USES_GRID));
-			TransientRef transientRef = new TransientRef(tr_id, idRef, 
+					.getAttribute(Dom.Attribute.GRID_REF));
+			TransientGridRef transientGridRef = new TransientGridRef(tr_id, idRef, 
 					usesGrid);
-			transientRefs.put(tr_id, transientRef);
+			transientGridRefs.put(tr_id, transientGridRef);
 		}
 
 		// <transients>
@@ -144,7 +144,7 @@ public class XmlDomHandler {
 		}
 
 		Component component = new Component(id, name, model, simulated,
-				transientRefs, transients, grids);
+				transientGridRefs, transients, grids);
 		return component;
 	}
 
@@ -186,23 +186,23 @@ public class XmlDomHandler {
 			// <transient_refs>
 			NodeList transientNodes = componentElement
 					.getElementsByTagName(Dom.TRANSIENT_REF);
-			Map<Integer, TransientRef> transientRefs = new HashMap<Integer, 
-					TransientRef>();
+			Map<Integer, TransientGridRef> transientGridRefs = new HashMap<Integer, 
+					TransientGridRef>();
 			for (int j = 0; j < transientNodes.getLength(); j++) {
 				Element transientRefElement = (Element) transientNodes.item(j);
 				int tr_id = Integer.parseInt(transientRefElement
 						.getAttribute(Dom.Attribute.ID));
 				int idRef = Integer.parseInt(transientRefElement
-						.getAttribute(Dom.Attribute.ID_REF));
+						.getAttribute(Dom.Attribute.TRANSIENT_REF));
 				int usesGrid = Integer.parseInt(transientRefElement
-						.getAttribute(Dom.Attribute.USES_GRID));
-				TransientRef transientRef = new TransientRef(tr_id, idRef, 
+						.getAttribute(Dom.Attribute.GRID_REF));
+				TransientGridRef transientGridRef = new TransientGridRef(tr_id, idRef, 
 						usesGrid);
-				transientRefs.put(tr_id, transientRef);
+				transientGridRefs.put(tr_id, transientGridRef);
 			}
 
 			Component component = new Component(id, name, model, simulated,
-					transientRefs);
+					transientGridRefs);
 			components.put(id, component);
 		}
 
@@ -513,9 +513,9 @@ public class XmlDomHandler {
 			component1.appendChild(transients1);
 			Element transients2 = doc.createElement(Dom.TRANSIENTS);
 			component2.appendChild(transients2);
-			Map<Integer, TransientRef> transientRefs1 = model
+			Map<Integer, TransientGridRef> transientRefs1 = model
 					.getComponentTransientRefs(Align.LEFT);
-			Map<Integer, TransientRef> transientRefs2 = model
+			Map<Integer, TransientGridRef> transientRefs2 = model
 					.getComponentTransientRefs(Align.RIGHT);
 			List<Integer> ids1 = new ArrayList<Integer>(transientRefs1.keySet());
 			List<Integer> ids2 = new ArrayList<Integer>(transientRefs2.keySet());
@@ -523,19 +523,19 @@ public class XmlDomHandler {
 			Collections.sort(ids2);
 			for (Integer id : ids1) {
 				Element transientElement = doc.createElement(Dom.TRANSIENT);
-				transientElement.setAttribute(Dom.Attribute.ID_REF,
+				transientElement.setAttribute(Dom.Attribute.TRANSIENT_REF,
 						String.valueOf(id));
-				int usesGrid = transientRefs1.get(id).getUsesGrid();
-				transientElement.setAttribute(Dom.Attribute.USES_GRID,
+				int usesGrid = transientRefs1.get(id).getGridRef();
+				transientElement.setAttribute(Dom.Attribute.GRID_REF,
 						String.valueOf(usesGrid));
 				transients1.appendChild(transientElement);
 			}
 			for (Integer id : ids2) {
 				Element transientElement = doc.createElement(Dom.TRANSIENT);
-				transientElement.setAttribute(Dom.Attribute.ID_REF,
+				transientElement.setAttribute(Dom.Attribute.TRANSIENT_REF,
 						String.valueOf(id));
-				int usesGrid = transientRefs2.get(id).getUsesGrid();
-				transientElement.setAttribute(Dom.Attribute.USES_GRID,
+				int usesGrid = transientRefs2.get(id).getGridRef();
+				transientElement.setAttribute(Dom.Attribute.GRID_REF,
 						String.valueOf(usesGrid));
 				transients2.appendChild(transientElement);
 			}

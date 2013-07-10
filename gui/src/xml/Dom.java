@@ -12,7 +12,7 @@ public class Dom {
 	public static final String COUPLING = "coupling";
 	public static final String COMPONENTS = "components";
 	public static final String TRANSIENTS = "transients";
-	public static final String TRANSIENT_REFS = "transient_refs";
+	public static final String TRANSIENT_GRID_REFS = "transient_grid_refs";
 	public static final String GRIDS = "grids";
 	public static final String DATES = "dates";
 	public static final String START_DATE = "start_date";
@@ -26,7 +26,7 @@ public class Dom {
 	public static final String SIMULATED = "simulated";
 	public static final String TIMESTEP = "timestep";
 	public static final String TRANSIENT = "transient";
-	public static final String TRANSIENT_REF = "transient_ref";
+	public static final String TRANSIENT_GRID_REF = "transient_grid_ref";
 	public static final String GRID = "grid";
 	public static final String COUPLE = "couple";
 	public static final String COMPONENT1 = "component1";
@@ -44,30 +44,29 @@ public class Dom {
 	
 	public class Attribute {
 		public static final String ID = "id";
-		public static final String UNIT = "unit";
-		public static final String ID_REF = "id_ref";
-		public static final String USES_GRID = "uses_grid";
+		public static final String TRANSIENT_REF = "transient_ref";
+		public static final String GRID_REF = "grid_ref";
 		public static final String TRANSIENT_STANDARD_NAME = "transient_standard_name";
 		public static final String ALIAS_NAME = "alias_name";
 		public static final String COMPONENT_ID = "component_id";
 		public static final String TRANSIENT_ID = "transient_id";
 		public static final String COMPONENT_REF = "component_ref";
+		public static final String TRANSIENT_GRID_REF = "transient_grid_ref";
 		public static final String OPERATION = "operation";
 		public static final String INTERPOLATION_DONE_BY = "interpolation_done_by";
 		public static final String METHOD = "method";
-		public static final String OUTPUT_DONE_BY = "output_done_by";
-		public static final String BEFORE_INTERPOLATION = "before_interpolation";
+		//TODO interpolation attributes
+		public static final String AT_SOURCE_BEFORE_INTERPOLATION = "at_source_before_interpolation";
+		public static final String AT_SOURCE_AFTER_INTERPOLATION = "at_source_after_interpolation";
+		public static final String AT_TARGET = "at_target";
 	}
 	
 	public class Default {
 		public static final String TIMESTEP = "10";
-		public static final String TIMESTEP_ATTR_UNIT = "nbr_secs";
+		public static final String TIMESTEP_UNIT = "second";
 		public static final String LAG = "60";
-		public static final String LAG_UNIT = "nbr_secs";
 		public static final String COUPLING_PERIOD = "60";
-		public static final String COUPLING_PERIOD_UNIT = "nbr_secs";
 		public static final String COUPLING_OPERATION = "average";
-		public static final String DEBUG_OUTPUT_DONE_BY = "source";
 	}
 	
 	/**

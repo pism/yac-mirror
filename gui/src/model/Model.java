@@ -13,7 +13,7 @@ import xml.Coupling;
 import xml.Grid;
 import xml.Transient;
 import xml.TransientCouple;
-import xml.TransientRef;
+import xml.TransientGridRef;
 
 public class Model {
 
@@ -56,12 +56,12 @@ public class Model {
 		half.component = component;
 		Map<Integer, Transient> componentTransients = component.getTransients();
 		Map<Integer, Grid> componentGrids = component.getGrids();
-		Map<Integer, TransientRef> transientRefs = component.getTransientRefs();
+		Map<Integer, TransientGridRef> transientGridRefs = component.getTransientRefs();
 		
-		for (Integer index : transientRefs.keySet()) {
-			TransientRef ref = transientRefs.get(index);
-			int transientId = ref.getIdRef();
-			int gridId = ref.getUsesGrid();
+		for (Integer index : transientGridRefs.keySet()) {
+			TransientGridRef ref = transientGridRefs.get(index);
+			int transientId = ref.getTransientRef();
+			int gridId = ref.getGridRef();
 			String transientStandardName = componentTransients.get(transientId)
 					.getTransientStandardName();
 			String gridName = componentGrids.get(gridId).getAliasName();
@@ -155,7 +155,7 @@ public class Model {
 		return getHalf(align).gridNames.get(index);
 	}
 
-	public Map<Integer, TransientRef> getComponentTransientRefs(Align align) {
+	public Map<Integer, TransientGridRef> getComponentTransientRefs(Align align) {
 		return getHalf(align).component.getTransientRefs();
 	}
 
@@ -305,11 +305,11 @@ public class Model {
 	private static List<String> getTransientStandardNames(Component component,
 			Map<Integer, Transient> transients) {
 		List<String> transientStandardNames = new ArrayList<String>();
-		Map<Integer, TransientRef> transientRefs = component.getTransientRefs();
-		for (int i = 0; i < transientRefs.size(); i++) {
-			TransientRef transientRef = transientRefs.get(i);
+		Map<Integer, TransientGridRef> transientGridRefs = component.getTransientRefs();
+		for (int i = 0; i < transientGridRefs.size(); i++) {
+			TransientGridRef transientGridRef = transientGridRefs.get(i);
 			String transientStandardName = transients.get(
-					transientRef.getIdRef()).getTransientStandardName();
+					transientGridRef.getTransientRef()).getTransientStandardName();
 			transientStandardNames.add(i, transientStandardName);
 		}
 		return transientStandardNames;

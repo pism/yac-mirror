@@ -44,11 +44,11 @@ public class Coupling {
 		String name = component.getName();
 		String model = component.getModel();
 		String simulated = component.getSimulated();
-		Map<Integer, TransientRef> transientRefs = component.getTransientRefs();
+		Map<Integer, TransientGridRef> transientGridRefs = component.getTransientRefs();
 		Map<Integer, Transient> transients = component.getTransients();
 		Map<Integer, Grid> grids = component.getGrids();
 		Component toBeAdded = new Component(id, name, model, simulated, 
-				transientRefs);
+				transientGridRefs);
 		components.put(id, toBeAdded);
 		this.transients.putAll(transients);
 		this.grids.putAll(grids);

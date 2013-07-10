@@ -6,8 +6,10 @@ public class Couple {
 	
 	/** ID referencing first component */
 	private int component1Id;
+	
 	/** ID referencing second component */
 	private int component2Id;
+	
 	private List<TransientCouple> transientCouples;
 
 	public Couple(int component1Id, int component2Id,

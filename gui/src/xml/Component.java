@@ -13,8 +13,8 @@ public class Component {
 	private String model;
 	private String simulated;
 	
-	/** TransientRef.id : TransientRef */
-	private Map<Integer, TransientRef> transientRefs;
+	/** TransientGridRef.id : TransientGridRef */
+	private Map<Integer, TransientGridRef> transientGridRefs;
 	
 	/** Transient.id : Transient. Only for component.xsd */
 	private Map<Integer, Transient> transients;
@@ -29,19 +29,19 @@ public class Component {
 	 * @param name
 	 * @param model
 	 * @param simulated
-	 * @param transientRefs
+	 * @param transientGridRefs
 	 * @param transients
 	 * @param grids
 	 */
 	public Component(int id, String name, String model, String simulated, 
-			Map<Integer, TransientRef> transientRefs,
+			Map<Integer, TransientGridRef> transientGridRefs,
 			Map<Integer, Transient> transients, Map<Integer, Grid> grids) {
 		this.schema = Schema.COMPONENT;
 		this.id = id;
 		this.name = name;
 		this.model = model;
 		this.simulated = simulated;
-		this.transientRefs = transientRefs;
+		this.transientGridRefs = transientGridRefs;
 		this.transients = transients;
 		this.grids = grids;
 	}
@@ -55,16 +55,16 @@ public class Component {
 	 * @param simulated
 	 * @param timestep
 	 * @param timestepUnit
-	 * @param transientRefs
+	 * @param transientGridRefs
 	 */
 	public Component(int id, String name, String model, String simulated,
-			Map<Integer, TransientRef> transientRefs) {
+			Map<Integer, TransientGridRef> transientGridRefs) {
 		this.schema = Schema.COUPLING;
 		this.id = id;
 		this.name = name;
 		this.model = model;
 		this.simulated = simulated;
-		this.transientRefs = transientRefs;
+		this.transientGridRefs = transientGridRefs;
 	}
 
 	public Schema getSchema() {
@@ -87,8 +87,8 @@ public class Component {
 		return simulated;
 	}
 
-	public Map<Integer, TransientRef> getTransientRefs() {
-		return transientRefs;
+	public Map<Integer, TransientGridRef> getTransientRefs() {
+		return transientGridRefs;
 	}
 
 	public Map<Integer, Transient> getTransients() {
