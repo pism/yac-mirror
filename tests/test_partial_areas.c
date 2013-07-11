@@ -541,6 +541,90 @@ int main (void) {
 
   free (SourceCell);
 
+#ifdef VERBOSE
+  printf (" ---------- test 7.) ----------- \n");
+#endif
+  {
+    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
+                                    LAT_CIRCLE, LON_CIRCLE};
+    nSourceCells = 4;
+
+    SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+
+    TargetCell.edge_type = quad_type;
+    // TargetCell.edge_type = edge_types;
+
+    for ( n = 0; n < nSourceCells; n++ ) {
+      SourceCell[n].num_corners   = 4;
+      SourceCell[n].edge_type     = quad_type;
+      // SourceCell[n].edge_type     = edge_types;
+      SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+      SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+    }
+
+    TargetCell.coordinates_x[0] = -0.5*rad;
+    TargetCell.coordinates_y[0] = -0.5*rad;
+    TargetCell.coordinates_x[1] =  0.5*rad;
+    TargetCell.coordinates_y[1] = -0.5*rad;
+    TargetCell.coordinates_x[2] =  0.5*rad;
+    TargetCell.coordinates_y[2] =  0.5*rad;
+    TargetCell.coordinates_x[3] = -0.5*rad;
+    TargetCell.coordinates_y[3] =  0.5*rad;
+    TargetCell.num_corners      = 4;
+
+    SourceCell[0].coordinates_x[0] = -1*rad;
+    SourceCell[0].coordinates_y[0] = -1*rad;
+    SourceCell[0].coordinates_x[1] =  0*rad;
+    SourceCell[0].coordinates_y[1] = -1*rad;
+    SourceCell[0].coordinates_x[2] =  0*rad;
+    SourceCell[0].coordinates_y[2] =  0*rad;
+    SourceCell[0].coordinates_x[3] = -1*rad;
+    SourceCell[0].coordinates_y[3] =  0*rad;
+    SourceCell[1].coordinates_x[0] =  0*rad;
+    SourceCell[1].coordinates_y[0] = -1*rad;
+    SourceCell[1].coordinates_x[1] =  1*rad;
+    SourceCell[1].coordinates_y[1] = -1*rad;
+    SourceCell[1].coordinates_x[2] =  1*rad;
+    SourceCell[1].coordinates_y[2] =  0*rad;
+    SourceCell[1].coordinates_x[3] =  0*rad;
+    SourceCell[1].coordinates_y[3] =  0*rad;
+    SourceCell[2].coordinates_x[0] = -1*rad;
+    SourceCell[2].coordinates_y[0] =  0*rad;
+    SourceCell[2].coordinates_x[1] =  0*rad;
+    SourceCell[2].coordinates_y[1] =  0*rad;
+    SourceCell[2].coordinates_x[2] =  0*rad;
+    SourceCell[2].coordinates_y[2] =  1*rad;
+    SourceCell[2].coordinates_x[3] = -1*rad;
+    SourceCell[2].coordinates_y[3] =  1*rad;
+    SourceCell[3].coordinates_x[0] =  0*rad;
+    SourceCell[3].coordinates_y[0] =  0*rad;
+    SourceCell[3].coordinates_x[1] =  1*rad;
+    SourceCell[3].coordinates_y[1] =  0*rad;
+    SourceCell[3].coordinates_x[2] =  1*rad;
+    SourceCell[3].coordinates_y[2] =  1*rad;
+    SourceCell[3].coordinates_x[3] =  0*rad;
+    SourceCell[3].coordinates_y[3] =  1*rad;
+
+    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+
+    tgt_area = huiliers_area(TargetCell);
+    for (n = 0; n < nSourceCells; ++n)
+      tgt_area -= area[n];
+
+    if ( fabs(tgt_area) > area_tol ) {
+      PUT_ERR("test 7.) error in partial area computation\n");
+    }
+
+    for ( n = 0; n < nSourceCells; n++ ) {
+      free(SourceCell[n].coordinates_x);
+      free(SourceCell[n].coordinates_y);
+    }
+
+    free (SourceCell);
+
+    TargetCell.edge_type = quad_type;
+  }
+
   free (TargetCell.coordinates_x);
   free (TargetCell.coordinates_y);
 
