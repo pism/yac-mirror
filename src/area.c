@@ -40,6 +40,7 @@
 #include "grid.h"
 #include "geometry.h"
 #include "utils.h"
+#include "ensure_array_size.h"
 
 // area tolerance (100 m*m = 0.0001 km*km)
 const double area_tol = 1e-4;
@@ -443,6 +444,8 @@ double cell3d_area( struct grid_cell cell ) {
   * source code is taken from code by Robert Oehmke of Earth System Modeling
   * Framework (www.earthsystemmodeling.org)
   *
+  * it has been extended by a more accurate computation of vector angles
+  *
   * the license statement for this routine is as follows:
   * Earth System Modeling Framework
   * Copyright 2002-2013, University Corporation for Atmospheric Research,
@@ -541,37 +544,107 @@ double pole_area ( struct grid_cell cell ) {
   return fabs(area * EarthRadius * EarthRadius);
 }
 
+static double
+lat_edge_correction(double a[3], double b[3], double lon_a, double lon_b) {
+
+  double const tol = 1e-16;
+
+  if (fabs(a[2] - b[2]) > tol)
+    abort_message("ERROR: latitude of both corners is not identical\n",
+                  __FILE__, __LINE__);
+
+  double h = fabs(a[2]);
+
+  // if we are at the equator or at a pole
+  if (h < tol || fabs(1.0 - h) < tol)
+    return 0.0;
+
+  double lat_area = fabs((1.0 - h) * get_angle(lon_a, lon_b));
+
+  double pole[3] = {0, 0, (a[2] >= 0.0)?1:-1};
+  double gc_area = tri_area(a, b, pole);
+
+  double correction = lat_area - gc_area;
+
+  if (correction < 0) return 0;
+  else return correction;
+}
+
  /*
-  * source code is taken from code by Robert Oehmke of Earth System Modeling
-  * Framework (www.earthsystemmodeling.org) and adjusted to YAC data structures
+  * source code is originally based on code by Robert Oehmke of Earth System Modeling
+  * Framework (www.earthsystemmodeling.org)
   *
-  * the license statement for this routine is as follows:
-  * Earth System Modeling Framework
-  * Copyright 2002-2013, University Corporation for Atmospheric Research,
-  * Massachusetts Institute of Technology, Geophysical Fluid Dynamics
-  * Laboratory, University of Michigan, National Centers for Environmental
-  * Prediction, Los Alamos National Laboratory, Argonne National Laboratory,
-  * NASA Goddard Space Flight Center.
-  * Licensed under the University of Illinois-NCSA License.
+  * it has be extended to support YAC data structures and two types of
+  * grid cell edges (great circle and circle of latitude)
   */
 double huiliers_area(struct grid_cell cell) {
 
-  if (cell.num_corners < 3) return 0;
+  static struct vector_3d * tmp_points = NULL;
+  static unsigned tmp_point_array_size = 0;
+
+  if (cell.num_corners < 2) return 0;
+
+  ENSURE_ARRAY_SIZE(tmp_points, tmp_point_array_size, cell.num_corners);
+
+  // convert lon-lat to xyz
+  for (int i = 0; i < cell.num_corners; i++)
+    LLtoXYZ_(cell.coordinates_x[i], cell.coordinates_y[i], tmp_points + i);
 
   // sum areas around cell
   double sum = 0.0;
-  struct vector_3d pnt0, pnt1, pnt2;
 
-  LLtoXYZ_(cell.coordinates_x[0], cell.coordinates_y[0], &pnt0);
-  LLtoXYZ_(cell.coordinates_x[1], cell.coordinates_y[1], &pnt2);
+  for (int i = 2; i < cell.num_corners; i++)
+    sum += tri_area(tmp_points[0].x, tmp_points[i-1].x, tmp_points[i].x);
 
-  for (int i = 2; i < cell.num_corners; i++) {
-    // points that make up a side of cell
-    pnt1 = pnt2;
-    LLtoXYZ_(cell.coordinates_x[i], cell.coordinates_y[i], &pnt2);
+  // check for edges of latitude
+  unsigned num_lat_circle_edges = 0;
+  for (unsigned i = 0; i < cell.num_corners; ++i)
+    if (cell.edge_type[i] == LAT_CIRCLE)
+      num_lat_circle_edges++;
 
-    // compute angle for pnt1
-    sum += tri_area(pnt0.x, pnt1.x, pnt2.x);
+  if (num_lat_circle_edges > 2)
+    abort_message("ERROR: invalid cell (has more than two edges that are "
+                  "latitude circles)\n", __FILE__, __LINE__);
+
+  if (num_lat_circle_edges > 0) {
+
+    // compute minimum and maximum height of cell
+    double min = cell.coordinates_y[0], max = cell.coordinates_y[0];
+
+    for (int i = 1; i < cell.num_corners; ++i)
+      if (cell.coordinates_y[i] < min) min = cell.coordinates_y[i];
+      else if (cell.coordinates_y[i] > max) max = cell.coordinates_y[i];
+
+    double min_factor = 1.0;
+
+    if (max <= 0.0) {
+
+      double tmp = max;
+      max = min;
+      min = tmp;
+
+    } else if (signbit(min) != signbit(max))
+      min_factor = -1.0;
+    
+    for (int i = 0; i < cell.num_corners; ++i) {
+
+      if (cell.edge_type[i] == LAT_CIRCLE) {
+
+        double correction =
+          lat_edge_correction(tmp_points[i].x,
+                              tmp_points[(i+1)%cell.num_corners].x,
+                              cell.coordinates_x[i],
+                              cell.coordinates_x[(i+1)%cell.num_corners]);
+
+        if (cell.coordinates_y[i] == min)
+          sum += min_factor * correction;
+        else if (cell.coordinates_y[i] == max)
+          sum -= correction;
+        else
+          abort_message("ERROR: internal error...should have not occured\n",
+                        __FILE__, __LINE__);
+      }
+    }
   }
 
   // return area
