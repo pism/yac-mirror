@@ -787,16 +787,17 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
   for ( n = 0; n < data->num_cells; ++n ) {
 
-    ENSURE_ARRAY_SIZE ( weight, nmaxWeights, data->weight_provenance[n].nbr_overlaps );
+    if (data->weight_provenance[n].cell_can_be_interpolated) {
+       ENSURE_ARRAY_SIZE ( weight, nmaxWeights, data->weight_provenance[n].nbr_overlaps );
 
-    for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
-      weight[i] =  data->weight_provenance[n].overlaps[i].weight;
+       for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
+         weight[i] = data->weight_provenance[n].overlaps[i].weight;
 
-    correct_weights ( data->weight_provenance[n].nbr_overlaps, weight );
+       correct_weights ( data->weight_provenance[n].nbr_overlaps, weight );
 
-    for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
-       data->weight_provenance[n].overlaps[i].weight = weight[i];
-
+       for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
+          data->weight_provenance[n].overlaps[i].weight = weight[i];
+    }
   }
 
   free(weight);
@@ -986,6 +987,13 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
           qsort(weight_provenance[n].overlaps, weight_provenance[n].nbr_overlaps,
                 sizeof(*weight_provenance[n].overlaps), compare_overlaps);
 
+      } else {
+
+        weight_provenance[n].cell_can_be_interpolated = 0;
+
+        // compute the weights
+        for ( m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
+          weight_provenance[n].overlaps[m].weight = -1.0;
       }
     }
   }
