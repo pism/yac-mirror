@@ -34,15 +34,14 @@ import xml.Coupling;
 import xml.Dates;
 import xml.DebugMode;
 import xml.Dom;
-import xml.Interpolation;
+import xml.Dom.Schema;
+import xml.Grid;
 import xml.Interpolation.AbstractInterpolation;
 import xml.InterpolationFactory;
 import xml.Timestep;
 import xml.TimestepUnit;
-import xml.TransientCouple;
-import xml.Dom.Schema;
-import xml.Grid;
 import xml.Transient;
+import xml.TransientCouple;
 import xml.TransientGridRef;
 
 public class XmlDomHandler {
@@ -309,7 +308,6 @@ public class XmlDomHandler {
 				// <target>
 				Element targetElement = (Element) transientCoupleElement
 						.getElementsByTagName(Dom.TARGET).item(0);
-				int targetComponentRef = (sourceComponentRef == 1) ? 2 : 1;
 				int targetTransientGridRef = Integer.parseInt(targetElement
 						.getAttribute(Dom.Attribute.TRANSIENT_GRID_REF));
 				
@@ -362,10 +360,13 @@ public class XmlDomHandler {
 					int number = attributeNodes.getLength();
 					// number = method + attributes
 					if (number > 1) {
-						// for all attributes (without method)
-						for (int l = 1; l < number; l++) {
+						// for all attributes
+						for (int l = 0; l < number; l++) {
 							Node attributeNode = attributeNodes.item(l);
 							String attributeName = attributeNode.getNodeName();
+							// skip "method"
+							if (attributeName.equals(Dom.Attribute.METHOD))
+								continue;
 							String attributeValue = attributeNode
 									.getTextContent();
 							String[] attribute = new String[] { attributeName,
