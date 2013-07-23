@@ -82,8 +82,8 @@ public class XmlDomHandler {
 	 */
 	public Component buildComponent() {
 		if (schema != Schema.COMPONENT) {
-			ConsoleErrorHandler.error(
-					"DOM does not hold xml validating to component.xsd.");
+			ConsoleErrorHandler
+					.error("DOM does not hold xml validating to component.xsd.");
 			return null;
 		}
 
@@ -104,10 +104,9 @@ public class XmlDomHandler {
 		String simulated = simulateds.item(0).getTextContent();
 
 		// <transient_grid_refs>
-		Map<Integer, TransientGridRef> transientGridRefs = 
-				new HashMap<Integer, TransientGridRef>();
-		NodeList transientRefNodes = dom.getElementsByTagName(
-				Dom.TRANSIENT_GRID_REF);
+		Map<Integer, TransientGridRef> transientGridRefs = new HashMap<Integer, TransientGridRef>();
+		NodeList transientRefNodes = dom
+				.getElementsByTagName(Dom.TRANSIENT_GRID_REF);
 		for (int i = 0; i < transientRefNodes.getLength(); i++) {
 			Element transientRefElement = (Element) transientRefNodes.item(i);
 			int tr_id = Integer.parseInt(transientRefElement
@@ -116,7 +115,7 @@ public class XmlDomHandler {
 					.getAttribute(Dom.Attribute.TRANSIENT_REF));
 			int usesGrid = Integer.parseInt(transientRefElement
 					.getAttribute(Dom.Attribute.GRID_REF));
-			TransientGridRef transientGridRef = new TransientGridRef(tr_id, 
+			TransientGridRef transientGridRef = new TransientGridRef(tr_id,
 					idRef, usesGrid);
 			transientGridRefs.put(tr_id, transientGridRef);
 		}
@@ -142,7 +141,8 @@ public class XmlDomHandler {
 			Element gridElement = (Element) gridNodes.item(i);
 			int gridId = Integer.parseInt(gridElement
 					.getAttribute(Dom.Attribute.ID));
-			String aliasName = gridElement.getTextContent();
+			String aliasName = gridElement
+					.getAttribute(Dom.Attribute.ALIAS_NAME);
 			Grid grid = new Grid(gridId, aliasName);
 			grids.put(gridId, grid);
 		}
@@ -169,19 +169,19 @@ public class XmlDomHandler {
 		Map<Integer, Component> components = new HashMap<Integer, Component>();
 		for (int i = 0; i < componentNodes.getLength(); i++) {
 			Element componentElement = (Element) componentNodes.item(i);
-			
+
 			// id="..."
-			int id = Integer.parseInt(componentElement.getAttribute(
-					Dom.Attribute.ID));
-			
+			int id = Integer.parseInt(componentElement
+					.getAttribute(Dom.Attribute.ID));
+
 			// <name>
 			String name = componentElement.getElementsByTagName(Dom.NAME)
 					.item(0).getTextContent();
-			
+
 			// <model>
 			String model = componentElement.getElementsByTagName(Dom.MODEL)
 					.item(0).getTextContent();
-			
+
 			// <simulated>
 			String simulated = componentElement
 					.getElementsByTagName(Dom.SIMULATED).item(0)
@@ -190,8 +190,7 @@ public class XmlDomHandler {
 			// <transient_grid_refs>
 			NodeList transientNodes = componentElement
 					.getElementsByTagName(Dom.TRANSIENT_GRID_REF);
-			Map<Integer, TransientGridRef> transientGridRefs = 
-					new HashMap<Integer, TransientGridRef>();
+			Map<Integer, TransientGridRef> transientGridRefs = new HashMap<Integer, TransientGridRef>();
 			for (int j = 0; j < transientNodes.getLength(); j++) {
 				Element transientRefElement = (Element) transientNodes.item(j);
 				int tr_id = Integer.parseInt(transientRefElement
@@ -200,7 +199,7 @@ public class XmlDomHandler {
 						.getAttribute(Dom.Attribute.TRANSIENT_REF));
 				int gridRef = Integer.parseInt(transientRefElement
 						.getAttribute(Dom.Attribute.GRID_REF));
-				TransientGridRef transientGridRef = new TransientGridRef(tr_id, 
+				TransientGridRef transientGridRef = new TransientGridRef(tr_id,
 						transientRef, gridRef);
 				transientGridRefs.put(tr_id, transientGridRef);
 			}
@@ -220,15 +219,15 @@ public class XmlDomHandler {
 				transientsElement = candidate;
 			}
 		}
-		NodeList transientNodes = transientsElement.getElementsByTagName(
-				Dom.TRANSIENT);
+		NodeList transientNodes = transientsElement
+				.getElementsByTagName(Dom.TRANSIENT);
 		Map<Integer, Transient> transients = new HashMap<Integer, Transient>();
 		for (int i = 0; i < transientNodes.getLength(); i++) {
 			Element transientElement = (Element) transientNodes.item(i);
-			int id = Integer.parseInt(transientElement.getAttribute(
-					Dom.Attribute.ID));
-			String transientStandardName = transientElement.getAttribute(
-					Dom.Attribute.TRANSIENT_STANDARD_NAME);
+			int id = Integer.parseInt(transientElement
+					.getAttribute(Dom.Attribute.ID));
+			String transientStandardName = transientElement
+					.getAttribute(Dom.Attribute.TRANSIENT_STANDARD_NAME);
 			Transient transient_ = new Transient(id, transientStandardName);
 			transients.put(id, transient_);
 		}
@@ -240,10 +239,10 @@ public class XmlDomHandler {
 		Map<Integer, Grid> grids = new HashMap<Integer, Grid>();
 		for (int i = 0; i < gridNodes.getLength(); i++) {
 			Element gridElement = (Element) gridNodes.item(i);
-			int id = Integer.parseInt(gridElement.getAttribute(
-					Dom.Attribute.ID));
-			String aliasName = gridElement.getAttribute(
-					Dom.Attribute.ALIAS_NAME);
+			int id = Integer.parseInt(gridElement
+					.getAttribute(Dom.Attribute.ID));
+			String aliasName = gridElement
+					.getAttribute(Dom.Attribute.ALIAS_NAME);
 			Grid grid = new Grid(id, aliasName);
 			grids.put(id, grid);
 		}
@@ -263,23 +262,23 @@ public class XmlDomHandler {
 		Element timestepUnitElement = (Element) dom.getElementsByTagName(
 				Dom.TIMESTEP_UNIT).item(0);
 		String timestepUnitValue = timestepUnitElement.getTextContent();
-		TimestepUnit timestepUnit = TimestepUnit.objectFromString(
-				timestepUnitValue);
+		TimestepUnit timestepUnit = TimestepUnit
+				.objectFromString(timestepUnitValue);
 
 		// <couples>
-		Element couplesElement = (Element) dom.getElementsByTagName(Dom.COUPLES)
-				.item(0);
+		Element couplesElement = (Element) dom
+				.getElementsByTagName(Dom.COUPLES).item(0);
 		NodeList coupleNodes = couplesElement.getElementsByTagName(Dom.COUPLE);
 		List<Couple> couples = new ArrayList<Couple>();
 		for (int i = 0; i < coupleNodes.getLength(); i++) {
 			Element coupleElement = (Element) coupleNodes.item(i);
-			
+
 			// <component1>
 			Element component1Element = (Element) coupleElement
 					.getElementsByTagName(Dom.COMPONENT1).item(0);
 			int component1Id = Integer.parseInt(component1Element
 					.getAttribute(Dom.Attribute.COMPONENT_ID));
-			
+
 			// <component2>
 			Element component2Element = (Element) coupleElement
 					.getElementsByTagName(Dom.COMPONENT2).item(0);
@@ -295,7 +294,7 @@ public class XmlDomHandler {
 						.item(j);
 				int transientId = Integer.parseInt(transientCoupleElement
 						.getAttribute(Dom.Attribute.TRANSIENT_ID));
-				
+
 				// <source>
 				Element sourceElement = (Element) transientCoupleElement
 						.getElementsByTagName(Dom.SOURCE).item(0);
@@ -304,13 +303,13 @@ public class XmlDomHandler {
 						.getAttribute(Dom.Attribute.COMPONENT_REF));
 				int sourceTransientGridRef = Integer.parseInt(sourceElement
 						.getAttribute(Dom.Attribute.TRANSIENT_GRID_REF));
-				
+
 				// <target>
 				Element targetElement = (Element) transientCoupleElement
 						.getElementsByTagName(Dom.TARGET).item(0);
 				int targetTransientGridRef = Integer.parseInt(targetElement
 						.getAttribute(Dom.Attribute.TRANSIENT_GRID_REF));
-				
+
 				// <timestep>
 				Element timestepElement = (Element) transientCoupleElement
 						.getElementsByTagName(Dom.TIMESTEP).item(0);
@@ -331,21 +330,21 @@ public class XmlDomHandler {
 				Element lagElement = (Element) timestepElement
 						.getElementsByTagName(Dom.LAG).item(0);
 				int lag = Integer.parseInt(lagElement.getTextContent());
-				Timestep timestep = new Timestep(sourceTimestep, targetTimestep, 
-						couplingPeriod, couplingPeriodOperation, lag);
+				Timestep timestep = new Timestep(sourceTimestep,
+						targetTimestep, couplingPeriod,
+						couplingPeriodOperation, lag);
 
 				// <interpolation_requirements>
-				Element interpolationRequirementsElement = (Element) 
-						transientCoupleElement.getElementsByTagName(
-								Dom.INTERPOLATION_REQUIREMENTS).item(0);
+				Element interpolationRequirementsElement = (Element) transientCoupleElement
+						.getElementsByTagName(Dom.INTERPOLATION_REQUIREMENTS)
+						.item(0);
 				// TODO check if component_ref == [1,2]
 				int interpolationDoneBy = Integer
-						.parseInt(interpolationRequirementsElement.getAttribute(
-								Dom.Attribute.INTERPOLATION_DONE_BY));
+						.parseInt(interpolationRequirementsElement
+								.getAttribute(Dom.Attribute.INTERPOLATION_DONE_BY));
 
 				// <interpolation>
-				List<AbstractInterpolation> interpolations = 
-						new ArrayList<AbstractInterpolation>();
+				List<AbstractInterpolation> interpolations = new ArrayList<AbstractInterpolation>();
 				NodeList interpolationNodes = interpolationRequirementsElement
 						.getElementsByTagName(Dom.INTERPOLATION);
 				for (int k = 0; k < interpolationNodes.getLength(); k++) {
@@ -389,32 +388,34 @@ public class XmlDomHandler {
 					maskValue = Double.parseDouble(maskValueElement
 							.getTextContent());
 				}
-				
+
 				// <debug_mode>
 				Element debugModeElement = (Element) transientCoupleElement
 						.getElementsByTagName(Dom.DEBUG_MODE).item(0);
-				boolean atSourceBeforeInterpolation = Boolean.parseBoolean(
-						debugModeElement.getAttribute(
-								Dom.Attribute.AT_SOURCE_BEFORE_INTERPOLATION));
-				boolean atSourceAfterInterpolation = Boolean.parseBoolean(
-						debugModeElement.getAttribute(
-								Dom.Attribute.AT_SOURCE_AFTER_INTERPOLATION));
-				boolean atTarget = Boolean.parseBoolean(
-						debugModeElement.getAttribute(Dom.Attribute.AT_TARGET));
-				DebugMode debugMode = new DebugMode(atSourceBeforeInterpolation, 
+				boolean atSourceBeforeInterpolation = Boolean
+						.parseBoolean(debugModeElement
+								.getAttribute(Dom.Attribute.AT_SOURCE_BEFORE_INTERPOLATION));
+				boolean atSourceAfterInterpolation = Boolean
+						.parseBoolean(debugModeElement
+								.getAttribute(Dom.Attribute.AT_SOURCE_AFTER_INTERPOLATION));
+				boolean atTarget = Boolean.parseBoolean(debugModeElement
+						.getAttribute(Dom.Attribute.AT_TARGET));
+				DebugMode debugMode = new DebugMode(
+						atSourceBeforeInterpolation,
 						atSourceAfterInterpolation, atTarget);
-				
+
 				// <enforce_write_restart>
-				Element enforceWriteRestartElement = 
-						(Element) transientCoupleElement.getElementsByTagName(
-								Dom.ENFORCE_WRITE_RESTART).item(0);
-				boolean enforceWriteRestart = Boolean.parseBoolean(
-						enforceWriteRestartElement.getTextContent());
+				Element enforceWriteRestartElement = (Element) transientCoupleElement
+						.getElementsByTagName(Dom.ENFORCE_WRITE_RESTART)
+						.item(0);
+				boolean enforceWriteRestart = Boolean
+						.parseBoolean(enforceWriteRestartElement
+								.getTextContent());
 
 				TransientCouple transientCouple = new TransientCouple(
-						transientId, sourceComponentRef, 
+						transientId, sourceComponentRef,
 						sourceTransientGridRef, targetTransientGridRef,
-						timestep, interpolationDoneBy, interpolations, 
+						timestep, interpolationDoneBy, interpolations,
 						maskValue, debugMode, enforceWriteRestart);
 				transientCouples.add(transientCouple);
 			}
@@ -424,7 +425,7 @@ public class XmlDomHandler {
 			couples.add(couple);
 		}
 
-		Coupling coupling = new Coupling(components, transients, grids, dates, 
+		Coupling coupling = new Coupling(components, transients, grids, dates,
 				timestepUnit, couples);
 		return coupling;
 	}
@@ -449,7 +450,8 @@ public class XmlDomHandler {
 			doc.appendChild(rootElement);
 
 			// first level elements:
-			// <components>, <transients>, <grids>, <dates>, <timestep_unit>, <couples>
+			// <components>, <transients>, <grids>, <dates>, <timestep_unit>,
+			// <couples>
 			Element componentsElement = doc.createElement(Dom.COMPONENTS);
 			rootElement.appendChild(componentsElement);
 			Element transientsElement = doc.createElement(Dom.TRANSIENTS);
@@ -503,18 +505,18 @@ public class XmlDomHandler {
 			simulated2Element.setTextContent(simulated2);
 			component2.appendChild(simulated2Element);
 
-//			// <timestep>
-//			// TODO this comes from the gui
-//			Element timestep1 = doc.createElement(Dom.TIMESTEP);
-//			timestep1.setTextContent(Dom.Default.TIMESTEP);
-//			timestep1.setAttribute(Dom.Attribute.UNIT,
-//					Dom.Default.TIMESTEP_ATTR_UNIT);
-//			component1.appendChild(timestep1);
-//			Element timestep2 = doc.createElement(Dom.TIMESTEP);
-//			timestep2.setTextContent(Dom.Default.TIMESTEP);
-//			timestep2.setAttribute(Dom.Attribute.UNIT,
-//					Dom.Default.TIMESTEP_ATTR_UNIT);
-//			component2.appendChild(timestep2);
+			// // <timestep>
+			// // TODO this comes from the gui
+			// Element timestep1 = doc.createElement(Dom.TIMESTEP);
+			// timestep1.setTextContent(Dom.Default.TIMESTEP);
+			// timestep1.setAttribute(Dom.Attribute.UNIT,
+			// Dom.Default.TIMESTEP_ATTR_UNIT);
+			// component1.appendChild(timestep1);
+			// Element timestep2 = doc.createElement(Dom.TIMESTEP);
+			// timestep2.setTextContent(Dom.Default.TIMESTEP);
+			// timestep2.setAttribute(Dom.Attribute.UNIT,
+			// Dom.Default.TIMESTEP_ATTR_UNIT);
+			// component2.appendChild(timestep2);
 
 			// <transients>
 			Map<Integer, Transient> transients = model.getTransients();
@@ -572,7 +574,7 @@ public class XmlDomHandler {
 				gridElement.setAttribute(Dom.Attribute.ALIAS_NAME, aliasName);
 				gridsElement.appendChild(gridElement);
 			}
-			
+
 			// <dates>
 			// <timestep_unit>
 			// TODO get from model
