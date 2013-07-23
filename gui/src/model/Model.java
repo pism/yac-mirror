@@ -34,9 +34,10 @@ public class Model {
 
 	private Half left;
 	private Half right;
-	
-	private Couple couple;
 
+	private Coupling coupling;
+
+	// TODO weg -> alles in coupling
 	private Map<Integer, Transient> transients;
 	private Map<Integer, Grid> grids;
 	private List<Connection> connections;
@@ -44,20 +45,27 @@ public class Model {
 	public Model() {
 		left = new Half();
 		right = new Half();
+		coupling = new Coupling();
+		
 		transients = new HashMap<Integer, Transient>();
 		grids = new HashMap<Integer, Grid>();
 		connections = new ArrayList<Connection>();
 	}
 
 	public void loadComponent(Component component, Align align) {
-		
+		// will existing component be overwritten?
+		checkComponentOverwrite(align);
+
 		// create and set up Half
 		Half half = new Half();
 		half.component = component;
+
+		// TODO weg damit -> will be in couple
 		Map<Integer, Transient> componentTransients = component.getTransients();
 		Map<Integer, Grid> componentGrids = component.getGrids();
-		Map<Integer, TransientGridRef> transientGridRefs = component.getTransientRefs();
-		
+		Map<Integer, TransientGridRef> transientGridRefs = component
+				.getTransientRefs();
+
 		for (Integer index : transientGridRefs.keySet()) {
 			TransientGridRef ref = transientGridRefs.get(index);
 			int transientId = ref.getTransientRef();
@@ -90,6 +98,24 @@ public class Model {
 		}
 
 		setHalf(align, half);
+	}
+
+	/**
+	 * Gathers all data from component of each align (LEFT and RIGHT), and
+	 * merges it into a new couple.
+	 * 
+	 * <p>
+	 * This function will be called by GuiController. It is assumed that, at the
+	 * time this function is called, both sides (align LEFT and RIGHT) have
+	 * components loaded.
+	 */
+	public void loadCouple() {
+		checkBothComponentsLoaded();
+		int component1Id = left.component.getId();
+		int component2Id = right.component.getId();
+		List<TransientCouple> transientCouples = 
+				new ArrayList<TransientCouple>();
+		couple = new Couple(component1Id, component2Id, transientCouples);
 	}
 
 	public void loadCoupling(Coupling coupling) {
@@ -132,7 +158,7 @@ public class Model {
 	public List<String> getTransientStandardNames(Align align) {
 		return getHalf(align).transientStandardNames;
 	}
-	
+
 	public boolean hasSeveral(Align align, String transientStandardName) {
 		int number = 0;
 		for (String name : getHalf(align).transientStandardNames) {
@@ -150,7 +176,7 @@ public class Model {
 	public String getTransientStandardName(Align align, int index) {
 		return getHalf(align).transientStandardNames.get(index);
 	}
-	
+
 	public String getGridName(Align align, int index) {
 		return getHalf(align).gridNames.get(index);
 	}
@@ -208,7 +234,7 @@ public class Model {
 		}
 		return false;
 	}
-	
+
 	public Connection getConnection(Align align, int index) {
 		if (!isConnected(align, index)) {
 			return null;
@@ -253,38 +279,62 @@ public class Model {
 			connections.removeAll(toBeRemoved);
 		}
 	}
-	
+
 	// TODO Dummies. replace by Coupling
 	private Map<String[], List<String>> coupleInterpolations;
 	private Map<String[], List<String>> coupleTimingData;
-	
-	public void setCouplingData(String transientStandardName, 
-			String grid1, String grid2, List<String> interpolations) {
+
+	public void setCouplingData(String transientStandardName, String grid1,
+			String grid2, List<String> interpolations) {
 		if (coupleInterpolations == null) {
 			coupleInterpolations = new HashMap<String[], List<String>>();
 		}
 		String[] id = new String[] { transientStandardName, grid1, grid2 };
 		coupleInterpolations.put(id, interpolations);
-		
+
 		// TODO use Coupling for saving information
 	}
-	
-	public void setCouplingData(String transientStandardName, String grid1, 
-			String grid2, int sourceTimestep, int targetTimestep, 
+
+	public void setCouplingData(String transientStandardName, String grid1,
+			String grid2, int sourceTimestep, int targetTimestep,
 			int couplingPeriod, String operation, int lag) {
 		if (coupleTimingData == null) {
 			coupleTimingData = new HashMap<String[], List<String>>();
 		}
 		String[] id = new String[] { transientStandardName, grid1, grid2 };
 		List<String> timingData = new ArrayList<String>();
-		
+
 		// TODO use Coupling for saving information
 	}
-	
-	public void setCouplingData(String transientStandardName, String grid1, 
-			String grid2, double maskValue, String outputDoneBy, 
+
+	public void setCouplingData(String transientStandardName, String grid1,
+			String grid2, double maskValue, String outputDoneBy,
 			boolean beforeInterpolation, boolean enforceWriteRestart) {
 		// TODO
+	}
+
+	/**
+	 * Checks if component exists at given Align. If yes, a warning will be
+	 * printed by ConsoleErrorHandler.
+	 * 
+	 * @param align 	the side to check (LEFT or RIGHT)
+	 */
+	private void checkComponentOverwrite(Align align) {
+		if (getHalf(align).component != null) {
+			ConsoleErrorHandler.warning("Overriding existing Component.");
+		}
+	}
+	
+	/**
+	 * Checks if both components (align LEFT and RIGHT) are loaded, i.e. if 
+	 * both Half left and Half right have a component member.
+	 * 
+	 * @throws Error
+	 */
+	private void checkBothComponentsLoaded() {
+		if (left.component == null || right.component == null) {
+			throw new Error("Not both components are loaded");
+		}
 	}
 
 	private Half getHalf(Align align) {
@@ -305,11 +355,13 @@ public class Model {
 	private static List<String> getTransientStandardNames(Component component,
 			Map<Integer, Transient> transients) {
 		List<String> transientStandardNames = new ArrayList<String>();
-		Map<Integer, TransientGridRef> transientGridRefs = component.getTransientRefs();
+		Map<Integer, TransientGridRef> transientGridRefs = component
+				.getTransientRefs();
 		for (int i = 0; i < transientGridRefs.size(); i++) {
 			TransientGridRef transientGridRef = transientGridRefs.get(i);
 			String transientStandardName = transients.get(
-					transientGridRef.getTransientRef()).getTransientStandardName();
+					transientGridRef.getTransientRef())
+					.getTransientStandardName();
 			transientStandardNames.add(i, transientStandardName);
 		}
 		return transientStandardNames;
