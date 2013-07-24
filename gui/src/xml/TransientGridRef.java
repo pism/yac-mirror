@@ -50,4 +50,43 @@ public class TransientGridRef {
 		return gridRef;
 	}
 
+	/* (non-Javadoc)
+	 * @see java.lang.Object#hashCode()
+	 */
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + gridRef;
+		result = prime * result + id;
+		result = prime * result + transientRef;
+		return result;
+	}
+
+	/* (non-Javadoc)
+	 * @see java.lang.Object#equals(java.lang.Object)
+	 */
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (!(obj instanceof TransientGridRef)) {
+			return false;
+		}
+		TransientGridRef other = (TransientGridRef) obj;
+		if (gridRef != other.gridRef) {
+			return false;
+		}
+		if (id != other.id) {
+			return false;
+		}
+		if (transientRef != other.transientRef) {
+			return false;
+		}
+		return true;
+	}
 }

@@ -1,7 +1,9 @@
 package xml;
 
-import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
+
+import util.LittleHelper;
 
 /**
  * Java representation of &lt;coupling&gt; element.
@@ -12,25 +14,31 @@ public class Coupling {
 
 	/** componentId : Component */
 	private Map<Integer, Component> components;
-	
+
 	/** transientId : Transient */
 	private Map<Integer, Transient> transients;
-	
+
 	/** gridId : Grid */
 	private Map<Integer, Grid> grids;
-	
+
 	private Dates dates;
-	
+
 	private TimestepUnit timestepUnit;
-	
-	/** for now only 1 element */
-	private List<Couple> couples;
-	
-	public Coupling() {}
-	
+
+	/** "component1Id-component2Id" : Couple */
+	private Map<String, Couple> couples;
+
+	public Coupling() {
+		components = new HashMap<Integer, Component>();
+		transients = new HashMap<Integer, Transient>();
+		grids = new HashMap<Integer, Grid>();
+		timestepUnit = TimestepUnit.SECOND;
+		couples = new HashMap<String, Couple>();
+	}
+
 	public Coupling(Map<Integer, Component> components,
 			Map<Integer, Transient> transients, Map<Integer, Grid> grids,
-			Dates dates, TimestepUnit timestepUnit, List<Couple> couples) {
+			Dates dates, TimestepUnit timestepUnit, Map<String, Couple> couples) {
 		this.components = components;
 		this.transients = transients;
 		this.grids = grids;
@@ -44,14 +52,32 @@ public class Coupling {
 		String name = component.getName();
 		String model = component.getModel();
 		String simulated = component.getSimulated();
-		Map<Integer, TransientGridRef> transientGridRefs = component.getTransientRefs();
-		Map<Integer, Transient> transients = component.getTransients();
-		Map<Integer, Grid> grids = component.getGrids();
-		Component toBeAdded = new Component(id, name, model, simulated, 
+		Map<Integer, TransientGridRef> transientGridRefs = component
+				.getTransientGridRefs();
+		Component toBeAdded = new Component(id, name, model, simulated,
 				transientGridRefs);
 		components.put(id, toBeAdded);
-		this.transients.putAll(transients);
-		this.grids.putAll(grids);
+
+		for (Transient t : component.getTransients().values()) {
+			String transientStandardName = t.getTransientStandardName();
+			if (!transientsContain(transientStandardName)) {
+				this.transients.put(this.transients.size(), t);
+			}
+		}
+
+		for (Grid g : component.getGrids().values()) {
+			String aliasName = g.getAliasName();
+			if (!gridsContain(aliasName)) {
+				this.grids.put(this.grids.size(), g);
+			}
+		}
+	}
+
+	public void addCouple(Couple couple) {
+		int component1Id = couple.getComponent1Id();
+		int component2Id = couple.getComponent2Id();
+		couples.put(LittleHelper.createCoupleId(component1Id, component2Id),
+				couple);
 	}
 
 	public Map<Integer, Component> getComponents() {
@@ -65,20 +91,78 @@ public class Coupling {
 	public Map<Integer, Grid> getGrids() {
 		return grids;
 	}
-	
+
 	public Dates getDates() {
 		return dates;
 	}
-	
+
 	public TimestepUnit getTimestepUnit() {
 		return timestepUnit;
 	}
 
-	public List<Couple> getCouples() {
+	public Map<String, Couple> getCouples() {
 		return couples;
 	}
-	
-	public void setCouples(List<Couple> couples) {
+
+	/**
+	 * @param components
+	 *            the components to set
+	 */
+	public void setComponents(Map<Integer, Component> components) {
+		this.components = components;
+	}
+
+	/**
+	 * @param transients
+	 *            the transients to set
+	 */
+	public void setTransients(Map<Integer, Transient> transients) {
+		this.transients = transients;
+	}
+
+	/**
+	 * @param grids
+	 *            the grids to set
+	 */
+	public void setGrids(Map<Integer, Grid> grids) {
+		this.grids = grids;
+	}
+
+	/**
+	 * @param dates
+	 *            the dates to set
+	 */
+	public void setDates(Dates dates) {
+		this.dates = dates;
+	}
+
+	/**
+	 * @param timestepUnit
+	 *            the timestepUnit to set
+	 */
+	public void setTimestepUnit(TimestepUnit timestepUnit) {
+		this.timestepUnit = timestepUnit;
+	}
+
+	public void setCouples(Map<String, Couple> couples) {
 		this.couples = couples;
+	}
+
+	private boolean transientsContain(String transientStandardName) {
+		for (Transient t : transients.values()) {
+			if (t.getTransientStandardName().equals(transientStandardName)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private boolean gridsContain(String aliasName) {
+		for (Grid g : grids.values()) {
+			if (g.getAliasName().equals(aliasName)) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

@@ -10,16 +10,16 @@ public class TransientCouple {
 	/** ID referencing same Transient on both sides */
 	private int transientId;
 	
-	/** sourceComponent component: {1,2} */
-	private int sourceComponent;
+	/** sourceComponentRef component: {1,2} */
+	private int sourceComponentRef;
 	
-	/** targetComponent component: {1,2} */
-	private int targetComponent;
+	/** targetComponentRef component: {1,2} */
+	private int targetComponentRef;
 	
-	/** ID referencing TransientGridRef on sourceComponent side */
+	/** ID referencing TransientGridRef on sourceComponentRef side */
 	private int sourceTransientGridRefId;
 	
-	/** ID referencing TransientGridRef on targetComponent side */
+	/** ID referencing TransientGridRef on targetComponentRef side */
 	private int targetTransientGridRefId;
 	
 	/** time step */
@@ -44,14 +44,14 @@ public class TransientCouple {
 	 * Creates a new TransientCouple object with all member variables.
 	 * 
 	 * @param transientId ID referencing same Transient on both sides
-	 * @param sourceComponent sourceComponent component, can be 1 or 2, otherwise an IllegalArgumentException is thrown
-	 * @param sourceTransientGridRefId ID referencing TransientGridRef on sourceComponent side
-	 * @param targetTransientGridRefId ID referencing TransientGridRef on targetComponent side
+	 * @param sourceComponentRef sourceComponentRef component, can be 1 or 2, otherwise an IllegalArgumentException is thrown
+	 * @param sourceTransientGridRefId ID referencing TransientGridRef on sourceComponentRef side
+	 * @param targetTransientGridRefId ID referencing TransientGridRef on targetComponentRef side
 	 * @param timestep time step
 	 * @param interpolationDoneBy first or second component, can be 1 or 2, otherwise an IllegalArgumentException is thrown
 	 * @param interpolations Interpolation sequence
 	 * @param maskValue mask value (optional, can be null)
-	 * @param debugOutputDoneBy output done by sourceComponent or targetComponent
+	 * @param debugOutputDoneBy output done by sourceComponentRef or targetComponentRef
 	 * @param debugOutputBeforeInterpolation debug output done before interpolation (optional, can be null)
 	 * @param enforceWriteRestart enforce write restart
 	 */
@@ -63,13 +63,13 @@ public class TransientCouple {
 		
 		this.transientId = transientId;
 		if (sourceComponentRef == 1) {
-			this.sourceComponent = 1;
-			this.targetComponent = 2;
+			this.sourceComponentRef = 1;
+			this.targetComponentRef = 2;
 		} else if (sourceComponentRef == 2) {
-			this.sourceComponent = 2;
-			this.targetComponent = 1;
+			this.sourceComponentRef = 2;
+			this.targetComponentRef = 1;
 		} else {
-			throw new IllegalArgumentException("sourceComponent must be 1 or 2");
+			throw new IllegalArgumentException("sourceComponentRef must be 1 or 2");
 		}
 		this.sourceTransientGridRefId = sourceTransientGridRefId;
 		this.targetTransientGridRefId = targetTransienGridtRefId;
@@ -89,12 +89,12 @@ public class TransientCouple {
 		return transientId;
 	}
 
-	public int getSource() {
-		return sourceComponent;
+	public int getSourceComponentRef() {
+		return sourceComponentRef;
 	}
 
-	public int getTarget() {
-		return targetComponent;
+	public int getTargetComponentRef() {
+		return targetComponentRef;
 	}
 	
 	public int getSourceTransientRefId() {

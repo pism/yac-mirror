@@ -269,7 +269,7 @@ public class XmlDomHandler {
 		Element couplesElement = (Element) dom
 				.getElementsByTagName(Dom.COUPLES).item(0);
 		NodeList coupleNodes = couplesElement.getElementsByTagName(Dom.COUPLE);
-		List<Couple> couples = new ArrayList<Couple>();
+		Map<String, Couple> couples = new HashMap<String, Couple>();
 		for (int i = 0; i < coupleNodes.getLength(); i++) {
 			Element coupleElement = (Element) coupleNodes.item(i);
 
@@ -422,7 +422,8 @@ public class XmlDomHandler {
 
 			Couple couple = new Couple(component1Id, component2Id,
 					transientCouples);
-			couples.add(couple);
+			couples.put(LittleHelper.createCoupleId(component1Id, component2Id), 
+					couple);
 		}
 
 		Coupling coupling = new Coupling(components, transients, grids, dates,

@@ -9,15 +9,22 @@ public class Connection {
 
 	private Align sourceAlign;
 	private int sourceIndex;
-	private List<Integer> targetIndex;
+	private List<Integer> targetIndices;
 	
 	public Connection(Align sourceAlign, int sourceIndex, int...targetIndex) {
 		this.sourceAlign = sourceAlign;
 		this.sourceIndex = sourceIndex;
-		this.targetIndex = new ArrayList<Integer>();
+		this.targetIndices = new ArrayList<Integer>();
 		for (int index : targetIndex) {
-			this.targetIndex.add(index);
+			this.targetIndices.add(index);
 		}
+	}
+
+	public Connection(Align sourceAlign, int sourceIndex,
+			List<Integer> targetIndices) {
+		this.sourceAlign = sourceAlign;
+		this.sourceIndex = sourceIndex;
+		this.targetIndices = targetIndices;
 	}
 
 	public boolean containsAsSource(int index) {
@@ -25,12 +32,12 @@ public class Connection {
 	}
 
 	public boolean containsAsTarget(int index) {
-		return targetIndex.contains(Integer.valueOf(index));
+		return targetIndices.contains(Integer.valueOf(index));
 	}
 
 	@Deprecated
 	public boolean contains(int index) {
-		return (sourceIndex == index || targetIndex.contains(Integer
+		return (sourceIndex == index || targetIndices.contains(Integer
 				.valueOf(index)));
 	}
 	
@@ -46,9 +53,13 @@ public class Connection {
 		return sourceIndex;
 	}
 	
+	public List<Integer> getTargetIndices() {
+		return targetIndices;
+	}
+	
 	public List<Integer> getConnectedIndex(Align align) {
 		if (align == sourceAlign) {
-			return targetIndex;
+			return targetIndices;
 		}
 		List<Integer> sourceIndex = new ArrayList<Integer>();
 		sourceIndex.add(this.sourceIndex);

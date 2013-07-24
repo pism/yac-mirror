@@ -87,7 +87,7 @@ public class Component {
 		return simulated;
 	}
 
-	public Map<Integer, TransientGridRef> getTransientRefs() {
+	public Map<Integer, TransientGridRef> getTransientGridRefs() {
 		return transientGridRefs;
 	}
 
