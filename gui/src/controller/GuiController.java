@@ -195,9 +195,10 @@ public class GuiController {
 
 		// if target checkbox for couple
 		if (model.hasLastSelectedTransient(align.getOther())) {
-			Connection connection = model.setConnection(align, index);
-			drawArrow(align.getOther(), align, connection.getSourceIndex(),
-					index);
+			model.setConnection(align, index);
+			int sourceIndex = model.getConnection(align, index)
+					.getSourceIndex();
+			drawArrow(align.getOther(), align, sourceIndex, index);
 			resetLastSelectedTransientPanelIndices();
 			// expandTransientPanel(align.getOther(),
 			// connection.getSourceIndex());
@@ -219,16 +220,16 @@ public class GuiController {
 
 	public void uncheckCheckBox(Align align, int index) {
 		// if source has been checked again
-		String transientStandardName = model.getTransientStandardName(align,
-				index);
 		if (model.isSource(align, index)
-				&& model.hasSeveral(align.getOther(), transientStandardName)) {
+				&& model.hasSeveral(align.getOther(), index)) {
 			checkCheckBox(align, index);
 			return;
 		}
 
 		// if unchecked
 		resetLastSelectedTransientPanelIndices();
+		
+		// TODO do not remove connection if source has been checked again
 		model.removeConnection(align, index);
 		removeLines(align, index);
 		uncheckUnconnectedTransientCheckBoxes(align);
@@ -251,37 +252,40 @@ public class GuiController {
 			}
 
 			// TODO test: showing up message at boxselect
-//			JOptionPane.showMessageDialog(parent, left + " -- " + right + "\n"
-//					+ "Eggs are not supposed to be green.");
-			
+			// JOptionPane.showMessageDialog(parent, left + " -- " + right +
+			// "\n"
+			// + "Eggs are not supposed to be green.");
+
 			String transientStandardName = model.getTransientStandardName(
 					align, index);
-//			TransientCouplingDialog dialog = new TransientCouplingDialog(transientStandardName,
-//					left, right);
-			CouplingDialog dialog = new CouplingDialog(transientStandardName, left, right);
+			// TransientCouplingDialog dialog = new
+			// TransientCouplingDialog(transientStandardName,
+			// left, right);
+			CouplingDialog dialog = new CouplingDialog(transientStandardName,
+					left, right);
 			dialog.pack();
 			dialog.setLocationRelativeTo(parent);
 			dialog.setVisible(true);
 		}
 	}
-	
-	public void setCouplingData(String transientStandardName, String grid1, 
+
+	public void setCouplingData(String transientStandardName, String grid1,
 			String grid2, List<String> interpolations) {
-		model.setCouplingData(transientStandardName, grid1, grid2, 
+		model.setCouplingData(transientStandardName, grid1, grid2,
 				interpolations);
 	}
-	
-	public void setCouplingData(String transientStandardName, String grid1, 
+
+	public void setCouplingData(String transientStandardName, String grid1,
 			String grid2, int sourceTimestep, int targetTimestep,
 			int couplingPeriod, String operation, int lag) {
-		model.setCouplingData(transientStandardName, grid1, grid2, 
+		model.setCouplingData(transientStandardName, grid1, grid2,
 				sourceTimestep, targetTimestep, couplingPeriod, operation, lag);
 	}
-	
-	public void setCouplingData(String transientStandardName, String grid1, 
-			String grid2, double maskValue, String outputDoneBy, 
+
+	public void setCouplingData(String transientStandardName, String grid1,
+			String grid2, double maskValue, String outputDoneBy,
 			boolean beforeInterpolation, boolean enforceWriteRestart) {
-		model.setCouplingData(transientStandardName, grid1, grid2, maskValue, 
+		model.setCouplingData(transientStandardName, grid1, grid2, maskValue,
 				outputDoneBy, beforeInterpolation, enforceWriteRestart);
 	}
 
@@ -437,13 +441,13 @@ public class GuiController {
 				targetPosition.y);
 		// TODO make arrow
 	}
-	
+
 	private void drawArrow(Align sourceAlign, Align targetAlign,
 			int sourceIndex, int targetIndex) {
 		Point sourcePosition = getCheckBoxPosition(sourceAlign, sourceIndex);
 		Point targetPosition = getCheckBoxPosition(targetAlign, targetIndex);
-		glassPane.addArrow(sourcePosition.x, sourcePosition.y, targetPosition.x,
-				targetPosition.y);
+		glassPane.addArrow(sourcePosition.x, sourcePosition.y,
+				targetPosition.x, targetPosition.y);
 	}
 
 	private void removeLines(Align align, int index) {
