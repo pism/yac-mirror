@@ -46,6 +46,12 @@ public class Model {
 		coupling = new Coupling();
 	}
 
+	/**
+	 * Loads given Component at given align.
+	 * 
+	 * @param component to be loaded
+	 * @param align		which side (LEFT or RIGHT)
+	 */
 	public void loadComponent(Component component, Align align) {
 		// will existing component be overwritten?
 		checkComponentOverwrite(align);
@@ -421,40 +427,21 @@ public class Model {
 		connections.removeConnection(align, index);
 	}
 
-	// TODO Dummies. replace by Coupling
-//	private Map<String[], List<String>> coupleInterpolations;
-//	private Map<String[], List<String>> coupleTimingData;
-
 	public void setCouplingData(String transientStandardName, String grid1,
 			String grid2, List<String> interpolations) {
-		
-		
-		
-		if (coupleInterpolations == null) {
-			coupleInterpolations = new HashMap<String[], List<String>>();
-		}
-		String[] id = new String[] { transientStandardName, grid1, grid2 };
-		coupleInterpolations.put(id, interpolations);
-
-		// TODO use Coupling for saving information
+		// TODO implement
 	}
 
 	public void setCouplingData(String transientStandardName, String grid1,
 			String grid2, int sourceTimestep, int targetTimestep,
 			int couplingPeriod, String operation, int lag) {
-		if (coupleTimingData == null) {
-			coupleTimingData = new HashMap<String[], List<String>>();
-		}
-		String[] id = new String[] { transientStandardName, grid1, grid2 };
-		List<String> timingData = new ArrayList<String>();
-
-		// TODO use Coupling for saving information
+		// TODO implement
 	}
 
 	public void setCouplingData(String transientStandardName, String grid1,
 			String grid2, double maskValue, String outputDoneBy,
 			boolean beforeInterpolation, boolean enforceWriteRestart) {
-		// TODO
+		// TODO implement
 	}
 
 	/**
@@ -522,20 +509,4 @@ public class Model {
 			right = half;
 		}
 	}
-
-	private static List<String> getTransientStandardNames(Component component,
-			Map<Integer, Transient> transients) {
-		List<String> transientStandardNames = new ArrayList<String>();
-		Map<Integer, TransientGridRef> transientGridRefs = component
-				.getTransientGridRefs();
-		for (int i = 0; i < transientGridRefs.size(); i++) {
-			TransientGridRef transientGridRef = transientGridRefs.get(i);
-			String transientStandardName = transients.get(
-					transientGridRef.getTransientRef())
-					.getTransientStandardName();
-			transientStandardNames.add(i, transientStandardName);
-		}
-		return transientStandardNames;
-	}
-
 }
