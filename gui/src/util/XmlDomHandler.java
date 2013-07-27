@@ -538,9 +538,9 @@ public class XmlDomHandler {
 			Element transients2 = doc.createElement(Dom.TRANSIENTS);
 			component2.appendChild(transients2);
 			Map<Integer, TransientGridRef> transientRefs1 = model
-					.getComponentTransientRefs(Align.LEFT);
+					.getComponentTransientGridRefs(Align.LEFT);
 			Map<Integer, TransientGridRef> transientRefs2 = model
-					.getComponentTransientRefs(Align.RIGHT);
+					.getComponentTransientGridRefs(Align.RIGHT);
 			List<Integer> ids1 = new ArrayList<Integer>(transientRefs1.keySet());
 			List<Integer> ids2 = new ArrayList<Integer>(transientRefs2.keySet());
 			Collections.sort(ids1);

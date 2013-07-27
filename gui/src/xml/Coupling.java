@@ -84,6 +84,9 @@ public class Coupling {
 		return components;
 	}
 
+	/**
+	 * @return transients as Map of <code>transientId:Transient</code>
+	 */
 	public Map<Integer, Transient> getTransients() {
 		return transients;
 	}

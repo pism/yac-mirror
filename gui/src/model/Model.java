@@ -76,15 +76,13 @@ public class Model {
 		// new couple
 		int component1Id = left.component.getId();
 		int component2Id = right.component.getId();
-		List<TransientCouple> transientCouples = 
-				new ArrayList<TransientCouple>();
-		Couple couple = new Couple(component1Id, component2Id, 
-				transientCouples);
+		List<TransientCouple> transientCouples = new ArrayList<TransientCouple>();
+		Couple couple = new Couple(component1Id, component2Id, transientCouples);
 		coupling.addCouple(couple);
-		
+
 		// activeCoupleId
-		activeCoupleId = LittleHelper.createCoupleId(component1Id, 
-				component2Id);
+		activeCoupleId = LittleHelper
+				.createCoupleId(component1Id, component2Id);
 	}
 
 	/**
@@ -169,7 +167,7 @@ public class Model {
 			// create connection
 			connections.addConnection(sourceAlign, sourceIndex, targetIndex);
 		}
-		
+
 		// activeCoupleId
 		activeCoupleId = LittleHelper.createCoupleId(id1, id2);
 	}
@@ -206,48 +204,144 @@ public class Model {
 		return getHalf(align).component.getSimulated();
 	}
 
+	/**
+	 * Retrieves all standard transient names of the TransientGridRef objects
+	 * that belong to given half.
+	 * 
+	 * <p>
+	 * TODO: Optimization: create member List<String> transientStandardNames to
+	 * half and assign values if this method is executed the first time (lazy
+	 * initialization).
+	 * 
+	 * @param align
+	 *            which half (LEFT or RIGHT)
+	 * @return transient standard names of given half
+	 */
 	public List<String> getTransientStandardNames(Align align) {
 		List<String> transientStandardNames = new ArrayList<String>();
 		for (TransientGridRef transientGridRef : getHalf(align)
 				.transientGridRefs) {
-			Transient t = 
-			transientStandardNames.add(transientGridRef.getTransientRef());
+			int transientId = transientGridRef.getTransientRef();
+			Transient t = coupling.getTransients().get(transientId);
+			transientStandardNames.add(t.getTransientStandardName());
 		}
-		return getHalf(align).transientStandardNames;
+		return transientStandardNames;
 	}
 
-	public boolean hasSeveral(Align align, String transientStandardName) {
+	/**
+	 * Checks if the Transient at index is referenced more than once in the 
+	 * TransientGridRefs of given half.
+	 * 
+	 * @param align	at which side (LEFT or RIGHT)
+	 * @param index	referencing TransientGridRef
+	 * @return true if Transient is referenced more than once
+	 */
+	public boolean hasSeveral(Align align, int index) {
+		List<TransientGridRef> transientGridRefs = getHalf(align)
+				.transientGridRefs;
+		int transientId = transientGridRefs.get(index).getTransientRef();
 		int number = 0;
-		for (String name : getHalf(align).transientStandardNames) {
-			if (name.equals(transientStandardName)) {
+		for (TransientGridRef transientGridRef : transientGridRefs) {
+			if (transientGridRef.getTransientRef() == transientId) {
 				++number;
 			}
 		}
 		return (number > 1);
 	}
 
+	/**
+	 * Retrieves all grid names of the TransientGridRef objects that belong to 
+	 * given half.
+	 * 
+	 * <p>
+	 * TODO: Optimization: create member List<String> gridNames to
+	 * half and assign values if this method is executed the first time (lazy
+	 * initialization).
+	 * 
+	 * @param align
+	 *            which half (LEFT or RIGHT)
+	 * @return grid names of given half
+	 */
 	public List<String> getGridNames(Align align) {
-		return getHalf(align).gridNames;
+		List<String> gridNames = new ArrayList<String>();
+		for (TransientGridRef transientGridRef : getHalf(align)
+				.transientGridRefs) {
+			int gridId = transientGridRef.getGridRef();
+			Grid g = coupling.getGrids().get(gridId);
+			gridNames.add(g.getAliasName());
+		}
+		return gridNames;
 	}
 
+	/**
+	 * Gets transient standard name of Transient referenced by TransientGridRef 
+	 * at given index at given half.
+	 * 
+	 * <p>
+	 * TODO: Optimization: use List<String> transientStandardNames as new 
+	 * member of half.
+	 * 
+	 * @param align	which half (LEFT or RIGHT)
+	 * @param index	position in TransientGridRefs
+	 * @return transient standard name
+	 */
 	public String getTransientStandardName(Align align, int index) {
-		return getHalf(align).transientStandardNames.get(index);
+		int transientId = getHalf(align).transientGridRefs.get(index)
+				.getTransientRef();
+		return coupling.getTransients().get(transientId)
+				.getTransientStandardName();
 	}
 
+	/**
+	 * Gets alias name of Grid referenced by TransientGridRef at given index at 
+	 * given half.
+	 * 
+	 * <p>
+	 * TODO: Optimization: use List<String> gridNames as new 
+	 * member of half.
+	 * 
+	 * @param align	which half (LEFT or RIGHT)
+	 * @param index	position in TransientGridRefs
+	 * @return alias name of Grid
+	 */
 	public String getGridName(Align align, int index) {
-		return getHalf(align).gridNames.get(index);
+		int gridId = getHalf(align).transientGridRefs.get(index).getGridRef();
+		return coupling.getGrids().get(gridId).getAliasName();
+	}
+	
+	/**
+	 * Gets list of TransientGridRefs of given half. The list is sorted by 
+	 * transient standard names of references Transients.
+	 * 
+	 * @param align	which half (LEFT or RIGHT)
+	 * @return sorted list of TransientGridRefs
+	 */
+	public List<TransientGridRef> getTransientGridRefs(Align align) {
+		return getHalf(align).transientGridRefs;
 	}
 
-	public Map<Integer, TransientGridRef> getComponentTransientRefs(Align align) {
+	/**
+	 * Gets map of TransientGridRef as in Component of given half.
+	 * 
+	 * @param align which half (LEFT or RIGHT)
+	 * @return TransientGridRefs as map of (transientGridRef-ID : TransientGridRef)
+	 */
+	public Map<Integer, TransientGridRef> getComponentTransientGridRefs(Align align) {
 		return getHalf(align).component.getTransientGridRefs();
 	}
 
+	/**
+	 * @return transients as map of (transientID : Transient)
+	 */
 	public Map<Integer, Transient> getTransients() {
-		return transients;
+		return coupling.getTransients();
 	}
 
+	/**
+	 * @return grids as map of (gridId : Grid)
+	 */
 	public Map<Integer, Grid> getGrids() {
-		return grids;
+		return coupling.getGrids();
 	}
 
 	public boolean hasLastSelectedTransient(Align align) {
@@ -266,83 +360,76 @@ public class Model {
 		getHalf(align).lastSelectedTransientPanelIndex = NONE;
 	}
 
+	/**
+	 * Checks if there is an incoming or outgoing connection at given align at 
+	 * given index.
+	 * 
+	 * @param align	which side (LEFT or RIGHT)
+	 * @param index	index of TransientGridRef
+	 * @return true if connection exists
+	 */
 	public boolean isConnected(Align align, int index) {
-		for (Connection connection : connections) {
-			if (connection.getSourceAlign() == align
-					&& connection.containsAsSource(index)) {
-				return true;
-			} else if (connection.getTargetAlign() == align
-					&& connection.containsAsTarget(index)) {
-				return true;
-			}
-		}
-		return false;
+		return connections.connectionExists(align, index);
 	}
 
+	/**
+	 * Checks if a connection at given align and given index is a source.
+	 * 
+	 * @param align which side (LEFT or RIGHT)
+	 * @param index index of TransientGridRef
+	 * @return true if connection is source
+	 */
 	public boolean isSource(Align align, int index) {
-		if (!isConnected(align, index)) {
-			return false;
-		}
-		for (Connection connection : connections) {
-			if (connection.getSourceAlign() == align
-					&& connection.containsAsSource(index)) {
-				return true;
-			}
-		}
-		return false;
+		return connections.isSource(align, index);
 	}
 
+	/**
+	 * Gets the connection that has either source or target at given align and 
+	 * given index.
+	 * 
+	 * @param align	which side (LEFT or RIGHT)
+	 * @param index index of TransientGridRef
+	 * @return connection at given align and index
+	 */
 	public Connection getConnection(Align align, int index) {
-		if (!isConnected(align, index)) {
-			return null;
-		}
-		Connection connected = null;
-		for (Connection connection : connections) {
-			if (connection.getSourceAlign() == align
-					&& connection.containsAsSource(index)) {
-				return connection;
-			} else if (connection.getTargetAlign() == align
-					&& connection.containsAsTarget(index)) {
-				return connection;
-			}
-		}
-		return connected;
+		return connections.get(align, index);
 	}
 
-	public Connection setConnection(Align align, int index) {
+	/**
+	 * Creates and saves new Connection from last selected TransientGridRef to 
+	 * given align and index.
+	 * 
+	 * @param align	target side (LEFT or RIGHT)
+	 * @param index	target index
+	 */
+	public void setConnection(Align align, int index) {
 		int otherIndex = getHalf(align.getOther()).lastSelectedTransientPanelIndex;
 		if (otherIndex == NONE) {
 			throw new Error("Cannot create connection.");
 		}
-		// new Connection from there (has been selected first) to here
-		Connection connection = new Connection(align.getOther(), otherIndex,
-				index);
-		connections.add(connection);
-		return connection;
+		// add Connection from there (has been selected first) to here
+		connections.addConnection(align.getOther(), otherIndex, index);
 	}
 
+	/**
+	 * Removes Connection at given align and given index.
+	 * 
+	 * @param align side where to remove (LEFT or RIGHT)
+	 * @param index	index where to remove
+	 */
 	public void removeConnection(Align align, int index) {
-		List<Connection> toBeRemoved = new ArrayList<Connection>();
-		for (Connection connection : connections) {
-			if (connection.getSourceAlign() == align
-					&& connection.containsAsSource(index)) {
-				toBeRemoved.add(connection);
-			} else if (connection.getTargetAlign() == align
-					&& connection.containsAsTarget(index)) {
-				toBeRemoved.add(connection);
-			}
-		}
-		if (!toBeRemoved.isEmpty()) {
-			connections.removeAll(toBeRemoved);
-		}
+		connections.removeConnection(align, index);
 	}
 
 	// TODO Dummies. replace by Coupling
-	private Map<String[], List<String>> coupleInterpolations;
-	private Map<String[], List<String>> coupleTimingData;
+//	private Map<String[], List<String>> coupleInterpolations;
+//	private Map<String[], List<String>> coupleTimingData;
 
 	public void setCouplingData(String transientStandardName, String grid1,
 			String grid2, List<String> interpolations) {
+		
+		
+		
 		if (coupleInterpolations == null) {
 			coupleInterpolations = new HashMap<String[], List<String>>();
 		}
@@ -414,6 +501,10 @@ public class Model {
 			return left;
 		}
 		return right;
+	}
+
+	private Couple getActiveCouple() {
+		return coupling.getCouples().get(activeCoupleId);
 	}
 
 	/**
