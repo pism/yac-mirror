@@ -35,7 +35,6 @@ public class MenuPanel extends JPanel {
 				"/img/settings.png");
 		JButton settingsButton = new JButton(leftButtonIcon);
 		settingsButton.addActionListener(new ActionListener() {
-		    //This method will be called whenever you click the button.
 		    @SuppressWarnings("unused")
 			public void actionPerformed(ActionEvent e) {
 		        new CoupleSelectionGui();

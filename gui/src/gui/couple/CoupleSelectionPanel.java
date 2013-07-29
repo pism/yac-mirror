@@ -32,12 +32,13 @@ public class CoupleSelectionPanel extends JPanel {
 		
 		// add couple panels
 		addCouplePanel();
-		addCouplePanel();		
+		addCouplePanel();
 		add(Box.createVerticalGlue());
 	}
 	
-	private void addCouplePanel() {
-		CouplePanel couplePanel = new CouplePanel(couplePanels.size() + 1);
+	public void addCouplePanel() {
+		int index = couplePanels.size() + 1;
+		CouplePanel couplePanel = new CouplePanel(index);
 		couplePanels.add(couplePanel);
 		add(couplePanel);
 		add(Box.createRigidArea(new Dimension(0, MARGIN)));

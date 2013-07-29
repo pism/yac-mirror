@@ -115,6 +115,7 @@ public class GuiController {
 		File componentFile = XmlFileChooser.chooseFileOpen(gui
 				.getContentPanel());
 		if (componentFile == null) {
+			// TODO error message
 			return;
 		}
 		XmlDomHandler domHandler = new XmlDomHandler(componentFile.getPath());
