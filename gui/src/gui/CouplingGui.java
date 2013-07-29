@@ -1,7 +1,6 @@
 package gui;
 
 import java.awt.BorderLayout;
-import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -9,7 +8,6 @@ import java.awt.event.KeyEvent;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -18,7 +16,6 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 
 import util.Align;
-
 import controller.GuiController;
 
 public class CouplingGui extends JFrame {
@@ -60,6 +57,7 @@ public class CouplingGui extends JFrame {
 	 */
 	public void createAndShowGui() {
 		
+		// init base panel
 		JPanel base = new JPanel();
 		base.setLayout(new BorderLayout());
 		setContentPane(base);
@@ -70,10 +68,8 @@ public class CouplingGui extends JFrame {
 		setSize(700, 480);
 		setLocationRelativeTo(null);
 		
-		// init menu bar
+		// init menu panel
 		menuPanel = new MenuPanel();
-//		menuPanel.setBorder(BorderFactory.createEmptyBorder(MARGIN, MARGIN, 
-//				MARGIN, MARGIN));
 		base.add(menuPanel, BorderLayout.PAGE_START);
 		
 		// init content panel
@@ -89,7 +85,7 @@ public class CouplingGui extends JFrame {
 		contentPanel.add(componentPanelLeft);
 		contentPanel.add(componentPanelRight);
 		
-		// general settings
+		// init settings panel
 		settingsPanel = new SettingsPanel();
 		base.add(settingsPanel, BorderLayout.PAGE_END);
 		settingsPanel.setVisible(false);
@@ -104,7 +100,7 @@ public class CouplingGui extends JFrame {
 		guiController.registerCouplingGui(this);
 		initMenuBar();
 		
-		// set visible		
+		// show
 		setVisible(true);
 	}
 	

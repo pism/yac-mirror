@@ -1,6 +1,9 @@
 package gui;
 
 import java.awt.BorderLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -26,6 +29,13 @@ public class MenuPanel extends JPanel {
 		
 		ImageIcon leftButtonIcon = createImageIcon("/img/settings.png");
 		JButton settingsButton = new JButton(leftButtonIcon);
+		settingsButton.addActionListener(new ActionListener() {
+		    //This method will be called whenever you click the button.
+		    @SuppressWarnings("unused")
+			public void actionPerformed(ActionEvent e) {
+		        new ComponentGui();
+		    }
+		});
 		add(settingsButton, BorderLayout.LINE_START);
 		
 		hint = new JLabel(HINT_EMPTY);
