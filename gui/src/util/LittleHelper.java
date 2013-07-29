@@ -3,11 +3,15 @@
  */
 package util;
 
+import gui.MenuPanel;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import javax.swing.ImageIcon;
 
 import xml.Component;
 import xml.Couple;
@@ -75,4 +79,16 @@ public class LittleHelper {
 		}		
 		return sorted;
 	}
+	
+	/** 
+	 * @returns ImageIcon, or null if the path was invalid. 
+	 */
+    public static ImageIcon createImageIcon(String path) {
+        java.net.URL imgURL = MenuPanel.class.getResource(path);
+        if (imgURL != null) {
+            return new ImageIcon(imgURL);
+        }
+		System.err.println("Couldn't find file: " + path);
+		return null;
+    }
 }

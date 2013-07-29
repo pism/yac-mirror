@@ -1,5 +1,7 @@
 package gui;
 
+import gui.couple.CoupleSelectionGui;
+
 import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -10,6 +12,8 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+
+import util.LittleHelper;
 
 public class MenuPanel extends JPanel {
 
@@ -27,13 +31,14 @@ public class MenuPanel extends JPanel {
 		setLayout(new BorderLayout());
 		setBorder(BorderFactory.createEtchedBorder());
 		
-		ImageIcon leftButtonIcon = createImageIcon("/img/settings.png");
+		ImageIcon leftButtonIcon = LittleHelper.createImageIcon(
+				"/img/settings.png");
 		JButton settingsButton = new JButton(leftButtonIcon);
 		settingsButton.addActionListener(new ActionListener() {
 		    //This method will be called whenever you click the button.
 		    @SuppressWarnings("unused")
 			public void actionPerformed(ActionEvent e) {
-		        new ComponentGui();
+		        new CoupleSelectionGui();
 		    }
 		});
 		add(settingsButton, BorderLayout.LINE_START);
@@ -42,16 +47,4 @@ public class MenuPanel extends JPanel {
 		hint.setHorizontalAlignment(SwingConstants.CENTER);
 		add(hint, BorderLayout.CENTER);
 	}
-	
-	/** 
-	 * @returns ImageIcon, or null if the path was invalid. 
-	 */
-    private static ImageIcon createImageIcon(String path) {
-        java.net.URL imgURL = MenuPanel.class.getResource(path);
-        if (imgURL != null) {
-            return new ImageIcon(imgURL);
-        }
-		System.err.println("Couldn't find file: " + path);
-		return null;
-    }
 }

@@ -105,8 +105,7 @@ public class ComponentPanel extends JPanel {
 			
 			// fill space on bottom to make transients start on top
 			c.weighty = 1;
-			bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)),
-					c);
+			bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)), c);
 		}
 
 		validate();
