@@ -61,14 +61,14 @@ public class Coupling {
 		for (Transient t : component.getTransients().values()) {
 			String transientStandardName = t.getTransientStandardName();
 			if (!transientsContain(transientStandardName)) {
-				this.transients.put(this.transients.size(), t);
+				this.transients.put(this.transients.size()+1, t);
 			}
 		}
 
 		for (Grid g : component.getGrids().values()) {
 			String aliasName = g.getAliasName();
 			if (!gridsContain(aliasName)) {
-				this.grids.put(this.grids.size(), g);
+				this.grids.put(this.grids.size()+1, g);
 			}
 		}
 	}

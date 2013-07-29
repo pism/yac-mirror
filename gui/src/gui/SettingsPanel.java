@@ -1,6 +1,5 @@
 package gui;
 
-import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 
 import javax.swing.BorderFactory;

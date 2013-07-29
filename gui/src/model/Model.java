@@ -1,7 +1,6 @@
 package model;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -12,7 +11,6 @@ import xml.Component;
 import xml.Couple;
 import xml.Coupling;
 import xml.Grid;
-import xml.TimestepUnit;
 import xml.Transient;
 import xml.TransientCouple;
 import xml.TransientGridRef;
@@ -21,10 +19,10 @@ public class Model {
 
 	private static final int NONE = -1;
 
-	private class Half {
-		private Component component;
-		private List<TransientGridRef> transientGridRefs;
-		private int lastSelectedTransientPanelIndex;
+	protected class Half {
+		public Component component;
+		protected List<TransientGridRef> transientGridRefs;
+		protected int lastSelectedTransientPanelIndex;
 
 		public Half() {
 			transientGridRefs = new ArrayList<TransientGridRef>();
@@ -32,12 +30,12 @@ public class Model {
 		}
 	}
 
-	private Half left;
-	private Half right;
-	private Connections connections;
-	private String activeCoupleId;
+	protected Half left;
+	protected Half right;
+	protected Connections connections;
+	protected String activeCoupleId;
 
-	private Coupling coupling;
+	protected Coupling coupling;
 
 	public Model() {
 		left = new Half();
@@ -59,7 +57,9 @@ public class Model {
 		// create and set up Half
 		Half half = new Half();
 		half.component = component;
+		loadTransientGridRefs(half, component);
 		setHalf(align, half);
+		coupling.addComponent(component);
 	}
 
 	/**
@@ -76,8 +76,8 @@ public class Model {
 		checkBothComponentsLoaded();
 
 		// components (incl. transients, grids)
-		coupling.addComponent(left.component);
-		coupling.addComponent(right.component);
+//		coupling.addComponent(left.component);
+//		coupling.addComponent(right.component);
 
 		// new couple
 		int component1Id = left.component.getId();
@@ -132,18 +132,12 @@ public class Model {
 		// left
 		int id1 = couple.getComponent1Id();
 		left.component = coupling.getComponents().get(id1);
-		left.transientGridRefs = new ArrayList<TransientGridRef>(left.component
-				.getTransientGridRefs().values());
-		left.transientGridRefs = LittleHelper
-				.sortByTransientRef(left.transientGridRefs);
+		loadTransientGridRefs(left, left.component);
 
 		// right
 		int id2 = couple.getComponent2Id();
 		right.component = coupling.getComponents().get(id2);
-		right.transientGridRefs = new ArrayList<TransientGridRef>(
-				right.component.getTransientGridRefs().values());
-		right.transientGridRefs = LittleHelper
-				.sortByTransientRef(right.transientGridRefs);
+		loadTransientGridRefs(right, right.component);
 
 		// connections
 		for (TransientCouple transientCouple : couple.getTransientCouples()) {
@@ -233,27 +227,7 @@ public class Model {
 		}
 		return transientStandardNames;
 	}
-
-	/**
-	 * Checks if the Transient at index is referenced more than once in the 
-	 * TransientGridRefs of given half.
-	 * 
-	 * @param align	at which side (LEFT or RIGHT)
-	 * @param index	referencing TransientGridRef
-	 * @return true if Transient is referenced more than once
-	 */
-	public boolean hasSeveral(Align align, int index) {
-		List<TransientGridRef> transientGridRefs = getHalf(align)
-				.transientGridRefs;
-		int transientId = transientGridRefs.get(index).getTransientRef();
-		int number = 0;
-		for (TransientGridRef transientGridRef : transientGridRefs) {
-			if (transientGridRef.getTransientRef() == transientId) {
-				++number;
-			}
-		}
-		return (number > 1);
-	}
+	
 
 	/**
 	 * Retrieves all grid names of the TransientGridRef objects that belong to 
@@ -277,6 +251,27 @@ public class Model {
 			gridNames.add(g.getAliasName());
 		}
 		return gridNames;
+	}
+
+	/**
+	 * Checks if the Transient at index is referenced more than once in the 
+	 * TransientGridRefs of given half.
+	 * 
+	 * @param align	at which side (LEFT or RIGHT)
+	 * @param index	referencing TransientGridRef
+	 * @return true if Transient is referenced more than once
+	 */
+	public boolean hasSeveral(Align align, int index) {
+		List<TransientGridRef> transientGridRefs = getHalf(align)
+				.transientGridRefs;
+		int transientId = transientGridRefs.get(index).getTransientRef();
+		int number = 0;
+		for (TransientGridRef transientGridRef : transientGridRefs) {
+			if (transientGridRef.getTransientRef() == transientId) {
+				++number;
+			}
+		}
+		return (number > 1);
 	}
 
 	/**
@@ -508,5 +503,19 @@ public class Model {
 		} else {
 			right = half;
 		}
+	}
+	
+	/**
+	 * Loads TransientGridRefs from given Component into given half. Takes care 
+	 * of sorting the list by transientRef.
+	 * 
+	 * @param half		where to save the transientGridRefs
+	 * @param component	where to take transientGridRefs from
+	 */
+	private void loadTransientGridRefs(Half half, Component component) {
+		half.transientGridRefs = new ArrayList<TransientGridRef>(component
+				.getTransientGridRefs().values());
+		half.transientGridRefs = LittleHelper
+				.sortByTransientRef(half.transientGridRefs);
 	}
 }

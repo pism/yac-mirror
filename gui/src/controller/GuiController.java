@@ -141,7 +141,7 @@ public class GuiController {
 			} // RIGHT_LOADED
 			break;
 		case FULLY_LOADED:
-			// warning: save?
+			// TODO warning: save?
 			// unload other side
 			if (align.isLeft()) {
 				goToStateLeftLoaded(); // FULLY_LOADED -> LEFT_LOADED
@@ -150,7 +150,7 @@ public class GuiController {
 			}
 			break;
 		default:
-			// error
+			// TODO error
 			break;
 		}
 	}

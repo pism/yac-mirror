@@ -47,6 +47,7 @@ public class CouplingGui extends JFrame {
 	private static final String TITLE = "Coupling GUI";
 	private static final int MARGIN = 10;
 	
+	private JPanel menuPanel;
 	private JPanel contentPanel;
 	private JPanel settingsPanel;
 	private ComponentPanel componentPanelLeft;
@@ -67,7 +68,13 @@ public class CouplingGui extends JFrame {
 		setTitle(TITLE);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setSize(700, 480);
-		setLocationRelativeTo(null);	
+		setLocationRelativeTo(null);
+		
+		// init menu bar
+		menuPanel = new MenuPanel();
+//		menuPanel.setBorder(BorderFactory.createEmptyBorder(MARGIN, MARGIN, 
+//				MARGIN, MARGIN));
+		base.add(menuPanel, BorderLayout.PAGE_START);
 		
 		// init content panel
 		contentPanel = new JPanel();
