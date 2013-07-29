@@ -21,7 +21,7 @@ public class Model {
 
 	protected class Half {
 		public Component component;
-		protected List<TransientGridRef> transientGridRefs;
+		public List<TransientGridRef> transientGridRefs;
 		protected int lastSelectedTransientPanelIndex;
 
 		public Half() {
@@ -512,7 +512,7 @@ public class Model {
 	 * @param half		where to save the transientGridRefs
 	 * @param component	where to take transientGridRefs from
 	 */
-	private void loadTransientGridRefs(Half half, Component component) {
+	private static void loadTransientGridRefs(Half half, Component component) {
 		half.transientGridRefs = new ArrayList<TransientGridRef>(component
 				.getTransientGridRefs().values());
 		half.transientGridRefs = LittleHelper

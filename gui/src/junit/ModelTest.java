@@ -3,7 +3,9 @@ package junit;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import model.Model;
 
@@ -11,6 +13,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import util.Align;
+import util.LittleHelper;
 import util.XmlDomHandler;
 import xml.Component;
 import xml.Grid;
@@ -18,9 +21,9 @@ import xml.Transient;
 import xml.TransientGridRef;
 
 public class ModelTest extends Model {
-	
+
 	private final static String COMPONENT1 = "res/xml/component1.xml";
-	
+
 	/** Component validating to component.xsd */
 	private Component dummyComponent;
 
@@ -41,10 +44,47 @@ public class ModelTest extends Model {
 	}
 
 	@Test
-	public void testLoadComponent() {
+	public void testLoadComponent_leftFirst() {
 		Component component = new XmlDomHandler(COMPONENT1).buildComponent();
 		loadComponent(component, Align.LEFT);
+		assertTrue(left != null);
 		assertTrue(left.component.equals(component));
+
+		List<TransientGridRef> transientGridRefs = 
+				new ArrayList<TransientGridRef>(component
+						.getTransientGridRefs().values());
+		transientGridRefs = LittleHelper.sortByTransientRef(transientGridRefs);
+		assertTrue(left.transientGridRefs.equals(transientGridRefs));
+
+		int id = component.getId();
+		assertTrue(coupling.getComponents().containsKey(id));
+		Component couplingComponent = coupling.getComponents().get(id);
+		assertTrue(couplingComponent.getTransientGridRefs().equals(
+				component.getTransientGridRefs()));		
+		assertTrue(coupling.getTransients().equals(component.getTransients()));
+		assertTrue(coupling.getGrids().equals(component.getGrids()));
+	}
+	
+	@Test
+	public void testLoadComponent_rightFirst() {
+		Component component = new XmlDomHandler(COMPONENT1).buildComponent();
+		loadComponent(component, Align.RIGHT);
+		assertTrue(right != null);
+		assertTrue(right.component.equals(component));
+
+		List<TransientGridRef> transientGridRefs = 
+				new ArrayList<TransientGridRef>(component
+						.getTransientGridRefs().values());
+		transientGridRefs = LittleHelper.sortByTransientRef(transientGridRefs);
+		assertTrue(right.transientGridRefs.equals(transientGridRefs));
+
+		int id = component.getId();
+		assertTrue(coupling.getComponents().containsKey(id));
+		Component couplingComponent = coupling.getComponents().get(id);
+		assertTrue(couplingComponent.getTransientGridRefs().equals(
+				component.getTransientGridRefs()));		
+		assertTrue(coupling.getTransients().equals(component.getTransients()));
+		assertTrue(coupling.getGrids().equals(component.getGrids()));
 	}
 
 	@Test
@@ -68,7 +108,7 @@ public class ModelTest extends Model {
 		Model newModel = model;
 		model.loadComponent(dummyComponent, Align.LEFT);
 		model.resetData();
-		assertTrue("model data is expected to be the same like new Model", 
+		assertTrue("model data is expected to be the same like new Model",
 				model.equals(newModel));
 	}
 
