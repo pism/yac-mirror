@@ -1019,3 +1019,20 @@ void yac_csearch ( int nbr_comps,
 
   *ierror = 0;
 }
+
+/* -------------------------------------------------------------------------------- */
+
+void yac_cget_nbr_fields ( int *nbr_fields ) {
+  nbr_fields = nbr_defined_fields;
+  return;
+}
+
+/* -------------------------------------------------------------------------------- */
+
+void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
+  if ( nbr_fields != nbr_defined_fields )
+    abort_message ( "ERROR: nbr of fields does not match.", __FILE__, __LINE__ );
+  field_ids = malloc(nbr_fields * sizeof(*field_ids));
+  memcpy ( field_ids, list_of_field_ids, nbr_defined_fields );
+  return;
+}

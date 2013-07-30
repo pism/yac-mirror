@@ -24,6 +24,9 @@
 !!  - yac_fput
 !!  - yac_fget
 !!
+!!  - yac_fget_nbr_fields
+!!  - yac_fget_field_ids
+!!
 !! @version 1.0
 !! @author Moritz Hanke <hanke@dkrz.de>
 !!         Rene Redler <rene.redler@mpimet.mpg.de>
@@ -1058,5 +1061,66 @@ module finterface_description
 
 #endif
 
-end module finterface_description
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for invoking query functions
+  !!
+  !----------------------------------------------------------------------
 
+  interface
+
+     subroutine yac_fget_nbr_fields ( nbr_fields )
+
+       integer, intent (out) :: nbr_fields
+
+     end subroutine yac_fget_nbr_fields
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  interface
+
+     subroutine yac_cget_nbr_fields ( nbr_fields ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int )        :: nbr_fields           !< [OUT]  number of components
+
+     end subroutine yac_cget_nbr_fields
+
+  end interface
+
+#endif
+
+  ! ---------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fget_field_ids ( nbr_fields, field_ids )
+
+       integer, intent (in)  :: nbr_fields
+       integer, intent (out) :: field_ids(nbr_fields)
+
+     end subroutine yac_fget_field_ids
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+  
+  interface
+
+     subroutine yac_cget_field_ids ( nbr_fields, field_ids ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int ), value :: nbr_fields            !< [IN]  number of components
+       integer ( kind=c_int )        :: field_ids(nbr_fields) !< [OUT] list of field IDS
+
+     end subroutine yac_cget_field_ids
+
+  end interface
+
+#endif
+
+end module finterface_description

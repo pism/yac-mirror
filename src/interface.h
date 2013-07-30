@@ -412,3 +412,33 @@ void yac_csearch ( int nbr_comps,
 #ifdef __WITHOUT_ISO_C_BINDING
 FCALLSCSUB5 ( yac_csearch, YAC_CSEARCH, yac_csearch, INT, INTV, INT, INTV, PINT )
 #endif
+
+/* -------------------------------------------------------------------------------- */
+
+/** query routines
+
+     \param nbr_fields         - number of fields defined on the calling process
+
+*/
+
+void yac_cget_nbr_fields ( int *nbr_fields );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB1 ( yac_cget_nbr_fields, YAC_CGET_NBR_FIELDS, yac_cget_nbr_fields, PINT )
+#endif
+
+/* -------------------------------------------------------------------------------- */
+
+/** query routines
+
+     \param nbr_fields         - number of fields defined on the calling process
+     \param field_ids          - list of delivered field IDs
+
+*/
+
+void yac_cget_field_ids ( int nbr_fields, int *field_ids );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_field_ids, YAC_CGET_FIELD_IDS, yac_cget_field_ids, INT, PINT )
+#endif
+

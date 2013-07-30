@@ -686,3 +686,29 @@ subroutine yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
    call yac_csearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
 
 end subroutine yac_fsearch
+
+! ------------------------ query routines -----------------------------
+
+subroutine yac_fget_nbr_fields ( nbr_fields )
+
+   use finterface_description, dummy => yac_fget_nbr_fields
+
+   integer, intent (out) :: nbr_fields
+
+   call yac_cget_nbr_fields ( nbr_fields )
+
+end subroutine yac_fget_nbr_fields
+
+! ---------------------------------------------------------------------
+
+subroutine yac_fget_field_ids ( nbr_fields, field_ids )
+
+   use finterface_description, dummy => yac_fget_field_ids
+
+   integer, intent (in)  :: nbr_fields
+   integer, intent (out) :: field_ids(nbr_fields)
+
+   call yac_cget_field_ids ( nbr_fields, field_ids )
+
+end subroutine yac_fget_field_ids
+
