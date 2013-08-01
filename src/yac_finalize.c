@@ -39,6 +39,7 @@ void yac_finalize ( ) {
 
   int ierror;
   int ierr;
+  int MPI_is_finalized;
 
   /* -------------------------------------------------------------------
      Check MPI Finalization
@@ -51,32 +52,26 @@ void yac_finalize ( ) {
     printf  ( "Error in MPI_Finalized %s \n", err_string );
   }
 
-  if ( !MPI_is_finalized ) {
+  if ( !MPI_is_finalized && yac_initialized_MPI) {
 
     /* -------------------------------------------------------------------
        Only finalise here when initialised by yac
        ------------------------------------------------------------------- */
 
-    if ( yac_initialized_MPI == 1) {
+    ierr = MPI_Finalize ();
 
-      ierr = MPI_Finalize ();
-
-      if ( ierr != MPI_SUCCESS ) {
-	ierror = MPI_Error_string ( ierr, err_string, &err_len );
-	printf  ( "Error in MPI_Finalize %s \n", err_string );
-      }
-
+    if ( ierr != MPI_SUCCESS ) {
+      ierror = MPI_Error_string ( ierr, err_string, &err_len );
+      printf  ( "Error in MPI_Finalize %s \n", err_string );
     }
 
-  }  
+  }
 
 #else
 
   /* -------------------------------------------------------------------
      Initialise variables
      ------------------------------------------------------------------- */
-
-  MPI_is_finalized  = 0;
 
 #endif
 
