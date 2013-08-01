@@ -164,7 +164,7 @@ test_couple_config_x_SOURCES = test_couple_config.c
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
 	-I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) -I$(srcdir)/../src/xml
 
-LDADD = ../src/libyac.a $(MPI_C_LIB) $(XML2_C_LIB) -lm -llapack
+LDADD = ../src/libyac.a $(MPI_C_LIB) $(XML2_C_LIB) -lm $(LAPACK_C_LIB)
 
 AM_FCFLAGS = -I../src $(MPI_FC_INCLUDE)
 
@@ -178,7 +178,7 @@ endif
 
 TESTS = $(test_PROGRAMS_) $(test_SCRIPTS_)
 
-FCLDADD = ../src/libyac.a $(MPI_FC_LIB) $(XML2_C_LIB) -llapack
+FCLDADD = ../src/libyac.a $(MPI_FC_LIB) $(XML2_C_LIB) $(LAPACK_C_LIB)
 
 test_def_elements.$(OBJEXT): utest.$(OBJEXT)
 test_def_elements_x_LDADD = utest.$(OBJEXT) $(FCLDADD)

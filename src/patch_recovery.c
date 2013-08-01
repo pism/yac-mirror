@@ -30,10 +30,20 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
+#include <assert.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
 
+#ifndef HAVE_LAPACKE
+#include "cfortran.h"
+#else
+#include <lapacke.h>
+#endif
 #include "utils.h"
 #include "patch_recovery.h"
 
@@ -422,18 +432,28 @@ void triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
 
 */
 
-static int dgels ( char trans, int M, int N, int NRHS,
-                   double *A, int LDA, double *B, int LDB, double *work, int lwork ) {
+#ifndef HAVE_LAPACKE
+#define LAPACK_COL_MAJOR 102
+static int
+LAPACKE_dgels_work(int matrix_order, char trans, int M, int N,
+                   int NRHS, double *A, int LDA, double *B, int LDB,
+                   double *work, int lwork)
+{
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  PROTOCCALLSFSUB11(DGELS,dgels,STRING,INT,INT,INT,DOUBLEV,
+                    INT,DOUBLEV,INT,DOUBLEV,INT,
+                    PINT);
 
-  extern void dgels_ ( char *trans, int *M, int *N, int *nrhs,
-                       double *A, int *lda, double *b, int *ldb, double *work,
-                       int *lwork, int *info);
   int info;
+  char trans_farg[2] = { trans, '\0' };
 
-  dgels_( &trans, &M, &N, &NRHS, A, &LDA, B, &LDB, work, &lwork, &info);
+  CCALLSFSUB11(DGELS,dgels,STRING,INT,INT,INT,DOUBLEV,
+               INT,DOUBLEV,INT,DOUBLEV,INT,
+               PINT,trans_farg,M,N,NRHS,A,LDA,B,LDB,work,lwork,info);
 
   return info;
 }
+#endif
 
 void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point * coordinates, struct point reference, double *P ) {
 
@@ -487,7 +507,8 @@ void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, doub
 
   work = malloc ( lwork * sizeof(*work) );
 
-  info = dgels ( 'N', nbr_points, nbr_coeff, 1, P, nbr_points, b, nbr_points, work, lwork);
+  info = LAPACKE_dgels_work(LAPACK_COL_MAJOR,'N', nbr_points, nbr_coeff,
+                            1, P, nbr_points, b, nbr_points, work, lwork);
 
   for ( i = 0; i < nbr_coeff; ++i ) a[i] = b[i];
 

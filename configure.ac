@@ -148,6 +148,21 @@ AM_CONDITIONAL([USE_C_XML2],[test x$have_xml2_c_bindings = xyes])
 AS_IF([test x"$have_xml2_c_bindings" = xyes],
   [AC_DEFINE([USE_XML2],[1],[enable library parts making use of xml2])])
 
+dnl
+dnl ----------------------------------------------------------------------
+dnl   test for LAPACK library functions LAPACKE_dgels/dgels
+dnl
+ACX_C_PACKAGE([lapack],[lapacke.h],,,,[LAPACKE_dgels_work],[lapacke lapack essl],
+  [[-llapack],[-lessl]],,
+  [AC_MSG_NOTICE([cannot link LAPACK library with C interface])])
+AS_IF([test x"$have_lapack_c_bindings" = xyes],
+  [AC_DEFINE([HAVE_LAPACKE],[1],[Make direct use of LAPACK C interface])],
+  [ACX_FORTRAN_PACKAGE([lapack],,,,,
+     [dgels],[lapack essl],,,
+     [AC_MSG_FAILURE([LAPACK function dgels is required but dnl
+neither C nor Fortran version can be linked.])])
+   LAPACK_C_LIB=$LAPACK_FC_LIB])
+
 # output
 AC_CONFIG_FILES([tests/test_mpi_communicator.sh			\
 	tests/test_mpi_direct_data_exchange_coll.sh		\
