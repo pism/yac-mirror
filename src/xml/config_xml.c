@@ -232,30 +232,30 @@ static int get_number_of_grid_elements(const xmlNodePtr coupling);
 
 static int get_number_of_couple_elements(const xmlNodePtr coupling_node);
 
-static const xmlNodePtr get_child_element_by_id_attribute(
+static xmlNodePtr get_child_element_by_id_attribute(
       const xmlNodePtr parent_node, const int id_value);
 
-static const xmlNodePtr get_child_element_by_attribute(const xmlNodePtr node,
+static xmlNodePtr get_child_element_by_attribute(const xmlNodePtr node,
       const char * attribute_name, const char * attribute_value);
 
 static int get_transient_couple_attribute_value(const int couple_index,
       const int transient_couple_index, const char * attribute_name);
 
-static const xmlNodePtr get_component_node(const int component_index);
+static xmlNodePtr get_component_node(const int component_index);
 
-static const xmlNodePtr get_couple_node(const int couple_index);
+static xmlNodePtr get_couple_node(const int couple_index);
 
-static const xmlNodePtr get_transient_couple_node(const int couple_index,
+static xmlNodePtr get_transient_couple_node(const int couple_index,
       const int transient_couple_index);
 
-static const xmlNodePtr get_interpolation_node(const int couple_index,
+static xmlNodePtr get_interpolation_node(const int couple_index,
       const int transient_couple_index, const int interpolation_index);
 
-static const xmlNodePtr nth_node(xmlNodePtr parent_node, int n);
+static xmlNodePtr nth_node(xmlNodePtr parent_node, int n);
 
-static const xmlAttrPtr nth_attribute(xmlNodePtr parent_node, int n);
+static xmlAttrPtr nth_attribute(xmlNodePtr parent_node, int n);
 
-static const xmlNodePtr get_node_by_name(xmlNodePtr parent_node,
+static xmlNodePtr get_node_by_name(xmlNodePtr parent_node,
       const char * name);
 
 static int get_number_of_elements_of_name(xmlNodePtr parent_node,
@@ -1396,7 +1396,7 @@ const char * yac_xml_get_interpolation_parameter_value_string(
    return (const char *) attr;
 }
 
-const int yac_xml_get_interpolation_parameter_value_int(const int couple_index,
+int yac_xml_get_interpolation_parameter_value_int(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter) {
    const char * value = yac_xml_get_interpolation_parameter_value_string(
@@ -1405,7 +1405,7 @@ const int yac_xml_get_interpolation_parameter_value_int(const int couple_index,
    return atoi(value);
 }
 
-const double yac_xml_get_interpolation_parameter_value_double(
+double yac_xml_get_interpolation_parameter_value_double(
       const int couple_index, const int transient_couple_index,
       const int interpolation_index, const char * parameter) {
    const char * value = yac_xml_get_interpolation_parameter_value_string(
@@ -1753,7 +1753,7 @@ static int get_number_of_couple_elements(const xmlNodePtr coupling) {
    return get_number_of_elements_of_name(couples, COUPLE);
 }
 
-static const xmlNodePtr get_child_element_by_id_attribute(const xmlNodePtr node,
+static xmlNodePtr get_child_element_by_id_attribute(const xmlNodePtr node,
       const int id_value) {
    xmlNodePtr child = node->children;
    char buffer[50];
@@ -1777,7 +1777,7 @@ static const xmlNodePtr get_child_element_by_id_attribute(const xmlNodePtr node,
    }
 }
 
-static const xmlNodePtr get_child_element_by_attribute(const xmlNodePtr node,
+static xmlNodePtr get_child_element_by_attribute(const xmlNodePtr node,
       const char * attribute_name, const char * attribute_value) {
    xmlNodePtr child = node->children;
    int found = 0;
@@ -1811,23 +1811,23 @@ static int get_transient_couple_attribute_value(const int couple_index,
    return ret;
 }
 
-static const xmlNodePtr get_component_node(const int component_index) {
+static xmlNodePtr get_component_node(const int component_index) {
    xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
    return nth_node(components_node, component_index);
 }
 
-static const xmlNodePtr get_couple_node(const int couple_index) {
+static xmlNodePtr get_couple_node(const int couple_index) {
    xmlNodePtr couples_node = get_node_by_name(coupling, COUPLES);
    return nth_node(couples_node, couple_index);
 }
 
-static const xmlNodePtr get_transient_couple_node(const int couple_index,
+static xmlNodePtr get_transient_couple_node(const int couple_index,
       const int transient_couple) {
    xmlNodePtr couple_node = get_couple_node(couple_index);
    return nth_node(couple_node, FIRSTTRANSIENTCOUPLE + transient_couple);
 }
 
-static const xmlNodePtr get_interpolation_node(const int couple_index,
+static xmlNodePtr get_interpolation_node(const int couple_index,
       const int transient_couple_index, const int interpolation_index) {
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
          transient_couple_index);
@@ -1848,7 +1848,7 @@ static const xmlNodePtr get_interpolation_node(const int couple_index,
 /**
  * @returns node at index n (starting with 0)
  */
-static const xmlNodePtr nth_node(xmlNodePtr parents_node, int n) {
+static xmlNodePtr nth_node(xmlNodePtr parents_node, int n) {
    xmlNodePtr child = parents_node->children;
    while (child) {
       if (child->type != XML_ELEMENT_NODE)
@@ -1863,7 +1863,7 @@ static const xmlNodePtr nth_node(xmlNodePtr parents_node, int n) {
    return NULL;
 }
 
-static const xmlAttrPtr nth_attribute(xmlNodePtr parent_node, int n) {
+static xmlAttrPtr nth_attribute(xmlNodePtr parent_node, int n) {
    xmlAttrPtr attr;
    int i = 0;
    for (attr = parent_node->properties; attr != NULL; attr = attr->next) {
@@ -1875,7 +1875,7 @@ static const xmlAttrPtr nth_attribute(xmlNodePtr parent_node, int n) {
    return NULL;
 }
 
-static const xmlNodePtr get_node_by_name(xmlNodePtr parent_node,
+static xmlNodePtr get_node_by_name(xmlNodePtr parent_node,
       const char * name) {
    xmlNodePtr node = parent_node->children;
    while (node) {

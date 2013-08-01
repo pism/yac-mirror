@@ -1177,7 +1177,7 @@ const char * yac_xml_get_interpolation_parameter_value_string(
  * @param parameter              name of attribute specifying the parameter
  * @returns int value of attribute specified by parameter in \<interpolation\> element
  */
-const int yac_xml_get_interpolation_parameter_value_int(const int couple_index,
+int yac_xml_get_interpolation_parameter_value_int(const int couple_index,
       const int transient_couple_index, const int interpolation_index,
       const char * parameter);
 
@@ -1211,7 +1211,7 @@ const int yac_xml_get_interpolation_parameter_value_int(const int couple_index,
  * @param parameter              name of attribute specifying the parameter
  * @returns double value of attribute specified by parameter in \<interpolation\> element
  */
-const double yac_xml_get_interpolation_parameter_value_double(
+double yac_xml_get_interpolation_parameter_value_double(
       const int couple_index, const int transient_couple_index,
       const int interpolation_index, const char * parameter);
 
