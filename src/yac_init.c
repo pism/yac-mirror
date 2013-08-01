@@ -41,6 +41,7 @@
 #endif
 
 int yac_initialized_MPI;
+struct communicator yac_world_comm;
 
 void yac_init ( const char * xml_filename, const char * schema_filename ) {
 
@@ -79,15 +80,15 @@ void yac_init ( const char * xml_filename, const char * schema_filename ) {
 
   /* calling MPI_Init if required and returning a copy of MPI_COMM_WORLD */
 
-  init_mpi_comm ( &world_comm );
+  init_mpi_comm ( &yac_world_comm );
 
   /* -------------------------------------------------------------------
      Size of coupled application and rank in the coupled system
      ------------------------------------------------------------------- */
 
-  world_rank = get_comm_rank(world_comm);
+  world_rank = get_comm_rank(yac_world_comm);
 
-  world_size = get_comm_size(world_comm);
+  world_size = get_comm_size(yac_world_comm);
 
   if ( l_debug == 1 )
     strcpy (filename, "world_rank.log");
@@ -106,7 +107,7 @@ void yac_init ( const char * xml_filename, const char * schema_filename ) {
 
   l_debug = 1;
 
-  init_local_comm ( &world_comm );
+  init_local_comm ( &yac_world_comm );
 
   yac_initialized_MPI = 0;
   MPI_is_initialized        = 0;

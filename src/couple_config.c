@@ -621,7 +621,7 @@ void generate_component_pairs(unsigned num_components,
 
     struct communicator comm;
 
-    comm_split(world_comm, (local_component[0] != NULL ||
+    comm_split(yac_world_comm, (local_component[0] != NULL ||
                local_component[1] != NULL)?1:-1, 0, &comm);
 
     if (local_component[0] == NULL && local_component[1] == NULL) {

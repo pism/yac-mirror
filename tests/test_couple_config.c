@@ -51,9 +51,9 @@ int main (void) {
 
 #ifdef USE_XML2
 
-  init_mpi_comm ( &world_comm );
+  init_mpi_comm ( &yac_world_comm );
 
-  if (get_comm_size(world_comm) != 3) {
+  if (get_comm_size(yac_world_comm) != 3) {
 
     PUT_ERR("ERROR: wrong number of processes\n");
     return TEST_EXIT_CODE;
@@ -70,7 +70,7 @@ int main (void) {
 
     { // first two process define component comp_1 and last defines comp_2
 
-      int rank = get_comm_rank(world_comm);
+      int rank = get_comm_rank(yac_world_comm);
 
       struct component component;
       struct component * components[1] = {&component};
@@ -142,7 +142,7 @@ int main (void) {
     { // each process has its own component and data exchange occurs in a
       // round robin fashion
 
-      int rank = get_comm_rank(world_comm);
+      int rank = get_comm_rank(yac_world_comm);
 
       struct component component;
       struct component * components[1] = {&component};
@@ -215,7 +215,7 @@ int main (void) {
     { // each process has its own component and data exchange occurs in a
       // round robin fashion
 
-      int rank = get_comm_rank(world_comm);
+      int rank = get_comm_rank(yac_world_comm);
 
       struct component component;
       struct component * components[1] = {&component};
@@ -299,7 +299,7 @@ int main (void) {
       // process one has one field that is to be sent to both other
       // processes in the same put
 
-      int rank = get_comm_rank(world_comm);
+      int rank = get_comm_rank(yac_world_comm);
 
       struct component component;
       struct component * components[1] = {&component};
@@ -363,7 +363,7 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 
-  free_communicator(&world_comm);
+  free_communicator(&yac_world_comm);
 
   comm_finalize(MPI);
 

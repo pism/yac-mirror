@@ -61,16 +61,16 @@ void init_component (struct component * component, char const * name) {
 #ifdef DEBUG
    printf ("global component id is %u \n", component->global_comp_id);
 #endif
-   switch (world_comm.type) {
+   switch (yac_world_comm.type) {
 
       case LOCAL: {
 
-         init_named_local_comm (&world_comm, &component->communicator, name);
+         init_named_local_comm (&yac_world_comm, &component->communicator, name);
          break;
       }
       case MPI: {
 
-         comm_split (world_comm, component->global_comp_id, 0, &component->communicator);
+         comm_split (yac_world_comm, component->global_comp_id, 0, &component->communicator);
          break;
       }
    };

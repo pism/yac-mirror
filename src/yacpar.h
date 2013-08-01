@@ -52,7 +52,7 @@
 
 extern int yac_initialized_MPI;
 
-struct communicator world_comm; //! derived from a copy of MPI_COMM_WORLD in yac_init
+extern struct communicator yac_world_comm; //! derived from a copy of MPI_COMM_WORLD in yac_init
 
 #ifdef USE_MPI
 
