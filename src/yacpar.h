@@ -50,7 +50,6 @@
 
 #include "communicator.h"
 
-  int MPI_is_initialized;
   int MPI_is_initialized_by_yac;
   int MPI_is_finalized;
 
