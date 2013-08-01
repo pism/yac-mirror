@@ -1,4 +1,4 @@
-noinst_LIBRARIES = libgridio.a	
+noinst_LIBRARIES = libgridio.a
 
 libgridio_a_SOURCES = 	read_icon_grid.c read_icon_grid.h	\
 			read_icon_data.c read_icon_data.h 	\
