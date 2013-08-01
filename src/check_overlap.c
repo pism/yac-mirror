@@ -1457,6 +1457,77 @@ static int intersect (struct edge const edge_a, struct edge const edge_b,
    return 0;
 }
 
+static int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
+                          enum edge_type edge_type_b, double c[3], double d[3],
+                          double p[3], double q[3]) {
+
+   int switch_edges;
+
+   switch_edges = 0;
+
+   int (*intersect_func)(double *, double *, double *, double *, double *, double *);
+
+   // if both edges are on circles of latitude
+   if (edge_type_a == LAT_CIRCLE && edge_type_b == LAT_CIRCLE) {
+
+      intersect_func = latcxlatc_vec;
+
+   // if both edges are on circle of longitude
+   } else if (edge_type_b == LON_CIRCLE && edge_type_b == LON_CIRCLE) {
+
+      intersect_func = loncxlonc_vec;
+
+   // if both edges are on great circles
+   } else if ((edge_type_a == GREAT_CIRCLE &&
+        edge_type_b == GREAT_CIRCLE) ||
+       (edge_type_a == LON_CIRCLE   &&
+        edge_type_b == GREAT_CIRCLE) ||
+       (edge_type_a == GREAT_CIRCLE &&
+        edge_type_b == LON_CIRCLE)) {
+
+      intersect_func = gcxgc_vec;
+
+   // if one edge a is on a great circle and edge b on a circle of latitude
+   } else if (edge_type_a == GREAT_CIRCLE &&
+              edge_type_b == LAT_CIRCLE) {
+
+      intersect_func = gcxlatc_vec;
+
+   // if one edge a is on a circle of latitude and edge b on a great circle
+   } else if (edge_type_a == LAT_CIRCLE &&
+              edge_type_b == GREAT_CIRCLE ) {
+
+      switch_edges = 1;
+      intersect_func = gcxlatc_vec;
+
+   // if one edge a is on a circle of longitude and edge b on a circle of latitude
+   } else if (edge_type_a == LON_CIRCLE &&
+              edge_type_b == LAT_CIRCLE) {
+
+      intersect_func = loncxlatc_vec;
+
+   // if one edge a is on a circle of latitude and edge b on a circle of longitude
+   } else if (edge_type_a == LAT_CIRCLE &&
+              edge_type_b == LON_CIRCLE ) {
+
+      switch_edges = 1;
+      intersect_func = loncxlatc_vec;
+
+   } else {
+
+      abort_message ( "ERROR: unknown edge type.", __FILE__, __LINE__ );
+      exit(EXIT_FAILURE);
+   }
+
+   int ret_value;
+
+   // compute the intersection between both circles
+   if (switch_edges) ret_value = intersect_func(a, b, c, d, p, q);
+   else              ret_value = intersect_func(c, d, a, b, p, q);
+
+   return ret_value;
+}
+
 // returns the direction of the given edge along the equator
 // switching the points a and b of the edge give the following result:
 // a->b == -(b-a)
