@@ -519,10 +519,10 @@ static void error_in_testany (int ibeg, int ind, int error)
    for (i=0; i < nalloc; i++) {
 #if SIZEOF_MPI_Request == SIZEOF_void
       fprintf (stderr, "i = %d, start 0x%p len %lld, request %p\n",
-               i, buffers [i], lengths [i], (void*) requests[i]);
+               i, buffers [i], lengths [i], (void*)(intptr_t)requests[i]);
 #elif SIZEOF_MPI_Request == SIZEOF_int
       fprintf (stderr, "i = %d, start 0x%p len %lld, request %d\n",
-               i, buffers [i], lengths [i], (int) requests[i]);
+               i, buffers [i], lengths [i], (int)requests[i]);
 #else
       fprintf (stderr, "i = %d, start 0x%p len %lld\n",
                i, buffers [i], lengths [i]);
