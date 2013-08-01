@@ -1023,7 +1023,7 @@ void yac_csearch ( int nbr_comps,
 /* -------------------------------------------------------------------------------- */
 
 void yac_cget_nbr_fields ( int *nbr_fields ) {
-  nbr_fields = nbr_defined_fields;
+  *nbr_fields = nbr_defined_fields;
   return;
 }
 
