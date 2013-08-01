@@ -163,6 +163,13 @@ AS_IF([test x"$have_lapack_c_bindings" = xyes],
 neither C nor Fortran version can be linked.])])
    LAPACK_C_LIB=$LAPACK_FC_LIB])
 
+dnl
+dnl check whether cfortran.h works
+dnl
+ACX_FIND_CFORTRAN_DEF
+ACX_XLF_QEXTNAME_ADD_APPENDUS
+ACX_CHECK_CFORTRAN([$srcdir/src])
+
 # output
 AC_CONFIG_FILES([tests/test_mpi_communicator.sh			\
 	tests/test_mpi_direct_data_exchange_coll.sh		\
