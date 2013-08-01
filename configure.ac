@@ -48,9 +48,12 @@ AS_IF([test x"$enable_MPI" = xno],
 AS_IF([test x"$enable_MPI" = xyes],
   [AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])
    AC_CHECK_PROGS([MPI_LAUNCH],[mpirun mpiexec],[])
-   AS_IF([test x$MPI_LAUNCH = x],[])],
+   AS_IF([test x$MPI_LAUNCH = x],
+     [AC_MSG_FAILURE([MPI launcher (MPI_LAUNCH) not found])])
+   AC_SUBST([HAVE_MPI],[1])],
   [MPI_LAUNCH="`pwd`/util/serialrun"
-   AC_SUBST([MPI_LAUNCH])])
+   AC_SUBST([MPI_LAUNCH])
+   AC_SUBST([HAVE_MPI],[0])])
 AM_CONDITIONAL([USE_MPI],
   [test x"$enable_MPI" = xyes])
 
