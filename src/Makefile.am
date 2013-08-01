@@ -139,7 +139,7 @@ endif
 
 if USE_MPI
 AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI $(MPI_FC_INCLUDE)
-AM_CFLAGS += $(FPP_DEFOPT)USE_MPI  $(MPI_C_INCLUDE)
+AM_CFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
 endif
 
 finterface.$(OBJEXT): finterface_description.$(OBJEXT)
