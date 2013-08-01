@@ -50,7 +50,7 @@
 
 #include "communicator.h"
 
-  int MPI_is_initialized_by_yac;
+extern int yac_initialized_MPI;
   int MPI_is_finalized;
 
 struct communicator world_comm; //! derived from a copy of MPI_COMM_WORLD in yac_init

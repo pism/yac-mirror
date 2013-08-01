@@ -57,7 +57,7 @@ void yac_finalize ( ) {
        Only finalise here when initialised by yac
        ------------------------------------------------------------------- */
 
-    if ( MPI_is_initialized_by_yac == 1) {
+    if ( yac_initialized_MPI == 1) {
 
       ierr = MPI_Finalize ();
 

@@ -40,6 +40,8 @@
 #include "communicator_local.h"
 #endif
 
+int yac_initialized_MPI;
+
 void yac_init ( const char * xml_filename, const char * schema_filename ) {
 
   char filename[132];
@@ -63,7 +65,7 @@ void yac_init ( const char * xml_filename, const char * schema_filename ) {
      ( Check of ) MPI Initialisation
      ------------------------------------------------------------------- */
 
-  MPI_is_initialized_by_yac = 0;
+  yac_initialized_MPI = 0;
 
   ierr = MPI_Initialized ( &MPI_is_initialized );
 
@@ -73,7 +75,7 @@ void yac_init ( const char * xml_filename, const char * schema_filename ) {
   }
   
   if ( MPI_is_initialized == 0 )
-    MPI_is_initialized_by_yac = 1;
+    yac_initialized_MPI = 1;
 
   /* calling MPI_Init if required and returning a copy of MPI_COMM_WORLD */
 
@@ -106,7 +108,7 @@ void yac_init ( const char * xml_filename, const char * schema_filename ) {
 
   init_local_comm ( &world_comm );
 
-  MPI_is_initialized_by_yac = 0;
+  yac_initialized_MPI = 0;
   MPI_is_initialized        = 0;
 
   if ( l_debug == 1 )
