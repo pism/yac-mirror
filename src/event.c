@@ -34,6 +34,8 @@
 
 #define SECONDS_PER_DAY 86400
 
+int yac_number_of_events;
+
 /* ---------------------------------------------------------------------- */
 
 void event_init_time ( struct event * event ) {
@@ -96,7 +98,7 @@ void event_init ( int * event_id ) {
 
   event_init_time ( event );
 
-  ++number_of_events;
+  ++yac_number_of_events;
 
 }
 
@@ -106,7 +108,7 @@ void event_free ( int event_id ) {
   struct event * event;
   event = unique_id_to_pointer(event_id);
   free(event);
-  --number_of_events;
+  --yac_number_of_events;
 }
 
 /* ---------------------------------------------------------------------- */

@@ -76,7 +76,7 @@ struct event {
   enum action_type action;
 };
 
-  int number_of_events;
+extern int yac_number_of_events;
 
 /* Initialse the time for each event
    ---------------------------------------- */
