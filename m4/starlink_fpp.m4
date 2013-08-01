@@ -327,7 +327,7 @@ AC_DEFUN([_ACX_SL_PROG_FPP],dnl
               break])
          done
          dnl the above tests might generate an executable
-         \rm a.out])
+         \rm a.out 2>/dev/null])
       AS_IF([test -z "$FPP"], [$3],
         [AS_VAR_SET([acx_sl_prog_fpp], [$FPP])
          $2])])
@@ -384,7 +384,7 @@ m4_define([_ACX_FPP_COMPILE_IFELSE],dnl
      [_AC_RUN_LOG([$FPP $FPPFLAGS m4_ifval([$1],[$1 ])conftest.$acx_sl_fpp_srcext \
         >conftest.${ac_ext}.tmp],
         [echo Running preprocessor $FPP $FPPFLAGS m4_ifval([$1],[$1 ])conftest.$acx_sl_fpp_srcext])])
-   m4_if([$2],[direct], [FCFLAGS="$FPPFLAGS $1 $ac_save_FCFLAGS"])
+   m4_if([$2],[direct],[FCFLAGS="$FPPFLAGS $1 $ac_save_FCFLAGS"])
    mv conftest.${ac_ext}.tmp conftest.${ac_ext}
    AC_COMPILE_IFELSE(,[$3],[$4])])
 

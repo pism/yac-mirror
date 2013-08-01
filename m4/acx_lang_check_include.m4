@@ -106,7 +106,7 @@ AC_DEFUN([ACX_GENERIC_CHECK_INCLUDE_PATHS_IFELSE],
           ])
         break
       done
-      $1="AS_VAR_GET([save_flags])"])
+      AS_VAR_COPY([$1],[save_flags])])
    AS_VAR_SET_IF([acx_Include],dnl
      [AS_IF([test x"AS_VAR_GET([acx_Include])" = x],dnl
         [AC_MSG_RESULT([(none required)])],dnl
