@@ -446,7 +446,8 @@ int main (void) {
       /* Polynomial terms P and unkwown coefficients a */
 
       double*P;
-      P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
+      /* FIXME: the following MAX is only a temporary fix for the underlying problem */
+      P = malloc ( nbr_sampling_points*MAX(10,nbr_coeff) * sizeof(*P) );
 
       set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
 
@@ -476,7 +477,8 @@ int main (void) {
 
       double *target_pterm;
 
-      target_pterm    = malloc ( nbr_coeff * sizeof(*target_pterm) );
+      /* FIXME: the following MAX is only a temporary fix for the underlying problem */
+      target_pterm    = malloc ( MAX(10,nbr_coeff) * sizeof(*target_pterm) );
 
       set_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
 
