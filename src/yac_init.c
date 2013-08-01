@@ -57,9 +57,11 @@ void yac_init ( const char * xml_filename, const char * schema_filename ) {
 
   int ierr;
   int ierror;
+  int world_size, world_rank;
 
   l_debug = 1;
 
+  int err_len;
   char err_string[MPI_MAX_ERROR_STRING];
 
   /* -------------------------------------------------------------------

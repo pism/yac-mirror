@@ -56,12 +56,6 @@ extern struct communicator yac_world_comm; //! derived from a copy of MPI_COMM_W
 
 #ifdef USE_MPI
 
-  int world_size;
-  int world_rank;
-
-  int err_len;
-
-  char err_string[MPI_MAX_ERROR_STRING];
 
 /*  =======================================================================
     Interfaces USE_MPI

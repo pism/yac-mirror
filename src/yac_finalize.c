@@ -40,6 +40,9 @@ void yac_finalize ( ) {
   int ierror;
   int ierr;
   int MPI_is_finalized;
+  int err_len;
+
+  char err_string[MPI_MAX_ERROR_STRING];
 
   /* -------------------------------------------------------------------
      Check MPI Finalization
