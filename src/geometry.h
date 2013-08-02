@@ -136,6 +136,10 @@ void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
 int gcxgc (struct edge edge_a, struct edge edge_b,
            struct point * p, struct point * q);
 
+/** \example test_gcxgc_vec.c
+ * This contains examples on gcxgc_vec
+ */
+
 /**
  * computes the intersection points of two great circles \n
  * based on http://www.geoclub.de/viewtopic.php?f=54&t=29689
@@ -250,8 +254,8 @@ void LLtoXYZ(double lon, double lat, double p_out[]);
 
 /**
  * converts lon-lat coordinates into xyz ones
- * @param[in]  lon   longitude coordinates in radian
- * @param[in]  lat   latitude coordinates in radian
+ * @param[in]  lon   longitude coordinates in deg
+ * @param[in]  lat   latitude coordinates in deg
  * @param[out] p_out xyz coordinates
  */
 void LLtoXYZ_deg(double lon, double lat, double p_out[]);
