@@ -120,6 +120,7 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
                 (e_ab[2] < + tol && cross_ap < + tol && cross_pb < + tol);
 
       default:
+         abort_message("internal error", __FILE__, __LINE__);
          // this function should never reach this point...
          return -1;
    };
@@ -793,6 +794,125 @@ int loncxlatc (struct edge edge_a, struct edge edge_b,
             if (lat_b < lat_a[1]) ret_value |= 1 << 1;
          }
       } else if ((lat_b >= lat_a[0]) && (lat_b <= lat_a[1])) ret_value |= 1 << 0;
+   }
+
+   return ret_value;
+}
+
+/** \brief compute the intersection point of a meridian and a parallel
+ *
+ * compute the intersection points of a circle of longitude (defined by a and b)
+ * and a circle of latitude (defined by c and d)
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *      - 0 if the intersection points are neither between (a and b) or (c and d)
+ *      - -1 if an error occurred
+ *      - 1st bit will be set if p is between a and b
+ *      - 2nd bit will be set if q is between a and b
+ *      - 3rd bit will be set if p is between c and d
+ *      - 4th bit will be set if q is between c and d
+ **/
+int loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
+                   double p[3], double q[3]) {
+
+   unsigned ret_value;
+
+   ret_value = 0;
+
+   if (fabs(a[0] * b[1] - a[1] * b[0]) > tol)
+      abort_message("edge is not a circle of longitude", __FILE__, __LINE__);
+
+   unsigned ab_goes_across_pole;
+   unsigned cd_is_on_pole;
+
+   ab_goes_across_pole =
+      ((fabs(1.0 - fabs(a[2])) < tol || fabs(1.0 - fabs(b[2])) < tol) ||
+       (((a[0] > 0.0) ^ (b[0] > 0.0)) && ((a[1] > 0.0) ^ (b[1] > 0.0))));
+
+   cd_is_on_pole = fabs(1.0 - fabs(c[2])) < tol;
+
+   if (cd_is_on_pole) {
+
+      if (((ab_goes_across_pole) && (fabs(a[2] - c[2]) < 1.0)) ||
+          ((fabs(a[2] - c[2]) < tol)) || (fabs(b[2] - c[2]) < tol))
+         ret_value |= 1;
+
+         if (p != NULL)
+            p[0] = c[0], p[1] = c[1], p[2] = c[2];
+         if (q != NULL)
+            q[0] = c[0], q[1] = c[1], q[2] = c[2];
+
+      ret_value |= 4;
+
+   } else {
+
+      /*
+      // the cos is too inaccurate close to the equator
+      {
+         if (fabs(a[2]) < fabs(b[2])) {
+
+            double scale = cos(c[2]) / cos(a[2]);
+
+            if (p != NULL)
+               p[0] = a[0] * scale, p[1] = a[1] * scale, p[2] = c[2];
+            if (q != NULL)
+               q[0] = -a[0] * scale, q[1] = -a[1] * scale, q[2] = c[2];
+         } else {d
+
+            double scale = cos(c[2]) / cos(b[2]);
+
+            if (p != NULL)
+               p[0] = b[0] * scale, p[1] = b[1] * scale, p[2] = c[2];
+            if (q != NULL)
+               q[0] = -b[0] * scale, q[1] = -b[1] * scale, q[2] = c[2];
+         }
+      }
+      */
+      {
+
+         if (fabs(a[2]) < fabs(b[2])) {
+
+            double scale = sqrt((1.0 - c[2] * c[2])/
+                                (a[0] * a[0] + a[1] * a[1]));
+
+            if (p != NULL)
+               p[0] = a[0] * scale, p[1] = a[1] * scale, p[2] = c[2];
+            if (q != NULL)
+               q[0] = -a[0] * scale, q[1] = -a[1] * scale, q[2] = c[2];
+
+         } else {
+
+            double scale = sqrt((1.0 - c[2] * c[2])/
+                                (b[0] * b[0] + b[1] * b[1]));
+
+            if (p != NULL)
+               p[0] = b[0] * scale, p[1] = b[1] * scale, p[2] = c[2];
+            if (q != NULL)
+               q[0] = -b[0] * scale, q[1] = -b[1] * scale, q[2] = c[2];
+         }
+      }
+
+      double angle_cd, angle_cp, angle_dp, angle_cq, angle_dq;
+
+      angle_cd = get_vector_angle(c, d);
+      angle_cp = get_vector_angle(c, p);
+      angle_dp = get_vector_angle(d, p);
+      angle_cq = get_vector_angle(c, q);
+      angle_dq = get_vector_angle(d, q);
+
+      if (angle_cp < tol || angle_dp < tol ||
+          (angle_cp < angle_cd + tol && angle_dp < angle_cd + tol))
+         ret_value |= 1 << 2;
+      if (angle_cq < tol || angle_dq < tol ||
+          (angle_cq < angle_cd + tol && angle_dq < angle_cd + tol))
+         ret_value |= 1 << 3;
+
+      double cross_ab[3];
+
+      crossproduct(a, b, cross_ab);
+
+      if (vector_is_between(a, b, p, cross_ab)) ret_value |= 1 << 0;
+      if (vector_is_between(a, b, q, cross_ab)) ret_value |= 1 << 1;
    }
 
    return ret_value;

@@ -21,6 +21,7 @@ test_PROGRAMS_ =							\
 	test_gcxgc.x							\
 	test_gcxgc_vec.x						\
 	test_gcxlatc.x							\
+	test_loncxlatc_vec.x						\
 	test_geometry.x							\
 	test_global_search.x						\
 	test_grid.x							\
@@ -85,6 +86,8 @@ test_gcxlatc_x_SOURCES = test_gcxlatc.c
 test_gcxgc_x_SOURCES = test_gcxgc.c
 
 test_gcxgc_vec_x_SOURCES = test_gcxgc_vec.c
+
+test_loncxlatc_vec_x_SOURCES = test_loncxlatc_vec.c
 
 test_mask_x_SOURCES = test_mask.c
 
