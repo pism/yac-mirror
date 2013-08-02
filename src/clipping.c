@@ -55,9 +55,17 @@ static int const TARGET = 0;
 
 static int const edgeVertex = 1;
 
+enum cell_type {
+  LON_LAT_CELL,
+  GREAT_CIRCLE_CELL,
+  MIXED_CELL
+};
+
 struct point_list_element {
 
   double vec_coords[3];
+  enum edge_type edge_type; // type of edge with next corner
+  int to_be_removed;
   struct point_list_element * next;
 };
 
@@ -81,6 +89,8 @@ get_free_point_list_element(struct point_list * list);
 
 static void remove_point(struct point_list * list,
                          struct point_list_element * element);
+
+static void remove_points(struct point_list * list);
 
 static void free_point_list(struct point_list * list);
 
@@ -162,19 +172,32 @@ static void compute_norm_vector(double a[], double b[], double norm[]) {
   norm[2] *= scale;
 }
 
+static void compute_lat_circle_z_value(double a[], double b[], double z[]) {
+
+  double temp[3];
+
+  crossproduct(a, b, temp);
+
+  z[0] = 0;
+  z[1] = 0;
+
+  if (temp[2] > 0)
+    z[2] = 1.0 - a[2];
+  else
+    z[2] = -1.0 - a[2];
+}
+
 /**
  * Determines whether a given point is on a hemisphere that is defined by a plane
  * through the middle of the sphere.\n
  * The plane is defined by its norm vector.
  * @param[in] point point to be checked
  * @param[in] norm_vec norm vector of the plane dividing the sphere
- * @param[in] cell_points_ordering defines which hemisphere is "inside"
  * @returns  0 if the point is not inside the hemisphere
  *           1 if the point is inside the hemisphere
  *           2 if the point is in the plane
  */
-static unsigned is_inside(double point[], double norm_vec[],
-                          unsigned cell_points_ordering) {
+static unsigned is_inside_gc(double point[], double norm_vec[]) {
 
   double dot;
 
@@ -188,7 +211,59 @@ static unsigned is_inside(double point[], double norm_vec[],
   if (fabs(dot) < tol)
     return 2;
 
-  return (dot < 0) ^ cell_points_ordering;
+  return dot < 0;
+}
+
+static unsigned is_inside_latc(double point[], double z) {
+
+  double temp = fabs(point[2] + z);
+
+  if (fabs(1.0 - temp) < tol) return 2;
+  else return temp < 1.0;
+}
+
+static unsigned is_inside(double point[], double help_vec[],
+                          enum edge_type edge_type,
+                          unsigned cell_points_ordering) {
+
+  unsigned ret_val = 0;
+
+  switch (edge_type) {
+
+    case (LON_CIRCLE) :
+    case (GREAT_CIRCLE) :
+      ret_val = is_inside_gc(point, help_vec);
+      break;
+    case (LAT_CIRCLE) :
+      ret_val = is_inside_latc(point, help_vec[2]);
+      break;
+    default:
+      abort_message("invalid edge type\n", __FILE__, __LINE__);
+  };
+
+  if (ret_val == 2) return 2;
+  else return ret_val ^ cell_points_ordering;
+}
+
+static enum cell_type get_cell_type(struct grid_cell target_cell) {
+
+   if ((target_cell.num_corners == 4) &&
+       ((target_cell.edge_type[0] == LAT_CIRCLE &&
+         target_cell.edge_type[1] == LON_CIRCLE &&
+         target_cell.edge_type[2] == LAT_CIRCLE &&
+         target_cell.edge_type[3] == LON_CIRCLE) ||
+        (target_cell.edge_type[0] == LON_CIRCLE &&
+         target_cell.edge_type[1] == LAT_CIRCLE &&
+         target_cell.edge_type[2] == LON_CIRCLE &&
+         target_cell.edge_type[3] == LAT_CIRCLE)))
+      return LON_LAT_CELL;
+   else
+      for (unsigned i = 0; i < target_cell.num_corners; ++i)
+         if (target_cell.edge_type[i] != LON_CIRCLE &&
+             target_cell.edge_type[i] != GREAT_CIRCLE)
+            return MIXED_CELL;
+
+   return GREAT_CIRCLE_CELL;
 }
 
 /**
@@ -205,6 +280,7 @@ void cell_clipping(unsigned N,
   struct point_list target_list, source_list;
 
   unsigned target_ordering; /* ordering of target cell corners */
+  unsigned source_ordering; /* ordering of source cell corners */
 
   double * norm_vec; /* norm vector for temporary target edge plane */
 
@@ -212,17 +288,38 @@ void cell_clipping(unsigned N,
 
   norm_vec = malloc(3 * nct * sizeof(*norm_vec));
 
+  enum cell_type tgt_cell_type = get_cell_type(target_cell);
+
+  if (tgt_cell_type == MIXED_CELL)
+    abort_message("invalid target cell type (cell contains edges consisting "
+                  "of great circles and circles of latitude)\n", __FILE__,
+                  __LINE__);
+
   // generate point list for target cell (clip cell)
   init_point_list(&target_list);
   generate_point_list(&target_list, target_cell);
 
-  struct point_list_element * curr_tgt_point = target_list.first;
-  struct point_list_element * prev_tgt_point = target_list.last;
+  struct point_list_element * prev_tgt_point = target_list.first;
+  struct point_list_element * curr_tgt_point = target_list.first->next;
 
   // compute norm vectors for all edges
+  // or for lat circle edges a special z value
   for (unsigned i = 0; i < nct; ++i) {
-    compute_norm_vector(prev_tgt_point->vec_coords, curr_tgt_point->vec_coords,
-                        norm_vec + 3 * i);
+
+    switch (target_cell.edge_type[i]) {
+
+      case (LON_CIRCLE) :
+      case (GREAT_CIRCLE) :
+        compute_norm_vector(prev_tgt_point->vec_coords, curr_tgt_point->vec_coords,
+                            norm_vec + 3 * i);
+        break;
+      case (LAT_CIRCLE):
+        compute_lat_circle_z_value(prev_tgt_point->vec_coords, curr_tgt_point->vec_coords,
+                            norm_vec + 3 * i);
+        break;
+      default:
+        abort_message("invalid edge type\n", __FILE__, __LINE__);
+    };
     prev_tgt_point = curr_tgt_point;
     curr_tgt_point = curr_tgt_point->next;
   }
@@ -235,16 +332,24 @@ void cell_clipping(unsigned N,
   // for all source cells
   for (unsigned n = 0; n < N; n++ ) {
 
+    if (get_cell_type(source_cell[n]) == MIXED_CELL)
+      abort_message("invalid source cell type (cell contains edges consisting "
+                    "of great circles and circles of latitude)\n", __FILE__,
+                    __LINE__);
+
     ncs = source_cell[n].num_corners;
 
-    if (ncs < 3)
+    if (ncs < 2)
       continue;
 
     // generate point list for current source list
     generate_point_list(&source_list, source_cell[n]);
 
-    curr_tgt_point = target_list.first;
-    prev_tgt_point = target_list.last;
+    // compute source direction
+    source_ordering = get_cell_points_ordering(&source_list);
+
+    prev_tgt_point = target_list.first;
+    curr_tgt_point = target_list.first->next;
 
     for (int i = 0; i < nct; ++i) {
 
@@ -254,24 +359,24 @@ void cell_clipping(unsigned N,
       unsigned prev_is_inside, curr_is_inside;
 
       prev_is_inside = is_inside(prev_src_point->vec_coords, norm_vec + 3 * i,
-                                 target_ordering);
+                                 prev_tgt_point->edge_type, target_ordering);
 
       // for all edges of the target cell
-      //! \todo keep edge type information
       do {
 
         curr_is_inside = is_inside(curr_src_point->vec_coords, norm_vec + 3 * i,
-                                   target_ordering);
+                                   prev_tgt_point->edge_type, target_ordering);
 
-        if ((((curr_is_inside == 0) && (prev_is_inside != 0)) ||
-             ((curr_is_inside != 0) && (prev_is_inside == 0))) &&
-             ((curr_is_inside != 2) && (prev_is_inside != 2))){
+        // if the current edges change from inside/outside to outside/inside
+        if (((curr_is_inside == 0) ^ (prev_is_inside == 0)) &&
+            ((curr_is_inside != 2) && (prev_is_inside != 2))) {
 
           double p[3], q[3];
           int intersect;
 
           struct point_list_element * intersect_point;
 
+          // if the previous point was inside or current edge is the last one
           if (prev_is_inside ||
               (curr_is_inside && (prev_src_point == source_list.last))) {
 
@@ -285,48 +390,257 @@ void cell_clipping(unsigned N,
           } else
             intersect_point = prev_src_point;
 
-          // get intersection point
-          intersect = gcxgc_vec(prev_src_point->vec_coords,
-                                curr_src_point->vec_coords,
-                                prev_tgt_point->vec_coords,
-                                curr_tgt_point->vec_coords,
-                                p, q);
+          // get intersection points
+          intersect = intersect_vec(prev_src_point->edge_type,
+                                    prev_src_point->vec_coords,
+                                    curr_src_point->vec_coords,
+                                    prev_tgt_point->edge_type,
+                                    prev_tgt_point->vec_coords,
+                                    curr_tgt_point->vec_coords,
+                                    p, q);
 
-          // if both edges are on an identical great circle
-          if (intersect & (1 << 4))
-            abort_message("ERROR: edges on identical great circle, this case should"
-                          " have been handled somewhere else\n", __FILE__, __LINE__);
+          // if there is an intersection
+          if (intersect != -1) {
 
-          // if p is on the source edge
-          if (intersect & (1 << 0)) {
+            // if both edges are on an identical great circle
+            if (intersect & (1 << 4))
+              abort_message("ERROR: edges on identical circle, this case should"
+                            " have been handled somewhere else\n", __FILE__, __LINE__);
 
-            intersect_point->vec_coords[0] = p[0];
-            intersect_point->vec_coords[1] = p[1];
-            intersect_point->vec_coords[2] = p[2];
+            // if there are two intersection points with the source edge
+            if ((intersect & ((1 << 0) | (1 << 1))) == ((1 << 0) | (1 << 1))) {
 
-          // if q is on the source edge
-          } else if (intersect & (1 << 1)) {
+              abort_message("ERROR: more than one intersections with the "
+                            "source edges", __FILE__, __LINE__);
 
-            intersect_point->vec_coords[0] = q[0];
-            intersect_point->vec_coords[1] = q[1];
-            intersect_point->vec_coords[2] = q[2];
+            // if p or q is on the source edge
+            } else {
 
-          } else
-            abort_message("ERROR: no intersection with source edge was found\n",
-                          __FILE__, __LINE__);
+              if (prev_is_inside)
+                intersect_point->edge_type = prev_tgt_point->edge_type;
+              else
+                intersect_point->edge_type = prev_src_point->edge_type;
 
-        } else {
+              if (intersect & (1 << 0)) {
 
-          // we cannot delete the last point, because we need him for the last iteration
-          if (!prev_is_inside && (prev_src_point != source_list.last))
-            // remove prev_point
-            remove_point(&source_list, prev_src_point);
+                intersect_point->vec_coords[0] = p[0];
+                intersect_point->vec_coords[1] = p[1];
+                intersect_point->vec_coords[2] = p[2];
 
-          // if we now have a cell with only two corners
-          if ((source_list.first != NULL) &&
-              (source_list.first->next == source_list.last))
-            reset_point_list(&source_list);
+              // if q is on the source edge
+              } else if (intersect & (1 << 1)) {
+
+                intersect_point->vec_coords[0] = q[0];
+                intersect_point->vec_coords[1] = q[1];
+                intersect_point->vec_coords[2] = q[2];
+
+              } else {
+
+              for (int i = 0; i < source_cell[n].num_corners; ++i) {
+                fprintf(stderr, "src: %d, %lf, %lf\n", i,
+                        source_cell[n].coordinates_x[i],
+                        source_cell[n].coordinates_y[i]);
+              }
+
+              for (int i = 0; i < target_cell.num_corners; ++i) {
+                fprintf(stderr, "tgt: %d, %lf, %lf\n", i,
+                        target_cell.coordinates_x[i],
+                        target_cell.coordinates_y[i]);
+              }
+
+                abort_message("ERROR: no intersection with source edge was found\n",
+                              __FILE__, __LINE__);
+              }
+            }
+          }
+
+          if (intersect_point == prev_src_point)
+            prev_is_inside = 1;
+
+        // if the one edge is a circle of latitude while the other is not
+        // and both corners are not directly on the edge
+        } else if (((prev_src_point->edge_type == LAT_CIRCLE) ^
+                    (prev_tgt_point->edge_type == LAT_CIRCLE)) && 
+                   !((prev_is_inside == 2) && (curr_is_inside == 2))) {
+
+          double p[3], q[3];
+          int intersect;
+
+          // get intersection points
+          intersect = intersect_vec(prev_src_point->edge_type,
+                                    prev_src_point->vec_coords,
+                                    curr_src_point->vec_coords,
+                                    prev_tgt_point->edge_type,
+                                    prev_tgt_point->vec_coords,
+                                    curr_tgt_point->vec_coords,
+                                    p, q);
+
+          // if there is an intersection possible
+          if (intersect != -1) {
+
+            // if both edges are on an identical great circle
+            if (intersect & (1 << 4))
+              abort_message("ERROR: edges on identical circle, this case should"
+                            " have been handled somewhere else\n", __FILE__, __LINE__);
+
+            // if there are two intersection points with the source edge
+            if ((intersect & ((1 << 0) | (1 << 1))) == ((1 << 0) | (1 << 1))) {
+
+              struct point_list_element * intersect_points[2];
+
+              // if the previous point was inside or current edge is the last one
+              if ((prev_is_inside || prev_src_point == source_list.last) &&
+                  (prev_is_inside != 2)) {
+
+                intersect_points[0] = get_free_point_list_element(&source_list);
+                prev_src_point->next = intersect_points[0];
+                intersect_points[0]->next = curr_src_point;
+
+                if (prev_src_point == source_list.last)
+                  source_list.last = intersect_points[0];
+
+              } else {
+                intersect_points[0] = prev_src_point;
+                intersect_points[0]->to_be_removed = 0;
+              }
+
+              // second intersection point
+              intersect_points[1] = get_free_point_list_element(&source_list);
+
+              if (intersect_points[0] == source_list.last)
+                source_list.first = intersect_points[1];
+
+              intersect_points[1]->next = intersect_points[0]->next;
+              intersect_points[0]->next = intersect_points[1];
+
+              int p_is_first = get_vector_angle(prev_src_point->vec_coords, p) <
+                               get_vector_angle(prev_src_point->vec_coords, q);
+              enum edge_type prev_src_point_edge_type =
+                prev_src_point->edge_type;
+
+              intersect_points[!p_is_first]->vec_coords[0] = p[0];
+              intersect_points[!p_is_first]->vec_coords[1] = p[1];
+              intersect_points[!p_is_first]->vec_coords[2] = p[2];
+              intersect_points[p_is_first]->vec_coords[0] = q[0];
+              intersect_points[p_is_first]->vec_coords[1] = q[1];
+              intersect_points[p_is_first]->vec_coords[2] = q[2];
+              intersect_points[(prev_is_inside != 0) &&
+                               (curr_is_inside != 0)]->edge_type =
+                prev_src_point->edge_type;
+              intersect_points[(prev_is_inside == 0) ||
+                               (curr_is_inside == 0)]->edge_type =
+                prev_tgt_point->edge_type;
+
+              int tgt_edge_inside_src;
+
+              if ((prev_is_inside + curr_is_inside == 3) ||
+                  (prev_is_inside == 0 && curr_is_inside == 2)) {
+
+                double norm_vec[3];
+
+                switch (prev_src_point_edge_type) {
+
+                  case (LON_CIRCLE) :
+                  case (GREAT_CIRCLE) :
+                    compute_norm_vector(prev_src_point->vec_coords,
+                                        curr_src_point->vec_coords,
+                                        norm_vec);
+                    break;
+                  case (LAT_CIRCLE):
+                    compute_lat_circle_z_value(prev_src_point->vec_coords,
+                                               curr_src_point->vec_coords,
+                                               norm_vec);
+                    break;
+                  default:
+                    abort_message("invalid edge type\n", __FILE__, __LINE__);
+                };
+
+                tgt_edge_inside_src =
+                  (is_inside(prev_tgt_point->vec_coords, norm_vec,
+                             prev_src_point_edge_type, source_ordering) == 1) ||
+                  (is_inside(curr_tgt_point->vec_coords, norm_vec,
+                             prev_src_point_edge_type, source_ordering) == 1);
+              }
+
+              // if one source point is on the target edge and the other is inside
+              if (prev_is_inside + curr_is_inside == 3) {
+
+                // if the current source point is on the target edge, then the
+                // second intersection point is just a dummy that is identical
+                // to the current source point but might have the wrong edge
+                // type
+                if (curr_is_inside == 2)
+                  intersect_points[1]->to_be_removed = 1;
+
+                if (curr_is_inside == 2 && tgt_edge_inside_src)
+                  curr_src_point->to_be_removed = 1;
+                if (prev_is_inside == 2 && tgt_edge_inside_src)
+                  prev_src_point->to_be_removed = 1;
+              }
+              if (prev_is_inside == 0 && curr_is_inside == 2) {
+                if (tgt_edge_inside_src)
+                  intersect_points[1]->to_be_removed = 1;
+                else
+                  curr_src_point->to_be_removed = 1;
+              }
+
+              // if the previous point has been reused for an intersection
+              if (intersect_points[0] == prev_src_point)
+                prev_is_inside = 1;
+
+            // if there is only one intersection point
+            } else if (((intersect & ((1 << 0) || (1 << 1))) != 0) &&
+                       (curr_is_inside != 2) && (prev_is_inside != 2)) {
+            
+                abort_message("ERROR: one intersection with source edge. this should"
+                              " not have happened\n", __FILE__, __LINE__);
+            }
+          }
+
+        // if the one edge is a circle of latitude while the other is not
+        // and both corners are directly on the edge
+        } else if (((prev_src_point->edge_type == LAT_CIRCLE) ^
+                    (prev_tgt_point->edge_type == LAT_CIRCLE)) && 
+                   (prev_is_inside == 2) && (curr_is_inside == 2)) {
+
+          double cross_src_z, cross_tgt_z;
+
+          cross_src_z = prev_src_point->vec_coords[0] *
+                        curr_src_point->vec_coords[1] -
+                        prev_src_point->vec_coords[1] *
+                        curr_src_point->vec_coords[0];
+          cross_tgt_z = prev_tgt_point->vec_coords[0] *
+                        curr_tgt_point->vec_coords[1] -
+                        prev_tgt_point->vec_coords[1] *
+                        curr_tgt_point->vec_coords[0];
+
+          int same_ordering = source_ordering == target_ordering;
+          int same_direction = (cross_src_z > 0) == (cross_tgt_z > 0);
+
+          // if source and target cell have the same ordering and both
+          // edges have the same direction or if both cells have different
+          // ordering and the edges have different directions, then we might
+          // have to change the edge type of the source edge
+          if (same_ordering == same_direction) {
+
+            // well...it works...do not ask  ;-)
+            // ((edge is on south hemisphere) XOR (direction of source edge) XOR
+            //  (ordering of source cell))
+            if ((curr_src_point->vec_coords[2] > 0) ^
+                (cross_src_z < 0) ^ source_ordering)
+              prev_src_point->edge_type = LAT_CIRCLE;
+            else
+              prev_src_point->edge_type = GREAT_CIRCLE;
+          }
         }
+
+        // if the previous points was on the target edge and the current
+        // one is outside
+        if (prev_is_inside == 2 && curr_is_inside == 0)
+          prev_src_point->edge_type = prev_tgt_point->edge_type;
+
+        if (!prev_is_inside)
+          prev_src_point->to_be_removed = 1;
 
         prev_src_point = curr_src_point;
         curr_src_point = curr_src_point->next;
@@ -335,14 +649,8 @@ void cell_clipping(unsigned N,
       } while ((prev_src_point != source_list.last) &&
                (source_list.first != NULL));
 
-      // if the last point is not inside, we can delete him here
-      if (!prev_is_inside)
-        remove_point(&source_list, prev_src_point);
-
-      // if we now have a cell with only two corners
-      if ((source_list.first != NULL) &&
-          (source_list.first->next == source_list.last))
-        reset_point_list(&source_list);
+      // remove all points that are to be deleted
+      remove_points(&source_list);
 
       // if there are no more corners in the source cell
       if (source_list.first == NULL) break;
@@ -480,11 +788,13 @@ static void generate_point_list(struct point_list * list,
       continue;
 
     curr->next = get_free_point_list_element(list);
+    curr->edge_type = cell.edge_type[i - 1];
     curr = curr->next;
 
     curr->vec_coords[0] = vec_coords[0];
     curr->vec_coords[1] = vec_coords[1];
     curr->vec_coords[2] = vec_coords[2];
+    curr->edge_type = cell.edge_type[i];
   }
 
   curr->next = list->first;
@@ -515,6 +825,7 @@ get_free_point_list_element(struct point_list * list) {
   }
 
   element->next = NULL;
+  element->to_be_removed = 0;
 
   return element;
 }
@@ -542,6 +853,51 @@ static void remove_point(struct point_list * list,
 
   element->next = list->free_elements;
   list->free_elements = element;
+}
+
+static void remove_points(struct point_list * list) {
+
+  struct point_list_element * curr = list->first;
+  struct point_list_element * prev;
+  struct point_list_element * remaining_points = NULL;
+
+  if (curr == NULL) return;
+
+  unsigned num_edges = 1;
+
+  while (curr != list->last) {
+
+    curr = curr->next;
+    num_edges++;
+  }
+
+  for (unsigned i = 0; i < num_edges; ++i) {
+
+    prev = curr;
+    curr = curr->next;
+
+    if (curr->to_be_removed) {
+      prev->next = curr->next;
+      curr->next = list->free_elements;
+      list->free_elements = curr;
+      curr = prev;
+    } else
+      remaining_points = curr;
+  }
+
+  if ((remaining_points != NULL) &&
+      (remaining_points == remaining_points->next)) {
+
+    remaining_points->next = list->free_elements;
+    list->free_elements = remaining_points;
+    remaining_points = NULL;
+  }
+
+  list->last = remaining_points;
+  if (remaining_points != NULL)
+    list->first = remaining_points->next;
+  else
+    list->first = NULL;
 }
 
 static void free_point_list(struct point_list * list) {
@@ -584,34 +940,30 @@ static unsigned remove_zero_length_edges(struct point_list * list) {
   if (curr == NULL) return 0;
 
   unsigned num_edges = 1;
+  unsigned temp_num_edges;
 
   while (curr != list->last) {
 
     curr = curr->next;
     num_edges++;
-  } 
+  }
+
+  temp_num_edges = num_edges;
 
   for (unsigned i = 0; i < num_edges; ++i) {
 
     // if both points are nearly identical (angle between them is very small)
-    if (acos(DOT_PRODUCT(curr, curr->next)) < tol) {
+    if (acos(MIN(DOT_PRODUCT(curr, curr->next), 1.0)) < tol) {
 
       remove_point(list, curr->next);
-      num_edges--;
+      temp_num_edges--;
 
     } else
       curr = curr->next;
 
   }
 
-  // if there is only one point
-  if (list->first != NULL && list->first == list->last) {
-
-    remove_point(list, list->first);
-    num_edges = 0;
-  }
-
-  return num_edges;
+  return temp_num_edges;
 }
 
 static void generate_overlap_cell(struct point_list * list,
@@ -622,7 +974,10 @@ static void generate_overlap_cell(struct point_list * list,
 
   unsigned num_edges = remove_zero_length_edges(list);
   
-  if (num_edges < 3) {
+  if ((num_edges < 2) ||
+      ((num_edges == 2) &&
+       !((list->first->edge_type == LAT_CIRCLE) ^
+         (list->last->edge_type == LAT_CIRCLE)))){
 
     reset_point_list(list);
     return;
@@ -643,7 +998,7 @@ static void generate_overlap_cell(struct point_list * list,
 
     cell->coordinates_x[i] = p.lon;
     cell->coordinates_y[i] = p.lat;
-    cell->edge_type[i] = GREAT_CIRCLE;
+    cell->edge_type[i] = curr->edge_type;
 
     curr = curr->next;
   }
