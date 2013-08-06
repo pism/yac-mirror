@@ -1,3 +1,35 @@
+/**
+ * @file interpolation_method_avg.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -6,7 +38,7 @@
 #include "interpolation_method.h"
 #include "interpolation_method_avg.h"
 #include "interpolation_plan.h"
-#include "search.h"
+#include "grid_search.h"
 #include "global_search.h"
 #include "ensure_array_size.h"
 #include "utils.h"
@@ -34,7 +66,7 @@ get_source_exchange_data_interpolation_method_avg(
    struct interpolation_method_data_request *** data_request);
 static void
 delete_interpolation_method_avg(struct interpolation_method * method);
-static struct global_search const *
+static struct global_search *
 get_global_search(struct interpolation_method * method);
 static void
 set_finish_callback(struct interpolation_method * method,
@@ -49,6 +81,11 @@ static struct interpolation_method_vtable
                                       get_global_search,
                                       set_finish_callback};
 
+struct interpolation_method_avg_tags {
+
+   unsigned global_id_exchange;
+};
+
 struct interpolation_method_avg {
 
    struct interpolation_method_vtable * vtable;
@@ -59,7 +96,76 @@ struct interpolation_method_avg {
    unsigned points_idx;
    struct interpolation_method_data_request ** data_request;
    enum interpolation_method_avg_mask_handing mask_handling;
+   struct interpolation_method_avg_tags tags;
 };
+
+static void generate_tag_string(char * buf, size_t buffer_size,
+                                char const * tag_base_str,
+                                char const * source_domain_name,
+                                char const * target_domain_name,
+                                char const * field_name,
+                                int points_idx,
+                                int unique_interpolation_method_id,
+                                char const * tag_str) {
+
+   int ret_val;
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%s", tag_base_str,
+                      source_domain_name, target_domain_name, field_name,
+                      points_idx, unique_interpolation_method_id, tag_str);
+
+   if (ret_val < 0 || ret_val >= buffer_size)
+      abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
+}
+
+static void
+generate_interpolation_method_avg_tag(struct interpolation_method_avg * method) {
+
+   char const * str_base_str           = "interpolation method avg";
+   char const * str_global_id_exchange = "global id exchange";
+
+   struct global_search * search;
+
+   search = get_global_search((struct interpolation_method *)method);
+
+   struct communicator * comm;
+
+   comm = get_domain_comm(get_local_domain(search));
+
+   char const * source_domain_name;
+   char const * target_domain_name;
+
+   source_domain_name = get_local_domain_name(search);
+   target_domain_name = get_remote_domain_name(search);
+
+   char const * field_name;
+
+   field_name = get_coupling_field_name(method->field);
+
+   unsigned max_tag_strlen;
+
+   max_tag_strlen = strlen(str_global_id_exchange);
+
+   unsigned max_str_buf_size;
+
+   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
+                      strlen(source_domain_name) +
+                      strlen(target_domain_name) +
+                      strlen(field_name) + 10 + 10 + 1; // (+ 10) for points_idx
+                                                        // (+ 10) for unique_method_id
+                                                        // (+ 1)  for '\0'
+
+   char * str_buf;
+
+   str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, field_name, method->points_idx,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_global_id_exchange);
+   method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
+
+   free(str_buf);
+}
 
 struct interpolation_method *
 new_interpolation_method_avg_mask(struct global_search * search,
@@ -79,13 +185,24 @@ new_interpolation_method_avg_mask(struct global_search * search,
    method->mask_handling = mask_handling;
    method->points_idx = points_idx;
 
+   init_interpolation_method((struct interpolation_method *)method, search);
+   generate_interpolation_method_avg_tag(method);
+
    // ensure that field has the right point data
 
-   if (get_num_points_per_subdomain(*field) == 0)
-      abort_message ("ERROR: field does have data points.", __FILE__, __LINE__);
-   if (field->points[0][points_idx]->location != CORNER)
-      abort_message ("ERROR: data points of field have wrong location type"
-                     "(needs to be CORNER).", __FILE__, __LINE__);
+   if (get_coupling_field_num_pointsets(field) == 0)
+      abort_message ("ERROR(new_interpolation_method_avg_mask): field does "
+                     "have data points.", __FILE__, __LINE__);
+
+   struct points *** points =
+      get_coupling_field_pointsets(field);
+   if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)
+      abort_message ("ERROR(new_interpolation_method_avg_mask): no point set "
+                     "data available", __FILE__, __LINE__);
+   if (points[0][points_idx]->location != CORNER)
+      abort_message ("ERROR(new_interpolation_method_avg_mask): data points "
+                     "of field have wrong location type (needs to be CORNER).",
+                     __FILE__, __LINE__);
 
    return (struct interpolation_method *)method;
 }
@@ -148,8 +265,10 @@ void reorder_points(int * global_ids, double * x_coordinates, double * y_coordin
          double temp_x, temp_y;
          int temp_id, temp_put_to_front;
 
-         temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
-         temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
+         if (x_coordinates != NULL)
+            temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
+         if (y_coordinates != NULL)
+            temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
          temp_id = global_ids[i], global_ids[i] = global_ids[j], global_ids[j] = temp_id;
          temp_put_to_front = put_to_front[i], put_to_front[i] = put_to_front[j], put_to_front[j] = temp_put_to_front;
       }
@@ -308,8 +427,10 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
    unsigned other_subdomain_points_size = 0;
    int rank, comm_rank;
    unsigned i, j;
+   struct domain * domain =
+      get_coupling_field_domain(method_avg->field);
 
-   comm_rank = get_comm_rank(*get_domain_comm(method_avg->field->domain));
+   comm_rank = get_comm_rank(*get_domain_comm(domain));
 
    for (i = 0; i < *(data->num_interpolated_points); ++i) {
    //check for remote points that are required for the interpolation
@@ -320,14 +441,14 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
 
       src_points = get_dependencies_of_element(*(data->compact_tgt_to_src), i);
       num_src_points = data->compact_tgt_to_src->num_deps_per_element[i];
-      global_src_ids = get_global_ids(method_avg->field->domain,
-                                      data->tgt_to_subdomain[i], CORNER);
+      global_src_ids = get_global_ids(domain, data->tgt_to_subdomain[i],
+                                      CORNER);
 
       // store requests to other source processes if necessary
       for (j = 0; j < num_src_points; ++j) {
 
-         if (is_halo_point(method_avg->field->domain, data->tgt_to_subdomain[i],
-                           CORNER, src_points[j], (unsigned *)&rank)) {
+         if (is_halo_value(domain, data->tgt_to_subdomain[i], CORNER,
+                           src_points[j], (unsigned *)&rank)) {
 
             if (rank != comm_rank) {
                ENSURE_ARRAY_SIZE(*remote_points, remote_points_size,
@@ -469,10 +590,11 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
    if (*(data->num_interpolated_points) == 0) return NULL;
 
-   struct domain * domain;
-   unsigned points_idx;
-   domain = ((struct interpolation_method_avg*)(data->method_stack[0]))->field->domain;
-   points_idx = ((struct interpolation_method_avg*)(data->method_stack[0]))->points_idx;
+   struct domain * domain =
+      get_coupling_field_domain(
+         ((struct interpolation_method_avg*)(data->method_stack[0]))->field);
+   unsigned points_idx =
+      ((struct interpolation_method_avg*)(data->method_stack[0]))->points_idx;
 
    unsigned i, j, k;
 
@@ -505,7 +627,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
       // store requests to other source processes if necessary
       for (k = 0; k < num_src_per_tgt[i]; ++k) {
 
-         if (is_halo_point(domain, data->tgt_to_subdomain[i], CORNER,
+         if (is_halo_value(domain, data->tgt_to_subdomain[i], CORNER,
                            src_points[k], (unsigned *)&rank)) {
 
             if (rank != comm_rank) {
@@ -541,6 +663,17 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
       }
    }
 
+   unsigned num_pointsets;
+
+   num_pointsets =
+      get_coupling_field_num_pointsets(
+         ((struct interpolation_method_avg*)(data->method_stack[0]))->field);
+
+   unsigned * num_remote_points_;
+
+   num_remote_points_ = calloc(num_pointsets, sizeof(*num_remote_points_));
+   num_remote_points_[points_idx] = num_remote_points;
+
    // generate a plan to execute the interpolation
    struct interpolation_plan_element * plan;
 
@@ -548,8 +681,9 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
    init_interpolation_plan_element_wpointsum(plan, *(data->num_interpolated_points),
                                      src_indices, num_src_per_tgt, weights,
-                                     &num_remote_points, 1);
+                                     num_remote_points_, num_pointsets);
 
+   free(num_remote_points_);
    free(num_src_per_tgt);
    free(src_indices);
    free(weights);
@@ -604,7 +738,7 @@ static void do_search_continue_avg(void * user_data,
    //------------------------------------------------------------------
    get_subdomain_indices(other_subdomain_points, num_other_subdomain_points,
                          other_subdomain_indices, other_subdomain_points_local_ids,
-                         method_avg->field->domain);
+                         get_coupling_field_domain(method_avg->field));
 
    int * remote_point_ranks;
 
@@ -632,24 +766,24 @@ static void do_search_continue_avg(void * user_data,
    free(other_subdomain_indices);
    free(other_subdomain_points_local_ids);
 
-   unsigned num_points_per_subdomain;
+   unsigned num_pointsets;
    unsigned points_idx;
 
    points_idx = method_avg->points_idx;
 
-   num_points_per_subdomain = get_num_points_per_subdomain(*(method_avg->field));
-   method_avg->data_request[0] = malloc(num_points_per_subdomain *
+   num_pointsets = get_coupling_field_num_pointsets(method_avg->field);
+   method_avg->data_request[0] = malloc(num_pointsets *
                                         sizeof(*(method_avg->data_request[0])));
 
-   method_avg->data_request[0][points_idx].num_points = num_remote_points;
+   method_avg->data_request[0][points_idx].num_values = num_remote_points;
    method_avg->data_request[0][points_idx].global_ids = remote_points;
    method_avg->data_request[0][points_idx].ranks = remote_point_ranks;
 
    unsigned i;
 
-   for (i = 0; i < num_points_per_subdomain; ++i) {
+   for (i = 0; i < num_pointsets; ++i) {
       if (i != points_idx) {
-         method_avg->data_request[0][i].num_points = 0;
+         method_avg->data_request[0][i].num_values = 0;
          method_avg->data_request[0][i].global_ids = NULL;
          method_avg->data_request[0][i].ranks = NULL;
       }
@@ -657,13 +791,17 @@ static void do_search_continue_avg(void * user_data,
 
    data->num_points -= *(data->num_interpolated_points);
 
+   if (data->x_coordinates != NULL)
+      data->x_coordinates += *(data->num_interpolated_points);
+   if (data->y_coordinates != NULL)
+      data->y_coordinates += *(data->num_interpolated_points);
+
    // call the do search interpolation_method for the next method
    if (data->method_stack[1] != NULL)
       data->method_stack[1]->vtable->do_search(
          data->method_stack+1, data->plan_stack,
          data->global_ids+*(data->num_interpolated_points),
-         data->x_coordinates+*(data->num_interpolated_points),
-         data->y_coordinates+*(data->num_interpolated_points),
+         data->x_coordinates, data->y_coordinates,
          data->num_points,data->num_interpolated_points+1,
          method_avg->data_request+1);
 
@@ -851,104 +989,127 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
    method_avg->data_request = data_request;
 
-   unsigned points_idx;
-
-   points_idx = method_avg->points_idx;
-
-   struct dep_list * tgt_to_src;
-   unsigned num_subdomains;
-
-   num_subdomains = get_num_subdomains(method_avg->field->domain);
-
-   tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
-
-   // search for the received points in the local data
-   for (i = 0; i < num_subdomains; ++i)
-      do_point_search_p3(x_coordinates, y_coordinates, num_points,
-                         get_search_id(*(method_avg->search), i), tgt_to_src+i,
-                         method_avg->field->points[i][points_idx]);
-
-   // check for masked source points
-   enum masked * is_masked;
-   is_masked = calloc(num_points, sizeof(*(is_masked)));
-   if (method_avg->field->masks != NULL)
-   for (i = 0; i < num_subdomains; ++i)
-      if (method_avg->field->masks[i] != NULL &&
-          method_avg->field->masks[i][points_idx] != NULL)
-         check_mask(is_masked, tgt_to_src[i], method_avg->field->masks[i][points_idx]);
-
-   // contains for each interpolated target point the local source
-   // indices (independent of the subdomain index)
-   struct dep_list * compact_tgt_to_src;
-   // contains for each interpolated target point the respective subdomain index
-   unsigned * tgt_to_subdomain;
-
-   compact_tgt_to_src = malloc(1 * sizeof(*compact_tgt_to_src));
-   tgt_to_subdomain = malloc(num_points * sizeof(*tgt_to_subdomain));
-
-   //-------------------------------------------------------------
-   // compresses the search results returned by do_point_search_p3
-   //-------------------------------------------------------------
-   compact_search_results(compact_tgt_to_src, tgt_to_subdomain, num_interpolated_points,
-                          num_points, tgt_to_src, num_subdomains, is_masked,
-                          method_avg->mask_handling, method_avg->field->masks,
-                          method_avg->points_idx);
-
-   // if not all points can be interpolated
-   if (*num_interpolated_points != num_points) {
-
-      int * point_can_be_interpolated;
-      point_can_be_interpolated = calloc(num_points, sizeof(*point_can_be_interpolated));
-
-      for (i = 0; i < num_points && !point_can_be_interpolated[i]; ++i)
-         for (j = 0; j < num_subdomains; ++j)
-            if (tgt_to_src[j].num_deps_per_element[i] > 0 &&
-                ((method_avg->mask_handling == AVG_IGNORE) ||
-                 (!is_masked[i]) ||
-                 ((is_masked[i] == PARTIAL_MASKED) &&
-                  (method_avg->mask_handling == AVG_PARTIAL))))
-               { point_can_be_interpolated[i] = 1 == 1; break; }
-
-      // reorder global_ids, x_coordinates and y_coordinates such that the interpolated
-      // points are at the beginning of the array, while keeping the order of the
-      // points that can be interpolated intact
-      reorder_points(global_ids, x_coordinates, y_coordinates,
-                     point_can_be_interpolated, num_points, *num_interpolated_points);
-
-      free(point_can_be_interpolated);
-   }
-
-   free(is_masked);
-
-   // if not all points can be interpolated
-   if (*num_interpolated_points != num_points)
-      tgt_to_subdomain = realloc(tgt_to_subdomain, *num_interpolated_points * sizeof(*tgt_to_subdomain));
-
-   // cleanup
-   for (i = 0; i < num_subdomains; ++i)
-      free_dep_list(tgt_to_src+i);
-   free(tgt_to_src);
-
    struct search_data_avg * user_data;
 
    user_data = malloc(1 * sizeof(*user_data));
 
-   // store data that is to be passed to do_search_continue_avg
-   user_data->method_stack = method;
-   user_data->plan_stack = plan_stack;
-   user_data->global_ids = global_ids;
-   user_data->x_coordinates = x_coordinates;
-   user_data->y_coordinates = y_coordinates;
-   user_data->num_points = num_points;
-   user_data->num_interpolated_points = num_interpolated_points;
-   user_data->compact_tgt_to_src = compact_tgt_to_src;
-   user_data->tgt_to_subdomain = tgt_to_subdomain;
+   if (x_coordinates != NULL && y_coordinates != NULL) {
+
+      unsigned points_idx;
+
+      points_idx = method_avg->points_idx;
+
+      struct dep_list * tgt_to_src;
+      unsigned num_subdomains;
+
+      num_subdomains =
+         get_num_subdomains(get_coupling_field_domain(method_avg->field));
+
+      tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
+
+      struct points *** points =
+         get_coupling_field_pointsets(method_avg->field);
+
+      // search for the received points in the local data
+      for (i = 0; i < num_subdomains; ++i)
+         do_point_search_p3(get_subdomain_grid_search(method_avg->search, i), x_coordinates,
+                            y_coordinates, num_points, tgt_to_src+i,
+                            points[i][points_idx]);
+
+      // check for masked source points
+      enum masked * is_masked;
+      is_masked = calloc(num_points, sizeof(*(is_masked)));
+      struct mask *** masks = get_coupling_field_masks(method_avg->field);
+      if (masks != NULL)
+      for (i = 0; i < num_subdomains; ++i)
+         if (masks[i] != NULL && masks[i][points_idx] != NULL)
+            check_mask(is_masked, tgt_to_src[i], masks[i][points_idx]);
+
+      // contains for each interpolated target point the local source
+      // indices (independent of the subdomain index)
+      struct dep_list * compact_tgt_to_src;
+      // contains for each interpolated target point the respective subdomain index
+      unsigned * tgt_to_subdomain;
+
+      compact_tgt_to_src = malloc(1 * sizeof(*compact_tgt_to_src));
+      tgt_to_subdomain = malloc(num_points * sizeof(*tgt_to_subdomain));
+
+      //-------------------------------------------------------------
+      // compresses the search results returned by do_point_search_p3
+      //-------------------------------------------------------------
+      compact_search_results(compact_tgt_to_src, tgt_to_subdomain, num_interpolated_points,
+                             num_points, tgt_to_src, num_subdomains, is_masked,
+                             method_avg->mask_handling, masks,
+                             method_avg->points_idx);
+
+      // if not all points can be interpolated
+      if (*num_interpolated_points != num_points) {
+
+         int * point_can_be_interpolated;
+         point_can_be_interpolated = calloc(num_points, sizeof(*point_can_be_interpolated));
+
+         for (i = 0; i < num_points && !point_can_be_interpolated[i]; ++i)
+            for (j = 0; j < num_subdomains; ++j)
+               if (tgt_to_src[j].num_deps_per_element[i] > 0 &&
+                   ((method_avg->mask_handling == AVG_IGNORE) ||
+                    (!is_masked[i]) ||
+                    ((is_masked[i] == PARTIAL_MASKED) &&
+                     (method_avg->mask_handling == AVG_PARTIAL))))
+                  { point_can_be_interpolated[i] = 1 == 1; break; }
+
+         // reorder global_ids, x_coordinates and y_coordinates such that the interpolated
+         // points are at the beginning of the array, while keeping the order of the
+         // points that can be interpolated intact
+         reorder_points(global_ids, x_coordinates, y_coordinates,
+                        point_can_be_interpolated, num_points, *num_interpolated_points);
+
+         free(point_can_be_interpolated);
+      }
+
+      free(is_masked);
+
+      // if not all points can be interpolated
+      if (*num_interpolated_points != num_points)
+         tgt_to_subdomain = realloc(tgt_to_subdomain, *num_interpolated_points * sizeof(*tgt_to_subdomain));
+
+      // cleanup
+      for (i = 0; i < num_subdomains; ++i)
+         free_dep_list(tgt_to_src+i);
+      free(tgt_to_src);
+
+      // store data that is to be passed to do_search_continue_avg
+      user_data->method_stack = method;
+      user_data->plan_stack = plan_stack;
+      user_data->global_ids = global_ids;
+      user_data->x_coordinates = x_coordinates;
+      user_data->y_coordinates = y_coordinates;
+      user_data->num_points = num_points;
+      user_data->num_interpolated_points = num_interpolated_points;
+      user_data->compact_tgt_to_src = compact_tgt_to_src;
+      user_data->tgt_to_subdomain = tgt_to_subdomain;
+
+   } else { // if no target point coordinates were passed into this routine
+
+      user_data->method_stack = method;
+      user_data->plan_stack = plan_stack;
+      user_data->global_ids = global_ids;
+      user_data->x_coordinates = x_coordinates;
+      user_data->y_coordinates = y_coordinates;
+      user_data->num_points = num_points;
+      *num_interpolated_points = 0;
+      user_data->num_interpolated_points = num_interpolated_points;
+      user_data->compact_tgt_to_src = NULL;
+      user_data->tgt_to_subdomain = NULL;
+   }
 
    // exchange results with other source processes
    // (processing continues asynchronously at do_search_continue_avg
    // once the results are exchanged between the source processes)
    exchange_results_init(method[0], global_ids, *num_interpolated_points,
-                         num_points, method_avg->field->domain->comm,
+                         num_points,
+                         method_avg->tags.global_id_exchange,
+                         get_domain_comm(
+                            get_coupling_field_domain(method_avg->field)),
                          do_search_continue_avg, user_data);
 }
 
@@ -959,7 +1120,10 @@ enddef_interpolation_method_avg(struct interpolation_method ** method) {
 
    method_avg = (struct interpolation_method_avg*)(method[0]);
 
-   exchange_results_finish(method[0], method_avg->field->domain->comm);
+   exchange_results_finish((struct interpolation_method *)method_avg,
+                           method_avg->tags.global_id_exchange,
+                           get_domain_comm(
+                              get_coupling_field_domain(method_avg->field)));
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);
@@ -984,7 +1148,7 @@ void delete_interpolation_method_avg(struct interpolation_method * method) {
    free(method);
 }
 
- static struct global_search const *
+ static struct global_search *
  get_global_search(struct interpolation_method * method) {
  
    return ((struct interpolation_method_avg*)(method))->search;

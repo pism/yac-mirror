@@ -1,5 +1,41 @@
 #define VERBOSE
 
+/**
+ * @file test_check_overlap.c
+ *
+ * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ */
+/*
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ *
+ */
+
 #include "tests.h"
 #include "search.h"
 
@@ -26,6 +62,14 @@ int main (void) {
                        43.0533523559570312,
                        43.4789505004882812,
                        43.3361511230468750};
+
+      for ( unsigned i = 0; i < 4; ++i ) {
+         A_x [i] *= rad;
+         A_y [i] *= rad;
+         B_x [i] *= rad;
+         B_y [i] *= rad;
+      }
+
       enum edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
                                      GREAT_CIRCLE, GREAT_CIRCLE};
 
@@ -55,6 +99,13 @@ int main (void) {
       double A_y [] = {89.5, 89.5, 89, 89};
       double B_x [] = {240, 290, 345, 195};
       double B_y [] = {89, 89, 89.5, 89.5};
+
+      for ( unsigned i = 0; i < 4; ++i ) {
+         A_x [i] *= rad;
+         A_y [i] *= rad;
+         B_x [i] *= rad;
+         B_y [i] *= rad;
+      }
 
       enum edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
                                      GREAT_CIRCLE, GREAT_CIRCLE};
@@ -88,6 +139,13 @@ int main (void) {
       double B_x [] = {270, 150, 90, 30};
       double B_y [] = {89.75, 89.5, 89.25, 89.5};
 
+      for ( unsigned i = 0; i < 4; ++i ) {
+         A_x [i] *= rad;
+         A_y [i] *= rad;
+         B_x [i] *= rad;
+         B_y [i] *= rad;
+      }
+
       enum edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
                                      GREAT_CIRCLE, GREAT_CIRCLE};
 
@@ -119,6 +177,13 @@ int main (void) {
       double A_y [] = {29.985135606599414, 28.126432046539517, 28.126432046539499};
       double B_x [] = {0, 1.40625, 1.40625, 0};
       double B_y [] = {29.53125, 29.53125, 30.9375, 30.9375};
+
+      for ( unsigned i = 0; i < 3; ++i ) {
+         A_x [i] *= rad;
+         A_y [i] *= rad;
+         B_x [i] *= rad;
+         B_y [i] *= rad;
+      }
 
       enum edge_type edge_type_a[] = {GREAT_CIRCLE, GREAT_CIRCLE,
                                       GREAT_CIRCLE};
@@ -153,6 +218,13 @@ int main (void) {
       double B_x [] = {350, 10, 10, 350}; // 10, -10, -10, 10
       double B_y [] = {-10, -10, 10, 10};
 
+      for ( unsigned i = 0; i < 4; ++i ) {
+         A_x [i] *= rad;
+         A_y [i] *= rad;
+         B_x [i] *= rad;
+         B_y [i] *= rad;
+      }
+
       enum edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
                                      GREAT_CIRCLE, GREAT_CIRCLE};
 
@@ -183,6 +255,13 @@ int main (void) {
       double A_y [] = {0, 0, 1, 1};
       double B_x [] = {0.5, 1.5, 1.5, 0.5};
       double B_y [] = {0.5, 0.5, 1.5, 1.5};
+
+      for ( unsigned i = 0; i < 4; ++i ) {
+         A_x [i] *= rad;
+         A_y [i] *= rad;
+         B_x [i] *= rad;
+         B_y [i] *= rad;
+      }
 
       enum edge_type edge_type[4] = {LAT_CIRCLE, GREAT_CIRCLE,
                                      LAT_CIRCLE, GREAT_CIRCLE};

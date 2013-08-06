@@ -1,3 +1,39 @@
+/**
+ * @file test_domain.c
+ *
+ * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ */
+/*
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ *
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -22,15 +58,15 @@ int main (void) {
          //---------------
          // setup
          //---------------
-         struct grid grid;
+         struct grid * grid;
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
 
-         init_reg2d_grid(&grid, NULL, NULL, num_cells, cyclic);
+         grid = reg2d_grid_new(NULL, NULL, num_cells, cyclic);
 
          struct subdomain subdomain;
 
-         init_subdomain_unstruct(&subdomain, &grid, comm, NULL, NULL,
+         init_subdomain_unstruct(&subdomain, grid, comm, NULL, NULL,
                                  NULL, NULL, NULL, NULL);
 
          struct domain domain;
@@ -47,6 +83,7 @@ int main (void) {
          // cleanup
          //---------------
          free_domain(&domain);
+         delete_grid(grid);
       }
 
       { // tests a domain (4x3) that is distributed among two subdomain on the
@@ -85,12 +122,12 @@ int main (void) {
          //---------------
          // setup
          //---------------
-            struct grid grid_a, grid_b;
+         struct grid * grid_a, * grid_b;
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
 
-         init_reg2d_grid(&grid_a, NULL, NULL, num_cells, cyclic);
-         init_reg2d_grid(&grid_b, NULL, NULL, num_cells, cyclic);
+         grid_a = reg2d_grid_new(NULL, NULL, num_cells, cyclic);
+         grid_b = reg2d_grid_new(NULL, NULL, num_cells, cyclic);
 
          struct subdomain subdomain_a;
 
@@ -101,7 +138,7 @@ int main (void) {
          int global_edge_ids_a[24] = {0,1,2,3,4,5,7,9,10,11,12,13,14,16,18,19,20,21,22,23,25,27,28,29};
          unsigned edge_is_on_rank_a[24] = {-1,-1,-1,-1,0,-1,0,-1,-1,-1,-1,0,-1,0,-1,-1,-1,-1,0,-1,0,-1,-1,0};
 
-         init_subdomain_unstruct(&subdomain_a, &grid_a, comm,
+         init_subdomain_unstruct(&subdomain_a, grid_a, comm,
                                  global_corner_ids_a, corner_is_on_rank_a,
                                  global_cell_ids_a, cell_is_on_rank_a,
                                  global_edge_ids_a, edge_is_on_rank_a);
@@ -115,7 +152,7 @@ int main (void) {
          int global_edge_ids_b[24] = {2,3,4,5,6,7,8,11,12,13,14,15,16,17,20,21,22,23,24,25,26,28,29,30};
          unsigned edge_is_on_rank_b[24] = {0,0,-1,0,-1,-1,-1,0,0,-1,0,-1,-1,-1,0,0,-1,0,-1,-1,-1,0,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_b, &grid_b, comm,
+         init_subdomain_unstruct(&subdomain_b, grid_b, comm,
                                  global_corner_ids_b, corner_is_on_rank_b,
                                  global_cell_ids_b, cell_is_on_rank_b,
                                  global_edge_ids_b, edge_is_on_rank_b);
@@ -206,15 +243,15 @@ int main (void) {
 
                   unsigned a, b;
 
-                  a = (is_halo_point(&domain, 0, CORNER, i, NULL))?1:0;
+                  a = (is_halo_value(&domain, 0, CORNER, i, NULL))?1:0;
                   b = (corner_is_on_rank_a[i] == (unsigned)-1)?0:1;
 
-                  if (a^b) PUT_ERR("error in is_halo_point corner\n");
+                  if (a^b) PUT_ERR("error in is_halo_value corner\n");
 
-                  a = (is_halo_point(&domain, 1, CORNER, i, NULL))?1:0;
+                  a = (is_halo_value(&domain, 1, CORNER, i, NULL))?1:0;
                   b = (corner_is_on_rank_b[i] == (unsigned)-1)?0:1;
 
-                  if (a^b) PUT_ERR("error in is_halo_point corner\n");
+                  if (a^b) PUT_ERR("error in is_halo_value corner\n");
                }
             }
 
@@ -225,15 +262,15 @@ int main (void) {
 
                   unsigned a, b;
 
-                  a = (is_halo_point(&domain, 0, CELL, i, NULL))?1:0;
+                  a = (is_halo_value(&domain, 0, CELL, i, NULL))?1:0;
                   b = (cell_is_on_rank_a[i] == (unsigned)-1)?0:1;
 
-                  if (a^b) PUT_ERR("error in is_halo_point cell\n");
+                  if (a^b) PUT_ERR("error in is_halo_value cell\n");
 
-                  a = (is_halo_point(&domain, 1, CELL, i, NULL))?1:0;
+                  a = (is_halo_value(&domain, 1, CELL, i, NULL))?1:0;
                   b = (cell_is_on_rank_b[i] == (unsigned)-1)?0:1;
 
-                  if (a^b) PUT_ERR("error in is_halo_point cell\n");
+                  if (a^b) PUT_ERR("error in is_halo_value cell\n");
                }
             }
 
@@ -244,15 +281,15 @@ int main (void) {
 
                   unsigned a, b;
 
-                  a = (is_halo_point(&domain, 0, EDGE, i, NULL))?1:0;
+                  a = (is_halo_value(&domain, 0, EDGE, i, NULL))?1:0;
                   b = (edge_is_on_rank_a[i] == (unsigned)-1)?0:1;
 
-                  if (a^b) PUT_ERR("error in is_halo_point edge\n");
+                  if (a^b) PUT_ERR("error in is_halo_value edge\n");
 
-                  a = (is_halo_point(&domain, 1, EDGE, i, NULL))?1:0;
+                  a = (is_halo_value(&domain, 1, EDGE, i, NULL))?1:0;
                   b = (edge_is_on_rank_b[i] == (unsigned)-1)?0:1;
 
-                  if (a^b) PUT_ERR("error in is_halo_point edge\n");
+                  if (a^b) PUT_ERR("error in is_halo_value edge\n");
                }
             }
          }
@@ -262,6 +299,8 @@ int main (void) {
          //---------------
 
          free_domain(&domain);
+         delete_grid(grid_a);
+         delete_grid(grid_b);
       }
       
       free_communicator(&comm);
@@ -323,12 +362,12 @@ int main (void) {
          //       |       |       |       |       |
          //       11--11--11--11--01--01--01--01--01
 
-         struct grid grid[4];
+         struct grid * grid[4];
          unsigned num_cells[2] = {2,2};
          unsigned cyclic[2] = {0,0};
 
          for (i = 0; i < 4; ++i)
-            init_reg2d_grid(grid + i, NULL, NULL, num_cells, cyclic);
+            grid[i] = reg2d_grid_new(NULL, NULL, num_cells, cyclic);
 
          struct subdomain subdomain[4];
 
@@ -340,7 +379,7 @@ int main (void) {
          unsigned edge_is_on_rank[4][12] ={{1,-1,1,-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,0,-1,-1,-1,-1,0,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1}, {-1,-1,-1,-1,0,-1,-1,-1,-1,0,-1,-1}};
 
          for (i = 0; i < 4; ++i)
-            init_subdomain_unstruct(subdomain + i, grid + i, comm[i&1],
+            init_subdomain_unstruct(subdomain + i, grid[i], comm[i&1],
                                     global_corner_ids[i], corner_is_on_rank[i],
                                     global_cell_ids[i], cell_is_on_rank[i],
                                     global_edge_ids[i], edge_is_on_rank[i]);
@@ -418,6 +457,8 @@ int main (void) {
 
          for (i = 0; i < 2; ++i)
             free_domain(domain + i);
+         for (i = 0; i < 4; ++i)
+            free(grid[i]);
       }
 
       for (i = 0; i < 2; ++i)
@@ -478,12 +519,12 @@ int main (void) {
          //       |     |     |     |     |
          //       3--3--3--3--2--2--2--2--2
 
-         struct grid grid[4];
+         struct grid * grid[4];
          unsigned num_cells[2] = {2,2};
          unsigned cyclic[2] = {0,0};
 
          for (i = 0; i < 4; ++i)
-            init_reg2d_grid(grid + i, NULL, NULL, num_cells, cyclic);
+            grid[i] = reg2d_grid_new(NULL, NULL, num_cells, cyclic);
 
          struct subdomain subdomain[4];
 
@@ -495,7 +536,7 @@ int main (void) {
          unsigned edge_is_on_rank[4][12] ={{3,-1,3,-1,-1,-1,-1,-1,-1,-1,-1,-1}, {-1,0,-1,-1,-1,-1,0,-1,-1,-1,-1,-1}, {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,1,1}, {-1,-1,-1,-1,2,-1,-1,-1,-1,2,-1,-1}};
 
          for (i = 0; i < 4; ++i)
-            init_subdomain_unstruct(subdomain + i, grid + i, comm[i],
+            init_subdomain_unstruct(subdomain + i, grid[i], comm[i],
                                     global_corner_ids[i], corner_is_on_rank[i],
                                     global_cell_ids[i], cell_is_on_rank[i],
                                     global_edge_ids[i], edge_is_on_rank[i]);
@@ -571,6 +612,8 @@ int main (void) {
          //---------------
          for (i = 0; i < 4; ++i)
             free_domain(domain + i);
+         for (i = 0; i < 4; ++i)
+            delete_grid(grid[i]);
       }
 
       for (i = 0; i < 4; ++i)
@@ -628,18 +671,18 @@ int main (void) {
          //       |     |     |     |     |
          //       1--1--1--1--1--1--1--1--1
 
-         struct grid grid_a[2];
+         struct grid * grid_a[2];
          unsigned num_cells_a[2] = {2,2};
          unsigned cyclic[2] = {0,0};
 
          for (i = 0; i < 2; ++i)
-            init_reg2d_grid(grid_a + i, NULL, NULL, num_cells_a, cyclic);
+            grid_a[i] = reg2d_grid_new(NULL, NULL, num_cells_a, cyclic);
 
-         struct grid grid_b[2];
+         struct grid * grid_b[2];
          unsigned num_cells_b[2] = {4,1};
 
          for (i = 0; i < 2; ++i)
-            init_reg2d_grid(grid_b + i, NULL, NULL, num_cells_b, cyclic);
+            grid_b[i] = reg2d_grid_new(NULL, NULL, num_cells_b, cyclic);
 
          struct subdomain subdomain[4];
 
@@ -658,19 +701,19 @@ int main (void) {
          unsigned edge_is_on_rank_b[2][13]   = {{1,-1,1,-1,1,-1,1,-1,-1,-1,-1,-1,-1},{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}};
 
 
-         init_subdomain_unstruct(subdomain + 0, grid_a + 0, comm[0],
+         init_subdomain_unstruct(subdomain + 0, grid_a[0], comm[0],
                                  global_corner_ids_a[0], corner_is_on_rank_a[0],
                                  global_cell_ids_a[0], cell_is_on_rank_a[0],
                                  global_edge_ids_a[0], edge_is_on_rank_a[0]);
-         init_subdomain_unstruct(subdomain + 1, grid_a + 1, comm[1],
+         init_subdomain_unstruct(subdomain + 1, grid_a[1], comm[1],
                                  global_corner_ids_a[1], corner_is_on_rank_a[1],
                                  global_cell_ids_a[1], cell_is_on_rank_a[1],
                                  global_edge_ids_a[1], edge_is_on_rank_a[1]);
-         init_subdomain_unstruct(subdomain + 2, grid_b + 0, comm[0],
+         init_subdomain_unstruct(subdomain + 2, grid_b[0], comm[0],
                                  global_corner_ids_b[0], corner_is_on_rank_b[0],
                                  global_cell_ids_b[0], cell_is_on_rank_b[0],
                                  global_edge_ids_b[0], edge_is_on_rank_b[0]);
-         init_subdomain_unstruct(subdomain + 3, grid_b + 1, comm[1],
+         init_subdomain_unstruct(subdomain + 3, grid_b[1], comm[1],
                                  global_corner_ids_b[1], corner_is_on_rank_b[1],
                                  global_cell_ids_b[1], cell_is_on_rank_b[1],
                                  global_edge_ids_b[1], edge_is_on_rank_b[1]);
@@ -777,6 +820,10 @@ int main (void) {
          //---------------
          for (i = 0; i < 4; ++i)
             free_domain(domain + i);
+         for (i = 0; i < 2; ++i)
+            delete_grid(grid_a[i]);
+         for (i = 0; i < 2; ++i)
+            delete_grid(grid_b[i]);
       }
 
       for (i = 0; i < 2; ++i)
@@ -794,21 +841,21 @@ int main (void) {
          //---------------
          // setup
          //---------------
-         struct grid grid;
+         struct grid * grid;
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
 
          double coords_x[4] = {0,1,2,3};
          double coords_y[4] = {0,1,2,3};
 
-         init_reg2d_grid(&grid, coords_x, coords_y, num_cells, cyclic);
+         grid = reg2d_grid_new(coords_x, coords_y, num_cells, cyclic);
 
          struct subdomain subdomain;
 
          int global_cell_ids_a[9] = {0,1,2,3,4,5,6,7,8};
          unsigned cell_is_on_rank_a[9] = {-1,-1,-1, -1,-1,-1, -1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain, &grid, comm, NULL, NULL,
+         init_subdomain_unstruct(&subdomain, grid, comm, NULL, NULL,
                                  global_cell_ids_a, cell_is_on_rank_a, NULL, NULL);
 
          struct domain domain;
@@ -845,6 +892,7 @@ int main (void) {
          free(int_buf);
 
          free_domain(&unpacked_domain);
+         delete_grid(grid);
       }
 
       { // tests a domain (4x3) that is distributed among two subdomain on the
@@ -853,15 +901,15 @@ int main (void) {
          //---------------
          // setup
          //---------------
-         struct grid grid_a, grid_b;
+         struct grid * grid_a, * grid_b;
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
 
          double coords_x[5] = {0,1,2,3,4};
          double coords_y[4] = {0,1,2,3};
 
-         init_reg2d_grid(&grid_a, coords_x, coords_y, num_cells, cyclic);
-         init_reg2d_grid(&grid_b, coords_x+1, coords_y, num_cells, cyclic);
+         grid_a = reg2d_grid_new(coords_x, coords_y, num_cells, cyclic);
+         grid_b = reg2d_grid_new(coords_x+1, coords_y, num_cells, cyclic);
 
          struct subdomain subdomain_a;
 
@@ -872,7 +920,7 @@ int main (void) {
          int global_edge_ids_a[24] = {0,1,2,3,4,5,7,9,10,11,12,13,14,16,18,19,20,21,22,23,25,27,28,29};
          unsigned edge_is_on_rank_a[24] = {-1,-1,-1,-1,0,-1,0,-1,-1,-1,-1,0,-1,0,-1,-1,-1,-1,0,-1,0,-1,-1,0};
 
-         init_subdomain_unstruct(&subdomain_a, &grid_a, comm,
+         init_subdomain_unstruct(&subdomain_a, grid_a, comm,
                                  global_corner_ids_a, corner_is_on_rank_a,
                                  global_cell_ids_a, cell_is_on_rank_a,
                                  global_edge_ids_a, edge_is_on_rank_a);
@@ -886,7 +934,7 @@ int main (void) {
          int global_edge_ids_b[24] = {2,3,4,5,6,7,8,11,12,13,14,15,16,17,20,21,22,23,24,25,26,28,29,30};
          unsigned edge_is_on_rank_b[24] = {0,0,-1,0,-1,-1,-1,0,0,-1,0,-1,-1,-1,0,0,-1,0,-1,-1,-1,0,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_b, &grid_b, comm,
+         init_subdomain_unstruct(&subdomain_b, grid_b, comm,
                                  global_corner_ids_b, corner_is_on_rank_b,
                                  global_cell_ids_b, cell_is_on_rank_b,
                                  global_edge_ids_b, edge_is_on_rank_b);
@@ -974,6 +1022,8 @@ int main (void) {
          // cleanup
          //---------------
          free_domain(&domain);
+         delete_grid(grid_a);
+         delete_grid(grid_b);
       }
 
       free_communicator(&comm);

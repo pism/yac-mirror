@@ -1,3 +1,35 @@
+/**
+ * @file communicator_local.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -5,6 +37,7 @@
 #include "communicator.h"
 #include "communicator_local.h"
 #include "utils.h"
+#include "ensure_array_size.h"
 
 static struct communicator ** local_comms = NULL;
 static unsigned num_local_comms = 0;
@@ -25,11 +58,20 @@ struct local_comm {
                   // but multiple local comms can communicate with each other
                   // this is a little hack in order to simulate multiple processes
 
+   struct communicator const * parent_comm;
+
    struct local_comm_message * open_receives;
    struct local_comm_message * open_sends;
    struct local_comm_message * free_messages;
 
    unsigned name_hash;
+
+   struct {
+      char * identifier_string;
+      unsigned tag;
+   } * unique_tags;
+   unsigned num_unique_tags;
+   unsigned unique_tags_array_size;
 };
 
 void remove_local_comm_message_from_list(struct local_comm_message ** list,
@@ -70,7 +112,8 @@ void add_local_comm_message_to_end_of_list(struct local_comm_message ** list,
    }
 }
 
-void init_named_local_comm(struct communicator * comm, char const * name) {
+void init_named_local_comm(struct communicator const * parent_comm,
+                           struct communicator * comm, char const * name) {
 
    comm->type = LOCAL;
    struct local_comm * local_comm_data;
@@ -80,16 +123,21 @@ void init_named_local_comm(struct communicator * comm, char const * name) {
    local_comm_data->open_sends = NULL;
    local_comm_data->free_messages = NULL;
    local_comm_data->name_hash = hash(name);
+   local_comm_data->parent_comm = parent_comm;
 
    local_comms = realloc(local_comms, ++num_local_comms * sizeof(*local_comms));
    local_comms[num_local_comms-1] = comm;
 
    local_comm_data->rank = get_comm_size_local(*comm) - 1;
+
+   local_comm_data->unique_tags = NULL;
+   local_comm_data->num_unique_tags = 0;
+   local_comm_data->unique_tags_array_size = 0;
 }
 
 void init_local_comm(struct communicator * comm) {
 
-   init_named_local_comm(comm, "comm world");
+   init_named_local_comm(NULL, comm, "comm world");
 }
 
 unsigned get_comm_size_local(struct communicator const comm) {
@@ -187,6 +235,14 @@ void comm_bsend_local(void const * send_buffer, unsigned count,
          buffer_size = sizeof(double);
          break;
       }
+      case COMM_PACKED: {
+         buffer_size = 1;
+         break;
+      }
+      default : {
+         buffer_size = 0;
+         break;
+      }
    };
 
    buffer_size *= count;
@@ -197,7 +253,7 @@ void comm_bsend_local(void const * send_buffer, unsigned count,
 
    // get the comm of the receiver rank
 
-   struct communicator * recv_comm;
+   struct communicator * recv_comm = NULL;
    unsigned i;
 
    for (i = 0; i < num_local_comms; ++i) {
@@ -209,11 +265,9 @@ void comm_bsend_local(void const * send_buffer, unsigned count,
       }
    }
 
-   if (i == num_local_comms) {
-
-      abort_message ( "ERROR: Failed to identify a proper receiver.", __FILE__, __LINE__ );
-
-   }
+   if (recv_comm == NULL)
+      abort_message ("ERROR: Failed to identify a proper receiver.",
+                     __FILE__, __LINE__);
 
    struct local_comm_message * recv_msg, * send_msg;
 
@@ -344,21 +398,29 @@ void comm_recv_local(void * recv_buffer, unsigned * count,
     unsigned buffer_size;
 
     switch (data_type) {
-    case COMM_UINT: {
-         
-      buffer_size = sizeof(unsigned);
-      break;
-    }
-    case COMM_INT: {
-
-      buffer_size = sizeof(int);
-      break;
-    }
-    case COMM_DBLE: {
-
-      buffer_size = sizeof(double);
-      break;
-    }
+      case COMM_UINT: {
+      
+        buffer_size = sizeof(unsigned);
+        break;
+      }
+      case COMM_INT: {
+    
+        buffer_size = sizeof(int);
+        break;
+      }
+      case COMM_DBLE: {
+    
+        buffer_size = sizeof(double);
+        break;
+      }
+      case COMM_PACKED: {
+        buffer_size = 1;
+        break;
+      }
+      default : {
+        buffer_size = 0;
+        break;
+      }
     };
 
     buffer_size *= send_msg->message.count;
@@ -442,6 +504,82 @@ void comm_cancel_recv_local(struct communicator * comm, unsigned tag) {
    }
 }
 
+unsigned get_unique_comm_tag_local(struct communicator * comm, char * identifier_string) {
+
+   struct local_comm * local_comm;
+
+   local_comm = (struct local_comm*)(comm->derived_type_data);
+
+   unsigned i, j;
+
+   unsigned tag;
+
+   if (identifier_string != NULL) {
+
+      for (i = 0; i < local_comm->num_unique_tags; ++i)
+         if (local_comm->unique_tags[i].tag != -1 &&
+             local_comm->unique_tags[i].identifier_string != NULL &&
+             !strcmp(identifier_string, local_comm->unique_tags[i].identifier_string))
+            break;
+
+      if (i != local_comm->num_unique_tags)
+         return local_comm->unique_tags[i].tag;
+
+      tag = hash(identifier_string);
+
+      for (unsigned i = 0; i < local_comm->num_unique_tags; ++i)
+         if (local_comm->unique_tags[i].tag == tag)
+            break;
+
+      if (i != local_comm->num_unique_tags) {
+         abort_message("ERROR: tag is not unique\n", __FILE__, __LINE__);
+         return -1;
+      }
+
+      if (tag == -1) {
+         abort_message("ERROR: generate tag was invalid\n", __FILE__, __LINE__);
+         return -1;
+      }
+
+   } else {
+
+      for (i = 0; i < 100; ++i) {
+
+         tag = rand();
+
+         for (j = 0; j < local_comm->num_unique_tags; ++j)
+            if (local_comm->unique_tags[j].tag == tag)
+               break;
+
+         if (j > 0 && j == local_comm->num_unique_tags) break;
+      }
+
+      if (i == 100) {
+         abort_message("ERROR: could not generate a unique tag", __FILE__, __LINE__);
+         return -1;
+      }
+   }
+
+   ENSURE_ARRAY_SIZE(local_comm->unique_tags, local_comm->unique_tags_array_size,
+                     local_comm->num_unique_tags + 1);
+
+   local_comm->unique_tags[local_comm->num_unique_tags].tag = tag;
+
+   if (identifier_string != NULL) {
+      size_t string_length = strlen(identifier_string) + 1;
+      local_comm->unique_tags[local_comm->num_unique_tags].identifier_string =
+         malloc(string_length);
+      strcpy(local_comm->unique_tags[local_comm->num_unique_tags].identifier_string,
+             identifier_string);
+   } else {
+      local_comm->unique_tags[local_comm->num_unique_tags].identifier_string = NULL;
+   }
+
+   local_comm->num_unique_tags++;
+
+   return tag;
+}
+
 void comm_abort_local(struct communicator comm) {
 
    fprintf(stderr, "comm_abort_local was called by rank %d\n", get_comm_rank(comm));
@@ -451,8 +589,10 @@ void comm_abort_local(struct communicator comm) {
 void free_communicator_local(struct communicator * comm) {
 
    struct local_comm_message *curr_msg, *next_msg;
+   struct local_comm * local_comm;
 
-   curr_msg = ((struct local_comm*)(comm->derived_type_data))->free_messages;
+   local_comm = (struct local_comm*)(comm->derived_type_data);
+   curr_msg = local_comm->free_messages;
 
    while (curr_msg != NULL) {
       next_msg = curr_msg->next;
@@ -460,7 +600,7 @@ void free_communicator_local(struct communicator * comm) {
       curr_msg = next_msg;
    }
    
-   curr_msg = ((struct local_comm*)(comm->derived_type_data))->open_receives;
+   curr_msg = local_comm->open_receives;
 
    while (curr_msg != NULL) {
       next_msg = curr_msg->next;
@@ -468,7 +608,7 @@ void free_communicator_local(struct communicator * comm) {
       curr_msg = next_msg;
    }
 
-   curr_msg = ((struct local_comm*)(comm->derived_type_data))->open_sends;
+   curr_msg = local_comm->open_sends;
 
    while (curr_msg != NULL) {
       next_msg = curr_msg->next;
@@ -477,11 +617,140 @@ void free_communicator_local(struct communicator * comm) {
       curr_msg = next_msg;
    }
 
+   for (unsigned i = 0; i < local_comm->num_unique_tags; ++i)
+      free(local_comm->unique_tags[i].identifier_string);
+
+   free(local_comm->unique_tags);
+
    free(comm->derived_type_data);
 
    free(local_comms);
    local_comms = NULL;
    num_local_comms = 0;
+}
+
+int comm_pack_size_local(int count, enum comm_data_type type, struct communicator comm) {
+
+   int buffer_size;
+
+   switch (type) {
+      case COMM_UINT: {
+      
+         buffer_size = sizeof(unsigned);
+         break;
+      }
+      case COMM_INT: {
+
+         buffer_size = sizeof(int);
+         break;
+      }
+      case COMM_DBLE: {
+
+         buffer_size = sizeof(double);
+         break;
+      }
+      case COMM_PACKED: {
+         buffer_size = 1;
+         break;
+      }
+      default: {
+
+         abort_message("ERROR: invalid datatype in comm_pack_size_local.",
+                       __FILE__, __LINE__);
+         buffer_size = 0;
+         break;
+      }
+   };
+
+   return buffer_size * count;
+}
+
+void comm_pack_local(void * in_buffer, int in_count, enum comm_data_type type,
+                     void * out_buffer, int out_buffer_size, int * position,
+                     struct communicator comm) {
+
+   int buffer_size;
+
+   buffer_size = comm_pack_size_local(in_count, type, comm);
+
+   if (*position < 0)
+      abort_message("ERROR: invalid position value in comm_pack_local (*position < 0).",
+                    __FILE__, __LINE__);
+
+   if (*position > out_buffer_size)
+      abort_message("ERROR: invalid position value in comm_pack_local (*position > out_buffer_size).",
+                 __FILE__, __LINE__);
+
+   if (out_buffer_size - *position < buffer_size)
+      abort_message("ERROR: out_buffer too small in comm_pack_local.",
+                    __FILE__, __LINE__);
+
+   memcpy((char*)out_buffer + *position, in_buffer, buffer_size);
+
+   *position += buffer_size;
+}
+
+void comm_unpack_local(void * in_buffer, int in_size, int * position,
+                       void * out_buffer, int out_count, enum comm_data_type type,
+                       struct communicator comm) {
+
+   int buffer_size;
+
+   buffer_size = comm_pack_size_local(out_count, type, comm);
+
+   if (*position < 0)
+      abort_message("ERROR: invalid position value in comm_unpack_local "
+                    "(*position < 0).\n", __FILE__, __LINE__);
+
+   if (in_size < buffer_size)
+      abort_message("ERROR: in_buffer too small in comm_unpack_local.\n",
+                    __FILE__, __LINE__);
+
+   memcpy((char*)out_buffer, (char*)in_buffer + *position, buffer_size);
+
+   *position += buffer_size;
+}
+
+void comm_translate_ranks_local(struct communicator comm_a, struct communicator comm_b,
+                                unsigned * ranks) {
+
+   struct local_comm * comm_local_a = comm_a.derived_type_data;
+   struct local_comm * comm_local_b = comm_b.derived_type_data;
+
+   if (comm_local_b->parent_comm == NULL)
+      abort_message("ERROR: invalid parent_comm (NULL).\n",
+                    __FILE__, __LINE__);
+
+   unsigned parent_name_hash =
+      ((struct local_comm*)(comm_local_b->parent_comm->derived_type_data))->name_hash;
+   unsigned child_name_hash = comm_local_b->name_hash;
+
+   if (parent_name_hash != comm_local_a->name_hash)
+      abort_message("ERROR: invalid comm_local_a (does not match parent of "
+                    "comm_local_b).\n", __FILE__, __LINE__);
+
+   for (unsigned i = 0; i < num_local_comms; ++i) {
+
+      struct local_comm * curr_comm_local =
+         ((struct local_comm*)(local_comms[i]->derived_type_data));
+
+      if (curr_comm_local->name_hash == child_name_hash) {
+
+         if (curr_comm_local->parent_comm == NULL)
+            if (comm_local_b->parent_comm == NULL)
+               abort_message("ERROR: invalid parent_comm (NULL).\n",
+                             __FILE__, __LINE__);
+
+         struct local_comm * curr_parent_comm_local =
+            ((struct local_comm*)(curr_comm_local->parent_comm->derived_type_data));
+
+         if (curr_parent_comm_local->name_hash != parent_name_hash)
+            abort_message("ERROR: invalid parent comm (does not match parent of "
+                          "comm_local_b).\n", __FILE__, __LINE__);
+
+         ranks[curr_comm_local->rank] = curr_parent_comm_local->rank;
+      }
+   }
 }
 
 void comm_finalize_local() {

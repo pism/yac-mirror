@@ -1,9 +1,41 @@
+/**
+ * @file interpolation_method_fixed.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
 
 #include "interpolation_method.h"
 #include "interpolation_method_fixed.h"
 #include "interpolation_plan.h"
 #include "communicator.h"
+#include "utils.h"
 
 static void
 do_search_interpolation_method_fixed(struct interpolation_method ** method,
@@ -19,7 +51,7 @@ get_source_exchange_data_interpolation_method_fixed(
    struct interpolation_method ** method,
    struct interpolation_method_data_request *** data_request);
 void delete_interpolation_method_fixed(struct interpolation_method * method);
-static struct global_search const *
+static struct global_search *
 get_global_search(struct interpolation_method * method);
 static void
 set_finish_callback(struct interpolation_method * method,
@@ -34,6 +66,11 @@ static struct interpolation_method_vtable
                                         get_global_search,
                                         set_finish_callback};
 
+struct interpolation_method_fixed_tags {
+
+   unsigned global_id_exchange;
+};
+
 struct interpolation_method_fixed {
 
    struct interpolation_method_vtable * vtable;
@@ -43,7 +80,68 @@ struct interpolation_method_fixed {
    double fixed_value;
    struct communicator * comm;
    struct interpolation_method_data_request ** data_request;
+   struct interpolation_method_fixed_tags tags;
 };
+
+static void generate_tag_string(char * buf, size_t buffer_size,
+                                char const * tag_base_str,
+                                char const * source_domain_name,
+                                char const * target_domain_name,
+                                int unique_interpolation_method_id,
+                                char const * tag_str) {
+
+   int ret_val;
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%d%s", tag_base_str,
+                      source_domain_name, target_domain_name,
+                      unique_interpolation_method_id, tag_str);
+
+   if (ret_val < 0 || ret_val >= buffer_size)
+      abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
+}
+
+static void
+generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * method) {
+
+   char const * str_base_str           = "interpolation method fixed";
+   char const * str_global_id_exchange = "global id exchange";
+
+   struct global_search * search;
+
+   search = get_global_search((struct interpolation_method *)method);
+
+   struct communicator * comm;
+
+   comm = get_communicator(search);
+
+   char const * source_domain_name;
+   char const * target_domain_name;
+
+   source_domain_name = get_local_domain_name(search);
+   target_domain_name = get_remote_domain_name(search);
+
+   unsigned max_tag_strlen;
+
+   max_tag_strlen = strlen(str_global_id_exchange);
+
+   unsigned max_str_buf_size;
+
+   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
+                      strlen(source_domain_name) +
+                      strlen(target_domain_name) + 10 + 1; // (+ 10) for unique_method_id
+                                                           // (+ 1)  for '\0'
+
+   char * str_buf;
+
+   str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name,
+                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_global_id_exchange);
+   method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
+
+   free(str_buf);
+}
 
 struct interpolation_method *
 new_interpolation_method_fixed(double fixed_value,
@@ -60,6 +158,9 @@ new_interpolation_method_fixed(double fixed_value,
    method->vtable = &interpolation_method_fixed_vtable;
    method->finish_callback = NULL;
    method->finish_user_data = NULL;
+
+   init_interpolation_method((struct interpolation_method *)method, search);
+   generate_interpolation_method_fixed_tag(method);
 
    return (struct interpolation_method *)method;
 }
@@ -107,8 +208,10 @@ static void do_search_continue_fixed(void * user_data,
             }
 
             data->global_ids[new_num_points] = data->global_ids[i];
-            data->x_coordinates[new_num_points] = data->x_coordinates[i];
-            data->y_coordinates[new_num_points] = data->y_coordinates[i];
+            if (data->x_coordinates != NULL)
+               data->x_coordinates[new_num_points] = data->x_coordinates[i];
+            if (data->y_coordinates != NULL)
+               data->y_coordinates[new_num_points] = data->y_coordinates[i];
 
             ++new_num_points;
 
@@ -182,8 +285,8 @@ do_search_interpolation_method_fixed(struct interpolation_method ** method,
 
    // exchange results with other source processes
    exchange_results_init(method[0], global_ids, *num_interpolated_points,
-                         num_points, method_fixed->comm,
-                         do_search_continue_fixed, data);
+                         num_points, method_fixed->tags.global_id_exchange,
+                         method_fixed->comm, do_search_continue_fixed, data);
 
    return;
 }
@@ -195,7 +298,8 @@ enddef_interpolation_method_fixed(struct interpolation_method ** method) {
 
    method_fixed = (struct interpolation_method_fixed *)(method[0]);
 
-   exchange_results_finish(method[0], method_fixed->comm);
+   exchange_results_finish(method[0], method_fixed->tags.global_id_exchange,
+                           method_fixed->comm);
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);
@@ -219,7 +323,7 @@ void delete_interpolation_method_fixed(struct interpolation_method * method) {
    free(method);
 }
 
-static struct global_search const *
+static struct global_search *
 get_global_search(struct interpolation_method * method) {
 
    return ((struct interpolation_method_fixed*)(method))->search;

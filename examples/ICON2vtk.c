@@ -1,6 +1,41 @@
+/**
+ * @file ICONvtk.c
+ *
+ * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ */
+/*
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ *
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
-#include <malloc.h>
 #include <math.h>
 #include <string.h>
 #ifndef ANSI_C
@@ -27,25 +62,21 @@ struct userInput {
 
 int verbose = 0;
 
-static void open_vtk_output_file       ( char * filename, FILE **fileId );
+static void init_vtk_output_file       ( struct grid * grid, VTK_FILE * fileId );
 
-static void init_vtk_output_file       ( struct grid grid, FILE * fileId );
+static void write_vtk_restart          ( struct grid * grid, struct userInput userInput );
 
-static void close_vtk_output_file      ( FILE * fileId );
+static void write_vtk_field            ( struct grid * grid, struct userInput userInput );
 
-static void write_vtk_restart          ( struct grid grid, struct userInput userInput );
+static void get_grid_cell_data         ( struct grid * grid, unsigned * cell_data ) ;
 
-static void write_vtk_field            ( struct grid grid, struct userInput userInput );
-
-static void get_grid_cell_data         ( struct grid grid, unsigned * cell_data ) ;
-
-static void get_grid_xyz_coordinates   ( struct grid grid, double * vertices );
+static void get_grid_xyz_coordinates   ( struct grid * grid, double * vertices );
 
 static void print_help();
 
 /* ---------------------------------------------------------------- */
 
-struct grid icon_grid;
+struct grid * icon_grid;
 int err = -1;
 
 int main( int argc, char **argv ) {
@@ -60,7 +91,7 @@ int main( int argc, char **argv ) {
   printf ("Enter ICON grid file: ");
   if ( scanf("%s",userInput.gridFileName) != 1 ) printf("failed to read name of grid file.\n");
 
-  read_icon_grid( &icon_grid, userInput.gridFileName );
+  icon_grid = read_icon_grid( userInput.gridFileName );
 
   printf ("Enter data file base name <basename>_????.nc or restart_cpl : ");
   if ( scanf("%s",userInput.dataFileName) != 1 ) printf("failed to read basename.\n");
@@ -106,7 +137,7 @@ int main( int argc, char **argv ) {
 
   /* values set by input argument */
 
-  char * fieldList;
+  char * fieldList = NULL;
   int restart  = 0;
 
   /* based on http://en.wikipedia.org/wiki/Getopt */
@@ -195,7 +226,7 @@ int main( int argc, char **argv ) {
 
   if ( userInput.endIdx == 0 ) userInput.endIdx = userInput.startIdx;
 
-  read_icon_grid( &icon_grid, userInput.gridFileName );
+  icon_grid = read_icon_grid( userInput.gridFileName );
 
   if ( restart == 1 ) {
     write_vtk_restart (icon_grid, userInput);
@@ -224,17 +255,7 @@ int main( int argc, char **argv ) {
 
 /* ---------------------------------------------------------------- */
 
-static void open_vtk_output_file( char * filename, FILE **file ) {
-  *file = fopen(filename, "w+");
-}
-
-static void close_vtk_output_file( FILE *file ) {
-  fclose(file);
-}
-
-static void init_vtk_output_file(struct grid grid, FILE * file) {
-
-   vtk_write_header( file, "ICON data" );
+static void init_vtk_output_file(struct grid * grid, VTK_FILE * vtk_file) {
 
    //--------------------------------------
    // generate vertex data for the vtk file
@@ -253,7 +274,7 @@ static void init_vtk_output_file(struct grid grid, FILE * file) {
 
    // write cartesian coordinates to vtk file
 
-   vtk_write_point_data( file, vertices, num_corners );
+   vtk_write_point_data( vtk_file, vertices, num_corners );
 
    free (vertices);
 
@@ -289,7 +310,7 @@ static void init_vtk_output_file(struct grid grid, FILE * file) {
 
    get_grid_cell_data(grid, cell_data);
 
-   vtk_write_cell_data(file, cell_data, num_vertices_per_cell, num_grid_cells );
+   vtk_write_cell_data(vtk_file, cell_data, num_vertices_per_cell, num_grid_cells );
 
    free (num_vertices_per_cell);
    free (cell_data);
@@ -300,9 +321,9 @@ static void init_vtk_output_file(struct grid grid, FILE * file) {
    coupling restart fields from Fortran binary files
    ------------------------------------------------- */
 
-static void write_vtk_restart ( struct grid grid, struct userInput userInput ) {
+static void write_vtk_restart ( struct grid * grid, struct userInput userInput ) {
 
-  FILE *vtkFile;
+  VTK_FILE *vtkFile;
   FILE *inputFile;
   unsigned i, j;
 
@@ -330,7 +351,7 @@ static void write_vtk_restart ( struct grid grid, struct userInput userInput ) {
     exit(1);
   }
 
-  open_vtk_output_file ( filename, &vtkFile );
+  vtkFile = vtk_open ( filename, "ICON data" );
   init_vtk_output_file ( grid, vtkFile );
 
   unsigned nbrCouplingFields = 3;
@@ -356,15 +377,15 @@ static void write_vtk_restart ( struct grid grid, struct userInput userInput ) {
     for ( j = 0; (int)j < fieldInfo.nbrBundles; j++ ) {
       if ( fieldInfo.nbrBundles > 1 ) printf ("bundle nr %i \n", j+1);
       sprintf ( fieldName, fieldName_template, i+j );
-      vtk_write_scalars_double ( vtkFile, cell_data+j*fieldInfo.nbrHorPoints, 
-                                    fieldInfo.nbrHorPoints, fieldName );
+      vtk_write_cell_scalars_double ( vtkFile, cell_data+j*fieldInfo.nbrHorPoints, 
+                                      fieldInfo.nbrHorPoints, fieldName );
     }
     free(cell_data);
   }
 
   /* ... close files */
 
-  close_vtk_output_file ( vtkFile );
+  vtk_close ( vtkFile );
   fclose(inputFile);
 
   /* free memory */
@@ -376,9 +397,9 @@ static void write_vtk_restart ( struct grid grid, struct userInput userInput ) {
 /* Read in, convert and write out fields from ICON NetCDf output files
    ------------------------------------------------------------------- */
 
-static void write_vtk_field ( struct grid grid, struct userInput userInput) {
+static void write_vtk_field ( struct grid * grid, struct userInput userInput) {
 
-  FILE *vtkFile;
+  VTK_FILE * vtkFile;
   int iconFile;
 
   int fieldNumber;
@@ -473,8 +494,8 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
       if ( verbose ) printf ("Write relative time step %i to file %s \n", timeStep,
                              outputFile );
 
-      open_vtk_output_file( outputFile, &vtkFile );
-      init_vtk_output_file( grid, vtkFile );
+      vtkFile = vtk_open ( outputFile, "ICON data" );
+      init_vtk_output_file ( grid, vtkFile );
 
       for ( fieldNumber = 0; fieldNumber < userInput.numFields; fieldNumber++ ) {
 
@@ -487,14 +508,14 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
 
         switch( fieldInfo[fieldNumber].varType ) {
           case FLOAT:
-            vtk_write_scalars_float ( vtkFile, (float*) field_data,
-                                      fieldInfo[fieldNumber].nbrHorPoints,
-                                      userInput.fieldName[fieldNumber]);
+            vtk_write_cell_scalars_float ( vtkFile, (float*) field_data,
+                                           fieldInfo[fieldNumber].nbrHorPoints,
+                                           userInput.fieldName[fieldNumber]);
             break;
           case DOUBLE:
-            vtk_write_scalars_double( vtkFile, (double*) field_data,
-                                      fieldInfo[fieldNumber].nbrHorPoints,
-                                      userInput.fieldName[fieldNumber]);
+            vtk_write_cell_scalars_double( vtkFile, (double*) field_data,
+                                           fieldInfo[fieldNumber].nbrHorPoints,
+                                           userInput.fieldName[fieldNumber]);
             break;
           default:
             fprintf(stdout, "Datatype not supported \n");
@@ -504,7 +525,7 @@ static void write_vtk_field ( struct grid grid, struct userInput userInput) {
 
       if ( verbose) printf ("Closing %s \n", outputFile );
 
-      close_vtk_output_file(vtkFile);
+      vtk_close(vtkFile);
 
     } // timestep loop
 
@@ -536,23 +557,21 @@ static void LLtoXYZ(double lon, double lat, double p_out[]) {
       p_out[2] = cos(lat);
 }
 
-static void get_grid_xyz_coordinates(struct grid grid, double * vertices) {
+static void get_grid_xyz_coordinates(struct grid * grid, double * vertices) {
 
    unsigned i, num_corners;
    double lon, lat;
 
-   double const rad = M_PI / 180.0;
-
    num_corners = get_num_grid_corners(grid);
 
    for (i = 0; i < num_corners; ++i) {
-      lon = grid.cell_corners_x[get_corner_x_coord(grid, i)] * rad;
-      lat = grid.cell_corners_y[get_corner_y_coord(grid, i)] * rad;
+      lon = get_corner_x_coord(grid, i);
+      lat = get_corner_y_coord(grid, i);
       LLtoXYZ(lon, lat, vertices + 3 * i);
    }
 }
 
-static void get_grid_cell_data(struct grid grid, unsigned * cell_data) {
+static void get_grid_cell_data(struct grid * grid, unsigned * cell_data) {
 
    unsigned i, j, k;
    unsigned num_grid_cells;

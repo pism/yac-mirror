@@ -63,53 +63,66 @@ dnl to yes if all requested tests succeeded, to no if any test failed.
 dnl The library check will not run if the header check failed.
 AC_DEFUN([ACX_GENERIC_PACKAGE],
   [AC_REQUIRE([_ASX_TR_ARG_PREPARE])
-   AS_TR_SH([have_][$1_]_AC_LANG_ABBREV[_bindings])=yes
-   AC_SUBST(AS_TR_CPP([$1][root]))
+   AS_VAR_PUSHDEF([acx_pkg_root],[AS_TR_CPP([$1][root])])
+   AS_VAR_PUSHDEF([acx_pkg_lib],[AS_TR_CPP([$1_]_AC_LANG_ABBREV[_LIB])])
+   AS_VAR_PUSHDEF([acx_pkg_inc],[AS_TR_CPP([$1_]_AC_LANG_ABBREV[_INCLUDE])])
+   AS_VAR_PUSHDEF([acx_cv_pkg_inc],
+     [AS_TR_SH([acx_cv_]_AC_LANG_ABBREV[_include_]$2)])
+   AS_VAR_PUSHDEF([acx_pkg_bindings],
+     [AS_TR_SH([have_][$1_]_AC_LANG_ABBREV[_bindings])])
+   AS_VAR_SET([acx_pkg_bindings],[yes])
+   AC_SUBST(acx_pkg_root)
    AC_ARG_WITH(ASX_TR_ARG([$1-root]),
      [AS_HELP_STRING([--with-]ASX_TR_ARG([$1])[-root],
         [set directory to search for $1 headers and library]m4_ifval([$13],[, @<:@default=$13@:>@]))],
-        [AS_TR_CPP([$1][root])="$AS_TR_SH([with_]ASX_TR_ARG([$1])[_root])"],
-        m4_ifval([$13], [AS_TR_CPP([$1][root])=$13]))
-   AS_VAR_SET_IF(AS_TR_CPP([$1][root]),
-     [AS_VAR_SET_IF([AS_TR_CPP([$1_]_AC_LANG_ABBREV[_LIB])],,
-        [AS_TR_CPP([$1_]_AC_LANG_ABBREV[_LIB])="$8$[]AS_TR_CPP([$1][root])/lib"])
-      AS_VAR_SET_IF([AS_TR_CPP([$1_]_AC_LANG_ABBREV[_INCLUDE])],,
-        [AS_TR_CPP([$1_]_AC_LANG_ABBREV[_INCLUDE])="$3$[]AS_TR_CPP([$1][root])/include"])])
+     [AS_VAR_SET([acx_pkg_root],"$AS_TR_SH([with_]ASX_TR_ARG([$1])[_root])")],
+     m4_ifval([$13], AS_VAR_SET([acx_pkg_root],[$13])))
+   AS_VAR_SET_IF([acx_pkg_root],
+     [AS_VAR_SET_IF([acx_pkg_lib],,
+        [AS_VAR_COPY([acx_temp],acx_pkg_root)
+         AS_VAR_SET([acx_pkg_lib],["$8$acx_temp/lib"])])
+      AS_VAR_SET_IF([acx_pkg_inc],,
+        [AS_VAR_COPY([acx_temp],acx_pkg_root)
+         AS_VAR_SET([acx_pkg_inc],["$3$acx_temp/include"])])])
    m4_ifval([$2],
      [AC_ARG_WITH(ASX_TR_ARG([$1-include]),
         [AS_HELP_STRING([--with-[]ASX_TR_ARG([$1])[]-include],
            [specifically set directory to search for $1 headers, ]dnl
 [@<:@default=$]AS_TR_SH(ASX_TR_ARG([with_$1_root]))[/include@:>@])],
-        AS_TR_CPP([$1_]_AC_LANG_ABBREV[_INCLUDE])[="$3$AS_TR_SH(ASX_TR_ARG([with_$1_include]))"],
-        [])
-      AC_ARG_VAR(AS_TR_CPP([$1_]_AC_LANG_ABBREV[_INCLUDE]),dnl
+        [AS_VAR_SET([acx_pkg_inc],["]$3[$]AS_TR_SH(ASX_TR_ARG([with_$1_include]))["])])
+      AC_ARG_VAR(acx_pkg_inc,dnl
 [specifically set flags to use when compiling sources
 using $1 includes.])
       ACX_LANG_CHECK_INCLUDE_PATHS_IFELSE([$2],[],
-        [AS_TR_CPP([$1_]_AC_LANG_ABBREV[_INCLUDE])="$[]AS_TR_SH([acx_cv_]_AC_LANG_ABBREV[_include_]$2)"],dnl
-        [AS_TR_SH([have_][$1_]_AC_LANG_ABBREV[_bindings])=no
+        [AS_VAR_COPY([acx_temp],[acx_cv_pkg_inc])
+         AS_VAR_SET([acx_pkg_inc],["$acx_temp"])],dnl
+        [AS_VAR_SET([acx_pkg_bindings],[no])
          $6],dnl
-[$4],[$[]AS_TR_CPP([$1_]_AC_LANG_ABBREV[_INCLUDE])],m4_ifval([$5],[[$5]],[[[]]]))])
+[$4],[$]acx_pkg_inc,m4_ifval([$5],[[$5]],[[[]]]))])
    m4_ifval([$7],
      [AC_ARG_WITH(ASX_TR_ARG([$1-lib]),
         [AS_HELP_STRING([--with-]ASX_TR_ARG([$1])[-lib],
         [specifically set directory to search for $1 library, ]dnl
 [@<:@default=$]AS_TR_SH(ASX_TR_ARG([with_$1_root]))[/lib@:>@])],
-        AS_TR_CPP([$1_]_AC_LANG_ABBREV[_LIB])[="$8$AS_TR_SH(ASX_TR_ARG([with_$1_lib]))"],
-        [])
-      AC_ARG_VAR(AS_TR_CPP([$1_]_AC_LANG_ABBREV[_LIB]),dnl
-[specifically set flags to use when linking $1.])
-      AC_SUBST(AS_TR_CPP([$1_]_AC_LANG_ABBREV[_LIB]))
-      AS_IF([test x$]AS_TR_SH([have_][$1_]_AC_LANG_ABBREV[_bindings])[ = xyes],
-        [AS_VAR_PUSHDEF([ac_Search], [acx_cv_option_search_$7_]_AC_LANG_ABBREV)dnl
+        [AS_VAR_SET([acx_pkg_lib],["$8$AS_TR_SH(ASX_TR_ARG([with_$1_lib]))"])])
+      AC_ARG_VAR(acx_pkg_lib,
+        [specifically set flags to use when linking $1.])
+      AC_SUBST(acx_pkg_lib)
+      AS_VAR_IF([acx_pkg_bindings],[yes],
+        [AS_VAR_PUSHDEF([ac_Search],[acx_cv_option_search_$7_]_AC_LANG_ABBREV)dnl
          ACX_OPTION_SEARCH_LIBS_MULTI([$7],[$9],,dnl
-           [AS_TR_SH([have_][$1_]_AC_LANG_ABBREV[_bindings])=no
-            $12],[$10],m4_ifval([$11],[$11 ])$[]AS_TR_CPP([$1_]_AC_LANG_ABBREV[_LIB]))
-         AS_TR_CPP([$1_]_AC_LANG_ABBREV[_LIB])="AS_VAR_GET([ac_Search])"
+           [AS_VAR_SET([acx_pkg_bindings],[no])
+            $12],[$10],m4_ifval([$11],[$11 ])$[acx_pkg_lib])
+         AS_VAR_SET([acx_pkg_lib],["AS_VAR_GET([ac_Search])"])
          AS_VAR_POPDEF([ac_Search])dnl
         ])
      ])dnl
-  ])
+   AS_VAR_POPDEF([acx_pkg_bindings])
+   AS_VAR_POPDEF([acx_cv_pkg_inc])
+   AS_VAR_POPDEF([acx_pkg_inc])
+   AS_VAR_POPDEF([acx_pkg_lib])
+   AS_VAR_POPDEF([acx_pkg_root])
+ ])
 dnl
 dnl Local Variables:
 dnl mode: autoconf

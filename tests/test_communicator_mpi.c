@@ -1,3 +1,41 @@
+#define VERBOSE
+
+/**
+ * @file test_communicator_mpi.c
+ *
+ * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ */
+/*
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ *
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -7,7 +45,6 @@
 
 #include "communicator.h"
 #include "communicator_mpi.h"
-
 
 unsigned num_errors = 0;
 unsigned num_received_messages = 0;
@@ -59,12 +96,33 @@ int main (void) {
       { // test generation of unique ids
          unsigned ids[3];
 
-         ids[0] = get_unique_comm_tag(*comm, "corner");
-         ids[1] = get_unique_comm_tag(*comm, "cell");
-         ids[2] = get_unique_comm_tag(*comm, "edge");
+         ids[0] = get_unique_comm_tag(comm, "corner");
+         ids[1] = get_unique_comm_tag(comm, "cell");
+         ids[2] = get_unique_comm_tag(comm, "edge");
 
          if (ids[0] == ids[1] || ids[0] == ids[2] || ids[1] == ids[2])
             PUT_ERR("error in get_unique_comm_tag\n")
+
+         unsigned tag;
+
+         tag = get_unique_comm_tag(comm, "corner");
+
+         if (tag != ids[0])
+            PUT_ERR("error in get_unique_comm_tag\n")
+
+         unsigned ids_2[3];
+
+         ids_2[0] = get_unique_comm_tag(comm, NULL);
+         ids_2[1] = get_unique_comm_tag(comm, NULL);
+         ids_2[2] = get_unique_comm_tag(comm, NULL);
+
+         if (ids_2[0] == ids_2[1] || ids_2[0] == ids_2[2] || ids_2[1] == ids_2[2])
+            PUT_ERR("error in get_unique_comm_tag\n")
+
+         for (int i = 0; i < 3; ++i)
+            for (int j = 0; j < 3; ++j)
+               if (ids[i] == ids_2[j])
+                  PUT_ERR("error in get_unique_comm_tag\n")
       }
 
       { // test sending of data (first send then recv)
@@ -235,6 +293,14 @@ int main (void) {
                PUT_ERR("error in comm_recv recv_data\n")
       }
 
+      { // test generation and freeing of NULL communicator
+
+        struct communicator null_comm;
+
+        comm_split(*comm, -1, -1, &null_comm);
+        free_communicator(&null_comm);
+      }
+
       //---------------
       // cleanup
       //---------------
@@ -355,6 +421,58 @@ int main (void) {
 
             num_received_messages = 0;
          }
+
+         { // test test packing and unpacking
+
+            double   send_data_dble[2][2] = {{0,1},{2,3}};
+            int      send_data_int [2][2] = {{4,5},{6,7}};
+            unsigned send_data_uint[2][2] = {{8,9},{10,11}};
+
+            unsigned buffer_size;
+            
+            buffer_size = comm_pack_size(2, COMM_DBLE, *comm) +
+                          comm_pack_size(2, COMM_INT,  *comm) +
+                          comm_pack_size(2, COMM_UINT, *comm);
+
+            char send_buffer[buffer_size];
+            int position = 0;
+
+            comm_pack(send_data_dble[rank], 2, COMM_DBLE, send_buffer, buffer_size,
+                      &position, *comm);
+            comm_pack(send_data_int[rank], 2, COMM_INT, send_buffer, buffer_size,
+                      &position, *comm);
+            comm_pack(send_data_uint[rank], 2, COMM_UINT, send_buffer, buffer_size,
+                      &position, *comm);
+
+            comm_bsend(send_buffer, buffer_size, COMM_PACKED, rank^1, 0, comm);
+
+            char recv_buffer[buffer_size];
+
+            comm_recv(recv_buffer, &buffer_size, COMM_PACKED, rank^1, 0, comm);
+
+            double   recv_data_dble[2];
+            int      recv_data_int [2];
+            unsigned recv_data_uint[2];
+
+            position = 0;
+
+            comm_unpack(recv_buffer, buffer_size, &position, recv_data_dble, 2,
+                        COMM_DBLE, *comm);
+            comm_unpack(recv_buffer, buffer_size, &position, recv_data_int, 2,
+                        COMM_INT, *comm);
+            comm_unpack(recv_buffer, buffer_size, &position, recv_data_uint, 2,
+                        COMM_UINT, *comm);
+
+            for (int j = 0; j < 2; ++j) {
+
+               if (recv_data_dble[j] != send_data_dble[rank^1][j])
+                  PUT_ERR("error in packing/unpacking (dble)\n");
+               if (recv_data_int[j] != send_data_int[rank^1][j])
+                  PUT_ERR("error in packing/unpacking (int)\n");
+               if (recv_data_uint[j] != send_data_uint[rank^1][j])
+                  PUT_ERR("error in packing/unpacking (uint)\n");
+            }
+         }
       }
 
       //---------------
@@ -459,42 +577,58 @@ int main (void) {
       // split if there is more than one process
       if (get_comm_size(*comm) == 4) {
 
-         //---------------
-         // testing
-         //---------------
+         { // testing comm_split_intercomm
+            struct communicator intercomm;
 
-         struct communicator intercomm;
+            // generate intercommunicator with process 0 in one group and 1,2,3 in the other
+            comm_split_intercomm(*comm, rank?1:0, &intercomm, NULL, NULL);
 
-         // generate intercommunicator with process 0 in one group and 1,2,3 in the other
-         comm_split_intercomm(*comm, rank?1:0, &intercomm, NULL, NULL);
+            int comm_size;
 
-         int comm_size;
+            comm_size = get_comm_size(intercomm);
 
-         comm_size = get_comm_size(intercomm);
+            if (((rank == 0) && (comm_size != 1)) || ((rank != 0) && (comm_size != 3)))
+               PUT_ERR("error in get_comm_size intercomm\n");
 
-         if (((rank == 0) && (comm_size != 1)) || ((rank != 0) && (comm_size != 3)))
-            PUT_ERR("error in get_comm_size intercomm\n");
+            comm_size = get_comm_remote_size(intercomm);
 
-         comm_size = get_comm_remote_size(intercomm);
+            if (((rank == 0) && (comm_size != 3)) || ((rank != 0) && (comm_size != 1)))
+               PUT_ERR("error in get_comm_remote_size intercomm\n");
 
-         if (((rank == 0) && (comm_size != 3)) || ((rank != 0) && (comm_size != 1)))
-            PUT_ERR("error in get_comm_remote_size intercomm\n");
+            if ((rank == 0) || (rank == 1)) {
 
-         if ((rank == 0) || (rank == 1)) {
+               int recv_buffer;
+               unsigned count;
 
-            int recv_buffer;
-            unsigned count;
+               count = 1;
 
-            count = 1;
+               comm_bsend(&rank, count, COMM_INT, 0, 0, &intercomm);
+               comm_recv(&recv_buffer, &count, COMM_INT, 0, 0, &intercomm);
 
-            comm_bsend(&rank, count, COMM_INT, 0, 0, &intercomm);
-            comm_recv(&recv_buffer, &count, COMM_INT, 0, 0, &intercomm);
+               if (rank != (recv_buffer^1))
+                  PUT_ERR("error in comm_recv intercomm\n");
+            }
 
-            if (rank != (recv_buffer^1))
-               PUT_ERR("error in comm_recv intercomm\n");
+            free_communicator(&intercomm);
          }
 
-         free_communicator(&intercomm);
+         { // test comm_translate_ranks
+
+            struct communicator temp_comm;
+
+            comm_split(*comm, rank&1, rank>>1, &temp_comm);
+
+            unsigned ref_ranks[2][2] = {{0,2},{1,3}};
+            unsigned ranks[2];
+
+            comm_translate_ranks(*comm, temp_comm, ranks);
+
+            if ((ranks[0] != ref_ranks[rank&1][0]) ||
+                (ranks[1] != ref_ranks[rank&1][1]))
+               PUT_ERR("error in comm_translate_ranks\n");
+
+            free_communicator(&temp_comm);
+         }
       }
 
       //---------------

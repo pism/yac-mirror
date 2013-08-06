@@ -1,3 +1,37 @@
+/**
+ * @file test_find_overlap.c
+ *
+ * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *
+ */
+/*
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ *
+ */
+
 #include "tests.h"
 #include "search.h"
 #include "grid.h"
@@ -9,8 +43,8 @@ int main (void) {
    // setup
    //---------------
 
-   struct grid reg_tgt_grid;
-   struct grid reg_src_grid;
+   struct grid * reg_tgt_grid;
+   struct grid * reg_src_grid;
 
    double coordinates_x[2][3] = {{0,1,2}, {0.5,1.5,2.5}};
    double coordinates_y[2][3] = {{0,1,2}, {0.5,1.5,2.5}};
@@ -34,8 +68,8 @@ int main (void) {
    unsigned const * curr_overlaps;
 
    // set up grid data
-   init_reg2d_grid(&reg_src_grid, coordinates_x[0], coordinates_y[0], num_cells, cyclic);
-   init_reg2d_grid(&reg_tgt_grid, coordinates_x[1], coordinates_y[1], num_cells, cyclic);
+   reg_src_grid = reg2d_grid_new(coordinates_x[0], coordinates_y[0], num_cells, cyclic);
+   reg_tgt_grid = reg2d_grid_new(coordinates_x[1], coordinates_y[1], num_cells, cyclic);
 
    // set up inital_src_to_tgt
    init_dep_list(&inital_src_to_tgt);
@@ -70,6 +104,10 @@ int main (void) {
       if (num_matching_overlaps != ref_num_overlap_per_cell[i])
          PUT_ERR("wrong overlaps in src_to_tgt\n")
    }
+
+   free_dep_list(&src_to_tgt);
+   delete_grid(reg_src_grid);
+   delete_grid(reg_tgt_grid);
 
    return TEST_EXIT_CODE;
 }

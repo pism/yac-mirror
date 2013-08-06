@@ -1,3 +1,38 @@
+/**
+ * @file grid.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *                                 Thomas Jahns <jahns@dkrz.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ *         Thomas Jahns <jahns@dkrz.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ *             Thomas Jahns <jahns@dkrz.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -17,6 +52,41 @@ void init_grid_cell(struct grid_cell * cell) {
    cell->num_corners = 0;
 }
 
+void copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell) {
+
+   int flag;
+
+   flag = ((out_cell->coordinates_x == NULL) << 0) +
+          ((out_cell->coordinates_y == NULL) << 1) +
+          ((out_cell->edge_type == NULL)     << 2);
+
+   if (flag != 0 && flag != 7)
+      abort_message("ERROR: inconsistent grid_cell data structure\n",
+                    __FILE__, __LINE__);
+
+   if ((out_cell->coordinates_x == NULL) ||
+       (in_cell.num_corners > out_cell->num_corners)) {
+
+      free(out_cell->coordinates_x);
+      free(out_cell->coordinates_y);
+      free(out_cell->edge_type);
+      out_cell->coordinates_x = malloc(in_cell.num_corners *
+                                       sizeof(*(out_cell->coordinates_x)));
+      out_cell->coordinates_y = malloc(in_cell.num_corners *
+                                       sizeof(*(out_cell->coordinates_y)));
+      out_cell->edge_type = malloc(in_cell.num_corners *
+                                   sizeof(*(out_cell->edge_type)));
+   }
+
+   memcpy(out_cell->coordinates_x, in_cell.coordinates_x,
+          in_cell.num_corners * sizeof(*(out_cell->coordinates_x)));
+   memcpy(out_cell->coordinates_y, in_cell.coordinates_y,
+          in_cell.num_corners * sizeof(*(out_cell->coordinates_y)));
+   memcpy(out_cell->edge_type, in_cell.edge_type,
+          in_cell.num_corners * sizeof(*(out_cell->edge_type)));
+   out_cell->num_corners = in_cell.num_corners;
+}
+
 void free_grid_cell(struct grid_cell * cell) {
 
    if (cell->coordinates_x != NULL) free(cell->coordinates_x);
@@ -26,191 +96,192 @@ void free_grid_cell(struct grid_cell * cell) {
    init_grid_cell(cell);
 }
 
-void grid_is_undeclared() {
+struct grid * copy_grid(struct grid * grid) {
 
-   abort_message ( "ERROR: The grid is undeclared.", __FILE__, __LINE__ );
-
-}
-
-void copy_grid(struct grid const source, struct grid * target) {
-
-   if (source.status == UNDECLARED)
-      grid_is_undeclared();
-
-   *target = source;
-
-   target->child_callback = malloc(1 * sizeof(struct child_grid_data));
-
-   memcpy(target->child_callback, source.child_callback, sizeof(struct child_grid_data));
-
-   copy_dep_list(source.cell_to_neigh, &(target->cell_to_neigh));
-
-   if (source.child_callback->copy_grid != NULL)
-      source.child_callback->copy_grid(source, target);
+   if (grid->vtable->copy != NULL)
+      return grid->vtable->copy(grid);
    else
-      abort_message ( "ERROR: copy_grid: source grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for copy_grid",
+                      __FILE__, __LINE__ );
+
+   return NULL;
 }
 
-void init_grid(struct grid * grid) {
-
-   grid->child_callback = NULL;
-   grid->child_data = NULL;
-
-   init_dep_list(&grid->cell_to_neigh);
-
-   grid->status = UNDECLARED;
-   grid->cell_corners_x = NULL;
-   grid->cell_corners_y = NULL;
-}
-
-void get_grid_cell (struct grid const grid, unsigned cell_index,
+void get_grid_cell (struct grid * grid, unsigned cell_index,
                     struct grid_cell * cell) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_grid_cell != NULL)
-      grid.child_callback->get_grid_cell(grid, cell_index, cell);
+   if (grid->vtable->get_grid_cell != NULL)
+       grid->vtable->get_grid_cell(grid, cell_index, cell);
    else
-      abort_message ( "ERROR: copy_grid: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_grid_cell",
+                      __FILE__, __LINE__ );
 }
+
 
 void get_2d_grid_extent(struct grid * grid, double (* extent)[2]) {
 
-   if (grid->status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid->child_callback->get_2d_grid_extent != NULL)
-      grid->child_callback->get_2d_grid_extent(grid, extent);
+   if (grid->vtable->get_2d_extent != NULL)
+      grid->vtable->get_2d_extent(grid, extent);
    else
-      abort_message ( "ERROR: get_2d_grid_extent: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation vor get_2d_grid_extent",
+                      __FILE__, __LINE__ );
 }
 
-unsigned get_size_x_coords(struct grid const grid) {
+unsigned get_size_x_coords(struct grid * grid) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_size_x_coords != NULL)
-      return grid.child_callback->get_size_x_coords(grid);
+   if (grid->vtable->get_size_x_coords != NULL)
+      return grid->vtable->get_size_x_coords(grid);
    else
-      abort_message ( "ERROR: get_size_x_coords: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_size_x_coords",
+                       __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
 }
 
-unsigned get_size_y_coords(struct grid const grid) {
+unsigned get_size_y_coords(struct grid * grid) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_size_y_coords != NULL)
-      return grid.child_callback->get_size_y_coords(grid);
+   if (grid->vtable->get_size_y_coords != NULL)
+      return grid->vtable->get_size_y_coords(grid);
    else
-      abort_message ( "ERROR: get_size_y_coords: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_size_y_coords",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
 }
 
-unsigned get_size_cell_grid_x_coords(struct grid const grid) {
+double const * get_x_coords(struct grid * grid) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_size_cell_grid_x_coords != NULL)
-      return grid.child_callback->get_size_cell_grid_x_coords(grid);
+   if (grid->vtable->get_x_coords != NULL)
+      return grid->vtable->get_x_coords(grid);
    else
-      abort_message ( "ERROR: get_size_cell_grid_x_coords: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_x_coords",
+                      __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return NULL;
+}
+
+double const * get_y_coords(struct grid * grid) {
+
+   if (grid->vtable->get_y_coords != NULL)
+      return grid->vtable->get_y_coords(grid);
+   else
+      abort_message ( "ERROR: missing implementation for get_y_coords",
+                      __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return NULL;
+}
+
+void set_x_coords(struct grid * grid, double * x_coords) {
+
+   if (grid->vtable->set_x_coords != NULL)
+      grid->vtable->set_x_coords(grid, x_coords);
+   else
+      abort_message ( "ERROR: missing implementation for set_x_coords",
+                      __FILE__, __LINE__ );
+}
+
+void set_y_coords(struct grid * grid, double * y_coords) {
+
+   if (grid->vtable->set_y_coords != NULL)
+      grid->vtable->set_y_coords(grid, y_coords);
+   else
+      abort_message ( "ERROR: missing implementation for set_y_coords",
+                      __FILE__, __LINE__ );
+}
+
+unsigned get_size_cell_grid_x_coords(struct grid * grid) {
+
+   if (grid->vtable->get_size_cell_grid_x_coords != NULL)
+      return grid->vtable->get_size_cell_grid_x_coords(grid);
+   else
+      abort_message ( "ERROR: missing implementation for get_size_cell_grid_x_coords",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
 }
 
-unsigned get_size_cell_grid_y_coords(struct grid const grid) {
+unsigned get_size_cell_grid_y_coords(struct grid * grid) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_size_cell_grid_y_coords != NULL)
-      return grid.child_callback->get_size_cell_grid_y_coords(grid);
+   if (grid->vtable->get_size_cell_grid_y_coords != NULL)
+      return grid->vtable->get_size_cell_grid_y_coords(grid);
    else
-      abort_message ( "ERROR: get_size_cell_grid_y_coords: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_size_cell_grid_y_coords",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
 }
 
-unsigned get_num_grid_cells (struct grid const grid) {
+unsigned get_num_grid_cells (struct grid * grid) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_num_grid_cells != NULL)
-      return grid.child_callback->get_num_grid_cells(grid);
+   if (grid->vtable->get_num_grid_cells != NULL)
+      return grid->vtable->get_num_grid_cells(grid);
    else
-      abort_message ( "ERROR: get_num_grid_cells: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_num_grid_cells",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
 }
 
-unsigned get_num_grid_corners (struct grid const grid) {
+unsigned get_num_grid_corners (struct grid * grid) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_num_grid_corners != NULL)
-      return grid.child_callback->get_num_grid_corners(grid);
+   if (grid->vtable->get_num_grid_corners != NULL)
+      return grid->vtable->get_num_grid_corners(grid);
    else
-      abort_message ( "ERROR: get_num_grid_corners: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_num_grid_corners",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
 }
 
-unsigned get_num_cell_corners (struct grid const grid, unsigned cell_index) {
+unsigned get_num_cell_corners (struct grid * grid, unsigned cell_index) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_num_cell_corners != NULL)
-      return grid.child_callback->get_num_cell_corners(grid, cell_index);
+   if (grid->vtable->get_num_cell_corners != NULL)
+      return grid->vtable->get_num_cell_corners(grid, cell_index);
    else
-      abort_message ( "ERROR: get_num_cell_corners: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_num_cell_corners",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
 }
 
-unsigned get_num_corner_cells (struct grid const grid, unsigned corner_index) {
+unsigned get_num_corner_cells (struct grid * grid, unsigned corner_index) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_num_corner_cells != NULL)
-      return grid.child_callback->get_num_corner_cells(grid, corner_index);
+   if (grid->vtable->get_num_corner_cells != NULL)
+      return grid->vtable->get_num_corner_cells(grid, corner_index);
    else
-      abort_message ( "ERROR: get_num_corner_cells: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_num_corner_cells",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
 }
 
-unsigned get_num_cell_edges (struct grid const grid, unsigned cell_index) {
-   return get_num_cell_corners(grid, cell_index);
+unsigned get_num_cell_edges (struct grid * grid, unsigned cell_index) {
+
+   if (grid->vtable->get_num_cell_edges != NULL)
+      return get_num_cell_corners(grid, cell_index);
+   else
+      abort_message ( "ERROR: missing implementation for get_num_cell_edges",
+                      __FILE__, __LINE__);
+
+   return -1;
 }
 
 unsigned get_num_grid_edges (struct grid * grid) {
 
-   if (grid->status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid->child_callback->get_num_grid_edges != NULL)
-      return grid->child_callback->get_num_grid_edges(grid);
+   if (grid->vtable->get_num_grid_edges != NULL)
+      return grid->vtable->get_num_grid_edges(grid);
    else
-      abort_message ( "ERROR: get_num_grid_edges: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing for get_num_grid_edges", __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -218,13 +289,11 @@ unsigned get_num_grid_edges (struct grid * grid) {
 
 unsigned get_num_corner_edges (struct grid * grid, unsigned corner_index) {
 
-   if (grid->status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid->child_callback->get_num_corner_edges != NULL)
-      return grid->child_callback->get_num_corner_edges(grid, corner_index);
+   if (grid->vtable->get_num_corner_edges != NULL)
+      return grid->vtable->get_num_corner_edges(grid, corner_index);
    else
-      abort_message ( "ERROR: get_num_corner_edges: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_num_corner_edges",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -232,13 +301,11 @@ unsigned get_num_corner_edges (struct grid * grid, unsigned corner_index) {
 
 unsigned const * get_corner_edges (struct grid * grid, unsigned corner_index) {
 
-   if (grid->status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid->child_callback->get_corner_edges != NULL)
-      return grid->child_callback->get_corner_edges(grid, corner_index);
+   if (grid->vtable->get_corner_edges != NULL)
+      return grid->vtable->get_corner_edges(grid, corner_index);
    else
-      abort_message ( "ERROR: get_corner_edges: grid declaration  is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_corner_edges",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
@@ -246,111 +313,119 @@ unsigned const * get_corner_edges (struct grid * grid, unsigned corner_index) {
 
 unsigned const * get_cell_edge_indices (struct grid * grid, unsigned cell_index) {
 
-   if (grid->status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid->child_callback->get_cell_edge_indices != NULL)
-      return grid->child_callback->get_cell_edge_indices(grid, cell_index);
+   if (grid->vtable->get_cell_edge_indices != NULL)
+      return grid->vtable->get_cell_edge_indices(grid, cell_index);
    else
-      abort_message ( "ERROR: get_cell_edge_indices: grid declaration  is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_cell_edge_indices",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
 }
 
-enum edge_type get_edge_type(struct grid const grid, unsigned edge_index) {
+enum edge_type get_edge_type(struct grid * grid, unsigned edge_index) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_edge_type != NULL)
-      return grid.child_callback->get_edge_type(grid, edge_index);
+   if (grid->vtable->get_edge_type != NULL)
+      return grid->vtable->get_edge_type(grid, edge_index);
    else
-      abort_message ( "ERROR: get_edge_type: grid declaration  is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_edge_type",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    exit(EXIT_FAILURE);
 }
 
-unsigned const * get_cell_corner_indices (struct grid const grid, unsigned cell_index) {
+unsigned const * get_cell_corner_indices (struct grid * grid, unsigned cell_index) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_cell_corner_indices != NULL)
-      return grid.child_callback->get_cell_corner_indices(grid, cell_index);
+   if (grid->vtable->get_cell_corner_indices != NULL)
+      return grid->vtable->get_cell_corner_indices(grid, cell_index);
    else
-      abort_message ( "ERROR: get_cell_corner_indices: grid declaration  is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_cell_corner_indices",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
 }
 
-unsigned const * get_corner_cell_indices (struct grid const grid, unsigned corner_index) {
+unsigned const * get_corner_cell_indices (struct grid * grid, unsigned corner_index) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_corner_cell_indices != NULL)
-      return grid.child_callback->get_corner_cell_indices(grid, corner_index);
+   if (grid->vtable->get_corner_cell_indices != NULL)
+      return grid->vtable->get_corner_cell_indices(grid, corner_index);
    else
-      abort_message ( "ERROR: get_corner_cell_indices: grid declaration  is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_corner_cell_indices",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
 }
 
-unsigned const * get_cell_x_coords (struct grid const grid, unsigned cell_index) {
+unsigned const * get_cell_x_coord_indices (struct grid * grid, unsigned cell_index) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_cell_x_coords != NULL)
-      return grid.child_callback->get_cell_x_coords(grid, cell_index);
+   if (grid->vtable->get_cell_x_coord_indices != NULL)
+      return grid->vtable->get_cell_x_coord_indices(grid, cell_index);
    else
-      abort_message ( "ERROR: get_cell_x_coords: grid declaration  is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_cell_x_coord_indices",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
 }
 
-unsigned const * get_cell_y_coords (struct grid const grid, unsigned cell_index) {
+unsigned const * get_cell_y_coord_indices (struct grid * grid, unsigned cell_index) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_cell_y_coords != NULL)
-      return grid.child_callback->get_cell_y_coords(grid, cell_index);
+   if (grid->vtable->get_cell_y_coord_indices != NULL)
+      return grid->vtable->get_cell_y_coord_indices(grid, cell_index);
    else
-      abort_message ( "ERROR: get_cell_y_coords: grid declaration  is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_cell_y_coord_indices",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
 }
 
-unsigned get_corner_x_coord (struct grid const grid, unsigned corner_index) {
+double get_corner_x_coord (struct grid * grid, unsigned corner_index) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_corner_x_coord != NULL)
-      return grid.child_callback->get_corner_x_coord(grid, corner_index);
+   if (grid->vtable->get_corner_x_coord != NULL)
+      return grid->vtable->get_corner_x_coord(grid, corner_index);
    else
-      abort_message ( "ERROR: get_corner_x_coord: grid declaration  is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_corner_x_coord",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
 }
 
-unsigned get_corner_y_coord (struct grid const grid, unsigned corner_index) {
+double get_corner_y_coord (struct grid * grid, unsigned corner_index) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->get_corner_y_coord != NULL)
-      return grid.child_callback->get_corner_y_coord(grid, corner_index);
+   if (grid->vtable->get_corner_y_coord != NULL)
+      return grid->vtable->get_corner_y_coord(grid, corner_index);
    else
-      abort_message ( "ERROR: get_corner_y_coord: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_corner_y_coord",
+                      __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
+}
+
+unsigned get_corner_x_coord_index (struct grid * grid, unsigned corner_index) {
+
+   if (grid->vtable->get_corner_x_coord_index != NULL)
+      return grid->vtable->get_corner_x_coord_index(grid, corner_index);
+   else
+      abort_message ( "ERROR: missing implementation for get_corner_x_coord_index",
+                      __FILE__, __LINE__ );
+
+   // routine will never reach this point
+   return -1;
+}
+
+unsigned get_corner_y_coord_index (struct grid * grid, unsigned corner_index) {
+
+   if (grid->vtable->get_corner_y_coord_index != NULL)
+      return grid->vtable->get_corner_y_coord_index(grid, corner_index);
+   else
+      abort_message ( "ERROR: missing implementation for get_corner_y_coord_index",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -359,13 +434,11 @@ unsigned get_corner_y_coord (struct grid const grid, unsigned corner_index) {
 int get_aux_grid_cell(struct grid * grid, unsigned corner_index,
                       unsigned * cell_indices, enum edge_type * edge_type) {
 
-   if (grid->status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid->child_callback->get_aux_grid_cell != NULL)
-      return grid->child_callback->get_aux_grid_cell(grid, corner_index, cell_indices, edge_type);
+   if (grid->vtable->get_aux_grid_cell != NULL)
+      return grid->vtable->get_aux_grid_cell(grid, corner_index, cell_indices, edge_type);
    else
-      abort_message ( "ERROR: get_aux_grid_cell: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_aux_grid_cell",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -373,13 +446,11 @@ int get_aux_grid_cell(struct grid * grid, unsigned corner_index,
 
 struct dep_list get_cell_neigh_dep_list(struct grid * grid) {
 
-   if (grid->status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid->child_callback->get_cell_neigh_dep_list != NULL)
-      return grid->child_callback->get_cell_neigh_dep_list(grid);
+   if (grid->vtable->get_cell_neigh_dep_list != NULL)
+      return grid->vtable->get_cell_neigh_dep_list(grid);
    else
-      abort_message ( "ERROR: get_cell_neigh_dep_list: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for get_cell_neigh_dep_list",
+                      __FILE__, __LINE__ );
 
    // routine will never reach this point
    exit(EXIT_FAILURE);
@@ -388,27 +459,28 @@ struct dep_list get_cell_neigh_dep_list(struct grid * grid) {
 unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon, 
                                                  double * const corners_lat) {
 
+   double const tol = 1e-10;
+
    unsigned i;
 
    int sense;
 
    // test if any corner is directly on the pole
    for (i = 0; i < num_corners; ++i)
-      if (fabs(corners_lat[i]) == 90.0) return 1;
-
+      if (fabs(M_PI_2 - fabs(corners_lat[i])) < tol ) return 1;
    sense = 0;
 
    // for all edges
 
    for (i = 0; i < num_corners-1; ++i) {
 
-      if (get_angle_deg(corners_lon[i+1], corners_lon[i]) >= 0.0)
+      if (get_angle(corners_lon[i+1], corners_lon[i]) >= 0.0)
          ++sense;
       else 
          --sense;
    }
 
-   if (get_angle_deg(corners_lon[0], corners_lon[num_corners-1]) >= 0.0)
+   if (get_angle(corners_lon[0], corners_lon[num_corners-1]) >= 0.0)
       ++sense;
    else 
       --sense;
@@ -419,60 +491,53 @@ unsigned cell_covers_pole (unsigned num_corners, double * const corners_lon,
 void get_boundary_corners (struct grid * grid, unsigned * bnd_corners,
                            unsigned * num_bnd_corners) {
 
-   if (grid->status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid->child_callback->get_boundary_corners != NULL)
-      grid->child_callback->get_boundary_corners(grid,
-         bnd_corners, num_bnd_corners);
+   if (grid->vtable->get_boundary_corners != NULL)
+      grid->vtable->get_boundary_corners(grid, bnd_corners, num_bnd_corners);
    else
-      abort_message ( "ERROR: get_boundary_corners: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation get_boundary_corners",
+                      __FILE__, __LINE__ );
 }
 
-void generate_cell_grid(struct grid * grid, double * coordinates_x, 
-                        double * coordinates_y, struct grid * cell_grid) {
+struct grid * generate_cell_grid(struct grid * grid, double * coordinates_x, 
+                                 double * coordinates_y) {
 
-   if (grid->status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid->child_callback->generate_cell_grid != NULL)
-      grid->child_callback->generate_cell_grid(grid, coordinates_x, coordinates_y,
-                                               cell_grid);
+   if (grid->vtable->generate_cell_grid != NULL)
+      return grid->vtable->generate_cell_grid(grid, coordinates_x, coordinates_y);
    else
-      abort_message ( "ERROR: generate_cell_grid: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for generate_cell_grid",
+                      __FILE__, __LINE__ );
+
+   return NULL;
 }
 
-void pack_grid(struct grid const grid, double ** dble_buf,
+void pack_grid(struct grid * grid, double ** dble_buf,
                unsigned dble_buf_offset, unsigned * dble_buf_data_size,
                unsigned * dble_buf_size, unsigned ** uint_buf,
                unsigned uint_buf_offset, unsigned * uint_buf_data_size,
                unsigned * uint_buf_size) {
 
-   if (grid.status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid.child_callback->pack_grid != NULL)
-      grid.child_callback->pack_grid(grid, dble_buf,
-         dble_buf_offset, dble_buf_data_size, dble_buf_size, uint_buf, uint_buf_offset,
-         uint_buf_data_size, uint_buf_size);
+   if (grid->vtable->pack_grid != NULL)
+      grid->vtable->pack_grid(grid, dble_buf, dble_buf_offset, dble_buf_data_size,
+                             dble_buf_size, uint_buf, uint_buf_offset,
+                             uint_buf_data_size, uint_buf_size);
    else
-      abort_message ( "ERROR: pack_grid: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for pack_grid",
+                      __FILE__, __LINE__ );
 }
 
-void generate_subgrid(struct grid * grid, unsigned * selected_local_cell_ids,
-                      unsigned num_local_cells, struct grid * subgrid,
-                      unsigned ** local_cell_ids, unsigned ** local_corner_ids,
-                      unsigned ** local_edge_ids) {
+struct grid * generate_subgrid(struct grid * grid, unsigned * selected_local_cell_ids,
+                               unsigned num_local_cells, unsigned ** local_cell_ids,
+                               unsigned ** local_corner_ids, unsigned ** local_edge_ids) {
 
-   if (grid->status == UNDECLARED)
-      grid_is_undeclared();
-
-   if (grid->child_callback->generate_subgrid != NULL)
-      grid->child_callback->generate_subgrid(
-         grid, selected_local_cell_ids, num_local_cells, subgrid, local_cell_ids,
-         local_corner_ids, local_edge_ids);
+   if (grid->vtable->generate_subgrid != NULL)
+      return grid->vtable->generate_subgrid( grid, selected_local_cell_ids,
+                                             num_local_cells, local_cell_ids,
+                                             local_corner_ids, local_edge_ids);
    else
-      abort_message ( "ERROR: generate_subgrid: grid declaration is missing.", __FILE__, __LINE__ );
+      abort_message ( "ERROR: missing implementation for generate_subgrid",
+                      __FILE__, __LINE__ );
+
+   return NULL;
 }
 
 void pack_grid_cell(struct grid_cell cell, double ** dble_buf,
@@ -530,16 +595,24 @@ void unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
      cell->edge_type[i-1] = (enum edge_type)uint_buf[i];
 }
 
-void free_grid(struct grid * grid) {
+struct grid_search * get_grid_search(struct grid * grid) {
 
-   if (grid->status == DECLARED &&
-       grid->child_callback->free_grid != NULL)
-      grid->child_callback->free_grid(grid);
+   if (grid->vtable->get_grid_search != NULL)
+      return grid->vtable->get_grid_search(grid);
+   else
+      abort_message("ERROR: missing implementation for get_grid_search",
+                    __FILE__, __LINE__);
 
-   free_dep_list(&(grid->cell_to_neigh));
+   return NULL;
+}
 
-   grid->status = UNDECLARED;
+void delete_grid(struct grid * grid) {
 
-   grid->child_data = NULL;
-   grid->child_callback = NULL;
+   if (grid == NULL)
+      return;
+
+   if (grid->vtable->delete != NULL)
+      grid->vtable->delete(grid);
+   else
+      abort_message("ERROR: missing implementation for delete_grid", __FILE__, __LINE__);
 }

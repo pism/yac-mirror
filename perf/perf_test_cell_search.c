@@ -1,12 +1,13 @@
 #include <stdlib.h>
 #include <stdio.h>
-#include "search.h"
+#include "grid_search.h"
+#include "bucket_search.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 
 int main (void) {
 
-   struct grid grid_data_a, grid_data_b;
+   struct grid * grid_data_a, * grid_data_b;
 
    double * coords_x_a, * coords_x_b;
    double * coords_y_a, * coords_y_b;
@@ -38,15 +39,17 @@ int main (void) {
       coords_y_b[i] = y_min + dy * 0.5 + dy * (double)i;
    }
 
-   init_reg2d_grid(&grid_data_a, coords_x_a, coords_y_a, num_cells, cylcic);
-   init_reg2d_grid(&grid_data_b, coords_x_b, coords_y_b, num_cells, cylcic);
+   grid_data_a = reg2d_grid_new(coords_x_a, coords_y_a, num_cells, cylcic);
+   grid_data_b = reg2d_grid_new(coords_x_b, coords_y_b, num_cells, cylcic);
 
-   unsigned search_id;
+   struct grid_search * search;
    struct dep_list deps;
 
-   search_id = search_init(&grid_data_a);
+   search = bucket_search_new(grid_data_a);
 
-   do_cell_search(grid_data_b, search_id, &deps);
+   do_cell_search(search, grid_data_b, &deps);
+
+   delete_grid_search(search);
 
    return (EXIT_SUCCESS);
 }

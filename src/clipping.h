@@ -1,57 +1,74 @@
+/**
+ * @file clipping.h
+ * @brief Structs and interfaces for cell clipping
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #ifndef CLIPPING_H
 #define CLIPPING_H
 
 #include "points.h"
 
 /** \example test_clipping.c
- * This contains some examples on how to use the polygon_clipping routine.
+ * This contains some examples on how to use the cell_clipping routine.
  */
 
-/** \file clipping.h
- * \brief Structs and interfaces for polygon clipping
- *
- */
-
-struct polygon {
-  unsigned M;                      //!< degree of the polynom
-  struct point * vertex;           //!< M vertices in deg lon and deg lat of the polynom
-};
 
 /**
-  * \brief allocates the memory for the polygon
+  * \brief cell clipping to get the cells describing the intersections
   *
-  * Temporary memory for the polygon is allocated. The maximum size of the polygon is
-  * determined by the number of edges of the source and target cells.
+  * The routine takes (a list of) source cells and a target cell. It sets the
+  * target cell data and does some further initialisation. Thus it needs to be
+  * called for each new target cell intersection calculation
   *
-  * @param[in] N            number of source cells
-  * @param[in] source_cell  list of source cells
-  * @param[in] target_cell  target cell
-  *
- **/
-void polygon_init ( unsigned const N, struct grid_cell * source_cell, struct grid_cell target_cell );
-
-/**
-  * \brief cell clipping to get the polygon describing the intersections
-  *
-  * The routine takes (a list of) source cells and a target cell. It determines the
-  * clipping points of the intersection between a source and the target cells and
-  * stores/prints the resulting polygon.
-  *
-  * The vertices of source and target cells can be either provides in a clockwise
+  * The vertices of source and target cells can be either provided in a clockwise
   * or anticlockwise sense. However, the same sense must be used for source and
   * target cells.
   *
-  * @param[in] N            number of source cells
-  * @param[in] source_cell  list of source cells
-  * @param[in] target_cell  target cell
+  * @param[in] N              number of source cells
+  * @param[in] source_cell    list of source cells
+  * @param[in] target_cell    target cell
+  * @param[in] overlap_buffer buffer for the overlaps between the target and
+  *                           the source cells
   *
   * \remark Valid for convex cells only!
   *
  **/
-void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell );
+void cell_clipping ( unsigned N,
+                     struct grid_cell * source_cell,
+                     struct grid_cell target_cell,
+                     struct grid_cell * overlap_buffer );
 
 /**
-  * \brief calculates interpolation weights for conservative remapping
+  * \brief calculates partial areas for all overlapping parts of the source
+  *        cells, this is required for conservative remapping
   *
   * Some of the underlying concepts can be found in
   *
@@ -60,32 +77,38 @@ void polygon_clipping ( unsigned N, struct grid_cell * source_cell, struct grid_
   *
   * The routine takes (a list of) source cells and a target cell. It determines the
   * clipping points of the intersection between a source and the target cells using
-  * polygon_clipping internally. In a second step areas are calculated for each
-  * intersection described be the polygons. Areas are converted to weights. If a
-  * target cell is fully covered by N source cells the N partial weights should add
-  * up to one.
+  * cell_clipping internally. In a second step areas are calculated for each
+  * intersection described in the overlap cells. If a target cell is fully
+  * covered by N source cells the N partial areas should add up to the area of
+  * the target cell.
   *
-  * The vertices of source and target cells can be either provides in a clockwise
+  * The vertices of source and target cells can be either provided in a clockwise
   * or anticlockwise sense. However, the same sense must be used for source and
   * target cells.
   *
-  * @param[in]  N                 number of source cells
-  * @param[in]  source_cell       list of source cells
-  * @param[in]  target_cell       target cell
-  * @param[out] partial_weights   list of N partial weigths, one weight for each source-target intersection 
-  *
+  * @param[in]  N             number of source cells
+  * @param[in]  source_cell   list of source cells
+  * @param[in]  target_cell   target cell
+  * @param[out] partial_areas list of N partial weights, one weight for each
+  *                           source-target intersection
   *
   * \remark Valid for convex cells only!
   *
  **/
-void polygon_partial_weights ( unsigned N, struct grid_cell * source_cell, struct grid_cell target_cell, double * partial_weights );
+void compute_overlap_areas(unsigned N,
+                           struct grid_cell * source_cell,
+                           struct grid_cell target_cell,
+                           double * partial_areas);
 
 /**
-  * \brief destroys the memory of the polygon allocated by polygon_init
+  * \brief correct interpolation weights
+  *
+  * Returns weights with a sum close to 1.0
   *
   * @param[in]  N                 number of source cells
+  * @param[out] weight            list of N partial weights
   *
  **/
-void polygon_destroy ( unsigned const N );
+void correct_weights ( unsigned N, double * weight );
 
 #endif // CLIPPING_H

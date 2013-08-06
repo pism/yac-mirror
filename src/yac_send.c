@@ -1,3 +1,38 @@
+/**
+ * @file yac_send.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *                                 Thomas Jahns <jahns@dkrz.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ *         Thomas Jahns <jahns@dkrz.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ *             Thomas Jahns <jahns@dkrz.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 //#define DEBUG
 //#define VERBOSE_COMM
 #define ASSERTION_CHECK
@@ -7,6 +42,7 @@
    All rights reserved. Use is subject to OASIS4 license terms.
    --------------------------------------------------------------------- */
 
+#include <inttypes.h>
 #include <stdio.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -236,7 +272,7 @@ int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
                return ierror;
             }
 
-            /* Initialize newly allocated parts of control vectors */
+            /* Initialise newly allocated parts of control vectors */
 #pragma vdir vector
             for (i=nalloc; i < max_alloc; i++) {
                requests[i] = MPI_REQUEST_NULL;
@@ -352,7 +388,7 @@ int free_buffers (long long len_bytes, int free_memory)
          return imin;
       }
 
-      /* no request fullfilled ? */
+      /* no request fulfilled ? */
 
 
       if (! flag || ind == MPI_UNDEFINED) return imin;
@@ -471,10 +507,10 @@ static void error_in_testany (int ibeg, int ind, int error)
             error);
 #if SIZEOF_MPI_Request == SIZEOF_void
    fprintf (stderr, "ind %d request %p nalloc %d ibeg %d:\n",
-            ind, (void*) requests[ind], nalloc, ibeg);
+            ind, (void *)(intptr_t)requests[ind], nalloc, ibeg);
 #elif SIZEOF_MPI_Request == SIZEOF_int
    fprintf (stderr, "ind %d request %d nalloc %d ibeg %d:\n",
-            ind, (int) requests[ind], nalloc, ibeg);
+            ind, (int)(intptr_t)requests[ind], nalloc, ibeg);
 #else
    fprintf (stderr, "ind %d nalloc %d ibeg %d:\n",
             ind, nalloc, ibeg);
@@ -483,10 +519,10 @@ static void error_in_testany (int ibeg, int ind, int error)
    for (i=0; i < nalloc; i++) {
 #if SIZEOF_MPI_Request == SIZEOF_void
       fprintf (stderr, "i = %d, start 0x%p len %lld, request %p\n",
-               i, buffers [i], lengths [i], (void*) requests[i]);
+               i, buffers [i], lengths [i], (void*)(intptr_t)requests[i]);
 #elif SIZEOF_MPI_Request == SIZEOF_int
       fprintf (stderr, "i = %d, start 0x%p len %lld, request %d\n",
-               i, buffers [i], lengths [i], (int) requests[i]);
+               i, buffers [i], lengths [i], (int)requests[i]);
 #else
       fprintf (stderr, "i = %d, start 0x%p len %lld\n",
                i, buffers [i], lengths [i]);

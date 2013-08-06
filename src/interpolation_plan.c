@@ -1,3 +1,35 @@
+/**
+ * @file interpolation_plan.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -76,7 +108,7 @@ struct interpolation_plan_element_wpointsum {
    unsigned * num_src_per_tgt;
    double * weights;
    unsigned * num_remote_points_per_points_set;
-   unsigned num_points_per_subdomain;
+   unsigned num_pointsets;
 };
 
 static void do_interpolation_wpointsum(struct interpolation_plan_element ** plan_stack,
@@ -99,7 +131,7 @@ static void do_interpolation_wpointsum(struct interpolation_plan_element ** plan
       output_data[i] = sum;
    }
 
-   for (i = 0; i < plan->num_points_per_subdomain; ++i)
+   for (i = 0; i < plan->num_pointsets; ++i)
       if (plan->num_remote_points_per_points_set[i] > 0)
          input_data[0][i] += plan->num_remote_points_per_points_set[i];
    output_data += plan->num_interpolated_points;
@@ -107,7 +139,7 @@ static void do_interpolation_wpointsum(struct interpolation_plan_element ** plan
    if (plan_stack[1] != NULL)
       plan_stack[1]->do_interpolation(plan_stack+1, input_data, output_data);
 
-   for (i = 0; i < plan->num_points_per_subdomain; ++i)
+   for (i = 0; i < plan->num_pointsets; ++i)
       if (plan->num_remote_points_per_points_set[i] > 0)
          input_data[0][i] -= plan->num_remote_points_per_points_set[i];
 }
@@ -131,7 +163,7 @@ void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element
                                                unsigned * src_indices,
                                                unsigned * num_src_per_tgt, double * weights,
                                                unsigned * num_remote_points_per_points_set,
-                                               unsigned num_points_per_subdomain) {
+                                               unsigned num_pointsets) {
 
    struct interpolation_plan_element_wpointsum * plan_wp;
 
@@ -150,11 +182,11 @@ void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element
    memcpy(plan_wp->num_src_per_tgt, num_src_per_tgt, num_interpolated_points * sizeof(*(plan_wp->num_src_per_tgt)));
    plan_wp->weights = malloc(total_num_dependencies * sizeof(*(plan_wp->weights)));
    memcpy(plan_wp->weights, weights, total_num_dependencies * sizeof(*(plan_wp->weights)));
-   plan_wp->num_remote_points_per_points_set = malloc(num_points_per_subdomain *
+   plan_wp->num_remote_points_per_points_set = malloc(num_pointsets *
                                                       sizeof(*(plan_wp->num_remote_points_per_points_set)));
    memcpy(plan_wp->num_remote_points_per_points_set, num_remote_points_per_points_set,
-          num_points_per_subdomain * sizeof(*(plan_wp->num_remote_points_per_points_set)));
-   plan_wp->num_points_per_subdomain = num_points_per_subdomain;
+          num_pointsets * sizeof(*(plan_wp->num_remote_points_per_points_set)));
+   plan_wp->num_pointsets = num_pointsets;
 
    plan->child_data = plan_wp;
    plan->do_interpolation = do_interpolation_wpointsum;

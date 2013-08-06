@@ -1,13 +1,43 @@
-
-/** \file interface.h
-  * \brief C User Interface
-  *
-  *        ... currently with support of a Fortran user interface via \ref cfortran.h
-  *
-  * For a detailed description of the Fortran interface please see
-  * \ref finterface_description.F90 and \ref finterface.F90 
-  *
- **/
+/**
+ * @file interface.h
+ * @brief C User Interface
+ *
+ * ... currently with support of a Fortran user interface via \ref cfortran.h
+ *
+ * For a detailed description of the Fortran interface please see
+ * \ref finterface_description.F90 and \ref finterface.F90 
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *                                 Teresa Holfeld <teresa.holfeld@zmaw.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ *         Teresa Holfeld <teresa.holfeld@zmaw.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ *             Teresa Holfeld <teresa.holfeld@zmaw.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -30,11 +60,11 @@
 /** Elementary definition of the whole system
 
 */
-     void yac_init ();
-     void yac_cinit ();
+     void yac_init ( const char * xml_filename, const char * schema_filename ) ;
+     void yac_cinit ( const char * xml_filename, const char * schema_filename );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB0 ( yac_init, YAC_INIT, yac_init )
+     FCALLSCSUB2 ( yac_init, YAC_INIT, yac_init, STRING, STRING )
 #endif
 
 /* -------------------------------------------------------------------------------- */
@@ -68,7 +98,7 @@
 
 /** Providing the local MPI communicator
 
-     \param comp_id            - component Id
+     \param comp_id            - local component ID (from yac_def_comp), handle to the component struct 
      \param local_communicator - returned local communicator
 
 */
@@ -92,7 +122,7 @@
 
 /** Elementary definition of the grid.
 
-     \param comp_id        - component Id
+     \param comp_id        - local component ID (from yac_def_comp), handle to the component struct 
      \param subdomain_name - name of the complete grid
      \param subdomain_id   - returned handle to the subdomain struct
 */
@@ -111,6 +141,7 @@
 
 /** Connect grid elements
 
+     \param comp_id           - local component ID (from yac_def_comp), handle to the component struct 
      \param nbr_subdomain_ids - number of subdomains that have to be glued together
      \param subdomain_ids     - array of grid id from def_subdomain that have to be glued together
      \param domain_id         -
@@ -151,7 +182,7 @@ FCALLSCSUB4 ( yac_cconnect_subdomains, YAC_CCONNECT_SUBDOMAINS, yac_cconnect_sub
 /* -------------------------------------------------------------------------------- */
 /** Definition of a set of points for 2D unstructured grids.
 
-     \param subdomain_id    - handle to the grid struct (returned from yac_cdef_subdomain)
+     \param subdomain_id - handle to the grid struct (returned from yac_cdef_subdomain)
      \param nbr_points   - number of points
      \param location     - location of points [edge|vertex|center]
      \param x_points     - array of point longitudes
@@ -201,7 +232,7 @@ FCALLSCSUB7 ( yac_cdef_elements_unstruct, YAC_CDEF_ELEMENTS_UNSTRUCT, yac_cdef_e
 
      \param subdomain_id          - handle to the grid struct (returned from yac_cdef_subdomain)
      \param nbr_cells             - 2d array containing the number of cells in each dimension
-     \param cyclic                - 2d array containing information about cyclic behavior in each dimension
+     \param cyclic                - 2d array containing information about cyclic behaviour in each dimension
      \param x_vertices            - array of vertex longitudes
      \param y_vertices            - array of vertex latitudes
 
@@ -220,7 +251,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 
 /** Definition of the mask
 
-     \param mask         - mask: 0 for unvalid, 1 for valid cells
+     \param mask         - mask: 0 for invalid, 1 for valid cells
      \param points_id    - id of points/cells, which the mask is associated to
      \param mask_id      - returned handle to mask struct
 */
@@ -288,7 +319,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
      \param domain_id                - 
      \param point_ids                -  
      \param mask_ids                 - 
-     \param num_points_per_subdomain - number of point_ids per subdomain
+     \param num_pointsets            - number of point_ids per subdomain
      \param field_id                 - returned field_id which has to be used to identify coupling fields
                                        in yac_put and yac_get.
 */
@@ -298,7 +329,7 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
                              int const domain_id,
                              int const * point_ids,
                              int const * mask_ids,
-                             int num_points_per_subdomain,
+                             int num_pointsets,
                              int * field_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
@@ -312,8 +343,8 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
      \param field_id           - 
      \param nbr_hor_points     - 
      \param nbr_vrt_bundles    - 
-     \param recv_field         - receive buffer
-     \param info               - returned info argument indicationg the action performed
+     \param recv_field_        - receive buffer
+     \param info               - returned info argument indicating the action performed
      \param ierror             - returned error
 */
      void yac_cget_ ( int const field_id,
@@ -341,7 +372,7 @@ FCALLSCSUB6 ( yac_cget_, YAC_CGET_, yac_cget_, INT, INT, INT, DOUBLEV, PINT, PIN
      \param field_id           - 
      \param nbr_hor_points     - 
      \param nbr_vrt_bundles    - 
-     \param send_field         - send buffer
+     \param send_field_        - send buffer
      \param ierror             - returned error
 */
 
@@ -349,7 +380,7 @@ FCALLSCSUB6 ( yac_cget_, YAC_CGET_, yac_cget_, INT, INT, INT, DOUBLEV, PINT, PIN
 		      int const nbr_hor_points,
 		      int const nbr_vrt_bundles,
 		      double *send_field_,
-		      int    *ierr );
+		      int    *ierror );
 
 #ifdef __WITHOUT_ISO_C_BINDING
 FCALLSCSUB5 ( yac_cput_, YAC_CPUT_, yac_cput_, INT, INT, INT, DOUBLEV, PINT )
@@ -381,3 +412,33 @@ void yac_csearch ( int nbr_comps,
 #ifdef __WITHOUT_ISO_C_BINDING
 FCALLSCSUB5 ( yac_csearch, YAC_CSEARCH, yac_csearch, INT, INTV, INT, INTV, PINT )
 #endif
+
+/* -------------------------------------------------------------------------------- */
+
+/** query routines
+
+     \param nbr_fields         - number of fields defined on the calling process
+
+*/
+
+void yac_cget_nbr_fields ( int *nbr_fields );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB1 ( yac_cget_nbr_fields, YAC_CGET_NBR_FIELDS, yac_cget_nbr_fields, PINT )
+#endif
+
+/* -------------------------------------------------------------------------------- */
+
+/** query routines
+
+     \param nbr_fields         - number of fields defined on the calling process
+     \param field_ids          - list of delivered field IDs
+
+*/
+
+void yac_cget_field_ids ( int nbr_fields, int *field_ids );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_field_ids, YAC_CGET_FIELD_IDS, yac_cget_field_ids, INT, PINT )
+#endif
+

@@ -1,3 +1,35 @@
+/**
+ * @file data_exchange.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -42,19 +74,19 @@ void generate_data_exchange_tags(struct data_exchange * exchange,
 
    generate_tag_string(str_buf, local_domain_name, remote_domain_name, str_type,
                        str_header);
-   exchange->tags.send_header = get_unique_comm_tag(*(exchange->comm), str_buf);
+   exchange->tags.send_header = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, remote_domain_name, local_domain_name, str_type,
                        str_header);
-   exchange->tags.recv_header = get_unique_comm_tag(*(exchange->comm), str_buf);
+   exchange->tags.recv_header = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, local_domain_name, remote_domain_name, str_type,
                        str_data);
-   exchange->tags.send_data = get_unique_comm_tag(*(exchange->comm), str_buf);
+   exchange->tags.send_data = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, remote_domain_name, local_domain_name, str_type,
                        str_data);
-   exchange->tags.recv_data = get_unique_comm_tag(*(exchange->comm), str_buf);
+   exchange->tags.recv_data = get_unique_comm_tag(exchange->comm, str_buf);
 
    free(str_buf);
 }
@@ -458,7 +490,7 @@ void free_data_exchange(struct data_exchange * exchange) {
 
    comm_size = get_comm_size(*(exchange->comm));
 
-   // for al
+   // for all
    for (i = 0; i < comm_size; ++i)
       free_exchange_data(exchange->data + i);
    free(exchange->data);

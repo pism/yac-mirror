@@ -1,5 +1,42 @@
+/**
+ * @file test_point_search.c
+ *
+ * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ */
+/*
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ *
+ */
+
 #include "tests.h"
-#include "search.h"
+#include "grid_search.h"
+#include "bucket_search.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "grid_unstruct.h"
@@ -16,33 +53,40 @@ int main (void) {
    double vertex_coordinates_y[2][9] = {{0,0,0, 1,1,1, 2,2,2},
                                         {0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5}};
 
-   struct grid grid_data_a, grid_data_b;
+   for ( unsigned i = 0; i < 2; ++i ) {
+      for ( unsigned j = 0; j < 9; ++j ) {
+         vertex_coordinates_x[i][j] *= rad;
+         vertex_coordinates_x[i][j] *= rad;
+      }
+   }
+
+   struct grid * grid_data_a, * grid_data_b;
    struct dep_list cell_to_vertex_a, cell_to_vertex_b;
 
    { // set up grid data
    init_dep_list(&cell_to_vertex_a);
    set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
 
-   init_unstruct_grid(&grid_data_a, vertex_coordinates_x[0], vertex_coordinates_y[0], 
-                      9, cell_to_vertex_a);
+   grid_data_a = unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
+                                   9, cell_to_vertex_a);
 
    init_dep_list(&cell_to_vertex_b);
    set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
 
-   init_unstruct_grid(&grid_data_b, vertex_coordinates_x[1], vertex_coordinates_y[1], 
-                      9, cell_to_vertex_b);
+   grid_data_b = unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
+                                   9, cell_to_vertex_b);
    }
 
    //---------------
    // testing
    //---------------
    { // test do_point_search
-      unsigned search_id;
+      struct grid_search * search;
       struct dep_list deps;
 
-      search_id = search_init(&grid_data_a);
+      search = bucket_search_new(grid_data_a);
 
-      do_point_search_c(grid_data_b, search_id, &deps);
+      do_point_search_c(search, grid_data_b, &deps);
 
       {
          unsigned ref_num_deps[9] = {1,1,0,1,1,0,0,0,0};
@@ -52,10 +96,9 @@ int main (void) {
          if (get_total_num_dependencies(deps) != 4)
             PUT_ERR("error in do_point_search_c(get_total_num_dependencies(deps))\n");
 
-         for (i = 0; i < 9; ++i) {
+         for (i = 0; i < 9; ++i)
             if (deps.num_deps_per_element[i] != ref_num_deps[i])
                PUT_ERR("error in do_point_search_c(deps.num_deps_per_element[i])\n");
-         }
 
          for (i = 0; i < 9; ++i) {
 
@@ -68,15 +111,16 @@ int main (void) {
       }
 
       free_dep_list(&deps);
+      delete_grid_search(search);
    }
 
    { // test do_point_search2
-      unsigned search_id;
+      struct grid_search * search;
       struct dep_list deps;
 
-      search_id = search_init(&grid_data_a);
+      search = bucket_search_new(grid_data_a);
 
-      do_point_search_p(grid_data_b, search_id, &deps);
+      do_point_search_p(search, grid_data_b, &deps);
 
       {
          unsigned ref_num_deps[9] = {4,4,0,4,4,0,0,0,0};
@@ -88,10 +132,9 @@ int main (void) {
          if (get_total_num_dependencies(deps) != 16)
             PUT_ERR("error in do_point_search_p(get_total_num_dependencies(deps))\n");
 
-         for (i = 0; i < 9; ++i) {
+         for (i = 0; i < 9; ++i)
             if (deps.num_deps_per_element[i] != ref_num_deps[i])
                PUT_ERR("error in do_point_search_p(deps.num_deps_per_element[i])\n");
-         }
 
          unsigned const * curr_src_corners;
          unsigned num_matches;
@@ -112,7 +155,11 @@ int main (void) {
       }
 
       free_dep_list(&deps);
+      delete_grid_search(search);
    }
+
+   delete_grid(grid_data_a);
+   delete_grid(grid_data_b);
 
    { // test do_point_search_p3
 
@@ -126,25 +173,42 @@ int main (void) {
       double grid_coord_y[] = {0,1,2,3,4,5};
       double points_coord_x[] = {0.5, 1.5, 2.5, 3.5, 4.5};
       double points_coord_y[] = {0.5, 1.5, 2.5, 3.5, 4.5};
+
+      for ( unsigned i = 0; i < 6; ++i ) {
+         grid_coord_x[i] *= rad;
+         grid_coord_y[i] *= rad;
+      }
+
+      for ( unsigned i = 0; i < 5; ++i ) {
+         points_coord_x[i] *= rad;
+         points_coord_y[i] *= rad;
+       }
+
       unsigned num_cells[2] = {5,5};
       unsigned cyclic[2] = {0,0};
-      struct grid reg_grid;
+      struct grid * reg_grid;
       struct points points;
 
-      init_reg2d_grid(&reg_grid, grid_coord_x, grid_coord_y, num_cells, cyclic);
-      init_points(&points, &reg_grid, CELL, points_coord_x, points_coord_y);
+      reg_grid = reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
+      init_points(&points, reg_grid, CELL, points_coord_x, points_coord_y);
 
       // define points that are to be seached for
 
       double search_points_coord_x[] = {4.75,1.25,3.5,0.25,2.25,0.75,3.25,5.25};
       double search_points_coord_y[] = {0.75,1.25,1.5, 2.5,2.75,4.25,4.25,4.25};
+
+      for ( unsigned i = 0; i < 8; ++i ) {
+         search_points_coord_x[i] *= rad;
+         search_points_coord_y[i] *= rad;
+      }
+
       unsigned num_search_points = sizeof(search_points_coord_x) /
                                    sizeof(search_points_coord_x[0]);
 
       // init search data structure
-      unsigned search_id;
+      struct grid_search * search;
 
-      search_id = search_init(&reg_grid);
+      search = bucket_search_new(reg_grid);
 
       //--------------
       // testing
@@ -153,8 +217,8 @@ int main (void) {
       struct dep_list search_results;
 
       // do search
-      do_point_search_p3 (search_points_coord_x, search_points_coord_y,
-                          num_search_points, search_id, &search_results, &points);
+      do_point_search_p3 (search, search_points_coord_x, search_points_coord_y,
+                          num_search_points, &search_results, &points);
 
       {
          unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};
@@ -165,10 +229,9 @@ int main (void) {
          if (get_total_num_dependencies(search_results) != 20)
             PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results))\n");
 
-         for (i = 0; i < 7; ++i) {
+         for (i = 0; i < 7; ++i)
             if (search_results.num_deps_per_element[i] != ref_num_deps[i])
                PUT_ERR("error in do_point_search_p3(search_results.num_deps_per_element[i])\n");
-         }
 
          unsigned const * curr_src_corners;
          unsigned num_matches;
@@ -187,6 +250,11 @@ int main (void) {
                PUT_ERR("error in do_point_search_p3(get_dependencies_of_element)\n");
          }
       }
+
+      free_dep_list(&search_results);
+      delete_grid_search(search);
+      delete_grid(reg_grid);
+      free_points(&points);
    }
    return TEST_EXIT_CODE;
 }

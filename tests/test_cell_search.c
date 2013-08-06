@@ -1,5 +1,42 @@
+/**
+ * @file test_cell_search.c
+ *
+ * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ */
+/*
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ *
+ */
+
 #include "tests.h"
-#include "search.h"
+#include "grid_search.h"
+#include "bucket_search.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "grid_unstruct.h"
@@ -17,34 +54,41 @@ int main (void) {
       double vertex_coordinates_y[2][9] = {{0,0,0, 1,1,1, 2,2,2},
                                            {0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5}};
 
-      struct grid grid_data_a, grid_data_b;
+      for ( unsigned i = 0; i < 2; ++i ) {
+         for ( unsigned j = 0; j < 9; ++j ) {
+            vertex_coordinates_x[i][j] *= rad;
+            vertex_coordinates_y[i][j] *= rad;
+         }
+      }
+
+      struct grid * grid_data_a, * grid_data_b;
       struct dep_list cell_to_vertex_a, cell_to_vertex_b;
 
       unsigned i, j, k;
 
-      unsigned search_id;
+      struct grid_search * search;
       struct dep_list deps;
 
       // set up grid data
       init_dep_list(&cell_to_vertex_a);
       set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
 
-      init_unstruct_grid(&grid_data_a, vertex_coordinates_x[0], vertex_coordinates_y[0], 
-                         9, cell_to_vertex_a);
+      grid_data_a = unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
+                                      9, cell_to_vertex_a);
 
       init_dep_list(&cell_to_vertex_b);
       set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
 
-      init_unstruct_grid(&grid_data_b, vertex_coordinates_x[1], vertex_coordinates_y[1], 
-                         9, cell_to_vertex_b);
+      grid_data_b = unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
+                                      9, cell_to_vertex_b);
 
       //---------------
       // testing
       //---------------
 
-      search_id = search_init(&grid_data_a);
+      search = bucket_search_new(grid_data_a);
 
-      do_cell_search(grid_data_b, search_id, &deps);
+      do_cell_search(search, grid_data_b, &deps);
 
       // test whether the search returned something in deps
       if (deps.num_elements == 0 || deps.num_deps_per_element == NULL || 
@@ -88,41 +132,50 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
+      delete_grid_search(search);
       free_dep_list(&deps);
-      free_grid(&grid_data_a);
-      free_grid(&grid_data_b);
+      delete_grid(grid_data_a);
+      delete_grid(grid_data_b);
    }
 
    { // test cell search for cyclic grids
       //---------------
       // setup
       //---------------
-      struct grid grid_a;
+      struct grid * grid_a;
       double coords_x_a[12] = {-180, -150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150};
       double coords_y_a[7] = {-90, -60, -30, 0, 30, 60, 90};
+
+      for ( unsigned i = 0; i < 12; ++i ) coords_x_a[i] *= rad;
+      for ( unsigned i = 0; i <  7; ++i ) coords_y_a[i] *= rad;
+
       unsigned num_cells_a[2] = {12,6};
       unsigned cyclic_a[2] = {1,0};
    
-      init_reg2d_grid(&grid_a, coords_x_a, coords_y_a, num_cells_a, cyclic_a);
+      grid_a = reg2d_grid_new(coords_x_a, coords_y_a, num_cells_a, cyclic_a);
 
-      struct grid grid_b;
+      struct grid * grid_b;
       double coords_x_b[11] = {-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50};
       double coords_y_b[7] = {-30, -20, -10, 0, 10, 20, 30};
+
+      for ( unsigned i = 0; i < 11; ++i ) coords_x_b[i] *= rad;
+      for ( unsigned i = 0; i <  7; ++i ) coords_y_b[i] *= rad;
+
       unsigned num_cells_b[2] = {10,6};
       unsigned cyclic_b[2] = {0,0};
    
-      init_reg2d_grid(&grid_b, coords_x_b, coords_y_b, num_cells_b, cyclic_b);
+      grid_b = reg2d_grid_new(coords_x_b, coords_y_b, num_cells_b, cyclic_b);
 
-      unsigned search_id;
+      struct grid_search * search;
 
       //---------------
       // testing
       //---------------
-      search_id = search_init(&grid_a);
+      search = bucket_search_new(grid_a);
 
       struct dep_list deps;
 
-      do_cell_search(grid_b, search_id, &deps);
+      do_cell_search(search, grid_b, &deps);
 
       // test whether the number of found cells is correct
       if (deps.num_elements != 60)
@@ -131,9 +184,10 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
+      delete_grid_search(search);
       free_dep_list(&deps);
-      free_grid(&grid_a);
-      free_grid(&grid_b);
+      delete_grid(grid_a);
+      delete_grid(grid_b);
    }
 
    return TEST_EXIT_CODE;

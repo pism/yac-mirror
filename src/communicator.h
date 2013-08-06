@@ -1,13 +1,44 @@
+/**
+ * @file communicator.h
+ * @brief Generic discription of communication
+ *
+ * Generic routines used for handling the communication
+ * for both local and mpi communication.
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *                                 Thomas Jahns <jahns@dkrz.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ *         Thomas Jahns <jahns@dkrz.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ *             Thomas Jahns <jahns@dkrz.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #ifndef COMMUNICATOR_H
 #define COMMUNICATOR_H
-
-/** \file communicator.h
-  * \brief Generic discription of communication
-  *
-  * Generic routines used for handling the communication
-  * for both local and mpi communication.
-  * 
- **/
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -22,6 +53,7 @@ enum comm_data_type {
    COMM_UINT,
    COMM_DBLE,
    COMM_INT,
+   COMM_PACKED,
 };
 
 enum comm_type {
@@ -108,9 +140,9 @@ void comm_bsend(void const * send_buffer, unsigned count, enum comm_data_type da
  * @param[in] source rank in comm of the sender
  * @param[in] tag tag for identifying the message
  * @param[in] comm
- * @param[in] user_data a pointer that is passt to recv_callback or recv_callback_cancel if the respective routine is called
+ * @param[in] user_data a pointer that is passed to recv_callback or recv_callback_cancel if the respective routine is called
  * @param[in] recv_callback pointer to a routine that is called once the message is received
- * @param[in] recv_callback_cancel pointer to a routine that is called once this receive is cancelled
+ * @param[in] recv_callback_cancel pointer to a routine that is called once this receive is canceled
  * @see comm_cancel_recv
  *
  * \remark NULL is a valid value for user_data, recv_callback, and recv_callback_cancel
@@ -234,8 +266,61 @@ void comm_abort(struct communicator comm);
  * this function is suitable to generate tags
  * @param[in] comm
  * @param[in] identifier_string unique string that is used to generate a unique tag
+ * @return identifier_string != NULL => unique tag specific for this string\n
+ *         identifier_string == NULL => random unique tag
  */
-unsigned get_unique_comm_tag(struct communicator comm, char * identifier_string);
+unsigned get_unique_comm_tag(struct communicator * comm, char * identifier_string);
+
+/**
+ * determines the number in bytes that are required to pack the given datatype
+ * with the given count
+ * @param[in] count number if elements to be packed
+ * @param[in] type  datatype of the elements to be packed
+ * @param[in] comm
+ */
+int comm_pack_size(int count, enum comm_data_type type, struct communicator comm);
+
+/**
+ * packs data of given type and count into contiguous memory
+ * @param[in]     in_buffer       input buffer
+ * @param[in]     in_count        number of elements to be packed
+ * @param[in]     type            datatype of elements to be packed
+ * @param[out]    out_buffer      start address of output buffer
+ * @param[in]     out_buffer_size size of output buffer in byte
+ * @param[in,out] position        current write position in the input buffer in byte
+ * @param[in]     comm
+ */
+void comm_pack(void * in_buffer, int in_count, enum comm_data_type type,
+               void * out_buffer, int out_buffer_size, int * position,
+               struct communicator comm);
+
+/**
+ * unpacks data of given type and count into contiguous memory
+ * @param[in]     in_buffer  input buffer
+ * @param[in]     in_size    size of input buffer in byte
+ * @param[in,out] position   current write position in the input buffer in byte
+ * @param[out]    out_buffer start address of output buffer
+ * @param[in]     out_count  number of elements to be unpacked
+ * @param[in]     type       datatype of elements to be packed
+ * @param[in]     comm
+ */
+void comm_unpack(void * in_buffer, int in_size, int * position,
+                 void * out_buffer, int out_count, enum comm_data_type type,
+                 struct communicator comm);
+
+/**
+ * routine translates ranks of all processes in comm_b to those of comm_a
+ * @param[in]  comm_a communicator a
+ * @param[in]  comm_b communicator b
+ * @param[out] ranks  array of translated ranks (sorted by the ranks in comm_b)
+ * @remarks the user needs to provide an array for rank that needs to be big
+ *          enougth for all ranks of comm_b
+ * @remarks all processes of comm_b must be within comm_a, otherwise the result
+ *          is undefined
+ * @remarks the translated ranks are ordered by the order of ranks in comm_b
+ */
+void comm_translate_ranks(struct communicator comm_a, struct communicator comm_b,
+                          unsigned * ranks);
 
 /**
  * terminates the parallel environment

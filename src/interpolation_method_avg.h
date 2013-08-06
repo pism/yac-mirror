@@ -1,10 +1,6 @@
-#ifndef INTERPOLATION_METHOD_AVG_H
-#define INTERPOLATION_METHOD_AVG_H
-
-#include "interpolation_method.h"
-
-/** \file interpolation_method_avg.h
- *  \brief simple average interpolation method
+/**
+ * @file interpolation_method_avg.h
+ * @brief simple average interpolation method
  *
  * point interpolation method that search for each target point the source cell into
  * which it falls. It then uses the average of the values of the respective cells
@@ -12,7 +8,37 @@
  *
  * Currently it is assumend that the first struct points of each subdomain is of type
  * CORNER. This is used for the interpolation.
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
  */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
+#ifndef INTERPOLATION_METHOD_AVG_H
+#define INTERPOLATION_METHOD_AVG_H
+
+#include "interpolation_method.h"
 
 enum interpolation_method_avg_mask_handing  {
 

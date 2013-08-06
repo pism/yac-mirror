@@ -1,3 +1,39 @@
+/**
+ * @file test_read_icon.c
+ *
+ * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ */
+/*
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ *
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -8,17 +44,17 @@
 #include "vtk_output.h"
 #include "grid.h"
 
-void write_grid_to_file(struct grid grid, char * name);
+void write_grid_to_file(struct grid * grid, char * name);
 int file_exists(const char * filename);
 
 int main(void) {
 
-   struct grid icon_grid;
+   struct grid * icon_grid;
 
    if (!file_exists("iconR2B00-grid.nc"))
       return EXIT_SKIP_TEST;
 
-   read_icon_grid(&icon_grid, "iconR2B00-grid.nc");
+   icon_grid = read_icon_grid("iconR2B00-grid.nc");
 
    if (get_num_grid_cells(icon_grid) != 80)
       PUT_ERR("wrong number of grid cells");
@@ -27,6 +63,10 @@ int main(void) {
 #ifdef WRITE_VTK_GRID_FILE
    write_grid_to_file(icon_grid, "icon");
 #endif // WRITE_VTK_GRID_FILE
+
+   delete_grid(icon_grid);
+
+   return TEST_EXIT_CODE;
 }
 
 // taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
@@ -38,7 +78,7 @@ static void LLtoXYZ(double lon, double lat, double p_out[]) {
       p_out[2] = cos(lat);
 }
 
-void get_grid_xyz_coordinates(struct grid grid, double * points) {
+void get_grid_xyz_coordinates(struct grid * grid, double * points) {
 
    unsigned i, num_corners;
    double lon, lat;
@@ -48,13 +88,13 @@ void get_grid_xyz_coordinates(struct grid grid, double * points) {
    num_corners = get_num_grid_corners(grid);
 
    for (i = 0; i < num_corners; ++i) {
-      lon = grid.cell_corners_x[get_corner_x_coord(grid, i)] * rad;
-      lat = grid.cell_corners_y[get_corner_y_coord(grid, i)] * rad;
+      lon = get_corner_x_coord(grid, i) * rad;
+      lat = get_corner_y_coord(grid, i) * rad;
       LLtoXYZ(lon, lat, points + 3 * i);
    }
 }
 
-void get_grid_cell_data(struct grid grid, unsigned * cell_data) {
+void get_grid_cell_data(struct grid * grid, unsigned * cell_data) {
 
    unsigned i, j, k;
    unsigned num_grid_cells;
@@ -92,7 +132,7 @@ void get_equator_point_data(unsigned num_points, double * points) {
    }
 }
 
-void write_grid_to_file(struct grid grid, char * name) {
+void write_grid_to_file(struct grid * grid, char * name) {
 
    unsigned num_grid_corners;
    unsigned num_grid_cells;
@@ -172,16 +212,14 @@ void write_grid_to_file(struct grid grid, char * name) {
    //------------------------------------
    // generate the actual vtk file
    //------------------------------------
-   FILE * file;
+   VTK_FILE * file;
 
-   file = fopen(filename, "w+");
-
-   vtk_write_header(file, "grid data");
+   file = vtk_open(filename, "grid data");
    vtk_write_point_data(file, points, num_grid_corners + num_points_per_great_circle);
    vtk_write_cell_data(file, cell_data, num_points_per_cell, num_grid_cells + 1);
-   vtk_write_scalars_uint(file, cell_type, num_grid_cells + 1, "cell_type");
+   vtk_write_cell_scalars_uint(file, cell_type, num_grid_cells + 1, "cell_type");
    
-   fclose(file);
+   vtk_close(file);
 
    //------------------------------------
    // some final cleanup

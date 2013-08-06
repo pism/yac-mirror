@@ -1,13 +1,42 @@
+/**
+ * @file fields.c
+ * @brief Structs and interfaces to defined coupling fields
+ *
+ * For the coupling fields several types of action have to be stored
+ * like the type of interpolation chosen by the user, the time operation
+ * and results from the search.
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #ifndef FIELDS_H
 #define FIELDS_H
-
-/** \file fields.h
-  * \brief Structs and interfaces to defined coupling fields
-  *
-  *        For the coupling fields several types of action have to be stored
-  *        like the type of interpolation chosen by the user, the time operation
-  *        and results from the search.
- **/
 
 
 #include "mask.h"
@@ -16,63 +45,23 @@
 
 // general coupling field struct
 
-struct target {
-  int source_rank;
-  int source_list_len;
-  int *source_list;
-  int offset;
+enum field_exchange_type {
+  NOTHING,
+  SOURCE,
+  TARGET,
 };
 
-struct source {
-  int target_rank;
-  int source_list_len;
-  int * source_list;
-};
+// forward declaration
 
-struct coupling_field {
+struct coupling_field;
+struct field_interpolation;
 
-  // general field related information
+// generation of a field
 
-  char * name;
-
-  int local_comp_id;
-  int global_comp_id;
-  int global_field_id;
-  int event_id;
-
-  struct domain * domain;
-
-  // multiple points per subdomain are required when the field data
-  // is described by a set of functions that for example use
-  // sampling points at the corners and edges (currently only one
-  // "struct points" per subdomain is normally required)
-  struct points *** points; //!< dimensions [subdomain idx][points idx]
-  struct mask *** masks;    //!< dimensions [subdomain idx][points idx]
-  unsigned num_points_per_subdomain;
-
-  // data exchange
-
-  int interpolation_id;
-
-  int target_loc_size;
-  int source_loc_size;
-
-  struct target *target_locs;
-  struct source *source_locs;
-
-  // averaging and accumulation
-
-  int time_accumulation_count;
-  double ***send_field_acc;
-
-};
-
-// initialisation of fields
-
-void init_coupling_field(struct coupling_field * cpl_field, char * field_name,
-                         const int local_comp_id,
-                         struct domain * domain, struct points *** points,
-                         struct mask *** masks, unsigned num_points_per_subdomain);
+struct coupling_field *
+coupling_field_new(char * field_name, const int local_comp_id,
+                   struct domain * domain, struct points *** points,
+                   struct mask *** masks, unsigned num_pointsets);
 
 /**
  * gets the number of points sets per subdomain (it is assumes that all subdomains
@@ -81,10 +70,200 @@ void init_coupling_field(struct coupling_field * cpl_field, char * field_name,
  * @param[in] field
  * @return number of points sets per subdomain
  */
-unsigned get_num_points_per_subdomain(struct coupling_field field);
+unsigned get_coupling_field_num_pointsets(struct coupling_field * field);
+
+/**
+ * gets the name of the coupling field
+ * @param[in] field
+ * @return name of the coupling field
+ */
+const char * get_coupling_field_name(struct coupling_field * field);
+
+/**
+ * gets the domain of the coupling field
+ * @param[in] field
+ * @return domain of the coupling field
+ */
+struct domain * get_coupling_field_domain(struct coupling_field * field);
+
+/**
+ * get point set data location
+ * @param[in] field
+ * @param[in] points_idx index of point set
+ * @return data location of requested point set
+ */
+enum location
+get_coupling_field_pointset_location(struct coupling_field * field,
+                                     unsigned points_idx);
+
+/**
+ * gets the point sets of the coupling field
+ * @param[in] field
+ * @return point sets of the field
+ * @remarks dimensions: [subdomain idx][point set idx]
+ */
+struct points *** get_coupling_field_pointsets(struct coupling_field * field);
+
+/**
+ * gets the masks of the coupling field
+ * @param[in] field
+ * @return masks of the field
+ * @remarks dimensions: [subdomain idx][point set idx]
+ */
+struct mask *** get_coupling_field_masks(struct coupling_field * field);
+
+/**
+ * gets the exchange type of the coupling field
+ * @param[in] field
+ * @return exchange type of the coupling field
+ */
+enum field_exchange_type
+get_coupling_field_exchange_type(struct coupling_field * field);
+
+/**
+ * gets the number of put operations of the coupling field
+ * @param[in] field
+ * @return number of put operations of the coupling field
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than SOURCE yields
+ *          undefined results
+ */
+unsigned get_coupling_field_num_puts(struct coupling_field * field);
+
+/**
+ * gets the event id of a specified put operation
+ * @param[in] field
+ * @param[in] put_idx index of the put operation
+ * @return event id of specified put operation
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than SOURCE yields
+ *          undefined results
+ * @see get_coupling_field_num_puts
+ */
+int get_coupling_field_put_op_event_id(struct coupling_field * field,
+                                       unsigned put_idx);
+
+/**
+ * gets the field interpolation of a specified put operation
+ * @param[in] field
+ * @param[in] put_idx index of the put operation
+ * @return field interpolation of specified put operation
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than SOURCE yields
+ *          undefined results
+ * @see get_coupling_field_num_puts
+ */
+struct field_interpolation *
+get_coupling_field_put_op_interpolation(struct coupling_field * field,
+                                        unsigned put_idx);
+
+/**
+ * gets the send field accumulator of a specified put operation
+ * @param[in] field
+ * @param[in] put_idx index of the put operation
+ * @return send field accumulator accumulator of specified put operation
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than SOURCE yields
+ *          undefined results
+ * @remarks when this routine is called the first time for a put operation
+ *          it will be allocated and initialised with zeros
+ * @see get_coupling_field_num_puts
+ */
+double ***
+get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
+                                         unsigned put_idx);
+
+/**
+ * initialises the send field accumulator of a specified put operation
+ * @param[in] field
+ * @param[in] put_idx    index of the put operation
+ * @param[in] init_value value that is to be used for the initialisation of the
+ *                       send field accumulator
+ * @return initialsed send field accumulator of specified put operation
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than SOURCE yields
+ *          undefined results
+ * @see get_coupling_field_num_puts
+ */
+double ***
+init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
+                                          unsigned put_idx,
+                                          double init_value);
+
+/**
+ * gets the time accumulation count of a specified put operation
+ * @param[in] field
+ * @param[in] put_idx    index of the put operation
+ * @return time accumulation count of specified put operation
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than SOURCE yields
+ *          undefined results
+ * @see get_coupling_field_num_puts
+ */
+int
+get_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
+                                                  unsigned put_idx);
+
+/**
+ * sets the time accumulation count of a specified put operation
+ * @param[in] field
+ * @param[in] put_idx index of the put operation
+ * @param[in] count   new time accumulation count
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than SOURCE yields
+ *          undefined results
+ * @see get_coupling_field_num_puts
+ */
+void
+set_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
+                                                  unsigned put_idx,
+                                                  int count);
+
+/**
+ * gets the event id of the get operation
+ * @param[in] field
+ * @return event id of the get operation
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than TARGET yields
+ *          undefined results
+ */
+int get_coupling_field_get_op_event_id(struct coupling_field * field);
+
+/**
+ * gets the field interpolation of the get operation
+ * @param[in] field
+ * @return field interpolation of the get operation
+ * @remarks calling this routine for a coupling field that
+ *          has a different exchange type than TARGET yields
+ *          undefined results
+ */
+struct field_interpolation *
+get_coupling_field_get_op_interpolation(struct coupling_field * field);
+
+/**
+ * sets the put operation for the coupling field
+ * @param[in,out] field
+ * @param[in]     event_id      event id of the operation
+ * @param[in]     interpolation interpolation to be executed
+ * @remarks the coupling field takes control of the input data, it will be
+ *          free/deleted by the coupling field
+ */
+void set_coupling_field_put_op(struct coupling_field * field, int event_id,
+                               struct field_interpolation * interpolation);
+
+/**
+ * set the get operation for the coupling field
+ * @param[in,out] field
+ * @param[in]     event_id      event id of the operation
+ * @param[in]     interpolation interpolation to be executed
+ * @remarks the coupling field takes control of the input data, it will be
+ *          free/deleted by the coupling field
+ */
+void set_coupling_field_get_op(struct coupling_field * field, int event_id,
+                               struct field_interpolation * interpolation);
 
 // destruction of fields
 
-void free_field(struct coupling_field * cpl_field);
+void coupling_field_delete(struct coupling_field * cpl_field);
 
 #endif // FIELDS_H

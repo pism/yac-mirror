@@ -1,3 +1,33 @@
+/**
+ * @file mask.c
+ * @brief Mask data structure
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #ifndef MASK_H
 #define MASK_H
 
@@ -7,11 +37,6 @@
  * This shows how to work with struct mask.
  */
 
-/** \file mask.h
-  * \brief Mask data structure
-  *
- **/
-
 struct mask {
 
    unsigned * mask; //!< array that contains entry for each data point on
@@ -19,8 +44,8 @@ struct mask {
 };
 
 /**
-  * initialises mask data structur
-  * @param[in,out] mask        mask data structur that is to be initialised
+  * initialises mask data struct
+  * @param[in,out] mask        mask data struct that is to be initialised
   * @param[in]     mask_values contains for each point the mask value
   * @param[in]     points      points set the mask is associated with
   */

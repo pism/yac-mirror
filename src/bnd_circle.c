@@ -1,3 +1,35 @@
+/**
+ * @file bnd_circle.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #include <math.h>
 #include <stdlib.h>
 
@@ -12,19 +44,60 @@
  **/
 
 static double const tol = 1.0e-12;
-static double const pi = 3.14159265358979323846;
-static double const rad = 3.14159265358979323846 / 180.0;
 
-double get_vector_angle_rad(double a_vector[3], double b_vector[3]) {
+double get_vector_angle(double a_vector[3], double b_vector[3]) {
 
-   return acos(a_vector[0]*b_vector[0]+a_vector[1]*b_vector[1]+a_vector[2]*b_vector[2]);
+   double dot_product = a_vector[0]*b_vector[0]+a_vector[1]*b_vector[1]+a_vector[2]*b_vector[2];
+
+   double angle;
+
+   // the acos most accurate in the range [-0.5;0.5]
+   if (fabs(dot_product) < M_SQRT1_2) // the range in which the acos is most accurate
+      angle = acos(dot_product);
+   else {
+
+#define CROSS_PRODUCT3D(out,a,b) \
+  out[0]=a[1]*b[2]-a[2]*b[1]; \
+  out[1]=a[2]*b[0]-a[0]*b[2]; \
+  out[2]=a[0]*b[1]-a[1]*b[0];
+#define NORM(a) sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])
+
+      double temp_vector[3];
+
+      CROSS_PRODUCT3D(temp_vector, a_vector, b_vector);
+
+      double asin_tmp = asin(NORM(temp_vector));
+
+      if (dot_product < 0.0) // if the angle is bigger than (PI / 2)
+         angle = M_PI - asin_tmp;
+      else
+         angle = asin_tmp;
+
+#undef NORM
+#undef CROSS_PRODUCT3D
+   }
+
+   if (angle < 0.0) return 0;
+   if (angle > M_PI) return M_PI;
+   return angle;
+}
+
+double get_point_angle(struct point * a, struct point * b) {
+
+  /* method 1*/
+  // return acos(sin(a->lat)*sin(b->lat)+cos(a->lat)*cos(b->lat)*cos(a->lon-b->lon));
+
+  /* method 2 - haversine formula (supposed to be more accurate)*/
+  double t_1 = sin((a->lat - b->lat)*0.5);
+  double t_2 = sin((a->lon - b->lon)*0.5);
+  return 2.0 * asin(sqrt(t_1*t_1 + cos(a->lat)*cos(b->lat)*t_2*t_2));
 }
 
 // this routine computes the distance between two points in rad
-// be carefull when using this routine for small angles, because it is very inaccurate
-double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
+// be careful when using this routine for small angles, because it is very inaccurate
+double get_dist(double a_lon, double a_lat, double b_lon, double b_lat) {
 
-   // this formular is very inaccurate for small distances
+   // this formula is very inaccurate for small distances
    double temp;
 
    double sin_lat_a, sin_lat_b, cos_lat_a, cos_lat_b;
@@ -35,6 +108,9 @@ double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
    cos_lat_b = cos(b_lat);
 
    temp = sin(a_lat)*sin(b_lat)+cos(a_lat)*cos(b_lat)*cos(a_lon - b_lon);
+
+   if (temp >= 1) return 0;
+   if (temp <= -1) return M_PI;
 
    return acos(temp);
 
@@ -76,17 +152,33 @@ double get_dist_rad(double a_lon, double a_lat, double b_lon, double b_lat) {
      Further information:
      http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
 
-static void LLtoXYZ(double lon, double lat, double p_out[]) {
-   
-      lat += pi * 0.5;
-      p_out[0] = sin(lat) * cos(lon);
-      p_out[1] = sin(lat) * sin(lon);
-      p_out[2] = cos(lat);
+void LLtoXYZ(double lon, double lat, double p_out[]) {
+
+   lat += M_PI_2;
+   p_out[0] = sin(lat) * cos(lon);
+   p_out[1] = sin(lat) * sin(lon);
+   p_out[2] = cos(lat);
 }
 
-static void XYZtoLL (double p_in[], double * lon, double * lat) {
+  /* Taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
+
+     Further information:
+     http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
+
+void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
+
+   lon *= rad;
+   lat *= rad;
+
+   lat += M_PI_2;
+   p_out[0] = sin(lat) * cos(lon);
+   p_out[1] = sin(lat) * sin(lon);
+   p_out[2] = cos(lat);
+}
+
+static void XYZtoLL_ (double p_in[], double * lon, double * lat) {
    *lon = atan2(p_in[1] , p_in[0]);
-   *lat = acos(p_in[2]) - pi * 0.5;
+   *lat = acos(p_in[2]) - M_PI_2;
 }
 
 static void normalise_vector(double v[]) {
@@ -102,20 +194,17 @@ static void normalise_vector(double v[]) {
    v[2] *= norm;
 }
 
-void get_cell_bounding_circle(struct grid_cell cell,
-                              struct bounding_circle * bnd_circle) {
+static void get_cell_bounding_circle_(struct grid_cell cell,
+                                      struct bounding_circle * bnd_circle,
+                                      unsigned cell_is_in_deg) {
 
    static unsigned buffer_size = 0;
-   static double * rad_coords_x = NULL;
-   static double * rad_coords_y = NULL;
    static double * coordinates_3d = NULL;
 
    if (buffer_size < cell.num_corners) {
 
-      free(rad_coords_x), free(rad_coords_y), free(coordinates_3d);
+      free(coordinates_3d);
       buffer_size = cell.num_corners;
-      rad_coords_x = malloc(buffer_size * sizeof(*rad_coords_x));
-      rad_coords_y = malloc(buffer_size * sizeof(*rad_coords_y));
       coordinates_3d = malloc(buffer_size * 3 * sizeof(*coordinates_3d));
    }
 
@@ -129,10 +218,12 @@ void get_cell_bounding_circle(struct grid_cell cell,
    // compute the coordinates in rad and 3d
    for (i = 0; i < cell.num_corners; ++i) {
 
-      rad_coords_x[i] = rad * cell.coordinates_x[i];
-      rad_coords_y[i] = rad * cell.coordinates_y[i];
-
-      LLtoXYZ(rad_coords_x[i], rad_coords_y[i], coordinates_3d + 3 * i);
+      if (cell_is_in_deg)
+        LLtoXYZ_deg(cell.coordinates_x[i], cell.coordinates_y[i],
+                    coordinates_3d + 3 * i);
+      else
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                coordinates_3d + 3 * i);
 
       middle_point[0] += (coordinates_3d + 3 * i)[0];
       middle_point[1] += (coordinates_3d + 3 * i)[1];
@@ -158,12 +249,12 @@ void get_cell_bounding_circle(struct grid_cell cell,
 
       double corner_corner_angle;
 
-      corner_corner_angle = get_vector_angle_rad((coordinates_3d + 3 * i),
-                                                 (coordinates_3d + 3 * i + 3));
+      corner_corner_angle = get_vector_angle((coordinates_3d + 3 * i),
+                                             (coordinates_3d + 3 * i + 3));
 
       double edge_middle_angle;
 
-      edge_middle_angle = get_vector_angle_rad(edge_middle_point, middle_point);
+      edge_middle_angle = get_vector_angle(edge_middle_point, middle_point);
 
       max_angle = MAX(max_angle, edge_middle_angle + corner_corner_angle * 0.5);
    }
@@ -174,8 +265,13 @@ void get_cell_bounding_circle(struct grid_cell cell,
 
    bnd_circle->inc_angle = max_angle;
 
-   XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
+   XYZtoLL_(bnd_circle->base_vector, bnd_circle->base_point+0,
         bnd_circle->base_point+1);
+}
+
+void get_cell_bounding_circle(struct grid_cell cell,
+                                  struct bounding_circle * bnd_circle) {
+   get_cell_bounding_circle_(cell, bnd_circle, 0);
 }
 
 // based on http://inside.mines.edu/~gmurray/ArbitraryAxisRotation/
@@ -226,7 +322,7 @@ static void merge_bounding_circles(struct bounding_circle * dest_circle,
    double base_vector_angle;
 
    // check whether one circle is within the other
-   base_vector_angle = get_vector_angle_rad(circle->base_vector,
+   base_vector_angle = get_vector_angle(circle->base_vector,
                                             dest_circle->base_vector);
 
    if (dest_circle->inc_angle >= base_vector_angle + circle->inc_angle) {
@@ -255,7 +351,7 @@ static void merge_bounding_circles(struct bounding_circle * dest_circle,
       dest_circle->inc_angle = MIN((base_vector_angle +
                                     circle->inc_angle +
                                     dest_circle->inc_angle) * 0.5,
-                                   M_PI);
+                                    M_PI);
 
       dest_circle->base_vector[0] = rotated_vector[0];
       dest_circle->base_vector[1] = rotated_vector[1];
@@ -263,7 +359,7 @@ static void merge_bounding_circles(struct bounding_circle * dest_circle,
    }
 }
 
-void get_grid_bounding_circle(struct grid grid,
+void get_grid_bounding_circle(struct grid * grid,
                               struct bounding_circle * bnd_circle) {
 
    unsigned num_grid_cells;
@@ -295,8 +391,8 @@ void get_grid_bounding_circle(struct grid grid,
 
       // check whether the bounding circle of the cell is within the current
       // global bounding circle
-      base_vector_angle = get_vector_angle_rad(bnd_circle->base_vector,
-                                               curr_bnd_circle.base_vector);
+      base_vector_angle = get_vector_angle(bnd_circle->base_vector,
+                                           curr_bnd_circle.base_vector);
 
       if (bnd_circle->inc_angle <
           base_vector_angle + curr_bnd_circle.inc_angle) {
@@ -307,7 +403,7 @@ void get_grid_bounding_circle(struct grid grid,
 
    free_grid_cell(&cell);
 
-   XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
+   XYZtoLL_(bnd_circle->base_vector, bnd_circle->base_point+0,
            bnd_circle->base_point+1);
 }
 
@@ -316,7 +412,7 @@ unsigned extents_overlap(struct bounding_circle * extent_a,
 
    double angle;
 
-   angle = get_vector_angle_rad(extent_a->base_vector, extent_b->base_vector);
+   angle = get_vector_angle(extent_a->base_vector, extent_b->base_vector);
 
    return angle - tol <= extent_a->inc_angle + extent_b->inc_angle;
 }
@@ -326,10 +422,10 @@ unsigned point_in_bounding_circle(struct point point,
 
    double point_vector[3];
 
-   LLtoXYZ(point.lon * rad, point.lat * rad, point_vector);
+   LLtoXYZ(point.lon, point.lat, point_vector);
 
    return bnd_circle->inc_angle + tol >=
-          get_vector_angle_rad(bnd_circle->base_vector, point_vector);
+          get_vector_angle(bnd_circle->base_vector, point_vector);
 }
 
 void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
@@ -340,7 +436,7 @@ void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
 
    unsigned num_grid_cells;
 
-   num_grid_cells = get_num_grid_cells(*grid);
+   num_grid_cells = get_num_grid_cells(grid);
 
    unsigned i, j;
    struct grid_cell cell;
@@ -352,12 +448,12 @@ void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
 
    for (i = 0; i < num_grid_cells; ++i) {
 
-      get_grid_cell(*grid, i, &cell);
+      get_grid_cell(grid, i, &cell);
 
       for (j = 0; j < cell.num_corners; ++j) {
 
-         dist = get_dist_rad(cell.coordinates_x[j]*rad, cell.coordinates_y[j]*rad,
-                             extent.base_point[0], extent.base_point[1]);
+         dist = get_dist(cell.coordinates_x[j], cell.coordinates_y[j],
+                         extent.base_point[0], extent.base_point[1]);
 
          if (dist - tol <= extent.inc_angle) {
 

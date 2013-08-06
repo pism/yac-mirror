@@ -1,3 +1,35 @@
+/**
+ * @file points.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #include <stdlib.h>
 
 #include "points.h"
@@ -10,7 +42,7 @@ void init_points(struct points * points, struct grid * base_grid, enum location 
    points->coordinates_x = coordinates_x;
    points->coordinates_y = coordinates_y;
    points->base_grid = base_grid;
-   init_grid(&(points->point_grid));
+   points->point_grid = NULL;
 }
 
 struct grid * get_base_grid(struct points * points) {
@@ -20,21 +52,22 @@ struct grid * get_base_grid(struct points * points) {
 
 struct grid * get_point_grid(struct points * points) {
 
-   if (points->point_grid.status == UNDECLARED) {
+   if (points->point_grid == NULL) {
 
       switch (points->location) {
       
          case (CELL):
          {
-            generate_cell_grid(points->base_grid, points->coordinates_x,
-                               points->coordinates_y, &(points->point_grid));
+            points->point_grid = generate_cell_grid(points->base_grid,
+                                                    points->coordinates_x,
+                                                    points->coordinates_y);
             break;
          }
          case (CORNER):
          {
-            copy_grid(*(points->base_grid), &(points->point_grid));
-            points->point_grid.cell_corners_x = points->coordinates_x;
-            points->point_grid.cell_corners_y = points->coordinates_y;
+            points->point_grid = copy_grid(points->base_grid);
+            set_x_coords(points->point_grid, points->coordinates_x);
+            set_y_coords(points->point_grid, points->coordinates_y);
 
             break;;
          }
@@ -45,7 +78,7 @@ struct grid * get_point_grid(struct points * points) {
       };
    }
 
-   return &(points->point_grid);
+   return points->point_grid;
 }
 
 void get_coordinate_array_sizes (struct grid * grid, enum location location,
@@ -55,15 +88,15 @@ void get_coordinate_array_sizes (struct grid * grid, enum location location,
 
       case (CELL):
       {
-         sizes[0] = get_size_cell_grid_x_coords(*grid);
-         sizes[1] = get_size_cell_grid_y_coords(*grid);
+         sizes[0] = get_size_cell_grid_x_coords(grid);
+         sizes[1] = get_size_cell_grid_y_coords(grid);
 
          break;
       }
       case (CORNER):
       {
-         sizes[0] = get_size_x_coords(*grid);
-         sizes[1] = get_size_y_coords(*grid);
+         sizes[0] = get_size_x_coords(grid);
+         sizes[1] = get_size_y_coords(grid);
 
          break;
       }
@@ -82,9 +115,9 @@ unsigned get_data_size(struct points points) {
    switch (points.location) {
 
       case (CELL):
-         return get_num_grid_cells(*(points.base_grid));
+         return get_num_grid_cells(points.base_grid);
       case (CORNER):
-         return get_num_grid_corners(*(points.base_grid));
+         return get_num_grid_corners(points.base_grid);
       case (EDGE):
          return get_num_grid_edges(points.base_grid);
       default:
@@ -97,7 +130,7 @@ unsigned get_data_size(struct points points) {
 
 void free_points(struct points * points) {
 
-   free_grid(&(points->point_grid));
+   delete_grid(points->point_grid);
 }
 
 enum location get_location(int const location) {
@@ -125,8 +158,8 @@ void get_point_coordinates (struct points * points, unsigned local_point_id,
       {
          struct grid * grid = get_point_grid(points);
 
-         coordinates[0] = points->coordinates_x[get_corner_x_coord(*grid, local_point_id)];
-         coordinates[1] = points->coordinates_y[get_corner_y_coord(*grid, local_point_id)];
+         coordinates[0] = points->coordinates_x[get_corner_x_coord_index(grid, local_point_id)];
+         coordinates[1] = points->coordinates_y[get_corner_y_coord_index(grid, local_point_id)];
 
          break;
       }

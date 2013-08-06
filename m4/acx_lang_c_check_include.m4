@@ -45,7 +45,7 @@ dnl Code:
 dnl
 # ACX_LANG_CHECK_INCLUDE_PATHS_IFELSE(C)(HEADER-FILE, PATH...
 #   [ACTION-IF-FOUND], [ACTION-IF-NOT-FOUND],
-#   [INCLUDES], [INCLUDE-FLAGS])
+#   [INCLUDES], [INCLUDE-FLAGS], [EXTRA-INCLUDE-FLAG-SETS])
 # ------------------------------------------------------------------
 # Check the compiler accepts HEADER-FILE. The INCLUDES might be defaulted.
 AC_DEFUN([ACX_LANG_CHECK_INCLUDE_PATHS_IFELSE(C)],dnl

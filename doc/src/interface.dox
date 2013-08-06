@@ -1,21 +1,23 @@
 /**
  * \page cInterface The c interface (\ref interface.h)
-
-        - \ref yac_cinit
-        - \ref yac_cdef_comp 
-        - \ref yac_cget_localcomm
-        - \ref yac_cdef_subdomain
-        - \ref yac_cconnect_subdomains
-        - \ref yac_cdef_points_reg2d
-        - \ref yac_cdef_points_unstruct
-        - \ref yac_cdef_elements_reg2d
-        - \ref yac_cdef_elements_unstruct
-        - \ref yac_cdef_mask
-        - \ref yac_cdef_field
-        - \ref yac_csearch
-        - \ref yac_cput
-        - \ref yac_cget
-        - \ref yac_cfinalize
+   \tableofcontents
+   - \ref yac_cinit
+   - \ref yac_cdef_comp 
+   - \ref yac_cget_localcomm
+   - \ref yac_cdef_subdomain
+   - \ref yac_cconnect_subdomains
+   - \ref yac_cdef_points_reg2d
+   - \ref yac_cdef_points_unstruct
+   - \ref yac_cdef_elements_reg2d
+   - \ref yac_cdef_elements_unstruct
+   - \ref yac_cdef_mask
+   - \ref yac_cdef_field
+   - \ref yac_cget_nbr_fields
+   - \ref yac_cget_field_ids
+   - \ref yac_csearch
+   - \ref yac_cput
+   - \ref yac_cget
+   - \ref yac_cfinalize
 
 \todo
         - revise yac_cdef_point_connectivity
@@ -249,8 +251,25 @@ Assuming that all five fields have to be defined for all subdomains this looks l
                      &field_id[n] );
 \endcode
 
+To later obtain the total number of defined fields at a different place to functions
+are provided
 
+\code
+  
+  int nbr_defined_fields;
+  int *  defined_field_ids;
 
+  yac_cget_nbr_fields ( &nbr_defined_fields );
+
+  defined_field_ids = malloc ( nbr_defined_fields * sizeof(*defined_field_ids) )
+
+  yac_cget_nbr_fields ( nbr_defined_fields , defined_field_ids );
+
+  ...
+
+  free ( defined_field_ids );
+
+\endcode
 
 \section CSearch End of Definition - Start of Search
 
@@ -408,22 +427,23 @@ call to yac_cfinalize.
 
 /**
  * \page FortranInterface The Fortran interface (\ref finterface.F90 and \ref finterface_description.F90)
-
-        - \ref yac_finit
-        - \ref yac_fdef_comp 
-        - \ref yac_fget_localcomm
-        - \ref yac_fdef_subdomain
-        - \ref yac_fconnect_subdomains
-        - \ref yac_fdef_points     (*)
-        - \ref yac_fdef_point_connectivity
-        - \ref yac_fdef_elements   (*)
-        - \ref yac_fdef_cell_mask  (*)
-        - \ref yac_fdef_point_mask (*)
-        - \ref yac_fdef_field
-        - \ref yac_fsearch
-        - \ref yac_fput (*)
-        - \ref yac_fget (*)
-        - \ref yac_ffinalize
+   \tableofcontents
+   - \ref yac_finit
+   - \ref yac_fdef_comp 
+   - \ref yac_fget_localcomm
+   - \ref yac_fdef_subdomain
+   - \ref yac_fconnect_subdomains
+   - \ref finterface_description::yac_fdef_points "yac_fdef_points (*)"
+   - \ref yac_fdef_point_connectivity
+   - \ref finterface_description::yac_fdef_elements "yac_fdef_elements (*)"
+   - \ref finterface_description::yac_fdef_mask "yac_fdef_mask (*)"
+   - \ref yac_fdef_field
+   - \ref yac_fget_nbr_fields
+   - \ref yac_fget_field_ids
+   - \ref yac_fsearch
+   - \ref finterface_description::yac_fput "yac_fput (*)"
+   - \ref finterface_description::yac_fget "yac_fget (*)"
+   - \ref yac_ffinalize
 
 \remark Functions marked with (*) are overloaded with respect to the data type. See \ref finterface_description.F90 for details.
  

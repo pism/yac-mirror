@@ -1,13 +1,40 @@
+/**
+ * @file dep_list.h
+ * @brief Utlity functions for dependency lists 
+ *
+ * Dependency lists and small general functions
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Thomas Jahns <jahns@dkrz.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Thomas Jahns <jahns@dkrz.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Thomas Jahns <jahns@dkrz.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #ifndef DEP_LIST_H
 #define DEP_LIST_H
-
-/** \file dep_list.h
-  * \brief Utlity functions for dependency lists 
-  *
-  *        Dependency lists and small general functions
-  *
- **/
-
 
 /** \example test_dep_list.c
  * This contains examples on how to use struct dep_list.
@@ -21,7 +48,7 @@
  *    - neighbour cell ids (cell 0 -> neighbours 1, 2, 3; cell 1 -> neighbours 0, 2, 3; 2 -> 0, 1, 3; 3 -> 0, 1, 2)
  *
  * The element index (in the example the cell index) goes from 0 to n-1, where n is the total number of elements in the dependency list.\n
- * The dependencies can have any valid unsigned integer number. However, one has to be carefull when using \ref invert_dep_list, because if the values of the dependencies are to big the resulting dependency list can be big.
+ * The dependencies can have any valid unsigned integer number. However, one has to be careful when using \ref invert_dep_list, because if the values of the dependencies are to big the resulting dependency list can be big.
  */
 struct dep_list {
    unsigned num_elements;           //!< total number of elements in the dependency list
@@ -159,7 +186,7 @@ void remove_dependencies(struct dep_list * dep, unsigned * dependencies,
 void copy_dep_list(struct dep_list src, struct dep_list * tgt);
 
 /**
- * packs a dependency list into a buffer that can be sent to other processes via the MPI libary for example
+ * packs a dependency list into a buffer that can be sent to other processes via the MPI library for example
  * @param[in] list dependency list to be packed
  * @param[in,out] buf pointer to an array into which the dependency list is to packed (if too small this array will be reallocated)
  * @param[in] offset offset in the buffer at which the data is to be written

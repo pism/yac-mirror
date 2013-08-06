@@ -1,25 +1,60 @@
+!>
+!! @file finterface_description.F90
+!! @brief Implementation of the YAC Fortran user interface description
+!!
+!! @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+!!                                 Rene Redler <rene.redler@mpimet.mpg.de>
+!!                                 Thomas Jahns <jahns@dkrz.de>
+!! Fortran user interface for YAC.
+!!
+!!  Interface descriptions for
+!!
+!!  - yac_finit
+!!  - yac_ffinalize
+!!  - yac_fsearch
+!!
+!!  - yac_fdef_subdomain
+!!  - yac_fconnect_subdomains
+!!  - yac_fdef_elements
+!!  - yac_fdef_points
+!!  - yac_fdef_point_connectivity
+!!  - yac_fdef_index_location
+!!  - yac_fdef_mask
+!!
+!!  - yac_fput
+!!  - yac_fget
+!!
+!!  - yac_fget_nbr_fields
+!!  - yac_fget_field_ids
+!!
+!! @version 1.0
+!! @author Moritz Hanke <hanke@dkrz.de>
+!!         Rene Redler <rene.redler@mpimet.mpg.de>
+!!         Thomas Jahns <jahns@dkrz.de>
+!!
 
-!  ----------------------------------------------------------------------
-!> Fortran user interface for YAC.
-!>
-!>  Interface descriptions for
-!>
-!>  - yac_init
-!>  - yac_finalize
-!>  - yac_fsearch
-!>
-!>  - yac_fdef_subdomain
-!>  - yac_fconnect_subdomains
-!>  - yac_fdef_elements
-!>  - yac_fdef_points
-!>  - yac_fdef_point_connectivity
-!>  - yac_fdef_index_location
-!>  - yac_fdef_mask
-!>
-!>  - yac_fput
-!>  - yac_fget
-!<
-!  ----------------------------------------------------------------------
+!
+! Keywords:
+! Maintainer: Moritz Hanke <hanke@dkrz.de>
+!             Rene Redler <rene.redler@mpimet.mpg.de>
+!             Thomas Jahns <jahns@dkrz.de>
+! URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+!
+! This file is part of YAC.
+!
+! YAC is free software: you can redistribute it and/or modify
+! it under the terms of the GNU General Public License as published by
+! the Free Software Foundation, either version 3 of the License, or
+! (at your option) any later version.
+!
+! YAC is distributed in the hope that it will be useful,
+! but WITHOUT ANY WARRANTY; without even the implied warranty of
+! MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+! GNU General Public License for more details.
+!
+! You should have received a copy of the GNU General Public License
+! along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+!
 
 module finterface_description
 
@@ -57,8 +92,16 @@ module finterface_description
   !----------------------------------------------------------------------
 
   interface
-     subroutine yac_finit ()
+
+     subroutine yac_finit ( xml_filename, schema_filename )
+
+       import :: YAC_MAX_CHARLEN
+
+       character(len=YAC_MAX_CHARLEN), intent(in) :: xml_filename    !< [IN] xml description
+       character(len=YAC_MAX_CHARLEN), intent(in) :: schema_filename !< [IN] xml schema
+
      end subroutine yac_finit
+
   end interface
 
   !----------------------------------------------------------------------
@@ -81,9 +124,14 @@ module finterface_description
   !----------------------------------------------------------------------
 
   interface
-     subroutine yac_init () bind( c )
+     subroutine yac_cinit ( xml_filename, schema_filename ) bind( c )
        use, intrinsic :: iso_c_binding
-     end subroutine yac_init
+
+       character ( kind=c_char), dimension(*) :: xml_filename
+       character ( kind=c_char), dimension(*) :: schema_filename
+
+     end subroutine yac_cinit
+
   end interface
 
   !----------------------------------------------------------------------
@@ -93,9 +141,9 @@ module finterface_description
   !----------------------------------------------------------------------
 
   interface
-     subroutine yac_finalize () bind( c )
+     subroutine yac_cfinalize () bind( c )
        use, intrinsic :: iso_c_binding
-     end subroutine yac_finalize
+     end subroutine yac_cfinalize
   end interface
 
 #endif
@@ -540,7 +588,7 @@ module finterface_description
   !!
   !----------------------------------------------------------------------
 
-  interface
+  interface yac_fdef_mask
 
      subroutine yac_fdef_imask ( mask_size,  &
                                  imask,      &
@@ -785,9 +833,8 @@ module finterface_description
        integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
        integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
        integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding
-                                                       !< yac_fconnect_subdomains call
-       real, intent (in)             :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
-                                                       !< [IN] returned field
+                                                       !! yac_fconnect_subdomains call
+       real, intent (in)             :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [IN] returned field
        integer, intent (out)         :: ierror         !< [OUT] returned error handler
 
      end subroutine yac_fput_r4
@@ -805,9 +852,9 @@ module finterface_description
        integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
        integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
        integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding
-                                                       !< yac_fconnect_subdomains call
-       double precision, intent (in) :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
-                                                       !< [IN] returned field
+                                                       !! yac_fconnect_subdomains call
+       double precision, intent (in) :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [IN] returned
+                                                                                                               !! field
        integer, intent (out)         :: ierror         !< [OUT] returned error handler
 
      end subroutine yac_fput_r8
@@ -835,8 +882,7 @@ module finterface_description
        integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
        integer ( kind=c_int ), value :: nbr_hor_points      !< [IN] number of horizontal points
        integer ( kind=c_int ), value :: nbr_bundles         !< [IN] number of vertical level or bundles
-       real    ( kind=c_double )     :: send_field(*)
-                                                            !< [IN] returned field handle
+       real    ( kind=c_double )     :: send_field(*)       !< [IN] returned field handle
        integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
 
      end subroutine yac_cput_
@@ -867,8 +913,7 @@ module finterface_description
        integer, intent (in)  :: nbr_bundles    !< [IN] number of vertical level or bundles
        integer, intent (in)  :: nbr_pointsets  !< [IN] number of point sets
        integer, intent (in)  :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
-       real, intent (out)    :: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
-                                               !< [OUT] returned field
+       real, intent (out)    :: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [OUT] returned field
        integer, intent (out) :: info           !< [OUT] returned info
        integer, intent (out) :: ierror         !< [OUT] returned error handler
 
@@ -887,9 +932,10 @@ module finterface_description
        integer, intent (in)  :: nbr_hor_points !< [IN] number of horizontal points
        integer, intent (in)  :: nbr_bundles    !< [IN] number of vertical level or bundles
        integer, intent (in)  :: nbr_pointsets  !< [IN] number of point sets
-       integer, intent (in)  :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
-       double precision, intent (out) :: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
-                                               !< [OUT] returned field
+       integer, intent (in)  :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding
+                                               !! yac_fconnect_subdomains call
+       double precision, intent (out) :: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [OUT] returned
+                                                                                                                !! field
        integer, intent (out) :: info           !< [OUT] returned info
        integer, intent (out) :: ierror         !< [OUT] returned error handler
 
@@ -919,8 +965,7 @@ module finterface_description
        integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
        integer ( kind=c_int ), value :: nbr_hor_points      !< [IN] number of horizontal points
        integer ( kind=c_int ), value :: nbr_bundles         !< [IN] number of vertical level or bundles
-       real    ( kind=c_double )     :: recv_field(*)
-                                                            !< [OUT] returned field
+       real    ( kind=c_double )     :: recv_field(*)       !< [OUT] returned field
        integer ( kind=c_int )        :: info                !< [OUT] returned info
        integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
 
@@ -1016,5 +1061,66 @@ module finterface_description
 
 #endif
 
-end module finterface_description
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for invoking query functions
+  !!
+  !----------------------------------------------------------------------
 
+  interface
+
+     subroutine yac_fget_nbr_fields ( nbr_fields )
+
+       integer, intent (out) :: nbr_fields
+
+     end subroutine yac_fget_nbr_fields
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  interface
+
+     subroutine yac_cget_nbr_fields ( nbr_fields ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int )        :: nbr_fields           !< [OUT]  number of components
+
+     end subroutine yac_cget_nbr_fields
+
+  end interface
+
+#endif
+
+  ! ---------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fget_field_ids ( nbr_fields, field_ids )
+
+       integer, intent (in)  :: nbr_fields
+       integer, intent (out) :: field_ids(nbr_fields)
+
+     end subroutine yac_fget_field_ids
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+  
+  interface
+
+     subroutine yac_cget_field_ids ( nbr_fields, field_ids ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       integer ( kind=c_int ), value :: nbr_fields            !< [IN]  number of components
+       integer ( kind=c_int )        :: field_ids(nbr_fields) !< [OUT] list of field IDS
+
+     end subroutine yac_cget_field_ids
+
+  end interface
+
+#endif
+
+end module finterface_description

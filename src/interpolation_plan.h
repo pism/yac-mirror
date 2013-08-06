@@ -1,3 +1,35 @@
+/**
+ * @file interpolation_plan.h
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #ifndef INTERPLOATION_PLAN_H
 #define INTERPLOATION_PLAN_H
 
@@ -45,10 +77,10 @@ void init_interpolation_plan_element_fixed(struct interpolation_plan_element * p
  * @param[in]     num_remote_points_per_points_set number of source points from other
  *                                        source processes that are required for
  *                                        the interpolation
- * @param[in]     num_points_per_subdomain number of struct points per subdomain
+ * @param[in]     num_pointsets           number of struct points per subdomain
  *
  * \remarks src_indices has size 3*SUM(num_src_per_tgt[0..num_interpolated_points-1]),
- *          each entry contains two values, which are the indices to the
+ *          each entry contains three values, which are the indices to the
  *          input_data argument of routine \ref execute_interpolation_plan_element
  */
 void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element * plan,
@@ -56,7 +88,7 @@ void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element
                                                unsigned * src_indices,
                                                unsigned * num_src_per_tgt, double * weights,
                                                unsigned * num_remote_points_per_points_set,
-                                               unsigned num_points_per_subdomain);
+                                               unsigned num_pointsets);
 
 /**
  * does an interpolation based on interpolation plans on the stack

@@ -1,3 +1,35 @@
+/**
+ * @file communicator.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -150,21 +182,45 @@ void comm_cancel_recv(struct communicator * comm, unsigned tag) {
    };
 }
 
-unsigned get_unique_comm_tag(struct communicator comm, char * identifier_string) {
+unsigned get_unique_comm_tag(struct communicator * comm, char * identifier_string) {
 
-   unsigned tag = hash(identifier_string);
+   unsigned tag;
+
+   switch (comm->type) {
+
+      case LOCAL: {
+
+         tag = get_unique_comm_tag_local(comm, identifier_string);
+         break;
+      }
+      case MPI: {
+
+         tag = get_unique_comm_tag_mpi(comm, identifier_string);
+         break;
+      }
+      default:
+         abort_message ("ERROR: unsupported communicator type (get_unique_comm_tag)",
+                        __FILE__, __LINE__);
+         exit(EXIT_FAILURE);
+   };
 
 #ifndef DEBUG
    if (0)
 #endif
       fprintf(stderr, "communicator get_unique_comm_tag: src %d, tag %d, "
                       "identifier_string %s\n",
-              get_comm_rank(comm), tag, identifier_string);
+              get_comm_rank(*comm), tag,
+              (identifier_string)?identifier_string:"NULL");
 
    return tag;
 }
 
 void free_communicator(struct communicator * comm) {
+
+#ifdef DEBUG
+   fprintf(stderr, "communicator free_communicator: rank %d\n",
+           get_comm_rank(*comm));
+#endif
 
    switch (comm->type) {
 
@@ -195,7 +251,7 @@ void comm_allgather(void * send_buffer, unsigned send_count,
       case LOCAL: {
 
          abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
-
+         break;
       }
       case MPI: {
 
@@ -220,7 +276,7 @@ void comm_allgatherv(void * send_buffer, unsigned send_count,
       case LOCAL: {
 
          abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
-
+         break;
       }
       case MPI: {
 
@@ -236,7 +292,7 @@ void comm_dup(struct communicator comm,
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_dup: src %d \n",
-           get_comm_rank(comm), color, key);
+           get_comm_rank(comm));
 #endif
 
    switch (comm.type) {
@@ -244,6 +300,7 @@ void comm_dup(struct communicator comm,
       case LOCAL: {
 
          abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+         break;
       }
       case MPI: {
 
@@ -257,7 +314,7 @@ void comm_split(struct communicator comm, int color, int key,
                 struct communicator * new_comm) {
 
 #ifdef DEBUG
-   fprintf(stderr, "communicator comm_split: src %d, color %d, key %d\n",
+   fprintf(stderr, "communicator comm_split: rank %d, color %d, key %d\n",
            get_comm_rank(comm), color, key);
 #endif
 
@@ -265,7 +322,8 @@ void comm_split(struct communicator comm, int color, int key,
 
       case LOCAL: {
 
-         abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+         abort_message ( "ERROR: comm_split must not be called in non-MPI cases!", __FILE__, __LINE__ );
+         break;
       }
       case MPI: {
 
@@ -290,6 +348,7 @@ void comm_split_intercomm(struct communicator comm, int group,
       case LOCAL: {
 
          abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+         break;
       }
       case MPI: {
 
@@ -327,7 +386,88 @@ void comm_abort(struct communicator comm) {
    };
 }
 
+int comm_pack_size(int count, enum comm_data_type type, struct communicator comm) {
+
+   switch (comm.type) {
+
+      case LOCAL:
+         return comm_pack_size_local(count, type, comm);
+      case MPI:
+         return comm_pack_size_mpi(count, type, comm);
+      default:
+         return -1;
+   };
+}
+
+void comm_pack(void * in_buffer, int in_count, enum comm_data_type type,
+               void * out_buffer, int out_buffer_size, int * position,
+               struct communicator comm) {
+
+   switch (comm.type) {
+
+      case LOCAL: {
+
+         comm_pack_local(in_buffer, in_count, type, out_buffer, out_buffer_size,
+                         position, comm);
+         break;
+      }
+      case MPI: {
+
+         comm_pack_mpi(in_buffer, in_count, type, out_buffer, out_buffer_size,
+                       position, comm);
+         break;
+      }
+   };
+}
+
+void comm_unpack(void * in_buffer, int in_count, int * position,
+                 void * out_buffer, int out_buffer_size, enum comm_data_type type,
+                 struct communicator comm) {
+
+   switch (comm.type) {
+
+      case LOCAL: {
+
+         comm_unpack_local(in_buffer, in_count, position, out_buffer,
+                           out_buffer_size, type, comm);
+         break;
+      }
+      case MPI: {
+
+         comm_unpack_mpi(in_buffer, in_count, position, out_buffer,
+                         out_buffer_size, type, comm);
+         break;
+      }
+   };
+}
+
+void comm_translate_ranks(struct communicator comm_a, struct communicator comm_b,
+                          unsigned * ranks) {
+
+   if (comm_a.type != comm_b.type)
+      abort_message ("ERROR: communicators are of different type.",
+                     __FILE__, __LINE__);
+
+   switch (comm_a.type) {
+
+      case LOCAL: {
+
+         comm_translate_ranks_local(comm_a, comm_b, ranks);
+         break;
+      }
+      case MPI: {
+
+         comm_translate_ranks_mpi(comm_a, comm_b, ranks);
+         break;
+      }
+   };
+}
+
 void comm_finalize(enum comm_type type) {
+
+#ifdef DEBUG
+   fprintf(stderr, "communicator comm_finalize\n");
+#endif
 
    switch (type) {
 

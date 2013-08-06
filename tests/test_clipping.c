@@ -1,3 +1,41 @@
+//#define VERBOSE
+
+/**
+ * @file test_clipping.c
+ *
+ * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ */
+/*
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ *
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -6,19 +44,21 @@
 #include "clipping.h"
 #include "tests.h"
 
-//#define VERBOSE
-
 int main (void) {
 
   unsigned i;
 
   struct grid_cell *SourceCell, *TriSourceCell;
   struct grid_cell  TargetCell,  TriTargetCell;
+  struct grid_cell overlap_cell[2];
 
   int ncs  = 4;
   int nct  = 4;
   int nctt = 3;
   int ncts = 3;
+
+  init_grid_cell(overlap_cell);
+  init_grid_cell(overlap_cell+1);
 
   SourceCell    = malloc ( 1 * sizeof(SourceCell[0]));
   TriSourceCell = malloc ( 1 * sizeof(TriSourceCell[0]));
@@ -48,7 +88,7 @@ int main (void) {
   TriTargetCell.edge_type      = tri_type;
 
 #ifdef VERBOSE
-  printf ("\n Clockwise element test ( same as ex. 2.b )\n\n");
+  printf ("\n 1.) Clockwise element test ( same as ex. 2.b )\n\n");
 #endif
   /* 1.) Clockwise element test
 
@@ -58,7 +98,7 @@ int main (void) {
               0.7 (lat)
               / \
              /   \
-   -0.5 [1] /     \  0.0  [3]
+   -0.5 [1] /     \  0.5  [3]
     0.0     \     /  0.0
              \   /
               \ /
@@ -66,14 +106,14 @@ int main (void) {
              -0.5         
   */
 
-  SourceCell[0].coordinates_x[3] =  0.5;
-  SourceCell[0].coordinates_y[3] =  0.0;
-  SourceCell[0].coordinates_x[2] =  0.0;
-  SourceCell[0].coordinates_y[2] =  0.7;
-  SourceCell[0].coordinates_x[1] = -0.5;
-  SourceCell[0].coordinates_y[1] =  0.0;
-  SourceCell[0].coordinates_x[0] =  0.0;
-  SourceCell[0].coordinates_y[0] = -0.5;
+  SourceCell[0].coordinates_x[0] =  0.0*rad;
+  SourceCell[0].coordinates_y[0] = -0.5*rad;
+  SourceCell[0].coordinates_x[1] = -0.5*rad;
+  SourceCell[0].coordinates_y[1] =  0.0*rad;
+  SourceCell[0].coordinates_x[2] =  0.0*rad;
+  SourceCell[0].coordinates_y[2] =  0.7*rad;
+  SourceCell[0].coordinates_x[3] =  0.5*rad;
+  SourceCell[0].coordinates_y[3] =  0.0*rad;
 
   /* target cell test data
 
@@ -89,23 +129,24 @@ int main (void) {
             -0.6  
   */
 
-  TargetCell.coordinates_x[1] =  0.6;
-  TargetCell.coordinates_y[1] =  0.0;
-  TargetCell.coordinates_x[0] =  0.0;
-  TargetCell.coordinates_y[0] =  0.6;
-  TargetCell.coordinates_x[3] = -0.6;
-  TargetCell.coordinates_y[3] =  0.0;
-  TargetCell.coordinates_x[2] =  0.0;
-  TargetCell.coordinates_y[2] = -0.6;
+  TargetCell.coordinates_x[0] =  0.0*rad;
+  TargetCell.coordinates_y[0] =  0.6*rad;
+  TargetCell.coordinates_x[1] =  0.6*rad;
+  TargetCell.coordinates_y[1] =  0.0*rad;
+  TargetCell.coordinates_x[2] =  0.0*rad;
+  TargetCell.coordinates_y[2] = -0.6*rad;
+  TargetCell.coordinates_x[3] = -0.6*rad;
+  TargetCell.coordinates_y[3] =  0.0*rad;
 
-  polygon_init     ( 1, SourceCell, TargetCell );
-  polygon_clipping ( 1, SourceCell, TargetCell );
-  polygon_destroy  ( 1 );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 6)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
   /* 2.) Anticlockwise elements */
 
 #ifdef VERBOSE
-  printf ("\n Anticlockwise elements 2.a)\n\n");
+  printf ("\n 2.a) Anticlockwise elements \n\n");
 #endif
   /* 2.a) source cell test data
 
@@ -121,14 +162,14 @@ int main (void) {
              -0.5         
   */
 
-  SourceCell[0].coordinates_x[0] =  0.5;
-  SourceCell[0].coordinates_y[0] =  0.0;
-  SourceCell[0].coordinates_x[1] =  0.0;
-  SourceCell[0].coordinates_y[1] =  0.7;
-  SourceCell[0].coordinates_x[2] = -0.5;
-  SourceCell[0].coordinates_y[2] =  0.0;
-  SourceCell[0].coordinates_x[3] =  0.0;
-  SourceCell[0].coordinates_y[3] = -0.5;
+  SourceCell[0].coordinates_x[0] =  0.5*rad;
+  SourceCell[0].coordinates_y[0] =  0.0*rad;
+  SourceCell[0].coordinates_x[1] =  0.0*rad;
+  SourceCell[0].coordinates_y[1] =  0.7*rad;
+  SourceCell[0].coordinates_x[2] = -0.5*rad;
+  SourceCell[0].coordinates_y[2] =  0.0*rad;
+  SourceCell[0].coordinates_x[3] =  0.0*rad;
+  SourceCell[0].coordinates_y[3] = -0.5*rad;
 
   /* target cell test data
 
@@ -144,40 +185,42 @@ int main (void) {
             -0.6  
   */
 
-  TargetCell.coordinates_x[0] =  0.6;
-  TargetCell.coordinates_y[0] =  0.0;
-  TargetCell.coordinates_x[1] =  0.0;
-  TargetCell.coordinates_y[1] =  0.6;
-  TargetCell.coordinates_x[2] = -0.6;
-  TargetCell.coordinates_y[2] =  0.0;
-  TargetCell.coordinates_x[3] =  0.0;
-  TargetCell.coordinates_y[3] = -0.6;
+  TargetCell.coordinates_x[0] =  0.6*rad;
+  TargetCell.coordinates_y[0] =  0.0*rad;
+  TargetCell.coordinates_x[1] =  0.0*rad;
+  TargetCell.coordinates_y[1] =  0.6*rad;
+  TargetCell.coordinates_x[2] = -0.6*rad;
+  TargetCell.coordinates_y[2] =  0.0*rad;
+  TargetCell.coordinates_x[3] =  0.0*rad;
+  TargetCell.coordinates_y[3] = -0.6*rad;
 
-  polygon_init     ( 1, SourceCell, TargetCell );
-  polygon_clipping ( 1, SourceCell, TargetCell );
-  polygon_destroy  ( 1 );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 6)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
   /* 2.b) same target cell but with rotated indexing */
 
 #ifdef VERBOSE
-  printf ("\n Anticlockwise elements 2.b)\n\n");
+  printf ("\n 2.b) Anticlockwise elements \n\n");
 #endif
 
-  TargetCell.coordinates_x[2] =  0.6;
-  TargetCell.coordinates_y[2] =  0.0;
-  TargetCell.coordinates_x[3] =  0.0;
-  TargetCell.coordinates_y[3] =  0.6;
-  TargetCell.coordinates_x[0] = -0.6;
-  TargetCell.coordinates_y[0] =  0.0;
-  TargetCell.coordinates_x[1] =  0.0;
-  TargetCell.coordinates_y[1] = -0.6;
+  TargetCell.coordinates_x[2] =  0.6*rad;
+  TargetCell.coordinates_y[2] =  0.0*rad;
+  TargetCell.coordinates_x[3] =  0.0*rad;
+  TargetCell.coordinates_y[3] =  0.6*rad;
+  TargetCell.coordinates_x[0] = -0.6*rad;
+  TargetCell.coordinates_y[0] =  0.0*rad;
+  TargetCell.coordinates_x[1] =  0.0*rad;
+  TargetCell.coordinates_y[1] = -0.6*rad;
 
-  polygon_init     ( 1, SourceCell, TargetCell );
-  polygon_clipping ( 1, SourceCell, TargetCell );
-  polygon_destroy  ( 1 );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 6)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
-  printf ("\n Anticlockwise elements 2.c)\n\n");
+  printf ("\n 2.c) Anticlockwise elements \n\n");
 #endif
   /* 2.c) set the target cell test data
 
@@ -190,19 +233,20 @@ int main (void) {
 
   */
 
-  TriTargetCell.coordinates_x[0] =  0.6;
-  TriTargetCell.coordinates_y[0] =  0.0;
-  TriTargetCell.coordinates_x[1] =  0.0;
-  TriTargetCell.coordinates_y[1] =  0.6;
-  TriTargetCell.coordinates_x[2] = -0.6;
-  TriTargetCell.coordinates_y[2] =  0.0;
+  TriTargetCell.coordinates_x[0] =  0.6*rad;
+  TriTargetCell.coordinates_y[0] =  0.0*rad;
+  TriTargetCell.coordinates_x[1] =  0.0*rad;
+  TriTargetCell.coordinates_y[1] =  0.6*rad;
+  TriTargetCell.coordinates_x[2] = -0.6*rad;
+  TriTargetCell.coordinates_y[2] =  0.0*rad;
 
-  polygon_init     ( 1, SourceCell, TriTargetCell );
-  polygon_clipping ( 1, SourceCell, TriTargetCell );
-  polygon_destroy  ( 1 );
+  cell_clipping ( 1, SourceCell, TriTargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 5)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
-  printf ("\n Anticlockwise elements 2.d)\n\n");
+  printf ("\n 2.d) Anticlockwise elements \n\n");
 #endif
   /* 2.d) set the target cell test data
 
@@ -215,19 +259,20 @@ int main (void) {
 
   */
 
-  TriTargetCell.coordinates_x[0] =  1.0;
-  TriTargetCell.coordinates_y[0] =  0.1;
-  TriTargetCell.coordinates_x[1] =  0.6;
-  TriTargetCell.coordinates_y[1] =  0.6;
-  TriTargetCell.coordinates_x[2] =  0.0;
-  TriTargetCell.coordinates_y[2] =  0.1;
+  TriTargetCell.coordinates_x[0] =  1.0*rad;
+  TriTargetCell.coordinates_y[0] =  0.1*rad;
+  TriTargetCell.coordinates_x[1] =  0.6*rad;
+  TriTargetCell.coordinates_y[1] =  0.6*rad;
+  TriTargetCell.coordinates_x[2] =  0.0*rad;
+  TriTargetCell.coordinates_y[2] =  0.1*rad;
 
-  polygon_init     ( 1, SourceCell, TriTargetCell );
-  polygon_clipping ( 1, SourceCell, TriTargetCell );
-  polygon_destroy  ( 1 );
+  cell_clipping ( 1, SourceCell, TriTargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 3)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
-  printf ("\n Anticlockwise elements 2.e)\n\n");
+  printf ("\n 2.e) Anticlockwise elements \n\n");
 #endif
   /* 2.e) set the source cell test data
 
@@ -240,21 +285,22 @@ int main (void) {
 
   */
 
-  TriSourceCell[0].coordinates_x[0] =  0.5;
-  TriSourceCell[0].coordinates_y[0] =  0.1;
-  TriSourceCell[0].coordinates_x[1] =  0.0;
-  TriSourceCell[0].coordinates_y[1] =  0.6;
-  TriSourceCell[0].coordinates_x[2] = -0.5;
-  TriSourceCell[0].coordinates_y[2] =  0.1;
+  TriSourceCell[0].coordinates_x[0] =  0.5*rad;
+  TriSourceCell[0].coordinates_y[0] =  0.1*rad;
+  TriSourceCell[0].coordinates_x[1] =  0.0*rad;
+  TriSourceCell[0].coordinates_y[1] =  0.6*rad;
+  TriSourceCell[0].coordinates_x[2] = -0.5*rad;
+  TriSourceCell[0].coordinates_y[2] =  0.1*rad;
 
-  polygon_init     ( 1, TriSourceCell, TriTargetCell );
-  polygon_clipping ( 1, TriSourceCell, TriTargetCell );
-  polygon_destroy  ( 1 );
+  cell_clipping ( 1, TriSourceCell, TriTargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 4)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
-  printf ("\n Two source cells overlapping one target cell\n\n");
+  printf ("\n 3.) Two source cells overlapping one target cell\n\n");
 #endif
-  /* 3. Two source cells overlapping one target cell
+  /* 3.) Two source cells overlapping one target cell
 
      target cell test data
 
@@ -271,14 +317,14 @@ int main (void) {
 
   */
 
-  TargetCell.coordinates_x[0] =  0.5;
-  TargetCell.coordinates_y[0] =  0.0;
-  TargetCell.coordinates_x[1] =  0.0;
-  TargetCell.coordinates_y[1] =  0.7;
-  TargetCell.coordinates_x[2] = -0.5;
-  TargetCell.coordinates_y[2] =  0.0;
-  TargetCell.coordinates_x[3] =  0.0;
-  TargetCell.coordinates_y[3] = -0.7;
+  TargetCell.coordinates_x[0] =  0.5*rad;
+  TargetCell.coordinates_y[0] =  0.0*rad;
+  TargetCell.coordinates_x[1] =  0.0*rad;
+  TargetCell.coordinates_y[1] =  0.7*rad;
+  TargetCell.coordinates_x[2] = -0.5*rad;
+  TargetCell.coordinates_y[2] =  0.0*rad;
+  TargetCell.coordinates_x[3] =  0.0*rad;
+  TargetCell.coordinates_y[3] = -0.7*rad;
 
   free (TriSourceCell[0].coordinates_x);
   free (TriSourceCell[0].coordinates_y);
@@ -310,25 +356,25 @@ int main (void) {
             -0.5
   */
 
-  TriSourceCell[0].coordinates_x[0] =  0.6;
-  TriSourceCell[0].coordinates_y[0] =  0.0;
-  TriSourceCell[0].coordinates_x[1] =  0.0;
-  TriSourceCell[0].coordinates_y[1] =  0.5;
-  TriSourceCell[0].coordinates_x[2] = -0.6;
-  TriSourceCell[0].coordinates_y[2] =  0.0;
+  TriSourceCell[0].coordinates_x[0] =  0.6*rad;
+  TriSourceCell[0].coordinates_y[0] =  0.0*rad;
+  TriSourceCell[0].coordinates_x[1] =  0.0*rad;
+  TriSourceCell[0].coordinates_y[1] =  0.5*rad;
+  TriSourceCell[0].coordinates_x[2] = -0.6*rad;
+  TriSourceCell[0].coordinates_y[2] =  0.0*rad;
 
-  TriSourceCell[1].coordinates_x[0] =  0.6;
-  TriSourceCell[1].coordinates_y[0] =  0.0;
-  TriSourceCell[1].coordinates_x[1] = -0.6;
-  TriSourceCell[1].coordinates_y[1] =  0.0;
-  TriSourceCell[1].coordinates_x[2] =  0.0;
-  TriSourceCell[1].coordinates_y[2] = -0.5;
+  TriSourceCell[1].coordinates_x[0] =  0.6*rad;
+  TriSourceCell[1].coordinates_y[0] =  0.0*rad;
+  TriSourceCell[1].coordinates_x[1] = -0.6*rad;
+  TriSourceCell[1].coordinates_y[1] =  0.0*rad;
+  TriSourceCell[1].coordinates_x[2] =  0.0*rad;
+  TriSourceCell[1].coordinates_y[2] = -0.5*rad;
 
-  polygon_init     ( 2, TriSourceCell, TargetCell );
-  polygon_clipping ( 2, TriSourceCell, TargetCell );
-  polygon_destroy  ( 2 );
+  cell_clipping ( 2, TriSourceCell, TargetCell, overlap_cell );
+  free_grid_cell(overlap_cell);
+  free_grid_cell(overlap_cell+1);
 
-  /* 4. Simple cases: identity, inside, outside
+  /* 4.) Simple cases: identity, inside, outside, degenerated
 
      target cell test data
 
@@ -345,78 +391,397 @@ int main (void) {
 
   */
 
-  TargetCell.coordinates_x[0] =  0.0;
-  TargetCell.coordinates_y[0] =  0.5;
-  TargetCell.coordinates_x[1] = -0.6;
-  TargetCell.coordinates_y[1] =  0.0;
-  TargetCell.coordinates_x[2] =  0.0;
-  TargetCell.coordinates_y[2] = -0.5;
-  TargetCell.coordinates_x[3] =  0.6;
-  TargetCell.coordinates_y[3] =  0.0;
+  TargetCell.coordinates_x[0] =  0.0*rad;
+  TargetCell.coordinates_y[0] =  0.5*rad;
+  TargetCell.coordinates_x[1] = -0.6*rad;
+  TargetCell.coordinates_y[1] =  0.0*rad;
+  TargetCell.coordinates_x[2] =  0.0*rad;
+  TargetCell.coordinates_y[2] = -0.5*rad;
+  TargetCell.coordinates_x[3] =  0.6*rad;
+  TargetCell.coordinates_y[3] =  0.0*rad;
 
 #ifdef VERBOSE
-  printf ("\n Identical source and target cell\n\n");
+  printf ("\n 4.a) Identical source and target cell\n\n");
 #endif
-  polygon_init     ( 2, TriSourceCell, TargetCell );
-  polygon_clipping ( 2, TriSourceCell, TargetCell );
-  polygon_destroy  ( 2 );
+  cell_clipping ( 2, TriSourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 3)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
+  if (overlap_cell[1].num_corners != 3)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell + 1);
 
   for ( i = 0; i < 4; i++ ) {
     SourceCell[0].coordinates_x[i] = TargetCell.coordinates_x[i];
     SourceCell[0].coordinates_y[i] = TargetCell.coordinates_y[i];
   }
 
-  polygon_init     ( 1, SourceCell, TargetCell );
-  polygon_clipping ( 1, SourceCell, TargetCell );
-  polygon_destroy  ( 1 );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 4)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
-  printf ("\n Source inside target cell\n\n");
+  printf ("\n 4.b) Source inside target cell\n\n");
 #endif
-  SourceCell[0].coordinates_x[0] =  0.0;
-  SourceCell[0].coordinates_y[0] =  0.4;
-  SourceCell[0].coordinates_x[1] = -0.5;
-  SourceCell[0].coordinates_y[1] =  0.0;
-  SourceCell[0].coordinates_x[2] =  0.0;
-  SourceCell[0].coordinates_y[2] = -0.4;
-  SourceCell[0].coordinates_x[3] =  0.5;
-  SourceCell[0].coordinates_y[3] =  0.0;
+  SourceCell[0].coordinates_x[0] =  0.0*rad;
+  SourceCell[0].coordinates_y[0] =  0.4*rad;
+  SourceCell[0].coordinates_x[1] = -0.5*rad;
+  SourceCell[0].coordinates_y[1] =  0.0*rad;
+  SourceCell[0].coordinates_x[2] =  0.0*rad;
+  SourceCell[0].coordinates_y[2] = -0.4*rad;
+  SourceCell[0].coordinates_x[3] =  0.5*rad;
+  SourceCell[0].coordinates_y[3] =  0.0*rad;
 
-  polygon_init     ( 1, SourceCell, TargetCell );
-  polygon_clipping ( 1, SourceCell, TargetCell );
-  polygon_destroy  ( 1 );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 4)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
-  printf ("\n Target inside source cell\n\n");
+  printf ("\n 4.c) Target inside source cell\n\n");
 #endif
-  SourceCell[0].coordinates_x[0] =  0.0;
-  SourceCell[0].coordinates_y[0] =  0.6;
-  SourceCell[0].coordinates_x[1] = -0.7;
-  SourceCell[0].coordinates_y[1] =  0.0;
-  SourceCell[0].coordinates_x[2] =  0.0;
-  SourceCell[0].coordinates_y[2] = -0.6;
-  SourceCell[0].coordinates_x[3] =  0.7;
-  SourceCell[0].coordinates_y[3] =  0.0;
+  SourceCell[0].coordinates_x[0] =  0.0*rad;
+  SourceCell[0].coordinates_y[0] =  0.6*rad;
+  SourceCell[0].coordinates_x[1] = -0.7*rad;
+  SourceCell[0].coordinates_y[1] =  0.0*rad;
+  SourceCell[0].coordinates_x[2] =  0.0*rad;
+  SourceCell[0].coordinates_y[2] = -0.6*rad;
+  SourceCell[0].coordinates_x[3] =  0.7*rad;
+  SourceCell[0].coordinates_y[3] =  0.0*rad;
 
-  polygon_init     ( 1, SourceCell, TargetCell );
-  polygon_clipping ( 1, SourceCell, TargetCell );
-  polygon_destroy  ( 1 );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 4)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
 
 #ifdef VERBOSE
-  printf ("\n Degenerated polygon \n\n");
+  printf ("\n 4.d) Degenerated cell \n\n");
 #endif
-  SourceCell[0].coordinates_x[0] =  0.0;
-  SourceCell[0].coordinates_y[0] =  0.5;
-  SourceCell[0].coordinates_x[1] =  0.6;
-  SourceCell[0].coordinates_y[1] =  0.0;
-  SourceCell[0].coordinates_x[2] =  1.0;
-  SourceCell[0].coordinates_y[2] =  0.0;
-  SourceCell[0].coordinates_x[3] =  0.5;
-  SourceCell[0].coordinates_y[3] =  0.5;
+  SourceCell[0].coordinates_x[0] =  0.0*rad;
+  SourceCell[0].coordinates_y[0] =  0.5*rad;
+  SourceCell[0].coordinates_x[1] =  0.6*rad;
+  SourceCell[0].coordinates_y[1] =  0.0*rad;
+  SourceCell[0].coordinates_x[2] =  1.0*rad;
+  SourceCell[0].coordinates_y[2] =  0.0*rad;
+  SourceCell[0].coordinates_x[3] =  0.5*rad;
+  SourceCell[0].coordinates_y[3] =  0.5*rad;
 
-  polygon_init     ( 1, SourceCell, TargetCell );
-  polygon_clipping ( 1, SourceCell, TargetCell );
-  polygon_destroy  ( 1 );
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 0)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
+
+  /* 5.) Special case from ICON_toy */
+
+#ifdef VERBOSE
+  printf ("\n 5.) Special case from ICON_toy \n\n");
+#endif
+  /* 5.) source cell test data
+
+     +------+
+     |      |
+     |      |
+     |      |
+     +------+
+  */
+
+  SourceCell[0].coordinates_x[0] =  90.0*rad;
+  SourceCell[0].coordinates_y[0] = -22.5*rad;
+  SourceCell[0].coordinates_x[1] = 112.5*rad;
+  SourceCell[0].coordinates_y[1] = -22.5*rad;
+  SourceCell[0].coordinates_x[2] = 112.5*rad;
+  SourceCell[0].coordinates_y[2] =   0.0*rad;
+  SourceCell[0].coordinates_x[3] =  90.0*rad;
+  SourceCell[0].coordinates_y[3] =   0.0*rad;
+
+  /* target cell test data
+
+     /|
+    / |
+   /  |
+  /   |
+  \   |
+   \  |
+    \ |
+     \|
+  */
+
+  TargetCell.coordinates_x[0] = 108.0000*rad;
+  TargetCell.coordinates_y[0] =  -7.2167*rad;
+  TargetCell.coordinates_x[1] =  88.4979*rad;
+  TargetCell.coordinates_y[1] = -19.2921*rad;
+  TargetCell.coordinates_x[2] = 108.0000*rad;
+  TargetCell.coordinates_y[2] = -26.5650*rad;
+  TargetCell.num_corners = 3;
+
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 5)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
+
+  /* 6.) Special case abstracted from ICON_toy */
+
+#ifdef VERBOSE
+  printf ("\n 6.) Special case from ICON_toy \n\n");
+#endif
+  /* 6.) source cell test data
+
+     +------+  0.5
+     |      |
+     |      |
+     |      |
+     +------+ -0.5
+   -0.5    0.5
+  */
+
+  SourceCell[0].coordinates_x[0] = -0.5*rad;
+  SourceCell[0].coordinates_y[0] = -0.5*rad;
+  SourceCell[0].coordinates_x[1] =  0.5*rad;
+  SourceCell[0].coordinates_y[1] = -0.5*rad;
+  SourceCell[0].coordinates_x[2] =  0.5*rad;
+  SourceCell[0].coordinates_y[2] =  0.5*rad;
+  SourceCell[0].coordinates_x[3] = -0.5*rad;
+  SourceCell[0].coordinates_y[3] =  0.5*rad;
+
+  /* target cell test data
+
+    -0.75   0.0
+        ______  0.0
+        \    |
+         \   |
+          \  |
+           \ |
+            \| -0.75
+  */
+
+  TargetCell.coordinates_x[0] =  0.0 *rad;
+  TargetCell.coordinates_y[0] =  0.0 *rad;
+  TargetCell.coordinates_x[1] = -0.75*rad;
+  TargetCell.coordinates_y[1] =  0.0 *rad;
+  TargetCell.coordinates_x[2] =  0.0 *rad;
+  TargetCell.coordinates_y[2] = -0.75*rad;
+  TargetCell.num_corners = 3;
+
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 5)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
+
+  /* 7.) Special case in which no corner on any square is within the other */
+
+#ifdef VERBOSE
+  printf ("\n 7.) Special case in which no corner on any square is within the other \n\n");
+#endif
+  /* 7.) source cell test data
+
+     +------+  0.5
+     |      |
+     |      |
+     |      |
+     +------+ -0.5
+   -0.5    0.5
+  */
+
+  SourceCell[0].coordinates_x[0] = -0.5*rad;
+  SourceCell[0].coordinates_y[0] = -0.5*rad;
+  SourceCell[0].coordinates_x[1] =  0.5*rad;
+  SourceCell[0].coordinates_y[1] = -0.5*rad;
+  SourceCell[0].coordinates_x[2] =  0.5*rad;
+  SourceCell[0].coordinates_y[2] =  0.5*rad;
+  SourceCell[0].coordinates_x[3] = -0.5*rad;
+  SourceCell[0].coordinates_y[3] =  0.5*rad;
+
+  /* target cell test data
+
+   -0.7  0.0  0.7
+          /\     0.7
+         /  \
+        /    \
+       /      \  0.0
+       \      /
+        \    /
+         \  /
+          \/    -0.7
+  */
+
+  TargetCell.coordinates_x[0] =  0.0*rad;
+  TargetCell.coordinates_y[0] = -0.7*rad;
+  TargetCell.coordinates_x[1] =  0.7*rad;
+  TargetCell.coordinates_y[1] =  0.0*rad;
+  TargetCell.coordinates_x[2] =  0.0*rad;
+  TargetCell.coordinates_y[2] =  0.7*rad;
+  TargetCell.coordinates_x[3] = -0.7*rad;
+  TargetCell.coordinates_y[3] =  0.0*rad;
+  TargetCell.num_corners = 4;
+
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 8)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
+
+#ifdef VERBOSE
+  printf ("\n 8.) Test non intersecting cells \n\n");
+#endif
+  /* 7.) source cell test data
+
+     +------+ 1
+     |      |
+     |      |
+     |      |
+     +------+ 0
+     0      1
+  */
+
+  SourceCell[0].coordinates_x[0] =  0.0*rad;
+  SourceCell[0].coordinates_y[0] =  0.0*rad;
+  SourceCell[0].coordinates_x[1] =  1.0*rad;
+  SourceCell[0].coordinates_y[1] =  0.0*rad;
+  SourceCell[0].coordinates_x[2] =  1.0*rad;
+  SourceCell[0].coordinates_y[2] =  1.0*rad;
+  SourceCell[0].coordinates_x[3] =  0.0*rad;
+  SourceCell[0].coordinates_y[3] =  1.0*rad;
+  SourceCell[0].num_corners = 4;
+
+  /* target cell test data
+
+     +------+ 1
+     |      |
+     |      |
+     |      |
+     +------+ 0
+     2      3
+  */
+
+  TargetCell.coordinates_x[0] =  2.0*rad;
+  TargetCell.coordinates_y[0] =  0.0*rad;
+  TargetCell.coordinates_x[1] =  3.0*rad;
+  TargetCell.coordinates_y[1] =  0.0*rad;
+  TargetCell.coordinates_x[2] =  3.0*rad;
+  TargetCell.coordinates_y[2] =  1.0*rad;
+  TargetCell.coordinates_x[3] =  2.0*rad;
+  TargetCell.coordinates_y[3] =  1.0*rad;
+  TargetCell.num_corners = 4;
+
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 0)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
+
+#ifdef VERBOSE
+  printf ("\n 9.) triangle-square intersection \n\n");
+#endif
+  /* 9.) source cell test data
+
+    -1.5     1.5
+      --------  0.5
+      \      /
+       \    /
+        \  /
+         \/    -0.5
+  */
+
+  SourceCell[0].coordinates_x[0] =  1.5*rad;
+  SourceCell[0].coordinates_y[0] =  0.5*rad;
+  SourceCell[0].coordinates_x[1] = -1.5*rad;
+  SourceCell[0].coordinates_y[1] =  0.5*rad;
+  SourceCell[0].coordinates_x[2] =  0.0*rad;
+  SourceCell[0].coordinates_y[2] = -0.5*rad;
+  SourceCell[0].num_corners = 3;
+
+  /* target cell test data
+
+     +------+  1
+     |      |
+     |      |
+     |      |
+     +------+ -1
+    -1      1
+  */
+
+  TargetCell.coordinates_x[0] = -1.0*rad;
+  TargetCell.coordinates_y[0] = -1.0*rad;
+  TargetCell.coordinates_x[1] =  1.0*rad;
+  TargetCell.coordinates_y[1] = -1.0*rad;
+  TargetCell.coordinates_x[2] =  1.0*rad;
+  TargetCell.coordinates_y[2] =  1.0*rad;
+  TargetCell.coordinates_x[3] = -1.0*rad;
+  TargetCell.coordinates_y[3] =  1.0*rad;
+  TargetCell.num_corners = 4;
+
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 5)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell(overlap_cell);
+
+#ifdef VERBOSE
+  printf ("\n 10.1) touching edges of two triangles \n\n");
+#endif
+  /* 10.1) source cell test data
+
+       /\     1
+      /  \
+     /    \
+    /      \
+    --------  0
+    0      2
+  */
+
+  SourceCell[0].coordinates_x[0] =  0.0*rad;
+  SourceCell[0].coordinates_y[0] =  0.0*rad;
+  SourceCell[0].coordinates_x[1] =  2.0*rad;
+  SourceCell[0].coordinates_y[1] =  0.0*rad;
+  SourceCell[0].coordinates_x[2] =  1.0*rad;
+  SourceCell[0].coordinates_y[2] =  1.0*rad;
+  SourceCell[0].num_corners = 3;
+
+  /* target cell test data
+
+      --------  0.0
+      \      /
+       \    /
+        \  /
+         \/    -0.5
+     0  0.5  1
+  */
+
+  TargetCell.coordinates_x[0] =  0.0*rad;
+  TargetCell.coordinates_y[0] =  0.0*rad;
+  TargetCell.coordinates_x[1] =  1.0*rad;
+  TargetCell.coordinates_y[1] =  0.0*rad;
+  TargetCell.coordinates_x[2] =  0.5*rad;
+  TargetCell.coordinates_y[2] = -0.5*rad;
+  TargetCell.num_corners = 3;
+
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 0)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell( overlap_cell );
+
+#ifdef VERBOSE
+  printf ("\n 10.2) touching edges \n\n");
+#endif
+
+  SourceCell[0].coordinates_x[0] =  160.0*rad;
+  SourceCell[0].coordinates_y[0] =   65.0*rad;
+  SourceCell[0].coordinates_x[1] =  180.0*rad;
+  SourceCell[0].coordinates_y[1] =   65.0*rad;
+  SourceCell[0].coordinates_x[2] =  180.0*rad;
+  SourceCell[0].coordinates_y[2] =   90.0*rad;
+  SourceCell[0].num_corners = 3;
+
+  TargetCell.coordinates_x[0] =  180.0*rad;
+  TargetCell.coordinates_y[0] =   70.0*rad;
+  TargetCell.coordinates_x[1] =  200.0*rad;
+  TargetCell.coordinates_y[1] =   70.0*rad;
+  TargetCell.coordinates_x[2] =    0.0*rad;
+  TargetCell.coordinates_y[2] =   90.0*rad;
+  TargetCell.num_corners = 3;
+
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 0)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell( overlap_cell );
 
   /* Free memory allocated in main */
 
@@ -436,4 +801,6 @@ int main (void) {
 
   free (TriTargetCell.coordinates_x);
   free (TriTargetCell.coordinates_y);
+
+  return TEST_EXIT_CODE;
 }

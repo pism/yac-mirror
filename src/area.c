@@ -1,3 +1,35 @@
+/**
+ * @file area.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -6,8 +38,13 @@
 #include "area.h"
 #include "clipping.h"
 #include "grid.h"
+#include "geometry.h"
+#include "utils.h"
 
-static void LLtoXYZ(double lon, double lat, struct vector_3d * p_out );
+// area tolerance (100 m*m = 0.0001 km*km)
+const double area_tol = 1e-4;
+
+static void LLtoXYZ_(double lon, double lat, struct vector_3d * p_out );
 
 static double scalar_product ( struct vector_3d a, struct vector_3d b );
 
@@ -15,11 +52,13 @@ static struct vector_3d cross_product ( struct vector_3d a, struct vector_3d b )
 
 static double inner_angle ( double plat, double plon, double qlon, double qlat );
 
-static double partial_area ( struct point vertexc, struct point vertexf, struct point vertexb );
+static double partial_area ( double a_lon, double a_lat,
+                             double b_lon, double b_lat,
+                             double c_lon, double c_lat );
 
 /* ----------------------------------- */
 
-double polygon_approx_area ( struct polygon polygon ) {
+double cell_approx_area ( struct grid_cell cell ) {
 
   /* adopted from Robert.G. Chamberlain and William.H. Duquette */
 
@@ -27,20 +66,20 @@ double polygon_approx_area ( struct polygon polygon ) {
   double SUM = 0.0;
   double area;
 
-  M = polygon.M;
+  M = cell.num_corners;
 
-  for ( m = 0; m < M; m++ ) {
-    SUM += ( polygon.vertex[(m+2)%M].lon - polygon.vertex[m].lon ) * sin(rad*polygon.vertex[(m+1)%M].lat);
-  }
+  for ( m = 0; m < M; m++ )
+    SUM += ( cell.coordinates_x[(m+2)%M] - cell.coordinates_x[m] ) *
+             sin(cell.coordinates_y[(m+1)%M]);
 
-  area = -EarthRadius2 * rad * SUM;
+  area = -EarthRadius2 * SUM;
 
   return area;
 }
 
 /* ----------------------------------- */
 
-double triangle_area ( struct polygon polygon ) {
+double triangle_area ( struct grid_cell cell ) {
 
   /* taken from the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
@@ -57,18 +96,17 @@ double triangle_area ( struct polygon polygon ) {
   struct vector_3d u01, u12, u20;
   struct vector_3d p[3];
 
-  M = polygon.M;
+  M = cell.num_corners;
 
   if ( M != 3 ) {
     printf ("Only for triangles!\n");
     return -1;
   }
 
-  /* Convert into cartesian coordiantes */
+  /* Convert into cartesian coordinates */
 
-  for ( m = 0; m < M; m++ ) {
-    LLtoXYZ ( polygon.vertex[m].lon*rad, polygon.vertex[m].lat*rad, &p[m]);
-  }
+  for ( m = 0; m < M; m++ )
+    LLtoXYZ_ ( cell.coordinates_x[m], cell.coordinates_y[m], &p[m]);
 
   triangle.x0 = p[0];
   triangle.x1 = p[1];
@@ -133,7 +171,7 @@ double triangle_area ( struct polygon polygon ) {
 
       here for a unit sphere: */
 
-  area = ( a1+a2+a3-Pi ) * EarthRadius * EarthRadius;
+  area = ( a1+a2+a3-M_PI ) * EarthRadius * EarthRadius;
 
   if ( area < 0.0 ) area = 0.0;
 
@@ -142,7 +180,7 @@ double triangle_area ( struct polygon polygon ) {
 
 /* ----------------------------------- */
 
-double polygon_area ( struct polygon polygon ) {
+double cell_area ( struct grid_cell cell ) {
 
   /* generalised version based on the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
@@ -159,7 +197,7 @@ double polygon_area ( struct polygon polygon ) {
   struct vector_3d * p;
   struct vector_3d * u;
 
-  M = polygon.M;
+  M = cell.num_corners;
 
   p  = malloc ( M * sizeof(p[0]) );
   u  = malloc ( M * sizeof(u[0]) );
@@ -167,17 +205,15 @@ double polygon_area ( struct polygon polygon ) {
   a  = malloc ( M * sizeof(a[0]) );
   ca = malloc ( M * sizeof(ca[0]) );
 
-  /* Convert into cartesian coordiantes */
+  /* Convert into cartesian coordinates */
 
-  for ( m = 0; m < M; m++ ) {
-    LLtoXYZ ( polygon.vertex[m].lon*rad, polygon.vertex[m].lat*rad, &p[m]);
-  }
+  for ( m = 0; m < M; m++ )
+    LLtoXYZ_ ( cell.coordinates_x[m], cell.coordinates_y[m], &p[m]);
 
   /* First, compute cross products Uij = Vi x Vj. */
 
-  for ( m = 0; m < M; m++ ) {
+  for ( m = 0; m < M; m++ )
     u[m] = cross_product ( p[m], p[(m+1)%M] );
-  }
 
   /*  Normalize Uij to unit vectors. */
 
@@ -188,19 +224,16 @@ double polygon_area ( struct polygon polygon ) {
     area += s[m];
   }
 
-  /* Test for a degenerated polygon associated with collinear vertices. */
+  /* Test for a degenerated cells associated with collinear vertices. */
 
   if ( area != 0.0 ) {
 
-    for ( m = 0; m < M; m++ ) {
+    for ( m = 0; m < M; m++ )
       s[m] = sqrt(s[m]);
-    }
 
-    for ( m = 0; m < M; m++ ) {
-      for ( i = 0; i < 3; i++ ) {
+    for ( m = 0; m < M; m++ )
+      for ( i = 0; i < 3; i++ )
         u[m].x[i] = u[m].x[i]/s[m];
-      }
-    }
 
     /*  Compute interior angles Ai as the dihedral angles between planes
         by using the definition of the scalar product
@@ -213,7 +246,7 @@ double polygon_area ( struct polygon polygon ) {
 
         There is no explanation so far for the - in the loop below.
         But otherwise we don't get the correct results for triangles
-        and polygons. Must have something to do with the theorem.
+        and cells. Must have something to do with the theorem.
 
      */
 
@@ -228,11 +261,10 @@ double polygon_area ( struct polygon polygon ) {
 
         here for a unit sphere: */
 
-    area = - (double) (M-2) * Pi;
+    area = - (double) (M-2) * M_PI;
 
-    for ( m = 0; m < M; m++ ) {
+    for ( m = 0; m < M; m++ )
       area += a[m];
-    }
 
     area *= EarthRadius * EarthRadius;
 
@@ -250,45 +282,41 @@ double polygon_area ( struct polygon polygon ) {
 
 /* ----------------------------------- */
 
-double girards_area ( struct polygon polygon  ) {
+double girards_area ( struct grid_cell cell  ) {
 
-  /* Bevis and Cambareri, 1987 */
+  /* Bevis and Cambareri, 1987
 
-  int M;
+     this algorithm provides wrong results if one
+     of the inner angles becomes less than 1e-18 rad
+
+     (R. Redler, M. Hanke 2013)
+  */
+
   int m;
+  const double tol = 1e-18;
+  double area = 0.0;
 
-  double area;
+  int M = cell.num_corners;
+  if (M < 3) return area;  // a degenerate cell
 
-  double * theta;
+  double * theta = malloc ( M * sizeof(theta[0]) );
 
-  M = polygon.M;
-
-  theta = malloc ( M * sizeof(theta[0]) );
-
-  switch (M) {
-
-  case (3):
-    {
-      for ( m = 0; m < M; m++ ) {
-        theta[m] = partial_area ( polygon.vertex[m], polygon.vertex[(m+1)%M], polygon.vertex[(m+2)%M] );
-      }
-    }
-    break;
-
-  default:
-
-    for ( m = 0; m < M; m++ ) {
-      theta[m] = partial_area ( polygon.vertex[(m+1)%M], polygon.vertex[(m+2)%M], polygon.vertex[m] );
-    }
-  };
+  for ( m = 0; m < M; m++ ) {
+     theta[m] = partial_area(cell.coordinates_x[(m+1)%M], cell.coordinates_y[(m+1)%M],
+                             cell.coordinates_x[(m+2)%M], cell.coordinates_y[(m+2)%M],
+                             cell.coordinates_x[m%M], cell.coordinates_y[m%M]);
+     if ( theta[m] < tol ) {
+       area = cell3d_area ( cell );
+       return area;
+     }
+  }
 
   /*  Sum up partial areas */
 
-  area = - (double) (M-2) * Pi;
+  area = - (double) (M-2) * M_PI;
 
-  for ( m = 0; m < M; m++ ) {
+  for ( m = 0; m < M; m++ )
     area += theta[m];
-  }
 
   /* Area on Sphere with radius EarthRadius */
 
@@ -296,23 +324,308 @@ double girards_area ( struct polygon polygon  ) {
 
   free ( theta );
 
+  if ( area <= 0.0 ) area = cell3d_area ( cell );
+
   return area;
 }
 
 /* ----------------------------------- */
 
-double partial_area ( struct point vertexc, struct point vertexf, struct point vertexb ) {
+double cell3d_area( struct grid_cell cell ) {
+
+   /* http://geomalgorithms.com/a01-_area.html */
+
+   int M;
+   double area = 0.0;
+
+   M = cell.num_corners;
+   if (M < 3) return area;  // a degenerated cell
+
+   double an, ax, ay, az; // abs value of normal and its coords
+
+   int  coord;           // coord to ignore: 1=x[1], 2=x[2], 3=x[3]
+   int  i, j, k;         // loop indices
+
+   struct vector_3d * V;
+   struct vector_3d Norm;
+   struct vector_3d edge1, edge2;
+
+   V  = malloc ( M * sizeof(V[0]) );
+
+   /* transform vertices into cartesian coordinates on the earth surface
+      must be done already here to avoid round-off errors later */
+   for ( i = 0; i < M; i++ )
+      LLtoXYZ_ ( cell.coordinates_x[i], cell.coordinates_y[i], &V[i]);
+
+   /* compute normal vector */
+   edge1.x[0] = V[0].x[0] - V[1].x[0];
+   edge1.x[1] = V[0].x[1] - V[1].x[1];
+   edge1.x[2] = V[0].x[2] - V[1].x[2];
+   edge2.x[0] = V[0].x[0] - V[2].x[0];
+   edge2.x[1] = V[0].x[1] - V[2].x[1];
+   edge2.x[2] = V[0].x[2] - V[2].x[2];
+
+   Norm = cross_product ( edge1, edge2 );
+
+   /* select largest abs coordinate to ignore for projection */
+   ax = (Norm.x[0]>0 ? Norm.x[0] : -Norm.x[0]);    // abs x-coord
+   ay = (Norm.x[1]>0 ? Norm.x[1] : -Norm.x[1]);    // abs y-coord
+   az = (Norm.x[2]>0 ? Norm.x[2] : -Norm.x[2]);    // abs z-coord
+
+   coord = 3;                    // ignore z-coord x[2]
+   if (ax > ay) {
+       if (ax > az) coord = 1;   // ignore x-coord x[0]
+   }
+   else if (ay > az) coord = 2;  // ignore y-coord x[1]
+
+   /* compute area of the 2D projection
+
+      fabs is used to remain independent from
+      cyclic or anticyclic ordering of vertices */
+
+   for (i=1, j=2, k=0; i<M; i++, j++, k++) {
+        switch (coord) {
+          case 1:
+            area += fabs(V[i%M].x[1] * (V[j%M].x[2] - V[k%M].x[2]));
+            continue;
+          case 2:
+            area += fabs(V[i%M].x[0] * (V[j%M].x[2] - V[k%M].x[2]));
+            continue;
+          case 3:
+            area += fabs(V[i%M].x[0] * (V[j%M].x[1] - V[k%M].x[1]));
+            continue;
+        }
+    }
+    switch (coord) {    // wrap-around term
+      case 1:
+        area += fabs(V[0].x[1] * (V[1].x[2] - V[M-1].x[2]));
+        break;
+      case 2:
+        area += fabs(V[0].x[0] * (V[1].x[2] - V[M-1].x[2]));
+        break;
+      case 3:
+        area += fabs(V[0].x[0] * (V[1].x[1] - V[M-1].x[1]));
+        break;
+    }
+
+    /* scale to get area before projection */
+    an = sqrt( ax*ax + ay*ay + az*az); // length of normal vector
+    switch (coord) {
+      case 1:
+        if ( ax > 0 )
+                area *= (an / (2*ax));
+        else
+          area = 0.0;
+              break;
+      case 2:
+        if ( ay > 0 )
+          area *= (an / (2*ay));
+        else
+          area = 0.0;
+              break;
+      case 3:
+        if ( az > 0 )
+          area *= (an / (2*az));
+        else
+          area = 0.0;
+        break;
+    }
+
+    free (V);
+
+    area *= EarthRadius * EarthRadius;
+
+    return area;
+}
+
+double pole_area ( struct grid_cell cell ) {
+
+  double area = 0.0;
+
+  int M = cell.num_corners;
+
+  if (M <= 2) return 0.0;
+
+  int closer_to_south_pole = cell.coordinates_y[0] < 0;
+
+  // it would also be possible to use the equator instead
+  // of the poles as the baseline
+  // this could be used as special case for cell close
+  // the equator (were the other method is probably most
+  // inaccurate)
+
+  for (int i = 0; i < M; ++i) {
+
+    struct point p1 = {.lon = cell.coordinates_x[i],
+                       .lat = cell.coordinates_y[i]};
+    struct point p2 = {.lon = cell.coordinates_x[(i+1)%M],
+                       .lat = cell.coordinates_y[(i+1)%M]};
+
+    // if one of the points it at the pole
+    if (fabs(fabs(p1.lat) - M_PI_2) < 1e-12) continue;
+    if (fabs(fabs(p2.lat) - M_PI_2) < 1e-12) {
+      ++i; // we can skip the next edge
+      continue;
+    }
+
+    double p1_lat, p2_lat;
+
+    if (closer_to_south_pole) {
+
+      p1_lat = p1.lat + M_PI_2;
+      p2_lat = p2.lat + M_PI_2;
+    } else {
+
+      p1_lat = M_PI_2 - p1.lat;
+      p2_lat = M_PI_2 - p2.lat;
+    }
+
+    double alpha = get_angle(p1.lon, p2.lon);
+    double sign = 1.0;
+
+    if (alpha < 0) {
+
+      alpha = -alpha;
+      sign = -1.0;
+    }
+
+    // difference at aquator im m:
+    // d = d_lon * 40,075,000 / (2 * pi)
+    // for d_lon == 1e-12 this is around 6 cm
+    if (alpha < 1e-9) continue;
+
+    double edge_length = get_point_angle(&p1, &p2);
+
+    if (edge_length <= 0)
+      abort_message("ERROR: internal error in south_area (edge_length <= 0))",
+                    __FILE__, __LINE__);
+
+    // the following method has the problem that sine has no one-to-one
+    // correspondance for angles between 0 and pi
+    // http://de.wikipedia.org/wiki/Sph%C3%A4rische_Trigonometrie#Sinussatz
+    // double temp = sin(alpha)/sin(edge_length);
+    // double beta = asin(sin(p1_lat) * temp);
+    // double gamma = asin(sin(p2_lat) * temp);
+
+    // http://de.wikipedia.org/wiki/Sph%C3%A4rische_Trigonometrie#Seiten-Kosinussatz
+    double sin_a = sin(edge_length);
+    double cos_a = cos(edge_length);
+    double sin_b = sin(p1_lat);
+    double cos_b = cos(p1_lat);
+    double sin_c = sin(p2_lat);
+    double cos_c = cos(p2_lat);
+    double beta = acos((cos_b - cos_a * cos_c) / (sin_a * sin_c));
+    double gamma = acos((cos_c - cos_a * cos_b) / (sin_a * sin_b));
+
+    area += sign * (alpha + beta + gamma - M_PI);
+  }
+
+  return fabs(area * EarthRadius * EarthRadius);
+}
+
+/** area of a spherical triangle based on L'Huilier's Theorem
+  * (http://mathworld.wolfram.com/LHuiliersTheorem.html)
+  * (http://mathforum.org/library/drmath/view/65316.html)
+  * (http://math.stackexchange.com/questions/9819/area-of-a-spherical-triangle)
+  *
+  * source code is taken from code by Robert Oehmke of Earth System Modeling
+  * Framework (www.earthsystemmodeling.org)
+  *
+  * the license statement fo this routine is as follows:
+  * Earth System Modeling Framework
+  * Copyright 2002-2013, University Corporation for Atmospheric Research,
+  * Massachusetts Institute of Technology, Geophysical Fluid Dynamics
+  * Laboratory, University of Michigan, National Centers for Environmental
+  * Prediction, Los Alamos National Laboratory, Argonne National Laboratory,
+  * NASA Goddard Space Flight Center.
+  * Licensed under the University of Illinois-NCSA License.
+  */
+static double
+tri_area(struct vector_3d u, struct vector_3d v, struct vector_3d w) {
+#define CROSS_PRODUCT3D(out,a,b) \
+  out.x[0]=a.x[1]*b.x[2]-a.x[2]*b.x[1]; \
+  out.x[1]=a.x[2]*b.x[0]-a.x[0]*b.x[2]; \
+  out.x[2]=a.x[0]*b.x[1]-a.x[1]*b.x[0];
+#define NORM(a) sqrt(a.x[0]*a.x[0]+a.x[1]*a.x[1]+a.x[2]*a.x[2])
+
+  struct vector_3d tmp_vec;
+
+  CROSS_PRODUCT3D(tmp_vec,u,v);
+  double sina=NORM(tmp_vec);
+  double a=asin(sina);
+
+  CROSS_PRODUCT3D(tmp_vec,u,w);
+  double sinb=NORM(tmp_vec);
+  double b=asin(sinb);
+
+  CROSS_PRODUCT3D(tmp_vec,w,v);
+  double sinc=NORM(tmp_vec);
+  double c=asin(sinc);
+
+  double s=0.5*(a+b+c);
+
+  double t = tan ( s / 2.0 ) * tan ( ( s - a ) / 2.0 ) *
+             tan ( ( s - b ) / 2.0 ) * tan ( ( s - c ) / 2.0 );
+
+  return fabs ( 4.0 * atan ( sqrt (fabs ( t ) ) ) );;
+
+#undef CROSS_PRODUCT3D
+#undef NORM
+}
+
+ /*
+  * source code is taken from code by Robert Oehmke of Earth System Modeling
+  * Framework (www.earthsystemmodeling.org) and adjusted to YAC data structures
+  *
+  * the license statement fo this routine is as follows:
+  * Earth System Modeling Framework
+  * Copyright 2002-2013, University Corporation for Atmospheric Research,
+  * Massachusetts Institute of Technology, Geophysical Fluid Dynamics
+  * Laboratory, University of Michigan, National Centers for Environmental
+  * Prediction, Los Alamos National Laboratory, Argonne National Laboratory,
+  * NASA Goddard Space Flight Center.
+  * Licensed under the University of Illinois-NCSA License.
+  */
+double huiliers_area(struct grid_cell cell) {
+
+  if (cell.num_corners < 3) return 0;
+
+  // sum areas around cell
+  double sum = 0.0;
+  struct vector_3d pnt0, pnt1, pnt2;
+
+  LLtoXYZ_(cell.coordinates_x[0], cell.coordinates_y[0], &pnt0);
+  LLtoXYZ_(cell.coordinates_x[1], cell.coordinates_y[1], &pnt2);
+
+  for (int i = 2; i < cell.num_corners; i++) {
+    // points that make up a side of cell
+    pnt1 = pnt2;
+    LLtoXYZ_(cell.coordinates_x[i], cell.coordinates_y[i], &pnt2);
+
+    // compute angle for pnt1
+    sum += tri_area(pnt0, pnt1, pnt2);
+  }
+
+  // return area
+  return sum * EarthRadius * EarthRadius;
+}
+
+/* ----------------------------------- */
+
+double partial_area ( double a_lon, double a_lat,
+                      double b_lon, double b_lat,
+                      double c_lon, double c_lat ) {
 
   double theta;
   double angle_f;
   double angle_b;
 
-  angle_f = inner_angle ( vertexc.lat, vertexc.lon, vertexf.lat, vertexf.lon );
-  angle_b = inner_angle ( vertexc.lat, vertexc.lon, vertexb.lat, vertexb.lon );
+  angle_f = inner_angle ( a_lat, a_lon, b_lat, b_lon );
+  angle_b = inner_angle ( a_lat, a_lon, c_lat, c_lon );
 
   theta = angle_b - angle_f;
 
-  if ( theta < 0.0 ) theta = theta + Pi + Pi;
+  if ( theta < 0.0 ) theta = theta + M_PI + M_PI;
 
   return theta;
 }
@@ -321,10 +634,10 @@ double partial_area ( struct point vertexc, struct point vertexf, struct point v
 
 double inner_angle ( double plat, double plon, double qlat, double qlon ) {
 
-  double t = sin((qlon-plon)*rad)*cos(qlat*rad);
+  double t = sin((qlon-plon))*cos(qlat);
 
-  double b = sin(qlat*rad)*cos(plat*rad)
-           - cos(qlat*rad)*sin(plat*rad) * cos((qlon-plon)*rad);
+  double b = sin(qlat)*cos(plat)
+           - cos(qlat)*sin(plat) * cos((qlon-plon));
 
   return atan2(b,t);
 }
@@ -347,9 +660,9 @@ struct vector_3d cross_product ( struct vector_3d a, struct vector_3d b ) {
 
 /* ----------------------------------- */
 
-static void LLtoXYZ(double lon, double lat, struct vector_3d * p_out ) {
+static void LLtoXYZ_(double lon, double lat, struct vector_3d * p_out ) {
 
-  lat += Pi * 0.5;
+  lat += M_PI_2;
   p_out->x[0] = sin(lat) * cos(lon);
   p_out->x[1] = sin(lat) * sin(lon);
   p_out->x[2] = cos(lat);

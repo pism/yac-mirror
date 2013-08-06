@@ -40,9 +40,6 @@ struct fieldMetadata {
   size_t *start, *count;  //!< arrays holding start and end indices for the array subsections that are to be extracted from the full NetCDF array
 };
 
-int status;             //!< status which is returned by NetCDF function calls 
-
-
 /**
  * To open a NetCDF file
  * @param[in] input_file file name of the NetCDF input file including the file extension

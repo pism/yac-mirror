@@ -1,3 +1,32 @@
+/**
+ * @file area.h
+ *
+ * @copyright Copyright  (C)  2013 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #ifndef AREA_H
 #define AREA_H
 
@@ -13,13 +42,7 @@
   *
   **/
 
-#define EARTH_RADIUS 6371.2290
-#define PI_DOUBLE    3.14159265358979323846264338327950288
-
-static double const EarthRadius  = EARTH_RADIUS;
-static double const Pi           = PI_DOUBLE;
-static double const rad          = PI_DOUBLE / 180.0;
-static double const EarthRadius2 = EARTH_RADIUS * EARTH_RADIUS / 2.0 ;
+extern const double area_tol;
 
 struct vector_3d {
   double x[3];
@@ -31,7 +54,7 @@ struct triangle_3d {
   struct vector_3d x2;
 };
 
-/** \brief Calculate the area of a polygon on a sphere
+/** \brief Calculate the area of a cell on a sphere
   *
   * Taken from:
   *
@@ -46,19 +69,19 @@ struct triangle_3d {
   * Association of American Geographers Annual Meeting San Francisco, California
   * 17 - 21 April 2007
   *
-  * Given a polygon with N edges, each of which is a segment of a great
-  * circle. The polygon must be simply connected (a single piece), without
+  * Given a cell with N edges, each of which is a segment of a great
+  * circle. The cell must be simply connected (a single piece), without
   * holes, and no edge may cross another. Neither pole may be inside the
-  * polygon.
+  * cell.
   *
-  * The polygon is described in a counterclockwise direction by a succession
+  * The cell is described in a counterclockwise direction by a succession
   * of vertices, numbered from 0 to N-1. A vertex N, if given, is identical
   * to vertex 0. Note that "inside" and "outside" are defined by the
-  * requirement that the polygon be counterclockwise. (If the polygon is
+  * requirement that the cell be counterclockwise. (If the cell is
   * described in a clockwise direction, the area computed will be negative.)
   *
   * The location of each vertex is given by latitude and longitude. In this
-  * algorithm, latitude and longitude are expressed in radians.
+  * algorithm, latitude and longitude are expressed in radian.
   *
   * Latitude is zero at the equator; north is positive, south is negative.
   * The latitude of point i is denoted by lat.i or lat.(i)
@@ -66,7 +89,7 @@ struct triangle_3d {
   * Longitude is zero at Greenwich: east is positive, west is negative. The
   * longitude of point i is denoted by lon.i or lon.(i)
   *
-  * With the radius of the Earth denoted by R, the area of the polygon,
+  * With the radius of the Earth denoted by R, the area of the cell,
   * expressed in the square of the units used for R, is given by:
   *
   * Area = - ( R^2 / 2 ) * ( SUM )
@@ -83,7 +106,7 @@ struct triangle_3d {
   *
  **/
 
-double polygon_approx_area ( struct polygon polygon );
+double cell_approx_area ( struct grid_cell cell );
 
 /** \brief Calculate the area of a triangle on a sphere
   *
@@ -111,13 +134,15 @@ double polygon_approx_area ( struct polygon polygon );
   *
   *  S = [ Theta - pi ] * R*R
   *
-  *  @param[in] polygon polygon for which he area shal be calculated
+  *  @param[in] cell cell for which he area shal be calculated
+  *
+  *  @return approximate area of the cell
   *
   **/
 
-double triangle_area ( struct polygon polygon );
+double triangle_area ( struct grid_cell cell );
 
-/** \brief Calculate the area of a polygon on a sphere
+/** \brief Calculate the area of a cell on a sphere
   *
   * Generalized version of triangle_area
   *
@@ -138,13 +163,15 @@ double triangle_area ( struct polygon polygon );
   *
   *  S = [ Theta - (n-2) * pi ] * R*R
   *
-  *  @param[in] polygon polygon for which he area shal be calculated
+  *  @param[in] cell cell for which he area shall be calculated
+  *
+  *  @return area of the triangle
   *
   **/
 
-double polygon_area ( struct polygon polygon );
+double cell_area ( struct grid_cell cell );
 
-/** \brief Calculate the area of a polygon on a sphere
+/** \brief Calculate the area of a cell on a sphere
   *
   * Following M. Bevis and G. Cambareri, 1987: Computing the Area
   *   of a Spherical Polygon of Arbitray Shape. Math. Geology,
@@ -152,7 +179,7 @@ double polygon_area ( struct polygon polygon );
   *
   * The algorithm is based on Girards' theorem and formula.
   *
-  * Converted to c and expanded for polygons by Rene Redler, MPI-M.
+  * Converted to c and expanded for cells by Rene Redler, MPI-M.
   *
   * In contrast to the above simple algorithm by Chamberlain and Duquette
   * this approach seems to work over the pole as well.
@@ -166,12 +193,69 @@ double polygon_area ( struct polygon polygon );
   *
   *  S = [ Theta - (n-2) * pi ] * R*R
   *
-  *  @param[in] polygon polygon for which he area shal be calculated
+  *  \todo
+  *  - implement an alternative for very small elements
+  *
+  *  This algorithm does not work for very small elements. In this case negative
+  *  areas are delivered which are set to zero currently. An alternative would be
+  *  to transform the coordinates into the cartesian space, ignore the curvature
+  *  of the edges (as they can be neglected for small elements) and calculate the
+  *  area of a plane triangle.
+  *
+  *  http://www.mathopenref.com/coordpolygonarea2.html
+  *  http://geomalgorithms.com/a01-_area.html
+  *  http://stackoverflow.com/questions/2350604/get-the-area-of-a-3d-surface
+  *  
+  *  @param[in] cell cell for which the area shall be calculated
+  *
+  *  @return area of the cell
   *
   **/
-double girards_area ( struct polygon polygon );
+double girards_area ( struct grid_cell cell );
 
-#undef EARTH_RADIUS
-#undef PI_DOUBLE
+/** \brief Calculate the area of a cell in a 3d plane
+  *
+  *  see http://geomalgorithms.com/a01-_area.html
+  *
+  *  other references:
+  *
+  *  http://www.mathopenref.com/coordpolygonarea2.html
+  *  http://geomalgorithms.com/a01-_area.html
+  *  http://stackoverflow.com/questions/2350604/get-the-area-of-a-3d-surface
+  *
+  *  @param[in] cell cell for which the area shall be calculated
+  *
+  *  @return area of the cell
+  *
+  **/
+
+double cell3d_area( struct grid_cell cell );
+
+/** \brief Calculate the area of a cell on a sphere
+  *
+  * based on:
+  *
+  * Robert.G. Chamberlain, William.H. Duquette
+  * Jet Propulsion Laboratory
+  * Some Algorithms for Polygons on a Sphere.
+  * Association of American Geographers Annual Meeting San Francisco, California
+  * 17 - 21 April 2007
+  * http://trs-new.jpl.nasa.gov/dspace/bitstream/2014/40409/1/07-03.pdf
+  *
+  * uses different formula to compute the area of the pole triangles
+  *
+  * \todo enable routine to be able to handle latitude circle edges
+  */
+double pole_area ( struct grid_cell cell );
+
+/**
+  * \brief Area calculation taken from ESMF based on L'Huilier's Theorem
+  *
+  * the cell in split up into triangles that all have one corner in common,
+  * then the area for each of the triangle is computed and summed up to build
+  * the area of the cell\n
+  * to compute the area of the triangles L'Huilier's Theorem is used
+  */
+double huiliers_area(struct grid_cell cell);
 
 #endif // AREA_H

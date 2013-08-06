@@ -1,11 +1,13 @@
 !>
-!! Implementation of the YAC Fortran user interface
-!!
 !! @file finterface.F90
+!! @brief Implementation of the YAC Fortran user interface
 !!
-!! @par Copyright
+!! @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+!!                                 Rene Redler <rene.redler@mpimet.mpg.de>
 !!
-!! 2010-20012 by DKRZ and MPI-M
+!! @version 1.0
+!! @author Moritz Hanke <hanke@dkrz.de>
+!!         Rene Redler <rene.redler@mpimet.mpg.de>
 !!
 !! @par Warranty
 !!
@@ -24,16 +26,16 @@
 !! - \ref yac_fdef_comp
 !! - \ref yac_fdef_subdomain
 !! - \ref yac_fconnect_subdomains
-!! - \ref yac_fdef_points (*)
-!! - \ref yac_fdef_elements (*)
-!! - \ref yac_fdef_mask (*)
+!! - \ref finterface_description::yac_fdef_points "yac_fdef_points (*)"
+!! - \ref finterface_description::yac_fdef_elements "yac_fdef_elements (*)"
+!! - \ref finterface_description::yac_fdef_mask "yac_fdef_mask (*)"
 !! - \ref yac_fdef_point_connectivity
 !! - \ref yac_fdef_index_location
 !!
 !! - \ref yac_fsearch
 !!
-!! - \ref yac_fput (*)
-!! - \ref yac_fget (*)
+!! - \ref finterface_description::yac_fput "yac_fput (*)"
+!! - \ref finterface_description::yac_fget "yac_fget (*)"
 !!
 !! For a detailed description of the Fortran interface please see finterface_description.F90.
 !! Functions marked with (*) are overloaded with respect to the data type. See finterface_description.F90
@@ -41,15 +43,48 @@
 !!
 !! For a detailed description of the c interface please see interface.h
 !!
-!<
+
+!
+! Keywords:
+! Maintainer: Moritz Hanke <hanke@dkrz.de>
+!             Rene Redler <rene.redler@mpimet.mpg.de>
+! URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+!
+! This file is part of YAC.
+!
+! YAC is free software: you can redistribute it and/or modify
+! it under the terms of the GNU General Public License as published by
+! the Free Software Foundation, either version 3 of the License, or
+! (at your option) any later version.
+!
+! YAC is distributed in the hope that it will be useful,
+! but WITHOUT ANY WARRANTY; without even the implied warranty of
+! MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+! GNU General Public License for more details.
+!
+! You should have received a copy of the GNU General Public License
+! along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+!
+
 !
 ! -------------------------- init -------------------------------------
 
-subroutine yac_finit ( )
+subroutine yac_finit ( xml_filename, schema_filename )
 
+#ifndef __WITHOUT_ISO_C_BINDING
+  use, intrinsic :: iso_c_binding
+#endif
   use finterface_description, dummy => yac_finit
 
-  call yac_init ( )
+  character(len=YAC_MAX_CHARLEN), intent(in) :: xml_filename
+  character(len=YAC_MAX_CHARLEN), intent(in) :: schema_filename
+
+#ifndef __WITHOUT_ISO_C_BINDING
+  call yac_cinit ( TRIM(xml_filename)    // c_null_char, &
+                   TRIM(schema_filename) // c_null_char )
+#else
+  call yac_cinit ( TRIM(xml_filename), TRIM(schema_filename) )
+#endif
 
 end subroutine yac_finit
 
@@ -57,9 +92,12 @@ end subroutine yac_finit
 
 subroutine yac_ffinalize ( )
 
+#ifndef __WITHOUT_ISO_C_BINDING
+  use, intrinsic :: iso_c_binding
+#endif
   use finterface_description, dummy => yac_ffinalize
 
-  call yac_finalize ( )
+  call yac_cfinalize ( )
 
 end subroutine yac_ffinalize
 
@@ -92,8 +130,8 @@ subroutine yac_fdef_subdomain ( comp_id, grid_name, subdomain_id )
   character(len=YAC_MAX_CHARLEN), intent(in) :: grid_name
   integer, intent(out)                       :: subdomain_id
 
-  call yac_cdef_subdomain ( comp_id,    &
-                            grid_name,  &
+  call yac_cdef_subdomain ( comp_id,         &
+                            trim(grid_name), &
                             subdomain_id )
 
 end subroutine yac_fdef_subdomain
@@ -513,8 +551,7 @@ subroutine yac_fput_r4 ( field_id,         &
   integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
   integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
   integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
-  real, intent (in)             :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
-                                                  !< [IN] returned field
+  real, intent (in)             :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [IN] returned field
   integer, intent (out)         :: ierror         !< [OUT] returned error
 
   double precision :: send_buffer(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
@@ -544,8 +581,7 @@ subroutine yac_fput_r8 ( field_id,         &
   integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
   integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
   integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
-  double precision, intent (in) :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
-                                                  !< [IN] returned field
+  double precision, intent (in) :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [IN] returned field
   integer, intent (out)         :: ierror         !< [OUT] returned error
 
   call yac_cput_ ( field_id,         &
@@ -574,8 +610,7 @@ subroutine yac_fget_r4 ( field_id,         &
   integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
   integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
   integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
-  real, intent (out)            :: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
-                                                  !< [OUT] returned field
+  real, intent (out)            :: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [OUT] returned field
   integer, intent (out)         :: info           !< [OUT] returned info
   integer, intent (out)         :: ierror         !< [OUT] returned error
 
@@ -610,8 +645,7 @@ subroutine yac_fget_r8 ( field_id,         &
   integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
   integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
   integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
-  double precision, intent (out):: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains)
-                                                  !< [OUT] returned field
+  double precision, intent (out):: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [OUT] returned field
   integer, intent (out)         :: info           !< [OUT] returned info
   integer, intent (out)         :: ierror         !< [OUT] returned error
 
@@ -652,3 +686,29 @@ subroutine yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
    call yac_csearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
 
 end subroutine yac_fsearch
+
+! ------------------------ query routines -----------------------------
+
+subroutine yac_fget_nbr_fields ( nbr_fields )
+
+   use finterface_description, dummy => yac_fget_nbr_fields
+
+   integer, intent (out) :: nbr_fields
+
+   call yac_cget_nbr_fields ( nbr_fields )
+
+end subroutine yac_fget_nbr_fields
+
+! ---------------------------------------------------------------------
+
+subroutine yac_fget_field_ids ( nbr_fields, field_ids )
+
+   use finterface_description, dummy => yac_fget_field_ids
+
+   integer, intent (in)  :: nbr_fields
+   integer, intent (out) :: field_ids(nbr_fields)
+
+   call yac_cget_field_ids ( nbr_fields, field_ids )
+
+end subroutine yac_fget_field_ids
+

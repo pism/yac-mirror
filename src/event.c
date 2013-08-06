@@ -1,9 +1,40 @@
+/**
+ * @file event.c
+ *
+ * @copyright Copyright  (C)  2013 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include "utils.h"
 #include "event.h"
 
 #define SECONDS_PER_DAY 86400
+
+int yac_number_of_events;
 
 /* ---------------------------------------------------------------------- */
 
@@ -58,23 +89,32 @@ void event_init ( int * event_id ) {
 
   /* initialise the struct */
 
-  event->is_set       = 0;
-  event->delta_time   = 0;
-  event->time_step    = 0;
-  event->elapsed_time = 0;
-  event->lag          = 0;
-  event->time_operation = INSTANT;
+  event->is_set          = 0;
+  event->coupling_period = 0;
+  event->time_step       = 0;
+  event->elapsed_time    = 0;
+  event->lag             = 0;
+  event->time_operation  = INSTANT;
 
   event_init_time ( event );
 
-  ++number_of_events;
+  ++yac_number_of_events;
 
 }
 
 /* ---------------------------------------------------------------------- */
 
+void event_free ( int event_id ) {
+  struct event * event;
+  event = unique_id_to_pointer(event_id);
+  free(event);
+  --yac_number_of_events;
+}
+
+/* ---------------------------------------------------------------------- */
+
 void event_add ( int event_id,
-                 int delta_time,
+                 int coupling_period,
                  int time_step,
                  int lag,
                  enum reduction_type time_operation, 
@@ -88,17 +128,16 @@ void event_add ( int event_id,
 
   /* check for free event handles is the existing list */
 
-  if ( event->is_set != 0 ) {
-    printf ("Event is not initialised. We have to stop.\n");
-  }
+  if ( event->is_set != 0 )
+    printf ("Event is not initialised. We should better stop here.\n");
 
   /* set the event triggering parameters */
 
-  event->is_set         = 1;
-  event->delta_time     = delta_time;
-  event->time_step      = time_step;
-  event->lag            = lag;
-  event->time_operation = time_operation;
+  event->is_set          = 1;
+  event->coupling_period = coupling_period;
+  event->time_step       = time_step;
+  event->lag             = lag;
+  event->time_operation  = time_operation;
 
   event->julian.current.day    = current.day;
   event->julian.current.second = current.second;
@@ -106,9 +145,8 @@ void event_add ( int event_id,
   event->julian.final.day      = final.day;
   event->julian.final.second   = final.second;
 
-  if ( lag < 0 ) {
-    printf ("The lag has to be greater than zero. We have to stop.\n");
-  }
+  if ( lag < 0 )
+    printf ("The lag has to be greater than zero. We should better stop here.\n");
 
   /* add lag times delta(t) to the current date such that we can detect
      a restart event which has to be performed lag times delta(t) before
@@ -175,7 +213,7 @@ int event_check ( int event_id ) {
 
   event->elapsed_time = event->elapsed_time + event->time_step;
 
-  if ( event->elapsed_time >= event->delta_time ) {
+  if ( event->elapsed_time >= event->coupling_period ) {
     if ( event->action == RESTART ) {
       event->action = CHECKPOINT;
     } else {
@@ -230,7 +268,7 @@ int get_event_elapsed_time ( int event_id ) {
 
 /* ----------------------------------------- */
 
-int get_event_delta_time ( int event_id ) {
+int get_event_coupling_period ( int event_id ) {
 
   struct event * event;
 
@@ -238,7 +276,7 @@ int get_event_delta_time ( int event_id ) {
 
   event = unique_id_to_pointer(event_id);
 
-  return event->delta_time;
+  return event->coupling_period;
 }
 
 /* ----------------------------------------- */

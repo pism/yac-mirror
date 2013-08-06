@@ -20,7 +20,7 @@ int open_icon_output ( char * input_file ) {
 
   int ncid;
 
-  status = nc_open(input_file, NC_NOWRITE, &ncid);
+  int status = nc_open(input_file, NC_NOWRITE, &ncid);
   if (status != NC_NOERR) handle_error(status);
 
   return ncid;
@@ -29,7 +29,7 @@ int open_icon_output ( char * input_file ) {
 /* ------------------------------------------------ */
 
 void close_icon_output ( int ncid ) {
-    status = nc_close(ncid);
+    int status = nc_close(ncid);
     if (status != NC_NOERR) handle_error(status);
 }
 
@@ -42,7 +42,7 @@ void read_icon_dimensions ( int fileId, char * fieldName,
   int varDimids[NC_MAX_VAR_DIMS];   // dimension NetCDF IDs
 
   int varId;
-  int varType;
+  nc_type varType;
   int timeId;
   int depthId;
   int cellId;
@@ -209,7 +209,7 @@ void read_icon_timestep_level ( int fileId, void * cell_data, struct fieldMetada
 #endif
   /* ... get data from netcdf file */
 
-  status = nc_get_vara ( fileId, fieldInfo.varId, fieldInfo.start, fieldInfo.count, cell_data);
+  int status = nc_get_vara ( fileId, fieldInfo.varId, fieldInfo.start, fieldInfo.count, cell_data);
   if (status != NC_NOERR) handle_error(status);
 
 }

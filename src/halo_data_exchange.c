@@ -1,3 +1,35 @@
+/**
+ * @file halo_data_exchange.c
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -52,10 +84,9 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
 
    buffer_position = malloc(msg.count * sizeof(*buffer_position));
 
-   unsigned * num_points_per_subdomain;
+   unsigned * num_pointsets;
 
-   num_points_per_subdomain = malloc(domain->num_subdomains *
-                                     sizeof(*num_points_per_subdomain));
+   num_pointsets = malloc(domain->num_subdomains * sizeof(*num_pointsets));
 
    unsigned offset = 0;
 
@@ -82,17 +113,17 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
 
       switch (halo_exchange->data_location) {
          case (CORNER):
-            data_size += get_num_grid_corners(*(domain->subdomains[i]->grid));
+            data_size += get_num_grid_corners(domain->subdomains[i]->grid);
             break;
          case (CELL):
-            data_size += get_num_grid_cells(*(domain->subdomains[i]->grid));
+            data_size += get_num_grid_cells(domain->subdomains[i]->grid);
             break;
          case (EDGE):
             data_size += get_num_grid_edges(domain->subdomains[i]->grid);
             break;
       };
       offset += num_points;
-      num_points_per_subdomain[i] = num_points;
+      num_pointsets[i] = num_points;
    }
 
    // since we have sorted the buffer before, we now have to adjust the
@@ -107,9 +138,9 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
    // processes in case of a halo exchange
    exchange->data[src_rank].send_buffer_position = buffer_position;
    set_dependencies(&(exchange->data[src_rank].send_points_per_subdomain),
-                    domain->num_subdomains, num_points_per_subdomain, local_ids);
+                    domain->num_subdomains, num_pointsets, local_ids);
 
-   // send acknowledgment message to other process
+   // send acknowledgement message to other process
    unsigned dummy = 0;
    comm_bsend(&dummy, 1, COMM_UINT, msg.src_rank,
               halo_exchange->tags.halo_exchange_init_ack, comm);
@@ -141,7 +172,7 @@ void send_halo_finish_messages(struct data_exchange * exchange) {
 }
 
 // this routine is automatically called once the communication layer receives an
-// acknowledgment message (sent by halo_data_exchange_recv_callback)
+// acknowledgement message (sent by halo_data_exchange_recv_callback)
 void halo_data_exchange_recv_callback_ack(struct communicator * comm,
                                           struct comm_message msg, void * user_data) {
 
@@ -151,14 +182,14 @@ void halo_data_exchange_recv_callback_ack(struct communicator * comm,
    exchange = user_data;
    halo_exchange = exchange->child.child_data;
 
-   // there should be at least on open acknowledgment message
+   // there should be at least on open acknowledgement message
    if (halo_exchange->open_halo_acks == 0)
       abort_message ( "ERROR: no open acknowledgement messages.", __FILE__, __LINE__ );
 
-   // decrease the number of open acknowledgment messages
+   // decrease the number of open acknowledgement messages
    halo_exchange->open_halo_acks--;
 
-   // if there are no more open acknowledgment messages and the local process is
+   // if there are no more open acknowledgement messages and the local process is
    // finished with its work for the halo exchange
    if (halo_exchange->open_halo_acks == 0 &&
        halo_exchange->local_process_is_finished) {
@@ -168,7 +199,7 @@ void halo_data_exchange_recv_callback_ack(struct communicator * comm,
    }
 }
 
-// sets up an asynchronouse receive of halo request from other processes
+// sets up an asynchronous receive of halo request from other processes
 // if a request is received, the communication layer will call halo_data_exchange_recv_callback
 void set_up_halo_request_handler(struct data_exchange * exchange) {
 
@@ -186,10 +217,10 @@ void set_up_halo_request_handler(struct data_exchange * exchange) {
 
       switch (halo_exchange->data_location) {
          case(CORNER):
-            data_size += get_num_grid_corners(*(halo_exchange->domain->subdomains[i]->grid));
+            data_size += get_num_grid_corners(halo_exchange->domain->subdomains[i]->grid);
             break;
          case(CELL):
-            data_size += get_num_grid_cells(*(halo_exchange->domain->subdomains[i]->grid));
+            data_size += get_num_grid_cells(halo_exchange->domain->subdomains[i]->grid);
             break;
          case(EDGE):
             data_size += get_num_grid_edges(halo_exchange->domain->subdomains[i]->grid);
@@ -303,7 +334,7 @@ void send_halo_request_to_remote(struct data_exchange * exchange) {
       comm_bsend(buffer, num_halo_points_per_rank[i], COMM_INT, i,
                  halo_exchange->tags.halo_exchange_init, exchange->comm);
 
-      // set up a receive to get acknowledgment
+      // set up a receive to get acknowledgement
       halo_exchange->open_halo_acks++;
       comm_recv_callback(1, COMM_UINT, i, halo_exchange->tags.halo_exchange_init_ack,
                          exchange->comm, exchange,
@@ -403,6 +434,10 @@ void generate_halo_exchange_tags(struct data_exchange * exchange,
       case EDGE:
          str_location = str_edge;
          break;
+      default:
+         abort_message("ERROR: invalid data location (generate_halo_exchange_tags)\n",
+                       __FILE__, __LINE__);
+         exit(EXIT_FAILURE);
    };
 
    unsigned max_str_buf_size;
@@ -415,13 +450,13 @@ void generate_halo_exchange_tags(struct data_exchange * exchange,
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
    generate_tag_string(str_buf, domain_name, str_halo, str_location, str_halo_exchange_init);
-   halo_exchange->tags.halo_exchange_init = get_unique_comm_tag(*(exchange->comm), str_buf);
+   halo_exchange->tags.halo_exchange_init = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, domain_name, str_halo, str_location, str_halo_exchange_init_ack);
-   halo_exchange->tags.halo_exchange_init_ack = get_unique_comm_tag(*(exchange->comm), str_buf);
+   halo_exchange->tags.halo_exchange_init_ack = get_unique_comm_tag(exchange->comm, str_buf);
 
    generate_tag_string(str_buf, domain_name, str_halo, str_location, str_halo_finish);
-   halo_exchange->tags.halo_finish = get_unique_comm_tag(*(exchange->comm), str_buf);
+   halo_exchange->tags.halo_finish = get_unique_comm_tag(exchange->comm, str_buf);
 
    free(str_buf);
 }
@@ -478,6 +513,10 @@ void init_halo_data_exchange(struct domain * domain,
       case (EDGE):
          exchange = &(domain->halo_exchange.edges);
          break;
+      default:
+         abort_message("ERROR: invalid data location (init_halo_data_exchange)\n",
+                       __FILE__, __LINE__);
+         exit(EXIT_FAILURE);
    };
 
    struct halo_data_exchange * halo_exchange;
@@ -505,7 +544,7 @@ void init_halo_data_exchange(struct domain * domain,
    // initialisation are set up
    halo_exchange->local_process_is_finished = 1;
 
-   // if the halo data receive acknowledgment handler
+   // if the halo data receive acknowledgement handler
    // will not be able to send out finish messages
    if (halo_exchange->open_halo_acks == 0)
       send_halo_finish_messages(exchange);

@@ -48,9 +48,12 @@ AS_IF([test x"$enable_MPI" = xno],
 AS_IF([test x"$enable_MPI" = xyes],
   [AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])
    AC_CHECK_PROGS([MPI_LAUNCH],[mpirun mpiexec],[])
-   AS_IF([test x$MPI_LAUNCH = x],[])],
+   AS_IF([test x$MPI_LAUNCH = x],
+     [AC_MSG_FAILURE([MPI launcher (MPI_LAUNCH) not found])])
+   AC_SUBST([HAVE_MPI],[1])],
   [MPI_LAUNCH="`pwd`/util/serialrun"
-   AC_SUBST([MPI_LAUNCH])])
+   AC_SUBST([MPI_LAUNCH])
+   AC_SUBST([HAVE_MPI],[0])])
 AM_CONDITIONAL([USE_MPI],
   [test x"$enable_MPI" = xyes])
 
@@ -102,6 +105,17 @@ AS_IF([test x"$enable_hdf5" != xno],
   ])
 dnl
 dnl ----------------------------------------------------------------------
+dnl   test for curl library, possibly needed by netCDF DAP
+dnl
+ACX_C_PACKAGE([curl],[curl/curl.h],,,
+  [AC_MSG_NOTICE([curl library header not found, netCDF remote protocols might be unsupported])],
+  [curl_easy_init],[curl],,,
+  [AC_MSG_NOTICE([cannot link curl library, netCDF remote protocols might be unsupported])])
+AS_IF([test $have_curl_c_bindings = no],
+  [ASX_VAR_UNSET([CURL_C_INCLUDE])
+   ASX_VAR_UNSET([CURL_C_LIB])])
+dnl
+dnl ----------------------------------------------------------------------
 dnl   test for netCDF file format library
 dnl
 AC_ARG_ENABLE([netcdf],
@@ -111,7 +125,7 @@ AC_ARG_ENABLE([netcdf],
 AS_IF([test x"$enable_netcdf" != xno],
   [ACX_C_PACKAGE([NetCDF],[netcdf.h],,,
     [AC_MSG_NOTICE([Include netcdf.h not found or not compilable.])],
-    [nc_open],[netcdf],ACX_M4_GENERATE_SUBSETS([[-lnetcdf],[-lhdf5_hl],[$HDF5_C_LIB]],[ ]),,dnl
+    [nc_open],[netcdf],ACX_M4_GENERATE_SUBSETS([[$CURL_C_LIB],[-lhdf5_hl],[$HDF5_C_LIB]],[ ]),,dnl
     [AC_MSG_NOTICE([Cannot link with NetCDF library.])],[])
    AS_IF([test x$have_NetCDF_c_bindings = xyes],
      [AC_DEFINE([HAVE_C_NETCDF],[1],[netCDF C bindings present if defined to 1])],dnl
@@ -128,22 +142,57 @@ dnl ----------------------------------------------------------------------
 dnl   test for XML library
 dnl
 ACX_C_PACKAGE([xml2],[libxml/xmlversion.h],,,
-  [AC_MSG_NOTICE([xml2 library header not found, xml2 not supported])],[xmlReadFile],[xml2],,,dnl
-  [AC_MSG_NOTICE([cannot link xml2 library, xml2 not supported])])
-AS_IF([test $have_xml2_c_bindings = no],
-  [ASX_VAR_UNSET([XML2_C_INCLUDE])
-   ASX_VAR_UNSET([XML2_C_LIB])])
+  [AC_MSG_NOTICE([xml2 library header not found])],[xmlReadFile],[xml2],,,dnl
+  [AC_MSG_NOTICE([cannot link xml2 library])])
+AM_CONDITIONAL([USE_C_XML2],[test x$have_xml2_c_bindings = xyes])
+AS_IF([test x"$have_xml2_c_bindings" = xyes],
+  [AC_DEFINE([USE_XML2],[1],[enable library parts making use of xml2])])
+
+dnl
+dnl ----------------------------------------------------------------------
+dnl   test for LAPACK library functions LAPACKE_dgels/dgels
+dnl
+ACX_C_PACKAGE([lapack],[lapacke.h],,,,[LAPACKE_dgels_work],[lapacke lapack essl],
+  [[-llapack],[-lessl]],,
+  [AC_MSG_NOTICE([cannot link LAPACK library with C interface])])
+AS_IF([test x"$have_lapack_c_bindings" = xyes],
+  [AC_DEFINE([HAVE_LAPACKE],[1],[Make direct use of LAPACK C interface])],
+  [ACX_FORTRAN_PACKAGE([lapack],,,,,
+     [dgels],[lapack essl],,,
+     [AC_MSG_FAILURE([LAPACK function dgels is required but dnl
+neither C nor Fortran version can be linked.])])
+   LAPACK_C_LIB=$LAPACK_FC_LIB])
+
+dnl
+dnl check whether cfortran.h works
+dnl
+ACX_FIND_CFORTRAN_DEF
+ACX_XLF_QEXTNAME_ADD_APPENDUS
+ACX_CHECK_CFORTRAN([$srcdir/src])
 
 # output
 AC_CONFIG_FILES([tests/test_mpi_communicator.sh			\
 	tests/test_mpi_direct_data_exchange_coll.sh		\
 	tests/test_interpolation_method_parallel.sh		\
+	tests/test_interpolation_method_conserv_parallel.sh	\
+	tests/test_interpolation_method_nnn_parallel.sh		\
 	tests/test_field_interpolation_parallel.sh		\
 	tests/test_field_interpolation_parallel2.sh		\
 	tests/test_field_interpolation_parallel3.sh		\
+	tests/test_field_interpolation_parallel4.sh		\
+	tests/test_couple_config_parallel.sh			\
+	examples/ICON_toy.sh					\
 	util/serialrun],[chmod a+x "$ac_file"])
-AC_CONFIG_FILES([input/coupling.xml input/couplin.xml				\
-	input/coupling.xsd],[ln -s -f -t examples ../"$ac_file"; ln -s -f -t tests ../"$ac_file"])
+AC_CONFIG_FILES([input/coupling.xml 				\
+	input/coupling.xsd					\
+	input/couple_config_test_1.xml				\
+	input/couple_config_test_2.xml				\
+	input/couple_config_test_3.xml				\
+	input/couple_config_test_4.xml				\
+	input/coupling_icon.xml],[as_dir=examples; as_fn_mkdir_p examples
+as_dir=tests; as_fn_mkdir_p
+ln -s -f ../"$ac_file" examples/
+ln -s -f ../"$ac_file" tests/])
 AC_CONFIG_FILES([Makefile src/Makefile contrib/Makefile tests/Makefile perf/Makefile \
                  examples/Makefile])
 AC_OUTPUT

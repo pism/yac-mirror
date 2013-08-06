@@ -1,3 +1,39 @@
+/**
+ * @file test_data_exchange_direct.c
+ *
+ * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ */
+/*
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler  <rene.redler@mpimet.mpg.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ *
+ */
+
 #include "tests.h"
 #include "communicator.h"
 #include "communicator_local.h"
@@ -33,16 +69,16 @@ int main(void) {
       // named comms for the domains on both processes
       struct communicator comm_named_p1, comm_named_p2;
 
-      init_named_local_comm(&comm_named_p1, "P1");
-      init_named_local_comm(&comm_named_p2, "P2");
+      init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
+      init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
 
          // define a domain on P1
 
-         struct grid grid_p1;
+         struct grid * grid_p1;
          unsigned num_cells[2] = {2,2};
          unsigned cyclic[2] = {0,0};
 
-         init_reg2d_grid(&grid_p1, NULL, NULL, num_cells, cyclic);
+         grid_p1 = reg2d_grid_new(NULL, NULL, num_cells, cyclic);
 
          struct subdomain subdomain_p1;
 
@@ -53,7 +89,7 @@ int main(void) {
          int global_edge_ids_p1[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p1[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_p1, &grid_p1, comm_named_p1,
+         init_subdomain_unstruct(&subdomain_p1, grid_p1, comm_named_p1,
                                  global_corner_ids_p1, corner_is_on_rank_p1,
                                  global_cell_ids_p1, cell_is_on_rank_p1,
                                  global_edge_ids_p1, edge_is_on_rank_p1);
@@ -66,9 +102,9 @@ int main(void) {
 
          // define a domain on P2, which matches the one on P1
 
-         struct grid grid_p2;
+         struct grid * grid_p2;
 
-         init_reg2d_grid(&grid_p2, NULL, NULL, num_cells, cyclic);
+         grid_p2 = reg2d_grid_new(NULL, NULL, num_cells, cyclic);
 
          struct subdomain subdomain_p2;
 
@@ -79,7 +115,7 @@ int main(void) {
          int global_edge_ids_p2[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p2[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_p2, &grid_p2, comm_named_p2,
+         init_subdomain_unstruct(&subdomain_p2, grid_p2, comm_named_p2,
                                  global_corner_ids_p2, corner_is_on_rank_p2,
                                  global_cell_ids_p2, cell_is_on_rank_p2,
                                  global_edge_ids_p2, edge_is_on_rank_p2);
@@ -214,19 +250,19 @@ int main(void) {
       // named comms for the domains on both processes
       struct communicator comm_named[4];
 
-      init_named_local_comm(comm_named+0, "P1");
-      init_named_local_comm(comm_named+1, "P1");
-      init_named_local_comm(comm_named+2, "P2");
-      init_named_local_comm(comm_named+3, "P2");
+      init_named_local_comm(comm+0, comm_named+0, "P1");
+      init_named_local_comm(comm+1, comm_named+1, "P1");
+      init_named_local_comm(comm+2, comm_named+2, "P2");
+      init_named_local_comm(comm+3, comm_named+3, "P2");
 
          // define the local grid parts
 
-         struct grid grid[4];
+         struct grid * grid[4];
          unsigned num_cells[4][2] = {{3,2},{3,2},{2,3},{2,3}};
          unsigned cyclic[2] = {0,0};
 
          for (i = 0; i < 4; ++i)
-            init_reg2d_grid(grid+i, NULL, NULL, num_cells[i], cyclic);
+            grid[i] = reg2d_grid_new(NULL, NULL, num_cells[i], cyclic);
 
          int global_corner_ids[4][12] = {{4,5,6,7,8,9,10,11,12,13,14,15},
                                          {0,1,2,3,4,5,6,7,8,9,10,11},
@@ -256,7 +292,7 @@ int main(void) {
          struct subdomain subdomain[4];
 
          for (i = 0; i < 4; ++i)
-            init_subdomain_unstruct(subdomain+i, grid+i, comm_named[i],
+            init_subdomain_unstruct(subdomain+i, grid[i], comm_named[i],
                                     global_corner_ids[i],
                                     corner_is_on_rank[i],
                                     global_cell_ids[i],
@@ -397,17 +433,17 @@ int main(void) {
       // named comms for the domains on both processes
       struct communicator comm_named[2];
 
-      init_named_local_comm(comm_named+0, "P1");
-      init_named_local_comm(comm_named+1, "P2");
+      init_named_local_comm(comm+0, comm_named+0, "P1");
+      init_named_local_comm(comm+1, comm_named+1, "P2");
 
          // define the local grid parts
 
-         struct grid grid[4];
+         struct grid * grid[4];
          unsigned num_cells[4][2] = {{3,2},{3,2},{2,3},{2,3}};
          unsigned cyclic[2] = {0,0};
 
          for (i = 0; i < 4; ++i)
-            init_reg2d_grid(grid+i, NULL, NULL, num_cells[i], cyclic);
+            grid[i] = reg2d_grid_new(NULL, NULL, num_cells[i], cyclic);
 
          int global_corner_ids[4][12] = {{4,5,6,7,8,9,10,11,12,13,14,15},
                                          {0,1,2,3,4,5,6,7,8,9,10,11},
@@ -437,7 +473,7 @@ int main(void) {
          struct subdomain subdomain[4];
 
          for (i = 0; i < 4; ++i)
-            init_subdomain_unstruct(subdomain+i, grid+i, comm_named[i>>1],
+            init_subdomain_unstruct(subdomain+i, grid[i], comm_named[i>>1],
                                     global_corner_ids[i],
                                     corner_is_on_rank[i],
                                     global_cell_ids[i],
