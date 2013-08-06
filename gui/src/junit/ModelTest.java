@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +32,8 @@ public class ModelTest extends Model {
 	private final static String COMPONENT1 = "res/xml/component1.xml";
 	private final static String COMPONENT2 = "res/xml/component2.xml";
 	private final static String COUPLING = "res/xml/coupling.xml";
+	private final static Align LEFT = Align.LEFT;
+	private final static Align RIGHT = Align.RIGHT;
 
 	/** Component validating to component.xsd */
 	private Component dummyComponent;
@@ -57,7 +60,7 @@ public class ModelTest extends Model {
 	@Test
 	public void testLoadComponent_leftFirst() {
 		Component component = new XmlDomHandler(COMPONENT1).buildComponent();
-		loadComponent(component, Align.LEFT);
+		loadComponent(component, LEFT);
 		assertTrue(left != null);
 		assertTrue(left.component.equals(component));
 
@@ -78,7 +81,7 @@ public class ModelTest extends Model {
 	@Test
 	public void testLoadComponent_rightFirst() {
 		Component component = new XmlDomHandler(COMPONENT1).buildComponent();
-		loadComponent(component, Align.RIGHT);
+		loadComponent(component, RIGHT);
 		assertTrue(right != null);
 		assertTrue(right.component.equals(component));
 
@@ -100,11 +103,11 @@ public class ModelTest extends Model {
 	public void testLoadComponent_leftOverwrite() {
 		// load a component
 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
-		loadComponent(component1, Align.LEFT);
+		loadComponent(component1, LEFT);
 
 		// overwrite with different component
 		Component component2 = new XmlDomHandler(COMPONENT2).buildComponent();
-		loadComponent(component2, Align.LEFT);
+		loadComponent(component2, LEFT);
 
 		assertTrue(left != null);
 		assertTrue(left.component.equals(component2));
@@ -127,11 +130,11 @@ public class ModelTest extends Model {
 	public void testLoadComponent_rightOverwrite() {
 		// load a component
 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
-		loadComponent(component1, Align.RIGHT);
+		loadComponent(component1, RIGHT);
 
 		// overwrite with different component
 		Component component2 = new XmlDomHandler(COMPONENT2).buildComponent();
-		loadComponent(component2, Align.RIGHT);
+		loadComponent(component2, RIGHT);
 
 		assertTrue(right != null);
 		assertTrue(right.component.equals(component2));
@@ -154,11 +157,11 @@ public class ModelTest extends Model {
 	public void testLoadComponent_leftSecond() {
 		// load right component first
 		Component component2 = new XmlDomHandler(COMPONENT2).buildComponent();
-		loadComponent(component2, Align.RIGHT);
+		loadComponent(component2, RIGHT);
 
 		// then load left component
 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
-		loadComponent(component1, Align.LEFT);
+		loadComponent(component1, LEFT);
 
 		assertTrue(left != null);
 		assertTrue(right != null);
@@ -211,11 +214,11 @@ public class ModelTest extends Model {
 	public void testLoadComponent_rightSecond() {
 		// load left component first
 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
-		loadComponent(component1, Align.LEFT);
+		loadComponent(component1, LEFT);
 
 		// then load right component
 		Component component2 = new XmlDomHandler(COMPONENT2).buildComponent();
-		loadComponent(component2, Align.RIGHT);
+		loadComponent(component2, RIGHT);
 
 		assertTrue(left != null);
 		assertTrue(right != null);
@@ -293,8 +296,8 @@ public class ModelTest extends Model {
 		// precondition: components are loaded
 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
 		Component component2 = new XmlDomHandler(COMPONENT2).buildComponent();
-		loadComponent(component1, Align.LEFT);
-		loadComponent(component2, Align.RIGHT);
+		loadComponent(component1, LEFT);
+		loadComponent(component2, RIGHT);
 
 		// load coupling
 		loadCoupling();
@@ -324,7 +327,7 @@ public class ModelTest extends Model {
 		thrown.expectMessage("Not both components are loaded");
 
 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
-		loadComponent(component1, Align.LEFT);
+		loadComponent(component1, LEFT);
 		loadCoupling();
 	}
 
@@ -335,7 +338,7 @@ public class ModelTest extends Model {
 		thrown.expectMessage("Not both components are loaded");
 
 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
-		loadComponent(component1, Align.RIGHT);
+		loadComponent(component1, RIGHT);
 		loadCoupling();
 	}
 
@@ -450,15 +453,15 @@ public class ModelTest extends Model {
 		assertTrue(left.component.getId() == 1);
 		assertTrue(right.component.getId() == 2);
 		assertTrue(connections.size() == 2);
-		assertTrue(connections.connectionExists(Align.LEFT, 0));
-		assertTrue(connections.connectionExists(Align.RIGHT, 2));
+		assertTrue(connections.connectionExists(LEFT, 0));
+		assertTrue(connections.connectionExists(RIGHT, 2));
 	}
 
 	@Test
 	public void testResetData() {
 		Model model = new Model();
 		Model newModel = model;
-		model.loadComponent(dummyComponent, Align.LEFT);
+		model.loadComponent(dummyComponent, LEFT);
 		model.resetData();
 		assertTrue("model data is expected to be the same like new Model",
 				model.equals(newModel));
@@ -466,52 +469,155 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testGetSize() {
-		fail("Not yet implemented");
+		loadCouple();
+		assertTrue(getSize(LEFT) == 5);
+		assertTrue(getSize(RIGHT) == 5);
 	}
 
 	@Test
 	public void testGetComponentId() {
-		fail("Not yet implemented");
+		loadCouple();
+		assertTrue(getComponentId(LEFT) == 1);
+		assertTrue(getComponentId(RIGHT) == 2);
 	}
 
 	@Test
 	public void testGetComponentName() {
-		fail("Not yet implemented");
+		loadCouple();
+		assertTrue(getComponentName(LEFT).equals("ICON-ocean"));
+		assertTrue(getComponentName(RIGHT).equals("ICON-atmosphere"));
 	}
 
 	@Test
 	public void testGetComponentModel() {
-		fail("Not yet implemented");
+		loadCouple();
+		assertTrue(getComponentModel(LEFT).equals("some_model..."));
+		assertTrue(getComponentModel(RIGHT).equals("..."));
 	}
 
 	@Test
 	public void testGetComponentSimulated() {
-		fail("Not yet implemented");
+		loadCouple();
+		assertTrue(getComponentSimulated(LEFT).equals("ocean"));
+		assertTrue(getComponentSimulated(RIGHT).equals("atmosphere"));
 	}
 
 	@Test
 	public void testGetTransientStandardNames() {
-		fail("Not yet implemented");
+		loadCouple();
+		List<String> transientStandardNamesLeft = 
+				getTransientStandardNames(LEFT);
+		List<String> transientStandardNamesRight = 
+				getTransientStandardNames(RIGHT);
+		assertTrue(transientStandardNamesLeft.size() == 5);
+		assertTrue(transientStandardNamesRight.size() == 5);
+		assertTrue(transientStandardNamesLeft.equals(
+				Arrays.asList("sea_surface_temperature", 
+						"sea_surface_temperature",
+						"water_flux_into_sea_water", "grid_eastward_wind", 
+						"grid_northward_wind")));
+		assertTrue(transientStandardNamesRight.equals(
+				Arrays.asList("sea_surface_temperature", "wind_speed",
+						"water_flux_into_sea_water", "grid_eastward_wind", 
+						"grid_northward_wind")));
 	}
 
 	@Test
 	public void testGetGridNames() {
-		fail("Not yet implemented");
+		loadCouple();
+		List<String> gridNamesLeft = getGridNames(LEFT);
+		List<String> gridNamesRight = getGridNames(RIGHT);
+		assertTrue(gridNamesLeft.size() == 5);
+		assertTrue(gridNamesRight.size() == 5);
+		assertTrue(gridNamesLeft.equals(
+				Arrays.asList("grid1", "grid2", "grid3", "grid4", "grid5")));
+		assertTrue(gridNamesRight.equals(
+				Arrays.asList("grid2", "grid2", "grid2", "grid6", "grid6")));
 	}
 
 	@Test
 	public void testHasSeveral() {
-		fail("Not yet implemented");
+		loadCouple();
+		assertTrue(hasSeveral(LEFT, 0));
+		assertTrue(hasSeveral(LEFT, 1));
+		assertFalse(hasSeveral(LEFT, 2));
+		assertFalse(hasSeveral(LEFT, 3));
+		assertFalse(hasSeveral(LEFT, 4));
+		assertFalse(hasSeveral(RIGHT, 0));
+		assertFalse(hasSeveral(RIGHT, 1));
+		assertFalse(hasSeveral(RIGHT, 2));
+		assertFalse(hasSeveral(RIGHT, 3));
+		assertFalse(hasSeveral(RIGHT, 4));
+	}
+	
+	@Test
+	public void testHasSeveralException() {
+		thrown.expect(IndexOutOfBoundsException.class);
+		thrown.expectMessage("transientGridRefs of left only has 5 elements");
+		loadCouple();
+		hasSeveral(LEFT, 5);
+		thrown.expectMessage("transientGridRefs of right only has 5 elements");
+		hasSeveral(RIGHT, 5);
 	}
 
 	@Test
 	public void testGetTransientStandardName() {
-		fail("Not yet implemented");
+		loadCouple();
+		assertTrue(getTransientStandardName(LEFT, 0)
+				.equals("sea_surface_temperature"));
+		assertTrue(getTransientStandardName(LEFT, 1)
+				.equals("sea_surface_temperature"));
+		assertTrue(getTransientStandardName(LEFT, 2)
+				.equals("water_flux_into_sea_water"));
+		assertTrue(getTransientStandardName(LEFT, 3)
+				.equals("grid_eastward_wind"));
+		assertTrue(getTransientStandardName(LEFT, 4)
+				.equals("grid_northward_wind"));
+		assertTrue(getTransientStandardName(RIGHT, 0)
+				.equals("sea_surface_temperature"));
+		assertTrue(getTransientStandardName(RIGHT, 1)
+				.equals("wind_speed"));
+		assertTrue(getTransientStandardName(RIGHT, 2)
+				.equals("water_flux_into_sea_water"));
+		assertTrue(getTransientStandardName(RIGHT, 3)
+				.equals("grid_eastward_wind"));
+		assertTrue(getTransientStandardName(RIGHT, 4)
+				.equals("grid_northward_wind"));
+	}
+	
+	@Test
+	public void testGetTransientStandardNameException() {
+		thrown.expect(IndexOutOfBoundsException.class);
+		thrown.expectMessage("transientGridRefs of left only has 5 elements");
+		loadCouple();
+		getTransientStandardName(LEFT, 5);
+		thrown.expectMessage("transientGridRefs of right only has 5 elements");
+		getTransientStandardName(RIGHT, 5);
 	}
 
 	@Test
 	public void testGetGridName() {
-		fail("Not yet implemented");
+		loadCouple();
+		assertTrue(getGridName(LEFT, 0).equals("grid1"));
+		assertTrue(getGridName(LEFT, 1).equals("grid2"));
+		assertTrue(getGridName(LEFT, 2).equals("grid3"));
+		assertTrue(getGridName(LEFT, 3).equals("grid4"));
+		assertTrue(getGridName(LEFT, 4).equals("grid5"));
+		assertTrue(getGridName(RIGHT, 0).equals("grid2"));
+		assertTrue(getGridName(RIGHT, 1).equals("grid2"));
+		assertTrue(getGridName(RIGHT, 2).equals("grid2"));
+		assertTrue(getGridName(RIGHT, 3).equals("grid6"));
+		assertTrue(getGridName(RIGHT, 4).equals("grid6"));
+	}
+	
+	@Test
+	public void testGetGridNameException() {
+		thrown.expect(IndexOutOfBoundsException.class);
+		thrown.expectMessage("transientGridRefs of left only has 5 elements");
+		loadCouple();
+		getGridName(LEFT, 5);
+		thrown.expectMessage("transientGridRefs of right only has 5 elements");
+		getGridName(RIGHT, 5);
 	}
 
 	@Test
@@ -592,5 +698,10 @@ public class ModelTest extends Model {
 	@Test
 	public void testSetCouplingDataStringStringStringDoubleStringBooleanBoolean() {
 		fail("Not yet implemented");
+	}
+	
+	private void loadCouple() {
+		Coupling coupling = new XmlDomHandler(COUPLING).buildCoupling();
+		loadCoupling(coupling);
 	}
 }

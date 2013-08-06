@@ -274,6 +274,7 @@ public class Model {
 	 * @return true if Transient is referenced more than once
 	 */
 	public boolean hasSeveral(Align align, int index) {
+		checkIndex(align, index);
 		List<TransientGridRef> transientGridRefs = getHalf(align)
 				.transientGridRefs;
 		int transientId = transientGridRefs.get(index).getTransientRef();
@@ -299,6 +300,7 @@ public class Model {
 	 * @return transient standard name
 	 */
 	public String getTransientStandardName(Align align, int index) {
+		checkIndex(align, index);
 		int transientId = getHalf(align).transientGridRefs.get(index)
 				.getTransientRef();
 		return coupling.getTransients().get(transientId)
@@ -501,6 +503,16 @@ public class Model {
 	private static void checkCoupling(Coupling coupling) {
 		if (coupling.getComponents().size() < 2) {
 			throw new Error("Coupling is incomplete");
+		}
+	}
+	
+	private void checkIndex(Align align, int index) {
+		int size = getHalf(align).transientGridRefs.size();
+		if (index >= size) {
+			String message = "transientGridRefs of " + align + " only has " 
+					+ size + " elements";
+			ConsoleErrorHandler.error(message);
+			throw new IndexOutOfBoundsException(message);
 		}
 	}
 

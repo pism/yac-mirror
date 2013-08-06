@@ -51,4 +51,15 @@ public enum Align {
 		}
 	}
 
+	@Override
+	public String toString() {
+		switch (this) {
+		case LEFT:
+			return "left";
+		case RIGHT:
+			return "right";
+		default:
+			return null;
+		}
+	}
 }
