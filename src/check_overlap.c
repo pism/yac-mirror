@@ -565,6 +565,91 @@ int latcxlatc (struct edge edge_a, struct edge edge_b,
    return ret_value;
 }
 
+/** \brief compute the intersection point two circles of latitude
+ *
+ * compute the intersection points of two circle of latitude
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *      - 0 if the intersection points are neither between (a and b) or (c and d)
+ *      - -1 if an error occurred
+ *      - 1st bit will be set if p is between a and b
+ *      - 2nd bit will be set if q is between a and b
+ *      - 3rd bit will be set if p is between c and d
+ *      - 4th bit will be set if q is between c and d
+ *      - 5th bit will be set if both edges are on the same circle of latitude
+ **/
+int latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
+                   double p[3], double q[3]) {
+
+   // two circles of latitude can only intersect if they are on the same latitude
+   if (fabs(a[2] - c[2]) > tol)
+      return -1;
+
+   int result = 16;
+
+   double cross_ab[3], cross_cd[3];
+
+   crossproduct(a, b, cross_ab);
+   crossproduct(c, d, cross_cd);
+
+   double a_[3] = {a[0], a[1], 0};
+   double b_[3] = {b[0], b[1], 0};
+   double c_[3] = {c[0], c[1], 0};
+   double d_[3] = {d[0], d[1], 0};
+
+   int a_between_cd, b_between_cd, c_between_ab, d_between_ab;
+
+   a_between_cd = vector_is_between(c_, d_, a_, cross_cd);
+   b_between_cd = vector_is_between(c_, d_, b_, cross_cd);
+   c_between_ab = vector_is_between(a_, b_, c_, cross_ab);
+   d_between_ab = vector_is_between(a_, b_, d_, cross_ab);
+
+   if (a_between_cd && b_between_cd && c_between_ab && d_between_ab) {
+
+      p[0] = a[0], p[1] = a[1], p[2] = a[2];
+      q[0] = a[0], q[1] = a[1], q[2] = a[2];
+
+      result |= 1 + 4;
+
+   } else if (a_between_cd) {
+
+      p[0] = a[0], p[1] = a[1], p[2] = a[2];
+
+      result |= 1 + 2 + 4 + 8;
+
+      if (b_between_cd) q[0] = b[0], q[1] = b[1], q[2] = b[2];
+      else if (c_between_ab) q[0] = c[0], q[1] = c[1], q[2] = c[2];
+      else if (d_between_ab) q[0] = d[0], q[1] = d[1], q[2] = d[2];
+      else abort_message("internal error", __FILE__, __LINE__);
+
+   } else if (b_between_cd) {
+
+      p[0] = b[0], p[1] = b[1], p[2] = b[2];
+
+      result |= 1 + 2 + 4 + 8;
+
+      if (c_between_ab) q[0] = c[0], q[1] = c[1], q[2] = c[2];
+      else if (d_between_ab) q[0] = d[0], q[1] = d[1], q[2] = d[2];
+      else abort_message("internal error", __FILE__, __LINE__);
+
+   } else if (c_between_ab && d_between_ab) {
+
+      p[0] = c[0], p[1] = c[1], p[2] = c[2];
+      q[0] = d[0], q[1] = d[1], q[2] = d[2];
+
+      result |= 1 + 2 + 4 + 8;
+
+   } else {
+
+      p[0] = a[0], p[1] = a[1], p[2] = a[2];
+      q[0] = b[0], q[1] = b[1], q[2] = b[2];
+
+      result |= 1 + 2;
+   }
+
+   return result;
+}
+
 /** \brief compute the intersection point two circles of longitude
  *
  * compute the intersection points of two circle of longitude
@@ -1042,14 +1127,14 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
          } else if (c_between_ab && d_between_ab) {
 
             p[0] = c[0], p[1] = c[1], p[2] = c[2];
-            p[0] = d[0], p[1] = d[1], p[2] = d[2];
+            q[0] = d[0], q[1] = d[1], q[2] = d[2];
 
             result |= 1 + 2 + 4 + 8;
 
          } else {
 
             p[0] = c[0], p[1] = c[1], p[2] = c[2];
-            p[0] = d[0], p[1] = d[1], p[2] = d[2];
+            q[0] = d[0], q[1] = d[1], q[2] = d[2];
          }
       }
    }

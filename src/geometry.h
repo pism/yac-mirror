@@ -181,6 +181,26 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
 int loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
                    double p[3], double q[3]);
 
+/** \example test_latcxlatc_vec.c
+ * This contains examples on latcxlatc_vec
+ */
+
+/** \brief compute the intersection point two circles of latitude
+ *
+ * compute the intersection points of two circle of latitude
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *      - 0 if the intersection points are neither between (a and b) or (c and d)
+ *      - -1 if an error occurred
+ *      - 1st bit will be set if p is between a and b
+ *      - 2nd bit will be set if q is between a and b
+ *      - 3rd bit will be set if p is between c and d
+ *      - 4th bit will be set if q is between c and d
+ *      - 5th bit will be set if both edges are on the same circle of latitude
+ **/
+int latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
+                   double p[3], double q[3]);
+
 /** \example test_gcxlatc.c
  * This contains examples on 
  */
