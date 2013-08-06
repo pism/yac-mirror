@@ -47,6 +47,20 @@ public class Coupling {
 		this.couples = couples;
 	}
 
+	/**
+	 * Adds given Component to the Coupling.
+	 * 
+	 * <p>
+	 * The Component object will be added to this Coupling's 
+	 * <code>Map&lt;Integer, Component&gt;</code>. If given Component already 
+	 * exists (with equal ID), it will be overwritten. The Component's 
+	 * transients and grids will be added to this Coupling's 
+	 * <code>Map&lt;Integer, Transient&gt;</code> and 
+	 * <code>Map&lt;Integer, Grid&gt;</code>, if they do not exist yet with 
+	 * their respective transient standard name or alias name.
+	 * 
+	 * @param component	component to be added
+	 */
 	public void addComponent(Component component) {
 		int id = component.getId();
 		String name = component.getName();
@@ -61,14 +75,14 @@ public class Coupling {
 		for (Transient t : component.getTransients().values()) {
 			String transientStandardName = t.getTransientStandardName();
 			if (!transientsContain(transientStandardName)) {
-				this.transients.put(this.transients.size()+1, t);
+				this.transients.put(this.transients.size() + 1, t);
 			}
 		}
 
 		for (Grid g : component.getGrids().values()) {
 			String aliasName = g.getAliasName();
 			if (!gridsContain(aliasName)) {
-				this.grids.put(this.grids.size()+1, g);
+				this.grids.put(this.grids.size() + 1, g);
 			}
 		}
 	}

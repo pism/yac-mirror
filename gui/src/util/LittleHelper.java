@@ -6,15 +6,19 @@ package util;
 import gui.MenuPanel;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.swing.ImageIcon;
 
 import xml.Component;
 import xml.Couple;
+import xml.Grid;
+import xml.Transient;
 import xml.TransientGridRef;
 
 /**
@@ -58,26 +62,74 @@ public class LittleHelper {
 		return keys.get(position);
 	}
 
+	/**
+	 * Sorts a given List of TransientGridRef by their transientRef values. 
+	 * Creates a new List that copies the given List's values, sorts them, and 
+	 * returns this new list. The given input list will not be manipulated.
+	 * 
+	 * @param transientGridRefs
+	 * @return new list of given TransientGridRef, sorted by their transientRef
+	 */
 	public static List<TransientGridRef> sortByTransientRef(
 			List<TransientGridRef> transientGridRefs) {
-		// transient_ref : transientGridRef
-		Map<Integer, TransientGridRef> transientRefs = 
-				new HashMap<Integer, TransientGridRef>();
-		for (TransientGridRef transientGridRef : transientGridRefs) {
-			transientRefs.put(transientGridRef.getGridRef(), transientGridRef);
-		}
-
-		// sort keys
-		List<Integer> sortedKeys = new ArrayList<Integer>(
-				transientRefs.keySet());
-		Collections.sort(sortedKeys);
-
-		// sort TransientGridRefs
-		List<TransientGridRef> sorted = new ArrayList<TransientGridRef>();
-		for (int transientRef : sortedKeys) {
-			sorted.add(transientRefs.get(transientRef));
-		}		
+		List<TransientGridRef> sorted = 
+				new ArrayList<TransientGridRef>(transientGridRefs);
+		Collections.sort(sorted, TransientGridRef.transientRefComparator);
 		return sorted;
+	}
+	
+	public static List<String> getTransientStandardNames(
+			Map<Integer, Transient> transients) {
+		List<String> transientStandardNames = new ArrayList<String>();
+		for (Transient t : transients.values()) {
+			transientStandardNames.add(t.getTransientStandardName());
+		}
+		return transientStandardNames;
+	}
+	
+	public static List<String> getAliasNames(Map<Integer, Grid> grids) {
+		List<String> aliasNames = new ArrayList<String>();
+		for (Grid g : grids.values()) {
+			aliasNames.add(g.getAliasName());
+		}
+		return aliasNames;
+	}
+	
+	public static boolean transientsContain(Map<Integer, Transient> transients, 
+			String transientStandardName) {
+		for (Transient t : transients.values()) {
+			if (t.getTransientStandardName().equals(transientStandardName))
+				return true;
+		}
+		return false;
+	}
+	
+	public static boolean gridsContain(Map<Integer, Grid> grids, 
+			String aliasName) {
+		for (Grid g : grids.values()) {
+			if (g.getAliasName().equals(aliasName))
+				return true;
+		}
+		return false;
+	}
+	
+	public static boolean transientsContainAll(
+			Map<Integer, Transient> transients, 
+			Collection<String> transientStandardNames) {
+		Set<String> names = new HashSet<String>(transientStandardNames);
+		for (Transient t : transients.values()) {
+			names.remove(t.getTransientStandardName());
+		}
+		return names.isEmpty();
+	}
+	
+	public static boolean gridsContainAll(Map<Integer, Grid> grids, 
+			Collection<String> aliasNames) {
+		Set<String> names = new HashSet<String>(aliasNames);
+		for (Grid g : grids.values()) {
+			names.remove(g.getAliasName());
+		}
+		return names.isEmpty();
 	}
 	
 	/** 

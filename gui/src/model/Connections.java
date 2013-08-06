@@ -13,6 +13,14 @@ public class Connections {
 		connections = new ArrayList<Connection>();
 	}
 	
+	public boolean isEmpty() {
+		return connections.isEmpty();
+	}
+	
+	public int size() {
+		return connections.size();
+	}
+	
 	/**
 	 * Adds given Connection to connections. Takes care of merging, in case a 
 	 * connection with the same source align and source index already exists.

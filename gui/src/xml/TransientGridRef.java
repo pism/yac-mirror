@@ -1,5 +1,7 @@
 package xml;
 
+import java.util.Comparator;
+
 /**
  * Java representation of &lt;transient_grid_ref&gt; element.
  * 
@@ -89,4 +91,17 @@ public class TransientGridRef {
 		}
 		return true;
 	}
+	
+	/**
+	 * Compares two TransientGridRef by their transientRef value.
+	 */
+	public static Comparator<TransientGridRef> transientRefComparator = 
+			new Comparator<TransientGridRef>() {
+		@Override
+		public int compare(TransientGridRef transientGridRef1,
+				TransientGridRef transientGridRef2) {
+			return (transientGridRef1.transientRef 
+					- transientGridRef2.transientRef);
+		}
+	};
 }

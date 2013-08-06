@@ -47,18 +47,30 @@ public class Model {
 	/**
 	 * Loads given Component at given align.
 	 * 
-	 * @param component to be loaded
+	 * @param component component to be loaded
 	 * @param align		which side (LEFT or RIGHT)
 	 */
 	public void loadComponent(Component component, Align align) {
 		// will existing component be overwritten?
-		checkComponentOverwrite(align);
+		if (checkComponentOverwrite(align)) {
+			resetData();
+		}
 
 		// create and set up Half
 		Half half = new Half();
 		half.component = component;
 		loadTransientGridRefs(half, component);
 		setHalf(align, half);
+		coupling.addComponent(component);
+	}
+	
+	/**
+	 * Loads given Component into the model without assigning it to one side of 
+	 * the GUI.
+	 * 
+	 * @param component	component to be loaded
+	 */
+	public void loadComponent(Component component) {
 		coupling.addComponent(component);
 	}
 
@@ -75,15 +87,13 @@ public class Model {
 		// if not both components are loaded, error will be thrown
 		checkBothComponentsLoaded();
 
-		// components (incl. transients, grids)
-//		coupling.addComponent(left.component);
-//		coupling.addComponent(right.component);
-
-		// new couple
+		// new empty couple
 		int component1Id = left.component.getId();
 		int component2Id = right.component.getId();
-		List<TransientCouple> transientCouples = new ArrayList<TransientCouple>();
-		Couple couple = new Couple(component1Id, component2Id, transientCouples);
+		List<TransientCouple> transientCouples = 
+				new ArrayList<TransientCouple>();
+		Couple couple = new Couple(component1Id, component2Id, 
+				transientCouples);
 		coupling.addCouple(couple);
 
 		// activeCoupleId
@@ -98,6 +108,8 @@ public class Model {
 	 *            coupling data from a parsed coupling xml file
 	 */
 	public void loadCoupling(Coupling coupling) {
+		// check if coupling is complete
+		checkCoupling(coupling);
 		// will existing coupling or component be overwritten?
 		checkOverwrite();
 
@@ -446,10 +458,12 @@ public class Model {
 	 * @param align
 	 *            the side to check (LEFT or RIGHT)
 	 */
-	private void checkComponentOverwrite(Align align) {
+	private boolean checkComponentOverwrite(Align align) {
 		if (getHalf(align).component != null) {
 			ConsoleErrorHandler.warning("Overriding existing Component.");
+			return true;
 		}
+		return false;
 	}
 
 	/**
@@ -475,6 +489,18 @@ public class Model {
 	private void checkBothComponentsLoaded() {
 		if (left.component == null || right.component == null) {
 			throw new Error("Not both components are loaded");
+		}
+	}
+	
+	/**
+	 * Checks if given Coupling has at least 2 Components.
+	 * 
+	 * @param coupling	Coupling to be checked
+	 * @throws Error
+	 */
+	private static void checkCoupling(Coupling coupling) {
+		if (coupling.getComponents().size() < 2) {
+			throw new Error("Coupling is incomplete");
 		}
 	}
 
