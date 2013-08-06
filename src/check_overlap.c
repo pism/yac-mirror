@@ -72,7 +72,7 @@ void XYZtoLL (double p_in[], struct point * p_out) {
 
 static void crossproduct (double a[], double b[], double cross[]) {
 
-/* cross-product in cartesian coordinates */
+/* crossproduct in cartesian coordinates */
 
    cross[0] = a[1] * b[2] - a[2] * b[1];
    cross[1] = a[2] * b[0] - a[0] * b[2];
@@ -781,6 +781,121 @@ int loncxlonc (struct edge edge_a, struct edge edge_b,
    return ret_value;
 }
 
+/** \brief compute the intersection point two circles of longitude
+ *
+ * compute the intersection points of two circle of longitude
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *      - 0 if the intersection points are neither between (a and b) or (c and d)
+ *      - -1 if an error occurred
+ *      - 1st bit will be set if p is between a and b
+ *      - 2nd bit will be set if q is between a and b
+ *      - 3rd bit will be set if p is between c and d
+ *      - 4th bit will be set if q is between c and d
+ *      - 5th bit will be set if both edges are on the same circle of longitude
+ **/
+int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
+                   double p[3], double q[3]) {
+
+   int ret_value = 0;
+
+   double cross_ab[3], cross_cd[3];
+
+   crossproduct(a, b, cross_ab);
+   crossproduct(c, d, cross_cd);
+
+   double norm_cross_ab[3], norm_cross_cd[3];
+
+   norm_cross_ab[2] = 0;
+   norm_cross_cd[2] = 0;
+
+   if (fabs(cross_ab[0]) < tol) {
+      norm_cross_ab[0] = 0;
+      norm_cross_ab[1] = (cross_ab[1] > 0) ? 1 : -1;
+   } else if (fabs(cross_ab[1]) < tol) {
+      norm_cross_ab[0] = (cross_ab[0] > 0) ? 1 : -1;
+      norm_cross_ab[1] = 0;
+   } else {
+      double scale = 1.0 / sqrt(cross_ab[0] * cross_ab[0] + cross_ab[1] * cross_ab[1]);
+      norm_cross_ab[0] = cross_ab[0] * scale;
+      norm_cross_ab[1] = cross_ab[1] * scale;
+   }
+
+   if (fabs(cross_cd[0]) < tol) {
+      norm_cross_cd[0] = 0;
+      norm_cross_cd[1] = (cross_cd[1] > 0) ? 1 : -1;
+   } else if (fabs(cross_cd[1]) < tol) {
+      norm_cross_cd[0] = (cross_cd[0] > 0) ? 1 : -1;
+      norm_cross_cd[1] = 0;
+   } else {
+      double scale = 1.0 / sqrt(cross_cd[0] * cross_cd[0] + cross_cd[1] * cross_cd[1]);
+      norm_cross_cd[0] = cross_cd[0] * scale;
+      norm_cross_cd[1] = cross_cd[1] * scale;
+   }
+
+   // if both edges are on the same circle of longitude
+   if ((fabs(norm_cross_ab[0] - norm_cross_cd[0]) < tol &&
+        fabs(norm_cross_ab[1] - norm_cross_cd[1]) < tol) ||
+       (fabs(norm_cross_ab[0] + norm_cross_cd[0]) < tol &&
+        fabs(norm_cross_ab[1] + norm_cross_cd[1]) < tol)) {
+
+      ret_value |= 16;
+
+      int a_between_cd, b_between_cd, c_between_ab, d_between_ab;
+
+      a_between_cd = vector_is_between(c, d, a, cross_cd);
+      b_between_cd = vector_is_between(c, d, b, cross_cd);
+      c_between_ab = vector_is_between(a, b, c, cross_ab);
+      d_between_ab = vector_is_between(a, b, d, cross_ab);
+
+      if (a_between_cd) {
+
+         p[0] = a[0], p[1] = a[1], p[2] = a[2];
+
+         ret_value |= 1 + 2 + 4 + 8;
+
+         if (b_between_cd) q[0] = b[0], q[1] = b[1], q[2] = b[2];
+         else if (c_between_ab) q[0] = c[0], q[1] = c[1], q[2] = c[2];
+         else if (d_between_ab) q[0] = d[0], q[1] = d[1], q[2] = d[2];
+         else abort_message("internal error", __FILE__, __LINE__);
+
+      } else if (b_between_cd) {
+
+         p[0] = b[0], p[1] = b[1], p[2] = b[2];
+
+         ret_value |= 1 + 2 + 4 + 8;
+
+         if (c_between_ab) q[0] = c[0], q[1] = c[1], q[2] = c[2];
+         else if (d_between_ab) q[0] = d[0], q[1] = d[1], q[2] = d[2];
+         else abort_message("internal error", __FILE__, __LINE__);
+
+      } else if (c_between_ab && d_between_ab) {
+
+         p[0] = c[0], p[1] = c[1], p[2] = c[2];
+         q[0] = d[0], q[1] = d[1], q[2] = d[2];
+
+         ret_value |= 1 + 2 + 4 + 8;
+
+      } else {
+
+         p[0] = 0, p[1] = 0, p[2] = 1;
+         q[0] = 0, q[1] = 0, q[2] = -1;
+      }
+
+   } else {
+
+      p[0] = 0, p[1] = 0; p[2] = 1;
+      q[0] = 0, q[1] = 0; q[2] = -1;
+
+      if (vector_is_between(a, b, p, cross_ab)) ret_value |= 1;
+      if (vector_is_between(a, b, q, cross_ab)) ret_value |= 2;
+      if (vector_is_between(c, d, p, cross_cd)) ret_value |= 4;
+      if (vector_is_between(c, d, q, cross_cd)) ret_value |= 8;
+   }
+
+   return ret_value;
+}
+
 /** \brief compute the intersection point of a meridian and a parallel
  *
  * compute the intersection points of a circle of longitude (defined by a and b)
@@ -1020,7 +1135,6 @@ int loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
  *   based on
  *   - http://geospatialmethods.org/spheres/GCIntersect.html
  **/
-
 int gcxlatc(struct edge edge_a, struct edge edge_b,
             struct point * p, struct point * q) {
 
