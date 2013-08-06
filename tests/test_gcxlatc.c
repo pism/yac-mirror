@@ -114,6 +114,47 @@ int main (void) {
 
    test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
 
+   //---------------
+   // setup
+   //---------------
+   // both circles do not intersect
+   edge_a.points[0].lon = -10*rad, edge_a.points[0].lat = 10*rad;
+   edge_a.points[1].lon =  10*rad, edge_a.points[1].lat = 10*rad;
+   edge_b.points[0].lon = -10*rad, edge_b.points[0].lat = 70*rad;
+   edge_b.points[1].lon =  10*rad, edge_b.points[1].lat = 70*rad;
+
+   ref_p.lon = -10*rad, ref_p.lat = 70*rad;
+   ref_q.lon =  10*rad, ref_q.lat = 70*rad;
+   ref_ret_value = -1;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxlatc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   //---------------
+   // setup
+   //---------------
+   // the great circle only touches the circle of latitude
+   edge_a.points[0].lon = -90*rad, edge_a.points[0].lat =  0*rad;
+   edge_a.points[1].lon =   0*rad, edge_a.points[1].lat = 45*rad;
+   edge_b.points[0].lon = -10*rad, edge_b.points[0].lat = 45*rad;
+   edge_b.points[1].lon =  10*rad, edge_b.points[1].lat = 45*rad;
+
+   ref_p.lon = 0*rad, ref_p.lat = 45*rad;
+   ref_q.lon = 0*rad, ref_q.lat = 45*rad;
+
+   ref_ret_value = 1 + 4;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxlatc (edge_a, edge_b, &p, &q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
    return TEST_EXIT_CODE;
 }
 
@@ -144,7 +185,7 @@ void test_results(struct point p,     struct point q,     int ret_val,
                   struct point ref_p, struct point ref_q,
                   unsigned ref_ret_value) {
 
-   unsigned num_matching_points;
+   unsigned num_matching_points = 0;
    unsigned const mask_p = 1 + 4;
    unsigned const mask_q = 2 + 8;
    unsigned const shift_p_to_q = 1, shift_q_to_p = 1;
@@ -156,35 +197,47 @@ void test_results(struct point p,     struct point q,     int ret_val,
       return;
    }
 
-   if (test_points(p, q)) PUT_ERR("error p and q are identically\n")
+   // if there is only one intersection point
+   if (test_points(ref_q, ref_p)) {
 
-   num_matching_points = 0;
-   if (test_points(p, ref_p)) {
+      if (ret_val != ref_ret_value)
+         PUT_ERR("error in ret_val (a)");
 
-      ++num_matching_points;
-      if ((ret_val & mask_p)                 != (ref_ret_value & mask_p)) {
-         PUT_ERR("error in ret_val (a)\n")
+      if (test_points(p, ref_p))
+         ++num_matching_points;
+
+      if (test_points(q, ref_p))
+         ++num_matching_points;
+
+   } else {
+
+      if (test_points(p, ref_p)) {
+
+         ++num_matching_points;
+         if ((ret_val & mask_p)                 != (ref_ret_value & mask_p)) {
+            PUT_ERR("error in ret_val (b)\n")
+         }
       }
-   }
-   if (test_points(q, ref_p)) {
+      if (test_points(q, ref_p)) {
 
-      ++num_matching_points;
-      if ((ret_val & mask_q) >> shift_q_to_p != (ref_ret_value & mask_p)) {
-         PUT_ERR("error in ret_val (b)\n")
+         ++num_matching_points;
+         if ((ret_val & mask_q) >> shift_q_to_p != (ref_ret_value & mask_p)) {
+            PUT_ERR("error in ret_val (c)\n")
+         }
       }
-   }
-   if (test_points(p, ref_q)) {
+      if (test_points(p, ref_q)) {
 
-      ++num_matching_points;
-      if ((ret_val & mask_p) << shift_p_to_q != (ref_ret_value & mask_q)) {
-         PUT_ERR("error in ret_val (c)\n")
+         ++num_matching_points;
+         if ((ret_val & mask_p) << shift_p_to_q != (ref_ret_value & mask_q)) {
+            PUT_ERR("error in ret_val (d)\n")
+         }
       }
-   }
-   if (test_points(q, ref_q)) {
+      if (test_points(q, ref_q)) {
 
-      ++num_matching_points;
-      if ((ret_val & mask_q)                 != (ref_ret_value & mask_q)) {
-         PUT_ERR("error in ret_val (d)\n")
+         ++num_matching_points;
+         if ((ret_val & mask_q)                 != (ref_ret_value & mask_q)) {
+            PUT_ERR("error in ret_val (e)\n")
+         }
       }
    }
 

@@ -200,10 +200,38 @@ int loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
  *          3rd bit will be set if p is on edge b \n
  *          4th bit will be set if q is on edge b
  *
- * \remark the user can provide NULL for p and/or q in that case the intersection points will not be returned
+ * \remarks if -1 is returned neither p or q is set
+ * \remarks if the two circles only have one intersection point,
+ *          p and q will be identically, but only the p bits will be set
  */
 int gcxlatc (struct edge edge_a, struct edge edge_b,
              struct point * p, struct point * q);
+
+/** \example test_gcxlatc_vec.c
+ * This contains examples on gcxlatc_vec
+ */
+
+/**
+ * compute the intersection points of a great circles
+ * and a circle of latitude \n
+ * based on http://geospatialmethods.org/spheres/GCIntersect.html
+ * @param[in] edge_a edge defining a great circle
+ * @param[in] edge_b edge defining a circle of latitude
+ * @param[out] p intersection point
+ * @param[out] q intersection point
+ * @return  0 if the intersection points are neither on edge a or b \n
+ *         -1 if the two circles do not intersect \n
+ *          1st bit will be set if p is on edge a \n
+ *          2nd bit will be set if q is on edge a \n
+ *          3rd bit will be set if p is on edge b \n
+ *          4th bit will be set if q is on edge b
+ *
+ * \remarks if -1 is returned neither p or q is set
+ * \remarks if the two circles only have one intersection point,
+ *          p and q will be identically, but only the p bits will be set
+ */
+int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
+                double p[3], double q[3]);
 
 /**
  * gets the bounding circle for a grid cell
@@ -282,7 +310,7 @@ void LLtoXYZ_deg(double lon, double lat, double p_out[]);
 
 /**
  * converts lon-lat coordinates into xyz ones
- * @param[in]  p_in  xyz coordinates in degree
+ * @param[in]  p_in  xyz coordinates
  * @param[out] p_out longitude and latitude coordinates in radian
  */
 void XYZtoLL(double p_in[], struct point * p_out);

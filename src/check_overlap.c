@@ -951,137 +951,202 @@ int gcxlatc(struct edge edge_a, struct edge edge_b,
    }
 
    // if the great circle is the equator, we handle the great circle as a circle of latitude
-   if (fabs(edge_a.points[0].lat) < tol && fabs(edge_a.points[0].lat) < tol) {
+   if (fabs(edge_a.points[0].lat) < tol && fabs(edge_a.points[1].lat) < tol) {
 
       edge_a.points[0].lat = edge_a.points[1].lat = 0;
       edge_a.edge_type = LAT_CIRCLE;
       return latcxlatc(edge_a, edge_b, p, q);
    }
 
-   double p_in[2][3], z_lat;
+   double a[3], b[3], c[3], d[3], p_[3], q_[3];
 
-   LLtoXYZ(edge_a.points[0].lon, edge_a.points[0].lat, p_in[0]);
-   LLtoXYZ(edge_a.points[1].lon, edge_a.points[1].lat, p_in[1]);
-   z_lat = cos(edge_b.points[0].lat + M_PI_2);
+   LLtoXYZ(edge_a.points[0].lon, edge_a.points[0].lat, a);
+   LLtoXYZ(edge_a.points[1].lon, edge_a.points[1].lat, b);
+   LLtoXYZ(edge_b.points[0].lon, edge_b.points[0].lat, c);
+   LLtoXYZ(edge_b.points[1].lon, edge_b.points[1].lat, d);
 
-   double n[3]; // norm vector of great circle plane
+   int ret_value = gcxlatc_vec(a, b, c, d, p_, q_);
 
-   n[0] = p_in[0][1]*p_in[1][2]-p_in[0][2]*p_in[1][1];
-   n[1] = p_in[0][2]*p_in[1][0]-p_in[0][0]*p_in[1][2];
-   n[2] = p_in[0][0]*p_in[1][1]-p_in[0][1]*p_in[1][0];
+   if (ret_value == -1) return -1;
 
-   double z_g; // z value of vertex of the great circle
+   if (p != NULL) XYZtoLL(p_, p);
+   if (q != NULL) XYZtoLL(q_, q);
 
-   z_g = cos(asin(n[2]));
+   return ret_value;
+}
 
-   double p_lon, q_lon;
+/** \brief compute the intersection of a great circle with the parallel
+ *
+ *  compute the intersection points of a great circle (defined by a and b)
+ * and a circle of latitude (defined by c and d)
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *    - 0 if the intersection points are neither between (a and b) or (c and d)
+ *    - -1 if the two circles do not intersect or an error occurred
+ *    - 1st bit will be set if p is between a and b
+ *    - 2nd bit will be set if q is between a and b
+ *    - 3rd bit will be set if p is between c and d
+ *    - 4th bit will be set if q is between c and d
+ *    - 5th bit will be set if both circles are identically
+ * \remarks if -1 is returned neither p or q is set
+ * \remarks if the two circles only have one intersection point,
+ *          p and q will be identically, but only the p bits will be set
+ **/
 
-   if ((fabs(z_g) < tol + fabs(z_lat)) ||
-       (fabs(n[0]) < tol && fabs(n[1]) < tol)) {
+int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
+                double p[3], double q[3]) {
 
-      return -1;
+   unsigned result = 0;
 
-   } else if (fabs(n[0]) < tol) {
+   // if the great circle is the equator
+   if (fabs(a[2]) < tol && fabs(b[2]) < tol) {
 
-      double y;
+      // if the circle of latitude is also the equator
+      if (fabs(c[2]) < tol) {
 
-      y = -(n[2]*z_lat)/n[1];
+         result |= 16;
 
-      double temp;
+         double cross_ab[3], cross_cd[3];
 
-      temp = 1 - z_lat*z_lat*((n[2]*n[2])/(n[1]*n[1]) + 1);
+         crossproduct(a, b, cross_ab);
+         crossproduct(c, d, cross_cd);
 
-      if (temp < tol) return -1; 
+         int a_between_cd, b_between_cd, c_between_ab, d_between_ab;
 
-      double x_1, x_2;
+         a_between_cd = vector_is_between(c, d, a, cross_cd);
+         b_between_cd = vector_is_between(c, d, b, cross_cd);
+         c_between_ab = vector_is_between(a, b, c, cross_ab);
+         d_between_ab = vector_is_between(a, b, d, cross_ab);
 
-      x_1 = -(x_2 = sqrt(temp));
+         if (a_between_cd) {
 
-      p_lon = atan2(y , x_1);
-      q_lon = atan2(y , x_2);
+            p[0] = a[0], p[1] = a[1], p[2] = a[2];
 
-   } else if (fabs(n[1]) < tol) {
+            result |= 1 + 2 + 4 + 8;
 
-      double x;
+            if (b_between_cd) q[0] = b[0], q[1] = b[1], q[2] = b[2];
+            else if (c_between_ab) q[0] = c[0], q[1] = c[1], q[2] = c[2];
+            else if (d_between_ab) q[0] = d[0], q[1] = d[1], q[2] = d[2];
+            else abort_message("internal error", __FILE__, __LINE__);
 
-      x = -(n[2]*z_lat)*n[0];
+         } else if (b_between_cd) {
 
-      double temp;
+            p[0] = b[0], p[1] = b[1], p[2] = b[2];
 
-      temp = 1 - z_lat*z_lat*((n[2]*n[2])/(n[0]*n[0]) + 1);
+            result |= 1 + 2 + 4 + 8;
 
-      if (temp < tol) return -1;
+            if (c_between_ab) q[0] = c[0], q[1] = c[1], q[2] = c[2];
+            else if (d_between_ab) q[0] = d[0], q[1] = d[1], q[2] = d[2];
+            else abort_message("internal error", __FILE__, __LINE__);
 
-      double y_1, y_2;
+         } else if (c_between_ab && d_between_ab) {
 
-      y_1 = -(y_2 = sqrt(temp));
+            p[0] = c[0], p[1] = c[1], p[2] = c[2];
+            p[0] = d[0], p[1] = d[1], p[2] = d[2];
 
-      p_lon = atan2(y_1 , x);
-      q_lon = atan2(y_2 , x);
+            result |= 1 + 2 + 4 + 8;
 
-   } else {
+         } else {
 
-      double a, b;
-
-      a = -(n[1]*n[2]*z_lat)/(n[0]*n[0] + n[1]*n[1]);
-      b = (n[0]*n[0] - n[2]*n[2]*z_lat*z_lat - n[0]*n[0]*z_lat*z_lat)/(n[0]*n[0] + n[1]*n[1]);
-
-      double temp;
-
-      temp = a*a + b;
-
-      if (temp < tol) return -1;
-
-      temp = sqrt(temp);
-
-      double y_1, y_2;
-
-      y_1 = a + temp;
-      y_2 = a - temp;
-
-      double x_1, x_2;
-
-      x_1 = -(n[1]*y_1 + n[2]*z_lat)/n[0];
-      x_2 = -(n[1]*y_2 + n[2]*z_lat)/n[0];
-
-      p_lon = atan2(y_1 , x_1);
-      q_lon = atan2(y_2 , x_2);
+            p[0] = c[0], p[1] = c[1], p[2] = c[2];
+            p[0] = d[0], p[1] = d[1], p[2] = d[2];
+         }
+      }
    }
 
-   // compute angle between a[0]->p, a[0]->q and a[0]->a[1]
-   double angle_ap, angle_aq, angle_ab;
+   double t[3], s[3];
 
-   angle_ap = get_angle(edge_a.points[0].lon, p_lon);
-   angle_aq = get_angle(edge_a.points[0].lon, q_lon);
-   angle_ab = get_angle(edge_a.points[0].lon, edge_a.points[1].lon);
+   if (fabs(a[2]) > fabs(b[2])) {
 
-   // compute angle between b[0]->p, b[0]->q, b[0]->b[1]
-   double angle_cp, angle_cq, angle_cd;
+      double scale = c[2] / a[2];
 
-   angle_cp = get_angle(edge_b.points[0].lon, p_lon);
-   angle_cq = get_angle(edge_b.points[0].lon, q_lon);
-   angle_cd = get_angle(edge_b.points[0].lon, edge_b.points[1].lon);
-
-   int result = 0;
-
-   if (angle_ab > 0) {
-      if (angle_ap < angle_ab && angle_ap > 0) result |= 1 << 0;
-      if (angle_aq < angle_ab && angle_aq > 0) result |= 1 << 1;
+      t[0] = scale * a[0];
+      t[1] = scale * a[1];
+      
    } else {
-      if (angle_ap > angle_ab && angle_ap < 0) result |= 1 << 0;
-      if (angle_aq > angle_ab && angle_aq < 0) result |= 1 << 1;
+
+      double scale = c[2] / b[2];
+
+      t[0] = scale * b[0];
+      t[1] = scale * b[1];
    }
 
-   if (angle_cd > 0) {
-      if (angle_cp < angle_cd && angle_cp > 0) result |= 1 << 2;
-      if (angle_cq < angle_cd && angle_cq > 0) result |= 1 << 3;
+   t[2] = c[2];
+
+   s[2] = 0;
+
+   if (fabs(a[2]) < tol)
+      s[0] = a[0], s[1] = a[1];
+   else if (fabs(b[2]) < tol)
+      s[0] = b[0], s[1] = b[1];
+   else if (fabs(a[2]) > fabs(b[2])) {
+      double scale = b[2] / a[2];
+      s[0] = b[0] - scale * a[0];
+      s[1] = b[1] - scale * a[1];
    } else {
-      if (angle_cp > angle_cd && angle_cp < 0) result |= 1 << 2;
-      if (angle_cq > angle_cd && angle_cq < 0) result |= 1 << 3;
+      double scale = a[2] / b[2];
+      s[0] = a[0] - scale * b[0];
+      s[1] = a[1] - scale * b[1];
    }
 
-   if (p != NULL) p->lon = p_lon, p->lat = edge_b.points[0].lat;
-   if (q != NULL) q->lon = q_lon, q->lat = edge_b.points[0].lat;
+   if (fabs(s[0]) < tol && fabs(s[1]) < tol)
+      abort_message("internal error", __FILE__, __LINE__);
+
+   {
+      // the intersection of the planes of both circles is defined by:
+      // x = t + n * s
+
+      // x_0^2 + x_1^2 + x_2^2 = 1
+      // x_2 = c_2
+
+      double a_ = s[0] * s[0] + s[1] * s[1];
+      double b_ = 2.0 * (t[0] * s[0] + t[1] * s[1]);
+      double c_ = t[0] * t[0] + t[1] * t[1] + c[2] * c[2] - 1.0;
+
+      double temp = b_ * b_ - 4.0 * a_ * c_;
+
+      // no intersection possible
+      if (temp < 0.0) return -1;
+
+      double n[2];
+
+      if (fabs(temp) < tol) {
+
+         n[0] = n[1] = - b_ / (2.0 * a_);
+
+      } else {
+
+         n[0] = - (b_ + sqrt(temp)) / (2.0 * a_);
+         n[1] = - (b_ - sqrt(temp)) / (2.0 * a_);
+      }
+
+      p[0] = t[0] + n[0] * s[0];
+      p[1] = t[1] + n[0] * s[1];
+      p[2] = t[2] + n[0] * s[2];
+
+      double cross_ab[3], cross_cd[3] = {0,0,1};
+      double temp_c[3] = {c[0], c[1], 0};
+      double temp_d[3] = {d[0], d[1], 0};
+      double temp_p[3] = {p[0], p[1], 0};
+
+      crossproduct(a, b, cross_ab);
+
+      if (vector_is_between(a, b, p, cross_ab)) result |= 1;
+      if (vector_is_between(temp_c, temp_d, temp_p, cross_cd)) result |= 4;
+
+      if (fabs(n[0] - n[1]) >= tol) {
+
+         q[0] = t[0] + n[1] * s[0];
+         q[1] = t[1] + n[1] * s[1];
+         q[2] = t[2] + n[1] * s[2];
+
+         double temp_q[3] = {q[0], q[1], 0};
+
+         if (vector_is_between(a, b, q, cross_ab)) result |= 2;
+         if (vector_is_between(temp_c, temp_d, temp_q, cross_cd)) result |= 8;
+      } else
+         q[0] = p[0], q[1] = p[1], q[2] = p[2];
+   }
 
    return result;
 }
