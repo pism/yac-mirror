@@ -17,12 +17,12 @@ import xml.TransientGridRef;
 
 public class Model {
 
-	private static final int NONE = -1;
+	protected static final int NONE = -1;
 
 	protected class Half {
 		public Component component;
 		public List<TransientGridRef> transientGridRefs;
-		protected int lastSelectedTransientPanelIndex;
+		public int lastSelectedTransientPanelIndex;
 
 		public Half() {
 			transientGridRefs = new ArrayList<TransientGridRef>();
@@ -320,6 +320,7 @@ public class Model {
 	 * @return alias name of Grid
 	 */
 	public String getGridName(Align align, int index) {
+		checkIndex(align, index);
 		int gridId = getHalf(align).transientGridRefs.get(index).getGridRef();
 		return coupling.getGrids().get(gridId).getAliasName();
 	}
@@ -341,7 +342,8 @@ public class Model {
 	 * @param align which half (LEFT or RIGHT)
 	 * @return TransientGridRefs as map of (transientGridRef-ID : TransientGridRef)
 	 */
-	public Map<Integer, TransientGridRef> getComponentTransientGridRefs(Align align) {
+	public Map<Integer, TransientGridRef> getComponentTransientGridRefs(
+			Align align) {
 		return getHalf(align).component.getTransientGridRefs();
 	}
 
@@ -418,7 +420,9 @@ public class Model {
 	 * @param index	target index
 	 */
 	public void setConnection(Align align, int index) {
-		int otherIndex = getHalf(align.getOther()).lastSelectedTransientPanelIndex;
+		checkIndex(align, index);
+		int otherIndex = getHalf(align.getOther())
+				.lastSelectedTransientPanelIndex;
 		if (otherIndex == NONE) {
 			throw new Error("Cannot create connection.");
 		}

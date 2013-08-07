@@ -10,9 +10,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import model.Connection;
 import model.Model;
 
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
@@ -34,6 +36,20 @@ public class ModelTest extends Model {
 	private final static String COUPLING = "res/xml/coupling.xml";
 	private final static Align LEFT = Align.LEFT;
 	private final static Align RIGHT = Align.RIGHT;
+	
+	// values to be expected
+	List<TransientGridRef> transientGridRefLeft = Arrays.asList(
+			new TransientGridRef(1, 1, 1),
+			new TransientGridRef(2, 1, 2),
+			new TransientGridRef(3, 3, 3),
+			new TransientGridRef(4, 4, 4),
+			new TransientGridRef(5, 5, 5));
+	List<TransientGridRef> transientGridRefRight = Arrays.asList(
+			new TransientGridRef(1, 1, 2),
+			new TransientGridRef(2, 2, 2),
+			new TransientGridRef(3, 3, 2),
+			new TransientGridRef(4, 4, 6),
+			new TransientGridRef(5, 5, 6));
 
 	/** Component validating to component.xsd */
 	private Component dummyComponent;
@@ -622,80 +638,225 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testGetTransientGridRefs() {
-		fail("Not yet implemented");
+		loadCouple();
+		assertTrue(getTransientGridRefs(LEFT).equals(transientGridRefLeft));
+		assertTrue(getTransientGridRefs(RIGHT).equals(transientGridRefRight));
 	}
 
 	@Test
 	public void testGetComponentTransientGridRefs() {
-		fail("Not yet implemented");
+		loadCouple();
+		Map<Integer, TransientGridRef> componentTransientGridRefs =
+				new HashMap<Integer, TransientGridRef>();
+		for (TransientGridRef tgr : transientGridRefLeft) {
+			componentTransientGridRefs.put(tgr.getId(), tgr);
+		}
+		assertTrue(getComponentTransientGridRefs(LEFT).equals(
+				componentTransientGridRefs));
+		componentTransientGridRefs.clear();
+		for (TransientGridRef tgr : transientGridRefRight) {
+			componentTransientGridRefs.put(tgr.getId(), tgr);
+		}
+		assertTrue(getComponentTransientGridRefs(RIGHT).equals(
+				componentTransientGridRefs));
 	}
 
 	@Test
 	public void testGetTransients() {
-		fail("Not yet implemented");
+		loadCouple();
+		Map<Integer, Transient> transients = new HashMap<Integer, Transient>();
+		transients.put(1, new Transient(1, "sea_surface_temperature"));
+		transients.put(2, new Transient(2, "wind_speed"));
+		transients.put(3, new Transient(3, "water_flux_into_sea_water"));
+		transients.put(4, new Transient(4, "grid_eastward_wind"));
+		transients.put(5, new Transient(5, "grid_northward_wind"));
+		transients.put(6, new Transient(6, "std_name_1"));
+		transients.put(7, new Transient(7, "std_name_2"));
+		transients.put(8, new Transient(8, "std_name_3"));
+		transients.put(9, new Transient(9, "std_name_4"));
+		assertTrue(getTransients().equals(transients));
 	}
 
 	@Test
 	public void testGetGrids() {
-		fail("Not yet implemented");
+		loadCouple();
+		Map<Integer, Grid> grids = new HashMap<Integer, Grid>();
+		grids.put(1, new Grid(1, "grid1"));
+		grids.put(2, new Grid(2, "grid2"));
+		grids.put(3, new Grid(3, "grid3"));
+		grids.put(4, new Grid(4, "grid4"));
+		grids.put(5, new Grid(5, "grid5"));
+		grids.put(6, new Grid(6, "grid6"));
+		assertTrue(getGrids().equals(grids));
 	}
 
 	@Test
 	public void testHasLastSelectedTransient() {
-		fail("Not yet implemented");
+		loadCouple();
+		assertFalse(hasLastSelectedTransient(LEFT));
+		assertFalse(hasLastSelectedTransient(RIGHT));
+		left.lastSelectedTransientPanelIndex = 1;
+		assertTrue(hasLastSelectedTransient(LEFT));
+		right.lastSelectedTransientPanelIndex = 1;
+		assertTrue(hasLastSelectedTransient(RIGHT));
 	}
 
 	@Test
 	public void testGetLastSelectedTransientPanelIndex() {
-		fail("Not yet implemented");
+		loadCouple();
+		assertTrue(getLastSelectedTransientPanelIndex(LEFT) == NONE);
+		assertTrue(getLastSelectedTransientPanelIndex(RIGHT) == NONE);
+		left.lastSelectedTransientPanelIndex = 1;
+		assertTrue(getLastSelectedTransientPanelIndex(LEFT) == 1);
+		right.lastSelectedTransientPanelIndex = 1;
+		assertTrue(getLastSelectedTransientPanelIndex(RIGHT) == 1);
 	}
 
 	@Test
 	public void testSetLastSelectedTransientPanelIndex() {
-		fail("Not yet implemented");
+		loadCouple();
+		setLastSelectedTransientPanelIndex(LEFT, 2);
+		assertTrue(left.lastSelectedTransientPanelIndex == 2);
+		setLastSelectedTransientPanelIndex(RIGHT, 2);
+		assertTrue(right.lastSelectedTransientPanelIndex == 2);
 	}
 
 	@Test
 	public void testResetLastSelectedTransientPanelIndex() {
-		fail("Not yet implemented");
+		loadCouple();
+		setLastSelectedTransientPanelIndex(LEFT, 3);
+		resetLastSelectedTransientPanelIndex(LEFT);
+		assertTrue(left.lastSelectedTransientPanelIndex == NONE);
+		setLastSelectedTransientPanelIndex(RIGHT, 4);
+		resetLastSelectedTransientPanelIndex(RIGHT);
+		assertTrue(right.lastSelectedTransientPanelIndex == NONE);
 	}
 
 	@Test
 	public void testIsConnected() {
-		fail("Not yet implemented");
+		loadCouple();
+		assertTrue(isConnected(LEFT, 0));
+		assertFalse(isConnected(LEFT, 1));
+		assertTrue(isConnected(LEFT, 2));
+		assertFalse(isConnected(LEFT, 3));
+		assertFalse(isConnected(LEFT, 4));
+		assertTrue(isConnected(RIGHT, 0));
+		assertFalse(isConnected(RIGHT, 1));
+		assertTrue(isConnected(RIGHT, 2));
+		assertFalse(isConnected(RIGHT, 3));
+		assertFalse(isConnected(RIGHT, 4));
 	}
 
 	@Test
 	public void testIsSource() {
-		fail("Not yet implemented");
+		loadCouple();
+		assertTrue(isSource(LEFT, 0));
+		assertFalse(isSource(LEFT, 1));
+		assertFalse(isSource(LEFT, 2));
+		assertFalse(isSource(LEFT, 3));
+		assertFalse(isSource(LEFT, 4));
+		assertFalse(isSource(RIGHT, 0));
+		assertFalse(isSource(RIGHT, 1));
+		assertTrue(isSource(RIGHT, 2));
+		assertFalse(isSource(RIGHT, 3));
+		assertFalse(isSource(RIGHT, 4));
 	}
 
 	@Test
 	public void testGetConnection() {
-		fail("Not yet implemented");
+		loadCouple();
+		
+		// source align = LEFT, source index = 0
+		Connection connection = getConnection(LEFT, 0);
+		assertTrue(connection.getSourceAlign() == LEFT);
+		assertTrue(connection.getTargetAlign() == RIGHT);
+		assertTrue(connection.getSourceIndex() == 0);
+		assertTrue(connection.getTargetIndices().equals(
+				Arrays.asList(new Integer(0))));
+		
+		// target align = RIGHT, target index = 0
+		Connection connection1 = getConnection(RIGHT, 0);
+		assertTrue(connection1.equals(connection));
+		
+		// target align = LEFT, target index = 2
+		Connection connection2 = getConnection(LEFT, 2);
+		assertTrue(connection2.getTargetAlign() == LEFT);
+		assertTrue(connection2.getSourceAlign() == RIGHT);
+		assertTrue(connection2.getTargetIndices().equals(
+				Arrays.asList(new Integer(2))));
+		assertTrue(connection2.getSourceIndex() == 2);
+		
+		// source align = RIGHT, source index = 2
+		Connection connection3 = getConnection(RIGHT, 2);
+		assertTrue(connection3.equals(connection2));
+		
+		// connection does not exist
+		Connection connection4 = getConnection(LEFT, 1);
+		assertTrue(connection4 == null);
 	}
 
 	@Test
 	public void testSetConnection() {
-		fail("Not yet implemented");
+		loadCouple();
+		
+		// source: LEFT, 4; target: RIGHT, 4
+		left.lastSelectedTransientPanelIndex = 4;
+		setConnection(RIGHT, 4);
+		Connection connection = getConnection(LEFT, 4);
+		assertTrue(connection.getSourceAlign() == LEFT);
+		assertTrue(connection.getTargetAlign() == RIGHT);
+		assertTrue(connection.getSourceIndex() == 4);
+		assertTrue(connection.getTargetIndices().equals(
+				Arrays.asList(new Integer(4))));
+	}
+	
+	@Test
+	public void testSetConnectionException() {
+		thrown.expect(Error.class);
+		thrown.expectMessage("Cannot create connection.");
+		loadCouple();
+		setConnection(LEFT, 1);
+		setConnection(RIGHT, 3);
+		
+	}
+	
+	@Test
+	public void testSetConnectionException_IndexOutOfBounds() {
+		thrown.expect(IndexOutOfBoundsException.class);
+		thrown.expectMessage("transientGridRefs of left only has 5 elements");
+		loadCouple();
+		right.lastSelectedTransientPanelIndex = 5;
+		setConnection(LEFT, 5);
 	}
 
 	@Test
 	public void testRemoveConnection() {
-		fail("Not yet implemented");
+		loadCouple();
+		
+		// source: LEFT, 0; target: right, 0
+		assertTrue(getConnection(LEFT, 0) != null);
+		removeConnection(LEFT, 0);
+		assertTrue(getConnection(LEFT, 0) == null);
+		assertTrue(getConnection(RIGHT, 0) == null);
+		
+		// source: RIGHT, 2; target: left, 2
+		assertTrue(getConnection(LEFT, 2) != null);
+		removeConnection(LEFT, 2);
+		assertTrue(getConnection(LEFT, 2) == null);
+		assertTrue(getConnection(RIGHT, 2) == null);
 	}
 
-	@Test
+	@Ignore
 	public void testSetCouplingDataStringStringStringListOfString() {
 		fail("Not yet implemented");
 	}
 
-	@Test
+	@Ignore
 	public void testSetCouplingDataStringStringStringIntIntIntStringInt() {
 		fail("Not yet implemented");
 	}
 
-	@Test
+	@Ignore
 	public void testSetCouplingDataStringStringStringDoubleStringBooleanBoolean() {
 		fail("Not yet implemented");
 	}
