@@ -1305,7 +1305,12 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
       double temp = b_ * b_ - 4.0 * a_ * c_;
 
       // no intersection possible
-      if (temp < 0.0) return -1;
+      if (temp < 0.0) {
+        if (temp < -tol)
+          return -1;
+        else
+          temp = 0;
+      }
 
       double n[2];
 
