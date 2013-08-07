@@ -428,14 +428,14 @@ int main (void) {
       Construct matrix P
 
       1st order polynomial f(x,y) = a0 + a1 * x + a2 * y
-      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * xy + a4 * x� + a5 * y�
-      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + ...                         + ... + y�
+      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * xy + a4 * x^2 + a5 * y^2
+      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + ...                         + ... + y^3
 
       As we are finally working on the sphere we may to extend this to 3D
 
       1st order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z
-      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z + a4 * xy + a5* xz + a6 * yz + a7 * x� + a8 * y� + a9 * z�
-      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z +  ...  + ai * z�
+      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z + a4 * xy + a5* xz + a6 * yz + a7 * x^2 + a8 * y^2 + a9 * z^2
+      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z +  ...  + ai * z^3
 
       */
 
@@ -446,8 +446,14 @@ int main (void) {
       /* Polynomial terms P and unkwown coefficients a */
 
       double*P;
-      /* FIXME: the following MAX is only a temporary fix for the underlying problem */
+      /* FIXME: the following MAX is only a temporary fix for the underlying problem
+
       P = malloc ( nbr_sampling_points*MAX(10,nbr_coeff) * sizeof(*P) );
+
+      However, with the following the size of P is sufficient for set_polynomial_terms.
+      Even valgrind does get annoyed. */
+
+      P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
 
       set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
 
@@ -477,8 +483,14 @@ int main (void) {
 
       double *target_pterm;
 
-      /* FIXME: the following MAX is only a temporary fix for the underlying problem */
+      /* FIXME: the following MAX is only a temporary fix for the underlying problem
+
       target_pterm    = malloc ( MAX(10,nbr_coeff) * sizeof(*target_pterm) );
+
+      However, with the following the size of target_pterm  is sufficient for set_polynomial_terms
+      Even valgrind does get annoyed. */
+
+      target_pterm    = malloc ( nbr_coeff * sizeof(*target_pterm) );
 
       set_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
 
