@@ -241,8 +241,12 @@ void init_domain_data(struct domain * domain, struct communicator * comm,
                       char * domain_name) {
 
    domain->num_subdomains = num_local_subdomains;
-   domain->subdomains = malloc(num_local_subdomains * sizeof(domain->subdomains[0]));
-   memcpy(domain->subdomains, subdomains, num_local_subdomains * sizeof(domain->subdomains[0]));
+   if (num_local_subdomains == 0) {
+      domain->subdomains = NULL;
+   } else {
+      domain->subdomains = malloc(num_local_subdomains * sizeof(domain->subdomains[0]));
+      memcpy(domain->subdomains, subdomains, num_local_subdomains * sizeof(domain->subdomains[0]));
+   }
    domain->comm = comm;
    if (domain_name != NULL) {
       domain->name = malloc ((strlen(domain_name) + 1) * sizeof(domain->name[0]));
