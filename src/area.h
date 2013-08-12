@@ -202,8 +202,8 @@ double cell_area ( struct grid_cell cell );
   *  of the edges (as they can be neglected for small elements) and calculate the
   *  area of a plane triangle.
   *
-  *  http://www.mathopenref.com/coordpolygonarea2.html
-  *  http://geomalgorithms.com/a01-_area.html
+  *  http://www.mathopenref.com/coordpolygonarea2.html \n
+  *  http://geomalgorithms.com/a01-_area.html \n
   *  http://stackoverflow.com/questions/2350604/get-the-area-of-a-3d-surface
   *  
   *  @param[in] cell cell for which the area shall be calculated
@@ -219,8 +219,8 @@ double girards_area ( struct grid_cell cell );
   *
   *  other references:
   *
-  *  http://www.mathopenref.com/coordpolygonarea2.html
-  *  http://geomalgorithms.com/a01-_area.html
+  *  http://www.mathopenref.com/coordpolygonarea2.html \n
+  *  http://geomalgorithms.com/a01-_area.html \n
   *  http://stackoverflow.com/questions/2350604/get-the-area-of-a-3d-surface
   *
   *  @param[in] cell cell for which the area shall be calculated
@@ -251,10 +251,14 @@ double pole_area ( struct grid_cell cell );
 /**
   * \brief Area calculation taken from ESMF based on L'Huilier's Theorem
   *
-  * the cell in split up into triangles that all have one corner in common,
+  * (http://mathworld.wolfram.com/LHuiliersTheorem.html)\n
+  * (http://mathforum.org/library/drmath/view/65316.html)\n
+  * (http://math.stackexchange.com/questions/9819/area-of-a-spherical-triangle)
+  *
+  * The cell in split up into triangles that all have one corner in common,
   * then the area for each of the triangle is computed and summed up to build
-  * the area of the cell\n
-  * to compute the area of the triangles L'Huilier's Theorem is used
+  * the area of the cell. L'Huilier's Theorem is used to compute the area of
+  * the triangles.
   */
 double huiliers_area(struct grid_cell cell);
 

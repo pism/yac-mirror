@@ -524,14 +524,11 @@ double pole_area ( struct grid_cell cell ) {
 }
 
 /** area of a spherical triangle based on L'Huilier's Theorem
-  * (http://mathworld.wolfram.com/LHuiliersTheorem.html)
-  * (http://mathforum.org/library/drmath/view/65316.html)
-  * (http://math.stackexchange.com/questions/9819/area-of-a-spherical-triangle)
   *
   * source code is taken from code by Robert Oehmke of Earth System Modeling
   * Framework (www.earthsystemmodeling.org)
   *
-  * the license statement fo this routine is as follows:
+  * the license statement for this routine is as follows:
   * Earth System Modeling Framework
   * Copyright 2002-2013, University Corporation for Atmospheric Research,
   * Massachusetts Institute of Technology, Geophysical Fluid Dynamics
@@ -577,7 +574,7 @@ tri_area(struct vector_3d u, struct vector_3d v, struct vector_3d w) {
   * source code is taken from code by Robert Oehmke of Earth System Modeling
   * Framework (www.earthsystemmodeling.org) and adjusted to YAC data structures
   *
-  * the license statement fo this routine is as follows:
+  * the license statement for this routine is as follows:
   * Earth System Modeling Framework
   * Copyright 2002-2013, University Corporation for Atmospheric Research,
   * Massachusetts Institute of Technology, Geophysical Fluid Dynamics
