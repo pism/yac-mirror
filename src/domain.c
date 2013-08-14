@@ -652,7 +652,7 @@ void free_domain(struct domain * domain) {
    for (i = 0; i < domain->num_subdomains; ++i)
       free_subdomain(domain->subdomains[i]);
 
-   if(!domain->subdomains_by_user)
+   if(!domain->subdomains_by_user && domain->num_subdomains)
       free(domain->subdomains[0]);
 
    free(domain->subdomains);
