@@ -43,6 +43,9 @@ public class Dom {
 	public static final String ENFORCE_WRITE_RESTART = "enforce_write_restart";
 	
 	public class Attribute {
+		public static final String XMLNS = "xmlns";
+		public static final String XMLNS_XSI = "xmlns:xsi";
+		public static final String XSI_SCHEMALOCATION = "xsi:schemaLocation";
 		public static final String ID = "id";
 		public static final String TRANSIENT_REF = "transient_ref";
 		public static final String GRID_REF = "grid_ref";
@@ -68,6 +71,10 @@ public class Dom {
 	}
 	
 	public class Value {
+		// TODO change to own namespace
+		public static final String XMLNS = "http://www.w3schools.com"; 
+		public static final String XMLNS_XSI = "http://www.w3.org/2001/XMLSchema-instance";
+		public static final String XSI_SCHEMALOCATION = "http://www.w3schools.com coupling.xsd";
 		public static final String NONE = "none";
 		public static final String PARTIAL_AVERAGE = "partial_average";
 		// TODO the following 3 are dummies for partial_coverage

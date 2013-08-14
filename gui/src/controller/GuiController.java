@@ -165,7 +165,7 @@ public class GuiController {
 			return;
 		}
 		saveDestination = destination;
-		XmlDomHandler.writeCouplingToFile(destination, model);
+		XmlDomHandler.writeCouplingToFile(destination, model.getCoupling());
 	}
 
 	/**
@@ -175,7 +175,8 @@ public class GuiController {
 		if (saveDestination == null) {
 			saveCouplingAs();
 		} else {
-			XmlDomHandler.writeCouplingToFile(saveDestination, model);
+			XmlDomHandler.writeCouplingToFile(saveDestination,
+					model.getCoupling());
 		}
 	}
 

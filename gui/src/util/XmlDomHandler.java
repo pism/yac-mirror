@@ -46,13 +46,19 @@ import xml.TransientGridRef;
 
 public class XmlDomHandler {
 
-	private Document dom;
-	private Schema schema;
+	protected Document dom;
+	protected Schema schema;
 
 	public XmlDomHandler(String filename) {
 		parseXml(filename);
 	}
 
+	/**
+	 * TODO: error handling: print on console, not closing GUI
+	 * TODO: error handling: allow different exceptions, not error
+	 * 
+	 * @param filename
+	 */
 	public void parseXml(String filename) {
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
 		factory.setValidating(true);
@@ -431,7 +437,8 @@ public class XmlDomHandler {
 		return coupling;
 	}
 
-	public static void writeCouplingToFile(File destination, Model model) {
+	public static void writeCouplingToFile(File destination, 
+			Coupling coupling) {
 
 		if (destination == null) {
 			ConsoleErrorHandler.error("File destination is null.");
@@ -449,6 +456,11 @@ public class XmlDomHandler {
 			Document doc = docBuilder.newDocument();
 			Element rootElement = doc.createElement(Dom.COUPLING);
 			doc.appendChild(rootElement);
+			rootElement.setAttribute(Dom.Attribute.XMLNS, Dom.Value.XMLNS);
+			rootElement.setAttribute(Dom.Attribute.XMLNS_XSI,
+					Dom.Value.XMLNS_XSI);
+			rootElement.setAttribute(Dom.Attribute.XSI_SCHEMALOCATION,
+					Dom.Value.XSI_SCHEMALOCATION);
 
 			// first level elements:
 			// <components>, <transients>, <grids>, <dates>, <timestep_unit>,
@@ -467,105 +479,76 @@ public class XmlDomHandler {
 			rootElement.appendChild(couplesElement);
 
 			// <component>
-			String id1 = String.valueOf(model.getComponentId(Align.LEFT));
-			String id2 = String.valueOf(model.getComponentId(Align.RIGHT));
-			Element component1 = doc.createElement(Dom.COMPONENT);
-			componentsElement.appendChild(component1);
-			component1.setAttribute("id", String.valueOf(id1));
-			Element component2 = doc.createElement(Dom.COMPONENT);
-			componentsElement.appendChild(component2);
-			component2.setAttribute("id", String.valueOf(id2));
-
-			// <name>
-			String name1 = model.getComponentName(Align.LEFT);
-			String name2 = model.getComponentName(Align.RIGHT);
-			Element name1Element = doc.createElement(Dom.NAME);
-			name1Element.setTextContent(name1);
-			component1.appendChild(name1Element);
-			Element name2Element = doc.createElement(Dom.NAME);
-			name2Element.setTextContent(name2);
-			component2.appendChild(name2Element);
-
-			// <model>
-			String model1 = model.getComponentModel(Align.LEFT);
-			String model2 = model.getComponentModel(Align.RIGHT);
-			Element model1Element = doc.createElement(Dom.MODEL);
-			model1Element.setTextContent(model1);
-			component1.appendChild(model1Element);
-			Element model2Element = doc.createElement(Dom.MODEL);
-			model2Element.setTextContent(model2);
-			component2.appendChild(model2Element);
-
-			// <simulated>
-			String simulated1 = model.getComponentSimulated(Align.LEFT);
-			String simulated2 = model.getComponentSimulated(Align.RIGHT);
-			Element simulated1Element = doc.createElement(Dom.SIMULATED);
-			simulated1Element.setTextContent(simulated1);
-			component1.appendChild(simulated1Element);
-			Element simulated2Element = doc.createElement(Dom.SIMULATED);
-			simulated2Element.setTextContent(simulated2);
-			component2.appendChild(simulated2Element);
-
-			// // <timestep>
-			// // TODO this comes from the gui
-			// Element timestep1 = doc.createElement(Dom.TIMESTEP);
-			// timestep1.setTextContent(Dom.Default.TIMESTEP);
-			// timestep1.setAttribute(Dom.Attribute.UNIT,
-			// Dom.Default.TIMESTEP_ATTR_UNIT);
-			// component1.appendChild(timestep1);
-			// Element timestep2 = doc.createElement(Dom.TIMESTEP);
-			// timestep2.setTextContent(Dom.Default.TIMESTEP);
-			// timestep2.setAttribute(Dom.Attribute.UNIT,
-			// Dom.Default.TIMESTEP_ATTR_UNIT);
-			// component2.appendChild(timestep2);
+			// TODO sequence -> sort
+			for (Component component : coupling.getComponents().values()) {
+				Element componentElement = doc.createElement(Dom.COMPONENT);
+				componentsElement.appendChild(componentElement);
+				
+				// <id>
+				int id = component.getId();
+				componentElement.setAttribute(Dom.Attribute.ID, 
+						String.valueOf(id));
+				
+				// <name>
+				String name = component.getName();
+				Element nameElement = doc.createElement(Dom.NAME);
+				nameElement.setTextContent(name);
+				componentElement.appendChild(nameElement);
+				
+				// <model>
+				String model = component.getModel();
+				Element modelElement = doc.createElement(Dom.MODEL);
+				modelElement.setTextContent(model);
+				componentElement.appendChild(modelElement);
+				
+				// <simulated>
+				String simulated = component.getSimulated();
+				Element simulatedElement = doc.createElement(Dom.SIMULATED);
+				simulatedElement.setTextContent(simulated);
+				componentElement.appendChild(simulatedElement);
+				
+				// <transient_grid_refs>
+				Element transientGridRefsElement = doc
+						.createElement(Dom.TRANSIENT_GRID_REFS);
+				componentElement.appendChild(transientGridRefsElement);
+				Map<Integer, TransientGridRef> transientGridRefs = component
+						.getTransientGridRefs();
+				// TODO sequence -> sort
+				for (TransientGridRef transientGridRef : transientGridRefs
+						.values()) {
+					Element transientGridRefElement = doc
+							.createElement(Dom.TRANSIENT_GRID_REF);
+					transientGridRefsElement.appendChild(
+							transientGridRefElement);
+					int tgrId = transientGridRef.getId();
+					transientGridRefElement.setAttribute(Dom.Attribute.ID,
+							String.valueOf(tgrId));
+					int transientRef = transientGridRef.getTransientRef();
+					transientGridRefElement.setAttribute(
+							Dom.Attribute.TRANSIENT_REF,
+							String.valueOf(transientRef));
+					int gridRef = transientGridRef.getGridRef();
+					transientGridRefElement.setAttribute(
+							Dom.Attribute.GRID_REF, String.valueOf(gridRef));
+				}
+			}
 
 			// <transients>
-			Map<Integer, Transient> transients = model.getTransients();
+			Map<Integer, Transient> transients = coupling.getTransients();
 			List<Integer> ids = new ArrayList<Integer>(transients.keySet());
 			Collections.sort(ids);
 			for (Integer id : ids) {
 				Element transientElement = doc.createElement(Dom.TRANSIENT);
-				transientElement.setAttribute(Dom.Attribute.ID, id.toString());
+				transientElement.setAttribute(Dom.Attribute.ID, 
+						String.valueOf(id));
 				transientElement.setAttribute(
 						Dom.Attribute.TRANSIENT_STANDARD_NAME,
 						transients.get(id).getTransientStandardName());
 				transientsElement.appendChild(transientElement);
 			}
 
-			// <transients> in <component>
-			Element transients1 = doc.createElement(Dom.TRANSIENTS);
-			component1.appendChild(transients1);
-			Element transients2 = doc.createElement(Dom.TRANSIENTS);
-			component2.appendChild(transients2);
-			Map<Integer, TransientGridRef> transientRefs1 = model
-					.getComponentTransientGridRefs(Align.LEFT);
-			Map<Integer, TransientGridRef> transientRefs2 = model
-					.getComponentTransientGridRefs(Align.RIGHT);
-			List<Integer> ids1 = new ArrayList<Integer>(transientRefs1.keySet());
-			List<Integer> ids2 = new ArrayList<Integer>(transientRefs2.keySet());
-			Collections.sort(ids1);
-			Collections.sort(ids2);
-			for (Integer id : ids1) {
-				Element transientElement = doc.createElement(Dom.TRANSIENT);
-				transientElement.setAttribute(Dom.Attribute.TRANSIENT_REF,
-						String.valueOf(id));
-				int usesGrid = transientRefs1.get(id).getGridRef();
-				transientElement.setAttribute(Dom.Attribute.GRID_REF,
-						String.valueOf(usesGrid));
-				transients1.appendChild(transientElement);
-			}
-			for (Integer id : ids2) {
-				Element transientElement = doc.createElement(Dom.TRANSIENT);
-				transientElement.setAttribute(Dom.Attribute.TRANSIENT_REF,
-						String.valueOf(id));
-				int usesGrid = transientRefs2.get(id).getGridRef();
-				transientElement.setAttribute(Dom.Attribute.GRID_REF,
-						String.valueOf(usesGrid));
-				transients2.appendChild(transientElement);
-			}
-
 			// <grid>
-			Map<Integer, Grid> grids = model.getGrids();
+			Map<Integer, Grid> grids = coupling.getGrids();
 			List<Integer> gridIds = new ArrayList<Integer>(grids.keySet());
 			Collections.sort(gridIds);
 			for (Integer id : gridIds) {
@@ -577,30 +560,166 @@ public class XmlDomHandler {
 			}
 
 			// <dates>
+			Dates dates = coupling.getDates();
+			Element startDateElement = doc.createElement(Dom.START_DATE);
+			startDateElement.setTextContent(dates.getStartDate());
+			datesElement.appendChild(startDateElement);
+			Element endDateElement = doc.createElement(Dom.END_DATE);
+			endDateElement.setTextContent(dates.getEndDate());
+			datesElement.appendChild(endDateElement);
+			
 			// <timestep_unit>
-			// TODO get from model
+			String timestepUnit = coupling.getTimestepUnit().toString();
+			timestepUnitElement.setTextContent(timestepUnit);
 
-			// <couple>
-			// for now, we only support one <couple> element
-			Element coupleElement = doc.createElement(Dom.COUPLE);
-			couplesElement.appendChild(coupleElement);
-			// for now, component1 will be the left component, and vice versa
-			// <component1>
-			Element component1Element = doc.createElement(Dom.COMPONENT1);
-			int component1Id = model.getComponentId(Align.LEFT);
-			component1Element.setAttribute(Dom.Attribute.COMPONENT_ID,
-					String.valueOf(component1Id));
-			coupleElement.appendChild(component1Element);
-			// <component2>
-			Element component2Element = doc.createElement(Dom.COMPONENT2);
-			int component2Id = model.getComponentId(Align.RIGHT);
-			component2Element.setAttribute(Dom.Attribute.COMPONENT_ID,
-					String.valueOf(component2Id));
-			coupleElement.appendChild(component2Element);
+			// <couples>
+			Map<String, Couple> couples = coupling.getCouples();
+			List<String> coupleIds = new ArrayList<String>(couples.keySet());
+			Collections.sort(coupleIds);
+			for (String coupleId : coupleIds) {
+				Couple couple = couples.get(coupleId);
+				
+				// <couple>
+				Element coupleElement = doc.createElement(Dom.COUPLE);
+				couplesElement.appendChild(coupleElement);
+				
+				// <component1>
+				int component1Id = couple.getComponent1Id();
+				Element component1Element = doc.createElement(Dom.COMPONENT1);
+				component1Element.setAttribute(Dom.Attribute.COMPONENT_ID, 
+						String.valueOf(component1Id));
+				coupleElement.appendChild(component1Element);
+				
+				// <component2>
+				int component2Id = couple.getComponent2Id();
+				Element component2Element = doc.createElement(Dom.COMPONENT2);
+				component2Element.setAttribute(Dom.Attribute.COMPONENT_ID, 
+						String.valueOf(component2Id));
+				coupleElement.appendChild(component2Element);
+				
+				// <transient_couple>
+				for (TransientCouple transientCouple : couple
+						.getTransientCouples()) {
+					Element transientCoupleElement = doc
+							.createElement(Dom.TRANSIENT_COUPLE);
+					int transientId = transientCouple.getTransientId();
+					transientCoupleElement.setAttribute(
+							Dom.Attribute.TRANSIENT_ID,
+							String.valueOf(transientId));
+					
+					// <source>
+					Element sourceElement = doc.createElement(Dom.SOURCE);
+					int sourceComponentRef = transientCouple
+							.getSourceComponentRef();
+					int sourceTransientGridRef = transientCouple
+							.getSourceTransientGridRefId();
+					sourceElement.setAttribute(Dom.Attribute.COMPONENT_REF,
+							String.valueOf(sourceComponentRef));
+					sourceElement.setAttribute(
+							Dom.Attribute.TRANSIENT_GRID_REF,
+							String.valueOf(sourceTransientGridRef));
+					transientCoupleElement.appendChild(sourceElement);
+					
+					// <target>
+					Element targetElement = doc.createElement(Dom.TARGET);
+					int targetTransientGridRef = transientCouple
+							.getTargetTransientGridRefIf();
+					targetElement.setAttribute(
+							Dom.Attribute.TRANSIENT_GRID_REF,
+							String.valueOf(targetTransientGridRef));
+					transientCoupleElement.appendChild(targetElement);
+					
+					// <timestep>
+					Timestep timestep = transientCouple.getTimestep();
+					Element timestepElement = doc.createElement(Dom.TIMESTEP);
+					transientCoupleElement.appendChild(timestepElement);
+					Element timestepSourceElement = doc
+							.createElement(Dom.SOURCE);
+					String sourceValue = String.valueOf(timestep.getSource());
+					timestepSourceElement.setTextContent(sourceValue);
+					timestepElement.appendChild(timestepSourceElement);
+					Element timestepTargetElement = doc
+							.createElement(Dom.TARGET);
+					String targetValue = String.valueOf(timestep.getTarget());
+					timestepTargetElement.setTextContent(targetValue);
+					timestepElement.appendChild(timestepTargetElement);
+					Element couplingPeriodElement = doc
+							.createElement(Dom.COUPLING_PERIOD);
+					String operation = timestep.getCouplingOperation()
+							.toString();
+					couplingPeriodElement.setAttribute(Dom.Attribute.OPERATION,
+							operation);
+					int couplingPeriod = timestep.getCouplingPeriod();
+					couplingPeriodElement.setTextContent(String
+							.valueOf(couplingPeriod));
+					timestepElement.appendChild(couplingPeriodElement);
+					Element lagElement = doc.createElement(Dom.LAG);
+					int lag = timestep.getLag();
+					lagElement.setTextContent(String.valueOf(lag));
+					timestepElement.appendChild(lagElement);
+					
+					// <interpolation_requirements>
+					Element interpolationRequirementsElement = doc
+							.createElement(Dom.INTERPOLATION_REQUIREMENTS);
+					transientCoupleElement
+							.appendChild(interpolationRequirementsElement);
+					int interpolationDoneBy = transientCouple
+							.getInterpolationDoneBy();
+					interpolationRequirementsElement.setAttribute(
+							Dom.Attribute.INTERPOLATION_DONE_BY,
+							String.valueOf(interpolationDoneBy));
+					List<AbstractInterpolation> interpolations = transientCouple
+							.getInterpolations();
+					for (AbstractInterpolation interpolation : interpolations) {
+						Element interpolationElement = doc
+								.createElement(Dom.INTERPOLATION);
+						interpolationRequirementsElement
+								.appendChild(interpolationElement);
+						String method = interpolation.getInterpolationMethod()
+								.toString();
+						interpolationElement.setAttribute(Dom.Attribute.METHOD,
+								method);
+						for (int i = 0; i < interpolation.getNrOfAttributes(); 
+								i++) {
+							String name = interpolation.getAttributeName(i);
+							String value = interpolation.getAttributeValue(i);
+							interpolationElement.setAttribute(name, value);
+						}
+					}
+					
+					// <debug_mode>
+					Element debugModeElement = doc
+							.createElement(Dom.DEBUG_MODE);
+					transientCoupleElement.appendChild(debugModeElement);
+					DebugMode debugMode = transientCouple.getDebugMode();
+					boolean atSourceBeforeInterpolation = debugMode
+							.isAtSourceBeforeInterpolation();
+					boolean atSourceAfterInterpolation = debugMode
+							.isAtSourceAfterInterpolation();
+					boolean atTarget = debugMode.isAtTarget();
+					debugModeElement.setAttribute(
+							Dom.Attribute.AT_SOURCE_BEFORE_INTERPOLATION,
+							String.valueOf(atSourceBeforeInterpolation));
+					debugModeElement.setAttribute(
+							Dom.Attribute.AT_SOURCE_AFTER_INTERPOLATION,
+							String.valueOf(atSourceAfterInterpolation));
+					debugModeElement.setAttribute(Dom.Attribute.AT_TARGET,
+							String.valueOf(atTarget));
+					
+					// <enforce_write_restart>
+					Element enforceWriteRestartElement = doc
+							.createElement(Dom.ENFORCE_WRITE_RESTART);
+					transientCoupleElement
+							.appendChild(enforceWriteRestartElement);
+					boolean enforceWriteRestart = transientCouple
+							.isEnforceWriteRestart();
+					enforceWriteRestartElement.setTextContent(String
+							.valueOf(enforceWriteRestart));
 
-			// TODO get data from GUI
-			// <transient_couples>
-
+					coupleElement.appendChild(transientCoupleElement);
+				}
+			}
+			
 			// write to xml file
 			TransformerFactory transformerFactory = TransformerFactory
 					.newInstance();

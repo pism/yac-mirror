@@ -1,0 +1,128 @@
+package junit;
+
+import static org.junit.Assert.*;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.junit.Test;
+
+import xml.Component;
+import xml.Couple;
+import xml.Coupling;
+import xml.Dates;
+import xml.Grid;
+import xml.TimestepUnit;
+import xml.Transient;
+
+public class CouplingTest {
+
+	@Test
+	public void testHashCode() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testCoupling() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testCouplingMapOfIntegerComponentMapOfIntegerTransientMapOfIntegerGridDatesTimestepUnitMapOfStringCouple() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testAddComponent() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testAddCouple() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testGetComponents() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testGetTransients() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testGetGrids() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testGetDates() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testGetTimestepUnit() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testGetCouples() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testSetComponents() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testSetTransients() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testSetGrids() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testSetDates() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testSetTimestepUnit() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testSetCouples() {
+		fail("Not yet implemented");
+	}
+
+	@Test
+	public void testEqualsObject() {
+		Coupling coupling1 = createDummyCoupling();
+		Coupling coupling2 = createDummyCoupling();
+		assertEquals(coupling1, coupling2);
+	}
+	
+	@Test
+	public void testEqualsObject_detailed() {
+		// TODO
+		fail("Not yet implemented");
+	}
+
+	private static Coupling createDummyCoupling() {
+		Map<Integer, Component> components = new HashMap<Integer, Component>();
+		Map<Integer, Transient> transients = new HashMap<Integer, Transient>();
+		Map<Integer, Grid> grids = new HashMap<Integer, Grid>();
+		Dates dates = new Dates("start", "end");
+		TimestepUnit timestepUnit = TimestepUnit.DAY;
+		Map<String, Couple> couples = new HashMap<String, Couple>();
+		Coupling coupling = new Coupling(components, transients, grids, dates, timestepUnit, couples);
+		return coupling;
+	}
+}

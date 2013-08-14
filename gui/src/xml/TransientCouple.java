@@ -97,11 +97,11 @@ public class TransientCouple {
 		return targetComponentRef;
 	}
 	
-	public int getSourceTransientRefId() {
+	public int getSourceTransientGridRefId() {
 		return sourceTransientGridRefId;
 	}
 	
-	public int getTargetTransientRefIf() {
+	public int getTargetTransientGridRefIf() {
 		return targetTransientGridRefId;
 	}
 	

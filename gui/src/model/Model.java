@@ -162,7 +162,7 @@ public class Model {
 
 			// sourceIndex
 			int sourceTransientGridRefId = transientCouple
-					.getSourceTransientRefId();
+					.getSourceTransientGridRefId();
 			TransientGridRef sourceTransientGridRef = sourceHalf.component
 					.getTransientGridRefs().get(sourceTransientGridRefId);
 			int sourceIndex = sourceHalf.transientGridRefs
@@ -170,7 +170,7 @@ public class Model {
 
 			// targetIndex
 			int targetTransientGridRefId = transientCouple
-					.getTargetTransientRefIf();
+					.getTargetTransientGridRefIf();
 			TransientGridRef targetTransientGridRef = targetHalf.component
 					.getTransientGridRefs().get(targetTransientGridRefId);
 			int targetIndex = targetHalf.transientGridRefs
@@ -194,6 +194,10 @@ public class Model {
 		connections = new Connections();
 		activeCoupleId = null;
 		coupling = new Coupling();
+	}
+	
+	public Coupling getCoupling() {
+		return coupling;
 	}
 
 	public int getSize(Align align) {

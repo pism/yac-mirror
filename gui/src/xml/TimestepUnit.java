@@ -29,16 +29,19 @@ public enum TimestepUnit {
 	
 	public static TimestepUnit objectFromString(String name) {
 		if (name == null) return null;
-		if (SECOND.equals(name)) return SECOND;
-		else if (MINUTE.equals(name)) return MINUTE;
-		else if (HOUR.equals(name)) return HOUR;
-		else if (DAY.equals(name)) return DAY;
-		else if (MONTH.equals(name)) return MONTH;
-		else if (YEAR.equals(name)) return YEAR;
-		else if (MILLISECOND.equals(name)) return MILLISECOND;
+		if (name.equals(SECOND.name)) return SECOND;
+		else if (name.equals(MINUTE.name)) return MINUTE;
+		else if (name.equals(HOUR.name)) return HOUR;
+		else if (name.equals(DAY.name)) return DAY;
+		else if (name.equals(MONTH.name)) return MONTH;
+		else if (name.equals(YEAR.name)) return YEAR;
+		else if (name.equals(MILLISECOND.name)) return MILLISECOND;
 		return null;
 	}
 	
+	/**
+	 * @return String representation of TimestepUnit, e.g. "second".
+	 */
 	@Override
 	public String toString() {
 		return name;

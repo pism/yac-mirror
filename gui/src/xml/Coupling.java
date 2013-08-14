@@ -165,6 +165,81 @@ public class Coupling {
 		this.couples = couples;
 	}
 
+	/* (non-Javadoc)
+	 * @see java.lang.Object#hashCode()
+	 */
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result
+				+ ((components == null) ? 0 : components.hashCode());
+		result = prime * result + ((couples == null) ? 0 : couples.hashCode());
+		result = prime * result + ((dates == null) ? 0 : dates.hashCode());
+		result = prime * result + ((grids == null) ? 0 : grids.hashCode());
+		result = prime * result
+				+ ((timestepUnit == null) ? 0 : timestepUnit.hashCode());
+		result = prime * result
+				+ ((transients == null) ? 0 : transients.hashCode());
+		return result;
+	}
+
+	/* (non-Javadoc)
+	 * @see java.lang.Object#equals(java.lang.Object)
+	 */
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (!(obj instanceof Coupling)) {
+			return false;
+		}
+		Coupling other = (Coupling) obj;
+		if (components == null) {
+			if (other.components != null) {
+				return false;
+			}
+		} else if (!components.equals(other.components)) {
+			return false;
+		}
+		if (couples == null) {
+			if (other.couples != null) {
+				return false;
+			}
+		} else if (!couples.equals(other.couples)) {
+			return false;
+		}
+		if (dates == null) {
+			if (other.dates != null) {
+				return false;
+			}
+		} else if (!dates.equals(other.dates)) {
+			return false;
+		}
+		if (grids == null) {
+			if (other.grids != null) {
+				return false;
+			}
+		} else if (!grids.equals(other.grids)) {
+			return false;
+		}
+		if (timestepUnit != other.timestepUnit) {
+			return false;
+		}
+		if (transients == null) {
+			if (other.transients != null) {
+				return false;
+			}
+		} else if (!transients.equals(other.transients)) {
+			return false;
+		}
+		return true;
+	}
+
 	private boolean transientsContain(String transientStandardName) {
 		for (Transient t : transients.values()) {
 			if (t.getTransientStandardName().equals(transientStandardName)) {

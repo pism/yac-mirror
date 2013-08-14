@@ -63,7 +63,7 @@ public class Interpolation {
 	public static class Average extends AbstractInterpolation {
 		private MaskHandling maskHandling;		
 		public Average(MaskHandling maskHandling) {
-			nrOfAttributes = 0;
+			nrOfAttributes = 1;
 			method = InterpolationMethod.AVERAGE;
 			this.maskHandling = maskHandling;
 		}
