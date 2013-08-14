@@ -800,6 +800,7 @@ void yac_cput_ ( int const field_id,
                  int const nbr_hor_points,
                  int const nbr_vrt_bundles,
                  double *send_field,   // send_field[nSubdomains][nPointSets][Points]
+                 int    *info,
                  int    *ierr ) {
 
   /* Needed to transfer from Fortran data structure to C */
@@ -845,7 +846,7 @@ void yac_cput_ ( int const field_id,
      to pass the pointer. Upon return the real data should have been saved by
      the comm_bsend of the MPI if not already communicated to the remote process */
 
-  yac_cput ( field_id, nbr_hor_points, nbr_vrt_bundles, send_field_, ierr );
+  yac_cput ( field_id, nbr_hor_points, nbr_vrt_bundles, send_field_, info, ierr );
 
   for (i = 0; i < num_subdomains; ++i)
     free(send_field_[i]);
@@ -860,6 +861,7 @@ void yac_cput ( int const field_id,
                 int const nbr_hor_points,
                 int const nbr_vrt_bundles,
                 double ***send_field,   // send_field[nSubdomains][nPointSets][Points]
+                int    *info,
                 int    *ierr ) {
 
   /** 
@@ -869,6 +871,7 @@ void yac_cput ( int const field_id,
 
   struct coupling_field *cpl_field;
 
+  *info = 0;
   *ierr = -1;
 
   unsigned i, j, m;
@@ -919,9 +922,21 @@ void yac_cput ( int const field_id,
       }
     }
 
-  /* --------------------------------------------------------------------
-     First deal with instant sends
-     -------------------------------------------------------------------- */
+    /* --------------------------------------------------------------------
+       If it is time for restart, set appropriate flags and return
+       -------------------------------------------------------------------- */
+
+       if ( action == RESTART ) {
+
+          *info = RESTART;
+          *ierr = 0;
+
+          return;
+       }
+
+    /* --------------------------------------------------------------------
+       First deal with instant sends
+       -------------------------------------------------------------------- */
 
     if ( get_event_time_operation(event_id) == INSTANT ) {
 
