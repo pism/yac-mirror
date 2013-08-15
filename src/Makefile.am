@@ -127,11 +127,40 @@ libyac_a_SOURCES = 							\
 	xml/config_xml.c                                                \
 	xml/config_xml.h						\
 	xml/interpolation_enum.c                                        \
-	xml/interpolation_enum.h
+	xml/interpolation_enum.h                                        \
+        mtime/include/libmtime.h                                        \
+        mtime/include/mtime_calendar360day.h                            \
+        mtime/include/mtime_calendar365day.h                            \
+        mtime/include/mtime_calendarGregorian.h                         \
+        mtime/include/mtime_calendar.h                                  \
+        mtime/include/mtime_date.h                                      \
+        mtime/include/mtime_datetime.h                                  \
+        mtime/include/mtime_eventHandling.h                             \
+        mtime/include/mtime_eventList.h                                 \
+        mtime/include/mtime_iso8601.h                                   \
+        mtime/include/mtime_julianDay.h                                 \
+        mtime/include/mtime_timedelta.h                                 \
+        mtime/include/mtime_time.h                                      \
+        mtime/include/orbit.h                                           \
+        mtime/src/kepler.c                                              \
+        mtime/src/mtime_calendar360day.c                                \
+        mtime/src/mtime_calendar365day.c                                \
+        mtime/src/mtime_calendar.c                                      \
+        mtime/src/mtime_calendarGregorian.c                             \
+        mtime/src/mtime_date.c                                          \
+        mtime/src/mtime_datetime.c                                      \
+        mtime/src/mtime_eventHandling.c                                 \
+        mtime/src/mtime_eventList.c                                     \
+        mtime/src/mtime_iso8601.c                                       \
+        mtime/src/mtime_julianDay.c                                     \
+        mtime/src/mtime_time.c                                          \
+        mtime/src/mtime_timedelta.c                                     \
+        mtime/src/orbit.c                                               \
+        mtime/src/vsop87.c
 
 AM_FCFLAGS = -I$(srcdir)/../src/xml
 
-AM_CFLAGS = -I$(srcdir)/../src/xml $(XML2_C_INCLUDE)
+AM_CFLAGS = -I$(srcdir)/../src/xml -I$(srcdir)/../src/mtime/include $(XML2_C_INCLUDE)
 
 if ! use_iso_c_fortran
 AM_FCFLAGS += $(FPP_DEFOPT)__WITHOUT_ISO_C_BINDING
