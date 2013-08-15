@@ -128,7 +128,6 @@ libyac_a_SOURCES = 							\
 	xml/config_xml.h						\
 	xml/interpolation_enum.c                                        \
 	xml/interpolation_enum.h                                        \
-        mtime/include/libmtime.h                                        \
         mtime/include/mtime_calendar360day.h                            \
         mtime/include/mtime_calendar365day.h                            \
         mtime/include/mtime_calendarGregorian.h                         \
@@ -141,8 +140,6 @@ libyac_a_SOURCES = 							\
         mtime/include/mtime_julianDay.h                                 \
         mtime/include/mtime_timedelta.h                                 \
         mtime/include/mtime_time.h                                      \
-        mtime/include/orbit.h                                           \
-        mtime/src/kepler.c                                              \
         mtime/src/mtime_calendar360day.c                                \
         mtime/src/mtime_calendar365day.c                                \
         mtime/src/mtime_calendar.c                                      \
@@ -154,9 +151,7 @@ libyac_a_SOURCES = 							\
         mtime/src/mtime_iso8601.c                                       \
         mtime/src/mtime_julianDay.c                                     \
         mtime/src/mtime_time.c                                          \
-        mtime/src/mtime_timedelta.c                                     \
-        mtime/src/orbit.c                                               \
-        mtime/src/vsop87.c
+        mtime/src/mtime_timedelta.c
 
 AM_FCFLAGS = -I$(srcdir)/../src/xml
 
