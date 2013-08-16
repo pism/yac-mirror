@@ -78,6 +78,13 @@ public class LittleHelper {
 		return sorted;
 	}
 	
+	public static List<Component> sortByComponentId(
+			List<Component> components) {
+		List<Component> sorted = new ArrayList<Component>(components);
+		Collections.sort(sorted, Component.idComparator);
+		return sorted;
+	}
+	
 	public static List<String> getTransientStandardNames(
 			Map<Integer, Transient> transients) {
 		List<String> transientStandardNames = new ArrayList<String>();

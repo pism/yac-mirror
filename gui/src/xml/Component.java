@@ -1,5 +1,6 @@
 package xml;
 
+import java.util.Comparator;
 import java.util.Map;
 
 import xml.Dom.Schema;
@@ -21,6 +22,17 @@ public class Component {
 	
 	/** Grid.id : Grid. Only for component.xsd */
 	private Map<Integer, Grid> grids;
+	
+	/**
+	 * Compares two Component by their id value.
+	 */
+	public static Comparator<Component> idComparator = 
+			new Comparator<Component>() {
+		@Override
+		public int compare(Component component1, Component component2) {
+			return (component1.id - component2.id);
+		}
+	};
 	
 	/**
 	 * Constructor creates a Component validating to component.xsd.
@@ -97,6 +109,95 @@ public class Component {
 
 	public Map<Integer, Grid> getGrids() {
 		return grids;
+	}
+
+	/* (non-Javadoc)
+	 * @see java.lang.Object#hashCode()
+	 */
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((grids == null) ? 0 : grids.hashCode());
+		result = prime * result + id;
+		result = prime * result + ((model == null) ? 0 : model.hashCode());
+		result = prime * result + ((name == null) ? 0 : name.hashCode());
+		result = prime * result + ((schema == null) ? 0 : schema.hashCode());
+		result = prime * result
+				+ ((simulated == null) ? 0 : simulated.hashCode());
+		result = prime
+				* result
+				+ ((transientGridRefs == null) ? 0 : transientGridRefs
+						.hashCode());
+		result = prime * result
+				+ ((transients == null) ? 0 : transients.hashCode());
+		return result;
+	}
+
+	/* (non-Javadoc)
+	 * @see java.lang.Object#equals(java.lang.Object)
+	 */
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (!(obj instanceof Component)) {
+			return false;
+		}
+		Component other = (Component) obj;
+		if (grids == null) {
+			if (other.grids != null) {
+				return false;
+			}
+		} else if (!grids.equals(other.grids)) {
+			return false;
+		}
+		if (id != other.id) {
+			return false;
+		}
+		if (model == null) {
+			if (other.model != null) {
+				return false;
+			}
+		} else if (!model.equals(other.model)) {
+			return false;
+		}
+		if (name == null) {
+			if (other.name != null) {
+				return false;
+			}
+		} else if (!name.equals(other.name)) {
+			return false;
+		}
+		if (schema != other.schema) {
+			return false;
+		}
+		if (simulated == null) {
+			if (other.simulated != null) {
+				return false;
+			}
+		} else if (!simulated.equals(other.simulated)) {
+			return false;
+		}
+		if (transientGridRefs == null) {
+			if (other.transientGridRefs != null) {
+				return false;
+			}
+		} else if (!transientGridRefs.equals(other.transientGridRefs)) {
+			return false;
+		}
+		if (transients == null) {
+			if (other.transients != null) {
+				return false;
+			}
+		} else if (!transients.equals(other.transients)) {
+			return false;
+		}
+		return true;
 	}
 
 }

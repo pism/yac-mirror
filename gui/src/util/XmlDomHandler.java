@@ -19,8 +19,6 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
-import model.Model;
-
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NamedNodeMap;
@@ -48,8 +46,12 @@ public class XmlDomHandler {
 
 	protected Document dom;
 	protected Schema schema;
-
-	public XmlDomHandler(String filename) {
+	
+	/**
+	 * @param filename	Path to xml file to be parsed
+	 * @throws XmlDomHandlerException if file is malformed (does not validate)
+	 */
+	public XmlDomHandler(String filename) throws XmlDomHandlerException {
 		parseXml(filename);
 	}
 
@@ -58,8 +60,9 @@ public class XmlDomHandler {
 	 * TODO: error handling: allow different exceptions, not error
 	 * 
 	 * @param filename
+	 * @throws XmlDomHandlerException 
 	 */
-	public void parseXml(String filename) {
+	public void parseXml(String filename) throws XmlDomHandlerException {
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
 		factory.setValidating(true);
 		factory.setNamespaceAware(true);
@@ -73,24 +76,31 @@ public class XmlDomHandler {
 			dom = builder.parse(filename);
 			determineSchema();
 		} catch (ParserConfigurationException e) {
-			throw new Error(e);
+			ConsoleErrorHandler.error(e.getMessage());
+			throw new XmlDomHandlerException(e.getMessage());
 		} catch (SAXException e) {
-			throw new Error(e);
+			ConsoleErrorHandler.error(e.getMessage());
+			throw new XmlDomHandlerException(e.getMessage());
 		} catch (IOException e) {
-			throw new Error(e);
+			ConsoleErrorHandler.error(e.getMessage());
+			throw new XmlDomHandlerException(e.getMessage());
 		}
 	}
 
 	/**
-	 * Returns null if DOM does not validate to component.xsd.
+	 * Creates a {@link Component} from this XmlDomHandler's {@link Document} 
+	 * that validates against component.xsd.
 	 * 
-	 * @return
+	 * @return built Component
+	 * @throws XmlDomHandlerException if DOM does not validate to 
+	 * component.xsd
 	 */
-	public Component buildComponent() {
+	public Component buildComponent() throws XmlDomHandlerException {
 		if (schema != Schema.COMPONENT) {
-			ConsoleErrorHandler
-					.error("DOM does not hold xml validating to component.xsd.");
-			return null;
+			String message = "DOM does not hold xml validating to " +
+					"component.xsd.";
+			ConsoleErrorHandler.error(message);
+			throw new XmlDomHandlerException(message);
 		}
 
 		// <id>
@@ -110,7 +120,8 @@ public class XmlDomHandler {
 		String simulated = simulateds.item(0).getTextContent();
 
 		// <transient_grid_refs>
-		Map<Integer, TransientGridRef> transientGridRefs = new HashMap<Integer, TransientGridRef>();
+		Map<Integer, TransientGridRef> transientGridRefs = 
+				new HashMap<Integer, TransientGridRef>();
 		NodeList transientRefNodes = dom
 				.getElementsByTagName(Dom.TRANSIENT_GRID_REF);
 		for (int i = 0; i < transientRefNodes.getLength(); i++) {
@@ -159,15 +170,19 @@ public class XmlDomHandler {
 	}
 
 	/**
-	 * Creates Coupling from xml DOM that validates to coupling.xsd.
+	 * Creates {@link Coupling} from this XmlDomHandler's {@link Document} that 
+	 * validates against coupling.xsd.
 	 * 
-	 * @return Coupling or null if DOM does not validate against coupling.xml
+	 * @return built Coupling
+	 * @throws XmlDomHandlerException if DOM does not validate against 
+	 * coupling.xml
 	 */
-	public Coupling buildCoupling() {
+	public Coupling buildCoupling() throws XmlDomHandlerException {
 		if (schema != Schema.COUPLING) {
-			ConsoleErrorHandler
-					.error("DOM does not hold xml validating to coupling.xsd.");
-			return null;
+			String message = "DOM does not hold xml validating to " +
+					"coupling.xsd.";
+			ConsoleErrorHandler.error(message);
+			throw new XmlDomHandlerException(message);
 		}
 
 		// <components>
@@ -304,7 +319,6 @@ public class XmlDomHandler {
 				// <source>
 				Element sourceElement = (Element) transientCoupleElement
 						.getElementsByTagName(Dom.SOURCE).item(0);
-				// TODO check if component_ref == [1,2]
 				int sourceComponentRef = Integer.parseInt(sourceElement
 						.getAttribute(Dom.Attribute.COMPONENT_REF));
 				int sourceTransientGridRef = Integer.parseInt(sourceElement
@@ -344,7 +358,6 @@ public class XmlDomHandler {
 				Element interpolationRequirementsElement = (Element) transientCoupleElement
 						.getElementsByTagName(Dom.INTERPOLATION_REQUIREMENTS)
 						.item(0);
-				// TODO check if component_ref == [1,2]
 				int interpolationDoneBy = Integer
 						.parseInt(interpolationRequirementsElement
 								.getAttribute(Dom.Attribute.INTERPOLATION_DONE_BY));
@@ -437,12 +450,21 @@ public class XmlDomHandler {
 		return coupling;
 	}
 
+	/**
+	 * Writes given {@link Coupling} to given File, producing an xml file that 
+	 * validates against coupling.xsd.
+	 * 
+	 * @param destination	the File to write to, must not be null
+	 * @param coupling		the Coupling to write to File
+	 * @throws XmlDomHandlerException if destination is null
+	 */
 	public static void writeCouplingToFile(File destination, 
-			Coupling coupling) {
+			Coupling coupling) throws XmlDomHandlerException {
 
 		if (destination == null) {
-			ConsoleErrorHandler.error("File destination is null.");
-			return;
+			String message = "File destination is null.";
+			ConsoleErrorHandler.error(message);
+			throw new XmlDomHandlerException(message);
 		}
 
 		try {
@@ -479,8 +501,10 @@ public class XmlDomHandler {
 			rootElement.appendChild(couplesElement);
 
 			// <component>
-			// TODO sequence -> sort
-			for (Component component : coupling.getComponents().values()) {
+			List<Component> components = new ArrayList<Component>(coupling
+					.getComponents().values());
+			LittleHelper.sortByComponentId(components);
+			for (Component component : components) {
 				Element componentElement = doc.createElement(Dom.COMPONENT);
 				componentsElement.appendChild(componentElement);
 				
@@ -513,9 +537,11 @@ public class XmlDomHandler {
 				componentElement.appendChild(transientGridRefsElement);
 				Map<Integer, TransientGridRef> transientGridRefs = component
 						.getTransientGridRefs();
-				// TODO sequence -> sort
-				for (TransientGridRef transientGridRef : transientGridRefs
-						.values()) {
+				List<TransientGridRef> transientGridRefList = 
+						new ArrayList<TransientGridRef>(transientGridRefs
+								.values());
+				LittleHelper.sortByTransientRef(transientGridRefList);
+				for (TransientGridRef transientGridRef : transientGridRefList) {
 					Element transientGridRefElement = doc
 							.createElement(Dom.TRANSIENT_GRID_REF);
 					transientGridRefsElement.appendChild(
@@ -687,6 +713,15 @@ public class XmlDomHandler {
 						}
 					}
 					
+					// <mask_value> (optional)
+					if (transientCouple.getMaskValue() != null) {
+						Element maskValueElement = doc
+								.createElement(Dom.MASK_VALUE);
+						maskValueElement.setTextContent(String
+								.valueOf(transientCouple.getMaskValue()));
+						transientCoupleElement.appendChild(maskValueElement);
+					}
+					
 					// <debug_mode>
 					Element debugModeElement = doc
 							.createElement(Dom.DEBUG_MODE);
@@ -742,16 +777,25 @@ public class XmlDomHandler {
 		}
 	}
 
-	private void determineSchema() {
+	/**
+	 * Checks whether this XmlDomHandler's {@link Document} is of type 
+	 * {@link Schema#COUPLING} or {@link Schema#COMPONENT}, and assigns private 
+	 * member {@link #schema} to it.
+	 * 
+	 * @throws XmlDomHandlerException if Document is neither of type 
+	 * {@link Schema#COMPONENT} nor of type {@link Schema#COMPONENT}
+	 */
+	private void determineSchema() throws XmlDomHandlerException {
 		String rootName = dom.getDocumentElement().getNodeName();
 		if (rootName.equals(Dom.COUPLING)) {
 			schema = Schema.COUPLING;
 		} else if (rootName.equals(Dom.COMPONENT)) {
 			schema = Schema.COMPONENT;
 		} else {
-			throw new Error(
-					"Root element should either be 'coupling' or 'component' but is '"
-							+ rootName + "'.");
+			String message = "Root element should either be 'coupling' or " +
+					"'component' but is '" + rootName + "'.";
+			ConsoleErrorHandler.error(message);
+			throw new XmlDomHandlerException(message);
 		}
 	}
 

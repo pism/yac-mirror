@@ -106,13 +106,9 @@ public class CouplingTest {
 	public void testEqualsObject() {
 		Coupling coupling1 = createDummyCoupling();
 		Coupling coupling2 = createDummyCoupling();
+		Coupling coupling3 = new Coupling();
 		assertEquals(coupling1, coupling2);
-	}
-	
-	@Test
-	public void testEqualsObject_detailed() {
-		// TODO
-		fail("Not yet implemented");
+		assertFalse(coupling1.equals(coupling3));
 	}
 
 	private static Coupling createDummyCoupling() {
@@ -122,7 +118,8 @@ public class CouplingTest {
 		Dates dates = new Dates("start", "end");
 		TimestepUnit timestepUnit = TimestepUnit.DAY;
 		Map<String, Couple> couples = new HashMap<String, Couple>();
-		Coupling coupling = new Coupling(components, transients, grids, dates, timestepUnit, couples);
+		Coupling coupling = new Coupling(components, transients, grids, dates,
+				timestepUnit, couples);
 		return coupling;
 	}
 }

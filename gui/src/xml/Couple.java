@@ -29,5 +29,51 @@ public class Couple {
 
 	public List<TransientCouple> getTransientCouples() {
 		return transientCouples;
+	}
+
+	/* (non-Javadoc)
+	 * @see java.lang.Object#hashCode()
+	 */
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + component1Id;
+		result = prime * result + component2Id;
+		result = prime
+				* result
+				+ ((transientCouples == null) ? 0 : transientCouples.hashCode());
+		return result;
+	}
+
+	/* (non-Javadoc)
+	 * @see java.lang.Object#equals(java.lang.Object)
+	 */
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (!(obj instanceof Couple)) {
+			return false;
+		}
+		Couple other = (Couple) obj;
+		if (component1Id != other.component1Id) {
+			return false;
+		}
+		if (component2Id != other.component2Id) {
+			return false;
+		}
+		if (transientCouples == null) {
+			if (other.transientCouples != null) {
+				return false;
+			}
+		} else if (!transientCouples.equals(other.transientCouples)) {
+			return false;
+		}
+		return true;
 	}	
 }

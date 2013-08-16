@@ -13,6 +13,7 @@ import javax.swing.SwingUtilities;
 import util.Align;
 import util.ConsoleErrorHandler;
 import util.XmlDomHandler;
+import util.XmlDomHandlerException;
 import xml.Component;
 import xml.Coupling;
 import gui.ComponentPanel;
@@ -98,12 +99,19 @@ public class GuiController {
 		if (couplingFile == null) {
 			return;
 		}
-		XmlDomHandler domHandler = new XmlDomHandler(couplingFile.getPath());
-		Coupling coupling = domHandler.buildCoupling();
-		model.loadCoupling(coupling);
-		updateGuiWithCoupling();
-		saveDestination = couplingFile;
-
+		
+		try {
+			XmlDomHandler domHandler = new XmlDomHandler(couplingFile
+					.getPath());
+			Coupling coupling = domHandler.buildCoupling();
+			model.loadCoupling(coupling);
+			updateGuiWithCoupling();
+			saveDestination = couplingFile;
+		} catch (XmlDomHandlerException e) {
+			// TODO sinnvoller, etwas anderes zu machen?
+			throw new Error(e);
+		}
+		
 		goToStateFullyLoaded();
 	}
 
@@ -118,10 +126,16 @@ public class GuiController {
 			// TODO error message
 			return;
 		}
-		XmlDomHandler domHandler = new XmlDomHandler(componentFile.getPath());
-		Component component = domHandler.buildComponent();
-		model.loadComponent(component, align);
-		updateGuiWithComponent(align);
+		
+		try {
+			XmlDomHandler domHandler = new XmlDomHandler(componentFile.getPath());
+			Component component = domHandler.buildComponent();
+			model.loadComponent(component, align);
+			updateGuiWithComponent(align);
+		} catch (XmlDomHandlerException e) {
+			// TODO sinnvoller, etwas anderes zu machen?
+			throw new Error(e);
+		}
 
 		switch (state) {
 		case EMPTY:
@@ -165,7 +179,12 @@ public class GuiController {
 			return;
 		}
 		saveDestination = destination;
-		XmlDomHandler.writeCouplingToFile(destination, model.getCoupling());
+		try {
+			XmlDomHandler.writeCouplingToFile(destination, model.getCoupling());
+		} catch (XmlDomHandlerException e) {
+			// TODO sinnvoller, etwas anderes zu machen?
+			throw new Error(e);
+		}
 	}
 
 	/**
@@ -175,8 +194,13 @@ public class GuiController {
 		if (saveDestination == null) {
 			saveCouplingAs();
 		} else {
-			XmlDomHandler.writeCouplingToFile(saveDestination,
-					model.getCoupling());
+			try {
+				XmlDomHandler.writeCouplingToFile(saveDestination, 
+						model.getCoupling());
+			} catch (XmlDomHandlerException e) {
+				// TODO sinnvoller, etwas anderes zu machen?
+				throw new Error(e);
+			}
 		}
 	}
 

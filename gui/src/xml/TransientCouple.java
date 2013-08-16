@@ -128,5 +128,97 @@ public class TransientCouple {
 	public boolean isEnforceWriteRestart() {
 		return enforceWriteRestart;
 	}
+
+	/* (non-Javadoc)
+	 * @see java.lang.Object#hashCode()
+	 */
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result
+				+ ((debugMode == null) ? 0 : debugMode.hashCode());
+		result = prime * result + (enforceWriteRestart ? 1231 : 1237);
+		result = prime * result + interpolationDoneBy;
+		result = prime * result
+				+ ((interpolations == null) ? 0 : interpolations.hashCode());
+		result = prime * result
+				+ ((maskValue == null) ? 0 : maskValue.hashCode());
+		result = prime * result + sourceComponentRef;
+		result = prime * result + sourceTransientGridRefId;
+		result = prime * result + targetComponentRef;
+		result = prime * result + targetTransientGridRefId;
+		result = prime * result
+				+ ((timestep == null) ? 0 : timestep.hashCode());
+		result = prime * result + transientId;
+		return result;
+	}
+
+	/* (non-Javadoc)
+	 * @see java.lang.Object#equals(java.lang.Object)
+	 */
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (!(obj instanceof TransientCouple)) {
+			return false;
+		}
+		TransientCouple other = (TransientCouple) obj;
+		if (debugMode == null) {
+			if (other.debugMode != null) {
+				return false;
+			}
+		} else if (!debugMode.equals(other.debugMode)) {
+			return false;
+		}
+		if (enforceWriteRestart != other.enforceWriteRestart) {
+			return false;
+		}
+		if (interpolationDoneBy != other.interpolationDoneBy) {
+			return false;
+		}
+		if (interpolations == null) {
+			if (other.interpolations != null) {
+				return false;
+			}
+		} else if (!interpolations.equals(other.interpolations)) {
+			return false;
+		}
+		if (maskValue == null) {
+			if (other.maskValue != null) {
+				return false;
+			}
+		} else if (!maskValue.equals(other.maskValue)) {
+			return false;
+		}
+		if (sourceComponentRef != other.sourceComponentRef) {
+			return false;
+		}
+		if (sourceTransientGridRefId != other.sourceTransientGridRefId) {
+			return false;
+		}
+		if (targetComponentRef != other.targetComponentRef) {
+			return false;
+		}
+		if (targetTransientGridRefId != other.targetTransientGridRefId) {
+			return false;
+		}
+		if (timestep == null) {
+			if (other.timestep != null) {
+				return false;
+			}
+		} else if (!timestep.equals(other.timestep)) {
+			return false;
+		}
+		if (transientId != other.transientId) {
+			return false;
+		}
+		return true;
+	}
 	
 }

@@ -85,4 +85,54 @@ public class Timestep {
 	public void setLag(int lag) {
 		this.lag = lag;
 	}
+	
+	/* (non-Javadoc)
+	 * @see java.lang.Object#hashCode()
+	 */
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime
+				* result
+				+ ((couplingOperation == null) ? 0 : couplingOperation
+						.hashCode());
+		result = prime * result + couplingPeriod;
+		result = prime * result + lag;
+		result = prime * result + source;
+		result = prime * result + target;
+		return result;
+	}
+	/* (non-Javadoc)
+	 * @see java.lang.Object#equals(java.lang.Object)
+	 */
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (!(obj instanceof Timestep)) {
+			return false;
+		}
+		Timestep other = (Timestep) obj;
+		if (couplingOperation != other.couplingOperation) {
+			return false;
+		}
+		if (couplingPeriod != other.couplingPeriod) {
+			return false;
+		}
+		if (lag != other.lag) {
+			return false;
+		}
+		if (source != other.source) {
+			return false;
+		}
+		if (target != other.target) {
+			return false;
+		}
+		return true;
+	}
 }
