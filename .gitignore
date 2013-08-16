@@ -25,3 +25,4 @@ a.out
 .project
 .cproject
 .autotools
+/gui/.settings
