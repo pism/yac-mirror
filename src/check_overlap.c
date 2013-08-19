@@ -1462,9 +1462,9 @@ static int intersect (struct edge const edge_a, struct edge const edge_b,
    return 0;
 }
 
-static int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
-                          enum edge_type edge_type_b, double c[3], double d[3],
-                          double p[3], double q[3]) {
+int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
+                   enum edge_type edge_type_b, double c[3], double d[3],
+                   double p[3], double q[3]) {
 
    int switch_edges;
 
@@ -1529,6 +1529,11 @@ static int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
    // compute the intersection between both circles
    if (switch_edges) ret_value = intersect_func(a, b, c, d, p, q);
    else              ret_value = intersect_func(c, d, a, b, p, q);
+
+   if (switch_edges)
+      ret_value = (ret_value & (~(1 + 2 + 4 + 8))) +
+                  ((ret_value & (1 + 2)) << 2) +
+                  ((ret_value & (4 + 8)) >> 2);
 
    return ret_value;
 }
