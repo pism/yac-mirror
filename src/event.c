@@ -1,3 +1,4 @@
+#define VERBOSE
 /**
  * @file event.c
  *
@@ -38,43 +39,6 @@ int yac_number_of_events;
 
 /* ---------------------------------------------------------------------- */
 
-void event_init_time ( struct event * event ) {
-
-  event->julian.final.day      = 0;
-  event->julian.final.second   = 0;
-
-  event->julian.current.day    = 0;
-  event->julian.current.second = 0;
-
-}
-
-/* ---------------------------------------------------------------------- */
-
-void event_add_time ( struct event * event, struct timeFormat addtime ) {
-
-  long days_to_add;
-  long seconds_to_add;
-  long day_residuum;
-
-  seconds_to_add = addtime.day*SECONDS_PER_DAY + addtime.second;
-
-  day_residuum = addtime.second / SECONDS_PER_DAY;
-  days_to_add = addtime.day + day_residuum;
-
-  seconds_to_add = seconds_to_add - day_residuum * SECONDS_PER_DAY ;
-
-  event->julian.current.day    = event->julian.current.day    + days_to_add;
-  event->julian.current.second = event->julian.current.second + seconds_to_add;
-
-  if ( event->julian.current.second > SECONDS_PER_DAY ) {
-    event->julian.current.second = event->julian.current.second - SECONDS_PER_DAY;
-    ++event->julian.current.day;
-  }
-
-}
-
-/* ---------------------------------------------------------------------- */
-
 void event_init ( int * event_id ) {
 
   struct event * event;
@@ -87,16 +51,12 @@ void event_init ( int * event_id ) {
 
   *event_id = pointer_to_unique_id(event);
 
-  /* initialise the struct */
+  /* initialise the event struct */
 
-  event->is_set          = 0;
-  event->coupling_period = 0;
-  event->time_step       = 0;
-  event->elapsed_time    = 0;
-  event->lag             = 0;
-  event->time_operation  = INSTANT;
+  event->is_set             = 0;
+  event->lag                = 0;
 
-  event_init_time ( event );
+  event->time_operation     = INSTANT;
 
   ++yac_number_of_events;
 
@@ -104,68 +64,86 @@ void event_init ( int * event_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-void event_free ( int event_id ) {
-  struct event * event;
-  event = unique_id_to_pointer(event_id);
-  free(event);
-  --yac_number_of_events;
-}
-
-/* ---------------------------------------------------------------------- */
-
 void event_add ( int event_id,
-                 int coupling_period,
-                 int time_step,
+                 int delta_model_time,
+                 int delta_coupling_time,
                  int lag,
                  enum reduction_type time_operation, 
-                 struct timeFormat current,
-                 struct timeFormat final ) {
+                 char * startdate,
+                 char * stopdate ) {
+
+  /* Get the event from the handle */
 
   struct event * event;
-  struct timeFormat addtime;
-
   event = unique_id_to_pointer(event_id);
 
   /* check for free event handles is the existing list */
 
-  if ( event->is_set != 0 )
-    printf ("Event is not initialised. We should better stop here.\n");
+  if ( event->is_set != 0 ) {
+    printf ("event_add: Event is not initialised or event_add has\n");
+    printf ("           already been called for this event.\n");
+  }
 
   /* set the event triggering parameters */
 
-  event->is_set          = 1;
-  event->coupling_period = coupling_period;
-  event->time_step       = time_step;
-  event->lag             = lag;
-  event->time_operation  = time_operation;
+  event->is_set             = 1;
+  event->model_time_step    = newRawTimeDelta ( '+', 0, 0, 0, 0, 0, delta_model_time, 0);
+  event->coupling_time_step = newRawTimeDelta ( '+', 0, 0, 0, 0, 0, delta_coupling_time, 0);
+  event->lag                = lag;
+  event->time_operation     = time_operation;
 
-  event->julian.current.day    = current.day;
-  event->julian.current.second = current.second;
+  event->startdate          = newDateTime(startdate);
+  event->currentdate        = newDateTime(startdate);
+  event->stopdate           = newDateTime(stopdate);
 
-  event->julian.final.day      = final.day;
-  event->julian.final.second   = final.second;
+  char datetime_str[MAX_DATETIME_STR_LEN];
+  char timedelta_str[MAX_TIMEDELTA_STR_LEN];
 
-  if ( lag < 0 )
+  event->coupling           = newEvent("Coupling", startdate, startdate, stopdate,
+                                        timedeltaToString(event->coupling_time_step,timedelta_str) );
+#ifdef VERBOSE
+  printf ("event add for event ID %d \n", event_id );
+  printf ("- start   date:    %s\n", datetimeToString(event->startdate,datetime_str) );
+  printf ("- current date:    %s\n", datetimeToString(event->currentdate,datetime_str) );
+  printf ("- stop    date:    %s\n", datetimeToString(event->stopdate,datetime_str) );
+  printf ("- model    time step: %s\n", timedeltaToString(event->model_time_step,timedelta_str) );
+  printf ("- coupling time step: %s\n", timedeltaToString(event->coupling_time_step,timedelta_str) );
+#endif
+
+  if ( event->lag < 0 )
     printf ("The lag has to be greater than zero. We should better stop here.\n");
 
   /* add lag times delta(t) to the current date such that we can detect
      a restart event which has to be performed lag times delta(t) before
      the final date is reached. */
-
-  if ( lag != 0 ) {
-    addtime.day    = 0;
-    addtime.second = lag * event->time_step;
-    event_add_time ( event, addtime );
-  }
-
 }
+
+/* ---------------------------------------------------------------------- */
+
+void event_update ( int event_id ) {
+
+   /* Get the event from the handle */
+
+   struct event * event;
+   event = unique_id_to_pointer(event_id);
+
+   if ( event->is_set == 0 ) {
+      printf ("event_update: Event is initialised, but not filled with data.\n");
+      printf ("event_update: Call event_add prior to event_update.\n");
+   }
+
+   event->currentdate = addTimeDeltaToDateTime ( event->currentdate, event->model_time_step, event->currentdate );
+
+};
 
 /* ---------------------------------------------------------------------- */
 
 int event_check ( int event_id ) {
 
+  /* Get the event from the handle */
+
   struct event * event;
-  struct timeFormat addtime;
+  event = unique_id_to_pointer(event_id);
 
   /* Return value action:
      --------------------
@@ -176,58 +154,59 @@ int event_check ( int event_id ) {
 
      -------------------------------------------------------------------- */
 
-  int action;
-
-  /* Get the event form the handle */
-
-  event = unique_id_to_pointer(event_id);
-
-  /* Increment the current time */
-
-  addtime.day    = 0;
-  addtime.second = event->time_step;
-
-  event_add_time ( event, addtime );
-
-#ifdef DEBUG
-  printf ("Event %d: current Julian date is set to %ld days and %ld seconds \n", 
-          event_id, event->julian.current.day, event->julian.current.second );
+#ifdef VERBOSE
+  char datetime_str[MAX_DATETIME_STR_LEN];
+  printf ("event check for event ID %d \n", event_id );
+  printf ("- 1st date: %s\n", datetimeToString(event->currentdate,datetime_str) );
+  printf ("- 2nd date: %s\n", datetimeToString(event->stopdate,datetime_str) );
 #endif
-
-
-  /* Reset trigger */
 
   event->action = NONE;
 
   /* Detect a restart event */
 
-  if ( ( event->julian.current.day    >  event->julian.final.day    ) ||
-      (( event->julian.current.day    == event->julian.final.day    ) &&
-       ( event->julian.current.second >= event->julian.final.second ))) {
-
-    event->action = RESTART;
-
+  if ( compareDatetime(event->currentdate,event->stopdate) >= 0 ) {
+     event->action = RESTART;
+     return RESTART;
   }
 
   /* Detect a coupling event */
 
-  event->elapsed_time = event->elapsed_time + event->time_step;
-
-  if ( event->elapsed_time >= event->coupling_period ) {
-    if ( event->action == RESTART ) {
-      event->action = CHECKPOINT;
-    } else {
-    event->action = COUPLING;
-    }
-    event->elapsed_time = 0;
+  if ( isCurrentEventActive ( event->coupling, event->currentdate ) != 0 ) {
+     event->action = COUPLING;
+     return COUPLING;
   }
 
-  action = (int) event->action;
+  // event->action = CHECKPOINT;
+  // return CHECKPOINT;
 
-  return action;
+  return NONE;
 }
 
-/* ----------------------------------------- */
+/* ---------------------------------------------------------------------- */
+
+void event_free ( int event_id ) {
+
+  /* Get the event from the handle */
+
+  struct event * event;
+  event = unique_id_to_pointer(event_id);
+
+  free(event->startdate);
+  free(event->stopdate);
+  free(event->currentdate);
+
+  free(event->model_time_step);
+  free(event->coupling_time_step);
+
+  deallocateEvent(event->coupling);
+
+  free(event);
+
+  --yac_number_of_events;
+}
+
+/* ---------------------------------------------------------------------- */
 
 int get_event_lag ( int event_id ) {
 
@@ -240,46 +219,7 @@ int get_event_lag ( int event_id ) {
   return event->lag;
 }
 
-/* ----------------------------------------- */
-
-int get_event_time_step ( int event_id ) {
-
-  struct event * event;
-
-  /* Get the event form the handle */
-
-  event = unique_id_to_pointer(event_id);
-
-  return event->time_step;
-}
-
-/* ----------------------------------------- */
-
-int get_event_elapsed_time ( int event_id ) {
-
-  struct event * event;
-
-  /* Get the event form the handle */
-
-  event = unique_id_to_pointer(event_id);
-
-  return event->elapsed_time;
-}
-
-/* ----------------------------------------- */
-
-int get_event_coupling_period ( int event_id ) {
-
-  struct event * event;
-
-  /* Get the event form the handle */
-
-  event = unique_id_to_pointer(event_id);
-
-  return event->coupling_period;
-}
-
-/* ----------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 int get_event_time_operation ( int event_id ) {
 

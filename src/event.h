@@ -38,6 +38,10 @@
 #ifndef EVENT_H
 #define EVENT_H
 
+#include "mtime_datetime.h"
+#include "mtime_timedelta.h"
+#include "mtime_eventHandling.h"
+
 /** \example test_events.c
  * This show how to work with events.
  */
@@ -55,73 +59,73 @@ enum reduction_type {
   TIME_AVERAGE = 2,
 };
 
-struct timeFormat {
-  long day;
-  long second;
-};
-
-struct timeStruct {
-  struct timeFormat current;
-  struct timeFormat final;
-};
-
 struct event {
   int is_set;
-  int time_step;
-  int coupling_period;
-  int elapsed_time;
+  struct _timedelta *model_time_step;
+  struct _timedelta *coupling_time_step;
   int lag;
-  struct timeStruct julian;
   enum reduction_type time_operation;
   enum action_type action;
+  struct _datetime *startdate;
+  struct _datetime *stopdate;
+  struct _datetime *currentdate;
+  struct _event* coupling;
 };
 
 extern int yac_number_of_events;
 
-/* Initialse the time for each event
-   ---------------------------------------- */
-
-void event_init_time ( struct event * event );
-
-/* Add days and seconds to the current time
-   ----------------------------------------  */
-
-void event_add_time  ( struct event * event, struct timeFormat addtime );
-
-/* Initialise an event
-   ----------------------------------------- */
-
+/**
+ * Initialise an event
+ * @param[in]  event_id            event handle
+ */
 void event_init ( int * event_id );
 
-/* Delete an event
-   ----------------------------------------- */
-
-void event_free ( int event_id );
-
-/* Fill in the information for an event
-   ----------------------------------------  */
-
+/**
+  * Fill in the information for an event
+  * @param[in]  event_id            event handle
+  * @param[in]  model_time_step     model time step in seconds
+  * @param[in]  coupling_time_step  coupling period in seconds
+  * @param[in]  lag                 time lag (in model time steps)
+  * @param[in]  time_operation      online processing of coupling fields /average/accumulate/instant
+  * @param[in]  start_date          start date of the job
+  * @param[in]  stop_date           end date of the job
+  */
 void event_add ( int event_id,
-                 int delta_time,
-                 int coupling_period,
+                 int model_time_step,
+                 int coupling_time_step,
                  int lag, 
                  enum reduction_type time_operation, 
-                 struct timeFormat current,
-                 struct timeFormat final );
+                 char * start_date,
+                 char * stop_date );
 
-/* Check for an event
-   ----------------------------------------  */
+/**
+ * Delete an event
+ * @param[in]  event_id            event handle
+ */
+void event_free ( int event_id );
 
+/**
+ * Check for an event
+ * @param[in]  event_id            event handle
+ */
 int event_check ( int event_id );
 
+/**
+ * Add delta time to an event
+ * @param[in]  event_id            event handle
+ */
+void event_update ( int event_id );
+
+/**
+ * Get the time lag of an event
+ * @param[in]  event_id            event handle
+ */
 int get_event_lag ( int event_id );
 
-int get_event_coupling_period ( int event_id );
-
-int get_event_time_step ( int event_id );
-
-int get_event_elapsed_time ( int event_id );
-
+/**
+ * Get the time operation of an event
+ * @param[in]  event_id            event handle
+ */
 int get_event_time_operation ( int event_id );
 
 #endif

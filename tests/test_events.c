@@ -53,44 +53,42 @@ int main (void) {
   int i;
   int action;
 
+  initCalendar(PROLEPTIC_GREGORIAN);
+
   /* --------------- First event ------------------ */
 
   event_init ( &event_id[0] );
 
-  model_time_step    = 30;
-  coupling_time_step = 10;
+  model_time_step    = 5;
+  coupling_time_step = 15;
   lag                = 0;
   time_operation     = TIME_AVERAGE;
 
-  event_add ( event_id[0], model_time_step, coupling_time_step, lag, time_operation, "1850-01-01T00:00:00.000", "1850-01-01T00:01:00.000" );
-
-#ifdef VERBOSE
-  printf ("Event number %d \n", event_id[0]);
-#endif
+  event_add ( event_id[0], model_time_step, coupling_time_step, lag, time_operation, "1850-01-01T00:00:00", "1850-01-01T00:01:00" );
 
   /* --------------- Second event ----------------- */
 
   event_init ( &event_id[1] );
 
-  model_time_step    = 20;
+  model_time_step    = 10;
   coupling_time_step = 20;
   lag                = 0;
   time_operation     = TIME_AVERAGE;
 
-  event_add ( event_id[1], model_time_step, coupling_time_step, lag, time_operation, "1850-01-01T00:00:00.000", "1850-01-01T00:01:00.000" );
-
-#ifdef VERBOSE
-  printf ("Event number %d \n", event_id[1]);
-#endif
+  event_add ( event_id[1], model_time_step, coupling_time_step, lag, time_operation, "1850-01-01T00:00:00", "1850-01-01T00:01:00" );
 
   /* --------------- Check what's inside ---------- */
 
-  for ( i = 0; i < 3; i++ ) {
+  /* Event 0 : 60 seconds run time, 5 seconds time step -> 12 time steps*/
+
+  for ( i = 0; i < 12; i++ ) {
      event_update ( event_id[0] );
      action = event_check ( event_id[0] );
 #ifdef VERBOSE
+     if ( action == COUPLING )
+       printf ("event check: time for coupling for event %d \n", event_id[0]);
      if ( action == RESTART )
-       printf ("event check: RESTART found %d \n", event_id[i], action);
+       printf ("event check: time for restart for event  %d \n", event_id[0]);
 #endif
   }
 
