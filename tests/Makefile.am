@@ -177,7 +177,7 @@ test_geometry_x_SOURCES = test_geometry.c
 test_couple_config_x_SOURCES = test_couple_config.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
-	-I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) -I$(srcdir)/../src/xml
+	-I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) -I$(srcdir)/../src/xml -I$(srcdir)/../src/mtime/include
 
 LDADD = ../src/libyac.a $(MPI_C_LIB) $(XML2_C_LIB) -lm $(LAPACK_C_LIB)
 
