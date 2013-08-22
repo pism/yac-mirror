@@ -1,3 +1,4 @@
+#define VERBOSE
 /**
  * @file test_events.c
  *
@@ -41,75 +42,60 @@
 
 int main (void) {
 
-  int id;
+   int event_id[2];
 
-  int event_id[2];
-
-  int delta_time;
-  int time_step;
+  int model_time_step;
+  int coupling_time_step;
   int lag;
 
   enum reduction_type time_operation;
 
-  struct timeFormat current;
-  struct timeFormat final;
-
   int i;
   int action;
 
-  /* -------------- Basic settings ---------------- */
-
-  current.day    = 0;
-  current.second = 0;
-
-  final.day      = 30;
-  final.second   = 0;
-
   /* --------------- First event ------------------ */
 
-  event_init ( &id );
+  event_init ( &event_id[0] );
 
-  event_id[0] = id;
+  model_time_step    = 30;
+  coupling_time_step = 10;
+  lag                = 0;
+  time_operation     = TIME_AVERAGE;
+
+  event_add ( event_id[0], model_time_step, coupling_time_step, lag, time_operation, "1850-01-01T00:00:00.000", "1850-01-01T00:01:00.000" );
 
 #ifdef VERBOSE
   printf ("Event number %d \n", event_id[0]);
 #endif
 
-  delta_time = 100;
-  time_step  = 10;
-  lag        = 0;
-  time_operation = TIME_AVERAGE;
-
-  event_add ( id, delta_time, time_step, lag, time_operation, current, final );
-
   /* --------------- Second event ----------------- */
 
-  event_init ( &id );
+  event_init ( &event_id[1] );
 
-  event_id[1] = id;
+  model_time_step    = 20;
+  coupling_time_step = 20;
+  lag                = 0;
+  time_operation     = TIME_AVERAGE;
+
+  event_add ( event_id[1], model_time_step, coupling_time_step, lag, time_operation, "1850-01-01T00:00:00.000", "1850-01-01T00:01:00.000" );
 
 #ifdef VERBOSE
   printf ("Event number %d \n", event_id[1]);
 #endif
 
-  delta_time = 5000;
-  time_step  = 1000;
-  lag = 0;
-
-  id = event_id[1];
-
-  event_add ( id, delta_time, time_step, lag, time_operation, current, final );
-
   /* --------------- Check what's inside ---------- */
 
-  id = event_id[0];
-
-  for ( i = 0; i < 100; i++ ) {
-    action = event_check ( id );
+  for ( i = 0; i < 3; i++ ) {
+     event_update ( event_id[0] );
+     action = event_check ( event_id[0] );
 #ifdef VERBOSE
-    printf ("event check no %d returns action %d \n", i, action);
+     if ( action == RESTART )
+       printf ("event check: RESTART found %d \n", event_id[i], action);
 #endif
   }
+
+  for ( i = 0; i < 2; i++ )
+     event_free ( event_id[i] );
 
   return TEST_EXIT_CODE;
 }
