@@ -356,7 +356,6 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   curr_transient->interpolation = NULL;
 
   enum reduction_type reduction_operation;
-  struct timeFormat current_time, final_time;
 
   switch (yac_xml_get_coupling_period_operation(couple_idx, transient_idx)) {
     case (T_AVERAGE):
@@ -370,13 +369,6 @@ void generate_transient(struct domain_pair_couple * domain_pair,
       break;
   };
 
-  current_time.day    = 0;
-  current_time.second = 0;
-
-  //! \todo this needs to be read from XML file
-  final_time.day      = 30;
-  final_time.second   = 0;
-
   // generate event
   event_init(&(curr_transient->event_id));
   event_add(curr_transient->event_id,
@@ -384,7 +376,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
             yac_xml_get_source_timestep(couple_idx, transient_idx),
             yac_xml_get_coupling_lag(couple_idx, transient_idx),
             reduction_operation,
-            current_time, final_time);
+            yac_xml_get_start_date(), yac_xml_get_end_date() );
 
   yac_xml_free_xml_string(transient_name);
 }
