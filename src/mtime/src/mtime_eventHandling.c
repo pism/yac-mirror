@@ -401,6 +401,8 @@ setEvent(struct _event* e)
 /**
  * @brief Check if this event is active by comparing event's trigger time with current_dt.
  *
+ *        The current_dt must exactly match event's trigger time.
+ *
  * @param  event
  *         A pointer to struct _event. This is the event being tested.
  *
@@ -415,6 +417,27 @@ bool
 isCurrentEventActive(struct _event* event, struct _datetime* current_dt)
 {
   if ((event != NULL )&& (current_dt != NULL) ){
+ 
+  /* In case the current_dt starts ahead of event->eventReferenceDateTime, we need to update the event->triggerNextEventDateTime  
+     or else the events will never trigger. 
+  */
+  if (
+	event->nextEventIsFirst 
+	&& 
+	(compareDatetime(current_dt,event->eventReferenceDateTime) == greater_than) 
+	&& 
+	(compareDatetime(current_dt,event->triggerNextEventDateTime) == greater_than)
+     )
+    {
+      /* If last date is defined, check if current_dt is ahead of event->eventLastDateTime and do not execute this step */
+      if (!(event->eventLastDateTime && (compareDatetime(current_dt,event->eventLastDateTime) == greater_than)))
+      	{
+	  struct _timedelta* modulo_td = newTimeDelta("PT00.000S"); 
+          /* Get the first trigger time and update.*/
+      	  moduloTimeDeltaFromDateTime(event->eventReferenceDateTime, event->eventInterval, current_dt, modulo_td);
+      	  addTimeDeltaToDateTime(current_dt,modulo_td,event->triggerNextEventDateTime);
+        }
+    }
 
   if(compareDatetime(current_dt,event->triggerNextEventDateTime) == equal_to)
     {
@@ -470,6 +493,9 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt)
 	  event->eventisLastInYear = true;
 	}
 
+      /* Reset indicating this is no longer true. */
+      event->nextEventIsFirst = false;
+
       return true;
     }
   else if ((event->triggerCurrentEvent == true) && (compareDatetime(current_dt,event->triggerNextEventDateTime) == less_than))
@@ -484,8 +510,6 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt)
       event->eventisLastInDay 		= false;
       event->eventisLastInMonth	 	= false;
       event->eventisLastInYear 		= false;
-      
-      event->nextEventIsFirst 		= false;
     }
 
   return false;
