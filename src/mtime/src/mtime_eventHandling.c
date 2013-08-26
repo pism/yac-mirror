@@ -25,7 +25,6 @@
 #include "mtime_eventList.h"
 #include "mtime_iso8601.h"
 
-//TODO: Need to handle cases where some parameters are left out in the init. Discuss each value independently.
 
 // The IDs are unique only when they are live. Once a group/event has been deleted, the IDs will be reused.
 // Currently, the IDs are generated but not used.
@@ -191,13 +190,15 @@ getEventGroupRootEvent(struct _eventGroup* eg)
    * @param  _en
    *         A pointer to char. This string contains the name of event.
    * @param  _eventReferenceDT
-   *         A pointer to char. This string contains the First Reference date.
+   *         A pointer to char. This string contains the First Reference date also called anchor date. 
+   *         This can be NULL, but if defined acts as the true starting datetime overriding e->eventFirstDateTime.
    * @param  _eventFirstDT
-   *         A pointer to char. This string contains the Starting time.
+   *         A pointer to char. This string contains the Starting datetime. This must be defined for every Event.
    * @param  _eventLastDT
-   *         A pointer to char. This string contains the Ending time.
+   *         A pointer to char. This string contains the Ending datetime.
+   *         This can be NULL. If defined, events will not trigger beyond this point.
    * @param  _eventInterval
-   *         A pointer to char. This string contains the timestep.
+   *         A pointer to char. This string contains the timestep. This must be defined for every event.
    * @return e
    *         A pointer to an initialized event. 
    *
@@ -242,7 +243,16 @@ newEvent(char* _en, char* _eventReferenceDT, char* _eventFirstDT, char* _eventLa
     }
   else
     {
-      //TODO:
+      /* _eventReferenceDT can be NULL. In this case, _eventFirstDT is treated as the _eventReferenceDT (anchor date) and copied. */
+      e->eventReferenceDateTime = newDateTime(_eventFirstDT);
+      if(e->eventReferenceDateTime == NULL)
+        {
+          free(e->eventName);
+          e->eventName = NULL;
+          free(e);
+          e = NULL;
+          return NULL ;
+        }
     }
 
   if (_eventFirstDT)
@@ -260,7 +270,14 @@ newEvent(char* _en, char* _eventReferenceDT, char* _eventFirstDT, char* _eventLa
     }
   else
     {
-      //TODO:
+      /* _eventFirstDT can not be NULL. Return on NULL indicating Error. */
+      free(e->eventName);
+      e->eventName = NULL;
+      deallocateDateTime(e->eventReferenceDateTime);
+      e->eventReferenceDateTime = NULL;
+      free(e);
+      e = NULL;
+      return NULL;
     }
 
   if (_eventLastDT)
@@ -277,10 +294,10 @@ newEvent(char* _en, char* _eventReferenceDT, char* _eventFirstDT, char* _eventLa
           return NULL ;
         }
     }
-  else
+  /*else
     {
-      //TODO:
-    }
+      ; //Do nothing. _eventLastDT is allowed to be NULL. 
+    }*/
 
   if (_eventInterval)
     {
@@ -290,8 +307,11 @@ newEvent(char* _en, char* _eventReferenceDT, char* _eventFirstDT, char* _eventLa
           free(e->eventName);
           e->eventName = NULL;
           deallocateDateTime(e->eventReferenceDateTime);
+          e->eventReferenceDateTime = NULL;
           deallocateDateTime(e->eventFirstDateTime);
+          e->eventFirstDateTime = NULL;
           deallocateDateTime(e->eventLastDateTime);
+          e->eventLastDateTime = NULL;
           free(e);
           e = NULL;
           return NULL ;
@@ -299,25 +319,36 @@ newEvent(char* _en, char* _eventReferenceDT, char* _eventFirstDT, char* _eventLa
     }
   else
     {
-      //TODO:
+      /* _eventInterval can not be NULL. Return on NULL indicating error. */
+      free(e->eventName);
+      e->eventName = NULL;
+      deallocateDateTime(e->eventReferenceDateTime);
+      e->eventReferenceDateTime = NULL;
+      deallocateDateTime(e->eventFirstDateTime);
+      e->eventFirstDateTime = NULL;
+      deallocateDateTime(e->eventLastDateTime);
+      e->eventLastDateTime = NULL;
+      free(e);
+      e = NULL;
+      return NULL ;
     }
 
   /* Initialize with 'some' value. */
-  e->triggerNextEventDateTime = newDateTime("0-01-01T00:00:00.000");
   e->triggeredPreviousEventDateTime = newDateTime("0-01-01T00:00:00.000");
 
-  /* Intialize the next trigger to be the first trigger. */
-  e->triggerNextEventDateTime = replaceDatetime(e->eventFirstDateTime, e->triggerNextEventDateTime);
+  /* Intialize the next trigger to be the first trigger. First Trigger is the Anchor Date. 
+     If not specified, it is the e->eventFirstDateTime. */
+  e->triggerNextEventDateTime = constructAndCopyDateTime(e->eventReferenceDateTime);
 
-  e->triggerCurrentEvent = false;
-  e->nextEventIsFirst = true;
+  e->triggerCurrentEvent 	= false;
+  e->nextEventIsFirst 		= true;
 
-  e->eventisFirstInDay = false;
-  e->eventisFirstInMonth = false;
-  e->eventisFirstInYear = false;
-  e->eventisLastInDay = false;
-  e->eventisLastInMonth  = false;
-  e->eventisLastInYear = false;
+  e->eventisFirstInDay 		= false;
+  e->eventisFirstInMonth 	= false;
+  e->eventisFirstInYear 	= false;
+  e->eventisLastInDay 		= false;
+  e->eventisLastInMonth  	= false;
+  e->eventisLastInYear 		= false;
 
   return e;
 }
@@ -384,9 +415,18 @@ bool
 isCurrentEventActive(struct _event* event, struct _datetime* current_dt)
 {
   if ((event != NULL )&& (current_dt != NULL) ){
-  if(compareDatetime(current_dt,event->triggerNextEventDateTime) >= equal_to)
+
+  if(compareDatetime(current_dt,event->triggerNextEventDateTime) == equal_to)
     {
-      /* If current Datetime is ahead of next trigger datetime, Event is active. */
+      /* If current Datetime is equal to next trigger datetime, Event is active. */
+
+
+      if ((event->eventLastDateTime) && (compareDatetime(current_dt,event->eventLastDateTime) == greater_than))
+        {
+	  /* If event->eventLastDateTime is defined and current_dt > event->eventLastDateTime, event has expired. 
+	  Clear all flags and return false. */
+	  goto return_on_false;
+        }
 
 
       /* If the event being triggred is the first event to be triggered, it is all of FirstIn*  */
@@ -408,11 +448,11 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt)
 
       /* Set the new next-trigger datetime and the new previous-triggered-datetime. */
       replaceDatetime(event->triggerNextEventDateTime, event->triggeredPreviousEventDateTime);
-      event->triggerNextEventDateTime = addTimeDeltaToDateTime(event->triggerNextEventDateTime,event->eventInterval,event->triggerNextEventDateTime);
+      addTimeDeltaToDateTime(event->triggerNextEventDateTime,event->eventInterval,event->triggerNextEventDateTime);
 
-      /* Set event. */
-      setEvent(event);
-
+      /* Set event.*/
+      event->triggerCurrentEvent = true;      
+     
 
 
       /* If the future event (not the current event being triggered) has a different day/month/year, current event must be LastIn* */
@@ -434,23 +474,24 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt)
     }
   else if ((event->triggerCurrentEvent == true) && (compareDatetime(current_dt,event->triggerNextEventDateTime) == less_than))
     {
+      return_on_false:
       /* This is the next iteration after event was set in last call. Reset event. Return false. */
-      event->triggerCurrentEvent = false;
+      event->triggerCurrentEvent 	= false;
 
-      event->eventisFirstInDay = false;
-      event->eventisFirstInMonth = false;
-      event->eventisFirstInYear = false;
-      event->eventisLastInDay = false;
-      event->eventisLastInMonth	 = false;
-      event->eventisLastInYear = false;
+      event->eventisFirstInDay 		= false;
+      event->eventisFirstInMonth 	= false;
+      event->eventisFirstInYear 	= false;
+      event->eventisLastInDay 		= false;
+      event->eventisLastInMonth	 	= false;
+      event->eventisLastInYear 		= false;
       
-      event->nextEventIsFirst = false;
+      event->nextEventIsFirst 		= false;
     }
 
   return false;
 }
 else
-return false;
+  return false;
 }
 
 

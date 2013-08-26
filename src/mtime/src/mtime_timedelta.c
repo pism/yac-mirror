@@ -1329,3 +1329,114 @@ elementwiseAddTimeDeltatoTimeDelta(struct _timedelta* td1, struct _timedelta* td
     return NULL;
 
 }
+
+
+/**
+ * @brief Return a PT String corresponding to arbitrary number of milliseconds.
+ *
+ * getPTStringFromMS() translates ms values to ISO 8601 compliant timedelta string. 
+ * Conversion of ms >= 86400000 and  ms <= -86400000 not supported.
+ *
+ * @param  _ms
+ *         An int64_t value to be translated.
+ *
+ * @param  PTstr
+ *         A pointer to char. Translated string is written here.
+ *
+ * @return PTstr
+ *         A pointer to char. The translated TimeDelta string.   
+ */
+
+char*
+getPTStringFromMS(int64_t _ms, char* PTstr)
+{
+   /* Reuse the juliandelta to TimeDelta conversion routine. */
+   
+   /* Create a _juliandelta object and copy the _ms to the jd->ms. */
+   struct _juliandelta* jd = NULL; 
+   if ((_ms >= NO_OF_MS_IN_A_DAY) || (_ms <= ((-1)*NO_OF_MS_IN_A_DAY)))
+     {
+       /* ERROR: Conversion greater than 23:59:59:999 not supported. */
+       return NULL;
+     }
+   else if (_ms > 0)
+     jd = newJulianDelta('+', 0, _ms); 
+   else
+     jd = newJulianDelta('-', 0, _ms);
+
+   /* Create dummy variables for julianDeltaToTimeDelta() */
+   struct _datetime* dumm_base_dt 	= newDateTime("0-01-01T00:00:00.000");
+   struct _timedelta* dummy_td_return	= newTimeDelta("PT00.000S");
+   
+   /* Get the translated TimeDelta and return the corresponding string. */
+   return timedeltaToString(julianDeltaToTimeDelta(jd, dumm_base_dt, dummy_td_return), PTstr);
+}
+
+
+/**
+ * @brief Return a PT String corresponding to arbitrary number of seconds.
+ *
+ * getPTStringFromSeconds() translates second values to ISO 8601 compliant timedelta string. 
+ * Conversion of s >= 86400 and  s <= -86400 not supported.
+ *
+ * @param  _s
+ *         An int64_t value to be translated.
+ *
+ * @param  PTstr
+ *         A pointer to char. Translated string is written here.
+ *
+ * @return PTstr
+ *         A pointer to char. The translated TimeDelta string.   
+ */
+
+char*
+getPTStringFromSeconds(int64_t _s, char* PTstr)
+{
+  return getPTStringFromMS( _s * NO_OF_MS_IN_A_SECOND, PTstr);
+}
+
+
+/**
+ * @brief Return a PT String corresponding to arbitrary number of minutes.
+ *
+ * getPTStringFromMinutes() translates minutes values to ISO 8601 compliant timedelta string. 
+ * Conversion of m >= 1440 and  m <= -1440 not supported.
+ *
+ * @param  _m
+ *         An int64_t value to be translated.
+ *
+ * @param  PTstr
+ *         A pointer to char. Translated string is written here.
+ *
+ * @return PTstr
+ *         A pointer to char. The translated TimeDelta string.   
+ */
+
+char*
+getPTStringFromMinutes(int64_t _m, char* PTstr)
+{
+  return getPTStringFromMS( _m * NO_OF_MS_IN_A_MINUTE, PTstr);
+}
+
+
+/**
+ * @brief Return a PT String corresponding to arbitrary number of Hours.
+ *
+ * getPTStringFromHours() translates hour values to ISO 8601 compliant timedelta string. 
+ * Conversion of h >= 24 and  ms <= -24 not supported.
+ *
+ * @param  _h
+ *         An int64_t value to be translated.
+ *
+ * @param  PTstr
+ *         A pointer to char. Translated string is written here.
+ *
+ * @return PTstr
+ *         A pointer to char. The translated TimeDelta string.   
+ */
+
+char*
+getPTStringFromHours(int64_t _h, char* PTstr)
+{
+  return getPTStringFromMS( _h * NO_OF_MS_IN_A_HOUR, PTstr);
+}
