@@ -1,4 +1,3 @@
-#define VERBOSE
 /**
  * @file test_events.c
  *
@@ -52,6 +51,8 @@ int main (void) {
 
   int i;
   int action;
+  int action0[12] = { 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 2};
+  int action1[12] = { 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2};
 
   initCalendar(PROLEPTIC_GREGORIAN);
 
@@ -94,6 +95,7 @@ int main (void) {
      if ( action == RESTART )
        printf ("event check: time for restart for event  %d \n", event_id[0]);
 #endif
+     if ( action != action0[i] ) PUT_ERR("wrong action\n");
   }
 
   /* Event 1 : 6 hours run time, 1800 seconds per time step -> 12 time steps*/
@@ -111,6 +113,7 @@ int main (void) {
      if ( action == RESTART )
        printf ("event check: time for restart for event  %d \n", event_id[1]);
 #endif
+     if ( action != action1[i] ) PUT_ERR("wrong action\n");
   }
 
   for ( i = 0; i < 2; i++ )

@@ -1,4 +1,3 @@
-#define VERBOSE
 /**
  * @file event.c
  *
