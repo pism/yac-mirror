@@ -86,6 +86,7 @@ int main (void) {
   /* Event 0 : 60 seconds run time, 5 seconds per time step -> 12 time steps*/
 
   for ( i = 0; i < 12; i++ ) {
+     event_update ( event_id[0] );
      action = event_check ( event_id[0] );
 #ifdef VERBOSE
      if ( action == COUPLING )
@@ -93,7 +94,6 @@ int main (void) {
      if ( action == RESTART )
        printf ("event check: time for restart for event  %d \n", event_id[0]);
 #endif
-     event_update ( event_id[0] );
   }
 
   /* Event 1 : 6 hours run time, 1800 seconds per time step -> 12 time steps*/
@@ -103,6 +103,7 @@ int main (void) {
 #endif
 
   for ( i = 0; i < 12; i++ ) {
+     event_update ( event_id[1] );
      action = event_check ( event_id[1] );
 #ifdef VERBOSE
      if ( action == COUPLING )
@@ -110,7 +111,6 @@ int main (void) {
      if ( action == RESTART )
        printf ("event check: time for restart for event  %d \n", event_id[1]);
 #endif
-     event_update ( event_id[1] );
   }
 
   for ( i = 0; i < 2; i++ )
