@@ -42,7 +42,7 @@
 
 int main (void) {
 
-   int event_id[2];
+  int event_id[2];
 
   int model_time_step;
   int coupling_time_step;
@@ -70,19 +70,22 @@ int main (void) {
 
   event_init ( &event_id[1] );
 
-  model_time_step    = 10;
-  coupling_time_step = 20;
+  model_time_step    = 1800;
+  coupling_time_step = 3600;
   lag                = 0;
   time_operation     = TIME_AVERAGE;
 
-  event_add ( event_id[1], model_time_step, coupling_time_step, lag, time_operation, "1850-01-01T00:00:00", "1850-01-01T00:01:00" );
+  event_add ( event_id[1], model_time_step, coupling_time_step, lag, time_operation, "1850-01-01T00:00:00", "1850-01-01T06:00:00" );
 
   /* --------------- Check what's inside ---------- */
 
-  /* Event 0 : 60 seconds run time, 5 seconds time step -> 12 time steps*/
+#ifdef VERBOSE
+  printf ( " ------------------------------------------------------ \n" );
+#endif
+
+  /* Event 0 : 60 seconds run time, 5 seconds per time step -> 12 time steps*/
 
   for ( i = 0; i < 12; i++ ) {
-     event_update ( event_id[0] );
      action = event_check ( event_id[0] );
 #ifdef VERBOSE
      if ( action == COUPLING )
@@ -90,6 +93,24 @@ int main (void) {
      if ( action == RESTART )
        printf ("event check: time for restart for event  %d \n", event_id[0]);
 #endif
+     event_update ( event_id[0] );
+  }
+
+  /* Event 1 : 6 hours run time, 1800 seconds per time step -> 12 time steps*/
+
+#ifdef VERBOSE
+  printf ( " ------------------------------------------------------ \n" );
+#endif
+
+  for ( i = 0; i < 12; i++ ) {
+     action = event_check ( event_id[1] );
+#ifdef VERBOSE
+     if ( action == COUPLING )
+       printf ("event check: time for coupling for event %d \n", event_id[1]);
+     if ( action == RESTART )
+       printf ("event check: time for restart for event  %d \n", event_id[1]);
+#endif
+     event_update ( event_id[1] );
   }
 
   for ( i = 0; i < 2; i++ )

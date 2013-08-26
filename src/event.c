@@ -86,9 +86,16 @@ void event_add ( int event_id,
 
   /* set the event triggering parameters */
 
+  char PTstring[MAX_TIMEDELTA_STR_LEN];
+
   event->is_set             = 1;
-  event->model_time_step    = newRawTimeDelta ( '+', 0, 0, 0, 0, 0, delta_model_time, 0);
-  event->coupling_time_step = newRawTimeDelta ( '+', 0, 0, 0, 0, 0, delta_coupling_time, 0);
+
+  event->model_time_step    = newTimeDelta ( getPTStringFromSeconds ( delta_model_time, PTstring) );
+  event->coupling_time_step = newTimeDelta ( getPTStringFromSeconds ( delta_coupling_time, PTstring) );
+
+  // event->model_time_step    = newRawTimeDelta ( '+', 0, 0, 0, 0, 0, delta_model_time, 0);
+  // event->coupling_time_step = newRawTimeDelta ( '+', 0, 0, 0, 0, 0, delta_coupling_time, 0);
+
   event->lag                = lag;
   event->time_operation     = time_operation;
 
@@ -100,7 +107,7 @@ void event_add ( int event_id,
   char timedelta_str[MAX_TIMEDELTA_STR_LEN];
 
   event->coupling           = newEvent("Coupling", startdate, startdate, stopdate,
-                                        timedeltaToString(event->coupling_time_step,timedelta_str) );
+                                       timedeltaToString(event->coupling_time_step,timedelta_str) );
 #ifdef VERBOSE
   printf ("event add for event ID %d \n", event_id );
   printf ("- start   date:    %s\n", datetimeToString(event->startdate,datetime_str) );
@@ -156,9 +163,8 @@ int event_check ( int event_id ) {
 
 #ifdef VERBOSE
   char datetime_str[MAX_DATETIME_STR_LEN];
-  printf ("event check for event ID %d \n", event_id );
-  printf ("- 1st date: %s\n", datetimeToString(event->currentdate,datetime_str) );
-  printf ("- 2nd date: %s\n", datetimeToString(event->stopdate,datetime_str) );
+  printf ("- current date: %s\n", datetimeToString(event->currentdate,datetime_str) );
+  printf ("- stop    date: %s\n", datetimeToString(event->stopdate,datetime_str) );
 #endif
 
   event->action = NONE;
@@ -166,6 +172,9 @@ int event_check ( int event_id ) {
   /* Detect a restart event */
 
   if ( compareDatetime(event->currentdate,event->stopdate) >= 0 ) {
+#ifdef VERBOSE
+     printf ("event check for event ID %d delivers RESTART\n", event_id );
+#endif
      event->action = RESTART;
      return RESTART;
   }
@@ -173,6 +182,9 @@ int event_check ( int event_id ) {
   /* Detect a coupling event */
 
   if ( isCurrentEventActive ( event->coupling, event->currentdate ) != 0 ) {
+#ifdef VERBOSE
+     printf ("event check for event ID %d delivers COUPLING\n", event_id );
+#endif
      event->action = COUPLING;
      return COUPLING;
   }
