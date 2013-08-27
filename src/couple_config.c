@@ -369,7 +369,15 @@ void generate_transient(struct domain_pair_couple * domain_pair,
       break;
   };
 
-  // generate event
+  // make sure that the calendar is defined, multiple calls do not do any harm.
+
+  initCalendar(PROLEPTIC_GREGORIAN);
+
+  // generate an event
+
+  const char * startDate = yac_xml_get_start_date();
+  const char * endDate   = yac_xml_get_end_date();
+
   event_init(&(curr_transient->event_id));
   event_add(curr_transient->event_id,
             yac_xml_get_coupling_period(couple_idx, transient_idx),
@@ -883,6 +891,8 @@ void free_couple_config() {
 
   for (unsigned i = 0; i < couple_config.num_component_pairs; ++i)
     free_component_pair(couple_config.component_pairs + i);
+
+  freeCalendar();
 
   free(couple_config.component_pairs);
 
