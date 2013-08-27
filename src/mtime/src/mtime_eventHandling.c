@@ -441,6 +441,7 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt)
           /* Get the first trigger time and update.*/
       	  moduloTimeDeltaFromDateTime(event->eventReferenceDateTime, event->eventInterval, current_dt, modulo_td);
       	  addTimeDeltaToDateTime(current_dt,modulo_td,event->triggerNextEventDateTime);
+          deallocateTimeDelta(modulo_td);
         }
     }
 
