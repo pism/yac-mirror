@@ -119,6 +119,8 @@ int main (void) {
   for ( i = 0; i < 2; i++ )
      event_free ( event_id[i] );
 
+  freeCalendar();
+
   return TEST_EXIT_CODE;
 }
 
