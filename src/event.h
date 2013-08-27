@@ -95,8 +95,8 @@ void event_add ( int event_id,
                  int coupling_time_step,
                  int lag, 
                  enum reduction_type time_operation, 
-                 char * start_date,
-                 char * stop_date );
+                 const char * start_date,
+                 const char * stop_date );
 
 /**
  * Delete an event

@@ -68,8 +68,8 @@ void event_add ( int event_id,
                  int delta_coupling_time,
                  int lag,
                  enum reduction_type time_operation, 
-                 char * startdate,
-                 char * stopdate ) {
+                 const char * startdate,
+                 const char * stopdate ) {
 
   /* Get the event from the handle */
 
@@ -89,11 +89,8 @@ void event_add ( int event_id,
 
   event->is_set             = 1;
 
-  event->model_time_step    = newTimeDelta ( getPTStringFromSeconds ( delta_model_time, PTstring) );
-  event->coupling_time_step = newTimeDelta ( getPTStringFromSeconds ( delta_coupling_time, PTstring) );
-
-  // event->model_time_step    = newRawTimeDelta ( '+', 0, 0, 0, 0, 0, delta_model_time, 0);
-  // event->coupling_time_step = newRawTimeDelta ( '+', 0, 0, 0, 0, 0, delta_coupling_time, 0);
+  event->model_time_step    = newTimeDelta ( getPTStringFromSeconds ( (long int) delta_model_time, PTstring ) );
+  event->coupling_time_step = newTimeDelta ( getPTStringFromSeconds ( (long int) delta_coupling_time, PTstring ) );
 
   event->lag                = lag;
   event->time_operation     = time_operation;
@@ -203,12 +200,12 @@ void event_free ( int event_id ) {
   struct event * event;
   event = unique_id_to_pointer(event_id);
 
-  free(event->startdate);
-  free(event->stopdate);
-  free(event->currentdate);
+  deallocateDateTime(event->startdate);
+  deallocateDateTime(event->currentdate);
+  deallocateDateTime(event->stopdate);
 
-  free(event->model_time_step);
-  free(event->coupling_time_step);
+  deallocateTimeDelta(event->model_time_step);
+  deallocateTimeDelta(event->coupling_time_step);
 
   deallocateEvent(event->coupling);
 
