@@ -41,6 +41,10 @@
 struct _julianday*
 newJulianDay(int64_t _day, int64_t _ms)
 {
+  /* Get Calendar type. */
+  calendarType ct = getCalendarType();
+  if(ct)
+  {
   struct _julianday* jd = (struct _julianday*)calloc(1,sizeof(struct _julianday));
   if (jd == NULL )
     return NULL ;
@@ -48,9 +52,6 @@ newJulianDay(int64_t _day, int64_t _ms)
   /* Return on NULL if out of bound. Bounds are defined according to calendar type 
      and common bound on year; i.e, (year > 2147483647) and (year < -2147483648). 
   */
-
-  /* Get Calendar type. */
-  calendarType ct = getCalendarType();
   switch (ct)
     {
       case PROLEPTIC_GREGORIAN:
@@ -127,14 +128,17 @@ newJulianDay(int64_t _day, int64_t _ms)
         break;
       case CALENDAR_NOT_SET:
       default:
+        //Should never be here.
         return NULL;
-        //break;
     }
 
   jd->day = _day;
   jd->ms = _ms;
 
   return jd;
+  }
+  else
+    return NULL;
 }
 
 
@@ -146,15 +150,20 @@ newJulianDay(int64_t _day, int64_t _ms)
 struct _juliandelta*
 newJulianDelta(char _sign, int64_t _day, int64_t _ms)
 {
-  struct _juliandelta* jd = (struct _juliandelta *)calloc(1,sizeof(struct _juliandelta));
-  if (jd == NULL )
-    return NULL ;
+  if (getCalendarType())
+    {
+      struct _juliandelta* jd = (struct _juliandelta *)calloc(1,sizeof(struct _juliandelta));
+      if (jd == NULL )
+        return NULL ;
 
-  jd->sign = _sign;
-  jd->day = _day;
-  jd->ms = _ms;
+      jd->sign = _sign;
+      jd->day = _day;
+      jd->ms = _ms;
 
-  return jd;
+      return jd;
+    }
+  else
+    return NULL;
 }
 /*! \endcond */
 

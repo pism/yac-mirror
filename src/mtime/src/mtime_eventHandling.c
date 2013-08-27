@@ -46,7 +46,7 @@ static int64_t EVENTID = 0;
 struct _eventGroup*
 newEventGroup(char* egn)
 {
-if ( egn != NULL )
+if ((egn != NULL) && (getCalendarType()))
 {
   struct _eventGroup* eg = (struct _eventGroup*)calloc(1,sizeof(struct _eventGroup));
   if (eg == NULL )
@@ -207,6 +207,8 @@ getEventGroupRootEvent(struct _eventGroup* eg)
 struct _event*
 newEvent(char* _en, char* _eventReferenceDT, char* _eventFirstDT, char* _eventLastDT, char* _eventInterval)
 {
+  if (getCalendarType())
+  {
   struct _event* e = (struct _event*)calloc(1,sizeof(struct _event));
   if (e == NULL )
     return NULL ;
@@ -351,6 +353,9 @@ newEvent(char* _en, char* _eventReferenceDT, char* _eventFirstDT, char* _eventLa
   e->eventisLastInYear 		= false;
 
   return e;
+  }
+  else
+    return NULL;
 }
 
 

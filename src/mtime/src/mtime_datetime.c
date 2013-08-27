@@ -42,7 +42,7 @@
 struct _datetime*
 newDateTime(const char* dts)
 {
-  if (dts != NULL )
+  if ((dts != NULL) && (getCalendarType()))
     {
       /* Intialize a dummy ISO8601 object. */
       struct iso8601_datetime* isoDt = new_iso8601_datetime('+', 0, 0, 0, 0, 0, 0, 0, 'Z');

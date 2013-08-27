@@ -37,7 +37,7 @@
 struct _time*
 newTime(const char* ts)
 {
-  if (ts != NULL )
+  if ((ts != NULL) && (getCalendarType()))
     {
       /* Convert ts to dts by appending dummy Date 0-01-01 for testing with verify_string_datetime(). */
       char* dts = (char*)calloc(MAX_DATETIME_STR_LEN,sizeof(char));

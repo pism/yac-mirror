@@ -43,7 +43,7 @@
 struct _timedelta*
 newTimeDelta(const char* tds)
 {
-  if (tds != NULL )
+  if ((tds != NULL) && (getCalendarType()))
     {
       /* Verify string is ISO8601 compliant. */
       struct iso8601_duration* isoDuration = new_iso8601_duration('+', 0, 0, 0, 0, 0, 0, 0);
