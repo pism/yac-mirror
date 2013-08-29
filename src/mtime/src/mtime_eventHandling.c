@@ -393,15 +393,15 @@ deallocateEvent(struct _event* e)
 }
 
 
-/*! \cond PRIVATE */
-/*  Internal event. Should not be exposed to the user.*/
-static
-void
-setEvent(struct _event* e)
-{
-  if (e != NULL )
-    e->triggerCurrentEvent = true;
-}
+// /*! \cond PRIVATE */
+// /*  Internal event. Should not be exposed to the user.*/
+// static
+// void
+// setEvent(struct _event* e)
+// {
+  // if (e != NULL )
+    // e->triggerCurrentEvent = true;
+// }
 /*! \endcond */
 
 /**
@@ -729,7 +729,7 @@ getEventId(struct _event* e)
   if (e != NULL)
     return e->eventId;
   else
-    return NULL;
+    return 0;
 }
 
 char*

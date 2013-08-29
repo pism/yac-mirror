@@ -946,7 +946,7 @@ _again:
 #line 549 "mtime_iso8601.rl"
 
     
-};
+}
 
 /* Internal function which calls the state machine. */
 static 

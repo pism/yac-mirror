@@ -1186,7 +1186,7 @@ elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, s
       memset(scaled_td,0,sizeof(struct _timedelta));
 
       /* Scalar can be positive or negative. */
-      if ( (lambda < 0) && (base_td->sign == '+') || (lambda > 0) && (base_td->sign == '-'))
+      if (((lambda < 0) && (base_td->sign == '+')) || ((lambda > 0) && (base_td->sign == '-')))
         scaled_td->sign = '-';
       else
         scaled_td->sign = '+';
