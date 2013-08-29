@@ -384,6 +384,7 @@ deallocateEvent(struct _event* e)
 
       deallocateTimeDelta(e->eventInterval);
 
+      /* Warning: Do not free this. That's not your job. */
       e->nextEventInGroup = NULL;
 
       free(e);

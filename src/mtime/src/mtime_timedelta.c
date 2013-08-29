@@ -1369,7 +1369,14 @@ getPTStringFromMS(int64_t _ms, char* PTstr)
    struct _timedelta* dummy_td_return	= newTimeDelta("PT00.000S");
    
    /* Get the translated TimeDelta and return the corresponding string. */
-   return timedeltaToString(julianDeltaToTimeDelta(jd, dumm_base_dt, dummy_td_return), PTstr);
+   PTstr = timedeltaToString(julianDeltaToTimeDelta(jd, dumm_base_dt, dummy_td_return), PTstr);
+     
+   deallocateDateTime(dumm_base_dt);
+   deallocateTimeDelta(dummy_td_return);
+   if(jd)
+     deallocateJulianDelta(jd);
+
+   return PTstr;
 }
 
 
