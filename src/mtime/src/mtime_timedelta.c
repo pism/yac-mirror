@@ -256,7 +256,7 @@ timeDeltaToJulianDelta(struct _timedelta* td, struct _datetime* base_dt, struct 
           /* In final year, the crucial point is the month of february. */
           if (
               ((testYearIsLeapYear(base_dt->date.year + td->year + 1) )
-               && base_dt->date.month >= 3)
+               && (base_dt->date.month >= 3))
               ||
               ((testYearIsLeapYear(base_dt->date.year + td->year))
                && (base_dt->date.month < 3))
