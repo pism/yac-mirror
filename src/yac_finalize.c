@@ -32,6 +32,7 @@
 
 #include <stdio.h>
 #include "yacpar.h"
+#include "utils.h"
 
 void yac_finalize ( ) {
 
@@ -78,4 +79,5 @@ void yac_finalize ( ) {
 
 #endif
 
+  free_pointer_unique_lookup();
 }

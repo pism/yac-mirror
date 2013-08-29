@@ -56,6 +56,13 @@ void * unique_id_to_pointer(unsigned id) {
       return NULL;
 }
 
+void free_pointer_unique_lookup() {
+
+  free(pointer_lookup_table);
+  pointer_lookup_table = NULL;
+  pointer_lookup_table_size = 0;
+}
+
 void abort_message ( char * text, char * file, int line )
 {
   fprintf(stderr, "%s \n", text); 

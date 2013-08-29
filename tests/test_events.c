@@ -38,6 +38,7 @@
 #include <stdio.h>
 #include "tests.h"
 #include "event.h"
+#include "utils.h"
 
 int main (void) {
 
@@ -120,6 +121,7 @@ int main (void) {
      event_free ( event_id[i] );
 
   freeCalendar();
+  free_pointer_unique_lookup();
 
   return TEST_EXIT_CODE;
 }
