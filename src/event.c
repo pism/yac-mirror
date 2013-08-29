@@ -146,7 +146,7 @@ void event_update ( int event_id ) {
 
    event->currentdate = addTimeDeltaToDateTime ( event->currentdate, event->model_time_step, event->currentdate );
 
-};
+}
 
 /* ---------------------------------------------------------------------- */
 
