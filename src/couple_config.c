@@ -369,9 +369,15 @@ void generate_transient(struct domain_pair_couple * domain_pair,
       break;
   };
 
-  // make sure that the calendar is defined, multiple calls do not do any harm.
+  // make sure that the calendar is defined and consistent
 
-  initCalendar(PROLEPTIC_GREGORIAN);
+  calendarType set_calendar = getCalendarType ();
+  calendarType my_calendar  = PROLEPTIC_GREGORIAN; //< \todo get calendar type from XML.
+
+  if ( set_calendar == CALENDAR_NOT_SET )
+     initCalendar(my_calendar);
+  else if ( set_calendar != my_calendar )
+     abort_message("ERROR: different calendars in use! Reconfigure model setup.\n",  __FILE__, __LINE__);
 
   // generate an event
 

@@ -55,7 +55,17 @@ int main (void) {
   int action0[12] = { 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 2};
   int action1[12] = { 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2};
 
-  initCalendar(PROLEPTIC_GREGORIAN);
+  calendarType set_calendar = getCalendarType ();
+  calendarType my_calendar  = PROLEPTIC_GREGORIAN;
+
+  initCalendar(my_calendar);
+
+  if ( set_calendar == CALENDAR_NOT_SET )
+     initCalendar(my_calendar);
+  else if ( set_calendar != my_calendar ) {
+     abort_message("ERROR: different calendars in use! Reconfigure model setup.\n",  __FILE__, __LINE__);
+     PUT_ERR("wrong action\n");
+  }
 
   /* --------------- First event ------------------ */
 
