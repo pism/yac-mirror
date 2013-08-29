@@ -88,23 +88,32 @@ void event_add ( int event_id,
   char PTstring[MAX_TIMEDELTA_STR_LEN];
 
   event->is_set             = 1;
-
-  event->model_time_step    = newTimeDelta ( getPTStringFromSeconds ( (long int) delta_model_time, PTstring ) );
-  event->coupling_time_step = newTimeDelta ( getPTStringFromSeconds ( (long int) delta_coupling_time, PTstring ) );
-
   event->lag                = lag;
   event->time_operation     = time_operation;
 
-  event->startdate          = newDateTime(startdate);
-  event->currentdate        = newDateTime(startdate);
-  event->stopdate           = newDateTime(stopdate);
+  event->model_time_step = newTimeDelta ( getPTStringFromSeconds ( (long int) delta_model_time, PTstring ) );
+  if ( event->model_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
 
-  char datetime_str[MAX_DATETIME_STR_LEN];
+  event->coupling_time_step = newTimeDelta ( getPTStringFromSeconds ( (long int) delta_coupling_time, PTstring ) );
+  if ( event->coupling_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+
+  event->startdate = newDateTime(startdate);
+  if ( event->startdate == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+
+  event->currentdate = newDateTime(startdate);
+  if ( event->currentdate == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+
+  event->stopdate = newDateTime(stopdate);
+  if ( event->stopdate == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+
   char timedelta_str[MAX_TIMEDELTA_STR_LEN];
 
-  event->coupling           = newEvent("Coupling", startdate, startdate, stopdate,
-                                       timedeltaToString(event->coupling_time_step,timedelta_str) );
-#ifdef VERBOSE
+  event->coupling = newEvent("Coupling", (char *) startdate, (char *) startdate, (char *) stopdate,
+                             timedeltaToString(event->coupling_time_step,timedelta_str) );
+  if ( event->coupling == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+
+  #ifdef VERBOSE
+  char datetime_str[MAX_DATETIME_STR_LEN];
   printf ("event add for event ID %d \n", event_id );
   printf ("- start   date:    %s\n", datetimeToString(event->startdate,datetime_str) );
   printf ("- current date:    %s\n", datetimeToString(event->currentdate,datetime_str) );
