@@ -375,9 +375,6 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 
   // generate an event
 
-  const char * startDate = yac_xml_get_start_date();
-  const char * endDate   = yac_xml_get_end_date();
-
   event_init(&(curr_transient->event_id));
   event_add(curr_transient->event_id,
             yac_xml_get_coupling_period(couple_idx, transient_idx),
