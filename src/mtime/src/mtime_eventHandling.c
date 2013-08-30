@@ -393,15 +393,15 @@ deallocateEvent(struct _event* e)
 }
 
 
-// /*! \cond PRIVATE */
-// /*  Internal event. Should not be exposed to the user.*/
-// static
-// void
-// setEvent(struct _event* e)
-// {
-  // if (e != NULL )
-    // e->triggerCurrentEvent = true;
-// }
+/*! \cond PRIVATE */
+/*  Internal event. Should not be exposed to the user.*/
+static
+void
+setEvent(struct _event* e)
+{
+  if (e != NULL )
+    e->triggerCurrentEvent = true;
+}
 /*! \endcond */
 
 /**
@@ -786,7 +786,7 @@ getNextEventIsFirst(struct _event* e)
   if (e != NULL)
     return e->nextEventIsFirst;
   else
-    return NULL;
+    return false;
 }
 
 bool
@@ -795,7 +795,7 @@ getEventisFirstInDay(struct _event* e)
   if (e != NULL)
     return e->eventisFirstInDay;
   else
-    return NULL;
+    return false;
 }
 
 bool
@@ -804,7 +804,7 @@ getEventisFirstInMonth(struct _event* e)
   if (e != NULL)
     return e->eventisFirstInMonth;
   else
-    return NULL;
+    return false;
 }
 
 bool
@@ -813,15 +813,16 @@ getEventisFirstInYear(struct _event* e)
   if (e != NULL)
     return e->eventisFirstInYear;
   else
-    return NULL;
+    return false;
 }
+
 bool
 getEventisLastInDay(struct _event* e)
 {
   if (e != NULL)
     return e->eventisLastInDay;
   else
-    return NULL;
+    return false;
 }
 
 bool
@@ -830,7 +831,7 @@ getEventisLastInMonth(struct _event* e)
   if (e != NULL)
     return e->eventisLastInMonth;
   else
-    return NULL;
+    return false;
 }
 
 bool
@@ -839,5 +840,5 @@ getEventisLastInYear(struct _event* e)
   if (e != NULL)
     return e->eventisLastInYear;
   else
-    return NULL;
+    return false;
 }

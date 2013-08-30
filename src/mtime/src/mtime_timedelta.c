@@ -1,11 +1,11 @@
 /**
  * @file mtime_timedelta.c
- *
+ * 
  * @brief TimeDelta and some operations supported on TimeDelta.
- *
+ * 
  * @author Luis Kornblueh, Rahul Sinha. MPIM.
  * @date March 2013
- *
+ * 
  */
 
 #include <stdio.h>
@@ -37,7 +37,7 @@
  *         A pointer to char. The string should contain parameters with which TimeDelta is to be created.
  *
  * @return td
- *         A pointer to a filled TimeDelta.
+ *         A pointer to a filled TimeDelta. 
  */
 
 struct _timedelta*
@@ -53,7 +53,7 @@ newTimeDelta(const char* tds)
       if (verify_string_duration(tds, isoDuration) != DURATION_MATCH)
         {
           deallocate_iso8601_duration(isoDuration);
-          isoDuration = NULL;
+	  isoDuration = NULL;
           return NULL ;
         }
 
@@ -62,23 +62,23 @@ newTimeDelta(const char* tds)
       if (td == NULL )
         {
           deallocate_iso8601_duration(isoDuration);
-          isoDuration = NULL;
+	  isoDuration = NULL;
           return NULL ;
         }
 
       /* IMPORTANT: Negative/Positive time delta is indicated using td->sign (-/+). year,month,day..etc are always positive integers or 0. */
-      td->sign   = isoDuration->sign;
-      td->year   = isoDuration->year;
-      td->month  = isoDuration->month;
-      td->day    = isoDuration->day;
-      td->hour   = isoDuration->hour;
-      td->minute = isoDuration->minute;
-      td->second = isoDuration->second;
-      td->ms     = isoDuration->ms;
+      td->sign 		= isoDuration->sign;
+      td->year 		= isoDuration->year;
+      td->month 	= isoDuration->month;
+      td->day 		= isoDuration->day;
+      td->hour 		= isoDuration->hour;
+      td->minute 	= isoDuration->minute;
+      td->second 	= isoDuration->second;
+      td->ms 		= isoDuration->ms;
 
       //Cleanup.
       deallocate_iso8601_duration(isoDuration);
-      isoDuration = NULL;
+      isoDuration = NULL;	
 
       return td;
     }
@@ -91,7 +91,7 @@ newTimeDelta(const char* tds)
  * @brief Construct new TimeDelta using 'raw' numerical values.
  *
  * @param  _sign
- *         An char value denoting positive('+') or negative('-') TimeDelta.
+ *         An char value denoting positive('+') or negative('-') TimeDelta. 
  * @param  _year
  *         An "int64_t" value denoting the year part of TimeDelta.
  * @param  _month
@@ -108,7 +108,7 @@ newTimeDelta(const char* tds)
  *         An "int" value denoting the milli-second part of TimeDelta.
  *
  * @return td
- *         A pointer to a filled TimeDelta.
+ *         A pointer to a filled TimeDelta. 
  */
 
 struct _timedelta*
@@ -135,10 +135,10 @@ newRawTimeDelta(char _sign, int64_t _year, int _month, int _day, int _hour, int 
  * @brief Copy the values and construct a new TimeDelta.
  *
  * @param  td
- *         A pointer to struct _timedelta. Values of td are used to initialize the new timedelta being created.
+ *         A pointer to struct _timedelta. Values of td are used to initialize the new timedelta being created. 
  *
  * @return _td
- *         A pointer to an initialized TimeDelta object.
+ *         A pointer to an initialized TimeDelta object. 
  */
 
 struct _timedelta*
@@ -191,26 +191,26 @@ testYearIsLeapYear(int64_t year)
 
 
 /* Internal function. */
-/* Converts TimeDelta value to a lib defined juliandelta value. Juliadelta depends on the calendar type.
- Notice that TimeDelta is not uniquely defined but depends on the definition of corresponding DateTime
+/* Converts TimeDelta value to a lib defined juliandelta value. Juliadelta depends on the calendar type. 
+ Notice that TimeDelta is not uniquely defined but depends on the definition of corresponding DateTime 
  (Referred to as Anchor date in the following).
 
- The library assumes the following definition: Let A denote an anchor date and P a timedelta. For a
- positive P, A + P = B where date B > A. Consequently, for a negative P, A + P = B where A > B.
+ The library assumes the following definition: Let A denote an anchor date and P a timedelta. For a 
+ positive P, A + P = B where date B > A. Consequently, for a negative P, A + P = B where A > B. 
  Also, when P is positive, a delta of 1 month has as many days as in the month of anchor DateTime;
- a delta of 2 months corresponds to the number of days in the anchor date month and the next month and
+ a delta of 2 months corresponds to the number of days in the anchor date month and the next month and 
  so on. When P is negative, a delta of 1 month corresponds to as many days as in the month before the
  anchor date month; a delta of 2 month corresponds to as many days as in the month before the
- anchor date month and the month before that and so on.
-
+ anchor date month and the month before that and so on. 
+ 
  For eg, TimeDelta of P01M, when the 'Anchor' DateTime is 2001-02-01T00:00:00.000 is equivalent to a
- Julian Delta of positive 28 days ( #days in February ) and 0 ms. Also, TimeDelta of P02M, when the
+ Julian Delta of positive 28 days ( #days in February ) and 0 ms. Also, TimeDelta of P02M, when the 
  'Anchor' DateTime is 2001-02-01T00:00:00.000 is equivalent to a Julian Delta of positive 28+31 days
- ( #days in February PLUS #days in March) and 0 ms. Similarly, a TimeDelta of -P01M with 'Anchor'
- DateTime of 2001-02-01T00:00:00.000 is equivalent to a Julian Delta of negative 31 days
- ( #days in January ) and 0 ms. Likewise, TimeDelta of -P02M with 'Anchor' DateTime of
+ ( #days in February PLUS #days in March) and 0 ms. Similarly, a TimeDelta of -P01M with 'Anchor' 
+ DateTime of 2001-02-01T00:00:00.000 is equivalent to a Julian Delta of negative 31 days 
+ ( #days in January ) and 0 ms. Likewise, TimeDelta of -P02M with 'Anchor' DateTime of 
  2001-02-01T00:00:00.000 is equivalent to a Julian Delta of negative 31+31 days ( #days in January
- PLUS #days in December) and 0 ms. The same logic is used for all calendar types (with corresponding
+ PLUS #days in December) and 0 ms. The same logic is used for all calendar types (with corresponding 
  days in months according to current calendar type.)
  */
 
@@ -255,15 +255,21 @@ timeDeltaToJulianDelta(struct _timedelta* td, struct _datetime* base_dt, struct 
 
           /* In final year, the crucial point is the month of february. */
           if (
-              ((testYearIsLeapYear(base_dt->date.year + td->year + 1) )
-               && (base_dt->date.month >= 3))
-              ||
-              ((testYearIsLeapYear(base_dt->date.year + td->year))
-               && (base_dt->date.month < 3))
-             )
+              	( 
+			(testYearIsLeapYear(base_dt->date.year + td->year + 1) ) 
+			&& 
+			(base_dt->date.month >= 3) 
+	      	)
+              	||
+              	( 
+			(testYearIsLeapYear(base_dt->date.year + td->year)) 
+	      		&& 
+			(base_dt->date.month < 3) 
+	      	)
+            )
             {
-              /* If the (base year + delta year) is a year before a leap year and base month is >= 3
-               OR
+              /* If the (base year + delta year) is a year before a leap year and base month is >= 3 
+               OR 
                base year + delta year is a leap year and month is < 3
                => An addition of leap-year specific delta for each month.
               */
@@ -282,14 +288,14 @@ timeDeltaToJulianDelta(struct _timedelta* td, struct _datetime* base_dt, struct 
           for (i = base_dt->date.year; i < base_dt->date.year + td->year; i++)
             {
               if (
-                  ((testYearIsLeapYear(i + 1)) && (base_dt->date.month >= 3))
-                  ||
-                  ((testYearIsLeapYear(i)) && (base_dt->date.month < 3))
+                  	((testYearIsLeapYear(i + 1)) && (base_dt->date.month >= 3))
+                  	||
+                  	((testYearIsLeapYear(i)) && (base_dt->date.month < 3))
                  )
                 {
-                  /* If the next year is a leap year and month is >= 3 OR
-                   this year is a leap year and month is less than 3
-                   => delta of 1 year corresponds to 366 day julian delta.
+                  /* If the next year is a leap year and month is >= 3 OR 
+                   this year is a leap year and month is less than 3 
+                   => delta of 1 year corresponds to 366 day julian delta. 
                   */
                   jd_return->day = jd_return->day + NO_OF_DAYS_IN_A_LEAP_YEAR;
                 }
@@ -300,29 +306,29 @@ timeDeltaToJulianDelta(struct _timedelta* td, struct _datetime* base_dt, struct 
                 }
             }
 
-          jd_return->day = jd_return->day + msdinm[base_dt->date.month - 1][td->month]
-                           + td->day;
+          jd_return->day = jd_return->day + msdinm[base_dt->date.month - 1][td->month] 
+					  + td->day;
 
-          jd_return->ms = td->hour * NO_OF_MS_IN_A_HOUR
-                          + td->minute * NO_OF_MS_IN_A_MINUTE
-                          + td->second * NO_OF_MS_IN_A_SECOND
-                          + td->ms;
+          jd_return->ms = td->hour * NO_OF_MS_IN_A_HOUR 
+			+ td->minute * NO_OF_MS_IN_A_MINUTE 
+			+ td->second * NO_OF_MS_IN_A_SECOND 
+			+ td->ms;
         }
       else if ( td->sign == '-' )
         {
-          /* A negative juliandelta is represented in the following way:
-             -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500.  */
+	  /* A negative juliandelta is represented in the following way: 
+	     -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500.  */
 
           jd_return->sign = '-';
 
           /* In final year, the crucial point is the month of february. */
           if (
-              ((testYearIsLeapYear(base_dt->date.year - td->year - 1)) && (base_dt->date.month < 3))
-              ||
-              ((testYearIsLeapYear(base_dt->date.year - td->year)) && (base_dt->date.month >= 3)))
+              	((testYearIsLeapYear(base_dt->date.year - td->year - 1)) && (base_dt->date.month < 3))
+              	||
+              	((testYearIsLeapYear(base_dt->date.year - td->year)) && (base_dt->date.month >= 3)))
             {
-              /* If the (base year - delta year) is a year after leap year and base month is < 3
-               OR
+              /* If the (base year - delta year) is a year after leap year and base month is < 3 
+               OR 
                base year - delta year is a leap year and month is >= 3
                => A substraction of leap-year specific delta for each month.
               */
@@ -341,14 +347,14 @@ timeDeltaToJulianDelta(struct _timedelta* td, struct _datetime* base_dt, struct 
           for (i = base_dt->date.year; i > base_dt->date.year - td->year; i--)
             {
               if (
-                  ((testYearIsLeapYear(i - 1)) && (base_dt->date.month < 3))
-                  ||
-                  ((testYearIsLeapYear(i)) && (base_dt->date.month >= 3))
+                  	((testYearIsLeapYear(i - 1)) && (base_dt->date.month < 3))
+                  	||
+                  	((testYearIsLeapYear(i)) && (base_dt->date.month >= 3))
                  )
                 {
-                  /* If the previous year is a leap year and month is < 3 OR
-                   this year is a leap year and month is >= 3
-                   => delta of 1 year corresponds to 366 day julian delta.
+                  /* If the previous year is a leap year and month is < 3 OR 
+                   this year is a leap year and month is >= 3 
+                   => delta of 1 year corresponds to 366 day julian delta. 
                    */
                   jd_return->day = jd_return->day - NO_OF_DAYS_IN_A_LEAP_YEAR;
                 }
@@ -358,13 +364,13 @@ timeDeltaToJulianDelta(struct _timedelta* td, struct _datetime* base_dt, struct 
                   jd_return->day = jd_return->day - NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
                 }
             }
-          jd_return->day = jd_return->day + (-1) * (ndiny - msdinm[base_dt->date.month - 1][NO_OF_MONTHS_IN_A_YEAR - td->month]);
-                           + (-1) * td->day;
+          jd_return->day = jd_return->day + (-1) * (ndiny - msdinm[base_dt->date.month - 1][NO_OF_MONTHS_IN_A_YEAR - td->month])
+          				  + (-1) * td->day;
 
-          jd_return->ms = (-1) * td->hour * NO_OF_MS_IN_A_HOUR
-                          + (-1) * td->minute * NO_OF_MS_IN_A_MINUTE
-                          + (-1) * td->second * NO_OF_MS_IN_A_SECOND
-                          + (-1) * td->ms;
+          jd_return->ms = (-1) * td->hour * NO_OF_MS_IN_A_HOUR 
+			+ (-1) * td->minute * NO_OF_MS_IN_A_MINUTE 
+			+ (-1) * td->second * NO_OF_MS_IN_A_SECOND 
+			+ (-1) * td->ms;
 
         }
       else
@@ -381,8 +387,8 @@ timeDeltaToJulianDelta(struct _timedelta* td, struct _datetime* base_dt, struct 
   /* Calender type is 360 or 365.*/
   if ( td->sign == '-' )
     {
-      /* Negative TimeDelta.  A negative juliandelta is represented in the following
-       way: -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500. */
+      /* Negative TimeDelta.  A negative juliandelta is represented in the following 
+	 way: -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500. */
 
       jd_return->sign = '-';
       /* Year. */
@@ -392,10 +398,10 @@ timeDeltaToJulianDelta(struct _timedelta* td, struct _datetime* base_dt, struct 
       /* Day. */
       jd_return->day = jd_return->day + (-1) * td->day;
       /* Rest. */
-      jd_return->ms = (-1) * td->hour * NO_OF_MS_IN_A_HOUR
-                      + (-1) * td->minute * NO_OF_MS_IN_A_MINUTE
-                      + (-1) * td->second * NO_OF_MS_IN_A_SECOND
-                      + (-1) * td->ms;
+      jd_return->ms = (-1) * td->hour * NO_OF_MS_IN_A_HOUR 
+			+ (-1) * td->minute * NO_OF_MS_IN_A_MINUTE 
+			+ (-1) * td->second * NO_OF_MS_IN_A_SECOND 
+			+ (-1) * td->ms;
     }
   else if ( td->sign == '+' )
     {
@@ -409,10 +415,10 @@ timeDeltaToJulianDelta(struct _timedelta* td, struct _datetime* base_dt, struct 
       /* Day. */
       jd_return->day = jd_return->day + td->day;
       /* Rest. */
-      jd_return->ms = td->hour * NO_OF_MS_IN_A_HOUR
-                      + td->minute * NO_OF_MS_IN_A_MINUTE
-                      + td->second * NO_OF_MS_IN_A_SECOND
-                      + td->ms;
+      jd_return->ms = td->hour * NO_OF_MS_IN_A_HOUR 
+			+ td->minute * NO_OF_MS_IN_A_MINUTE 
+			+ td->second * NO_OF_MS_IN_A_SECOND 
+			+ td->ms;
     }
   else
     return NULL; /* ERROR: TD sign not defined. Should never happen. */
@@ -425,26 +431,26 @@ else
 
 
 /* Internal function. */
-/* Converts a lib defined Julian delta value to a TimeDelta value. TimeDelta depends on the calendar type.
- Notice that TimeDelta is not uniquely defined but depends on the definition of corresponding DateTime
+/* Converts a lib defined Julian delta value to a TimeDelta value. TimeDelta depends on the calendar type. 
+ Notice that TimeDelta is not uniquely defined but depends on the definition of corresponding DateTime 
  (Referred to as Anchor date in the following).
 
- The library assumes the following definition: Let A denote an anchor date and P a timedelta. For a
- positive P, A + P = B where date B > A. Consequently, for a negative P, A + P = B where A > B.
+ The library assumes the following definition: Let A denote an anchor date and P a timedelta. For a 
+ positive P, A + P = B where date B > A. Consequently, for a negative P, A + P = B where A > B. 
  Also, when P is positive, a delta of 1 month has as many days as in the month of anchor DateTime;
- a delta of 2 months corresponds to the number of days in the anchor date month and the next month and
+ a delta of 2 months corresponds to the number of days in the anchor date month and the next month and 
  so on. When P is negative, a delta of 1 month corresponds to as many days as in the month before the
  anchor date month; a delta of 2 month corresponds to as many days as in the month before the
- anchor date month and the month before that and so on.
+ anchor date month and the month before that and so on. 
 
  For eg, TimeDelta of P01M, when the 'Anchor' DateTime is 2001-02-01T00:00:00.000 is equivalent to a
- Julian Delta of positive 28 days ( #days in February ) and 0 ms. Also, TimeDelta of P02M, when the
+ Julian Delta of positive 28 days ( #days in February ) and 0 ms. Also, TimeDelta of P02M, when the 
  'Anchor' DateTime is 2001-02-01T00:00:00.000 is equivalent to a Julian Delta of positive 28+31 days
- ( #days in February PLUS #days in March) and 0 ms. Similarly, a TimeDelta of -P01M with 'Anchor'
- DateTime of 2001-02-01T00:00:00.000 is equivalent to a Julian Delta of negative 31 days
- ( #days in January ) and 0 ms. Likewise, TimeDelta of -P02M with 'Anchor' DateTime of
+ ( #days in February PLUS #days in March) and 0 ms. Similarly, a TimeDelta of -P01M with 'Anchor' 
+ DateTime of 2001-02-01T00:00:00.000 is equivalent to a Julian Delta of negative 31 days 
+ ( #days in January ) and 0 ms. Likewise, TimeDelta of -P02M with 'Anchor' DateTime of 
  2001-02-01T00:00:00.000 is equivalent to a Julian Delta of negative 31+31 days ( #days in January
- PLUS #days in December) and 0 ms. The same logic is used for all calendar types (with corresponding
+ PLUS #days in December) and 0 ms. The same logic is used for all calendar types (with corresponding 
  days in months according to current calendar type).
 */
 
@@ -481,13 +487,13 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
 
       case PROLEPTIC_GREGORIAN:
       /* Handle all Gregorian related code here. */
-
+  
       /* Gregorian will have 366 days and 365 days depending on Leap year. */
 
       if ( jd->sign == '-' )
         {
-          /* Negative TimeDelta.  A negative juliandelta is represented in the following
-             way: -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500. */
+	  /* Negative TimeDelta.  A negative juliandelta is represented in the following 
+             way: -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500. */	
 
           td_return->sign = '-';
 
@@ -504,21 +510,21 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
             {
 
               /* Loop over and get to the final year by substracting 366/365 days depending
-               on leap/non-leap year. For each substraction, increment year by 1.
+               on leap/non-leap year. For each substraction, increment year by 1.  
                */
 
               /* The crucial point is month of february. */
               delta_final_year = days;
               if (
-                  ( (testYearIsLeapYear(j + 1)) && (base_dt->date.month >= 3) )
-                  ||
-                  ( (testYearIsLeapYear(j)) && (base_dt->date.month < 3) )
+                  	( (testYearIsLeapYear(j + 1)) && (base_dt->date.month >= 3) )
+                  	||
+                  	( (testYearIsLeapYear(j)) && (base_dt->date.month < 3) )
                  )
                 {
-                  /* If next year is leap year and base month is >= 3
-                   OR
+                  /* If next year is leap year and base month is >= 3 
+                   OR 
                    this year is a leap year and month is < 3
-                   => delta of 1 year corresponds to 366 day julian delta.
+                   => delta of 1 year corresponds to 366 day julian delta.  
                    */
                   days = days - NO_OF_DAYS_IN_A_LEAP_YEAR;
                 }
@@ -539,13 +545,13 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
 
           /* In final year, the crucial point is the month of february. */
           if (
-              ((testYearIsLeapYear(j + 1)) && (base_dt->date.month >= 3))
-              ||
-              ((testYearIsLeapYear(j)) && (base_dt->date.month < 3))
+              	((testYearIsLeapYear(j + 1)) && (base_dt->date.month >= 3))
+              	||
+              	((testYearIsLeapYear(j)) && (base_dt->date.month < 3))
              )
             {
-              /* If final year's next year is a leap year and base month is >= 3
-               OR
+              /* If final year's next year is a leap year and base month is >= 3 
+               OR 
                final year is a leap year and month is < 3
                => An addition of leap-year specific delta for each month.
                */
@@ -574,10 +580,10 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
             }
 
           /* Time. */
-          td_return->hour   = ((-1)* jd->ms) / NO_OF_MS_IN_A_HOUR;
-          td_return->minute = ((-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
-          td_return->second = ((-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
-          td_return->ms     =  (-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
+          td_return->hour 	= ((-1)* jd->ms) / NO_OF_MS_IN_A_HOUR;
+          td_return->minute 	= ((-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
+          td_return->second 	= ((-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
+          td_return->ms 	=  (-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
         }
       else if (jd->sign == '+')
         {
@@ -595,21 +601,21 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
           while (days >= 0)
             {
               /* Loop over and get the year by substracting 366/365 days depending
-               on leap/non-leap year. For each substraction, increment year by 1.
+               on leap/non-leap year. For each substraction, increment year by 1.  
               */
 
               /* The crucial point is month of february. */
               delta_final_year = days;
               if (
-                  ((testYearIsLeapYear(j - 1)) && (base_dt->date.month < 3))
-                  ||
-                  ((testYearIsLeapYear(j)) && (base_dt->date.month >= 3))
+                  	((testYearIsLeapYear(j - 1)) && (base_dt->date.month < 3))
+                  	||
+                  	((testYearIsLeapYear(j)) && (base_dt->date.month >= 3))
                  )
                 {
-                  /* If previous year is leap year and base month is < 3
-                   OR
+                  /* If previous year is leap year and base month is < 3 
+                   OR 
                    this year is a leap year and month is >= 3
-                   => delta of 1 year corresponds to 366 day julian delta.
+                   => delta of 1 year corresponds to 366 day julian delta.  
                   */
                   days = days - NO_OF_DAYS_IN_A_LEAP_YEAR;
                 }
@@ -631,13 +637,13 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
 
           /* In final year, the crucial point is the month of february. */
           if (
-              ((testYearIsLeapYear(j - 1)) && (base_dt->date.month < 3))
-              ||
-              ((testYearIsLeapYear(j)) && (base_dt->date.month >= 3))
+              	((testYearIsLeapYear(j - 1)) && (base_dt->date.month < 3))
+              	||
+              	((testYearIsLeapYear(j)) && (base_dt->date.month >= 3))
              )
             {
-              /* If final year is a leap year and base month is >= 3
-               OR
+              /* If final year is a leap year and base month is >= 3 
+               OR 
                final year's previous year is a leap year and month is < 3
                => An addition of leap-year specific delta for each month.
               */
@@ -666,10 +672,10 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
             }
 
           /* Time */
-          td_return->hour   =  jd->ms / NO_OF_MS_IN_A_HOUR;
-          td_return->minute = (jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
-          td_return->second = (jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
-          td_return->ms     =  jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
+          td_return->hour 	=  jd->ms / NO_OF_MS_IN_A_HOUR;
+          td_return->minute 	= (jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
+          td_return->second 	= (jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
+          td_return->ms 	=  jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
         }
 
       return td_return;
@@ -704,14 +710,14 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
         }
 
       /* Time. */
-      td_return->hour   = jd->ms / NO_OF_MS_IN_A_HOUR;
+      td_return->hour 	= jd->ms / NO_OF_MS_IN_A_HOUR;
       td_return->minute = (jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
       td_return->second = (jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
-      td_return->ms     =  jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
+      td_return->ms 	=  jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
     }
   else if (jd->sign == '-')
     {
-      /* Negative TimeDelta.  A negative juliandelta is represented in the following
+      /* Negative TimeDelta.  A negative juliandelta is represented in the following 
          way: -P01DT00.500S  = jd2->sign = '-', jd2->day = -30, jd2->ms = -500. */
 
       /* Negative delta. */
@@ -735,11 +741,11 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
         }
 
       /* Time. */
-      td_return->hour   =  (-1)*jd->ms / NO_OF_MS_IN_A_HOUR;
+      td_return->hour 	=  (-1)*jd->ms / NO_OF_MS_IN_A_HOUR;
       td_return->minute = ((-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
       td_return->second = ((-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
-      td_return->ms     =  (-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
-    }
+      td_return->ms 	=  (-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
+    } 
   else
   return NULL; /* ERROR: Sign of julian delta not defined. */
 
@@ -755,17 +761,17 @@ else
  * @brief Get the TimeDelta between two Dates d1 and d2 as (d1-d2).
  *
  * Routine getTimeDeltaFromDate 'substracts' two Dates and returns the TimeDelta between
- * them. Internally, Dates are converted to DateTimes and then delta is calculated using
+ * them. Internally, Dates are converted to DateTimes and then delta is calculated using 
  * getTimeDeltaFromDateTime().
- *
- * This routine  handles all supported Calendar types; i.e. the translation from Calendar date
- * to Julian date and conversion from Julian Delta to normal TimeDetla is Calendar-type dependent.
- * For eg. for Calendar type Gregorian, the TimeDelta between 2001-02-01 and 2001-01-01 will be 1 month.
- * Similarly, for Calendar of type 360-Day-Calendar, the TimeDelta will be 1 month. It must be noted
+ * 
+ * This routine  handles all supported Calendar types; i.e. the translation from Calendar date 
+ * to Julian date and conversion from Julian Delta to normal TimeDetla is Calendar-type dependent. 
+ * For eg. for Calendar type Gregorian, the TimeDelta between 2001-02-01 and 2001-01-01 will be 1 month. 
+ * Similarly, for Calendar of type 360-Day-Calendar, the TimeDelta will be 1 month. It must be noted 
  * however, that the two dates differ by 31 and 30 days respectively.
  *
  * @param  d1
- *         A pointer to struct _date.
+ *         A pointer to struct _date. 
  *
  * @param  d2
  *         A pointer to struct _date.
@@ -813,9 +819,9 @@ else
 /**
  * @brief Get total number of milliseconds in timedelta.
  *
- * Routine getTotalMilliSecondsTimeDelta returns the total number of milliseconds in TimeDelta.
- * Notice that TimeDelta is not uniquely defined but depends on the definition of corresponding
- * DateTime. TimeDelta is first converted to corresponding delta on the Julian axis. Julian delta
+ * Routine getTotalMilliSecondsTimeDelta returns the total number of milliseconds in TimeDelta. 
+ * Notice that TimeDelta is not uniquely defined but depends on the definition of corresponding 
+ * DateTime. TimeDelta is first converted to corresponding delta on the Julian axis. Julian delta 
  * is finally converted to the correct millisecond value.
  *
  * @param  td
@@ -859,9 +865,9 @@ else
 /**
  * @brief Get total number of seconds in timedelta.
  *
- * Routine getTotalSecondsTimeDelta returns the total number of seconds in TimeDelta. Notice that TimeDelta
+ * Routine getTotalSecondsTimeDelta returns the total number of seconds in TimeDelta. Notice that TimeDelta 
  * is not uniquely defined but depends on the definition of corresponding DateTime. Internally, number of seconds
- * is calculated by calling the routine getTotalMilliSecondsTimeDelta() and then converting the millisecond value
+ * is calculated by calling the routine getTotalMilliSecondsTimeDelta() and then converting the millisecond value 
  * to seconds by dividing it by 1000.
  *
  * @param  td
@@ -951,14 +957,14 @@ else
 /**
 * @brief Add timedelta to Date.
 *
-* Routine addTimeDeltaToDate adds a timedelta to a Date and returns the new Date. Both Date
+* Routine addTimeDeltaToDate adds a timedelta to a Date and returns the new Date. Both Date 
 * and TimeDetla are first converted to corresponding values on the Julian axis. Addition is performed on
-* the julian axis and the resulting Julian Date is converted back to the corrsponding Date.
+* the julian axis and the resulting Julian Date is converted back to the corrsponding Date. 
 *
-* The library assumes the following definition: Let A denote an anchor date and P a timedelta. For a
-* positive P, A + P = B where date B > A. Consequently, for a negative P, A + P = B where A > B.
+* The library assumes the following definition: Let A denote an anchor date and P a timedelta. For a 
+* positive P, A + P = B where date B > A. Consequently, for a negative P, A + P = B where A > B. 
 * Also, when P is positive, a delta of 1 month has as many days as in the month of anchor DateTime;
-* a delta of 2 months corresponds to the number of days in the anchor date month and the next month and
+* a delta of 2 months corresponds to the number of days in the anchor date month and the next month and 
 * so on. When P is negative, a delta of 1 month corresponds to as many days as in the month before the
 * anchor date month; a delta of 2 month corresponds to as many days as in the month before the
 * anchor date month and the month before that and so on.
@@ -1014,14 +1020,14 @@ addTimeDeltaToDate(struct _date* d, struct _timedelta* td, struct _date* d_retur
 /**
  * @brief Add timedelta to DateTime.
  *
- * Routine addTimeDeltaToDateTime adds a timedelta to a DateTime and returns the new DateTime. Both DateTime
+ * Routine addTimeDeltaToDateTime adds a timedelta to a DateTime and returns the new DateTime. Both DateTime 
  * and TimeDetla are first converted to corresponding values on the Julian axis. Addition is performed on
  * the julian axis and the resulting Julian Date is converted back to the corrsponding DateTime.
  *
- * The library assumes the following definition: Let A denote an anchor date and P a timedelta. For a
- * positive P, A + P = B where date B > A. Consequently, for a negative P, A + P = B where A > B.
+ * The library assumes the following definition: Let A denote an anchor date and P a timedelta. For a 
+ * positive P, A + P = B where date B > A. Consequently, for a negative P, A + P = B where A > B. 
  * Also, when P is positive, a delta of 1 month has as many days as in the month of anchor DateTime;
- * a delta of 2 months corresponds to the number of days in the anchor date month and the next month and
+ * a delta of 2 months corresponds to the number of days in the anchor date month and the next month and 
  * so on. When P is negative, a delta of 1 month corresponds to as many days as in the month before the
  * anchor date month; a delta of 2 month corresponds to as many days as in the month before the
  * anchor date month and the month before that and so on.
@@ -1096,10 +1102,10 @@ addTimeDeltaToDateTime(struct _datetime* dt, struct _timedelta* td, struct _date
  * @brief Get the timedelta between current_dt and start_dt plus next integral-multiple-of-timestep (timedelta).
  *
  * Routine moduloTimeDeltaFromDateTime returns the timedelta between the current DateTime (current_dt) and the event's next-trigger time.
- * The next trigger time is defined as the the Anchor DateTime (start_dt) + N * TimeDelta(timestep)
- * where N is the minimum positive integer for which this sum is >= Current DateTime. In case
+ * The next trigger time is defined as the the Anchor DateTime (start_dt) + N * TimeDelta(timestep) 
+ * where N is the minimum positive integer for which this sum is >= Current DateTime. In case 
  * Anchor DateTime > Current DateTime, TimeDelta is calculated as start_dt - current_dt.
- *
+ * 
  * Notice that this TimeDelta will always be positive.
  *
  * @param  start_dt
@@ -1112,7 +1118,7 @@ addTimeDeltaToDateTime(struct _datetime* dt, struct _timedelta* td, struct _date
  *         A pointer to struct _datetime. The Current Date time.
  *
  * @param  modulo_td
- *         A pointer to struct _timedelta. The timedelta between 'current datetime' and 'Start Datetime plus next
+ *         A pointer to struct _timedelta. The timedelta between 'current datetime' and 'Start Datetime plus next 
  *         integral-multiple-of-timestep' is copied here.
  *
  * @return modulo_td
@@ -1170,7 +1176,7 @@ moduloTimeDeltaFromDateTime(struct _datetime* start_dt, struct _timedelta* times
  *         A pointer to struct _timedelta. The element-wise product of lambda and base_td is stored here.
  *
  * @return scaled_td
- *         A pointer to struct _timedelta. The filled structure containing the scaled timedelta values.
+ *	  A pointer to struct _timedelta. The filled structure containing the scaled timedelta values.	  
  */
 //TODO on Luis: Is this function doing the right thing?
 struct _timedelta*
@@ -1186,7 +1192,7 @@ elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, s
       memset(scaled_td,0,sizeof(struct _timedelta));
 
       /* Scalar can be positive or negative. */
-      if (((lambda < 0) && (base_td->sign == '+')) || ((lambda > 0) && (base_td->sign == '-')))
+      if ( (lambda < 0) && (base_td->sign == '+') || (lambda > 0) && (base_td->sign == '-'))
         scaled_td->sign = '-';
       else
         scaled_td->sign = '+';
@@ -1201,17 +1207,17 @@ elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, s
       scaled_td->ms += lambda*base_td->ms;
       while ( scaled_td->ms >= NO_OF_MS_IN_A_SECOND )
         {
-          scaled_td->ms -= NO_OF_MS_IN_A_SECOND;
-          scaled_td->second += 1;
-        }
-
+	  scaled_td->ms -= NO_OF_MS_IN_A_SECOND;
+	  scaled_td->second += 1;
+	}
+ 
       scaled_td->second += lambda*base_td->second;
       while ( scaled_td->second >= 60 )
-        {
+        {       
           scaled_td->second -= 60;
           scaled_td->minute += 1;
         }
-
+   
       scaled_td->minute += lambda*base_td->minute;
       while ( scaled_td->minute >= 60 )
         {
@@ -1224,16 +1230,16 @@ elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, s
      /* Scalar multiplication can not give a value in excess of 24 hours. */
      if ( scaled_td->hour >= NO_OF_HOURS_IN_A_DAY )
        {
-         /* ERROR: Return on NULL. */
+	 /* ERROR: Return on NULL. */
          return NULL;
        }
 
-      scaled_td->day   = 0;
-      scaled_td->month = 0;
-      scaled_td->year  = 0;
+      scaled_td->day 	= 0;
+      scaled_td->month 	= 0;
+      scaled_td->year 	= 0;
 
       return scaled_td;
-
+	
     }
   else
     return NULL;
@@ -1244,8 +1250,8 @@ elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, s
  * @brief Return the element-wise sum of two timedeltas.
  *
  * elementwiseAddTimeDeltatoTimeDelta adds two timedeltas elementwise and returns the result.
- * Timedeltas beind added must be of the same sign; Substraction is not supported.
- * The timedelta can not have days,months or years however: Only Timedeltas upto hours should call this routine.
+ * Timedeltas beind added must be of the same sign; Substraction is not supported. 
+ * The timedelta can not have days,months or years however: Only Timedeltas upto hours should call this routine. 
  * Also td_return->hour >= 24 will lead to an error.
  *
  *
@@ -1259,7 +1265,7 @@ elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, s
  *         A pointer to struct _timedelta. The element-wise sum of td1 and td2 is stored here.
  *
  * @return td_return
- *         A pointer to struct _timedelta. The filled structure containing the added timedelta values.
+ *         A pointer to struct _timedelta. The filled structure containing the added timedelta values.   
  */
 //TODO on Luis: Is this function doing the right thing?
 struct _timedelta*
@@ -1273,13 +1279,13 @@ elementwiseAddTimeDeltatoTimeDelta(struct _timedelta* td1, struct _timedelta* td
 
       /*Reset td_return to 0.*/
       memset(td_return,0,sizeof(struct _timedelta));
-
+      
       if(td1->sign == td2->sign)
         {
           /* If signs match, do add. */
           td_return->sign = td1->sign;
 
-          td_return->ms += (td1->ms + td2->ms);
+          td_return->ms += (td1->ms + td2->ms);  
           if ( td_return->ms >= NO_OF_MS_IN_A_SECOND )
             {
               td_return->ms -= NO_OF_MS_IN_A_SECOND;
@@ -1303,22 +1309,22 @@ elementwiseAddTimeDeltatoTimeDelta(struct _timedelta* td1, struct _timedelta* td
           td_return->hour += (td1->hour + td2->hour);
           if ( td_return->hour >= NO_OF_HOURS_IN_A_DAY )
             {
-              /* Hour-sum can not be allowed to exceed 24 hours. */
-              return NULL;
+	      /* Hour-sum can not be allowed to exceed 24 hours. */
+	      return NULL;
             }
 
-          td_return->day   = 0;
-          td_return->month = 0;
-          td_return->year  = 0;
-        }
+	  td_return->day 	= 0;
+	  td_return->month 	= 0;
+          td_return->year 	= 0;
+        } 
       else
         {
-          /* Substraction not supported. */
-          return NULL;
+	  /* Substraction not supported. */
+          return NULL; 
         }
 
       return td_return;
-    }
+    } 
   else
     return NULL;
 
@@ -1328,7 +1334,7 @@ elementwiseAddTimeDeltatoTimeDelta(struct _timedelta* td1, struct _timedelta* td
 /**
  * @brief Return a PT String corresponding to arbitrary number of milliseconds.
  *
- * getPTStringFromMS() translates ms values to ISO 8601 compliant timedelta string.
+ * getPTStringFromMS() translates ms values to ISO 8601 compliant timedelta string. 
  * Conversion of ms >= 86400000 and  ms <= -86400000 not supported.
  *
  * @param  _ms
@@ -1338,33 +1344,33 @@ elementwiseAddTimeDeltatoTimeDelta(struct _timedelta* td1, struct _timedelta* td
  *         A pointer to char. Translated string is written here.
  *
  * @return PTstr
- *         A pointer to char. The translated TimeDelta string.
+ *         A pointer to char. The translated TimeDelta string.   
  */
 
 char*
 getPTStringFromMS(int64_t _ms, char* PTstr)
 {
    /* Reuse the juliandelta to TimeDelta conversion routine. */
-
+   
    /* Create a _juliandelta object and copy the _ms to the jd->ms. */
-   struct _juliandelta* jd = NULL;
+   struct _juliandelta* jd = NULL; 
    if ((_ms >= NO_OF_MS_IN_A_DAY) || (_ms <= ((-1)*NO_OF_MS_IN_A_DAY)))
      {
        /* ERROR: Conversion greater than 23:59:59:999 not supported. */
        return NULL;
      }
    else if (_ms > 0)
-     jd = newJulianDelta('+', 0, _ms);
+     jd = newJulianDelta('+', 0, _ms); 
    else
      jd = newJulianDelta('-', 0, _ms);
 
    /* Create dummy variables for julianDeltaToTimeDelta() */
-   struct _datetime* dumm_base_dt     = newDateTime("0-01-01T00:00:00.000");
-   struct _timedelta* dummy_td_return = newTimeDelta("PT00.000S");
-
+   struct _datetime* dumm_base_dt 	= newDateTime("0-01-01T00:00:00.000");
+   struct _timedelta* dummy_td_return	= newTimeDelta("PT00.000S");
+   
    /* Get the translated TimeDelta and return the corresponding string. */
    PTstr = timedeltaToString(julianDeltaToTimeDelta(jd, dumm_base_dt, dummy_td_return), PTstr);
-
+     
    deallocateDateTime(dumm_base_dt);
    deallocateTimeDelta(dummy_td_return);
    if(jd)
@@ -1377,7 +1383,7 @@ getPTStringFromMS(int64_t _ms, char* PTstr)
 /**
  * @brief Return a PT String corresponding to arbitrary number of seconds.
  *
- * getPTStringFromSeconds() translates second values to ISO 8601 compliant timedelta string.
+ * getPTStringFromSeconds() translates second values to ISO 8601 compliant timedelta string. 
  * Conversion of s >= 86400 and  s <= -86400 not supported.
  *
  * @param  _s
@@ -1387,7 +1393,7 @@ getPTStringFromMS(int64_t _ms, char* PTstr)
  *         A pointer to char. Translated string is written here.
  *
  * @return PTstr
- *         A pointer to char. The translated TimeDelta string.
+ *         A pointer to char. The translated TimeDelta string.   
  */
 
 char*
@@ -1400,7 +1406,7 @@ getPTStringFromSeconds(int64_t _s, char* PTstr)
 /**
  * @brief Return a PT String corresponding to arbitrary number of minutes.
  *
- * getPTStringFromMinutes() translates minutes values to ISO 8601 compliant timedelta string.
+ * getPTStringFromMinutes() translates minutes values to ISO 8601 compliant timedelta string. 
  * Conversion of m >= 1440 and  m <= -1440 not supported.
  *
  * @param  _m
@@ -1410,7 +1416,7 @@ getPTStringFromSeconds(int64_t _s, char* PTstr)
  *         A pointer to char. Translated string is written here.
  *
  * @return PTstr
- *         A pointer to char. The translated TimeDelta string.
+ *         A pointer to char. The translated TimeDelta string.   
  */
 
 char*
@@ -1423,7 +1429,7 @@ getPTStringFromMinutes(int64_t _m, char* PTstr)
 /**
  * @brief Return a PT String corresponding to arbitrary number of Hours.
  *
- * getPTStringFromHours() translates hour values to ISO 8601 compliant timedelta string.
+ * getPTStringFromHours() translates hour values to ISO 8601 compliant timedelta string. 
  * Conversion of h >= 24 and  ms <= -24 not supported.
  *
  * @param  _h
@@ -1433,7 +1439,7 @@ getPTStringFromMinutes(int64_t _m, char* PTstr)
  *         A pointer to char. Translated string is written here.
  *
  * @return PTstr
- *         A pointer to char. The translated TimeDelta string.
+ *         A pointer to char. The translated TimeDelta string.   
  */
 
 char*
