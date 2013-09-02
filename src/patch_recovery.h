@@ -223,12 +223,14 @@ void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point *coo
 
 void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *P, double *a, double *b );
 
-/**  Gnomonic Projection from spherical polar coordinates onto a local tangent plane
+/**  Gnomonic (also called central, azimuthal centrographic) Projection from spherical polar coordinates onto a local tangent plane
   *
   *  see John P. Snyder (1987), Map Projections - A Working Manual, US Geological Survey professional paper 1395
   *  formulas on pages 164-168 with an example on pages 334-335.
   *
   *  The advantage of this projection is that all great circles appear as straight lines in the projection.
+  *
+  *  http://en.wikipedia.org/wiki/Gnomonic_projection
   *
   *  @param[in]  nbr_points  number of points to be transformed
   *  @param[in]  deg_phi_c   centre latitude in degree
