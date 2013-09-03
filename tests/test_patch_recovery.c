@@ -1,3 +1,4 @@
+#define VERBOSE
 /**
  * @file test_patch_recovery.c
  *
