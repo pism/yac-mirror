@@ -49,7 +49,7 @@
 
 /* Abscissa (and weights) for 2D elements */
 
-void linear_gauss_legendre ( unsigned order, double * x ) {
+void linear_gauss_legendre ( unsigned order, double * abscissa ) {
 
   double const epsilon = 1.0e-14; // relative precision 
 
@@ -91,8 +91,8 @@ void linear_gauss_legendre ( unsigned order, double * x ) {
 
     /* Abscissa and its symmetric counterpart already scaled to [-1,1] */
 
-    x[i]         = -z;
-    x[order-1-i] =  z;
+    abscissa[i]         = -z;
+    abscissa[order-1-i] =  z;
 
     /* weights and their symmetric counterpart
 
@@ -102,37 +102,37 @@ void linear_gauss_legendre ( unsigned order, double * x ) {
 
 }
 
-void triangle_2d_gauss_legendre ( unsigned order, double * locs ) {
+void triangle_2d_gauss_legendre ( unsigned order, double * abscissa ) {
 
   if ( order == 1 ) {
     // wgts[0]  =  0.50000000000000000;
-    locs[0]  =  0.33333333333333333;
-    locs[1]  =  0.33333333333333333;
+    abscissa[0]  =  0.33333333333333333;
+    abscissa[1]  =  0.33333333333333333;
   }
   else if ( order == 2 ) {
     // wgts[0]  =  0.16666666666666667;
     // wgts[1]  =  0.16666666666666667;
     // wgts[2]  =  0.16666666666666667;
-    locs[0]  =  0.16666666666666667;
-    locs[1]  =  0.16666666666666667;
-    locs[2]  =  0.66666666666666667;
-    locs[3]  =  0.16666666666666667;
-    locs[4]  =  0.16666666666666667;
-    locs[5]  =  0.66666666666666667;
+    abscissa[0]  =  0.16666666666666667;
+    abscissa[1]  =  0.16666666666666667;
+    abscissa[2]  =  0.66666666666666667;
+    abscissa[3]  =  0.16666666666666667;
+    abscissa[4]  =  0.16666666666666667;
+    abscissa[5]  =  0.66666666666666667;
   }
   else if ( order == 3 ) {
     // wgts[0]  = -0.28125000000000000;
     // wgts[1]  =  0.26041666666666663;
     // wgts[2]  =  0.26041666666666663;
     // wgts[3]  =  0.26041666666666663;
-    locs[0]  =  0.33333333333333333;
-    locs[1]  =  0.33333333333333333;
-    locs[2]  =  0.20000000000000000;
-    locs[3]  =  0.20000000000000000;
-    locs[4]  =  0.60000000000000000;
-    locs[5]  =  0.20000000000000000;
-    locs[6]  =  0.20000000000000000;
-    locs[7]  =  0.60000000000000000;
+    abscissa[0]  =  0.33333333333333333;
+    abscissa[1]  =  0.33333333333333333;
+    abscissa[2]  =  0.20000000000000000;
+    abscissa[3]  =  0.20000000000000000;
+    abscissa[4]  =  0.60000000000000000;
+    abscissa[5]  =  0.20000000000000000;
+    abscissa[6]  =  0.20000000000000000;
+    abscissa[7]  =  0.60000000000000000;
   }
   else if ( order == 4 ) {
     // wgts[0]  =  0.0549758718276610;
@@ -141,18 +141,18 @@ void triangle_2d_gauss_legendre ( unsigned order, double * locs ) {
     // wgts[3]  =  0.1116907948390055;
     // wgts[4]  =  0.1116907948390055;
     // wgts[5]  =  0.1116907948390055;
-    locs[0]  =  0.091576213509771;
-    locs[1]  =  0.091576213509771;
-    locs[2]  =  0.816847572980459;
-    locs[3]  =  0.091576213509771;
-    locs[4]  =  0.091576213509771;
-    locs[5]  =  0.816847572980459;
-    locs[6]  =  0.445948490915965;
-    locs[7]  =  0.445948490915965;
-    locs[8]  =  0.108103018168070;
-    locs[9]  =  0.445948490915965;
-    locs[10] =  0.445948490915965;
-    locs[11] =  0.108103018168070;
+    abscissa[0]  =  0.091576213509771;
+    abscissa[1]  =  0.091576213509771;
+    abscissa[2]  =  0.816847572980459;
+    abscissa[3]  =  0.091576213509771;
+    abscissa[4]  =  0.091576213509771;
+    abscissa[5]  =  0.816847572980459;
+    abscissa[6]  =  0.445948490915965;
+    abscissa[7]  =  0.445948490915965;
+    abscissa[8]  =  0.108103018168070;
+    abscissa[9]  =  0.445948490915965;
+    abscissa[10] =  0.445948490915965;
+    abscissa[11] =  0.108103018168070;
   }
   else if ( order == 5 ) {
     // wgts[0]  =  0.1125000000000000;
@@ -162,20 +162,20 @@ void triangle_2d_gauss_legendre ( unsigned order, double * locs ) {
     // wgts[4]  =  0.066197076394253;
     // wgts[5]  =  0.066197076394253;
     // wgts[6]  =  0.066197076394253;
-    locs[0]  =  0.333333333333333;
-    locs[1]  =  0.333333333333333;
-    locs[2]  =  0.101286507323456;
-    locs[3]  =  0.101286507323456;
-    locs[4]  =  0.797426985353087;
-    locs[5]  =  0.101286507323456;
-    locs[6]  =  0.101286507323456;
-    locs[7]  =  0.797426985353087;
-    locs[8]  =  0.470142064105115;
-    locs[9]  =  0.470142064105115;
-    locs[10] =  0.059715871789770;
-    locs[11] =  0.470142064105115;
-    locs[12] =  0.470142064105115;
-    locs[13] =  0.059715871789770;
+    abscissa[0]  =  0.333333333333333;
+    abscissa[1]  =  0.333333333333333;
+    abscissa[2]  =  0.101286507323456;
+    abscissa[3]  =  0.101286507323456;
+    abscissa[4]  =  0.797426985353087;
+    abscissa[5]  =  0.101286507323456;
+    abscissa[6]  =  0.101286507323456;
+    abscissa[7]  =  0.797426985353087;
+    abscissa[8]  =  0.470142064105115;
+    abscissa[9]  =  0.470142064105115;
+    abscissa[10] =  0.059715871789770;
+    abscissa[11] =  0.470142064105115;
+    abscissa[12] =  0.470142064105115;
+    abscissa[13] =  0.059715871789770;
   }
   else if ( order == 6 ) {
     // wgts[0]  =  0.0254224531851035;
@@ -190,30 +190,30 @@ void triangle_2d_gauss_legendre ( unsigned order, double * locs ) {
     // wgts[9]  =  0.041425537809187;
     // wgts[10] =  0.041425537809187;
     // wgts[11] =  0.041425537809187;
-    locs[0]  =  0.063089014491502;
-    locs[1]  =  0.063089014491502;
-    locs[2]  =  0.873821971016996;
-    locs[3]  =  0.063089014491502;
-    locs[4]  =  0.063089014491502;
-    locs[5]  =  0.873821971016996;
-    locs[6]  =  0.249286745170910;
-    locs[7]  =  0.249286745170910;
-    locs[8]  =  0.501426509658179;
-    locs[9]  =  0.249286745170910;
-    locs[10] =  0.249286745170910;
-    locs[11] =  0.501426509658179;
-    locs[12] =  0.310352451033785;
-    locs[13] =  0.053145049844816;
-    locs[14] =  0.053145049844816;
-    locs[15] =  0.310352451033785;
-    locs[16] =  0.636502499121399;
-    locs[17] =  0.053145049844816;
-    locs[18] =  0.053145049844816;
-    locs[19] =  0.636502499121399;
-    locs[20] =  0.636502499121399;
-    locs[21] =  0.310352451033785;
-    locs[22] =  0.310352451033785;
-    locs[23] =  0.636502499121399;
+    abscissa[0]  =  0.063089014491502;
+    abscissa[1]  =  0.063089014491502;
+    abscissa[2]  =  0.873821971016996;
+    abscissa[3]  =  0.063089014491502;
+    abscissa[4]  =  0.063089014491502;
+    abscissa[5]  =  0.873821971016996;
+    abscissa[6]  =  0.249286745170910;
+    abscissa[7]  =  0.249286745170910;
+    abscissa[8]  =  0.501426509658179;
+    abscissa[9]  =  0.249286745170910;
+    abscissa[10] =  0.249286745170910;
+    abscissa[11] =  0.501426509658179;
+    abscissa[12] =  0.310352451033785;
+    abscissa[13] =  0.053145049844816;
+    abscissa[14] =  0.053145049844816;
+    abscissa[15] =  0.310352451033785;
+    abscissa[16] =  0.636502499121399;
+    abscissa[17] =  0.053145049844816;
+    abscissa[18] =  0.053145049844816;
+    abscissa[19] =  0.636502499121399;
+    abscissa[20] =  0.636502499121399;
+    abscissa[21] =  0.310352451033785;
+    abscissa[22] =  0.310352451033785;
+    abscissa[23] =  0.636502499121399;
   }
   else if ( order == 7 ) {
     // wgts[0]  = -0.074785022233835;
@@ -229,32 +229,32 @@ void triangle_2d_gauss_legendre ( unsigned order, double * locs ) {
     // wgts[10] =  0.0385568804451285;
     // wgts[11] =  0.0385568804451285;
     // wgts[12] =  0.0385568804451285;
-    locs[0]  =  0.333333333333333;
-    locs[1]  =  0.333333333333333;
-    locs[2]  =  0.260345966079038;
-    locs[3]  =  0.260345966079038;
-    locs[4]  =  0.479308067841923;
-    locs[5]  =  0.260345966079038;
-    locs[6]  =  0.260345966079038;
-    locs[7]  =  0.479308067841923;
-    locs[8]  =  0.065130102902216;
-    locs[9]  =  0.065130102902216;
-    locs[10] =  0.869739794195568;
-    locs[11] =  0.065130102902216;
-    locs[12] =  0.065130102902216;
-    locs[13] =  0.869739794195568;
-    locs[14] =  0.312865496004874;
-    locs[15] =  0.048690315425316;
-    locs[16] =  0.048690315425316;
-    locs[17] =  0.312865496004874;
-    locs[18] =  0.638444188569809;
-    locs[19] =  0.048690315425316;
-    locs[20] =  0.048690315425316;
-    locs[21] =  0.638444188569809;
-    locs[22] =  0.638444188569809;
-    locs[23] =  0.312865496004874;
-    locs[24] =  0.312865496004874;
-    locs[25] =  0.638444188569809;
+    abscissa[0]  =  0.333333333333333;
+    abscissa[1]  =  0.333333333333333;
+    abscissa[2]  =  0.260345966079038;
+    abscissa[3]  =  0.260345966079038;
+    abscissa[4]  =  0.479308067841923;
+    abscissa[5]  =  0.260345966079038;
+    abscissa[6]  =  0.260345966079038;
+    abscissa[7]  =  0.479308067841923;
+    abscissa[8]  =  0.065130102902216;
+    abscissa[9]  =  0.065130102902216;
+    abscissa[10] =  0.869739794195568;
+    abscissa[11] =  0.065130102902216;
+    abscissa[12] =  0.065130102902216;
+    abscissa[13] =  0.869739794195568;
+    abscissa[14] =  0.312865496004874;
+    abscissa[15] =  0.048690315425316;
+    abscissa[16] =  0.048690315425316;
+    abscissa[17] =  0.312865496004874;
+    abscissa[18] =  0.638444188569809;
+    abscissa[19] =  0.048690315425316;
+    abscissa[20] =  0.048690315425316;
+    abscissa[21] =  0.638444188569809;
+    abscissa[22] =  0.638444188569809;
+    abscissa[23] =  0.312865496004874;
+    abscissa[24] =  0.312865496004874;
+    abscissa[25] =  0.638444188569809;
   }
   else {
     printf ( "Quadrature of order %i not available on triangles.\n", order );
@@ -265,28 +265,23 @@ void triangle_2d_gauss_legendre ( unsigned order, double * locs ) {
 
 /* ------------- 2D quadrilateral --------------- */
 
-void quad_2d_locations ( unsigned order, double * locations ) {
+void quad_2d_locations ( unsigned order, double * abscissa ) {
 
   unsigned i, j;
-  double *x;
+  double absc[order];
   // double *w;
  
   unsigned const dim = 2;
 
-  x = malloc ( order * sizeof(*x) ) ;
-
-  linear_gauss_legendre ( order, x );
+  linear_gauss_legendre ( order, absc );
 
   for ( i = 0; i < order; ++i ) {
     for ( j = 0; j < order; ++j ) {
-      locations[(i*order+j)*dim]   = x[i];
-      locations[(i*order+j)*dim+1] = x[j];
+      abscissa[(i*order+j)*dim]   = absc[i];
+      abscissa[(i*order+j)*dim+1] = absc[j];
       // weights[i*order+j]           = w[i]*w[j];
     }
   }
-
-  free(x);
-
 }
 
 void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
@@ -324,15 +319,12 @@ unsigned get_number_of_quadrature_points ( unsigned order ) {
   return nbr_gauss_points[order];
 }
 
-void tri_2d_locations ( unsigned order, double * locations ) {
+void tri_2d_locations ( unsigned order, unsigned nbr_points, double * locations ) {
 
   unsigned i;
   unsigned const nbr_nodes = 3;
-  double *x;
 
-  unsigned nbr_points = get_number_of_quadrature_points (order);
-
-  x = malloc ( 2 * nbr_points * sizeof(*x) ) ;
+  double x[26]; // 2 time maximum of "static unsigned const nbr_gauss_points[8]"
 
   triangle_2d_gauss_legendre ( order, x );
 
@@ -342,9 +334,6 @@ void tri_2d_locations ( unsigned order, double * locations ) {
     locations[i*nbr_nodes+2] = 1.0 - x[i*2] - x[i*2+1];   // gamma 
     // weights[i] = 2.0 * w[i];
   }
-
-  free(x);
-
 }
 
 void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
@@ -362,7 +351,6 @@ void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
     transformed_location[i].lat = ( cell.coordinates_y[0] - cell.coordinates_y[2] ) * reference_location[i*dim]
                                 + ( cell.coordinates_y[1] - cell.coordinates_y[2] ) * reference_location[i*dim+1]
                                 +   cell.coordinates_y[2];
-
   }
 }
 
@@ -371,7 +359,7 @@ void triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
                              double * reference_location,
                              struct point * transformed_location ) {
   unsigned i;
-  unsigned const dim       = 2;
+  unsigned const dim = 2;
 
   double detA;
 
@@ -392,11 +380,11 @@ void triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
 
 /* Interface to LAPACK routines
 
-   dgels: solve the linear least squares problem  min || b - Pa ||�
+   dgels: solve the linear least squares problem  min || b - Pa ||^2
 
    P_1 = a0 + a1 * x + a2 * y
-   P_2 = a0 + a1 * x + a2 * y + a3 * x� + a4 * xy + a5 * y�
-   P_3 = a0 + a1 * x + a2 * y + a3 * x� + a4 * xy + a5 * y� + a6 * x�y + a6 * y�x + a8 * x� + a9 * y�  
+   P_2 = a0 + a1 * x + a2 * y + a3 * x^2 + a4 * x * y + a5 * y^2
+   P_3 = a0 + a1 * x + a2 * y + a3 * x^2 + a4 * x * y + a5 * y^2 + a6 * x^2 * y + a6 * y^2 * x + a8 * x^3 + a9 * y^3
 
    For P_1 and for Gauss points, this would look like e.g.:
  
@@ -459,24 +447,23 @@ void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point * co
 
   unsigned i;
 
-  double *x, *y;
+  for ( i = 0; i < nbr_rows; ++i )
+      P[0*nbr_rows+i] = 1.0;
 
-  x = malloc(nbr_rows*sizeof(*x));
-  y = malloc(nbr_rows*sizeof(*y));
+  if ( order == 0 ) return;
+
+  if ( nbr_rows > 65536 ) abort_message("internal ERROR: to much memory required", __FILE__, __LINE__);
+
+  double x[nbr_rows], y[nbr_rows];
 
   for ( i = 0; i < nbr_rows; ++i ) {
     x[i] = coordinates[i].lon - reference.lon;
     y[i] = coordinates[i].lat - reference.lat;
   }
 
-  for ( i = 0; i < nbr_rows; ++i )
-      P[0*nbr_rows+i] = 1.0;
-
-  if ( order > 0 ) {
-    for ( i = 0; i < nbr_rows; ++i ) {
+  for ( i = 0; i < nbr_rows; ++i ) {
       P[1*nbr_rows+i] = x[i];
       P[2*nbr_rows+i] = y[i];
-    }
   }
 
   if ( order > 1 ) {
@@ -495,36 +482,35 @@ void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point * co
       P[9*nbr_rows+i] = y[i] * y[i] * y[i];
     }
   }
-  free(x);
-  free(y);
 }
 
 void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *P, double *b, double*a ) {
 
-  double *work;
   int i, info;
-  int lwork = MIN(nbr_coeff, nbr_points) * 64;
+  int lwork = nbr_points * 64; //
 
-  work = malloc ( lwork * sizeof(*work) );
+  /*
+     int lwork = MIN(nbr_coeff, nbr_points) * 64;
+     work = malloc ( lwork * sizeof(*work) );
+
+   */
+
+  double work[nbr_points*64];
 
   info = LAPACKE_dgels_work(LAPACK_COL_MAJOR,'N', nbr_points, nbr_coeff,
                             1, P, nbr_points, b, nbr_points, work, lwork);
 
-  for ( i = 0; i < nbr_coeff; ++i ) a[i] = b[i];
-
-  free(work);
+  memcpy ( a , b, nbr_coeff * sizeof(*b) );
 
 }
 
 double patch_value ( unsigned nbr_coeff, double *P, double *a ) {
-  double value;
+
   unsigned i;
+  double value = 0.0;
 
-  value = 0.0;
+  for ( i = 0; i < nbr_coeff; ++i ) value += P[i] * a[i];
 
-  for ( i = 0; i < nbr_coeff; ++i ) {
-    value += P[i] * a[i];
-  }
   return value;
 }
 
