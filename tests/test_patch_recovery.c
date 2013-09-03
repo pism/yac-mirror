@@ -51,7 +51,6 @@ int main (void) {
 
   double *abscissa;
 
-  double *reference_location;      // location in reference element
   double *test_location;
 
   struct point *quad_location;     // location in real quadrilateral
@@ -123,32 +122,32 @@ int main (void) {
   gauss_order = 3;
   nbr_points = gauss_order * gauss_order;
 
-  quad_location      = malloc ( dim * nbr_points * sizeof(*quad_location) );
-  test_location      = malloc ( dim * nbr_points * sizeof(*test_location) );
-  reference_location = malloc ( dim * nbr_points * sizeof(*reference_location) );
+  quad_location = malloc ( dim * nbr_points * sizeof(*quad_location) );
+  test_location = malloc ( dim * nbr_points * sizeof(*test_location) );
+  abscissa      = malloc ( dim * nbr_points * sizeof(*abscissa) );
 
   /* get the reference locations for a particular order */
 
-  quad_2d_locations ( gauss_order, reference_location );
+  quad_2d_locations ( gauss_order, abscissa );
 
 #ifdef VERBOSE
   printf ( "\n + + + transformation from reference to real world quadrilateral + + + \n\n");
 
   for ( i = 0; i < nbr_points; ++i )
-    printf ( "reference quad vertices %f %f \n", reference_location[i*dim], reference_location[i*dim+1] );
+    printf ( "reference quad vertices %f %f \n", abscissa[i*dim], abscissa[i*dim+1] );
 #endif
 
   /* transformation of reference locations into the test cell
      resulting points are stored in quad_locations. */
 
-  reference_to_quadrilateral ( nbr_points, test_cell, reference_location, quad_location );
+  reference_to_quadrilateral ( nbr_points, test_cell, abscissa, quad_location );
 
 #ifdef VERBOSE
   for ( i = 0; i < nbr_points; ++i )
     printf ( "locations in reference %f %f \n", quad_location[i].lon, quad_location[i].lat );
 #endif
 
-  free (reference_location);
+  free (abscissa);
   free (quad_location);
   free (test_location);
 
@@ -187,7 +186,7 @@ int main (void) {
 
     abscissa = malloc ( test_cell.num_corners * nbr_points * sizeof(*abscissa) );
 
-    tri_2d_locations ( gauss_order, abscissa );
+    tri_2d_locations ( gauss_order, nbr_points, abscissa );
 
 #ifdef VERBOSE
     for ( i = 0; i < nbr_points; ++i ) {
@@ -215,18 +214,18 @@ int main (void) {
 
   nbr_points = get_number_of_quadrature_points (gauss_order);
 
-  triangle_location  = malloc (    nbr_points * sizeof(*triangle_location) );
-  reference_location = malloc ( 2* nbr_points * sizeof(*reference_location) );
-  test_location      = malloc ( 2* nbr_points * sizeof(*test_location) );
+  triangle_location = malloc (    nbr_points * sizeof(*triangle_location) );
+  abscissa          = malloc ( 2* nbr_points * sizeof(*abscissa) );
+  test_location     = malloc ( 2* nbr_points * sizeof(*test_location) );
 
-  triangle_2d_gauss_legendre ( gauss_order, reference_location );
+  triangle_2d_gauss_legendre ( gauss_order, abscissa );
 
 #ifdef VERBOSE
   for ( i = 0; i < nbr_points; ++i )
-    printf ( "locations in reference %f %f \n", reference_location[i*dim], reference_location[i*dim+1] );
+    printf ( "locations in reference %f %f \n", abscissa[i*dim], abscissa[i*dim+1] );
 #endif
 
-  reference_to_triangle ( nbr_points, test_cell, reference_location, triangle_location );
+  reference_to_triangle ( nbr_points, test_cell, abscissa, triangle_location );
 
 #ifdef VERBOSE
     printf ( " ... should be identical to \n" );
@@ -240,11 +239,11 @@ int main (void) {
 #endif
 
   for ( i = 0; i < 2*nbr_points; ++i )
-    if ( fabs(reference_location[i]-test_location[i]) > epsilon )
+    if ( fabs(abscissa[i]-test_location[i]) > epsilon )
       PUT_ERR("error in forward and backward transformation \n");
 
   free (test_location);
-  free (reference_location);
+  free (abscissa);
   free (triangle_location);
 
   free (test_cell.coordinates_x);
@@ -391,28 +390,33 @@ int main (void) {
 
         nbr_points = get_number_of_quadrature_points (gauss_order);
 
-        reference_location = malloc ( 2* nbr_points * sizeof(*reference_location) );
+        abscissa = malloc ( 2* nbr_points * sizeof(*abscissa) );
 
         nbr_sampling_points = num_cells * nbr_points;
 
-        triangle_2d_gauss_legendre ( gauss_order, reference_location );
+        triangle_2d_gauss_legendre ( gauss_order, abscissa );
       }
 
       else
 
         nbr_sampling_points = num_cells - 1;
 
-      /* Get coordinates and function values on each sampling point
+      /* Get the gauss integration points (triangle_location)
+         and values (gauss_values) at each integration point
+         for each cell in the patch.
 
-      For simplicity we first assume that we have a P0 element,
-      i.e. the value is constant of the whole element. */
+         For simplicity we first assume that we have a P0 element,
+         i.e. the value is constant of the whole element. */
 
       double *gauss_values;
       gauss_values = malloc ( nbr_sampling_points * sizeof*(gauss_values) );
 
       triangle_location = malloc ( nbr_sampling_points * sizeof(*triangle_location) );
 
+      /*  */
+
       if ( gauss_order == 0 ) {
+         // for more clarity this should better be the cell centers
         for ( i = 0; i < nbr_sampling_points; ++ i ) {
           triangle_location[i].lon = node_coordinates[i*2];
           triangle_location[i].lat = node_coordinates[i*2+1];
@@ -421,7 +425,7 @@ int main (void) {
       }
       else {
         for ( i = 0; i < num_cells; ++ i ) {
-          reference_to_triangle ( nbr_points, cell[i], reference_location, &triangle_location[i*nbr_points] );
+          reference_to_triangle ( nbr_points, cell[i], abscissa, &triangle_location[i*nbr_points] );
           for ( n = 0; n < nbr_points; ++n ) {
             gauss_values[i*nbr_points+n] = cell_value[i];
           }
@@ -448,9 +452,10 @@ int main (void) {
  
       nbr_coeff = MAX(1,(int)nbr_coeff);
 
-      /* Polynomial terms P and unknown coefficients a */
+      /* Determine Polynomial terms P for each integration point */
 
       double*P;
+
       /* FIXME: the following MAX is only a temporary fix for the underlying problem
 
       P = malloc ( nbr_sampling_points*MAX(10,nbr_coeff) * sizeof(*P) );
@@ -462,13 +467,16 @@ int main (void) {
 
       set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
 
+      /* Determine unknown coefficients a of P */
+
       double*a;
       a = malloc ( nbr_coeff * sizeof(*a) );
 
       /* P is fixed over time and can be stored for each patch as
          long as the grid does not change during the time of integration.
+
          The gauss_values are the current values of the interpolation
-         source field at a particular time step and does change with time.
+         source field at a particular time step and does change with time!
 
          So do the a's.
 
@@ -538,7 +546,7 @@ int main (void) {
 
       free(triangle_location);
 
-      if ( gauss_order > 0 ) free(reference_location);
+      if ( gauss_order > 0 ) free(abscissa);
     }
   }
 
