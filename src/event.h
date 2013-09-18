@@ -59,6 +59,13 @@ enum reduction_type {
   TIME_AVERAGE = 2,
 };
 
+enum time_unit_type {
+   C_MILLISECOND = 0,
+   C_SECOND      = 1,
+   C_MINUTE      = 2,
+   C_HOUR        = 3,
+};
+
 struct event {
   int is_set;
   struct _timedelta *model_time_step;
@@ -66,6 +73,7 @@ struct event {
   int lag;
   enum reduction_type time_operation;
   enum action_type action;
+  enum time_unit_type time_unit;
   struct _datetime *startdate;
   struct _datetime *stopdate;
   struct _datetime *currentdate;
@@ -83,8 +91,9 @@ void event_init ( int * event_id );
 /**
   * Fill in the information for an event
   * @param[in]  event_id            event handle
-  * @param[in]  model_time_step     model time step in seconds
-  * @param[in]  coupling_time_step  coupling period in seconds
+  * @param[in]  model_time_step     model time step
+  * @param[in]  coupling_time_step  coupling period
+  * @param[in]  time_unit_type      unit of coupling period and model time step
   * @param[in]  lag                 time lag (in model time steps)
   * @param[in]  time_operation      online processing of coupling fields /average/accumulate/instant
   * @param[in]  start_date          start date of the job
@@ -93,6 +102,7 @@ void event_init ( int * event_id );
 void event_add ( int event_id,
                  int model_time_step,
                  int coupling_time_step,
+                 enum  time_unit_type time_unit,
                  int lag, 
                  enum reduction_type time_operation, 
                  const char * start_date,

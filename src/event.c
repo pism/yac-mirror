@@ -66,6 +66,7 @@ void event_init ( int * event_id ) {
 void event_add ( int event_id,
                  int delta_model_time,
                  int delta_coupling_time,
+                 enum  time_unit_type time_unit,
                  int lag,
                  enum reduction_type time_operation, 
                  const char * startdate,
@@ -91,11 +92,50 @@ void event_add ( int event_id,
   event->lag                = lag;
   event->time_operation     = time_operation;
 
-  event->model_time_step = newTimeDelta ( getPTStringFromSeconds ( (long int) delta_model_time, PTstring ) );
-  if ( event->model_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+  /* model time step and coupling time step need to be converted */
 
-  event->coupling_time_step = newTimeDelta ( getPTStringFromSeconds ( (long int) delta_coupling_time, PTstring ) );
-  if ( event->coupling_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+  switch (time_unit) {
+
+  case (C_MILLISECOND):
+   {
+     event->model_time_step = newTimeDelta ( getPTStringFromMS ( (long int) delta_model_time, PTstring ) );
+     if ( event->model_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     event->coupling_time_step = newTimeDelta ( getPTStringFromMS ( (long int) delta_coupling_time, PTstring ) );
+     if ( event->coupling_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     break;
+   }
+
+  case (C_SECOND):
+   {
+     event->model_time_step = newTimeDelta ( getPTStringFromSeconds ( (long int) delta_model_time, PTstring ) );
+     if ( event->model_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     event->coupling_time_step = newTimeDelta ( getPTStringFromSeconds ( (long int) delta_coupling_time, PTstring ) );
+     if ( event->coupling_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     break;
+   }
+
+  case (C_MINUTE):
+   {
+     event->model_time_step = newTimeDelta ( getPTStringFromMinutes ( (long int) delta_model_time, PTstring ) );
+     if ( event->model_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     event->coupling_time_step = newTimeDelta ( getPTStringFromMinutes ( (long int) delta_coupling_time, PTstring ) );
+     if ( event->coupling_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     break;
+   }
+
+  case (C_HOUR):
+   {
+     event->model_time_step = newTimeDelta ( getPTStringFromHours ( (long int) delta_model_time, PTstring ) );
+     if ( event->model_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     event->coupling_time_step = newTimeDelta ( getPTStringFromHours ( (long int) delta_coupling_time, PTstring ) );
+     if ( event->coupling_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     break;
+   }
+
+  default:
+     abort_message ( "ERROR in event definition: unsupported time unit", __FILE__, __LINE__ );
+
+  };
 
   event->startdate = newDateTime(startdate);
   if ( event->startdate == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );

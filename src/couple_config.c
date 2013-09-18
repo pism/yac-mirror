@@ -369,6 +369,25 @@ void generate_transient(struct domain_pair_couple * domain_pair,
       break;
   };
 
+  enum time_unit_type time_unit;
+
+  switch ( yac_xml_get_timestep_unit() ) {
+    case (T_MILLISECOND):
+      time_unit = C_MILLISECOND;
+      break;
+    case (T_SECOND):
+      time_unit = C_SECOND;
+      break;
+    case (T_MINUTE):
+      time_unit = C_MINUTE;
+      break;
+    case (T_HOUR):
+      time_unit = C_HOUR;
+      break;
+    default:
+      abort_message ( "ERROR in xml configuration file: unsupported time unit", __FILE__, __LINE__ );
+  };
+
   // make sure that the calendar is defined and consistent
 
   calendarType set_calendar = getCalendarType ();
@@ -385,6 +404,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   event_add(curr_transient->event_id,
             yac_xml_get_coupling_period(couple_idx, transient_idx),
             yac_xml_get_source_timestep(couple_idx, transient_idx),
+            time_unit,
             yac_xml_get_coupling_lag(couple_idx, transient_idx),
             reduction_operation,
             yac_xml_get_start_date(), yac_xml_get_end_date() );

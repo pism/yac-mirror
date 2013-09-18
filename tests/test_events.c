@@ -49,6 +49,7 @@ int main (void) {
   int lag;
 
   enum reduction_type time_operation;
+  enum time_unit_type time_unit;
 
   int i;
   int action;
@@ -71,23 +72,25 @@ int main (void) {
 
   event_init ( &event_id[0] );
 
-  model_time_step    = 5;
-  coupling_time_step = 15;
+  model_time_step    = 5000;
+  coupling_time_step = 15000;
   lag                = 0;
   time_operation     = TIME_AVERAGE;
+  time_unit          = C_MILLISECOND;
 
-  event_add ( event_id[0], model_time_step, coupling_time_step, lag, time_operation, "1850-01-01T00:00:00", "1850-01-01T00:01:00" );
+  event_add ( event_id[0], model_time_step, coupling_time_step, time_unit, lag, time_operation, "1850-01-01T00:00:00", "1850-01-01T00:01:00" );
 
   /* --------------- Second event ----------------- */
 
   event_init ( &event_id[1] );
 
-  model_time_step    = 1800;
-  coupling_time_step = 3600;
+  model_time_step    = 30;
+  coupling_time_step = 60;
   lag                = 0;
   time_operation     = TIME_AVERAGE;
+  time_unit          = C_MINUTE;
 
-  event_add ( event_id[1], model_time_step, coupling_time_step, lag, time_operation, "1850-01-01T00:00:00", "1850-01-01T06:00:00" );
+  event_add ( event_id[1], model_time_step, coupling_time_step, time_unit, lag, time_operation, "1850-01-01T00:00:00", "1850-01-01T06:00:00" );
 
   /* --------------- Check what's inside ---------- */
 
