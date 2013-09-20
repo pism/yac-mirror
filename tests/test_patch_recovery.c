@@ -1,3 +1,4 @@
+#define VERBOSE
 /**
  * @file test_patch_recovery.c
  *
@@ -42,6 +43,7 @@
 #include "tests.h"
 #include "utils.h"
 #include "patch_recovery.h"
+#include "geometry.h"
 
 int main (void) {
 
@@ -52,10 +54,10 @@ int main (void) {
   double *abscissa;
 
   double *test_location;
+  double *triangle_location; // location in real triangle
+  double *quad_location;     // location in real quadrilateral
 
-  struct point *quad_location;     // location in real quadrilateral
-  struct point *triangle_location; // location in real triangle
-  struct point reference;
+  double reference[3];
 
   struct grid_cell test_cell;
 
@@ -111,6 +113,7 @@ int main (void) {
   /* transformation from reference to real world quadrilateral */
 
   test_cell.num_corners = 4;
+
   test_cell.coordinates_x = malloc( test_cell.num_corners * sizeof(*test_cell.coordinates_x) );
   test_cell.coordinates_y = malloc( test_cell.num_corners * sizeof(*test_cell.coordinates_y) );
 
@@ -123,7 +126,6 @@ int main (void) {
   nbr_points = gauss_order * gauss_order;
 
   quad_location = malloc ( dim * nbr_points * sizeof(*quad_location) );
-  test_location = malloc ( dim * nbr_points * sizeof(*test_location) );
   abscissa      = malloc ( dim * nbr_points * sizeof(*abscissa) );
 
   /* get the reference locations for a particular order */
@@ -144,12 +146,11 @@ int main (void) {
 
 #ifdef VERBOSE
   for ( i = 0; i < nbr_points; ++i )
-    printf ( "locations in reference %f %f \n", quad_location[i].lon, quad_location[i].lat );
+    printf ( "locations in reference %f %f \n", quad_location[i*dim], quad_location[i*dim+1] );
 #endif
 
   free (abscissa);
   free (quad_location);
-  free (test_location);
 
   free (test_cell.coordinates_x);
   free (test_cell.coordinates_y);
@@ -166,7 +167,7 @@ int main (void) {
 
     abscissa = malloc ( 2* nbr_points * sizeof(*abscissa) );
 
-    triangle_2d_gauss_legendre ( gauss_order, abscissa );
+    triangle_gauss_legendre ( gauss_order, abscissa );
 
 #ifdef VERBOSE
     for ( i = 0; i < nbr_points; ++i )
@@ -214,11 +215,11 @@ int main (void) {
 
   nbr_points = get_number_of_quadrature_points (gauss_order);
 
-  triangle_location = malloc (    nbr_points * sizeof(*triangle_location) );
+  triangle_location = malloc ( 2* nbr_points * sizeof(*triangle_location) );
   abscissa          = malloc ( 2* nbr_points * sizeof(*abscissa) );
   test_location     = malloc ( 2* nbr_points * sizeof(*test_location) );
 
-  triangle_2d_gauss_legendre ( gauss_order, abscissa );
+  triangle_gauss_legendre ( gauss_order, abscissa );
 
 #ifdef VERBOSE
   for ( i = 0; i < nbr_points; ++i )
@@ -355,11 +356,10 @@ int main (void) {
     }
   }
 
-  struct point *target_location;
-  target_location = malloc ( 1 * sizeof(*target_location) );
+  double * target_location = malloc ( 3 * sizeof(*target_location) );
 
-  target_location[0].lon = cscale * 3.0;
-  target_location[0].lat = cscale * 2.0;
+  target_location[0] = cscale * 3.0;
+  target_location[1] = cscale * 2.0;
 
   unsigned gauss_order_min = 0;
   unsigned gauss_order_max = 0;
@@ -368,8 +368,8 @@ int main (void) {
   unsigned poly_order_max = 0;
 
   double test;
-  double error_min = 999.0;
-  double error_max = -999.0;
+  double error_min;
+  double error_max;
   double error_rel;
 
   unsigned polynom_order;
@@ -380,8 +380,14 @@ int main (void) {
   printf ("\n + + + + + + + Patch Recovery Test + + + + + + + + \n\n");
 #endif
 
-  reference.lon = node_coordinates[4*2];
-  reference.lat = node_coordinates[4*2+1];
+  /* Set reference point */
+
+  reference[0] = node_coordinates[4*2];
+  reference[1] = node_coordinates[4*2+1];
+  reference[2] = 0.0;
+
+  error_min = 9999999.9;
+  error_max = -9999999.9;
 
   for ( gauss_order = 0; gauss_order < 8; ++gauss_order ) {
     for ( polynom_order = 0; polynom_order < 4; ++polynom_order ) {
@@ -394,7 +400,7 @@ int main (void) {
 
         nbr_sampling_points = num_cells * nbr_points;
 
-        triangle_2d_gauss_legendre ( gauss_order, abscissa );
+        triangle_gauss_legendre ( gauss_order, abscissa );
       }
 
       else
@@ -408,24 +414,21 @@ int main (void) {
          For simplicity we first assume that we have a P0 element,
          i.e. the value is constant of the whole element. */
 
-      double *gauss_values;
-      gauss_values = malloc ( nbr_sampling_points * sizeof*(gauss_values) );
+      double *gauss_values = malloc ( nbr_sampling_points * sizeof(*gauss_values) );
 
-      triangle_location = malloc ( nbr_sampling_points * sizeof(*triangle_location) );
-
-      /*  */
+      triangle_location = malloc ( 2 * nbr_sampling_points * sizeof(*triangle_location) );
 
       if ( gauss_order == 0 ) {
          // for more clarity this should better be the cell centers
         for ( i = 0; i < nbr_sampling_points; ++ i ) {
-          triangle_location[i].lon = node_coordinates[i*2];
-          triangle_location[i].lat = node_coordinates[i*2+1];
+          triangle_location[i*2+0] = node_coordinates[i*2];
+          triangle_location[i*2+1] = node_coordinates[i*2+1];
           gauss_values[i] = cell_value[i];
         }
       }
       else {
         for ( i = 0; i < num_cells; ++ i ) {
-          reference_to_triangle ( nbr_points, cell[i], abscissa, &triangle_location[i*nbr_points] );
+          reference_to_triangle ( nbr_points, cell[i], abscissa, &triangle_location[i*2*nbr_points] );
           for ( n = 0; n < nbr_points; ++n ) {
             gauss_values[i*nbr_points+n] = cell_value[i];
           }
@@ -440,12 +443,6 @@ int main (void) {
       2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * xy + a4 * x^2 + a5 * y^2
       3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + ...                         + ... + y^3
 
-      As we are finally working on the sphere we may to extend this to 3D
-
-      1st order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z
-      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z + a4 * xy + a5* xz + a6 * yz + a7 * x^2 + a8 * y^2 + a9 * z^2
-      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z +  ...  + ai * z^3
-
       */
 
       unsigned nbr_coeff = 2 * polynom_order + pow(2, polynom_order-1);
@@ -454,8 +451,6 @@ int main (void) {
 
       /* Determine Polynomial terms P for each integration point */
 
-      double*P;
-
       /* FIXME: the following MAX is only a temporary fix for the underlying problem
 
       P = malloc ( nbr_sampling_points*MAX(10,nbr_coeff) * sizeof(*P) );
@@ -463,14 +458,13 @@ int main (void) {
       However, with the following the size of P is sufficient for set_polynomial_terms.
       Even valgrind does not get annoyed. */
 
-      P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
+      double *P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
 
-      set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
+      set_2d_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
 
       /* Determine unknown coefficients a of P */
 
-      double*a;
-      a = malloc ( nbr_coeff * sizeof(*a) );
+      double *a = malloc ( nbr_coeff * sizeof(*a) );
 
       /* P is fixed over time and can be stored for each patch as
          long as the grid does not change during the time of integration.
@@ -490,11 +484,10 @@ int main (void) {
          Attention: P and gauss_values get overwritten!
 
       */
+
       get_polynomial_coefficients ( nbr_sampling_points, nbr_coeff, P, gauss_values, a );
 
       /* 2nd) Get the P for the target point */
-
-      double *target_pterm;
 
       /* FIXME: the following MAX is only a temporary fix for the underlying problem
 
@@ -503,9 +496,9 @@ int main (void) {
       However, with the following the size of target_pterm  is sufficient for set_polynomial_terms
       Even valgrind does not get annoyed. */
 
-      target_pterm    = malloc ( nbr_coeff * sizeof(*target_pterm) );
+      double *target_pterm    = malloc ( 2 * nbr_coeff * sizeof(*target_pterm) );
 
-      set_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
+      set_2d_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
 
       /* 3rd) Get the new value at the target point */
 
@@ -534,7 +527,7 @@ int main (void) {
       if ( error_rel > 10.0 ) {
         for ( i = 0; i < nbr_coeff; ++i )
           printf ( "Polynom coefficients Pa[%i] = %f * %f \n", i, target_pterm[i], a[i] );
-          printf ("value at test point %f %f is %f\n", target_location[0].lon, target_location[0].lat, value );
+          printf ("value at test point %f %f is %f\n", target_location[0], target_location[1], value );
         PUT_ERR("error in patch recovery, rel error too large \n");
       }
 
@@ -555,12 +548,216 @@ int main (void) {
   printf ("minimum rel. error: %f percent with gauss order %i and polynom order %i\n", error_min, gauss_order_min, poly_order_min );
 #endif
 
+#ifdef VERBOSE
+  printf ("\n + + + + + + + Patch Recovery Test in 3D + + + + + + + + \n\n");
+#endif
+
+  /* Convert above cell coordinates into rad */
+
+  for ( i = 0; i < num_cells; ++i ) {
+    for ( n = 0; n < 3; ++n ) {
+      ci = connectivity[i*3+n];
+      cell[i].coordinates_x[n] *= rad;
+      cell[i].coordinates_y[n] *= rad;
+    }
+  }
+
+  /* Set reference coordinate in 3D Cartesian */
+
+  LLtoXYZ( node_coordinates[4*2]*rad, node_coordinates[4*2+1]*rad, reference );
+
+  /* Set target location in 3D Cartesian */
+
+  LLtoXYZ( target_location[0]*rad, target_location[1]*rad, target_location );
+
+  error_min = 9999999.9;
+  error_max = -9999999.9;
+
+  for ( gauss_order = 0; gauss_order < 8; ++gauss_order ) {
+    for ( polynom_order = 0; polynom_order < 4; ++polynom_order ) {
+
+      if ( gauss_order > 0 ) {
+
+        nbr_points = get_number_of_quadrature_points (gauss_order);
+
+        abscissa = malloc ( 2 * nbr_points * sizeof(*abscissa) );
+
+        nbr_sampling_points = num_cells * nbr_points;
+
+        triangle_gauss_legendre ( gauss_order, abscissa );
+      }
+
+      else
+
+        nbr_sampling_points = num_cells - 1;
+
+      /* Get the gauss integration points (triangle_location)
+         and values (gauss_values) at each integration point
+         for each cell in the patch.
+
+         For simplicity we first assume that we have a P0 element,
+         i.e. the value is constant of the whole element. */
+
+      double *gauss_values = malloc ( nbr_sampling_points * sizeof(*gauss_values) );
+
+      triangle_location = malloc ( 3 * nbr_sampling_points * sizeof(*triangle_location) );
+
+      if ( gauss_order == 0 ) {
+         // for more clarity this should better be the cell centers
+        for ( i = 0; i < nbr_sampling_points; ++ i ) {
+          LLtoXYZ( node_coordinates[i*2]*rad, node_coordinates[i*2+1]*rad, &triangle_location[i*3] );
+          gauss_values[i] = cell_value[i];
+        }
+      }
+
+      else {
+
+        double * abscissa_3d = malloc ( 3 * nbr_points * sizeof(*abscissa) );
+
+        for ( i = 0; i < nbr_points; ++ i ) {
+           abscissa_3d[i*3+0] = abscissa[i*2+0];
+           abscissa_3d[i*3+1] = abscissa[i*2+1];
+           abscissa_3d[i*3+2] = 0.0;
+        }
+
+        for ( i = 0; i < num_cells; ++ i ) {
+          reference_to_triangle_3D ( nbr_points, cell[i], abscissa_3d, &triangle_location[i*3*nbr_points] );
+          for ( n = 0; n < nbr_points; ++n )
+            gauss_values[i*nbr_points+n] = cell_value[i];
+        }
+        free (abscissa_3d);
+      }
+
+      /*                                  Minimise Pa = b
+
+      Construct matrix P
+
+      1st order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z
+      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z + a4 * xy + a5* xz + a6 * yz + a7 * x^2 + a8 * y^2 + a9 * z^2
+      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z +  ...  + ai * z^3
+
+      */
+
+      unsigned nbr_coeff;
+
+      if ( polynom_order == 0 )
+         nbr_coeff = 1;
+      else if ( polynom_order == 1 )
+         nbr_coeff = 4;
+      else if ( polynom_order == 2 )
+         nbr_coeff = 10;
+      else if ( polynom_order == 3 )
+         nbr_coeff = 20;
+
+      if ( nbr_sampling_points >= nbr_coeff ) {
+
+         /* Determine Polynomial terms P for each integration point */
+
+         /* FIXME: the following MAX is only a temporary fix for the underlying problem
+
+         P = malloc ( nbr_sampling_points*MAX(10,nbr_coeff) * sizeof(*P) );
+
+         However, with the following the size of P is sufficient for set_polynomial_terms.
+         Even valgrind does not get annoyed. */
+
+         double *P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
+
+         set_3d_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
+
+         /* Determine unknown coefficients a of P
+
+            P is fixed over time and can be stored for each patch as
+            long as the grid does not change during the time of integration.
+
+         The gauss_values are the current values of the interpolation
+         source field at a particular time step and does change with time!
+
+         So do the a's.
+
+         Is there a clever way to administer the patches ?
+
+         During the interpolation this is what we have to do:
+
+         1st) Get the new a's
+
+         Attention: P and gauss_values get overwritten!
+
+          */
+
+         double *a = malloc ( nbr_coeff * sizeof(*a) );
+
+         get_polynomial_coefficients ( nbr_sampling_points, nbr_coeff, P, gauss_values, a );
+
+         /* 2nd) Get the P for the target point */
+
+         /* FIXME: the following MAX is only a temporary fix for the underlying problem
+
+         target_pterm    = malloc ( MAX(10,nbr_coeff) * sizeof(*target_pterm) );
+
+         However, with the following the size of target_pterm  is sufficient for set_polynomial_terms
+         Even valgrind does not get annoyed. */
+
+         double *target_pterm = malloc ( nbr_coeff * sizeof(*target_pterm) );
+
+         set_3d_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
+
+         /* 3rd) Get the new value at the target point */
+
+         double value = patch_value ( nbr_coeff, target_pterm, a );
+
+         error_rel = fabs(value-cell_value[7]) / cell_value[7] * 100.0;
+#ifdef VERBOSE
+         printf ("Gauss order %i, Polynom order %i : rel. error %f percent\n", gauss_order, polynom_order, error_rel );
+#endif
+         test = MIN(error_min,error_rel) ;
+
+         if ( test < error_min ) {
+            error_min = test;
+            gauss_order_min = gauss_order;
+            poly_order_min  = polynom_order;
+         }
+
+         test = MAX(error_max,error_rel);
+
+         if ( test > error_max ) {
+            error_max = test;
+            gauss_order_max = gauss_order;
+            poly_order_max  = polynom_order;
+         }
+
+         if ( error_rel > 100000.0 ) {
+            for ( i = 0; i < nbr_coeff; ++i )
+               printf ( "Polynom coefficients Pa[%i] = %f * %f \n", i, target_pterm[i], a[i] );
+            printf ("value at test point %f %f %f is %f\n", target_location[0], target_location[1], target_location[2], value );
+            PUT_ERR("error in patch recovery, rel error too large \n");
+         }
+
+         free(target_pterm);
+         free(P);
+         free(a);
+
+      }
+
+      free(gauss_values);
+      free(triangle_location);
+
+      if ( gauss_order > 0 ) free(abscissa);
+    }
+  }
+
+#ifdef VERBOSE
+  printf ("maximum rel. error: %f percent with gauss order %i and polynom order %i\n", error_max, gauss_order_max, poly_order_max );
+  printf ("minimum rel. error: %f percent with gauss order %i and polynom order %i\n", error_min, gauss_order_min, poly_order_min );
+#endif
+
   free(target_location);
 
   for ( i = 0; i < num_cells; ++ i ) {
     free(cell[i].coordinates_x);
     free(cell[i].coordinates_y);
   }
+
+  /* --------------- Test of gnomonic projection --------------------------- */
 
   double center_lon   =  -100.0*rad;  // center longitude
   double center_lat   =    40.0*rad;  // center latitude

@@ -74,8 +74,8 @@ int main (void) {
 
   double *reference_location;      // location in reference element
 
-  struct point *triangle_location; // location in real triangle
-  struct point reference;
+  double *triangle_location; // location in real triangle
+  double reference[3];
 
   /* patch recovery test
      -------------------
@@ -260,8 +260,8 @@ int main (void) {
 
   /* reference origin for the patch */
 
-  reference.lon = node_coordinates_lon[4];
-  reference.lat = node_coordinates_lat[4];
+  reference[0] = node_coordinates_lon[4];
+  reference[1] = node_coordinates_lat[4];
 
   for ( gauss_order = gauss_order_start; gauss_order <= gauss_order_end; ++gauss_order ) {
     for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order ) {
@@ -283,7 +283,7 @@ int main (void) {
 
         nbr_sampling_points = num_cells * nbr_points;
 
-        triangle_2d_gauss_legendre ( gauss_order, reference_location );
+        triangle_gauss_legendre ( gauss_order, reference_location );
       }
 
       else
@@ -298,12 +298,12 @@ int main (void) {
       double *gauss_values;
       gauss_values = malloc ( nbr_sampling_points * sizeof*(gauss_values) );
 
-      triangle_location = malloc ( nbr_sampling_points * sizeof(*triangle_location) );
+      triangle_location = malloc ( 2* nbr_sampling_points * sizeof(*triangle_location) );
 
       if ( gauss_order == 0 ) {
         for ( i = 0; i < nbr_sampling_points; ++ i ) {
-          triangle_location[i].lon = node_coordinates_lon[i];
-          triangle_location[i].lat = node_coordinates_lat[i];
+          triangle_location[i*nbr_sampling_points+0] = node_coordinates_lon[i];
+          triangle_location[i*nbr_sampling_points+1] = node_coordinates_lat[i];
           gauss_values[i] = node_value[i];
         }
       }
@@ -321,14 +321,14 @@ int main (void) {
       Construct matrix P
 
       1st order polynomial f(x,y) = a0 + a1 * x + a2 * y
-      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * xy + a4 * x² + a5 * y²
-      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + ...                         + ... + y³
+      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * xy + a4 * xï¿½ + a5 * yï¿½
+      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + ...                         + ... + yï¿½
 
       As we are finally working on the sphere we may to extend this to 3D
 
       1st order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z
-      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z + a4 * xy + a5* xz + a6 * yz + a7 * x² + a8 * y² + a9 * z²
-      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z +  ...  + ai * z³
+      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z + a4 * xy + a5* xz + a6 * yz + a7 * xï¿½ + a8 * yï¿½ + a9 * zï¿½
+      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z +  ...  + ai * zï¿½
 
       */
 
@@ -341,7 +341,7 @@ int main (void) {
       double*P;
       P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
 
-      set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
+      set_2d_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
 
       double*a;
       a = malloc ( nbr_coeff * sizeof(*a) );
@@ -423,7 +423,7 @@ int main (void) {
             target_location[0].lon *= cscale;
             target_location[0].lat *= cscale;
 #endif
-            set_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
+            set_2d_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
 
             /* 3rd) Get the interpolated value for the target point */
 

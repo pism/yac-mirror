@@ -21,7 +21,6 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- *
  * YAC is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
@@ -35,6 +34,12 @@
 #define PATCH_RECOVERY_H
 
 #include "grid.h"
+
+    // LU decomposition of a general matrix with lapack
+    extern void dgetrf_(int* M, int *N, double** A, int* lda, int* IPIV, int* INFO);
+
+    // generate inverse of a matrix given its LU decomposition with lapack
+    extern void dgetri_(int* N, double** A, int* lda, int* IPIV, double* WORK, int* lwork, int* INFO);
 
 /**  Calculation of abscissas for Gauss-Legendre Polynomials
   *  for Linear-Domain Gauss-Legendre Quadratures
@@ -89,7 +94,7 @@ void linear_gauss_legendre ( unsigned n, double * abscissa );
   *
  **/
 
-void triangle_2d_gauss_legendre ( unsigned n, double * abscissa ) ;
+void triangle_gauss_legendre ( unsigned n, double * abscissa ) ;
 
 /**  abscissas for Gaussian Quadrature for 2D triangles
   *
@@ -145,9 +150,9 @@ unsigned get_number_of_quadrature_points ( unsigned order );
 
 void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
                              double * reference_location,
-                             struct point * transformed_location );
+                             double * transformed_location );
 
-/**  The inverse operation to  transform_quadrature_points
+/**  The inverse operation to reference_to_triangle
   *
   *  it delivers the locations of any set of points inside the original triangle
   *  (defined by triangle_nodes) in the reference triangle.
@@ -163,7 +168,69 @@ void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
 
 void triangle_to_reference ( unsigned nbr_points, struct grid_cell cell,
                              double * reference_location,
-                             struct point * transformed_location );
+                             double * transformed_location );
+
+/**  Conversion of Gaussian Quadrature points in 3D
+  *
+  *  The  Gaussian Quadrature points r are provided for the reference triangle
+  *  and are transformed to points X in the model element (defined by triangle_nodes)
+  *  using an affine mapping. Extended to 3D. A unit tetrahedron
+  *
+  *          a = (1,0,0); b = (0,1,0); c = (0,0,1), d= (0,0,0)
+  *
+  *  is used to construct the affine mapping. The tetrahedron is rotated such that
+  *  the face a-b-d (equal to the the unit triangle in the plane) is mapped onto
+  *  the sphere.
+  *
+  *  X = A x r + c
+  *
+  *  see e.g.
+  *
+  *  Mark S. Gockenbach (2006): Understanding and Implementing the Finite Element Method, Chap. 4.6
+  *
+  *  or
+  *
+  *  http://people.sc.fsu.edu/~jburkardt/presentations/cg_lab_mapping_triangles.pdf
+  *
+  *
+  *  @param[in]  nbr_points           number of points to be transformed
+  *  @param[in]  cell                 containing the vertex coordinates of the target triangle
+  *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
+  *  @param[out] transformed_location transformed Gauss quadrature points
+  *
+ **/
+
+void reference_to_triangle_3D ( unsigned nbr_points, struct grid_cell cell,
+                                double * reference_location,
+                                double * transformed_location );
+
+/**  The inverse operation to reference_to_triangle_3D
+  *
+  *  The  Gaussian Quadrature points r are provided for the reference triangle
+  *  and are transformed to points X in the model element (defined by triangle_nodes)
+  *  using an affine mapping.
+  *
+  *  X = A x r + c
+  *
+  *  see e.g.
+  *
+  *  Mark S. Gockenbach (2006): Understanding and Implementing the Finite Element Method, Chap. 4.6
+  *
+  *  or
+  *
+  *  http://people.sc.fsu.edu/~jburkardt/presentations/cg_lab_mapping_triangles.pdf
+  *
+  *
+  *  @param[in]  nbr_points           number of points to be transformed
+  *  @param[in]  cell                 containing the vertex coordinates of the target triangle
+  *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
+  *  @param[out] transformed_location transformed Gauss quadrature points
+  *
+ **/
+
+void triangle_3D_to_reference ( unsigned nbr_points,  struct grid_cell cell,
+                                double * reference_location,
+                                double * transformed_location );
 
 /**  Conversion of Gaussian Quadrature points for quadrilaterals
   *
@@ -191,7 +258,7 @@ void triangle_to_reference ( unsigned nbr_points, struct grid_cell cell,
 
 void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
                                   double * reference_location,
-                                  struct point * transformed_location );
+                                  double * transformed_location );
 
 /**  Set the polynomial terms x, y, xy, etc.
   *
@@ -207,7 +274,23 @@ void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
   *
  **/
 
-void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point *coordinates, struct point reference, double *P ); 
+void set_2d_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordinates, double * reference, double *P );
+
+/**  Determine the unknown coefficients used a least square fit
+  *
+  *  Pairs of b(x,y) are provided on input. Based on the requested order of the
+  *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
+  *  to later solve Pa = b.
+  *
+  *  @param[in]  nbr_points  number of sampling (Gauss) points
+  *  @param[in]  nbr_coeff   number of coefficients of the polynomial
+  *  @param[in]  P           polynomial terms x, y, xy, ... for locations of Gauss points
+  *  @param[out] a           unknown coefficients
+  *  @param[in]  b           value at Gauss points
+  *
+ **/
+
+void set_3d_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordinates, double * reference, double *P );
 
 /**  Determine the unknown coefficients used a least square fit
   *
@@ -217,7 +300,7 @@ void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point *coo
   *  
   *  @param[in]  nbr_points  number of sampling (Gauss) points
   *  @param[in]  nbr_coeff   number of coefficients of the polynomial
-  *  @param[in]  P           polynomial terms x, y, xy, ... for locations of Gauss points
+  *  @param[in]  P           polynomial terms x, y, z, xyz, ... for locations of Gauss points
   *  @param[out] a           unknown coefficients
   *  @param[in]  b           value at Gauss points
   *
@@ -225,23 +308,18 @@ void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point *coo
 
 void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *P, double *a, double *b );
 
-/**  Gnomonic (also called central, azimuthal centrographic) Projection from spherical polar coordinates onto a local tangent plane
+/**  Set the polynomial terms x, y, xy, etc.
   *
-  *  see John P. Snyder (1987), Map Projections - A Working Manual, US Geological Survey professional paper 1395
-  *  formulas on pages 164-168 with an example on pages 334-335.
+  *  Pairs of locations (x,y) are provided on input. Based on the requested order of the
+  *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
+  *  to later solve Pa = b.
   *
-  *  The advantage of this projection is that all great circles appear as straight lines in the projection.
+  *  @param[in]  order        order of the polynomial ( 1 | 2 | 3 ), determines the number of columns
+  *  @param[in]  nbr_rows     number of rows of P, i.e. the number of coordinates
+  *  @param[in]  coordinates  cartesian coordinates
+  *  @param[in]  reference    reference by which the patch will be shifted
+  *  @param[out] P            returned matrix
   *
-  *  http://en.wikipedia.org/wiki/Gnomonic_projection
-  *
-  *  @param[in]  nbr_points  number of points to be transformed
-  *  @param[in]  deg_phi_c   centre latitude in degree
-  *  @param[in]  deg_lam_c   centre longitude in degree
-  *  @param[in]  deg_phi     point longitudes in degree (of size nbr_points)
-  *  @param[in]  deg_lam     point latitudes in degree (of size nbr_points)
-  *  @param[out] x           x-coordinate of projected point
-  *  @param[out] y           y-coordinate of projected point
-  *  
  **/
 
 void gnomonic_projection ( unsigned nbr_points, double deg_lam_c, double deg_phi_c,
