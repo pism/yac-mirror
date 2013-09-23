@@ -1,4 +1,3 @@
-#define VERBOSE
 /**
  * @file test_patch_recovery.c
  *
@@ -377,7 +376,7 @@ int main (void) {
   /* Get Gauss integration points on the reference triangle and transform them to the patch elements */
 
 #ifdef VERBOSE
-  printf ("\n + + + + + + + Patch Recovery Test + + + + + + + + \n\n");
+  printf ("\n + + + + + + + Patch Recovery Test in 2D + + + + + + + + \n\n");
 #endif
 
   /* Set reference point */
@@ -449,24 +448,21 @@ int main (void) {
  
       nbr_coeff = MAX(1,(int)nbr_coeff);
 
-      /* Determine Polynomial terms P for each integration point */
+      /* a sufficient number of sampling points is required to get reasonable results */
 
-      /* FIXME: the following MAX is only a temporary fix for the underlying problem
+      if ( nbr_sampling_points >= nbr_coeff ) {
 
-      P = malloc ( nbr_sampling_points*MAX(10,nbr_coeff) * sizeof(*P) );
+         /* Determine Polynomial terms P for each integration point */
 
-      However, with the following the size of P is sufficient for set_polynomial_terms.
-      Even valgrind does not get annoyed. */
+         double *P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
 
-      double *P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
+         set_2d_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
 
-      set_2d_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
+         /* Determine unknown coefficients a of P */
 
-      /* Determine unknown coefficients a of P */
+         double *a = malloc ( nbr_coeff * sizeof(*a) );
 
-      double *a = malloc ( nbr_coeff * sizeof(*a) );
-
-      /* P is fixed over time and can be stored for each patch as
+         /* P is fixed over time and can be stored for each patch as
          long as the grid does not change during the time of integration.
 
          The gauss_values are the current values of the interpolation
@@ -477,66 +473,59 @@ int main (void) {
          Is there a clever way to administer the patches ?
 
          During the interpolation this is what we have to do:
- 
- 
+
+
          1st) Get the new a's
 
          Attention: P and gauss_values get overwritten!
 
-      */
+          */
 
-      get_polynomial_coefficients ( nbr_sampling_points, nbr_coeff, P, gauss_values, a );
+         get_polynomial_coefficients ( nbr_sampling_points, nbr_coeff, P, gauss_values, a );
 
-      /* 2nd) Get the P for the target point */
+         /* 2nd) Get the P for the target point */
 
-      /* FIXME: the following MAX is only a temporary fix for the underlying problem
+         double *target_pterm    = malloc ( 2 * nbr_coeff * sizeof(*target_pterm) );
 
-      target_pterm    = malloc ( MAX(10,nbr_coeff) * sizeof(*target_pterm) );
+         set_2d_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
 
-      However, with the following the size of target_pterm  is sufficient for set_polynomial_terms
-      Even valgrind does not get annoyed. */
+         /* 3rd) Get the new value at the target point */
 
-      double *target_pterm    = malloc ( 2 * nbr_coeff * sizeof(*target_pterm) );
+         double value = patch_value ( nbr_coeff, target_pterm, a );
 
-      set_2d_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
-
-      /* 3rd) Get the new value at the target point */
-
-      double value = patch_value ( nbr_coeff, target_pterm, a );
-
-      error_rel = fabs(value-cell_value[7]) / cell_value[7] * 100.0;
+         error_rel = fabs(value-cell_value[7]) / cell_value[7] * 100.0;
 #ifdef VERBOSE
-      printf ("Gauss order %i, Polynom order %i : rel. error %f percent\n", gauss_order, polynom_order, error_rel );
+         printf ("Gauss order %i, Polynom order %i : rel. error %f percent\n", gauss_order, polynom_order, error_rel );
 #endif
-      test = MIN(error_min,error_rel) ;
+         test = MIN(error_min,error_rel) ;
 
-      if ( test < error_min ) {
-        error_min = test;
-        gauss_order_min = gauss_order;
-        poly_order_min  = polynom_order;
+         if ( test < error_min ) {
+            error_min = test;
+            gauss_order_min = gauss_order;
+            poly_order_min  = polynom_order;
+         }
+
+         test = MAX(error_max,error_rel);
+
+         if ( test > error_max ) {
+            error_max = test;
+            gauss_order_max = gauss_order;
+            poly_order_max  = polynom_order;
+         }
+
+         if ( error_rel > 100.0 ) {
+            for ( i = 0; i < nbr_coeff; ++i )
+               printf ( "Polynom coefficients Pa[%i] = %f * %f \n", i, target_pterm[i], a[i] );
+            printf ("value at test point %f %f is %f\n", target_location[0], target_location[1], value );
+            PUT_ERR("error in patch recovery, rel error too large \n");
+         }
+
+         free(target_pterm);
+         free(P);
+         free(a);
       }
-
-      test = MAX(error_max,error_rel);
-
-      if ( test > error_max ) {
-        error_max = test;
-        gauss_order_max = gauss_order;
-        poly_order_max  = polynom_order;
-      }
-
-      if ( error_rel > 10.0 ) {
-        for ( i = 0; i < nbr_coeff; ++i )
-          printf ( "Polynom coefficients Pa[%i] = %f * %f \n", i, target_pterm[i], a[i] );
-          printf ("value at test point %f %f is %f\n", target_location[0], target_location[1], value );
-        PUT_ERR("error in patch recovery, rel error too large \n");
-      }
-
-      free(target_pterm);
 
       free(gauss_values);
-      free(P);
-      free(a);
-
       free(triangle_location);
 
       if ( gauss_order > 0 ) free(abscissa);
@@ -562,15 +551,18 @@ int main (void) {
     }
   }
 
-  /* Set reference coordinate in 3D Cartesian */
+  /* Set the centre of mass of patch centre triangle as target location in 3D Cartesian*/
 
-  LLtoXYZ( node_coordinates[4*2]*rad, node_coordinates[4*2+1]*rad, reference );
+  double test1[2] = {0.33333, 0.33333};
+  reference_to_triangle_3D ( 1, cell[7], test1, reference );
 
-  /* Set target location in 3D Cartesian */
+  /* Set location of target in 3D Cartesian */
 
   LLtoXYZ( target_location[0]*rad, target_location[1]*rad, target_location );
 
-  error_min = 9999999.9;
+  for ( i = 0; i < 3; ++i ) reference[i] = target_location[i];
+
+  error_min =  9999999.9;
   error_max = -9999999.9;
 
   for ( gauss_order = 0; gauss_order < 8; ++gauss_order ) {
@@ -625,6 +617,7 @@ int main (void) {
           for ( n = 0; n < nbr_points; ++n )
             gauss_values[i*nbr_points+n] = cell_value[i];
         }
+
         free (abscissa_3d);
       }
 
@@ -649,16 +642,11 @@ int main (void) {
       else if ( polynom_order == 3 )
          nbr_coeff = 20;
 
-      if ( nbr_sampling_points >= nbr_coeff ) {
+      /* a sufficient number of sampling points is required to get reasonable results */
+
+      if ( nbr_sampling_points >= 2 * nbr_coeff ) {
 
          /* Determine Polynomial terms P for each integration point */
-
-         /* FIXME: the following MAX is only a temporary fix for the underlying problem
-
-         P = malloc ( nbr_sampling_points*MAX(10,nbr_coeff) * sizeof(*P) );
-
-         However, with the following the size of P is sufficient for set_polynomial_terms.
-         Even valgrind does not get annoyed. */
 
          double *P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
 
@@ -690,13 +678,6 @@ int main (void) {
 
          /* 2nd) Get the P for the target point */
 
-         /* FIXME: the following MAX is only a temporary fix for the underlying problem
-
-         target_pterm    = malloc ( MAX(10,nbr_coeff) * sizeof(*target_pterm) );
-
-         However, with the following the size of target_pterm  is sufficient for set_polynomial_terms
-         Even valgrind does not get annoyed. */
-
          double *target_pterm = malloc ( nbr_coeff * sizeof(*target_pterm) );
 
          set_3d_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
@@ -725,7 +706,7 @@ int main (void) {
             poly_order_max  = polynom_order;
          }
 
-         if ( error_rel > 100000.0 ) {
+         if ( error_rel > 100.0 ) {
             for ( i = 0; i < nbr_coeff; ++i )
                printf ( "Polynom coefficients Pa[%i] = %f * %f \n", i, target_pterm[i], a[i] );
             printf ("value at test point %f %f %f is %f\n", target_location[0], target_location[1], target_location[2], value );
