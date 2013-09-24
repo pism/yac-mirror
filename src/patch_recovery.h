@@ -34,6 +34,9 @@
 #define PATCH_RECOVERY_H
 
 #include "grid.h"
+    // least squares solution to the overdetermined linear system A*X = B
+    extern void dgels_ ( char* trans, int* m, int* n, int* nrhs, double* a, int* lda,
+                         double* b, int* ldb, double* work, int* lwork, int* info );
 
     // LU decomposition of a general matrix with lapack
     extern void dgetrf_(int* M, int *N, double** A, int* lda, int* IPIV, int* INFO);

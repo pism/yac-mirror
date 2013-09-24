@@ -37,13 +37,9 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <math.h>
 
-#ifndef HAVE_LAPACKE
-#include "cfortran.h"
-#else
-#include <lapacke.h>
-#endif
 #include "geometry.h"
 #include "utils.h"
 #include "patch_recovery.h"
@@ -474,28 +470,6 @@ void triangle_3D_to_reference ( unsigned nbr_points,  struct grid_cell cell,
 
 */
 
-#ifndef HAVE_LAPACKE
-#define LAPACK_COL_MAJOR 102
-static int
-LAPACKE_dgels_work(int matrix_order, char trans, int M, int N,
-                   int NRHS, double *A, int LDA, double *B, int LDB,
-                   double *work, int lwork)
-{
-  assert(matrix_order == LAPACK_COL_MAJOR);
-  PROTOCCALLSFSUB11(DGELS,dgels,STRING,INT,INT,INT,DOUBLEV,
-                    INT,DOUBLEV,INT,DOUBLEV,INT,
-                    PINT);
-
-  int info;
-  char trans_farg[2] = { trans, '\0' };
-
-  CCALLSFSUB11(DGELS,dgels,STRING,INT,INT,INT,DOUBLEV,
-               INT,DOUBLEV,INT,DOUBLEV,INT,
-               PINT,trans_farg,M,N,NRHS,A,LDA,B,LDB,work,lwork,info);
-
-  return info;
-}
-#endif
 
 void set_2d_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordinates, double * reference, double *P ) {
 
@@ -593,18 +567,16 @@ void set_3d_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coord
 void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *P, double *b, double*a ) {
 
   int i, info;
-  int lwork = nbr_points * 64; //
 
-  /*
-     int lwork = MIN(nbr_coeff, nbr_points) * 64;
-     work = malloc ( lwork * sizeof(*work) );
+  int lwork = nbr_points * 64;
+  int nrhs  = 1;
 
-   */
+  /* int lwork = MIN(nbr_coeff, nbr_points) * 64;
+     work = malloc ( lwork * sizeof(*work) ); */
 
   double work[nbr_points*64];
 
-  info = LAPACKE_dgels_work(LAPACK_COL_MAJOR,'N', nbr_points, nbr_coeff,
-                            1, P, nbr_points, b, nbr_points, work, lwork);
+  dgels_ ( "No transpose", &nbr_points, &nbr_coeff, &nrhs, P, &nbr_points, b, &nbr_points, work, &lwork, &info);
 
   memcpy ( a , b, nbr_coeff * sizeof(*b) );
 
