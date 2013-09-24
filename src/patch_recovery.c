@@ -423,13 +423,7 @@ void triangle_3D_to_reference ( unsigned nbr_points,  struct grid_cell cell,
                      { a_[1] - d_[1] , b_[1] - d_[1] , -d_[1] },
                      { a_[2] - d_[2] , b_[2] - d_[2] , -d_[2] } };
 
-  int pA[dim];
-  double WORK[dim*dim];
-
-  int ierr, dimA, lWORK;
-
-  dgetrf_ ( &dimA, &dimA, (double **) A, &dimA, pA, &ierr);
-  dgetri_ ( &dimA, (double **) A, &dimA, pA, WORK, &lWORK, &ierr );
+  inverse ( (double **) A, dim );
 
   for ( i = 0; i < nbr_points; ++i )
      for ( j = 0; j < dim; ++j )
@@ -624,6 +618,21 @@ double patch_value ( unsigned nbr_coeff, double *P, double *a ) {
   for ( i = 0; i < nbr_coeff; ++i ) value += P[i] * a[i];
 
   return value;
+}
+
+void inverse ( double** A, int n ) {
+
+   int ipiv[n+1];
+   int info;
+   int lwork = n*n;
+
+   if ( n > 512 ) abort_message("internal ERROR: to much memory required", __FILE__, __LINE__);
+
+   double work[lwork];
+
+   dgetrf_ ( &n, &n, A, &n, ipiv, &info );
+   dgetri_ ( &n, A, &n, ipiv, work, &lwork, &info );
+
 }
 
 void gnomonic_projection ( unsigned nbr_points, double lam_c, double phi_c,

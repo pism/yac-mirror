@@ -339,4 +339,13 @@ void gnomonic_projection ( unsigned nbr_points, double deg_lam_c, double deg_phi
 
 double patch_value ( unsigned nbr_coeff, double *P, double *a );
 
+/**  Linear algebra: calculates the inverse of a matrix a of dim n x n.
+  *
+  *  @param[in] A           matrix P containing the polynomial terms
+  *  @param[in] n           number of rows an columns of A
+  *
+ **/
+
+void inverse ( double** A, int n );
+
 #endif // PATCH_RECOVERY_H

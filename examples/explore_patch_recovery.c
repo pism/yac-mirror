@@ -84,7 +84,7 @@ int main (void) {
 
      There is a significant reduction in the error when moving away from the node
      to the Gauss points, i.e. from Gauss order 0 to order 1. This improves significantly
-     if we take the average of all sourrounding cells for a particular node.
+     if we take the average of all surrounding cells for a particular node.
      In this case we can exactly reproduce the linear function.
 
      The constant 0 order polynomial does not work at all. The error remains
@@ -136,7 +136,7 @@ int main (void) {
      Elements 2, 3, 6,  7, 10 with value 3.0
      Elements 4, 8, 9, 11, 12 with value 4.0
 
-     For the test function we assume a constat linear increase
+     For the test function we assume a constant linear increase
      in the direction normal to edge 0-3 from 1.5 along edge 0-3
      to 2.5 along edge 1-4-7 to 3.5 along edge 2-5-8-10 and
      4.5 along 6-9-11 .
@@ -234,8 +234,7 @@ int main (void) {
     }
   }
 
-  struct point *target_location;
-  target_location = malloc ( 1 * sizeof(*target_location) );
+  double target_location[2];
 
   unsigned gauss_order_min = 0;
   unsigned gauss_order_max = 0;
@@ -386,8 +385,8 @@ int main (void) {
 
           if ( abs(n-ndim/2)*dx + 0.5*m*dy <= 1.0 ) {
 
-            target_location[0].lon = 3.0 + (n-ndim/2)*dx;
-            target_location[0].lat = 2.0 + m*dy;
+            target_location[0] = 3.0 + (n-ndim/2)*dx;
+            target_location[1] = 2.0 + m*dy;
 
             /* the reference value to compare with has the following characteristics:
 
@@ -400,15 +399,15 @@ int main (void) {
                          1.0  1.5  2.0  2.5 
             */
 
-            ref_value = fscale * ( 1.0 + 0.5 * target_location[0].lon + 0.25 * target_location[0].lat );
+            ref_value = fscale * ( 1.0 + 0.5 * target_location[0] + 0.25 * target_location[1] );
 
 #ifdef GNOMONIC
 
             double *target_lon = malloc(1*sizeof(double));
             double *target_lat = malloc(1*sizeof(double));
 
-            target_lon[0] = target_location[0].lon;
-            target_lat[0] = target_location[0].lat;
+            target_lon[0] = target_location[0];
+            target_lat[0] = target_location[1];
 
             gnomonic_projection ( 1, center_lon, center_lat,
                                   target_lon, target_lat,
@@ -417,11 +416,11 @@ int main (void) {
             free(target_lon);
             free(target_lat);
 
-            target_location[0].lon = gnomonic_lon[0];
-            target_location[0].lat = gnomonic_lat[0];
+            target_location[0] = gnomonic_lon[0];
+            target_location[1] = gnomonic_lat[0];
 #else
-            target_location[0].lon *= cscale;
-            target_location[0].lat *= cscale;
+            target_location[0] *= cscale;
+            target_location[1] *= cscale;
 #endif
             set_2d_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
 
@@ -436,7 +435,7 @@ int main (void) {
             count++;
 
             //printf ("lon lat: %f %f, ref_value %f value %f\n",
-            //      target_location[0].lon, target_location[0].lat, ref_value, value);
+            //      target_location[0], target_location[1], ref_value, value);
           }
         }
       }
