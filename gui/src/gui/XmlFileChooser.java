@@ -19,9 +19,13 @@ public class XmlFileChooser {
 	private static final String CANCEL_LOG = "File choosing action has been cancelled.";
 
 	/**
-	 * Creates JFileChooser for opening a File.<br>
+	 * Creates JFileChooser for opening a File.
 	 * 
+	 * <p>
 	 * Filters files with '.xml' extension.
+	 * 
+	 * <p>
+	 * If use cancels file choosing dialog, returned File will be null.
 	 * 
 	 * @return File chosen by user
 	 */

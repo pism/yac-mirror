@@ -51,8 +51,7 @@ public class TransientCouple {
 	 * @param interpolationDoneBy first or second component, can be 1 or 2, otherwise an IllegalArgumentException is thrown
 	 * @param interpolations Interpolation sequence
 	 * @param maskValue mask value (optional, can be null)
-	 * @param debugOutputDoneBy output done by sourceComponentRef or targetComponentRef
-	 * @param debugOutputBeforeInterpolation debug output done before interpolation (optional, can be null)
+	 * @param debugMode DebugMode describing where the output will be done
 	 * @param enforceWriteRestart enforce write restart
 	 */
 	public TransientCouple(int transientId, int sourceComponentRef,

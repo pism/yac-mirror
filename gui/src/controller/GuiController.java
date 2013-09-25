@@ -7,6 +7,7 @@ import java.awt.Point;
 import java.io.File;
 import java.util.List;
 
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
@@ -19,6 +20,7 @@ import xml.Coupling;
 import gui.ComponentPanel;
 import gui.ConnectionsGlassPane;
 import gui.CouplingGui;
+import gui.CouplingGui.DialogOption;
 import gui.TransientPanel;
 import gui.XmlFileChooser;
 import gui.dialog.CouplingDialog;
@@ -39,6 +41,7 @@ public class GuiController {
 	private CouplingGui gui;
 	private ConnectionsGlassPane glassPane;
 	private File saveDestination;
+	private FileStatus fileStatus;
 
 	/**
 	 * Represents the state the GUI is in.<br>
@@ -81,91 +84,160 @@ public class GuiController {
 	}
 
 	/**
-	 * TODO: case: overwriting
+	 * Lets the user choose a coupling XML file and loads it into the GUI.
 	 */
 	public void openCoupling() {
+		
+		if (state == GuiState.LEFT_LOADED || state == GuiState.RIGHT_LOADED) {
+			DialogOption option = gui.showOverwriteCancelDialog();
+			// YES == "Overwrite"
+			if (option != DialogOption.YES) {
+				return;
+			}
+			overwrite();
+		}
 
-		if (state != GuiState.EMPTY) {
-			// TODO test for being saved
-			// TODO warning window
-			ConsoleErrorHandler
-					.warning("Current coupling will be overwritten.");
-			model = new Model();
-			// TODO clear GUI
+		if (state == GuiState.FULLY_LOADED) {			
+			if (!fileStatus.isSaved()) {
+				DialogOption option = gui.showSaveOverwriteCancelDialog();
+				// YES = "Save"
+				if (option == DialogOption.YES) {
+					saveCoupling();
+				} 
+				// CANCEL = "Cancel"
+				else if (option == DialogOption.CANCEL) {
+					return;
+				}
+				// NO = "Overwrite"
+			} else {
+				DialogOption option = gui.showConfirmChangeDialog();
+				// NO = "Cancel"
+				if (option == DialogOption.NO) {
+					return;
+				}
+			}
+			overwrite();
 		}
 
 		File couplingFile = XmlFileChooser
 				.chooseFileOpen(gui.getContentPanel());
+		// if file choosing dialog has been canceled by the user
 		if (couplingFile == null) {
 			return;
 		}
 		
+		Coupling coupling;
 		try {
 			XmlDomHandler domHandler = new XmlDomHandler(couplingFile
 					.getPath());
-			Coupling coupling = domHandler.buildCoupling();
-			model.loadCoupling(coupling);
-			updateGuiWithCoupling();
-			saveDestination = couplingFile;
+			coupling = domHandler.buildCoupling();
 		} catch (XmlDomHandlerException e) {
-			// TODO sinnvoller, etwas anderes zu machen?
-			throw new Error(e);
+			ConsoleErrorHandler.error(e.getMessage());
+			return;
 		}
+		
+		// parsing worked, now load Coupling into GUI
+		model.loadCoupling(coupling);
+		updateGuiWithCoupling();
+		saveDestination = couplingFile;
+		ConsoleErrorHandler.verbose("Couple has been loaded into GUI.");
 		
 		goToStateFullyLoaded();
 	}
 
 	/**
-	 * TODO: case: overwriting
+	 * Lets the user choose a component XML file and loads it into the GUI at 
+	 * the side given by align.
 	 */
 	public void openComponent(Align align) {
+		
+		if (state == GuiState.FULLY_LOADED) {
+			if (!fileStatus.isSaved()) {
+				DialogOption option = gui.showSaveOverwriteCancelDialog();
+				// YES = "Save"
+				if (option == DialogOption.YES) {
+					saveCoupling();
+				} 
+				// CANCEL = "Cancel"
+				else if (option == DialogOption.CANCEL) {
+					return;
+				}
+				// NO = "Overwrite"
+			} else {
+				DialogOption option = gui.showConfirmChangeDialog();
+				// NO = "Cancel"
+				if (option == DialogOption.NO) {
+					return;
+				}
+				// YES = "Overwrite"
+			}			
+			overwriteHalf(align);
+		}
+		
+		else if (align.isLeft()) {
+			// LEFT_LOADED -> LEFT_LOADED
+			if (state == GuiState.LEFT_LOADED) {
+				DialogOption option = gui.showConfirmChangeDialog();
+				// NO = "Cancel"
+				if (option == DialogOption.NO) {
+					return;
+				}
+				overwriteHalf(align);
+			}
+		} else {
+			// RIGHT_LOADED -> RIGHT_LOADED
+			if (state == GuiState.RIGHT_LOADED) {
+				DialogOption option = gui.showConfirmChangeDialog();
+				// NO = "Cancel"
+				if (option == DialogOption.NO) {
+					return;
+				}
+				overwriteHalf(align);
+			}
+		}
 
 		File componentFile = XmlFileChooser.chooseFileOpen(gui
 				.getContentPanel());
+		// if file choosing dialog has been canceled by the user
 		if (componentFile == null) {
-			// TODO error message
 			return;
 		}
 		
+		Component component;
 		try {
 			XmlDomHandler domHandler = new XmlDomHandler(componentFile.getPath());
-			Component component = domHandler.buildComponent();
-			model.loadComponent(component, align);
-			updateGuiWithComponent(align);
+			component = domHandler.buildComponent();			
 		} catch (XmlDomHandlerException e) {
-			// TODO sinnvoller, etwas anderes zu machen?
-			throw new Error(e);
+			ConsoleErrorHandler.error(e.getMessage());
+			return;
 		}
+		
+		model.loadComponent(component, align);
+		updateGuiWithComponent(align);
 
 		switch (state) {
 		case EMPTY:
 			if (align.isLeft()) {
-				goToStateLeftLoaded(); // EMPTY -> LEFT_LOADED
+				// EMPTY -> LEFT_LOADED
+				goToStateLeftLoaded(); 
 			} else {
-				goToStateRightLoaded(); // EMPTY -> RIGHT_LOADED
+				// EMPTY -> RIGHT_LOADED
+				goToStateRightLoaded(); 
 			}
 			break;
 		case LEFT_LOADED:
-			if (align.isRight()) { // LEFT_LOADED -> FULLY_LOADED
+			if (align.isRight()) { 
+				// LEFT_LOADED -> FULLY_LOADED
 				goToStateFullyLoaded();
-			} // LEFT_LOADED
+			}
 			break;
 		case RIGHT_LOADED:
-			if (align.isLeft()) { // RIGHT_LOADED -> FULLY_LOADED
+			if (align.isLeft()) { 
+				// RIGHT_LOADED -> FULLY_LOADED
 				goToStateFullyLoaded();
-			} // RIGHT_LOADED
-			break;
-		case FULLY_LOADED:
-			// TODO warning: save?
-			// unload other side
-			if (align.isLeft()) {
-				goToStateLeftLoaded(); // FULLY_LOADED -> LEFT_LOADED
-			} else {
-				goToStateRightLoaded(); // FULLY_LOADED -> RIGHT_LOADED
 			}
 			break;
 		default:
-			// TODO error
 			break;
 		}
 	}
@@ -179,16 +251,19 @@ public class GuiController {
 			return;
 		}
 		saveDestination = destination;
+		fileStatus = new FileStatus(gui);
 		try {
 			XmlDomHandler.writeCouplingToFile(destination, model.getCoupling());
+			fileStatus.save();
 		} catch (XmlDomHandlerException e) {
-			// TODO sinnvoller, etwas anderes zu machen?
-			throw new Error(e);
+			ConsoleErrorHandler.error(e.getMessage());
+			return;
 		}
 	}
 
 	/**
-	 * Save coupling in default location.
+	 * Save coupling to known file location.<br>
+	 * If no file location is set, "save as" dialog will be opened.
 	 */
 	public void saveCoupling() {
 		if (saveDestination == null) {
@@ -197,18 +272,20 @@ public class GuiController {
 			try {
 				XmlDomHandler.writeCouplingToFile(saveDestination, 
 						model.getCoupling());
+				fileStatus.save();
 			} catch (XmlDomHandlerException e) {
-				// TODO sinnvoller, etwas anderes zu machen?
-				throw new Error(e);
+				ConsoleErrorHandler.error(e.getMessage());
+				return;
 			}
 		}
 	}
 
-	public boolean stateFullyLoaded() {
+	public boolean isStateFullyLoaded() {
 		return (state == GuiState.FULLY_LOADED);
 	}
 
 	public void uncheckAllCheckBoxes(Align align) {
+		fileStatus.edit();
 		ComponentPanel componentPanel = gui.getComponentPanel(align);
 		for (int i = 0; i < model.getSize(align); i++) {
 			componentPanel.getTransientPanel(i).uncheck();
@@ -216,6 +293,7 @@ public class GuiController {
 	}
 
 	public void checkCheckBox(Align align, int index) {
+		fileStatus.edit();
 		model.setLastSelectedTransientPanelIndex(align, index);
 		uncheckUnconnectedTransientCheckBoxes(align);
 
@@ -245,6 +323,7 @@ public class GuiController {
 	}
 
 	public void uncheckCheckBox(Align align, int index) {
+		fileStatus.edit();
 		// if source has been checked again
 		if (model.isSource(align, index)
 				&& model.hasSeveral(align.getOther(), index)) {
@@ -264,6 +343,7 @@ public class GuiController {
 	}
 
 	public void reactToClickEvent(JPanel parent, Align align, int index) {
+		fileStatus.edit();
 		if (model.isConnected(align, index)) {
 			String left;
 			String right;
@@ -297,6 +377,7 @@ public class GuiController {
 
 	public void setCouplingData(String transientStandardName, String grid1,
 			String grid2, List<String> interpolations) {
+		fileStatus.edit();
 		model.setCouplingData(transientStandardName, grid1, grid2,
 				interpolations);
 	}
@@ -304,6 +385,7 @@ public class GuiController {
 	public void setCouplingData(String transientStandardName, String grid1,
 			String grid2, int sourceTimestep, int targetTimestep,
 			int couplingPeriod, String operation, int lag) {
+		fileStatus.edit();
 		model.setCouplingData(transientStandardName, grid1, grid2,
 				sourceTimestep, targetTimestep, couplingPeriod, operation, lag);
 	}
@@ -311,6 +393,7 @@ public class GuiController {
 	public void setCouplingData(String transientStandardName, String grid1,
 			String grid2, double maskValue, String outputDoneBy,
 			boolean beforeInterpolation, boolean enforceWriteRestart) {
+		fileStatus.edit();
 		model.setCouplingData(transientStandardName, grid1, grid2, maskValue,
 				outputDoneBy, beforeInterpolation, enforceWriteRestart);
 	}
@@ -324,21 +407,33 @@ public class GuiController {
 		return SwingUtilities.convertPoint(source, positionOnSource.x,
 				positionOnSource.y, glassPane);
 	}
+	
+	private void overwrite() {
+		ConsoleErrorHandler.warning("Current coupling will be overwritten.");
+		model = new Model();
+		// TODO clear GUI
+	}
+	
+	private void overwriteHalf(Align align) {
+		ConsoleErrorHandler.warning("Component on " + align.toString() 
+				+ " side will be overwritten.");
+		// TODO clear side on align, 
+		// keep side on align.getOther() if not emptz
+	}
 
 	private void goToStateLeftLoaded() {
-		gui.disableMenuFileSave();
 		gui.disableMenuFileSaveAs();
 		state = GuiState.LEFT_LOADED;
 	}
 
 	private void goToStateRightLoaded() {
-		gui.disableMenuFileSave();
 		gui.disableMenuFileSaveAs();
 		state = GuiState.RIGHT_LOADED;
 	}
 
 	private void goToStateFullyLoaded() {
-		gui.enableMenuFileSave();
+		fileStatus = new FileStatus(gui);
+		fileStatus.edit();
 		gui.enableMenuFileSaveAs();
 		gui.showSettings();
 		state = GuiState.FULLY_LOADED;

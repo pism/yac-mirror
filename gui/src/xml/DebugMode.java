@@ -27,6 +27,18 @@ public class DebugMode {
 		this.atSourceAfterInterpolation = atSourceAfterInterpolation;
 		this.atTarget = atTarget;
 	}
+	
+	/**
+	 * Returns default DebugMode with the following values:<br>
+	 * atSourceBeforeInterpolation: <b>true</b><br>
+	 * atSourceAfterInterpolation: <b>false</b><br>
+	 * atTarget: <b>false</b><br>
+	 * 
+	 * @return DebugMode with default values.
+	 */
+	public static DebugMode getDefault() {
+		return new DebugMode(true, false, false);
+	}
 
 	/**
 	 * @return the atSourceBeforeInterpolation

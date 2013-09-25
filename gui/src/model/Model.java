@@ -10,10 +10,13 @@ import util.LittleHelper;
 import xml.Component;
 import xml.Couple;
 import xml.Coupling;
+import xml.DebugMode;
 import xml.Grid;
+import xml.Timestep;
 import xml.Transient;
 import xml.TransientCouple;
 import xml.TransientGridRef;
+import xml.Interpolation.AbstractInterpolation;
 
 public class Model {
 
@@ -36,6 +39,14 @@ public class Model {
 	protected String activeCoupleId;
 
 	protected Coupling coupling;
+	
+	protected Timestep defaultTimestep = Timestep.getDefault();
+	protected int defaultInterpolationDoneBy = 1;
+	protected List<AbstractInterpolation> defaultInterpolations =
+			new ArrayList<AbstractInterpolation>();
+	protected Double defaultMaskValue = null;
+	protected DebugMode defaultDebugMode = DebugMode.getDefault();
+	protected boolean defaultEnforceWriteRestart = false;
 
 	public Model() {
 		left = new Half();
@@ -83,7 +94,7 @@ public class Model {
 	 * time this function is called, both sides (align LEFT and RIGHT) have
 	 * components loaded.
 	 */
-	public void loadCoupling() {
+	public void loadNewCoupling() {
 		// if not both components are loaded, error will be thrown
 		checkBothComponentsLoaded();
 
@@ -99,6 +110,27 @@ public class Model {
 		// activeCoupleId
 		activeCoupleId = LittleHelper
 				.createCoupleId(component1Id, component2Id);
+	}
+	
+	/**
+	 * Gathers data from {@link #connections}, transforms them and saves it in 
+	 * {@link #coupling}.
+	 * 
+	 * <p>
+	 * This function will be called by GuiController. It is assumed that, at the
+	 * time this function is called, both sides (align LEFT and RIGHT) have
+	 * components loaded.
+	 */
+	public void loadCoupling() {
+		// if not both components are loaded, error will be thrown
+		checkBothComponentsLoaded();
+		// if list of couples is empty, load a new couple
+		if (!isCoupleLoaded()) {
+			loadNewCoupling();
+		}
+		List<TransientCouple> transientCouples = 
+				createTransientCouplesFromConnections();
+		updateCouple(transientCouples);
 	}
 
 	/**
@@ -130,7 +162,7 @@ public class Model {
 					coupling.getComponents(), 1);
 			left.component = coupling.getComponents().get(first);
 			right.component = coupling.getComponents().get(second);
-			loadCoupling();
+			loadNewCoupling();
 		}
 	}
 
@@ -523,6 +555,16 @@ public class Model {
 			throw new IndexOutOfBoundsException(message);
 		}
 	}
+	
+	
+	/**
+	 * Checks if there is at least one Couple loaded in {@link #coupling}.
+	 * 
+	 * @return true if list of couples is not empty
+	 */
+	private boolean isCoupleLoaded() {
+		return !coupling.getCouples().isEmpty();
+	}
 
 	private Half getHalf(Align align) {
 		if (align.isLeft()) {
@@ -563,5 +605,71 @@ public class Model {
 				.getTransientGridRefs().values());
 		half.transientGridRefs = LittleHelper
 				.sortByTransientRef(half.transientGridRefs);
+	}
+	
+	/**
+	 * Updates the TransientCouples of active Couple.
+	 * 
+	 * @param transientCouples	the transientCouples to set
+	 */
+	private void updateCouple(List<TransientCouple> transientCouples) {
+		// todo check if activeCoupleId != null
+		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
+		activeCouple.setTransientCouples(transientCouples);
+		coupling.getCouples().put(activeCoupleId, activeCouple);
+	}
+	
+	/**
+	 * Takes given Connections and transforms its data into a list of 
+	 * TransientCouples.
+	 * 
+	 * @param connections	Connections to transform into TransientCouples
+	 * @return list of TransientCouple
+	 */
+	private List<TransientCouple> createTransientCouplesFromConnections() {
+		List<TransientCouple> transientCouples = 
+				new ArrayList<TransientCouple>();
+		for (Connection connection : connections.getConnections()) {
+			transientCouples.addAll(createTransientCouple(connection));
+		}
+		return transientCouples;
+	}
+	
+	/**
+	 * Creates TransientCouples for the given Connection. As values, the 
+	 * default values will be used:<br>
+	 * {@link Model#defaultTimestep}<br>
+	 * {@link Model#defaultInterpolationDoneBy}<br>
+	 * {@link Model#defaultInterpolations}<br>
+	 * {@link Model#defaultMaskValue}<br>
+	 * {@link Model#defaultDebugMode}<br>
+	 * {@link Model#defaultEnforceWriteRestart}<br>
+	 * 
+	 * @param connection representing TransientCouple
+	 * @return List of TransientCouple with default values
+	 */
+	private List<TransientCouple> createTransientCouple(Connection connection) {
+		List<TransientCouple> transientCouples = 
+				new ArrayList<TransientCouple>();
+		int sourceIndex = connection.getSourceIndex();		
+		Align sourceAlign = connection.getSourceAlign();
+		TransientGridRef sourceTgr = getHalf(sourceAlign).transientGridRefs
+				.get(sourceIndex);		
+		int transientId = sourceTgr.getTransientRef();
+		int sourceComponentRef = (sourceAlign == Align.LEFT ? 1 : 2);
+		int sourceTransientGridRefId = sourceTgr.getId();
+		for (int targetIndex : connection.getTargetIndices()) {
+			TransientGridRef targetTgr = getHalf(sourceAlign.getOther())
+					.transientGridRefs.get(targetIndex);
+			int targetTransienGridtRefId = targetTgr.getId();
+			TransientCouple transientCouple = new TransientCouple(transientId, 
+					sourceComponentRef, sourceTransientGridRefId, 
+					targetTransienGridtRefId, defaultTimestep, 
+					defaultInterpolationDoneBy, defaultInterpolations, 
+					defaultMaskValue, defaultDebugMode, 
+					defaultEnforceWriteRestart);
+			transientCouples.add(transientCouple);
+		}
+		return transientCouples;
 	}
 }

@@ -11,6 +11,7 @@ import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
@@ -51,6 +52,21 @@ public class CouplingGui extends JFrame {
 	private ComponentPanel componentPanelRight;
 	private ConnectionsGlassPane glassPane;
 	private GuiController guiController;
+	
+	/**
+	 * Enum for YES_NO_CANCEL Dialog return type.
+	 */
+	public enum DialogOption {
+		YES, NO, CANCEL;
+		public static DialogOption fromInt(int n) {
+			switch (n) {
+			case 0: return YES;
+			case 1: return NO;
+			case 2: return CANCEL;
+			default: return CANCEL;
+			}
+		}
+	}
 
 	/**
 	 * Initializes AWT/Swing GUI, draws content, and shows GUI.
@@ -102,6 +118,56 @@ public class CouplingGui extends JFrame {
 		
 		// show
 		setVisible(true);
+	}
+
+	/**
+	 * Shows confirm dialog, asking the user whether they want to save the 
+	 * current coupling, overwrite it, or cancel the action.
+	 * 
+	 * @return DialogOption: YES (save), NO (overwrite), or CANCEL
+	 */
+	public DialogOption showSaveOverwriteCancelDialog() {
+		// custom button text
+		Object[] options = { "Save", "Overwrite without saving", "Cancel" };
+		int n = JOptionPane.showOptionDialog(this,
+				"You are about to create a new coupling. Do you want "
+						+ "to save your current coupling first?",
+				"Save current coupling?", JOptionPane.YES_NO_CANCEL_OPTION,
+				JOptionPane.QUESTION_MESSAGE, null, options, options[2]);
+		return DialogOption.fromInt(n);
+	}
+	
+	/**
+	 * Shows confirm dialog, asking the user whether they want to overwrite the 
+	 * current setup or cancel the action.
+	 * 
+	 * @return DialogOption: YES (overwrite) or NO (cancel)
+	 */
+	public DialogOption showOverwriteCancelDialog() {
+		// custom button text
+		Object[] options = { "Overwrite", "Cancel" };
+		int n = JOptionPane.showOptionDialog(this,
+				"Do you want to overwrite your current setup?",
+				"Overwrite current setup?", JOptionPane.YES_NO_OPTION,
+				JOptionPane.QUESTION_MESSAGE, null, options, options[1]);
+		return DialogOption.fromInt(n);
+	}
+	
+	/**
+	 * Shows confirm dialog, asking the user whether they want to change the 
+	 * current setup to a different coupling or cancel the action.
+	 * 
+	 * @return DialogOption: YES (change) or NO (cancel)
+	 */
+	public DialogOption showConfirmChangeDialog() {
+		// custom button text
+		Object[] options = { "Yes", "Cancel" };
+		int n = JOptionPane.showOptionDialog(this,
+				"Do you want to change your current setup to a different " +
+				"coupling?",
+				"Change to other coupling?", JOptionPane.YES_NO_OPTION,
+				JOptionPane.QUESTION_MESSAGE, null, options, options[1]);
+		return DialogOption.fromInt(n);
 	}
 	
 	public ConnectionsGlassPane getGlassPane() {
@@ -159,6 +225,14 @@ public class CouplingGui extends JFrame {
 	 */
 	public void showSettings() {
 		settingsPanel.setVisible(true);
+	}
+	
+	public void setTitleSaved() {
+		setTitle(TITLE);
+	}
+	
+	public void setTitleUnsaved() {
+		setTitle("*" + TITLE);
 	}
 	
 	/**

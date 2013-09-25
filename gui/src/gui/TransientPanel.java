@@ -193,7 +193,7 @@ public class TransientPanel extends JPanel implements ActionListener {
 	public void actionPerformed(ActionEvent actionEvent) {
 
 		// if the other side is not loaded do nothing
-		if (!guiController.stateFullyLoaded()) {
+		if (!guiController.isStateFullyLoaded()) {
 			guiController.uncheckAllCheckBoxes(align);
 			// TODO look if it was unchecked
 			return;

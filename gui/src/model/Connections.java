@@ -193,4 +193,11 @@ public class Connections {
 		}
 		return false;
 	}
+	
+	/**
+	 * @return list of connections
+	 */
+	public List<Connection> getConnections() {
+		return connections;
+	}
 }

@@ -211,7 +211,8 @@ public class XmlDomHandler {
 			// <transient_grid_refs>
 			NodeList transientNodes = componentElement
 					.getElementsByTagName(Dom.TRANSIENT_GRID_REF);
-			Map<Integer, TransientGridRef> transientGridRefs = new HashMap<Integer, TransientGridRef>();
+			Map<Integer, TransientGridRef> transientGridRefs = 
+					new HashMap<Integer, TransientGridRef>();
 			for (int j = 0; j < transientNodes.getLength(); j++) {
 				Element transientRefElement = (Element) transientNodes.item(j);
 				int tr_id = Integer.parseInt(transientRefElement
@@ -307,7 +308,8 @@ public class XmlDomHandler {
 					.getAttribute(Dom.Attribute.COMPONENT_ID));
 
 			// <transient_couple>
-			List<TransientCouple> transientCouples = new ArrayList<TransientCouple>();
+			List<TransientCouple> transientCouples = 
+					new ArrayList<TransientCouple>();
 			NodeList transientCoupleNodes = coupleElement
 					.getElementsByTagName(Dom.TRANSIENT_COUPLE);
 			for (int j = 0; j < transientCoupleNodes.getLength(); j++) {
@@ -355,15 +357,18 @@ public class XmlDomHandler {
 						couplingPeriodOperation, lag);
 
 				// <interpolation_requirements>
-				Element interpolationRequirementsElement = (Element) transientCoupleElement
+				Element interpolationRequirementsElement = 
+						(Element) transientCoupleElement
 						.getElementsByTagName(Dom.INTERPOLATION_REQUIREMENTS)
 						.item(0);
 				int interpolationDoneBy = Integer
 						.parseInt(interpolationRequirementsElement
-								.getAttribute(Dom.Attribute.INTERPOLATION_DONE_BY));
+								.getAttribute(Dom.Attribute
+										.INTERPOLATION_DONE_BY));
 
 				// <interpolation>
-				List<AbstractInterpolation> interpolations = new ArrayList<AbstractInterpolation>();
+				List<AbstractInterpolation> interpolations = 
+						new ArrayList<AbstractInterpolation>();
 				NodeList interpolationNodes = interpolationRequirementsElement
 						.getElementsByTagName(Dom.INTERPOLATION);
 				for (int k = 0; k < interpolationNodes.getLength(); k++) {
@@ -413,10 +418,12 @@ public class XmlDomHandler {
 						.getElementsByTagName(Dom.DEBUG_MODE).item(0);
 				boolean atSourceBeforeInterpolation = Boolean
 						.parseBoolean(debugModeElement
-								.getAttribute(Dom.Attribute.AT_SOURCE_BEFORE_INTERPOLATION));
+								.getAttribute(Dom.Attribute
+										.AT_SOURCE_BEFORE_INTERPOLATION));
 				boolean atSourceAfterInterpolation = Boolean
 						.parseBoolean(debugModeElement
-								.getAttribute(Dom.Attribute.AT_SOURCE_AFTER_INTERPOLATION));
+								.getAttribute(Dom.Attribute
+										.AT_SOURCE_AFTER_INTERPOLATION));
 				boolean atTarget = Boolean.parseBoolean(debugModeElement
 						.getAttribute(Dom.Attribute.AT_TARGET));
 				DebugMode debugMode = new DebugMode(
@@ -424,7 +431,8 @@ public class XmlDomHandler {
 						atSourceAfterInterpolation, atTarget);
 
 				// <enforce_write_restart>
-				Element enforceWriteRestartElement = (Element) transientCoupleElement
+				Element enforceWriteRestartElement = 
+						(Element) transientCoupleElement
 						.getElementsByTagName(Dom.ENFORCE_WRITE_RESTART)
 						.item(0);
 				boolean enforceWriteRestart = Boolean

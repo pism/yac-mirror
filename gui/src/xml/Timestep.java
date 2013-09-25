@@ -24,6 +24,21 @@ public class Timestep {
 				.objectFromString(couplingOperation);
 		this.lag = lag;
 	}
+	
+	/**
+	 * Returns default Timestep with the following values:<br>
+	 * source: <b>10</b><br>
+	 * target: <b>10</b><br>
+	 * couplingPeriod: <b>60</b><br>
+	 * couplingOperation: <b>accumulate</b><br>
+	 * lag: <b>60</b><br>
+	 * 
+	 * @return Timestep with default values.
+	 */
+	public static Timestep getDefault() {
+		return new Timestep(10, 10, 60, "accumulate", 60);
+	}
+	
 	/**
 	 * @return the source
 	 */

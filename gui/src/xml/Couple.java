@@ -30,6 +30,10 @@ public class Couple {
 	public List<TransientCouple> getTransientCouples() {
 		return transientCouples;
 	}
+	
+	public void setTransientCouples(List<TransientCouple> transientCouples) {
+		this.transientCouples = transientCouples;
+	}
 
 	/* (non-Javadoc)
 	 * @see java.lang.Object#hashCode()
