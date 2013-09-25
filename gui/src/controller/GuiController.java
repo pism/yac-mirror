@@ -94,7 +94,7 @@ public class GuiController {
 			if (option != DialogOption.YES) {
 				return;
 			}
-			overwrite();
+			reset();
 		}
 
 		if (state == GuiState.FULLY_LOADED) {			
@@ -116,7 +116,7 @@ public class GuiController {
 					return;
 				}
 			}
-			overwrite();
+			reset();
 		}
 
 		File couplingFile = XmlFileChooser
@@ -171,7 +171,7 @@ public class GuiController {
 				}
 				// YES = "Overwrite"
 			}			
-			overwriteHalf(align);
+			reset(align);
 		}
 		
 		else if (align.isLeft()) {
@@ -182,7 +182,7 @@ public class GuiController {
 				if (option == DialogOption.NO) {
 					return;
 				}
-				overwriteHalf(align);
+				reset(align);
 			}
 		} else {
 			// RIGHT_LOADED -> RIGHT_LOADED
@@ -192,7 +192,7 @@ public class GuiController {
 				if (option == DialogOption.NO) {
 					return;
 				}
-				overwriteHalf(align);
+				reset(align);
 			}
 		}
 
@@ -408,15 +408,18 @@ public class GuiController {
 				positionOnSource.y, glassPane);
 	}
 	
-	private void overwrite() {
+	private void reset() {
 		ConsoleErrorHandler.warning("Current coupling will be overwritten.");
 		model = new Model();
-		// TODO clear GUI
+		gui.resetComponentPanels();
+		gui.resetGlassPane();
 	}
 	
-	private void overwriteHalf(Align align) {
+	private void reset(Align align) {
 		ConsoleErrorHandler.warning("Component on " + align.toString() 
 				+ " side will be overwritten.");
+		gui.resetComponentPanel(align);
+		gui.resetGlassPane();
 		// TODO clear side on align, 
 		// keep side on align.getOther() if not emptz
 	}

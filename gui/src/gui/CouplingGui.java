@@ -119,6 +119,42 @@ public class CouplingGui extends JFrame {
 		// show
 		setVisible(true);
 	}
+	
+	/**
+	 * Resets both left and right component panel.
+	 */
+	public void resetComponentPanels() {
+		contentPanel.removeAll();
+		componentPanelLeft = new ComponentPanel(Align.LEFT);
+		componentPanelRight = new ComponentPanel(Align.RIGHT);		
+		contentPanel.add(componentPanelLeft);
+		contentPanel.add(componentPanelRight);
+	}
+	
+	/**
+	 * Resets component panel at side given by align.
+	 * 
+	 * @param align - the side which to reset
+	 */
+	public void resetComponentPanel(Align align) {
+		if (align.isLeft()) {
+			contentPanel.remove(0);
+			componentPanelLeft = new ComponentPanel(Align.LEFT);
+			contentPanel.add(componentPanelLeft, 0);
+		} else {
+			contentPanel.remove(1);
+			componentPanelLeft = new ComponentPanel(Align.RIGHT);
+			contentPanel.add(componentPanelLeft, 1);
+		}
+	}
+	
+	/**
+	 * Resets the GlassPane, removing all drawn items.
+	 */
+	public void resetGlassPane() {
+		glassPane = new ConnectionsGlassPane();
+		setGlassPane(glassPane);
+	}
 
 	/**
 	 * Shows confirm dialog, asking the user whether they want to save the 
