@@ -50,16 +50,6 @@
 #include "utils.h"
 #include "patch_recovery.h"
 
-static void boldOn() {
-  char ESC=27;
-  printf("%c[1m",ESC);  /* turn on bold */
-}
-
-static void Off() {
-  char ESC=27;
-  printf("%c[0m",ESC);  /* reset all */
-}
-
 int main (void) {
 
   unsigned nbr_points;
@@ -426,12 +416,12 @@ int main (void) {
 
             /* 3rd) Get the interpolated value for the target point */
 
-            double value = patch_value ( nbr_coeff, target_pterm, a );
+            double value_alt = patch_value_alt ( nbr_coeff, target_pterm, a );
 
-            error_rel = fabs(value-ref_value) / ref_value * 100.0;
+            error_rel = fabs(value_alt-ref_value) / ref_value * 100.0;
 
             error[gauss_order][polynom_order] += error_rel;
-            rms += (value-ref_value) * (value-ref_value);
+            rms += (value_alt-ref_value) * (value_alt-ref_value);
             count++;
 
             //printf ("lon lat: %f %f, ref_value %f value %f\n",

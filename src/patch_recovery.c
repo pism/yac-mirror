@@ -415,17 +415,17 @@ void triangle_3D_to_reference ( unsigned nbr_points,  struct grid_cell cell,
   LLtoXYZ( cell.coordinates_x[1], cell.coordinates_y[1], b_);
   LLtoXYZ( cell.coordinates_x[2], cell.coordinates_y[2], d_);
 
-  double A[3][3] = { { a_[0] - d_[0] , b_[0] - d_[0] , -d_[0] },
-                     { a_[1] - d_[1] , b_[1] - d_[1] , -d_[1] },
-                     { a_[2] - d_[2] , b_[2] - d_[2] , -d_[2] } };
+  double A[3*3] = { a_[0] - d_[0] , b_[0] - d_[0] , -d_[0],
+                    a_[1] - d_[1] , b_[1] - d_[1] , -d_[1],
+                    a_[2] - d_[2] , b_[2] - d_[2] , -d_[2] };
 
-  inverse ( (double **) A, dim );
+  inverse ( (double *) A, dim );
 
   for ( i = 0; i < nbr_points; ++i )
      for ( j = 0; j < dim; ++j )
-        reference_location[i*dim+j] = A[j][0] * ( transformed_location[i*dim+0] - d_[0] )
-                                    + A[j][1] * ( transformed_location[i*dim+1] - d_[1] )
-                                    + A[j][2] * ( transformed_location[i*dim+2] - d_[2] );
+        reference_location[i*dim+j] = A[j*2+0] * ( transformed_location[i*dim+0] - d_[0] )
+                                    + A[j*2+1] * ( transformed_location[i*dim+1] - d_[1] )
+                                    + A[j*2+2] * ( transformed_location[i*dim+2] - d_[2] );
 }
 
 /* Interface to LAPACK routines
@@ -470,10 +470,17 @@ void triangle_3D_to_reference ( unsigned nbr_points,  struct grid_cell cell,
 
 */
 
+static unsigned const nbr_polynomial_coefficients[2][4] = {{1,3,6,10},{1,4,10,20}};
+
+unsigned get_nbr_polynomial_coefficients ( int dim, int order ) {
+  return nbr_polynomial_coefficients[dim-2][order];
+}
 
 void set_2d_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordinates, double * reference, double *P ) {
 
   unsigned i;
+
+  int nbr_coeff = get_nbr_polynomial_coefficients ( 2, order );
 
   for ( i = 0; i < nbr_rows; ++i )
       P[0*nbr_rows+i] = 1.0;
@@ -582,7 +589,7 @@ void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, doub
 
 }
 
-double patch_value ( unsigned nbr_coeff, double *P, double *a ) {
+double patch_value_alt ( unsigned nbr_coeff, double *P, double *a ) {
 
   unsigned i;
   double value = 0.0;
@@ -592,7 +599,42 @@ double patch_value ( unsigned nbr_coeff, double *P, double *a ) {
   return value;
 }
 
-void inverse ( double** A, int n ) {
+double patch_value ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double *PT, double *fi ) {
+
+  unsigned i, k, n, info;
+  double value = 0.0;
+
+  double P[nbr_points*nbr_coeff];
+  double PTPinv[nbr_coeff*nbr_coeff];
+  double PTPinv_PT[nbr_coeff*nbr_points];
+  double PTf[nbr_coeff];
+  double PTPinv_PTf[nbr_coeff];
+
+  transposed ( PT, P, nbr_coeff, nbr_points );
+
+  info = mm_mul ( PT, nbr_coeff, nbr_points, P, nbr_points, nbr_coeff, PTPinv, nbr_coeff, nbr_coeff );
+
+  inverse ( PTPinv, nbr_coeff );
+
+  for ( k = 0; k < nbr_coeff; ++k ) {
+    PTf[k] = 0.0;
+    for ( n = 0; n < nbr_points; ++n )
+       PTf[k] += PT[k*nbr_points+n]*fi[n];
+  }
+
+  for ( k = 0; k < nbr_coeff; ++k ) {
+     PTPinv_PTf[k] = 0.0;
+     for ( n = 0; n < nbr_coeff; ++n )
+        PTPinv_PTf[k] += PTPinv[k*nbr_coeff+n] * PTf[n];
+  }
+
+  for ( k = 0; k < nbr_coeff; ++k )
+     value += Pt[k] * PTPinv_PTf[k];
+
+  return value;
+}
+
+void inverse ( double* A, int n ) {
 
    int ipiv[n+1];
    int info;
@@ -604,6 +646,47 @@ void inverse ( double** A, int n ) {
 
    dgetrf_ ( &n, &n, A, &n, ipiv, &info );
    dgetri_ ( &n, A, &n, ipiv, work, &lwork, &info );
+
+}
+
+void transposed ( double* A, double* B, int M, int N ) {
+
+  int m, n;
+
+  for ( n = 0; n < N; ++n )
+    for ( m = 0; m < M; ++m )
+      B[n*M+m] = A[m*N+n];
+
+}
+
+int mm_mul ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d_b2,  double* C, int d_c1, int d_c2 ) {
+
+  /* to be replaced by
+
+     void BLAS_dgemm( enum blas_order_type order, enum blas_transpose_type transa,
+                      enum blas_transpose_type transb, int m, int n, int k,
+                      SCALAR_IN alpha, const ARRAY a, int lda, const ARRAY b,
+                      int ldb, SCALAR_IN beta, ARRAY c, int ldc );
+
+     http://en.wikipedia.org/wiki/General_Matrix_Multiply
+
+  */
+
+  int i, j, k;
+
+  if ( d_a2 != d_b1 ) return -1;
+  if ( d_c1 != d_a1 ) return -2;
+  if ( d_c2 != d_b2 ) return -3;
+
+  for ( i = 0; i < d_a1; ++i ) {
+    for ( j = 0; j < d_b2; ++j )
+      C[i*d_a1+j] = 0.0;
+    for ( j = 0; j < d_b2; j++ )
+       for ( k = 0; k < d_a2; k++ )
+          C[i*d_a1+j] += A[i*d_a2+k]*B[k*d_b2+j];
+  }
+
+  return 0;
 
 }
 

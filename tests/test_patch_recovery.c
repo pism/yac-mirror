@@ -444,9 +444,7 @@ int main (void) {
 
       */
 
-      unsigned nbr_coeff = 2 * polynom_order + pow(2, polynom_order-1);
- 
-      nbr_coeff = MAX(1,(int)nbr_coeff);
+      unsigned nbr_coeff = get_nbr_polynomial_coefficients ( 2, polynom_order );
 
       /* a sufficient number of sampling points is required to get reasonable results */
 
@@ -491,9 +489,9 @@ int main (void) {
 
          /* 3rd) Get the new value at the target point */
 
-         double value = patch_value ( nbr_coeff, target_pterm, a );
+         double value_alt = patch_value_alt ( nbr_coeff, target_pterm, a );
 
-         error_rel = fabs(value-cell_value[7]) / cell_value[7] * 100.0;
+         error_rel = fabs(value_alt-cell_value[7]) / cell_value[7] * 100.0;
 #ifdef VERBOSE
          printf ("Gauss order %i, Polynom order %i : rel. error %f percent\n", gauss_order, polynom_order, error_rel );
 #endif
@@ -516,7 +514,7 @@ int main (void) {
          if ( error_rel > 100.0 ) {
             for ( i = 0; i < nbr_coeff; ++i )
                printf ( "Polynom coefficients Pa[%i] = %f * %f \n", i, target_pterm[i], a[i] );
-            printf ("value at test point %f %f is %f\n", target_location[0], target_location[1], value );
+            printf ("value at test point %f %f is %f\n", target_location[0], target_location[1], value_alt );
             PUT_ERR("error in patch recovery, rel error too large \n");
          }
 
@@ -560,13 +558,13 @@ int main (void) {
 
   LLtoXYZ( target_location[0]*rad, target_location[1]*rad, target_location );
 
-  for ( i = 0; i < 3; ++i ) reference[i] = target_location[i];
+  // for ( i = 0; i < 3; ++i ) reference[i] = target_location[i];
 
   error_min =  9999999.9;
   error_max = -9999999.9;
 
   for ( gauss_order = 0; gauss_order < 8; ++gauss_order ) {
-    for ( polynom_order = 0; polynom_order < 4; ++polynom_order ) {
+    for ( polynom_order = 0; polynom_order < 3; ++polynom_order ) {
 
       if ( gauss_order > 0 ) {
 
@@ -631,16 +629,7 @@ int main (void) {
 
       */
 
-      unsigned nbr_coeff;
-
-      if ( polynom_order == 0 )
-         nbr_coeff = 1;
-      else if ( polynom_order == 1 )
-         nbr_coeff = 4;
-      else if ( polynom_order == 2 )
-         nbr_coeff = 10;
-      else if ( polynom_order == 3 )
-         nbr_coeff = 20;
+      unsigned nbr_coeff = get_nbr_polynomial_coefficients ( 3, polynom_order );
 
       /* a sufficient number of sampling points is required to get reasonable results */
 
@@ -652,7 +641,25 @@ int main (void) {
 
          set_3d_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
 
-         /* Determine unknown coefficients a of P
+         /* 2nd) Get the P for the target point */
+
+         double *target_pterm = malloc ( nbr_coeff * sizeof(*target_pterm) );
+
+         set_3d_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
+
+         /* 3rd) Get the new value at the target point */
+
+         double value = patch_value ( nbr_sampling_points, nbr_coeff, target_pterm, P, gauss_values );
+
+         error_rel = fabs(value-cell_value[7]) / cell_value[7] * 100.0;
+#ifdef VERBOSE
+         printf ("Gauss order %i, Polynom order %i : rel. error %f percent\n", gauss_order, polynom_order, error_rel );
+#endif
+
+         /* Alternative method
+            ------------------
+
+            Determine unknown coefficients a of P
 
             P is fixed over time and can be stored for each patch as
             long as the grid does not change during the time of integration.
@@ -662,31 +669,19 @@ int main (void) {
 
          So do the a's.
 
-         Is there a clever way to administer the patches ?
-
          During the interpolation this is what we have to do:
 
          1st) Get the new a's
 
-         Attention: P and gauss_values get overwritten!
-
-          */
+         Attention: P and gauss_values get overwritten! */
 
          double *a = malloc ( nbr_coeff * sizeof(*a) );
 
          get_polynomial_coefficients ( nbr_sampling_points, nbr_coeff, P, gauss_values, a );
 
-         /* 2nd) Get the P for the target point */
+         double value_alt = patch_value_alt ( nbr_coeff, target_pterm, a );
 
-         double *target_pterm = malloc ( nbr_coeff * sizeof(*target_pterm) );
-
-         set_3d_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
-
-         /* 3rd) Get the new value at the target point */
-
-         double value = patch_value ( nbr_coeff, target_pterm, a );
-
-         error_rel = fabs(value-cell_value[7]) / cell_value[7] * 100.0;
+         error_rel = fabs(value_alt-cell_value[7]) / cell_value[7] * 100.0;
 #ifdef VERBOSE
          printf ("Gauss order %i, Polynom order %i : rel. error %f percent\n", gauss_order, polynom_order, error_rel );
 #endif
