@@ -246,20 +246,10 @@ void triangle_3D_to_reference ( unsigned nbr_points,  struct grid_cell cell,
 /**  Conversion of Gaussian Quadrature points for quadrilaterals
   *
   *  The  Gaussian Quadrature points r are provided for the reference rectangle
-  *  and are transformed to points X in the model element (defined by nodes of the quadrilateral)
-  *  using an affine mapping.
+  *  and are transformed to points X in the model element (defined by nodes of the quadrilateral).
   *
-  *  X = A x r + c
+  *  see yayamoose.homelinux.com/~ripper/mirrors/www.../persp3.pdf 
   *
-  *  see e.g.
-  *
-  *  Mark S. Gockenbach (2006): Understanding and Implementing the Finite Element Method, Chap. 4.6
-  *
-  *  or
-  *
-  *  http://people.sc.fsu.edu/~jburkardt/presentations/cg_lab_mapping_triangles.pdf
-  *
-  *  
   *  @param[in]  nbr_points           number of points to be transformed
   *  @param[in]  cell                 containing the vertex coordinates of the target quadrilateral
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
