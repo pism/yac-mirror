@@ -154,10 +154,9 @@ double get_dist(double a_lon, double a_lat, double b_lon, double b_lat) {
 
 void LLtoXYZ(double lon, double lat, double p_out[]) {
 
-   lat += M_PI_2;
-   p_out[0] = sin(lat) * cos(lon);
-   p_out[1] = sin(lat) * sin(lon);
-   p_out[2] = cos(lat);
+   p_out[0] = cos(lat) * cos(lon);
+   p_out[1] = cos(lat) * sin(lon);
+   p_out[2] = -sin(lat);
 }
 
   /* Taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
@@ -170,10 +169,9 @@ void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
    lon *= rad;
    lat *= rad;
 
-   lat += M_PI_2;
-   p_out[0] = sin(lat) * cos(lon);
-   p_out[1] = sin(lat) * sin(lon);
-   p_out[2] = cos(lat);
+   p_out[0] = cos(lat) * cos(lon);
+   p_out[1] = cos(lat) * sin(lon);
+   p_out[2] = -sin(lat);
 }
 
 static void XYZtoLL_ (double p_in[], double * lon, double * lat) {

@@ -659,8 +659,7 @@ struct vector_3d cross_product ( struct vector_3d a, struct vector_3d b ) {
 
 static void LLtoXYZ_(double lon, double lat, struct vector_3d * p_out ) {
 
-  lat += M_PI_2;
-  p_out->x[0] = sin(lat) * cos(lon);
-  p_out->x[1] = sin(lat) * sin(lon);
-  p_out->x[2] = cos(lat);
+  p_out->x[0] = cos(lat) * cos(lon);
+  p_out->x[1] = cos(lat) * sin(lon);
+  p_out->x[2] = -sin(lat);
 }
