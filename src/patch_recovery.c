@@ -612,7 +612,7 @@ double patch_value ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double
 
   transposed ( PT, P, nbr_coeff, nbr_points );
 
-  info = mm_mul ( PT, nbr_coeff, nbr_points, P, nbr_points, nbr_coeff, PTPinv, nbr_coeff, nbr_coeff );
+  info = mmdotprod ( PT, nbr_coeff, nbr_points, P, nbr_points, nbr_coeff, PTPinv, nbr_coeff, nbr_coeff );
 
   inverse ( PTPinv, nbr_coeff );
 
@@ -659,7 +659,7 @@ void transposed ( double* A, double* B, int M, int N ) {
 
 }
 
-int mm_mul ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d_b2,  double* C, int d_c1, int d_c2 ) {
+int mmdotprod ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d_b2,  double* C, int d_c1, int d_c2 ) {
 
   /* to be replaced by
 
@@ -679,11 +679,11 @@ int mm_mul ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d_b2,  doub
   if ( d_c2 != d_b2 ) return -3;
 
   for ( i = 0; i < d_a1; ++i ) {
-    for ( j = 0; j < d_b2; ++j )
-      C[i*d_a1+j] = 0.0;
-    for ( j = 0; j < d_b2; j++ )
+    for ( j = 0; j < d_b2; j++ ) {
+       C[i*d_a1+j] = 0.0;
        for ( k = 0; k < d_a2; k++ )
           C[i*d_a1+j] += A[i*d_a2+k]*B[k*d_b2+j];
+    }
   }
 
   return 0;

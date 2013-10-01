@@ -336,7 +336,23 @@ void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, doub
 void gnomonic_projection ( unsigned nbr_points, double deg_lam_c, double deg_phi_c,
                            double *deg_lam, double *deg_phi, double *x, double *y );
 
-/**  Returns a value for the patch at a given location
+/**  Returns a value at a given location in the patch
+  *
+  *  Pairs of locations (x,y) are provided on input. Based on the requested order of the
+  *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
+  *  to later solve Pa = b.
+  *  
+  *  @param[in] nbr_points  number of points
+  *  @param[in] nbr_coeff   number of coefficients of the polynomial
+  *  @param[in] Pt          matrix P containing the polynomial term for the target
+  *  @param[in] P           matrix P containing the polynomial terms for the points
+  *  @param[in] fi          function value at points
+  *
+ **/
+
+double patch_value ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double *P, double *fi );
+
+/**  Returns a value at a given location in the patch
   *
   *  Pairs of locations (x,y) are provided on input. Based on the requested order of the
   *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
@@ -347,7 +363,6 @@ void gnomonic_projection ( unsigned nbr_points, double deg_lam_c, double deg_phi
   *  @param[in] a           coefficients of the polynomial
   *
  **/
-double patch_value ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double *P, double *a );
 
 double patch_value_alt ( unsigned nbr_coeff, double *P, double *a );
 
@@ -362,15 +377,29 @@ void inverse ( double* A, int n );
 
 /**  Linear algebra: calculates the transposed matrix a of dim m x n.
   *
-  *  @param[in]  A           matrix A
+  *  @param[in]  A          matrix A
   *  @param[out] B          transposed of A
-  *  @param[in]  m           number of rows (columns) of A (B)
-  *  @param[in]  n           number of columns (rows) of A (B)
+  *  @param[in]  m          number of rows (columns) of A (B)
+  *  @param[in]  n          number of columns (rows) of A (B)
   *
  **/
 
 void transposed ( double* A, double* B, int m, int n );
 
-int mm_mul ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d_b2,  double* C, int d_c1, int d_c2 );
+/**  Linear algebra: calculates the transposed matrix a of dim m x n.
+  *
+  *  @param[in]  A          matrix A
+  *  @param[in]  d_a1       number of rows of A
+  *  @param[in]  d_a2       number of columns of A, needs to be equal to d_b1
+  *  @param[in]  B          matrix A
+  *  @param[in]  d_b1       number of rows of B, needs to be equal to d_a2
+  *  @param[in]  d_b2       number of columns of B
+  *  @param[out] C          matrix C = A B
+  *  @param[in]  d_c1       number of rows of C, needs to be equal to d_a1
+  *  @param[in]  d_c2       number of columns of C, needs to be equal to d_b2
+  *
+ **/
+
+int mmdotprod ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d_b2,  double* C, int d_c1, int d_c2 );
 
 #endif // PATCH_RECOVERY_H
