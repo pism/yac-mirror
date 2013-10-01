@@ -487,8 +487,6 @@ int main (void) {
     }
   }
 
-  free(target_location);
-
   for ( i = 0; i < num_cells; ++ i ) {
     free(cell[i].coordinates_x);
     free(cell[i].coordinates_y);
