@@ -67,7 +67,7 @@ void XYZtoLL (double p_in[], struct point * p_out) {
     http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
 
    p_out->lon = atan2(p_in[1] , p_in[0]);
-   p_out->lat = acos(p_in[2]) - (M_PI_2);
+   p_out->lat = M_PI_2 - acos(p_in[2]);
 }
 
 static void crossproduct (double a[], double b[], double cross[]) {

@@ -72,10 +72,9 @@ int main(void) {
 // taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
 static void LLtoXYZ(double lon, double lat, double p_out[]) {
 
-      lat += M_PI * 0.5;
-      p_out[0] = sin(lat) * cos(lon);
-      p_out[1] = sin(lat) * sin(lon);
-      p_out[2] = cos(lat);
+   p_out[0] = cos(lat) * cos(lon);
+   p_out[1] = cos(lat) * sin(lon);
+   p_out[2] = sin(lat);
 }
 
 void get_grid_xyz_coordinates(struct grid * grid, double * points) {

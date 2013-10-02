@@ -156,7 +156,7 @@ void LLtoXYZ(double lon, double lat, double p_out[]) {
 
    p_out[0] = cos(lat) * cos(lon);
    p_out[1] = cos(lat) * sin(lon);
-   p_out[2] = -sin(lat);
+   p_out[2] = sin(lat);
 }
 
   /* Taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
@@ -171,12 +171,12 @@ void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
 
    p_out[0] = cos(lat) * cos(lon);
    p_out[1] = cos(lat) * sin(lon);
-   p_out[2] = -sin(lat);
+   p_out[2] = sin(lat);
 }
 
 static void XYZtoLL_ (double p_in[], double * lon, double * lat) {
    *lon = atan2(p_in[1] , p_in[0]);
-   *lat = acos(p_in[2]) - M_PI_2;
+   *lat = M_PI_2 - acos(p_in[2]);
 }
 
 static void normalise_vector(double v[]) {

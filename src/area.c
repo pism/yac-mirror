@@ -661,5 +661,5 @@ static void LLtoXYZ_(double lon, double lat, struct vector_3d * p_out ) {
 
   p_out->x[0] = cos(lat) * cos(lon);
   p_out->x[1] = cos(lat) * sin(lon);
-  p_out->x[2] = -sin(lat);
+  p_out->x[2] = sin(lat);
 }
