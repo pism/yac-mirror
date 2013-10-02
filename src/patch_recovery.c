@@ -308,6 +308,35 @@ void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
   }  
 }
 
+void reference_to_quad ( unsigned nbr_points, struct grid_cell cell,
+                         double * reference_location,
+                         double * transformed_location ) {
+  unsigned i, n;
+  unsigned const dim = 2;
+
+  double const xsi[4] = {-1.0,  1.0, 1.0, -1.0 };
+  double const eta[4] = {-1.0, -1.0, 1.0,  1.0 };
+
+  // double denominator = a0*a1 + a1*(a1 - 1) * y0 + a0 * ( a0 - 1) * y1;
+
+  for ( i = 0; i < nbr_points; ++i ) {
+
+    transformed_location[i*dim+0] = 0.0;
+    transformed_location[i*dim+1] = 0.0;
+
+    for ( n = 0; n < cell.num_corners; ++ n ) {
+
+      transformed_location[i*dim+0] += 0.25
+        * ( 1 + xsi[n] * reference_location[i*dim+0] )
+        * ( 1 + eta[n] * reference_location[i*dim+1] ) * cell.coordinates_x[n];
+
+      transformed_location[i*dim+1] += 0.25
+        * ( 1 + xsi[n] * reference_location[i*dim+0] )
+        * ( 1 + eta[n] * reference_location[i*dim+1] ) * cell.coordinates_y[n];
+    }
+  }
+}
+
 /* ------------ 2D triangle ------------- */
 
 static unsigned const nbr_gauss_points[8] = {0,1,3,4,6,7,12,13};
@@ -630,6 +659,60 @@ double patch_value ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double
 
   for ( k = 0; k < nbr_coeff; ++k )
      value += Pt[k] * PTPinv_PTf[k];
+
+  return value;
+}
+
+double patch_value_short ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double *PT, double *fi ) {
+
+  unsigned n, k;
+  unsigned mi, mj;
+  unsigned ni, ki;
+  unsigned info;
+
+  double value = 0.0;
+
+  double P[nbr_coeff*nbr_points];
+
+  double Minv[nbr_coeff*nbr_coeff];
+  double MinvPT[nbr_coeff*nbr_points];
+  double PtMinvPT[nbr_points];
+
+  transposed ( PT, P, nbr_coeff, nbr_points );
+
+  for ( k = 0; k < nbr_coeff; ++k )
+    for ( n = 0; n < nbr_coeff; ++n )
+       Minv[k*nbr_coeff+n] = 0;
+
+  /* calculate elements (mi,mj) of M as sum over all n points */
+
+  for ( mi = 0; mi < nbr_coeff; ++mi )
+     for ( mj = 0; mj < nbr_coeff; ++mj )
+         for ( n = 0; n < nbr_points; ++n )
+            Minv[mi*nbr_coeff+mj] += PT[mi*nbr_points+n]*P[n*nbr_coeff+mj];
+
+  inverse ( Minv, nbr_coeff );
+
+  for ( n = 0; n < nbr_points; ++n )
+     for ( k = 0; k < nbr_coeff; ++k )
+        MinvPT[n*nbr_coeff+k] = 0;
+
+  for ( n = 0; n < nbr_points; ++n )
+     for ( mi = 0; mi < nbr_coeff; ++mi )
+        for ( mj = 0; mj < nbr_coeff; ++mj )
+            MinvPT[n*nbr_coeff+mi] += Minv[mi*nbr_coeff+mj] * PT[mj*nbr_points+n];
+
+  /* in this case we would only need to store PtMinvPT of size nbr_points for each patch !!! */
+
+  for ( n = 0; n < nbr_points; ++n )
+     PtMinvPT[n] = 0;
+
+  for ( n = 0; n < nbr_points; ++n )
+     for ( k = 0; k < nbr_coeff; ++k )
+        PtMinvPT[n] += Pt[k] * MinvPT[n*nbr_coeff+k];
+
+  for ( n = 0; n < nbr_points; ++n )
+     value += PtMinvPT[n] * fi[n];
 
   return value;
 }

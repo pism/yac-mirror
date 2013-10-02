@@ -656,6 +656,13 @@ int main (void) {
          printf ("Gauss order %i, Polynom order %i : rel. error %f percent\n", gauss_order, polynom_order, error_rel );
 #endif
 
+         double value_short = patch_value_short ( nbr_sampling_points, nbr_coeff, target_pterm, P, gauss_values );
+
+         error_rel = fabs(value_short-cell_value[7]) / cell_value[7] * 100.0;
+#ifdef VERBOSE
+         printf ("Gauss order %i, Polynom order %i : rel. error %f percent\n", gauss_order, polynom_order, error_rel );
+#endif
+
          /* Alternative method
             ------------------
 

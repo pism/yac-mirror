@@ -243,7 +243,7 @@ void triangle_3D_to_reference ( unsigned nbr_points,  struct grid_cell cell,
                                 double * reference_location,
                                 double * transformed_location );
 
-/**  Conversion of Gaussian Quadrature points for quadrilaterals
+/**  Transformation of Gaussian Quadrature points from unit squares into quadrilaterals
   *
   *  The  Gaussian Quadrature points r are provided for the reference rectangle
   *  and are transformed to points X in the model element (defined by nodes of the quadrilateral).
@@ -252,6 +252,13 @@ void triangle_3D_to_reference ( unsigned nbr_points,  struct grid_cell cell,
   *      http://math.stackexchange.com/questions/13404/mapping-irregular-quadrilateral-to-a-rectangle
   *      http://www.gamedev.net/topic/596392-uv-coordinate-on-a-2d-quadrilateral/#entry4779201
   *
+  *  Here we used the formula as given on page 15 in
+  *
+  *  Paul S. Heckbert, 1989: Fundamentals of Texture Mapping and Image Warping,
+  *  Master Thesis, University of California, Berkley
+  *
+  *  (first pubished by Michael Faux and John Pratt, 1979: Computational geometry for design and manufacture)
+
   *  @param[in]  nbr_points           number of points to be transformed
   *  @param[in]  cell                 containing the vertex coordinates of the target quadrilateral
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
@@ -357,6 +364,8 @@ double patch_value ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double
  **/
 
 double patch_value_alt ( unsigned nbr_coeff, double *P, double *a );
+
+double patch_value_short ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double *PT, double *fi );
 
 /**  Linear algebra: calculates the inverse of a matrix a of dim n x n.
   *
