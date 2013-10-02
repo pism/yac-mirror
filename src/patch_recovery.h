@@ -248,7 +248,9 @@ void triangle_3D_to_reference ( unsigned nbr_points,  struct grid_cell cell,
   *  The  Gaussian Quadrature points r are provided for the reference rectangle
   *  and are transformed to points X in the model element (defined by nodes of the quadrilateral).
   *
-  *  see yayamoose.homelinux.com/~ripper/mirrors/www.../persp3.pdf 
+  *  see http://www.geometrictools.com/Documentation/PerspectiveMappings.pdf
+  *      http://math.stackexchange.com/questions/13404/mapping-irregular-quadrilateral-to-a-rectangle
+  *      http://www.gamedev.net/topic/596392-uv-coordinate-on-a-2d-quadrilateral/#entry4779201
   *
   *  @param[in]  nbr_points           number of points to be transformed
   *  @param[in]  cell                 containing the vertex coordinates of the target quadrilateral
