@@ -17,6 +17,10 @@ public class ConnectionsGlassPane extends JComponent {
 	private final List<Line> lines = new ArrayList<Line>();
 	private final List<Arrow> arrows = new ArrayList<Arrow>();
 	
+	public boolean isEmpty() {
+		return (lines.isEmpty() && arrows.isEmpty());
+	}
+	
 	/**
 	 * Add line to GlassPane and draw it.
 	 * 

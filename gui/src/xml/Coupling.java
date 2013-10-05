@@ -46,6 +46,14 @@ public class Coupling {
 		this.timestepUnit = timestepUnit;
 		this.couples = couples;
 	}
+	
+	public boolean isEmpty() {
+		return (components.isEmpty() 
+				&& transients.isEmpty() 
+				&& grids.isEmpty() 
+				&& timestepUnit == TimestepUnit.SECOND 
+				&& couples.isEmpty());
+	}
 
 	/**
 	 * Adds given Component to the Coupling.

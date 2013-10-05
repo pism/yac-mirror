@@ -217,6 +217,7 @@ public class GuiControllerTest extends GuiController {
 		createShowRegisterGui();
 		assertTrue(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
@@ -227,6 +228,7 @@ public class GuiControllerTest extends GuiController {
 		assertTrue(gui.getComponentPanel(Align.LEFT)
 				.allCheckBoxesAreDisabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
@@ -239,6 +241,7 @@ public class GuiControllerTest extends GuiController {
 		assertTrue(gui.getComponentPanel(Align.LEFT)
 				.allCheckBoxesAreDisabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
@@ -249,6 +252,7 @@ public class GuiControllerTest extends GuiController {
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreDisabled());
 		assertTrue(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
@@ -261,10 +265,11 @@ public class GuiControllerTest extends GuiController {
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreDisabled());
 		assertTrue(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
-	public void testGui_openComponent() {
+	public void testGui_openCoupling() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
@@ -273,11 +278,12 @@ public class GuiControllerTest extends GuiController {
 				.allCheckBoxesAreEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
 	@Ignore("User input required: click 'Overwrite without saving'")
-	public void testGui_openComponent_overwrite() {
+	public void testGui_openCoupling_overwrite() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
 		openCoupling(new File(FILE_COUPLING));
@@ -287,11 +293,12 @@ public class GuiControllerTest extends GuiController {
 				.allCheckBoxesAreEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
 	@Ignore("User input required: click 'Overwrite without saving'")
-	public void testGui_openComponent_overwriteLeft() {
+	public void testGui_openCoupling_overwriteLeft() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
@@ -301,11 +308,12 @@ public class GuiControllerTest extends GuiController {
 				.allCheckBoxesAreEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
 	@Ignore("User input required: click 'Overwrite without saving'")
-	public void testGui_openComponent_overwriteRight() {
+	public void testGui_openCoupling_overwriteRight() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
@@ -315,6 +323,7 @@ public class GuiControllerTest extends GuiController {
 				.allCheckBoxesAreEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
@@ -328,6 +337,7 @@ public class GuiControllerTest extends GuiController {
 				.allCheckBoxesAreEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
@@ -343,6 +353,7 @@ public class GuiControllerTest extends GuiController {
 				.allCheckBoxesAreEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
@@ -358,6 +369,7 @@ public class GuiControllerTest extends GuiController {
 				.allCheckBoxesAreEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
@@ -373,6 +385,7 @@ public class GuiControllerTest extends GuiController {
 				.allCheckBoxesAreEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
@@ -386,6 +399,7 @@ public class GuiControllerTest extends GuiController {
 				.allCheckBoxesAreEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
@@ -401,6 +415,7 @@ public class GuiControllerTest extends GuiController {
 				.allCheckBoxesAreEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
@@ -416,6 +431,7 @@ public class GuiControllerTest extends GuiController {
 				.allCheckBoxesAreEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
 	}
 	
 	@Test
@@ -431,6 +447,156 @@ public class GuiControllerTest extends GuiController {
 				.allCheckBoxesAreEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
+	}
+	
+	// model
+	
+	@Test
+	public void testModel_stateEmpty() {
+		createShowRegisterGui();
+		assertNotNull(model);
+		assertTrue(model.isEmpty());
+	}
+	
+	@Test
+	public void testModel_openComponentLeft() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertTrue(model.isEmpty(Align.RIGHT));
+	}
+	
+	@Test
+	public void testModel_openComponentRight() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		assertFalse(model.isEmpty(Align.RIGHT));
+		assertTrue(model.isEmpty(Align.LEFT));
+	}
+	
+	@Test
+	public void testModel_openCoupling() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		assertFalse(model.isEmpty());
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertFalse(model.isEmpty(Align.RIGHT));
+	}
+	
+	@Test
+	public void testModel_openComponentLeftRight() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		assertFalse(model.isEmpty());
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertFalse(model.isEmpty(Align.RIGHT));
+		assertSame(model.getComponentId(Align.LEFT), 1);
+		assertSame(model.getComponentId(Align.RIGHT), 2);
+	}
+	
+	@Test
+	public void testModel_openComponentRightLeft() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
+		assertFalse(model.isEmpty());
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertFalse(model.isEmpty(Align.RIGHT));
+		assertSame(model.getComponentId(Align.RIGHT), 1);
+		assertSame(model.getComponentId(Align.LEFT), 2);
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testModel_openComponentLeft_overwrite() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		assertSame(model.getComponentId(Align.LEFT), 1);
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
+		assertSame(model.getComponentId(Align.LEFT), 2);
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertTrue(model.isEmpty(Align.RIGHT));
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testModel_openComponentRight_overwrite() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		assertSame(model.getComponentId(Align.RIGHT), 1);
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		assertSame(model.getComponentId(Align.RIGHT), 2);
+		assertFalse(model.isEmpty(Align.RIGHT));
+		assertTrue(model.isEmpty(Align.LEFT));
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testModel_openCoupling_overwrite() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		openCoupling(new File(FILE_COUPLING));
+		assertFalse(model.isEmpty());
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertFalse(model.isEmpty(Align.RIGHT));
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testModel_openCoupling_overwriteLeft() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		assertFalse(model.isEmpty());
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertFalse(model.isEmpty(Align.RIGHT));
+		assertSame(model.getComponentId(Align.LEFT), 1);
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testModel_openCoupling_overwriteRight() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		assertFalse(model.isEmpty());
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertFalse(model.isEmpty(Align.RIGHT));
+		assertSame(model.getComponentId(Align.RIGHT), 1);
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testModel_openComponentLeftRight_overwriteLeft() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		assertSame(model.getComponentId(Align.LEFT), 1);
+		assertSame(model.getComponentId(Align.RIGHT), 2);
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
+		assertFalse(model.isEmpty());
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertFalse(model.isEmpty(Align.RIGHT));
+		assertSame(model.getComponentId(Align.LEFT), 2);
+		assertSame(model.getComponentId(Align.RIGHT), 2);		
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testModel_openComponentLeftRight_overwriteRight() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		assertSame(model.getComponentId(Align.LEFT), 1);
+		assertSame(model.getComponentId(Align.RIGHT), 2);
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		assertFalse(model.isEmpty());
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertFalse(model.isEmpty(Align.RIGHT));
+		assertSame(model.getComponentId(Align.LEFT), 1);
+		assertSame(model.getComponentId(Align.RIGHT), 1);		
 	}
 	
 	// helper methods
