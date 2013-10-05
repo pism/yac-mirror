@@ -189,6 +189,10 @@ public class TransientPanel extends JPanel implements ActionListener {
 	public void setCheckBoxEnabled(boolean enabled) {
 		checkBox.setEnabled(enabled);
 	}
+	
+	public boolean isCheckBoxEnabled() {
+		return checkBox.isEnabled();
+	}
 
 	public Point getCheckBoxPosition() {
 		return calculateCheckBoxPosition();

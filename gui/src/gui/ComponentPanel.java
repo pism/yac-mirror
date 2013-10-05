@@ -59,6 +59,16 @@ public class ComponentPanel extends JPanel {
 	public void setButtonTitle(String title) {
 		titleButton.setText(title);
 	}
+	
+	public boolean isEmpty() {
+		boolean hasDefaultTitle = false;
+		if (align.isLeft()) {
+			hasDefaultTitle = titleButton.getText().equals(DEFAULT_TITLE_LEFT);
+		} else {
+			hasDefaultTitle = titleButton.getText().equals(DEFAULT_TITLE_RIGHT);
+		}
+		return (hasDefaultTitle && transientPanels.isEmpty());
+	}
 
 	public void loadTransientPanels(List<String> transientStandardNames,
 			List<String> gridNames) {
@@ -79,6 +89,24 @@ public class ComponentPanel extends JPanel {
 		for (TransientPanel panel : transientPanels.values()) {
 			panel.setCheckBoxEnabled(enabled);
 		}
+	}
+	
+	public boolean allCheckBoxesAreEnabled() {
+		for (TransientPanel panel : transientPanels.values()) {
+			if (!panel.isCheckBoxEnabled()) {
+				return false;
+			}
+		}
+		return true;
+	}
+	
+	public boolean allCheckBoxesAreDisabled() {
+		for (TransientPanel panel : transientPanels.values()) {
+			if (panel.isCheckBoxEnabled()) {
+				return false;
+			}
+		}
+		return true;
 	}
 	
 	public void setCheckBoxEnabled(int index, boolean enabled) {

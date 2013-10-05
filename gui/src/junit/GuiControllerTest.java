@@ -210,6 +210,229 @@ public class GuiControllerTest extends GuiController {
 		assertSame(state, GuiState.FULLY_LOADED);
 	}
 	
+	// GUI
+	
+	@Test
+	public void testGui_stateEmpty() {
+		createShowRegisterGui();
+		assertTrue(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.RIGHT).isEmpty());
+	}
+	
+	@Test
+	public void testGui_openComponentLeft() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreDisabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT).isEmpty());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testGui_openComponentLeft_overwrite() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreDisabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT).isEmpty());
+	}
+	
+	@Test
+	public void testGui_openComponentRight() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreDisabled());
+		assertTrue(gui.getComponentPanel(Align.LEFT).isEmpty());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testGui_openComponentRight_overwrite() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreDisabled());
+		assertTrue(gui.getComponentPanel(Align.LEFT).isEmpty());
+	}
+	
+	@Test
+	public void testGui_openComponent() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testGui_openComponent_overwrite() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		openCoupling(new File(FILE_COUPLING));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testGui_openComponent_overwriteLeft() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testGui_openComponent_overwriteRight() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+	}
+	
+	@Test
+	public void testGui_openComponentLeftRight() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testGui_openComponentLeftRight_overwrite() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		openCoupling(new File(FILE_COUPLING));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testGui_openComponentLeftRight_overwriteLeft() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testGui_openComponentLeftRight_overwriteRight() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+	}
+	
+	@Test
+	public void testGui_openComponentRightLeft() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));		
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testGui_openComponentRightLeft_overwrite() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));		
+		openCoupling(new File(FILE_COUPLING));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testGui_openComponentRightLeft_overwriteLeft() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));		
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));		
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testGui_openComponentRightLeft_overwriteRight() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));		
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));		
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+	}
+	
 	// helper methods
 	
 	private void createShowRegisterGui() {
