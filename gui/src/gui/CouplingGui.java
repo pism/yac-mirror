@@ -299,7 +299,7 @@ public class CouplingGui extends JFrame {
 		fileOpen.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				guiController.openCoupling();
+				guiController.openCoupling(null);
 			}
 		});
 		

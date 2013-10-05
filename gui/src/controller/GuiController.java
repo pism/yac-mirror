@@ -34,18 +34,18 @@ public class GuiController {
 	/** Singleton instance of GuiController */
 	private static GuiController instance;
 
-	private Model model;
-	private GuiState state;
-	private CouplingGui gui;
-	private ConnectionsGlassPane glassPane;
-	private File saveDestination;
-	private FileStatus fileStatus;
+	protected Model model;
+	protected GuiState state;
+	protected CouplingGui gui;
+	protected ConnectionsGlassPane glassPane;
+	protected File saveDestination;
+	protected FileStatus fileStatus;
 
 	/**
 	 * Represents the state the GUI is in.<br>
 	 * The GUI will only have its full functionality if it is fully loaded.
 	 */
-	private enum GuiState {
+	protected enum GuiState {
 		EMPTY, LEFT_LOADED, RIGHT_LOADED, FULLY_LOADED
 	}
 
@@ -53,7 +53,7 @@ public class GuiController {
 	 * Private constructor: hide from outside to prevent creation of several
 	 * instances.
 	 */
-	private GuiController() {
+	protected GuiController() {
 		model = new Model();
 		state = GuiState.EMPTY;
 	}
@@ -82,9 +82,15 @@ public class GuiController {
 	}
 
 	/**
-	 * Lets the user choose a coupling XML file and loads it into the GUI.
+	 * Loads a coupling XML file into the GUI.
+	 * 
+	 * <p>
+	 * If couplingFile is null, a JFileChooser dialog will guide the user to 
+	 * select a coupling XML file.
+	 * 
+	 * @param couplingFile	coupling XML file, can be null
 	 */
-	public void openCoupling() {
+	public void openCoupling(File couplingFile) {
 		
 		if (state == GuiState.LEFT_LOADED || state == GuiState.RIGHT_LOADED) {
 			DialogOption option = gui.showOverwriteCancelDialog();
@@ -117,8 +123,9 @@ public class GuiController {
 			reset();
 		}
 
-		File couplingFile = XmlFileChooser
-				.chooseFileOpen(gui.getContentPanel());
+		if (couplingFile == null) {
+			couplingFile = XmlFileChooser.chooseFileOpen(gui.getContentPanel());
+		}
 		// if file choosing dialog has been canceled by the user
 		if (couplingFile == null) {
 			return;
@@ -146,8 +153,15 @@ public class GuiController {
 	/**
 	 * Lets the user choose a component XML file and loads it into the GUI at 
 	 * the side given by align.
+	 * 
+	 * <p>
+	 * If componentFile is null, JFileChooser dialog will guide user to select a 
+	 * file.
+	 * 
+	 * @param align	the side that should be loaded
+	 * @param componentFile	component XML file, can be null
 	 */
-	public void openComponent(Align align) {
+	public void openComponent(Align align, File componentFile) {
 		
 		if (state == GuiState.FULLY_LOADED) {
 			if (!fileStatus.isSaved()) {
@@ -194,8 +208,10 @@ public class GuiController {
 			}
 		}
 
-		File componentFile = XmlFileChooser.chooseFileOpen(gui
-				.getContentPanel());
+		if (componentFile == null) {
+			componentFile = XmlFileChooser.chooseFileOpen(gui
+					.getContentPanel());
+		}
 		// if file choosing dialog has been canceled by the user
 		if (componentFile == null) {
 			return;
@@ -409,6 +425,7 @@ public class GuiController {
 	private void reset(Align align) {
 		ConsoleErrorHandler.warning("Component on " + align.toString() 
 				+ " side will be overwritten.");
+		gui.getComponentPanel(align.getOther()).uncheckAllCheckBoxes();
 		gui.resetGlassPane();
 	}
 

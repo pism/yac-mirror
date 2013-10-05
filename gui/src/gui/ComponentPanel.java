@@ -162,7 +162,7 @@ public class ComponentPanel extends JPanel {
 		titleButton.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				guiController.openComponent(align);
+				guiController.openComponent(align, null);
 			}
 		});
 		headerPanel.add(titleButton);
