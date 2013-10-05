@@ -9,6 +9,7 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Point;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.HashMap;
@@ -18,6 +19,7 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 import util.Align;
 import util.ConsoleErrorHandler;
@@ -72,10 +74,48 @@ public class ComponentPanel extends JPanel {
 			transientPanels.put(i, panel);
 		}
 	}
-
-	public TransientPanel getTransientPanel(int index) {
-		return transientPanels.get(index);
+	
+	public void setAllCheckBoxesEnabled(boolean enabled) {
+		for (TransientPanel panel : transientPanels.values()) {
+			panel.setCheckBoxEnabled(enabled);
+		}
 	}
+	
+	public void setCheckBoxEnabled(int index, boolean enabled) {
+		transientPanels.get(index).setCheckBoxEnabled(enabled);
+	}
+	
+	public void uncheckAllCheckBoxes() {
+		for (TransientPanel panel : transientPanels.values()) {
+			panel.setChecked(false);
+		}
+	}
+	
+	public void setCheckBoxChecked(int index, boolean checked) {
+		transientPanels.get(index).setChecked(checked);
+	}
+	
+	public Point getCheckBoxPosition(int index, 
+			ConnectionsGlassPane glassPane) {
+		Point positionOnSource = transientPanels.get(index)
+				.getCheckBoxPosition();
+		return getPointOnGlassPane(glassPane, transientPanels.get(index),
+				positionOnSource);
+	}
+	
+	private static Point getPointOnGlassPane(ConnectionsGlassPane glassPane, 
+			java.awt.Component source, Point positionOnSource) {
+		return SwingUtilities.convertPoint(source, positionOnSource.x,
+				positionOnSource.y, glassPane);
+	}
+	
+	public void expandTransientPanel(int index) {
+		transientPanels.get(index).expand();
+	}
+
+//	public TransientPanel getTransientPanel(int index) {
+//		return transientPanels.get(index);
+//	}
 
 	@Override
 	public void paintComponent(Graphics graphics) {

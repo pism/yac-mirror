@@ -69,6 +69,7 @@ public class TransientPanel extends JPanel implements ActionListener {
 		// checkbox
 		checkBox = new JCheckBox();
 		checkBox.setBackground(TRANSIENT_BACKGROUND);
+		checkBox.setEnabled(false);
 		
 		// arrange: left side
 		if (align.isLeft()) {
@@ -160,14 +161,22 @@ public class TransientPanel extends JPanel implements ActionListener {
 		}
 		add(expandingPanel);
 	}
+	
+	public void setChecked(boolean checked) {
+		if (checked) {
+			check();
+		} else {
+			uncheck();
+		}
+	}
 
-	public void uncheck() {
+	private void uncheck() {
 		if (checkBox.isSelected()) {
 			checkBox.setSelected(false);
 		}
 	}
 	
-	public void check() {
+	private void check() {
 		if (!checkBox.isSelected()) {
 			checkBox.setSelected(true);
 		}
@@ -177,12 +186,8 @@ public class TransientPanel extends JPanel implements ActionListener {
 		return checkBox.isSelected();
 	}
 	
-	public void disableCheckBox() {
-		checkBox.setEnabled(false);
-	}
-	
-	public void enableCheckBox() {
-		checkBox.setEnabled(true);
+	public void setCheckBoxEnabled(boolean enabled) {
+		checkBox.setEnabled(enabled);
 	}
 
 	public Point getCheckBoxPosition() {

@@ -3,29 +3,27 @@
  */
 package controller;
 
+import gui.ComponentPanel;
+import gui.ConnectionsGlassPane;
+import gui.CouplingGui;
+import gui.CouplingGui.DialogOption;
+import gui.XmlFileChooser;
+import gui.dialog.CouplingDialog;
+
 import java.awt.Point;
 import java.io.File;
 import java.util.List;
 
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
 
+import model.Connection;
+import model.Model;
 import util.Align;
 import util.ConsoleErrorHandler;
 import util.XmlDomHandler;
 import util.XmlDomHandlerException;
 import xml.Component;
 import xml.Coupling;
-import gui.ComponentPanel;
-import gui.ConnectionsGlassPane;
-import gui.CouplingGui;
-import gui.CouplingGui.DialogOption;
-import gui.TransientPanel;
-import gui.XmlFileChooser;
-import gui.dialog.CouplingDialog;
-import model.Connection;
-import model.Model;
 
 /**
  * @author teresa
@@ -237,6 +235,9 @@ public class GuiController {
 				goToStateFullyLoaded();
 			}
 			break;
+		case FULLY_LOADED:
+			// FULLY_LOADED -> FULLY_LOADED
+			goToStateFullyLoaded();
 		default:
 			break;
 		}
@@ -286,10 +287,7 @@ public class GuiController {
 
 	public void uncheckAllCheckBoxes(Align align) {
 		fileStatus.edit();
-		ComponentPanel componentPanel = gui.getComponentPanel(align);
-		for (int i = 0; i < model.getSize(align); i++) {
-			componentPanel.getTransientPanel(i).uncheck();
-		}
+		gui.getComponentPanel(align).uncheckAllCheckBoxes();
 	}
 
 	public void checkCheckBox(Align align, int index) {
@@ -343,6 +341,9 @@ public class GuiController {
 	}
 
 	public void reactToClickEvent(JPanel parent, Align align, int index) {
+		if (state != GuiState.FULLY_LOADED) {
+			return;
+		}
 		fileStatus.edit();
 		if (model.isConnected(align, index)) {
 			String left;
@@ -396,17 +397,7 @@ public class GuiController {
 		fileStatus.edit();
 		model.setCouplingData(transientStandardName, grid1, grid2, maskValue,
 				outputDoneBy, beforeInterpolation, enforceWriteRestart);
-	}
-
-	private TransientPanel getTransientPanel(Align align, int index) {
-		return gui.getComponentPanel(align).getTransientPanel(index);
-	}
-
-	private Point getPointOnGlassPane(java.awt.Component source,
-			Point positionOnSource) {
-		return SwingUtilities.convertPoint(source, positionOnSource.x,
-				positionOnSource.y, glassPane);
-	}
+	}	
 	
 	private void reset() {
 		ConsoleErrorHandler.warning("Current coupling will be overwritten.");
@@ -418,25 +409,29 @@ public class GuiController {
 	private void reset(Align align) {
 		ConsoleErrorHandler.warning("Component on " + align.toString() 
 				+ " side will be overwritten.");
-		gui.resetComponentPanel(align);
 		gui.resetGlassPane();
 	}
 
 	private void goToStateLeftLoaded() {
+		ConsoleErrorHandler.verbose("GuiState: LEFT_LOADED");
 		gui.disableMenuFileSaveAs();
 		state = GuiState.LEFT_LOADED;
 	}
 
 	private void goToStateRightLoaded() {
+		ConsoleErrorHandler.verbose("GuiState: RIGHT_LOADED");
 		gui.disableMenuFileSaveAs();
 		state = GuiState.RIGHT_LOADED;
 	}
 
 	private void goToStateFullyLoaded() {
+		ConsoleErrorHandler.verbose("GuiState: FULLY_LOADED");
 		fileStatus = new FileStatus(gui);
 		fileStatus.edit();
 		gui.enableMenuFileSaveAs();
 		gui.showSettings();
+		gui.getComponentPanel(Align.LEFT).setAllCheckBoxesEnabled(true);
+		gui.getComponentPanel(Align.RIGHT).setAllCheckBoxesEnabled(true);
 		state = GuiState.FULLY_LOADED;
 	}
 
@@ -465,9 +460,7 @@ public class GuiController {
 	}
 
 	private void expandTransientPanel(Align align, int index) {
-		ComponentPanel componentPanel = gui.getComponentPanel(align);
-		TransientPanel transientPanel = componentPanel.getTransientPanel(index);
-		transientPanel.expand();
+		gui.getComponentPanel(align).expandTransientPanel(index);
 	}
 
 	private void resetLastSelectedTransientPanelIndices() {
@@ -476,11 +469,11 @@ public class GuiController {
 	}
 
 	private void check(Align align, int index) {
-		getTransientPanel(align, index).check();
+		gui.getComponentPanel(align).setCheckBoxChecked(index, true);
 	}
 
 	private void uncheck(Align align, int index) {
-		getTransientPanel(align, index).uncheck();
+		gui.getComponentPanel(align).setCheckBoxChecked(index, false);
 	}
 
 	/**
@@ -508,13 +501,12 @@ public class GuiController {
 	private void disableAllCheckBoxesBut(Align align,
 			String transientStandardName) {
 		for (int i = 0; i < model.getSize(align); i++) {
-			TransientPanel transientPanel = getTransientPanel(align, i);
 			if (model.getTransientStandardName(align, i).equals(
 					transientStandardName)
 					&& !model.isConnected(align, i)) {
-				transientPanel.enableCheckBox();
+				gui.getComponentPanel(align).setCheckBoxEnabled(i, true);
 			} else {
-				transientPanel.disableCheckBox();
+				gui.getComponentPanel(align).setCheckBoxEnabled(i, false);
 			}
 		}
 	}
@@ -530,28 +522,18 @@ public class GuiController {
 			if (i == index) {
 				continue;
 			}
-			getTransientPanel(align, i).disableCheckBox();
+			gui.getComponentPanel(align).setCheckBoxEnabled(i, false);
 		}
 	}
 
 	private void enableAllCheckBoxes() {
-		for (int i = 0; i < model.getSize(Align.LEFT); i++) {
-			ComponentPanel componentPanel = gui.getComponentPanel(Align.LEFT);
-			componentPanel.getTransientPanel(i).enableCheckBox();
-		}
-		for (int i = 0; i < model.getSize(Align.RIGHT); i++) {
-			ComponentPanel componentPanel = gui.getComponentPanel(Align.RIGHT);
-			componentPanel.getTransientPanel(i).enableCheckBox();
-		}
+		gui.getComponentPanel(Align.LEFT).setAllCheckBoxesEnabled(true);
+		gui.getComponentPanel(Align.RIGHT).setAllCheckBoxesEnabled(true);
 	}
 
 	private Point getCheckBoxPosition(Align align, int index) {
-		ComponentPanel componentPanel = gui.getComponentPanel(align);
-		TransientPanel transientPanel = componentPanel.getTransientPanel(index);
-		Point transientPanelPoint = transientPanel.getCheckBoxPosition();
-		Point glassPanePoint = getPointOnGlassPane(transientPanel,
-				transientPanelPoint);
-		return glassPanePoint;
+		return gui.getComponentPanel(align).getCheckBoxPosition(index,
+				glassPane);
 	}
 
 	@Deprecated

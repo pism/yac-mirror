@@ -140,7 +140,7 @@ public class CouplingGui extends JFrame {
 		if (align.isLeft()) {
 			componentPanelLeft = new ComponentPanel(Align.LEFT);
 		} else {
-			componentPanelLeft = new ComponentPanel(Align.RIGHT);
+			componentPanelRight = new ComponentPanel(Align.RIGHT);
 		}
 	}
 	
