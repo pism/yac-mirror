@@ -3,17 +3,18 @@
  */
 package junit;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Set;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -28,13 +29,11 @@ import xml.Coupling;
 import xml.CouplingOperation;
 import xml.Dates;
 import xml.DebugMode;
-import xml.Dom;
-import xml.Grid;
 import xml.Dom.Schema;
+import xml.Grid;
 import xml.Interpolation;
 import xml.Interpolation.AbstractInterpolation;
 import xml.Interpolation.Average;
-import xml.Interpolation.Bicubic;
 import xml.Interpolation.Conservative;
 import xml.Interpolation.NNearestNeighbor;
 import xml.TimestepUnit;

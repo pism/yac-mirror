@@ -420,8 +420,6 @@ public class GuiController {
 				+ " side will be overwritten.");
 		gui.resetComponentPanel(align);
 		gui.resetGlassPane();
-		// TODO clear side on align, 
-		// keep side on align.getOther() if not emptz
 	}
 
 	private void goToStateLeftLoaded() {
