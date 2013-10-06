@@ -28,13 +28,13 @@ public class FileStatus {
 	public void edit() {
 		saved = false;
 		gui.setTitleUnsaved();
-		gui.enableMenuFileSave();
+		gui.setMenuFileSaveEnabled(true);
 	}
 	
 	public void save() {
 		saved = true;
 		gui.setTitleSaved();
-		gui.disableMenuFileSave();
+		gui.setMenuFileSaveEnabled(false);
 	}
 	
 	public boolean isSaved() {

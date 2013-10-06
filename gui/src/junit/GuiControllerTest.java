@@ -76,6 +76,36 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
+	public void testState_stateRightLoaded() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		assertSame(state, GuiState.RIGHT_LOADED);
+	}
+	
+	@Test
+	public void testState_stateFullyLoaded() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		assertSame(state, GuiState.FULLY_LOADED);
+	}
+	
+	@Test
+	public void testState_stateFullyLoaded_LeftRight() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		assertSame(state, GuiState.FULLY_LOADED);
+	}
+	
+	@Test
+	public void testState_stateFullyLoaded_RightLeft() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
+		assertSame(state, GuiState.FULLY_LOADED);
+	}
+	
+	@Test
 	@Ignore("User input required: click 'Yes'")
 	public void testState_stateLeftLoaded_overwrite() {
 		createShowRegisterGui();
@@ -85,26 +115,12 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	public void testState_stateRightLoaded() {
-		createShowRegisterGui();
-		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
-		assertSame(state, GuiState.RIGHT_LOADED);
-	}
-	
-	@Test
 	@Ignore("User input required: click 'Yes'")
 	public void testState_stateRightLoaded_overwrite() {
 		createShowRegisterGui();
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
 		assertSame(state, GuiState.RIGHT_LOADED);
-	}
-	
-	@Test
-	public void testState_stateFullyLoaded() {
-		createShowRegisterGui();
-		openCoupling(new File(FILE_COUPLING));
-		assertSame(state, GuiState.FULLY_LOADED);
 	}
 	
 	@Test
@@ -135,14 +151,6 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	public void testState_stateFullyLoaded_LeftRight() {
-		createShowRegisterGui();
-		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
-		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
-		assertSame(state, GuiState.FULLY_LOADED);
-	}
-	
-	@Test
 	@Ignore("User input required: click 'Overwrite without saving'")
 	public void testState_stateFullyLoaded_LeftRight_overwrite() {
 		createShowRegisterGui();
@@ -169,14 +177,6 @@ public class GuiControllerTest extends GuiController {
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
-		assertSame(state, GuiState.FULLY_LOADED);
-	}
-	
-	@Test
-	public void testState_stateFullyLoaded_RightLeft() {
-		createShowRegisterGui();
-		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
-		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
 		assertSame(state, GuiState.FULLY_LOADED);
 	}
 	
@@ -232,35 +232,9 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Yes'")
-	public void testGui_openComponentLeft_overwrite() {
-		createShowRegisterGui();
-		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
-		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
-		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
-		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreDisabled());
-		assertTrue(gui.getComponentPanel(Align.RIGHT).isEmpty());
-		assertTrue(glassPane.isEmpty());
-	}
-	
-	@Test
 	public void testGui_openComponentRight() {
 		createShowRegisterGui();
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
-		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
-		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreDisabled());
-		assertTrue(gui.getComponentPanel(Align.LEFT).isEmpty());
-		assertTrue(glassPane.isEmpty());
-	}
-	
-	@Test
-	@Ignore("User input required: click 'Yes'")
-	public void testGui_openComponentRight_overwrite() {
-		createShowRegisterGui();
-		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
-		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreDisabled());
@@ -278,6 +252,60 @@ public class GuiControllerTest extends GuiController {
 				.allCheckBoxesAreEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
 				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
+	}
+	
+	@Test
+	public void testGui_openComponentLeftRight() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
+	}
+	
+	@Test
+	public void testGui_openComponentRightLeft() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));		
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testGui_openComponentLeft_overwrite() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreDisabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(glassPane.isEmpty());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testGui_openComponentRight_overwrite() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreDisabled());
+		assertTrue(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -327,20 +355,6 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	public void testGui_openComponentLeftRight() {
-		createShowRegisterGui();
-		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
-		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
-		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
-		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
-		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
-		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
-		assertTrue(glassPane.isEmpty());
-	}
-	
-	@Test
 	@Ignore("User input required: click 'Overwrite without saving'")
 	public void testGui_openComponentLeftRight_overwrite() {
 		createShowRegisterGui();
@@ -379,20 +393,6 @@ public class GuiControllerTest extends GuiController {
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
-		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
-		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
-		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
-		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
-		assertTrue(glassPane.isEmpty());
-	}
-	
-	@Test
-	public void testGui_openComponentRightLeft() {
-		createShowRegisterGui();
-		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
-		openComponent(Align.LEFT, new File(FILE_COMPONENT2));		
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
@@ -569,6 +569,20 @@ public class GuiControllerTest extends GuiController {
 	
 	@Test
 	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testModel_openComponentLeftRight_overwrite() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		assertSame(model.getComponentId(Align.LEFT), 1);
+		assertSame(model.getComponentId(Align.RIGHT), 2);
+		openCoupling(new File(FILE_COUPLING));
+		assertFalse(model.isEmpty());
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertFalse(model.isEmpty(Align.RIGHT));	
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
 	public void testModel_openComponentLeftRight_overwriteLeft() {
 		createShowRegisterGui();
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
@@ -598,6 +612,336 @@ public class GuiControllerTest extends GuiController {
 		assertSame(model.getComponentId(Align.LEFT), 1);
 		assertSame(model.getComponentId(Align.RIGHT), 1);		
 	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testModel_openComponentRightLeft_overwrite() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));	
+		assertSame(model.getComponentId(Align.RIGHT), 1);
+		assertSame(model.getComponentId(Align.LEFT), 2);		
+		openCoupling(new File(FILE_COUPLING));
+		assertFalse(model.isEmpty());
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertFalse(model.isEmpty(Align.RIGHT));	
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testModel_openComponentRightLeft_overwriteLeft() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));	
+		assertSame(model.getComponentId(Align.RIGHT), 1);
+		assertSame(model.getComponentId(Align.LEFT), 2);
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		assertFalse(model.isEmpty());
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertFalse(model.isEmpty(Align.RIGHT));
+		assertSame(model.getComponentId(Align.LEFT), 1);
+		assertSame(model.getComponentId(Align.RIGHT), 1);		
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testModel_openComponentRightLeft_overwriteRight() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
+		assertSame(model.getComponentId(Align.RIGHT), 1);
+		assertSame(model.getComponentId(Align.LEFT), 2);
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		assertFalse(model.isEmpty());
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertFalse(model.isEmpty(Align.RIGHT));
+		assertSame(model.getComponentId(Align.LEFT), 2);
+		assertSame(model.getComponentId(Align.RIGHT), 2);		
+	}
+	
+	// FileStatus: saved or not, save menu enabled/disabled
+	
+	@Test
+	public void testFileStatus_stateEmpty() {
+		createShowRegisterGui();
+		assertNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertFalse(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	public void testFileStatus_openComponentLeft() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		assertNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertFalse(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	public void testFileStatus_openComponentRight() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		assertNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertFalse(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	public void testFileStatus_openCoupling() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		assertNotNull(fileStatus);
+		assertNotNull(saveDestination);
+		assertTrue(fileStatus.isSaved());
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	public void testFileStatus_openCouplingEdit() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		fileStatus.edit();
+		assertNotNull(fileStatus);
+		assertNotNull(saveDestination);
+		assertFalse(fileStatus.isSaved());
+		assertTrue(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	public void testFileStatus_openCouplingEditSave() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		fileStatus.edit();
+		fileStatus.save();
+		assertNotNull(fileStatus);
+		assertNotNull(saveDestination);
+		assertTrue(fileStatus.isSaved());
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	public void testFileStatus_openComponentLeftRight() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		assertNotNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(fileStatus.isSaved());
+		assertTrue(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	public void testFileStatus_openComponentRightLeft() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));		
+		assertNotNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(fileStatus.isSaved());
+		assertTrue(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testFileStatus_openComponentLeft_overwrite() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
+		assertNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertFalse(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testFileStatus_openComponentRight_overwrite() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		assertNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertFalse(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testFileStatus_openCoupling_overwrite() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		openCoupling(new File(FILE_COUPLING));
+		assertNotNull(fileStatus);
+		assertNotNull(saveDestination);
+		assertTrue(fileStatus.isSaved());
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite without saving'")
+	public void testFileStatus_openCoupling_editOverwrite() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		fileStatus.edit();
+		openCoupling(new File(FILE_COUPLING));
+		assertNotNull(fileStatus);
+		assertNotNull(saveDestination);
+		assertTrue(fileStatus.isSaved());
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testFileStatus_openCoupling_overwriteLeft() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		assertNotNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(fileStatus.isSaved());
+		assertTrue(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testFileStatus_openCoupling_editOverwriteLeft() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		fileStatus.edit();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		assertNotNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(fileStatus.isSaved());
+		assertTrue(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testFileStatus_openCoupling_overwriteRight() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		assertNotNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(fileStatus.isSaved());
+		assertTrue(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testFileStatus_openCoupling_editOverwriteRight() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		fileStatus.edit();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		assertNotNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(fileStatus.isSaved());
+		assertTrue(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testFileStatus_openComponentLeftRight_overwrite() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		openCoupling(new File(FILE_COUPLING));
+		assertNotNull(fileStatus);
+		assertNotNull(saveDestination);
+		assertTrue(fileStatus.isSaved());
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testFileStatus_openComponentLeftRight_overwriteLeft() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
+		assertNotNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(fileStatus.isSaved());
+		assertTrue(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testFileStatus_openComponentLeftRight_overwriteRight() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		assertNotNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(fileStatus.isSaved());
+		assertTrue(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testFileStatus_openComponentRightLeft_overwrite() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));		
+		openCoupling(new File(FILE_COUPLING));
+		assertNotNull(fileStatus);
+		assertNotNull(saveDestination);
+		assertTrue(fileStatus.isSaved());
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testFileStatus_openComponentRightLeft_overwriteLeft() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		assertNotNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(fileStatus.isSaved());
+		assertTrue(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
+	public void testFileStatus_openComponentRightLeft_overwriteRight() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		assertNotNull(fileStatus);
+		assertNull(saveDestination);
+		assertFalse(fileStatus.isSaved());
+		assertTrue(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	// TODO: FileStatus after actual file operations (save, editing)
+	
+	
 	
 	// helper methods
 	

@@ -243,17 +243,21 @@ public class GuiController {
 			if (align.isRight()) { 
 				// LEFT_LOADED -> FULLY_LOADED
 				goToStateFullyLoaded();
+				fileStatus.edit();
 			}
 			break;
 		case RIGHT_LOADED:
 			if (align.isLeft()) { 
 				// RIGHT_LOADED -> FULLY_LOADED
 				goToStateFullyLoaded();
+				fileStatus.edit();
 			}
 			break;
 		case FULLY_LOADED:
 			// FULLY_LOADED -> FULLY_LOADED
 			goToStateFullyLoaded();
+			fileStatus.edit();
+			break;
 		default:
 			break;
 		}
@@ -425,27 +429,27 @@ public class GuiController {
 	private void reset(Align align) {
 		ConsoleErrorHandler.warning("Component on " + align.toString() 
 				+ " side will be overwritten.");
+		saveDestination = null;
 		gui.getComponentPanel(align.getOther()).uncheckAllCheckBoxes();
 		gui.resetGlassPane();
 	}
 
 	private void goToStateLeftLoaded() {
 		ConsoleErrorHandler.verbose("GuiState: LEFT_LOADED");
-		gui.disableMenuFileSaveAs();
+		gui.setMenuFileSaveAsEnabled(false);
 		state = GuiState.LEFT_LOADED;
 	}
 
 	private void goToStateRightLoaded() {
 		ConsoleErrorHandler.verbose("GuiState: RIGHT_LOADED");
-		gui.disableMenuFileSaveAs();
+		gui.setMenuFileSaveAsEnabled(false);
 		state = GuiState.RIGHT_LOADED;
 	}
 
 	private void goToStateFullyLoaded() {
 		ConsoleErrorHandler.verbose("GuiState: FULLY_LOADED");
 		fileStatus = new FileStatus(gui);
-		fileStatus.edit();
-		gui.enableMenuFileSaveAs();
+		gui.setMenuFileSaveAsEnabled(true);
 		gui.showSettings();
 		gui.getComponentPanel(Align.LEFT).setAllCheckBoxesEnabled(true);
 		gui.getComponentPanel(Align.RIGHT).setAllCheckBoxesEnabled(true);

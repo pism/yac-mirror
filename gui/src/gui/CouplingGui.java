@@ -221,35 +221,43 @@ public class CouplingGui extends JFrame {
 	}
 	
 	/**
-	 * Enables menu item "Save".
+	 * Enables or disables menu entry 'save'.
+	 * 
+	 * @param enabled	true: enabled, false: disabled
 	 */
-	public void enableMenuFileSave() {
+	public void setMenuFileSaveEnabled(boolean enabled) {
 		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_INDEX)
-				.setEnabled(true);
+				.setEnabled(enabled);
 	}
 	
 	/**
-	 * Enables menu item "Save as".
+	 * Enables or disables menu entry 'save as'.
+	 * 
+	 * @param enabled	true: enabled, false: disabled
 	 */
-	public void enableMenuFileSaveAs() {
+	public void setMenuFileSaveAsEnabled(boolean enabled) {
 		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_AS_INDEX)
-				.setEnabled(true);
+				.setEnabled(enabled);
 	}
 	
 	/**
-	 * Disables menu item "Save".
+	 * Checks if menu entry 'save' is enabled.
+	 * 
+	 * @return	true if it is enabled
 	 */
-	public void disableMenuFileSave() {
-		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_INDEX)
-				.setEnabled(false);
+	public boolean isMenuFileSaveEnabled() {
+		return getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_INDEX)
+				.isEnabled();
 	}
 	
 	/**
-	 * Disables menu item "Save as".
+	 * Checks if menu entry 'save as' is enabled.
+	 * 
+	 * @return	true if it is enabled
 	 */
-	public void disableMenuFileSaveAs() {
-		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_AS_INDEX)
-				.setEnabled(false);
+	public boolean isMenuFileSaveAsEnabled() {
+		return getJMenuBar().getMenu(MENU_FILE_INDEX)
+				.getItem(MENU_SAVE_AS_INDEX).isEnabled();
 	}
 	
 	/**
