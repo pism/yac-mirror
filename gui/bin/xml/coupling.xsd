@@ -136,7 +136,7 @@
 <xs:complexType name="couples_type">
   <xs:sequence>
     <xs:element name="couple" 
-      	minOccurs="1" maxOccurs="unbounded">
+      	minOccurs="0" maxOccurs="unbounded">
       <xs:complexType>
         <xs:sequence>
           <xs:element name="component1" type="component_type" 
@@ -144,7 +144,7 @@
       	  <xs:element name="component2" type="component_type" 
       	    	minOccurs="1" maxOccurs="1" />
           <xs:element name="transient_couple" type="transient_couple_type"
-            	minOccurs="1" maxOccurs="unbounded" />
+            	minOccurs="0" maxOccurs="unbounded" />
         </xs:sequence>
       </xs:complexType>
     </xs:element>

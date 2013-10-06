@@ -203,21 +203,16 @@ public class TransientPanel extends JPanel implements ActionListener {
 
 		// if the other side is not loaded do nothing
 		if (!guiController.isStateFullyLoaded()) {
-			guiController.uncheckAllCheckBoxes(align);
-			// TODO look if it was unchecked
 			return;
 		}
-
-		// checkbox has been unchecked
-		if (!checkBox.isSelected()) {
+		
+		if (checkBox.isSelected()) {
+			// checkbox has been checked
+			guiController.checkCheckBox(align, index);
+		} else {
+			// checkbox has been unchecked
 			guiController.uncheckCheckBox(align, index);
-			// TODO look if it was unchecked
-			return;
 		}
-
-		// checkbox has been checked
-		guiController.checkCheckBox(align, index);
-
 	}
 
 	private Point calculateCheckBoxPosition() {

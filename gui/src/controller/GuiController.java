@@ -313,7 +313,7 @@ public class GuiController {
 	public void checkCheckBox(Align align, int index) {
 		fileStatus.edit();
 		model.setLastSelectedTransientPanelIndex(align, index);
-		uncheckUnconnectedTransientCheckBoxes(align);
+//		uncheckUnconnectedTransientCheckBoxes(align);
 
 		// if target checkbox for couple
 		if (model.hasLastSelectedTransient(align.getOther())) {

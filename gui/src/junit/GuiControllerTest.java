@@ -116,6 +116,15 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
+	@Ignore("User input required: click 'Overwrite'")
+	public void testState_stateLeftLoaded_overwriteCoupling() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openCoupling(new File(FILE_COUPLING));
+		assertSame(state, GuiState.FULLY_LOADED);
+	}
+	
+	@Test
 	@Ignore("User input required: click 'Yes'")
 	public void testState_stateRightLoaded_overwrite() {
 		createShowRegisterGui();
@@ -125,7 +134,16 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Overwrite without saving'")
+	@Ignore("User input required: click 'Overwrite'")
+	public void testState_stateRightLoaded_overwriteCoupling() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openCoupling(new File(FILE_COUPLING));
+		assertSame(state, GuiState.FULLY_LOADED);
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
 	public void testState_stateFullyLoaded_overwrite() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
@@ -134,7 +152,7 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Overwrite without saving'")
+	@Ignore("User input required: click 'Yes'")
 	public void testState_stateFullyLoaded_overwriteLeft() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
@@ -143,7 +161,7 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Overwrite without saving'")
+	@Ignore("User input required: click 'Yes'")
 	public void testState_stateFullyLoaded_overwriteRight() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
@@ -298,6 +316,21 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
+	@Ignore("User input required: click 'Overwrite'")
+	public void testGui_openComponentLeft_overwriteCoupling() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openCoupling(new File(FILE_COUPLING));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
+	}
+	
+	@Test
 	@Ignore("User input required: click 'Yes'")
 	public void testGui_openComponentRight_overwrite() {
 		createShowRegisterGui();
@@ -311,7 +344,22 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Overwrite without saving'")
+	@Ignore("User input required: click 'Overwrite'")
+	public void testGui_openComponentRight_overwriteCoupling() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openCoupling(new File(FILE_COUPLING));
+		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
+		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
+		assertTrue(gui.getComponentPanel(Align.LEFT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT)
+				.allCheckBoxesAreEnabled());
+		assertTrue(glassPane.isEmpty());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
 	public void testGui_openCoupling_overwrite() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
@@ -326,7 +374,7 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Overwrite without saving'")
+	@Ignore("User input required: click 'Yes'")
 	public void testGui_openCoupling_overwriteLeft() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
@@ -341,7 +389,7 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Overwrite without saving'")
+	@Ignore("User input required: click 'Yes'")
 	public void testGui_openCoupling_overwriteRight() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
@@ -522,6 +570,18 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
+	@Ignore("User input required: click 'Overwrite'")
+	public void testModel_openComponentLeft_overwriteCoupling() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		assertSame(model.getComponentId(Align.LEFT), 1);
+		openCoupling(new File(FILE_COUPLING));
+		assertFalse(model.isEmpty());
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertFalse(model.isEmpty(Align.RIGHT));
+	}
+	
+	@Test
 	@Ignore("User input required: click 'Yes'")
 	public void testModel_openComponentRight_overwrite() {
 		createShowRegisterGui();
@@ -534,7 +594,19 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Overwrite without saving'")
+	@Ignore("User input required: click 'Overwrite'")
+	public void testModel_openComponentRight_overwriteCoupling() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		assertSame(model.getComponentId(Align.RIGHT), 1);
+		openCoupling(new File(FILE_COUPLING));
+		assertFalse(model.isEmpty());
+		assertFalse(model.isEmpty(Align.LEFT));
+		assertFalse(model.isEmpty(Align.RIGHT));
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Yes'")
 	public void testModel_openCoupling_overwrite() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
@@ -545,7 +617,7 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Overwrite without saving'")
+	@Ignore("User input required: click 'Yes'")
 	public void testModel_openCoupling_overwriteLeft() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
@@ -557,7 +629,7 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Overwrite without saving'")
+	@Ignore("User input required: click 'Yes'")
 	public void testModel_openCoupling_overwriteRight() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
@@ -764,6 +836,19 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
+	@Ignore("User input required: click 'Overwrite'")
+	public void testFileStatus_openComponentLeft_overwriteCoupling() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openCoupling(new File(FILE_COUPLING));
+		assertNotNull(fileStatus);
+		assertNotNull(saveDestination);
+		assertTrue(fileStatus.isSaved());
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
 	@Ignore("User input required: click 'Yes'")
 	public void testFileStatus_openComponentRight_overwrite() {
 		createShowRegisterGui();
@@ -773,6 +858,19 @@ public class GuiControllerTest extends GuiController {
 		assertNull(saveDestination);
 		assertFalse(gui.isMenuFileSaveEnabled());
 		assertFalse(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: click 'Overwrite'")
+	public void testFileStatus_openComponentRight_overwriteCoupling() {
+		createShowRegisterGui();
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
+		openCoupling(new File(FILE_COUPLING));
+		assertNotNull(fileStatus);
+		assertNotNull(saveDestination);
+		assertTrue(fileStatus.isSaved());
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
 	}
 	
 	@Test
@@ -816,7 +914,7 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Yes'")
+	@Ignore("User input required: click 'Overwrite without saving'")
 	public void testFileStatus_openCoupling_editOverwriteLeft() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
@@ -843,7 +941,7 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Yes'")
+	@Ignore("User input required: click 'Overwrite without saving'")
 	public void testFileStatus_openCoupling_editOverwriteRight() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
@@ -857,7 +955,7 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Yes'")
+	@Ignore("User input required: click 'Overwrite without saving'")
 	public void testFileStatus_openComponentLeftRight_overwrite() {
 		createShowRegisterGui();
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
@@ -871,7 +969,7 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Yes'")
+	@Ignore("User input required: click 'Overwrite without saving'")
 	public void testFileStatus_openComponentLeftRight_overwriteLeft() {
 		createShowRegisterGui();
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
@@ -885,7 +983,7 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Yes'")
+	@Ignore("User input required: click 'Overwrite without saving'")
 	public void testFileStatus_openComponentLeftRight_overwriteRight() {
 		createShowRegisterGui();
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
@@ -899,7 +997,7 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Yes'")
+	@Ignore("User input required: click 'Overwrite without saving'")
 	public void testFileStatus_openComponentRightLeft_overwrite() {
 		createShowRegisterGui();
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
@@ -913,7 +1011,7 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Yes'")
+	@Ignore("User input required: click 'Overwrite without saving'")
 	public void testFileStatus_openComponentRightLeft_overwriteLeft() {
 		createShowRegisterGui();
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
@@ -927,7 +1025,7 @@ public class GuiControllerTest extends GuiController {
 	}
 	
 	@Test
-	@Ignore("User input required: click 'Yes'")
+	@Ignore("User input required: click 'Overwrite without saving'")
 	public void testFileStatus_openComponentRightLeft_overwriteRight() {
 		createShowRegisterGui();
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
