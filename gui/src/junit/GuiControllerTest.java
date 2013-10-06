@@ -939,9 +939,30 @@ public class GuiControllerTest extends GuiController {
 		assertTrue(gui.isMenuFileSaveAsEnabled());
 	}
 	
-	// TODO: FileStatus after actual file operations (save, editing)
+	// FileStatus with actual file operations (save, editing)
 	
+	@Test
+	@Ignore("User input required: provide filename and location")
+	public void testFileStatus_saveCoupling() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		saveCouplingAs();
+		assertTrue(fileStatus.isSaved());
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
 	
+	@Test
+	@Ignore("User input required: provide filename and location")
+	public void testFileStatus_saveCouplingLeftRight() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		saveCoupling();
+		assertTrue(fileStatus.isSaved());
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
 	
 	// helper methods
 	

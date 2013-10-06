@@ -3,6 +3,7 @@ package xml;
 import java.util.HashMap;
 import java.util.Map;
 
+import util.Default;
 import util.LittleHelper;
 
 /**
@@ -32,7 +33,8 @@ public class Coupling {
 		components = new HashMap<Integer, Component>();
 		transients = new HashMap<Integer, Transient>();
 		grids = new HashMap<Integer, Grid>();
-		timestepUnit = TimestepUnit.SECOND;
+		dates = Default.DATES;
+		timestepUnit = Default.TIMESTEP_UNIT;
 		couples = new HashMap<String, Couple>();
 	}
 
@@ -50,8 +52,9 @@ public class Coupling {
 	public boolean isEmpty() {
 		return (components.isEmpty() 
 				&& transients.isEmpty() 
-				&& grids.isEmpty() 
-				&& timestepUnit == TimestepUnit.SECOND 
+				&& grids.isEmpty()
+				&& dates.equals(Default.DATES)
+				&& timestepUnit == Default.TIMESTEP_UNIT 
 				&& couples.isEmpty());
 	}
 
