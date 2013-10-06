@@ -30,6 +30,7 @@ public class GuiControllerTest extends GuiController {
 	private final static String FILE_COMPONENT1 = "res/xml/component1.xml";
 	private final static String FILE_COMPONENT2 = "res/xml/component2.xml";
 	private final static String FILE_COUPLING = "res/xml/coupling.xml";
+	private final static String FILE_COUPLING_TEST = "res/xml/coupling_test.xml";
 
 	// creation and initialization
 	
@@ -945,6 +946,18 @@ public class GuiControllerTest extends GuiController {
 	@Ignore("User input required: provide filename and location")
 	public void testFileStatus_saveCoupling() {
 		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING_TEST));
+		fileStatus.edit();
+		saveCoupling();
+		assertTrue(fileStatus.isSaved());
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: provide filename and location")
+	public void testFileStatus_saveCouplingAs() {
+		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
 		saveCouplingAs();
 		assertTrue(fileStatus.isSaved());
@@ -961,6 +974,41 @@ public class GuiControllerTest extends GuiController {
 		saveCoupling();
 		assertTrue(fileStatus.isSaved());
 		assertFalse(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	@Ignore("User input required: provide filename and location")
+	public void testFileStatus_saveCouplingAsLeftRight() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		saveCouplingAs();
+		assertTrue(fileStatus.isSaved());
+		assertFalse(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	public void testFileStatus_editCoupling() {
+		createShowRegisterGui();
+		openCoupling(new File(FILE_COUPLING));
+		checkCheckBox(Align.LEFT, 0);
+		checkCheckBox(Align.RIGHT, 1);
+		assertFalse(fileStatus.isSaved());
+		assertTrue(gui.isMenuFileSaveEnabled());
+		assertTrue(gui.isMenuFileSaveAsEnabled());
+	}
+	
+	@Test
+	public void testFileStatus_editCouplingLeftRight() {
+		createShowRegisterGui();
+		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
+		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
+		checkCheckBox(Align.LEFT, 0);
+		checkCheckBox(Align.RIGHT, 1);
+		assertFalse(fileStatus.isSaved());
+		assertTrue(gui.isMenuFileSaveEnabled());
 		assertTrue(gui.isMenuFileSaveAsEnabled());
 	}
 	

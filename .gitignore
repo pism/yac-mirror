@@ -27,3 +27,4 @@ a.out
 .autotools
 .settings
 /gui/.settings
+/gui/bin/
