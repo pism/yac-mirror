@@ -571,8 +571,13 @@ public class GuiController {
 			int sourceIndex, int targetIndex) {
 		Point sourcePosition = getCheckBoxPosition(sourceAlign, sourceIndex);
 		Point targetPosition = getCheckBoxPosition(targetAlign, targetIndex);
-		glassPane.addArrow(sourcePosition.x, sourcePosition.y,
-				targetPosition.x, targetPosition.y);
+		if (sourceAlign.isLeft()) {
+			glassPane.addArrowLeft(sourcePosition.x, sourcePosition.y,
+					targetPosition.x, targetPosition.y);
+		} else {
+			glassPane.addArrowRight(targetPosition.x, targetPosition.y,
+					sourcePosition.x, sourcePosition.y);
+		}
 	}
 
 	private void removeLines(Align align, int index) {

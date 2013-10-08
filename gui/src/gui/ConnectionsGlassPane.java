@@ -34,8 +34,13 @@ public class ConnectionsGlassPane extends JComponent {
         this.repaint();
     }
 	
-	public void addArrow(int x1, int y1, int x2, int y2) {
-		arrows.add(new Arrow(x1, y1, x2, y2));
+	public void addArrowLeft(int x1, int y1, int x2, int y2) {
+		arrows.add(new ArrowRight(x1, y1, x2, y2));
+		this.repaint();
+	}
+	
+	public void addArrowRight(int x1, int y1, int x2, int y2) {
+		arrows.add(new ArrowLeft(x1, y1, x2, y2));
 		this.repaint();
 	}
 	
@@ -122,38 +127,116 @@ public class ConnectionsGlassPane extends JComponent {
 	    }
 	}
 	
-	public static class Arrow {
-		//line
-		public final int x1;
-		public final int y1;
-		public final int x2;		
-		public final int y2;
-		//arrow head
-		public final int x3;
-		public final int y3;
-		public final int x4;
-		public final int y4;
+	public abstract class Arrow {
+		
+		// line
+		protected int x1;
+		protected int y1;
+		protected int x2;		
+		protected int y2;
+		
+		// arrow head
+		protected int x3;
+		protected int y3;
+		protected int x4;
+		protected int y4;
 		
 		public Arrow(int x1, int y1, int x2, int y2) {
 	        this.x1 = x1;
 	        this.x2 = x2;
 	        this.y1 = y1;
 	        this.y2 = y2;
-	        
-	        x3 = x4 = x2 - 5;
-	        double m = (double) (y2 - y1) / (double) (x2 - x1);
-	        int yMid = (int) (y1 + ((x3 - x1) * m)); // TODO
-	        y3 = yMid + 3;
-	        y4 = yMid - 3;
 	    }
 		
 		/**
-	     * Draw this line.
+	     * Draw line (1) and head (2, 3).
 	     */
+	    public abstract void paint(Graphics g);
+	}
+	
+	public class ArrowRight extends Arrow {
+
+		public ArrowRight(int x1, int y1, int x2, int y2) {
+			super(x1, y1, x2, y2);
+			
+			// determine the angle of the arrow
+			int tipX = x2 - x1;
+			int tipY = y2 - y1;
+			
+			int c = tipY;
+			int b = tipX;
+			double a = Math.sqrt(Math.pow(b, 2) + Math.pow(c, 2));
+			
+			double theta = -Math.acos((Math.pow(a, 2) + Math.pow(b, 2) - Math.pow(c, 2)) / (2*a*b));
+			
+			// calculate angles of the head lines
+			int dX = -5, dY = 3;
+			int eX = -5, eY = -3;
+			
+			int dX_new = (int) (dX*Math.cos(theta) - dY*Math.sin(theta));
+			int dY_new = (int) (dX*Math.sin(theta) + dY*Math.cos(theta));
+			
+			int eX_new = (int) (eX*Math.cos(theta) - eY*Math.sin(theta));
+			int eY_new = (int) (eX*Math.sin(theta) + eY*Math.cos(theta));
+			
+			// assemble head
+			x3 = x2 + dX_new;
+			y3 = y2 + dY_new;
+			x4 = x2 + eX_new;
+			y4 = y2 + eY_new;
+		}
+		
+		/**
+	     * Draw line (1) and head (2, 3).
+	     */
+		@Override
 	    public void paint(Graphics g) {
 	        g.drawLine(x1, y1, x2, y2);
 	        g.drawLine(x2, y2, x3, y3);
 	        g.drawLine(x2, y2, x4, y4);
+	    }
+	}
+	
+	public class ArrowLeft extends Arrow {
+
+		public ArrowLeft(int x1, int y1, int x2, int y2) {
+			super(x1, y1, x2, y2);
+			
+			// determine the angle of the arrow
+			int tipX = x2 - x1;
+			int tipY = y2 - y1;
+
+			int c = tipY;
+			int b = tipX;
+			double a = Math.sqrt(Math.pow(b, 2) + Math.pow(c, 2));
+
+			double theta = -Math.acos((Math.pow(a, 2) + Math.pow(b, 2) - Math.pow(c, 2)) / (2 * a * b));
+
+			// calculate angles of the head lines
+			int dX = 5, dY = 3;
+			int eX = 5, eY = -3;
+
+			int dX_new = (int) (dX * Math.cos(theta) - dY * Math.sin(theta));
+			int dY_new = (int) (dX * Math.sin(theta) + dY * Math.cos(theta));
+
+			int eX_new = (int) (eX * Math.cos(theta) - eY * Math.sin(theta));
+			int eY_new = (int) (eX * Math.sin(theta) + eY * Math.cos(theta));
+
+			// assemble head
+			x3 = x1 + dX_new;
+			y3 = y1 + dY_new;
+			x4 = x1 + eX_new;
+			y4 = y1 + eY_new;
+		}	
+		
+		/**
+	     * Draw line (1) and head (2, 3).
+	     */
+		@Override
+	    public void paint(Graphics g) {
+	        g.drawLine(x1, y1, x2, y2);
+	        g.drawLine(x1, y1, x3, y3);
+	        g.drawLine(x1, y1, x4, y4);
 	    }
 	}
 }
