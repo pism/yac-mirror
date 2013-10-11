@@ -34,14 +34,55 @@
 #define PATCH_RECOVERY_H
 
 #include "grid.h"
-    // least squares solution to the overdetermined linear system A*X = B
+
+/* Interface to LAPACK routines
+
+   dgels: solve the linear least squares problem  min || b - Pa ||^2
+
+   P_1 = a0 + a1 * x + a2 * y
+   P_2 = a0 + a1 * x + a2 * y + a3 * x^2 + a4 * x * y + a5 * y^2
+   P_3 = a0 + a1 * x + a2 * y + a3 * x^2 + a4 * x * y + a5 * y^2 + a6 * x^2 * y + a6 * y^2 * x + a8 * x^3 + a9 * y^3
+
+   For P_1 and for Gauss points, this would look like e.g.:
+
+   P_10 = a0 + a1 * 3 + a2 * 2
+   P_11 = a0 + a1 * 3 + a2 * 4
+   P_12 = a0 + a1 * 2 + a2 + 3
+   P_13 = a0 + a1 * 3 + a2 + 2
+   P_14 = a0 + a1 * 2 + a2 + 4
+
+   b[0] = 2
+   b[1] = 3
+   b[2] = 2
+   b[3] = 5
+   b[4] = 4
+
+     3x5 matrix P a
+
+      | 1 3 2 |              b0
+      | 1 3 4 |  | a0 |      b1
+      | 1 2 3 |  | a1 |  =   b2
+      | 1 3 2 |  | a2 |      b3
+      | 1 2 4 |              b4
+
+    double P[9] = {1, 1, 1, 1, 1, 3, 3, 2, 3, 2, 2, 4, 3, 2, 4};
+    double b[5] = {2, 3, 2, 5, 4};
+
+    int M    = 5;
+    int N    = 3;
+    int nrhs = 1;
+    int lda  = 5;
+    int ldb  = 5;
+    int info;
+
+    least squares solution to the overdetermined linear system A*X = B */
     extern void dgels_ ( char* trans, int* m, int* n, int* nrhs, double* a, int* lda,
                          double* b, int* ldb, double* work, int* lwork, int* info );
 
-    // LU decomposition of a general matrix with lapack
+    /* LU decomposition of a general matrix with lapack */
     extern void dgetrf_(int* M, int *N, double* A, int* lda, int* IPIV, int* INFO);
 
-    // generate inverse of a matrix given its LU decomposition with lapack
+    /* generate inverse of a matrix given its LU decomposition with lapack */
     extern void dgetri_(int* N, double* A, int* lda, int* IPIV, double* WORK, int* lwork, int* INFO);
 
 /**  Calculation of abscissas for Gauss-Legendre Polynomials
@@ -135,52 +176,6 @@ unsigned get_number_of_quadrature_points ( unsigned order );
 
 unsigned get_nbr_polynomial_coefficients ( int dim, int order );
 
-/**  Conversion of Gaussian Quadrature points
-  *
-  *  The  Gaussian Quadrature points r are provided for the reference triangle
-  *  and are transformed to points X in the model element (defined by triangle_nodes)
-  *  using an affine mapping.
-  *
-  *  X = A x r + c
-  *
-  *  see e.g.
-  *
-  *  Mark S. Gockenbach (2006): Understanding and Implementing the Finite Element Method, Chap. 4.6
-  *
-  *  or
-  *
-  *  http://people.sc.fsu.edu/~jburkardt/presentations/cg_lab_mapping_triangles.pdf
-  *
-  *  
-  *  @param[in]  nbr_points           number of points to be transformed
-  *  @param[in]  cell                 containing the vertex coordinates of the target triangle
-  *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
-  *  @param[out] transformed_location transformed Gauss quadrature points
-  *
- **/
-
-void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
-                             double * reference_location,
-                             double * transformed_location );
-
-/**  The inverse operation to reference_to_triangle
-  *
-  *  it delivers the locations of any set of points inside the original triangle
-  *  (defined by triangle_nodes) in the reference triangle.
-  *
-  *  r = A(^-1) x ( X - c )
-  *
-  *  @param[in]  nbr_points          number of points to be transformed
-  *  @param[in]  cell                containing the vertex coordinates of the target triangle
-  *  @param[out] reference_location  Gauss quadrature points of the reference triangle
-  *  @param[in] transformed_location transformed Gauss quadrature points
-  *
-  **/
-
-void triangle_to_reference ( unsigned nbr_points, struct grid_cell cell,
-                             double * reference_location,
-                             double * transformed_location );
-
 /**  Conversion of Gaussian Quadrature points in 3D
   *
   *  The  Gaussian Quadrature points r are provided for the reference triangle
@@ -193,7 +188,7 @@ void triangle_to_reference ( unsigned nbr_points, struct grid_cell cell,
   *  the face a-b-d (equal to the the unit triangle in the plane) is mapped onto
   *  the sphere.
   *
-  *  X = A x r + c
+  *  x = A x r + c
   *
   *  see e.g.
   *
@@ -211,9 +206,9 @@ void triangle_to_reference ( unsigned nbr_points, struct grid_cell cell,
   *
  **/
 
-void reference_to_triangle_3D ( unsigned nbr_points, struct grid_cell cell,
-                                double * reference_location,
-                                double * transformed_location );
+void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
+                             double * reference_location,
+                             double * transformed_location );
 
 /**  The inverse operation to reference_to_triangle_3D
   *
@@ -221,7 +216,7 @@ void reference_to_triangle_3D ( unsigned nbr_points, struct grid_cell cell,
   *  and are transformed to points X in the model element (defined by triangle_nodes)
   *  using an affine mapping.
   *
-  *  X = A x r + c
+  *   r = A⁻1 ( x -c )
   *
   *  see e.g.
   *
@@ -239,9 +234,9 @@ void reference_to_triangle_3D ( unsigned nbr_points, struct grid_cell cell,
   *
  **/
 
-void triangle_3D_to_reference ( unsigned nbr_points,  struct grid_cell cell,
-                                double * reference_location,
-                                double * transformed_location );
+void triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
+                             double * reference_location,
+                             double * transformed_location );
 
 /**  Transformation of Gaussian Quadrature points from unit squares into quadrilaterals
   *
@@ -270,13 +265,13 @@ void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
                                   double * reference_location,
                                   double * transformed_location );
 
-/**  Set the polynomial terms x, y, xy, etc.
+/**  Set the polynomial terms x, y, z, xyz, etc.
   *
-  *  Pairs of locations (x,y) are provided on input. Based on the requested order of the
+  *  Triples of locations (x,y,z) are provided on input. Based on the requested order of the
   *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
   *  to later solve Pa = b.
   *  
-  *  @param[in]  order        order of the polynomial ( 1 | 2 | 3 ), determines the number of columns
+  *  @param[in]  order        order of the polynomial ( 0 | 1 | 2 | 3 ), determines the number of columns
   *  @param[in]  nbr_rows     number of rows of P, i.e. the number of coordinates
   *  @param[in]  coordinates  cartesian coordinates
   *  @param[in]  reference    reference by which the patch will be shifted
@@ -284,27 +279,11 @@ void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
   *
  **/
 
-void set_2d_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordinates, double * reference, double *P );
+void set_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordinates, double * reference, double *P );
 
 /**  Determine the unknown coefficients used a least square fit
   *
-  *  Pairs of b(x,y) are provided on input. Based on the requested order of the
-  *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
-  *  to later solve Pa = b.
-  *
-  *  @param[in]  nbr_points  number of sampling (Gauss) points
-  *  @param[in]  nbr_coeff   number of coefficients of the polynomial
-  *  @param[in]  P           polynomial terms x, y, xy, ... for locations of Gauss points
-  *  @param[out] a           unknown coefficients
-  *  @param[in]  b           value at Gauss points
-  *
- **/
-
-void set_3d_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordinates, double * reference, double *P );
-
-/**  Determine the unknown coefficients used a least square fit
-  *
-  *  Pairs of b(x,y) are provided on input. Based on the requested order of the
+  *  Triples of b(x,y,z) are provided on input. Based on the requested order of the
   *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
   *  to later solve Pa = b.
   *  
@@ -318,22 +297,30 @@ void set_3d_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coord
 
 void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *P, double *a, double *b );
 
-/**  Set the polynomial terms x, y, xy, etc.
+/**  Returns the nbr_points weights for a given target location in the patch
   *
-  *  Pairs of locations (x,y) are provided on input. Based on the requested order of the
-  *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
-  *  to later solve Pa = b.
-  *
-  *  @param[in]  order        order of the polynomial ( 1 | 2 | 3 ), determines the number of columns
-  *  @param[in]  nbr_rows     number of rows of P, i.e. the number of coordinates
-  *  @param[in]  coordinates  cartesian coordinates
-  *  @param[in]  reference    reference by which the patch will be shifted
-  *  @param[out] P            returned matrix
+  *  @param[in] nbr_points  number of patch points for the polynomial
+  *  @param[in] nbr_coeff   number of coefficients of the polynomial
+  *  @param[in] Pt          polynomial terms evaluated at target location
+  *  @param[in] PT          matrix containing the polynomial terms evaluated at patch points
+  *  @param[in] PtMinvPT    weights for target point point
   *
  **/
 
-void gnomonic_projection ( unsigned nbr_points, double deg_lam_c, double deg_phi_c,
-                           double *deg_lam, double *deg_phi, double *x, double *y );
+void patch_weights ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double *PT, double *PtMinvPT );
+
+/**  Returns the value at a given target location in the patch
+  *
+  *  takes nbr_points weights calculated by patch_weights and the nbr_points
+  *  functions values at the patch points.
+  *
+  *  @param[in] nbr_points  number of patch points for the polynomial
+  *  @param[in] PtMinvPT    weights for target point point
+  *  @param[in] fi          function values at patch points
+  *
+ **/
+
+double patch_value ( unsigned nbr_points, double *PtMinPT, double *fi );
 
 /**  Returns a value at a given location in the patch
   *
@@ -341,15 +328,15 @@ void gnomonic_projection ( unsigned nbr_points, double deg_lam_c, double deg_phi
   *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
   *  to later solve Pa = b.
   *  
-  *  @param[in] nbr_points  number of points
+  *  @param[in] nbr_points  number of patch points for the polynomial
   *  @param[in] nbr_coeff   number of coefficients of the polynomial
-  *  @param[in] Pt          matrix P containing the polynomial term for the target
-  *  @param[in] P           matrix P containing the polynomial terms for the points
-  *  @param[in] fi          function value at points
+  *  @param[in] Pt          polynomial terms evaluated at target location
+  *  @param[in] PT          matrix containing the polynomial terms evaluated at patch points
+  *  @param[in] fi          function values at patch points
   *
  **/
 
-double patch_value ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double *P, double *fi );
+double patch_value_alt1 ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double *PT, double *fi );
 
 /**  Returns a value at a given location in the patch
   *
@@ -363,9 +350,7 @@ double patch_value ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double
   *
  **/
 
-double patch_value_alt ( unsigned nbr_coeff, double *P, double *a );
-
-double patch_value_short ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double *PT, double *fi );
+double patch_value_alt2 ( unsigned nbr_coeff, double *P, double *a );
 
 /**  Linear algebra: calculates the inverse of a matrix a of dim n x n.
   *

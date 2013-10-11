@@ -50,6 +50,8 @@
 #include "utils.h"
 #include "patch_recovery.h"
 
+extern void LLtoXYZ(double lon, double lat, double p_out[]);
+
 int main (void) {
 
   unsigned nbr_points;
@@ -57,15 +59,30 @@ int main (void) {
   int i, n, m, gauss_order;
   int count;
 
-  int gauss_order_start   = 1;  // min allowed 0
+  int gauss_order_start   = 0;  // min allowed 0
   int gauss_order_end     = 7;  // max allowed 7
-  int polynom_order_start = 1;  // min allowed 0
+  int polynom_order_start = 0;  // min allowed 0
   int polynom_order_end   = 3;  // max allowed 3
 
-  double *reference_location;      // location in reference element
+  double *triangle_location;    // location in real triangle
 
-  double *triangle_location; // location in real triangle
+  double *abscissa;             // location in reference element
   double reference[3];
+  double target_location[3];
+
+  double rms_error[8][4];
+  double error[8][4];
+  double rms;
+
+  /* trigger of the number of target points investigated */
+
+  int ndim = 10;
+  int mdim = 10;
+
+  double dx, dy;
+
+  dx = 2.0/ndim;
+  dy = 2.0/ndim;
 
   /* patch recovery test
      -------------------
@@ -137,24 +154,14 @@ int main (void) {
 
 #define NUM_CELLS 13
 
-  double fscale = 1.0; // scaling of field values
-#ifndef GNOMONIC
-  double cscale = 1.0; // scaling of coordinate space
-#endif
-
   unsigned nbr_sampling_points;
 
   unsigned static num_cells = NUM_CELLS;
 
-  double node_coordinates_lon[NUM_CELLS-1] = { 1.0, 3.0, 5.0,
-                                               0.0, 2.0, 4.0, 6.0, 
-                                               1.0, 3.0, 5.0,
-                                               2.0, 4.0 };
-
-  double node_coordinates_lat[NUM_CELLS-1] = { 0.0, 0.0, 0.0,
-                                               2.0, 2.0, 2.0, 2.0, 
-                                               4.0, 4.0, 4.0,
-                                               6.0, 6.0 };
+  double node_coordinates[2*(NUM_CELLS-1)] = { 1.0, 0.0, 3.0, 0.0, 5.0, 0.0,
+                                               0.0, 2.0, 2.0, 2.0, 4.0, 2.0, 6.0, 2.0,
+                                               1.0, 4.0, 3.0, 4.0, 5.0, 4.0,
+                                               2.0, 6.0, 4.0, 6.0 };
 
   unsigned connectivity[3*NUM_CELLS] = { 0,  4,  3,
                                          0,  1,  4,
@@ -176,40 +183,11 @@ int main (void) {
                                    2.0, 3.0, 3.0, 4.0, 4.0,
                                    3.0, 4.0, 4.0 };
 
-  double node_value[NUM_CELLS-1] = { 1.5, 2.5, 3.5,
-                                     1.5, 2.5, 3.5, 4.5,
-                                     2.5, 3.5, 4.5,
-                                     3.5, 4.5 };
-
   /* double cell_value[NUM_CELLS] = { 2.0, 2.0, 2.0, 2.0, 2.0,
                                   2.0, 2.0, 2.0, 2.0, 2.0,
                                   2.0, 2.0, 2.0 }; */
 
   struct grid_cell cell[NUM_CELLS];
-
-#ifdef GNOMONIC
-
-  double gnomonic_lon[NUM_CELLS-1];
-  double gnomonic_lat[NUM_CELLS-1];
-
-  double center_lon =  node_coordinates_lon[4];
-  double center_lat =  node_coordinates_lat[4];
-
-  gnomonic_projection ( num_cells-1, center_lon, center_lat,
-                        node_coordinates_lon, node_coordinates_lat,
-                        gnomonic_lon, gnomonic_lat );
-  
-  for ( i = 0; i < num_cells-1; ++i ) node_coordinates_lon[i] = gnomonic_lon[i];
-  for ( i = 0; i < num_cells-1; ++i ) node_coordinates_lat[i] = gnomonic_lat[i];
-
-#else
-
-  for ( i = 0; i < num_cells-1; ++i ) node_coordinates_lon[i] *= cscale;
-  for ( i = 0; i < num_cells-1; ++i ) node_coordinates_lat[i] *= cscale;
-
-#endif
-
-  for ( i = 0; i < num_cells; ++i ) cell_value[i] *= fscale;
 
   for ( i = 0; i < num_cells; ++i ) {
 
@@ -219,12 +197,10 @@ int main (void) {
 
     for ( n = 0; n < 3; ++n ) {
       int ci = connectivity[i*3+n];
-      cell[i].coordinates_x[n] = node_coordinates_lon[ci];
-      cell[i].coordinates_y[n] = node_coordinates_lat[ci];
+      cell[i].coordinates_x[n] = node_coordinates[ci*2+0];
+      cell[i].coordinates_y[n] = node_coordinates[ci*2+1];
     }
   }
-
-  double target_location[2];
 
   unsigned gauss_order_min = 0;
   unsigned gauss_order_max = 0;
@@ -233,265 +209,239 @@ int main (void) {
   unsigned poly_order_max = 0;
 
   double test;
-  double ref_value;
-
-  double error_min =  999.0;
-  double error_max = -999.0;
-  double error_rel;
-
-  double error[8][4];
-  double rms_error[8][4];
-  double rms;
-
-  double dx, dy;
+  double error_min = 9999999.9;;
+  double error_max = -9999999.9;;
+  double error_rel = 0.0;
 
   unsigned polynom_order;
 
-  /* reference origin for the patch */
+  /* Convert above cell coordinates into rad */
 
-  reference[0] = node_coordinates_lon[4];
-  reference[1] = node_coordinates_lat[4];
-
-  for ( gauss_order = gauss_order_start; gauss_order <= gauss_order_end; ++gauss_order ) {
-    for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order ) {
-      error[gauss_order][polynom_order] = 0.0;
+  for ( i = 0; i < num_cells; ++i ) {
+    for ( n = 0; n < 3; ++n ) {
+      cell[i].coordinates_x[n] *= rad;
+      cell[i].coordinates_y[n] *= rad;
     }
   }
 
+  /* Set the reference coordinates for the patch */
+
+  double reference_tmp[2];
+
+  reference_tmp[0] = node_coordinates[4*2];
+  reference_tmp[1] = node_coordinates[4*2+1];
+
+  reference_to_triangle ( 1, cell[7], reference_tmp, reference );
+
+  for ( gauss_order = gauss_order_start; gauss_order <= gauss_order_end; ++gauss_order )
+    for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order )
+       error[gauss_order][polynom_order] = 0.0;
+
+  /* Start main loops */
+
   for ( gauss_order = gauss_order_start; gauss_order <= gauss_order_end; ++gauss_order ) {
-    for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order ) {
+     for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order ) {
 
-      if ( gauss_order > 0 ) {
+        if ( gauss_order > 0 ) {
 
-        /* Get Gauss integration points on the reference triangle
-           and transform them to the patch elements */
+           nbr_points = get_number_of_quadrature_points (gauss_order);
 
-        nbr_points = get_number_of_quadrature_points (gauss_order);
+           abscissa = malloc ( 2 * nbr_points * sizeof(*abscissa) );
 
-        reference_location = malloc ( 2* nbr_points * sizeof(*reference_location) );
+           nbr_sampling_points = num_cells * nbr_points;
 
-        nbr_sampling_points = num_cells * nbr_points;
-
-        triangle_gauss_legendre ( gauss_order, reference_location );
-      }
-
-      else
-
-        nbr_sampling_points = num_cells - 1;
-
-      /* Get coordinates and function values on each sampling point
-
-      For simplicity we first assume that we have a P0 element,
-      i.e. the value is constant of the whole element. */
-
-      double *gauss_values;
-      gauss_values = malloc ( nbr_sampling_points * sizeof*(gauss_values) );
-
-      triangle_location = malloc ( 2* nbr_sampling_points * sizeof(*triangle_location) );
-
-      if ( gauss_order == 0 ) {
-        for ( i = 0; i < nbr_sampling_points; ++ i ) {
-          triangle_location[i*nbr_sampling_points+0] = node_coordinates_lon[i];
-          triangle_location[i*nbr_sampling_points+1] = node_coordinates_lat[i];
-          gauss_values[i] = node_value[i];
+           triangle_gauss_legendre ( gauss_order, abscissa );
         }
-      }
-      else {
-        for ( i = 0; i < num_cells; ++ i ) {
-          reference_to_triangle ( nbr_points, cell[i], reference_location, &triangle_location[i*nbr_points] );
-          for ( n = 0; n < nbr_points; ++n ) {
-            gauss_values[i*nbr_points+n] = cell_value[i];
-          }
+
+        else
+
+           nbr_sampling_points = num_cells - 1;
+
+        /* Get the gauss integration points (triangle_location)
+          and values (gauss_values) at each integration point
+          for each cell in the patch.
+
+          For simplicity we first assume that we have a P0 element,
+          i.e. the value is constant of the whole element. */
+
+        double *gauss_values = malloc ( nbr_sampling_points * sizeof(*gauss_values) );
+
+        triangle_location = malloc ( 3 * nbr_sampling_points * sizeof(*triangle_location) );
+
+        if ( gauss_order == 0 ) {
+           // for more clarity this should better be the cell centers
+           for ( i = 0; i < nbr_sampling_points; ++ i ) {
+              LLtoXYZ( node_coordinates[2*i]*rad, node_coordinates[2*i+1]*rad, &triangle_location[i*3] );
+              gauss_values[i] = cell_value[i];
+           }
         }
-      }
 
-      /*                                  Minimize Pa = b
+        else {
 
-      Construct matrix P
+           double * abscissa_3d = malloc ( 3 * nbr_points * sizeof(*abscissa) );
 
-      1st order polynomial f(x,y) = a0 + a1 * x + a2 * y
-      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * xy + a4 * x� + a5 * y�
-      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + ...                         + ... + y�
+           for ( i = 0; i < nbr_points; ++ i ) {
+              abscissa_3d[i*3+0] = abscissa[i*2+0];
+              abscissa_3d[i*3+1] = abscissa[i*2+1];
+              abscissa_3d[i*3+2] = 0.0;
+           }
 
-      As we are finally working on the sphere we may to extend this to 3D
+           for ( i = 0; i < num_cells; ++ i ) {
+              reference_to_triangle ( nbr_points, cell[i], abscissa_3d, &triangle_location[i*3*nbr_points] );
+              for ( n = 0; n < nbr_points; ++n )
+                 gauss_values[i*nbr_points+n] = cell_value[i];
+           }
 
-      1st order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z
-      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z + a4 * xy + a5* xz + a6 * yz + a7 * x� + a8 * y� + a9 * z�
-      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z +  ...  + ai * z�
+           free (abscissa_3d);
+        }
 
-      */
+        /* Here we now loop over a whole set of target points all of which are located inside source element 7 */
 
-      unsigned nbr_coeff = 2 * polynom_order + pow(2, polynom_order-1);
- 
-      nbr_coeff = MAX(1,nbr_coeff);
+        count = 0;
+        double *target_pterm;
 
-      /* Polynomial terms P and unkwown coefficients a */
+        unsigned nbr_coeff = get_nbr_polynomial_coefficients ( 3, polynom_order );
 
-      double*P;
-      P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
+        rms = 0.0;
 
-      set_2d_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
+        /* a sufficient number of sampling points is required to get reasonable results */
 
-      double*a;
-      a = malloc ( nbr_coeff * sizeof(*a) );
+        if ( nbr_sampling_points >= 2 * nbr_coeff ) {
 
-      /* P is fixed over time and can be stored for each patch as
-         long as the grid does notchange during the time of integration.
-         The gauss_values are the current values of the interpolation
-         source field at a particular time step and does chenge with time.
+           /* Determine Polynomial terms P for each integration point */
 
-         So do the a's.
+           double *P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
 
-         Is there a clever way to administer the patches ?
+           set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
 
-         During the interpolation this is what we have to do:
+           double *target_pterm = malloc ( nbr_coeff * sizeof(*target_pterm) );
 
-         1st) Get the new a's
+           double *weights = malloc ( nbr_sampling_points * sizeof(*weights) );
 
-         Attention: P and gauss_values get overwritten!
+           for ( n = 0; n <= ndim; ++n ) {
+              for ( m = 0; m <= mdim; ++m ) {
 
-      */
+                 if ( abs(n-ndim/2)*dx + 0.5*m*dy <= 1.0 ) {
 
-      get_polynomial_coefficients ( nbr_sampling_points, nbr_coeff, P, gauss_values, a );
+                    /* the reference value to compare with has the following characteristics:
 
-      /* 2nd) Get the P for the target point */
-
-      count = 0;
-      double *target_pterm;
-      target_pterm = malloc ( nbr_coeff * sizeof(*target_pterm) );
-
-      int ndim = 10;
-      int mdim = 10;
-
-      dx = 2.0/ndim;
-      dy = 2.0/ndim;
-
-      /* Here we now loop over a whole set of target points all of which are located inside source element 7 */
-
-      rms = 0.0;
-
-      for ( n = 0; n <= ndim; ++n ) {
-        for ( m = 0; m <= mdim; ++m ) {
-
-          if ( abs(n-ndim/2)*dx + 0.5*m*dy <= 1.0 ) {
-
-            target_location[0] = 3.0 + (n-ndim/2)*dx;
-            target_location[1] = 2.0 + m*dy;
-
-            /* the reference value to compare with has the following characteristics:
-
-                 1.5  2.0  2.5  3.0
-               1.0  1.5  2.0  2.5  3.0
-                 1.0  1.5  2.0  2.5  3.0
-                   1.0  1.5  2.0  2.5  3.0
-                     1.0  1.5  2.0  2.5  3.0
+                         1.5  2.0  2.5  3.0
                        1.0  1.5  2.0  2.5  3.0
-                         1.0  1.5  2.0  2.5 
-            */
+                         1.0  1.5  2.0  2.5  3.0
+                           1.0  1.5  2.0  2.5  3.0
+                             1.0  1.5  2.0  2.5  3.0
+                               1.0  1.5  2.0  2.5  3.0
+                                 1.0  1.5  2.0  2.5
+                     */
 
-            ref_value = fscale * ( 1.0 + 0.5 * target_location[0] + 0.25 * target_location[1] );
+                    target_location[0] = 3.0 + (n-ndim/2)*dx;
+                    target_location[1] = 2.0 + m*dy;
 
-#ifdef GNOMONIC
+                    double ref_value = ( 1.0 + 0.5 * target_location[0] + 0.25 * target_location[1] );
 
-            double *target_lon = malloc(1*sizeof(double));
-            double *target_lat = malloc(1*sizeof(double));
+                    /* Set location of target in 3D Cartesian */
 
-            target_lon[0] = target_location[0];
-            target_lat[0] = target_location[1];
+                    LLtoXYZ( target_location[0]*rad, target_location[1]*rad, target_location );
 
-            gnomonic_projection ( 1, center_lon, center_lat,
-                                  target_lon, target_lat,
-                                  gnomonic_lon, gnomonic_lat );
+                    /* 2nd) Get the P for the target point */
 
-            free(target_lon);
-            free(target_lat);
+                    set_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
 
-            target_location[0] = gnomonic_lon[0];
-            target_location[1] = gnomonic_lat[0];
-#else
-            target_location[0] *= cscale;
-            target_location[1] *= cscale;
-#endif
-            set_2d_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
+                    /* 3rd) Get the new value at the target point */
 
-            /* 3rd) Get the interpolated value for the target point */
+                    patch_weights ( nbr_sampling_points, nbr_coeff, target_pterm, P, weights );
 
-            double value_alt = patch_value_alt ( nbr_coeff, target_pterm, a );
+                    double value = patch_value ( nbr_sampling_points, weights, gauss_values );
 
-            error_rel = fabs(value_alt-ref_value) / ref_value * 100.0;
+                    error_rel = fabs(value-ref_value) / ref_value * 100.0;
 
-            error[gauss_order][polynom_order] += error_rel;
-            rms += (value_alt-ref_value) * (value_alt-ref_value);
-            count++;
+                    error[gauss_order][polynom_order] += error_rel;
+                    rms += (value-ref_value) * (value-ref_value);
+                    count++;
+                 }
+              }
+           }
 
-            //printf ("lon lat: %f %f, ref_value %f value %f\n",
-            //      target_location[0], target_location[1], ref_value, value);
-          }
+           free(target_pterm);
+           free(P);
+           free(weights);
+
+           error[gauss_order][polynom_order] /= (double) count;
+           rms /= (double) count;
+           rms_error[gauss_order][polynom_order] = sqrt(rms);
         }
-      }
-      error[gauss_order][polynom_order] /= count;
-      rms /= count;
+        else
+           printf ("skipped gauss order %d polynom order %d\n", gauss_order, polynom_order );
 
-      rms_error[gauss_order][polynom_order] = sqrt(rms);
+        free(gauss_values);
+        free(triangle_location);
 
-      free(target_pterm);
+        if ( gauss_order > 0 ) free(abscissa);
+     }
+  }
 
-      free(gauss_values);
-      free(P);
-      free(a);
-
-      free(triangle_location);
-
-      if ( gauss_order > 0 ) free(reference_location);
-    }
+  for ( i = 0; i < num_cells; ++ i ) {
+     free(cell[i].coordinates_x);
+     free(cell[i].coordinates_y);
   }
 
   /* Analyse error results */
 
   for ( gauss_order = gauss_order_start; gauss_order <= gauss_order_end; ++gauss_order ) {
-    for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order ) {
+     for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order ) {
 
-      test = MIN(error_min,error[gauss_order][polynom_order]) ;
+        nbr_points = get_number_of_quadrature_points (gauss_order);
+        nbr_sampling_points = num_cells * nbr_points;
 
-      if ( test < error_min ) {
-        error_min = test;
-        gauss_order_min = gauss_order;
-        poly_order_min  = polynom_order;
-      }
+        unsigned nbr_coeff = get_nbr_polynomial_coefficients ( 3, polynom_order );
 
-      test = MAX(error_max,error[gauss_order][polynom_order]);
+        if ( nbr_sampling_points >= 2 * nbr_coeff ) {
 
-      if ( test > error_max ) {
-        error_max = test;
-        gauss_order_max = gauss_order;
-        poly_order_max  = polynom_order;
-      }
-    }
+           test = MIN(error_min,error[gauss_order][polynom_order]) ;
+
+           if ( test < error_min ) {
+              error_min = test;
+              gauss_order_min = gauss_order;
+              poly_order_min  = polynom_order;
+           }
+
+           test = MAX(error_max,error[gauss_order][polynom_order]);
+
+           if ( test > error_max ) {
+              error_max = test;
+              gauss_order_max = gauss_order;
+              poly_order_max  = polynom_order;
+           }
+        }
+     }
   }
 
   printf ("%i points considered\n", count);
 
   for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order ) {
-    for ( gauss_order = gauss_order_start; gauss_order <= gauss_order_end; ++gauss_order ) {
-      if ( gauss_order == gauss_order_min && polynom_order == poly_order_min )
-        printf (ANSI_COLOR_GREEN
-                "mean error for gauss order %i with polynomial fit of degree %i is %f per cent, rms error %f" ANSI_COLOR_RESET "\n",
-                gauss_order, polynom_order, error[gauss_order][polynom_order], rms_error[gauss_order][polynom_order] );
-      else if ( gauss_order == gauss_order_max && polynom_order == poly_order_max )
-        printf (ANSI_COLOR_RED
-                "mean error for gauss order %i with polynomial fit of degree %i is %f per cent, rms error %f"ANSI_COLOR_RESET "\n",
-                gauss_order, polynom_order, error[gauss_order][polynom_order], rms_error[gauss_order][polynom_order]);
-      else
-        printf ("mean error for gauss order %i with polynomial fit of degree %i is %f per cent, rms error %f\n",
-                gauss_order, polynom_order, error[gauss_order][polynom_order], rms_error[gauss_order][polynom_order]);
-    }
-  }
+     for ( gauss_order = gauss_order_start; gauss_order <= gauss_order_end; ++gauss_order ) {
 
-  for ( i = 0; i < num_cells; ++ i ) {
-    free(cell[i].coordinates_x);
-    free(cell[i].coordinates_y);
-  }
+        nbr_points = get_number_of_quadrature_points (gauss_order);
+        nbr_sampling_points = num_cells * nbr_points;
 
+        unsigned nbr_coeff = get_nbr_polynomial_coefficients ( 3, polynom_order );
+
+        if ( nbr_sampling_points >= 2 * nbr_coeff ) {
+
+           if ( gauss_order == gauss_order_min && polynom_order == poly_order_min )
+              printf (ANSI_COLOR_GREEN
+                    "mean error for gauss order %i with polynomial fit of degree %i is %f per cent, rms error %f" ANSI_COLOR_RESET "\n",
+                    gauss_order, polynom_order, error[gauss_order][polynom_order], rms_error[gauss_order][polynom_order] );
+           else if ( gauss_order == gauss_order_max && polynom_order == poly_order_max )
+              printf (ANSI_COLOR_RED
+                    "mean error for gauss order %i with polynomial fit of degree %i is %f per cent, rms error %f"ANSI_COLOR_RESET "\n",
+                    gauss_order, polynom_order, error[gauss_order][polynom_order], rms_error[gauss_order][polynom_order]);
+           else
+              printf ("mean error for gauss order %i with polynomial fit of degree %i is %f per cent, rms error %f\n",
+                    gauss_order, polynom_order, error[gauss_order][polynom_order], rms_error[gauss_order][polynom_order]);
+        }
+     }
+  }
   return TEST_EXIT_CODE;
 }
 
