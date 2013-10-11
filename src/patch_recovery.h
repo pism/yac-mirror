@@ -169,12 +169,11 @@ unsigned get_number_of_quadrature_points ( unsigned order );
 
 /**  Number of coefficients of the polynom
   *
-  *  @param[in]  dim       dimension of the polynomial (2D or 3D)
   *  @param[in]  order     order of the polynomial
   *
  **/
 
-unsigned get_nbr_polynomial_coefficients ( int dim, int order );
+unsigned get_nbr_polynomial_coefficients ( int order );
 
 /**  Conversion of Gaussian Quadrature points in 3D
   *

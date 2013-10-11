@@ -44,6 +44,20 @@
 #include "utils.h"
 #include "patch_recovery.h"
 
+/* some static numbers */
+
+static unsigned const nbr_gauss_points[8] = {0,1,3,4,6,7,12,13};
+
+unsigned get_number_of_quadrature_points ( unsigned order ) {
+  return nbr_gauss_points[order];
+}
+
+static unsigned const nbr_polynomial_coefficients[4] = {1,4,10,20};
+
+unsigned get_nbr_polynomial_coefficients ( int order ) {
+  return nbr_polynomial_coefficients[order];
+}
+
 /* Abscissa (and weights) for 2D elements */
 
 void linear_gauss_legendre ( unsigned order, double * abscissa ) {
@@ -264,12 +278,6 @@ void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
 
 /* ------------ unit triangle ------------- */
 
-static unsigned const nbr_gauss_points[8] = {0,1,3,4,6,7,12,13};
-
-unsigned get_number_of_quadrature_points ( unsigned order ) {
-  return nbr_gauss_points[order];
-}
-
 void tri_2d_locations ( unsigned order, unsigned nbr_points, double * locations ) {
 
   unsigned i;
@@ -342,13 +350,6 @@ void triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
                                     + A[j*dim+1] * ( transformed_location[i*dim+1] - d_[1] )
                                     + A[j*dim+2] * ( transformed_location[i*dim+2] - d_[2] );
 }
-
-static unsigned const nbr_polynomial_coefficients[2][4] = {{1,3,6,10},{1,4,10,20}};
-
-unsigned get_nbr_polynomial_coefficients ( int dim, int order ) {
-  return nbr_polynomial_coefficients[dim-2][order];
-}
-
 
 void set_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordinates, double * reference, double *P ) {
 
@@ -468,13 +469,13 @@ void patch_weights ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double
         PtMinvPT[n] += Pt[k] * MinvPT[n*nbr_coeff+k];
 }
 
-double patch_value ( unsigned nbr_points, double *weight, double *fi ) {
+double patch_value ( unsigned nbr_points, double *PtMinvPT, double *fi ) {
 
    unsigned n;
    double value = 0.0;
 
-   for ( n = 0; n < nbr_points; ++n )
-      value += weight[n] * fi[n];
+   for ( n = 0; n < nbr_points; ++n ) value += PtMinvPT[n] * fi[n];
+
    return value;
 }
 

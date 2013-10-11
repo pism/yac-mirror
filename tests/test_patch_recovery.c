@@ -254,6 +254,7 @@ int main (void) {
 
   free (test_location);
   free (abscissa);
+  free (abscissa_3d);
   free (triangle_location);
 
   free (test_cell.coordinates_x);
@@ -455,9 +456,9 @@ int main (void) {
         double * abscissa_3d = malloc ( 3 * nbr_points * sizeof(*abscissa_3d) );
 
         for ( i = 0; i < nbr_points; ++ i ) {
-           abscissa_3d[i*3+0] = abscissa[i*2+0];
-           abscissa_3d[i*3+1] = abscissa[i*2+1];
-           abscissa_3d[i*3+2] = 0.0;
+           abscissa_3d[i*dim3+0] = abscissa[i*dim2+0];
+           abscissa_3d[i*dim3+1] = abscissa[i*dim2+1];
+           abscissa_3d[i*dim3+2] = 0.0;
         }
 
         for ( i = 0; i < num_cells; ++ i ) {
@@ -465,33 +466,24 @@ int main (void) {
           for ( n = 0; n < nbr_points; ++n )
             gauss_values[i*nbr_points+n] = cell_value[i];
         }
-
+        free (abscissa);
         free (abscissa_3d);
       }
+      /* Get the value for the target points via polynomial fit */
 
-      /*                                  Minimise Pa = b
-
-      Construct matrix P
-
-      1st order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z
-      2nd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z + a4 * xy + a5* xz + a6 * yz + a7 * x^2 + a8 * y^2 + a9 * z^2
-      3rd order polynomial f(x,y) = a0 + a1 * x + a2 * y + a3 * z +  ...  + ai * z^3
-
-      */
-
-      unsigned nbr_coeff = get_nbr_polynomial_coefficients ( 3, polynom_order );
+      unsigned nbr_coeff = get_nbr_polynomial_coefficients ( polynom_order );
 
       /* a sufficient number of sampling points is required to get reasonable results */
 
       if ( nbr_sampling_points >= 2 * nbr_coeff ) {
 
-         /* Determine Polynomial terms P for each integration point */
+         /* 1st) Determine Polynomial terms P for each integration point */
 
          double *P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
 
          set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
 
-         /* 2nd) Get the P for the target point */
+         /* 2nd) Get the polynomial for the target point */
 
          double *target_pterm = malloc ( nbr_coeff * sizeof(*target_pterm) );
 
@@ -542,6 +534,8 @@ int main (void) {
 
          double value_alt2 = patch_value_alt2 ( nbr_coeff, target_pterm, a );
 
+         /* Check the error */
+
          error_rel = fabs(value_alt2-cell_value[7]) / cell_value[7] * 100.0;
 #ifdef VERBOSE
          printf ("Gauss order %i, Polynom order %i : rel. error %f percent\n", gauss_order, polynom_order, error_rel );
@@ -568,17 +562,13 @@ int main (void) {
             printf ("value at test point %f %f %f is %f\n", target_location[0], target_location[1], target_location[2], value );
             PUT_ERR("error in patch recovery, rel error too large \n");
          }
-
          free(target_pterm);
+         free(weights);
          free(P);
          free(a);
-
       }
-
       free(gauss_values);
       free(triangle_location);
-
-      if ( gauss_order > 0 ) free(abscissa);
     }
   }
 

@@ -46,17 +46,19 @@
 #include <math.h>
 
 #include "grid.h"
-#include "tests.h"
 #include "utils.h"
 #include "patch_recovery.h"
 
 extern void LLtoXYZ(double lon, double lat, double p_out[]);
 
-int main (void) {
+int main () {
 
   unsigned nbr_points;
 
-  int i, n, m, gauss_order;
+  int i, n, m;
+  unsigned gauss_order;
+  unsigned polynom_order;
+
   int count;
 
   int gauss_order_start   = 0;  // min allowed 0
@@ -79,10 +81,19 @@ int main (void) {
   int ndim = 10;
   int mdim = 10;
 
-  double dx, dy;
+  double dx = 2.0/ndim;
+  double dy = 2.0/ndim;
 
-  dx = 2.0/ndim;
-  dy = 2.0/ndim;
+  unsigned gauss_order_min = 0;
+  unsigned gauss_order_max = 0;
+
+  unsigned poly_order_min  = 0;
+  unsigned poly_order_max  = 0;
+
+  double error_min =  9999999.9;
+  double error_max = -9999999.9;
+
+  double error_rel = 0.0;
 
   /* patch recovery test
      -------------------
@@ -94,24 +105,22 @@ int main (void) {
      if we take the average of all surrounding cells for a particular node.
      In this case we can exactly reproduce the linear function.
 
-     The constant 0 order polynomial does not work at all. The error remains
+     With constant 0 order polynomial the error remains
      constant and high for all sets of Gauss points.
 
-     When moving to Gauss points, linear and quadratic fits give best
-     results. There is no benefit in using a higher order of Gauss points.
-     Best results are already obtained with order 1 Gauss points, i.e. one Gauss point
-     in the centre of each element. This is no surprise as this seems
-     to best fit the P0-type elements that we consider here. The 2nd order
-     polynomial fit outperforms the linear one. It is not clear why
-     the 3rd order polynomial gives (1 order magnitude) worse results.
+     When moving to Gauss points, the linear fits give best results.
+     There is no benefit in using a higher order of Gauss points.
+
+     For this example higher order polynomial give worse results. This
+     is expected as our test function has a linear dependency. 2nd and
+     3rd order polynomial produce errors on the same order.
 
      Here we consider a whole set of target points which all are located
      inside triangle 7. For individual points a much smaller error can be
      obtained with a combination which differs from the one finally selected
      (marked in green) based on the results for the whole set.
 
-   Define a patch of triangles 
-
+     Define a patch of triangles
 
      |     Element numbers are given in the middle of the triangles
      |     Node number are given at each node
@@ -183,9 +192,7 @@ int main (void) {
                                    2.0, 3.0, 3.0, 4.0, 4.0,
                                    3.0, 4.0, 4.0 };
 
-  /* double cell_value[NUM_CELLS] = { 2.0, 2.0, 2.0, 2.0, 2.0,
-                                  2.0, 2.0, 2.0, 2.0, 2.0,
-                                  2.0, 2.0, 2.0 }; */
+  /* Construct cells */
 
   struct grid_cell cell[NUM_CELLS];
 
@@ -202,20 +209,7 @@ int main (void) {
     }
   }
 
-  unsigned gauss_order_min = 0;
-  unsigned gauss_order_max = 0;
-
-  unsigned poly_order_min = 0;
-  unsigned poly_order_max = 0;
-
-  double test;
-  double error_min = 9999999.9;;
-  double error_max = -9999999.9;;
-  double error_rel = 0.0;
-
-  unsigned polynom_order;
-
-  /* Convert above cell coordinates into rad */
+  /* Convert above cell coordinates into radian */
 
   for ( i = 0; i < num_cells; ++i ) {
     for ( n = 0; n < 3; ++n ) {
@@ -232,6 +226,8 @@ int main (void) {
   reference_tmp[1] = node_coordinates[4*2+1];
 
   reference_to_triangle ( 1, cell[7], reference_tmp, reference );
+
+  /* Initialise error */
 
   for ( gauss_order = gauss_order_start; gauss_order <= gauss_order_end; ++gauss_order )
     for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order )
@@ -258,18 +254,18 @@ int main (void) {
            nbr_sampling_points = num_cells - 1;
 
         /* Get the gauss integration points (triangle_location)
-          and values (gauss_values) at each integration point
-          for each cell in the patch.
+           and values (gauss_values) at each integration point
+           for each cell in the patch.
 
-          For simplicity we first assume that we have a P0 element,
-          i.e. the value is constant of the whole element. */
+           For simplicity we first assume that we have a P0 element,
+           i.e. the value is constant of the whole element. */
 
         double *gauss_values = malloc ( nbr_sampling_points * sizeof(*gauss_values) );
 
         triangle_location = malloc ( 3 * nbr_sampling_points * sizeof(*triangle_location) );
 
         if ( gauss_order == 0 ) {
-           // for more clarity this should better be the cell centers
+           // for more clarity this should better be the cell centres
            for ( i = 0; i < nbr_sampling_points; ++ i ) {
               LLtoXYZ( node_coordinates[2*i]*rad, node_coordinates[2*i+1]*rad, &triangle_location[i*3] );
               gauss_values[i] = cell_value[i];
@@ -300,7 +296,7 @@ int main (void) {
         count = 0;
         double *target_pterm;
 
-        unsigned nbr_coeff = get_nbr_polynomial_coefficients ( 3, polynom_order );
+        unsigned nbr_coeff = get_nbr_polynomial_coefficients ( polynom_order );
 
         rms = 0.0;
 
@@ -371,7 +367,7 @@ int main (void) {
            rms_error[gauss_order][polynom_order] = sqrt(rms);
         }
         else
-           printf ("skipped gauss order %d polynom order %d\n", gauss_order, polynom_order );
+           printf ("skipped gauss order %d polynomial order %d\n", gauss_order, polynom_order );
 
         free(gauss_values);
         free(triangle_location);
@@ -392,10 +388,13 @@ int main (void) {
 
         nbr_points = get_number_of_quadrature_points (gauss_order);
         nbr_sampling_points = num_cells * nbr_points;
+        if ( gauss_order == 0 ) nbr_sampling_points = num_cells - 1;
 
-        unsigned nbr_coeff = get_nbr_polynomial_coefficients ( 3, polynom_order );
+        unsigned nbr_coeff = get_nbr_polynomial_coefficients ( polynom_order );
 
         if ( nbr_sampling_points >= 2 * nbr_coeff ) {
+
+           double test;
 
            test = MIN(error_min,error[gauss_order][polynom_order]) ;
 
@@ -416,15 +415,16 @@ int main (void) {
      }
   }
 
-  printf ("%i points considered\n", count);
+  printf ("statistics are based on %d points\n", count);
 
   for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order ) {
      for ( gauss_order = gauss_order_start; gauss_order <= gauss_order_end; ++gauss_order ) {
 
         nbr_points = get_number_of_quadrature_points (gauss_order);
         nbr_sampling_points = num_cells * nbr_points;
+        if ( gauss_order == 0 ) nbr_sampling_points = num_cells - 1;
 
-        unsigned nbr_coeff = get_nbr_polynomial_coefficients ( 3, polynom_order );
+        unsigned nbr_coeff = get_nbr_polynomial_coefficients ( polynom_order );
 
         if ( nbr_sampling_points >= 2 * nbr_coeff ) {
 
@@ -442,7 +442,5 @@ int main (void) {
         }
      }
   }
-  return TEST_EXIT_CODE;
+  return 0;
 }
-
-
