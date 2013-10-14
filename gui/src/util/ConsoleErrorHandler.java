@@ -26,6 +26,22 @@ public class ConsoleErrorHandler implements ErrorHandler {
 	public static void verbose(String message) {
 		System.out.println(INFO + message);
 	}
+	
+	public static void error(Exception exception) {
+		System.err.println(ERROR + exception.getMessage());
+	}
+	
+	public static void fatalError(Exception exception) {
+		System.err.println(FATAL + exception.getMessage());
+	}
+	
+	public static void warning(Exception exception) {
+		System.err.println(WARNING + exception.getMessage());
+	}
+	
+	public static void verbose(Exception exception) {
+		System.err.println(INFO + exception.getMessage());
+	}
 
 	@Override
 	public void error(SAXParseException exception) throws SAXException {
@@ -41,5 +57,4 @@ public class ConsoleErrorHandler implements ErrorHandler {
 	public void warning(SAXParseException exception) throws SAXException {
 		System.err.println(WARNING + exception.getMessage());
 	}
-
-}
+} 

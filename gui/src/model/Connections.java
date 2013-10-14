@@ -6,198 +6,285 @@ import java.util.List;
 import util.Align;
 
 public class Connections {
-	
+
 	private List<Connection> connections;
 
 	public Connections() {
 		connections = new ArrayList<Connection>();
 	}
-	
+
 	public boolean isEmpty() {
 		return connections.isEmpty();
 	}
-	
+
 	public int size() {
 		return connections.size();
 	}
-	
+
 	/**
-	 * Adds given Connection to connections. Takes care of merging, in case a 
-	 * connection with the same source align and source index already exists.
+	 * Adds given Connection to the collection.
 	 * 
-	 * @param connection to be added
+	 * <p>
+	 * Takes care of preventing duplicate entries and unwanted combinations.
+	 * 
+	 * @param connection
+	 *            to be added
+	 * @throws IllegalConnectionException
+	 *             if unwanted combination or duplication occurs
 	 */
-	public void addConnection(Connection connection) {
-		Connection existing = getBySource(connection.getSourceAlign(), 
-				connection.getSourceIndex());
-		if (existing == null) {
-			connections.add(connection);
-		} else {
-			List<Integer> connectionTargets = connection.getTargetIndices();
-			List<Integer> targets = new ArrayList<Integer>(existing
-					.getTargetIndices());
-			if (!targets.contains(connection.getTargetIndices())) {
-				targets.addAll(connectionTargets);
-			}
-			Connection toBeAdded = new Connection(connection.getSourceAlign(), 
-					connection.getSourceIndex(), targets);
-			connections.remove(existing);
-			connections.add(toBeAdded);
+	public void addConnection(Connection connection)
+			throws IllegalConnectionException {
+
+		// unwanted case: connection already exists
+		if (contains(connection)) {
+			throw new IllegalConnectionException(connection.getSourceAlign(),
+					connection.getSourceIndex(), connection.getTargetIndex(),
+					"Connection already exists");
 		}
+
+		// unwanted case: connection with same target align, index exists
+		if (containsTarget(connection)) {
+			throw new IllegalConnectionException(connection.getSourceAlign(),
+					connection.getSourceIndex(), connection.getTargetIndex(),
+					"Connection with same target exists");
+		}
+
+		// unwanted case: source align, index == existing target align, index
+		if (containsSourceAsTarget(connection)) {
+			throw new IllegalConnectionException(connection.getSourceAlign(),
+					connection.getSourceIndex(), connection.getTargetIndex(),
+					"Connection exists that has the same target as the given connection's source");
+		}
+
+		// unwanted case: target align, index == existing source align, index
+		if (containsTargetAsSource(connection)) {
+			throw new IllegalConnectionException(connection.getSourceAlign(),
+					connection.getSourceIndex(), connection.getTargetIndex(),
+					"Connection exists that has the same source as the given connection's target");
+		}
+
+		// add connection
+		connections.add(connection);
 	}
-	
+
 	/**
-	 * Creates and adds a new Connection. If a connection with given sourceAlign 
-	 * and sourceIndex already exists, the targetIndex is added to its 
-	 * targetIndices list.
+	 * Creates a Connection and adds it to the collection.
 	 * 
-	 * @param sourceAlign	side of source (LEFT or RIGHT)
-	 * @param sourceIndex	index of source
-	 * @param targetIndex	index of target
+	 * <p>
+	 * Takes care of preventing duplicate entries and unwanted combinations.
+	 * 
+	 * @param connection
+	 *            to be added
+	 * @throws IllegalConnectionException
+	 *             if unwanted combination or duplication occurs
 	 */
-	public void addConnection(Align sourceAlign, int sourceIndex, 
-			int targetIndex) {
-		Connection connection = getBySource(sourceAlign, sourceIndex);
-		if (connection == null) {
-			connection = new Connection(sourceAlign, sourceIndex, targetIndex);
-			connections.add(connection);
-		} else {
-			List<Integer> targetIndices = connection.getTargetIndices();
-			if (!targetIndices.contains(targetIndex)) {
-				targetIndices.add(targetIndex);
-			}
-			connections.remove(connection);
-			connection = new Connection(sourceAlign, sourceIndex, 
-					targetIndices);
-			connections.add(connection);
-		}
+	public void addConnection(Align sourceAlign, int sourceIndex,
+			int targetIndex) throws IllegalConnectionException {
+		Connection connection = new Connection(sourceAlign, sourceIndex,
+				targetIndex);
+		addConnection(connection);
 	}
-	
+
 	/**
-	 * Removes Connection at given align and given index.
+	 * Removes Connections at given align and given index.
 	 * 
-	 * @param align side where to remove (LEFT or RIGHT)
-	 * @param index	index where to remove
+	 * @param align
+	 *            side where to remove (LEFT or RIGHT)
+	 * @param index
+	 *            index where to remove
 	 */
 	public void removeConnection(Align align, int index) {
-		// break: assumes that there is only 1 connection with these parameters
+		List<Connection> toBeRemoved = new ArrayList<Connection>();
 		for (Connection connection : connections) {
 			if (connection.getSourceAlign() == align
-					&& connection.containsAsSource(index)) {
-				connections.remove(connection);
-				break;
+					&& connection.getSourceIndex() == index) {
+				toBeRemoved.add(connection);
 			} else if (connection.getTargetAlign() == align
-					&& connection.containsAsTarget(index)) {
-				connections.remove(connection);
-				break;
+					&& connection.getTargetIndex() == index) {
+				toBeRemoved.add(connection);
 			}
 		}
+		connections.removeAll(toBeRemoved);
 	}
 
 	/**
 	 * Checks if there is a connection with source at align and index.
-	 *  
-	 * @param sourceAlign	side of source (LEFT or RIGHT)
-	 * @param sourceIndex	index of source
+	 * 
+	 * @param sourceAlign
+	 *            side of source (LEFT or RIGHT)
+	 * @param sourceIndex
+	 *            index of source
 	 * @return true if connection exists
 	 */
-	public boolean containsSource(Align sourceAlign, int sourceIndex) {
-		for (Connection connection : connections) {
-			if (!connection.getSourceAlign().equals(sourceAlign))
-				continue;
-			if (connection.containsAsSource(sourceIndex))
-				return true;
-		}
-		return false;
-	}
-	
+//	public boolean containsSource(Align sourceAlign, int sourceIndex) {
+//		for (Connection connection : connections) {
+//			if (!connection.getSourceAlign().equals(sourceAlign))
+//				continue;
+//			if (connection.containsAsSource(sourceIndex))
+//				return true;
+//		}
+//		return false;
+//	}
+
 	/**
-	 * Returns the Connection that has the specified align and index values 
-	 * either at source or at target.
+	 * Returns a list of those Connections that have the specified Align and 
+	 * index values either at source or at target.
 	 * 
-	 * @param align	side (LEFT or RIGHT) of source or target
-	 * @param index	index of source or target
+	 * @param align
+	 *            side (LEFT or RIGHT) of source or target
+	 * @param index
+	 *            index of source or target
 	 * @return connection with given attributes
 	 */
-	public Connection get(Align align, int index) {
-		Connection connected = null;
+	public List<Connection> getConnectionsAt(Align align, int index) {
+		List<Connection> connectionsAt = new ArrayList<Connection>();
 		for (Connection connection : connections) {
 			if (connection.getSourceAlign() == align
-					&& connection.containsAsSource(index)) {
-				return connection;
+					&& connection.getSourceIndex() == index) {
+				connectionsAt.add(connection);
 			} else if (connection.getTargetAlign() == align
-					&& connection.containsAsTarget(index)) {
-				return connection;
+					&& connection.getTargetIndex() == index) {
+				connectionsAt.add(connection);
 			}
 		}
-		return connected;
+		return connectionsAt;
 	}
-	
+
 	/**
-	 * Returns the Connection that has the specified sourceAlign and 
-	 * sourceIndex values.
-	 *   
-	 * @param sourceAlign	side of source (LEFT or RIGHT)
-	 * @param sourceIndex	index of source
+	 * Returns the Connection that has the specified sourceAlign and sourceIndex
+	 * values.
+	 * 
+	 * @param sourceAlign
+	 *            side of source (LEFT or RIGHT)
+	 * @param sourceIndex
+	 *            index of source
 	 * @return connection with given attributes, or null if it does not exist
 	 */
-	public Connection getBySource(Align sourceAlign, int sourceIndex) {
-		Connection toReturn = null;
-		for (Connection connection : connections) {
-			if (!connection.getSourceAlign().equals(sourceAlign))
-				continue;
-			if (connection.containsAsSource(sourceIndex))
-				toReturn = connection;
-		}
-		return toReturn;
-	}
-	
+//	public Connection getBySource(Align sourceAlign, int sourceIndex) {
+//		Connection toReturn = null;
+//		for (Connection connection : connections) {
+//			if (!connection.getSourceAlign().equals(sourceAlign))
+//				continue;
+//			if (connection.containsAsSource(sourceIndex))
+//				toReturn = connection;
+//		}
+//		return toReturn;
+//	}
+
 	/**
-	 * Checks if Connection exists that is either source or target at given 
+	 * Checks if Connection exists that is either source or target at given
 	 * align and given index.
 	 * 
-	 * @param align	side (LEFT or RIGHT) of source or target
-	 * @param index index of source or target
+	 * @param align
+	 *            side (LEFT or RIGHT) of source or target
+	 * @param index
+	 *            index of source or target
 	 * @return true if connection exists
 	 */
-	public boolean connectionExists(Align align, int index) {
+	public boolean hasConnectionAt(Align align, int index) {
 		for (Connection connection : connections) {
 			if (connection.getSourceAlign() == align
-					&& connection.containsAsSource(index)) {
+					&& connection.getSourceIndex() == index) {
 				return true;
 			} else if (connection.getTargetAlign() == align
-					&& connection.containsAsTarget(index)) {
+					&& connection.getTargetIndex() == index) {
 				return true;
 			}
 		}
 		return false;
 	}
-	
+
 	/**
-	 * Checks if a connection at given align and given index is a source.
+	 * Checks if collection contains a Connection with given source Align and
+	 * index.
 	 * 
-	 * @param align	which side (LEFT or RIGHT)
-	 * @param index	index of connection
-	 * @return true if connection is source, false if it is target, or if no 
-	 * connection exists
+	 * @param align
+	 *            which side (LEFT or RIGHT)
+	 * @param index
+	 *            index of source
+	 * @return true if connection with given source exists
 	 */
-	public boolean isSource(Align align, int index) {
-		if (!connectionExists(align, index)) {
-			return false;
-		}
+	public boolean hasSourceAt(Align align, int index) {
 		for (Connection connection : connections) {
 			if (connection.getSourceAlign() == align
-					&& connection.containsAsSource(index)) {
+					&& connection.getSourceIndex() == index) {
 				return true;
 			}
 		}
 		return false;
 	}
-	
+
 	/**
 	 * @return list of connections
 	 */
 	public List<Connection> getConnections() {
 		return connections;
+	}
+
+	// TODO new ones -> sort
+	// anything has to be public?
+
+	/**
+	 * Checks if collection contains given connection.
+	 * 
+	 * @param connection
+	 *            to be compared
+	 * @return true if given connection is contained
+	 */
+	private boolean contains(Connection connection) {
+		return connections.contains(connection);
+	}
+
+	/**
+	 * Checks if collection contains a connection with target Align and index
+	 * equal to target Align and index of given connection.
+	 * 
+	 * @param other
+	 *            to be compared
+	 * @return true if connection with target Align and index is already
+	 *         contained
+	 */
+	private boolean containsTarget(Connection other) {
+		for (Connection c : connections) {
+			if (c.getTargetAlign() == other.getTargetAlign()
+					&& c.getTargetIndex() == other.getTargetIndex()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Checks if collections contains a connection with target Align and index 
+	 * equal to source Align and index of given connection.
+	 * 
+	 * @param other	to be compared
+	 * @return true if source is contained as target
+	 */
+	private boolean containsSourceAsTarget(Connection other) {
+		for (Connection c : connections) {
+			if (c.getTargetAlign() == other.getSourceAlign()
+					&& c.getTargetIndex() == other.getSourceIndex()) {
+				return true;
+			}
+		}
+		return false;
+	}
+	
+	/**
+	 * Checks if collections contains a connection with source Align and index 
+	 * equal to target Align and index of given connection.
+	 * 
+	 * @param other	to be compared
+	 * @return true if target is contained as source
+	 */
+	private boolean containsTargetAsSource(Connection other) {
+		for (Connection c : connections) {
+			if (c.getSourceAlign() == other.getTargetAlign()
+					&& c.getSourceIndex() == other.getTargetIndex()) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

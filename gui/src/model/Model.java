@@ -212,7 +212,12 @@ public class Model {
 					.indexOf(targetTransientGridRef);
 
 			// create connection
-			connections.addConnection(sourceAlign, sourceIndex, targetIndex);
+			try {
+				connections
+						.addConnection(sourceAlign, sourceIndex, targetIndex);
+			} catch (IllegalConnectionException e) {
+				ConsoleErrorHandler.error(e);
+			}
 		}
 
 		// activeCoupleId
@@ -453,7 +458,7 @@ public class Model {
 	 * @return true if connection exists
 	 */
 	public boolean isConnected(Align align, int index) {
-		return connections.connectionExists(align, index);
+		return connections.hasConnectionAt(align, index);
 	}
 
 	/**
@@ -466,12 +471,12 @@ public class Model {
 	 * @return true if connection is source
 	 */
 	public boolean isSource(Align align, int index) {
-		return connections.isSource(align, index);
+		return connections.hasSourceAt(align, index);
 	}
 
 	/**
-	 * Gets the connection that has either source or target at given align and
-	 * given index.
+	 * Returns a list of all Connections starting or ending at given Align and 
+	 * index.
 	 * 
 	 * @param align
 	 *            which side (LEFT or RIGHT)
@@ -479,27 +484,24 @@ public class Model {
 	 *            index of TransientGridRef
 	 * @return connection at given align and index
 	 */
-	public Connection getConnection(Align align, int index) {
-		return connections.get(align, index);
+	public List<Connection> getConnectionsAt(Align align, int index) {
+		return connections.getConnectionsAt(align, index);
 	}
 
 	/**
-	 * Creates and saves new Connection from last selected TransientGridRef to
-	 * given align and index.
+	 * Creates and saves new Connection.
 	 * 
-	 * @param align
-	 *            target side (LEFT or RIGHT)
-	 * @param index
-	 *            target index
+	 * @param sourceAlign	LEFT or RIGHT
+	 * @param sourceIndex	of source component panel
+	 * @param targetIndex	of target component panel
 	 */
-	public void setConnection(Align align, int index) {
-		checkIndex(align, index);
-		int otherIndex = getHalf(align.getOther()).lastSelectedTransientPanelIndex;
-		if (otherIndex == NONE) {
-			throw new Error("Cannot create connection.");
+	public void setConnection(Align sourceAlign, int sourceIndex, int targetIndex) {
+		checkIndex(sourceAlign, sourceIndex);
+		try {
+			connections.addConnection(sourceAlign, sourceIndex, targetIndex);
+		} catch (IllegalConnectionException e) {
+			ConsoleErrorHandler.error(e);
 		}
-		// add Connection from there (has been selected first) to here
-		connections.addConnection(align.getOther(), otherIndex, index);
 	}
 
 	/**
@@ -585,6 +587,13 @@ public class Model {
 		}
 	}
 
+	/**
+	 * Checks if given index is in range of the array of TransientGridRefs of 
+	 * the component at given align.
+	 * 
+	 * @param align	LEFT or RIGHT
+	 * @param index	of transient panel
+	 */
 	private void checkIndex(Align align, int index) {
 		int size = getHalf(align).transientGridRefs.size();
 		if (index >= size) {
@@ -691,26 +700,31 @@ public class Model {
 	 * @return List of TransientCouple with default values
 	 */
 	private List<TransientCouple> createTransientCouple(Connection connection) {
-		List<TransientCouple> transientCouples = new ArrayList<TransientCouple>();
+		
 		int sourceIndex = connection.getSourceIndex();
+		int targetIndex = connection.getTargetIndex();
 		Align sourceAlign = connection.getSourceAlign();
+		Align targetAlign = connection.getTargetAlign();
+		
+		List<TransientCouple> transientCouples = new ArrayList<TransientCouple>();
+		
 		TransientGridRef sourceTgr = getHalf(sourceAlign).transientGridRefs
 				.get(sourceIndex);
+		TransientGridRef targetTgr = getHalf(targetAlign).transientGridRefs
+				.get(targetIndex);
 		int transientId = sourceTgr.getTransientRef();
+		// TODO check if sourceTgr.getTransientRef() == targetTgr.getTransientRef()
 		int sourceComponentRef = (sourceAlign == Align.LEFT ? 1 : 2);
-		int sourceTransientGridRefId = sourceTgr.getId();
-		for (int targetIndex : connection.getTargetIndices()) {
-			TransientGridRef targetTgr = getHalf(sourceAlign.getOther()).transientGridRefs
-					.get(targetIndex);
-			int targetTransienGridtRefId = targetTgr.getId();
-			TransientCouple transientCouple = new TransientCouple(transientId,
+		int sourceTransientGridRefId = sourceTgr.getId();		
+		int targetTransienGridtRefId = targetTgr.getId();
+		TransientCouple transientCouple = new TransientCouple(transientId,
 					sourceComponentRef, sourceTransientGridRefId,
 					targetTransienGridtRefId, defaultTimestep,
 					defaultInterpolationDoneBy, defaultInterpolations,
 					defaultMaskValue, defaultDebugMode,
 					defaultEnforceWriteRestart);
 			transientCouples.add(transientCouple);
-		}
+		
 		return transientCouples;
 	}
 }
