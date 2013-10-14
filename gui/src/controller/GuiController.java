@@ -557,15 +557,15 @@ public class GuiController {
 				glassPane);
 	}
 
-	@Deprecated
-	private void drawLine(Align sourceAlign, Align targetAlign,
-			int sourceIndex, int targetIndex) {
-		Point sourcePosition = getCheckBoxPosition(sourceAlign, sourceIndex);
-		Point targetPosition = getCheckBoxPosition(targetAlign, targetIndex);
-		glassPane.addLine(sourcePosition.x, sourcePosition.y, targetPosition.x,
-				targetPosition.y);
-		// TODO make arrow
-	}
+//	@Deprecated
+//	private void drawLine(Align sourceAlign, Align targetAlign,
+//			int sourceIndex, int targetIndex) {
+//		Point sourcePosition = getCheckBoxPosition(sourceAlign, sourceIndex);
+//		Point targetPosition = getCheckBoxPosition(targetAlign, targetIndex);
+//		glassPane.addLine(sourcePosition.x, sourcePosition.y, targetPosition.x,
+//				targetPosition.y);
+//		// TODO make arrow
+//	}
 
 	private void drawArrow(Align sourceAlign, Align targetAlign,
 			int sourceIndex, int targetIndex) {
@@ -582,7 +582,7 @@ public class GuiController {
 
 	private void removeLines(Align align, int index) {
 		Point position = getCheckBoxPosition(align, index);
-		glassPane.removeLinesAt(position.x, position.y);
+		glassPane.removeArrowsAt(position.x, position.y);
 	}
 
 }

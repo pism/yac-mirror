@@ -14,51 +14,48 @@ public class ConnectionsGlassPane extends JComponent {
 
 	private static final long serialVersionUID = -44283032161666229L;
 
-	private final List<Line> lines = new ArrayList<Line>();
+	/** list of arrows drawn on top of GUI */
 	private final List<Arrow> arrows = new ArrayList<Arrow>();
 	
+	/** @return true if no arrows exist */
 	public boolean isEmpty() {
-		return (lines.isEmpty() && arrows.isEmpty());
+		return (arrows.isEmpty());
 	}
 	
 	/**
-	 * Add line to GlassPane and draw it.
+	 * Adds an arrow to the GlassPane that points to the left.
 	 * 
-	 * @param x1 x of first point
-	 * @param y1 y of first point
-	 * @param x2 x of second point
-	 * @param y2 y of second point
+	 * @param x1	x coordinate of first point
+	 * @param y1	y coordinate of first point
+	 * @param x2	x coordinate of second point
+	 * @param y2	y coordinate of second point
 	 */
-	public void addLine(int x1, int y1, int x2, int y2) {
-        this.lines.add(new Line(x1, y1, x2, y2));
-        this.repaint();
-    }
-	
 	public void addArrowLeft(int x1, int y1, int x2, int y2) {
 		arrows.add(new ArrowRight(x1, y1, x2, y2));
 		this.repaint();
 	}
 	
+	/**
+	 * Adds an arrow to the GlassPane that points to the right.
+	 * 
+	 * @param x1	x coordinate of first point
+	 * @param y1	y coordinate of first point
+	 * @param x2	x coordinate of second point
+	 * @param y2	y coordinate of second point
+	 */
 	public void addArrowRight(int x1, int y1, int x2, int y2) {
 		arrows.add(new ArrowLeft(x1, y1, x2, y2));
 		this.repaint();
 	}
 	
 	/**
-	 * @return all Lines on GlassPane
-	 */
-	public List<Line> getLines() {
-		return lines;
-	}
-	
-	/**
-	 * If a line starts or ends at this point, remove it from GlassPane.
+	 * If an arrow starts or ends at this point, remove it from the GlassPane.
 	 * 
-	 * @param x of first or second point
-	 * @param y of first or second point
+	 * @param x	coordinate of point
+	 * @param y coordinate of point
 	 */
-	public void removeLinesAt(int x, int y) {
-		Iterator<Line> iterator = lines.iterator();
+	public void removeArrowsAt(int x, int y) {
+		Iterator<Arrow> iterator = arrows.iterator();
 		while (iterator.hasNext()) {
 			if (iterator.next().hasPoint(x, y)) {
 				iterator.remove();
@@ -68,7 +65,7 @@ public class ConnectionsGlassPane extends JComponent {
 	}
 
 	/**
-	 * Paint GlassPane with all specified lines.
+	 * Paint GlassPane with all specified arrows.
 	 */
 	/* (non-Javadoc)
 	 * @see javax.swing.JComponent#paintComponent(java.awt.Graphics)
@@ -76,57 +73,14 @@ public class ConnectionsGlassPane extends JComponent {
 	@Override
 	protected void paintComponent(Graphics graphics) {
 		super.paintComponent(graphics);
-        for(final Line l : lines) {
-            l.paint(graphics);
-        }
         for (final Arrow a : arrows) {
         	a.paint(graphics);
         }
 	}
 	
 	/**
-	 * Representation of connection line on GlassPane.
+	 * Abstract class representing an arrow on the GlassPane.
 	 */
-	public static class Line {
-		
-	    public final int x1;
-	    public final int x2;
-	    public final int y1;
-	    public final int y2;
-	    
-	    /**
-	     * @param x1 x of first point
-	     * @param y1 y of first point
-	     * @param x2 x of second point
-	     * @param y2 y of second point
-	     */
-	    public Line(int x1, int y1, int x2, int y2) {
-	        this.x1 = x1;
-	        this.x2 = x2;
-	        this.y1 = y1;
-	        this.y2 = y2;
-	    }
-	    
-	    /**
-	     * Draw this line.
-	     */
-	    public void paint(Graphics g) {
-	        g.drawLine(x1, y1, x2, y2);
-	    }
-	    
-	    /**
-	     * @param x of start or end point
-	     * @param y of start or end point
-	     * @return true if position is end or start point of this line
-	     */
-	    public boolean hasPoint(int x, int y) {
-	    	if ((x1 == x && y1 == y) || (x2 == x && y2 == y)) {
-	    		return true;
-	    	}
-	    	return false;
-	    }
-	}
-	
 	public abstract class Arrow {
 		
 		// line
@@ -141,6 +95,12 @@ public class ConnectionsGlassPane extends JComponent {
 		protected int x4;
 		protected int y4;
 		
+		/**
+		 * @param x1	x coordinate of first point
+		 * @param y1	y coordinate of first point
+		 * @param x2	x coordinate of second point
+		 * @param y2	y coordinate of second point
+		 */
 		public Arrow(int x1, int y1, int x2, int y2) {
 	        this.x1 = x1;
 	        this.x2 = x2;
@@ -149,13 +109,34 @@ public class ConnectionsGlassPane extends JComponent {
 	    }
 		
 		/**
-	     * Draw line (1) and head (2, 3).
+	     * Draw line and head.
 	     */
 	    public abstract void paint(Graphics g);
+	    
+	    /**
+	     * @param x coordinate of point
+	     * @param y coordinate of point
+	     * @return true if position is end or start point of this arrow
+	     */
+	    public boolean hasPoint(int x, int y) {
+	    	if ((x1 == x && y1 == y) || (x2 == x && y2 == y)) {
+	    		return true;
+	    	}
+	    	return false;
+	    }
 	}
 	
+	/**
+	 * Arrow that points to the right.
+	 */
 	public class ArrowRight extends Arrow {
 
+		/**
+		 * @param x1	x coordinate of first point
+		 * @param y1	y coordinate of first point
+		 * @param x2	x coordinate of second point
+		 * @param y2	y coordinate of second point
+		 */
 		public ArrowRight(int x1, int y1, int x2, int y2) {
 			super(x1, y1, x2, y2);
 			
@@ -197,8 +178,17 @@ public class ConnectionsGlassPane extends JComponent {
 	    }
 	}
 	
+	/**
+	 * Arrow that points to the left.
+	 */
 	public class ArrowLeft extends Arrow {
 
+		/**
+		 * @param x1	x coordinate of first point
+		 * @param y1	y coordinate of first point
+		 * @param x2	x coordinate of second point
+		 * @param y2	y coordinate of second point
+		 */
 		public ArrowLeft(int x1, int y1, int x2, int y2) {
 			super(x1, y1, x2, y2);
 			
