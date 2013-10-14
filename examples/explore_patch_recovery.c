@@ -238,9 +238,9 @@ int main () {
   for ( gauss_order = gauss_order_start; gauss_order <= gauss_order_end; ++gauss_order ) {
      for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order ) {
 
-        if ( gauss_order > 0 ) {
+        nbr_points = get_number_of_quadrature_points (gauss_order);
 
-           nbr_points = get_number_of_quadrature_points (gauss_order);
+        if ( gauss_order > 0 ) {
 
            abscissa = malloc ( 2 * nbr_points * sizeof(*abscissa) );
 
@@ -251,25 +251,20 @@ int main () {
 
         else
 
-           nbr_sampling_points = num_cells - 1;
+           nbr_sampling_points = num_cells;
 
         /* Get the gauss integration points (triangle_location)
-           and values (gauss_values) at each integration point
            for each cell in the patch.
 
            For simplicity we first assume that we have a P0 element,
            i.e. the value is constant of the whole element. */
 
-        double *gauss_values = malloc ( nbr_sampling_points * sizeof(*gauss_values) );
-
         triangle_location = malloc ( 3 * nbr_sampling_points * sizeof(*triangle_location) );
 
         if ( gauss_order == 0 ) {
            // for more clarity this should better be the cell centres
-           for ( i = 0; i < nbr_sampling_points; ++ i ) {
+           for ( i = 0; i < nbr_sampling_points; ++ i )
               LLtoXYZ( node_coordinates[2*i]*rad, node_coordinates[2*i+1]*rad, &triangle_location[i*3] );
-              gauss_values[i] = cell_value[i];
-           }
         }
 
         else {
@@ -282,11 +277,8 @@ int main () {
               abscissa_3d[i*3+2] = 0.0;
            }
 
-           for ( i = 0; i < num_cells; ++ i ) {
+           for ( i = 0; i < num_cells; ++ i )
               reference_to_triangle ( nbr_points, cell[i], abscissa_3d, &triangle_location[i*3*nbr_points] );
-              for ( n = 0; n < nbr_points; ++n )
-                 gauss_values[i*nbr_points+n] = cell_value[i];
-           }
 
            free (abscissa_3d);
         }
@@ -312,7 +304,7 @@ int main () {
 
            double *target_pterm = malloc ( nbr_coeff * sizeof(*target_pterm) );
 
-           double *weights = malloc ( nbr_sampling_points * sizeof(*weights) );
+           double *weights = malloc ( num_cells * sizeof(*weights) );
 
            for ( n = 0; n <= ndim; ++n ) {
               for ( m = 0; m <= mdim; ++m ) {
@@ -345,9 +337,9 @@ int main () {
 
                     /* 3rd) Get the new value at the target point */
 
-                    patch_weights ( nbr_sampling_points, nbr_coeff, target_pterm, P, weights );
+                    patch_P0weights ( nbr_sampling_points, nbr_coeff, num_cells, nbr_points, target_pterm, P, weights );
 
-                    double value = patch_value ( nbr_sampling_points, weights, gauss_values );
+                    double value = patch_P0value ( num_cells, weights, cell_value );
 
                     error_rel = fabs(value-ref_value) / ref_value * 100.0;
 
@@ -369,7 +361,6 @@ int main () {
         else
            printf ("skipped gauss order %d polynomial order %d\n", gauss_order, polynom_order );
 
-        free(gauss_values);
         free(triangle_location);
 
         if ( gauss_order > 0 ) free(abscissa);

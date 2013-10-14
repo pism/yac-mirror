@@ -46,7 +46,7 @@
 
 /* some static numbers */
 
-static unsigned const nbr_gauss_points[8] = {0,1,3,4,6,7,12,13};
+static unsigned const nbr_gauss_points[8] = {1,1,3,4,6,7,12,13};
 
 unsigned get_number_of_quadrature_points ( unsigned order ) {
   return nbr_gauss_points[order];
@@ -421,9 +421,9 @@ void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, doub
 
 }
 
-void patch_weights ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double *PT, double *PtMinvPT ) {
+void patch_P0weights ( unsigned nbr_points, unsigned nbr_coeff, unsigned nbr_cells, unsigned nbr_gausspoints, double *Pt, double *PT, double *weight ) {
 
-  unsigned n, k;
+  unsigned i, n, k;
   unsigned mi, mj;
   unsigned ni, ki;
   unsigned info;
@@ -431,7 +431,7 @@ void patch_weights ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double
   double value = 0.0;
 
   double P[nbr_coeff*nbr_points];
-
+  double PtMinvPT[nbr_points];
   double Minv[nbr_coeff*nbr_coeff];
   double MinvPT[nbr_coeff*nbr_points];
 
@@ -467,14 +467,20 @@ void patch_weights ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double
   for ( n = 0; n < nbr_points; ++n )
      for ( k = 0; k < nbr_coeff; ++k )
         PtMinvPT[n] += Pt[k] * MinvPT[n*nbr_coeff+k];
+
+  for ( n = 0; n < nbr_cells; ++n ) {
+     weight[n] = 0.0;
+     for ( k = 0; k < nbr_gausspoints; ++k )
+        weight[n] += PtMinvPT[n*nbr_gausspoints+k];
+  }
 }
 
-double patch_value ( unsigned nbr_points, double *PtMinvPT, double *fi ) {
+double patch_P0value ( unsigned nbr_cells, double *PtMinvPT, double *fi ) {
 
    unsigned n;
    double value = 0.0;
 
-   for ( n = 0; n < nbr_points; ++n ) value += PtMinvPT[n] * fi[n];
+   for ( n = 0; n < nbr_cells; ++n ) value += PtMinvPT[n] * fi[n];
 
    return value;
 }

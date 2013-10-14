@@ -1,4 +1,3 @@
-#define VERBOSE
 /**
  * @file test_patch_recovery.c
  *
@@ -417,9 +416,9 @@ int main (void) {
   for ( gauss_order = 0; gauss_order < 8; ++gauss_order ) {
     for ( polynom_order = 0; polynom_order < 3; ++polynom_order ) {
 
-      if ( gauss_order > 0 ) {
+      nbr_points = get_number_of_quadrature_points (gauss_order);
 
-        nbr_points = get_number_of_quadrature_points (gauss_order);
+      if ( gauss_order > 0 ) {
 
         abscissa = malloc ( 2 * nbr_points * sizeof(*abscissa) );
 
@@ -430,7 +429,7 @@ int main (void) {
 
       else
 
-        nbr_sampling_points = num_cells - 1;
+         nbr_sampling_points = num_cells;
 
       /* Get the gauss integration points (triangle_location)
          and values (gauss_values) at each integration point
@@ -491,11 +490,11 @@ int main (void) {
 
          /* 3rd) Get the new value at the target point */
 
-         double *weights = malloc ( nbr_sampling_points * sizeof(*weights) );
+         double *weights = malloc ( num_cells * sizeof(*weights) );
 
-         patch_weights ( nbr_sampling_points, nbr_coeff, target_pterm, P, weights );
+         patch_P0weights ( nbr_sampling_points, nbr_coeff, num_cells, nbr_points, target_pterm, P, weights );
 
-         double value = patch_value ( nbr_sampling_points, weights, gauss_values );
+         double value = patch_P0value ( num_cells, weights, cell_value );
 
          error_rel = fabs(value-cell_value[7]) / cell_value[7] * 100.0;
 #ifdef VERBOSE

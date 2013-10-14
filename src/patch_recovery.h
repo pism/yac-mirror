@@ -13,6 +13,8 @@
  * Keywords:
  * Maintainer: Moritz Hanke <hanke@dkrz.de>
  *             Rene Redler <rene.redler@mpimet.mpg.de>
+ *             Hendryk Bockelmann <bockelmann@dkrz.de>
+ *
  * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
  *
  * This file is part of YAC.
@@ -296,30 +298,32 @@ void set_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordina
 
 void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *P, double *a, double *b );
 
-/**  Returns the nbr_points weights for a given target location in the patch
+/**  Returns the nbr_cells weights for a given target location in the patch
   *
-  *  @param[in] nbr_points  number of patch points for the polynomial
-  *  @param[in] nbr_coeff   number of coefficients of the polynomial
-  *  @param[in] Pt          polynomial terms evaluated at target location
-  *  @param[in] PT          matrix containing the polynomial terms evaluated at patch points
-  *  @param[in] PtMinvPT    weights for target point point
+  *  @param[in] nbr_points       number of patch points for the polynomial
+  *  @param[in] nbr_coeff        number of coefficients of the polynomial
+  *  @param[in] nbr_cells        number of cells in the patch
+  *  @param[in] nbr_gausspoints  number of gauss points per cell
+  *  @param[in] Pt               polynomial terms evaluated at target location
+  *  @param[in] PT               matrix containing the polynomial terms evaluated at patch points
+  *  @param[in] weight           weights for target point point
   *
  **/
 
-void patch_weights ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double *PT, double *PtMinvPT );
+void patch_P0weights ( unsigned nbr_points, unsigned nbr_coeff, unsigned nbr_cells, unsigned nbr_gausspoints, double *Pt, double *PT, double *weight );
 
 /**  Returns the value at a given target location in the patch
   *
   *  takes nbr_points weights calculated by patch_weights and the nbr_points
   *  functions values at the patch points.
   *
-  *  @param[in] nbr_points  number of patch points for the polynomial
-  *  @param[in] PtMinvPT    weights for target point point
-  *  @param[in] fi          function values at patch points
+  *  @param[in] nbr_cells   number of cells in the patch
+  *  @param[in] weight      weights[nbr_cells] for target point
+  *  @param[in] fi          function values at cells
   *
  **/
 
-double patch_value ( unsigned nbr_points, double *PtMinPT, double *fi );
+double patch_P0value ( unsigned nbr_cells, double *weight, double *fi );
 
 /**  Returns a value at a given location in the patch
   *
