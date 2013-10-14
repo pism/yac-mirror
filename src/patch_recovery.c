@@ -431,7 +431,6 @@ void patch_P0weights ( unsigned nbr_points, unsigned nbr_coeff, unsigned nbr_cel
   double value = 0.0;
 
   double P[nbr_coeff*nbr_points];
-  double PtMinvPT[nbr_points];
   double Minv[nbr_coeff*nbr_coeff];
   double MinvPT[nbr_coeff*nbr_points];
 
@@ -459,19 +458,11 @@ void patch_P0weights ( unsigned nbr_points, unsigned nbr_coeff, unsigned nbr_cel
         for ( mj = 0; mj < nbr_coeff; ++mj )
             MinvPT[n*nbr_coeff+mi] += Minv[mi*nbr_coeff+mj] * PT[mj*nbr_points+n];
 
-  /* in this case we would only need to store PtMinvPT of size nbr_points for each patch !!! */
-
-  for ( n = 0; n < nbr_points; ++n )
-     PtMinvPT[n] = 0;
-
-  for ( n = 0; n < nbr_points; ++n )
-     for ( k = 0; k < nbr_coeff; ++k )
-        PtMinvPT[n] += Pt[k] * MinvPT[n*nbr_coeff+k];
-
   for ( n = 0; n < nbr_cells; ++n ) {
      weight[n] = 0.0;
-     for ( k = 0; k < nbr_gausspoints; ++k )
-        weight[n] += PtMinvPT[n*nbr_gausspoints+k];
+     for ( i = 0; i < nbr_gausspoints; ++i )
+        for ( k = 0; k < nbr_coeff; ++k )
+           weight[n] += Pt[k] * MinvPT[(n*nbr_gausspoints+i)*nbr_coeff+k];
   }
 }
 
