@@ -63,6 +63,12 @@ public class ConnectionsGlassPane extends JComponent {
 		}
 		this.repaint();
 	}
+	
+	public void removeAll() {
+		super.removeAll();
+		arrows.clear();
+		this.repaint();
+	}
 
 	/**
 	 * Paint GlassPane with all specified arrows.

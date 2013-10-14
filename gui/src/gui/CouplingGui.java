@@ -148,8 +148,7 @@ public class CouplingGui extends JFrame {
 	 * Resets the GlassPane, removing all drawn items.
 	 */
 	public void resetGlassPane() {
-		glassPane = new ConnectionsGlassPane();
-		setGlassPane(glassPane);
+		glassPane.removeAll();
 	}
 
 	/**

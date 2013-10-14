@@ -182,7 +182,9 @@ public class GuiController {
 				}
 				// YES = "Overwrite"
 			}			
-			reset(align);
+//			reset(align);
+			goToStateEmpty();
+			reset();
 		}
 		
 		else if (align.isLeft()) {
@@ -437,6 +439,13 @@ public class GuiController {
 		saveDestination = null;
 		gui.getComponentPanel(align.getOther()).uncheckAllCheckBoxes();
 		gui.resetGlassPane();
+	}
+	
+	private void goToStateEmpty() {
+		ConsoleErrorHandler.verbose("GuiState: EMPTY");
+		fileStatus = null;
+		gui.setMenuFileSaveAsEnabled(false);
+		state = GuiState.EMPTY;
 	}
 
 	private void goToStateLeftLoaded() {
