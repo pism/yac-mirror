@@ -280,6 +280,9 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
                                       double * reference_location,
                                       double * transformed_location ) {
 
+   /* not nice but working, needs to be optimised wrt malloc and free
+      a direct transformation similar to triangles would be nice. */
+
    static unsigned const dim2 = 2;
    static unsigned const dim3 = 3;
 
@@ -351,23 +354,6 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
 
 
 /* ------------ unit triangle ------------- */
-
-void tri_2d_locations ( unsigned order, unsigned nbr_points, double * locations ) {
-
-  unsigned i;
-  static unsigned const nbr_nodes = 3;
-
-  double x[26]; // 2 time maximum of "static unsigned const nbr_gauss_points[8]"
-
-  triangle_gauss_legendre ( order, x );
-
-  for ( i = 0; i < nbr_points; ++i ) {
-    locations[i*nbr_nodes]   = x[i*2];                    // alpha
-    locations[i*nbr_nodes+1] = x[i*2+1];                  // beta
-    locations[i*nbr_nodes+2] = 1.0 - x[i*2] - x[i*2+1];   // gamma
-    // weights[i] = 2.0 * w[i];
-  }
-}
 
 void reference_to_xyz_triangle ( unsigned nbr_points, struct grid_cell cell,
                                  double * reference_location,

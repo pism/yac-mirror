@@ -190,31 +190,8 @@ int main (void) {
 
 #ifdef VERBOSE
     for ( i = 0; i < nbr_points; ++i )
-      printf ( "a) gauss_order = %i : abscissa %f %f\n", gauss_order,
-               abscissa[2*i], abscissa[2*i+1] );
-    printf ( " ----------- \n");
-#endif
-
-    free(abscissa);
-  }
-
-  test_cell.num_corners = 3;
-
-  for ( gauss_order = 1; gauss_order < 7; ++gauss_order ) {
-
-    nbr_points = get_number_of_quadrature_points (gauss_order);
-
-    abscissa = malloc ( test_cell.num_corners * nbr_points * sizeof(*abscissa) );
-
-    tri_2d_locations ( gauss_order, nbr_points, abscissa );
-
-#ifdef VERBOSE
-    for ( i = 0; i < nbr_points; ++i ) {
-      printf ( "b) gauss_order = %i : abscissa %f %f %f \n", gauss_order,
-               abscissa[i*test_cell.num_corners],
-               abscissa[i*test_cell.num_corners+1],
-               abscissa[i*test_cell.num_corners+2] );
-    }
+      printf ( "gauss_order = %i : abscissa %f %f\n", gauss_order,
+                 abscissa[2*i], abscissa[2*i+1] );
     printf ( " ----------- \n");
 #endif
 

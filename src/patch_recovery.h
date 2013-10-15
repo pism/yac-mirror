@@ -142,16 +142,6 @@ void linear_gauss_legendre ( unsigned n, double * abscissa );
 
 void triangle_gauss_legendre ( unsigned n, double * abscissa ) ;
 
-/**  Gaussian Quadrature points (abscissa) for 2D triangles for a particular order
-  *
-  *  @param[in]  order       order of the polynomial
-  *  @param[in]  nbr_points  number of quadrature points
-  *  @param[out] abscissa    x,y coordinates of the Gauss-Legendre points
-  *
- **/
-
-void tri_2d_locations ( unsigned order, unsigned nbr_points, double * abscissa );
-
 /**  Gaussian Quadrature points (abscissa) for 2D quads a particular order
   *
   *  @param[in]  order     order of the polynomial
