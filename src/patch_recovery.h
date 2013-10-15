@@ -207,9 +207,9 @@ unsigned get_nbr_polynomial_coefficients ( int order );
   *
  **/
 
-void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
-                             double * reference_location,
-                             double * transformed_location );
+void reference_to_xyz_triangle ( unsigned nbr_points, struct grid_cell cell,
+                                 double * reference_location,
+                                 double * transformed_location );
 
 /**  The inverse operation to reference_to_triangle_3D
   *
@@ -235,11 +235,11 @@ void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
   *
  **/
 
-void triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
-                             double * reference_location,
-                             double * transformed_location );
+void xyz_triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
+                                 double * reference_location,
+                                 double * transformed_location );
 
-/**  Transformation of Gaussian Quadrature points from unit squares into quadrilaterals
+/**  Transformation of Gaussian Quadrature points from unit squares into 2d-quadrilaterals
   *
   *  The  Gaussian Quadrature points r are provided for the reference rectangle
   *  and are transformed to points X in the model element (defined by nodes of the quadrilateral).
@@ -262,9 +262,31 @@ void triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
   *
  **/
 
-void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
-                                  double * reference_location,
-                                  double * transformed_location );
+void reference_to_xy_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
+                                     double * reference_location,
+                                     double * transformed_location );
+
+/**  Transformation of Gaussian Quadrature points from unit squares into 3d-quadrilaterals
+  *
+  *  The  Gaussian Quadrature points r are provided for the reference rectangle
+  *  and are transformed to points X in the model element (defined by nodes of the quadrilateral).
+  *  For doing this the quadrilateral is split into an upper and lower triangle. All quadrature
+  *  points of the unit square falling into the unit triangle x + y <=1 are transformed into
+  *  the lower triangle, next all quadrature points of the unit square falling into the unit
+  *  triangle x + y < 1 are transformed into the upper triangle in the quadrilateral. This
+  *  is possible as quadrature points are symmetrical with reference to the diagonal.
+
+  *  @param[in]  nbr_points           number of points to be transformed
+  *  @param[in]  gauss_order          gauss_order
+  *  @param[in]  cell                 containing the vertex coordinates of the target quadrilateral
+  *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
+  *  @param[out] transformed_location transformed Gauss quadrature points
+  *
+ **/
+
+void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cell,
+                                      double * reference_location,
+                                      double * transformed_location );
 
 /**  Set the polynomial terms x, y, z, xyz, etc.
   *

@@ -100,14 +100,14 @@ void linear_gauss_legendre ( unsigned order, double * abscissa ) {
 
     } while ( fabs(z-z1) > epsilon );
 
-    /* Abscissa and its symmetric counterpart already scaled to [-1,1] */
+    /* Abscissa and its symmetric counterpart already scaled to [0,1] */
 
-    abscissa[i]         = -z;
-    abscissa[order-1-i] =  z;
+    abscissa[i]         = 0.5*(1.0-z);
+    abscissa[order-1-i] = 0.5*(1.0+z);
 
     /* weights and their symmetric counterpart
 
-    weight[i]         = 2.0 / (( 1.0 - z*z) * pp*pp );
+    weight[i]         = 0.5 * (( 1.0 - z*z) * pp*pp );
     weight[order-1-i] = w[i];  */
   }
 
@@ -249,11 +249,11 @@ void quad_2d_locations ( unsigned order, double * abscissa ) {
   }
 }
 
-void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
-                                  double * reference_location,
-                                  double * transformed_location ) {
+void reference_to_xy_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
+                                     double * reference_location,
+                                     double * transformed_location ) {
   unsigned i, n;
-  unsigned const dim = 2;
+  static unsigned const dim = 2;
 
   double const xsi[4] = {-1.0,  1.0, 1.0, -1.0 };
   double const eta[4] = {-1.0, -1.0, 1.0,  1.0 };
@@ -276,12 +276,86 @@ void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
   }  
 }
 
+void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cell,
+                                      double * reference_location,
+                                      double * transformed_location ) {
+
+   static unsigned const dim2 = 2;
+   static unsigned const dim3 = 3;
+
+   static unsigned nbr_lowerhalf = 0;
+   static unsigned nbr_upperhalf = 0;
+
+   struct grid_cell trianglecell;
+
+   double reference_3Dlocation[3*gauss_order*gauss_order];
+   double buffer_3d[3*gauss_order*gauss_order];
+
+   unsigned i, j;
+
+   trianglecell.num_corners = 3;
+
+   trianglecell.coordinates_x = malloc( trianglecell.num_corners * sizeof(*trianglecell.coordinates_x) );
+   trianglecell.coordinates_y = malloc( trianglecell.num_corners * sizeof(*trianglecell.coordinates_y) );
+
+   trianglecell.coordinates_x[0] = cell.coordinates_x[0]; trianglecell.coordinates_y[0] = cell.coordinates_y[0];
+   trianglecell.coordinates_x[1] = cell.coordinates_x[1]; trianglecell.coordinates_y[1] = cell.coordinates_y[1];
+   trianglecell.coordinates_x[2] = cell.coordinates_x[2]; trianglecell.coordinates_y[2] = cell.coordinates_y[2];
+
+   nbr_lowerhalf = 0;
+
+   for ( i = 0; i < gauss_order; ++i ) {
+      for (j = 0; j < gauss_order; ++j ) {
+         if ( reference_location[(i*gauss_order+j)*dim2]+reference_location[(i*gauss_order+j)*dim2+1] <= 1.0 ) {
+            reference_3Dlocation[nbr_lowerhalf*dim3+0] = reference_location[(i*gauss_order+j)*dim2];
+            reference_3Dlocation[nbr_lowerhalf*dim3+1] = reference_location[(i*gauss_order+j)*dim2+1];
+            reference_3Dlocation[nbr_lowerhalf*dim3+2] = 0.0;
+            ++nbr_lowerhalf;
+         }
+      }
+   }
+
+  reference_to_xyz_triangle ( nbr_lowerhalf, trianglecell, reference_3Dlocation, buffer_3d );
+
+  for ( i = 0; i < 3*nbr_lowerhalf; ++i )
+     transformed_location[i] = buffer_3d[i];
+
+  trianglecell.coordinates_x[0] = cell.coordinates_x[2]; trianglecell.coordinates_y[0] = cell.coordinates_y[2];
+  trianglecell.coordinates_x[1] = cell.coordinates_x[3]; trianglecell.coordinates_y[1] = cell.coordinates_y[3];
+  trianglecell.coordinates_x[2] = cell.coordinates_x[0]; trianglecell.coordinates_y[2] = cell.coordinates_y[0];
+
+  nbr_upperhalf = 0;
+
+  for ( i = 0; i < gauss_order; ++i ) {
+     for (j = 0; j < gauss_order; ++j ) {
+        if ( reference_location[(i*gauss_order+j)*dim2]+reference_location[(i*gauss_order+j)*dim2+1] < 1.0 ) {
+           reference_3Dlocation[nbr_upperhalf*dim3+0] = reference_location[(i*gauss_order+j)*dim2];
+           reference_3Dlocation[nbr_upperhalf*dim3+1] = reference_location[(i*gauss_order+j)*dim2+1];
+           reference_3Dlocation[nbr_upperhalf*dim3+2] = 0.0;
+           ++nbr_upperhalf;
+        }
+     }
+  }
+
+  reference_to_xyz_triangle ( nbr_upperhalf, trianglecell, reference_3Dlocation, buffer_3d );
+
+  for ( i = 0; i < 3*nbr_upperhalf; ++i )
+     transformed_location[3*nbr_lowerhalf+i] = buffer_3d[i];
+
+  if ( nbr_lowerhalf+nbr_upperhalf != gauss_order*gauss_order )
+     abort_message ( "ERROR: Quadrature points do not match", __FILE__, __LINE__ );
+
+  free (trianglecell.coordinates_x);
+  free (trianglecell.coordinates_y);
+}
+
+
 /* ------------ unit triangle ------------- */
 
 void tri_2d_locations ( unsigned order, unsigned nbr_points, double * locations ) {
 
   unsigned i;
-  unsigned const nbr_nodes = 3;
+  static unsigned const nbr_nodes = 3;
 
   double x[26]; // 2 time maximum of "static unsigned const nbr_gauss_points[8]"
 
@@ -290,16 +364,16 @@ void tri_2d_locations ( unsigned order, unsigned nbr_points, double * locations 
   for ( i = 0; i < nbr_points; ++i ) {
     locations[i*nbr_nodes]   = x[i*2];                    // alpha
     locations[i*nbr_nodes+1] = x[i*2+1];                  // beta
-    locations[i*nbr_nodes+2] = 1.0 - x[i*2] - x[i*2+1];   // gamma 
+    locations[i*nbr_nodes+2] = 1.0 - x[i*2] - x[i*2+1];   // gamma
     // weights[i] = 2.0 * w[i];
   }
 }
 
-void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
-                             double * reference_location,
-                             double * transformed_location ) {
+void reference_to_xyz_triangle ( unsigned nbr_points, struct grid_cell cell,
+                                 double * reference_location,
+                                 double * transformed_location ) {
   unsigned i;
-  unsigned const dim = 3;
+  static unsigned const dim = 3;
 
   double a_[3], b_[3], d_[3];
 
@@ -326,11 +400,11 @@ void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
   }
 }
 
-void triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
-                             double * reference_location,
-                             double * transformed_location ) {
+void xyz_triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
+                                 double * reference_location,
+                                 double * transformed_location ) {
   unsigned i, j;
-  unsigned const dim = 3;
+  static unsigned const dim = 3;
 
   double a_[3], b_[3], d_[3];
 

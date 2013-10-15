@@ -225,7 +225,7 @@ int main () {
   reference_tmp[0] = node_coordinates[4*2];
   reference_tmp[1] = node_coordinates[4*2+1];
 
-  reference_to_triangle ( 1, cell[7], reference_tmp, reference );
+  reference_to_xyz_triangle ( 1, cell[7], reference_tmp, reference );
 
   /* Initialise error */
 
@@ -278,7 +278,7 @@ int main () {
            }
 
            for ( i = 0; i < num_cells; ++ i )
-              reference_to_triangle ( nbr_points, cell[i], abscissa_3d, &triangle_location[i*3*nbr_points] );
+              reference_to_xyz_triangle ( nbr_points, cell[i], abscissa_3d, &triangle_location[i*3*nbr_points] );
 
            free (abscissa_3d);
         }

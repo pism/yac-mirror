@@ -54,7 +54,8 @@ int main (void) {
 
   double *test_location;
   double *triangle_location; // location in real triangle
-  double *quad_location;     // location in real quadrilateral
+  double *quad_location;     // 2D location in real quadrilateral
+  double *quad_xyzlocation;   // 3D location in real quadrilateral
 
   double reference[3];
 
@@ -83,13 +84,13 @@ int main (void) {
     free(abscissa);
   }
 
-  /* gauss integration points for quads */
+  /* gauss integration points for quadrilaterals */
 
   int const dim2 = 2;
   int const dim3 = 3;
 
 #ifdef VERBOSE
-  printf ( "\n + + +  gauss integration points for quads + + + \n\n");
+  printf ( "\n + + +  gauss integration points for quadrilaterals + + + \n\n");
 #endif
 
   for ( gauss_order = 1; gauss_order < 7; ++gauss_order ) {
@@ -99,12 +100,9 @@ int main (void) {
     quad_2d_locations ( gauss_order, abscissa );
 
 #ifdef VERBOSE
-    for ( i = 0; i < gauss_order; ++i ) {
-      for (int j = 0; j < gauss_order; ++j ) {
-        printf ( "gauss_order = %i : %i %i abscissa = %f %f \n", gauss_order, i, j,
-                 abscissa[(i*gauss_order+j)*dim2], abscissa[(i*gauss_order+j)*dim2+1] );
-      }
-    }
+    for ( i = 0; i < gauss_order; ++i )
+      for ( int j = 0; j < gauss_order; ++j )
+        printf ( "gauss_order = %i : %i %i abscissa = %f %f\n", gauss_order, i, j, abscissa[(i*gauss_order+j)*dim2], abscissa[(i*gauss_order+j)*dim2+1] );
     printf ( " ----------- \n");
 #endif
     free(abscissa);
@@ -117,16 +115,17 @@ int main (void) {
   test_cell.coordinates_x = malloc( test_cell.num_corners * sizeof(*test_cell.coordinates_x) );
   test_cell.coordinates_y = malloc( test_cell.num_corners * sizeof(*test_cell.coordinates_y) );
 
-  test_cell.coordinates_x[0] = 0.0; test_cell.coordinates_y[0] = 0.0;
-  test_cell.coordinates_x[1] = 2.0; test_cell.coordinates_y[1] = 0.0;
-  test_cell.coordinates_x[2] = 2.0; test_cell.coordinates_y[2] = 2.0;
-  test_cell.coordinates_x[3] = 0.0; test_cell.coordinates_y[3] = 2.0;
+  test_cell.coordinates_x[0] = 0.0*rad; test_cell.coordinates_y[0] = 0.0*rad;
+  test_cell.coordinates_x[1] = 2.0*rad; test_cell.coordinates_y[1] = 0.0*rad;
+  test_cell.coordinates_x[2] = 2.0*rad; test_cell.coordinates_y[2] = 2.0*rad;
+  test_cell.coordinates_x[3] = 0.0*rad; test_cell.coordinates_y[3] = 2.0*rad;
 
   gauss_order = 3;
   nbr_points = gauss_order * gauss_order;
 
-  quad_location = malloc ( dim2 * nbr_points * sizeof(*quad_location) );
-  abscissa      = malloc ( dim2 * nbr_points * sizeof(*abscissa) );
+  quad_xyzlocation = malloc ( dim3 * nbr_points * sizeof(*quad_xyzlocation) );
+  quad_location    = malloc ( dim2 * nbr_points * sizeof(*quad_location) );
+  abscissa         = malloc ( dim2 * nbr_points * sizeof(*abscissa) );
 
   /* get the reference locations for a particular order */
 
@@ -136,21 +135,41 @@ int main (void) {
   printf ( "\n + + + transformation from reference to real world quadrilateral + + + \n\n");
 
   for ( i = 0; i < nbr_points; ++i )
-    printf ( "reference quad vertices %f %f \n", abscissa[i*dim2], abscissa[i*dim2+1] );
+    printf ( "reference quadrilateral vertices %f %f \n", abscissa[i*dim2], abscissa[i*dim2+1] );
 #endif
 
   /* transformation of reference locations into the test cell
-     resulting points are stored in quad_locations. */
+     on the sphere. resulting points are stored in quad_xyzlocations. */
 
-  reference_to_quadrilateral ( nbr_points, test_cell, abscissa, quad_location );
+  reference_to_xyz_quadrilateral ( gauss_order, test_cell,
+                                   abscissa, quad_xyzlocation );
 
 #ifdef VERBOSE
   for ( i = 0; i < nbr_points; ++i )
-    printf ( "locations in reference %f %f \n", quad_location[i*dim2], quad_location[i*dim2+1] );
+    printf ( "reference in 3D real world %f %f %f\n", quad_xyzlocation[i*dim3], quad_xyzlocation[i*dim3+1] , quad_xyzlocation[i*dim3+2] );
+#endif
+
+  /* transformation of reference locations into the test cell
+     in 2d lon-lat space. resulting points are stored in quad_locations. */
+
+  for ( i = 0; i < dim2 * nbr_points; ++i )
+     abscissa[i] = 2.0 * abscissa[i] - 1.0;
+
+  test_cell.coordinates_x[0] /= rad; test_cell.coordinates_y[0] /= rad;
+  test_cell.coordinates_x[1] /= rad; test_cell.coordinates_y[1] /= rad;
+  test_cell.coordinates_x[2] /= rad; test_cell.coordinates_y[2] /= rad;
+  test_cell.coordinates_x[3] /= rad; test_cell.coordinates_y[3] /= rad;
+
+  reference_to_xy_quadrilateral ( nbr_points, test_cell, abscissa, quad_location );
+
+#ifdef VERBOSE
+  for ( i = 0; i < nbr_points; ++i )
+    printf ( "reference in real world %f %f \n", quad_location[i*dim2], quad_location[i*dim2+1] );
 #endif
 
   free (abscissa);
   free (quad_location);
+  free (quad_xyzlocation);
 
   free (test_cell.coordinates_x);
   free (test_cell.coordinates_y);
@@ -234,13 +253,13 @@ int main (void) {
     printf ( "locations in reference %f %f %f\n", abscissa_3d[i*dim3], abscissa_3d[i*dim3+1], abscissa_3d[i*dim3+2] );
 #endif
 
-  reference_to_triangle ( nbr_points, test_cell, abscissa_3d, triangle_location );
+  reference_to_xyz_triangle ( nbr_points, test_cell, abscissa_3d, triangle_location );
 
 #ifdef VERBOSE
     printf ( " ... should be identical to \n" );
 #endif
 
-  triangle_to_reference ( nbr_points, test_cell, test_location, triangle_location );
+  xyz_triangle_to_reference ( nbr_points, test_cell, test_location, triangle_location );
 
 #ifdef VERBOSE
   for ( i = 0; i < nbr_points; ++i )
@@ -402,7 +421,7 @@ int main (void) {
   /* Set the centre of mass of patch centre triangle as target location in 3D Cartesian*/
 
   double test1[3] = {0.33333, 0.33333, 0.0};
-  reference_to_triangle ( 1, cell[7], test1, reference );
+  reference_to_xyz_triangle ( 1, cell[7], test1, reference );
 
   /* Set location of target in 3D Cartesian */
 
@@ -461,7 +480,7 @@ int main (void) {
         }
 
         for ( i = 0; i < num_cells; ++ i ) {
-          reference_to_triangle ( nbr_points, cell[i], abscissa_3d, &triangle_location[i*3*nbr_points] );
+          reference_to_xyz_triangle ( nbr_points, cell[i], abscissa_3d, &triangle_location[i*3*nbr_points] );
           for ( n = 0; n < nbr_points; ++n )
             gauss_values[i*nbr_points+n] = cell_value[i];
         }
