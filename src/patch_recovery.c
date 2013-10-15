@@ -296,6 +296,8 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
 
    unsigned i, j;
 
+   static double const tol = 1.0e-15;
+ 
    trianglecell.num_corners = 3;
 
    trianglecell.coordinates_x = malloc( trianglecell.num_corners * sizeof(*trianglecell.coordinates_x) );
@@ -309,7 +311,7 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
 
    for ( i = 0; i < gauss_order; ++i ) {
       for (j = 0; j < gauss_order; ++j ) {
-         if ( reference_location[(i*gauss_order+j)*dim2]+reference_location[(i*gauss_order+j)*dim2+1] <= 1.0 ) {
+	if ( reference_location[(i*gauss_order+j)*dim2]+reference_location[(i*gauss_order+j)*dim2+1] <= 1.0+tol ) {
             reference_3Dlocation[nbr_lowerhalf*dim3+0] = reference_location[(i*gauss_order+j)*dim2];
             reference_3Dlocation[nbr_lowerhalf*dim3+1] = reference_location[(i*gauss_order+j)*dim2+1];
             reference_3Dlocation[nbr_lowerhalf*dim3+2] = 0.0;
@@ -331,7 +333,7 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
 
   for ( i = 0; i < gauss_order; ++i ) {
      for (j = 0; j < gauss_order; ++j ) {
-        if ( reference_location[(i*gauss_order+j)*dim2]+reference_location[(i*gauss_order+j)*dim2+1] < 1.0 ) {
+       if ( reference_location[(i*gauss_order+j)*dim2]+reference_location[(i*gauss_order+j)*dim2+1] < 1.0-tol ) {
            reference_3Dlocation[nbr_upperhalf*dim3+0] = reference_location[(i*gauss_order+j)*dim2];
            reference_3Dlocation[nbr_upperhalf*dim3+1] = reference_location[(i*gauss_order+j)*dim2+1];
            reference_3Dlocation[nbr_upperhalf*dim3+2] = 0.0;
@@ -345,8 +347,10 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
   for ( i = 0; i < 3*nbr_upperhalf; ++i )
      transformed_location[3*nbr_lowerhalf+i] = buffer_3d[i];
 
-  if ( nbr_lowerhalf+nbr_upperhalf != gauss_order*gauss_order )
+  if ( nbr_lowerhalf+nbr_upperhalf != gauss_order*gauss_order ) {
+    printf ("compared %d %d %d \n",  nbr_lowerhalf, nbr_upperhalf, gauss_order*gauss_order );
      abort_message ( "ERROR: Quadrature points do not match", __FILE__, __LINE__ );
+  }
 
   free (trianglecell.coordinates_x);
   free (trianglecell.coordinates_y);
