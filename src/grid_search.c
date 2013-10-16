@@ -111,6 +111,18 @@ void do_point_search_p3 (struct grid_search * search, double * x_coordinates,
                                       num_points, target_to_src_points, points);
 }
 
+void do_point_search_p4 (struct grid_search * search, double x_coordinate,
+                         double y_coordinate, int * n_points,
+                         int * points_size, int ** points) {
+
+   if (search->vtable->do_point_search_p4 == NULL)
+      abort_message("ERROR: routine not implemented: do_point_search_p4",
+                    __FILE__, __LINE__);
+
+   search->vtable->do_point_search_p4(search, x_coordinate, y_coordinate,
+                                      n_points, points_size, points);
+}
+
 void delete_grid_search (struct grid_search * search) {
 
    if (search->vtable->delete_grid_search == NULL)

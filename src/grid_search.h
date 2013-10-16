@@ -58,6 +58,9 @@ struct grid_search_vtable {
                                double * y_coordinates, unsigned num_points,
                                struct dep_list * target_to_src_points,
                                struct points * points);
+   void (*do_point_search_p4) (struct grid_search * search, double x_coordinate,
+                               double y_coordinate, int * n_points,
+                               int * points_size, int ** points);
    void (*delete_grid_search) (struct grid_search * search);
 };
 
@@ -172,6 +175,25 @@ void do_point_search_p3 (struct grid_search * search, double * x_coordinates,
                          double * y_coordinates, unsigned num_points,
                          struct dep_list * target_to_src_points,
                          struct points * points);
+
+/**
+ * does a point search\n searches for the target point the matching source cell\n
+ * returns a list that contains for the target point the indices of the corners
+ * of the respective source cell
+ * @param[in]        search       grid search object
+ * @param[in]        x_coordinate x coordinate of the target point
+ * @param[in]        y_coordinate y coordinate of the target point
+ * @param[out]    *  n_points     number of source points
+ * @param[in,out] *  points_size  number of elements that can be stored in *points
+ * @param[in,out] ** points       indices of corners of source cell into which the 
+ * @remarks the user is responsible to free the memory associated to *cells
+ * @remarks *cells has to be either NULL or a pointer that was returned by
+ *          C-standard memory allocation routine \n in case *cells is not NULL
+ *          cells_size must contain the number of elements that fit into *cells
+ */
+void do_point_search_p4 (struct grid_search * search, double x_coordinate,
+                         double y_coordinate, int * n_points,
+                         int * points_size, int ** points);
 
 /**
  * frees all memory associated with a grid search object
