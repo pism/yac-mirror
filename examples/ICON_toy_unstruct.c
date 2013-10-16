@@ -36,7 +36,11 @@
  *
  */
 
-#if defined USE_MPI && defined USE_C_NETCDF
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
+#if defined USE_MPI && defined HAVE_C_NETCDF
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -530,6 +534,6 @@ void compute_reg2d_decomp(int num_points[2], int total_num_procs, int * num_proc
 #include <stdio.h>
 int main () {
   printf ("Examples requires compiling with MPI and NetCDF.\n");
-  return 0;
+  return EXIT_FAILURE;
 }
 #endif

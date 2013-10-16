@@ -1,6 +1,10 @@
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 #include <stdlib.h>
 #include <stdio.h>
-#ifdef USE_C_NETCDF
+#ifdef HAVE_C_NETCDF
 #include <netcdf.h>
 
 #include "grid.h"

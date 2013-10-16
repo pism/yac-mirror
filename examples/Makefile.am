@@ -13,10 +13,6 @@ if USE_MPI
 AM_CFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
 endif
 
-if USE_C_NETCDF
-AM_CFLAGS += $(FPP_DEFOPT)USE_C_NETCDF
-endif
-
 LDADD = ../src/libyac.a $(XML2_C_LIB) -lm
 
 ICON2vtk_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)

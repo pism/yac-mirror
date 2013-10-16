@@ -1,5 +1,9 @@
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 #include <stdio.h>
-#ifdef USE_C_NETCDF
+#ifdef HAVE_C_NETCDF
 #include <netcdf.h>
 
 #include "read_icon_data.h"

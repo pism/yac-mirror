@@ -530,6 +530,6 @@ void compute_reg2d_decomp(int num_points[2], int total_num_procs, int * num_proc
 #include <stdio.h>
 int main () {
   printf ("Examples requires compiling with MPI.\n");
-  return 0;
+  return EXIT_FAILURE;
 }
 #endif

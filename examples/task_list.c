@@ -254,6 +254,6 @@ int main () {
 #include <stdio.h>
 int main () {
   printf ("Examples requires compiling with MPI.\n");
-  return 0;
+  return EXIT_FAILURE;
 }
 #endif

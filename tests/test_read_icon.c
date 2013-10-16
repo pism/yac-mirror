@@ -44,10 +44,14 @@
 #include "vtk_output.h"
 #include "grid.h"
 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 void write_grid_to_file(struct grid * grid, char * name);
 int file_exists(const char * filename);
 
-#ifdef USE_C_NETCDF
+#ifdef HAVE_C_NETCDF
 int main(void) {
 
    struct grid * icon_grid;
