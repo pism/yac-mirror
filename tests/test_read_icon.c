@@ -47,6 +47,7 @@
 void write_grid_to_file(struct grid * grid, char * name);
 int file_exists(const char * filename);
 
+#ifdef USE_C_NETCDF
 int main(void) {
 
    struct grid * icon_grid;
@@ -241,3 +242,10 @@ int file_exists(const char * filename) {
    }
    return 0;
 }
+
+#else
+int main(void) {
+    return EXIT_SKIP_TEST;
+}
+#endif
+

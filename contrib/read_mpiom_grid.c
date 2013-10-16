@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
+#ifdef USE_C_NETCDF
 #include <netcdf.h>
 
 #include "grid.h"
@@ -367,3 +368,4 @@ static void handle_error(int status)
     exit(EXIT_FAILURE);
   }
 }
+#endif

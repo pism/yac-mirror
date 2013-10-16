@@ -136,6 +136,8 @@ AS_IF([test x"$enable_netcdf" != xno],
      ])
   ])
 AM_CONDITIONAL([USE_C_NETCDF],[test x"$have_NetCDF_c_bindings" = xyes])
+AS_IF([test x"$have_NetCDF_c_bindings" = xyes],
+  [AC_DEFINE([USE_C_NETCDF],[1],[enable library parts making use of NetCDF])])
 
 dnl
 dnl ----------------------------------------------------------------------

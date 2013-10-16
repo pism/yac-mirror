@@ -8,3 +8,8 @@ libgridio_a_SOURCES = 	read_icon_grid.c read_icon_grid.h	\
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE)
 
+if USE_C_NETCDF
+AM_FCFLAGS = $(FPP_DEFOPT)USE_C_NETCDF
+AM_CFLAGS += $(FPP_DEFOPT)USE_C_NETCDF
+endif
+

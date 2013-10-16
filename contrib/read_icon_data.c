@@ -1,4 +1,5 @@
 #include <stdio.h>
+#ifdef USE_C_NETCDF
 #include <netcdf.h>
 
 #include "read_icon_data.h"
@@ -213,3 +214,5 @@ void read_icon_timestep_level ( int fileId, void * cell_data, struct fieldMetada
   if (status != NC_NOERR) handle_error(status);
 
 }
+
+#endif
