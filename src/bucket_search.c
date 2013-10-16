@@ -83,13 +83,14 @@ struct bucket_search {
 
 static struct grid_search_vtable bucket_search_vtable =
 {
-   .do_cell_search     = bucket_search_do_cell_search,
-   .do_point_search_c  = bucket_search_do_point_search_c,
-   .do_point_search_c2 = bucket_search_do_point_search_c2,
-   .do_point_search_p  = bucket_search_do_point_search_p,
-   .do_point_search_p2 = bucket_search_do_point_search_p2,
-   .do_point_search_p3 = bucket_search_do_point_search_p3,
-   .delete_grid_search = delete_bucket_search
+   .do_cell_search        = NULL,
+   .do_cell_search_single = bucket_search_do_cell_search,
+   .do_point_search_c     = bucket_search_do_point_search_c,
+   .do_point_search_c2    = bucket_search_do_point_search_c2,
+   .do_point_search_p     = bucket_search_do_point_search_p,
+   .do_point_search_p2    = bucket_search_do_point_search_p2,
+   .do_point_search_p3    = bucket_search_do_point_search_p3,
+   .delete_grid_search    = delete_bucket_search
 };
 
 static void delete_bucket_search(struct grid_search * search) {

@@ -40,6 +40,10 @@ struct grid_search_vtable {
 
    void (*do_cell_search)(struct grid_search * search, struct grid * grid_data,
                           struct dep_list * tgt_to_src_cells);
+   void (*do_cell_search_single)(struct grid_search * search,
+                                 struct grid_cell grid_cell,
+                                 unsigned * n_cells, unsigned * cells_size,
+                                 unsigned ** cells);
    void (*do_point_search_c) (struct grid_search * search, struct grid * grid_data,
                               struct dep_list * tgt_to_src_cells);
    void (*do_point_search_c2) (struct grid_search * search, double * x_coordinates,
@@ -75,6 +79,24 @@ struct grid_search {
  */
 void do_cell_search (struct grid_search * search, struct grid * grid_data,
                      struct dep_list * tgt_to_src_cells);
+
+/**
+ * does a cell search for a single cell \n determines for the target cell all
+ * overlapping source cells
+ * @param[in]        search     grid search object
+ * @param[in]        grid_cell  grid cell for which the search is to conducted
+ * @param[out]    *  n_cells    number of overlapping source cells
+ * @param[in,out] *  cells_size number of elements that can be stored in *cells
+ * @param[in,out] ** cells      indices of overlapping source cells
+ * @remarks the user is responsible to free the memory associated to *cells
+ * @remarks *cells has to be either NULL or a pointer that was returned by
+ *          C-standard memory allocation routine \n in case *cells is not NULL
+ *          cells_size must contain the number of elements that fit into *cells
+ */
+void do_cell_search_single (struct grid_search * search,
+                            struct grid_cell grid_cell,
+                            unsigned * n_cells, unsigned * cells_size,
+                            unsigned ** cells); 
 
 /** \example test_point_search.c
  * This contains examples on how to use the point search.
