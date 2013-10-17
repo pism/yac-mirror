@@ -194,28 +194,25 @@ int main () {
 
   /* Construct cells */
 
-  struct grid_cell cell[NUM_CELLS];
+  struct xyz_triangle cell[NUM_CELLS];
 
   for ( i = 0; i < num_cells; ++i ) {
 
-    cell[i].num_corners   = 3;
-    cell[i].coordinates_x = malloc (3 * sizeof(*cell[i].coordinates_x));
-    cell[i].coordinates_y = malloc (3 * sizeof(*cell[i].coordinates_y));
+     double buffer_3d[3];
 
-    for ( n = 0; n < 3; ++n ) {
-      int ci = connectivity[i*3+n];
-      cell[i].coordinates_x[n] = node_coordinates[ci*2+0];
-      cell[i].coordinates_y[n] = node_coordinates[ci*2+1];
-    }
-  }
+     for ( n = 0; n < 3; ++n ) {
 
-  /* Convert above cell coordinates into radian */
+        int ci = connectivity[i*3+n];
 
-  for ( i = 0; i < num_cells; ++i ) {
-    for ( n = 0; n < 3; ++n ) {
-      cell[i].coordinates_x[n] *= rad;
-      cell[i].coordinates_y[n] *= rad;
-    }
+        if ( n == 0 )
+           LLtoXYZ ( node_coordinates[ci*2+0]*rad, node_coordinates[ci*2+1]*rad, cell[i].a );
+        if ( n == 1 )
+           LLtoXYZ ( node_coordinates[ci*2+0]*rad, node_coordinates[ci*2+1]*rad, cell[i].b );
+        if ( n == 2 )
+           LLtoXYZ ( node_coordinates[ci*2+0]*rad, node_coordinates[ci*2+1]*rad, cell[i].c );
+
+     }
+
   }
 
   /* Set the reference coordinates for the patch */
@@ -365,11 +362,6 @@ int main () {
 
         if ( gauss_order > 0 ) free(abscissa);
      }
-  }
-
-  for ( i = 0; i < num_cells; ++ i ) {
-     free(cell[i].coordinates_x);
-     free(cell[i].coordinates_y);
   }
 
   /* Analyse error results */

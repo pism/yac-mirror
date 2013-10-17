@@ -1,3 +1,4 @@
+#define VERBOSE
 /**
  * @file test_patch_recovery.c
  *
@@ -59,6 +60,7 @@ int main (void) {
 
   double reference[3];
 
+  struct xyz_triangle triangle;
   struct grid_cell test_cell;
 
   double const epsilon = 1.0e-14;
@@ -207,6 +209,10 @@ int main (void) {
   test_cell.coordinates_x[1] = 0.0*rad; test_cell.coordinates_y[1] = 2.0*rad;
   test_cell.coordinates_x[2] = 3.0*rad; test_cell.coordinates_y[2] = 4.0*rad;
 
+  LLtoXYZ ( 0.0*rad, 0.0*rad, triangle.a );
+  LLtoXYZ ( 0.0*rad, 2.0*rad, triangle.b );
+  LLtoXYZ ( 3.0*rad, 4.0*rad, triangle.c );
+
   gauss_order = 3;
 
   nbr_points = get_number_of_quadrature_points (gauss_order);
@@ -230,13 +236,13 @@ int main (void) {
     printf ( "locations in reference %f %f %f\n", abscissa_3d[i*dim3], abscissa_3d[i*dim3+1], abscissa_3d[i*dim3+2] );
 #endif
 
-  reference_to_xyz_triangle ( nbr_points, test_cell, abscissa_3d, triangle_location );
+  reference_to_xyz_triangle ( nbr_points, triangle, abscissa_3d, triangle_location );
 
 #ifdef VERBOSE
     printf ( " ... should be identical to \n" );
 #endif
 
-  xyz_triangle_to_reference ( nbr_points, test_cell, test_location, triangle_location );
+  xyz_triangle_to_reference ( nbr_points, triangle, test_location, triangle_location );
 
 #ifdef VERBOSE
   for ( i = 0; i < nbr_points; ++i )
@@ -342,23 +348,24 @@ int main (void) {
                                   2.0, 2.0, 2.0, 2.0, 2.0,
                                   2.0, 2.0, 2.0 }; */
 
-  struct grid_cell cell[NUM_CELLS];
+  struct xyz_triangle cell[NUM_CELLS];
   int ci;
 
   for ( i = 0; i < 2*(num_cells-1); ++i ) node_coordinates[i] *= cscale;
   for ( i = 0; i < num_cells; ++i ) cell_value[i] *= fscale;
 
   for ( i = 0; i < num_cells; ++i ) {
+     for ( n = 0; n < 3; ++n ) {
 
-    cell[i].num_corners   = 3;
-    cell[i].coordinates_x = malloc (3 * sizeof(*cell[i].coordinates_x));
-    cell[i].coordinates_y = malloc (3 * sizeof(*cell[i].coordinates_y));
+        int ci = connectivity[i*3+n];
 
-    for ( n = 0; n < 3; ++n ) {
-      ci = connectivity[i*3+n];
-      cell[i].coordinates_x[n] = node_coordinates[ci*2+0];
-      cell[i].coordinates_y[n] = node_coordinates[ci*2+1];
-    }
+        if ( n == 0 )
+           LLtoXYZ ( node_coordinates[ci*2+0]*rad, node_coordinates[ci*2+1]*rad, cell[i].a );
+        if ( n == 1 )
+           LLtoXYZ ( node_coordinates[ci*2+0]*rad, node_coordinates[ci*2+1]*rad, cell[i].b );
+        if ( n == 2 )
+           LLtoXYZ ( node_coordinates[ci*2+0]*rad, node_coordinates[ci*2+1]*rad, cell[i].c );
+     }
   }
 
   double * target_location = malloc ( 3 * sizeof(*target_location) );
@@ -385,15 +392,6 @@ int main (void) {
 #ifdef VERBOSE
   printf ("\n + + + + + + + Patch Recovery Test in 3D + + + + + + + + \n\n");
 #endif
-
-  /* Convert above cell coordinates into rad */
-
-  for ( i = 0; i < num_cells; ++i ) {
-    for ( n = 0; n < 3; ++n ) {
-      cell[i].coordinates_x[n] *= rad;
-      cell[i].coordinates_y[n] *= rad;
-    }
-  }
 
   /* Set the centre of mass of patch centre triangle as target location in 3D Cartesian*/
 
@@ -573,11 +571,6 @@ int main (void) {
 #endif
 
   free(target_location);
-
-  for ( i = 0; i < num_cells; ++ i ) {
-    free(cell[i].coordinates_x);
-    free(cell[i].coordinates_y);
-  }
 
   return TEST_EXIT_CODE;
 }
