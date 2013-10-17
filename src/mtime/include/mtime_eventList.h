@@ -18,7 +18,10 @@
 #ifndef _MTIME_EVENTLIST_H
 #define _MTIME_EVENTLIST_H
 
-#include "mtime_eventHandling.h"
+#include <stdbool.h> 
+
+struct _eventGroup;
+struct _event;
 
 void
 deallocateEventsInGroup(struct _eventGroup* eg);

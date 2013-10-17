@@ -22,28 +22,31 @@
 ///provides a string length for toString
 #define MAX_TIMEDELTA_STR_LEN 32
 
-struct _timedelta;
+extern const char initDummyTDString[];
+
 struct _datetime;
 struct _date;
 struct _julianday;
 struct _juliandelta;
+
 
 /**
  * @struct _timedelta
  *
  * @brief Struct _timedelta containing timedelta and sign of year parameter. 
  */
+
 struct _timedelta
 {
-  char sign;	///< sign of time delta. Sign can be '+' or '-'.
+  char 		sign;	///< sign of time delta. Sign can be '+' or '-'.
 
-  int64_t year;	///< Year part of timedelta.
-  int month;	///< Month part of timedelta.
-  int day;	///< Day part of timedelta.
-  int hour;	///< Hour part of timedelta.
-  int minute;	///< Minute part of timedelta.
-  int second;	///< Second part of timedelta.
-  int ms;	///< Milli-Second part of timedelta.
+  int64_t 	year;	///< Year part of timedelta.
+  int 		month;	///< Month part of timedelta.
+  int 		day;	///< Day part of timedelta.
+  int 		hour;	///< Hour part of timedelta.
+  int 		minute;	///< Minute part of timedelta.
+  int 		second;	///< Second part of timedelta.
+  int 		ms;	///< Milli-Second part of timedelta.
 };
 
 struct _timedelta*

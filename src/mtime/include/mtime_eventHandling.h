@@ -40,16 +40,17 @@ struct _event;
  * 	  Event group is a place holder to 'group' events based on some user defined charteristics.
  * 	  	
  */
+
 struct _eventGroup
 {
-  int64_t eventGroupId;		///< Event Group's ID.
-  char* eventGroupName;		///< Event Group's name.
+  int64_t 		eventGroupId;		///< Event Group's ID.
+  char* 		eventGroupName;		///< Event Group's name.
 
-  struct _event* rootEvent;	///< Pointer to a List of events in this group.
+  struct _event* 	rootEvent;		///< Pointer to a List of events in this group.
 };
 
 struct _eventGroup*
-newEventGroup(char* _eventGroupName);
+newEventGroup(const char* _eventGroupName);
 
 void
 deallocateEventGroup(struct _eventGroup* eg);
@@ -69,47 +70,46 @@ getEventGroupName(struct _eventGroup* eg, char* gname);
 struct _event*
 getEventGroupRootEvent(struct _eventGroup* eg);
 
+
 /**
  * @struct _event
  *
  * @brief struct _event defines events. Events are set to be triggered at pre-specified intervals. 
  *              
  */
+
 struct _event
 {
-  struct _event* nextEventInGroup;		///< Pointer to the next event in a given Event Group.
+  struct _event* 		nextEventInGroup;	///< Pointer to the next event in a given Event Group.
 
-  int64_t eventId;				///< Auto generated. (For future use. Not in use yet).
-  char* eventName;				///< Event's name.
+  int64_t 			eventId;		///< Auto generated. (For future use. Not in use yet).
+  char* 			eventName;		///< Event's name.
 
-  struct _datetime* eventReferenceDateTime;	///< Anchor datetime.
+  struct _datetime* 		eventReferenceDateTime;	///< Anchor datetime. Can be NULL; Initialized to eventFirstDateTime. .
 
-  struct _datetime* eventFirstDateTime;		///< Start datetime of the event. Can be empty string ? TODO: On Luis: we need to resolve this.
-  struct _datetime* eventLastDateTime;		///< Last datetime of the event. Can be empty string  ? TODO: On Luis: we need to resolve this.
+  struct _datetime* 		eventFirstDateTime;	///< Start datetime of the event. Can be NULL; Initialized to 0-01-01T00:00:00.000.
+  struct _datetime* 		eventLastDateTime;	///< Last datetime of the event. Can be NULL; stays a NULL pointer: Logically NULL.
 
-  struct _timedelta* eventInterval;		///< TimeDelta between succesive triggers.
+  struct _timedelta* 		eventInterval;		///< TimeDelta between succesive triggers. MUST be specified.
 
-  bool triggerCurrentEvent;			///< is this event active?
+  bool 				triggerCurrentEvent;	///< is this event active?
 
-
+  bool 				nextEventIsFirst;	///< Is the next scheduled event the first to be triggered?
+  
   //Properties of the event being triggered.
+  bool 				eventisFirstInDay;	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Day?
+  bool 				eventisFirstInMonth; 	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Month?
+  bool 				eventisFirstInYear; 	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Year?
+  bool 				eventisLastInDay; 	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) Last-In-Day?
+  bool 				eventisLastInMonth; 	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) Last-In-Month?
+  bool 				eventisLastInYear;	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) Last-In-Year?
 
-  bool nextEventIsFirst;			///< Is the next scheduled event the first to be triggered?
-
-  bool eventisFirstInDay;	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Day?
-  bool eventisFirstInMonth; 	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Month?
-  bool eventisFirstInYear; 	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Year?
-  bool eventisLastInDay; 	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) Last-In-Day?
-  bool eventisLastInMonth; 	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) Last-In-Month?
-  bool eventisLastInYear;	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) Last-In-Year?
-
-  struct _datetime* triggerNextEventDateTime;		///< Trigger the event next at this DT.
-  struct _datetime* triggeredPreviousEventDateTime;	///< Last Trigger event happened at this DT.
-
+  struct _datetime* 		triggerNextEventDateTime;	///< Trigger the event next at this DT.
+  struct _datetime* 		triggeredPreviousEventDateTime;	///< Last Trigger event happened at this DT.
 };
 
 struct _event*
-newEvent(char* _eventName, char* _eventReferenceDate, char* _eventFirstDate, char* _eventLastDate, char* _eventInterval);
+newEvent(const char* _eventName, const char* _eventReferenceDate, const char* _eventFirstDate, const char* _eventLastDate, const char* _eventInterval);
 
 void
 deallocateEvent(struct _event* e);
@@ -130,7 +130,7 @@ char*
 eventToString(struct _event* e, char* string);
 
 struct _datetime*
-getTriggerNextEventAtDateTime(struct _event* e, struct _datetime* dt_return);
+getTriggerNextEventAtDateTime(struct _event* e, struct _datetime* dt_current, struct _datetime* dt_return);
 
 struct _datetime*
 getTriggeredPreviousEventAtDateTime(struct _event* e, struct _datetime* dt_return);

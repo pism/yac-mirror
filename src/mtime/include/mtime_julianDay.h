@@ -27,10 +27,11 @@
  *
  * @brief Struct _julianday containing julian day parameters.
  */
+
 struct _julianday
 {
-  int64_t day; 	///< the actual Julian day.
-  int64_t ms;	///< the milisecond on that particular day.
+  int64_t 	day; 	///< the actual Julian day.
+  int64_t 	ms;	///< the milisecond on that particular day.
 };
 
 /*! \cond PRIVATE */
@@ -40,9 +41,9 @@ struct _julianday
  is equivalent to (-2 days and -43200000 ms) */
 struct _juliandelta
 {
-  char sign;
-  int64_t day;
-  int64_t ms;
+  char 		sign;
+  int64_t 	day;
+  int64_t 	ms;
 };
 /*! \endcond */
 

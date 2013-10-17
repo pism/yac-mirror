@@ -28,6 +28,8 @@
 /* MIN allowed year : -2147483648
    MAX allowed year :  2147483647 */
 
+/* Used as dummy string to init Dates in the lib. */
+const char initDummyDString[]  = "0-01-01";
 
 /**
  * @brief Construct new Date using an ISO 8601 conforming string. 
@@ -320,9 +322,9 @@ replaceDate(struct _date* dsrc, struct _date* ddest)
   if ((ddest != NULL )&& ( dsrc!=NULL ) ){
 
     /* Copy. */
-    ddest->year = dsrc->year;
+    ddest->year  = dsrc->year;
     ddest->month = dsrc->month;
-    ddest->day = dsrc->day;
+    ddest->day 	 = dsrc->day;
 
     return ddest;
   }

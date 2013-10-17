@@ -29,6 +29,9 @@
    MAX allowed year :  2147483647
    Upto MilliSecond resolution supported. */
 
+/* Used as dummy string to init TimeDeltas in the lib. */
+const char initDummyTDString[] = "PT00.000S";
+
 
 /**
  * @brief Construct new TimeDelta using an ISO 8601 conforming string.
@@ -1250,7 +1253,7 @@ elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, s
  * @brief Return the element-wise sum of two timedeltas.
  *
  * elementwiseAddTimeDeltatoTimeDelta adds two timedeltas elementwise and returns the result.
- * Timedeltas beind added must be of the same sign; Substraction is not supported. 
+ * Timedeltas being added must be of the same sign; Substraction is not supported. 
  * The timedelta can not have days,months or years however: Only Timedeltas upto hours should call this routine. 
  * Also td_return->hour >= 24 will lead to an error.
  *

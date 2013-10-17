@@ -27,6 +27,8 @@
    MAX allowed year :  2147483647
    Upto MilliSecond resolution supported. */
 
+/* Used as dummy string to init DateTimes in the lib. */
+const char initDummyDTString[] = "0-01-01T00:00:00.000";
 
 /**
  * @brief Construct new DateTime using a string.
@@ -725,3 +727,37 @@ datetimeToPosixString(struct _datetime* dt, char* toStr)
   else
     return NULL;
 }
+
+
+/* Let [A,B] denote a range. Let X be a DateTime. If X < A , return less_than. If X > B, return greater_than. 
+   Else X lies within [A,B] => return equal_to. 
+   If B is NULL, B can be thought of as infinity: If X < A , return less_than else return equal_to. */
+compare_return_val
+getDateTimeIsInRange(struct _datetime* dtRef, struct _datetime* dtStart, struct _datetime* dtEnd)
+  {
+    if ((dtRef != NULL) && (dtStart != NULL)) // dtEnd can be NULL. 
+      {
+        /* Init flag. */
+        compare_return_val flag = compare_error;
+
+        if(compareDatetime(dtRef,dtStart) == less_than)
+          {
+            /* X < A*/
+            flag = less_than;
+          }
+        else if (compareDatetime(dtRef,dtEnd) == greater_than)
+          {
+            /* X > B */
+            flag = greater_than;
+          }
+        else
+          {
+            /* A <= X <= B. Notice that if dtEnd is NULL, then compareDatetime() 
+               will return with error != greater_than and hence we return equal_to as desired. */
+            flag = equal_to;
+          }      
+        return flag;
+      }
+    else
+      return compare_error;
+  }

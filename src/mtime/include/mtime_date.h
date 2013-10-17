@@ -22,18 +22,22 @@
 ///provides a string length for toString.
 #define MAX_DATE_STR_LEN 32
 
+extern const char initDummyDString[];
+
 struct _timedelta;
+
 
 /**
  * @struct _date
  *
  * @brief struct _date containing usual date parameters. 
  */
+
 struct _date
 {
-  int64_t year; ///< Year of date. Can be both positive and negative.
-  int month;	///< Month of date.	
-  int day;	///< day of date.
+  int64_t 	year; 	///< Year of date. Can be both positive and negative.
+  int 		month;	///< Month of date.	
+  int 		day;	///< day of date.
 };
 
 struct _date*
@@ -57,10 +61,10 @@ convertDateTimeToDate(struct _datetime* dt, struct _date* d_return);
 
 compare_return_val
 compareDate(struct _date*, struct _date*);
+/*! \endcond  */
 
 struct _date*
 replaceDate(struct _date*, struct _date*);
-/*! \endcond  */
 
 char*
 dateToString(struct _date*, char* ds);

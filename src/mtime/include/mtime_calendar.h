@@ -33,31 +33,32 @@
 #define _MTIME_CALENDAR_H
 
 
-#define NO_OF_MS_IN_A_DAY 86400000
-#define NO_OF_MS_IN_HALF_DAY 43200000
-#define NO_OF_MS_IN_A_HOUR 3600000
-#define NO_OF_MS_IN_A_MINUTE 60000
-#define NO_OF_MS_IN_A_SECOND 1000
+#define NO_OF_MS_IN_A_DAY 		86400000
+#define NO_OF_MS_IN_HALF_DAY 		43200000
+#define NO_OF_MS_IN_A_HOUR 		3600000
+#define NO_OF_MS_IN_A_MINUTE 		60000
+#define NO_OF_MS_IN_A_SECOND 		1000
 
-#define NO_OF_DAYS_IN_A_MONTH_FOR_CAL_TYPE360 30
-#define NO_OF_MONTHS_IN_A_YEAR 12
-#define NO_OF_HOURS_IN_A_DAY 24
+#define NO_OF_DAYS_IN_A_MONTH_FOR_CAL_TYPE360 	30
 
-#define NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE360 360
-#define NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365 365
-#define NO_OF_DAYS_IN_A_LEAP_YEAR 366
+#define NO_OF_MONTHS_IN_A_YEAR 			12
+#define NO_OF_HOURS_IN_A_DAY 			24
 
-#define YEAR_UPPER_BOUND 2147483647
-#define YEAR_LOWER_BOUND -2147483648
+#define NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE360 	360
+#define NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365 	365
+#define NO_OF_DAYS_IN_A_LEAP_YEAR 		366
 
-#define POSIXSTRING_DAY_LOWER_BOUND 15
-#define POSIXSTRING_MONTH_LOWER_BOUND 10
-#define POSIXSTRING_YEAR_LOWER_BOUND 1582
-#define POSIXSTRING_YEAR_UPPER_BOUND 9999
+#define YEAR_UPPER_BOUND  			 2147483647
+#define YEAR_LOWER_BOUND 			-2147483648
+
+#define POSIXSTRING_DAY_LOWER_BOUND 		15
+#define POSIXSTRING_MONTH_LOWER_BOUND 		10
+#define POSIXSTRING_YEAR_LOWER_BOUND 		1582
+#define POSIXSTRING_YEAR_UPPER_BOUND 		9999
 
 
 ///provides a string length for toString.
-#define MAX_CALENDAR_STR_LEN 32
+#define MAX_CALENDAR_STR_LEN 			32
 
 
 struct _datetime;
@@ -74,13 +75,15 @@ extern const int monthSpecificDeltaInMonthsLeapyear[12][13];
 extern const int monthSpecificDeltaInMonths365[12][13];
 extern const int monthSpecificDeltaInMonths360[12][13];
 
+
 typedef enum
 {
-  equal_to      =  0,
-  greater_than  =  1,
-  less_than     = -1,
+  equal_to      =    0,
+  greater_than  =    1,
+  less_than     =   -1,
   compare_error =  -128
 } compare_return_val;
+
 
 /**
  * @enum calendarType
@@ -88,12 +91,13 @@ typedef enum
  * @brief enum calendarType lists the calendarTypes supported. The values are used for selecting calendars.
  *
  */
+
 typedef enum
   {
-    CALENDAR_NOT_SET = 0,  	///< calendar is not defined yet.
-    PROLEPTIC_GREGORIAN = 1,  	///< proleptic Gregorian calendar.
-    YEAR_OF_365_DAYS = 2,  	///< 365 day year without leap years.
-    YEAR_OF_360_DAYS = 3  	///< 360 day year with 30 day months.
+    CALENDAR_NOT_SET	= 	0,  	///< calendar is not defined yet.
+    PROLEPTIC_GREGORIAN = 	1,  	///< proleptic Gregorian calendar.
+    YEAR_OF_365_DAYS 	= 	2,  	///< 365 day year without leap years.
+    YEAR_OF_360_DAYS 	= 	3  	///< 360 day year with 30 day months.
   }calendarType;
 
 
@@ -108,6 +112,7 @@ extern struct _datetime *
 
 void
 initCalendar(calendarType ct);
+
 void
 freeCalendar(void);
 
@@ -116,7 +121,6 @@ getCalendarType(void);
 
 char*
 calendarToString(char *calendar);
-
 
 /**
  * @}

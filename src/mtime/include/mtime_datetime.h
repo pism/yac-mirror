@@ -20,12 +20,13 @@
 #include <stdint.h>
 
 #include "mtime_date.h"
-#include "mtime_date.h"
 #include "mtime_time.h"
 #include "mtime_calendar.h"
 
 ///provides a string length for toString.
 #define MAX_DATETIME_STR_LEN 32
+
+extern const char initDummyDTString[];
 
 
 /**
@@ -33,6 +34,7 @@
  *
  * @brief struct _datetime contains a struct _date and a struct _time element. 
  */
+
 struct _datetime
 {
   struct _date date;	///< Date elements.
@@ -69,17 +71,20 @@ getNoOfDaysInMonthDateTime(struct _datetime* dt);
 int
 getNoOfDaysInYearDateTime(struct _datetime* dt);
 
+int
+getDayOfYearFromDateTime(struct _datetime* currentdt);
+
 int64_t
 getNoOfSecondsElapsedInMonthDateTime(struct _datetime* dt);
 
 int64_t
 getNoOfSecondsElapsedInDayDateTime(struct _datetime* dt);
 
-int
-getDayOfYearFromDateTime(struct _datetime* currentdt);
-
 struct _julianday*
 getJulianDayFromDateTime(struct _datetime* dt, struct _julianday* jd);
+
+compare_return_val
+getDateTimeIsInRange(struct _datetime* dtRef, struct _datetime* dtStart, struct _datetime* dtEnd);
 
 /**
  * @}

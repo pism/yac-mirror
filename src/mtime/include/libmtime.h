@@ -5,15 +5,15 @@
  * This project aims to provide time, calenendar, and event handling
  * for model applications.
  *
- * libmtime provides some simple and well documented data structures of
+ * libmtime provides the following simple and well documented data structures of
  * common use:
  *
- * @arg calendar    the base calendar, either proleptic Gregorian, 365 day years, or 360 day years;
- * @arg date        a calendars date;
- * @arg time        a time at a day;
- * @arg datetime    date and time combined;
- * @arg timedelta   a difference in datetime;
- * @arg julianday   the Julian day to define the base time axis 
+ * @arg calendar:    The base calendar; either proleptic Gregorian, 365 day years, or 360 day years calendar.
+ * @arg date:        A calendars date.
+ * @arg time:        A time at a day.
+ * @arg datetime:    Date and time combined.
+ * @arg timedelta:   A difference in datetime.
+ * @arg julianday:   The Julian day to define the base time axis. 
  *
  * @section CompileInstall Compilation and installation
  *
@@ -34,8 +34,8 @@
  * @section Usage
  *
  * The doxygen documentation you are reading is pretty rich. You
- * however can take a glance at the libmtime/test directory, which
- * contains some usage examples.
+ * are still recomended to take a look at the libmtime/test directory, 
+ * which contains some usage examples.
  *
  * @section License
  *

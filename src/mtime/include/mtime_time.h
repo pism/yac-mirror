@@ -27,6 +27,7 @@
  *
  * @brief struct _time containing usual time parameters. 
  */
+
 struct _time
 {
   int hour;	///< hour part of time.
@@ -47,10 +48,8 @@ constructAndCopyTime(struct _time* t);
 void
 deallocateTime(struct _time* t);
 
-/*! \cond PRIVATE */
 struct _time*
 replaceTime(struct _time*, struct _time*);
-/*! \endcond */
 
 char*
 timeToString(struct _time*, char*);
