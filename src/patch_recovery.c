@@ -249,6 +249,54 @@ void quad_2d_locations ( unsigned order, double * abscissa ) {
   }
 }
 
+/* ------------ transformation to triangle ------------- */
+
+void reference_to_xyz_triangle ( unsigned nbr_points, struct xyz_triangle triangle,
+                                 double * reference_location,
+                                 double * transformed_location ) {
+  unsigned i;
+  static unsigned const dim3 = 3;
+
+  for ( i = 0; i < nbr_points; ++i ) {
+
+    transformed_location[i*dim3]   = ( triangle.a[0] - triangle.c[0] ) * reference_location[i*dim3]
+                                   + ( triangle.b[0] - triangle.c[0] ) * reference_location[i*dim3+1]
+                                   -                   triangle.c[0]   * reference_location[i*dim3+2]
+                                   +                   triangle.c[0];
+
+    transformed_location[i*dim3+1] = ( triangle.a[1] - triangle.c[1] ) * reference_location[i*dim3]
+                                   + ( triangle.b[1] - triangle.c[1] ) * reference_location[i*dim3+1]
+                                   -                   triangle.c[1]   * reference_location[i*dim3+2]
+                                   +                   triangle.c[1];
+
+    transformed_location[i*dim3+2] = ( triangle.a[2] - triangle.c[2] ) * reference_location[i*dim3]
+                                   + ( triangle.b[2] - triangle.c[2] ) * reference_location[i*dim3+1]
+                                   -                   triangle.c[2]   * reference_location[i*dim3+2]
+                                   +                   triangle.c[2];
+  }
+}
+
+void xyz_triangle_to_reference ( unsigned nbr_points, struct xyz_triangle triangle,
+                                 double * reference_location,
+                                 double * transformed_location ) {
+  unsigned i, j;
+  static unsigned const dim = 3;
+
+  double A[3*3] = { triangle.a[0] - triangle.c[0] , triangle.b[0] - triangle.c[0] , -triangle.c[0],
+                    triangle.a[1] - triangle.c[1] , triangle.b[1] - triangle.c[1] , -triangle.c[1],
+                    triangle.a[2] - triangle.c[2] , triangle.b[2] - triangle.c[2] , -triangle.c[2] };
+
+  inverse ( (double *) A, dim );
+
+  for ( i = 0; i < nbr_points; ++i )
+     for ( j = 0; j < dim; ++j )
+        reference_location[i*dim+j] = A[j*dim+0] * ( transformed_location[i*dim+0] - triangle.c[0] )
+                                    + A[j*dim+1] * ( transformed_location[i*dim+1] - triangle.c[1] )
+                                    + A[j*dim+2] * ( transformed_location[i*dim+2] - triangle.c[2] );
+}
+
+/* ------------ transformation to quadrilateral ------------- */
+
 void reference_to_xy_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
                                      double * reference_location,
                                      double * transformed_location ) {
@@ -289,7 +337,7 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
    static unsigned nbr_lowerhalf = 0;
    static unsigned nbr_upperhalf = 0;
 
-   struct grid_cell trianglecell;
+   struct xyz_triangle xyz_triangle;
 
    double reference_3Dlocation[3*gauss_order*gauss_order];
    double buffer_3d[3*gauss_order*gauss_order];
@@ -298,14 +346,9 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
 
    static double const tol = 1.0e-15;
  
-   trianglecell.num_corners = 3;
-
-   trianglecell.coordinates_x = malloc( trianglecell.num_corners * sizeof(*trianglecell.coordinates_x) );
-   trianglecell.coordinates_y = malloc( trianglecell.num_corners * sizeof(*trianglecell.coordinates_y) );
-
-   trianglecell.coordinates_x[0] = cell.coordinates_x[0]; trianglecell.coordinates_y[0] = cell.coordinates_y[0];
-   trianglecell.coordinates_x[1] = cell.coordinates_x[1]; trianglecell.coordinates_y[1] = cell.coordinates_y[1];
-   trianglecell.coordinates_x[2] = cell.coordinates_x[2]; trianglecell.coordinates_y[2] = cell.coordinates_y[2];
+   LLtoXYZ( cell.coordinates_x[0], cell.coordinates_y[0], xyz_triangle.a );
+   LLtoXYZ( cell.coordinates_x[1], cell.coordinates_y[1], xyz_triangle.b );
+   LLtoXYZ( cell.coordinates_x[2], cell.coordinates_y[2], xyz_triangle.c );
 
    nbr_lowerhalf = 0;
 
@@ -320,14 +363,14 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
       }
    }
 
-  reference_to_xyz_triangle ( nbr_lowerhalf, trianglecell, reference_3Dlocation, buffer_3d );
+  reference_to_xyz_triangle ( nbr_lowerhalf, xyz_triangle, reference_3Dlocation, buffer_3d );
 
   for ( i = 0; i < 3*nbr_lowerhalf; ++i )
      transformed_location[i] = buffer_3d[i];
 
-  trianglecell.coordinates_x[0] = cell.coordinates_x[2]; trianglecell.coordinates_y[0] = cell.coordinates_y[2];
-  trianglecell.coordinates_x[1] = cell.coordinates_x[3]; trianglecell.coordinates_y[1] = cell.coordinates_y[3];
-  trianglecell.coordinates_x[2] = cell.coordinates_x[0]; trianglecell.coordinates_y[2] = cell.coordinates_y[0];
+  LLtoXYZ( cell.coordinates_x[2], cell.coordinates_y[2], xyz_triangle.a );
+  LLtoXYZ( cell.coordinates_x[3], cell.coordinates_y[3], xyz_triangle.b );
+  LLtoXYZ( cell.coordinates_x[0], cell.coordinates_y[0], xyz_triangle.c );
 
   nbr_upperhalf = 0;
 
@@ -342,7 +385,7 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
      }
   }
 
-  reference_to_xyz_triangle ( nbr_upperhalf, trianglecell, reference_3Dlocation, buffer_3d );
+  reference_to_xyz_triangle ( nbr_upperhalf, xyz_triangle, reference_3Dlocation, buffer_3d );
 
   for ( i = 0; i < 3*nbr_upperhalf; ++i )
      transformed_location[3*nbr_lowerhalf+i] = buffer_3d[i];
@@ -352,68 +395,73 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
      abort_message ( "ERROR: Quadrature points do not match", __FILE__, __LINE__ );
   }
 
-  free (trianglecell.coordinates_x);
-  free (trianglecell.coordinates_y);
 }
 
+/* ------------ transformation to polygons ------------- */
 
-/* ------------ unit triangle ------------- */
+void get_barycenter ( unsigned num_vertices, struct xyz_polygon polygon, double *barycenter ) {
 
-void reference_to_xyz_triangle ( unsigned nbr_points, struct grid_cell cell,
-                                 double * reference_location,
-                                 double * transformed_location ) {
-  unsigned i;
-  static unsigned const dim = 3;
+   unsigned n;
+   unsigned const dim3 = 3;
 
-  double a_[3], b_[3], d_[3];
+   double length;
 
-  LLtoXYZ( cell.coordinates_x[0], cell.coordinates_y[0], a_);
-  LLtoXYZ( cell.coordinates_x[1], cell.coordinates_y[1], b_);
-  LLtoXYZ( cell.coordinates_x[2], cell.coordinates_y[2], d_);
+   for ( n = 0; n < num_vertices; ++n ) {
+      barycenter[0] += polygon.x[n];
+      barycenter[1] += polygon.y[n];
+      barycenter[2] += polygon.z[n];
+   }
 
-  for ( i = 0; i < nbr_points; ++i ) {
+   for ( n = 0; n < dim3; ++n )
+      barycenter[n] /= (double) num_vertices;
 
-    transformed_location[i*dim]   = ( a_[0] - d_[0] ) * reference_location[i*dim]
-                                  + ( b_[0] - d_[0] ) * reference_location[i*dim+1]
-                                  -           d_[0]   * reference_location[i*dim+2]
-                                  +           d_[0];
+   /* project barycenter to surface of unit sphere */
 
-    transformed_location[i*dim+1] = ( a_[1] - d_[1] ) * reference_location[i*dim]
-                                  + ( b_[1] - d_[1] ) * reference_location[i*dim+1]
-                                  -           d_[1]   * reference_location[i*dim+2]
-                                  +           d_[1];
+   length = sqrt ( barycenter[0]*barycenter[0] + barycenter[1]*barycenter[1] + barycenter[2]*barycenter[2] );
 
-    transformed_location[i*dim+2] = ( a_[2] - d_[2] ) * reference_location[i*dim]
-                                  + ( b_[2] - d_[2] ) * reference_location[i*dim+1]
-                                  -           d_[2]   * reference_location[i*dim+2]
-                                  +           d_[2];
-  }
+   for ( n = 0; n < dim3; ++n )
+      barycenter[n] /= length;
 }
 
-void xyz_triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
-                                 double * reference_location,
-                                 double * transformed_location ) {
-  unsigned i, j;
-  static unsigned const dim = 3;
+void reference_to_xyz_polygon ( unsigned num_gauss_points, unsigned num_vertices, struct xyz_polygon polygon,
+                                double * reference_3Dlocation,
+                                double * transformed_location ) {
 
-  double a_[3], b_[3], d_[3];
+   unsigned const dim3 = 3;
 
-  LLtoXYZ( cell.coordinates_x[0], cell.coordinates_y[0], a_);
-  LLtoXYZ( cell.coordinates_x[1], cell.coordinates_y[1], b_);
-  LLtoXYZ( cell.coordinates_x[2], cell.coordinates_y[2], d_);
+   double barycenter[3];
+   unsigned n, ngp;
+   struct xyz_triangle xyz_triangle;
 
-  double A[3*3] = { a_[0] - d_[0] , b_[0] - d_[0] , -d_[0],
-                    a_[1] - d_[1] , b_[1] - d_[1] , -d_[1],
-                    a_[2] - d_[2] , b_[2] - d_[2] , -d_[2] };
+   double buffer_3d[3*num_gauss_points];
 
-  inverse ( (double *) A, dim );
+   get_barycenter ( num_vertices, polygon, barycenter );
 
-  for ( i = 0; i < nbr_points; ++i )
-     for ( j = 0; j < dim; ++j )
-        reference_location[i*dim+j] = A[j*dim+0] * ( transformed_location[i*dim+0] - d_[0] )
-                                    + A[j*dim+1] * ( transformed_location[i*dim+1] - d_[1] )
-                                    + A[j*dim+2] * ( transformed_location[i*dim+2] - d_[2] );
+   for ( n = 0; n < dim3; ++n )
+      xyz_triangle.c[n] = barycenter[n];
+
+   for ( n = 0; n < num_vertices; ++n ) {
+
+      unsigned n0 = n%num_vertices;
+      unsigned n1 = (n+1)%num_vertices;
+      xyz_triangle.a[0] = polygon.x[n0];
+      xyz_triangle.a[1] = polygon.y[n0];
+      xyz_triangle.a[2] = polygon.z[n0];
+      xyz_triangle.b[0] = polygon.x[n1];
+      xyz_triangle.b[1] = polygon.y[n1];
+      xyz_triangle.b[2] = polygon.z[n1];
+
+      reference_to_xyz_triangle ( num_gauss_points, xyz_triangle, reference_3Dlocation, buffer_3d );
+
+      unsigned offset = n*num_gauss_points*dim3;
+
+      for ( ngp = 0; n < num_gauss_points*dim3; ++n )
+         transformed_location[offset+n] = buffer_3d[n];
+
+   }
 }
+
+/* --------------- polynomial treatment ---------------- */
 
 void set_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordinates, double * reference, double *P ) {
 
@@ -484,6 +532,8 @@ void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, doub
   memcpy ( a , b, nbr_coeff * sizeof(*b) );
 
 }
+
+/* ----------- methods to calculate patch values ----------------- */
 
 void patch_P0weights ( unsigned nbr_points, unsigned nbr_coeff, unsigned nbr_cells, unsigned nbr_gausspoints, double *Pt, double *PT, double *weight ) {
 
@@ -584,6 +634,8 @@ double patch_value_alt2 ( unsigned nbr_coeff, double *P, double *a ) {
 
   return value;
 }
+
+/* ----------- matric operations ----------------- */
 
 void inverse ( double* A, int n ) {
 

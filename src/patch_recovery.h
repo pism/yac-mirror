@@ -37,6 +37,19 @@
 
 #include "grid.h"
 
+struct xyz_triangle {
+   double a[3];
+   double b[3];
+   double c[3];
+};
+
+struct xyz_polygon {
+   int num_vertices;
+   double *x;
+   double *y;
+   double *z;
+};
+
 /* Interface to LAPACK routines
 
    dgels: solve the linear least squares problem  min || b - Pa ||^2
@@ -77,15 +90,15 @@
     int ldb  = 5;
     int info;
 
-    least squares solution to the overdetermined linear system A*X = B */
+    lapack: least squares solution to the overdetermined linear system A*X = B */
     extern void dgels_ ( char* trans, int* m, int* n, int* nrhs, double* a, int* lda,
                          double* b, int* ldb, double* work, int* lwork, int* info );
 
-    /* LU decomposition of a general matrix with lapack */
-    extern void dgetrf_(int* M, int *N, double* A, int* lda, int* IPIV, int* INFO);
+    /* lapack: LU decomposition of a general matrix */
+    extern void dgetrf_ (int* m, int *n, double* A, int* lda, int* ipiv, int* info );
 
-    /* generate inverse of a matrix given its LU decomposition with lapack */
-    extern void dgetri_(int* N, double* A, int* lda, int* IPIV, double* WORK, int* lwork, int* INFO);
+    /* lapack: generate inverse of a matrix given its LU decomposition */
+    extern void dgetri_ (int* n, double* A, int* lda, int* ipiv, double* work, int* lwork, int* info );
 
 /**  Calculation of abscissas for Gauss-Legendre Polynomials
   *  for Linear-Domain Gauss-Legendre Quadratures
@@ -191,13 +204,13 @@ unsigned get_nbr_polynomial_coefficients ( int order );
   *
   *
   *  @param[in]  nbr_points           number of points to be transformed
-  *  @param[in]  cell                 containing the vertex coordinates of the target triangle
+  *  @param[in]  triangle             containing the xyz vertex coordinates of the target triangle
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
   *  @param[out] transformed_location transformed Gauss quadrature points
   *
  **/
 
-void reference_to_xyz_triangle ( unsigned nbr_points, struct grid_cell cell,
+void reference_to_xyz_triangle ( unsigned nbr_points, struct xyz_triangle triangle,
                                  double * reference_location,
                                  double * transformed_location );
 
@@ -219,13 +232,13 @@ void reference_to_xyz_triangle ( unsigned nbr_points, struct grid_cell cell,
   *
   *
   *  @param[in]  nbr_points           number of points to be transformed
-  *  @param[in]  cell                 containing the vertex coordinates of the target triangle
+  *  @param[in]  triangle             containing the xyz vertex coordinates of the target triangle
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
   *  @param[out] transformed_location transformed Gauss quadrature points
   *
  **/
 
-void xyz_triangle_to_reference ( unsigned nbr_points,  struct grid_cell cell,
+void xyz_triangle_to_reference ( unsigned nbr_points,  struct xyz_triangle triangle,
                                  double * reference_location,
                                  double * transformed_location );
 
@@ -266,7 +279,6 @@ void reference_to_xy_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
   *  triangle x + y < 1 are transformed into the upper triangle in the quadrilateral. This
   *  is possible as quadrature points are symmetrical with reference to the diagonal.
 
-  *  @param[in]  nbr_points           number of points to be transformed
   *  @param[in]  gauss_order          gauss_order
   *  @param[in]  cell                 containing the vertex coordinates of the target quadrilateral
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
@@ -277,6 +289,26 @@ void reference_to_xy_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
 void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cell,
                                       double * reference_location,
                                       double * transformed_location );
+
+/**  Transformation of Gaussian Quadrature points from unit triangle into triangles of a 3d-polygon
+  *
+  *  The  Gaussian Quadrature points r are provided for the reference rectangle
+  *  and are transformed to points X in the model element (defined by nodes of the polygon).
+  *  For doing this the polygon is split into triangles consisting of two adjacent vertices
+  *  of the polygon an the barycenter of the vertices.
+  *
+  *  @param[in]  gauss_order          gauss_order
+  *  @param[in]  gauss_order          gauss_order
+  *  @param[in]  polygon              containing the xyz vertex coordinates of the target polygon
+  *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
+  *  @param[out] transformed_location transformed Gauss quadrature points
+  *
+ **/
+
+void reference_to_xyz_polygon ( unsigned num_gauss_points, unsigned num_vertices,
+                                struct xyz_polygon polygon,
+                                double * reference_location,
+                                double * transformed_location );
 
 /**  Set the polynomial terms x, y, z, xyz, etc.
   *
