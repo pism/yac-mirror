@@ -1,4 +1,3 @@
-#define VERBOSE
 /**
  * @file test_patch_recovery.c
  *
@@ -472,9 +471,9 @@ int main (void) {
 
          /* 1st) Determine Polynomial terms P for each integration point */
 
-         double *P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
+         double *PT = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*PT) );
 
-         set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
+         set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, PT );
 
          /* 2nd) Get the polynomial for the target point */
 
@@ -486,7 +485,7 @@ int main (void) {
 
          double *weights = malloc ( num_cells * sizeof(*weights) );
 
-         patch_P0weights ( nbr_sampling_points, nbr_coeff, num_cells, nbr_points, target_pterm, P, weights );
+         patch_P0weights ( nbr_sampling_points, nbr_coeff, num_cells, nbr_points, target_pterm, PT, weights );
 
          double value = patch_P0value ( num_cells, weights, cell_value );
 
@@ -495,7 +494,7 @@ int main (void) {
          printf ("Gauss order %i, Polynom order %i : rel. error %f percent\n", gauss_order, polynom_order, error_rel );
 #endif
 
-         double value_alt1 = patch_value_alt1 ( nbr_sampling_points, nbr_coeff, target_pterm, P, gauss_values );
+         double value_alt1 = patch_value_alt1 ( nbr_sampling_points, nbr_coeff, target_pterm, PT, gauss_values );
 
          error_rel = fabs(value_alt1-cell_value[7]) / cell_value[7] * 100.0;
 #ifdef VERBOSE
@@ -523,7 +522,7 @@ int main (void) {
 
          double *a = malloc ( nbr_coeff * sizeof(*a) );
 
-         get_polynomial_coefficients ( nbr_sampling_points, nbr_coeff, P, gauss_values, a );
+         get_polynomial_coefficients ( nbr_sampling_points, nbr_coeff, PT, gauss_values, a );
 
          double value_alt2 = patch_value_alt2 ( nbr_coeff, target_pterm, a );
 
@@ -557,7 +556,7 @@ int main (void) {
          }
          free(target_pterm);
          free(weights);
-         free(P);
+         free(PT);
          free(a);
       }
       free(gauss_values);

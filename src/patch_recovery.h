@@ -125,26 +125,26 @@ void linear_gauss_legendre ( unsigned n, double * abscissa );
 
 /**  Tables of abscissas for Gaussian Quadrature for triangles
   *
-  *   Numbers taken from Earth System Modeling Framework
-  *   ESMCI_Quadrature.C,v 1.5.4.1 2012/01/06 
+  *  Numbers taken from Earth System Modeling Framework
+  *  ESMCI_Quadrature.C,v 1.5.4.1 2012/01/06
   *
-  *   A program to calculate locations is available from
+  *  A program to calculate locations is available from
   *
-  *   http://people.sc.fsu.edu/~jburkardt/f_src/dunavant/dunavant.html
+  *  http://people.sc.fsu.edu/~jburkardt/f_src/dunavant/dunavant.html
   *
-  *   D.A. Dunavant, 1985: High Efficient Symmetrical Gaussian Quadrature
+  *  D.A. Dunavant, 1985: High Efficient Symmetrical Gaussian Quadrature
   *     Rules for the Triangle, J. Num. Engineering, Vol. 21, 1129 - 1148. 
   *
-  *   Note 1:
+  *  Note 1:
   *
-  *   For each weight a triple of locations is obtained. Because of the
-  *   dependency e.g. for order 1
+  *  For each weight a triple of locations is obtained. Because of the
+  *  dependency e.g. for order 1
   *
   *               locs[0] + locs[1] + locs[2] - 1 = 0
   *
-  *   it is sufficient to provide only locs[0] and locs[1]
+  *  it is sufficient to provide only locs[0] and locs[1]
   *
-  *   Note 2:
+  *  Note 2:
   *
   *  The weights given by Dunavant (1985) differ by a factor 2.
   *
@@ -298,7 +298,7 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
   *  of the polygon an the barycenter of the vertices.
   *
   *  @param[in]  gauss_order          gauss_order
-  *  @param[in]  gauss_order          gauss_order
+  *  @param[in]  num_vertices         number of vertices of the polygon
   *  @param[in]  polygon              containing the xyz vertex coordinates of the target polygon
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
   *  @param[out] transformed_location transformed Gauss quadrature points
@@ -320,11 +320,11 @@ void reference_to_xyz_polygon ( unsigned num_gauss_points, unsigned num_vertices
   *  @param[in]  nbr_rows     number of rows of P, i.e. the number of coordinates
   *  @param[in]  coordinates  cartesian coordinates
   *  @param[in]  reference    reference by which the patch will be shifted
-  *  @param[out] P            returned matrix
+  *  @param[out] PT           returned matrix
   *
  **/
 
-void set_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordinates, double * reference, double *P );
+void set_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordinates, double * reference, double *PT );
 
 /**  Determine the unknown coefficients used a least square fit
   *
@@ -334,13 +334,13 @@ void set_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordina
   *  
   *  @param[in]  nbr_points  number of sampling (Gauss) points
   *  @param[in]  nbr_coeff   number of coefficients of the polynomial
-  *  @param[in]  P           polynomial terms x, y, z, xyz, ... for locations of Gauss points
+  *  @param[in]  PT          polynomial terms x, y, z, xyz, ... for locations of Gauss points
   *  @param[out] a           unknown coefficients
   *  @param[in]  b           value at Gauss points
   *
  **/
 
-void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *P, double *a, double *b );
+void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *PT, double *a, double *b );
 
 /**  Returns the nbr_cells weights for a given target location in the patch
   *
@@ -392,16 +392,16 @@ double patch_value_alt1 ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, d
   *  to later solve Pa = b.
   *  
   *  @param[in] nbr_coeff   number of coefficients of the polynomial
-  *  @param[in] P           matrix P containing the polynomial terms
+  *  @param[in] PT          transposed of matrix P containing the polynomial terms
   *  @param[in] a           coefficients of the polynomial
   *
  **/
 
-double patch_value_alt2 ( unsigned nbr_coeff, double *P, double *a );
+double patch_value_alt2 ( unsigned nbr_coeff, double *PT, double *a );
 
 /**  Linear algebra: calculates the inverse of a matrix a of dim n x n.
   *
-  *  @param[in] A           matrix P containing the polynomial terms
+  *  @param[in] A           transposed of matrix P containing the polynomial terms
   *  @param[in] n           number of rows an columns of A
   *
  **/

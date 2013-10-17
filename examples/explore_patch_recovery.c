@@ -292,9 +292,9 @@ int main () {
 
            /* Determine Polynomial terms P for each integration point */
 
-           double *P = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*P) );
+           double *PT = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*PT) );
 
-           set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, P );
+           set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, PT );
 
            double *target_pterm = malloc ( nbr_coeff * sizeof(*target_pterm) );
 
@@ -331,7 +331,7 @@ int main () {
 
                     /* 3rd) Get the new value at the target point */
 
-                    patch_P0weights ( nbr_sampling_points, nbr_coeff, num_cells, nbr_points, target_pterm, P, weights );
+                    patch_P0weights ( nbr_sampling_points, nbr_coeff, num_cells, nbr_points, target_pterm, PT, weights );
 
                     double value = patch_P0value ( num_cells, weights, cell_value );
 
@@ -345,7 +345,7 @@ int main () {
            }
 
            free(target_pterm);
-           free(P);
+           free(PT);
            free(weights);
 
            error[gauss_order][polynom_order] /= (double) count;
