@@ -57,8 +57,6 @@ void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
 
    unsigned * tgts_already_touched;
 
-   struct grid * tgt_grid_copy;
-
    num_tgt_cells = get_num_grid_cells (tgt_grid);
    num_src_cells = get_num_grid_cells (src_grid);
 
@@ -74,8 +72,7 @@ void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
    init_grid_cell (&tgt_grid_cell);
    init_grid_cell (&src_grid_cell);
 
-   tgt_grid_copy = copy_grid(tgt_grid);
-   struct dep_list tgt_cell_neigh_dep = get_cell_neigh_dep_list(tgt_grid_copy);
+   struct dep_list tgt_cell_neigh_dep = get_cell_neigh_dep_list(tgt_grid);
 
    // for all src cells
    for (src_index = 0; src_index < num_src_cells; ++src_index) {
@@ -146,7 +143,6 @@ void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
    set_dependencies(src_to_tgt_dep, num_src_cells, num_tgt_per_src_cell,
                     src_tgt_dependencies);
 
-   delete_grid(tgt_grid_copy);
    free_grid_cell(&tgt_grid_cell);
    free_grid_cell(&src_grid_cell);
    free(stack);
