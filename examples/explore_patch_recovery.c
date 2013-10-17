@@ -197,9 +197,6 @@ int main () {
   struct xyz_triangle cell[NUM_CELLS];
 
   for ( i = 0; i < num_cells; ++i ) {
-
-     double buffer_3d[3];
-
      for ( n = 0; n < 3; ++n ) {
 
         int ci = connectivity[i*3+n];
@@ -212,15 +209,15 @@ int main () {
            LLtoXYZ ( node_coordinates[ci*2+0]*rad, node_coordinates[ci*2+1]*rad, cell[i].c );
 
      }
-
   }
 
   /* Set the reference coordinates for the patch */
 
-  double reference_tmp[2];
+  double reference_tmp[3];
 
   reference_tmp[0] = node_coordinates[4*2];
   reference_tmp[1] = node_coordinates[4*2+1];
+  reference_tmp[2] = 0.0;
 
   reference_to_xyz_triangle ( 1, cell[7], reference_tmp, reference );
 
