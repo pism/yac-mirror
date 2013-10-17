@@ -138,6 +138,91 @@ int main (void) {
       delete_grid(grid_data_b);
    }
 
+   {
+      //---------------
+      // setup
+      //---------------
+      unsigned num_corners_per_cell[4] = {4,4,4,4};
+      unsigned cell_vertices[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7}; 
+      double vertex_coordinates_x[2][9] = {{0,1,2, 0,1,2, 0,1,2},
+                                           {0.5,1.5,2.5, 0.5,1.5,2.5, 0.5,1.5,2.5}};
+      double vertex_coordinates_y[2][9] = {{0,0,0, 1,1,1, 2,2,2},
+                                           {0.5,0.5,0.5, 1.5,1.5,1.5, 2.5,2.5,2.5}};
+
+      for ( unsigned i = 0; i < 2; ++i ) {
+         for ( unsigned j = 0; j < 9; ++j ) {
+            vertex_coordinates_x[i][j] *= rad;
+            vertex_coordinates_y[i][j] *= rad;
+         }
+      }
+
+      struct grid * grid_data_a, * grid_data_b;
+      struct dep_list cell_to_vertex_a, cell_to_vertex_b;
+
+      unsigned j, k;
+
+      struct grid_search * search;
+
+      // set up grid data
+      init_dep_list(&cell_to_vertex_a);
+      set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
+
+      grid_data_a = unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
+                                      9, cell_to_vertex_a);
+
+      init_dep_list(&cell_to_vertex_b);
+      set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
+
+      grid_data_b = unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
+                                      9, cell_to_vertex_b);
+
+      //---------------
+      // testing
+      //---------------
+
+      search = bucket_search_new(grid_data_a);
+
+      struct grid_cell cell;
+      unsigned n_cells = 0, cells_size = 0, *cells = NULL;
+
+      init_grid_cell(&cell);
+
+      for (unsigned i = 0; i < get_num_grid_cells(grid_data_b); ++i) {
+
+         get_grid_cell(grid_data_b, i, &cell);
+
+         do_cell_search_single(search, cell, &n_cells, &cells_size, &cells);
+
+         { // test whether the number of overlaps is correct
+            unsigned ref_num_deps_per_element[4] = {4,2,2,1};
+
+            if (n_cells != ref_num_deps_per_element[i])
+               PUT_ERR("wrong number of matching cells in n_cells\n")
+         }
+         { // test whether the right cells were found
+            unsigned ref_dependencies[4][4] = {{0,1,2,3}, {1,3,-1,-1},
+                                             {2,3,-1,-1}, {3,-1,-1,-1}};
+            unsigned curr_num_deps = 0;
+
+            for (j = 0; j < n_cells; ++j)
+               for (k = 0; k < n_cells; ++k)
+                  if (cells[j] == ref_dependencies[i][k]) ++curr_num_deps;
+
+            if (curr_num_deps != n_cells)
+               PUT_ERR("wrong dependencies in deps\n")
+         }
+      }
+
+      //---------------
+      // cleanup
+      //---------------
+      free(cells);
+      free_grid_cell(&cell);
+      delete_grid_search(search);
+      delete_grid(grid_data_a);
+      delete_grid(grid_data_b);
+   }
+
    { // test cell search for cyclic grids
       //---------------
       // setup
