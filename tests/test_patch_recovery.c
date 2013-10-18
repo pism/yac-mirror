@@ -256,7 +256,6 @@ int main (void) {
   free (abscissa);
   free (abscissa_3d);
   free (triangle_location);
-
   free (test_cell.coordinates_x);
   free (test_cell.coordinates_y);
 
@@ -422,7 +421,7 @@ int main (void) {
 
       else
 
-         nbr_sampling_points = num_cells;
+         nbr_sampling_points = num_cells-1;
 
       /* Get the gauss integration points (triangle_location)
          and values (gauss_values) at each integration point
