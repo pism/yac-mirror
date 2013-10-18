@@ -74,6 +74,12 @@ void bucket_search_do_point_search_p3 (struct grid_search * search,
                                        double * y_coordinates, unsigned num_points,
                                        struct dep_list * target_to_src_points,
                                        struct points * points);
+static
+void bucket_search_do_point_search_p4 (struct grid_search * search,
+                                       double x_coordinate, double y_coordinate,
+                                       unsigned * n_points, unsigned * points_size,
+                                       unsigned ** points);
+
 static void delete_bucket_search(struct grid_search * search);
 
 struct bucket_search {
@@ -95,7 +101,7 @@ static struct grid_search_vtable bucket_search_vtable =
    .do_point_search_p     = bucket_search_do_point_search_p,
    .do_point_search_p2    = bucket_search_do_point_search_p2,
    .do_point_search_p3    = bucket_search_do_point_search_p3,
-   .do_point_search_p4    = NULL;
+   .do_point_search_p4    = bucket_search_do_point_search_p4,
    .delete_grid_search    = delete_bucket_search
 };
 
@@ -1239,6 +1245,39 @@ void bucket_search_do_point_search_p3 (struct grid_search * search,
 
    set_dependencies(target_to_src_points, num_points, num_dep_per_tgt_point,
                     tgt_point_to_src_points_dep);
+
+   free_dep_list(&tgt_point_to_src_cell);
+}
+
+static
+void bucket_search_do_point_search_p4 (struct grid_search * search,
+                                       double x_coordinate, double y_coordinate,
+                                       unsigned * n_points, unsigned * points_size,
+                                       unsigned ** points) {
+
+   struct bucket_search * bucket_search = (struct bucket_search *)search;
+
+   struct dep_list tgt_point_to_src_cell;
+   
+   // do the actual point search
+   bucket_search_do_point_search_c2(search, &x_coordinate, &y_coordinate, 1,
+                                    &tgt_point_to_src_cell);
+
+   if (tgt_point_to_src_cell.num_deps_per_element[0] == 1) {
+
+      unsigned src_cell =
+         get_dependencies_of_element(tgt_point_to_src_cell, 0)[0];
+      *n_points = get_num_cell_corners(bucket_search->grid_data,
+         get_dependencies_of_element(tgt_point_to_src_cell, 0)[0]);                                
+      ENSURE_ARRAY_SIZE(*points, *points_size, *n_points);
+
+      unsigned const * src_corners =
+         get_cell_corner_indices(bucket_search->grid_data, src_cell);
+      for (unsigned i = 0; i < *n_points; ++i)
+         (*points)[i] = src_corners[i];
+   } else {
+      *n_points = 0;
+   }
 
    free_dep_list(&tgt_point_to_src_cell);
 }

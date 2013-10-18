@@ -112,8 +112,8 @@ void do_point_search_p3 (struct grid_search * search, double * x_coordinates,
 }
 
 void do_point_search_p4 (struct grid_search * search, double x_coordinate,
-                         double y_coordinate, int * n_points,
-                         int * points_size, int ** points) {
+                         double y_coordinate, unsigned * n_points,
+                         unsigned * points_size, unsigned ** points) {
 
    if (search->vtable->do_point_search_p4 == NULL)
       abort_message("ERROR: routine not implemented: do_point_search_p4",

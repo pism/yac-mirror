@@ -59,8 +59,8 @@ struct grid_search_vtable {
                                struct dep_list * target_to_src_points,
                                struct points * points);
    void (*do_point_search_p4) (struct grid_search * search, double x_coordinate,
-                               double y_coordinate, int * n_points,
-                               int * points_size, int ** points);
+                               double y_coordinate, unsigned * n_points,
+                               unsigned * points_size, unsigned ** points);
    void (*delete_grid_search) (struct grid_search * search);
 };
 
@@ -192,8 +192,8 @@ void do_point_search_p3 (struct grid_search * search, double * x_coordinates,
  *          cells_size must contain the number of elements that fit into *cells
  */
 void do_point_search_p4 (struct grid_search * search, double x_coordinate,
-                         double y_coordinate, int * n_points,
-                         int * points_size, int ** points);
+                         double y_coordinate, unsigned * n_points,
+                         unsigned * points_size, unsigned ** points);
 
 /**
  * frees all memory associated with a grid search object
