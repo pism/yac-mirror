@@ -67,7 +67,7 @@ void XYZtoLL (double p_in[], struct point * p_out) {
     http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
 
    p_out->lon = atan2(p_in[1] , p_in[0]);
-   p_out->lat = acos(p_in[2]) - (M_PI_2);
+   p_out->lat = M_PI_2 - acos(p_in[2]);
 }
 
 static void crossproduct (double a[], double b[], double cross[]) {
@@ -1305,7 +1305,12 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
       double temp = b_ * b_ - 4.0 * a_ * c_;
 
       // no intersection possible
-      if (temp < 0.0) return -1;
+      if (temp < 0.0) {
+        if (temp < -tol)
+          return -1;
+        else
+          temp = 0;
+      }
 
       double n[2];
 
@@ -1323,7 +1328,7 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
       p[1] = t[1] + n[0] * s[1];
       p[2] = t[2] + n[0] * s[2];
 
-      double cross_ab[3], cross_cd[3] = {0,0,1};
+      double cross_ab[3], cross_cd[3] = {0, 0, c[0]*d[1]-c[1]*d[0]};
       double temp_c[3] = {c[0], c[1], 0};
       double temp_d[3] = {d[0], d[1], 0};
       double temp_p[3] = {p[0], p[1], 0};

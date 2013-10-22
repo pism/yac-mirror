@@ -36,7 +36,11 @@
  *
  */
 
-#ifdef USE_MPI
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
+#if defined USE_MPI && defined HAVE_C_NETCDF
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -257,9 +261,9 @@ int main () {
   tic=MPI_Wtime();
 
   point_set_data[0] = cell_out_point_data;
-  yac_cput(field_ids[2], 1, 1, domain_data, &err);
+  yac_cput(field_ids[2], 1, 1, domain_data, &info, &err);
   point_set_data[0] = corner_out_point_data;
-  yac_cput(field_ids[5], 1, 1, domain_data, &err);
+  yac_cput(field_ids[5], 1, 1, domain_data, &info, &err);
 
   yac_cget(field_ids[0], 1, 1, &cell_in_reg2d_point_data, &info, &err);
   yac_cget(field_ids[1], 1, 1, &cell_in_unstruct_point_data, &info, &err);
@@ -522,7 +526,7 @@ void compute_reg2d_decomp(int num_points[2], int total_num_procs, int * num_proc
 #include <stdlib.h>
 #include <stdio.h>
 int main () {
-  printf ("Examples requires compiling with MPI.\n");
-  return 0;
+  printf ("Examples requires compiling with MPI and NetCDF.\n");
+  return EXIT_FAILURE;
 }
 #endif

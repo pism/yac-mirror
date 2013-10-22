@@ -373,6 +373,7 @@ FCALLSCSUB6 ( yac_cget_, YAC_CGET_, yac_cget_, INT, INT, INT, DOUBLEV, PINT, PIN
      \param nbr_hor_points     - 
      \param nbr_vrt_bundles    - 
      \param send_field_        - send buffer
+     \param info               - returned info
      \param ierror             - returned error
 */
 
@@ -380,17 +381,19 @@ FCALLSCSUB6 ( yac_cget_, YAC_CGET_, yac_cget_, INT, INT, INT, DOUBLEV, PINT, PIN
 		      int const nbr_hor_points,
 		      int const nbr_vrt_bundles,
 		      double *send_field_,
+            int    *info,
 		      int    *ierror );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB5 ( yac_cput_, YAC_CPUT_, yac_cput_, INT, INT, INT, DOUBLEV, PINT )
+FCALLSCSUB5 ( yac_cput_, YAC_CPUT_, yac_cput_, INT, INT, INT, DOUBLEV, PINT, PINT )
 #endif
 
      void yac_cput ( int const field_id,
                      int const nbr_hor_points,
                      int const nbr_vrt_bundles,
                      double *** const send_field,
-                     int * ierror );
+                     int *info,
+                     int *ierror );
 
 /* -------------------------------------------------------------------------------- */
 

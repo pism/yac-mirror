@@ -1091,7 +1091,9 @@ int yac_xml_get_source_transient_grid_ref_id(const int couple_index,
    char * attribute_value = (char *) xmlGetProp(source_node,
          (const xmlChar *) TRANSIENT_GRID_REF);
    check_numeric_value(attribute_value, __LINE__);
-   return  atoi(attribute_value);
+   int id = atoi(attribute_value);
+   xmlFree(attribute_value);
+   return  id;
 }
 
 int yac_xml_get_target_transient_grid_ref_id(const int couple_index,
@@ -1104,7 +1106,9 @@ int yac_xml_get_target_transient_grid_ref_id(const int couple_index,
    char * attribute_value = (char *) xmlGetProp(source_node,
          (const xmlChar *) TRANSIENT_GRID_REF);
    check_numeric_value(attribute_value, __LINE__);
-   return  atoi(attribute_value);
+   int id = atoi(attribute_value);
+   xmlFree(attribute_value);
+   return id;
 }
 
 int yac_xml_get_source_timestep(const int couple_index,

@@ -114,7 +114,7 @@ int main (void) {
       delete_grid_search(search);
    }
 
-   { // test do_point_search2
+   { // test do_point_search_p
       struct grid_search * search;
       struct dep_list deps;
 
@@ -256,5 +256,79 @@ int main (void) {
       delete_grid(reg_grid);
       free_points(&points);
    }
+
+   { // test do_point_search_p4
+
+      //-------------------
+      // set up
+      //-------------------
+
+      // set up points structure
+
+      double grid_coord_x[] = {0.5*rad, 1.5*rad, 2.5*rad, 3.5*rad, 4.5*rad};
+      double grid_coord_y[] = {0.5*rad, 1.5*rad, 2.5*rad, 3.5*rad, 4.5*rad};
+
+      unsigned num_cells[2] = {4,4};
+      unsigned cyclic[2] = {0,0};
+      struct grid * reg_grid;
+
+      reg_grid = reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
+
+      // define points that are to be seached for
+
+      double search_points_coord_x[] = {4.75*rad,1.25*rad,3.5*rad,0.25*rad,
+                                        2.25*rad,0.75*rad,3.25*rad,5.25*rad};
+      double search_points_coord_y[] = {0.75*rad,1.25*rad,1.5*rad, 2.5*rad,
+                                        2.75*rad,4.25*rad,4.25*rad,4.25*rad};
+
+      unsigned num_search_points = sizeof(search_points_coord_x) /
+                                   sizeof(search_points_coord_x[0]);
+
+      // init search data structure
+      struct grid_search * search;
+
+      search = bucket_search_new(reg_grid);
+
+      //--------------
+      // testing
+      //--------------
+
+      unsigned * deps = NULL;
+      unsigned deps_size = 0;
+
+      for (int i = 0; i < num_search_points; ++i) {
+
+         unsigned num_deps;
+
+         // do search
+         do_point_search_p4 (search, search_points_coord_x[i],
+                             search_points_coord_y[i], &num_deps, &deps_size,
+                             &deps);
+
+         {
+            unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};
+            unsigned ref_deps[8][4] = {{-1}, {0,1,6,5}, {2,3,8,7},{-1},
+                                       {11,12,17,16}, {15,16,21,20},{17,18,23,22},{-1}};
+
+            if (num_deps != ref_num_deps[i])
+               PUT_ERR("error in do_point_search_p3(search_results.num_deps_per_element[i])\n");
+
+            unsigned num_matches = 0;
+
+            for (unsigned j = 0; j < ref_num_deps[i]; ++j)
+               for (unsigned k = 0; k < ref_num_deps[i]; ++k)
+                  if (ref_deps[i][j] == deps[k])
+                     ++num_matches;
+
+            if (num_matches != ref_num_deps[i])
+               PUT_ERR("error in do_point_search_p3(get_dependencies_of_element)\n");
+         }
+      }
+
+      free(deps);
+      delete_grid_search(search);
+      delete_grid(reg_grid);
+   }
+
    return TEST_EXIT_CODE;
 }

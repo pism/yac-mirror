@@ -826,6 +826,7 @@ module finterface_description
                               nbr_pointsets,    &
                               nbr_subdomains,   &
                               send_field,       &
+                              info,             &
                               ierror )
 
        integer, intent (in)          :: field_id       !< [IN] field identifier
@@ -835,6 +836,7 @@ module finterface_description
        integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding
                                                        !! yac_fconnect_subdomains call
        real, intent (in)             :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [IN] returned field
+       integer, intent (out)         :: info           !< [OUT] returned info argument
        integer, intent (out)         :: ierror         !< [OUT] returned error handler
 
      end subroutine yac_fput_r4
@@ -845,6 +847,7 @@ module finterface_description
                               nbr_pointsets,    &
                               nbr_subdomains,   &
                               send_field,       &
+                              info,             &
                               ierror )
 
        integer, intent (in)          :: field_id       !< [IN] field identifier
@@ -855,6 +858,7 @@ module finterface_description
                                                        !! yac_fconnect_subdomains call
        double precision, intent (in) :: send_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [IN] returned
                                                                                                                !! field
+       integer, intent (out)         :: info           !< [OUT] returned info argument
        integer, intent (out)         :: ierror         !< [OUT] returned error handler
 
      end subroutine yac_fput_r8
@@ -875,6 +879,7 @@ module finterface_description
                             nbr_hor_points,   &
                             nbr_bundles,      &
                             send_field,       &
+                            info,             &
                             ierror ) bind(c)
 
        use, intrinsic :: iso_c_binding
@@ -883,6 +888,7 @@ module finterface_description
        integer ( kind=c_int ), value :: nbr_hor_points      !< [IN] number of horizontal points
        integer ( kind=c_int ), value :: nbr_bundles         !< [IN] number of vertical level or bundles
        real    ( kind=c_double )     :: send_field(*)       !< [IN] returned field handle
+       integer ( kind=c_int )        :: info                !< [OUT] returned info argument
        integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
 
      end subroutine yac_cput_

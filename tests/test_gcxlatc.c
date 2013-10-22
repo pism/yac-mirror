@@ -155,6 +155,40 @@ int main (void) {
 
    test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
 
+   //---------------
+   // setup
+   //---------------
+   // the great circle only touches the circle of latitude
+   edge_a.points[0].lon = -20*rad, edge_a.points[0].lat = 59*rad;
+   edge_a.points[1].lon =   0*rad, edge_a.points[1].lat = 80*rad;
+   edge_b.points[0].lon = -20*rad, edge_b.points[0].lat = 60*rad;
+   edge_b.points[1].lon =  20*rad, edge_b.points[1].lat = 60*rad;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxlatc (edge_a, edge_b, &p, &q);
+
+   if (ret_val != 1 + 4 && ret_val != 2 + 8)
+      PUT_ERR("error in return value\n")
+
+   //---------------
+   // setup
+   //---------------
+   // the great circle only touches the circle of latitude
+   edge_a.points[0].lon = -20*rad, edge_a.points[0].lat = 59*rad;
+   edge_a.points[1].lon =   0*rad, edge_a.points[1].lat = 80*rad;
+   edge_b.points[0].lon =  20*rad, edge_b.points[0].lat = 60*rad;
+   edge_b.points[1].lon = -20*rad, edge_b.points[1].lat = 60*rad;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxlatc (edge_a, edge_b, &p, &q);
+
+   if (ret_val != 1 + 4 && ret_val != 2 + 8)
+      PUT_ERR("error in return value\n")
+
    return TEST_EXIT_CODE;
 }
 

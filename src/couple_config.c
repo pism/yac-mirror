@@ -356,7 +356,6 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   curr_transient->interpolation = NULL;
 
   enum reduction_type reduction_operation;
-  struct timeFormat current_time, final_time;
 
   switch (yac_xml_get_coupling_period_operation(couple_idx, transient_idx)) {
     case (T_AVERAGE):
@@ -370,21 +369,45 @@ void generate_transient(struct domain_pair_couple * domain_pair,
       break;
   };
 
-  current_time.day    = 0;
-  current_time.second = 0;
+  enum time_unit_type time_unit;
 
-  //! \todo this needs to be read from XML file
-  final_time.day      = 30;
-  final_time.second   = 0;
+  switch ( yac_xml_get_timestep_unit() ) {
+    case (T_MILLISECOND):
+      time_unit = C_MILLISECOND;
+      break;
+    case (T_SECOND):
+      time_unit = C_SECOND;
+      break;
+    case (T_MINUTE):
+      time_unit = C_MINUTE;
+      break;
+    case (T_HOUR):
+      time_unit = C_HOUR;
+      break;
+    default:
+      abort_message ( "ERROR in xml configuration file: unsupported time unit", __FILE__, __LINE__ );
+  };
 
-  // generate event
+  // make sure that the calendar is defined and consistent
+
+  calendarType set_calendar = getCalendarType ();
+  calendarType my_calendar  = PROLEPTIC_GREGORIAN; //< \todo get calendar type from XML.
+
+  if ( set_calendar == CALENDAR_NOT_SET )
+     initCalendar(my_calendar);
+  else if ( set_calendar != my_calendar )
+     abort_message("ERROR: different calendars in use! Reconfigure model setup.\n",  __FILE__, __LINE__);
+
+  // generate an event
+
   event_init(&(curr_transient->event_id));
   event_add(curr_transient->event_id,
             yac_xml_get_coupling_period(couple_idx, transient_idx),
             yac_xml_get_source_timestep(couple_idx, transient_idx),
+            time_unit,
             yac_xml_get_coupling_lag(couple_idx, transient_idx),
             reduction_operation,
-            current_time, final_time);
+            yac_xml_get_start_date(), yac_xml_get_end_date() );
 
   yac_xml_free_xml_string(transient_name);
 }
@@ -891,6 +914,8 @@ void free_couple_config() {
 
   for (unsigned i = 0; i < couple_config.num_component_pairs; ++i)
     free_component_pair(couple_config.component_pairs + i);
+
+  freeCalendar();
 
   free(couple_config.component_pairs);
 

@@ -55,6 +55,15 @@ unsigned pointer_to_unique_id(void * pointer);
 void *   unique_id_to_pointer(unsigned id);
 
 /**
+ * frees all memory used for the pointer/unique_id conversion
+ * \remarks this should only be called after the last call to 
+ *          \ref pointer_to_unique_id and \ref unique_id_to_pointer, because afterwords
+ *          \ref unique_id_to_pointer will not be able to return the respective pointers
+ *          for previously valid unique ids
+ */
+void free_pointer_unique_lookup();
+
+/**
  * prints a short error message and info from where it was called
  * followed by an exit. 
  */

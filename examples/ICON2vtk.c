@@ -47,6 +47,10 @@
 #include "read_fortran_data.h"
 #include "vtk_output.h"
 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 /* ---------------------------------------------------------------- */
 
 struct userInput {
@@ -80,6 +84,8 @@ struct grid * icon_grid;
 int err = -1;
 
 int main( int argc, char **argv ) {
+
+#ifdef HAVE_C_NETCDF
 
   struct userInput userInput;
   char *fieldname;
@@ -643,5 +649,9 @@ void print_help () {
   printf (" \t end   index of list of 'basename' files, default value is the start index. \n");
   boldOn(); printf (" -f, --field \n");  Off();
   printf (" \t comma separated list of fields contained in the NetCDF file to be converted \n \n");
+#else
+  printf ("NetCDF is required to run this!\n");
+  return EXIT_FAILURE;
+#endif
 }
 

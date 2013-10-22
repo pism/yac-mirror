@@ -13,6 +13,8 @@
  * Keywords:
  * Maintainer: Moritz Hanke <hanke@dkrz.de>
  *             Rene Redler <rene.redler@mpimet.mpg.de>
+ *             Hendryk Bockelmann <bockelmann@dkrz.de>
+ *
  * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
  *
  * This file is part of YAC.
@@ -21,7 +23,6 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- *
  * YAC is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
@@ -35,6 +36,69 @@
 #define PATCH_RECOVERY_H
 
 #include "grid.h"
+
+struct xyz_triangle {
+   double a[3];
+   double b[3];
+   double c[3];
+};
+
+struct xyz_polygon {
+   int num_vertices;
+   double *x;
+   double *y;
+   double *z;
+};
+
+/* Interface to LAPACK routines
+
+   dgels: solve the linear least squares problem  min || b - Pa ||^2
+
+   P_1 = a0 + a1 * x + a2 * y
+   P_2 = a0 + a1 * x + a2 * y + a3 * x^2 + a4 * x * y + a5 * y^2
+   P_3 = a0 + a1 * x + a2 * y + a3 * x^2 + a4 * x * y + a5 * y^2 + a6 * x^2 * y + a6 * y^2 * x + a8 * x^3 + a9 * y^3
+
+   For P_1 and for Gauss points, this would look like e.g.:
+
+   P_10 = a0 + a1 * 3 + a2 * 2
+   P_11 = a0 + a1 * 3 + a2 * 4
+   P_12 = a0 + a1 * 2 + a2 + 3
+   P_13 = a0 + a1 * 3 + a2 + 2
+   P_14 = a0 + a1 * 2 + a2 + 4
+
+   b[0] = 2
+   b[1] = 3
+   b[2] = 2
+   b[3] = 5
+   b[4] = 4
+
+     3x5 matrix P a
+
+      | 1 3 2 |              b0
+      | 1 3 4 |  | a0 |      b1
+      | 1 2 3 |  | a1 |  =   b2
+      | 1 3 2 |  | a2 |      b3
+      | 1 2 4 |              b4
+
+    double P[9] = {1, 1, 1, 1, 1, 3, 3, 2, 3, 2, 2, 4, 3, 2, 4};
+    double b[5] = {2, 3, 2, 5, 4};
+
+    int M    = 5;
+    int N    = 3;
+    int nrhs = 1;
+    int lda  = 5;
+    int ldb  = 5;
+    int info;
+
+    lapack: least squares solution to the overdetermined linear system A*X = B */
+    extern void dgels_ ( char* trans, int* m, int* n, int* nrhs, double* a, int* lda,
+                         double* b, int* ldb, double* work, int* lwork, int* info );
+
+    /* lapack: LU decomposition of a general matrix */
+    extern void dgetrf_ (int* m, int *n, double* A, int* lda, int* ipiv, int* info );
+
+    /* lapack: generate inverse of a matrix given its LU decomposition */
+    extern void dgetri_ (int* n, double* A, int* lda, int* ipiv, double* work, int* lwork, int* info );
 
 /**  Calculation of abscissas for Gauss-Legendre Polynomials
   *  for Linear-Domain Gauss-Legendre Quadratures
@@ -61,26 +125,26 @@ void linear_gauss_legendre ( unsigned n, double * abscissa );
 
 /**  Tables of abscissas for Gaussian Quadrature for triangles
   *
-  *   Numbers taken from Earth System Modeling Framework
-  *   ESMCI_Quadrature.C,v 1.5.4.1 2012/01/06 
+  *  Numbers taken from Earth System Modeling Framework
+  *  ESMCI_Quadrature.C,v 1.5.4.1 2012/01/06
   *
-  *   A program to calculate locations is available from
+  *  A program to calculate locations is available from
   *
-  *   http://people.sc.fsu.edu/~jburkardt/f_src/dunavant/dunavant.html
+  *  http://people.sc.fsu.edu/~jburkardt/f_src/dunavant/dunavant.html
   *
-  *   D.A. Dunavant, 1985: High Efficient Symmetrical Gaussian Quadrature
+  *  D.A. Dunavant, 1985: High Efficient Symmetrical Gaussian Quadrature
   *     Rules for the Triangle, J. Num. Engineering, Vol. 21, 1129 - 1148. 
   *
-  *   Note 1:
+  *  Note 1:
   *
-  *   For each weight a triple of locations is obtained. Because of the
-  *   dependency e.g. for order 1
+  *  For each weight a triple of locations is obtained. Because of the
+  *  dependency e.g. for order 1
   *
   *               locs[0] + locs[1] + locs[2] - 1 = 0
   *
-  *   it is sufficient to provide only locs[0] and locs[1]
+  *  it is sufficient to provide only locs[0] and locs[1]
   *
-  *   Note 2:
+  *  Note 2:
   *
   *  The weights given by Dunavant (1985) differ by a factor 2.
   *
@@ -89,18 +153,9 @@ void linear_gauss_legendre ( unsigned n, double * abscissa );
   *
  **/
 
-void triangle_2d_gauss_legendre ( unsigned n, double * abscissa ) ;
+void triangle_gauss_legendre ( unsigned n, double * abscissa ) ;
 
-/**  abscissas for Gaussian Quadrature for 2D triangles
-  *
-  *  @param[in]  order     order of the polynomial
-  *  @param[out] abscissa  x,y coordinates of the Gauss-Legendre points
-  *
- **/
-
-void tri_2d_locations ( unsigned order, double * abscissa );
-
-/**  abscissas and weights for Gaussian Quadrature for 2D quadrilaterals
+/**  Gaussian Quadrature points (abscissa) for 2D quads a particular order
   *
   *  @param[in]  order     order of the polynomial
   *  @param[out] abscissa  x,y coordinates of the Gauss-Legendre points
@@ -109,7 +164,7 @@ void tri_2d_locations ( unsigned order, double * abscissa );
 
 void quad_2d_locations ( unsigned order, double * abscissa );
 
-/**  returns the number Gaussian Quadrature points for a particular order
+/**  Number of Gaussian Quadrature points (abscissa) for 2D triangle
   *
   *  @param[in]  order     order of the polynomial
   *
@@ -117,13 +172,27 @@ void quad_2d_locations ( unsigned order, double * abscissa );
 
 unsigned get_number_of_quadrature_points ( unsigned order );
 
-/**  Conversion of Gaussian Quadrature points
+/**  Number of coefficients of the polynom
+  *
+  *  @param[in]  order     order of the polynomial
+  *
+ **/
+
+unsigned get_nbr_polynomial_coefficients ( int order );
+
+/**  Conversion of Gaussian Quadrature points in 3D
   *
   *  The  Gaussian Quadrature points r are provided for the reference triangle
   *  and are transformed to points X in the model element (defined by triangle_nodes)
-  *  using an affine mapping.
+  *  using an affine mapping. Extended to 3D. A unit tetrahedron
   *
-  *  X = A x r + c
+  *          a = (1,0,0); b = (0,1,0); c = (0,0,1), d= (0,0,0)
+  *
+  *  is used to construct the affine mapping. The tetrahedron is rotated such that
+  *  the face a-b-d (equal to the the unit triangle in the plane) is mapped onto
+  *  the sphere.
+  *
+  *  x = A x r + c
   *
   *  see e.g.
   *
@@ -133,43 +202,25 @@ unsigned get_number_of_quadrature_points ( unsigned order );
   *
   *  http://people.sc.fsu.edu/~jburkardt/presentations/cg_lab_mapping_triangles.pdf
   *
-  *  
+  *
   *  @param[in]  nbr_points           number of points to be transformed
-  *  @param[in]  cell                 containing the vertex coordinates of the target triangle
+  *  @param[in]  triangle             containing the xyz vertex coordinates of the target triangle
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
   *  @param[out] transformed_location transformed Gauss quadrature points
   *
  **/
 
-void reference_to_triangle ( unsigned nbr_points, struct grid_cell cell,
-                             double * reference_location,
-                             struct point * transformed_location );
+void reference_to_xyz_triangle ( unsigned nbr_points, struct xyz_triangle triangle,
+                                 double * reference_location,
+                                 double * transformed_location );
 
-/**  The inverse operation to  transform_quadrature_points
+/**  The inverse operation to reference_to_triangle_3D
   *
-  *  it delivers the locations of any set of points inside the original triangle
-  *  (defined by triangle_nodes) in the reference triangle.
-  *
-  *  r = A(^-1) x ( X - c )
-  *
-  *  @param[in]  nbr_points          number of points to be transformed
-  *  @param[in]  cell                containing the vertex coordinates of the target triangle
-  *  @param[out] reference_location  Gauss quadrature points of the reference triangle
-  *  @param[in] transformed_location transformed Gauss quadrature points
-  *
-  **/
-
-void triangle_to_reference ( unsigned nbr_points, struct grid_cell cell,
-                             double * reference_location,
-                             struct point * transformed_location );
-
-/**  Conversion of Gaussian Quadrature points for quadrilaterals
-  *
-  *  The  Gaussian Quadrature points r are provided for the reference rectangle
-  *  and are transformed to points X in the model element (defined by nodes of the quadrilateral)
+  *  The  Gaussian Quadrature points r are provided for the reference triangle
+  *  and are transformed to points X in the model element (defined by triangle_nodes)
   *  using an affine mapping.
   *
-  *  X = A x r + c
+  *   r = A⁻1 ( x -c )
   *
   *  see e.g.
   *
@@ -179,7 +230,34 @@ void triangle_to_reference ( unsigned nbr_points, struct grid_cell cell,
   *
   *  http://people.sc.fsu.edu/~jburkardt/presentations/cg_lab_mapping_triangles.pdf
   *
-  *  
+  *
+  *  @param[in]  nbr_points           number of points to be transformed
+  *  @param[in]  triangle             containing the xyz vertex coordinates of the target triangle
+  *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
+  *  @param[out] transformed_location transformed Gauss quadrature points
+  *
+ **/
+
+void xyz_triangle_to_reference ( unsigned nbr_points,  struct xyz_triangle triangle,
+                                 double * reference_location,
+                                 double * transformed_location );
+
+/**  Transformation of Gaussian Quadrature points from unit squares into 2d-quadrilaterals
+  *
+  *  The  Gaussian Quadrature points r are provided for the reference rectangle
+  *  and are transformed to points X in the model element (defined by nodes of the quadrilateral).
+  *
+  *  see http://www.geometrictools.com/Documentation/PerspectiveMappings.pdf
+  *      http://math.stackexchange.com/questions/13404/mapping-irregular-quadrilateral-to-a-rectangle
+  *      http://www.gamedev.net/topic/596392-uv-coordinate-on-a-2d-quadrilateral/#entry4779201
+  *
+  *  Here we used the formula as given on page 15 in
+  *
+  *  Paul S. Heckbert, 1989: Fundamentals of Texture Mapping and Image Warping,
+  *  Master Thesis, University of California, Berkley
+  *
+  *  (first pubished by Michael Faux and John Pratt, 1979: Computational geometry for design and manufacture)
+
   *  @param[in]  nbr_points           number of points to be transformed
   *  @param[in]  cell                 containing the vertex coordinates of the target quadrilateral
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
@@ -187,74 +265,174 @@ void triangle_to_reference ( unsigned nbr_points, struct grid_cell cell,
   *
  **/
 
-void reference_to_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
-                                  double * reference_location,
-                                  struct point * transformed_location );
+void reference_to_xy_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
+                                     double * reference_location,
+                                     double * transformed_location );
 
-/**  Set the polynomial terms x, y, xy, etc.
+/**  Transformation of Gaussian Quadrature points from unit squares into 3d-quadrilaterals
   *
-  *  Pairs of locations (x,y) are provided on input. Based on the requested order of the
-  *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
-  *  to later solve Pa = b.
-  *  
-  *  @param[in]  order        order of the polynomial ( 1 | 2 | 3 ), determines the number of columns
-  *  @param[in]  nbr_rows     number of rows of P, i.e. the number of coordinates
-  *  @param[in]  coordinates  cartesian coordinates
-  *  @param[in]  reference    reference by which the patch will be shifted
-  *  @param[out] P            returned matrix
+  *  The  Gaussian Quadrature points r are provided for the reference rectangle
+  *  and are transformed to points X in the model element (defined by nodes of the quadrilateral).
+  *  For doing this the quadrilateral is split into an upper and lower triangle. All quadrature
+  *  points of the unit square falling into the unit triangle x + y <=1 are transformed into
+  *  the lower triangle, next all quadrature points of the unit square falling into the unit
+  *  triangle x + y < 1 are transformed into the upper triangle in the quadrilateral. This
+  *  is possible as quadrature points are symmetrical with reference to the diagonal.
+
+  *  @param[in]  gauss_order          gauss_order
+  *  @param[in]  cell                 containing the vertex coordinates of the target quadrilateral
+  *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
+  *  @param[out] transformed_location transformed Gauss quadrature points
   *
  **/
 
-void set_polynomial_terms ( unsigned order, unsigned nbr_rows, struct point *coordinates, struct point reference, double *P ); 
+void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cell,
+                                      double * reference_location,
+                                      double * transformed_location );
+
+/**  Transformation of Gaussian Quadrature points from unit triangle into triangles of a 3d-polygon
+  *
+  *  The  Gaussian Quadrature points r are provided for the reference rectangle
+  *  and are transformed to points X in the model element (defined by nodes of the polygon).
+  *  For doing this the polygon is split into triangles consisting of two adjacent vertices
+  *  of the polygon an the barycenter of the vertices.
+  *
+  *  @param[in]  gauss_order          gauss_order
+  *  @param[in]  num_vertices         number of vertices of the polygon
+  *  @param[in]  polygon              containing the xyz vertex coordinates of the target polygon
+  *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
+  *  @param[out] transformed_location transformed Gauss quadrature points
+  *
+ **/
+
+void reference_to_xyz_polygon ( unsigned num_gauss_points, unsigned num_vertices,
+                                struct xyz_polygon polygon,
+                                double * reference_location,
+                                double * transformed_location );
+
+/**  Set the polynomial terms x, y, z, xyz, etc.
+  *
+  *  Triples of locations (x,y,z) are provided on input. Based on the requested order of the
+  *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
+  *  to later solve Pa = b.
+  *  
+  *  @param[in]  order        order of the polynomial ( 0 | 1 | 2 | 3 ), determines the number of columns
+  *  @param[in]  nbr_rows     number of rows of P, i.e. the number of coordinates
+  *  @param[in]  coordinates  cartesian coordinates
+  *  @param[in]  reference    reference by which the patch will be shifted
+  *  @param[out] PT           returned matrix
+  *
+ **/
+
+void set_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordinates, double * reference, double *PT );
 
 /**  Determine the unknown coefficients used a least square fit
   *
-  *  Pairs of b(x,y) are provided on input. Based on the requested order of the
+  *  Triples of b(x,y,z) are provided on input. Based on the requested order of the
   *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
   *  to later solve Pa = b.
   *  
   *  @param[in]  nbr_points  number of sampling (Gauss) points
   *  @param[in]  nbr_coeff   number of coefficients of the polynomial
-  *  @param[in]  P           polynomial terms x, y, xy, ... for locations of Gauss points
+  *  @param[in]  PT          polynomial terms x, y, z, xyz, ... for locations of Gauss points
   *  @param[out] a           unknown coefficients
   *  @param[in]  b           value at Gauss points
   *
  **/
 
-void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *P, double *a, double *b );
+void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *PT, double *a, double *b );
 
-/**  Gnomonic Projection from spherical polar coordinates onto a local tangent plane
+/**  Returns the nbr_cells weights for a given target location in the patch
   *
-  *  see John P. Snyder (1987), Map Projections - A Working Manual, US Geological Survey professional paper 1395
-  *  formulas on pages 164-168 with an example on pages 334-335.
+  *  @param[in] nbr_points       number of patch points for the polynomial
+  *  @param[in] nbr_coeff        number of coefficients of the polynomial
+  *  @param[in] nbr_cells        number of cells in the patch
+  *  @param[in] nbr_gausspoints  number of gauss points per cell
+  *  @param[in] Pt               polynomial terms evaluated at target location
+  *  @param[in] PT               matrix containing the polynomial terms evaluated at patch points
+  *  @param[in] weight           weights for target point point
   *
-  *  The advantage of this projection is that all great circles appear as straight lines in the projection.
-  *
-  *  @param[in]  nbr_points  number of points to be transformed
-  *  @param[in]  deg_phi_c   centre latitude in degree
-  *  @param[in]  deg_lam_c   centre longitude in degree
-  *  @param[in]  deg_phi     point longitudes in degree (of size nbr_points)
-  *  @param[in]  deg_lam     point latitudes in degree (of size nbr_points)
-  *  @param[out] x           x-coordinate of projected point
-  *  @param[out] y           y-coordinate of projected point
-  *  
  **/
 
-void gnomonic_projection ( unsigned nbr_points, double deg_lam_c, double deg_phi_c,
-                           double *deg_lam, double *deg_phi, double *x, double *y );
+void patch_P0weights ( unsigned nbr_points, unsigned nbr_coeff, unsigned nbr_cells, unsigned nbr_gausspoints, double *Pt, double *PT, double *weight );
 
-/**  Returns a value for the patch at a given location
+/**  Returns the value at a given target location in the patch
+  *
+  *  takes nbr_points weights calculated by patch_weights and the nbr_points
+  *  functions values at the patch points.
+  *
+  *  @param[in] nbr_cells   number of cells in the patch
+  *  @param[in] weight      weights[nbr_cells] for target point
+  *  @param[in] fi          function values at cells
+  *
+ **/
+
+double patch_P0value ( unsigned nbr_cells, double *weight, double *fi );
+
+/**  Returns a value at a given location in the patch
+  *
+  *  Pairs of locations (x,y) are provided on input. Based on the requested order of the
+  *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
+  *  to later solve Pa = b.
+  *  
+  *  @param[in] nbr_points  number of patch points for the polynomial
+  *  @param[in] nbr_coeff   number of coefficients of the polynomial
+  *  @param[in] Pt          polynomial terms evaluated at target location
+  *  @param[in] PT          matrix containing the polynomial terms evaluated at patch points
+  *  @param[in] fi          function values at patch points
+  *
+ **/
+
+double patch_value_alt1 ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double *PT, double *fi );
+
+/**  Returns a value at a given location in the patch
   *
   *  Pairs of locations (x,y) are provided on input. Based on the requested order of the
   *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
   *  to later solve Pa = b.
   *  
   *  @param[in] nbr_coeff   number of coefficients of the polynomial
-  *  @param[in] P           matrix P containing the polynomial terms
+  *  @param[in] PT          transposed of matrix P containing the polynomial terms
   *  @param[in] a           coefficients of the polynomial
   *
  **/
 
-double patch_value ( unsigned nbr_coeff, double *P, double *a );
+double patch_value_alt2 ( unsigned nbr_coeff, double *PT, double *a );
+
+/**  Linear algebra: calculates the inverse of a matrix a of dim n x n.
+  *
+  *  @param[in] A           transposed of matrix P containing the polynomial terms
+  *  @param[in] n           number of rows an columns of A
+  *
+ **/
+
+void inverse ( double* A, int n );
+
+/**  Linear algebra: calculates the transposed matrix a of dim m x n.
+  *
+  *  @param[in]  A          matrix A
+  *  @param[out] B          transposed of A
+  *  @param[in]  m          number of rows (columns) of A (B)
+  *  @param[in]  n          number of columns (rows) of A (B)
+  *
+ **/
+
+void transposed ( double* A, double* B, int m, int n );
+
+/**  Linear algebra: calculates the transposed matrix a of dim m x n.
+  *
+  *  @param[in]  A          matrix A
+  *  @param[in]  d_a1       number of rows of A
+  *  @param[in]  d_a2       number of columns of A, needs to be equal to d_b1
+  *  @param[in]  B          matrix A
+  *  @param[in]  d_b1       number of rows of B, needs to be equal to d_a2
+  *  @param[in]  d_b2       number of columns of B
+  *  @param[out] C          matrix C = A B
+  *  @param[in]  d_c1       number of rows of C, needs to be equal to d_a1
+  *  @param[in]  d_c2       number of columns of C, needs to be equal to d_b2
+  *
+ **/
+
+int mmdotprod ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d_b2,  double* C, int d_c1, int d_c2 );
 
 #endif // PATCH_RECOVERY_H

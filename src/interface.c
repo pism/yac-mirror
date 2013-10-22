@@ -767,8 +767,6 @@ void yac_cget ( int const field_id,
 
   struct coupling_field *cpl_field;
 
-  static int action;
-
   *ierr = -1;
   *info = 0;
 
@@ -777,7 +775,23 @@ void yac_cget ( int const field_id,
   if (get_coupling_field_exchange_type(cpl_field) != TARGET)
     return;
 
-  action = event_check(get_coupling_field_get_op_event_id(cpl_field));
+  /* --------------------------------------------------------------------
+     Check for restart and coupling events
+     -------------------------------------------------------------------- */
+
+  int event_id = get_coupling_field_get_op_event_id(cpl_field);
+
+  int action = event_check   ( event_id );
+
+  /* --------------------------------------------------------------------
+     add one model time step (as provided in coupling.xml) to the current event date
+     -------------------------------------------------------------------- */
+
+  event_update ( event_id );
+
+  /* --------------------------------------------------------------------
+     start actions
+     -------------------------------------------------------------------- */
 
   if ( action == NONE ) {
     *info = 0;
@@ -800,6 +814,7 @@ void yac_cput_ ( int const field_id,
                  int const nbr_hor_points,
                  int const nbr_vrt_bundles,
                  double *send_field,   // send_field[nSubdomains][nPointSets][Points]
+                 int    *info,
                  int    *ierr ) {
 
   /* Needed to transfer from Fortran data structure to C */
@@ -845,7 +860,7 @@ void yac_cput_ ( int const field_id,
      to pass the pointer. Upon return the real data should have been saved by
      the comm_bsend of the MPI if not already communicated to the remote process */
 
-  yac_cput ( field_id, nbr_hor_points, nbr_vrt_bundles, send_field_, ierr );
+  yac_cput ( field_id, nbr_hor_points, nbr_vrt_bundles, send_field_, info, ierr );
 
   for (i = 0; i < num_subdomains; ++i)
     free(send_field_[i]);
@@ -860,6 +875,7 @@ void yac_cput ( int const field_id,
                 int const nbr_hor_points,
                 int const nbr_vrt_bundles,
                 double ***send_field,   // send_field[nSubdomains][nPointSets][Points]
+                int    *info,
                 int    *ierr ) {
 
   /** 
@@ -869,6 +885,7 @@ void yac_cput ( int const field_id,
 
   struct coupling_field *cpl_field;
 
+  *info = 0;
   *ierr = -1;
 
   unsigned i, j, m;
@@ -890,11 +907,6 @@ void yac_cput ( int const field_id,
   for (unsigned put_idx = 0; put_idx < get_coupling_field_num_puts(cpl_field);
        ++put_idx) {
 
-  /* --------------------------------------------------------------------
-     Check event
-     -------------------------------------------------------------------- */
-
-    int event_id = get_coupling_field_put_op_event_id(cpl_field, put_idx);
     struct field_interpolation * interpolation =
       get_coupling_field_put_op_interpolation(cpl_field, put_idx);
     double *** send_field_acc =
@@ -903,7 +915,24 @@ void yac_cput ( int const field_id,
     int time_accumulation_count =
       get_coupling_field_put_op_time_accumulation_count(cpl_field, put_idx);
 
+    /* --------------------------------------------------------------------
+       Check for restart and coupling events
+       -------------------------------------------------------------------- */
+
+    int event_id = get_coupling_field_put_op_event_id(cpl_field, put_idx);
+
     action = event_check   ( event_id );
+
+    /* --------------------------------------------------------------------
+       add one model time step (as provided in coupling.xml) to the current event date
+       -------------------------------------------------------------------- */
+
+    event_update ( event_id );
+
+    /* --------------------------------------------------------------------
+       start actions
+       -------------------------------------------------------------------- */
+
     lag    = get_event_lag ( event_id );
 
     if ( action == NONE ) return;
@@ -919,9 +948,21 @@ void yac_cput ( int const field_id,
       }
     }
 
-  /* --------------------------------------------------------------------
-     First deal with instant sends
-     -------------------------------------------------------------------- */
+    /* --------------------------------------------------------------------
+       If it is time for restart, set appropriate flags and return
+       -------------------------------------------------------------------- */
+
+       if ( action == RESTART ) {
+
+          *info = RESTART;
+          *ierr = 0;
+
+          return;
+       }
+
+    /* --------------------------------------------------------------------
+       First deal with instant sends
+       -------------------------------------------------------------------- */
 
     if ( get_event_time_operation(event_id) == INSTANT ) {
 

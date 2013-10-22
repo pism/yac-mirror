@@ -38,78 +38,103 @@
 #include <stdio.h>
 #include "tests.h"
 #include "event.h"
+#include "utils.h"
 
 int main (void) {
 
-  int id;
-
   int event_id[2];
 
-  int delta_time;
-  int time_step;
+  int model_time_step;
+  int coupling_time_step;
   int lag;
 
   enum reduction_type time_operation;
-
-  struct timeFormat current;
-  struct timeFormat final;
+  enum time_unit_type time_unit;
 
   int i;
   int action;
+  int action0[12] = { 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 2};
+  int action1[12] = { 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2};
 
-  /* -------------- Basic settings ---------------- */
+  calendarType set_calendar = getCalendarType ();
+  calendarType my_calendar  = PROLEPTIC_GREGORIAN;
 
-  current.day    = 0;
-  current.second = 0;
+  initCalendar(my_calendar);
 
-  final.day      = 30;
-  final.second   = 0;
+  if ( set_calendar == CALENDAR_NOT_SET )
+     initCalendar(my_calendar);
+  else if ( set_calendar != my_calendar ) {
+     abort_message("ERROR: different calendars in use! Reconfigure model setup.\n",  __FILE__, __LINE__);
+     PUT_ERR("wrong action\n");
+  }
 
   /* --------------- First event ------------------ */
 
-  event_init ( &id );
+  event_init ( &event_id[0] );
 
-  event_id[0] = id;
+  model_time_step    = 5000;
+  coupling_time_step = 15000;
+  lag                = 0;
+  time_operation     = TIME_AVERAGE;
+  time_unit          = C_MILLISECOND;
 
-#ifdef VERBOSE
-  printf ("Event number %d \n", event_id[0]);
-#endif
-
-  delta_time = 100;
-  time_step  = 10;
-  lag        = 0;
-  time_operation = TIME_AVERAGE;
-
-  event_add ( id, delta_time, time_step, lag, time_operation, current, final );
+  event_add ( event_id[0], model_time_step, coupling_time_step, time_unit, lag, time_operation, "1850-01-01T00:00:00", "1850-01-01T00:01:00" );
 
   /* --------------- Second event ----------------- */
 
-  event_init ( &id );
+  event_init ( &event_id[1] );
 
-  event_id[1] = id;
+  model_time_step    = 30;
+  coupling_time_step = 60;
+  lag                = 0;
+  time_operation     = TIME_AVERAGE;
+  time_unit          = C_MINUTE;
 
-#ifdef VERBOSE
-  printf ("Event number %d \n", event_id[1]);
-#endif
-
-  delta_time = 5000;
-  time_step  = 1000;
-  lag = 0;
-
-  id = event_id[1];
-
-  event_add ( id, delta_time, time_step, lag, time_operation, current, final );
+  event_add ( event_id[1], model_time_step, coupling_time_step, time_unit, lag, time_operation, "1850-01-01T00:00:00", "1850-01-01T06:00:00" );
 
   /* --------------- Check what's inside ---------- */
 
-  id = event_id[0];
-
-  for ( i = 0; i < 100; i++ ) {
-    action = event_check ( id );
 #ifdef VERBOSE
-    printf ("event check no %d returns action %d \n", i, action);
+  printf ( " ------------------------------------------------------ \n" );
 #endif
+
+  /* Event 0 : 60 seconds run time, 5 seconds per time step -> 12 time steps*/
+
+  for ( i = 0; i < 12; i++ ) {
+     event_update ( event_id[0] );
+     action = event_check ( event_id[0] );
+#ifdef VERBOSE
+     if ( action == COUPLING )
+       printf ("event check: time for coupling for event %d \n", event_id[0]);
+     if ( action == RESTART )
+       printf ("event check: time for restart for event  %d \n", event_id[0]);
+#endif
+     if ( action != action0[i] ) PUT_ERR("wrong action\n");
   }
+
+  /* Event 1 : 6 hours run time, 1800 seconds per time step -> 12 time steps*/
+
+#ifdef VERBOSE
+  printf ( " ------------------------------------------------------ \n" );
+#endif
+
+  for ( i = 0; i < 12; i++ ) {
+     event_update ( event_id[1] );
+     action = event_check ( event_id[1] );
+#ifdef VERBOSE
+     if ( action == COUPLING )
+       printf ("event check: time for coupling for event %d \n", event_id[1]);
+     if ( action == RESTART )
+       printf ("event check: time for restart for event  %d \n", event_id[1]);
+#endif
+     if ( action != action1[i] ) PUT_ERR("wrong action\n");
+  }
+
+  for ( i = 0; i < 2; i++ )
+     event_free ( event_id[i] );
+
+  freeCalendar();
+  free_pointer_unique_lookup();
 
   return TEST_EXIT_CODE;
 }
