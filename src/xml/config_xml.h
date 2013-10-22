@@ -82,6 +82,11 @@ typedef enum Yac_xml_time_operation {
    T_ACCUMULATE, T_AVERAGE, T_NONE
 } yac_xml_operation;
 
+/// enum for calendar
+typedef enum Yac_xml_calendar {
+	C_PROLEPTIC_GREGORIAN, C_REGULAR_360D, C_REGULAR_365D
+} yac_xml_calendar;
+
 
 
 //* init and destroy **********************************************************/
@@ -632,6 +637,11 @@ const char * yac_xml_get_start_date();
  * @returns value of \<end_date\> element in \<dates\>
  */
 const char * yac_xml_get_end_date();
+
+/**
+ * @returns value of \<calendar\> element in \<dates\>
+ */
+yac_xml_calendar yac_xml_get_calendar();
 
 /**
  * @returns value of \<timestep_unit\> element

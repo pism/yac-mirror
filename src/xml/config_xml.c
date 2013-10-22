@@ -60,6 +60,7 @@ static const char COUPLE[] = "couple";
 static const char DATES[] = "dates";
 static const char START_DATE[] = "start_date";
 static const char END_DATE[] = "end_date";
+static const char CALENDAR[] = "calendar";
 static const char TIMESTEP_UNIT[] = "timestep_unit";
 static const char TIMESTEP[] = "timestep";
 static const char ID[] = "id";
@@ -104,6 +105,9 @@ static const char DAY_STR[] = "day";
 static const char MONTH_STR[] = "month";
 static const char YEAR_STR[] = "year";
 static const char MILLISECOND_STR[] = "millisecond";
+static const char PROLEPTIC_GREGORIAN_STR[] = "proleptic-gregorian";
+static const char REGULAR_360D_STR[] = "360d";
+static const char REGULAR_365D_STR[] = "365d";
 
 // strings for error messages
 static const char FILE_NOT_FOUND[] = "File %s could not be found.";
@@ -264,7 +268,11 @@ static int get_number_of_elements_of_name(xmlNodePtr parent_node,
 static enum Yac_xml_time_operation operation_enum_from_string(
       const char * operation_str);
 
-static enum Yac_xml_time_unit time_unit_enum_from_string(const char * time_unit_str);
+static enum Yac_xml_time_unit time_unit_enum_from_string(
+		const char * time_unit_str);
+
+static enum Yac_xml_calendar calendar_enum_from_string(
+		const char * calendar_str);
 
 static int is_numeric(const char * s);
 
@@ -949,6 +957,15 @@ const char * yac_xml_get_end_date() {
    xmlNodePtr end_date_node = get_node_by_name(dates_node, END_DATE);
    char * end_date = (char *) end_date_node->children->content;
    return end_date;
+}
+
+yac_xml_calendar yac_xml_get_calendar() {
+	check_init(__LINE__);
+	xmlNodePtr dates_node = get_node_by_name(coupling, DATES);
+	xmlNodePtr calendar_node = get_node_by_name(dates_node, CALENDAR);
+	char * calendar_str = (char *) calendar_node->children->content;
+	yac_xml_calendar calendar_value = calendar_enum_from_string(calendar_str);
+	return calendar_value;
 }
 
 //* interface functions for \<timestep_unit\> *********************************/
@@ -1936,6 +1953,19 @@ static enum Yac_xml_time_unit time_unit_enum_from_string(
    } else {
       return T_SECOND;
    }
+}
+
+static enum Yac_xml_calendar calendar_enum_from_string(
+		const char * calendar_str) {
+	if (strcmp(calendar_str, PROLEPTIC_GREGORIAN_STR) == 0) {
+		return C_PROLEPTIC_GREGORIAN;
+	} else if (strcmp(calendar_str, REGULAR_360D_STR) == 0) {
+		return C_REGULAR_360D;
+	} else if (strcmp(calendar_str, REGULAR_365D_STR) == 0) {
+		return C_REGULAR_365D;
+	} else {
+		return C_PROLEPTIC_GREGORIAN;
+	}
 }
 
 static int is_numeric(const char * s) {
