@@ -3,6 +3,8 @@
  */
 package xml;
 
+import util.Default;
+
 /**
  * Class representing &lt;debug_mode&gt; element.
  * 
@@ -30,14 +32,14 @@ public class DebugMode {
 	
 	/**
 	 * Returns default DebugMode with the following values:<br>
-	 * atSourceBeforeInterpolation: <b>true</b><br>
+	 * atSourceBeforeInterpolation: <b>false</b><br>
 	 * atSourceAfterInterpolation: <b>false</b><br>
 	 * atTarget: <b>false</b><br>
 	 * 
 	 * @return DebugMode with default values.
 	 */
 	public static DebugMode getDefault() {
-		return new DebugMode(true, false, false);
+		return Default.DEBUG_MODE;
 	}
 
 	/**

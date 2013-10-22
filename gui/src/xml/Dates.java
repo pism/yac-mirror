@@ -5,14 +5,17 @@ public class Dates {
 	private String startDate;
 	
 	private String endDate;
+	
+	private Calendar calendar;
 
 	/**
 	 * @param startDate
 	 * @param endDate
 	 */
-	public Dates(String startDate, String endDate) {
+	public Dates(String startDate, String endDate, Calendar calendar) {
 		this.startDate = startDate;
 		this.endDate = endDate;
+		this.calendar = calendar;
 	}
 
 	/**
@@ -28,6 +31,13 @@ public class Dates {
 	public String getEndDate() {
 		return endDate;
 	}
+	
+	/**
+	 * @return the calendar
+	 */
+	public Calendar getCalendar() {
+		return calendar;
+	}
 
 	/**
 	 * @param startDate the startDate to set
@@ -42,6 +52,13 @@ public class Dates {
 	public void setEndDate(String endDate) {
 		this.endDate = endDate;
 	}
+	
+	/**
+	 * @param calendar the calendar to set
+	 */
+	public void setCalendar(Calendar calendar) {
+		this.calendar = calendar;
+	}
 
 	/* (non-Javadoc)
 	 * @see java.lang.Object#hashCode()
@@ -50,6 +67,8 @@ public class Dates {
 	public int hashCode() {
 		final int prime = 31;
 		int result = 1;
+		result = prime * result
+				+ ((calendar == null) ? 0 : calendar.hashCode());
 		result = prime * result + ((endDate == null) ? 0 : endDate.hashCode());
 		result = prime * result
 				+ ((startDate == null) ? 0 : startDate.hashCode());
@@ -71,6 +90,9 @@ public class Dates {
 			return false;
 		}
 		Dates other = (Dates) obj;
+		if (calendar != other.calendar) {
+			return false;
+		}
 		if (endDate == null) {
 			if (other.endDate != null) {
 				return false;

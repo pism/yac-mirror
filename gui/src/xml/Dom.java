@@ -17,6 +17,7 @@ public class Dom {
 	public static final String DATES = "dates";
 	public static final String START_DATE = "start_date";
 	public static final String END_DATE = "end_date";
+	public static final String CALENDAR = "calendar";
 	public static final String TIMESTEP_UNIT = "timestep_unit";
 	public static final String COUPLES = "couples";
 	public static final String COMPONENT = "component";

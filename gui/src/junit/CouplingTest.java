@@ -7,6 +7,7 @@ import java.util.Map;
 
 import org.junit.Test;
 
+import xml.Calendar;
 import xml.Component;
 import xml.Couple;
 import xml.Coupling;
@@ -115,7 +116,7 @@ public class CouplingTest {
 		Map<Integer, Component> components = new HashMap<Integer, Component>();
 		Map<Integer, Transient> transients = new HashMap<Integer, Transient>();
 		Map<Integer, Grid> grids = new HashMap<Integer, Grid>();
-		Dates dates = new Dates("start", "end");
+		Dates dates = new Dates("start", "end", Calendar.PROLEPTIC_GREGORIAN);
 		TimestepUnit timestepUnit = TimestepUnit.DAY;
 		Map<String, Couple> couples = new HashMap<String, Couple>();
 		Coupling coupling = new Coupling(components, transients, grids, dates,

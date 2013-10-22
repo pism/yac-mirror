@@ -26,6 +26,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
+import xml.Calendar;
 import xml.Component;
 import xml.Couple;
 import xml.Coupling;
@@ -278,7 +279,11 @@ public class XmlDomHandler {
 		Element endDateElement = (Element) datesElement.getElementsByTagName(
 				Dom.END_DATE).item(0);
 		String endDate = endDateElement.getTextContent();
-		Dates dates = new Dates(startDate, endDate);
+		Element calendarElement = (Element) datesElement.getElementsByTagName(
+				Dom.CALENDAR).item(0);
+		Calendar calendar = Calendar.objectFromString(calendarElement
+				.getTextContent());
+		Dates dates = new Dates(startDate, endDate, calendar);
 
 		// <timestep_unit>
 		Element timestepUnitElement = (Element) dom.getElementsByTagName(
@@ -601,6 +606,9 @@ public class XmlDomHandler {
 			Element endDateElement = doc.createElement(Dom.END_DATE);
 			endDateElement.setTextContent(dates.getEndDate());
 			datesElement.appendChild(endDateElement);
+			Element calendarElement = doc.createElement(Dom.CALENDAR);
+			calendarElement.setTextContent(String.valueOf(dates.getCalendar()));
+			datesElement.appendChild(calendarElement);
 			
 			// <timestep_unit>
 			String timestepUnit = coupling.getTimestepUnit().toString();
