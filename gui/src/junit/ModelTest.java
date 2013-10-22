@@ -584,42 +584,42 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testGetSize() {
-		loadCouple();
+		loadCouplingXml();
 		assertTrue(getSize(LEFT) == 5);
 		assertTrue(getSize(RIGHT) == 5);
 	}
 
 	@Test
 	public void testGetComponentId() {
-		loadCouple();
+		loadCouplingXml();
 		assertTrue(getComponentId(LEFT) == 1);
 		assertTrue(getComponentId(RIGHT) == 2);
 	}
 
 	@Test
 	public void testGetComponentName() {
-		loadCouple();
+		loadCouplingXml();
 		assertTrue(getComponentName(LEFT).equals("ICON-ocean"));
 		assertTrue(getComponentName(RIGHT).equals("ICON-atmosphere"));
 	}
 
 	@Test
 	public void testGetComponentModel() {
-		loadCouple();
+		loadCouplingXml();
 		assertTrue(getComponentModel(LEFT).equals("some_model..."));
 		assertTrue(getComponentModel(RIGHT).equals("..."));
 	}
 
 	@Test
 	public void testGetComponentSimulated() {
-		loadCouple();
+		loadCouplingXml();
 		assertTrue(getComponentSimulated(LEFT).equals("ocean"));
 		assertTrue(getComponentSimulated(RIGHT).equals("atmosphere"));
 	}
 
 	@Test
 	public void testGetTransientStandardNames() {
-		loadCouple();
+		loadCouplingXml();
 		List<String> transientStandardNamesLeft = 
 				getTransientStandardNames(LEFT);
 		List<String> transientStandardNamesRight = 
@@ -638,7 +638,7 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testGetGridNames() {
-		loadCouple();
+		loadCouplingXml();
 		List<String> gridNamesLeft = getGridNames(LEFT);
 		List<String> gridNamesRight = getGridNames(RIGHT);
 		assertTrue(gridNamesLeft.size() == 5);
@@ -651,7 +651,7 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testHasSeveral() {
-		loadCouple();
+		loadCouplingXml();
 		assertTrue(hasSeveral(LEFT, 0));
 		assertTrue(hasSeveral(LEFT, 1));
 		assertFalse(hasSeveral(LEFT, 2));
@@ -668,7 +668,7 @@ public class ModelTest extends Model {
 	public void testHasSeveralException() {
 		thrown.expect(IndexOutOfBoundsException.class);
 		thrown.expectMessage("transientGridRefs of left only has 5 elements");
-		loadCouple();
+		loadCouplingXml();
 		hasSeveral(LEFT, 5);
 		thrown.expectMessage("transientGridRefs of right only has 5 elements");
 		hasSeveral(RIGHT, 5);
@@ -676,7 +676,7 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testGetTransientStandardName() {
-		loadCouple();
+		loadCouplingXml();
 		assertTrue(getTransientStandardName(LEFT, 0).equals(
 				"sea_surface_temperature"));
 		assertTrue(getTransientStandardName(LEFT, 1).equals(
@@ -702,7 +702,7 @@ public class ModelTest extends Model {
 	public void testGetTransientStandardNameException() {
 		thrown.expect(IndexOutOfBoundsException.class);
 		thrown.expectMessage("transientGridRefs of left only has 5 elements");
-		loadCouple();
+		loadCouplingXml();
 		getTransientStandardName(LEFT, 5);
 		thrown.expectMessage("transientGridRefs of right only has 5 elements");
 		getTransientStandardName(RIGHT, 5);
@@ -710,7 +710,7 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testGetGridName() {
-		loadCouple();
+		loadCouplingXml();
 		assertTrue(getGridName(LEFT, 0).equals("grid1"));
 		assertTrue(getGridName(LEFT, 1).equals("grid2"));
 		assertTrue(getGridName(LEFT, 2).equals("grid3"));
@@ -727,7 +727,7 @@ public class ModelTest extends Model {
 	public void testGetGridNameException() {
 		thrown.expect(IndexOutOfBoundsException.class);
 		thrown.expectMessage("transientGridRefs of left only has 5 elements");
-		loadCouple();
+		loadCouplingXml();
 		getGridName(LEFT, 5);
 		thrown.expectMessage("transientGridRefs of right only has 5 elements");
 		getGridName(RIGHT, 5);
@@ -735,14 +735,14 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testGetTransientGridRefs() {
-		loadCouple();
+		loadCouplingXml();
 		assertTrue(getTransientGridRefs(LEFT).equals(transientGridRefLeft));
 		assertTrue(getTransientGridRefs(RIGHT).equals(transientGridRefRight));
 	}
 
 	@Test
 	public void testGetComponentTransientGridRefs() {
-		loadCouple();
+		loadCouplingXml();
 		Map<Integer, TransientGridRef> componentTransientGridRefs = 
 				new HashMap<Integer, TransientGridRef>();
 		for (TransientGridRef tgr : transientGridRefLeft) {
@@ -760,7 +760,7 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testGetTransients() {
-		loadCouple();
+		loadCouplingXml();
 		Map<Integer, Transient> transients = new HashMap<Integer, Transient>();
 		transients.put(1, new Transient(1, "sea_surface_temperature"));
 		transients.put(2, new Transient(2, "wind_speed"));
@@ -776,7 +776,7 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testGetGrids() {
-		loadCouple();
+		loadCouplingXml();
 		Map<Integer, Grid> grids = new HashMap<Integer, Grid>();
 		grids.put(1, new Grid(1, "grid1"));
 		grids.put(2, new Grid(2, "grid2"));
@@ -789,7 +789,7 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testHasLastSelectedTransient() {
-		loadCouple();
+		loadCouplingXml();
 		assertFalse(hasLastSelectedTransient(LEFT));
 		assertFalse(hasLastSelectedTransient(RIGHT));
 		left.lastSelectedTransientPanelIndex = 1;
@@ -800,7 +800,7 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testGetLastSelectedTransientPanelIndex() {
-		loadCouple();
+		loadCouplingXml();
 		assertTrue(getLastSelectedTransientPanelIndex(LEFT) == NONE);
 		assertTrue(getLastSelectedTransientPanelIndex(RIGHT) == NONE);
 		left.lastSelectedTransientPanelIndex = 1;
@@ -811,7 +811,7 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testSetLastSelectedTransientPanelIndex() {
-		loadCouple();
+		loadCouplingXml();
 		setLastSelectedTransientPanelIndex(LEFT, 2);
 		assertTrue(left.lastSelectedTransientPanelIndex == 2);
 		setLastSelectedTransientPanelIndex(RIGHT, 2);
@@ -820,7 +820,7 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testResetLastSelectedTransientPanelIndex() {
-		loadCouple();
+		loadCouplingXml();
 		setLastSelectedTransientPanelIndex(LEFT, 3);
 		resetLastSelectedTransientPanelIndex(LEFT);
 		assertTrue(left.lastSelectedTransientPanelIndex == NONE);
@@ -831,7 +831,7 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testIsConnected() {
-		loadCouple();
+		loadCouplingXml();
 		assertTrue(isConnected(LEFT, 0));
 		assertFalse(isConnected(LEFT, 1));
 		assertTrue(isConnected(LEFT, 2));
@@ -846,7 +846,7 @@ public class ModelTest extends Model {
 
 	@Test
 	public void testIsSource() {
-		loadCouple();
+		loadCouplingXml();
 		assertTrue(isSource(LEFT, 0));
 		assertFalse(isSource(LEFT, 1));
 		assertFalse(isSource(LEFT, 2));
@@ -861,10 +861,10 @@ public class ModelTest extends Model {
 	
 	// TODO test connections
 
-//	@Test
-//	public void testGetConnection() {
-//		loadCouple();
-//
+	@Ignore("TODO")
+	public void testGetConnection() {
+		loadCouplingXml();
+
 //		// source align = LEFT, source index = 0
 //		Connection connection = getConnection(LEFT, 0);
 //		assertTrue(connection.getSourceAlign() == LEFT);
@@ -892,8 +892,8 @@ public class ModelTest extends Model {
 //		// connection does not exist
 //		Connection connection4 = getConnection(LEFT, 1);
 //		assertTrue(connection4 == null);
-//	}
-//
+	}
+
 //	@Test
 //	public void testSetConnection() {
 //		loadCouple();
@@ -960,7 +960,10 @@ public class ModelTest extends Model {
 		fail("Not yet implemented");
 	}
 
-	private void loadCouple() {
+	/**
+	 * Loads coupling from XML file.
+	 */
+	private void loadCouplingXml() {
 		try {
 			Coupling coupling = new XmlDomHandler(COUPLING).buildCoupling();
 			loadCoupling(coupling);

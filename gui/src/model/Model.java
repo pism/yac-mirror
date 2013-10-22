@@ -473,6 +473,13 @@ public class Model {
 	public boolean isSource(Align align, int index) {
 		return connections.hasSourceAt(align, index);
 	}
+	
+	/**
+	 * @return all connections of active Couple
+	 */
+	public List<Connection> getConnections() {
+		return connections.getConnections();
+	}
 
 	/**
 	 * Returns a list of all Connections starting or ending at given Align and 

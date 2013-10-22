@@ -23,6 +23,10 @@ public class CouplingGui extends JFrame {
 
 	private static final long serialVersionUID = -3574101729200493910L;
 	
+	// window size: we use the standard of SVGA (800x600)
+	private static final int WIDTH = 800;
+	private static final int HEIGHT = 600;
+	
 	// menu indices
 	private static final int MENU_FILE_INDEX = 0;
 	private static final int MENU_OPEN_INDEX = 0;
@@ -81,7 +85,7 @@ public class CouplingGui extends JFrame {
 		// init window
 		setTitle(TITLE);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		setSize(700, 480);
+		setSize(WIDTH, HEIGHT);
 		setLocationRelativeTo(null);
 		
 		// init menu panel

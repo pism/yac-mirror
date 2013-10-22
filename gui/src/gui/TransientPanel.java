@@ -127,6 +127,8 @@ public class TransientPanel extends JPanel implements ActionListener {
 
 		basePanel.addMouseListener(new TransientPanelMouseListener(this));
 		checkBox.addActionListener(this);
+		checkBox.validate();
+		validate();
 	}
 	
 	public Align getAlign() {

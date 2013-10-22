@@ -141,10 +141,6 @@ public class ComponentPanel extends JPanel {
 		transientPanels.get(index).expand();
 	}
 
-//	public TransientPanel getTransientPanel(int index) {
-//		return transientPanels.get(index);
-//	}
-
 	@Override
 	public void paintComponent(Graphics graphics) {
 		super.paintComponent(graphics);

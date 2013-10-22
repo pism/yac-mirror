@@ -1110,6 +1110,8 @@ public class GuiControllerTest extends GuiController {
 		assertTrue(gui.isMenuFileSaveAsEnabled());
 	}
 	
+	// TODO test checkboxes -> model delegation
+	
 	// helper methods
 	
 	private void createShowRegisterGui() {

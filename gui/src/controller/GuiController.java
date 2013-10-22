@@ -11,11 +11,14 @@ import gui.XmlFileChooser;
 import gui.dialog.CouplingDialog;
 
 import java.awt.Point;
+import java.awt.Window;
 import java.io.File;
 import java.util.List;
 
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
+import model.Connection;
 import model.Model;
 import util.Align;
 import util.ConsoleErrorHandler;
@@ -84,13 +87,14 @@ public class GuiController {
 	 * Loads a coupling XML file into the GUI.
 	 * 
 	 * <p>
-	 * If couplingFile is null, a JFileChooser dialog will guide the user to 
+	 * If couplingFile is null, a JFileChooser dialog will guide the user to
 	 * select a coupling XML file.
 	 * 
-	 * @param couplingFile	coupling XML file, can be null
+	 * @param couplingFile
+	 *            coupling XML file, can be null
 	 */
 	public void openCoupling(File couplingFile) {
-		
+
 		if (state == GuiState.LEFT_LOADED || state == GuiState.RIGHT_LOADED) {
 			DialogOption option = gui.showOverwriteCancelDialog();
 			// YES == "Overwrite"
@@ -100,13 +104,13 @@ public class GuiController {
 			reset();
 		}
 
-		if (state == GuiState.FULLY_LOADED) {			
+		if (state == GuiState.FULLY_LOADED) {
 			if (!fileStatus.isSaved()) {
 				DialogOption option = gui.showSaveOverwriteCancelDialog();
 				// YES = "Save"
 				if (option == DialogOption.YES) {
 					saveCoupling();
-				} 
+				}
 				// CANCEL = "Cancel"
 				else if (option == DialogOption.CANCEL) {
 					return;
@@ -129,46 +133,48 @@ public class GuiController {
 		if (couplingFile == null) {
 			return;
 		}
-		
+
 		Coupling coupling;
 		try {
-			XmlDomHandler domHandler = new XmlDomHandler(couplingFile
-					.getPath());
+			XmlDomHandler domHandler = new XmlDomHandler(couplingFile.getPath());
 			coupling = domHandler.buildCoupling();
 		} catch (XmlDomHandlerException e) {
 			ConsoleErrorHandler.error(e.getMessage());
 			return;
 		}
-		
+
 		// parsing worked, now load Coupling into GUI
 		model.loadCoupling(coupling);
 		updateGuiWithCoupling();
+		updateGlassPaneWithConnections();
 		saveDestination = couplingFile;
 		ConsoleErrorHandler.verbose("Couple has been loaded into GUI.");
-		
+
 		goToStateFullyLoaded();
 	}
 
 	/**
-	 * Lets the user choose a component XML file and loads it into the GUI at 
+	 * Lets the user choose a component XML file and loads it into the GUI at
 	 * the side given by align.
 	 * 
 	 * <p>
-	 * If componentFile is null, JFileChooser dialog will guide user to select a 
+	 * If componentFile is null, JFileChooser dialog will guide user to select a
 	 * file.
 	 * 
-	 * @param align	the side that should be loaded
-	 * @param componentFile	component XML file, can be null
+	 * @param align
+	 *            the side that should be loaded
+	 * @param componentFile
+	 *            component XML file, can be null
 	 */
 	public void openComponent(Align align, File componentFile) {
-		
+
 		if (state == GuiState.FULLY_LOADED) {
 			if (!fileStatus.isSaved()) {
 				DialogOption option = gui.showSaveOverwriteCancelDialog();
 				// YES = "Save"
 				if (option == DialogOption.YES) {
 					saveCoupling();
-				} 
+				}
 				// CANCEL = "Cancel"
 				else if (option == DialogOption.CANCEL) {
 					return;
@@ -181,12 +187,12 @@ public class GuiController {
 					return;
 				}
 				// YES = "Overwrite"
-			}			
-//			reset(align);
+			}
+			// reset(align);
 			goToStateEmpty();
 			reset();
 		}
-		
+
 		else if (align.isLeft()) {
 			// LEFT_LOADED -> LEFT_LOADED
 			if (state == GuiState.LEFT_LOADED) {
@@ -210,23 +216,24 @@ public class GuiController {
 		}
 
 		if (componentFile == null) {
-			componentFile = XmlFileChooser.chooseFileOpen(gui
-					.getContentPanel());
+			componentFile = XmlFileChooser
+					.chooseFileOpen(gui.getContentPanel());
 		}
 		// if file choosing dialog has been canceled by the user
 		if (componentFile == null) {
 			return;
 		}
-		
+
 		Component component;
 		try {
-			XmlDomHandler domHandler = new XmlDomHandler(componentFile.getPath());
-			component = domHandler.buildComponent();			
+			XmlDomHandler domHandler = new XmlDomHandler(
+					componentFile.getPath());
+			component = domHandler.buildComponent();
 		} catch (XmlDomHandlerException e) {
 			ConsoleErrorHandler.error(e.getMessage());
 			return;
 		}
-		
+
 		model.loadComponent(component, align);
 		updateGuiWithComponent(align);
 
@@ -234,21 +241,21 @@ public class GuiController {
 		case EMPTY:
 			if (align.isLeft()) {
 				// EMPTY -> LEFT_LOADED
-				goToStateLeftLoaded(); 
+				goToStateLeftLoaded();
 			} else {
 				// EMPTY -> RIGHT_LOADED
-				goToStateRightLoaded(); 
+				goToStateRightLoaded();
 			}
 			break;
 		case LEFT_LOADED:
-			if (align.isRight()) { 
+			if (align.isRight()) {
 				// LEFT_LOADED -> FULLY_LOADED
 				goToStateFullyLoaded();
 				fileStatus.edit();
 			}
 			break;
 		case RIGHT_LOADED:
-			if (align.isLeft()) { 
+			if (align.isLeft()) {
 				// RIGHT_LOADED -> FULLY_LOADED
 				goToStateFullyLoaded();
 				fileStatus.edit();
@@ -292,7 +299,7 @@ public class GuiController {
 			saveCouplingAs();
 		} else {
 			try {
-				XmlDomHandler.writeCouplingToFile(saveDestination, 
+				XmlDomHandler.writeCouplingToFile(saveDestination,
 						model.getCoupling());
 				fileStatus.save();
 			} catch (XmlDomHandlerException e) {
@@ -317,11 +324,11 @@ public class GuiController {
 
 		// if target checkbox for couple
 		if (model.hasLastSelectedTransient(align.getOther())) {
-			Align sourceAlign = align.getOther();	// from there to here
+			Align sourceAlign = align.getOther(); // from there to here
 			int sourceIndex = model
 					.getLastSelectedTransientPanelIndex(sourceAlign);
 			model.setConnection(sourceAlign, sourceIndex, index);
-			drawArrow(sourceAlign, align, sourceIndex, index);			
+			drawArrow(sourceAlign, align, sourceIndex, index);
 			resetLastSelectedTransientPanelIndices();
 			enableAllCheckBoxes();
 		}
@@ -340,7 +347,7 @@ public class GuiController {
 
 	public void uncheckCheckBox(Align align, int index) {
 		fileStatus.edit();
-		
+
 		// if source has been checked again
 		if (model.isSource(align, index)
 				&& model.hasSeveral(align.getOther(), index)) {
@@ -352,15 +359,14 @@ public class GuiController {
 			if (connectionsAt < transientPanels) {
 				checkCheckBox(align, index);
 				return;
-			}			
+			}
 		}
 
 		// if unchecked
 		resetLastSelectedTransientPanelIndices();
 		model.removeConnection(align, index);
 		removeArrows(align, index);
-		
-		
+
 		uncheckUnconnectedTransientCheckBoxes(align);
 		uncheckUnconnectedTransientCheckBoxes(align.getOther());
 		enableAllCheckBoxes();
@@ -373,33 +379,33 @@ public class GuiController {
 		fileStatus.edit();
 		if (model.isConnected(align, index)) {
 			// TODO make the correct window appear
-//			String left;
-//			String right;
-//			Connection connection = model.getConnection(align, index);
-//			int otherIndex = connection.getConnectedIndex(align).get(0);
-//			if (align.isLeft()) {
-//				left = model.getGridName(align, index);
-//				right = model.getGridName(align.getOther(), otherIndex);
-//			} else {
-//				right = model.getGridName(align, index);
-//				left = model.getGridName(align.getOther(), otherIndex);
-//			}
-//
-//			// TODO test: showing up message at boxselect
-//			// JOptionPane.showMessageDialog(parent, left + " -- " + right +
-//			// "\n"
-//			// + "Eggs are not supposed to be green.");
-//
-//			String transientStandardName = model.getTransientStandardName(
-//					align, index);
-//			// TransientCouplingDialog dialog = new
-//			// TransientCouplingDialog(transientStandardName,
-//			// left, right);
-//			CouplingDialog dialog = new CouplingDialog(transientStandardName,
-//					left, right);
-//			dialog.pack();
-//			dialog.setLocationRelativeTo(parent);
-//			dialog.setVisible(true);
+			// String left;
+			// String right;
+			// Connection connection = model.getConnection(align, index);
+			// int otherIndex = connection.getConnectedIndex(align).get(0);
+			// if (align.isLeft()) {
+			// left = model.getGridName(align, index);
+			// right = model.getGridName(align.getOther(), otherIndex);
+			// } else {
+			// right = model.getGridName(align, index);
+			// left = model.getGridName(align.getOther(), otherIndex);
+			// }
+			//
+			// // TODO test: showing up message at boxselect
+			// // JOptionPane.showMessageDialog(parent, left + " -- " + right +
+			// // "\n"
+			// // + "Eggs are not supposed to be green.");
+			//
+			// String transientStandardName = model.getTransientStandardName(
+			// align, index);
+			// // TransientCouplingDialog dialog = new
+			// // TransientCouplingDialog(transientStandardName,
+			// // left, right);
+			// CouplingDialog dialog = new CouplingDialog(transientStandardName,
+			// left, right);
+			// dialog.pack();
+			// dialog.setLocationRelativeTo(parent);
+			// dialog.setVisible(true);
 		}
 	}
 
@@ -424,23 +430,23 @@ public class GuiController {
 		fileStatus.edit();
 		model.setCouplingData(transientStandardName, grid1, grid2, maskValue,
 				outputDoneBy, beforeInterpolation, enforceWriteRestart);
-	}	
-	
+	}
+
 	private void reset() {
 		ConsoleErrorHandler.warning("Current coupling will be overwritten.");
 		model = new Model();
 		gui.resetComponentPanels();
 		gui.resetGlassPane();
 	}
-	
+
 	private void reset(Align align) {
-		ConsoleErrorHandler.warning("Component on " + align.toString() 
+		ConsoleErrorHandler.warning("Component on " + align.toString()
 				+ " side will be overwritten.");
 		saveDestination = null;
 		gui.getComponentPanel(align.getOther()).uncheckAllCheckBoxes();
 		gui.resetGlassPane();
 	}
-	
+
 	private void goToStateEmpty() {
 		ConsoleErrorHandler.verbose("GuiState: EMPTY");
 		fileStatus = null;
@@ -480,6 +486,7 @@ public class GuiController {
 	}
 
 	private void updateGuiWithCoupling() {
+		// set up component panels, transient panels
 		ComponentPanel componentPanelLeft = gui.getComponentPanel(Align.LEFT);
 		ComponentPanel componentPanelRight = gui.getComponentPanel(Align.RIGHT);
 		componentPanelLeft.setButtonTitle(model.getComponentName(Align.LEFT));
@@ -490,16 +497,38 @@ public class GuiController {
 		componentPanelRight.loadTransientPanels(
 				model.getTransientStandardNames(Align.RIGHT),
 				model.getGridNames(Align.RIGHT));
-		componentPanelLeft.repaint();
-		componentPanelRight.repaint();
+		componentPanelLeft.doLayout();
+		componentPanelRight.doLayout();
 	}
 
+	private void updateGlassPaneWithConnections() {
+		
+		// This has to be done in an extra thread, because the process of 
+		// drawing the arrow on the GlassPane has to wait for the panels to 
+		// set up the layout and draw themselves. Only after that the 
+		// information about the location of the CheckBoxes, that we 
+		// need to draw the arrows, will be available.
+		SwingUtilities.invokeLater(new Runnable() {			
+			@Override
+			public void run() {
+				// make connections for transient couples
+				for (Connection c : model.getConnections()) {
+					check(c.getSourceAlign(), c.getSourceIndex());
+					check(c.getTargetAlign(), c.getTargetIndex());
+					drawArrow(c.getSourceAlign(), c.getTargetAlign(),
+							c.getSourceIndex(), c.getTargetIndex());
+				}
+			}
+		});		
+	}
+
+	@Deprecated
 	private void expandTransientPanel(Align align, int index) {
 		gui.getComponentPanel(align).expandTransientPanel(index);
 	}
 
 	/**
-	 * Resets last selected transient panel. Forgets all memorized previous 
+	 * Resets last selected transient panel. Forgets all memorized previous
 	 * selection of transient panels, of both left and right side.
 	 */
 	private void resetLastSelectedTransientPanelIndices() {
@@ -510,8 +539,10 @@ public class GuiController {
 	/**
 	 * Set checkbox at given align and index <i>enabled</i>.
 	 * 
-	 * @param align LEFT or RIGHT
-	 * @param index	of transient panel
+	 * @param align
+	 *            LEFT or RIGHT
+	 * @param index
+	 *            of transient panel
 	 */
 	private void check(Align align, int index) {
 		gui.getComponentPanel(align).setCheckBoxChecked(index, true);
@@ -520,8 +551,10 @@ public class GuiController {
 	/**
 	 * Set checkbox at given align and index <i>disabled</i>.
 	 * 
-	 * @param align LEFT or RIGHT
-	 * @param index	of transient panel
+	 * @param align
+	 *            LEFT or RIGHT
+	 * @param index
+	 *            of transient panel
 	 */
 	private void uncheck(Align align, int index) {
 		gui.getComponentPanel(align).setCheckBoxChecked(index, false);
@@ -530,7 +563,8 @@ public class GuiController {
 	/**
 	 * Uncheck all checkboxes that do not have connections.
 	 * 
-	 * @param align	LEFT or RIGHT
+	 * @param align
+	 *            LEFT or RIGHT
 	 */
 	private void uncheckUnconnectedTransientCheckBoxes(Align align) {
 		for (int i = 0; i < model.getSize(align); i++) {
@@ -580,13 +614,15 @@ public class GuiController {
 		gui.getComponentPanel(Align.LEFT).setAllCheckBoxesEnabled(true);
 		gui.getComponentPanel(Align.RIGHT).setAllCheckBoxesEnabled(true);
 	}
-	
+
 	/**
-	 * Counts how many transient panels contain given transient standard name 
-	 * at given align.
+	 * Counts how many transient panels contain given transient standard name at
+	 * given align.
 	 * 
-	 * @param align	LEFT or RIGHT
-	 * @param transientStandardName	to count
+	 * @param align
+	 *            LEFT or RIGHT
+	 * @param transientStandardName
+	 *            to count
 	 * @return number of items with transientStandardName at align
 	 */
 	private int getNumberOfTransientPanels(Align align,

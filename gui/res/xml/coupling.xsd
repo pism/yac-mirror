@@ -128,6 +128,15 @@
     	minOccurs="1" maxOccurs="1" />
     <xs:element name="end_date" type="xs:string"
     	minOccurs="1" maxOccurs="1" />
+    <xs:element name="calendar" minOccurs="1" maxOccurs="1">
+      <xs:simpleType>
+    	<xs:restriction base="xs:string">
+    	  <xs:enumeration value="proleptic-gregorian"/>
+    	  <xs:enumeration value="360d"/>
+    	  <xs:enumeration value="365d"/>
+    	</xs:restriction>	
+      </xs:simpleType>
+    </xs:element>
   </xs:sequence>
 </xs:complexType>
 
