@@ -92,6 +92,9 @@ public class Model {
 	}
 
 	/**
+	 * Creates an empty {@link Couple}.
+	 * 
+	 * <p>
 	 * Gathers all data from component of each align (LEFT and RIGHT), and
 	 * merges it into an empty new couple.
 	 * 
@@ -100,7 +103,7 @@ public class Model {
 	 * time this function is called, both sides (align LEFT and RIGHT) have
 	 * components loaded.
 	 */
-	public void loadNewCoupling() {
+	public void loadNewCouple() {
 		// if not both components are loaded, error will be thrown
 		checkBothComponentsLoaded();
 
@@ -117,6 +120,9 @@ public class Model {
 	}
 
 	/**
+	 * Updates current {@link Couple} with connection information.
+	 * 
+	 * <p>
 	 * Gathers data from {@link #connections}, transforms them and saves it in
 	 * {@link #coupling}.
 	 * 
@@ -125,48 +131,15 @@ public class Model {
 	 * time this function is called, both sides (align LEFT and RIGHT) have
 	 * components loaded.
 	 */
-	public void loadCoupling() {
+	public void loadCouple() {
 		// if not both components are loaded, error will be thrown
 		checkBothComponentsLoaded();
 		// if list of couples is empty, load a new couple
 		if (!isCoupleLoaded()) {
-			loadNewCoupling();
+			loadNewCouple();
 		}
 		List<TransientCouple> transientCouples = createTransientCouplesFromConnections();
 		updateCouple(transientCouples);
-	}
-
-	/**
-	 * Takes a Coupling object and loads it into the model.
-	 * 
-	 * @param coupling
-	 *            coupling data from a parsed coupling xml file
-	 */
-	public void loadCoupling(Coupling coupling) {
-		// check if coupling is complete
-		checkCoupling(coupling);
-		// will existing coupling or component be overwritten?
-		checkOverwrite();
-
-		// clear data
-		resetData();
-
-		// set new data
-		this.coupling = coupling;
-		if (!coupling.getCouples().isEmpty()) {
-			String first = LittleHelper.getAlphabeticallyFirst(coupling
-					.getCouples());
-			Couple couple = coupling.getCouples().get(first);
-			loadCouple(couple);
-		} else {
-			int first = LittleHelper.getKeyAtSortedPosition(
-					coupling.getComponents(), 0);
-			int second = LittleHelper.getKeyAtSortedPosition(
-					coupling.getComponents(), 1);
-			left.component = coupling.getComponents().get(first);
-			right.component = coupling.getComponents().get(second);
-			loadNewCoupling();
-		}
 	}
 
 	/**
@@ -222,6 +195,39 @@ public class Model {
 
 		// activeCoupleId
 		activeCoupleId = LittleHelper.createCoupleId(id1, id2);
+	}
+	
+	/**
+	 * Takes a Coupling object and loads it into the model.
+	 * 
+	 * @param coupling
+	 *            coupling data from a parsed coupling xml file
+	 */
+	public void loadCoupling(Coupling coupling) {
+		// check if coupling is complete
+		checkCoupling(coupling);
+		// will existing coupling or component be overwritten?
+		checkOverwrite();
+
+		// clear data
+		resetData();
+
+		// set new data
+		this.coupling = coupling;
+		if (!coupling.getCouples().isEmpty()) {
+			String first = LittleHelper.getAlphabeticallyFirst(coupling
+					.getCouples());
+			Couple couple = coupling.getCouples().get(first);
+			loadCouple(couple);
+		} else {
+			int first = LittleHelper.getKeyAtSortedPosition(
+					coupling.getComponents(), 0);
+			int second = LittleHelper.getKeyAtSortedPosition(
+					coupling.getComponents(), 1);
+			left.component = coupling.getComponents().get(first);
+			right.component = coupling.getComponents().get(second);
+			loadNewCouple();
+		}
 	}
 
 	/**

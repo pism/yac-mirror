@@ -3,6 +3,9 @@
  */
 package xml;
 
+import java.util.Arrays;
+import java.util.Collection;
+
 /**
  * @author teresa
  *
@@ -59,6 +62,17 @@ public enum InterpolationMethod {
 		else if (USER_DEFINED.equalsName(name)) return USER_DEFINED;
 		else if (CHECK.equalsName(name)) return CHECK;
 		return null;
+	}
+	
+	/**
+	 * @return a Collection of all enum String representations, e.g. "bilinear",
+	 *         "average" etc.
+	 */
+	public static Collection<String> asCollection() {
+		return Arrays.asList(BILINEAR.name, BICUBIC.name, AVERAGE.name,
+				N_NEAREST_NEIGHBOR.name, CONSERVATIVE.name, INDEX_BASED.name,
+				PATCH_RECOVERY.name, FIXED_VALUE.name, USER_DEFINED.name,
+				CHECK.name);
 	}
 	
 	@Override

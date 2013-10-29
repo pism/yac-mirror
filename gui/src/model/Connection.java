@@ -76,6 +76,19 @@ public class Connection {
 	public int getTargetIndex() {
 		return targetIndex;
 	}
+	
+	/**
+	 * Gets the index at given Align.
+	 * 
+	 * @param align	LEFT or RIGHT
+	 * @return index at given align
+	 */
+	public int getIndexAt(Align align) {
+		if (align == sourceAlign) {
+			return sourceIndex;
+		}
+		return targetIndex;
+	}
 
 	/* (non-Javadoc)
 	 * @see java.lang.Object#hashCode()

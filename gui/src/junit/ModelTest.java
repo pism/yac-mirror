@@ -376,7 +376,7 @@ public class ModelTest extends Model {
 			loadComponent(component2, RIGHT);
 
 			// load coupling
-			loadNewCoupling();
+			loadNewCouple();
 
 			// tests
 			String coupleId = String.valueOf(component1.getId()) + "-"
@@ -397,7 +397,7 @@ public class ModelTest extends Model {
 		thrown.expect(Error.class);
 		thrown.expectMessage("Not both components are loaded");
 
-		loadNewCoupling();
+		loadNewCouple();
 	}
 
 	@Test
@@ -409,7 +409,7 @@ public class ModelTest extends Model {
 
 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
 		loadComponent(component1, LEFT);
-		loadNewCoupling();
+		loadNewCouple();
 	}
 
 	@Test
@@ -421,7 +421,7 @@ public class ModelTest extends Model {
 
 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
 		loadComponent(component1, RIGHT);
-		loadNewCoupling();
+		loadNewCouple();
 	}
 
 	@Test

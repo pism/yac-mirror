@@ -282,6 +282,9 @@ public class GuiController {
 		saveDestination = destination;
 		fileStatus = new FileStatus(gui);
 		try {
+			// As a last check: 
+			// gather all coupling information from the model.
+			model.loadCouple();
 			XmlDomHandler.writeCouplingToFile(destination, model.getCoupling());
 			fileStatus.save();
 		} catch (XmlDomHandlerException e) {
@@ -299,6 +302,9 @@ public class GuiController {
 			saveCouplingAs();
 		} else {
 			try {
+				// As a last check: 
+				// gather all coupling information from the model.
+				model.loadCouple();
 				XmlDomHandler.writeCouplingToFile(saveDestination,
 						model.getCoupling());
 				fileStatus.save();
@@ -376,36 +382,22 @@ public class GuiController {
 		if (state != GuiState.FULLY_LOADED) {
 			return;
 		}
-		fileStatus.edit();
 		if (model.isConnected(align, index)) {
-			// TODO make the correct window appear
-			// String left;
-			// String right;
-			// Connection connection = model.getConnection(align, index);
-			// int otherIndex = connection.getConnectedIndex(align).get(0);
-			// if (align.isLeft()) {
-			// left = model.getGridName(align, index);
-			// right = model.getGridName(align.getOther(), otherIndex);
-			// } else {
-			// right = model.getGridName(align, index);
-			// left = model.getGridName(align.getOther(), otherIndex);
-			// }
-			//
-			// // TODO test: showing up message at boxselect
-			// // JOptionPane.showMessageDialog(parent, left + " -- " + right +
-			// // "\n"
-			// // + "Eggs are not supposed to be green.");
-			//
-			// String transientStandardName = model.getTransientStandardName(
-			// align, index);
-			// // TransientCouplingDialog dialog = new
-			// // TransientCouplingDialog(transientStandardName,
-			// // left, right);
-			// CouplingDialog dialog = new CouplingDialog(transientStandardName,
-			// left, right);
-			// dialog.pack();
-			// dialog.setLocationRelativeTo(parent);
-			// dialog.setVisible(true);
+			 List<Connection> connections = model.getConnectionsAt(align, 
+					 index);
+			 if (connections.size() > 1) {
+				 // If the user clicked on a TransientPanel that is the source 
+				 // of several connections, we want that no window opens, thus
+				 // we can just return.
+				 // TODO: An alternative could be to show a little dialog for 
+				 // the user to choose between those connections.
+				 return;
+			 }
+			 
+			 // After the check, we know that there is only 1 element in the 
+			 // list.
+			 Connection connection = connections.get(0);
+			 showCouplingDialog(parent, align, index, connection);
 		}
 	}
 
@@ -469,6 +461,7 @@ public class GuiController {
 	private void goToStateFullyLoaded() {
 		ConsoleErrorHandler.verbose("GuiState: FULLY_LOADED");
 		fileStatus = new FileStatus(gui);
+		model.loadNewCouple();
 		gui.setMenuFileSaveAsEnabled(true);
 		gui.showSettings();
 		gui.getComponentPanel(Align.LEFT).setAllCheckBoxesEnabled(true);
@@ -660,4 +653,24 @@ public class GuiController {
 		glassPane.removeArrowsAt(position.x, position.y);
 	}
 
+	private void showCouplingDialog(JPanel parent, Align align, int index, 
+			Connection connection) {
+		int otherIndex = connection.getIndexAt(align.getOther());
+		String left = null, right = null;
+		if (align.isLeft()) {
+			left = model.getGridName(align, index);
+			right = model.getGridName(align.getOther(), otherIndex);
+		} else {
+			right = model.getGridName(align, index);
+			left = model.getGridName(align.getOther(), otherIndex);
+		}
+		String transientStandardName = model.getTransientStandardName(align,
+				index);
+		CouplingDialog dialog = new CouplingDialog(transientStandardName, left,
+				right);
+		dialog.pack();
+		dialog.setLocationRelativeTo(parent);
+		dialog.setVisible(true);
+	}
+	
 }
