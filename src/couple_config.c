@@ -247,7 +247,7 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
             yac_xml_get_interpolation_parameter_value_int(couple_idx, transient_idx,
                                                   i, "polynomial_order" );
         else
-          p_order = 2;
+          p_order = 1;
 
         // if gauss_order is zero we work on nodes else we have to get the gauss points
 
