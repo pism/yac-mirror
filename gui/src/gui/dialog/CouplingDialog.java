@@ -25,11 +25,11 @@ public class CouplingDialog extends JDialog {
 		
 		Collector collector = new Collector();
 		
-		InterpolationTabPanel interpolationTab = new InterpolationTabPanel(
+		InterpolationTabPanel interpolationTab = new InterpolationTabPanel(this,
 				collector, transientStandardName, grid1, grid2);
-		TimestepTabPanel timestepTab = new TimestepTabPanel(collector, 
+		TimestepTabPanel timestepTab = new TimestepTabPanel(this, collector, 
 				transientStandardName, grid1, grid2);
-		MoreTabPanel moreTab = new MoreTabPanel(collector, 
+		MoreTabPanel moreTab = new MoreTabPanel(this, collector, 
 				transientStandardName, grid1, grid2);
 		
 		TabPanelCollectEventListener interpolationTabListener = 
@@ -47,6 +47,7 @@ public class CouplingDialog extends JDialog {
 		tabbedPane.addTab(TIMESTEP, timestepTab);
 		tabbedPane.addTab(MORE, moreTab);
 		setContentPane(tabbedPane);
+		pack();
 	}
 
 }

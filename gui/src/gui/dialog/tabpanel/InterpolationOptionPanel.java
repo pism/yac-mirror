@@ -40,17 +40,25 @@ public class InterpolationOptionPanel extends JPanel {
 	private AbstractInterpolation[] interpolations;
 
 	private static String[] comboBoxValues;
-	
+
 	private JPanel[] parameterPanels;
 
 	private JComboBox<String> comboBox;
+
+	public interface InterpolationOptionListener {
+		public void update();
+	}
+
+	private InterpolationOptionListener listener;
 
 	/**
 	 * @param index
 	 *            of this panel, expected to be zero-based
 	 */
-	public InterpolationOptionPanel(int index) {
+	public InterpolationOptionPanel(InterpolationOptionListener listener,
+			int index) {
 		this.index = index;
+		this.listener = listener;
 		loadComboBoxValues();
 		loadInterpolations();
 		createLayout();
@@ -107,7 +115,7 @@ public class InterpolationOptionPanel extends JPanel {
 		comboBox = new JComboBox<String>(comboBoxValues);
 		comboBox.setSelectedIndex(DEFAULT);
 		comboBox.setBorder(new EmptyBorder(5, 5, 5, 5));
-		comboBox.addActionListener(new ActionListener() {			
+		comboBox.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				int index = comboBox.getSelectedIndex();
@@ -119,7 +127,7 @@ public class InterpolationOptionPanel extends JPanel {
 		return selectionPanel;
 	}
 
-	private JPanel[] createParameterPanels() {
+	private static JPanel[] createParameterPanels() {
 		JPanel[] parameterPanels = new JPanel[comboBoxValues.length];
 		for (int i = 0; i < comboBoxValues.length; i++) {
 			String methodValue = comboBoxValues[i];
@@ -128,7 +136,7 @@ public class InterpolationOptionPanel extends JPanel {
 		return parameterPanels;
 	}
 
-	private JPanel createParameterPanel(String methodValue) {
+	private static JPanel createParameterPanel(String methodValue) {
 		// convert to enum
 		InterpolationMethod method = InterpolationMethod
 				.objectFromString(methodValue);
@@ -164,7 +172,8 @@ public class InterpolationOptionPanel extends JPanel {
 			break;
 		case CONSERVATIVE:
 			parameterPanel = new JPanel();
-			parameterPanel.setLayout(new BoxLayout(parameterPanel, BoxLayout.PAGE_AXIS));
+			parameterPanel.setLayout(new BoxLayout(parameterPanel,
+					BoxLayout.PAGE_AXIS));
 			JPanel first = new JPanel();
 			JPanel second = new JPanel();
 			// enforced conservation
@@ -187,14 +196,16 @@ public class InterpolationOptionPanel extends JPanel {
 			break;
 		case PATCH_RECOVERY:
 			parameterPanel = new JPanel();
-			parameterPanel.setLayout(new BoxLayout(parameterPanel, BoxLayout.PAGE_AXIS));
+			parameterPanel.setLayout(new BoxLayout(parameterPanel,
+					BoxLayout.PAGE_AXIS));
 			first = new JPanel();
 			second = new JPanel();
 			// polynomial order
 			JLabel pOLabel = new JLabel(LABEL_POLYNOMIAL_ORDER);
 			JFormattedTextField pOInputField = new JFormattedTextField();
 			pOInputField.setColumns(5);
-			pOInputField.setValue(new Integer(Default.INTERPOLATION_ATTR_POLYNOMIAL_ORDER));
+			pOInputField.setValue(new Integer(
+					Default.INTERPOLATION_ATTR_POLYNOMIAL_ORDER));
 			pOInputField.setHorizontalAlignment(JTextField.RIGHT);
 			first.add(pOLabel);
 			first.add(pOInputField);
@@ -202,7 +213,8 @@ public class InterpolationOptionPanel extends JPanel {
 			JLabel gOLabel = new JLabel(LABEL_GAUSS_ORDER);
 			JFormattedTextField gOInputField = new JFormattedTextField();
 			gOInputField.setColumns(5);
-			gOInputField.setValue(new Integer(Default.INTERPOLATION_ATTR_GAUSS_ORDER));
+			gOInputField.setValue(new Integer(
+					Default.INTERPOLATION_ATTR_GAUSS_ORDER));
 			gOInputField.setHorizontalAlignment(JTextField.RIGHT);
 			second.add(gOLabel);
 			second.add(gOInputField);
@@ -215,7 +227,8 @@ public class InterpolationOptionPanel extends JPanel {
 			JLabel userValueLabel = new JLabel(LABEL_USER_VALUE);
 			JFormattedTextField userValueInputField = new JFormattedTextField();
 			userValueInputField.setColumns(10);
-			userValueInputField.setValue(new Double(Default.INTERPOLATION_ATTR_USER_VALUE));
+			userValueInputField.setValue(new Double(
+					Default.INTERPOLATION_ATTR_USER_VALUE));
 			userValueInputField.setHorizontalAlignment(JTextField.RIGHT);
 			parameterPanel.add(userValueLabel);
 			parameterPanel.add(userValueInputField);
@@ -228,7 +241,7 @@ public class InterpolationOptionPanel extends JPanel {
 		// if none of the above cases, returns null
 		return parameterPanel;
 	}
-	
+
 	private void setVisible(int index) {
 		for (int i = 0; i < parameterPanels.length; i++) {
 			if (parameterPanels[i] == null) {
@@ -236,6 +249,7 @@ public class InterpolationOptionPanel extends JPanel {
 			}
 			parameterPanels[i].setVisible(i == index);
 		}
+		listener.update();
 	}
 
 	private String label() {

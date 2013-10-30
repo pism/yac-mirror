@@ -18,6 +18,7 @@ import javax.swing.border.EmptyBorder;
 
 import controller.GuiController;
 
+import gui.dialog.CouplingDialog;
 import gui.dialog.collector.Collector;
 
 public class MoreTabPanel extends TabPanel {
@@ -47,16 +48,16 @@ public class MoreTabPanel extends TabPanel {
 		}
 	}
 
-	public MoreTabPanel(Collector collector, String transientStandardName,
-			String grid1, String grid2) {
-		super(collector, transientStandardName, grid1, grid2);
+	public MoreTabPanel(CouplingDialog parent, Collector collector,
+			String transientStandardName, String grid1, String grid2) {
+		super(parent, collector, transientStandardName, grid1, grid2);
 		createLayout();
 	}
 
 	@Override
 	protected void collect() {
-		GuiController.getInstance().setCouplingData(transientStandardName, 
-				grid1, grid2, maskValue, outputDoneBy.toString(), 
+		GuiController.getInstance().setCouplingData(transientStandardName,
+				grid1, grid2, maskValue, outputDoneBy.toString(),
 				beforeInterpolation, enforceWriteRestart);
 	}
 
@@ -144,7 +145,7 @@ public class MoreTabPanel extends TabPanel {
 		JPanel beforeInterpolationPanel = new JPanel();
 		final JCheckBox beforeInterpolationCheckBox = new JCheckBox(
 				" before interpolation");
-		beforeInterpolationCheckBox.addActionListener(new ActionListener() {			
+		beforeInterpolationCheckBox.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				beforeInterpolation = beforeInterpolationCheckBox.isSelected();
@@ -156,7 +157,7 @@ public class MoreTabPanel extends TabPanel {
 		JPanel enforceWriteRestartPanel = new JPanel();
 		final JCheckBox enforceWriteRestartCheckBox = new JCheckBox(
 				" enforce write-restart");
-		enforceWriteRestartCheckBox.addActionListener(new ActionListener() {			
+		enforceWriteRestartCheckBox.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				enforceWriteRestart = enforceWriteRestartCheckBox.isSelected();
