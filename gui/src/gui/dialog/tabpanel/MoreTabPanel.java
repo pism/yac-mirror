@@ -18,7 +18,6 @@ import javax.swing.border.EmptyBorder;
 
 import controller.GuiController;
 
-import gui.dialog.CouplingDialog;
 import gui.dialog.collector.Collector;
 
 public class MoreTabPanel extends TabPanel {
@@ -48,9 +47,9 @@ public class MoreTabPanel extends TabPanel {
 		}
 	}
 
-	public MoreTabPanel(CouplingDialog parent, Collector collector,
+	public MoreTabPanel(Collector collector, WindowSizeListener listener,
 			String transientStandardName, String grid1, String grid2) {
-		super(parent, collector, transientStandardName, grid1, grid2);
+		super(collector, listener, transientStandardName, grid1, grid2);
 		createLayout();
 	}
 

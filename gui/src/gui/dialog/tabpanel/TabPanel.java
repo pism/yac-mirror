@@ -1,34 +1,37 @@
 package gui.dialog.tabpanel;
 
+import gui.dialog.collector.Collector;
+
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-
-import gui.dialog.CouplingDialog;
-import gui.dialog.collector.Collector;
 
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 public abstract class TabPanel extends JPanel implements TabPanelInterface {
 
 	private static final long serialVersionUID = 2049961763853894034L;
 	
-	protected CouplingDialog parent;
 	protected Collector collector;
 	
 	protected String transientStandardName;
 	protected String grid1;
 	protected String grid2;
 	protected String grids;
+	
+	public interface WindowSizeListener {
+		public void updateWindowSize();
+	}
+	
+	protected WindowSizeListener listener;
 
-	public TabPanel(CouplingDialog parent, Collector collector,
+	public TabPanel(Collector collector, WindowSizeListener listener,
 			String transientStandardName, String grid1, String grid2) {
-		this.parent = parent;
 		this.collector = collector;
+		this.listener = listener;
 		this.transientStandardName = transientStandardName;
 		this.grid1 = grid1;
 		this.grid2 = grid2;
@@ -82,6 +85,6 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 	}
 	
 	protected void pack() {
-		parent.pack();
+		listener.updateWindowSize();
 	}
 }

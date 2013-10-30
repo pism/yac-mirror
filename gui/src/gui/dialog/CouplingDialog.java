@@ -4,12 +4,13 @@ import gui.dialog.collector.Collector;
 import gui.dialog.collector.TabPanelCollectEventListener;
 import gui.dialog.tabpanel.InterpolationTabPanel;
 import gui.dialog.tabpanel.MoreTabPanel;
+import gui.dialog.tabpanel.TabPanel.WindowSizeListener;
 import gui.dialog.tabpanel.TimestepTabPanel;
 
 import javax.swing.JDialog;
 import javax.swing.JTabbedPane;
 
-public class CouplingDialog extends JDialog {
+public class CouplingDialog extends JDialog implements WindowSizeListener {
 
 	private static final long serialVersionUID = 5283512859321606370L;
 	
@@ -25,11 +26,11 @@ public class CouplingDialog extends JDialog {
 		
 		Collector collector = new Collector();
 		
-		InterpolationTabPanel interpolationTab = new InterpolationTabPanel(this,
-				collector, transientStandardName, grid1, grid2);
-		TimestepTabPanel timestepTab = new TimestepTabPanel(this, collector, 
+		InterpolationTabPanel interpolationTab = new InterpolationTabPanel(
+				collector, this, transientStandardName, grid1, grid2);
+		TimestepTabPanel timestepTab = new TimestepTabPanel(collector, this,
 				transientStandardName, grid1, grid2);
-		MoreTabPanel moreTab = new MoreTabPanel(this, collector, 
+		MoreTabPanel moreTab = new MoreTabPanel(collector, this,
 				transientStandardName, grid1, grid2);
 		
 		TabPanelCollectEventListener interpolationTabListener = 
@@ -47,6 +48,11 @@ public class CouplingDialog extends JDialog {
 		tabbedPane.addTab(TIMESTEP, timestepTab);
 		tabbedPane.addTab(MORE, moreTab);
 		setContentPane(tabbedPane);
+		pack();
+	}
+
+	@Override
+	public void updateWindowSize() {
 		pack();
 	}
 

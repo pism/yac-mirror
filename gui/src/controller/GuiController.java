@@ -11,7 +11,6 @@ import gui.XmlFileChooser;
 import gui.dialog.CouplingDialog;
 
 import java.awt.Point;
-import java.awt.Window;
 import java.io.File;
 import java.util.List;
 

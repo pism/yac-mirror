@@ -14,7 +14,6 @@ import javax.swing.border.EmptyBorder;
 
 import controller.GuiController;
 
-import gui.dialog.CouplingDialog;
 import gui.dialog.collector.Collector;
 
 public class TimestepTabPanel extends TabPanel {
@@ -32,9 +31,9 @@ public class TimestepTabPanel extends TabPanel {
 	private String operation;
 	private int lag = 60;
 
-	public TimestepTabPanel(CouplingDialog parent, Collector collector,
+	public TimestepTabPanel(Collector collector, WindowSizeListener listener,
 			String transientStandardName, String grid1, String grid2) {
-		super(parent, collector, transientStandardName, grid1, grid2);
+		super(collector, listener, transientStandardName, grid1, grid2);
 		createLayout();
 	}
 

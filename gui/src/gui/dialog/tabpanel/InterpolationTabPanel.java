@@ -1,6 +1,5 @@
 package gui.dialog.tabpanel;
 
-import gui.dialog.CouplingDialog;
 import gui.dialog.collector.Collector;
 import gui.dialog.tabpanel.InterpolationOptionPanel.InterpolationOptionListener;
 
@@ -27,9 +26,9 @@ public class InterpolationTabPanel extends TabPanel implements
 
 	private Map<Integer, String> selectedInterpolations = new HashMap<Integer, String>();
 
-	public InterpolationTabPanel(CouplingDialog parent, Collector collector,
+	public InterpolationTabPanel(Collector collector, WindowSizeListener listener,
 			String transientStandardName, String grid1, String grid2) {
-		super(parent, collector, transientStandardName, grid1, grid2);
+		super(collector, listener, transientStandardName, grid1, grid2);
 		createLayout();
 	}
 
@@ -96,7 +95,7 @@ public class InterpolationTabPanel extends TabPanel implements
 
 	@Override
 	public void update() {
-		parent.pack();
+		listener.updateWindowSize();
 	}
 
 }
