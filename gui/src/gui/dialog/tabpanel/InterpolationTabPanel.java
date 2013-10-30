@@ -7,6 +7,7 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.swing.BoxLayout;
@@ -14,6 +15,8 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
+
+import xml.Interpolation.AbstractInterpolation;
 
 import controller.GuiController;
 
@@ -24,19 +27,25 @@ public class InterpolationTabPanel extends TabPanel implements
 
 	private static final String TITLE_INTERPOLATION = "Interpolation";
 
-	private Map<Integer, String> selectedInterpolations = new HashMap<Integer, String>();
+	private JPanel interpolationOptionsPanel;
 
-	public InterpolationTabPanel(Collector collector, WindowSizeListener listener,
-			String transientStandardName, String grid1, String grid2) {
+	private List<InterpolationOptionPanel> interpolationOptionPanels = new ArrayList<InterpolationOptionPanel>();
+
+	public InterpolationTabPanel(Collector collector,
+			WindowSizeListener listener, String transientStandardName,
+			String grid1, String grid2) {
 		super(collector, listener, transientStandardName, grid1, grid2);
 		createLayout();
 	}
 
 	@Override
 	protected void collect() {
-		GuiController.getInstance().setCouplingData(transientStandardName,
-				grid1, grid2,
-				new ArrayList<String>(selectedInterpolations.values()));
+		// list of all interpolations with their parameters
+		// TODO
+		List<AbstractInterpolation> interpolations = getInterpolations();
+		// GuiController.getInstance().setCouplingData(transientStandardName,
+		// grid1, grid2,
+		// new ArrayList<String>(selectedInterpolations.values()));
 	}
 
 	@Override
@@ -64,33 +73,33 @@ public class InterpolationTabPanel extends TabPanel implements
 
 	private JPanel createInterpolationMethodOptionsPanel() {
 		// the panel and its layout
-		JPanel interpolationMethods = new JPanel();
-		interpolationMethods.setLayout(new BoxLayout(interpolationMethods,
-				BoxLayout.PAGE_AXIS));
+		interpolationOptionsPanel = new JPanel();
+		interpolationOptionsPanel.setLayout(new BoxLayout(
+				interpolationOptionsPanel, BoxLayout.PAGE_AXIS));
 
 		// label
 		JLabel chooseLabel = new JLabel(
 				"Choose preferred interpolation method.");
 		chooseLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 		chooseLabel.setBorder(new EmptyBorder(5, 5, 0, 5));
-		interpolationMethods.add(chooseLabel);
+		interpolationOptionsPanel.add(chooseLabel);
 
 		// provide 3 options
-		JPanel option1 = new InterpolationOptionPanel(this, 0);
-		JPanel option2 = new InterpolationOptionPanel(this, 1);
-		JPanel option3 = new InterpolationOptionPanel(this, 2);
+		addInterpolationOptionPanel(new InterpolationOptionPanel(this, 0));
+		addInterpolationOptionPanel(new InterpolationOptionPanel(this, 1));
+		addInterpolationOptionPanel(new InterpolationOptionPanel(this, 2));
 
 		// button for adding more options
 		JButton newButton = new JButton("Add more interpolations");
 		newButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-		// TODO add more JComboBoxes
+		interpolationOptionsPanel.add(newButton);
 
-		// add elements to panel
-		interpolationMethods.add(option1);
-		interpolationMethods.add(option2);
-		interpolationMethods.add(option3);
-		interpolationMethods.add(newButton);
-		return interpolationMethods;
+		return interpolationOptionsPanel;
+	}
+
+	private void addInterpolationOptionPanel(InterpolationOptionPanel panel) {
+		interpolationOptionsPanel.add(panel);
+		interpolationOptionPanels.add(panel);
 	}
 
 	@Override
@@ -98,4 +107,12 @@ public class InterpolationTabPanel extends TabPanel implements
 		listener.updateWindowSize();
 	}
 
+	private List<AbstractInterpolation> getInterpolations() {
+		List<AbstractInterpolation> interpolations = 
+				new ArrayList<AbstractInterpolation>();
+		for (InterpolationOptionPanel panel : interpolationOptionPanels) {
+			interpolations.add(panel.getActiveInterpolation());
+		}
+		return interpolations;
+	}
 }

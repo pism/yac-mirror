@@ -10,6 +10,8 @@ import gui.dialog.tabpanel.TimestepTabPanel;
 import javax.swing.JDialog;
 import javax.swing.JTabbedPane;
 
+import model.Connection;
+
 public class CouplingDialog extends JDialog implements WindowSizeListener {
 
 	private static final long serialVersionUID = 5283512859321606370L;
@@ -17,10 +19,14 @@ public class CouplingDialog extends JDialog implements WindowSizeListener {
 	private static final String INTERPOLATION = "Interpolation";
 	private static final String TIMESTEP = "Timestep";
 	private static final String MORE = "More";
+	
+	protected Connection connection;
 
-	public CouplingDialog(String transientStandardName, String grid1,
-			String grid2) {
+	public CouplingDialog(Connection connection, String transientStandardName,
+			String grid1, String grid2) {
 		super();
+		
+		this.connection = connection;
 		
 		setTitle("Coupling " + transientStandardName);
 		

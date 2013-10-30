@@ -63,6 +63,11 @@ public class InterpolationOptionPanel extends JPanel {
 		loadInterpolations();
 		createLayout();
 	}
+	
+	public AbstractInterpolation getActiveInterpolation() {
+		int index = comboBox.getSelectedIndex();
+		return interpolations[index];
+	}
 
 	private static void loadComboBoxValues() {
 		List<String> interpolations = new ArrayList<String>();

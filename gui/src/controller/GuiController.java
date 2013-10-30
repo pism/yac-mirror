@@ -25,6 +25,7 @@ import util.XmlDomHandler;
 import util.XmlDomHandlerException;
 import xml.Component;
 import xml.Coupling;
+import xml.Interpolation.AbstractInterpolation;
 
 /**
  * @author teresa
@@ -399,6 +400,12 @@ public class GuiController {
 			 showCouplingDialog(parent, align, index, connection);
 		}
 	}
+	
+	public void setCouplingData(Connection connection,
+			List<AbstractInterpolation> interpolations) {
+		fileStatus.edit();
+		model.setCouplingData(connection, interpolations);
+	}
 
 	public void setCouplingData(String transientStandardName, String grid1,
 			String grid2, List<String> interpolations) {
@@ -665,8 +672,8 @@ public class GuiController {
 		}
 		String transientStandardName = model.getTransientStandardName(align,
 				index);
-		CouplingDialog dialog = new CouplingDialog(transientStandardName, left,
-				right);
+		CouplingDialog dialog = new CouplingDialog(connection,
+				transientStandardName, left, right);
 		dialog.pack();
 		dialog.setLocationRelativeTo(parent);
 		dialog.setVisible(true);

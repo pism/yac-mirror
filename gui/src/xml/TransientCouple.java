@@ -115,6 +115,10 @@ public class TransientCouple {
 	public List<AbstractInterpolation> getInterpolations() {
 		return interpolations;
 	}
+	
+	public void setInterpolations(List<AbstractInterpolation> interpolations) {
+		this.interpolations = interpolations;
+	}
 
 	public Double getMaskValue() {
 		return maskValue;
