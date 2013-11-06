@@ -4,16 +4,24 @@ import gui.dialog.collector.Collector;
 import gui.dialog.tabpanel.InterpolationOptionPanel.InterpolationOptionListener;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
+import java.awt.Graphics;
+import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 
 import model.Connection;
@@ -58,6 +66,10 @@ public class InterpolationTabPanel extends TabPanel implements
 
 		// center
 		JPanel center = createCenterPanel();
+		
+		// center: interpolation dony by
+		JPanel interpolationDoneBy = createInterpolationDoneByPanel();
+		center.add(interpolationDoneBy);
 
 		// center: interpolation methods
 		JPanel interpolationMethods = createInterpolationMethodOptionsPanel();
@@ -70,6 +82,36 @@ public class InterpolationTabPanel extends TabPanel implements
 		add(center, BorderLayout.CENTER);
 		add(bottom, BorderLayout.PAGE_END);
 		pack();
+	}
+	
+	private static JPanel createInterpolationDoneByPanel() {
+		// the panel and its layout
+		JPanel interpolationDoneByPanel = new JPanel();
+		interpolationDoneByPanel.setLayout(new BoxLayout(
+				interpolationDoneByPanel, BoxLayout.PAGE_AXIS));
+		
+		// label
+		JLabel instructionLabel = new JLabel(
+				"Which component does the interpolation?");
+		interpolationDoneByPanel.add(instructionLabel);
+		
+		// intermediate panel to hold the 2 checkboxes horizontally
+		JPanel intermediatePanel = new JPanel();
+		
+		// option: left component
+		JRadioButton left = new JRadioButton("left");
+		intermediatePanel.add(left);
+		
+		// option: right component
+		JRadioButton right = new JRadioButton("right");
+		intermediatePanel.add(right);
+		
+		ButtonGroup group = new ButtonGroup();
+	    group.add(left);
+	    group.add(right);
+		
+		interpolationDoneByPanel.add(intermediatePanel);
+		return interpolationDoneByPanel;
 	}
 
 	private JPanel createInterpolationMethodOptionsPanel() {
