@@ -250,6 +250,7 @@ public class GuiController {
 		case LEFT_LOADED:
 			if (align.isRight()) {
 				// LEFT_LOADED -> FULLY_LOADED
+				model.loadNewCouple();
 				goToStateFullyLoaded();
 				fileStatus.edit();
 			}
@@ -257,12 +258,14 @@ public class GuiController {
 		case RIGHT_LOADED:
 			if (align.isLeft()) {
 				// RIGHT_LOADED -> FULLY_LOADED
+				model.loadNewCouple();
 				goToStateFullyLoaded();
 				fileStatus.edit();
 			}
 			break;
 		case FULLY_LOADED:
 			// FULLY_LOADED -> FULLY_LOADED
+			model.loadNewCouple();
 			goToStateFullyLoaded();
 			fileStatus.edit();
 			break;
@@ -467,7 +470,6 @@ public class GuiController {
 	private void goToStateFullyLoaded() {
 		ConsoleErrorHandler.verbose("GuiState: FULLY_LOADED");
 		fileStatus = new FileStatus(gui);
-		model.loadNewCouple();
 		gui.setMenuFileSaveAsEnabled(true);
 		gui.showSettings();
 		gui.getComponentPanel(Align.LEFT).setAllCheckBoxesEnabled(true);

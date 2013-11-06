@@ -3,19 +3,29 @@ package gui.dialog.tabpanel;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.swing.BoxLayout;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.JToggleButton;
+import javax.swing.JComponent;
 import javax.swing.border.EmptyBorder;
 
 import util.Default;
 import xml.Interpolation;
+import xml.Interpolation.Average;
+import xml.Interpolation.Conservative;
+import xml.Interpolation.FixedValue;
+import xml.Interpolation.MaskHandling;
+import xml.Interpolation.NNearestNeighbor;
+import xml.Interpolation.PatchRecovery;
 import xml.InterpolationMethod;
 import xml.Interpolation.AbstractInterpolation;
 import xml.Interpolation.PartialCoverage;
@@ -33,6 +43,7 @@ public class InterpolationOptionPanel extends JPanel {
 	private static final String LABEL_POLYNOMIAL_ORDER = "polynomial order: ";
 	private static final String LABEL_GAUSS_ORDER = "gauss order: ";
 	private static final String LABEL_USER_VALUE = "user value: ";
+	
 	private static final int DEFAULT = 0;
 
 	private int index;
@@ -42,6 +53,9 @@ public class InterpolationOptionPanel extends JPanel {
 	private static String[] comboBoxValues;
 
 	private JPanel[] parameterPanels;
+	
+	private Map<String, JComponent> parameterComponents = 
+			new HashMap<String, JComponent>();
 
 	private JComboBox<String> comboBox;
 
@@ -63,9 +77,10 @@ public class InterpolationOptionPanel extends JPanel {
 		loadInterpolations();
 		createLayout();
 	}
-	
+
 	public AbstractInterpolation getActiveInterpolation() {
 		int index = comboBox.getSelectedIndex();
+		updateInterpolationWithParameters(index);
 		return interpolations[index];
 	}
 
@@ -97,9 +112,9 @@ public class InterpolationOptionPanel extends JPanel {
 		JPanel selectionPanel = createSelectionPanel();
 		add(selectionPanel);
 
-		// create all views for possible parameters,
+		// Create all views for possible parameters,
 		// make those visible that belong to selected interpolation,
-		// hide all others
+		// hide all others.
 		parameterPanels = createParameterPanels();
 		for (JPanel parameterPanel : parameterPanels) {
 			if (parameterPanel != null) {
@@ -132,7 +147,7 @@ public class InterpolationOptionPanel extends JPanel {
 		return selectionPanel;
 	}
 
-	private static JPanel[] createParameterPanels() {
+	private JPanel[] createParameterPanels() {
 		JPanel[] parameterPanels = new JPanel[comboBoxValues.length];
 		for (int i = 0; i < comboBoxValues.length; i++) {
 			String methodValue = comboBoxValues[i];
@@ -141,7 +156,7 @@ public class InterpolationOptionPanel extends JPanel {
 		return parameterPanels;
 	}
 
-	private static JPanel createParameterPanel(String methodValue) {
+	private JPanel createParameterPanel(String methodValue) {
 		// convert to enum
 		InterpolationMethod method = InterpolationMethod
 				.objectFromString(methodValue);
@@ -163,6 +178,7 @@ public class InterpolationOptionPanel extends JPanel {
 					maskHandlingValues);
 			parameterPanel.add(maskHandlingLabel);
 			parameterPanel.add(maskHandlingComboBox);
+			parameterComponents.put(LABEL_MASK_HANDLING, maskHandlingComboBox);
 			break;
 		case N_NEAREST_NEIGHBOR:
 			parameterPanel = new JPanel();
@@ -174,6 +190,7 @@ public class InterpolationOptionPanel extends JPanel {
 			nInputField.setHorizontalAlignment(JTextField.RIGHT);
 			parameterPanel.add(nLabel);
 			parameterPanel.add(nInputField);
+			parameterComponents.put(LABEL_N, nInputField);
 			break;
 		case CONSERVATIVE:
 			parameterPanel = new JPanel();
@@ -184,9 +201,11 @@ public class InterpolationOptionPanel extends JPanel {
 			// enforced conservation
 			JLabel enforcedConservationLabel = new JLabel(
 					LABEL_ENFORCED_CONSERVATION);
-			JToggleButton enforcedConservationToggleButton = new JToggleButton();
+			JCheckBox enforcedConservationCheckBox = new JCheckBox();
 			first.add(enforcedConservationLabel);
-			first.add(enforcedConservationToggleButton);
+			first.add(enforcedConservationCheckBox);
+			parameterComponents.put(LABEL_ENFORCED_CONSERVATION,
+					enforcedConservationCheckBox);
 			// partial coverage
 			JLabel partialCoverageLabel = new JLabel(LABEL_PARTIAL_COVERAGE);
 			String[] partialCoverageValues = new String[] {
@@ -196,6 +215,8 @@ public class InterpolationOptionPanel extends JPanel {
 					partialCoverageValues);
 			second.add(partialCoverageLabel);
 			second.add(partialCoverageComboBox);
+			parameterComponents.put(LABEL_PARTIAL_COVERAGE,
+					partialCoverageComboBox);
 			parameterPanel.add(first);
 			parameterPanel.add(second);
 			break;
@@ -214,6 +235,7 @@ public class InterpolationOptionPanel extends JPanel {
 			pOInputField.setHorizontalAlignment(JTextField.RIGHT);
 			first.add(pOLabel);
 			first.add(pOInputField);
+			parameterComponents.put(LABEL_POLYNOMIAL_ORDER, pOInputField);
 			// gauss order
 			JLabel gOLabel = new JLabel(LABEL_GAUSS_ORDER);
 			JFormattedTextField gOInputField = new JFormattedTextField();
@@ -223,6 +245,7 @@ public class InterpolationOptionPanel extends JPanel {
 			gOInputField.setHorizontalAlignment(JTextField.RIGHT);
 			second.add(gOLabel);
 			second.add(gOInputField);
+			parameterComponents.put(LABEL_GAUSS_ORDER, gOInputField);
 			parameterPanel.add(first);
 			parameterPanel.add(second);
 			break;
@@ -237,6 +260,7 @@ public class InterpolationOptionPanel extends JPanel {
 			userValueInputField.setHorizontalAlignment(JTextField.RIGHT);
 			parameterPanel.add(userValueLabel);
 			parameterPanel.add(userValueInputField);
+			parameterComponents.put(LABEL_USER_VALUE, userValueInputField);
 			break;
 		default:
 			parameterPanel = null;
@@ -245,6 +269,63 @@ public class InterpolationOptionPanel extends JPanel {
 
 		// if none of the above cases, returns null
 		return parameterPanel;
+	}
+
+	private void updateInterpolationWithParameters(int index) {
+		String methodValue = comboBoxValues[index];
+		// convert to enum
+		InterpolationMethod method = InterpolationMethod
+				.objectFromString(methodValue);
+		// if value not part of enum, return
+		if (method == null)
+			return;
+		// get the JPanel holding the parameter input fields
+		JPanel parameterPanel = parameterPanels[index];
+		// if it is null, return
+		if (parameterPanel == null)
+			return;
+		
+		// according to the method, get the parameter values
+		switch (method) {
+		case AVERAGE:
+			JComboBox<String> maskHandlingComboBox = (JComboBox<String>) parameterComponents.get(LABEL_MASK_HANDLING);
+			String maskHandlingValue = (String) maskHandlingComboBox.getSelectedItem();
+			MaskHandling maskHandling = MaskHandling.objectFromString(maskHandlingValue);
+			Average average = new Average(maskHandling);
+			interpolations[index] = average;			
+			break;
+		case N_NEAREST_NEIGHBOR:
+			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
+			String nValue = nInputField.getText();
+			NNearestNeighbor nNearestNeighbor = new NNearestNeighbor(Integer.valueOf(nValue));
+			interpolations[index] = nNearestNeighbor;
+			break;
+		case CONSERVATIVE:
+			JCheckBox enforcedConservationCheckBox = (JCheckBox) parameterComponents.get(LABEL_ENFORCED_CONSERVATION);
+			boolean enforcedConservation = (enforcedConservationCheckBox.isSelected());
+			JComboBox<String> partialCoverageComboBox = (JComboBox<String>) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
+			String partialCoverageValue = (String) partialCoverageComboBox.getSelectedItem();
+			PartialCoverage partialCoverage = PartialCoverage.objectFromString(partialCoverageValue);
+			Conservative conservative = new Conservative(enforcedConservation, partialCoverage);
+			interpolations[index] = conservative;
+			break;
+		case PATCH_RECOVERY:
+			JFormattedTextField pOInputField = (JFormattedTextField) parameterComponents.get(LABEL_POLYNOMIAL_ORDER);
+			String pOValue = pOInputField.getText();
+			JFormattedTextField gOInputField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
+			String gOValue = gOInputField.getText();
+			PatchRecovery patchRecovery = new PatchRecovery(Integer.valueOf(pOValue), Integer.valueOf(gOValue));
+			interpolations[index] = patchRecovery;
+			break;
+		case FIXED_VALUE:
+			JFormattedTextField userValueInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_VALUE);
+			String userValue = userValueInputField.getText();
+			FixedValue fixedValue = new FixedValue(Double.valueOf(userValue));
+			interpolations[index] = fixedValue;
+			break;
+		default:
+			break;
+		}
 	}
 
 	private void setVisible(int index) {

@@ -16,6 +16,8 @@ import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
+import model.Connection;
+
 import controller.GuiController;
 
 import gui.dialog.collector.Collector;
@@ -47,17 +49,19 @@ public class MoreTabPanel extends TabPanel {
 		}
 	}
 
-	public MoreTabPanel(Collector collector, WindowSizeListener listener,
-			String transientStandardName, String grid1, String grid2) {
-		super(collector, listener, transientStandardName, grid1, grid2);
+	public MoreTabPanel(Collector collector, Connection connection,
+			WindowSizeListener listener, String transientStandardName,
+			String grid1, String grid2) {
+		super(collector, connection, listener, transientStandardName, grid1,
+				grid2);
 		createLayout();
 	}
 
 	@Override
 	protected void collect() {
-		GuiController.getInstance().setCouplingData(transientStandardName,
-				grid1, grid2, maskValue, outputDoneBy.toString(),
-				beforeInterpolation, enforceWriteRestart);
+//		GuiController.getInstance().setCouplingData(transientStandardName,
+//				grid1, grid2, maskValue, outputDoneBy.toString(),
+//				beforeInterpolation, enforceWriteRestart);
 	}
 
 	@Override

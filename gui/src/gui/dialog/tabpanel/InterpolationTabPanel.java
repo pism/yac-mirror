@@ -16,6 +16,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
+import model.Connection;
+
 import xml.Interpolation.AbstractInterpolation;
 
 import controller.GuiController;
@@ -31,10 +33,11 @@ public class InterpolationTabPanel extends TabPanel implements
 
 	private List<InterpolationOptionPanel> interpolationOptionPanels = new ArrayList<InterpolationOptionPanel>();
 
-	public InterpolationTabPanel(Collector collector,
+	public InterpolationTabPanel(Collector collector, Connection connection,
 			WindowSizeListener listener, String transientStandardName,
 			String grid1, String grid2) {
-		super(collector, listener, transientStandardName, grid1, grid2);
+		super(collector, connection, listener, transientStandardName, grid1,
+				grid2);
 		createLayout();
 	}
 
@@ -43,6 +46,7 @@ public class InterpolationTabPanel extends TabPanel implements
 		// list of all interpolations with their parameters
 		// TODO
 		List<AbstractInterpolation> interpolations = getInterpolations();
+		GuiController.getInstance().setCouplingData(connection, interpolations);
 		// GuiController.getInstance().setCouplingData(transientStandardName,
 		// grid1, grid2,
 		// new ArrayList<String>(selectedInterpolations.values()));

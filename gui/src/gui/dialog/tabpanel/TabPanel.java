@@ -11,12 +11,15 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
+import model.Connection;
+
 public abstract class TabPanel extends JPanel implements TabPanelInterface {
 
 	private static final long serialVersionUID = 2049961763853894034L;
 	
 	protected Collector collector;
 	
+	protected Connection connection;
 	protected String transientStandardName;
 	protected String grid1;
 	protected String grid2;
@@ -28,9 +31,11 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 	
 	protected WindowSizeListener listener;
 
-	public TabPanel(Collector collector, WindowSizeListener listener,
-			String transientStandardName, String grid1, String grid2) {
+	public TabPanel(Collector collector, Connection connection,
+			WindowSizeListener listener, String transientStandardName,
+			String grid1, String grid2) {
 		this.collector = collector;
+		this.connection = connection;
 		this.listener = listener;
 		this.transientStandardName = transientStandardName;
 		this.grid1 = grid1;

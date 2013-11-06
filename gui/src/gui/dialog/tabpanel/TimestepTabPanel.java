@@ -12,6 +12,8 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
+import model.Connection;
+
 import controller.GuiController;
 
 import gui.dialog.collector.Collector;
@@ -31,9 +33,11 @@ public class TimestepTabPanel extends TabPanel {
 	private String operation;
 	private int lag = 60;
 
-	public TimestepTabPanel(Collector collector, WindowSizeListener listener,
-			String transientStandardName, String grid1, String grid2) {
-		super(collector, listener, transientStandardName, grid1, grid2);
+	public TimestepTabPanel(Collector collector, Connection connection,
+			WindowSizeListener listener, String transientStandardName,
+			String grid1, String grid2) {
+		super(collector, connection, listener, transientStandardName, grid1,
+				grid2);
 		createLayout();
 	}
 
