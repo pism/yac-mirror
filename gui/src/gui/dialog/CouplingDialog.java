@@ -23,7 +23,8 @@ public class CouplingDialog extends JDialog implements WindowSizeListener {
 	protected Connection connection;
 
 	public CouplingDialog(Connection connection, String transientStandardName,
-			String grid1, String grid2) {
+			String gridNameLeft, String gridNameRight,
+			String componentNameLeft, String componentNameRight) {
 		super();
 		
 		this.connection = connection;
@@ -33,12 +34,14 @@ public class CouplingDialog extends JDialog implements WindowSizeListener {
 		Collector collector = new Collector();
 		
 		InterpolationTabPanel interpolationTab = new InterpolationTabPanel(
-				collector, connection, this, transientStandardName, grid1,
-				grid2);
+				collector, connection, this, transientStandardName,
+				gridNameLeft, gridNameRight, componentNameLeft,
+				componentNameRight);
 		TimestepTabPanel timestepTab = new TimestepTabPanel(collector,
-				connection, this, transientStandardName, grid1, grid2);
+				connection, this, transientStandardName, gridNameLeft,
+				gridNameRight);
 		MoreTabPanel moreTab = new MoreTabPanel(collector, connection, this,
-				transientStandardName, grid1, grid2);
+				transientStandardName, gridNameLeft, gridNameRight);
 		
 		TabPanelCollectEventListener interpolationTabListener = 
 				new TabPanelCollectEventListener(interpolationTab);

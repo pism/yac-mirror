@@ -399,8 +399,10 @@ public class GuiController {
 			 
 			 // After the check, we know that there is only 1 element in the 
 			 // list.
+			 String componentNameLeft = model.getComponentName(Align.LEFT);
+			 String componentNameRight = model.getComponentName(Align.RIGHT);
 			 Connection connection = connections.get(0);
-			 showCouplingDialog(parent, align, index, connection);
+			 showCouplingDialog(parent, align, index, connection, componentNameLeft, componentNameRight);
 		}
 	}
 	
@@ -661,21 +663,23 @@ public class GuiController {
 		glassPane.removeArrowsAt(position.x, position.y);
 	}
 
-	private void showCouplingDialog(JPanel parent, Align align, int index, 
-			Connection connection) {
+	private void showCouplingDialog(JPanel parent, Align align, int index,
+			Connection connection, String componentNameLeft,
+			String componentNameRight) {
 		int otherIndex = connection.getIndexAt(align.getOther());
-		String left = null, right = null;
+		String gridNameLeft = null, gridNameRight = null;
 		if (align.isLeft()) {
-			left = model.getGridName(align, index);
-			right = model.getGridName(align.getOther(), otherIndex);
+			gridNameLeft = model.getGridName(align, index);
+			gridNameRight = model.getGridName(align.getOther(), otherIndex);
 		} else {
-			right = model.getGridName(align, index);
-			left = model.getGridName(align.getOther(), otherIndex);
+			gridNameRight = model.getGridName(align, index);
+			gridNameLeft = model.getGridName(align.getOther(), otherIndex);
 		}
 		String transientStandardName = model.getTransientStandardName(align,
 				index);
 		CouplingDialog dialog = new CouplingDialog(connection,
-				transientStandardName, left, right);
+				transientStandardName, gridNameLeft, gridNameRight,
+				componentNameLeft, componentNameRight);
 		dialog.pack();
 		dialog.setLocationRelativeTo(parent);
 		dialog.setVisible(true);

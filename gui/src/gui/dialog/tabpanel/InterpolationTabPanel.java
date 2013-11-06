@@ -6,8 +6,6 @@ import gui.dialog.tabpanel.InterpolationOptionPanel.InterpolationOptionListener;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Graphics;
-import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
@@ -17,11 +15,9 @@ import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
-import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
 
 import model.Connection;
@@ -40,13 +36,19 @@ public class InterpolationTabPanel extends TabPanel implements
 	private List<InterpolationOptionPanel> interpolationOptionPanels = 
 			new ArrayList<InterpolationOptionPanel>();
 	
+	private String componentNameLeft;
+	private String componentNameRight;
+	
 	private int interpolations = 0;
 
 	public InterpolationTabPanel(Collector collector, Connection connection,
 			WindowSizeListener listener, String transientStandardName,
-			String grid1, String grid2) {
-		super(collector, connection, listener, transientStandardName, grid1,
-				grid2);
+			String gridNameLeft, String gridNameRight,
+			String componentNameLeft, String componentNameRight) {
+		super(collector, connection, listener, transientStandardName, gridNameLeft,
+				gridNameRight);
+		this.componentNameLeft = componentNameLeft;
+		this.componentNameRight = componentNameRight;
 		createLayout();
 	}
 
@@ -84,28 +86,30 @@ public class InterpolationTabPanel extends TabPanel implements
 		pack();
 	}
 	
-	private static JPanel createInterpolationDoneByPanel() {
+	private JPanel createInterpolationDoneByPanel() {
 		// the panel and its layout
 		JPanel interpolationDoneByPanel = new JPanel();
 		interpolationDoneByPanel.setLayout(new BoxLayout(
-				interpolationDoneByPanel, BoxLayout.PAGE_AXIS));
+				interpolationDoneByPanel, BoxLayout.Y_AXIS));
 		
 		// label
 		JLabel instructionLabel = new JLabel(
 				"Which component does the interpolation?");
+		instructionLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 		interpolationDoneByPanel.add(instructionLabel);
 		
 		// intermediate panel to hold the 2 checkboxes horizontally
 		JPanel intermediatePanel = new JPanel();
 		
 		// option: left component
-		JRadioButton left = new JRadioButton("left");
+		JRadioButton left = new JRadioButton(componentNameLeft);
 		intermediatePanel.add(left);
 		
 		// option: right component
-		JRadioButton right = new JRadioButton("right");
+		JRadioButton right = new JRadioButton(componentNameRight);
 		intermediatePanel.add(right);
 		
+		// group them
 		ButtonGroup group = new ButtonGroup();
 	    group.add(left);
 	    group.add(right);
