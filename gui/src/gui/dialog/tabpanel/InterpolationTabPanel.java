@@ -73,17 +73,22 @@ public class InterpolationTabPanel extends TabPanel implements
 	}
 
 	private JPanel createInterpolationMethodOptionsPanel() {
-		// the panel and its layout
-		interpolationOptionsPanel = new JPanel();
-		interpolationOptionsPanel.setLayout(new BoxLayout(
-				interpolationOptionsPanel, BoxLayout.PAGE_AXIS));
-
+		// intermediate JPanel to hold the label and "more" Button
+		JPanel intermediatePanel = new JPanel();
+		intermediatePanel.setLayout(new BoxLayout(
+				intermediatePanel, BoxLayout.PAGE_AXIS));
+		
 		// label
 		JLabel chooseLabel = new JLabel(
 				"Choose preferred interpolation method.");
 		chooseLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 		chooseLabel.setBorder(new EmptyBorder(5, 5, 0, 5));
-		interpolationOptionsPanel.add(chooseLabel);
+		intermediatePanel.add(chooseLabel);
+		
+		// the interpolation options panel and its layout
+		interpolationOptionsPanel = new JPanel();
+		interpolationOptionsPanel.setLayout(new BoxLayout(
+				interpolationOptionsPanel, BoxLayout.PAGE_AXIS));
 
 		// provide 3 options
 		addInterpolationOptionPanel(new InterpolationOptionPanel(this,
@@ -92,6 +97,9 @@ public class InterpolationTabPanel extends TabPanel implements
 				interpolations++));
 		addInterpolationOptionPanel(new InterpolationOptionPanel(this,
 				interpolations++));
+		
+		// add them to the intermediate panel
+		intermediatePanel.add(interpolationOptionsPanel);
 
 		// button for adding more options
 		JButton newButton = new JButton("Add more interpolations");
@@ -104,9 +112,9 @@ public class InterpolationTabPanel extends TabPanel implements
 				update();
 			}
 		});
-		interpolationOptionsPanel.add(newButton);
+		intermediatePanel.add(newButton);
 
-		return interpolationOptionsPanel;
+		return intermediatePanel;
 	}
 
 	private void addInterpolationOptionPanel(InterpolationOptionPanel panel) {
