@@ -5,6 +5,8 @@ import gui.dialog.tabpanel.InterpolationOptionPanel.InterpolationOptionListener;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,6 +31,8 @@ public class InterpolationTabPanel extends TabPanel implements
 
 	private List<InterpolationOptionPanel> interpolationOptionPanels = 
 			new ArrayList<InterpolationOptionPanel>();
+	
+	private int interpolations = 0;
 
 	public InterpolationTabPanel(Collector collector, Connection connection,
 			WindowSizeListener listener, String transientStandardName,
@@ -82,13 +86,24 @@ public class InterpolationTabPanel extends TabPanel implements
 		interpolationOptionsPanel.add(chooseLabel);
 
 		// provide 3 options
-		addInterpolationOptionPanel(new InterpolationOptionPanel(this, 0));
-		addInterpolationOptionPanel(new InterpolationOptionPanel(this, 1));
-		addInterpolationOptionPanel(new InterpolationOptionPanel(this, 2));
+		addInterpolationOptionPanel(new InterpolationOptionPanel(this,
+				interpolations++));
+		addInterpolationOptionPanel(new InterpolationOptionPanel(this,
+				interpolations++));
+		addInterpolationOptionPanel(new InterpolationOptionPanel(this,
+				interpolations++));
 
 		// button for adding more options
 		JButton newButton = new JButton("Add more interpolations");
 		newButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+		newButton.addActionListener(new ActionListener() {			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				addInterpolationOptionPanel(new InterpolationOptionPanel(
+						InterpolationTabPanel.this, interpolations++));
+				update();
+			}
+		});
 		interpolationOptionsPanel.add(newButton);
 
 		return interpolationOptionsPanel;
