@@ -6,9 +6,7 @@ import gui.dialog.tabpanel.InterpolationOptionPanel.InterpolationOptionListener;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -17,9 +15,7 @@ import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
 import model.Connection;
-
 import xml.Interpolation.AbstractInterpolation;
-
 import controller.GuiController;
 
 public class InterpolationTabPanel extends TabPanel implements
@@ -31,7 +27,8 @@ public class InterpolationTabPanel extends TabPanel implements
 
 	private JPanel interpolationOptionsPanel;
 
-	private List<InterpolationOptionPanel> interpolationOptionPanels = new ArrayList<InterpolationOptionPanel>();
+	private List<InterpolationOptionPanel> interpolationOptionPanels = 
+			new ArrayList<InterpolationOptionPanel>();
 
 	public InterpolationTabPanel(Collector collector, Connection connection,
 			WindowSizeListener listener, String transientStandardName,
@@ -44,12 +41,8 @@ public class InterpolationTabPanel extends TabPanel implements
 	@Override
 	protected void collect() {
 		// list of all interpolations with their parameters
-		// TODO
 		List<AbstractInterpolation> interpolations = getInterpolations();
 		GuiController.getInstance().setCouplingData(connection, interpolations);
-		// GuiController.getInstance().setCouplingData(transientStandardName,
-		// grid1, grid2,
-		// new ArrayList<String>(selectedInterpolations.values()));
 	}
 
 	@Override

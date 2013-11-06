@@ -14,7 +14,6 @@ import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
-import javax.swing.JToggleButton;
 import javax.swing.JComponent;
 import javax.swing.border.EmptyBorder;
 
@@ -288,6 +287,7 @@ public class InterpolationOptionPanel extends JPanel {
 		// according to the method, get the parameter values
 		switch (method) {
 		case AVERAGE:
+			@SuppressWarnings("unchecked")
 			JComboBox<String> maskHandlingComboBox = (JComboBox<String>) parameterComponents.get(LABEL_MASK_HANDLING);
 			String maskHandlingValue = (String) maskHandlingComboBox.getSelectedItem();
 			MaskHandling maskHandling = MaskHandling.objectFromString(maskHandlingValue);
@@ -303,6 +303,7 @@ public class InterpolationOptionPanel extends JPanel {
 		case CONSERVATIVE:
 			JCheckBox enforcedConservationCheckBox = (JCheckBox) parameterComponents.get(LABEL_ENFORCED_CONSERVATION);
 			boolean enforcedConservation = (enforcedConservationCheckBox.isSelected());
+			@SuppressWarnings("unchecked")
 			JComboBox<String> partialCoverageComboBox = (JComboBox<String>) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
 			String partialCoverageValue = (String) partialCoverageComboBox.getSelectedItem();
 			PartialCoverage partialCoverage = PartialCoverage.objectFromString(partialCoverageValue);
