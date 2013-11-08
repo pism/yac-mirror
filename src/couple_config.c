@@ -50,6 +50,7 @@
 #include "interpolation_method_nnn.h"
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_conserv.h"
+#include "interpolation_method_patch.h"
 #include "field_interpolation.h"
 #include "field_interpolation_src.h"
 #include "field_interpolation_tgt.h"
@@ -259,9 +260,8 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
        else
          g_order = 1;
 
-        abort_message("ERROR: start_search: patch recovery interpolation not "
-                      "yet implemented!", __FILE__, __LINE__ );
-        // interp_method = ;
+         interp_method = new_interpolation_method_conserv(search, field,
+                                                          points_idx);
         break;
       }
       case (FIXED_VALUE):
