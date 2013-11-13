@@ -542,6 +542,10 @@ public class Model {
 			List<AbstractInterpolation> interpolations) {
 		updateTransientCouple(connection, interpolations);
 	}
+	
+	public void setCouplingData(Connection connection, Timestep timestep) {
+		updateTransientCouple(connection, timestep);
+	}
 
 	@Deprecated
 	public void setCouplingData(String transientStandardName, String grid1,
@@ -709,7 +713,18 @@ public class Model {
 				.getTransientCouples();
 		int index = getTransientCoupleIndex(transientCouples, connection);
 		transientCouples.get(index).setInterpolations(interpolations);
-		coupling.getCouples().put(activeCoupleId, activeCouple);
+//		coupling.getCouples().put(activeCoupleId, activeCouple);
+	}
+	
+	private void updateTransientCouple(Connection connection, 
+			Timestep timestep) {
+		// TODO check if activeCoupleId != null
+		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
+		List<TransientCouple> transientCouples = activeCouple
+				.getTransientCouples();
+		int index = getTransientCoupleIndex(transientCouples, connection);
+		transientCouples.get(index).setTimestep(timestep);
+//		coupling.getCouples().put(activeCoupleId, activeCouple);
 	}
 
 	/**

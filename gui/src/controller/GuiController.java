@@ -417,7 +417,8 @@ public class GuiController {
 	}
 	
 	public void setCouplingData(Connection connection, Timestep timestep) {
-		// TODO implement
+		fileStatus.edit();
+		model.setCouplingData(connection, timestep);
 	}
 	
 	public void setCouplingData(Connection connection, Double maskValue,

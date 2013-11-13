@@ -107,6 +107,10 @@ public class TransientCouple {
 	public Timestep getTimestep() {
 		return timestep;
 	}
+	
+	public void setTimestep(Timestep timestep) {
+		this.timestep = timestep;
+	}
 
 	public int getInterpolationDoneBy() {
 		return interpolationDoneBy;
