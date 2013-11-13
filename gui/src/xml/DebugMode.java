@@ -62,6 +62,20 @@ public class DebugMode {
 	public boolean isAtTarget() {
 		return atTarget;
 	}
+	
+	public void setAtSourceBeforeInterpolation(
+			boolean atSourceBeforeInterpolation) {
+		this.atSourceBeforeInterpolation = atSourceBeforeInterpolation;
+	}
+	
+	public void setAtSourceAfterInterpolation(
+			boolean atSourceAfterInterpolation) {
+		this.atSourceAfterInterpolation = atSourceAfterInterpolation;
+	}
+	
+	public void setAtTarget(boolean atTarget) {
+		this.atTarget = atTarget;
+	}
 
 	/* (non-Javadoc)
 	 * @see java.lang.Object#hashCode()

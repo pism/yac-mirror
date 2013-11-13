@@ -25,6 +25,7 @@ import util.XmlDomHandler;
 import util.XmlDomHandlerException;
 import xml.Component;
 import xml.Coupling;
+import xml.DebugMode;
 import xml.TimestepUnit;
 import xml.Interpolation.AbstractInterpolation;
 import xml.Timestep;
@@ -418,6 +419,11 @@ public class GuiController {
 	public void setCouplingData(Connection connection, Timestep timestep) {
 		// TODO implement
 	}
+	
+	public void setCouplingData(Connection connection, Double maskValue,
+			DebugMode debugMode, boolean enforceWriteRestart) {
+		// TODO implement
+	}
 
 	@Deprecated
 	public void setCouplingData(String transientStandardName, String grid1,
@@ -436,6 +442,7 @@ public class GuiController {
 				sourceTimestep, targetTimestep, couplingPeriod, operation, lag);
 	}
 
+	@Deprecated
 	public void setCouplingData(String transientStandardName, String grid1,
 			String grid2, double maskValue, String outputDoneBy,
 			boolean beforeInterpolation, boolean enforceWriteRestart) {

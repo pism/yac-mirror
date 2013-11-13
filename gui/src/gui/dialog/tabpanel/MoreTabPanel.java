@@ -6,6 +6,7 @@ import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JCheckBox;
@@ -15,6 +16,9 @@ import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
+
+import util.Default;
+import xml.DebugMode;
 
 import model.Connection;
 
@@ -28,26 +32,9 @@ public class MoreTabPanel extends TabPanel {
 
 	private static final String TITLE_MORE = "More";
 
-	private double maskValue = 999.0;
-	private OutputDoneBy outputDoneBy;
-	private boolean beforeInterpolation = false;
-	private boolean enforceWriteRestart = false;
-
-	private enum OutputDoneBy {
-
-		SOURCE, TARGET;
-
-		@Override
-		public String toString() {
-			switch (this) {
-			case SOURCE:
-				return "source";
-			case TARGET:
-				return "target";
-			}
-			return null;
-		}
-	}
+	private Double maskValue = Default.MASK_VALUE;
+	private DebugMode debugMode = Default.DEBUG_MODE;
+	private boolean enforceWriteRestart = Default.ENFORCE_WRITE_RESTART;
 
 	public MoreTabPanel(Collector collector, Connection connection,
 			WindowSizeListener listener, String transientStandardName,
@@ -59,9 +46,8 @@ public class MoreTabPanel extends TabPanel {
 
 	@Override
 	protected void collect() {
-//		GuiController.getInstance().setCouplingData(transientStandardName,
-//				grid1, grid2, maskValue, outputDoneBy.toString(),
-//				beforeInterpolation, enforceWriteRestart);
+		GuiController.getInstance().setCouplingData(connection, maskValue,
+				debugMode, enforceWriteRestart);
 	}
 
 	@Override
@@ -88,14 +74,83 @@ public class MoreTabPanel extends TabPanel {
 		JPanel moreOptionsPanel = new JPanel();
 		moreOptionsPanel.setLayout(new BoxLayout(moreOptionsPanel,
 				BoxLayout.PAGE_AXIS));
+		
+		// debug mode
+		JPanel debugModePanel = new JPanel();
+		debugModePanel.setLayout(new BoxLayout(debugModePanel,
+				BoxLayout.PAGE_AXIS));
+		JLabel debugModeLabel = new JLabel("Debug mode: ");
+		debugModeLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+		debugModeLabel.setBorder(new EmptyBorder(5, 5, 5, 5));
+		debugModePanel.add(debugModeLabel);
+		
+		// at source before interpolation
+		final JCheckBox atSourceBeforeInterpolationCheckBox = 
+				new JCheckBox(" at source before interpolation");
+		atSourceBeforeInterpolationCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+		atSourceBeforeInterpolationCheckBox.addActionListener(
+				new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				debugMode.setAtSourceBeforeInterpolation(
+						atSourceBeforeInterpolationCheckBox.isSelected());
+			}
+		});
+		debugModePanel.add(atSourceBeforeInterpolationCheckBox);
+		
+		// at source after interpolation
+		final JCheckBox atSourceAfterInterpolationCheckBox = 
+				new JCheckBox(" at source after interpolation");
+		atSourceAfterInterpolationCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+		atSourceAfterInterpolationCheckBox.addActionListener(
+				new ActionListener() {			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				debugMode.setAtSourceAfterInterpolation(
+						atSourceAfterInterpolationCheckBox.isSelected());
+			}
+		});
+		debugModePanel.add(atSourceAfterInterpolationCheckBox);
+		
+		// at target
+		final JCheckBox atTargetCheckBox = 
+				new JCheckBox(" at target");
+		atTargetCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+		atTargetCheckBox.addActionListener(new ActionListener() {			
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				debugMode.setAtTarget(atTargetCheckBox.isSelected());
+			}
+		});
+		debugModePanel.add(atTargetCheckBox);
 
+		// enforce write-restart
+		JPanel enforceWriteRestartPanel = new JPanel();
+		enforceWriteRestartPanel.setLayout(new BoxLayout(enforceWriteRestartPanel,
+				BoxLayout.PAGE_AXIS));
+		JLabel enforceWriteRestartLabel = new JLabel("Enforce write restart: ");
+		enforceWriteRestartLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+		enforceWriteRestartPanel.add(enforceWriteRestartLabel);
+		final JCheckBox enforceWriteRestartCheckBox = new JCheckBox(
+				" enforce write-restart");
+		enforceWriteRestartCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+		enforceWriteRestartCheckBox.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				enforceWriteRestart = enforceWriteRestartCheckBox.isSelected();
+			}
+		});
+		enforceWriteRestartPanel.add(enforceWriteRestartCheckBox);
+		
 		// mask value
 		JPanel maskPanel = new JPanel();
-		JLabel maskLabel = new JLabel("Mask value: ");
+		JLabel maskLabel = new JLabel("Mask value (optional): ");
 		maskPanel.add(maskLabel);
 		final JFormattedTextField maskValueTextField = new JFormattedTextField();
 		maskValueTextField.setColumns(10);
-		maskValueTextField.setValue(new Double(maskValue));
+		if (maskValue != null) {
+			maskValueTextField.setValue(new Double(maskValue));
+		}
 		maskValueTextField.setHorizontalAlignment(JTextField.RIGHT);
 		maskValueTextField.addActionListener(new ActionListener() {
 			@Override
@@ -104,74 +159,12 @@ public class MoreTabPanel extends TabPanel {
 			}
 		});
 		maskPanel.add(maskValueTextField);
-
-		// output done by
-		JPanel debugModePanel = new JPanel();
-		debugModePanel.setLayout(new BoxLayout(debugModePanel,
-				BoxLayout.PAGE_AXIS));
-		JLabel debugModeLabel = new JLabel("Debug mode: ");
-		debugModeLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-		debugModeLabel.setBorder(new EmptyBorder(5, 5, 5, 5));
-		debugModePanel.add(debugModeLabel);
-		JLabel doneByLabel = new JLabel("Output done by ");
-		doneByLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-		debugModePanel.add(doneByLabel);
-		// radio buttons
-		JPanel radioButtons = new JPanel();
-		radioButtons.setLayout(new FlowLayout());
-		final JRadioButton sourceButton = new JRadioButton(
-				OutputDoneBy.SOURCE.toString());
-		sourceButton.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				outputDoneBy = sourceButton.isSelected() ? OutputDoneBy.SOURCE
-						: OutputDoneBy.TARGET;
-			}
-		});
-		final JRadioButton targetButton = new JRadioButton(
-				OutputDoneBy.TARGET.toString());
-		targetButton.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				outputDoneBy = targetButton.isSelected() ? OutputDoneBy.TARGET
-						: OutputDoneBy.SOURCE;
-			}
-		});
-		ButtonGroup group = new ButtonGroup();
-		group.add(sourceButton);
-		group.add(targetButton);
-		radioButtons.add(sourceButton);
-		radioButtons.add(targetButton);
-		debugModePanel.add(radioButtons);
-
-		// before interpolation checkbox
-		JPanel beforeInterpolationPanel = new JPanel();
-		final JCheckBox beforeInterpolationCheckBox = new JCheckBox(
-				" before interpolation");
-		beforeInterpolationCheckBox.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				beforeInterpolation = beforeInterpolationCheckBox.isSelected();
-			}
-		});
-		beforeInterpolationPanel.add(beforeInterpolationCheckBox);
-
-		// enforce write-restart
-		JPanel enforceWriteRestartPanel = new JPanel();
-		final JCheckBox enforceWriteRestartCheckBox = new JCheckBox(
-				" enforce write-restart");
-		enforceWriteRestartCheckBox.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				enforceWriteRestart = enforceWriteRestartCheckBox.isSelected();
-			}
-		});
-		enforceWriteRestartPanel.add(enforceWriteRestartCheckBox);
-
-		moreOptionsPanel.add(maskPanel);
+		
 		moreOptionsPanel.add(debugModePanel);
-		moreOptionsPanel.add(beforeInterpolationPanel);
+		moreOptionsPanel.add(Box.createVerticalGlue());
 		moreOptionsPanel.add(enforceWriteRestartPanel);
+		moreOptionsPanel.add(Box.createVerticalGlue());
+		moreOptionsPanel.add(maskPanel);
 		return moreOptionsPanel;
 	}
 
