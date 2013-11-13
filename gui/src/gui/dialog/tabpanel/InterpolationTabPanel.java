@@ -21,6 +21,7 @@ import javax.swing.JRadioButton;
 import javax.swing.border.EmptyBorder;
 
 import model.Connection;
+import util.Align;
 import xml.Interpolation.AbstractInterpolation;
 import controller.GuiController;
 
@@ -69,7 +70,7 @@ public class InterpolationTabPanel extends TabPanel implements
 		// center
 		JPanel center = createCenterPanel();
 		
-		// center: interpolation dony by
+		// center: interpolation done by
 		JPanel interpolationDoneBy = createInterpolationDoneByPanel();
 		center.add(interpolationDoneBy);
 
@@ -102,11 +103,13 @@ public class InterpolationTabPanel extends TabPanel implements
 		JPanel intermediatePanel = new JPanel();
 		
 		// option: left component
-		JRadioButton left = new JRadioButton(componentNameLeft);
+		String labelLeft = (connection.getSourceAlign() == Align.LEFT) ? (componentNameLeft + " (source)") : (componentNameLeft + " (target)");
+		JRadioButton left = new JRadioButton(labelLeft);
 		intermediatePanel.add(left);
 		
 		// option: right component
-		JRadioButton right = new JRadioButton(componentNameRight);
+		String labelRight = (connection.getSourceAlign() == Align.RIGHT) ? (componentNameRight + " (source)") : (componentNameRight + " (target)");
+		JRadioButton right = new JRadioButton(labelRight);
 		intermediatePanel.add(right);
 		
 		// group them
