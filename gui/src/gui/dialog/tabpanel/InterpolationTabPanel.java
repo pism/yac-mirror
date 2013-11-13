@@ -4,14 +4,12 @@ import gui.dialog.collector.Collector;
 import gui.dialog.tabpanel.InterpolationOptionPanel.InterpolationOptionListener;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
@@ -103,12 +101,16 @@ public class InterpolationTabPanel extends TabPanel implements
 		JPanel intermediatePanel = new JPanel();
 		
 		// option: left component
-		String labelLeft = (connection.getSourceAlign() == Align.LEFT) ? (componentNameLeft + " (source)") : (componentNameLeft + " (target)");
+		String labelLeft = (connection.getSourceAlign() == Align.LEFT) 
+				? (componentNameLeft + " (source)")
+				: (componentNameLeft + " (target)");
 		JRadioButton left = new JRadioButton(labelLeft);
 		intermediatePanel.add(left);
 		
 		// option: right component
-		String labelRight = (connection.getSourceAlign() == Align.RIGHT) ? (componentNameRight + " (source)") : (componentNameRight + " (target)");
+		String labelRight = (connection.getSourceAlign() == Align.RIGHT) 
+				? (componentNameRight + " (source)") 
+				: (componentNameRight + " (target)");
 		JRadioButton right = new JRadioButton(labelRight);
 		intermediatePanel.add(right);
 		

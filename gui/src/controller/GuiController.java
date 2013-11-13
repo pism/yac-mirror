@@ -26,6 +26,7 @@ import util.XmlDomHandlerException;
 import xml.Component;
 import xml.Coupling;
 import xml.Interpolation.AbstractInterpolation;
+import xml.Timestep;
 
 /**
  * @author teresa
@@ -411,7 +412,12 @@ public class GuiController {
 		fileStatus.edit();
 		model.setCouplingData(connection, interpolations);
 	}
+	
+	public void setCouplingData(Connection connection, Timestep timestep) {
+		// TODO implement
+	}
 
+	@Deprecated
 	public void setCouplingData(String transientStandardName, String grid1,
 			String grid2, List<String> interpolations) {
 		fileStatus.edit();
@@ -419,6 +425,7 @@ public class GuiController {
 				interpolations);
 	}
 
+	@Deprecated
 	public void setCouplingData(String transientStandardName, String grid1,
 			String grid2, int sourceTimestep, int targetTimestep,
 			int couplingPeriod, String operation, int lag) {

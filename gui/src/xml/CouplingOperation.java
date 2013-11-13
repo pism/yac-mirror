@@ -23,6 +23,10 @@ public enum CouplingOperation {
 		else return NONE;
 	}
 	
+	public static String[] toStringArray() {
+		return new String[] { ACCUMULATE.name, AVERAGE.name, NONE.name };
+	}
+	
 	/**
 	 * @return String representation of CouplingOperation, e.g. "average".
 	 */

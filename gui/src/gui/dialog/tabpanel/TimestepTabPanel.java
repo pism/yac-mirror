@@ -12,6 +12,10 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
+import util.Default;
+import xml.CouplingOperation;
+import xml.Timestep;
+
 import model.Connection;
 
 import controller.GuiController;
@@ -24,14 +28,7 @@ public class TimestepTabPanel extends TabPanel {
 
 	private static final String TITLE_TIMESTEP = "Timestep";
 
-	private static final String[] operations = { "accumulate", "average",
-			"none" };
-
-	private int sourceTimestep = 10;
-	private int targetTimestep = 20;
-	private int couplingPeriod = 60;
-	private String operation;
-	private int lag = 60;
+	private Timestep timestep = Default.TIMESTEP;
 
 	public TimestepTabPanel(Collector collector, Connection connection,
 			WindowSizeListener listener, String transientStandardName,
@@ -43,9 +40,7 @@ public class TimestepTabPanel extends TabPanel {
 
 	@Override
 	protected void collect() {
-		GuiController.getInstance().setCouplingData(transientStandardName,
-				grid1, grid2, sourceTimestep, targetTimestep, couplingPeriod,
-				operation, lag);
+		GuiController.getInstance().setCouplingData(connection, timestep);
 	}
 
 	@Override
@@ -80,12 +75,13 @@ public class TimestepTabPanel extends TabPanel {
 		sourceTimestepPanel.add(sourceTimestepLabel);
 		final JFormattedTextField sourceTimestepInputField = new JFormattedTextField();
 		sourceTimestepInputField.setColumns(10);
-		sourceTimestepInputField.setValue(new Integer(sourceTimestep));
+		sourceTimestepInputField.setValue(new Integer(timestep.getSource()));
 		sourceTimestepInputField.setHorizontalAlignment(JTextField.RIGHT);
 		sourceTimestepInputField.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				sourceTimestep = (Integer) sourceTimestepInputField.getValue();
+				timestep.setSource((Integer) sourceTimestepInputField
+						.getValue());
 			}
 		});
 		sourceTimestepPanel.add(sourceTimestepInputField);
@@ -98,12 +94,13 @@ public class TimestepTabPanel extends TabPanel {
 		targetTimestepPanel.add(targetTimestepLabel);
 		final JFormattedTextField targetTimestepInputField = new JFormattedTextField();
 		targetTimestepInputField.setColumns(10);
-		targetTimestepInputField.setValue(new Integer(targetTimestep));
+		targetTimestepInputField.setValue(new Integer(timestep.getTarget()));
 		targetTimestepInputField.setHorizontalAlignment(JTextField.RIGHT);
 		targetTimestepInputField.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				targetTimestep = (Integer) targetTimestepInputField.getValue();
+				timestep.setTarget((Integer) targetTimestepInputField
+						.getValue());
 			}
 		});
 		targetTimestepPanel.add(targetTimestepInputField);
@@ -116,12 +113,14 @@ public class TimestepTabPanel extends TabPanel {
 		couplingPeriodPanel.add(couplingPeriodLabel);
 		final JFormattedTextField couplingPeriodInputField = new JFormattedTextField();
 		couplingPeriodInputField.setColumns(10);
-		couplingPeriodInputField.setValue(new Integer(couplingPeriod));
+		couplingPeriodInputField.setValue(new Integer(timestep
+				.getCouplingPeriod()));
 		couplingPeriodInputField.setHorizontalAlignment(JTextField.RIGHT);
 		couplingPeriodInputField.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				couplingPeriod = (Integer) couplingPeriodInputField.getValue();
+				timestep.setCouplingPeriod((Integer) couplingPeriodInputField
+						.getValue());
 			}
 		});
 		couplingPeriodPanel.add(couplingPeriodInputField);
@@ -133,13 +132,14 @@ public class TimestepTabPanel extends TabPanel {
 		JLabel operationLabel = new JLabel("Operation: ");
 		operationPanel.add(operationLabel);
 		final JComboBox<String> operationList = new JComboBox<String>(
-				operations);
+				CouplingOperation.toStringArray());
 		operationList.setSelectedIndex(0);
 		operationList.setBorder(new EmptyBorder(5, 5, 5, 5));
 		operationList.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				operation = (String) operationList.getSelectedItem();
+				timestep.setCouplingOperation((String) operationList
+						.getSelectedItem());
 			}
 		});
 		operationPanel.add(operationList);
@@ -150,12 +150,12 @@ public class TimestepTabPanel extends TabPanel {
 		lagPanel.add(lagLabel);
 		final JFormattedTextField lagInputField = new JFormattedTextField();
 		lagInputField.setColumns(10);
-		lagInputField.setValue(new Integer(lag));
+		lagInputField.setValue(new Integer(timestep.getLag()));
 		lagInputField.setHorizontalAlignment(JTextField.RIGHT);
 		lagInputField.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				lag = (Integer) lagInputField.getValue();
+				timestep.setLag((Integer) lagInputField.getValue());
 			}
 		});
 		lagPanel.add(lagInputField);
