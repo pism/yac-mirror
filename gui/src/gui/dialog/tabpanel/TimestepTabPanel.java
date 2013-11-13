@@ -123,7 +123,8 @@ public class TimestepTabPanel extends TabPanel {
 		JPanel couplingPeriodPanel = new JPanel();
 		JLabel couplingPeriodLabel = new JLabel("Coupling period: ");
 		couplingPeriodPanel.add(couplingPeriodLabel);
-		final JFormattedTextField couplingPeriodInputField = new JFormattedTextField();
+		final JFormattedTextField couplingPeriodInputField = 
+				new JFormattedTextField();
 		couplingPeriodInputField.setColumns(10);
 		couplingPeriodInputField.setValue(new Integer(timestep
 				.getCouplingPeriod()));

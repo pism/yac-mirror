@@ -546,6 +546,11 @@ public class Model {
 	public void setCouplingData(Connection connection, Timestep timestep) {
 		updateTransientCouple(connection, timestep);
 	}
+	
+	public void setCouplingData(Connection connection, Double maskValue,
+			DebugMode debugMode, boolean enforceWriteRestart) {
+		updateTransientCouple(connection, maskValue, debugMode, enforceWriteRestart);
+	}
 
 	@Deprecated
 	public void setCouplingData(String transientStandardName, String grid1,
@@ -725,6 +730,18 @@ public class Model {
 		int index = getTransientCoupleIndex(transientCouples, connection);
 		transientCouples.get(index).setTimestep(timestep);
 //		coupling.getCouples().put(activeCoupleId, activeCouple);
+	}
+	
+	private void updateTransientCouple(Connection connection, Double maskValue,
+			DebugMode debugMode, boolean enforceWriteRestart) {
+		// TODO check if activeCoupleId != null
+		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
+		List<TransientCouple> transientCouples = activeCouple
+				.getTransientCouples();
+		int index = getTransientCoupleIndex(transientCouples, connection);
+		transientCouples.get(index).setMaskValue(maskValue);
+		transientCouples.get(index).setDebugMode(debugMode);
+		transientCouples.get(index).setEnforceWriteRestart(enforceWriteRestart);
 	}
 
 	/**

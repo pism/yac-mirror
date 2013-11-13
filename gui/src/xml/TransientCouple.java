@@ -127,13 +127,25 @@ public class TransientCouple {
 	public Double getMaskValue() {
 		return maskValue;
 	}
+	
+	public void setMaskValue(Double maskValue) {
+		this.maskValue = maskValue;
+	}
 
 	public DebugMode getDebugMode() {
 		return debugMode;
 	}
 
+	public void setDebugMode(DebugMode debugMode) {
+		this.debugMode = debugMode;
+	}
+	
 	public boolean isEnforceWriteRestart() {
 		return enforceWriteRestart;
+	}
+	
+	public void setEnforceWriteRestart(boolean enforceWriteRestart) {
+		this.enforceWriteRestart = enforceWriteRestart;
 	}
 
 	/* (non-Javadoc)

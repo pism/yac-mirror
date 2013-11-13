@@ -423,7 +423,8 @@ public class GuiController {
 	
 	public void setCouplingData(Connection connection, Double maskValue,
 			DebugMode debugMode, boolean enforceWriteRestart) {
-		// TODO implement
+		fileStatus.edit();
+		model.setCouplingData(connection, maskValue, debugMode, enforceWriteRestart);
 	}
 
 	@Deprecated

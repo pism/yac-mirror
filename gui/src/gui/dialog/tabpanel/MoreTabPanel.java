@@ -6,6 +6,8 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.text.NumberFormat;
 
 import javax.swing.Box;
@@ -166,9 +168,10 @@ public class MoreTabPanel extends TabPanel {
 			maskValueTextField.setValue(new Double(maskValue));
 		}
 		maskValueTextField.setHorizontalAlignment(JTextField.RIGHT);
-		maskValueTextField.addActionListener(new ActionListener() {
+		maskValueTextField.addPropertyChangeListener(
+				new PropertyChangeListener() {
 			@Override
-			public void actionPerformed(ActionEvent arg0) {
+			public void propertyChange(PropertyChangeEvent event) {
 				maskValue = (Double) maskValueTextField.getValue();
 			}
 		});
