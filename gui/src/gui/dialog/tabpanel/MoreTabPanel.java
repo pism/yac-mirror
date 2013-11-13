@@ -6,6 +6,7 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.text.NumberFormat;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -89,7 +90,10 @@ public class MoreTabPanel extends TabPanel {
 		// at source before interpolation
 		final JCheckBox atSourceBeforeInterpolationCheckBox = 
 				new JCheckBox(CHECKBOX_BEFORE_INTERPOLATION);
-		atSourceBeforeInterpolationCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+		atSourceBeforeInterpolationCheckBox.setAlignmentX(
+				Component.CENTER_ALIGNMENT);
+		atSourceBeforeInterpolationCheckBox.setSelected(debugMode
+				.isAtSourceBeforeInterpolation());
 		atSourceBeforeInterpolationCheckBox.addActionListener(
 				new ActionListener() {
 			@Override
@@ -103,7 +107,10 @@ public class MoreTabPanel extends TabPanel {
 		// at source after interpolation
 		final JCheckBox atSourceAfterInterpolationCheckBox = 
 				new JCheckBox(CHECKBOX_AFTER_INTERPOLATION);
-		atSourceAfterInterpolationCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+		atSourceAfterInterpolationCheckBox.setAlignmentX(
+				Component.CENTER_ALIGNMENT);
+		atSourceAfterInterpolationCheckBox.setSelected(debugMode
+				.isAtSourceAfterInterpolation());
 		atSourceAfterInterpolationCheckBox.addActionListener(
 				new ActionListener() {			
 			@Override
@@ -117,6 +124,7 @@ public class MoreTabPanel extends TabPanel {
 		// at target
 		final JCheckBox atTargetCheckBox = new JCheckBox(CHECKBOX_AT_TARGET);
 		atTargetCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+		atTargetCheckBox.setSelected(debugMode.isAtTarget());
 		atTargetCheckBox.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -127,8 +135,8 @@ public class MoreTabPanel extends TabPanel {
 
 		// enforce write-restart
 		JPanel enforceWriteRestartPanel = new JPanel();
-		enforceWriteRestartPanel.setLayout(new BoxLayout(enforceWriteRestartPanel,
-				BoxLayout.PAGE_AXIS));
+		enforceWriteRestartPanel.setLayout(new BoxLayout(
+				enforceWriteRestartPanel, BoxLayout.PAGE_AXIS));
 		JLabel enforceWriteRestartLabel = 
 				new JLabel(LABEL_ENFORCE_WRITE_RESTART);
 		enforceWriteRestartLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -136,6 +144,7 @@ public class MoreTabPanel extends TabPanel {
 		final JCheckBox enforceWriteRestartCheckBox = new JCheckBox(
 				CHECKBOX_ENFORCE_WRITE_RESTART);
 		enforceWriteRestartCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+		enforceWriteRestartCheckBox.setSelected(enforceWriteRestart);
 		enforceWriteRestartCheckBox.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -148,7 +157,10 @@ public class MoreTabPanel extends TabPanel {
 		JPanel maskPanel = new JPanel();
 		JLabel maskLabel = new JLabel(LABEL_MASK_VALUE);
 		maskPanel.add(maskLabel);
-		final JFormattedTextField maskValueTextField = new JFormattedTextField();
+		NumberFormat format = NumberFormat.getNumberInstance();
+		format.setMinimumFractionDigits(1);
+		final JFormattedTextField maskValueTextField = 
+				new JFormattedTextField(format);
 		maskValueTextField.setColumns(10);
 		if (maskValue != null) {
 			maskValueTextField.setValue(new Double(maskValue));
