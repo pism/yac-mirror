@@ -13,6 +13,7 @@ import xml.Coupling;
 import xml.DebugMode;
 import xml.Grid;
 import xml.Timestep;
+import xml.TimestepUnit;
 import xml.Transient;
 import xml.TransientCouple;
 import xml.TransientGridRef;
@@ -435,6 +436,10 @@ public class Model {
 	 */
 	public Map<Integer, Grid> getGrids() {
 		return coupling.getGrids();
+	}
+	
+	public TimestepUnit getTimestepUnit() {
+		return coupling.getTimestepUnit();
 	}
 
 	public boolean hasLastSelectedTransient(Align align) {

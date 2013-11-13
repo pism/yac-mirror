@@ -15,6 +15,7 @@ import javax.swing.border.EmptyBorder;
 import util.Default;
 import xml.CouplingOperation;
 import xml.Timestep;
+import xml.TimestepUnit;
 
 import model.Connection;
 
@@ -29,12 +30,15 @@ public class TimestepTabPanel extends TabPanel {
 	private static final String TITLE_TIMESTEP = "Timestep";
 
 	private Timestep timestep = Default.TIMESTEP;
+	
+	private final TimestepUnit timestepUnit;
 
 	public TimestepTabPanel(Collector collector, Connection connection,
 			WindowSizeListener listener, String transientStandardName,
-			String grid1, String grid2) {
+			String grid1, String grid2, TimestepUnit timestepUnit) {
 		super(collector, connection, listener, transientStandardName, grid1,
 				grid2);
+		this.timestepUnit = timestepUnit;  
 		createLayout();
 	}
 
@@ -68,12 +72,16 @@ public class TimestepTabPanel extends TabPanel {
 		JPanel optionsPanel = new JPanel();
 		optionsPanel
 				.setLayout(new BoxLayout(optionsPanel, BoxLayout.PAGE_AXIS));
+		
+		// timestep unit
+		
 
 		// source timestep
 		JPanel sourceTimestepPanel = new JPanel();
 		JLabel sourceTimestepLabel = new JLabel("Source timestep: ");
 		sourceTimestepPanel.add(sourceTimestepLabel);
-		final JFormattedTextField sourceTimestepInputField = new JFormattedTextField();
+		final JFormattedTextField sourceTimestepInputField = 
+				new JFormattedTextField();
 		sourceTimestepInputField.setColumns(10);
 		sourceTimestepInputField.setValue(new Integer(timestep.getSource()));
 		sourceTimestepInputField.setHorizontalAlignment(JTextField.RIGHT);
@@ -85,14 +93,15 @@ public class TimestepTabPanel extends TabPanel {
 			}
 		});
 		sourceTimestepPanel.add(sourceTimestepInputField);
-		JLabel sourceUnitLabel = new JLabel("nbr_sec");
+		JLabel sourceUnitLabel = new JLabel(timestepUnit());
 		sourceTimestepPanel.add(sourceUnitLabel);
 
 		// target timestep
 		JPanel targetTimestepPanel = new JPanel();
 		JLabel targetTimestepLabel = new JLabel("Target timestep: ");
 		targetTimestepPanel.add(targetTimestepLabel);
-		final JFormattedTextField targetTimestepInputField = new JFormattedTextField();
+		final JFormattedTextField targetTimestepInputField = 
+				new JFormattedTextField();
 		targetTimestepInputField.setColumns(10);
 		targetTimestepInputField.setValue(new Integer(timestep.getTarget()));
 		targetTimestepInputField.setHorizontalAlignment(JTextField.RIGHT);
@@ -104,7 +113,7 @@ public class TimestepTabPanel extends TabPanel {
 			}
 		});
 		targetTimestepPanel.add(targetTimestepInputField);
-		JLabel targetUnitLabel = new JLabel("nbr_sec");
+		JLabel targetUnitLabel = new JLabel(timestepUnit());
 		targetTimestepPanel.add(targetUnitLabel);
 
 		// coupling period
@@ -124,7 +133,7 @@ public class TimestepTabPanel extends TabPanel {
 			}
 		});
 		couplingPeriodPanel.add(couplingPeriodInputField);
-		JLabel couplingPeriodUnitLabel = new JLabel("nbr_sec");
+		JLabel couplingPeriodUnitLabel = new JLabel(timestepUnit());
 		couplingPeriodPanel.add(couplingPeriodUnitLabel);
 
 		// operation
@@ -159,7 +168,7 @@ public class TimestepTabPanel extends TabPanel {
 			}
 		});
 		lagPanel.add(lagInputField);
-		JLabel lagUnitLabel = new JLabel("nbr_sec");
+		JLabel lagUnitLabel = new JLabel(timestepUnit());
 		lagPanel.add(lagUnitLabel);
 
 		optionsPanel.add(sourceTimestepPanel);
@@ -170,4 +179,7 @@ public class TimestepTabPanel extends TabPanel {
 		return optionsPanel;
 	}
 
+	private String timestepUnit() {
+		return timestepUnit.toString() + "s";
+	}
 }

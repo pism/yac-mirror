@@ -10,6 +10,8 @@ import gui.dialog.tabpanel.TimestepTabPanel;
 import javax.swing.JDialog;
 import javax.swing.JTabbedPane;
 
+import xml.TimestepUnit;
+
 import model.Connection;
 
 public class CouplingDialog extends JDialog implements WindowSizeListener {
@@ -24,7 +26,8 @@ public class CouplingDialog extends JDialog implements WindowSizeListener {
 
 	public CouplingDialog(Connection connection, String transientStandardName,
 			String gridNameLeft, String gridNameRight,
-			String componentNameLeft, String componentNameRight) {
+			String componentNameLeft, String componentNameRight, 
+			TimestepUnit timestepUnit) {
 		super();
 		
 		this.connection = connection;
@@ -39,7 +42,7 @@ public class CouplingDialog extends JDialog implements WindowSizeListener {
 				componentNameRight);
 		TimestepTabPanel timestepTab = new TimestepTabPanel(collector,
 				connection, this, transientStandardName, gridNameLeft,
-				gridNameRight);
+				gridNameRight, timestepUnit);
 		MoreTabPanel moreTab = new MoreTabPanel(collector, connection, this,
 				transientStandardName, gridNameLeft, gridNameRight);
 		

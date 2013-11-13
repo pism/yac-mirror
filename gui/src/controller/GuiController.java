@@ -25,6 +25,7 @@ import util.XmlDomHandler;
 import util.XmlDomHandlerException;
 import xml.Component;
 import xml.Coupling;
+import xml.TimestepUnit;
 import xml.Interpolation.AbstractInterpolation;
 import xml.Timestep;
 
@@ -387,23 +388,24 @@ public class GuiController {
 			return;
 		}
 		if (model.isConnected(align, index)) {
-			 List<Connection> connections = model.getConnectionsAt(align, 
-					 index);
-			 if (connections.size() > 1) {
-				 // If the user clicked on a TransientPanel that is the source 
-				 // of several connections, we want that no window opens, thus
-				 // we can just return.
-				 // TODO: An alternative could be to show a little dialog for 
-				 // the user to choose between those connections.
-				 return;
-			 }
-			 
-			 // After the check, we know that there is only 1 element in the 
-			 // list.
-			 String componentNameLeft = model.getComponentName(Align.LEFT);
-			 String componentNameRight = model.getComponentName(Align.RIGHT);
-			 Connection connection = connections.get(0);
-			 showCouplingDialog(parent, align, index, connection, componentNameLeft, componentNameRight);
+			List<Connection> connections = model.getConnectionsAt(align, index);
+			if (connections.size() > 1) {
+				// If the user clicked on a TransientPanel that is the source
+				// of several connections, we want that no window opens, thus
+				// we can just return.
+				// TODO: An alternative could be to show a little dialog for
+				// the user to choose between those connections.
+				return;
+			}
+
+			// After the check, we know that there is only 1 element in the
+			// list.
+			String componentNameLeft = model.getComponentName(Align.LEFT);
+			String componentNameRight = model.getComponentName(Align.RIGHT);
+			Connection connection = connections.get(0);
+			TimestepUnit timestepUnit = model.getTimestepUnit();
+			showCouplingDialog(parent, align, index, connection,
+					componentNameLeft, componentNameRight, timestepUnit);
 		}
 	}
 	
@@ -672,7 +674,7 @@ public class GuiController {
 
 	private void showCouplingDialog(JPanel parent, Align align, int index,
 			Connection connection, String componentNameLeft,
-			String componentNameRight) {
+			String componentNameRight, TimestepUnit timestepUnit) {
 		int otherIndex = connection.getIndexAt(align.getOther());
 		String gridNameLeft = null, gridNameRight = null;
 		if (align.isLeft()) {
@@ -686,7 +688,7 @@ public class GuiController {
 				index);
 		CouplingDialog dialog = new CouplingDialog(connection,
 				transientStandardName, gridNameLeft, gridNameRight,
-				componentNameLeft, componentNameRight);
+				componentNameLeft, componentNameRight, timestepUnit);
 		dialog.pack();
 		dialog.setLocationRelativeTo(parent);
 		dialog.setVisible(true);
