@@ -783,6 +783,35 @@ int main (void) {
     PUT_ERR("ERROR: wrong number intersection cell corners\n");
   free_grid_cell( overlap_cell );
 
+#ifdef VERBOSE
+  printf ("\n 11) example taken from bug report by Uwe \n\n");
+#endif
+
+  SourceCell[0].coordinates_x[0] = 355*rad;
+  SourceCell[0].coordinates_y[0] =   0*rad;
+  SourceCell[0].coordinates_x[1] = 360*rad;
+  SourceCell[0].coordinates_y[1] =   0*rad;
+  SourceCell[0].coordinates_x[2] = 360*rad;
+  SourceCell[0].coordinates_y[2] =   5*rad;
+  SourceCell[0].coordinates_x[3] = 355*rad;
+  SourceCell[0].coordinates_y[3] =   5*rad;
+  SourceCell[0].num_corners = 4;
+
+  TargetCell.coordinates_x[0] = 240*rad;
+  TargetCell.coordinates_y[0] = -10*rad;
+  TargetCell.coordinates_x[1] = 250*rad;
+  TargetCell.coordinates_y[1] = -10*rad;
+  TargetCell.coordinates_x[2] = 250*rad;
+  TargetCell.coordinates_y[2] =   0*rad;
+  TargetCell.coordinates_x[3] = 240*rad;
+  TargetCell.coordinates_y[3] =   0*rad;
+  TargetCell.num_corners = 4;
+
+  cell_clipping ( 1, SourceCell, TargetCell, overlap_cell );
+  if (overlap_cell[0].num_corners != 0)
+    PUT_ERR("ERROR: wrong number intersection cell corners\n");
+  free_grid_cell( overlap_cell );
+
   /* Free memory allocated in main */
 
   for ( i = 0; i < 2; i++ ) {

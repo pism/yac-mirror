@@ -298,14 +298,14 @@ void cell_clipping(unsigned N,
                           " have been handled somewhere else\n", __FILE__, __LINE__);
 
           // if p is on the source edge
-          if (intersect | (1 << 0)) {
+          if (intersect & (1 << 0)) {
 
             intersect_point->vec_coords[0] = p[0];
             intersect_point->vec_coords[1] = p[1];
             intersect_point->vec_coords[2] = p[2];
 
           // if q is on the source edge
-          } else if (intersect | (1 << 1)) {
+          } else if (intersect & (1 << 1)) {
 
             intersect_point->vec_coords[0] = q[0];
             intersect_point->vec_coords[1] = q[1];
