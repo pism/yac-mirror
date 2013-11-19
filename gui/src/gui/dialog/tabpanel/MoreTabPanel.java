@@ -41,6 +41,9 @@ public class MoreTabPanel extends TabPanel {
 	private Double maskValue = Default.MASK_VALUE;
 	private DebugMode debugMode = Default.DEBUG_MODE;
 	private boolean enforceWriteRestart = Default.ENFORCE_WRITE_RESTART;
+	
+	private JCheckBox maskValueCheckBox;
+	private JFormattedTextField maskValueTextField;
 
 	public MoreTabPanel(Collector collector, Connection connection,
 			WindowSizeListener listener, String transientStandardName,
@@ -52,6 +55,7 @@ public class MoreTabPanel extends TabPanel {
 
 	@Override
 	protected void collect() {
+		saveMaskValue();
 		GuiController.getInstance().setCouplingData(connection, maskValue,
 				debugMode, enforceWriteRestart);
 	}
@@ -156,27 +160,43 @@ public class MoreTabPanel extends TabPanel {
 		});
 		enforceWriteRestartPanel.add(enforceWriteRestartCheckBox);
 		
-		// mask value
+		// mask value checkbox
 		JPanel maskPanel = new JPanel();
-		JLabel maskLabel = new JLabel(LABEL_MASK_VALUE);
-		maskPanel.add(maskLabel);
+		maskValueCheckBox = new JCheckBox(LABEL_MASK_VALUE);
+		maskValueCheckBox.setSelected(false);
+		maskPanel.add(maskValueCheckBox);
+		
+		// mask value input
 		NumberFormat format = NumberFormat.getNumberInstance();
 		format.setMinimumFractionDigits(1);
-		final JFormattedTextField maskValueTextField = 
-				new JFormattedTextField(format);
+		maskValueTextField = new JFormattedTextField(format);
 		maskValueTextField.setColumns(10);
 		if (maskValue != null) {
 			maskValueTextField.setValue(new Double(maskValue));
+		} else {
+			maskValueTextField.setValue(new Double(0.0));
 		}
 		maskValueTextField.setHorizontalAlignment(JTextField.RIGHT);
+		maskValueTextField.setEnabled(false);
+		maskPanel.add(maskValueTextField);
+		
+		// mask value checkbox action listener
+		maskValueCheckBox.addActionListener(new ActionListener() {			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				maskValueTextField.setEnabled(maskValueCheckBox.isSelected());
+				saveMaskValue();
+			}
+		});
+		
+		// mask value input action listener
 		maskValueTextField.addPropertyChangeListener(
 				new PropertyChangeListener() {
 			@Override
 			public void propertyChange(PropertyChangeEvent event) {
-				maskValue = (Double) maskValueTextField.getValue();
+				saveMaskValue();
 			}
 		});
-		maskPanel.add(maskValueTextField);
 		
 		moreOptionsPanel.add(debugModePanel);
 		moreOptionsPanel.add(Box.createVerticalGlue());
@@ -186,4 +206,11 @@ public class MoreTabPanel extends TabPanel {
 		return moreOptionsPanel;
 	}
 
+	private void saveMaskValue() {
+		if (maskValueCheckBox.isSelected()) {
+			maskValue = ((Number) maskValueTextField.getValue()).doubleValue();
+		} else {
+			maskValue = null;
+		}
+	}
 }
