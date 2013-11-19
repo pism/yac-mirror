@@ -19,6 +19,7 @@ import javax.swing.SwingUtilities;
 
 import model.Connection;
 import model.Model;
+import model.Model.DataCollection;
 import util.Align;
 import util.ConsoleErrorHandler;
 import util.XmlDomHandler;
@@ -427,32 +428,6 @@ public class GuiController {
 		model.setCouplingData(connection, maskValue, debugMode, enforceWriteRestart);
 	}
 
-	@Deprecated
-	public void setCouplingData(String transientStandardName, String grid1,
-			String grid2, List<String> interpolations) {
-		fileStatus.edit();
-		model.setCouplingData(transientStandardName, grid1, grid2,
-				interpolations);
-	}
-
-	@Deprecated
-	public void setCouplingData(String transientStandardName, String grid1,
-			String grid2, int sourceTimestep, int targetTimestep,
-			int couplingPeriod, String operation, int lag) {
-		fileStatus.edit();
-		model.setCouplingData(transientStandardName, grid1, grid2,
-				sourceTimestep, targetTimestep, couplingPeriod, operation, lag);
-	}
-
-	@Deprecated
-	public void setCouplingData(String transientStandardName, String grid1,
-			String grid2, double maskValue, String outputDoneBy,
-			boolean beforeInterpolation, boolean enforceWriteRestart) {
-		fileStatus.edit();
-		model.setCouplingData(transientStandardName, grid1, grid2, maskValue,
-				outputDoneBy, beforeInterpolation, enforceWriteRestart);
-	}
-
 	private void reset() {
 		ConsoleErrorHandler.warning("Current coupling will be overwritten.");
 		model = new Model();
@@ -695,9 +670,11 @@ public class GuiController {
 		}
 		String transientStandardName = model.getTransientStandardName(align,
 				index);
+		DataCollection collection = model.getCouplingData(connection);
 		CouplingDialog dialog = new CouplingDialog(connection,
 				transientStandardName, gridNameLeft, gridNameRight,
-				componentNameLeft, componentNameRight, timestepUnit);
+				componentNameLeft, componentNameRight, timestepUnit, 
+				collection);
 		dialog.pack();
 		dialog.setLocationRelativeTo(parent);
 		dialog.setVisible(true);

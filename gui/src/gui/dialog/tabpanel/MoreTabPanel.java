@@ -20,6 +20,7 @@ import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
 import model.Connection;
+import model.Model.DataCollection;
 import util.Default;
 import xml.DebugMode;
 import controller.GuiController;
@@ -43,9 +44,9 @@ public class MoreTabPanel extends TabPanel {
 
 	public MoreTabPanel(Collector collector, Connection connection,
 			WindowSizeListener listener, String transientStandardName,
-			String grid1, String grid2) {
+			String grid1, String grid2, DataCollection collection) {
 		super(collector, connection, listener, transientStandardName, grid1,
-				grid2);
+				grid2, collection);
 		createLayout();
 	}
 

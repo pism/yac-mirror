@@ -13,6 +13,7 @@ import javax.swing.JTabbedPane;
 import xml.TimestepUnit;
 
 import model.Connection;
+import model.Model.DataCollection;
 
 public class CouplingDialog extends JDialog implements WindowSizeListener {
 
@@ -27,7 +28,7 @@ public class CouplingDialog extends JDialog implements WindowSizeListener {
 	public CouplingDialog(Connection connection, String transientStandardName,
 			String gridNameLeft, String gridNameRight,
 			String componentNameLeft, String componentNameRight, 
-			TimestepUnit timestepUnit) {
+			TimestepUnit timestepUnit, DataCollection collection) {
 		super();
 		
 		this.connection = connection;
@@ -39,12 +40,12 @@ public class CouplingDialog extends JDialog implements WindowSizeListener {
 		InterpolationTabPanel interpolationTab = new InterpolationTabPanel(
 				collector, connection, this, transientStandardName,
 				gridNameLeft, gridNameRight, componentNameLeft,
-				componentNameRight);
+				componentNameRight, collection);
 		TimestepTabPanel timestepTab = new TimestepTabPanel(collector,
 				connection, this, transientStandardName, gridNameLeft,
-				gridNameRight, timestepUnit);
+				gridNameRight, timestepUnit, collection);
 		MoreTabPanel moreTab = new MoreTabPanel(collector, connection, this,
-				transientStandardName, gridNameLeft, gridNameRight);
+				transientStandardName, gridNameLeft, gridNameRight, collection);
 		
 		TabPanelCollectEventListener interpolationTabListener = 
 				new TabPanelCollectEventListener(interpolationTab);

@@ -20,6 +20,7 @@ import xml.Timestep;
 import xml.TimestepUnit;
 
 import model.Connection;
+import model.Model.DataCollection;
 
 import controller.GuiController;
 
@@ -34,18 +35,30 @@ public class TimestepTabPanel extends TabPanel {
 	private Timestep timestep = Default.TIMESTEP;
 	
 	private final String timestepUnit;
+	
+	private JFormattedTextField sourceTimestepInputField;
+	
+	private JFormattedTextField targetTimestepInputField;
+	
+	private JFormattedTextField couplingPeriodInputField;
+	
+	private JComboBox<String> operationList;
+	
+	private JFormattedTextField lagInputField;
 
 	public TimestepTabPanel(Collector collector, Connection connection,
 			WindowSizeListener listener, String transientStandardName,
-			String grid1, String grid2, TimestepUnit timestepUnit) {
+			String grid1, String grid2, TimestepUnit timestepUnit, 
+			DataCollection collection) {
 		super(collector, connection, listener, transientStandardName, grid1,
-				grid2);
+				grid2, collection);
 		this.timestepUnit = timestepUnit.toString() + "s";  
 		createLayout();
 	}
 
 	@Override
 	protected void collect() {
+		saveData();
 		GuiController.getInstance().setCouplingData(connection, timestep);
 	}
 
@@ -79,8 +92,7 @@ public class TimestepTabPanel extends TabPanel {
 		JPanel sourceTimestepPanel = new JPanel();
 		JLabel sourceTimestepLabel = new JLabel("Source timestep: ");
 		sourceTimestepPanel.add(sourceTimestepLabel);
-		final JFormattedTextField sourceTimestepInputField = 
-				new JFormattedTextField();
+		sourceTimestepInputField = new JFormattedTextField();
 		sourceTimestepInputField.setColumns(10);
 		sourceTimestepInputField.setValue(new Integer(timestep.getSource()));
 		sourceTimestepInputField.setHorizontalAlignment(JTextField.RIGHT);
@@ -88,8 +100,8 @@ public class TimestepTabPanel extends TabPanel {
 				new PropertyChangeListener() {
 			@Override
 			public void propertyChange(PropertyChangeEvent event) {
-				int sourceValue = ((Number) sourceTimestepInputField.getValue())
-						.intValue();
+				int sourceValue = ((Number) sourceTimestepInputField
+						.getValue()).intValue();
 				timestep.setSource(sourceValue);
 			}
 		});
@@ -101,8 +113,7 @@ public class TimestepTabPanel extends TabPanel {
 		JPanel targetTimestepPanel = new JPanel();
 		JLabel targetTimestepLabel = new JLabel("Target timestep: ");
 		targetTimestepPanel.add(targetTimestepLabel);
-		final JFormattedTextField targetTimestepInputField = 
-				new JFormattedTextField();
+		targetTimestepInputField = new JFormattedTextField();
 		targetTimestepInputField.setColumns(10);
 		targetTimestepInputField.setValue(new Integer(timestep.getTarget()));
 		targetTimestepInputField.setHorizontalAlignment(JTextField.RIGHT);
@@ -112,7 +123,7 @@ public class TimestepTabPanel extends TabPanel {
 			public void propertyChange(PropertyChangeEvent event) {				
 				int targetValue = ((Number) targetTimestepInputField.getValue())
 						.intValue();
-				timestep.setSource(targetValue);
+				timestep.setTarget(targetValue);
 			}
 		});
 		targetTimestepPanel.add(targetTimestepInputField);
@@ -123,8 +134,7 @@ public class TimestepTabPanel extends TabPanel {
 		JPanel couplingPeriodPanel = new JPanel();
 		JLabel couplingPeriodLabel = new JLabel("Coupling period: ");
 		couplingPeriodPanel.add(couplingPeriodLabel);
-		final JFormattedTextField couplingPeriodInputField = 
-				new JFormattedTextField();
+		couplingPeriodInputField = new JFormattedTextField();
 		couplingPeriodInputField.setColumns(10);
 		couplingPeriodInputField.setValue(new Integer(timestep
 				.getCouplingPeriod()));
@@ -135,7 +145,7 @@ public class TimestepTabPanel extends TabPanel {
 			public void propertyChange(PropertyChangeEvent event) {				
 				int couplingPeriodtValue = ((Number) couplingPeriodInputField
 						.getValue()).intValue();
-				timestep.setSource(couplingPeriodtValue);
+				timestep.setCouplingPeriod(couplingPeriodtValue);
 			}
 		});
 		couplingPeriodPanel.add(couplingPeriodInputField);
@@ -146,8 +156,7 @@ public class TimestepTabPanel extends TabPanel {
 		JPanel operationPanel = new JPanel();
 		JLabel operationLabel = new JLabel("Operation: ");
 		operationPanel.add(operationLabel);
-		final JComboBox<String> operationList = new JComboBox<String>(
-				CouplingOperation.toStringArray());
+		operationList = new JComboBox<String>(CouplingOperation.toStringArray());
 		operationList.setSelectedIndex(0);
 		operationList.setBorder(new EmptyBorder(5, 5, 5, 5));
 		operationList.addActionListener(new ActionListener() {
@@ -163,7 +172,7 @@ public class TimestepTabPanel extends TabPanel {
 		JPanel lagPanel = new JPanel();
 		JLabel lagLabel = new JLabel("Lag: ");
 		lagPanel.add(lagLabel);
-		final JFormattedTextField lagInputField = new JFormattedTextField();
+		lagInputField = new JFormattedTextField();
 		lagInputField.setColumns(10);
 		lagInputField.setValue(new Integer(timestep.getLag()));
 		lagInputField.setHorizontalAlignment(JTextField.RIGHT);
@@ -172,7 +181,7 @@ public class TimestepTabPanel extends TabPanel {
 			@Override
 			public void propertyChange(PropertyChangeEvent event) {
 				int lagValue = ((Number) lagInputField.getValue()).intValue();
-				timestep.setSource(lagValue);
+				timestep.setLag(lagValue);
 			}
 		});
 		lagPanel.add(lagInputField);
@@ -185,5 +194,25 @@ public class TimestepTabPanel extends TabPanel {
 		optionsPanel.add(operationPanel);
 		optionsPanel.add(lagPanel);
 		return optionsPanel;
+	}
+	
+	private void saveData() {
+		// save source timestep
+		int sourceValue = ((Number) sourceTimestepInputField.getValue())
+				.intValue();
+		timestep.setSource(sourceValue);
+		// save target timestep
+		int targetValue = ((Number) targetTimestepInputField.getValue())
+				.intValue();
+		timestep.setTarget(targetValue);
+		// save coupling period
+		int couplingPeriodtValue = ((Number) couplingPeriodInputField
+				.getValue()).intValue();
+		timestep.setCouplingPeriod(couplingPeriodtValue);
+		// save coupling operation
+		timestep.setCouplingOperation((String) operationList.getSelectedItem());
+		// save lag
+		int lagValue = ((Number) lagInputField.getValue()).intValue();
+		timestep.setLag(lagValue);
 	}
 }

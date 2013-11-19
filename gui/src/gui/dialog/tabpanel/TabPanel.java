@@ -12,6 +12,7 @@ import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
 import model.Connection;
+import model.Model.DataCollection;
 
 public abstract class TabPanel extends JPanel implements TabPanelInterface {
 
@@ -24,6 +25,7 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 	protected String grid1;
 	protected String grid2;
 	protected String grids;
+	protected DataCollection collection;
 	
 	public interface WindowSizeListener {
 		public void updateWindowSize();
@@ -33,7 +35,7 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 
 	public TabPanel(Collector collector, Connection connection,
 			WindowSizeListener listener, String transientStandardName,
-			String grid1, String grid2) {
+			String grid1, String grid2, DataCollection collection) {
 		this.collector = collector;
 		this.connection = connection;
 		this.listener = listener;
@@ -41,6 +43,7 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 		this.grid1 = grid1;
 		this.grid2 = grid2;
 		this.grids = grid1 + " --> " + grid2;
+		this.collection = collection;
 	}
 	
 	@Override

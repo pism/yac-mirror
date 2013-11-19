@@ -551,25 +551,33 @@ public class Model {
 			DebugMode debugMode, boolean enforceWriteRestart) {
 		updateTransientCouple(connection, maskValue, debugMode, enforceWriteRestart);
 	}
-
-	@Deprecated
-	public void setCouplingData(String transientStandardName, String grid1,
-			String grid2, List<String> interpolations) {
-		// TODO implement
+	
+	public class DataCollection {
+		public List<AbstractInterpolation> interpolations;
+		public int interpolationDoneBy;
+		public Timestep timestep;
+		public Double maskValue;
+		public DebugMode debugMode;
+		public boolean enforceWriteRestart;
 	}
-
-	@Deprecated
-	public void setCouplingData(String transientStandardName, String grid1,
-			String grid2, int sourceTimestep, int targetTimestep,
-			int couplingPeriod, String operation, int lag) {
-		// TODO implement
-	}
-
-	@Deprecated
-	public void setCouplingData(String transientStandardName, String grid1,
-			String grid2, double maskValue, String outputDoneBy,
-			boolean beforeInterpolation, boolean enforceWriteRestart) {
-		// TODO implement
+	
+	public DataCollection getCouplingData(Connection connection) {
+		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
+		List<TransientCouple> transientCouples = activeCouple
+				.getTransientCouples();
+		int index = getTransientCoupleIndex(transientCouples, connection);
+		TransientCouple transientCouple = transientCouples.get(index);
+		
+		DataCollection collection = new DataCollection();
+		collection.interpolations = transientCouple.getInterpolations();
+		collection.interpolationDoneBy = transientCouple
+				.getInterpolationDoneBy();
+		collection.timestep = transientCouple.getTimestep();
+		collection.maskValue = transientCouple.getMaskValue();
+		collection.debugMode = transientCouple.getDebugMode();
+		collection.enforceWriteRestart = transientCouple
+				.isEnforceWriteRestart();
+		return collection;
 	}
 
 	/**

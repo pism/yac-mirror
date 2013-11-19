@@ -19,6 +19,7 @@ import javax.swing.JRadioButton;
 import javax.swing.border.EmptyBorder;
 
 import model.Connection;
+import model.Model.DataCollection;
 import util.Align;
 import xml.Interpolation.AbstractInterpolation;
 import controller.GuiController;
@@ -43,9 +44,10 @@ public class InterpolationTabPanel extends TabPanel implements
 	public InterpolationTabPanel(Collector collector, Connection connection,
 			WindowSizeListener listener, String transientStandardName,
 			String gridNameLeft, String gridNameRight,
-			String componentNameLeft, String componentNameRight) {
+			String componentNameLeft, String componentNameRight, 
+			DataCollection collection) {
 		super(collector, connection, listener, transientStandardName, gridNameLeft,
-				gridNameRight);
+				gridNameRight, collection);
 		this.componentNameLeft = componentNameLeft;
 		this.componentNameRight = componentNameRight;
 		createLayout();
@@ -118,6 +120,15 @@ public class InterpolationTabPanel extends TabPanel implements
 		ButtonGroup group = new ButtonGroup();
 	    group.add(left);
 	    group.add(right);
+	    
+	    // check them according to the model data
+	    switch (collection.interpolationDoneBy) {
+	    case 1:
+	    	left.setSelected(true);
+	    	break;
+	    case 2:
+	    	right.setSelected(true);
+	    }
 		
 		interpolationDoneByPanel.add(intermediatePanel);
 		return interpolationDoneByPanel;
