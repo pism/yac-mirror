@@ -13,7 +13,7 @@ if USE_MPI
 AM_CFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
 endif
 
-LDADD = ../src/libyac.a $(XML2_C_LIB) -lm
+LDADD = ../src/libyac.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB)
 
 ICON2vtk_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
@@ -25,7 +25,7 @@ ICON_toy_unstruct_2_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NET
 
 task_list_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
-explore_patch_recovery_x_LDADD = $(LDADD) $(LAPACK_C_LIB)
+explore_patch_recovery_x_LDADD = $(LDADD)
 
 ICON2vtk_x_SOURCES = ICON2vtk.c
 
