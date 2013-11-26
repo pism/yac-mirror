@@ -125,6 +125,8 @@ struct interpolation_method_patch {
   void * finish_user_data;
   struct global_search * search;
   struct coupling_field * field;
+  int polynom_order;
+  int gauss_order;
   unsigned points_idx;
   struct interpolation_method_data_request ** data_request;
   enum interpolation_method_patch_mask_handing mask_handling;
@@ -161,8 +163,6 @@ struct weight_provenance {
                                 //!< overlaps
   int cell_can_be_interpolated; //!< flag that indicates whether the target
                                 //!< cell can be interpolated
-  unsigned polynom_order;       //!< order of the polynom fitted over the patch
-  unsigned nbr_gausspoints;     //!< number of gauss points in each cell of the patch
 };
 
 struct send_buffer {
@@ -306,8 +306,6 @@ new_interpolation_method_patch_mask ( struct global_search * search,
                                       unsigned points_idx,
                                       enum interpolation_method_patch_mask_handing mask_handling ) {
 
-  // \todo store polynom_order and gauss_order
-
   // ensure that field has the right cell data
 
   if (get_coupling_field_num_pointsets(field) == 0)
@@ -327,6 +325,8 @@ new_interpolation_method_patch_mask ( struct global_search * search,
   method->finish_user_data = NULL;
   method->mask_handling = mask_handling;
   method->points_idx = points_idx;
+  method->polynom_order = polynom_order;
+  method->gauss_order = gauss_order;
 
   init_interpolation_method((struct interpolation_method *)method, search);
 
@@ -741,8 +741,7 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
 
 static void do_search_final_patch ( struct search_data_patch * data ) {
 
-  // \todo get these somehow into the routine
-                                    int *global_ids;
+  // \todo Rene, get these somehow into the routine. Or are there other ways. Needed to get to the target cell.
                                     struct interpolation_method ** method;
                                     struct interpolation_method_data_request ** data_request;
 
@@ -785,18 +784,12 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
 
   check_for_remote_cells ( &num_remote_cells, &remote_cells, &remote_cell_ranks, data );
 
-  //! \todo calculate the weights of the patch for all target cells.
-
   unsigned nmaxWeights = 0;
   unsigned i, n;
 
   struct grid_cell TargetCell;
 
   init_grid_cell ( &TargetCell );
-
-  // \todo get acccess to the taget cell
-  // \todo get the method
-  // \todo get the data_request
 
   struct interpolation_method_patch * method_patch;
   method_patch = (struct interpolation_method_patch*)(method[0]);
@@ -806,11 +799,8 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
 
     if (data->weight_provenance[n].cell_can_be_interpolated) {
 
-       // \todo get the orders form somewhere, as they are modified inside the loop
-       //           reinitialise them at beginning
-
-       int polynom_order = 3; // method_patch->polynom_order;
-       int gauss_order   = 3; // method_patch->gauss_order;
+       int polynom_order = method_patch->polynom_order;
+       int gauss_order   = method_patch->gauss_order;
 
        num_cells = data->weight_provenance[n].nbr_overlaps;
 
@@ -876,7 +866,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        // get the target cell
 
        struct source_search_results const * source_target_relation =
-         get_search_results_for_tgt_cell(method_patch->search, global_ids[n]);
+         get_search_results_for_tgt_cell(method_patch->search, data->global_ids[n]);
 
        // if there are no search results for a requested cell, we do not know how the
        // other source processes handle this cell -> we cannot deal with it
@@ -885,7 +875,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
          abort_message("ERROR: there are no search results for a requested cell\n",
                        __FILE__, __LINE__);
 
-       // Build the target cell
+       // build the target cell
 
        struct grid * grid;
 
@@ -894,30 +884,24 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
 
        get_grid_cell ( grid, source_target_relation->local_tgt_cell_id, &TargetCell );
 
-       // define a reference point with the patch, here we take a corner
-       // of the target cell as by construction it is guaranteed that it
-       // is located in the patch.
+       // \todo Rene, check whether points are already in radian
+       // use target location as reference point (x0, y0, z0) in set_polynomial_terms
+       // for getting PT and Pt.
 
-       double reference[3];
-
-       LLtoXYZ ( TargetCell.coordinates_x[0], TargetCell.coordinates_y[0], reference);
+       double target_location[3];
+       LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_location );
 
        /* 1st) Determine Polynomial terms P for each integration point */
 
        double *PT = malloc ( num_sampling_points*num_coeff * sizeof(*PT) );
 
-       set_polynomial_terms ( polynom_order, num_sampling_points, triangle_location, reference, PT );
+       set_polynomial_terms ( polynom_order, num_sampling_points, triangle_location, target_location, PT );
 
        /* 2nd) Get the polynomial for the target point */
 
        double *target_pterm = malloc ( num_coeff * sizeof(*target_pterm) );
 
-       double target_location[3];
-
-       // \todo get the target point
-       // LLtoXYZ( target_point_x , target_point_y , target_location );
-
-       set_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
+       set_polynomial_terms ( polynom_order, 1, target_location, target_location, target_pterm );
 
        /* 3rd) Get the new value at the target point */
 
@@ -1060,11 +1044,11 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
   for ( n = 0; n < user_data->num_cells; ++n ) {
 
-    if ( weight_provenance[n].master_rank == comm_rank ) {
+     if ( weight_provenance[n].master_rank == comm_rank ) {
 
-      //! \todo here we can deselect source cells which are masked or not suited for other reasons
+        //! \todo here we can deselect source cells which are masked or not suited for other reasons
 
-      // currently all cells are considered as good cells
+        // currently all cells are considered as good cells
 
         user_data->num_interpolated_cells[0]++;
 
@@ -1074,18 +1058,18 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
         for ( m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m ) {
 
-          int index = index_location_patch ( num_sends,
-                                             sends_rank_list,
-                                             weight_provenance[n].servant_ranks[m] );
+           int index = index_location_patch ( num_sends,
+                                              sends_rank_list,
+                                              weight_provenance[n].servant_ranks[m] );
 
-          ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
-                              send_msg[index].tid_buffer_size,
-                              send_msg[index].num_target_cells + 1 );
+           ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
+                               send_msg[index].tid_buffer_size,
+                               send_msg[index].num_target_cells + 1 );
 
-          // store target cell IDs which can be erased on the servant side in send buffer
+           // store target cell IDs which can be erased on the servant side in send buffer
 
-          send_msg[index].target_cell_id[send_msg[index].num_target_cells++] =
-            weight_provenance[n].target_cell_id;
+           send_msg[index].target_cell_id[send_msg[index].num_target_cells++] =
+                 weight_provenance[n].target_cell_id;
 
         }
 
@@ -1094,13 +1078,13 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
         unsigned reorder = 0;
 
         for ( i = 1; i < weight_provenance[n].nbr_overlaps; ++i )
-          if ( weight_provenance[n].overlaps[i].global_cell_id <
-               weight_provenance[n].overlaps[i-1].global_cell_id ) reorder = 1;
+           if ( weight_provenance[n].overlaps[i].global_cell_id <
+                weight_provenance[n].overlaps[i-1].global_cell_id ) reorder = 1;
 
         if ( reorder == 1 )
-          qsort(weight_provenance[n].overlaps, weight_provenance[n].nbr_overlaps,
-                sizeof(*weight_provenance[n].overlaps), compare_overlaps);
-    }
+           qsort(weight_provenance[n].overlaps, weight_provenance[n].nbr_overlaps,
+                 sizeof(*weight_provenance[n].overlaps), compare_overlaps);
+     }
   }
 
   // send target IDs that can be treated
@@ -1502,8 +1486,6 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
     if ( send_msg[i].total_num_patch_cells > 0 ) {
 
-      //! \todo complete matching receive
-
       comm_bsend ( send_msg[i].source_cell_id, send_msg[i].total_num_patch_cells,
                    COMM_INT, sends_rank_list[i],
                    method_patch->tags.patch_cells_exchange, comm );
@@ -1658,7 +1640,7 @@ recv_callback_patch_cells ( struct communicator * comm,
     comm_recv ( num_vertices_per_cell, &total_num_patch_cells, COMM_INT, src_rank,
                 method_patch->tags.patch_cells_exchange, comm );
 
-    //! \todo Is this correct: total_num_patch_cells currently taken from buffer[1]?
+    //! \todo Rene, is this correct: total_num_patch_cells currently taken from buffer[1]?
 
     patch_cells = malloc(total_num_patch_cells * sizeof(*patch_cells));
 
