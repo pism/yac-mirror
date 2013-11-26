@@ -257,11 +257,11 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
           g_order =
             yac_xml_get_interpolation_parameter_value_int(couple_idx, transient_idx,
                                                   i, "gauss_order" );
-       else
-         g_order = 1;
+        else
+          g_order = 1;
 
-         interp_method = new_interpolation_method_conserv(search, field,
-                                                          points_idx);
+        interp_method = new_interpolation_method_patch( search, field,
+                                                        p_order, g_order, points_idx);
         break;
       }
       case (FIXED_VALUE):
