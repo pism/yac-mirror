@@ -345,7 +345,7 @@ newEvent(const char* _en, const char* _eventReferenceDT, const char* _eventFirst
  * @param  e
  *         A pointer to struct _event. e is deallocated.
  */
-
+//TODO: LUIS, I propose we hide this function.
 void
 deallocateEvent(struct _event* e)
 {

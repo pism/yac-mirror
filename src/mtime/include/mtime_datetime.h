@@ -77,7 +77,7 @@ getDayOfYearFromDateTime(struct _datetime* currentdt);
 int64_t
 getNoOfSecondsElapsedInMonthDateTime(struct _datetime* dt);
 
-int64_t
+int
 getNoOfSecondsElapsedInDayDateTime(struct _datetime* dt);
 
 struct _julianday*

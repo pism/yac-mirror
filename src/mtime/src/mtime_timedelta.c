@@ -1181,7 +1181,6 @@ moduloTimeDeltaFromDateTime(struct _datetime* start_dt, struct _timedelta* times
  * @return scaled_td
  *	  A pointer to struct _timedelta. The filled structure containing the scaled timedelta values.	  
  */
-//TODO on Luis: Is this function doing the right thing?
 struct _timedelta*
 elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, struct _timedelta* scaled_td)
 {

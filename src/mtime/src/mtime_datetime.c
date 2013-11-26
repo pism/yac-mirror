@@ -589,10 +589,10 @@ getNoOfSecondsElapsedInMonthDateTime(struct _datetime* dt)
  *         A pointer to struct _datetime.
  *
  * @return no_of_seconds
- *         int64_t value of no_of_seconds. -1 indicates error.
+ *         int value of no_of_seconds. -1 indicates error.
  */
 
-int64_t
+int
 getNoOfSecondsElapsedInDayDateTime(struct _datetime* dt)
 {
   if ( dt != NULL )
