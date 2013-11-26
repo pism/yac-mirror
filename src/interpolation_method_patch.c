@@ -1085,6 +1085,7 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
            qsort(weight_provenance[n].overlaps, weight_provenance[n].nbr_overlaps,
                  sizeof(*weight_provenance[n].overlaps), compare_overlaps);
      }
+
   }
 
   // send target IDs that can be treated
@@ -1485,6 +1486,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     }
 
     if ( send_msg[i].total_num_patch_cells > 0 ) {
+
+      //! \todo complete matching receive
 
       comm_bsend ( send_msg[i].source_cell_id, send_msg[i].total_num_patch_cells,
                    COMM_INT, sends_rank_list[i],
