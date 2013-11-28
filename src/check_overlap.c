@@ -1370,8 +1370,8 @@ static void get_edge(struct grid_cell const cell, unsigned edge_index,
    edge->edge_type = cell.edge_type[edge_index];
 }
 
-static int intersect (struct edge const edge_a, struct edge const edge_b,
-                      struct point * intersection) {
+int intersect (struct edge const edge_a, struct edge const edge_b,
+               struct point * intersection) {
 
    int switch_edges;
 

@@ -311,6 +311,21 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
 
 /**
  * computes the intersection points of two edges
+ * @param[in]  edge_a       edge a
+ * @param[in]  edge_b       edge b
+ * @param[out] intersection intersection point
+ * @return  0 if the edges do not intersect \n
+ *          1 if the edges intersect
+ *
+ * \remarks if intersection is not NULL and the edges intersect
+ *          the intersection point is returned
+ * \remarks only one intersection is returned even if the edges intersect twice
+ */
+int intersect (struct edge const edge_a, struct edge const edge_b,
+               struct point * intersection);
+
+/**
+ * computes the intersection points of two edges
  * @param[in]  edge_type_a type of edge a
  * @param[in]  a           first point of edge a
  * @param[in]  b           second point of edge a
