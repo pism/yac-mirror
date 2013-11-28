@@ -741,7 +741,7 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
 
 static void do_search_final_patch ( struct search_data_patch * data ) {
 
-  // \todo Rene, get these somehow into the routine. Or are there other ways. Needed to get to the target cell.
+  //! \todo Rene, get these somehow into the routine. Or are there other ways. Needed to get to the target cell.
                                     struct interpolation_method ** method;
                                     struct interpolation_method_data_request ** data_request;
 
@@ -795,6 +795,28 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   method_patch = (struct interpolation_method_patch*)(method[0]);
   method_patch->data_request = data_request;
 
+  double *abscissa;
+  unsigned abscissa_size = 0;
+  unsigned abscissa_maxsize = 0;
+
+  double * abscissa_3d;
+  unsigned abscissa_3d_size = 0;
+  unsigned abscissa_3d_maxsize = 0;
+
+  struct xyz_triangle *cell;
+  unsigned cell_maxsize = 0;
+
+  double *triangle_location;
+  unsigned triloc_size = 0;
+  unsigned triloc_maxsize = 0;
+
+  double *PT;
+  unsigned PT_size = 0;
+  unsigned PT_maxsize = 0;
+
+  double *PT_target;
+  unsigned PT_target_maxsize = 0;
+
   for ( n = 0; n < data->num_cells; ++n ) {
 
     if (data->weight_provenance[n].cell_can_be_interpolated) {
@@ -802,21 +824,18 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        int polynom_order = method_patch->polynom_order;
        int gauss_order   = method_patch->gauss_order;
 
-       num_cells = data->weight_provenance[n].nbr_overlaps;
-
-       unsigned num_gauss_points = get_number_of_quadrature_points (gauss_order);
-
-       unsigned num_coeff = get_nbr_polynomial_coefficients ( polynom_order );
-
-       unsigned num_sampling_points = num_cells * num_gauss_points;
+       unsigned num_source_cells    = data->weight_provenance[n].nbr_overlaps;
+       unsigned num_gauss_points    = get_number_of_quadrature_points (gauss_order);
+       unsigned num_coeff           = get_nbr_polynomial_coefficients ( polynom_order );
+       unsigned num_sampling_points = num_source_cells * num_gauss_points;
 
        // increase gauss order to get more points
        while ( num_sampling_points < 2*num_coeff && gauss_order < 7 ) {
           gauss_order++;
           num_gauss_points = get_number_of_quadrature_points (gauss_order);
-          num_sampling_points = num_cells * num_gauss_points;
+          num_sampling_points = num_source_cells * num_gauss_points;
        }
-       // decrease polynom order to reduce required number of points
+       // decrease polynomial order to reduce required number of points
        while ( num_sampling_points < 2*num_coeff && polynom_order > 1 ) {
           polynom_order--;
           num_coeff = get_nbr_polynomial_coefficients ( polynom_order );
@@ -825,16 +844,18 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        if ( num_sampling_points < 2 * num_coeff )
           abort_message ( "ERROR: number of gauss points not sufficient", __FILE__, __LINE__ );
 
-       //! \todo use ENSURE_ARRAY_SIZE for abscissa and abscissa_3d
-       //! \todo use needs to be done only when num_points is increased
+       abscissa_size = 2 * num_gauss_points;
+       ENSURE_ARRAY_SIZE ( abscissa, abscissa_maxsize, abscissa_size );
 
-       double *abscissa;
-       abscissa = malloc ( 2 * num_gauss_points * sizeof(*abscissa) );
+       abscissa_3d_size = 3 * num_gauss_points;
+       ENSURE_ARRAY_SIZE ( abscissa_3d, abscissa_3d_maxsize, abscissa_3d_size );
+
+       triloc_size = 3 * num_source_cells;
+       ENSURE_ARRAY_SIZE ( triangle_location, triloc_maxsize, triloc_size );
+
+       ENSURE_ARRAY_SIZE ( cell, cell_maxsize, num_source_cells);
 
        triangle_gauss_legendre ( gauss_order, abscissa );
-
-       double * abscissa_3d;
-       abscissa_3d = malloc ( 3 * num_gauss_points * sizeof(*abscissa_3d) );
 
        for ( i = 0; i < num_gauss_points; ++ i ) {
           abscissa_3d[i*3+0] = abscissa[i*2+0];
@@ -842,14 +863,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
           abscissa_3d[i*3+2] = 0.0;
        }
 
-       struct xyz_triangle *cell;
-
-       double *triangle_location;
-       triangle_location = malloc ( 3 * num_cells * sizeof(*triangle_location) );
-
-       cell = malloc ( num_cells * sizeof(*cell) );
-
-       for ( i = 0; i < num_cells; ++ i ) {
+       for ( i = 0; i < num_source_cells; ++ i ) {
           LLtoXYZ ( data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x[0],
                     data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y[0], cell[i].a );
           LLtoXYZ ( data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x[1],
@@ -860,7 +874,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
 
        // transform gauss points into source grid cell triangles
 
-       for ( i = 0; i < num_cells; ++ i )
+       for ( i = 0; i < num_source_cells; ++ i )
          reference_to_xyz_triangle ( num_gauss_points, cell[i], abscissa_3d, &triangle_location[i*3*num_gauss_points] );
 
        // get the target cell
@@ -884,33 +898,44 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
 
        get_grid_cell ( grid, source_target_relation->local_tgt_cell_id, &TargetCell );
 
-       // \todo Rene, check whether points are already in radian
+       //! \todo Rene, check whether points are already in radian
        // use target location as reference point (x0, y0, z0) in set_polynomial_terms
-       // for getting PT and Pt.
+       // for getting PT and PT_target.
 
        double target_location[3];
        LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_location );
 
-       /* 1st) Determine Polynomial terms P for each integration point */
+       /* 1st) Determine Polynomial terms PT for each integration point */
 
-       double *PT = malloc ( num_sampling_points*num_coeff * sizeof(*PT) );
+       PT_size = num_sampling_points*num_coeff;
+       ENSURE_ARRAY_SIZE ( PT, PT_maxsize, PT_size);
 
        set_polynomial_terms ( polynom_order, num_sampling_points, triangle_location, target_location, PT );
 
        /* 2nd) Get the polynomial for the target point */
 
-       double *target_pterm = malloc ( num_coeff * sizeof(*target_pterm) );
+       PT_size = num_sampling_points*num_coeff;
+       ENSURE_ARRAY_SIZE ( PT_target, PT_target_maxsize, num_coeff);
 
-       set_polynomial_terms ( polynom_order, 1, target_location, target_location, target_pterm );
+       set_polynomial_terms ( polynom_order, 1, target_location, target_location, PT_target );
 
-       /* 3rd) Get the new value at the target point */
+       /* 3rd) Get the weights for the target point */
 
-       data->weight_provenance[n].overlaps[i].weight = malloc ( num_cells * sizeof(*(data->weight_provenance[n].overlaps[i].weight)) );
+       data->weight_provenance[n].overlaps[i].weight =
+             malloc ( num_source_cells * sizeof(*(data->weight_provenance[n].overlaps[i].weight)) );
 
-       patch_P0weights ( num_sampling_points, num_coeff, num_cells, num_gauss_points, target_pterm, PT, data->weight_provenance[n].overlaps[i].weight );
+       patch_P0weights ( num_sampling_points, num_coeff, num_source_cells, num_gauss_points,
+                         PT_target, PT, data->weight_provenance[n].overlaps[i].weight );
 
     }
   }
+
+  free(PT);
+  free(PT_target);
+  free(abscissa);
+  free(abscissa_3d);
+  free(cell);
+  free(triangle_location);
 
   free_grid_cell ( &TargetCell );
 
