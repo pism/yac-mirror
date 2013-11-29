@@ -717,7 +717,7 @@ datetimeToPosixString(struct _datetime* dt, char* toStr)
     /* Range of month is from 0 to 11. */
     tm_info.tm_mon        = dt->date.month - 1;
     /* tm's year is w.r.t the year 1900. */
-    tm_info.tm_year       = dt->date.year - 1900;
+    tm_info.tm_year       = (int) (dt->date.year - 1900);
 
     memset(toStr,'\0',MAX_DATETIME_STR_LEN);
     strftime(toStr, MAX_DATETIME_STR_LEN, "%Y:%m:%d %H:%M:%S", &tm_info);

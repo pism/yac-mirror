@@ -286,7 +286,7 @@ timeDeltaToJulianDelta(struct _timedelta* td, struct _datetime* base_dt, struct 
               ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
             }
 
-          int i = 0;
+          int64_t i = 0L;
           /* The year from base date to base_date + delta years - 1 */
           for (i = base_dt->date.year; i < base_dt->date.year + td->year; i++)
             {
@@ -345,7 +345,7 @@ timeDeltaToJulianDelta(struct _timedelta* td, struct _datetime* base_dt, struct 
               ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
             }
 
-          int i = 0;
+          int64_t i = 0;
           /* The year from base date to base_date - delta years + 1 */
           for (i = base_dt->date.year; i > base_dt->date.year - td->year; i--)
             {
@@ -467,7 +467,7 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
   int ndiny;
 
   /* Pointer to an array of no of days in month. */
-  const int* month_days;
+  //LK const int* month_days;
   /* Pointer to an array of month_specific_delta_in_months. */
   const int (*msdinm)[NO_OF_MONTHS_IN_A_YEAR+1];
 
@@ -476,14 +476,14 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
     {
       case YEAR_OF_365_DAYS:
 
-      month_days = nofDaysInARGMonthIn365DayYear;
+	//LK      month_days = nofDaysInARGMonthIn365DayYear;
       msdinm = monthSpecificDeltaInMonths365;
       ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
       break;
 
       case YEAR_OF_360_DAYS:
 
-      month_days = nofDaysInARGMonthIn360DayYear;
+	//LK      month_days = nofDaysInARGMonthIn360DayYear;
       msdinm = monthSpecificDeltaInMonths360;
       ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE360;
       break;
@@ -501,12 +501,12 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
           td_return->sign = '-';
 
           /* No of days in the final year */
-          int delta_final_year;
+          int64_t delta_final_year;
           int64_t days = (-1)*jd->day;
           /* Set counter to base year and then jump forward to get to the final year.
            For each loop forward, increment year by 1.
            */
-          int j = base_dt->date.year;
+          int64_t j = base_dt->date.year;
           /* Initialize to 0. */
           td_return->year = 0;
           while (days >= 0)
@@ -558,14 +558,14 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
                final year is a leap year and month is < 3
                => An addition of leap-year specific delta for each month.
                */
-              month_days = nofDaysInARGMonthInLeapYear;
+	      //LK              month_days = nofDaysInARGMonthInLeapYear;
               msdinm = monthSpecificDeltaInMonthsLeapyear;
               ndiny = NO_OF_DAYS_IN_A_LEAP_YEAR;
             }
           else
             {
               /* Otherwise. */
-              month_days = nofDaysInARGMonthIn365DayYear;
+	      //LK              month_days = nofDaysInARGMonthIn365DayYear;
               msdinm = monthSpecificDeltaInMonths365;
               ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
             }
@@ -577,28 +577,28 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
                   /* Month  */
                   td_return->month = i - 1;
                   /* Day. */
-                  td_return->day = delta_final_year - msdinm[base_dt->date.month - 1][i - 1];
+                  td_return->day = (int) delta_final_year - msdinm[base_dt->date.month - 1][i - 1];
                   break;
                 }
             }
 
           /* Time. */
-          td_return->hour 	= ((-1)* jd->ms) / NO_OF_MS_IN_A_HOUR;
-          td_return->minute 	= ((-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
-          td_return->second 	= ((-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
-          td_return->ms 	=  (-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
+          td_return->hour 	= ((-1)*(int) jd->ms) / NO_OF_MS_IN_A_HOUR;
+          td_return->minute 	= ((-1)*(int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
+          td_return->second 	= ((-1)*(int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
+          td_return->ms 	=  (-1)*(int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
         }
       else if (jd->sign == '+')
         {
           td_return->sign = '+';
 
           /* No days in the final year. */
-          int delta_final_year;
+          int64_t delta_final_year;
           int64_t days = jd->day;
           /* Set counter to base year and then loop back to get to the final year.
            For each loop back, increment year by 1.
           */
-          int j = base_dt->date.year;
+          int64_t j = base_dt->date.year;
           /* Initialize. */
           td_return->year = 0;
           while (days >= 0)
@@ -650,14 +650,14 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
                final year's previous year is a leap year and month is < 3
                => An addition of leap-year specific delta for each month.
               */
-              month_days = nofDaysInARGMonthInLeapYear;
+	      //LK              month_days = nofDaysInARGMonthInLeapYear;
               msdinm = monthSpecificDeltaInMonthsLeapyear;
               ndiny = NO_OF_DAYS_IN_A_LEAP_YEAR;
             }
           else
             {
               /* Otherwise. */
-              month_days = nofDaysInARGMonthIn365DayYear;
+	      //LK              month_days = nofDaysInARGMonthIn365DayYear;
               msdinm = monthSpecificDeltaInMonths365;
               ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
             }
@@ -669,16 +669,16 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
                   /* Month */
                   td_return->month = NO_OF_MONTHS_IN_A_YEAR - i;
                   /* Day.  */
-                  td_return->day = delta_final_year - (ndiny - msdinm[base_dt->date.month - 1][i]);
+                  td_return->day = (int) delta_final_year - (ndiny - msdinm[base_dt->date.month - 1][i]);
                   break;
                 }
             }
 
           /* Time */
-          td_return->hour 	=  jd->ms / NO_OF_MS_IN_A_HOUR;
-          td_return->minute 	= (jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
-          td_return->second 	= (jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
-          td_return->ms 	=  jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
+          td_return->hour 	=  (int) jd->ms / NO_OF_MS_IN_A_HOUR;
+          td_return->minute 	= ((int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
+          td_return->second 	= ((int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
+          td_return->ms 	=  (int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
         }
 
       return td_return;
@@ -698,25 +698,25 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
       /* Year. */
       td_return->year = jd->day / ndiny;
 
-      int delta_final_year = jd->day % ndiny;
+      int64_t delta_final_year = jd->day % ndiny;
 
       for (i = NO_OF_MONTHS_IN_A_YEAR; i > 0; i--)
         {
-          if (delta_final_year < (ndiny - msdinm[base_dt->date.month - 1][i - 1]))
+          if ((int) delta_final_year < (ndiny - msdinm[base_dt->date.month - 1][i - 1]))
             {
               /* Month. */
               td_return->month = NO_OF_MONTHS_IN_A_YEAR - i;
               /* Day. */
-              td_return->day = delta_final_year - (ndiny - msdinm[base_dt->date.month - 1][i]);
+              td_return->day = (int) delta_final_year - (ndiny - msdinm[base_dt->date.month - 1][i]);
               break;
             }
         }
 
       /* Time. */
-      td_return->hour 	= jd->ms / NO_OF_MS_IN_A_HOUR;
-      td_return->minute = (jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
-      td_return->second = (jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
-      td_return->ms 	=  jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
+      td_return->hour 	=  (int) jd->ms / NO_OF_MS_IN_A_HOUR;
+      td_return->minute = ((int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
+      td_return->second = ((int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
+      td_return->ms 	=  (int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
     }
   else if (jd->sign == '-')
     {
@@ -729,7 +729,7 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
       /* Year. */
       td_return->year = ((-1)*jd->day) / ndiny;
 
-      int delta_final_year = ((-1)*jd->day) % ndiny;
+      int64_t delta_final_year = ((-1)*jd->day) % ndiny;
 
       for (i = 1; i <= NO_OF_MONTHS_IN_A_YEAR; i++)
         {
@@ -738,16 +738,16 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
               /* Month. */
               td_return->month = i - 1;
               /* Day.  */
-              td_return->day = delta_final_year - msdinm[base_dt->date.month - 1][i - 1];
+              td_return->day = (int) delta_final_year - msdinm[base_dt->date.month - 1][i - 1];
               break;
             }
         }
 
       /* Time. */
-      td_return->hour 	=  (-1)*jd->ms / NO_OF_MS_IN_A_HOUR;
-      td_return->minute = ((-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
-      td_return->second = ((-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
-      td_return->ms 	=  (-1)*jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
+      td_return->hour 	=  (-1)*(int) jd->ms / NO_OF_MS_IN_A_HOUR;
+      td_return->minute = ((-1)*(int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
+      td_return->second = ((-1)*(int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
+      td_return->ms 	=  (-1)*(int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR - td_return->minute * NO_OF_MS_IN_A_MINUTE - td_return->second * NO_OF_MS_IN_A_SECOND;
     } 
   else
   return NULL; /* ERROR: Sign of julian delta not defined. */
@@ -1194,7 +1194,7 @@ elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, s
       memset(scaled_td,0,sizeof(struct _timedelta));
 
       /* Scalar can be positive or negative. */
-      if ( (lambda < 0) && (base_td->sign == '+') || (lambda > 0) && (base_td->sign == '-'))
+      if (((lambda < 0) && (base_td->sign == '+')) || ((lambda > 0) && (base_td->sign == '-')))
         scaled_td->sign = '-';
       else
         scaled_td->sign = '+';
@@ -1206,28 +1206,28 @@ elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, s
 
       /* Multiply each element by scalar. */
 
-      scaled_td->ms += lambda*base_td->ms;
+      scaled_td->ms += (int) lambda*base_td->ms;
       while ( scaled_td->ms >= NO_OF_MS_IN_A_SECOND )
         {
 	  scaled_td->ms -= NO_OF_MS_IN_A_SECOND;
 	  scaled_td->second += 1;
 	}
  
-      scaled_td->second += lambda*base_td->second;
+      scaled_td->second += (int) lambda*base_td->second;
       while ( scaled_td->second >= 60 )
         {       
           scaled_td->second -= 60;
           scaled_td->minute += 1;
         }
    
-      scaled_td->minute += lambda*base_td->minute;
+      scaled_td->minute += (int) lambda*base_td->minute;
       while ( scaled_td->minute >= 60 )
         {
           scaled_td->minute -= 60;
           scaled_td->hour += 1;
         }
 
-     scaled_td->hour += lambda*base_td->hour;
+      scaled_td->hour += (int) lambda*base_td->hour;
 
      /* Scalar multiplication can not give a value in excess of 24 hours. */
      if ( scaled_td->hour >= NO_OF_HOURS_IN_A_DAY )

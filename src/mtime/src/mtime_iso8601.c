@@ -888,7 +888,7 @@ _match:
 	    ts = str;                      
 
 	    char _year[MAX_BUFFER_LENGTH] = {'\0'};
-	    strncpy( _year, ts, te-ts);
+	    strncpy( _year, ts, (size_t)(te-ts));
 	    _year[MAX_BUFFER_LENGTH-1] = '\0';
 	    
 	    /* To ensure strtol works. */
@@ -910,7 +910,7 @@ _match:
 	{
 	    te = p+1;
 	    char _month[3] = {0};
-	    strncpy( _month, ts, te-ts);
+	    strncpy( _month, ts, (size_t)(te-ts));
 	    _month[2] = '\0';
 	    dtObj->month = atoi(_month);
 	  }
@@ -920,7 +920,7 @@ _match:
 	{
 	    te = p+1;
 	    char _day[3] = {0};
-	    strncpy( _day, ts, te-ts);
+	    strncpy( _day, ts, (size_t)(te-ts));
 	    _day[2] = '\0';
 	    dtObj->day = atoi(_day);
 	    dtObj->flag_365type_day = 0;
@@ -931,7 +931,7 @@ _match:
 	{
 	    te = p+1;
 	    char _day[4] = {0};
-	    strncpy( _day, ts, te-ts);
+	    strncpy( _day, ts, (size_t)(te-ts));
 	    _day[3] = '\0';
 	    dtObj->day = atoi(_day);
 	    dtObj->flag_365type_day = 1;
@@ -942,7 +942,7 @@ _match:
 	{
 	    te = p+1;
 	    char _hour[3] = {0};
-	    strncpy( _hour, ts, te-ts);
+	    strncpy( _hour, ts, (size_t)(te-ts));
 	    _hour[2] = '\0';
 	    dtObj->hour = atoi(_hour);
 	  }
@@ -952,7 +952,7 @@ _match:
 	{
 	    te = p+1;
 	    char _minute[3] = {0};
-	    strncpy( _minute, ts, te-ts);
+	    strncpy( _minute, ts, (size_t)(te-ts));
 	    _minute[2] = '\0';
 	    dtObj->minute = atoi(_minute);
 	  }
@@ -962,7 +962,7 @@ _match:
 	{
 	    te = p+1;
 	    char _second[3] = {0};
-	    strncpy( _second, ts, te-ts);
+	    strncpy( _second, ts, (size_t)(te-ts));
 	    _second[2] = '\0';
 	    dtObj->second = atoi(_second);                
 	  }
@@ -972,7 +972,7 @@ _match:
 	{
 	    te = p+1;
 	    char _ms[4] = {0};
-	    strncpy( _ms, ts, te-ts);
+	    strncpy( _ms, ts, (size_t)(te-ts));
 	    _ms[3] = '\0';
 	    dtObj->ms = atoi(_ms);
 	  }
@@ -988,7 +988,7 @@ _match:
 	{
 	    te = p;                 
 	    char _du_year[MAX_BUFFER_LENGTH] = {'\0'};
-	    strncpy( _du_year, ts, te-ts);
+	    strncpy( _du_year, ts, (size_t)(te-ts));
 	    _du_year[MAX_BUFFER_LENGTH-1] = '\0';
 
 	    char *end;
@@ -1004,7 +1004,7 @@ _match:
 	{
 	    te = p;
 	    char _du_month[3] = {0};
-	    strncpy( _du_month, ts, te-ts);
+	    strncpy( _du_month, ts, (size_t)(te-ts));
 	    _du_month[2] = '\0';
 	    duObj->month = atoi(_du_month);
 	  }
@@ -1014,7 +1014,7 @@ _match:
 	{
 	    te = p;
 	    char _du_day[3] = {0};
-	    strncpy( _du_day, ts, te-ts);
+	    strncpy( _du_day, ts, (size_t)(te-ts));
 	    _du_day[2] = '\0';
 	    duObj->day = atoi(_du_day);     
 	  }
@@ -1024,7 +1024,7 @@ _match:
 	{
 	    te = p;
 	    char _du_hour[3] = {0};
-	    strncpy( _du_hour, ts, te-ts);
+	    strncpy( _du_hour, ts, (size_t)(te-ts));
 	    _du_hour[2] = '\0';
 	    duObj->hour = atoi(_du_hour);
 	  }
@@ -1034,7 +1034,7 @@ _match:
 	{
 	    te = p;
 	    char _du_minute[3] = {0};
-	    strncpy( _du_minute, ts, te-ts);
+	    strncpy( _du_minute, ts, (size_t)(te-ts));
 	    _du_minute[2] = '\0';
 	    duObj->minute = atoi(_du_minute);
 	  }
@@ -1047,7 +1047,7 @@ _match:
 	    char* _du_ms;
 	    int _ms;
 	    
-	    strncpy( _du_second, ts, te-ts);
+	    strncpy( _du_second, ts, (size_t)(te-ts));
 	    _du_second[12] = '\0';
 	    duObj->second = atoi(_du_second);
 	    

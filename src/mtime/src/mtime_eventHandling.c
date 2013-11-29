@@ -31,11 +31,6 @@ static
 struct _datetime*
 getEventFirstTriggerDateTime(struct _datetime*, struct _timedelta*, struct _datetime*, struct _datetime*);
 
-static
-void
-setEvent(struct _event*);
-
-
 // The IDs are unique only when they are live. Once a group/event has been deleted, the IDs will be reused.
 // Currently, the IDs are generated but not used.
 static int64_t EVENTGROUPID = 0;
@@ -374,18 +369,6 @@ deallocateEvent(struct _event* e)
       e = NULL;
     }
 }
-
-
-/*! \cond PRIVATE */
-/*  Internal event. Should not be exposed to the user. Not used!  */
-static
-void
-setEvent(struct _event* e)
-{
-  if (e != NULL )
-    e->triggerCurrentEvent = true;
-}
-/*! \endcond */
 
 /**
  * @brief Check if this event is active by comparing event's trigger time with current_dt.

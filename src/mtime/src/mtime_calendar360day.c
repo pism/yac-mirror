@@ -65,15 +65,15 @@ getDate360FromJulian(struct _julianday *jd, struct _datetime* d360)
     {
       d360->date.year = (jday) / NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE360;
 
-      days = jday % NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE360;
-      d360->date.month = (days / NO_OF_DAYS_IN_A_MONTH_FOR_CAL_TYPE360) + 1;
-      d360->date.day = (days % NO_OF_DAYS_IN_A_MONTH_FOR_CAL_TYPE360) + 1;
+      days = (int)(jday % NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE360);
+      d360->date.month = (int)(days / NO_OF_DAYS_IN_A_MONTH_FOR_CAL_TYPE360) + 1;
+      d360->date.day = (int)(days % NO_OF_DAYS_IN_A_MONTH_FOR_CAL_TYPE360) + 1;
     }
   else
     {
       d360->date.year = (jday / NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE360) - 1;
 
-      days = -jday % NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE360;
+      days = (int)(-jday % NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE360);
       d360->date.month = NO_OF_MONTHS_IN_A_YEAR - (days / NO_OF_DAYS_IN_A_MONTH_FOR_CAL_TYPE360);
       d360->date.day = NO_OF_DAYS_IN_A_MONTH_FOR_CAL_TYPE360 - (days % NO_OF_DAYS_IN_A_MONTH_FOR_CAL_TYPE360 - 1);
 
@@ -97,10 +97,10 @@ getDate360FromJulian(struct _julianday *jd, struct _datetime* d360)
       return NULL;
     }
 
-  d360->time.hour = jms / NO_OF_MS_IN_A_HOUR;
-  d360->time.minute = (jms - d360->time.hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
-  d360->time.second = (jms - d360->time.hour * NO_OF_MS_IN_A_HOUR - d360->time.minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
-  d360->time.ms = jms - d360->time.hour * NO_OF_MS_IN_A_HOUR - d360->time.minute * NO_OF_MS_IN_A_MINUTE - d360->time.second * NO_OF_MS_IN_A_SECOND;
+  d360->time.hour = (int) jms / NO_OF_MS_IN_A_HOUR;
+  d360->time.minute = ((int) jms - d360->time.hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
+  d360->time.second = ((int) jms - d360->time.hour * NO_OF_MS_IN_A_HOUR - d360->time.minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
+  d360->time.ms = (int) jms - d360->time.hour * NO_OF_MS_IN_A_HOUR - d360->time.minute * NO_OF_MS_IN_A_MINUTE - d360->time.second * NO_OF_MS_IN_A_SECOND;
 
   return d360;
 }
