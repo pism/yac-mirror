@@ -302,7 +302,7 @@ struct search_data_avg {
                                          //!< subdomain, which is able to interpolate
                                          //!< the point
    enum masked * masked;                 //!< are the associated source points for each
-                                         //!< target points mask
+                                         //!< target points masked
 };
 
 /**
