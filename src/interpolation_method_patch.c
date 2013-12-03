@@ -1,10 +1,9 @@
 /**
  * @file interpolation_method_patch.c
  *
- * \brief implementation of the 1st order conservative remapping method
+ * \brief implementation of the patch recovery interpolation
  *
- * \section interpolation_method_patch Communication schema for conservative
- *          remapping
+ * \section interpolation_method_patch Communication schema for patch recovery
  *
  * Prerequisite for this algorithm is the availability of a list of target
  * cells with its associated overlapping source cell on the local rank
@@ -20,9 +19,6 @@
  * whether target cells can be processed or not. Target cells that can be
  * handled by the master ranks are eliminated on the server ranks, and the
  * next interpolation method is called.
- *
- * The weights are normalised and corrected such that the sum of all weights
- * per target cell equals 1.0.
  *
  *  \msc
  *    width = "800";
@@ -250,9 +246,9 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
     strlen(source_domain_name) +
     strlen(target_domain_name) +
-    strlen(field_name) + 10 + 10 + 1; // (+ 10) for points_idx
-    // (+ 10) for unique_method_id
-    // (+ 1)  for '\0'
+    strlen(field_name) + 10      // for points_idx
+                       + 10      // for unique_method_id
+                       +  1;     // for '\0'
 
    char * str_buf;
 
@@ -730,7 +726,7 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
 // -----------------------------------------------------------------------------
 
 /**
- * finalising the search for conservative remapping
+ * finalising the search for the patch recovery
  *
  * call remove, reorder, generate plan, generate data request,
  * call next method, set_finish_callback
