@@ -737,10 +737,6 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
 
 static void do_search_final_patch ( struct search_data_patch * data ) {
 
-  //! \todo Rene, get these somehow into the routine. Or are there other ways to get to the target cell?
-                                    struct interpolation_method ** method;
-                                    struct interpolation_method_data_request ** data_request;
-
   // remove all cells that are interpolated by other source processes
 
   quicksort_index ( data->target_cell_ids_to_remove,
@@ -783,13 +779,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   unsigned nmaxWeights = 0;
   unsigned i, n;
 
-  struct grid_cell TargetCell;
-
-  init_grid_cell ( &TargetCell );
-
   struct interpolation_method_patch * method_patch;
-  method_patch = (struct interpolation_method_patch*)(method[0]);
-  method_patch->data_request = data_request;
 
   double * abscissa;
   unsigned abscissa_size = 0;
@@ -878,46 +868,27 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        for ( i = 0; i < num_source_cells; ++ i )
          reference_to_xyz_triangle ( num_gauss_points, cell[i], abscissa_3d, &sampling_points[i*3*num_gauss_points] );
 
-       // get the target cell
-
-       struct source_search_results const * source_target_relation =
-         get_search_results_for_tgt_cell(method_patch->search, data->global_ids[n]);
-
        // if there are no search results for a requested cell, we do not know how the
        // other source processes handle this cell -> we cannot deal with it
 
-       if (source_target_relation == NULL)
-         abort_message("ERROR: there are no search results for a requested cell\n",
-                       __FILE__, __LINE__);
-
-       // build the target cell
-
-       struct grid * grid;
-
-       grid = get_subdomain_grid ( *source_target_relation->tgt_domain,
-                                   source_target_relation->tgt_subdomain_idx );
-
-       get_grid_cell ( grid, source_target_relation->local_tgt_cell_id, &TargetCell );
-
-       //! \todo Rene, check whether points are already in radian
        // use target location as reference point (x0, y0, z0) in set_polynomial_terms
        // for getting PT and PT_target.
 
-       double target_location[3];
-       LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_location );
+       double target_xyz[3];
+       LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_xyz );
 
        /* 1st) Determine Polynomial terms PT for each integration point */
 
        PT_size = num_sampling_points*num_coeff;
        ENSURE_ARRAY_SIZE ( PT, PT_maxsize, PT_size);
 
-       set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points, target_location, PT );
+       set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points, target_xyz, PT );
 
        /* 2nd) Get the polynomial for the target point */
 
        ENSURE_ARRAY_SIZE ( PT_target, PT_target_maxsize, num_coeff);
 
-       set_polynomial_terms ( polynom_order, 1, target_location, target_location, PT_target );
+       set_polynomial_terms ( polynom_order, 1, target_xyz, target_xyz, PT_target );
 
        /* 3rd) Get the weights for the target point */
 
@@ -935,8 +906,6 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   free(abscissa_3d);
   free(cell);
   free(sampling_points);
-
-  free_grid_cell ( &TargetCell );
 
   //----------------------------------------------------------
   // generate a interpolation plan based on the collected data
@@ -1619,9 +1588,9 @@ recv_callback_patch_cells ( struct communicator * comm,
   int * target_cell_ids = NULL;
   int * nbr_patch_cells = NULL;
   int * num_vertices_per_cell = NULL;
+
   double * patch_cells = NULL;
 
-  //! \todo check with Moritz
   unsigned num_target_cells = ((unsigned *)(message.buffer))[0];
   unsigned total_num_patch_cells = ((unsigned *)(message.buffer))[1];
   unsigned src_rank = (unsigned)(message.src_rank);
@@ -1661,8 +1630,6 @@ recv_callback_patch_cells ( struct communicator * comm,
 
     comm_recv ( num_vertices_per_cell, &total_num_patch_cells, COMM_INT, src_rank,
                 method_patch->tags.patch_cells_exchange, comm );
-
-    //! \todo Rene, is this correct: total_num_patch_cells currently taken from buffer[1]?
 
     unsigned total_num_vertices;
 
