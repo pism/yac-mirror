@@ -780,6 +780,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   unsigned i, n;
 
   struct interpolation_method_patch * method_patch;
+  method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
 
   double * abscissa;
   unsigned abscissa_size = 0;
@@ -814,6 +815,9 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        unsigned num_gauss_points    = get_number_of_quadrature_points (gauss_order);
        unsigned num_coeff           = get_nbr_polynomial_coefficients ( polynom_order );
        unsigned num_sampling_points = num_source_cells * num_gauss_points;
+
+       printf ("Rene gauss order %d \n", gauss_order );
+       printf ("Rene polynom order %d \n", polynom_order );
 
        // Here we some place to play around. In bays or close to a coast
        // (num_source_cells < 3) we could also keep the Gauss order low
