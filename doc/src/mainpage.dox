@@ -56,7 +56,7 @@ OASIS4 we stick to the following:</p>
         Internally, grid information and exchange fields are handled as double.<br />
         Fortran reals are converted to double precision before delivering it to the C world.<br />
         </dd>
-    
+
 </dl>
 
 <h2>Software Design</h2>
