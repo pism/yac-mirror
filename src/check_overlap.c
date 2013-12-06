@@ -1473,22 +1473,24 @@ int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
    int (*intersect_func)(double *, double *, double *, double *, double *, double *);
 
    // if both edges are on circles of latitude
-   if (edge_type_a == LAT_CIRCLE && edge_type_b == LAT_CIRCLE) {
+   if (edge_type_a == LAT_CIRCLE &&
+       edge_type_b == LAT_CIRCLE) {
 
       intersect_func = latcxlatc_vec;
 
    // if both edges are on circle of longitude
-   } else if (edge_type_b == LON_CIRCLE && edge_type_b == LON_CIRCLE) {
+   } else if (edge_type_a == LON_CIRCLE &&
+              edge_type_b == LON_CIRCLE) {
 
       intersect_func = loncxlonc_vec;
 
    // if both edges are on great circles
    } else if ((edge_type_a == GREAT_CIRCLE &&
-        edge_type_b == GREAT_CIRCLE) ||
-       (edge_type_a == LON_CIRCLE   &&
-        edge_type_b == GREAT_CIRCLE) ||
-       (edge_type_a == GREAT_CIRCLE &&
-        edge_type_b == LON_CIRCLE)) {
+               edge_type_b == GREAT_CIRCLE) ||
+              (edge_type_a == LON_CIRCLE   &&
+               edge_type_b == GREAT_CIRCLE) ||
+              (edge_type_a == GREAT_CIRCLE &&
+               edge_type_b == LON_CIRCLE)) {
 
       intersect_func = gcxgc_vec;
 
