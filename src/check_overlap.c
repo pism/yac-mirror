@@ -1529,8 +1529,8 @@ int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
    int ret_value;
 
    // compute the intersection between both circles
-   if (switch_edges) ret_value = intersect_func(a, b, c, d, p, q);
-   else              ret_value = intersect_func(c, d, a, b, p, q);
+   if (switch_edges) ret_value = intersect_func(c, d, a, b, p, q);
+   else              ret_value = intersect_func(a, b, c, d, p, q);
 
    if (switch_edges)
       ret_value = (ret_value & (~(1 + 2 + 4 + 8))) +
