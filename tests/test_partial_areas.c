@@ -54,7 +54,7 @@ int main (void) {
   */
 
   double area[100];
-  double tgt_area;
+  double tgt_area, ref_area;
   double weight[100];
   double weight_sum;
 
@@ -551,13 +551,13 @@ int main (void) {
 
     SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
 
-    TargetCell.edge_type = quad_type;
-    // TargetCell.edge_type = edge_types;
+    // TargetCell.edge_type = quad_type;
+    TargetCell.edge_type = edge_types;
 
     for ( n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 4;
-      SourceCell[n].edge_type     = quad_type;
-      // SourceCell[n].edge_type     = edge_types;
+      // SourceCell[n].edge_type     = quad_type;
+      SourceCell[n].edge_type     = edge_types;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
     }
@@ -607,11 +607,123 @@ int main (void) {
 
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-    tgt_area = huiliers_area(TargetCell);
+    tgt_area = pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
       tgt_area -= area[n];
 
     if ( fabs(tgt_area) > area_tol ) {
+      PUT_ERR("test 7.) error in partial area computation\n");
+    }
+
+    for ( n = 0; n < nSourceCells; n++ ) {
+      free(SourceCell[n].coordinates_x);
+      free(SourceCell[n].coordinates_y);
+    }
+
+    free (SourceCell);
+
+    TargetCell.edge_type = quad_type;
+  }
+
+#ifdef VERBOSE
+  printf (" ---------- test 8.) ----------- \n");
+#endif
+  {
+    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
+                                    LAT_CIRCLE, LON_CIRCLE};
+    nSourceCells = 1;
+
+    SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+
+    TargetCell.edge_type = quad_type;
+
+    for ( n = 0; n < nSourceCells; n++ ) {
+      SourceCell[n].num_corners   = 4;
+      SourceCell[n].edge_type     = edge_types;
+      SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+      SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+    }
+
+    TargetCell.coordinates_x[0] = -0.5*rad;
+    TargetCell.coordinates_y[0] = -0.5*rad;
+    TargetCell.coordinates_x[1] =  0.5*rad;
+    TargetCell.coordinates_y[1] = -0.5*rad;
+    TargetCell.coordinates_x[2] =  0.0*rad;
+    TargetCell.coordinates_y[2] =  0.5*rad;
+    TargetCell.num_corners      = 3;
+
+    SourceCell[0].coordinates_x[0] = -1*rad;
+    SourceCell[0].coordinates_y[0] = -1*rad;
+    SourceCell[0].coordinates_x[1] =  1*rad;
+    SourceCell[0].coordinates_y[1] = -1*rad;
+    SourceCell[0].coordinates_x[2] =  1*rad;
+    SourceCell[0].coordinates_y[2] =  1*rad;
+    SourceCell[0].coordinates_x[3] = -1*rad;
+    SourceCell[0].coordinates_y[3] =  1*rad;
+
+    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+
+    tgt_area = pole_area(TargetCell);
+    for (n = 0; n < nSourceCells; ++n)
+      tgt_area -= area[n];
+
+    if ( fabs(tgt_area) > area_tol ) {
+      PUT_ERR("test 7.) error in partial area computation\n");
+    }
+
+    for ( n = 0; n < nSourceCells; n++ ) {
+      free(SourceCell[n].coordinates_x);
+      free(SourceCell[n].coordinates_y);
+    }
+
+    free (SourceCell);
+
+    TargetCell.edge_type = quad_type;
+  }
+
+#ifdef VERBOSE
+  printf (" ---------- test 9.) ----------- \n");
+#endif
+  {
+    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
+                                    LAT_CIRCLE, LON_CIRCLE};
+    nSourceCells = 1;
+
+    SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
+
+    TargetCell.edge_type = edge_types;
+
+    for ( n = 0; n < nSourceCells; n++ ) {
+      SourceCell[n].num_corners   = 3;
+      SourceCell[n].edge_type     = quad_type;
+      SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
+      SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+    }
+
+    TargetCell.coordinates_x[0] = -1*rad;
+    TargetCell.coordinates_y[0] = -1*rad;
+    TargetCell.coordinates_x[1] =  1*rad;
+    TargetCell.coordinates_y[1] = -1*rad;
+    TargetCell.coordinates_x[2] =  1*rad;
+    TargetCell.coordinates_y[2] =  1*rad;
+    TargetCell.coordinates_x[3] = -1*rad;
+    TargetCell.coordinates_y[3] =  1*rad;
+    TargetCell.num_corners      = 4;
+
+    SourceCell[0].coordinates_x[0] = -0.5*rad;
+    SourceCell[0].coordinates_y[0] = -0.5*rad;
+    SourceCell[0].coordinates_x[1] =  0.5*rad;
+    SourceCell[0].coordinates_y[1] = -0.5*rad;
+    SourceCell[0].coordinates_x[2] =  0.0*rad;
+    SourceCell[0].coordinates_y[2] =  0.5*rad;
+
+    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+
+    ref_area = pole_area(SourceCell[0]);
+    for (n = 0; n < nSourceCells; ++n)
+      ref_area -= area[n];
+
+    if ( fabs(ref_area) > area_tol ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
