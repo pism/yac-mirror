@@ -108,12 +108,11 @@ int main (void) {
       double coordinates_y_src_point[2] = {-0.5,0.5};
 
       for ( unsigned i = 0; i < 3; ++i ) {
-	coordinates_x_src[i] *= rad;
-	coordinates_y_src[i] *= rad;
+         coordinates_x_src[i] *= rad;
+         coordinates_y_src[i] *= rad;
       }
 
-      grid_src = reg2d_grid_new(coordinates_x_src, coordinates_y_src,
-				num_cells_src, cyclic_src);
+      grid_src = reg2d_grid_new(coordinates_x_src, coordinates_y_src, num_cells_src, cyclic_src);
 
       struct subdomain subdomain_src;
 
@@ -122,10 +121,10 @@ int main (void) {
       int global_cell_ids_src[4] = {0,1,2,3};
       unsigned cell_is_on_rank_src[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain_src, grid_src, comm_named_src,
-			      global_corner_ids_src, corner_is_on_rank_src,
-			      global_cell_ids_src, cell_is_on_rank_src,
-			      NULL, NULL);
+      init_subdomain_unstruct ( &subdomain_src, grid_src, comm_named_src,
+			                       global_corner_ids_src, corner_is_on_rank_src,
+			                       global_cell_ids_src, cell_is_on_rank_src,
+			                       NULL, NULL);
 
       struct domain l_domain_src;
 
@@ -146,13 +145,7 @@ int main (void) {
       double coordinates_x_tgt_point[1] = {0.0};
       double coordinates_y_tgt_point[1] = {0.0};
 
-      for ( unsigned i = 0; i < 2; ++i ) {
-	coordinates_x_tgt[i] *= rad;
-	coordinates_y_tgt[i] *= rad;
-      }
-
-      grid_tgt = reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
-				num_cells_tgt, cyclic_tgt);
+      grid_tgt = reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt, num_cells_tgt, cyclic_tgt);
 
       struct subdomain subdomain_tgt;
 
@@ -161,10 +154,10 @@ int main (void) {
       int global_cell_ids_tgt[1] = {0};
       unsigned cell_is_on_rank_tgt[1] = {-1};
 
-      init_subdomain_unstruct(&subdomain_tgt, grid_tgt, comm_named_tgt,
-			      global_corner_ids_tgt, corner_is_on_rank_tgt,
-			      global_cell_ids_tgt, cell_is_on_rank_tgt,
-			      NULL, NULL);
+      init_subdomain_unstruct( &subdomain_tgt, grid_tgt, comm_named_tgt,
+			                      global_corner_ids_tgt, corner_is_on_rank_tgt,
+			                      global_cell_ids_tgt, cell_is_on_rank_tgt,
+			                      NULL, NULL);
 
       struct domain l_domain_tgt;
 

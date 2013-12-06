@@ -477,6 +477,35 @@ struct search_data_patch {
   int num_target_cell_ids_to_remove;              //!< number of ids in target_cell_ids_to_remove
 };
 
+// -----------------------------------------------------------------------------
+
+static void get_num_sampling_points ( struct weight_provenance weight_provenance,
+                                      unsigned num_gauss_points,
+                                      unsigned *num_sampling_points,
+                                      unsigned *num_cells,
+                                      unsigned *num_polygons ) {
+
+   unsigned i;
+   unsigned num_source_cells = weight_provenance.nbr_overlaps;
+
+   *num_cells           = 0;
+   *num_polygons        = 0;
+   *num_sampling_points = 0;
+
+   for ( i = 0; i < num_source_cells; ++i ) {
+      if ( weight_provenance.overlaps[i].SourceCell.num_corners == 3 ) {
+         *num_sampling_points += num_gauss_points;
+         *num_cells = *num_cells+1;
+      }
+      else {
+         *num_sampling_points += weight_provenance.overlaps[i].SourceCell.num_corners * num_gauss_points;
+         *num_polygons = *num_polygons + 1;
+      }
+   }
+}
+
+// -----------------------------------------------------------------------------
+
 /**
  * Removes cells from the list of target cells (even if they could
  * be interpolated by the local process). This is because they are going
@@ -711,7 +740,7 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
 
   plan = malloc(1 * sizeof(*plan));
 
-  // RENE: why wpointsum?
+  // construct interpolation plan as a weighted sum of points
   init_interpolation_plan_element_wpointsum ( plan, *(data->num_interpolated_cells),
                                               src_indices, num_src_per_tgt, weights,
                                               num_remote_cells_, num_pointsets );
@@ -791,7 +820,10 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   unsigned abscissa_3d_maxsize = 0;
 
   struct xyz_triangle *cell;
+  struct xyz_polygon *polygon;
+
   unsigned cell_maxsize = 0;
+  unsigned polygon_maxsize = 0;
 
   double * sampling_points;
   unsigned sampling_points_size = 0;
@@ -804,6 +836,14 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   double *PT_target;
   unsigned PT_target_maxsize = 0;
 
+  abscissa = malloc ( abscissa_maxsize * sizeof(abscissa) );
+  abscissa_3d = malloc ( abscissa_maxsize * sizeof(abscissa_3d) );
+  sampling_points = malloc ( sampling_points_maxsize * sizeof(sampling_points) );
+  cell = malloc ( cell_maxsize * sizeof(cell) );
+  polygon = malloc ( polygon_maxsize * sizeof(polygon) );
+  PT = malloc ( PT_maxsize * sizeof(PT) );
+  PT_target = malloc ( PT_target_maxsize * sizeof(PT_target) );
+
   for ( n = 0; n < data->num_cells; ++n ) {
 
     if (data->weight_provenance[n].cell_can_be_interpolated) {
@@ -811,13 +851,15 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        int polynom_order = method_patch->polynom_order;
        int gauss_order   = method_patch->gauss_order;
 
+       unsigned num_cells           = 0;
+       unsigned num_polygons        = 0;
+       unsigned num_sampling_points = 0;
+
        unsigned num_source_cells    = data->weight_provenance[n].nbr_overlaps;
        unsigned num_gauss_points    = get_number_of_quadrature_points (gauss_order);
        unsigned num_coeff           = get_nbr_polynomial_coefficients ( polynom_order );
-       unsigned num_sampling_points = num_source_cells * num_gauss_points;
 
-       printf ("Rene gauss order %d \n", gauss_order );
-       printf ("Rene polynom order %d \n", polynom_order );
+       get_num_sampling_points ( data->weight_provenance[n], num_gauss_points, &num_sampling_points, &num_cells, &num_polygons);
 
        // Here we some place to play around. In bays or close to a coast
        // (num_source_cells < 3) we could also keep the Gauss order low
@@ -828,13 +870,25 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        while ( num_sampling_points < 2*num_coeff && gauss_order < 7 ) {
           gauss_order++;
           num_gauss_points = get_number_of_quadrature_points (gauss_order);
-          num_sampling_points = num_source_cells * num_gauss_points;
+          get_num_sampling_points ( data->weight_provenance[n], num_gauss_points, &num_sampling_points, &num_cells, &num_polygons);
        }
+
        // decrease polynomial order to reduce required number of points
        while ( num_sampling_points < 2*num_coeff && polynom_order > 1 ) {
           polynom_order--;
           num_coeff = get_nbr_polynomial_coefficients ( polynom_order );
        }
+#define VERBOSE
+#ifdef VERBOSE
+       printf ("gauss order                         %d \n", gauss_order );
+       printf ("polynom order                       %d \n", polynom_order );
+       printf ("number of gauss points per triangle %d \n", num_gauss_points );
+       printf ("number of polynomial coefficients   %d \n", num_coeff );
+       printf ("total number of sampling points     %d \n", num_sampling_points );
+       printf ("total number of source cells        %d \n", num_source_cells );
+       printf ("total number of triangles in patch  %d \n", num_cells );
+       printf ("total number of polygons in patch   %d \n", num_polygons );
+#endif
        // final test, abort message should never be reached
        if ( num_sampling_points < 2 * num_coeff )
           abort_message ( "ERROR: number of gauss points not sufficient", __FILE__, __LINE__ );
@@ -845,10 +899,11 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        abscissa_3d_size = 3 * num_gauss_points;
        ENSURE_ARRAY_SIZE ( abscissa_3d, abscissa_3d_maxsize, abscissa_3d_size );
 
-       sampling_points_size = 3 * num_source_cells * num_gauss_points;
+       sampling_points_size = 3 * num_sampling_points;
        ENSURE_ARRAY_SIZE ( sampling_points, sampling_points_maxsize, sampling_points_size );
 
-       ENSURE_ARRAY_SIZE ( cell, cell_maxsize, num_source_cells);
+       ENSURE_ARRAY_SIZE ( cell, cell_maxsize, num_cells);
+       ENSURE_ARRAY_SIZE ( polygon, polygon_maxsize, num_polygons);
 
        triangle_gauss_legendre ( gauss_order, abscissa );
 
@@ -858,19 +913,57 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
           abscissa_3d[i*3+2] = 0.0;
        }
 
+       unsigned icell = 0;
+       unsigned ipoly = 0;
+
        for ( i = 0; i < num_source_cells; ++ i ) {
-          LLtoXYZ ( data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x[0],
-                    data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y[0], cell[i].a );
-          LLtoXYZ ( data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x[1],
-                    data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y[1], cell[i].b );
-          LLtoXYZ ( data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x[2],
-                    data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y[2], cell[i].c );
+
+          unsigned num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
+
+          if ( num_corners == 3 ) {
+             LLtoXYZ ( data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x[0],
+                       data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y[0], cell[icell].a );
+             LLtoXYZ ( data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x[1],
+                       data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y[1], cell[icell].b );
+             LLtoXYZ ( data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x[2],
+                       data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y[2], cell[icell].c );
+             ++icell;
+          }
+          else {
+             unsigned nc;
+             double xyz[3];
+
+             polygon[ipoly].x = malloc(num_corners * sizeof(*(polygon[ipoly].x)));
+             polygon[ipoly].y = malloc(num_corners * sizeof(*(polygon[ipoly].y)));
+             polygon[ipoly].z = malloc(num_corners * sizeof(*(polygon[ipoly].z)));
+
+             for ( nc = 0; nc < num_corners; ++nc ) {
+                LLtoXYZ ( data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x[nc],
+                          data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y[nc], xyz );
+                polygon[ipoly].x[nc] = xyz[0];
+                polygon[ipoly].y[nc] = xyz[1];
+                polygon[ipoly].z[nc] = xyz[2];
+             }
+             polygon[ipoly].num_vertices = num_corners;
+             ++ipoly;
+          }
        }
 
        // transform gauss points into source grid cell triangles
+       icell = 0;
+       ipoly = 0;
 
-       for ( i = 0; i < num_source_cells; ++ i )
-         reference_to_xyz_triangle ( num_gauss_points, cell[i], abscissa_3d, &sampling_points[i*3*num_gauss_points] );
+       for ( i = 0; i < num_source_cells; ++ i ) {
+          unsigned num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
+          if ( num_corners == 3 ) {
+             reference_to_xyz_triangle ( num_gauss_points, cell[icell], abscissa_3d, &sampling_points[i*3*num_gauss_points] );
+             ++icell;
+          }
+          else {
+             reference_to_xyz_polygon ( num_gauss_points, polygon[ipoly], abscissa_3d, &sampling_points[i*3*num_corners*num_gauss_points] );
+             ++ipoly;
+          }
+       }
 
        // if there are no search results for a requested cell, we do not know how the
        // other source processes handle this cell -> we cannot deal with it
@@ -878,6 +971,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        // use target location as reference point (x0, y0, z0) in set_polynomial_terms
        // for getting PT and PT_target.
 
+       // \todo data->x_coordinates[n], data->y_coordinates[n] are not yet valid.
        double target_xyz[3];
        LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_xyz );
 
@@ -1271,12 +1365,29 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
           // add cell for later weight calculation
 
           get_grid_cell ( grid, overlapping_src_cells[j], &SourceCell[i] );
+          double * coordinates_x, * coordinates_y;
+          enum edge_type * edge_type;
+          unsigned num_corners = SourceCell[i].num_corners;
 
           weight_provenance[n].overlaps[i].local_cell_id  = overlapping_src_cells[j];
           weight_provenance[n].overlaps[i].subdomain_id   = src_subdomain_idx;
           weight_provenance[n].overlaps[i].global_cell_id = global_src_ids[overlapping_src_cells[j]];
           weight_provenance[n].overlaps[i].rank           = comm_rank;
-          weight_provenance[n].overlaps[i].SourceCell     = SourceCell[i];
+          weight_provenance[n].overlaps[i].SourceCell.num_corners = num_corners;
+
+          weight_provenance[n].overlaps[i].SourceCell.coordinates_x =
+                malloc( num_corners * sizeof(*(weight_provenance[n].overlaps[i].SourceCell.coordinates_x)));
+          weight_provenance[n].overlaps[i].SourceCell.coordinates_y =
+                malloc( num_corners * sizeof(*(weight_provenance[n].overlaps[i].SourceCell.coordinates_y)));
+          weight_provenance[n].overlaps[i].SourceCell.edge_type =
+                malloc( num_corners * sizeof(*(weight_provenance[n].overlaps[i].SourceCell.edge_type)));
+
+          memcpy(weight_provenance[n].overlaps[i].SourceCell.edge_type, SourceCell[i].edge_type,
+                num_corners*sizeof(*(SourceCell[i].edge_type)));
+          memcpy(weight_provenance[n].overlaps[i].SourceCell.coordinates_x, SourceCell[i].coordinates_x,
+                num_corners*sizeof(*(SourceCell[i].coordinates_x)));
+          memcpy(weight_provenance[n].overlaps[i].SourceCell.coordinates_y, SourceCell[i].coordinates_y,
+                num_corners*sizeof(*(SourceCell[i].coordinates_y)));
           ++i;
         }
       }
@@ -1291,7 +1402,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   // from here on we work with the weight_provenance data, which does not contain any halo cells
 
   for ( i = 0; i < initialisedSourceCells; ++i )
-    free_grid_cell ( &SourceCell[i] );
+     free_grid_cell ( &SourceCell[i] );
 
   free(SourceCell);
 

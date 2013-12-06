@@ -400,12 +400,16 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
 
 /* ------------ transformation to polygons ------------- */
 
-void get_barycenter ( unsigned num_vertices, struct xyz_polygon polygon, double *barycenter ) {
+void get_barycenter ( unsigned num_vertices, struct xyz_polygon polygon, double barycenter[] ) {
 
    unsigned n;
    unsigned const dim3 = 3;
 
-   double length;
+   for ( n = 0; n < num_vertices; ++n ) {
+      barycenter[0] = 0.0;
+      barycenter[1] = 0.0;
+      barycenter[2] = 0.0;
+   }
 
    for ( n = 0; n < num_vertices; ++n ) {
       barycenter[0] += polygon.x[n];
@@ -418,13 +422,16 @@ void get_barycenter ( unsigned num_vertices, struct xyz_polygon polygon, double 
 
    /* project barycenter to surface of unit sphere */
 
-   length = sqrt ( barycenter[0]*barycenter[0] + barycenter[1]*barycenter[1] + barycenter[2]*barycenter[2] );
+   double length =
+         sqrt ( barycenter[0]*barycenter[0] +
+                barycenter[1]*barycenter[1] +
+                barycenter[2]*barycenter[2] );
 
    for ( n = 0; n < dim3; ++n )
       barycenter[n] /= length;
 }
 
-void reference_to_xyz_polygon ( unsigned num_gauss_points, unsigned num_vertices,
+void reference_to_xyz_polygon ( unsigned num_gauss_points,
                                 struct xyz_polygon polygon,
                                 double * reference_3Dlocation,
                                 double * transformed_location ) {
@@ -435,12 +442,14 @@ void reference_to_xyz_polygon ( unsigned num_gauss_points, unsigned num_vertices
    unsigned const dim3 = 3;
    unsigned n, ngp;
 
-   double barycenter[3];
+   double barycenter[dim3];
    struct xyz_triangle xyz_triangle;
 
-   double buffer_3d[3*num_gauss_points];
+   double buffer_3d[dim3*num_gauss_points];
 
    /* the barycenter should always give us a point inside a convex polygon */
+
+   unsigned num_vertices = polygon.num_vertices;
 
    get_barycenter ( num_vertices, polygon, barycenter );
 
@@ -464,8 +473,8 @@ void reference_to_xyz_polygon ( unsigned num_gauss_points, unsigned num_vertices
 
       unsigned offset = n * num_gauss_points * dim3;
 
-      for ( ngp = 0; n < num_gauss_points*dim3; ++n )
-         transformed_location[offset+n] = buffer_3d[n];
+      for ( ngp = 0; ngp < dim3*num_gauss_points; ++ngp )
+         transformed_location[offset+ngp] = buffer_3d[ngp];
    }
 }
 
