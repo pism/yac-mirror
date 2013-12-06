@@ -77,6 +77,16 @@ public class InterpolationOptionPanel extends JPanel {
 		createLayout();
 	}
 
+	public InterpolationOptionPanel(InterpolationOptionListener listener, 
+			int index, AbstractInterpolation interpolation) {
+		this.index = index;
+		this.listener = listener;
+		loadComboBoxValues();
+		loadInterpolations(interpolation);
+		createLayout();
+		setPreselectedInterpolation(interpolation);
+	}
+
 	public AbstractInterpolation getActiveInterpolation() {
 		int index = comboBox.getSelectedIndex();
 		updateInterpolationWithParameters(index);
@@ -100,6 +110,25 @@ public class InterpolationOptionPanel extends JPanel {
 			}
 			String method = comboBoxValues[i];
 			interpolations[i] = Default.defaultInterpolation(method);
+		}
+	}
+	
+	private void loadInterpolations(AbstractInterpolation interpolation) {
+		loadInterpolations();
+		interpolations = new AbstractInterpolation[comboBoxValues.length];
+		for (int i = 0; i < comboBoxValues.length; i++) {
+			if (i == 0) {
+				interpolations[i] = null;
+				continue;
+			}
+			String method = comboBoxValues[i];
+			AbstractInterpolation tmp = Default.defaultInterpolation(method);
+			if (tmp.getInterpolationMethod().equals(interpolation
+					.getInterpolationMethod())) {
+				interpolations[i] = interpolation;
+			} else {
+				interpolations[i] = tmp;
+			}
 		}
 	}
 
@@ -327,6 +356,91 @@ public class InterpolationOptionPanel extends JPanel {
 		default:
 			break;
 		}
+	}
+	
+	private void updateParametersWithInterpolation(int index, 
+			AbstractInterpolation interpolation) {
+		InterpolationMethod method = interpolation.getInterpolationMethod();
+		
+		// index 0 means, no interpolation is selected: return
+		if (index == 0)
+			return;
+		
+		// get the JPanel holding the parameter input fields
+		JPanel parameterPanel = parameterPanels[index];
+		// if it is null, return
+		if (parameterPanel == null)
+			return;
+		
+		// according to the method, set the parameter values
+		switch (method) {
+		case AVERAGE:
+			Average average = (Average) interpolation;
+			@SuppressWarnings("unchecked")
+			JComboBox<String> maskHandlingComboBox = (JComboBox<String>) parameterComponents.get(LABEL_MASK_HANDLING);
+			maskHandlingComboBox.setSelectedItem(average.getMaskHandling().toString());		
+			break;
+		case N_NEAREST_NEIGHBOR:
+			NNearestNeighbor nnearestNeighbor = (NNearestNeighbor) interpolation;
+			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
+			nInputField.setText(String.valueOf(nnearestNeighbor.getN()));
+			break;
+		case CONSERVATIVE:
+			Conservative conservative = (Conservative) interpolation;
+			JCheckBox enforcedConservationCheckBox = (JCheckBox) parameterComponents.get(LABEL_ENFORCED_CONSERVATION);
+			enforcedConservationCheckBox.setSelected(conservative.getEnforcedConservation());
+			@SuppressWarnings("unchecked")
+			JComboBox<String> partialCoverageComboBox = (JComboBox<String>) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
+			partialCoverageComboBox.setSelectedItem(conservative.getPartialCoverage().toString());
+			break;
+		case PATCH_RECOVERY:
+			PatchRecovery patchRecovery = (PatchRecovery) interpolation;
+			JFormattedTextField pOInputField = (JFormattedTextField) parameterComponents.get(LABEL_POLYNOMIAL_ORDER);
+			pOInputField.setText(String.valueOf(patchRecovery.getPolynomialOrder()));
+			JFormattedTextField gOInputField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
+			gOInputField.setText(String.valueOf(patchRecovery.getGaussOrder()));
+			break;
+		case FIXED_VALUE:
+			FixedValue fixedValue = (FixedValue) interpolation;
+			JFormattedTextField userValueInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_VALUE);
+			userValueInputField.setText(String.valueOf(fixedValue.getUserValue()));
+			break;
+		default:
+			break;
+		}
+	}
+	
+	private void setPreselectedInterpolation(
+			AbstractInterpolation interpolation) {
+		int interpolationIndex = getInterpolationIndexForMethod(interpolation
+				.getInterpolationMethod());
+		interpolations[interpolationIndex] = interpolation;
+		selectMethod(interpolation.getInterpolationMethod());
+		updateParametersWithInterpolation(interpolationIndex, interpolation);
+	}
+	
+	private void selectMethod(InterpolationMethod method) {
+		int index = getIndexForMethod(method);
+		comboBox.setSelectedIndex(index);
+		setVisible(index);
+	}
+	
+	private int getInterpolationIndexForMethod(InterpolationMethod method) {
+		for (int i = 1; i < interpolations.length; i++) {
+			if (interpolations[i].getInterpolationMethod() == method) {
+				return i;
+			}
+		}
+		return -1;
+	}
+	
+	private static int getIndexForMethod(InterpolationMethod method) {
+		for (int i = 0; i < comboBoxValues.length; i++) {
+			if (comboBoxValues[i].equals(method.toString())) {
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	private void setVisible(int index) {

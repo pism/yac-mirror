@@ -50,6 +50,9 @@ public class MoreTabPanel extends TabPanel {
 			String grid1, String grid2, DataCollection collection) {
 		super(collector, connection, listener, transientStandardName, grid1,
 				grid2, collection);
+		this.maskValue = collection.maskValue;
+		this.debugMode = collection.debugMode;
+		this.enforceWriteRestart = collection.enforceWriteRestart;
 		createLayout();
 	}
 
@@ -163,7 +166,7 @@ public class MoreTabPanel extends TabPanel {
 		// mask value checkbox
 		JPanel maskPanel = new JPanel();
 		maskValueCheckBox = new JCheckBox(LABEL_MASK_VALUE);
-		maskValueCheckBox.setSelected(false);
+		maskValueCheckBox.setSelected(maskValue != null);
 		maskPanel.add(maskValueCheckBox);
 		
 		// mask value input
@@ -171,13 +174,14 @@ public class MoreTabPanel extends TabPanel {
 		format.setMinimumFractionDigits(1);
 		maskValueTextField = new JFormattedTextField(format);
 		maskValueTextField.setColumns(10);
+		maskValueTextField.setHorizontalAlignment(JTextField.RIGHT);
 		if (maskValue != null) {
 			maskValueTextField.setValue(new Double(maskValue));
+			maskValueTextField.setEnabled(true);
 		} else {
 			maskValueTextField.setValue(new Double(0.0));
-		}
-		maskValueTextField.setHorizontalAlignment(JTextField.RIGHT);
-		maskValueTextField.setEnabled(false);
+			maskValueTextField.setEnabled(false);
+		}		
 		maskPanel.add(maskValueTextField);
 		
 		// mask value checkbox action listener

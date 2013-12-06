@@ -52,7 +52,8 @@ public class TimestepTabPanel extends TabPanel {
 			DataCollection collection) {
 		super(collector, connection, listener, transientStandardName, grid1,
 				grid2, collection);
-		this.timestepUnit = timestepUnit.toString() + "s";  
+		this.timestepUnit = timestepUnit.toString() + "s";
+		this.timestep = collection.timestep;
 		createLayout();
 	}
 

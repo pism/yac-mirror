@@ -151,14 +151,22 @@ public class InterpolationTabPanel extends TabPanel implements
 		interpolationOptionsPanel = new JPanel();
 		interpolationOptionsPanel.setLayout(new BoxLayout(
 				interpolationOptionsPanel, BoxLayout.PAGE_AXIS));
-
-		// provide 3 options
-		addInterpolationOptionPanel(new InterpolationOptionPanel(this,
-				interpolations++));
-		addInterpolationOptionPanel(new InterpolationOptionPanel(this,
-				interpolations++));
-		addInterpolationOptionPanel(new InterpolationOptionPanel(this,
-				interpolations++));
+		
+		if (collection.interpolations != null 
+				&& collection.interpolations.size() > 0) {
+			for (AbstractInterpolation interpolation : collection.interpolations) {
+				addInterpolationOptionPanel(new InterpolationOptionPanel(this,
+						interpolations++, interpolation));
+			}
+		} else {
+			// provide 3 options
+			addInterpolationOptionPanel(new InterpolationOptionPanel(this,
+					interpolations++));
+			addInterpolationOptionPanel(new InterpolationOptionPanel(this,
+					interpolations++));
+			addInterpolationOptionPanel(new InterpolationOptionPanel(this,
+					interpolations++));
+		}
 		
 		// add them to the intermediate panel
 		intermediatePanel.add(interpolationOptionsPanel);
