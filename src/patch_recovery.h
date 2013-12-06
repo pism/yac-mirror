@@ -298,14 +298,13 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
   *  of the polygon an the barycenter of the vertices.
   *
   *  @param[in]  gauss_order          gauss_order
-  *  @param[in]  num_vertices         number of vertices of the polygon
   *  @param[in]  polygon              containing the xyz vertex coordinates of the target polygon
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
   *  @param[out] transformed_location transformed Gauss quadrature points
   *
  **/
 
-void reference_to_xyz_polygon ( unsigned num_gauss_points, unsigned num_vertices,
+void reference_to_xyz_polygon ( unsigned num_gauss_points,
                                 struct xyz_polygon polygon,
                                 double * reference_location,
                                 double * transformed_location );
