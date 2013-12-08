@@ -290,8 +290,8 @@ public class GuiController {
 		fileStatus = new FileStatus(gui);
 		try {
 			// As a last check: 
-			// gather all coupling information from the model.
-			model.loadCouple();
+			// gather all coupling information from the model. TODO
+//			model.loadCouple();
 			XmlDomHandler.writeCouplingToFile(destination, model.getCoupling());
 			fileStatus.save();
 		} catch (XmlDomHandlerException e) {
@@ -516,11 +516,6 @@ public class GuiController {
 				}
 			}
 		});		
-	}
-
-	@Deprecated
-	private void expandTransientPanel(Align align, int index) {
-		gui.getComponentPanel(align).expandTransientPanel(index);
 	}
 
 	/**

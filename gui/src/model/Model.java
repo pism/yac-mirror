@@ -521,6 +521,9 @@ public class Model {
 		checkIndex(sourceAlign, sourceIndex);
 		try {
 			connections.addConnection(sourceAlign, sourceIndex, targetIndex);
+			List<TransientCouple> updatedTransientCouples = 
+					createTransientCouplesFromConnections();
+			updateCouple(updatedTransientCouples);
 		} catch (IllegalConnectionException e) {
 			ConsoleErrorHandler.error(e);
 		}
@@ -536,6 +539,9 @@ public class Model {
 	 */
 	public void removeConnection(Align align, int index) {
 		connections.removeConnection(align, index);
+		List<TransientCouple> updatedTransientCouples = 
+				createTransientCouplesFromConnections();
+		updateCouple(updatedTransientCouples);
 	}
 
 	public void setCouplingData(Connection connection,
@@ -667,10 +673,6 @@ public class Model {
 			return left;
 		}
 		return right;
-	}
-
-	private Couple getActiveCouple() {
-		return coupling.getCouples().get(activeCoupleId);
 	}
 
 	/**
