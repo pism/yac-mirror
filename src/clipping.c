@@ -936,6 +936,7 @@ static unsigned remove_zero_length_edges(struct point_list * list) {
                           a->vec_coords[2] * b->vec_coords[2])
 
   struct point_list_element * curr = list->first;
+  double const tol = 1e-6;
 
   if (curr == NULL) return 0;
 
@@ -954,16 +955,68 @@ static unsigned remove_zero_length_edges(struct point_list * list) {
 
     // if both points are nearly identical (angle between them is very small)
     if (acos(MIN(DOT_PRODUCT(curr, curr->next), 1.0)) < tol) {
-
-      remove_point(list, curr->next);
+      curr->to_be_removed = 1;
       temp_num_edges--;
+    }
 
-    } else
-      curr = curr->next;
-
+    curr = curr->next;
   }
 
+  remove_points(list);
+
   return temp_num_edges;
+}
+
+static int is_lat_cell(struct point_list * list, unsigned num_edges) {
+
+  struct point_list_element * curr = list->first;
+  int lat_cell = 1;
+
+  for (unsigned i = 0; i < num_edges; ++i, curr = curr->next)
+    lat_cell &= curr->edge_type == LAT_CIRCLE;
+
+  return lat_cell;
+}
+
+static int is_empty_gc_cell(struct point_list * list, unsigned num_edges) {
+
+  double const tol = 1e-6;
+
+  if ((num_edges == 2) &&
+      (list->first->edge_type != LAT_CIRCLE) &&
+      (list->last->edge_type != LAT_CIRCLE))
+    return 1;
+
+  struct point_list_element * curr = list->first;
+    
+  for (unsigned i = 0; i < num_edges; ++i) {
+
+    if (curr->edge_type == LAT_CIRCLE) return 0;
+    curr = curr->next;
+  }
+
+  double ref_norm[3];
+
+  compute_norm_vector(curr->vec_coords, curr->next->vec_coords, ref_norm);
+
+  for (unsigned i = 0; i < num_edges-1; ++i) {
+
+    curr = curr->next;
+
+    double norm[3];
+
+    compute_norm_vector(curr->vec_coords, curr->next->vec_coords, norm);
+
+    if (((fabs(ref_norm[0] - norm[0]) > tol) ||
+         (fabs(ref_norm[1] - norm[1]) > tol) ||
+         (fabs(ref_norm[2] - norm[2]) > tol)) &&
+        ((fabs(ref_norm[0] + norm[0]) > tol) ||
+         (fabs(ref_norm[1] + norm[1]) > tol) ||
+         (fabs(ref_norm[2] + norm[2]) > tol)))
+      return 0;
+  }
+
+  return 1;
 }
 
 static void generate_overlap_cell(struct point_list * list,
@@ -973,11 +1026,10 @@ static void generate_overlap_cell(struct point_list * list,
   //!       great circle --> empty cell
 
   unsigned num_edges = remove_zero_length_edges(list);
-  
+
   if ((num_edges < 2) ||
-      ((num_edges == 2) &&
-       !((list->first->edge_type == LAT_CIRCLE) ^
-         (list->last->edge_type == LAT_CIRCLE)))){
+      is_lat_cell(list, num_edges) ||
+      is_empty_gc_cell(list, num_edges)){
 
     reset_point_list(list);
     return;

@@ -3795,6 +3795,96 @@ int main (void) {
       1);
   }
 
+#ifdef VERBOSE
+  printf ("\n 14.1) example taken from icon toy \n\n");
+#endif
+
+  {
+    test_clipping(
+      // input cells
+      //(struct grid_cell[2]){{.coordinates_x = (double[]){-3.123169,
+      (struct grid_cell[2]){{.coordinates_x = (double[]){ 3.159716,
+                                                          3.141593,
+                                                          3.141593},
+                             .coordinates_y = (double[]){-0.440643,
+                                                         -0.430495,
+                                                         -0.447576},
+                             .edge_type = gc_edges,
+                             .num_corners = 3},
+                            {.coordinates_x = (double[]){3.117049,
+                                                         3.141593,
+                                                         3.141593,
+                                                         3.117049},
+                             .coordinates_y = (double[]){-0.466330,
+                                                         -0.466330,
+                                                         -0.441786,
+                                                         -0.441786},
+                             .edge_type = latlon_edges,
+                             .num_corners = 4}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = NULL,
+                            .coordinates_y = NULL,
+                            .edge_type = NULL,
+                            .num_corners = 0}},
+      // number of reference cells
+      1);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 14.1) example taken from icon toy \n\n");
+#endif
+
+  /* 14.1) source cell test data
+
+     +------+ 2
+     |      |
+     |      |
+     |      |
+     +------+ 0
+     0      2
+  */
+
+  /* target cell test data
+
+     _______
+    |      /  1
+    |    /
+    |  /
+    |/       -1
+    2      4
+  */
+
+  {
+    test_clipping(
+      // input cells
+      //(struct grid_cell[2]){{.coordinates_x = (double[]){-3.123169,
+      (struct grid_cell[2]){{.coordinates_x = (double[]){ 2.0*rad,
+                                                          2.0*rad,
+                                                          4.0*rad},
+                             .coordinates_y = (double[]){-1.0*rad,
+                                                          1.0*rad,
+                                                          1.0*rad},
+                             .edge_type = gc_edges,
+                             .num_corners = 3},
+                            {.coordinates_x = (double[]){0.0*rad,
+                                                         2.0*rad,
+                                                         2.0*rad,
+                                                         0.0*rad},
+                             .coordinates_y = (double[]){0.0*rad,
+                                                         0.0*rad,
+                                                         2.0*rad,
+                                                         2.0*rad},
+                             .edge_type = latlon_edges,
+                             .num_corners = 4}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = NULL,
+                            .coordinates_y = NULL,
+                            .edge_type = NULL,
+                            .num_corners = 0}},
+      // number of reference cells
+      1);
+  }
+
   return TEST_EXIT_CODE;
 }
 
