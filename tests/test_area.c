@@ -38,6 +38,7 @@
 #include "clipping.h"
 #include "area.h"
 #include "tests.h"
+#include "geometry.h"
 
 //#define VERBOSE
 
@@ -631,6 +632,101 @@ int main (void) {
     area = huiliers_area(cell);
       if (fabs(ref_area - area) > area_tol)
         PUT_ERR("huiliers_area accuracy check with reg grid cell\n");
+  }
+
+  { // concave cell
+
+    struct point intersections[2];
+
+    if (!intersect((struct edge){.points[0] = {.lon = 20.0*rad,
+                                               .lat = 59.0*rad},
+                                 .points[1] = {.lon =  0.0*rad,
+                                               .lat = 80.0*rad},
+                                 .edge_type = GREAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon =   0.0*rad,
+                                               .lat =  60.0*rad},
+                                 .points[1] = {.lon =  20.0*rad,
+                                               .lat =  60.0*rad},
+                                 .edge_type = LAT_CIRCLE},
+                     intersections+0))
+      return EXIT_FAILURE;
+    if (!intersect((struct edge){.points[0] = {.lon =  20.0*rad,
+                                               .lat =  59.0*rad},
+                                 .points[1] = {.lon = -20.0*rad,
+                                               .lat =  59.0*rad},
+                                 .edge_type = GREAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon =   0.0*rad,
+                                               .lat =  60.0*rad},
+                                 .points[1] = {.lon =  20.0*rad,
+                                               .lat =  60.0*rad},
+                                 .edge_type = LAT_CIRCLE},
+                     intersections+1))
+      return EXIT_FAILURE;
+
+    struct grid_cell partial_ref_cell = {.coordinates_x = (double[]){20.0*rad,
+                                                                     intersections[0].lon,
+                                                                     intersections[1].lon},
+                                         .coordinates_y = (double[]){59.0*rad,
+                                                                     60.0*rad,
+                                                                     60.0*rad},
+                                         .edge_type = (enum edge_type[]){GREAT_CIRCLE,
+                                                                         LAT_CIRCLE,
+                                                                         GREAT_CIRCLE},
+                                         .num_corners = 3}; // this cell is convex
+    double partial_area = pole_area(partial_ref_cell);
+
+    if (fabs(partial_area - huiliers_area(partial_ref_cell)) > area_tol)
+      PUT_ERR("pole_area != huiliers_area for convex cell");
+
+    double ref_area = 2 * partial_area;
+
+    struct grid_cell cells[2] = {{.coordinates_x = (double[]){20.0*rad,
+                                                               intersections[0].lon,
+                                                               intersections[1].lon,
+                                                              -intersections[1].lon,
+                                                              -intersections[0].lon,
+                                                              -20.0*rad},
+                                  .coordinates_y = (double[]){59.0*rad,
+                                                              60.0*rad,
+                                                              60.0*rad,
+                                                              60.0*rad,
+                                                              60.0*rad,
+                                                              59.0*rad},
+                                  .edge_type = (enum edge_type[]){GREAT_CIRCLE,
+                                                                  LAT_CIRCLE,
+                                                                  GREAT_CIRCLE,
+                                                                  LAT_CIRCLE,
+                                                                  GREAT_CIRCLE,
+                                                                  GREAT_CIRCLE},
+                                  .num_corners = 6},
+                                 {.coordinates_x = (double[]){20.0*rad,
+                                                               intersections[0].lon,
+                                                              -intersections[0].lon,
+                                                              -20.0*rad,
+                                                              -intersections[1].lon,
+                                                               intersections[1].lon},
+                                  .coordinates_y = (double[]){59.0*rad,
+                                                              60.0*rad,
+                                                              60.0*rad,
+                                                              59.0*rad,
+                                                              60.0*rad,
+                                                              60.0*rad},
+                                  .edge_type = (enum edge_type[]){GREAT_CIRCLE,
+                                                                  LAT_CIRCLE,
+                                                                  GREAT_CIRCLE,
+                                                                  GREAT_CIRCLE,
+                                                                  LAT_CIRCLE,
+                                                                  GREAT_CIRCLE},
+                                  .num_corners = 6}};
+
+    for (int i = 0; i < 2; ++i) {
+      if (fabs(pole_area(cells[i]) - ref_area) > area_tol)
+        PUT_ERR("pole_area accuracy check with concave cell\n");
+
+      // huiliers_area does not work for concave cells
+      //if (fabs(huiliers_area(cells[i]) - ref_area) > area_tol)
+      //  PUT_ERR("huiliers_area accuracy check with concave cell\n");
+    }
   }
 
   return TEST_EXIT_CODE;
