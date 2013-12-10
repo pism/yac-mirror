@@ -99,9 +99,9 @@ unsigned int component_get_global_id(struct component * comp) {
    return comp->global_comp_id;
 }
 
-struct communicator component_get_communicator(struct component * comp) {
+struct communicator * component_get_communicator(struct component * comp) {
 
-   return comp->communicator;
+   return &comp->communicator;
 }
 
 void component_delete(struct component * comp) {

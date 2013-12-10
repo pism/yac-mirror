@@ -75,7 +75,7 @@ int main (void) {
       struct component * components[1];
       char * component_names[2] = {"comp_1", "comp_2"};
       unsigned component_id;
-      struct communicator component_comm;
+      struct communicator * component_comm;
 
       components[0] = component_new(component_names[rank >> 1]);
       component_id = pointer_to_unique_id(components[0]);
@@ -96,8 +96,7 @@ int main (void) {
       int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
       unsigned corner_is_on_rank[3][4] = {{-1,-1,-1,1},{0,-1,-1,-1},{-1,-1,-1,-1}};
 
-      init_subdomain_unstruct(&subdomain, grid,
-                              component_get_communicator(components[0]),
+      init_subdomain_unstruct(&subdomain, grid, *component_comm,
                               global_corner_ids[rank], corner_is_on_rank[rank],
                               global_cell_ids[rank], &cell_is_on_rank,
                               NULL, NULL);
@@ -106,7 +105,7 @@ int main (void) {
       struct subdomain * subdomains[1] = {&subdomain};
       char * domain_name[2] = {"comp_1grid1", "comp_2grid2"};
 
-      init_domain(&domain, &component_comm, subdomains, 1,
+      init_domain(&domain, component_comm, subdomains, 1,
                   domain_name[rank>>1]);
       enddef_domain(&domain);
 
@@ -149,7 +148,7 @@ int main (void) {
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       unsigned component_id;
-      struct communicator component_comm;
+      struct communicator * component_comm;
 
       components[0] = component_new(component_names[rank]);
       component_id = pointer_to_unique_id(components[0]);
@@ -169,7 +168,7 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, component_comm,
+      init_subdomain_unstruct(&subdomain, grid, *component_comm,
                               global_corner_ids, corner_is_on_rank,
                               global_cell_ids, cell_is_on_rank,
                               NULL, NULL);
@@ -178,7 +177,7 @@ int main (void) {
       struct subdomain * subdomains[1] = {&subdomain};
       char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
 
-      init_domain(&domain, &(component_comm), subdomains, 1,
+      init_domain(&domain, component_comm, subdomains, 1,
                   domain_name[rank]);
       enddef_domain(&domain);
 
@@ -223,7 +222,7 @@ int main (void) {
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       unsigned component_id;
-      struct communicator component_comm;
+      struct communicator * component_comm;
 
       components[0] = component_new(component_names[rank]);
       component_id = pointer_to_unique_id(components[0]);
@@ -243,7 +242,7 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, component_comm,
+      init_subdomain_unstruct(&subdomain, grid, *component_comm,
                               global_corner_ids, corner_is_on_rank,
                               global_cell_ids, cell_is_on_rank,
                               NULL, NULL);
@@ -252,7 +251,7 @@ int main (void) {
       struct subdomain * subdomains[1] = {&subdomain};
       char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
 
-      init_domain(&domain, &(component_comm), subdomains, 1,
+      init_domain(&domain, component_comm, subdomains, 1,
                   domain_name[rank]);
       enddef_domain(&domain);
 
@@ -308,7 +307,7 @@ int main (void) {
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       unsigned component_id;
-      struct communicator component_comm;
+      struct communicator * component_comm;
 
       components[0] = component_new(component_names[rank]);
       component_id = pointer_to_unique_id(components[0]);
@@ -328,7 +327,7 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, component_comm,
+      init_subdomain_unstruct(&subdomain, grid, *component_comm,
                               global_corner_ids, corner_is_on_rank,
                               global_cell_ids, cell_is_on_rank,
                               NULL, NULL);
@@ -337,7 +336,7 @@ int main (void) {
       struct subdomain * subdomains[1] = {&subdomain};
       char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
 
-      init_domain(&domain, &(component_comm), subdomains, 1,
+      init_domain(&domain, component_comm, subdomains, 1,
                   domain_name[rank]);
       enddef_domain(&domain);
 

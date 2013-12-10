@@ -52,7 +52,7 @@ struct component * component_new(char const * name);
 
 const char * component_get_name(struct component * component);
 unsigned int component_get_global_id(struct component * comp);
-struct communicator component_get_communicator(struct component * comp);
+struct communicator * component_get_communicator(struct component * comp);
 
 void component_delete(struct component * component);
 
