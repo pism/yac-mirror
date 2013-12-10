@@ -87,9 +87,6 @@ static void generate_point_list(struct point_list * list, struct grid_cell cell)
 static struct point_list_element *
 get_free_point_list_element(struct point_list * list);
 
-static void remove_point(struct point_list * list,
-                         struct point_list_element * element);
-
 static void remove_points(struct point_list * list);
 
 static void free_point_list(struct point_list * list);
@@ -828,31 +825,6 @@ get_free_point_list_element(struct point_list * list) {
   element->to_be_removed = 0;
 
   return element;
-}
-
-static void remove_point(struct point_list * list,
-                         struct point_list_element * element) {
-
-  if (list->first == NULL) return;
-
-  struct point_list_element * curr = list->first;
-
-  while (curr->next != element) curr = curr->next;
-
-  if (element == list->first) list->first = list->first->next;
-  if (element == list->last) list->last = curr;
-
-  // list is now empty
-  if (list->first == element) {
-
-    list->first = NULL;
-    list->last = NULL;
-  }
-
-  curr->next = element->next;
-
-  element->next = list->free_elements;
-  list->free_elements = element;
 }
 
 static void remove_points(struct point_list * list) {
