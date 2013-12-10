@@ -1,5 +1,5 @@
 /**
- * @file test_interpolation_method_avg.c
+ * @file test_interpolation_method_patch.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -60,7 +60,7 @@ delete_interpolation_method_data_request_stack(
 
 int main (void) {
 
-   static double tol = 1.0e-10;
+   static double tol = 1.0e-8;
 
    unsigned i, j;
 
@@ -112,6 +112,11 @@ int main (void) {
          coordinates_y_src[i] *= rad;
       }
 
+      for ( unsigned i = 0; i < 2; ++i ) {
+         coordinates_x_src_point[i] *= rad;
+         coordinates_y_src_point[i] *= rad;
+      }
+
       grid_src = reg2d_grid_new(coordinates_x_src, coordinates_y_src, num_cells_src, cyclic_src);
 
       struct subdomain subdomain_src;
@@ -122,9 +127,9 @@ int main (void) {
       unsigned cell_is_on_rank_src[4] = {-1,-1,-1,-1};
 
       init_subdomain_unstruct ( &subdomain_src, grid_src, comm_named_src,
-			                       global_corner_ids_src, corner_is_on_rank_src,
-			                       global_cell_ids_src, cell_is_on_rank_src,
-			                       NULL, NULL);
+                                global_corner_ids_src, corner_is_on_rank_src,
+                                global_cell_ids_src, cell_is_on_rank_src,
+                                NULL, NULL );
 
       struct domain l_domain_src;
 
@@ -142,8 +147,8 @@ int main (void) {
       double coordinates_x_tgt[2] = {-0.5*rad,0.5*rad};
       double coordinates_y_tgt[2] = {-0.5*rad,0.5*rad};
 
-      double coordinates_x_tgt_point[1] = {0.0};
-      double coordinates_y_tgt_point[1] = {0.0};
+      double coordinates_x_tgt_point[1] = {0.0*rad};
+      double coordinates_y_tgt_point[1] = {0.0*rad};
 
       grid_tgt = reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt, num_cells_tgt, cyclic_tgt);
 
@@ -155,9 +160,9 @@ int main (void) {
       unsigned cell_is_on_rank_tgt[1] = {-1};
 
       init_subdomain_unstruct( &subdomain_tgt, grid_tgt, comm_named_tgt,
-			                      global_corner_ids_tgt, corner_is_on_rank_tgt,
-			                      global_cell_ids_tgt, cell_is_on_rank_tgt,
-			                      NULL, NULL);
+                               global_corner_ids_tgt, corner_is_on_rank_tgt,
+                               global_cell_ids_tgt, cell_is_on_rank_tgt,
+                               NULL, NULL );
 
       struct domain l_domain_tgt;
 
@@ -214,78 +219,86 @@ int main (void) {
       //----------------------------------------
 
       struct interpolation_method * method_patch;
-      unsigned polynom_order = 3;
-      unsigned gauss_order = 1;
 
-      method_patch = new_interpolation_method_patch(search[0], field_src, polynom_order, gauss_order, 0);
+      for ( unsigned polynom_order = 0; polynom_order < 4; ++polynom_order ) {
+        for ( unsigned gauss_order = 1; gauss_order < 8; ++gauss_order ) {
 
-      //----------
-      // do search
-      //----------
+          method_patch = new_interpolation_method_patch ( search[0], field_src, polynom_order, gauss_order, 0 );
 
-      struct interpolation_method * method_stack[2] = {method_patch, NULL};
-      struct interpolation_plan_element * interpolation_plan_element_stack[2] = {NULL, NULL};
-      int global_ids[1] = {0};
-      unsigned num_points = 1;
-      unsigned num_interpolated_points[1];
+          //----------
+          // do search
+          //----------
 
-      do_search_interpolation_method(method_stack, interpolation_plan_element_stack,
-                                     global_ids, NULL, NULL, CELL, num_points,
-                                     num_interpolated_points, 1);
-      enddef_interpolation_method(method_stack);
+          struct interpolation_method * method_stack[2] = {method_patch, NULL};
+          struct interpolation_plan_element * interpolation_plan_element_stack[2] = {NULL, NULL};
+          int global_ids[1] = {0};
+          unsigned num_points = 1;
+          unsigned num_interpolated_points[1];
 
-      //---------------------
-      // do the interpolation
-      //---------------------
+          do_search_interpolation_method ( method_stack, interpolation_plan_element_stack, global_ids,
+                                           coordinates_x_tgt_point, coordinates_y_tgt_point,
+                                           CELL, num_points, num_interpolated_points, 1 );
 
-      double in_data_raw[4] = {1,2,3,4};
-      double * subdomain_in_data[1] = {in_data_raw};
-      double ** in_data[2] = {NULL, subdomain_in_data};
-      double send_buffer[1];
+          enddef_interpolation_method(method_stack);
 
-      execute_interpolation_plan_element(interpolation_plan_element_stack,
-                                         in_data, send_buffer);
+          //---------------------
+          // do the interpolation
+          //---------------------
 
-      //---------------------------------
-      // testing results of interpolation
-      //---------------------------------
+          double in_data_raw[4] = {1,2,3,4};
+          double * subdomain_in_data[1] = {in_data_raw};
+          double ** in_data[2] = {NULL, subdomain_in_data};
+          double send_buffer[1];
 
-      struct interpolation_method_data_request data_request_;
-      struct interpolation_method_data_request * data_request = &data_request_;
+          execute_interpolation_plan_element ( interpolation_plan_element_stack,
+                                               in_data, send_buffer);
 
-      get_source_exchange_data_interpolation_method(method_stack, &data_request, 1);
+          //---------------------------------
+          // testing results of interpolation
+          //---------------------------------
 
-      struct interpolation_method_data_request ref_data_request = {0, NULL, NULL};
+          struct interpolation_method_data_request data_request_;
+          struct interpolation_method_data_request * data_request = &data_request_;
 
-      check_data_request(data_request, &ref_data_request, 1);
+          get_source_exchange_data_interpolation_method ( method_stack, &data_request, 1 );
 
-      unsigned ref_num_interpolated_points = 1;
-      int ref_global_ids[1] = {0};
-      double ref_out_data[1] = {2.5};
+          struct interpolation_method_data_request ref_data_request = {0, NULL, NULL};
 
-      if (ref_num_interpolated_points != num_interpolated_points[0])
-         PUT_ERR("wrong number of interpolated points\n");
+          check_data_request(data_request, &ref_data_request, 1);
 
-      if (ref_global_ids[0] != global_ids[0])
-         PUT_ERR("wrong global id order\n");
+          unsigned ref_num_interpolated_points = 1;
+          int ref_global_ids[1] = {0};
+          double ref_out_data[1] = {2.5};
 
-      if ( fabs(send_buffer[0]-ref_out_data[0]) > tol )
-         PUT_ERR("wrong result buffer\n");
+          if (ref_num_interpolated_points != num_interpolated_points[0])
+            PUT_ERR("wrong number of interpolated points\n");
 
-      //---------------
-      // cleanup
-      //---------------
+          if (ref_global_ids[0] != global_ids[0])
+            PUT_ERR("wrong global id order\n");
 
-      for (i = 0; i < sizeof(method_stack) /
-                      sizeof(method_stack[0]); ++i)
-         if (method_stack[i] != NULL)
-            delete_interpolation_method(method_stack[i]);
-      for (i = 0; i < sizeof(interpolation_plan_element_stack) /
-                      sizeof(interpolation_plan_element_stack[0]); ++i) {
-         free_interpolation_plan_element(interpolation_plan_element_stack[i]);
-         free(interpolation_plan_element_stack[i]);
-      }
-      delete_interpolation_method_data_request_stack(data_request, 1);
+          if ( fabs(send_buffer[0]-ref_out_data[0]) > tol )
+            PUT_ERR("wrong result buffer\n");
+#ifdef VERBOSE
+          printf ("send_data %f; reference %f \n", send_buffer[0], ref_out_data[0] );
+#endif
+          //---------------
+          // cleanup
+          //---------------
+
+          for (i = 0; i < sizeof(method_stack) /
+                 sizeof(method_stack[0]); ++i)
+            if (method_stack[i] != NULL)
+              delete_interpolation_method(method_stack[i]);
+          for (i = 0; i < sizeof(interpolation_plan_element_stack) /
+                 sizeof(interpolation_plan_element_stack[0]); ++i) {
+            free_interpolation_plan_element(interpolation_plan_element_stack[i]);
+            free(interpolation_plan_element_stack[i]);
+          }
+
+          delete_interpolation_method_data_request_stack(data_request, 1);
+
+        } // gauss_order
+      } // polynom_order
 
       coupling_field_delete(field_src);
 

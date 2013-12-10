@@ -178,7 +178,7 @@ unsigned get_number_of_quadrature_points ( unsigned order );
   *
  **/
 
-unsigned get_nbr_polynomial_coefficients ( int order );
+unsigned get_num_polynomial_coefficients ( unsigned order );
 
 /**  Conversion of Gaussian Quadrature points in 3D
   *
@@ -203,14 +203,14 @@ unsigned get_nbr_polynomial_coefficients ( int order );
   *  http://people.sc.fsu.edu/~jburkardt/presentations/cg_lab_mapping_triangles.pdf
   *
   *
-  *  @param[in]  nbr_points           number of points to be transformed
+  *  @param[in]  num_points           number of points to be transformed
   *  @param[in]  triangle             containing the xyz vertex coordinates of the target triangle
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
   *  @param[out] transformed_location transformed Gauss quadrature points
   *
  **/
 
-void reference_to_xyz_triangle ( unsigned nbr_points, struct xyz_triangle triangle,
+void reference_to_xyz_triangle ( unsigned num_points, struct xyz_triangle triangle,
                                  double * reference_location,
                                  double * transformed_location );
 
@@ -231,14 +231,14 @@ void reference_to_xyz_triangle ( unsigned nbr_points, struct xyz_triangle triang
   *  http://people.sc.fsu.edu/~jburkardt/presentations/cg_lab_mapping_triangles.pdf
   *
   *
-  *  @param[in]  nbr_points           number of points to be transformed
+  *  @param[in]  num_points           number of points to be transformed
   *  @param[in]  triangle             containing the xyz vertex coordinates of the target triangle
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
   *  @param[out] transformed_location transformed Gauss quadrature points
   *
  **/
 
-void xyz_triangle_to_reference ( unsigned nbr_points,  struct xyz_triangle triangle,
+void xyz_triangle_to_reference ( unsigned num_points,  struct xyz_triangle triangle,
                                  double * reference_location,
                                  double * transformed_location );
 
@@ -258,14 +258,14 @@ void xyz_triangle_to_reference ( unsigned nbr_points,  struct xyz_triangle trian
   *
   *  (first pubished by Michael Faux and John Pratt, 1979: Computational geometry for design and manufacture)
 
-  *  @param[in]  nbr_points           number of points to be transformed
+  *  @param[in]  num_points           number of points to be transformed
   *  @param[in]  cell                 containing the vertex coordinates of the target quadrilateral
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
   *  @param[out] transformed_location transformed Gauss quadrature points
   *
  **/
 
-void reference_to_xy_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
+void reference_to_xy_quadrilateral ( unsigned num_points, struct grid_cell cell,
                                      double * reference_location,
                                      double * transformed_location );
 
@@ -316,14 +316,14 @@ void reference_to_xyz_polygon ( unsigned num_gauss_points,
   *  to later solve Pa = b.
   *  
   *  @param[in]  order        order of the polynomial ( 0 | 1 | 2 | 3 ), determines the number of columns
-  *  @param[in]  nbr_rows     number of rows of P, i.e. the number of coordinates
+  *  @param[in]  num_rows     number of rows of P, i.e. the number of coordinates
   *  @param[in]  coordinates  cartesian coordinates
   *  @param[in]  reference    reference by which the patch will be shifted
   *  @param[out] PT           returned matrix
   *
  **/
 
-void set_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordinates, double * reference, double *PT );
+void set_polynomial_terms ( unsigned order, unsigned num_rows, double * coordinates, double * reference, double *PT );
 
 /**  Determine the unknown coefficients used a least square fit
   *
@@ -331,42 +331,42 @@ void set_polynomial_terms ( unsigned order, unsigned nbr_rows, double * coordina
   *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
   *  to later solve Pa = b.
   *  
-  *  @param[in]  nbr_points  number of sampling (Gauss) points
-  *  @param[in]  nbr_coeff   number of coefficients of the polynomial
+  *  @param[in]  num_points  number of sampling (Gauss) points
+  *  @param[in]  num_coeff   number of coefficients of the polynomial
   *  @param[in]  PT          polynomial terms x, y, z, xyz, ... for locations of Gauss points
   *  @param[out] a           unknown coefficients
   *  @param[in]  b           value at Gauss points
   *
  **/
 
-void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff, double *PT, double *a, double *b );
+void get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff, double *PT, double *a, double *b );
 
-/**  Returns the nbr_cells weights for a given target location in the patch
+/**  Returns the num_cells weights for a given target location in the patch
   *
-  *  @param[in] nbr_points       number of patch points for the polynomial
-  *  @param[in] nbr_coeff        number of coefficients of the polynomial
-  *  @param[in] nbr_cells        number of cells in the patch
-  *  @param[in] nbr_gausspoints  number of gauss points per cell
+  *  @param[in] num_points       number of patch points for the polynomial
+  *  @param[in] num_coeff        number of coefficients of the polynomial
+  *  @param[in] num_cells        number of cells in the patch
+  *  @param[in] num_gausspoints  number of gauss points per cell
   *  @param[in] Pt               polynomial terms evaluated at target location
   *  @param[in] PT               matrix containing the polynomial terms evaluated at patch points
   *  @param[in] weight           weights for target point point
   *
  **/
 
-void patch_P0weights ( unsigned nbr_points, unsigned nbr_coeff, unsigned nbr_cells, unsigned nbr_gausspoints, double *Pt, double *PT, double *weight );
+void patch_P0weights ( unsigned num_points, unsigned num_coeff, unsigned num_cells, unsigned * num_gausspoints, double *Pt, double *PT, double *weight );
 
 /**  Returns the value at a given target location in the patch
   *
-  *  takes nbr_points weights calculated by patch_weights and the nbr_points
+  *  takes num_points weights calculated by patch_weights and the num_points
   *  functions values at the patch points.
   *
-  *  @param[in] nbr_cells   number of cells in the patch
-  *  @param[in] weight      weights[nbr_cells] for target point
+  *  @param[in] num_cells   number of cells in the patch
+  *  @param[in] weight      weights[num_cells] for target point
   *  @param[in] fi          function values at cells
   *
  **/
 
-double patch_P0value ( unsigned nbr_cells, double *weight, double *fi );
+double patch_P0value ( unsigned num_cells, double *weight, double *fi );
 
 /**  Returns a value at a given location in the patch
   *
@@ -374,15 +374,15 @@ double patch_P0value ( unsigned nbr_cells, double *weight, double *fi );
   *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
   *  to later solve Pa = b.
   *  
-  *  @param[in] nbr_points  number of patch points for the polynomial
-  *  @param[in] nbr_coeff   number of coefficients of the polynomial
+  *  @param[in] num_points  number of patch points for the polynomial
+  *  @param[in] num_coeff   number of coefficients of the polynomial
   *  @param[in] Pt          polynomial terms evaluated at target location
   *  @param[in] PT          matrix containing the polynomial terms evaluated at patch points
   *  @param[in] fi          function values at patch points
   *
  **/
 
-double patch_value_alt1 ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, double *PT, double *fi );
+double patch_value_alt1 ( unsigned num_points, unsigned num_coeff, double *Pt, double *PT, double *fi );
 
 /**  Returns a value at a given location in the patch
   *
@@ -390,13 +390,13 @@ double patch_value_alt1 ( unsigned nbr_points, unsigned nbr_coeff, double *Pt, d
   *  polynomial the linear, quadratic and cubic terms for the matrix P are calculated
   *  to later solve Pa = b.
   *  
-  *  @param[in] nbr_coeff   number of coefficients of the polynomial
+  *  @param[in] num_coeff   number of coefficients of the polynomial
   *  @param[in] PT          transposed of matrix P containing the polynomial terms
   *  @param[in] a           coefficients of the polynomial
   *
  **/
 
-double patch_value_alt2 ( unsigned nbr_coeff, double *PT, double *a );
+double patch_value_alt2 ( unsigned num_coeff, double *PT, double *a );
 
 /**  Linear algebra: calculates the inverse of a matrix a of dim n x n.
   *

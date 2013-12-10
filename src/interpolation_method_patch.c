@@ -136,7 +136,6 @@ struct overlap {
   int local_cell_id;            //!< local source cell ID
   int rank;                     //!< source cell rank
   struct grid_cell SourceCell;  //!< complete source cell info
-  double * weight;              //!< source cell partial weights
 };
 
 //! contains all information the is relevant for the interpolation of a single
@@ -146,7 +145,7 @@ struct weight_provenance {
   int master_rank;              //!< rank of the source process that is
                                 //!< responsible for interpolating this
                                 //!< target cell
-  int nbr_servant_ranks;        //!< number of source processes (not including
+  int num_servant_ranks;        //!< number of source processes (not including
                                 //!< the master) that have cells, which have
                                 //!< an overlap with the target cell (this is
                                 //!< only available on the respective master)
@@ -154,15 +153,16 @@ struct weight_provenance {
                                 //!< the master) that have cells, which have
                                 //!< an overlap with the target cell (this is
                                 //!< only available on the respective master)
-  int nbr_overlaps;             //!< total number of overlaps
+  int num_overlaps;             //!< total number of overlaps
   struct overlap * overlaps;    //!< array containing information on all
                                 //!< overlaps
+  double * weight;              //!< source cell partial weights
   int cell_can_be_interpolated; //!< flag that indicates whether the target
                                 //!< cell can be interpolated
 };
 
 struct send_buffer {
-  unsigned npa_buffer_size;         //!< size of nbr_patch_cells array
+  unsigned npa_buffer_size;         //!< size of num_patch_cells array
   unsigned tid_buffer_size;         //!< size of target_cell_id array
   unsigned sid_buffer_size;         //!< size of source_cell_id array
   unsigned s_buffer_size;           //!< size of source cell vertices array
@@ -172,7 +172,7 @@ struct send_buffer {
   int * source_cell_num_vertices;   //!< number of vertices in each source cell
   int * source_cell_id;             //!< source cell ids
   int * target_cell_id;             //!< target cell ids
-  int * nbr_source_cells;           //!< number of source cells per target cell
+  int * num_source_cells;           //!< number of source cells per target cell
   double * source_cell_vertices;    //!< source cell coordinates
 };
 
@@ -338,7 +338,8 @@ new_interpolation_method_patch ( struct global_search * search,
                                  struct coupling_field * field,
                                  int polynom_order, int gauss_order, unsigned points_idx ) {
 
-  return new_interpolation_method_patch_mask(search, field, polynom_order, gauss_order, points_idx, PATCH_IGNORE);
+  return new_interpolation_method_patch_mask(search, field, polynom_order,
+                                             gauss_order, points_idx, PATCH_IGNORE);
 }
 
 // -----------------------------------------------------------------------------
@@ -451,7 +452,6 @@ void reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordi
   }
 }
 
-
 // -----------------------------------------------------------------------------
 
 struct search_data_patch {
@@ -486,7 +486,7 @@ static void get_num_sampling_points ( struct weight_provenance weight_provenance
                                       unsigned *num_polygons ) {
 
    unsigned i;
-   unsigned num_source_cells = weight_provenance.nbr_overlaps;
+   unsigned num_source_cells = weight_provenance.num_overlaps;
 
    *num_cells           = 0;
    *num_polygons        = 0;
@@ -553,14 +553,22 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
             data->y_coordinates[new_num_cells] = data->y_coordinates[i];
 
         }
-
         ++new_num_cells;
 
       } else {
 
         // if a cell is to be removed
 
+        for ( j = 0; j < data->weight_provenance[i].num_overlaps; ++j ) {
+          free(data->weight_provenance[i].overlaps[j].SourceCell.coordinates_x);
+          free(data->weight_provenance[i].overlaps[j].SourceCell.coordinates_y);
+          free(data->weight_provenance[i].overlaps[j].SourceCell.edge_type);
+        }
+
+        data->weight_provenance[i].num_overlaps = 0;
+
         free (data->weight_provenance[i].overlaps);
+        free (data->weight_provenance[i].weight);
         free (data->weight_provenance[i].servant_ranks);
 
       }
@@ -572,6 +580,7 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
     data->num_cells = new_num_cells;
   }
 }
+
 // -----------------------------------------------------------------------------
 
 /**
@@ -610,7 +619,7 @@ check_for_remote_cells ( unsigned * num_remote_cells,
 
   for ( i = 0; i < *(data->num_interpolated_cells); ++i ) {
 
-    for  ( k = 0; k < weight_provenance[i].nbr_overlaps; ++k ) {
+    for  ( k = 0; k < weight_provenance[i].num_overlaps; ++k ) {
 
       if ( weight_provenance[i].overlaps[k].rank != comm_rank ) {
 
@@ -670,7 +679,7 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
   domain = get_coupling_field_domain(method_patch->field);
   points_idx = method_patch->points_idx;
 
-  unsigned i, n;
+  unsigned i, j, n;
 
   unsigned * src_indices;
   unsigned * num_src_per_tgt;
@@ -685,19 +694,28 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
   int comm_rank = get_comm_rank(*comm);
 
   for (n = 0; n < *(data->num_interpolated_cells); ++n ) {
-    num_src_per_tgt[n] = weight_provenance[n].nbr_overlaps;
-    num_total_weights += weight_provenance[n].nbr_overlaps;
+    num_src_per_tgt[n] = weight_provenance[n].num_overlaps;
+    num_total_weights += weight_provenance[n].num_overlaps;
   }
 
+  // store weights in a single stream
   weights = malloc(num_total_weights * sizeof(*weights));
   src_indices = malloc(3 * num_total_weights * sizeof(*src_indices));
+
+  j = 0;
+  for (n = 0; n < *(data->num_interpolated_cells); ++n ) {
+    for ( i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
+      weights[j] = weight_provenance[n].weight[i];
+      ++j;
+    }
+  }
 
   // loop over all target cells that can be interpolated by this process
 
   for ( n = 0, num_src_indices = 0; n < *(data->num_interpolated_cells); ++n ) {
 
     // store requests to other source processes if necessary
-    for ( i = 0; i < weight_provenance[n].nbr_overlaps; ++i ) {
+    for ( i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
 
       if ( weight_provenance[n].overlaps[i].rank != comm_rank ) {
 
@@ -717,9 +735,9 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
       } else {
 
         // we have the source cell data in our own subdomain
-        src_indices[3*num_src_indices+0] = weight_provenance[n].overlaps[i].subdomain_id + 1; // source subdomain ID + 1
+        src_indices[3*num_src_indices+0] = weight_provenance[n].overlaps[i].subdomain_id + 1;
         src_indices[3*num_src_indices+1] = points_idx;
-        src_indices[3*num_src_indices+2] = weight_provenance[n].overlaps[i].local_cell_id;    // local source cell ID
+        src_indices[3*num_src_indices+2] = weight_provenance[n].overlaps[i].local_cell_id;
       }
 
       num_src_indices++;
@@ -778,10 +796,9 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
 
   // if not all cells can be interpolated
 
-  unsigned num_cells = data->num_cells;
   unsigned num_interpolated_cells = data->num_interpolated_cells[0];
 
-  if (num_interpolated_cells != num_cells) {
+  if (num_interpolated_cells != data->num_cells) {
 
     // The criteria for cell_can_be_interpolated needs to be revised
     // Note that masks of source cells are not yet communicated to the master
@@ -790,7 +807,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
     // move cells to the end for further treatment that cannot be interpolated
 
     reorder_cells ( data->global_ids, data->x_coordinates, data->y_coordinates,
-                    data->weight_provenance, num_cells, num_interpolated_cells );
+                    data->weight_provenance, data->num_cells, num_interpolated_cells );
   }
 
   //--------------------------------------------------------------------
@@ -819,15 +836,18 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   unsigned abscissa_3d_size = 0;
   unsigned abscissa_3d_maxsize = 0;
 
-  struct xyz_triangle *cell;
+  struct xyz_triangle *triangle;
   struct xyz_polygon *polygon;
 
-  unsigned cell_maxsize = 0;
+  unsigned triangle_maxsize = 0;
   unsigned polygon_maxsize = 0;
 
   double * sampling_points;
   unsigned sampling_points_size = 0;
   unsigned sampling_points_maxsize = 0;
+
+  unsigned *num_total_gausspoints;
+  unsigned gausspoints_maxsize = 0;
 
   double *PT;
   unsigned PT_size = 0;
@@ -836,13 +856,14 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   double *PT_target;
   unsigned PT_target_maxsize = 0;
 
-  abscissa = malloc ( abscissa_maxsize * sizeof(abscissa) );
-  abscissa_3d = malloc ( abscissa_maxsize * sizeof(abscissa_3d) );
-  sampling_points = malloc ( sampling_points_maxsize * sizeof(sampling_points) );
-  cell = malloc ( cell_maxsize * sizeof(cell) );
-  polygon = malloc ( polygon_maxsize * sizeof(polygon) );
-  PT = malloc ( PT_maxsize * sizeof(PT) );
-  PT_target = malloc ( PT_target_maxsize * sizeof(PT_target) );
+  abscissa              = malloc ( abscissa_maxsize * sizeof(*abscissa) );
+  abscissa_3d           = malloc ( abscissa_maxsize * sizeof(*abscissa_3d) );
+  sampling_points       = malloc ( sampling_points_maxsize * sizeof(*sampling_points) );
+  triangle              = malloc ( triangle_maxsize * sizeof(*triangle) );
+  polygon               = malloc ( polygon_maxsize * sizeof(*polygon) );
+  num_total_gausspoints = malloc ( gausspoints_maxsize * sizeof(*num_total_gausspoints) );
+  PT                    = malloc ( PT_maxsize * sizeof(*PT) );
+  PT_target             = malloc ( PT_target_maxsize * sizeof(*PT_target) );
 
   for ( n = 0; n < data->num_cells; ++n ) {
 
@@ -851,15 +872,16 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        int polynom_order = method_patch->polynom_order;
        int gauss_order   = method_patch->gauss_order;
 
-       unsigned num_cells           = 0;
+       unsigned num_triangles       = 0;
        unsigned num_polygons        = 0;
        unsigned num_sampling_points = 0;
 
-       unsigned num_source_cells    = data->weight_provenance[n].nbr_overlaps;
+       unsigned num_source_cells    = data->weight_provenance[n].num_overlaps;
        unsigned num_gauss_points    = get_number_of_quadrature_points (gauss_order);
-       unsigned num_coeff           = get_nbr_polynomial_coefficients ( polynom_order );
+       unsigned num_coeff           = get_num_polynomial_coefficients ( polynom_order );
 
-       get_num_sampling_points ( data->weight_provenance[n], num_gauss_points, &num_sampling_points, &num_cells, &num_polygons);
+       get_num_sampling_points ( data->weight_provenance[n], num_gauss_points,
+                                 &num_sampling_points, &num_triangles, &num_polygons);
 
        // Here we some place to play around. In bays or close to a coast
        // (num_source_cells < 3) we could also keep the Gauss order low
@@ -867,18 +889,18 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        // or constant.
 
        // increase gauss order to get more points for the fit
-       while ( num_sampling_points < 2*num_coeff && gauss_order < 7 ) {
+       while ( num_sampling_points < 2*num_coeff && gauss_order < 8 ) {
           gauss_order++;
           num_gauss_points = get_number_of_quadrature_points (gauss_order);
-          get_num_sampling_points ( data->weight_provenance[n], num_gauss_points, &num_sampling_points, &num_cells, &num_polygons);
+          get_num_sampling_points ( data->weight_provenance[n], num_gauss_points,
+                                    &num_sampling_points, &num_triangles, &num_polygons);
        }
 
        // decrease polynomial order to reduce required number of points
        while ( num_sampling_points < 2*num_coeff && polynom_order > 1 ) {
           polynom_order--;
-          num_coeff = get_nbr_polynomial_coefficients ( polynom_order );
+          num_coeff = get_num_polynomial_coefficients ( polynom_order );
        }
-#define VERBOSE
 #ifdef VERBOSE
        printf ("gauss order                         %d \n", gauss_order );
        printf ("polynom order                       %d \n", polynom_order );
@@ -886,7 +908,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        printf ("number of polynomial coefficients   %d \n", num_coeff );
        printf ("total number of sampling points     %d \n", num_sampling_points );
        printf ("total number of source cells        %d \n", num_source_cells );
-       printf ("total number of triangles in patch  %d \n", num_cells );
+       printf ("total number of triangles in patch  %d \n", num_triangles );
        printf ("total number of polygons in patch   %d \n", num_polygons );
 #endif
        // final test, abort message should never be reached
@@ -902,8 +924,10 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        sampling_points_size = 3 * num_sampling_points;
        ENSURE_ARRAY_SIZE ( sampling_points, sampling_points_maxsize, sampling_points_size );
 
-       ENSURE_ARRAY_SIZE ( cell, cell_maxsize, num_cells);
+       ENSURE_ARRAY_SIZE ( triangle, triangle_maxsize, num_triangles);
        ENSURE_ARRAY_SIZE ( polygon, polygon_maxsize, num_polygons);
+
+       ENSURE_ARRAY_SIZE ( num_total_gausspoints, gausspoints_maxsize, num_source_cells);
 
        triangle_gauss_legendre ( gauss_order, abscissa );
 
@@ -913,7 +937,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
           abscissa_3d[i*3+2] = 0.0;
        }
 
-       unsigned icell = 0;
+       unsigned itria = 0;
        unsigned ipoly = 0;
 
        for ( i = 0; i < num_source_cells; ++ i ) {
@@ -922,16 +946,21 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
 
           if ( num_corners == 3 ) {
              LLtoXYZ ( data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x[0],
-                       data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y[0], cell[icell].a );
+                       data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y[0], triangle[itria].a );
              LLtoXYZ ( data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x[1],
-                       data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y[1], cell[icell].b );
+                       data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y[1], triangle[itria].b );
              LLtoXYZ ( data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x[2],
-                       data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y[2], cell[icell].c );
-             ++icell;
+                       data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y[2], triangle[itria].c );
+
+             num_total_gausspoints[i] = num_gauss_points ;
+
+             ++itria;
           }
           else {
              unsigned nc;
              double xyz[3];
+
+             // \todo get rid of this malloc/free
 
              polygon[ipoly].x = malloc(num_corners * sizeof(*(polygon[ipoly].x)));
              polygon[ipoly].y = malloc(num_corners * sizeof(*(polygon[ipoly].y)));
@@ -944,25 +973,36 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
                 polygon[ipoly].y[nc] = xyz[1];
                 polygon[ipoly].z[nc] = xyz[2];
              }
+
+             num_total_gausspoints[i] = num_corners * num_gauss_points;
+
              polygon[ipoly].num_vertices = num_corners;
              ++ipoly;
           }
        }
 
        // transform gauss points into source grid cell triangles
-       icell = 0;
+       itria = 0;
        ipoly = 0;
 
        for ( i = 0; i < num_source_cells; ++ i ) {
           unsigned num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
           if ( num_corners == 3 ) {
-             reference_to_xyz_triangle ( num_gauss_points, cell[icell], abscissa_3d, &sampling_points[i*3*num_gauss_points] );
-             ++icell;
+             reference_to_xyz_triangle ( num_gauss_points, triangle[itria],
+                                         abscissa_3d, &sampling_points[i*3*num_gauss_points] );
+             ++itria;
           }
           else {
-             reference_to_xyz_polygon ( num_gauss_points, polygon[ipoly], abscissa_3d, &sampling_points[i*3*num_corners*num_gauss_points] );
+             reference_to_xyz_polygon ( num_gauss_points, polygon[ipoly],
+                                        abscissa_3d, &sampling_points[i*3*num_corners*num_gauss_points] );
              ++ipoly;
           }
+       }
+
+       for ( i = 0; i < ipoly; ++i ) {
+         free(polygon[i].x);
+         free(polygon[i].y);
+         free(polygon[i].z);
        }
 
        // if there are no search results for a requested cell, we do not know how the
@@ -971,7 +1011,6 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        // use target location as reference point (x0, y0, z0) in set_polynomial_terms
        // for getting PT and PT_target.
 
-       // \todo data->x_coordinates[n], data->y_coordinates[n] are not yet valid.
        double target_xyz[3];
        LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_xyz );
 
@@ -990,11 +1029,16 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
 
        /* 3rd) Get the weights for the target point */
 
-       data->weight_provenance[n].overlaps[i].weight =
-             malloc ( num_source_cells * sizeof(*(data->weight_provenance[n].overlaps[i].weight)) );
+       data->weight_provenance[n].weight =
+             malloc ( num_source_cells * sizeof(*(data->weight_provenance[n].weight)) );
 
-       patch_P0weights ( num_sampling_points, num_coeff, num_source_cells, num_gauss_points,
-                         PT_target, PT, data->weight_provenance[n].overlaps[i].weight );
+       patch_P0weights ( num_sampling_points, num_coeff, num_source_cells, num_total_gausspoints,
+                         PT_target, PT, data->weight_provenance[n].weight );
+
+#ifdef VERBOSE
+       for ( i = 0; i < num_source_cells; ++i )
+         printf ("weight[%i] %f \n", i, data->weight_provenance[n].weight[i]);
+#endif
     }
   }
 
@@ -1002,8 +1046,10 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   free(PT_target);
   free(abscissa);
   free(abscissa_3d);
-  free(cell);
+  free(polygon);
+  free(triangle);
   free(sampling_points);
+  free(num_total_gausspoints);
 
   //----------------------------------------------------------
   // generate a interpolation plan based on the collected data
@@ -1045,18 +1091,22 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   }
 
   for ( n = 0; n < data->num_cells; ++n ) {
-    free(data->weight_provenance[n].servant_ranks);
-    free(data->weight_provenance[n].overlaps);
+    for ( i = 0; i < data->weight_provenance[n].num_overlaps; ++i ) {
+       free(data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x);
+       free(data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y);
+       free(data->weight_provenance[n].overlaps[i].SourceCell.edge_type);
+    }
+    if ( data->weight_provenance[n].servant_ranks != NULL ) free(data->weight_provenance[n].servant_ranks);
+    if ( data->weight_provenance[n].overlaps      != NULL ) free(data->weight_provenance[n].overlaps);
+    if ( data->weight_provenance[n].weight        != NULL ) free(data->weight_provenance[n].weight);
   }
 
   free(data->weight_provenance);
 
   data->num_cells -= num_interpolated_cells;
 
-  if (data->x_coordinates != NULL)
-    data->x_coordinates += num_interpolated_cells;
-  if (data->y_coordinates != NULL)
-    data->y_coordinates += num_interpolated_cells;
+  if (data->x_coordinates != NULL) data->x_coordinates += num_interpolated_cells;
+  if (data->y_coordinates != NULL) data->y_coordinates += num_interpolated_cells;
 
   // call the do search interpolation_method for the next method
 
@@ -1115,7 +1165,7 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
     if ( weight_provenance[n].master_rank == comm_rank ) {
 
-      for ( m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m ) {
+      for ( m = 0; m < weight_provenance[n].num_servant_ranks; ++m ) {
 
         ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size, num_sends+1 );
 
@@ -1147,7 +1197,7 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
         weight_provenance[n].cell_can_be_interpolated = 1;
 
-        for ( m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m ) {
+        for ( m = 0; m < weight_provenance[n].num_servant_ranks; ++m ) {
 
            int index = index_location_patch ( num_sends,
                                               sends_rank_list,
@@ -1168,13 +1218,13 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
         unsigned reorder = 0;
 
-        for ( i = 1; i < weight_provenance[n].nbr_overlaps; ++i )
+        for ( i = 1; i < weight_provenance[n].num_overlaps; ++i )
            if ( weight_provenance[n].overlaps[i].global_cell_id <
                 weight_provenance[n].overlaps[i-1].global_cell_id ) reorder = 1;
 
         if ( reorder == 1 )
-           qsort(weight_provenance[n].overlaps, weight_provenance[n].nbr_overlaps,
-                 sizeof(*weight_provenance[n].overlaps), compare_overlaps);
+           qsort(weight_provenance[n].overlaps, weight_provenance[n].num_overlaps,
+                 sizeof(*(weight_provenance[n].overlaps)), compare_overlaps);
      }
 
   }
@@ -1308,7 +1358,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     // master and servants for each target cells
 
     weight_provenance[n].master_rank       = comm_rank;
-    weight_provenance[n].nbr_servant_ranks = 0;
+    weight_provenance[n].num_servant_ranks = 0;
     weight_provenance[n].servant_ranks     = NULL;
 
     if ( source_target_relation->num_other_src_ranks > 0 ) {
@@ -1320,7 +1370,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                              domain_to_global_ranks, comm_size));
 
       if ( comm_rank == weight_provenance[n].master_rank ) {
-        weight_provenance[n].nbr_servant_ranks =
+        weight_provenance[n].num_servant_ranks =
           source_target_relation->num_other_src_ranks;
         weight_provenance[n].servant_ranks =
           malloc ( source_target_relation->num_other_src_ranks *
@@ -1331,7 +1381,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                            domain_to_global_ranks, comm_size);
 
       } else // servants get negative numbers, used to distinguish later
-        weight_provenance[n].nbr_servant_ranks =
+        weight_provenance[n].num_servant_ranks =
           - source_target_relation->num_other_src_ranks;
     }
 
@@ -1365,8 +1415,6 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
           // add cell for later weight calculation
 
           get_grid_cell ( grid, overlapping_src_cells[j], &SourceCell[i] );
-          double * coordinates_x, * coordinates_y;
-          enum edge_type * edge_type;
           unsigned num_corners = SourceCell[i].num_corners;
 
           weight_provenance[n].overlaps[i].local_cell_id  = overlapping_src_cells[j];
@@ -1395,7 +1443,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
     // store current size of weight_provenance[n].overlaps
 
-    weight_provenance[n].nbr_overlaps = nSourceCells;
+    weight_provenance[n].num_overlaps = nSourceCells;
 
   }
 
@@ -1419,7 +1467,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
   for ( n = 0; n < num_cells; ++n ) {
 
-    if ( weight_provenance[n].nbr_servant_ranks != 0 ) {
+    if ( weight_provenance[n].num_servant_ranks != 0 ) {
 
       // prepare exchange among source cells for this target.
       // note that master_rank can be different for individual target cells.
@@ -1428,7 +1476,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
         // build/fill receive lists
 
-        for ( i = 0; i < weight_provenance[n].nbr_servant_ranks; ++i ) {
+        for ( i = 0; i < weight_provenance[n].num_servant_ranks; ++i ) {
 
           ENSURE_ARRAY_SIZE ( receives_rank_list, receives_rank_list_size,
                               num_receives+1 );
@@ -1445,9 +1493,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
         insertion_sort_int ( weight_provenance[n].master_rank,
                              sends_rank_list, &num_sends );
       }
-
     }
-
   }
 
   struct search_data_patch * user_data;
@@ -1491,7 +1537,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
       send_msg[i].num_target_cells         = 0;
       send_msg[i].total_num_patch_cells    = 0;
       send_msg[i].total_num_vertices       = 0;
-      send_msg[i].nbr_source_cells         = NULL;
+      send_msg[i].num_source_cells         = NULL;
       send_msg[i].target_cell_id           = NULL;
       send_msg[i].source_cell_id           = NULL;
       send_msg[i].source_cell_num_vertices = NULL;
@@ -1501,7 +1547,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     for ( n = 0; n < num_cells; ++n ) {
 
       if ( ( weight_provenance[n].master_rank != comm_rank ) &&
-           ( weight_provenance[n].nbr_servant_ranks < 0    ) ) {
+           ( weight_provenance[n].num_servant_ranks < 0    ) ) {
 
         int index = index_location_patch ( num_sends, sends_rank_list,
                                            weight_provenance[n].master_rank );
@@ -1510,9 +1556,9 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
         int offset2 = send_msg[index].total_num_vertices;
 
         send_msg[index].num_target_cells++;
-        send_msg[index].total_num_patch_cells += weight_provenance[n].nbr_overlaps;
+        send_msg[index].total_num_patch_cells += weight_provenance[n].num_overlaps;
 
-        ENSURE_ARRAY_SIZE ( send_msg[index].nbr_source_cells,
+        ENSURE_ARRAY_SIZE ( send_msg[index].num_source_cells,
                             send_msg[index].npa_buffer_size,
                             send_msg[index].num_target_cells );
 
@@ -1528,7 +1574,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                             send_msg[index].sid_buffer_size,
                             send_msg[index].total_num_patch_cells );
 
-        for ( i = 0; i < weight_provenance[n].nbr_overlaps; ++i )
+        for ( i = 0; i < weight_provenance[n].num_overlaps; ++i )
            send_msg[index].total_num_vertices += 2*weight_provenance[n].overlaps[i].SourceCell.num_corners;
 
         ENSURE_ARRAY_SIZE ( send_msg[index].source_cell_vertices,
@@ -1540,10 +1586,10 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
         send_msg[index].target_cell_id[send_msg[index].num_target_cells-1] =
               weight_provenance[n].target_cell_id;
 
-        send_msg[index].nbr_source_cells[send_msg[index].num_target_cells-1] =
-              weight_provenance[n].nbr_overlaps;
+        send_msg[index].num_source_cells[send_msg[index].num_target_cells-1] =
+              weight_provenance[n].num_overlaps;
 
-        for ( i = 0; i < weight_provenance[n].nbr_overlaps; ++i ) {
+        for ( i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
 
            send_msg[index].source_cell_id[offset1+i] =
                  weight_provenance[n].overlaps[i].global_cell_id;
@@ -1582,11 +1628,11 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                    COMM_INT, sends_rank_list[i],
                    method_patch->tags.global_id_exchange, comm );
 
-      comm_bsend ( send_msg[i].nbr_source_cells, send_msg[i].num_target_cells,
+      comm_bsend ( send_msg[i].num_source_cells, send_msg[i].num_target_cells,
                    COMM_INT, sends_rank_list[i],
                    method_patch->tags.global_id_exchange, comm );
 
-      free(send_msg[i].nbr_source_cells);
+      free(send_msg[i].num_source_cells);
       free(send_msg[i].target_cell_id);
     }
 
@@ -1613,9 +1659,9 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     // send header
 
     {
-      unsigned nbr_items[2] = {send_msg[i].num_target_cells,
+      unsigned num_items[2] = {send_msg[i].num_target_cells,
                                send_msg[i].total_num_patch_cells};
-      comm_bsend ( nbr_items, 2, COMM_UINT, sends_rank_list[i],
+      comm_bsend ( num_items, 2, COMM_UINT, sends_rank_list[i],
                    method_patch->tags.header1_exchange, comm );
     }
   }
@@ -1701,7 +1747,7 @@ recv_callback_patch_cells ( struct communicator * comm,
 
   int * source_cell_ids = NULL;
   int * target_cell_ids = NULL;
-  int * nbr_patch_cells = NULL;
+  int * num_patch_cells = NULL;
   int * num_vertices_per_cell = NULL;
 
   double * patch_cells = NULL;
@@ -1721,14 +1767,14 @@ recv_callback_patch_cells ( struct communicator * comm,
   if ( num_target_cells > 0 ) {
 
     target_cell_ids = malloc(num_target_cells * sizeof(*target_cell_ids));
-    nbr_patch_cells = malloc(num_target_cells * sizeof(*nbr_patch_cells));
+    num_patch_cells = malloc(num_target_cells * sizeof(*num_patch_cells));
 
     // receive list of target cell IDs
     comm_recv ( target_cell_ids, &num_target_cells, COMM_INT, src_rank,
                 method_patch->tags.global_id_exchange, comm );
 
     // receive number of patch_cells per target cell
-    comm_recv ( nbr_patch_cells, &num_target_cells, COMM_INT, src_rank,
+    comm_recv ( num_patch_cells, &num_target_cells, COMM_INT, src_rank,
                 method_patch->tags.global_id_exchange, comm );
   }
 
@@ -1778,13 +1824,13 @@ recv_callback_patch_cells ( struct communicator * comm,
 
      data->weight_provenance[m].overlaps =
         realloc ( data->weight_provenance[m].overlaps,
-                ( data->weight_provenance[m].nbr_overlaps + nbr_patch_cells[n] ) *
+                ( data->weight_provenance[m].num_overlaps + num_patch_cells[n] ) *
                 sizeof(*(data->weight_provenance[m].overlaps)) );
 
-     offset = data->weight_provenance[m].nbr_overlaps;
-     data->weight_provenance[m].nbr_overlaps += nbr_patch_cells[n];
+     offset = data->weight_provenance[m].num_overlaps;
+     data->weight_provenance[m].num_overlaps += num_patch_cells[n];
 
-     for ( i = 0; i < nbr_patch_cells[n]; ++i ) {
+     for ( i = 0; i < num_patch_cells[n]; ++i ) {
         data->weight_provenance[m].overlaps[offset+i].rank = src_rank;
         data->weight_provenance[m].overlaps[offset+i].global_cell_id = source_cell_ids[list_offset1+i];
         data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners = num_vertices_per_cell[list_offset1+i];
@@ -1794,12 +1840,12 @@ recv_callback_patch_cells ( struct communicator * comm,
         }
         list_offset2 += 2*num_vertices_per_cell[list_offset1+i];
      }
-     list_offset1 += nbr_patch_cells[n];
+     list_offset1 += num_patch_cells[n];
   }
 
   free(source_cell_ids);
   free(target_cell_ids);
-  free(nbr_patch_cells);
+  free(num_patch_cells);
   free(num_vertices_per_cell);
   free(patch_cells);
 
