@@ -44,16 +44,6 @@
 
 extern const double area_tol;
 
-struct vector_3d {
-  double x[3];
-};
-
-struct triangle_3d {
-  struct vector_3d x0;
-  struct vector_3d x1;
-  struct vector_3d x2;
-};
-
 /** \brief Calculate the area of a cell on a sphere
   *
   * Taken from:
