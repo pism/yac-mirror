@@ -3799,41 +3799,6 @@ int main (void) {
   printf ("\n 14.1) example taken from icon toy \n\n");
 #endif
 
-  {
-    test_clipping(
-      // input cells
-      //(struct grid_cell[2]){{.coordinates_x = (double[]){-3.123169,
-      (struct grid_cell[2]){{.coordinates_x = (double[]){ 3.159716,
-                                                          3.141593,
-                                                          3.141593},
-                             .coordinates_y = (double[]){-0.440643,
-                                                         -0.430495,
-                                                         -0.447576},
-                             .edge_type = gc_edges,
-                             .num_corners = 3},
-                            {.coordinates_x = (double[]){3.117049,
-                                                         3.141593,
-                                                         3.141593,
-                                                         3.117049},
-                             .coordinates_y = (double[]){-0.466330,
-                                                         -0.466330,
-                                                         -0.441786,
-                                                         -0.441786},
-                             .edge_type = latlon_edges,
-                             .num_corners = 4}},
-      // reference cells
-      (struct grid_cell[]){{.coordinates_x = NULL,
-                            .coordinates_y = NULL,
-                            .edge_type = NULL,
-                            .num_corners = 0}},
-      // number of reference cells
-      1);
-  }
-
-#ifdef VERBOSE
-  printf ("\n 14.1) example taken from icon toy \n\n");
-#endif
-
   /* 14.1) source cell test data
 
      +------+ 2
@@ -3857,7 +3822,6 @@ int main (void) {
   {
     test_clipping(
       // input cells
-      //(struct grid_cell[2]){{.coordinates_x = (double[]){-3.123169,
       (struct grid_cell[2]){{.coordinates_x = (double[]){ 2.0*rad,
                                                           2.0*rad,
                                                           4.0*rad},
@@ -3885,6 +3849,61 @@ int main (void) {
       1);
   }
 
+#ifdef VERBOSE
+  printf ("\n 14.2) example taken from icon toy \n\n");
+#endif
+
+  {
+    struct point intersection;
+
+    if (!intersect((struct edge){.points[0] = {.lon =  1.0*rad,
+                                               .lat = 90.0*rad},
+                                 .points[1] = {.lon =  1.0*rad,
+                                               .lat = 80.0*rad},
+                                 .edge_type = LON_CIRCLE},
+                   (struct edge){.points[0] = {.lon =  0.0*rad,
+                                               .lat = 85.0*rad},
+                                 .points[1] = {.lon =  5.0*rad,
+                                               .lat = 85.0*rad},
+                                 .edge_type = GREAT_CIRCLE},
+                     &intersection))
+      return EXIT_FAILURE;
+
+    test_clipping(
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){  0.0*rad,
+                                                         180.0*rad,
+                                                           5.0*rad},
+                             .coordinates_y = (double[]){85.0*rad,
+                                                         90.0*rad,
+                                                         85.0*rad},
+                             .edge_type = gc_edges,
+                             .num_corners = 3},
+                            {.coordinates_x = (double[]){ 1.0*rad,
+                                                         -5.0*rad,
+                                                         -5.0*rad,
+                                                          1.0*rad},
+                             .coordinates_y = (double[]){80.0*rad,
+                                                         80.0*rad,
+                                                         90.0*rad,
+                                                         90.0*rad},
+                             .edge_type = latlon_edges,
+                             .num_corners = 4}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = (double[]){1.0*rad,
+                                                        0.0*rad,
+                                                        0.0*rad},
+                            .coordinates_y = (double[]){intersection.lat,
+                                                        85.0*rad,
+                                                        90.0*rad},
+                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
+                                                            GREAT_CIRCLE,
+                                                            LON_CIRCLE},
+                            .num_corners = 3}},
+      // number of reference cells
+      1);
+  }
+
   return TEST_EXIT_CODE;
 }
 
@@ -3905,11 +3924,12 @@ int compare_cells(struct grid_cell a, struct grid_cell b) {
 
         int j = (a.num_corners + start + order * i) % a.num_corners;
 
-        if (fabs(a.coordinates_x[i] - b.coordinates_x[j]) > tol)
+        if (fabs(a.coordinates_y[i] - b.coordinates_y[j]) > tol)
           ++differences;
-        if (fabs(get_angle(a.coordinates_y[i], b.coordinates_y[j])) > tol)
+        else if ((fabs(fabs(a.coordinates_y[i]) - 90.0*rad) > tol) &&
+                 (get_angle(a.coordinates_x[i], b.coordinates_x[j]) > tol))
           ++differences;
-        if (a.edge_type[i] !=
+        else if (a.edge_type[i] !=
             b.edge_type[(a.num_corners+j-(order<0))%a.num_corners])
           ++differences;
       }
