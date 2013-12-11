@@ -416,7 +416,7 @@ tri_area(double u[3], double v[3], double w[3]) {
 
   double s=0.5*(a+b+c);
 
-  double t = tan ( s / 2.0 ) * tan ( ( s - a ) / 2.0 ) * 
+  double t = tan ( s / 2.0 ) * tan ( ( s - a ) / 2.0 ) *
              tan ( ( s - b ) / 2.0 ) * tan ( ( s - c ) / 2.0 );
 
   return fabs ( 4.0 * atan ( sqrt (fabs ( t ) ) ) );;
@@ -431,7 +431,7 @@ double pole_area ( struct grid_cell cell ) {
   if (M < 2) return 0.0;
 
   int closer_to_south_pole = cell.coordinates_y[0] < 0;
-  
+
   double pole_vec[3] = {0, 0, (closer_to_south_pole)?-1:1};
 
   // it would also be possible to use the equator instead
@@ -499,7 +499,7 @@ double pole_area ( struct grid_cell cell ) {
 static double
 lat_edge_correction(double a[3], double b[3], double lon_a, double lon_b) {
 
-  double const tol = 1e-16;
+  double const tol = 1e-8;
 
   if (fabs(a[2] - b[2]) > tol)
     abort_message("ERROR: latitude of both corners is not identical\n",
@@ -532,6 +532,7 @@ lat_edge_correction(double a[3], double b[3], double lon_a, double lon_b) {
 double huiliers_area(struct grid_cell cell) {
 
   double tmp_points[cell.num_corners][3];
+  double const tol = 1e-8;
 
   if (cell.num_corners < 2) return 0;
 
@@ -574,7 +575,7 @@ double huiliers_area(struct grid_cell cell) {
 
     } else if (signbit(min) != signbit(max))
       min_factor = -1.0;
-    
+
     for (int i = 0; i < cell.num_corners; ++i) {
 
       if (cell.edge_type[i] == LAT_CIRCLE) {
@@ -585,9 +586,9 @@ double huiliers_area(struct grid_cell cell) {
                               cell.coordinates_x[i],
                               cell.coordinates_x[(i+1)%cell.num_corners]);
 
-        if (cell.coordinates_y[i] == min)
+        if (fabs(cell.coordinates_y[i] - min) < tol)
           sum += min_factor * correction;
-        else if (cell.coordinates_y[i] == max)
+        else if (fabs(cell.coordinates_y[i] - max) < tol)
           sum -= correction;
         else
           abort_message("ERROR: internal error...should have not occured\n",

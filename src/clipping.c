@@ -809,7 +809,7 @@ static unsigned remove_zero_length_edges(struct point_list * list) {
                           a->vec_coords[2] * b->vec_coords[2])
 
   struct point_list_element * curr = list->first;
-  double const tol = 1e-6;
+  double const tol = 1e-8;
 
   if (curr == NULL) return 0;
 
@@ -827,7 +827,7 @@ static unsigned remove_zero_length_edges(struct point_list * list) {
   for (unsigned i = 0; i < num_edges; ++i) {
 
     // if both points are nearly identical (angle between them is very small)
-    if (acos(MIN(DOT_PRODUCT(curr, curr->next), 1.0)) < tol) {
+    if (get_vector_angle(curr->vec_coords, curr->next->vec_coords) < tol) {
       curr->to_be_removed = 1;
       temp_num_edges--;
     }
