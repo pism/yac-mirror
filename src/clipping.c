@@ -303,7 +303,7 @@ void cell_clipping(unsigned N,
   // or for lat circle edges a special z value
   for (unsigned i = 0; i < nct; ++i) {
 
-    switch (target_cell.edge_type[i]) {
+    switch (prev_tgt_point->edge_type) {
 
       case (LON_CIRCLE) :
       case (GREAT_CIRCLE) :
@@ -756,77 +756,6 @@ static void reset_point_list(struct point_list * list) {
     list->last = NULL;
 }
 
-static void generate_point_list(struct point_list * list,
-                                struct grid_cell cell) {
-
-  reset_point_list(list);
-
-  if (cell.num_corners == 0) return;
-
-  struct point_list_element * curr = get_free_point_list_element(list);
-
-  list->first = curr;
-  LLtoXYZ(cell.coordinates_x[0], cell.coordinates_y[0], curr->vec_coords);
-
-  for (unsigned i = 1; i < cell.num_corners; ++i) {
-
-    double vec_coords[3];
-
-    LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i], vec_coords);
-
-    // if the new point is identical to the first or the previous one
-    // -> ignore it (might happen at pole corners)
-    if ((fabs(list->first->vec_coords[0] - vec_coords[0]) < tol &&
-         fabs(list->first->vec_coords[1] - vec_coords[1]) < tol &&
-         fabs(list->first->vec_coords[2] - vec_coords[2]) < tol) ||
-        (fabs(curr->vec_coords[0] - vec_coords[0]) < tol &&
-         fabs(curr->vec_coords[1] - vec_coords[1]) < tol &&
-         fabs(curr->vec_coords[2] - vec_coords[2]) < tol))
-      continue;
-
-    curr->next = get_free_point_list_element(list);
-    curr->edge_type = cell.edge_type[i - 1];
-    curr = curr->next;
-
-    curr->vec_coords[0] = vec_coords[0];
-    curr->vec_coords[1] = vec_coords[1];
-    curr->vec_coords[2] = vec_coords[2];
-    curr->edge_type = cell.edge_type[i];
-  }
-
-  curr->next = list->first;
-  list->last = curr;
-}
-
-static struct point_list_element *
-get_free_point_list_element(struct point_list * list) {
-
-  struct point_list_element * element;
-
-  if (list->free_elements == NULL) {
-
-    for (int i = 0; i < 7; ++i) {
-
-      element = malloc(1 * sizeof(*element));
-
-      element->next = list->free_elements;
-      list->free_elements = element;
-    }
-
-    element = malloc(1 * sizeof(*element));
-
-  } else {
-
-    element = list->free_elements;
-    list->free_elements = list->free_elements->next;
-  }
-
-  element->next = NULL;
-  element->to_be_removed = 0;
-
-  return element;
-}
-
 static void remove_points(struct point_list * list) {
 
   struct point_list_element * curr = list->first;
@@ -872,34 +801,6 @@ static void remove_points(struct point_list * list) {
     list->first = NULL;
 }
 
-static void free_point_list(struct point_list * list) {
-
-  struct point_list_element * element;
-
-  if (list->first != NULL) {
-
-    list->last->next = NULL;
-
-    while (list->first != NULL) {
-
-      element = list->first;
-      list->first = element->next;
-      free(element);
-    }
-  }
-
-  while (list->free_elements != NULL) {
-
-    element = list->free_elements;
-    list->free_elements = element->next;
-    free(element);
-  }
-
-  list->first = NULL;
-  list->last = NULL;
-  list->free_elements = NULL;
-}
-
 //! returns number of edges/corners
 static unsigned remove_zero_length_edges(struct point_list * list) {
 
@@ -937,6 +838,97 @@ static unsigned remove_zero_length_edges(struct point_list * list) {
   remove_points(list);
 
   return temp_num_edges;
+}
+
+static void generate_point_list(struct point_list * list,
+                                struct grid_cell cell) {
+
+  reset_point_list(list);
+
+  if (cell.num_corners == 0) return;
+
+  struct point_list_element * curr = get_free_point_list_element(list);
+
+  list->first = curr;
+  LLtoXYZ(cell.coordinates_x[0], cell.coordinates_y[0], curr->vec_coords);
+
+  for (unsigned i = 1; i < cell.num_corners; ++i) {
+
+    double vec_coords[3];
+
+    LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i], vec_coords);
+
+    curr->next = get_free_point_list_element(list);
+    curr->edge_type = cell.edge_type[i - 1];
+    curr = curr->next;
+
+    curr->vec_coords[0] = vec_coords[0];
+    curr->vec_coords[1] = vec_coords[1];
+    curr->vec_coords[2] = vec_coords[2];
+    curr->edge_type = cell.edge_type[i];
+  }
+
+  curr->next = list->first;
+  list->last = curr;
+
+  remove_zero_length_edges(list);
+}
+
+static struct point_list_element *
+get_free_point_list_element(struct point_list * list) {
+
+  struct point_list_element * element;
+
+  if (list->free_elements == NULL) {
+
+    for (int i = 0; i < 7; ++i) {
+
+      element = malloc(1 * sizeof(*element));
+
+      element->next = list->free_elements;
+      list->free_elements = element;
+    }
+
+    element = malloc(1 * sizeof(*element));
+
+  } else {
+
+    element = list->free_elements;
+    list->free_elements = list->free_elements->next;
+  }
+
+  element->next = NULL;
+  element->to_be_removed = 0;
+
+  return element;
+}
+
+static void free_point_list(struct point_list * list) {
+
+  struct point_list_element * element;
+
+  if (list->first != NULL) {
+
+    list->last->next = NULL;
+
+    while (list->first != NULL) {
+
+      element = list->first;
+      list->first = element->next;
+      free(element);
+    }
+  }
+
+  while (list->free_elements != NULL) {
+
+    element = list->free_elements;
+    list->free_elements = element->next;
+    free(element);
+  }
+
+  list->first = NULL;
+  list->last = NULL;
+  list->free_elements = NULL;
 }
 
 static int is_lat_cell(struct point_list * list, unsigned num_edges) {
