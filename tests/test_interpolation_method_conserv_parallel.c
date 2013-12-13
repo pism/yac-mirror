@@ -247,7 +247,8 @@ void source_main(struct communicator global_comm,
    //----------------------------------------
 
    struct interpolation_method * method_conserv;
-   method_conserv = new_interpolation_method_conserv(search, field, 0);
+   method_conserv = new_interpolation_method_conserv(search, field, 0, 0,
+                                                     CONSERV_DESTAREA);
 
    //----------
    // do search

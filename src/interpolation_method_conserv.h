@@ -56,40 +56,41 @@
  * CELL. This is used for the interpolation.
  */
 
-enum interpolation_method_conserv_mask_handing  {
-
-   CONSERV_NO_INTERP, //!< target cells for which one or more associated source
-                      //!< cells are masked will not be interpolated
-   CONSERV_PARTIAL,   //!< if not all associated source cells are masked, the
-                      //!< interpolated value will be determined by the contributions
-                      //!< of the remaining cells
-   CONSERV_IGNORE,    //!< ignores the mask (this is the default)
+/**
+ * normalisation options for conservative interpolation\n
+ * (see SCRIP user manual for a more detailed description of the options)
+ */
+enum interpolation_method_conserv_normalisation {
+   CONSERV_DESTAREA, //!< interpolation values are normalised by the area of
+                     //!< the respective target cell
+                     //!< (this is the default option)
+   CONSERV_FRACAREA, //!< interpolation values will be normalised by the area
+                     //!< of the respective target cell that is covered by
+                     //!< non-masked target cells
 };
 
 /**
  * constructor for a interpolation method of type interpolation_method_conserv
- * @param[in] search     global search object that is to be used for the interpolation
- * @param[in] field      sourcefield that is to be used for the interpolation
- * @param[in] points_idx which points set of the domain is to be used for the
- *                       interpolation
+ * @param[in] search           global search object that is to be used for the
+ *                             interpolation
+ * @param[in] field            source field that is to be used for the
+ *                             interpolation
+ * @param[in] points_idx       which points set of the domain is to be used for
+ *                             the interpolation
+ * @param[in] partial_coverage if == 0, target cells that are not completely
+ *                             covered by non-masked source cells will not be
+ *                             interpolated (this is the default option)\n
+ *                             if != 0, for target cells that are only
+ *                             partially covered by non-mask source cells the
+ *                             interpolation value will be determined by the
+ *                             contributions of the respective source cells
+ * @param[in] normalisation    specifies how to do the normalisation
  */
 struct interpolation_method *
-new_interpolation_method_conserv ( struct global_search * search,
-                                   struct coupling_field * field,
-                                   unsigned points_idx );
-
-/**
- * constructor for a interpolation method of type interpolation_method_conserv
- * @param[in] search        global search object that is to be used for the interpolation
- * @param[in] field         sourcefield that is to be used for the interpolation
- * @param[in] mask_handling specifies how to handle masked source cells
- * @param[in] points_idx    which points set of the domain is to be used for the
- *                          interpolation
- */
-struct interpolation_method *
-new_interpolation_method_conserv_mask ( struct global_search * search,
-                                        struct coupling_field * field,
-                                        unsigned points_idx,
-                                        enum interpolation_method_conserv_mask_handing mask_handling );
+new_interpolation_method_conserv(struct global_search * search,
+                                 struct coupling_field * field,
+                                 unsigned points_idx,
+                                 int partial_coverage,
+                                 enum interpolation_method_conserv_normalisation normalisation);
 
 #endif // INTERPOLATION_METHOD_CONSERV_H

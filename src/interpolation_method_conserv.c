@@ -128,8 +128,9 @@ struct interpolation_method_conserv {
   struct coupling_field * field;
   unsigned points_idx;
   struct interpolation_method_data_request ** data_request;
-  enum interpolation_method_conserv_mask_handing mask_handling;
   struct interpolation_method_conserv_tags tags;
+  int partial_coverage;
+  enum interpolation_method_conserv_normalisation normalisation;
 };
 
 //! contains information on a single overlap between a source and a target cell
@@ -298,10 +299,11 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 // -----------------------------------------------------------------------------
 
 struct interpolation_method *
-new_interpolation_method_conserv_mask ( struct global_search * search,
-                                        struct coupling_field * field,
-                                        unsigned points_idx,
-                                        enum interpolation_method_conserv_mask_handing mask_handling ) {
+new_interpolation_method_conserv(struct global_search * search,
+                                 struct coupling_field * field,
+                                 unsigned points_idx,
+                                 int partial_coverage,
+                                 enum interpolation_method_conserv_normalisation normalisation) {
 
   // ensure that field has the right cell data
 
@@ -320,7 +322,8 @@ new_interpolation_method_conserv_mask ( struct global_search * search,
   method->field = field;
   method->finish_callback = NULL;
   method->finish_user_data = NULL;
-  method->mask_handling = mask_handling;
+  method->partial_coverage = partial_coverage;
+  method->normalisation = normalisation;
   method->points_idx = points_idx;
 
   init_interpolation_method((struct interpolation_method *)method, search);
@@ -328,16 +331,6 @@ new_interpolation_method_conserv_mask ( struct global_search * search,
   generate_interpolation_method_conserv_tag(method);
 
   return (struct interpolation_method *)method;
-}
-
-// -----------------------------------------------------------------------------
-
-struct interpolation_method *
-new_interpolation_method_conserv ( struct global_search * search,
-                                   struct coupling_field * field,
-                                   unsigned points_idx ) {
-
-  return new_interpolation_method_conserv_mask(search, field, points_idx, CONSERV_IGNORE);
 }
 
 // -----------------------------------------------------------------------------
@@ -738,6 +731,9 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
 static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
+  struct interpolation_method_conserv * method_conserv;
+  method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
+
   // remove all cells that are interpolated by other source processes
 
   quicksort_index ( data->target_cell_ids_to_remove,
@@ -777,30 +773,33 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
   check_for_remote_cells ( &num_remote_cells, &remote_cells, &remote_cell_ranks, data );
 
-  // normalise the partial areas (weights) of the intersections with the target area
-  // in other words: minimise the error and take care that the sum of weights is as
-  // close as possible to 1.0
+  if (!method_conserv->partial_coverage &&
+      (method_conserv->normalisation == CONSERV_DESTAREA)) {
 
-  unsigned nmaxWeights = 0;
-  double * weight = NULL;
-  unsigned i, n;
+    // normalise the partial areas (weights) of the intersections with the target area
+    // in other words: minimise the error and take care that the sum of weights is as
+    // close as possible to 1.0
 
-  for ( n = 0; n < data->num_cells; ++n ) {
+    unsigned nmaxWeights = 0;
+    double * weight = NULL;
+    unsigned i, n;
 
-    if (data->weight_provenance[n].cell_can_be_interpolated) {
-       ENSURE_ARRAY_SIZE ( weight, nmaxWeights, data->weight_provenance[n].nbr_overlaps );
+    for ( n = 0; n < data->num_cells; ++n ) {
 
-       for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
-         weight[i] = data->weight_provenance[n].overlaps[i].weight;
+      if (data->weight_provenance[n].cell_can_be_interpolated) {
+         ENSURE_ARRAY_SIZE ( weight, nmaxWeights, data->weight_provenance[n].nbr_overlaps );
 
-       correct_weights ( data->weight_provenance[n].nbr_overlaps, weight );
+         for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
+           weight[i] = data->weight_provenance[n].overlaps[i].weight;
 
-       for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
-          data->weight_provenance[n].overlaps[i].weight = weight[i];
+         correct_weights ( data->weight_provenance[n].nbr_overlaps, weight );
+
+         for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
+            data->weight_provenance[n].overlaps[i].weight = weight[i];
+      }
     }
+    free(weight);
   }
-
-  free(weight);
 
   //----------------------------------------------------------
   // generate a interpolation plan based on the collected data
@@ -813,9 +812,6 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
   // advance interpolation plan stack if an interpolation plan was generated
 
   if (data->plan_stack[0] != NULL) data->plan_stack++;
-
-  struct interpolation_method_conserv * method_conserv;
-  method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
 
   unsigned num_pointsets;
   unsigned points_idx;
@@ -833,7 +829,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
   method_conserv->data_request[0][points_idx].global_ids = remote_cells;
   method_conserv->data_request[0][points_idx].ranks = remote_cell_ranks;
 
-  for (i = 0; i < num_pointsets; ++i) {
+  for (unsigned i = 0; i < num_pointsets; ++i) {
     if (i != points_idx) {
       method_conserv->data_request[0][i].num_values = 0;
       method_conserv->data_request[0][i].global_ids = NULL;
@@ -841,7 +837,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
     }
   }
 
-  for ( n = 0; n < data->num_cells; ++n ) {
+  for (unsigned n = 0; n < data->num_cells; ++n ) {
     free(data->weight_provenance[n].servant_ranks);
     free(data->weight_provenance[n].overlaps);
   }
@@ -883,6 +879,9 @@ static int compare_overlaps(const void * a, const void * b) {
 static void
 do_search_interpolation_method_conserv_continue ( struct search_data_conserv * user_data ) {
 
+  struct interpolation_method_conserv * method_conserv;
+  method_conserv = (struct interpolation_method_conserv*)(user_data->method_stack[0]);
+
   // 2nd part
   //
   // once all partial areas have been received by comm_recv_callback_partial_areas
@@ -903,8 +902,6 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
   user_data->num_interpolated_cells[0] = 0;
 
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
-  struct interpolation_method_conserv * method_conserv =
-    (struct interpolation_method_conserv *) (user_data->method_stack[0]);
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
   int comm_rank = get_comm_rank(*comm);
 
@@ -942,15 +939,36 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
       for ( m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
         target_cell_area_diff -= weight_provenance[n].overlaps[m].area;
 
-      // if the target cell is completely covered by non-masked source cells
-      if ( fabs(target_cell_area_diff) < area_tol ) {
+      // if the target cell is completely covered by non-masked source cells or
+      // partial coverage is allowed
+      if ((fabs(target_cell_area_diff) < area_tol) ||
+          (method_conserv->partial_coverage &&
+           weight_provenance[n].nbr_overlaps > 0)) {
 
-        double target_cell_area = weight_provenance[n].target_cell_area;
+        double norm_factor;
+
+        switch (method_conserv->normalisation) {
+
+          case(CONSERV_DESTAREA):
+            norm_factor = 1.0 / weight_provenance[n].target_cell_area;
+            break;
+          case(CONSERV_FRACAREA):
+          {
+            double fracarea = 0;
+            for ( m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
+              fracarea += weight_provenance[n].overlaps[m].area;
+            norm_factor = 1.0 / fracarea;
+            break;
+          }
+          default:
+            abort_message("ERROR: invalid normalisation option in conservative"
+                          " remapping\n", __FILE__, __LINE__);
+        }
 
         // compute the weights
         for ( m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
           weight_provenance[n].overlaps[m].weight =
-            weight_provenance[n].overlaps[m].area / target_cell_area;
+            weight_provenance[n].overlaps[m].area * norm_factor;
 
         user_data->num_interpolated_cells[0]++;
 
@@ -1174,15 +1192,22 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         source_target_relation->num_overlapping_src_cells_per_subdomain[src_subdomain_idx];
       const unsigned * overlapping_src_cells =
         source_target_relation->overlapping_src_cells[src_subdomain_idx];
+      struct mask *** masks = get_coupling_field_masks(method_conserv->field);
+      unsigned points_idx = method_conserv->points_idx;
 
       for ( j = 0; j < num_overlapping_src_cells; ++j ) {
+
+        int use_mask = (masks != NULL) && (masks[src_subdomain_idx] != NULL) &&
+                       (masks[src_subdomain_idx][points_idx] != NULL);
 
         // Perform mask handling for source cells already here
 
         // do not consider halo cells for the weights to avoid duplication
 
-        if ( is_halo_value ( domain, src_subdomain_idx, CELL,
-                             overlapping_src_cells[j], NULL ) ) {
+        if (is_halo_value(domain, src_subdomain_idx, CELL,
+                          overlapping_src_cells[j], NULL) ||
+            (use_mask &&
+             masks[src_subdomain_idx][points_idx]->mask[overlapping_src_cells[j]])) {
           nSourceCells--;
 
         } else {
