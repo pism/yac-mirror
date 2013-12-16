@@ -1306,7 +1306,10 @@ int yac_xml_compare_interpolation_lists(const int couple_index_1,
          const char * value_2 =
                yac_xml_get_interpolation_parameter_value_string(couple_index_2,
                      transient_couple_index_2, i, name_2);
-         if (strcmp(value_1, value_2)) {
+         int result = strcmp(value_1, value_2);
+         xmlFree((void*)value_1);
+         xmlFree((void*)value_2);
+         if (result) {
             return 0;
          }
       }
@@ -1423,7 +1426,9 @@ int yac_xml_get_interpolation_parameter_value_int(const int couple_index,
    const char * value = yac_xml_get_interpolation_parameter_value_string(
          couple_index, transient_couple_index, interpolation_index, parameter);
    check_numeric_value(value, __LINE__);
-   return atoi(value);
+   int result = atoi(value);
+   xmlFree((void*)value);
+   return result;
 }
 
 double yac_xml_get_interpolation_parameter_value_double(
@@ -1432,7 +1437,9 @@ double yac_xml_get_interpolation_parameter_value_double(
    const char * value = yac_xml_get_interpolation_parameter_value_string(
          couple_index, transient_couple_index, interpolation_index, parameter);
    check_numeric_value(value, __LINE__);
-   return atof(value);
+   double result = atof(value);
+   xmlFree((void*)value);
+   return result;
 }
 
 int yac_xml_has_mask_value(const int couple_index,
