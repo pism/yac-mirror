@@ -582,7 +582,7 @@ get_local_component(int global_comp_id, unsigned num_components,
                     struct component * components[num_components]) {
 
   for (unsigned i = 0; i < num_components; ++i)
-    if (components[i]->global_comp_id == global_comp_id)
+    if (component_get_global_id(components[i]) == global_comp_id)
       return components[i];
 
   return NULL;

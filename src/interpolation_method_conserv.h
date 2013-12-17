@@ -1,5 +1,45 @@
+/**
+ * @file interpolation_method_conserv.h
+ * @brief n nearest neighbour interpolation method
+ *
+ * cell-based 1st order conservative remapping
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #ifndef INTERPOLATION_METHOD_CONSERV_H
 #define INTERPOLATION_METHOD_CONSERV_H
+
+ /** \example test_interpolation_method_conserv.c
+ * This shows how the conservative remapping interpolation works
+ */
+
+ /** \example test_interpolation_method_conserv_parallel.c
+ * This shows how the parallel conservative remapping interpolation works
+ */
 
 #include "interpolation_method.h"
 

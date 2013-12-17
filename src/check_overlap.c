@@ -1370,8 +1370,8 @@ static void get_edge(struct grid_cell const cell, unsigned edge_index,
    edge->edge_type = cell.edge_type[edge_index];
 }
 
-static int intersect (struct edge const edge_a, struct edge const edge_b,
-                      struct point * intersection) {
+int intersect (struct edge const edge_a, struct edge const edge_b,
+               struct point * intersection) {
 
    int switch_edges;
 
@@ -1462,9 +1462,9 @@ static int intersect (struct edge const edge_a, struct edge const edge_b,
    return 0;
 }
 
-static int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
-                          enum edge_type edge_type_b, double c[3], double d[3],
-                          double p[3], double q[3]) {
+int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
+                   enum edge_type edge_type_b, double c[3], double d[3],
+                   double p[3], double q[3]) {
 
    int switch_edges;
 
@@ -1473,22 +1473,24 @@ static int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
    int (*intersect_func)(double *, double *, double *, double *, double *, double *);
 
    // if both edges are on circles of latitude
-   if (edge_type_a == LAT_CIRCLE && edge_type_b == LAT_CIRCLE) {
+   if (edge_type_a == LAT_CIRCLE &&
+       edge_type_b == LAT_CIRCLE) {
 
       intersect_func = latcxlatc_vec;
 
    // if both edges are on circle of longitude
-   } else if (edge_type_b == LON_CIRCLE && edge_type_b == LON_CIRCLE) {
+   } else if (edge_type_a == LON_CIRCLE &&
+              edge_type_b == LON_CIRCLE) {
 
       intersect_func = loncxlonc_vec;
 
    // if both edges are on great circles
    } else if ((edge_type_a == GREAT_CIRCLE &&
-        edge_type_b == GREAT_CIRCLE) ||
-       (edge_type_a == LON_CIRCLE   &&
-        edge_type_b == GREAT_CIRCLE) ||
-       (edge_type_a == GREAT_CIRCLE &&
-        edge_type_b == LON_CIRCLE)) {
+               edge_type_b == GREAT_CIRCLE) ||
+              (edge_type_a == LON_CIRCLE   &&
+               edge_type_b == GREAT_CIRCLE) ||
+              (edge_type_a == GREAT_CIRCLE &&
+               edge_type_b == LON_CIRCLE)) {
 
       intersect_func = gcxgc_vec;
 
@@ -1527,8 +1529,13 @@ static int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
    int ret_value;
 
    // compute the intersection between both circles
-   if (switch_edges) ret_value = intersect_func(a, b, c, d, p, q);
-   else              ret_value = intersect_func(c, d, a, b, p, q);
+   if (switch_edges) ret_value = intersect_func(c, d, a, b, p, q);
+   else              ret_value = intersect_func(a, b, c, d, p, q);
+
+   if (switch_edges)
+      ret_value = (ret_value & (~(1 + 2 + 4 + 8))) +
+                  ((ret_value & (1 + 2)) << 2) +
+                  ((ret_value & (4 + 8)) >> 2);
 
    return ret_value;
 }

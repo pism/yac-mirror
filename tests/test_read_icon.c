@@ -43,6 +43,7 @@
 #include "read_icon_grid.h"
 #include "vtk_output.h"
 #include "grid.h"
+#include "geometry.h"
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -72,14 +73,6 @@ int main(void) {
    delete_grid(icon_grid);
 
    return TEST_EXIT_CODE;
-}
-
-// taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
-static void LLtoXYZ(double lon, double lat, double p_out[]) {
-
-   p_out[0] = cos(lat) * cos(lon);
-   p_out[1] = cos(lat) * sin(lon);
-   p_out[2] = sin(lat);
 }
 
 void get_grid_xyz_coordinates(struct grid * grid, double * points) {

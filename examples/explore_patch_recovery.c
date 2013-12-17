@@ -47,9 +47,8 @@
 
 #include "grid.h"
 #include "utils.h"
+#include "geometry.h"
 #include "patch_recovery.h"
-
-extern void LLtoXYZ(double lon, double lat, double p_out[]);
 
 int main () {
 

@@ -41,6 +41,7 @@
 #ifndef ANSI_C
 #include <getopt.h>    /* for getopt_long; standard getopt is in unistd.h */
 #endif
+#include "geometry.h"
 #include "grid.h"
 #include "read_icon_grid.h"
 #include "read_icon_data.h"
@@ -551,17 +552,6 @@ static void write_vtk_field ( struct grid * grid, struct userInput userInput) {
 
 /* Helper routines
    --------------- */
-
-// taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
-static void LLtoXYZ(double lon, double lat, double p_out[]) {
-
-      static double const pi = 3.14159265358979323846;
-
-      lat += pi * 0.5;
-      p_out[0] = sin(lat) * cos(lon);
-      p_out[1] = sin(lat) * sin(lon);
-      p_out[2] = cos(lat);
-}
 
 static void get_grid_xyz_coordinates(struct grid * grid, double * vertices) {
 

@@ -40,49 +40,73 @@
 #ifndef USE_XML2
 #include "utils.h"
 #endif
-void init_component (struct component * component, char const * name) {
 
-   unsigned name_length;
+// general component struct
+struct component {
 
-   name_length = strlen(name);
+  // general component data
 
-   component->name = malloc ((name_length + 1) * sizeof(component->name[0]));
+  char * name;
+  unsigned int global_comp_id;
+  struct communicator communicator;
+};
+
+struct component * component_new(char const * name) {
+
+   struct component * comp;
+
+   comp = malloc(1 * sizeof(*comp));
+
+   comp->name = malloc ((strlen(name) + 1) * sizeof(comp->name[0]));
 
    // store user and derived data
 
-   strcpy(component->name,name);
+   strcpy(comp->name, name);
 
 #ifdef USE_XML2
-   component->global_comp_id = yac_xml_get_component_id_by_component_name (name);
+   comp->global_comp_id = yac_xml_get_component_id_by_component_name (name);
 #else
-   component->global_comp_id = hash(name);
+   comp->global_comp_id = hash(name);
 #endif
 
 #ifdef DEBUG
-   printf ("global component id is %u \n", component->global_comp_id);
+   printf ("global component id is %u \n", comp->global_comp_id);
 #endif
    switch (yac_world_comm.type) {
 
       case LOCAL: {
 
-         init_named_local_comm (&yac_world_comm, &component->communicator, name);
+         init_named_local_comm (&yac_world_comm, &comp->communicator, name);
          break;
       }
       case MPI: {
 
-         comm_split (yac_world_comm, component->global_comp_id, 0, &component->communicator);
+         comm_split (yac_world_comm, comp->global_comp_id, 0, &comp->communicator);
          break;
       }
    };
+
+   return comp;
 }
 
-const char * component_get_name(struct component * component) {
+const char * component_get_name(struct component * comp) {
 
-  return component->name;
+  return comp->name;
 }
 
-void free_component(struct component * component) {
+unsigned int component_get_global_id(struct component * comp) {
 
-  free(component->name);
-  free_communicator(&(component->communicator));
+   return comp->global_comp_id;
+}
+
+struct communicator * component_get_communicator(struct component * comp) {
+
+   return &comp->communicator;
+}
+
+void component_delete(struct component * comp) {
+
+  free(comp->name);
+  free_communicator(&(comp->communicator));
+  free(comp);
 }

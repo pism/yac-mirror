@@ -310,6 +310,47 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
                 double p[3], double q[3]);
 
 /**
+ * computes the intersection points of two edges
+ * @param[in]  edge_a       edge a
+ * @param[in]  edge_b       edge b
+ * @param[out] intersection intersection point
+ * @return  0 if the edges do not intersect \n
+ *          1 if the edges intersect
+ *
+ * \remarks if intersection is not NULL and the edges intersect
+ *          the intersection point is returned
+ * \remarks only one intersection is returned even if the edges intersect twice
+ */
+int intersect (struct edge const edge_a, struct edge const edge_b,
+               struct point * intersection);
+
+/**
+ * computes the intersection points of two edges
+ * @param[in]  edge_type_a type of edge a
+ * @param[in]  a           first point of edge a
+ * @param[in]  b           second point of edge a
+ * @param[in]  edge_type_b type of edge b
+ * @param[in]  c           first point of edge b
+ * @param[in]  d           second point of edge b
+ * @param[out] p           first intersection point
+ * @param[out] q           second intersection point
+ * @return  0 if the intersection points are neither on edge a or b \n
+ *         -1 if the two circles do not intersect \n
+ *          1st bit will be set if p is on edge a \n
+ *          2nd bit will be set if q is on edge a \n
+ *          3rd bit will be set if p is on edge b \n
+ *          4th bit will be set if q is on edge b \n
+ *          5th bit will be set if both circles are identically
+ *
+ * \remarks if -1 is returned neither p or q is set
+ * \remarks if the two circles only have one intersection point,
+ *          p and q will be identically, but only the p bits will be set
+ */
+int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
+                   enum edge_type edge_type_b, double c[3], double d[3],
+                   double p[3], double q[3]);
+
+/**
  * gets the bounding circle for a grid cell
  * @param[in] cell grid cell (coordinates have to be in radian)
  * @param[out] bnd_circle bounding circle of the grid cell
