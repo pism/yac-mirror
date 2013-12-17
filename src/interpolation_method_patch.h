@@ -1,3 +1,37 @@
+/**
+ * @file interpolation_method_nnn.h
+ * @brief n nearest neighbour interpolation method
+ *
+ * point interpolation method that assigns each target point the average of
+ * the n nearest non-masked source points. If the algorithm does not find n
+ * source point, no value is assigned.
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
 #ifndef INTERPOLATION_METHOD_PATCH_H
 #define INTERPOLATION_METHOD_PATCH_H
 
@@ -10,6 +44,10 @@
  * source cells which make up the patch. A polynomial fit is applied over the
  * which then is used to provide function values at any point within this patch.
  *
+ */
+
+ /** \example test_interpolation_method_patch.c
+ * This shows how the patch recovery interpolation works
  */
 
 enum interpolation_method_patch_mask_handing  {
