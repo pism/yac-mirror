@@ -8,7 +8,7 @@
 \author René Redler<sup>2</sup>
 
 1) Deutsches Klimarechenzentrum Hamburg\n
-2) Max-Planck-Institut für Meteorologie Hamburg
+2) Max-Planck-Institut f&uuml;r Meteorologie Hamburg
 
 \section concept Concept
 
@@ -16,26 +16,26 @@ The wind stress enters the Navier-Stokes equations of ocean models via
 the curl (rotation) operator. If wind stress is interpolated using
 some linear interpolation technique like the bilinear method this can
 lead to a piece-wise constant force seen by the ocean, resulting in
-visible artifacts of the resulting circulation. For the interpolation
+visible artefacts of the resulting circulation. For the interpolation
 of wind stress we are therefore interested in a higher order
 interpolation methods, and for block-structured grids based on
 quadrilaterals the bicubic interpolation is the preferred choice. For
-triangular grid these types of interpolation are not defined, and
+triangular grids these types of interpolation are not defined, and
 alternative solutions are needed.
 
 One way to solve this problem is to select a certain number of cells
 on the target grid which are connected and grouped around a center
 cell in which the target point is located. Following the underlying
-concept inherited from the theory of super-convergent patch recovery we
-apply a polynomial fit over this patch (preferable a quadratic or cubic
-polynomial).  If the patches are defined appropriately the local
-patches overlap and thus do the polynomials.
+concept inherited from the theory of superconvergent patch recovery.
+If the patches are defined appropriately the local patches overlap and
+thus do the polynomials<sup>1</sup>, we apply a polynomial fit over
+this patch (preferable a quadratic or cubic polynomial).
 
-In the theory of super-convergent patch recovery Gauss integration
+In the theory of superconvergent patch recovery Gauss integration
 points within the source triangles of the patch are used as supporting
-points for the polynomial fit. Thus, for each patch we fist have to
-determine the Gauss integration points in each triangle using the
-affine remapping.  In a second step we apply the polynomials fit which
+points for the polynomial fit. Thus, for each patch we first have to
+determine the Gauss integration points in each triangle using an
+affine remapping. In a second step we apply the polynomial fit which
 then gives us the interpolation weights. For so-called P0 elements
 (constant function value over the element) we end up with one weight
 per source cell.
@@ -50,7 +50,7 @@ use the unit tetrahedron with its vertices located at (0,0,0), (1,0,0),
 (0,1,0) and (0,0,1). This enables us to transform any point within
 the tetrahedron into any other tetrahedron. The target tetrahedron is
 chosen such that one of its faces is build by the triangle on the
-sphere (our source cell), for the forth point we choose the origin of
+sphere (our source cell), for the fourth point we choose the origin of
 the coordinate system (0,0,0).
 
 \f{equation}{
@@ -80,8 +80,8 @@ and
 \vec x^{(3)} = \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix};\\
 \f}
 
-Now we denote the four vertices of the tetrahedron into which we would
-like to transform from the unit tetrahedron as \f$\vec a\f$, \f$\vec b\f$,
+Now we denote the four vertices of the tetraheder into which we would
+like to transform from the unit tetraheder as \f$\vec a\f$, \f$\vec b\f$,
 \f$\vec c\f$, and \f$\vec d\f$. Inserting these into the above system (with
 \f$\vec t\f$ = \f$\vec d\f$ and \f$\vec c\f$ = (0,0,0) we get the transformation
 matrix
@@ -104,29 +104,30 @@ a_z - d_z & b_z - d_z & -d_z \\
 \f$P\f$  variables of the polynomial \n
 \f$f\f$  function value (temperature, wind stress, ... ) at some point in the patch
 
-Thus a polynomial with N coefficients can be written as
-
+Thus a polynomial representation of f with N coefficients can be written as
 
 \f$f(x,y,z) = \sum_{i=1}^{N} P_i(x,y,z) \cdot a_i\f$, or in short \f$f = \vec P \cdot \vec a\f$
 
-
-We can now write down such a polynomial for each point in the
-patch and solve for the \f$\vec a\f$. Usually the resulting system of
-equations is over- or under-determined, which leads us to the following
-condition:
+We can now write down such a polynomial representation for each point in the
+patch and solve for the unknowns $\vec a$. Usually the resulting system of
+equations is over- or underdetermined, which leads us to solve the related least-square problem:
 
 \f{equation}{
 \label{equ_5}
-\| \vec f - {\bf P} \vec a \|^2 = min
+\sum_{n=1}^{np} ( \vec f(x_n,y_n,z_n) - \vec P_n \cdot \vec a )^2 =  \| \vec f - {\bf P} \vec a \|^2 = min
 \f}
 
-We search for a set of coefficients that minimizes the difference
-between the polynomials and the solution. With \f${\bf P}^T\f$ being the
-transposed of \f${\bf P}\f$ we now have to solve the following problem
+Here, \f$\vec P_n\f$ denotes the vector of polynomial terms evaluated at a
+point \f$(x_n,y_n,z_n)\f$, and \f$\bf P\f$ is the matrix where each row
+corresponds to the vectors \f$\vec P_n\f$.  Hence, we search for a set of
+polynomial coefficients that minimizes the difference between the
+ansatz polynomial and the solution. With \f${\bf P}^T\f$ being the
+transposed of \f${\bf P}\f$ we now aim for solving the first order
+necessary optimality condition for Eq. 5 which is
 
 \f{equation}{
 \label{equ_6}
-\Rightarrow {\bf P}^T {\bf P} \vec a - {\bf P}^T \vec f = 0
+{\bf P}^T {\bf P} \vec a - {\bf P}^T \vec f = 0
 \f}
 
 With \f${\bf M} := {\bf P}^T {\bf P}\f$ and \f$b := {\bf P}^T f\f$ equation
@@ -167,10 +168,14 @@ The weights w can be calculated as
 \f}
 
 which is now independent from \f$\vec a\f$ and only depends on the
-geometry of the problem. In this notation \f$\vec w\f$ has the same number
+geometry of the problem.
+The matrix \f$\bf M = \bf P^T \bf P\f$ is of size \f$N\times N\f$ (which is the number of polynomial terms chosen for the interpolation) and can therefore easily be inverted by direct methods.
+In this notation \f$\vec w\f$ has the same number
 of elements as \f$\vec f\f$, the function values at the \f$np\f$ Gauss
 integration points. The value \f$f_t\f$ at the target location within the
 patch can then be obtained from
+
+
 
 \f{equation}{
 \label{equ_12}
@@ -190,5 +195,10 @@ f_t = \sum_{n=1}^{nc} w_n^{'} \cdot f_n^{'}
 Thus, the \f$w_n^{'}\f$ can be calculated in advance based on the
 geometry, and the \f$f_t\f$ can be updated whenever the \f$f_n^{'}\f$ change
 e.g. in the time loop as a simple scalar product between two vectors.
+
+1) O.C. Zienkiewicz and J.Z. Zhu, The Superconvergent Patch Recovery
+and a Posteriori Error Estimates. Part 1: The Recovery Technique,
+International Journal for Numerical Methods in Engineering, Vol. 33,
+1331--1364, 1992}
 
  */
