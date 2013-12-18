@@ -292,28 +292,35 @@ void pack_dep_list(struct dep_list list, unsigned ** buf, unsigned offset,
    ENSURE_ARRAY_SIZE(*buf, *buf_size, offset + *data_size);
 
    (*buf)[offset] = list.num_elements;
-   memcpy((*buf)+offset+1, list.num_deps_per_element, list.num_elements * sizeof(**buf));
-   memcpy((*buf)+offset+1+list.num_elements, list.dependencies, total_num_dependencies * sizeof(**buf));
+   if (list.num_elements > 0) {
+      memcpy((*buf)+offset+1, list.num_deps_per_element, list.num_elements * sizeof(**buf));
+      memcpy((*buf)+offset+1+list.num_elements, list.dependencies, total_num_dependencies * sizeof(**buf));
+   }
 }
 
 void unpack_dep_list(struct dep_list * list, unsigned * buf, unsigned * data_size) {
 
    unsigned i;
-   unsigned total_num_dependencies;
+   unsigned total_num_dependencies = 0;
 
-   total_num_dependencies = 0;
-   for(i = 1; i <= buf[0]; ++i)
-      total_num_dependencies += buf[i];
+   if (buf[0] > 0) {
 
-   unsigned * num_deps_per_element;
-   unsigned * dependencies;
+      for(i = 1; i <= buf[0]; ++i)
+         total_num_dependencies += buf[i];
 
-   num_deps_per_element = malloc(buf[0] * sizeof(*num_deps_per_element));
-   memcpy(num_deps_per_element, buf+1, buf[0] * sizeof(*num_deps_per_element));
-   dependencies = malloc(total_num_dependencies * sizeof(*dependencies));
-   memcpy(dependencies, buf+1+buf[0], total_num_dependencies * sizeof(*dependencies));
+      unsigned * num_deps_per_element = NULL;
+      unsigned * dependencies = NULL;
 
-   set_dependencies(list, buf[0], num_deps_per_element, dependencies);
+      num_deps_per_element = malloc(buf[0] * sizeof(*num_deps_per_element));
+      memcpy(num_deps_per_element, buf+1, buf[0] * sizeof(*num_deps_per_element));
+      dependencies = malloc(total_num_dependencies * sizeof(*dependencies));
+      memcpy(dependencies, buf+1+buf[0], total_num_dependencies * sizeof(*dependencies));
+
+      set_dependencies(list, buf[0], num_deps_per_element, dependencies);
+   } else {
+
+      init_dep_list(list);
+   }
 
    *data_size = 1 + list->num_elements + total_num_dependencies;
 }
