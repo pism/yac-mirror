@@ -620,17 +620,27 @@ void global_search_receive_multi_match_tgt_cells_callback(struct communicator * 
 
          ++i;
 
-         search->src_search_results[j].other_src_ranks =
-            malloc(recv_buffer[i] * sizeof(*search->src_search_results[j].other_src_ranks));
-         search->src_search_results[j].num_other_src_ranks = recv_buffer[i];
+         if (search->src_search_results[j].other_src_ranks == NULL) {
 
-         ++i;
+            search->src_search_results[j].other_src_ranks =
+               malloc(recv_buffer[i] * sizeof(*search->src_search_results[j].other_src_ranks));
+            search->src_search_results[j].num_other_src_ranks = recv_buffer[i];
 
-         memcpy(search->src_search_results[j].other_src_ranks, recv_buffer + i,
-                search->src_search_results[j].num_other_src_ranks *
-                sizeof(*search->src_search_results[j].other_src_ranks));
+            ++i;
 
-         i += search->src_search_results[j].num_other_src_ranks;
+            memcpy(search->src_search_results[j].other_src_ranks, recv_buffer + i,
+                   search->src_search_results[j].num_other_src_ranks *
+                   sizeof(*search->src_search_results[j].other_src_ranks));
+
+            i += search->src_search_results[j].num_other_src_ranks;
+         } else {
+
+            if (search->src_search_results[j].num_other_src_ranks !=
+                recv_buffer[i])
+               abort_message("ERROR: internal error\n", __FILE__, __LINE__);
+
+            i += 1 + search->src_search_results[j].num_other_src_ranks;
+         }
       }
 
       free(recv_buffer);

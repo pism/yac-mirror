@@ -1942,5 +1942,300 @@ int main (void) {
          free_communicator(global_comm+i);
    }
 
+   {
+      // the global source domain is a 4x4 grid (3 processes):
+      //
+      //       20--36--21--37--22--38--23--39--24
+      //       |       |       |       |       |
+      //       28  12  30  13  32  14  34  15  35
+      //       |       |       |       |       |
+      //       15--27--16--29--17--31--18--33--19
+      //       |       |       |       |       |
+      //       19  08  21  09  23  10  25  11  26
+      //       |       |       |       |       |
+      //       10--18--11--20--12--22--13--24--14
+      //       |       |       |       |       |
+      //       10  04  12  05  14  06  16  07  17
+      //       |       |       |       |       |
+      //       05--09--06--11--07--13--08--15--09
+      //       |       |       |       |       |
+      //       01  00  03  01  05  02  07  03  08
+      //       |       |       |       |       |
+      //       00--00--01--02--02--04--03--06--04
+      //
+      // the global target domain is a 3x3 grid (2 processes):
+      //
+      //       12--21--13--22--14--23--15
+      //       |       |       |       |
+      //       15  06  17  07  19  08  20
+      //       |       |       |       |
+      //       08--14--09--16--10--18--11
+      //       |       |       |       |
+      //       08  03  10  04  12  05  13
+      //       |       |       |       |
+      //       04--07--05--09--06--11--07
+      //       |       |       |       |
+      //       01  00  03  01  05  02  06
+      //       |       |       |       |
+      //       00--00--01--02--02--04--03
+      //
+      //---------------
+      // setup
+      //---------------
+
+      // comm worlds on both processes
+
+      #define NUM_SRC 3
+      #define NUM_TGT 2
+      struct communicator comm_src[NUM_SRC], comm_tgt[NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         init_local_comm(&comm_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         init_local_comm(&comm_tgt[i]);
+      
+      // named comms for the domains on both processes
+      struct communicator comm_named_src[NUM_SRC], comm_named_tgt[NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         init_named_local_comm(&comm_src[i], &comm_named_src[i], "src");
+      for (int i = 0; i < NUM_TGT; ++i)
+         init_named_local_comm(&comm_tgt[i], &comm_named_tgt[i], "tgt");
+
+      // define domains on source
+
+      struct grid * grid_src[NUM_SRC];
+      unsigned num_cells_src[NUM_SRC][2] = {{4,2}, {4,4}, {4,2}};
+      unsigned cyclic_src[2] = {0,0};
+      double coordinates_x_src[5] = {0.0,1.0,2.0,3.0,4.0};
+      double coordinates_y_src[NUM_SRC][5] = {{0.0,1.0,2.0},
+                                              {0.0,1.0,2.0,3.0,4.0},
+                                              {2.0,3.0,4.0}};
+
+      for ( unsigned i = 0; i < 5; ++i )
+         coordinates_x_src[i] *= rad;
+
+      for ( unsigned j = 0; j < NUM_SRC; ++j )
+         for ( unsigned i = 0; i < 4; ++i )
+         coordinates_y_src[j][i] *= rad;
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         grid_src[i] = reg2d_grid_new(coordinates_x_src, coordinates_y_src[i],
+                                      num_cells_src[i], cyclic_src);
+
+      struct subdomain subdomain_src[NUM_SRC];
+
+      int global_corner_ids_src[NUM_SRC][25] = {{0,1,2,3,4, 5,6,7,8,9, 10,11,12,13,14},
+                                                {0,1,2,3,4, 5,6,7,8,9, 10,11,12,13,14, 15,16,17,18,19, 20,21,22,23,24},
+                                                {10,11,12,13,14, 15,16,17,18,19, 20,21,22,23,24}};
+      unsigned corner_is_on_rank_src[NUM_SRC][25] = {{-1,-1,-1,-1, -1,-1,-1,-1,-1, 1,1,1,1,1},
+                                                     {0,0,0,0,0, 0,0,0,0,0, -1,-1,-1,-1,-1, 2,2,2,2,2, 2,2,2,2,2},
+                                                     {1,1,1,1,1, -1,-1,-1,-1,-1, -1,-1,-1,-1,-1}};
+      int global_cell_ids_src[NUM_SRC][16] = {{0,1,2,3, 4,5,6,7},
+                                              {0,1,2,3, 4,5,6,7, 8,9,10,11, 12,13,14,15},
+                                              {8,9,10,11, 12,13,14,15}};
+      unsigned cell_is_on_rank_src[NUM_SRC][16] = {{-1,-1,-1,-1, 1,1,1,1},
+                                                   {0,0,0,0, -1,-1,-1,-1, -1,-1,-1,-1, 2,2,2,2},
+                                                   {1,1,1,1, -1,-1,-1,-1}};
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
+                                 global_corner_ids_src[i], corner_is_on_rank_src[i],
+                                 global_cell_ids_src[i], cell_is_on_rank_src[i],
+                                 NULL, NULL);
+
+      struct domain l_domain_src[NUM_SRC];
+
+      struct subdomain * blocks_src[NUM_SRC] = {&subdomain_src[0],
+                                                &subdomain_src[1],
+                                                &subdomain_src[2]};
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         init_domain(&l_domain_src[i], &comm_named_src[i], &blocks_src[i], 1, "domain_src");
+
+      // define a domain on the target
+
+      struct grid * grid_tgt[NUM_TGT];
+      unsigned num_cells_tgt[2] = {3,2};
+      unsigned cyclic_tgt[2] = {0,0};
+      double coordinates_x_tgt[4] = {0.5,1.5,2.5,3.5};
+      double coordinates_y_tgt[2][3] = {{0.5,1.5,2.5}, {1.5,2.5,3.5}};
+
+      for ( unsigned i = 0; i < 4; ++i )
+         coordinates_x_tgt[i] *= rad;
+
+      for ( unsigned i = 0; i < 3; ++i )
+         for ( unsigned j = 0; j < NUM_TGT; ++j )
+            coordinates_y_tgt[j][i] *= rad;
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         grid_tgt[i] = reg2d_grid_new(coordinates_x_tgt,
+                                      coordinates_y_tgt[i],
+                                      num_cells_tgt, cyclic_tgt);
+
+      struct subdomain subdomain_tgt[NUM_TGT];
+
+      int global_corner_ids_tgt[NUM_TGT][12] = {{0,1,2,3,4,5,6,7,8,9,10,11},
+                                                {4,5,6,7,8,9,10,11,12,13,14,15}};
+      unsigned corner_is_on_rank_tgt[NUM_TGT][12] = {{-1,-1,-1,-1, -1,-1,-1,-1, 1,1,1,1},
+                                                     {0,0,0,0, -1,-1,-1,-1, -1,-1,-1,-1}};
+      int global_cell_ids_tgt[NUM_TGT][6] = {{0,1,2,3,4,5},
+                                             {3,4,5,6,7,8}};
+      unsigned cell_is_on_rank_tgt[NUM_TGT][6] = {{-1,-1,-1, -1,1,1},
+                                                  {0,-1,-1, -1,-1,-1}};
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
+                                 global_corner_ids_tgt[i], corner_is_on_rank_tgt[i],
+                                 global_cell_ids_tgt[i], cell_is_on_rank_tgt[i],
+                                 NULL, NULL);
+
+      struct domain l_domain_tgt[NUM_TGT];
+
+      struct subdomain * blocks_tgt[NUM_TGT] = {&subdomain_tgt[0],
+                                                &subdomain_tgt[1]};
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         init_domain(&l_domain_tgt[i], &comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
+
+      // finish domain definition
+      for (int i = 0; i < NUM_SRC; ++i)
+         enddef_domain(&l_domain_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         enddef_domain(&l_domain_tgt[i]);
+
+      //-------------------------------------
+      // init global search on both processes
+      //-------------------------------------
+
+      struct global_search * search[NUM_SRC + NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         search[i] = global_search_new(&l_domain_src[i], "domain_tgt", &comm_src[i], 1,0);
+      for (int i = 0; i < NUM_TGT; ++i)
+         search[NUM_SRC + i] = global_search_new(&l_domain_tgt[i], "domain_src", &comm_tgt[i], 0,1);
+
+      //---------------------
+      // check source results
+      //---------------------
+
+      // [process]
+      unsigned ref_num_tgt_cells[3] = {6,9,6};
+
+      // [process][tgt_point]
+      int ref_global_tgt_ids[3][9] = {{0,1,2, 3,4,5},
+                                      {0,1,2, 3,4,5, 6,7,8},
+                                      {3,4,5, 6,7,8}};
+
+      // [process][point id]
+      unsigned ref_num_src_per_tgt[3][9] = {{4,4,4, 2,2,2},
+                                            {4,4,4, 4,4,4, 4,4,4},
+                                            {2,2,2, 4,4,4}};
+      // [process][tgt point][matching local cell ids]
+      unsigned ref_src_per_tgt[3][9][4] = {{{0,1,4,5},{1,2,5,6},{2,3,6,7},{4,5},{5,6},{6,7},{-1},{-1},{-1}},
+                                           {{0,1,4,5},{1,2,5,6},{2,3,6,7},{4,5,8,9},{5,6,9,10},{6,7,10,11},{8,9,12,13},{9,10,13,14},{10,11,14,15}},
+                                           {{0,1},{1,2},{2,3},{0,1,4,5},{1,2,5,6},{2,3,6,7},{-1},{-1},{-1}}};
+      // [process][tgt point]
+      unsigned ref_num_other_src_ranks[3][9] = {{1,1,1, 2,2,2, -1,-1,-1},
+                                                {1,1,1, 2,2,2, 1,1,1},
+                                                {2,2,2, 1,1,1, -1,-1,-1}};
+      // [process][tgt point]
+      unsigned ref_other_src_ranks[3][9][2] = {{{1},{1},{1},{1,2},{1,2},{1,2},{-1},{-1},{-1}},
+                                               {{0},{0},{0},{0,2},{0,2},{0,2},{2},{2},{2}},
+                                               {{0,1},{0,1},{0,1},{1},{1},{1},{-1},{-1},{-1}}};
+      // [tgt point]
+      unsigned ref_tgt_rank[3][9] = {{3,3,3, 3,3,3, -4,-4,-4},
+                                     {3,3,3, 3,3,3, 4,4,4},
+                                     {3,3,3, 4,4,4, -4,-4,-4}};
+
+      // for all src processes
+      for (k = 0; k < 3; ++k) {
+
+         // for all overlapping target points
+         for (int j = 0; j < ref_num_tgt_cells[k]; ++j) {
+
+            struct source_search_results const * curr_result =
+               get_search_results_for_tgt_cell(search[k],
+                                               ref_global_tgt_ids[k][j]);
+
+            if (ref_num_src_per_tgt[k][j] == 0) {
+
+               if (curr_result != NULL)
+                  PUT_ERR("error in get_search_results_for_tgt_cell\n");
+
+            } else {
+
+               if (curr_result == NULL)
+                  PUT_ERR("error in get_search_results_for_tgt_cell\n");
+
+               if (curr_result->global_id != ref_global_tgt_ids[k][j])
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong global id\n");
+
+               if (curr_result->tgt_rank != ref_tgt_rank[k][j])
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong rank\n");
+
+               if (curr_result->tgt_domain == NULL)
+                  PUT_ERR("error in get_search_results_for_tgt_cell; no target domain\n");
+
+               if (curr_result->num_other_src_ranks != ref_num_other_src_ranks[k][j])
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong number "
+                          "of other source ranks\n");
+
+               if ((curr_result->num_other_src_ranks == 2 &&
+                    !((curr_result->other_src_ranks[0] == ref_other_src_ranks[k][j][0] &&
+                       curr_result->other_src_ranks[1] == ref_other_src_ranks[k][j][1]) ||
+                      (curr_result->other_src_ranks[0] == ref_other_src_ranks[k][j][1] &&
+                       curr_result->other_src_ranks[1] == ref_other_src_ranks[k][j][0]))) ||
+                   (curr_result->num_other_src_ranks == 1 &&
+                    curr_result->other_src_ranks[0] != ref_other_src_ranks[k][j][0]))
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong "
+                          "other source ranks\n");
+
+               if (curr_result->num_overlapping_src_cells_per_subdomain[0] !=
+                   ref_num_src_per_tgt[k][j])
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong number of source cells\n");
+
+               if (!check_ids((int*)(curr_result->overlapping_src_cells[0]),
+                   (int*)ref_src_per_tgt[k][j], ref_num_src_per_tgt[k][j]))
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong source cells\n");
+            }
+         }
+
+         for (i = 3; i < 4; ++i)
+            if (!source_process_has_overlap_with(search[k], i))
+               PUT_ERR("error in routine source_process_has_overlap_with\n");
+      }
+
+      //---------------------------------------
+      // finish initialisation of global search
+      //---------------------------------------
+
+      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+         enddef_global_search(search[i]);
+
+      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+         global_search_delete(search[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         free_domain(&l_domain_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         free_domain(&l_domain_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         delete_grid(grid_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         delete_grid(grid_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         free_communicator(&comm_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         free_communicator(&comm_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         free_communicator(&comm_named_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         free_communicator(&comm_named_tgt[i]);
+   }
+
    return TEST_EXIT_CODE;
 }
