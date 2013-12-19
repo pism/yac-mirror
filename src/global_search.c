@@ -736,9 +736,12 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
          for (k = 0; k < curr_num_global_ids; ++k) {
 
-            for (int l = 0; l < num_remote_grid_cells; ++l)
+            int l;
+            for (l = 0; l < num_remote_grid_cells; ++l)
                if (src_search_results[l].global_id == curr_global_ids[k])
-                  continue;
+                  break;
+
+            if (l < num_remote_grid_cells) continue;
 
             src_search_results[num_remote_grid_cells].global_id = curr_global_ids[k];
             src_search_results[num_remote_grid_cells].tgt_rank = msg.src_rank;
@@ -781,6 +784,9 @@ void global_search_receive_grid_callback(struct communicator * comm,
                for (l = 0; l < num_remote_grid_cells; ++l)
                   if (src_search_results[l].global_id == curr_global_ids[k])
                      break;
+
+               if (l >= num_remote_grid_cells)
+                  continue;
 
                if (src_search_results[l].num_overlapping_src_cells_per_subdomain[i] == 0) {
 
