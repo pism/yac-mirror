@@ -1,10 +1,6 @@
 /**
- * @file interpolation_method_nnn.h
- * @brief n nearest neighbour interpolation method
- *
- * point interpolation method that assigns each target point the average of
- * the n nearest non-masked source points. If the algorithm does not find n
- * source point, no value is assigned.
+ * @file interpolation_method_patch.h
+ * @brief patch recovery interpolation method
  *
  * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
  *
@@ -13,7 +9,7 @@
  */
 /*
  * Keywords:
- * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ * Maintainer: Rene Redler <rene.redler@mpimet.mpg.de>
  * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
  *
  * This file is part of YAC.
@@ -35,19 +31,20 @@
 #ifndef INTERPOLATION_METHOD_PATCH_H
 #define INTERPOLATION_METHOD_PATCH_H
 
+/** \example test_interpolation_method_patch.c
+ * This shows how the patch recovery interpolation works
+ */
+
 #include "interpolation_method.h"
 
-/** \file interpolation_method_patch.h
- *  \brief patch recovery interpolation method
+/**
+ * @file interpolation_method_patch.h
+ * @brief patch recovery interpolation method
  *
  * cell interpolation method that searches for each target cell the overlapping
  * source cells which make up the patch. A polynomial fit is applied over the
  * which then is used to provide function values at any point within this patch.
  *
- */
-
- /** \example test_interpolation_method_patch.c
- * This shows how the patch recovery interpolation works
  */
 
 enum interpolation_method_patch_mask_handing  {

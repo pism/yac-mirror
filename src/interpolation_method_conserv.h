@@ -1,6 +1,6 @@
 /**
  * @file interpolation_method_conserv.h
- * @brief n nearest neighbour interpolation method
+ * @brief conservative remapping interpolation method
  *
  * cell-based 1st order conservative remapping
  *
@@ -49,10 +49,10 @@
  * cell interpolation method that searches for each target cell the overlapping
  * source cells. Polygon intersections are determined and partial areas are 
  * calculated. The target value is determined by adding up the partial contributions
- * from each overlapping source cell. Weights are provided as partial areas nomalised
+ * from each overlapping source cell. Weights are provided as partial areas normalised
  * by the target cell area.
  *
- * Currently it is assumend that the first struct points of each subdomain is of type
+ * Currently it is assumed that the first struct points of each subdomain is of type
  * CELL. This is used for the interpolation.
  */
 
