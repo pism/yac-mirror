@@ -1,4 +1,3 @@
-#define VERBOSE
 /**
  * @file interpolation_method_patch.c
  *
@@ -564,7 +563,6 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
         for ( j = 0; j < data->weight_provenance[i].num_overlaps; ++j ) {
           free(data->weight_provenance[i].overlaps[j].SourceCell.coordinates_x);
           free(data->weight_provenance[i].overlaps[j].SourceCell.coordinates_y);
-          free(data->weight_provenance[i].overlaps[j].SourceCell.edge_type);
         }
 
         data->weight_provenance[i].num_overlaps = 0;
@@ -942,8 +940,6 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        unsigned itria = 0;
        unsigned ipoly = 0;
 
-       // \todo Here we still miss the information from the other local source processes!
-
        for ( i = 0; i < num_source_cells; ++ i ) {
 
           unsigned num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
@@ -1100,7 +1096,6 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
     for ( i = 0; i < data->weight_provenance[n].num_overlaps; ++i ) {
        free(data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x);
        free(data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y);
-       free(data->weight_provenance[n].overlaps[i].SourceCell.edge_type);
     }
     if ( data->weight_provenance[n].servant_ranks != NULL ) free(data->weight_provenance[n].servant_ranks);
     if ( data->weight_provenance[n].overlaps      != NULL ) free(data->weight_provenance[n].overlaps);
@@ -1363,7 +1358,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     // in case we have to share information we have to determine
     // master and servants for each target cells
 
-    // \todo initialise weight_provenance[n].overlaps somewhere
+    for ( i = 0; i < nSourceCells; ++i )
+       weight_provenance[n].overlaps[i].rank = -1;
 
     weight_provenance[n].master_rank       = comm_rank;
     weight_provenance[n].num_servant_ranks = 0;
@@ -1395,8 +1391,6 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     }
 
     i = 0;
-
-    // \todo In case of two local source domains num_subdomains is still 1, we therefore miss some data at this point.
 
     // loop over subdomains and collect geographical information plus provenance data for each cell
 
@@ -1438,13 +1432,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                 malloc( num_corners * sizeof(*(weight_provenance[n].overlaps[i].SourceCell.coordinates_x)));
           weight_provenance[n].overlaps[i].SourceCell.coordinates_y =
                 malloc( num_corners * sizeof(*(weight_provenance[n].overlaps[i].SourceCell.coordinates_y)));
-          weight_provenance[n].overlaps[i].SourceCell.edge_type =
-                malloc( num_corners * sizeof(*(weight_provenance[n].overlaps[i].SourceCell.edge_type)));
 
-          // \todo Rene: this memcpy keeps the data for user_data, but it is lost when user_data is passed on to do_search_final_patch
-
-          memcpy(weight_provenance[n].overlaps[i].SourceCell.edge_type, SourceCell[i].edge_type,
-                num_corners*sizeof(*(SourceCell[i].edge_type)));
           memcpy(weight_provenance[n].overlaps[i].SourceCell.coordinates_x, SourceCell[i].coordinates_x,
                 num_corners*sizeof(*(SourceCell[i].coordinates_x)));
           memcpy(weight_provenance[n].overlaps[i].SourceCell.coordinates_y, SourceCell[i].coordinates_y,
@@ -1843,10 +1831,18 @@ recv_callback_patch_cells ( struct communicator * comm,
 
      data->weight_provenance[m].num_overlaps += num_patch_cells[n];
 
+     // get the offset to store new data at the correct place
+
+     while ( data->weight_provenance[m].overlaps[offset].rank > -1 ) ++offset;
+
      for ( i = 0; i < num_patch_cells[n]; ++i ) {
         data->weight_provenance[m].overlaps[offset+i].rank = src_rank;
         data->weight_provenance[m].overlaps[offset+i].global_cell_id = source_cell_ids[list_offset1+i];
         data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners = num_vertices_per_cell[list_offset1+i];
+        data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x =
+              malloc ( num_vertices_per_cell[list_offset1+i] * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x)) );
+        data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y =
+              malloc ( num_vertices_per_cell[list_offset1+i] * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y)) );
         for ( int nv = 0; nv < num_vertices_per_cell[list_offset1+i]; ++nv ) {
            data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x[nv] = patch_cells[list_offset2+nv*2];
            data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y[nv] = patch_cells[list_offset2+nv*2+1];
