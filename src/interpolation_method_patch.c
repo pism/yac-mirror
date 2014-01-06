@@ -1794,7 +1794,7 @@ recv_callback_patch_cells ( struct communicator * comm,
     comm_recv ( num_vertices_per_cell, &total_num_patch_cells, COMM_INT, src_rank,
                 method_patch->tags.patch_cells_exchange, comm );
 
-    unsigned total_num_vertices;
+    unsigned total_num_vertices = 0;
 
     for ( n = 0; n < total_num_patch_cells; ++n )
        total_num_vertices += 2*num_vertices_per_cell[n];
