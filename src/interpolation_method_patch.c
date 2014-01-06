@@ -942,6 +942,8 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        unsigned itria = 0;
        unsigned ipoly = 0;
 
+       // \todo Here we still miss the information from the other local source processes!
+
        for ( i = 0; i < num_source_cells; ++ i ) {
 
           unsigned num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
@@ -988,7 +990,9 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        ipoly = 0;
 
        for ( i = 0; i < num_source_cells; ++ i ) {
+
           unsigned num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
+
           if ( num_corners == 3 ) {
              reference_to_xyz_triangle ( num_gauss_points, triangle[itria],
                                          abscissa_3d, &sampling_points[i*3*num_gauss_points] );
@@ -1391,6 +1395,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     }
 
     i = 0;
+
+    // \todo In case of two local source domains num_subdomains is still 1, we therefore miss some data at this point.
 
     // loop over subdomains and collect geographical information plus provenance data for each cell
 
@@ -1913,7 +1919,7 @@ recv_callback_accepts ( struct communicator * comm,
   struct search_data_patch * data;
   struct interpolation_method_patch * method_patch;
 
-  data = user_data;
+  data = (struct search_data_patch*) user_data;
   method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
 
   // receive list of target cell IDs that can be processed by the master
