@@ -320,8 +320,6 @@ int main (void) {
       free_communicator(&comm_named_tgt);
    }
 
-   // -------------------------------------------------------------------
-
    { // patch recovery with two source and one target processes
 
       // the global source domain is a 2x2 grid:
@@ -618,6 +616,380 @@ int main (void) {
       free_communicator(&comm_named_src[1]);
       free_communicator(&comm_named_src[0]);
       free_communicator(&comm_named_tgt);
+   }
+
+   { // patch recovery with three source and two target processes
+
+      // the global source domain is a 3x3 grid:
+      //
+      //       12--21--13--22--14--23--15
+      //       |       |       |       |
+      //       15  06  17  07  19  08  20
+      //       |       |       |       |
+      //       08--14--09--16--10--18--11
+      //       |       |       |       |
+      //       08  03  10  04  12  05  13
+      //       |       |       |       |
+      //       04--07--05--09--06--11--07
+      //       |       |       |       |
+      //       01  00  03  01  05  02  06
+      //       |       |       |       |
+      //       00--00--01--02--02--04--03
+      //
+      // the global target domain is a 2x2 grid:
+      //
+      //       06--10--07--11--08
+      //       |       |       |
+      //       06  02  08  03  09
+      //       |       |       |
+      //       03--05--04--07--05
+      //       |       |       |
+      //       01  00  03  01  04
+      //       |       |       |
+      //       00--00--01--02--02
+      //
+      //---------------
+      // setup
+      //---------------
+
+      // comm worlds on both processes
+
+      #define NUM_SRC 3
+      #define NUM_TGT 2
+
+      struct communicator comm_src[NUM_SRC], comm_tgt[NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         init_local_comm(&comm_src[i]);
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         init_local_comm(&comm_tgt[i]);
+
+      // named comms for the domains on both processes
+      struct communicator comm_named_src[NUM_SRC], comm_named_tgt[NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         init_named_local_comm(&comm_src[i], &comm_named_src[i], "src");
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         init_named_local_comm(&comm_tgt[i], &comm_named_tgt[i], "tgt");
+
+      // define domains on source
+
+      struct grid * grid_src[NUM_SRC];
+
+      unsigned num_cells_src[NUM_SRC][2] = {{2,3}, {3,3}, {2,3}};
+
+      unsigned cyclic_src[2] = {0,0};
+
+      double coordinates_x_src[NUM_SRC][4] = {{-1.5,-0.5,0.5},
+                                              {-1.5,-0.5,0.5,1.5},
+                                              {-0.5,0.5,1.5}};
+
+      double coordinates_y_src[4] = {-1.5,-0.5,0.5,1.5};
+
+      double coordinates_x_src_point[NUM_SRC][3] = {{-1.0,0.0},
+                                                    {-1.0,0.0,1.0},
+                                                    { 0.0,1.0}};
+
+      double coordinates_y_src_point[3] = {-1.0,0.0,1.0};
+
+      for ( unsigned j = 0; j < NUM_SRC; ++j )
+         for ( unsigned i = 0; i < 4; ++i )
+            coordinates_x_src[j][i] *= rad;
+
+      for ( unsigned i = 0; i < 4; ++i )
+         coordinates_y_src[i] *= rad;
+
+      for ( unsigned j = 0; j < NUM_SRC; ++j )
+         for ( unsigned i = 0; i < 3; ++i )
+            coordinates_x_src_point[j][i] *= rad;
+
+      for ( unsigned i = 0; i < 3; ++i )
+         coordinates_y_src_point[i] *= rad;
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         grid_src[i] = reg2d_grid_new(coordinates_x_src[i], coordinates_y_src,
+               num_cells_src[i], cyclic_src);
+
+      struct subdomain subdomain_src[NUM_SRC];
+
+      int global_corner_ids_src[NUM_SRC][16] = {{0,1,2, 4,5,6, 8,9,10, 12,13,14},
+                                                                              {0,1,2,3, 4,5,6,7, 8,9,10,11, 12,13,14,15},
+                                                                                {1,2,3, 5,6,7, 9,10,11, 13,14,15}};
+
+      unsigned corner_is_on_rank_src[NUM_SRC][16] = {{-1,-1,1, -1,-1,1, -1,-1,1, -1,-1,1},
+                                                     {0,-1,-1,2, 0,-1,-1,2, 0,-1,-1,2, 0,-1,-1,2},
+                                                     {1,-1,-1, 1,-1,-1, 1,-1,-1, 1,-1,-1}};
+
+      int global_cell_ids_src[NUM_SRC][9] = {{0,1,3,4,6,7},
+                                             {0,1,2,3,4,5,6,7,8},
+                                             {1,2,4,5,7,8}};
+
+      unsigned cell_is_on_rank_src[NUM_SRC][9] = {{-1,1,-1,1,-1,1},
+                                                  {0,-1,2,0,-1,2,0,-1,2},
+                                                  {1,-1,1,-1,1,-1}};
+
+      for (int i = 0; i < NUM_SRC; ++i)
+        init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
+                                global_corner_ids_src[i], corner_is_on_rank_src[i],
+                                global_cell_ids_src[i], cell_is_on_rank_src[i],
+                                NULL, NULL);
+
+      struct domain l_domain_src[NUM_SRC];
+
+      struct subdomain * blocks_src[NUM_SRC] = {&subdomain_src[0],
+                                                &subdomain_src[1],
+                                                &subdomain_src[2]};
+
+      for (int i = 0; i < NUM_SRC; ++i)
+        init_domain(&l_domain_src[i], &comm_named_src[i], &blocks_src[i], 1, "domain_src");
+
+      // define a domain on the target
+
+      struct grid * grid_tgt[NUM_TGT];
+      unsigned num_cells_tgt[2] = {2,2};
+      unsigned cyclic_tgt[2] = {0,0};
+      double coordinates_x_tgt[3] = {-1,0,1};
+      double coordinates_y_tgt[3] = {-1,0,1};
+
+      double coordinates_x_tgt_point[2] = {-0.5,0.5};
+      double coordinates_y_tgt_point[2] = {-0.5,0.5};
+
+      for ( unsigned i = 0; i < 3; ++i ) {
+        coordinates_x_tgt[i] *= rad;
+        coordinates_y_tgt[i] *= rad;
+      }
+
+      for ( unsigned i = 0; i < 2; ++i ) {
+        coordinates_x_tgt_point[i] *= rad;
+        coordinates_y_tgt_point[i] *= rad;
+      }
+
+      for (int i = 0; i < NUM_TGT; ++i)
+        grid_tgt[i] = reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
+                                     num_cells_tgt, cyclic_tgt);
+
+      struct subdomain subdomain_tgt[NUM_TGT];
+
+      int global_corner_ids_tgt[9] = {0,1,2,3,4,5,6,7,8};
+      unsigned corner_is_on_rank_tgt[NUM_TGT][9] = {{-1,-1,-1, -1,-1,-1, 1,1,1},
+                                                    {0,0,0, -1,-1,-1, -1,-1,-1}};
+      int global_cell_ids_tgt[4] = {0,1,2,3};
+      unsigned cell_is_on_rank_tgt[NUM_TGT][4] = {{-1,-1,1,1},{0,0,-1,-1}};
+
+      for (int i = 0; i < NUM_TGT; ++i)
+        init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
+                                global_corner_ids_tgt, corner_is_on_rank_tgt[i],
+                                global_cell_ids_tgt, cell_is_on_rank_tgt[i],
+                                NULL, NULL);
+
+      struct domain l_domain_tgt[NUM_TGT];
+
+      struct subdomain * blocks_tgt[NUM_TGT] = {&subdomain_tgt[0],
+                                                &subdomain_tgt[1]};
+
+      for (int i = 0; i < NUM_TGT; ++i)
+        init_domain(&l_domain_tgt[i], &comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
+
+      // finish domain definition
+      for (int i = 0; i < NUM_SRC; ++i)
+        enddef_domain(&l_domain_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+        enddef_domain(&l_domain_tgt[i]);
+
+      //-------------------------------------
+      // init global search on both processes
+      //-------------------------------------
+
+      struct global_search * search[NUM_SRC + NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+        search[i] = global_search_new(&l_domain_src[i], "domain_tgt", &comm_src[i], 1,0);
+      for (int i = 0; i < NUM_TGT; ++i)
+        search[NUM_SRC + i] = global_search_new(&l_domain_tgt[i], "domain_src", &comm_tgt[i], 0,1);
+
+      //---------------------------------------
+      // finish initialisation of global search
+      //---------------------------------------
+
+      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+        enddef_global_search(search[i]);
+
+      //---------------------------------
+      // initialise points on target side
+      //---------------------------------
+
+      struct points cell_points_tgt[NUM_TGT];
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         init_points(&cell_points_tgt[i], grid_tgt[i], CELL, coordinates_x_tgt_point, coordinates_y_tgt_point );
+
+      //---------------------------------
+      // initialise points on source side
+      //---------------------------------
+
+      struct points cell_points_src[NUM_SRC];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         init_points(&cell_points_src[i], grid_src[i], CELL, coordinates_x_src_point[NUM_SRC], coordinates_y_src_point );
+
+      //-------------------------------------
+      // set up coupling field on source side
+      //-------------------------------------
+
+      struct coupling_field * field_src[NUM_SRC];
+      struct points * points_per_subdomain[NUM_SRC] = {&cell_points_src[0],
+                                                       &cell_points_src[1],
+                                                       &cell_points_src[2]};
+      struct points ** point_sets[NUM_SRC] = {&points_per_subdomain[0],
+                                              &points_per_subdomain[1],
+                                              &points_per_subdomain[2]};
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         field_src[i] = coupling_field_new("field name", component_id,
+                             &l_domain_src[i], &point_sets[i], NULL, 1);
+
+      //----------------------------------------
+      // test generation of interpolation method
+      //----------------------------------------
+
+      struct interpolation_method * method_patch[NUM_SRC];
+
+      unsigned polynom_order = 3;
+      unsigned gauss_order   = 3;
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         method_patch[i] = new_interpolation_method_patch ( search[i], field_src[i], polynom_order, gauss_order, 0 );
+
+      //----------
+      // do search
+      //----------
+
+      struct interpolation_method * method_stack[NUM_SRC][2] = {{method_patch[0], NULL},
+                                                                {method_patch[1], NULL},
+                                                                {method_patch[2], NULL}};
+
+      struct interpolation_plan_element * interpolation_plan_element_stack[NUM_SRC][2] =
+         {{NULL, NULL},{NULL, NULL},{NULL, NULL}};
+      int global_ids[NUM_SRC][4] = {{0,1,2,3},{0,1,2,3},{0,1,2,3}};
+      unsigned num_points = 4;
+      unsigned num_interpolated_points[NUM_SRC][1];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         do_search_interpolation_method(method_stack[i], interpolation_plan_element_stack[i],
+                                        global_ids[i], coordinates_x_tgt_point, coordinates_y_tgt_point,
+                                        CELL, num_points, num_interpolated_points[i], 1);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         enddef_interpolation_method(method_stack[i]);
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      double in_data_raw[NUM_SRC][2][9] = {{{2,3,5,6,8,9},{1,-1,4,-1,7,-1}},
+                                           {{-1},{-1,2,-1,-1,5,-1,-1,8,-1}},
+                                           {{-1},{-1,3,-1,6,-1,9}}};
+      double * remote_data[NUM_SRC][1] = {{in_data_raw[0][0]},
+                                          {in_data_raw[1][0]},
+                                          {in_data_raw[2][0]}};
+      double * subdomain_in_data[NUM_SRC][1] = {{in_data_raw[0][1]},
+                                                {in_data_raw[1][1]},
+                                                {in_data_raw[2][1]}};
+      double ** in_data[NUM_SRC][2] = {{remote_data[0], subdomain_in_data[0]},
+                                       {remote_data[1], subdomain_in_data[1]},
+                                       {remote_data[2], subdomain_in_data[2]}};
+      double send_buffer[NUM_SRC][4] = {{-1,-1,-1,-1},{-1,-1,-1,-1},{-1,-1,-1,-1}};
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         execute_interpolation_plan_element(interpolation_plan_element_stack[i],
+                                            in_data[i], send_buffer[i]);
+
+      //---------------------------------
+      // testing results of interpolation
+      //---------------------------------
+
+      struct interpolation_method_data_request data_request_[NUM_SRC];
+      struct interpolation_method_data_request * data_request[NUM_SRC] =
+         {&data_request_[0],&data_request_[1],&data_request_[2]};
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         get_source_exchange_data_interpolation_method(method_stack[i], &data_request[i], 1);
+
+      int ref_requested_global_ids[6] = {1,2,4,5,7,8};
+      int ref_requested_ranks[6] =      {1,2,1,2,1,2};
+
+      struct interpolation_method_data_request ref_data_request[NUM_SRC] =
+         {{6, ref_requested_global_ids,  ref_requested_ranks},
+          {0,NULL,NULL}, {0,NULL,NULL}};
+
+      unsigned ref_num_interpolated_points[NUM_SRC] = {4,0,0};
+      int ref_global_ids[NUM_SRC][4] = {{0,1,2,3},{-1},{-1}};
+      double ref_out_data[NUM_SRC][4] = {{3,4,6,7},{-1,-1,-1,-1},{-1,-1,-1,-1}};
+
+      for ( j = 0; j < NUM_SRC; ++j ) {
+
+         check_data_request(data_request[j], &ref_data_request[j], 1);
+
+         if (ref_num_interpolated_points[j] != num_interpolated_points[j][0])
+            PUT_ERR("wrong number of interpolated points\n");
+
+         for (i = 0; i < ref_num_interpolated_points[j]; ++i) {
+            if (ref_global_ids[j][i] != global_ids[j][i])
+               PUT_ERR("wrong global id order\n");
+            // since the cells are on the sphere, we do not have perfect
+            // rectangular cells and hence the reference data is very inaccurate...
+            if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > 1.0e-0 )
+               PUT_ERR("wrong result buffer\n");
+            // printf ( "results at (%d,%d) are %f %f \n", i, j, send_buffer[j][i], ref_out_data[j][i] );
+         }
+      }
+
+      //---------------
+      // cleanup
+      //---------------
+
+      for ( j = 0; j < NUM_SRC; ++j ) {
+         for (i = 0; i < sizeof(method_stack[j])/sizeof(method_stack[j][0]); ++i)
+            if (method_stack[j][i] != NULL)
+               delete_interpolation_method(method_stack[j][i]);
+         for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
+              sizeof(interpolation_plan_element_stack[j][0]); ++i) {
+            free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
+            free(interpolation_plan_element_stack[j][i]);
+         }
+         delete_interpolation_method_data_request_stack(data_request[j], 1);
+      }
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         coupling_field_delete(field_src[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         free_points(&cell_points_src[i]);
+
+      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+         global_search_delete(search[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         free_domain(&l_domain_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         free_domain(&l_domain_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         delete_grid(grid_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         delete_grid(grid_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         free_communicator(&comm_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         free_communicator(&comm_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         free_communicator(&comm_named_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         free_communicator(&comm_named_tgt[i]);
    }
 
    return TEST_EXIT_CODE;

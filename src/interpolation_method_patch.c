@@ -554,6 +554,7 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
             data->y_coordinates[new_num_cells] = data->y_coordinates[i];
 
         }
+
         ++new_num_cells;
 
       } else {
@@ -1314,6 +1315,11 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
     weight_provenance[n].target_cell_id = global_ids[n];
     weight_provenance[n].cell_can_be_interpolated = 0;
+    weight_provenance[n].master_rank              = comm_rank;
+    weight_provenance[n].num_servant_ranks        = 0;
+    weight_provenance[n].servant_ranks            = NULL;
+    weight_provenance[n].weight                   = NULL;
+    weight_provenance[n].overlaps                 = NULL;
 
     struct source_search_results const * source_target_relation =
       get_search_results_for_tgt_cell(method_patch->search, global_ids[n]);
@@ -1358,13 +1364,10 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     // in case we have to share information we have to determine
     // master and servants for each target cells
 
-    for ( i = 0; i < nSourceCells; ++i )
+    for ( i = 0; i < nSourceCells; ++i ) {
        weight_provenance[n].overlaps[i].rank = -1;
-
-    weight_provenance[n].master_rank       = comm_rank;
-    weight_provenance[n].num_servant_ranks = 0;
-    weight_provenance[n].servant_ranks     = NULL;
-    weight_provenance[n].weight            = NULL;
+       weight_provenance[n].overlaps[i].SourceCell.num_corners = 0;
+    }
 
     if ( source_target_relation->num_other_src_ranks > 0 ) {
 
@@ -1829,11 +1832,8 @@ recv_callback_patch_cells ( struct communicator * comm,
                 ( data->weight_provenance[m].num_overlaps + num_patch_cells[n] ) *
                 sizeof(*(data->weight_provenance[m].overlaps)) );
 
+     offset = data->weight_provenance[m].num_overlaps;
      data->weight_provenance[m].num_overlaps += num_patch_cells[n];
-
-     // get the offset to store new data at the correct place
-
-     while ( data->weight_provenance[m].overlaps[offset].rank > -1 ) ++offset;
 
      for ( i = 0; i < num_patch_cells[n]; ++i ) {
         data->weight_provenance[m].overlaps[offset+i].rank = src_rank;
@@ -1849,7 +1849,6 @@ recv_callback_patch_cells ( struct communicator * comm,
         }
         list_offset2 += 2*num_vertices_per_cell[list_offset1+i];
      }
-     offset = data->weight_provenance[m].num_overlaps;
      list_offset1 += num_patch_cells[n];
   }
 
