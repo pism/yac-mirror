@@ -341,9 +341,9 @@ void source_main(struct communicator global_comm,
          PUT_ERR("wrong global id order\n");
       // since the cells are on the sphere, we do not have perfect
       // rectangular cells and hence the reference data is very inaccurate...
-      if ( fabs(send_buffer[i] - ref_out_data[my_source_rank][i] ) > 1.0e-3 )
+      if ( fabs(send_buffer[i] - ref_out_data[my_source_rank][i] ) > 1.0e-1 )
          PUT_ERR("wrong result buffer\n");
-      printf (" [%d] %d : %f %f \n", my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i] );
+      // printf (" [%d] %d : %f %f \n", my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i] );
    }
 
    //---------------
