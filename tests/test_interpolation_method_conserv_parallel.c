@@ -1,5 +1,5 @@
 /**
- * @file test_interpolation_method_avg.c
+ * @file test_interpolation_method_conserv_parallel.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *

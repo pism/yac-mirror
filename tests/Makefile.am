@@ -58,6 +58,7 @@ test_SCRIPTS_ = 							\
 	test_mpi_communicator.sh 					\
 	test_mpi_direct_data_exchange_coll.sh				\
 	test_interpolation_method_conserv_parallel.sh			\
+	test_interpolation_method_patch_parallel.sh			\
 	test_interpolation_method_nnn_parallel.sh			\
 	test_couple_config_parallel.sh
 
@@ -68,6 +69,7 @@ noinst_PROGRAMS = $(test_PROGRAMS_)					\
 	test_field_interpolation_parallel3.x				\
 	test_field_interpolation_parallel4.x				\
 	test_interpolation_method_conserv_parallel.x			\
+	test_interpolation_method_patch_parallel.x			\
 	test_interpolation_method_nnn_parallel.x			\
 	test_couple_config.x
 
@@ -170,6 +172,8 @@ test_interpolation_method_conserv_x_SOURCES = test_interpolation_method_conserv.
 test_interpolation_method_patch_x_SOURCES = test_interpolation_method_patch.c
 
 test_interpolation_method_conserv_parallel_x_SOURCES = test_interpolation_method_conserv_parallel.c
+
+test_interpolation_method_patch_parallel_x_SOURCES = test_interpolation_method_patch_parallel.c
 
 test_interpolation_method_nnn_x_SOURCES = test_interpolation_method_nnn.c
 
