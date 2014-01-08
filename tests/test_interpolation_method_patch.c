@@ -817,22 +817,14 @@ int main (void) {
         enddef_global_search(search[i]);
 
       //---------------------------------
-      // initialise points on target side
-      //---------------------------------
-
-      struct points cell_points_tgt[NUM_TGT];
-
-      for (int i = 0; i < NUM_TGT; ++i)
-         init_points(&cell_points_tgt[i], grid_tgt[i], CELL, coordinates_x_tgt_point, coordinates_y_tgt_point );
-
-      //---------------------------------
       // initialise points on source side
       //---------------------------------
 
       struct points cell_points_src[NUM_SRC];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         init_points(&cell_points_src[i], grid_src[i], CELL, coordinates_x_src_point[NUM_SRC], coordinates_y_src_point );
+         init_points(&cell_points_src[i], grid_src[i], CELL,
+                     coordinates_x_src_point[NUM_SRC], coordinates_y_src_point );
 
       //-------------------------------------
       // set up coupling field on source side
@@ -873,12 +865,21 @@ int main (void) {
       struct interpolation_plan_element * interpolation_plan_element_stack[NUM_SRC][2] =
          {{NULL, NULL},{NULL, NULL},{NULL, NULL}};
       int global_ids[NUM_SRC][4] = {{0,1,2,3},{0,1,2,3},{0,1,2,3}};
+      double x_coordinates[NUM_SRC][4];
+      double y_coordinates[NUM_SRC][4];
       unsigned num_points = 4;
       unsigned num_interpolated_points[NUM_SRC][1];
 
+      for (int i = 0; i < NUM_SRC; ++i) {
+        for (int j = 0; j < num_points; ++j) {
+          x_coordinates[i][j] = coordinates_x_tgt_point[j&1];
+          y_coordinates[i][j] = coordinates_y_tgt_point[j>>1];
+        }
+      }
+
       for (int i = 0; i < NUM_SRC; ++i)
          do_search_interpolation_method(method_stack[i], interpolation_plan_element_stack[i],
-                                        global_ids[i], coordinates_x_tgt_point, coordinates_y_tgt_point,
+                                        global_ids[i], x_coordinates[i], y_coordinates[i],
                                         CELL, num_points, num_interpolated_points[i], 1);
 
       for (int i = 0; i < NUM_SRC; ++i)
