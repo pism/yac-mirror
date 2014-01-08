@@ -177,25 +177,6 @@ void source_main(struct communicator global_comm,
       }
    }
 
-   // define target points (for target domain see below in main_target)
-
-   double coordinates_x_tgt_point[4][4] = {{-2,-1,0,1},
-                                           {0,1,2,3},
-                                           {-2,-1,0,1},
-                                           {0,1,2,3}};
-
-   double coordinates_y_tgt_point[4][4] = {{-2,-1,0},
-                                           {-2,-1,0},
-                                           {0,1,2,3},
-                                           {0,1,2,3}};
-
-   for ( unsigned i = 0; i < 4; ++i ) {
-      for ( unsigned j = 0; j < 4; ++j ) {
-         coordinates_x_tgt_point[i][j] *= rad;
-         coordinates_y_tgt_point[i][j] *= rad;
-      }
-   }
-
    grid = reg2d_grid_new(coordinates_x[my_source_rank],
                          coordinates_y[my_source_rank],
                          num_cells[my_source_rank], cyclic);
@@ -281,11 +262,21 @@ void source_main(struct communicator global_comm,
                             {0,1,2,3,5,6,7,8,10,11,12,13,15,16,17,18,20,21,22,23},
                             {1,2,3,4,6,7,8,9,11,12,13,14,16,17,18,19,21,22,23,24}};
    unsigned num_points[4] = {12,12,20,20};
+   // define target points (for target domain see below in main_target)
+
+   double coordinates_x_tgt_cell_point[5] = {-2.0,-1.0,0.0,1.0,2.0};
+   double coordinates_y_tgt_cell_point[6] = {-2.0,-1.0,0.0,1.0,2.0,3.0};
+   double x_coordinates[20];
+   double y_coordinates[20];
    unsigned num_interpolated_points[1];
 
+   for (unsigned i = 0; i < num_points[my_source_rank]; ++i) {
+      x_coordinates[i] = coordinates_x_tgt_cell_point[global_ids[my_source_rank][i]%5] * rad;
+      y_coordinates[i] = coordinates_y_tgt_cell_point[global_ids[my_source_rank][i]/5] * rad;
+   }
+
    do_search_interpolation_method(method_stack, interpolation_plan_element_stack,
-                                  global_ids[my_source_rank],
-                                  coordinates_x_tgt_point[my_source_rank], coordinates_y_tgt_point[my_source_rank],
+                                  global_ids[my_source_rank], x_coordinates, y_coordinates,
                                   CELL, num_points[my_source_rank], num_interpolated_points, 1);
 
    enddef_interpolation_method(method_stack);
