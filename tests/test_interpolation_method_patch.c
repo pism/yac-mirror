@@ -104,17 +104,9 @@ int main (void) {
       double coordinates_x_src[3] = {-1,0,1};
       double coordinates_y_src[3] = {-1,0,1};
 
-      double coordinates_x_src_point[2] = {-0.5,0.5};
-      double coordinates_y_src_point[2] = {-0.5,0.5};
-
       for ( unsigned i = 0; i < 3; ++i ) {
          coordinates_x_src[i] *= rad;
          coordinates_y_src[i] *= rad;
-      }
-
-      for ( unsigned i = 0; i < 2; ++i ) {
-         coordinates_x_src_point[i] *= rad;
-         coordinates_y_src_point[i] *= rad;
       }
 
       grid_src = reg2d_grid_new(coordinates_x_src, coordinates_y_src, num_cells_src, cyclic_src);
@@ -191,18 +183,11 @@ int main (void) {
       enddef_global_search(search[1]);
 
       //---------------------------------
-      // initialise points on target side
-      //---------------------------------
-
-      struct points cell_points_tgt;
-      init_points(&cell_points_tgt, grid_tgt, CELL, coordinates_x_tgt_point, coordinates_y_tgt_point);
-
-      //---------------------------------
       // initialise points on source side
       //---------------------------------
 
       struct points cell_points_src;
-      init_points(&cell_points_src, grid_src, CELL, coordinates_x_src_point, coordinates_y_src_point);
+      init_points(&cell_points_src, grid_src, CELL, NULL, NULL);
 
       //-------------------------------------
       // set up coupling field on source side
@@ -360,17 +345,9 @@ int main (void) {
       double coordinates_x_src[3] = {-1,0,1};
       double coordinates_y_src[3] = {-1,0,1};
 
-      double coordinates_x_src_point[2] = {-0.5,0.5};
-      double coordinates_y_src_point[2] = {-0.5,0.5};
-
       for ( unsigned i = 0; i < 3; ++i ) {
          coordinates_x_src[i] *= rad;
          coordinates_y_src[i] *= rad;
-      }
-
-      for ( unsigned i = 0; i < 2; ++i ) {
-         coordinates_x_src_point[i] *= rad;
-         coordinates_y_src_point[i] *= rad;
       }
 
       grid_src[0] = reg2d_grid_new(coordinates_x_src, coordinates_y_src,
@@ -465,19 +442,12 @@ int main (void) {
       enddef_global_search(search[2]);
 
       //---------------------------------
-      // initialise points on target side
-      //---------------------------------
-
-      struct points cell_points_tgt;
-      init_points(&cell_points_tgt, grid_tgt, CELL, coordinates_x_tgt_point, coordinates_y_tgt_point);
-
-      //---------------------------------
       // initialise points on source side
       //---------------------------------
 
       struct points cell_points_src[2];
-      init_points(&cell_points_src[0], grid_src[0], CELL, coordinates_x_src_point, coordinates_y_src_point );
-      init_points(&cell_points_src[1], grid_src[1], CELL, coordinates_x_src_point, coordinates_y_src_point );
+      init_points(&cell_points_src[0], grid_src[0], CELL, NULL, NULL);
+      init_points(&cell_points_src[1], grid_src[1], CELL, NULL, NULL);
 
       //-------------------------------------
       // set up coupling field on source side
@@ -688,25 +658,12 @@ int main (void) {
 
       double coordinates_y_src[4] = {-1.5,-0.5,0.5,1.5};
 
-      double coordinates_x_src_point[NUM_SRC][3] = {{-1.0,0.0},
-                                                    {-1.0,0.0,1.0},
-                                                    { 0.0,1.0}};
-
-      double coordinates_y_src_point[3] = {-1.0,0.0,1.0};
-
       for ( unsigned j = 0; j < NUM_SRC; ++j )
          for ( unsigned i = 0; i < 4; ++i )
             coordinates_x_src[j][i] *= rad;
 
       for ( unsigned i = 0; i < 4; ++i )
          coordinates_y_src[i] *= rad;
-
-      for ( unsigned j = 0; j < NUM_SRC; ++j )
-         for ( unsigned i = 0; i < 3; ++i )
-            coordinates_x_src_point[j][i] *= rad;
-
-      for ( unsigned i = 0; i < 3; ++i )
-         coordinates_y_src_point[i] *= rad;
 
       for (int i = 0; i < NUM_SRC; ++i)
          grid_src[i] = reg2d_grid_new(coordinates_x_src[i], coordinates_y_src,
@@ -823,8 +780,7 @@ int main (void) {
       struct points cell_points_src[NUM_SRC];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         init_points(&cell_points_src[i], grid_src[i], CELL,
-                     coordinates_x_src_point[NUM_SRC], coordinates_y_src_point );
+         init_points(&cell_points_src[i], grid_src[i], CELL, NULL, NULL );
 
       //-------------------------------------
       // set up coupling field on source side
@@ -941,9 +897,10 @@ int main (void) {
                PUT_ERR("wrong global id order\n");
             // since the cells are on the sphere, we do not have perfect
             // rectangular cells and hence the reference data is very inaccurate...
-            if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > 1.0e-0 )
+            if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > 1.0e-2 ) {
                PUT_ERR("wrong result buffer\n");
             // printf ( "results at (%d,%d) are %f %f \n", i, j, send_buffer[j][i], ref_out_data[j][i] );
+            }
          }
       }
 
