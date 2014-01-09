@@ -50,55 +50,6 @@ struct xyz_polygon {
    double *z;
 };
 
-/* Interface to LAPACK routines
-
-   dgels: solve the linear least squares problem  min || b - Pa ||^2
-
-   P_1 = a0 + a1 * x + a2 * y
-   P_2 = a0 + a1 * x + a2 * y + a3 * x^2 + a4 * x * y + a5 * y^2
-   P_3 = a0 + a1 * x + a2 * y + a3 * x^2 + a4 * x * y + a5 * y^2 + a6 * x^2 * y + a6 * y^2 * x + a8 * x^3 + a9 * y^3
-
-   For P_1 and for Gauss points, this would look like e.g.:
-
-   P_10 = a0 + a1 * 3 + a2 * 2
-   P_11 = a0 + a1 * 3 + a2 * 4
-   P_12 = a0 + a1 * 2 + a2 + 3
-   P_13 = a0 + a1 * 3 + a2 + 2
-   P_14 = a0 + a1 * 2 + a2 + 4
-
-   b[0] = 2
-   b[1] = 3
-   b[2] = 2
-   b[3] = 5
-   b[4] = 4
-
-     3x5 matrix P a
-
-      | 1 3 2 |              b0
-      | 1 3 4 |  | a0 |      b1
-      | 1 2 3 |  | a1 |  =   b2
-      | 1 3 2 |  | a2 |      b3
-      | 1 2 4 |              b4
-
-    double P[9] = {1, 1, 1, 1, 1, 3, 3, 2, 3, 2, 2, 4, 3, 2, 4};
-    double b[5] = {2, 3, 2, 5, 4};
-
-    int M    = 5;
-    int N    = 3;
-    int nrhs = 1;
-    int lda  = 5;
-    int ldb  = 5;
-    int info;
-
-    lapack: least squares solution to the overdetermined linear system A*X = B */
-    extern void dgels_ ( char* trans, int* m, int* n, int* nrhs, double* a, int* lda,
-                         double* b, int* ldb, double* work, int* lwork, int* info );
-
-    /* lapack: LU decomposition of a general matrix */
-    extern void dgetrf_ (int* m, int *n, double* A, int* lda, int* ipiv, int* info );
-
-    /* lapack: generate inverse of a matrix given its LU decomposition */
-    extern void dgetri_ (int* n, double* A, int* lda, int* ipiv, double* work, int* lwork, int* info );
 
 /**  Calculation of abscissas for Gauss-Legendre Polynomials
   *  for Linear-Domain Gauss-Legendre Quadratures

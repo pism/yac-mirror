@@ -36,9 +36,15 @@
 
 #include <stdlib.h>
 #include <stdio.h>
-#include <string.h>
 #include <math.h>
+#include <string.h>
 
+#ifndef HAVE_LAPACKE
+#include <assert.h>
+#include "cfortran.h"
+#else
+#include <lapacke.h>
+#endif
 #include "geometry.h"
 #include "utils.h"
 #include "patch_recovery.h"
@@ -486,8 +492,59 @@ void reference_to_xyz_polygon ( unsigned num_gauss_points,
    }
 }
 
-/* --------------- polynomial treatment ---------------- */
+#ifndef HAVE_LAPACKE
+#define LAPACK_COL_MAJOR 102
+static int
+LAPACKE_dgels_work(int matrix_order, char trans, int M, int N,
+                   int NRHS, double *A, int LDA, double *B, int LDB,
+                   double *work, int lwork)
+{
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  PROTOCCALLSFSUB11(DGELS,dgels,STRING,INT,INT,INT,DOUBLEV,
+                    INT,DOUBLEV,INT,DOUBLEV,INT,
+                    PINT);
 
+  int info;
+  char trans_farg[2] = { trans, '\0' };
+
+  CCALLSFSUB11(DGELS,dgels,STRING,INT,INT,INT,DOUBLEV,
+               INT,DOUBLEV,INT,DOUBLEV,INT,PINT,
+               trans_farg,M,N,NRHS,A,LDA,B,LDB,work,lwork,info);
+
+  return info;
+}
+
+static int
+LAPACKE_dgetrf(int matrix_order, int M, int N,
+               double *A, int LDA, int *IPIV)
+{
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  PROTOCCALLSFSUB6(DGETRF,dgetrf,INT,INT,DOUBLEV,INT,INTV,PINT);
+
+  int info;
+
+  CCALLSFSUB6(DGETRF,dgetrf,INT,INT,DOUBLEV,INT,INTV,PINT,
+               M,N,A,LDA,IPIV,info);
+  return info;
+}
+
+static int
+LAPACKE_dgetri_work(int matrix_order, int N, double *A,
+                    int LDA, const int *IPIV,
+                    double *WORK, int LWORK)
+{
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  PROTOCCALLSFSUB7(DGETRI,dgetri,INT,DOUBLEV,INT,INTV,DOUBLEV,INT,PINT);
+
+  int info;
+
+  CCALLSFSUB7(DGETRI,dgetri,INT,DOUBLEV,INT,INTV,DOUBLEV,INT,PINT,
+              N,A,LDA,(int *)IPIV,WORK,LWORK,info);
+  return info;
+}
+#endif
+
+/* --------------- polynomial treatment ---------------- */
 void set_polynomial_terms ( unsigned order, unsigned num_rows,
                             double * coordinates, double * reference, double *PT ) {
 
@@ -558,8 +615,8 @@ void get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff,
   double work[num_points*64];
 
   /* Fortran ordering */
-
-  dgels_ ( "No transpose", &num_points, &num_coeff, &nrhs, PT, &num_points, b, &num_points, work, &lwork, &info );
+  info = LAPACKE_dgels_work(LAPACK_COL_MAJOR, 'N', num_points, num_coeff,
+                            nrhs, PT, num_points, b, num_points, work, lwork);
 
   memcpy ( a , b, num_coeff * sizeof(*b) );
 
@@ -685,8 +742,8 @@ void inverse ( double* A, int n ) {
 
    double work[lwork];
 
-   dgetrf_ ( &n, &n, A, &n, ipiv, &info );
-   dgetri_ ( &n, A, &n, ipiv, work, &lwork, &info );
+   info = LAPACKE_dgetrf(LAPACK_COL_MAJOR, n, n, A, n, ipiv);
+   info = LAPACKE_dgetri_work(LAPACK_COL_MAJOR, n, A, n, ipiv, work, lwork);
 
 }
 
