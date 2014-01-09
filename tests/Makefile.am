@@ -38,6 +38,7 @@ test_PROGRAMS_ =							\
 	test_mask.x							\
 	test_check_overlap.x						\
 	test_patch_recovery.x						\
+        test_patch_recovery_ref.x                                       \
 	test_partial_areas.x						\
 	test_point_in_cell.x						\
 	test_point_search.x						\
@@ -76,6 +77,8 @@ noinst_PROGRAMS = $(test_PROGRAMS_)					\
 test_area_x_SOURCES = test_area.c
 
 test_patch_recovery_x_SOURCES = test_patch_recovery.c
+
+test_patch_recovery_ref_x_SOURCES = test_patch_recovery_ref.c
 
 test_clipping_x_SOURCES = test_clipping.c
 
@@ -215,5 +218,7 @@ test_init_final.$(OBJEXT): utest.$(OBJEXT)
 test_init_final_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
 
 test_patch_recovery_x_LDADD = $(LDADD)
+
+test_patch_recovery_ref_x_LDADD = $(LDADD)
 
 AUTOMAKE_OPTIONS = color-tests
