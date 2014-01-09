@@ -1199,10 +1199,6 @@ int main (void) {
     struct point intersection;
     double coord_mem[2][8];
     enum edge_type edge_mem[8];
-    struct grid_cell ref_cell = {.coordinates_x = coord_mem[0],
-                                 .coordinates_y = coord_mem[1],
-                                 .edge_type = edge_mem,
-                                 .num_corners = 8};
     double src_data[2][4] = {{-0.5*rad,-0.5*rad, 0.5*rad, 0.5*rad},
                              { 0.5*rad,-0.5*rad,-0.5*rad, 0.5*rad}};
     double tgt_data[2][4] = {{ 0.0*rad,-0.7*rad, 0.0*rad, 0.7*rad},
@@ -1222,9 +1218,9 @@ int main (void) {
       edges[1].points[1].lat = tgt_data[1][((i+1)/2+1)%4];
       if (!intersect(edges[0], edges[1], &intersection))
         return EXIT_FAILURE;
-      ref_cell.coordinates_x[i] = intersection.lon;
-      ref_cell.coordinates_y[i] = intersection.lat;
-      ref_cell.edge_type[i] = GREAT_CIRCLE;
+      coord_mem[0][i] = intersection.lon;
+      coord_mem[1][i] = intersection.lat;
+      edge_mem[i] = GREAT_CIRCLE;
     }
 
     test_clipping(
@@ -1250,7 +1246,10 @@ int main (void) {
                              .edge_type = gc_edges,
                              .num_corners = 4}},
       // reference cells
-      (struct grid_cell[]){ref_cell},
+      (struct grid_cell[]){{.coordinates_x = coord_mem[0],
+                            .coordinates_y = coord_mem[1],
+                            .edge_type = edge_mem,
+                            .num_corners = 8}},
       // number of reference cells
       1);
   }
