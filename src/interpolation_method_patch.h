@@ -35,6 +35,11 @@
  * This shows how the patch recovery interpolation works
  */
 
+/** \example test_interpolation_method_patch_parallel.c
+ * This contains a parallel example for the patch recovery interpolation
+ * method. The example uses four source and four target processes.
+ */
+
 #include "interpolation_method.h"
 
 /**

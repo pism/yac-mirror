@@ -35,6 +35,10 @@
 #ifndef PATCH_RECOVERY_H
 #define PATCH_RECOVERY_H
 
+/** \example test_patch_recovery.c
+ * This test severall functions for the patch recovery. 
+ */
+
 #include "grid.h"
 
 struct xyz_triangle {
