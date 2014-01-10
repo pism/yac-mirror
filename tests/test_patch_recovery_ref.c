@@ -57,7 +57,7 @@ int main (void) {
   for ( i = 0; i < 6; ++i ) vertex_y_src[i] *= rad;
 
   double source_cell_value[30] ;
-  for ( i = 0; i < 30; ++i ) source_cell_value[i] = 4.0 + (float) i;
+  for ( i = 0; i < 30; ++i ) source_cell_value[i] = (float) i;
 
   // define target grid
 
@@ -199,9 +199,9 @@ int main (void) {
 
       double value = 0.0;
       for ( nc = 0; nc < ipoly; ++nc )
-	value += weight[nc]*source_cell_value[ii[nc]*6+jj[nc]];
+	value += weight[nc]*source_cell_value[ii[nc]*5+jj[nc]];
 
-      printf (" Weight %f %f %f %f : %f \n", weight[0], weight[1], weight[2], weight[3], value );
+      // printf (" Weight %f %f %f %f : %f \n", weight[0], weight[1], weight[2], weight[3], value );
 
     } // i-loop
   } // j-loop
