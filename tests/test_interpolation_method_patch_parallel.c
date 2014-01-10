@@ -333,17 +333,26 @@ void source_main(struct communicator global_comm,
 
    check_data_request(data_request, &ref_data_request[my_source_rank], 1);
 
-   if (ref_num_interpolated_points[my_source_rank] != num_interpolated_points[0])
-      PUT_ERR("wrong number of interpolated points\n");
+   if (ref_num_interpolated_points[my_source_rank] != num_interpolated_points[0]) {
+     PUT_ERR("wrong number of interpolated points\n");
+     printf ( "wrong number of points [%d] : %d %d \n", my_source_rank,
+              ref_num_interpolated_points[my_source_rank], num_interpolated_points[0]);
+   }
 
    for (i = 0; i < ref_num_interpolated_points[my_source_rank]; ++i) {
-      if (ref_global_ids[my_source_rank][i] != global_ids[my_source_rank][i])
-         PUT_ERR("wrong global id order\n");
-      // since the cells are on the sphere, we do not have perfect
-      // rectangular cells and hence the reference data is very inaccurate...
-      if ( fabs(send_buffer[i] - ref_out_data[my_source_rank][i] ) > 1.0e-1 )
-         PUT_ERR("wrong result buffer\n");
-      // printf (" [%d] %d : %f %f \n", my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i] );
+     if (ref_global_ids[my_source_rank][i] != global_ids[my_source_rank][i]) {
+       PUT_ERR("wrong global id order\n");
+       printf ("wrong id order         [%d] : %d %d %d \n", my_source_rank,
+	       i, ref_global_ids[my_source_rank][i], global_ids[my_source_rank][i]);
+     }
+
+     // since the cells are on the sphere, we do not have perfect
+     // rectangular cells and hence the reference data is very inaccurate...
+     if ( fabs(send_buffer[i] - ref_out_data[my_source_rank][i] ) > 1.0e-1 ) {
+       PUT_ERR("wrong result buffer\n");
+       printf ("wrong results           [%d] %d : %f %f \n",
+               my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i]);
+     }
    }
 
    //---------------
