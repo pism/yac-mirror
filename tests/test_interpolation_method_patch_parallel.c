@@ -321,15 +321,15 @@ void source_main(struct communicator global_comm,
        {4, ref_requested_global_ids[2], ref_requested_ranks[2]},
        {0, NULL, NULL}};
 
-   unsigned ref_num_interpolated_points[4] = {12,3,4,1};
+   unsigned ref_num_interpolated_points[4] = {12,3,8,2};
    unsigned ref_global_ids[4][12] = {{0,1,2,3,5,6,7,8,10,11,12,13},
                                      {4,9,14},
-                                     {15,16,17,18},
-                                     {19}};
+                                     {15,16,17,18,20,21,22,23},
+                                     {19,24}};
    double ref_out_data[4][12] = {{4.5,5.5,6.5,7.5,10.5,11.5,12.5,13.5,16.5,17.5,18.5,19.5},
                                  {8.5,14.5,20.5},
-                                 {22.5,23.5,24.5,25.5},
-                                 {26.5}};
+                                 {22.5,23.5,24.5,25.5,25.5,26.5,27.5,28.5},
+                                 {26.5,29.5}};
 
    check_data_request(data_request, &ref_data_request[my_source_rank], 1);
 
