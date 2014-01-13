@@ -334,7 +334,7 @@ replaceDate(struct _date* dsrc, struct _date* ddest)
 
 
 /**
- * @brief Get Date as a string.
+ * @brief Get Date as an extended string.
  *
  * DateToString returns a string in IS08601 compliant (and extended) format.
  *
@@ -362,6 +362,36 @@ dateToString(struct _date* d, char* toStr)
     return NULL;
 }
 
+/**
+ * @brief Get Date as a basic string.
+ *
+ * DateToBasicString returns a string in IS08601 compliant format.
+ *
+ * @param  d
+ *         A pointer to struct _date. The date to be converted to string.
+ *
+ * @param  toStr
+ *         A pointer to char. String where date is to be written.
+ *
+ * @return toStr
+ *         A pointer to the string containing date.
+ */
+
+char*
+dateToBasicString(struct _date* d, char* toStr)
+{
+  if ((d != NULL )&& ( toStr!=NULL ) ){
+
+    memset(toStr,'\0',MAX_DATE_STR_LEN);
+    snprintf(toStr,MAX_DATE_STR_LEN,"%04d%02d%02d", d->year, d->month, d->day); //TODO on LUIS: Should we block if year is >  9999 ?
+
+    return toStr;
+  }
+  else
+    return NULL;
+}
+
+
 
 /**
  * @brief Get Date in 'struct tm' format and return as a string.
@@ -374,12 +404,15 @@ dateToString(struct _date* d, char* toStr)
  * @param  toStr
  *         A pointer to char. String where date is to be written.
  *
+ * @param  fmtString
+ *         A pointer to char. Desired Format string. CRITICAL: Inappropriate fmt string will cause dump.
+ * 
  * @return toStr
  *         A pointer to the string containing date.
  */
 
 char *
-dateToPosixString(struct _date* d, char* toStr)
+dateToPosixString(struct _date* d, char* toStr, char* fmtString)
 {
   if ((d != NULL )&& ( toStr!=NULL ) ){
 
@@ -411,7 +444,7 @@ dateToPosixString(struct _date* d, char* toStr)
     tm_info.tm_year	= (int)(d->year - 1900);
 
     memset(toStr,'\0',MAX_DATE_STR_LEN);
-    strftime(toStr, MAX_DATE_STR_LEN , "%Y:%m:%d", &tm_info);
+    strftime(toStr, MAX_DATE_STR_LEN , fmtString, &tm_info); /*CRITICAL: Careful what you wish for. Incompatiable fmtString will cause core dump*/
 
     return toStr;
   }

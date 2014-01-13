@@ -663,7 +663,9 @@ else
 
 
 /**
- * @brief Get DateTime in 'struct tm' format and return as a string.
+ * @brief Get DateTime as a basic string.
+ *
+ * datetimeToBasicString returns a string in IS08601 compliant format.
  *
  * @param  dt
  *         A pointer to struct _datetime. The datetime to be converted to string.
@@ -675,8 +677,45 @@ else
  *         A pointer to the string containing datetime.
  */
 
+char*
+datetimeToBasicString(struct _datetime* dt, char* toStr)
+{
+  if ((dt != NULL )&& (toStr != NULL)){
+
+    memset(toStr,'\0',MAX_DATETIME_STR_LEN);
+
+    snprintf(toStr,MAX_DATETIME_STR_LEN,"%04d%02d%02dT%02d%02d%02d.%03d",
+      dt->date.year, dt->date.month, dt->date.day,
+      dt->time.hour, dt->time.minute, dt->time.second, dt->time.ms); //TODO on LUIS: Should we block when year is > 9999 format?
+
+  return toStr;
+}
+else
+  return NULL;
+}
+
+
+
+/**
+ * @brief Get DateTime in 'struct tm' format and return as a string.
+ *
+ * Only dates between and including 1582-10-15 TO 9999-12-31 supported.
+ *
+ * @param  dt
+ *         A pointer to struct _datetime. The datetime to be converted to string.
+ *
+ * @param  toStr
+ *         A pointer to char. String where datetime is to be written.
+ *
+ * @param  fmtString
+ *         A pointer to char. Desired Format string. CRITICAL: Inappropriate fmt string will cause dump.
+ * 
+ * @return toStr
+ *         A pointer to the string containing datetime.
+ */
+
 char *
-datetimeToPosixString(struct _datetime* dt, char* toStr)
+datetimeToPosixString(struct _datetime* dt, char* toStr, char* fmtString)
 {
   if ((dt != NULL ) && (toStr != NULL))
   {
@@ -720,7 +759,7 @@ datetimeToPosixString(struct _datetime* dt, char* toStr)
     tm_info.tm_year       = (int) (dt->date.year - 1900);
 
     memset(toStr,'\0',MAX_DATETIME_STR_LEN);
-    strftime(toStr, MAX_DATETIME_STR_LEN, "%Y:%m:%d %H:%M:%S", &tm_info);
+    strftime(toStr, MAX_DATETIME_STR_LEN, fmtString, &tm_info); /*CRITICAL: Careful what you wish for. Incompatiable fmtString will cause core dump*/
   
     return toStr;
   }

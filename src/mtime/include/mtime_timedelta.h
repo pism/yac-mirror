@@ -38,6 +38,7 @@ struct _juliandelta;
 
 struct _timedelta
 {
+  bool          flag_std_form; ///< Is timedelta formatted in standard form (eg. PT30M10S) or long form (eg. PT3000S)? 
   char 		sign;	///< sign of time delta. Sign can be '+' or '-'.
 
   int64_t 	year;	///< Year part of timedelta.
@@ -60,6 +61,9 @@ constructAndCopyTimeDelta(struct _timedelta* td);
 
 void
 deallocateTimeDelta(struct _timedelta* td);
+
+struct _timedelta*
+replaceTimeDelta(struct _timedelta* tdsrc, struct _timedelta* tddest);
 
 /*! \cond PRIVATE */
 struct _juliandelta*

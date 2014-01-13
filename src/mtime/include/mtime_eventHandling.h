@@ -111,6 +111,9 @@ struct _event
 struct _event*
 newEvent(const char* _eventName, const char* _eventReferenceDate, const char* _eventFirstDate, const char* _eventLastDate, const char* _eventInterval);
 
+struct _event*
+newEventWithDataType(const char* _eventName, struct _datetime* _eventReferenceDate, struct _datetime* _eventFirstDate, struct _datetime* _eventLastDate, struct _timedelta* _eventInterval);
+
 void
 deallocateEvent(struct _event* e);
 

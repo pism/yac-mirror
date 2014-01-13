@@ -69,8 +69,11 @@ replaceDate(struct _date*, struct _date*);
 char*
 dateToString(struct _date*, char* ds);
 
+char*
+dateToBasicString(struct _date*, char* ds);
+
 char *
-dateToPosixString(struct _date* d, char* toStr);
+dateToPosixString(struct _date* d, char* toStr, char* fmtString);
 
 /**
  * @}

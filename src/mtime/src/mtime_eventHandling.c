@@ -334,13 +334,154 @@ newEvent(const char* _en, const char* _eventReferenceDT, const char* _eventFirst
 }
 
 
+  /**
+   * @brief Construct new event using data-types.
+   *
+   * To initialize an event, the event name and event interval must be specified. The reference date 
+   * (also known as the anchor-date), start date and event last date are optional. If first date is not
+   * specified, first date is initialized as 0-01-01T00:00:00.000. If reference date is not specified, first date 
+   * is copied to reference date. If event last date is not defined, it is left as NULL and is logically equivalent 
+   * to Infinity.
+   *
+   * Notice that events trigger every _eventReferenceDT + Integral multiple of _eventInterval strictly in [_eventFirstDT,_eventLastDT].
+   *
+   * @param  _en
+   *         A pointer to char. This string contains the name of event.
+   * @param  _eventReferenceDT
+   *         A pointer to struct _datetime. This pointer contains the First Reference date also called anchor date. 
+   *         This can be NULL, but if defined acts as the true starting datetime overriding e->eventFirstDateTime.
+   * @param  _eventFirstDT
+   *         A pointer to struct _datetime. This pointer contains the Starting datetime. This must be defined for every Event.
+   * @param  _eventLastDT
+   *         A pointer to struct _datetime. This pointer contains the Ending datetime.
+   *         This can be NULL. If defined, events will not trigger beyond this point.
+   * @param  _eventInterval
+   *         A pointer to struct _timedelta. This pointer contains the timestep. This must be defined for every event.
+   * @return e
+   *         A pointer to an initialized event. 
+   *
+   */
+
+struct _event*
+newEventWithDataType(const char* _en, struct _datetime* _eventReferenceDT, struct _datetime* _eventFirstDT, struct _datetime* _eventLastDT, struct _timedelta* _eventInterval)
+{
+  if ((_en != NULL) &&  (_eventInterval != NULL) && getCalendarType())
+  {
+  struct _event* e = (struct _event*)calloc(1,sizeof(struct _event));
+  if (e == NULL )
+    return NULL;
+
+  /* Initialize a null pointer. Connectes to the 'next' event in the list of Events in an Event Group.  */
+  e->nextEventInGroup = NULL;
+
+  /* Copy event name. */
+  e->eventName = (char*)calloc(MAX_EVENTNAME_STR_LEN,sizeof(char));
+  if (e->eventName == NULL )
+    goto cleanup_and_exit;
+  strncpy(e->eventName, _en, MAX_EVENTNAME_STR_LEN-1);
+  e->eventName[MAX_EVENTNAME_STR_LEN - 1] = '\0';
+
+  /* Generate eventId. */
+  EVENTID = EVENTID + 1;
+  e->eventId = EVENTID;
+
+  /* Start Date. */
+  if (_eventFirstDT)
+    e->eventFirstDateTime = constructAndCopyDateTime(_eventFirstDT);
+  else
+    e->eventFirstDateTime = newDateTime(initDummyDTString); // Default start date = "0-01-01T00:00:00.000".
+
+  if (e->eventFirstDateTime == NULL )
+    goto cleanup_and_exit;
+
+
+  /* Anchor date. */
+  if (_eventReferenceDT)
+      e->eventReferenceDateTime = constructAndCopyDateTime(_eventReferenceDT);
+  else
+      e->eventReferenceDateTime = constructAndCopyDateTime(e->eventFirstDateTime); // If Anchor date is not defined, Anchor Date = First Date.
+
+   if (e->eventReferenceDateTime == NULL )
+     goto cleanup_and_exit;
+
+
+  /* Last date. */
+  if (_eventLastDT)
+      e->eventLastDateTime = constructAndCopyDateTime(_eventLastDT);
+  else
+      e->eventLastDateTime = NULL; // Logically equivalent to Inf.
+
+
+  /* _eventInterval must be defined. */
+  e->eventInterval = constructAndCopyTimeDelta(_eventInterval);
+  if (e->eventInterval == NULL)
+    goto cleanup_and_exit;
+
+
+  /* Initialize with 'some'(arbitrary) value. TODO on Luis: Is this ok? */
+  e->triggeredPreviousEventDateTime = newDateTime(initDummyDTString);
+  if (e->triggeredPreviousEventDateTime == NULL)
+    goto cleanup_and_exit;
+
+  /* allocate space and initialize with 'some' value. */
+  e->triggerNextEventDateTime = newDateTime(initDummyDTString);
+  /* triggerNextEventDateTime holds the DateTime when an event should be triggered subjectively (i.e assuming real time starts at -Inf and moves fwd.)
+     At init (right now), triggerNextEventDateTime stores the DateTime of First-Ever trigger. 
+     Events trigger at e->eventReferenceDateTime + N*e->eventInterval where N is a positive, negative or zero integer.
+     Hence, first trigger happens at the nearest possible trigger >= e->eventFirstDateTime. */
+  if (!getEventFirstTriggerDateTime(e->eventFirstDateTime, e->eventInterval, e->eventReferenceDateTime, e->triggerNextEventDateTime))
+    goto cleanup_and_exit;
+
+  /* Init the Flags. */
+  e->triggerCurrentEvent 	= false;
+  e->nextEventIsFirst 		= true;
+
+  e->eventisFirstInDay 		= false;
+  e->eventisFirstInMonth 	= false;
+  e->eventisFirstInYear 	= false;
+  e->eventisLastInDay 		= false;
+  e->eventisLastInMonth  	= false;
+  e->eventisLastInYear 		= false;
+
+  return e;
+
+  cleanup_and_exit:
+		if (e)
+		  {
+		    if (e->eventName)
+		      {
+			free(e->eventName);
+			e->eventName = NULL;
+		      }
+		    deallocateDateTime(e->eventReferenceDateTime);
+		    e->eventReferenceDateTime = NULL;
+		    deallocateDateTime(e->eventFirstDateTime);
+		    e->eventFirstDateTime = NULL;
+		    deallocateDateTime(e->eventLastDateTime);
+		    e->eventLastDateTime = NULL;
+		    deallocateTimeDelta(e->eventInterval);
+		    e->eventInterval = NULL;
+		    deallocateDateTime(e->triggeredPreviousEventDateTime);
+		    e->triggeredPreviousEventDateTime = NULL;
+                    deallocateDateTime(e->triggerNextEventDateTime);
+                    e->triggerNextEventDateTime = NULL;
+		    free(e);
+		    e = NULL;
+		  }
+		return NULL ;
+  }
+  else
+    return NULL;
+}
+
+
 /**
  * @brief Destructor of Event.
  *
  * @param  e
  *         A pointer to struct _event. e is deallocated.
  */
-//TODO: LUIS, I propose we hide this function.
+
 void
 deallocateEvent(struct _event* e)
 {

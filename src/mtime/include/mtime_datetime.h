@@ -62,8 +62,11 @@ replaceDatetime(struct _datetime* dtsrc, struct _datetime* dtdest);
 char*
 datetimeToString(struct _datetime* dt, char* toStr);
 
+char*
+datetimeToBasicString(struct _datetime* dt, char* toStr);
+
 char *
-datetimeToPosixString(struct _datetime* dt, char* toStr);
+datetimeToPosixString(struct _datetime* dt, char* toStr, char* fmtString);
 
 int
 getNoOfDaysInMonthDateTime(struct _datetime* dt);

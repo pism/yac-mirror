@@ -19,16 +19,19 @@
 #define _MTIME_ISO8601_H
 
 #include <stdint.h>
+#include <stdbool.h>
 
 typedef enum
 {
-  FAILURE = 0, 
-  DATETIME_MATCH = 1, 
-  DURATION_MATCH = 2
-} ISO8601_STATUS;
+  FAILURE = 0,                     //String Failure.
+  DATETIME_MATCH = 1, 		   //**DateTime** String Detected.
+  DURATION_MATCH_STD = 2,	   // Duration STD ISO FORM (eg. PT30M10S) String Detected.
+  DURATION_MATCH_LONG = 3	   // Duration LONG FORM (eg. PT300S) String Detected.
+} ISO8601_STATUS; 
 
 struct iso8601_duration
 {
+  bool flag_std_form;
   char sign;
   int64_t year;
   int month;

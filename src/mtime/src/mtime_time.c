@@ -199,7 +199,7 @@ replaceTime(struct _time* tsrc, struct _time* tdest)
 
 
 /**
- * @brief Get time as a string.
+ * @brief Get time as an extended string.
  *
  * timetoString returns a string in IS08601 compliant (and extended) format.
  *
@@ -230,7 +230,9 @@ timeToString(struct _time* t, char* toStr)
 
 
 /**
- * @brief Get Time in 'struct tm' format and return as a string.
+ * @brief Get time as a basic string.
+ *
+ * timetoString returns a string in IS08601 compliant format.
  *
  * @param  t
  *         A pointer to struct _time. The time to be converted to string.
@@ -242,8 +244,42 @@ timeToString(struct _time* t, char* toStr)
  *         A pointer to the string containing time.
  */
 
+char*
+timeToBasicString(struct _time* t, char* toStr)
+{
+  if ((t != NULL )&& ( toStr != NULL ) )
+  {
+    memset(toStr,'\0',MAX_TIME_STR_LEN);
+
+    snprintf(toStr,MAX_TIME_STR_LEN,"%02d%02d%02d.%03d", t->hour, t->minute, t->second, t->ms);
+
+    return toStr;
+  }
+  else
+    return NULL;
+}
+
+
+
+
+/**
+ * @brief Get Time in 'struct tm' format and return as a string.
+ *
+ * @param  t
+ *         A pointer to struct _time. The time to be converted to string.
+ *
+ * @param  toStr
+ *         A pointer to char. String where time is to be written.
+ *
+ * @param  fmtString
+ *         A pointer to char. Desired Format string. CRITICAL: Inappropriate fmt string will cause dump.
+ *
+ * @return toStr
+ *         A pointer to the string containing time.
+ */
+
 char *
-timeToPosixString(struct _time* t, char* toStr)
+timeToPosixString(struct _time* t, char* toStr, char* fmtString)
 {
   if ((t != NULL )&& ( toStr != NULL ) )
   {
@@ -254,7 +290,7 @@ timeToPosixString(struct _time* t, char* toStr)
     tm_info.tm_hour       = t->hour;
     
     memset(toStr,'\0',MAX_TIME_STR_LEN);
-    strftime(toStr, MAX_TIME_STR_LEN , "%H:%M:%S", &tm_info);
+    strftime(toStr, MAX_TIME_STR_LEN , fmtString, &tm_info); /*CRITICAL: Careful what you wish for. Incompatiable fmtString will cause core dump*/
 
     return toStr;
   }
