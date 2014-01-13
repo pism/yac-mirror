@@ -418,7 +418,7 @@ void comm_recv_mpi(void * recv_buffer, unsigned * count,
                    mpi_comm->comm);
 
    int received_count;
-                   
+
    mpi_err_handler(MPI_Get_count(&status, get_mpi_datatype(data_type),
                    &received_count), mpi_comm->comm);
 
