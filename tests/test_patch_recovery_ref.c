@@ -57,7 +57,7 @@ int main (void) {
   for ( i = 0; i < 6; ++i ) vertex_y_src[i] *= rad;
 
   double source_cell_value[30] ;
-  for ( i = 0; i < 30; ++i ) source_cell_value[i] = (float) i;
+  for ( i = 0; i < 30; ++i ) source_cell_value[i] = (float) (i+1);
 
   // define target grid
 
@@ -128,15 +128,15 @@ int main (void) {
 
   // loop over all target cells
 
-  for ( i = 0; i < 5; ++i ) {
-    for ( j = 0; j < 6; ++j ) {
+  for ( j = 0; j < 6; ++j ) {
+    for ( i = 0; i < 5; ++i ) {
 
       // build patch
 
       unsigned ipoly = 0;
 
-      for ( i_src = 0; i_src < 6; ++i_src ) {
-        for ( j_src = 0; j_src < 5; ++j_src ) {
+      for ( j_src = 0; j_src < 5; ++j_src ) {
+        for ( i_src = 0; i_src < 6; ++i_src ) {
 
           double xyz[3];
 
@@ -199,9 +199,9 @@ int main (void) {
 
       double value = 0.0;
       for ( nc = 0; nc < ipoly; ++nc )
-	value += weight[nc]*source_cell_value[ii[nc]*5+jj[nc]];
+	value += weight[nc]*source_cell_value[jj[nc]*6+ii[nc]];
 
-      // printf (" Weight %f %f %f %f : %f \n", weight[0], weight[1], weight[2], weight[3], value );
+      printf (" Weight %d %d : %f %f %f %f : %f \n", i, j, weight[0], weight[1], weight[2], weight[3], value );
 
     } // i-loop
   } // j-loop

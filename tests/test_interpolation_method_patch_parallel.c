@@ -52,6 +52,7 @@
 #include "interpolation_method_patch.h"
 #include "fields.h"
 #include "utils.h"
+#include "patch_recovery.h"
 
 void check_data_request(struct interpolation_method_data_request * request,
                         struct interpolation_method_data_request* ref_request,
@@ -67,6 +68,8 @@ void target_main(struct communicator global_comm,
 
 void source_main(struct communicator global_comm,
                  struct communicator source_comm);
+
+double ref_value ( unsigned i, unsigned j, unsigned polynom_order, unsigned gauss_order );
 
 int main (void) {
 
@@ -326,10 +329,13 @@ void source_main(struct communicator global_comm,
                                      {4,9,14},
                                      {15,16,17,18,20,21,22,23},
                                      {19,24}};
-   double ref_out_data[4][12] = {{4.5,5.5,6.5,7.5,10.5,11.5,12.5,13.5,16.5,17.5,18.5,19.5},
-                                 {8.5,14.5,20.5},
-                                 {22.5,23.5,24.5,25.5,25.5,26.5,27.5,28.5},
-                                 {26.5,29.5}};
+
+   //double ref_out_data[4][12] = {{4.5,5.5,6.5,7.5,10.5,11.5,12.5,13.5,16.5,17.5,18.5,19.5},
+   //                              {8.5,14.5,20.5},
+   //                              {22.5,23.5,24.5,25.5,25.5,26.5,27.5,28.5},
+   //                              {26.5,29.5}};
+
+   double ref_out_data[4][12];
 
    check_data_request(data_request, &ref_data_request[my_source_rank], 1);
 
@@ -346,12 +352,18 @@ void source_main(struct communicator global_comm,
 	       i, ref_global_ids[my_source_rank][i], global_ids[my_source_rank][i]);
      }
 
-     // since the cells are on the sphere, we do not have perfect
-     // rectangular cells and hence the reference data is very inaccurate...
-     if ( fabs(send_buffer[i] - ref_out_data[my_source_rank][i] ) > 1.0e-1 ) {
+     // in this case we compare with reference data obtained via patch recovery
+     // but through a different calling stack, i.e. using the patch recovery routines
+     // directly on a single domain.
+
+     ref_out_data[my_source_rank][i] =
+       ref_value ( global_ids[my_source_rank][i]%5, global_ids[my_source_rank][i]/5,
+		   polynom_order, gauss_order );
+
+     if ( fabs(send_buffer[i] - ref_out_data[my_source_rank][i] ) > 1.0e-6 ) {
        PUT_ERR("wrong result buffer\n");
-       printf ("wrong results           [%d] %d : %f %f \n",
-               my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i]);
+       printf ("wrong results           [%d] %d : %.10f %.10f \n",
+               my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i] );
      }
    }
 
@@ -378,7 +390,6 @@ void source_main(struct communicator global_comm,
 
 void target_main(struct communicator global_comm,
                  struct communicator target_comm) {
-
 
    // corner and cell ids for a 5 x 6 grid (x == target point position)
    //
@@ -508,9 +519,10 @@ void target_main(struct communicator global_comm,
    delete_grid(grid);
 }
 
-void check_data_request(struct interpolation_method_data_request * request,
-                        struct interpolation_method_data_request * ref_request,
-                        unsigned num_points_per_subdomain) {
+void
+check_data_request(struct interpolation_method_data_request * request,
+		   struct interpolation_method_data_request * ref_request,
+		   unsigned num_points_per_subdomain) {
 
    unsigned i, j;
 
@@ -545,3 +557,175 @@ delete_interpolation_method_data_request_stack(
       }
    }
 }
+
+double
+ref_value ( unsigned i_tgt, unsigned j_tgt, unsigned polynom_order, unsigned gauss_order ) {
+
+  // loop indices
+
+  unsigned i, j, nc;
+  unsigned i_src, j_src;
+
+  // define source grid
+
+  double vertex_x_src[7] = {-3,-2,-1,0,1,2,3};
+  double vertex_y_src[6] = {-3,-2,-1,0,1,2};
+
+  for ( i = 0; i < 7; ++i ) vertex_x_src[i] *= rad;
+  for ( i = 0; i < 6; ++i ) vertex_y_src[i] *= rad;
+
+  double source_cell_value[30] ;
+  for ( i = 0; i < 30; ++i ) source_cell_value[i] = (float) (i+1);
+
+  // define target grid
+
+  double vertex_x_tgt[6] = {-2.5,-1.5,-0.5,0.5,1.5,2.5};
+  double vertex_y_tgt[7] = {-2.5,-1.5,-0.5,0.5,1.5,2.5,3.5};
+
+  for ( i = 0; i < 6; ++i ) vertex_x_tgt[i] *= rad;
+  for ( i = 0; i < 7; ++i ) vertex_y_tgt[i] *= rad;
+
+  double point_x_tgt[5] = {-2,-1,0,1,2};
+  double point_y_tgt[6] = {-2,-1,0,1,2,3};
+
+  for ( i = 0; i < 5; ++i ) point_x_tgt[i] *= rad;
+  for ( i = 0; i < 6; ++i ) point_y_tgt[i] *= rad;
+
+  // general
+
+  double coordinates_x[4], coordinates_y[4];
+
+#define MAX_POLYGON_SIZE 4
+
+  struct xyz_polygon polygon[MAX_POLYGON_SIZE];
+  for ( i = 0; i < MAX_POLYGON_SIZE; ++i ) {
+    polygon[i].x = malloc ( 4 * sizeof(*(polygon[i].x)));
+    polygon[i].y = malloc ( 4 * sizeof(*(polygon[i].y)));
+    polygon[i].z = malloc ( 4 * sizeof(*(polygon[i].z)));
+  }
+
+  double weight[MAX_POLYGON_SIZE];
+
+  unsigned ii[MAX_POLYGON_SIZE];
+  unsigned jj[MAX_POLYGON_SIZE];
+
+  double *abscissa;
+  double *abscissa_3d;
+  double *sampling_points;
+
+  double *PT_target;
+  double *PT;
+
+  unsigned num_coefficients = get_num_polynomial_coefficients ( polynom_order );
+  unsigned num_gauss_points = get_number_of_quadrature_points ( gauss_order );
+  unsigned num_sampling_points = 4 * num_gauss_points;
+  unsigned num_total_sampling_points[MAX_POLYGON_SIZE];
+ 
+ for ( i = 0; i < MAX_POLYGON_SIZE; ++i )
+    num_total_sampling_points[i] = num_sampling_points;
+
+  abscissa = malloc ( num_gauss_points * 2 * sizeof(*abscissa));
+  abscissa_3d = malloc ( num_gauss_points * 3 * sizeof(*abscissa_3d));
+  sampling_points = malloc ( num_sampling_points * MAX_POLYGON_SIZE * 3 * sizeof(*sampling_points));
+
+  PT_target =  malloc ( num_coefficients * sizeof(*PT_target));
+  PT = malloc ( MAX_POLYGON_SIZE * num_sampling_points * num_coefficients * sizeof(*PT) );
+
+  // get the sampling points for the whole patch
+
+  triangle_gauss_legendre ( gauss_order, abscissa );
+
+  for ( i = 0; i < num_gauss_points; ++i ) {
+    abscissa_3d[i*3+0] = abscissa[i*2+0];
+    abscissa_3d[i*3+1] = abscissa[i*2+1];
+    abscissa_3d[i*3+2] = 0.0;
+  }
+
+  // build patch
+
+  unsigned ipoly = 0;
+
+  for ( j_src = 0; j_src < 5; ++j_src ) {
+    for ( i_src = 0; i_src < 6; ++i_src ) {
+
+      double xyz[3];
+
+      if ( ( ( vertex_x_tgt[i_tgt]   >= vertex_x_src[i_src]       &&
+               vertex_x_tgt[i_tgt]   <= vertex_x_src[i_src+1] )   ||
+             ( vertex_x_tgt[i_tgt+1] >= vertex_x_src[i_src]       &&
+               vertex_x_tgt[i_tgt+1] <= vertex_x_src[i_src+1] ) ) &&
+
+           ( ( vertex_y_tgt[j_tgt]   >= vertex_y_src[j_src]       &&
+               vertex_y_tgt[j_tgt]   <= vertex_y_src[j_src+1] )   ||
+             ( vertex_y_tgt[j_tgt+1] >= vertex_y_src[j_src]       &&
+               vertex_y_tgt[j_tgt+1] <= vertex_y_src[j_src+1] ) ) ) {
+            
+        coordinates_x[0] = vertex_x_src[i_src  ]; coordinates_y[0] = vertex_y_src[j_src  ];
+        coordinates_x[1] = vertex_x_src[i_src+1]; coordinates_y[1] = vertex_y_src[j_src  ];
+        coordinates_x[2] = vertex_x_src[i_src+1]; coordinates_y[2] = vertex_y_src[j_src+1];
+        coordinates_x[3] = vertex_x_src[i_src  ]; coordinates_y[3] = vertex_y_src[j_src+1];
+
+        for ( nc = 0; nc < 4; ++nc ) {
+          LLtoXYZ ( coordinates_x[nc], coordinates_y[nc], xyz );
+          polygon[ipoly].x[nc] = xyz[0];
+          polygon[ipoly].y[nc] = xyz[1];
+          polygon[ipoly].z[nc] = xyz[2];
+        }
+
+        ii[ipoly] = i_src;
+        jj[ipoly] = j_src;
+
+        polygon[ipoly].num_vertices = 4;
+        ++ipoly;
+        // printf ( "Target Cell %d %d : Source Cell %d %d : Patch %d\n", i, j, i_src, j_src, ipoly );
+      }
+    }
+  }
+
+  if ( ipoly == 0 ) return 0.0;
+
+  for ( nc = 0; nc < ipoly; ++nc ) 
+    reference_to_xyz_polygon ( num_gauss_points, polygon[nc],
+                               abscissa_3d, &sampling_points[nc*3*num_sampling_points] );
+
+  double target_xyz[3];
+  LLtoXYZ( point_x_tgt[i_tgt], point_y_tgt[j_tgt], target_xyz );
+
+  // 1st) Determine Polynomial terms PT for each integration point
+
+  unsigned num_points = ipoly * num_sampling_points;
+  set_polynomial_terms ( polynom_order, num_points, sampling_points, target_xyz, PT );
+
+  // 2nd) Get the polynomial for the target point
+
+  set_polynomial_terms ( polynom_order, 1, target_xyz, target_xyz, PT_target );
+
+  // 3rd) Get the weights for the target point
+
+  for ( nc = 0; nc < MAX_POLYGON_SIZE; ++nc ) weight[nc] = 0.0;
+
+  patch_P0weights ( num_points, num_coefficients, ipoly, num_total_sampling_points,
+                    PT_target, PT, weight );
+
+  double value = 0.0;
+  for ( nc = 0; nc < ipoly; ++nc )
+    value += weight[nc]*source_cell_value[jj[nc]*6+ii[nc]];
+
+  // free memory
+
+  for ( i = 0; i < MAX_POLYGON_SIZE; ++i ) {
+    free(polygon[i].x);
+    free(polygon[i].y);
+    free(polygon[i].z);
+  }
+
+  free(abscissa);
+  free(abscissa_3d);
+  free(sampling_points);
+
+  free(PT);
+  free(PT_target);
+
+  return value;
+}
+
