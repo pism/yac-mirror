@@ -251,7 +251,7 @@ void source_main(struct communicator global_comm,
 
    struct interpolation_method * method_patch;
    unsigned polynom_order = 3;
-   unsigned gauss_order   = 3;
+   unsigned gauss_order   = 4;
    method_patch = new_interpolation_method_patch ( search, field, polynom_order, gauss_order, 0 );
 
    //----------
@@ -360,9 +360,10 @@ void source_main(struct communicator global_comm,
        ref_value ( global_ids[my_source_rank][i]%5, global_ids[my_source_rank][i]/5,
 		   polynom_order, gauss_order );
 
-     if ( fabs(send_buffer[i] - ref_out_data[my_source_rank][i] ) > 1.0e-6 ) {
+     // in this test results should be identical
+     if ( send_buffer[i] != ref_out_data[my_source_rank][i] ) {
        PUT_ERR("wrong result buffer\n");
-       printf ("wrong results           [%d] %d : %.10f %.10f \n",
+       printf ("wrong results           [%d] %d : %.15f %.15f \n",
                my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i] );
      }
    }
@@ -574,8 +575,8 @@ ref_value ( unsigned i_tgt, unsigned j_tgt, unsigned polynom_order, unsigned gau
   for ( i = 0; i < 7; ++i ) vertex_x_src[i] *= rad;
   for ( i = 0; i < 6; ++i ) vertex_y_src[i] *= rad;
 
-  double source_cell_value[30] ;
-  for ( i = 0; i < 30; ++i ) source_cell_value[i] = (float) (i+1);
+  double source_cell_value[30];
+  for ( i = 0; i < 30; ++i ) source_cell_value[i] = (double) (i+1);
 
   // define target grid
 
@@ -677,7 +678,8 @@ ref_value ( unsigned i_tgt, unsigned j_tgt, unsigned polynom_order, unsigned gau
 
         polygon[ipoly].num_vertices = 4;
         ++ipoly;
-        // printf ( "Target Cell %d %d : Source Cell %d %d : Patch %d\n", i, j, i_src, j_src, ipoly );
+        // printf ( "Target Cell %d %d : Source Cell %d %d -> Source Cell ID %d: Patch %d\n",
+        //      i_tgt, j_tgt, i_src, j_src, j_src*6+i_src, ipoly );
       }
     }
   }
@@ -706,6 +708,10 @@ ref_value ( unsigned i_tgt, unsigned j_tgt, unsigned polynom_order, unsigned gau
 
   patch_P0weights ( num_points, num_coefficients, ipoly, num_total_sampling_points,
                     PT_target, PT, weight );
+
+  //for ( nc = 0; nc < ipoly; ++nc )
+  //   printf ( "Target Cell %d %d : Source Cell %d %d -> Source Cell ID %d: Patch %f\n",
+  //         i_tgt, j_tgt, ii[nc], jj[nc], jj[nc]*6+ii[nc], weight[nc] );
 
   double value = 0.0;
   for ( nc = 0; nc < ipoly; ++nc )
