@@ -57,14 +57,16 @@
 
 /* ------------------------------------------------- */
 
-/* For simplicity we define the same 5 fields that are in the xml file */
+/* For simplicity we define the same 8 fields that are in the xml file */
 
 const char * fieldName[] = {"reg2d_conserv_field_out",
                             "unstruct_conserv_field_out",
                             "unstruct_2_conserv_field_out",
                             "reg2d_avg_field_out",
                             "unstruct_avg_field_out",
-                            "unstruct_2_avg_field_out"};
+                            "unstruct_2_avg_field_out",
+                            "unstruct_patch_field_out",
+                            "unstruct_2_patch_field_out"};
 
 void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
                                      int * nbr_cells, int ** num_vertices_per_cell,
@@ -126,7 +128,7 @@ int main () {
   struct component * component;
   struct coupling_field * cpl_field;
 
-  /* Grid definition for the first component (ICON-ocean) */
+  /* Grid definition for the first component (ICON-atmosphere) */
 
   char * filename = "iconR2B05-grid.nc";
   int nbr_vertices;
@@ -173,7 +175,7 @@ int main () {
 
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
-  /* Field definition for the first component (ICON-ocean) */
+  /* Field definition for the first component (ICON-atmosphere) */
 
   component = unique_id_to_pointer(comp_id);
   global_comp_id = component_get_global_id(component);
@@ -184,7 +186,7 @@ int main () {
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
 #endif
 
-  for ( int i = 0; i < 6; i++ ) {
+  for ( int i = 0; i < 8; i++ ) {
     yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i/3], NULL, 1, &field_ids[i] );
     cpl_field = unique_id_to_pointer ( field_ids[i] );
   }
@@ -332,7 +334,7 @@ int main () {
 
 #else
 
-  fprintf(stderr, "ERROR: ICON_toy requires XML2\n");
+  fprintf(stderr, "ERROR: ICON_toy ICON-atmosphere requires XML2\n");
 
   return EXIT_FAILURE;
 
