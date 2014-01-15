@@ -367,6 +367,78 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 
+  { // tests with couple_config_test_5.xml
+    yac_xml_init_config_xml("couple_config_test_5.xml", "coupling.xsd");
+
+    { // each process has its own component
+      // process one has one field that is to be sent to both other
+      // processes in the same put
+
+      int rank = get_comm_rank(yac_world_comm);
+
+      struct component * components[1];
+      char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
+      unsigned component_id;
+      struct communicator * component_comm;
+
+      components[0] = component_new(component_names[rank]);
+      component_id = pointer_to_unique_id(components[0]);
+      component_comm = component_get_communicator(components[0]);
+
+      struct grid * grid;
+      unsigned num_cells[2] = {1,1};
+      unsigned cyclic[2] = {0,0};
+      double coordinates_x[2] = {0,1};
+      double coordinates_y[2] = {0,1};
+
+      grid = reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
+
+      struct subdomain subdomain;
+      int global_cell_ids [1] = {0};
+      unsigned cell_is_on_rank[1] = {-1};
+      int global_corner_ids[4] = {0,1,2,3};
+      unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
+
+      init_subdomain_unstruct(&subdomain, grid, *component_comm,
+                              global_corner_ids, corner_is_on_rank,
+                              global_cell_ids, cell_is_on_rank,
+                              NULL, NULL);
+
+      struct domain domain;
+      struct subdomain * subdomains[1] = {&subdomain};
+      char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
+
+      init_domain(&domain, component_comm, subdomains, 1,
+                  domain_name[rank]);
+      enddef_domain(&domain);
+
+      struct points points;
+      struct points * points_per_subdomain[1] = {&points};
+      struct points ** point_sets[1] = {points_per_subdomain};
+
+      init_points(&points, grid, CELL, coordinates_x, coordinates_y);
+
+      struct coupling_field * coupling_fields[1];
+      char * field_name = "transient_1";
+
+      coupling_fields[0] = coupling_field_new(field_name, component_id,
+                                              &domain, point_sets, NULL, 1);
+
+      setup_couple_config(1, components, 1, coupling_fields);
+      enddef_couple_config();
+
+      coupling_field_delete(coupling_fields[0]);
+      free_points(&points);
+      free_domain(&domain);
+      delete_grid(grid);
+      component_delete(components[0]);
+
+      free_couple_config();
+    }
+
+    yac_xml_destroy_config_xml();
+  }
+
   free_communicator(&yac_world_comm);
 
   comm_finalize(MPI);
