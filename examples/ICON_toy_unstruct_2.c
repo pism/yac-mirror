@@ -204,6 +204,7 @@ int main () {
 
   double * cell_in_reg2d_point_data = malloc(nbr_cells * sizeof(*cell_in_reg2d_point_data));
   double * cell_in_unstruct_point_data = malloc(nbr_cells * sizeof(*cell_in_unstruct_point_data));
+  double * patch_in_unstruct_point_data = malloc(nbr_cells * sizeof(*patch_in_unstruct_point_data));
   double * cell_out_point_data = malloc(nbr_cells * sizeof(*cell_out_point_data));
   double * corner_in_reg2d_point_data = malloc(nbr_vertices * sizeof(*corner_in_reg2d_point_data));
   double * corner_in_unstruct_point_data = malloc(nbr_vertices * sizeof(*corner_in_unstruct_point_data));
@@ -248,6 +249,7 @@ int main () {
 
     cell_in_reg2d_point_data[i] = -10;
     cell_in_unstruct_point_data[i] = -10;
+    patch_in_unstruct_point_data[i] = -10;
     cell_out_point_data[i] = sin(point.lon * 2) *
                              cos(point.lat * 3);
   }
@@ -271,6 +273,7 @@ int main () {
   yac_cget(field_ids[1], 1, 1, &cell_in_unstruct_point_data, &info, &err);
   yac_cget(field_ids[3], 1, 1, &corner_in_reg2d_point_data, &info, &err);
   yac_cget(field_ids[4], 1, 1, &corner_in_unstruct_point_data, &info, &err);
+  yac_cget(field_ids[6], 1, 1, &patch_in_unstruct_point_data, &info, &err);
 
   toc=MPI_Wtime();
   time = toc-tic;
@@ -309,6 +312,7 @@ int main () {
                              "global_cell_id");
   vtk_write_cell_scalars_double(vtk_file, cell_in_reg2d_point_data, nbr_cells, "cell_in_reg2d");
   vtk_write_cell_scalars_double(vtk_file, cell_in_unstruct_point_data, nbr_cells, "cell_in_unstruct");
+  vtk_write_cell_scalars_double(vtk_file, patch_in_unstruct_point_data, nbr_cells, "patch_in_unstruct");
   vtk_write_cell_scalars_double(vtk_file, cell_out_point_data, nbr_cells, "cell_out");
   vtk_close(vtk_file);
 
