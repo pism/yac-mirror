@@ -19,7 +19,9 @@ public class MenuPanel extends JPanel {
 
 	private static final long serialVersionUID = 8475751505006519027L;
 	
-	private static final String HINT_EMPTY = "New Coupling            ";
+	private static final String HINT_EMPTY = "New Coupling";
+	
+	private static final String HINT_PADDING = "            ";
 	
 	private JLabel hint;
 
@@ -42,8 +44,13 @@ public class MenuPanel extends JPanel {
 		});
 		add(settingsButton, BorderLayout.LINE_START);
 		
-		hint = new JLabel(HINT_EMPTY);
+		hint = new JLabel(HINT_EMPTY + HINT_PADDING);
 		hint.setHorizontalAlignment(SwingConstants.CENTER);
 		add(hint, BorderLayout.CENTER);
 	}
+	
+	public void setHint(String title) {
+		hint.setText(title + HINT_PADDING);
+	}
+	
 }

@@ -49,9 +49,9 @@ public class CouplingGui extends JFrame {
 	private static final String TITLE = "Coupling GUI";
 	private static final int MARGIN = 10;
 	
-	private JPanel menuPanel;
+	private MenuPanel menuPanel;
 	private JPanel contentPanel;
-	private JPanel settingsPanel;
+	private SettingsPanel settingsPanel;
 	private ComponentPanel componentPanelLeft;
 	private ComponentPanel componentPanelRight;
 	private ConnectionsGlassPane glassPane;
@@ -108,7 +108,6 @@ public class CouplingGui extends JFrame {
 		// init settings panel
 		settingsPanel = new SettingsPanel();
 		base.add(settingsPanel, BorderLayout.PAGE_END);
-		settingsPanel.setVisible(false);
 		
 		// init glass pane
 		glassPane = new ConnectionsGlassPane();
@@ -276,6 +275,14 @@ public class CouplingGui extends JFrame {
 	
 	public void setTitleUnsaved() {
 		setTitle("*" + TITLE);
+	}
+	
+	public void setHint(String fileName) {
+		menuPanel.setHint(fileName);
+	}
+	
+	public void setSettingsPanelVisible(boolean visible) {
+		settingsPanel.setVisible(visible);
 	}
 	
 	/**

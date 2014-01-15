@@ -24,6 +24,10 @@ public enum Calendar {
 		else return PROLEPTIC_GREGORIAN;
 	}
 	
+	public static Calendar[] toArray() {
+		return new Calendar[] { PROLEPTIC_GREGORIAN, REGULAR_360D, REGULAR_365D };
+	}
+	
 	/**
 	 * @return String representation of Calendar, e.g. "proleptic-gregorian".
 	 */

@@ -16,8 +16,8 @@ import xml.TimestepUnit;
 
 public class Default {
 
-	private static final String DATE_START = "1850-01-01T00:00:00.000";
-	private static final String DATE_END = "2100-01-01T00:00:00.000";
+	public static final String DATE_START = "1850-01-01T00:00:00.000";
+	public static final String DATE_END = "2100-01-01T00:00:00.000";
 	private static final Calendar CALENDAR = Calendar.PROLEPTIC_GREGORIAN;
 	public static final Dates DATES = new Dates(DATE_START, DATE_END, CALENDAR);
 

@@ -84,13 +84,13 @@ public class Dom {
 		public static final String C = "c";
 	}
 	
-	public class Default {
-		public static final String TIMESTEP = "10";
-		public static final String TIMESTEP_UNIT = "second";
-		public static final String LAG = "60";
-		public static final String COUPLING_PERIOD = "60";
-		public static final String COUPLING_OPERATION = "average";
-	}
+//	public class Default {
+//		public static final String TIMESTEP = "10";
+//		public static final String TIMESTEP_UNIT = Default.TIMESTEP_UNIT.toString();
+//		public static final String LAG = "60";
+//		public static final String COUPLING_PERIOD = "60";
+//		public static final String COUPLING_OPERATION = "average";
+//	}
 	
 	/**
 	 * Dom can either satisfy coupling.xsd or component.xsd.

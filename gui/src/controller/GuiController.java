@@ -151,7 +151,7 @@ public class GuiController {
 		model.loadCoupling(coupling);
 		updateGuiWithCoupling();
 		updateGlassPaneWithConnections();
-		saveDestination = couplingFile;
+		saveFileInfo(couplingFile);
 		ConsoleErrorHandler.verbose("Couple has been loaded into GUI.");
 
 		goToStateFullyLoaded();
@@ -286,7 +286,7 @@ public class GuiController {
 		if (destination == null) {
 			return;
 		}
-		saveDestination = destination;
+		saveFileInfo(destination);
 		fileStatus = new FileStatus(gui);
 		try {
 			// As a last check: 
@@ -427,6 +427,8 @@ public class GuiController {
 		fileStatus.edit();
 		model.setCouplingData(connection, maskValue, debugMode, enforceWriteRestart);
 	}
+	
+//	public void setCouplingData()
 
 	private void reset() {
 		ConsoleErrorHandler.warning("Current coupling will be overwritten.");
@@ -447,18 +449,21 @@ public class GuiController {
 		ConsoleErrorHandler.verbose("GuiState: EMPTY");
 		fileStatus = null;
 		gui.setMenuFileSaveAsEnabled(false);
+		gui.setSettingsPanelVisible(false);
 		state = GuiState.EMPTY;
 	}
 
 	private void goToStateLeftLoaded() {
 		ConsoleErrorHandler.verbose("GuiState: LEFT_LOADED");
 		gui.setMenuFileSaveAsEnabled(false);
+		gui.setSettingsPanelVisible(false);
 		state = GuiState.LEFT_LOADED;
 	}
 
 	private void goToStateRightLoaded() {
 		ConsoleErrorHandler.verbose("GuiState: RIGHT_LOADED");
 		gui.setMenuFileSaveAsEnabled(false);
+		gui.setSettingsPanelVisible(false);
 		state = GuiState.RIGHT_LOADED;
 	}
 
@@ -469,7 +474,13 @@ public class GuiController {
 		gui.showSettings();
 		gui.getComponentPanel(Align.LEFT).setAllCheckBoxesEnabled(true);
 		gui.getComponentPanel(Align.RIGHT).setAllCheckBoxesEnabled(true);
+		gui.setSettingsPanelVisible(true);
 		state = GuiState.FULLY_LOADED;
+	}
+	
+	private void saveFileInfo(File file) {
+		saveDestination = file;
+		gui.setHint(file.getName());
 	}
 
 	private void updateGuiWithComponent(Align align) {
@@ -495,6 +506,8 @@ public class GuiController {
 				model.getGridNames(Align.RIGHT));
 		componentPanelLeft.doLayout();
 		componentPanelRight.doLayout();
+		componentPanelLeft.repaint();
+		componentPanelRight.repaint();
 	}
 
 	private void updateGlassPaneWithConnections() {

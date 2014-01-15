@@ -39,6 +39,10 @@ public enum TimestepUnit {
 		return null;
 	}
 	
+	public static TimestepUnit[] toArray() {
+		return new TimestepUnit[] { SECOND, MINUTE, HOUR, DAY, MONTH, YEAR, MILLISECOND };
+	}
+	
 	/**
 	 * @return String representation of TimestepUnit, e.g. "second".
 	 */
