@@ -114,7 +114,7 @@ int main () {
   int global_comp_id;
   int point_id[2];
   
-  int field_ids[6];
+  int field_ids[8];
   int domain_id;
   int subdomain_id;
 

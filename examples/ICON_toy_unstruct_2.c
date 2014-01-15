@@ -121,12 +121,11 @@ int main () {
   int global_comp_id;
   int point_id[2];
   
-  int field_ids[6];
+  int field_ids[8];
   int domain_id;
   int subdomain_id;
 
   struct component * component;
-  struct coupling_field * cpl_field;
 
   /* Grid definition for the third component (MPIOM) */
 
@@ -179,10 +178,11 @@ int main () {
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
 #endif
 
-  for ( int i = 0; i < 8; i++ ) {
+  for ( int i = 0; i < 6; i++ )
     yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i/3], NULL, 1, &field_ids[i] );
-    cpl_field = unique_id_to_pointer ( field_ids[i] );
-  }
+
+  yac_cdef_field ( fieldName[6], comp_id, domain_id, &point_id[0], NULL, 1, &field_ids[6] );
+  yac_cdef_field ( fieldName[7], comp_id, domain_id, &point_id[0], NULL, 1, &field_ids[7] );
 
   toc=MPI_Wtime();
   time = toc-tic;
@@ -268,6 +268,8 @@ int main () {
   yac_cput(field_ids[2], 1, 1, domain_data, &info, &err);
   point_set_data[0] = corner_out_point_data;
   yac_cput(field_ids[5], 1, 1, domain_data, &info, &err);
+  point_set_data[0] = cell_out_point_data;
+  yac_cput(field_ids[7], 1, 1, domain_data, &info, &err);
 
   yac_cget(field_ids[0], 1, 1, &cell_in_reg2d_point_data, &info, &err);
   yac_cget(field_ids[1], 1, 1, &cell_in_unstruct_point_data, &info, &err);
