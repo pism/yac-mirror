@@ -268,8 +268,8 @@
                         </transient_couple>
                         
                         <transient_couple transient_id="7">
-                                <source component_ref="2" transient_grid_ref="6" />
-                                <target                   transient_grid_ref="6" />
+                                <source component_ref="1" transient_grid_ref="7" />
+                                <target                   transient_grid_ref="7" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
@@ -277,7 +277,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2">
+                                        interpolation_done_by="1">
                                         <interpolation method="patch_recovery"
                                                 polynomial_order="3"
                                                 gauss_order="3" />
@@ -290,8 +290,8 @@
                         </transient_couple>
 
                         <transient_couple transient_id="8">
-                                <source component_ref="2" transient_grid_ref="6" />
-                                <target                   transient_grid_ref="6" />
+                                <source component_ref="2" transient_grid_ref="8" />
+                                <target                   transient_grid_ref="8" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
