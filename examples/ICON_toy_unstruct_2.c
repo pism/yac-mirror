@@ -119,7 +119,7 @@ int main () {
 
   int nbr_fields = 1;
   int global_comp_id;
-  int point_id[2];
+  int point_id[3];
   
   int field_ids[8];
   int domain_id;
@@ -129,7 +129,8 @@ int main () {
 
   /* Grid definition for the third component (MPIOM) */
 
-  char * filename = "TP10_lsm.nc";
+  // char * filename = "TP10_lsm.nc";
+  char * filename = "GR30_lsm.nc";
   int nbr_vertices;
   int nbr_cells;
   int * num_vertices_per_cell;
@@ -162,6 +163,7 @@ int main () {
 
   yac_cdef_points_unstruct ( subdomain_id, nbr_cells, CELL, NULL, NULL, &point_id[0] );
   yac_cdef_points_unstruct ( subdomain_id, nbr_vertices, CORNER, x_points, y_points, &point_id[1] );
+  yac_cdef_points_unstruct ( subdomain_id, nbr_cells, CELL, x_points, y_points, &point_id[2] );
 
   yac_cdef_index_location ( subdomain_id, nbr_cells, CELL, global_cell_id, global_cell_id_rank );
   yac_cdef_index_location ( subdomain_id, nbr_vertices, CORNER, global_corner_id, global_corner_id_rank );
@@ -181,8 +183,8 @@ int main () {
   for ( int i = 0; i < 6; i++ )
     yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i/3], NULL, 1, &field_ids[i] );
 
-  yac_cdef_field ( fieldName[6], comp_id, domain_id, &point_id[0], NULL, 1, &field_ids[6] );
-  yac_cdef_field ( fieldName[7], comp_id, domain_id, &point_id[0], NULL, 1, &field_ids[7] );
+  yac_cdef_field ( fieldName[6], comp_id, domain_id, &point_id[2], NULL, 1, &field_ids[6] );
+  yac_cdef_field ( fieldName[7], comp_id, domain_id, &point_id[2], NULL, 1, &field_ids[7] );
 
   toc=MPI_Wtime();
   time = toc-tic;
