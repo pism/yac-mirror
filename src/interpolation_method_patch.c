@@ -894,7 +894,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        // or constant.
 
        // increase gauss order to get more points for the fit
-       while ( num_sampling_points < 2*num_coeff && gauss_order < 8 ) {
+       while ( num_sampling_points < 2*num_coeff && gauss_order < 7 ) {
           gauss_order++;
           num_gauss_points = get_number_of_quadrature_points (gauss_order);
           get_num_sampling_points ( data->weight_provenance[n], num_gauss_points,
