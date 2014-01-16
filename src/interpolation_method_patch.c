@@ -1799,7 +1799,7 @@ recv_callback_patch_cells ( struct communicator * comm,
   int * num_vertices_per_cell = NULL;
 
   double * patch_cells = NULL;
-  double * patch_edges = NULL;
+  int * patch_edges = NULL;
 
   unsigned num_target_cells = ((unsigned *)(message.buffer))[0];
   unsigned total_num_patch_cells = ((unsigned *)(message.buffer))[1];
