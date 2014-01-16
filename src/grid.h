@@ -46,6 +46,7 @@
 
 #include "dep_list.h"
 #include "math.h"
+#include "grid_cell.h"
 
 #define EARTH_RADIUS 6371.2290
 
@@ -56,13 +57,6 @@ static double const EarthRadius2 = EARTH_RADIUS * EARTH_RADIUS / 2.0 ;
 
 // forward declaration required by grid_vtable
 struct grid;
-struct grid_cell;
-
-enum edge_type {
-   GREAT_CIRCLE = 0, //!< great circle
-   LAT_CIRCLE   = 1, //!< latitude circle
-   LON_CIRCLE   = 2, //!< longitude circle
-};
 
 struct grid_vtable {
 
@@ -112,12 +106,6 @@ struct grid {
    struct grid_vtable *vtable;
 };
 
-struct grid_cell {
-   double * coordinates_x, * coordinates_y;
-   enum edge_type * edge_type;
-   unsigned num_corners;
-};
-
 struct point {
    double lon, lat;
 };
@@ -126,24 +114,6 @@ struct edge {
    struct point points[2];
    enum edge_type edge_type;
 };
-
-/**
- * initiates a grid_cell object
- * before the first being used a grid_cell object has to be initialised
- * @param[in] cell object to be initialised
- * @see free_grid_cell
- * @see get_grid_cell
- */
-void init_grid_cell(struct grid_cell * cell);
-
-/**
- * copies a given grid cell
- * @param[in]  in_cell  cell to be copied
- * @param[out] out_cell copied cell
- * @remarks out_cell needs to be a cell that has previously been
- *          initialised or a cell that already contains valid data
- */
-void copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell);
 
 /**
  * computes the 2d %grid extent of a given %grid
@@ -401,13 +371,6 @@ struct dep_list get_cell_neigh_dep_list(struct grid * grid);
  */
 struct grid * copy_grid(struct grid * grid);
 
-/**
- * frees all memory associated with a grid_cell object and reinitialised
- * the cell
- * @param[in,out] cell
- */
-void free_grid_cell(struct grid_cell * cell);
-
 /** \example test_polecover.c
  * This contains examples for cell_covers_pole.
  */
@@ -440,16 +403,6 @@ void get_boundary_corners (struct grid * grid, unsigned * bnd_corners,
  */
 struct grid * generate_cell_grid(struct grid * grid, double * coordinates_x, 
                                  double * coordinates_y);
-
-void pack_grid_cell(struct grid_cell cell, double ** dble_buf,
-                    unsigned dble_buf_offset, unsigned * dble_buf_data_size,
-                    unsigned * dble_buf_size, unsigned ** uint_buf,
-                    unsigned uint_buf_offset, unsigned * uint_buf_data_size,
-                    unsigned * uint_buf_size);
-
-void unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
-                      unsigned * dble_buf_data_size, unsigned * uint_buf,
-                      unsigned * uint_buf_data_size);
 
 /**
  * generates a grid the contains the selected cells from the input grid (it may actually contain more cells)
