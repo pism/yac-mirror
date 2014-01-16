@@ -4001,6 +4001,102 @@ int main (void) {
       1);
   }
 
+#ifdef VERBOSE
+  printf ("\n 14.4) example provided by Uwe \n\n");
+#endif
+
+  {
+
+    struct point intersections[4];
+
+    if (!intersect((struct edge){.points[0] = {.lon = 180.25*rad,
+                                               .lat = -89.75*rad},
+                                 .points[1] = {.lon = 180.25*rad,
+                                               .lat = -89.50*rad},
+                                 .edge_type = GREAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon = 180.2*rad,
+                                               .lat = -89.6*rad},
+                                 .points[1] = {.lon = 180.3*rad,
+                                               .lat = -89.6*rad},
+                                 .edge_type = GREAT_CIRCLE},
+                     intersections+0))
+      return EXIT_FAILURE;
+    if (!intersect((struct edge){.points[0] = {.lon = 180.25*rad,
+                                               .lat = -89.75*rad},
+                                 .points[1] = {.lon = 180.25*rad,
+                                               .lat = -89.50*rad},
+                                 .edge_type = GREAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon = 180.3*rad,
+                                               .lat = -89.5*rad},
+                                 .points[1] = {.lon = 180.2*rad,
+                                               .lat = -89.5*rad},
+                                 .edge_type = GREAT_CIRCLE},
+                     intersections+1))
+      return EXIT_FAILURE;
+    if (!intersect((struct edge){.points[0] = {.lon = 180.25*rad,
+                                               .lat = -89.5*rad},
+                                 .points[1] = {.lon = 180.00*rad,
+                                               .lat = -89.5*rad},
+                                 .edge_type = GREAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon = 180.3*rad,
+                                               .lat = -89.5*rad},
+                                 .points[1] = {.lon = 180.2*rad,
+                                               .lat = -89.5*rad},
+                                 .edge_type = GREAT_CIRCLE},
+                     intersections+2))
+      return EXIT_FAILURE;
+    if (!intersect((struct edge){.points[0] = {.lon = 180.25*rad,
+                                               .lat = -89.5*rad},
+                                 .points[1] = {.lon = 180.00*rad,
+                                               .lat = -89.5*rad},
+                                 .edge_type = GREAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon = 180.2*rad,
+                                               .lat = -89.5*rad},
+                                 .points[1] = {.lon = 180.2*rad,
+                                               .lat = -89.6*rad},
+                                 .edge_type = GREAT_CIRCLE},
+                     intersections+3))
+      return EXIT_FAILURE;
+
+    test_clipping(
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){180.2*rad,
+                                                         180.3*rad,
+                                                         180.3*rad,
+                                                         180.2*rad},
+                             .coordinates_y = (double[]){-89.6*rad,
+                                                         -89.6*rad,
+                                                         -89.5*rad,
+                                                         -89.5*rad},
+                             .edge_type = gc_edges,
+                             .num_corners = 4},
+                            {.coordinates_x = (double[]){180.00*rad,
+                                                         180.25*rad,
+                                                         180.25*rad,
+                                                         180.00*rad},
+                             .coordinates_y = (double[]){-89.75*rad,
+                                                         -89.75*rad,
+                                                         -89.50*rad,
+                                                         -89.50*rad},
+                             .edge_type = gc_edges,
+                             .num_corners = 4}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = (double[]){180.2*rad,
+                                                        180.25*rad,
+                                                        180.25*rad,
+                                                        intersections[2].lon,
+                                                        180.20*rad},
+                            .coordinates_y = (double[]){-89.6*rad,
+                                                        intersections[0].lat,
+                                                        intersections[1].lat,
+                                                        intersections[2].lat,
+                                                        intersections[3].lat},
+                            .edge_type = gc_edges,
+                            .num_corners = 5}},
+      // number of reference cells
+      1);
+  }
+
   return TEST_EXIT_CODE;
 }
 

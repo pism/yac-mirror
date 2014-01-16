@@ -145,7 +145,7 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
  int gcxgc (struct edge edge_a, struct edge edge_b,
             struct point * p, struct point * q) {
 
-   double a_[3], b_[3], c_[3], d_[3], e_ab[3], e_cd[3];
+   double a_[3], b_[3], c_[3], d_[3], e_ab[3], e_cd[3], n;
 
    // TODO check for special case: meridian
 
@@ -154,11 +154,19 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
    LLtoXYZ( edge_b.points[0].lon, edge_b.points[0].lat, c_);
    LLtoXYZ( edge_b.points[1].lon, edge_b.points[1].lat, d_);
 
-   // compute unit vector of ab plane (not normalised)
+   // compute unit vector of ab plane
    crossproduct(a_, b_, e_ab);
+   n = 1.0 / sqrt(e_ab[0] * e_ab[0] + e_ab[1] * e_ab[1] + e_ab[2] * e_ab[2]);
+   e_ab[0] *= n;
+   e_ab[1] *= n;
+   e_ab[2] *= n;
 
-   // compute unit vector of cd plane (not normalised)
+   // compute unit vector of cd plane
    crossproduct(c_, d_, e_cd);
+   n = 1.0 / sqrt(e_cd[0] * e_cd[0] + e_cd[1] * e_cd[1] + e_cd[2] * e_cd[2]);
+   e_cd[0] *= n;
+   e_cd[1] *= n;
+   e_cd[2] *= n;
 
    double f1, f2;
 
@@ -226,7 +234,6 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
       return ret_value;
   }
 
-   double n;
    double g[3];
 
    // compute line intersection of both planes defined by the two great circles
@@ -248,11 +255,11 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
    }
 
    // normalise g
-   n = sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
+   n = 1.0 / sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
 
-   g[0]=g[0]/n;
-   g[1]=g[1]/n;
-   g[2]=g[2]/n;
+   g[0]=g[0]*n;
+   g[1]=g[1]*n;
+   g[2]=g[2]*n;
 
    // determine p and q
    double p_[3], q_[3];
@@ -298,13 +305,21 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
  int gcxgc_vec (double a[3], double b[3], double c[3], double d[3],
                 double p[3], double q[3]) {
 
-   double e_ab[3], e_cd[3];
+   double e_ab[3], e_cd[3], n;
 
-   // compute unit vector of ab plane (not normalised)
+   // compute unit vector of ab plane
    crossproduct(a, b, e_ab);
+   n = 1.0 / sqrt(e_ab[0] * e_ab[0] + e_ab[1] * e_ab[1] + e_ab[2] * e_ab[2]);
+   e_ab[0] *= n;
+   e_ab[1] *= n;
+   e_ab[2] *= n;
 
-   // compute unit vector of cd plane (not normalised)
+   // compute unit vector of cd plane
    crossproduct(c, d, e_cd);
+   n = 1.0 / sqrt(e_cd[0] * e_cd[0] + e_cd[1] * e_cd[1] + e_cd[2] * e_cd[2]);
+   e_cd[0] *= n;
+   e_cd[1] *= n;
+   e_cd[2] *= n;
 
    double f1, f2;
 
@@ -388,7 +403,6 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
       return ret_value;
   }
 
-   double n;
    double g[3];
 
    // compute line intersection of both planes defined by the two great circles
@@ -410,11 +424,11 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
    }
 
    // normalise g
-   n = sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
+   n = 1.0 / sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
 
-   g[0]=g[0]/n;
-   g[1]=g[1]/n;
-   g[2]=g[2]/n;
+   g[0]=g[0]*n;
+   g[1]=g[1]*n;
+   g[2]=g[2]*n;
 
    // determine p and q
    double p_[3], q_[3];
