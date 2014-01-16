@@ -71,7 +71,8 @@ const char * fieldName[] = {"reg2d_conserv_field_out",
 void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
                                      int * nbr_cells, int ** num_vertices_per_cell,
                                      int ** cell_to_vertex, double ** x_vertices,
-                                     double ** y_vertices, int ** global_cell_id,
+                                     double ** y_vertices, double ** x_cells,
+                                     double ** y_cells, int ** global_cell_id,
                                      int ** global_cell_id_rank, int ** global_corner_id,
                                      int ** global_corner_id_rank, int rank, int size);
 
@@ -136,6 +137,8 @@ int main () {
   int * cell_to_vertex;
   double * x_vertices;
   double * y_vertices;
+  double * x_cells;
+  double * y_cells;
 
   int * global_cell_id;
   int * global_cell_id_rank;
@@ -144,7 +147,8 @@ int main () {
 
   read_part_icon_grid_information(filename, &nbr_vertices, &nbr_cells,
                                   &num_vertices_per_cell, &cell_to_vertex,
-                                  &x_vertices, &y_vertices, &global_cell_id,
+                                  &x_vertices, &y_vertices, &x_cells,
+                                  &y_cells, &global_cell_id,
                                   &global_cell_id_rank, &global_corner_id,
                                   &global_corner_id_rank, rank, size);
 
@@ -154,10 +158,20 @@ int main () {
   y_points = y_vertices;
 
   for (int i = 0; i < nbr_vertices; ++i) {
-
     x_points[i] *= deg;
     y_points[i] *= deg;
   }
+
+  double * x_center, * y_center;
+
+  x_center = x_cells;
+  y_center = y_cells;
+
+  for (int i = 0; i < nbr_cells; ++i) {
+    x_center[i] *= deg;
+    y_center[i] *= deg;
+  }
+
 
   tic=MPI_Wtime();
 
@@ -168,7 +182,7 @@ int main () {
 
   yac_cdef_points_unstruct ( subdomain_id, nbr_cells, CELL, NULL, NULL, &point_id[0] );
   yac_cdef_points_unstruct ( subdomain_id, nbr_vertices, CORNER, x_points, y_points, &point_id[1] );
-  yac_cdef_points_unstruct ( subdomain_id, nbr_cells, CELL, x_points, y_points, &point_id[2] );
+  yac_cdef_points_unstruct ( subdomain_id, nbr_cells, CELL, x_center, y_center, &point_id[2] );
 
   yac_cdef_index_location ( subdomain_id, nbr_cells, CELL, global_cell_id, global_cell_id_rank );
   yac_cdef_index_location ( subdomain_id, nbr_vertices, CORNER, global_corner_id, global_corner_id_rank );
@@ -351,14 +365,15 @@ int main () {
 void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
                                      int * nbr_cells, int ** num_vertices_per_cell,
                                      int ** cell_to_vertex, double ** x_vertices,
-                                     double ** y_vertices, int ** global_cell_id,
+                                     double ** y_vertices, double ** x_cells,
+                                     double ** y_cells, int ** global_cell_id,
                                      int ** global_cell_id_rank, int ** global_corner_id,
                                      int ** global_corner_id_rank, int rank, int size) {
 
   // read the global grid
   read_icon_grid_information(filename, nbr_vertices, nbr_cells,
                              num_vertices_per_cell, cell_to_vertex,
-                             x_vertices, y_vertices);
+                             x_vertices, y_vertices, x_cells, y_cells);
 
   // determine local rang
   int num_cells_per_process = (*nbr_cells + size - 1)/size;
@@ -494,6 +509,9 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
 
     offset += (*num_vertices_per_cell)[i];
   }
+
+  *x_cells = realloc(*x_cells, part_num_cells * sizeof(**x_cells));
+  *y_cells = realloc(*y_cells, part_num_cells * sizeof(**y_cells));
 
   *num_vertices_per_cell = realloc(*num_vertices_per_cell, part_num_cells *
                                    sizeof(**num_vertices_per_cell));

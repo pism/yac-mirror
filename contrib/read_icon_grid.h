@@ -25,4 +25,5 @@ struct grid * read_icon_grid(char * filename);
 void read_icon_grid_information(const char * filename, int * nbr_vertices,
                                 int * nbr_cells, int ** num_vertices_per_cell,
                                 int ** cell_to_vertex, double ** x_vertices,
-                                double ** y_vertices);
+                                double ** y_vertices, double ** x_cells,
+                                double ** y_cells);
