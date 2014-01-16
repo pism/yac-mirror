@@ -45,43 +45,6 @@
 
 static double const tol = 1.0e-12;
 
-double get_vector_angle(double a_vector[3], double b_vector[3]) {
-
-   double dot_product = a_vector[0]*b_vector[0]+a_vector[1]*b_vector[1]+a_vector[2]*b_vector[2];
-
-   double angle;
-
-   // the acos most accurate in the range [-0.5;0.5]
-   if (fabs(dot_product) < M_SQRT1_2) // the range in which the acos is most accurate
-      angle = acos(dot_product);
-   else {
-
-#define CROSS_PRODUCT3D(out,a,b) \
-  out[0]=a[1]*b[2]-a[2]*b[1]; \
-  out[1]=a[2]*b[0]-a[0]*b[2]; \
-  out[2]=a[0]*b[1]-a[1]*b[0];
-#define NORM(a) sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])
-
-      double temp_vector[3];
-
-      CROSS_PRODUCT3D(temp_vector, a_vector, b_vector);
-
-      double asin_tmp = asin(NORM(temp_vector));
-
-      if (dot_product < 0.0) // if the angle is bigger than (PI / 2)
-         angle = M_PI - asin_tmp;
-      else
-         angle = asin_tmp;
-
-#undef NORM
-#undef CROSS_PRODUCT3D
-   }
-
-   if (angle < 0.0) return 0;
-   if (angle > M_PI) return M_PI;
-   return angle;
-}
-
 double get_point_angle(struct point * a, struct point * b) {
 
   /* method 1*/
@@ -145,26 +108,6 @@ double get_dist(double a_lon, double a_lat, double b_lon, double b_lat) {
    temp_b *= temp_b;
 
    return 2.0 * asin(sqrt(temp_a + cos(a_lat) * cos(b_lat) * temp_b));*/
-}
-
-  /* Taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
-
-     Further information:
-     http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
-
-void LLtoXYZ(double lon, double lat, double p_out[]) {
-
-   p_out[0] = cos(lat) * cos(lon);
-   p_out[1] = cos(lat) * sin(lon);
-   p_out[2] = sin(lat);
-}
-
-void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
-
-   lon *= rad;
-   lat *= rad;
-
-   LLtoXYZ(lon, lat, p_out);
 }
 
 static void XYZtoLL_ (double p_in[], double * lon, double * lat) {

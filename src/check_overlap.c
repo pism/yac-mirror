@@ -48,29 +48,6 @@
 
 static double const tol = 1.0e-12;
 
-/** \brief compute longitude angle between two points in radian 
-**/
-double get_angle (double a_lon, double b_lon) {
-
-   while (a_lon - b_lon >   M_PI) b_lon += 2 * M_PI;
-   while (a_lon - b_lon < - M_PI) b_lon -= 2 * M_PI;
-
-   return a_lon - b_lon;
-}
-
-void XYZtoLL (double p_in[], struct point * p_out) {
-
-/*  convert from cartesian to spherical coordinates
-    taken from:
-    http://www.geoclub.de/viewtopic.php?f=54&t=29689
-
-    Further information:
-    http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
-
-   p_out->lon = atan2(p_in[1] , p_in[0]);
-   p_out->lat = M_PI_2 - acos(p_in[2]);
-}
-
 // returns the direction of the given edge along the equator
 // switching the points a and b of the edge give the following result:
 // a->b == -(b-a)

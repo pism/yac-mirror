@@ -83,6 +83,7 @@ libyac_a_SOURCES = 							\
 	find_overlapping_cells.c					\
 	finterface.F90							\
 	finterface_description.F90					\
+	geometry_tools.c						\
 	global_search.c							\
 	global_search.h							\
 	grid.c								\
