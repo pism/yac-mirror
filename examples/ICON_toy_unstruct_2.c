@@ -486,6 +486,8 @@ void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
       (*global_cell_id)[part_num_cells] = i;
       (*global_cell_id_rank)[part_num_cells] = cell_is_on_rank[i];
+      (*x_cells)[part_num_cells] = (*x_cells)[i];
+      (*y_cells)[part_num_cells] = (*y_cells)[i];
 
       for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j)
         (*cell_to_vertex)[num_cell_vertex_dependencies++] =
