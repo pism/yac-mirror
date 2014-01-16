@@ -116,6 +116,7 @@ libyac_a_SOURCES = 							\
 	interpolation_method_patch.h					\
 	interpolation_plan.c						\
 	interpolation_plan.h						\
+	intersection.c							\
 	mask.c								\
 	mask.h								\
 	patch_recovery.c                                                \
