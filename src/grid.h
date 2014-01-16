@@ -106,15 +106,6 @@ struct grid {
    struct grid_vtable *vtable;
 };
 
-struct point {
-   double lon, lat;
-};
-
-struct edge {
-   struct point points[2];
-   enum edge_type edge_type;
-};
-
 /**
  * computes the 2d %grid extent of a given %grid
  * @param[in] grid is a pointer to a declared grid object

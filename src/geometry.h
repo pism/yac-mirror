@@ -49,6 +49,15 @@ struct line {
    } p1, p2;
 };
 
+struct point {
+   double lon, lat;
+};
+
+struct edge {
+   struct point points[2];
+   enum edge_type edge_type;
+};
+
 /**
  * defines a spherical cap, which is used as a convex hull to describe the extents of subdomain
  */

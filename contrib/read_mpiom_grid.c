@@ -8,6 +8,7 @@
 #include <netcdf.h>
 
 #include "grid.h"
+#include "geometry.h"
 #include "points.h"
 #include "grid_unstruct.h"
 #include "dep_list.h"
