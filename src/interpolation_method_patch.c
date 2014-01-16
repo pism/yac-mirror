@@ -1493,55 +1493,76 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
   // determine the send and receive operations
 
-  for ( n = 0; n < num_cells; ++n ) {
+  if (x_coordinates != NULL && y_coordinates != NULL) {
 
-    if ( weight_provenance[n].num_servant_ranks != 0 ) {
+     for ( n = 0; n < num_cells; ++n ) {
 
-      // prepare exchange among source cells for this target.
-      // note that master_rank can be different for individual target cells.
+        if ( weight_provenance[n].num_servant_ranks != 0 ) {
 
-      if ( weight_provenance[n].master_rank == comm_rank ) {
+           // prepare exchange among source cells for this target.
+           // note that master_rank can be different for individual target cells.
 
-        // build/fill receive lists
+           if ( weight_provenance[n].master_rank == comm_rank ) {
 
-        for ( i = 0; i < weight_provenance[n].num_servant_ranks; ++i ) {
+              // build/fill receive lists
 
-          ENSURE_ARRAY_SIZE ( receives_rank_list, receives_rank_list_size,
-                              num_receives+1 );
+              for ( i = 0; i < weight_provenance[n].num_servant_ranks; ++i ) {
 
-          insertion_sort_int ( weight_provenance[n].servant_ranks[i],
-                               receives_rank_list, &num_receives );
+                 ENSURE_ARRAY_SIZE ( receives_rank_list, receives_rank_list_size,
+                       num_receives+1 );
+
+                 insertion_sort_int ( weight_provenance[n].servant_ranks[i],
+                       receives_rank_list, &num_receives );
+              }
+           } else {
+
+              // build/fill send lists
+
+              ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size, num_sends+1 );
+
+              insertion_sort_int ( weight_provenance[n].master_rank,
+                    sends_rank_list, &num_sends );
+           }
         }
-      } else {
-
-        // build/fill send lists
-
-        ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size, num_sends+1 );
-
-        insertion_sort_int ( weight_provenance[n].master_rank,
-                             sends_rank_list, &num_sends );
-      }
-    }
+     }
   }
 
   struct search_data_patch * user_data;
 
   user_data = malloc(1 * sizeof(*user_data));
 
-  // store data that is to be passed to do_search_final_patch (via
-  // recv_callback_patch_cells)
-  user_data->method_stack = method;
-  user_data->plan_stack = plan_stack;
-  user_data->global_ids = global_ids;
-  user_data->x_coordinates = x_coordinates;
-  user_data->y_coordinates = y_coordinates;
-  user_data->num_cells = num_cells;
-  user_data->num_interpolated_cells = num_interpolated_cells;
-  user_data->num_patch_cells_messages_to_receive = num_receives;
-  user_data->num_accepts_messages_to_receive = num_sends;
-  user_data->weight_provenance = weight_provenance;
-  user_data->target_cell_ids_to_remove = NULL;
-  user_data->num_target_cell_ids_to_remove = 0;
+  if (x_coordinates != NULL && y_coordinates != NULL) {
+
+     // store data that is to be passed to do_search_final_patch (via
+     // recv_callback_patch_cells)
+     user_data->method_stack = method;
+     user_data->plan_stack = plan_stack;
+     user_data->global_ids = global_ids;
+     user_data->x_coordinates = x_coordinates;
+     user_data->y_coordinates = y_coordinates;
+     user_data->num_cells = num_cells;
+     user_data->num_interpolated_cells = num_interpolated_cells;
+     user_data->num_patch_cells_messages_to_receive = num_receives;
+     user_data->num_accepts_messages_to_receive = num_sends;
+     user_data->weight_provenance = weight_provenance;
+     user_data->target_cell_ids_to_remove = NULL;
+     user_data->num_target_cell_ids_to_remove = 0;
+
+  } else { // if no target point coordinates were passed into this routine
+
+     user_data->method_stack = method;
+     user_data->plan_stack = plan_stack;
+     user_data->global_ids = global_ids;
+     user_data->x_coordinates = x_coordinates;
+     user_data->y_coordinates = y_coordinates;
+     user_data->num_cells = num_cells;
+     *num_interpolated_cells = 0;
+     user_data->num_interpolated_cells = num_interpolated_cells;
+     user_data->num_patch_cells_messages_to_receive = num_receives;
+     user_data->num_accepts_messages_to_receive = num_sends;
+     user_data->target_cell_ids_to_remove = NULL;
+     user_data->num_target_cell_ids_to_remove = 0;
+  }
 
   // if we do not require any weights from other source processes, we have to call
   // do_search_interpolation_method_patch_continue here in order for it to not
