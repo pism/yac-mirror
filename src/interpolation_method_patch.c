@@ -827,7 +827,6 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
 
   check_for_remote_cells ( &num_remote_cells, &remote_cells, &remote_cell_ranks, data );
 
-  unsigned nmaxWeights = 0;
   unsigned i, n;
 
   struct interpolation_method_patch * method_patch;
@@ -1303,12 +1302,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   struct grid * grid;
 
   unsigned nSourceCells;
-  unsigned nmaxSourceCells = 0;
-  unsigned initialisedSourceCells = 0;
 
   num_interpolated_cells[0] = 0;
-
-  struct grid_cell * SourceCell = NULL;
 
   struct interpolation_method_patch * method_patch;
   method_patch = (struct interpolation_method_patch*)(method[0]);
@@ -1362,11 +1357,6 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
     for ( i = 0; i < num_subdomains; ++i )
       nSourceCells += source_target_relation->num_overlapping_src_cells_per_subdomain[i];
-
-    ENSURE_ARRAY_SIZE ( SourceCell, nmaxSourceCells, nSourceCells );
-
-    while (initialisedSourceCells < nSourceCells)
-      init_grid_cell ( &SourceCell[initialisedSourceCells++] );
 
     // allocate memory for weights and associated provenance data
     // probably we only have to store provenance info if we do not
@@ -1441,29 +1431,13 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
         } else {
 
           // add cell for later weight calculation
-
-          get_grid_cell ( grid, overlapping_src_cells[j], &SourceCell[i] );
-          unsigned num_corners = SourceCell[i].num_corners;
-
           weight_provenance[n].overlaps[i].local_cell_id  = overlapping_src_cells[j];
           weight_provenance[n].overlaps[i].subdomain_id   = src_subdomain_idx;
           weight_provenance[n].overlaps[i].global_cell_id = global_src_ids[overlapping_src_cells[j]];
           weight_provenance[n].overlaps[i].rank           = comm_rank;
-          weight_provenance[n].overlaps[i].SourceCell.num_corners = num_corners;
-
-          weight_provenance[n].overlaps[i].SourceCell.edge_type =
-                malloc( num_corners * sizeof(*(weight_provenance[n].overlaps[i].SourceCell.edge_type)));
-          weight_provenance[n].overlaps[i].SourceCell.coordinates_x =
-                malloc( num_corners * sizeof(*(weight_provenance[n].overlaps[i].SourceCell.coordinates_x)));
-          weight_provenance[n].overlaps[i].SourceCell.coordinates_y =
-                malloc( num_corners * sizeof(*(weight_provenance[n].overlaps[i].SourceCell.coordinates_y)));
-
-          memcpy(weight_provenance[n].overlaps[i].SourceCell.edge_type, SourceCell[i].edge_type,
-                num_corners*sizeof(*(SourceCell[i].edge_type)));
-          memcpy(weight_provenance[n].overlaps[i].SourceCell.coordinates_x, SourceCell[i].coordinates_x,
-                num_corners*sizeof(*(SourceCell[i].coordinates_x)));
-          memcpy(weight_provenance[n].overlaps[i].SourceCell.coordinates_y, SourceCell[i].coordinates_y,
-                num_corners*sizeof(*(SourceCell[i].coordinates_y)));
+          init_grid_cell(&(weight_provenance[n].overlaps[i].SourceCell));
+          get_grid_cell ( grid, overlapping_src_cells[j],
+                          &(weight_provenance[n].overlaps[i].SourceCell) );
           ++i;
         }
       }
@@ -1476,11 +1450,6 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   }
 
   // from here on we work with the weight_provenance data, which does not contain any halo cells
-
-  for ( i = 0; i < initialisedSourceCells; ++i )
-     free_grid_cell ( &SourceCell[i] );
-
-  free(SourceCell);
 
   int *receives_rank_list = NULL;
   int *sends_rank_list = NULL;
