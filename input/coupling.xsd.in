@@ -245,7 +245,7 @@
             </xs:restriction>
           </xs:simpleType>
         </xs:attribute>
-        <xs:attribute name="polynomial_order" type="xs:positiveInteger" use="optional" />
+        <xs:attribute name="polynomial_order" type="xs:nonNegativeInteger" use="optional" />
         <xs:attribute name="gauss_order" type="xs:positiveInteger" use="optional" />        
         <xs:attribute name="user_value" type="xs:double" use="optional" />
       </xs:complexType>
