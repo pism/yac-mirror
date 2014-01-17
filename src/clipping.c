@@ -35,8 +35,6 @@
 #include <string.h>
 #include <math.h>
 
-#include "grid.h"
-#include "points.h"
 #include "geometry.h"
 #include "clipping.h"
 #include "area.h"

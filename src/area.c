@@ -37,7 +37,6 @@
 
 #include "area.h"
 #include "clipping.h"
-#include "grid.h"
 #include "geometry.h"
 #include "utils.h"
 #include "ensure_array_size.h"
