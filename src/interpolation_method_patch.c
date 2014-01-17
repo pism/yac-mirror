@@ -182,6 +182,10 @@ struct send_buffer {
 
 // -----------------------------------------------------------------------------
 
+int extent_source_patch = 1;
+
+// -----------------------------------------------------------------------------
+
 static void
 recv_callback_patch_cells ( struct communicator * comm,
                             struct comm_message message,
@@ -1139,6 +1143,17 @@ static int compare_overlaps(const void * a, const void * b) {
          (w_a->global_cell_id < w_b->global_cell_id);
 }
 
+static int compare_temp_overlaps(const void * a, const void * b) {
+
+  struct overlap * w_a = (struct overlap *)a;
+  struct overlap * w_b = (struct overlap *)b;
+
+  int ret = w_a->global_cell_id - w_b->global_cell_id;
+
+  if (ret == 0) ret = w_b->rank - w_a->rank;
+  return ret;
+}
+
 static void
 do_search_interpolation_method_patch_continue ( struct search_data_patch * user_data ) {
 
@@ -1324,6 +1339,10 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   comm_translate_ranks(*get_communicator(method_patch->search), *comm,
                        domain_to_global_ranks);
 
+  struct overlap * temp_overlaps = NULL;
+  unsigned temp_overlaps_size = 0;
+  unsigned num_temp_overlaps = 0;
+
   // Loop over all target cells
 
   for ( n = 0; n < num_cells; ++n ) {
@@ -1352,11 +1371,67 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                                 source_target_relation->tgt_subdomain_idx );
 
     // initialise the list of source cells
+    
+    num_temp_overlaps = 0;
 
-    nSourceCells = 0;
+    for ( src_subdomain_idx = 0; src_subdomain_idx < num_subdomains; ++src_subdomain_idx ) {
 
-    for ( i = 0; i < num_subdomains; ++i )
-      nSourceCells += source_target_relation->num_overlapping_src_cells_per_subdomain[i];
+      ENSURE_ARRAY_SIZE(temp_overlaps, temp_overlaps_size, num_temp_overlaps +
+        source_target_relation->num_overlapping_src_cells_per_subdomain[i]);
+
+      grid = get_subdomain_grid ( *domain, src_subdomain_idx );
+
+      int const * global_src_ids = get_global_ids ( domain,
+                                                    src_subdomain_idx, CELL );
+      const unsigned num_overlapping_src_cells =
+        source_target_relation->num_overlapping_src_cells_per_subdomain[src_subdomain_idx];
+      const unsigned * overlapping_src_cells =
+        source_target_relation->overlapping_src_cells[src_subdomain_idx];
+      struct dep_list neigh_dep_list = get_cell_neigh_dep_list(grid);
+
+      for ( j = 0; j < num_overlapping_src_cells; ++j ) {
+
+        // Perform mask handling for source cells already here
+
+        // do not consider halo cells for the weights to avoid duplication
+
+        if ( !is_halo_value ( domain, src_subdomain_idx, CELL,
+                             overlapping_src_cells[j], NULL ) ) {
+
+          temp_overlaps[num_temp_overlaps].local_cell_id  = overlapping_src_cells[j];
+          temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
+          temp_overlaps[num_temp_overlaps].global_cell_id = global_src_ids[overlapping_src_cells[j]];
+          temp_overlaps[num_temp_overlaps].rank           = comm_rank;
+          ++num_temp_overlaps;
+
+          if (extent_source_patch) {
+
+            unsigned num_neigh =  
+              neigh_dep_list.num_deps_per_element[overlapping_src_cells[j]];
+            unsigned const * neigh = get_dependencies_of_element(neigh_dep_list,
+              overlapping_src_cells[j]);
+
+            ENSURE_ARRAY_SIZE(temp_overlaps, temp_overlaps_size,
+                              num_temp_overlaps + num_neigh + 1);
+
+            for ( i = 0; i < num_neigh; ++i) {
+
+              temp_overlaps[num_temp_overlaps].local_cell_id  = neigh[i];
+              temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
+              temp_overlaps[num_temp_overlaps].global_cell_id = global_src_ids[neigh[i]];
+              temp_overlaps[num_temp_overlaps].rank = -1;
+              ++num_temp_overlaps;
+            }
+          }
+        }
+      }
+    }
+
+    if (extent_source_patch) {
+      qsort(temp_overlaps, num_temp_overlaps, SIZEOF(*temp_overlaps),
+            compare_temp_overlaps);
+
+    }
 
     // allocate memory for weights and associated provenance data
     // probably we only have to store provenance info if we do not
@@ -1364,8 +1439,22 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     // memory than needed. But doing this already here avoid some
     // additional costly checking in loops further down.
 
+    nSourceCells = num_temp_overlaps;
     weight_provenance[n].overlaps =
       malloc(nSourceCells * sizeof(*(weight_provenance[n].overlaps)));
+
+    for (i = 0; i < nSourceCells; ++i) {
+
+          weight_provenance[n].overlaps[i].local_cell_id  = temp_overlaps[i].local_cell_id;
+          weight_provenance[n].overlaps[i].subdomain_id   = temp_overlaps[i].subdomain_id;
+          weight_provenance[n].overlaps[i].global_cell_id = temp_overlaps[i].global_cell_id;
+          weight_provenance[n].overlaps[i].rank           = temp_overlaps[i].rank;
+          init_grid_cell(&(weight_provenance[n].overlaps[i].SourceCell));
+          get_grid_cell(get_subdomain_grid(*domain,
+                                           temp_overlaps[i].subdomain_id ),
+                        temp_overlaps[i].local_cell_id,
+                        &(weight_provenance[n].overlaps[i].SourceCell));
+    }
 
     // set up prerequisites for communication among source processes
     //
@@ -1373,11 +1462,6 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     // with other sources for this particular target cell.
     // in case we have to share information we have to determine
     // master and servants for each target cells
-
-    for ( i = 0; i < nSourceCells; ++i ) {
-       weight_provenance[n].overlaps[i].rank = -1;
-       weight_provenance[n].overlaps[i].SourceCell.num_corners = 0;
-    }
 
     if ( source_target_relation->num_other_src_ranks > 0 ) {
 
@@ -1401,46 +1485,6 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
       } else // servants get negative numbers, used to distinguish later
         weight_provenance[n].num_servant_ranks =
           - source_target_relation->num_other_src_ranks;
-    }
-
-    i = 0;
-
-    // loop over subdomains and collect geographical information plus provenance data for each cell
-
-    for ( src_subdomain_idx = 0; src_subdomain_idx < num_subdomains; ++src_subdomain_idx ) {
-
-      grid = get_subdomain_grid ( *domain, src_subdomain_idx );
-
-      int const * global_src_ids = get_global_ids ( domain,
-                                                    src_subdomain_idx, CELL );
-      const unsigned num_overlapping_src_cells =
-        source_target_relation->num_overlapping_src_cells_per_subdomain[src_subdomain_idx];
-      const unsigned * overlapping_src_cells =
-        source_target_relation->overlapping_src_cells[src_subdomain_idx];
-
-      for ( j = 0; j < num_overlapping_src_cells; ++j ) {
-
-        // Perform mask handling for source cells already here
-
-        // do not consider halo cells for the weights to avoid duplication
-
-        if ( is_halo_value ( domain, src_subdomain_idx, CELL,
-                             overlapping_src_cells[j], NULL ) ) {
-          nSourceCells--;
-
-        } else {
-
-          // add cell for later weight calculation
-          weight_provenance[n].overlaps[i].local_cell_id  = overlapping_src_cells[j];
-          weight_provenance[n].overlaps[i].subdomain_id   = src_subdomain_idx;
-          weight_provenance[n].overlaps[i].global_cell_id = global_src_ids[overlapping_src_cells[j]];
-          weight_provenance[n].overlaps[i].rank           = comm_rank;
-          init_grid_cell(&(weight_provenance[n].overlaps[i].SourceCell));
-          get_grid_cell ( grid, overlapping_src_cells[j],
-                          &(weight_provenance[n].overlaps[i].SourceCell) );
-          ++i;
-        }
-      }
     }
 
     // store current size of weight_provenance[n].overlaps
