@@ -436,10 +436,11 @@ void LLtoXYZ_deg(double lon, double lat, double p_out[]);
 
 /**
  * converts lon-lat coordinates into xyz ones
- * @param[in]  p_in  xyz coordinates
- * @param[out] p_out longitude and latitude coordinates in radian
+ * @param[in]  p_in xyz coordinates
+ * @param[out] lon  longitude coordinate in radian
+ * @param[out] lat  latitude coordinate in radian
  */
-void XYZtoLL(double p_in[], struct point * p_out);
+void XYZtoLL(double p_in[], double * lon, double * lat);
 
 /**
  * computes the great circle distance in rad for two points given in xyz coordinates

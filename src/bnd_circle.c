@@ -110,11 +110,6 @@ double get_dist(double a_lon, double a_lat, double b_lon, double b_lat) {
    return 2.0 * asin(sqrt(temp_a + cos(a_lat) * cos(b_lat) * temp_b));*/
 }
 
-static void XYZtoLL_ (double p_in[], double * lon, double * lat) {
-   *lon = atan2(p_in[1] , p_in[0]);
-   *lat = M_PI_2 - acos(p_in[2]);
-}
-
 static void normalise_vector(double v[]) {
 
    double norm;
@@ -194,8 +189,8 @@ void get_cell_bounding_circle(struct grid_cell cell,
 
    bnd_circle->inc_angle = max_angle;
 
-   XYZtoLL_(bnd_circle->base_vector, bnd_circle->base_point+0,
-        bnd_circle->base_point+1);
+   XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
+           bnd_circle->base_point+1);
 }
 
 // based on http://inside.mines.edu/~gmurray/ArbitraryAxisRotation/
@@ -327,7 +322,7 @@ void get_grid_bounding_circle(struct grid * grid,
 
    free_grid_cell(&cell);
 
-   XYZtoLL_(bnd_circle->base_vector, bnd_circle->base_point+0,
+   XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
            bnd_circle->base_point+1);
 }
 

@@ -245,8 +245,8 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
    q_[2]=-p_[2];
 
    // set p and q
-   if (p != 0) XYZtoLL(p_, p);
-   if (q != 0) XYZtoLL(q_, q);
+   if (p != 0) XYZtoLL(p_, &p->lon, &p->lat);
+   if (q != 0) XYZtoLL(q_, &q->lon, &q->lat);
 
    int result;
 
@@ -1154,8 +1154,8 @@ int gcxlatc(struct edge edge_a, struct edge edge_b,
 
    if (ret_value == -1) return -1;
 
-   if (p != NULL) XYZtoLL(p_, p);
-   if (q != NULL) XYZtoLL(q_, q);
+   if (p != NULL) XYZtoLL(p_, &p->lon, &p->lat);
+   if (q != NULL) XYZtoLL(q_, &q->lon, &q->lat);
 
    return ret_value;
 }

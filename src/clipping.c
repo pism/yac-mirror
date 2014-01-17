@@ -1008,7 +1008,7 @@ static void generate_overlap_cell(struct point_list * list,
 
     struct point p;
 
-    XYZtoLL(curr->vec_coords, &p);
+    XYZtoLL(curr->vec_coords, &p.lon, &p.lat);
 
     cell->coordinates_x[i] = p.lon;
     cell->coordinates_y[i] = p.lat;

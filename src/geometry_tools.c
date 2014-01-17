@@ -105,7 +105,7 @@ double get_angle (double a_lon, double b_lon) {
    return a_lon - b_lon;
 }
 
-void XYZtoLL (double p_in[], struct point * p_out) {
+void XYZtoLL (double p_in[], double * lon, double * lat) {
 
 /*  convert from cartesian to spherical coordinates
     taken from:
@@ -114,6 +114,6 @@ void XYZtoLL (double p_in[], struct point * p_out) {
     Further information:
     http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
 
-   p_out->lon = atan2(p_in[1] , p_in[0]);
-   p_out->lat = M_PI_2 - acos(p_in[2]);
+   *lon = atan2(p_in[1] , p_in[0]);
+   *lat = M_PI_2 - acos(p_in[2]);
 }

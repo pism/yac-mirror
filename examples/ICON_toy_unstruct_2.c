@@ -254,7 +254,7 @@ int main () {
 
     struct point point;
 
-    XYZtoLL(middle_point, &point);
+    XYZtoLL(middle_point, &point.lon, &point.lat);
 
     cell_to_vertex_offset += num_vertices_per_cell[i];
 
