@@ -85,6 +85,8 @@ static struct mpi_communicator_message * global_messages = NULL;
 static MPI_Request * global_requests = NULL;
 static unsigned num_global_requests = 0;
 
+static int mpi_tag_ub = 32767; // minimum defined by MPI standard
+
 
 //taken from http://beige.ucs.indiana.edu/I590/node85.html
 static void mpi_err_handler(int error_code, MPI_Comm comm) {
@@ -116,6 +118,20 @@ void init_mpi_env() {
    if (!is_initialized) {
 
       mpi_err_handler(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
+
+      void *attr;
+      int  flag;
+
+      mpi_err_handler(MPI_Comm_get_attr(MPI_COMM_WORLD, MPI_TAG_UB, &attr,
+                                        &flag), MPI_COMM_WORLD);
+      if (!flag)
+        abort_message("ERROR: Could not retrieve MPI attribute MPI_TAG_UB.",
+                      __FILE__, __LINE__);
+
+      mpi_tag_ub = *(int*)attr;
+      if (mpi_tag_ub < 32767)
+        abort_message("ERROR: MPI attribute MPI_TAG_UB is invalid.",
+                      __FILE__, __LINE__);
    }
 }
 
@@ -532,7 +548,7 @@ unsigned get_unique_comm_tag_mpi(struct communicator * comm, char * identifier_s
       if (i != mpi_comm->num_unique_tags)
          return mpi_comm->unique_tags[i].tag;
 
-      tag = hash(identifier_string);
+      tag = hash(identifier_string)%(mpi_tag_ub+1);
 
       for (unsigned i = 0; i < mpi_comm->num_unique_tags; ++i)
          if (mpi_comm->unique_tags[i].tag == tag)
@@ -552,7 +568,7 @@ unsigned get_unique_comm_tag_mpi(struct communicator * comm, char * identifier_s
 
       for (i = 0; i < 100; ++i) {
 
-         tag = rand();
+         tag = rand()%(mpi_tag_ub+1);
 
          for (j = 0; j < mpi_comm->num_unique_tags; ++j)
             if (mpi_comm->unique_tags[j].tag == tag)
