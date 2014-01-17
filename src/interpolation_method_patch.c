@@ -178,6 +178,7 @@ struct send_buffer {
   int * num_source_cells;           //!< number of source cells per target cell
   int * source_cell_edge_type;      //!< source cell edge types
   double * source_cell_vertices;    //!< source cell coordinates
+  //!\todo add rank
 };
 
 // -----------------------------------------------------------------------------
@@ -1254,6 +1255,8 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
            if ( reorder == 1 )
               qsort(weight_provenance[n].overlaps, weight_provenance[n].num_overlaps,
                     sizeof(*(weight_provenance[n].overlaps)), compare_overlaps);
+
+           //!\todo remove duplicated overlaps
         }
 
         else {
@@ -1431,6 +1434,9 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
       qsort(temp_overlaps, num_temp_overlaps, SIZEOF(*temp_overlaps),
             compare_temp_overlaps);
 
+      // !!! remove entries that have rank == comm_rank && are halo
+      //!\todo compute ranks (is_halo_value) for all overlaps with rank == -1
+      remove_duplicated_temp_overlaps(temp_overlaps, &num_temp_overlaps);
     }
 
     // allocate memory for weights and associated provenance data
@@ -1922,6 +1928,7 @@ recv_callback_patch_cells ( struct communicator * comm,
      data->weight_provenance[m].num_overlaps += num_patch_cells[n];
 
      for ( i = 0; i < num_patch_cells[n]; ++i ) {
+        //!\todo write received rank
         data->weight_provenance[m].overlaps[offset+i].rank = src_rank;
         data->weight_provenance[m].overlaps[offset+i].global_cell_id = source_cell_ids[list_offset1+i];
         data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners = num_vertices_per_cell[list_offset1+i];
