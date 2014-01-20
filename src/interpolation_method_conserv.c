@@ -489,9 +489,7 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
 
   if (num_cells_to_be_removed > 0) {
 
-    unsigned new_num_cells, new_num_interpolated_cells;
-
-    new_num_interpolated_cells = *(data->num_interpolated_cells);
+    unsigned new_num_cells;
 
     // remove cells, which are interpolated by other source processes
     for (i = 0, new_num_cells = 0; i < data->num_cells; ++i) {
