@@ -59,7 +59,7 @@
 
 enum couple_status {
   INITIALISED  = 0,
-  FINILISED    = 1,
+  FINALIZED    = 1,
   FREED        = 2
 };
 
@@ -919,7 +919,7 @@ void enddef_couple_config() {
 
   finalise_interpolations();
 
-  couple_config.status = FINILISED;
+  couple_config.status = FINALIZED;
 }
 
 static void
@@ -956,7 +956,7 @@ free_component_pair(struct component_pair_couple * comp_pair) {
 
 void free_couple_config() {
 
-  check_status_or(FINILISED, FREED);
+  check_status_or(FINALIZED, FREED);
 
   for (unsigned i = 0; i < couple_config.num_component_pairs; ++i)
     free_component_pair(couple_config.component_pairs + i);
