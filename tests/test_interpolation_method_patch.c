@@ -845,7 +845,7 @@ int main (void) {
       // do the interpolation
       //---------------------
 
-      double in_data_raw[NUM_SRC][2][9] = {{{2,3,5,6,8,9},{1,-1,4,-1,7,-1}},
+      double in_data_raw[NUM_SRC][2][9] = {{{1,2,3,4,5,6,7,8,9},{1,-1,4,-1,7,-1}},
                                            {{-1},{-1,2,-1,-1,5,-1,-1,8,-1}},
                                            {{-1},{-1,3,-1,6,-1,9}}};
       double * remote_data[NUM_SRC][1] = {{in_data_raw[0][0]},
@@ -874,11 +874,11 @@ int main (void) {
       for (int i = 0; i < NUM_SRC; ++i)
          get_source_exchange_data_interpolation_method(method_stack[i], &data_request[i], 1);
 
-      int ref_requested_global_ids[6] = {1,2,4,5,7,8};
-      int ref_requested_ranks[6] =      {1,2,1,2,1,2};
+      int ref_requested_global_ids[9] = {0,1,2,3,4,5,6,7,8};
+      int ref_requested_ranks[9] =      {0,1,2,0,1,2,0,1,2};
 
       struct interpolation_method_data_request ref_data_request[NUM_SRC] =
-         {{6, ref_requested_global_ids,  ref_requested_ranks},
+         {{9, ref_requested_global_ids,  ref_requested_ranks},
           {0,NULL,NULL}, {0,NULL,NULL}};
 
       unsigned ref_num_interpolated_points[NUM_SRC] = {4,0,0};
@@ -897,7 +897,7 @@ int main (void) {
                PUT_ERR("wrong global id order\n");
             // since the cells are on the sphere, we do not have perfect
             // rectangular cells and hence the reference data is very inaccurate...
-            if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > 1.0e-2 ) {
+            if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > 2.0e-1 ) {
                PUT_ERR("wrong result buffer\n");
             // printf ( "results at (%d,%d) are %f %f \n", i, j, send_buffer[j][i], ref_out_data[j][i] );
             }
