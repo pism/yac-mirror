@@ -608,9 +608,7 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
 
   if (num_cells_to_be_removed > 0) {
 
-    unsigned new_num_cells, new_num_interpolated_cells;
-
-    new_num_interpolated_cells = *(data->num_interpolated_cells);
+    unsigned new_num_cells;
 
     // remove cells, which are interpolated by other source processes
     for (i = 0, new_num_cells = 0; i < data->num_cells; ++i) {
@@ -1506,14 +1504,13 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     }
 
     if (extent_source_patch) {
-      qsort(temp_overlaps, num_temp_overlaps, sizeof(*temp_overlaps),
-            compare_temp_overlaps);
 
-      nSourceCells = num_temp_overlaps;
+       qsort(temp_overlaps, num_temp_overlaps, sizeof(*temp_overlaps),
+            compare_temp_overlaps);
 
       // mark entries that have rank == comm_rank && are halo for removal
 
-      for (i = 0; i < nSourceCells; ++i) {
+      for (i = 0; i < num_temp_overlaps; ++i) {
          if ( temp_overlaps[i].rank == comm_rank ) {
             if ( is_halo_value ( domain, temp_overlaps[i].subdomain_id, CELL,
                   temp_overlaps[i].local_cell_id, NULL ) )
@@ -1525,10 +1522,13 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
       // compute ranks (via is_halo_value) for all overlaps with rank == -1
 
+      unsigned is_halo;
+
       for ( i = 0; i < num_temp_overlaps; ++i ) {
-         if ( temp_overlaps[i].rank == - 1 )
-            is_halo_value ( domain, temp_overlaps[i].subdomain_id, CELL,
-                  temp_overlaps[i].local_cell_id, &temp_overlaps[i].rank );
+         if ( temp_overlaps[i].rank == -1 )
+            if ( !is_halo_value ( domain, temp_overlaps[i].subdomain_id, CELL,
+                  temp_overlaps[i].local_cell_id, &temp_overlaps[i].rank ) )
+               temp_overlaps[i].rank = comm_rank;
       }
 
     }
@@ -1540,6 +1540,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     // additional costly checking in loops further down.
 
     nSourceCells = num_temp_overlaps;
+
     weight_provenance[n].overlaps =
       malloc(nSourceCells * sizeof(*(weight_provenance[n].overlaps)));
 
@@ -1592,6 +1593,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     weight_provenance[n].num_overlaps = nSourceCells;
 
   }
+
+  free(temp_overlaps);
 
   // from here on we work with the weight_provenance data, which does not contain any halo cells
 
