@@ -433,64 +433,33 @@ static void insertion_sort_int ( int element, int * a, unsigned * curr_length ) 
 static
 void remove_overlaps ( struct overlap *overlaps, unsigned *num_overlaps ) {
 
-   unsigned i, j;
+   unsigned i;
    unsigned nSourceCells = *num_overlaps;
-   unsigned new_num_overlaps = nSourceCells;
-
-   int overlaps_to_be_removed[nSourceCells];
+   unsigned new_num_overlaps = 0;
 
    if ( nSourceCells == 0 ) return;
 
-   // mark duplicated overlaps as well
+   // remove overlaps with local_id == -1
 
-   for ( i = 0; i < nSourceCells; ++i ) {
-      if ( overlaps[i].local_cell_id == -1 ) {
-         overlaps_to_be_removed[i] = 1;
-      } else {
-         overlaps_to_be_removed[i] = 0;
+   for (i = 0; i < nSourceCells; ++i) {
+      if ( overlaps[i].local_cell_id != -1) {
+         if (i != new_num_overlaps) {
+            free(overlaps[new_num_overlaps].SourceCell.edge_type);
+            free(overlaps[new_num_overlaps].SourceCell.coordinates_x);
+            free(overlaps[new_num_overlaps].SourceCell.coordinates_y);
+            overlaps[new_num_overlaps] = overlaps[i];
+            overlaps[i].SourceCell.edge_type = NULL;
+            overlaps[i].SourceCell.coordinates_x = NULL;
+            overlaps[i].SourceCell.coordinates_y = NULL;
+         }
+         new_num_overlaps++;
       }
    }
 
-   for ( i = 0; i < nSourceCells-1; ++i ) {
-      if ( overlaps[i].global_cell_id == overlaps[i+1].global_cell_id ) {
-         if ( (overlaps[i].local_cell_id != -1) &&
-              (overlaps[i+1].local_cell_id != -1) ) {
-            overlaps_to_be_removed[i+1] = 1;
-         }
-      }
-   }
-
-   // remove overlaps (by moving them to the end)
-
-   unsigned num_overlaps_to_remove = 0;
-
-   for ( i = 0; i < nSourceCells; ++i )
-      if ( overlaps_to_be_removed[i] )
-         ++num_overlaps_to_remove;
-
-   if ( num_overlaps_to_remove > 0 ) {
-
-      new_num_overlaps = nSourceCells - num_overlaps_to_remove;
-
-      for (i = 0; i < new_num_overlaps; ++i) {
-
-         if ( overlaps_to_be_removed[i] ) {
-
-            // find a cell to replace the current one
-            for ( j = i + 1; overlaps_to_be_removed[j]; ++j );
-
-            struct overlap overlap;
-            int overlap_to_be_removed;
-
-            overlap = overlaps[i];
-            overlaps[i] = overlaps[j];
-            overlaps[j] = overlap;
-
-            overlap_to_be_removed = overlaps_to_be_removed[i];
-            overlaps_to_be_removed[i] = overlaps_to_be_removed[j];
-            overlaps_to_be_removed[j] = overlap_to_be_removed;
-         }
-      }
+   for (i = new_num_overlaps; i < nSourceCells; ++i) {
+      free(overlaps[i].SourceCell.edge_type);
+      free(overlaps[i].SourceCell.coordinates_x);
+      free(overlaps[i].SourceCell.coordinates_y);
    }
 
    *num_overlaps = new_num_overlaps;
@@ -702,7 +671,8 @@ check_for_remote_cells ( unsigned * num_remote_cells,
 
     for  ( k = 0; k < weight_provenance[i].num_overlaps; ++k ) {
 
-      if ( weight_provenance[i].overlaps[k].rank != comm_rank ) {
+      if ( weight_provenance[i].overlaps[k].rank != comm_rank ||
+           weight_provenance[i].overlaps[k].local_cell_id == -2 ) {
 
         // avoid double entries
         for (j = 0; j < *num_remote_cells; ++j)
@@ -798,7 +768,8 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
     // store requests to other source processes if necessary
     for ( i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
 
-      if ( weight_provenance[n].overlaps[i].rank != comm_rank ) {
+      if ( weight_provenance[n].overlaps[i].rank != comm_rank ||
+           weight_provenance[n].overlaps[i].local_cell_id == -2 ) {
 
         // source cell weights come from a remote rank
 
@@ -1211,8 +1182,11 @@ static int compare_overlaps(const void * a, const void * b) {
   struct overlap * w_a = (struct overlap *)a;
   struct overlap * w_b = (struct overlap *)b;
 
-  return (w_a->global_cell_id > w_b->global_cell_id) -
-         (w_a->global_cell_id < w_b->global_cell_id);
+  int ret = w_a->global_cell_id - w_b->global_cell_id;
+
+  if (ret == 0) ret = w_b->local_cell_id - w_a->local_cell_id;
+
+  return ret;
 }
 
 static int compare_temp_overlaps(const void * a, const void * b) {
@@ -1320,14 +1294,23 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
            unsigned reorder = 0;
 
            for ( i = 1; i < weight_provenance[n].num_overlaps; ++i )
-              if ( weight_provenance[n].overlaps[i].global_cell_id <
+              if ( weight_provenance[n].overlaps[i].global_cell_id <=
                    weight_provenance[n].overlaps[i-1].global_cell_id ) reorder = 1;
 
            if ( reorder == 1 )
               qsort(weight_provenance[n].overlaps, weight_provenance[n].num_overlaps,
                     sizeof(*(weight_provenance[n].overlaps)), compare_overlaps);
 
-           //!\todo check remove_overlaps for usability
+           int last_valid_id = -1;
+
+           for (i = 0; i < weight_provenance[n].num_overlaps; ++i) {
+
+              if ( weight_provenance[n].overlaps[i].global_cell_id == last_valid_id ) {
+                 weight_provenance[n].overlaps[i].local_cell_id = -1;
+              } else {
+                 last_valid_id = weight_provenance[n].overlaps[i].global_cell_id;
+              }
+           }
 
            remove_overlaps ( weight_provenance[n].overlaps, &weight_provenance[n].num_overlaps );
         }
@@ -1453,7 +1436,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     for ( src_subdomain_idx = 0; src_subdomain_idx < num_subdomains; ++src_subdomain_idx ) {
 
       ENSURE_ARRAY_SIZE(temp_overlaps, temp_overlaps_size, num_temp_overlaps +
-        source_target_relation->num_overlapping_src_cells_per_subdomain[i]);
+        source_target_relation->num_overlapping_src_cells_per_subdomain[src_subdomain_idx]);
 
       grid = get_subdomain_grid ( *domain, src_subdomain_idx );
 
@@ -1472,7 +1455,11 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
         // do not consider halo cells for the weights to avoid duplication
 
         if ( !is_halo_value ( domain, src_subdomain_idx, CELL,
-                             overlapping_src_cells[j], NULL ) ) {
+                              overlapping_src_cells[j], NULL ) ) {
+
+          temp_overlaps[num_temp_overlaps].SourceCell.edge_type = NULL;
+          temp_overlaps[num_temp_overlaps].SourceCell.coordinates_x = NULL;
+          temp_overlaps[num_temp_overlaps].SourceCell.coordinates_y = NULL;
 
           temp_overlaps[num_temp_overlaps].local_cell_id  = overlapping_src_cells[j];
           temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
@@ -1492,6 +1479,10 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
             for ( i = 0; i < num_neigh; ++i) {
 
+              temp_overlaps[num_temp_overlaps].SourceCell.edge_type = NULL;
+              temp_overlaps[num_temp_overlaps].SourceCell.coordinates_x = NULL;
+              temp_overlaps[num_temp_overlaps].SourceCell.coordinates_y = NULL;
+
               temp_overlaps[num_temp_overlaps].local_cell_id  = neigh[i];
               temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
               temp_overlaps[num_temp_overlaps].global_cell_id = global_src_ids[neigh[i]];
@@ -1506,30 +1497,29 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     if (extent_source_patch) {
 
        qsort(temp_overlaps, num_temp_overlaps, sizeof(*temp_overlaps),
-            compare_temp_overlaps);
+             compare_temp_overlaps);
 
-      // mark entries that have rank == comm_rank && are halo for removal
+       // mark entries that have rank == comm_rank && are halo for removal
 
-      for (i = 0; i < num_temp_overlaps; ++i) {
-         if ( temp_overlaps[i].rank == comm_rank ) {
-            if ( is_halo_value ( domain, temp_overlaps[i].subdomain_id, CELL,
-                  temp_overlaps[i].local_cell_id, NULL ) )
-               temp_overlaps[i].local_cell_id = -1;
-         }
-      }
+       int last_valid_id = -1;
+
+       for (i = 0; i < num_temp_overlaps; ++i) {
+
+          if ( temp_overlaps[i].rank == comm_rank ) {
+             last_valid_id = temp_overlaps[i].global_cell_id;
+          } else if ( temp_overlaps[i].global_cell_id == last_valid_id ) {
+                temp_overlaps[i].local_cell_id = -1;
+          } else {
+             if ( !is_halo_value ( domain, temp_overlaps[i].subdomain_id, CELL,
+                   temp_overlaps[i].local_cell_id, &temp_overlaps[i].rank ) )
+                temp_overlaps[i].rank = comm_rank;
+             last_valid_id = temp_overlaps[i].global_cell_id;
+          }
+       }
+
 
       remove_overlaps ( temp_overlaps, &num_temp_overlaps );
 
-      // compute ranks (via is_halo_value) for all overlaps with rank == -1
-
-      unsigned is_halo;
-
-      for ( i = 0; i < num_temp_overlaps; ++i ) {
-         if ( temp_overlaps[i].rank == -1 )
-            if ( !is_halo_value ( domain, temp_overlaps[i].subdomain_id, CELL,
-                  temp_overlaps[i].local_cell_id, &temp_overlaps[i].rank ) )
-               temp_overlaps[i].rank = comm_rank;
-      }
 
     }
 
@@ -2046,6 +2036,7 @@ recv_callback_patch_cells ( struct communicator * comm,
 
      for ( i = 0; i < num_patch_cells[n]; ++i ) {
         data->weight_provenance[m].overlaps[offset+i].rank = source_cell_owner[list_offset1+i];
+        data->weight_provenance[m].overlaps[offset+i].local_cell_id = -2;
         data->weight_provenance[m].overlaps[offset+i].global_cell_id = source_cell_ids[list_offset1+i];
         data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners = num_vertices_per_cell[list_offset1+i];
         data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type =
@@ -2065,6 +2056,7 @@ recv_callback_patch_cells ( struct communicator * comm,
      list_offset1 += num_patch_cells[n];
   }
 
+  free(source_cell_owner);
   free(source_cell_ids);
   free(target_cell_ids);
   free(num_patch_cells);
