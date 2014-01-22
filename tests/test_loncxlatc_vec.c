@@ -402,6 +402,162 @@ int main (void) {
       test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
    }
 
+   for (int i = 0; i < 2; ++i) {
+
+      double lon_coords[2] = {-5, 5};
+
+      //---------------
+      // setup
+      //---------------
+      // longitude circle consists of two identical points and is not on
+      // the latitude circle
+      LLtoXYZ_deg(0, 0, a);
+      LLtoXYZ_deg(0, 0, b);
+      LLtoXYZ_deg(lon_coords[i&1], 10, c);
+      LLtoXYZ_deg(lon_coords[(i&1)^1], 10, d);
+
+      LLtoXYZ_deg(0, 10, ref_p);
+      LLtoXYZ_deg(180, 10, ref_q);
+      ref_ret_value = p_between_cd;
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = loncxlatc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
+   for (int i = 0; i < 2; ++i) {
+
+      double lon_coords[2] = {5, 10};
+
+      //---------------
+      // setup
+      //---------------
+      // longitude circle consists of two identical points and is not on
+      // the latitude circle
+      LLtoXYZ_deg(0, 0, a);
+      LLtoXYZ_deg(0, 0, b);
+      LLtoXYZ_deg(lon_coords[i&1], 10, c);
+      LLtoXYZ_deg(lon_coords[(i&1)^1], 10, d);
+
+      LLtoXYZ_deg(0, 10, ref_p);
+      LLtoXYZ_deg(180, 10, ref_q);
+      ref_ret_value = 0;
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = loncxlatc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
+   for (int i = 0; i < 2; ++i) {
+
+      double lon_coords[2] = {-5, 5};
+
+      //---------------
+      // setup
+      //---------------
+      // longitude circle consists of two identical points and is on the
+      // latitude circle
+      LLtoXYZ_deg(0, 0, a);
+      LLtoXYZ_deg(0, 0, b);
+      LLtoXYZ_deg(lon_coords[i&1], 0, c);
+      LLtoXYZ_deg(lon_coords[(i&1)^1], 0, d);
+
+      LLtoXYZ_deg(0, 0, ref_p);
+      LLtoXYZ_deg(180, 0, ref_q);
+      ref_ret_value = p_between_ab + p_between_cd;
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = loncxlatc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
+   for (int i = 0; i < 2; ++i) {
+
+      double lat_coords[2] = {-5, 5};
+
+      //---------------
+      // setup
+      //---------------
+      // latitude circle consists of two identical points and is not on
+      // the longitude circle
+      LLtoXYZ_deg(0, lat_coords[i&1], a);
+      LLtoXYZ_deg(0, lat_coords[(i&1)^1], b);
+      LLtoXYZ_deg(5, 0, c);
+      LLtoXYZ_deg(5, 0, d);
+
+      LLtoXYZ_deg(0, 0, ref_p);
+      LLtoXYZ_deg(180, 0, ref_q);
+      ref_ret_value = p_between_ab;
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = loncxlatc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
+   for (int i = 0; i < 2; ++i) {
+
+      double lat_coords[2] = {-5, 5};
+
+      //---------------
+      // setup
+      //---------------
+      // latitude circle consists of two identical points and is not on
+      // the longitude circle
+      LLtoXYZ_deg(0, lat_coords[i&1], a);
+      LLtoXYZ_deg(0, lat_coords[(i&1)^1], b);
+      LLtoXYZ_deg(5, 10, c);
+      LLtoXYZ_deg(5, 10, d);
+
+      LLtoXYZ_deg(0, 10, ref_p);
+      LLtoXYZ_deg(180, 10, ref_q);
+      ref_ret_value = 0;
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = loncxlatc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
+   for (int i = 0; i < 2; ++i) {
+
+      double lat_coords[2] = {-5, 5};
+
+      //---------------
+      // setup
+      //---------------
+      // longitude circle consists of two identical points and is on the
+      // latitude circle
+      LLtoXYZ_deg(0, lat_coords[i&1], a);
+      LLtoXYZ_deg(0, lat_coords[(i&1)^1], b);
+      LLtoXYZ_deg(0, 0, c);
+      LLtoXYZ_deg(0, 0, d);
+
+      LLtoXYZ_deg(0, 0, ref_p);
+      LLtoXYZ_deg(180, 0, ref_q);
+      ref_ret_value = p_between_ab + p_between_cd;
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = loncxlatc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
    return TEST_EXIT_CODE;
 }
 

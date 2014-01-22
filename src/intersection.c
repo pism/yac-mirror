@@ -1010,12 +1010,22 @@ int loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
 
    unsigned ab_goes_across_pole;
    unsigned cd_is_on_pole;
+   unsigned ab_is_point;
+   unsigned cd_is_point;
 
    ab_goes_across_pole =
       ((fabs(1.0 - fabs(a[2])) < tol || fabs(1.0 - fabs(b[2])) < tol) ||
        (((a[0] > 0.0) ^ (b[0] > 0.0)) && ((a[1] > 0.0) ^ (b[1] > 0.0))));
 
    cd_is_on_pole = fabs(1.0 - fabs(c[2])) < tol;
+
+   ab_is_point = fabs(a[0]-b[0]) < tol &&
+                 fabs(a[1]-b[1]) < tol &&
+                 fabs(a[2]-b[2]) < tol;
+
+   cd_is_point = fabs(c[0]-d[0]) < tol &&
+                 fabs(c[1]-d[1]) < tol &&
+                 fabs(c[2]-d[2]) < tol;
 
    if (cd_is_on_pole) {
 
@@ -1078,27 +1088,51 @@ int loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
          }
       }
 
-      double angle_cd, angle_cp, angle_dp, angle_cq, angle_dq;
+      
 
-      angle_cd = get_vector_angle(c, d);
-      angle_cp = get_vector_angle(c, p);
-      angle_dp = get_vector_angle(d, p);
-      angle_cq = get_vector_angle(c, q);
-      angle_dq = get_vector_angle(d, q);
+      if (cd_is_point) {
 
-      if (angle_cp < tol || angle_dp < tol ||
-          (angle_cp < angle_cd + tol && angle_dp < angle_cd + tol))
-         ret_value |= 1 << 2;
-      if (angle_cq < tol || angle_dq < tol ||
-          (angle_cq < angle_cd + tol && angle_dq < angle_cd + tol))
-         ret_value |= 1 << 3;
+         if (fabs(c[0]-p[0]) < tol &&
+             fabs(c[1]-p[1]) < tol &&
+             fabs(c[2]-p[2]) < tol) ret_value |= 1 << 2;
+         if (fabs(c[0]-q[0]) < tol &&
+             fabs(c[1]-q[1]) < tol &&
+             fabs(c[2]-q[2]) < tol) ret_value |= 1 << 3;
 
-      double cross_ab[3];
+      } else {
 
-      crossproduct(a, b, cross_ab);
+         double angle_cd, angle_cp, angle_dp, angle_cq, angle_dq;
 
-      if (vector_is_between(a, b, p, cross_ab)) ret_value |= 1 << 0;
-      if (vector_is_between(a, b, q, cross_ab)) ret_value |= 1 << 1;
+         angle_cd = get_vector_angle(c, d);
+         angle_cp = get_vector_angle(c, p);
+         angle_dp = get_vector_angle(d, p);
+         angle_cq = get_vector_angle(c, q);
+         angle_dq = get_vector_angle(d, q);
+
+         if (angle_cp < tol || angle_dp < tol ||
+             (angle_cp < angle_cd + tol && angle_dp < angle_cd + tol))
+            ret_value |= 1 << 2;
+         if (angle_cq < tol || angle_dq < tol ||
+             (angle_cq < angle_cd + tol && angle_dq < angle_cd + tol))
+            ret_value |= 1 << 3;
+      }
+
+      if (ab_is_point) {
+         if (fabs(a[0]-p[0]) < tol &&
+             fabs(a[1]-p[1]) < tol &&
+             fabs(a[2]-p[2]) < tol) ret_value |= 1 << 0;
+         if (fabs(a[0]-q[0]) < tol &&
+             fabs(a[1]-q[1]) < tol &&
+             fabs(a[2]-q[2]) < tol) ret_value |= 1 << 1;
+      } else {
+
+         double cross_ab[3];
+
+         crossproduct(a, b, cross_ab);
+
+         if (vector_is_between(a, b, p, cross_ab)) ret_value |= 1 << 0;
+         if (vector_is_between(a, b, q, cross_ab)) ret_value |= 1 << 1;
+      }
    }
 
    return ret_value;
