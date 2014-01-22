@@ -280,7 +280,9 @@
                                         interpolation_done_by="1">
                                         <interpolation method="patch_recovery"
                                                 polynomial_order="3"
-                                                gauss_order="3" />
+                                                gauss_order="3"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"
@@ -302,7 +304,9 @@
                                         interpolation_done_by="2">
                                         <interpolation method="patch_recovery"
                                                 polynomial_order="3"
-                                                gauss_order="3" />
+                                                gauss_order="3"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"

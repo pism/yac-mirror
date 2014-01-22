@@ -301,15 +301,28 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
         // if gauss_order is zero we work on nodes else we have to get the gauss points
 
         if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx, i,
-                                        "gauss_order" ) == 1)
+                                         "gauss_order" ) == 1)
           g_order =
             yac_xml_get_interpolation_parameter_value_int(couple_idx, transient_idx,
-                                                  i, "gauss_order" );
+                                      i, "gauss_order" );
         else
           g_order = 1;
 
-        extension = 1;
-        extrapolation = 1;
+        if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx, i,
+                                         "extend_source_patch" ) == 1)
+          extension =
+            yac_xml_get_interpolation_parameter_value_int(couple_idx, transient_idx,
+                                      i, "extend_source_patch" );
+        else
+          extension = 1;
+
+        if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx, i,
+                                         "allow_extrapolation" ) == 1)
+          extrapolation =
+            yac_xml_get_interpolation_parameter_value_int(couple_idx, transient_idx,
+                                      i, "allow_extrapolation" );
+        else
+           extrapolation = 0;
 
         interp_method = new_interpolation_method_patch( search, field,
                                                         p_order, g_order,
