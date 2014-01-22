@@ -123,6 +123,8 @@ struct interpolation_method_patch {
   struct coupling_field * field;
   int polynom_order;
   int gauss_order;
+  unsigned extent_source_patch;
+  unsigned allow_extrapolation;
   unsigned points_idx;
   struct interpolation_method_data_request ** data_request;
   enum interpolation_method_patch_mask_handing mask_handling;
@@ -181,10 +183,6 @@ struct send_buffer {
   int * source_cell_edge_type;      //!< source cell edge types
   double * source_cell_vertices;    //!< source cell coordinates
 };
-
-// -----------------------------------------------------------------------------
-
-int extent_source_patch = 1;
 
 // -----------------------------------------------------------------------------
 
@@ -307,8 +305,10 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 struct interpolation_method *
 new_interpolation_method_patch_mask ( struct global_search * search,
                                       struct coupling_field * field,
-                                      int polynom_order,
-                                      int gauss_order,
+                                      unsigned polynom_order,
+                                      unsigned gauss_order,
+                                      unsigned extent_source_patch,
+                                      unsigned allow_extrapolation,
                                       unsigned points_idx,
                                       enum interpolation_method_patch_mask_handing mask_handling ) {
 
@@ -333,6 +333,8 @@ new_interpolation_method_patch_mask ( struct global_search * search,
   method->points_idx = points_idx;
   method->polynom_order = polynom_order;
   method->gauss_order = gauss_order;
+  method->extent_source_patch = extent_source_patch;
+  method->allow_extrapolation = allow_extrapolation;
 
   init_interpolation_method((struct interpolation_method *)method, search);
 
@@ -346,10 +348,16 @@ new_interpolation_method_patch_mask ( struct global_search * search,
 struct interpolation_method *
 new_interpolation_method_patch ( struct global_search * search,
                                  struct coupling_field * field,
-                                 int polynom_order, int gauss_order, unsigned points_idx ) {
+                                 unsigned polynom_order,
+                                 unsigned gauss_order,
+                                 unsigned extent_source_patch,
+                                 unsigned allow_extrapolation,
+                                 unsigned points_idx ) {
 
-  return new_interpolation_method_patch_mask(search, field, polynom_order,
-                                             gauss_order, points_idx, PATCH_IGNORE);
+  return new_interpolation_method_patch_mask(search, field,
+                                             polynom_order, gauss_order,
+                                             extent_source_patch, allow_extrapolation,
+                                             points_idx, PATCH_IGNORE);
 }
 
 // -----------------------------------------------------------------------------
@@ -1201,7 +1209,8 @@ static int compare_temp_overlaps(const void * a, const void * b) {
 }
 
 static void
-do_search_interpolation_method_patch_continue ( struct search_data_patch * user_data ) {
+do_search_interpolation_method_patch_continue ( struct search_data_patch * user_data,
+                                                unsigned allow_extrapolation ) {
 
   // 2nd part
   //
@@ -1260,8 +1269,11 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
         tgt_point.lon = user_data->x_coordinates[n];
         tgt_point.lat = user_data->y_coordinates[n];
 
-        for ( i = 0; i < weight_provenance[n].num_overlaps; ++ i )
-           if ( point_in_cell(tgt_point, weight_provenance[n].overlaps[i].SourceCell) ) break;
+        if ( allow_extrapolation )
+           i = 0;
+        else
+           for ( i = 0; i < weight_provenance[n].num_overlaps; ++ i )
+              if ( point_in_cell(tgt_point, weight_provenance[n].overlaps[i].SourceCell) ) break;
 
         if ( i < weight_provenance[n].num_overlaps ) {
 
@@ -1467,7 +1479,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
           temp_overlaps[num_temp_overlaps].rank           = comm_rank;
           ++num_temp_overlaps;
 
-          if (extent_source_patch) {
+          if (method_patch->extent_source_patch) {
 
             unsigned num_neigh =  
               neigh_dep_list.num_deps_per_element[overlapping_src_cells[j]];
@@ -1494,7 +1506,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
       }
     }
 
-    if (extent_source_patch) {
+    if (method_patch->extent_source_patch) {
 
        qsort(temp_overlaps, num_temp_overlaps, sizeof(*temp_overlaps),
              compare_temp_overlaps);
@@ -1508,7 +1520,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
           if ( temp_overlaps[i].rank == comm_rank ) {
              last_valid_id = temp_overlaps[i].global_cell_id;
           } else if ( temp_overlaps[i].global_cell_id == last_valid_id ) {
-                temp_overlaps[i].local_cell_id = -1;
+                      temp_overlaps[i].local_cell_id = -1;
           } else {
              if ( !is_halo_value ( domain, temp_overlaps[i].subdomain_id, CELL,
                    temp_overlaps[i].local_cell_id, &temp_overlaps[i].rank ) )
@@ -1516,11 +1528,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
              last_valid_id = temp_overlaps[i].global_cell_id;
           }
        }
-
-
-      remove_overlaps ( temp_overlaps, &num_temp_overlaps );
-
-
+       remove_overlaps ( temp_overlaps, &num_temp_overlaps );
     }
 
     // allocate memory for weights and associated provenance data
@@ -1674,7 +1682,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   // do_search_interpolation_method_patch_continue here in order for it to not
   // interfere with a call to do_search_final_patch from recv_callback_accepts
   if (num_receives == 0)
-    do_search_interpolation_method_patch_continue ( user_data );
+    do_search_interpolation_method_patch_continue ( user_data, method_patch->allow_extrapolation );
 
   // fill send buffer
 
@@ -2097,7 +2105,7 @@ recv_callback_patch_cells ( struct communicator * comm,
     // do_search_final_patch before do_search_interpolation_method_patch_continue
     // was finished, which is mandatory
 
-    do_search_interpolation_method_patch_continue ( data );
+    do_search_interpolation_method_patch_continue ( data, method_patch->allow_extrapolation );
 
     data->num_patch_cells_messages_to_receive--;
 

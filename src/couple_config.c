@@ -285,8 +285,10 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
       }
       case (PATCH_RECOVERY):
       {
-        int p_order;
-        int g_order;
+        unsigned p_order;
+        unsigned g_order;
+        unsigned extension;
+        unsigned extrapolation;
 
         if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx, i,
                                         "polynomial_order" ) == 1)
@@ -306,8 +308,13 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
         else
           g_order = 1;
 
+        extension = 1;
+        extrapolation = 1;
+
         interp_method = new_interpolation_method_patch( search, field,
-                                                        p_order, g_order, points_idx);
+                                                        p_order, g_order,
+                                                        extension, extrapolation,
+                                                        points_idx);
         break;
       }
       case (FIXED_VALUE):
