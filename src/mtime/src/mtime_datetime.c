@@ -27,8 +27,6 @@
    MAX allowed year :  2147483647
    Upto MilliSecond resolution supported. */
 
-/* Used as dummy string to init DateTimes in the lib. */
-const char initDummyDTString[] = "0-01-01T00:00:00.000";
 
 /**
  * @brief Construct new DateTime using a string.

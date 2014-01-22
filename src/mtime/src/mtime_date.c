@@ -28,8 +28,6 @@
 /* MIN allowed year : -2147483648
    MAX allowed year :  2147483647 */
 
-/* Used as dummy string to init Dates in the lib. */
-const char initDummyDString[]  = "0-01-01";
 
 /**
  * @brief Construct new Date using an ISO 8601 conforming string. 

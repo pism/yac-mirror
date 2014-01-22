@@ -511,6 +511,59 @@ deallocateEvent(struct _event* e)
     }
 }
 
+
+/* INTERNAL FUNCTION. */
+static 
+compare_return_val
+isTriggerTimeInRange(struct _datetime* current_dt, struct _datetime* triggerNextEventDateTime, struct _timedelta* alloweddelta)
+{
+  int cmp_val_flag = -128;
+
+  /* If alloweddelta is defined, return the status of current_dt vis-a-vis trigger time +/- allowed delta.  */
+  if(alloweddelta && (alloweddelta->sign == '+'))
+    {
+      int upper_val_flag = -128;
+      int lower_val_flag = -128;
+
+      struct _datetime *dt_upperbound              = newDateTime(initDummyDTString);
+      struct _datetime *dt_lowerbound              = newDateTime(initDummyDTString);
+      struct _timedelta *td_alloweddelta_substract = constructAndCopyTimeDelta(alloweddelta);
+      td_alloweddelta_substract->sign = '-'; /* Change sign to obtain substraction. */
+ 
+      upper_val_flag = compareDatetime(current_dt,addTimeDeltaToDateTime(triggerNextEventDateTime,alloweddelta,dt_upperbound));
+      lower_val_flag = compareDatetime(current_dt,addTimeDeltaToDateTime(triggerNextEventDateTime,td_alloweddelta_substract,dt_lowerbound));
+
+      if ( 
+           (upper_val_flag == less_than || upper_val_flag == equal_to)
+           &&
+           (lower_val_flag == greater_than || lower_val_flag == equal_to)
+         )
+        {
+          cmp_val_flag = equal_to;
+        }
+      else if (upper_val_flag == greater_than)
+        {
+          cmp_val_flag = greater_than;
+        }
+      else if (lower_val_flag == less_than)
+        {
+          cmp_val_flag = less_than;
+        }
+
+      //Cleaup.
+      deallocateDateTime(dt_upperbound);
+      deallocateDateTime(dt_lowerbound);
+      deallocateTimeDelta(td_alloweddelta_substract); 
+    }
+  else /* If alloweddelta is not defined or is malformed (negative sign is not permitted), return as normal (follow exact match for equal).  */
+    {
+      cmp_val_flag = compareDatetime(current_dt,triggerNextEventDateTime);
+    }
+   
+  return cmp_val_flag;
+}
+
+
 /**
  * @brief Check if this event is active by comparing event's trigger time with current_dt.
  *
@@ -528,24 +581,27 @@ deallocateEvent(struct _event* e)
  */
 
 bool
-isCurrentEventActive(struct _event* event, struct _datetime* current_dt)
+isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct _timedelta* allowedtimedeltadelta_buffer)
 {
-  if ((event != NULL )&& (current_dt != NULL) ){
- 
-  int cmp_val_flag = -128;
+  if ((event != NULL ) && (current_dt != NULL) ){
 
+  /* If current_dt is not in trigger range, exit. */
+  if (compareDatetime(current_dt,event->eventFirstDateTime) == less_than)
+    return false;
   /* If last date is defined, check if current_dt is ahead of event->eventLastDateTime. Return on false. 
      Note: !(event->triggerCurrentEvent) helps execute rest of the function one-more-time after the final event trigger and thus clear all flags. */
   if (event->eventLastDateTime && (compareDatetime(current_dt,event->eventLastDateTime) == greater_than) && !(event->triggerCurrentEvent))
     return false;
 
 
+  int cmp_val_flag = -128;
+
   /* In case the current_dt starts ahead of event->triggerNextEventDateTime, we need to update the event->triggerNextEventDateTime 
      to the next possible trigger time or else the events will never trigger. */
   if (
        (event->nextEventIsFirst)
        &&
-       (compareDatetime(current_dt,event->triggerNextEventDateTime) == greater_than)
+       (isTriggerTimeInRange(current_dt, event->triggerNextEventDateTime, allowedtimedeltadelta_buffer) == greater_than)
      )
        {
              struct _timedelta* modulo_td = newTimeDelta(initDummyTDString);
@@ -558,7 +614,7 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt)
 
 
   /* Check if trigger time is now. */
-  if(compareDatetime(current_dt,event->triggerNextEventDateTime) == equal_to)
+  if(isTriggerTimeInRange(current_dt, event->triggerNextEventDateTime, allowedtimedeltadelta_buffer) == equal_to)
     {
       /* If current Datetime is equal to next trigger datetime, Event is active. */
 
@@ -581,16 +637,21 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt)
       struct _datetime* tmp_dt = newDateTime(initDummyDTString);
       /* Set previous-triggered-datetime to now. */
       replaceDatetime(event->triggerNextEventDateTime, event->triggeredPreviousEventDateTime);
+      /* Set the new next-trigger datetime. If eventLastDateTime is defined, then update should not happen
+         if current_dt + eventInterval > eventLastDateTime */
       if ( 
             !( event->eventLastDateTime 
                && 
-               ( (cmp_val_flag = compareDatetime(addTimeDeltaToDateTime(current_dt, event->eventInterval,tmp_dt), event->eventLastDateTime)) 
-									== greater_than )
+               ( 
+                 ( cmp_val_flag = isTriggerTimeInRange ( addTimeDeltaToDateTime(current_dt, event->eventInterval,tmp_dt), 
+                                                         event->eventLastDateTime, 
+                                                         allowedtimedeltadelta_buffer
+                                                       )
+                 ) == greater_than 
+               )
              )
          ) 
         {
-          /* Set the new next-trigger datetime. If eventLastDateTime is defined, then update should not happen
-             if current_dt + eventInterval > eventLastDateTime */
           addTimeDeltaToDateTime(event->triggerNextEventDateTime,event->eventInterval,event->triggerNextEventDateTime);
         }
       deallocateDateTime(tmp_dt); // Cleanup.
@@ -606,7 +667,7 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt)
 		&& 
 		(cmp_val_flag == greater_than)
 	      ) 
-	     || 
+	      || 
 	      (iseventNextInNextDays(event) == true)
         )
 	{
@@ -618,7 +679,7 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt)
                 && 
                 (cmp_val_flag == greater_than)
               )
-             ||
+              ||
               (iseventNextInNextMonths(event) == true))
 	{
 	  event->eventisLastInMonth = true;
@@ -629,7 +690,7 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt)
                 && 
                 (cmp_val_flag == greater_than)
               )
-             || 
+              || 
               (iseventNextInNextYears(event) == true))
 	{
 	  event->eventisLastInYear = true;

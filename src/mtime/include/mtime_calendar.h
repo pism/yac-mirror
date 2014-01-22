@@ -64,6 +64,12 @@
 struct _datetime;
 struct _julianday;
 
+
+/* Used as dummy string to init TimeDeltas in the lib. */
+extern const char initDummyTDString[];
+extern const char initDummyDString[];
+extern const char initDummyDTString[];
+
 extern const int nofDaysAfterARGMonthsInLeapYear[13];
 extern const int nofDaysAfterARGMonthsInNonLeapYear[13];
 

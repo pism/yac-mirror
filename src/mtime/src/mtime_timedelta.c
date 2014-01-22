@@ -29,8 +29,6 @@
    MAX allowed year :  2147483647
    Upto MilliSecond resolution supported. */
 
-/* Used as dummy string to init TimeDeltas in the lib. */
-const char initDummyTDString[] = "PT00.000S";
 
 
 /**
