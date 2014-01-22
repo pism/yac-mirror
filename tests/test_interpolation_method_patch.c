@@ -205,7 +205,7 @@ int main (void) {
 
       struct interpolation_method * method_patch;
 
-      unsigned extent_source_patch = 1;
+      unsigned extend_source_patch = 1;
       unsigned allow_extrapolation = 1;
 
       for ( unsigned polynom_order = 0; polynom_order < 4; ++polynom_order ) {
@@ -213,7 +213,7 @@ int main (void) {
 
           method_patch = new_interpolation_method_patch ( search[0], field_src,
                                                           polynom_order, gauss_order,
-                                                          extent_source_patch, allow_extrapolation,
+                                                          extend_source_patch, allow_extrapolation,
                                                           0 );
 
           //----------
@@ -474,15 +474,15 @@ int main (void) {
 
       unsigned polynom_order = 3;
       unsigned gauss_order = 3;
-      unsigned extent_source_patch = 1;
+      unsigned extend_source_patch = 1;
       unsigned allow_extrapolation = 1;
 
       method_patch[0] = new_interpolation_method_patch ( search[0], field_src[0],
                                                          polynom_order, gauss_order,
-                                                         extent_source_patch, allow_extrapolation, 0 );
+                                                         extend_source_patch, allow_extrapolation, 0 );
       method_patch[1] = new_interpolation_method_patch ( search[1], field_src[1],
                                                          polynom_order, gauss_order,
-                                                         extent_source_patch, allow_extrapolation, 0 );
+                                                         extend_source_patch, allow_extrapolation, 0 );
 
       //----------
       // do search
@@ -818,13 +818,13 @@ int main (void) {
 
       unsigned polynom_order = 3;
       unsigned gauss_order   = 3;
-      unsigned extent_source_patch = 1;
+      unsigned extend_source_patch = 1;
       unsigned allow_extrapolation = 1;
 
       for (int i = 0; i < NUM_SRC; ++i)
          method_patch[i] = new_interpolation_method_patch ( search[i], field_src[i],
                                                             polynom_order, gauss_order,
-                                                            extent_source_patch, allow_extrapolation, 0 );
+                                                            extend_source_patch, allow_extrapolation, 0 );
 
       //----------
       // do search

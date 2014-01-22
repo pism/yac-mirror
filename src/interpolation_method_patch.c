@@ -123,7 +123,7 @@ struct interpolation_method_patch {
   struct coupling_field * field;
   int polynom_order;
   int gauss_order;
-  unsigned extent_source_patch;
+  unsigned extend_source_patch;
   unsigned allow_extrapolation;
   unsigned points_idx;
   struct interpolation_method_data_request ** data_request;
@@ -307,7 +307,7 @@ new_interpolation_method_patch_mask ( struct global_search * search,
                                       struct coupling_field * field,
                                       unsigned polynom_order,
                                       unsigned gauss_order,
-                                      unsigned extent_source_patch,
+                                      unsigned extend_source_patch,
                                       unsigned allow_extrapolation,
                                       unsigned points_idx,
                                       enum interpolation_method_patch_mask_handing mask_handling ) {
@@ -333,7 +333,7 @@ new_interpolation_method_patch_mask ( struct global_search * search,
   method->points_idx = points_idx;
   method->polynom_order = polynom_order;
   method->gauss_order = gauss_order;
-  method->extent_source_patch = extent_source_patch;
+  method->extend_source_patch = extend_source_patch;
   method->allow_extrapolation = allow_extrapolation;
 
   init_interpolation_method((struct interpolation_method *)method, search);
@@ -350,13 +350,13 @@ new_interpolation_method_patch ( struct global_search * search,
                                  struct coupling_field * field,
                                  unsigned polynom_order,
                                  unsigned gauss_order,
-                                 unsigned extent_source_patch,
+                                 unsigned extend_source_patch,
                                  unsigned allow_extrapolation,
                                  unsigned points_idx ) {
 
   return new_interpolation_method_patch_mask(search, field,
                                              polynom_order, gauss_order,
-                                             extent_source_patch, allow_extrapolation,
+                                             extend_source_patch, allow_extrapolation,
                                              points_idx, PATCH_IGNORE);
 }
 
@@ -1479,7 +1479,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
           temp_overlaps[num_temp_overlaps].rank           = comm_rank;
           ++num_temp_overlaps;
 
-          if (method_patch->extent_source_patch) {
+          if (method_patch->extend_source_patch) {
 
             unsigned num_neigh =  
               neigh_dep_list.num_deps_per_element[overlapping_src_cells[j]];
@@ -1506,7 +1506,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
       }
     }
 
-    if (method_patch->extent_source_patch) {
+    if (method_patch->extend_source_patch) {
 
        qsort(temp_overlaps, num_temp_overlaps, sizeof(*temp_overlaps),
              compare_temp_overlaps);

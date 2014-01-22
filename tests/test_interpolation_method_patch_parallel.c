@@ -253,11 +253,11 @@ void source_main(struct communicator global_comm,
 
    unsigned polynom_order = 3;
    unsigned gauss_order   = 4;
-   unsigned extent_source_patch = 0;
+   unsigned extend_source_patch = 0;
    unsigned allow_extrapolation = 1;
 
    method_patch = new_interpolation_method_patch ( search, field, polynom_order, gauss_order,
-                                                   extent_source_patch, allow_extrapolation, 0 );
+                                                   extend_source_patch, allow_extrapolation, 0 );
 
    //----------
    // do search
