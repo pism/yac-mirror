@@ -70,6 +70,7 @@ struct event {
   int is_set;
   struct _timedelta *model_time_step;
   struct _timedelta *coupling_time_step;
+  struct _timedelta *dummy_time_step;
   int lag;
   enum reduction_type time_operation;
   enum action_type action;
