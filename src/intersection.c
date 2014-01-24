@@ -1217,6 +1217,13 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
 
    unsigned result = 0;
 
+   double cross_ab[3], scale;
+   
+   crossproduct(a, b, cross_ab);
+   scale = 1.0 / sqrt(cross_ab[0]*cross_ab[0]+
+                      cross_ab[1]*cross_ab[1]+
+                      cross_ab[2]*cross_ab[2]);
+
    // if the great circle is the equator
    if (fabs(a[2]) < tol && fabs(b[2]) < tol) {
 
@@ -1227,7 +1234,6 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
 
          double cross_ab[3], cross_cd[3];
 
-         crossproduct(a, b, cross_ab);
          crossproduct(c, d, cross_cd);
 
          int a_between_cd, b_between_cd, c_between_ab, d_between_ab;
@@ -1271,6 +1277,11 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
             q[0] = d[0], q[1] = d[1], q[2] = d[2];
          }
       }
+
+   // if the great circle is also a circle of longitude
+   } else if (fabs(cross_ab[2]*scale) < tol) {
+
+      return loncxlatc_vec(a, b, c, d, p, q);
    }
 
    double t[3], s[3];
