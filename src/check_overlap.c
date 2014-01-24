@@ -357,6 +357,9 @@ int check_overlap_cells2 (struct grid_cell const cell_a,
 
    unsigned i, j;
 
+   // check whether the cells have the potential to overlap
+   if (!extents_overlap(&circle_a, &circle_b)) return 0;
+
    // Test for exact matches
    if (exact (cell_a, cell_b)) return 1;
 
@@ -366,9 +369,6 @@ int check_overlap_cells2 (struct grid_cell const cell_a,
       return regular_cells_intersect(cell_a, cell_b);
 
    } else {
-
-      // check whether the cells have the potential to overlap
-      if (!extents_overlap(&circle_a, &circle_b)) return 0;
 
       // Test whether one point is inside the cell
       if (inside (cell_a, cell_b)) return 1;
