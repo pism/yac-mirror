@@ -43,6 +43,10 @@ void find_overlapping_cells_s (struct grid_cell src_cell,
                                unsigned * tgts_already_touched,
                                unsigned ** stack, unsigned * stack_size) {
 
+   struct bounding_circle src_bnd_circle, tgt_bnd_circle;
+
+   get_cell_bounding_circle(src_cell, &src_bnd_circle);
+
    unsigned tgt_index;
    struct grid_cell tgt_grid_cell;
 
@@ -75,12 +79,14 @@ void find_overlapping_cells_s (struct grid_cell src_cell,
       tgt_index = (*stack)[--num_elements_on_stack];
 
       get_grid_cell (tgt_grid, tgt_index, &tgt_grid_cell);
+      get_cell_bounding_circle(tgt_grid_cell, &tgt_bnd_circle);
 
       // check overlap between src and tgt cell
       // TODO: this check needs to be revisited because it has problems at the
       //       poles and does not take different properties of regular and
       //       unstructured grids into account
-      if (check_overlap_cells(src_cell, tgt_grid_cell)) {
+      if (check_overlap_cells2(src_cell, src_bnd_circle,
+                               tgt_grid_cell, tgt_bnd_circle)) {
 
          //check whether the current dependency list can hold another dependency
          ENSURE_ARRAY_SIZE(*deps, *deps_size, *num_deps+1);
