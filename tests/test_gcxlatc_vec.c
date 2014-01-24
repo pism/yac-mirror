@@ -222,6 +222,34 @@ int main (void) {
 
    test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
 
+   //---------------
+   // setup
+   //---------------
+   // example taken from ICON-toy (had some accurarcy problems)
+   a[0] = -0.00651482543123;
+   a[1] =  0.00079081807685;
+   a[2] =  0.99997846559632;
+   b[0] = -0.00651330488028;
+   b[1] =  0.00080333953535;
+   b[2] =  0.99997846552070;
+   c[0] = -0.02435666706290;
+   c[1] =  0.00300410835371;
+   c[2] =  0.99969881869620;
+   d[0] = -0.02442305579977;
+   d[1] =  0.00240546103999;
+   d[2] =  0.99969881869620;
+
+   ref_ret_value = 0;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxlatc_vec (a, b, c, d, p, q);
+
+   if (ret_val != 0)
+    PUT_ERR("error in ret_val (should have been zero)\n");
+
+
    return TEST_EXIT_CODE;
 }
 
