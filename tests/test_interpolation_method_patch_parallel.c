@@ -32,7 +32,6 @@
  *
  */
 
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -252,8 +251,8 @@ void source_main(struct communicator global_comm,
    struct interpolation_method * method_patch;
 
    unsigned polynom_order = 3;
-   unsigned gauss_order   = 4;
-   unsigned extend_source_patch = 0;
+   unsigned gauss_order   = 7;
+   unsigned extend_source_patch = 1;
    unsigned allow_extrapolation = 1;
 
    method_patch = new_interpolation_method_patch ( search, field, polynom_order, gauss_order,
@@ -293,9 +292,9 @@ void source_main(struct communicator global_comm,
    // do the interpolation
    //---------------------
 
-   double in_data_raw[4][2][16] = {{{4,5,10,11,13,14,15,16,17,19,20,21,22,23},{1,2,3,-1, 7,8,9,-1, -1,-1,-1,-1}},
-                                   {{17,18,23,24},{-1,4,5,6, -1,10,11,12, -1,-1,-1,-1}},
-                                   {{22,23,28,29},{-1,-1,-1,-1, 13,14,15,-1, 19,20,21,-1, 25,26,27,-1}},
+   double in_data_raw[4][2][28] = {{{3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30},{1,2,3,-1, 7,8,9,-1, -1,-1,-1,-1}},
+                                   {{10,11,12,16,17,18,22,23,24,28,29,30},{-1,4,5,6, -1,10,11,12, -1,-1,-1,-1}},
+                                   {{15,16,17,18,21,22,23,24,27,28,29,30},{-1,-1,-1,-1, 13,14,15,-1, 19,20,21,-1, 25,26,27,-1}},
                                    {{-1},{-1,-1,-1,-1, -1,16,17,18, -1,22,23,24, -1,28,29,30}}};
    double * remote_data = in_data_raw[my_source_rank][0];
    double * subdomain_in_data = in_data_raw[my_source_rank][1];
@@ -314,19 +313,19 @@ void source_main(struct communicator global_comm,
 
    get_source_exchange_data_interpolation_method(method_stack, &data_request, 1);
 
-   int ref_requested_global_ids[4][14] = {{3,4,9,10,12,13,14,15,16,18,19,20,21,22},
-                                          {16,17,22,23},
-                                          {21,22,27,28},
+   int ref_requested_global_ids[4][28] = {{2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29},
+                                          {9,10,11,15,16,17,21,22,23,27,28,29},
+                                          {14,15,16,17,20,21,22,23,26,27,28,29},
                                           {-1}};
-   int ref_requested_ranks[4][14] =      {{1,1,1,1,2,2,2,3,3,2,2,2,3,3},
-                                          {3,3,3,3},
-                                          {3,3,3,3},
+   int ref_requested_ranks[4][28] =      {{0,1,1,1,0,0,0,1,1,1,2,2,2,3,3,3,2,2,2,3,3,3,2,2,2,3,3,3},
+                                          {1,1,1,3,3,3,3,3,3,3,3,3},
+                                          {2,3,3,3,2,3,3,3,2,3,3,3},
                                           {-1}};
 
    struct interpolation_method_data_request ref_data_request[4] =
-      {{14, ref_requested_global_ids[0], ref_requested_ranks[0]},
-       {4, ref_requested_global_ids[1], ref_requested_ranks[1]},
-       {4, ref_requested_global_ids[2], ref_requested_ranks[2]},
+      {{28, ref_requested_global_ids[0], ref_requested_ranks[0]},
+       {12, ref_requested_global_ids[1], ref_requested_ranks[1]},
+       {12, ref_requested_global_ids[2], ref_requested_ranks[2]},
        {0, NULL, NULL}};
 
    unsigned ref_num_interpolated_points[4] = {12,3,8,2};
@@ -354,7 +353,7 @@ void source_main(struct communicator global_comm,
      if (ref_global_ids[my_source_rank][i] != global_ids[my_source_rank][i]) {
        PUT_ERR("wrong global id order\n");
        printf ("wrong id order         [%d] : %d %d %d \n", my_source_rank,
-	       i, ref_global_ids[my_source_rank][i], global_ids[my_source_rank][i]);
+               i, ref_global_ids[my_source_rank][i], global_ids[my_source_rank][i]);
      }
 
      // in this case we compare with reference data obtained via patch recovery
@@ -363,7 +362,7 @@ void source_main(struct communicator global_comm,
 
      ref_out_data[my_source_rank][i] =
        ref_value ( global_ids[my_source_rank][i]%5, global_ids[my_source_rank][i]/5,
-		   polynom_order, gauss_order );
+                   polynom_order, gauss_order );
 
      // in this test results should be identical
      if ( send_buffer[i] != ref_out_data[my_source_rank][i] ) {
@@ -527,8 +526,8 @@ void target_main(struct communicator global_comm,
 
 void
 check_data_request(struct interpolation_method_data_request * request,
-		   struct interpolation_method_data_request * ref_request,
-		   unsigned num_points_per_subdomain) {
+                   struct interpolation_method_data_request * ref_request,
+                   unsigned num_points_per_subdomain) {
 
    unsigned i, j;
 
@@ -569,7 +568,7 @@ ref_value ( unsigned i_tgt, unsigned j_tgt, unsigned polynom_order, unsigned gau
 
   // loop indices
 
-  unsigned i, j, nc;
+  unsigned i, nc;
   unsigned i_src, j_src;
 
   // define source grid
@@ -601,7 +600,7 @@ ref_value ( unsigned i_tgt, unsigned j_tgt, unsigned polynom_order, unsigned gau
 
   double coordinates_x[4], coordinates_y[4];
 
-#define MAX_POLYGON_SIZE 4
+#define MAX_POLYGON_SIZE 16
 
   struct xyz_polygon polygon[MAX_POLYGON_SIZE];
   for ( i = 0; i < MAX_POLYGON_SIZE; ++i ) {
@@ -655,17 +654,18 @@ ref_value ( unsigned i_tgt, unsigned j_tgt, unsigned polynom_order, unsigned gau
     for ( i_src = 0; i_src < 6; ++i_src ) {
 
       double xyz[3];
+      double dx = rad;
 
-      if ( ( ( vertex_x_tgt[i_tgt]   >= vertex_x_src[i_src]       &&
-               vertex_x_tgt[i_tgt]   <= vertex_x_src[i_src+1] )   ||
-             ( vertex_x_tgt[i_tgt+1] >= vertex_x_src[i_src]       &&
-               vertex_x_tgt[i_tgt+1] <= vertex_x_src[i_src+1] ) ) &&
+      if ( ( ( vertex_x_src[i_src]   >= vertex_x_tgt[i_tgt]-dx       &&
+               vertex_x_src[i_src]   <= vertex_x_tgt[i_tgt+1]+dx )   ||
+             ( vertex_x_src[i_src+1] >= vertex_x_tgt[i_tgt]-dx       &&
+               vertex_x_src[i_src+1] <= vertex_x_tgt[i_tgt+1]+dx ) ) &&
 
-           ( ( vertex_y_tgt[j_tgt]   >= vertex_y_src[j_src]       &&
-               vertex_y_tgt[j_tgt]   <= vertex_y_src[j_src+1] )   ||
-             ( vertex_y_tgt[j_tgt+1] >= vertex_y_src[j_src]       &&
-               vertex_y_tgt[j_tgt+1] <= vertex_y_src[j_src+1] ) ) ) {
-            
+           ( ( vertex_y_src[j_src]   >= vertex_y_tgt[j_tgt]-dx       &&
+               vertex_y_src[j_src]   <= vertex_y_tgt[j_tgt+1]+dx )   ||
+             ( vertex_y_src[j_src+1] >= vertex_y_tgt[j_tgt]-dx       &&
+               vertex_y_src[j_src+1] <= vertex_y_tgt[j_tgt+1]+dx ) ) ) {
+
         coordinates_x[0] = vertex_x_src[i_src  ]; coordinates_y[0] = vertex_y_src[j_src  ];
         coordinates_x[1] = vertex_x_src[i_src+1]; coordinates_y[1] = vertex_y_src[j_src  ];
         coordinates_x[2] = vertex_x_src[i_src+1]; coordinates_y[2] = vertex_y_src[j_src+1];
