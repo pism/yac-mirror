@@ -493,9 +493,12 @@ void search_on_bucket_grid_single (struct bucket_search * bucket_search,
    // generate cell->bucket dependency list
    //----------------------------------------------
 
-   find_overlapping_cells_s (grid_cell, bucket_search->bucket_grid, buckets,
-                             num_buckets, deps, deps_size, num_deps, src_index,
-                             tgts_already_touched, stack, stack_size);
+   struct bounding_circle bnd_circle;
+
+   get_cell_bounding_circle(grid_cell, &bnd_circle);
+   find_overlapping_cells_s (grid_cell, bnd_circle, bucket_search->bucket_grid,
+                             buckets, num_buckets, deps, deps_size, num_deps,
+                             src_index, tgts_already_touched, stack, stack_size);
 
    free(buckets);
 }
@@ -719,9 +722,13 @@ void bucket_search_do_cell_search_single (struct grid_search * search,
    // generate actual src to tgt grid dependencies
    //----------------------------------------------
 
-   find_overlapping_cells_s (cell, bucket_search->grid_data, initial_tgt_to_src_cells,
-                             initial_num_cells, cells, cells_size, n_cells,
-                             3, helper_array, &stack, &stack_size);
+   struct bounding_circle bnd_circle;
+
+   get_cell_bounding_circle(cell, &bnd_circle);
+   find_overlapping_cells_s (cell, bnd_circle, bucket_search->grid_data,
+                             initial_tgt_to_src_cells, initial_num_cells,
+                             cells, cells_size, n_cells, 3, helper_array,
+                             &stack, &stack_size);
                              
    //-------------
    // free memory

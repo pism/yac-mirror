@@ -142,6 +142,7 @@ void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
  * the user needs to provide initial search results that are used as a starting
  * point, which is then refined
  * @param[in]     src_cell             cell for which the search is to conducted
+ * @param[in]     src_bnd_circle       bounding circle of source cell
  * @param[in]     tgt_grid             grid on which overlapping cells are to
  *                                     be searched
  * @param[in]     initial_dep          initial search results
@@ -164,6 +165,7 @@ void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
  *          and stack
  */
 void find_overlapping_cells_s (struct grid_cell src_cell,
+                               struct bounding_circle src_bnd_circle,
                                struct grid * tgt_grid,
                                unsigned const * initial_dep,
                                unsigned num_initial_deps, unsigned ** deps,
