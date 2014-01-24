@@ -332,8 +332,28 @@ unsigned regular_cells_intersect(struct grid_cell const cell_a,
  * should be below PI/2 in lon and lat direction
  *
  **/
-int check_overlap_cells (struct grid_cell const cell_a, 
+int check_overlap_cells (struct grid_cell const cell_a,
                          struct grid_cell const cell_b) {
+
+   struct bounding_circle circle_a, circle_b;
+
+   // get the bounding circles of both cells
+   get_cell_bounding_circle(cell_a, &circle_a);
+   get_cell_bounding_circle(cell_b, &circle_b);
+
+   return check_overlap_cells2(cell_a, circle_a, cell_b, circle_b);
+}
+
+/** \brief checks whether two cells overlap
+ *
+ * the cells can be concave but the extents of the cells
+ * should be below PI/2 in lon and lat direction
+ *
+ **/
+int check_overlap_cells2 (struct grid_cell const cell_a,
+                          struct bounding_circle circle_a,
+                          struct grid_cell const cell_b,
+                          struct bounding_circle circle_b) {
 
    unsigned i, j;
 
@@ -346,12 +366,6 @@ int check_overlap_cells (struct grid_cell const cell_a,
       return regular_cells_intersect(cell_a, cell_b);
 
    } else {
-
-      struct bounding_circle circle_a, circle_b;
-
-      // get the bounding circles of both cells
-      get_cell_bounding_circle(cell_a, &circle_a);
-      get_cell_bounding_circle(cell_b, &circle_b);
 
       // check whether the cells have the potential to overlap
       if (!extents_overlap(&circle_a, &circle_b)) return 0;

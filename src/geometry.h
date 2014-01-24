@@ -85,6 +85,20 @@ struct bounding_circle {
 int check_overlap_cells (struct grid_cell const cell_a, 
                          struct grid_cell const cell_b);
 
+/**
+ * checks whether two cells overlap \n
+ * @param[in] cell_a
+ * @param[in] circle_a bounding circle of cell a
+ * @param[in] cell_b
+ * @param[in] circle_b bounding circle of cell b
+ * @return 0 if both cells do not overlap
+ * @see check_overlap_cells
+ */
+int check_overlap_cells2 (struct grid_cell const cell_a,
+                          struct bounding_circle circle_a,
+                          struct grid_cell const cell_b,
+                          struct bounding_circle circle_b);
+
 /** \example test_point_in_cell.c
  * This contains examples on how to use point_in_cell.
  */
