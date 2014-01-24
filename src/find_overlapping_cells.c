@@ -78,8 +78,7 @@ void find_overlapping_cells_s (struct grid_cell src_cell,
       // pop top element of stack
       tgt_index = (*stack)[--num_elements_on_stack];
 
-      get_grid_cell (tgt_grid, tgt_index, &tgt_grid_cell);
-      get_cell_bounding_circle(tgt_grid_cell, &tgt_bnd_circle);
+      get_grid_cell2 (tgt_grid, tgt_index, &tgt_grid_cell, &tgt_bnd_circle);
 
       // check overlap between src and tgt cell
       // TODO: this check needs to be revisited because it has problems at the
