@@ -66,6 +66,16 @@ void get_grid_cell (struct grid * grid, unsigned cell_index,
                       __FILE__, __LINE__ );
 }
 
+void get_grid_cell2 (struct grid * grid, unsigned cell_index,
+                     struct grid_cell * cell,
+                     struct bounding_circle * bnd_circle) {
+
+   if (grid->vtable->get_grid_cell2 != NULL)
+       grid->vtable->get_grid_cell2(grid, cell_index, cell, bnd_circle);
+   else
+      abort_message ( "ERROR: missing implementation for get_grid_cell2",
+                      __FILE__, __LINE__ );
+}
 
 void get_2d_grid_extent(struct grid * grid, double (* extent)[2]) {
 

@@ -46,6 +46,9 @@ static struct grid * copy_grid_unstruct(struct grid * grid);
 static void get_2d_grid_extent_unstruct(struct grid * grid, double (* extent)[2]);
 static void get_grid_cell_unstruct(struct grid * grid, unsigned cell_index,
                                    struct grid_cell * cell);
+static void get_grid_cell2_unstruct(struct grid * grid, unsigned cell_index,
+                                    struct grid_cell * cell,
+                                    struct bounding_circle * bnd_circle);
 static unsigned get_size_x_coords_unstruct(struct grid * grid);
 static unsigned get_size_y_coords_unstruct(struct grid * grid);
 static double const * get_x_coords_unstruct(struct grid * grid);
@@ -104,6 +107,7 @@ static struct grid_vtable unstruct_grid_vtable = {
    .copy                        = copy_grid_unstruct,
    .get_2d_extent               = get_2d_grid_extent_unstruct,
    .get_grid_cell               = get_grid_cell_unstruct,
+   .get_grid_cell2              = get_grid_cell2_unstruct,
    .get_size_x_coords           = get_size_x_coords_unstruct,
    .get_size_y_coords           = get_size_y_coords_unstruct,
    .get_x_coords                = get_x_coords_unstruct,
@@ -742,6 +746,14 @@ static void get_grid_cell_unstruct(struct grid * grid, unsigned cell_index,
    // set the edge type for the cell
    for (i = 0; i < cell->num_corners; ++i)
          cell->edge_type[i] = GREAT_CIRCLE;
+}
+
+static void get_grid_cell2_unstruct(struct grid * grid, unsigned cell_index,
+                                    struct grid_cell * cell,
+                                    struct bounding_circle * bnd_circle) {
+
+  get_grid_cell_unstruct(grid, cell_index, cell);
+  get_cell_bounding_circle(*cell, bnd_circle);
 }
 
 static unsigned const * get_corner_edges_unstruct(struct grid * grid, unsigned corner_index) {

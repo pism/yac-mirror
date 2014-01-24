@@ -48,6 +48,9 @@ static struct grid * copy_grid_curve2d(struct grid * grid);
 static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2]);
 static void get_grid_cell_curve2d(struct grid * grid, unsigned cell_index,
                                   struct grid_cell * cell);
+static void get_grid_cell2_curve2d(struct grid * grid, unsigned cell_index,
+                                   struct grid_cell * cell,
+                                   struct bounding_circle * bnd_circle);
 static unsigned get_size_x_coords_curve2d(struct grid * grid);
 static unsigned get_size_y_coords_curve2d(struct grid * grid);
 static void set_x_coords_curve2d(struct grid * grid, double * x_coords);
@@ -106,6 +109,7 @@ static struct grid_vtable curve2d_grid_vtable = {
    .copy                        = copy_grid_curve2d,
    .get_2d_extent               = get_2d_grid_extent_curve2d,
    .get_grid_cell               = get_grid_cell_curve2d,
+   .get_grid_cell2              = get_grid_cell2_curve2d,
    .get_size_x_coords           = get_size_x_coords_curve2d,
    .get_size_y_coords           = get_size_y_coords_curve2d,
    .get_x_coords                = get_x_coords_curve2d,
@@ -721,6 +725,14 @@ static void get_grid_cell_curve2d(struct grid * grid, unsigned cell_index,
       cell->edge_type[i] = LON_CIRCLE;
    else
       cell->edge_type[i] = GREAT_CIRCLE;
+}
+
+static void get_grid_cell2_curve2d(struct grid * grid, unsigned cell_index,
+                                   struct grid_cell * cell,
+                                   struct bounding_circle * bnd_circle) {
+
+  get_grid_cell_curve2d(grid, cell_index, cell);
+  get_cell_bounding_circle(*cell, bnd_circle);
 }
 
 static unsigned const * get_corner_edges_curve2d(struct grid * grid, unsigned corner_index) {
