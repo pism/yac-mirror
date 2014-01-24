@@ -578,29 +578,7 @@ void cell_clipping(unsigned N,
             // if there is only one intersection point
             } else if (((intersect & ((1 << 0) || (1 << 1))) != 0) &&
                        (curr_is_inside != 2) && (prev_is_inside != 2)) {
-
-                fprintf(stderr, "MoHa:\nintersect %d\n"
-                                "prev_src_point->edge_type %d"
-                                " prev_tgt_point->edge_type %d\n"
-                                "prev_is_inside %d curr_is_inside %d\n"
-                                "src edge (%.14lf %.14lf %.14lf) (%.14lf %.14lf %.14lf)\n"
-                                "tgt edge (%.14lf %.14lf %.14lf) (%.14lf %.14lf %.14lf)\n",
-                                intersect,
-                                prev_src_point->edge_type,
-                                prev_tgt_point->edge_type,
-                                prev_is_inside, curr_is_inside,
-                                prev_src_point->vec_coords[0],
-                                prev_src_point->vec_coords[1],
-                                prev_src_point->vec_coords[2],
-                                curr_src_point->vec_coords[0],
-                                curr_src_point->vec_coords[1],
-                                curr_src_point->vec_coords[2],
-                                prev_tgt_point->vec_coords[0],
-                                prev_tgt_point->vec_coords[1],
-                                prev_tgt_point->vec_coords[2],
-                                curr_tgt_point->vec_coords[0],
-                                curr_tgt_point->vec_coords[1],
-                                curr_tgt_point->vec_coords[2]);
+            
                 abort_message("ERROR: one intersection with source edge. this should"
                               " not have happened\n", __FILE__, __LINE__);
             }
