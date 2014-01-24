@@ -94,8 +94,14 @@ static void get_edge(struct grid_cell const cell, unsigned edge_index,
 int point_in_cell (struct point point, struct grid_cell cell) {
 
    struct bounding_circle bnd_circle;
-
    get_cell_bounding_circle(cell, &bnd_circle);
+
+   return point_in_cell2(point, cell, bnd_circle);
+}
+
+// checks whether a point is within a cell
+int point_in_cell2 (struct point point, struct grid_cell cell,
+                    struct bounding_circle bnd_circle) {
 
    // check whether the point is within the bounding circle of the cell;
 
@@ -229,7 +235,9 @@ int point_in_cell (struct point point, struct grid_cell cell) {
 
 // checks whether any point of cell b is inside of cell a
 static int inside (struct grid_cell const cell_a,
-                   struct grid_cell const cell_b) {
+                   struct bounding_circle circle_a,
+                   struct grid_cell const cell_b,
+                   struct bounding_circle circle_b) {
 
    unsigned i;
    struct point point;
@@ -240,14 +248,14 @@ static int inside (struct grid_cell const cell_a,
       point.lon = cell_b.coordinates_x[i];
       point.lat = cell_b.coordinates_y[i];
    
-      if (point_in_cell(point, cell_a))
+      if (point_in_cell2(point, cell_a, circle_a))
          return 1;
    }
 
    point.lon = cell_a.coordinates_x[0];
    point.lat = cell_a.coordinates_y[0];
 
-   return point_in_cell(point, cell_b);
+   return point_in_cell2(point, cell_b, circle_b);
 }
 
 static int exact (struct grid_cell const cell_a, 
@@ -371,8 +379,8 @@ int check_overlap_cells2 (struct grid_cell const cell_a,
    } else {
 
       // Test whether one point is inside the cell
-      if (inside (cell_a, cell_b)) return 1;
-      if (inside (cell_b, cell_a)) return 1;
+      if (inside (cell_a, circle_a, cell_b, circle_b)) return 1;
+      if (inside (cell_b, circle_b, cell_a, circle_a)) return 1;
 
       struct edge edge_a, edge_b;
 
