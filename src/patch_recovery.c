@@ -604,7 +604,7 @@ void set_polynomial_terms ( unsigned order, unsigned num_rows,
 void get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff,
                                    double *PT, double *b, double*a ) {
 
-  int i, info;
+  int info;
 
   int lwork = num_points * 64;
   int nrhs  = 1;
@@ -630,10 +630,6 @@ void patch_P0weights ( unsigned num_points, unsigned num_coeff,
 
   unsigned i, n, k;
   unsigned mi, mj;
-  unsigned ni, ki;
-  unsigned info;
-
-  double value = 0.0;
 
   double P[num_coeff*num_points];
   double Minv[num_coeff*num_coeff];
@@ -687,12 +683,11 @@ double patch_P0value ( unsigned num_cells, double *PtMinvPT, double *fi ) {
 double patch_value_alt1 ( unsigned num_points, unsigned num_coeff,
                           double *Pt, double *PT, double *fi ) {
 
-  unsigned i, k, n, info;
+  unsigned k, n, info;
   double value = 0.0;
 
   double P[num_points*num_coeff];
   double PTPinv[num_coeff*num_coeff];
-  double PTPinv_PT[num_coeff*num_points];
   double PTf[num_coeff];
   double PTPinv_PTf[num_coeff];
 
