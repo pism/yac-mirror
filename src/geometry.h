@@ -397,7 +397,7 @@ int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
 void get_cell_bounding_circle(struct grid_cell cell,
                               struct bounding_circle * bnd_circle);
 
-/** \example test_bnd_circle.c
+/** \example test_grid_bnd_circle.c
  * These are some examples on how to use \ref get_grid_bounding_circle.
  */
 

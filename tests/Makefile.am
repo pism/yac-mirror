@@ -2,7 +2,6 @@ test_PROGRAMS_ =							\
 	test_area.x                                                     \
 	test_bsend.x							\
 	test_bisection.x						\
-	test_bnd_circle.x						\
 	test_cell_search.x						\
 	test_clipping.x							\
 	test_communicator_local.x					\
@@ -28,6 +27,7 @@ test_PROGRAMS_ =							\
 	test_geometry.x							\
 	test_global_search.x						\
 	test_grid.x							\
+	test_grid_bnd_circle.x						\
 	test_init_final.x						\
 	test_interpolation_method.x					\
 	test_interpolation_method_avg.x					\
@@ -139,7 +139,7 @@ test_data_exchange_direct_x_SOURCES = test_data_exchange_direct.c
 
 test_data_exchange_direct_coll_x_SOURCES = test_data_exchange_direct_coll.c
 
-test_bnd_circle_x_SOURCES = test_bnd_circle.c
+test_grid_bnd_circle_x_SOURCES = test_grid_bnd_circle.c
 
 test_global_search_x_SOURCES = test_global_search.c
 

@@ -1,5 +1,5 @@
 /**
- * @file test_bnd_circle.c
+ * @file test_grid_bnd_circle.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
