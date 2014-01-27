@@ -417,11 +417,39 @@ void get_cell_circumscribe_circle_unstruct_triangle(
  * @param[in]  a          coordinates of first point (xyz)
  * @param[in]  b          coordinates of second point (xyz)
  * @param[in]  c          coordinates of thrid point (xyz)
- * @param[out] bnd_circle circumscribe circle
+ * @param[out] bnd_circle bounding circle
  * @remark it is assumed that all three edges of the triangle are great circles
  */
 void get_cell_bounding_circle_unstruct_triangle(
    double a[3], double b[3], double c[3], struct bounding_circle * bnd_circle);
+
+/**
+ * computes the circumscribe circle for a quad on the sphere
+ * @param[in]  a          coordinates of first point (xyz)
+ * @param[in]  b          coordinates of second point (xyz)
+ * @param[in]  c          coordinates of thrid point (xyz)
+ * @param[in]  d          coordinates of fourth point (xyz)
+ * @param[out] bnd_circle circumscribe circle
+ * @remark it is assumed that all edges of the quad are either circles of
+ *         longitude or latitude
+ */
+void get_cell_circumscribe_circle_reg_quad(
+   double a[3], double b[3], double c[3], double d[3],
+   struct bounding_circle * bnd_circle);
+
+/**
+ * computes the smallest bounding circle for a triangle on the sphere
+ * @param[in]  a          coordinates of first point (xyz)
+ * @param[in]  b          coordinates of second point (xyz)
+ * @param[in]  c          coordinates of thrid point (xyz)
+ * @param[in]  d          coordinates of fourth point (xyz)
+ * @param[out] bnd_circle bounding circle
+ * @remark it is assumed that all edges of the quad are either circles of
+ *         longitude or latitude
+ */
+void get_cell_bounding_circle_reg_quad(
+   double a[3], double b[3], double c[3], double d[3],
+   struct bounding_circle * bnd_circle);
 
 /** \example test_grid_bnd_circle.c
  * These are some examples on how to use \ref get_grid_bounding_circle.

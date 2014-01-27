@@ -248,9 +248,6 @@ void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
          if (bnd_circle[1].inc_angle - tol > bnd_circle[0].inc_angle)
             PUT_ERR("get_cell_bounding_circle_unstruct_triangle did not "
                     "compute smallest bounding circle\n");
-         if (bnd_circle[1].inc_angle - tol > bnd_circle[2].inc_angle)
-            PUT_ERR("get_cell_bounding_circle_unstruct_triangle did not "
-                    "compute smallest bounding circle\n");
 
          test_circle(cell, bnd_circle[0]);
          test_circle(cell, bnd_circle[1]);
@@ -300,10 +297,12 @@ void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
          double temp_coordinates_x[4];
          double temp_coordinates_y[4];
          enum edge_type edges[4];
+         double coords[4][3];
 
          for (int i = 0; i < 4; ++i) {
             temp_coordinates_x[i] = coordinates_x[(4+i*order+start)%4];
             temp_coordinates_y[i] = coordinates_y[(4+i*order+start)%4];
+            LLtoXYZ(temp_coordinates_x[i], temp_coordinates_y[i], coords[i]);
          }
 
          for (int i = 0; i < 4; ++i) {
@@ -322,11 +321,24 @@ void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
                                   .edge_type = edges,
                                   .num_corners = 4};
 
-         struct bounding_circle bnd_circle;
+         struct bounding_circle bnd_circle[3];
 
-         get_cell_bounding_circle(cell, &bnd_circle);
+         get_cell_bounding_circle(cell, bnd_circle+0);
+         get_cell_bounding_circle_reg_quad(coords[0], coords[1],
+                                           coords[2], coords[3],
+                                           bnd_circle+1);
+         get_cell_circumscribe_circle_reg_quad(coords[0], coords[1],
+                                               coords[2], coords[3],
+                                               bnd_circle+2);
 
-         test_circle(cell, bnd_circle);
+         if (bnd_circle[1].inc_angle - tol > bnd_circle[0].inc_angle)
+            PUT_ERR("get_cell_bounding_circle_reg_quad did not "
+                    "compute smallest bounding circle\n");
+
+         test_circle(cell, bnd_circle[0]);
+         test_circle(cell, bnd_circle[1]);
+         test_circle(cell, bnd_circle[2]);
+         test_cirumscribe_circle(cell, bnd_circle[2]);
       }
    }
 }

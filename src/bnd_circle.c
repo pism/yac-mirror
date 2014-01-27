@@ -132,6 +132,25 @@ static void crossproduct (double a[], double b[], double cross[]) {
   cross[2] = a[0] * b[1] - a[1] * b[0];
 }
 
+// computes the circumscribe circle of a quad on the sphere
+// it is assumed that the edges are circles of longitude and latitude
+void get_cell_circumscribe_circle_reg_quad(
+   double a[3], double b[3], double c[3], double d[3],
+   struct bounding_circle * bnd_circle) {
+
+   get_cell_circumscribe_circle_unstruct_triangle(a, b, c, bnd_circle);
+}
+
+// computes the bounding circle of a quad on the sphere
+// it is assumed that the edges are circles of longitude and latitude
+void get_cell_bounding_circle_reg_quad(
+   double a[3], double b[3], double c[3], double d[3],
+   struct bounding_circle * bnd_circle) {
+
+   get_cell_circumscribe_circle_unstruct_triangle(a, b, c, bnd_circle);
+   bnd_circle->inc_angle += tol;
+}
+
 // computes the circumscribe circle of a triangle on the sphere
 // it is assumed that all edges are great circles
 void get_cell_circumscribe_circle_unstruct_triangle(
