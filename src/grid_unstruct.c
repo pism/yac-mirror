@@ -752,8 +752,15 @@ static void get_grid_cell2_unstruct(struct grid * grid, unsigned cell_index,
                                     struct grid_cell * cell,
                                     struct bounding_circle * bnd_circle) {
 
-  get_grid_cell_unstruct(grid, cell_index, cell);
-  get_cell_bounding_circle(*cell, bnd_circle);
+   get_grid_cell_unstruct(grid, cell_index, cell);
+   if (cell->num_corners == 3) {
+      double coords[3][3];
+      for (int i = 0; i < 3; ++i)
+         LLtoXYZ(cell->coordinates_x[i], cell->coordinates_y[i], coords[i]);
+      get_cell_bounding_circle_unstruct_triangle(coords[0], coords[1],
+                                                 coords[2], bnd_circle);
+   } else
+      get_cell_bounding_circle(*cell, bnd_circle);
 }
 
 static unsigned const * get_corner_edges_unstruct(struct grid * grid, unsigned corner_index) {
