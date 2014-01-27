@@ -389,6 +389,10 @@ int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
                    enum edge_type edge_type_b, double c[3], double d[3],
                    double p[3], double q[3]);
 
+/** \example test_cell_bnd_circle.c
+ * These are some examples on how to use \ref get_cell_bounding_circle.
+ */
+
 /**
  * gets the bounding circle for a grid cell
  * @param[in] cell grid cell (coordinates have to be in radian)
@@ -396,6 +400,28 @@ int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
  */
 void get_cell_bounding_circle(struct grid_cell cell,
                               struct bounding_circle * bnd_circle);
+
+/**
+ * computes the circumscribe circle for a triangle on the sphere
+ * @param[in]  a          coordinates of first point (xyz)
+ * @param[in]  b          coordinates of second point (xyz)
+ * @param[in]  c          coordinates of thrid point (xyz)
+ * @param[out] bnd_circle circumscribe circle
+ * @remark it is assumed that all three edges of the triangle are great circles
+ */
+void get_cell_circumscribe_circle_unstruct_triangle(
+   double a[3], double b[3], double c[3], struct bounding_circle * bnd_circle);
+
+/**
+ * computes the smallest bounding circle for a triangle on the sphere
+ * @param[in]  a          coordinates of first point (xyz)
+ * @param[in]  b          coordinates of second point (xyz)
+ * @param[in]  c          coordinates of thrid point (xyz)
+ * @param[out] bnd_circle circumscribe circle
+ * @remark it is assumed that all three edges of the triangle are great circles
+ */
+void get_cell_bounding_circle_unstruct_triangle(
+   double a[3], double b[3], double c[3], struct bounding_circle * bnd_circle);
 
 /** \example test_grid_bnd_circle.c
  * These are some examples on how to use \ref get_grid_bounding_circle.

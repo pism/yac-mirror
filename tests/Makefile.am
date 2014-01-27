@@ -2,6 +2,7 @@ test_PROGRAMS_ =							\
 	test_area.x                                                     \
 	test_bsend.x							\
 	test_bisection.x						\
+	test_cell_bnd_circle.x						\
 	test_cell_search.x						\
 	test_clipping.x							\
 	test_communicator_local.x					\
@@ -182,6 +183,8 @@ test_interpolation_method_nnn_parallel_x_SOURCES = test_interpolation_method_nnn
 test_geometry_x_SOURCES = test_geometry.c
 
 test_couple_config_x_SOURCES = test_couple_config.c
+
+test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
 	-I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) -I$(srcdir)/../src/xml -I$(srcdir)/../src/mtime/include

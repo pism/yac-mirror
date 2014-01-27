@@ -123,6 +123,131 @@ static void normalise_vector(double v[]) {
    v[2] *= norm;
 }
 
+static void crossproduct (double a[], double b[], double cross[]) {
+
+/* cross-product in cartesian coordinates */
+
+  cross[0] = a[1] * b[2] - a[2] * b[1];
+  cross[1] = a[2] * b[0] - a[0] * b[2];
+  cross[2] = a[0] * b[1] - a[1] * b[0];
+}
+
+// computes the circumscribe circle of a triangle on the sphere
+// it is assumed that all edges are great circles
+void get_cell_circumscribe_circle_unstruct_triangle(
+   double a[3], double b[3], double c[3],
+   struct bounding_circle * bnd_circle) {
+
+   double ab[3] = {a[0]-b[0], a[1]-b[1], a[2]-b[2]},
+          ac[3] = {b[0]-c[0], b[1]-c[1], b[2]-c[2]};
+
+   crossproduct(ab, ac, bnd_circle->base_vector);
+   normalise_vector(bnd_circle->base_vector);
+
+   double angle = get_vector_angle(bnd_circle->base_vector, a);
+
+   if (angle > M_PI_2) {
+      bnd_circle->base_vector[0] = -bnd_circle->base_vector[0];
+      bnd_circle->base_vector[1] = -bnd_circle->base_vector[1];
+      bnd_circle->base_vector[2] = -bnd_circle->base_vector[2];
+      angle = get_vector_angle(bnd_circle->base_vector, a);
+   }
+
+   XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
+           bnd_circle->base_point+1);
+   bnd_circle->inc_angle = get_vector_angle(bnd_circle->base_vector, a);
+}
+
+// computes the bounding circle of a triangle on the sphere
+// it is assumed that all edges are great circles
+void get_cell_bounding_circle_unstruct_triangle(
+   double a[3], double b[3], double c[3],
+   struct bounding_circle * bnd_circle) {
+
+   double ab[3] = {a[0]-b[0], a[1]-b[1], a[2]-b[2]},
+          bc[3] = {b[0]-c[0], b[1]-c[1], b[2]-c[2]},
+          ca[3] = {c[0]-a[0], c[1]-a[1], c[2]-a[2]};
+
+   double length_ab = ab[0]*ab[0] + ab[1]*ab[1] + ab[2]*ab[2],
+          length_bc = bc[0]*bc[0] + bc[1]*bc[1] + bc[2]*bc[2],
+          length_ca = ca[0]*ca[0] + ca[1]*ca[1] + ca[2]*ca[2];
+
+   int flag = 0;
+
+   if (length_ab > length_bc) flag |= 1;
+   if (length_ab > length_ca) flag |= 2;
+   if (length_bc > length_ca) flag |= 4;
+
+   double * longest_edge_start;
+   double * longest_edge;
+   double longest_edge_length;
+   double * other_point;
+
+   // find longest edge
+   switch (flag) {
+      case (7): // edge AB is the longest one
+      case (3):
+
+         longest_edge_start = b;
+         longest_edge = ab;
+         longest_edge_length = length_ab;
+         other_point = c;
+         break;
+
+      case (6): // edge BC is the longest one
+      case (4):
+
+         longest_edge_start = c;
+         longest_edge = bc;
+         longest_edge_length = length_bc;
+         other_point = a;
+         break;
+
+      case (1): // edge CA is the longest one
+      case (0):
+
+         longest_edge_start = a;
+         longest_edge = ca;
+         longest_edge_length = length_ca;
+         other_point = b;
+         break;
+
+      default:
+         abort_message("internal error", __FILE__, __LINE__);
+         // this function should never reach this point...
+   };
+
+   // compute middle point
+   double longest_edge_middle_point[3] = {longest_edge_start[0] + longest_edge[0]*0.5,
+                                          longest_edge_start[1] + longest_edge[1]*0.5,
+                                          longest_edge_start[2] + longest_edge[2]*0.5};
+
+   double other_point_distance = (longest_edge_middle_point[0] - other_point[0]) *
+                                 (longest_edge_middle_point[0] - other_point[0]) +
+                                 (longest_edge_middle_point[1] - other_point[1]) *
+                                 (longest_edge_middle_point[1] - other_point[1]) +
+                                 (longest_edge_middle_point[2] - other_point[2]) *
+                                 (longest_edge_middle_point[2] - other_point[2]);
+
+   // if the other point would be included
+   if (longest_edge_length >= 4.0*other_point_distance) {
+
+      bnd_circle->base_vector[0] = longest_edge_middle_point[0];
+      bnd_circle->base_vector[1] = longest_edge_middle_point[1];
+      bnd_circle->base_vector[2] = longest_edge_middle_point[2];
+      XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
+              bnd_circle->base_point+1);
+      bnd_circle->inc_angle = get_vector_angle(bnd_circle->base_vector,
+                                               longest_edge_start);
+      bnd_circle->inc_angle += tol;
+
+   // else compute circumscribe circle for all three points
+   }  else {
+      get_cell_circumscribe_circle_unstruct_triangle(a, b, c, bnd_circle);
+      bnd_circle->inc_angle += tol;
+   }
+}
+
 void get_cell_bounding_circle(struct grid_cell cell,
                               struct bounding_circle * bnd_circle) {
 
