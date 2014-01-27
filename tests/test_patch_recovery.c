@@ -347,7 +347,6 @@ int main (void) {
                                   2.0, 2.0, 2.0 }; */
 
   struct xyz_triangle cell[NUM_CELLS];
-  int ci;
 
   for ( i = 0; i < 2*(num_cells-1); ++i ) node_coordinates[i] *= cscale;
   for ( i = 0; i < num_cells; ++i ) cell_value[i] *= fscale;

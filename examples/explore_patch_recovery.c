@@ -284,7 +284,6 @@ int main () {
         /* Here we now loop over a whole set of target points all of which are located inside source element 7 */
 
         count = 0;
-        double *target_pterm;
 
         unsigned nbr_coeff = get_num_polynomial_coefficients ( polynom_order );
 
