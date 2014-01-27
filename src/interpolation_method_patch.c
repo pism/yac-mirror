@@ -155,7 +155,7 @@ struct weight_provenance {
                                 //!< the master) that have cells, which have
                                 //!< an overlap with the target cell (this is
                                 //!< only available on the respective master)
-  int num_overlaps;             //!< total number of overlaps
+  unsigned num_overlaps;        //!< total number of overlaps
   struct overlap * overlaps;    //!< array containing information on all
                                 //!< overlaps
   double * weight;              //!< source cell partial weights
@@ -617,7 +617,7 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
 
         // if a cell is to be removed
 
-        for ( j = 0; j < data->weight_provenance[i].num_overlaps; ++j ) {
+        for (j = 0; j < data->weight_provenance[i].num_overlaps; ++j ) {
           free(data->weight_provenance[i].overlaps[j].SourceCell.edge_type);
           free(data->weight_provenance[i].overlaps[j].SourceCell.coordinates_x);
           free(data->weight_provenance[i].overlaps[j].SourceCell.coordinates_y);
@@ -747,7 +747,7 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
 
   num_src_per_tgt = malloc(*(data->num_interpolated_cells) * sizeof(*num_src_per_tgt));
 
-  int num_total_weights = 0;
+  unsigned num_total_weights = 0;
 
   struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
   int comm_rank = get_comm_rank(*comm);
@@ -1324,7 +1324,8 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
               }
            }
 
-           remove_overlaps ( weight_provenance[n].overlaps, &weight_provenance[n].num_overlaps );
+           remove_overlaps ( weight_provenance[n].overlaps,
+                             &weight_provenance[n].num_overlaps );
         }
 
         else {
@@ -1523,7 +1524,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                       temp_overlaps[i].local_cell_id = -1;
           } else {
              if ( !is_halo_value ( domain, temp_overlaps[i].subdomain_id, CELL,
-                   temp_overlaps[i].local_cell_id, &temp_overlaps[i].rank ) )
+                                   temp_overlaps[i].local_cell_id,
+                                   (unsigned*)&temp_overlaps[i].rank ) )
                 temp_overlaps[i].rank = comm_rank;
              last_valid_id = temp_overlaps[i].global_cell_id;
           }
