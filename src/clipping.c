@@ -273,8 +273,6 @@ void cell_clipping(unsigned N,
 
   nct = target_cell.num_corners;
 
-  norm_vec = malloc(3 * nct * sizeof(*norm_vec));
-
   enum cell_type tgt_cell_type = get_cell_type(target_cell);
 
   if (tgt_cell_type == MIXED_CELL)
@@ -286,8 +284,17 @@ void cell_clipping(unsigned N,
   init_point_list(&target_list);
   generate_point_list(&target_list, target_cell);
 
+  // if there is no target cell (e.g. if all edges of target cell have a length
+  // of zero)
+  if (target_list.first == NULL) {
+    free_point_list(&target_list);
+    return;
+  }
+
   struct point_list_element * prev_tgt_point = target_list.first;
   struct point_list_element * curr_tgt_point = target_list.first->next;
+
+  norm_vec = malloc(3 * nct * sizeof(*norm_vec));
 
   // compute norm vectors for all edges
   // or for lat circle edges a special z value

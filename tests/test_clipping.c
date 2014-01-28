@@ -4179,6 +4179,33 @@ int main (void) {
       2);
   }
 
+#ifdef VERBOSE
+  printf ("\n 14.6) example in which all coordinates are 0 (occurred in a test"
+          " of Uwe due to erroneous input data) \n\n");
+#endif
+
+  {
+    test_clipping(
+      // input cells
+
+      (struct grid_cell[2]){{.coordinates_x = (double[]){0, 0, 0, 0},
+                             .coordinates_y = (double[]){0, 0, 0, 0},
+
+                             .edge_type = latlon_edges,
+                             .num_corners = 4},
+                            {.coordinates_x = (double[]){0, 0, 0},
+                             .coordinates_y = (double[]){0, 0, 0},
+                             .edge_type = gc_edges,
+                             .num_corners = 3}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = NULL,
+                            .coordinates_y = NULL,
+                            .edge_type = NULL,
+                            .num_corners = 0}},
+      // number of reference cells
+      1);
+  }
+
   return TEST_EXIT_CODE;
 }
 
