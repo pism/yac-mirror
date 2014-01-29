@@ -247,8 +247,124 @@ int main (void) {
    ret_val = gcxlatc_vec (a, b, c, d, p, q);
 
    if (ret_val != 0)
-    PUT_ERR("error in ret_val (should have been zero)\n");
+     PUT_ERR("error in ret_val (should have been zero)\n");
 
+   //---------------
+   // setup
+   //---------------
+   // the great circle edge has a length of zero and has no intersection with
+   // the circle of latitude
+   LLtoXYZ_deg(30, 50, a);
+   LLtoXYZ_deg(30, 70, b);
+   LLtoXYZ_deg(10, 60, c);
+   LLtoXYZ_deg(40, 60, d);
+
+   loncxlatc_vec(a, b, c, d, ref_p, ref_q);
+
+
+   LLtoXYZ_deg(30, 70, a);
+   LLtoXYZ_deg(30, 70, b);
+   LLtoXYZ_deg(10, 60, c);
+   LLtoXYZ_deg(20, 60, d);
+
+   ref_ret_value = 0;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxlatc_vec (a, b, c, d, p, q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   //---------------
+   // setup
+   //---------------
+   // the great circle edge has a length of zero and an intersection with
+   // the circle of latitude
+
+   LLtoXYZ_deg(15, -30, a);
+   LLtoXYZ_deg(15, 30, b);
+   LLtoXYZ_deg(10, 10, c);
+   LLtoXYZ_deg(20, 10, d);
+
+   loncxlatc_vec(a, b, c, d, ref_p, ref_q);
+   
+   LLtoXYZ_deg(15, 10, a);
+   LLtoXYZ_deg(15, 10, b);
+   LLtoXYZ_deg(10, 10, c);
+   LLtoXYZ_deg(20, 10, d);
+
+   ref_ret_value = 1 + 4;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxlatc_vec (a, b, c, d, p, q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   //---------------
+   // setup
+   //---------------
+   // the latitude circle edge has a length of zero and has no intersection with
+   // the great circle edge
+   LLtoXYZ_deg(-5, -5, a);
+   LLtoXYZ_deg(5, 5, b);
+   LLtoXYZ_deg(10, 89, c);
+   LLtoXYZ_deg(10, 89, d);
+
+   ref_ret_value = -1;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxlatc_vec (a, b, c, d, p, q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   //---------------
+   // setup
+   //---------------
+   // the latitude circle edge has a length of zero and has no intersection with
+   // the great circle edge
+   LLtoXYZ_deg(-5, -5, a);
+   LLtoXYZ_deg(5, 5, b);
+   LLtoXYZ_deg(10, 0, c);
+   LLtoXYZ_deg(10, 0, d);
+
+   LLtoXYZ_deg(0, 0, ref_p);
+   LLtoXYZ_deg(0+180, 0, ref_q);
+
+   ref_ret_value = 1;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxlatc_vec (a, b, c, d, p, q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+
+   //---------------
+   // setup
+   //---------------
+   // the latitude circle edge has a length of zero and has an intersection with
+   // the great circle edge
+   LLtoXYZ_deg(-5, -5, a);
+   LLtoXYZ_deg(5, 5, b);
+   LLtoXYZ_deg(0, 0, c);
+   LLtoXYZ_deg(0, 0, d);
+
+   LLtoXYZ_deg(0, 0, ref_p);
+   LLtoXYZ_deg(0+180, 0, ref_q);
+
+   ref_ret_value = 1 + 4;
+
+   //---------------
+   // testing
+   //---------------
+   ret_val = gcxlatc_vec (a, b, c, d, p, q);
+
+   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
 
    return TEST_EXIT_CODE;
 }

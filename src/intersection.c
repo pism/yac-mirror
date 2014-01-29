@@ -1249,56 +1249,7 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
    // if the great circle is the equator
    if (fabs(a[2]) < tol && fabs(b[2]) < tol) {
 
-      // if the circle of latitude is also the equator
-      if (fabs(c[2]) < tol) {
-
-         result |= 16;
-
-         double cross_ab[3], cross_cd[3];
-
-         crossproduct(c, d, cross_cd);
-
-         int a_between_cd, b_between_cd, c_between_ab, d_between_ab;
-
-         a_between_cd = vector_is_between(c, d, a, cross_cd);
-         b_between_cd = vector_is_between(c, d, b, cross_cd);
-         c_between_ab = vector_is_between(a, b, c, cross_ab);
-         d_between_ab = vector_is_between(a, b, d, cross_ab);
-
-         if (a_between_cd) {
-
-            p[0] = a[0], p[1] = a[1], p[2] = a[2];
-
-            result |= 1 + 2 + 4 + 8;
-
-            if (b_between_cd) q[0] = b[0], q[1] = b[1], q[2] = b[2];
-            else if (c_between_ab) q[0] = c[0], q[1] = c[1], q[2] = c[2];
-            else if (d_between_ab) q[0] = d[0], q[1] = d[1], q[2] = d[2];
-            else abort_message("internal error", __FILE__, __LINE__);
-
-         } else if (b_between_cd) {
-
-            p[0] = b[0], p[1] = b[1], p[2] = b[2];
-
-            result |= 1 + 2 + 4 + 8;
-
-            if (c_between_ab) q[0] = c[0], q[1] = c[1], q[2] = c[2];
-            else if (d_between_ab) q[0] = d[0], q[1] = d[1], q[2] = d[2];
-            else abort_message("internal error", __FILE__, __LINE__);
-
-         } else if (c_between_ab && d_between_ab) {
-
-            p[0] = c[0], p[1] = c[1], p[2] = c[2];
-            q[0] = d[0], q[1] = d[1], q[2] = d[2];
-
-            result |= 1 + 2 + 4 + 8;
-
-         } else {
-
-            p[0] = c[0], p[1] = c[1], p[2] = c[2];
-            q[0] = d[0], q[1] = d[1], q[2] = d[2];
-         }
-      }
+      return latcxlatc_vec(a, b, c, d, p, q);
 
    // if the great circle is  a circle of longitude
    } else if (scale < tol || fabs(cross_ab[2]/scale) < tol) {
