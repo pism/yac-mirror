@@ -307,6 +307,173 @@ int main (void) {
       test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
    }
 
+   for (int i = 0; i < 8; ++i) {
+
+      double lat_coords[2][2] = {{-10, 10}, {0, 0}};
+
+      //---------------
+      // setup
+      //---------------
+      // two circles of longitude on different planes that do not intersect
+      // one of the circles has length zero
+
+      // simple example
+      LLtoXYZ_deg(0, lat_coords[i>>2][i&1], a);
+      LLtoXYZ_deg(0, lat_coords[i>>2][(i&1)^1], b);
+      LLtoXYZ_deg(10, lat_coords[(i>>2)^1][(i>>1)&1], c);
+      LLtoXYZ_deg(10, lat_coords[(i>>2)^1][((i>>1)&1)^1], d);
+
+      LLtoXYZ_deg(0, 90, ref_p);
+      LLtoXYZ_deg(0, -90, ref_q);
+      ref_ret_value = 0;
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = loncxlonc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
+   for (int i = 0; i < 8; ++i) {
+
+      double lat_coords[2][2] = {{10, 10}, {0, 0}};
+
+      //---------------
+      // setup
+      //---------------
+      // two circles of longitude on different planes that do not intersect
+      // both circles have length zero
+
+      // simple example
+      LLtoXYZ_deg(0, lat_coords[i>>2][i&1], a);
+      LLtoXYZ_deg(0, lat_coords[i>>2][(i&1)^1], b);
+      LLtoXYZ_deg(10, lat_coords[(i>>2)^1][(i>>1)&1], c);
+      LLtoXYZ_deg(10, lat_coords[(i>>2)^1][((i>>1)&1)^1], d);
+
+      LLtoXYZ_deg(0, 90, ref_p);
+      LLtoXYZ_deg(0, -90, ref_q);
+      ref_ret_value = 0;
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = loncxlonc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
+   for (int i = 0; i < 8; ++i) {
+
+      double lat_coords[2][2] = {{10, 10}, {0, 0}};
+
+      //---------------
+      // setup
+      //---------------
+      // two circles of longitude on the same planes but do not intersect
+      // both circles have length zero
+
+      // simple example
+      LLtoXYZ_deg(0, lat_coords[i>>2][i&1], a);
+      LLtoXYZ_deg(0, lat_coords[i>>2][(i&1)^1], b);
+      LLtoXYZ_deg(0, lat_coords[(i>>2)^1][(i>>1)&1], c);
+      LLtoXYZ_deg(0, lat_coords[(i>>2)^1][((i>>1)&1)^1], d);
+
+      LLtoXYZ_deg(0, 90, ref_p);
+      LLtoXYZ_deg(0, -90, ref_q);
+      ref_ret_value = circles_are_identically;
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = loncxlonc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
+   {
+      //---------------
+      // setup
+      //---------------
+      // two circles of longitude on the same planes but do not intersect
+      // both circles have length zero
+
+      // simple example
+      LLtoXYZ_deg(0, 0, a);
+      LLtoXYZ_deg(0, 0, b);
+      LLtoXYZ_deg(0, 0, c);
+      LLtoXYZ_deg(0, 0, d);
+
+      LLtoXYZ_deg(0, 0, ref_p);
+      LLtoXYZ_deg(0, 0, ref_q);
+      ref_ret_value = circles_are_identically + p_between_ab + p_between_cd +
+                      q_between_ab + q_between_cd;
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = loncxlonc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
+   for (int i = 0; i < 4; ++i) {
+
+      double lat_coords[2] = {-90, 90};
+
+      //---------------
+      // setup
+      //---------------
+      // two circles of longitude, both have length zero and are on the poles
+
+      // simple example
+      LLtoXYZ_deg(0, lat_coords[i&1], a);
+      LLtoXYZ_deg(0, lat_coords[i&1], b);
+      LLtoXYZ_deg(90, lat_coords[i>>1], c);
+      LLtoXYZ_deg(90, lat_coords[i>>1], d);
+
+      LLtoXYZ_deg(0, lat_coords[i&1], ref_p);
+      LLtoXYZ_deg(0, lat_coords[i>>1], ref_q);
+      ref_ret_value = circles_are_identically +
+                      p_between_ab + q_between_cd + 
+                      (((i&1)==(i>>1))?(q_between_ab+p_between_cd):0);
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = loncxlonc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
+   for (int i = 0; i < 8; ++i) {
+
+      double lat_coords[2][2] = {{-10, 10}, {90, 90}};
+
+      //---------------
+      // setup
+      //---------------
+      // two circles of longitude, one has length zero and is on the pole
+
+      // simple example
+      LLtoXYZ_deg(0, lat_coords[i>>2][i&1], a);
+      LLtoXYZ_deg(0, lat_coords[i>>2][(i&1)^1], b);
+      LLtoXYZ_deg(10, lat_coords[(i>>2)^1][(i>>1)&1], c);
+      LLtoXYZ_deg(10, lat_coords[(i>>2)^1][((i>>1)&1)^1], d);
+
+      LLtoXYZ_deg(0, 90, ref_p);
+      LLtoXYZ_deg(0, -90, ref_q);
+      ref_ret_value = circles_are_identically +
+                      ((i>>2)?p_between_ab:p_between_cd);
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = loncxlonc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
    return TEST_EXIT_CODE;
 }
 
@@ -333,8 +500,6 @@ void test_results(double p[3], double q[3], int ret_val,
 
       return;
    }
-
-   if (test_points(p, q)) PUT_ERR("error p and q are identically\n")
 
    if ((ret_val & identically_circles) ^ (ref_ret_value & identically_circles))
       PUT_ERR("error in ret_val (identically circles)\n")
@@ -369,7 +534,7 @@ void test_results(double p[3], double q[3], int ret_val,
       }
    }
 
-   if (num_matching_points != 2) {
+   if (num_matching_points < 2) {
       PUT_ERR("p and/or q did not match\n")
    }
 

@@ -57,6 +57,14 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
    (a, b, p are in the same plane AB)
    e_ab is the crossproduct of a and b */
 
+   // if a and b are the same point
+   if (fabs(e_ab[0]) < tol && fabs(e_ab[1]) < tol && fabs(e_ab[2]) < tol) {
+
+      return fabs(a[0]-p[0]) < tol &&
+             fabs(a[1]-p[1]) < tol &&
+             fabs(a[2]-p[2]) < tol;
+   }
+
    double cross_ap, cross_pb; // we only need one element of the cross product
    int needed_index;
 
@@ -790,94 +798,108 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
    crossproduct(a, b, cross_ab);
    crossproduct(c, d, cross_cd);
 
-   double norm_cross_ab[3], norm_cross_cd[3];
+   double abs_norm_cross_ab[2], abs_norm_cross_cd[2];
 
-   norm_cross_ab[2] = 0;
-   norm_cross_cd[2] = 0;
+   // abs_norm_cross_ab[2] = 0;
+   // abs_norm_cross_cd[2] = 0;
 
-   if (fabs(cross_ab[0]) < tol) {
-      norm_cross_ab[0] = 0;
-      norm_cross_ab[1] = (cross_ab[1] > 0) ? 1 : -1;
-   } else if (fabs(cross_ab[1]) < tol) {
-      norm_cross_ab[0] = (cross_ab[0] > 0) ? 1 : -1;
-      norm_cross_ab[1] = 0;
+   double * ref_point;
+
+   ref_point = (fabs(a[2]) > fabs(b[2]))?b:a;
+   // if both points are at the pole
+   if (fabs(ref_point[2]) > 1.0-tol) {
+      abs_norm_cross_ab[0] = 1;
+      abs_norm_cross_ab[1] = 0;
+      ret_value |= 16;
    } else {
-      double scale = 1.0 / sqrt(cross_ab[0] * cross_ab[0] + cross_ab[1] * cross_ab[1]);
-      norm_cross_ab[0] = cross_ab[0] * scale;
-      norm_cross_ab[1] = cross_ab[1] * scale;
+      double scale = 1.0 / sqrt(ref_point[0]*ref_point[0] +
+                                ref_point[1]*ref_point[1]);
+      abs_norm_cross_ab[0] = ref_point[1] * scale;
+      abs_norm_cross_ab[1] = ref_point[0] * scale;
+      if (abs_norm_cross_ab[0] < 0) {
+         abs_norm_cross_ab[0] *= -1.0;
+         abs_norm_cross_ab[1] *= -1.0;
+      }
    }
 
-   if (fabs(cross_cd[0]) < tol) {
-      norm_cross_cd[0] = 0;
-      norm_cross_cd[1] = (cross_cd[1] > 0) ? 1 : -1;
-   } else if (fabs(cross_cd[1]) < tol) {
-      norm_cross_cd[0] = (cross_cd[0] > 0) ? 1 : -1;
-      norm_cross_cd[1] = 0;
+   ref_point = (fabs(c[2]) > fabs(d[2]))?d:c;
+   // if both points are at the pole
+   if (fabs(ref_point[2]) > 1.0-tol) {
+      abs_norm_cross_cd[0] = 1;
+      abs_norm_cross_cd[1] = 0;
+      ret_value |= 16;
    } else {
-      double scale = 1.0 / sqrt(cross_cd[0] * cross_cd[0] + cross_cd[1] * cross_cd[1]);
-      norm_cross_cd[0] = cross_cd[0] * scale;
-      norm_cross_cd[1] = cross_cd[1] * scale;
+      double scale = 1.0 / sqrt(ref_point[0]*ref_point[0] +
+                                ref_point[1]*ref_point[1]);
+      abs_norm_cross_cd[0] = ref_point[1] * scale;
+      abs_norm_cross_cd[1] = ref_point[0] * scale;
+      if (abs_norm_cross_cd[0] < 0) {
+         abs_norm_cross_cd[0] *= -1.0;
+         abs_norm_cross_cd[1] *= -1.0;
+      }
    }
 
    // if both edges are on the same circle of longitude
-   if ((fabs(norm_cross_ab[0] - norm_cross_cd[0]) < tol &&
-        fabs(norm_cross_ab[1] - norm_cross_cd[1]) < tol) ||
-       (fabs(norm_cross_ab[0] + norm_cross_cd[0]) < tol &&
-        fabs(norm_cross_ab[1] + norm_cross_cd[1]) < tol)) {
+   if (fabs(abs_norm_cross_ab[0] - abs_norm_cross_cd[0]) < tol &&
+       fabs(abs_norm_cross_ab[1] - abs_norm_cross_cd[1]) < tol) {
 
       ret_value |= 16;
 
       int a_between_cd, b_between_cd, c_between_ab, d_between_ab;
 
-      a_between_cd = vector_is_between(c, d, a, cross_cd);
-      b_between_cd = vector_is_between(c, d, b, cross_cd);
-      c_between_ab = vector_is_between(a, b, c, cross_ab);
-      d_between_ab = vector_is_between(a, b, d, cross_ab);
+      a_between_cd = vector_is_between(c, d, a, cross_cd) << 0;
+      b_between_cd = vector_is_between(c, d, b, cross_cd) << 1;
+      c_between_ab = vector_is_between(a, b, c, cross_ab) << 2;
+      d_between_ab = vector_is_between(a, b, d, cross_ab) << 3;
 
-      if (a_between_cd) {
+      switch (a_between_cd + b_between_cd + c_between_ab + d_between_ab) {
 
-         p[0] = a[0], p[1] = a[1], p[2] = a[2];
-
-         ret_value |= 1 + 2 + 4 + 8;
-
-         if (b_between_cd) q[0] = b[0], q[1] = b[1], q[2] = b[2];
-         else if (c_between_ab) q[0] = c[0], q[1] = c[1], q[2] = c[2];
-         else if (d_between_ab) q[0] = d[0], q[1] = d[1], q[2] = d[2];
-         else abort_message("internal error", __FILE__, __LINE__);
-
-      } else if (b_between_cd) {
-
-         p[0] = b[0], p[1] = b[1], p[2] = b[2];
-
-         ret_value |= 1 + 2 + 4 + 8;
-
-         if (c_between_ab) q[0] = c[0], q[1] = c[1], q[2] = c[2];
-         else if (d_between_ab) q[0] = d[0], q[1] = d[1], q[2] = d[2];
-         else abort_message("internal error", __FILE__, __LINE__);
-
-      } else if (c_between_ab && d_between_ab) {
-
-         p[0] = c[0], p[1] = c[1], p[2] = c[2];
-         q[0] = d[0], q[1] = d[1], q[2] = d[2];
-
-         ret_value |= 1 + 2 + 4 + 8;
-
-      } else {
-
-         p[0] = 0, p[1] = 0, p[2] = 1;
-         q[0] = 0, q[1] = 0, q[2] = -1;
+         case (0):
+            p[0] = 0, p[1] = 0, p[2] = 1;
+            q[0] = 0, q[1] = 0, q[2] = -1;
+            break;
+         case (1+2):
+            p[0] = a[0], p[1] = a[1], p[2] = a[2];
+            q[0] = b[0], q[1] = b[1], q[2] = b[2];
+            break;
+         case (1+4):
+            p[0] = a[0], p[1] = a[1], p[2] = a[2];
+            q[0] = c[0], q[1] = c[1], q[2] = c[2];
+            break;
+         case (1+8):
+            p[0] = a[0], p[1] = a[1], p[2] = a[2];
+            q[0] = d[0], q[1] = d[1], q[2] = d[2];
+            break;
+         case (2+4):
+            p[0] = b[0], p[1] = b[1], p[2] = b[2];
+            q[0] = c[0], q[1] = c[1], q[2] = c[2];
+            break;
+         case (2+8):
+            p[0] = b[0], p[1] = b[1], p[2] = b[2];
+            q[0] = d[0], q[1] = d[1], q[2] = d[2];
+            break;
+         case (4+8):
+            p[0] = c[0], p[1] = c[1], p[2] = c[2];
+            q[0] = d[0], q[1] = d[1], q[2] = d[2];
+            break;
+         case (1+2+4+8):
+            p[0] = a[0], p[1] = a[1], p[2] = a[2];
+            q[0] = a[0], q[1] = a[1], q[2] = a[2];
+            break;
+         default:
+            abort_message("internal error", __FILE__, __LINE__);
       }
 
    } else {
 
       p[0] = 0, p[1] = 0; p[2] = 1;
       q[0] = 0, q[1] = 0; q[2] = -1;
-
-      if (vector_is_between(a, b, p, cross_ab)) ret_value |= 1;
-      if (vector_is_between(a, b, q, cross_ab)) ret_value |= 2;
-      if (vector_is_between(c, d, p, cross_cd)) ret_value |= 4;
-      if (vector_is_between(c, d, q, cross_cd)) ret_value |= 8;
    }
+
+   if (vector_is_between(a, b, p, cross_ab)) ret_value |= 1;
+   if (vector_is_between(a, b, q, cross_ab)) ret_value |= 2;
+   if (vector_is_between(c, d, p, cross_cd)) ret_value |= 4;
+   if (vector_is_between(c, d, q, cross_cd)) ret_value |= 8;
 
    return ret_value;
 }
