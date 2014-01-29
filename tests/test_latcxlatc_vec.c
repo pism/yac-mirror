@@ -250,6 +250,82 @@ int main (void) {
       test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
    }
 
+   for (int i = 0; i < 2; ++i) {
+
+      double lat_coords[2] = {-10, 10};
+
+      //---------------
+      // setup
+      //---------------
+      // two circles of latitude on different planes with length zero
+
+      // simple example
+      LLtoXYZ_deg(45, lat_coords[i], a);
+      LLtoXYZ_deg(45, lat_coords[i], b);
+      LLtoXYZ_deg(90, lat_coords[i^1], c);
+      LLtoXYZ_deg(90, lat_coords[i^1], d);
+
+      ref_ret_value = -1;
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = latcxlatc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
+   {
+      //---------------
+      // setup
+      //---------------
+      // two circles of latitude on the same plane that do not intersect
+      // with length zero
+
+      // simple example
+      LLtoXYZ_deg(45, 10, a);
+      LLtoXYZ_deg(45, 10, b);
+      LLtoXYZ_deg(90, 10, c);
+      LLtoXYZ_deg(90, 10, d);
+
+      LLtoXYZ_deg(45, 10, ref_p);
+      LLtoXYZ_deg(45+180, 10, ref_q);
+      ref_ret_value = p_between_ab + circles_are_identically;
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = latcxlatc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
+   {
+      //---------------
+      // setup
+      //---------------
+      // two circles of latitude on the same plane that do intersect
+      // with length zero
+
+      // simple example
+      LLtoXYZ_deg(90, 10, a);
+      LLtoXYZ_deg(90, 10, b);
+      LLtoXYZ_deg(90, 10, c);
+      LLtoXYZ_deg(90, 10, d);
+
+      LLtoXYZ_deg(90, 10, ref_p);
+      LLtoXYZ_deg(90, 10, ref_q);
+      ref_ret_value = p_between_ab + p_between_cd +
+                      circles_are_identically;
+
+      //---------------
+      // testing
+      //---------------
+      ret_val = latcxlatc_vec (a, b, c, d, p, q);
+
+      test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   }
+
    return TEST_EXIT_CODE;
 }
 
