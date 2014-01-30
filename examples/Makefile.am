@@ -35,7 +35,7 @@ ICON_toy_unstruct_x_SOURCES = ICON_toy_unstruct.c
 
 ICON_toy_unstruct_2_x_SOURCES = ICON_toy_unstruct_2.c
 
-task_list_x_SOURCES = task_list.c
+task_list_x_SOURCES = task_list.c ../tests/tests.c
 
 config_xml_example_x_SOURCES = config_xml_example.c
 

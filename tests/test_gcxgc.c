@@ -37,7 +37,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
-#include "tests.h"
+#include "test_cxc.h"
 #include "search.h"
 
 // tests whether two points are at the same location
@@ -202,90 +202,4 @@ int main (void) {
    test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
 
    return TEST_EXIT_CODE;
-}
-
-int test_points(struct point p, struct point ref_p) {
-
-   double const shift [3] = {-2*M_PI, 0, 2*M_PI};
-   double const tol = 1.0e-12;
-
-   if (fabs(p.lat - ref_p.lat) < tol) {
-
-      // for lat == Pi/2 (90 deg) lon does not matter
-      if (fabs(abs(p.lat) - M_PI_2) > tol) {
-
-         if (!(fabs(p.lon - ref_p.lon + shift[0]) < tol ||
-               fabs(p.lon - ref_p.lon + shift[1]) < tol ||
-               fabs(p.lon - ref_p.lon + shift[2]) < tol)) {
-
-            return 0;
-         }
-      }
-   } else
-      return 0;
-
-   return 1;
-}
-
-void test_results(struct point p,     struct point q,     int ret_val,
-                  struct point ref_p, struct point ref_q,
-                  unsigned ref_ret_value) {
-
-   unsigned num_matching_points;
-   unsigned const mask_p = 1 + 4;
-   unsigned const mask_q = 2 + 8;
-   unsigned const shift_p_to_q = 1, shift_q_to_p = 1;
-   unsigned const identically_circles = 16;
-
-   if (ref_ret_value == (unsigned)-1) {
-
-      if (ret_val != -1) PUT_ERR("error in return value (does not indicate identically great circles)\n")
-
-      return;
-   }
-
-   if (test_points(p, q)) PUT_ERR("error p and q are identically\n")
-
-   if ((ret_val & identically_circles) ^ (ref_ret_value & identically_circles))
-      PUT_ERR("error in ret_val (identically circles)\n")
-
-   num_matching_points = 0;
-   if (test_points(p, ref_p)) {
-
-      ++num_matching_points;
-      if ((ret_val & mask_p)                 != (ref_ret_value & mask_p)) {
-         PUT_ERR("error in ret_val (a)\n")
-      }
-   }
-   if (test_points(q, ref_p)) {
-
-      ++num_matching_points;
-      if ((ret_val & mask_q) >> shift_q_to_p != (ref_ret_value & mask_p)) {
-         PUT_ERR("error in ret_val (b)\n")
-      }
-   }
-   if (test_points(p, ref_q)) {
-
-      ++num_matching_points;
-      if ((ret_val & mask_p) << shift_p_to_q != (ref_ret_value & mask_q)) {
-         PUT_ERR("error in ret_val (c)\n")
-      }
-   }
-   if (test_points(q, ref_q)) {
-
-      ++num_matching_points;
-      if ((ret_val & mask_q)                 != (ref_ret_value & mask_q)) {
-         PUT_ERR("error in ret_val (d)\n")
-      }
-   }
-
-   if (num_matching_points != 2) {
-      PUT_ERR("p and/or q did not match\n")
-#ifdef VERBOSE
-      printf("ref points (%.2f, %.2f) (%.2f, %.2f)\n", ref_p.lon, ref_p.lat, ref_q.lon, ref_q.lat);
-      printf("    points (%.2f, %.2f) (%.2f, %.2f)\n", p.lon, p.lat, q.lon, q.lat);
-#endif
-   }
-
-   if (ref_ret_value == 0 && ret_val != 0) PUT_ERR("error in return value (e)\n")
 }

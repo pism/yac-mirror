@@ -41,7 +41,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-unsigned err_count__ = 0;
+extern unsigned err_count__;
 
 #ifdef VERBOSE
 #define PUT_ERR(string) err_count__++, fputs((string), stderr);

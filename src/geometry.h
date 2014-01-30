@@ -313,7 +313,7 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
                    double p[3], double q[3]);
 
 /** \example test_gcxlatc.c
- * This contains examples on 
+ * This contains examples on gcxlatc and gcxlatc_vec.
  */
 
 /**
