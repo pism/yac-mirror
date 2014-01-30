@@ -256,6 +256,22 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
 int loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
                    double p[3], double q[3]);
 
+/** \brief compute the intersection point of a meridian and a parallel
+ *
+ * compute the intersection points of a circle of longitude (defined by a and b)
+ * and a circle of latitude (defined by c and d)
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *      - 0 if the intersection points are neither between (a and b) or (c and d)
+ *      - -1 if an error occurred
+ *      - 1st bit will be set if p is between a and b
+ *      - 2nd bit will be set if q is between a and b
+ *      - 3rd bit will be set if p is between c and d
+ *      - 4th bit will be set if q is between c and d
+ **/
+int loncxlatc (struct edge edge_a, struct edge edge_b,
+               struct point * p, struct point * q);
+
 /** \example test_latcxlatc_vec.c
  * This contains examples on latcxlatc_vec
  */
@@ -321,10 +337,6 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
  */
 int gcxlatc (struct edge edge_a, struct edge edge_b,
              struct point * p, struct point * q);
-
-/** \example test_gcxlatc_vec.c
- * This contains examples on gcxlatc_vec
- */
 
 /**
  * compute the intersection points of a great circles

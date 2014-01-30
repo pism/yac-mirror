@@ -21,7 +21,6 @@ test_PROGRAMS_ =							\
 	test_gcxgc.x							\
 	test_gcxgc_vec.x						\
 	test_gcxlatc.x							\
-	test_gcxlatc_vec.x						\
 	test_loncxlatc_vec.x						\
 	test_latcxlatc_vec.x						\
 	test_loncxlonc_vec.x						\
@@ -89,8 +88,6 @@ test_bisection_x_SOURCES = test_bisection.c
 test_point_in_cell_x_SOURCES = test_point_in_cell.c
 
 test_gcxlatc_x_SOURCES = test_gcxlatc.c
-
-test_gcxlatc_vec_x_SOURCES = test_gcxlatc_vec.c
 
 test_gcxgc_x_SOURCES = test_gcxgc.c
 

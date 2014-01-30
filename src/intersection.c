@@ -965,10 +965,10 @@ int loncxlatc (struct edge edge_a, struct edge edge_b,
           ((fabs(lat_b - lat_a[0]) < tol) ||
            (fabs(lat_b - lat_a[1]) < tol))){
 
-         ret_value |= 1 + 2;
+         ret_value |= 1;
       }
 
-      ret_value |= 4 + 8;
+      ret_value |= 4;
 
    } else {
 
