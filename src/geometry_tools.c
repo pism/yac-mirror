@@ -82,8 +82,9 @@ double get_vector_angle(double a_vector[3], double b_vector[3]) {
 
 void LLtoXYZ(double lon, double lat, double p_out[]) {
 
-   p_out[0] = cos(lat) * cos(lon);
-   p_out[1] = cos(lat) * sin(lon);
+   double cos_lat = cos(lat);
+   p_out[0] = cos_lat * cos(lon);
+   p_out[1] = cos_lat * sin(lon);
    p_out[2] = sin(lat);
 }
 
