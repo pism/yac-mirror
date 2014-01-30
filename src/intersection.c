@@ -660,116 +660,127 @@ int latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
 int loncxlonc (struct edge edge_a, struct edge edge_b,
                struct point * p, struct point * q) {
 
-   double angle_ac = fabs(get_angle(edge_a.points[0].lon, edge_b.points[0].lon));
    double angle_ab = fabs(get_angle(edge_a.points[0].lon, edge_a.points[1].lon));
+   double angle_ac = fabs(get_angle(edge_a.points[0].lon, edge_b.points[0].lon));
+   double angle_ad = fabs(get_angle(edge_a.points[0].lon, edge_b.points[1].lon));
    double angle_cd = fabs(get_angle(edge_b.points[0].lon, edge_b.points[1].lon));
 
    int ret_value = 0;
 
-   // if both edges are on the same circle of longitude
-   if ((angle_ac < tol) || (fabs(M_PI - angle_ac) < tol))
-      ret_value |= 1 << 4;
+   // if both edges are on identical circles of longitude
+   if ((angle_ac < tol) || (fabs(M_PI - angle_ac) < tol)) {
 
-   // check whether both edges cross a pole
-   if (fabs(M_PI - angle_ab) < tol && fabs(M_PI - angle_cd) < tol) {
+      ret_value |= 16;
+
+      // rotate circles to the equator (lat == 0)
+
+      double lon_a, lon_b, lon_c, lon_d;
+
+      lon_a = edge_a.points[0].lat;
+      lon_b = (angle_ab < tol)?(edge_a.points[1].lat):(M_PI - edge_a.points[1].lat);
+      lon_c = (angle_ac < tol)?(edge_b.points[0].lat):(M_PI - edge_b.points[0].lat);
+      lon_d = (angle_ad < tol)?(edge_b.points[1].lat):(M_PI - edge_b.points[1].lat);
+
+      double angle_ab_ = fabs(get_angle(lon_a, lon_b));
+      double angle_ac_ = fabs(get_angle(lon_a, lon_c));
+      double angle_ad_ = fabs(get_angle(lon_a, lon_d));
+      double angle_cb_ = fabs(get_angle(lon_c, lon_b));
+      double angle_cd_ = fabs(get_angle(lon_c, lon_d));
+      double angle_bc_ = fabs(get_angle(lon_b, lon_c));
+      double angle_bd_ = fabs(get_angle(lon_b, lon_d));
+
+      int a_between_cd, b_between_cd, c_between_ab, d_between_ab;
+
+      a_between_cd = ((angle_cd_ + tol) > (angle_ac_ + angle_ad_)) << 0;
+      b_between_cd = ((angle_cd_ + tol) > (angle_bc_ + angle_bd_)) << 1;
+      c_between_ab = ((angle_ab_ + tol) > (angle_ac_ + angle_cb_)) << 2;
+      d_between_ab = ((angle_ab_ + tol) > (angle_ad_ + angle_bd_)) << 3;
+
+      switch (a_between_cd + b_between_cd + c_between_ab + d_between_ab) {
+
+         case (0):
+         {
+            double temp = (edge_a.points[0].lat > 0)?M_PI_2:-M_PI_2;
+            if (p != NULL) *p = (struct point){.lon = 0, .lat = temp};
+            if (q != NULL) *q = (struct point){.lon = 0, .lat = -temp};
+            // if edge a goes across a pole
+            if ((angle_ab > tol) || (fabs(edge_a.points[0].lat) > (M_PI_2 - tol)) ||
+                                    (fabs(edge_a.points[1].lat) > (M_PI_2 - tol))) {
+
+               ret_value |= 1 << 0;
+            }
+            // if edge b goes across a pole
+            if ((angle_cd > tol) || (fabs(edge_b.points[0].lat) > (M_PI_2 - tol)) ||
+                                    (fabs(edge_b.points[1].lat) > (M_PI_2 - tol))) {
+
+               ret_value |= ((edge_b.points[0].lat > 0) ^ (temp < 0))?(1 << 2):(1 << 3);
+            }
+            return ret_value;
+         }
+         case (1+2):
+         case (1+2+4):
+         case (1+2+8):
+            if (p != NULL) *p = edge_a.points[0];
+            if (q != NULL) *q = edge_a.points[1];
+            break;
+         case (1+4):
+         case (1+4+8):
+            if (p != NULL) *p = edge_a.points[0];
+            if (q != NULL) *q = edge_b.points[0];
+            break;
+         case (1+8):
+            if (p != NULL) *p = edge_a.points[0];
+            if (q != NULL) *q = edge_b.points[1];
+            break;
+         case (2+4):
+         case (2+4+8):
+            if (p != NULL) *p = edge_a.points[1];
+            if (q != NULL) *q = edge_b.points[0];
+            break;
+         case (2+8):
+            if (p != NULL) *p = edge_a.points[1];
+            if (q != NULL) *q = edge_b.points[1];
+            break;
+         case (4+8):
+            if (p != NULL) *p = edge_b.points[0];
+            if (q != NULL) *q = edge_b.points[1];
+            break;
+         case (1+2+4+8):
+            if (p != NULL) *p = edge_a.points[0];
+            if (q != NULL) *q = edge_a.points[0];
+            break;
+      }
+      ret_value |= 1 + 2 + 4 + 8;
+
+   } else {
+
+      double sign = (edge_a.points[0].lat > 0)?1.0:-1.0;
 
       if (p != NULL)
-         p->lon = edge_a.points[0].lon, p->lat = M_PI_2;
+         p->lon = edge_a.points[0].lon, p->lat = M_PI_2 * sign;
       if (q != NULL)
-         q->lon = edge_a.points[0].lon+M_PI, q->lat = -M_PI_2;
+         q->lon = edge_a.points[0].lon+M_PI, q->lat = -M_PI_2 * sign;
 
-      //check if both edges cross the north pole
-      if (edge_a.points[0].lat > 0 && edge_b.points[0].lat > 0)
-         ret_value |= (1 << 0) | (1 << 2);
-
-      // if both edges corr the south pole
-       else if (edge_a.points[0].lat < 0 && edge_b.points[0].lat < 0)
-         ret_value |= (1 << 1) | (1 << 3);
-
-   // if both edges are on the same circle of longitude
-   } else if (ret_value & (1 << 4) ) {
-
-      // if the first edge crosses the pole
-      if (fabs(M_PI - angle_ab) < tol) {
-
-         if (angle_ac < tol) {
-            edge_a.points[1].lon = edge_a.points[0].lon;
-            edge_a.points[1].lat = (edge_a.points[1].lat > 0)?M_PI_2:-M_PI_2;
-         } else {
-            edge_a.points[0].lon = edge_a.points[1].lon;
-            edge_a.points[0].lat = (edge_a.points[0].lat > 0)?M_PI_2:-M_PI_2;
-         }
-
-      // if the second edge crosse the pole
-      } else if (fabs(M_PI - angle_cd) < tol) {
-
-         if (angle_ac < tol) {
-            edge_b.points[1].lon = edge_b.points[0].lon;
-            edge_b.points[1].lat = (edge_b.points[1].lat > 0)?M_PI_2:-M_PI_2;
-         } else {
-            edge_b.points[0].lon = edge_b.points[1].lon;
-            edge_b.points[0].lat = (edge_b.points[0].lat > 0)?M_PI_2:-M_PI_2;
-         }
-      }
-
-      double lat_diff_ab = fabs(edge_a.points[0].lat - edge_a.points[1].lat);
-      double lat_diff_ac = fabs(edge_a.points[0].lat - edge_b.points[0].lat);
-      double lat_diff_ad = fabs(edge_a.points[0].lat - edge_b.points[1].lat);
-      double lat_diff_bc = fabs(edge_a.points[1].lat - edge_b.points[0].lat);
-      double lat_diff_bd = fabs(edge_a.points[1].lat - edge_b.points[1].lat);
-      double lat_diff_cd = fabs(edge_b.points[0].lat - edge_b.points[1].lat);
-
-      // if c is between a and b
-      if (lat_diff_ab + tol > lat_diff_ac && lat_diff_ab + tol > lat_diff_bc) {
-
-         if (p != NULL)
-            *p = edge_b.points[0];
-
-         if (q != NULL) {
-            q->lon = edge_b.points[0].lon + M_PI;
-            q->lat = - edge_b.points[0].lat;
-         }
-
-         ret_value |= (1 << 0) | (1 << 2);
-
-      // if d is between a and b
-      } else if (lat_diff_ab + tol > lat_diff_ad && lat_diff_ab + tol > lat_diff_bd) {
-
-         if (p != NULL)
-            *p = edge_b.points[1];
-
-         if (q != NULL) {
-            q->lon = edge_b.points[1].lon + M_PI;
-            q->lat = - edge_b.points[1].lat;
-         }
-
-         ret_value |= (1 << 0) | (1 << 2);
-
-      // if a is between c and d
-      } else if (lat_diff_cd + tol > lat_diff_ac && lat_diff_cd + tol > lat_diff_ad) {
-
-         if (p != NULL)
-            *p = edge_a.points[0];
-
-         if (q != NULL) {
-            q->lon = edge_a.points[0].lon + M_PI;
-            q->lat = - edge_a.points[0].lat;
-         }
-
-         ret_value |= (1 << 0) | (1 << 2);
-
-      } else {
-
-         if (p != NULL)
-            *p = edge_a.points[0];
-
-         if (q != NULL) {
-            q->lon = edge_a.points[0].lon + M_PI;
-            q->lat = - edge_a.points[0].lat;
-         }
+      // if edge a goes across a pole
+      if ((angle_ab > tol) || (fabs(edge_a.points[0].lat) > (M_PI_2 - tol)) ||
+                              (fabs(edge_a.points[1].lat) > (M_PI_2 - tol))) {
 
          ret_value |= 1 << 0;
       }
+
+      // if edge b goes across a pole
+      if ((angle_cd > tol) || (fabs(edge_b.points[0].lat) > (M_PI_2 - tol)) ||
+                              (fabs(edge_b.points[1].lat) > (M_PI_2 - tol))) {
+
+         ret_value |= ((edge_b.points[0].lat > 0) ^ (sign < 0))?(1 << 2):(1 << 3);
+      }
+
+      // if both edges are only points at the poles
+      if ((fabs(edge_a.points[0].lat) > (M_PI_2 - tol)) &&
+          (fabs(edge_a.points[1].lat) > (M_PI_2 - tol)) &&
+          (fabs(edge_b.points[0].lat) > (M_PI_2 - tol)) &&
+          (fabs(edge_b.points[1].lat) > (M_PI_2 - tol)))
+         ret_value |= 1 << 4;
    }
 
    return ret_value;
@@ -859,10 +870,13 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
             q[0] = 0, q[1] = 0, q[2] = -1;
             break;
          case (1+2):
+         case (1+2+4):
+         case (1+2+8):
             p[0] = a[0], p[1] = a[1], p[2] = a[2];
             q[0] = b[0], q[1] = b[1], q[2] = b[2];
             break;
          case (1+4):
+         case (1+4+8):
             p[0] = a[0], p[1] = a[1], p[2] = a[2];
             q[0] = c[0], q[1] = c[1], q[2] = c[2];
             break;
@@ -871,6 +885,7 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
             q[0] = d[0], q[1] = d[1], q[2] = d[2];
             break;
          case (2+4):
+         case (2+4+8):
             p[0] = b[0], p[1] = b[1], p[2] = b[2];
             q[0] = c[0], q[1] = c[1], q[2] = c[2];
             break;

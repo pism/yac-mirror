@@ -23,7 +23,7 @@ test_PROGRAMS_ =							\
 	test_gcxlatc.x							\
 	test_loncxlatc_vec.x						\
 	test_latcxlatc_vec.x						\
-	test_loncxlonc_vec.x						\
+	test_loncxlonc.x						\
 	test_geometry.x							\
 	test_global_search.x						\
 	test_grid.x							\
@@ -97,7 +97,7 @@ test_latcxlatc_vec_x_SOURCES = test_latcxlatc_vec.c test_cxc.c tests.c
 
 test_loncxlatc_vec_x_SOURCES = test_loncxlatc_vec.c test_cxc.c tests.c
 
-test_loncxlonc_vec_x_SOURCES = test_loncxlonc_vec.c test_cxc.c tests.c
+test_loncxlonc_x_SOURCES = test_loncxlonc.c test_cxc.c tests.c
 
 test_mask_x_SOURCES = test_mask.c tests.c
 

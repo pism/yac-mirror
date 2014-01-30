@@ -292,8 +292,8 @@ int loncxlatc (struct edge edge_a, struct edge edge_b,
 int latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
                    double p[3], double q[3]);
 
-/** \example test_loncxlonc_vec.c
- * This contains examples on loncxlonc_vec
+/** \example test_loncxlonc.c
+ * This contains examples on loncxlonc loncxlonc_vec
  */
 
 /** \brief compute the intersection point two circles of longitude
@@ -311,6 +311,22 @@ int latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
  **/
 int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
                    double p[3], double q[3]);
+
+/** \brief compute the intersection point two circles of longitude
+ *
+ * compute the intersection points of two circle of longitude
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *      - 0 if the intersection points are neither between (a and b) or (c and d)
+ *      - -1 if an error occurred
+ *      - 1st bit will be set if p is between a and b
+ *      - 2nd bit will be set if q is between a and b
+ *      - 3rd bit will be set if p is between c and d
+ *      - 4th bit will be set if q is between c and d
+ *      - 5th bit will be set if both edges are on the same circle of longitude
+ **/
+int loncxlonc (struct edge edge_a, struct edge edge_b,
+               struct point * p, struct point * q);
 
 /** \example test_gcxlatc.c
  * This contains examples on gcxlatc and gcxlatc_vec.
