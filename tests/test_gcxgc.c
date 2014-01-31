@@ -1,7 +1,7 @@
 /**
  * @file test_gcxgc.c
  *
- * @copyright Copyright  (C)  2013 DKRZ, MPI-M
+ * @copyright Copyright  (C)  2014 DKRZ, MPI-M
  *
  * @version 1.0
  *
@@ -34,27 +34,15 @@
  *
  */
 
-#include <stdlib.h>
-#include <stdio.h>
-#include <math.h>
 #include "test_cxc.h"
 #include "search.h"
 
-// tests whether two points are at the same location
-int test_points(struct point p, struct point ref_p);
-// checks results returned by gcxgc agains given reference results
-void test_results(struct point p,     struct point q,     int ret_val,
-                  struct point ref_p, struct point ref_q,
-                  unsigned ref_ret_value);
+void test_gcxgc(double lon_a, double lat_a, double lon_b, double lat_b,
+                double lon_c, double lat_c, double lon_d, double lat_d,
+                double lon_ref_p, double lat_ref_p,
+                double lon_ref_q, double lat_ref_q, int ref_ret_val);
 
 int main (void) {
-
-   //---------------
-   // setup
-   //---------------
-   struct point p, q, ref_p, ref_q;
-   struct edge edge_a, edge_b;
-   int ret_val, ref_ret_value;
 
    unsigned const p_between_ab = 1 << 0;
    unsigned const q_between_ab = 1 << 1;
@@ -62,144 +50,99 @@ int main (void) {
    unsigned const q_between_cd = 1 << 3;
    unsigned const circles_are_identically = 1 << 4;
 
-   edge_a.edge_type = GREAT_CIRCLE;
-   edge_b.edge_type = GREAT_CIRCLE;
-
    // simple example
-   edge_a.points[0].lon = -10*rad, edge_a.points[0].lat =   0*rad;
-   edge_a.points[1].lon =  10*rad, edge_a.points[1].lat =   0*rad;
-   edge_b.points[0].lon =   0*rad, edge_b.points[0].lat =  10*rad;
-   edge_b.points[1].lon =   0*rad, edge_b.points[1].lat = -10*rad;
 
-   ref_p.lon =   0*rad, ref_p.lat = 0*rad;
-   ref_q.lon = 180*rad, ref_q.lat = 0*rad;
-   ref_ret_value = p_between_ab + p_between_cd;
+   test_gcxgc(-10,   0, // point a
+               10,   0, // point b
+                0,  10, // point c
+                0, -10, // point d
+                0,   0, // reference point p
+              180,   0, // reference point q
+              p_between_ab + p_between_cd); // reference return value
 
-   //---------------
-   // testing
-   //---------------
-   ret_val = gcxgc (edge_a, edge_b, &p, &q);
-
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
-
-   //---------------
-   // setup
-   //---------------
    // d at north pole
-   edge_a.points[0].lon = -10*rad, edge_a.points[0].lat =   0*rad;
-   edge_a.points[1].lon =  10*rad, edge_a.points[1].lat =   0*rad;
-   edge_b.points[0].lon =   0*rad, edge_b.points[0].lat = -20*rad;
-   edge_b.points[1].lon =   0*rad, edge_b.points[1].lat =  90*rad;
 
-   ref_p.lon =   0*rad, ref_p.lat = 0*rad;
-   ref_q.lon = 180*rad, ref_q.lat = 0*rad;
-   ref_ret_value = p_between_ab + p_between_cd;
+   test_gcxgc(-10,   0, // point a
+               10,   0, // point b
+                0, -20, // point c
+                0,  90, // point d
+                0,   0, // reference point p
+              180,   0, // reference point q
+              p_between_ab + p_between_cd); // reference return value
 
-   //---------------
-   // testing
-   //---------------
-   ret_val = gcxgc (edge_a, edge_b, &p, &q);
-
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
-
-   //---------------
-   // setup
-   //---------------
    // edge_a == edge_b
-   edge_a.points[0].lon = -10*rad, edge_a.points[0].lat =   0*rad;
-   edge_a.points[1].lon =  10*rad, edge_a.points[1].lat =   0*rad;
-   edge_b = edge_a;
 
-   ref_p = edge_a.points[0];
-   ref_q.lon = ref_p.lon + 180*rad, ref_q.lat = - ref_p.lat;
-   ref_ret_value = p_between_ab + p_between_cd + circles_are_identically;
+   test_gcxgc(-10,   0, // point a
+               10,   0, // point b
+              -10,   0, // point c
+               10,   0, // point d
+              -10,   0, // reference point p
+               10,   0, // reference point q
+              p_between_ab + p_between_cd + q_between_ab + q_between_cd +
+              circles_are_identically); // reference return value
 
-   //---------------
-   // testing
-   //---------------
-   ret_val = gcxgc (edge_a, edge_b, &p, &q);
-
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
-
-   //---------------
-   // setup
-   //---------------
    // both circles on the same plane but no intersection
-   edge_a.points[0].lon = -45*rad, edge_a.points[0].lat =  45*rad;
-   edge_a.points[1].lon =   0*rad, edge_a.points[1].lat =   0*rad;
-   edge_b.points[0].lon = 225*rad, edge_b.points[0].lat =  45*rad;
-   edge_b.points[1].lon = 135*rad, edge_b.points[1].lat = -45*rad;
 
-   ref_p = edge_a.points[0];
-   ref_q.lon = ref_p.lon + 180*rad, ref_q.lat = - ref_p.lat;
-   ref_ret_value = p_between_ab + circles_are_identically;
+   test_gcxgc(-45,  45, // point a
+                0,   0, // point b
+              225,  45, // point c
+              135, -45, // point d
+              -45,  45, // reference point p
+                0,   0, // reference point q
+              p_between_ab + q_between_ab +
+              circles_are_identically); // reference return value
 
-   //---------------
-   // testing
-   //---------------
-   ret_val = gcxgc (edge_a, edge_b, &p, &q);
+   // both circles on the same plane but no intersection
 
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   test_gcxgc(-45,  45, // point a
+                0,   0, // point b
+              225,  45, // point c
+              135, -45, // point d
+              -45,  45, // reference point p
+                0,   0, // reference point q
+              p_between_ab + q_between_ab +
+              circles_are_identically); // reference return value
 
-   //---------------
-   // setup
-   //---------------
    // normal case + some cyclic stuff
-   edge_a.points[0].lon =   45*rad, edge_a.points[0].lat =   3*rad;
-   edge_a.points[1].lon =   45*rad, edge_a.points[1].lat = -10*rad;
-   edge_b.points[0].lon =  -45*rad, edge_b.points[0].lat =   0*rad;
-   edge_b.points[1].lon = -135*rad, edge_b.points[1].lat = -45*rad;
 
-   ref_p.lon =   45*rad, ref_p.lat =  45*rad;
-   ref_q.lon = -135*rad, ref_q.lat = -45*rad;
-   ref_ret_value = q_between_cd;
+   test_gcxgc(  45,   3, // point a
+                45, -10, // point b
+               -45,   0, // point c
+              -135, -45, // point d
+                45,  45, // reference point p
+              -135, -45, // reference point q
+              q_between_cd); // reference return value
 
-   //---------------
-   // testing
-   //---------------
-   ret_val = gcxgc (edge_a, edge_b, &p, &q);
-
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
-
-   //---------------
-   // setup
-   //---------------
    // normal case + some heavier cyclic stuff
-   edge_a.points[0].lon = 67.5*rad, edge_a.points[0].lat =  40*rad;
-   edge_a.points[1].lon = 67.5*rad, edge_a.points[1].lat = -13*rad;
-   edge_b.points[0].lon =  405*rad, edge_b.points[0].lat =   0*rad; //45*rad, 0*rad
-   edge_b.points[1].lon =  450*rad, edge_b.points[1].lat =   0*rad; //90*rad, 0*rad
 
-   ref_p.lon = -112.5*rad, ref_p.lat = 0*rad;
-   ref_q.lon =   67.5*rad, ref_q.lat = 0*rad;
-   ref_ret_value = q_between_ab + q_between_cd;
+   test_gcxgc(  67.5,  40, // point a
+                67.5, -13, // point b
+                 405,   0, // point c
+                 450,   0, // point d
+              -112.5,   0, // reference point p
+                67.5,   0, // reference point q
+              q_between_ab + q_between_cd); // reference return value
 
-   //---------------
-   // testing
-   //---------------
-   ret_val = gcxgc (edge_a, edge_b, &p, &q);
 
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
-
-   //---------------
-   // setup
-   //---------------
    // normal case + some heavier cyclic stuff + shifted end of edge b
-   edge_a.points[0].lon = 67.5*rad, edge_a.points[0].lat =  40*rad;
-   edge_a.points[1].lon = 67.5*rad, edge_a.points[1].lat = -13*rad;
-   edge_b.points[0].lon =   45*rad, edge_b.points[0].lat =   0*rad;
-   edge_b.points[1].lon =  450*rad, edge_b.points[1].lat =   0*rad; //90*rad, 0*rad
 
-   ref_p.lon = -112.5*rad, ref_p.lat = 0*rad;
-   ref_q.lon =   67.5*rad, ref_q.lat = 0*rad;
-   ref_ret_value = q_between_ab + q_between_cd;
-
-   //---------------
-   // testing
-   //---------------
-   ret_val = gcxgc (edge_a, edge_b, &p, &q);
-
-   test_results(p, q, ret_val, ref_p, ref_q, ref_ret_value);
+   test_gcxgc(  67.5,  40, // point a
+                67.5, -13, // point b
+                  45,   0, // point c
+                 450,   0, // point d
+              -112.5,   0, // reference point p
+                67.5,   0, // reference point q
+              q_between_ab + q_between_cd); // reference return value
 
    return TEST_EXIT_CODE;
+}
+
+void test_gcxgc(double lon_a, double lat_a, double lon_b, double lat_b,
+                double lon_c, double lat_c, double lon_d, double lat_d,
+                double lon_ref_p, double lat_ref_p,
+                double lon_ref_q, double lat_ref_q, int ref_ret_val) {
+
+   test_cxc(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
+            lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val,
+            gcxgc, gcxgc_vec);
 }

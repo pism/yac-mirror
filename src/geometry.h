@@ -189,7 +189,7 @@ void find_overlapping_cells_s (struct grid_cell src_cell,
                                unsigned ** stack, unsigned * stack_size);
 
 /** \example test_gcxgc.c
- * This contains examples on how to use gcxgc.
+ * This contains examples on how to use gcxgc and gcxgc_vec
  */
 
 /**
@@ -210,10 +210,6 @@ void find_overlapping_cells_s (struct grid_cell src_cell,
  */
 int gcxgc (struct edge edge_a, struct edge edge_b,
            struct point * p, struct point * q);
-
-/** \example test_gcxgc_vec.c
- * This contains examples on gcxgc_vec
- */
 
 /**
  * computes the intersection points of two great circles \n

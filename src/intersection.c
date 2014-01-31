@@ -125,146 +125,19 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
  int gcxgc (struct edge edge_a, struct edge edge_b,
             struct point * p, struct point * q) {
 
-   double a_[3], b_[3], c_[3], d_[3], e_ab[3], e_cd[3], n;
+   double a[3], b[3], c[3], d[3], p_[3], q_[3];
 
-   // TODO check for special case: meridian
+   LLtoXYZ( edge_a.points[0].lon, edge_a.points[0].lat, a);
+   LLtoXYZ( edge_a.points[1].lon, edge_a.points[1].lat, b);
+   LLtoXYZ( edge_b.points[0].lon, edge_b.points[0].lat, c);
+   LLtoXYZ( edge_b.points[1].lon, edge_b.points[1].lat, d);
 
-   LLtoXYZ( edge_a.points[0].lon, edge_a.points[0].lat, a_);
-   LLtoXYZ( edge_a.points[1].lon, edge_a.points[1].lat, b_);
-   LLtoXYZ( edge_b.points[0].lon, edge_b.points[0].lat, c_);
-   LLtoXYZ( edge_b.points[1].lon, edge_b.points[1].lat, d_);
+   int ret_val =  gcxgc_vec(a, b, c, d, p_, q_);
 
-   // compute unit vector of ab plane
-   crossproduct(a_, b_, e_ab);
-   n = 1.0 / sqrt(e_ab[0] * e_ab[0] + e_ab[1] * e_ab[1] + e_ab[2] * e_ab[2]);
-   e_ab[0] *= n;
-   e_ab[1] *= n;
-   e_ab[2] *= n;
+   if (p != NULL) XYZtoLL(p_, &(p->lon), &(p->lat));
+   if (q != NULL) XYZtoLL(q_, &(q->lon), &(q->lat));
 
-   // compute unit vector of cd plane
-   crossproduct(c_, d_, e_cd);
-   n = 1.0 / sqrt(e_cd[0] * e_cd[0] + e_cd[1] * e_cd[1] + e_cd[2] * e_cd[2]);
-   e_cd[0] *= n;
-   e_cd[1] *= n;
-   e_cd[2] *= n;
-
-   double f1, f2;
-
-   // compute cos between e and c_/d_ times length of e
-   f1 = e_ab[0] * c_[0] + e_ab[1] * c_[1] + e_ab[2] * c_[2];
-   f2 = e_ab[0] * d_[0] + e_ab[1] * d_[1] + e_ab[2] * d_[2];
-
-   // if both great circles are nearly identically
-   if ((fabs(f1) < tol) && (fabs(f2) < tol)) {
-
-      int ret_value = 1 << 4;
-   
-      // if c is between a and b
-      if (vector_is_between(a_, b_, c_, e_ab) > 0) {
-
-         if (p != NULL)
-            *p = edge_b.points[0];
-
-         if (q != NULL) {
-            q->lon = edge_b.points[0].lon + M_PI;
-            q->lat = - edge_b.points[0].lat;
-         }
-
-         ret_value |= (1 << 0) | (1 << 2);
-
-      // if d is between a and b
-      } else if (vector_is_between(a_, b_, d_, e_ab) > 0) {
-
-         if (p != NULL)
-            *p = edge_b.points[1];
-
-         if (q != NULL) {
-            q->lon = edge_b.points[1].lon + M_PI;
-            q->lat = - edge_b.points[1].lat;
-         }
-
-         ret_value |= (1 << 0) | (1 << 2);
-
-      // if a is between c and d
-      } else if (vector_is_between(c_, d_, a_, e_cd)) {
-
-         if (p != NULL)
-            *p = edge_a.points[0];
-
-         if (q != NULL) {
-            q->lon = edge_a.points[0].lon + M_PI;
-            q->lat = - edge_a.points[0].lat;
-         }
-
-         ret_value |= (1 << 0) | (1 << 2);
-
-      } else {
-
-         if (p != NULL)
-            *p = edge_a.points[0];
-
-         if (q != NULL) {
-            q->lon = edge_a.points[0].lon + M_PI;
-            q->lat = - edge_a.points[0].lat;
-         }
-
-         ret_value |= 1 << 0;
-      }
-
-      return ret_value;
-  }
-
-   double g[3];
-
-   // compute line intersection of both planes defined by the two great circles
-   if (fabs(f1) > fabs(f2)) {
-
-      n = - (f2 / f1);
-
-      g[0] = n * c_[0] + d_[0];
-      g[1] = n * c_[1] + d_[1];
-      g[2] = n * c_[2] + d_[2];
-
-   } else {
-
-      n = - (f1 / f2);
-
-      g[0] = c_[0] + n * d_[0];
-      g[1] = c_[1] + n * d_[1];
-      g[2] = c_[2] + n * d_[2];
-   }
-
-   // normalise g
-   n = 1.0 / sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
-
-   g[0]=g[0]*n;
-   g[1]=g[1]*n;
-   g[2]=g[2]*n;
-
-   // determine p and q
-   double p_[3], q_[3];
-
-   p_[0]= g[0];
-   p_[1]= g[1];
-   p_[2]= g[2];
-
-   q_[0]=-p_[0];
-   q_[1]=-p_[1];
-   q_[2]=-p_[2];
-
-   // set p and q
-   if (p != 0) XYZtoLL(p_, &p->lon, &p->lat);
-   if (q != 0) XYZtoLL(q_, &q->lon, &q->lat);
-
-   int result;
-
-   result = 0;
-   if (vector_is_between(a_, b_, p_, e_ab)) result |= 1 << 0;
-   if (vector_is_between(a_, b_, q_, e_ab)) result |= 1 << 1;
-   if (vector_is_between(c_, d_, p_, e_cd)) result |= 1 << 2;
-   if (vector_is_between(c_, d_, q_, e_cd)) result |= 1 << 3;
-
-   return result;
+   return ret_val;
 }
 
 /** \brief compute the intersection points of two great circles
@@ -286,20 +159,25 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
                 double p[3], double q[3]) {
 
    double e_ab[3], e_cd[3], n;
+   double cross_ab[3], cross_cd[3];
 
    // compute unit vector of ab plane
-   crossproduct(a, b, e_ab);
-   n = 1.0 / sqrt(e_ab[0] * e_ab[0] + e_ab[1] * e_ab[1] + e_ab[2] * e_ab[2]);
-   e_ab[0] *= n;
-   e_ab[1] *= n;
-   e_ab[2] *= n;
+   crossproduct(a, b, cross_ab);
+   n = 1.0 / sqrt(cross_ab[0] * cross_ab[0] +
+                  cross_ab[1] * cross_ab[1] +
+                  cross_ab[2] * cross_ab[2]);
+   e_ab[0] = cross_ab[0] * n;
+   e_ab[1] = cross_ab[1] * n;
+   e_ab[2] = cross_ab[2] * n;
 
    // compute unit vector of cd plane
-   crossproduct(c, d, e_cd);
-   n = 1.0 / sqrt(e_cd[0] * e_cd[0] + e_cd[1] * e_cd[1] + e_cd[2] * e_cd[2]);
-   e_cd[0] *= n;
-   e_cd[1] *= n;
-   e_cd[2] *= n;
+   crossproduct(c, d, cross_cd);
+   n = 1.0 / sqrt(cross_cd[0] * cross_cd[0] +
+                  cross_cd[1] * cross_cd[1] +
+                  cross_cd[2] * cross_cd[2]);
+   e_cd[0] = cross_cd[0] * n;
+   e_cd[1] = cross_cd[1] * n;
+   e_cd[2] = cross_cd[2] * n;
 
    double f1, f2;
 
@@ -311,77 +189,61 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
    if ((fabs(f1) < tol) && (fabs(f2) < tol)) {
 
       int ret_value = 1 << 4;
-   
-      // if c is between a and b
-      if (vector_is_between(a, b, c, e_ab) > 0) {
 
-         if (p != NULL) {
-            p[0] = c[0];
-            p[1] = c[1];
-            p[2] = c[2];
-         }
+      int a_between_cd, b_between_cd, c_between_ab, d_between_ab;
 
-         if (q != NULL) {
-            q[0] = -c[0];
-            q[1] = -c[1];
-            q[2] = -c[2];
-         }
+      a_between_cd = vector_is_between(c, d, a, cross_cd) << 0;
+      b_between_cd = vector_is_between(c, d, b, cross_cd) << 1;
+      c_between_ab = vector_is_between(a, b, c, cross_ab) << 2;
+      d_between_ab = vector_is_between(a, b, d, cross_ab) << 3;
 
-         ret_value |= (1 << 0) | (1 << 2);
+      switch (a_between_cd + b_between_cd + c_between_ab + d_between_ab) {
 
-      // if d is between a and b
-      } else if (vector_is_between(a, b, d, e_ab) > 0) {
-
-         if (p != NULL) {
-            p[0] = d[0];
-            p[1] = d[1];
-            p[2] = d[2];
-         }
-
-         if (q != NULL) {
-            q[0] = -d[0];
-            q[1] = -d[1];
-            q[2] = -d[2];
-         }
-
-         ret_value |= (1 << 0) | (1 << 2);
-
-      // if a is between c and d
-      } else if (vector_is_between(c, d, a, e_cd)) {
-
-         if (p != NULL) {
-            p[0] = a[0];
-            p[1] = a[1];
-            p[2] = a[2];
-         }
-
-         if (q != NULL) {
-            q[0] = -a[0];
-            q[1] = -a[1];
-            q[2] = -a[2];
-         }
-
-         ret_value |= (1 << 0) | (1 << 2);
-
-      } else {
-
-         if (p != NULL) {
-            p[0] = a[0];
-            p[1] = a[1];
-            p[2] = a[2];
-         }
-
-         if (q != NULL) {
-            q[0] = -a[0];
-            q[1] = -a[1];
-            q[2] = -a[2];
-         }
-
-         ret_value |= 1 << 0;
+         case (0):
+            p[0] = a[0], p[1] = a[1], p[2] = a[2];
+            q[0] = b[0], q[1] = b[1], q[2] = b[2];
+            ret_value |= 1 + 2;
+            return ret_value;
+         case (1+2):
+         case (1+2+4):
+         case (1+2+8):
+            p[0] = a[0], p[1] = a[1], p[2] = a[2];
+            q[0] = b[0], q[1] = b[1], q[2] = b[2];
+            break;
+         case (1+4):
+         case (1+4+8):
+            p[0] = a[0], p[1] = a[1], p[2] = a[2];
+            q[0] = c[0], q[1] = c[1], q[2] = c[2];
+            break;
+         case (1+8):
+            p[0] = a[0], p[1] = a[1], p[2] = a[2];
+            q[0] = d[0], q[1] = d[1], q[2] = d[2];
+            break;
+         case (2+4):
+         case (2+4+8):
+            p[0] = b[0], p[1] = b[1], p[2] = b[2];
+            q[0] = c[0], q[1] = c[1], q[2] = c[2];
+            break;
+         case (2+8):
+            p[0] = b[0], p[1] = b[1], p[2] = b[2];
+            q[0] = d[0], q[1] = d[1], q[2] = d[2];
+            break;
+         case (4+8):
+            p[0] = c[0], p[1] = c[1], p[2] = c[2];
+            q[0] = d[0], q[1] = d[1], q[2] = d[2];
+            break;
+         case (1+2+4+8):
+            p[0] = a[0], p[1] = a[1], p[2] = a[2];
+            q[0] = a[0], q[1] = a[1], q[2] = a[2];
+            break;
+         default:
+            abort_message("internal error", __FILE__, __LINE__);
       }
 
+      ret_value |= 1 + 2 + 4 + 8;
+
       return ret_value;
-  }
+   }
 
    double g[3];
 
@@ -542,6 +404,8 @@ int latcxlatc (struct edge edge_a, struct edge edge_b,
          if (p != NULL) *p = edge_a.points[0];
          if (q != NULL) *q = edge_a.points[0];
          break;
+      default:
+         abort_message("internal error", __FILE__, __LINE__);
    }
 
    if (angle_ab < tol || angle_cd < tol)
@@ -742,6 +606,8 @@ int loncxlonc (struct edge edge_a, struct edge edge_b,
             if (p != NULL) *p = edge_a.points[0];
             if (q != NULL) *q = edge_a.points[0];
             break;
+         default:
+            abort_message("internal error", __FILE__, __LINE__);
       }
       ret_value |= 1 + 2 + 4 + 8;
 

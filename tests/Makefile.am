@@ -19,7 +19,6 @@ test_PROGRAMS_ =							\
 	test_field_interpolation.x					\
 	test_find_overlap.x						\
 	test_gcxgc.x							\
-	test_gcxgc_vec.x						\
 	test_gcxlatc.x							\
 	test_loncxlatc.x						\
 	test_latcxlatc.x						\
@@ -90,8 +89,6 @@ test_point_in_cell_x_SOURCES = test_point_in_cell.c tests.c
 test_gcxlatc_x_SOURCES = test_gcxlatc.c test_cxc.c tests.c
 
 test_gcxgc_x_SOURCES = test_gcxgc.c test_cxc.c tests.c
-
-test_gcxgc_vec_x_SOURCES = test_gcxgc_vec.c test_cxc.c tests.c
 
 test_latcxlatc_x_SOURCES = test_latcxlatc.c test_cxc.c tests.c
 
