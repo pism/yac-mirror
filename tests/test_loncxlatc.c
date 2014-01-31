@@ -47,6 +47,7 @@ int main (void) {
    unsigned const p_between_ab = 1 << 0;
    unsigned const q_between_ab = 1 << 1;
    unsigned const p_between_cd = 1 << 2;
+   unsigned const q_between_cd = 1 << 3;
 
    // circles that intersect
 
@@ -242,6 +243,22 @@ int main (void) {
                     0,  0, // reference point p
                   180,  0, // reference point q
                   p_between_ab + p_between_cd); // reference return value
+
+   // both edges have length zero and are on a pole
+
+   for (int i = 0; i < 4; ++i) {
+
+      double lat_coords[2] = {90, -90};
+      int ret_val[2] = {p_between_cd,
+                        p_between_ab + p_between_cd};
+      test_loncxlatc( 20, lat_coords[i&1],  // point a
+                     200, lat_coords[i&1],  // point b
+                      10, lat_coords[i>>1], // point c
+                      20, lat_coords[i>>1], // point d
+                      20, lat_coords[i>>1],  // reference point p
+                     200, lat_coords[i>>1],  // reference point q
+                     ret_val[(i&1)==(i>>1)]); // reference return value
+   }
 
    return TEST_EXIT_CODE;
 }

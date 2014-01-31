@@ -833,7 +833,7 @@ int loncxlatc (struct edge edge_a, struct edge edge_b,
    if (b_is_on_pole) {
 
       if (p != NULL) *p = edge_b.points[0];
-      if (q != NULL) *q = edge_b.points[0], q->lon += M_PI;
+      if (q != NULL) *q = edge_b.points[1];
 
       if (((a_goes_across_pole) && (fabs(lat_b - lat_a[0]) < M_PI_2)) ||
           ((fabs(lat_b - lat_a[0]) < tol) ||
