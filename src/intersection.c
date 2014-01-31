@@ -462,7 +462,20 @@ int latcxlatc (struct edge edge_a, struct edge edge_b,
 
    // two circles of latitude can only intersect if they are on the same latitude
    if (fabs(edge_a.points[0].lat - edge_b.points[0].lat) > tol)
-      return 0;
+      return -1;
+
+   int ret_value = 1 << 4;
+
+   // if the circles are on a pole
+   if (fabs(fabs(edge_a.points[0].lat) - M_PI_2) < tol) {
+
+      if (p != NULL) *p = edge_a.points[0];
+      if (q != NULL) *q = edge_a.points[0];
+
+      ret_value |= 1 + 4;
+
+      return ret_value;
+   }
 
    // check whether the two circles overlap
    
@@ -472,6 +485,7 @@ int latcxlatc (struct edge edge_a, struct edge edge_b,
    double angle_bc;
    double angle_bd;
    double angle_cd;
+   double angle_cb;
 
    angle_ab = fabs(get_angle(edge_a.points[0].lon, edge_a.points[1].lon));
    angle_ac = fabs(get_angle(edge_a.points[0].lon, edge_b.points[0].lon));
@@ -479,82 +493,61 @@ int latcxlatc (struct edge edge_a, struct edge edge_b,
    angle_bc = fabs(get_angle(edge_a.points[1].lon, edge_b.points[0].lon));
    angle_bd = fabs(get_angle(edge_a.points[1].lon, edge_b.points[1].lon));
    angle_cd = fabs(get_angle(edge_b.points[0].lon, edge_b.points[1].lon));
+   angle_cb = fabs(get_angle(edge_b.points[0].lon, edge_a.points[1].lon));
 
-   int ret_value = 1 << 4;
+   int a_between_cd, b_between_cd, c_between_ab, d_between_ab;
 
-   // if the both edges are on the north pole
-   if (fabs(M_PI_2 - edge_a.points[0].lat) < tol) {
+   a_between_cd = ((angle_cd + tol) > (angle_ac + angle_ad)) << 0;
+   b_between_cd = ((angle_cd + tol) > (angle_bc + angle_bd)) << 1;
+   c_between_ab = ((angle_ab + tol) > (angle_ac + angle_cb)) << 2;
+   d_between_ab = ((angle_ab + tol) > (angle_ad + angle_bd)) << 3;
 
-      if (p != NULL)
-         p->lon = 0, p->lat = M_PI_2;
-
-      if (q != NULL)
-         q->lon = M_PI, q->lat = M_PI_2;
-
-      ret_value |= (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);
-
-   // if the both edges are on the south pole
-   } else if (fabs(M_PI_2 + edge_a.points[0].lat) < tol) {
-
-      if (p != NULL)
-         p->lon = 0, p->lat = -M_PI_2;
-
-      if (q != NULL)
-         q->lon = M_PI, q->lat = -M_PI_2;
-
-      ret_value |= (1 << 0) | (1 << 1) | (1 << 2) | (1 << 3);
-
-   // if c is between a and b
-   } else if (angle_ac + tol <= angle_ab && angle_bc + tol <= angle_ab) {
-
-      if (p != NULL)
-         *p = edge_b.points[0];
-
-      if (q != NULL) {
-         *q = edge_b.points[0];
-         q->lon += M_PI;
+   switch (a_between_cd + b_between_cd + c_between_ab + d_between_ab) {
+      case (0):
+      {
+         if (p != NULL) *p = edge_a.points[0];
+         if (q != NULL) *q = edge_a.points[1];
+         ret_value |= 1 + 2;
+         return ret_value;
       }
-
-      ret_value |= (1 << 0) | (1 << 2);
-
-   // if d is betwenn a and b
-   } else if (angle_ad + tol <= angle_ab && angle_bd + tol <= angle_ab) {
-
-      if (p != NULL)
-         *p = edge_b.points[1];
-
-      if (q != NULL) {
-         *q = edge_b.points[1];
-         q->lon += M_PI;
-      }
-
-      ret_value |= (1 << 0) | (1 << 2);
-
-   // if a between c and d
-   } else if (angle_cd + tol <= angle_ac && angle_cd + tol <= angle_ad) {
-
-      if (p != NULL)
-         *p = edge_a.points[0];
-
-      if (q != NULL) {
-         *q = edge_a.points[0];
-         q->lon += M_PI;
-      }
-
-      ret_value |= (1 << 0) | (1 << 2);
-
-   } else {
-
-      if (p != NULL)
-         *p = edge_a.points[0];
-
-      if (q != NULL) {
-         *q = edge_a.points[0];
-         q->lon += M_PI;
-      }
-
-      ret_value |= 1 << 0;
+      case (1+2):
+      case (1+2+4):
+      case (1+2+8):
+         if (p != NULL) *p = edge_a.points[0];
+         if (q != NULL) *q = edge_a.points[1];
+         break;
+      case (1+4):
+      case (1+4+8):
+         if (p != NULL) *p = edge_a.points[0];
+         if (q != NULL) *q = edge_b.points[0];
+         break;
+      case (1+8):
+         if (p != NULL) *p = edge_a.points[0];
+         if (q != NULL) *q = edge_b.points[1];
+         break;
+      case (2+4):
+      case (2+4+8):
+         if (p != NULL) *p = edge_a.points[1];
+         if (q != NULL) *q = edge_b.points[0];
+         break;
+      case (2+8):
+         if (p != NULL) *p = edge_a.points[1];
+         if (q != NULL) *q = edge_b.points[1];
+         break;
+      case (4+8):
+         if (p != NULL) *p = edge_b.points[0];
+         if (q != NULL) *q = edge_b.points[1];
+         break;
+      case (1+2+4+8):
+         if (p != NULL) *p = edge_a.points[0];
+         if (q != NULL) *q = edge_a.points[0];
+         break;
    }
+
+   if (angle_ab < tol || angle_cd < tol)
+      ret_value |= 1 + 4;
+   else
+      ret_value |= 1 + 2 + 4 + 8;
 
    return ret_value;
 }
