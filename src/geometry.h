@@ -236,8 +236,8 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
  int gcxgc_vec (double a[3], double b[3], double c[3], double d[3],
                 double p[3], double q[3]);
 
-/** \example test_loncxlatc_vec.c
- * This contains examples on loncxlatc_vec
+/** \example test_loncxlatc.c
+ * This contains examples on loncxlatc and loncxlatc_vec
  */
 
 /** \brief compute the intersection point of a meridian and a parallel
