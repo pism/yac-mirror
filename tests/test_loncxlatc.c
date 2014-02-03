@@ -47,7 +47,6 @@ int main (void) {
    unsigned const p_between_ab = 1 << 0;
    unsigned const q_between_ab = 1 << 1;
    unsigned const p_between_cd = 1 << 2;
-   unsigned const q_between_cd = 1 << 3;
 
    // circles that intersect
 
