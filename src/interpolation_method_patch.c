@@ -184,6 +184,12 @@ struct send_buffer {
   double * source_cell_vertices;    //!< source cell coordinates
 };
 
+struct local_point {
+  int global_cell_id;
+  unsigned tgt_cell_idx;
+  unsigned overlap_idx;
+};
+
 // -----------------------------------------------------------------------------
 
 static void
@@ -679,8 +685,7 @@ check_for_remote_cells ( unsigned * num_remote_cells,
 
     for  ( k = 0; k < weight_provenance[i].num_overlaps; ++k ) {
 
-      if ( weight_provenance[i].overlaps[k].rank != comm_rank ||
-           weight_provenance[i].overlaps[k].local_cell_id == -2 ) {
+      if ( weight_provenance[i].overlaps[k].rank != comm_rank) {
 
         // avoid double entries
         for (j = 0; j < *num_remote_cells; ++j)
@@ -776,8 +781,7 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
     // store requests to other source processes if necessary
     for ( i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
 
-      if ( weight_provenance[n].overlaps[i].rank != comm_rank ||
-           weight_provenance[n].overlaps[i].local_cell_id == -2 ) {
+      if ( weight_provenance[n].overlaps[i].rank != comm_rank ) {
 
         // source cell weights come from a remote rank
 
@@ -830,6 +834,127 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
   return plan;
 }
 
+static int compare_local_points(const void * a, const void * b) {
+
+  return ((struct local_point *)a)->global_cell_id -
+         ((struct local_point *)b)->global_cell_id;
+}
+
+/**
+ * search for result source points for which the local_id and subdomain_id
+ * is not available
+ */
+static void detect_local_points(struct search_data_patch * data) {
+
+  struct interpolation_method_patch * method_patch;
+  method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
+  struct domain * domain =
+    get_coupling_field_domain(method_patch->field);
+  struct communicator * comm =  
+    get_domain_comm(get_local_domain(method_patch->search));
+  int comm_rank = get_comm_rank(*comm);
+
+  struct local_point * local_points = NULL;
+  unsigned local_points_array_size = 0;
+  unsigned num_local_points = 0;
+
+  // search for local points for which the local_id and subdomain_id is not
+  // available
+  for (unsigned i = 0; i < *(data->num_interpolated_cells); ++i ) {
+
+    for (unsigned k = 0; k < data->weight_provenance[i].num_overlaps; ++k ) {
+
+      if (data->weight_provenance[i].overlaps[k].rank == comm_rank &&
+          data->weight_provenance[i].overlaps[k].local_cell_id == -2 ) {
+
+        num_local_points++;
+        ENSURE_ARRAY_SIZE(local_points, local_points_array_size, num_local_points);
+        local_points[num_local_points-1].global_cell_id = 
+          data->weight_provenance[i].overlaps[k].global_cell_id;
+        local_points[num_local_points-1].tgt_cell_idx = i;
+        local_points[num_local_points-1].overlap_idx = k;
+      }
+    }
+  }
+
+  // if some points were found
+  if (num_local_points > 0) {
+
+    // sort the entries by their global ids (this is required by match_global_ids)
+    qsort(local_points, num_local_points, sizeof(*local_points),
+          compare_local_points);
+
+    int * global_ids = malloc(num_local_points * sizeof(*global_ids));
+
+    for (unsigned i = 0; i < num_local_points; ++i)
+      global_ids[i] = local_points[i].global_cell_id;
+
+    unsigned * matched_global_ids_idx;
+    unsigned * local_ids;
+    unsigned curr_num_matched_global_ids = 0;
+    unsigned num_subdomains;
+
+    matched_global_ids_idx = malloc(num_local_points *
+                                    sizeof(*matched_global_ids_idx));
+    local_ids = malloc(num_local_points * sizeof(*local_ids));
+
+    num_subdomains = get_num_subdomains(domain);
+
+    // search for the global ids within the local data
+    for (unsigned i = 0; i < num_subdomains; ++i) {
+
+      match_global_ids(domain, i, CELL, global_ids, num_local_points,
+                       NULL, matched_global_ids_idx,
+                       &curr_num_matched_global_ids, local_ids, 0);
+
+
+      for (unsigned j = 0; j < curr_num_matched_global_ids; ++j) {
+
+        unsigned l = matched_global_ids_idx[j];
+        unsigned tgt_cell_idx = local_points[l].tgt_cell_idx;
+        unsigned overlap_idx = local_points[l].overlap_idx;
+        data->weight_provenance[tgt_cell_idx].overlaps[overlap_idx].local_cell_id =
+          local_ids[l];
+        data->weight_provenance[tgt_cell_idx].overlaps[overlap_idx].subdomain_id = i;
+        local_points[l].tgt_cell_idx = -1;
+      }
+
+      if (curr_num_matched_global_ids == num_local_points) {
+        num_local_points = 0;
+        break;
+      }
+
+      unsigned new_num_local_points = 0;
+
+      // remove the points that have already been found
+      for (unsigned i = 0; i < num_local_points; ++i) {
+
+        if (local_points[i].tgt_cell_idx == -1) continue;
+
+        if (i != new_num_local_points) {
+
+          global_ids[new_num_local_points] = global_ids[i];
+          local_points[new_num_local_points] = local_points[i];
+        }
+
+        new_num_local_points++;
+      }
+
+      num_local_points = new_num_local_points;
+    }
+
+    if (num_local_points != 0)
+      abort_message("ERROR(detect_local_points) not all global ids were in "
+                    "the local data", __FILE__, __LINE__);
+
+    free(matched_global_ids_idx);
+    free(global_ids);
+    free(local_ids);
+  }
+
+  free(local_points);
+}
+
 // -----------------------------------------------------------------------------
 
 /**
@@ -870,16 +995,15 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
                     data->weight_provenance, data->num_cells, num_interpolated_cells );
   }
 
-  //--------------------------------------------------------------------
-  // Check for source cells required for the interpolation that are not
-  // in the subdomain, which the target cells are assigned to. (can be
-  // on another local subdomain or on a remote source domain)
-  //--------------------------------------------------------------------
+  // detect local points for which the local_id and the subdomain_id is not known
+  detect_local_points(data);
 
   int * remote_cells = NULL;
   int * remote_cell_ranks = NULL;
   unsigned num_remote_cells = 0;
 
+  // Check for source cells required for the interpolation that are not
+  // locally available.
   check_for_remote_cells ( &num_remote_cells, &remote_cells, &remote_cell_ranks, data );
 
   unsigned i, n;

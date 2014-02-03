@@ -292,9 +292,9 @@ void source_main(struct communicator global_comm,
    // do the interpolation
    //---------------------
 
-   double in_data_raw[4][2][28] = {{{3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30},{1,2,3,-1, 7,8,9,-1, -1,-1,-1,-1}},
-                                   {{10,11,12,16,17,18,22,23,24,28,29,30},{-1,4,5,6, -1,10,11,12, -1,-1,-1,-1}},
-                                   {{15,16,17,18,21,22,23,24,27,28,29,30},{-1,-1,-1,-1, 13,14,15,-1, 19,20,21,-1, 25,26,27,-1}},
+   double in_data_raw[4][2][24] = {{{4,5,6,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30},{1,2,3,-1, 7,8,9,-1, -1,-1,-1,-1}},
+                                   {{16,17,18,22,23,24,28,29,30},{-1,4,5,6, -1,10,11,12, -1,-1,-1,-1}},
+                                   {{16,17,18,22,23,24,28,29,30},{-1,-1,-1,-1, 13,14,15,-1, 19,20,21,-1, 25,26,27,-1}},
                                    {{-1},{-1,-1,-1,-1, -1,16,17,18, -1,22,23,24, -1,28,29,30}}};
    double * remote_data = in_data_raw[my_source_rank][0];
    double * subdomain_in_data = in_data_raw[my_source_rank][1];
@@ -313,19 +313,19 @@ void source_main(struct communicator global_comm,
 
    get_source_exchange_data_interpolation_method(method_stack, &data_request, 1);
 
-   int ref_requested_global_ids[4][28] = {{2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29},
-                                          {9,10,11,15,16,17,21,22,23,27,28,29},
-                                          {14,15,16,17,20,21,22,23,26,27,28,29},
+   int ref_requested_global_ids[4][24] = {{3,4,5,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29},
+                                          {15,16,17,21,22,23,27,28,29},
+                                          {15,16,17,21,22,23,27,28,29},
                                           {-1}};
-   int ref_requested_ranks[4][28] =      {{0,1,1,1,0,0,0,1,1,1,2,2,2,3,3,3,2,2,2,3,3,3,2,2,2,3,3,3},
-                                          {1,1,1,3,3,3,3,3,3,3,3,3},
-                                          {2,3,3,3,2,3,3,3,2,3,3,3},
+   int ref_requested_ranks[4][24] =      {{1,1,1,1,1,1,2,2,2,3,3,3,2,2,2,3,3,3,2,2,2,3,3,3},
+                                          {3,3,3,3,3,3,3,3,3},
+                                          {3,3,3,3,3,3,3,3,3},
                                           {-1}};
 
    struct interpolation_method_data_request ref_data_request[4] =
-      {{28, ref_requested_global_ids[0], ref_requested_ranks[0]},
-       {12, ref_requested_global_ids[1], ref_requested_ranks[1]},
-       {12, ref_requested_global_ids[2], ref_requested_ranks[2]},
+      {{24, ref_requested_global_ids[0], ref_requested_ranks[0]},
+       {9, ref_requested_global_ids[1], ref_requested_ranks[1]},
+       {9, ref_requested_global_ids[2], ref_requested_ranks[2]},
        {0, NULL, NULL}};
 
    unsigned ref_num_interpolated_points[4] = {12,3,8,2};
