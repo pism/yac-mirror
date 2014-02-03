@@ -567,6 +567,14 @@ send_halo_requests(struct field_interpolation_src * interp_src,
    interp_src->halo_recv_points = malloc(total_num_halo_points *
                                          sizeof(*(interp_src->halo_recv_points)));
 
+   // check for data requests from the local process (not allowed)
+   for (i = 0; i < halo_comm_size; ++i)
+      for (j = 0; j < interp_src->num_pointsets; ++j)
+         for (k = 0; k < data_request[j].num_values; ++k)
+            if (data_request[j].ranks[k] == halo_comm_rank)
+               abort_message("internal error (data request from local process)",
+                            __FILE__, __LINE__);
+
    unsigned halo_recv_point_id = 0;
 
    // extract, for each other source process, from the total number of
