@@ -58,6 +58,9 @@ int main (void) {
       unsigned cyclic[2] = {0,0};
       struct grid * grid;
 
+      for (unsigned i = 0; i < 3; ++i) coord_x[i] *= rad;
+      for (unsigned i = 0; i < 3; ++i) coord_y[i] *= rad;
+
       grid = reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       //---------------
@@ -87,6 +90,9 @@ int main (void) {
       unsigned cell_to_corner_dep[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7};
       struct dep_list cell_to_vertex;
       struct grid * grid;
+
+      for (unsigned i = 0; i < 9; ++i) coord_x[i] *= rad;
+      for (unsigned i = 0; i < 9; ++i) coord_y[i] *= rad;
 
       init_dep_list(&cell_to_vertex);
       set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
@@ -122,6 +128,9 @@ int main (void) {
                                           4,5,13,12, 5,6,14,13, 6,7,15,14, 7,0,8,15};
       struct dep_list cell_to_vertex;
       struct grid * grid;
+
+      for (unsigned i = 0; i < 16; ++i) coord_x[i] *= rad;
+      for (unsigned i = 0; i < 16; ++i) coord_y[i] *= rad;
 
       init_dep_list(&cell_to_vertex);
       set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
@@ -166,18 +175,16 @@ void test_circle(struct grid * grid, struct bounding_circle circle) {
 
 unsigned point_in_circle(double lon, double lat, struct bounding_circle circle) {
 
-   double const rad = 3.14159265358979323846 / 180.0;
    double const pi = 3.14159265358979323846;
    static double const tol = 1.0e-08;
-   double rad_lon, rad_lat, angle;
+   double angle;
 
    if (circle.inc_angle + tol >= pi) return 1 == 1;
 
-   rad_lon = lon * rad, rad_lat = lat * rad;
 
-   angle = acos(sin(rad_lat)*sin(circle.base_point[1])+
-                cos(rad_lat)*cos(circle.base_point[1])*
-                cos(rad_lon - circle.base_point[0]));
+   angle = acos(sin(lat)*sin(circle.base_point[1])+
+                cos(lat)*cos(circle.base_point[1])*
+                cos(lon - circle.base_point[0]));
 
    return angle <= circle.inc_angle + tol;
 }
