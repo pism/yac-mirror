@@ -364,8 +364,10 @@ void source_main(struct communicator global_comm,
        ref_value ( global_ids[my_source_rank][i]%5, global_ids[my_source_rank][i]/5,
                    polynom_order, gauss_order );
 
-     // in this test results should be identical
-     if ( send_buffer[i] != ref_out_data[my_source_rank][i] ) {
+     // in this test results should be identical, however on some systems it differs
+     // in the last bits
+     double epsilon = 1.0e-14;
+     if ( fabs ( send_buffer[i] - ref_out_data[my_source_rank][i] ) > epsilon ) {
        PUT_ERR("wrong result buffer\n");
        printf ("wrong results           [%d] %d : %.15f %.15f \n",
                my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i] );
