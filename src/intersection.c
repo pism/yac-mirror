@@ -112,6 +112,7 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
   *
   * the return value is :
   *    -  0 if the intersection points are neither between (a and b) or (c and d)
+  *    - -1 if an error occurred
   *    - 1st bit will be set if p is between a and b
   *    - 2nd bit will be set if q is between a and b
   *    - 3rd bit will be set if p is between c and d
@@ -146,6 +147,7 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
   *
   * the return value is :
   *    -  0 if the intersection points are neither between (a and b) or (c and d)
+  *    - -1 if an error occurred
   *    - 1st bit will be set if p is between a and b
   *    - 2nd bit will be set if q is between a and b
   *    - 3rd bit will be set if p is between c and d
@@ -160,24 +162,92 @@ static int vector_is_between (double a[], double b[], double p[], double e_ab[])
 
    double e_ab[3], e_cd[3], n;
    double cross_ab[3], cross_cd[3];
+   int ab_is_point, cd_is_point;
 
    // compute unit vector of ab plane
    crossproduct(a, b, cross_ab);
-   n = 1.0 / sqrt(cross_ab[0] * cross_ab[0] +
-                  cross_ab[1] * cross_ab[1] +
-                  cross_ab[2] * cross_ab[2]);
-   e_ab[0] = cross_ab[0] * n;
-   e_ab[1] = cross_ab[1] * n;
-   e_ab[2] = cross_ab[2] * n;
+   n = sqrt(cross_ab[0] * cross_ab[0] +
+            cross_ab[1] * cross_ab[1] +
+            cross_ab[2] * cross_ab[2]);
+
+   ab_is_point = n < tol;
+
+   if (!ab_is_point) {
+
+      n = 1.0 / n;
+      e_ab[0] = cross_ab[0] * n;
+      e_ab[1] = cross_ab[1] * n;
+      e_ab[2] = cross_ab[2] * n;
+   }
 
    // compute unit vector of cd plane
    crossproduct(c, d, cross_cd);
-   n = 1.0 / sqrt(cross_cd[0] * cross_cd[0] +
-                  cross_cd[1] * cross_cd[1] +
-                  cross_cd[2] * cross_cd[2]);
-   e_cd[0] = cross_cd[0] * n;
-   e_cd[1] = cross_cd[1] * n;
-   e_cd[2] = cross_cd[2] * n;
+   n = sqrt(cross_cd[0] * cross_cd[0] +
+            cross_cd[1] * cross_cd[1] +
+            cross_cd[2] * cross_cd[2]);
+   cd_is_point = n < tol;
+
+   if (!cd_is_point) {
+      n = 1.0 / n;
+      e_cd[0] = cross_cd[0] * n;
+      e_cd[1] = cross_cd[1] * n;
+      e_cd[2] = cross_cd[2] * n;
+   }
+
+   if (ab_is_point && cd_is_point) {
+
+      double angle = get_vector_angle(a, c);
+
+      if (p != NULL) p[0] = a[0], p[1] = a[1], p[2] = a[2];
+      if (q != NULL) q[0] = -a[0], q[1] = -a[1], q[2] = -a[2];
+
+      // if points are identically
+      if (angle < tol)
+         return 1 + 4;
+      // if the points are directly opposit of each other
+      else if (fabs(angle - M_PI) < tol)
+         return 1 + 8;
+      else
+         return -1;
+
+   } else if (ab_is_point) {
+
+      if (p != NULL) p[0] = a[0], p[1] = a[1], p[2] = a[2];
+      if (q != NULL) q[0] = -a[0], q[1] = -a[1], q[2] = -a[2];
+
+      // if ab is on the plane of cd
+      if (fabs(get_vector_angle(a, e_cd) - M_PI_2) < tol) {
+
+         int result = 1;
+
+         if (vector_is_between(c, d, a, e_cd)) result |= 1 << 2;
+         if (vector_is_between(c, d, (double[]){-a[0], -a[1], -a[2]}, e_cd))
+            result |= 1 << 3;
+
+         return result;
+      }
+
+      return -1;
+
+   } else if (cd_is_point) {
+
+      if (p != NULL) p[0] = c[0], p[1] = c[1], p[2] = c[2];
+      if (q != NULL) q[0] = -c[0], q[1] = -c[1], q[2] = -c[2];
+
+      // if cd is on the plane of ab
+      if (fabs(get_vector_angle(c, e_ab) - M_PI_2) < tol) {
+
+         int result = 4;
+
+         if (vector_is_between(a, b, c, e_ab)) result |= 1 << 0;
+         if (vector_is_between(a, b, (double[]){-c[0], -c[1], -c[2]}, e_ab))
+            result |= 1 << 1;
+
+         return result;
+      }
+
+      return -1;
+   }
 
    double f1, f2;
 

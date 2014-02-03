@@ -134,6 +134,141 @@ int main (void) {
                 67.5,   0, // reference point q
               q_between_ab + q_between_cd); // reference return value
 
+  // one of the two edge has length zero and is not on the other plane
+
+   test_gcxgc( 10,  10, // point a
+               10,  10, // point b
+              -10, -10, // point c
+               10,  11, // point d
+               -1,  -1, // reference point p
+               -1,  -1, // reference point q
+              -1); // reference return value
+
+   test_gcxgc(-10, -10, // point a
+               10,  11, // point b
+               10,  10, // point c
+               10,  10, // point d
+               -1,  -1, // reference point p
+               -1,  -1, // reference point q
+              -1); // reference return value
+
+  // one of the two edge has length zero, is not on the other edge, but on the other plane
+
+   test_gcxgc( 10,   10, // point a
+               10,   10, // point b
+              -10,  -10, // point c
+                0,    0, // point d
+               10,   10, // reference point p
+               190, -10, // reference point q
+              p_between_ab); // reference return value
+
+   test_gcxgc(-10,  -10, // point a
+                0,    0, // point b
+               10,   10, // point c
+               10,   10, // point d
+               10,   10, // reference point p
+               190, -10, // reference point q
+              p_between_cd); // reference return value
+
+   test_gcxgc( 10,   10, // point a
+               10,   10, // point b
+              190,  -10, // point c
+              170,   10, // point d
+               10,   10, // reference point p
+               190, -10, // reference point q
+              p_between_ab + q_between_cd); // reference return value
+
+   test_gcxgc(190,  -10, // point a
+              170,   10, // point b
+               10,   10, // point c
+               10,   10, // point d
+               10,   10, // reference point p
+               190, -10, // reference point q
+              p_between_cd + q_between_ab); // reference return value
+
+  // one of the two edge has length zero and touches the other edge
+
+   test_gcxgc( 10,  10, // point a
+               10,  10, // point b
+              -10, -10, // point c
+               10,  10, // point d
+               10,   10, // reference point p
+               190, -10, // reference point q
+              p_between_ab + p_between_cd); // reference return value
+
+   test_gcxgc( 10,  10, // point a
+               10,  10, // point b
+              -10, -10, // point c
+               10,  10, // point d
+               10,   10, // reference point p
+               190, -10, // reference point q
+              p_between_ab + p_between_cd); // reference return value
+
+  // one of the two edge has length zero and is on the other edge
+
+   test_gcxgc(  0,   0, // point a
+                0,   0, // point b
+              -10, -10, // point c
+               10,  10, // point d
+                0,   0, // reference point p
+              180,   0, // reference point q
+              p_between_ab + p_between_cd); // reference return value
+
+   test_gcxgc(-10, -10, // point a
+               10,  10, // point b
+                0,   0, // point c
+                0,   0, // point d
+                0,   0, // reference point p
+              180,   0, // reference point q
+              p_between_ab + p_between_cd); // reference return value
+
+   // both edges have length zero and do not match
+
+   test_gcxgc(-10, -10, // point a
+              -10, -10, // point b
+               10,  10, // point c
+               10,  10, // point d
+               -1,  -1, // reference point p
+               -1,  -1, // reference point q
+              -1); // reference return value
+
+   test_gcxgc( 10,  10, // point a
+               10,  10, // point b
+              -10, -10, // point c
+              -10, -10, // point d
+               -1,  -1, // reference point p
+               -1,  -1, // reference point q
+              -1); // reference return value
+
+   // both edges have length zero and do not match, but are directly opposite
+   // of each other
+
+   test_gcxgc(-10, -10, // point a
+              -10, -10, // point b
+              170,  10, // point c
+              170,  10, // point d
+              -10, -10, // reference point p
+              170,  10, // reference point q
+              p_between_ab + q_between_cd); // reference return value
+
+   test_gcxgc(170,  10, // point a
+              170,  10, // point b
+              -10, -10, // point c
+              -10, -10, // point d
+              170,  10, // reference point p
+              -10, -10, // reference point q
+              p_between_ab + q_between_cd); // reference return value
+
+   // both edges have length zero and match
+
+   test_gcxgc(-10, -10, // point a
+              -10, -10, // point b
+              -10, -10, // point c
+              -10, -10, // point d
+              -10, -10, // reference point p
+              170,  10, // reference point q
+              p_between_ab + p_between_cd); // reference return value
+
    return TEST_EXIT_CODE;
 }
 
