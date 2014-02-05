@@ -1070,7 +1070,7 @@ void global_search_receive_extents_callback(struct communicator * comm,
       comm_recv_callback(1, COMM_UINT, msg.src_rank,
                          search->tags.global_search_recv_results_header, comm,
                          search_data, global_search_receive_results_callback,
-                         NULL, MSG_PRIO_HIGH);
+                         NULL, MSG_PRIO_LOW);
 
    } else
       decrement_num_open_target_requests(search_data);
@@ -1219,7 +1219,7 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
          comm_recv_callback(3, COMM_UINT, search->remote_domain_ranks[i],
                             search->tags.global_search_recv_grid_data_header, comm,
                             search_data, global_search_receive_grid_callback, NULL,
-                            MSG_PRIO_HIGH);
+                            MSG_PRIO_LOW);
       }
 
       free(send_buffer);
@@ -1236,7 +1236,7 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
          comm_recv_callback(2, COMM_UINT, search->remote_domain_ranks[i],
                             search->tags.global_search_recv_extents_header, comm,
                             search_data, global_search_receive_extents_callback,
-                            NULL, MSG_PRIO_HIGH);
+                            NULL, MSG_PRIO_MIDDLE);
    }
 }
 
