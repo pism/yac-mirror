@@ -477,17 +477,18 @@ int main (void) {
 
          double *target_pterm = malloc ( num_coeff * sizeof(*target_pterm) );
 
-         set_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
+         set_polynomial_terms ( polynom_order, 1, target_location, target_location, target_pterm );
 
          /* 3rd) Get the new value at the target point */
 
          double *weights = malloc ( num_cells * sizeof(*weights) );
 
          unsigned *num_gausspoints_per_cell = malloc ( num_cells * sizeof(*num_gausspoints_per_cell) );
-	 for ( n = 0; n < num_cells; ++n )
-	   num_gausspoints_per_cell[n] = num_points;
 
-         patch_P0weights ( num_sampling_points, num_coeff, num_cells, num_gausspoints_per_cell, target_pterm, PT, weights );
+         for ( n = 0; n < num_cells; ++n )
+            num_gausspoints_per_cell[n] = num_points;
+
+         patch_P0weights_opt ( num_sampling_points, num_coeff, num_cells, num_gausspoints_per_cell, PT, weights );
 
          double value = patch_P0value ( num_cells, weights, cell_value );
 

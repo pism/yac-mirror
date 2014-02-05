@@ -310,6 +310,19 @@ void get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff, doub
 
 void patch_P0weights ( unsigned num_points, unsigned num_coeff, unsigned num_cells, unsigned * num_gausspoints, double *Pt, double *PT, double *weight );
 
+/**  Returns the num_cells weights for a given target location in the patch
+  *
+  *  @param[in] num_points       number of patch points for the polynomial
+  *  @param[in] num_coeff        number of coefficients of the polynomial
+  *  @param[in] num_cells        number of cells in the patch
+  *  @param[in] num_gausspoints  number of gauss points per cell
+  *  @param[in] PT               matrix containing the polynomial terms evaluated at patch points
+  *  @param[in] weight           weights for target point point
+  *
+ **/
+
+void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff, unsigned num_cells, unsigned * num_gausspoints, double *PT, double *weight );
+
 /**  Returns the value at a given target location in the patch
   *
   *  takes num_points weights calculated by patch_weights and the num_points

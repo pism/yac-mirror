@@ -1217,8 +1217,8 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        data->weight_provenance[n].weight =
              malloc ( num_source_cells * sizeof(*(data->weight_provenance[n].weight)) );
 
-       patch_P0weights ( num_sampling_points, num_coeff, num_source_cells, num_total_gausspoints,
-                         PT_target, PT, data->weight_provenance[n].weight );
+       patch_P0weights_opt ( num_sampling_points, num_coeff, num_source_cells, num_total_gausspoints,
+                             PT, data->weight_provenance[n].weight );
 
 #ifdef VERBOSE
        for ( i = 0; i < num_source_cells; ++i )
