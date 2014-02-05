@@ -1036,8 +1036,8 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   unsigned PT_size = 0;
   unsigned PT_maxsize = 0;
 
-  double *PT_target;
-  unsigned PT_target_maxsize = 0;
+  // double *PT_target;
+  // unsigned PT_target_maxsize = 0;
 
   abscissa              = malloc ( abscissa_maxsize * sizeof(*abscissa) );
   abscissa_3d           = malloc ( abscissa_maxsize * sizeof(*abscissa_3d) );
@@ -1046,7 +1046,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   polygon               = malloc ( polygon_maxsize * sizeof(*polygon) );
   num_total_gausspoints = malloc ( gausspoints_maxsize * sizeof(*num_total_gausspoints) );
   PT                    = malloc ( PT_maxsize * sizeof(*PT) );
-  PT_target             = malloc ( PT_target_maxsize * sizeof(*PT_target) );
+  // PT_target             = malloc ( PT_target_maxsize * sizeof(*PT_target) );
 
   for ( n = 0; n < data->num_cells; ++n ) {
 
@@ -1194,7 +1194,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
        // other source processes handle this cell -> we cannot deal with it
 
        // use target location as reference point (x0, y0, z0) in set_polynomial_terms
-       // for getting PT and PT_target.
+       // for getting PT (and PT_target).
 
        double target_xyz[3];
        LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_xyz );
@@ -1206,11 +1206,15 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
 
        set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points, target_xyz, PT );
 
-       /* 2nd) Get the polynomial for the target point */
+       /* 2nd) Get the polynomial for the target point
 
        ENSURE_ARRAY_SIZE ( PT_target, PT_target_maxsize, num_coeff);
 
        set_polynomial_terms ( polynom_order, 1, target_xyz, target_xyz, PT_target );
+
+       This way PT_target is 1.0 for PT_target[0], else 0.0 and we do not need it anymore.
+
+       */
 
        /* 3rd) Get the weights for the target point */
 
@@ -1228,7 +1232,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   }
 
   free(PT);
-  free(PT_target);
+  // free(PT_target);
   free(abscissa);
   free(abscissa_3d);
   free(polygon);
