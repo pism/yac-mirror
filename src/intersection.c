@@ -756,7 +756,10 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
                                 ref_point[1]*ref_point[1]);
       abs_norm_cross_ab[0] = ref_point[1] * scale;
       abs_norm_cross_ab[1] = ref_point[0] * scale;
-      if (abs_norm_cross_ab[0] < 0) {
+      double max_abs_val = (fabs(abs_norm_cross_ab[0]) >
+                            fabs(abs_norm_cross_ab[1]))?(abs_norm_cross_ab[0]):
+                                                        (abs_norm_cross_ab[1]);
+      if (max_abs_val < 0) {
          abs_norm_cross_ab[0] *= -1.0;
          abs_norm_cross_ab[1] *= -1.0;
       }
@@ -765,15 +768,18 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
    ref_point = (fabs(c[2]) > fabs(d[2]))?d:c;
    // if both points are at the pole
    if (fabs(ref_point[2]) > 1.0-tol) {
-      abs_norm_cross_cd[0] = 1;
-      abs_norm_cross_cd[1] = 0;
+      abs_norm_cross_cd[0] = 0;
+      abs_norm_cross_cd[1] = 1;
       ret_value |= 16;
    } else {
       double scale = 1.0 / sqrt(ref_point[0]*ref_point[0] +
                                 ref_point[1]*ref_point[1]);
       abs_norm_cross_cd[0] = ref_point[1] * scale;
       abs_norm_cross_cd[1] = ref_point[0] * scale;
-      if (abs_norm_cross_cd[0] < 0) {
+      double max_abs_val = (fabs(abs_norm_cross_cd[0]) >
+                            fabs(abs_norm_cross_cd[1]))?(abs_norm_cross_cd[0]):
+                                                        (abs_norm_cross_cd[1]);
+      if (max_abs_val < 0) {
          abs_norm_cross_cd[0] *= -1.0;
          abs_norm_cross_cd[1] *= -1.0;
       }
