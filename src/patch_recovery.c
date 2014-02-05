@@ -680,25 +680,27 @@ void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
   unsigned i, n, k;
   unsigned mi, mj;
 
-  double P[num_coeff*num_points];
+  // double P[num_coeff*num_points];
   double Minv[num_coeff*num_coeff];
-  double MinvPT[num_coeff*num_points];
+  double MinvPT[num_points];
 
   // PT already depends on the individual target point, thus we have to
   // perform all operations for each target point individually.
 
-  transposed ( PT, P, num_coeff, num_points );
+  // transposed ( PT, P, num_coeff, num_points );
 
-  for ( k = 0; k < num_coeff; ++k )
-    for ( n = 0; n < num_coeff; ++n )
-       Minv[k*num_coeff+n] = 0;
+  /* calculate elements (mi,mj) of M as sum over all n points
+     It should be PT * P, but for saving CPU time we skip
+     transposing of PT and rather use PT twice. */
 
-  /* calculate elements (mi,mj) of M as sum over all n points */
-
-  for ( mi = 0; mi < num_coeff; ++mi )
-     for ( mj = 0; mj < num_coeff; ++mj )
-         for ( n = 0; n < num_points; ++n )
-            Minv[mi*num_coeff+mj] += PT[mi*num_points+n]*P[n*num_coeff+mj];
+  for ( mi = 0; mi < num_coeff; ++mi ) {
+     for ( mj = 0; mj < num_coeff; ++mj ) {
+        Minv[mi*num_coeff+mj] = 0;
+        for ( n = 0; n < num_points; ++n )
+            Minv[mi*num_coeff+mj] += PT[mi*num_points+n]*PT[mj*num_points+n];
+         // Minv[mi*num_coeff+mj] += PT[mi*num_points+n]*P[n*num_coeff+mj];
+     }
+  }
 
   inverse ( Minv, num_coeff );
 
@@ -707,21 +709,21 @@ void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
   // drop some loops. We probably cannot do much above these lines
   // as we still need the full matrices to calculate the inverse.
 
-  for ( n = 0; n < num_points; ++n )
-     MinvPT[n*num_coeff] = 0;
-
-  for ( n = 0; n < num_points; ++n )
+  for ( n = 0; n < num_points; ++n ) {
+     MinvPT[n] = 0;
      for ( mj = 0; mj < num_coeff; ++mj )
-        MinvPT[n*num_coeff] += Minv[mj] * PT[mj*num_points+n];
+        MinvPT[n] += Minv[mj] * PT[mj*num_points+n];
+  }
 
   unsigned num_total_gausspoints = 0;
 
   for ( n = 0; n < num_cells; ++n ) {
      weight[n] = 0.0;
      for ( i = 0; i < num_gausspoints[n]; ++i )
-        weight[n] += MinvPT[(num_total_gausspoints+i)*num_coeff];
+        weight[n] += MinvPT[num_total_gausspoints+i];
      num_total_gausspoints += num_gausspoints[n];
   }
+
 }
 
 double patch_P0value ( unsigned num_cells, double *PtMinvPT, double *fi ) {
