@@ -920,7 +920,8 @@ new_field_interpolation_src(struct coupling_field * field,
             // send_interpolation_data
             comm_recv_callback(2, COMM_UINT, i, interp_src->tags.point_data_header_recv,
                                interp_src->comm, search_data,
-                               receive_interpolation_init_header_callback, NULL);
+                               receive_interpolation_init_header_callback, NULL,
+                               MSG_PRIO_HIGH);
    } else {
 
       unsigned target_rank = get_lowest_remote_domain_rank(interp_src->search);
@@ -929,7 +930,7 @@ new_field_interpolation_src(struct coupling_field * field,
       comm_recv_callback(1, COMM_UINT, target_rank,
                          interp_src->tags.tgt_point_location_recv,
                          interp_src->comm, search_data, tgt_point_location_recv_callback,
-                         NULL);
+                         NULL, MSG_PRIO_HIGH);
 
       // send request for the target point location
       comm_bsend(&(interp_src->tags.tgt_point_location_recv), 1, COMM_UINT,
@@ -954,7 +955,8 @@ new_field_interpolation_src(struct coupling_field * field,
          // the matching send can be found in the routine \ref send_halo_requests
          comm_recv_callback(interp_src->num_pointsets, COMM_UINT, i,
                             interp_src->tags.halo_recv, interp_src->halo_comm,
-                            halo_search_data, receive_interpolation_halo_callback, NULL);
+                            halo_search_data, receive_interpolation_halo_callback, NULL,
+                            MSG_PRIO_HIGH);
       }
 
    return (struct field_interpolation*)interp_src;

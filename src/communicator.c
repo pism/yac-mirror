@@ -88,12 +88,17 @@ void comm_recv_callback(unsigned count, enum comm_data_type data_type,
                         unsigned source, unsigned tag,
                         struct communicator * comm, void * user_data,
                         func_recv_callback recv_callback,
-                        func_recv_callback_cancel recv_callback_cancel) {
+                        func_recv_callback_cancel recv_callback_cancel,
+                        enum message_priority priority) {
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_recv_callback: count %d src %d dest %d, tag %d\n",
            count, source, get_comm_rank(*comm), tag);
 #endif
+
+   if (priority < 0)
+      abort_message("ERROR(comm_recv_callback): invalid priority",
+                    __FILE__, __LINE__);
 
    switch (comm->type) {
 
@@ -101,14 +106,14 @@ void comm_recv_callback(unsigned count, enum comm_data_type data_type,
 
          comm_recv_callback_local(count, data_type, source, tag,
                                   comm, user_data, recv_callback,
-                                  recv_callback_cancel);
+                                  recv_callback_cancel, priority);
          break;
       }
       case MPI: {
 
          comm_recv_callback_mpi(count, data_type, source, tag,
                                 comm, user_data, recv_callback,
-                                recv_callback_cancel);
+                                recv_callback_cancel, priority);
          break;
       }
    };

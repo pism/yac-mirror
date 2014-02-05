@@ -147,7 +147,8 @@ void halo_data_exchange_recv_callback(struct communicator * comm,
 
    // set up new request in case there are other data exchange messages
    comm_recv_callback(data_size, COMM_INT, COMM_ANYSOURCE, msg.tag,
-                      comm, exchange, halo_data_exchange_recv_callback, NULL);
+                      comm, exchange, halo_data_exchange_recv_callback, NULL,
+                      MSG_PRIO_HIGH);
 }
 
 // sends out finish messages to all other processes in the same communicator
@@ -230,7 +231,8 @@ void set_up_halo_request_handler(struct data_exchange * exchange) {
 
    comm_recv_callback(data_size, COMM_INT, COMM_ANYSOURCE,
                       halo_exchange->tags.halo_exchange_init, exchange->comm,
-                      exchange, halo_data_exchange_recv_callback, NULL);
+                      exchange, halo_data_exchange_recv_callback, NULL,
+                      MSG_PRIO_HIGH);
 }
 
 // sends out requests to other processes for halo points that are locally marked as
@@ -338,7 +340,7 @@ void send_halo_request_to_remote(struct data_exchange * exchange) {
       halo_exchange->open_halo_acks++;
       comm_recv_callback(1, COMM_UINT, i, halo_exchange->tags.halo_exchange_init_ack,
                          exchange->comm, exchange,
-                         halo_data_exchange_recv_callback_ack, NULL);
+                         halo_data_exchange_recv_callback_ack, NULL, MSG_PRIO_HIGH);
 
       // store receive list
       set_dependencies(&(exchange->data[i].recv_points_per_subdomain),
@@ -391,7 +393,7 @@ void set_up_halo_finish_requests(struct data_exchange * exchange) {
       if (i != comm_rank)
          comm_recv_callback(1, COMM_UINT, i, halo_exchange->tags.halo_finish,
                             exchange->comm, exchange,
-                            halo_init_finished_callback, NULL);
+                            halo_init_finished_callback, NULL, MSG_PRIO_HIGH);
 }
 
 static void generate_tag_string(char * buf, char const * domain_name,

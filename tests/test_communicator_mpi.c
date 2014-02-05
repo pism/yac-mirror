@@ -134,7 +134,7 @@ int main (void) {
          comm_bsend(send_data, 4, COMM_UINT, 0, 0, comm);
 
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data,
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
 
          comm_wait(comm, 0);
 
@@ -149,7 +149,7 @@ int main (void) {
          num_received_messages = 0;
 
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data,
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
 
          comm_bsend(send_data, 4, COMM_UINT, 0, 0, comm);
 
@@ -169,9 +169,9 @@ int main (void) {
          comm_bsend(send_data[1], 4, COMM_UINT, 0, 0, comm);
 
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[0],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[1],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
 
          comm_wait(comm, 0);
 
@@ -186,9 +186,9 @@ int main (void) {
          num_received_messages = 0;
 
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[0],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[1],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
 
          comm_bsend(send_data[0], 4, COMM_UINT, 0, 0, comm);
          comm_bsend(send_data[1], 4, COMM_UINT, 0, 0, comm);
@@ -209,9 +209,9 @@ int main (void) {
          comm_bsend(send_data[1], 4, COMM_UINT, 0, 1, comm);
 
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[0],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
          comm_recv_callback(4, COMM_UINT, 0, 1, comm, send_data[1],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
 
          comm_wait(comm, 0);
          comm_wait(comm, 1);
@@ -230,9 +230,9 @@ int main (void) {
          comm_bsend(send_data[1], 4, COMM_UINT, 0, 1, comm);
 
          comm_recv_callback(4, COMM_UINT, 0, 1, comm, send_data[1],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[0],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
 
          comm_wait(comm, 0);
          comm_wait(comm, 1);
@@ -361,9 +361,9 @@ int main (void) {
             comm_bsend(send_data[1], 4, COMM_UINT, rank^1, 1, comm);
 
             comm_recv_callback(4, COMM_UINT, rank^1, 1, comm, send_data[1],
-                               recv_callback, NULL);
+                               recv_callback, NULL, MSG_PRIO_HIGH);
             comm_recv_callback(4, COMM_UINT, rank^1, 0, comm, send_data[0],
-                               recv_callback, NULL);
+                               recv_callback, NULL, MSG_PRIO_HIGH);
 
             comm_wait(comm, 0);
             comm_wait(comm, 1);
@@ -384,9 +384,9 @@ int main (void) {
             comm_bsend(send_data[1], 4, COMM_UINT, rank, 1, comm);
 
             comm_recv_callback(4, COMM_UINT, rank, 1, comm, send_data[1],
-                               recv_callback, NULL);
+                               recv_callback, NULL, MSG_PRIO_HIGH);
             comm_recv_callback(4, COMM_UINT, rank, 0, comm, send_data[0],
-                               recv_callback, NULL);
+                               recv_callback, NULL, MSG_PRIO_HIGH);
 
             comm_wait(comm, 0);
             comm_wait(comm, 1);
@@ -404,9 +404,9 @@ int main (void) {
             num_received_messages = 0;
 
             comm_recv_callback(4, COMM_UINT, rank^1, 1+rank, comm, send_data[0],
-                               recv_callback, NULL);
+                               recv_callback, NULL, MSG_PRIO_HIGH);
             comm_recv_callback(4, COMM_UINT, rank^1, 3+rank, comm, send_data[1],
-                               recv_callback, NULL);
+                               recv_callback, NULL, MSG_PRIO_HIGH);
 
             comm_bsend(send_data[0], 4, COMM_UINT, rank^1, 1+(rank^1), comm);
             comm_bsend(send_data[1], 4, COMM_UINT, rank^1, 3+(rank^1), comm);
@@ -520,13 +520,17 @@ int main (void) {
          unsigned send_data[2][4] = {{0,1,2,3}, {3,2,1,0}};
 
          comm_recv_callback(4, COMM_UINT, 0, 1, comm, send_data[0],
-                            recv_callback, recv_callback_cancel);
+                            recv_callback, recv_callback_cancel,
+                            MSG_PRIO_HIGH);
          comm_recv_callback(4, COMM_UINT, 0, 2, comm, send_data[0],
-                            recv_callback, recv_callback_cancel);
+                            recv_callback, recv_callback_cancel,
+                            MSG_PRIO_HIGH);
          comm_recv_callback(4, COMM_UINT, 0, 3, comm, send_data[1],
-                            recv_callback, recv_callback_cancel);
+                            recv_callback, recv_callback_cancel,
+                            MSG_PRIO_HIGH);
          comm_recv_callback(4, COMM_UINT, 0, 4, comm, send_data[1],
-                            recv_callback, recv_callback_cancel);
+                            recv_callback, recv_callback_cancel,
+                            MSG_PRIO_HIGH);
 
          comm_cancel_recv(comm, 1);
          comm_bsend(send_data[0], 4, COMM_UINT, 0, 2, comm);

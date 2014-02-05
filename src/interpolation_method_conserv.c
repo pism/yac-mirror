@@ -1398,7 +1398,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header2_exchange,
-                         comm, user_data, recv_callback_accepts, NULL );
+                         comm, user_data, recv_callback_accepts, NULL,
+                         MSG_PRIO_HIGH );
   }
 
   for ( i = 0; i < num_sends; ++i ) {
@@ -1460,7 +1461,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   if ( num_receives > 0 )
     comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header1_exchange,
-                         comm, user_data, recv_callback_partial_areas, NULL );
+                         comm, user_data, recv_callback_partial_areas, NULL,
+                         MSG_PRIO_HIGH );
 
   // do_search_final_conserv and do_search_interpolation_method_conserv_continue
   // are called by the callback function in case
@@ -1634,7 +1636,8 @@ recv_callback_partial_areas ( struct communicator * comm,
 
     comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header1_exchange,
-                         comm, user_data, recv_callback_partial_areas, NULL );
+                         comm, user_data, recv_callback_partial_areas, NULL,
+                         MSG_PRIO_HIGH );
 
   } else {
 
@@ -1709,7 +1712,8 @@ recv_callback_accepts ( struct communicator * comm,
 
     comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header2_exchange,
-                         comm, user_data, recv_callback_accepts, NULL );
+                         comm, user_data, recv_callback_accepts, NULL,
+                         MSG_PRIO_HIGH );
 
   } else if ( data->num_partial_areas_messages_to_receive == 0) {
 

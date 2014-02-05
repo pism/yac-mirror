@@ -589,7 +589,8 @@ send_interpolation_data(struct field_interpolation_tgt * interp_tgt, unsigned ra
    comm_recv_callback(num_points_to_send, COMM_INT, rank,
                       interp_tgt->tags.results_recv,
                       interp_tgt->comm, search_data,
-                      receive_interpolation_results_callback, NULL);
+                      receive_interpolation_results_callback, NULL,
+                      MSG_PRIO_HIGH);
 
    // send point data
    if (num_points_to_send > 0) {
@@ -729,7 +730,8 @@ static void recv_target_point_location_request_callback(struct communicator * co
    // set up new request
    comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE, msg.tag, comm, user_data,
                       recv_target_point_location_request_callback,
-                      recv_target_point_location_request_callback_cancel);
+                      recv_target_point_location_request_callback_cancel,
+                      MSG_PRIO_HIGH);
 }
 
 struct field_interpolation *
@@ -769,7 +771,8 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
    comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,
                       interp_tgt->tags.tgt_point_location_request, interp_tgt->comm,
                       tgt_location, recv_target_point_location_request_callback,
-                      recv_target_point_location_request_callback_cancel);
+                      recv_target_point_location_request_callback_cancel,
+                      MSG_PRIO_HIGH);
 
    int * has_overlap;
    unsigned num_result_requests;

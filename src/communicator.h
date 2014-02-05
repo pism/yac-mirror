@@ -97,6 +97,15 @@ typedef void (*func_recv_callback) (struct communicator *, struct comm_message, 
 //! function pointer used in \ref comm_recv_callback \n arguments: %communicator, user_data
 typedef void (*func_recv_callback_cancel) (struct communicator *, void *);
 
+/**! priorities used by \ref comm_recv_callback\n
+ * (highest priority needs to have lowest numerical value)
+ */ 
+enum message_priority {
+   MSG_PRIO_HIGH = 0,
+   MSG_PRIO_MIDDLE = 1,
+   MSG_PRIO_LOW = 2,
+};
+
 /**
  * frees all memory associated to the %communicator
  * @param[in] comm
@@ -143,6 +152,7 @@ void comm_bsend(void const * send_buffer, unsigned count, enum comm_data_type da
  * @param[in] user_data a pointer that is passed to recv_callback or recv_callback_cancel if the respective routine is called
  * @param[in] recv_callback pointer to a routine that is called once the message is received
  * @param[in] recv_callback_cancel pointer to a routine that is called once this receive is canceled
+ * @param[in] priority priority of the message
  * @see comm_cancel_recv
  *
  * \remark NULL is a valid value for user_data, recv_callback, and recv_callback_cancel
@@ -151,7 +161,8 @@ void comm_recv_callback(unsigned count, enum comm_data_type data_type,
                         unsigned source, unsigned tag,
                         struct communicator * comm, void * user_data,
                         func_recv_callback recv_callback,
-                        func_recv_callback_cancel recv_callback_cancel);
+                        func_recv_callback_cancel recv_callback_cancel,
+                        enum message_priority priority);
 
 /**
  * blocking receive operation similar to MPI_Recv

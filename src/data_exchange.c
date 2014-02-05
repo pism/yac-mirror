@@ -411,12 +411,12 @@ void exchange_data_get_async_(struct data_exchange exchange, unsigned bundle_siz
       if (recv_header) {
          comm_recv_callback(2, COMM_UINT, i, exchange.tags.recv_header, exchange.comm,
                             user_data, exchange_header_recv_callback,
-                            exchange_data_recv_callback_cancel);
+                            exchange_data_recv_callback_cancel, MSG_PRIO_HIGH);
       } else {
          comm_recv_callback(curr_num_points_to_recv, COMM_DBLE, i,
                             exchange.tags.recv_data, exchange.comm,
                             user_data, exchange_data_recv_callback,
-                            exchange_data_recv_callback_cancel);
+                            exchange_data_recv_callback_cancel, MSG_PRIO_HIGH);
       }
    }
 }

@@ -54,7 +54,8 @@ void comm_recv_callback_local(unsigned count, enum comm_data_type data_type,
                               unsigned source, unsigned tag,
                               struct communicator * comm, void * user_data,
                               func_recv_callback recv_callback,
-                              func_recv_callback_cancel recv_callback_cancel);
+                              func_recv_callback_cancel recv_callback_cancel,
+                              enum message_priority priority);
 void comm_recv_local(void * recv_buffer, unsigned * count,
                      enum comm_data_type data_type, unsigned source,
                      unsigned tag, struct communicator * comm);

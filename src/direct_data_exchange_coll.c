@@ -412,7 +412,7 @@ void send_intersection_data(struct data_exchange * exchange, int * intersections
             // set up receive for results
             comm_recv_callback(buffer_offset, COMM_INT, i,
                                direct_exchange->tags.recv_search_results, exchange->comm,
-                               exchange, receive_results, NULL);
+                               exchange, receive_results, NULL, MSG_PRIO_HIGH);
          }
       }
 
@@ -515,7 +515,8 @@ void init_receive_intersection_data(struct data_exchange * exchange,
 
       comm_recv_callback(1, COMM_UINT, i,
                          direct_exchange->tags.recv_intersection_data_header,
-                         exchange->comm, exchange, receive_intersection_data, NULL);
+                         exchange->comm, exchange, receive_intersection_data,
+                         NULL, MSG_PRIO_HIGH);
    }
 }
 

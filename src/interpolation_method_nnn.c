@@ -1493,7 +1493,8 @@ static void receive_finish_msg_callback(struct communicator * comm,
    if (data->num_open_finish_messages-- > 1) {
 
       comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE, method->tags.finished,
-                         comm, data, receive_finish_msg_callback, NULL);
+                         comm, data, receive_finish_msg_callback, NULL,
+                         MSG_PRIO_HIGH);
 
    // if this was the last finish message and if there
    // are no open search_requests
@@ -1581,7 +1582,7 @@ set_up_recv_results_or_search_request_callback(struct interpolation_method_nnn *
                       method->tags.results_or_search_request_header,
                       get_domain_comm(get_coupling_field_domain(method->field)),
                       user_data, recv_results_or_search_request_callback,
-                      NULL);
+                      NULL, MSG_PRIO_HIGH);
 }
 
 static void
@@ -2168,7 +2169,8 @@ static void do_search_continue_nnn_2(void * user_data,
 
       // set up receive for finish messages of other processes
       comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE, method_nnn->tags.finished,
-                         domain_comm, data, receive_finish_msg_callback, NULL);
+                         domain_comm, data, receive_finish_msg_callback, NULL,
+                         MSG_PRIO_HIGH);
    } else {
       free_intermediate_method_data(data);
 

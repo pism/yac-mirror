@@ -282,7 +282,8 @@ void exchange_results_init(struct interpolation_method * method,
       if (i != comm_rank)
          // the matching send can be found a few lines above in this routine
          comm_recv_callback(2, COMM_UINT, i, tags.results_global_ids_header,
-                            comm, exchange_data, recv_global_ids_callback, NULL);
+                            comm, exchange_data, recv_global_ids_callback,
+                            NULL, MSG_PRIO_HIGH);
 }
 
 void exchange_results_finish(struct interpolation_method * method,

@@ -892,7 +892,8 @@ void global_search_receive_grid_callback(struct communicator * comm,
          comm_recv_callback(1, COMM_INT, msg.src_rank,
                             search->tags.global_search_recv_multi_match_cells_header,
                             comm, search_data,
-                            global_search_receive_multi_match_tgt_cells_callback, NULL);
+                            global_search_receive_multi_match_tgt_cells_callback,
+                            NULL, MSG_PRIO_HIGH);
 
          // send global_tgt_ids to target
          comm_bsend(global_tgt_ids, num_global_tgt_ids, COMM_INT,
@@ -1069,7 +1070,7 @@ void global_search_receive_extents_callback(struct communicator * comm,
       comm_recv_callback(1, COMM_UINT, msg.src_rank,
                          search->tags.global_search_recv_results_header, comm,
                          search_data, global_search_receive_results_callback,
-                         NULL);
+                         NULL, MSG_PRIO_HIGH);
 
    } else
       decrement_num_open_target_requests(search_data);
@@ -1163,7 +1164,8 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
          // to the root of the remote domain
          comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,
                             search->tags.global_search_send_domain_ranks_header, comm,
-                            search_data, global_search_receive_domain_ranks_dummy, NULL);
+                            search_data, global_search_receive_domain_ranks_dummy, NULL,
+                            MSG_PRIO_HIGH);
          comm_bsend(search->local_domain_ranks, search->local_domain_size, COMM_UINT, 
                     search->remote_domain_ranks[0],
                     search->tags.global_search_send_domain_ranks, comm);
@@ -1216,7 +1218,8 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
          // from the source
          comm_recv_callback(3, COMM_UINT, search->remote_domain_ranks[i],
                             search->tags.global_search_recv_grid_data_header, comm,
-                            search_data, global_search_receive_grid_callback, NULL);
+                            search_data, global_search_receive_grid_callback, NULL,
+                            MSG_PRIO_HIGH);
       }
 
       free(send_buffer);
@@ -1232,7 +1235,8 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
       for (i = 0; i < search->remote_domain_size; ++i)
          comm_recv_callback(2, COMM_UINT, search->remote_domain_ranks[i],
                             search->tags.global_search_recv_extents_header, comm,
-                            search_data, global_search_receive_extents_callback, NULL);
+                            search_data, global_search_receive_extents_callback,
+                            NULL, MSG_PRIO_HIGH);
    }
 }
 
@@ -1313,7 +1317,8 @@ struct global_search * global_search_new(struct domain * local_domain,
    // set up receive for remote domain ranks
    comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,
                       search->tags.global_search_recv_domain_ranks_header, comm,
-                      search_data, global_search_receive_remote_domain_ranks, NULL);
+                      search_data, global_search_receive_remote_domain_ranks,
+                      NULL, MSG_PRIO_HIGH);
 
    return search;
 }
