@@ -104,6 +104,9 @@ static unsigned num_global_messages = 0;
 
 static int mpi_tag_ub = 32767; // minimum defined by MPI standard
 
+static int * msg_prio_stack = NULL;
+static int msg_prio_stack_size = 0;
+static int curr_msg_prio_stack_pos = -1;
 
 //taken from http://beige.ucs.indiana.edu/I590/node85.html
 static void mpi_err_handler(int error_code, MPI_Comm comm) {
@@ -250,9 +253,37 @@ void deliver_callback_message(unsigned message_idx, MPI_Status * status) {
    free_mpi_message(message_idx);
 }
 
+void push_msg_prio_stack(int prio) {
+
+   if ((curr_msg_prio_stack_pos == -1) ||
+       (curr_msg_prio_stack_pos + 1 >= msg_prio_stack_size)) {
+
+      msg_prio_stack_size = curr_msg_prio_stack_pos + 2;
+
+      msg_prio_stack = realloc(msg_prio_stack, msg_prio_stack_size *
+                               sizeof(*msg_prio_stack));
+   }
+
+   ++curr_msg_prio_stack_pos;
+   msg_prio_stack[curr_msg_prio_stack_pos] = prio;
+}
+
+int top_msg_prio_stack() {
+
+   if (curr_msg_prio_stack_pos == -1)
+      return -1;
+   else
+      return msg_prio_stack[curr_msg_prio_stack_pos];
+}
+
+void pop_msg_prio_stack() {
+
+   --curr_msg_prio_stack_pos;
+}
+
 void check_open_requests(struct communicator * comm) {
 
-   if (max_priority == -1) return;
+   if (max_priority == (unsigned)-1) return;
 
    struct mpi_communicator * mpi_comm;
 
@@ -261,7 +292,16 @@ void check_open_requests(struct communicator * comm) {
    MPI_Status status;
    int flag, index;
 
-   for (unsigned i = 0; i <= max_priority; ++i) {
+   int max_i = top_msg_prio_stack();
+
+   // if there isnt an open request being handled
+   if (max_i == -1)
+      max_i = max_priority;
+   else
+      // allow only requests with higher priority to intercept the current one
+      --max_i;
+
+   for (int i = 0; i <= max_i; ++i) {
 
       if (global_requests[i].num_requests == 0) continue;
 
@@ -274,9 +314,13 @@ void check_open_requests(struct communicator * comm) {
          unsigned message_idx = global_requests[i].global_message_idx[index];
          global_requests[i].global_message_idx[index] = -1;
 
+         push_msg_prio_stack(i);
+
          deliver_callback_message(message_idx, &status);
 
-         check_open_requests(comm);
+         pop_msg_prio_stack();
+
+         i = -1;
       }
    }
 }
@@ -305,7 +349,9 @@ void waitany_open_request(struct communicator * comm) {
       unsigned message_idx = global_message_ids_[index];
       global_message_ids_[index] = -1;
 
+      push_msg_prio_stack((int)(global_messages[message_idx].priority));
       deliver_callback_message(message_idx, &status);
+      pop_msg_prio_stack();
    }
 }
 
