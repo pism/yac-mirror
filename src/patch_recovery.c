@@ -680,34 +680,34 @@ void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
   unsigned i, n, k;
   unsigned mi, mj;
 
-  // double P[num_coeff*num_points];
   double Minv[num_coeff*num_coeff];
   double MinvPT[num_points];
 
-  // PT already depends on the individual target point, thus we have to
-  // perform all operations for each target point individually.
-
-  // transposed ( PT, P, num_coeff, num_points );
-
-  /* calculate elements (mi,mj) of M as sum over all n points
-     It should be PT * P, but for saving CPU time we skip
-     transposing of PT and rather use PT twice. */
+  // PT already depends on the individual target point, thus we
+  // have to perform all operations for each target point individually.
+  //
+  // Calculate elements (mi,mj) of M as sum over all n points
+  // It should be PT * P, but for saving CPU time we skip
+  // transposing of PT and rather use PT twice.
 
   for ( mi = 0; mi < num_coeff; ++mi ) {
      for ( mj = 0; mj < num_coeff; ++mj ) {
         Minv[mi*num_coeff+mj] = 0;
         for ( n = 0; n < num_points; ++n )
             Minv[mi*num_coeff+mj] += PT[mi*num_points+n]*PT[mj*num_points+n];
-         // Minv[mi*num_coeff+mj] += PT[mi*num_points+n]*P[n*num_coeff+mj];
      }
   }
 
   inverse ( Minv, num_coeff );
 
-  // By construction the Pt[0] = 1.0 and Pt[n] = 0.0 for all n > 0,
-  // compared to the full version above therefore we can therefore
-  // drop some loops. We probably cannot do much above these lines
-  // as we still need the full matrices to calculate the inverse.
+  // By construction the Pt[0] = 1.0 and Pt[n] = 0.0 for all n > 0
+  // in the non-optimized version above. Pt, the polinomial evaluated
+  // at the target position is different in meaning from PT, the transposed
+  // of the polynomial P.
+  //
+  // Compared to the full version above we can therefore drop some
+  // loops. We cannot do much above these lines as we still need
+  // the full matrices to calculate the inverse.
 
   for ( n = 0; n < num_points; ++n ) {
      MinvPT[n] = 0;
