@@ -818,51 +818,62 @@ void generate_global_search_information() {
 static void
 generate_interpolations() {
 
-  // for all component pairs
-  for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
+  //MoHa: I belief it is better for the performance if the target fields are
+  //      initialised first.
+  //      This is because they to not produce much work, but have to answer the
+  //      source fields.
+  for (unsigned field_type = 0; field_type < 2; ++field_type) {
 
-    struct component_pair_couple * curr_comp_pair =
-      couple_config.component_pairs + i;
+    enum transient_type curr_transient_type = (field_type)?SRC:TGT;
+  
+    // for all component pairs
+    for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
 
-    // for all domain pairs
-    for (unsigned j = 0; j < curr_comp_pair->num_domain_pairs; ++j) {
+      struct component_pair_couple * curr_comp_pair =
+        couple_config.component_pairs + i;
 
-      struct domain_pair_couple * curr_domain_pair =
-        curr_comp_pair->domain_pairs + j;
+      // for all domain pairs
+      for (unsigned j = 0; j < curr_comp_pair->num_domain_pairs; ++j) {
 
-      // for all transients
-      for (unsigned k = 0; k < curr_domain_pair->num_transients; ++k) {
+        struct domain_pair_couple * curr_domain_pair =
+          curr_comp_pair->domain_pairs + j;
 
-        struct transient * curr_transient =
-          curr_domain_pair->transients + k;
+        // for all transients
+        for (unsigned k = 0; k < curr_domain_pair->num_transients; ++k) {
 
-        if (curr_transient->type == SRC) {
+          struct transient * curr_transient =
+            curr_domain_pair->transients + k;
 
-          // generate interpolation method stack
-          curr_transient->interpolation_method_stack =
-            generate_interpolation_method_stack(curr_transient->couple_idx,
-                                                curr_transient->transient_idx,
-                                                curr_domain_pair->search,
-                                                curr_transient->field,
-                                                curr_transient->points_idx);
+          if (curr_transient->type != curr_transient_type) continue;
 
-          // generate field_interpolation
-          curr_transient->interpolation =
-            new_field_interpolation_src(curr_transient->field,
-                                        curr_domain_pair->search,
-                                        get_coupling_field_name(
-                                          curr_transient->field),
-                                        curr_transient->interpolation_method_stack);
-        } else {
+          if (curr_transient->type == SRC) {
 
-          curr_transient->interpolation_method_stack = NULL;
+            // generate interpolation method stack
+            curr_transient->interpolation_method_stack =
+              generate_interpolation_method_stack(curr_transient->couple_idx,
+                                                  curr_transient->transient_idx,
+                                                  curr_domain_pair->search,
+                                                  curr_transient->field,
+                                                  curr_transient->points_idx);
 
-          curr_transient->interpolation =
-            new_field_interpolation_tgt(curr_transient->field,
-                                        curr_domain_pair->search,
-                                        get_coupling_field_name(
-                                          curr_transient->field),
-                                        curr_transient->points_idx);
+            // generate field_interpolation
+            curr_transient->interpolation =
+              new_field_interpolation_src(curr_transient->field,
+                                          curr_domain_pair->search,
+                                          get_coupling_field_name(
+                                            curr_transient->field),
+                                          curr_transient->interpolation_method_stack);
+          } else {
+
+            curr_transient->interpolation_method_stack = NULL;
+
+            curr_transient->interpolation =
+              new_field_interpolation_tgt(curr_transient->field,
+                                          curr_domain_pair->search,
+                                          get_coupling_field_name(
+                                            curr_transient->field),
+                                          curr_transient->points_idx);
+          }
         }
       }
     }
