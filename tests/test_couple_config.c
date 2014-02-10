@@ -51,7 +51,7 @@ int main (void) {
 
 #ifdef USE_XML2
 
-  init_mpi_comm ( &yac_world_comm );
+  yac_world_comm = mpi_comm_new();
 
   if (get_comm_size(yac_world_comm) != 3) {
 
@@ -96,7 +96,7 @@ int main (void) {
       int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
       unsigned corner_is_on_rank[3][4] = {{-1,-1,-1,1},{0,-1,-1,-1},{-1,-1,-1,-1}};
 
-      init_subdomain_unstruct(&subdomain, grid, *component_comm,
+      init_subdomain_unstruct(&subdomain, grid, component_comm,
                               global_corner_ids[rank], corner_is_on_rank[rank],
                               global_cell_ids[rank], &cell_is_on_rank,
                               NULL, NULL);
@@ -168,7 +168,7 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, *component_comm,
+      init_subdomain_unstruct(&subdomain, grid, component_comm,
                               global_corner_ids, corner_is_on_rank,
                               global_cell_ids, cell_is_on_rank,
                               NULL, NULL);
@@ -242,7 +242,7 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, *component_comm,
+      init_subdomain_unstruct(&subdomain, grid, component_comm,
                               global_corner_ids, corner_is_on_rank,
                               global_cell_ids, cell_is_on_rank,
                               NULL, NULL);
@@ -327,7 +327,7 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, *component_comm,
+      init_subdomain_unstruct(&subdomain, grid, component_comm,
                               global_corner_ids, corner_is_on_rank,
                               global_cell_ids, cell_is_on_rank,
                               NULL, NULL);
@@ -399,7 +399,7 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, *component_comm,
+      init_subdomain_unstruct(&subdomain, grid, component_comm,
                               global_corner_ids, corner_is_on_rank,
                               global_cell_ids, cell_is_on_rank,
                               NULL, NULL);
@@ -439,9 +439,9 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 
-  free_communicator(&yac_world_comm);
+  free_communicator(yac_world_comm);
 
-  comm_finalize(MPI);
+  comm_finalize();
 
   return TEST_EXIT_CODE;
 

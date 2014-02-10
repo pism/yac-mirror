@@ -97,18 +97,19 @@ int main (void) {
       //---------------
 
       // comm worlds on both processes
-      struct communicator comm_p1_src, comm_p2_src, comm_p1_tgt;
+      struct communicator * comm_p1_src, * comm_p2_src, * comm_p1_tgt;
 
-      init_local_comm(&comm_p1_src);
-      init_local_comm(&comm_p2_src);
-      init_local_comm(&comm_p1_tgt);
+      comm_p1_src = local_comm_new();
+      comm_p2_src = local_comm_new();
+      comm_p1_tgt = local_comm_new();
       
       // named comms for the domains on both processes
-      struct communicator comm_named_p1_src, comm_named_p2_src, comm_named_p1_tgt;
+      struct communicator * comm_named_p1_src, * comm_named_p2_src,
+                          * comm_named_p1_tgt;
 
-      init_named_local_comm(&comm_p1_src, &comm_named_p1_src, "src");
-      init_named_local_comm(&comm_p2_src, &comm_named_p2_src, "src");
-      init_named_local_comm(&comm_p1_tgt, &comm_named_p1_tgt, "tgt");
+      comm_named_p1_src = named_local_comm_new(comm_p1_src, "src");
+      comm_named_p2_src = named_local_comm_new(comm_p2_src, "src");
+      comm_named_p1_tgt = named_local_comm_new(comm_p1_tgt, "tgt");
 
          // define domains on source
 
@@ -149,8 +150,8 @@ int main (void) {
          struct subdomain * blocks_src[2][1] = {{&subdomain_p1_src},
                                                 {&subdomain_p2_src}};
 
-         init_domain(&l_domain_p1_src, &comm_named_p1_src, blocks_src[0], 1, "domain_src");
-         init_domain(&l_domain_p2_src, &comm_named_p2_src, blocks_src[1], 1, "domain_src");
+         init_domain(&l_domain_p1_src, comm_named_p1_src, blocks_src[0], 1, "domain_src");
+         init_domain(&l_domain_p2_src, comm_named_p2_src, blocks_src[1], 1, "domain_src");
 
          // define a domain on the target
 
@@ -179,7 +180,7 @@ int main (void) {
 
          struct subdomain * blocks_tgt[1] = {&subdomain_tgt};
 
-         init_domain(&l_domain_tgt, &comm_named_p1_tgt, blocks_tgt, 1, "domain_tgt");
+         init_domain(&l_domain_tgt, comm_named_p1_tgt, blocks_tgt, 1, "domain_tgt");
 
          // finish domain definition
          enddef_domain(&l_domain_p1_src);
@@ -192,9 +193,9 @@ int main (void) {
 
          struct global_search * search[3];
 
-         search[0] = global_search_new(&l_domain_p1_src, "domain_tgt", &comm_p1_src, 1,0);
-         search[1] = global_search_new(&l_domain_p2_src, "domain_tgt", &comm_p2_src, 1,0);
-         search[2] = global_search_new(&l_domain_tgt, "domain_src", &comm_p1_tgt, 0,1);
+         search[0] = global_search_new(&l_domain_p1_src, "domain_tgt", comm_p1_src, 1,0);
+         search[1] = global_search_new(&l_domain_p2_src, "domain_tgt", comm_p2_src, 1,0);
+         search[2] = global_search_new(&l_domain_tgt, "domain_src", comm_p1_tgt, 0,1);
 
          //---------------------------------------
          // finish initialisation of global search
@@ -246,8 +247,8 @@ int main (void) {
 
       method_avg[0] = new_interpolation_method_avg(search[0],field_src[0], 0);
       method_avg[1] = new_interpolation_method_avg(search[1],field_src[1], 0);
-      method_fixed[0] = new_interpolation_method_fixed(1337, search[0], &comm_named_p1_src);
-      method_fixed[1] = new_interpolation_method_fixed(1337, search[1], &comm_named_p2_src);
+      method_fixed[0] = new_interpolation_method_fixed(1337, search[0], comm_named_p1_src);
+      method_fixed[1] = new_interpolation_method_fixed(1337, search[1], comm_named_p2_src);
 
       //----------
       // do search
@@ -368,13 +369,13 @@ int main (void) {
       delete_grid(grid_p2_src);
       delete_grid(grid_tgt);
 
-      free_communicator(&comm_p1_src);
-      free_communicator(&comm_p2_src);
-      free_communicator(&comm_p1_tgt);
+      free_communicator(comm_p1_src);
+      free_communicator(comm_p2_src);
+      free_communicator(comm_p1_tgt);
 
-      free_communicator(&comm_named_p1_src);
-      free_communicator(&comm_named_p2_src);
-      free_communicator(&comm_named_p1_tgt);
+      free_communicator(comm_named_p1_src);
+      free_communicator(comm_named_p2_src);
+      free_communicator(comm_named_p1_tgt);
    }
 
    return TEST_EXIT_CODE;

@@ -76,16 +76,16 @@ int main (void) {
          // one directional global search with two domains on two processes with one subdomain each
 
          // comm worlds on both processes
-         struct communicator comm_p1, comm_p2;
+         struct communicator * comm_p1, * comm_p2;
 
-         init_local_comm(&comm_p1);
-         init_local_comm(&comm_p2);
+         comm_p1 = local_comm_new();
+         comm_p2 = local_comm_new();
          
          // named comms for the domains on both processes
-         struct communicator comm_named_p1, comm_named_p2;
+         struct communicator * comm_named_p1, * comm_named_p2;
 
-         init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
-         init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
+         comm_named_p1 = named_local_comm_new(comm_p1, "P1");
+         comm_named_p2 = named_local_comm_new(comm_p2, "P2");
 
          // define a domain on P1
 
@@ -116,7 +116,7 @@ int main (void) {
 
          struct subdomain * blocks_p1[1] = {&subdomain_p1};
 
-         init_domain(&l_domain_p1, &comm_named_p1, blocks_p1, 1, "domain_p1");
+         init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
 
          // define a domain on P2, which matches the one on P1
 
@@ -143,7 +143,7 @@ int main (void) {
 
          struct subdomain * blocks_p2[1] = {&subdomain_p2};
 
-         init_domain(&l_domain_p2, &comm_named_p2, blocks_p2, 1, "domain_p2");
+         init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
 
          // finish domain definition
          enddef_domain(&l_domain_p1);
@@ -153,8 +153,8 @@ int main (void) {
 
          struct global_search * search[2];
 
-         search[0] = global_search_new(&l_domain_p1, "domain_p2", &comm_p1, 1,0);
-         search[1] = global_search_new(&l_domain_p2, "domain_p1", &comm_p2, 0,1);
+         search[0] = global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
+         search[1] = global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
 
          // finish initialisation of global search
 
@@ -282,11 +282,11 @@ int main (void) {
       delete_grid(grid_p1);
       delete_grid(grid_p2);
 
-      free_communicator(&comm_p1);
-      free_communicator(&comm_p2);
+      free_communicator(comm_p1);
+      free_communicator(comm_p2);
 
-      free_communicator(&comm_named_p1);
-      free_communicator(&comm_named_p2);
+      free_communicator(comm_named_p1);
+      free_communicator(comm_named_p2);
       
       reset_interpolation_method();
    }
@@ -332,18 +332,18 @@ int main (void) {
          // one directional global search with two domains on three processes with one subdomain each
 
          // comm worlds on both processes
-         struct communicator comm_src[2], comm_tgt;
+         struct communicator * comm_src[2], * comm_tgt;
 
-         init_local_comm(comm_src+0);
-         init_local_comm(comm_src+1);
-         init_local_comm(&comm_tgt);
+         comm_src[0] = local_comm_new();
+         comm_src[1] = local_comm_new();
+         comm_tgt = local_comm_new();
          
          // named comms for the domains on both processes
-         struct communicator comm_named_src[2], comm_named_tgt;
+         struct communicator * comm_named_src[2], * comm_named_tgt;
 
-         init_named_local_comm(comm_src+0, comm_named_src+0, "src");
-         init_named_local_comm(comm_src+1, comm_named_src+1, "src");
-         init_named_local_comm(&comm_tgt, &comm_named_tgt, "tgt");
+         comm_named_src[0] = named_local_comm_new(comm_src[0], "src");
+         comm_named_src[1] = named_local_comm_new(comm_src[1], "src");
+         comm_named_tgt = named_local_comm_new(comm_tgt, "tgt");
 
          // define a domain on source side
 
@@ -389,8 +389,8 @@ int main (void) {
 
          struct subdomain * blocks_src[2][1] = {{subdomain_src+0},{subdomain_src+1}};
 
-         init_domain(domain_src+0, comm_named_src+0, blocks_src[0], 1, "domain_src");
-         init_domain(domain_src+1, comm_named_src+1, blocks_src[1], 1, "domain_src");
+         init_domain(domain_src+0, comm_named_src[0], blocks_src[0], 1, "domain_src");
+         init_domain(domain_src+1, comm_named_src[1], blocks_src[1], 1, "domain_src");
 
          // define a domain on the target, which matches the one on the source processes
 
@@ -424,7 +424,7 @@ int main (void) {
 
          struct subdomain * blocks_tgt[1] = {&subdomain_tgt};
 
-         init_domain(&domain_tgt, &comm_named_tgt, blocks_tgt, 1, "domain_tgt");
+         init_domain(&domain_tgt, comm_named_tgt, blocks_tgt, 1, "domain_tgt");
 
          // finish domain definition
          enddef_domain(domain_src+0);
@@ -435,9 +435,9 @@ int main (void) {
 
          struct global_search * search[3];
 
-         search[0] = global_search_new(domain_src+0, "domain_tgt", comm_src+0, 1,0);
-         search[1] = global_search_new(domain_src+1, "domain_tgt", comm_src+1, 1,0);
-         search[2] = global_search_new(&domain_tgt, "domain_src", &comm_tgt, 0,1);
+         search[0] = global_search_new(domain_src+0, "domain_tgt", comm_src[0], 1,0);
+         search[1] = global_search_new(domain_src+1, "domain_tgt", comm_src[1], 1,0);
+         search[2] = global_search_new(&domain_tgt, "domain_src", comm_tgt, 0,1);
 
          // finish initialisation of global search
 
@@ -674,13 +674,13 @@ int main (void) {
       delete_grid(grid_src[1]);
       delete_grid(grid_tgt);
 
-      free_communicator(comm_src+0);
-      free_communicator(comm_src+1);
-      free_communicator(&comm_tgt);
+      free_communicator(comm_src[0]);
+      free_communicator(comm_src[1]);
+      free_communicator(comm_tgt);
 
-      free_communicator(comm_named_src+0);
-      free_communicator(comm_named_src+1);
-      free_communicator(&comm_named_tgt);
+      free_communicator(comm_named_src[0]);
+      free_communicator(comm_named_src[1]);
+      free_communicator(comm_named_tgt);
 
       reset_interpolation_method();
    }
@@ -732,18 +732,18 @@ int main (void) {
          // one directional global search with two domains on three processes with one subdomain each
 
          // comm worlds on both processes
-         struct communicator comm_src[2], comm_tgt;
+         struct communicator * comm_src[2], * comm_tgt;
 
-         init_local_comm(comm_src+0);
-         init_local_comm(comm_src+1);
-         init_local_comm(&comm_tgt);
+         comm_src[0] = local_comm_new();
+         comm_src[1] = local_comm_new();
+         comm_tgt = local_comm_new();
          
          // named comms for the domains on both processes
-         struct communicator comm_named_src[2], comm_named_tgt;
+         struct communicator * comm_named_src[2], * comm_named_tgt;
 
-         init_named_local_comm(comm_src+0, comm_named_src+0, "src");
-         init_named_local_comm(comm_src+1, comm_named_src+1, "src");
-         init_named_local_comm(&comm_tgt, &comm_named_tgt, "tgt");
+         comm_named_src[0] = named_local_comm_new(comm_src[0], "src");
+         comm_named_src[1] = named_local_comm_new(comm_src[1], "src");
+         comm_named_tgt = named_local_comm_new(comm_tgt, "tgt");
 
          // define a domain on source side
 
@@ -789,8 +789,8 @@ int main (void) {
 
          struct subdomain * blocks_src[2][1] = {{subdomain_src+0},{subdomain_src+1}};
 
-         init_domain(domain_src+0, comm_named_src+0, blocks_src[0], 1, "domain_src");
-         init_domain(domain_src+1, comm_named_src+1, blocks_src[1], 1, "domain_src");
+         init_domain(domain_src+0, comm_named_src[0], blocks_src[0], 1, "domain_src");
+         init_domain(domain_src+1, comm_named_src[1], blocks_src[1], 1, "domain_src");
 
          // define a domain on the target, which matches the one on the source processes
 
@@ -824,7 +824,7 @@ int main (void) {
 
          struct subdomain * blocks_tgt[1] = {&subdomain_tgt};
 
-         init_domain(&domain_tgt, &comm_named_tgt, blocks_tgt, 1, "domain_tgt");
+         init_domain(&domain_tgt, comm_named_tgt, blocks_tgt, 1, "domain_tgt");
 
          // finish domain definition
          enddef_domain(domain_src+0);
@@ -835,9 +835,9 @@ int main (void) {
 
          struct global_search * search[3];
 
-         search[0] = global_search_new(domain_src+0, "domain_tgt", comm_src+0, 1,0);
-         search[1] = global_search_new(domain_src+1, "domain_tgt", comm_src+1, 1,0);
-         search[2] = global_search_new(&domain_tgt, "domain_src", &comm_tgt, 0,1);
+         search[0] = global_search_new(domain_src+0, "domain_tgt", comm_src[0], 1,0);
+         search[1] = global_search_new(domain_src+1, "domain_tgt", comm_src[1], 1,0);
+         search[2] = global_search_new(&domain_tgt, "domain_src", comm_tgt, 0,1);
 
          // finish initialisation of global search
 
@@ -998,13 +998,13 @@ int main (void) {
       delete_grid(grid_src[1]);
       delete_grid(grid_tgt);
 
-      free_communicator(comm_src+0);
-      free_communicator(comm_src+1);
-      free_communicator(&comm_tgt);
+      free_communicator(comm_src[0]);
+      free_communicator(comm_src[1]);
+      free_communicator(comm_tgt);
 
-      free_communicator(comm_named_src+0);
-      free_communicator(comm_named_src+1);
-      free_communicator(&comm_named_tgt);
+      free_communicator(comm_named_src[0]);
+      free_communicator(comm_named_src[1]);
+      free_communicator(comm_named_tgt);
 
       reset_interpolation_method();
    }
@@ -1051,18 +1051,18 @@ int main (void) {
          // one directional global search with two domains on three processes with one subdomain each
 
          // comm worlds on both processes
-         struct communicator comm_src[2], comm_tgt;
+         struct communicator * comm_src[2], * comm_tgt;
 
-         init_local_comm(comm_src+0);
-         init_local_comm(comm_src+1);
-         init_local_comm(&comm_tgt);
+         comm_src[0] = local_comm_new();
+         comm_src[1] = local_comm_new();
+         comm_tgt = local_comm_new();
          
          // named comms for the domains on both processes
-         struct communicator comm_named_src[2], comm_named_tgt;
+         struct communicator * comm_named_src[2], * comm_named_tgt;
 
-         init_named_local_comm(comm_src+0, comm_named_src+0, "src");
-         init_named_local_comm(comm_src+1, comm_named_src+1, "src");
-         init_named_local_comm(&comm_tgt, &comm_named_tgt, "tgt");
+         comm_named_src[0] = named_local_comm_new(comm_src[0], "src");
+         comm_named_src[1] = named_local_comm_new(comm_src[1], "src");
+         comm_named_tgt = named_local_comm_new(comm_tgt, "tgt");
 
          // define a domain on source side
 
@@ -1108,8 +1108,8 @@ int main (void) {
 
          struct subdomain * blocks_src[2][1] = {{subdomain_src+0},{subdomain_src+1}};
 
-         init_domain(domain_src+0, comm_named_src+0, blocks_src[0], 1, "domain_src");
-         init_domain(domain_src+1, comm_named_src+1, blocks_src[1], 1, "domain_src");
+         init_domain(domain_src+0, comm_named_src[0], blocks_src[0], 1, "domain_src");
+         init_domain(domain_src+1, comm_named_src[1], blocks_src[1], 1, "domain_src");
 
          // define a domain on the target, which matches the one on the source processes
 
@@ -1143,7 +1143,7 @@ int main (void) {
 
          struct subdomain * blocks_tgt[1] = {&subdomain_tgt};
 
-         init_domain(&domain_tgt, &comm_named_tgt, blocks_tgt, 1, "domain_tgt");
+         init_domain(&domain_tgt, comm_named_tgt, blocks_tgt, 1, "domain_tgt");
 
          // finish domain definition
          enddef_domain(domain_src+0);
@@ -1154,9 +1154,9 @@ int main (void) {
 
          struct global_search * search[3];
 
-         search[0] = global_search_new(domain_src+0, "domain_tgt", comm_src+0, 1,0);
-         search[1] = global_search_new(domain_src+1, "domain_tgt", comm_src+1, 1,0);
-         search[2] = global_search_new(&domain_tgt, "domain_src", &comm_tgt, 0,1);
+         search[0] = global_search_new(domain_src+0, "domain_tgt", comm_src[0], 1,0);
+         search[1] = global_search_new(domain_src+1, "domain_tgt", comm_src[1], 1,0);
+         search[2] = global_search_new(&domain_tgt, "domain_src", comm_tgt, 0,1);
 
          // finish initialisation of global search
 
@@ -1190,7 +1190,7 @@ int main (void) {
 
       for (i = 0; i < 2; ++i) {
          method_1nn[i] = new_interpolation_method_nnn(search[i], field[i], 1, 0);
-         method_fixed[i] = new_interpolation_method_fixed(1337, search[i], comm_named_src+i);
+         method_fixed[i] = new_interpolation_method_fixed(1337, search[i], comm_named_src[i]);
       }
 
       //----------
@@ -1299,13 +1299,13 @@ int main (void) {
       delete_grid(grid_src[1]);
       delete_grid(grid_tgt);
 
-      free_communicator(comm_src+0);
-      free_communicator(comm_src+1);
-      free_communicator(&comm_tgt);
+      free_communicator(comm_src[0]);
+      free_communicator(comm_src[1]);
+      free_communicator(comm_tgt);
 
-      free_communicator(comm_named_src+0);
-      free_communicator(comm_named_src+1);
-      free_communicator(&comm_named_tgt);
+      free_communicator(comm_named_src[0]);
+      free_communicator(comm_named_src[1]);
+      free_communicator(comm_named_tgt);
 
       reset_interpolation_method();
    }
@@ -1378,18 +1378,18 @@ int main (void) {
          // one directional global search with two domains on three processes with one subdomain each
 
          // comm worlds on both processes
-         struct communicator comm_src[2], comm_tgt;
+         struct communicator * comm_src[2], * comm_tgt;
 
-         init_local_comm(comm_src+0);
-         init_local_comm(comm_src+1);
-         init_local_comm(&comm_tgt);
+         comm_src[0] = local_comm_new();
+         comm_src[1] = local_comm_new();
+         comm_tgt = local_comm_new();
          
          // named comms for the domains on both processes
-         struct communicator comm_named_src[2], comm_named_tgt;
+         struct communicator * comm_named_src[2], * comm_named_tgt;
 
-         init_named_local_comm(comm_src+0, comm_named_src+0, "src");
-         init_named_local_comm(comm_src+1, comm_named_src+1, "src");
-         init_named_local_comm(&comm_tgt, &comm_named_tgt, "tgt");
+         comm_named_src[0] = named_local_comm_new(comm_src[0], "src");
+         comm_named_src[1] = named_local_comm_new(comm_src[1], "src");
+         comm_named_tgt = named_local_comm_new(comm_tgt, "tgt");
 
          // define a domain on source side
 
@@ -1450,8 +1450,8 @@ int main (void) {
          struct subdomain * blocks_src_p0[1] = {&subdomain_src_p0};
          struct subdomain * blocks_src_p1[2] = {subdomain_src_p1+0, subdomain_src_p1+1};
 
-         init_domain(domain_src+0, comm_named_src+0, blocks_src_p0, 1, "domain_src");
-         init_domain(domain_src+1, comm_named_src+1, blocks_src_p1, 2, "domain_src");
+         init_domain(domain_src+0, comm_named_src[0], blocks_src_p0, 1, "domain_src");
+         init_domain(domain_src+1, comm_named_src[1], blocks_src_p1, 2, "domain_src");
 
          // define a domain on the target, which matches the one on the source processes
 
@@ -1485,7 +1485,7 @@ int main (void) {
 
          struct subdomain * blocks_tgt[1] = {&subdomain_tgt};
 
-         init_domain(&domain_tgt, &comm_named_tgt, blocks_tgt, 1, "domain_tgt");
+         init_domain(&domain_tgt, comm_named_tgt, blocks_tgt, 1, "domain_tgt");
 
          // finish domain definition
          enddef_domain(domain_src+0);
@@ -1496,9 +1496,9 @@ int main (void) {
 
          struct global_search * search[3];
 
-         search[0] = global_search_new(domain_src+0, "domain_tgt", comm_src+0, 1,0);
-         search[1] = global_search_new(domain_src+1, "domain_tgt", comm_src+1, 1,0);
-         search[2] = global_search_new(&domain_tgt, "domain_src", &comm_tgt, 0,1);
+         search[0] = global_search_new(domain_src+0, "domain_tgt", comm_src[0], 1,0);
+         search[1] = global_search_new(domain_src+1, "domain_tgt", comm_src[1], 1,0);
+         search[2] = global_search_new(&domain_tgt, "domain_src", comm_tgt, 0,1);
 
          // finish initialisation of global search
 
@@ -1748,13 +1748,13 @@ int main (void) {
       delete_grid(grid_src_p1[1]);
       delete_grid(grid_tgt);
 
-      free_communicator(comm_src+0);
-      free_communicator(comm_src+1);
-      free_communicator(&comm_tgt);
+      free_communicator(comm_src[0]);
+      free_communicator(comm_src[1]);
+      free_communicator(comm_tgt);
 
-      free_communicator(comm_named_src+0);
-      free_communicator(comm_named_src+1);
-      free_communicator(&comm_named_tgt);
+      free_communicator(comm_named_src[0]);
+      free_communicator(comm_named_src[1]);
+      free_communicator(comm_named_tgt);
 
       reset_interpolation_method();
    }
@@ -1803,18 +1803,18 @@ int main (void) {
          // one directional global search with two domains on three processes with one subdomain each
 
          // comm worlds on both processes
-         struct communicator comm_src[2], comm_tgt;
+         struct communicator * comm_src[2], * comm_tgt;
 
-         init_local_comm(comm_src+0);
-         init_local_comm(comm_src+1);
-         init_local_comm(&comm_tgt);
+         comm_src[0] = local_comm_new();
+         comm_src[1] = local_comm_new();
+         comm_tgt = local_comm_new();
          
          // named comms for the domains on both processes
-         struct communicator comm_named_src[2], comm_named_tgt;
+         struct communicator * comm_named_src[2], * comm_named_tgt;
 
-         init_named_local_comm(comm_src+0, comm_named_src+0, "src");
-         init_named_local_comm(comm_src+1, comm_named_src+1, "src");
-         init_named_local_comm(&comm_tgt, &comm_named_tgt, "tgt");
+         comm_named_src[0] = named_local_comm_new(comm_src[0], "src");
+         comm_named_src[1] = named_local_comm_new(comm_src[1], "src");
+         comm_named_tgt = named_local_comm_new(comm_tgt, "tgt");
 
          // define a domain on source side
 
@@ -1875,8 +1875,8 @@ int main (void) {
          struct subdomain * blocks_src_p0[1] = {&subdomain_src_p0};
          struct subdomain * blocks_src_p1[2] = {subdomain_src_p1+0, subdomain_src_p1+1};
 
-         init_domain(domain_src+0, comm_named_src+0, blocks_src_p0, 1, "domain_src");
-         init_domain(domain_src+1, comm_named_src+1, blocks_src_p1, 2, "domain_src");
+         init_domain(domain_src+0, comm_named_src[0], blocks_src_p0, 1, "domain_src");
+         init_domain(domain_src+1, comm_named_src[1], blocks_src_p1, 2, "domain_src");
 
          // define a domain on the target, which matches the one on the source processes
 
@@ -1910,7 +1910,7 @@ int main (void) {
 
          struct subdomain * blocks_tgt[1] = {&subdomain_tgt};
 
-         init_domain(&domain_tgt, &comm_named_tgt, blocks_tgt, 1, "domain_tgt");
+         init_domain(&domain_tgt, comm_named_tgt, blocks_tgt, 1, "domain_tgt");
 
          // finish domain definition
          enddef_domain(domain_src+0);
@@ -1921,9 +1921,9 @@ int main (void) {
 
          struct global_search * search[3];
 
-         search[0] = global_search_new(domain_src+0, "domain_tgt", comm_src+0, 1,0);
-         search[1] = global_search_new(domain_src+1, "domain_tgt", comm_src+1, 1,0);
-         search[2] = global_search_new(&domain_tgt, "domain_src", &comm_tgt, 0,1);
+         search[0] = global_search_new(domain_src+0, "domain_tgt", comm_src[0], 1,0);
+         search[1] = global_search_new(domain_src+1, "domain_tgt", comm_src[1], 1,0);
+         search[2] = global_search_new(&domain_tgt, "domain_src", comm_tgt, 0,1);
 
          // finish initialisation of global search
 
@@ -2164,13 +2164,13 @@ int main (void) {
       delete_grid(grid_src_p1[1]);
       delete_grid(grid_tgt);
 
-      free_communicator(comm_src+0);
-      free_communicator(comm_src+1);
-      free_communicator(&comm_tgt);
+      free_communicator(comm_src[0]);
+      free_communicator(comm_src[1]);
+      free_communicator(comm_tgt);
 
-      free_communicator(comm_named_src+0);
-      free_communicator(comm_named_src+1);
-      free_communicator(&comm_named_tgt);
+      free_communicator(comm_named_src[0]);
+      free_communicator(comm_named_src[1]);
+      free_communicator(comm_named_tgt);
 
       reset_interpolation_method();
    }

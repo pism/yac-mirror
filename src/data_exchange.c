@@ -102,8 +102,8 @@ void exchange_data_put_(struct data_exchange exchange, unsigned bundle_size,
 
    unsigned comm_size, comm_rank;
 
-   comm_size = get_comm_size(*(exchange.comm));
-   comm_rank = get_comm_rank(*(exchange.comm));
+   comm_size = get_comm_size(exchange.comm);
+   comm_rank = get_comm_rank(exchange.comm);
 
    unsigned i, max_buffer_size;
 
@@ -225,8 +225,8 @@ void exchange_data_get_(struct data_exchange exchange, unsigned bundle_size,
 
    unsigned comm_size, comm_rank;
 
-   comm_size = get_comm_size(*(exchange.comm));
-   comm_rank = get_comm_rank(*(exchange.comm));
+   comm_size = get_comm_size(exchange.comm);
+   comm_rank = get_comm_rank(exchange.comm);
 
    unsigned i, max_buffer_size;
 
@@ -336,8 +336,8 @@ static void exchange_header_recv_callback(struct communicator * comm,
 
    recv_buffer = malloc(recv_size * sizeof(*recv_buffer));
 
-   comm_recv(recv_buffer, &recv_size, COMM_DBLE, msg.src_rank, exchange.tags.recv_data,
-             comm);
+   comm_recv(recv_buffer, &recv_size, COMM_DBLE, msg.src_rank,
+             exchange.tags.recv_data, comm);
 
    unpack_exchange_data(recv_buffer, data, bundle_size, exchange.data[msg.src_rank]);
 
@@ -380,8 +380,8 @@ void exchange_data_get_async_(struct data_exchange exchange, unsigned bundle_siz
 
    unsigned comm_size, comm_rank;
 
-   comm_size = get_comm_size(*(exchange.comm));
-   comm_rank = get_comm_rank(*(exchange.comm));
+   comm_size = get_comm_size(exchange.comm);
+   comm_rank = get_comm_rank(exchange.comm);
 
    unsigned i;
    unsigned curr_num_points_to_recv;
@@ -464,7 +464,7 @@ void init_data_exchange(struct data_exchange * exchange, struct communicator * c
 
    unsigned comm_size;
 
-   comm_size = get_comm_size(*comm);
+   comm_size = get_comm_size(comm);
 
    exchange->comm = comm;
    exchange->data = malloc(comm_size * sizeof(*(exchange->data)));
@@ -488,7 +488,7 @@ void free_data_exchange(struct data_exchange * exchange) {
 
    unsigned i, comm_size;
 
-   comm_size = get_comm_size(*(exchange->comm));
+   comm_size = get_comm_size(exchange->comm);
 
    // for all
    for (i = 0; i < comm_size; ++i)

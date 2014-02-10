@@ -553,8 +553,8 @@ send_halo_requests(struct field_interpolation_src * interp_src,
 
    unsigned halo_comm_size, halo_comm_rank;
 
-   halo_comm_size = get_comm_size(*(interp_src->halo_comm));
-   halo_comm_rank = get_comm_rank(*(interp_src->halo_comm));
+   halo_comm_size = get_comm_size(interp_src->halo_comm);
+   halo_comm_rank = get_comm_rank(interp_src->halo_comm);
 
    int * send_buffer = NULL;
    unsigned send_buffer_array_size = 0;
@@ -852,7 +852,7 @@ new_field_interpolation_src(struct coupling_field * field,
 
    unsigned i, j, comm_size;
 
-   comm_size = get_comm_size(*interp_src->comm);
+   comm_size = get_comm_size(interp_src->comm);
 
    unsigned num_interpolation_methods;
    
@@ -892,8 +892,8 @@ new_field_interpolation_src(struct coupling_field * field,
 
    unsigned halo_comm_size, halo_comm_rank;
 
-   halo_comm_size = get_comm_size(*(interp_src->halo_comm));
-   halo_comm_rank = get_comm_rank(*(interp_src->halo_comm));
+   halo_comm_size = get_comm_size(interp_src->halo_comm);
+   halo_comm_rank = get_comm_rank(interp_src->halo_comm);
 
    interp_src->halo_send_points = NULL;
    interp_src->halo_recv_points = NULL;

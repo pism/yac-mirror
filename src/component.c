@@ -48,7 +48,7 @@ struct component {
 
   char * name;
   unsigned int global_comp_id;
-  struct communicator communicator;
+  struct communicator * communicator;
 };
 
 struct component * component_new(char const * name) {
@@ -72,19 +72,11 @@ struct component * component_new(char const * name) {
 #ifdef DEBUG
    printf ("global component id is %u \n", comp->global_comp_id);
 #endif
-   switch (yac_world_comm.type) {
 
-      case LOCAL: {
-
-         init_named_local_comm (&yac_world_comm, &comp->communicator, name);
-         break;
-      }
-      case MPI: {
-
-         comm_split (yac_world_comm, comp->global_comp_id, 0, &comp->communicator);
-         break;
-      }
-   };
+   if (is_local_comm(yac_world_comm))
+      comp->communicator = named_local_comm_new(yac_world_comm, name);
+   else
+      comp->communicator = comm_split (yac_world_comm, comp->global_comp_id, 0);
 
    return comp;
 }
@@ -101,12 +93,12 @@ unsigned int component_get_global_id(struct component * comp) {
 
 struct communicator * component_get_communicator(struct component * comp) {
 
-   return &comp->communicator;
+   return comp->communicator;
 }
 
 void component_delete(struct component * comp) {
 
   free(comp->name);
-  free_communicator(&(comp->communicator));
+  free_communicator(comp->communicator);
   free(comp);
 }

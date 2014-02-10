@@ -629,8 +629,8 @@ void print_non_overlapping_cells(struct field_interpolation_tgt * interp_tgt,
 
    unsigned comm_rank, comm_size;
 
-   comm_rank = get_comm_rank(*get_communicator(search));
-   comm_size = get_comm_size(*get_communicator(search));
+   comm_rank = get_comm_rank(get_communicator(search);
+   comm_size = get_comm_size(get_communicator(search);
 
    int **cell_has_overlap;
    unsigned num_subdomains;
@@ -759,7 +759,7 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
 
    unsigned i, comm_size;
 
-   comm_size = get_comm_size(*interp_tgt->comm);
+   comm_size = get_comm_size(interp_tgt->comm);
 
    // in case a source process has no overlap with any target process it can ask
    // any target process about the location of the target data points. It needs
@@ -867,7 +867,7 @@ void print_non_interpolated_points(struct field_interpolation_tgt * interp_tgt) 
 
    unsigned comm_rank;
 
-   comm_rank = get_comm_rank(*(interp_tgt->comm));
+   comm_rank = get_comm_rank(interp_tgt->comm);
 
    if (num_missing_points > 0) {
 
@@ -994,7 +994,7 @@ field_interpolation_tgt_delete(struct field_interpolation * interpolation) {
 
    int comm_size;
 
-   comm_size = get_comm_size(*interp_tgt->comm);
+   comm_size = get_comm_size(interp_tgt->comm);
    
    comm_cancel_recv(interp_tgt->comm, interp_tgt->tags.tgt_point_location_request);
 

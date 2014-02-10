@@ -123,36 +123,22 @@ void yac_cfinalize () {
 
 void get_localcomm ( MPI_Fint *comm, int comp_id ) {
 
-  struct component * component;
-  struct communicator new_comm;
+  struct component * comp = unique_id_to_pointer(comp_id);
+  MPI_Comm comp_comm;
 
   /* replace with communicator generated within init_comp */
 
-  component = unique_id_to_pointer(comp_id);
-
-  comm_dup (*component_get_communicator(component), &new_comm);
-
-  MPI_Fint commf = MPI_Comm_c2f(get_comm_mpi(new_comm));
-
-  *comm = commf;
-
-  return;
+  MPI_Comm_dup(get_comm_mpi(component_get_communicator(comp)), &comp_comm);
+  *comm = MPI_Comm_c2f(comp_comm);
 }
 
 /* c interface routine */
 
 void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
 
-  struct component * component;
-  struct communicator new_comm;
+  struct component * comp = unique_id_to_pointer(comp_id);
 
-  component = unique_id_to_pointer(comp_id);
-
-  comm_dup (*component_get_communicator(component), &new_comm);
-
-  *comm = get_comm_mpi(new_comm);
-
-  return;
+  MPI_Comm_dup(get_comm_mpi(component_get_communicator(comp)), comm);
 }
 
 
@@ -265,7 +251,7 @@ void yac_cconnect_subdomains ( int const comp_id,
     curr_subdomain->is_final = 1 == 1;
 
     init_subdomain_unstruct( (struct subdomain*)&(curr_subdomain->data.final),
-                             curr_subdomain->data.pre.grid, *component_comm,
+                             curr_subdomain->data.pre.grid, component_comm,
                              curr_subdomain->data.pre.corner.global_ids,
                              curr_subdomain->data.pre.corner.global_ranks,
                              curr_subdomain->data.pre.cell.global_ids,

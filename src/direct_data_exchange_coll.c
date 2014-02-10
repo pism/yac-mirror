@@ -365,8 +365,8 @@ void send_intersection_data(struct data_exchange * exchange, int * intersections
 
    unsigned comm_size, comm_rank;
 
-   comm_size = get_comm_size(*(exchange->comm));
-   comm_rank = get_comm_rank(*(exchange->comm));
+   comm_size = get_comm_size(exchange->comm);
+   comm_rank = get_comm_rank(exchange->comm);
 
    unsigned num_subdomains;
 
@@ -506,8 +506,8 @@ void init_receive_intersection_data(struct data_exchange * exchange,
 
    unsigned i, comm_size, comm_rank;
 
-   comm_size = get_comm_size(*(exchange->comm));
-   comm_rank = get_comm_rank(*(exchange->comm));
+   comm_size = get_comm_size(exchange->comm);
+   comm_rank = get_comm_rank(exchange->comm);
 
    for (i = 0; i < comm_size; ++i) {
 
@@ -556,8 +556,8 @@ void init_direct_data_exchange_coll(struct data_exchange * exchange,
 
    unsigned i, comm_size, comm_rank;
 
-   comm_size = get_comm_size(*comm);
-   comm_rank = get_comm_rank(*comm);
+   comm_size = get_comm_size(comm);
+   comm_rank = get_comm_rank(comm);
 
    struct direct_data_exchange_coll * direct_exchange;
 

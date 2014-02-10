@@ -557,7 +557,7 @@ check_for_remote_cells ( unsigned * num_remote_cells,
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
-  int comm_rank = get_comm_rank(*comm);
+  int comm_rank = get_comm_rank(comm);
 
   unsigned i, j, k;
   int remote_cells_size = 0;
@@ -643,7 +643,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
   int num_total_weights = 0;
 
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
-  int comm_rank = get_comm_rank(*comm);
+  int comm_rank = get_comm_rank(comm);
 
   for (n = 0; n < *(data->num_interpolated_cells); ++n ) {
     num_src_per_tgt[n] = weight_provenance[n].nbr_overlaps;
@@ -901,7 +901,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
-  int comm_rank = get_comm_rank(*comm);
+  int comm_rank = get_comm_rank(comm);
 
   for ( n = 0; n < user_data->num_cells; ++n ) {
 
@@ -1090,11 +1090,11 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
 
-  unsigned comm_rank = get_comm_rank(*comm);
-  unsigned comm_size = get_comm_size(*comm);
+  unsigned comm_rank = get_comm_rank(comm);
+  unsigned comm_size = get_comm_size(comm);
   unsigned * domain_to_global_ranks = malloc(comm_size * sizeof(*domain_to_global_ranks));
 
-  comm_translate_ranks(*get_communicator(method_conserv->search), *comm,
+  comm_translate_ranks(get_communicator(method_conserv->search), comm,
                        domain_to_global_ranks);
 
   // Loop over all target cells

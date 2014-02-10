@@ -61,16 +61,16 @@ int main(void) {
       // 0---1---2
 
       // comm worlds on both processes
-      struct communicator comm_p1, comm_p2;
+      struct communicator * comm_p1, * comm_p2;
 
-      init_local_comm(&comm_p1);
-      init_local_comm(&comm_p2);
+      comm_p1 = local_comm_new();
+      comm_p2 = local_comm_new();
       
       // named comms for the domains on both processes
-      struct communicator comm_named_p1, comm_named_p2;
+      struct communicator * comm_named_p1, * comm_named_p2;
 
-      init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
-      init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
+      comm_named_p1 = named_local_comm_new(comm_p1, "P1");
+      comm_named_p2 = named_local_comm_new(comm_p2, "P2");
 
          // define a domain on P1
 
@@ -98,7 +98,7 @@ int main(void) {
 
          struct subdomain * blocks_p1[1] = {&subdomain_p1};
 
-         init_domain(&l_domain_p1, &comm_named_p1, blocks_p1, 1, "domain_p1");
+         init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
 
          // define a domain on P2, which matches the one on P1
 
@@ -124,7 +124,7 @@ int main(void) {
 
          struct subdomain * blocks_p2[1] = {&subdomain_p2};
 
-         init_domain(&l_domain_p2, &comm_named_p2, blocks_p2, 1, "domain_p2");
+         init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
 
          // finish domain definition
          enddef_domain(&l_domain_p1);
@@ -138,13 +138,13 @@ int main(void) {
       struct data_exchange exchange_p1;
       
       init_direct_data_exchange(&exchange_p1, &l_domain_p1, "domain_p2",
-                                &comm_p1, CELL);
+                                comm_p1, CELL);
 
       // initiate the direct data transfer on P2
       struct data_exchange exchange_p2;
       
       init_direct_data_exchange(&exchange_p2, &l_domain_p2, "domain_p1",
-                                &comm_p2, CELL);
+                                comm_p2, CELL);
 
       // finish initialisation
       enddef_data_exchange(&exchange_p1);
@@ -180,11 +180,11 @@ int main(void) {
       free_domain(&l_domain_p1);
       free_domain(&l_domain_p2);
 
-      free_communicator(&comm_p1);
-      free_communicator(&comm_p2);
+      free_communicator(comm_p1);
+      free_communicator(comm_p2);
 
-      free_communicator(&comm_named_p1);
-      free_communicator(&comm_named_p2);
+      free_communicator(comm_named_p1);
+      free_communicator(comm_named_p2);
    }
 
    { // direct exchange between two domains, which are each on a two process
@@ -242,18 +242,18 @@ int main(void) {
       unsigned i;
 
       // comm worlds on both processes
-      struct communicator comm[4];
+      struct communicator * comm[4];
 
       for (i = 0; i < 4; ++i)
-         init_local_comm(comm+i);
+         comm[i] = local_comm_new();
       
       // named comms for the domains on both processes
-      struct communicator comm_named[4];
+      struct communicator * comm_named[4];
 
-      init_named_local_comm(comm+0, comm_named+0, "P1");
-      init_named_local_comm(comm+1, comm_named+1, "P1");
-      init_named_local_comm(comm+2, comm_named+2, "P2");
-      init_named_local_comm(comm+3, comm_named+3, "P2");
+      comm_named[0] = named_local_comm_new(comm[0], "P1");
+      comm_named[1] = named_local_comm_new(comm[1], "P1");
+      comm_named[2] = named_local_comm_new(comm[2], "P2");
+      comm_named[3] = named_local_comm_new(comm[3], "P2");
 
          // define the local grid parts
 
@@ -308,7 +308,7 @@ int main(void) {
 
          for (i = 0; i < 4; ++i) {
             blocks[0] = subdomain + i;
-            init_domain(l_domain+i, comm_named+i, blocks, 1,
+            init_domain(l_domain+i, comm_named[i], blocks, 1,
                              domain_name[i]);
          }
 
@@ -324,7 +324,7 @@ int main(void) {
 
       for (i = 0; i < 4; ++i)
          init_direct_data_exchange(exchange+i, l_domain+i,
-                                   domain_name[3-i], comm+i, CELL);
+                                   domain_name[3-i], comm[i], CELL);
 
       // finish initialisation
       for (i = 0; i < 4; ++i)
@@ -405,10 +405,10 @@ int main(void) {
          free_domain(l_domain+i);
 
       for (i = 0; i < 4; ++i)
-         free_communicator(comm+i);
+         free_communicator(comm[i]);
 
       for (i = 0; i < 4; ++i)
-         free_communicator(comm_named+i);
+         free_communicator(comm_named[i]);
    }
 
    { // direct exchange between two domains, which are each on one
@@ -425,16 +425,16 @@ int main(void) {
       unsigned i;
 
       // comm worlds on both processes
-      struct communicator comm[2];
+      struct communicator * comm[2];
 
       for (i = 0; i < 2; ++i)
-         init_local_comm(comm+i);
+         comm[i] = local_comm_new();
       
       // named comms for the domains on both processes
-      struct communicator comm_named[2];
+      struct communicator * comm_named[2];
 
-      init_named_local_comm(comm+0, comm_named+0, "P1");
-      init_named_local_comm(comm+1, comm_named+1, "P2");
+      comm_named[0] = named_local_comm_new(comm[0], "P1");
+      comm_named[1] = named_local_comm_new(comm[1], "P2");
 
          // define the local grid parts
 
@@ -490,7 +490,7 @@ int main(void) {
          for (i = 0; i < 2; ++i) {
             blocks[0] = subdomain + 2 * i;
             blocks[1] = subdomain + 2 * i + 1;
-            init_domain(l_domain+i, comm_named+i, blocks, 2,
+            init_domain(l_domain+i, comm_named[i], blocks, 2,
                              domain_name[i]);
          }
 
@@ -506,7 +506,7 @@ int main(void) {
 
       for (i = 0; i < 2; ++i)
          init_direct_data_exchange(exchange+i, l_domain+i,
-                                   domain_name[1-i], comm+i, CELL);
+                                   domain_name[1-i], comm[i], CELL);
 
       // finish initialisation
       for (i = 0; i < 2; ++i)
@@ -582,10 +582,10 @@ int main(void) {
          free_domain(l_domain+i);
 
       for (i = 0; i < 2; ++i)
-         free_communicator(comm+i);
+         free_communicator(comm[i]);
 
       for (i = 0; i < 2; ++i)
-         free_communicator(comm_named+i);
+         free_communicator(comm_named[i]);
    }
 
    return TEST_EXIT_CODE;

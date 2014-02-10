@@ -57,11 +57,11 @@ void check_data_request(struct interpolation_method_data_request * request,
                         struct interpolation_method_data_request* ref_request,
                         unsigned num_points_per_subdomain);
 
-void target_main(struct communicator global_comm,
-                 struct communicator target_comm);
+void target_main(struct communicator * global_comm,
+                 struct communicator * target_comm);
 
-void source_main(struct communicator global_comm,
-                 struct communicator source_comm);
+void source_main(struct communicator * global_comm,
+                 struct communicator * source_comm);
 
 void
 delete_interpolation_method_data_request_stack(
@@ -74,9 +74,9 @@ int main (void) {
    return EXIT_SKIP_TEST;
 #else
 
-   struct communicator global_comm;
+   struct communicator * global_comm;
 
-   init_mpi_comm(&global_comm);
+   global_comm = mpi_comm_new();
 
    if (get_comm_size(global_comm) == 5)
    { 
@@ -86,19 +86,19 @@ int main (void) {
 
       unsigned target = my_global_rank < 1;
 
-      struct communicator comm;
+      struct communicator * comm;
 
-      comm_split(global_comm, target, 0, &comm);
+      comm = comm_split(global_comm, target, 0);
 
       if (target)
          target_main(global_comm, comm);
       else
          source_main(global_comm, comm);
 
-      free_communicator(&comm);
+      free_communicator(comm);
    }
 
-   free_communicator(&global_comm);
+   free_communicator(global_comm);
 
    MPI_Finalize();
 
@@ -106,8 +106,8 @@ int main (void) {
 #endif
 }
 
-void source_main(struct communicator global_comm,
-                 struct communicator source_comm) {
+void source_main(struct communicator * global_comm,
+                 struct communicator * source_comm) {
 
    unsigned i, j;
 
@@ -291,7 +291,7 @@ void source_main(struct communicator global_comm,
 
    struct subdomain * blocks[1] = {&subdomain};
 
-   init_domain(&domain, &source_comm, blocks, 1, "source_domain");
+   init_domain(&domain, source_comm, blocks, 1, "source_domain");
 
    // finish domain definition
    enddef_domain(&domain);
@@ -300,7 +300,7 @@ void source_main(struct communicator global_comm,
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "target_domain", &global_comm, 1,0);
+   search = global_search_new(&domain, "target_domain", global_comm, 1,0);
 
    // finish initialisation of global search
 
@@ -565,8 +565,8 @@ void source_main(struct communicator global_comm,
    delete_grid(grid);
 }
 
-void target_main(struct communicator global_comm,
-                 struct communicator target_comm) {
+void target_main(struct communicator * global_comm,
+                 struct communicator * target_comm) {
 
    struct grid * grid;
    unsigned num_cells[2] = {7,7};
@@ -625,12 +625,12 @@ void target_main(struct communicator global_comm,
    struct domain domain;
    struct subdomain * subdomains[1] = {&subdomain};
 
-   init_domain(&domain, &target_comm, subdomains, 1, "target_domain");
+   init_domain(&domain, target_comm, subdomains, 1, "target_domain");
    enddef_domain(&domain);
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "source_domain", &global_comm, 0, 1);
+   search = global_search_new(&domain, "source_domain", global_comm, 0, 1);
    enddef_global_search(search);
 
    global_search_delete(search);

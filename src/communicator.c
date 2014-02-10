@@ -39,49 +39,47 @@
 #include "communicator_mpi.h"
 #include "utils.h"
 
-unsigned get_comm_size(struct communicator const comm) {
+// #define DEBUG
 
-   if (comm.type == LOCAL)
-      return get_comm_size_local(comm);
-   else if (comm.type == MPI)
-      return get_comm_size_mpi(comm);
+static void (**finalize_callback)(void) = NULL;
+static int num_finalize_callback = 0;
 
-   return -1;
+unsigned get_comm_size(struct communicator * comm) {
+
+   if (comm->vtable->get_size == NULL) {
+      abort_message("ERROR: routine get_comm_size not implemented",
+                    __FILE__, __LINE__);
+      return -1;
+   }
+
+   return comm->vtable->get_size(comm);
 }
 
-unsigned get_comm_rank(struct communicator const comm) {
+unsigned get_comm_rank(struct communicator * comm) {
 
-   if (comm.type == LOCAL)
-      return get_comm_rank_local(comm);
-   else if (comm.type == MPI)
-      return get_comm_rank_mpi(comm);
+   if (comm->vtable->get_size == NULL) {
+      abort_message("ERROR: routine get_comm_rank not implemented",
+                    __FILE__, __LINE__);
+      return -1;
+   }
 
-   return -1;
+   return comm->vtable->get_rank(comm);
 }
 
 void comm_bsend(void const * send_buffer, unsigned count,
                 enum comm_data_type data_type, unsigned dest, unsigned tag,
                 struct communicator * comm) {
 
+   if (comm->vtable->bsend == NULL)
+      abort_message("ERROR: routine comm_bsend not implemented",
+                    __FILE__, __LINE__);
+
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_bsend: count %d src %d dest %d, tag %d\n",
            count, get_comm_rank(*comm), dest, tag);
 #endif
 
-   switch (comm->type) {
-
-      case LOCAL: {
-
-         comm_bsend_local(send_buffer, count, data_type, dest, tag, comm);
-         break;
-      }
-      case MPI: {
-
-         comm_bsend_mpi(send_buffer, count, data_type, dest, tag, comm);
-         break;
-      }
-
-   };
+   comm->vtable->bsend(send_buffer, count, data_type, dest, tag, comm);
 }
 
 void comm_recv_callback(unsigned count, enum comm_data_type data_type,
@@ -91,130 +89,81 @@ void comm_recv_callback(unsigned count, enum comm_data_type data_type,
                         func_recv_callback_cancel recv_callback_cancel,
                         enum message_priority priority) {
 
+   if (comm->vtable->recv_callback == NULL)
+      abort_message("ERROR: routine comm_recv_callback not implemented",
+                    __FILE__, __LINE__);
+
 #ifdef DEBUG
-   fprintf(stderr, "communicator comm_recv_callback: count %d src %d dest %d, tag %d\n",
-           count, source, get_comm_rank(*comm), tag);
+   fprintf(stderr, "communicator comm_recv_callback: count %d src %d dest %d, "
+           "tag %d\n", count, source, get_comm_rank(*comm), tag);
 #endif
 
    if (priority < 0)
       abort_message("ERROR(comm_recv_callback): invalid priority",
                     __FILE__, __LINE__);
 
-   switch (comm->type) {
-
-      case LOCAL: {
-
-         comm_recv_callback_local(count, data_type, source, tag,
-                                  comm, user_data, recv_callback,
-                                  recv_callback_cancel, priority);
-         break;
-      }
-      case MPI: {
-
-         comm_recv_callback_mpi(count, data_type, source, tag,
-                                comm, user_data, recv_callback,
-                                recv_callback_cancel, priority);
-         break;
-      }
-   };
+   comm->vtable->recv_callback(count, data_type, source, tag, comm, user_data,
+                               recv_callback, recv_callback_cancel, priority);
 }
 
 void comm_recv(void * recv_buffer, unsigned * count,
                enum comm_data_type data_type, unsigned source,
                unsigned tag, struct communicator * comm) {
 
+   if (comm->vtable->recv == NULL)
+      abort_message("ERROR: routine comm_recv not implemented",
+                    __FILE__, __LINE__);
+
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_recv: count %d src %d dest %d, tag %d\n",
            *count, source, get_comm_rank(*comm), tag);
 #endif
 
-   switch (comm->type) {
-
-      case LOCAL: {
-
-         comm_recv_local(recv_buffer, count, data_type, source, tag, comm);
-         break;
-      }
-      case MPI: {
-
-         comm_recv_mpi(recv_buffer, count, data_type, source, tag, comm);
-         break;
-      }
-   };
+   comm->vtable->recv(recv_buffer, count, data_type, source, tag, comm);
 }
 
 void comm_wait(struct communicator * comm, unsigned tag) {
+
+   if (comm->vtable->wait == NULL)
+      abort_message("ERROR: routine comm_wait not implemented",
+                    __FILE__, __LINE__);
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_wait: rank %d, tag %d\n",
            get_comm_rank(*comm), tag);
 #endif
 
-   switch (comm->type) {
-
-      case LOCAL: {
-
-         comm_wait_local(comm, tag);
-         break;
-      }
-      case MPI: {
-
-         comm_wait_mpi(comm, tag);
-         break;
-      }
-   };
+   comm->vtable->wait(comm, tag);
 }
 
 void comm_cancel_recv(struct communicator * comm, unsigned tag) {
+
+   if (comm->vtable->cancel_recv == NULL)
+      abort_message("ERROR: routine comm_cancel_recv not implemented",
+                    __FILE__, __LINE__);
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_cancel_recv: src %d, tag %d\n",
            get_comm_rank(*comm), tag);
 #endif
 
-   switch (comm->type) {
-
-      case LOCAL: {
-
-         comm_cancel_recv_local(comm, tag);
-         break;
-      }
-      case MPI: {
-
-         comm_cancel_recv_mpi(comm, tag);
-         break;
-      }
-   };
+   comm->vtable->cancel_recv(comm, tag);
 }
 
 unsigned get_unique_comm_tag(struct communicator * comm, char * identifier_string) {
 
-   unsigned tag;
+   if (comm->vtable->get_unique_tag == NULL)
+      abort_message("ERROR: routine get_unique_comm_tag not implemented",
+                    __FILE__, __LINE__);
 
-   switch (comm->type) {
-
-      case LOCAL: {
-
-         tag = get_unique_comm_tag_local(comm, identifier_string);
-         break;
-      }
-      case MPI: {
-
-         tag = get_unique_comm_tag_mpi(comm, identifier_string);
-         break;
-      }
-      default:
-         abort_message ("ERROR: unsupported communicator type (get_unique_comm_tag)",
-                        __FILE__, __LINE__);
-         exit(EXIT_FAILURE);
-   };
+   unsigned tag = comm->vtable->get_unique_tag(comm, identifier_string);
 
 #ifndef DEBUG
    if (0)
 #endif
       fprintf(stderr, "communicator get_unique_comm_tag: src %d, tag %d, "
                       "identifier_string %s\n",
-              get_comm_rank(*comm), tag,
+              get_comm_rank(comm), tag,
               (identifier_string)?identifier_string:"NULL");
 
    return tag;
@@ -222,269 +171,189 @@ unsigned get_unique_comm_tag(struct communicator * comm, char * identifier_strin
 
 void free_communicator(struct communicator * comm) {
 
+   if (comm->vtable->free == NULL)
+      abort_message("ERROR: routine free_communicator not implemented",
+                    __FILE__, __LINE__);
+
 #ifdef DEBUG
    fprintf(stderr, "communicator free_communicator: rank %d\n",
            get_comm_rank(*comm));
 #endif
 
-   switch (comm->type) {
-
-      case LOCAL: {
-
-         free_communicator_local(comm);
-         break;
-      }
-      case MPI: {
-
-         free_communicator_mpi(comm);
-         break;
-      }
-   };
+   comm->vtable->free(comm);
 }
 
 void comm_allgather(void * send_buffer, unsigned send_count,
                     void * recv_buffer, unsigned recv_count, 
                     enum comm_data_type data_type, struct communicator * comm) {
 
+   if (comm->vtable->allgather == NULL)
+      abort_message("ERROR: routine comm_allgather not implemented",
+                    __FILE__, __LINE__);
+
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_allgather: src %d\n",
            get_comm_rank(*comm));
 #endif
 
-   switch (comm->type) {
-
-      case LOCAL: {
-
-         abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
-         break;
-      }
-      case MPI: {
-
-         comm_allgather_mpi(send_buffer, send_count, recv_buffer, recv_count,
-                            data_type, comm);
-         break;
-      }
-   };
+   comm->vtable->allgather(send_buffer, send_count, recv_buffer, recv_count,
+                           data_type, comm);
 }
 
 void comm_allgatherv(void * send_buffer, unsigned send_count,
                      void * recv_buffer, unsigned * recv_counts, 
                      enum comm_data_type data_type, struct communicator * comm){
 
+   if (comm->vtable->allgatherv == NULL)
+      abort_message("ERROR: routine comm_allgatherv not implemented",
+                    __FILE__, __LINE__);
+
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_allgatherv: src %d\n",
            get_comm_rank(*comm));
 #endif
 
-   switch (comm->type) {
-
-      case LOCAL: {
-
-         abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
-         break;
-      }
-      case MPI: {
-
-         comm_allgatherv_mpi(send_buffer, send_count, recv_buffer, recv_counts,
+   comm->vtable->allgatherv(send_buffer, send_count, recv_buffer, recv_counts,
                              data_type, comm);
-         break;
-      }
-   };
 }
 
-void comm_dup(struct communicator comm,
-              struct communicator * new_comm) {
+struct communicator * comm_dup(struct communicator * comm) {
+
+   if (comm->vtable->dup == NULL)
+      abort_message("ERROR: routine comm_dup not implemented",
+                    __FILE__, __LINE__);
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_dup: src %d \n",
            get_comm_rank(comm));
 #endif
 
-   switch (comm.type) {
-
-      case LOCAL: {
-
-         abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
-         break;
-      }
-      case MPI: {
-
-         comm_dup_mpi(comm, new_comm);
-         break;
-      }
-   };
+   return comm->vtable->dup(comm);
 }
 
-void comm_split(struct communicator comm, int color, int key,
-                struct communicator * new_comm) {
+struct communicator * comm_split(struct communicator * comm,
+                                 int color, int key) {
+
+   if (comm->vtable->split == NULL)
+      abort_message("ERROR: routine comm_split not implemented",
+                    __FILE__, __LINE__);
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_split: rank %d, color %d, key %d\n",
            get_comm_rank(comm), color, key);
 #endif
 
-   switch (comm.type) {
-
-      case LOCAL: {
-
-         abort_message ( "ERROR: comm_split must not be called in non-MPI cases!", __FILE__, __LINE__ );
-         break;
-      }
-      case MPI: {
-
-         comm_split_mpi(comm, color, key, new_comm);
-         break;
-      }
-   };
+   return comm->vtable->split(comm, color, key);
 }
 
-void comm_split_intercomm(struct communicator comm, int group,
-                          struct communicator * new_comm,
-                          unsigned * local_group_ranks,
-                          unsigned * remote_group_ranks) {
+struct communicator * comm_split_intercomm(struct communicator * comm,
+                                           int group,
+                                           unsigned * local_group_ranks,
+                                           unsigned * remote_group_ranks) {
+
+   if (comm->vtable->split_intercomm == NULL)
+      abort_message("ERROR: routine comm_split_intercomm not implemented",
+                    __FILE__, __LINE__);
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_split_intercomm: rank %d, group %d\n",
            get_comm_rank(comm), group);
 #endif
 
-   switch (comm.type) {
-
-      case LOCAL: {
-
-         abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
-         break;
-      }
-      case MPI: {
-
-         comm_split_intercomm_mpi(comm, group, new_comm, local_group_ranks,
-                                  remote_group_ranks);
-         break;
-      }
-   };
+   return comm->vtable->split_intercomm(comm, group, local_group_ranks,
+                                        remote_group_ranks);
 }
 
-unsigned get_comm_remote_size(struct communicator const comm) {
+unsigned get_comm_remote_size(struct communicator * comm) {
 
-   if (comm.type == LOCAL)
-      abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
-   else if (comm.type == MPI)
-      return get_comm_remote_size_mpi(comm);
+   if (comm->vtable->get_remote_size == NULL)
+      abort_message("ERROR: routine get_comm_remote_size not implemented",
+                    __FILE__, __LINE__);
 
-   return -1;
+   return comm->vtable->get_remote_size(comm);
 }
 
-void comm_abort(struct communicator comm) {
+void comm_abort(struct communicator * comm) {
 
-   switch (comm.type) {
+   if (comm->vtable->abort == NULL)
+      abort_message("ERROR: routine comm_abort not implemented",
+                    __FILE__, __LINE__);
 
-      case LOCAL: {
-
-         comm_abort_local(comm);
-         break;
-      }
-      case MPI: {
-
-         comm_abort_mpi(comm);
-         break;
-      }
-   };
+   comm->vtable->abort(comm);
 }
 
-int comm_pack_size(int count, enum comm_data_type type, struct communicator comm) {
+int comm_pack_size(int count, enum comm_data_type type,
+                   struct communicator * comm) {
 
-   switch (comm.type) {
+   if (comm->vtable->pack_size == NULL)
+      abort_message("ERROR: routine comm_pack_size not implemented",
+                    __FILE__, __LINE__);
 
-      case LOCAL:
-         return comm_pack_size_local(count, type, comm);
-      case MPI:
-         return comm_pack_size_mpi(count, type, comm);
-      default:
-         return -1;
-   };
+   return comm->vtable->pack_size(count, type, comm);
 }
 
 void comm_pack(void * in_buffer, int in_count, enum comm_data_type type,
                void * out_buffer, int out_buffer_size, int * position,
-               struct communicator comm) {
+               struct communicator * comm) {
 
-   switch (comm.type) {
+   if (comm->vtable->pack == NULL)
+      abort_message("ERROR: routine comm_pack not implemented",
+                    __FILE__, __LINE__);
 
-      case LOCAL: {
-
-         comm_pack_local(in_buffer, in_count, type, out_buffer, out_buffer_size,
-                         position, comm);
-         break;
-      }
-      case MPI: {
-
-         comm_pack_mpi(in_buffer, in_count, type, out_buffer, out_buffer_size,
-                       position, comm);
-         break;
-      }
-   };
+   comm->vtable->pack(in_buffer, in_count, type, out_buffer, out_buffer_size,
+                      position, comm);
 }
 
 void comm_unpack(void * in_buffer, int in_count, int * position,
                  void * out_buffer, int out_buffer_size, enum comm_data_type type,
-                 struct communicator comm) {
+                 struct communicator * comm) {
 
-   switch (comm.type) {
+   if (comm->vtable->unpack == NULL)
+      abort_message("ERROR: routine comm_unpack not implemented",
+                    __FILE__, __LINE__);
 
-      case LOCAL: {
-
-         comm_unpack_local(in_buffer, in_count, position, out_buffer,
-                           out_buffer_size, type, comm);
-         break;
-      }
-      case MPI: {
-
-         comm_unpack_mpi(in_buffer, in_count, position, out_buffer,
-                         out_buffer_size, type, comm);
-         break;
-      }
-   };
+   comm->vtable->unpack(in_buffer, in_count, position, out_buffer,
+                        out_buffer_size, type, comm);
 }
 
-void comm_translate_ranks(struct communicator comm_a, struct communicator comm_b,
-                          unsigned * ranks) {
+void comm_translate_ranks(struct communicator * comm_a,
+                          struct communicator * comm_b, unsigned * ranks) {
 
-   if (comm_a.type != comm_b.type)
+   if (comm_a->vtable->translate_ranks == NULL)
+      abort_message("ERROR: routine comm_translate_ranks not implemented",
+                    __FILE__, __LINE__);
+
+   if (comm_a->vtable != comm_b->vtable)
       abort_message ("ERROR: communicators are of different type.",
                      __FILE__, __LINE__);
 
-   switch (comm_a.type) {
-
-      case LOCAL: {
-
-         comm_translate_ranks_local(comm_a, comm_b, ranks);
-         break;
-      }
-      case MPI: {
-
-         comm_translate_ranks_mpi(comm_a, comm_b, ranks);
-         break;
-      }
-   };
+   comm_a->vtable->translate_ranks(comm_a, comm_b, ranks);
 }
 
-void comm_finalize(enum comm_type type) {
+
+
+void add_comm_finalize_callback(void (*callback)(void)) {
+
+   for (int i = 0; i < num_finalize_callback; ++i)
+      if (finalize_callback[i] == callback) return;
+
+   finalize_callback = realloc(finalize_callback, (num_finalize_callback + 1) *
+                               sizeof(*finalize_callback));
+
+   finalize_callback[num_finalize_callback++] = callback;
+}
+
+void comm_finalize() {
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_finalize\n");
 #endif
 
-   switch (type) {
+   for (int i = 0; i < num_finalize_callback; ++i)
+      finalize_callback[i]();
 
-      case LOCAL: {
+   free(finalize_callback);
 
-         comm_finalize_local();
-         break;
-      }
-      case MPI: {
-
-         comm_finalize_mpi();
-         break;
-      }
-   };
+   finalize_callback = NULL;
+   num_finalize_callback = 0;
 }

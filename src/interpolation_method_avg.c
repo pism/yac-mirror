@@ -430,7 +430,7 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
    struct domain * domain =
       get_coupling_field_domain(method_avg->field);
 
-   comm_rank = get_comm_rank(*get_domain_comm(domain));
+   comm_rank = get_comm_rank(get_domain_comm(domain));
 
    for (i = 0; i < *(data->num_interpolated_points); ++i) {
    //check for remote points that are required for the interpolation
@@ -613,7 +613,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
 
    int rank, comm_rank;
-   comm_rank = get_comm_rank(*get_domain_comm(domain));
+   comm_rank = get_comm_rank(get_domain_comm(domain));
 
    // for all points that need to be interpolated
    for (i = 0, num_src_indices = 0; i < *(data->num_interpolated_points); ++i) {

@@ -110,7 +110,7 @@ struct component_pair_couple {
   struct component * local_component;
   const char* remote_component_name;
 
-  struct communicator comm;
+  struct communicator * comm;
 
   struct domain_pair_couple * domain_pairs;
   unsigned num_domain_pairs;
@@ -708,16 +708,16 @@ void generate_component_pairs(unsigned num_components,
       {get_local_component(global_comp_ids[0], num_components, components),
        get_local_component(global_comp_ids[1], num_components, components)};
 
-    struct communicator comm;
+    struct communicator * comm;
 
-    comm_split(yac_world_comm, (local_component[0] != NULL ||
-               local_component[1] != NULL)?1:-1, 0, &comm);
+    comm = comm_split(yac_world_comm, (local_component[0] != NULL ||
+                      local_component[1] != NULL)?1:-1, 0);
 
     if (local_component[0] == NULL && local_component[1] == NULL) {
 
       // none of the components is available locally
       // -> we do not need a component pair for this
-      free_communicator(&comm);
+      free_communicator(comm);
       continue;
     }
 
@@ -792,7 +792,7 @@ void generate_global_search_information() {
       curr_domain_pair->search =
         global_search_new(curr_domain_pair->local_domain,
                           curr_domain_pair->remote_domain_name,
-                          &(curr_comp_pair->comm), is_source, is_target);
+                          curr_comp_pair->comm, is_source, is_target);
     }
   }
 
@@ -981,7 +981,7 @@ free_component_pair(struct component_pair_couple * comp_pair) {
   for (unsigned i = 0; i < comp_pair->num_domain_pairs; ++i)
     free_domain_pair(comp_pair->domain_pairs + i);
 
-  free_communicator(&(comp_pair->comm));
+  free_communicator(comp_pair->comm);
   free(comp_pair->domain_pairs);
 }
 

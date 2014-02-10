@@ -58,11 +58,11 @@ void check_data_request(struct interpolation_method_data_request * request,
                         struct interpolation_method_data_request* ref_request,
                         unsigned num_points_per_subdomain);
 
-void submain_1(struct communicator global_comm,
-               struct communicator domain_comm);
+void submain_1(struct communicator * global_comm,
+               struct communicator * domain_comm);
 
-void submain_2(struct communicator global_comm,
-               struct communicator domain_comm);
+void submain_2(struct communicator * global_comm,
+               struct communicator * domain_comm);
 
 int main (void) {
 
@@ -70,9 +70,9 @@ int main (void) {
    return EXIT_SKIP_TEST;
 #else
 
-   struct communicator global_comm;
+   struct communicator * global_comm;
 
-   init_mpi_comm(&global_comm);
+   global_comm = mpi_comm_new();
 
    if (get_comm_size(global_comm) == 4)
    {
@@ -81,19 +81,19 @@ int main (void) {
 
       my_global_rank = get_comm_rank(global_comm);
 
-      struct communicator comm;
+      struct communicator * comm;
 
-      comm_split(global_comm, my_global_rank < 2, 0, &comm);
+      comm = comm_split(global_comm, my_global_rank < 2, 0);
 
       if (my_global_rank < 2)
          submain_1(global_comm, comm);
       else
          submain_2(global_comm, comm);
 
-      free_communicator(&comm);
+      free_communicator(comm);
    }
 
-   free_communicator(&global_comm);
+   free_communicator(global_comm);
 
    MPI_Finalize();
 
@@ -164,8 +164,8 @@ int main (void) {
  *    |       |       |       |       |
  *    +-------+-------+-------+-------+
  */
-void submain_2(struct communicator global_comm,
-               struct communicator domain_comm) {
+void submain_2(struct communicator * global_comm,
+               struct communicator * domain_comm) {
 
    unsigned i, j, k, my_rank;
 
@@ -221,12 +221,12 @@ void submain_2(struct communicator global_comm,
    struct domain domain;
    struct subdomain * subdomains[2] = {subdomain+0, subdomain+1};
 
-   init_domain(&domain, &domain_comm, subdomains, 2, "domain 2");
+   init_domain(&domain, domain_comm, subdomains, 2, "domain 2");
    enddef_domain(&domain);
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "domain 1", &global_comm, 1, 1);
+   search = global_search_new(&domain, "domain 1", global_comm, 1, 1);
    enddef_global_search(search);
 
    struct points points_corner[2], points_cells[2], points_edge[2];
@@ -308,7 +308,7 @@ void submain_2(struct communicator global_comm,
       double fixed_value = 1337;
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search,
-                                                    &domain_comm);
+                                                    domain_comm);
       method_avg = new_interpolation_method_avg_mask(search, field, 1,
                                                      AVG_PARTIAL);
 
@@ -387,7 +387,7 @@ void submain_2(struct communicator global_comm,
       double fixed_value = 1337;
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search,
-                                                    &domain_comm);
+                                                    domain_comm);
       method_avg = new_interpolation_method_avg_mask(search, field, 1,
                                                      AVG_IGNORE);
 
@@ -459,7 +459,7 @@ void submain_2(struct communicator global_comm,
       double fixed_value = 1337;
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search,
-                                                    &domain_comm);
+                                                    domain_comm);
       method_avg = new_interpolation_method_avg_mask(search, field, 1,
                                                      AVG_IGNORE);
 
@@ -530,7 +530,7 @@ void submain_2(struct communicator global_comm,
       double fixed_value = 1337;
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search,
-                                                    &domain_comm);
+                                                    domain_comm);
       method_avg = new_interpolation_method_avg_mask(search, field, 1,
                                                      AVG_PARTIAL);
 
@@ -668,8 +668,8 @@ void submain_2(struct communicator global_comm,
  *    |       |       |       |       |
  *    +-------+-------+-------+-------+
  */
-void submain_1(struct communicator global_comm,
-               struct communicator domain_comm) {
+void submain_1(struct communicator * global_comm,
+               struct communicator * domain_comm) {
 
    int my_rank, i, j, k;
 
@@ -727,12 +727,12 @@ void submain_1(struct communicator global_comm,
    struct domain domain;
    struct subdomain * subdomains[2] = {subdomain+0,subdomain+1};
 
-   init_domain(&domain, &domain_comm, subdomains, 2, "domain 1");
+   init_domain(&domain, domain_comm, subdomains, 2, "domain 1");
    enddef_domain(&domain);
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "domain 2", &global_comm, 1, 1);
+   search = global_search_new(&domain, "domain 2", global_comm, 1, 1);
    enddef_global_search(search);
 
    struct points points_corner[2], points_edge[2];
@@ -796,7 +796,7 @@ void submain_1(struct communicator global_comm,
       double fixed_value = 1337 + 1;
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search,
-                                                    &domain_comm);
+                                                    domain_comm);
       method_avg = new_interpolation_method_avg_mask(search, field, 0,
                                                      AVG_PARTIAL);
 
@@ -871,7 +871,7 @@ void submain_1(struct communicator global_comm,
       double fixed_value = 1337 + 1;
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search,
-                                                    &domain_comm);
+                                                    domain_comm);
       method_avg = new_interpolation_method_avg_mask(search, field, 0,
                                                      AVG_IGNORE);
 
@@ -943,7 +943,7 @@ void submain_1(struct communicator global_comm,
       double fixed_value = 1337 + 1;
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search,
-                                                    &domain_comm);
+                                                    domain_comm);
       method_avg = new_interpolation_method_avg_mask(search, field, 0,
                                                      AVG_IGNORE);
 
@@ -1015,7 +1015,7 @@ void submain_1(struct communicator global_comm,
       double fixed_value = 1337 + 1;
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search,
-                                                    &domain_comm);
+                                                    domain_comm);
       method_avg = new_interpolation_method_avg_mask(search, field, 0,
                                                      AVG_PARTIAL);
 

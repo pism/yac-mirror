@@ -669,7 +669,7 @@ check_for_remote_cells ( unsigned * num_remote_cells,
   struct interpolation_method_patch * method_patch;
   method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
   struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
-  int comm_rank = get_comm_rank(*comm);
+  int comm_rank = get_comm_rank(comm);
 
   unsigned i, j, k;
   int remote_cells_size = 0;
@@ -755,7 +755,7 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
   unsigned num_total_weights = 0;
 
   struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
-  int comm_rank = get_comm_rank(*comm);
+  int comm_rank = get_comm_rank(comm);
 
   for (n = 0; n < *(data->num_interpolated_cells); ++n ) {
     num_src_per_tgt[n] = weight_provenance[n].num_overlaps;
@@ -852,7 +852,7 @@ static void detect_local_points(struct search_data_patch * data) {
     get_coupling_field_domain(method_patch->field);
   struct communicator * comm =  
     get_domain_comm(get_local_domain(method_patch->search));
-  int comm_rank = get_comm_rank(*comm);
+  int comm_rank = get_comm_rank(comm);
 
   struct local_point * local_points = NULL;
   unsigned local_points_array_size = 0;
@@ -1363,7 +1363,7 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
   struct interpolation_method_patch * method_patch =
     (struct interpolation_method_patch *) (user_data->method_stack[0]);
   struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
-  int comm_rank = get_comm_rank(*comm);
+  int comm_rank = get_comm_rank(comm);
 
   for ( n = 0; n < user_data->num_cells; ++n ) {
 
@@ -1532,11 +1532,11 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
   struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
 
-  unsigned comm_rank = get_comm_rank(*comm);
-  unsigned comm_size = get_comm_size(*comm);
+  unsigned comm_rank = get_comm_rank(comm);
+  unsigned comm_size = get_comm_size(comm);
   unsigned * domain_to_global_ranks = malloc(comm_size * sizeof(*domain_to_global_ranks));
 
-  comm_translate_ranks(*get_communicator(method_patch->search), *comm,
+  comm_translate_ranks(get_communicator(method_patch->search), comm,
                        domain_to_global_ranks);
 
   struct overlap * temp_overlaps = NULL;

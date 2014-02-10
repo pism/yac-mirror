@@ -556,8 +556,8 @@ void init_direct_data_exchange(struct data_exchange * exchange,
 
    unsigned i, comm_size, comm_rank;
 
-   comm_size = get_comm_size(*comm);
-   comm_rank = get_comm_rank(*comm);
+   comm_size = get_comm_size(comm);
+   comm_rank = get_comm_rank(comm);
 
    struct direct_data_exchange * direct_exchange;
 

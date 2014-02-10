@@ -85,16 +85,16 @@ int main (void) {
       //---------------
 
       // comm worlds on both processes
-      struct communicator comm_src, comm_tgt;
+      struct communicator * comm_src, * comm_tgt;
 
-      init_local_comm(&comm_src);
-      init_local_comm(&comm_tgt);
+      comm_src = local_comm_new();
+      comm_tgt = local_comm_new();
       
       // named comms for the domains on both processes
-      struct communicator comm_named_src, comm_named_tgt;
+      struct communicator * comm_named_src, * comm_named_tgt;
 
-      init_named_local_comm(&comm_src, &comm_named_src, "src");
-      init_named_local_comm(&comm_tgt, &comm_named_tgt, "tgt");
+      comm_named_src = named_local_comm_new(comm_src, "src");
+      comm_named_tgt = named_local_comm_new(comm_tgt, "tgt");
 
          // define domains on source
 
@@ -128,7 +128,7 @@ int main (void) {
 
          struct subdomain * blocks_src = &subdomain_src;
 
-         init_domain(&l_domain_src, &comm_named_src, &blocks_src, 1, "domain_src");
+         init_domain(&l_domain_src, comm_named_src, &blocks_src, 1, "domain_src");
 
          // define a domain on the target
 
@@ -162,7 +162,7 @@ int main (void) {
 
          struct subdomain * blocks_tgt = {&subdomain_tgt};
 
-         init_domain(&l_domain_tgt, &comm_named_tgt, &blocks_tgt, 1, "domain_tgt");
+         init_domain(&l_domain_tgt, comm_named_tgt, &blocks_tgt, 1, "domain_tgt");
 
          // finish domain definition
          enddef_domain(&l_domain_src);
@@ -174,8 +174,8 @@ int main (void) {
 
          struct global_search * search[2];
 
-         search[0] = global_search_new(&l_domain_src, "domain_tgt", &comm_src, 1,0);
-         search[1] = global_search_new(&l_domain_tgt, "domain_src", &comm_tgt, 0,1);
+         search[0] = global_search_new(&l_domain_src, "domain_tgt", comm_src, 1,0);
+         search[1] = global_search_new(&l_domain_tgt, "domain_src", comm_tgt, 0,1);
 
          //---------------------------------------
          // finish initialisation of global search
@@ -291,11 +291,11 @@ int main (void) {
       delete_grid(grid_src);
       delete_grid(grid_tgt);
 
-      free_communicator(&comm_src);
-      free_communicator(&comm_tgt);
+      free_communicator(comm_src);
+      free_communicator(comm_tgt);
 
-      free_communicator(&comm_named_src);
-      free_communicator(&comm_named_tgt);
+      free_communicator(comm_named_src);
+      free_communicator(comm_named_tgt);
    }
 
    { // conservative remapping with two source and one target processes
@@ -317,18 +317,18 @@ int main (void) {
       //---------------
 
       // comm worlds on both processes
-      struct communicator comm_src[2], comm_tgt;
+      struct communicator * comm_src[2], * comm_tgt;
 
-      init_local_comm(&comm_src[0]);
-      init_local_comm(&comm_src[1]);
-      init_local_comm(&comm_tgt);
+      comm_src[0] = local_comm_new();
+      comm_src[1] = local_comm_new();
+      comm_tgt = local_comm_new();
       
       // named comms for the domains on both processes
-      struct communicator comm_named_src[2], comm_named_tgt;
+      struct communicator * comm_named_src[2], * comm_named_tgt;
 
-      init_named_local_comm(&comm_src[0], &comm_named_src[0], "src");
-      init_named_local_comm(&comm_src[1], &comm_named_src[1], "src");
-      init_named_local_comm(&comm_tgt, &comm_named_tgt, "tgt");
+      comm_named_src[0] = named_local_comm_new(comm_src[0], "src");
+      comm_named_src[1] = named_local_comm_new(comm_src[1], "src");
+      comm_named_tgt = named_local_comm_new(comm_tgt, "tgt");
 
          // define domains on source
 
@@ -372,8 +372,8 @@ int main (void) {
 
          struct subdomain * blocks_src[2] = {&subdomain_src[0],&subdomain_src[1]};
 
-         init_domain(&l_domain_src[0], &comm_named_src[0], &blocks_src[0], 1, "domain_src");
-         init_domain(&l_domain_src[1], &comm_named_src[1], &blocks_src[1], 1, "domain_src");
+         init_domain(&l_domain_src[0], comm_named_src[0], &blocks_src[0], 1, "domain_src");
+         init_domain(&l_domain_src[1], comm_named_src[1], &blocks_src[1], 1, "domain_src");
 
          // define a domain on the target
 
@@ -407,7 +407,7 @@ int main (void) {
 
          struct subdomain * blocks_tgt = {&subdomain_tgt};
 
-         init_domain(&l_domain_tgt, &comm_named_tgt, &blocks_tgt, 1, "domain_tgt");
+         init_domain(&l_domain_tgt, comm_named_tgt, &blocks_tgt, 1, "domain_tgt");
 
          // finish domain definition
          enddef_domain(&l_domain_src[0]);
@@ -420,9 +420,9 @@ int main (void) {
 
          struct global_search * search[3];
 
-         search[0] = global_search_new(&l_domain_src[0], "domain_tgt", &comm_src[0], 1,0);
-         search[1] = global_search_new(&l_domain_src[1], "domain_tgt", &comm_src[1], 1,0);
-         search[2] = global_search_new(&l_domain_tgt, "domain_src", &comm_tgt, 0,1);
+         search[0] = global_search_new(&l_domain_src[0], "domain_tgt", comm_src[0], 1,0);
+         search[1] = global_search_new(&l_domain_src[1], "domain_tgt", comm_src[1], 1,0);
+         search[2] = global_search_new(&l_domain_tgt, "domain_src", comm_tgt, 0,1);
 
          //---------------------------------------
          // finish initialisation of global search
@@ -569,13 +569,13 @@ int main (void) {
       delete_grid(grid_src[1]);
       delete_grid(grid_tgt);
 
-      free_communicator(&comm_src[0]);
-      free_communicator(&comm_src[1]);
-      free_communicator(&comm_tgt);
+      free_communicator(comm_src[0]);
+      free_communicator(comm_src[1]);
+      free_communicator(comm_tgt);
 
-      free_communicator(&comm_named_src[1]);
-      free_communicator(&comm_named_src[0]);
-      free_communicator(&comm_named_tgt);
+      free_communicator(comm_named_src[1]);
+      free_communicator(comm_named_src[0]);
+      free_communicator(comm_named_tgt);
    }
 
    { // conservative remapping with three source and two target processes
@@ -616,20 +616,20 @@ int main (void) {
 
       #define NUM_SRC 3
       #define NUM_TGT 2
-      struct communicator comm_src[NUM_SRC], comm_tgt[NUM_TGT];
+      struct communicator * comm_src[NUM_SRC], * comm_tgt[NUM_TGT];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         init_local_comm(&comm_src[i]);
+         comm_src[i] = local_comm_new();
       for (int i = 0; i < NUM_TGT; ++i)
-         init_local_comm(&comm_tgt[i]);
+         comm_tgt[i] = local_comm_new();
       
       // named comms for the domains on both processes
-      struct communicator comm_named_src[NUM_SRC], comm_named_tgt[NUM_TGT];
+      struct communicator * comm_named_src[NUM_SRC], * comm_named_tgt[NUM_TGT];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         init_named_local_comm(&comm_src[i], &comm_named_src[i], "src");
+         comm_named_src[i] = named_local_comm_new(comm_src[i], "src");
       for (int i = 0; i < NUM_TGT; ++i)
-         init_named_local_comm(&comm_tgt[i], &comm_named_tgt[i], "tgt");
+         comm_named_tgt[i] = named_local_comm_new(comm_tgt[i], "tgt");
 
          // define domains on source
 
@@ -680,7 +680,7 @@ int main (void) {
                                                    &subdomain_src[2]};
 
          for (int i = 0; i < NUM_SRC; ++i)
-            init_domain(&l_domain_src[i], &comm_named_src[i], &blocks_src[i], 1, "domain_src");
+            init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
 
          // define a domain on the target
 
@@ -719,7 +719,7 @@ int main (void) {
                                                    &subdomain_tgt[1]};
 
          for (int i = 0; i < NUM_TGT; ++i)
-            init_domain(&l_domain_tgt[i], &comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
+            init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
 
          // finish domain definition
          for (int i = 0; i < NUM_SRC; ++i)
@@ -734,9 +734,9 @@ int main (void) {
          struct global_search * search[NUM_SRC + NUM_TGT];
 
          for (int i = 0; i < NUM_SRC; ++i)
-            search[i] = global_search_new(&l_domain_src[i], "domain_tgt", &comm_src[i], 1,0);
+            search[i] = global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i], 1,0);
          for (int i = 0; i < NUM_TGT; ++i)
-            search[NUM_SRC + i] = global_search_new(&l_domain_tgt[i], "domain_src", &comm_tgt[i], 0,1);
+            search[NUM_SRC + i] = global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i], 0,1);
 
          //---------------------------------------
          // finish initialisation of global search
@@ -898,14 +898,14 @@ int main (void) {
          delete_grid(grid_tgt[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
-         free_communicator(&comm_src[i]);
+         free_communicator(comm_src[i]);
       for (int i = 0; i < NUM_TGT; ++i)
-         free_communicator(&comm_tgt[i]);
+         free_communicator(comm_tgt[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
-         free_communicator(&comm_named_src[i]);
+         free_communicator(comm_named_src[i]);
       for (int i = 0; i < NUM_TGT; ++i)
-         free_communicator(&comm_named_tgt[i]);
+         free_communicator(comm_named_tgt[i]);
    }
 
    { // conservative remapping with three source and two target processes
@@ -968,20 +968,20 @@ int main (void) {
 
       #define NUM_SRC 3
       #define NUM_TGT 2
-      struct communicator comm_src[NUM_SRC], comm_tgt[NUM_TGT];
+      struct communicator * comm_src[NUM_SRC], * comm_tgt[NUM_TGT];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         init_local_comm(&comm_src[i]);
+         comm_src[i] = local_comm_new();
       for (int i = 0; i < NUM_TGT; ++i)
-         init_local_comm(&comm_tgt[i]);
+         comm_tgt[i] = local_comm_new();
       
       // named comms for the domains on both processes
-      struct communicator comm_named_src[NUM_SRC], comm_named_tgt[NUM_TGT];
+      struct communicator * comm_named_src[NUM_SRC], * comm_named_tgt[NUM_TGT];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         init_named_local_comm(&comm_src[i], &comm_named_src[i], "src");
+         comm_named_src[i] = named_local_comm_new(comm_src[i], "src");
       for (int i = 0; i < NUM_TGT; ++i)
-         init_named_local_comm(&comm_tgt[i], &comm_named_tgt[i], "tgt");
+         comm_named_tgt[i] = named_local_comm_new(comm_tgt[i], "tgt");
 
          // define domains on source
 
@@ -1032,7 +1032,7 @@ int main (void) {
                                                    &subdomain_src[2]};
 
          for (int i = 0; i < NUM_SRC; ++i)
-            init_domain(&l_domain_src[i], &comm_named_src[i], &blocks_src[i], 1, "domain_src");
+            init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
 
          // define a domain on the target
 
@@ -1077,7 +1077,7 @@ int main (void) {
                                                    &subdomain_tgt[1]};
 
          for (int i = 0; i < NUM_TGT; ++i)
-            init_domain(&l_domain_tgt[i], &comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
+            init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
 
          // finish domain definition
          for (int i = 0; i < NUM_SRC; ++i)
@@ -1092,9 +1092,9 @@ int main (void) {
          struct global_search * search[NUM_SRC + NUM_TGT];
 
          for (int i = 0; i < NUM_SRC; ++i)
-            search[i] = global_search_new(&l_domain_src[i], "domain_tgt", &comm_src[i], 1,0);
+            search[i] = global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i], 1,0);
          for (int i = 0; i < NUM_TGT; ++i)
-            search[NUM_SRC + i] = global_search_new(&l_domain_tgt[i], "domain_src", &comm_tgt[i], 0,1);
+            search[NUM_SRC + i] = global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i], 0,1);
 
          //---------------------------------------
          // finish initialisation of global search
@@ -1339,14 +1339,14 @@ int main (void) {
          delete_grid(grid_tgt[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
-         free_communicator(&comm_src[i]);
+         free_communicator(comm_src[i]);
       for (int i = 0; i < NUM_TGT; ++i)
-         free_communicator(&comm_tgt[i]);
+         free_communicator(comm_tgt[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
-         free_communicator(&comm_named_src[i]);
+         free_communicator(comm_named_src[i]);
       for (int i = 0; i < NUM_TGT; ++i)
-         free_communicator(&comm_named_tgt[i]);
+         free_communicator(comm_named_tgt[i]);
    }
 
    return TEST_EXIT_CODE;

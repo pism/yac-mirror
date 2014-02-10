@@ -1111,8 +1111,8 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
    search_data = user_data;
    search = search_data->search;
 
-   unsigned comm_rank = get_comm_rank(*comm);
-   unsigned domain_rank = get_comm_rank(*get_domain_comm(search->local_domain));
+   unsigned comm_rank = get_comm_rank(comm);
+   unsigned domain_rank = get_comm_rank(get_domain_comm(search->local_domain));
    unsigned i;
 
    // store the ranks from the remote domain
@@ -1254,10 +1254,10 @@ struct global_search * global_search_new(struct domain * local_domain,
    struct communicator * domain_comm;
 
    domain_comm = get_domain_comm(local_domain);
-   comm_size = get_comm_size(*comm);
-   comm_rank = get_comm_rank(*comm);
-   domain_rank = get_comm_rank(*domain_comm);
-   domain_size = get_comm_size(*domain_comm);
+   comm_size = get_comm_size(comm);
+   comm_rank = get_comm_rank(comm);
+   domain_rank = get_comm_rank(domain_comm);
+   domain_size = get_comm_size(domain_comm);
 
    // generate tags
    generate_global_search_tags(&(search->tags), local_domain->name, remote_domain_name,
@@ -1296,7 +1296,7 @@ struct global_search * global_search_new(struct domain * local_domain,
 
    // determine ranks of all processes of the local domain within
    // the global search communicator
-   comm_translate_ranks(*comm, *domain_comm, search->local_domain_ranks);
+   comm_translate_ranks(comm, domain_comm, search->local_domain_ranks);
 
    // if domain root
    if (domain_rank == 0) {
@@ -1402,7 +1402,7 @@ struct dep_list const * get_matching_local_cell_ids(struct global_search * searc
       abort_message ( "ERROR: local domain is not registered as a target.",
                      __FILE__, __LINE__ );
 
-   if (rank >= get_comm_size(*(search->comm)))
+   if (rank >= get_comm_size(search->comm))
       abort_message ( "ERROR: local domain is not registered as a target.",
                      __FILE__, __LINE__ );
 
@@ -1490,7 +1490,7 @@ void global_search_delete(struct global_search * search) {
    unsigned comm_size;
    unsigned num_subdomains;
 
-   comm_size = get_comm_size(*(search->comm));
+   comm_size = get_comm_size(search->comm);
    num_subdomains = get_num_subdomains(search->local_domain);
 
    unsigned i, j;

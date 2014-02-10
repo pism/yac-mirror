@@ -47,52 +47,7 @@
 #include "communicator.h"
 #ifdef USE_MPI
 #include <mpi.h>
-MPI_Comm get_comm_mpi(struct communicator const comm);
+MPI_Comm get_comm_mpi(struct communicator * comm);
 #endif
-void init_mpi_comm(struct communicator * comm);
-unsigned get_comm_size_mpi(struct communicator const comm);
-unsigned get_comm_rank_mpi(struct communicator const comm);
-void comm_bsend_mpi(void const * send_buffer, unsigned count,
-                    enum comm_data_type data_type, unsigned dest,
-                    unsigned tag, struct communicator * comm);
-void comm_recv_callback_mpi(unsigned count, enum comm_data_type data_type,
-                            unsigned source, unsigned tag,
-                            struct communicator * comm, void * user_data,
-                            func_recv_callback recv_callback,
-                            func_recv_callback_cancel recv_callback_cancel,
-                            enum message_priority priority);
-void comm_recv_mpi(void * recv_buffer, unsigned * count,
-                   enum comm_data_type data_type, unsigned source,
-                   unsigned tag, struct communicator * comm);
-void comm_wait_mpi(struct communicator * comm, unsigned tag);
-void comm_cancel_recv_mpi(struct communicator * comm, unsigned tag);
-unsigned get_unique_comm_tag_mpi(struct communicator * comm, char * identifier_string);
-void comm_allgather_mpi(void * send_buffer, unsigned send_count,
-                        void * recv_buffer, unsigned recv_count, 
-                        enum comm_data_type data_type,
-                        struct communicator * comm);
-void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
-                         void * recv_buffer, unsigned * recv_counts, 
-                         enum comm_data_type data_type, struct communicator * comm);
-void comm_dup_mpi(struct communicator comm,
-                  struct communicator * new_comm);
-void comm_split_mpi(struct communicator comm, int color, int key,
-                    struct communicator * new_comm);
-void comm_split_intercomm_mpi(struct communicator comm, int group,
-                              struct communicator * new_comm,
-                              unsigned * local_group_ranks,
-                              unsigned * remote_group_ranks);
-unsigned get_comm_remote_size_mpi(struct communicator const comm);
-void comm_abort_mpi(struct communicator comm);
-void free_communicator_mpi(struct communicator * comm);
-int comm_pack_size_mpi(int count, enum comm_data_type type, struct communicator comm);
-void comm_pack_mpi(void * in_buffer, int in_count, enum comm_data_type type,
-                     void * out_buffer, int out_buffer_size, int * position,
-                     struct communicator comm);
-void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
-                       void * out_buffer, int out_count, enum comm_data_type type,
-                       struct communicator comm);
-void comm_translate_ranks_mpi(struct communicator comm_a, struct communicator comm_b,
-                              unsigned * ranks);
-void comm_finalize_mpi();
+struct communicator * mpi_comm_new();
 #endif // COMMUNICATOR_MPI_H

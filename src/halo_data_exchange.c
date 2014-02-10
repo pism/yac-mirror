@@ -163,8 +163,8 @@ void send_halo_finish_messages(struct data_exchange * exchange) {
    unsigned comm_rank;
    unsigned dummy = 0;
 
-   comm_size = get_comm_size(*(exchange->comm));
-   comm_rank = get_comm_rank(*(exchange->comm));
+   comm_size = get_comm_size(exchange->comm);
+   comm_rank = get_comm_rank(exchange->comm);
 
    for (i = 0; i < comm_size; ++i)
       if (i != comm_rank)
@@ -250,7 +250,7 @@ void send_halo_request_to_remote(struct data_exchange * exchange) {
 
    unsigned comm_size;
 
-   comm_size = get_comm_size(*(exchange->comm));
+   comm_size = get_comm_size(exchange->comm);
 
    unsigned * num_halo_points_per_rank;
    unsigned ** num_halo_points_per_rank_per_subdomain;
@@ -385,8 +385,8 @@ void set_up_halo_finish_requests(struct data_exchange * exchange) {
    unsigned comm_size;
    unsigned comm_rank;
 
-   comm_size = get_comm_size(*(exchange->comm));
-   comm_rank = get_comm_rank(*(exchange->comm));
+   comm_size = get_comm_size(exchange->comm);
+   comm_rank = get_comm_rank(exchange->comm);
 
    // set up receives for finish messages of other processes
    for (i = 0; i < comm_size; ++i)
@@ -499,8 +499,8 @@ void init_halo_data_exchange(struct domain * domain,
 
    unsigned comm_size, comm_rank;
 
-   comm_size = get_comm_size(*(domain->comm));
-   comm_rank = get_comm_rank(*(domain->comm));
+   comm_size = get_comm_size(domain->comm);
+   comm_rank = get_comm_rank(domain->comm);
 
    struct data_exchange * exchange;
    

@@ -54,9 +54,9 @@ int main(void) {
    // setup
    //---------------
 
-   struct communicator comm;
+   struct communicator * comm;
 
-   init_mpi_comm(&comm);
+   comm = mpi_comm_new();
 
    unsigned comm_size;
    unsigned comm_rank;
@@ -105,10 +105,10 @@ int main(void) {
       color = comm_rank & 1;
       key = comm_rank >> 1;
 
-      struct communicator domain_comm;
+      struct communicator * domain_comm;
 
       // generate a communicator for each domain
-      comm_split(comm, color, key, &domain_comm);
+      domain_comm = comm_split(comm, color, key);
 
       struct grid * grid[2];
       unsigned num_cells[2][2] = {{2,2}, {1,4}};
@@ -139,7 +139,7 @@ int main(void) {
       struct domain domain;
 
       // generate domain
-      init_domain(&domain, &domain_comm, subdomains, 2, domain_names[color]);
+      init_domain(&domain, domain_comm, subdomains, 2, domain_names[color]);
 
       enddef_domain(&domain);
 
@@ -151,7 +151,7 @@ int main(void) {
 
       // set up exchange data structure
       init_direct_data_exchange_coll(&exchange, &domain, domain_names[color^1],
-                                     &comm, CELL);
+                                     comm, CELL);
 
       enddef_data_exchange(&exchange);
 
@@ -193,18 +193,18 @@ int main(void) {
 
       free_domain(&domain);
 
-      free_communicator(&domain_comm);
+      free_communicator(domain_comm);
    }
 
-   free_communicator(&comm);
+   free_communicator(comm);
 
    if (TEST_EXIT_CODE) {
-      struct communicator comm;
-      init_mpi_comm(&comm);
+      struct communicator * comm;
+      comm = mpi_comm_new();
       comm_abort(comm);
    }
 
-   comm_finalize(MPI);
+   comm_finalize();
 
    return TEST_EXIT_CODE;
 }

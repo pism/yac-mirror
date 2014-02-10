@@ -124,8 +124,8 @@ static void recv_global_ids_callback(struct communicator * comm,
 
    unsigned comm_size, comm_rank;
 
-   comm_size = get_comm_size(*comm);
-   comm_rank = get_comm_rank(*comm);
+   comm_size = get_comm_size(comm);
+   comm_rank = get_comm_rank(comm);
 
    struct global_ids_exchange_data * data = user_data;
 
@@ -231,8 +231,8 @@ void exchange_results_init(struct interpolation_method * method,
 
    unsigned comm_size, comm_rank;
 
-   comm_size = get_comm_size(*comm);
-   comm_rank = get_comm_rank(*comm);
+   comm_size = get_comm_size(comm);
+   comm_rank = get_comm_rank(comm);
 
    if (comm_size == 1) {
       do_search_continue(user_data, NULL, 0);
