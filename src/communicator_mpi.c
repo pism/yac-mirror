@@ -185,6 +185,8 @@ static int * msg_prio_stack = NULL;
 static int msg_prio_stack_size = 0;
 static int curr_msg_prio_stack_pos = -1;
 
+static int yac_initialised_MPI = 0;
+
 //taken from http://beige.ucs.indiana.edu/I590/node85.html
 static void mpi_err_handler(int error_code, MPI_Comm comm) {
 
@@ -213,6 +215,8 @@ static void init_mpi_env() {
    mpi_err_handler(MPI_Initialized(&is_initialized), MPI_COMM_WORLD);
 
    if (!is_initialized) {
+
+      yac_initialised_MPI = 1;
 
       mpi_err_handler(MPI_Init(NULL, NULL), MPI_COMM_WORLD);
 
@@ -1104,7 +1108,30 @@ static void comm_translate_ranks_mpi(struct communicator * comm_a,
 
 static void comm_finalize_mpi() {
 
-   MPI_Finalize();
+  /* -------------------------------------------------------------------
+     Check MPI Finalization
+     ------------------------------------------------------------------- */
+
+   int is_finalised;
+
+   mpi_err_handler(MPI_Finalized(&is_finalised), MPI_COMM_WORLD);
+
+   if (!is_finalised && yac_initialised_MPI) {
+
+   /* -------------------------------------------------------------------
+      Only finalise here when initialised by yac
+      ------------------------------------------------------------------- */
+
+      int ierr = MPI_Finalize();
+         
+      if (ierr != MPI_SUCCESS ) {
+
+         int err_len;
+         char err_string[MPI_MAX_ERROR_STRING];
+         MPI_Error_string(ierr, err_string, &err_len);
+         printf("Error in MPI_Finalize %s \n", err_string );
+      }
+   }
 }
 
 #else

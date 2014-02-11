@@ -33,51 +33,10 @@
 #include <stdio.h>
 #include "yacpar.h"
 #include "utils.h"
+#include "communicator.h"
 
 void yac_finalize ( ) {
 
-#ifdef USE_MPI
-
-  int ierror;
-  int ierr;
-  int MPI_is_finalized;
-  int err_len;
-
-  char err_string[MPI_MAX_ERROR_STRING];
-
-  /* -------------------------------------------------------------------
-     Check MPI Finalization
-     ------------------------------------------------------------------- */
-
-  ierr = MPI_Finalized ( &MPI_is_finalized );
-
-  if ( ierr != MPI_SUCCESS ) {
-    ierror = MPI_Error_string ( ierr, err_string, &err_len );
-    printf  ( "Error in MPI_Finalized %s \n", err_string );
-  }
-
-  if ( !MPI_is_finalized && yac_initialized_MPI) {
-
-    /* -------------------------------------------------------------------
-       Only finalise here when initialised by yac
-       ------------------------------------------------------------------- */
-
-    ierr = MPI_Finalize ();
-
-    if ( ierr != MPI_SUCCESS ) {
-      ierror = MPI_Error_string ( ierr, err_string, &err_len );
-      printf  ( "Error in MPI_Finalize %s \n", err_string );
-    }
-
-  }
-
-#else
-
-  /* -------------------------------------------------------------------
-     Initialise variables
-     ------------------------------------------------------------------- */
-
-#endif
-
+  comm_finalize();
   free_pointer_unique_lookup();
 }

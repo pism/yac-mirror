@@ -34,89 +34,22 @@
 #include <string.h>
 #include "config_xml.h"
 #include "yacpar.h"
-#ifdef USE_MPI
 #include "communicator_mpi.h"
-#else
 #include "communicator_local.h"
-#endif
 
-int yac_initialized_MPI;
 struct communicator * yac_world_comm;
 
 void yac_init ( const char * xml_filename, const char * schema_filename ) {
-
-  char filename[132];
-  int l_debug;
-  int MPI_is_initialized;
 
   /* Get the XML configuration tree */
 
   yac_xml_init_config_xml ( xml_filename , schema_filename );
 
 #ifdef USE_MPI 
-
-  int ierr;
-  int ierror;
-  int world_size, world_rank;
-
-  l_debug = 1;
-
-  int err_len;
-  char err_string[MPI_MAX_ERROR_STRING];
-
-  /* -------------------------------------------------------------------
-     ( Check of ) MPI Initialisation
-     ------------------------------------------------------------------- */
-
-  yac_initialized_MPI = 0;
-
-  ierr = MPI_Initialized ( &MPI_is_initialized );
-
-  if ( ierr != MPI_SUCCESS ) {
-    ierror = MPI_Error_string ( ierr, err_string, &err_len );
-    printf  ( "Error in MPI_Inititialized %s \n", err_string );
-  }
-  
-  if ( MPI_is_initialized == 0 )
-    yac_initialized_MPI = 1;
-
   /* calling MPI_Init if required and returning a copy of MPI_COMM_WORLD */
-
   yac_world_comm = mpi_comm_new();
-
-  /* -------------------------------------------------------------------
-     Size of coupled application and rank in the coupled system
-     ------------------------------------------------------------------- */
-
-  world_rank = get_comm_rank(yac_world_comm);
-
-  world_size = get_comm_size(yac_world_comm);
-
-  if ( l_debug == 1 )
-    strcpy (filename, "world_rank.log");
-
-  /* -------------------------------------------------------------------
-     Initialise list of events (move to some other place later)
-     ------------------------------------------------------------------- */
-
-  // event_init;
-
 #else
-
-  /* -------------------------------------------------------------------
-     Initialise variables
-     ------------------------------------------------------------------- */
-
-  l_debug = 1;
-
   yac_world_comm = local_comm_new();
-
-  yac_initialized_MPI = 0;
-  MPI_is_initialized        = 0;
-
-  if ( l_debug == 1 )
-    strcpy (filename, "world_rank.log");
-
 #endif
 
 }

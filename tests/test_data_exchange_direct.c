@@ -588,5 +588,7 @@ int main(void) {
          free_communicator(comm_named[i]);
    }
 
+   comm_finalize();
+
    return TEST_EXIT_CODE;
 }
