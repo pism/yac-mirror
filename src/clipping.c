@@ -581,13 +581,6 @@ void cell_clipping(unsigned N,
               // if the previous point has been reused for an intersection
               if (intersect_points[0] == prev_src_point)
                 prev_is_inside = 1;
-
-            // if there is only one intersection point
-            } else if (((intersect & ((1 << 0) || (1 << 1))) != 0) &&
-                       (curr_is_inside != 2) && (prev_is_inside != 2)) {
-            
-                abort_message("ERROR: one intersection with source edge. this should"
-                              " not have happened\n", __FILE__, __LINE__);
             }
           }
 
