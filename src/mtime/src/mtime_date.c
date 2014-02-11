@@ -381,8 +381,7 @@ dateToBasicString(struct _date* d, char* toStr)
   if ((d != NULL )&& ( toStr!=NULL ) ){
 
     memset(toStr,'\0',MAX_DATE_STR_LEN);
-    snprintf(toStr,MAX_DATE_STR_LEN,"%04" PRId64 "%02d%02d",
-             d->year, d->month, d->day); //TODO on LUIS: Should we block if year is >  9999 ?
+    snprintf(toStr,MAX_DATE_STR_LEN,"%04d%02d%02d", (int)d->year, d->month, d->day); //TODO on LUIS: Should we block if year is >  9999 ?
 
     return toStr;
   }

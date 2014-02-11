@@ -682,8 +682,8 @@ datetimeToBasicString(struct _datetime* dt, char* toStr)
 
     memset(toStr,'\0',MAX_DATETIME_STR_LEN);
 
-    snprintf(toStr,MAX_DATETIME_STR_LEN,"%04" PRId64 "%02d%02dT%02d%02d%02d.%03d",
-      dt->date.year, dt->date.month, dt->date.day,
+    snprintf(toStr,MAX_DATETIME_STR_LEN,"%04d%02d%02dT%02d%02d%02d.%03d",
+      (int)dt->date.year, dt->date.month, dt->date.day,
       dt->time.hour, dt->time.minute, dt->time.second, dt->time.ms); //TODO on LUIS: Should we block when year is > 9999 format?
 
   return toStr;

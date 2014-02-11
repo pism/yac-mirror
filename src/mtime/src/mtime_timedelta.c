@@ -325,6 +325,9 @@ localTimeDeltaToJulianDelta_StandardTimeDelta_CalType360OR365(struct _timedelta*
       ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE360;
       break;
 
+
+      default:
+      break;
     }
 
   if ( td->sign == '-' )
