@@ -687,10 +687,14 @@ void global_search_receive_grid_callback(struct communicator * comm,
       recv_buffer_int = malloc(recv_buffer_int_size * sizeof(*recv_buffer_int));
 
       // receive grid data
-      comm_recv(recv_buffer_dble, &recv_buffer_dble_size, COMM_DBLE, msg.src_rank,
-                search->tags.global_search_recv_grid_data, comm);
-      comm_recv(recv_buffer_int, &recv_buffer_int_size, COMM_INT, msg.src_rank,
-                search->tags.global_search_recv_grid_data, comm);
+      if (recv_buffer_dble_size)
+         comm_recv(recv_buffer_dble, &recv_buffer_dble_size, COMM_DBLE,
+                   msg.src_rank, search->tags.global_search_recv_grid_data,
+                   comm);
+      if (recv_buffer_int_size)
+         comm_recv(recv_buffer_int, &recv_buffer_int_size, COMM_INT,
+                   msg.src_rank, search->tags.global_search_recv_grid_data,
+                   comm);
 
       struct domain * remote_domain;
       search->remote_domains = realloc(search->remote_domains,
@@ -1061,10 +1065,14 @@ void global_search_receive_extents_callback(struct communicator * comm,
 
    // send matching cell data to source process
    if (num_matching_cells > 0) {
-      comm_bsend(send_buffer_dble, send_buffer_dble_size, COMM_DBLE,
-                 msg.src_rank, search->tags.global_search_send_grid_data, comm);
-      comm_bsend(send_buffer_int, send_buffer_int_size, COMM_INT,
-                 msg.src_rank, search->tags.global_search_send_grid_data, comm);
+      if (send_buffer_dble_size > 0)
+         comm_bsend(send_buffer_dble, send_buffer_dble_size, COMM_DBLE,
+                    msg.src_rank, search->tags.global_search_send_grid_data,
+                    comm);
+      if (send_buffer_int_size > 0)
+         comm_bsend(send_buffer_int, send_buffer_int_size, COMM_INT,
+                    msg.src_rank, search->tags.global_search_send_grid_data,
+                    comm);
 
       // set up receive for results of the detailed search on the source
       comm_recv_callback(1, COMM_UINT, msg.src_rank,
