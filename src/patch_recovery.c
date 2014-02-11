@@ -677,7 +677,7 @@ void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
                            unsigned num_cells, unsigned * num_gausspoints,
                            double *PT, double *weight ) {
 
-  unsigned i, n, k;
+  unsigned i, n;
   unsigned mi, mj;
 
   double Minv[num_coeff*num_coeff];
