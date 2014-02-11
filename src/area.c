@@ -551,10 +551,6 @@ double huiliers_area(struct grid_cell cell) {
     if (cell.edge_type[i] == LAT_CIRCLE)
       num_lat_circle_edges++;
 
-  if (num_lat_circle_edges > 2)
-    abort_message("ERROR: invalid cell (has more than two edges that are "
-                  "latitude circles)\n", __FILE__, __LINE__);
-
   if (num_lat_circle_edges > 0) {
 
     // compute minimum and maximum height of cell
