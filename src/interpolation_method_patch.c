@@ -1516,7 +1516,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
   struct grid * grid;
 
-  unsigned nSourceCells;
+  unsigned nSourceCells = 0;
 
   num_interpolated_cells[0] = 0;
 
@@ -1589,14 +1589,21 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
         source_target_relation->overlapping_src_cells[src_subdomain_idx];
       struct dep_list neigh_dep_list = get_cell_neigh_dep_list(grid);
 
+      struct mask *** masks = get_coupling_field_masks(method_patch->field);
+      unsigned points_idx = method_patch->points_idx;
+
+      int use_mask = (masks != NULL) && (masks[src_subdomain_idx] != NULL) &&
+                     (masks[src_subdomain_idx][points_idx] != NULL);
+
       for ( j = 0; j < num_overlapping_src_cells; ++j ) {
 
-        // Perform mask handling for source cells already here
-
+        // Perform mask handling for source cells already here and
         // do not consider halo cells for the weights to avoid duplication
 
-        if ( !is_halo_value ( domain, src_subdomain_idx, CELL,
-                              overlapping_src_cells[j], NULL ) ) {
+        if (!is_halo_value(domain, src_subdomain_idx, CELL,
+                          overlapping_src_cells[j], NULL) &&
+           (!use_mask ||
+            !masks[src_subdomain_idx][points_idx]->mask[overlapping_src_cells[j]])) {
 
           temp_overlaps[num_temp_overlaps].SourceCell.edge_type = NULL;
           temp_overlaps[num_temp_overlaps].SourceCell.coordinates_x = NULL;
@@ -1623,6 +1630,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
               temp_overlaps[num_temp_overlaps].SourceCell.edge_type = NULL;
               temp_overlaps[num_temp_overlaps].SourceCell.coordinates_x = NULL;
               temp_overlaps[num_temp_overlaps].SourceCell.coordinates_y = NULL;
+
+	      // \TODO apply masks in extended patch as well
 
               temp_overlaps[num_temp_overlaps].local_cell_id  = neigh[i];
               temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
@@ -2208,17 +2217,20 @@ recv_callback_patch_cells ( struct communicator * comm,
 
   // Even though the following part looks rather simple, you have to be really
   // careful when changing it!
+  //
   // do_search_final_patch has to be called once all accept messages and all
   // patch_cell messages have been received. It is only allowed to be called
   // ONCE by EITHER recv_callback_accepts or recv_callback_patch_cells. It is
   // possible that both routines are on the stack. So you have to ensure, that
   // only one call on the stack sees:
-  // "data->num_accepts_messages_to_receive == 0 &&
-  //  data->num_patch_cells_messages_to_receive == 0"
+  //
+  //   "data->num_accepts_messages_to_receive == 0 &&
+  //    data->num_patch_cells_messages_to_receive == 0"
+  //
   // On the other hand you also have to ensure that when calling
   // comm_recv_callback the respective message counter
   // (num_accepts_messages_to_receive or num_patch_cells_messages_to_receive)
-  // is correct. Because otherwise comm_recv_callback will be called to often,
+  // is correct. Otherwise comm_recv_callback will be called to often,
   // which causes a deadlock in enddef_interpolation_method_patch.
 
   if ( data->num_patch_cells_messages_to_receive > 1 ) {
@@ -2284,17 +2296,20 @@ recv_callback_accepts ( struct communicator * comm,
 
   // Even though the following part looks rather simple, you have to be really
   // careful when changing it!
+  //
   // do_search_final_patch has to be called once all accept messages and all
   // patch_cell messages have been received. It is only allowed to be called
   // ONCE by EITHER recv_callback_accepts or recv_callback_patch_cells. It is
   // possible that both routines are on the stack. So you have to ensure, that
   // only one call on the stack sees:
-  // "data->num_accepts_messages_to_receive == 0 &&
-  //  data->num_patch_cells_messages_to_receive == 0"
+  //
+  //    "data->num_accepts_messages_to_receive == 0 &&
+  //     data->num_patch_cells_messages_to_receive == 0"
+  //
   // On the other hand you also have to ensure that when calling
   // comm_recv_callback the respective message counter
   // (num_accepts_messages_to_receive or num_patch_cells_messages_to_receive)
-  // is correct. Because otherwise comm_recv_callback will be called to often,
+  // is correct. Otherwise comm_recv_callback will be called to often,
   // which causes a deadlock in enddef_interpolation_method_patch.
 
   data->num_accepts_messages_to_receive--;
