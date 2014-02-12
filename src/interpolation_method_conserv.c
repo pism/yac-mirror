@@ -1202,23 +1202,24 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         // do not consider halo cells for the weights to avoid duplication
 
         if (is_halo_value(domain, src_subdomain_idx, CELL,
-                           overlapping_src_cells[j], NULL) ||
+                          overlapping_src_cells[j], NULL) ||
             (use_mask &&
              masks[src_subdomain_idx][points_idx]->mask[overlapping_src_cells[j]])) {
           nSourceCells--;
+          continue;
 
-	} else {
-
-          // add cell for weight calculation
-
-          get_grid_cell ( grid, overlapping_src_cells[j], &SourceCell[i] );
-
-          weight_provenance[n].overlaps[i].local_cell_id  = overlapping_src_cells[j];
-          weight_provenance[n].overlaps[i].subdomain_id   = src_subdomain_idx;
-          weight_provenance[n].overlaps[i].global_cell_id = global_src_ids[overlapping_src_cells[j]];
-          weight_provenance[n].overlaps[i].rank           = comm_rank;
-          ++i;
         }
+
+        // add cell for weight calculation
+
+        get_grid_cell ( grid, overlapping_src_cells[j], &SourceCell[i] );
+
+        weight_provenance[n].overlaps[i].local_cell_id  = overlapping_src_cells[j];
+        weight_provenance[n].overlaps[i].subdomain_id   = src_subdomain_idx;
+        weight_provenance[n].overlaps[i].global_cell_id = global_src_ids[overlapping_src_cells[j]];
+        weight_provenance[n].overlaps[i].rank           = comm_rank;
+        ++i;
+
       }
     }
 
