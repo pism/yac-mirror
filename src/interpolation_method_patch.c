@@ -1600,45 +1600,44 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
         // Perform mask handling for source cells already here and
         // do not consider halo cells for the weights to avoid duplication
 
-        if (!is_halo_value(domain, src_subdomain_idx, CELL,
-                          overlapping_src_cells[j], NULL) &&
-           (!use_mask ||
-            !masks[src_subdomain_idx][points_idx]->mask[overlapping_src_cells[j]])) {
+        if (is_halo_value(domain, src_subdomain_idx, CELL,
+                          overlapping_src_cells[j], NULL) ) continue;
+        if (use_mask &&
+            masks[src_subdomain_idx][points_idx]->mask[overlapping_src_cells[j]] ) continue;
 
-          temp_overlaps[num_temp_overlaps].SourceCell.edge_type = NULL;
-          temp_overlaps[num_temp_overlaps].SourceCell.coordinates_x = NULL;
-          temp_overlaps[num_temp_overlaps].SourceCell.coordinates_y = NULL;
+        temp_overlaps[num_temp_overlaps].SourceCell.edge_type = NULL;
+        temp_overlaps[num_temp_overlaps].SourceCell.coordinates_x = NULL;
+        temp_overlaps[num_temp_overlaps].SourceCell.coordinates_y = NULL;
 
-          temp_overlaps[num_temp_overlaps].local_cell_id  = overlapping_src_cells[j];
-          temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
-          temp_overlaps[num_temp_overlaps].global_cell_id = global_src_ids[overlapping_src_cells[j]];
-          temp_overlaps[num_temp_overlaps].rank           = comm_rank;
-          ++num_temp_overlaps;
+        temp_overlaps[num_temp_overlaps].local_cell_id  = overlapping_src_cells[j];
+        temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
+        temp_overlaps[num_temp_overlaps].global_cell_id = global_src_ids[overlapping_src_cells[j]];
+        temp_overlaps[num_temp_overlaps].rank           = comm_rank;
+        ++num_temp_overlaps;
 
-          if (method_patch->extend_source_patch) {
+        if (method_patch->extend_source_patch) {
 
-            unsigned num_neigh =  
-              neigh_dep_list.num_deps_per_element[overlapping_src_cells[j]];
-            unsigned const * neigh = get_dependencies_of_element(neigh_dep_list,
-              overlapping_src_cells[j]);
+          unsigned num_neigh =  
+            neigh_dep_list.num_deps_per_element[overlapping_src_cells[j]];
+          unsigned const * neigh = get_dependencies_of_element(neigh_dep_list,
+                                                               overlapping_src_cells[j]);
 
-            ENSURE_ARRAY_SIZE(temp_overlaps, temp_overlaps_size,
-                              num_temp_overlaps + num_neigh + 1);
+          ENSURE_ARRAY_SIZE(temp_overlaps, temp_overlaps_size,
+                            num_temp_overlaps + num_neigh + 1);
 
-            for ( i = 0; i < num_neigh; ++i) {
+          for ( i = 0; i < num_neigh; ++i) {
 
-              temp_overlaps[num_temp_overlaps].SourceCell.edge_type = NULL;
-              temp_overlaps[num_temp_overlaps].SourceCell.coordinates_x = NULL;
-              temp_overlaps[num_temp_overlaps].SourceCell.coordinates_y = NULL;
+            if ( use_mask && masks[src_subdomain_idx][points_idx]->mask[neigh[i]] ) continue;
 
-	      // \TODO apply masks in extended patch as well
+            temp_overlaps[num_temp_overlaps].SourceCell.edge_type = NULL;
+            temp_overlaps[num_temp_overlaps].SourceCell.coordinates_x = NULL;
+            temp_overlaps[num_temp_overlaps].SourceCell.coordinates_y = NULL;
 
-              temp_overlaps[num_temp_overlaps].local_cell_id  = neigh[i];
-              temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
-              temp_overlaps[num_temp_overlaps].global_cell_id = global_src_ids[neigh[i]];
-              temp_overlaps[num_temp_overlaps].rank = -1;
-              ++num_temp_overlaps;
-            }
+            temp_overlaps[num_temp_overlaps].local_cell_id  = neigh[i];
+            temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
+            temp_overlaps[num_temp_overlaps].global_cell_id = global_src_ids[neigh[i]];
+            temp_overlaps[num_temp_overlaps].rank = -1;
+            ++num_temp_overlaps;
           }
         }
       }
