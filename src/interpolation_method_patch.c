@@ -210,12 +210,18 @@ static void generate_tag_string ( char * buf, size_t buffer_size,
                                   char const * field_name,
                                   int points_idx,
                                   int unique_interpolation_method_id,
+				  int polynom_order,
+				  int gauss_order,
+                                  unsigned extend_source_patch,
+                                  unsigned allow_extrapolation,
                                   char const * tag_str) {
 
   int ret_val;
-  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%s", tag_base_str,
+  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%d%d%s", tag_base_str,
                        source_domain_name, target_domain_name, field_name,
-                       points_idx, unique_interpolation_method_id, tag_str);
+                       points_idx, unique_interpolation_method_id,
+                       polynom_order, gauss_order, extend_source_patch,
+                       allow_extrapolation, tag_str );
 
   if ( ret_val < 0 || ret_val >= buffer_size )
     abort_message ( "ERROR(generate_tag_string): truncation", __FILE__, __LINE__ );
@@ -262,6 +268,8 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
     strlen(target_domain_name) +
     strlen(field_name) + 10      // for points_idx
                        + 10      // for unique_method_id
+                       + 20      // for polynom and gauss order
+                       + 20      // for extend and extrapolation
                        +  1;     // for '\0'
 
    char * str_buf;
@@ -271,6 +279,8 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
+			 method->polynom_order, method->gauss_order,
+			 method->allow_extrapolation, method->extend_source_patch,
                          str_header1_exchange );
 
    method->tags.header1_exchange = get_unique_comm_tag(comm, str_buf);
@@ -278,6 +288,8 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
+			 method->polynom_order, method->gauss_order,
+			 method->allow_extrapolation, method->extend_source_patch,
                          str_header2_exchange );
 
    method->tags.header2_exchange = get_unique_comm_tag(comm, str_buf);
@@ -285,6 +297,8 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
+			 method->polynom_order, method->gauss_order,
+			 method->allow_extrapolation, method->extend_source_patch,
                          str_global_id_exchange );
 
    method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
@@ -292,6 +306,8 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
+			 method->polynom_order, method->gauss_order,
+			 method->allow_extrapolation, method->extend_source_patch,
                          str_patch_cells_exchange );
 
    method->tags.patch_cells_exchange = get_unique_comm_tag(comm, str_buf);
@@ -299,6 +315,8 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
+			 method->polynom_order, method->gauss_order,
+			 method->allow_extrapolation, method->extend_source_patch,
                          str_accepts_exchange );
 
    method->tags.accepts_exchange = get_unique_comm_tag(comm, str_buf);
