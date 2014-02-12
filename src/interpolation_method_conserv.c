@@ -1193,22 +1193,21 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
       struct mask *** masks = get_coupling_field_masks(method_conserv->field);
       unsigned points_idx = method_conserv->points_idx;
 
+      int use_mask = (masks != NULL) && (masks[src_subdomain_idx] != NULL) &&
+                     (masks[src_subdomain_idx][points_idx] != NULL);
+
       for ( j = 0; j < num_overlapping_src_cells; ++j ) {
 
-        int use_mask = (masks != NULL) && (masks[src_subdomain_idx] != NULL) &&
-                       (masks[src_subdomain_idx][points_idx] != NULL);
-
-        // Perform mask handling for source cells already here
-
+        // Perform mask handling for source cells already here and
         // do not consider halo cells for the weights to avoid duplication
 
         if (is_halo_value(domain, src_subdomain_idx, CELL,
-                          overlapping_src_cells[j], NULL) ||
+                           overlapping_src_cells[j], NULL) ||
             (use_mask &&
              masks[src_subdomain_idx][points_idx]->mask[overlapping_src_cells[j]])) {
           nSourceCells--;
 
-        } else {
+	} else {
 
           // add cell for weight calculation
 
