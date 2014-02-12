@@ -177,6 +177,25 @@ int main () {
   yac_cdef_index_location ( subdomain_id, nbr_cells, CELL, global_cell_id, global_cell_id_rank );
   yac_cdef_index_location ( subdomain_id, nbr_vertices, CORNER, global_corner_id, global_corner_id_rank );
 
+  int mask_id[3];
+  int * mask_datac;
+  int * mask_datav;
+
+  mask_datac = malloc ( nbr_cells * sizeof (*mask_datac) );
+  mask_datav = malloc ( nbr_vertices * sizeof (*mask_datav) );
+
+  for ( unsigned i = 0; i < nbr_cells; ++i ) mask_datac[i] = 0;
+  for ( unsigned i = 5*(nbr_cells/10) ; i < 6*(nbr_cells/10); ++i ) mask_datac[i] = 1;
+
+  for ( unsigned i = 0; i < nbr_vertices; ++i ) mask_datav[i] = 0;
+
+  yac_cdef_mask ( mask_datac, point_id[0], &mask_id[0] );
+  yac_cdef_mask ( mask_datav, point_id[1], &mask_id[1] );
+  yac_cdef_mask ( mask_datac, point_id[2], &mask_id[2] );
+
+  free(mask_datac);
+  free(mask_datav);
+
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
   /* Field definition for the third component (MPIOM) */
@@ -190,10 +209,10 @@ int main () {
 #endif
 
   for ( int i = 0; i < 6; i++ )
-    yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i/3], NULL, 1, &field_ids[i] );
+    yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i/3], &mask_id[i/3], 1, &field_ids[i] );
 
-  yac_cdef_field ( fieldName[6], comp_id, domain_id, &point_id[2], NULL, 1, &field_ids[6] );
-  yac_cdef_field ( fieldName[7], comp_id, domain_id, &point_id[2], NULL, 1, &field_ids[7] );
+  yac_cdef_field ( fieldName[6], comp_id, domain_id, &point_id[2], &mask_id[2], 1, &field_ids[6] );
+  yac_cdef_field ( fieldName[7], comp_id, domain_id, &point_id[2], &mask_id[2], 1, &field_ids[7] );
 
   toc=MPI_Wtime();
   time = toc-tic;
