@@ -28,4 +28,4 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
                                  int * nbr_cells, int ** num_vertices_per_cell,
                                  int ** cell_to_vertex, double ** x_vertices,
                                  double ** y_vertices, double ** x_cells,
-                                 double ** y_cells);
+                                 double ** y_cells, int ** cellmask);

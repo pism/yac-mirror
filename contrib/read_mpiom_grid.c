@@ -29,11 +29,17 @@ static void get_mpiom_cell_center ( int ncid,
                                     void **cell_lat, // latitude of cell coordinates
                                     size_t *nbr_cells );
 
+static void get_mpiom_cell_mask ( int ncid,
+                                  int *cell_type,  // data type for mask
+                                  int **cell_mask, // data for mask
+                                  size_t *nbr_cells );
+
 void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
                                 size_t * temp_nbr_vertices, int * old_to_new_id,
                                 int vertex_type);
 
 void remove_duplicated_cells ( void * temp_cell_lon, void * temp_cell_lat,
+                               int * temp_cell_mask,
                                size_t * temp_nbr_cells, int * old_to_new_id,
                                int cell_type);
 
@@ -43,7 +49,7 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
                                  int * nbr_cells, int ** num_vertices_per_cell,
                                  int ** cell_to_vertex, double ** x_vertices,
                                  double ** y_vertices, double ** x_cells,
-                                 double ** y_cells) {
+                                 double ** y_cells, int ** cell_mask) {
 
    int ncid;
 
@@ -98,7 +104,7 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
       *cell_to_vertex = malloc(*nbr_cells * 4 * sizeof(**cell_to_vertex));
 
-      // unfortunatly the data is only available in fortran order
+      // Unfortunately the data is only available in Fortran order
       for (int i = 0; i < *nbr_cells; ++i) {
 
          (*cell_to_vertex)[4*i+0] = old_to_new_id[4*i+0];
@@ -116,15 +122,25 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
       void * temp_cell_lon;
       void * temp_cell_lat;
+      int *  temp_cell_mask;
+
       size_t temp_nbr_cells;
+      size_t temp_nbr_masks;
+
       int cell_type;
+      int mask_type;
 
       get_mpiom_cell_center (ncid, &cell_type, &temp_cell_lon,
                              &temp_cell_lat, &temp_nbr_cells);
 
+      get_mpiom_cell_mask (ncid, &mask_type, &temp_cell_mask,
+                           &temp_nbr_masks);
+
+      if ( temp_nbr_cells != temp_nbr_masks ) exit(EXIT_FAILURE);
+
       int * old_to_new_id = malloc(temp_nbr_cells * sizeof(*old_to_new_id));
 
-      remove_duplicated_cells(temp_cell_lon, temp_cell_lat,
+      remove_duplicated_cells(temp_cell_lon, temp_cell_lat, temp_cell_mask,
                               &temp_nbr_cells, old_to_new_id,
                               cell_type);
 
@@ -148,6 +164,9 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
          *y_cells = realloc(temp_cell_lat,
                temp_nbr_cells * sizeof(double));
       }
+
+      *cell_mask = realloc(temp_cell_mask,temp_nbr_cells * sizeof(int));
+
    }
    close_mpiom_file ( ncid );
 }
@@ -158,6 +177,9 @@ struct grid * read_mpiom_grid(char * filename) {
    int nbr_cells;
    int * num_vertices_per_cell;
    int * cell_to_vertex;
+
+   int * cell_mask;
+
    double * x_vertices;
    double * y_vertices;
    double * x_cells;
@@ -165,7 +187,8 @@ struct grid * read_mpiom_grid(char * filename) {
 
    read_mpiom_grid_information(filename, &nbr_vertices, &nbr_cells,
                               &num_vertices_per_cell, &cell_to_vertex, 
-                              &x_vertices, &y_vertices, &x_cells, &y_cells);
+                              &x_vertices, &y_vertices,
+                              &x_cells, &y_cells, &cell_mask);
 
    struct dep_list cell_to_vertex_dep_list;
 
@@ -412,6 +435,85 @@ static void get_mpiom_cell_center ( int ncid,
 
 /* ---------------------------------------------------------------- */
 
+static void get_mpiom_cell_mask ( int ncid,
+                                  int  *mask_type,
+                                  int **cell_mask,
+                                  size_t *nbr_cells ) {
+
+  int status;
+
+  int mask_id;                        // Various NetCDF IDs
+  int mask_ndims;                     // number of dimensions in file
+  int mask_dimids[NC_MAX_VAR_DIMS];   // dimension NetCDF IDs
+
+  nc_type this_mask_type;             // variable type
+
+  int nbr_atts;                       // number of attributes
+
+  status = nc_inq_varid (ncid, "var1", &mask_id);
+  if (status != NC_NOERR) handle_error(status);
+
+  status = nc_inq_var (ncid, mask_id, 0, &this_mask_type, &mask_ndims, mask_dimids, &nbr_atts);
+  if (status != NC_NOERR) handle_error(status);
+
+  /* Allocate memory to read in coordinates */
+
+  if (mask_ndims != 3) {
+     printf ("ERROR in reading MPIOM mask dimension.\n");
+     exit(EXIT_FAILURE);
+  }
+
+  /* get size of arrays */
+
+  size_t dimlen_mask[2]; // dimension size for mask
+
+  for (int i = 0; i < 3; ++i) {
+    status = nc_inq_dimlen(ncid, mask_dimids[i], dimlen_mask + i);
+    if (status != NC_NOERR) handle_error(status);
+  }
+
+  *nbr_cells = dimlen_mask[1] * dimlen_mask[2];
+
+  /* read mask */
+
+  size_t start[3] = {0,0,0};
+
+  switch(this_mask_type) {
+
+  float * temp_cell_mask;
+
+  case NC_FLOAT:
+
+    temp_cell_mask = malloc ( *nbr_cells * sizeof ( float ) );
+
+    status = nc_get_vara (ncid, mask_id, start, dimlen_mask, temp_cell_mask);
+    if (status != NC_NOERR) handle_error(status);
+
+    // water : 0 ; land  : 1
+
+    // for ( int i = 0; i < *dimlen_mask; ++i ) {
+    //   if ( temp_cell_mask[i] == 0 ) temp_cell_mask[i] = 1;
+    //   else temp_cell_mask[i] == 0;
+    // }
+
+    *cell_mask = (int * ) malloc ( *nbr_cells * sizeof ( int ) );
+
+    *cell_mask = (int*) (temp_cell_mask);
+
+    break;
+
+  default:
+
+    printf ( " ERROR reading mask data type! \n" );
+    exit(EXIT_FAILURE);
+
+  }
+
+  *mask_type = this_mask_type;
+}
+
+/* ---------------------------------------------------------------- */
+
 struct point_with_index {
 
   struct point p;
@@ -522,8 +624,9 @@ void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
 /* ---------------------------------------------------------------- */
 
 void remove_duplicated_cells(void * temp_cell_lon, void * temp_cell_lat,
-                                size_t * temp_nbr_cells, int * old_to_new_id,
-                                int cell_type) {
+                             int * temp_cell_mask,
+                             size_t * temp_nbr_cells, int * old_to_new_id,
+                             int cell_type) {
 
    struct point_with_index * sort_array =
       malloc(*temp_nbr_cells * sizeof(*sort_array));

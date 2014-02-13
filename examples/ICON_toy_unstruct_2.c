@@ -73,6 +73,7 @@ void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,
                                       int ** cell_to_vertex, double ** x_vertices,
                                       double ** y_vertices, double ** x_cells,
                                       double ** y_cells, int ** global_cell_id,
+                                      int ** cell_mask,
                                       int ** global_cell_id_rank, int ** global_corner_id,
                                       int ** global_corner_id_rank, int rank, int size);
 
@@ -136,6 +137,9 @@ int main () {
   int nbr_cells;
   int * num_vertices_per_cell;
   int * cell_to_vertex;
+
+  int * cell_mask;
+
   double * x_vertices;
   double * y_vertices;
   double * x_cells;
@@ -150,6 +154,7 @@ int main () {
                                    &num_vertices_per_cell, &cell_to_vertex,
                                    &x_vertices, &y_vertices, &x_cells,
                                    &y_cells, &global_cell_id,
+                                   &cell_mask,
                                    &global_cell_id_rank, &global_corner_id,
                                    &global_corner_id_rank, rank, size);
 
@@ -178,23 +183,8 @@ int main () {
   yac_cdef_index_location ( subdomain_id, nbr_vertices, CORNER, global_corner_id, global_corner_id_rank );
 
   int mask_id[3];
-  int * mask_datac;
-  int * mask_datav;
 
-  mask_datac = malloc ( nbr_cells * sizeof (*mask_datac) );
-  mask_datav = malloc ( nbr_vertices * sizeof (*mask_datav) );
-
-  for ( unsigned i = 0; i < nbr_cells; ++i ) mask_datac[i] = 0;
-  for ( unsigned i = 5*(nbr_cells/10) ; i < 6*(nbr_cells/10); ++i ) mask_datac[i] = 1;
-
-  for ( unsigned i = 0; i < nbr_vertices; ++i ) mask_datav[i] = 0;
-
-  yac_cdef_mask ( mask_datac, point_id[0], &mask_id[0] );
-  yac_cdef_mask ( mask_datav, point_id[1], &mask_id[1] );
-  yac_cdef_mask ( mask_datac, point_id[2], &mask_id[2] );
-
-  free(mask_datac);
-  free(mask_datav);
+  yac_cdef_mask ( cell_mask, point_id[2], &mask_id[0] );
 
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
@@ -209,10 +199,10 @@ int main () {
 #endif
 
   for ( int i = 0; i < 6; i++ )
-    yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i/3], &mask_id[i/3], 1, &field_ids[i] );
+    yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i/3], NULL, 1, &field_ids[i] );
 
-  yac_cdef_field ( fieldName[6], comp_id, domain_id, &point_id[2], &mask_id[2], 1, &field_ids[6] );
-  yac_cdef_field ( fieldName[7], comp_id, domain_id, &point_id[2], &mask_id[2], 1, &field_ids[7] );
+  yac_cdef_field ( fieldName[6], comp_id, domain_id, &point_id[2], &mask_id[0], 1, &field_ids[6] );
+  yac_cdef_field ( fieldName[7], comp_id, domain_id, &point_id[2], &mask_id[0], 1, &field_ids[7] );
 
   toc=MPI_Wtime();
   time = toc-tic;
@@ -375,13 +365,14 @@ void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,
                                       int ** cell_to_vertex, double ** x_vertices,
                                       double ** y_vertices, double ** x_cells,
                                       double ** y_cells, int ** global_cell_id,
+                                      int ** cell_mask,
                                       int ** global_cell_id_rank, int ** global_corner_id,
                                       int ** global_corner_id_rank, int rank, int size) {
 
   // read the global grid
   read_mpiom_grid_information(filename, nbr_vertices, nbr_cells,
                               num_vertices_per_cell, cell_to_vertex,
-                              x_vertices, y_vertices, x_cells, y_cells);
+                              x_vertices, y_vertices, x_cells, y_cells, cell_mask);
 
   // determine local rang
   int num_cells_per_process = (*nbr_cells + size - 1)/size;
@@ -508,6 +499,8 @@ void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,
       (*x_cells)[part_num_cells] = (*x_cells)[i];
       (*y_cells)[part_num_cells] = (*y_cells)[i];
 
+      (*cell_mask)[part_num_cells] = (*cell_mask)[i];
+
       for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j)
         (*cell_to_vertex)[num_cell_vertex_dependencies++] =
           global_to_local_vertex[(*cell_to_vertex)[offset+j]];
@@ -522,6 +515,8 @@ void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
   *x_cells = realloc(*x_cells, part_num_cells * sizeof(**x_cells));
   *y_cells = realloc(*y_cells, part_num_cells * sizeof(**y_cells));
+
+  *cell_mask = realloc(*cell_mask, part_num_cells * sizeof(**cell_mask));
 
   *num_vertices_per_cell = realloc(*num_vertices_per_cell, part_num_cells *
                                    sizeof(**num_vertices_per_cell));
