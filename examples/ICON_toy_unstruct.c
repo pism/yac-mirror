@@ -132,7 +132,9 @@ int main () {
 
   /* Grid definition for the first component (ICON-atmosphere) */
 
-  char * filename = "iconR2B03-grid.nc";
+//  char * filename = "iconR2B03-grid.nc";
+//  char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
+  char * filename = "iconR2B04-ocean_etopo40_planet_newgeom_noinland.nc";
   int nbr_vertices;
   int nbr_cells;
   int * num_vertices_per_cell;
@@ -206,15 +208,11 @@ int main () {
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
 #endif
 
-  yac_cdef_field ( fieldName[0], comp_id, domain_id, &point_id[0], NULL,        1, &field_ids[0] );
-  yac_cdef_field ( fieldName[1], comp_id, domain_id, &point_id[0], NULL,        1, &field_ids[1] );
-  yac_cdef_field ( fieldName[2], comp_id, domain_id, &point_id[1], NULL,        1, &field_ids[2] );
-  yac_cdef_field ( fieldName[3], comp_id, domain_id, &point_id[1], NULL,        1, &field_ids[3] );
-  yac_cdef_field ( fieldName[4], comp_id, domain_id, &point_id[2], NULL, 1, &field_ids[4] );
-  yac_cdef_field ( fieldName[5], comp_id, domain_id, &point_id[2], NULL, 1, &field_ids[5] );
+  for ( int i = 0; i < 6; i++ )
+    yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i/3], NULL, 1, &field_ids[i] );
 
-  yac_cdef_field ( fieldName[6], comp_id, domain_id, &point_id[2], NULL, 1, &field_ids[6] );
-  yac_cdef_field ( fieldName[7], comp_id, domain_id, &point_id[2], NULL, 1, &field_ids[7] );
+  yac_cdef_field ( fieldName[6], comp_id, domain_id, &point_id[2], &mask_id[0], 1, &field_ids[6] );
+  yac_cdef_field ( fieldName[7], comp_id, domain_id, &point_id[2], &mask_id[0], 1, &field_ids[7] );
 
   toc=MPI_Wtime();
   time = toc-tic;
