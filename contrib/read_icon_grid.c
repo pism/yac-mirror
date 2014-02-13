@@ -29,6 +29,11 @@ static void get_icon_cell_center ( int ncid,
                                    int  **cell_idx, // indices of cell coordinates
                                    size_t *nbr_cells );
 
+static void get_icon_cell_mask ( int ncid,
+                                 int *cell_type,  // data type for cell mask
+                                 int **cell_mask, // integer cell mask
+                                 size_t *nbr_cells );
+
 static void get_icon_connect  ( int ncid,
                                 int **vertex_of_cell,
                                 size_t **dimlen );
@@ -39,7 +44,7 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
                                 int * nbr_cells, int ** num_vertices_per_cell,
                                 int ** cell_to_vertex, double ** x_vertices,
                                 double ** y_vertices, double ** x_cells,
-                                double ** y_cells) {
+                                double ** y_cells, int ** cell_mask) {
 
    int ncid;
 
@@ -109,6 +114,21 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
       }
    }
 
+   /* Get mask of cells */
+
+   {
+      int * temp_cell_mask;
+      size_t temp_nbr_cells;
+      int cell_type;
+
+      get_icon_cell_mask ( ncid, &cell_type, &temp_cell_mask, &temp_nbr_cells );
+
+      *nbr_cells = temp_nbr_cells;
+
+      *cell_mask = malloc(temp_nbr_cells * sizeof(**cell_mask));
+      *cell_mask = temp_cell_mask;
+   }
+
    /* Get relations between vertices and cells */
   
    {
@@ -130,7 +150,7 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
 
    *cell_to_vertex = malloc(*nbr_cells * 3 * sizeof(**cell_to_vertex));
 
-   // unfortunatly the data is only available in fortran order
+   // Unfortunately the data is only available in Fortran order
    for (int i = 0; i < *nbr_cells; ++i) {
 
       (*cell_to_vertex)[3*i+0] = vertex_of_cell[i+0*(*nbr_cells)] - 1;
@@ -147,6 +167,8 @@ struct grid * read_icon_grid (char * filename) {
    int nbr_cells;
    int * num_vertices_per_cell;
    int * cell_to_vertex;
+   int * cell_mask;
+
    double * x_vertices;
    double * y_vertices;
    double * x_cells;
@@ -154,7 +176,9 @@ struct grid * read_icon_grid (char * filename) {
 
    read_icon_grid_information(filename, &nbr_vertices, &nbr_cells,
                               &num_vertices_per_cell, &cell_to_vertex, 
-                              &x_vertices, &y_vertices, &x_cells, &y_cells);
+                              &x_vertices, &y_vertices,
+                              &x_cells, &y_cells,
+                              &cell_mask);
 
    struct dep_list cell_to_vertex_dep_list;
 
@@ -416,6 +440,66 @@ static void get_icon_cell_center ( int ncid,
   }
 
   *cell_type = glon_type;
+}
+
+/* ---------------------------------------------------------------- */
+
+static void get_icon_cell_mask ( int ncid,
+                                 int  *cell_type,
+                                 int **cell_mask,
+                                 size_t *nbr_cells ) {
+
+  int status;
+
+  int mask_id;                        // Various NetCDF IDs
+  int mask_ndims;                     // number of dimensions in file
+  int mask_dimids[NC_MAX_VAR_DIMS];   // dimension NetCDF IDs
+
+  nc_type mask_type;                  // variable type
+
+  int nbr_atts;                       // number of attributes
+
+  status = nc_inq_varid (ncid, "cell_sea_land_mask", &mask_id);
+  if (status != NC_NOERR) handle_error(status);
+
+  status = nc_inq_var (ncid, mask_id, 0, &mask_type, &mask_ndims, mask_dimids, &nbr_atts);
+  if (status != NC_NOERR) handle_error(status);
+
+  /* Allocate memory to read in coordinates */
+
+  if (mask_ndims != 1) exit(EXIT_FAILURE);
+
+  /* get size of arrays */
+
+  size_t dimlen_mask; // dimension size for latitude
+
+  status = nc_inq_dimlen(ncid, *mask_dimids, &dimlen_mask);
+  if (status != NC_NOERR) handle_error(status);
+
+  *nbr_cells = dimlen_mask;
+
+  /* read cell mask */
+
+  size_t start = 0;
+
+  switch(mask_type) {
+
+  case NC_INT:
+
+    *cell_mask = (int * ) malloc ( *nbr_cells * sizeof ( int ) );
+
+    status = nc_get_vara_int (ncid, mask_id, &start, nbr_cells, (*cell_mask));
+    if (status != NC_NOERR) handle_error(status);
+
+    break;
+
+  default:
+
+    exit(EXIT_FAILURE);
+
+  }
+
+  *cell_type = mask_type;
 }
 
 /* ---------------------------------------------------------------- */
