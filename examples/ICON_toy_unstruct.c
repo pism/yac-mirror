@@ -132,9 +132,9 @@ int main () {
 
   /* Grid definition for the first component (ICON-atmosphere) */
 
-//  char * filename = "iconR2B03-grid.nc";
-//  char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
-  char * filename = "iconR2B04-ocean_etopo40_planet_newgeom_noinland.nc";
+  char * filename = "iconR2B03-grid.nc";
+  //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
+  //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom_noinland.nc";
   int nbr_vertices;
   int nbr_cells;
   int * num_vertices_per_cell;
