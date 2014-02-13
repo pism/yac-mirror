@@ -977,7 +977,9 @@ int loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
 
    ret_value = 0;
 
-   if (fabs(a[0] * b[1] - a[1] * b[0]) > tol)
+   if ((fabs(a[0] * b[1] - a[1] * b[0]) > tol) &&
+       (fabs(fabs(a[2]) - 1.0) > tol) &&
+       (fabs(fabs(b[2]) - 1.0) > tol))
       abort_message("edge is not a circle of longitude", __FILE__, __LINE__);
 
    unsigned ab_goes_across_pole;

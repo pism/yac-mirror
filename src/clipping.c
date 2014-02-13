@@ -187,6 +187,7 @@ static void compute_lat_circle_z_value(double a[], double b[], double z[]) {
 static unsigned is_inside_gc(double point[], double norm_vec[]) {
 
   double dot;
+  double const tol = 1e-12;
 
   // the product is defined as follows
   // a * b = |a| * |b| * cos(alpha)
@@ -793,10 +794,6 @@ static void remove_points(struct point_list * list) {
 
 //! returns number of edges/corners
 static unsigned remove_zero_length_edges(struct point_list * list) {
-
-#define DOT_PRODUCT(a,b) (a->vec_coords[0] * b->vec_coords[0] + \
-                          a->vec_coords[1] * b->vec_coords[1] + \
-                          a->vec_coords[2] * b->vec_coords[2])
 
   struct point_list_element * curr = list->first;
   double const tol = 1e-8;
