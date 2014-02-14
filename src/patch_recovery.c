@@ -654,11 +654,13 @@ void patch_P0weights ( unsigned num_points, unsigned num_coeff,
 
   inverse ( Minv, num_coeff );
 
-  for ( n = 0; n < num_points; ++n )
-     for ( mi = 0; mi < num_coeff; ++mi )
+  for ( n = 0; n < num_points; ++n ) {
+     for ( mi = 0; mi < num_coeff; ++mi ) {
         MinvPT[n*num_coeff+mi] = 0;
         for ( mj = 0; mj < num_coeff; ++mj )
-            MinvPT[n*num_coeff+mi] += Minv[mi*num_coeff+mj] * PT[mj*num_points+n];
+           MinvPT[n*num_coeff+mi] += Minv[mi*num_coeff+mj] * PT[mj*num_points+n];
+     }
+  }
 
   unsigned num_total_gausspoints = 0;
 
