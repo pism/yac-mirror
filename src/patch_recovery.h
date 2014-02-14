@@ -312,6 +312,10 @@ void patch_P0weights ( unsigned num_points, unsigned num_coeff, unsigned num_cel
 
 /**  Optimised version of patch_P0weights.
   *
+  *  Compared to patch_P0weights this routine was three times faster when
+  *  tested on IBM pwr6 using xlc12.1.0.6 (and xlf14.1.0.4) without any
+  *  specific optimisation.
+  *
   *  Returns the num_cells weights for a given target location in the patch
   *
   *  @param[in] num_points       number of patch points for the polynomial
