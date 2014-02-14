@@ -638,18 +638,20 @@ void patch_P0weights ( unsigned num_points, unsigned num_coeff,
   // PT already depends on the individual target point, thus we have to
   // perform all operations for each target point individually.
 
-  transposed ( PT, P, num_coeff, num_points );
+  // Calculate elements (mi,mj) of M as sum over all n points
+  //
+  // Mathematically it is the matrix product of PT * P, where
+  // PT is the transposed of P. Here we do two steps in one
+  // and use PT directly but step through such that it is equivalent
+  // to PT * P.
 
-  for ( k = 0; k < num_coeff; ++k )
-    for ( n = 0; n < num_coeff; ++n )
-       Minv[k*num_coeff+n] = 0;
-
-  /* calculate elements (mi,mj) of M as sum over all n points */
-
-  for ( mi = 0; mi < num_coeff; ++mi )
-     for ( mj = 0; mj < num_coeff; ++mj )
-         for ( n = 0; n < num_points; ++n )
-            Minv[mi*num_coeff+mj] += PT[mi*num_points+n]*P[n*num_coeff+mj];
+  for ( mi = 0; mi < num_coeff; ++mi ) {
+     for ( mj = 0; mj < num_coeff; ++mj ) {
+        Minv[mi*num_coeff+mj] = 0;
+        for ( n = 0; n < num_points; ++n )
+            Minv[mi*num_coeff+mj] += PT[mi*num_points+n]*PT[mj*num_points+n];
+     }
+  }
 
   inverse ( Minv, num_coeff );
 
@@ -671,6 +673,7 @@ void patch_P0weights ( unsigned num_points, unsigned num_coeff,
            weight[n] += Pt[k] * MinvPT[(num_total_gausspoints+i)*num_coeff+k];
      num_total_gausspoints += num_gausspoints[n]; 
   }
+
 }
 
 void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
@@ -685,10 +688,13 @@ void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
 
   // PT already depends on the individual target point, thus we
   // have to perform all operations for each target point individually.
-  //
+
   // Calculate elements (mi,mj) of M as sum over all n points
-  // It should be PT * P, but for saving CPU time we skip
-  // transposing of PT and rather use PT twice.
+  //
+  // Mathematically it is the matrix product of PT * P, where
+  // PT is the transposed of P. Here we do two steps in one
+  // and use PT directly but step through such that it is equivalent
+  // to PT * P.
 
   for ( mi = 0; mi < num_coeff; ++mi ) {
      for ( mj = 0; mj < num_coeff; ++mj ) {
@@ -723,7 +729,6 @@ void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
         weight[n] += MinvPT[num_total_gausspoints+i];
      num_total_gausspoints += num_gausspoints[n];
   }
-
 }
 
 double patch_P0value ( unsigned num_cells, double *PtMinvPT, double *fi ) {
