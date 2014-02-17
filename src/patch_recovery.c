@@ -713,11 +713,11 @@ void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
   // loops. We cannot do much above these lines as we still need
   // the full matrices to calculate the inverse.
 
-  for ( n = 0; n < num_points; ++n ) {
-     MinvPT[n] = 0;
-     for ( mj = 0; mj < num_coeff; ++mj )
+  for ( n = 0; n < num_points; ++n ) MinvPT[n] = 0;
+
+  for ( mj = 0; mj < num_coeff; ++mj )
+     for ( n = 0; n < num_points; ++n )
         MinvPT[n] += Minv[mj] * PT[mj*num_points+n];
-  }
 
   unsigned num_total_gausspoints = 0;
 
