@@ -36,11 +36,12 @@
 
 #include <stdlib.h>
 #include <math.h>
+#include <stdio.h>
 
 #include "utils.h"
 #include "geometry.h"
 
-static double const tol = 1.0e-12;
+static double const tol = 1.0e-10;
 
 static void crossproduct (double a[], double b[], double cross[]) {
 
@@ -743,6 +744,8 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
    // abs_norm_cross_ab[2] = 0;
    // abs_norm_cross_cd[2] = 0;
 
+   int edge_is_pole_point = 0;
+
    double * ref_point;
 
    ref_point = (fabs(a[2]) > fabs(b[2]))?b:a;
@@ -750,7 +753,7 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
    if (fabs(ref_point[2]) > 1.0-tol) {
       abs_norm_cross_ab[0] = 1;
       abs_norm_cross_ab[1] = 0;
-      ret_value |= 16;
+      edge_is_pole_point = 1;
    } else {
       double scale = 1.0 / sqrt(ref_point[0]*ref_point[0] +
                                 ref_point[1]*ref_point[1]);
@@ -770,7 +773,7 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
    if (fabs(ref_point[2]) > 1.0-tol) {
       abs_norm_cross_cd[0] = 0;
       abs_norm_cross_cd[1] = 1;
-      ret_value |= 16;
+      edge_is_pole_point = 1;
    } else {
       double scale = 1.0 / sqrt(ref_point[0]*ref_point[0] +
                                 ref_point[1]*ref_point[1]);
@@ -789,7 +792,8 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
    if (fabs(abs_norm_cross_ab[0] - abs_norm_cross_cd[0]) < tol &&
        fabs(abs_norm_cross_ab[1] - abs_norm_cross_cd[1]) < tol) {
 
-      ret_value |= 16;
+      if (!edge_is_pole_point)
+         ret_value |= 16;
 
       int a_between_cd, b_between_cd, c_between_ab, d_between_ab;
 
@@ -977,10 +981,15 @@ int loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
 
    ret_value = 0;
 
-   if ((fabs(a[0] * b[1] - a[1] * b[0]) > tol) &&
+   // this test is not very accurate but should catch the most obvious cases
+   // the accuracy of this test is not allowed to be higher than the one in then
+   // routine is_inside_gc
+   if ((fabs(a[0] * b[1] - a[1] * b[0]) > 1e-7) &&
        (fabs(fabs(a[2]) - 1.0) > tol) &&
-       (fabs(fabs(b[2]) - 1.0) > tol))
+       (fabs(fabs(b[2]) - 1.0) > tol)) {
+
       abort_message("edge is not a circle of longitude", __FILE__, __LINE__);
+   }
 
    unsigned ab_goes_across_pole;
    unsigned cd_is_on_pole;
