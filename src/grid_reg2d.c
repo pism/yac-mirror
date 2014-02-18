@@ -478,9 +478,9 @@ static unsigned get_num_corner_edges_reg2d(struct grid * grid, unsigned corner_i
 
 static unsigned get_num_corner_cells_reg2d(struct grid * grid, unsigned corner_index) {
 
-   struct reg2d_grid * reg2d_grid;
+   // struct reg2d_grid * reg2d_grid;
 
-   reg2d_grid = (struct reg2d_grid *)grid;
+   // reg2d_grid = (struct reg2d_grid *)grid;
 
    return 1 << (get_num_corner_edges_reg2d(grid, corner_index) - 2);
 }
@@ -1074,14 +1074,8 @@ static void get_2d_grid_extent_reg2d(struct grid * grid, double (* extent)[2]) {
       extent[0][1] = 2*M_PI;
    } else {
 
-      unsigned num_edges;
-
-      num_edges = get_num_grid_edges_reg2d(grid);
-
       unsigned * checked_corners;
-      unsigned num_checked_corners;
 
-      num_checked_corners = 0;
       checked_corners = calloc(get_num_grid_corners_reg2d(grid), sizeof (checked_corners[0]));
 
       unsigned * corner_stack;

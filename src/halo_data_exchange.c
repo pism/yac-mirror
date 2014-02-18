@@ -497,10 +497,9 @@ void free_halo_data_exchange(void * p_exchange) {
 void init_halo_data_exchange(struct domain * domain,
                              enum location data_location) {
 
-   unsigned comm_size, comm_rank;
+   unsigned comm_size;
 
    comm_size = get_comm_size(domain->comm);
-   comm_rank = get_comm_rank(domain->comm);
 
    struct data_exchange * exchange;
    

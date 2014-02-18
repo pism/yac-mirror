@@ -213,10 +213,6 @@ static unsigned const * get_cell_x_coord_indices_unstruct (struct grid * grid,
 static unsigned const * get_cell_y_coord_indices_unstruct (struct grid * grid,
                                                            unsigned cell_index) {
 
-   struct unstruct_grid * unstruct_grid;
-
-   unstruct_grid = (struct unstruct_grid *)grid;
-
    return get_cell_x_coord_indices_unstruct(grid, cell_index);
 }
 

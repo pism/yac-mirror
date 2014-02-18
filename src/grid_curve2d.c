@@ -992,14 +992,8 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
       extent[0][1] = 2*M_PI;
    } else {
 
-      unsigned num_edges;
-
-      num_edges = get_num_grid_edges_curve2d(grid);
-
       unsigned * checked_corners;
-      unsigned num_checked_corners;
 
-      num_checked_corners = 0;
       checked_corners = calloc(get_num_grid_corners_curve2d(grid),
                                sizeof (checked_corners[0]));
 

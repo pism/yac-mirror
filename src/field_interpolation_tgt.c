@@ -132,10 +132,9 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
    char const * str_point_put_get              = "point put get";
    char const * str_tgt_point_location_request = "tgt point location request";
 
-   struct communicator * search_comm, * domain_comm;
+   struct communicator * search_comm;
 
    search_comm = get_communicator(search);
-   domain_comm = get_domain_comm(get_coupling_field_domain(field));
 
    char const * local_domain_name;
    char const * remote_domain_name;
@@ -551,10 +550,6 @@ send_interpolation_data(struct field_interpolation_tgt * interp_tgt, unsigned ra
                         struct global_search * search, struct coupling_field * field,
                         unsigned points_idx,
                         enum field_interpolation_tgt_mask_handling mask_handling) {
-
-   unsigned num_subdomains;
-
-   num_subdomains = get_num_subdomains(get_local_domain(search));
 
    enum location point_location;
 
@@ -992,10 +987,6 @@ field_interpolation_tgt_delete(struct field_interpolation * interpolation) {
 
    unsigned i;
 
-   int comm_size;
-
-   comm_size = get_comm_size(interp_tgt->comm);
-   
    comm_cancel_recv(interp_tgt->comm, interp_tgt->tags.tgt_point_location_request);
 
    for (i = 0; i < interp_tgt->num_recv_messages; ++i) {

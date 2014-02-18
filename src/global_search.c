@@ -717,14 +717,6 @@ void global_search_receive_grid_callback(struct communicator * comm,
       num_subdomains = get_num_subdomains(search->local_domain);
       num_remote_subdomains = get_num_subdomains(remote_domain);
 
-      int * matching_remote_global_ids;
-      unsigned matching_remote_global_ids_array_size;
-      unsigned num_matching_remote_global_ids;
-
-      matching_remote_global_ids = NULL;
-      matching_remote_global_ids_array_size = 0;
-      num_matching_remote_global_ids = 0;
-
       unsigned i, j, k;
 
       struct source_search_results * src_search_results;
@@ -1258,12 +1250,10 @@ struct global_search * global_search_new(struct domain * local_domain,
 
    search = malloc(1 * sizeof(*search));
 
-   unsigned comm_size, comm_rank, domain_rank, domain_size;
+   unsigned domain_rank, domain_size;
    struct communicator * domain_comm;
 
    domain_comm = get_domain_comm(local_domain);
-   comm_size = get_comm_size(comm);
-   comm_rank = get_comm_rank(comm);
    domain_rank = get_comm_rank(domain_comm);
    domain_size = get_comm_size(domain_comm);
 
@@ -1495,10 +1485,8 @@ void global_search_delete(struct global_search * search) {
    if (search == NULL)
       return;
 
-   unsigned comm_size;
    unsigned num_subdomains;
 
-   comm_size = get_comm_size(search->comm);
    num_subdomains = get_num_subdomains(search->local_domain);
 
    unsigned i, j;

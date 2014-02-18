@@ -100,10 +100,9 @@ void enddef_data_exchange(struct data_exchange * exchange) {
 void exchange_data_put_(struct data_exchange exchange, unsigned bundle_size,
                         double *** data, unsigned send_header) {
 
-   unsigned comm_size, comm_rank;
+   unsigned comm_size;
 
    comm_size = get_comm_size(exchange.comm);
-   comm_rank = get_comm_rank(exchange.comm);
 
    unsigned i, max_buffer_size;
 
@@ -223,10 +222,9 @@ void unpack_exchange_data(double * recv_buffer, double *** data, unsigned bundle
 void exchange_data_get_(struct data_exchange exchange, unsigned bundle_size,
                         double *** data, unsigned recv_header) {
 
-   unsigned comm_size, comm_rank;
+   unsigned comm_size;
 
    comm_size = get_comm_size(exchange.comm);
-   comm_rank = get_comm_rank(exchange.comm);
 
    unsigned i, max_buffer_size;
 
@@ -378,10 +376,9 @@ void exchange_data_get_async_(struct data_exchange exchange, unsigned bundle_siz
                               double *** data, unsigned recv_header,
                               unsigned data_pointer_is_no_stack) {
 
-   unsigned comm_size, comm_rank;
+   unsigned comm_size;
 
    comm_size = get_comm_size(exchange.comm);
-   comm_rank = get_comm_rank(exchange.comm);
 
    unsigned i;
    unsigned curr_num_points_to_recv;

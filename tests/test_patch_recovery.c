@@ -369,13 +369,13 @@ int main (void) {
 
   target_location[0] = cscale * 3.0;
   target_location[1] = cscale * 2.0;
-
+#ifdef VERBOSE
   unsigned gauss_order_min = 0;
   unsigned gauss_order_max = 0;
 
   unsigned poly_order_min = 0;
   unsigned poly_order_max = 0;
-
+#endif
   double test;
   double error_min;
   double error_max;
@@ -539,16 +539,20 @@ int main (void) {
 
          if ( test < error_min ) {
             error_min = test;
+#ifdef VERBOSE
             gauss_order_min = gauss_order;
             poly_order_min  = polynom_order;
+#endif
          }
 
          test = MAX(error_max,error_rel);
 
          if ( test > error_max ) {
             error_max = test;
+#ifdef VERBOSE
             gauss_order_max = gauss_order;
             poly_order_max  = polynom_order;
+#endif
          }
 
          if ( error_rel > 100.0 ) {

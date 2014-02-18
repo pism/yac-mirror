@@ -504,10 +504,9 @@ void init_receive_intersection_data(struct data_exchange * exchange,
 
    direct_exchange = exchange->child.child_data;
 
-   unsigned i, comm_size, comm_rank;
+   unsigned i, comm_size;
 
    comm_size = get_comm_size(exchange->comm);
-   comm_rank = get_comm_rank(exchange->comm);
 
    for (i = 0; i < comm_size; ++i) {
 

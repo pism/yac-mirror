@@ -604,8 +604,6 @@ void set_polynomial_terms ( unsigned order, unsigned num_rows,
 void get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff,
                                    double *PT, double *b, double*a ) {
 
-  int info;
-
   int lwork = num_points * 64;
   int nrhs  = 1;
 
@@ -615,8 +613,10 @@ void get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff,
   double work[num_points*64];
 
   /* Fortran ordering */
-  info = LAPACKE_dgels_work(LAPACK_COL_MAJOR, 'N', num_points, num_coeff,
-                            nrhs, PT, num_points, b, num_points, work, lwork);
+
+  int info = LAPACKE_dgels_work(LAPACK_COL_MAJOR, 'N', num_points, num_coeff,
+                                nrhs, PT, num_points, b, num_points, work, lwork);
+  if ( info != 0 ) abort_message("internal ERROR: dgels", __FILE__, __LINE__);
 
   memcpy ( a , b, num_coeff * sizeof(*b) );
 
@@ -753,6 +753,7 @@ double patch_value_alt1 ( unsigned num_points, unsigned num_coeff,
   transposed ( PT, P, num_coeff, num_points );
 
   info = mmdotprod ( PT, num_coeff, num_points, P, num_points, num_coeff, PTPinv, num_coeff, num_coeff );
+  if ( info < 0 ) abort_message("internal ERROR: wrong dimensions for mmdotprod", __FILE__, __LINE__);
 
   inverse ( PTPinv, num_coeff );
 
@@ -797,7 +798,9 @@ void inverse ( double* A, int n ) {
    double work[lwork];
 
    info = LAPACKE_dgetrf(LAPACK_COL_MAJOR, n, n, A, n, ipiv);
+   if ( info != 0 ) abort_message("internal ERROR: dgetrf", __FILE__, __LINE__);
    info = LAPACKE_dgetri_work(LAPACK_COL_MAJOR, n, A, n, ipiv, work, lwork);
+   if ( info != 0 ) abort_message("internal ERROR: dgetri", __FILE__, __LINE__);
 
 }
 

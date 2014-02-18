@@ -63,13 +63,6 @@ double get_dist(double a_lon, double a_lat, double b_lon, double b_lat) {
    // this formula is very inaccurate for small distances
    double temp;
 
-   double sin_lat_a, sin_lat_b, cos_lat_a, cos_lat_b;
-
-   sin_lat_a = sin(a_lat);
-   sin_lat_b = sin(b_lat);
-   cos_lat_a = cos(a_lat);
-   cos_lat_b = cos(b_lat);
-
    temp = sin(a_lat)*sin(b_lat)+cos(a_lat)*cos(b_lat)*cos(a_lon - b_lon);
 
    if (temp >= 1) return 0;

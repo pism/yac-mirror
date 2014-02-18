@@ -220,27 +220,16 @@ int main () {
 
     for (int j = 0, id = 0; j < NUM_CELLS_Y + 1; ++j) {
 
-      for (int i = 1; i <= NUM_CELLS_X; ++i) {
-
-        int cell_pos[2];
-        cell_pos[1] = j - (j != 0);
-        cell_pos[0] = i;
-
+      for (int i = 1; i <= NUM_CELLS_X; ++i)
         global_global_corner_id[j * (NUM_CELLS_X + 3) + i] = id++;
-      }
     }
+
   } else {
 
     for (int j = 0, id = 0; j < NUM_CELLS_Y + 1; ++j) {
 
-      for (int i = 1; i <= NUM_CELLS_X + 1; ++i) {
-
-        int cell_pos[2];
-        cell_pos[1] = j - (j != 0);
-        cell_pos[0] = i - (i != 1);
-
+      for (int i = 1; i <= NUM_CELLS_X + 1; ++i)
         global_global_corner_id[j * (NUM_CELLS_X + 3) + i] = id++;
-      }
     }
 
     for (int i = 0; i < NUM_CELLS_Y + 1; ++i) {

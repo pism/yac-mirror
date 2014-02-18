@@ -623,12 +623,10 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
   struct weight_provenance *weight_provenance;
   struct interpolation_method_conserv * method_conserv;
-  struct domain * domain;
   unsigned points_idx;
 
   weight_provenance = data->weight_provenance;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
-  domain = get_coupling_field_domain(method_conserv->field);
   points_idx = method_conserv->points_idx;
 
   unsigned i, n;

@@ -464,10 +464,6 @@ static void send_forward_search_results(struct search_data * search_data,
                                         struct interpolation_method_nnn * method,
                                         struct communicator * comm) {
 
-   unsigned comm_rank;
-
-   comm_rank = get_comm_rank(comm);
-
    char * buffer = NULL;
    unsigned buffer_array_size = 0;
    unsigned buffer_size = 0;
@@ -769,15 +765,12 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
    // for all target points
    for (i = 0; i < search_data->num_tgt_points; ++i) {
 
-      struct bounding_circle prev_circle;
-
       struct tgt_point_search_data * curr_tgt_point_data;
 
       curr_tgt_point_data = search_data->tgt_point_data + i;
 
       // get the bounding circle of the previous call to
       // nnn_search_local for this target points
-      prev_circle = curr_tgt_point_data->circle;
 
       do { // for as long as there are source points that need to be checked
 
@@ -1393,7 +1386,6 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
    if (*(data->num_interpolated_points) == 0) return NULL;
 
-   struct domain * domain;
    unsigned points_idx;
    unsigned num_src_per_tgt;
    unsigned num_interpolated_points;
@@ -1401,8 +1393,6 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    struct interpolation_method_data_request * data_request;
    unsigned num_pointsets;
 
-   domain = get_coupling_field_domain(
-               ((struct interpolation_method_nnn*)(data->method_stack[0]))->field);
    points_idx = ((struct interpolation_method_nnn*)(data->method_stack[0]))->points_idx;
    num_src_per_tgt = ((struct interpolation_method_nnn*)(data->method_stack[0]))->n;
    num_interpolated_points = data->num_interpolated_points[0];
@@ -1519,14 +1509,13 @@ static void finish_nnn_interpolation(struct intermediate_method_data * data){
 
    struct interpolation_method_nnn * method;
    struct communicator * comm;
-   unsigned comm_size, comm_rank;
+   unsigned comm_size;
    unsigned send_buffer = 0;
    unsigned i;
 
    method = (struct interpolation_method_nnn *)(data->method_stack[0]);
    comm = get_domain_comm(get_coupling_field_domain(method->field));
    comm_size = get_comm_size(comm);
-   comm_rank = get_comm_rank(comm);
 
    // search for target points for which the number of found source
    // points is insufficient
