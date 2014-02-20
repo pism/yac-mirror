@@ -758,6 +758,9 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
       }
    }
 
+   double angle_ab = get_vector_angle(a, b);
+   double angle_cd = get_vector_angle(c, d);
+
    // if both edges are on the same circle of longitude
    if (fabs(abs_norm_cross_ab[0] - abs_norm_cross_cd[0]) < tol &&
        fabs(abs_norm_cross_ab[1] - abs_norm_cross_cd[1]) < tol) {
@@ -766,8 +769,6 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
          ret_value |= 16;
 
       int a_between_cd, b_between_cd, c_between_ab, d_between_ab;
-      double angle_ab = get_vector_angle(a, b);
-      double angle_cd = get_vector_angle(c, d);
 
       a_between_cd = vector_is_between(c, d, a, angle_cd) << 0;
       b_between_cd = vector_is_between(c, d, b, angle_cd) << 1;
@@ -822,13 +823,17 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
       q[0] = 0, q[1] = 0; q[2] = -1;
    }
 
-   double angle_ab = get_vector_angle(a, b);
-   double angle_cd = get_vector_angle(c, d);
-
-   if (vector_is_between(a, b, p, angle_ab)) ret_value |= 1;
-   if (vector_is_between(a, b, q, angle_ab)) ret_value |= 2;
-   if (vector_is_between(c, d, p, angle_cd)) ret_value |= 4;
-   if (vector_is_between(c, d, q, angle_cd)) ret_value |= 8;
+   if (ret_value & 16) {
+      if (vector_is_between(a, b, p, angle_ab)) ret_value |= 1;
+      if (vector_is_between(a, b, q, angle_ab)) ret_value |= 2;
+      if (vector_is_between(c, d, p, angle_cd)) ret_value |= 4;
+      if (vector_is_between(c, d, q, angle_cd)) ret_value |= 8;
+   } else {
+      if (vector_is_between(a, b, p, angle_ab)) ret_value |= 1;
+      else if (vector_is_between(a, b, q, angle_ab)) ret_value |= 2;
+      if (vector_is_between(c, d, p, angle_cd)) ret_value |= 4;
+      else if (vector_is_between(c, d, q, angle_cd)) ret_value |= 8;
+   }
 
    return ret_value;
 }

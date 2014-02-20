@@ -4556,6 +4556,42 @@ int main (void) {
       1);
   }
 
+#ifdef VERBOSE
+  printf ("\n 14.13) example example take from ICON_toy \n\n");
+#endif
+  {
+
+    test_clipping(
+
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){ 3.1415926372157803,
+                                                          0.9682712007396151,
+                                                         -1.8849555862661402},
+                             .coordinates_y = (double[]){-1.5418135425481947,
+                                                         -1.5707963262077691,
+                                                         -1.5418135428532602},
+
+                             .edge_type = gc_edges,
+                             .num_corners = 3},
+                            {.coordinates_x = (double[]){1.5707963267948966,
+                                                         1.5953400194010670,
+                                                         1.5953400194010670,
+                                                         1.5707963267948966},
+                             .coordinates_y = (double[]){-1.5707963267948966,
+                                                         -1.5707963267948966,
+                                                         -1.5462526341887264,
+                                                         -1.5462526341887264},
+                             .edge_type = latlon_edges,
+                             .num_corners = 4}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = NULL,
+                            .coordinates_y = NULL,
+                            .edge_type = NULL,
+                            .num_corners = 0}},
+      // number of reference cells
+      1);
+  }
+
   return TEST_EXIT_CODE;
 }
 
