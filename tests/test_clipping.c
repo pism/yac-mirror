@@ -4592,6 +4592,87 @@ int main (void) {
       1);
   }
 
+#ifdef VERBOSE
+  printf ("\n 14.14) example example take from ICON_toy \n\n");
+#endif
+  {
+    struct point intersections[2];
+
+    if (!intersect((struct edge){.points[0] = {.lon =  1.25664579522418,
+                                               .lat =  1.54180416508220},
+                                 .points[1] = {.lon =  0.00031736492867,
+                                               .lat =  1.54181036404629},
+                                 .edge_type = GREAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon =  0.90811662642830,
+                                               .lat =  1.54625263418873},
+                                 .points[1] = {.lon =  0.93266031903447,
+                                               .lat =  1.54625263418873},
+                                 .edge_type = LAT_CIRCLE},
+                     intersections+0))
+      return EXIT_FAILURE;
+    if (!intersect((struct edge){.points[0] = {.lon =  1.25664579522418,
+                                               .lat =  1.54180416508220},
+                                 .points[1] = {.lon =  0.00031736492867,
+                                               .lat =  1.54181036404629},
+                                 .edge_type = GREAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon =  0.93266031903447,
+                                               .lat =  1.52170894158256},
+                                 .points[1] = {.lon =  0.93266031903447,
+                                               .lat =  1.54625263418873},
+                                 .edge_type = LON_CIRCLE},
+                     intersections+1))
+      return EXIT_FAILURE;
+
+    test_clipping(
+
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){1.25664579522418,
+                                                         1.22772603138717,
+                                                         0.00031736492867},
+                             .coordinates_y = (double[]){1.54180416508220,
+                                                         1.57078715647583,
+                                                         1.54181036404629},
+
+                             .edge_type = gc_edges,
+                             .num_corners = 3},
+                            {.coordinates_x = (double[]){0.90811662642830,
+                                                         0.93266031903447,
+                                                         0.93266031903447,
+                                                         0.90811662642830},
+                             .coordinates_y = (double[]){1.52170894158256,
+                                                         1.52170894158256,
+                                                         1.54625263418873,
+                                                         1.54625263418873},
+                             .edge_type = latlon_edges,
+                             .num_corners = 4}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = (double[]){0.93266031903447,
+                                                        intersections[0].lon,
+                                                        intersections[1].lon},
+                            .coordinates_y = (double[]){1.54625263418873,
+                                                        intersections[0].lat,
+                                                        intersections[1].lat},
+                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                                                            GREAT_CIRCLE,
+                                                            LON_CIRCLE},
+                            .num_corners = 3},
+                           {.coordinates_x = (double[]){0.93266031903447,
+                                                        0.90811662642830,
+                                                        intersections[0].lon,
+                                                        intersections[1].lon},
+                            .coordinates_y = (double[]){1.54625263418873,
+                                                        1.54625263418873,
+                                                        intersections[0].lat,
+                                                        intersections[1].lat},
+                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                                                            LAT_CIRCLE,
+                                                            GREAT_CIRCLE,
+                                                            LON_CIRCLE},
+                            .num_corners = 4}},
+      // number of reference cells
+      2);
+  }
+
   return TEST_EXIT_CODE;
 }
 

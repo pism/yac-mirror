@@ -1187,7 +1187,9 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
       return latcxlatc_vec(a, b, c, d, p, q);
 
    // if the great circle is  a circle of longitude
-   } else if (scale < tol || fabs(cross_ab[2]/scale) < tol) {
+   } else if (scale < tol || fabs(cross_ab[2]/scale) < tol ||
+              fabs(fabs(a[2])-1.0) < 1e-13 ||
+              fabs(fabs(b[2])-1.0) < 1e-13) {
 
       return loncxlatc_vec(a, b, c, d, p, q);
    }
