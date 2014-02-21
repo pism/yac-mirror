@@ -121,7 +121,6 @@ void compute_overlap_areas(unsigned N,
     // we cannot use pole_area because it is rather inaccurate for great circle
     // edges that are nearly circles of longitude
     //partial_areas[n] = pole_area (overlap_buffer[n]);
-    free_grid_cell(overlap_buffer + n);
   }
 
 #ifdef VERBOSE
@@ -293,6 +292,8 @@ void cell_clipping(unsigned N,
   // of zero)
   if (target_list.first == NULL) {
     free_point_list(&target_list);
+    for (unsigned i = 0; i < N; ++i)
+      overlap_buffer[i].num_corners = 0;
     return;
   }
 
@@ -330,6 +331,8 @@ void cell_clipping(unsigned N,
 
   // for all source cells
   for (unsigned n = 0; n < N; n++ ) {
+
+    overlap_buffer[n].num_corners = 0;
 
     if (get_cell_type(source_cell[n]) == MIXED_CELL)
       abort_message("invalid source cell type (cell contains edges consisting "
@@ -992,11 +995,11 @@ static void generate_overlap_cell(struct point_list * list,
       is_empty_gc_cell(list, num_edges)){
 
     reset_point_list(list);
+    cell->num_corners = 0;
     return;
   }
 
   if (num_edges > cell->array_size) {
-
     free(cell->coordinates_x);
     free(cell->coordinates_y);
     free(cell->edge_type);
