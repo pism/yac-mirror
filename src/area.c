@@ -41,8 +41,8 @@
 #include "utils.h"
 #include "ensure_array_size.h"
 
-// area tolerance (100 m*m = 0.0001 km*km)
-const double area_tol = 1e-4;
+// area tolerance (10 m^2 = 0.0001 km^2)
+const double area_tol = 0.02*0.02; // 20m*20m
 
 static double scalar_product(double a[], double b[]);
 
