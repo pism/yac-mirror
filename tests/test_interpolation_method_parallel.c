@@ -344,6 +344,8 @@ void source_main(struct communicator * global_comm,
    free_domain(&domain);
    for (i = 0; i < num_subdomains; ++i)
       delete_grid(grid[i]);
+
+   reset_interpolation_method();
 }
 
 /*
@@ -433,6 +435,8 @@ void target_main(struct communicator * global_comm,
    global_search_delete(search);
    free_domain(&domain);
    delete_grid(grid);
+
+   reset_interpolation_method();
 }
 
 void check_data_request(struct interpolation_method_data_request * request,

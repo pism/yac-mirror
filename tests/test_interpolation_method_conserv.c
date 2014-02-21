@@ -296,6 +296,8 @@ int main (void) {
 
       free_communicator(comm_named_src);
       free_communicator(comm_named_tgt);
+
+      reset_interpolation_method();
    }
 
    { // conservative remapping with two source and one target processes
@@ -576,6 +578,8 @@ int main (void) {
       free_communicator(comm_named_src[1]);
       free_communicator(comm_named_src[0]);
       free_communicator(comm_named_tgt);
+
+      reset_interpolation_method();
    }
 
    { // conservative remapping with three source and two target processes
@@ -906,6 +910,8 @@ int main (void) {
          free_communicator(comm_named_src[i]);
       for (int i = 0; i < NUM_TGT; ++i)
          free_communicator(comm_named_tgt[i]);
+
+      reset_interpolation_method();
    }
 
    { // conservative remapping with three source and two target processes
@@ -1347,6 +1353,8 @@ int main (void) {
          free_communicator(comm_named_src[i]);
       for (int i = 0; i < NUM_TGT; ++i)
          free_communicator(comm_named_tgt[i]);
+
+      reset_interpolation_method();
    }
 
    return TEST_EXIT_CODE;

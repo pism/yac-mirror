@@ -393,6 +393,8 @@ void source_main(struct communicator * global_comm,
    global_search_delete(search);
    free_domain(&l_domain);
    delete_grid(grid);
+
+   reset_interpolation_method();
 }
 
 void target_main(struct communicator * global_comm,
@@ -524,6 +526,8 @@ void target_main(struct communicator * global_comm,
    global_search_delete(search);
    free_domain(&l_domain);
    delete_grid(grid);
+
+   reset_interpolation_method();
 }
 
 void

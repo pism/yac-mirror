@@ -376,6 +376,8 @@ int main (void) {
       free_communicator(comm_named_p1_src);
       free_communicator(comm_named_p2_src);
       free_communicator(comm_named_p1_tgt);
+
+      reset_interpolation_method();
    }
 
    return TEST_EXIT_CODE;
