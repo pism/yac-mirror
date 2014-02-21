@@ -76,7 +76,7 @@ void comm_bsend(void const * send_buffer, unsigned count,
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_bsend: count %d src %d dest %d, tag %d\n",
-           count, get_comm_rank(*comm), dest, tag);
+           count, get_comm_rank(comm), dest, tag);
 #endif
 
    comm->vtable->bsend(send_buffer, count, data_type, dest, tag, comm);
@@ -95,7 +95,7 @@ void comm_recv_callback(unsigned count, enum comm_data_type data_type,
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_recv_callback: count %d src %d dest %d, "
-           "tag %d\n", count, source, get_comm_rank(*comm), tag);
+           "tag %d\n", count, source, get_comm_rank(comm), tag);
 #endif
 
    if (priority < 0)
@@ -116,7 +116,7 @@ void comm_recv(void * recv_buffer, unsigned * count,
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_recv: count %d src %d dest %d, tag %d\n",
-           *count, source, get_comm_rank(*comm), tag);
+           *count, source, get_comm_rank(comm), tag);
 #endif
 
    comm->vtable->recv(recv_buffer, count, data_type, source, tag, comm);
@@ -130,7 +130,7 @@ void comm_wait(struct communicator * comm, unsigned tag) {
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_wait: rank %d, tag %d\n",
-           get_comm_rank(*comm), tag);
+           get_comm_rank(comm), tag);
 #endif
 
    comm->vtable->wait(comm, tag);
@@ -144,7 +144,7 @@ void comm_cancel_recv(struct communicator * comm, unsigned tag) {
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_cancel_recv: src %d, tag %d\n",
-           get_comm_rank(*comm), tag);
+           get_comm_rank(comm), tag);
 #endif
 
    comm->vtable->cancel_recv(comm, tag);
@@ -177,7 +177,7 @@ void free_communicator(struct communicator * comm) {
 
 #ifdef DEBUG
    fprintf(stderr, "communicator free_communicator: rank %d\n",
-           get_comm_rank(*comm));
+           get_comm_rank(comm));
 #endif
 
    comm->vtable->free(comm);
@@ -193,7 +193,7 @@ void comm_allgather(void * send_buffer, unsigned send_count,
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_allgather: src %d\n",
-           get_comm_rank(*comm));
+           get_comm_rank(comm));
 #endif
 
    comm->vtable->allgather(send_buffer, send_count, recv_buffer, recv_count,
@@ -210,7 +210,7 @@ void comm_allgatherv(void * send_buffer, unsigned send_count,
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_allgatherv: src %d\n",
-           get_comm_rank(*comm));
+           get_comm_rank(comm));
 #endif
 
    comm->vtable->allgatherv(send_buffer, send_count, recv_buffer, recv_counts,
