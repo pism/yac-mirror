@@ -818,8 +818,13 @@ static unsigned remove_zero_length_edges(struct point_list * list) {
   for (unsigned i = 0; i < num_edges; ++i) {
 
     // if both points are nearly identical (angle between them is very small)
-    if (get_vector_angle(curr->vec_coords, curr->next->vec_coords) < tol) {
+    if (!curr->to_be_removed &&
+        (get_vector_angle(curr->vec_coords, curr->next->vec_coords) < tol)) {
       curr->to_be_removed = 1;
+      temp_num_edges--;
+    } else if (curr->edge_type == LAT_CIRCLE &&
+               curr->next->edge_type == LAT_CIRCLE) {
+      curr->next->to_be_removed = 1;
       temp_num_edges--;
     }
 
