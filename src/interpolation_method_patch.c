@@ -476,23 +476,16 @@ void remove_overlaps ( struct overlap *overlaps, unsigned *num_overlaps ) {
    for (i = 0; i < nSourceCells; ++i) {
       if ( overlaps[i].local_cell_id != -1) {
          if (i != new_num_overlaps) {
-            free(overlaps[new_num_overlaps].SourceCell.edge_type);
-            free(overlaps[new_num_overlaps].SourceCell.coordinates_x);
-            free(overlaps[new_num_overlaps].SourceCell.coordinates_y);
+            free_grid_cell(&(overlaps[new_num_overlaps].SourceCell));
             overlaps[new_num_overlaps] = overlaps[i];
-            overlaps[i].SourceCell.edge_type = NULL;
-            overlaps[i].SourceCell.coordinates_x = NULL;
-            overlaps[i].SourceCell.coordinates_y = NULL;
+            init_grid_cell(&(overlaps[i].SourceCell));
          }
          new_num_overlaps++;
       }
    }
 
-   for (i = new_num_overlaps; i < nSourceCells; ++i) {
-      free(overlaps[i].SourceCell.edge_type);
-      free(overlaps[i].SourceCell.coordinates_x);
-      free(overlaps[i].SourceCell.coordinates_y);
-   }
+   for (i = new_num_overlaps; i < nSourceCells; ++i)
+    free_grid_cell(&(overlaps[i].SourceCell));
 
    *num_overlaps = new_num_overlaps;
 }
@@ -641,11 +634,8 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
 
             // if a cell is to be removed
 
-            for (j = 0; j < data->weight_provenance[i].num_overlaps; ++j ) {
-               free(data->weight_provenance[i].overlaps[j].SourceCell.edge_type);
-               free(data->weight_provenance[i].overlaps[j].SourceCell.coordinates_x);
-               free(data->weight_provenance[i].overlaps[j].SourceCell.coordinates_y);
-            }
+            for (j = 0; j < data->weight_provenance[i].num_overlaps; ++j )
+              free_grid_cell(&(data->weight_provenance[i].overlaps[j].SourceCell));
 
             data->weight_provenance[i].num_overlaps = 0;
 
@@ -1294,11 +1284,8 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   }
 
   for ( n = 0; n < data->num_cells; ++n ) {
-     for ( i = 0; i < data->weight_provenance[n].num_overlaps; ++i ) {
-        free(data->weight_provenance[n].overlaps[i].SourceCell.edge_type);
-        free(data->weight_provenance[n].overlaps[i].SourceCell.coordinates_x);
-        free(data->weight_provenance[n].overlaps[i].SourceCell.coordinates_y);
-     }
+     for ( i = 0; i < data->weight_provenance[n].num_overlaps; ++i )
+        free_grid_cell(&(data->weight_provenance[n].overlaps[i].SourceCell));
      if ( data->weight_provenance[n].servant_ranks != NULL ) free(data->weight_provenance[n].servant_ranks);
      if ( data->weight_provenance[n].overlaps      != NULL ) free(data->weight_provenance[n].overlaps);
      if ( data->weight_provenance[n].weight        != NULL ) free(data->weight_provenance[n].weight);
@@ -1618,9 +1605,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
           if (use_mask &&
                 masks[src_subdomain_idx][points_idx]->mask[overlapping_src_cells[j]] ) continue;
 
-          temp_overlaps[num_temp_overlaps].SourceCell.edge_type = NULL;
-          temp_overlaps[num_temp_overlaps].SourceCell.coordinates_x = NULL;
-          temp_overlaps[num_temp_overlaps].SourceCell.coordinates_y = NULL;
+          init_grid_cell(&(temp_overlaps[num_temp_overlaps].SourceCell));
 
           temp_overlaps[num_temp_overlaps].local_cell_id  = overlapping_src_cells[j];
           temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
@@ -1642,9 +1627,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
                 if ( use_mask && masks[src_subdomain_idx][points_idx]->mask[neigh[i]] ) continue;
 
-                temp_overlaps[num_temp_overlaps].SourceCell.edge_type = NULL;
-                temp_overlaps[num_temp_overlaps].SourceCell.coordinates_x = NULL;
-                temp_overlaps[num_temp_overlaps].SourceCell.coordinates_y = NULL;
+                init_grid_cell(&(temp_overlaps[num_temp_overlaps].SourceCell));
 
                 temp_overlaps[num_temp_overlaps].local_cell_id  = neigh[i];
                 temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
@@ -2208,6 +2191,7 @@ recv_callback_patch_cells ( struct communicator * comm,
         data->weight_provenance[m].overlaps[offset+i].local_cell_id            = -2;
         data->weight_provenance[m].overlaps[offset+i].global_cell_id           = source_cell_ids[list_offset1+i];
         data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners   = num_vertices_per_cell[list_offset1+i];
+        data->weight_provenance[m].overlaps[offset+i].SourceCell.array_size    = num_vertices_per_cell[list_offset1+i];
         data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type     =
               malloc ( num_vertices_per_cell[list_offset1+i] *
                     sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type)) );

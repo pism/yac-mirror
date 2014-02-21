@@ -540,8 +540,6 @@ int main (void) {
                 if (compare_cells(overlap_cell[0], ref_cells[0]) ||
                     compare_cells(overlap_cell[1], ref_cells[1]))
                   PUT_ERR("ERROR: wrong clipping cell\n");
-                free_grid_cell(overlap_cell);
-                free_grid_cell(overlap_cell+1);
               }
             }
           }
@@ -4673,6 +4671,9 @@ int main (void) {
       2);
   }
 
+  free_grid_cell(overlap_cell);
+  free_grid_cell(overlap_cell+1);
+
   return TEST_EXIT_CODE;
 }
 
@@ -4750,10 +4751,10 @@ void test_clipping(struct grid_cell cells[2],
               match |= !compare_cells(overlap_cell, ref_cells[i]);
             if (!match)
               PUT_ERR("ERROR: wrong clipping cell\n");
-            free_grid_cell(&overlap_cell);
           }
         }
       }
     }
   }
+  free_grid_cell(&overlap_cell);
 }

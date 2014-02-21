@@ -516,7 +516,8 @@ void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
             if (matching_cells != NULL) {
                ENSURE_ARRAY_SIZE(*matching_cells, *curr_matching_cells_array_size,
                                  *num_matching_cells + offset + 1);
-               (*matching_cells)[offset + *num_matching_cells] = cell;
+               copy_grid_cell(cell, (*matching_cells) + offset +
+                                    *num_matching_cells);
             }
 
             if (local_ids != NULL) {

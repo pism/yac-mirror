@@ -733,10 +733,11 @@ static void get_grid_cell_reg2d(struct grid * grid, unsigned cell_index,
    num_corners = get_num_cell_corners_reg2d(grid, cell_index);
 
    // if the memory for the coordinates needs to be reallocated
-   if (num_corners != cell->num_corners) {
+   if (num_corners > cell->array_size) {
       cell->coordinates_x = realloc (cell->coordinates_x, num_corners * sizeof(cell->coordinates_x[0]));
       cell->coordinates_y = realloc (cell->coordinates_y, num_corners * sizeof(cell->coordinates_y[0]));
       cell->edge_type = realloc (cell->edge_type, num_corners * sizeof(cell->edge_type[0]));
+      cell->array_size = num_corners;
    }
 
    cell->num_corners = num_corners;

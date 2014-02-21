@@ -995,9 +995,16 @@ static void generate_overlap_cell(struct point_list * list,
     return;
   }
 
-  cell->coordinates_x = malloc(num_edges * sizeof(*cell->coordinates_x));
-  cell->coordinates_y = malloc(num_edges * sizeof(*cell->coordinates_y));
-  cell->edge_type = malloc(num_edges * sizeof(*cell->edge_type));
+  if (num_edges > cell->array_size) {
+
+    free(cell->coordinates_x);
+    free(cell->coordinates_y);
+    free(cell->edge_type);
+    cell->coordinates_x = malloc(num_edges * sizeof(*cell->coordinates_x));
+    cell->coordinates_y = malloc(num_edges * sizeof(*cell->coordinates_y));
+    cell->edge_type = malloc(num_edges * sizeof(*cell->edge_type));
+    cell->array_size = num_edges;
+  }
   cell->num_corners = num_edges;
 
   struct point_list_element * curr = list->first;
