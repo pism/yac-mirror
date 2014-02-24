@@ -126,10 +126,10 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
       // negative value represent sea, positive values represent land
       // -+2 inner, -+1 boundary
       //
-      // Here we mask out water points:
+      // Here we mask out land points:
 
       for ( int i = 0; i < temp_nbr_cells; ++i ) {
-         if ( temp_cell_mask[i] < 0 ) temp_cell_mask[i] = 1;
+         if ( temp_cell_mask[i] > 0 ) temp_cell_mask[i] = 1;
          else temp_cell_mask[i] = 0;
       }
 
