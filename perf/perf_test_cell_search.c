@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "grid_search.h"
 #include "bucket_search.h"
+#include "sphere_part.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 
@@ -11,13 +12,13 @@ int main (void) {
 
    double * coords_x_a, * coords_x_b;
    double * coords_y_a, * coords_y_b;
-   unsigned num_cells[2] = {512,512};
+   unsigned num_cells[2] = {1024,1024};
    unsigned cylcic[2] = {0,0};
 
    unsigned i;
    double dx, dy;
-   double const x_min = -90, y_min = -45;
-   double const x_max =  90, y_max =  45;
+   double const x_min = -90*rad, y_min = -45*rad;
+   double const x_max =  90*rad, y_max =  45*rad;
 
    dx = (x_max - x_min) / (double) num_cells[0];
    dy = (y_max - y_min) / (double) num_cells[1];
@@ -46,6 +47,7 @@ int main (void) {
    struct dep_list deps;
 
    search = bucket_search_new(grid_data_a);
+   //search = sphere_part_search_new(grid_data_a);
 
    do_cell_search(search, grid_data_b, &deps);
 
