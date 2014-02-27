@@ -465,7 +465,7 @@ static void get_mpiom_cell_mask ( int ncid,
 
   /* get size of arrays */
 
-  size_t dimlen_mask[2]; // dimension size for mask
+  size_t dimlen_mask[3]; // dimension size for mask
 
   for (int i = 0; i < 3; ++i) {
     status = nc_inq_dimlen(ncid, mask_dimids[i], dimlen_mask + i);
