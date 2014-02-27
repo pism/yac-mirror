@@ -957,6 +957,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
             break;
           }
           default:
+            norm_factor = 0.0;
             abort_message("ERROR: invalid normalisation option in conservative"
                           " remapping\n", __FILE__, __LINE__);
         }

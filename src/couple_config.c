@@ -451,6 +451,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
       time_unit = C_HOUR;
       break;
     default:
+      time_unit = 0;
       abort_message ( "ERROR in xml configuration file: unsupported time unit", __FILE__, __LINE__ );
   };
 

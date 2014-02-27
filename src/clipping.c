@@ -554,6 +554,7 @@ void cell_clipping(unsigned N,
                                                norm_vec);
                     break;
                   default:
+                    norm_vec[0] = 0.0, norm_vec[1] = 0.0, norm_vec[2] = 0.0;
                     abort_message("invalid edge type\n", __FILE__, __LINE__);
                 };
 

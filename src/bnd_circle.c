@@ -225,6 +225,10 @@ void get_cell_bounding_circle_unstruct_triangle(
          break;
 
       default:
+         longest_edge_start = NULL;
+         longest_edge = NULL;
+         longest_edge_length = 0.0;
+         other_point = NULL;
          abort_message("internal error", __FILE__, __LINE__);
          // this function should never reach this point...
    };
