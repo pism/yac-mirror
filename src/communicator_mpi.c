@@ -1136,7 +1136,7 @@ static void comm_finalize_mpi() {
 
 #else
 
-struct communicator mpi_comm_new(struct communicator * comm) {
+struct communicator * mpi_comm_new(struct communicator * comm) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
    return NULL;
 }
