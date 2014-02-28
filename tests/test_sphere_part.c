@@ -51,7 +51,7 @@ int file_exists(const char * filename);
 
 int main(void) {
 
-   if (!file_exists("TP10_lsm.nc"))
+   if (!file_exists("iconR2B00-grid.nc"))
       return EXIT_SKIP_TEST;
 
    struct grid * icon_grid = read_icon_grid("iconR2B00-grid.nc");
