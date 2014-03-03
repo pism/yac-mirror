@@ -40,6 +40,7 @@
 #include "dep_list.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
+#include "sphere_part.h"
 #include "bucket_search.h"
 
 // routine declarations
@@ -1551,5 +1552,5 @@ struct grid * reg2d_grid_new(double * coordinates_x, double * coordinates_y,
 
 struct grid_search * get_grid_search_reg2d(struct grid * grid) {
 
-   return bucket_search_new(grid);
+   return sphere_part_search_new(grid);
 }
