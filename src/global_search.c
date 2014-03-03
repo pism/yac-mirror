@@ -121,7 +121,6 @@
 #include <string.h>
 
 #include "grid_search.h"
-#include "bucket_search.h"
 #include "global_search.h"
 #include "domain.h"
 #include "communicator.h"
@@ -1200,7 +1199,7 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
 
       for (i = 0; i < num_subdomains; ++i)
          search->grid_search[i] =
-            bucket_search_new(search->local_domain->subdomains[i]->grid);
+            get_grid_search(search->local_domain->subdomains[i]->grid);
 
       double * send_buffer;
       send_buffer = malloc(num_subdomains * 6 * sizeof(*send_buffer));
