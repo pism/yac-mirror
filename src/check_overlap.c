@@ -215,6 +215,7 @@ int point_in_cell2 (struct point point, struct grid_cell cell,
             // intersection can be classified as case 3.
             // case 1 and 2 result in no change to through_cell_corner
             // case 3 result in an in/decrease of through_cell_corner by 2
+
             through_cell_corner += edge_direction(cell_edge);
 
          } else {
@@ -228,7 +229,8 @@ int point_in_cell2 (struct point point, struct grid_cell cell,
    edge_crossings += through_cell_corner / 2;
 
    // if we have an odd number of edge crossings -> point was inside cell
-   if (edge_crossings & 1) return 1;
+   // or the point was directly on an longitude edge
+   if (edge_crossings & 1 || through_cell_corner & 1) return 1;
 
    return 0;
 }
