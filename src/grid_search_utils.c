@@ -111,21 +111,36 @@ void grid_search_utils_do_point_search_p2 (struct grid_search * search,
    unsigned i;
    unsigned * num_src_per_tgt;
    unsigned num_total_src_deps;
-   unsigned curr_src_cell;
+   unsigned * src_cells;
 
    // compute the number of src corners per cell and the total number of
    // "target corner to source corner"-dependencies
    num_src_per_tgt = calloc (num_points, sizeof(num_src_per_tgt[0]));
    num_total_src_deps = 0;
 
-   for (i = 0; i < num_points; ++i) {
-      if (tgt_point_to_src_cell.num_deps_per_element[i] == 1) {
+   src_cells = malloc (num_points * sizeof(*src_cells));
 
-         curr_src_cell = get_dependencies_of_element(tgt_point_to_src_cell, i)[0];
-         num_src_per_tgt[i] = get_num_cell_corners(search_grid_data,
-                                                   curr_src_cell);
+   for (i = 0; i < num_points; ++i) {
+
+      unsigned num_cells = tgt_point_to_src_cell.num_deps_per_element[i];
+
+      if (num_cells > 0) {
+
+         unsigned const * dependencies =
+            get_dependencies_of_element(tgt_point_to_src_cell, i);
+
+         unsigned src_cell = dependencies[0];
+
+         for (unsigned i = 1; i < num_cells; ++i)
+            if (src_cell > dependencies[i])
+               src_cell = dependencies[i];
+
+         src_cells[i] = src_cell;
+
+         num_src_per_tgt[i] = get_num_cell_corners(search_grid_data, src_cell);
          num_total_src_deps += num_src_per_tgt[i];
       } else {
+         src_cells[i] = -1;
          num_src_per_tgt[i] = 0;
       }
    }
@@ -140,17 +155,18 @@ void grid_search_utils_do_point_search_p2 (struct grid_search * search,
 
    for (i = 0; i < num_points; ++i) {
 
-      if (tgt_point_to_src_cell.num_deps_per_element[i] == 1) {
+      if (src_cells[i] != -1) {
 
-         curr_src_cell = get_dependencies_of_element(tgt_point_to_src_cell, i)[0];
          curr_src_corners = get_cell_corner_indices (search_grid_data,
-                                                     curr_src_cell);
+                                                     src_cells[i]);
          for (j = 0; j < num_src_per_tgt[i]; ++j) {
 
             tgt_to_src[num_total_src_deps++] = curr_src_corners[j];
          }
       }
    }
+
+   free(src_cells);
 
    free_dep_list(&tgt_point_to_src_cell);
 
