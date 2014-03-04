@@ -167,6 +167,8 @@ struct curve2d_grid {
 
    unsigned num_cells[2];
    unsigned cyclic[2];
+
+   struct grid_search * grid_search;
 };
 
 static unsigned const * get_cell_x_coord_indices_curve2d(struct grid * grid,
@@ -1164,6 +1166,8 @@ static struct grid * copy_grid_curve2d(struct grid * grid) {
    copy->cyclic[0] = curve2d_grid->cyclic[0];
    copy->cyclic[1] = curve2d_grid->cyclic[1];
 
+   copy->grid_search = NULL;
+
    return (struct grid *)copy;
 }
 
@@ -1249,6 +1253,9 @@ static void delete_grid_curve2d(struct grid * grid) {
    if (!curve2d_grid->cell_corners_y_by_user)
       free(curve2d_grid->cell_corners_y);
    free(curve2d_grid->cell_corners_xyz);
+
+   if (curve2d_grid->grid_search != NULL)
+      delete_grid_search(curve2d_grid->grid_search);
 
    free(curve2d_grid);
 }
@@ -1412,10 +1419,19 @@ struct grid * curve2d_grid_new(double * coordinates_x, double * coordinates_y,
    curve2d_grid->cell_corners_x_by_user = 1 == 1;
    curve2d_grid->cell_corners_y_by_user = 1 == 1;
 
+   curve2d_grid->grid_search = NULL;
+
    return (struct grid *)curve2d_grid;
 }
 
 struct grid_search * get_grid_search_curve2d(struct grid * grid) {
 
-   return sphere_part_search_new(grid);
+   struct curve2d_grid * curve2d_grid;
+
+   curve2d_grid = (struct curve2d_grid *)grid;
+
+   if (curve2d_grid->grid_search == NULL)
+      curve2d_grid->grid_search = sphere_part_search_new(grid);
+
+   return curve2d_grid->grid_search;
 }

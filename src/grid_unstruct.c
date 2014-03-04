@@ -176,6 +176,8 @@ struct unstruct_grid {
                                      //!< it only stores each edge once (for the point with
                                      //!< the lowest id)
    struct dep_list inv_corner_to_corner; //!< inverted version of corner_to_corner
+
+   struct grid_search * grid_search;
 };
 
 static unsigned get_num_cell_corners_unstruct (struct grid * grid, unsigned cell_index) {
@@ -1381,6 +1383,9 @@ static void delete_grid_unstruct(struct grid * grid) {
       free(unstruct_grid->cell_corners_y);
    free(unstruct_grid->cell_corners_xyz);
 
+   if (unstruct_grid->grid_search != NULL)
+      delete_grid_search(unstruct_grid->grid_search);
+
    free(unstruct_grid);
 }
 
@@ -1600,10 +1605,19 @@ struct grid * unstruct_grid_new(double * coordinates_x, double * coordinates_y,
    unstruct_grid->cell_corners_x_by_user = 1 == 1;
    unstruct_grid->cell_corners_y_by_user = 1 == 1;
 
+   unstruct_grid->grid_search = NULL;
+
    return (struct grid *)unstruct_grid;
 }
 
 struct grid_search * get_grid_search_unstruct(struct grid * grid) {
 
-   return sphere_part_search_new(grid);
+   struct unstruct_grid * unstruct_grid;
+
+   unstruct_grid = (struct unstruct_grid *)grid;
+
+   if (unstruct_grid->grid_search == NULL)
+      unstruct_grid->grid_search = sphere_part_search_new(grid);
+
+   return unstruct_grid->grid_search;
 }

@@ -170,6 +170,8 @@ struct reg2d_grid {
 
    unsigned num_cells[2];
    unsigned cyclic[2];
+
+   struct grid_search * grid_search;
 };
 
 static unsigned get_num_cell_edges_reg2d(struct grid * grid, unsigned cell_index) {
@@ -1276,6 +1278,8 @@ static struct grid * copy_grid_reg2d(struct grid * grid) {
    copy->cyclic[0] = reg2d_grid->cyclic[0];
    copy->cyclic[1] = reg2d_grid->cyclic[1];
 
+   copy->grid_search = NULL;
+
    return (struct grid *)copy;
 }
 
@@ -1367,6 +1371,9 @@ static void delete_grid_reg2d(struct grid * grid) {
    free(reg2d_grid->cos_cell_corners_x);
    free(reg2d_grid->sin_cell_corners_y);
    free(reg2d_grid->cos_cell_corners_y);
+
+   if (reg2d_grid->grid_search != NULL)
+      delete_grid_search(reg2d_grid->grid_search);
 
    free(reg2d_grid);
 }
@@ -1512,6 +1519,7 @@ struct grid * reg2d_grid_new(double * coordinates_x, double * coordinates_y,
    reg2d_grid->cyclic[1] = cyclic[1];
    reg2d_grid->cell_corners_x_by_user = 1 == 1;
    reg2d_grid->cell_corners_y_by_user = 1 == 1;
+   reg2d_grid->grid_search = NULL;
 
    if (coordinates_x != NULL) {
       unsigned num_x_coords = get_size_x_coords_reg2d((struct grid *) reg2d_grid);
@@ -1552,5 +1560,12 @@ struct grid * reg2d_grid_new(double * coordinates_x, double * coordinates_y,
 
 struct grid_search * get_grid_search_reg2d(struct grid * grid) {
 
-   return sphere_part_search_new(grid);
+   struct reg2d_grid * reg2d_grid;
+
+   reg2d_grid = (struct reg2d_grid *)grid;
+
+   if (reg2d_grid->grid_search == NULL)
+      reg2d_grid->grid_search = sphere_part_search_new(grid);
+
+   return reg2d_grid->grid_search;
 }

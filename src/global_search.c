@@ -1504,8 +1504,6 @@ void global_search_delete(struct global_search * search) {
 
    if (search->local_domain_is_source) {
 
-      for (i = 0; i < num_subdomains; ++i)
-         delete_grid_search(search->grid_search[i]);
       free(search->grid_search);
 
       for (i = 0; i < search->num_remote_domains; ++i) {
