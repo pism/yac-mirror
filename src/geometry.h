@@ -41,6 +41,7 @@
 #define GEOMETRY_H
 
 #include "grid.h"
+#include "utils.h"
 
 struct line {
    struct {
@@ -132,7 +133,10 @@ int point_in_cell2 (struct point point, struct grid_cell cell,
  * @param[in] b_lon
  * @return angle between both coordinates (in rad)
  */
-double get_angle(double a_lon, double b_lon);
+static inline double get_angle (double a_lon, double b_lon) {
+   double diff = a_lon - b_lon;
+   return diff - round(diff / (2.0 * M_PI)) * (2.0 * M_PI);
+}
 
 /** \example test_find_overlap.c
  * This contains an example on how to use find_overlapping_cells.
@@ -546,11 +550,21 @@ unsigned point_in_bounding_circle(struct point point,
 
 /**
  * converts lon-lat coordinates into xyz ones
+ *
+ * Further information:
+ * http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations
+ *
  * @param[in]  lon   longitude coordinates in radian
  * @param[in]  lat   latitude coordinates in radian
  * @param[out] p_out xyz coordinates
  */
-void LLtoXYZ(double lon, double lat, double p_out[]);
+static inline void LLtoXYZ(double lon, double lat, double p_out[]) {
+
+   double cos_lat = cos(lat);
+   p_out[0] = cos_lat * cos(lon);
+   p_out[1] = cos_lat * sin(lon);
+   p_out[2] = sin(lat);
+}
 
 /**
  * converts lon-lat coordinates into xyz ones
@@ -558,23 +572,59 @@ void LLtoXYZ(double lon, double lat, double p_out[]);
  * @param[in]  lat   latitude coordinates in deg
  * @param[out] p_out xyz coordinates
  */
-void LLtoXYZ_deg(double lon, double lat, double p_out[]);
+static inline void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
+   LLtoXYZ(lon*rad, lat*rad, p_out);
+}
 
 /**
  * converts lon-lat coordinates into xyz ones
+ *
+ * Further information:
+ * http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations
+ *
  * @param[in]  p_in xyz coordinates
  * @param[out] lon  longitude coordinate in radian
  * @param[out] lat  latitude coordinate in radian
  */
-void XYZtoLL(double p_in[], double * lon, double * lat);
+static inline void XYZtoLL (double p_in[], double * lon, double * lat) {
+
+   *lon = atan2(p_in[1] , p_in[0]);
+   *lat = M_PI_2 - acos(p_in[2]);
+}
 
 /**
  * computes the great circle distance in rad for two points given in xyz coordinates
- * @param[in] a_vector point coordinates of point a
- * @param[in] b_vector point coordinates of point b
+ * @param[in] a point coordinates of point a
+ * @param[in] b point coordinates of point b
  * @return great circle distance in rad between both points
  */
-double get_vector_angle(double a_vector[3], double b_vector[3]);
+static inline double get_vector_angle(double a[3], double b[3]) {
+
+   double dot_product = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+
+   double angle;
+
+   // the acos most accurate in the range [-0.5;0.5]
+   if (fabs(dot_product) <= 0.5) // the range in which the acos is most accurate
+      angle = acos(dot_product);
+   else {
+
+      double temp[3] = {a[1]*b[2]-a[2]*b[1],
+                        a[2]*b[0]-a[0]*b[2],
+                        a[0]*b[1]-a[1]*b[0]};
+
+      double asin_tmp = asin(sqrt(temp[0]*temp[0]+
+                                  temp[1]*temp[1]+
+                                  temp[2]*temp[2]));
+
+      if (dot_product < 0.0) // if the angle is bigger than (PI / 2)
+         angle = MIN(M_PI - asin_tmp, M_PI);
+      else
+         angle = MAX(asin_tmp,0.0);
+   }
+
+   return angle;
+}
 
 /**
  * computes the great circle distance in rad for two points given in lon-lat coordinates
