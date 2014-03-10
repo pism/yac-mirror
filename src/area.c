@@ -86,7 +86,7 @@ double triangle_area ( struct grid_cell cell ) {
   double ca1, ca2, ca3;
   double a1, a2, a3;
 
-  double triangle[3][3];
+  double * triangle[3];
   double u01[3], u12[3], u20[3];
 
   if ( cell.num_corners != 3 ) {
@@ -94,10 +94,9 @@ double triangle_area ( struct grid_cell cell ) {
     return -1;
   }
 
-  /* Convert into cartesian coordinates */
-
-  for (int m = 0; m < 3; m++ )
-    LLtoXYZ(cell.coordinates_x[m], cell.coordinates_y[m], triangle[m]);
+  triangle[0] = cell.coordinates_xyz + 0*3;
+  triangle[1] = cell.coordinates_xyz + 1*3;
+  triangle[2] = cell.coordinates_xyz + 2*3;
 
   /* First, compute cross products Uij = Vi x Vj. */
 
@@ -172,13 +171,11 @@ double cell_area ( struct grid_cell cell ) {
   double ca[cell.num_corners];
   double a[cell.num_corners];
 
-  double p[cell.num_corners][3];
+  double * p[cell.num_corners];
   double u[cell.num_corners][3];
 
-  /* Convert into cartesian coordinates */
-
-  for (int m = 0; m < M; m++ )
-    LLtoXYZ( cell.coordinates_x[m], cell.coordinates_y[m], p[m]);
+  for (int i = 0; i < cell.num_corners; ++i)
+    p[i] = cell.coordinates_xyz + i * 3;
 
   /* First, compute cross products Uij = Vi x Vj. */
 
@@ -304,14 +301,12 @@ double cell3d_area( struct grid_cell cell ) {
 
    int  coord;           // coord to ignore: 1=x[1], 2=x[2], 3=x[3]
 
-   double V[cell.num_corners][3];
+   double * V[cell.num_corners];
    double Norm[3];
    double edge[2][3];
 
-   /* transform vertices into cartesian coordinates on the earth surface
-      must be done already here to avoid round-off errors later */
-   for (int i = 0; i < M; i++ )
-      LLtoXYZ( cell.coordinates_x[i], cell.coordinates_y[i], V[i]);
+   for (int i = 0; i < cell.num_corners; ++i)
+      V[i] = cell.coordinates_xyz + i * 3;
 
    /* compute normal vector */
    edge[0][0] = V[0][0] - V[1][0];
@@ -545,11 +540,11 @@ double pole_area ( struct grid_cell cell ) {
 
     if (cell.edge_type[i] == GREAT_CIRCLE || cell.edge_type[i] == LON_CIRCLE) {
 
-      double a[3];
-      double b[3];
+      double * a;
+      double * b;
 
-      LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i], a);
-      LLtoXYZ(cell.coordinates_x[(i+1)%M], cell.coordinates_y[(i+1)%M], b);
+      a = cell.coordinates_xyz + i * 3;
+      b = cell.coordinates_xyz + ((i+1)%M) * 3;
 
       double edge_direction = a[0]*b[1]-a[1]*b[0]; // 3. component of cross product
 
@@ -600,21 +595,17 @@ double pole_area ( struct grid_cell cell ) {
   */
 double huiliers_area(struct grid_cell cell) {
 
-  double tmp_points[cell.num_corners][3];
-
   if (cell.num_corners < 2) return 0;
 
   int lat_flag = 0;
 
-  for (int i = 0; i < cell.num_corners; i++) {
-    // convert lon-lat to xyz
-    LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-            tmp_points[i]);
+  for (int i = 0; i < cell.num_corners; i++)
     lat_flag |= cell.edge_type[i] == LAT_CIRCLE;
-  }
 
   if (cell.num_corners == 3 && !lat_flag)
-    return fabs(tri_area(tmp_points[0], tmp_points[1], tmp_points[2]) *
+    return fabs(tri_area(cell.coordinates_xyz + 0*3,
+                         cell.coordinates_xyz + 1*3,
+                         cell.coordinates_xyz + 2*3) *
                 EarthRadius * EarthRadius);
 
   // sum areas around cell
@@ -622,13 +613,16 @@ double huiliers_area(struct grid_cell cell) {
 
   for (int i = 2; i < cell.num_corners; ++i) {
 
-    double tmp_area = tri_area(tmp_points[0], tmp_points[i-1], tmp_points[i]);
+    double tmp_area = tri_area(cell.coordinates_xyz + 0*3,
+                               cell.coordinates_xyz + (i-1)*3,
+                               cell.coordinates_xyz + i * 3);
 
     double norm[3];
 
-    if (compute_norm_vector(tmp_points[i-1], tmp_points[i], norm)) continue;
+    if (compute_norm_vector(cell.coordinates_xyz + (i-1) * 3,
+                            cell.coordinates_xyz + i * 3, norm)) continue;
 
-    double scalar_base = scalar_product(norm, tmp_points[0]);
+    double scalar_base = scalar_product(norm, cell.coordinates_xyz + 0*3);
 
     if (scalar_base > 0)
       sum += tmp_area;
@@ -645,7 +639,9 @@ double huiliers_area(struct grid_cell cell) {
 
         int i_ = (i+1)%cell.num_corners;
 
-        sum += lat_edge_correction(tmp_points[0], tmp_points[i], tmp_points[i_],
+        sum += lat_edge_correction(cell.coordinates_xyz + 0 * 3,
+                                   cell.coordinates_xyz + i * 3,
+                                   cell.coordinates_xyz + i_ * 3,
                                    cell.coordinates_x[i],
                                    cell.coordinates_x[i_]);
       }

@@ -57,8 +57,13 @@ int main (void) {
       point.lon = 0, point.lat = 0;
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
+      cell.coordinates_xyz = (double[4*3]){-1};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
+
+      for (int i = 0; i < cell.num_corners; ++i)
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                cell.coordinates_xyz + 3 * i);
 
       if (!point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (simple inside test)\n")
@@ -79,8 +84,13 @@ int main (void) {
       point.lon = 0, point.lat = 1.5*rad;
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
+      cell.coordinates_xyz = (double[4*3]){-1};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
+
+      for (int i = 0; i < cell.num_corners; ++i)
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                cell.coordinates_xyz + 3 * i);
 
       if (point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (simple outside test)\n")
@@ -101,8 +111,13 @@ int main (void) {
       point.lon = 0, point.lat = 1*rad;
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
+      cell.coordinates_xyz = (double[4*3]){-1};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
+
+      for (int i = 0; i < cell.num_corners; ++i)
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                cell.coordinates_xyz + 3 * i);
 
       if (!point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (test point on edge)\n")
@@ -123,8 +138,13 @@ int main (void) {
       point.lon = 22.5*rad, point.lat = 85.1*rad;
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
+      cell.coordinates_xyz = (double[4*3]){-1};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
+
+      for (int i = 0; i < cell.num_corners; ++i)
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                cell.coordinates_xyz + 3 * i);
 
       if (!point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (lon-lat cell near the pole)\n")
@@ -145,8 +165,13 @@ int main (void) {
       point.lon = 22.5*rad, point.lat = 85.1*rad;
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
+      cell.coordinates_xyz = (double[4*3]){-1};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
+
+      for (int i = 0; i < cell.num_corners; ++i)
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                cell.coordinates_xyz + 3 * i);
 
       if (point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (great circle cell near the pole)\n")
@@ -167,8 +192,13 @@ int main (void) {
       point.lon = 45*rad, point.lat = 88.3*rad;
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
+      cell.coordinates_xyz = (double[4*3]){-1};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
+
+      for (int i = 0; i < cell.num_corners; ++i)
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                cell.coordinates_xyz + 3 * i);
 
       if (!point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (lon-lat cell on the pole)\n")
@@ -189,8 +219,13 @@ int main (void) {
       point.lon = 45*rad, point.lat = 88.3*rad;
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
+      cell.coordinates_xyz = (double[4*3]){-1};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
+
+      for (int i = 0; i < cell.num_corners; ++i)
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                cell.coordinates_xyz + 3 * i);
 
       if (point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (great circle cell on the pole)\n")
@@ -211,8 +246,13 @@ int main (void) {
       point.lon = 1*rad, point.lat = 1*rad;
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
+      cell.coordinates_xyz = (double[4*3]){-1};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
+
+      for (int i = 0; i < cell.num_corners; ++i)
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                cell.coordinates_xyz + 3 * i);
 
       if (!point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (point on corner of lon-lat cell)\n")
@@ -238,8 +278,13 @@ int main (void) {
       point.lon = 1*rad, point.lat = 1*rad;
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
+      cell.coordinates_xyz = (double[4*3]){-1};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
+
+      for (int i = 0; i < cell.num_corners; ++i)
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                cell.coordinates_xyz + 3 * i);
 
       if (!point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell (point on corner of great circle cell)\n")
@@ -275,8 +320,13 @@ int main (void) {
       point.lon = 1.5*rad, point.lat = 0.5*rad;
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
+      cell.coordinates_xyz = (double[4*3]){-1};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
+
+      for (int i = 0; i < cell.num_corners; ++i)
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                cell.coordinates_xyz + 3 * i);
 
       if (point_in_cell(point, cell))
          PUT_ERR("error in point_in_cell\n")
@@ -303,8 +353,13 @@ int main (void) {
             point.lon = 0.0*rad, point.lat = point_lat[j]*rad;
             cell.coordinates_x = x_coords;
             cell.coordinates_y = y_coords;
+            cell.coordinates_xyz = (double[3*3]){-1};
             cell.edge_type = edge_type[i];
             cell.num_corners = 3;
+
+            for (int i = 0; i < cell.num_corners; ++i)
+              LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                      cell.coordinates_xyz + 3 * i);
 
             if (!point_in_cell(point, cell))
                PUT_ERR("error in point_in_cell\n")
@@ -329,8 +384,13 @@ int main (void) {
          point.lon = 5.0*rad, point.lat = 10*rad;
          cell.coordinates_x = x_coords;
          cell.coordinates_y = y_coords[i];
+         cell.coordinates_xyz = (double[3*3]){-1};
          cell.edge_type = edge_type;
          cell.num_corners = 3;
+
+         for (int i = 0; i < cell.num_corners; ++i)
+           LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                   cell.coordinates_xyz + 3 * i);
 
          if (!point_in_cell(point, cell))
             PUT_ERR("error in point_in_cell\n")
@@ -355,8 +415,13 @@ int main (void) {
          point.lon = 5.0*rad, point.lat = 0*rad;
          cell.coordinates_x = x_coords;
          cell.coordinates_y = y_coords[i];
+         cell.coordinates_xyz = (double[3*3]){-1};
          cell.edge_type = edge_type;
          cell.num_corners = 3;
+
+         for (int i = 0; i < cell.num_corners; ++i)
+           LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                   cell.coordinates_xyz + 3 * i);
 
          if (!point_in_cell(point, cell))
             PUT_ERR("error in point_in_cell\n")
@@ -381,8 +446,13 @@ int main (void) {
          point.lon = 0.0*rad, point.lat = 11*rad;
          cell.coordinates_x = x_coords;
          cell.coordinates_y = y_coords;
+         cell.coordinates_xyz = (double[3*3]){-1};
          cell.edge_type = edge_type[i];
          cell.num_corners = 3;
+
+         for (int i = 0; i < cell.num_corners; ++i)
+           LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                   cell.coordinates_xyz + 3 * i);
 
          if (point_in_cell(point, cell))
             PUT_ERR("error in point_in_cell\n")
@@ -407,8 +477,13 @@ int main (void) {
          point.lon = 0.0*rad, point.lat = 7.0*rad;
          cell.coordinates_x = x_coords;
          cell.coordinates_y = y_coords;
+         cell.coordinates_xyz = (double[4*3]){-1};
          cell.edge_type = edge_type[i];
          cell.num_corners = 4;
+
+         for (int i = 0; i < cell.num_corners; ++i)
+           LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                   cell.coordinates_xyz + 3 * i);
 
          if (!point_in_cell(point, cell))
             PUT_ERR("error in point_in_cell\n")
@@ -429,8 +504,13 @@ int main (void) {
 
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
+      cell.coordinates_xyz = (double[4*3]){-1};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
+
+      for (int i = 0; i < cell.num_corners; ++i)
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                cell.coordinates_xyz + 3 * i);
 
       unsigned i;
 
@@ -456,8 +536,13 @@ int main (void) {
 
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
+      cell.coordinates_xyz = (double[4*3]){-1};
       cell.edge_type = edge_type;
       cell.num_corners = 4;
+
+      for (int i = 0; i < cell.num_corners; ++i)
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                cell.coordinates_xyz + 3 * i);
 
       double x_point_coords[] = { 0.0, 0.5, 0.0,-0.5};
       double y_point_coords[] = {-0.5, 0.0, 0.5, 0.0};

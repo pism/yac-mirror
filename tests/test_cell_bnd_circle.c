@@ -234,8 +234,13 @@ void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
 
          struct grid_cell cell = {.coordinates_x = temp_coordinates_x,
                                   .coordinates_y = temp_coordinates_y,
+                                  .coordinates_xyz = (double[3*3]){-1},
                                   .edge_type = edges,
                                   .num_corners = 3};
+
+         for (int i = 0; i < cell.num_corners; ++i)
+            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                    cell.coordinates_xyz + i * 3);
 
          struct bounding_circle bnd_circle[3];
 
@@ -276,8 +281,13 @@ void check_gc_quad(double * coordinates_x, double * coordinates_y) {
 
          struct grid_cell cell = {.coordinates_x = temp_coordinates_x,
                                   .coordinates_y = temp_coordinates_y,
+                                  .coordinates_xyz = (double[4*3]){-1},
                                   .edge_type = edges,
                                   .num_corners = 4};
+
+         for (int i = 0; i < cell.num_corners; ++i)
+            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                    cell.coordinates_xyz + i * 3);
 
          struct bounding_circle bnd_circle;
 
@@ -318,8 +328,13 @@ void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
 
          struct grid_cell cell = {.coordinates_x = temp_coordinates_x,
                                   .coordinates_y = temp_coordinates_y,
+                                  .coordinates_xyz = (double[4*3]){-1},
                                   .edge_type = edges,
                                   .num_corners = 4};
+
+         for (int i = 0; i < cell.num_corners; ++i)
+            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                    cell.coordinates_xyz + i * 3);
 
          struct bounding_circle bnd_circle[3];
 
@@ -345,15 +360,9 @@ void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
 
 void test_circle(struct grid_cell cell, struct bounding_circle circle) {
 
-   for (unsigned i = 0; i < cell.num_corners; ++i) {
-
-      double coords[3];
-
-      LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i], coords);
-
-      if (!point_in_circle(coords, circle))
+   for (unsigned i = 0; i < cell.num_corners; ++i)
+      if (!point_in_circle(cell.coordinates_xyz + i*3, circle))
          PUT_ERR("point is not in bounding circle\n");
-   }
 }
 
 void test_cirumscribe_circle(struct grid_cell cell,
@@ -361,11 +370,8 @@ void test_cirumscribe_circle(struct grid_cell cell,
 
    for (unsigned i = 0; i < cell.num_corners; ++i) {
 
-      double coords[3];
-
-      LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i], coords);
-
-      double angle = get_vector_angle(circle.base_vector, coords);
+      double angle = get_vector_angle(circle.base_vector,
+                                      cell.coordinates_xyz + i * 3);
 
       if (fabs(circle.inc_angle - angle) > tol)
          PUT_ERR("not all points are on the circumscribe circle\n");
@@ -379,5 +385,6 @@ unsigned point_in_circle(double point[3], struct bounding_circle circle) {
 
    if (circle.inc_angle + tol >= pi) return 1 == 1;
 
-   return get_vector_angle(circle.base_vector, point) <= circle.inc_angle + tol;
+   return get_vector_angle(circle.base_vector, point) <=
+          circle.inc_angle + tol;
 }

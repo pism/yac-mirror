@@ -120,6 +120,7 @@ int main (void) {
                                                           0.0*rad,
                                                           0.7*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){ 0.0*rad,
@@ -130,6 +131,7 @@ int main (void) {
                                                           0.0*rad,
                                                          -0.6*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4}},
       // reference cells
@@ -145,6 +147,7 @@ int main (void) {
                                                         -0.5*rad,
                                                          0.0*rad,
                                                         intersection.lat},
+                            .coordinates_xyz = (double[6*3]){-1},
                             .edge_type = gc_edges,
                             .num_corners = 6}},
       // number of reference cells
@@ -207,6 +210,7 @@ int main (void) {
                                                           0.0*rad,
                                                           0.7*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){ 0.6*rad,
@@ -215,6 +219,7 @@ int main (void) {
                              .coordinates_y = (double[]){ 0.0*rad,
                                                           0.6*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -228,6 +233,7 @@ int main (void) {
                                                          0.0*rad,
                                                          0.0*rad,
                                                         intersection.lat},
+                            .coordinates_xyz = (double[5*3]){-1},
                             .edge_type = gc_edges,
                             .num_corners = 5}},
       // number of reference cells
@@ -302,6 +308,7 @@ int main (void) {
                                                           0.0*rad,
                                                           0.7*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){1.0*rad,
@@ -310,6 +317,7 @@ int main (void) {
                              .coordinates_y = (double[]){0.1*rad,
                                                          0.6*rad,
                                                          0.1*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -319,6 +327,7 @@ int main (void) {
                             .coordinates_y = (double[]){0.1*rad,
                                                         intersections[0].lat,
                                                         intersections[1].lat},
+                            .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = gc_edges,
                             .num_corners = 3}},
       // number of reference cells
@@ -393,6 +402,7 @@ int main (void) {
                                                           0.0*rad,
                                                           0.7*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){ 0.5*rad,
@@ -401,6 +411,7 @@ int main (void) {
                              .coordinates_y = (double[]){ 0.1*rad,
                                                           0.6*rad,
                                                           0.1*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -414,6 +425,7 @@ int main (void) {
                                                         intersections[1].lat,
                                                         intersections[1].lat,
                                                         intersections[0].lat},
+                            .coordinates_xyz = (double[5*3]){-1},
                             .edge_type = gc_edges,
                             .num_corners = 5}},
       // number of reference cells
@@ -485,6 +497,7 @@ int main (void) {
                                                                  0.0*rad,
                                                                  0.0*rad,
                                                                  intersection.lat},
+                                     .coordinates_xyz = (double[5*3]){-1},
                                      .edge_type = gc_edges,
                                      .num_corners = 5},
                                     {.coordinates_x = (double[]){ 0.0*rad,
@@ -497,8 +510,14 @@ int main (void) {
                                                                   0.0*rad,
                                                                   0.0*rad,
                                                                  -intersection.lat},
+                                     .coordinates_xyz = (double[5*3]){-1},
                                      .edge_type = gc_edges,
                                      .num_corners = 5}};
+
+    for (int i = 0; i < sizeof(ref_cells)/sizeof(ref_cells[0]); ++i)
+      for (int j = 0; j < ref_cells[i].num_corners; ++j)
+        LLtoXYZ(ref_cells[i].coordinates_x[j], ref_cells[i].coordinates_y[j],
+                ref_cells[i].coordinates_xyz + j * 3);
 
     for (int src_order_a = -1; src_order_a <= 1; src_order_a += 2) {
       for (int src_order_b = -1; src_order_b <= 1; src_order_b += 2) {
@@ -514,6 +533,7 @@ int main (void) {
                     .coordinates_y = (double[]){0.0*rad,
                                                 0.5*rad,
                                                 0.0*rad},
+                    .coordinates_xyz = (double[3*3]){-1},
                     .edge_type = gc_edges,
                     .num_corners = 3},
                    {.coordinates_x = (double[]){ 0.6*rad,
@@ -522,6 +542,7 @@ int main (void) {
                     .coordinates_y = (double[]){ 0.0*rad,
                                                  0.0*rad,
                                                 -0.5*rad},
+                    .coordinates_xyz = (double[3*3]){-1},
                     .edge_type = gc_edges,
                     .num_corners = 3}};
                 struct grid_cell TargetCell =
@@ -533,8 +554,20 @@ int main (void) {
                                                 0.7*rad,
                                                 0.0*rad,
                                                -0.7*rad},
+                   .coordinates_xyz = (double[4*3]){-1},
                    .edge_type = gc_edges,
                    .num_corners = 4};
+
+                for (int i = 0; i < sizeof(SourceCells)/sizeof(SourceCells[0]); ++i)
+                  for (int j = 0; j < SourceCells[i].num_corners; ++j)
+                    LLtoXYZ(SourceCells[i].coordinates_x[j],
+                            SourceCells[i].coordinates_y[j],
+                            SourceCells[i].coordinates_xyz + j * 3);
+
+                for (int j = 0; j < TargetCell.num_corners; ++j)
+                  LLtoXYZ(TargetCell.coordinates_x[j],
+                          TargetCell.coordinates_y[j],
+                          TargetCell.coordinates_xyz + j * 3);
 
                 cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
                 if (compare_cells(overlap_cell[0], ref_cells[0]) ||
@@ -594,6 +627,7 @@ int main (void) {
                                      .coordinates_y = (double[]){0.5*rad,
                                                                  0.0*rad,
                                                                  0.0*rad},
+                                     .coordinates_xyz = (double[3*3]){-1},
                                      .edge_type = gc_edges,
                                      .num_corners = 3},
                                     {.coordinates_x = (double[]){ 0.0*rad,
@@ -602,8 +636,14 @@ int main (void) {
                                      .coordinates_y = (double[]){-0.5*rad,
                                                                   0.0*rad,
                                                                   0.0*rad},
+                                     .coordinates_xyz = (double[3*3]){-1},
                                      .edge_type = gc_edges,
                                      .num_corners = 3}};
+
+    for (int i = 0; i < sizeof(ref_cells)/sizeof(ref_cells[0]); ++i)
+      for (int j = 0; j < ref_cells[i].num_corners; ++j)
+        LLtoXYZ(ref_cells[i].coordinates_x[j], ref_cells[i].coordinates_y[j],
+                ref_cells[i].coordinates_xyz + j * 3);
 
     for (int src_order_a = -1; src_order_a <= 1; src_order_a += 2) {
       for (int src_order_b = -1; src_order_b <= 1; src_order_b += 2) {
@@ -619,6 +659,7 @@ int main (void) {
                     .coordinates_y = (double[]){0.0*rad,
                                                 0.5*rad,
                                                 0.0*rad},
+                    .coordinates_xyz = (double[3*3]){-1},
                     .edge_type = gc_edges,
                     .num_corners = 3},
                    {.coordinates_x = (double[]){ 0.6*rad,
@@ -627,6 +668,7 @@ int main (void) {
                     .coordinates_y = (double[]){ 0.0*rad,
                                                  0.0*rad,
                                                 -0.5*rad},
+                    .coordinates_xyz = (double[3*3]){-1},
                     .edge_type = gc_edges,
                     .num_corners = 3}};
                 struct grid_cell TargetCell =
@@ -638,8 +680,20 @@ int main (void) {
                                                 0.0*rad,
                                                -0.5*rad,
                                                 0.0*rad},
+                   .coordinates_xyz = (double[4*3]){-1},
                    .edge_type = gc_edges,
                    .num_corners = 4};
+
+                for (int i = 0; i < sizeof(SourceCells)/sizeof(SourceCells[0]); ++i)
+                  for (int j = 0; j < SourceCells[i].num_corners; ++j)
+                    LLtoXYZ(SourceCells[i].coordinates_x[j],
+                            SourceCells[i].coordinates_y[j],
+                            SourceCells[i].coordinates_xyz + j * 3);
+
+                for (int j = 0; j < TargetCell.num_corners; ++j)
+                  LLtoXYZ(TargetCell.coordinates_x[j],
+                          TargetCell.coordinates_y[j],
+                          TargetCell.coordinates_xyz + j * 3);
 
                 cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
                 if (compare_cells(overlap_cell[0], ref_cells[0]) ||
@@ -701,6 +755,7 @@ int main (void) {
                                                           0.0*rad,
                                                          -0.5*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){ 0.0*rad,
@@ -711,6 +766,7 @@ int main (void) {
                                                           0.0*rad,
                                                          -0.5*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4}},
       // reference cells
@@ -722,6 +778,7 @@ int main (void) {
                                                          0.0*rad,
                                                         -0.5*rad,
                                                          0.0*rad},
+                            .coordinates_xyz = (double[4*3]){-1},
                             .edge_type = gc_edges,
                             .num_corners = 4}},
       // number of reference cells
@@ -774,6 +831,7 @@ int main (void) {
                                                           0.0*rad,
                                                          -0.4*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){ 0.0*rad,
@@ -784,6 +842,7 @@ int main (void) {
                                                           0.0*rad,
                                                          -0.5*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4}},
       // reference cells
@@ -795,6 +854,7 @@ int main (void) {
                                                          0.0*rad,
                                                         -0.4*rad,
                                                          0.0*rad},
+                            .coordinates_xyz = (double[4*3]){-1},
                             .edge_type = gc_edges,
                             .num_corners = 4}},
       // number of reference cells
@@ -847,6 +907,7 @@ int main (void) {
                                                            0.0*rad,
                                                           -0.6*rad,
                                                            0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){ 0.0*rad,
@@ -857,6 +918,7 @@ int main (void) {
                                                           0.0*rad,
                                                          -0.5*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4}},
       // reference cells
@@ -868,6 +930,7 @@ int main (void) {
                                                          0.0*rad,
                                                         -0.5*rad,
                                                          0.0*rad},
+                            .coordinates_xyz = (double[4*3]){-1},
                             .edge_type = gc_edges,
                             .num_corners = 4}},
       // number of reference cells
@@ -919,6 +982,7 @@ int main (void) {
                                                          0.0*rad,
                                                          0.0*rad,
                                                          0.5*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){ 0.0*rad,
@@ -929,11 +993,13 @@ int main (void) {
                                                           0.0*rad,
                                                          -0.5*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = NULL,
                             .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
                             .edge_type = NULL,
                             .num_corners = 0}},
       // number of reference cells
@@ -1026,6 +1092,7 @@ int main (void) {
                                                          -22.5*rad,
                                                            0.0*rad,
                                                            0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){108.0000*rad,
@@ -1034,6 +1101,7 @@ int main (void) {
                              .coordinates_y = (double[]){ -7.2167*rad,
                                                          -19.2921*rad,
                                                          -26.5650*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -1047,6 +1115,7 @@ int main (void) {
                                                         intersections[1].lat,
                                                         intersections[2].lat,
                                                         intersections[3].lat},
+                            .coordinates_xyz = (double[5*3]){-1},
                             .edge_type = gc_edges,
                             .num_corners = 5}},
       // number of reference cells
@@ -1139,6 +1208,7 @@ int main (void) {
                                                          -0.5*rad,
                                                           0.5*rad,
                                                           0.5*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){ 0.0 *rad,
@@ -1147,6 +1217,7 @@ int main (void) {
                              .coordinates_y = (double[]){ 0.0 *rad,
                                                           0.0 *rad,
                                                          -0.75*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -1160,6 +1231,7 @@ int main (void) {
                                                         intersections[1].lat,
                                                         intersections[2].lat,
                                                         intersections[3].lat},
+                            .coordinates_xyz = (double[5*3]){-1},
                             .edge_type = gc_edges,
                             .num_corners = 5}},
       // number of reference cells
@@ -1231,6 +1303,7 @@ int main (void) {
                                                          -0.5*rad,
                                                           0.5*rad,
                                                           0.5*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){ 0.0*rad,
@@ -1241,11 +1314,13 @@ int main (void) {
                                                           0.0*rad,
                                                           0.7*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = coord_mem[0],
                             .coordinates_y = coord_mem[1],
+                            .coordinates_xyz = (double[8*3]){-1},
                             .edge_type = edge_mem,
                             .num_corners = 8}},
       // number of reference cells
@@ -1286,6 +1361,7 @@ int main (void) {
                                                          0.0*rad,
                                                          1.0*rad,
                                                          1.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){2.0*rad,
@@ -1296,11 +1372,13 @@ int main (void) {
                                                          0.0*rad,
                                                          1.0*rad,
                                                          1.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = NULL,
                             .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
                             .edge_type = NULL,
                             .num_corners = 0}},
       // number of reference cells
@@ -1366,6 +1444,7 @@ int main (void) {
                              .coordinates_y = (double[]){ 0.5*rad,
                                                           0.5*rad,
                                                          -0.5*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3},
                             {.coordinates_x = (double[]){-1.0*rad,
@@ -1376,6 +1455,7 @@ int main (void) {
                                                          -1.0*rad,
                                                           1.0*rad,
                                                           1.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4}},
       // reference cells
@@ -1389,6 +1469,7 @@ int main (void) {
                                                         intersections[1].lat,
                                                         intersections[1].lat,
                                                         intersections[0].lat},
+                            .coordinates_xyz = (double[5*3]){-1},
                             .edge_type = gc_edges,
                             .num_corners = 5}},
       // number of reference cells
@@ -1426,6 +1507,7 @@ int main (void) {
                              .coordinates_y = (double[]){0.0*rad,
                                                          0.0*rad,
                                                          1.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3},
                             {.coordinates_x = (double[]){ 0.0*rad,
@@ -1434,11 +1516,13 @@ int main (void) {
                              .coordinates_y = (double[]){ 0.0*rad,
                                                           0.0*rad,
                                                          -0.5*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = NULL,
                             .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
                             .edge_type = NULL,
                             .num_corners = 0}},
       // number of reference cells
@@ -1458,6 +1542,7 @@ int main (void) {
                              .coordinates_y = (double[]){ 65.0*rad,
                                                           65.0*rad,
                                                           90.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3},
                             {.coordinates_x = (double[]){180.0*rad,
@@ -1466,11 +1551,13 @@ int main (void) {
                              .coordinates_y = (double[]){ 70.0*rad,
                                                           70.0*rad,
                                                           90.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = NULL,
                             .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
                             .edge_type = NULL,
                             .num_corners = 0}},
       // number of reference cells
@@ -1510,6 +1597,7 @@ int main (void) {
                                                          -1.0*rad,
                                                           0.0*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-0.5*rad,
@@ -1520,6 +1608,7 @@ int main (void) {
                                                          -0.5*rad,
                                                           0.5*rad,
                                                           0.5*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4}},
       // reference cells
@@ -1531,6 +1620,7 @@ int main (void) {
                                                          0.0*rad,
                                                         -0.5*rad,
                                                         -0.5*rad,},
+                            .coordinates_xyz = (double[4*3]){-1},
                             .edge_type = latlon_edges,
                             .num_corners = 4}},
       // number of reference cells
@@ -1570,6 +1660,7 @@ int main (void) {
                                                          -1.0*rad,
                                                           0.0*rad,
                                                           0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-0.5*rad,
@@ -1580,6 +1671,7 @@ int main (void) {
                                                          -0.5*rad,
                                                           0.5*rad,
                                                           0.5*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4}},
       // reference cells
@@ -1591,6 +1683,7 @@ int main (void) {
                                                          0.0*rad,
                                                         -0.5*rad,
                                                         -0.5*rad,},
+                            .coordinates_xyz = (double[4*3]){-1},
                             .edge_type = latlon_edges,
                             .num_corners = 4}},
       // number of reference cells
@@ -1646,6 +1739,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -1654,6 +1748,7 @@ int main (void) {
                              .coordinates_y = (double[]){ 39.0*rad,
                                                           22.0*rad,
                                                           39.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -1661,6 +1756,7 @@ int main (void) {
                                                         -intersection.lon},
                             .coordinates_y = (double[]){intersection.lat,
                                                         intersection.lat},
+                            .coordinates_xyz = (double[2*3]){-1},
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             GREAT_CIRCLE},
                             .num_corners = 2},
@@ -1668,6 +1764,7 @@ int main (void) {
                                                         -intersection.lon},
                             .coordinates_y = (double[]){intersection.lat,
                                                         intersection.lat},
+                            .coordinates_xyz = (double[2*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE},
                             .num_corners = 2}},
@@ -1724,6 +1821,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -1732,6 +1830,7 @@ int main (void) {
                              .coordinates_y = (double[]){ 40.0*rad,
                                                           22.0*rad,
                                                           39.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -1739,6 +1838,7 @@ int main (void) {
                                                         intersection.lon},
                             .coordinates_y = (double[]){ 40.0*rad,
                                                         intersection.lat},
+                            .coordinates_xyz = (double[2*3]){-1},
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             GREAT_CIRCLE},
                             .num_corners = 2},
@@ -1746,6 +1846,7 @@ int main (void) {
                                                         intersection.lon},
                             .coordinates_y = (double[]){ 40.0*rad,
                                                         intersection.lat},
+                            .coordinates_xyz = (double[2*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE},
                             .num_corners = 2}},
@@ -1814,6 +1915,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-19.0*rad,
@@ -1822,6 +1924,7 @@ int main (void) {
                              .coordinates_y = (double[]){59.0*rad,
                                                          80.0*rad,
                                                          59.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -1837,6 +1940,7 @@ int main (void) {
                                                         60.0*rad,
                                                         60.0*rad,
                                                         59.0*rad},
+                            .coordinates_xyz = (double[6*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -1856,6 +1960,7 @@ int main (void) {
                                                         59.0*rad,
                                                         60.0*rad,
                                                         60.0*rad},
+                            .coordinates_xyz = (double[6*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -1929,6 +2034,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -1937,6 +2043,7 @@ int main (void) {
                              .coordinates_y = (double[]){60.0*rad,
                                                          80.0*rad,
                                                          59.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -1946,6 +2053,7 @@ int main (void) {
                             .coordinates_y = (double[]){60.0*rad,
                                                         intersections[0].lat,
                                                         intersections[1].lat},
+                            .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             LON_CIRCLE},
@@ -2029,6 +2137,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -2037,6 +2146,7 @@ int main (void) {
                              .coordinates_y = (double[]){60.0*rad,
                                                          40.0*rad,
                                                          59.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -2048,6 +2158,7 @@ int main (void) {
                                                         intersections[1].lat,
                                                         intersections[2].lat,
                                                         60.0*rad},
+                            .coordinates_xyz = (double[4*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LON_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -2106,6 +2217,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -2114,6 +2226,7 @@ int main (void) {
                              .coordinates_y = (double[]){39.0*rad,
                                                          39.0*rad,
                                                          20.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -2121,6 +2234,7 @@ int main (void) {
                                                         -intersection.lon},
                             .coordinates_y = (double[]){40.0*rad,
                                                         40.0*rad},
+                            .coordinates_xyz = (double[2*3]){-1},
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             GREAT_CIRCLE},
                             .num_corners = 2},
@@ -2128,6 +2242,7 @@ int main (void) {
                                                         -intersection.lon},
                             .coordinates_y = (double[]){40.0*rad,
                                                         40.0*rad},
+                            .coordinates_xyz = (double[2*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE},
                             .num_corners = 2}},
@@ -2208,6 +2323,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -2216,6 +2332,7 @@ int main (void) {
                              .coordinates_y = (double[]){39.0*rad,
                                                          39.0*rad,
                                                          50.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -2227,6 +2344,7 @@ int main (void) {
                                                         40.0*rad,
                                                         40.0*rad,
                                                         intersections[2].lat},
+                            .coordinates_xyz = (double[4*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -2270,6 +2388,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -2278,6 +2397,7 @@ int main (void) {
                              .coordinates_y = (double[]){ 40.0*rad,
                                                           20.0*rad,
                                                           40.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -2285,6 +2405,7 @@ int main (void) {
                                                          20.0*rad},
                             .coordinates_y = (double[]){40.0*rad,
                                                         40.0*rad},
+                            .coordinates_xyz = (double[2*3]){-1},
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             GREAT_CIRCLE},
                             .num_corners = 2},
@@ -2292,6 +2413,7 @@ int main (void) {
                                                          20.0*rad},
                             .coordinates_y = (double[]){40.0*rad,
                                                         40.0*rad},
+                            .coordinates_xyz = (double[2*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE},
                             .num_corners = 2}},
@@ -2333,6 +2455,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -2341,6 +2464,7 @@ int main (void) {
                              .coordinates_y = (double[]){ 40.0*rad,
                                                           50.0*rad,
                                                           40.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -2350,6 +2474,7 @@ int main (void) {
                             .coordinates_y = (double[]){40.0*rad,
                                                         40.0*rad,
                                                         50.0*rad},
+                            .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             GREAT_CIRCLE},
@@ -2392,6 +2517,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -2400,6 +2526,7 @@ int main (void) {
                              .coordinates_y = (double[]){ 60.0*rad,
                                                           50.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -2409,6 +2536,7 @@ int main (void) {
                             .coordinates_y = (double[]){60.0*rad,
                                                         60.0*rad,
                                                         50.0*rad},
+                            .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             GREAT_CIRCLE},
@@ -2451,6 +2579,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -2459,6 +2588,7 @@ int main (void) {
                              .coordinates_y = (double[]){ 60.0*rad,
                                                           70.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -2466,6 +2596,7 @@ int main (void) {
                                                          20.0*rad},
                             .coordinates_y = (double[]){60.0*rad,
                                                         60.0*rad},
+                            .coordinates_xyz = (double[2*3]){-1},
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             GREAT_CIRCLE},
                             .num_corners = 2},
@@ -2473,6 +2604,7 @@ int main (void) {
                                                          20.0*rad},
                             .coordinates_y = (double[]){60.0*rad,
                                                         60.0*rad},
+                            .coordinates_xyz = (double[2*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE},
                             .num_corners = 2}},
@@ -2514,6 +2646,7 @@ int main (void) {
                                                          -40.0*rad,
                                                          -60.0*rad,
                                                          -60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -2522,6 +2655,7 @@ int main (void) {
                              .coordinates_y = (double[]){-40.0*rad,
                                                          -50.0*rad,
                                                          -40.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -2531,6 +2665,7 @@ int main (void) {
                             .coordinates_y = (double[]){-40.0*rad,
                                                         -40.0*rad,
                                                         -50.0*rad},
+                            .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = gc_edges,
                             .num_corners = 3}},
       // number of reference cells
@@ -2586,6 +2721,7 @@ int main (void) {
                                                          60.0*rad,
                                                          40.0*rad,
                                                          40.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-15.0*rad,
@@ -2594,6 +2730,7 @@ int main (void) {
                              .coordinates_y = (double[]){59.0*rad,
                                                          45.0*rad,
                                                          60.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -2605,6 +2742,7 @@ int main (void) {
                                                         60.0*rad,
                                                         45.0*rad,
                                                         59.0*rad},
+                            .coordinates_xyz = (double[4*3]){-1},
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -2672,6 +2810,7 @@ int main (void) {
                                                          60.0*rad,
                                                          59.0*rad,
                                                          59.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -2680,6 +2819,7 @@ int main (void) {
                              .coordinates_y = (double[]){58.5*rad,
                                                          40.0*rad,
                                                          58.5*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -2691,6 +2831,7 @@ int main (void) {
                                                         60.0*rad,
                                                         60.0*rad,
                                                         59.0*rad},
+                            .coordinates_xyz = (double[4*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -2761,6 +2902,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -2769,6 +2911,7 @@ int main (void) {
                              .coordinates_y = (double[]){59.0*rad,
                                                          80.0*rad,
                                                          59.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -2784,6 +2927,7 @@ int main (void) {
                                                         60.0*rad,
                                                         60.0*rad,
                                                         59.0*rad},
+                            .coordinates_xyz = (double[6*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -2803,6 +2947,7 @@ int main (void) {
                                                         59.0*rad,
                                                         60.0*rad,
                                                         60.0*rad},
+                            .coordinates_xyz = (double[6*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -2863,6 +3008,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -2871,6 +3017,7 @@ int main (void) {
                              .coordinates_y = (double[]){59.0*rad,
                                                          50.0*rad,
                                                          59.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -2884,6 +3031,7 @@ int main (void) {
                                                         59.0*rad,
                                                         50.0*rad,
                                                         59.0*rad},
+                            .coordinates_xyz = (double[5*3]){-1},
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -2943,6 +3091,7 @@ int main (void) {
                                                           20.0*rad,
                                                          -20.0*rad,
                                                          -20.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-19.0*rad,
@@ -2953,6 +3102,7 @@ int main (void) {
                                                          -19.0*rad,
                                                          -19.0*rad,
                                                           19.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4}},
       // reference cells
@@ -2972,6 +3122,7 @@ int main (void) {
                                                         -20.0*rad,
                                                         -20.0*rad,
                                                         -19.0*rad},
+                            .coordinates_xyz = (double[8*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -3034,6 +3185,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-40.0*rad,
@@ -3042,6 +3194,7 @@ int main (void) {
                              .coordinates_y = (double[]){ 45.0*rad,
                                                           45.0*rad,
                                                           55.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -3051,6 +3204,7 @@ int main (void) {
                             .coordinates_y = (double[]){intersection.lat,
                                                         55.0*rad,
                                                         45.0*rad},
+                            .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = (enum edge_type[]){LON_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             GREAT_CIRCLE},
@@ -3094,6 +3248,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-10.0*rad,
@@ -3102,6 +3257,7 @@ int main (void) {
                              .coordinates_y = (double[]){ 40.0*rad,
                                                           30.0*rad,
                                                           50.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -3111,6 +3267,7 @@ int main (void) {
                             .coordinates_y = (double[]){40.0*rad,
                                                         50.0*rad,
                                                         40.0*rad},
+                            .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             LAT_CIRCLE},
@@ -3181,6 +3338,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -3189,6 +3347,7 @@ int main (void) {
                              .coordinates_y = (double[]){61.0*rad,
                                                          80.0*rad,
                                                          59.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -3198,6 +3357,7 @@ int main (void) {
                             .coordinates_y = (double[]){60.0*rad,
                                                         intersections[0].lat,
                                                         intersections[1].lat},
+                            .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             LON_CIRCLE},
@@ -3267,6 +3427,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-20.0*rad,
@@ -3275,6 +3436,7 @@ int main (void) {
                              .coordinates_y = (double[]){30.0*rad,
                                                          30.0*rad,
                                                          intersections[0].lat},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -3284,6 +3446,7 @@ int main (void) {
                              .coordinates_y = (double[]){intersections[0].lat,
                                                          40.0*rad,
                                                          40.0*rad},
+                            .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE,
                                                             GREAT_CIRCLE},
@@ -3377,6 +3540,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-21.0*rad,
@@ -3385,6 +3549,7 @@ int main (void) {
                              .coordinates_y = (double[]){59.0*rad,
                                                          70.0*rad,
                                                          59.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -3404,6 +3569,7 @@ int main (void) {
                                                         60.0*rad,
                                                         intersections[1].lat,
                                                         intersections[0].lat},
+                            .coordinates_xyz = (double[8*3]){-1},
                             .edge_type = (enum edge_type[]){LON_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             LAT_CIRCLE,
@@ -3433,6 +3599,7 @@ int main (void) {
                                                         intersections[0].lat,
                                                         60.0*rad,
                                                         60.0*rad},
+                            .coordinates_xyz = (double[10*3]){-1},
                             .edge_type = (enum edge_type[]){LON_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             LAT_CIRCLE,
@@ -3460,6 +3627,7 @@ int main (void) {
                                                         intersections[0].lat,
                                                         60.0*rad,
                                                         60.0*rad},
+                            .coordinates_xyz = (double[8*3]){-1},
                             .edge_type = (enum edge_type[]){LON_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             LAT_CIRCLE,
@@ -3547,6 +3715,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-21.0*rad,
@@ -3555,6 +3724,7 @@ int main (void) {
                              .coordinates_y = (double[]){59.0*rad,
                                                          70.0*rad,
                                                          59.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -3570,6 +3740,7 @@ int main (void) {
                                                         60.0*rad,
                                                         60.0*rad,
                                                         intersections[2].lat},
+                            .coordinates_xyz = (double[9*3]){-1},
                             .edge_type = (enum edge_type[]){LON_CIRCLE,
                                                             LAT_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -3593,6 +3764,7 @@ int main (void) {
                                                         intersections[2].lat,
                                                         60.0*rad,
                                                         60.0*rad},
+                            .coordinates_xyz = (double[8*3]){-1},
                             .edge_type = (enum edge_type[]){LON_CIRCLE,
                                                             LAT_CIRCLE,
                                                             LAT_CIRCLE,
@@ -3614,6 +3786,7 @@ int main (void) {
                                                         intersections[2].lat,
                                                         60.0*rad,
                                                         60.0*rad},
+                            .coordinates_xyz = (double[6*3]){-1},
                             .edge_type = (enum edge_type[]){LON_CIRCLE,
                                                             LAT_CIRCLE,
                                                             LON_CIRCLE,
@@ -3699,6 +3872,7 @@ int main (void) {
                                                           40.0*rad,
                                                           60.0*rad,
                                                           60.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){-21.0*rad,
@@ -3707,6 +3881,7 @@ int main (void) {
                              .coordinates_y = (double[]){59.0*rad,
                                                          50.0*rad,
                                                          59.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -3724,6 +3899,7 @@ int main (void) {
                                                         intersections[2].lat,
                                                         intersections[1].lat,
                                                         60.0*rad},
+                            .coordinates_xyz = (double[7*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LON_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -3771,6 +3947,7 @@ int main (void) {
                                                            0.0*rad,
                                                            5.0*rad,
                                                            5.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){240.0*rad,
@@ -3781,11 +3958,13 @@ int main (void) {
                                                          -10.0*rad,
                                                            0.0*rad,
                                                            0.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = NULL,
                             .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
                             .edge_type = NULL,
                             .num_corners = 0}},
       // number of reference cells
@@ -3825,6 +4004,7 @@ int main (void) {
                              .coordinates_y = (double[]){-1.0*rad,
                                                           1.0*rad,
                                                           1.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3},
                             {.coordinates_x = (double[]){0.0*rad,
@@ -3835,11 +4015,13 @@ int main (void) {
                                                          0.0*rad,
                                                          2.0*rad,
                                                          2.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = NULL,
                             .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
                             .edge_type = NULL,
                             .num_corners = 0}},
       // number of reference cells
@@ -3874,6 +4056,7 @@ int main (void) {
                              .coordinates_y = (double[]){85.0*rad,
                                                          90.0*rad,
                                                          85.0*rad},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3},
                             {.coordinates_x = (double[]){ 1.0*rad,
@@ -3884,6 +4067,7 @@ int main (void) {
                                                          80.0*rad,
                                                          90.0*rad,
                                                          90.0*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4}},
       // reference cells
@@ -3893,6 +4077,7 @@ int main (void) {
                             .coordinates_y = (double[]){intersection.lat,
                                                         85.0*rad,
                                                         90.0*rad},
+                            .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             LON_CIRCLE},
@@ -3968,6 +4153,7 @@ int main (void) {
                                                          -0.88357293382212931387,
                                                          -0.85902924121595902740,
                                                          -0.85902924121595902740},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){ 0.47953965147452792817,
@@ -3976,6 +4162,7 @@ int main (void) {
                              .coordinates_y = (double[]){-0.90109638077934106626,
                                                          -0.88440597750634275531,
                                                          -0.88122392525212978054},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -3989,6 +4176,7 @@ int main (void) {
                                                         intersections[1].lat,
                                                         intersections[2].lat,
                                                         intersections[3].lat},
+                            .coordinates_xyz = (double[5*3]){-1},
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             LON_CIRCLE,
@@ -4066,6 +4254,7 @@ int main (void) {
                                                          -89.6*rad,
                                                          -89.5*rad,
                                                          -89.5*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){180.00*rad,
@@ -4076,6 +4265,7 @@ int main (void) {
                                                          -89.75*rad,
                                                          -89.50*rad,
                                                          -89.50*rad},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 4}},
       // reference cells
@@ -4089,6 +4279,7 @@ int main (void) {
                                                         intersections[1].lat,
                                                         intersections[2].lat,
                                                         intersections[3].lat},
+                            .coordinates_xyz = (double[5*3]){-1},
                             .edge_type = gc_edges,
                             .num_corners = 5}},
       // number of reference cells
@@ -4138,7 +4329,7 @@ int main (void) {
                                                          -0.76085447079128,
                                                          -0.73631077818511,
                                                          -0.73631077818511},
-
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){1.20552692320133,
@@ -4147,6 +4338,7 @@ int main (void) {
                              .coordinates_y = (double[]){-0.76075226373764,
                                                          -0.82925269516665,
                                                          -0.76075226373763},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
@@ -4156,6 +4348,7 @@ int main (void) {
                             .coordinates_y = (double[]){-0.76075226373764,
                                                         intersections[0].lat,
                                                         intersections[1].lat},
+                            .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE,
                                                             GREAT_CIRCLE},
@@ -4168,6 +4361,7 @@ int main (void) {
                                                         intersections[0].lat,
                                                         -0.76085447079128,
                                                         intersections[1].lat},
+                            .coordinates_xyz = (double[4*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE,
                                                             LAT_CIRCLE,
@@ -4188,16 +4382,18 @@ int main (void) {
 
       (struct grid_cell[2]){{.coordinates_x = (double[]){0, 0, 0, 0},
                              .coordinates_y = (double[]){0, 0, 0, 0},
-
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4},
                             {.coordinates_x = (double[]){0, 0, 0},
                              .coordinates_y = (double[]){0, 0, 0},
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = NULL,
                             .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
                             .edge_type = NULL,
                             .num_corners = 0}},
       // number of reference cells
@@ -4217,7 +4413,7 @@ int main (void) {
                              .coordinates_y = (double[]){-1.5418135425481947,
                                                          -1.5707963262077691,
                                                          -1.5418135428532602},
-
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3},
                             {.coordinates_x = (double[]){1.2517283229146832,
@@ -4228,11 +4424,13 @@ int main (void) {
                                                          -1.5707963267948966,
                                                          -1.5462526341887264,
                                                          -1.5462526341887264},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = NULL,
                             .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
                             .edge_type = NULL,
                             .num_corners = 0}},
       // number of reference cells
@@ -4280,7 +4478,7 @@ int main (void) {
                              .coordinates_y = (double[]){-1.5418135425481947,
                                                          -1.5707963262077691,
                                                          -1.5418135428532602},
-
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3},
                             {.coordinates_x = (double[]){ 3.1170489609836229,
@@ -4291,6 +4489,7 @@ int main (void) {
                                                          -1.5462526341887264,
                                                          -1.5217089415825560,
                                                          -1.5217089415825560},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4}},
       // reference cells
@@ -4302,6 +4501,7 @@ int main (void) {
                                                         intersections[0].lat,
                                                         -1.5418135425481947,
                                                         intersections[1].lat},
+                            .coordinates_xyz = (double[4*3]){-1},
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -4351,7 +4551,7 @@ int main (void) {
                              .coordinates_y = (double[]){1.5418206553283160,
                                                          1.5707871564758291,
                                                          1.5418209335124486},
-
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3},
                             {.coordinates_x = (double[]){0.0000000000000000,
@@ -4362,6 +4562,7 @@ int main (void) {
                                                          1.5462526341887264,
                                                          1.5707963267948966,
                                                          1.5707963267948966},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4}},
       // reference cells
@@ -4371,6 +4572,7 @@ int main (void) {
                             .coordinates_y = (double[]){M_PI_2,
                                                         intersections[0].lat,
                                                         intersections[1].lat},
+                            .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = (enum edge_type[]){LON_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             LON_CIRCLE},
@@ -4419,7 +4621,7 @@ int main (void) {
                              .coordinates_y = (double[]){-0.0311624518327736,
                                                           0.0000000043633749,
                                                          -0.0338654325037920},
-
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3},
                             {.coordinates_x = (double[]){4.0742529726242633,
@@ -4430,6 +4632,7 @@ int main (void) {
                                                          0.0000000000000000,
                                                          0.0245436926061703,
                                                          0.0245436926061703},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4}},
       // reference cells
@@ -4439,6 +4642,7 @@ int main (void) {
                             .coordinates_y = (double[]){0.0000000043633749,
                                                         0.0000000000000000,
                                                         0.0000000000000000},
+                            .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                             LAT_CIRCLE,
                                                             GREAT_CIRCLE},
@@ -4487,7 +4691,7 @@ int main (void) {
                              .coordinates_y = (double[]){-0.9805860393425995,
                                                          -1.0172219678978514,
                                                          -0.9979427097227050},
-
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3},
                             {.coordinates_x = (double[]){ 3.1170489609836229,
@@ -4498,6 +4702,7 @@ int main (void) {
                                                          -1.0062913968529805,
                                                          -0.9817477042468103,
                                                          -0.9817477042468103},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4}},
       // reference cells
@@ -4509,6 +4714,7 @@ int main (void) {
                                                         -1.0062913968529805,
                                                         -1.0062913968529805,
                                                         -0.9817477042468103},
+                            .coordinates_xyz = (double[4*3]){-1},
                             .edge_type = (enum edge_type[]){LON_CIRCLE,
                                                             LAT_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -4532,7 +4738,7 @@ int main (void) {
                              .coordinates_y = (double[]){-1.5418135420482968,
                                                          -1.5707963262077691,
                                                          -1.5418135425481947},
-
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3},
                             {.coordinates_x = (double[]){ 1.0799224746714915,
@@ -4543,11 +4749,13 @@ int main (void) {
                                                          -1.5707963267948966,
                                                          -1.5462526341887264,
                                                          -1.5462526341887264},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = NULL,
                             .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
                             .edge_type = NULL,
                             .num_corners = 0}},
       // number of reference cells
@@ -4568,7 +4776,7 @@ int main (void) {
                              .coordinates_y = (double[]){-1.5418135425481947,
                                                          -1.5707963262077691,
                                                          -1.5418135428532602},
-
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3},
                             {.coordinates_x = (double[]){1.5707963267948966,
@@ -4579,11 +4787,13 @@ int main (void) {
                                                          -1.5707963267948966,
                                                          -1.5462526341887264,
                                                          -1.5462526341887264},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = NULL,
                             .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
                             .edge_type = NULL,
                             .num_corners = 0}},
       // number of reference cells
@@ -4630,7 +4840,7 @@ int main (void) {
                              .coordinates_y = (double[]){1.54180416508220,
                                                          1.57078715647583,
                                                          1.54181036404629},
-
+                             .coordinates_xyz = (double[3*3]){-1},
                              .edge_type = gc_edges,
                              .num_corners = 3},
                             {.coordinates_x = (double[]){0.90811662642830,
@@ -4641,6 +4851,7 @@ int main (void) {
                                                          1.52170894158256,
                                                          1.54625263418873,
                                                          1.54625263418873},
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = latlon_edges,
                              .num_corners = 4}},
       // reference cells
@@ -4650,6 +4861,7 @@ int main (void) {
                             .coordinates_y = (double[]){1.54625263418873,
                                                         intersections[0].lat,
                                                         intersections[1].lat},
+                            .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             LON_CIRCLE},
@@ -4662,6 +4874,7 @@ int main (void) {
                                                         1.54625263418873,
                                                         intersections[0].lat,
                                                         intersections[1].lat},
+                            .coordinates_xyz = (double[4*3]){-1},
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             LAT_CIRCLE,
                                                             GREAT_CIRCLE,
@@ -4694,6 +4907,10 @@ int compare_cells(struct grid_cell a, struct grid_cell b) {
 
         int j = (a.num_corners + start + order * i) % a.num_corners;
 
+        if (get_vector_angle(a.coordinates_xyz + i * 3,
+                             b.coordinates_xyz + j * 3) > tol)
+          ++differences;
+
         if (fabs(a.coordinates_y[i] - b.coordinates_y[j]) > tol)
           ++differences;
         else if ((fabs(fabs(a.coordinates_y[i]) - 90.0*rad) > tol) &&
@@ -4716,16 +4933,24 @@ void test_clipping(struct grid_cell cells[2],
 
   int order[2], start[2];
   double mem_dummy[2][2][128];
+  double mem_dummy_[2][128*3];
   enum edge_type edge_dummy[2][128];
   struct grid_cell test_cells[2] ={{.coordinates_x = mem_dummy[0][0],
                                     .coordinates_y = mem_dummy[0][1],
+                                    .coordinates_xyz = mem_dummy_[0],
                                     .edge_type = edge_dummy[0],
                                     .num_corners = cells[0].num_corners},
                                    {.coordinates_x = mem_dummy[1][0],
                                     .coordinates_y = mem_dummy[1][1],
+                                    .coordinates_xyz = mem_dummy_[1],
                                     .edge_type = edge_dummy[1],
                                     .num_corners = cells[1].num_corners}},
                    overlap_cell;
+
+  for (int i = 0; i < num_ref_cells; ++i)
+    for (int j = 0; j < ref_cells[i].num_corners; ++j)
+      LLtoXYZ(ref_cells[i].coordinates_x[j], ref_cells[i].coordinates_y[j],
+              ref_cells[i].coordinates_xyz + j * 3);
 
   init_grid_cell(&overlap_cell);
 
@@ -4739,6 +4964,8 @@ void test_clipping(struct grid_cell cells[2],
               int j = (cells[k].num_corners+start[k]+i*order[k])%cells[k].num_corners;
               test_cells[k].coordinates_x[i] = cells[k].coordinates_x[j];
               test_cells[k].coordinates_y[i] = cells[k].coordinates_y[j];
+              LLtoXYZ(cells[k].coordinates_x[j], cells[k].coordinates_y[j],
+                      test_cells[k].coordinates_xyz + i * 3);
               j = (cells[k].num_corners + j - (order[k] < 0))%cells[k].num_corners;
               test_cells[k].edge_type[i] = cells[k].edge_type[j];
             }

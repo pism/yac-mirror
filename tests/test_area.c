@@ -52,14 +52,23 @@ int main (void) {
 
   struct grid_cell Quin = {.coordinates_x = NULL,
                            .coordinates_y = NULL,
+                           .coordinates_xyz = (double[]){-1,-1,-1,-1,-1,
+                                                         -1,-1,-1,-1,-1,
+                                                         -1,-1,-1,-1,-1},
                            .edge_type = edge_types,
                            .num_corners = 5};
   struct grid_cell Quad = {.coordinates_x = NULL,
                            .coordinates_y = NULL,
+                           .coordinates_xyz = (double[]){-1,-1,-1,-1,
+                                                         -1,-1,-1,-1,
+                                                         -1,-1,-1,-1},
                            .edge_type = edge_types,
                            .num_corners = 4};
   struct grid_cell Tri = {.coordinates_x = NULL,
                           .coordinates_y = NULL,
+                          .coordinates_xyz = (double[]){-1,-1,-1,
+                                                        -1,-1,-1,
+                                                        -1,-1,-1},
                           .edge_type = edge_types,
                           .num_corners = 3};
 
@@ -89,6 +98,9 @@ int main (void) {
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
+    for (int i = 0; i < Quad.num_corners; ++i)
+      LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
+              Quad.coordinates_xyz+i*3);
 
     area = cell_approx_area ( Quad );
 #ifdef VERBOSE
@@ -124,6 +136,9 @@ int main (void) {
 
     Tri.coordinates_x = coordinates_x;
     Tri.coordinates_y = coordinates_y;
+    for (int i = 0; i < Tri.num_corners; ++i)
+      LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
+              Tri.coordinates_xyz+i*3);
 
     area = cell_approx_area ( Tri );
 #ifdef VERBOSE
@@ -171,6 +186,9 @@ int main (void) {
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
+    for (int i = 0; i < Quad.num_corners; ++i)
+      LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
+              Quad.coordinates_xyz+i*3);
 
     area = cell_approx_area ( Quad );
 #ifdef VERBOSE
@@ -211,6 +229,9 @@ int main (void) {
 
     Tri.coordinates_x = coordinates_x;
     Tri.coordinates_y = coordinates_y;
+    for (int i = 0; i < Tri.num_corners; ++i)
+      LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
+              Tri.coordinates_xyz+i*3);
 
     area = cell_approx_area ( Tri );
 #ifdef VERBOSE
@@ -249,6 +270,9 @@ int main (void) {
 
     Tri.coordinates_x = coordinates_x;
     Tri.coordinates_y = coordinates_y;
+    for (int i = 0; i < Tri.num_corners; ++i)
+      LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
+              Tri.coordinates_xyz+i*3);
 
     area = cell_approx_area ( Tri );
 #ifdef VERBOSE
@@ -301,6 +325,9 @@ int main (void) {
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
+    for (int i = 0; i < Quad.num_corners; ++i)
+      LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
+              Quad.coordinates_xyz+i*3);
 
     area = cell_approx_area ( Quad );
 #ifdef VERBOSE
@@ -335,6 +362,9 @@ int main (void) {
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
+    for (int i = 0; i < Quad.num_corners; ++i)
+      LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
+              Quad.coordinates_xyz+i*3);
 
     area = cell_approx_area ( Quad );
 #ifdef VERBOSE
@@ -369,6 +399,9 @@ int main (void) {
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
+    for (int i = 0; i < Quad.num_corners; ++i)
+      LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
+              Quad.coordinates_xyz+i*3);
 
     area = cell_approx_area ( Quad );
 #ifdef VERBOSE
@@ -405,6 +438,9 @@ int main (void) {
 
     Quin.coordinates_x = coordinates_x;
     Quin.coordinates_y = coordinates_y;
+    for (int i = 0; i < Quin.num_corners; ++i)
+      LLtoXYZ(Quin.coordinates_x[i], Quin.coordinates_y[i],
+              Quin.coordinates_xyz+i*3);
 
     area = cell_approx_area ( Quin );
 #ifdef VERBOSE
@@ -458,6 +494,13 @@ int main (void) {
       coordinates_x[0][1] = (1-dx[i])*rad;
       coordinates_x[1][0] = (1-dx[i])*rad;
 
+      for (int i = 0; i < Tri.num_corners; ++i)
+        LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
+                Tri.coordinates_xyz+i*3);
+      for (int i = 0; i < Quad.num_corners; ++i)
+        LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
+                Quad.coordinates_xyz+i*3);
+
       double partial_area = girards_area(Quad) + girards_area(Tri);
 
       if (fabs(base_area - partial_area) >= area_tol)
@@ -477,6 +520,9 @@ int main (void) {
 
     Tri.coordinates_x = coordinates_x;
     Tri.coordinates_y = coordinates_y;
+    for (int i = 0; i < Tri.num_corners; ++i)
+      LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
+              Tri.coordinates_xyz+i*3);
 
     area = girards_area(Tri);
 
@@ -529,6 +575,10 @@ int main (void) {
         coordinates_y[2] = edge_length_deg*rad;
         coordinates_y[3] = edge_length_deg*rad;
 
+        for (int i = 0; i < Quad.num_corners; ++i)
+          LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
+                  Quad.coordinates_xyz+i*3);
+
         double g_area = girards_area(Quad) * 1.0e6;
         double p_area = cell3d_area(Quad) * 1.0e6;
         double t_area = edge_length_m * edge_length_m;
@@ -556,8 +606,13 @@ int main (void) {
       enum edge_type edge_types[2] = {GREAT_CIRCLE, LAT_CIRCLE};
       struct grid_cell cell = {.coordinates_x = coordinates_x,
                                .coordinates_y = coordinates_y,
+                               .coordinates_xyz = (double[2*3]){-1},
                                .edge_type = edge_types,
                                .num_corners = 2};
+
+      for (int i = 0; i < cell.num_corners; ++i)
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                cell.coordinates_xyz+i*3);
 
       // compute reference area
       double ref_area;
@@ -568,6 +623,7 @@ int main (void) {
         enum edge_type edge_types[3] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
         struct grid_cell cell = {.coordinates_x = coordinates_x,
                                  .coordinates_y = coordinates_y,
+                                 .coordinates_xyz = (double[3*3]){-1},
                                  .edge_type = edge_types,
                                  .num_corners = 3};
 
@@ -586,6 +642,9 @@ int main (void) {
                         (1 - cos(M_PI_2 - coordinates_y[0]));
             coordinates_y[2] = 90.0 * rad;
           }
+          for (int i = 0; i < cell.num_corners; ++i)
+            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                    cell.coordinates_xyz+i*3);
           ref_area *= EarthRadius * EarthRadius;
           ref_area -= huiliers_area(cell);
         }
@@ -611,8 +670,13 @@ int main (void) {
       for (int y = 0; y < 2; ++y) {
         struct grid_cell cell = {.coordinates_x = coordinates_x[x],
                                  .coordinates_y = coordinates_y[y],
+                                 .coordinates_xyz = (double[4*3]){-1},
                                  .edge_type = edge_types,
                                  .num_corners = 4};
+
+        for (int i = 0; i < cell.num_corners; ++i)
+          LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                  cell.coordinates_xyz+i*3);
 
         test_area(cell, ref_area, pole_area);
         test_area(cell, ref_area, huiliers_area);
@@ -630,8 +694,13 @@ int main (void) {
     enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
     struct grid_cell cell = {.coordinates_x = coordinates_x,
                              .coordinates_y = coordinates_y,
+                             .coordinates_xyz = (double[4*3]){-1},
                              .edge_type = edge_types,
                              .num_corners = 4};
+
+    for (int i = 0; i < cell.num_corners; ++i)
+      LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+              cell.coordinates_xyz+i*3);
 
     test_area(cell, ref_area, pole_area);
     test_area(cell, ref_area, huiliers_area);
@@ -649,8 +718,13 @@ int main (void) {
       enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
       struct grid_cell cell = {.coordinates_x = coordinates_x,
                                .coordinates_y = coordinates_y[i],
+                               .coordinates_xyz = (double[4*3]){-1},
                                .edge_type = edge_types,
                                .num_corners = 4};
+
+      for (int i = 0; i < cell.num_corners; ++i)
+        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                cell.coordinates_xyz+i*3);
 
       test_area(cell, ref_area, pole_area);
       test_area(cell, ref_area, huiliers_area);
@@ -692,10 +766,14 @@ int main (void) {
                                          .coordinates_y = (double[]){59.0*rad,
                                                                      60.0*rad,
                                                                      60.0*rad},
+                                         .coordinates_xyz = (double[3*3]){-1},
                                          .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                                          LAT_CIRCLE,
                                                                          GREAT_CIRCLE},
                                          .num_corners = 3}; // this cell is convex
+    for (int i = 0; i < partial_ref_cell.num_corners; ++i)
+      LLtoXYZ(partial_ref_cell.coordinates_x[i], partial_ref_cell.coordinates_y[i],
+              partial_ref_cell.coordinates_xyz+i*3);
     double partial_area = pole_area(partial_ref_cell);
 
     if (fabs(partial_area - huiliers_area(partial_ref_cell)) > area_tol)
@@ -715,6 +793,7 @@ int main (void) {
                                                               60.0*rad,
                                                               60.0*rad,
                                                               59.0*rad},
+                                  .coordinates_xyz = (double[6*3]){-1},
                                   .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                                   LAT_CIRCLE,
                                                                   GREAT_CIRCLE,
@@ -734,6 +813,7 @@ int main (void) {
                                                               59.0*rad,
                                                               60.0*rad,
                                                               60.0*rad},
+                                  .coordinates_xyz = (double[6*3]){-1},
                                   .edge_type = (enum edge_type[]){GREAT_CIRCLE,
                                                                   LAT_CIRCLE,
                                                                   GREAT_CIRCLE,
@@ -743,6 +823,9 @@ int main (void) {
                                   .num_corners = 6}};
 
     for (int i = 0; i < 2; ++i) {
+      for (int j = 0; j < cells[i].num_corners; ++j)
+        LLtoXYZ(cells[i].coordinates_x[j], cells[i].coordinates_y[j],
+                cells[i].coordinates_xyz+j*3);
       test_area(cells[i], ref_area, pole_area);
       test_area(cells[i], ref_area, huiliers_area);
     }
@@ -756,9 +839,11 @@ void test_area(struct grid_cell cell, double ref_area,
 
   int order, start;
   double mem_dummy[2][128];
+  double mem_dummy_[128*3];
   enum edge_type edge_dummy[128];
   struct grid_cell test_cell = {.coordinates_x = mem_dummy[0],
                                 .coordinates_y = mem_dummy[1],
+                                .coordinates_xyz = mem_dummy_,
                                 .edge_type = edge_dummy,
                                 .num_corners = cell.num_corners};
 
@@ -769,6 +854,9 @@ void test_area(struct grid_cell cell, double ref_area,
         int j = (cell.num_corners+start+i*order)%cell.num_corners;
         test_cell.coordinates_x[i] = cell.coordinates_x[j];
         test_cell.coordinates_y[i] = cell.coordinates_y[j];
+        test_cell.coordinates_xyz[0+i*3] = cell.coordinates_xyz[0+j*3];
+        test_cell.coordinates_xyz[1+i*3] = cell.coordinates_xyz[1+j*3];
+        test_cell.coordinates_xyz[2+i*3] = cell.coordinates_xyz[2+j*3];
         j = (cell.num_corners + j - (order < 0))%cell.num_corners;
         test_cell.edge_type[i] = cell.edge_type[j];
       }

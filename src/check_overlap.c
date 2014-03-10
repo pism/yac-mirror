@@ -270,8 +270,12 @@ static int exact (struct grid_cell const cell_a,
    for (i = 0; i < cell_a.num_corners; ++i) {
       for (j = 0; j < cell_b.num_corners; ++j) {
 
-         if (fabs(get_angle(cell_a.coordinates_x[i], cell_b.coordinates_x[j])) < tol &&
-             fabs(cell_a.coordinates_y[i] - cell_b.coordinates_y[j]) < tol) {
+         if ((fabs(cell_a.coordinates_xyz[0+3*i] -
+                   cell_b.coordinates_xyz[0+3*i]) < tol) &&
+             (fabs(cell_a.coordinates_xyz[1+3*i] -
+                   cell_b.coordinates_xyz[1+3*i]) < tol) &&
+             (fabs(cell_a.coordinates_xyz[2+3*i] -
+                   cell_b.coordinates_xyz[2+3*i]) < tol)) {
 
             if (++n > 2) return 1;
             break;

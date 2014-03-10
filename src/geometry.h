@@ -549,6 +549,15 @@ unsigned point_in_bounding_circle(struct point point,
                                   struct bounding_circle * bnd_circle);
 
 /**
+ * checks whether a point is within a bounding circle
+ * @param[in] point_vector point to be checked
+ * @param[in] bnd_circle bounding circle
+ * @return 0 if point is not within the bounding circle
+ */
+unsigned point_in_bounding_circle_vec(double point_vector[3],
+                                      struct bounding_circle * bnd_circle);
+
+/**
  * converts lon-lat coordinates into xyz ones
  *
  * Further information:

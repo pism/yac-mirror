@@ -267,16 +267,6 @@ void get_cell_bounding_circle_unstruct_triangle(
 void get_cell_bounding_circle(struct grid_cell cell,
                               struct bounding_circle * bnd_circle) {
 
-   static unsigned buffer_size = 0;
-   static double * coordinates_3d = NULL;
-
-   if (buffer_size < cell.num_corners) {
-
-      free(coordinates_3d);
-      buffer_size = cell.num_corners;
-      coordinates_3d = malloc(buffer_size * 3 * sizeof(*coordinates_3d));
-   }
-
    unsigned i;
    double middle_point[3];
 
@@ -287,12 +277,9 @@ void get_cell_bounding_circle(struct grid_cell cell,
    // compute the coordinates in rad and 3d
    for (i = 0; i < cell.num_corners; ++i) {
 
-      LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-              coordinates_3d + 3 * i);
-
-      middle_point[0] += (coordinates_3d + 3 * i)[0];
-      middle_point[1] += (coordinates_3d + 3 * i)[1];
-      middle_point[2] += (coordinates_3d + 3 * i)[2];
+      middle_point[0] += (cell.coordinates_xyz + 3 * i)[0];
+      middle_point[1] += (cell.coordinates_xyz + 3 * i)[1];
+      middle_point[2] += (cell.coordinates_xyz + 3 * i)[2];
    }
 
    normalise_vector(middle_point);
@@ -306,16 +293,19 @@ void get_cell_bounding_circle(struct grid_cell cell,
 
       double edge_middle_point[3];
 
-      edge_middle_point[0] = (coordinates_3d + 3 * i)[0] + (coordinates_3d + 3 * i + 3)[0];
-      edge_middle_point[1] = (coordinates_3d + 3 * i)[1] + (coordinates_3d + 3 * i + 3)[1];
-      edge_middle_point[2] = (coordinates_3d + 3 * i)[2] + (coordinates_3d + 3 * i + 3)[2];
+      edge_middle_point[0] = (cell.coordinates_xyz + 3 * i)[0] +
+                             (cell.coordinates_xyz + 3 * i + 3)[0];
+      edge_middle_point[1] = (cell.coordinates_xyz + 3 * i)[1] +
+                             (cell.coordinates_xyz + 3 * i + 3)[1];
+      edge_middle_point[2] = (cell.coordinates_xyz + 3 * i)[2] +
+                             (cell.coordinates_xyz + 3 * i + 3)[2];
 
       normalise_vector(edge_middle_point);
 
       double corner_corner_angle;
 
-      corner_corner_angle = get_vector_angle((coordinates_3d + 3 * i),
-                                             (coordinates_3d + 3 * i + 3));
+      corner_corner_angle = get_vector_angle((cell.coordinates_xyz + 3 * i),
+                                             (cell.coordinates_xyz + 3 * i + 3));
 
       double edge_middle_angle;
 
@@ -483,6 +473,13 @@ unsigned point_in_bounding_circle(struct point point,
    double point_vector[3];
 
    LLtoXYZ(point.lon, point.lat, point_vector);
+
+   return bnd_circle->inc_angle + tol >=
+          get_vector_angle(bnd_circle->base_vector, point_vector);
+}
+
+unsigned point_in_bounding_circle_vec(double point_vector[3],
+                                      struct bounding_circle * bnd_circle) {
 
    return bnd_circle->inc_angle + tol >=
           get_vector_angle(bnd_circle->base_vector, point_vector);

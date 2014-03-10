@@ -43,6 +43,7 @@
 #include "utils.h"
 #include "area.h"
 #include "tests.h"
+#include "geometry.h"
 
 int main (void) {
 
@@ -58,7 +59,7 @@ int main (void) {
   double weight[100];
   double weight_sum;
 
-  double const epsilon = 1.0e-10; // relative precision 
+  double const epsilon = 1.0e-10; // relative precision
 
   struct grid_cell *SourceCell;
   struct grid_cell  TargetCell;
@@ -79,6 +80,7 @@ int main (void) {
     SourceCell[n].edge_type     = quad_type;
     SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
     SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+    SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
   }
 
   TargetCell.num_corners   = nct;
@@ -86,6 +88,7 @@ int main (void) {
 
   TargetCell.coordinates_x = malloc ( nct * sizeof(*TargetCell.coordinates_x) );
   TargetCell.coordinates_y = malloc ( nct * sizeof(*TargetCell.coordinates_y) );
+  TargetCell.coordinates_xyz = malloc ( 3 * nct * sizeof(*TargetCell.coordinates_xyz) );
 
 #ifdef VERBOSE
   printf (" ---------- test 1.) ----------- \n");
@@ -104,7 +107,7 @@ int main (void) {
              \   /
               \ /
               0.0  [3]
-             -0.5         
+             -0.5
   */
 
   TargetCell.coordinates_x[0] =  0.5*rad;
@@ -125,7 +128,7 @@ int main (void) {
        1   |    0   |
            |        |
            |        |  1.0
-   ------------------  0.6 
+   ------------------  0.6
          0.0        |
          0.6        |
                     |
@@ -160,7 +163,7 @@ int main (void) {
   SourceCell[2].coordinates_x[2] = -1.0*rad;
   SourceCell[2].coordinates_y[2] = -0.6*rad;
   SourceCell[2].coordinates_x[3] =  0.0*rad;
-  SourceCell[2].coordinates_y[3] = -0.6*rad; 
+  SourceCell[2].coordinates_y[3] = -0.6*rad;
 
   SourceCell[3].coordinates_x[0] =  SourceCell[0].coordinates_x[3];
   SourceCell[3].coordinates_y[0] =  SourceCell[0].coordinates_y[3];
@@ -169,7 +172,15 @@ int main (void) {
   SourceCell[3].coordinates_x[2] =  0.0*rad;
   SourceCell[3].coordinates_y[2] = -0.6*rad;
   SourceCell[3].coordinates_x[3] =  1.0*rad;
-  SourceCell[3].coordinates_y[3] = -0.6*rad; 
+  SourceCell[3].coordinates_y[3] = -0.6*rad;
+
+  for (int i = 0; i < nSourceCells; ++i)
+    for (int j = 0; j < SourceCell[i].num_corners; ++j)
+      LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+              SourceCell[i].coordinates_xyz + j * 3);
+  for (int j = 0; j < TargetCell.num_corners; ++j)
+    LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+            TargetCell.coordinates_xyz + j * 3);
 
   compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
@@ -211,7 +222,7 @@ int main (void) {
         |        |        |
         |        |        |
         |       1x        |
-        |        |    0   |  
+        |        |    0   |
 -180.0   ---x----o----x----  0.0        pole @ -180.0; 90.0
         |   2    |        |
         |        |        |
@@ -257,7 +268,7 @@ int main (void) {
   SourceCell[2].coordinates_x[2] = -135.0*rad;
   SourceCell[2].coordinates_y[2] =   88.5*rad;
   SourceCell[2].coordinates_x[3] =  -90.0*rad;
-  SourceCell[2].coordinates_y[3] =   89.0*rad; 
+  SourceCell[2].coordinates_y[3] =   89.0*rad;
 
   SourceCell[3].coordinates_x[0] =  SourceCell[0].coordinates_x[3];
   SourceCell[3].coordinates_y[0] =  SourceCell[0].coordinates_y[3];
@@ -266,7 +277,15 @@ int main (void) {
   SourceCell[3].coordinates_x[2] =  -90.0*rad;
   SourceCell[3].coordinates_y[2] =   89.0*rad;
   SourceCell[3].coordinates_x[3] =  -45.0*rad;
-  SourceCell[3].coordinates_y[3] =   88.5*rad; 
+  SourceCell[3].coordinates_y[3] =   88.5*rad;
+
+  for (int i = 0; i < nSourceCells; ++i)
+    for (int j = 0; j < SourceCell[i].num_corners; ++j)
+      LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+              SourceCell[i].coordinates_xyz + j * 3);
+  for (int j = 0; j < TargetCell.num_corners; ++j)
+    LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+            TargetCell.coordinates_xyz + j * 3);
 
   compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
@@ -296,6 +315,7 @@ int main (void) {
   for ( n = 0; n < nSourceCells; n++ ) {
     free(SourceCell[n].coordinates_x);
     free(SourceCell[n].coordinates_y);
+    free(SourceCell[n].coordinates_xyz);
   }
   free (SourceCell);
 
@@ -312,6 +332,7 @@ int main (void) {
     SourceCell[n].edge_type     = quad_type;
     SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
     SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+    SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
   }
 
   TargetCell.coordinates_x[0] =  -180.0*rad;
@@ -331,6 +352,14 @@ int main (void) {
   SourceCell[0].coordinates_y[2] =  -60.0*rad;
   SourceCell[0].coordinates_x[3] = -180.0*rad;
   SourceCell[0].coordinates_y[3] =  -60.0*rad;
+
+  for (int i = 0; i < nSourceCells; ++i)
+    for (int j = 0; j < SourceCell[i].num_corners; ++j)
+      LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+              SourceCell[i].coordinates_xyz + j * 3);
+  for (int j = 0; j < TargetCell.num_corners; ++j)
+    LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+            TargetCell.coordinates_xyz + j * 3);
 
   compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
@@ -378,6 +407,14 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = -180.0*rad;
   SourceCell[0].coordinates_y[3] =   90.0*rad;
 
+  for (int i = 0; i < nSourceCells; ++i)
+    for (int j = 0; j < SourceCell[i].num_corners; ++j)
+      LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+              SourceCell[i].coordinates_xyz + j * 3);
+  for (int j = 0; j < TargetCell.num_corners; ++j)
+    LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+            TargetCell.coordinates_xyz + j * 3);
+
   compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
   tgt_area = huiliers_area(TargetCell);
@@ -405,6 +442,7 @@ int main (void) {
   for ( n = 0; n < nSourceCells; n++ ) {
     free(SourceCell[n].coordinates_x);
     free(SourceCell[n].coordinates_y);
+    free(SourceCell[n].coordinates_xyz);
   }
 
   free (SourceCell);
@@ -422,6 +460,7 @@ int main (void) {
     SourceCell[n].edge_type     = quad_type;
     SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
     SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+    SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
   }
 
   TargetCell.coordinates_x[0] =    25.0*rad;
@@ -460,6 +499,14 @@ int main (void) {
   SourceCell[2].coordinates_x[3] =   20.0*rad;
   SourceCell[2].coordinates_y[3] =   80.0*rad;
 
+  for (int i = 0; i < nSourceCells; ++i)
+    for (int j = 0; j < SourceCell[i].num_corners; ++j)
+      LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+              SourceCell[i].coordinates_xyz + j * 3);
+  for (int j = 0; j < TargetCell.num_corners; ++j)
+    LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+            TargetCell.coordinates_xyz + j * 3);
+
   compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
   tgt_area = huiliers_area(TargetCell);
@@ -487,6 +534,7 @@ int main (void) {
   for ( n = 0; n < nSourceCells; n++ ) {
     free(SourceCell[n].coordinates_x);
     free(SourceCell[n].coordinates_y);
+    free(SourceCell[n].coordinates_xyz);
   }
 
   free (SourceCell);
@@ -504,6 +552,7 @@ int main (void) {
     SourceCell[n].edge_type     = quad_type;
     SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
     SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+    SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
   }
 
   TargetCell.coordinates_x[0] = 0.098707396293595859;
@@ -523,6 +572,14 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = 0.073631077818510776;
   SourceCell[0].coordinates_y[3] = 0.36815538909255391;
 
+  for (int i = 0; i < nSourceCells; ++i)
+    for (int j = 0; j < SourceCell[i].num_corners; ++j)
+      LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+              SourceCell[i].coordinates_xyz + j * 3);
+  for (int j = 0; j < TargetCell.num_corners; ++j)
+    LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+            TargetCell.coordinates_xyz + j * 3);
+
   compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
   tgt_area = huiliers_area(TargetCell);
@@ -537,6 +594,7 @@ int main (void) {
   for ( n = 0; n < nSourceCells; n++ ) {
     free(SourceCell[n].coordinates_x);
     free(SourceCell[n].coordinates_y);
+    free(SourceCell[n].coordinates_xyz);
   }
 
   free (SourceCell);
@@ -560,6 +618,7 @@ int main (void) {
       SourceCell[n].edge_type     = edge_types;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = -0.5*rad;
@@ -605,6 +664,14 @@ int main (void) {
     SourceCell[3].coordinates_x[3] =  0*rad;
     SourceCell[3].coordinates_y[3] =  1*rad;
 
+    for (int i = 0; i < nSourceCells; ++i)
+      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+                SourceCell[i].coordinates_xyz + j * 3);
+    for (int j = 0; j < TargetCell.num_corners; ++j)
+      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+              TargetCell.coordinates_xyz + j * 3);
+
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
     tgt_area = pole_area(TargetCell);
@@ -618,6 +685,7 @@ int main (void) {
     for ( n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
+      free(SourceCell[n].coordinates_xyz);
     }
 
     free (SourceCell);
@@ -642,6 +710,7 @@ int main (void) {
       SourceCell[n].edge_type     = edge_types;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = -0.5*rad;
@@ -661,6 +730,14 @@ int main (void) {
     SourceCell[0].coordinates_x[3] = -1*rad;
     SourceCell[0].coordinates_y[3] =  1*rad;
 
+    for (int i = 0; i < nSourceCells; ++i)
+      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+                SourceCell[i].coordinates_xyz + j * 3);
+    for (int j = 0; j < TargetCell.num_corners; ++j)
+      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+              TargetCell.coordinates_xyz + j * 3);
+
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
     tgt_area = pole_area(TargetCell);
@@ -674,6 +751,7 @@ int main (void) {
     for ( n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
+      free(SourceCell[n].coordinates_xyz);
     }
 
     free (SourceCell);
@@ -698,6 +776,7 @@ int main (void) {
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = -1*rad;
@@ -717,6 +796,14 @@ int main (void) {
     SourceCell[0].coordinates_x[2] =  0.0*rad;
     SourceCell[0].coordinates_y[2] =  0.5*rad;
 
+    for (int i = 0; i < nSourceCells; ++i)
+      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+                SourceCell[i].coordinates_xyz + j * 3);
+    for (int j = 0; j < TargetCell.num_corners; ++j)
+      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+              TargetCell.coordinates_xyz + j * 3);
+
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
     ref_area = pole_area(SourceCell[0]);
@@ -730,6 +817,7 @@ int main (void) {
     for ( n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
+      free(SourceCell[n].coordinates_xyz);
     }
 
     free (SourceCell);
@@ -754,6 +842,7 @@ int main (void) {
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = 2.5034566458293663;
@@ -794,6 +883,14 @@ int main (void) {
     SourceCell[3].coordinates_y[1] = 0.5888365165503746;
     SourceCell[3].coordinates_y[2] = 0.6044725603601205;
 
+    for (int i = 0; i < nSourceCells; ++i)
+      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+                SourceCell[i].coordinates_xyz + j * 3);
+    for (int j = 0; j < TargetCell.num_corners; ++j)
+      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+              TargetCell.coordinates_xyz + j * 3);
+
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
     ref_area = pole_area(TargetCell);
@@ -807,6 +904,7 @@ int main (void) {
     for ( n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
+      free(SourceCell[n].coordinates_xyz);
     }
 
     free (SourceCell);
@@ -831,6 +929,7 @@ int main (void) {
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = 0.6626797003665970;
@@ -864,6 +963,14 @@ int main (void) {
     SourceCell[2].coordinates_y[1] = 1.2515932566235379;
     SourceCell[2].coordinates_y[2] = 1.2515918327919406;
 
+    for (int i = 0; i < nSourceCells; ++i)
+      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+                SourceCell[i].coordinates_xyz + j * 3);
+    for (int j = 0; j < TargetCell.num_corners; ++j)
+      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+              TargetCell.coordinates_xyz + j * 3);
+
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
     ref_area = pole_area(TargetCell);
@@ -877,6 +984,7 @@ int main (void) {
     for ( n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
+      free(SourceCell[n].coordinates_xyz);
     }
 
     free (SourceCell);
@@ -901,6 +1009,7 @@ int main (void) {
       SourceCell[n].edge_type     = edge_types;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] = -2.1798479726998332;
@@ -974,6 +1083,14 @@ int main (void) {
     SourceCell[6].coordinates_y[2] = -0.0245436926061703;
     SourceCell[6].coordinates_y[3] = -0.0245436926061703;
 
+    for (int i = 0; i < nSourceCells; ++i)
+      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+                SourceCell[i].coordinates_xyz + j * 3);
+    for (int j = 0; j < TargetCell.num_corners; ++j)
+      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+              TargetCell.coordinates_xyz + j * 3);
+
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
     ref_area = pole_area(TargetCell);
@@ -987,6 +1104,7 @@ int main (void) {
     for ( n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
+      free(SourceCell[n].coordinates_xyz);
     }
 
     free (SourceCell);
@@ -1012,6 +1130,7 @@ int main (void) {
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
 
@@ -1053,6 +1172,14 @@ int main (void) {
     SourceCell[3].coordinates_y[1] =  0.0000000011622542;
     SourceCell[3].coordinates_y[2] =  0.0026744751289656;
 
+    for (int i = 0; i < nSourceCells; ++i)
+      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+                SourceCell[i].coordinates_xyz + j * 3);
+    for (int j = 0; j < TargetCell.num_corners; ++j)
+      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+              TargetCell.coordinates_xyz + j * 3);
+
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
     ref_area = pole_area(TargetCell);
@@ -1066,6 +1193,7 @@ int main (void) {
     for ( n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
+      free(SourceCell[n].coordinates_xyz);
     }
 
     free (SourceCell);
@@ -1091,6 +1219,7 @@ int main (void) {
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
       SourceCell[n].coordinates_y = malloc ( ncs * sizeof(SourceCell[n].coordinates_y[0]) );
+      SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
     TargetCell.coordinates_x[0] =  3.1170489609836229;
@@ -1124,6 +1253,14 @@ int main (void) {
     SourceCell[2].coordinates_y[1] = -0.9979427096430752;
     SourceCell[2].coordinates_y[2] = -0.9805860393425995;
 
+    for (int i = 0; i < nSourceCells; ++i)
+      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+                SourceCell[i].coordinates_xyz + j * 3);
+    for (int j = 0; j < TargetCell.num_corners; ++j)
+      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+              TargetCell.coordinates_xyz + j * 3);
+
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
     ref_area = pole_area(TargetCell);
@@ -1137,6 +1274,7 @@ int main (void) {
     for ( n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
+      free(SourceCell[n].coordinates_xyz);
     }
 
     free (SourceCell);
@@ -1147,6 +1285,7 @@ int main (void) {
 
   free (TargetCell.coordinates_x);
   free (TargetCell.coordinates_y);
+  free (TargetCell.coordinates_xyz);
 
   return TEST_EXIT_CODE;
 }

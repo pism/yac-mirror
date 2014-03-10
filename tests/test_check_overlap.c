@@ -75,12 +75,21 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
+      A.coordinates_xyz = (double[4]){-1};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
+      B.coordinates_xyz = (double[4]){-1};
       B.num_corners = 4;
       B.edge_type = edge_type;
+
+      for (int i = 0; i < A.num_corners; ++i)
+        LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
+                A.coordinates_xyz + i * 3);
+      for (int i = 0; i < B.num_corners; ++i)
+        LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
+                B.coordinates_xyz + i * 3);
 
       //---------------
       // testing
@@ -112,12 +121,21 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
+      A.coordinates_xyz = (double[4]){-1};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
+      B.coordinates_xyz = (double[4]){-1};
       B.num_corners = 4;
       B.edge_type = edge_type;
+
+      for (int i = 0; i < A.num_corners; ++i)
+        LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
+                A.coordinates_xyz + i * 3);
+      for (int i = 0; i < B.num_corners; ++i)
+        LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
+                B.coordinates_xyz + i * 3);
 
       //---------------
       // testing
@@ -151,12 +169,21 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
+      A.coordinates_xyz = (double[4]){-1};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
+      B.coordinates_xyz = (double[4]){-1};
       B.num_corners = 4;
       B.edge_type = edge_type;
+
+      for (int i = 0; i < A.num_corners; ++i)
+        LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
+                A.coordinates_xyz + i * 3);
+      for (int i = 0; i < B.num_corners; ++i)
+        LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
+                B.coordinates_xyz + i * 3);
 
       //---------------
       // testing
@@ -192,12 +219,21 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
+      A.coordinates_xyz = (double[4]){-1};
       A.num_corners = 3;
       A.edge_type = edge_type_a;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
+      B.coordinates_xyz = (double[4]){-1};
       B.num_corners = 4;
       B.edge_type = edge_type_b;
+
+      for (int i = 0; i < A.num_corners; ++i)
+        LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
+                A.coordinates_xyz + i * 3);
+      for (int i = 0; i < B.num_corners; ++i)
+        LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
+                B.coordinates_xyz + i * 3);
 
       //---------------
       // testing
@@ -230,12 +266,21 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
+      A.coordinates_xyz = (double[4]){-1};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
+      B.coordinates_xyz = (double[4]){-1};
       B.num_corners = 4;
       B.edge_type = edge_type;
+
+      for (int i = 0; i < A.num_corners; ++i)
+        LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
+                A.coordinates_xyz + i * 3);
+      for (int i = 0; i < B.num_corners; ++i)
+        LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
+                B.coordinates_xyz + i * 3);
 
       //---------------
       // testing
@@ -268,12 +313,21 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
+      A.coordinates_xyz = (double[4]){-1};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
+      B.coordinates_xyz = (double[4]){-1};
       B.num_corners = 4;
       B.edge_type = edge_type;
+
+      for (int i = 0; i < A.num_corners; ++i)
+        LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
+                A.coordinates_xyz + i * 3);
+      for (int i = 0; i < B.num_corners; ++i)
+        LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
+                B.coordinates_xyz + i * 3);
 
       //---------------
       // testing
