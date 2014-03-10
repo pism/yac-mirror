@@ -75,12 +75,12 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
-      A.coordinates_xyz = (double[4]){-1};
+      A.coordinates_xyz = (double[4*3]){-1};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
-      B.coordinates_xyz = (double[4]){-1};
+      B.coordinates_xyz = (double[4*3]){-1};
       B.num_corners = 4;
       B.edge_type = edge_type;
 
@@ -121,12 +121,12 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
-      A.coordinates_xyz = (double[4]){-1};
+      A.coordinates_xyz = (double[4*3]){-1};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
-      B.coordinates_xyz = (double[4]){-1};
+      B.coordinates_xyz = (double[4*3]){-1};
       B.num_corners = 4;
       B.edge_type = edge_type;
 
@@ -169,12 +169,12 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
-      A.coordinates_xyz = (double[4]){-1};
+      A.coordinates_xyz = (double[4*3]){-1};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
-      B.coordinates_xyz = (double[4]){-1};
+      B.coordinates_xyz = (double[4*3]){-1};
       B.num_corners = 4;
       B.edge_type = edge_type;
 
@@ -219,12 +219,12 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
-      A.coordinates_xyz = (double[4]){-1};
+      A.coordinates_xyz = (double[4*3]){-1};
       A.num_corners = 3;
       A.edge_type = edge_type_a;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
-      B.coordinates_xyz = (double[4]){-1};
+      B.coordinates_xyz = (double[4*3]){-1};
       B.num_corners = 4;
       B.edge_type = edge_type_b;
 
@@ -266,12 +266,12 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
-      A.coordinates_xyz = (double[4]){-1};
+      A.coordinates_xyz = (double[4*3]){-1};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
-      B.coordinates_xyz = (double[4]){-1};
+      B.coordinates_xyz = (double[4*3]){-1};
       B.num_corners = 4;
       B.edge_type = edge_type;
 
@@ -313,12 +313,12 @@ int main (void) {
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
-      A.coordinates_xyz = (double[4]){-1};
+      A.coordinates_xyz = (double[4*3]){-1};
       A.num_corners = 4;
       A.edge_type = edge_type;
       B.coordinates_x = B_x;
       B.coordinates_y = B_y;
-      B.coordinates_xyz = (double[4]){-1};
+      B.coordinates_xyz = (double[4*3]){-1};
       B.num_corners = 4;
       B.edge_type = edge_type;
 
