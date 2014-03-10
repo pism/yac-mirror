@@ -1,3 +1,4 @@
+
 /**
  * @file yacpar.h
  *
@@ -39,6 +40,9 @@
  * You should have received a copy of the GNU General Public License
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
+
+#ifndef YACPAR_H
+#define YACPAR_H
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -91,3 +95,5 @@ if (!(c)) {\
    fprintf(stderr, "### Assertion violation: %s (%s = %d, %s = %d) in %s:%d\n", #c, #a, a, #b, b, __FILE__, __LINE__);\
    abort();\
 }
+
+#endif // YACPAR_H
