@@ -76,16 +76,19 @@ static int edge_direction(struct edge edge) {
 // }
 
 static void get_edge(struct grid_cell const cell, unsigned edge_index,
-                     struct edge * edge) {
+                     struct edge * edge, double ** a, double ** b) {
 
    edge->points[0].lon = cell.coordinates_x[edge_index];
    edge->points[0].lat = cell.coordinates_y[edge_index];
+   *a = cell.coordinates_xyz + edge_index * 3;
    if (edge_index < cell.num_corners - 1) {
       edge->points[1].lon = cell.coordinates_x[edge_index+1];
       edge->points[1].lat = cell.coordinates_y[edge_index+1];
+      *b = cell.coordinates_xyz + edge_index * 3 + 3;
    } else {
       edge->points[1].lon = cell.coordinates_x[0];
       edge->points[1].lat = cell.coordinates_y[0];
+      *b = cell.coordinates_xyz;
    }
    edge->edge_type = cell.edge_type[edge_index];
 }
@@ -164,7 +167,9 @@ int point_in_cell2 (struct point point, struct grid_cell cell,
    // for all edges of cell
    for (i = 0; i < cell.num_corners; ++i) {
 
-      get_edge(cell, i, &cell_edge);
+      double * dummy[2];
+
+      get_edge(cell, i, &cell_edge, &dummy[0], &dummy[1]);
 
       // if there is no possibility for an intersection -> skip edge
       if ((cell_edge.points[0].lat > line_lat_extent[1] &&
@@ -389,15 +394,16 @@ int check_overlap_cells2 (struct grid_cell const cell_a,
       if (inside (cell_b, circle_b, cell_a, circle_a)) return 1;
 
       struct edge edge_a, edge_b;
+      double * a, * b, * c, * d;
 
       // Test intersection of two edges
       for (i = 0; i < cell_a.num_corners; ++i) {
          for (j = 0; j < cell_b.num_corners; ++j) {
 
-            get_edge(cell_a, i, &edge_a);
-            get_edge(cell_b, j, &edge_b);
+            get_edge(cell_a, i, &edge_a, &a, &b);
+            get_edge(cell_b, j, &edge_b, &c, &d);
 
-            if (intersect (edge_a, edge_b, NULL)) return 1;
+            if (do_intersect (edge_a, a, b, edge_b, c, d)) return 1;
          }
       }
    }
