@@ -212,12 +212,52 @@ void test_results_vec(double p[3], double q[3], int ret_val,
 
 void test_cxc(double lon_a, double lat_a, double lon_b, double lat_b,
               double lon_c, double lat_c, double lon_d, double lat_d,
+              enum edge_type edge_type_a, enum edge_type edge_type_b,
               double lon_ref_p, double lat_ref_p,
               double lon_ref_q, double lat_ref_q, int ref_ret_val,
               int (*intersect_func)(struct edge, struct edge,
                                     struct point *, struct point *),
               int (*intersect_func_vec)(double *, double *, double *,
                                         double *, double *, double *)) {
+
+   {
+      int const mask_p = 1 + 4;
+      int const mask_q = 2 + 8;
+
+      for (int i = 0; i < 4; ++i) {
+
+         double edge_a_vec[2][3], edge_b_vec[2][3];
+
+         LLtoXYZ_deg(lon_a, lat_a, edge_a_vec[i&1]);
+         LLtoXYZ_deg(lon_b, lat_b, edge_a_vec[(i&1)^1]);
+         LLtoXYZ_deg(lon_c, lat_c, edge_b_vec[i>>1]);
+         LLtoXYZ_deg(lon_d, lat_d, edge_b_vec[(i>>1)^1]);
+
+         struct edge edge_a, edge_b;
+
+         edge_a.points[i&1].lon      = lon_a*rad;
+         edge_a.points[i&1].lat      = lat_a*rad;
+         edge_a.points[(i&1)^1].lon  = lon_b*rad;
+         edge_a.points[(i&1)^1].lat  = lat_b*rad;
+         edge_a.edge_type = edge_type_a;
+         edge_b.points[i>>1].lon     = lon_c*rad;
+         edge_b.points[i>>1].lat     = lat_c*rad;
+         edge_b.points[(i>>1)^1].lon = lon_d*rad;
+         edge_b.points[(i>>1)^1].lat = lat_d*rad;
+         edge_b.edge_type = edge_type_b;
+
+         if (do_intersect(edge_a, edge_a_vec[0], edge_a_vec[1],
+                          edge_b, edge_b_vec[0], edge_b_vec[1]) ^
+             ((((ref_ret_val & mask_p) == mask_p) ||
+               ((ref_ret_val & mask_q) == mask_q)) && (ref_ret_val != -1)))
+            PUT_ERR("error in do_intersect");
+         if (do_intersect(edge_b, edge_b_vec[0], edge_b_vec[1],
+                          edge_a, edge_a_vec[0], edge_a_vec[1]) ^
+             ((((ref_ret_val & mask_p) == mask_p) ||
+               ((ref_ret_val & mask_q) == mask_q)) && (ref_ret_val != -1)))
+            PUT_ERR("error in do_intersect");
+      }
+   }
 
    {
       struct point ref_p, ref_q;

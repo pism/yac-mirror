@@ -643,4 +643,18 @@ static inline double get_vector_angle(double a[3], double b[3]) {
  */
 double get_point_angle(struct point * a, struct point * b);
 
+/**
+ * determines whether two edges intersect
+ * @param[in] edge_a first edge
+ * @param[in] a      3d coordinate of first point of first edge
+ * @param[in] b      3d coordinate of second point of first edge
+ * @param[in] edge_b second edge
+ * @param[in] c      3d coordinate of first point of second edge
+ * @param[in] d      3d coordinate of second point of second edge
+ * @return 0 if edges do not intersect\n
+ *         1 if edges intersect
+ */
+int do_intersect (struct edge edge_a, double a[3], double b[3],
+                  struct edge edge_b, double c[3], double d[3]);
+
 #endif // GEOMETRY_H
