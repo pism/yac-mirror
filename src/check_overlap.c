@@ -75,8 +75,8 @@ static int edge_direction(struct edge edge) {
    // return (get_angle(a.lon, b.lon) > 0.0) ? 1 : -1;
 // }
 
-static void get_edge(struct grid_cell const cell, unsigned edge_index,
-                     struct edge * edge, double ** a, double ** b) {
+static inline void get_edge(struct grid_cell const cell, unsigned edge_index,
+                            struct edge * edge, double ** a, double ** b) {
 
    edge->points[0].lon = cell.coordinates_x[edge_index];
    edge->points[0].lat = cell.coordinates_y[edge_index];
@@ -241,10 +241,10 @@ int point_in_cell2 (struct point point, struct grid_cell cell,
 }
 
 // checks whether any point of cell b is inside of cell a
-static int inside (struct grid_cell const cell_a,
-                   struct bounding_circle circle_a,
-                   struct grid_cell const cell_b,
-                   struct bounding_circle circle_b) {
+static inline int inside (struct grid_cell const cell_a,
+                          struct bounding_circle circle_a,
+                          struct grid_cell const cell_b,
+                          struct bounding_circle circle_b) {
 
    unsigned i;
    struct point point;
@@ -265,8 +265,8 @@ static int inside (struct grid_cell const cell_a,
    return point_in_cell2(point, cell_b, circle_b);
 }
 
-static int exact (struct grid_cell const cell_a, 
-                  struct grid_cell const cell_b) {
+static inline int exact (struct grid_cell const cell_a, 
+                         struct grid_cell const cell_b) {
 
    unsigned i, j, n;
 

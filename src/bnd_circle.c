@@ -156,18 +156,25 @@ void get_cell_circumscribe_circle_unstruct_triangle(
    crossproduct(ab, ac, bnd_circle->base_vector);
    normalise_vector(bnd_circle->base_vector);
 
-   double angle = get_vector_angle(bnd_circle->base_vector, a);
+   int biggest_component_index = 0;
+   // find biggest component of base_vector
+   if (fabs(bnd_circle->base_vector[0]) <
+       fabs(bnd_circle->base_vector[1]))
+      biggest_component_index = 1;
+   if (fabs(bnd_circle->base_vector[biggest_component_index]) <
+       fabs(bnd_circle->base_vector[2]))
+      biggest_component_index = 2;
 
-   if (angle > M_PI_2) {
+   if ((bnd_circle->base_vector[biggest_component_index] > 0) ^
+       (a[biggest_component_index] > 0)) {
       bnd_circle->base_vector[0] = -bnd_circle->base_vector[0];
       bnd_circle->base_vector[1] = -bnd_circle->base_vector[1];
       bnd_circle->base_vector[2] = -bnd_circle->base_vector[2];
-      angle = get_vector_angle(bnd_circle->base_vector, a);
    }
 
    XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
            bnd_circle->base_point+1);
-   bnd_circle->inc_angle = get_vector_angle(bnd_circle->base_vector, a);
+   bnd_circle->inc_angle = get_vector_angle(bnd_circle->base_vector, a);;
 }
 
 // computes the bounding circle of a triangle on the sphere
