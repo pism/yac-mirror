@@ -359,7 +359,7 @@ static int vector_is_between_lat (double a[], double b[], double p[]) {
 
 int gcxgc_vec_ (double a[3], double b[3], double c[3], double d[3]) {
 
-   double e_ab[3], e_cd[3], n;
+   double e_ab[3] = {0, 0, 0}, e_cd[3] = {0, 0, 0}, n;
    double cross_ab[3], cross_cd[3];
    int ab_is_point, cd_is_point;
 
