@@ -276,11 +276,11 @@ static inline int exact (struct grid_cell const cell_a,
       for (j = 0; j < cell_b.num_corners; ++j) {
 
          if ((fabs(cell_a.coordinates_xyz[0+3*i] -
-                   cell_b.coordinates_xyz[0+3*i]) < tol) &&
+                   cell_b.coordinates_xyz[0+3*j]) < tol) &&
              (fabs(cell_a.coordinates_xyz[1+3*i] -
-                   cell_b.coordinates_xyz[1+3*i]) < tol) &&
+                   cell_b.coordinates_xyz[1+3*j]) < tol) &&
              (fabs(cell_a.coordinates_xyz[2+3*i] -
-                   cell_b.coordinates_xyz[2+3*i]) < tol)) {
+                   cell_b.coordinates_xyz[2+3*j]) < tol)) {
 
             if (++n > 2) return 1;
             break;
