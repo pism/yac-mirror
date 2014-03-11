@@ -1005,14 +1005,18 @@ int loncxlonc_ (struct edge edge_a, struct edge edge_b) {
          loncxlonc_(
             (struct edge){
                .edge_type = LON_CIRCLE,
-               .points = {edge_a.points[0], {.lon = edge_a.points[0].lon,
-                                             .lat = lat}}}, edge_b)
+               .points = {{.lon = edge_a.points[0].lon,
+                           .lat = edge_a.points[0].lat},
+                          {.lon = edge_a.points[0].lon,
+                           .lat = lat}}}, edge_b)
          ||
          loncxlonc_(
             (struct edge){
                .edge_type = LON_CIRCLE,
-               .points = {edge_a.points[1], {.lon = edge_a.points[1].lon,
-                                             .lat = lat}}}, edge_b);
+               .points = {{.lon = edge_a.points[1].lon,
+                           .lat = edge_a.points[1].lat},
+                          {.lon = edge_a.points[1].lon,
+                           .lat = lat}}}, edge_b);
 
    } else if (fabs(get_angle(edge_b.points[0].lon,
                              edge_b.points[1].lon)) > tol) {
@@ -1023,14 +1027,18 @@ int loncxlonc_ (struct edge edge_a, struct edge edge_b) {
          loncxlonc_(edge_a,
             (struct edge){
                .edge_type = LON_CIRCLE,
-               .points = {edge_b.points[0], {.lon = edge_b.points[0].lon,
-                                             .lat = lat}}})
+               .points = {{.lon = edge_b.points[0].lon,
+                           .lat = edge_b.points[0].lat},
+                          {.lon = edge_b.points[0].lon,
+                           .lat = lat}}})
          ||
          loncxlonc_(edge_a,
             (struct edge){
                .edge_type = LON_CIRCLE,
-               .points = {edge_b.points[1], {.lon = edge_b.points[1].lon,
-                                             .lat = lat}}});
+               .points = {{.lon = edge_b.points[1].lon,
+                           .lat = edge_b.points[1].lat},
+                          {.lon = edge_b.points[1].lon,
+                           .lat = lat}}});
    }
 
    // if both edges touch a pole
@@ -1326,14 +1334,18 @@ static int loncxlatc_ (struct edge edge_a, struct edge edge_b) {
          loncxlatc_(
             (struct edge){
                .edge_type = LON_CIRCLE,
-               .points = {edge_a.points[0], {.lon = edge_a.points[0].lon,
-                                             .lat = lat}}}, edge_b)
+               .points = {{.lon = edge_a.points[0].lon,
+                           .lat = edge_a.points[0].lat},
+                          {.lon = edge_a.points[0].lon,
+                           .lat = lat}}}, edge_b)
          ||
          loncxlatc_(
             (struct edge){
                .edge_type = LON_CIRCLE,
-               .points = {edge_a.points[1], {.lon = edge_a.points[1].lon,
-                                             .lat = lat}}}, edge_b);
+               .points = {{.lon = edge_a.points[1].lon,
+                           .lat = edge_a.points[1].lat},
+                          {.lon = edge_a.points[1].lon,
+                           .lat = lat}}}, edge_b);
    }
 
    // if edge b is at the pole
