@@ -90,6 +90,12 @@ int main () {
   printf (". main: calling yac_cinit\n");
 #endif
 
+  double tic, toc, time;
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  tic=MPI_Wtime();
+
   yac_cinit ("coupling_icon.xml", "coupling.xsd");
 
   /* The usual component definition, here for two sequential components on the same process */
@@ -111,8 +117,6 @@ int main () {
   yac_cget_localcomm(&local_comm, comp_id);
 
   int rank, size;
-
-  double tic, toc, time;
 
   MPI_Comm_rank(local_comm,&rank);
   MPI_Comm_size(local_comm,&size);
@@ -178,9 +182,6 @@ int main () {
     y_center[i] *= deg;
   }
 
-
-  tic=MPI_Wtime();
-
   yac_cdef_subdomain ( comp_id, "grid1", &subdomain_id );
 
   yac_cdef_elements_unstruct ( subdomain_id, nbr_vertices, nbr_cells, num_vertices_per_cell,
@@ -223,6 +224,8 @@ int main () {
 #ifdef VERBOSE
   printf (". main: calling yac_csearch\n");
 #endif
+
+  MPI_Barrier(MPI_COMM_WORLD);
 
   tic=MPI_Wtime();
 
@@ -291,6 +294,8 @@ int main () {
     corner_out_point_data[i] = sin(x_points[i] * 2 * rad) *
                                cos(y_points[i] * 3 * rad);
   }
+
+  MPI_Barrier(MPI_COMM_WORLD);
 
   tic=MPI_Wtime();
 

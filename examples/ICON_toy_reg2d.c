@@ -81,6 +81,8 @@ int main () {
 
   double tic, toc, time;
 
+  MPI_Barrier(MPI_COMM_WORLD);
+
   tic=MPI_Wtime();
 
   yac_cinit ("coupling_icon.xml", "coupling.xsd");
@@ -321,6 +323,8 @@ int main () {
   printf (". main: calling yac_csearch\n");
 #endif
 
+  MPI_Barrier(MPI_COMM_WORLD);
+
   tic=MPI_Wtime();
 
   yac_csearch ( 1, &comp_id, nbr_fields, field_ids, &ierror );
@@ -397,6 +401,8 @@ int main () {
     corner_in_unstruct_point_data[i] = -1;
     corner_in_unstruct_2_point_data[i] = -1;
   }
+
+  MPI_Barrier(MPI_COMM_WORLD);
   
   tic=MPI_Wtime();
 

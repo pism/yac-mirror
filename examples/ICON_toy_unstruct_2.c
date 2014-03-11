@@ -90,6 +90,12 @@ int main () {
   printf (". main: calling yac_cinit\n");
 #endif
 
+  double tic, toc, time;
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  tic=MPI_Wtime();
+
   yac_cinit ("coupling_icon.xml", "coupling.xsd");
 
   /* The usual component definition, here for two sequential components on the same process */
@@ -112,8 +118,6 @@ int main () {
 
   int rank, size;
 
-  double tic, toc, time;
-
   MPI_Comm_rank(local_comm,&rank);
   MPI_Comm_size(local_comm,&size);
 
@@ -122,7 +126,7 @@ int main () {
   int nbr_fields = 1;
   int global_comp_id;
   int point_id[3];
-  
+
   int field_ids[8];
   int domain_id;
   int subdomain_id;
@@ -170,8 +174,6 @@ int main () {
   x_center = x_cells;
   y_center = y_cells;
 
-  tic=MPI_Wtime();
-
   yac_cdef_subdomain ( comp_id, "grid3", &subdomain_id );
 
   yac_cdef_elements_unstruct ( subdomain_id, nbr_vertices, nbr_cells, num_vertices_per_cell,
@@ -194,7 +196,7 @@ int main () {
 
   component = unique_id_to_pointer(comp_id);
   global_comp_id = component_get_global_id(component);
- 
+
   nbr_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
 #ifdef VERBOSE
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
@@ -208,7 +210,7 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_unstruct2: Time for initialisation %f\n", time ); 
+  printf ("ICON_unstruct2: Time for initialisation %f\n", time );
 
   /* Search. */
 
@@ -216,13 +218,15 @@ int main () {
   printf (". main: calling yac_csearch\n");
 #endif
 
+  MPI_Barrier(MPI_COMM_WORLD);
+
   tic=MPI_Wtime();
 
   yac_csearch ( 1, &comp_id, nbr_fields, field_ids, &ierror );
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_unstruct2: Time for search %f\n", time ); 
+  printf ("ICON_unstruct2: Time for search %f\n", time );
 
   double * cell_in_reg2d_point_data = malloc(nbr_cells * sizeof(*cell_in_reg2d_point_data));
   double * cell_in_unstruct_point_data = malloc(nbr_cells * sizeof(*cell_in_unstruct_point_data));
@@ -255,8 +259,8 @@ int main () {
       middle_point[2] += curr_point[2];
     }
 
-    double scale = 1.0 / sqrt(middle_point[0] * middle_point[0] + 
-                              middle_point[1] * middle_point[1] + 
+    double scale = 1.0 / sqrt(middle_point[0] * middle_point[0] +
+                              middle_point[1] * middle_point[1] +
                               middle_point[2] * middle_point[2]);
 
     middle_point[0] *= scale;
@@ -284,6 +288,8 @@ int main () {
                                cos(y_points[i] * 3 * rad);
   }
 
+  MPI_Barrier(MPI_COMM_WORLD);
+
   tic=MPI_Wtime();
 
   point_set_data[0] = cell_out_point_data;
@@ -301,7 +307,7 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_unstruct2: Time for ping-pong %f\n", time ); 
+  printf ("ICON_unstruct2: Time for ping-pong %f\n", time );
 
   //----------------------------------------------------------
   // write field to vtk output file
