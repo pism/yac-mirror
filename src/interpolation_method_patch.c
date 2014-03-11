@@ -1399,9 +1399,17 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
         if ( allow_extrapolation )
            i = 0;
-        else
+        else {
+
+           double tgt_coords[3];
+
+           LLtoXYZ(tgt_point.lon, tgt_point.lat, tgt_coords);
+
            for ( i = 0; i < weight_provenance[n].num_overlaps; ++ i )
-              if ( point_in_cell(tgt_point, weight_provenance[n].overlaps[i].SourceCell) ) break;
+              if ( point_in_cell(tgt_point, tgt_coords,
+                                 weight_provenance[n].overlaps[i].SourceCell) )
+                 break;
+        }
 
         if ( i < weight_provenance[n].num_overlaps ) {
 

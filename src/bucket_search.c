@@ -791,7 +791,6 @@ void bucket_search_do_point_search_c (struct grid_search * search,
    unsigned curr_corner_index_x, curr_corner_index_y;
    unsigned const * curr_src_cells;
    struct grid_cell src_cell;
-   struct point tgt_point;
    unsigned num_tgt_corners;
    unsigned * tgt_to_src_cell;
    unsigned * num_src_per_tgt;
@@ -829,11 +828,16 @@ void bucket_search_do_point_search_c (struct grid_search * search,
          get_grid_cell(bucket_search->grid_data, curr_src_cells[j],
                        &src_cell);
 
+         struct point tgt_point;
+         double tgt_coords[3];
+
          tgt_point.lon = x_coords[curr_corner_index_x];
          tgt_point.lat = y_coords[curr_corner_index_y];
 
+         LLtoXYZ(tgt_point.lon, tgt_point.lat, tgt_coords);
+
          // if the target point is within the current source cell
-         if (point_in_cell(tgt_point, src_cell)) {
+         if (point_in_cell(tgt_point, tgt_coords, src_cell)) {
 
             num_src_per_tgt[i] = 1;
             tgt_to_src_cell[num_total_dependencies++] = curr_src_cells[j];
@@ -894,7 +898,6 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
    unsigned curr_bucket;
    unsigned const * curr_src_cells;
    struct grid_cell src_cell;
-   struct point tgt_point;
    unsigned * tgt_to_src_cell;
    unsigned * num_src_per_tgt;
    unsigned num_total_dependencies;
@@ -926,11 +929,16 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
          get_grid_cell(bucket_search->grid_data, curr_src_cells[j],
                        &src_cell);
 
+         struct point tgt_point;
+         double tgt_coords[3];
+
          tgt_point.lon = x_coordinates[i];
          tgt_point.lat = y_coordinates[i];
 
+         LLtoXYZ(tgt_point.lon, tgt_point.lat, tgt_coords);
+
          // if the target point is within the current source cell
-         if (point_in_cell(tgt_point, src_cell)) {
+         if (point_in_cell(tgt_point, tgt_coords, src_cell)) {
 
             num_src_per_tgt[i] = 1;
             tgt_to_src_cell[num_total_dependencies++] = curr_src_cells[j];

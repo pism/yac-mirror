@@ -107,10 +107,12 @@ int check_overlap_cells2 (struct grid_cell const cell_a,
 /**
  * checks whether a given point is within a given cell \n
  * @param[in] point
+ * @param[in] point_coords
  * @param[in] cell
  * @return 0 if the point is not in the cell
  */
-int point_in_cell (struct point point, struct grid_cell cell);
+int point_in_cell (struct point point, double point_coords[3],
+                   struct grid_cell cell);
 
 /** \example test_point_in_cell.c
  * This contains examples on how to use point_in_cell.
@@ -119,12 +121,13 @@ int point_in_cell (struct point point, struct grid_cell cell);
 /**
  * checks whether a given point is within a given cell \n
  * @param[in] point
+ * @param[in] point_coords
  * @param[in] cell
  * @param[in] bnd_circle
  * @return 0 if the point is not in the cell
  */
-int point_in_cell2 (struct point point, struct grid_cell cell,
-                    struct bounding_circle bnd_circle);
+int point_in_cell2 (struct point point,  double point_coords[3],
+                    struct grid_cell cell, struct bounding_circle bnd_circle);
 
 /**
  * computes the angle between two longitude coordinates (in rad) \n

@@ -674,7 +674,7 @@ static void sphere_part_do_point_search_c(struct grid_search * search,
          get_grid_cell2(sp_search->grid_data, temp_search_results[j],
                         &cell, &bnd_circle);
 
-         if (point_in_cell2(point, cell, bnd_circle)) {
+         if (point_in_cell2(point, point_3d, cell, bnd_circle)) {
 
             tgt_src_dependencies[total_num_dependencies++] =
                temp_search_results[j];
@@ -745,7 +745,7 @@ static void sphere_part_do_point_search_c2(struct grid_search * search,
          get_grid_cell2(sp_search->grid_data, temp_search_results[j],
                         &cell, &bnd_circle);
 
-         if (point_in_cell2(point, cell, bnd_circle)) {
+         if (point_in_cell2(point, point_3d, cell, bnd_circle)) {
 
             tgt_src_dependencies[total_num_dependencies++] =
                temp_search_results[j];
