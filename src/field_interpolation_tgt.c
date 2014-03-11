@@ -364,9 +364,10 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
          abort_message("ERROR(field_interpolation_tgt):global cell ids "
                        "are undefined\n", __FILE__, __LINE__);
 
-      struct grid * point_grid;
+      struct grid * point_grid = NULL;
 
-      point_grid = get_point_grid(points[i][points_idx]);
+      if (has_cell_coordinates)
+         point_grid = get_point_grid(points[i][points_idx]);
 
       for (j = 0; j < num_matching_local_cell_ids; ++j) {
 
