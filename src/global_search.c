@@ -1622,6 +1622,41 @@ struct source_search_results const * get_search_results_for_tgt_cell (
    return NULL;
 }
 
+void get_search_results_for_tgt_cells (
+   struct global_search * search, int * global_cell_ids,
+   unsigned num_global_cell_ids,
+   struct source_search_results const ** results) {
+
+   if (num_global_cell_ids == 0) return;
+
+   if (search->num_src_search_results == 0) {
+      for (unsigned i = 0; i < num_global_cell_ids; ++i)
+         results[i] = NULL;
+      return;
+   }
+
+   unsigned j = 0;
+
+   for (unsigned i = 0; i < num_global_cell_ids; ++i) {
+
+      while ((j < search->num_src_search_results) &&
+             (search->src_search_results[j].global_id <
+              global_cell_ids[i])) ++j;
+
+      if (j >= search->num_src_search_results) {
+
+         for (; i < num_global_cell_ids; ++i)
+            results[i] = NULL;
+         break;
+      }
+
+      if (search->src_search_results[j].global_id == global_cell_ids[i])
+         results[i] = search->src_search_results + j;
+      else
+         results[i] = NULL;
+   }
+}
+
 struct communicator * get_communicator(struct global_search * search) {
 
    return search->comm;

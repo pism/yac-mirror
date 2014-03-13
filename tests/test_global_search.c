@@ -175,10 +175,18 @@ int main (void) {
       unsigned ref_src_per_tgt[4][4] = {{0},{0,1},{0,2},{0,1,2,3}};
       int ref_global_tgt_ids[4] = {0,1,2,3};
 
+      struct source_search_results const * src_search_results[4];
+
+      get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
+                                       src_search_results);
+
       for (i = 0; i < 4; ++i) {
 
          struct source_search_results const * curr_result =
             get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
+
+         if (src_search_results[i] != curr_result)
+            PUT_ERR("error in get_search_results_for_tgt_cells (onedirectional 2 PEs)\n");
 
          if (curr_result == NULL)
             PUT_ERR("error in get_search_results_for_tgt_cell (onedirectional 2 PEs)\n");
@@ -373,10 +381,18 @@ int main (void) {
 
       int ref_global_tgt_ids[4] = {0,1,2,3};
 
+      struct source_search_results const * src_search_results[4];
+
+      get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
+                                       src_search_results);
+
       for (i = 0; i < 4; ++i) {
 
          struct source_search_results const * curr_result =
             get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
+
+         if (src_search_results[i] != curr_result)
+            PUT_ERR("error in get_search_results_for_tgt_cells (onedirectional 2 PEs)\n");
 
          if (curr_result != NULL)
             PUT_ERR("error in get_search_results_for_tgt_cell (onedirectional 2 PEs)\n");
@@ -534,10 +550,18 @@ int main (void) {
 
       int ref_global_tgt_ids[4] = {0,1,2,3};
 
+      struct source_search_results const * src_search_results[4];
+
+      get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
+                                       src_search_results);
+
       for (i = 0; i < 4; ++i) {
 
          struct source_search_results const * curr_result =
             get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
+
+         if (src_search_results[i] != curr_result)
+            PUT_ERR("error in get_search_results_for_tgt_cells (onedirectional 2 PEs)\n");
 
          if (curr_result != NULL)
             PUT_ERR("error in get_search_results_for_tgt_cell (onedirectional 2 PEs)\n");
@@ -698,10 +722,18 @@ int main (void) {
 
       for (k = 0; k < 2; ++k) {
 
+         struct source_search_results const * src_search_results[4];
+
+         get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids, 4,
+                                          src_search_results);
+
          for (i = 0; i < 4; ++i) {
 
             struct source_search_results const * curr_result =
                get_search_results_for_tgt_cell(search[k], ref_global_tgt_ids[i]);
+
+            if (src_search_results[i] != curr_result)
+               PUT_ERR("error in get_search_results_for_tgt_cells (bidirectional 2 PEs)\n");
 
             if (curr_result == NULL)
                PUT_ERR("error in get_search_results_for_tgt_cell (bidirectional 2 PEs)\n");
@@ -935,10 +967,18 @@ int main (void) {
 
       for (k = 0; k < 2; ++k) {
 
+         struct source_search_results const * src_search_results[9];
+
+         get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids[k], 9,
+                                          src_search_results);
+
          for (i = 0; i < 9; ++i) {
 
             struct source_search_results const * curr_result =
                get_search_results_for_tgt_cell(search[k], ref_global_tgt_ids[k][i]);
+
+            if (src_search_results[i] != curr_result)
+               PUT_ERR("error in get_search_results_for_tgt_cells (onedirectional 2 PEs)\n");
 
             if (curr_result == NULL)
                PUT_ERR("error in get_search_results_for_tgt_cell (onedirectional 2 PEs)\n");
@@ -1189,15 +1229,26 @@ int main (void) {
                                                 {2,3,6,7},{3,7},{6,7},{7},{-1},{-1},{-1},{-1}},
                                                {{-1},{-1},{-1},{-1},{0},{0,1},{0,4},{0,1,4,5},
                                                 {-1},{-1},{-1},{-1},{2,3},{3},{2,3,6,7},{3,7}}}};
+      int ref_global_tgt_ids[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+                                    12, 13, 14, 15};
 
       // for both processes
       for (k = 0; k < 2; ++k) {
+
+         struct source_search_results const * src_search_results[16];
+
+         get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids, 16,
+                                          src_search_results);
 
          // for all target points
          for (j = 0; j < 16; ++j) {
 
             struct source_search_results const * curr_result =
                get_search_results_for_tgt_cell(search[k], j);
+
+            if (curr_result != src_search_results[j])
+                  PUT_ERR("error in get_search_results_for_tgt_cells "
+                          "(bidirectional 2 PEs 2 subdomains)\n");
 
             if ((ref_num_src_per_tgt[k][0][j] == 0) && (ref_num_src_per_tgt[k][1][j] == 0)) {
 
@@ -1585,17 +1636,29 @@ int main (void) {
       // [domain][rank]
       unsigned ref_has_overlap_with[2][3] = {{1,0,1},{1,1,0}};
 
+      int ref_global_tgt_ids[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                                    11, 12, 13, 14, 15};
+
       // for both domains
       for (l = 0; l < 2; ++l) {
 
          // for both processes
          for (k = 0; k < 2; ++k) {
 
+            struct source_search_results const * src_search_results[16];
+
+            get_search_results_for_tgt_cells(search[l*2+k], ref_global_tgt_ids,
+                                             16, src_search_results);
+
             // for all target points
             for (j = 0; j < 16; ++j) {
 
                struct source_search_results const * curr_result =
                   get_search_results_for_tgt_cell(search[l*2+k], j);
+
+               if (curr_result != src_search_results[j])
+                  PUT_ERR("error in get_search_results_for_tgt_cells "
+                          "(bidirectional 3 PEs, 2 PEs per domain, common global root)\n");
 
                if (ref_num_src_per_tgt[l][k][j] == 0) {
 
@@ -1850,17 +1913,29 @@ int main (void) {
       // [domain][rank]
       unsigned ref_has_overlap_with[2][3] = {{0,1,1},{1,1,0}};
 
+      int ref_global_tgt_ids[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                                    11, 12, 13, 14, 15};
+
       // for both domains
       for (l = 0; l < 2; ++l) {
 
          // for both processes
          for (k = 0; k < 2; ++k) {
 
+            struct source_search_results const * src_search_results[16];
+
+            get_search_results_for_tgt_cells(search[l*2+k], ref_global_tgt_ids,
+                                             16, src_search_results);
+
             // for all target points
             for (j = 0; j < 16; ++j) {
 
                struct source_search_results const * curr_result =
                   get_search_results_for_tgt_cell(search[l*2+k], j);
+
+               if (curr_result != src_search_results[j])
+                  PUT_ERR("error in get_search_results_for_tgt_cells "
+                          "(bidirectional 3 PEs, 2 PEs per domain, common global root)\n");
 
                if (ref_num_src_per_tgt[l][k][j] == 0) {
 
@@ -2151,12 +2226,22 @@ int main (void) {
       // for all src processes
       for (k = 0; k < 3; ++k) {
 
+         struct source_search_results const *
+            src_search_results[ref_num_tgt_cells[k]];
+
+         get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids[k],
+                                          ref_num_tgt_cells[k],
+                                          src_search_results);
+
          // for all overlapping target points
          for (int j = 0; j < ref_num_tgt_cells[k]; ++j) {
 
             struct source_search_results const * curr_result =
                get_search_results_for_tgt_cell(search[k],
                                                ref_global_tgt_ids[k][j]);
+
+            if (curr_result != src_search_results[j])
+               PUT_ERR("error in get_search_results_for_tgt_cells\n");
 
             if (ref_num_src_per_tgt[k][j] == 0) {
 

@@ -148,11 +148,28 @@ struct dep_list const * get_matching_local_cell_ids(struct global_search * searc
  * results the search results for a given target cell
  * @param[in] search
  * @param[in] global_cell_id global id of target cell
- * @param[in] search results for the given target cell\n
- *            NULL if there matching local source cells were found
+ * @returns search results for the given target cell\n
+ *          NULL if there matching local source cells were found
  */
 struct source_search_results const * get_search_results_for_tgt_cell (
    struct global_search * search, int global_cell_id);
+
+/**
+ * results the search results for a given target cell
+ * @param[in] search
+ * @param[in] global_cell_ids global ids of target cells
+ * @param[in] num_global_cell_ids number of ids in global_cell_ids
+ * @param[in,out] results search results for the given target cells\n
+ *                NULL for target cells, for which no matching local
+ *                source cells were found
+ * @remark entries in global_cell_ids have to sorted in ascending order
+ * @remark the user needs to provide for results an array that is big enough to
+ *         hold at least num_global_cell_ids entries
+ */
+void get_search_results_for_tgt_cells (
+   struct global_search * search, int * global_cell_ids,
+   unsigned num_global_cell_ids,
+   struct source_search_results const ** results);
 
 /**
  * gets the search %communicator
