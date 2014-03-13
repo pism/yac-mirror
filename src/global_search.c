@@ -1603,9 +1603,21 @@ struct dep_list const * get_matching_local_cell_ids(struct global_search * searc
 struct source_search_results const * get_search_results_for_tgt_cell (
    struct global_search * search, int global_cell_id) {
 
-   for (unsigned i = 0; i < search->num_src_search_results; ++i)
-      if (search->src_search_results[i].global_id == global_cell_id)
-         return search->src_search_results+i;
+   int min = 0, max = search->num_src_search_results - 1;
+
+   // use binary search to find the results for the given target cell
+
+   while (max >= min) {
+
+      int middle  = (max + min) >> 1;
+
+      if (search->src_search_results[middle].global_id == global_cell_id)
+         return search->src_search_results + middle;
+      else if (search->src_search_results[middle].global_id < global_cell_id)
+         min = middle + 1;
+      else
+         max = middle - 1;
+   }
 
    return NULL;
 }
