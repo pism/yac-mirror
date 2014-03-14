@@ -44,7 +44,8 @@ test_PROGRAMS_ =							\
 	test_points.x							\
 	test_polecover.x						\
 	test_quicksort.x						\
-	test_sphere_part.x
+	test_sphere_part.x						\
+	test_mergesort.x
 
 if USE_C_NETCDF
 test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x
@@ -190,6 +191,8 @@ test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c tests.c
 test_events_x_SOURCES = test_events.c tests.c
 
 test_find_overlap_x_SOURCES = test_find_overlap.c tests.c
+
+test_mergesort_x_SOURCES = test_mergesort.c tests.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
 	-I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) -I$(srcdir)/../src/xml -I$(srcdir)/../src/mtime/include

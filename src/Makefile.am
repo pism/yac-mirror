@@ -124,6 +124,7 @@ libyac_a_SOURCES = 							\
 	interval_tree.h							\
 	mask.c								\
 	mask.h								\
+	mergesort.c							\
 	patch_recovery.c                                                \
 	patch_recovery.h                                                \
 	points.c							\
