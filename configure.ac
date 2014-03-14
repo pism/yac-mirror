@@ -191,6 +191,7 @@ AC_CONFIG_FILES([input/coupling.xml 				\
 	input/couple_config_test_3.xml				\
 	input/couple_config_test_4.xml				\
 	input/couple_config_test_5.xml				\
+	input/coupling_reg2d.xml				\
 	input/coupling_icon.xml],[as_dir=examples; as_fn_mkdir_p examples
 as_dir=tests; as_fn_mkdir_p
 ln -s -f ../"$ac_file" examples/

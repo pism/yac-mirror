@@ -14,8 +14,6 @@
                         <transient_grid_refs>
                                 <transient_grid_ref id="1" transient_ref="1" grid_ref="1" />
                                 <transient_grid_ref id="2" transient_ref="2" grid_ref="1" />
-                                <transient_grid_ref id="3" transient_ref="3" grid_ref="1" />
-                                <transient_grid_ref id="4" transient_ref="4" grid_ref="1" />
                         </transient_grid_refs>
                 </component>
                 <component id="2">
@@ -25,17 +23,13 @@
                         <transient_grid_refs>
                                 <transient_grid_ref id="1" transient_ref="1" grid_ref="1" />
                                 <transient_grid_ref id="2" transient_ref="2" grid_ref="1" />
-                                <transient_grid_ref id="3" transient_ref="3" grid_ref="1" />
-                                <transient_grid_ref id="4" transient_ref="4" grid_ref="1" />
                         </transient_grid_refs>
                 </component>
         </components>
         
         <transients>
-                <transient id="1"  transient_standard_name="reg2d_conserv_field_out" />
-                <transient id="2"  transient_standard_name="reg2d_patch_field_out" />
-                <transient id="3"  transient_standard_name="reg2d_conserv_field_in" />
-                <transient id="4"  transient_standard_name="reg2d_patch_field_in" />
+                <transient id="1"  transient_standard_name="reg2d_conserv_field" />
+                <transient id="2"  transient_standard_name="reg2d_patch_field" />
         </transients>
         
         <grids>
@@ -55,8 +49,8 @@
                         <component2 component_id="2" />
                         
                         <transient_couple transient_id="1">
-                                <source component_ref="1" transient_grid_ref="3" />
-                                <target                   transient_grid_ref="3" />
+                                <source component_ref="1" transient_grid_ref="1" />
+                                <target                   transient_grid_ref="1" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
@@ -78,8 +72,8 @@
                         </transient_couple>
                         
                         <transient_couple transient_id="2">
-                                <source component_ref="1" transient_grid_ref="4" />
-                                <target                   transient_grid_ref="4" />
+                                <source component_ref="1" transient_grid_ref="2" />
+                                <target                   transient_grid_ref="2" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
@@ -107,8 +101,8 @@
                         <component2 component_id="1" />
                         
                         <transient_couple transient_id="1">
-                                <source component_ref="1" transient_grid_ref="3" />
-                                <target                   transient_grid_ref="3" />
+                                <source component_ref="1" transient_grid_ref="1" />
+                                <target                   transient_grid_ref="1" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
@@ -130,8 +124,8 @@
                         </transient_couple>
                         
                         <transient_couple transient_id="2">
-                                <source component_ref="1" transient_grid_ref="4" />
-                                <target                   transient_grid_ref="4" />
+                                <source component_ref="1" transient_grid_ref="2" />
+                                <target                   transient_grid_ref="2" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
