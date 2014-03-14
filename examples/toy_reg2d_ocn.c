@@ -55,10 +55,10 @@
 
 /* For simplicity we define the same 4 fields that are in the xml file */
 
-const char * fieldName[] = {"reg2d_conserv_field_out",
-                            "reg2d_patch_field_out",
-                            "reg2d_conserv_field_in",
-                            "reg2d_patch_field_in"};
+const char * fieldName[] = {"reg2d_conserv_field_atm_oce",
+                            "reg2d_patch_field_atm_oce",
+                            "reg2d_conserv_field_oce_atm",
+                            "reg2d_patch_field_oce_atm"};
 
 void compute_reg2d_decomp(int num_points[2], int total_num_procs, int * num_procs);
 
@@ -400,12 +400,12 @@ int main () {
   tic=MPI_Wtime();
 
   point_set_data[0] = cell_out_conserv_data;
-  yac_cput(field_ids[0], 1, 1, domain_data, &info, &err);
+  yac_cput(field_ids[2], 1, 1, domain_data, &info, &err);
   point_set_data[0] = cell_out_patch_data;
-  yac_cput(field_ids[1], 1, 1, domain_data, &info, &err);
+  yac_cput(field_ids[3], 1, 1, domain_data, &info, &err);
 
-  yac_cget(field_ids[2], 1, 1, &cell_in_conserv_data, &info, &err);
-  yac_cget(field_ids[3], 1, 1, &cell_in_patch_data, &info, &err);
+  yac_cget(field_ids[0], 1, 1, &cell_in_conserv_data, &info, &err);
+  yac_cget(field_ids[1], 1, 1, &cell_in_patch_data, &info, &err);
 
   toc=MPI_Wtime();
   time = toc-tic;

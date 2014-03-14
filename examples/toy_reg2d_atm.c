@@ -55,10 +55,10 @@
 
 /* For simplicity we define the same 4 fields that are in the xml file */
 
-const char * fieldName[] = {"reg2d_conserv_field_out",
-                            "reg2d_patch_field_out",
-                            "reg2d_conserv_field_in",
-                            "reg2d_patch_field_in"};
+const char * fieldName[] = {"reg2d_conserv_field_atm_oce",
+                            "reg2d_patch_field_atm_oce",
+                            "reg2d_conserv_field_oce_atm",
+                            "reg2d_patch_field_oce_atm"};
 
 void compute_reg2d_decomp(int num_points[2], int total_num_procs, int * num_procs);
 
