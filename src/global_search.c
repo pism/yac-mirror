@@ -617,10 +617,13 @@ finalise_src_search_results(
 
    num_subdomains = get_num_subdomains(search->local_domain);
 
-   qsort(search_data->temp_src_search_results,
-         search_data->num_temp_src_search_results,
-         sizeof(*search_data->temp_src_search_results),
-         compare_intermediate_source_search_results);
+   // there is a high possibility that most of the data is sorted,
+   // in this case the mergesort used here should outperform quicksort
+   // (in some measurements qsort had an significant impact on the runtime)
+   mergesort(search_data->temp_src_search_results,
+             search_data->num_temp_src_search_results,
+             sizeof(*search_data->temp_src_search_results),
+             compare_intermediate_source_search_results);
 
    search->src_search_results =
       malloc(search_data->num_temp_src_search_results *
