@@ -1052,6 +1052,25 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   PT                    = malloc ( PT_maxsize * sizeof(*PT) );
   // PT_target             = malloc ( PT_target_maxsize * sizeof(*PT_target) );
 
+
+  if ( data->weight_provenance == NULL ) {
+
+    // call the do search interpolation_method for the next method
+
+    if (data->method_stack[1] != NULL)
+      data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
+                                               data->global_ids+num_interpolated_cells,
+                                               data->x_coordinates, data->y_coordinates,
+                                               data->num_cells,data->num_interpolated_cells+1,
+                                               method_patch->data_request+1);
+    free(data);
+
+    if (method_patch->finish_callback != NULL)
+        method_patch->finish_callback(method_patch->finish_user_data);
+
+    return;
+  }
+
   for ( n = 0; n < data->num_cells; ++n ) {
 
      if (data->weight_provenance[n].cell_can_be_interpolated) {
@@ -1360,6 +1379,8 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
   int sends_rank_list_size = 0;
 
   user_data->num_interpolated_cells[0] = 0;
+
+  if ( user_data->weight_provenance == NULL ) return; 
 
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
   struct interpolation_method_patch * method_patch =
@@ -1825,6 +1846,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
      user_data->num_interpolated_cells              = num_interpolated_cells;
      user_data->num_patch_cells_messages_to_receive = num_receives;
      user_data->num_accepts_messages_to_receive     = num_sends;
+     user_data->weight_provenance                   = NULL;
      user_data->target_cell_ids_to_remove           = NULL;
      user_data->num_target_cell_ids_to_remove       = 0;
   }
