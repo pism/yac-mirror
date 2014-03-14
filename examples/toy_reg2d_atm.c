@@ -329,7 +329,6 @@ int main () {
   printf ("reg2d-ATMOS: Time for search %f\n", time ); 
 
   unsigned num_cells = nbr_cells[0] * nbr_cells[1];
-  unsigned num_corners = nbr_points[0] * nbr_points[1];
 
   double * cell_out_conserv_data = malloc(num_cells * sizeof(*cell_out_conserv_data));
   double * cell_out_patch_data = malloc(num_cells * sizeof(*cell_out_patch_data));
