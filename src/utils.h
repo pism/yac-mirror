@@ -82,8 +82,8 @@ void quicksort_index ( int * a, int n, int * idx);
  * Natural Merge sort *
  *
  */
-void mergesort(void* base, size_t num, size_t size,
-               int (*compar)(const void*,const void*));
+void yac_mergesort(void* base, size_t num, size_t size,
+                   int (*compar)(const void*,const void*));
 
 /**
  *

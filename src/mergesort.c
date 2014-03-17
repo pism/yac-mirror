@@ -155,7 +155,7 @@ static void merge_runs(char * base, size_t num, size_t size,
   * Natural Merge sort
   *
  **/
-void mergesort(void * base, size_t num, size_t size,
+void yac_mergesort(void * base, size_t num, size_t size,
                int (*compar)(const void *,const void *)) {
 
   if (size == 0 || num == 0) return;

@@ -72,7 +72,7 @@ int main (void) {
     }
 
     qsort(ref, len, sizeof(ref[0]), compare_test_struct);
-    mergesort(a, len, sizeof(ref[0]), compare_test_struct);
+    yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
 
     for (int i = 0; i < len; ++i)
       if (a[i].idx != ref[i].idx)
@@ -97,7 +97,7 @@ int main (void) {
     }
 
     qsort(ref, len, sizeof(ref[0]), compare_test_struct);
-    mergesort(a, len, sizeof(ref[0]), compare_test_struct);
+    yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
 
     for (int i = 0; i < len; ++i)
       if (a[i].idx != ref[i].idx)
@@ -130,7 +130,7 @@ int main (void) {
     }
 
     qsort(ref, len, sizeof(ref[0]), compare_test_struct);
-    mergesort(a, len, sizeof(ref[0]), compare_test_struct);
+    yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
 
     for (int i = 0; i < len; ++i)
       if (a[i].idx != ref[i].idx)
@@ -163,7 +163,7 @@ int main (void) {
     }
 
     qsort(ref, len, sizeof(ref[0]), compare_test_struct);
-    mergesort(a, len, sizeof(ref[0]), compare_test_struct);
+    yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
 
     for (int i = 0; i < len; ++i)
       if (a[i].idx != ref[i].idx)
@@ -188,7 +188,7 @@ int main (void) {
     }
 
     qsort(ref, len, sizeof(ref[0]), compare_test_struct);
-    mergesort(a, len, sizeof(ref[0]), compare_test_struct);
+    yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
 
     for (int i = 0; i < len; ++i)
       if (a[i].idx != ref[i].idx)
