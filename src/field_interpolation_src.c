@@ -432,6 +432,11 @@ receive_interpolation_init_header_callback(struct communicator * comm,
       process_collected_target_requests(interp_src, search_data);
 }
 
+static int compare_int(const void * a, const void * b) {
+
+  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+}
+
 /**
  * returns to the target processes the global ids of the points that are interpolated
  * by the local source process
@@ -466,6 +471,15 @@ return_interpolation_points(struct field_interpolation_src * interp_src,
    num_send_points_per_target = malloc(num_target_requests *
                                        sizeof(*num_send_points_per_target));
 
+   int * global_id_idx = malloc(total_num_interpolated_points *
+                                sizeof(*global_id_idx));
+
+   for (unsigned i = 0; i< total_num_interpolated_points; ++i)
+      global_id_idx[i] = i;
+
+   quicksort_index(collected_global_ids, total_num_interpolated_points,
+                   global_id_idx);
+
    //---------------------------------------------------------------------
    // return to the target processes the global ids of the points that are
    // interpolated by the local source process
@@ -481,19 +495,27 @@ return_interpolation_points(struct field_interpolation_src * interp_src,
       ENSURE_ARRAY_SIZE(send_points, send_points_array_size, num_send_points +
                         target_requests[i].num_points);
 
+      yac_mergesort(target_requests[i].global_ids,
+                    target_requests[i].num_points,
+                    sizeof(*(target_requests[i].global_ids)),
+                    compare_int);
+
+      k = 0;
+
       for (j = 0; j < target_requests[i].num_points; ++j) {
 
-         for (k = 0; k < total_num_interpolated_points; ++k)
-            if (collected_global_ids[k] ==
-                target_requests[i].global_ids[j]) {
+         while ((k < total_num_interpolated_points) &&
+                (collected_global_ids[k] < target_requests[i].global_ids[j]))
+            ++k;
 
-               interpolated_points[curr_num_interpolated_points++] =
-                  collected_global_ids[k];
+         if ((k < total_num_interpolated_points) &&
+             (collected_global_ids[k] == target_requests[i].global_ids[j])) {
 
-               send_points[num_send_points++] = k;
+            interpolated_points[curr_num_interpolated_points++] =
+               collected_global_ids[k];
 
-               break;
-            }
+            send_points[num_send_points++] = global_id_idx[k];
+         }
       }
 
       // return global ids of interpolation points to targets
@@ -524,6 +546,8 @@ return_interpolation_points(struct field_interpolation_src * interp_src,
          interp_src->max_send_buffer_size = num_send_points_per_target[i];
       interp_src->send_ranks[i] = target_requests[i].rank;
    }
+
+   free(global_id_idx);
 }
 
 /**
