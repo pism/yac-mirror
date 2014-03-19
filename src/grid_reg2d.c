@@ -389,6 +389,9 @@ static void set_x_coords_reg2d(struct grid * grid, double * x_coords) {
    if (!reg2d_grid->cell_corners_x_by_user)
       free(reg2d_grid->cell_corners_x);
 
+   reg2d_grid->cell_corners_x = x_coords;
+   reg2d_grid->cell_corners_x_by_user = 1 == 1;
+
    if (x_coords != NULL) {
 
       unsigned num_x_coords = get_size_x_coords_reg2d(grid);
@@ -412,9 +415,6 @@ static void set_x_coords_reg2d(struct grid * grid, double * x_coords) {
       free(reg2d_grid->sin_cell_corners_x);
       reg2d_grid->sin_cell_corners_x = NULL;
    }
-
-   reg2d_grid->cell_corners_x = x_coords;
-   reg2d_grid->cell_corners_x_by_user = 1 == 1;
 }
 
 static void set_y_coords_reg2d(struct grid * grid, double * y_coords) {
@@ -425,6 +425,9 @@ static void set_y_coords_reg2d(struct grid * grid, double * y_coords) {
 
    if (!reg2d_grid->cell_corners_y_by_user)
       free(reg2d_grid->cell_corners_y);
+
+   reg2d_grid->cell_corners_y = y_coords;
+   reg2d_grid->cell_corners_y_by_user = 1 == 1;
 
    if (y_coords != NULL) {
 
@@ -449,9 +452,6 @@ static void set_y_coords_reg2d(struct grid * grid, double * y_coords) {
       free(reg2d_grid->sin_cell_corners_y);
       reg2d_grid->sin_cell_corners_y = NULL;
    }
-
-   reg2d_grid->cell_corners_y = y_coords;
-   reg2d_grid->cell_corners_y_by_user = 1 == 1;
 }
 
 static unsigned get_size_cell_grid_x_coords_reg2d(struct grid * grid) {
