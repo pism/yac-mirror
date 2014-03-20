@@ -4884,6 +4884,70 @@ int main (void) {
       2);
   }
 
+#ifdef VERBOSE
+  printf ("\n 14.15) example example take from ICON_toy \n\n");
+#endif
+  {
+    struct point intersection;
+
+    if (0)
+    if (!intersect((struct edge){.points[0] = {.lon =  4.9999997254688875,
+                                               .lat =  -1.2946756570757916},
+                                 .points[1] = {.lon =  5.0078539201557488,
+                                               .lat =  -1.2946797849754812},
+                                 .edge_type = GREAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon =  5.0069132916587327,
+                                               .lat =  -1.2946797849754812},
+                                 .points[1] = {.lon =  5.0130492148102759,
+                                               .lat =  -1.2946797849754812},
+                                 .edge_type = LAT_CIRCLE},
+                     &intersection))
+      return EXIT_FAILURE;
+
+    test_clipping(
+
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){4.9999997254688875,
+                                                         4.9999997254688875,
+                                                         5.0078539201557488,
+                                                         5.0078539201557488},
+                             .coordinates_y = (double[]){-1.2878426515089207,
+                                                         -1.2946756570757916,
+                                                         -1.2946797849754812,
+                                                         -1.2878469125666649},
+                             .coordinates_xyz = (double[4*3]){-1},
+                             .edge_type = gc_edges,
+                             .num_corners = 4},
+                            {.coordinates_x = (double[]){5.0069132916587327,
+                                                         5.0130492148102759,
+                                                         5.0130492148102759,
+                                                         5.0069132916587327},
+                             .coordinates_y = (double[]){-1.2946797849754812,
+                                                         -1.2946797849754812,
+                                                         -1.2885438618239387,
+                                                         -1.2885438618239387},
+                             .coordinates_xyz = (double[4*3]){-1},
+                             .edge_type = latlon_edges,
+                             .num_corners = 4}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = (double[]){5.0069132916587327,
+                                                        5.0078539201557488,
+                                                        5.0078539201557488,
+                                                        5.0069132916587327},
+                            .coordinates_y = (double[]){-1.2946797849754812,
+                                                        -1.2946797849754812,
+                                                        -1.2885438618239387,
+                                                        -1.2885438618239387},
+                            .coordinates_xyz = (double[4*3]){-1},
+                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                                                            GREAT_CIRCLE,
+                                                            LAT_CIRCLE,
+                                                            LON_CIRCLE},
+                            .num_corners = 4}},
+      // number of reference cells
+      1);
+  }
+
   free_grid_cell(overlap_cell);
   free_grid_cell(overlap_cell+1);
 

@@ -1354,6 +1354,92 @@ int main (void) {
     TargetCell.num_corners      = 4;
   }
 
+#ifdef VERBOSE
+  printf (" ---------- test 16.) ----------- \n");
+#endif
+  {
+    struct grid_cell SourceCell[] =
+      {{.coordinates_x = (double[]){4.9999997254688875,
+                                    4.9999997254688875,
+                                    5.0078539201557488,
+                                    5.0078539201557488},
+        .coordinates_y = (double[]){-1.2878426515089207,
+                                    -1.2946756570757916,
+                                    -1.2946797849754812,
+                                    -1.2878469125666649},
+        .coordinates_xyz = (double[4*3]){-1},
+        .edge_type = quad_type,
+        .num_corners = 4},
+       {.coordinates_x = (double[]){5.0078539201557488,
+                                    5.0078539201557488,
+                                    5.0157075822103927,
+                                    5.0157075822103927},
+        .coordinates_y = (double[]){-1.2946797849754812,
+                                    -1.3015127905423520,
+                                    -1.3015170516000960,
+                                    -1.2946840460332254},
+        .coordinates_xyz = (double[4*3]){-1},
+        .edge_type = quad_type,
+        .num_corners = 4},
+       {.coordinates_x = (double[]){5.0078539201557488,
+                                    5.0078539201557488,
+                                    5.0157075822103927,
+                                    5.0157075822103927},
+        .coordinates_y = (double[]){-1.2878469125666649,
+                                    -1.2946797849754812,
+                                    -1.2946840460332254,
+                                    -1.2878513067824635},
+        .coordinates_xyz = (double[4*3]){-1},
+        .edge_type = quad_type,
+        .num_corners = 4},
+       {.coordinates_x = (double[]){4.9999997254688875,
+                                    4.9999997254688875,
+                                    5.0078539201557488,
+                                    5.0078539201557488},
+        .coordinates_y = (double[]){-1.2946756570757916,
+                                    -1.3015085294846078,
+                                    -1.3015127905423520,
+                                    -1.2946797849754812},
+        .coordinates_xyz = (double[4*3]){-1},
+        .edge_type = quad_type,
+        .num_corners = 4}};
+
+    struct grid_cell TargetCell =
+      {.coordinates_x = (double[]){5.0069132916587327,
+                                   5.0130492148102759,
+                                   5.0130492148102759,
+                                   5.0069132916587327},
+       .coordinates_y = (double[]){-1.2946797849754812,
+                                   -1.2946797849754812,
+                                   -1.2885438618239387,
+                                   -1.2885438618239387},
+       .coordinates_xyz = (double[4*3]){-1},
+       .edge_type = (enum edge_type[]){LAT_CIRCLE, LON_CIRCLE,
+                                       LAT_CIRCLE, LON_CIRCLE},
+       .num_corners = 4};
+
+    unsigned nSourceCells = sizeof(SourceCell)/sizeof(SourceCell[0]);
+
+    double area[nSourceCells];
+
+    for (int i = 0; i < nSourceCells; ++i)
+      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+                SourceCell[i].coordinates_xyz + j * 3);
+    for (int j = 0; j < TargetCell.num_corners; ++j)
+      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+              TargetCell.coordinates_xyz + j * 3);
+
+    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+
+    double ref_area = pole_area(TargetCell);
+    for (unsigned n = 0; n < nSourceCells; ++n)
+      ref_area -= area[n];
+
+    if ( fabs(ref_area) > area_tol )
+      PUT_ERR("test 15.) error in partial area computation\n");
+  }
+
   free (TargetCell.coordinates_x);
   free (TargetCell.coordinates_y);
   free (TargetCell.coordinates_xyz);
