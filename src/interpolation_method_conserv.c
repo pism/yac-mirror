@@ -1004,6 +1004,63 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
       } else {
 
+//#define DEBUG_CONSERV
+#ifdef DEBUG_CONSERV
+
+        {
+          int global_id = -1; // provide global cell id for the cell that you
+                              // want to investigate
+
+          if (global_id == -1 ||
+              weight_provenance[n].target_cell_id == global_id) {
+
+            struct source_search_results const * source_target_relation =
+              get_search_results_for_tgt_cell(
+                method_conserv->search, weight_provenance[n].target_cell_id);
+
+            if (source_target_relation != NULL) {
+
+              struct grid_cell tgt_cell;
+              init_grid_cell(&tgt_cell);
+              get_grid_cell(get_subdomain_grid(
+                *source_target_relation->tgt_domain,
+                source_target_relation->tgt_subdomain_idx),
+                source_target_relation->local_tgt_cell_id, &tgt_cell);
+
+              fprintf(stderr, "Target cell %d could not be interpolated\n"
+                      "target area = %.16f\n"
+                      "target_cell_area_diff = %.16f\n",
+                      weight_provenance[n].target_cell_id,
+                      weight_provenance[n].target_cell_area,
+                      target_cell_area_diff);
+              print_grid_cell(stderr, tgt_cell, "target cell");
+              free_grid_cell(&tgt_cell);
+
+              struct grid_cell src_cell;
+              init_grid_cell(&src_cell);
+              for (int i = 0; i < weight_provenance[n].nbr_overlaps; ++i) {
+                fprintf(stderr, "%d global src cell id %d overlap area %.16f\n", i,
+                        weight_provenance[n].overlaps[i].global_cell_id,
+                        weight_provenance[n].overlaps[i].area);
+
+                if (weight_provenance[n].overlaps[i].subdomain_id != -1) {
+
+                  get_grid_cell(get_subdomain_grid(
+                    *get_coupling_field_domain(method_conserv->field),
+                    weight_provenance[n].overlaps[i].subdomain_id),
+                    weight_provenance[n].overlaps[i].local_cell_id, &src_cell);
+                  print_grid_cell(stderr, src_cell, "source cell");
+                } else {
+                  fputs("source cell:\n"
+                        "coordinates not available on this process\n", stderr);
+                }
+              }
+              free_grid_cell(&src_cell);
+            }
+          }
+        }
+#endif
+
         weight_provenance[n].cell_can_be_interpolated = 0;
 
         // compute the weights
@@ -1598,6 +1655,8 @@ recv_callback_partial_areas ( struct communicator * comm,
     data->weight_provenance[m].nbr_overlaps += nbr_partial_areas[n];
 
     for ( i = 0; i < nbr_partial_areas[n]; ++i ) {
+      data->weight_provenance[m].overlaps[offset+i].subdomain_id = -1;
+      data->weight_provenance[m].overlaps[offset+i].local_cell_id = -1;
       data->weight_provenance[m].overlaps[offset+i].rank = src_rank;
       data->weight_provenance[m].overlaps[offset+i].global_cell_id = source_cell_ids[list_offset+i];
       data->weight_provenance[m].overlaps[offset+i].area = partial_areas[list_offset+i];
