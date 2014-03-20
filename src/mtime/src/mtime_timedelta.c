@@ -125,8 +125,43 @@ newRawTimeDelta(char _sign, int64_t _year, int _month, int _day, int _hour, int 
   if (tds == NULL )
     return NULL ;
 
-  snprintf(tds, MAX_TIMEDELTA_STR_LEN, "%cP%" PRIi64 "Y%02dM%02dDT%02dH%02dM%02d.%03dS", _sign, _year, _month, _day, _hour, _minute,
-      _second, _ms);
+  /* Get PTstring.  */
+
+  if ( _sign == '-' )
+    sprintf(tds,"%cP",_sign);
+  else if (_sign == '+')
+    strcpy (tds,"P");
+  else
+    return NULL; /*ERROR: TD sign not set. Should never happen. */
+
+  if (_year != 0)
+    sprintf(&(tds[strlen(tds)]),"%" PRIi64 "Y",_year);
+
+  if (_month != 0)
+    sprintf(&(tds[strlen(tds)]),"%02dM",_month);
+
+  if (_day != 0)
+    sprintf(&(tds[strlen(tds)]),"%02dD",_day);
+
+  sprintf(&(tds[strlen(tds)]),"T");
+
+  if (_hour != 0)
+    sprintf(&(tds[strlen(tds)]),"%02dH",_hour);
+
+  if (_minute != 0)
+    sprintf(&(tds[strlen(tds)]),"%02dM",_minute);
+
+  if ((_second != 0) || (_ms != 0))
+    sprintf(&(tds[strlen(tds)]),"%02d.%03dS",_second,_ms);
+
+  //Discard T if all time values are 0.
+  if(tds[strlen(tds)-1] == 'T')
+    tds[strlen(tds)-1] = '\0';
+
+  //Return PT00.000S if all delta values are 0.
+  if(tds[strlen(tds)-1] == 'P')
+    strcat(tds,"T00.000S");
+
 
   /* Use existing string interface. */
   struct _timedelta* td = newTimeDelta(tds);
@@ -173,6 +208,126 @@ deallocateTimeDelta(struct _timedelta* td)
       free(td);
       td = NULL;
     }
+}
+
+
+/**
+ * @brief Compare two timedelta and return (td1 > td2) OR (td1 = td2) OR (td1 < td2).
+ *
+ * @param  td1
+ *         A pointer to struct _timedelta.
+ *
+ * @param  td2
+ *         A pointer to struct _timedelta.
+ *
+ * @return boolean
+ *         if (td1 > td2), return greater_than. If (td1 == td2), return equal_to. If (td1 < td2), return less_than. 
+ *         Return compare_error indicating error.
+ */
+
+compare_return_val
+compareTimeDelta(struct _timedelta* td1, struct _timedelta* td2)
+{
+
+	if ((td1 != NULL) && (td2 != NULL)){
+
+	/* If signs are different, we already know the order. */
+	if (td1->sign == '+' && td2->sign == '-' )
+		return greater_than;
+	else if (td1->sign == '-' && td2->sign == '+' )
+		return less_than;
+
+
+
+	compare_return_val boolean = compare_error;
+
+	if(td1->year == td2->year)
+		{
+			if(td1->month == td2->month)
+				{
+					if(td1->day == td2->day)
+						{
+							if(td1->hour == td2->hour)
+								{
+									if(td1->minute == td2->minute)
+										{
+											if(td1->second == td2->second)
+												{
+													if(td1->ms == td2->ms)
+														{
+															boolean = equal_to;
+														}
+													else if(td1->ms > td2->ms)
+														{
+															boolean = greater_than;
+														}
+													else if(td1->ms < td2->ms)
+														{
+															boolean = less_than;
+														}
+												}
+											else if(td1->second > td2->second)
+												{
+													boolean = greater_than;
+												}
+											else if(td1->second < td2->second)
+												{
+													boolean = less_than;
+												}
+										}
+									else if(td1->minute > td2->minute)
+										{
+											 boolean = greater_than;
+										}
+									else if(td1->minute < td2->minute)
+										{
+											 boolean = less_than;
+										}	
+								}
+							else if(td1->hour > td2->hour)
+								{
+									boolean = greater_than;
+								}
+							else if(td1->hour < td2->hour)
+								{
+									boolean = less_than;
+								}
+						}
+					else  if(td1->day > td2->day)
+						{
+							boolean = greater_than;
+						}
+					else  if(td1->day < td2->day)
+						{
+							boolean = less_than;			
+						}
+				}
+			else if (td1->month > td2->month)
+				{
+					boolean = greater_than;
+				}
+			else if (td1->month < td2->month)
+				{
+					boolean = less_than;
+				}
+		  }
+	else if (td1->year > td2->year)
+		{
+			boolean = greater_than;
+		}
+	else if (td1->year < td2->year)
+		{
+			boolean = less_than;
+		}
+
+
+	if (td1->sign == '+' && td2->sign == '+' )
+		return boolean;
+	else if (td1->sign == '-' && td2->sign == '-' )
+		return boolean*(-1);
+	}
+
+	return compare_error;
 }
 
 
@@ -906,6 +1061,35 @@ else
 /*! \endcond */
 
 
+struct _divisionquotienttimedelta*
+divideTimeDeltaInSeconds(struct _timedelta* dividend, struct _timedelta* divisor, struct _divisionquotienttimedelta* quo_ret)
+{
+  if ((dividend != NULL) && (divisor != NULL) && (quo_ret != NULL))
+    {
+      if ( 
+           (dividend->year == 0) && (dividend->month == 0) && (dividend->day == 0) && (dividend->hour == 0) && (dividend->minute == 0) 
+           &&  
+           (divisor->year == 0) && (divisor->month == 0) && (divisor->day == 0) && (divisor->hour == 0) && (divisor->minute == 0)
+         )
+         {
+           int64_t dividend_in_ms = dividend->second * 1000 + dividend->ms;
+           int64_t divisor_in_ms  = divisor->second  * 1000 + divisor->ms;
+           
+           if(divisor_in_ms == 0) /* Division by zero is illegal. */
+             return NULL; 
+
+           quo_ret->quotient  = (int64_t)(dividend_in_ms/divisor_in_ms);
+           quo_ret->remainder_in_ms = dividend_in_ms - quo_ret->quotient*divisor_in_ms; //remainder is reported in ms.
+
+           return quo_ret;
+         }
+      else /* Only seconds supported */
+        return NULL; 
+    }
+  else 
+    return NULL;
+}
+
 /**
  * @brief Get the TimeDelta between two Dates d1 and d2 as (d1-d2).
  *
@@ -1092,9 +1276,9 @@ timedeltaToString(struct _timedelta* td, char* toStr)
   if(toStr[strlen(toStr)-1] == 'T')
     toStr[strlen(toStr)-1] = '\0';
 
-  //Return P00.000S if all delta values are 0.
+  //Return PT00.000S if all delta values are 0.
   if(toStr[strlen(toStr)-1] == 'P')
-    strcat(toStr,"00.000S");
+    strcat(toStr,"T00.000S");
 
   return toStr;
 }

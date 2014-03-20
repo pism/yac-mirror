@@ -715,7 +715,7 @@ else
 char *
 datetimeToPosixString(struct _datetime* dt, char* toStr, char* fmtString)
 {
-  if ((dt != NULL ) && (toStr != NULL))
+  if ((dt != NULL ) && (toStr != NULL) && (fmtString != NULL))
   {
     struct tm tm_info;
 

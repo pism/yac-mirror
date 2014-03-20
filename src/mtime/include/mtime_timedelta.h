@@ -19,6 +19,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "mtime_calendar.h"
+
 ///provides a string length for toString
 #define MAX_TIMEDELTA_STR_LEN 32
 
@@ -50,6 +52,14 @@ struct _timedelta
   int 		ms;	///< Milli-Second part of timedelta.
 };
 
+
+/* Used only for storing division of two time-delta results. */
+struct _divisionquotienttimedelta
+{
+  int64_t quotient;
+  int64_t remainder_in_ms;
+};
+
 struct _timedelta*
 newTimeDelta(const char* timedelta_string);
 
@@ -62,6 +72,9 @@ constructAndCopyTimeDelta(struct _timedelta* td);
 void
 deallocateTimeDelta(struct _timedelta* td);
 
+compare_return_val
+compareTimeDelta(struct _timedelta* td1, struct _timedelta* td2);
+
 struct _timedelta*
 replaceTimeDelta(struct _timedelta* tdsrc, struct _timedelta* tddest);
 
@@ -72,6 +85,9 @@ timeDeltaToJulianDelta(struct _timedelta *td, struct _datetime *dt, struct _juli
 struct _timedelta*
 julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime *dt, struct _timedelta* td_return);
 /*! \endcond */
+
+struct _divisionquotienttimedelta*
+divideTimeDeltaInSeconds(struct _timedelta* dividend, struct _timedelta* divisor, struct _divisionquotienttimedelta* quo_ret);
 
 struct _timedelta*
 getTimeDeltaFromDate(struct _date*, struct _date*, struct _timedelta*);

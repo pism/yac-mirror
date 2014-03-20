@@ -1,3 +1,4 @@
+#define VERBOSE
 /**
  * @file test_events.c
  *
@@ -78,7 +79,11 @@ int main (void) {
   time_operation     = TIME_AVERAGE;
   time_unit          = C_MILLISECOND;
 
-  event_add ( event_id[0], model_time_step, coupling_time_step, time_unit, lag, time_operation, "1850-01-01T00:00:00", "1850-01-01T00:01:00" );
+  event_add ( event_id[0], model_time_step, coupling_time_step,
+		      time_unit, lag, time_operation,
+		      "1850-01-01T00:00:00",
+		      "1850-01-01T00:01:00",
+		      NULL );
 
   /* --------------- Second event ----------------- */
 
@@ -90,7 +95,11 @@ int main (void) {
   time_operation     = TIME_AVERAGE;
   time_unit          = C_MINUTE;
 
-  event_add ( event_id[1], model_time_step, coupling_time_step, time_unit, lag, time_operation, "1850-01-01T00:00:00", "1850-01-01T06:00:00" );
+  event_add ( event_id[1], model_time_step, coupling_time_step,
+		      time_unit, lag, time_operation,
+		      "1850-01-01T00:00:00",
+		      "1850-01-01T06:00:00",
+		      NULL );
 
   /* --------------- Check what's inside ---------- */
 

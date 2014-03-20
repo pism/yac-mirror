@@ -26,6 +26,7 @@ struct _datetime;
 struct _julianday;
 
 /* Used as dummy string to init data-structures in the lib. */
+//WARNING: DO NOT EDIT THESE STRINGS (unless you know what you are doing ofcourse). This will break the lib.
 const char initDummyDTString[] = "0-01-01T00:00:00.000";
 const char initDummyDString[]  = "0-01-01";
 const char initDummyTDString[] = "PT00.000S";

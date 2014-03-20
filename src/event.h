@@ -78,6 +78,7 @@ struct event {
   struct _datetime *startdate;
   struct _datetime *stopdate;
   struct _datetime *currentdate;
+  struct _datetime *offset;
   struct _event* coupling;
 };
 
@@ -107,7 +108,8 @@ void event_add ( int event_id,
                  int lag, 
                  enum reduction_type time_operation, 
                  const char * start_date,
-                 const char * stop_date );
+                 const char * stop_date,
+                 const char * offset );
 
 /**
  * Delete an event
