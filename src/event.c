@@ -154,7 +154,6 @@ void event_add ( int event_id,
 
   char timedelta_str[MAX_TIMEDELTA_STR_LEN];
 
-  printf ( "RENE %s \n", offset );
   event->coupling = newEvent("Coupling", (char *) startdate, (char *) startdate, (char *) stopdate,
                              timedeltaToString(event->coupling_time_step, timedelta_str), NULL );
 

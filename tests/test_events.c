@@ -1,4 +1,4 @@
-#define VERBOSE
+//#define VERBOSE
 /**
  * @file test_events.c
  *
