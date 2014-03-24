@@ -164,22 +164,16 @@ struct weight_provenance {
 };
 
 struct send_buffer {
-  unsigned npa_buffer_size;         //!< size of num_patch_cells array
-  unsigned tid_buffer_size;         //!< size of target_cell_id array
-  unsigned sco_buffer_size;         //!< size of source_cell_owner array
-  unsigned sid_buffer_size;         //!< size of source_cell_id array
-  unsigned svn_buffer_size;         //!< size of source_cell_num_vertices array
+  unsigned patch_info_buffer_size;  //!< size of patch_info
+  unsigned source_info_buffer_size; //!< size of source_info
   unsigned s_buffer_size;           //!< size of source cell vertices array
   unsigned scet_buffer_size;        //!< size of source cell edge type array
   unsigned num_target_cells;        //!< number of target cells to be sent
   unsigned total_num_patch_cells;   //!< total number of all patch cells
   unsigned total_num_vertex_coords; //!< total number of all vertex coordinates
   unsigned total_num_edges;         //!< total number of all edges
-  int * source_cell_num_vertices;   //!< number of vertices in each source cell
-  int * source_cell_owner;          //!< rank list of owners
-  int * source_cell_id;             //!< source cell ids
-  int * target_cell_id;             //!< target cell ids
-  int * num_source_cells;           //!< number of source cells per target cell
+  int * patch_info;                 //!< target cell IDs and number of source cells
+  int * source_info;                //!< source cell ids, its owners and number of vertices
   int * source_cell_edge_type;      //!< source cell edge types
   double * source_cell_vertices;    //!< source cell coordinates
 };
@@ -1405,9 +1399,9 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
   send_msg = malloc(num_sends * sizeof(*send_msg));
 
   for ( i = 0; i < num_sends; ++i ) {
-    send_msg[i].target_cell_id   = NULL;
-    send_msg[i].tid_buffer_size  = 0;
-    send_msg[i].num_target_cells = 0;
+    send_msg[i].patch_info              = NULL;
+    send_msg[i].patch_info_buffer_size  = 0;
+    send_msg[i].num_target_cells        = 0;
   }
 
   for ( n = 0; n < user_data->num_cells; ++n ) {
@@ -1445,16 +1439,16 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
            for ( m = 0; m < weight_provenance[n].num_servant_ranks; ++m ) {
 
               int index = index_location_patch ( num_sends,
-                    sends_rank_list,
-                    weight_provenance[n].servant_ranks[m] );
+                                                 sends_rank_list,
+                                                 weight_provenance[n].servant_ranks[m] );
 
-              ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
-                    send_msg[index].tid_buffer_size,
-                    send_msg[index].num_target_cells + 1 );
+              ENSURE_ARRAY_SIZE ( send_msg[index].patch_info,
+                                  send_msg[index].patch_info_buffer_size,
+                                  send_msg[index].num_target_cells + 1 );
 
               // store target cell IDs which can be erased on the servant side in send buffer
 
-              send_msg[index].target_cell_id[send_msg[index].num_target_cells++] =
+              send_msg[index].patch_info[send_msg[index].num_target_cells++] =
                     weight_provenance[n].target_cell_id;
 
            }
@@ -1502,10 +1496,10 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
     // conflict as messages are identified by their tag.
 
     if ( send_msg[i].num_target_cells > 0 ) {
-      comm_bsend ( send_msg[i].target_cell_id, send_msg[i].num_target_cells, COMM_INT, sends_rank_list[i],
+      comm_bsend ( send_msg[i].patch_info, send_msg[i].num_target_cells, COMM_INT, sends_rank_list[i],
                    method_patch->tags.accepts_exchange, comm );
 
-      free(send_msg[i].target_cell_id);
+      free(send_msg[i].patch_info);
 
     }
 
@@ -1866,22 +1860,16 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
      send_msg = malloc ( num_sends * sizeof(*send_msg) );
 
      for ( i = 0; i < num_sends; ++i ) {
-        send_msg[i].npa_buffer_size          = 0;
-        send_msg[i].tid_buffer_size          = 0;
-        send_msg[i].sco_buffer_size          = 0;
-        send_msg[i].sid_buffer_size          = 0;
-        send_msg[i].svn_buffer_size          = 0;
+        send_msg[i].patch_info_buffer_size   = 0;
+        send_msg[i].source_info_buffer_size  = 0;
         send_msg[i].s_buffer_size            = 0;
         send_msg[i].scet_buffer_size         = 0;
         send_msg[i].num_target_cells         = 0;
         send_msg[i].total_num_patch_cells    = 0;
         send_msg[i].total_num_edges          = 0;
         send_msg[i].total_num_vertex_coords  = 0;
-        send_msg[i].num_source_cells         = NULL;
-        send_msg[i].target_cell_id           = NULL;
-        send_msg[i].source_cell_id           = NULL;
-        send_msg[i].source_cell_owner        = NULL;
-        send_msg[i].source_cell_num_vertices = NULL;
+        send_msg[i].patch_info               = NULL;
+        send_msg[i].source_info              = NULL;
         send_msg[i].source_cell_vertices     = NULL;
         send_msg[i].source_cell_edge_type    = NULL;
      }
@@ -1894,32 +1882,20 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
            int index = index_location_patch ( num_sends, sends_rank_list,
                  weight_provenance[n].master_rank );
 
-           int offset1 = send_msg[index].total_num_patch_cells;
+           int offset1 = send_msg[index].total_num_patch_cells * 3;
            int offset2 = send_msg[index].total_num_vertex_coords;
            int offset3 = send_msg[index].total_num_edges;
 
            send_msg[index].num_target_cells++;
            send_msg[index].total_num_patch_cells += weight_provenance[n].num_overlaps;
 
-           ENSURE_ARRAY_SIZE ( send_msg[index].num_source_cells,
-                               send_msg[index].npa_buffer_size,
-                               send_msg[index].num_target_cells );
+           ENSURE_ARRAY_SIZE ( send_msg[index].patch_info,
+                               send_msg[index].patch_info_buffer_size,
+                               send_msg[index].num_target_cells * 2 );
 
-           ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
-                               send_msg[index].tid_buffer_size,
-                               send_msg[index].num_target_cells );
-
-           ENSURE_ARRAY_SIZE ( send_msg[index].source_cell_owner,
-                               send_msg[index].sco_buffer_size,
-                               send_msg[index].total_num_patch_cells );
-
-           ENSURE_ARRAY_SIZE ( send_msg[index].source_cell_id,
-                               send_msg[index].sid_buffer_size,
-                               send_msg[index].total_num_patch_cells );
-
-           ENSURE_ARRAY_SIZE ( send_msg[index].source_cell_num_vertices,
-                               send_msg[index].svn_buffer_size,
-                               send_msg[index].total_num_patch_cells );
+           ENSURE_ARRAY_SIZE ( send_msg[index].source_info,
+                               send_msg[index].source_info_buffer_size,
+                               send_msg[index].total_num_patch_cells * 3 );
 
            for ( i = 0; i < weight_provenance[n].num_overlaps; ++i )
               send_msg[index].total_num_vertex_coords += 2*weight_provenance[n].overlaps[i].SourceCell.num_corners;
@@ -1937,21 +1913,21 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
            // store data in send buffer
 
-           send_msg[index].target_cell_id[send_msg[index].num_target_cells-1] =
+           send_msg[index].patch_info[2*send_msg[index].num_target_cells-2] =
                  weight_provenance[n].target_cell_id;
 
-           send_msg[index].num_source_cells[send_msg[index].num_target_cells-1] =
+           send_msg[index].patch_info[2*send_msg[index].num_target_cells-1] =
                  weight_provenance[n].num_overlaps;
 
            for ( i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
 
-              send_msg[index].source_cell_owner[offset1+i] =
+              send_msg[index].source_info[offset1+3*i] =
                     weight_provenance[n].overlaps[i].rank;
 
-              send_msg[index].source_cell_id[offset1+i] =
+              send_msg[index].source_info[offset1+3*i+1] =
                     weight_provenance[n].overlaps[i].global_cell_id;
 
-              send_msg[index].source_cell_num_vertices[offset1+i] =
+              send_msg[index].source_info[offset1+3*i+2] =
                     weight_provenance[n].overlaps[i].SourceCell.num_corners;
 
               for ( int nv = 0; nv < weight_provenance[n].overlaps[i].SourceCell.num_corners; ++nv ) {
@@ -1985,31 +1961,18 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
      if ( send_msg[i].num_target_cells > 0 ) {
 
-        comm_bsend ( send_msg[i].target_cell_id, send_msg[i].num_target_cells,
+        comm_bsend ( send_msg[i].patch_info, 2*send_msg[i].num_target_cells,
                      COMM_INT, sends_rank_list[i],
                      method_patch->tags.global_id_exchange, comm );
 
-        comm_bsend ( send_msg[i].num_source_cells, send_msg[i].num_target_cells,
-                     COMM_INT, sends_rank_list[i],
-                     method_patch->tags.global_id_exchange, comm );
-
-        free(send_msg[i].num_source_cells);
-        free(send_msg[i].target_cell_id);
+        free(send_msg[i].patch_info);
      }
 
      if ( send_msg[i].total_num_patch_cells > 0 ) {
 
-        comm_bsend ( send_msg[i].source_cell_owner, send_msg[i].total_num_patch_cells,
+        comm_bsend ( send_msg[i].source_info, 3*send_msg[i].total_num_patch_cells,
               COMM_INT, sends_rank_list[i],
               method_patch->tags.patch_cells_exchange, comm );
-
-        comm_bsend ( send_msg[i].source_cell_id, send_msg[i].total_num_patch_cells,
-                     COMM_INT, sends_rank_list[i],
-                     method_patch->tags.patch_cells_exchange, comm );
-
-        comm_bsend ( send_msg[i].source_cell_num_vertices, send_msg[i].total_num_patch_cells,
-                     COMM_INT, sends_rank_list[i],
-                     method_patch->tags.patch_cells_exchange, comm );
 
         comm_bsend ( send_msg[i].source_cell_edge_type, send_msg[i].total_num_edges,
                      COMM_INT, sends_rank_list[i],
@@ -2019,12 +1982,9 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                      COMM_DBLE, sends_rank_list[i],
                      method_patch->tags.patch_cells_exchange, comm );
 
-        free(send_msg[i].source_cell_owner);
-        free(send_msg[i].source_cell_id);
-        free(send_msg[i].source_cell_num_vertices);
+        free(send_msg[i].source_info);
         free(send_msg[i].source_cell_vertices);
         free(send_msg[i].source_cell_edge_type);
-
      }
 
      // send header
@@ -2117,18 +2077,15 @@ recv_callback_patch_cells ( struct communicator * comm,
                             struct comm_message message,
                             void * user_data ) {
 
-  int * source_cell_owner     = NULL;
-  int * source_cell_ids       = NULL;
-  int * target_cell_ids       = NULL;
-  int * num_patch_cells       = NULL;
-  int * num_vertices_per_cell = NULL;
+  int * patch_info            = NULL;
+  int * source_info           = NULL;
 
   double * patch_cells        = NULL;
   int * patch_edges           = NULL;
 
-  unsigned num_target_cells      = ((unsigned *)(message.buffer))[0];
-  unsigned total_num_patch_cells = ((unsigned *)(message.buffer))[1];
-  unsigned src_rank              = (unsigned)(message.src_rank);
+  unsigned patch_info_size    = 2*((unsigned *)(message.buffer))[0];
+  unsigned source_info_size   = 3*((unsigned *)(message.buffer))[1];
+  unsigned src_rank           = (unsigned)(message.src_rank);
 
   struct search_data_patch * data;
   struct interpolation_method_patch * method_patch;
@@ -2138,47 +2095,31 @@ recv_callback_patch_cells ( struct communicator * comm,
   data = (struct search_data_patch*) user_data;
   method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
 
-  if ( num_target_cells > 0 ) {
+  if ( patch_info_size > 0 ) {
 
-    target_cell_ids = malloc(num_target_cells * sizeof(*target_cell_ids));
-    num_patch_cells = malloc(num_target_cells * sizeof(*num_patch_cells));
+    patch_info = malloc(patch_info_size * sizeof(*patch_info));
 
-    // receive list of target cell IDs
-    comm_recv ( target_cell_ids, &num_target_cells, COMM_INT, src_rank,
-                method_patch->tags.global_id_exchange, comm );
-
-    // receive number of patch_cells per target cell
-    comm_recv ( num_patch_cells, &num_target_cells, COMM_INT, src_rank,
+    // receive list of target cell IDs number of patch_cells per target cell
+    comm_recv ( patch_info, &patch_info_size, COMM_INT, src_rank,
                 method_patch->tags.global_id_exchange, comm );
   }
 
-  if ( total_num_patch_cells > 0 ) {
+  if ( source_info_size > 0 ) {
 
-    source_cell_owner= malloc(total_num_patch_cells * sizeof(*source_cell_owner));
-    source_cell_ids = malloc(total_num_patch_cells * sizeof(*source_cell_ids));
-    num_vertices_per_cell = malloc(total_num_patch_cells * sizeof(*num_vertices_per_cell));
+    source_info = malloc(source_info_size * sizeof(*source_info));
 
-    // receive owners (ranks) of source cell IDs
-    comm_recv ( source_cell_owner, &total_num_patch_cells, COMM_INT, src_rank,
-                method_patch->tags.patch_cells_exchange, comm );
-
-    // receive source cell IDs
-    comm_recv ( source_cell_ids, &total_num_patch_cells, COMM_INT, src_rank,
-                method_patch->tags.patch_cells_exchange, comm );
-
-    // receive number of vertices per source cell
-
-    comm_recv ( num_vertices_per_cell, &total_num_patch_cells, COMM_INT, src_rank,
+    // receive owners (ranks) of source cell IDs, source cell IDs, and number of vertices per source cell
+    comm_recv ( source_info, &source_info_size, COMM_INT, src_rank,
                 method_patch->tags.patch_cells_exchange, comm );
 
     unsigned total_num_vertex_coords = 0;
     unsigned total_num_edges = 0;
 
-    for ( n = 0; n < total_num_patch_cells; ++n )
-       total_num_vertex_coords += 2*num_vertices_per_cell[n];
+    for ( n = 0; n < source_info_size/3; ++n )
+       total_num_vertex_coords += 2*source_info[3*n+2];
 
-    for ( n = 0; n < total_num_patch_cells; ++n )
-       total_num_edges += num_vertices_per_cell[n];
+    for ( n = 0; n < source_info_size/3; ++n )
+       total_num_edges += source_info[3*n+2];
 
     patch_cells = malloc(total_num_vertex_coords * sizeof(*patch_cells));
     patch_edges = malloc(total_num_edges * sizeof(*patch_edges));
@@ -2196,14 +2137,14 @@ recv_callback_patch_cells ( struct communicator * comm,
   unsigned list_offset2 = 0;
   unsigned list_offset3 = 0;
 
-  for ( n = 0; n < num_target_cells; ++n ) {
+  for ( n = 0; n < patch_info_size/2; ++n ) {
 
      //! \todo stupid n^2 search to find matching m, something better is needed, probably a sorted list
 
      unsigned m;
 
      for ( m = 0; m < data->num_cells; ++m )
-        if ( target_cell_ids[n] == data->weight_provenance[m].target_cell_id ) break;
+        if ( patch_info[2*n] == data->weight_provenance[m].target_cell_id ) break;
 
      if ( m == data->num_cells ) continue;
 
@@ -2211,48 +2152,46 @@ recv_callback_patch_cells ( struct communicator * comm,
 
      data->weight_provenance[m].overlaps =
         realloc ( data->weight_provenance[m].overlaps,
-                ( data->weight_provenance[m].num_overlaps + num_patch_cells[n] ) *
+                ( data->weight_provenance[m].num_overlaps + patch_info[2*n+1] ) *
                 sizeof(*(data->weight_provenance[m].overlaps)) );
 
      offset = data->weight_provenance[m].num_overlaps;
-     data->weight_provenance[m].num_overlaps += num_patch_cells[n];
+     data->weight_provenance[m].num_overlaps += patch_info[2*n+1];
 
-     for ( i = 0; i < num_patch_cells[n]; ++i ) {
-        data->weight_provenance[m].overlaps[offset+i].rank                     = source_cell_owner[list_offset1+i];
+     for ( i = 0; i < patch_info[2*n+1]; ++i ) {
+        data->weight_provenance[m].overlaps[offset+i].rank                     = source_info[list_offset1+3*i];
         data->weight_provenance[m].overlaps[offset+i].local_cell_id            = -2;
-        data->weight_provenance[m].overlaps[offset+i].global_cell_id           = source_cell_ids[list_offset1+i];
-        data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners   = num_vertices_per_cell[list_offset1+i];
-        data->weight_provenance[m].overlaps[offset+i].SourceCell.array_size    = num_vertices_per_cell[list_offset1+i];
+        data->weight_provenance[m].overlaps[offset+i].global_cell_id           = source_info[list_offset1+3*i+1];
+        data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners   = source_info[list_offset1+3*i+2];
+        data->weight_provenance[m].overlaps[offset+i].SourceCell.array_size    = source_info[list_offset1+3*i+2];
         data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type     =
-              malloc ( num_vertices_per_cell[list_offset1+i] *
+              malloc ( source_info[list_offset1+3*i+2] *
                     sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type)) );
         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x =
-              malloc ( num_vertices_per_cell[list_offset1+i] *
+              malloc ( source_info[list_offset1+3*i+2] *
                     sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x)) );
         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y =
-              malloc ( num_vertices_per_cell[list_offset1+i] *
+              malloc ( source_info[list_offset1+3*i+2] *
                     sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y)) );
         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz =
-              malloc ( 3 * num_vertices_per_cell[list_offset1+i] *
+              malloc ( 3 * source_info[list_offset1+3*i+2] *
                     sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz)) );
-        for ( int nv = 0; nv < num_vertices_per_cell[list_offset1+i]; ++nv ) {
+        for ( int nv = 0; nv < source_info[list_offset1+3*i+2]; ++nv ) {
            data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x[nv] = patch_cells[list_offset2+nv*2];
            data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y[nv] = patch_cells[list_offset2+nv*2+1];
            LLtoXYZ(patch_cells[list_offset2+nv*2], patch_cells[list_offset2+nv*2+1],
                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz + 3 * nv);
            data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type[nv]     = patch_edges[list_offset3+nv] ;
         }
-        list_offset2 += 2*num_vertices_per_cell[list_offset1+i];
-        list_offset3 += num_vertices_per_cell[list_offset1+i];
+        list_offset2 += 2*source_info[list_offset1+3*i+2];
+        list_offset3 +=   source_info[list_offset1+3*i+2];
      }
-     list_offset1 += num_patch_cells[n];
+     list_offset1 += 3*patch_info[2*n+1];
   }
 
-  free(source_cell_owner);
-  free(source_cell_ids);
-  free(target_cell_ids);
-  free(num_patch_cells);
-  free(num_vertices_per_cell);
+  free(patch_info);
+  free(source_info);
+
   free(patch_cells);
   free(patch_edges);
 
@@ -2324,9 +2263,9 @@ recv_callback_accepts ( struct communicator * comm,
   if ( num_target_cells > 0 ) {
 
     data->target_cell_ids_to_remove = realloc(data->target_cell_ids_to_remove,
-                                              (data->num_target_cell_ids_to_remove +
-                                               num_target_cells) *
-                                               sizeof(*(data->target_cell_ids_to_remove)));
+                                             (data->num_target_cell_ids_to_remove +
+                                              num_target_cells) *
+                                              sizeof(*(data->target_cell_ids_to_remove)));
 
     comm_recv ( data->target_cell_ids_to_remove + data->num_target_cell_ids_to_remove,
                 &num_target_cells, COMM_INT, src_rank,
