@@ -1,5 +1,4 @@
-//#define VERBOSE
-
+#define VERBOSE
 /**
  * @file task_list.c
  *
@@ -177,20 +176,19 @@ int main () {
   yac_cdef_points_unstruct ( subdomain_id, num_cells, CELL, x_center, y_center, &point_id );
 
   yac_cdef_index_location ( subdomain_id, num_cells, CELL, global_cell_id, global_cell_id_rank );
-  yac_cdef_index_location ( subdomain_id, num_vertices, CORNER, global_corner_id, global_corner_id_rank );
-
-  yac_cdef_mask ( cell_mask, point_id, &mask_id );
 
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
-  /* Field definition for the third component (toy-mpiom-ocean) */
+  yac_cdef_mask ( cell_mask, point_id, &mask_id );
+
+  /* Field definition for the ocean component (toy-mpiom-ocean) */
 
   component = unique_id_to_pointer(comp_id);
   global_comp_id = component_get_global_id(component);
 
   int num_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
 
-  #ifdef VERBOSE
+#ifdef VERBOSE
   printf (". main: number of fields in component %i is %i\n", global_comp_id, num_fields);
 #endif
 

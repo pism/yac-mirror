@@ -1,5 +1,4 @@
 #define VERBOSE
-
 /**
  * @file task_list.c
  *
