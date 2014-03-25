@@ -32,10 +32,10 @@
         </components>
         
         <transients>
-                <transient id="1"  transient_standard_name="reg2d_conserv_field_atm_oce" />
-                <transient id="2"  transient_standard_name="reg2d_patch_field_atm_oce" />
-                <transient id="3"  transient_standard_name="reg2d_conserv_field_oce_atm" />
-                <transient id="4"  transient_standard_name="reg2d_patch_field_oce_atm" />
+                <transient id="1"  transient_standard_name="conserv_field_atm_oce" />
+                <transient id="2"  transient_standard_name="patch_field_atm_oce" />
+                <transient id="3"  transient_standard_name="conserv_field_oce_atm" />
+                <transient id="4"  transient_standard_name="patch_field_oce_atm" />
         </transients>
         
         <grids>
