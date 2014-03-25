@@ -55,10 +55,10 @@
 
 /* For simplicity we define the same 4 fields that are in the xml file */
 
-const char * fieldName[] = {"reg2d_conserv_field_atm_oce",
-                            "reg2d_patch_field_atm_oce",
-                            "reg2d_conserv_field_oce_atm",
-                            "reg2d_patch_field_oce_atm"};
+const char * fieldName[] = {"conserv_field_atm_oce",
+                            "patch_field_atm_oce",
+                            "conserv_field_oce_atm",
+                            "patch_field_oce_atm"};
 
 void compute_reg2d_decomp(int num_points[2], int total_num_procs, int * num_procs);
 
@@ -81,7 +81,7 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_cinit ("coupling_reg2d.xml", "coupling.xsd");
+  yac_cinit ("coupling_toy.xml", "coupling.xsd");
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -108,7 +108,6 @@ int main () {
 
   int ierror = 0;
 
-  int nbr_fields = 1;
   int global_comp_id;
   int point_id;
   
@@ -117,7 +116,6 @@ int main () {
   int subdomain_id;
 
   struct component * component;
-  struct coupling_field * cpl_field;
 
   /* Grid definition for the second component (ECHAM) */
 
@@ -298,15 +296,14 @@ int main () {
   component = unique_id_to_pointer(comp_id);
   global_comp_id = component_get_global_id(component);
  
-  nbr_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
+  int nbr_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
 #ifdef VERBOSE
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
 #endif
 
-  for ( int i = 0; i < 4; i++ ) {
+  for ( int i = 0; i < nbr_fields; i++ )
     yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id, NULL, 1, &field_ids[i] );
-    cpl_field = unique_id_to_pointer ( field_ids[i] );
-  }
+
 
   toc=MPI_Wtime();
   time = toc-tic;

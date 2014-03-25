@@ -5,6 +5,9 @@ noinst_PROGRAMS =         \
 	ICON_toy_unstruct_2.x \
 	toy_reg2d_atm.x       \
 	toy_reg2d_ocn.x       \
+	toy_icon_ocn.x        \
+	toy_icon_atm.x        \
+    toy_mpiom_ocn.x       \
 	task_list.x           \
 	config_xml_example.x  \
 	explore_patch_recovery.x
@@ -29,6 +32,12 @@ toy_reg2d_atm_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_
 
 toy_reg2d_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
 
+toy_icon_atm_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
+
+toy_icon_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
+
+toy_mpiom_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
+
 task_list_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
 explore_patch_recovery_x_LDADD = $(LDADD)
@@ -44,6 +53,12 @@ ICON_toy_unstruct_2_x_SOURCES = ICON_toy_unstruct_2.c
 toy_reg2d_atm_x_SOURCES = toy_reg2d_atm.c
 
 toy_reg2d_ocn_x_SOURCES = toy_reg2d_ocn.c
+
+toy_icon_atm_x_SOURCES = toy_icon_atm.c
+
+toy_icon_ocn_x_SOURCES = toy_icon_ocn.c
+
+toy_mpiom_ocn_x_SOURCES = toy_mpiom_ocn.c
 
 task_list_x_SOURCES = task_list.c ../tests/tests.c
 
