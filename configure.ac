@@ -171,31 +171,35 @@ ACX_XLF_QEXTNAME_ADD_APPENDUS
 ACX_CHECK_CFORTRAN([$srcdir/src])
 
 # output
-AC_CONFIG_FILES([tests/test_mpi_communicator.sh			\
-	tests/test_mpi_direct_data_exchange_coll.sh		\
-	tests/test_interpolation_method_parallel.sh		\
+AC_CONFIG_FILES([tests/test_mpi_communicator.sh         \
+	tests/test_mpi_direct_data_exchange_coll.sh		    \
+	tests/test_interpolation_method_parallel.sh		    \
 	tests/test_interpolation_method_conserv_parallel.sh	\
 	tests/test_interpolation_method_patch_parallel.sh	\
 	tests/test_interpolation_method_nnn_parallel.sh		\
-	tests/test_field_interpolation_parallel.sh		\
-	tests/test_field_interpolation_parallel2.sh		\
-	tests/test_field_interpolation_parallel3.sh		\
-	tests/test_field_interpolation_parallel4.sh		\
-	tests/test_couple_config_parallel.sh			\
-	examples/ICON_toy.sh					\
+	tests/test_field_interpolation_parallel.sh		    \
+	tests/test_field_interpolation_parallel2.sh		    \
+	tests/test_field_interpolation_parallel3.sh		    \
+	tests/test_field_interpolation_parallel4.sh		    \
+	tests/test_couple_config_parallel.sh			    \
+	examples/ICON_toy.sh					            \
 	util/serialrun],[chmod a+x "$ac_file"])
-AC_CONFIG_FILES([input/coupling.xml 				\
-	input/coupling.xsd					\
+AC_CONFIG_FILES([input/coupling.xml 		    \
+	input/coupling.xsd					        \
 	input/couple_config_test_1.xml				\
 	input/couple_config_test_2.xml				\
 	input/couple_config_test_3.xml				\
 	input/couple_config_test_4.xml				\
 	input/couple_config_test_5.xml				\
-	input/coupling_reg2d.xml				\
+	input/coupling_reg2d.xml				    \
 	input/coupling_icon.xml],[as_dir=examples; as_fn_mkdir_p examples
 as_dir=tests; as_fn_mkdir_p
 ln -s -f ../"$ac_file" examples/
 ln -s -f ../"$ac_file" tests/])
 AC_CONFIG_FILES([Makefile src/Makefile contrib/Makefile tests/Makefile perf/Makefile \
                  examples/Makefile])
+AC_CONFIG_LINKS([examples/GR30_lsm.nc:grids/GR30_lsm.nc  \
+    examples/iconR2B03-grid.nc:grids/iconR2B03-grid.nc   \
+    tests/iconR2B00-grid.nc:grids/iconR2B00-grid.nc      \
+    tests/GR30_lsm.nc:grids/GR30_lsm.nc ])
 AC_OUTPUT
