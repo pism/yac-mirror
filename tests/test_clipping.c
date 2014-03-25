@@ -44,6 +44,7 @@
 #include "clipping.h"
 #include "geometry.h"
 #include "tests.h"
+#include "area.h"
 
 void test_clipping(struct grid_cell cells[2], struct grid_cell * ref_cells,
                    unsigned num_ref_cells);
@@ -5458,6 +5459,46 @@ int main (void) {
                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
                                                             LON_CIRCLE,
                                                             GREAT_CIRCLE},
+                            .num_corners = 3}},
+      // number of reference cells
+      1);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 16) example provided by Rene \n\n");
+#endif
+  {
+
+    test_clipping(
+
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){1.8849563731522099,
+                                                         1.8465416851483734,
+                                                         1.8661276404324745},
+                             .coordinates_y = (double[]){-0.4124872765902973,
+                                                         -0.4149531265147232,
+                                                         -0.4401304121445256},
+                             .coordinates_xyz = (double[3*3]){-1},
+                             .edge_type = gc_edges,
+                             .num_corners = 3},
+                            {.coordinates_x = (double[]){1.8443992887189797,
+                                                         1.8849555921538759,
+                                                         1.9255118955887724},
+                             .coordinates_y = (double[]){-0.4121554426487201,
+                                                         -0.4636476090008059,
+                                                         -0.4121554426487201},
+                             .coordinates_xyz = (double[3*3]){-1},
+                             .edge_type = gc_edges,
+                             .num_corners = 3}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = (double[]){1.8849563731522099,
+                                                        1.8465416851483734,
+                                                        1.8661276404324745},
+                            .coordinates_y = (double[]){-0.4124872765902973,
+                                                        -0.4149531265147232,
+                                                        -0.4401304121445256},
+                            .coordinates_xyz = (double[3*3]){-1},
+                            .edge_type = gc_edges,
                             .num_corners = 3}},
       // number of reference cells
       1);
