@@ -57,12 +57,12 @@ int main(void) {
 
    struct grid * mpiom_grid;
 
-   if (!file_exists("TP10_lsm.nc"))
+   if (!file_exists("GR30_lsm.nc"))
       return EXIT_SKIP_TEST;
 
-   mpiom_grid = read_mpiom_grid("TP10_lsm.nc");
+   mpiom_grid = read_mpiom_grid("GR30_lsm.nc");
 
-   if (get_num_grid_cells(mpiom_grid) != 68400)
+   if (get_num_grid_cells(mpiom_grid) != 12120)
       PUT_ERR("wrong number of grid cells");
 
 #define WRITE_VTK_GRID_FILE
