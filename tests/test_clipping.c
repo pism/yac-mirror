@@ -3913,6 +3913,460 @@ int main (void) {
   }
 
 #ifdef VERBOSE
+  printf ("\n 12.26) some mean tests \n\n");
+#endif
+  /* cell a (circle around a pole)
+
+         .--.
+        /    \
+        \    /
+         '--'
+  */
+
+  /* cell b (circle around a pole; bigger than cell a)
+
+       .-""-.
+      /      \  
+     ;        ;
+      \      /
+       '-..-'
+  */
+
+  {
+
+    test_clipping(
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){  0.0*rad,
+                                                          72.0*rad,
+                                                         144.0*rad,
+                                                         216.0*rad,
+                                                         288.0*rad},
+                             .coordinates_y = (double[]){ 85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad},
+                             .coordinates_xyz = (double[5*3]){-1},
+                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE},
+                             .num_corners = 5},
+                            {.coordinates_x = (double[]){  0.0*rad,
+                                                          72.0*rad,
+                                                         144.0*rad,
+                                                         216.0*rad,
+                                                         288.0*rad},
+                             .coordinates_y = (double[]){ 80.0*rad,
+                                                          80.0*rad,
+                                                          80.0*rad,
+                                                          80.0*rad,
+                                                          80.0*rad},
+                             .coordinates_xyz = (double[5*3]){-1},
+                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE},
+                             .num_corners = 5}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = (double[]){  0.0*rad,
+                                                          72.0*rad,
+                                                         144.0*rad,
+                                                         216.0*rad,
+                                                         288.0*rad},
+                             .coordinates_y = (double[]){ 85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad},
+                             .coordinates_xyz = (double[5*3]){-1},
+                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE},
+                             .num_corners = 5}},
+      // number of reference cells
+      1);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 12.27) some mean tests \n\n");
+#endif
+  /* cell a (circle around a pole)
+
+       .-""-.
+      /      \  
+     ;        ;
+      \      /
+       '-..-'
+  */
+
+  /* cell b (circle around a pole; same size as cell a)
+
+       .-""-.
+      /      \  
+     ;        ;
+      \      /
+       '-..-'
+  */
+
+  {
+
+    test_clipping(
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){  0.0*rad,
+                                                          72.0*rad,
+                                                         144.0*rad,
+                                                         216.0*rad,
+                                                         288.0*rad},
+                             .coordinates_y = (double[]){ 85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad},
+                             .coordinates_xyz = (double[5*3]){-1},
+                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE},
+                             .num_corners = 5},
+                            {.coordinates_x = (double[]){  0.0*rad,
+                                                          72.0*rad,
+                                                         144.0*rad,
+                                                         216.0*rad,
+                                                         288.0*rad},
+                             .coordinates_y = (double[]){ 85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad},
+                             .coordinates_xyz = (double[5*3]){-1},
+                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE},
+                             .num_corners = 5}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = (double[]){  0.0*rad,
+                                                          72.0*rad,
+                                                         144.0*rad,
+                                                         216.0*rad,
+                                                         288.0*rad},
+                             .coordinates_y = (double[]){ 85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad},
+                             .coordinates_xyz = (double[5*3]){-1},
+                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE},
+                             .num_corners = 5}},
+      // number of reference cells
+      1);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 12.28) some mean tests \n\n");
+#endif
+  /* cell a (circle around a pole)
+
+       .-""-.
+      /      \  
+     ;        ;
+      \      /
+       '-..-'
+  */
+
+  /* cell b (circle around different pole than cell a)
+
+       .-""-.
+      /      \  
+     ;        ;
+      \      /
+       '-..-'
+  */
+
+  {
+
+    test_clipping(
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){  0.0*rad,
+                                                          72.0*rad,
+                                                         144.0*rad,
+                                                         216.0*rad,
+                                                         288.0*rad},
+                             .coordinates_y = (double[]){ 85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad},
+                             .coordinates_xyz = (double[5*3]){-1},
+                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE},
+                             .num_corners = 5},
+                            {.coordinates_x = (double[]){  0.0*rad,
+                                                          72.0*rad,
+                                                         144.0*rad,
+                                                         216.0*rad,
+                                                         288.0*rad},
+                             .coordinates_y = (double[]){-85.0*rad,
+                                                         -85.0*rad,
+                                                         -85.0*rad,
+                                                         -85.0*rad,
+                                                         -85.0*rad},
+                             .coordinates_xyz = (double[5*3]){-1},
+                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE},
+                             .num_corners = 5}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = NULL,
+                             .coordinates_y = NULL,
+                             .coordinates_xyz = NULL,
+                             .edge_type = NULL,
+                             .num_corners = 0}},
+      // number of reference cells
+      1);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 12.29) some mean tests \n\n");
+#endif
+  /* cell a (circle around a pole; made of lat circle edges)
+
+       .-""-.
+      /      \  
+     ;        ;
+      \      /
+       '-..-'
+  */
+
+  /* cell b (circle around a pole; made of great circle edges;
+             corners are on the lat circles)
+
+        ____
+       /    \
+      /      \  
+     *        *
+      \      /
+       \____/
+  */
+
+  {
+
+    test_clipping(
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){  0.0*rad,
+                                                          72.0*rad,
+                                                         144.0*rad,
+                                                         216.0*rad,
+                                                         288.0*rad},
+                             .coordinates_y = (double[]){ 85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad},
+                             .coordinates_xyz = (double[5*3]){-1},
+                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE},
+                             .num_corners = 5},
+                            {.coordinates_x = (double[]){  0.0*rad,
+                                                          60.0*rad,
+                                                         120.0*rad,
+                                                         180.0*rad,
+                                                         240.0*rad,
+                                                         300.0*rad},
+                             .coordinates_y = (double[]){ 85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad},
+                             .coordinates_xyz = (double[6*3]){-1},
+                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
+                                                             GREAT_CIRCLE,
+                                                             GREAT_CIRCLE,
+                                                             GREAT_CIRCLE,
+                                                             GREAT_CIRCLE,
+                                                             GREAT_CIRCLE},
+                             .num_corners = 6}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = (double[]){  0.0*rad,
+                                                         60.0*rad,
+                                                        120.0*rad,
+                                                        180.0*rad,
+                                                        240.0*rad,
+                                                        300.0*rad},
+                            .coordinates_y = (double[]){ 85.0*rad,
+                                                         85.0*rad,
+                                                         85.0*rad,
+                                                         85.0*rad,
+                                                         85.0*rad,
+                                                         85.0*rad},
+                            .coordinates_xyz = (double[6*3]){-1},
+                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
+                                                            GREAT_CIRCLE,
+                                                            GREAT_CIRCLE,
+                                                            GREAT_CIRCLE,
+                                                            GREAT_CIRCLE,
+                                                            GREAT_CIRCLE},
+                            .num_corners = 6}},
+      // number of reference cells
+      1);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 12.30) some mean tests \n\n");
+#endif
+  /* cell a (circle around a pole; made of lat circle edges)
+
+       .-""-.
+      /      \  
+     ;        ;
+      \      /
+       '-..-'
+  */
+
+  /* cell b (circle around a pole; made of great circle edges;
+             all great circles edges intersect with the lat circles twice)
+
+        ____
+       /    \
+      /      \  
+     *        *
+      \      /
+       \____/
+  */
+
+  {
+
+    struct point intersections[2];
+
+    if (!intersect((struct edge){.points[0] = {.lon =  0.0*rad,
+                                               .lat = 85.5*rad},
+                                 .points[1] = {.lon = 30.0*rad,
+                                               .lat = 85.5*rad},
+                                 .edge_type = LAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon =  0.0*rad,
+                                               .lat = 85.0*rad},
+                                 .points[1] = {.lon = 60.0*rad,
+                                               .lat = 85.0*rad},
+                                 .edge_type = GREAT_CIRCLE},
+                     intersections+0))
+      return EXIT_FAILURE;
+    if (!intersect((struct edge){.points[0] = {.lon = 30.0*rad,
+                                               .lat = 85.5*rad},
+                                 .points[1] = {.lon = 60.0*rad,
+                                               .lat = 85.5*rad},
+                                 .edge_type = LAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon =  0.0*rad,
+                                               .lat = 85.0*rad},
+                                 .points[1] = {.lon = 60.0*rad,
+                                               .lat = 85.0*rad},
+                                 .edge_type = GREAT_CIRCLE},
+                     intersections+1))
+      return EXIT_FAILURE;
+
+    test_clipping(
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){  0.0*rad,
+                                                          72.0*rad,
+                                                         144.0*rad,
+                                                         216.0*rad,
+                                                         288.0*rad},
+                             .coordinates_y = (double[]){ 85.5*rad,
+                                                          85.5*rad,
+                                                          85.5*rad,
+                                                          85.5*rad,
+                                                          85.5*rad},
+                             .coordinates_xyz = (double[5*3]){-1},
+                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE,
+                                                             LAT_CIRCLE},
+                             .num_corners = 5},
+                            {.coordinates_x = (double[]){  0.0*rad,
+                                                          60.0*rad,
+                                                         120.0*rad,
+                                                         180.0*rad,
+                                                         240.0*rad,
+                                                         300.0*rad},
+                             .coordinates_y = (double[]){ 85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad,
+                                                          85.0*rad},
+                             .coordinates_xyz = (double[6*3]){-1},
+                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
+                                                             GREAT_CIRCLE,
+                                                             GREAT_CIRCLE,
+                                                             GREAT_CIRCLE,
+                                                             GREAT_CIRCLE,
+                                                             GREAT_CIRCLE},
+                             .num_corners = 6}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x =
+                             (double[]){intersections[0].lon+60.0*0.0*rad,
+                                        intersections[1].lon+60.0*0.0*rad,
+                                        intersections[0].lon+60.0*1.0*rad,
+                                        intersections[1].lon+60.0*1.0*rad,
+                                        intersections[0].lon+60.0*2.0*rad,
+                                        intersections[1].lon+60.0*2.0*rad,
+                                        intersections[0].lon+60.0*3.0*rad,
+                                        intersections[1].lon+60.0*3.0*rad,
+                                        intersections[0].lon+60.0*4.0*rad,
+                                        intersections[1].lon+60.0*4.0*rad,
+                                        intersections[0].lon+60.0*5.0*rad,
+                                        intersections[1].lon+60.0*5.0*rad},
+                            .coordinates_y = (double[]){ 85.5*rad,
+                                                         85.5*rad,
+                                                         85.5*rad,
+                                                         85.5*rad,
+                                                         85.5*rad,
+                                                         85.5*rad,
+                                                         85.5*rad,
+                                                         85.5*rad,
+                                                         85.5*rad,
+                                                         85.5*rad,
+                                                         85.5*rad,
+                                                         85.5*rad},
+                            .coordinates_xyz = (double[12*3]){-1},
+                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
+                                                            LAT_CIRCLE,
+                                                            GREAT_CIRCLE,
+                                                            LAT_CIRCLE,
+                                                            GREAT_CIRCLE,
+                                                            LAT_CIRCLE,
+                                                            GREAT_CIRCLE,
+                                                            LAT_CIRCLE,
+                                                            GREAT_CIRCLE,
+                                                            LAT_CIRCLE,
+                                                            GREAT_CIRCLE,
+                                                            LAT_CIRCLE},
+                            .num_corners = 12}},
+      // number of reference cells
+      1);
+  }
+
+#ifdef VERBOSE
   printf ("\n 13.) example taken from bug report by Uwe \n\n");
 #endif
 
@@ -4888,22 +5342,6 @@ int main (void) {
   printf ("\n 14.15) example example take from ICON_toy \n\n");
 #endif
   {
-    struct point intersection;
-
-    if (0)
-    if (!intersect((struct edge){.points[0] = {.lon =  4.9999997254688875,
-                                               .lat =  -1.2946756570757916},
-                                 .points[1] = {.lon =  5.0078539201557488,
-                                               .lat =  -1.2946797849754812},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  5.0069132916587327,
-                                               .lat =  -1.2946797849754812},
-                                 .points[1] = {.lon =  5.0130492148102759,
-                                               .lat =  -1.2946797849754812},
-                                 .edge_type = LAT_CIRCLE},
-                     &intersection))
-      return EXIT_FAILURE;
-
     test_clipping(
 
       // input cells
@@ -4944,6 +5382,83 @@ int main (void) {
                                                             LAT_CIRCLE,
                                                             LON_CIRCLE},
                             .num_corners = 4}},
+      // number of reference cells
+      1);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 15) example provided by Uwe \n\n");
+#endif
+  {
+
+    struct point intersections[2];
+
+    if (!intersect((struct edge){.points[0] = {.lon =  2.5132741228718345,
+                                               .lat =  1.5494144670074232},
+                                 .points[1] = {.lon =  3.7699111843077517,
+                                               .lat =  1.5494144670074232},
+                                 .edge_type = GREAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon =  3.2637657012293961,
+                                               .lat =  1.5533430342749532},
+                                 .points[1] = {.lon =  3.2812189937493392,
+                                               .lat =  1.5533430342749532},
+                                 .edge_type = LAT_CIRCLE},
+                     intersections+0))
+      return EXIT_FAILURE;
+    if (!intersect((struct edge){.points[0] = {.lon =  2.5132741228718345,
+                                               .lat =  1.5494144670074232},
+                                 .points[1] = {.lon =  3.7699111843077517,
+                                               .lat =  1.5494144670074232},
+                                 .edge_type = GREAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon =  3.2812189937493392,
+                                               .lat =  1.5533430342749532},
+                                 .points[1] = {.lon =  3.2812189937493392,
+                                               .lat =  1.5358897417550099},
+                                 .edge_type = LON_CIRCLE},
+                     intersections+1))
+      return EXIT_FAILURE;
+
+    test_clipping(
+
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){3.2637657012293961,
+                                                         3.2812189937493392,
+                                                         3.2812189937493392,
+                                                         3.2637657012293961},
+                             .coordinates_y = (double[]){1.5358897417550099,
+                                                         1.5358897417550099,
+                                                         1.5533430342749532,
+                                                         1.5533430342749532},
+                             .coordinates_xyz = (double[4*3]){-1},
+                             .edge_type = latlon_edges,
+                             .num_corners = 4},
+                            {.coordinates_x = (double[]){1.2566370614359175,
+                                                         2.5132741228718345,
+                                                         3.7699111843077517,
+                                                         5.0265482457436690,
+                                                         0.0000000000000000,
+                                                         0.0000000000000000},
+                             .coordinates_y = (double[]){1.5494144670074232,
+                                                         1.5494144670074232,
+                                                         1.5494144670074232,
+                                                         1.5494144670074232,
+                                                         1.5494144670074232,
+                                                         1.5494144670074232},
+                             .coordinates_xyz = (double[6*3]){-1},
+                             .edge_type = gc_edges,
+                             .num_corners = 6}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = (double[]){intersections[0].lon,
+                                                        3.2812189937493392,
+                                                        3.2812189937493392},
+                            .coordinates_y = (double[]){1.5533430342749532,
+                                                        1.5533430342749532,
+                                                        intersections[1].lat},
+                            .coordinates_xyz = (double[4*3]){-1},
+                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                                                            LON_CIRCLE,
+                                                            GREAT_CIRCLE},
+                            .num_corners = 3}},
       // number of reference cells
       1);
   }
