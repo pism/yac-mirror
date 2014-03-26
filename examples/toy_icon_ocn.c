@@ -1,4 +1,4 @@
-#define VERBOSE
+//#define VERBOSE
 /**
  * @file task_list.c
  *

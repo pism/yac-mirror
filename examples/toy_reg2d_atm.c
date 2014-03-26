@@ -1,4 +1,4 @@
-#define VERBOSE
+//#define VERBOSE
 /**
  * @file task_list.c
  *
@@ -93,7 +93,7 @@ int main () {
 
   yac_cdef_comp ( comp_name, &comp_id );
 #ifdef VERBOSE
-  printf ( ". main: defined %s with local comp ID %i \n", "reg2d-ATMOS", comp_id );
+  printf ( ". main: defined %s with local comp ID %i \n", "toy-reg2d-atmosphere", comp_id );
 #endif
 
   MPI_Comm local_comm;
@@ -306,7 +306,7 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("reg2d-ATMOS: Time for initialisation %f\n", time ); 
+  printf ("toy-reg2d-atmosphere: Time for initialisation %f\n", time );
 
   /* Search. */
 
@@ -322,7 +322,7 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("reg2d-ATMOS: Time for search %f\n", time ); 
+  printf ("toy-reg2d-atmosphere: Time for search %f\n", time );
 
   unsigned num_cells = nbr_cells[0] * nbr_cells[1];
 
@@ -404,7 +404,7 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("reg2d-ATMOS: Time for ping-pong %f\n", time );
+  printf ("toy-reg2d-atmosphere: Time for ping-pong %f\n", time );
 
   //----------------------------------------------------------
   // write field to vtk output file
@@ -420,9 +420,9 @@ int main () {
 
   char vtk_filename[32];
 
-  sprintf(vtk_filename, "reg2d-ATMOS_out_%d.vtk", rank);
+  sprintf(vtk_filename, "toy-reg2d-atmosphere_out_%d.vtk", rank);
 
-  VTK_FILE *vtk_file = vtk_open(vtk_filename, "reg2d-ATMOS_out");
+  VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-reg2d-atmosphere_out");
   vtk_write_point_data(vtk_file, point_data, nbr_points[0]*nbr_points[1]);
   vtk_write_cell_data(vtk_file, cell_corners, num_points_per_cell, num_cells);
   vtk_write_point_scalars_int(vtk_file, local_global_corner_id_rank,
