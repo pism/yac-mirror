@@ -116,7 +116,7 @@ int main () {
 
   struct component * component;
 
-  /* Grid definition for the second component (ECHAM) */
+  /* Grid definition for toy-reg2d-atmosphere */
 
 #define NUM_CELLS_X (256)
 #define NUM_CELLS_Y (128)
@@ -290,7 +290,7 @@ int main () {
 
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
-  /* Field definition for the second component (ECHAM) */
+  /* Field definition for toy-reg2d-atmosphere */
 
   component = unique_id_to_pointer(comp_id);
   global_comp_id = component_get_global_id(component);
@@ -463,7 +463,7 @@ int main () {
 
 #else
 
-  fprintf(stderr, "ERROR: ICON_toy ECHAM requires XML2\n");
+  fprintf(stderr, "ERROR: toy-reg2d-atmosphere requires XML2\n");
 
   return EXIT_FAILURE;
 
