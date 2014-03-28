@@ -121,24 +121,7 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
       size_t temp_nbr_cells;
       int cell_type;
 
-      int checksum_mask = 0;
-
       get_icon_cell_mask ( ncid, &cell_type, &temp_cell_mask, &temp_nbr_cells );
-
-      // negative value represent sea, positive values represent land
-      // -+2 inner, -+1 boundary
-      //
-      // Here we mask out land points:
-      //
-      // ICON mask values of 0 are left untouched!
-      // In case the whole mask is 0 we set all values to true!
-
-      for ( int i = 0; i < temp_nbr_cells; ++i )
-         checksum_mask += abs(temp_cell_mask[i]);
-
-      if ( checksum_mask > 0 )
-         for ( int i = 0; i < temp_nbr_cells; ++i )
-            if ( temp_cell_mask[i] < 0 ) temp_cell_mask[i] = 0;
 
       *nbr_cells = temp_nbr_cells;
 

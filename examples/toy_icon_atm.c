@@ -144,6 +144,7 @@ int main () {
   double * y_cells;
 
   int * cell_mask;
+  int * cell_mask_own;
   int * global_cell_id;
   int * global_cell_id_rank;
   int * global_corner_id;
@@ -188,7 +189,31 @@ int main () {
 
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
-  yac_cdef_mask ( cell_mask, point_id, &mask_id );
+  cell_mask_own = malloc (num_cells * sizeof(*cell_mask_own));
+
+  // negative value represent sea, positive values represent land
+  // -+2 inner, -+1 boundary
+  //
+  // Here we mask out land points:
+  //
+  // ICON mask values of 0 are left untouched!
+  // In case the whole mask is 0 we set all values to true!
+
+  int checksum_mask = 0;
+
+  for ( int i = 0; i < num_cells; ++i )
+     checksum_mask += abs(cell_mask[i]);
+
+  if ( checksum_mask > 0 ) {
+     for ( int i = 0; i < num_cells; ++i ) {
+        if ( cell_mask[i] < 0 ) cell_mask_own[i] = 0;
+        else cell_mask_own[i] = 1;
+     }
+  }
+
+  yac_cdef_mask ( cell_mask_own, point_id, &mask_id );
+
+  free (cell_mask_own);
 
   /* Field definition for the first component (toy-icon-atmosphere) */
 
@@ -308,7 +333,19 @@ int main () {
 
   VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-icon-atmosphere_out");
 
+  // mask out land points
+
+  for ( int i = 0; i < num_cells; ++i ) {
+	  if ( cell_mask[i] > 0 ) {
+		  cell_out_conserv_data[i] = -999;
+		  cell_out_patch_data[i]   = -999;
+		  cell_in_conserv_data[i]  = -999;
+		  cell_in_patch_data[i]    = -999;
+	  }
+  }
+
   vtk_write_point_data(vtk_file, (double *)point_data, num_vertices);
+
   vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
                       (unsigned*)num_vertices_per_cell, num_cells);
   vtk_write_point_scalars_int(vtk_file, global_corner_id_rank, num_vertices,
@@ -319,6 +356,7 @@ int main () {
                              "cell_is_on_rank");
   vtk_write_cell_scalars_int(vtk_file, global_cell_id, num_cells,
                              "global_cell_id");
+  vtk_write_cell_scalars_int(vtk_file, cell_mask, num_cells, "mask");
   vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
   vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
   vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");

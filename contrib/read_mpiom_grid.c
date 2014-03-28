@@ -489,13 +489,6 @@ static void get_mpiom_cell_mask ( int ncid,
     status = nc_get_vara (ncid, mask_id, start, dimlen_mask, temp_cell_mask);
     if (status != NC_NOERR) handle_error(status);
 
-    // water : 0 ; land  : 1
-
-    for ( int i = 0; i < *dimlen_mask; ++i ) {
-       if ( temp_cell_mask[i] > 0 ) temp_cell_mask[i] = 1;
-       else temp_cell_mask[i] = 0;
-    }
-
     *cell_mask = (int * ) malloc ( *nbr_cells * sizeof ( int ) );
 
     *cell_mask = (int*) (temp_cell_mask);

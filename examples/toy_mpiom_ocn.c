@@ -145,6 +145,7 @@ int main () {
   double * y_cells;
 
   int * cell_mask;
+  int * cell_mask_own;
   int * global_cell_id;
   int * global_cell_id_rank;
   int * global_corner_id;
@@ -179,7 +180,18 @@ int main () {
 
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
-  yac_cdef_mask ( cell_mask, point_id, &mask_id );
+  cell_mask_own = malloc (num_cells * sizeof(*cell_mask_own));
+
+  // water : 0 ; land  : 1
+
+  for ( int i = 0; i < num_cells; ++i ) {
+     if ( cell_mask[i] > 0 ) cell_mask_own[i] = 1;
+     else cell_mask_own[i] = 0;
+  }
+
+  yac_cdef_mask ( cell_mask_own, point_id, &mask_id );
+
+  free(cell_mask_own);
 
   /* Field definition for the ocean component (toy-mpiom-ocean) */
 
@@ -291,6 +303,15 @@ int main () {
 
   sprintf(vtk_filename, "toy-mpiom-ocean_out_%d.vtk", rank);
 
+  for ( int i = 0; i < num_cells; ++i ) {
+ 	  if ( cell_mask[i] != 0 ) {
+ 		  cell_out_conserv_data[i] = -999;
+ 		  cell_out_patch_data[i]   = -999;
+ 		  cell_in_conserv_data[i]  = -999;
+ 		  cell_in_patch_data[i]    = -999;
+ 	  }
+   }
+
   double point_data[num_vertices][3];
   for (int i = 0; i < num_vertices; ++i) {
    LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
@@ -308,6 +329,7 @@ int main () {
                              "cell_is_on_rank");
   vtk_write_cell_scalars_int(vtk_file, global_cell_id, num_cells,
                              "global_cell_id");
+  vtk_write_cell_scalars_int(vtk_file, cell_mask, num_cells, "mask");
   vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
   vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
   vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
