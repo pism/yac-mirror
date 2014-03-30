@@ -266,14 +266,14 @@ int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
             }
 
             if (! requests || ! buffers || ! lengths) {
-               fprintf (stderr, "pmsile_bsend: Cannot allocate %d bytes in order to allocate requests\n",
-                  max_alloc*(sizeof(MPI_Request)+sizeof(void *)+sizeof(long long)));
+               fprintf (stderr, "pmsile_bsend: Cannot allocate %lu bytes in order to allocate requests\n",
+                  (unsigned long)(max_alloc*(sizeof(MPI_Request)+sizeof(void *)+sizeof(long long))));
                ierror = MAX (1307, MPI_ERR_LASTCODE+10);
                return ierror;
             }
 
             /* Initialise newly allocated parts of control vectors */
-#pragma vdir vector
+// #pragma vdir vector
             for (i=nalloc; i < max_alloc; i++) {
                requests[i] = MPI_REQUEST_NULL;
                buffers[i] = (void *) NULL;
@@ -354,7 +354,7 @@ int free_buffers (long long len_bytes, int free_memory)
    while (ibeg < nalloc) {
       register int i;
 
-#pragma vdir vector
+// #pragma vdir vector
       for (i=ibeg; i < nalloc; i++) {
          if (requests [i] == MPI_REQUEST_NULL) break;
       }

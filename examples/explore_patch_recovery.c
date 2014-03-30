@@ -47,9 +47,8 @@
 
 #include "grid.h"
 #include "utils.h"
+#include "geometry.h"
 #include "patch_recovery.h"
-
-extern void LLtoXYZ(double lon, double lat, double p_out[]);
 
 int main () {
 
@@ -165,6 +164,8 @@ int main () {
 
   unsigned nbr_sampling_points;
 
+  unsigned nbr_total_gauss_points[NUM_CELLS];
+
   unsigned static num_cells = NUM_CELLS;
 
   double node_coordinates[2*(NUM_CELLS-1)] = { 1.0, 0.0, 3.0, 0.0, 5.0, 0.0,
@@ -234,6 +235,9 @@ int main () {
 
         nbr_points = get_number_of_quadrature_points (gauss_order);
 
+        for ( i = 0; i < num_cells; ++i )
+           nbr_total_gauss_points[i] = nbr_points;
+
         if ( gauss_order > 0 ) {
 
            abscissa = malloc ( 2 * nbr_points * sizeof(*abscissa) );
@@ -280,9 +284,8 @@ int main () {
         /* Here we now loop over a whole set of target points all of which are located inside source element 7 */
 
         count = 0;
-        double *target_pterm;
 
-        unsigned nbr_coeff = get_nbr_polynomial_coefficients ( polynom_order );
+        unsigned nbr_coeff = get_num_polynomial_coefficients ( polynom_order );
 
         rms = 0.0;
 
@@ -331,7 +334,7 @@ int main () {
 
                     /* 3rd) Get the new value at the target point */
 
-                    patch_P0weights ( nbr_sampling_points, nbr_coeff, num_cells, nbr_points, target_pterm, PT, weights );
+                    patch_P0weights ( nbr_sampling_points, nbr_coeff, num_cells, nbr_total_gauss_points, target_pterm, PT, weights );
 
                     double value = patch_P0value ( num_cells, weights, cell_value );
 
@@ -370,7 +373,7 @@ int main () {
         nbr_sampling_points = num_cells * nbr_points;
         if ( gauss_order == 0 ) nbr_sampling_points = num_cells - 1;
 
-        unsigned nbr_coeff = get_nbr_polynomial_coefficients ( polynom_order );
+        unsigned nbr_coeff = get_num_polynomial_coefficients ( polynom_order );
 
         if ( nbr_sampling_points >= 2 * nbr_coeff ) {
 
@@ -404,7 +407,7 @@ int main () {
         nbr_sampling_points = num_cells * nbr_points;
         if ( gauss_order == 0 ) nbr_sampling_points = num_cells - 1;
 
-        unsigned nbr_coeff = get_nbr_polynomial_coefficients ( polynom_order );
+        unsigned nbr_coeff = get_num_polynomial_coefficients ( polynom_order );
 
         if ( nbr_sampling_points >= 2 * nbr_coeff ) {
 

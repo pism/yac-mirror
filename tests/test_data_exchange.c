@@ -52,10 +52,10 @@ int main(void) {
       unsigned i, j, k, l;
 
       // comm worlds on all processes
-      struct communicator comm[3];
+      struct communicator * comm[3];
 
       for (i = 0; i < 3; ++i)
-         init_local_comm(comm+i);
+         comm[i] = local_comm_new();
 
       char * name = "dummy";
 
@@ -63,7 +63,7 @@ int main(void) {
       struct data_exchange exchange[3];
 
       for (i = 0; i < 3; ++i)
-         init_data_exchange(exchange+i, comm+i, name, name, NULL, NULL, NULL);
+         init_data_exchange(exchange+i, comm[i], name, name, NULL, NULL, NULL);
 
       // local data of each process (each process has two domains)
       // ([process rank][domain idx][points idx])
@@ -248,7 +248,7 @@ int main(void) {
          //free_data_exchange(exchange+i);
 
       for (i = 0; i < 3; ++i)
-         free_communicator(comm+i);
+         free_communicator(comm[i]);
    }
 
    return TEST_EXIT_CODE;

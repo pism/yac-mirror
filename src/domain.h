@@ -136,7 +136,7 @@ struct domain {
  */
 void init_subdomain_unstruct(struct subdomain * subdomain,
                              struct grid * grid,
-                             struct communicator comm,
+                             struct communicator * comm,
                              int * global_corner_ids,
                              unsigned * corner_is_on_rank,
                              int * global_cell_ids,

@@ -36,27 +36,41 @@
 
 #include <stdlib.h>
 #include <stdio.h>
-#include <string.h>
 #include <math.h>
+#include <string.h>
 
+#ifndef HAVE_LAPACKE
+#include <assert.h>
+#include "cfortran.h"
+#else
+#include <lapacke.h>
+#endif
 #include "geometry.h"
 #include "utils.h"
 #include "patch_recovery.h"
 
 /* number of gauss integration points in a unit triangle */
 
-static unsigned const nbr_gauss_points[8] = {1,1,3,4,6,7,12,13};
+static unsigned const num_gauss_points[8] = {1,1,3,4,6,7,12,13};
 
 unsigned get_number_of_quadrature_points ( unsigned order ) {
-  return nbr_gauss_points[order];
+  if ( order < 1 || order > 7 ) {
+    printf ( "Quadrature of order %i not supported.\n", order );
+    abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
+  }
+  return num_gauss_points[order];
 }
 
 /* number of coefficients for a 3D polynomial */
 
-static unsigned const nbr_polynomial_coefficients[4] = {1,4,10,20};
+static unsigned const num_polynomial_coefficients[4] = {1,4,10,20};
 
-unsigned get_nbr_polynomial_coefficients ( int order ) {
-  return nbr_polynomial_coefficients[order];
+unsigned get_num_polynomial_coefficients ( unsigned order ) {
+  if ( order < 0 || order > 3 ) {
+    printf ( "Polynom order %i not supported.\n", order );
+    abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
+  }
+  return num_polynomial_coefficients[order];
 }
 
 /* Abscissa (and weights) for 2D elements */
@@ -223,8 +237,8 @@ void triangle_gauss_legendre ( unsigned order, double * abscissa ) {
     abscissa[25] =  0.638444188569809;
   }
   else {
-    printf ( "Quadrature of order %i not available on triangles.\n", order );
-    abort_message ( "ERROR: Quadrature of order not available on triangles", __FILE__, __LINE__ );
+    printf ( "Quadrature of order %i not supported.\n", order );
+    abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
   }
 
 }
@@ -252,13 +266,13 @@ void quad_2d_locations ( unsigned order, double * abscissa ) {
 
 /* ------------ transformation to triangle ------------- */
 
-void reference_to_xyz_triangle ( unsigned nbr_points, struct xyz_triangle triangle,
+void reference_to_xyz_triangle ( unsigned num_points, struct xyz_triangle triangle,
                                  double * reference_location,
                                  double * transformed_location ) {
   unsigned i;
   static unsigned const dim3 = 3;
 
-  for ( i = 0; i < nbr_points; ++i ) {
+  for ( i = 0; i < num_points; ++i ) {
 
     transformed_location[i*dim3]   = ( triangle.a[0] - triangle.c[0] ) * reference_location[i*dim3]
                                    + ( triangle.b[0] - triangle.c[0] ) * reference_location[i*dim3+1]
@@ -277,7 +291,7 @@ void reference_to_xyz_triangle ( unsigned nbr_points, struct xyz_triangle triang
   }
 }
 
-void xyz_triangle_to_reference ( unsigned nbr_points, struct xyz_triangle triangle,
+void xyz_triangle_to_reference ( unsigned num_points, struct xyz_triangle triangle,
                                  double * reference_location,
                                  double * transformed_location ) {
   unsigned i, j;
@@ -289,7 +303,7 @@ void xyz_triangle_to_reference ( unsigned nbr_points, struct xyz_triangle triang
 
   inverse ( (double *) A, dim );
 
-  for ( i = 0; i < nbr_points; ++i )
+  for ( i = 0; i < num_points; ++i )
      for ( j = 0; j < dim; ++j )
         reference_location[i*dim+j] = A[j*dim+0] * ( transformed_location[i*dim+0] - triangle.c[0] )
                                     + A[j*dim+1] * ( transformed_location[i*dim+1] - triangle.c[1] )
@@ -298,7 +312,7 @@ void xyz_triangle_to_reference ( unsigned nbr_points, struct xyz_triangle triang
 
 /* ------------ transformation to quadrilateral ------------- */
 
-void reference_to_xy_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
+void reference_to_xy_quadrilateral ( unsigned num_points, struct grid_cell cell,
                                      double * reference_location,
                                      double * transformed_location ) {
   unsigned i, n;
@@ -307,7 +321,7 @@ void reference_to_xy_quadrilateral ( unsigned nbr_points, struct grid_cell cell,
   double const xsi[4] = {-1.0,  1.0, 1.0, -1.0 };
   double const eta[4] = {-1.0, -1.0, 1.0,  1.0 };
 
-  for ( i = 0; i < nbr_points; ++i ) {
+  for ( i = 0; i < num_points; ++i ) {
 
     transformed_location[i*dim+0] = 0.0;
     transformed_location[i*dim+1] = 0.0;
@@ -335,8 +349,8 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
    static unsigned const dim2 = 2;
    static unsigned const dim3 = 3;
 
-   static unsigned nbr_lowerhalf = 0;
-   static unsigned nbr_upperhalf = 0;
+   static unsigned num_lowerhalf = 0;
+   static unsigned num_upperhalf = 0;
 
    struct xyz_triangle xyz_triangle;
 
@@ -351,48 +365,48 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
    LLtoXYZ( cell.coordinates_x[1], cell.coordinates_y[1], xyz_triangle.b );
    LLtoXYZ( cell.coordinates_x[2], cell.coordinates_y[2], xyz_triangle.c );
 
-   nbr_lowerhalf = 0;
+   num_lowerhalf = 0;
 
    for ( i = 0; i < gauss_order; ++i ) {
       for (j = 0; j < gauss_order; ++j ) {
          if ( reference_location[(i*gauss_order+j)*dim2]+reference_location[(i*gauss_order+j)*dim2+1] <= 1.0+tol ) {
-            reference_3Dlocation[nbr_lowerhalf*dim3+0] = reference_location[(i*gauss_order+j)*dim2];
-            reference_3Dlocation[nbr_lowerhalf*dim3+1] = reference_location[(i*gauss_order+j)*dim2+1];
-            reference_3Dlocation[nbr_lowerhalf*dim3+2] = 0.0;
-            ++nbr_lowerhalf;
+            reference_3Dlocation[num_lowerhalf*dim3+0] = reference_location[(i*gauss_order+j)*dim2];
+            reference_3Dlocation[num_lowerhalf*dim3+1] = reference_location[(i*gauss_order+j)*dim2+1];
+            reference_3Dlocation[num_lowerhalf*dim3+2] = 0.0;
+            ++num_lowerhalf;
          }
       }
    }
 
-  reference_to_xyz_triangle ( nbr_lowerhalf, xyz_triangle, reference_3Dlocation, buffer_3d );
+  reference_to_xyz_triangle ( num_lowerhalf, xyz_triangle, reference_3Dlocation, buffer_3d );
 
-  for ( i = 0; i < 3*nbr_lowerhalf; ++i )
+  for ( i = 0; i < 3*num_lowerhalf; ++i )
      transformed_location[i] = buffer_3d[i];
 
   LLtoXYZ( cell.coordinates_x[2], cell.coordinates_y[2], xyz_triangle.a );
   LLtoXYZ( cell.coordinates_x[3], cell.coordinates_y[3], xyz_triangle.b );
   LLtoXYZ( cell.coordinates_x[0], cell.coordinates_y[0], xyz_triangle.c );
 
-  nbr_upperhalf = 0;
+  num_upperhalf = 0;
 
   for ( i = 0; i < gauss_order; ++i ) {
      for (j = 0; j < gauss_order; ++j ) {
         if ( reference_location[(i*gauss_order+j)*dim2]+reference_location[(i*gauss_order+j)*dim2+1] < 1.0-tol ) {
-           reference_3Dlocation[nbr_upperhalf*dim3+0] = reference_location[(i*gauss_order+j)*dim2];
-           reference_3Dlocation[nbr_upperhalf*dim3+1] = reference_location[(i*gauss_order+j)*dim2+1];
-           reference_3Dlocation[nbr_upperhalf*dim3+2] = 0.0;
-           ++nbr_upperhalf;
+           reference_3Dlocation[num_upperhalf*dim3+0] = reference_location[(i*gauss_order+j)*dim2];
+           reference_3Dlocation[num_upperhalf*dim3+1] = reference_location[(i*gauss_order+j)*dim2+1];
+           reference_3Dlocation[num_upperhalf*dim3+2] = 0.0;
+           ++num_upperhalf;
         }
      }
   }
 
-  reference_to_xyz_triangle ( nbr_upperhalf, xyz_triangle, reference_3Dlocation, buffer_3d );
+  reference_to_xyz_triangle ( num_upperhalf, xyz_triangle, reference_3Dlocation, buffer_3d );
 
-  for ( i = 0; i < 3*nbr_upperhalf; ++i )
-     transformed_location[3*nbr_lowerhalf+i] = buffer_3d[i];
+  for ( i = 0; i < 3*num_upperhalf; ++i )
+     transformed_location[3*num_lowerhalf+i] = buffer_3d[i];
 
-  if ( nbr_lowerhalf+nbr_upperhalf != gauss_order*gauss_order ) {
-     printf ("compared %d %d %d \n",  nbr_lowerhalf, nbr_upperhalf, gauss_order*gauss_order );
+  if ( num_lowerhalf+num_upperhalf != gauss_order*gauss_order ) {
+     printf ("compared %d %d %d \n",  num_lowerhalf, num_upperhalf, gauss_order*gauss_order );
      abort_message ( "ERROR: Quadrature points do not match", __FILE__, __LINE__ );
   }
 
@@ -400,12 +414,16 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
 
 /* ------------ transformation to polygons ------------- */
 
-void get_barycenter ( unsigned num_vertices, struct xyz_polygon polygon, double *barycenter ) {
+void get_barycenter ( unsigned num_vertices, struct xyz_polygon polygon, double barycenter[] ) {
 
    unsigned n;
    unsigned const dim3 = 3;
 
-   double length;
+   for ( n = 0; n < num_vertices; ++n ) {
+      barycenter[0] = 0.0;
+      barycenter[1] = 0.0;
+      barycenter[2] = 0.0;
+   }
 
    for ( n = 0; n < num_vertices; ++n ) {
       barycenter[0] += polygon.x[n];
@@ -418,13 +436,16 @@ void get_barycenter ( unsigned num_vertices, struct xyz_polygon polygon, double 
 
    /* project barycenter to surface of unit sphere */
 
-   length = sqrt ( barycenter[0]*barycenter[0] + barycenter[1]*barycenter[1] + barycenter[2]*barycenter[2] );
+   double length =
+         sqrt ( barycenter[0]*barycenter[0] +
+                barycenter[1]*barycenter[1] +
+                barycenter[2]*barycenter[2] );
 
    for ( n = 0; n < dim3; ++n )
       barycenter[n] /= length;
 }
 
-void reference_to_xyz_polygon ( unsigned num_gauss_points, unsigned num_vertices,
+void reference_to_xyz_polygon ( unsigned num_gauss_points,
                                 struct xyz_polygon polygon,
                                 double * reference_3Dlocation,
                                 double * transformed_location ) {
@@ -435,12 +456,14 @@ void reference_to_xyz_polygon ( unsigned num_gauss_points, unsigned num_vertices
    unsigned const dim3 = 3;
    unsigned n, ngp;
 
-   double barycenter[3];
+   double barycenter[dim3];
    struct xyz_triangle xyz_triangle;
 
-   double buffer_3d[3*num_gauss_points];
+   double buffer_3d[dim3*num_gauss_points];
 
    /* the barycenter should always give us a point inside a convex polygon */
+
+   unsigned num_vertices = polygon.num_vertices;
 
    get_barycenter ( num_vertices, polygon, barycenter );
 
@@ -464,191 +487,300 @@ void reference_to_xyz_polygon ( unsigned num_gauss_points, unsigned num_vertices
 
       unsigned offset = n * num_gauss_points * dim3;
 
-      for ( ngp = 0; n < num_gauss_points*dim3; ++n )
-         transformed_location[offset+n] = buffer_3d[n];
+      for ( ngp = 0; ngp < dim3*num_gauss_points; ++ngp )
+         transformed_location[offset+ngp] = buffer_3d[ngp];
    }
 }
 
-/* --------------- polynomial treatment ---------------- */
+#ifndef HAVE_LAPACKE
+#define LAPACK_COL_MAJOR 102
+static int
+LAPACKE_dgels_work(int matrix_order, char trans, int M, int N,
+                   int NRHS, double *A, int LDA, double *B, int LDB,
+                   double *work, int lwork)
+{
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  PROTOCCALLSFSUB11(DGELS,dgels,STRING,INT,INT,INT,DOUBLEV,
+                    INT,DOUBLEV,INT,DOUBLEV,INT,
+                    PINT);
 
-void set_polynomial_terms ( unsigned order, unsigned nbr_rows,
+  int info;
+  char trans_farg[2] = { trans, '\0' };
+
+  CCALLSFSUB11(DGELS,dgels,STRING,INT,INT,INT,DOUBLEV,
+               INT,DOUBLEV,INT,DOUBLEV,INT,PINT,
+               trans_farg,M,N,NRHS,A,LDA,B,LDB,work,lwork,info);
+
+  return info;
+}
+
+static int
+LAPACKE_dgetrf(int matrix_order, int M, int N,
+               double *A, int LDA, int *IPIV)
+{
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  PROTOCCALLSFSUB6(DGETRF,dgetrf,INT,INT,DOUBLEV,INT,INTV,PINT);
+
+  int info;
+
+  CCALLSFSUB6(DGETRF,dgetrf,INT,INT,DOUBLEV,INT,INTV,PINT,
+               M,N,A,LDA,IPIV,info);
+  return info;
+}
+
+static int
+LAPACKE_dgetri_work(int matrix_order, int N, double *A,
+                    int LDA, const int *IPIV,
+                    double *WORK, int LWORK)
+{
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  PROTOCCALLSFSUB7(DGETRI,dgetri,INT,DOUBLEV,INT,INTV,DOUBLEV,INT,PINT);
+
+  int info;
+
+  CCALLSFSUB7(DGETRI,dgetri,INT,DOUBLEV,INT,INTV,DOUBLEV,INT,PINT,
+              N,A,LDA,(int *)IPIV,WORK,LWORK,info);
+  return info;
+}
+#endif
+
+/* --------------- polynomial treatment ---------------- */
+void set_polynomial_terms ( unsigned order, unsigned num_rows,
                             double * coordinates, double * reference, double *PT ) {
 
   unsigned i;
 
-  for ( i = 0; i < nbr_rows; ++i )
-      PT[0*nbr_rows+i] = 1.0;
+  for ( i = 0; i < num_rows; ++i )
+      PT[0*num_rows+i] = 1.0;
 
   if ( order == 0 ) return;
 
-  if ( nbr_rows > 65536 ) abort_message("internal ERROR: to much memory required", __FILE__, __LINE__);
+  if ( num_rows > 65536 ) abort_message("internal ERROR: to much memory required", __FILE__, __LINE__);
 
-  double x[nbr_rows], y[nbr_rows], z[nbr_rows];
+  double x[num_rows], y[num_rows], z[num_rows];
 
   /* actually this give us the transposed of the matrix if we think of P
      containing only line for each integration points. */
 
-  for ( i = 0; i < nbr_rows; ++i ) {
+  for ( i = 0; i < num_rows; ++i ) {
     x[i] = coordinates[i*3+0] - reference[0];
     y[i] = coordinates[i*3+1] - reference[1];
     z[i] = coordinates[i*3+2] - reference[2];
   }
 
-  for ( i = 0; i < nbr_rows; ++i ) {
-      PT[1*nbr_rows+i] = x[i];
-      PT[2*nbr_rows+i] = y[i];
-      PT[3*nbr_rows+i] = z[i];
+  for ( i = 0; i < num_rows; ++i ) {
+      PT[1*num_rows+i] = x[i];
+      PT[2*num_rows+i] = y[i];
+      PT[3*num_rows+i] = z[i];
   }
 
   if ( order > 1 ) {
-    for ( i = 0; i < nbr_rows; ++i ) {
-      PT[4*nbr_rows+i] = x[i] * x[i];
-      PT[5*nbr_rows+i] = y[i] * y[i];
-      PT[6*nbr_rows+i] = z[i] * z[i];
-      PT[7*nbr_rows+i] = x[i] * y[i];
-      PT[8*nbr_rows+i] = x[i] * z[i];
-      PT[9*nbr_rows+i] = y[i] * z[i];
+    for ( i = 0; i < num_rows; ++i ) {
+      PT[4*num_rows+i] = x[i] * x[i];
+      PT[5*num_rows+i] = y[i] * y[i];
+      PT[6*num_rows+i] = z[i] * z[i];
+      PT[7*num_rows+i] = x[i] * y[i];
+      PT[8*num_rows+i] = x[i] * z[i];
+      PT[9*num_rows+i] = y[i] * z[i];
     }
   }
 
   if ( order > 2 ) {
-    for ( i = 0; i < nbr_rows; ++i ) {
-      PT[10*nbr_rows+i] = x[i] * x[i] * x[i];
-      PT[11*nbr_rows+i] = y[i] * y[i] * y[i];
-      PT[12*nbr_rows+i] = z[i] * z[i] * z[i];
-      PT[13*nbr_rows+i] = x[i] * x[i] * y[i];
-      PT[14*nbr_rows+i] = x[i] * x[i] * z[i];
-      PT[15*nbr_rows+i] = y[i] * y[i] * x[i];
-      PT[16*nbr_rows+i] = y[i] * y[i] * z[i];
-      PT[17*nbr_rows+i] = z[i] * z[i] * x[i];
-      PT[18*nbr_rows+i] = z[i] * z[i] * y[i];
-      PT[19*nbr_rows+i] = x[i] * y[i] * z[i];
+    for ( i = 0; i < num_rows; ++i ) {
+      PT[10*num_rows+i] = x[i] * x[i] * x[i];
+      PT[11*num_rows+i] = y[i] * y[i] * y[i];
+      PT[12*num_rows+i] = z[i] * z[i] * z[i];
+      PT[13*num_rows+i] = x[i] * x[i] * y[i];
+      PT[14*num_rows+i] = x[i] * x[i] * z[i];
+      PT[15*num_rows+i] = y[i] * y[i] * x[i];
+      PT[16*num_rows+i] = y[i] * y[i] * z[i];
+      PT[17*num_rows+i] = z[i] * z[i] * x[i];
+      PT[18*num_rows+i] = z[i] * z[i] * y[i];
+      PT[19*num_rows+i] = x[i] * y[i] * z[i];
     }
   }
 }
 
-void get_polynomial_coefficients ( unsigned nbr_points, unsigned nbr_coeff,
+void get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff,
                                    double *PT, double *b, double*a ) {
 
-  int i, info;
-
-  int lwork = nbr_points * 64;
+  int lwork = num_points * 64;
   int nrhs  = 1;
 
-  /* int lwork = MIN(nbr_coeff, nbr_points) * 64;
+  /* int lwork = MIN(num_coeff, num_points) * 64;
      work = malloc ( lwork * sizeof(*work) ); */
 
-  double work[nbr_points*64];
+  double work[num_points*64];
 
   /* Fortran ordering */
 
-  dgels_ ( "No transpose", &nbr_points, &nbr_coeff, &nrhs, PT, &nbr_points, b, &nbr_points, work, &lwork, &info );
+  int info = LAPACKE_dgels_work(LAPACK_COL_MAJOR, 'N', num_points, num_coeff,
+                                nrhs, PT, num_points, b, num_points, work, lwork);
+  if ( info != 0 ) abort_message("internal ERROR: dgels", __FILE__, __LINE__);
 
-  memcpy ( a , b, nbr_coeff * sizeof(*b) );
+  memcpy ( a , b, num_coeff * sizeof(*b) );
 
 }
 
 /* ----------- methods to calculate patch values ----------------- */
 
-void patch_P0weights ( unsigned nbr_points, unsigned nbr_coeff,
-                       unsigned nbr_cells, unsigned nbr_gausspoints,
+void patch_P0weights ( unsigned num_points, unsigned num_coeff,
+                       unsigned num_cells, unsigned * num_gausspoints,
                        double *Pt, double *PT, double *weight ) {
 
   unsigned i, n, k;
   unsigned mi, mj;
-  unsigned ni, ki;
-  unsigned info;
 
-  double value = 0.0;
+  double Minv[num_coeff*num_coeff];
+  double MinvPT[num_coeff*num_points];
 
-  double P[nbr_coeff*nbr_points];
-  double Minv[nbr_coeff*nbr_coeff];
-  double MinvPT[nbr_coeff*nbr_points];
+  // PT already depends on the individual target point, thus we have to
+  // perform all operations for each target point individually.
 
-  transposed ( PT, P, nbr_coeff, nbr_points );
+  // Calculate elements (mi,mj) of M as sum over all n points
+  //
+  // Mathematically it is the matrix product of PT * P, where
+  // PT is the transposed of P. Here we do two steps in one
+  // and use PT directly but step through such that it is equivalent
+  // to PT * P.
 
-  for ( k = 0; k < nbr_coeff; ++k )
-    for ( n = 0; n < nbr_coeff; ++n )
-       Minv[k*nbr_coeff+n] = 0;
+  for ( mi = 0; mi < num_coeff; ++mi ) {
+     for ( mj = 0; mj < num_coeff; ++mj ) {
+        Minv[mi*num_coeff+mj] = 0;
+        for ( n = 0; n < num_points; ++n )
+            Minv[mi*num_coeff+mj] += PT[mi*num_points+n]*PT[mj*num_points+n];
+     }
+  }
 
-  /* calculate elements (mi,mj) of M as sum over all n points */
+  inverse ( Minv, num_coeff );
 
-  for ( mi = 0; mi < nbr_coeff; ++mi )
-     for ( mj = 0; mj < nbr_coeff; ++mj )
-         for ( n = 0; n < nbr_points; ++n )
-            Minv[mi*nbr_coeff+mj] += PT[mi*nbr_points+n]*P[n*nbr_coeff+mj];
+  for ( n = 0; n < num_points; ++n ) {
+     for ( mi = 0; mi < num_coeff; ++mi ) {
+        MinvPT[n*num_coeff+mi] = 0;
+        for ( mj = 0; mj < num_coeff; ++mj )
+           MinvPT[n*num_coeff+mi] += Minv[mi*num_coeff+mj] * PT[mj*num_points+n];
+     }
+  }
 
-  inverse ( Minv, nbr_coeff );
+  unsigned num_total_gausspoints = 0;
 
-  for ( n = 0; n < nbr_points; ++n )
-     for ( k = 0; k < nbr_coeff; ++k )
-        MinvPT[n*nbr_coeff+k] = 0;
-
-  for ( n = 0; n < nbr_points; ++n )
-     for ( mi = 0; mi < nbr_coeff; ++mi )
-        for ( mj = 0; mj < nbr_coeff; ++mj )
-            MinvPT[n*nbr_coeff+mi] += Minv[mi*nbr_coeff+mj] * PT[mj*nbr_points+n];
-
-  for ( n = 0; n < nbr_cells; ++n ) {
+  for ( n = 0; n < num_cells; ++n ) {
      weight[n] = 0.0;
-     for ( i = 0; i < nbr_gausspoints; ++i )
-        for ( k = 0; k < nbr_coeff; ++k )
-           weight[n] += Pt[k] * MinvPT[(n*nbr_gausspoints+i)*nbr_coeff+k];
+     for ( i = 0; i < num_gausspoints[n]; ++i )
+        for ( k = 0; k < num_coeff; ++k )
+           weight[n] += Pt[k] * MinvPT[(num_total_gausspoints+i)*num_coeff+k];
+     num_total_gausspoints += num_gausspoints[n]; 
+  }
+
+}
+
+void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
+                           unsigned num_cells, unsigned * num_gausspoints,
+                           double *PT, double *weight ) {
+
+  unsigned i, n;
+  unsigned mi, mj;
+
+  double Minv[num_coeff*num_coeff];
+  double MinvPT[num_points];
+
+  // PT already depends on the individual target point, thus we
+  // have to perform all operations for each target point individually.
+
+  // Calculate elements (mi,mj) of M as sum over all n points
+  //
+  // Mathematically it is the matrix product of PT * P, where
+  // PT is the transposed of P. Here we do two steps in one
+  // and use PT directly but step through such that it is equivalent
+  // to PT * P.
+
+  for ( mi = 0; mi < num_coeff; ++mi ) {
+     for ( mj = 0; mj < num_coeff; ++mj ) {
+        Minv[mi*num_coeff+mj] = 0;
+        for ( n = 0; n < num_points; ++n )
+            Minv[mi*num_coeff+mj] += PT[mi*num_points+n]*PT[mj*num_points+n];
+     }
+  }
+
+  inverse ( Minv, num_coeff );
+
+  // By construction the Pt[0] = 1.0 and Pt[n] = 0.0 for all n > 0
+  // in the non-optimized version above. Pt, the polinomial evaluated
+  // at the target position is different in meaning from PT, the transposed
+  // of the polynomial P.
+  //
+  // Compared to the full version above we can therefore drop some
+  // loops. We cannot do much above these lines as we still need
+  // the full matrices to calculate the inverse.
+
+  for ( n = 0; n < num_points; ++n ) MinvPT[n] = 0;
+
+  for ( mj = 0; mj < num_coeff; ++mj )
+     for ( n = 0; n < num_points; ++n )
+        MinvPT[n] += Minv[mj] * PT[mj*num_points+n];
+
+  unsigned num_total_gausspoints = 0;
+
+  for ( n = 0; n < num_cells; ++n ) {
+     weight[n] = 0.0;
+     for ( i = 0; i < num_gausspoints[n]; ++i )
+        weight[n] += MinvPT[num_total_gausspoints+i];
+     num_total_gausspoints += num_gausspoints[n];
   }
 }
 
-double patch_P0value ( unsigned nbr_cells, double *PtMinvPT, double *fi ) {
+double patch_P0value ( unsigned num_cells, double *PtMinvPT, double *fi ) {
 
    unsigned n;
    double value = 0.0;
 
-   for ( n = 0; n < nbr_cells; ++n ) value += PtMinvPT[n] * fi[n];
+   for ( n = 0; n < num_cells; ++n ) value += PtMinvPT[n] * fi[n];
 
    return value;
 }
 
-double patch_value_alt1 ( unsigned nbr_points, unsigned nbr_coeff,
+double patch_value_alt1 ( unsigned num_points, unsigned num_coeff,
                           double *Pt, double *PT, double *fi ) {
 
-  unsigned i, k, n, info;
+  unsigned k, n, info;
   double value = 0.0;
 
-  double P[nbr_points*nbr_coeff];
-  double PTPinv[nbr_coeff*nbr_coeff];
-  double PTPinv_PT[nbr_coeff*nbr_points];
-  double PTf[nbr_coeff];
-  double PTPinv_PTf[nbr_coeff];
+  double P[num_points*num_coeff];
+  double PTPinv[num_coeff*num_coeff];
+  double PTf[num_coeff];
+  double PTPinv_PTf[num_coeff];
 
-  transposed ( PT, P, nbr_coeff, nbr_points );
+  transposed ( PT, P, num_coeff, num_points );
 
-  info = mmdotprod ( PT, nbr_coeff, nbr_points, P, nbr_points, nbr_coeff, PTPinv, nbr_coeff, nbr_coeff );
+  info = mmdotprod ( PT, num_coeff, num_points, P, num_points, num_coeff, PTPinv, num_coeff, num_coeff );
+  if ( info < 0 ) abort_message("internal ERROR: wrong dimensions for mmdotprod", __FILE__, __LINE__);
 
-  inverse ( PTPinv, nbr_coeff );
+  inverse ( PTPinv, num_coeff );
 
-  for ( k = 0; k < nbr_coeff; ++k ) {
+  for ( k = 0; k < num_coeff; ++k ) {
     PTf[k] = 0.0;
-    for ( n = 0; n < nbr_points; ++n )
-       PTf[k] += PT[k*nbr_points+n]*fi[n];
+    for ( n = 0; n < num_points; ++n )
+       PTf[k] += PT[k*num_points+n]*fi[n];
   }
 
-  for ( k = 0; k < nbr_coeff; ++k ) {
+  for ( k = 0; k < num_coeff; ++k ) {
      PTPinv_PTf[k] = 0.0;
-     for ( n = 0; n < nbr_coeff; ++n )
-        PTPinv_PTf[k] += PTPinv[k*nbr_coeff+n] * PTf[n];
+     for ( n = 0; n < num_coeff; ++n )
+        PTPinv_PTf[k] += PTPinv[k*num_coeff+n] * PTf[n];
   }
 
-  for ( k = 0; k < nbr_coeff; ++k )
+  for ( k = 0; k < num_coeff; ++k )
      value += Pt[k] * PTPinv_PTf[k];
 
   return value;
 }
 
-double patch_value_alt2 ( unsigned nbr_coeff, double *P, double *a ) {
+double patch_value_alt2 ( unsigned num_coeff, double *P, double *a ) {
 
   unsigned n;
   double value = 0.0;
 
-  for ( n = 0; n < nbr_coeff; ++n ) value += P[n] * a[n];
+  for ( n = 0; n < num_coeff; ++n ) value += P[n] * a[n];
 
   return value;
 }
@@ -665,8 +797,10 @@ void inverse ( double* A, int n ) {
 
    double work[lwork];
 
-   dgetrf_ ( &n, &n, A, &n, ipiv, &info );
-   dgetri_ ( &n, A, &n, ipiv, work, &lwork, &info );
+   info = LAPACKE_dgetrf(LAPACK_COL_MAJOR, n, n, A, n, ipiv);
+   if ( info != 0 ) abort_message("internal ERROR: dgetrf", __FILE__, __LINE__);
+   info = LAPACKE_dgetri_work(LAPACK_COL_MAJOR, n, A, n, ipiv, work, lwork);
+   if ( info != 0 ) abort_message("internal ERROR: dgetri", __FILE__, __LINE__);
 
 }
 

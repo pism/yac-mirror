@@ -45,43 +45,6 @@
 
 static double const tol = 1.0e-12;
 
-double get_vector_angle(double a_vector[3], double b_vector[3]) {
-
-   double dot_product = a_vector[0]*b_vector[0]+a_vector[1]*b_vector[1]+a_vector[2]*b_vector[2];
-
-   double angle;
-
-   // the acos most accurate in the range [-0.5;0.5]
-   if (fabs(dot_product) < M_SQRT1_2) // the range in which the acos is most accurate
-      angle = acos(dot_product);
-   else {
-
-#define CROSS_PRODUCT3D(out,a,b) \
-  out[0]=a[1]*b[2]-a[2]*b[1]; \
-  out[1]=a[2]*b[0]-a[0]*b[2]; \
-  out[2]=a[0]*b[1]-a[1]*b[0];
-#define NORM(a) sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])
-
-      double temp_vector[3];
-
-      CROSS_PRODUCT3D(temp_vector, a_vector, b_vector);
-
-      double asin_tmp = asin(NORM(temp_vector));
-
-      if (dot_product < 0.0) // if the angle is bigger than (PI / 2)
-         angle = M_PI - asin_tmp;
-      else
-         angle = asin_tmp;
-
-#undef NORM
-#undef CROSS_PRODUCT3D
-   }
-
-   if (angle < 0.0) return 0;
-   if (angle > M_PI) return M_PI;
-   return angle;
-}
-
 double get_point_angle(struct point * a, struct point * b) {
 
   /* method 1*/
@@ -99,13 +62,6 @@ double get_dist(double a_lon, double a_lat, double b_lon, double b_lat) {
 
    // this formula is very inaccurate for small distances
    double temp;
-
-   double sin_lat_a, sin_lat_b, cos_lat_a, cos_lat_b;
-
-   sin_lat_a = sin(a_lat);
-   sin_lat_b = sin(b_lat);
-   cos_lat_a = cos(a_lat);
-   cos_lat_b = cos(b_lat);
 
    temp = sin(a_lat)*sin(b_lat)+cos(a_lat)*cos(b_lat)*cos(a_lon - b_lon);
 
@@ -147,38 +103,6 @@ double get_dist(double a_lon, double a_lat, double b_lon, double b_lat) {
    return 2.0 * asin(sqrt(temp_a + cos(a_lat) * cos(b_lat) * temp_b));*/
 }
 
-  /* Taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
-
-     Further information:
-     http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
-
-void LLtoXYZ(double lon, double lat, double p_out[]) {
-
-   p_out[0] = cos(lat) * cos(lon);
-   p_out[1] = cos(lat) * sin(lon);
-   p_out[2] = sin(lat);
-}
-
-  /* Taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
-
-     Further information:
-     http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations */
-
-void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
-
-   lon *= rad;
-   lat *= rad;
-
-   p_out[0] = cos(lat) * cos(lon);
-   p_out[1] = cos(lat) * sin(lon);
-   p_out[2] = sin(lat);
-}
-
-static void XYZtoLL_ (double p_in[], double * lon, double * lat) {
-   *lon = atan2(p_in[1] , p_in[0]);
-   *lat = M_PI_2 - acos(p_in[2]);
-}
-
 static void normalise_vector(double v[]) {
 
    double norm;
@@ -192,19 +116,163 @@ static void normalise_vector(double v[]) {
    v[2] *= norm;
 }
 
-static void get_cell_bounding_circle_(struct grid_cell cell,
-                                      struct bounding_circle * bnd_circle,
-                                      unsigned cell_is_in_deg) {
+static void crossproduct (double a[], double b[], double cross[]) {
 
-   static unsigned buffer_size = 0;
-   static double * coordinates_3d = NULL;
+/* cross-product in cartesian coordinates */
 
-   if (buffer_size < cell.num_corners) {
+  cross[0] = a[1] * b[2] - a[2] * b[1];
+  cross[1] = a[2] * b[0] - a[0] * b[2];
+  cross[2] = a[0] * b[1] - a[1] * b[0];
+}
 
-      free(coordinates_3d);
-      buffer_size = cell.num_corners;
-      coordinates_3d = malloc(buffer_size * 3 * sizeof(*coordinates_3d));
+// computes the circumscribe circle of a quad on the sphere
+// it is assumed that the edges are circles of longitude and latitude
+void get_cell_circumscribe_circle_reg_quad(
+   double a[3], double b[3], double c[3], double d[3],
+   struct bounding_circle * bnd_circle) {
+
+   get_cell_circumscribe_circle_unstruct_triangle(a, b, c, bnd_circle);
+}
+
+// computes the bounding circle of a quad on the sphere
+// it is assumed that the edges are circles of longitude and latitude
+void get_cell_bounding_circle_reg_quad(
+   double a[3], double b[3], double c[3], double d[3],
+   struct bounding_circle * bnd_circle) {
+
+   get_cell_circumscribe_circle_unstruct_triangle(a, b, c, bnd_circle);
+   bnd_circle->inc_angle += tol;
+}
+
+// computes the circumscribe circle of a triangle on the sphere
+// it is assumed that all edges are great circles
+void get_cell_circumscribe_circle_unstruct_triangle(
+   double a[3], double b[3], double c[3],
+   struct bounding_circle * bnd_circle) {
+
+   double ab[3] = {a[0]-b[0], a[1]-b[1], a[2]-b[2]},
+          ac[3] = {b[0]-c[0], b[1]-c[1], b[2]-c[2]};
+
+   crossproduct(ab, ac, bnd_circle->base_vector);
+   normalise_vector(bnd_circle->base_vector);
+
+   int biggest_component_index = 0;
+   // find biggest component of base_vector
+   if (fabs(bnd_circle->base_vector[0]) <
+       fabs(bnd_circle->base_vector[1]))
+      biggest_component_index = 1;
+   if (fabs(bnd_circle->base_vector[biggest_component_index]) <
+       fabs(bnd_circle->base_vector[2]))
+      biggest_component_index = 2;
+
+   if ((bnd_circle->base_vector[biggest_component_index] > 0) ^
+       (a[biggest_component_index] > 0)) {
+      bnd_circle->base_vector[0] = -bnd_circle->base_vector[0];
+      bnd_circle->base_vector[1] = -bnd_circle->base_vector[1];
+      bnd_circle->base_vector[2] = -bnd_circle->base_vector[2];
    }
+
+   XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
+           bnd_circle->base_point+1);
+   bnd_circle->inc_angle = get_vector_angle(bnd_circle->base_vector, a);;
+}
+
+// computes the bounding circle of a triangle on the sphere
+// it is assumed that all edges are great circles
+void get_cell_bounding_circle_unstruct_triangle(
+   double a[3], double b[3], double c[3],
+   struct bounding_circle * bnd_circle) {
+
+   double ab[3] = {a[0]-b[0], a[1]-b[1], a[2]-b[2]},
+          bc[3] = {b[0]-c[0], b[1]-c[1], b[2]-c[2]},
+          ca[3] = {c[0]-a[0], c[1]-a[1], c[2]-a[2]};
+
+   double length_ab = ab[0]*ab[0] + ab[1]*ab[1] + ab[2]*ab[2],
+          length_bc = bc[0]*bc[0] + bc[1]*bc[1] + bc[2]*bc[2],
+          length_ca = ca[0]*ca[0] + ca[1]*ca[1] + ca[2]*ca[2];
+
+   int flag = 0;
+
+   if (length_ab > length_bc) flag |= 1;
+   if (length_ab > length_ca) flag |= 2;
+   if (length_bc > length_ca) flag |= 4;
+
+   double * longest_edge_start;
+   double * longest_edge;
+   double longest_edge_length;
+   double * other_point;
+
+   // find longest edge
+   switch (flag) {
+      case (7): // edge AB is the longest one
+      case (3):
+
+         longest_edge_start = b;
+         longest_edge = ab;
+         longest_edge_length = length_ab;
+         other_point = c;
+         break;
+
+      case (6): // edge BC is the longest one
+      case (4):
+
+         longest_edge_start = c;
+         longest_edge = bc;
+         longest_edge_length = length_bc;
+         other_point = a;
+         break;
+
+      case (1): // edge CA is the longest one
+      case (0):
+
+         longest_edge_start = a;
+         longest_edge = ca;
+         longest_edge_length = length_ca;
+         other_point = b;
+         break;
+
+      default:
+         longest_edge_start = NULL;
+         longest_edge = NULL;
+         longest_edge_length = 0.0;
+         other_point = NULL;
+         abort_message("internal error", __FILE__, __LINE__);
+         // this function should never reach this point...
+   };
+
+   // compute middle point
+   double longest_edge_middle_point[3] = {longest_edge_start[0] + longest_edge[0]*0.5,
+                                          longest_edge_start[1] + longest_edge[1]*0.5,
+                                          longest_edge_start[2] + longest_edge[2]*0.5};
+
+   double other_point_distance = (longest_edge_middle_point[0] - other_point[0]) *
+                                 (longest_edge_middle_point[0] - other_point[0]) +
+                                 (longest_edge_middle_point[1] - other_point[1]) *
+                                 (longest_edge_middle_point[1] - other_point[1]) +
+                                 (longest_edge_middle_point[2] - other_point[2]) *
+                                 (longest_edge_middle_point[2] - other_point[2]);
+
+   // if the other point would be included
+   if (longest_edge_length >= 4.0*other_point_distance) {
+
+      bnd_circle->base_vector[0] = longest_edge_middle_point[0];
+      bnd_circle->base_vector[1] = longest_edge_middle_point[1];
+      bnd_circle->base_vector[2] = longest_edge_middle_point[2];
+      XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
+              bnd_circle->base_point+1);
+      bnd_circle->inc_angle = get_vector_angle(bnd_circle->base_vector,
+                                               longest_edge_start);
+      bnd_circle->inc_angle += tol;
+
+   // else compute circumscribe circle for all three points
+   }  else {
+      get_cell_circumscribe_circle_unstruct_triangle(a, b, c, bnd_circle);
+      bnd_circle->inc_angle += tol;
+   }
+}
+
+void get_cell_bounding_circle(struct grid_cell cell,
+                              struct bounding_circle * bnd_circle) {
 
    unsigned i;
    double middle_point[3];
@@ -216,16 +284,9 @@ static void get_cell_bounding_circle_(struct grid_cell cell,
    // compute the coordinates in rad and 3d
    for (i = 0; i < cell.num_corners; ++i) {
 
-      if (cell_is_in_deg)
-        LLtoXYZ_deg(cell.coordinates_x[i], cell.coordinates_y[i],
-                    coordinates_3d + 3 * i);
-      else
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                coordinates_3d + 3 * i);
-
-      middle_point[0] += (coordinates_3d + 3 * i)[0];
-      middle_point[1] += (coordinates_3d + 3 * i)[1];
-      middle_point[2] += (coordinates_3d + 3 * i)[2];
+      middle_point[0] += (cell.coordinates_xyz + 3 * i)[0];
+      middle_point[1] += (cell.coordinates_xyz + 3 * i)[1];
+      middle_point[2] += (cell.coordinates_xyz + 3 * i)[2];
    }
 
    normalise_vector(middle_point);
@@ -239,16 +300,19 @@ static void get_cell_bounding_circle_(struct grid_cell cell,
 
       double edge_middle_point[3];
 
-      edge_middle_point[0] = (coordinates_3d + 3 * i)[0] + (coordinates_3d + 3 * i + 3)[0];
-      edge_middle_point[1] = (coordinates_3d + 3 * i)[1] + (coordinates_3d + 3 * i + 3)[1];
-      edge_middle_point[2] = (coordinates_3d + 3 * i)[2] + (coordinates_3d + 3 * i + 3)[2];
+      edge_middle_point[0] = (cell.coordinates_xyz + 3 * i)[0] +
+                             (cell.coordinates_xyz + 3 * i + 3)[0];
+      edge_middle_point[1] = (cell.coordinates_xyz + 3 * i)[1] +
+                             (cell.coordinates_xyz + 3 * i + 3)[1];
+      edge_middle_point[2] = (cell.coordinates_xyz + 3 * i)[2] +
+                             (cell.coordinates_xyz + 3 * i + 3)[2];
 
       normalise_vector(edge_middle_point);
 
       double corner_corner_angle;
 
-      corner_corner_angle = get_vector_angle((coordinates_3d + 3 * i),
-                                             (coordinates_3d + 3 * i + 3));
+      corner_corner_angle = get_vector_angle((cell.coordinates_xyz + 3 * i),
+                                             (cell.coordinates_xyz + 3 * i + 3));
 
       double edge_middle_angle;
 
@@ -263,13 +327,8 @@ static void get_cell_bounding_circle_(struct grid_cell cell,
 
    bnd_circle->inc_angle = max_angle;
 
-   XYZtoLL_(bnd_circle->base_vector, bnd_circle->base_point+0,
-        bnd_circle->base_point+1);
-}
-
-void get_cell_bounding_circle(struct grid_cell cell,
-                                  struct bounding_circle * bnd_circle) {
-   get_cell_bounding_circle_(cell, bnd_circle, 0);
+   XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
+           bnd_circle->base_point+1);
 }
 
 // based on http://inside.mines.edu/~gmurray/ArbitraryAxisRotation/
@@ -401,7 +460,7 @@ void get_grid_bounding_circle(struct grid * grid,
 
    free_grid_cell(&cell);
 
-   XYZtoLL_(bnd_circle->base_vector, bnd_circle->base_point+0,
+   XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
            bnd_circle->base_point+1);
 }
 
@@ -421,6 +480,13 @@ unsigned point_in_bounding_circle(struct point point,
    double point_vector[3];
 
    LLtoXYZ(point.lon, point.lat, point_vector);
+
+   return bnd_circle->inc_angle + tol >=
+          get_vector_angle(bnd_circle->base_vector, point_vector);
+}
+
+unsigned point_in_bounding_circle_vec(double point_vector[3],
+                                      struct bounding_circle * bnd_circle) {
 
    return bnd_circle->inc_angle + tol >=
           get_vector_angle(bnd_circle->base_vector, point_vector);
@@ -458,7 +524,8 @@ void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
             if (matching_cells != NULL) {
                ENSURE_ARRAY_SIZE(*matching_cells, *curr_matching_cells_array_size,
                                  *num_matching_cells + offset + 1);
-               (*matching_cells)[offset + *num_matching_cells] = cell;
+               copy_grid_cell(cell, (*matching_cells) + offset +
+                                    *num_matching_cells);
             }
 
             if (local_ids != NULL) {

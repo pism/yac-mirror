@@ -2,7 +2,7 @@
  * \page cInterface The c interface (\ref interface.h)
    \tableofcontents
    - \ref yac_cinit
-   - \ref yac_cdef_comp 
+   - \ref yac_cdef_comp
    - \ref yac_cget_localcomm
    - \ref yac_cdef_subdomain
    - \ref yac_cconnect_subdomains
@@ -197,7 +197,7 @@ In order to mask out e certain set of points or cells to subroutine
 calls are available. The mask should have the same size as the number
 of points of cells and thus flag each point or cell as either
 .true. ( 1 ) or .false. ( 0 ) with the implication that only "true"
-points or cells are considered. 
+points or cells are considered.
 
 \code
   int const nbr_points = ... ;
@@ -240,7 +240,7 @@ points or cells are considered.
 \endcode
 
 Assuming that all five fields have to be defined for all subdomains this looks like
- 
+
 \code
   for ( n = 0; n < nbr_fields; n++
     yac_cdef_field ( field_name[n],
@@ -255,7 +255,7 @@ To later obtain the total number of defined fields at a different place to funct
 are provided
 
 \code
-  
+
   int nbr_defined_fields;
   int *  defined_field_ids;
 
@@ -335,7 +335,7 @@ reuse the send_field buffer for a next message.
 
   /* Unlike in Fortran, the number of points can be different for each subdomain. Here
      we only provide a simple example where the point sizes are the same for all subdomains. */
- 
+
   send_field_ = malloc(num_subdomains * sizeof(*send_field_));
 
   int offset = 0;
@@ -429,7 +429,7 @@ call to yac_cfinalize.
  * \page FortranInterface The Fortran interface (\ref finterface.F90 and \ref finterface_description.F90)
    \tableofcontents
    - \ref yac_finit
-   - \ref yac_fdef_comp 
+   - \ref yac_fdef_comp
    - \ref yac_fget_localcomm
    - \ref yac_fdef_subdomain
    - \ref yac_fconnect_subdomains
@@ -446,7 +446,7 @@ call to yac_cfinalize.
    - \ref yac_ffinalize
 
 \remark Functions marked with (*) are overloaded with respect to the data type. See \ref finterface_description.F90 for details.
- 
+
 \todo
         - revise yac_fdef_point_connectivity
         - revise yac_fdef_cell_mask and yac_fdef_point_mask
@@ -514,7 +514,7 @@ grid
 Next, the subdomains have to be grouped together to form the local domain
 
 \code
-  call yac_fconnect_subdomains ( nbr_subdomains,     ! [IN]  
+  call yac_fconnect_subdomains ( nbr_subdomains,     ! [IN]
                                  subdomain_ids,      ! [IN]
                                  domain_id )         ! [OUT]
 \endcode

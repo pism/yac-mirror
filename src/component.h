@@ -45,21 +45,15 @@
 #include "grid.h"
 #include "dep_list.h"
 
-// general component struct
-struct component {
 
-  // general component data
+struct component;
 
-  char * name;
-  unsigned int global_comp_id;
-  struct communicator communicator;
-  struct communicator active_communicator;
-};
-
-void init_component (struct component * component, char const * name);
+struct component * component_new(char const * name);
 
 const char * component_get_name(struct component * component);
+unsigned int component_get_global_id(struct component * comp);
+struct communicator * component_get_communicator(struct component * comp);
 
-void free_component(struct component * component);
+void component_delete(struct component * component);
 
 #endif

@@ -340,7 +340,8 @@ void extent_exchange_recv_slave(struct communicator * comm,
    if (offset > 0)
       comm_recv_callback(offset, COMM_UINT, msg.src_rank,
                          direct_exchange->tags.global_ids_exchange_results_recv,
-                         comm, exchange, results_exchange_recv_callback, NULL);
+                         comm, exchange, results_exchange_recv_callback, NULL,
+                         MSG_PRIO_HIGH);
 }
 
 // local routine:
@@ -457,7 +458,8 @@ void extent_exchange_recv_master(struct communicator * comm,
    // set up receive for header of detailed global index data
    comm_recv_callback(num_subdomains, COMM_UINT, msg.src_rank,
                       direct_exchange->tags.global_ids_exchange_data_header_recv, comm,
-                      exchange, extent_exchange_recv_indices_callback, NULL);
+                      exchange, extent_exchange_recv_indices_callback, NULL,
+                      MSG_PRIO_HIGH);
 }
 
 // local routine:
@@ -554,8 +556,8 @@ void init_direct_data_exchange(struct data_exchange * exchange,
 
    unsigned i, comm_size, comm_rank;
 
-   comm_size = get_comm_size(*comm);
-   comm_rank = get_comm_rank(*comm);
+   comm_size = get_comm_size(comm);
+   comm_rank = get_comm_rank(comm);
 
    struct direct_data_exchange * direct_exchange;
 
@@ -600,7 +602,8 @@ void init_direct_data_exchange(struct data_exchange * exchange,
             // set up receive request for the header of index ranges
             comm_recv_callback(2, COMM_UINT, i,
                                direct_exchange->tags.global_ids_exchange_init, comm,
-                               exchange, extent_exchange_recv_callback, NULL);
+                               exchange, extent_exchange_recv_callback, NULL,
+                               MSG_PRIO_HIGH);
          }
       }
 
@@ -627,7 +630,8 @@ void init_direct_data_exchange(struct data_exchange * exchange,
             // set up receive request for the header of index ranges
             comm_recv_callback(2, COMM_UINT, i,
                                direct_exchange->tags.global_ids_exchange_init, comm,
-                               exchange, extent_exchange_recv_callback, NULL);
+                               exchange, extent_exchange_recv_callback, NULL,
+                               MSG_PRIO_HIGH);
          }
       }
 

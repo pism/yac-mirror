@@ -1,3 +1,4 @@
+
 /**
  * @file yacpar.h
  *
@@ -40,6 +41,9 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
+#ifndef YACPAR_H
+#define YACPAR_H
+
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
@@ -50,9 +54,8 @@
 
 #include "communicator.h"
 
-extern int yac_initialized_MPI;
-
-extern struct communicator yac_world_comm; //! derived from a copy of MPI_COMM_WORLD in yac_init
+//! derived from a copy of MPI_COMM_WORLD in yac_init
+extern struct communicator * yac_world_comm;
 
 #ifdef USE_MPI
 
@@ -92,3 +95,5 @@ if (!(c)) {\
    fprintf(stderr, "### Assertion violation: %s (%s = %d, %s = %d) in %s:%d\n", #c, #a, a, #b, b, __FILE__, __LINE__);\
    abort();\
 }
+
+#endif // YACPAR_H

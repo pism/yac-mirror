@@ -88,7 +88,7 @@ coupling_field_new(char * field_name, const int local_comp_id,
    component = unique_id_to_pointer(local_comp_id);
 
    if ( component != NULL ) 
-   cpl_field->global_comp_id  = component->global_comp_id;
+   cpl_field->global_comp_id  = component_get_global_id(component);
    else cpl_field->global_comp_id = -1;
 
    cpl_field->name            = field_name;

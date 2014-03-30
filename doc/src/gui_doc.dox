@@ -1,9 +1,9 @@
 /**
  * \page gui_doc Description of how to build and run the Java GUI
  *
- * The folder "gui" contains a Java project for the graphical user interface 
+ * The folder "gui" contains a Java project for the graphical user interface
  * that lets a user do the coupling configuration with some mouse clicks.
- * To have a look at the current state of the GUI, you can compile and run the 
+ * To have a look at the current state of the GUI, you can compile and run the
  * Java project:
  *
  * \li Navigate to the folder "gui"

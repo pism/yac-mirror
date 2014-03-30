@@ -83,12 +83,17 @@ libyac_a_SOURCES = 							\
 	find_overlapping_cells.c					\
 	finterface.F90							\
 	finterface_description.F90					\
+	geometry_tools.c						\
 	global_search.c							\
 	global_search.h							\
 	grid.c								\
 	grid.h								\
+	grid_cell.c							\
+	grid_cell.h							\
 	grid_search.c							\
 	grid_search.h							\
+	grid_search_utils.c						\
+	grid_search_utils.h						\
 	grid_curve2d.c							\
 	grid_curve2d.h							\
 	grid_reg2d.c							\
@@ -110,15 +115,23 @@ libyac_a_SOURCES = 							\
 	interpolation_method_fixed.h					\
 	interpolation_method_nnn.c					\
 	interpolation_method_nnn.h					\
+	interpolation_method_patch.c					\
+	interpolation_method_patch.h					\
 	interpolation_plan.c						\
 	interpolation_plan.h						\
+	intersection.c							\
+	interval_tree.c							\
+	interval_tree.h							\
 	mask.c								\
 	mask.h								\
+	mergesort.c							\
 	patch_recovery.c                                                \
 	patch_recovery.h                                                \
 	points.c							\
 	points.h							\
 	quicksort.c							\
+	sphere_part.c	 						\
+	sphere_part.h	 						\
 	utils.c		 						\
 	utils.h								\
 	yac_init.c							\

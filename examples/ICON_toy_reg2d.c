@@ -53,14 +53,16 @@
 
 /* ------------------------------------------------- */
 
-/* For simplicity we define the same 5 fields that are in the xml file */
+/* For simplicity we define the same 8 fields that are in the xml file */
 
 const char * fieldName[] = {"reg2d_conserv_field_out",
                             "unstruct_conserv_field_out",
                             "unstruct_2_conserv_field_out",
                             "reg2d_avg_field_out",
                             "unstruct_avg_field_out",
-                            "unstruct_2_avg_field_out"};
+                            "unstruct_2_avg_field_out",
+                            "unstruct_patch_field_out",
+                            "unstruct_2_patch_field_out"};
 
 void compute_reg2d_decomp(int num_points[2], int total_num_procs, int * num_procs);
 
@@ -78,6 +80,8 @@ int main () {
 #endif
 
   double tic, toc, time;
+
+  MPI_Barrier(MPI_COMM_WORLD);
 
   tic=MPI_Wtime();
 
@@ -112,14 +116,14 @@ int main () {
   int global_comp_id;
   int point_id[2];
   
-  int field_ids[6];
+  int field_ids[8];
   int domain_id;
   int subdomain_id;
 
   struct component * component;
   struct coupling_field * cpl_field;
 
-  /* Grid definition for the second component (ICON-atmosphere) */
+  /* Grid definition for the second component (ECHAM) */
 
 #define NUM_CELLS_X (256)
 #define NUM_CELLS_Y (128)
@@ -218,27 +222,16 @@ int main () {
 
     for (int j = 0, id = 0; j < NUM_CELLS_Y + 1; ++j) {
 
-      for (int i = 1; i <= NUM_CELLS_X; ++i) {
-
-        int cell_pos[2];
-        cell_pos[1] = j - (j != 0);
-        cell_pos[0] = i;
-
+      for (int i = 1; i <= NUM_CELLS_X; ++i)
         global_global_corner_id[j * (NUM_CELLS_X + 3) + i] = id++;
-      }
     }
+
   } else {
 
     for (int j = 0, id = 0; j < NUM_CELLS_Y + 1; ++j) {
 
-      for (int i = 1; i <= NUM_CELLS_X + 1; ++i) {
-
-        int cell_pos[2];
-        cell_pos[1] = j - (j != 0);
-        cell_pos[0] = i - (i != 1);
-
+      for (int i = 1; i <= NUM_CELLS_X + 1; ++i)
         global_global_corner_id[j * (NUM_CELLS_X + 3) + i] = id++;
-      }
     }
 
     for (int i = 0; i < NUM_CELLS_Y + 1; ++i) {
@@ -305,17 +298,17 @@ int main () {
 
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
-  /* Field definition for the first component (ICON-ocean) */
+  /* Field definition for the second component (ECHAM) */
 
   component = unique_id_to_pointer(comp_id);
-  global_comp_id = component->global_comp_id;
+  global_comp_id = component_get_global_id(component);
  
   nbr_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
 #ifdef VERBOSE
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
 #endif
 
-  for ( int i = 0; i < 6; i++ ) {
+  for ( int i = 0; i < 8; i++ ) {
     yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i/3], NULL, 1, &field_ids[i] );
     cpl_field = unique_id_to_pointer ( field_ids[i] );
   }
@@ -329,6 +322,8 @@ int main () {
 #ifdef VERBOSE
   printf (". main: calling yac_csearch\n");
 #endif
+
+  MPI_Barrier(MPI_COMM_WORLD);
 
   tic=MPI_Wtime();
 
@@ -406,6 +401,8 @@ int main () {
     corner_in_unstruct_point_data[i] = -1;
     corner_in_unstruct_2_point_data[i] = -1;
   }
+
+  MPI_Barrier(MPI_COMM_WORLD);
   
   tic=MPI_Wtime();
 
@@ -485,7 +482,7 @@ int main () {
 
 #else
 
-  fprintf(stderr, "ERROR: ICON_toy requires XML2\n");
+  fprintf(stderr, "ERROR: ICON_toy ECHAM requires XML2\n");
 
   return EXIT_FAILURE;
 

@@ -49,9 +49,9 @@ int main (void) {
 
    { // tests with a single "process"
 
-      struct communicator comm;
+      struct communicator * comm;
 
-      init_local_comm(&comm);
+      comm = local_comm_new();
 
       { // tests setting up of a domain with only a single subdomain
 
@@ -76,7 +76,7 @@ int main (void) {
          //---------------
          // testing
          //---------------
-         init_domain(&domain, &comm, subdomains, 1, "dummy");
+         init_domain(&domain, comm, subdomains, 1, "dummy");
          enddef_domain(&domain);
 
          //---------------
@@ -164,7 +164,7 @@ int main (void) {
 
          struct domain domain;
 
-         init_domain(&domain, &comm, subdomains, 2, "dummy");
+         init_domain(&domain, comm, subdomains, 2, "dummy");
          enddef_domain(&domain);
 
          //---------------
@@ -303,7 +303,7 @@ int main (void) {
          delete_grid(grid_b);
       }
       
-      free_communicator(&comm);
+      free_communicator(comm);
    }
 
    { // tests with "two parallel processes"
@@ -312,12 +312,12 @@ int main (void) {
       // setup
       //---------------
 
-      struct communicator comm[2];
+      struct communicator * comm[2];
 
       unsigned i, j;
 
       for (i = 0; i < 2; ++i)
-         init_local_comm(comm + i);
+         comm[i] = local_comm_new();
 
       {
          // the following shows the global corner, cell, and edge ids of the domain being used in the following tests
@@ -390,7 +390,7 @@ int main (void) {
          struct domain domain[2];
 
          for (i = 0; i < 2; ++i)
-            init_domain(domain + i, comm + i, subdomains[i], 2, "dummy");
+            init_domain(domain + i, comm[i], subdomains[i], 2, "dummy");
          for (i = 0; i < 2; ++i)
             enddef_domain(&domain[i]);
 
@@ -462,7 +462,7 @@ int main (void) {
       }
 
       for (i = 0; i < 2; ++i)
-         free_communicator(comm + i);
+         free_communicator(comm[i]);
    }
 
    { // tests with "four parallel processes" with one subdomain each
@@ -470,12 +470,12 @@ int main (void) {
       //---------------
       // setup
       //---------------
-      struct communicator comm[4];
+      struct communicator * comm[4];
 
       unsigned i, j;
 
       for (i = 0; i < 4; ++i)
-         init_local_comm(comm + i);
+         comm[i] = local_comm_new();
 
       {
          // the following shows the global corner, cell, and edge ids of the domain being used in the following tests
@@ -547,7 +547,7 @@ int main (void) {
          struct domain domain[4];
 
          for (i = 0; i < 4; ++i)
-            init_domain(domain + i, comm + i, subdomains + i, 1, "dummy");
+            init_domain(domain + i, comm[i], subdomains + i, 1, "dummy");
          for (i = 0; i < 4; ++i)
             enddef_domain(&domain[i]);
 
@@ -617,7 +617,7 @@ int main (void) {
       }
 
       for (i = 0; i < 4; ++i)
-         free_communicator(comm + i);
+         free_communicator(comm[i]);
    }
 
    { // tests with "two parallel processes" with two domains and one subdomain each
@@ -625,12 +625,12 @@ int main (void) {
       //---------------
       // setup
       //---------------
-      struct communicator comm[2];
+      struct communicator * comm[2];
 
       unsigned i, j;
 
       for (i = 0; i < 2; ++i)
-         init_local_comm(comm + i);
+         comm[i] = local_comm_new();
 
       {
          // the following shows the global corner, cell, and edge ids of the domain being used in the following tests
@@ -723,10 +723,10 @@ int main (void) {
 
          struct domain domain[4];
 
-         init_domain(domain + 0, comm + 0, subdomains + 0, 1, "grid a");
-         init_domain(domain + 1, comm + 0, subdomains + 2, 1, "grid b");
-         init_domain(domain + 2, comm + 1, subdomains + 1, 1, "grid a");
-         init_domain(domain + 3, comm + 1, subdomains + 3, 1, "grid b");
+         init_domain(domain + 0, comm[0], subdomains + 0, 1, "grid a");
+         init_domain(domain + 1, comm[0], subdomains + 2, 1, "grid b");
+         init_domain(domain + 2, comm[1], subdomains + 1, 1, "grid a");
+         init_domain(domain + 3, comm[1], subdomains + 3, 1, "grid b");
 
          for (i = 0; i < 4; ++i)
             enddef_domain(&domain[i]);
@@ -827,14 +827,14 @@ int main (void) {
       }
 
       for (i = 0; i < 2; ++i)
-         free_communicator(comm + i);
+         free_communicator(comm[i]);
    }
 
    { // test packing and unpacking of domains
 
-      struct communicator comm;
+      struct communicator * comm;
 
-      init_local_comm(&comm);
+      comm = local_comm_new();
 
       { // tests a domain with only a single subdomain
 
@@ -862,7 +862,7 @@ int main (void) {
 
          struct subdomain * subdomains[1] = {&subdomain};
 
-         init_domain(&domain, &comm, subdomains, 1, "dummy");
+         init_domain(&domain, comm, subdomains, 1, "dummy");
          enddef_domain(&domain);
 
          //---------------
@@ -882,7 +882,7 @@ int main (void) {
 
          struct domain unpacked_domain;
 
-         unpack_domain(&unpacked_domain, &comm, "dummy", dble_buf, &dble_data_size,
+         unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
                        int_buf, &int_data_size);
 
          //---------------
@@ -946,7 +946,7 @@ int main (void) {
 
          struct domain domain;
 
-         init_domain(&domain, &comm, subdomains, 2, "dummy");
+         init_domain(&domain, comm, subdomains, 2, "dummy");
          enddef_domain(&domain);
 
          //---------------
@@ -965,7 +965,7 @@ int main (void) {
 
             struct domain unpacked_domain;
 
-            unpack_domain(&unpacked_domain, &comm, "dummy", dble_buf, &dble_data_size,
+            unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
                           int_buf, &int_data_size);
 
             free(dble_buf);
@@ -987,7 +987,7 @@ int main (void) {
 
             struct domain unpacked_domain;
 
-            unpack_domain(&unpacked_domain, &comm, "dummy", dble_buf, &dble_data_size,
+            unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
                           int_buf, &int_data_size);
 
             free(dble_buf);
@@ -1009,7 +1009,7 @@ int main (void) {
 
             struct domain unpacked_domain;
 
-            unpack_domain(&unpacked_domain, &comm, "dummy", dble_buf, &dble_data_size,
+            unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
                           int_buf, &int_data_size);
 
             free(dble_buf);
@@ -1026,7 +1026,7 @@ int main (void) {
          delete_grid(grid_b);
       }
 
-      free_communicator(&comm);
+      free_communicator(comm);
    }
 
    return TEST_EXIT_CODE;

@@ -41,12 +41,24 @@
 #define GEOMETRY_H
 
 #include "grid.h"
+#include "utils.h"
+
+extern const double angle_tol;
 
 struct line {
    struct {
       double x;
       double y;
    } p1, p2;
+};
+
+struct point {
+   double lon, lat;
+};
+
+struct edge {
+   struct point points[2];
+   enum edge_type edge_type;
 };
 
 /**
@@ -76,6 +88,20 @@ struct bounding_circle {
 int check_overlap_cells (struct grid_cell const cell_a, 
                          struct grid_cell const cell_b);
 
+/**
+ * checks whether two cells overlap \n
+ * @param[in] cell_a
+ * @param[in] circle_a bounding circle of cell a
+ * @param[in] cell_b
+ * @param[in] circle_b bounding circle of cell b
+ * @return 0 if both cells do not overlap
+ * @see check_overlap_cells
+ */
+int check_overlap_cells2 (struct grid_cell const cell_a,
+                          struct bounding_circle circle_a,
+                          struct grid_cell const cell_b,
+                          struct bounding_circle circle_b);
+
 /** \example test_point_in_cell.c
  * This contains examples on how to use point_in_cell.
  */
@@ -83,10 +109,27 @@ int check_overlap_cells (struct grid_cell const cell_a,
 /**
  * checks whether a given point is within a given cell \n
  * @param[in] point
+ * @param[in] point_coords
  * @param[in] cell
  * @return 0 if the point is not in the cell
  */
-int point_in_cell (struct point point, struct grid_cell cell);
+int point_in_cell (struct point point, double point_coords[3],
+                   struct grid_cell cell);
+
+/** \example test_point_in_cell.c
+ * This contains examples on how to use point_in_cell.
+ */
+
+/**
+ * checks whether a given point is within a given cell \n
+ * @param[in] point
+ * @param[in] point_coords
+ * @param[in] cell
+ * @param[in] bnd_circle
+ * @return 0 if the point is not in the cell
+ */
+int point_in_cell2 (struct point point,  double point_coords[3],
+                    struct grid_cell cell, struct bounding_circle bnd_circle);
 
 /**
  * computes the angle between two longitude coordinates (in rad) \n
@@ -95,7 +138,10 @@ int point_in_cell (struct point point, struct grid_cell cell);
  * @param[in] b_lon
  * @return angle between both coordinates (in rad)
  */
-double get_angle(double a_lon, double b_lon);
+static inline double get_angle (double a_lon, double b_lon) {
+   double diff = a_lon - b_lon;
+   return diff - round(diff / (2.0 * M_PI)) * (2.0 * M_PI);
+}
 
 /** \example test_find_overlap.c
  * This contains an example on how to use find_overlapping_cells.
@@ -119,6 +165,7 @@ void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
  * the user needs to provide initial search results that are used as a starting
  * point, which is then refined
  * @param[in]     src_cell             cell for which the search is to conducted
+ * @param[in]     src_bnd_circle       bounding circle of source cell
  * @param[in]     tgt_grid             grid on which overlapping cells are to
  *                                     be searched
  * @param[in]     initial_dep          initial search results
@@ -141,6 +188,7 @@ void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
  *          and stack
  */
 void find_overlapping_cells_s (struct grid_cell src_cell,
+                               struct bounding_circle src_bnd_circle,
                                struct grid * tgt_grid,
                                unsigned const * initial_dep,
                                unsigned num_initial_deps, unsigned ** deps,
@@ -150,7 +198,7 @@ void find_overlapping_cells_s (struct grid_cell src_cell,
                                unsigned ** stack, unsigned * stack_size);
 
 /** \example test_gcxgc.c
- * This contains examples on how to use gcxgc.
+ * This contains examples on how to use gcxgc and gcxgc_vec
  */
 
 /**
@@ -161,6 +209,7 @@ void find_overlapping_cells_s (struct grid_cell src_cell,
  * @param[out] p intersection point
  * @param[out] q intersection point
  * @return  0 if the intersection points are neither on edge a or b \n
+ *          -1 if an error occurred \n
  *          1st bit will be set if p is on edge a \n
  *          2nd bit will be set if q is on edge a \n
  *          3rd bit will be set if p is on edge b \n
@@ -172,10 +221,6 @@ void find_overlapping_cells_s (struct grid_cell src_cell,
 int gcxgc (struct edge edge_a, struct edge edge_b,
            struct point * p, struct point * q);
 
-/** \example test_gcxgc_vec.c
- * This contains examples on gcxgc_vec
- */
-
 /**
  * computes the intersection points of two great circles \n
  * based on http://www.geoclub.de/viewtopic.php?f=54&t=29689
@@ -186,6 +231,7 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
  * @param[out] p intersection point
  * @param[out] q intersection point
  * @return  0 if the intersection points are neither on edge a or b \n
+ *          -1 if an error occurred \n
  *          1st bit will be set if p is on edge a \n
  *          2nd bit will be set if q is on edge a \n
  *          3rd bit will be set if p is on edge b \n
@@ -197,8 +243,8 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
  int gcxgc_vec (double a[3], double b[3], double c[3], double d[3],
                 double p[3], double q[3]);
 
-/** \example test_loncxlatc_vec.c
- * This contains examples on loncxlatc_vec
+/** \example test_loncxlatc.c
+ * This contains examples on loncxlatc and loncxlatc_vec
  */
 
 /** \brief compute the intersection point of a meridian and a parallel
@@ -217,8 +263,24 @@ int gcxgc (struct edge edge_a, struct edge edge_b,
 int loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
                    double p[3], double q[3]);
 
-/** \example test_latcxlatc_vec.c
- * This contains examples on latcxlatc_vec
+/** \brief compute the intersection point of a meridian and a parallel
+ *
+ * compute the intersection points of a circle of longitude (defined by a and b)
+ * and a circle of latitude (defined by c and d)
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *      - 0 if the intersection points are neither between (a and b) or (c and d)
+ *      - -1 if an error occurred
+ *      - 1st bit will be set if p is between a and b
+ *      - 2nd bit will be set if q is between a and b
+ *      - 3rd bit will be set if p is between c and d
+ *      - 4th bit will be set if q is between c and d
+ **/
+int loncxlatc (struct edge edge_a, struct edge edge_b,
+               struct point * p, struct point * q);
+
+/** \example test_latcxlatc.c
+ * This contains examples on latcxlatc and latcxlatc_vec
  */
 
 /** \brief compute the intersection point two circles of latitude
@@ -237,8 +299,24 @@ int loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
 int latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
                    double p[3], double q[3]);
 
-/** \example test_loncxlonc_vec.c
- * This contains examples on loncxlonc_vec
+/** \brief compute the intersection point two circles of latitude
+ *
+ * compute the intersection points of two circle of latitude
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *      - 0 if the intersection points are neither between (a and b) or (c and d)
+ *      - -1 if an error occurred
+ *      - 1st bit will be set if p is between a and b
+ *      - 2nd bit will be set if q is between a and b
+ *      - 3rd bit will be set if p is between c and d
+ *      - 4th bit will be set if q is between c and d
+ *      - 5th bit will be set if both edges are on the same circle of latitude
+ **/
+int latcxlatc (struct edge edge_a, struct edge edge_b,
+               struct point * p, struct point * q);
+
+/** \example test_loncxlonc.c
+ * This contains examples on loncxlonc loncxlonc_vec
  */
 
 /** \brief compute the intersection point two circles of longitude
@@ -257,8 +335,24 @@ int latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
 int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
                    double p[3], double q[3]);
 
+/** \brief compute the intersection point two circles of longitude
+ *
+ * compute the intersection points of two circle of longitude
+ * if p and q are != NULL they contain the intersection points
+ * the return value is:
+ *      - 0 if the intersection points are neither between (a and b) or (c and d)
+ *      - -1 if an error occurred
+ *      - 1st bit will be set if p is between a and b
+ *      - 2nd bit will be set if q is between a and b
+ *      - 3rd bit will be set if p is between c and d
+ *      - 4th bit will be set if q is between c and d
+ *      - 5th bit will be set if both edges are on the same circle of longitude
+ **/
+int loncxlonc (struct edge edge_a, struct edge edge_b,
+               struct point * p, struct point * q);
+
 /** \example test_gcxlatc.c
- * This contains examples on 
+ * This contains examples on gcxlatc and gcxlatc_vec.
  */
 
 /**
@@ -283,10 +377,6 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
 int gcxlatc (struct edge edge_a, struct edge edge_b,
              struct point * p, struct point * q);
 
-/** \example test_gcxlatc_vec.c
- * This contains examples on gcxlatc_vec
- */
-
 /**
  * compute the intersection points of a great circles
  * and a circle of latitude \n
@@ -310,6 +400,51 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
                 double p[3], double q[3]);
 
 /**
+ * computes the intersection points of two edges
+ * @param[in]  edge_a       edge a
+ * @param[in]  edge_b       edge b
+ * @param[out] intersection intersection point
+ * @return  0 if the edges do not intersect \n
+ *          1 if the edges intersect
+ *
+ * \remarks if intersection is not NULL and the edges intersect
+ *          the intersection point is returned
+ * \remarks only one intersection is returned even if the edges intersect twice
+ */
+int intersect (struct edge const edge_a, struct edge const edge_b,
+               struct point * intersection);
+
+/**
+ * computes the intersection points of two edges
+ * @param[in]  edge_type_a type of edge a
+ * @param[in]  a           first point of edge a
+ * @param[in]  b           second point of edge a
+ * @param[in]  edge_type_b type of edge b
+ * @param[in]  c           first point of edge b
+ * @param[in]  d           second point of edge b
+ * @param[out] p           first intersection point
+ * @param[out] q           second intersection point
+ * @return  0 if the intersection points are neither on edge a or b \n
+ *         -1 if the two circles do not intersect \n
+ *          1st bit will be set if p is on edge a \n
+ *          2nd bit will be set if q is on edge a \n
+ *          3rd bit will be set if p is on edge b \n
+ *          4th bit will be set if q is on edge b \n
+ *          5th bit will be set if both circles are identically
+ *
+ * \remarks if -1 is returned neither p or q is set
+ * \remarks if the two circles only have one intersection point,
+ *          p and q will be identically, but only the p bits will be set
+ */
+int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
+                   enum edge_type edge_type_b, double c[3], double d[3],
+                   double p[3], double q[3]);
+
+/** \example test_cell_bnd_circle.c
+ * These are some examples on how to use \ref get_cell_bounding_circle.
+ */
+
+/**
  * gets the bounding circle for a grid cell
  * @param[in] cell grid cell (coordinates have to be in radian)
  * @param[out] bnd_circle bounding circle of the grid cell
@@ -317,7 +452,57 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
 void get_cell_bounding_circle(struct grid_cell cell,
                               struct bounding_circle * bnd_circle);
 
-/** \example test_bnd_circle.c
+/**
+ * computes the circumscribe circle for a triangle on the sphere
+ * @param[in]  a          coordinates of first point (xyz)
+ * @param[in]  b          coordinates of second point (xyz)
+ * @param[in]  c          coordinates of thrid point (xyz)
+ * @param[out] bnd_circle circumscribe circle
+ * @remark it is assumed that all three edges of the triangle are great circles
+ */
+void get_cell_circumscribe_circle_unstruct_triangle(
+   double a[3], double b[3], double c[3], struct bounding_circle * bnd_circle);
+
+/**
+ * computes the smallest bounding circle for a triangle on the sphere
+ * @param[in]  a          coordinates of first point (xyz)
+ * @param[in]  b          coordinates of second point (xyz)
+ * @param[in]  c          coordinates of thrid point (xyz)
+ * @param[out] bnd_circle bounding circle
+ * @remark it is assumed that all three edges of the triangle are great circles
+ */
+void get_cell_bounding_circle_unstruct_triangle(
+   double a[3], double b[3], double c[3], struct bounding_circle * bnd_circle);
+
+/**
+ * computes the circumscribe circle for a quad on the sphere
+ * @param[in]  a          coordinates of first point (xyz)
+ * @param[in]  b          coordinates of second point (xyz)
+ * @param[in]  c          coordinates of thrid point (xyz)
+ * @param[in]  d          coordinates of fourth point (xyz)
+ * @param[out] bnd_circle circumscribe circle
+ * @remark it is assumed that all edges of the quad are either circles of
+ *         longitude or latitude
+ */
+void get_cell_circumscribe_circle_reg_quad(
+   double a[3], double b[3], double c[3], double d[3],
+   struct bounding_circle * bnd_circle);
+
+/**
+ * computes the smallest bounding circle for a triangle on the sphere
+ * @param[in]  a          coordinates of first point (xyz)
+ * @param[in]  b          coordinates of second point (xyz)
+ * @param[in]  c          coordinates of thrid point (xyz)
+ * @param[in]  d          coordinates of fourth point (xyz)
+ * @param[out] bnd_circle bounding circle
+ * @remark it is assumed that all edges of the quad are either circles of
+ *         longitude or latitude
+ */
+void get_cell_bounding_circle_reg_quad(
+   double a[3], double b[3], double c[3], double d[3],
+   struct bounding_circle * bnd_circle);
+
+/** \example test_grid_bnd_circle.c
  * These are some examples on how to use \ref get_grid_bounding_circle.
  */
 
@@ -369,12 +554,31 @@ unsigned point_in_bounding_circle(struct point point,
                                   struct bounding_circle * bnd_circle);
 
 /**
+ * checks whether a point is within a bounding circle
+ * @param[in] point_vector point to be checked
+ * @param[in] bnd_circle bounding circle
+ * @return 0 if point is not within the bounding circle
+ */
+unsigned point_in_bounding_circle_vec(double point_vector[3],
+                                      struct bounding_circle * bnd_circle);
+
+/**
  * converts lon-lat coordinates into xyz ones
+ *
+ * Further information:
+ * http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations
+ *
  * @param[in]  lon   longitude coordinates in radian
  * @param[in]  lat   latitude coordinates in radian
  * @param[out] p_out xyz coordinates
  */
-void LLtoXYZ(double lon, double lat, double p_out[]);
+static inline void LLtoXYZ(double lon, double lat, double p_out[]) {
+
+   double cos_lat = cos(lat);
+   p_out[0] = cos_lat * cos(lon);
+   p_out[1] = cos_lat * sin(lon);
+   p_out[2] = sin(lat);
+}
 
 /**
  * converts lon-lat coordinates into xyz ones
@@ -382,22 +586,59 @@ void LLtoXYZ(double lon, double lat, double p_out[]);
  * @param[in]  lat   latitude coordinates in deg
  * @param[out] p_out xyz coordinates
  */
-void LLtoXYZ_deg(double lon, double lat, double p_out[]);
+static inline void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
+   LLtoXYZ(lon*rad, lat*rad, p_out);
+}
 
 /**
  * converts lon-lat coordinates into xyz ones
- * @param[in]  p_in  xyz coordinates
- * @param[out] p_out longitude and latitude coordinates in radian
+ *
+ * Further information:
+ * http://en.wikipedia.org/wiki/List_of_common_coordinate_transformations
+ *
+ * @param[in]  p_in xyz coordinates
+ * @param[out] lon  longitude coordinate in radian
+ * @param[out] lat  latitude coordinate in radian
  */
-void XYZtoLL(double p_in[], struct point * p_out);
+static inline void XYZtoLL (double p_in[], double * lon, double * lat) {
+
+   *lon = atan2(p_in[1] , p_in[0]);
+   *lat = M_PI_2 - acos(p_in[2]);
+}
 
 /**
  * computes the great circle distance in rad for two points given in xyz coordinates
- * @param[in] a_vector point coordinates of point a
- * @param[in] b_vector point coordinates of point b
+ * @param[in] a point coordinates of point a
+ * @param[in] b point coordinates of point b
  * @return great circle distance in rad between both points
  */
-double get_vector_angle(double a_vector[3], double b_vector[3]);
+static inline double get_vector_angle(double a[3], double b[3]) {
+
+   double dot_product = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+
+   double angle;
+
+   // the acos most accurate in the range [-0.5;0.5]
+   if (fabs(dot_product) <= 0.5) // the range in which the acos is most accurate
+      angle = acos(dot_product);
+   else {
+
+      double temp[3] = {a[1]*b[2]-a[2]*b[1],
+                        a[2]*b[0]-a[0]*b[2],
+                        a[0]*b[1]-a[1]*b[0]};
+
+      double asin_tmp = asin(sqrt(temp[0]*temp[0]+
+                                  temp[1]*temp[1]+
+                                  temp[2]*temp[2]));
+
+      if (dot_product < 0.0) // if the angle is bigger than (PI / 2)
+         angle = MIN(M_PI - asin_tmp, M_PI);
+      else
+         angle = MAX(asin_tmp,0.0);
+   }
+
+   return angle;
+}
 
 /**
  * computes the great circle distance in rad for two points given in lon-lat coordinates
@@ -406,5 +647,19 @@ double get_vector_angle(double a_vector[3], double b_vector[3]);
  * @return great circle distance in rad between both points
  */
 double get_point_angle(struct point * a, struct point * b);
+
+/**
+ * determines whether two edges intersect
+ * @param[in] edge_a first edge
+ * @param[in] a      3d coordinate of first point of first edge
+ * @param[in] b      3d coordinate of second point of first edge
+ * @param[in] edge_b second edge
+ * @param[in] c      3d coordinate of first point of second edge
+ * @param[in] d      3d coordinate of second point of second edge
+ * @return 0 if edges do not intersect\n
+ *         1 if edges intersect
+ */
+int do_intersect (struct edge edge_a, double a[3], double b[3],
+                  struct edge edge_b, double c[3], double d[3]);
 
 #endif // GEOMETRY_H

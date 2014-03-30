@@ -2,7 +2,7 @@ test_PROGRAMS_ =							\
 	test_area.x                                                     \
 	test_bsend.x							\
 	test_bisection.x						\
-	test_bnd_circle.x						\
+	test_cell_bnd_circle.x						\
 	test_cell_search.x						\
 	test_clipping.x							\
 	test_communicator_local.x					\
@@ -19,21 +19,22 @@ test_PROGRAMS_ =							\
 	test_field_interpolation.x					\
 	test_find_overlap.x						\
 	test_gcxgc.x							\
-	test_gcxgc_vec.x						\
 	test_gcxlatc.x							\
-	test_gcxlatc_vec.x						\
-	test_loncxlatc_vec.x						\
-	test_latcxlatc_vec.x						\
-	test_loncxlonc_vec.x						\
+	test_loncxlatc.x						\
+	test_latcxlatc.x						\
+	test_loncxlonc.x						\
 	test_geometry.x							\
 	test_global_search.x						\
 	test_grid.x							\
+	test_grid_bnd_circle.x						\
 	test_init_final.x						\
 	test_interpolation_method.x					\
 	test_interpolation_method_avg.x					\
 	test_interpolation_method_conserv.x				\
+	test_interpolation_method_patch.x				\
 	test_interpolation_method_nnn.x					\
 	test_interpolation_plan.x					\
+	test_interval_tree.x						\
 	test_mask.x							\
 	test_check_overlap.x						\
 	test_patch_recovery.x						\
@@ -42,7 +43,9 @@ test_PROGRAMS_ =							\
 	test_point_search.x						\
 	test_points.x							\
 	test_polecover.x						\
-	test_quicksort.x
+	test_quicksort.x						\
+	test_sphere_part.x						\
+	test_mergesort.x
 
 if USE_C_NETCDF
 test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x
@@ -57,6 +60,7 @@ test_SCRIPTS_ = 							\
 	test_mpi_communicator.sh 					\
 	test_mpi_direct_data_exchange_coll.sh				\
 	test_interpolation_method_conserv_parallel.sh			\
+	test_interpolation_method_patch_parallel.sh			\
 	test_interpolation_method_nnn_parallel.sh			\
 	test_couple_config_parallel.sh
 
@@ -67,114 +71,128 @@ noinst_PROGRAMS = $(test_PROGRAMS_)					\
 	test_field_interpolation_parallel3.x				\
 	test_field_interpolation_parallel4.x				\
 	test_interpolation_method_conserv_parallel.x			\
+	test_interpolation_method_patch_parallel.x			\
 	test_interpolation_method_nnn_parallel.x			\
 	test_couple_config.x
 
-test_area_x_SOURCES = test_area.c
+test_area_x_SOURCES = test_area.c tests.c
 
-test_patch_recovery_x_SOURCES = test_patch_recovery.c
+test_patch_recovery_x_SOURCES = test_patch_recovery.c tests.c
 
-test_clipping_x_SOURCES = test_clipping.c
+test_clipping_x_SOURCES = test_clipping.c tests.c
 
-test_partial_areas_x_SOURCES = test_partial_areas.c
+test_partial_areas_x_SOURCES = test_partial_areas.c tests.c
 
-test_bsend_x_SOURCES = test_bsend.c
+test_bsend_x_SOURCES = test_bsend.c tests.c
 
-test_bisection_x_SOURCES = test_bisection.c
+test_bisection_x_SOURCES = test_bisection.c tests.c
 
-test_point_in_cell_x_SOURCES = test_point_in_cell.c
+test_point_in_cell_x_SOURCES = test_point_in_cell.c tests.c
 
-test_gcxlatc_x_SOURCES = test_gcxlatc.c
+test_gcxlatc_x_SOURCES = test_gcxlatc.c test_cxc.c tests.c
 
-test_gcxlatc_vec_x_SOURCES = test_gcxlatc_vec.c
+test_gcxgc_x_SOURCES = test_gcxgc.c test_cxc.c tests.c
 
-test_gcxgc_x_SOURCES = test_gcxgc.c
+test_latcxlatc_x_SOURCES = test_latcxlatc.c test_cxc.c tests.c
 
-test_gcxgc_vec_x_SOURCES = test_gcxgc_vec.c
+test_loncxlatc_x_SOURCES = test_loncxlatc.c test_cxc.c tests.c
 
-test_latcxlatc_vec_x_SOURCES = test_latcxlatc_vec.c
+test_loncxlonc_x_SOURCES = test_loncxlonc.c test_cxc.c tests.c
 
-test_loncxlatc_vec_x_SOURCES = test_loncxlatc_vec.c
+test_mask_x_SOURCES = test_mask.c tests.c
 
-test_loncxlonc_vec_x_SOURCES = test_loncxlonc_vec.c
+test_points_x_SOURCES = test_points.c tests.c
 
-test_mask_x_SOURCES = test_mask.c
+test_grid_x_SOURCES = test_grid.c tests.c
 
-test_points_x_SOURCES = test_points.c
+test_dep_list_x_SOURCES = test_dep_list.c tests.c
 
-test_grid_x_SOURCES = test_grid.c
+test_polecover_x_SOURCES = test_polecover.c tests.c
 
-test_dep_list_x_SOURCES = test_dep_list.c
+test_def_elements_x_SOURCES = test_def_elements.F90 tests.c
 
-test_polecover_x_SOURCES = test_polecover.c
+test_def_grid_x_SOURCES = test_def_grid.F90 tests.c
 
-test_def_elements_x_SOURCES = test_def_elements.F90
+test_def_points_x_SOURCES = test_def_points.F90 tests.c
 
-test_def_grid_x_SOURCES = test_def_grid.F90
+test_init_final_x_SOURCES = test_init_final.F90 tests.c
 
-test_def_points_x_SOURCES = test_def_points.F90
+test_point_search_x_SOURCES = test_point_search.c tests.c
 
-test_init_final_x_SOURCES = test_init_final.F90
+test_cell_search_x_SOURCES = test_cell_search.c tests.c
 
-test_point_search_x_SOURCES = test_point_search.c
+test_check_overlap_x_SOURCES = test_check_overlap.c tests.c
 
-test_cell_search_x_SOURCES = test_cell_search.c
+test_quicksort_x_SOURCES = test_quicksort.c tests.c
 
-test_check_overlap_x_SOURCES = test_check_overlap.c
+test_communicator_local_x_SOURCES = test_communicator_local.c tests.c
 
-test_quicksort_x_SOURCES = test_quicksort.c
+test_communicator_mpi_x_SOURCES = test_communicator_mpi.c tests.c
 
-test_communicator_local_x_SOURCES = test_communicator_local.c
+test_domain_x_SOURCES = test_domain.c tests.c
 
-test_communicator_mpi_x_SOURCES = test_communicator_mpi.c
+test_data_exchange_x_SOURCES = test_data_exchange.c tests.c
 
-test_domain_x_SOURCES = test_domain.c
+test_data_exchange_direct_x_SOURCES = test_data_exchange_direct.c tests.c
 
-test_data_exchange_x_SOURCES = test_data_exchange.c
+test_data_exchange_direct_coll_x_SOURCES = test_data_exchange_direct_coll.c tests.c
 
-test_data_exchange_direct_x_SOURCES = test_data_exchange_direct.c
+test_grid_bnd_circle_x_SOURCES = test_grid_bnd_circle.c tests.c
 
-test_data_exchange_direct_coll_x_SOURCES = test_data_exchange_direct_coll.c
+test_global_search_x_SOURCES = test_global_search.c tests.c
 
-test_bnd_circle_x_SOURCES = test_bnd_circle.c
-
-test_global_search_x_SOURCES = test_global_search.c
-
-test_read_icon_x_SOURCES = test_read_icon.c
+test_read_icon_x_SOURCES = test_read_icon.c tests.c
 test_read_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
-test_read_mpiom_x_SOURCES = test_read_mpiom.c
+test_read_mpiom_x_SOURCES = test_read_mpiom.c tests.c
 test_read_mpiom_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
-test_interpolation_plan_x_SOURCES = test_interpolation_plan.c
+test_interpolation_plan_x_SOURCES = test_interpolation_plan.c tests.c
 
-test_interpolation_method_x_SOURCES = test_interpolation_method.c
+test_interpolation_method_x_SOURCES = test_interpolation_method.c tests.c
 
-test_interpolation_method_parallel_x_SOURCES = test_interpolation_method_parallel.c
+test_interpolation_method_parallel_x_SOURCES = test_interpolation_method_parallel.c tests.c
 
-test_field_interpolation_x_SOURCES = test_field_interpolation.c
+test_field_interpolation_x_SOURCES = test_field_interpolation.c tests.c
 
-test_field_interpolation_parallel_x_SOURCES = test_field_interpolation_parallel.c
+test_field_interpolation_parallel_x_SOURCES = test_field_interpolation_parallel.c tests.c
 
-test_field_interpolation_parallel2_x_SOURCES = test_field_interpolation_parallel2.c
+test_field_interpolation_parallel2_x_SOURCES = test_field_interpolation_parallel2.c tests.c
 
-test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel3.c
+test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel3.c tests.c
 
-test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel4.c
+test_sphere_part_x_SOURCES = test_sphere_part.c tests.c
+test_sphere_part_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
-test_interpolation_method_avg_x_SOURCES = test_interpolation_method_avg.c
+test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel4.c tests.c
 
-test_interpolation_method_conserv_x_SOURCES = test_interpolation_method_conserv.c
+test_interpolation_method_avg_x_SOURCES = test_interpolation_method_avg.c tests.c
 
-test_interpolation_method_conserv_parallel_x_SOURCES = test_interpolation_method_conserv_parallel.c
+test_interpolation_method_conserv_x_SOURCES = test_interpolation_method_conserv.c tests.c
 
-test_interpolation_method_nnn_x_SOURCES = test_interpolation_method_nnn.c
+test_interpolation_method_patch_x_SOURCES = test_interpolation_method_patch.c tests.c
 
-test_interpolation_method_nnn_parallel_x_SOURCES = test_interpolation_method_nnn_parallel.c
+test_interpolation_method_conserv_parallel_x_SOURCES = test_interpolation_method_conserv_parallel.c tests.c
 
-test_geometry_x_SOURCES = test_geometry.c
+test_interpolation_method_patch_parallel_x_SOURCES = test_interpolation_method_patch_parallel.c tests.c
 
-test_couple_config_x_SOURCES = test_couple_config.c
+test_interpolation_method_nnn_x_SOURCES = test_interpolation_method_nnn.c tests.c
+
+test_interpolation_method_nnn_parallel_x_SOURCES = test_interpolation_method_nnn_parallel.c tests.c
+
+test_geometry_x_SOURCES = test_geometry.c tests.c
+
+test_interval_tree_x_SOURCES = test_interval_tree.c tests.c
+
+test_couple_config_x_SOURCES = test_couple_config.c tests.c
+
+test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c tests.c
+
+test_events_x_SOURCES = test_events.c tests.c
+
+test_find_overlap_x_SOURCES = test_find_overlap.c tests.c
+
+test_mergesort_x_SOURCES = test_mergesort.c tests.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
 	-I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) -I$(srcdir)/../src/xml -I$(srcdir)/../src/mtime/include

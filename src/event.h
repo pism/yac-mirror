@@ -70,6 +70,7 @@ struct event {
   int is_set;
   struct _timedelta *model_time_step;
   struct _timedelta *coupling_time_step;
+  struct _timedelta *dummy_time_step;
   int lag;
   enum reduction_type time_operation;
   enum action_type action;
@@ -77,6 +78,7 @@ struct event {
   struct _datetime *startdate;
   struct _datetime *stopdate;
   struct _datetime *currentdate;
+  struct _datetime *offset;
   struct _event* coupling;
 };
 
@@ -106,7 +108,8 @@ void event_add ( int event_id,
                  int lag, 
                  enum reduction_type time_operation, 
                  const char * start_date,
-                 const char * stop_date );
+                 const char * stop_date,
+                 const char * offset );
 
 /**
  * Delete an event

@@ -72,16 +72,16 @@ int main (void) {
       //---------------
 
       // comm worlds on both processes
-      struct communicator comm_p1, comm_p2;
+      struct communicator * comm_p1, * comm_p2;
 
-      init_local_comm(&comm_p1);
-      init_local_comm(&comm_p2);
+      comm_p1 = local_comm_new();
+      comm_p2 = local_comm_new();
       
       // named comms for the domains on both processes
-      struct communicator comm_named_p1, comm_named_p2;
+      struct communicator * comm_named_p1, * comm_named_p2;
 
-      init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
-      init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
+      comm_named_p1 = named_local_comm_new(comm_p1, "P1");
+      comm_named_p2 = named_local_comm_new(comm_p2, "P2");
 
          // define a domain on P1
 
@@ -119,7 +119,7 @@ int main (void) {
 
          struct subdomain * blocks_p1[1] = {&subdomain_p1};
 
-         init_domain(&l_domain_p1, &comm_named_p1, blocks_p1, 1, "domain_p1");
+         init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
 
          // define a domain on P2, which matches the one on P1
 
@@ -146,7 +146,7 @@ int main (void) {
 
          struct subdomain * blocks_p2[1] = {&subdomain_p2};
 
-         init_domain(&l_domain_p2, &comm_named_p2, blocks_p2, 1, "domain_p2");
+         init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
 
          // finish domain definition
          enddef_domain(&l_domain_p1);
@@ -159,8 +159,8 @@ int main (void) {
 
       struct global_search * search[2];
 
-      search[0] = global_search_new(&l_domain_p1, "domain_p2", &comm_p1, 1,0);
-      search[1] = global_search_new(&l_domain_p2, "domain_p1", &comm_p2, 0,1);
+      search[0] = global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
+      search[1] = global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
 
       // finish initialisation of global search
 
@@ -175,10 +175,18 @@ int main (void) {
       unsigned ref_src_per_tgt[4][4] = {{0},{0,1},{0,2},{0,1,2,3}};
       int ref_global_tgt_ids[4] = {0,1,2,3};
 
+      struct source_search_results const * src_search_results[4];
+
+      get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
+                                       src_search_results);
+
       for (i = 0; i < 4; ++i) {
 
          struct source_search_results const * curr_result =
             get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
+
+         if (src_search_results[i] != curr_result)
+            PUT_ERR("error in get_search_results_for_tgt_cells (onedirectional 2 PEs)\n");
 
          if (curr_result == NULL)
             PUT_ERR("error in get_search_results_for_tgt_cell (onedirectional 2 PEs)\n");
@@ -257,11 +265,11 @@ int main (void) {
       delete_grid(grid_p1);
       delete_grid(grid_p2);
 
-      free_communicator(&comm_p1);
-      free_communicator(&comm_p2);
+      free_communicator(comm_p1);
+      free_communicator(comm_p2);
 
-      free_communicator(&comm_named_p1);
-      free_communicator(&comm_named_p2);
+      free_communicator(comm_named_p1);
+      free_communicator(comm_named_p2);
    }
 
    { // one directional global search with two domains on two processes with
@@ -272,16 +280,16 @@ int main (void) {
       //---------------
 
       // comm worlds on both processes
-      struct communicator comm_p1, comm_p2;
+      struct communicator * comm_p1, * comm_p2;
 
-      init_local_comm(&comm_p1);
-      init_local_comm(&comm_p2);
+      comm_p1 = local_comm_new();
+      comm_p2 = local_comm_new();
       
       // named comms for the domains on both processes
-      struct communicator comm_named_p1, comm_named_p2;
+      struct communicator * comm_named_p1, * comm_named_p2;
 
-      init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
-      init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
+      comm_named_p1 = named_local_comm_new(comm_p1, "P1");
+      comm_named_p2 = named_local_comm_new(comm_p2, "P2");
 
          // define a domain on P1
 
@@ -319,7 +327,7 @@ int main (void) {
 
          struct subdomain * blocks_p1[1] = {&subdomain_p1};
 
-         init_domain(&l_domain_p1, &comm_named_p1, blocks_p1, 1, "domain_p1");
+         init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
 
          // define a domain on P2, which matches the one on P1
 
@@ -346,7 +354,7 @@ int main (void) {
 
          struct subdomain * blocks_p2[1] = {&subdomain_p2};
 
-         init_domain(&l_domain_p2, &comm_named_p2, blocks_p2, 1, "domain_p2");
+         init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
 
          // finish domain definition
          enddef_domain(&l_domain_p1);
@@ -359,8 +367,8 @@ int main (void) {
 
       struct global_search * search[2];
 
-      search[0] = global_search_new(&l_domain_p1, "domain_p2", &comm_p1, 1,0);
-      search[1] = global_search_new(&l_domain_p2, "domain_p1", &comm_p2, 0,1);
+      search[0] = global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
+      search[1] = global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
 
       // finish initialisation of global search
 
@@ -373,10 +381,18 @@ int main (void) {
 
       int ref_global_tgt_ids[4] = {0,1,2,3};
 
+      struct source_search_results const * src_search_results[4];
+
+      get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
+                                       src_search_results);
+
       for (i = 0; i < 4; ++i) {
 
          struct source_search_results const * curr_result =
             get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
+
+         if (src_search_results[i] != curr_result)
+            PUT_ERR("error in get_search_results_for_tgt_cells (onedirectional 2 PEs)\n");
 
          if (curr_result != NULL)
             PUT_ERR("error in get_search_results_for_tgt_cell (onedirectional 2 PEs)\n");
@@ -417,11 +433,11 @@ int main (void) {
       delete_grid(grid_p1);
       delete_grid(grid_p2);
 
-      free_communicator(&comm_p1);
-      free_communicator(&comm_p2);
+      free_communicator(comm_p1);
+      free_communicator(comm_p2);
 
-      free_communicator(&comm_named_p1);
-      free_communicator(&comm_named_p2);
+      free_communicator(comm_named_p1);
+      free_communicator(comm_named_p2);
    }
 
    { // one directional global search with two domains on two processes with
@@ -433,16 +449,16 @@ int main (void) {
       //---------------
 
       // comm worlds on both processes
-      struct communicator comm_p1, comm_p2;
+      struct communicator * comm_p1, * comm_p2;
 
-      init_local_comm(&comm_p1);
-      init_local_comm(&comm_p2);
+      comm_p1 = local_comm_new();
+      comm_p2 = local_comm_new();
       
       // named comms for the domains on both processes
-      struct communicator comm_named_p1, comm_named_p2;
+      struct communicator * comm_named_p1, * comm_named_p2;
 
-      init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
-      init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
+      comm_named_p1 = named_local_comm_new(comm_p1, "P1");
+      comm_named_p2 = named_local_comm_new(comm_p2, "P2");
 
          // define a domain on P1
 
@@ -480,7 +496,7 @@ int main (void) {
 
          struct subdomain * blocks_p1[1] = {&subdomain_p1};
 
-         init_domain(&l_domain_p1, &comm_named_p1, blocks_p1, 1, "domain_p1");
+         init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
 
          // define a domain on P2, which matches the one on P1
 
@@ -507,7 +523,7 @@ int main (void) {
 
          struct subdomain * blocks_p2[1] = {&subdomain_p2};
 
-         init_domain(&l_domain_p2, &comm_named_p2, blocks_p2, 1, "domain_p2");
+         init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
 
          // finish domain definition
          enddef_domain(&l_domain_p1);
@@ -520,8 +536,8 @@ int main (void) {
 
       struct global_search * search[2];
 
-      search[0] = global_search_new(&l_domain_p1, "domain_p2", &comm_p1, 1,0);
-      search[1] = global_search_new(&l_domain_p2, "domain_p1", &comm_p2, 0,1);
+      search[0] = global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
+      search[1] = global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
 
       // finish initialisation of global search
 
@@ -534,10 +550,18 @@ int main (void) {
 
       int ref_global_tgt_ids[4] = {0,1,2,3};
 
+      struct source_search_results const * src_search_results[4];
+
+      get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
+                                       src_search_results);
+
       for (i = 0; i < 4; ++i) {
 
          struct source_search_results const * curr_result =
             get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
+
+         if (src_search_results[i] != curr_result)
+            PUT_ERR("error in get_search_results_for_tgt_cells (onedirectional 2 PEs)\n");
 
          if (curr_result != NULL)
             PUT_ERR("error in get_search_results_for_tgt_cell (onedirectional 2 PEs)\n");
@@ -578,11 +602,11 @@ int main (void) {
       delete_grid(grid_p1);
       delete_grid(grid_p2);
 
-      free_communicator(&comm_p1);
-      free_communicator(&comm_p2);
+      free_communicator(comm_p1);
+      free_communicator(comm_p2);
 
-      free_communicator(&comm_named_p1);
-      free_communicator(&comm_named_p2);
+      free_communicator(comm_named_p1);
+      free_communicator(comm_named_p2);
    }
 
    { // bidirectional global search with two domains on two processes with one subdomain each
@@ -592,16 +616,16 @@ int main (void) {
       //---------------
 
       // comm worlds on both processes
-      struct communicator comm_p1, comm_p2;
+      struct communicator * comm_p1, * comm_p2;
 
-      init_local_comm(&comm_p1);
-      init_local_comm(&comm_p2);
+      comm_p1 = local_comm_new();
+      comm_p2 = local_comm_new();
       
       // named comms for the domains on both processes
-      struct communicator comm_named_p1, comm_named_p2;
+      struct communicator * comm_named_p1, * comm_named_p2;
 
-      init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
-      init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
+      comm_named_p1 = named_local_comm_new(comm_p1, "P1");
+      comm_named_p2 = named_local_comm_new(comm_p2, "P2");
 
          // define a domain on P1
 
@@ -639,7 +663,7 @@ int main (void) {
 
          struct subdomain * blocks_p1[1] = {&subdomain_p1};
 
-         init_domain(&l_domain_p1, &comm_named_p1, blocks_p1, 1, "domain_p1");
+         init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
 
          // define a domain on P2, which matches the one on P1
 
@@ -666,7 +690,7 @@ int main (void) {
 
          struct subdomain * blocks_p2[1] = {&subdomain_p2};
 
-         init_domain(&l_domain_p2, &comm_named_p2, blocks_p2, 1, "domain_p2");
+         init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
 
          // finish domain definition
          enddef_domain(&l_domain_p1);
@@ -679,8 +703,8 @@ int main (void) {
 
       struct global_search * search[2];
 
-      search[0] = global_search_new(&l_domain_p1, "domain_p2", &comm_p1, 1,1);
-      search[1] = global_search_new(&l_domain_p2, "domain_p1", &comm_p2, 1,1);
+      search[0] = global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,1);
+      search[1] = global_search_new(&l_domain_p2, "domain_p1", comm_p2, 1,1);
 
       // finish initialisation of global search
 
@@ -698,10 +722,18 @@ int main (void) {
 
       for (k = 0; k < 2; ++k) {
 
+         struct source_search_results const * src_search_results[4];
+
+         get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids, 4,
+                                          src_search_results);
+
          for (i = 0; i < 4; ++i) {
 
             struct source_search_results const * curr_result =
                get_search_results_for_tgt_cell(search[k], ref_global_tgt_ids[i]);
+
+            if (src_search_results[i] != curr_result)
+               PUT_ERR("error in get_search_results_for_tgt_cells (bidirectional 2 PEs)\n");
 
             if (curr_result == NULL)
                PUT_ERR("error in get_search_results_for_tgt_cell (bidirectional 2 PEs)\n");
@@ -785,11 +817,11 @@ int main (void) {
       delete_grid(grid_p1);
       delete_grid(grid_p2);
 
-      free_communicator(&comm_p1);
-      free_communicator(&comm_p2);
+      free_communicator(comm_p1);
+      free_communicator(comm_p2);
 
-      free_communicator(&comm_named_p1);
-      free_communicator(&comm_named_p2);
+      free_communicator(comm_named_p1);
+      free_communicator(comm_named_p2);
    }
 
    { // one directional global search with three domains (2 source and 1 target) on three processes with one subdomain each
@@ -799,19 +831,19 @@ int main (void) {
       //---------------
 
       // comm worlds on all processes
-      struct communicator comm_source_p1, comm_source_p2, comm_target;
+      struct communicator * comm_source_p1, * comm_source_p2, * comm_target;
 
-      init_local_comm(&comm_source_p1);
-      init_local_comm(&comm_source_p2);
-      init_local_comm(&comm_target);
+      comm_source_p1 = local_comm_new();
+      comm_source_p2 = local_comm_new();
+      comm_target = local_comm_new();
       
       // named comms for the domains on all processes
-      struct communicator comm_named_source_p1, comm_named_source_p2,
-                          comm_named_target;
+      struct communicator * comm_named_source_p1, * comm_named_source_p2,
+                          * comm_named_target;
 
-      init_named_local_comm(&comm_source_p1, &comm_named_source_p1, "source");
-      init_named_local_comm(&comm_source_p2, &comm_named_source_p2, "source");
-      init_named_local_comm(&comm_target, &comm_named_target, "target");
+      comm_named_source_p1 = named_local_comm_new(comm_source_p1, "source");
+      comm_named_source_p2 = named_local_comm_new(comm_source_p2, "source");
+      comm_named_target = named_local_comm_new(comm_target, "target");
 
          // define the two source domains
 
@@ -860,8 +892,8 @@ int main (void) {
 
          struct subdomain * blocks_source[2][1] = {{&subdomain_source_p1},{&subdomain_source_p2}};
 
-         init_domain(&l_domain_source_p1, &comm_named_source_p1, blocks_source[0], 1, "source");
-         init_domain(&l_domain_source_p2, &comm_named_source_p2, blocks_source[1], 1, "source");
+         init_domain(&l_domain_source_p1, comm_named_source_p1, blocks_source[0], 1, "source");
+         init_domain(&l_domain_source_p2, comm_named_source_p2, blocks_source[1], 1, "source");
 
          // define the target domain
 
@@ -897,7 +929,7 @@ int main (void) {
 
          struct subdomain * blocks_target[1] = {&subdomain_target};
 
-         init_domain(&l_domain_target, &comm_named_target, blocks_target, 1, "target");
+         init_domain(&l_domain_target, comm_named_target, blocks_target, 1, "target");
 
          // finish domain definition
          enddef_domain(&l_domain_source_p1);
@@ -911,9 +943,9 @@ int main (void) {
 
       struct global_search * search[3];
 
-      search[0] = global_search_new(&l_domain_source_p1, "target", &comm_source_p1, 1,0);
-      search[1] = global_search_new(&l_domain_source_p2, "target", &comm_source_p2, 1,0);
-      search[2] = global_search_new(&l_domain_target, "source", &comm_target, 0,1);
+      search[0] = global_search_new(&l_domain_source_p1, "target", comm_source_p1, 1,0);
+      search[1] = global_search_new(&l_domain_source_p2, "target", comm_source_p2, 1,0);
+      search[2] = global_search_new(&l_domain_target, "source", comm_target, 0,1);
 
       // finish initialisation of global search
 
@@ -935,10 +967,18 @@ int main (void) {
 
       for (k = 0; k < 2; ++k) {
 
+         struct source_search_results const * src_search_results[9];
+
+         get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids[k], 9,
+                                          src_search_results);
+
          for (i = 0; i < 9; ++i) {
 
             struct source_search_results const * curr_result =
                get_search_results_for_tgt_cell(search[k], ref_global_tgt_ids[k][i]);
+
+            if (src_search_results[i] != curr_result)
+               PUT_ERR("error in get_search_results_for_tgt_cells (onedirectional 2 PEs)\n");
 
             if (curr_result == NULL)
                PUT_ERR("error in get_search_results_for_tgt_cell (onedirectional 2 PEs)\n");
@@ -1037,13 +1077,13 @@ int main (void) {
       delete_grid(grid_source_p2);
       delete_grid(grid_target);
 
-      free_communicator(&comm_source_p1);
-      free_communicator(&comm_source_p2);
-      free_communicator(&comm_target);
+      free_communicator(comm_source_p1);
+      free_communicator(comm_source_p2);
+      free_communicator(comm_target);
 
-      free_communicator(&comm_named_source_p1);
-      free_communicator(&comm_named_source_p2);
-      free_communicator(&comm_named_target);
+      free_communicator(comm_named_source_p1);
+      free_communicator(comm_named_source_p2);
+      free_communicator(comm_named_target);
    }
 
    { // bidirectional global search with two domains (each having two subdomains) on two processes
@@ -1053,16 +1093,16 @@ int main (void) {
       //---------------
 
       // comm worlds on both processes
-      struct communicator comm[2];
+      struct communicator * comm[2];
 
-      init_local_comm(comm+0);
-      init_local_comm(comm+1);
+      comm[0] = local_comm_new();
+      comm[1] = local_comm_new();
 
       // named comms for the domains on both processes
-      struct communicator comm_named[2];
+      struct communicator * comm_named[2];
 
-      init_named_local_comm(comm+0, comm_named+0, "P1");
-      init_named_local_comm(comm+1, comm_named+1, "P2");
+      comm_named[0] = named_local_comm_new(comm[0], "P1");
+      comm_named[1] = named_local_comm_new(comm[1], "P2");
 
          // define the domain on process 1
 
@@ -1107,7 +1147,7 @@ int main (void) {
 
          struct subdomain * subdomains_p1[2] = {subdomain_p1+0,subdomain_p1+1};
 
-         init_domain(&domain_p1, comm_named+0, subdomains_p1, 2, "p1 domain");
+         init_domain(&domain_p1, comm_named[0], subdomains_p1, 2, "p1 domain");
 
          // define the domain on process 2
 
@@ -1152,7 +1192,7 @@ int main (void) {
 
          struct subdomain * subdomains_p2[2] = {subdomain_p2+0,subdomain_p2+1};
 
-         init_domain(&domain_p2, comm_named+1, subdomains_p2, 2, "p2 domain");
+         init_domain(&domain_p2, comm_named[1], subdomains_p2, 2, "p2 domain");
 
          // finish domain definition
          enddef_domain(&domain_p1);
@@ -1165,8 +1205,8 @@ int main (void) {
 
       struct global_search * search[2];
 
-      search[0] = global_search_new(&domain_p1, "p2 domain", comm+0, 1,1);
-      search[1] = global_search_new(&domain_p2, "p1 domain", comm+1, 1,1);
+      search[0] = global_search_new(&domain_p1, "p2 domain", comm[0], 1,1);
+      search[1] = global_search_new(&domain_p2, "p1 domain", comm[1], 1,1);
 
       // finish initialisation of global search
 
@@ -1189,15 +1229,26 @@ int main (void) {
                                                 {2,3,6,7},{3,7},{6,7},{7},{-1},{-1},{-1},{-1}},
                                                {{-1},{-1},{-1},{-1},{0},{0,1},{0,4},{0,1,4,5},
                                                 {-1},{-1},{-1},{-1},{2,3},{3},{2,3,6,7},{3,7}}}};
+      int ref_global_tgt_ids[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+                                    12, 13, 14, 15};
 
       // for both processes
       for (k = 0; k < 2; ++k) {
+
+         struct source_search_results const * src_search_results[16];
+
+         get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids, 16,
+                                          src_search_results);
 
          // for all target points
          for (j = 0; j < 16; ++j) {
 
             struct source_search_results const * curr_result =
                get_search_results_for_tgt_cell(search[k], j);
+
+            if (curr_result != src_search_results[j])
+                  PUT_ERR("error in get_search_results_for_tgt_cells "
+                          "(bidirectional 2 PEs 2 subdomains)\n");
 
             if ((ref_num_src_per_tgt[k][0][j] == 0) && (ref_num_src_per_tgt[k][1][j] == 0)) {
 
@@ -1268,11 +1319,11 @@ int main (void) {
       delete_grid(grid_p2[0]);
       delete_grid(grid_p2[1]);
 
-      free_communicator(comm+0);
-      free_communicator(comm+1);
+      free_communicator(comm[0]);
+      free_communicator(comm[1]);
 
-      free_communicator(comm_named+0);
-      free_communicator(comm_named+1);
+      free_communicator(comm_named[0]);
+      free_communicator(comm_named[1]);
    }
 
    { // one directional global search with two domains on two processes with one subdomain each
@@ -1283,16 +1334,16 @@ int main (void) {
       //---------------
 
       // comm worlds on both processes
-      struct communicator comm_p1, comm_p2;
+      struct communicator * comm_p1, * comm_p2;
 
-      init_local_comm(&comm_p1);
-      init_local_comm(&comm_p2);
+      comm_p1 = local_comm_new();
+      comm_p2 = local_comm_new();
       
       // named comms for the domains on both processes
-      struct communicator comm_named_p1, comm_named_p2;
+      struct communicator * comm_named_p1, * comm_named_p2;
 
-      init_named_local_comm(&comm_p1, &comm_named_p1, "P1");
-      init_named_local_comm(&comm_p2, &comm_named_p2, "P2");
+      comm_named_p1 = named_local_comm_new(comm_p1, "P1");
+      comm_named_p2 = named_local_comm_new(comm_p2, "P2");
 
          // define a domain on P1
 
@@ -1330,7 +1381,7 @@ int main (void) {
 
          struct subdomain * blocks_p1[1] = {&subdomain_p1};
 
-         init_domain(&l_domain_p1, &comm_named_p1, blocks_p1, 1, "domain_p1");
+         init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
 
          // define a domain on P2, which matches the one on P1
 
@@ -1357,7 +1408,7 @@ int main (void) {
 
          struct subdomain * blocks_p2[1] = {&subdomain_p2};
 
-         init_domain(&l_domain_p2, &comm_named_p2, blocks_p2, 1, "domain_p2");
+         init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
 
          // finish domain definition
          enddef_domain(&l_domain_p1);
@@ -1370,8 +1421,8 @@ int main (void) {
 
       struct global_search * search[2];
 
-      search[0] = global_search_new(&l_domain_p1, "domain_p2", &comm_p1, 1,0);
-      search[1] = global_search_new(&l_domain_p2, "domain_p1", &comm_p2, 0,1);
+      search[0] = global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
+      search[1] = global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
 
       // finish initialisation of global search
 
@@ -1406,11 +1457,11 @@ int main (void) {
       delete_grid(grid_p1);
       delete_grid(grid_p2);
 
-      free_communicator(&comm_p1);
-      free_communicator(&comm_p2);
+      free_communicator(comm_p1);
+      free_communicator(comm_p2);
 
-      free_communicator(&comm_named_p1);
-      free_communicator(&comm_named_p2);
+      free_communicator(comm_named_p1);
+      free_communicator(comm_named_p2);
    }
 
    { // bidirectional global search with two domains on two processes each
@@ -1421,19 +1472,19 @@ int main (void) {
       //---------------
 
       // comm worlds on all processes
-      struct communicator global_comm[3];
+      struct communicator * global_comm[3];
 
       for (int i = 0; i < 3; ++i)
-         init_local_comm(global_comm+i);
+         global_comm[i] = local_comm_new();
 
       // named comms for the domains on all processes
-      struct communicator domain_comm_a[2];
-      struct communicator domain_comm_b[2];
+      struct communicator * domain_comm_a[2];
+      struct communicator * domain_comm_b[2];
 
-      init_named_local_comm(global_comm+0, domain_comm_a+0, "D1");
-      init_named_local_comm(global_comm+1, domain_comm_a+1, "D1");
-      init_named_local_comm(global_comm+0, domain_comm_b+0, "D2");
-      init_named_local_comm(global_comm+2, domain_comm_b+1, "D2");
+      domain_comm_a[0] = named_local_comm_new(global_comm[0], "D1");
+      domain_comm_a[1] = named_local_comm_new(global_comm[1], "D1");
+      domain_comm_b[0] = named_local_comm_new(global_comm[0], "D2");
+      domain_comm_b[1] = named_local_comm_new(global_comm[2], "D2");
 
          // define the domain a
 
@@ -1479,7 +1530,7 @@ int main (void) {
          struct subdomain * subdomains_d1[2][1] = {{subdomain_d1+0},{subdomain_d1+1}};
 
          for (i = 0; i < 2; ++i)
-            init_domain(domain_d1+i, domain_comm_a+i, subdomains_d1[i], 1, "domain a");
+            init_domain(domain_d1+i, domain_comm_a[i], subdomains_d1[i], 1, "domain a");
 
          // define the domain b
 
@@ -1525,7 +1576,7 @@ int main (void) {
          struct subdomain * subdomains_d2[2][1] = {{subdomain_d2+0},{subdomain_d2+1}};
 
          for (i = 0; i < 2; ++i)
-            init_domain(domain_d2+i, domain_comm_b+i, subdomains_d2[i], 1, "domain b");
+            init_domain(domain_d2+i, domain_comm_b[i], subdomains_d2[i], 1, "domain b");
 
          // finish domain definition
          for (i = 0; i < 2; ++i) {
@@ -1540,10 +1591,10 @@ int main (void) {
 
       struct global_search * search[4];
 
-      search[0] = global_search_new(domain_d1+0, "domain b", global_comm+0, 1,1);
-      search[1] = global_search_new(domain_d1+1, "domain b", global_comm+1, 1,1);
-      search[2] = global_search_new(domain_d2+0, "domain a", global_comm+0, 1,1);
-      search[3] = global_search_new(domain_d2+1, "domain a", global_comm+2, 1,1);
+      search[0] = global_search_new(domain_d1+0, "domain b", global_comm[0], 1,1);
+      search[1] = global_search_new(domain_d1+1, "domain b", global_comm[1], 1,1);
+      search[2] = global_search_new(domain_d2+0, "domain a", global_comm[0], 1,1);
+      search[3] = global_search_new(domain_d2+1, "domain a", global_comm[2], 1,1);
 
       // finish initialisation of global search
 
@@ -1585,17 +1636,29 @@ int main (void) {
       // [domain][rank]
       unsigned ref_has_overlap_with[2][3] = {{1,0,1},{1,1,0}};
 
+      int ref_global_tgt_ids[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                                    11, 12, 13, 14, 15};
+
       // for both domains
       for (l = 0; l < 2; ++l) {
 
          // for both processes
          for (k = 0; k < 2; ++k) {
 
+            struct source_search_results const * src_search_results[16];
+
+            get_search_results_for_tgt_cells(search[l*2+k], ref_global_tgt_ids,
+                                             16, src_search_results);
+
             // for all target points
             for (j = 0; j < 16; ++j) {
 
                struct source_search_results const * curr_result =
                   get_search_results_for_tgt_cell(search[l*2+k], j);
+
+               if (curr_result != src_search_results[j])
+                  PUT_ERR("error in get_search_results_for_tgt_cells "
+                          "(bidirectional 3 PEs, 2 PEs per domain, common global root)\n");
 
                if (ref_num_src_per_tgt[l][k][j] == 0) {
 
@@ -1669,12 +1732,12 @@ int main (void) {
 
       for (i = 0; i < 2; ++i) {
 
-         free_communicator(domain_comm_a+i);
-         free_communicator(domain_comm_b+i);
+         free_communicator(domain_comm_a[i]);
+         free_communicator(domain_comm_b[i]);
       }
 
       for (i = 0; i < 3; ++i)
-         free_communicator(global_comm+i);
+         free_communicator(global_comm[i]);
    }
 
    { // bidirectional global search with two domains on two processes each
@@ -1685,19 +1748,19 @@ int main (void) {
       //---------------
 
       // comm worlds on all processes
-      struct communicator global_comm[3];
+      struct communicator * global_comm[3];
 
       for (int i = 0; i < 3; ++i)
-         init_local_comm(global_comm+i);
+         global_comm[i] = local_comm_new();
 
       // named comms for the domains on all processes
-      struct communicator domain_comm_a[2];
-      struct communicator domain_comm_b[2];
+      struct communicator * domain_comm_a[2];
+      struct communicator * domain_comm_b[2];
 
-      init_named_local_comm(global_comm+0, domain_comm_a+0, "D1");
-      init_named_local_comm(global_comm+1, domain_comm_a+1, "D1");
-      init_named_local_comm(global_comm+1, domain_comm_b+0, "D2");
-      init_named_local_comm(global_comm+2, domain_comm_b+1, "D2");
+      domain_comm_a[0] = named_local_comm_new(global_comm[0], "D1");
+      domain_comm_a[1] = named_local_comm_new(global_comm[1], "D1");
+      domain_comm_b[0] = named_local_comm_new(global_comm[1], "D2");
+      domain_comm_b[1] = named_local_comm_new(global_comm[2], "D2");
 
          // define the domain a
 
@@ -1743,7 +1806,7 @@ int main (void) {
          struct subdomain * subdomains_d1[2][1] = {{subdomain_d1+0},{subdomain_d1+1}};
 
          for (i = 0; i < 2; ++i)
-            init_domain(domain_d1+i, domain_comm_a+i, subdomains_d1[i], 1, "domain a");
+            init_domain(domain_d1+i, domain_comm_a[i], subdomains_d1[i], 1, "domain a");
 
          // define the domain b
 
@@ -1789,7 +1852,7 @@ int main (void) {
          struct subdomain * subdomains_d2[2][1] = {{subdomain_d2+0},{subdomain_d2+1}};
 
          for (i = 0; i < 2; ++i)
-            init_domain(domain_d2+i, domain_comm_b+i, subdomains_d2[i], 1, "domain b");
+            init_domain(domain_d2+i, domain_comm_b[i], subdomains_d2[i], 1, "domain b");
 
          // finish domain definition
          for (i = 0; i < 2; ++i) {
@@ -1804,10 +1867,10 @@ int main (void) {
 
       struct global_search * search[4];
 
-      search[0] = global_search_new(domain_d1+0, "domain b", global_comm+0, 1,1);
-      search[1] = global_search_new(domain_d1+1, "domain b", global_comm+1, 1,1);
-      search[2] = global_search_new(domain_d2+0, "domain a", global_comm+1, 1,1);
-      search[3] = global_search_new(domain_d2+1, "domain a", global_comm+2, 1,1);
+      search[0] = global_search_new(domain_d1+0, "domain b", global_comm[0], 1,1);
+      search[1] = global_search_new(domain_d1+1, "domain b", global_comm[1], 1,1);
+      search[2] = global_search_new(domain_d2+0, "domain a", global_comm[1], 1,1);
+      search[3] = global_search_new(domain_d2+1, "domain a", global_comm[2], 1,1);
 
       // finish initialisation of global search
 
@@ -1850,17 +1913,29 @@ int main (void) {
       // [domain][rank]
       unsigned ref_has_overlap_with[2][3] = {{0,1,1},{1,1,0}};
 
+      int ref_global_tgt_ids[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+                                    11, 12, 13, 14, 15};
+
       // for both domains
       for (l = 0; l < 2; ++l) {
 
          // for both processes
          for (k = 0; k < 2; ++k) {
 
+            struct source_search_results const * src_search_results[16];
+
+            get_search_results_for_tgt_cells(search[l*2+k], ref_global_tgt_ids,
+                                             16, src_search_results);
+
             // for all target points
             for (j = 0; j < 16; ++j) {
 
                struct source_search_results const * curr_result =
                   get_search_results_for_tgt_cell(search[l*2+k], j);
+
+               if (curr_result != src_search_results[j])
+                  PUT_ERR("error in get_search_results_for_tgt_cells "
+                          "(bidirectional 3 PEs, 2 PEs per domain, common global root)\n");
 
                if (ref_num_src_per_tgt[l][k][j] == 0) {
 
@@ -1934,12 +2009,317 @@ int main (void) {
 
       for (i = 0; i < 2; ++i) {
 
-         free_communicator(domain_comm_a+i);
-         free_communicator(domain_comm_b+i);
+         free_communicator(domain_comm_a[i]);
+         free_communicator(domain_comm_b[i]);
       }
 
       for (i = 0; i < 3; ++i)
-         free_communicator(global_comm+i);
+         free_communicator(global_comm[i]);
+   }
+
+   {
+      // the global source domain is a 4x4 grid (3 processes):
+      //
+      //       20--36--21--37--22--38--23--39--24
+      //       |       |       |       |       |
+      //       28  12  30  13  32  14  34  15  35
+      //       |       |       |       |       |
+      //       15--27--16--29--17--31--18--33--19
+      //       |       |       |       |       |
+      //       19  08  21  09  23  10  25  11  26
+      //       |       |       |       |       |
+      //       10--18--11--20--12--22--13--24--14
+      //       |       |       |       |       |
+      //       10  04  12  05  14  06  16  07  17
+      //       |       |       |       |       |
+      //       05--09--06--11--07--13--08--15--09
+      //       |       |       |       |       |
+      //       01  00  03  01  05  02  07  03  08
+      //       |       |       |       |       |
+      //       00--00--01--02--02--04--03--06--04
+      //
+      // the global target domain is a 3x3 grid (2 processes):
+      //
+      //       12--21--13--22--14--23--15
+      //       |       |       |       |
+      //       15  06  17  07  19  08  20
+      //       |       |       |       |
+      //       08--14--09--16--10--18--11
+      //       |       |       |       |
+      //       08  03  10  04  12  05  13
+      //       |       |       |       |
+      //       04--07--05--09--06--11--07
+      //       |       |       |       |
+      //       01  00  03  01  05  02  06
+      //       |       |       |       |
+      //       00--00--01--02--02--04--03
+      //
+      //---------------
+      // setup
+      //---------------
+
+      // comm worlds on both processes
+
+      #define NUM_SRC 3
+      #define NUM_TGT 2
+      struct communicator * comm_src[NUM_SRC], * comm_tgt[NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         comm_src[i] = local_comm_new();
+      for (int i = 0; i < NUM_TGT; ++i)
+         comm_tgt[i] = local_comm_new();
+      
+      // named comms for the domains on both processes
+      struct communicator * comm_named_src[NUM_SRC], * comm_named_tgt[NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         comm_named_src[i] = named_local_comm_new(comm_src[i], "src");
+      for (int i = 0; i < NUM_TGT; ++i)
+         comm_named_tgt[i] = named_local_comm_new(comm_tgt[i], "tgt");
+
+      // define domains on source
+
+      struct grid * grid_src[NUM_SRC];
+      unsigned num_cells_src[NUM_SRC][2] = {{4,2}, {4,4}, {4,2}};
+      unsigned cyclic_src[2] = {0,0};
+      double coordinates_x_src[5] = {0.0,1.0,2.0,3.0,4.0};
+      double coordinates_y_src[NUM_SRC][5] = {{0.0,1.0,2.0},
+                                              {0.0,1.0,2.0,3.0,4.0},
+                                              {2.0,3.0,4.0}};
+
+      for ( unsigned i = 0; i < 5; ++i )
+         coordinates_x_src[i] *= rad;
+
+      for ( unsigned j = 0; j < NUM_SRC; ++j )
+         for ( unsigned i = 0; i < 4; ++i )
+         coordinates_y_src[j][i] *= rad;
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         grid_src[i] = reg2d_grid_new(coordinates_x_src, coordinates_y_src[i],
+                                      num_cells_src[i], cyclic_src);
+
+      struct subdomain subdomain_src[NUM_SRC];
+
+      int global_corner_ids_src[NUM_SRC][25] = {{0,1,2,3,4, 5,6,7,8,9, 10,11,12,13,14},
+                                                {0,1,2,3,4, 5,6,7,8,9, 10,11,12,13,14, 15,16,17,18,19, 20,21,22,23,24},
+                                                {10,11,12,13,14, 15,16,17,18,19, 20,21,22,23,24}};
+      unsigned corner_is_on_rank_src[NUM_SRC][25] = {{-1,-1,-1,-1, -1,-1,-1,-1,-1, 1,1,1,1,1},
+                                                     {0,0,0,0,0, 0,0,0,0,0, -1,-1,-1,-1,-1, 2,2,2,2,2, 2,2,2,2,2},
+                                                     {1,1,1,1,1, -1,-1,-1,-1,-1, -1,-1,-1,-1,-1}};
+      int global_cell_ids_src[NUM_SRC][16] = {{0,1,2,3, 4,5,6,7},
+                                              {0,1,2,3, 4,5,6,7, 8,9,10,11, 12,13,14,15},
+                                              {8,9,10,11, 12,13,14,15}};
+      unsigned cell_is_on_rank_src[NUM_SRC][16] = {{-1,-1,-1,-1, 1,1,1,1},
+                                                   {0,0,0,0, -1,-1,-1,-1, -1,-1,-1,-1, 2,2,2,2},
+                                                   {1,1,1,1, -1,-1,-1,-1}};
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
+                                 global_corner_ids_src[i], corner_is_on_rank_src[i],
+                                 global_cell_ids_src[i], cell_is_on_rank_src[i],
+                                 NULL, NULL);
+
+      struct domain l_domain_src[NUM_SRC];
+
+      struct subdomain * blocks_src[NUM_SRC] = {&subdomain_src[0],
+                                                &subdomain_src[1],
+                                                &subdomain_src[2]};
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
+
+      // define a domain on the target
+
+      struct grid * grid_tgt[NUM_TGT];
+      unsigned num_cells_tgt[2] = {3,2};
+      unsigned cyclic_tgt[2] = {0,0};
+      double coordinates_x_tgt[4] = {0.5,1.5,2.5,3.5};
+      double coordinates_y_tgt[2][3] = {{0.5,1.5,2.5}, {1.5,2.5,3.5}};
+
+      for ( unsigned i = 0; i < 4; ++i )
+         coordinates_x_tgt[i] *= rad;
+
+      for ( unsigned i = 0; i < 3; ++i )
+         for ( unsigned j = 0; j < NUM_TGT; ++j )
+            coordinates_y_tgt[j][i] *= rad;
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         grid_tgt[i] = reg2d_grid_new(coordinates_x_tgt,
+                                      coordinates_y_tgt[i],
+                                      num_cells_tgt, cyclic_tgt);
+
+      struct subdomain subdomain_tgt[NUM_TGT];
+
+      int global_corner_ids_tgt[NUM_TGT][12] = {{0,1,2,3,4,5,6,7,8,9,10,11},
+                                                {4,5,6,7,8,9,10,11,12,13,14,15}};
+      unsigned corner_is_on_rank_tgt[NUM_TGT][12] = {{-1,-1,-1,-1, -1,-1,-1,-1, 1,1,1,1},
+                                                     {0,0,0,0, -1,-1,-1,-1, -1,-1,-1,-1}};
+      int global_cell_ids_tgt[NUM_TGT][6] = {{0,1,2,3,4,5},
+                                             {3,4,5,6,7,8}};
+      unsigned cell_is_on_rank_tgt[NUM_TGT][6] = {{-1,-1,-1, -1,1,1},
+                                                  {0,-1,-1, -1,-1,-1}};
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
+                                 global_corner_ids_tgt[i], corner_is_on_rank_tgt[i],
+                                 global_cell_ids_tgt[i], cell_is_on_rank_tgt[i],
+                                 NULL, NULL);
+
+      struct domain l_domain_tgt[NUM_TGT];
+
+      struct subdomain * blocks_tgt[NUM_TGT] = {&subdomain_tgt[0],
+                                                &subdomain_tgt[1]};
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
+
+      // finish domain definition
+      for (int i = 0; i < NUM_SRC; ++i)
+         enddef_domain(&l_domain_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         enddef_domain(&l_domain_tgt[i]);
+
+      //-------------------------------------
+      // init global search on both processes
+      //-------------------------------------
+
+      struct global_search * search[NUM_SRC + NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         search[i] = global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i], 1,0);
+      for (int i = 0; i < NUM_TGT; ++i)
+         search[NUM_SRC + i] = global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i], 0,1);
+
+      //---------------------
+      // check source results
+      //---------------------
+
+      // [process]
+      unsigned ref_num_tgt_cells[3] = {6,9,6};
+
+      // [process][tgt_point]
+      int ref_global_tgt_ids[3][9] = {{0,1,2, 3,4,5},
+                                      {0,1,2, 3,4,5, 6,7,8},
+                                      {3,4,5, 6,7,8}};
+
+      // [process][point id]
+      unsigned ref_num_src_per_tgt[3][9] = {{4,4,4, 2,2,2},
+                                            {4,4,4, 4,4,4, 4,4,4},
+                                            {2,2,2, 4,4,4}};
+      // [process][tgt point][matching local cell ids]
+      unsigned ref_src_per_tgt[3][9][4] = {{{0,1,4,5},{1,2,5,6},{2,3,6,7},{4,5},{5,6},{6,7},{-1},{-1},{-1}},
+                                           {{0,1,4,5},{1,2,5,6},{2,3,6,7},{4,5,8,9},{5,6,9,10},{6,7,10,11},{8,9,12,13},{9,10,13,14},{10,11,14,15}},
+                                           {{0,1},{1,2},{2,3},{0,1,4,5},{1,2,5,6},{2,3,6,7},{-1},{-1},{-1}}};
+      // [process][tgt point]
+      unsigned ref_num_other_src_ranks[3][9] = {{1,1,1, 2,2,2, -1,-1,-1},
+                                                {1,1,1, 2,2,2, 1,1,1},
+                                                {2,2,2, 1,1,1, -1,-1,-1}};
+      // [process][tgt point]
+      unsigned ref_other_src_ranks[3][9][2] = {{{1},{1},{1},{1,2},{1,2},{1,2},{-1},{-1},{-1}},
+                                               {{0},{0},{0},{0,2},{0,2},{0,2},{2},{2},{2}},
+                                               {{0,1},{0,1},{0,1},{1},{1},{1},{-1},{-1},{-1}}};
+      // [tgt point]
+      unsigned ref_tgt_rank[3][9] = {{3,3,3, 3,3,3, -4,-4,-4},
+                                     {3,3,3, 3,3,3, 4,4,4},
+                                     {3,3,3, 4,4,4, -4,-4,-4}};
+
+      // for all src processes
+      for (k = 0; k < 3; ++k) {
+
+         struct source_search_results const *
+            src_search_results[ref_num_tgt_cells[k]];
+
+         get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids[k],
+                                          ref_num_tgt_cells[k],
+                                          src_search_results);
+
+         // for all overlapping target points
+         for (int j = 0; j < ref_num_tgt_cells[k]; ++j) {
+
+            struct source_search_results const * curr_result =
+               get_search_results_for_tgt_cell(search[k],
+                                               ref_global_tgt_ids[k][j]);
+
+            if (curr_result != src_search_results[j])
+               PUT_ERR("error in get_search_results_for_tgt_cells\n");
+
+            if (ref_num_src_per_tgt[k][j] == 0) {
+
+               if (curr_result != NULL)
+                  PUT_ERR("error in get_search_results_for_tgt_cell\n");
+
+            } else {
+
+               if (curr_result == NULL)
+                  PUT_ERR("error in get_search_results_for_tgt_cell\n");
+
+               if (curr_result->global_id != ref_global_tgt_ids[k][j])
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong global id\n");
+
+               if (curr_result->tgt_rank != ref_tgt_rank[k][j])
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong rank\n");
+
+               if (curr_result->tgt_domain == NULL)
+                  PUT_ERR("error in get_search_results_for_tgt_cell; no target domain\n");
+
+               if (curr_result->num_other_src_ranks != ref_num_other_src_ranks[k][j])
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong number "
+                          "of other source ranks\n");
+
+               if ((curr_result->num_other_src_ranks == 2 &&
+                    !((curr_result->other_src_ranks[0] == ref_other_src_ranks[k][j][0] &&
+                       curr_result->other_src_ranks[1] == ref_other_src_ranks[k][j][1]) ||
+                      (curr_result->other_src_ranks[0] == ref_other_src_ranks[k][j][1] &&
+                       curr_result->other_src_ranks[1] == ref_other_src_ranks[k][j][0]))) ||
+                   (curr_result->num_other_src_ranks == 1 &&
+                    curr_result->other_src_ranks[0] != ref_other_src_ranks[k][j][0]))
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong "
+                          "other source ranks\n");
+
+               if (curr_result->num_overlapping_src_cells_per_subdomain[0] !=
+                   ref_num_src_per_tgt[k][j])
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong number of source cells\n");
+
+               if (!check_ids((int*)(curr_result->overlapping_src_cells[0]),
+                   (int*)ref_src_per_tgt[k][j], ref_num_src_per_tgt[k][j]))
+                  PUT_ERR("error in get_search_results_for_tgt_cell; wrong source cells\n");
+            }
+         }
+
+         for (i = 3; i < 4; ++i)
+            if (!source_process_has_overlap_with(search[k], i))
+               PUT_ERR("error in routine source_process_has_overlap_with\n");
+      }
+
+      //---------------------------------------
+      // finish initialisation of global search
+      //---------------------------------------
+
+      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+         enddef_global_search(search[i]);
+
+      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+         global_search_delete(search[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         free_domain(&l_domain_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         free_domain(&l_domain_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         delete_grid(grid_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         delete_grid(grid_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         free_communicator(comm_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         free_communicator(comm_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         free_communicator(comm_named_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         free_communicator(comm_named_tgt[i]);
    }
 
    return TEST_EXIT_CODE;

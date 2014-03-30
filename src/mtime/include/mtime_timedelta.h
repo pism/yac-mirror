@@ -19,6 +19,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#include "mtime_calendar.h"
+
 ///provides a string length for toString
 #define MAX_TIMEDELTA_STR_LEN 32
 
@@ -38,6 +40,7 @@ struct _juliandelta;
 
 struct _timedelta
 {
+  bool          flag_std_form; ///< Is timedelta formatted in standard form (eg. PT30M10S) or long form (eg. PT3000S)? 
   char 		sign;	///< sign of time delta. Sign can be '+' or '-'.
 
   int64_t 	year;	///< Year part of timedelta.
@@ -47,6 +50,14 @@ struct _timedelta
   int 		minute;	///< Minute part of timedelta.
   int 		second;	///< Second part of timedelta.
   int 		ms;	///< Milli-Second part of timedelta.
+};
+
+
+/* Used only for storing division of two time-delta results. */
+struct _divisionquotienttimedelta
+{
+  int64_t quotient;
+  int64_t remainder_in_ms;
 };
 
 struct _timedelta*
@@ -61,6 +72,12 @@ constructAndCopyTimeDelta(struct _timedelta* td);
 void
 deallocateTimeDelta(struct _timedelta* td);
 
+compare_return_val
+compareTimeDelta(struct _timedelta* td1, struct _timedelta* td2);
+
+struct _timedelta*
+replaceTimeDelta(struct _timedelta* tdsrc, struct _timedelta* tddest);
+
 /*! \cond PRIVATE */
 struct _juliandelta*
 timeDeltaToJulianDelta(struct _timedelta *td, struct _datetime *dt, struct _juliandelta *jd);
@@ -68,6 +85,9 @@ timeDeltaToJulianDelta(struct _timedelta *td, struct _datetime *dt, struct _juli
 struct _timedelta*
 julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime *dt, struct _timedelta* td_return);
 /*! \endcond */
+
+struct _divisionquotienttimedelta*
+divideTimeDeltaInSeconds(struct _timedelta* dividend, struct _timedelta* divisor, struct _divisionquotienttimedelta* quo_ret);
 
 struct _timedelta*
 getTimeDeltaFromDate(struct _date*, struct _date*, struct _timedelta*);

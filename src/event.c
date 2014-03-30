@@ -1,3 +1,4 @@
+//#define VERBOSE
 /**
  * @file event.c
  *
@@ -70,7 +71,8 @@ void event_add ( int event_id,
                  int lag,
                  enum reduction_type time_operation, 
                  const char * startdate,
-                 const char * stopdate ) {
+                 const char * stopdate,
+                 const char * offset ) {
 
   /* Get the event from the handle */
 
@@ -91,6 +93,10 @@ void event_add ( int event_id,
   event->is_set             = 1;
   event->lag                = lag;
   event->time_operation     = time_operation;
+
+  /* create dummy_event */
+
+  event->dummy_time_step = newTimeDelta ( getPTStringFromMS ( 0, PTstring ) );
 
   /* model time step and coupling time step need to be converted */
 
@@ -149,7 +155,8 @@ void event_add ( int event_id,
   char timedelta_str[MAX_TIMEDELTA_STR_LEN];
 
   event->coupling = newEvent("Coupling", (char *) startdate, (char *) startdate, (char *) stopdate,
-                             timedeltaToString(event->coupling_time_step,timedelta_str) );
+                             timedeltaToString(event->coupling_time_step, timedelta_str), NULL );
+
   if ( event->coupling == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
 
   #ifdef VERBOSE
@@ -226,8 +233,12 @@ int event_check ( int event_id ) {
 
   /* Detect a coupling event */
 
-  if ( isCurrentEventActive ( event->coupling, event->currentdate ) != 0 ) {
-#ifdef VERBOSE
+  if ( isCurrentEventActive ( event->coupling,
+		                      event->currentdate,
+		                      event->dummy_time_step,
+		                      event->dummy_time_step ) != 0 ) {
+
+	  #ifdef VERBOSE
      printf ("event check for event ID %d delivers COUPLING\n", event_id );
 #endif
      event->action = COUPLING;
@@ -253,6 +264,7 @@ void event_free ( int event_id ) {
   deallocateDateTime(event->currentdate);
   deallocateDateTime(event->stopdate);
 
+  deallocateTimeDelta(event->dummy_time_step);
   deallocateTimeDelta(event->model_time_step);
   deallocateTimeDelta(event->coupling_time_step);
 

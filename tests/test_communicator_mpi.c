@@ -65,21 +65,16 @@ int main (void) {
       //---------------
       struct communicator * comm;
 
-      comm = malloc(1 * sizeof(*comm));
-
-      init_mpi_comm(comm);
+      comm = mpi_comm_new();
 
       // split if there is more than one process
-      if (get_comm_size(*comm) > 1) {
+      if (get_comm_size(comm) > 1) {
 
          struct communicator * temp_comm;
 
-         temp_comm = malloc(1 * sizeof(*temp_comm));
-
-         comm_split(*comm, get_comm_rank(*comm), 0, temp_comm);
+         temp_comm = comm_split(comm, get_comm_rank(comm), 0);
 
          free_communicator(comm);
-         free(comm);
 
          comm = temp_comm;
       }
@@ -89,7 +84,7 @@ int main (void) {
       //---------------
 
       { // test communicator size
-         if (get_comm_size(*comm) != 1)
+         if (get_comm_size(comm) != 1)
             PUT_ERR("error in get_comm_size\n")
       }
 
@@ -134,7 +129,7 @@ int main (void) {
          comm_bsend(send_data, 4, COMM_UINT, 0, 0, comm);
 
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data,
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
 
          comm_wait(comm, 0);
 
@@ -149,7 +144,7 @@ int main (void) {
          num_received_messages = 0;
 
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data,
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
 
          comm_bsend(send_data, 4, COMM_UINT, 0, 0, comm);
 
@@ -169,9 +164,9 @@ int main (void) {
          comm_bsend(send_data[1], 4, COMM_UINT, 0, 0, comm);
 
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[0],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[1],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
 
          comm_wait(comm, 0);
 
@@ -186,9 +181,9 @@ int main (void) {
          num_received_messages = 0;
 
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[0],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[1],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
 
          comm_bsend(send_data[0], 4, COMM_UINT, 0, 0, comm);
          comm_bsend(send_data[1], 4, COMM_UINT, 0, 0, comm);
@@ -209,9 +204,9 @@ int main (void) {
          comm_bsend(send_data[1], 4, COMM_UINT, 0, 1, comm);
 
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[0],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
          comm_recv_callback(4, COMM_UINT, 0, 1, comm, send_data[1],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
 
          comm_wait(comm, 0);
          comm_wait(comm, 1);
@@ -230,9 +225,9 @@ int main (void) {
          comm_bsend(send_data[1], 4, COMM_UINT, 0, 1, comm);
 
          comm_recv_callback(4, COMM_UINT, 0, 1, comm, send_data[1],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
          comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[0],
-                            recv_callback, NULL);
+                            recv_callback, NULL, MSG_PRIO_HIGH);
 
          comm_wait(comm, 0);
          comm_wait(comm, 1);
@@ -295,17 +290,16 @@ int main (void) {
 
       { // test generation and freeing of NULL communicator
 
-        struct communicator null_comm;
+        struct communicator * null_comm;
 
-        comm_split(*comm, -1, -1, &null_comm);
-        free_communicator(&null_comm);
+        null_comm = comm_split(comm, -1, -1);
+        free_communicator(null_comm);
       }
 
       //---------------
       // cleanup
       //---------------
       free_communicator(comm);
-      free(comm);
    }
 
    { // tests with two ranks in comm (if the program was started with more, then
@@ -318,21 +312,16 @@ int main (void) {
       //---------------
       struct communicator * comm;
 
-      comm = malloc(1 * sizeof(*comm));
-
-      init_mpi_comm(comm);
+      comm = mpi_comm_new();
 
       // split if there are more than two process
-      if (get_comm_size(*comm) > 2) {
+      if (get_comm_size(comm) > 2) {
 
          struct communicator * temp_comm;
 
-         temp_comm = malloc(1 * sizeof(*temp_comm));
-
-         comm_split(*comm, get_comm_rank(*comm)>>1, 0, temp_comm);
+         temp_comm = comm_split(comm, get_comm_rank(comm)>>1, 0);
 
          free_communicator(comm);
-         free(comm);
 
          comm = temp_comm;
       }
@@ -342,14 +331,14 @@ int main (void) {
       //---------------
 
       // test size of communicator
-      if (get_comm_size(*comm) > 2 || get_comm_size(*comm) < 1)
+      if (get_comm_size(comm) > 2 || get_comm_size(comm) < 1)
          PUT_ERR("error in get_comm_size\n")
 
-      if (get_comm_size(*comm) == 2) {
+      if (get_comm_size(comm) == 2) {
 
          unsigned rank;
 
-         rank = get_comm_rank(*comm);
+         rank = get_comm_rank(comm);
 
          { // test sending of two data packages with different tags
 
@@ -361,9 +350,9 @@ int main (void) {
             comm_bsend(send_data[1], 4, COMM_UINT, rank^1, 1, comm);
 
             comm_recv_callback(4, COMM_UINT, rank^1, 1, comm, send_data[1],
-                               recv_callback, NULL);
+                               recv_callback, NULL, MSG_PRIO_HIGH);
             comm_recv_callback(4, COMM_UINT, rank^1, 0, comm, send_data[0],
-                               recv_callback, NULL);
+                               recv_callback, NULL, MSG_PRIO_HIGH);
 
             comm_wait(comm, 0);
             comm_wait(comm, 1);
@@ -384,9 +373,9 @@ int main (void) {
             comm_bsend(send_data[1], 4, COMM_UINT, rank, 1, comm);
 
             comm_recv_callback(4, COMM_UINT, rank, 1, comm, send_data[1],
-                               recv_callback, NULL);
+                               recv_callback, NULL, MSG_PRIO_HIGH);
             comm_recv_callback(4, COMM_UINT, rank, 0, comm, send_data[0],
-                               recv_callback, NULL);
+                               recv_callback, NULL, MSG_PRIO_HIGH);
 
             comm_wait(comm, 0);
             comm_wait(comm, 1);
@@ -404,9 +393,9 @@ int main (void) {
             num_received_messages = 0;
 
             comm_recv_callback(4, COMM_UINT, rank^1, 1+rank, comm, send_data[0],
-                               recv_callback, NULL);
+                               recv_callback, NULL, MSG_PRIO_HIGH);
             comm_recv_callback(4, COMM_UINT, rank^1, 3+rank, comm, send_data[1],
-                               recv_callback, NULL);
+                               recv_callback, NULL, MSG_PRIO_HIGH);
 
             comm_bsend(send_data[0], 4, COMM_UINT, rank^1, 1+(rank^1), comm);
             comm_bsend(send_data[1], 4, COMM_UINT, rank^1, 3+(rank^1), comm);
@@ -430,19 +419,19 @@ int main (void) {
 
             unsigned buffer_size;
             
-            buffer_size = comm_pack_size(2, COMM_DBLE, *comm) +
-                          comm_pack_size(2, COMM_INT,  *comm) +
-                          comm_pack_size(2, COMM_UINT, *comm);
+            buffer_size = comm_pack_size(2, COMM_DBLE, comm) +
+                          comm_pack_size(2, COMM_INT,  comm) +
+                          comm_pack_size(2, COMM_UINT, comm);
 
             char send_buffer[buffer_size];
             int position = 0;
 
             comm_pack(send_data_dble[rank], 2, COMM_DBLE, send_buffer, buffer_size,
-                      &position, *comm);
+                      &position, comm);
             comm_pack(send_data_int[rank], 2, COMM_INT, send_buffer, buffer_size,
-                      &position, *comm);
+                      &position, comm);
             comm_pack(send_data_uint[rank], 2, COMM_UINT, send_buffer, buffer_size,
-                      &position, *comm);
+                      &position, comm);
 
             comm_bsend(send_buffer, buffer_size, COMM_PACKED, rank^1, 0, comm);
 
@@ -457,11 +446,11 @@ int main (void) {
             position = 0;
 
             comm_unpack(recv_buffer, buffer_size, &position, recv_data_dble, 2,
-                        COMM_DBLE, *comm);
+                        COMM_DBLE, comm);
             comm_unpack(recv_buffer, buffer_size, &position, recv_data_int, 2,
-                        COMM_INT, *comm);
+                        COMM_INT, comm);
             comm_unpack(recv_buffer, buffer_size, &position, recv_data_uint, 2,
-                        COMM_UINT, *comm);
+                        COMM_UINT, comm);
 
             for (int j = 0; j < 2; ++j) {
 
@@ -479,7 +468,6 @@ int main (void) {
       // cleanup
       //---------------
       free_communicator(comm);
-      free(comm);
    }
 
    { // tests with a single process in comm (if the program was started with more, then
@@ -492,21 +480,16 @@ int main (void) {
 
       struct communicator * comm;
 
-      comm = malloc(1 * sizeof(*comm));
-
-      init_mpi_comm(comm);
+      comm = mpi_comm_new();
 
       // split if there is more than one process
-      if (get_comm_size(*comm) > 1) {
+      if (get_comm_size(comm) > 1) {
 
          struct communicator * temp_comm;
 
-         temp_comm = malloc(1 * sizeof(*temp_comm));
-
-         comm_split(*comm, get_comm_rank(*comm), 0, temp_comm);
+         temp_comm = comm_split(comm, get_comm_rank(comm), 0);
 
          free_communicator(comm);
-         free(comm);
 
          comm = temp_comm;
       }
@@ -520,13 +503,17 @@ int main (void) {
          unsigned send_data[2][4] = {{0,1,2,3}, {3,2,1,0}};
 
          comm_recv_callback(4, COMM_UINT, 0, 1, comm, send_data[0],
-                            recv_callback, recv_callback_cancel);
+                            recv_callback, recv_callback_cancel,
+                            MSG_PRIO_HIGH);
          comm_recv_callback(4, COMM_UINT, 0, 2, comm, send_data[0],
-                            recv_callback, recv_callback_cancel);
+                            recv_callback, recv_callback_cancel,
+                            MSG_PRIO_HIGH);
          comm_recv_callback(4, COMM_UINT, 0, 3, comm, send_data[1],
-                            recv_callback, recv_callback_cancel);
+                            recv_callback, recv_callback_cancel,
+                            MSG_PRIO_HIGH);
          comm_recv_callback(4, COMM_UINT, 0, 4, comm, send_data[1],
-                            recv_callback, recv_callback_cancel);
+                            recv_callback, recv_callback_cancel,
+                            MSG_PRIO_HIGH);
 
          comm_cancel_recv(comm, 1);
          comm_bsend(send_data[0], 4, COMM_UINT, 0, 2, comm);
@@ -556,7 +543,6 @@ int main (void) {
       //---------------
 
       free_communicator(comm);
-      free(comm);
    }
 
    { // test with four processes in comm
@@ -566,22 +552,20 @@ int main (void) {
       //---------------
       struct communicator * comm;
 
-      comm = malloc(1 * sizeof(*comm));
-
-      init_mpi_comm(comm);
+      comm = mpi_comm_new();
 
       int rank;
 
-      rank = get_comm_rank(*comm);
+      rank = get_comm_rank(comm);
 
       // split if there is more than one process
-      if (get_comm_size(*comm) == 4) {
+      if (get_comm_size(comm) == 4) {
 
          { // testing comm_split_intercomm
-            struct communicator intercomm;
+            struct communicator * intercomm;
 
             // generate intercommunicator with process 0 in one group and 1,2,3 in the other
-            comm_split_intercomm(*comm, rank?1:0, &intercomm, NULL, NULL);
+            intercomm = comm_split_intercomm(comm, rank?1:0, NULL, NULL);
 
             int comm_size;
 
@@ -602,32 +586,32 @@ int main (void) {
 
                count = 1;
 
-               comm_bsend(&rank, count, COMM_INT, 0, 0, &intercomm);
-               comm_recv(&recv_buffer, &count, COMM_INT, 0, 0, &intercomm);
+               comm_bsend(&rank, count, COMM_INT, 0, 0, intercomm);
+               comm_recv(&recv_buffer, &count, COMM_INT, 0, 0, intercomm);
 
                if (rank != (recv_buffer^1))
                   PUT_ERR("error in comm_recv intercomm\n");
             }
 
-            free_communicator(&intercomm);
+            free_communicator(intercomm);
          }
 
          { // test comm_translate_ranks
 
-            struct communicator temp_comm;
+            struct communicator * temp_comm;
 
-            comm_split(*comm, rank&1, rank>>1, &temp_comm);
+            temp_comm = comm_split(comm, rank&1, rank>>1);
 
             unsigned ref_ranks[2][2] = {{0,2},{1,3}};
             unsigned ranks[2];
 
-            comm_translate_ranks(*comm, temp_comm, ranks);
+            comm_translate_ranks(comm, temp_comm, ranks);
 
             if ((ranks[0] != ref_ranks[rank&1][0]) ||
                 (ranks[1] != ref_ranks[rank&1][1]))
                PUT_ERR("error in comm_translate_ranks\n");
 
-            free_communicator(&temp_comm);
+            free_communicator(temp_comm);
          }
       }
 
@@ -636,16 +620,15 @@ int main (void) {
       //---------------
 
       free_communicator(comm);
-      free(comm);
    }
 
    if (TEST_EXIT_CODE) {
-      struct communicator comm;
-      init_mpi_comm(&comm);
+      struct communicator * comm;
+      comm = mpi_comm_new();
       comm_abort(comm);
    }
 
-   comm_finalize(MPI);
+   comm_finalize();
 
    return TEST_EXIT_CODE;
 }
@@ -656,7 +639,7 @@ void recv_callback(struct communicator * comm, struct comm_message message,
    if (message.count != 4)
       PUT_ERR("error in message.count\n")
 
-   if (message.dst_rank != get_comm_rank(*comm))
+   if (message.dst_rank != get_comm_rank(comm))
       PUT_ERR("error in message.dst_rank\n")
 
    unsigned * send_data = orig_data;

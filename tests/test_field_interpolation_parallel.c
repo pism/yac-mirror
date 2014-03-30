@@ -58,11 +58,11 @@ void check_data_request(struct interpolation_method_data_request * request,
                         struct interpolation_method_data_request* ref_request,
                         unsigned num_points_per_subdomain);
 
-void target_main(struct communicator global_comm,
-                 struct communicator target_comm);
+void target_main(struct communicator * global_comm,
+                 struct communicator * target_comm);
 
-void source_main(struct communicator global_comm,
-                 struct communicator source_comm);
+void source_main(struct communicator * global_comm,
+                 struct communicator * source_comm);
 
 int main (void) {
 
@@ -70,9 +70,9 @@ int main (void) {
    return EXIT_SKIP_TEST;
 #else
 
-   struct communicator global_comm;
+   struct communicator * global_comm;
 
-   init_mpi_comm(&global_comm);
+   global_comm = mpi_comm_new();
 
    if (get_comm_size(global_comm) == 4)
    {
@@ -85,19 +85,19 @@ int main (void) {
 
       unsigned target = my_global_rank < 2;
 
-      struct communicator comm;
+      struct communicator * comm;
 
-      comm_split(global_comm, target, 0, &comm);
+      comm = comm_split(global_comm, target, 0);
 
       if (target)
          target_main(global_comm, comm);
       else
          source_main(global_comm, comm);
 
-      free_communicator(&comm);
+      free_communicator(comm);
    }
 
-   free_communicator(&global_comm);
+   free_communicator(global_comm);
 
    MPI_Finalize();
 
@@ -149,8 +149,8 @@ int main (void) {
  *    |       |       |       |       |       |
  *    00--00--00--00--10--10--10--10--10--10--10
  */
-void source_main(struct communicator global_comm,
-                 struct communicator source_comm) {
+void source_main(struct communicator * global_comm,
+                 struct communicator * source_comm) {
 
    unsigned i, my_rank;
 
@@ -217,12 +217,12 @@ void source_main(struct communicator global_comm,
    struct domain domain;
    struct subdomain * subdomains[2] = {subdomain+0, subdomain+1};
 
-   init_domain(&domain, &source_comm, subdomains, num_subdomains, "source_domain");
+   init_domain(&domain, source_comm, subdomains, num_subdomains, "source_domain");
    enddef_domain(&domain);
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "target_domain", &global_comm, 1, 0);
+   search = global_search_new(&domain, "target_domain", global_comm, 1, 0);
    enddef_global_search(search);
 
    struct points points[2];
@@ -248,7 +248,7 @@ void source_main(struct communicator global_comm,
    double fixed_value = 1337;
 
    method_fixed = new_interpolation_method_fixed(fixed_value, search,
-                                                 &source_comm);
+                                                 source_comm);
    method_avg = new_interpolation_method_avg(search, field, 0);
 
    //---------------------------
@@ -309,6 +309,8 @@ void source_main(struct communicator global_comm,
    free_domain(&domain);
    for (i = 0; i < num_subdomains; ++i)
       delete_grid(grid[i]);
+
+   reset_interpolation_method();
 }
 
 /*
@@ -346,8 +348,8 @@ void source_main(struct communicator global_comm,
  *    |       |       |       |       |       |       |
  *    00--00--00--00--00--00--00--10--10--10--10--10--10
  */
-void target_main(struct communicator global_comm,
-                 struct communicator target_comm) {
+void target_main(struct communicator * global_comm,
+                 struct communicator * target_comm) {
 
    int my_rank;
 
@@ -388,12 +390,12 @@ void target_main(struct communicator global_comm,
    struct domain domain;
    struct subdomain * subdomains[1] = {&subdomain};
 
-   init_domain(&domain, &target_comm, subdomains, 1, "target_domain");
+   init_domain(&domain, target_comm, subdomains, 1, "target_domain");
    enddef_domain(&domain);
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "source_domain", &global_comm, 0, 1);
+   search = global_search_new(&domain, "source_domain", global_comm, 0, 1);
    enddef_global_search(search);
 
    struct points points;
@@ -457,6 +459,8 @@ void target_main(struct communicator global_comm,
    global_search_delete(search);
    free_domain(&domain);
    delete_grid(grid);
+
+   reset_interpolation_method();
 }
 
 void check_data_request(struct interpolation_method_data_request * request,

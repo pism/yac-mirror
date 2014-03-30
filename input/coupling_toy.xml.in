@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Example XML document -->
+<coupling
+        xmlns="http://www.w3schools.com"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
+        
+        <components>
+                <component id="1"> 
+                        <name>ATMOS</name>
+                        <model>some_model...</model>
+                        <simulated>ocean</simulated>
+                        <transient_grid_refs>
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="1" />
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="1" />
+                                <transient_grid_ref id="3" transient_ref="3" grid_ref="1" />
+                                <transient_grid_ref id="4" transient_ref="4" grid_ref="1" />
+                        </transient_grid_refs>
+                </component>
+                <component id="2">
+                        <name>OCEAN</name>
+                        <model>...</model>
+                        <simulated>atmosphere</simulated>
+                        <transient_grid_refs>
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="1" />
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="1" />
+                                <transient_grid_ref id="3" transient_ref="3" grid_ref="1" />
+                                <transient_grid_ref id="4" transient_ref="4" grid_ref="1" />
+                        </transient_grid_refs>
+                </component>
+        </components>
+        
+        <transients>
+                <transient id="1"  transient_standard_name="conserv_field_atm_oce" />
+                <transient id="2"  transient_standard_name="patch_field_atm_oce" />
+                <transient id="3"  transient_standard_name="conserv_field_oce_atm" />
+                <transient id="4"  transient_standard_name="patch_field_oce_atm" />
+        </transients>
+        
+        <grids>
+                <grid id="1" alias_name="grid1" />
+        </grids>
+        
+        <dates>
+                <start_date>2008-03-09 16:05:07Z</start_date>
+                <end_date>2008-03-10 16:05:07Z</end_date>
+                <calendar>proleptic-gregorian</calendar>
+        </dates>
+        <timestep_unit>second</timestep_unit>
+        
+        <couples>
+                <couple>
+                        <component1 component_id="1" />
+                        <component2 component_id="2" />
+                        
+                        <transient_couple transient_id="1">
+                                <source component_ref="1" transient_grid_ref="1" />
+                                <target                   transient_grid_ref="1" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <lag>0</lag>
+                                </timestep>
+                                <interpolation_requirements
+                                        interpolation_done_by="1">
+                                        <interpolation method="conservative"
+                                                enforced_conservation="true"
+                                                partial_coverage="a" />
+                                        <interpolation method="fixed_value" user_value="-2.0"/>
+                                </interpolation_requirements>
+                                <mask_value>999.0</mask_value>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="2">
+                                <source component_ref="1" transient_grid_ref="2" />
+                                <target                   transient_grid_ref="2" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <lag>0</lag>
+                                </timestep>
+                                <interpolation_requirements
+                                        interpolation_done_by="1">
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="3">
+                                <source component_ref="2" transient_grid_ref="3" />
+                                <target                   transient_grid_ref="3" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <lag>0</lag>
+                                </timestep>
+                                <interpolation_requirements
+                                        interpolation_done_by="1">
+                                        <interpolation method="conservative"
+                                                enforced_conservation="true"
+                                                partial_coverage="a" />
+                                        <interpolation method="fixed_value" user_value="-2.0"/>
+                                </interpolation_requirements>
+                                <mask_value>999.0</mask_value>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="4">
+                                <source component_ref="2" transient_grid_ref="4" />
+                                <target                   transient_grid_ref="4" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <lag>0</lag>
+                                </timestep>
+                                <interpolation_requirements
+                                        interpolation_done_by="1">
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                 </couple>
+
+        </couples>
+</coupling>

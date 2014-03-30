@@ -54,8 +54,11 @@ replaceTime(struct _time*, struct _time*);
 char*
 timeToString(struct _time*, char*);
 
+char*
+timeToBasicString(struct _time*, char*);
+
 char *
-timeToPosixString(struct _time* t, char* toStr);
+timeToPosixString(struct _time* t, char* toStr, char* fmtString);
 
 /**
  * @}

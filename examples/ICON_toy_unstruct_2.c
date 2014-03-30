@@ -57,19 +57,23 @@
 
 /* ------------------------------------------------- */
 
-/* For simplicity we define the same 5 fields that are in the xml file */
+/* For simplicity we define the same 8 fields that are in the xml file */
 
 const char * fieldName[] = {"reg2d_conserv_field_out",
                             "unstruct_conserv_field_out",
                             "unstruct_2_conserv_field_out",
                             "reg2d_avg_field_out",
                             "unstruct_avg_field_out",
-                            "unstruct_2_avg_field_out"};
+                            "unstruct_2_avg_field_out",
+                            "unstruct_patch_field_out",
+                            "unstruct_2_patch_field_out"};
 
 void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,
                                       int * nbr_cells, int ** num_vertices_per_cell,
                                       int ** cell_to_vertex, double ** x_vertices,
-                                      double ** y_vertices, int ** global_cell_id,
+                                      double ** y_vertices, double ** x_cells,
+                                      double ** y_cells, int ** global_cell_id,
+                                      int ** cell_mask,
                                       int ** global_cell_id_rank, int ** global_corner_id,
                                       int ** global_corner_id_rank, int rank, int size);
 
@@ -85,6 +89,12 @@ int main () {
 #ifdef VERBOSE
   printf (". main: calling yac_cinit\n");
 #endif
+
+  double tic, toc, time;
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  tic=MPI_Wtime();
 
   yac_cinit ("coupling_icon.xml", "coupling.xsd");
 
@@ -108,8 +118,6 @@ int main () {
 
   int rank, size;
 
-  double tic, toc, time;
-
   MPI_Comm_rank(local_comm,&rank);
   MPI_Comm_size(local_comm,&size);
 
@@ -117,24 +125,31 @@ int main () {
 
   int nbr_fields = 1;
   int global_comp_id;
-  int point_id[2];
-  
-  int field_ids[6];
+  int point_id[3];
+
+  int field_ids[8];
   int domain_id;
   int subdomain_id;
 
   struct component * component;
-  struct coupling_field * cpl_field;
 
-  /* Grid definition for the first component (ICON-ocean) */
+  /* Grid definition for the third component (MPIOM) */
 
-  char * filename = "TP10_lsm.nc";
+  //char * filename = "TP04_lsm.nc";
+  //char * filename = "TP10_lsm.nc";
+  char * filename = "GR30_lsm.nc";
+
   int nbr_vertices;
   int nbr_cells;
   int * num_vertices_per_cell;
   int * cell_to_vertex;
+
+  int * cell_mask;
+
   double * x_vertices;
   double * y_vertices;
+  double * x_cells;
+  double * y_cells;
 
   int * global_cell_id;
   int * global_cell_id_rank;
@@ -143,7 +158,9 @@ int main () {
 
   read_part_mpiom_grid_information(filename, &nbr_vertices, &nbr_cells,
                                    &num_vertices_per_cell, &cell_to_vertex,
-                                   &x_vertices, &y_vertices, &global_cell_id,
+                                   &x_vertices, &y_vertices, &x_cells,
+                                   &y_cells, &global_cell_id,
+                                   &cell_mask,
                                    &global_cell_id_rank, &global_corner_id,
                                    &global_corner_id_rank, rank, size);
 
@@ -152,7 +169,10 @@ int main () {
   x_points = x_vertices;
   y_points = y_vertices;
 
-  tic=MPI_Wtime();
+  double * x_center, * y_center;
+
+  x_center = x_cells;
+  y_center = y_cells;
 
   yac_cdef_subdomain ( comp_id, "grid3", &subdomain_id );
 
@@ -161,30 +181,36 @@ int main () {
 
   yac_cdef_points_unstruct ( subdomain_id, nbr_cells, CELL, NULL, NULL, &point_id[0] );
   yac_cdef_points_unstruct ( subdomain_id, nbr_vertices, CORNER, x_points, y_points, &point_id[1] );
+  yac_cdef_points_unstruct ( subdomain_id, nbr_cells, CELL, x_center, y_center, &point_id[2] );
 
   yac_cdef_index_location ( subdomain_id, nbr_cells, CELL, global_cell_id, global_cell_id_rank );
   yac_cdef_index_location ( subdomain_id, nbr_vertices, CORNER, global_corner_id, global_corner_id_rank );
 
+  int mask_id[3];
+
+  yac_cdef_mask ( cell_mask, point_id[2], &mask_id[0] );
+
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
-  /* Field definition for the first component (ICON-ocean) */
+  /* Field definition for the third component (MPIOM) */
 
   component = unique_id_to_pointer(comp_id);
-  global_comp_id = component->global_comp_id;
- 
+  global_comp_id = component_get_global_id(component);
+
   nbr_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
 #ifdef VERBOSE
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
 #endif
 
-  for ( int i = 0; i < 6; i++ ) {
+  for ( int i = 0; i < 6; i++ )
     yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i/3], NULL, 1, &field_ids[i] );
-    cpl_field = unique_id_to_pointer ( field_ids[i] );
-  }
+
+  yac_cdef_field ( fieldName[6], comp_id, domain_id, &point_id[2], &mask_id[0], 1, &field_ids[6] );
+  yac_cdef_field ( fieldName[7], comp_id, domain_id, &point_id[2], &mask_id[0], 1, &field_ids[7] );
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_unstruct2: Time for initialisation %f\n", time ); 
+  printf ("ICON_unstruct2: Time for initialisation %f\n", time );
 
   /* Search. */
 
@@ -192,16 +218,19 @@ int main () {
   printf (". main: calling yac_csearch\n");
 #endif
 
+  MPI_Barrier(MPI_COMM_WORLD);
+
   tic=MPI_Wtime();
 
   yac_csearch ( 1, &comp_id, nbr_fields, field_ids, &ierror );
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_unstruct2: Time for search %f\n", time ); 
+  printf ("ICON_unstruct2: Time for search %f\n", time );
 
   double * cell_in_reg2d_point_data = malloc(nbr_cells * sizeof(*cell_in_reg2d_point_data));
   double * cell_in_unstruct_point_data = malloc(nbr_cells * sizeof(*cell_in_unstruct_point_data));
+  double * patch_in_unstruct_point_data = malloc(nbr_cells * sizeof(*patch_in_unstruct_point_data));
   double * cell_out_point_data = malloc(nbr_cells * sizeof(*cell_out_point_data));
   double * corner_in_reg2d_point_data = malloc(nbr_vertices * sizeof(*corner_in_reg2d_point_data));
   double * corner_in_unstruct_point_data = malloc(nbr_vertices * sizeof(*corner_in_unstruct_point_data));
@@ -230,8 +259,8 @@ int main () {
       middle_point[2] += curr_point[2];
     }
 
-    double scale = 1.0 / sqrt(middle_point[0] * middle_point[0] + 
-                              middle_point[1] * middle_point[1] + 
+    double scale = 1.0 / sqrt(middle_point[0] * middle_point[0] +
+                              middle_point[1] * middle_point[1] +
                               middle_point[2] * middle_point[2]);
 
     middle_point[0] *= scale;
@@ -240,12 +269,13 @@ int main () {
 
     struct point point;
 
-    XYZtoLL(middle_point, &point);
+    XYZtoLL(middle_point, &point.lon, &point.lat);
 
     cell_to_vertex_offset += num_vertices_per_cell[i];
 
     cell_in_reg2d_point_data[i] = -10;
     cell_in_unstruct_point_data[i] = -10;
+    patch_in_unstruct_point_data[i] = -10;
     cell_out_point_data[i] = sin(point.lon * 2) *
                              cos(point.lat * 3);
   }
@@ -258,21 +288,26 @@ int main () {
                                cos(y_points[i] * 3 * rad);
   }
 
+  MPI_Barrier(MPI_COMM_WORLD);
+
   tic=MPI_Wtime();
 
   point_set_data[0] = cell_out_point_data;
   yac_cput(field_ids[2], 1, 1, domain_data, &info, &err);
   point_set_data[0] = corner_out_point_data;
   yac_cput(field_ids[5], 1, 1, domain_data, &info, &err);
+  point_set_data[0] = cell_out_point_data;
+  yac_cput(field_ids[7], 1, 1, domain_data, &info, &err);
 
   yac_cget(field_ids[0], 1, 1, &cell_in_reg2d_point_data, &info, &err);
   yac_cget(field_ids[1], 1, 1, &cell_in_unstruct_point_data, &info, &err);
   yac_cget(field_ids[3], 1, 1, &corner_in_reg2d_point_data, &info, &err);
   yac_cget(field_ids[4], 1, 1, &corner_in_unstruct_point_data, &info, &err);
+  yac_cget(field_ids[6], 1, 1, &patch_in_unstruct_point_data, &info, &err);
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_unstruct2: Time for ping-pong %f\n", time ); 
+  printf ("ICON_unstruct2: Time for ping-pong %f\n", time );
 
   //----------------------------------------------------------
   // write field to vtk output file
@@ -307,6 +342,7 @@ int main () {
                              "global_cell_id");
   vtk_write_cell_scalars_double(vtk_file, cell_in_reg2d_point_data, nbr_cells, "cell_in_reg2d");
   vtk_write_cell_scalars_double(vtk_file, cell_in_unstruct_point_data, nbr_cells, "cell_in_unstruct");
+  vtk_write_cell_scalars_double(vtk_file, patch_in_unstruct_point_data, nbr_cells, "patch_in_unstruct");
   vtk_write_cell_scalars_double(vtk_file, cell_out_point_data, nbr_cells, "cell_out");
   vtk_close(vtk_file);
 
@@ -325,7 +361,7 @@ int main () {
 
 #else
 
-  fprintf(stderr, "ERROR: ICON_toy requires XML2\n");
+  fprintf(stderr, "ERROR: ICON_toy MPIOM requires XML2\n");
 
   return EXIT_FAILURE;
 
@@ -335,14 +371,16 @@ int main () {
 void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,
                                       int * nbr_cells, int ** num_vertices_per_cell,
                                       int ** cell_to_vertex, double ** x_vertices,
-                                      double ** y_vertices, int ** global_cell_id,
+                                      double ** y_vertices, double ** x_cells,
+                                      double ** y_cells, int ** global_cell_id,
+                                      int ** cell_mask,
                                       int ** global_cell_id_rank, int ** global_corner_id,
                                       int ** global_corner_id_rank, int rank, int size) {
 
   // read the global grid
   read_mpiom_grid_information(filename, nbr_vertices, nbr_cells,
                               num_vertices_per_cell, cell_to_vertex,
-                              x_vertices, y_vertices);
+                              x_vertices, y_vertices, x_cells, y_cells, cell_mask);
 
   // determine local rang
   int num_cells_per_process = (*nbr_cells + size - 1)/size;
@@ -466,6 +504,10 @@ void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
       (*global_cell_id)[part_num_cells] = i;
       (*global_cell_id_rank)[part_num_cells] = cell_is_on_rank[i];
+      (*x_cells)[part_num_cells] = (*x_cells)[i];
+      (*y_cells)[part_num_cells] = (*y_cells)[i];
+
+      (*cell_mask)[part_num_cells] = (*cell_mask)[i];
 
       for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j)
         (*cell_to_vertex)[num_cell_vertex_dependencies++] =
@@ -478,6 +520,11 @@ void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,
 
     offset += (*num_vertices_per_cell)[i];
   }
+
+  *x_cells = realloc(*x_cells, part_num_cells * sizeof(**x_cells));
+  *y_cells = realloc(*y_cells, part_num_cells * sizeof(**y_cells));
+
+  *cell_mask = realloc(*cell_mask, part_num_cells * sizeof(**cell_mask));
 
   *num_vertices_per_cell = realloc(*num_vertices_per_cell, part_num_cells *
                                    sizeof(**num_vertices_per_cell));

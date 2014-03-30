@@ -27,8 +27,6 @@
    MAX allowed year :  2147483647
    Upto MilliSecond resolution supported. */
 
-/* Used as dummy string to init DateTimes in the lib. */
-const char initDummyDTString[] = "0-01-01T00:00:00.000";
 
 /**
  * @brief Construct new DateTime using a string.
@@ -589,10 +587,10 @@ getNoOfSecondsElapsedInMonthDateTime(struct _datetime* dt)
  *         A pointer to struct _datetime.
  *
  * @return no_of_seconds
- *         int64_t value of no_of_seconds. -1 indicates error.
+ *         int value of no_of_seconds. -1 indicates error.
  */
 
-int64_t
+int
 getNoOfSecondsElapsedInDayDateTime(struct _datetime* dt)
 {
   if ( dt != NULL )
@@ -663,7 +661,9 @@ else
 
 
 /**
- * @brief Get DateTime in 'struct tm' format and return as a string.
+ * @brief Get DateTime as a basic string.
+ *
+ * datetimeToBasicString returns a string in IS08601 compliant format.
  *
  * @param  dt
  *         A pointer to struct _datetime. The datetime to be converted to string.
@@ -675,10 +675,47 @@ else
  *         A pointer to the string containing datetime.
  */
 
-char *
-datetimeToPosixString(struct _datetime* dt, char* toStr)
+char*
+datetimeToBasicString(struct _datetime* dt, char* toStr)
 {
-  if ((dt != NULL ) && (toStr != NULL))
+  if ((dt != NULL )&& (toStr != NULL)){
+
+    memset(toStr,'\0',MAX_DATETIME_STR_LEN);
+
+    snprintf(toStr,MAX_DATETIME_STR_LEN,"%04d%02d%02dT%02d%02d%02d.%03d",
+      (int)dt->date.year, dt->date.month, dt->date.day,
+      dt->time.hour, dt->time.minute, dt->time.second, dt->time.ms); //TODO on LUIS: Should we block when year is > 9999 format?
+
+  return toStr;
+}
+else
+  return NULL;
+}
+
+
+
+/**
+ * @brief Get DateTime in 'struct tm' format and return as a string.
+ *
+ * Only dates between and including 1582-10-15 TO 9999-12-31 supported.
+ *
+ * @param  dt
+ *         A pointer to struct _datetime. The datetime to be converted to string.
+ *
+ * @param  toStr
+ *         A pointer to char. String where datetime is to be written.
+ *
+ * @param  fmtString
+ *         A pointer to char. Desired Format string. CRITICAL: Inappropriate fmt string will cause dump.
+ * 
+ * @return toStr
+ *         A pointer to the string containing datetime.
+ */
+
+char *
+datetimeToPosixString(struct _datetime* dt, char* toStr, char* fmtString)
+{
+  if ((dt != NULL ) && (toStr != NULL) && (fmtString != NULL))
   {
     struct tm tm_info;
 
@@ -717,10 +754,10 @@ datetimeToPosixString(struct _datetime* dt, char* toStr)
     /* Range of month is from 0 to 11. */
     tm_info.tm_mon        = dt->date.month - 1;
     /* tm's year is w.r.t the year 1900. */
-    tm_info.tm_year       = dt->date.year - 1900;
+    tm_info.tm_year       = (int) (dt->date.year - 1900);
 
     memset(toStr,'\0',MAX_DATETIME_STR_LEN);
-    strftime(toStr, MAX_DATETIME_STR_LEN, "%Y:%m:%d %H:%M:%S", &tm_info);
+    strftime(toStr, MAX_DATETIME_STR_LEN, fmtString, &tm_info); /*CRITICAL: Careful what you wish for. Incompatiable fmtString will cause core dump*/
   
     return toStr;
   }

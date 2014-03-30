@@ -35,6 +35,7 @@
 #include "ensure_array_size.h"
 
 void find_overlapping_cells_s (struct grid_cell src_cell,
+                               struct bounding_circle src_bnd_circle,
                                struct grid * tgt_grid,
                                unsigned const * initial_dep,
                                unsigned num_initial_deps, unsigned ** deps,
@@ -42,6 +43,8 @@ void find_overlapping_cells_s (struct grid_cell src_cell,
                                unsigned src_index,
                                unsigned * tgts_already_touched,
                                unsigned ** stack, unsigned * stack_size) {
+
+   struct bounding_circle tgt_bnd_circle;
 
    unsigned tgt_index;
    struct grid_cell tgt_grid_cell;
@@ -74,13 +77,14 @@ void find_overlapping_cells_s (struct grid_cell src_cell,
       // pop top element of stack
       tgt_index = (*stack)[--num_elements_on_stack];
 
-      get_grid_cell (tgt_grid, tgt_index, &tgt_grid_cell);
+      get_grid_cell2 (tgt_grid, tgt_index, &tgt_grid_cell, &tgt_bnd_circle);
 
       // check overlap between src and tgt cell
       // TODO: this check needs to be revisited because it has problems at the
       //       poles and does not take different properties of regular and
       //       unstructured grids into account
-      if (check_overlap_cells(src_cell, tgt_grid_cell)) {
+      if (check_overlap_cells2(src_cell, src_bnd_circle,
+                               tgt_grid_cell, tgt_bnd_circle)) {
 
          //check whether the current dependency list can hold another dependency
          ENSURE_ARRAY_SIZE(*deps, *deps_size, *num_deps+1);
@@ -146,10 +150,11 @@ void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
    // for all src cells
    for (src_index = 0; src_index < num_src_cells; ++src_index) {
 
-      get_grid_cell (src_grid, src_index, &src_grid_cell);
+      struct bounding_circle src_bnd_circle;
+      get_grid_cell2 (src_grid, src_index, &src_grid_cell, &src_bnd_circle);
 
       // search for overlapping cells
-      find_overlapping_cells_s(src_grid_cell, tgt_grid,
+      find_overlapping_cells_s(src_grid_cell, src_bnd_circle, tgt_grid,
          get_dependencies_of_element(initial_src_to_tgt_dep, src_index),
          initial_src_to_tgt_dep.num_deps_per_element[src_index],
          &curr_src_tgt_dependencies, &curr_src_tgt_dependencies_size,

@@ -63,8 +63,11 @@ int test_grid_cell_corner(struct grid_cell cell_a, unsigned corner_index_a,
    while (temp - cell_b.coordinates_x[corner_index_b] > M_PI)
       temp -= 2*M_PI;
 
-   return (temp == cell_b.coordinates_x[corner_index_b] &&
-           cell_a.coordinates_y[corner_index_a] == cell_b.coordinates_y[corner_index_b]);
+   return ((fabs(temp - cell_b.coordinates_x[corner_index_b]) < tol) &&
+           (fabs(cell_a.coordinates_y[corner_index_a] -
+                 cell_b.coordinates_y[corner_index_b]) < tol) &&
+           (get_vector_angle(cell_a.coordinates_xyz+corner_index_a*3,
+                             cell_b.coordinates_xyz+corner_index_b*3) < tol));
 }
 
 int test_grid_cell (struct grid_cell cell_a, struct grid_cell cell_b) {
@@ -169,11 +172,14 @@ void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
 
    double ref_cell_coords_x[4][4] = {{0,1,1,0},{1,2,2,1},{0,1,1,0},{1,2,2,1}};
    double ref_cell_coords_y[4][4] = {{0,0,1,1},{0,0,1,1},{1,1,2,2},{1,1,2,2}};
+   double ref_cell_coords_xyz[4][4*3];
 
    for ( i = 0; i < 4; ++i ) {
       for ( j = 0; j < 4; ++j ) {
          ref_cell_coords_x[i][j] *= rad;
          ref_cell_coords_y[i][j] *= rad;
+         LLtoXYZ(ref_cell_coords_x[i][j], ref_cell_coords_y[i][j],
+                 &(ref_cell_coords_xyz[i][j*3]));
       }
    }
 
@@ -226,6 +232,7 @@ void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
 
       ref_cell.coordinates_x = ref_cell_coords_x[i];
       ref_cell.coordinates_y = ref_cell_coords_y[i];
+      ref_cell.coordinates_xyz = ref_cell_coords_xyz[i];
 
       get_grid_cell(grid, i, &cell);
 
@@ -361,11 +368,14 @@ void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
 
    double ref_cell_coords_x[6][4] = {{0,1,1,0},{1,2,2,1},{0,1,1,0},{1,2,2,1},{0,1,1,0},{1,2,2,1}};
    double ref_cell_coords_y[6][4] = {{0,0,1,1},{0,0,1,1},{1,1,2,2},{1,1,2,2},{2,2,3,3},{2,2,3,3}};
+   double ref_cell_coords_xyz[6][4*3];
 
    for ( i = 0; i < 6; ++i ) {
       for ( j = 0; j < 4; ++j ) {
          ref_cell_coords_x[i][j] *= rad;
          ref_cell_coords_y[i][j] *= rad;
+         LLtoXYZ(ref_cell_coords_x[i][j], ref_cell_coords_y[i][j],
+                 &(ref_cell_coords_xyz[i][j*3]));
       }
    }
 
@@ -422,6 +432,7 @@ void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
 
       ref_cell.coordinates_x = ref_cell_coords_x[i];
       ref_cell.coordinates_y = ref_cell_coords_y[i];
+      ref_cell.coordinates_xyz = ref_cell_coords_xyz[i];
 
       get_grid_cell(grid, i, &cell);
 
@@ -560,11 +571,14 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
                                      {60,180,180,60},{180,300,300,180},{300,60,60,300}};
    double ref_cell_coords_y[6][4] = {{-60,-60,0,0},{-60,-60,0,0},{-60,-60,0,0},
                                      {0,0,60,60},{0,0,60,60},{0,0,60,60}};
+   double ref_cell_coords_xyz[6][4*3];
 
    for ( i = 0; i < 6; ++i ) {
       for ( j = 0; j < 4; ++j ) {
          ref_cell_coords_x[i][j] *= rad;
          ref_cell_coords_y[i][j] *= rad;
+         LLtoXYZ(ref_cell_coords_x[i][j], ref_cell_coords_y[i][j],
+                 &(ref_cell_coords_xyz[i][j*3]));
       }
    }
 
@@ -626,6 +640,7 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
 
          ref_cell.coordinates_x = ref_cell_coords_x[j];
          ref_cell.coordinates_y = ref_cell_coords_y[j];
+         ref_cell.coordinates_xyz = ref_cell_coords_xyz[j];
 
          if (test_grid_cell (ref_cell, cell)) {
             num_matching_cells++;
@@ -821,11 +836,14 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
    double ref_cell_coords_y[9][4] = {{-90,-90,-30,-30},{-90,-90,-30,-30},{-90,-90,-30,-30},
                                      {-30,-30,30,30},{-30,-30,30,30},{-30,-30,30,30},
                                      {30,30,90,90},{30,30,90,90},{30,30,90,90}};
+   double ref_cell_coords_xyz[9][4*3];
 
    for ( i = 0; i < 9; ++i ) {
       for ( j = 0; j < 4; ++j ) {
          ref_cell_coords_x[i][j] *= rad;
          ref_cell_coords_y[i][j] *= rad;
+         LLtoXYZ(ref_cell_coords_x[i][j], ref_cell_coords_y[i][j],
+                 &(ref_cell_coords_xyz[i][j*3]));
       }
    }
 
@@ -887,6 +905,7 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
 
          ref_cell.coordinates_x = ref_cell_coords_x[j];
          ref_cell.coordinates_y = ref_cell_coords_y[j];
+         ref_cell.coordinates_xyz = ref_cell_coords_xyz[j];
 
          if (test_grid_cell (ref_cell, cell)) {
             num_matching_cells++;

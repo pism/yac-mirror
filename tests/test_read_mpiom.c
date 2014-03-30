@@ -43,6 +43,7 @@
 #include "read_mpiom_grid.h"
 #include "vtk_output.h"
 #include "grid.h"
+#include "geometry.h"
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -56,12 +57,12 @@ int main(void) {
 
    struct grid * mpiom_grid;
 
-   if (!file_exists("TP10_lsm.nc"))
+   if (!file_exists("GR30_lsm.nc"))
       return EXIT_SKIP_TEST;
 
-   mpiom_grid = read_mpiom_grid("TP10_lsm.nc");
+   mpiom_grid = read_mpiom_grid("GR30_lsm.nc");
 
-   if (get_num_grid_cells(mpiom_grid) != 68400)
+   if (get_num_grid_cells(mpiom_grid) != 12120)
       PUT_ERR("wrong number of grid cells");
 
 #define WRITE_VTK_GRID_FILE
@@ -72,14 +73,6 @@ int main(void) {
    delete_grid(mpiom_grid);
 
    return TEST_EXIT_CODE;
-}
-
-// taken from http://www.geoclub.de/viewtopic.php?f=54&t=29689
-static void LLtoXYZ(double lon, double lat, double p_out[]) {
-
-   p_out[0] = cos(lat) * cos(lon);
-   p_out[1] = cos(lat) * sin(lon);
-   p_out[2] = sin(lat);
 }
 
 void get_grid_xyz_coordinates(struct grid * grid, double * points) {

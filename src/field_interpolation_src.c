@@ -432,6 +432,11 @@ receive_interpolation_init_header_callback(struct communicator * comm,
       process_collected_target_requests(interp_src, search_data);
 }
 
+static int compare_int(const void * a, const void * b) {
+
+  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+}
+
 /**
  * returns to the target processes the global ids of the points that are interpolated
  * by the local source process
@@ -466,6 +471,15 @@ return_interpolation_points(struct field_interpolation_src * interp_src,
    num_send_points_per_target = malloc(num_target_requests *
                                        sizeof(*num_send_points_per_target));
 
+   int * global_id_idx = malloc(total_num_interpolated_points *
+                                sizeof(*global_id_idx));
+
+   for (unsigned i = 0; i< total_num_interpolated_points; ++i)
+      global_id_idx[i] = i;
+
+   quicksort_index(collected_global_ids, total_num_interpolated_points,
+                   global_id_idx);
+
    //---------------------------------------------------------------------
    // return to the target processes the global ids of the points that are
    // interpolated by the local source process
@@ -481,19 +495,27 @@ return_interpolation_points(struct field_interpolation_src * interp_src,
       ENSURE_ARRAY_SIZE(send_points, send_points_array_size, num_send_points +
                         target_requests[i].num_points);
 
+      yac_mergesort(target_requests[i].global_ids,
+                    target_requests[i].num_points,
+                    sizeof(*(target_requests[i].global_ids)),
+                    compare_int);
+
+      k = 0;
+
       for (j = 0; j < target_requests[i].num_points; ++j) {
 
-         for (k = 0; k < total_num_interpolated_points; ++k)
-            if (collected_global_ids[k] ==
-                target_requests[i].global_ids[j]) {
+         while ((k < total_num_interpolated_points) &&
+                (collected_global_ids[k] < target_requests[i].global_ids[j]))
+            ++k;
 
-               interpolated_points[curr_num_interpolated_points++] =
-                  collected_global_ids[k];
+         if ((k < total_num_interpolated_points) &&
+             (collected_global_ids[k] == target_requests[i].global_ids[j])) {
 
-               send_points[num_send_points++] = k;
+            interpolated_points[curr_num_interpolated_points++] =
+               collected_global_ids[k];
 
-               break;
-            }
+            send_points[num_send_points++] = global_id_idx[k];
+         }
       }
 
       // return global ids of interpolation points to targets
@@ -524,6 +546,8 @@ return_interpolation_points(struct field_interpolation_src * interp_src,
          interp_src->max_send_buffer_size = num_send_points_per_target[i];
       interp_src->send_ranks[i] = target_requests[i].rank;
    }
+
+   free(global_id_idx);
 }
 
 /**
@@ -553,8 +577,8 @@ send_halo_requests(struct field_interpolation_src * interp_src,
 
    unsigned halo_comm_size, halo_comm_rank;
 
-   halo_comm_size = get_comm_size(*(interp_src->halo_comm));
-   halo_comm_rank = get_comm_rank(*(interp_src->halo_comm));
+   halo_comm_size = get_comm_size(interp_src->halo_comm);
+   halo_comm_rank = get_comm_rank(interp_src->halo_comm);
 
    int * send_buffer = NULL;
    unsigned send_buffer_array_size = 0;
@@ -566,6 +590,14 @@ send_halo_requests(struct field_interpolation_src * interp_src,
 
    interp_src->halo_recv_points = malloc(total_num_halo_points *
                                          sizeof(*(interp_src->halo_recv_points)));
+
+   // check for data requests from the local process (not allowed)
+   for (i = 0; i < halo_comm_size; ++i)
+      for (j = 0; j < interp_src->num_pointsets; ++j)
+         for (k = 0; k < data_request[j].num_values; ++k)
+            if (data_request[j].ranks[k] == halo_comm_rank)
+               abort_message("internal error (data request from local process)",
+                            __FILE__, __LINE__);
 
    unsigned halo_recv_point_id = 0;
 
@@ -844,7 +876,7 @@ new_field_interpolation_src(struct coupling_field * field,
 
    unsigned i, j, comm_size;
 
-   comm_size = get_comm_size(*interp_src->comm);
+   comm_size = get_comm_size(interp_src->comm);
 
    unsigned num_interpolation_methods;
    
@@ -884,8 +916,8 @@ new_field_interpolation_src(struct coupling_field * field,
 
    unsigned halo_comm_size, halo_comm_rank;
 
-   halo_comm_size = get_comm_size(*(interp_src->halo_comm));
-   halo_comm_rank = get_comm_rank(*(interp_src->halo_comm));
+   halo_comm_size = get_comm_size(interp_src->halo_comm);
+   halo_comm_rank = get_comm_rank(interp_src->halo_comm);
 
    interp_src->halo_send_points = NULL;
    interp_src->halo_recv_points = NULL;
@@ -912,7 +944,8 @@ new_field_interpolation_src(struct coupling_field * field,
             // send_interpolation_data
             comm_recv_callback(2, COMM_UINT, i, interp_src->tags.point_data_header_recv,
                                interp_src->comm, search_data,
-                               receive_interpolation_init_header_callback, NULL);
+                               receive_interpolation_init_header_callback, NULL,
+                               MSG_PRIO_HIGH);
    } else {
 
       unsigned target_rank = get_lowest_remote_domain_rank(interp_src->search);
@@ -921,7 +954,7 @@ new_field_interpolation_src(struct coupling_field * field,
       comm_recv_callback(1, COMM_UINT, target_rank,
                          interp_src->tags.tgt_point_location_recv,
                          interp_src->comm, search_data, tgt_point_location_recv_callback,
-                         NULL);
+                         NULL, MSG_PRIO_HIGH);
 
       // send request for the target point location
       comm_bsend(&(interp_src->tags.tgt_point_location_recv), 1, COMM_UINT,
@@ -946,7 +979,8 @@ new_field_interpolation_src(struct coupling_field * field,
          // the matching send can be found in the routine \ref send_halo_requests
          comm_recv_callback(interp_src->num_pointsets, COMM_UINT, i,
                             interp_src->tags.halo_recv, interp_src->halo_comm,
-                            halo_search_data, receive_interpolation_halo_callback, NULL);
+                            halo_search_data, receive_interpolation_halo_callback, NULL,
+                            MSG_PRIO_HIGH);
       }
 
    return (struct field_interpolation*)interp_src;

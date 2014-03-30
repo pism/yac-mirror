@@ -91,6 +91,7 @@ struct _event
   struct _datetime* 		eventLastDateTime;	///< Last datetime of the event. Can be NULL; stays a NULL pointer: Logically NULL.
 
   struct _timedelta* 		eventInterval;		///< TimeDelta between succesive triggers. MUST be specified.
+  struct _timedelta*            eventOffset;            ///< Trigger time offest . Can be NULL; stays a NULL pointer: Logically 0.
 
   bool 				triggerCurrentEvent;	///< is this event active?
 
@@ -109,13 +110,16 @@ struct _event
 };
 
 struct _event*
-newEvent(const char* _eventName, const char* _eventReferenceDate, const char* _eventFirstDate, const char* _eventLastDate, const char* _eventInterval);
+newEvent(const char* _eventName, const char* _eventReferenceDate, const char* _eventFirstDate, const char* _eventLastDate, const char* _eventInterval,  const char* _eventOffset);
+
+struct _event*
+newEventWithDataType(const char* _eventName, struct _datetime* _eventReferenceDate, struct _datetime* _eventFirstDate, struct _datetime* _eventLastDate, struct _timedelta* _eventInterval, struct _timedelta* _eventOffset);
 
 void
 deallocateEvent(struct _event* e);
 
 bool
-isCurrentEventActive(struct _event* e, struct _datetime* current_dt);
+isCurrentEventActive(struct _event* e, struct _datetime* current_dt, struct _timedelta* plus_slack, struct _timedelta* minus_slack);
 
 bool
 iseventNextInNextDays(struct _event* e);

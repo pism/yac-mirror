@@ -128,8 +128,9 @@ struct interpolation_method_conserv {
   struct coupling_field * field;
   unsigned points_idx;
   struct interpolation_method_data_request ** data_request;
-  enum interpolation_method_conserv_mask_handing mask_handling;
   struct interpolation_method_conserv_tags tags;
+  int partial_coverage;
+  enum interpolation_method_conserv_normalisation normalisation;
 };
 
 //! contains information on a single overlap between a source and a target cell
@@ -166,16 +167,13 @@ struct weight_provenance {
 };
 
 struct send_buffer {
-  unsigned npa_buffer_size;         //!< size of nbr_partial_areas array
-  unsigned tid_buffer_size;         //!< size of target_cell_id array
+  unsigned target_info_buffer_size; //!< size of target_info array
   unsigned sid_buffer_size;         //!< size of source_cell_id array
   unsigned pa_buffer_size;          //!< size of partial_area array
   unsigned num_target_cells;        //!< number of target cells to be sent
-  unsigned total_num_parital_areas; //!< total number of all partial area
-  int * source_cell_id;             //!< source cell ids associated to the
-                                    //!< partial areas
-  int * target_cell_id;             //!< target cell ids
-  int * nbr_partial_areas;          //!< number of partial areas per target cell
+  unsigned total_sum_partial_areas; //!< total number of all partial areas
+  int * source_cell_id;             //!< source cell ids associated to the partial areas
+  int * target_info;                //!< target cell ids and number of partial areas per target cell
   double * partial_area;            //!< partial areas in km^2
 };
 
@@ -298,10 +296,11 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 // -----------------------------------------------------------------------------
 
 struct interpolation_method *
-new_interpolation_method_conserv_mask ( struct global_search * search,
-                                        struct coupling_field * field,
-                                        unsigned points_idx,
-                                        enum interpolation_method_conserv_mask_handing mask_handling ) {
+new_interpolation_method_conserv(struct global_search * search,
+                                 struct coupling_field * field,
+                                 unsigned points_idx,
+                                 int partial_coverage,
+                                 enum interpolation_method_conserv_normalisation normalisation) {
 
   // ensure that field has the right cell data
 
@@ -320,7 +319,8 @@ new_interpolation_method_conserv_mask ( struct global_search * search,
   method->field = field;
   method->finish_callback = NULL;
   method->finish_user_data = NULL;
-  method->mask_handling = mask_handling;
+  method->partial_coverage = partial_coverage;
+  method->normalisation = normalisation;
   method->points_idx = points_idx;
 
   init_interpolation_method((struct interpolation_method *)method, search);
@@ -328,16 +328,6 @@ new_interpolation_method_conserv_mask ( struct global_search * search,
   generate_interpolation_method_conserv_tag(method);
 
   return (struct interpolation_method *)method;
-}
-
-// -----------------------------------------------------------------------------
-
-struct interpolation_method *
-new_interpolation_method_conserv ( struct global_search * search,
-                                   struct coupling_field * field,
-                                   unsigned points_idx ) {
-
-  return new_interpolation_method_conserv_mask(search, field, points_idx, CONSERV_IGNORE);
 }
 
 // -----------------------------------------------------------------------------
@@ -496,9 +486,7 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
 
   if (num_cells_to_be_removed > 0) {
 
-    unsigned new_num_cells, new_num_interpolated_cells;
-
-    new_num_interpolated_cells = *(data->num_interpolated_cells);
+    unsigned new_num_cells;
 
     // remove cells, which are interpolated by other source processes
     for (i = 0, new_num_cells = 0; i < data->num_cells; ++i) {
@@ -566,7 +554,7 @@ check_for_remote_cells ( unsigned * num_remote_cells,
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
-  int comm_rank = get_comm_rank(*comm);
+  int comm_rank = get_comm_rank(comm);
 
   unsigned i, j, k;
   int remote_cells_size = 0;
@@ -632,12 +620,10 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
   struct weight_provenance *weight_provenance;
   struct interpolation_method_conserv * method_conserv;
-  struct domain * domain;
   unsigned points_idx;
 
   weight_provenance = data->weight_provenance;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
-  domain = get_coupling_field_domain(method_conserv->field);
   points_idx = method_conserv->points_idx;
 
   unsigned i, n;
@@ -652,7 +638,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
   int num_total_weights = 0;
 
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
-  int comm_rank = get_comm_rank(*comm);
+  int comm_rank = get_comm_rank(comm);
 
   for (n = 0; n < *(data->num_interpolated_cells); ++n ) {
     num_src_per_tgt[n] = weight_provenance[n].nbr_overlaps;
@@ -738,6 +724,9 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
 static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
+  struct interpolation_method_conserv * method_conserv;
+  method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
+
   // remove all cells that are interpolated by other source processes
 
   quicksort_index ( data->target_cell_ids_to_remove,
@@ -777,30 +766,33 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
   check_for_remote_cells ( &num_remote_cells, &remote_cells, &remote_cell_ranks, data );
 
-  // normalise the partial areas (weights) of the intersections with the target area
-  // in other words: minimise the error and take care that the sum of weights is as
-  // close as possible to 1.0
+  if (!method_conserv->partial_coverage &&
+      (method_conserv->normalisation == CONSERV_DESTAREA)) {
 
-  unsigned nmaxWeights = 0;
-  double * weight = NULL;
-  unsigned i, n;
+    // normalise the partial areas (weights) of the intersections with the target area
+    // in other words: minimise the error and take care that the sum of weights is as
+    // close as possible to 1.0
 
-  for ( n = 0; n < data->num_cells; ++n ) {
+    unsigned nmaxWeights = 0;
+    double * weight = NULL;
+    unsigned i, n;
 
-    if (data->weight_provenance[n].cell_can_be_interpolated) {
-       ENSURE_ARRAY_SIZE ( weight, nmaxWeights, data->weight_provenance[n].nbr_overlaps );
+    for ( n = 0; n < data->num_cells; ++n ) {
 
-       for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
-         weight[i] = data->weight_provenance[n].overlaps[i].weight;
+      if (data->weight_provenance[n].cell_can_be_interpolated) {
+         ENSURE_ARRAY_SIZE ( weight, nmaxWeights, data->weight_provenance[n].nbr_overlaps );
 
-       correct_weights ( data->weight_provenance[n].nbr_overlaps, weight );
+         for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
+           weight[i] = data->weight_provenance[n].overlaps[i].weight;
 
-       for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
-          data->weight_provenance[n].overlaps[i].weight = weight[i];
+         correct_weights ( data->weight_provenance[n].nbr_overlaps, weight );
+
+         for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
+            data->weight_provenance[n].overlaps[i].weight = weight[i];
+      }
     }
+    free(weight);
   }
-
-  free(weight);
 
   //----------------------------------------------------------
   // generate a interpolation plan based on the collected data
@@ -813,9 +805,6 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
   // advance interpolation plan stack if an interpolation plan was generated
 
   if (data->plan_stack[0] != NULL) data->plan_stack++;
-
-  struct interpolation_method_conserv * method_conserv;
-  method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
 
   unsigned num_pointsets;
   unsigned points_idx;
@@ -833,7 +822,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
   method_conserv->data_request[0][points_idx].global_ids = remote_cells;
   method_conserv->data_request[0][points_idx].ranks = remote_cell_ranks;
 
-  for (i = 0; i < num_pointsets; ++i) {
+  for (unsigned i = 0; i < num_pointsets; ++i) {
     if (i != points_idx) {
       method_conserv->data_request[0][i].num_values = 0;
       method_conserv->data_request[0][i].global_ids = NULL;
@@ -841,7 +830,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
     }
   }
 
-  for ( n = 0; n < data->num_cells; ++n ) {
+  for (unsigned n = 0; n < data->num_cells; ++n ) {
     free(data->weight_provenance[n].servant_ranks);
     free(data->weight_provenance[n].overlaps);
   }
@@ -883,6 +872,9 @@ static int compare_overlaps(const void * a, const void * b) {
 static void
 do_search_interpolation_method_conserv_continue ( struct search_data_conserv * user_data ) {
 
+  struct interpolation_method_conserv * method_conserv;
+  method_conserv = (struct interpolation_method_conserv*)(user_data->method_stack[0]);
+
   // 2nd part
   //
   // once all partial areas have been received by comm_recv_callback_partial_areas
@@ -903,10 +895,8 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
   user_data->num_interpolated_cells[0] = 0;
 
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
-  struct interpolation_method_conserv * method_conserv =
-    (struct interpolation_method_conserv *) (user_data->method_stack[0]);
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
-  int comm_rank = get_comm_rank(*comm);
+  int comm_rank = get_comm_rank(comm);
 
   for ( n = 0; n < user_data->num_cells; ++n ) {
 
@@ -925,10 +915,9 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
   send_msg = malloc(num_sends * sizeof(*send_msg));
 
   for ( i = 0; i < num_sends; ++i ) {
-    
-    send_msg[i].target_cell_id = NULL;
-    send_msg[i].tid_buffer_size = 0;
-    send_msg[i].num_target_cells = 0;
+    send_msg[i].target_info             = NULL;
+    send_msg[i].target_info_buffer_size = 0;
+    send_msg[i].num_target_cells        = 0;
   }
 
   for ( n = 0; n < user_data->num_cells; ++n ) {
@@ -942,15 +931,37 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
       for ( m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
         target_cell_area_diff -= weight_provenance[n].overlaps[m].area;
 
-      // if the target cell is completely covered by non-masked source cells
-      if ( fabs(target_cell_area_diff) < area_tol ) {
+      // if the target cell is completely covered by non-masked source cells or
+      // partial coverage is allowed
+      if ((fabs(target_cell_area_diff) < area_tol) ||
+          (method_conserv->partial_coverage &&
+           weight_provenance[n].nbr_overlaps > 0)) {
 
-        double target_cell_area = weight_provenance[n].target_cell_area;
+        double norm_factor;
+
+        switch (method_conserv->normalisation) {
+
+          case(CONSERV_DESTAREA):
+            norm_factor = 1.0 / weight_provenance[n].target_cell_area;
+            break;
+          case(CONSERV_FRACAREA):
+          {
+            double fracarea = 0;
+            for ( m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
+              fracarea += weight_provenance[n].overlaps[m].area;
+            norm_factor = 1.0 / fracarea;
+            break;
+          }
+          default:
+            norm_factor = 0.0;
+            abort_message("ERROR: invalid normalisation option in conservative"
+                          " remapping\n", __FILE__, __LINE__);
+        }
 
         // compute the weights
         for ( m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
           weight_provenance[n].overlaps[m].weight =
-            weight_provenance[n].overlaps[m].area / target_cell_area;
+            weight_provenance[n].overlaps[m].area * norm_factor;
 
         user_data->num_interpolated_cells[0]++;
 
@@ -960,13 +971,13 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
                                        sends_rank_list,
                                        weight_provenance[n].servant_ranks[m] );
 
-          ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
-                              send_msg[index].tid_buffer_size,
+          ENSURE_ARRAY_SIZE ( send_msg[index].target_info,
+                              send_msg[index].target_info_buffer_size,
                               send_msg[index].num_target_cells + 1 );
 
           // store target cell IDs which can be erased on the servant side in send buffer
 
-          send_msg[index].target_cell_id[send_msg[index].num_target_cells++] =
+          send_msg[index].target_info[send_msg[index].num_target_cells++] =
             weight_provenance[n].target_cell_id;
 
         }
@@ -989,6 +1000,63 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
       } else {
 
+//#define DEBUG_CONSERV
+#ifdef DEBUG_CONSERV
+
+        {
+          int global_id = -1; // provide global cell id for the cell that you
+                              // want to investigate
+
+          if (global_id == -1 ||
+              weight_provenance[n].target_cell_id == global_id) {
+
+            struct source_search_results const * source_target_relation =
+              get_search_results_for_tgt_cell(
+                method_conserv->search, weight_provenance[n].target_cell_id);
+
+            if (source_target_relation != NULL) {
+
+              struct grid_cell tgt_cell;
+              init_grid_cell(&tgt_cell);
+              get_grid_cell(get_subdomain_grid(
+                *source_target_relation->tgt_domain,
+                source_target_relation->tgt_subdomain_idx),
+                source_target_relation->local_tgt_cell_id, &tgt_cell);
+
+              fprintf(stderr, "Target cell %d could not be interpolated\n"
+                      "target area = %.16f\n"
+                      "target_cell_area_diff = %.16f\n",
+                      weight_provenance[n].target_cell_id,
+                      weight_provenance[n].target_cell_area,
+                      target_cell_area_diff);
+              print_grid_cell(stderr, tgt_cell, "target cell");
+              free_grid_cell(&tgt_cell);
+
+              struct grid_cell src_cell;
+              init_grid_cell(&src_cell);
+              for (int i = 0; i < weight_provenance[n].nbr_overlaps; ++i) {
+                fprintf(stderr, "%d global src cell id %d overlap area %.16f\n", i,
+                        weight_provenance[n].overlaps[i].global_cell_id,
+                        weight_provenance[n].overlaps[i].area);
+
+                if (weight_provenance[n].overlaps[i].subdomain_id != -1) {
+
+                  get_grid_cell(get_subdomain_grid(
+                    *get_coupling_field_domain(method_conserv->field),
+                    weight_provenance[n].overlaps[i].subdomain_id),
+                    weight_provenance[n].overlaps[i].local_cell_id, &src_cell);
+                  print_grid_cell(stderr, src_cell, "source cell");
+                } else {
+                  fputs("source cell:\n"
+                        "coordinates not available on this process\n", stderr);
+                }
+              }
+              free_grid_cell(&src_cell);
+            }
+          }
+        }
+#endif
+
         weight_provenance[n].cell_can_be_interpolated = 0;
 
         // compute the weights
@@ -1006,10 +1074,10 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
     // conflict as messages are identified by their tag.
 
     if ( send_msg[i].num_target_cells > 0 ) {
-      comm_bsend ( send_msg[i].target_cell_id, send_msg[i].num_target_cells, COMM_INT, sends_rank_list[i],
+      comm_bsend ( send_msg[i].target_info, send_msg[i].num_target_cells, COMM_INT, sends_rank_list[i],
                    method_conserv->tags.accepts_exchange, comm );
 
-      free(send_msg[i].target_cell_id);
+      free(send_msg[i].target_info);
 
     }
 
@@ -1074,11 +1142,11 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
 
-  unsigned comm_rank = get_comm_rank(*comm);
-  unsigned comm_size = get_comm_size(*comm);
+  unsigned comm_rank = get_comm_rank(comm);
+  unsigned comm_size = get_comm_size(comm);
   unsigned * domain_to_global_ranks = malloc(comm_size * sizeof(*domain_to_global_ranks));
 
-  comm_translate_ranks(*get_communicator(method_conserv->search), *comm,
+  comm_translate_ranks(get_communicator(method_conserv->search), comm,
                        domain_to_global_ranks);
 
   // Loop over all target cells
@@ -1174,29 +1242,36 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         source_target_relation->num_overlapping_src_cells_per_subdomain[src_subdomain_idx];
       const unsigned * overlapping_src_cells =
         source_target_relation->overlapping_src_cells[src_subdomain_idx];
+      struct mask *** masks = get_coupling_field_masks(method_conserv->field);
+      unsigned points_idx = method_conserv->points_idx;
+
+      int use_mask = (masks != NULL) && (masks[src_subdomain_idx] != NULL) &&
+                     (masks[src_subdomain_idx][points_idx] != NULL);
 
       for ( j = 0; j < num_overlapping_src_cells; ++j ) {
 
-        // Perform mask handling for source cells already here
-
+        // Perform mask handling for source cells already here and
         // do not consider halo cells for the weights to avoid duplication
 
-        if ( is_halo_value ( domain, src_subdomain_idx, CELL,
-                             overlapping_src_cells[j], NULL ) ) {
+        if (is_halo_value(domain, src_subdomain_idx, CELL,
+                          overlapping_src_cells[j], NULL) ||
+            (use_mask &&
+             masks[src_subdomain_idx][points_idx]->mask[overlapping_src_cells[j]])) {
           nSourceCells--;
+          continue;
 
-        } else {
-
-          // add cell for weight calculation
-
-          get_grid_cell ( grid, overlapping_src_cells[j], &SourceCell[i] );
-
-          weight_provenance[n].overlaps[i].local_cell_id  = overlapping_src_cells[j];
-          weight_provenance[n].overlaps[i].subdomain_id   = src_subdomain_idx;
-          weight_provenance[n].overlaps[i].global_cell_id = global_src_ids[overlapping_src_cells[j]];
-          weight_provenance[n].overlaps[i].rank           = comm_rank;
-          ++i;
         }
+
+        // add cell for weight calculation
+
+        get_grid_cell ( grid, overlapping_src_cells[j], &SourceCell[i] );
+
+        weight_provenance[n].overlaps[i].local_cell_id  = overlapping_src_cells[j];
+        weight_provenance[n].overlaps[i].subdomain_id   = src_subdomain_idx;
+        weight_provenance[n].overlaps[i].global_cell_id = global_src_ids[overlapping_src_cells[j]];
+        weight_provenance[n].overlaps[i].rank           = comm_rank;
+        ++i;
+
       }
     }
 
@@ -1316,14 +1391,12 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     send_msg = malloc ( num_sends * sizeof(*send_msg) );
 
     for ( i = 0; i < num_sends; ++i ) {
-      send_msg[i].npa_buffer_size         = 0;
-      send_msg[i].tid_buffer_size         = 0;
+      send_msg[i].target_info_buffer_size = 0;
       send_msg[i].sid_buffer_size         = 0;
       send_msg[i].pa_buffer_size          = 0;
       send_msg[i].num_target_cells        = 0;
-      send_msg[i].total_num_parital_areas = 0;
-      send_msg[i].nbr_partial_areas       = NULL;
-      send_msg[i].target_cell_id          = NULL;
+      send_msg[i].total_sum_partial_areas = 0;
+      send_msg[i].target_info             = NULL;
       send_msg[i].source_cell_id          = NULL;
       send_msg[i].partial_area            = NULL;
     }
@@ -1336,30 +1409,27 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         int index = index_location ( num_sends, sends_rank_list,
                                      weight_provenance[n].master_rank );
 
-        int offset = send_msg[index].total_num_parital_areas;
+        int offset = send_msg[index].total_sum_partial_areas;
 
         send_msg[index].num_target_cells++;
-        send_msg[index].total_num_parital_areas += weight_provenance[n].nbr_overlaps;
+        send_msg[index].total_sum_partial_areas += weight_provenance[n].nbr_overlaps;
 
-        ENSURE_ARRAY_SIZE ( send_msg[index].nbr_partial_areas,
-                            send_msg[index].npa_buffer_size,
-                            send_msg[index].num_target_cells );
-        ENSURE_ARRAY_SIZE ( send_msg[index].target_cell_id,
-                            send_msg[index].tid_buffer_size,
-                            send_msg[index].num_target_cells );
+        ENSURE_ARRAY_SIZE ( send_msg[index].target_info,
+                            send_msg[index].target_info_buffer_size,
+                            send_msg[index].num_target_cells * 2);
 
         ENSURE_ARRAY_SIZE ( send_msg[index].source_cell_id,
                             send_msg[index].sid_buffer_size,
-                            send_msg[index].total_num_parital_areas );
+                            send_msg[index].total_sum_partial_areas );
         ENSURE_ARRAY_SIZE ( send_msg[index].partial_area,
                             send_msg[index].pa_buffer_size,
-                            send_msg[index].total_num_parital_areas );
+                            send_msg[index].total_sum_partial_areas );
 
         // store data in send buffer
 
-        send_msg[index].target_cell_id[send_msg[index].num_target_cells-1] =
+        send_msg[index].target_info[2*send_msg[index].num_target_cells-2] =
           weight_provenance[n].target_cell_id;
-        send_msg[index].nbr_partial_areas[send_msg[index].num_target_cells-1] =
+        send_msg[index].target_info[2*send_msg[index].num_target_cells-1] =
           weight_provenance[n].nbr_overlaps;
 
         for ( i = 0; i < weight_provenance[n].nbr_overlaps; ++i ) {
@@ -1375,7 +1445,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header2_exchange,
-                         comm, user_data, recv_callback_accepts, NULL );
+                         comm, user_data, recv_callback_accepts, NULL,
+                         MSG_PRIO_HIGH );
   }
 
   for ( i = 0; i < num_sends; ++i ) {
@@ -1383,29 +1454,24 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // send data before sending header, this does not give a
     // conflict as messages are identified by their tag.
 
-    // for safety we treat num_target_cells and total_num_parital_areas separately
+    // for safety we treat num_target_cells and total_sum_partial_areas separately
 
     if ( send_msg[i].num_target_cells > 0 ) {
 
-      comm_bsend ( send_msg[i].target_cell_id, send_msg[i].num_target_cells,
+      comm_bsend ( send_msg[i].target_info, 2*send_msg[i].num_target_cells,
                    COMM_INT, sends_rank_list[i],
                    method_conserv->tags.global_id_exchange, comm );
 
-      comm_bsend ( send_msg[i].nbr_partial_areas, send_msg[i].num_target_cells,
-                   COMM_INT, sends_rank_list[i],
-                   method_conserv->tags.global_id_exchange, comm );
-
-      free(send_msg[i].nbr_partial_areas);
-      free(send_msg[i].target_cell_id);
+      free(send_msg[i].target_info);
     }
 
-    if ( send_msg[i].total_num_parital_areas > 0 ) {
+    if ( send_msg[i].total_sum_partial_areas > 0 ) {
 
-      comm_bsend ( send_msg[i].source_cell_id, send_msg[i].total_num_parital_areas,
+      comm_bsend ( send_msg[i].source_cell_id, send_msg[i].total_sum_partial_areas,
                    COMM_INT, sends_rank_list[i],
                    method_conserv->tags.partial_areas_exchange, comm );
 
-      comm_bsend ( send_msg[i].partial_area, send_msg[i].total_num_parital_areas,
+      comm_bsend ( send_msg[i].partial_area, send_msg[i].total_sum_partial_areas,
                    COMM_DBLE, sends_rank_list[i],
                    method_conserv->tags.partial_areas_exchange, comm );
 
@@ -1418,7 +1484,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     {
       unsigned nbr_items[2] = {send_msg[i].num_target_cells,
-                               send_msg[i].total_num_parital_areas};
+                               send_msg[i].total_sum_partial_areas};
       comm_bsend ( nbr_items, 2, COMM_UINT, sends_rank_list[i],
                    method_conserv->tags.header1_exchange, comm );
     }
@@ -1437,7 +1503,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   if ( num_receives > 0 )
     comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header1_exchange,
-                         comm, user_data, recv_callback_partial_areas, NULL );
+                         comm, user_data, recv_callback_partial_areas, NULL,
+                         MSG_PRIO_HIGH );
 
   // do_search_final_conserv and do_search_interpolation_method_conserv_continue
   // are called by the callback function in case
@@ -1503,14 +1570,13 @@ recv_callback_partial_areas ( struct communicator * comm,
                                struct comm_message message,
                                void * user_data ) {
 
-  int * source_cell_ids = NULL;
-  int * target_cell_ids = NULL;
-  int * nbr_partial_areas = NULL;
+  int * source_cell_ids  = NULL;
+  int * target_info      = NULL;
   double * partial_areas = NULL;
 
-  unsigned num_target_cells = ((unsigned *)(message.buffer))[0];
-  unsigned total_num_parital_areas = ((unsigned *)(message.buffer))[1];
-  unsigned src_rank = (unsigned)(message.src_rank);
+  unsigned target_info_size        = 2 * ((unsigned *)(message.buffer))[0];
+  unsigned total_sum_partial_areas = ((unsigned *)(message.buffer))[1];
+  unsigned src_rank                = (unsigned)(message.src_rank);
 
   struct search_data_conserv * data;
   struct interpolation_method_conserv * method_conserv;
@@ -1520,38 +1586,33 @@ recv_callback_partial_areas ( struct communicator * comm,
   data = user_data;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
 
-  if ( num_target_cells > 0 ) {
+  if ( target_info_size > 0 ) {
 
-    target_cell_ids = malloc(num_target_cells * sizeof(*target_cell_ids));
-    nbr_partial_areas = malloc(num_target_cells * sizeof(*nbr_partial_areas));
+    target_info = malloc(target_info_size * sizeof(*target_info));
 
-    // receive list of target cell IDs
-    comm_recv ( target_cell_ids, &num_target_cells, COMM_INT, src_rank,
-                method_conserv->tags.global_id_exchange, comm );
-
-    // receive number of partial_areas per target cell
-    comm_recv ( nbr_partial_areas, &num_target_cells, COMM_INT, src_rank,
+    // receive list of target cell IDs and number of partial_areas per target cell
+    comm_recv ( target_info, &target_info_size, COMM_INT, src_rank,
                 method_conserv->tags.global_id_exchange, comm );
   }
 
-  if ( total_num_parital_areas > 0 ) {
+  if ( total_sum_partial_areas > 0 ) {
 
-    source_cell_ids = malloc(total_num_parital_areas * sizeof(*source_cell_ids));
-    partial_areas = malloc(total_num_parital_areas * sizeof(*partial_areas));
+    source_cell_ids = malloc(total_sum_partial_areas * sizeof(*source_cell_ids));
+    partial_areas   = malloc(total_sum_partial_areas * sizeof(*partial_areas));
 
     // receive source cell IDs
-    comm_recv ( source_cell_ids, &total_num_parital_areas, COMM_INT, src_rank,
+    comm_recv ( source_cell_ids, &total_sum_partial_areas, COMM_INT, src_rank,
                 method_conserv->tags.partial_areas_exchange, comm );
 
     // receive partial_areas
-    comm_recv ( partial_areas, &total_num_parital_areas, COMM_DBLE, src_rank,
+    comm_recv ( partial_areas, &total_sum_partial_areas, COMM_DBLE, src_rank,
                 method_conserv->tags.partial_areas_exchange, comm );
   }
 
   unsigned offset = 0;
   unsigned list_offset = 0;
 
-  for ( n = 0; n < num_target_cells; ++n ) {
+  for ( n = 0; n < target_info_size/2; ++n ) {
 
     // stupid n^2 search to find matching m
     // something better is needed, probably a sorted lists
@@ -1559,7 +1620,7 @@ recv_callback_partial_areas ( struct communicator * comm,
     unsigned m;
 
     for (m = 0; m < data->num_cells; ++m)
-      if ( target_cell_ids[n] == data->weight_provenance[m].target_cell_id ) break;
+      if ( target_info[2*n] == data->weight_provenance[m].target_cell_id ) break;
 
     if ( m == data->num_cells ) continue;
 
@@ -1567,25 +1628,26 @@ recv_callback_partial_areas ( struct communicator * comm,
 
     data->weight_provenance[m].overlaps =
       realloc ( data->weight_provenance[m].overlaps,
-                ( data->weight_provenance[m].nbr_overlaps + nbr_partial_areas[n] ) *
+              ( data->weight_provenance[m].nbr_overlaps + target_info[2*n+1] ) *
                 sizeof(*(data->weight_provenance[m].overlaps)) );
 
     offset = data->weight_provenance[m].nbr_overlaps;
-    data->weight_provenance[m].nbr_overlaps += nbr_partial_areas[n];
+    data->weight_provenance[m].nbr_overlaps += target_info[2*n+1];
 
-    for ( i = 0; i < nbr_partial_areas[n]; ++i ) {
+    for ( i = 0; i < target_info[2*n+1]; ++i ) {
+      data->weight_provenance[m].overlaps[offset+i].subdomain_id = -1;
+      data->weight_provenance[m].overlaps[offset+i].local_cell_id = -1;
       data->weight_provenance[m].overlaps[offset+i].rank = src_rank;
       data->weight_provenance[m].overlaps[offset+i].global_cell_id = source_cell_ids[list_offset+i];
       data->weight_provenance[m].overlaps[offset+i].area = partial_areas[list_offset+i];
     }
 
-    list_offset += nbr_partial_areas[n];
+    list_offset += target_info[2*n+1];
 
   }
 
   free(source_cell_ids);
-  free(target_cell_ids);
-  free(nbr_partial_areas);
+  free(target_info);
   free(partial_areas);
 
   // send the next header message
@@ -1611,7 +1673,8 @@ recv_callback_partial_areas ( struct communicator * comm,
 
     comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header1_exchange,
-                         comm, user_data, recv_callback_partial_areas, NULL );
+                         comm, user_data, recv_callback_partial_areas, NULL,
+                         MSG_PRIO_HIGH );
 
   } else {
 
@@ -1686,7 +1749,8 @@ recv_callback_accepts ( struct communicator * comm,
 
     comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
                          method_conserv->tags.header2_exchange,
-                         comm, user_data, recv_callback_accepts, NULL );
+                         comm, user_data, recv_callback_accepts, NULL,
+                         MSG_PRIO_HIGH );
 
   } else if ( data->num_partial_areas_messages_to_receive == 0) {
 

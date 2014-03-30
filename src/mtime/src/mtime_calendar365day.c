@@ -66,7 +66,7 @@ getDate365FromJulian(struct _julianday *jd, struct _datetime* d365)
     {
       d365->date.year = (jday) / NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
 
-      days = jday % NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
+      days = (int)(jday % NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365);
       for (i = (NO_OF_MONTHS_IN_A_YEAR - 1); i >= 0; i--)
         {
           if (days >= nofDaysAfterARGMonthsInNonLeapYear[i])
@@ -81,7 +81,7 @@ getDate365FromJulian(struct _julianday *jd, struct _datetime* d365)
   else
     {
       d365->date.year = (jday / NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365) - 1;
-      days = -jday % NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
+      days = (int)(-jday % NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365);
       for (i = (NO_OF_MONTHS_IN_A_YEAR -1); i >= 0; i--)
         {
           if ( (NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365 - days + 1) > nofDaysAfterARGMonthsInNonLeapYear[i])
@@ -118,10 +118,10 @@ getDate365FromJulian(struct _julianday *jd, struct _datetime* d365)
     }
 
 
-  d365->time.hour = jms / NO_OF_MS_IN_A_HOUR;
-  d365->time.minute = (jms - d365->time.hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
-  d365->time.second = (jms - d365->time.hour * NO_OF_MS_IN_A_HOUR - d365->time.minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
-  d365->time.ms = jms - d365->time.hour * NO_OF_MS_IN_A_HOUR - d365->time.minute * NO_OF_MS_IN_A_MINUTE - d365->time.second * NO_OF_MS_IN_A_SECOND;
+  d365->time.hour = (int) jms / NO_OF_MS_IN_A_HOUR;
+  d365->time.minute = ((int) jms - d365->time.hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
+  d365->time.second = ((int) jms - d365->time.hour * NO_OF_MS_IN_A_HOUR - d365->time.minute * NO_OF_MS_IN_A_MINUTE) / NO_OF_MS_IN_A_SECOND;
+  d365->time.ms = (int) jms - d365->time.hour * NO_OF_MS_IN_A_HOUR - d365->time.minute * NO_OF_MS_IN_A_MINUTE - d365->time.second * NO_OF_MS_IN_A_SECOND;
 
   return d365;
 }

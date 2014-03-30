@@ -23,8 +23,10 @@
 	</interpolation>
 	<interpolation method="index_based"/>
 	<interpolation method="patch_recovery">
-		<parameter name="polynomial_order" type="positiveInteger"/>
+		<parameter name="polynomial_order" type="nonNegativeInteger"/>
 		<parameter name="gauss_order" type="positiveInteger"/>
+                <parameter name="extent_source_patch" type="boolean"/>
+		<parameter name="allow_extrapolation" type="boolean"/>
 	</interpolation>
 	<interpolation method="fixed_value">
 		<parameter name="user_value" type="double"/>

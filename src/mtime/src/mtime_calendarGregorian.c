@@ -103,12 +103,12 @@ getDateGregorianFromJulian(struct _julianday *jd, struct _datetime* gd)
       return NULL;
     }
 
-  gd->date.month = m;
-  gd->date.day = d;
-  gd->time.hour = ifloor(tms, 3600000);
-  gd->time.minute = (tms - gd->time.hour * 3600000) / 60000;
-  gd->time.second = (tms - gd->time.hour * 3600000 - gd->time.minute * 60000) / 1000;
-  gd->time.ms = tms - gd->time.hour * 3600000 - gd->time.minute * 60000 - gd->time.second * 1000;
+  gd->date.month = (int) m;
+  gd->date.day = (int) d;
+  gd->time.hour = (int) ifloor(tms, 3600000);
+  gd->time.minute = ((int) tms - gd->time.hour * 3600000) / 60000;
+  gd->time.second = ((int) tms - gd->time.hour * 3600000 - gd->time.minute * 60000) / 1000;
+  gd->time.ms = (int) tms - gd->time.hour * 3600000 - gd->time.minute * 60000 - gd->time.second * 1000;
   gd->time.hour = gd->time.hour + 12;
 
   return gd;

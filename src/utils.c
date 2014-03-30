@@ -30,7 +30,6 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
-#include "dep_list.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>

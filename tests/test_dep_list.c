@@ -90,6 +90,8 @@ int main (void) {
             if (inv_list.prescan[i] != ref_prescan[i])
                PUT_ERR("error in prescan generation\n")
       }
+
+      free_dep_list(&inv_list);
    }
 
    // test dependency index <--> index + element index conversion
@@ -256,6 +258,52 @@ int main (void) {
          for (j = 0; j < 9; ++j)
             if (unpacked_list[i].dependencies[j] != dependencies[j])
                PUT_ERR("wrong dependencies after unpacking\n")
+      }
+
+      //---------------
+      // cleanup
+      //---------------
+
+      free_dep_list(unpacked_list+0);
+      free_dep_list(unpacked_list+1);
+      free(buf);
+   }
+
+   { // test packing and unpacking of an empty dep_list
+
+      struct dep_list empty_list;
+
+      init_dep_list(&empty_list);
+
+      struct dep_list unpacked_list[2];
+
+      unsigned * buf, data_size, buf_size;
+
+      buf = NULL, buf_size = 0, data_size = 0;
+
+      for (i = 0; i < 2; ++i) {
+         pack_dep_list(empty_list, &buf, data_size, &data_size, &buf_size);
+
+         if (data_size != 1)
+            PUT_ERR("wrong data_size returned by pack_dep_list\n")
+      }
+
+      data_size = 0;
+
+      for (i = 0; i < 2; ++i) {
+         unpack_dep_list(unpacked_list+i, buf+data_size, &data_size);
+
+         if (data_size != 1)
+            PUT_ERR("wrong data_size returned by pack_dep_list\n")
+
+         if (unpacked_list[i].num_elements != 0)
+            PUT_ERR("wrong num_elements after unpacking\n")
+
+         if (unpacked_list[i].num_deps_per_element != NULL)
+            PUT_ERR("wrong num_deps_per_element after unpacking\n")
+
+         if (unpacked_list[i].dependencies != NULL)
+            PUT_ERR("wrong dependencies after unpacking\n")
       }
 
       //---------------

@@ -46,6 +46,7 @@
 
 #include "dep_list.h"
 #include "math.h"
+#include "grid_cell.h"
 
 #define EARTH_RADIUS 6371.2290
 
@@ -56,19 +57,15 @@ static double const EarthRadius2 = EARTH_RADIUS * EARTH_RADIUS / 2.0 ;
 
 // forward declaration required by grid_vtable
 struct grid;
-struct grid_cell;
-
-enum edge_type {
-   GREAT_CIRCLE = 0, //!< great circle
-   LAT_CIRCLE   = 1, //!< latitude circle
-   LON_CIRCLE   = 2, //!< longitude circle
-};
+struct bounding_circle;
 
 struct grid_vtable {
 
    struct grid * (*copy)(struct grid *);
    void (*get_2d_extent)(struct grid *, double (* extent)[2]);
    void (*get_grid_cell) (struct grid *, unsigned, struct grid_cell *);
+   void (*get_grid_cell2) (struct grid *, unsigned, struct grid_cell *,
+                           struct bounding_circle * bnd_circle);
    unsigned (*get_size_x_coords)(struct grid *);
    unsigned (*get_size_y_coords)(struct grid *);
    double const * (*get_x_coords)(struct grid *);
@@ -112,39 +109,6 @@ struct grid {
    struct grid_vtable *vtable;
 };
 
-struct grid_cell {
-   double * coordinates_x, * coordinates_y;
-   enum edge_type * edge_type;
-   unsigned num_corners;
-};
-
-struct point {
-   double lon, lat;
-};
-
-struct edge {
-   struct point points[2];
-   enum edge_type edge_type;
-};
-
-/**
- * initiates a grid_cell object
- * before the first being used a grid_cell object has to be initialised
- * @param[in] cell object to be initialised
- * @see free_grid_cell
- * @see get_grid_cell
- */
-void init_grid_cell(struct grid_cell * cell);
-
-/**
- * copies a given grid cell
- * @param[in]  in_cell  cell to be copied
- * @param[out] out_cell copied cell
- * @remarks out_cell needs to be a cell that has previously been
- *          initialised or a cell that already contains valid data
- */
-void copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell);
-
 /**
  * computes the 2d %grid extent of a given %grid
  * @param[in] grid is a pointer to a declared grid object
@@ -161,6 +125,18 @@ void get_2d_grid_extent(struct grid * grid, double (* extent)[2]);
  */
 void get_grid_cell (struct grid * grid, unsigned cell_index, 
                     struct grid_cell * cell);
+
+/**
+ * gets a %grid cell from a grid object\n
+ * in addition the bounding circle for this grid cell is also returned
+ * @param[in] grid
+ * @param[in] cell_index local cell index of the requested cell
+ * @param[out] cell requested cell (grid_cell object has be initialised once before)
+ * @see init_grid_cell
+ */
+void get_grid_cell2 (struct grid * grid, unsigned cell_index, 
+                     struct grid_cell * cell,
+                     struct bounding_circle * bnd_circle);
 
 /**
  * @param[in] grid
@@ -401,13 +377,6 @@ struct dep_list get_cell_neigh_dep_list(struct grid * grid);
  */
 struct grid * copy_grid(struct grid * grid);
 
-/**
- * frees all memory associated with a grid_cell object and reinitialised
- * the cell
- * @param[in,out] cell
- */
-void free_grid_cell(struct grid_cell * cell);
-
 /** \example test_polecover.c
  * This contains examples for cell_covers_pole.
  */
@@ -440,16 +409,6 @@ void get_boundary_corners (struct grid * grid, unsigned * bnd_corners,
  */
 struct grid * generate_cell_grid(struct grid * grid, double * coordinates_x, 
                                  double * coordinates_y);
-
-void pack_grid_cell(struct grid_cell cell, double ** dble_buf,
-                    unsigned dble_buf_offset, unsigned * dble_buf_data_size,
-                    unsigned * dble_buf_size, unsigned ** uint_buf,
-                    unsigned uint_buf_offset, unsigned * uint_buf_data_size,
-                    unsigned * uint_buf_size);
-
-void unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
-                      unsigned * dble_buf_data_size, unsigned * uint_buf,
-                      unsigned * uint_buf_data_size);
 
 /**
  * generates a grid the contains the selected cells from the input grid (it may actually contain more cells)
@@ -499,7 +458,9 @@ struct grid * unpack_grid(double * dble_buf, unsigned * dble_buf_data_size,
 /**
  * generates a grid search object for the given grid
  * @param[in] grid
- * @return 
+ * @return grid_search object for the provided grid
+ * @remark the grid_search object returned by this routine is deleted by
+ *         \ref delete_grid
  */
 struct grid_search * get_grid_search(struct grid * grid);
 
