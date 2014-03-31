@@ -211,6 +211,10 @@ int main () {
 		  else cell_mask_own[i] = 1;
 	  }
   }
+  else {
+     for ( int i = 0; i < num_cells; ++i )
+        cell_mask_own[i] = 0;
+  }
 
   yac_cdef_mask ( cell_mask_own, point_id, &mask_id );
 
