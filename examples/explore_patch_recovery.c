@@ -60,7 +60,7 @@ int main () {
 
   int count;
 
-  int gauss_order_start   = 0;  // min allowed 0
+  int gauss_order_start   = 1;  // min allowed 1
   int gauss_order_end     = 7;  // max allowed 7
   int polynom_order_start = 0;  // min allowed 0
   int polynom_order_end   = 3;  // max allowed 3
@@ -238,18 +238,11 @@ int main () {
         for ( i = 0; i < num_cells; ++i )
            nbr_total_gauss_points[i] = nbr_points;
 
-        if ( gauss_order > 0 ) {
+        abscissa = malloc ( 2 * nbr_points * sizeof(*abscissa) );
 
-           abscissa = malloc ( 2 * nbr_points * sizeof(*abscissa) );
+        nbr_sampling_points = num_cells * nbr_points;
 
-           nbr_sampling_points = num_cells * nbr_points;
-
-           triangle_gauss_legendre ( gauss_order, abscissa );
-        }
-
-        else
-
-           nbr_sampling_points = num_cells;
+        triangle_gauss_legendre ( gauss_order, abscissa );
 
         /* Get the gauss integration points (triangle_location)
            for each cell in the patch.
@@ -259,27 +252,18 @@ int main () {
 
         triangle_location = malloc ( 3 * nbr_sampling_points * sizeof(*triangle_location) );
 
-        if ( gauss_order == 0 ) {
-           // for more clarity this should better be the cell centres
-           for ( i = 0; i < nbr_sampling_points; ++ i )
-              LLtoXYZ( node_coordinates[2*i]*rad, node_coordinates[2*i+1]*rad, &triangle_location[i*3] );
+        double * abscissa_3d = malloc ( 3 * nbr_points * sizeof(*abscissa) );
+
+        for ( i = 0; i < nbr_points; ++ i ) {
+           abscissa_3d[i*3+0] = abscissa[i*2+0];
+           abscissa_3d[i*3+1] = abscissa[i*2+1];
+           abscissa_3d[i*3+2] = 0.0;
         }
 
-        else {
+        for ( i = 0; i < num_cells; ++ i )
+           reference_to_xyz_triangle ( nbr_points, cell[i], abscissa_3d, &triangle_location[i*3*nbr_points] );
 
-           double * abscissa_3d = malloc ( 3 * nbr_points * sizeof(*abscissa) );
-
-           for ( i = 0; i < nbr_points; ++ i ) {
-              abscissa_3d[i*3+0] = abscissa[i*2+0];
-              abscissa_3d[i*3+1] = abscissa[i*2+1];
-              abscissa_3d[i*3+2] = 0.0;
-           }
-
-           for ( i = 0; i < num_cells; ++ i )
-              reference_to_xyz_triangle ( nbr_points, cell[i], abscissa_3d, &triangle_location[i*3*nbr_points] );
-
-           free (abscissa_3d);
-        }
+        free (abscissa_3d);
 
         /* Here we now loop over a whole set of target points all of which are located inside source element 7 */
 
