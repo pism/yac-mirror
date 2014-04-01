@@ -158,16 +158,6 @@ int main () {
                                   &global_cell_id_rank, &global_corner_id,
                                   &global_corner_id_rank, rank, size);
 
-  double * x_points, * y_points;
-
-  x_points = x_vertices;
-  y_points = y_vertices;
-
-  for (int i = 0; i < num_vertices; ++i) {
-    x_points[i] *= deg;
-    y_points[i] *= deg;
-  }
-
   double * x_center, * y_center;
 
   x_center = x_cells;

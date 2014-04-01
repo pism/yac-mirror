@@ -737,12 +737,10 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
 
   struct weight_provenance *weight_provenance;
   struct interpolation_method_patch * method_patch;
-  struct domain * domain;
   unsigned points_idx;
 
   weight_provenance = data->weight_provenance;
   method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
-  domain = get_coupling_field_domain(method_patch->field);
   points_idx = method_patch->points_idx;
 
   unsigned i, j, n;
