@@ -4948,20 +4948,11 @@ int main (void) {
                              .edge_type = latlon_edges,
                              .num_corners = 4}},
       // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){ 3.1415926535897931,
-                                                        intersections[0].lon,
-                                                         3.1415926372157803,
-                                                        intersections[1].lon},
-                            .coordinates_y = (double[]){-1.5462526341887264,
-                                                        intersections[0].lat,
-                                                        -1.5418135425481947,
-                                                        intersections[1].lat},
-                            .coordinates_xyz = (double[4*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE},
-                            .num_corners = 4}},
+      (struct grid_cell[]){{.coordinates_x = NULL,
+                            .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
+                            .edge_type = NULL,
+                            .num_corners = 0}},
       // number of reference cells
       1);
   }
@@ -5174,9 +5165,14 @@ int main (void) {
                                                             LAT_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             LAT_CIRCLE},
-                            .num_corners = 4}},
+                            .num_corners = 4},
+                           {.coordinates_x = NULL,
+                            .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
+                            .edge_type = NULL,
+                            .num_corners = 0}},
       // number of reference cells
-      1);
+      2);
   }
 
 #ifdef VERBOSE
@@ -5465,7 +5461,7 @@ int main (void) {
   }
 
 #ifdef VERBOSE
-  printf ("\n 16) example provided by Rene \n\n");
+  printf ("\n 16.1) example provided by Rene \n\n");
 #endif
   {
 
@@ -5500,6 +5496,42 @@ int main (void) {
                             .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = gc_edges,
                             .num_corners = 3}},
+      // number of reference cells
+      1);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 16.2) example provided by Rene \n\n");
+#endif
+  {
+
+    test_clipping(
+
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){-1.9037843097448526,
+                                                         -1.8849555925510342,
+                                                         -1.8661268754099334},
+                             .coordinates_y = (double[]){-0.4401294427665800,
+                                                         -0.4636476094897370,
+                                                         -0.4401294427950335},
+                             .coordinates_xyz = (double[3*3]){-1},
+                             .edge_type = gc_edges,
+                             .num_corners = 3},
+                            {.coordinates_x = (double[]){-1.8849555921538759,
+                                                         -1.8849555921538759,
+                                                         -1.9528559331227824},
+                             .coordinates_y = (double[]){-0.5268929705698896,
+                                                         -0.4636476090008059,
+                                                         -0.4822665528104840},
+                             .coordinates_xyz = (double[3*3]){-1},
+                             .edge_type = gc_edges,
+                             .num_corners = 3}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = NULL,
+                            .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
+                            .edge_type = NULL,
+                            .num_corners = 0}},
       // number of reference cells
       1);
   }
