@@ -158,16 +158,6 @@ int main () {
                                   &global_cell_id_rank, &global_corner_id,
                                   &global_corner_id_rank, rank, size);
 
-  double * x_points, * y_points;
-
-  x_points = x_vertices;
-  y_points = y_vertices;
-
-  for (int i = 0; i < num_vertices; ++i) {
-    x_points[i] *= deg;
-    y_points[i] *= deg;
-  }
-
   double * x_center, * y_center;
 
   x_center = x_cells;
@@ -209,6 +199,10 @@ int main () {
         if ( cell_mask[i] < 0 ) cell_mask_own[i] = 0;
         else cell_mask_own[i] = 1;
      }
+  }
+  else {
+     for ( int i = 0; i < num_cells; ++i )
+        cell_mask_own[i] = 0;
   }
 
   yac_cdef_mask ( cell_mask_own, point_id, &mask_id );

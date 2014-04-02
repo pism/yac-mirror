@@ -55,11 +55,11 @@
 enum interpolation_method_patch_mask_handing  {
 
    PATCH_NO_INTERP, //!< target cells for which one or more associated source
-                    //!< cells are masked will not be interpolated
+                    //!< cells are masked will not be interpolated (not yet activated/implemented)
    PATCH_PARTIAL,   //!< if not all associated source cells are masked, the
                     //!< interpolated value will be determined by the contributions
-                    //!< of the remaining cells
-   PATCH_IGNORE,    //!< ignores the mask (this is the default)
+                    //!< of the remaining cells (this is the default)
+   PATCH_IGNORE,    //!< ignores the mask (not yet activated/implemented)
 };
 
 /**

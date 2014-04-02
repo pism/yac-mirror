@@ -324,7 +324,7 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
 
    if (num_points_to_be_removed > 0) {
 
-      unsigned new_num_points, new_num_src_indices, new_num_interpolated_points;
+      unsigned new_num_points, new_num_interpolated_points;
 
       unsigned * new_compact_tgt_to_src_deps;
       unsigned new_num_tgt_to_src_deps = 0;;
@@ -337,8 +337,7 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
       new_num_interpolated_points = *(data->num_interpolated_points);
 
       // remove points, which are interpolated by other source processes
-      for (i = 0, new_num_points = 0, new_num_src_indices = 0;
-           i < data->num_points; ++i) {
+      for (i = 0, new_num_points = 0; i < data->num_points; ++i) {
 
          for (j = 0; j < num_points_to_be_removed; ++j)
             if (global_ids_to_be_removed[j] == data->global_ids[i])

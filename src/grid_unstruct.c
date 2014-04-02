@@ -940,9 +940,9 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
    invert_dep_list(unstruct_grid->cell_to_vertex, &corner_to_cell);
 
    // generate neighbour dependency list if it does no yet exist
-   struct dep_list * cell_to_neigh;
+   // struct dep_list * cell_to_neigh;
    if (unstruct_grid->cell_to_neigh.num_elements == 0) generate_cell_neigh_dep_unstruct(grid);
-   cell_to_neigh = &(unstruct_grid->cell_to_neigh);
+   // cell_to_neigh = &(unstruct_grid->cell_to_neigh);
 
    unsigned i, j, k;
 

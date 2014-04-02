@@ -876,7 +876,6 @@ void yac_cput ( int const field_id,
 
   static int lag;
   static int action;
-  static int coupling   = 0;
   static int end_of_run = 0;
 
   cpl_field = unique_id_to_pointer(field_id);
@@ -950,7 +949,7 @@ void yac_cput ( int const field_id,
 
     if ( get_event_time_operation(event_id) == INSTANT ) {
 
-      if ( action == COUPLING && end_of_run == 1 && lag > 0 ) coupling = 0;
+      // if ( action == COUPLING && end_of_run == 1 && lag > 0 ) coupling = 0;
 
       put_field ( interpolation, send_field );
 
@@ -980,7 +979,7 @@ void yac_cput ( int const field_id,
      -------------------------------------------------------------------- */
 
     if ( action == COUPLING && end_of_run == 1 && lag > 0 ) {
-      coupling = 0;
+      // coupling = 0;
       set_coupling_field_put_op_time_accumulation_count(
         cpl_field, put_idx, time_accumulation_count);
       continue;

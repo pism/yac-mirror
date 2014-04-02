@@ -121,7 +121,6 @@ int main () {
   int subdomain_id;
 
   struct component * component;
-  struct coupling_field * cpl_field;
 
   /* Grid definition for the second component (ECHAM) */
 
@@ -308,10 +307,8 @@ int main () {
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
 #endif
 
-  for ( int i = 0; i < 8; i++ ) {
+  for ( int i = 0; i < 8; i++ )
     yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i/3], NULL, 1, &field_ids[i] );
-    cpl_field = unique_id_to_pointer ( field_ids[i] );
-  }
 
   toc=MPI_Wtime();
   time = toc-tic;

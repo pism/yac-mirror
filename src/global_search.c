@@ -685,9 +685,7 @@ finalise_multimatch_data(
 
    struct global_search * search = search_data->search;
 
-   unsigned num_subdomains;
-
-   num_subdomains = get_num_subdomains(search->local_domain);
+   // unsigned num_subdomains = get_num_subdomains(search->local_domain);
 
    qsort(search_data->temp_multimatch_data,
          search_data->num_temp_multimatch_data,

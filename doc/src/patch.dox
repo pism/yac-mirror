@@ -5,7 +5,7 @@
 
 \author Hendryk Bockelmann<sup>1</sup>
 \author Moritz Hanke<sup>1</sup>
-\author René Redler<sup>2</sup>
+\author Ren&eacute; Redler<sup>2</sup>
 
 1) Deutsches Klimarechenzentrum Hamburg\n
 2) Max-Planck-Institut f&uuml;r Meteorologie Hamburg
@@ -195,6 +195,39 @@ f_t = \sum_{n=1}^{nc} w_n^{'} \cdot f_n^{'}
 Thus, the \f$w_n^{'}\f$ can be calculated in advance based on the
 geometry, and the \f$f_t\f$ can be updated whenever the \f$f_n^{'}\f$ change
 e.g. in the time loop as a simple scalar product between two vectors.
+
+In order to get the coefficients for \f$f_t\f$ we take the location
+of the target as our reference location. In this way all polynomial coefficients
+of \f$f_t\f$ are zero except of the constant of the zero-order polynomial
+which is 1. Some operations become obsolete, and the equations get
+more simple and less time consuming. Compared to the full set of equations
+we gain a factor of 3 to 4. However, we loose the advantage of applying
+the same set of polynomial coefficients for all target points that
+fall into the same source cell around which the respective patch is constructed.
+
+For the patch recovery interpolation as it is implemented in YAC the
+user is free to chose the order of the polynomial between 0 and 3. The
+number of Gauss integration points per element can be selected via
+the Gauss order. An order of 1 corresponds to 1 integration point
+in a triangle (and the number of edges integration points for any other cell type).
+At maximum a Gauss order of 7 can be selected which corresponds to 13 
+integration points in a triangle (and 13 times the number of edges integration points
+for any other cell type).
+
+Per default the patch is made up of all source cells overlapping a particular
+target cell. The patch can be extended by one additional row of cells
+around the original patch by selecting patch_extent.
+
+In the neighbourhood of masked source cell it can happen that a patch is
+constructed while the target point itself is located over a masked
+source cell. Even though masked source cell will not contribute to the
+calculation of weights the user can enforce to obtain a (hiopefully) reasonable
+value for those target points by selecting allow_extrapolation. In this case
+the polynomial fit obtained for this patch will be applied. However,
+this may lead to unreasonable low or high values. Another alternative
+for the user would be to specify e.g. a nearest neighbour interpolation
+as a fallback method for patch recovery in the xml file.
+
 
 1) O.C. Zienkiewicz and J.Z. Zhu, The Superconvergent Patch Recovery
 and a Posteriori Error Estimates. Part 1: The Recovery Technique,
