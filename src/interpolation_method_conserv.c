@@ -925,6 +925,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
     if ( weight_provenance[n].master_rank == comm_rank ) {
 
       double target_cell_area_diff = weight_provenance[n].target_cell_area;
+      double area_tol = weight_provenance[n].target_cell_area * 1e-8;
 
       //! \todo consider masks as well
 

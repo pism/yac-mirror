@@ -121,13 +121,6 @@ static void normalise_vector(double v[]) {
    v[2] *= norm;
 }
 
-static void cross_product(double cross[], double a[], double b[]) {
-
-   cross[0] = a[1]*b[2] - a[2]*b[1];
-   cross[1] = a[2]*b[0] - a[0]*b[2];
-   cross[2] = a[0]*b[1] - a[1]*b[0];
-}
-
 static void init_sphere_part_node(struct sphere_part_node * node) {
 
    node->flags = 0;
@@ -179,7 +172,7 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
 
    // compute the great circle that partitions the data in half (more or less)
 
-   cross_product(parent_node->gc_norm_vector, balance_point, prev_gc_norm_vector);
+   crossproduct_ld(balance_point, prev_gc_norm_vector, parent_node->gc_norm_vector);
    normalise_vector(parent_node->gc_norm_vector);
 
    // partition data into cells that overlap with the great circle and cells that are
@@ -251,9 +244,9 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
             unsigned cell_idx = I[i];
 
             get_grid_cell2(grid, I[i], &cell, &bnd_circle);
-            cross_product(GCp, parent_node->gc_norm_vector,
-                          bnd_circle.base_vector);
-            cross_product(bVp, GCp, parent_node->gc_norm_vector);
+            crossproduct_ld(parent_node->gc_norm_vector,
+                         bnd_circle.base_vector, GCp);
+            crossproduct_ld(GCp, parent_node->gc_norm_vector, bVp);
             normalise_vector(bVp);
             base_angle = get_vector_angle(bVp, prev_gc_norm_vector);
 
@@ -386,9 +379,9 @@ static void search_bnd_circle(struct sphere_part_node * node,
       if (node->flags & I_IS_INTERVAL_TREE) {
 
          double GCp[3], bVp[3], base_angle;
-         cross_product(GCp, node->gc_norm_vector,
-                       bnd_circle.base_vector);
-         cross_product(bVp, GCp, node->gc_norm_vector);
+         crossproduct_ld(node->gc_norm_vector,
+                      bnd_circle.base_vector, GCp);
+         crossproduct_ld(GCp, node->gc_norm_vector, bVp);
          normalise_vector(bVp);
          base_angle = get_vector_angle(bVp, prev_gc_norm_vector);
 
@@ -473,8 +466,8 @@ static void search_point(struct sphere_part_node * node,
       if (node->flags & I_IS_INTERVAL_TREE) {
 
          double GCp[3], bVp[3], base_angle;
-         cross_product(GCp, node->gc_norm_vector, point);
-         cross_product(bVp, GCp, node->gc_norm_vector);
+         crossproduct_ld(node->gc_norm_vector, point, GCp);
+         crossproduct_ld(GCp, node->gc_norm_vector, bVp);
          normalise_vector(bVp);
          base_angle = get_vector_angle(bVp, prev_gc_norm_vector);
 

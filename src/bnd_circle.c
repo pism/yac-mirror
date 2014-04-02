@@ -116,15 +116,6 @@ static void normalise_vector(double v[]) {
    v[2] *= norm;
 }
 
-static void crossproduct (double a[], double b[], double cross[]) {
-
-/* cross-product in cartesian coordinates */
-
-  cross[0] = a[1] * b[2] - a[2] * b[1];
-  cross[1] = a[2] * b[0] - a[0] * b[2];
-  cross[2] = a[0] * b[1] - a[1] * b[0];
-}
-
 // computes the circumscribe circle of a quad on the sphere
 // it is assumed that the edges are circles of longitude and latitude
 void get_cell_circumscribe_circle_reg_quad(
@@ -153,7 +144,9 @@ void get_cell_circumscribe_circle_unstruct_triangle(
    double ab[3] = {a[0]-b[0], a[1]-b[1], a[2]-b[2]},
           ac[3] = {b[0]-c[0], b[1]-c[1], b[2]-c[2]};
 
-   crossproduct(ab, ac, bnd_circle->base_vector);
+   // it is assumed that the angles of a triangle do not get too small...
+   // crossproduct_ld(ab, ac, bnd_circle->base_vector);
+   crossproduct_d(ab, ac, bnd_circle->base_vector);
    normalise_vector(bnd_circle->base_vector);
 
    int biggest_component_index = 0;

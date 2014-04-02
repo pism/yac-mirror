@@ -132,15 +132,6 @@ void compute_overlap_areas(unsigned N,
 
 /* ------------------------- */
 
-static void crossproduct (double a[], double b[], double cross[]) {
-
-/* cross-product in cartesian coordinates */
-
-  cross[0] = a[1] * b[2] - a[2] * b[1];
-  cross[1] = a[2] * b[0] - a[0] * b[2];
-  cross[2] = a[0] * b[1] - a[1] * b[0];
-}
-
 static double dotproduct(double a[], double b[]) {
 
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -148,7 +139,7 @@ static double dotproduct(double a[], double b[]) {
 
 static void compute_norm_vector(double a[], double b[], double norm[]) {
 
-  crossproduct(a, b, norm);
+  crossproduct_ld(a, b, norm);
 
   if ((fabs(norm[0]) < tol) &&
       (fabs(norm[1]) < tol) &&
@@ -167,7 +158,7 @@ static void compute_lat_circle_z_value(double a[], double b[], double z[]) {
 
   double temp[3];
 
-  crossproduct(a, b, temp);
+  crossproduct_ld(a, b, temp);
 
   z[0] = 0;
   z[1] = 0;
@@ -606,14 +597,14 @@ void point_list_clipping(struct point_list * source_list, int source_ordering,
 
         double cross_src_z, cross_tgt_z;
 
-        cross_src_z = prev_src_point->vec_coords[0] *
-                      curr_src_point->vec_coords[1] -
-                      prev_src_point->vec_coords[1] *
-                      curr_src_point->vec_coords[0];
-        cross_tgt_z = prev_tgt_point->vec_coords[0] *
-                      curr_tgt_point->vec_coords[1] -
-                      prev_tgt_point->vec_coords[1] *
-                      curr_tgt_point->vec_coords[0];
+        cross_src_z = (long double)prev_src_point->vec_coords[0] *
+                      (long double)curr_src_point->vec_coords[1] -
+                      (long double)prev_src_point->vec_coords[1] *
+                      (long double)curr_src_point->vec_coords[0];
+        cross_tgt_z = (long double)prev_tgt_point->vec_coords[0] *
+                      (long double)curr_tgt_point->vec_coords[1] -
+                      (long double)prev_tgt_point->vec_coords[1] *
+                      (long double)curr_tgt_point->vec_coords[0];
 
         int same_ordering = source_ordering == target_ordering;
         int same_direction = (cross_src_z > 0) == (cross_tgt_z > 0);

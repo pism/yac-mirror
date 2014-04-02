@@ -5536,6 +5536,78 @@ int main (void) {
       1);
   }
 
+#ifdef VERBOSE
+  printf ("\n 16.3) example provided by Rene \n\n");
+#endif
+  {
+
+    struct point intersections[2];
+
+    if (!intersect((struct edge){.points[0] = {.lon =  -1.2566370614359172,
+                                               .lat =  -0.5535743588970451},
+                                 .points[1] = {.lon =  -1.1715639552378114,
+                                               .lat =  -0.5519553785110131},
+                                 .edge_type = GREAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon =  -1.2566370573287293,
+                                               .lat =  -0.5535743562505872},
+                                 .points[1] = {.lon =  -1.2346024154180213,
+                                               .lat =  -0.5882204740702072},
+                                 .edge_type = GREAT_CIRCLE},
+                     intersections+0))
+      return EXIT_FAILURE;
+    if (!intersect((struct edge){.points[0] = {.lon =  -1.2566370614359172,
+                                               .lat =  -0.5535743588970451},
+                                 .points[1] = {.lon =  -1.1715639552378114,
+                                               .lat =  -0.5519553785110131},
+                                 .edge_type = GREAT_CIRCLE},
+                   (struct edge){.points[0] = {.lon =  -1.2566370573287293,
+                                               .lat =  -0.5535743562505872},
+                                 .points[1] = {.lon =  -1.2786717012447690,
+                                               .lat =  -0.5882204751704803},
+                                 .edge_type = GREAT_CIRCLE},
+                     intersections+1))
+      return EXIT_FAILURE;
+
+    test_clipping(
+
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){-1.2346024154180213,
+                                                         -1.2566370573287293,
+                                                         -1.2786717012447690},
+                             .coordinates_y = (double[]){-0.5882204740702072,
+                                                         -0.5535743562505872,
+                                                         -0.5882204751704803},
+                             .coordinates_xyz = (double[3*3]){-1},
+                             .edge_type = gc_edges,
+                             .num_corners = 3},
+                            {.coordinates_x = (double[]){-1.2156135107669752,
+                                                         -1.2566370614359172,
+                                                         -1.1715639552378114},
+                             .coordinates_y = (double[]){-0.4835340719879115,
+                                                         -0.5535743588970451,
+                                                         -0.5519553785110131},
+                             .coordinates_xyz = (double[3*3]){-1},
+                             .edge_type = gc_edges,
+                             .num_corners = 3}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = NULL,
+                            .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
+                            .edge_type = NULL,
+                            .num_corners = 0},
+                           {.coordinates_x = (double[]){-1.2566370573287293,
+                                                        intersections[0].lon,
+                                                        intersections[1].lon},
+                            .coordinates_y = (double[]){-0.5535743562505872,
+                                                        intersections[0].lat,
+                                                        intersections[1].lat},
+                            .coordinates_xyz = (double[3*3]){-1},
+                            .edge_type = gc_edges,
+                            .num_corners = 3}},
+      // number of reference cells
+      2);
+  }
+
   free_grid_cell(overlap_cell);
   free_grid_cell(overlap_cell+1);
 
