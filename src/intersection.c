@@ -49,7 +49,7 @@ static int vector_is_between (double a[], double b[], double p[], double angle_a
 
 /* determines whether p is between a and b
    (a, b, p are in the same plane AB)
-   angle_ab is the angle betwenn a and b */
+   angle_ab is the angle between a and b */
 
    return fabs(get_vector_angle(a, p) +
                get_vector_angle(b, p) -
