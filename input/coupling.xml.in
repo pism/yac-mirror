@@ -116,7 +116,8 @@
 					    n="2"/>
 					<interpolation method="conservative"
 						enforced_conservation="true"
-						partial_coverage="a"/>
+                                                partial_coverage="false"
+                                                normalisation="FRACAREA" />
 				</interpolation_requirements>
 				<debug_mode at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
