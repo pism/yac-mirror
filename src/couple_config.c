@@ -234,9 +234,9 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
               !strcmp(partial_cov_str, "TRUE")) {
 
             partial_cov = 1;
-          } else if (!strcmp(partial_cov_str, "false") ||
-                     !strcmp(partial_cov_str, "False") ||
-                     !strcmp(partial_cov_str, "FALSE")) {
+          } else if (!(!strcmp(partial_cov_str, "false") ||
+                       !strcmp(partial_cov_str, "False") ||
+                       !strcmp(partial_cov_str, "FALSE"))) {
 
             abort_message("ERROR: invalid value for conservative remapping "
                           "XML parameter partial_coverage", __FILE__, __LINE__);
@@ -259,8 +259,8 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
 
             normalisation = CONSERV_FRACAREA;
 
-          } else if (!strcmp(normalisation_str, "destarea") ||
-                     !strcmp(normalisation_str, "DESTAREA")) {
+          } else if (!(!strcmp(normalisation_str, "destarea") ||
+                       !strcmp(normalisation_str, "DESTAREA"))) {
 
             abort_message("ERROR: invalid value for conservative remapping "
                           "XML parameter normalisation", __FILE__, __LINE__);
