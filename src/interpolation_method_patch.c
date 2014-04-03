@@ -1424,6 +1424,32 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
                  break;
         }
 
+#ifdef DEBUG_PATCH
+        if (weight_provenance[n].target_cell_id == 17418) {
+        	printf("MoHa: id %d nbr %d i %d\n", weight_provenance[n].target_cell_id, weight_provenance[n].num_overlaps, i);
+        	double tgt_coords[3];
+        	LLtoXYZ(tgt_point.lon, tgt_point.lat, tgt_coords);
+        	struct source_search_results const * source_target_relation =
+        			get_search_results_for_tgt_cell(
+        					method_patch->search, weight_provenance[n].target_cell_id);
+        	struct grid_cell tgt_cell;
+        	init_grid_cell(&tgt_cell);
+        	get_grid_cell(get_subdomain_grid(
+        			*source_target_relation->tgt_domain,
+        			source_target_relation->tgt_subdomain_idx),
+        			source_target_relation->local_tgt_cell_id, &tgt_cell);
+        	print_grid_cell(stderr, tgt_cell, "target cell");
+        	free_grid_cell(&tgt_cell);
+        	printf("MoHa: point %.16f %.16f\n", tgt_point.lon, tgt_point.lat);
+        	for (int i = 0; i < weight_provenance[n].num_overlaps; ++i) {
+        		print_grid_cell(stdout, weight_provenance[n].overlaps[i].SourceCell, "source cell");
+        		printf("MoHa: %d: %d %d\n", i,
+        				weight_provenance[n].overlaps[i].global_cell_id,
+        				point_in_cell(tgt_point, tgt_coords, weight_provenance[n].overlaps[i].SourceCell));
+        	}
+        }
+#endif
+
         if ( i < weight_provenance[n].num_overlaps ) {
 
            // handling of target points that can be interpolated

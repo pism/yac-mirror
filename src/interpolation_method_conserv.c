@@ -932,6 +932,20 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
       for ( m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
         target_cell_area_diff -= weight_provenance[n].overlaps[m].area;
 
+#ifdef DEBUG_CONSERV
+      if ( weight_provenance[n].target_cell_id == -1 ) {
+    	  printf ("cell %d area tol %e area diff %e num overlaps %d target area %e \n",
+		  weight_provenance[n].target_cell_id,
+                  area_tol, target_cell_area_diff,
+                  weight_provenance[n].nbr_overlaps,
+                  weight_provenance[n].target_cell_area);
+    	  for ( int i = 0; i < weight_provenance[n].nbr_overlaps; ++i )
+    		  printf (" %d : cell id %d has area %.16e \n", i,
+                      weight_provenance[n].overlaps[i].global_cell_id,
+                      weight_provenance[n].overlaps[i].area );
+      }
+#endif
+
       // if the target cell is completely covered by non-masked source cells or
       // partial coverage is allowed
       if ((fabs(target_cell_area_diff) < area_tol) ||
