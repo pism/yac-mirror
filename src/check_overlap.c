@@ -112,52 +112,21 @@ int point_in_cell2 (struct point point, double point_coords[3],
    if (!point_in_bounding_circle_vec(point_coords, &bnd_circle))
       return 1 == 0;
 
-   unsigned i;
+   double second_point[3];
 
-   int closer_to_north_pole;
-
-   struct point intersection;
-   struct edge cell_edge, point_edge;
-
-   point_edge.edge_type = LON_CIRCLE;
-
-   // determine whether the cell is closer to the north than to the south pole
-   closer_to_north_pole = bnd_circle.base_point[1] > 0;
-
-   double line_lat_extent[2];
-
-   point_edge.points[0] = point;
-
-   // determine a point that is outside of cell a
-   // if point is not at a pole
-   if (fabs(M_PI_2 - fabs(point_edge.points[0].lat)) > tol) {
-
-      // use north or south pole as the point outside of cell a
-      point_edge.points[1].lon = point_edge.points[0].lon;
-
-      if (closer_to_north_pole) {
-
-         point_edge.points[1].lat = -M_PI_2;
-         line_lat_extent[0] = -M_PI_2, line_lat_extent[1] = point_edge.points[0].lat;
-
-      } else {
-
-         point_edge.points[1].lat = M_PI_2;
-         line_lat_extent[0] = point_edge.points[0].lat, line_lat_extent[1] = M_PI_2;
-      }
-
-   } else { // point is at pole
-   
-      // use a point on the equator, which is as far away as possible from cell a,
-      // as the outside point
-      point_edge.points[1].lat = 0;
-      point_edge.points[1].lon = M_PI + bnd_circle.base_point[0];
-      point_edge.points[0].lon = point_edge.points[1].lon;
-
-      if (point_edge.points[0].lat < 0)
-         line_lat_extent[0] = -M_PI_2, line_lat_extent[1] =  0.0;
-      else
-         line_lat_extent[0] =   0.0, line_lat_extent[1] = M_PI_2;
+   // if the point is on the pole
+   if (fabs(fabs(point_coords[2]) - 1.0) < tol) {
+      second_point[0] = 1;
+      second_point[1] = 0;
+      second_point[2] = 0;
+   } else if (point_coords[2] > 0) {
+      second_point[0] = 0;
+      second_point[1] = 0;
+      second_point[2] = -1;
+   } else {
+      second_point[0] = 0;
+      second_point[1] = 0;
+      second_point[2] = 1;
    }
 
    int through_cell_corner;
@@ -166,79 +135,72 @@ int point_in_cell2 (struct point point, double point_coords[3],
    edge_crossings = 0;
 
    // for all edges of cell
-   for (i = 0; i < cell.num_corners; ++i) {
+   for (unsigned i = 0; i < cell.num_corners; ++i) {
 
-      double * dummy[2];
+      double * a, * b;
+      struct edge cell_edge;
 
-      get_edge(cell, i, &cell_edge, &dummy[0], &dummy[1]);
+      get_edge(cell, i, &cell_edge, &a, &b);
 
-      // if there is no possibility for an intersection -> skip edge
-      if ((cell_edge.points[0].lat > line_lat_extent[1] &&
-           cell_edge.points[1].lat > line_lat_extent[1]) ||
-          (cell_edge.points[0].lat < line_lat_extent[0] &&
-           cell_edge.points[1].lat < line_lat_extent[0])/* ||
-          (edge_direction2(cell_edge.points[0], point_edge.points[0]) != 
-           edge_direction2(point_edge.points[0], cell_edge.points[1]))*/
-           // MoHa: makes problems for point on cell corners
-           )
+      int ret_value;
+      double p[3], q[3];
+
+      ret_value = intersect_vec(cell_edge.edge_type, a, b,
+                                LON_CIRCLE, point_coords, second_point,
+                                p, q);
+
+      if (ret_value == -1) continue;
+
+      int const p_on_a = 1 << 0;
+      int const q_on_a = 1 << 1;
+      int const p_on_b = 1 << 2;
+      int const q_on_b = 1 << 3;
+
+      double * intersection;
+
+      if ( (ret_value & p_on_a) && (ret_value & p_on_b) ) {
+         intersection = p;
+      } else if ( (ret_value & q_on_a) && (ret_value & q_on_b) ) {
+         intersection = q;
+      } else
          continue;
 
-      unsigned ret_value;
+      // if the intersection is the point itself
+      if (get_vector_angle(point_coords, intersection) <= angle_tol)
+         return 1;
 
-      ret_value = intersect(cell_edge, point_edge, &intersection);
+      //----------
+      // in case the point edge goes through a endpoint of a cell edge
+      // there are three special cases that need to be taken care of:
+      // 1: the cell is concave an the point edge only touched an inner corner of the cell -> does not switch in/outside
+      // 2: the point edge only touched an outer corner of the cell -> does not switch in/outside
+      // 3: the point edge entered/left the cell through a corner -> switch in/outside
+      //---------
+      if ((get_vector_angle(intersection, a) <= angle_tol) ||
+          (get_vector_angle(intersection, b) <= angle_tol)) {
 
-      // check for intersection
-      if (ret_value > 0) {
+         // check the direction of the cell edge (edge can have a positive or
+         // negative direction in terms of longitudes)
+         // each cell endpoint is checked twice (for each adjacent edge)
+         // If the direction for two adjacent edges sharing an endpoint that
+         // is crossed by the point edge, then the related endpoint
+         // intersection can be classified as case 3.
+         // case 1 and 2 result in no change to through_cell_corner
+         // case 3 result in an in/decrease of through_cell_corner by 2
 
-         // if the intersection is the point itself
+         through_cell_corner += edge_direction(cell_edge);
+      } else {
 
-         if ((fabs(point.lat - intersection.lat) < tol) &&
-             ((fabs(get_angle(point.lon, intersection.lon)) < tol) ||
-              (fabs(fabs(point.lat) - M_PI_2) < tol))) {
-
-            return 1;
-
-         //----------
-         // in case the point edge goes through a endpoint of a cell edge
-         // there are three special cases that need to be taken care of:
-         // 1: the cell is concave an the point edge only touched an inner corner of the cell -> does not switch in/outside
-         // 2: the point edge only touched an outer corner of the cell -> does not switch in/outside
-         // 3: the point edge entered/left the cell through a corner -> switch in/outside
-         //-------
-
-         } else if ((fabs(cell_edge.points[0].lat - intersection.lat) < tol &&
-                     (fabs(M_PI_2 - fabs(intersection.lat)) < tol ||
-                      fabs(get_angle(cell_edge.points[0].lon, intersection.lon)) < tol)) ||
-                    (fabs(cell_edge.points[1].lat - intersection.lat) < tol &&
-                     (fabs(M_PI_2 - fabs(intersection.lat)) < tol ||
-                      fabs(get_angle(cell_edge.points[1].lon, intersection.lon)) < tol))) {
-
-            // check the direction of the cell edge (edge can have a positive or
-            // negative direction in terms of longitudes)
-            // each cell endpoint is checked twice (for each adjacent edge)
-            // If the direction for two adjacent edges sharing an endpoint that
-            // is crossed by the point edge, then the related endpoint
-            // intersection can be classified as case 3.
-            // case 1 and 2 result in no change to through_cell_corner
-            // case 3 result in an in/decrease of through_cell_corner by 2
-
-            through_cell_corner += edge_direction(cell_edge);
-
-         } else {
-
-            //standard case -> we crossed an edge
-            edge_crossings++;
-         }
-      } // (ret_value > 0)
+         //standard case -> we crossed an edge
+         edge_crossings++;
+      }
    } // (j = 0; j < cell.num_corners; ++j)
 
    edge_crossings += through_cell_corner / 2;
 
    // if we have an odd number of edge crossings -> point was inside cell
    // or the point was directly on an longitude edge
-   if (edge_crossings & 1 || through_cell_corner & 1) return 1;
-
-   return 0;
+   return (edge_crossings & 1 || through_cell_corner & 1);
 }
 
 // checks whether any point of cell b is inside of cell a

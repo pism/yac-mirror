@@ -542,46 +542,33 @@ int main (void) {
             PUT_ERR("error in point_in_cell\n")
       }
    }
+// {-2.5132741229357842, -0.82925269509053345}
+// {-2.5132741229357842, -0.82925269524277478}
+   { // example from toy
 
-   { // from Renes clipping tests
+      double x_coords[] = {-2.4523357834544868,
+                           -2.5132741228718340,
+                           -2.5742124622891822};
+      double y_coords[] = {-0.8955349680874743,
+                           -0.8292526951666540,
+                           -0.8955349680874748};
 
-      double x_coords[] = { 0.0, 0.6, 0.0,-0.6};
-      double y_coords[] = {-0.6, 0.0, 0.6, 0.0};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_coords[i] *= rad;
-         y_coords[i] *= rad;
-      }
-
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
-      cell.coordinates_xyz = (double[4*3]){-1};
+      cell.coordinates_xyz = (double[3*3]){-1};
       cell.edge_type = edge_type;
-      cell.num_corners = 4;
+      cell.num_corners = 3;
 
       for (int i = 0; i < cell.num_corners; ++i)
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      double x_point_coords[] = { 0.0, 0.5, 0.0,-0.5};
-      double y_point_coords[] = {-0.5, 0.0, 0.5, 0.0};
-
-      for ( unsigned i = 0; i < 4; ++i ) {
-         x_point_coords[i] *= rad;
-         y_point_coords[i] *= rad;
-      }
-
-      unsigned i;
-
-      for (i = 0; i < 4; ++i) {
-
-         point.lon = x_point_coords[i], point.lat = y_point_coords[i];
-         LLtoXYZ(point.lon, point.lat, point_3d);
-         if (!point_in_cell(point, point_3d, cell))
-            PUT_ERR("error in point_in_cell\n")
-      }
+      point.lon = -2.5132741229357842, point.lat = -0.8511807007280388;
+      LLtoXYZ(point.lon, point.lat, point_3d);
+      if (!point_in_cell(point, point_3d, cell))
+            PUT_ERR("error in point_in_cell\n");
    }
 
    return TEST_EXIT_CODE;

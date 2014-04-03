@@ -64,7 +64,7 @@ int main (void) {
    for ( unsigned i = 0; i < 2; ++i ) {
       for ( unsigned j = 0; j < 9; ++j ) {
          vertex_coordinates_x[i][j] *= rad;
-         vertex_coordinates_x[i][j] *= rad;
+         vertex_coordinates_y[i][j] *= rad;
       }
    }
 

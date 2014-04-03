@@ -199,41 +199,39 @@ int main (void) {
       //---------------
       // setup
       //---------------
-      struct grid_cell A, B;
-      double A_x [] = {-1.7536974358364053e-14, -1.2909868604205013, 1.290986860420493};
-      double A_y [] = {29.985135606599414, 28.126432046539517, 28.126432046539499};
-      double B_x [] = {0, 1.40625, 1.40625, 0};
-      double B_y [] = {29.53125, 29.53125, 30.9375, 30.9375};
+      struct grid_cell A = (struct grid_cell) {
+         .coordinates_x = (double[]){-1.7536974358364053e-14,
+                                     -1.2909868604205013,
+                                     1.290986860420493},
+         .coordinates_y = (double[]){29.985135606599414,
+                                     28.126432046539517,
+                                     28.126432046539499},
+         .coordinates_xyz = (double[3*3]){-1},
+         .edge_type = (enum edge_type[]){GREAT_CIRCLE, GREAT_CIRCLE,
+                                         GREAT_CIRCLE},
+         .num_corners = 3};
 
-      for ( unsigned i = 0; i < 3; ++i ) {
-         A_x [i] *= rad;
-         A_y [i] *= rad;
-         B_x [i] *= rad;
-         B_y [i] *= rad;
+      struct grid_cell B = (struct grid_cell) {
+         .coordinates_x = (double[]){0, 1.40625, 1.40625, 0},
+         .coordinates_y = (double[]){29.53125, 29.53125, 30.9375, 30.9375},
+         .coordinates_xyz = (double[4*3]){-1},
+         .edge_type = (enum edge_type[]){LAT_CIRCLE, LON_CIRCLE,
+                                         LAT_CIRCLE, LON_CIRCLE},
+         .num_corners = 4};
+
+      for (unsigned i = 0; i < A.num_corners; ++i ) {
+         A.coordinates_x[i] *= rad;
+         A.coordinates_y[i] *= rad;
+         LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
+                 A.coordinates_xyz + i * 3);
       }
 
-      enum edge_type edge_type_a[] = {GREAT_CIRCLE, GREAT_CIRCLE,
-                                      GREAT_CIRCLE};
-      enum edge_type edge_type_b[] = {LON_CIRCLE, LAT_CIRCLE,
-                                      LON_CIRCLE, LAT_CIRCLE};
-
-      A.coordinates_x = A_x;
-      A.coordinates_y = A_y;
-      A.coordinates_xyz = (double[4*3]){-1};
-      A.num_corners = 3;
-      A.edge_type = edge_type_a;
-      B.coordinates_x = B_x;
-      B.coordinates_y = B_y;
-      B.coordinates_xyz = (double[4*3]){-1};
-      B.num_corners = 4;
-      B.edge_type = edge_type_b;
-
-      for (int i = 0; i < A.num_corners; ++i)
-        LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
-                A.coordinates_xyz + i * 3);
-      for (int i = 0; i < B.num_corners; ++i)
-        LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
-                B.coordinates_xyz + i * 3);
+      for (unsigned i = 0; i < B.num_corners; ++i ) {
+         B.coordinates_x[i] *= rad;
+         B.coordinates_y[i] *= rad;
+         LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
+                 B.coordinates_xyz + i * 3);
+      }
 
       //---------------
       // testing
