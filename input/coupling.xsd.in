@@ -236,11 +236,12 @@
         </xs:attribute>
         <xs:attribute name="n" type="xs:positiveInteger" use="optional" />
         <xs:attribute name="enforced_conservation" type="xs:boolean" use="optional" />
-        <xs:attribute name="partial_coverage" use="optional">
+        <xs:attribute name="partial_coverage" type="xs:boolean" use="optional" />
+        <xs:attribute name="normalisation" use="optional">
           <xs:simpleType>
             <xs:restriction base="xs:string">
-              <xs:enumeration value="a" />
-              <xs:enumeration value="b" />
+              <xs:enumeration value="DESTAREA" />
+              <xs:enumeration value="FRACAREA" />
               <xs:enumeration value="c" />
             </xs:restriction>
           </xs:simpleType>
