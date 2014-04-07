@@ -92,17 +92,6 @@ int main (void) {
               p_between_ab + q_between_ab +
               circles_are_identically); // reference return value
 
-   // both circles on the same plane but no intersection
-
-   test_gcxgc(-45,  45, // point a
-                0,   0, // point b
-              225,  45, // point c
-              135, -45, // point d
-              -45,  45, // reference point p
-                0,   0, // reference point q
-              p_between_ab + q_between_ab +
-              circles_are_identically); // reference return value
-
    // normal case + some cyclic stuff
 
    test_gcxgc(  45,   3, // point a
