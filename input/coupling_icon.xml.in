@@ -97,7 +97,7 @@
                                         interpolation_done_by="1">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
-                                                partial_coverage="a" />
+                                                partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
                                 <mask_value>999.0</mask_value>
@@ -120,7 +120,7 @@
                                         interpolation_done_by="2">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
-                                                partial_coverage="a" />
+                                                partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-3.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"
@@ -192,7 +192,7 @@
                                         interpolation_done_by="1">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
-                                                partial_coverage="a" />
+                                                partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
                                 <mask_value>999.0</mask_value>
@@ -215,7 +215,7 @@
                                         interpolation_done_by="2">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
-                                                partial_coverage="a" />
+                                                partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-3.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"
@@ -335,7 +335,7 @@
                                         interpolation_done_by="2">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
-                                                partial_coverage="a" />
+                                                partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
                                 <mask_value>999.0</mask_value>
@@ -358,7 +358,7 @@
                                         interpolation_done_by="1">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
-                                                partial_coverage="a" />
+                                                partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-3.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"
