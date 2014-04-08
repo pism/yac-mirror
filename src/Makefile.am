@@ -82,7 +82,6 @@ libyac_a_SOURCES = 							\
 	field_interpolation_tgt.h					\
 	find_overlapping_cells.c					\
 	finterface.F90							\
-	finterface_description.F90					\
 	geometry_tools.c						\
 	global_search.c							\
 	global_search.h							\
@@ -125,6 +124,7 @@ libyac_a_SOURCES = 							\
 	mask.c								\
 	mask.h								\
 	mergesort.c							\
+	mo_yac_interface.F90						\
 	patch_recovery.c                                                \
 	patch_recovery.h                                                \
 	points.c							\

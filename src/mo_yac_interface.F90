@@ -56,7 +56,7 @@
 ! along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
 !
 
-module finterface_description
+module mo_yac_interface
 
   !----------------------------------------------------------------------
   !>
@@ -1129,4 +1129,4 @@ module finterface_description
 
 #endif
 
-end module finterface_description
+end module mo_yac_interface
