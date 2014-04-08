@@ -35,8 +35,8 @@
 program test_init_finalize
 
   use utest
-  use finterface_description, only : yac_finit, &
-                                     yac_ffinalize, YAC_MAX_CHARLEN
+  use mo_yac_interface, only : yac_finit, &
+                               yac_ffinalize, YAC_MAX_CHARLEN
   implicit none
 #ifdef USE_MPI
   include 'mpif.h'

@@ -179,4 +179,4 @@ AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI $(MPI_FC_INCLUDE)
 AM_CFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
 endif
 
-finterface.$(OBJEXT): finterface_description.$(OBJEXT)
+finterface.$(OBJEXT): mo_yac_interface.$(OBJEXT)

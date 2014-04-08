@@ -863,7 +863,7 @@ module mo_yac_interface
 
      end subroutine yac_fput_r8
 
-  end interface
+  end interface yac_fput
 
 #ifndef __WITHOUT_ISO_C_BINDING
 
@@ -947,7 +947,7 @@ module mo_yac_interface
 
      end subroutine yac_fget_r8
 
-  end interface
+  end interface yac_fget
 
 #ifndef __WITHOUT_ISO_C_BINDING
 

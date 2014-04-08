@@ -38,8 +38,8 @@
 program test_def_subdomain
 
   use utest
-  use finterface_description, only : yac_fdef_comp, &
-                                     yac_fdef_subdomain, YAC_MAX_CHARLEN
+  use mo_yac_interface, only : yac_fdef_comp, &
+                               yac_fdef_subdomain, YAC_MAX_CHARLEN
   implicit none
 
   integer :: comp_id

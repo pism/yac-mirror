@@ -26,19 +26,19 @@
 !! - \ref yac_fdef_comp
 !! - \ref yac_fdef_subdomain
 !! - \ref yac_fconnect_subdomains
-!! - \ref finterface_description::yac_fdef_points "yac_fdef_points (*)"
-!! - \ref finterface_description::yac_fdef_elements "yac_fdef_elements (*)"
-!! - \ref finterface_description::yac_fdef_mask "yac_fdef_mask (*)"
+!! - \ref mo_yac_interface::yac_fdef_points "yac_fdef_points (*)"
+!! - \ref mo_yac_interface::yac_fdef_elements "yac_fdef_elements (*)"
+!! - \ref mo_yac_interface::yac_fdef_mask "yac_fdef_mask (*)"
 !! - \ref yac_fdef_point_connectivity
 !! - \ref yac_fdef_index_location
 !!
 !! - \ref yac_fsearch
 !!
-!! - \ref finterface_description::yac_fput "yac_fput (*)"
-!! - \ref finterface_description::yac_fget "yac_fget (*)"
+!! - \ref mo_yac_interface::yac_fput "yac_fput (*)"
+!! - \ref mo_yac_interface::yac_fget "yac_fget (*)"
 !!
-!! For a detailed description of the Fortran interface please see finterface_description.F90.
-!! Functions marked with (*) are overloaded with respect to the data type. See finterface_description.F90
+!! For a detailed description of the Fortran interface please see mo_yac_interface.F90.
+!! Functions marked with (*) are overloaded with respect to the data type. See mo_yac_interface.F90
 !! for details.
 !!
 !! For a detailed description of the c interface please see interface.h
@@ -74,7 +74,7 @@ subroutine yac_finit ( xml_filename, schema_filename )
 #ifndef __WITHOUT_ISO_C_BINDING
   use, intrinsic :: iso_c_binding
 #endif
-  use finterface_description, dummy => yac_finit
+  use mo_yac_interface, dummy => yac_finit
 
   character(len=YAC_MAX_CHARLEN), intent(in) :: xml_filename
   character(len=YAC_MAX_CHARLEN), intent(in) :: schema_filename
@@ -95,7 +95,7 @@ subroutine yac_ffinalize ( )
 #ifndef __WITHOUT_ISO_C_BINDING
   use, intrinsic :: iso_c_binding
 #endif
-  use finterface_description, dummy => yac_ffinalize
+  use mo_yac_interface, dummy => yac_ffinalize
 
   call yac_cfinalize ( )
 
@@ -108,7 +108,7 @@ subroutine yac_fdef_comp ( comp_name, comp_id )
 #ifndef __WITHOUT_ISO_C_BINDING
   use, intrinsic :: iso_c_binding
 #endif
-  use finterface_description, dummy => yac_fdef_comp
+  use mo_yac_interface, dummy => yac_fdef_comp
 
   character(len=YAC_MAX_CHARLEN), intent(in) :: comp_name  !< [IN]  component name
   integer, intent(out)                       :: comp_id    !< [OUT] returned handle to the component
@@ -124,7 +124,7 @@ end subroutine yac_fdef_comp
 
 subroutine yac_fdef_subdomain ( comp_id, grid_name, subdomain_id )
 
-  use finterface_description, dummy => yac_fdef_subdomain
+  use mo_yac_interface, dummy => yac_fdef_subdomain
 
   integer, intent(in)                        :: comp_id
   character(len=YAC_MAX_CHARLEN), intent(in) :: grid_name
@@ -140,7 +140,7 @@ end subroutine yac_fdef_subdomain
 
 subroutine yac_fconnect_subdomains ( comp_id, nbr_subdomain_ids, subdomain_ids, domain_id )
 
-  use finterface_description, dummy => yac_fconnect_subdomains
+  use mo_yac_interface, dummy => yac_fconnect_subdomains
 
   integer, intent(in)  :: comp_id
   integer, intent(in)  :: nbr_subdomain_ids
@@ -163,7 +163,7 @@ subroutine yac_fdef_points_reg2d_r4 ( subdomain_id,  &
                                       y_points_real, &
                                       point_id )
 
-  use finterface_description, dummy => yac_fdef_points_reg2d_r4
+  use mo_yac_interface, dummy => yac_fdef_points_reg2d_r4
 
   integer, intent(in)  :: subdomain_id
   integer, intent(in)  :: nbr_points(2)
@@ -196,7 +196,7 @@ subroutine yac_fdef_points_reg2d_r8 ( subdomain_id, &
                                       y_points,     &
                                       point_id )
 
-  use finterface_description, dummy => yac_fdef_points_reg2d_r8
+  use mo_yac_interface, dummy => yac_fdef_points_reg2d_r8
 
   integer, intent(in)           :: subdomain_id
   integer, intent(in)           :: nbr_points(2)
@@ -224,7 +224,7 @@ subroutine yac_fdef_points_unstruct_r4 ( subdomain_id,  &
                                          y_points_real, &
                                          point_id )
 
-  use finterface_description, dummy => yac_fdef_points_unstruct_r4
+  use mo_yac_interface, dummy => yac_fdef_points_unstruct_r4
 
   integer, intent(in)  :: subdomain_id
   integer, intent(in)  :: nbr_points
@@ -257,7 +257,7 @@ subroutine yac_fdef_points_unstruct_r8 ( subdomain_id, &
                                          y_points,     &
                                          point_id )
 
-  use finterface_description, dummy => yac_fdef_points_unstruct_r8
+  use mo_yac_interface, dummy => yac_fdef_points_unstruct_r8
 
   integer, intent(in)           :: subdomain_id
   integer, intent(in)           :: nbr_points
@@ -287,7 +287,7 @@ subroutine yac_fdef_elements_unstruct_r4 ( subdomain_id,          &
                                            y_vertices_real,       &
                                            cell_to_vertex )
 
-  use finterface_description, dummy => yac_fdef_elements_unstruct_r4
+  use mo_yac_interface, dummy => yac_fdef_elements_unstruct_r4
 
   integer, intent(in)    :: subdomain_id
   integer, intent(in)    :: nbr_vertices
@@ -323,7 +323,7 @@ subroutine yac_fdef_elements_unstruct_r8 ( subdomain_id,          &
                                            y_vertices,            &
                                            cell_to_vertex )
 
-  use finterface_description, dummy => yac_fdef_elements_unstruct_r8
+  use mo_yac_interface, dummy => yac_fdef_elements_unstruct_r8
 
   integer, intent(in)          :: subdomain_id
   integer, intent(in)          :: nbr_vertices
@@ -351,7 +351,7 @@ subroutine yac_fdef_elements_reg2d_r4 ( subdomain_id,       &
                                         x_vertices_real,    &
                                         y_vertices_real )
 
-  use finterface_description, dummy => yac_fdef_elements_reg2d_r4
+  use mo_yac_interface, dummy => yac_fdef_elements_reg2d_r4
 
   integer, intent(in)  :: subdomain_id
   integer, intent(in)  :: nbr_vertices(2)
@@ -380,7 +380,7 @@ subroutine yac_fdef_elements_reg2d_r8 ( subdomain_id, &
                                         x_vertices,   &
                                         y_vertices )
 
-  use finterface_description, dummy => yac_fdef_elements_reg2d_r8
+  use mo_yac_interface, dummy => yac_fdef_elements_reg2d_r8
 
   integer, intent(in)          :: subdomain_id
   integer, intent(in)          :: nbr_vertices(2)
@@ -404,7 +404,7 @@ subroutine yac_fdef_lmask ( mask_size, &
                             points_id, &
                             mask_id )
 
-  use finterface_description, dummy => yac_fdef_lmask
+  use mo_yac_interface, dummy => yac_fdef_lmask
 
   integer, intent(in)  :: mask_size
   logical, intent(in)  :: lmask(mask_size)
@@ -433,7 +433,7 @@ subroutine yac_fdef_imask ( mask_size, &
                             points_id, &
                             mask_id )
 
-  use finterface_description, dummy => yac_fdef_imask
+  use mo_yac_interface, dummy => yac_fdef_imask
 
   integer, intent(in)  :: mask_size
   integer, intent(in)  :: imask(mask_size)
@@ -454,7 +454,7 @@ subroutine yac_fdef_point_connectivity ( point_id,            &
                                          nbr_entries,         &
                                          point_connectivity )
 
-  use finterface_description, dummy => yac_fdef_point_connectivity
+  use mo_yac_interface, dummy => yac_fdef_point_connectivity
 
   ! Store the connectivity between points
   !
@@ -485,7 +485,7 @@ subroutine yac_fdef_index_location ( subdomain_id,        &
                                      global_index,        &
                                      global_index_rank )
 
-  use finterface_description, dummy => yac_fdef_index_location
+  use mo_yac_interface, dummy => yac_fdef_index_location
 
   integer, intent (in) :: subdomain_id
   integer, intent (in) :: nbr_entries
@@ -511,7 +511,7 @@ subroutine yac_fdef_field ( field_name,               &
                             num_points_per_subdomain, &
                             field_id )
 
-  use finterface_description, dummy => yac_fdef_field
+  use mo_yac_interface, dummy => yac_fdef_field
 
   !
   ! Definition of coupling fields
@@ -545,7 +545,7 @@ subroutine yac_fput_r4 ( field_id,         &
      &                   info,             &
      &                   ierror )
 
-  use finterface_description, dummy => yac_fput_r4
+  use mo_yac_interface, dummy => yac_fput_r4
 
   integer, intent (in)          :: field_id       !< [IN] field identifier
   integer, intent (in)          :: nbr_hor_points !< [IN] number of horizontal points
@@ -578,7 +578,7 @@ subroutine yac_fput_r8 ( field_id,         &
      &                   info,             &
      &                   ierror )
 
-  use finterface_description, dummy => yac_fput_r8
+  use mo_yac_interface, dummy => yac_fput_r8
 
   integer, intent (in)          :: field_id       !< [IN] field identifier
   integer, intent (in)          :: nbr_hor_points !< [IN] number of horizontal points
@@ -609,7 +609,7 @@ subroutine yac_fget_r4 ( field_id,         &
      &                   info,             &
      &                   ierror )
 
-  use finterface_description, dummy => yac_fget_r4
+  use mo_yac_interface, dummy => yac_fget_r4
 
   integer, intent (in)          :: field_id       !< [IN] field identifier
   integer, intent (in)          :: nbr_hor_points !< [IN] number of horizontal points
@@ -644,7 +644,7 @@ subroutine yac_fget_r8 ( field_id,         &
      &                   info,             &
      &                   ierror )
 
-  use finterface_description, dummy => yac_fget_r8
+  use mo_yac_interface, dummy => yac_fget_r8
 
   integer, intent (in)          :: field_id       !< [IN] field identifier
   integer, intent (in)          :: nbr_hor_points !< [IN] number of horizontal points
@@ -668,7 +668,7 @@ end subroutine yac_fget_r8
 
 subroutine yac_fget_localcomm ( local_communicator, comp_id )
 
-   use finterface_description, dummy => yac_fget_localcomm
+   use mo_yac_interface, dummy => yac_fget_localcomm
 
    integer, intent (out) :: local_communicator
    integer, intent (in)  :: comp_id
@@ -681,7 +681,7 @@ end subroutine yac_fget_localcomm
 
 subroutine yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
 
-   use finterface_description, dummy => yac_fsearch
+   use mo_yac_interface, dummy => yac_fsearch
 
    integer, intent (in)  :: nbr_comps
    integer, intent (in)  :: comp_ids(nbr_comps)
@@ -697,7 +697,7 @@ end subroutine yac_fsearch
 
 subroutine yac_fget_nbr_fields ( nbr_fields )
 
-   use finterface_description, dummy => yac_fget_nbr_fields
+   use mo_yac_interface, dummy => yac_fget_nbr_fields
 
    integer, intent (out) :: nbr_fields
 
@@ -709,7 +709,7 @@ end subroutine yac_fget_nbr_fields
 
 subroutine yac_fget_field_ids ( nbr_fields, field_ids )
 
-   use finterface_description, dummy => yac_fget_field_ids
+   use mo_yac_interface, dummy => yac_fget_field_ids
 
    integer, intent (in)  :: nbr_fields
    integer, intent (out) :: field_ids(nbr_fields)
