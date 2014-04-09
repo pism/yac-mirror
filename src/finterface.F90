@@ -591,8 +591,11 @@ subroutine yac_fput_single_domain_r4 ( field_id,         &
 
   double precision :: send_buffer(nbr_hor_points, nbr_bundles)
 
+  character (len=YAC_MAX_CHARLEN) :: message
+
   if ( nbr_pointsets /= 1 .OR. nbr_subdomains /= 1 ) then
-     call yac_abort_message ( "nbr_pointsets and nbr_subdomains have to be 1", __FILE__, __LINE__ )
+     message = "nbr_pointsets and nbr_subdomains have to be 1"
+     call yac_abort_message ( message , __FILE__, __LINE__ )
   endif
 
   send_buffer = DBLE(send_field)
@@ -655,8 +658,11 @@ subroutine yac_fput_single_domain_r8 ( field_id,         &
   integer, intent (out)         :: info           !< [OUT] returned info
   integer, intent (out)         :: ierror         !< [OUT] returned error
 
+  character (len=YAC_MAX_CHARLEN) :: message
+
   if ( nbr_pointsets /= 1 .OR. nbr_subdomains /= 1 ) then
-     call yac_abort_message ( "nbr_pointsets and nbr_subdomains have to be 1", __FILE__, __LINE__ )
+     message = "nbr_pointsets and nbr_subdomains have to be 1"
+     call yac_abort_message ( message , __FILE__, __LINE__ )
   endif
 
   call yac_cput_ ( field_id,         &
@@ -725,8 +731,11 @@ subroutine yac_fget_single_domain_r4 ( field_id,         &
 
   double precision :: recv_buffer(nbr_hor_points, nbr_bundles)
 
+  character (len=YAC_MAX_CHARLEN) :: message
+
   if ( nbr_pointsets /= 1 .OR. nbr_subdomains /= 1 ) then
-     call yac_abort_message ( "nbr_pointsets and nbr_subdomains have to be 1", __FILE__, __LINE__ )
+     message = "nbr_pointsets and nbr_subdomains have to be 1"
+     call yac_abort_message ( message , __FILE__, __LINE__ )
   endif
 
   call yac_cget_ ( field_id,         &
@@ -789,8 +798,11 @@ subroutine yac_fget_single_domain_r8 ( field_id,         &
   integer, intent (out)          :: info           !< [OUT] returned info
   integer, intent (out)          :: ierror         !< [OUT] returned error
 
+  character (len=YAC_MAX_CHARLEN) :: message
+
   if ( nbr_pointsets /= 1 .OR. nbr_subdomains /= 1 ) then
-     call yac_abort_message ( "nbr_pointsets and nbr_subdomains have to be 1", __FILE__, __LINE__ )
+     message = "nbr_pointsets and nbr_subdomains have to be 1"
+     call yac_abort_message ( message , __FILE__, __LINE__ )
   endif
 
   call yac_cget_ ( field_id,         &
