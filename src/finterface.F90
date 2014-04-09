@@ -569,6 +569,43 @@ subroutine yac_fput_r4 ( field_id,         &
 
 end subroutine yac_fput_r4
 
+subroutine yac_fput_single_domain_r4 ( field_id,         &
+     &                                 nbr_hor_points,   &
+     &                                 nbr_bundles,      &
+     &                                 nbr_pointsets,    &
+     &                                 nbr_subdomains,   &
+     &                                 send_field,       &
+     &                                 info,             &
+     &                                 ierror )
+
+  use mo_yac_interface, dummy => yac_fput_single_domain_r4
+
+  integer, intent (in)          :: field_id       !< [IN] field identifier
+  integer, intent (in)          :: nbr_hor_points !< [IN] number of horizontal points
+  integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
+  integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
+  integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+  real, intent (in)             :: send_field(nbr_hor_points, nbr_bundles) !< [IN] returned field
+  integer, intent (out)         :: info           !< [OUT] returned info
+  integer, intent (out)         :: ierror         !< [OUT] returned error
+
+  double precision :: send_buffer(nbr_hor_points, nbr_bundles)
+
+  if ( nbr_pointsets /= 1 .OR. nbr_subdomains /= 1 ) then
+     call yac_abort_message ( "nbr_pointsets and nbr_subdomains have to be 1", __FILE__, __LINE__ )
+  endif
+
+  send_buffer = DBLE(send_field)
+
+  call yac_cput_ ( field_id,         &
+     &             nbr_hor_points,   &
+     &             nbr_bundles,      &
+     &             send_buffer,      &
+     &             info,             &
+     &             ierror )
+
+end subroutine yac_fput_single_domain_r4
+
 subroutine yac_fput_r8 ( field_id,         &
      &                   nbr_hor_points,   &
      &                   nbr_bundles,      &
@@ -597,6 +634,39 @@ subroutine yac_fput_r8 ( field_id,         &
      &             ierror )
 
 end subroutine yac_fput_r8
+
+subroutine yac_fput_single_domain_r8 ( field_id,         &
+     &                                 nbr_hor_points,   &
+     &                                 nbr_bundles,      &
+     &                                 nbr_pointsets,    &
+     &                                 nbr_subdomains,   &
+     &                                 send_field,       &
+     &                                 info,             &
+     &                                 ierror )
+
+  use mo_yac_interface, dummy => yac_fput_single_domain_r8
+
+  integer, intent (in)          :: field_id       !< [IN] field identifier
+  integer, intent (in)          :: nbr_hor_points !< [IN] number of horizontal points
+  integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
+  integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
+  integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+  double precision, intent (in) :: send_field(nbr_hor_points, nbr_bundles) !< [IN] returned field
+  integer, intent (out)         :: info           !< [OUT] returned info
+  integer, intent (out)         :: ierror         !< [OUT] returned error
+
+  if ( nbr_pointsets /= 1 .OR. nbr_subdomains /= 1 ) then
+     call yac_abort_message ( "nbr_pointsets and nbr_subdomains have to be 1", __FILE__, __LINE__ )
+  endif
+
+  call yac_cput_ ( field_id,         &
+     &             nbr_hor_points,   &
+     &             nbr_bundles,      &
+     &             send_field,       &
+     &             info,             &
+     &             ierror )
+
+end subroutine yac_fput_single_domain_r8
 
 ! ---------------------------------- get -------------------------------
 
@@ -631,9 +701,44 @@ subroutine yac_fget_r4 ( field_id,         &
 
   recv_field = REAL(recv_buffer)
 
-
-
 end subroutine yac_fget_r4
+
+subroutine yac_fget_single_domain_r4 ( field_id,         &
+     &                                 nbr_hor_points,   &
+     &                                 nbr_bundles,      &
+     &                                 nbr_pointsets,    &
+     &                                 nbr_subdomains,   &
+     &                                 recv_field,       &
+     &                                 info,             &
+     &                                 ierror )
+
+  use mo_yac_interface, dummy => yac_fget_single_domain_r4
+
+  integer, intent (in)          :: field_id       !< [IN] field identifier
+  integer, intent (in)          :: nbr_hor_points !< [IN] number of horizontal points
+  integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
+  integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
+  integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+  real, intent (out)            :: recv_field(nbr_hor_points, nbr_bundles) !< [OUT] returned field
+  integer, intent (out)         :: info           !< [OUT] returned info
+  integer, intent (out)         :: ierror         !< [OUT] returned error
+
+  double precision :: recv_buffer(nbr_hor_points, nbr_bundles)
+
+  if ( nbr_pointsets /= 1 .OR. nbr_subdomains /= 1 ) then
+     call yac_abort_message ( "nbr_pointsets and nbr_subdomains have to be 1", __FILE__, __LINE__ )
+  endif
+
+  call yac_cget_ ( field_id,         &
+     &             nbr_hor_points,   &
+     &             nbr_bundles,      &
+     &             recv_buffer,      &
+     &             info,             &
+     &             ierror )
+
+  recv_field = REAL(recv_buffer)
+
+end subroutine yac_fget_single_domain_r4
 
 subroutine yac_fget_r8 ( field_id,         &
      &                   nbr_hor_points,   &
@@ -663,6 +768,39 @@ subroutine yac_fget_r8 ( field_id,         &
      &             ierror )
 
 end subroutine yac_fget_r8
+
+subroutine yac_fget_single_domain_r8 ( field_id,         &
+     &                                 nbr_hor_points,   &
+     &                                 nbr_bundles,      &
+     &                                 nbr_pointsets,    &
+     &                                 nbr_subdomains,   &
+     &                                 recv_field,       &
+     &                                 info,             &
+     &                                 ierror )
+
+  use mo_yac_interface, dummy => yac_fget_single_domain_r8
+
+  integer, intent (in)           :: field_id       !< [IN] field identifier
+  integer, intent (in)           :: nbr_hor_points !< [IN] number of horizontal points
+  integer, intent (in)           :: nbr_bundles    !< [IN] number of vertical level or bundles
+  integer, intent (in)           :: nbr_pointsets  !< [IN] number of point sets
+  integer, intent (in)           :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+  double precision, intent (out) :: recv_field(nbr_hor_points, nbr_bundles) !< [OUT] returned field
+  integer, intent (out)          :: info           !< [OUT] returned info
+  integer, intent (out)          :: ierror         !< [OUT] returned error
+
+  if ( nbr_pointsets /= 1 .OR. nbr_subdomains /= 1 ) then
+     call yac_abort_message ( "nbr_pointsets and nbr_subdomains have to be 1", __FILE__, __LINE__ )
+  endif
+
+  call yac_cget_ ( field_id,         &
+     &             nbr_hor_points,   &
+     &             nbr_bundles,      &
+     &             recv_field,       &
+     &             info,             &
+     &             ierror )
+
+end subroutine yac_fget_single_domain_r8
 
 ! ----------------------------------------------------------------------
 
