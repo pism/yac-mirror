@@ -58,11 +58,10 @@
 
 /* For simplicity we define the same 4 fields that are in the xml file */
 
-const char * fieldName[] = {"conserv_field_atm_oce",
-                            "patch_field_atm_oce",
-                            "conserv_field_oce_atm",
-                            "patch_field_oce_atm"};
-
+extern const char * fieldName[];
+extern const char * xml_filename;
+extern const char * xsd_filename;
+extern const int num_steps;
 
 void read_part_icon_grid_information(const char * filename, int * num_vertices,
                                      int * num_cells, int ** num_vertices_per_cell,
@@ -92,7 +91,7 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_cinit ("coupling_toy.xml", "coupling.xsd");
+  yac_cinit (xml_filename, xsd_filename);
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -164,8 +163,8 @@ int main () {
   y_points = y_vertices;
 
   for (int i = 0; i < num_vertices; ++i) {
-	  x_points[i] *= deg;
-	  y_points[i] *= deg;
+    x_points[i] *= deg;
+    y_points[i] *= deg;
   }
 
   double * x_center, * y_center;
@@ -253,10 +252,15 @@ int main () {
   time = toc-tic;
   printf ("toy-icon-atmosphere: Time for search %f\n", time );
 
+  double * cell_data_field = malloc(num_cells * sizeof(*cell_data_field));
   double * cell_out_conserv_data = malloc(num_cells * sizeof(*cell_out_conserv_data));
   double * cell_out_patch_data = malloc(num_cells * sizeof(*cell_out_patch_data));
   double * cell_in_conserv_data = malloc(num_cells * sizeof(*cell_in_conserv_data));
   double * cell_in_patch_data = malloc(num_cells * sizeof(*cell_in_patch_data));
+  double * cell_in_conserv_err_abs = malloc(num_cells * sizeof(*cell_in_conserv_err_abs));
+  double * cell_in_patch_err_abs = malloc(num_cells * sizeof(*cell_in_patch_err_abs));
+  double * cell_in_conserv_err_rel = malloc(num_cells * sizeof(*cell_in_conserv_err_rel));
+  double * cell_in_patch_err_rel = malloc(num_cells * sizeof(*cell_in_patch_err_rel));
 
   double *point_set_data[1];
   double **domain_data[1] = {point_set_data};
@@ -300,81 +304,119 @@ int main () {
     cell_in_conserv_data[i] = -10;
     cell_in_patch_data[i] = -10;
 
-    cell_out_conserv_data[i] = sin(point.lon * 2) *
-                               cos(point.lat * 3);
-    cell_out_patch_data[i]   = sin(point.lon * 2) *
-                               cos(point.lat * 3);
+    cell_data_field[i] =  sin(point.lon * 2) * cos(point.lat * 3);
   }
-
-  MPI_Barrier(MPI_COMM_WORLD);
-
-  tic=MPI_Wtime();
-
-  point_set_data[0] = cell_out_conserv_data;
-  yac_cput(field_ids[0], 1, 1, domain_data, &info, &err);
-  point_set_data[0] = cell_out_patch_data;
-  yac_cput(field_ids[1], 1, 1, domain_data, &info, &err);
-
-  yac_cget(field_ids[2], 1, 1, &cell_in_conserv_data, &info, &err);
-  yac_cget(field_ids[3], 1, 1, &cell_in_patch_data, &info, &err);
-
-  toc=MPI_Wtime();
-  time = toc-tic;
-  printf ("toy-icon-atmosphere: Time for ping-pong %f\n", time );
-
-  //----------------------------------------------------------
-  // write field to vtk output file
-  //----------------------------------------------------------
-
-  char vtk_filename[32];
-
-  sprintf(vtk_filename, "toy-icon-atmosphere_out_%d.vtk", rank);
+  
+  for ( int i = 0; i < num_cells; ++i ) {
+    if ( cell_mask[i] > 0 ) {
+      cell_out_conserv_data[i] = -99999;
+      cell_out_patch_data[i]   = -99999;
+      cell_in_conserv_data[i]  = -999;
+      cell_in_patch_data[i]    = -999;
+    } else {
+      cell_out_conserv_data[i] = cell_data_field[i];
+      cell_out_patch_data[i]   = cell_data_field[i];
+    }
+  }
 
   double point_data[num_vertices][3];
   for (int i = 0; i < num_vertices; ++i) {
-   LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
+    LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
-  VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-icon-atmosphere_out");
+  for (int step = 0; step < num_steps; ++step) {
 
-  // mask out land points
+    MPI_Barrier(MPI_COMM_WORLD);
 
-  for ( int i = 0; i < num_cells; ++i ) {
-	  if ( cell_mask[i] > 0 ) {
-		  cell_out_conserv_data[i] = -999;
-		  cell_out_patch_data[i]   = -999;
-		  cell_in_conserv_data[i]  = -999;
-		  cell_in_patch_data[i]    = -999;
-	  }
+    tic=MPI_Wtime();
+
+    point_set_data[0] = cell_out_conserv_data;
+    yac_cput(field_ids[0], 1, 1, domain_data, &info, &err);
+    point_set_data[0] = cell_out_patch_data;
+    yac_cput(field_ids[1], 1, 1, domain_data, &info, &err);
+
+    yac_cget(field_ids[2], 1, 1, &cell_in_conserv_data, &info, &err);
+    yac_cget(field_ids[3], 1, 1, &cell_in_patch_data, &info, &err);
+
+    toc=MPI_Wtime();
+    time = toc-tic;
+    printf ("toy-icon-atmosphere: Time for ping-pong %f\n", time );
+
+    //----------------------------------------------------------
+    // compute error
+    //----------------------------------------------------------
+
+    for ( int i = 0; i < num_cells; ++i ) {
+
+      cell_in_conserv_err_abs[i] = fabs(cell_in_conserv_data[i] - cell_data_field[i]);
+      cell_in_patch_err_abs[i] = fabs(cell_in_patch_data[i] - cell_data_field[i]);
+      cell_in_conserv_err_rel[i] = fabs(cell_in_conserv_err_abs[i] / cell_data_field[i]);
+      cell_in_patch_err_rel[i] = fabs(cell_in_patch_err_abs[i] / cell_data_field[i]);
+    }
+
+    //----------------------------------------------------------
+    // write field to vtk output file
+    //----------------------------------------------------------
+
+    char vtk_filename[32];
+
+    sprintf(vtk_filename, "toy-icon-atmosphere_out_%d_%d.vtk", rank, step);
+
+    VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-icon-atmosphere_out");
+
+    // mask out land points
+
+    vtk_write_point_data(vtk_file, (double *)point_data, num_vertices);
+
+    vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
+                        (unsigned*)num_vertices_per_cell, num_cells);
+    vtk_write_point_scalars_int(vtk_file, global_corner_id_rank, num_vertices,
+                                "vertex_is_on_rank");
+    vtk_write_point_scalars_int(vtk_file, global_corner_id, num_vertices,
+                                "global_corner_id");
+    vtk_write_cell_scalars_int(vtk_file, global_cell_id_rank, num_cells,
+                               "cell_is_on_rank");
+    vtk_write_cell_scalars_int(vtk_file, global_cell_id, num_cells,
+                               "global_cell_id");
+    vtk_write_cell_scalars_int(vtk_file, cell_mask, num_cells, "mask");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
+    vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
+    vtk_write_cell_scalars_double(vtk_file, cell_out_patch_data, num_cells, "cell_out_patch");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_err_abs, num_cells, "cell_in_conserv_err_abs");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_patch_err_abs, num_cells, "cell_in_patch_err_abs");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_err_rel, num_cells, "cell_in_conserv_err_rel");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_patch_err_rel, num_cells, "cell_in_patch_err_rel");
+    vtk_close(vtk_file);
+
+    for ( int i = 0; i < num_cells; ++i ) {
+      if ( cell_mask[i] > 0 ) {
+        cell_out_conserv_data[i] = -99999;
+        cell_out_patch_data[i]   = -99999;
+        cell_in_conserv_data[i]  = -999;
+        cell_in_patch_data[i]    = -999;
+      } else {
+        cell_out_conserv_data[i] = cell_in_conserv_data[i];
+        cell_out_patch_data[i]   = cell_in_patch_data[i];
+        cell_in_conserv_data[i] = -10;
+        cell_in_patch_data[i] = -10;
+      }
+    }
   }
-
-  vtk_write_point_data(vtk_file, (double *)point_data, num_vertices);
-
-  vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
-                      (unsigned*)num_vertices_per_cell, num_cells);
-  vtk_write_point_scalars_int(vtk_file, global_corner_id_rank, num_vertices,
-                              "vertex_is_on_rank");
-  vtk_write_point_scalars_int(vtk_file, global_corner_id, num_vertices,
-                              "global_corner_id");
-  vtk_write_cell_scalars_int(vtk_file, global_cell_id_rank, num_cells,
-                             "cell_is_on_rank");
-  vtk_write_cell_scalars_int(vtk_file, global_cell_id, num_cells,
-                             "global_cell_id");
-  vtk_write_cell_scalars_int(vtk_file, cell_mask, num_cells, "mask");
-  vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
-  vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
-  vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
-  vtk_write_cell_scalars_double(vtk_file, cell_out_patch_data, num_cells, "cell_out_patch");
-  vtk_close(vtk_file);
 
   yac_cfinalize();
 
   MPI_Finalize();
 
+  free(cell_in_patch_err_rel);
+  free(cell_in_conserv_err_rel);
+  free(cell_in_patch_err_abs);
+  free(cell_in_conserv_err_abs);
   free(cell_in_conserv_data);
   free(cell_in_patch_data);
   free(cell_out_conserv_data);
   free(cell_out_patch_data);
+  free(cell_data_field);
 
   return EXIT_SUCCESS;
 

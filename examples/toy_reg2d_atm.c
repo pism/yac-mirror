@@ -54,10 +54,10 @@
 
 /* For simplicity we define the same 4 fields that are in the xml file */
 
-const char * fieldName[] = {"conserv_field_atm_oce",
-                            "patch_field_atm_oce",
-                            "conserv_field_oce_atm",
-                            "patch_field_oce_atm"};
+extern const char * fieldName[];
+extern const char * xml_filename;
+extern const char * xsd_filename;
+extern const int num_steps;
 
 void compute_reg2d_decomp(int num_points[2], int total_num_procs, int * num_procs);
 
@@ -80,7 +80,7 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_cinit ("coupling_toy.xml", "coupling.xsd");
+  yac_cinit (xml_filename, xsd_filename);
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -385,31 +385,10 @@ int main () {
     cell_out_patch_data[i] = sin(curr_x * 2 * rad) *
                              cos(curr_y * 3 * rad);
 
-    cell_in_conserv_data[i] = -1;
-    cell_in_patch_data[i]   = -1;
+    cell_in_conserv_data[i] = -10;
+    cell_in_patch_data[i]   = -10;
   }
-
-
-  MPI_Barrier(MPI_COMM_WORLD);
   
-  tic=MPI_Wtime();
-
-  point_set_data[0] = cell_out_conserv_data;
-  yac_cput(field_ids[0], 1, 1, domain_data, &info, &err);
-  point_set_data[0] = cell_out_patch_data;
-  yac_cput(field_ids[1], 1, 1, domain_data, &info, &err);
-
-  yac_cget(field_ids[2], 1, 1, &cell_in_conserv_data, &info, &err);
-  yac_cget(field_ids[3], 1, 1, &cell_in_patch_data, &info, &err);
-
-  toc=MPI_Wtime();
-  time = toc-tic;
-  printf ("toy-reg2d-atmosphere: Time for ping-pong %f\n", time );
-
-  //----------------------------------------------------------
-  // write field to vtk output file
-  //----------------------------------------------------------
-
   double * point_data = malloc(nbr_points[0] * nbr_points[1] * 3 * sizeof(*point_data));
   for (int i = 0; i < nbr_points[1]; ++i) {
     for (int j = 0; j < nbr_points[0]; ++j) {
@@ -418,28 +397,58 @@ int main () {
     }
   }
 
-  char vtk_filename[32];
+  for (int step = 0; step < num_steps; ++step) {
 
-  sprintf(vtk_filename, "toy-reg2d-atmosphere_out_%d.vtk", rank);
+    MPI_Barrier(MPI_COMM_WORLD);
+    
+    tic=MPI_Wtime();
 
-  VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-reg2d-atmosphere_out");
-  vtk_write_point_data(vtk_file, point_data, nbr_points[0]*nbr_points[1]);
-  vtk_write_cell_data(vtk_file, cell_corners, num_points_per_cell, num_cells);
-  vtk_write_point_scalars_int(vtk_file, local_global_corner_id_rank,
-                              nbr_points[0]*nbr_points[1], "vertex_is_on_rank");
-  vtk_write_point_scalars_int(vtk_file, local_global_corner_id,
-                              nbr_points[0]*nbr_points[1], "global_corner_id");
-  vtk_write_cell_scalars_int(vtk_file, local_global_cell_id_rank, num_cells,
-                             "cell_is_on_rank");
-  vtk_write_cell_scalars_int(vtk_file, local_global_cell_id, num_cells,
-                             "global_cell_id");
+    point_set_data[0] = cell_out_conserv_data;
+    yac_cput(field_ids[0], 1, 1, domain_data, &info, &err);
+    point_set_data[0] = cell_out_patch_data;
+    yac_cput(field_ids[1], 1, 1, domain_data, &info, &err);
 
-  vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
-  vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
-  vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
-  vtk_write_cell_scalars_double(vtk_file, cell_out_patch_data, num_cells, "cell_out_patch");
+    yac_cget(field_ids[2], 1, 1, &cell_in_conserv_data, &info, &err);
+    yac_cget(field_ids[3], 1, 1, &cell_in_patch_data, &info, &err);
 
-  vtk_close(vtk_file);
+    toc=MPI_Wtime();
+    time = toc-tic;
+    printf ("toy-reg2d-atmosphere: Time for ping-pong %f\n", time );
+
+    //----------------------------------------------------------
+    // write field to vtk output file
+    //----------------------------------------------------------
+
+    char vtk_filename[32];
+
+    sprintf(vtk_filename, "toy-reg2d-atmosphere_out_%d_%d.vtk", rank, step);
+
+    VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-reg2d-atmosphere_out");
+    vtk_write_point_data(vtk_file, point_data, nbr_points[0]*nbr_points[1]);
+    vtk_write_cell_data(vtk_file, cell_corners, num_points_per_cell, num_cells);
+    vtk_write_point_scalars_int(vtk_file, local_global_corner_id_rank,
+                                nbr_points[0]*nbr_points[1], "vertex_is_on_rank");
+    vtk_write_point_scalars_int(vtk_file, local_global_corner_id,
+                                nbr_points[0]*nbr_points[1], "global_corner_id");
+    vtk_write_cell_scalars_int(vtk_file, local_global_cell_id_rank, num_cells,
+                               "cell_is_on_rank");
+    vtk_write_cell_scalars_int(vtk_file, local_global_cell_id, num_cells,
+                               "global_cell_id");
+
+    vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
+    vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
+    vtk_write_cell_scalars_double(vtk_file, cell_out_patch_data, num_cells, "cell_out_patch");
+
+    vtk_close(vtk_file);
+
+    for ( int i = 0; i < num_cells; ++i ) {
+      cell_out_conserv_data[i] = cell_in_conserv_data[i];
+      cell_out_patch_data[i]   = cell_in_patch_data[i];
+      cell_in_conserv_data[i] = -10;
+      cell_in_patch_data[i]   = -10;
+    }
+  }
 
   yac_cfinalize();
 
