@@ -439,8 +439,8 @@ tri_area(double u[3], double v[3], double w[3]) {
   // the tolerance value is determined empirically
   if ((a + (b - c)) < c * 1e-14) return 0.0;
 
-  long double t = tan(0.25 * (a + (b + c))) * tan(0.25 * (c - (a - b))) *
-                  tan(0.25 * (c + (a - b))) * tan(0.25 * (a + (b - c)));
+  double t = tan(0.25 * (a + (b + c))) * tan(0.25 * (c - (a - b))) *
+             tan(0.25 * (c + (a - b))) * tan(0.25 * (a + (b - c)));
 
   return fabs(4.0 * atan(sqrt(fabs(t))));
 }
