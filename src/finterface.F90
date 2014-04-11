@@ -764,8 +764,12 @@ subroutine yac_fget_r8 ( field_id,         &
   integer, intent (in)          :: nbr_hor_points !< [IN] number of horizontal points
   integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
   integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
-  integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
-  double precision, intent (out):: recv_field(nbr_hor_points, nbr_bundles, nbr_pointsets, nbr_subdomains) !< [OUT] returned field
+  integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from
+                                                  !< corresponding yac_fconnect_subdomains call
+  double precision, intent (out):: recv_field(nbr_hor_points, &
+    &                                         nbr_bundles, &
+    &                                         nbr_pointsets, &
+    &                                         nbr_subdomains) !< [OUT] returned field
   integer, intent (out)         :: info           !< [OUT] returned info
   integer, intent (out)         :: ierror         !< [OUT] returned error
 
@@ -793,7 +797,8 @@ subroutine yac_fget_single_domain_r8 ( field_id,         &
   integer, intent (in)           :: nbr_hor_points !< [IN] number of horizontal points
   integer, intent (in)           :: nbr_bundles    !< [IN] number of vertical level or bundles
   integer, intent (in)           :: nbr_pointsets  !< [IN] number of point sets
-  integer, intent (in)           :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+  integer, intent (in)           :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from
+                                                   !<      corresponding yac_fconnect_subdomains call
   double precision, intent (out) :: recv_field(nbr_hor_points, nbr_bundles) !< [OUT] returned field
   integer, intent (out)          :: info           !< [OUT] returned info
   integer, intent (out)          :: ierror         !< [OUT] returned error
