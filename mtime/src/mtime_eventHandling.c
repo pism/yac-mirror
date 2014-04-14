@@ -670,7 +670,7 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
 
 
   /* Check if trigger time is now. */
-  if( !(event->triggerCurrentEvent) && isTriggerTimeInRange(current_dt, event->triggerNextEventDateTime, plus_slack_local, minus_slack_local) == equal_to)
+  if(isTriggerTimeInRange(current_dt, event->triggerNextEventDateTime, plus_slack_local, minus_slack_local) == equal_to)
     {
       /* If current Datetime is equal to next trigger datetime, Event is active. */
 
@@ -678,17 +678,17 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
       /* If the event being triggred is the first event to be triggered, it is all of FirstIn*  */
       /* If previous triggered event had a different day/month/year, this event must be FirstIn* */
       if( (event->nextEventIsFirst == true) || (iseventNextInNextDays(event) == true))
-	{
-	  event->eventisFirstInDay = true;
-	}
-      if( (event->nextEventIsFirst == true)  || (iseventNextInNextMonths(event) == true))
-	{
-	  event->eventisFirstInMonth = true;
-	}
-      if( (event->nextEventIsFirst == true)  || (iseventNextInNextYears(event) == true))
-	{
-	  event->eventisFirstInYear = true;
-	}
+      {
+        event->eventisFirstInDay = true;
+      }
+          if( (event->nextEventIsFirst == true)  || (iseventNextInNextMonths(event) == true))
+      {
+        event->eventisFirstInMonth = true;
+      }
+          if( (event->nextEventIsFirst == true)  || (iseventNextInNextYears(event) == true))
+      {
+        event->eventisFirstInYear = true;
+      }
 
       struct _datetime* tmp_dt = newDateTime(initDummyDTString);
       /* Set previous-triggered-datetime to now. */
@@ -702,7 +702,7 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
                  ( cmp_val_flag = isTriggerTimeInRange ( addTimeDeltaToDateTime(current_dt, event->eventInterval,tmp_dt), 
                                                          event->eventLastDateTime, 
                                                          plus_slack_local,
-							 minus_slack_local
+                                                         minus_slack_local
                                                        )
                  ) == greater_than 
                )
@@ -720,16 +720,16 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
       /* If the future event (not the current event being triggered) has a different day/month/year, current event must be LastIn*.
          Notice that triggerNextEventDateTime is now the FUTURE event after the update above. */
       if(
-	      (	event->eventLastDateTime 
-		&& 
-		(cmp_val_flag == greater_than)
-	      ) 
-	      || 
-	      (iseventNextInNextDays(event) == true)
+              ( event->eventLastDateTime 
+                && 
+                (cmp_val_flag == greater_than)
+              ) 
+              || 
+              (iseventNextInNextDays(event) == true)
         )
-	{
-	  event->eventisLastInDay = true;
-	}
+      {
+        event->eventisLastInDay = true;
+      }
       
       if(
               ( event->eventLastDateTime 
@@ -738,9 +738,9 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
               )
               ||
               (iseventNextInNextMonths(event) == true))
-	{
-	  event->eventisLastInMonth = true;
-	}
+      {
+        event->eventisLastInMonth = true;
+      }
 
       if(
               ( event->eventLastDateTime 
@@ -749,9 +749,9 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
               )
               || 
               (iseventNextInNextYears(event) == true))
-	{
-	  event->eventisLastInYear = true;
-	}
+      {
+        event->eventisLastInYear = true;
+      }
 
       /* Reset indicating this is no longer true. */
       event->nextEventIsFirst = false;
