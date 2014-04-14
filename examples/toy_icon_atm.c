@@ -358,7 +358,7 @@ int main () {
     // write field to vtk output file
     //----------------------------------------------------------
 
-    char vtk_filename[32];
+    char vtk_filename[36];
 
     sprintf(vtk_filename, "toy-icon-atmosphere_out_%d_%d.vtk", rank, step);
 
