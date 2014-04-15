@@ -469,8 +469,8 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 
   event_init(&(curr_transient->event_id));
   event_add(curr_transient->event_id,
-            yac_xml_get_coupling_period(couple_idx, transient_idx),
             yac_xml_get_source_timestep(couple_idx, transient_idx),
+            yac_xml_get_coupling_period(couple_idx, transient_idx),
             time_unit,
             yac_xml_get_coupling_lag(couple_idx, transient_idx),
             reduction_operation,
