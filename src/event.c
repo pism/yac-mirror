@@ -238,7 +238,7 @@ int event_check ( int event_id ) {
 		                      event->dummy_time_step,
 		                      event->dummy_time_step ) != 0 ) {
 
-	  #ifdef VERBOSE
+#ifdef VERBOSE
      printf ("event check for event ID %d delivers COUPLING\n", event_id );
 #endif
      event->action = COUPLING;
