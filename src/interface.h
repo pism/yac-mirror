@@ -5,7 +5,7 @@
  * ... currently with support of a Fortran user interface via \ref cfortran.h
  *
  * For a detailed description of the Fortran interface please see
- * \ref finterface_description.F90 and \ref finterface.F90 
+ * \ref mo_yac_interface.F90 and \ref finterface.F90 
  *
  * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
