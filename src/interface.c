@@ -780,6 +780,7 @@ void yac_cget ( int const field_id,
   if ( action == NONE ) {
     *info = 0;
     *ierr = 0;
+
     return;
   }
 
@@ -953,6 +954,7 @@ void yac_cput ( int const field_id,
 
       put_field ( interpolation, send_field );
 
+      *info = COUPLING;
       *ierr = 0;
 
       return;
@@ -1007,6 +1009,8 @@ void yac_cput ( int const field_id,
 
     put_field ( interpolation, send_field_acc );
 
+    *info = COUPLING;
+
   /* --------------------------------------------------------------------
      Initialise memory for the next accumulation
      -------------------------------------------------------------------- */
@@ -1017,6 +1021,7 @@ void yac_cput ( int const field_id,
   free (num_points);
 
   *ierr = 0;
+
   return;
 }
 
