@@ -296,11 +296,15 @@ int main () {
 
     point_set_data[0] = cell_out_conserv_data;
     yac_cput(field_ids[2], 1, 1, domain_data, &info, &err);
+    if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
     point_set_data[0] = cell_out_patch_data;
     yac_cput(field_ids[3], 1, 1, domain_data, &info, &err);
+    if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
 
     yac_cget(field_ids[0], 1, 1, &cell_in_conserv_data, &info, &err);
+    if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
     yac_cget(field_ids[1], 1, 1, &cell_in_patch_data, &info, &err);
+    if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
 
     toc=MPI_Wtime();
     time = toc-tic;
