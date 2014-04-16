@@ -52,28 +52,12 @@ static double const tol = 1.0e-12;
 // switching the points a and b of the edge give the following result:
 // a->b == -(b-a)
 // (exeption: if the edge is a meridian the result in always 0)
-static int edge_direction(struct edge edge) {
+static inline int edge_direction(double * a, double * b) {
 
-   // check if the edge is a meridian
-   if (fabs(M_PI_2 - fabs(edge.points[0].lat)) < tol ||
-       fabs(M_PI_2 - fabs(edge.points[1].lat)) < tol ||
-       fabs(get_angle(edge.points[0].lon, edge.points[1].lon)) < tol)
-      return 0;
+   double cross_ab_2 = a[0] * b[1] - a[1] * b[0];
 
-   return (get_angle(edge.points[0].lon, edge.points[1].lon) > 0.0) ? 1 : -1;
+   return (cross_ab_2 > - tol) - (cross_ab_2 < tol);
 }
-
-// MoHa: currently not in use
-// static int edge_direction2(struct point a, struct point b) {
-
-   // // check if the edge is a meridian
-   // if (fabs(M_PI_2 - fabs(a.lat)) < tol ||
-       // fabs(M_PI_2 - fabs(b.lat)) < tol ||
-       // fabs(get_angle(a.lon, b.lon)) < tol)
-      // return 0;
-
-   // return (get_angle(a.lon, b.lon) > 0.0) ? 1 : -1;
-// }
 
 static inline void get_edge(struct grid_cell const cell, unsigned edge_index,
                             struct edge * edge, double ** a, double ** b) {
@@ -188,7 +172,7 @@ int point_in_cell2 (struct point point, double point_coords[3],
          // case 1 and 2 result in no change to through_cell_corner
          // case 3 result in an in/decrease of through_cell_corner by 2
 
-         through_cell_corner += edge_direction(cell_edge);
+         through_cell_corner += edge_direction(a, b);
       } else {
 
          //standard case -> we crossed an edge
