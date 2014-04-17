@@ -130,19 +130,21 @@ int point_in_cell2 (struct point point, double point_coords[3],
       ret_value = intersect_vec(cell.edge_type[i], a, b, LON_CIRCLE,
                                 point_coords, second_point, p, q);
 
-      if (ret_value == -1) continue;
+      // if both edges do not intersect
+      if ((ret_value == -1) || (ret_value == 0)) continue;
 
-      double * intersection;
+      // if p is not the intersection point of both edges
+      if ((ret_value & ((1 << 0) + (1 << 2))) != (1 << 0) + (1 << 2)) {
 
-      if ((ret_value & ((1 << 0) + (1 << 2))) == (1 << 0) + (1 << 2)) {
-         intersection = p;
-      } else if ((ret_value & ((1 << 1) + (1 << 3))) == (1 << 1) + (1 << 3)) {
-         intersection = q;
-      } else
-         continue;
+         // if q is the intersection point of both edges
+         if ((ret_value & ((1 << 1) + (1 << 3))) == (1 << 1) + (1 << 3))
+            p[0] = q[0], p[1] = q[1], p[2] = q[2];
+         else
+            continue;
+      }
 
       // if the intersection is the point itself
-      if (points_are_identically(point_coords, intersection))
+      if (points_are_identically(point_coords, p))
          return 1;
 
       //----------
@@ -152,8 +154,8 @@ int point_in_cell2 (struct point point, double point_coords[3],
       // 2: the point edge only touched an outer corner of the cell -> does not switch in/outside
       // 3: the point edge entered/left the cell through a corner -> switch in/outside
       //---------
-      if ((points_are_identically(intersection, a)) ||
-          (points_are_identically(intersection, b))) {
+      if ((points_are_identically(p, a)) ||
+          (points_are_identically(p, b))) {
 
          // check the direction of the cell edge (edge can have a positive or
          // negative direction in terms of longitudes)
