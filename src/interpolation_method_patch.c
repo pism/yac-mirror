@@ -125,9 +125,9 @@ struct interpolation_method_patch {
   int gauss_order;
   unsigned extend_source_patch;
   unsigned allow_extrapolation;
+  unsigned use_source_mask;
   unsigned points_idx;
   struct interpolation_method_data_request ** data_request;
-  enum interpolation_method_patch_mask_handing mask_handling;
   struct interpolation_method_patch_tags tags;
 };
 
@@ -204,18 +204,19 @@ static void generate_tag_string ( char * buf, size_t buffer_size,
                                   char const * field_name,
                                   int points_idx,
                                   int unique_interpolation_method_id,
-				  int polynom_order,
-				  int gauss_order,
+                                  int polynom_order,
+                                  int gauss_order,
                                   unsigned extend_source_patch,
                                   unsigned allow_extrapolation,
+                                  unsigned use_source_mask,
                                   char const * tag_str) {
 
   int ret_val;
-  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%d%d%s", tag_base_str,
+  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%d%d%d%s", tag_base_str,
                        source_domain_name, target_domain_name, field_name,
                        points_idx, unique_interpolation_method_id,
                        polynom_order, gauss_order, extend_source_patch,
-                       allow_extrapolation, tag_str );
+                       allow_extrapolation, use_source_mask, tag_str );
 
   if ( ret_val < 0 || ret_val >= buffer_size )
     abort_message ( "ERROR(generate_tag_string): truncation", __FILE__, __LINE__ );
@@ -264,6 +265,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
                        + 10      // for unique_method_id
                        + 20      // for polynom and gauss order
                        + 20      // for extend and extrapolation
+                       + 10      // for use of source mask
                        +  1;     // for '\0'
 
    char * str_buf;
@@ -273,8 +275,9 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
-			 method->polynom_order, method->gauss_order,
-			 method->allow_extrapolation, method->extend_source_patch,
+                         method->polynom_order, method->gauss_order,
+                         method->allow_extrapolation, method->extend_source_patch,
+                         method->use_source_mask,
                          str_header1_exchange );
 
    method->tags.header1_exchange = get_unique_comm_tag(comm, str_buf);
@@ -282,8 +285,9 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
-			 method->polynom_order, method->gauss_order,
-			 method->allow_extrapolation, method->extend_source_patch,
+                         method->polynom_order, method->gauss_order,
+                         method->allow_extrapolation, method->extend_source_patch,
+                         method->use_source_mask,
                          str_header2_exchange );
 
    method->tags.header2_exchange = get_unique_comm_tag(comm, str_buf);
@@ -291,8 +295,9 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
-			 method->polynom_order, method->gauss_order,
-			 method->allow_extrapolation, method->extend_source_patch,
+                         method->polynom_order, method->gauss_order,
+                         method->allow_extrapolation, method->extend_source_patch,
+                         method->use_source_mask,
                          str_global_id_exchange );
 
    method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
@@ -300,8 +305,9 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
-			 method->polynom_order, method->gauss_order,
-			 method->allow_extrapolation, method->extend_source_patch,
+                         method->polynom_order, method->gauss_order,
+                         method->allow_extrapolation, method->extend_source_patch,
+                         method->use_source_mask,
                          str_patch_cells_exchange );
 
    method->tags.patch_cells_exchange = get_unique_comm_tag(comm, str_buf);
@@ -309,8 +315,9 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
-			 method->polynom_order, method->gauss_order,
-			 method->allow_extrapolation, method->extend_source_patch,
+                         method->polynom_order, method->gauss_order,
+                         method->allow_extrapolation, method->extend_source_patch,
+                         method->use_source_mask,
                          str_accepts_exchange );
 
    method->tags.accepts_exchange = get_unique_comm_tag(comm, str_buf);
@@ -328,7 +335,7 @@ new_interpolation_method_patch_mask ( struct global_search * search,
                                       unsigned extend_source_patch,
                                       unsigned allow_extrapolation,
                                       unsigned points_idx,
-                                      enum interpolation_method_patch_mask_handing mask_handling ) {
+                                      unsigned use_source_mask ) {
 
   // ensure that field has the right cell data
 
@@ -347,7 +354,7 @@ new_interpolation_method_patch_mask ( struct global_search * search,
   method->field = field;
   method->finish_callback = NULL;
   method->finish_user_data = NULL;
-  method->mask_handling = mask_handling;
+  method->use_source_mask = use_source_mask;
   method->points_idx = points_idx;
   method->polynom_order = polynom_order;
   method->gauss_order = gauss_order;
@@ -372,10 +379,12 @@ new_interpolation_method_patch ( struct global_search * search,
                                  unsigned allow_extrapolation,
                                  unsigned points_idx ) {
 
-  return new_interpolation_method_patch_mask(search, field,
-                                             polynom_order, gauss_order,
-                                             extend_source_patch, allow_extrapolation,
-                                             points_idx, PATCH_IGNORE);
+	unsigned use_source_mask = 1;
+
+    return new_interpolation_method_patch_mask ( search, field,
+                                                 polynom_order, gauss_order,
+                                                 extend_source_patch, allow_extrapolation,
+                                                 points_idx, use_source_mask );
 }
 
 // -----------------------------------------------------------------------------
@@ -1640,8 +1649,10 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
        unsigned points_idx = method_patch->points_idx;
 
-       int use_mask = (masks != NULL) && (masks[src_subdomain_idx] != NULL) &&
-             (masks[src_subdomain_idx][points_idx] != NULL);
+       int use_mask = method_patch->use_source_mask &&
+                      (masks != NULL) &&
+                      (masks[src_subdomain_idx] != NULL) &&
+                      (masks[src_subdomain_idx][points_idx] != NULL);
 
        for ( j = 0; j < num_overlapping_src_cells; ++j ) {
 
