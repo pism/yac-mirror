@@ -29,6 +29,7 @@
  * You should have received a copy of the GNU General Public License
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
+
 #include <stdlib.h>
 #include <string.h>
 #ifdef DEBUG
@@ -40,7 +41,6 @@
 #include "utils.h"
 #include "ensure_array_size.h"
 #include "global_search.h"
-
 
 static void
 field_interpolation_tgt_enddef(struct field_interpolation * interpolation);
@@ -255,36 +255,6 @@ receive_interpolation_results_callback(struct communicator * comm,
    free(search_data);
 }
 
-static void insertion_sort(unsigned element, unsigned * a, unsigned * curr_length) {
-
-   unsigned i, j;
-
-   if (*curr_length > 0) {
-
-      for (i = 0; i < *curr_length; ++i)
-         if (a[i] >= element) break;
-
-      // if the element is already in the array
-      if ((i != *curr_length) && (a[i] == element)) return;
-
-      // copy new element into array and move bigger elements one position up
-      for (j = *curr_length; j > i; --j) {
-
-         a[j] = a[j-1];
-      }
-
-      a[i] = element;
-
-      // increase array length indicator
-      ++(*curr_length);
-
-   } else {
-
-      a[0] = element;
-      *curr_length = 1;
-   }
-}
-
 static void
 pack_points_data_cell(double ** point_coords, int ** global_ids,
                       unsigned * num_points_to_send, struct global_search * search,
@@ -375,6 +345,11 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
    }
 }
 
+static int compare_int(const void * a, const void * b) {
+
+  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+}
+
 /**
  * packs CORNER or EDGE point data, of points that might be able to be interpolated
  * by the  specified source process (defined by rank), of the local target process
@@ -392,10 +367,11 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
                              struct mask *** masks, unsigned points_idx, unsigned rank) {
 
    unsigned num_subdomains;
+   struct domain * domain = get_local_domain(search);
 
-   num_subdomains = get_num_subdomains(get_local_domain(search));
+   num_subdomains = get_num_subdomains(domain);
 
-   unsigned i, j, k;
+   unsigned i, j;
 
    unsigned * local_ids = NULL; // local corner or edge ids
    unsigned local_ids_array_size = 0;
@@ -436,7 +412,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
       struct grid * grid;
 
-      grid = get_subdomain_grid(*get_local_domain(search), i);
+      grid = get_subdomain_grid(*domain, i);
 
       for (j = 0; j < num_matching_local_cell_ids; ++j) {
 
@@ -454,11 +430,61 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
          ENSURE_ARRAY_SIZE(local_ids, local_ids_array_size,
                            num_local_ids + curr_num_points);
 
-         for (k = 0; k < curr_num_points; ++k)
-            if (!is_halo_value(get_local_domain(search), i, point_location,
-                               curr_local_ids[k], NULL))
-               insertion_sort(curr_local_ids[k], local_ids,
-                              &num_local_ids);
+         memcpy(local_ids + num_local_ids, curr_local_ids,
+                curr_num_points * sizeof(*curr_local_ids));
+
+         num_local_ids += curr_num_points;
+      }
+
+      // sort local_ids
+      yac_mergesort(local_ids, num_local_ids, sizeof(*local_ids), compare_int);
+
+      if (num_local_ids > 0) {
+
+         // remove duplicated points
+         {
+            unsigned curr_pos = 0;
+
+            for (unsigned i = 1; i < num_local_ids; ++i)
+               if (local_ids[curr_pos] != local_ids[i])
+                  local_ids[++curr_pos] = local_ids[i];
+
+            num_local_ids = curr_pos + 1;
+         }
+
+         unsigned const * global_ranks = get_global_ranks(domain, i,
+                                                          point_location);
+         unsigned num_halo_points =
+            get_num_total_halo_points(domain, i, point_location);
+
+         // remove halo points
+         if (num_halo_points > 0 && global_ranks != NULL) {
+
+            unsigned j;
+
+            // find first non-halo point
+            for(j = 0; j < num_local_ids; ++j)
+               if (global_ranks[local_ids[j]] == (unsigned)-1)
+                  break;
+
+            if (j < num_local_ids) {
+
+               unsigned curr_pos = 0;
+
+               if (j > 0) local_ids[0] = local_ids[j];
+
+               for (unsigned i = j + 1; i < num_local_ids; ++i)
+                  if ((local_ids[curr_pos] != local_ids[i]) &&
+                      (global_ranks[local_ids[i]] == (unsigned)-1))
+                     local_ids[++curr_pos] = local_ids[i];
+
+               num_local_ids = curr_pos + 1;
+
+            } else {
+
+               num_local_ids = 0;
+            }
+         }
       }
 
       ENSURE_ARRAY_SIZE(*global_ids, global_ids_array_size,
@@ -471,7 +497,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
       int const * subdomain_global_ids;
 
-      subdomain_global_ids = get_global_ids(get_local_domain(search), i, point_location);
+      subdomain_global_ids = get_global_ids(domain, i, point_location);
 
       if (subdomain_global_ids == NULL)
          abort_message("ERROR(field_interpolation_tgt):global corner or edge ids "
