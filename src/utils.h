@@ -108,6 +108,34 @@ void yac_mergesort(void* base, size_t num, size_t size,
 
 unsigned int hash(const char *str);
 
+/**
+ * remove duplicated entries from a list of integers
+ * @param[in,out] array array containing a sorted (ascending) list of integers
+ * @param[in,out] n     number of entries in array
+ */
+static void inline yac_remove_duplicates_int(int * array, unsigned * n) {
+
+   unsigned const N = *n;
+   unsigned pos = 0;
+
+   if (N == 0) return;
+
+   int prev = array[0];
+
+   for (unsigned i = 1; i < N; ++i) {
+
+      if (array[i] == prev) continue;
+
+      prev = array[i];
+      ++pos;
+
+      if (pos != i)
+         array[pos] = array[i];
+   }
+
+   *n = pos + 1;
+}
+
 /* =======================================================================
    Macros
    ======================================================================= */
