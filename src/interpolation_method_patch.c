@@ -1625,14 +1625,17 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     for ( unsigned src_subdomain_idx = 0; src_subdomain_idx < num_subdomains;
           ++src_subdomain_idx ) {
 
-       ENSURE_ARRAY_SIZE(temp_overlaps, temp_overlaps_size, num_temp_overlaps +
-             source_target_relation->num_overlapping_src_cells_per_subdomain[src_subdomain_idx]);
+       struct dep_list neigh_dep_list;
 
-       struct dep_list neigh_dep_list =
-        get_cell_neigh_dep_list(get_subdomain_grid(*domain, src_subdomain_idx));
+       if (method_patch->extend_source_patch)
+        neigh_dep_list =
+          get_cell_neigh_dep_list(
+            get_subdomain_grid(*domain, src_subdomain_idx));
 
        int const * global_src_ids = get_global_ids ( domain,
              src_subdomain_idx, CELL );
+       unsigned const * global_ranks =
+             get_global_ranks(domain, src_subdomain_idx, CELL);
        const unsigned num_overlapping_src_cells =
              source_target_relation->num_overlapping_src_cells_per_subdomain[src_subdomain_idx];
        const unsigned * overlapping_src_cells =
@@ -1652,39 +1655,46 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
           // Perform mask handling for source cells already here and
           // do not consider halo cells for the weights to avoid duplication
 
-          if (is_halo_value(domain, src_subdomain_idx, CELL,
-                overlapping_src_cells[j], NULL) ) continue;
-          if (use_mask &&
-                masks[src_subdomain_idx][points_idx]->mask[overlapping_src_cells[j]] ) continue;
+          if (((global_ranks == NULL) ||
+               (global_ranks[overlapping_src_cells[j]] == -1)) &&
+              (!use_mask ||
+               !masks[src_subdomain_idx][points_idx]->mask[overlapping_src_cells[j]])) {
 
-          init_grid_cell(&(temp_overlaps[num_temp_overlaps].SourceCell));
+            ENSURE_ARRAY_SIZE(temp_overlaps, temp_overlaps_size,
+              num_temp_overlaps + 1);
 
-          temp_overlaps[num_temp_overlaps].local_cell_id  = overlapping_src_cells[j];
-          temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
-          temp_overlaps[num_temp_overlaps].global_cell_id = global_src_ids[overlapping_src_cells[j]];
-          temp_overlaps[num_temp_overlaps].rank           = comm_rank;
-          ++num_temp_overlaps;
+            temp_overlaps[num_temp_overlaps].local_cell_id  = overlapping_src_cells[j];
+            temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
+            temp_overlaps[num_temp_overlaps].global_cell_id = global_src_ids[overlapping_src_cells[j]];
+            temp_overlaps[num_temp_overlaps].rank           = comm_rank;
+            ++num_temp_overlaps;
+          }
 
           if (method_patch->extend_source_patch) {
 
              unsigned num_neigh =
                    neigh_dep_list.num_deps_per_element[overlapping_src_cells[j]];
-             unsigned const * neigh = get_dependencies_of_element(neigh_dep_list,
-                   overlapping_src_cells[j]);
-
-             ENSURE_ARRAY_SIZE(temp_overlaps, temp_overlaps_size,
-                   num_temp_overlaps + num_neigh + 1);
+             unsigned const * neigh =
+              get_dependencies_of_element(neigh_dep_list,
+                                          overlapping_src_cells[j]);
 
              for ( i = 0; i < num_neigh; ++i) {
 
-                if ( use_mask && masks[src_subdomain_idx][points_idx]->mask[neigh[i]] ) continue;
+                if (use_mask &&
+                    masks[src_subdomain_idx][points_idx]->mask[neigh[i]])
+                  continue;
 
-                init_grid_cell(&(temp_overlaps[num_temp_overlaps].SourceCell));
+                ENSURE_ARRAY_SIZE(temp_overlaps, temp_overlaps_size,
+                  num_temp_overlaps + 1);
 
                 temp_overlaps[num_temp_overlaps].local_cell_id  = neigh[i];
                 temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
                 temp_overlaps[num_temp_overlaps].global_cell_id = global_src_ids[neigh[i]];
-                temp_overlaps[num_temp_overlaps].rank = -1;
+                if ((global_ranks == NULL) || (global_ranks[neigh[i]] == -1))
+                  temp_overlaps[num_temp_overlaps].rank = comm_rank;
+                else
+                  temp_overlaps[num_temp_overlaps].rank =
+                    global_ranks[neigh[i]];
                 ++num_temp_overlaps;
              }
 
@@ -1694,28 +1704,17 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
     if (method_patch->extend_source_patch) {
 
-       qsort(temp_overlaps, num_temp_overlaps, sizeof(*temp_overlaps),
-             compare_temp_overlaps);
+      yac_mergesort(temp_overlaps, num_temp_overlaps, sizeof(*temp_overlaps),
+                    compare_temp_overlaps);
 
-       // mark entries that have rank == comm_rank && are halo for removal
+      // remove duplicated overlaps
+      unsigned i, j;
+      for (i = 0, j = 0; i < num_temp_overlaps; ++i)
+         if ((temp_overlaps[i].global_cell_id !=
+              temp_overlaps[j].global_cell_id) && (i != j))
+           temp_overlaps[++j] = temp_overlaps[i];
 
-       int last_valid_id = -1;
-
-       for (i = 0; i < num_temp_overlaps; ++i) {
-
-          if ( temp_overlaps[i].rank == comm_rank ) {
-             last_valid_id = temp_overlaps[i].global_cell_id;
-          } else if ( temp_overlaps[i].global_cell_id == last_valid_id ) {
-                      temp_overlaps[i].local_cell_id = -1;
-          } else {
-             if ( !is_halo_value ( domain, temp_overlaps[i].subdomain_id, CELL,
-                                   temp_overlaps[i].local_cell_id,
-                                   (unsigned*)&temp_overlaps[i].rank ) )
-                temp_overlaps[i].rank = comm_rank;
-             last_valid_id = temp_overlaps[i].global_cell_id;
-          }
-       }
-       remove_overlaps ( temp_overlaps, &num_temp_overlaps );
+      num_temp_overlaps = j + 1;
     }
 
     // allocate memory for weights and associated provenance data
