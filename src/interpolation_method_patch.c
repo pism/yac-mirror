@@ -1568,9 +1568,6 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                                        struct interpolation_method_data_request ** data_request ) {
 
   unsigned i, j, n;
-  unsigned src_subdomain_idx;
-
-  struct grid * grid;
 
   unsigned nSourceCells = 0;
 
@@ -1621,22 +1618,18 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
        abort_message("ERROR: there are no search results for a requested cell\n",
              __FILE__, __LINE__);
 
-    // Build the target cell
-
-    grid = get_subdomain_grid ( *source_target_relation->tgt_domain,
-                                 source_target_relation->tgt_subdomain_idx );
-
     // initialise the list of source cells
     
     num_temp_overlaps = 0;
 
-    for ( src_subdomain_idx = 0; src_subdomain_idx < num_subdomains; ++src_subdomain_idx ) {
+    for ( unsigned src_subdomain_idx = 0; src_subdomain_idx < num_subdomains;
+          ++src_subdomain_idx ) {
 
        ENSURE_ARRAY_SIZE(temp_overlaps, temp_overlaps_size, num_temp_overlaps +
              source_target_relation->num_overlapping_src_cells_per_subdomain[src_subdomain_idx]);
 
-       grid = get_subdomain_grid ( *domain, src_subdomain_idx );
-       struct dep_list neigh_dep_list = get_cell_neigh_dep_list(grid);
+       struct dep_list neigh_dep_list =
+        get_cell_neigh_dep_list(get_subdomain_grid(*domain, src_subdomain_idx));
 
        int const * global_src_ids = get_global_ids ( domain,
              src_subdomain_idx, CELL );
@@ -1695,9 +1688,9 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                 ++num_temp_overlaps;
              }
 
-          } // loop over j num_overlapping source cells
-       } // loop over src_subdomain_idx
-    } // loop over n
+          } // if (method_patch->extend_source_patch)
+       } // loop over j -> num_overlapping_src_cells
+    } // loop over src_subdomain_idx
 
     if (method_patch->extend_source_patch) {
 
@@ -1789,7 +1782,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
     weight_provenance[n].num_overlaps = nSourceCells;
 
-  }
+  } // for ( n = 0; n < num_cells; ++n )
 
   free(temp_overlaps);
 
@@ -1818,7 +1811,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
            if ( weight_provenance[n].master_rank == comm_rank ) {
 
               // build/fill receive lists The receive list itself is not
-        	  // used. It is mainly to get the correct value for num_receives
+              // used. It is mainly to get the correct value for num_receives
 
               for ( i = 0; i < weight_provenance[n].num_servant_ranks; ++i ) {
 
