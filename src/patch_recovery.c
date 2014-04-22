@@ -419,11 +419,8 @@ void get_barycenter ( unsigned num_vertices, struct xyz_polygon polygon, double 
    unsigned n;
    unsigned const dim3 = 3;
 
-   for ( n = 0; n < num_vertices; ++n ) {
-      barycenter[0] = 0.0;
-      barycenter[1] = 0.0;
-      barycenter[2] = 0.0;
-   }
+   for ( n = 0; n < dim3; ++n )
+	  barycenter[n] = 0.0;
 
    for ( n = 0; n < num_vertices; ++n ) {
       barycenter[0] += polygon.x[n];
