@@ -136,6 +136,34 @@ static void inline yac_remove_duplicates_int(int * array, unsigned * n) {
    *n = pos + 1;
 }
 
+/**
+ * remove duplicated entries from a list of integers
+ * @param[in,out] array array containing a sorted (ascending) list of integers
+ * @param[in,out] n     number of entries in array
+ */
+static void inline yac_remove_duplicates_uint(unsigned * array, unsigned * n) {
+
+   unsigned const N = *n;
+   unsigned pos = 0;
+
+   if (N == 0) return;
+
+   unsigned prev = array[0];
+
+   for (unsigned i = 1; i < N; ++i) {
+
+      if (array[i] == prev) continue;
+
+      prev = array[i];
+      ++pos;
+
+      if (pos != i)
+         array[pos] = array[i];
+   }
+
+   *n = pos + 1;
+}
+
 /* =======================================================================
    Macros
    ======================================================================= */

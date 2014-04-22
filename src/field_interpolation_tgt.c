@@ -442,15 +442,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
       if (num_local_ids > 0) {
 
          // remove duplicated points
-         {
-            unsigned curr_pos = 0;
-
-            for (unsigned i = 1; i < num_local_ids; ++i)
-               if (local_ids[curr_pos] != local_ids[i])
-                  local_ids[++curr_pos] = local_ids[i];
-
-            num_local_ids = curr_pos + 1;
-         }
+         yac_remove_duplicates_uint(local_ids, &num_local_ids);
 
          unsigned const * global_ranks = get_global_ranks(domain, i,
                                                           point_location);
