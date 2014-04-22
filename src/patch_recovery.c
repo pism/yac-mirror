@@ -547,12 +547,15 @@ void set_polynomial_terms ( unsigned order, unsigned num_rows,
 
   unsigned i;
 
+  if ( order < 0 || order > 3 )
+     abort_message ( "ERROR: polynomial order not in the range 0 <= order <= 3 ", __FILE__, __LINE__ );
+
   for ( i = 0; i < num_rows; ++i )
       PT[0*num_rows+i] = 1.0;
 
   if ( order == 0 ) return;
 
-  if ( num_rows > 65536 ) abort_message("internal ERROR: to much memory required", __FILE__, __LINE__);
+  if ( num_rows > 65536 ) abort_message("internal ERROR: too much memory required", __FILE__, __LINE__);
 
   double x[num_rows], y[num_rows], z[num_rows];
 
