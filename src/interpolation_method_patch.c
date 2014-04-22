@@ -1817,7 +1817,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
            if ( weight_provenance[n].master_rank == comm_rank ) {
 
-              // build/fill receive lists
+              // build/fill receive lists The receive list itself is not
+        	  // used. It is mainly to get the correct value for num_receives
 
               for ( i = 0; i < weight_provenance[n].num_servant_ranks; ++i ) {
 
@@ -1827,6 +1828,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                  insertion_sort_int ( weight_provenance[n].servant_ranks[i],
                                       receives_rank_list, &num_receives );
               }
+
            } else {
 
               // build/fill send lists
@@ -2125,7 +2127,7 @@ recv_callback_patch_cells ( struct communicator * comm,
   struct search_data_patch * data;
   struct interpolation_method_patch * method_patch;
 
-  int i, n;
+  unsigned i, n;
 
   data = (struct search_data_patch*) user_data;
   method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
@@ -2167,6 +2169,32 @@ recv_callback_patch_cells ( struct communicator * comm,
                 method_patch->tags.patch_cells_exchange, comm );
   }
 
+  /* sorted list of global target cell ids is slower than the simple
+     n-squared search which is used
+
+  int *target_cell_ids;
+  int *target_cell_idx;
+  target_cell_ids = malloc(data->num_cells * sizeof(*target_cell_ids));
+  target_cell_idx = malloc(data->num_cells * sizeof(*target_cell_idx));
+
+  for ( m = 0; m < data->num_cells; ++m ) {
+	    target_cell_ids[m] = data->weight_provenance[m].target_cell_id;
+	    target_cell_idx[m] = m;
+  }
+
+  quicksort_index ( target_cell_ids, data->num_cells, target_cell_idx );
+
+     int index = index_location_patch ( data->num_cells, target_cell_ids,
+    		 patch_info[2*n] );
+
+     m = target_cell_idx[index];
+
+     if ( m < 0 || m > data->num_cells ) continue;
+
+     ...
+
+  */
+
   unsigned offset = 0;
   unsigned list_offset1 = 0;
   unsigned list_offset2 = 0;
@@ -2174,12 +2202,10 @@ recv_callback_patch_cells ( struct communicator * comm,
 
   for ( n = 0; n < patch_info_size/2; ++n ) {
 
-     //! \todo stupid n^2 search to find matching m, something better is needed, probably a sorted list
-
-     unsigned m;
+	 unsigned m;
 
      for ( m = 0; m < data->num_cells; ++m )
-        if ( patch_info[2*n] == data->weight_provenance[m].target_cell_id ) break;
+    	 if ( patch_info[2*n] == data->weight_provenance[m].target_cell_id ) break;
 
      if ( m == data->num_cells ) continue;
 
