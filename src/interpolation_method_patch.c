@@ -1546,15 +1546,14 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
   free(send_msg);
 }
 
-static unsigned translate_rank(unsigned rank, unsigned * ranks, unsigned num_ranks) {
+static unsigned inline translate_rank(unsigned rank, unsigned * ranks) {
 
-   for (unsigned i = 0; i < num_ranks; ++i)
-      if (rank == ranks[i])
-         return i;
+   unsigned translated_rank = ranks[rank];
+   if (translated_rank == -1)
+      abort_message("ERROR: could not translate rank\n", __FILE__, __LINE__);
 
-   abort_message("ERROR: could not translate rank\n", __FILE__, __LINE__);
+   return translated_rank;
 
-   return -1;
 }
 
 // -----------------------------------------------------------------------------
@@ -1579,15 +1578,27 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   struct weight_provenance *weight_provenance;
   weight_provenance = malloc ( num_cells * sizeof(*weight_provenance) );
 
+  struct communicator * global_comm = get_communicator(method_patch->search);
+  unsigned global_comm_size = get_comm_size(global_comm);
+  unsigned * global_to_domain_ranks = malloc(global_comm_size *
+                                             sizeof(*global_to_domain_ranks));
+  for (unsigned i = 0; i < global_comm_size; ++i)
+    global_to_domain_ranks[i] = -1;
+
   struct communicator * domain_comm =
     get_domain_comm(get_local_domain(method_patch->search));
   unsigned domain_comm_rank = get_comm_rank(domain_comm);
   unsigned domain_comm_size = get_comm_size(domain_comm);
-  unsigned * domain_to_global_ranks = malloc(domain_comm_size *
-                                             sizeof(*domain_to_global_ranks));
 
-  comm_translate_ranks(get_communicator(method_patch->search), domain_comm,
-                       domain_to_global_ranks);
+  {
+    unsigned * domain_to_global_ranks = malloc(domain_comm_size *
+                                               sizeof(*domain_to_global_ranks));
+
+    comm_translate_ranks(global_comm, domain_comm, domain_to_global_ranks);
+    for (unsigned i = 0; i < domain_comm_size; ++i)
+      global_to_domain_ranks[domain_to_global_ranks[i]] = i;
+    free(domain_to_global_ranks);
+  }
 
   struct overlap * temp_overlaps = NULL;
   unsigned temp_overlaps_size = 0;
@@ -1750,8 +1761,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
        for (unsigned i=0; i < source_target_relation->num_other_src_ranks; ++i)
           weight_provenance[n].master_rank =
                 MIN(weight_provenance[n].master_rank,
-                      translate_rank(source_target_relation->other_src_ranks[i],
-                            domain_to_global_ranks, domain_comm_size));
+                    translate_rank(source_target_relation->other_src_ranks[i],
+                                   global_to_domain_ranks));
 
        if ( domain_comm_rank == weight_provenance[n].master_rank ) {
 
@@ -1766,7 +1777,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                ++i)
              weight_provenance[n].servant_ranks[i] =
                    translate_rank(source_target_relation->other_src_ranks[i],
-                         domain_to_global_ranks, domain_comm_size);
+                                  global_to_domain_ranks);
 
        } else // servants get negative numbers, used to distinguish later
 
@@ -2015,7 +2026,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   free(sends_rank_list);
   free(receives_rank_list);
   free(send_msg);
-  free(domain_to_global_ranks);
+  free(global_to_domain_ranks);
 
   // receive first header to get the length of data, all
   // following header messages are received inside recv_callback_patch_cells
