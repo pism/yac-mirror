@@ -1882,22 +1882,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
   if ( num_sends > 0 ) {
 
-     send_msg = malloc ( num_sends * sizeof(*send_msg) );
-
-     for ( unsigned i = 0; i < num_sends; ++i ) {
-        send_msg[i].patch_info_buffer_size   = 0;
-        send_msg[i].source_info_buffer_size  = 0;
-        send_msg[i].s_buffer_size            = 0;
-        send_msg[i].scet_buffer_size         = 0;
-        send_msg[i].num_target_cells         = 0;
-        send_msg[i].total_num_patch_cells    = 0;
-        send_msg[i].total_num_edges          = 0;
-        send_msg[i].total_num_vertex_coords  = 0;
-        send_msg[i].patch_info               = NULL;
-        send_msg[i].source_info              = NULL;
-        send_msg[i].source_cell_vertices     = NULL;
-        send_msg[i].source_cell_edge_type    = NULL;
-     }
+     send_msg = calloc ( num_sends, sizeof(*send_msg) );
 
      for ( unsigned n = 0; n < num_cells; ++n ) {
 
