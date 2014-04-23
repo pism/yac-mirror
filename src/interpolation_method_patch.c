@@ -1569,8 +1569,6 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
   unsigned i, j, n;
 
-  unsigned nSourceCells = 0;
-
   num_interpolated_cells[0] = 0;
 
   struct interpolation_method_patch * method_patch;
@@ -1723,22 +1721,21 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     // memory than needed. But doing this already here avoid some
     // additional costly checking in loops further down.
 
-    nSourceCells = num_temp_overlaps;
-
     weight_provenance[n].overlaps =
-          malloc(nSourceCells * sizeof(*(weight_provenance[n].overlaps)));
+          malloc(num_temp_overlaps * sizeof(*(weight_provenance[n].overlaps)));
 
-    for (i = 0; i < nSourceCells; ++i) {
+    memcpy(weight_provenance[n].overlaps, temp_overlaps,
+           num_temp_overlaps * sizeof(*(weight_provenance[n].overlaps)));
 
-       weight_provenance[n].overlaps[i].local_cell_id  = temp_overlaps[i].local_cell_id;
-       weight_provenance[n].overlaps[i].subdomain_id   = temp_overlaps[i].subdomain_id;
-       weight_provenance[n].overlaps[i].global_cell_id = temp_overlaps[i].global_cell_id;
-       weight_provenance[n].overlaps[i].rank           = temp_overlaps[i].rank;
+    // store current size of weight_provenance[n].overlaps
+    weight_provenance[n].num_overlaps = num_temp_overlaps;
+
+    for (unsigned i = 0; i < num_temp_overlaps; ++i) {
 
        init_grid_cell(&(weight_provenance[n].overlaps[i].SourceCell));
 
        get_grid_cell(get_subdomain_grid(*domain, temp_overlaps[i].subdomain_id ),
-             temp_overlaps[i].local_cell_id,
+             weight_provenance[n].overlaps[i].local_cell_id,
              &(weight_provenance[n].overlaps[i].SourceCell));
     }
 
@@ -1769,18 +1766,13 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
           for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i )
              weight_provenance[n].servant_ranks[i] =
                    translate_rank(source_target_relation->other_src_ranks[i],
-                         domain_to_global_ranks, comm_size);
+                         domain_to_global_ranks, domain_comm_size);
 
        } else // servants get negative numbers, used to distinguish later
 
           weight_provenance[n].num_servant_ranks =
                 - source_target_relation->num_other_src_ranks;
     }
-
-    // store current size of weight_provenance[n].overlaps
-
-    weight_provenance[n].num_overlaps = nSourceCells;
-
   } // for ( n = 0; n < num_cells; ++n )
 
   free(temp_overlaps);
