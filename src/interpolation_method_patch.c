@@ -1553,7 +1553,11 @@ static unsigned inline translate_rank(unsigned rank, unsigned * ranks) {
       abort_message("ERROR: could not translate rank\n", __FILE__, __LINE__);
 
    return translated_rank;
+}
 
+static int compare_int(const void * a, const void * b) {
+
+  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }
 
 // -----------------------------------------------------------------------------
@@ -1791,18 +1795,18 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   // from here on we work with the weight_provenance data, which does not
   // contain any halo cells
 
-  int *receives_rank_list = NULL;
   int *sends_rank_list    = NULL;
-
-  unsigned receives_rank_list_size = 0;
-  unsigned sends_rank_list_size    = 0;
-
-  unsigned num_receives = 0;
-  unsigned num_sends    = 0;
+  unsigned num_receives;
+  unsigned num_sends = 0;
 
   // determine the send and receive operations
 
   if (x_coordinates != NULL && y_coordinates != NULL) {
+
+     int *receives_rank_list = NULL;
+     unsigned receives_rank_list_size = 0;
+     unsigned temp_num_receives = 0;
+     unsigned sends_rank_list_size = 0;
 
      for (unsigned n = 0; n < num_cells; ++n) {
 
@@ -1817,15 +1821,16 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
               // build/fill receive lists The receive list itself is not
               // used. It is mainly to get the correct value for num_receives
 
-              for (unsigned i = 0; i < weight_provenance[n].num_servant_ranks;
-                   ++i) {
+              ENSURE_ARRAY_SIZE( receives_rank_list, receives_rank_list_size,
+                                 temp_num_receives + 
+                                 weight_provenance[n].num_servant_ranks );
 
-                 ENSURE_ARRAY_SIZE( receives_rank_list, receives_rank_list_size,
-                                    num_receives+1 );
+              memcpy(receives_rank_list + temp_num_receives,
+                     weight_provenance[n].servant_ranks,
+                     weight_provenance[n].num_servant_ranks *
+                     sizeof(*receives_rank_list));
 
-                 insertion_sort_int ( weight_provenance[n].servant_ranks[i],
-                                      receives_rank_list, &num_receives );
-              }
+              temp_num_receives += weight_provenance[n].num_servant_ranks;
 
            } else {
 
@@ -1834,11 +1839,36 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
               ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size,
                                   num_sends+1 );
 
-              insertion_sort_int ( weight_provenance[n].master_rank,
-                                   sends_rank_list, &num_sends );
+              sends_rank_list[num_sends++] = weight_provenance[n].master_rank;
            }
         }
      }
+
+     // sort receive ranks
+     yac_mergesort(receives_rank_list, temp_num_receives,
+                   sizeof(*receives_rank_list), compare_int);
+
+     // count number of unique entries in receives_rank_list
+     num_receives = temp_num_receives > 0;
+     for (unsigned i = 1; i < temp_num_receives; ++i)
+        if (receives_rank_list[i] != receives_rank_list[i-1])
+           ++num_receives;
+
+     free(receives_rank_list);
+
+     // sort send ranks
+     yac_mergesort(sends_rank_list, num_sends, sizeof(*sends_rank_list),
+                   compare_int);
+
+     // remove duplicated ranks
+     yac_remove_duplicates_int(sends_rank_list, &num_sends);
+
+     sends_rank_list = realloc(sends_rank_list, num_sends *
+                               sizeof(*sends_rank_list));
+
+  } else {
+
+     num_receives = 0;
   }
 
   struct search_data_patch * user_data;
@@ -2024,7 +2054,6 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   }
 
   free(sends_rank_list);
-  free(receives_rank_list);
   free(send_msg);
   free(global_to_domain_ranks);
 
