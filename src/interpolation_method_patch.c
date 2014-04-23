@@ -1581,13 +1581,14 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   struct weight_provenance *weight_provenance;
   weight_provenance = malloc ( num_cells * sizeof(*weight_provenance) );
 
-  struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
+  struct communicator * domain_comm =
+    get_domain_comm(get_local_domain(method_patch->search));
+  unsigned domain_comm_rank = get_comm_rank(domain_comm);
+  unsigned domain_comm_size = get_comm_size(domain_comm);
+  unsigned * domain_to_global_ranks = malloc(domain_comm_size *
+                                             sizeof(*domain_to_global_ranks));
 
-  unsigned comm_rank = get_comm_rank(comm);
-  unsigned comm_size = get_comm_size(comm);
-  unsigned * domain_to_global_ranks = malloc(comm_size * sizeof(*domain_to_global_ranks));
-
-  comm_translate_ranks(get_communicator(method_patch->search), comm,
+  comm_translate_ranks(get_communicator(method_patch->search), domain_comm,
                        domain_to_global_ranks);
 
   struct overlap * temp_overlaps = NULL;
@@ -1600,7 +1601,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
     weight_provenance[n].target_cell_id = global_ids[n];
     weight_provenance[n].cell_can_be_interpolated = 0;
-    weight_provenance[n].master_rank              = comm_rank;
+    weight_provenance[n].master_rank              = domain_comm_rank;
     weight_provenance[n].num_servant_ranks        = 0;
     weight_provenance[n].servant_ranks            = NULL;
     weight_provenance[n].weight                   = NULL;
@@ -1664,7 +1665,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
             temp_overlaps[num_temp_overlaps].local_cell_id  = overlapping_src_cells[j];
             temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
             temp_overlaps[num_temp_overlaps].global_cell_id = global_src_ids[overlapping_src_cells[j]];
-            temp_overlaps[num_temp_overlaps].rank           = comm_rank;
+            temp_overlaps[num_temp_overlaps].rank           = domain_comm_rank;
             ++num_temp_overlaps;
           }
 
@@ -1689,7 +1690,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                 temp_overlaps[num_temp_overlaps].subdomain_id   = src_subdomain_idx;
                 temp_overlaps[num_temp_overlaps].global_cell_id = global_src_ids[neigh[i]];
                 if ((global_ranks == NULL) || (global_ranks[neigh[i]] == -1))
-                  temp_overlaps[num_temp_overlaps].rank = comm_rank;
+                  temp_overlaps[num_temp_overlaps].rank = domain_comm_rank;
                 else
                   temp_overlaps[num_temp_overlaps].rank =
                     global_ranks[neigh[i]];
@@ -1752,9 +1753,9 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
           weight_provenance[n].master_rank =
                 MIN(weight_provenance[n].master_rank,
                       translate_rank(source_target_relation->other_src_ranks[i],
-                            domain_to_global_ranks, comm_size));
+                            domain_to_global_ranks, domain_comm_size));
 
-       if ( comm_rank == weight_provenance[n].master_rank ) {
+       if ( domain_comm_rank == weight_provenance[n].master_rank ) {
 
           weight_provenance[n].num_servant_ranks =
                 source_target_relation->num_other_src_ranks;
@@ -1799,7 +1800,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
            // prepare exchange among source cells for this target.
            // note that master_rank can be different for individual target cells.
 
-           if ( weight_provenance[n].master_rank == comm_rank ) {
+           if ( weight_provenance[n].master_rank == domain_comm_rank ) {
 
               // build/fill receive lists The receive list itself is not
               // used. It is mainly to get the correct value for num_receives
@@ -1897,7 +1898,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
      for ( n = 0; n < num_cells; ++n ) {
 
-        if ( ( weight_provenance[n].master_rank != comm_rank ) &&
+        if ( ( weight_provenance[n].master_rank != domain_comm_rank ) &&
               ( weight_provenance[n].num_servant_ranks < 0    ) ) {
 
            int index = index_location_patch ( num_sends, sends_rank_list,
@@ -1969,7 +1970,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
      comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
                           method_patch->tags.header2_exchange,
-                          comm, user_data, recv_callback_accepts, NULL,
+                          domain_comm, user_data, recv_callback_accepts, NULL,
                           MSG_PRIO_HIGH );
   }
 
@@ -1984,7 +1985,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
         comm_bsend ( send_msg[i].patch_info, 2*send_msg[i].num_target_cells,
                      COMM_INT, sends_rank_list[i],
-                     method_patch->tags.global_id_exchange, comm );
+                     method_patch->tags.global_id_exchange, domain_comm );
 
         free(send_msg[i].patch_info);
      }
@@ -1993,15 +1994,15 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
         comm_bsend ( send_msg[i].source_info, 3*send_msg[i].total_num_patch_cells,
               COMM_INT, sends_rank_list[i],
-              method_patch->tags.patch_cells_exchange, comm );
+              method_patch->tags.patch_cells_exchange, domain_comm );
 
         comm_bsend ( send_msg[i].source_cell_edge_type, send_msg[i].total_num_edges,
                      COMM_INT, sends_rank_list[i],
-                     method_patch->tags.patch_cells_exchange, comm );
+                     method_patch->tags.patch_cells_exchange, domain_comm );
 
         comm_bsend ( send_msg[i].source_cell_vertices, send_msg[i].total_num_vertex_coords,
                      COMM_DBLE, sends_rank_list[i],
-                     method_patch->tags.patch_cells_exchange, comm );
+                     method_patch->tags.patch_cells_exchange, domain_comm );
 
         free(send_msg[i].source_info);
         free(send_msg[i].source_cell_vertices);
@@ -2014,7 +2015,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
         unsigned num_items[2] = {send_msg[i].num_target_cells,
               send_msg[i].total_num_patch_cells};
         comm_bsend ( num_items, 2, COMM_UINT, sends_rank_list[i],
-              method_patch->tags.header1_exchange, comm );
+              method_patch->tags.header1_exchange, domain_comm );
      }
   }
 
@@ -2031,7 +2032,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   if ( num_receives > 0 )
     comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
                          method_patch->tags.header1_exchange,
-                         comm, user_data, recv_callback_patch_cells, NULL,
+                         domain_comm, user_data, recv_callback_patch_cells, NULL,
                          MSG_PRIO_HIGH );
 
   // do_search_final_patch and do_search_interpolation_method_patch_continue
