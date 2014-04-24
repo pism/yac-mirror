@@ -168,6 +168,11 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
   int num_interpolations = yac_xml_get_number_of_interpolations(couple_idx,
                                                         transient_idx);
 
+  int use_source_mask = 1; // default
+
+  if (yac_xml_use_source_mask_is_set(couple_idx, transient_idx))
+    use_source_mask = yac_xml_get_use_source_mask(couple_idx, transient_idx);
+
   struct interpolation_method ** interpolation_method_stack =
     malloc((num_interpolations + 1) * sizeof(*interpolation_method_stack));
   interpolation_method_stack[num_interpolations] = NULL;
@@ -210,8 +215,9 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
 
         nn = yac_xml_get_interpolation_parameter_value_int(couple_idx, transient_idx,
                                                    i, "n" );
-        interp_method = new_interpolation_method_nnn(search, field,
-                                                     nn, points_idx);
+        interp_method = new_interpolation_method_nnn_mask(
+          search, field, nn, points_idx,
+          (use_source_mask)?NNN_NO_MASKED_POINTS:NNN_IGNORE);
         break;
       }
       case (CONSERVATIVE):
@@ -324,10 +330,9 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
         else
            extrapolation = 0;
 
-        interp_method = new_interpolation_method_patch( search, field,
-                                                        p_order, g_order,
-                                                        extension, extrapolation,
-                                                        points_idx);
+        interp_method = new_interpolation_method_patch_mask(
+          search, field, p_order, g_order, extension, extrapolation, points_idx,
+          use_source_mask);
         break;
       }
       case (FIXED_VALUE):

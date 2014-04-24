@@ -87,6 +87,7 @@ static const char INTERPOLATION_DONE_BY[] = "interpolation_done_by";
 static const char INTERPOLATION[] = "interpolation";
 static const char METHOD[] = "method";
 static const char MASK_VALUE[] = "mask_value";
+static const char USE_SOURCE_MASK[] = "use_source_mask";
 static const char DEBUG_MODE[] = "debug_mode";
 static const char AT_SOURCE_BEFORE_INTERPOLATION[] =
       "at_source_before_interpolation";
@@ -1468,6 +1469,31 @@ double yac_xml_get_mask_value(const int couple_index,
 
    check_numeric_value(value, __LINE__);
    return atof(value);
+}
+
+int yac_xml_use_source_mask_is_set(const int couple_index,
+                                   const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+         transient_couple_index);
+   xmlNodePtr use_source_mask_node = get_node_by_name(transient_couple_node,
+         USE_SOURCE_MASK);
+   return use_source_mask_node != NULL;
+}
+
+int yac_xml_get_use_source_mask(const int couple_index,
+                                const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+         transient_couple_index);
+   xmlNodePtr use_source_mask_node = get_node_by_name(transient_couple_node,
+         USE_SOURCE_MASK);
+   char * value = (char *) use_source_mask_node->children->content;
+   int retval = !xmlStrcmp((const xmlChar *)value, (const xmlChar *) TRUE_STR);
+   xmlFree(value);
+   return retval;
 }
 
 int yac_xml_debug_mode_at_source_before_interpolation(const int couple_index,
