@@ -327,8 +327,7 @@ void submain_2(struct communicator * global_comm,
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search,
                                                     domain_comm);
-      method_avg = new_interpolation_method_avg_mask(search, field, 0,
-                                                     AVG_NO_INTERP);
+      method_avg = new_interpolation_method_avg_mask(search, field, 0, 1, 0);
 
       //---------------------------
       // set up field interpolation
@@ -404,8 +403,7 @@ void submain_2(struct communicator * global_comm,
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search,
                                                     domain_comm);
-      method_avg = new_interpolation_method_avg_mask(search, field, 0,
-                                                     AVG_PARTIAL);
+      method_avg = new_interpolation_method_avg_mask(search, field, 0, 1, 1);
 
       //---------------------------
       // set up field interpolation
@@ -481,8 +479,7 @@ void submain_2(struct communicator * global_comm,
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search,
                                                     domain_comm);
-      method_avg = new_interpolation_method_avg_mask(search, field, 0,
-                                                     AVG_PARTIAL);
+      method_avg = new_interpolation_method_avg_mask(search, field, 0, 1, 1);
 
       //---------------------------
       // set up field interpolation
@@ -787,8 +784,7 @@ void submain_1(struct communicator * global_comm,
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search,
                                                     domain_comm);
-      method_avg = new_interpolation_method_avg_mask(search, field, 0,
-                                                     AVG_NO_INTERP);
+      method_avg = new_interpolation_method_avg_mask(search, field, 0, 1, 0);
 
       //---------------------------
       // set up field interpolation
@@ -860,8 +856,7 @@ void submain_1(struct communicator * global_comm,
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search,
                                                     domain_comm);
-      method_avg = new_interpolation_method_avg_mask(search, field, 0,
-                                                     AVG_PARTIAL);
+      method_avg = new_interpolation_method_avg_mask(search, field, 0, 1, 1);
 
       //---------------------------
       // set up field interpolation
@@ -933,8 +928,7 @@ void submain_1(struct communicator * global_comm,
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search,
                                                     domain_comm);
-      method_avg = new_interpolation_method_avg_mask(search, field, 0,
-                                                     AVG_PARTIAL);
+      method_avg = new_interpolation_method_avg_mask(search, field, 0, 1, 1);
 
       //---------------------------
       // set up field interpolation
