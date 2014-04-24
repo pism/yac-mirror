@@ -40,4 +40,4 @@ const char * fieldName[] = {"conserv_field_atm_oce",
                             "patch_field_oce_atm"};
 const char * xml_filename = "coupling_toy.xml";
 const char * xsd_filename = "coupling.xsd";
-const int num_steps = 100;
+const int num_steps = 1;
