@@ -45,12 +45,6 @@
  * This contains a parallel example for the n-nearest-neighbour interpolation
  * method. The example uses four source processes and one target process.
  */
-
-enum interpolation_method_nnn_mask_handing  {
-
-   NNN_NO_MASKED_POINTS, //!< masked source points are not used for the interpolation
-   NNN_IGNORE,           //!< ignores the mask (this is the default)
-};
  
 /**
  * constructor for a interpolation method of type interpolation_method_nnn
@@ -85,6 +79,6 @@ struct interpolation_method *
 new_interpolation_method_nnn_mask(struct global_search * search,
                                   struct coupling_field * field,
                                   unsigned n, unsigned points_idx,
-                                  enum interpolation_method_nnn_mask_handing mask_handling);
+                                  unsigned use_source_mask);
 
 #endif // INTERPOLATION_METHOD_NNN_H
