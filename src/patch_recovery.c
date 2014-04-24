@@ -630,6 +630,7 @@ void patch_P0weights ( unsigned num_points, unsigned num_coeff,
 
   unsigned i, n, k;
   unsigned mi, mj;
+  unsigned offset[num_cells];
 
   double Minv[num_coeff*num_coeff];
   double MinvPT[num_coeff*num_points];
@@ -662,14 +663,15 @@ void patch_P0weights ( unsigned num_points, unsigned num_coeff,
      }
   }
 
-  unsigned num_total_gausspoints = 0;
+  offset[0] = 0;
+  for ( n = 1; n < num_cells; ++n )
+	  offset[n] = offset[n-1]+num_gausspoints[n];
 
   for ( n = 0; n < num_cells; ++n ) {
      weight[n] = 0.0;
      for ( i = 0; i < num_gausspoints[n]; ++i )
         for ( k = 0; k < num_coeff; ++k )
-           weight[n] += Pt[k] * MinvPT[(num_total_gausspoints+i)*num_coeff+k];
-     num_total_gausspoints += num_gausspoints[n]; 
+           weight[n] += Pt[k] * MinvPT[(offset[n]+i)*num_coeff+k];
   }
 
 }
@@ -681,6 +683,7 @@ void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
   unsigned i, n;
   unsigned mi, mj;
 
+  unsigned offset[num_cells];
   double Minv[num_coeff*num_coeff];
   double MinvPT[num_points];
 
@@ -705,7 +708,7 @@ void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
   inverse ( Minv, num_coeff );
 
   // By construction the Pt[0] = 1.0 and Pt[n] = 0.0 for all n > 0
-  // in the non-optimized version above. Pt, the polinomial evaluated
+  // in the non-optimised version above. Pt, the polynomial evaluated
   // at the target position is different in meaning from PT, the transposed
   // of the polynomial P.
   //
@@ -719,13 +722,14 @@ void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
      for ( n = 0; n < num_points; ++n )
         MinvPT[n] += Minv[mj] * PT[mj*num_points+n];
 
-  unsigned num_total_gausspoints = 0;
+  offset[0] = 0;
+  for ( n = 1; n < num_cells; ++n )
+	  offset[n] = offset[n-1]+num_gausspoints[n];
 
   for ( n = 0; n < num_cells; ++n ) {
      weight[n] = 0.0;
      for ( i = 0; i < num_gausspoints[n]; ++i )
-        weight[n] += MinvPT[num_total_gausspoints+i];
-     num_total_gausspoints += num_gausspoints[n];
+        weight[n] += MinvPT[offset[n]+i];
   }
 }
 
