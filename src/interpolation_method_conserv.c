@@ -131,6 +131,7 @@ struct interpolation_method_conserv {
   struct interpolation_method_conserv_tags tags;
   int partial_coverage;
   enum interpolation_method_conserv_normalisation normalisation;
+  unsigned use_source_mask;
 };
 
 //! contains information on a single overlap between a source and a target cell
@@ -197,12 +198,15 @@ static void generate_tag_string ( char * buf, size_t buffer_size,
                                   char const * field_name,
                                   int points_idx,
                                   int unique_interpolation_method_id,
+                                  enum interpolation_method_conserv_normalisation normalisation,
+                                  unsigned use_source_mask,
                                   char const * tag_str) {
 
   int ret_val;
-  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%s", tag_base_str,
+  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%s", tag_base_str,
                        source_domain_name, target_domain_name, field_name,
-                       points_idx, unique_interpolation_method_id, tag_str);
+                       points_idx, unique_interpolation_method_id, normalisation,
+                       use_source_mask, tag_str);
 
   if ( ret_val < 0 || ret_val >= buffer_size )
     abort_message ( "ERROR(generate_tag_string): truncation", __FILE__, __LINE__ );
@@ -244,13 +248,15 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
   unsigned max_str_buf_size;
 
-  max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
-    strlen(source_domain_name) +
-    strlen(target_domain_name) +
-    strlen(field_name) + 10 + 10 + 1; // (+ 10) for points_idx
-    // (+ 10) for unique_method_id
-    // (+ 1)  for '\0'
-
+  max_str_buf_size = max_tag_strlen +
+		             strlen(str_base_str) +
+                     strlen(source_domain_name) +
+                     strlen(target_domain_name) +
+                     strlen(field_name) + 10 // for points_idx
+                                        + 10 // for unique_method_id
+                                        + 10 // for normalisation
+                                        + 10 // for use_source_mask
+                                        + 1; //  for '\0'
    char * str_buf;
 
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
@@ -258,6 +264,8 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->normalisation,
+                         method->use_source_mask,
                          str_header1_exchange );
 
    method->tags.header1_exchange = get_unique_comm_tag(comm, str_buf);
@@ -265,6 +273,8 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->normalisation,
+                         method->use_source_mask,
                          str_header2_exchange );
 
    method->tags.header2_exchange = get_unique_comm_tag(comm, str_buf);
@@ -272,6 +282,8 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->normalisation,
+                         method->use_source_mask,
                          str_global_id_exchange );
 
    method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
@@ -279,6 +291,8 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->normalisation,
+                         method->use_source_mask,
                          str_partial_areas_exchange );
 
    method->tags.partial_areas_exchange = get_unique_comm_tag(comm, str_buf);
@@ -286,6 +300,8 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->normalisation,
+                         method->use_source_mask,
                          str_accepts_exchange );
 
    method->tags.accepts_exchange = get_unique_comm_tag(comm, str_buf);
@@ -296,11 +312,12 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 // -----------------------------------------------------------------------------
 
 struct interpolation_method *
-new_interpolation_method_conserv(struct global_search * search,
-                                 struct coupling_field * field,
-                                 unsigned points_idx,
-                                 int partial_coverage,
-                                 enum interpolation_method_conserv_normalisation normalisation) {
+new_interpolation_method_conserv_mask (struct global_search * search,
+                                       struct coupling_field * field,
+                                       unsigned points_idx,
+                                       int partial_coverage,
+                                       enum interpolation_method_conserv_normalisation normalisation,
+                                       unsigned use_source_mask) {
 
   // ensure that field has the right cell data
 
@@ -322,6 +339,7 @@ new_interpolation_method_conserv(struct global_search * search,
   method->partial_coverage = partial_coverage;
   method->normalisation = normalisation;
   method->points_idx = points_idx;
+  method->use_source_mask = use_source_mask;
 
   init_interpolation_method((struct interpolation_method *)method, search);
 
@@ -330,6 +348,18 @@ new_interpolation_method_conserv(struct global_search * search,
   return (struct interpolation_method *)method;
 }
 
+struct interpolation_method *
+new_interpolation_method_conserv ( struct global_search * search,
+                                   struct coupling_field * field,
+                                   unsigned points_idx,
+                                   int partial_coverage,
+                                   enum interpolation_method_conserv_normalisation normalisation ) {
+	unsigned use_source_mask = 1;
+
+	return new_interpolation_method_conserv_mask ( search, field,
+			                                       points_idx, partial_coverage,
+			                                       normalisation, use_source_mask );
+}
 // -----------------------------------------------------------------------------
 
 int index_location ( unsigned len, int * list, unsigned list_req ) {
@@ -1260,7 +1290,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
       struct mask *** masks = get_coupling_field_masks(method_conserv->field);
       unsigned points_idx = method_conserv->points_idx;
 
-      int use_mask = (masks != NULL) && (masks[src_subdomain_idx] != NULL) &&
+      int use_mask = method_conserv->use_source_mask &&
+    		         (masks != NULL) && (masks[src_subdomain_idx] != NULL) &&
                      (masks[src_subdomain_idx][points_idx] != NULL);
 
       for ( j = 0; j < num_overlapping_src_cells; ++j ) {

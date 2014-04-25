@@ -93,4 +93,32 @@ new_interpolation_method_conserv(struct global_search * search,
                                  int partial_coverage,
                                  enum interpolation_method_conserv_normalisation normalisation);
 
+/**
+ * constructor for a interpolation method of type interpolation_method_conserv
+ * @param[in] search           global search object that is to be used for the
+ *                             interpolation
+ * @param[in] field            source field that is to be used for the
+ *                             interpolation
+ * @param[in] points_idx       which points set of the domain is to be used for
+ *                             the interpolation
+ * @param[in] partial_coverage if == 0, target cells that are not completely
+ *                             covered by non-masked source cells will not be
+ *                             interpolated (this is the default option)\n
+ *                             if != 0, for target cells that are only
+ *                             partially covered by non-mask source cells the
+ *                             interpolation value will be determined by the
+ *                             contributions of the respective source cells
+ * @param[in] normalisation    specifies how to do the normalisation
+ * @param[in] use_source_mask  specifies whether masked source cells shall
+ *                             be considered (true) or not (false)
+ *
+ */
+struct interpolation_method *
+new_interpolation_method_conserv_mask ( struct global_search * search,
+                                        struct coupling_field * field,
+                                        unsigned points_idx,
+                                        int partial_coverage,
+                                        enum interpolation_method_conserv_normalisation normalisation,
+                                        unsigned use_source_mask );
+
 #endif // INTERPOLATION_METHOD_CONSERV_H
