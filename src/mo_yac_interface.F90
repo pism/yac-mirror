@@ -771,7 +771,7 @@ module mo_yac_interface
        integer, intent (in)          :: domain_id                !< [IN] domain identifier
        integer, intent (in)          :: point_ids(*)             !< [IN] point identifier
        integer, intent (in)          :: mask_ids(*)              !< [IN] mask identifier
-       integer, intent (in)          :: num_points_per_subdomain !< [IN] mask identifier
+       integer, intent (in)          :: num_points_per_subdomain !< [IN] number of pointsets per subdomain
        integer, intent (out)         :: field_id                 !< [OUT] returned field handle
 
      end subroutine yac_fdef_field
@@ -803,7 +803,7 @@ module mo_yac_interface
        integer ( kind=c_int ), value :: domain_id                  !< [IN] domain identifier
        integer ( kind=c_int )        :: point_ids(*)               !< [IN] point identifier
        integer ( kind=c_int )        :: mask_ids(*)                !< [IN] mask identifier
-       integer ( kind=c_int )        :: num_points_per_subdomain   !< [IN] number of points per subdomain
+       integer ( kind=c_int ), value :: num_points_per_subdomain   !< [IN] number of pointsets per subdomain
        integer ( kind=c_int )        :: field_id                   !< [OUT] returned field handle
 
      end subroutine yac_cdef_field

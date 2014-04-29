@@ -639,7 +639,7 @@ void yac_cdef_field ( char const * name,
                       int const domain_id,
                       int const * point_ids,
                       int const * mask_ids,
-                      int num_pointsets,
+                      int const num_pointsets,
                       int * field_id ) {
 
   unsigned i;

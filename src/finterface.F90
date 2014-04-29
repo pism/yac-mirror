@@ -524,7 +524,7 @@ subroutine yac_fdef_field ( field_name,               &
   integer, intent (in)  :: domain_id                !< [IN] domain identifier
   integer, intent (in)  :: point_ids(*)             !< [IN] point identifier
   integer, intent (in)  :: mask_ids(*)              !< [IN] mask identifier
-  integer, intent (in)  :: num_points_per_subdomain !< [IN] number of points per subdomain
+  integer, intent (in)  :: num_points_per_subdomain !< [IN] number of pointsets per subdomain
   integer, intent (out) :: field_id                 !< [OUT] returned field handle
 
   call yac_cdef_field ( field_name,               &
