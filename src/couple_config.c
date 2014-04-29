@@ -407,16 +407,16 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 
     if (strcmp(transient_name,
                get_coupling_field_name(coupling_fields[i])) == 0) {
-
       curr_transient->field = coupling_fields[i];
       break;
     }
   }
 
-  if (curr_transient->field == NULL)
+  if (curr_transient->field == NULL) {
+    printf ("no corresponding field for %s \n", transient_name );
     abort_message("ERROR: could not find field for current transient\n",
                   __FILE__, __LINE__);
-
+  }
 
   curr_transient->couple_idx = couple_idx;
   curr_transient->transient_idx = transient_idx;
