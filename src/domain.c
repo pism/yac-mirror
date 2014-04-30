@@ -134,7 +134,7 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
    init_subdomain_unstruct_data(subdomain, grid, global_corner_ids, global_cell_ids,
                                 global_edge_ids);
 
-   // if the global ids of the corners are provied
+   // if the global ids of the corners are provided
    if (global_corner_ids != NULL && corner_is_on_rank != NULL) {
 
       init_halo_data(corner_is_on_rank, get_comm_size(comm), global_corner_ids,
@@ -148,7 +148,7 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
              sizeof(*subdomain->corner.global_ranks));
    }
 
-   // if the global ids of the cells are provied
+   // if the global ids of the cells are provided
    if (global_cell_ids != NULL && cell_is_on_rank != NULL) {
 
       init_halo_data(cell_is_on_rank, get_comm_size(comm), global_cell_ids,
@@ -347,7 +347,7 @@ struct grid * get_subdomain_grid(struct domain domain, unsigned subdomain_idx) {
 
    if (subdomain_idx >= domain.num_subdomains) {
 
-      abort_message ( "ERROR: subdmain index too large", __FILE__, __LINE__ );
+      abort_message ( "ERROR: subdomain index too large", __FILE__, __LINE__ );
 
    }
 
