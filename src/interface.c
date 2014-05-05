@@ -693,6 +693,7 @@ void yac_cdef_field ( char const * name,
   nbr_defined_fields++;
   ENSURE_ARRAY_SIZE(list_of_field_ids, current_field_id_size, nbr_defined_fields);
   list_of_field_ids[nbr_defined_fields-1] = *field_id;
+  printf ( "Rene field ID list element %d: %d \n", nbr_defined_fields-1, list_of_field_ids[nbr_defined_fields-1]);
 }
 
 /* -------------------------------------------------------------------------------- */
@@ -1061,7 +1062,7 @@ void yac_cget_nbr_fields ( int *nbr_fields ) {
 void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
   if ( nbr_fields != nbr_defined_fields )
     abort_message ( "ERROR: nbr of fields does not match.", __FILE__, __LINE__ );
-  field_ids = malloc(nbr_fields * sizeof(*field_ids));
-  memcpy ( field_ids, list_of_field_ids, nbr_defined_fields );
+  for ( int i = 0; i < nbr_defined_fields; ++i )
+    field_ids[i] = list_of_field_ids[i];
   return;
 }
