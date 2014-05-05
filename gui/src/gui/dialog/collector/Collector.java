@@ -7,16 +7,13 @@ import java.util.List;
 
 public class Collector {
 	
-	private List<CollectEventListener> listeners = 
-			new ArrayList<CollectEventListener>();
+	private List<CollectEventListener> listeners = new ArrayList<CollectEventListener>();
 	
-	public synchronized void addCollectEventListener(
-			CollectEventListener listener) {
+	public synchronized void addCollectEventListener(CollectEventListener listener) {
 		listeners.add(listener);
 	}
 	
-	public synchronized void removeCollectEventListener(
-			CollectEventListener listener) {
+	public synchronized void removeCollectEventListener(CollectEventListener listener) {
 		listeners.remove(listener);
 	}
 	
@@ -31,5 +28,4 @@ public class Collector {
 			i.next().handleCollectEvent(event);
 		}
 	}
-
 }

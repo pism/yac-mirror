@@ -12,20 +12,22 @@ import xml.Interpolation.FixedValue;
 import xml.Interpolation.IndexBased;
 import xml.Interpolation.MaskHandling;
 import xml.Interpolation.NNearestNeighbor;
-import xml.Interpolation.PartialCoverage;
+import xml.Interpolation.Normalisation;
 import xml.Interpolation.PatchRecovery;
 import xml.Interpolation.UserDefined;
 
 public class InterpolationFactory {
 	
-	public static AbstractInterpolation createInterpolation(String method, 
-			List<String[]> attributes) {
+	
+	//TODO: refactor not sufficient mothods
+	//TODO: why do we throw Errors not Exceptions?
+	
+	public static AbstractInterpolation createInterpolation(String method, List<String[]> attributes) {
 		if (!InterpolationMethod.isValidName(method)) {
-			throw new IllegalArgumentException("'" + method 
-					+ "' is not a valid method");
+			throw new IllegalArgumentException("'" + method + "' is not a valid method");
 		}
-		InterpolationMethod interpolationMethod = InterpolationMethod
-				.objectFromString(method);
+		InterpolationMethod interpolationMethod = InterpolationMethod.objectFromString(method);
+		
 		switch (interpolationMethod) {
 		case BILINEAR:
 			return createBilinear();
@@ -48,8 +50,7 @@ public class InterpolationFactory {
 		case CHECK:
 			return createCheck();
 		default:
-			throw new IllegalArgumentException("'" + method 
-					+ "' is not a valid method");
+			throw new IllegalArgumentException("'" + method + "' is not a valid method");
 		}
 	}
 
@@ -80,8 +81,7 @@ public class InterpolationFactory {
 		}
 	}
 	
-	private static NNearestNeighbor createNNearestNeighbor(
-			List<String[]> attributes) {
+	private static NNearestNeighbor createNNearestNeighbor(List<String[]> attributes) {
 		try {
 			checkAttributesSize(attributes, 1);
 			String[] attribute = attributes.get(0);
@@ -99,21 +99,28 @@ public class InterpolationFactory {
 	
 	private static Conservative createConservative(List<String[]> attributes) {
 		try {
-			checkAttributesSize(attributes, 2);
+			checkAttributesSize(attributes, 3);
+			
 			String[] attribute1 = attributes.get(0);
 			checkAttributeLength(attribute1);
 			checkAttributeName(attribute1, Dom.Attribute.ENFORCED_CONSERVATION);
+			
 			String[] attribute2 = attributes.get(1);
 			checkAttributeLength(attribute2);
 			checkAttributeName(attribute2, Dom.Attribute.PARTIAL_COVERAGE);
+			
+			String[] attribute3 = attributes.get(2);
+			checkAttributeLength(attribute3);
+			checkAttributeName(attribute3, Dom.Attribute.NORMALISATION);
+			
 			boolean enforcedConservation = Boolean.parseBoolean(attribute1[1]);
-			if (!PartialCoverage.isValidString(attribute2[1])) {
-				throw new IllegalArgumentException(
-						"partialCoverange String invalid");
+			boolean partialCoverage = Boolean.parseBoolean(attribute1[1]);
+			
+			if (!Normalisation.isValidString(attribute3[1])) {
+				throw new IllegalArgumentException("Normalisation String invalid");
 			}
-			PartialCoverage partialCoverage = PartialCoverage.objectFromString(
-					attribute2[1]);
-			return new Conservative(enforcedConservation, partialCoverage);
+			Normalisation normalisation = Normalisation.objectFromString(attribute3[1]);
+			return new Conservative(enforcedConservation, partialCoverage, normalisation);
 		} catch (IllegalArgumentException e) {
 			throw new Error(e);
 		}
@@ -164,34 +171,29 @@ public class InterpolationFactory {
 		return new Check();
 	}
 	
-	private static void checkAttributesSize(List<String[]> attributes, 
-			int expectation) throws IllegalArgumentException {
+	private static void checkAttributesSize(List<String[]> attributes, int expectation) 
+			throws IllegalArgumentException {
 		if (attributes.size() != expectation) {
-			throw new IllegalArgumentException("attributes must be of size " 
-					+ expectation);
+			throw new IllegalArgumentException("attributes must be of size " + expectation);
 		}
 	}
 	
-	private static void checkAttributeLength(String[] attribute) 
-			throws IllegalArgumentException {
+	private static void checkAttributeLength(String[] attribute) throws IllegalArgumentException {
 		if (attribute.length != 2) {
 			throw new IllegalArgumentException("attribute must be of size 2");
 		}
 	}
 	
-	private static void checkAttributeName(String[] attribute, 
-			String expectation) {
+	private static void checkAttributeName(String[] attribute, String expectation) {
 		if (!attribute[0].equals(expectation)) {
-			throw new IllegalArgumentException("attribute[0] must be " 
-					+ expectation);
+			throw new IllegalArgumentException("attribute[0] must be " + expectation);
 		}
 	}
 	
 	private static void checkPositiveInteger(String attribute) {
 		int posInt = Integer.parseInt(attribute);
 		if (posInt < 1) {
-			throw new IllegalArgumentException(
-					"attribute must be positive integer");
+			throw new IllegalArgumentException("attribute must be positive integer");
 		}
 	}
 }

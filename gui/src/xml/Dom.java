@@ -61,8 +61,11 @@ public class Dom {
 		public static final String METHOD = "method";
 		public static final String MASK_HANDLING = "mask_handling";
 		public static final String N = "n";
+		
 		public static final String ENFORCED_CONSERVATION = "enforced_conservation";
 		public static final String PARTIAL_COVERAGE = "partial_coverage";
+		public static final String NORMALISATION = "normalisation";
+		
 		public static final String POLYNOMIAL_ORDER = "polynomial_order";
 		public static final String GAUSS_ORDER = "gauss_order";
 		public static final String USER_VALUE = "user_value";		
@@ -78,10 +81,9 @@ public class Dom {
 		public static final String XSI_SCHEMALOCATION = "http://www.w3schools.com coupling.xsd";
 		public static final String NONE = "none";
 		public static final String PARTIAL_AVERAGE = "partial_average";
-		// TODO the following 3 are dummies for partial_coverage
-		public static final String A = "a";
-		public static final String B = "b";
-		public static final String C = "c";
+		
+		public static final String FRACAREA = "FRACAREA";
+		public static final String DESTAREA = "DESTAREA";
 	}
 	
 //	public class Default {

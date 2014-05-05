@@ -24,15 +24,14 @@ import util.Align;
 import xml.Interpolation.AbstractInterpolation;
 import controller.GuiController;
 
-public class InterpolationTabPanel extends TabPanel implements
-		InterpolationOptionListener {
+public class InterpolationTabPanel extends TabPanel implements InterpolationOptionListener {
 
 	private static final long serialVersionUID = -7108123285574614990L;
 
 	private static final String TITLE_INTERPOLATION = "Interpolation";
 
 	private JPanel interpolationOptionsPanel;
-
+	//TODO: change similar names to more sensible
 	private List<InterpolationOptionPanel> interpolationOptionPanels = 
 			new ArrayList<InterpolationOptionPanel>();
 	
@@ -42,9 +41,8 @@ public class InterpolationTabPanel extends TabPanel implements
 	private int interpolations = 0;
 
 	public InterpolationTabPanel(Collector collector, Connection connection,
-			WindowSizeListener listener, String transientStandardName,
-			String gridNameLeft, String gridNameRight,
-			String componentNameLeft, String componentNameRight, 
+			WindowSizeListener listener, String transientStandardName, String gridNameLeft,
+			String gridNameRight, String componentNameLeft, String componentNameRight, 
 			DataCollection collection) {
 		super(collector, connection, listener, transientStandardName, gridNameLeft,
 				gridNameRight, collection);
@@ -94,8 +92,7 @@ public class InterpolationTabPanel extends TabPanel implements
 				interpolationDoneByPanel, BoxLayout.Y_AXIS));
 		
 		// label
-		JLabel instructionLabel = new JLabel(
-				"Which component does the interpolation?");
+		JLabel instructionLabel = new JLabel("Which component does the interpolation?");
 		instructionLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 		interpolationDoneByPanel.add(instructionLabel);
 		
@@ -137,35 +134,28 @@ public class InterpolationTabPanel extends TabPanel implements
 	private JPanel createInterpolationMethodOptionsPanel() {
 		// intermediate JPanel to hold the label and "more" Button
 		JPanel intermediatePanel = new JPanel();
-		intermediatePanel.setLayout(new BoxLayout(
-				intermediatePanel, BoxLayout.PAGE_AXIS));
+		intermediatePanel.setLayout(new BoxLayout(intermediatePanel, BoxLayout.PAGE_AXIS));
 		
 		// label
-		JLabel chooseLabel = new JLabel(
-				"Choose preferred interpolation method.");
+		JLabel chooseLabel = new JLabel("Choose preferred interpolation method.");
 		chooseLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 		chooseLabel.setBorder(new EmptyBorder(5, 5, 0, 5));
 		intermediatePanel.add(chooseLabel);
 		
 		// the interpolation options panel and its layout
 		interpolationOptionsPanel = new JPanel();
-		interpolationOptionsPanel.setLayout(new BoxLayout(
-				interpolationOptionsPanel, BoxLayout.PAGE_AXIS));
+		interpolationOptionsPanel.setLayout(new BoxLayout(interpolationOptionsPanel, BoxLayout.PAGE_AXIS));
 		
-		if (collection.interpolations != null 
-				&& collection.interpolations.size() > 0) {
+		if (collection.interpolations != null && collection.interpolations.size() > 0) {
 			for (AbstractInterpolation interpolation : collection.interpolations) {
 				addInterpolationOptionPanel(new InterpolationOptionPanel(this,
 						interpolations++, interpolation));
 			}
 		} else {
 			// provide 3 options
-			addInterpolationOptionPanel(new InterpolationOptionPanel(this,
-					interpolations++));
-			addInterpolationOptionPanel(new InterpolationOptionPanel(this,
-					interpolations++));
-			addInterpolationOptionPanel(new InterpolationOptionPanel(this,
-					interpolations++));
+			addInterpolationOptionPanel(new InterpolationOptionPanel(this, interpolations++));
+			addInterpolationOptionPanel(new InterpolationOptionPanel(this, interpolations++));
+			addInterpolationOptionPanel(new InterpolationOptionPanel(this, interpolations++));
 		}
 		
 		// add them to the intermediate panel
@@ -198,8 +188,7 @@ public class InterpolationTabPanel extends TabPanel implements
 	}
 
 	private List<AbstractInterpolation> getInterpolations() {
-		List<AbstractInterpolation> interpolations = 
-				new ArrayList<AbstractInterpolation>();
+		List<AbstractInterpolation> interpolations = new ArrayList<AbstractInterpolation>();
 		for (InterpolationOptionPanel panel : interpolationOptionPanels) {
 			interpolations.add(panel.getActiveInterpolation());
 		}

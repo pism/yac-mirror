@@ -9,6 +9,9 @@ package xml;
  * classes.
  * 
  * @author teresa
+ * 
+ * TODO: break down this class to set of small, getAttributeName(int index) and getAttributeValue(int index);
+ * don't have to be abstract, cause the return just null in many implementations.
  *
  */
 public class Interpolation {
@@ -146,25 +149,36 @@ public class Interpolation {
 	
 	public static class Conservative extends AbstractInterpolation {
 		private boolean enforcedConservation;
-		private PartialCoverage partialCoverage;
-		public Conservative(boolean enforcedConservation, 
-				PartialCoverage partialCoverage) {
-			nrOfAttributes = 2;
+		private boolean partialCoverage;
+		private Normalisation normalisation;
+		
+		public Conservative(boolean enforcedConservation, boolean partialCoverage, Normalisation normalisation) {
+			nrOfAttributes = 3;
 			method = InterpolationMethod.CONSERVATIVE;
 			this.enforcedConservation = enforcedConservation;
 			this.partialCoverage = partialCoverage;
+			this.normalisation = normalisation;
 		}
+		
 		public boolean getEnforcedConservation() {
 			return enforcedConservation;
 		}
-		public PartialCoverage getPartialCoverage() {
+		
+		public boolean getPartialCoverage() {
 			return partialCoverage;
 		}
+		
+		public Normalisation getNormalisation() {
+			return normalisation;
+		}
+		
 		public String getAttributeName(int index) {
 			if (index == 0) {
 				return Dom.Attribute.ENFORCED_CONSERVATION;
 			} else if (index == 1) {
 				return Dom.Attribute.PARTIAL_COVERAGE;
+			} else if (index == 2) {
+				return Dom.Attribute.NORMALISATION;
 			}
 			return null;
 		}
@@ -172,7 +186,9 @@ public class Interpolation {
 			if (index == 0) {
 				return String.valueOf(enforcedConservation);
 			} else if (index == 1) {
-				return partialCoverage.toString();
+				return String.valueOf(partialCoverage);
+			} else if (index == 2) {
+				return normalisation.toString();
 			}
 			return null;
 		}
@@ -286,8 +302,7 @@ public class Interpolation {
 	public enum MaskHandling {
 		NONE, PARTIAL_AVERAGE;
 		public static boolean isValidString(String s) {
-			return (s.equals(Dom.Value.NONE) 
-					|| s.equals(Dom.Value.PARTIAL_AVERAGE));
+			return (s.equals(Dom.Value.NONE) || s.equals(Dom.Value.PARTIAL_AVERAGE));
 		}
 		public static MaskHandling objectFromString(String s) {
 			if (s.equals(Dom.Value.PARTIAL_AVERAGE))
@@ -295,6 +310,7 @@ public class Interpolation {
 			// TODO default option (error?)
 			return NONE;
 		}
+		
 		@Override
 		public String toString() {
 			if (this == NONE) return "none";
@@ -303,25 +319,30 @@ public class Interpolation {
 		}
 	}
 	
-	public enum PartialCoverage {
-		A, B, C;
+	public enum Normalisation {
+		FRACAREA,
+		DESTAREA;
+		
 		public static boolean isValidString(String s) {
-			return (s.equals(Dom.Value.A) || 
-					s.equals(Dom.Value.B) || 
-					s.equals(Dom.Value.C));
+			return (s.equals(Dom.Value.FRACAREA) || 
+					s.equals(Dom.Value.DESTAREA));
 		}
-		public static PartialCoverage objectFromString(String s) {
-			if (s.equals(Dom.Value.A)) return A;
-			else if (s.equals(Dom.Value.B)) return B;
-			// TODO default option (error?)
-			return C;
+		public static Normalisation objectFromString(String s) {
+			if (s.equals(Dom.Value.FRACAREA)) {
+				return FRACAREA;
+			} else if (s.equals(Dom.Value.DESTAREA)) {
+				return DESTAREA;
+			}
+			return null; 
+			//FIXME: find out whether we can return null (Maxim Yastremsky)
 		}
+		
 		@Override
 		public String toString() {
-			if (this == A) return "a";
-			else if (this == B) return "b";
-			// TODO default option (error?)
-			return "c";
+			if (this == FRACAREA) return "FRACAREA";
+			else if (this == DESTAREA) return "DESTAREA";
+			//FIXME: find out whether we can return null (Maxim Yastremsky)
+			return null;
 		}
 	}
 }
