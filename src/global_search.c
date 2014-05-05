@@ -1043,21 +1043,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
             compare_int);
 
       // remove duplicated entires
-      {
-         unsigned new_num_global_tgt_ids = 1;
-
-         for (unsigned i = 1; i < num_global_tgt_ids; ++i) {
-
-            if (global_tgt_ids[i] == global_tgt_ids[i-1]) continue;
-
-            if (i != new_num_global_tgt_ids)
-               global_tgt_ids[new_num_global_tgt_ids] = global_tgt_ids[i];
-
-            new_num_global_tgt_ids++;
-         }
-
-         num_global_tgt_ids = new_num_global_tgt_ids;
-      }
+      yac_remove_duplicates_int(global_tgt_ids, &num_global_tgt_ids);
 
       search->overlapping_tgt_ranks =
          realloc(search->overlapping_tgt_ranks,
@@ -1138,11 +1124,7 @@ void get_matching_local_data(struct global_search * search,
       quicksort_index(global_ids, *num_matching_cells, NULL);
 
       // remove double entries
-      for (i = 0, j = 0; i < *num_matching_cells; ++i)
-         if ((global_ids[i] != global_ids[j]) && (i != j))
-            global_ids[++j] = global_ids[i];
-
-      *num_matching_cells = j + 1;
+      yac_remove_duplicates_int(global_ids, num_matching_cells);
    }
 
    pack_domain(search->local_domain, global_ids, *num_matching_cells, buffer_dble,

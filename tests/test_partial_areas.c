@@ -33,7 +33,6 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -1495,6 +1494,99 @@ int main (void) {
 
     if ( fabs(ref_area) > area_tol )
       PUT_ERR("test 17.) error in partial area computation\n");
+  }
+
+#ifdef VERBOSE
+  printf (" ---------- test 18.) ----------- \n");
+#endif
+  {
+    struct grid_cell SourceCell[] =
+      {{.coordinates_x = (double[]){2.9198084624304621,
+                                    2.9720969737232750,
+                                    3.0078074923914948},
+        .coordinates_y = (double[]){0.6123031304013200,
+                                    0.5471403770103002,
+                                    0.6192726969308253},
+        .coordinates_xyz = (double[3*3]){-1},
+        .edge_type = quad_type,
+        .num_corners = 3},
+       {.coordinates_x = (double[]){2.8889398582596519,
+                                    2.9720969737232750,
+                                    2.9198084624304621},
+        .coordinates_y = (double[]){0.5392518296263771,
+                                    0.5471403770103002,
+                                    0.6123031304013200},
+        .coordinates_xyz = (double[3*3]){-1},
+        .edge_type = quad_type,
+        .num_corners = 3},
+       {.coordinates_x = (double[]){3.0187962726049782,
+                                    2.9720969737232750,
+                                    2.9378118571213374},
+        .coordinates_y = (double[]){0.4805223860987507,
+                                    0.5471403770103002,
+                                    0.4745836829538209},
+        .coordinates_xyz = (double[3*3]){-1},
+        .edge_type = quad_type,
+        .num_corners = 3},
+       {.coordinates_x = (double[]){2.9378118571213374,
+                                    2.9720969737232750,
+                                    2.8889398582596519},
+        .coordinates_y = (double[]){0.4745836829538209,
+                                    0.5471403770103002,
+                                    0.5392518296263771},
+        .coordinates_xyz = (double[3*3]){-1},
+        .edge_type = quad_type,
+        .num_corners = 3},
+       {.coordinates_x = (double[]){3.0565195473916882,
+                                    2.9720969737232750,
+                                    3.0187962726049782},
+        .coordinates_y = (double[]){0.5519553785110132,
+                                    0.5471403770103002,
+                                    0.4805223860987507},
+        .coordinates_xyz = (double[3*3]){-1},
+        .edge_type = quad_type,
+        .num_corners = 3},
+       {.coordinates_x = (double[]){3.0078074923914948,
+                                    2.9720969737232750,
+                                    3.0565195473916882},
+        .coordinates_y = (double[]){0.6192726969308253,
+                                    0.5471403770103002,
+                                    0.5519553785110132},
+        .coordinates_xyz = (double[3*3]){-1},
+        .edge_type = quad_type,
+        .num_corners = 3}};
+
+    struct grid_cell TargetCell =
+      {.coordinates_x = (double[]){3.0127596408133406,
+                                   2.9702182441873108,
+                                   2.9943996418061438},
+       .coordinates_y = (double[]){0.5498596133493898,
+                                   0.5469967117356207,
+                                   0.5140000458840724},
+       .coordinates_xyz = (double[3*3]){-1},
+       .edge_type = quad_type,
+       .num_corners = 3};
+
+    unsigned nSourceCells = sizeof(SourceCell)/sizeof(SourceCell[0]);
+
+    double area[nSourceCells];
+
+    for (int i = 0; i < nSourceCells; ++i)
+      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
+                SourceCell[i].coordinates_xyz + j * 3);
+    for (int j = 0; j < TargetCell.num_corners; ++j)
+      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
+              TargetCell.coordinates_xyz + j * 3);
+
+    compute_overlap_areas(nSourceCells, SourceCell, TargetCell, area);
+
+    double ref_area = pole_area(TargetCell);
+    for (unsigned n = 0; n < nSourceCells; ++n)
+      ref_area -= area[n];
+
+    if ( fabs(ref_area) > area_tol )
+      PUT_ERR("test 18.) error in partial area computation\n");
   }
 
   free (TargetCell.coordinates_x);

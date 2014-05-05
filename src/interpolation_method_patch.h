@@ -52,15 +52,6 @@
  *
  */
 
-enum interpolation_method_patch_mask_handing  {
-
-   PATCH_NO_INTERP, //!< target cells for which one or more associated source
-                    //!< cells are masked will not be interpolated (not yet activated/implemented)
-   PATCH_PARTIAL,   //!< if not all associated source cells are masked, the
-                    //!< interpolated value will be determined by the contributions
-                    //!< of the remaining cells (this is the default)
-   PATCH_IGNORE,    //!< ignores the mask (not yet activated/implemented)
-};
 
 /**
  * constructor for a interpolation method of type interpolation_method_patch
@@ -91,7 +82,7 @@ new_interpolation_method_patch ( struct global_search * search,
  * @param[in] extent_source_patch allow extension of the overlapping patch by one row of neighbouring cells
  * @param[in] allow_extrapolation allow interpolation for target points that are outside the patch
  * @param[in] points_idx          which points set of the domain is to be used for the interpolation
- * @param[in] mask_handling       specifies how to handle masked source cells
+ * @param[in] use_source_mask     specifies whether masked source cells shall be considered (true) or not (false)
  *
  */
 struct interpolation_method *
@@ -102,6 +93,6 @@ new_interpolation_method_patch_mask ( struct global_search * search,
                                       unsigned extent_source_patch,
                                       unsigned allow_extrapolation,
                                       unsigned points_idx,
-                                      enum interpolation_method_patch_mask_handing mask_handling );
+                                      unsigned use_source_mask );
 
 #endif // INTERPOLATION_METHOD_PATCH_H

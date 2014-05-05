@@ -70,9 +70,10 @@ struct global_ids_exchange_data {
    struct interpolation_method * method;
    struct interpolation_method_tags tags;
 
-   int * global_ids;
-   unsigned num_interpolated_values;
-   unsigned num_values;
+   struct {
+      int * global_ids;
+      unsigned num_values;
+   } interpolated, not_interpolated;
 
    int ** global_ids_to_remove;
    unsigned * global_ids_to_remove_array_size;
@@ -86,34 +87,9 @@ struct global_ids_exchange_data {
    void * user_data;
 };
 
-static void insertion_sort(int element, int * a, unsigned * curr_length) {
+static int compare_int(const void * a, const void * b) {
 
-   unsigned i, j;
-
-   if (*curr_length > 0) {
-
-      for (i = 0; i < *curr_length; ++i)
-         if (a[i] >= element) break;
-
-      // if the element is already in the array
-      if ((i != *curr_length) && (a[i] == element)) return;
-
-      // copy new element into array and move bigger elements one position up
-      for (j = *curr_length; j > i; --j) {
-
-         a[j] = a[j-1];
-      }
-
-      a[i] = element;
-
-      // increase array length indicator
-      ++(*curr_length);
-
-   } else {
-
-      a[0] = element;
-      *curr_length = 1;
-   }
+  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }
 
 //! this routine is called by the communication layer via a call to
@@ -142,28 +118,48 @@ static void recv_global_ids_callback(struct communicator * comm,
       comm_recv(remote_global_ids, &num_remote_points, COMM_INT, msg.src_rank,
                 recv_tag, comm);
 
-   // determine which process will take care of points that can be
-   // handled by the local and the remote process
-   unsigned local_process_keeps_points;
+   // if the remote keeps the points that can be interpolated by the local and
+   // the remote process
+   if (comm_rank < msg.src_rank) {
 
-   local_process_keeps_points = comm_rank > msg.src_rank;
+      unsigned j = 0;
 
-   unsigned i, j;
-   // match local data with remote data
-   for (i = (local_process_keeps_points)?data->num_interpolated_values:0;
-        i < data->num_values; ++i) {
-      for (j = 0; j < num_remote_points; ++j) {
+      // match local data with remote data
+      for (unsigned i = 0; i < data->interpolated.num_values; ++i) {
 
-         if (data->global_ids[i] == remote_global_ids[j]) {
+         while (j < num_remote_points &&
+                data->interpolated.global_ids[i] > remote_global_ids[j]) ++j;
 
+         if (j == num_remote_points) break;
+
+         if (data->interpolated.global_ids[i] == remote_global_ids[j]) {
             ENSURE_ARRAY_SIZE(data->global_ids_to_remove[msg.src_rank],
                               data->global_ids_to_remove_array_size[msg.src_rank],
                               data->num_global_ids_to_remove[msg.src_rank]+1);
 
             data->global_ids_to_remove[msg.src_rank][data->num_global_ids_to_remove[msg.src_rank]++] =
-               data->global_ids[i];
-            break;
+               remote_global_ids[j];
          }
+      }
+   }
+
+   unsigned j = 0;
+
+   // match local data with remote data
+   for (unsigned i = 0; i < data->not_interpolated.num_values; ++i) {
+
+      while (j < num_remote_points &&
+             data->not_interpolated.global_ids[i] > remote_global_ids[j]) ++j;
+
+      if (j == num_remote_points) break;
+
+      if (data->not_interpolated.global_ids[i] == remote_global_ids[j]) {
+         ENSURE_ARRAY_SIZE(data->global_ids_to_remove[msg.src_rank],
+                           data->global_ids_to_remove_array_size[msg.src_rank],
+                           data->num_global_ids_to_remove[msg.src_rank]+1);
+
+         data->global_ids_to_remove[msg.src_rank][data->num_global_ids_to_remove[msg.src_rank]++] =
+            remote_global_ids[j];
       }
    }
 
@@ -176,31 +172,36 @@ static void recv_global_ids_callback(struct communicator * comm,
 
    if (num_received_msgs == comm_size - 1) {
 
+      unsigned num_global_ids_to_remove = 0;
       int * global_ids_to_remove;
-      unsigned global_ids_to_remove_array_size;
-      unsigned num_global_ids_to_remove;
 
-      global_ids_to_remove = data->global_ids_to_remove[0];
-      global_ids_to_remove_array_size = data->global_ids_to_remove_array_size[0];
-      num_global_ids_to_remove = data->num_global_ids_to_remove[0];
+      for (unsigned i = 0; i < comm_size; ++i)
+         num_global_ids_to_remove += data->num_global_ids_to_remove[i];
 
-      // merge the list of points that need to be removed
-      for (i = 1; i < comm_size; ++i) {
-         for (j = 0; j < data->num_global_ids_to_remove[i]; ++j) {
-            ENSURE_ARRAY_SIZE(global_ids_to_remove,
-                              global_ids_to_remove_array_size,
-                              num_global_ids_to_remove + 1);
+      global_ids_to_remove = malloc(num_global_ids_to_remove *
+                                    sizeof(*global_ids_to_remove));
 
-            insertion_sort(data->global_ids_to_remove[i][j],
-                           global_ids_to_remove, &num_global_ids_to_remove);
-         }
+      // merge the lists of points that need to be removed
+      num_global_ids_to_remove = 0;
+      for (unsigned i = 0; i < comm_size; ++i) {
+         memcpy(global_ids_to_remove + num_global_ids_to_remove,
+                data->global_ids_to_remove[i],
+                data->num_global_ids_to_remove[i] *
+                sizeof(*global_ids_to_remove));
+         num_global_ids_to_remove += data->num_global_ids_to_remove[i];
       }
 
-      global_ids_to_remove = realloc(global_ids_to_remove,
-                                     num_global_ids_to_remove *
-                                     sizeof(*global_ids_to_remove));
+      // sort the list
+      yac_mergesort(global_ids_to_remove, num_global_ids_to_remove,
+                    sizeof(*global_ids_to_remove), compare_int);
 
-      for (i = 1; i < comm_size; ++i)
+      // remove duplicated ids
+      yac_remove_duplicates_int(global_ids_to_remove,
+                                &num_global_ids_to_remove);
+
+      free(data->interpolated.global_ids);
+      free(data->not_interpolated.global_ids);
+      for (unsigned i = 1; i < comm_size; ++i)
          free(data->global_ids_to_remove[i]);
       free(data->global_ids_to_remove);
       free(data->global_ids_to_remove_array_size);
@@ -243,18 +244,6 @@ void exchange_results_init(struct interpolation_method * method,
 
    generate_interpolation_method_tag(comm, tag, &tags);
 
-   // send the global ids of the values that can be interpolated locally to the
-   // other source processes
-   for (i = 0; i < comm_size; ++i)
-      if (i != comm_rank) {
-         unsigned header[2] = {num_interpolated_values, tags.results_global_ids_send};
-
-         if (num_interpolated_values > 0)
-            comm_bsend(global_ids, num_interpolated_values, COMM_INT, i,
-                       tags.results_global_ids_send, comm);
-         comm_bsend(header, 2, COMM_UINT, i, tags.results_global_ids_header, comm);
-      }
-
    struct global_ids_exchange_data * exchange_data;
 
    exchange_data = malloc(1 * sizeof(*exchange_data));
@@ -262,9 +251,44 @@ void exchange_results_init(struct interpolation_method * method,
    exchange_data->method = method;
    exchange_data->tags = tags;
 
-   exchange_data->global_ids = global_ids;
-   exchange_data->num_interpolated_values = num_interpolated_values;
-   exchange_data->num_values = num_values;
+   exchange_data->interpolated.num_values = num_interpolated_values;
+   exchange_data->interpolated.global_ids =
+      malloc(num_interpolated_values *
+             sizeof(*exchange_data->interpolated.global_ids));
+   memcpy(exchange_data->interpolated.global_ids, global_ids,
+          num_interpolated_values *
+          sizeof(*exchange_data->interpolated.global_ids));
+   yac_mergesort(exchange_data->interpolated.global_ids,
+                 num_interpolated_values,
+                 sizeof(*exchange_data->interpolated.global_ids),
+                 compare_int);
+
+   // send the global ids of the values that can be interpolated locally to the
+   // other source processes
+   for (i = 0; i < comm_size; ++i)
+      if (i != comm_rank) {
+         unsigned header[2] = {num_interpolated_values, tags.results_global_ids_send};
+
+         if (num_interpolated_values > 0)
+            comm_bsend(exchange_data->interpolated.global_ids,
+                       num_interpolated_values, COMM_INT, i,
+                       tags.results_global_ids_send, comm);
+         comm_bsend(header, 2, COMM_UINT, i, tags.results_global_ids_header, comm);
+      }
+
+   exchange_data->not_interpolated.num_values =
+      num_values - num_interpolated_values;
+   exchange_data->not_interpolated.global_ids =
+      malloc(exchange_data->not_interpolated.num_values *
+             sizeof(*exchange_data->not_interpolated.global_ids));
+   memcpy(exchange_data->not_interpolated.global_ids,
+          global_ids + num_interpolated_values,
+          exchange_data->not_interpolated.num_values *
+          sizeof(*exchange_data->not_interpolated.global_ids));
+   yac_mergesort(exchange_data->not_interpolated.global_ids,
+                 exchange_data->not_interpolated.num_values,
+                 sizeof(*exchange_data->not_interpolated.global_ids),
+                 compare_int);
 
    exchange_data->global_ids_to_remove = malloc(comm_size * sizeof(*(exchange_data->global_ids_to_remove)));
    for (i = 0; i < comm_size; ++i)

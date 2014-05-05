@@ -200,7 +200,14 @@ In order to get the coefficients for \f$f_t\f$ we take the location
 of the target as our reference location. In this way all polynomial coefficients
 of \f$f_t\f$ are zero except of the constant of the zero-order polynomial
 which is 1. Some operations become obsolete, and the equations get
-more simple and less time consuming. Compared to the full set of equations
+more simple and less time consuming, Eq. 11 reduces to
+
+\f{equation}{
+\label{equ_14}
+\vec w = ({\bf P}^T {\bf P})^{-1} {\bf P}^T
+\f}
+
+Compared to the full set of equations
 we gain a factor of 3 to 4. However, we loose the advantage of applying
 the same set of polynomial coefficients for all target points that
 fall into the same source cell around which the respective patch is constructed.

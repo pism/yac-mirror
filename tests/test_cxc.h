@@ -54,4 +54,14 @@ void test_cxc(double lon_a, double lat_a, double lon_b, double lat_b,
               int (*intersect_func_vec)(double *, double *, double *,
                                         double *, double *, double *));
 
+void test_cxc_rad(double lon_a, double lat_a, double lon_b, double lat_b,
+                  double lon_c, double lat_c, double lon_d, double lat_d,
+                  enum edge_type edge_type_a, enum edge_type edge_type_b,
+                  double lon_ref_p, double lat_ref_p,
+                  double lon_ref_q, double lat_ref_q, int ref_ret_val,
+                  int (*intersect_func)(struct edge, struct edge,
+                                        struct point *, struct point *),
+                  int (*intersect_func_vec)(double *, double *, double *,
+                                            double *, double *, double *));
+
 #endif // TEST_CXC_H

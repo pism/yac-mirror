@@ -1,5 +1,5 @@
 !>
-!! @file finterface_description.F90
+!! @file mo_yac_interface.F90
 !! @brief Implementation of the YAC Fortran user interface description
 !!
 !! @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
@@ -315,7 +315,7 @@ module mo_yac_interface
        real, intent(in)     :: x_vertices(nbr_vertices)          !< [IN]  longitudes of vertices
        real, intent(in)     :: y_vertices(nbr_vertices)          !< [IN]  latitudes of vertices
 
-       integer, intent(in)  :: vertex_to_cell(nbr_cells,nbr_vertices) !< [IN] connectivity between vertices and cells
+       integer, intent(in)  :: vertex_to_cell(nbr_vertices,nbr_cells) !< [IN] connectivity between vertices and cells
 
      end subroutine yac_fdef_elements_unstruct_r4
 
@@ -335,7 +335,7 @@ module mo_yac_interface
        double precision, intent(in) :: x_vertices(nbr_vertices)         !< [IN]  longitudes of vertices
        double precision, intent(in) :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
 
-       integer, intent(in)          :: vertex_to_cell(nbr_cells,nbr_vertices) !< [IN] connectivity between vertices and cells
+       integer, intent(in)          :: vertex_to_cell(nbr_vertices,nbr_cells) !< [IN] connectivity between vertices and cells
 
      end subroutine yac_fdef_elements_unstruct_r8
 
@@ -771,7 +771,7 @@ module mo_yac_interface
        integer, intent (in)          :: domain_id                !< [IN] domain identifier
        integer, intent (in)          :: point_ids(*)             !< [IN] point identifier
        integer, intent (in)          :: mask_ids(*)              !< [IN] mask identifier
-       integer, intent (in)          :: num_points_per_subdomain !< [IN] mask identifier
+       integer, intent (in)          :: num_points_per_subdomain !< [IN] number of pointsets per subdomain
        integer, intent (out)         :: field_id                 !< [OUT] returned field handle
 
      end subroutine yac_fdef_field
@@ -803,7 +803,7 @@ module mo_yac_interface
        integer ( kind=c_int ), value :: domain_id                  !< [IN] domain identifier
        integer ( kind=c_int )        :: point_ids(*)               !< [IN] point identifier
        integer ( kind=c_int )        :: mask_ids(*)                !< [IN] mask identifier
-       integer ( kind=c_int )        :: num_points_per_subdomain   !< [IN] number of points per subdomain
+       integer ( kind=c_int ), value :: num_points_per_subdomain   !< [IN] number of pointsets per subdomain
        integer ( kind=c_int )        :: field_id                   !< [OUT] returned field handle
 
      end subroutine yac_cdef_field
@@ -841,6 +841,27 @@ module mo_yac_interface
 
      end subroutine yac_fput_r4
 
+     subroutine yac_fput_single_domain_r4 ( field_id,         &
+                                            nbr_hor_points,   &
+                                            nbr_bundles,      &
+                                            nbr_pointsets,    &
+                                            nbr_subdomains,   &
+                                            send_field,       &
+                                            info,             &
+                                            ierror )
+
+       integer, intent (in)          :: field_id       !< [IN] field identifier
+       integer, intent (in)          :: nbr_hor_points !< [IN] number of horizontal points
+       integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
+       integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
+       integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding
+                                                       !! yac_fconnect_subdomains call
+       real, intent (in)             :: send_field(nbr_hor_points, nbr_bundles) !< [IN] returned field
+       integer, intent (out)         :: info           !< [OUT] returned info argument
+       integer, intent (out)         :: ierror         !< [OUT] returned error handler
+
+     end subroutine yac_fput_single_domain_r4
+
      subroutine yac_fput_r8 ( field_id,         &
                               nbr_hor_points,   &
                               nbr_bundles,      &
@@ -862,6 +883,28 @@ module mo_yac_interface
        integer, intent (out)         :: ierror         !< [OUT] returned error handler
 
      end subroutine yac_fput_r8
+
+     subroutine yac_fput_single_domain_r8 ( field_id,         &
+                                            nbr_hor_points,   &
+                                            nbr_bundles,      &
+                                            nbr_pointsets,    &
+                                            nbr_subdomains,   &
+                                            send_field,       &
+                                            info,             &
+                                            ierror )
+
+       integer, intent (in)          :: field_id       !< [IN] field identifier
+       integer, intent (in)          :: nbr_hor_points !< [IN] number of horizontal points
+       integer, intent (in)          :: nbr_bundles    !< [IN] number of vertical level or bundles
+       integer, intent (in)          :: nbr_pointsets  !< [IN] number of point sets
+       integer, intent (in)          :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding
+                                                       !! yac_fconnect_subdomains call
+       double precision, intent (in) :: send_field(nbr_hor_points, nbr_bundles) !< [IN] returned
+                                                                                                               !! field
+       integer, intent (out)         :: info           !< [OUT] returned info argument
+       integer, intent (out)         :: ierror         !< [OUT] returned error handler
+
+     end subroutine yac_fput_single_domain_r8
 
   end interface yac_fput
 
@@ -925,6 +968,26 @@ module mo_yac_interface
 
      end subroutine yac_fget_r4
 
+     subroutine yac_fget_single_domain_r4 ( field_id,         &
+                                            nbr_hor_points,   &
+                                            nbr_bundles,      &
+                                            nbr_pointsets,    &
+                                            nbr_subdomains,   &
+                                            recv_field,       &
+                                            info,             &
+                                            ierror )
+
+       integer, intent (in)  :: field_id       !< [IN] field identifier
+       integer, intent (in)  :: nbr_hor_points !< [IN] number of horizontal points
+       integer, intent (in)  :: nbr_bundles    !< [IN] number of vertical level or bundles
+       integer, intent (in)  :: nbr_pointsets  !< [IN] number of point sets
+       integer, intent (in)  :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+       real, intent (out)    :: recv_field(nbr_hor_points, nbr_bundles) !< [OUT] returned field
+       integer, intent (out) :: info           !< [OUT] returned info
+       integer, intent (out) :: ierror         !< [OUT] returned error handler
+
+     end subroutine yac_fget_single_domain_r4
+
      subroutine yac_fget_r8 ( field_id,         &
                               nbr_hor_points,   &
                               nbr_bundles,      &
@@ -946,6 +1009,26 @@ module mo_yac_interface
        integer, intent (out) :: ierror         !< [OUT] returned error handler
 
      end subroutine yac_fget_r8
+
+     subroutine yac_fget_single_domain_r8 ( field_id,         &
+                                            nbr_hor_points,   &
+                                            nbr_bundles,      &
+                                            nbr_pointsets,    &
+                                            nbr_subdomains,   &
+                                            recv_field,       &
+                                            info,             &
+                                            ierror )
+
+       integer, intent (in)  :: field_id       !< [IN] field identifier
+       integer, intent (in)  :: nbr_hor_points !< [IN] number of horizontal points
+       integer, intent (in)  :: nbr_bundles    !< [IN] number of vertical level or bundles
+       integer, intent (in)  :: nbr_pointsets  !< [IN] number of point sets
+       integer, intent (in)  :: nbr_subdomains !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+       double precision, intent (out) :: recv_field(nbr_hor_points, nbr_bundles) !< [OUT] returned field
+       integer, intent (out) :: info           !< [OUT] returned info
+       integer, intent (out) :: ierror         !< [OUT] returned error handler
+
+     end subroutine yac_fget_single_domain_r8
 
   end interface yac_fget
 
@@ -1124,6 +1207,20 @@ module mo_yac_interface
        integer ( kind=c_int )        :: field_ids(nbr_fields) !< [OUT] list of field IDS
 
      end subroutine yac_cget_field_ids
+
+  end interface
+
+  interface
+
+     subroutine yac_abort_message ( text, file, line ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       character ( kind=c_char ), dimension(*) :: text       !< [IN] error message
+       character ( kind=c_char ), dimension(*) :: file       !< [IN] error message
+       integer ( kind=c_int ), value           :: line       !< [IN] line number
+
+     end subroutine yac_abort_message
 
   end interface
 

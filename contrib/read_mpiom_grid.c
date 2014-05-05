@@ -563,8 +563,8 @@ void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
       sort_array[i].i = i;
    }
 
-   qsort(sort_array, *temp_nbr_vertices, sizeof(*sort_array),
-         compare_point_with_index);
+   yac_mergesort(sort_array, *temp_nbr_vertices, sizeof(*sort_array),
+                 compare_point_with_index);
 
    old_to_new_id[sort_array[0].i] = 1;
 

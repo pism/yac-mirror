@@ -196,7 +196,7 @@ AC_CONFIG_FILES([input/coupling.xml 		    \
 as_dir=tests; as_fn_mkdir_p
 ln -s -f ../"$ac_file" examples/
 ln -s -f ../"$ac_file" tests/])
-AC_CONFIG_FILES([Makefile src/Makefile contrib/Makefile tests/Makefile perf/Makefile \
+AC_CONFIG_FILES([Makefile src/Makefile mtime/Makefile contrib/Makefile tests/Makefile perf/Makefile \
                  examples/Makefile])
 AC_CONFIG_LINKS([examples/GR30_lsm.nc:grids/GR30_lsm.nc  \
     examples/iconR2B03-grid.nc:grids/iconR2B03-grid.nc   \

@@ -40,15 +40,10 @@
 
 #include "interpolation_method.h"
 
-enum interpolation_method_avg_mask_handing  {
-
-   AVG_NO_INTERP, //!< target points for which one or more associated target
-                  //!< points are masked will not be interpolated
-   AVG_PARTIAL,   //!< if not all associated source points are masked, the
-                  //!< interpolated value will be computed by the average of
-                  //!< of the remaining points
-   AVG_IGNORE,    //!< ignores the mask (this is the default)
-};
+unsigned AVG_ALLOW_PARTIAL_ELEMENT;  //!< if masked source information shall be ignored but not
+                                     //!< all associated source points are masked, the
+                                     //!< interpolated value will be computed by the average of
+                                     //!< of the remaining points
 
 /**
  * constructor for a interpolation method of type interpolation_method_avg
@@ -64,16 +59,18 @@ new_interpolation_method_avg(struct global_search * search,
 
 /**
  * constructor for a interpolation method of type interpolation_method_avg
- * @param[in] search        global search object that is to be used for the interpolation
- * @param[in] field         sourcefield that is to be used for the interpolation
- * @param[in] mask_handling specifies how to handle masked source points
- * @param[in] points_idx    which points set of the domain is to be used for the
- *                          interpolation
+ * @param[in] search                global search object that is to be used for the interpolation
+ * @param[in] field                 sourcefield that is to be used for the interpolation
+ * @param[in] points_idx            which points set of the domain is to be used for the
+ *                                  interpolation
+ * @param[in] use_source_mask       specifies how to handle masked source points
+ * @param[in] allow_partial_element specifies how to handle masked source points
  */
 struct interpolation_method *
 new_interpolation_method_avg_mask(struct global_search * search,
                                   struct coupling_field * field,
                                   unsigned points_idx,
-                                  enum interpolation_method_avg_mask_handing mask_handling);
+                                  unsigned use_source_mask,
+                                  unsigned allow_partial_element);
 
 #endif // INTERPOLATION_METHOD_AVG_H

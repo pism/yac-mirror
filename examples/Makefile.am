@@ -7,7 +7,7 @@ noinst_PROGRAMS =         \
 	toy_reg2d_ocn.x       \
 	toy_icon_ocn.x        \
 	toy_icon_atm.x        \
-    toy_mpiom_ocn.x       \
+	toy_mpiom_ocn.x       \
 	task_list.x           \
 	config_xml_example.x  \
 	explore_patch_recovery.x
@@ -18,7 +18,7 @@ if USE_MPI
 AM_CFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
 endif
 
-LDADD = ../src/libyac.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB)
+LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB)
 
 ICON2vtk_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
@@ -50,15 +50,15 @@ ICON_toy_unstruct_x_SOURCES = ICON_toy_unstruct.c
 
 ICON_toy_unstruct_2_x_SOURCES = ICON_toy_unstruct_2.c
 
-toy_reg2d_atm_x_SOURCES = toy_reg2d_atm.c
+toy_reg2d_atm_x_SOURCES = toy_reg2d_atm.c toy_common.c
 
-toy_reg2d_ocn_x_SOURCES = toy_reg2d_ocn.c
+toy_reg2d_ocn_x_SOURCES = toy_reg2d_ocn.c toy_common.c
 
-toy_icon_atm_x_SOURCES = toy_icon_atm.c
+toy_icon_atm_x_SOURCES = toy_icon_atm.c toy_common.c
 
-toy_icon_ocn_x_SOURCES = toy_icon_ocn.c
+toy_icon_ocn_x_SOURCES = toy_icon_ocn.c toy_common.c
 
-toy_mpiom_ocn_x_SOURCES = toy_mpiom_ocn.c
+toy_mpiom_ocn_x_SOURCES = toy_mpiom_ocn.c toy_common.c
 
 task_list_x_SOURCES = task_list.c ../tests/tests.c
 

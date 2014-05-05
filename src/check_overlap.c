@@ -52,28 +52,12 @@ static double const tol = 1.0e-12;
 // switching the points a and b of the edge give the following result:
 // a->b == -(b-a)
 // (exeption: if the edge is a meridian the result in always 0)
-static int edge_direction(struct edge edge) {
+static inline int edge_direction(double * a, double * b) {
 
-   // check if the edge is a meridian
-   if (fabs(M_PI_2 - fabs(edge.points[0].lat)) < tol ||
-       fabs(M_PI_2 - fabs(edge.points[1].lat)) < tol ||
-       fabs(get_angle(edge.points[0].lon, edge.points[1].lon)) < tol)
-      return 0;
+   double cross_ab_2 = a[0] * b[1] - a[1] * b[0];
 
-   return (get_angle(edge.points[0].lon, edge.points[1].lon) > 0.0) ? 1 : -1;
+   return (cross_ab_2 > - tol) - (cross_ab_2 < tol);
 }
-
-// MoHa: currently not in use
-// static int edge_direction2(struct point a, struct point b) {
-
-   // // check if the edge is a meridian
-   // if (fabs(M_PI_2 - fabs(a.lat)) < tol ||
-       // fabs(M_PI_2 - fabs(b.lat)) < tol ||
-       // fabs(get_angle(a.lon, b.lon)) < tol)
-      // return 0;
-
-   // return (get_angle(a.lon, b.lon) > 0.0) ? 1 : -1;
-// }
 
 static inline void get_edge(struct grid_cell const cell, unsigned edge_index,
                             struct edge * edge, double ** a, double ** b) {
@@ -137,36 +121,30 @@ int point_in_cell2 (struct point point, double point_coords[3],
    // for all edges of cell
    for (unsigned i = 0; i < cell.num_corners; ++i) {
 
-      double * a, * b;
-      struct edge cell_edge;
-
-      get_edge(cell, i, &cell_edge, &a, &b);
+      double * a = cell.coordinates_xyz + i * 3;
+      double * b = cell.coordinates_xyz + ((i+1)%cell.num_corners) * 3;
 
       int ret_value;
       double p[3], q[3];
 
-      ret_value = intersect_vec(cell_edge.edge_type, a, b,
-                                LON_CIRCLE, point_coords, second_point,
-                                p, q);
+      ret_value = intersect_vec(cell.edge_type[i], a, b, LON_CIRCLE,
+                                point_coords, second_point, p, q);
 
-      if (ret_value == -1) continue;
+      // if both edges do not intersect
+      if ((ret_value == -1) || (ret_value == 0)) continue;
 
-      int const p_on_a = 1 << 0;
-      int const q_on_a = 1 << 1;
-      int const p_on_b = 1 << 2;
-      int const q_on_b = 1 << 3;
+      // if p is not the intersection point of both edges
+      if ((ret_value & ((1 << 0) + (1 << 2))) != (1 << 0) + (1 << 2)) {
 
-      double * intersection;
-
-      if ( (ret_value & p_on_a) && (ret_value & p_on_b) ) {
-         intersection = p;
-      } else if ( (ret_value & q_on_a) && (ret_value & q_on_b) ) {
-         intersection = q;
-      } else
-         continue;
+         // if q is the intersection point of both edges
+         if ((ret_value & ((1 << 1) + (1 << 3))) == (1 << 1) + (1 << 3))
+            p[0] = q[0], p[1] = q[1], p[2] = q[2];
+         else
+            continue;
+      }
 
       // if the intersection is the point itself
-      if (get_vector_angle(point_coords, intersection) <= angle_tol)
+      if (points_are_identically(point_coords, p))
          return 1;
 
       //----------
@@ -176,8 +154,8 @@ int point_in_cell2 (struct point point, double point_coords[3],
       // 2: the point edge only touched an outer corner of the cell -> does not switch in/outside
       // 3: the point edge entered/left the cell through a corner -> switch in/outside
       //---------
-      if ((get_vector_angle(intersection, a) <= angle_tol) ||
-          (get_vector_angle(intersection, b) <= angle_tol)) {
+      if ((points_are_identically(p, a)) ||
+          (points_are_identically(p, b))) {
 
          // check the direction of the cell edge (edge can have a positive or
          // negative direction in terms of longitudes)
@@ -188,7 +166,7 @@ int point_in_cell2 (struct point point, double point_coords[3],
          // case 1 and 2 result in no change to through_cell_corner
          // case 3 result in an in/decrease of through_cell_corner by 2
 
-         through_cell_corner += edge_direction(cell_edge);
+         through_cell_corner += edge_direction(a, b);
       } else {
 
          //standard case -> we crossed an edge

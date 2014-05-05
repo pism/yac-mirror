@@ -41,6 +41,10 @@ void test_gcxgc(double lon_a, double lat_a, double lon_b, double lat_b,
                 double lon_c, double lat_c, double lon_d, double lat_d,
                 double lon_ref_p, double lat_ref_p,
                 double lon_ref_q, double lat_ref_q, int ref_ret_val);
+void test_gcxgc_rad(double lon_a, double lat_a, double lon_b, double lat_b,
+                    double lon_c, double lat_c, double lon_d, double lat_d,
+                    double lon_ref_p, double lat_ref_p,
+                    double lon_ref_q, double lat_ref_q, int ref_ret_val);
 
 int main (void) {
 
@@ -79,17 +83,6 @@ int main (void) {
               -10,   0, // reference point p
                10,   0, // reference point q
               p_between_ab + p_between_cd + q_between_ab + q_between_cd +
-              circles_are_identically); // reference return value
-
-   // both circles on the same plane but no intersection
-
-   test_gcxgc(-45,  45, // point a
-                0,   0, // point b
-              225,  45, // point c
-              135, -45, // point d
-              -45,  45, // reference point p
-                0,   0, // reference point q
-              p_between_ab + q_between_ab +
               circles_are_identically); // reference return value
 
    // both circles on the same plane but no intersection
@@ -270,6 +263,17 @@ int main (void) {
               p_between_ab + p_between_cd); // reference return value
 
    return TEST_EXIT_CODE;
+}
+
+void test_gcxgc_rad(double lon_a, double lat_a, double lon_b, double lat_b,
+                    double lon_c, double lat_c, double lon_d, double lat_d,
+                    double lon_ref_p, double lat_ref_p,
+                    double lon_ref_q, double lat_ref_q, int ref_ret_val) {
+
+   test_cxc_rad(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
+                GREAT_CIRCLE, GREAT_CIRCLE,
+                lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val,
+                gcxgc, gcxgc_vec);
 }
 
 void test_gcxgc(double lon_a, double lat_a, double lon_b, double lat_b,

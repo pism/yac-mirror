@@ -105,16 +105,16 @@ static void merge(char * base_a, size_t num_a, int a_ascending,
     target += size;
   }
 
-  while (curr_a != end_a) {
-    memcpy(target, curr_a, size);
-    target += size;
-    curr_a += inc_a;
+  size_t diff = (size_t)(end_a - curr_a);
+  if (diff) {
+    memcpy(target, curr_a, diff);
+    target += diff;
   }
 
-  while (curr_b != end_b) {
-    memcpy(target, curr_b, size);
-    target += size;
-    curr_b += inc_b;
+  diff = (size_t)(end_b - curr_b);
+  if (diff) {
+    memcpy(target, curr_b, diff);
+    target += diff;
   }
 }
 

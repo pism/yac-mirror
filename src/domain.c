@@ -116,6 +116,9 @@ void init_subdomain_unstruct_data(struct subdomain * subdomain,
    init_dep_list(&(subdomain->corner.halo_points));
    init_dep_list(&(subdomain->cell.halo_points));
    init_dep_list(&(subdomain->edge.halo_points));
+   subdomain->corner.global_ranks = NULL;
+   subdomain->cell.global_ranks = NULL;
+   subdomain->edge.global_ranks = NULL;
 }
 
 void init_subdomain_unstruct(struct subdomain * subdomain,
@@ -131,23 +134,31 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
    init_subdomain_unstruct_data(subdomain, grid, global_corner_ids, global_cell_ids,
                                 global_edge_ids);
 
-   // if the global ids of the corners are provied
+   // if the global ids of the corners are provided
    if (global_corner_ids != NULL && corner_is_on_rank != NULL) {
 
       init_halo_data(corner_is_on_rank, get_comm_size(comm), global_corner_ids,
                      get_num_grid_corners(grid),
                      &(subdomain->corner.halo_points));
-   } else {
-      init_dep_list(&(subdomain->corner.halo_points));
+      subdomain->corner.global_ranks =
+         malloc(get_num_grid_corners(grid) *
+                sizeof(*subdomain->corner.global_ranks));
+      memcpy(subdomain->corner.global_ranks, corner_is_on_rank,
+             get_num_grid_corners(grid) *
+             sizeof(*subdomain->corner.global_ranks));
    }
 
-   // if the global ids of the cells are provied
+   // if the global ids of the cells are provided
    if (global_cell_ids != NULL && cell_is_on_rank != NULL) {
 
       init_halo_data(cell_is_on_rank, get_comm_size(comm), global_cell_ids,
                      get_num_grid_cells(grid), &(subdomain->cell.halo_points));
-   } else {
-      init_dep_list(&(subdomain->cell.halo_points));
+      subdomain->cell.global_ranks =
+         malloc(get_num_grid_cells(grid) *
+                sizeof(*subdomain->cell.global_ranks));
+      memcpy(subdomain->cell.global_ranks, cell_is_on_rank,
+             get_num_grid_cells(grid) *
+             sizeof(*subdomain->cell.global_ranks));
    }
 
    // if the global ids of the edges are provided
@@ -155,8 +166,12 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
 
       init_halo_data(edge_is_on_rank, get_comm_size(comm), global_edge_ids,
                      get_num_grid_edges(grid), &(subdomain->edge.halo_points));
-   } else {
-      init_dep_list(&(subdomain->edge.halo_points));
+      subdomain->edge.global_ranks =
+         malloc(get_num_grid_edges(grid) *
+                sizeof(*subdomain->edge.global_ranks));
+      memcpy(subdomain->edge.global_ranks, edge_is_on_rank,
+             get_num_grid_edges(grid) *
+             sizeof(*subdomain->edge.global_ranks));
    }
 }
 
@@ -186,6 +201,39 @@ unsigned get_num_halo_points(struct subdomain subdomain, enum location data_loca
       return 0;
 
    return halo_points->num_deps_per_element[rank];
+}
+
+unsigned get_num_total_halo_points(struct domain * domain,
+                                   unsigned subdomain_idx,
+                                   enum location data_location) {
+
+   struct subdomain * subdomain;
+
+   subdomain = domain->subdomains[subdomain_idx];
+
+   struct dep_list * halo_points;
+
+   switch (data_location) {
+
+      case (CORNER):
+         halo_points = &(subdomain->corner.halo_points);
+         break;
+      case (CELL):
+         halo_points = &(subdomain->cell.halo_points);
+         break;
+      case (EDGE):
+         halo_points = &(subdomain->edge.halo_points);
+         break;
+      default:
+         abort_message("ERROR: invalid data location (get_num_halo_points)\n",
+                       __FILE__, __LINE__);
+         exit(EXIT_FAILURE);
+   };
+
+   if (halo_points->num_elements == 0)
+      return 0;
+
+   return get_total_num_dependencies(*halo_points);
 }
 
 struct communicator * get_domain_comm(struct domain * domain) {
@@ -299,7 +347,7 @@ struct grid * get_subdomain_grid(struct domain domain, unsigned subdomain_idx) {
 
    if (subdomain_idx >= domain.num_subdomains) {
 
-      abort_message ( "ERROR: subdmain index too large", __FILE__, __LINE__ );
+      abort_message ( "ERROR: subdomain index too large", __FILE__, __LINE__ );
 
    }
 
@@ -320,6 +368,30 @@ int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
          return subdomain->cell.global_ids;
       case EDGE:
          return subdomain->edge.global_ids;
+      default:
+         abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+         break;
+   };
+
+   // routine will never reach this points
+   return NULL;
+}
+
+unsigned const * get_global_ranks(struct domain * domain,
+                                  unsigned subdomain_idx,
+                                  enum location data_location) {
+
+   struct subdomain * subdomain;
+
+   subdomain = domain->subdomains[subdomain_idx];
+
+   switch (data_location) {
+      case CORNER:
+         return subdomain->corner.global_ranks;
+      case CELL:
+         return subdomain->cell.global_ranks;
+      case EDGE:
+         return subdomain->edge.global_ranks;
       default:
          abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
          break;
@@ -634,6 +706,10 @@ void free_subdomain(struct subdomain * subdomain) {
    free_dep_list(&(subdomain->corner.halo_points));
    free_dep_list(&(subdomain->cell.halo_points));
    free_dep_list(&(subdomain->edge.halo_points));
+
+   free(subdomain->corner.global_ranks);
+   free(subdomain->cell.global_ranks);
+   free(subdomain->edge.global_ranks);
 
    if (!subdomain->global_ids_by_user) {
       free(subdomain->corner.global_ids);

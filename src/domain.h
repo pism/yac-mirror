@@ -55,6 +55,8 @@ struct global_mapping {
    int * global_ids;
    //! contains for each point in the subdomain the rank
    unsigned * global_ranks;
+   //! contains a sorted list of local indices of all halo points
+   unsigned * all_halo_points;
    //! contains the halo points that are required from each rank
    struct dep_list halo_points;
 };
@@ -215,6 +217,17 @@ int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
                            enum location data_location);
 
 /**
+ * gets a array containing the ranks for all points of a subdomain
+ * @param[in] domain
+ * @param[in] subdomain_idx index of the respective %subdomain
+ * @param[in] data_location indicates whether the user wants the ranks of the corners, cells, or edges
+ * @return array containing ranks
+ */
+unsigned const * get_global_ranks(struct domain * domain,
+                                  unsigned subdomain_idx,
+                                  enum location data_location);
+
+/**
  * checks whether a point is part of a halo
  * @param[in] domain
  * @param[in] subdomain_idx index of the respective %subdomain
@@ -288,6 +301,17 @@ void enddef_domain(struct domain * domain);
  */
 unsigned get_num_halo_points(struct subdomain subdomain, enum location data_location,
                              unsigned rank);
+
+/**
+ * gets the number of halo points of a subdomain
+ * @param[in] domain
+ * @param[in] subdomain_idx index of the respective %subdomain
+ * @param[in] data_location indicates whether the user wants the halo points of the corners, cell, or edges
+ * @return number of halo points
+ */
+unsigned get_num_total_halo_points(struct domain * domain,
+                                   unsigned subdomain_idx,
+                                   enum location data_location);
 
 /**
  * gets the halo points of a subdomain for a given rank

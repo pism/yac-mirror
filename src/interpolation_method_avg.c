@@ -95,7 +95,8 @@ struct interpolation_method_avg {
    struct coupling_field * field;
    unsigned points_idx;
    struct interpolation_method_data_request ** data_request;
-   enum interpolation_method_avg_mask_handing mask_handling;
+   unsigned use_source_mask;
+   unsigned allow_partial_element;
    struct interpolation_method_avg_tags tags;
 };
 
@@ -171,7 +172,8 @@ struct interpolation_method *
 new_interpolation_method_avg_mask(struct global_search * search,
                                   struct coupling_field * field,
                                   unsigned points_idx,
-                                  enum interpolation_method_avg_mask_handing mask_handling) {
+                                  unsigned use_source_mask,
+                                  unsigned allow_partial_element) {
 
    struct interpolation_method_avg * method;
 
@@ -182,7 +184,8 @@ new_interpolation_method_avg_mask(struct global_search * search,
    method->field = field;
    method->finish_callback = NULL;
    method->finish_user_data = NULL;
-   method->mask_handling = mask_handling;
+   method->use_source_mask = use_source_mask;
+   method->allow_partial_element = allow_partial_element;
    method->points_idx = points_idx;
 
    init_interpolation_method((struct interpolation_method *)method, search);
@@ -212,7 +215,12 @@ new_interpolation_method_avg(struct global_search * search,
                              struct coupling_field * field,
                              unsigned points_idx) {
 
-   return new_interpolation_method_avg_mask(search, field, points_idx, AVG_IGNORE);
+   // ignore source mask is the current default,
+   // test_field_interpolation_parallel2 relies on this
+   unsigned use_source_mask = 0;
+   unsigned allow_partial_element = 0;
+
+   return new_interpolation_method_avg_mask(search, field, points_idx, use_source_mask, allow_partial_element);
 }
 
 static void insertion_sort_int(int element, int * a, unsigned * curr_length) {
@@ -871,9 +879,10 @@ static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
  * @param[in]  num_subdomains          number of subdomains in the local domain
  * @param[in]  is_masked               containing for each target points whether its
  *                                     associated source points are masked
- * @param[in]  mask_handling           how to handle target points whose associated
+ * @param[in]  use_source_mask         true ( >0 ), if source mask shall be applied
+ * @param[in]  allow_partial_element   precise how to handle target points whose associated
  *                                     source points are masked
- * @param[in]  mask                    mask that is to be used in case mask_handling == AVG_PARTIAL
+ * @param[in]  mask                    mask that is to be used in case allow_partial_element is .true.
  * @param[in]  points_idx              which points set of the domain is to be used for
  *                                     the interpolation
  */
@@ -883,7 +892,8 @@ static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
                         unsigned num_tgt_points, struct dep_list * tgt_to_src,
                         unsigned num_subdomains,
                         enum masked * is_masked,
-                        enum interpolation_method_avg_mask_handing mask_handling,
+                        unsigned use_source_mask,
+                        unsigned allow_partial_element,
                         struct mask *** mask, unsigned points_idx) {
 
    unsigned i, j, k;
@@ -904,7 +914,7 @@ static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
    for (i = 0; i < num_tgt_points; ++i) {
       for (j = 0; j < num_subdomains; ++j) {
          if (tgt_to_src[j].num_deps_per_element[i] > 0) {
-            if (mask_handling == AVG_IGNORE || !is_masked[i]) {
+            if (!use_source_mask || !is_masked[i]) {
 
                unsigned const * curr_deps;
 
@@ -927,8 +937,7 @@ static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
                ++*num_interpolated_points;
 
                break;
-            } else if (is_masked[i] == PARTIAL_MASKED &&
-                       mask_handling == AVG_PARTIAL) {
+            } else if (is_masked[i] == PARTIAL_MASKED && allow_partial_element) {
 
                unsigned const * curr_deps;
 
@@ -1038,7 +1047,8 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
       //-------------------------------------------------------------
       compact_search_results(compact_tgt_to_src, tgt_to_subdomain, num_interpolated_points,
                              num_points, tgt_to_src, num_subdomains, is_masked,
-                             method_avg->mask_handling, masks,
+                             method_avg->use_source_mask,
+                             method_avg->allow_partial_element, masks,
                              method_avg->points_idx);
 
       // if not all points can be interpolated
@@ -1050,10 +1060,10 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
          for (i = 0; i < num_points && !point_can_be_interpolated[i]; ++i)
             for (j = 0; j < num_subdomains; ++j)
                if (tgt_to_src[j].num_deps_per_element[i] > 0 &&
-                   ((method_avg->mask_handling == AVG_IGNORE) ||
+                    (!method_avg->use_source_mask ||
                     (!is_masked[i]) ||
                     ((is_masked[i] == PARTIAL_MASKED) &&
-                     (method_avg->mask_handling == AVG_PARTIAL))))
+                     (method_avg->allow_partial_element))))
                   { point_can_be_interpolated[i] = 1 == 1; break; }
 
          // reorder global_ids, x_coordinates and y_coordinates such that the interpolated

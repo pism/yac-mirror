@@ -356,10 +356,8 @@ void source_main(struct communicator * global_comm,
 
    struct interpolation_method * method_1nn, * method_5nn;
 
-   method_1nn = new_interpolation_method_nnn_mask(search, field, 1, 0,
-                                                  NNN_NO_MASKED_POINTS);
-   method_5nn = new_interpolation_method_nnn_mask(search, field, 5, 0,
-                                                  NNN_NO_MASKED_POINTS);
+   method_1nn = new_interpolation_method_nnn_mask(search, field, 1, 0, 1);
+   method_5nn = new_interpolation_method_nnn_mask(search, field, 5, 0, 1);
 
    //----------
    // do search
