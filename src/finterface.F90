@@ -309,7 +309,7 @@ subroutine yac_fdef_elements_unstruct_r4 ( subdomain_id,          &
   real, intent(in)       :: x_vertices_real(nbr_vertices)
   real, intent(in)       :: y_vertices_real(nbr_vertices)
 
-  integer, intent(in)    :: cell_to_vertex(nbr_cells,nbr_vertices)
+  integer, intent(in)    :: cell_to_vertex(nbr_vertices,nbr_cells)
 
   double precision       ::  x_vertices(nbr_vertices)
   double precision       ::  y_vertices(nbr_vertices)
@@ -345,7 +345,7 @@ subroutine yac_fdef_elements_unstruct_r8 ( subdomain_id,          &
   double precision, intent(in) :: x_vertices(nbr_vertices)
   double precision, intent(in) :: y_vertices(nbr_vertices)
 
-  integer, intent(in)          :: cell_to_vertex(nbr_cells,nbr_vertices)
+  integer, intent(in)          :: cell_to_vertex(nbr_vertices,nbr_cells)
 
   call yac_cdef_elements_unstruct  ( subdomain_id,          &
                                      nbr_vertices,          &

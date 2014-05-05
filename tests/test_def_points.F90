@@ -53,7 +53,7 @@ program test_def_points
   integer, parameter :: nbr_vertices = 5
   integer, parameter :: nbr_cells    = 20
   integer            :: nbr_vertices_per_cell(nbr_cells)
-  integer            :: cell_to_vertex(nbr_cells,nbr_vertices)
+  integer            :: cell_to_vertex(nbr_vertices,nbr_cells)
 
 #ifdef __use_REAL
   real :: x_vertices(nbr_vertices)
@@ -102,8 +102,8 @@ program test_def_points
       x_vertices(i) = 170.0
       y_vertices(i) = -80.0
       do j = 1, nbr_cells
-         cell_to_vertex(j,i) = 1
-     enddo
+         cell_to_vertex(i,j) = 1
+      enddo
   enddo
 
   call yac_fdef_elements ( subdomain_id,          &

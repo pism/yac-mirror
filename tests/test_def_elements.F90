@@ -65,7 +65,7 @@ program test_def_elements
   double precision :: y_vertices(nbr_vertices)
 #endif
 
-  integer  :: cell_to_vertex(nbr_cells,nbr_vertices)
+  integer  :: cell_to_vertex(nbr_vertices,nbr_cells)
   integer  :: nbr_vertices_per_cell(nbr_cells)
 
   integer  :: i, j
@@ -118,8 +118,8 @@ program test_def_elements
       y_vertices(i) = -80.0
   enddo
 
-  do j = 1, nbr_vertices
-     do i = 1, nbr_cells
+  do j = 1, nbr_cells
+     do i = 1, nbr_vertices
          cell_to_vertex(i,j) = 1
      enddo
   enddo
