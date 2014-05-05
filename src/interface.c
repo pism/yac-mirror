@@ -693,7 +693,6 @@ void yac_cdef_field ( char const * name,
   nbr_defined_fields++;
   ENSURE_ARRAY_SIZE(list_of_field_ids, current_field_id_size, nbr_defined_fields);
   list_of_field_ids[nbr_defined_fields-1] = *field_id;
-  printf ( "Rene field ID list element %d: %d \n", nbr_defined_fields-1, list_of_field_ids[nbr_defined_fields-1]);
 }
 
 /* -------------------------------------------------------------------------------- */
