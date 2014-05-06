@@ -471,11 +471,17 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 
   // generate an event
 
+  int period = yac_xml_get_coupling_period(couple_idx, transient_idx);
+  int timestep;
+
+  if ( curr_transient->type == SRC )
+      timestep = yac_xml_get_source_timestep(couple_idx, transient_idx);
+  else
+      timestep = yac_xml_get_target_timestep(couple_idx, transient_idx);
+
   event_init(&(curr_transient->event_id));
-  event_add(curr_transient->event_id,
-            yac_xml_get_source_timestep(couple_idx, transient_idx),
-            yac_xml_get_coupling_period(couple_idx, transient_idx),
-            time_unit,
+
+  event_add(curr_transient->event_id, timestep, period, time_unit,
             yac_xml_get_coupling_lag(couple_idx, transient_idx),
             reduction_operation,
             yac_xml_get_start_date(), yac_xml_get_end_date(), NULL );
