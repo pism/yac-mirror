@@ -1066,14 +1066,10 @@ divideTimeDeltaInSeconds(struct _timedelta* dividend, struct _timedelta* divisor
 {
   if ((dividend != NULL) && (divisor != NULL) && (quo_ret != NULL))
     {
-      if ( 
-           (dividend->year == 0) && (dividend->month == 0) && (dividend->day == 0) && (dividend->hour == 0) && (dividend->minute == 0) 
-           &&  
-           (divisor->year == 0) && (divisor->month == 0) && (divisor->day == 0) && (divisor->hour == 0) && (divisor->minute == 0)
-         )
-         {
-           int64_t dividend_in_ms = dividend->second * 1000 + dividend->ms;
-           int64_t divisor_in_ms  = divisor->second  * 1000 + divisor->ms;
+      if ((dividend->year == 0) && (dividend->month == 0) &&  (divisor->year == 0) && (divisor->month == 0))
+	{
+	  int64_t dividend_in_ms = (dividend->day * 86400 + dividend->minute * 60 + dividend->second) * 1000 + dividend->ms;
+	  int64_t divisor_in_ms  = (divisor->day  * 86400 + divisor->minute  * 60 + divisor->second ) * 1000 + divisor->ms;
            
            if(divisor_in_ms == 0) /* Division by zero is illegal. */
              return NULL; 
@@ -1381,7 +1377,7 @@ addTimeDeltaToDate(struct _date* d, struct _timedelta* td, struct _date* d_retur
 struct _datetime*
 addTimeDeltaToDateTime(struct _datetime* dt, struct _timedelta* td, struct _datetime* dt_return)
 {
-  if ((dt != NULL )&& (td != NULL) && (dt_return != NULL) ){
+  if ((dt != NULL ) && (td != NULL) && (dt_return != NULL)) {
 
     /* Convert base datetime to Julian. */
     struct _julianday* jd1 = newJulianDay(0, 0);
