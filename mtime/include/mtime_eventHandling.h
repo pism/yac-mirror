@@ -91,13 +91,15 @@ struct _event
   struct _datetime* 		eventLastDateTime;	///< Last datetime of the event. Can be NULL; stays a NULL pointer: Logically NULL.
 
   struct _timedelta* 		eventInterval;		///< TimeDelta between succesive triggers. MUST be specified.
-  struct _timedelta*            eventOffset;            ///< Trigger time offest . Can be NULL; stays a NULL pointer: Logically 0.
+  struct _timedelta*            eventOffset;            ///< Shift eventReferenceDateTime by 'eventOffset' . Can be NULL; stays a NULL pointer: Logically 0.
 
   bool 				triggerCurrentEvent;	///< is this event active?
 
   bool 				nextEventIsFirst;	///< Is the next scheduled event the first to be triggered?
-  
+  bool                          lastEventWasFinal;      ///< Was the previously triggered event final?
+ 
   //Properties of the event being triggered.
+  /* The following flags make sense IFF the events are CURRENTLY in a triggered state i.e triggerCurrentEvent==true.Else the behavior is undefined.*/
   bool 				eventisFirstInDay;	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Day?
   bool 				eventisFirstInMonth; 	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Month?
   bool 				eventisFirstInYear; 	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Year?
@@ -106,7 +108,7 @@ struct _event
   bool 				eventisLastInYear;	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) Last-In-Year?
 
   struct _datetime* 		triggerNextEventDateTime;	///< Trigger the event next at this DT.
-  struct _datetime* 		triggeredPreviousEventDateTime;	///< Last Trigger event happened at this DT.
+  struct _datetime* 		triggeredPreviousEventDateTime;	///< Last Trigger event happened at this DT. Initialized with "0-01-01T00:00:00.000".
 };
 
 struct _event*

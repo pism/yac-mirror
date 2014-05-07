@@ -200,17 +200,27 @@ getEventGroupRootEvent(struct _eventGroup* eg)
    * Notice that events trigger every _eventReferenceDT + Integral multiple of _eventInterval strictly in [_eventFirstDT,_eventLastDT].
    *
    * @param  _en
-   *         A pointer to char. This string contains the name of event.
+   *         A pointer to char. This string contains the name of event. String name must be defined.
+   *
    * @param  _eventReferenceDT
-   *         A pointer to char. This string contains the First Reference date also called anchor date. 
-   *         This can be NULL, but if defined acts as the true starting datetime overriding e->eventFirstDateTime.
+   *         A pointer to char. This string contains the Anchor date. Events are triggered at Anchor date + (N * eventInterval) where N is in Z.
+   *         This can be NULL in which case Anchor Date = First Date.
+   *
    * @param  _eventFirstDT
-   *         A pointer to char. This string contains the Starting datetime. This must be defined for every Event.
+   *         A pointer to char. This string contains the Starting datetime (A) of the DateTime range [A-B] in which trigger is allowed. 
+   *         Can be NULL.
+   *
    * @param  _eventLastDT
-   *         A pointer to char. This string contains the Ending datetime.
-   *         This can be NULL. If defined, events will not trigger beyond this point.
+   *         A pointer to char. This string contains the Ending datetime (B) of the DateTime range [A-B] in which trigger is allowed.
+   *         Can be NULL. If defined, events will not trigger beyond this point. Else, equivalent to infinity.
+   *
+   * @param  _eventOffset
+   *         A pointer to char. Adds a logical shift to _eventReferenceDT and the sifted value is used as the anchor date.
+   *         Can be NULL; Logically equivalent to 0 shift.
+   *
    * @param  _eventInterval
    *         A pointer to char. This string contains the timestep. This must be defined for every event.
+   *
    * @return e
    *         A pointer to an initialized event. 
    *
@@ -291,23 +301,24 @@ newEvent(const char* _en,
   else
     e->eventOffset = NULL; //Logically equivalent to 0.
 
-  /* Initialize with 'some'(arbitrary) value. TODO on Luis: Is this ok? */
+  /* Initialize with 'some' (arbitrary) value. */
   e->triggeredPreviousEventDateTime = newDateTime(initDummyDTString);
   if (e->triggeredPreviousEventDateTime == NULL)
     goto cleanup_and_exit;
 
-  /* allocate space and initialize with 'some' value. */
   e->triggerNextEventDateTime = newDateTime(initDummyDTString);
   /* triggerNextEventDateTime holds the DateTime when an event should be triggered subjectively (i.e assuming real time starts at -Inf and moves fwd.)
      At init (right now), triggerNextEventDateTime stores the DateTime of First-Ever trigger. 
-     Events trigger at e->eventReferenceDateTime + N*e->eventInterval where N is a positive, negative or zero integer.
+     Events trigger at e->eventReferenceDateTime (+ e-> eventOffset ) + N * e->eventInterval where N is a positive, negative integer.
      Hence, first trigger happens at the nearest possible trigger >= e->eventFirstDateTime. */
   if (!getEventFirstTriggerDateTime(e->eventFirstDateTime, e->eventInterval, e->eventOffset, e->eventReferenceDateTime, e->triggerNextEventDateTime))
     goto cleanup_and_exit;
 
   /* Init the Flags. */
   e->triggerCurrentEvent 	= false;
+
   e->nextEventIsFirst 		= true;
+  e->lastEventWasFinal          = false;
 
   e->eventisFirstInDay 		= false;
   e->eventisFirstInMonth 	= false;
@@ -380,9 +391,9 @@ newEvent(const char* _en,
 
 struct _event*
 newEventWithDataType(const char* _en, 
-			struct _datetime* _eventReferenceDT, 
-			struct _datetime* _eventFirstDT, 
-			struct _datetime* _eventLastDT, 
+			struct _datetime*  _eventReferenceDT, 
+			struct _datetime*  _eventFirstDT, 
+			struct _datetime*  _eventLastDT, 
 			struct _timedelta* _eventInterval, 
 			struct _timedelta* _eventOffset)
 {
@@ -444,23 +455,24 @@ newEventWithDataType(const char* _en,
   else
     e->eventOffset = NULL;
 
-  /* Initialize with 'some'(arbitrary) value. TODO on Luis: Is this ok? */
+  /* Initialize with 'some'(arbitrary) value. */
   e->triggeredPreviousEventDateTime = newDateTime(initDummyDTString);
   if (e->triggeredPreviousEventDateTime == NULL)
     goto cleanup_and_exit;
 
-  /* allocate space and initialize with 'some' value. */
   e->triggerNextEventDateTime = newDateTime(initDummyDTString);
   /* triggerNextEventDateTime holds the DateTime when an event should be triggered subjectively (i.e assuming real time starts at -Inf and moves fwd.)
      At init (right now), triggerNextEventDateTime stores the DateTime of First-Ever trigger. 
-     Events trigger at e->eventReferenceDateTime + N*e->eventInterval where N is a positive, negative or zero integer.
+     Events trigger at e->eventReferenceDateTime (+ e->eventOffset) + N*e->eventInterval where N is a positive, negative or zero integer.
      Hence, first trigger happens at the nearest possible trigger >= e->eventFirstDateTime. */
   if (!getEventFirstTriggerDateTime(e->eventFirstDateTime, e->eventInterval, e->eventOffset, e->eventReferenceDateTime, e->triggerNextEventDateTime))
     goto cleanup_and_exit;
 
   /* Init the Flags. */
   e->triggerCurrentEvent 	= false;
+
   e->nextEventIsFirst 		= true;
+  e->lastEventWasFinal          = false;
 
   e->eventisFirstInDay 		= false;
   e->eventisFirstInMonth 	= false;
@@ -487,6 +499,8 @@ newEventWithDataType(const char* _en,
 		    e->eventLastDateTime = NULL;
 		    deallocateTimeDelta(e->eventInterval);
 		    e->eventInterval = NULL;
+                    deallocateTimeDelta(e->eventOffset);
+                    e->eventOffset = NULL;
 		    deallocateDateTime(e->triggeredPreviousEventDateTime);
 		    e->triggeredPreviousEventDateTime = NULL;
                     deallocateDateTime(e->triggerNextEventDateTime);
@@ -528,6 +542,7 @@ deallocateEvent(struct _event* e)
       deallocateDateTime(e->triggeredPreviousEventDateTime);
 
       deallocateTimeDelta(e->eventInterval);
+      deallocateTimeDelta(e->eventOffset);
 
       /* Warning: Do not free the NextEventInGroup. That's not your job. */
       e->nextEventInGroup = NULL;
@@ -539,15 +554,31 @@ deallocateEvent(struct _event* e)
 
 
 /* INTERNAL FUNCTION. */
-//Get if trigger is true. Trigger true in [T-allowedMinusdelta,T+allowedPlusdelta].
+//Get if trigger is true. Trigger true in [T-minus_slack,T+plus_slack].
 static 
 compare_return_val
-isTriggerTimeInRange(struct _datetime* current_dt, struct _datetime* triggerNextEventDateTime, struct _timedelta* allowedPlusdelta, struct _timedelta* allowedMinusdelta)
+isTriggerTimeInRange(struct _datetime* current_dt, struct _datetime* triggerNextEventDateTime, struct _timedelta* plus_slack, struct _timedelta* minus_slack)
 {
   int cmp_val_flag = -128;
 
-  /* If allowedPlusdelta is defined, return the status of current_dt vis-a-vis trigger time +/- allowed delta.  */
-  if((allowedPlusdelta->sign == '+') && ((allowedMinusdelta->sign == '+')))
+  /* Make a local copy of slack to avoid updating the user supplied timedeltas. */
+  struct _timedelta* plus_slack_local  = NULL;
+  struct _timedelta* minus_slack_local = NULL;
+
+  if (plus_slack)
+          plus_slack_local  = constructAndCopyTimeDelta(plus_slack);
+  else
+          plus_slack_local  = newTimeDelta(initDummyTDString); //Translates to 0.
+
+  if (minus_slack)
+          minus_slack_local = constructAndCopyTimeDelta(minus_slack);
+  else
+          minus_slack_local = newTimeDelta(initDummyTDString); //Translates to 0.
+
+
+
+  /* If plus_slack_local is defined, return the status of current_dt vis-a-vis trigger time +/- allowed delta.  */
+  if((plus_slack_local->sign == '+') && ((minus_slack_local->sign == '+')))
     {
       int upper_val_flag = -128;
       int lower_val_flag = -128;
@@ -555,12 +586,11 @@ isTriggerTimeInRange(struct _datetime* current_dt, struct _datetime* triggerNext
       struct _datetime *dt_upperbound              = newDateTime(initDummyDTString);
       struct _datetime *dt_lowerbound              = newDateTime(initDummyDTString);
 
-      struct _timedelta*  allowedMinusdelta_local = constructAndCopyTimeDelta(allowedMinusdelta);
-      allowedMinusdelta_local->sign = '-'; /* Change sign to obtain substraction. */
+      minus_slack_local->sign = '-'; /* Change sign to obtain substraction. */
 
 
-      upper_val_flag = compareDatetime(current_dt,addTimeDeltaToDateTime(triggerNextEventDateTime,allowedPlusdelta,dt_upperbound));
-      lower_val_flag = compareDatetime(current_dt,addTimeDeltaToDateTime(triggerNextEventDateTime,allowedMinusdelta_local,dt_lowerbound));
+      upper_val_flag = compareDatetime(current_dt,addTimeDeltaToDateTime(triggerNextEventDateTime,plus_slack_local,dt_upperbound));
+      lower_val_flag = compareDatetime(current_dt,addTimeDeltaToDateTime(triggerNextEventDateTime,minus_slack_local,dt_lowerbound));
 
       if ( 
            (upper_val_flag == less_than || upper_val_flag == equal_to)
@@ -582,13 +612,15 @@ isTriggerTimeInRange(struct _datetime* current_dt, struct _datetime* triggerNext
       //Cleaup.
       deallocateDateTime(dt_upperbound);
       deallocateDateTime(dt_lowerbound);
-      deallocateTimeDelta(allowedMinusdelta_local);
     }
   else /* If slack is malformed (negative sign is not permitted), return as normal (follow exact match for equal).  */
     {
       cmp_val_flag = compareDatetime(current_dt,triggerNextEventDateTime);
     }
    
+  deallocateTimeDelta(plus_slack_local);
+  deallocateTimeDelta(minus_slack_local);
+
   return cmp_val_flag;
 }
 
@@ -596,10 +628,9 @@ isTriggerTimeInRange(struct _datetime* current_dt, struct _datetime* triggerNext
 /**
  * @brief Check if this event is active by comparing event's trigger time with current_dt.
  *
- *        The current_dt must EXACTLY match event's trigger time 
+ *        The current_dt must lie in event's trigger time 
  *        (subject to optional specified slack: [Trigger_time - minus_slack, Trigger_time + plus_slack]. Slacks can be NULL. Always inclusive.)
- *        The lib has no builtin clock but relies on isCurrentEventActive(.) 
- *        being called (polled) from the application at fixed interals.
+ *        The lib has no built-in clock but relies on isCurrentEventActive(.) being called (polled) from the application at fixed intervals.
  *
  * @param  event
  *         A pointer to struct _event. This is the event being tested.
@@ -622,46 +653,43 @@ isTriggerTimeInRange(struct _datetime* current_dt, struct _datetime* triggerNext
 bool
 isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct _timedelta* plus_slack, struct _timedelta* minus_slack)
 {
-  if ((event != NULL ) && (current_dt != NULL)){ // allowed_slack can be NULL.
+  if ((event != NULL ) && (current_dt != NULL)){ // allowed slacks can be NULL.
+ 
+ 
 
-  /* If current_dt is not in trigger range, exit. */
+  /* Reset flags. */
+  event->triggerCurrentEvent        = false;
+
+  event->eventisFirstInDay          = false;
+  event->eventisFirstInMonth        = false;
+  event->eventisFirstInYear         = false;
+  event->eventisLastInDay           = false;
+  event->eventisLastInMonth         = false;
+  event->eventisLastInYear          = false;
+
+
+   
+  //++++++++ Events trigger [start-end]. Slack is ignored outside this range. ++++++++++//
+  /* If current_dt is yet not in trigger range, Return on false. */
   if (compareDatetime(current_dt,event->eventFirstDateTime) == less_than)
     return false;
-  /* If last date is defined, check if current_dt is ahead of event->eventLastDateTime. Return on false. 
-     Note: !(event->triggerCurrentEvent) helps execute rest of the function one-more-time after the final event trigger and thus clear all flags. */
-  if (event->eventLastDateTime && (compareDatetime(current_dt,event->eventLastDateTime) == greater_than) && !(event->triggerCurrentEvent))
-    return false;
+  /* If last date is defined, check if current_dt is ahead of event->eventLastDateTime. Return on false. */
+  if (event->eventLastDateTime && (compareDatetime(current_dt,event->eventLastDateTime) == greater_than))
+    {
+      /* If current_dt > event->eventLastDateTime and the event has never triggered, event->lastEventWasFinal should stay false. */
+      if(!event->nextEventIsFirst)
+        event->lastEventWasFinal = true;  //No further trigger possible.
+
+      return false;
+    }
 
 
-  int cmp_val_flag = -128;
-
-
-
-  /* Make a local copy of slack to avoid updating the user supplied timedeltas. */
-  struct _timedelta* plus_slack_local  = NULL;
-  struct _timedelta* minus_slack_local = NULL;
-  if (plus_slack)
-	  plus_slack_local  = constructAndCopyTimeDelta(plus_slack);
-  else
-	  plus_slack_local  = newTimeDelta(initDummyTDString);
-
-  if (minus_slack)
-	  minus_slack_local = constructAndCopyTimeDelta(minus_slack);
-  else
-	  minus_slack_local = newTimeDelta(initDummyTDString);
-
-
-
-  /* In case the current_dt starts ahead of event->triggerNextEventDateTime, we need to update the event->triggerNextEventDateTime 
+  /* In case the current_dt is ahead of event->triggerNextEventDateTime, we need to update the event->triggerNextEventDateTime 
      to the next possible trigger time or else the events will never trigger. */
-  if (
-       (event->nextEventIsFirst)
-       &&
-       (isTriggerTimeInRange(current_dt, event->triggerNextEventDateTime, plus_slack_local, minus_slack_local) == greater_than)
-     )
+  if (isTriggerTimeInRange(current_dt, event->triggerNextEventDateTime, plus_slack, NULL) == greater_than)
        {
+	     /* Get the first trigger time and update. */
              struct _timedelta* modulo_td = newTimeDelta(initDummyTDString);
-             /* Get the first trigger time and update. */
              moduloTimeDeltaFromDateTime(event->triggerNextEventDateTime, event->eventInterval, current_dt, modulo_td);
              addTimeDeltaToDateTime(current_dt,modulo_td,event->triggerNextEventDateTime);
              /* Cleanup. */
@@ -669,8 +697,9 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
        }
 
 
-  /* Check if trigger time is now. */
-  if(isTriggerTimeInRange(current_dt, event->triggerNextEventDateTime, plus_slack_local, minus_slack_local) == equal_to)
+
+  /* Check if trigger time is now. Trigger allowed with a slack provided [start-end] condition is met. */
+  if( (!event->lastEventWasFinal) && (isTriggerTimeInRange(current_dt, event->triggerNextEventDateTime, plus_slack, minus_slack) == equal_to) )
     {
       /* If current Datetime is equal to next trigger datetime, Event is active. */
 
@@ -678,21 +707,24 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
       /* If the event being triggred is the first event to be triggered, it is all of FirstIn*  */
       /* If previous triggered event had a different day/month/year, this event must be FirstIn* */
       if( (event->nextEventIsFirst == true) || (iseventNextInNextDays(event) == true))
-      {
-        event->eventisFirstInDay = true;
-      }
-          if( (event->nextEventIsFirst == true)  || (iseventNextInNextMonths(event) == true))
-      {
-        event->eventisFirstInMonth = true;
-      }
-          if( (event->nextEventIsFirst == true)  || (iseventNextInNextYears(event) == true))
-      {
-        event->eventisFirstInYear = true;
-      }
+	{
+	  event->eventisFirstInDay = true;
+	}
+      if( (event->nextEventIsFirst == true)  || (iseventNextInNextMonths(event) == true))
+	{
+	  event->eventisFirstInMonth = true;
+	}
+      if( (event->nextEventIsFirst == true)  || (iseventNextInNextYears(event) == true))
+	{
+	  event->eventisFirstInYear = true;
+	}
 
-      struct _datetime* tmp_dt = newDateTime(initDummyDTString);
       /* Set previous-triggered-datetime to now. */
-      replaceDatetime(event->triggerNextEventDateTime, event->triggeredPreviousEventDateTime);
+      replaceDatetime(current_dt, event->triggeredPreviousEventDateTime);
+
+
+      int cmp_val_flag = -128;
+      struct _datetime* tmp_dt = newDateTime(initDummyDTString);
       /* Set the new next-trigger datetime. If eventLastDateTime is defined, then update should not happen
          if current_dt + eventInterval > eventLastDateTime */
       if ( 
@@ -701,8 +733,8 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
                ( 
                  ( cmp_val_flag = isTriggerTimeInRange ( addTimeDeltaToDateTime(current_dt, event->eventInterval,tmp_dt), 
                                                          event->eventLastDateTime, 
-                                                         plus_slack_local,
-                                                         minus_slack_local
+                                                         NULL,
+							 minus_slack
                                                        )
                  ) == greater_than 
                )
@@ -711,6 +743,10 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
         {
           addTimeDeltaToDateTime(event->triggerNextEventDateTime,event->eventInterval,event->triggerNextEventDateTime);
         }
+      else
+        event->lastEventWasFinal = true;
+
+
       deallocateDateTime(tmp_dt); // Cleanup.
 
       /* Set event.*/
@@ -720,16 +756,16 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
       /* If the future event (not the current event being triggered) has a different day/month/year, current event must be LastIn*.
          Notice that triggerNextEventDateTime is now the FUTURE event after the update above. */
       if(
-              ( event->eventLastDateTime 
-                && 
-                (cmp_val_flag == greater_than)
-              ) 
-              || 
-              (iseventNextInNextDays(event) == true)
+	      (	event->eventLastDateTime 
+		&& 
+		(cmp_val_flag == greater_than)
+	      ) 
+	      || 
+	      (iseventNextInNextDays(event) == true)
         )
-      {
-        event->eventisLastInDay = true;
-      }
+	{
+	  event->eventisLastInDay = true;
+	}
       
       if(
               ( event->eventLastDateTime 
@@ -738,9 +774,9 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
               )
               ||
               (iseventNextInNextMonths(event) == true))
-      {
-        event->eventisLastInMonth = true;
-      }
+	{
+	  event->eventisLastInMonth = true;
+	}
 
       if(
               ( event->eventLastDateTime 
@@ -749,33 +785,16 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
               )
               || 
               (iseventNextInNextYears(event) == true))
-      {
-        event->eventisLastInYear = true;
-      }
+	{
+	  event->eventisLastInYear = true;
+	}
 
       /* Reset indicating this is no longer true. */
       event->nextEventIsFirst = false;
 
-      deallocateTimeDelta(plus_slack_local);
-      deallocateTimeDelta(minus_slack_local);
       return true;
     }
-  else if (event->triggerCurrentEvent == true)
-    {
-      /* This is the next iteration after event was set in last call. Reset event. Return false. */
-      event->triggerCurrentEvent 	= false;
 
-      /* Reset all the flags. */
-      event->eventisFirstInDay 		= false;
-      event->eventisFirstInMonth 	= false;
-      event->eventisFirstInYear 	= false;
-      event->eventisLastInDay 		= false;
-      event->eventisLastInMonth	 	= false;
-      event->eventisLastInYear 		= false;
-    }
-
-  deallocateTimeDelta(plus_slack_local);
-  deallocateTimeDelta(minus_slack_local);
   return false;
 }
 else
@@ -930,7 +949,7 @@ static
 struct _datetime*
 getEventFirstTriggerDateTime(struct _datetime* start_dt, struct _timedelta* timestep, struct _timedelta* offset, struct _datetime* ref_dt, struct _datetime* first_trigger_dt)
 {
-  if ((start_dt != NULL) && (timestep != NULL) && (ref_dt != NULL) && (first_trigger_dt != NULL) ){
+  if ((start_dt != NULL) && (timestep != NULL) && (ref_dt != NULL) && (first_trigger_dt != NULL) ){ //offset can be NULL.
 
   /* NOTE: This code is higly 'rigged', to a point where it might feel micromanaged.   
      This is to speed-up the event-init process. Without the hack, the code
@@ -1137,6 +1156,9 @@ getEventFirstTriggerDateTime(struct _datetime* start_dt, struct _timedelta* time
   deallocateJulianDelta(timestep_jd);
   deallocateTimeDelta(timestep_bkw);
   deallocateJulianDelta(timestep_bkw_jd);
+
+  deallocateJulianDelta(timestep_fastfwd_jd);
+  deallocateJulianDelta(timestep_fastbkw_jd);
 
 
   /* And return. */
