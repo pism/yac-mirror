@@ -378,11 +378,11 @@ FCALLSCSUB6 ( yac_cget_, YAC_CGET_, yac_cget_, INT, INT, INT, DOUBLEV, PINT, PIN
 */
 
      void yac_cput_ ( int const field_id,
-		      int const nbr_hor_points,
-		      int const nbr_vrt_bundles,
-		      double *send_field_,
-            int    *info,
-		      int    *ierror );
+                      int const nbr_hor_points,
+                      int const nbr_vrt_bundles,
+                      double *send_field_,
+                      int    *info,
+                      int    *ierror );
 
 #ifdef __WITHOUT_ISO_C_BINDING
 FCALLSCSUB5 ( yac_cput_, YAC_CPUT_, yac_cput_, INT, INT, INT, DOUBLEV, PINT, PINT )
