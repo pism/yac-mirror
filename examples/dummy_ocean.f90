@@ -1,0 +1,284 @@
+PROGRAM dummy_ocean
+
+  USE mpi
+
+  USE mo_yac_interface, ONLY: yac_finit, yac_fdef_comp,                    &
+       &                      yac_fdef_subdomain, yac_fconnect_subdomains, &
+       &                      yac_fdef_elements, yac_fdef_points,          &
+       &                      yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
+       &                      yac_ffinalize, yac_fput, yac_fget,           &
+       &                      yac_fget_nbr_fields, yac_fget_field_ids
+
+  IMPLICIT NONE
+
+  INTEGER, PARAMETER :: pd =  12
+  INTEGER, PARAMETER :: rd = 307
+
+  INTEGER, PARAMETER :: dp = SELECTED_REAL_KIND(pd,rd) !< double precision
+  INTEGER, PARAMETER :: wp = dp                        !< selected working precision
+
+  INTEGER, PARAMETER :: no_of_fields = 10
+  INTEGER, PARAMETER :: max_char_length = 132
+
+  INTEGER, PARAMETER :: nbr_subdomain_ids = 1
+  INTEGER, PARAMETER :: CELL = 0 ! one point per cell
+  ! (see definition of enum location in points.h)
+
+  INTEGER, PARAMETER :: nbr_cells = 2
+  INTEGER, PARAMETER :: nbr_vertices = 4
+
+  CHARACTER(LEN=max_char_length) :: field_name(no_of_fields)
+  CHARACTER(LEN=max_char_length) :: xml_filename
+  CHARACTER(LEN=max_char_length) :: xsd_filename
+  CHARACTER(LEN=max_char_length) :: grid_name
+  CHARACTER(LEN=max_char_length) :: comp_name
+
+  INTEGER :: i, info, ierror
+  INTEGER :: comp_id
+  INTEGER :: comp_ids(1)
+  INTEGER :: cell_point_ids(1)
+  INTEGER :: cell_mask_ids(1)
+  INTEGER :: domain_id
+  INTEGER :: subdomain_id
+  INTEGER :: subdomain_ids(nbr_subdomain_ids)
+
+  INTEGER :: nbr_fields
+  INTEGER :: glb_index(nbr_cells)
+  INTEGER :: owner_local(nbr_cells)
+
+  REAL(wp), ALLOCATABLE :: buffer(:,:)
+  REAL(wp), ALLOCATABLE :: buffer_lon(:)
+  REAL(wp), ALLOCATABLE :: buffer_lat(:)
+  INTEGER, ALLOCATABLE  :: buffer_c(:,:)
+
+  INTEGER, ALLOCATABLE  :: nbr_vertices_per_cell(:)
+  INTEGER, ALLOCATABLE  :: cell_mask(:)
+  INTEGER, ALLOCATABLE  :: field_id(:)
+
+  INTEGER :: local_comm, size, rank
+
+  CALL mpi_init (ierror)
+
+  ! Initialise the coupler
+  xml_filename = "coupling_aquaplanet.xml"
+  xsd_filename = "coupling.xsd"
+  CALL yac_finit ( xml_filename, xsd_filename )
+
+  ! Inform the coupler about what we are
+  comp_name = "dummy_ocean"
+  CALL yac_fdef_comp ( comp_name, comp_id )
+  comp_ids(1) = comp_id
+
+  CALL yac_fget_localcomm ( local_comm, comp_id )
+
+  CALL mpi_comm_rank ( local_comm, rank, ierror )
+  CALL mpi_comm_size ( local_comm, size, ierror )
+
+  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", size
+
+  ! Announce one subdomain (patch) to the coupler
+  grid_name = "grid1"
+  CALL yac_fdef_subdomain ( comp_id, grid_name, subdomain_id )
+
+  subdomain_ids(1) = subdomain_id
+
+  ALLOCATE(buffer_lon(nbr_vertices))
+  ALLOCATE(buffer_lat(nbr_vertices))
+  ALLOCATE(buffer_c(3,nbr_cells))
+  ALLOCATE(nbr_vertices_per_cell(nbr_cells))
+
+  nbr_vertices_per_cell(:) = 3
+
+  ! Define vertices
+
+  !      1 
+  !     / \
+  !    / o \
+  !   /     \
+  !  2-------3   Eq.
+  !   \     /
+  !    \ o /
+  !     \ /
+  !      4
+
+  buffer_lon(1) =  0.0; buffer_lat(1) =  1.0
+  buffer_lon(2) = -1.0; buffer_lat(2) =  0.0
+  buffer_lon(3) =  1.0; buffer_lat(3) =  0.0
+  buffer_lon(4) =  0.0; buffer_lat(4) = -1.0
+
+  ! Connectivity
+  buffer_c(1,1) = 1; buffer_c(2,1) = 2; buffer_c(3,1) = 3 ! cell 1
+  buffer_c(1,2) = 2; buffer_c(2,2) = 4; buffer_c(3,2) = 3 ! cell 2
+
+  ! Description of elements, here as unstructured grid
+  CALL yac_fdef_elements (         &
+       & subdomain_id,             &
+       & nbr_vertices,             &
+       & nbr_cells,                &
+       & nbr_vertices_per_cell,    &
+       & buffer_lon,               &
+       & buffer_lat,               &
+       & buffer_c )
+
+  ! Center points in cells (needed e.g. for patch recovery and nearest neighbour)
+
+  buffer_lon(1) = 0.0; buffer_lat(1) =  0.5
+  buffer_lon(2) = 0.0; buffer_lat(2) = -0.5
+
+  CALL yac_fdef_points (           &
+       & subdomain_id,             &
+       & nbr_cells,                &
+       & CELL,                     &
+       & buffer_lon,               &
+       & buffer_lat,               &
+       & cell_point_ids(1) )
+
+  DEALLOCATE (buffer_lon, buffer_lat, buffer_c, nbr_vertices_per_cell)
+
+  ! Decomposition information
+
+  DO i = 1, nbr_cells
+     glb_index(i) = i
+     owner_local(i) = 0
+  ENDDO
+
+  CALL yac_fdef_index_location (   &
+       & subdomain_id,             &
+       & nbr_cells,                &
+       & CELL,                     &
+       & glb_index,                &
+       & owner_local )
+
+  ! Connect subdomains
+  CALL yac_fconnect_subdomains (   &
+       & comp_id,                  &
+       & nbr_subdomain_ids,        &
+       & subdomain_ids,            &
+       & domain_id )
+
+  ! Mask generation
+  ALLOCATE(cell_mask(nbr_cells))
+  DO i = 1, nbr_cells
+     cell_mask(i) = 0
+  ENDDO
+
+  CALL yac_fdef_mask (      &
+       & nbr_cells,         &
+       & cell_mask,         &
+       & cell_point_ids(1), &
+       & cell_mask_ids(1) )
+
+  DEALLOCATE (cell_mask)
+
+  field_name(1) =  "TAUX"   ! bundled field containing two components
+  field_name(2) =  "TAUY"   ! bundled field containing two components
+  field_name(3) =  "SFWFLX" ! bundled field containing three components
+  field_name(4) =  "SFTEMP"
+  field_name(5) =  "THFLX"  ! bundled field containing four components
+  field_name(6) =  "ICEATM" ! bundled field containing four components
+  field_name(7) =  "SST"
+  field_name(8) =  "OCEANU"
+  field_name(9) =  "OCEANV"
+  field_name(10) = "ICEOCE" ! bundled field containing four components
+
+  ALLOCATE(field_id(no_of_fields))
+
+  DO i = 1, no_of_fields
+     CALL yac_fdef_field (  &
+          & field_name(i),  &
+          & comp_id,        &
+          & domain_id,      &
+          & cell_point_ids, &
+          & cell_mask_ids,  &
+          & 1,              &
+          & field_id(i) )
+  ENDDO
+
+  CALL yac_fsearch ( 1, comp_ids, no_of_fields, field_id, ierror )
+
+  DEALLOCATE(field_id)
+
+  ! Data exchange
+
+  ALLOCATE(buffer(nbr_cells,5))
+  buffer(:,:) = 0.0_wp
+
+  !   field_id(1) represents "TAUX"   wind stress component
+  !   field_id(2) represents "TAUY"   wind stress component
+  !   field_id(3) represents "SFWFLX" surface fresh water flux
+  !   field_id(4) represents "SFTEMP" surface temperature
+  !   field_id(5) represents "THFLX"  total heat flux
+  !   field_id(6) represents "ICEATM" ice temperatures and melt potential
+  !
+  !   field_id(7) represents "SST"    sea surface temperature
+  !   field_id(8) represents "OCEANU" u component of ocean surface current
+  !   field_id(9) represents "OCEANV" v component of ocean surface current
+  !   field_id(10)represents "ICEOCE" ice thickness, concentration and temperatures
+  !
+  CALL yac_fget_nbr_fields ( nbr_fields )
+  ALLOCATE(field_id(nbr_fields))
+  CALL yac_fget_field_ids ( nbr_fields, field_id )
+  !
+  ! Send fields from ocean to atmosphere
+  ! ------------------------------------
+  !
+  ! SST
+  buffer(:,1) = 273.14
+  CALL yac_fput ( field_id(7), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  IF ( info > 0 ) WRITE ( 6 , * ) "ocean CPL SST", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+
+  ! zonal velocity
+  buffer(:,1) = 0.0
+  CALL yac_fput ( field_id(8), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  IF ( info > 0 ) WRITE ( 6 , * ) "ocean CPL U", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+
+  ! meridional velocity
+  buffer(:,1) = 0.0
+  CALL yac_fput ( field_id(9), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  IF ( info > 0 ) WRITE ( 6 , * ) "ocean CPL V", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+
+  ! Ice thickness, concentration, T1 and T2
+  buffer(:,1) = 0.1
+  buffer(:,2) = 0.2
+  buffer(:,3) = 0.3
+  buffer(:,4) = 0.4
+  buffer(:,5) = 0.5
+  CALL yac_fput ( field_id(10), nbr_cells, 5, 1, 1, buffer(1:nbr_cells,1:5), info, ierror )
+  IF ( info > 0 ) THEN
+     WRITE ( 6 , * ) "ocean CPL ice 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+     WRITE ( 6 , * ) "ocean CPL ice 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
+     WRITE ( 6 , * ) "ocean CPL ice 3", minval(buffer(1:nbr_cells,3:3)), maxval(buffer(1:nbr_cells,3:3))
+     WRITE ( 6 , * ) "ocean CPL ice 4", minval(buffer(1:nbr_cells,4:4)), maxval(buffer(1:nbr_cells,4:4))
+     WRITE ( 6 , * ) "ocean CPL ice 5", minval(buffer(1:nbr_cells,5:5)), maxval(buffer(1:nbr_cells,5:5))
+  ENDIF
+
+  !
+  ! Receive fields from atmosphere
+  ! ------------------------------
+
+  ! zonal wind stress
+  CALL yac_fget ( field_id(1), nbr_cells, 2, 1, 1, buffer, info, ierror )
+
+  ! meridional wind stress
+  CALL yac_fget ( field_id(2), nbr_cells, 2, 1, 1, buffer, info, ierror )
+
+  ! freshwater flux
+  CALL yac_fget ( field_id(3), nbr_cells, 3, 1, 1, buffer, info, ierror )
+
+  ! surface air temperature
+  CALL yac_fget ( field_id(4), nbr_cells, 1, 1, 1, buffer, info, ierror )
+
+  ! total heat flux - 4 parts - record 5
+  CALL yac_fget ( field_id(5), nbr_cells, 4, 1, 1, buffer, info, ierror )
+
+  ! ice parameter
+  CALL yac_fget ( field_id(6), nbr_cells, 4, 1, 1, buffer, info, ierror )
+
+  DEALLOCATE(buffer)
+  DEALLOCATE(field_id)
+
+  CALL yac_ffinalize
+
+  CALL mpi_finalize (ierror)
+
+END PROGRAM dummy_ocean
