@@ -310,12 +310,12 @@ module mo_yac_interface
        integer, intent(in)  :: subdomain_id                      !< [IN]  subdomain identifier
        integer, intent(in)  :: nbr_vertices                      !< [IN]  number of vertices
        integer, intent(in)  :: nbr_cells                         !< [IN]  number of cells
-       integer, intent(in)  :: nbr_vertices_per_cell(nbr_cells)  !< [IN]  number of vertices for each cell
+       integer, intent(in)  :: nbr_vertices_per_cell             !< [IN]  number of vertices for each cell
 
        real, intent(in)     :: x_vertices(nbr_vertices)          !< [IN]  longitudes of vertices
        real, intent(in)     :: y_vertices(nbr_vertices)          !< [IN]  latitudes of vertices
 
-       integer, intent(in)  :: vertex_to_cell(nbr_vertices,nbr_cells) !< [IN] connectivity between vertices and cells
+       integer, intent(in)  :: vertex_to_cell(nbr_vertices_per_cell,nbr_cells) !< [IN] connectivity between vertices and cells
 
      end subroutine yac_fdef_elements_unstruct_r4
 
@@ -330,12 +330,12 @@ module mo_yac_interface
        integer, intent(in)          :: subdomain_id                     !< [IN]  subdomain identifier
        integer, intent(in)          :: nbr_vertices                     !< [IN]  number of vertices
        integer, intent(in)          :: nbr_cells                        !< [IN]  number of cells
-       integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells) !< [IN]  number of vertices for each cell
+       integer, intent(in)          :: nbr_vertices_per_cell            !< [IN]  number of vertices for each cell
 
        double precision, intent(in) :: x_vertices(nbr_vertices)         !< [IN]  longitudes of vertices
        double precision, intent(in) :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
 
-       integer, intent(in)          :: vertex_to_cell(nbr_vertices,nbr_cells) !< [IN] connectivity between vertices and cells
+       integer, intent(in)          :: vertex_to_cell(nbr_vertices_per_cell,nbr_cells) !< [IN] connectivity between vertices and cells
 
      end subroutine yac_fdef_elements_unstruct_r8
 

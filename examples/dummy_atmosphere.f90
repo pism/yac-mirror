@@ -45,13 +45,13 @@ PROGRAM dummy_atmosphere
   INTEGER :: nbr_fields
   INTEGER :: glb_index(nbr_cells)
   INTEGER :: owner_local(nbr_cells)
+  INTEGER :: nbr_vertices_per_cell
 
   REAL(wp), ALLOCATABLE :: buffer(:,:)
   REAL(wp), ALLOCATABLE :: buffer_lon(:)
   REAL(wp), ALLOCATABLE :: buffer_lat(:)
   INTEGER, ALLOCATABLE  :: buffer_c(:,:)
 
-  INTEGER, ALLOCATABLE  :: nbr_vertices_per_cell(:)
   INTEGER, ALLOCATABLE  :: cell_mask(:)
   INTEGER, ALLOCATABLE  :: field_id(:)
 
@@ -85,9 +85,8 @@ PROGRAM dummy_atmosphere
   ALLOCATE(buffer_lon(nbr_vertices))
   ALLOCATE(buffer_lat(nbr_vertices))
   ALLOCATE(buffer_c(3,nbr_cells))
-  ALLOCATE(nbr_vertices_per_cell(nbr_cells))
 
-  nbr_vertices_per_cell(:) = 3
+  nbr_vertices_per_cell = 3
 
   ! Define vertices
 
@@ -133,7 +132,7 @@ PROGRAM dummy_atmosphere
        & buffer_lat,               &
        & cell_point_ids(1) )
 
-  DEALLOCATE (buffer_lon, buffer_lat, buffer_c, nbr_vertices_per_cell)
+  DEALLOCATE (buffer_lon, buffer_lat, buffer_c)
 
   ! Decomposition information
 

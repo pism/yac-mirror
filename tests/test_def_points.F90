@@ -52,7 +52,7 @@ program test_def_points
 
   integer, parameter :: nbr_vertices = 5
   integer, parameter :: nbr_cells    = 20
-  integer            :: nbr_vertices_per_cell(nbr_cells)
+  integer            :: nbr_vertices_per_cell
   integer            :: cell_to_vertex(nbr_vertices,nbr_cells)
 
 #ifdef __use_REAL
@@ -94,7 +94,7 @@ program test_def_points
                             subdomain_id )
 
   ! add dummy element data
-  nbr_vertices_per_cell(:) = 4
+  nbr_vertices_per_cell = 4
 
   ! MoHa: this is no valid subdomain data, therefore it is not guaranteed that
   !       everything works fine...

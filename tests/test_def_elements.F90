@@ -66,7 +66,7 @@ program test_def_elements
 #endif
 
   integer  :: cell_to_vertex(nbr_vertices,nbr_cells)
-  integer  :: nbr_vertices_per_cell(nbr_cells)
+  integer  :: nbr_vertices_per_cell
 
   integer  :: i, j
   logical  :: result
@@ -111,7 +111,7 @@ program test_def_elements
 
   ! same element for each subdomain in this test, but who cares
 
-  nbr_vertices_per_cell(:) = 4
+  nbr_vertices_per_cell = 4
 
   do i = 1, nbr_vertices
       x_vertices(i) = 170.0
