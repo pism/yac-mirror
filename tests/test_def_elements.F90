@@ -45,8 +45,9 @@ program test_def_elements
   implicit none
 
   integer, parameter :: nbr_subdomains = 3
-  integer, parameter :: nbr_vertices   = 5
-  integer, parameter :: nbr_cells      = 20
+  integer, parameter :: nbr_vertices   = 6
+  integer, parameter :: nbr_cells      = 2
+  integer, parameter :: nbr_vertices_per_cell = 4
 
   integer :: domain_id
   integer :: subdomain_id(nbr_subdomains)
@@ -65,8 +66,7 @@ program test_def_elements
   double precision :: y_vertices(nbr_vertices)
 #endif
 
-  integer  :: cell_to_vertex(nbr_vertices,nbr_cells)
-  integer  :: nbr_vertices_per_cell
+  integer  :: cell_to_vertex(nbr_vertices_per_cell,nbr_cells)
 
   integer  :: i, j
   logical  :: result
@@ -111,15 +111,13 @@ program test_def_elements
 
   ! same element for each subdomain in this test, but who cares
 
-  nbr_vertices_per_cell = 4
-
   do i = 1, nbr_vertices
       x_vertices(i) = 170.0
       y_vertices(i) = -80.0
   enddo
 
   do j = 1, nbr_cells
-     do i = 1, nbr_vertices
+     do i = 1, nbr_vertices_per_cell
          cell_to_vertex(i,j) = 1
      enddo
   enddo

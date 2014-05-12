@@ -1,5 +1,5 @@
 PROGRAM dummy_ocean
-
+!rr #define send_bundles
   USE mpi
 
   USE mo_yac_interface, ONLY: yac_finit, yac_fdef_comp,                    &
@@ -222,33 +222,39 @@ PROGRAM dummy_ocean
   ! ------------------------------------
   !
   ! SST
-  buffer(:,1) = 273.14
+  buffer(:,1) = 110.0
   CALL yac_fput ( field_id(7), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) WRITE ( 6 , * ) "ocean CPL SST", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! zonal velocity
-  buffer(:,1) = 0.0
+  buffer(:,1) = 120.0
   CALL yac_fput ( field_id(8), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) WRITE ( 6 , * ) "ocean CPL U", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! meridional velocity
-  buffer(:,1) = 0.0
+  buffer(:,1) = 130.0
   CALL yac_fput ( field_id(9), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) WRITE ( 6 , * ) "ocean CPL V", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! Ice thickness, concentration, T1 and T2
-  buffer(:,1) = 0.1
-  buffer(:,2) = 0.2
-  buffer(:,3) = 0.3
-  buffer(:,4) = 0.4
-  buffer(:,5) = 0.5
+  buffer(:,1) = 140.1
+  buffer(:,2) = 140.2
+  buffer(:,3) = 140.3
+  buffer(:,4) = 140.4
+  buffer(:,5) = 140.5
+#ifdef send_bundles
   CALL yac_fput ( field_id(10), nbr_cells, 5, 1, 1, buffer(1:nbr_cells,1:5), info, ierror )
+#else
+  CALL yac_fput ( field_id(10), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+#endif
   IF ( info > 0 ) THEN
      WRITE ( 6 , * ) "ocean CPL ice 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+#ifdef send_bundles
      WRITE ( 6 , * ) "ocean CPL ice 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
      WRITE ( 6 , * ) "ocean CPL ice 3", minval(buffer(1:nbr_cells,3:3)), maxval(buffer(1:nbr_cells,3:3))
      WRITE ( 6 , * ) "ocean CPL ice 4", minval(buffer(1:nbr_cells,4:4)), maxval(buffer(1:nbr_cells,4:4))
      WRITE ( 6 , * ) "ocean CPL ice 5", minval(buffer(1:nbr_cells,5:5)), maxval(buffer(1:nbr_cells,5:5))
+#endif
   ENDIF
 
   !
@@ -256,22 +262,42 @@ PROGRAM dummy_ocean
   ! ------------------------------
 
   ! zonal wind stress
+#ifdef send_bundles
   CALL yac_fget ( field_id(1), nbr_cells, 2, 1, 1, buffer, info, ierror )
+#else
+  CALL yac_fget ( field_id(1), nbr_cells, 1, 1, 1, buffer, info, ierror )
+#endif
 
   ! meridional wind stress
+#ifdef send_bundles
   CALL yac_fget ( field_id(2), nbr_cells, 2, 1, 1, buffer, info, ierror )
+#else
+  CALL yac_fget ( field_id(2), nbr_cells, 1, 1, 1, buffer, info, ierror )
+#endif
 
   ! freshwater flux
+#ifdef send_bundles
   CALL yac_fget ( field_id(3), nbr_cells, 3, 1, 1, buffer, info, ierror )
+#else
+  CALL yac_fget ( field_id(3), nbr_cells, 1, 1, 1, buffer, info, ierror )
+#endif
 
   ! surface air temperature
   CALL yac_fget ( field_id(4), nbr_cells, 1, 1, 1, buffer, info, ierror )
 
   ! total heat flux - 4 parts - record 5
+#ifdef send_bundles
   CALL yac_fget ( field_id(5), nbr_cells, 4, 1, 1, buffer, info, ierror )
+#else
+  CALL yac_fget ( field_id(5), nbr_cells, 1, 1, 1, buffer, info, ierror )
+#endif
 
   ! ice parameter
+#ifdef send_bundles
   CALL yac_fget ( field_id(6), nbr_cells, 4, 1, 1, buffer, info, ierror )
+#else
+  CALL yac_fget ( field_id(6), nbr_cells, 1, 1, 1, buffer, info, ierror )
+#endif
 
   DEALLOCATE(buffer)
   DEALLOCATE(field_id)

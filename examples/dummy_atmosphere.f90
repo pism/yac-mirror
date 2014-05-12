@@ -1,4 +1,5 @@
 PROGRAM dummy_atmosphere
+!rr #define send_bundles
 
   USE mpi
 
@@ -222,40 +223,64 @@ PROGRAM dummy_atmosphere
   ! --------------------
 
   ! meridional wind stress
-  buffer(:,:) = 10.0
+  buffer(:,1) = 10.1
+  buffer(:,2) = 10.2
+#ifdef send_bundles
   CALL yac_fput ( field_id(1), nbr_cells, 2, 1, 1, buffer(1:nbr_cells,1:2), info, ierror )
   IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUX 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
   IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUX 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
+#else
+  CALL yac_fput ( field_id(1), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUX 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+#endif
 
   ! zonal  wind stress
-  buffer(:,:) = 20.0
+  buffer(:,1) = 20.1
+  buffer(:,2) = 20.2
+#ifdef send_bundles
   CALL yac_fput ( field_id(2), nbr_cells, 2, 1, 1, buffer(1:nbr_cells,1:2), info, ierror )
   IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUY 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
   IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUY 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
+#else
+  CALL yac_fput ( field_id(2), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUY 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+#endif
 
   ! surface fresh water flux
-  buffer(:,1) = 0.1
-  buffer(:,2) = 0.2
-  buffer(:,3) = 0.3
+  buffer(:,1) = 30.1
+  buffer(:,2) = 30.2
+  buffer(:,3) = 30.3
+#ifdef send_bundles
   CALL yac_fput ( field_id(3), nbr_cells, 3, 1, 1, buffer(1:nbr_cells,1:3), info, ierror )
+#else
+  CALL yac_fput ( field_id(3), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+#endif
 
   ! surface temperature
-  buffer(:,1) = 0.1
+  buffer(:,1) = 40.1
   CALL yac_fput ( field_id(1), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
 
   ! total heat flux
-  buffer(:,1) = 0.1
-  buffer(:,2) = 0.2
-  buffer(:,3) = 0.3
-  buffer(:,4) = 0.4
+  buffer(:,1) = 50.1
+  buffer(:,2) = 50.2
+  buffer(:,3) = 50.3
+  buffer(:,4) = 50.4
+#ifdef send_bundles
   CALL yac_fput ( field_id(5), nbr_cells, 4, 1, 1, buffer(1:nbr_cells,1:4), info, ierror )
+#else
+  CALL yac_fput ( field_id(5), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+#endif
 
   ! ice temperatures and melt potential
-  buffer(:,1) = 0.1
-  buffer(:,2) = 0.2
-  buffer(:,3) = 0.3
-  buffer(:,4) = 0.4
+  buffer(:,1) = 60.1
+  buffer(:,2) = 60.2
+  buffer(:,3) = 60.3
+  buffer(:,4) = 60.4
+#ifdef send_bundles
   CALL yac_fput ( field_id(6), nbr_cells, 4, 1, 1, buffer(1:nbr_cells,1:4), info, ierror )
+#else
+  CALL yac_fput ( field_id(6), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+#endif
 
   !
   ! Receive fields from ocean
@@ -280,13 +305,19 @@ PROGRAM dummy_atmosphere
   ENDIF
 
   ! Ice thickness, concentration, T1 and T2
+#ifdef send_bundles
   CALL yac_fget ( field_id(10), nbr_cells, 5, 1, 1, buffer, info, ierror )
+#else
+  CALL yac_fget ( field_id(10), nbr_cells, 1, 1, 1, buffer, info, ierror )
+#endif
   IF ( info > 0 ) THEN
      WRITE ( 6 , * ) "atmosphere CPL ice 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+#ifdef send_bundles
      WRITE ( 6 , * ) "atmosphere CPL ice 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
      WRITE ( 6 , * ) "atmosphere CPL ice 3", minval(buffer(1:nbr_cells,3:3)), maxval(buffer(1:nbr_cells,3:3))
      WRITE ( 6 , * ) "atmosphere CPL ice 4", minval(buffer(1:nbr_cells,4:4)), maxval(buffer(1:nbr_cells,4:4))
      WRITE ( 6 , * ) "atmosphere CPL ice 5", minval(buffer(1:nbr_cells,5:5)), maxval(buffer(1:nbr_cells,5:5))
+#endif
   ENDIF
 
   DEALLOCATE(buffer)
