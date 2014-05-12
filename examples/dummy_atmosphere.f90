@@ -50,7 +50,7 @@ PROGRAM dummy_atmosphere
   REAL(wp), ALLOCATABLE :: buffer(:,:)
   REAL(wp), ALLOCATABLE :: buffer_lon(:)
   REAL(wp), ALLOCATABLE :: buffer_lat(:)
-  INTEGER, ALLOCATABLE  :: buffer_c(:,:)
+  INTEGER, ALLOCATABLE  :: cell_to_vertex(:,:)
 
   INTEGER, ALLOCATABLE  :: cell_mask(:)
   INTEGER, ALLOCATABLE  :: field_id(:)
@@ -84,7 +84,7 @@ PROGRAM dummy_atmosphere
 
   ALLOCATE(buffer_lon(nbr_vertices))
   ALLOCATE(buffer_lat(nbr_vertices))
-  ALLOCATE(buffer_c(3,nbr_cells))
+  ALLOCATE(cell_to_vertex(3,nbr_cells))
 
   nbr_vertices_per_cell = 3
 
@@ -106,8 +106,8 @@ PROGRAM dummy_atmosphere
   buffer_lon(4) =  0.0; buffer_lat(4) = -1.0
 
   ! Connectivity
-  buffer_c(1,1) = 1; buffer_c(2,1) = 2; buffer_c(3,1) = 3 ! cell 1
-  buffer_c(1,2) = 2; buffer_c(2,2) = 4; buffer_c(3,2) = 3 ! cell 2
+  cell_to_vertex(1,1) = 0; cell_to_vertex(2,1) = 1; cell_to_vertex(3,1) = 2 ! cell 1
+  cell_to_vertex(1,2) = 1; cell_to_vertex(2,2) = 3; cell_to_vertex(3,2) = 2 ! cell 2
 
   ! Description of elements, here as unstructured grid
   CALL yac_fdef_elements (         &
@@ -117,7 +117,7 @@ PROGRAM dummy_atmosphere
        & nbr_vertices_per_cell,    &
        & buffer_lon,               &
        & buffer_lat,               &
-       & buffer_c )
+       & cell_to_vertex )
 
   ! Center points in cells (needed e.g. for patch recovery and nearest neighbour)
 
@@ -132,7 +132,7 @@ PROGRAM dummy_atmosphere
        & buffer_lat,               &
        & cell_point_ids(1) )
 
-  DEALLOCATE (buffer_lon, buffer_lat, buffer_c)
+  DEALLOCATE (buffer_lon, buffer_lat, cell_to_vertex)
 
   ! Decomposition information
 
