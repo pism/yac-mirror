@@ -126,6 +126,12 @@ char*
 getPTStringFromSeconds(int64_t _s, char* PTstr);
 
 char*
+getPTStringFromSecondsFloat(float _s, char* PTstr);
+
+char*
+getPTStringFromSecondsDouble(double _s, char* PTstr);
+
+char*
 getPTStringFromMinutes(int64_t _m, char* PTstr);
 
 char*

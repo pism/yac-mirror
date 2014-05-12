@@ -13,6 +13,7 @@
 #include <string.h>
 #include <inttypes.h>
 #include <time.h>
+#include <math.h>
 
 #include "mtime_timedelta.h"
 
@@ -1727,6 +1728,53 @@ char*
 getPTStringFromSeconds(int64_t _s, char* PTstr)
 {
   return getPTStringFromMS( _s * NO_OF_MS_IN_A_SECOND, PTstr);
+}
+
+
+/**
+ * @brief Return a PT String corresponding to arbitrary number of seconds.
+ *
+ * getPTStringFromSecondsFloat() translates second values to ISO 8601 compliant timedelta string. 
+ * Conversion of s >= 86400 and  s <= -86400 not supported. Returned PT string has a precision of 3
+ * digits.
+ *
+ * @param  _s
+ *         Float value to be translated.
+ *
+ * @param  PTstr
+ *         A pointer to char. Translated string is written here.
+ *
+ * @return PTstr
+ *         A pointer to char. The translated TimeDelta string.   
+ */
+
+char*
+getPTStringFromSecondsFloat(float _s, char* PTstr)
+{
+  return getPTStringFromMS( roundf(_s * NO_OF_MS_IN_A_SECOND), PTstr);
+}
+
+
+/**
+ * @brief Return a PT String corresponding to arbitrary number of seconds.
+ *
+ * getPTStringFromSecondsDouble() translates second values to ISO 8601 compliant timedelta string. 
+ * Conversion of s >= 86400 and  s <= -86400 not supported. Returned PT string has a precision of 3 digits.
+ *
+ * @param  _s
+ *         Double value to be translated.
+ *
+ * @param  PTstr
+ *         A pointer to char. Translated string is written here.
+ *
+ * @return PTstr
+ *         A pointer to char. The translated TimeDelta string.   
+ */
+
+char*
+getPTStringFromSecondsDouble(double _s, char* PTstr)
+{
+  return getPTStringFromMS( round(_s * NO_OF_MS_IN_A_SECOND), PTstr);
 }
 
 
