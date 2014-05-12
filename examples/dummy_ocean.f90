@@ -222,26 +222,26 @@ PROGRAM dummy_ocean
   ! ------------------------------------
   !
   ! SST
-  buffer(:,1) = 110.0
+  buffer(:,1) = 110.0_wp
   CALL yac_fput ( field_id(7), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) WRITE ( 6 , * ) "ocean CPL SST", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! zonal velocity
-  buffer(:,1) = 120.0
+  buffer(:,1) = 120.0_wp
   CALL yac_fput ( field_id(8), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) WRITE ( 6 , * ) "ocean CPL U", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! meridional velocity
-  buffer(:,1) = 130.0
+  buffer(:,1) = 130.0_wp
   CALL yac_fput ( field_id(9), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) WRITE ( 6 , * ) "ocean CPL V", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! Ice thickness, concentration, T1 and T2
-  buffer(:,1) = 140.1
-  buffer(:,2) = 140.2
-  buffer(:,3) = 140.3
-  buffer(:,4) = 140.4
-  buffer(:,5) = 140.5
+  buffer(:,1) = 140.1_wp
+  buffer(:,2) = 140.2_wp
+  buffer(:,3) = 140.3_wp
+  buffer(:,4) = 140.4_wp
+  buffer(:,5) = 140.5_wp
 #ifdef send_bundles
   CALL yac_fput ( field_id(10), nbr_cells, 5, 1, 1, buffer(1:nbr_cells,1:5), info, ierror )
 #else

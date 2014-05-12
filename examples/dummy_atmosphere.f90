@@ -223,8 +223,8 @@ PROGRAM dummy_atmosphere
   ! --------------------
 
   ! meridional wind stress
-  buffer(:,1) = 10.1
-  buffer(:,2) = 10.2
+  buffer(:,1) = 10.1_wp
+  buffer(:,2) = 10.2_wp
 #ifdef send_bundles
   CALL yac_fput ( field_id(1), nbr_cells, 2, 1, 1, buffer(1:nbr_cells,1:2), info, ierror )
   IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUX 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
@@ -235,8 +235,8 @@ PROGRAM dummy_atmosphere
 #endif
 
   ! zonal  wind stress
-  buffer(:,1) = 20.1
-  buffer(:,2) = 20.2
+  buffer(:,1) = 20.1_wp
+  buffer(:,2) = 20.2_wp
 #ifdef send_bundles
   CALL yac_fput ( field_id(2), nbr_cells, 2, 1, 1, buffer(1:nbr_cells,1:2), info, ierror )
   IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUY 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
@@ -247,9 +247,9 @@ PROGRAM dummy_atmosphere
 #endif
 
   ! surface fresh water flux
-  buffer(:,1) = 30.1
-  buffer(:,2) = 30.2
-  buffer(:,3) = 30.3
+  buffer(:,1) = 30.1_wp
+  buffer(:,2) = 30.2_wp
+  buffer(:,3) = 30.3_wp
 #ifdef send_bundles
   CALL yac_fput ( field_id(3), nbr_cells, 3, 1, 1, buffer(1:nbr_cells,1:3), info, ierror )
 #else
@@ -257,14 +257,14 @@ PROGRAM dummy_atmosphere
 #endif
 
   ! surface temperature
-  buffer(:,1) = 40.1
+  buffer(:,1) = 40.1_wp
   CALL yac_fput ( field_id(1), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
 
   ! total heat flux
-  buffer(:,1) = 50.1
-  buffer(:,2) = 50.2
-  buffer(:,3) = 50.3
-  buffer(:,4) = 50.4
+  buffer(:,1) = 50.1_wp
+  buffer(:,2) = 50.2_wp
+  buffer(:,3) = 50.3_wp
+  buffer(:,4) = 50.4_wp
 #ifdef send_bundles
   CALL yac_fput ( field_id(5), nbr_cells, 4, 1, 1, buffer(1:nbr_cells,1:4), info, ierror )
 #else
@@ -272,10 +272,10 @@ PROGRAM dummy_atmosphere
 #endif
 
   ! ice temperatures and melt potential
-  buffer(:,1) = 60.1
-  buffer(:,2) = 60.2
-  buffer(:,3) = 60.3
-  buffer(:,4) = 60.4
+  buffer(:,1) = 60.1_wp
+  buffer(:,2) = 60.2_wp
+  buffer(:,3) = 60.3_wp
+  buffer(:,4) = 60.4_wp
 #ifdef send_bundles
   CALL yac_fput ( field_id(6), nbr_cells, 4, 1, 1, buffer(1:nbr_cells,1:4), info, ierror )
 #else
