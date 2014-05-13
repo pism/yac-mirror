@@ -941,6 +941,8 @@ void yac_cput ( int const field_id,
           *info = RESTART;
           *ierr = 0;
 
+          free(num_points);
+
           return;
        }
 
@@ -956,6 +958,8 @@ void yac_cput ( int const field_id,
 
       *info = COUPLING;
       *ierr = 0;
+
+      free(num_points);
 
       return;
     }
