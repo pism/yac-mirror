@@ -379,7 +379,9 @@ module mo_yac_interface
        double precision, intent(in) :: x_vertices(nbr_vertices)         !< [IN]  longitudes of vertices
        double precision, intent(in) :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
 
-       integer, intent(in)          :: cell_to_vertex(nbr_vertices_per_cell,nbr_cells) !< [IN] connectivity between vertices and cells
+       integer, intent(in)          :: cell_to_vertex(nbr_vertices_per_cell,
+                                                      nbr_cells)        !< [IN] connectivity between
+                                                                        !<      vertices and cells
 
      end subroutine yac_fdef_elements_unstruct_r8
 
