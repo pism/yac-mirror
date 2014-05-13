@@ -111,16 +111,31 @@ program test_def_elements
 
   ! same element for each subdomain in this test, but who cares
 
-  do i = 1, nbr_vertices
-      x_vertices(i) = 170.0
-      y_vertices(i) = -80.0
-  enddo
+  !  1-------2
+  !  |       |
+  !  |   o   |
+  !  |       |
+  !  3-------4   Eq.
+  !  |       |
+  !  |   o   |
+  !  |       |
+  !  5-------6
 
-  do j = 1, nbr_cells
-     do i = 1, nbr_vertices_per_cell
-         cell_to_vertex(i,j) = 1
-     enddo
-  enddo
+  x_vertices(1) = -0.5; y_vertices(1) =  1.0
+  x_vertices(2) =  0.5; y_vertices(2) =  1.0
+  x_vertices(3) = -0.5; y_vertices(3) =  0.0
+  x_vertices(4) =  0.5; y_vertices(4) =  0.0
+  x_vertices(5) = -0.5; y_vertices(5) = -1.0
+  x_vertices(6) =  0.5; y_vertices(6) = -1.0
+
+  cell_to_vertex(1,1) = 1
+  cell_to_vertex(2,1) = 3
+  cell_to_vertex(3,1) = 4
+  cell_to_vertex(4,1) = 2
+  cell_to_vertex(1,2) = 3
+  cell_to_vertex(2,2) = 5
+  cell_to_vertex(3,2) = 6
+  cell_to_vertex(4,2) = 4
 
   do i = 1, nbr_subdomains
 
