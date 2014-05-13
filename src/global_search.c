@@ -1669,6 +1669,16 @@ unsigned get_lowest_remote_domain_rank(struct global_search * search) {
    return lowest;
 }
 
+unsigned get_num_remote_domain_ranks(struct global_search * search) {
+
+   return search->remote_domain_size;
+}
+
+unsigned const * get_remote_domain_ranks(struct global_search * search) {
+
+   return search->remote_domain_ranks;
+}
+
 char const * get_local_domain_name(struct global_search * search) {
 
    return search->local_domain->name;
