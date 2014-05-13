@@ -379,12 +379,12 @@ new_interpolation_method_patch ( struct global_search * search,
                                  unsigned allow_extrapolation,
                                  unsigned points_idx ) {
 
-	unsigned use_source_mask = 1;
+   unsigned use_source_mask = 1;
 
-    return new_interpolation_method_patch_mask ( search, field,
-                                                 polynom_order, gauss_order,
-                                                 extend_source_patch, allow_extrapolation,
-                                                 points_idx, use_source_mask );
+   return new_interpolation_method_patch_mask ( search, field,
+                                                polynom_order, gauss_order,
+                                                extend_source_patch, allow_extrapolation,
+                                                points_idx, use_source_mask );
 }
 
 // -----------------------------------------------------------------------------
@@ -1435,27 +1435,27 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
 #ifdef DEBUG_PATCH
         if (weight_provenance[n].target_cell_id == 17418) {
-        	printf("MoHa: id %d nbr %d i %d\n", weight_provenance[n].target_cell_id, weight_provenance[n].num_overlaps, i);
-        	double tgt_coords[3];
-        	LLtoXYZ(tgt_point.lon, tgt_point.lat, tgt_coords);
-        	struct source_search_results const * source_target_relation =
-        			get_search_results_for_tgt_cell(
-        					method_patch->search, weight_provenance[n].target_cell_id);
-        	struct grid_cell tgt_cell;
-        	init_grid_cell(&tgt_cell);
-        	get_grid_cell(get_subdomain_grid(
-        			*source_target_relation->tgt_domain,
-        			source_target_relation->tgt_subdomain_idx),
-        			source_target_relation->local_tgt_cell_id, &tgt_cell);
-        	print_grid_cell(stderr, tgt_cell, "target cell");
-        	free_grid_cell(&tgt_cell);
-        	printf("MoHa: point %.16f %.16f\n", tgt_point.lon, tgt_point.lat);
-        	for (int i = 0; i < weight_provenance[n].num_overlaps; ++i) {
-        		print_grid_cell(stdout, weight_provenance[n].overlaps[i].SourceCell, "source cell");
-        		printf("MoHa: %d: %d %d\n", i,
-        				weight_provenance[n].overlaps[i].global_cell_id,
-        				point_in_cell(tgt_point, tgt_coords, weight_provenance[n].overlaps[i].SourceCell));
-        	}
+          printf("MoHa: id %d nbr %d i %d\n", weight_provenance[n].target_cell_id, weight_provenance[n].num_overlaps, i);
+          double tgt_coords[3];
+          LLtoXYZ(tgt_point.lon, tgt_point.lat, tgt_coords);
+          struct source_search_results const * source_target_relation =
+            get_search_results_for_tgt_cell(
+              method_patch->search, weight_provenance[n].target_cell_id);
+          struct grid_cell tgt_cell;
+          init_grid_cell(&tgt_cell);
+          get_grid_cell(get_subdomain_grid(
+            *source_target_relation->tgt_domain,
+            source_target_relation->tgt_subdomain_idx),
+            source_target_relation->local_tgt_cell_id, &tgt_cell);
+          print_grid_cell(stderr, tgt_cell, "target cell");
+          free_grid_cell(&tgt_cell);
+          printf("MoHa: point %.16f %.16f\n", tgt_point.lon, tgt_point.lat);
+          for (int i = 0; i < weight_provenance[n].num_overlaps; ++i) {
+            print_grid_cell(stdout, weight_provenance[n].overlaps[i].SourceCell, "source cell");
+            printf("MoHa: %d: %d %d\n", i,
+                   weight_provenance[n].overlaps[i].global_cell_id,
+                   point_in_cell(tgt_point, tgt_coords, weight_provenance[n].overlaps[i].SourceCell));
+          }
         }
 #endif
 
@@ -2196,14 +2196,14 @@ recv_callback_patch_cells ( struct communicator * comm,
   target_cell_idx = malloc(data->num_cells * sizeof(*target_cell_idx));
 
   for ( m = 0; m < data->num_cells; ++m ) {
-	    target_cell_ids[m] = data->weight_provenance[m].target_cell_id;
-	    target_cell_idx[m] = m;
+    target_cell_ids[m] = data->weight_provenance[m].target_cell_id;
+    target_cell_idx[m] = m;
   }
 
   quicksort_index ( target_cell_ids, data->num_cells, target_cell_idx );
 
      int index = index_location_patch ( data->num_cells, target_cell_ids,
-    		 patch_info[2*n] );
+                 patch_info[2*n] );
 
      m = target_cell_idx[index];
 
@@ -2220,10 +2220,10 @@ recv_callback_patch_cells ( struct communicator * comm,
 
   for ( n = 0; n < patch_info_size/2; ++n ) {
 
-	 unsigned m;
+     unsigned m;
 
      for ( m = 0; m < data->num_cells; ++m )
-    	 if ( patch_info[2*n] == data->weight_provenance[m].target_cell_id ) break;
+       if ( patch_info[2*n] == data->weight_provenance[m].target_cell_id ) break;
 
      if ( m == data->num_cells ) continue;
 
