@@ -82,7 +82,7 @@
                                 <timestep>
                                         <source>600</source>
                                         <target>3600</target>
-                                        <coupling_period operation="average">3600</coupling_period>
+                                        <coupling_period operation="none">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
@@ -109,7 +109,7 @@
                                 <timestep>
                                         <source>600</source>
                                         <target>3600</target>
-                                        <coupling_period operation="average">3600</coupling_period>
+                                        <coupling_period operation="none">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
@@ -135,7 +135,7 @@
                                 <timestep>
                                         <source>600</source>
                                         <target>3600</target>
-                                        <coupling_period operation="average">3600</coupling_period>
+                                        <coupling_period operation="none">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
@@ -160,7 +160,7 @@
                                 <timestep>
                                         <source>600</source>
                                         <target>3600</target>
-                                        <coupling_period operation="average">3600</coupling_period>
+                                        <coupling_period operation="none">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
@@ -185,7 +185,7 @@
                                 <timestep>
                                         <source>600</source>
                                         <target>3600</target>
-                                        <coupling_period operation="average">3600</coupling_period>
+                                        <coupling_period operation="none">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
@@ -210,7 +210,7 @@
                                 <timestep>
                                         <source>600</source>
                                         <target>3600</target>
-                                        <coupling_period operation="average">3600</coupling_period>
+                                        <coupling_period operation="none">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
