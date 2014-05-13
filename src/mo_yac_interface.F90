@@ -299,6 +299,50 @@ module mo_yac_interface
 
   interface yac_fdef_elements
 
+     subroutine yac_fdef_elements_nonuniform_r4 ( subdomain_id,          &
+                                                  nbr_vertices,          &
+                                                  nbr_cells,             &
+                                                  nbr_connections,       &
+                                                  nbr_vertices_per_cell, &
+                                                  x_vertices,            &
+                                                  y_vertices,            &
+                                                  cell_to_vertex )
+
+       integer, intent(in)  :: subdomain_id                     !< [IN]  subdomain identifier
+       integer, intent(in)  :: nbr_vertices                     !< [IN]  number of vertices
+       integer, intent(in)  :: nbr_cells                        !< [IN]  number of cells
+       integer, intent(in)  :: nbr_connections                  !< [IN]  total size of cell_to_vertex
+       integer, intent(in)  :: nbr_vertices_per_cell(nbr_cells) !< [IN]  number of vertices for each cell
+
+       real, intent(in)     :: x_vertices(nbr_vertices)         !< [IN]  longitudes of vertices
+       real, intent(in)     :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
+
+       integer, intent(in)  :: cell_to_vertex(nbr_connections)  !< [IN] connectivity between vertices and cells
+
+     end subroutine yac_fdef_elements_nonuniform_r4
+
+     subroutine yac_fdef_elements_nonuniform_r8 ( subdomain_id,          &
+                                                  nbr_vertices,          &
+                                                  nbr_cells,             &
+                                                  nbr_connections,       &
+                                                  nbr_vertices_per_cell, &
+                                                  x_vertices,            &
+                                                  y_vertices,            &
+                                                  cell_to_vertex )
+
+       integer, intent(in)          :: subdomain_id                     !< [IN]  subdomain identifier
+       integer, intent(in)          :: nbr_vertices                     !< [IN]  number of vertices
+       integer, intent(in)          :: nbr_cells                        !< [IN]  number of cells
+       integer, intent(in)          :: nbr_connections                  !< [IN]  total size of cell_to_vertex
+       integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells) !< [IN]  number of vertices for each cell
+
+       double precision, intent(in) :: x_vertices(nbr_vertices)         !< [IN]  longitudes of vertices
+       double precision, intent(in) :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
+
+       integer, intent(in)          :: cell_to_vertex(nbr_connections)  !< [IN] connectivity between vertices and cells
+
+     end subroutine yac_fdef_elements_nonuniform_r8
+
      subroutine yac_fdef_elements_unstruct_r4 ( subdomain_id,          &
                                                 nbr_vertices,          &
                                                 nbr_cells,             &

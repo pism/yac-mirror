@@ -44,10 +44,14 @@ program test_def_elements
 
   implicit none
 
-  integer, parameter :: nbr_subdomains = 3
+  integer, parameter :: nbr_subdomains = 2
   integer, parameter :: nbr_vertices   = 6
   integer, parameter :: nbr_cells      = 2
   integer, parameter :: nbr_vertices_per_cell = 4
+  integer, parameter :: nbr_connections = 7
+
+  integer            :: nbr_vertices_per_cell_nu(nbr_cells)
+  integer            :: cell_to_vertex_nu(nbr_connections)
 
   integer :: domain_id
   integer :: subdomain_id(nbr_subdomains)
@@ -109,15 +113,17 @@ program test_def_elements
 
   enddo
 
-  ! same element for each subdomain in this test, but who cares
+  ! first subdomain
+
+  i = 1
 
   !  1-------2
   !  |       |
-  !  |   o   |
+  !  |       | cell 1
   !  |       |
   !  3-------4   Eq.
   !  |       |
-  !  |   o   |
+  !  |       | cell 2
   !  |       |
   !  5-------6
 
@@ -137,16 +143,53 @@ program test_def_elements
   cell_to_vertex(3,2) = 6
   cell_to_vertex(4,2) = 4
 
-  do i = 1, nbr_subdomains
+  call yac_fdef_elements ( subdomain_id(i),       &
+                           nbr_vertices,          &
+                           nbr_cells,             &
+                           nbr_vertices_per_cell, &
+                           x_vertices,            &
+                           y_vertices,            &
+                           cell_to_vertex )
 
-     call yac_fdef_elements ( subdomain_id(i),       &
-                              nbr_vertices,          &
-                              nbr_cells,             &
-                              nbr_vertices_per_cell, &
-                              x_vertices,            &
-                              y_vertices,            &
-                              cell_to_vertex )
-  enddo
+  ! second subdomain
+
+  i = 2
+
+  !      1
+  !     / \
+  !    /   \   cell 1
+  !   /     \
+  !  2-------3   Eq.
+  !  |       |
+  !  |       |  cell 2
+  !  |       |
+  !  4-------5
+
+  x_vertices(1) =  0.0; y_vertices(1) =  1.0
+  x_vertices(2) = -0.5; y_vertices(2) =  0.0
+  x_vertices(3) =  0.5; y_vertices(3) =  0.0
+  x_vertices(4) = -0.5; y_vertices(4) = -1.0
+  x_vertices(5) =  0.5; y_vertices(5) = -1.0
+
+  cell_to_vertex_nu(1) = 1
+  cell_to_vertex_nu(2) = 2
+  cell_to_vertex_nu(3) = 3
+  cell_to_vertex_nu(4) = 2
+  cell_to_vertex_nu(5) = 4
+  cell_to_vertex_nu(6) = 5
+  cell_to_vertex_nu(7) = 3
+
+  nbr_vertices_per_cell_nu(1) = 3
+  nbr_vertices_per_cell_nu(2) = 4
+
+  call yac_fdef_elements ( subdomain_id(i),          &
+                           nbr_vertices,             &
+                           nbr_cells,                &
+                           nbr_connections,          &
+                           nbr_vertices_per_cell_nu, &
+                           x_vertices,               &
+                           y_vertices,               &
+                           cell_to_vertex_nu )
 
   ! perform another reasonable test for def_elements
 
