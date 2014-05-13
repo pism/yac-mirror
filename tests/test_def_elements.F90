@@ -72,7 +72,7 @@ program test_def_elements
 
   integer  :: cell_to_vertex(nbr_vertices_per_cell,nbr_cells)
 
-  integer  :: i, j
+  integer  :: i
   logical  :: result
 
   xml_name    = 'coupling.xml'

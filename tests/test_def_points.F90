@@ -76,7 +76,6 @@ program test_def_points
   character(len=YAC_MAX_CHARLEN) :: xml_name
   character(len=YAC_MAX_CHARLEN) :: schema_name
 
-  integer  :: i, j
   logical  :: result
 
   xml_name    = 'coupling.xml'
