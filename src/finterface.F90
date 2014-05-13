@@ -288,75 +288,82 @@ end subroutine yac_fdef_points_unstruct_r8
 
 ! ------------------------- def_elements -------------------------------
 
-subroutine yac_fdef_elements_unstruct_r4 ( subdomain_id,          &
-                                           nbr_vertices,          &
-                                           nbr_cells,             &
-                                           nbr_vertices_per_cell, &
-                                           x_vertices_real,       &
-                                           y_vertices_real,       &
-                                           cell_to_vertex )
+subroutine yac_fdef_elements_unstruct_r4 ( subdomain_id,             &
+                                           nbr_vertices,             &
+                                           nbr_cells,                &
+                                           nbr_vertices_per_cell_in, &
+                                           x_vertices_real,          &
+                                           y_vertices_real,          &
+                                           cell_to_vertex_in )
 
   use mo_yac_interface, dummy => yac_fdef_elements_unstruct_r4
 
   integer, intent(in)    :: subdomain_id
   integer, intent(in)    :: nbr_vertices
   integer, intent(in)    :: nbr_cells
-  integer, intent(in)    :: nbr_vertices_per_cell
+  integer, intent(in)    :: nbr_vertices_per_cell_in
 
   real, intent(in)       :: x_vertices_real(nbr_vertices)
   real, intent(in)       :: y_vertices_real(nbr_vertices)
 
-  integer, intent(in)    :: cell_to_vertex(nbr_vertices_per_cell,nbr_cells)
+  integer, intent(in)    :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells)
 
   double precision       :: x_vertices(nbr_vertices)
   double precision       :: y_vertices(nbr_vertices)
-  integer                :: nbr_vertices_per_cell_in(nbr_cells)
 
-  nbr_vertices_per_cell_in(:) = nbr_vertices_per_cell
+  integer                :: nbr_vertices_per_cell(nbr_cells)
+  integer                :: cell_to_vertex(nbr_vertices_per_cell_in,nbr_cells)
+
+  nbr_vertices_per_cell(:) = nbr_vertices_per_cell_in
 
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
-  call yac_cdef_elements_unstruct  ( subdomain_id,             &
-                                     nbr_vertices,             &
-                                     nbr_cells,                &
-                                     nbr_vertices_per_cell_in, &
-                                     x_vertices,               &
-                                     y_vertices,               &
+  cell_to_vertex(:,:) = cell_to_vertex_in(:,:) - 1
+
+  call yac_cdef_elements_unstruct  ( subdomain_id,          &
+                                     nbr_vertices,          &
+                                     nbr_cells,             &
+                                     nbr_vertices_per_cell, &
+                                     x_vertices,            &
+                                     y_vertices,            &
                                      cell_to_vertex )
 
 end subroutine yac_fdef_elements_unstruct_r4
 
-subroutine yac_fdef_elements_unstruct_r8 ( subdomain_id,          &
-                                           nbr_vertices,          &
-                                           nbr_cells,             &
-                                           nbr_vertices_per_cell, &
-                                           x_vertices,            &
-                                           y_vertices,            &
-                                           cell_to_vertex )
+subroutine yac_fdef_elements_unstruct_r8 ( subdomain_id,             &
+                                           nbr_vertices,             &
+                                           nbr_cells,                &
+                                           nbr_vertices_per_cell_in, &
+                                           x_vertices,               &
+                                           y_vertices,               &
+                                           cell_to_vertex_in )
 
   use mo_yac_interface, dummy => yac_fdef_elements_unstruct_r8
 
   integer, intent(in)          :: subdomain_id
   integer, intent(in)          :: nbr_vertices
   integer, intent(in)          :: nbr_cells
-  integer, intent(in)          :: nbr_vertices_per_cell
+  integer, intent(in)          :: nbr_vertices_per_cell_in
 
   double precision, intent(in) :: x_vertices(nbr_vertices)
   double precision, intent(in) :: y_vertices(nbr_vertices)
 
-  integer, intent(in)          :: cell_to_vertex(nbr_vertices_per_cell,nbr_cells)
+  integer, intent(in)          :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells)
 
-  integer                      :: nbr_vertices_per_cell_in(nbr_cells)
+  integer                      :: nbr_vertices_per_cell(nbr_cells)
+  integer                      :: cell_to_vertex(nbr_vertices_per_cell_in,nbr_cells)
 
-  nbr_vertices_per_cell_in(:) = nbr_vertices_per_cell
+  nbr_vertices_per_cell(:) = nbr_vertices_per_cell_in
 
-  call yac_cdef_elements_unstruct  ( subdomain_id,             &
-                                     nbr_vertices,             &
-                                     nbr_cells,                &
-                                     nbr_vertices_per_cell_in, &
-                                     x_vertices,               &
-                                     y_vertices,               &
+  cell_to_vertex(:,:) = cell_to_vertex_in(:,:) - 1
+
+  call yac_cdef_elements_unstruct  ( subdomain_id,          &
+                                     nbr_vertices,          &
+                                     nbr_cells,             &
+                                     nbr_vertices_per_cell, &
+                                     x_vertices,            &
+                                     y_vertices,            &
                                      cell_to_vertex )
 
 end subroutine yac_fdef_elements_unstruct_r8

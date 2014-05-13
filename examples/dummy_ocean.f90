@@ -106,8 +106,8 @@ PROGRAM dummy_ocean
   buffer_lon(4) =  0.0; buffer_lat(4) = -1.0
 
   ! Connectivity
-  cell_to_vertex(1,1) = 0; cell_to_vertex(2,1) = 1; cell_to_vertex(3,1) = 2 ! cell 1
-  cell_to_vertex(1,2) = 1; cell_to_vertex(2,2) = 3; cell_to_vertex(3,2) = 2 ! cell 2
+  cell_to_vertex(1,1) = 1; cell_to_vertex(2,1) = 2; cell_to_vertex(3,1) = 3 ! cell 1
+  cell_to_vertex(1,2) = 2; cell_to_vertex(2,2) = 4; cell_to_vertex(3,2) = 3 ! cell 2
 
   ! Description of elements, here as unstructured grid
   CALL yac_fdef_elements (         &

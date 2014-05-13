@@ -107,8 +107,8 @@ PROGRAM dummy_atmosphere
   buffer_lon(4) =  0.0; buffer_lat(4) = -1.0
 
   ! Connectivity
-  cell_to_vertex(1,1) = 0; cell_to_vertex(2,1) = 1; cell_to_vertex(3,1) = 2 ! cell 1
-  cell_to_vertex(1,2) = 1; cell_to_vertex(2,2) = 3; cell_to_vertex(3,2) = 2 ! cell 2
+  cell_to_vertex(1,1) = 1; cell_to_vertex(2,1) = 2; cell_to_vertex(3,1) = 3 ! cell 1
+  cell_to_vertex(1,2) = 2; cell_to_vertex(2,2) = 4; cell_to_vertex(3,2) = 3 ! cell 2
 
   ! Description of elements, here as unstructured grid
   CALL yac_fdef_elements (         &
@@ -287,28 +287,28 @@ PROGRAM dummy_atmosphere
   ! -------------------------
 
   ! SST
-  CALL yac_fget ( field_id(7), nbr_cells, 1, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(7), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) THEN
      WRITE ( 6 , * ) "atmos CPL SST", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
   ENDIF
 
   ! zonal velocity
-  CALL yac_fget ( field_id(8), nbr_cells, 1, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(8), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) THEN
      WRITE ( 6 , * ) "atmos CPL OCEANU", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
   ENDIF
 
   ! meridional velocity
-  CALL yac_fget ( field_id(9), nbr_cells, 1, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(9), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) THEN
      WRITE ( 6 , * ) "atmos CPL OCEANV", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
   ENDIF
 
   ! Ice thickness, concentration, T1 and T2
 #ifdef send_bundles
-  CALL yac_fget ( field_id(10), nbr_cells, 5, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(10), nbr_cells, 5, 1, 1, buffer(1:nbr_cells,1:5), info, ierror )
 #else
-  CALL yac_fget ( field_id(10), nbr_cells, 1, 1, 1, buffer, info, ierror )
+  CALL yac_fget ( field_id(10), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
 #endif
   IF ( info > 0 ) THEN
      WRITE ( 6 , * ) "atmosphere CPL ice 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))

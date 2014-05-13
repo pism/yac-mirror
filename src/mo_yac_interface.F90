@@ -305,7 +305,7 @@ module mo_yac_interface
                                                 nbr_vertices_per_cell, &
                                                 x_vertices,            &
                                                 y_vertices,            &
-                                                vertex_to_cell )
+                                                cell_to_vertex )
 
        integer, intent(in)  :: subdomain_id                      !< [IN]  subdomain identifier
        integer, intent(in)  :: nbr_vertices                      !< [IN]  number of vertices
@@ -315,7 +315,7 @@ module mo_yac_interface
        real, intent(in)     :: x_vertices(nbr_vertices)          !< [IN]  longitudes of vertices
        real, intent(in)     :: y_vertices(nbr_vertices)          !< [IN]  latitudes of vertices
 
-       integer, intent(in)  :: vertex_to_cell(nbr_vertices_per_cell,nbr_cells) !< [IN] connectivity between vertices and cells
+       integer, intent(in)  :: cell_to_vertex(nbr_vertices_per_cell,nbr_cells) !< [IN] connectivity between vertices and cells
 
      end subroutine yac_fdef_elements_unstruct_r4
 
@@ -325,7 +325,7 @@ module mo_yac_interface
                                                 nbr_vertices_per_cell, &
                                                 x_vertices,            &
                                                 y_vertices,            &
-                                                vertex_to_cell )
+                                                cell_to_vertex )
 
        integer, intent(in)          :: subdomain_id                     !< [IN]  subdomain identifier
        integer, intent(in)          :: nbr_vertices                     !< [IN]  number of vertices
@@ -335,7 +335,7 @@ module mo_yac_interface
        double precision, intent(in) :: x_vertices(nbr_vertices)         !< [IN]  longitudes of vertices
        double precision, intent(in) :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
 
-       integer, intent(in)          :: vertex_to_cell(nbr_vertices_per_cell,nbr_cells) !< [IN] connectivity between vertices and cells
+       integer, intent(in)          :: cell_to_vertex(nbr_vertices_per_cell,nbr_cells) !< [IN] connectivity between vertices and cells
 
      end subroutine yac_fdef_elements_unstruct_r8
 
@@ -415,7 +415,7 @@ module mo_yac_interface
                                              nbr_vertices_per_cell, &
                                              x_vertices,            &
                                              y_vertices,            &
-                                             vertex_to_cell ) bind( c )
+                                             cell_to_vertex ) bind( c )
 
        use, intrinsic :: iso_c_binding
 
@@ -425,7 +425,7 @@ module mo_yac_interface
        integer ( kind=c_int    )        :: nbr_vertices_per_cell(nbr_cells)
        real    ( kind=c_double )        :: x_vertices(nbr_vertices)
        real    ( kind=c_double )        :: y_vertices(nbr_vertices)
-       integer ( kind=c_int    )        :: vertex_to_cell(nbr_cells,nbr_vertices)
+       integer ( kind=c_int    )        :: cell_to_vertex(nbr_cells,nbr_vertices)
 
      end subroutine yac_cdef_elements_unstruct
 
