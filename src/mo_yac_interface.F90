@@ -812,7 +812,9 @@ module mo_yac_interface
                                  num_points_per_subdomain, &
                                  field_id )
 
-       character(len=*), intent (in) :: field_name               !< [IN] short name of the field
+       import :: YAC_MAX_CHARLEN
+
+       character(len=YAC_MAX_CHARLEN), intent (in) :: field_name !< [IN] short name of the field
        integer, intent (in)          :: component_id             !< [IN] component identifier
        integer, intent (in)          :: domain_id                !< [IN] domain identifier
        integer, intent (in)          :: point_ids(*)             !< [IN] point identifier
