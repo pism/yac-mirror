@@ -258,7 +258,7 @@ PROGRAM dummy_atmosphere
 
   ! surface temperature
   buffer(:,1) = 40.1_wp
-  CALL yac_fput ( field_id(1), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  CALL yac_fput ( field_id(4), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
 
   ! total heat flux
   buffer(:,1) = 50.1_wp
@@ -289,19 +289,19 @@ PROGRAM dummy_atmosphere
   ! SST
   CALL yac_fget ( field_id(7), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) THEN
-     WRITE ( 6 , * ) "atmos CPL SST", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+     WRITE ( 6 , * ) "atmosphere CPL SST", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
   ENDIF
 
   ! zonal velocity
   CALL yac_fget ( field_id(8), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) THEN
-     WRITE ( 6 , * ) "atmos CPL OCEANU", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+     WRITE ( 6 , * ) "atmosphere CPL OCEANU", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
   ENDIF
 
   ! meridional velocity
   CALL yac_fget ( field_id(9), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) THEN
-     WRITE ( 6 , * ) "atmos CPL OCEANV", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+     WRITE ( 6 , * ) "atmosphere CPL OCEANV", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
   ENDIF
 
   ! Ice thickness, concentration, T1 and T2
