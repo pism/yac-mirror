@@ -518,10 +518,8 @@ void reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordi
          int temp_id;
          struct weight_provenance temp_weight_provenance;
 
-         if ( x_coordinates != NULL )
-            temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
-         if ( y_coordinates != NULL )
-            temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
+         temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
+         temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
 
          temp_id = global_ids[i], global_ids[i] = global_ids[j], global_ids[j] = temp_id;
          temp_weight_provenance = weight_provenance[i];
@@ -624,10 +622,8 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
                data->weight_provenance[new_num_cells] = data->weight_provenance[i];
 
                data->global_ids[new_num_cells] = data->global_ids[i];
-               if ( data->x_coordinates != NULL )
-                    data->x_coordinates[new_num_cells] = data->x_coordinates[i];
-               if ( data->y_coordinates != NULL )
-                    data->y_coordinates[new_num_cells] = data->y_coordinates[i];
+               data->x_coordinates[new_num_cells] = data->x_coordinates[i];
+               data->y_coordinates[new_num_cells] = data->y_coordinates[i];
 
             }
 
@@ -1316,8 +1312,8 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
 
   data->num_cells -= num_interpolated_cells;
 
-  if (data->x_coordinates != NULL) data->x_coordinates += num_interpolated_cells;
-  if (data->y_coordinates != NULL) data->y_coordinates += num_interpolated_cells;
+  data->x_coordinates += num_interpolated_cells;
+  data->y_coordinates += num_interpolated_cells;
 
   // call the do search interpolation_method for the next method
 
@@ -1570,6 +1566,11 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                                        unsigned * num_interpolated_cells,
                                        struct interpolation_method_data_request ** data_request ) {
 
+  if (x_coordinates == NULL || y_coordinates == NULL)
+    abort_message("ERROR: missing target point coordinates "
+                  "(x_coordinates == NULL || y_coordinates == NULL)",
+                  __FILE__, __LINE__);
+
   num_interpolated_cells[0] = 0;
 
   struct interpolation_method_patch * method_patch;
@@ -1801,115 +1802,86 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
   // determine the send and receive operations
 
-  if (x_coordinates != NULL && y_coordinates != NULL) {
+  int *receives_rank_list = NULL;
+  unsigned receives_rank_list_size = 0;
+  unsigned temp_num_receives = 0;
+  unsigned sends_rank_list_size = 0;
 
-     int *receives_rank_list = NULL;
-     unsigned receives_rank_list_size = 0;
-     unsigned temp_num_receives = 0;
-     unsigned sends_rank_list_size = 0;
+  for (unsigned n = 0; n < num_cells; ++n) {
 
-     for (unsigned n = 0; n < num_cells; ++n) {
+    if ( weight_provenance[n].num_servant_ranks != 0 ) {
 
-        if ( weight_provenance[n].num_servant_ranks != 0 ) {
+      // prepare exchange among source cells for this target.
+      // note that master_rank can be different for individual target
+      // cells.
 
-           // prepare exchange among source cells for this target.
-           // note that master_rank can be different for individual target
-           // cells.
+      if ( weight_provenance[n].master_rank == domain_comm_rank ) {
 
-           if ( weight_provenance[n].master_rank == domain_comm_rank ) {
+        // build/fill receive lists The receive list itself is not
+        // used. It is mainly to get the correct value for num_receives
 
-              // build/fill receive lists The receive list itself is not
-              // used. It is mainly to get the correct value for num_receives
+        ENSURE_ARRAY_SIZE( receives_rank_list, receives_rank_list_size,
+                           temp_num_receives + 
+                           weight_provenance[n].num_servant_ranks );
 
-              ENSURE_ARRAY_SIZE( receives_rank_list, receives_rank_list_size,
-                                 temp_num_receives + 
-                                 weight_provenance[n].num_servant_ranks );
+        memcpy(receives_rank_list + temp_num_receives,
+               weight_provenance[n].servant_ranks,
+               weight_provenance[n].num_servant_ranks *
+               sizeof(*receives_rank_list));
 
-              memcpy(receives_rank_list + temp_num_receives,
-                     weight_provenance[n].servant_ranks,
-                     weight_provenance[n].num_servant_ranks *
-                     sizeof(*receives_rank_list));
+        temp_num_receives += weight_provenance[n].num_servant_ranks;
 
-              temp_num_receives += weight_provenance[n].num_servant_ranks;
+      } else {
 
-           } else {
+        // build/fill send lists
 
-              // build/fill send lists
+        ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size,
+                            num_sends+1 );
 
-              ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size,
-                                  num_sends+1 );
-
-              sends_rank_list[num_sends++] = weight_provenance[n].master_rank;
-           }
-        }
-     }
-
-     // sort receive ranks
-     yac_mergesort(receives_rank_list, temp_num_receives,
-                   sizeof(*receives_rank_list), compare_int);
-
-     // count number of unique entries in receives_rank_list
-     num_receives = temp_num_receives > 0;
-     for (unsigned i = 1; i < temp_num_receives; ++i)
-        if (receives_rank_list[i] != receives_rank_list[i-1])
-           ++num_receives;
-
-     free(receives_rank_list);
-
-     // sort send ranks
-     yac_mergesort(sends_rank_list, num_sends, sizeof(*sends_rank_list),
-                   compare_int);
-
-     // remove duplicated ranks
-     yac_remove_duplicates_int(sends_rank_list, &num_sends);
-
-     sends_rank_list = realloc(sends_rank_list, num_sends *
-                               sizeof(*sends_rank_list));
-
-  } else {
-
-     num_receives = 0;
+        sends_rank_list[num_sends++] = weight_provenance[n].master_rank;
+      }
+    }
   }
+
+  // sort receive ranks
+  yac_mergesort(receives_rank_list, temp_num_receives,
+                sizeof(*receives_rank_list), compare_int);
+
+  // count number of unique entries in receives_rank_list
+  num_receives = temp_num_receives > 0;
+  for (unsigned i = 1; i < temp_num_receives; ++i)
+     if (receives_rank_list[i] != receives_rank_list[i-1])
+        ++num_receives;
+
+  free(receives_rank_list);
+
+  // sort send ranks
+  yac_mergesort(sends_rank_list, num_sends, sizeof(*sends_rank_list),
+                compare_int);
+
+  // remove duplicated ranks
+  yac_remove_duplicates_int(sends_rank_list, &num_sends);
+
+  sends_rank_list = realloc(sends_rank_list, num_sends *
+                            sizeof(*sends_rank_list));
 
   struct search_data_patch * user_data;
-
   user_data = malloc(1 * sizeof(*user_data));
 
-  if (x_coordinates != NULL && y_coordinates != NULL) {
-
-     // store data that is to be passed to do_search_final_patch (via
-     // recv_callback_patch_cells)
-     user_data->method_stack  = method;
-     user_data->plan_stack    = plan_stack;
-     user_data->global_ids    = global_ids;
-     user_data->x_coordinates = x_coordinates;
-     user_data->y_coordinates = y_coordinates;
-     user_data->num_cells     = num_cells;
-
-     user_data->num_interpolated_cells              = num_interpolated_cells;
-     user_data->num_patch_cells_messages_to_receive = num_receives;
-     user_data->num_accepts_messages_to_receive     = num_sends;
-     user_data->weight_provenance                   = weight_provenance;
-     user_data->target_cell_ids_to_remove           = NULL;
-     user_data->num_target_cell_ids_to_remove       = 0;
-
-  } else { // if no target point coordinates were passed into this routine
-
-     user_data->method_stack  = method;
-     user_data->plan_stack    = plan_stack;
-     user_data->global_ids    = global_ids;
-     user_data->x_coordinates = x_coordinates;
-     user_data->y_coordinates = y_coordinates;
-     user_data->num_cells     = num_cells;
-     *num_interpolated_cells  = 0;
-
-     user_data->num_interpolated_cells              = num_interpolated_cells;
-     user_data->num_patch_cells_messages_to_receive = num_receives;
-     user_data->num_accepts_messages_to_receive     = num_sends;
-     user_data->weight_provenance                   = NULL;
-     user_data->target_cell_ids_to_remove           = NULL;
-     user_data->num_target_cell_ids_to_remove       = 0;
-  }
+  // store data that is to be passed to do_search_final_patch (via
+  // recv_callback_patch_cells)
+  user_data->method_stack                        = method;
+  user_data->plan_stack                          = plan_stack;
+  user_data->global_ids                          = global_ids;
+  user_data->x_coordinates                       = x_coordinates;
+  user_data->y_coordinates                       = y_coordinates;
+  user_data->num_cells                           = num_cells;
+  user_data->num_interpolated_cells              = num_interpolated_cells;
+  user_data->num_patch_cells_messages_to_receive = num_receives;
+  user_data->num_accepts_messages_to_receive     = num_sends;
+  user_data->target_cell_ids_to_remove           = NULL;
+  user_data->num_target_cell_ids_to_remove       = 0;
+  user_data->weight_provenance                   = weight_provenance;
 
   // if we do not require any weights from other source processes, we have to call
   // do_search_interpolation_method_patch_continue here in order for it to not
