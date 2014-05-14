@@ -147,7 +147,7 @@ struct weight_provenance {
   int master_rank;              //!< rank of the source process that is
                                 //!< responsible for interpolating this
                                 //!< target cell
-  int num_servant_ranks;        //!< number of source processes (not including
+  int num_other_src_ranks;      //!< number of source processes (not including
                                 //!< the master) that have cells, which have
                                 //!< an overlap with the target cell (this is
                                 //!< only available on the respective master)
@@ -1389,7 +1389,7 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
     if ( weight_provenance[n].master_rank == comm_rank ) {
 
-      for ( m = 0; m < weight_provenance[n].num_servant_ranks; ++m ) {
+      for ( m = 0; m < weight_provenance[n].num_other_src_ranks; ++m ) {
 
         ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size, num_sends+1 );
 
@@ -1465,7 +1465,7 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
            weight_provenance[n].cell_can_be_interpolated = 1;
 
-           for ( m = 0; m < weight_provenance[n].num_servant_ranks; ++m ) {
+           for ( m = 0; m < weight_provenance[n].num_other_src_ranks; ++m ) {
 
               int index = index_location_patch ( num_sends,
                                                  sends_rank_list,
@@ -1613,16 +1613,17 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
   for (unsigned n = 0; n < num_cells; ++n ) {
 
-    weight_provenance[n].target_cell_id = global_ids[n];
+    struct source_search_results const * source_target_relation =
+      get_search_results_for_tgt_cell(method_patch->search, global_ids[n]);
+
+    weight_provenance[n].target_cell_id           = global_ids[n];
     weight_provenance[n].cell_can_be_interpolated = 0;
     weight_provenance[n].master_rank              = domain_comm_rank;
-    weight_provenance[n].num_servant_ranks        = 0;
+    weight_provenance[n].num_other_src_ranks      =
+      source_target_relation->num_other_src_ranks;
     weight_provenance[n].servant_ranks            = NULL;
     weight_provenance[n].weight                   = NULL;
     weight_provenance[n].overlaps                 = NULL;
-
-    struct source_search_results const * source_target_relation =
-      get_search_results_for_tgt_cell(method_patch->search, global_ids[n]);
 
     // if there are no search results for a requested cell, we do not know how the
     // other source processes handle this cell -> we cannot deal with it
@@ -1761,7 +1762,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     // in case we have to share information we have to determine
     // master and servants for each target cells
 
-    if ( source_target_relation->num_other_src_ranks > 0 ) {
+    if (source_target_relation->num_other_src_ranks > 0) {
 
        for (unsigned i=0; i < source_target_relation->num_other_src_ranks; ++i)
           weight_provenance[n].master_rank =
@@ -1770,9 +1771,6 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                                    global_to_domain_ranks));
 
        if ( domain_comm_rank == weight_provenance[n].master_rank ) {
-
-          weight_provenance[n].num_servant_ranks =
-                source_target_relation->num_other_src_ranks;
 
           weight_provenance[n].servant_ranks =
                 malloc ( source_target_relation->num_other_src_ranks *
@@ -1783,11 +1781,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
              weight_provenance[n].servant_ranks[i] =
                    translate_rank(source_target_relation->other_src_ranks[i],
                                   global_to_domain_ranks);
-
-       } else // servants get negative numbers, used to distinguish later
-
-          weight_provenance[n].num_servant_ranks =
-                - source_target_relation->num_other_src_ranks;
+       }
     }
   } // for ( n = 0; n < num_cells; ++n )
 
@@ -1809,7 +1803,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
   for (unsigned n = 0; n < num_cells; ++n) {
 
-    if ( weight_provenance[n].num_servant_ranks != 0 ) {
+    if ( weight_provenance[n].num_other_src_ranks != 0 ) {
 
       // prepare exchange among source cells for this target.
       // note that master_rank can be different for individual target
@@ -1822,14 +1816,14 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
         ENSURE_ARRAY_SIZE( receives_rank_list, receives_rank_list_size,
                            temp_num_receives + 
-                           weight_provenance[n].num_servant_ranks );
+                           weight_provenance[n].num_other_src_ranks );
 
         memcpy(receives_rank_list + temp_num_receives,
                weight_provenance[n].servant_ranks,
-               weight_provenance[n].num_servant_ranks *
+               weight_provenance[n].num_other_src_ranks *
                sizeof(*receives_rank_list));
 
-        temp_num_receives += weight_provenance[n].num_servant_ranks;
+        temp_num_receives += weight_provenance[n].num_other_src_ranks;
 
       } else {
 
@@ -1900,7 +1894,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
      for ( unsigned n = 0; n < num_cells; ++n ) {
 
         if ( ( weight_provenance[n].master_rank != domain_comm_rank ) &&
-              ( weight_provenance[n].num_servant_ranks < 0    ) ) {
+             ( weight_provenance[n].num_other_src_ranks != 0    ) ) {
 
            int index = index_location_patch ( num_sends, sends_rank_list,
                  weight_provenance[n].master_rank );
