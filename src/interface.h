@@ -418,7 +418,7 @@ FCALLSCSUB5 ( yac_csearch, YAC_CSEARCH, yac_csearch, INT, INTV, INT, INTV, PINT 
 
 /* -------------------------------------------------------------------------------- */
 
-/** query routines
+/** query routine for number of coupling fields defined
 
      \param nbr_fields         - number of fields defined on the calling process
 
@@ -432,7 +432,7 @@ FCALLSCSUB1 ( yac_cget_nbr_fields, YAC_CGET_NBR_FIELDS, yac_cget_nbr_fields, PIN
 
 /* -------------------------------------------------------------------------------- */
 
-/** query routines
+/** query routine to get the list of field IDs for defined fields
 
      \param nbr_fields         - number of fields defined on the calling process
      \param field_ids          - list of delivered field IDs
@@ -445,3 +445,19 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids );
 FCALLSCSUB2 ( yac_cget_field_ids, YAC_CGET_FIELD_IDS, yac_cget_field_ids, INT, PINT )
 #endif
 
+/* -------------------------------------------------------------------------------- */
+
+/** auxiliary routine
+
+     \param nbr_fields         - number of fields defined on the calling process
+     \param field_ids          - list of delivered field IDs
+
+*/
+
+void yac_redirstdout ( char *filestem, int *lenstr,
+                       int *parallel, int *my_pe,
+                       int *npes, int *ierror );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB6 ( yac_redirstdout, YAC_REDIRSTDOUT, yac_redirstdout, STRING, PINT, PINT, PINT, PINT, PINT )
+#endif

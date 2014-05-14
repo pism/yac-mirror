@@ -1272,6 +1272,23 @@ module mo_yac_interface
 
   end interface
 
+  interface
+
+     subroutine yac_redirstdout ( filestem, lenstr, parallel, my_pe, npes, ierror ) bind(c)
+
+       use, intrinsic :: iso_c_binding
+
+       character ( kind=c_char ), dimension(*) :: filestem
+       integer ( kind=c_int )                  :: lenstr
+       integer ( kind=c_int )                  :: parallel
+       integer ( kind=c_int )                  :: my_pe
+       integer ( kind=c_int )                  :: npes
+       integer ( kind=c_int )                  :: ierror
+
+     end subroutine yac_redirstdout
+
+  end interface
+
 #endif
 
 end module mo_yac_interface

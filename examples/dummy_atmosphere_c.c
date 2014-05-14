@@ -1,6 +1,7 @@
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "interface.h"
 #include "points.h"
 
@@ -77,6 +78,12 @@ int main () {
 
 	MPI_Comm_rank ( local_comm, &rank );
 	MPI_Comm_size ( local_comm, &size );
+
+	printf ("string length of comp_name is %d \n", (int) strlen(comp_name) );
+
+	int output_mode = 1;
+	int lenstr = (int) strlen(comp_name);
+	yac_redirstdout ( comp_name, &lenstr, &output_mode, &rank, &size, &ierror );
 
 	printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
