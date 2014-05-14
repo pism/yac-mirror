@@ -48,7 +48,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "yacpar.h"
-#include "dep_list.h"
 
 /* -----------------------------------------------------------------------
 
