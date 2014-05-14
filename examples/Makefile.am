@@ -10,6 +10,8 @@ noinst_PROGRAMS =         \
 	toy_mpiom_ocn.x       \
 	dummy_ocean.x         \
 	dummy_atmosphere.x    \
+	dummy_ocean_c.x       \
+	dummy_atmosphere_c.x  \
 	task_list.x           \
 	config_xml_example.x  \
 	explore_patch_recovery.x
@@ -54,6 +56,10 @@ dummy_atmosphere_x_LDADD = $(LDADD)
 
 dummy_ocean_x_LDADD = $(LDADD) 
 
+dummy_atmosphere_c_x_LDADD = $(LDADD) 
+
+dummy_ocean_c_x_LDADD = $(LDADD) 
+
 task_list_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
 explore_patch_recovery_x_LDADD = $(LDADD)
@@ -79,6 +85,10 @@ toy_mpiom_ocn_x_SOURCES = toy_mpiom_ocn.c toy_common.c
 dummy_atmosphere_x_SOURCES = dummy_atmosphere.f90
 
 dummy_ocean_x_SOURCES = dummy_ocean.f90
+
+dummy_atmosphere_c_x_SOURCES = dummy_atmosphere_c.c
+
+dummy_ocean_c_x_SOURCES = dummy_ocean_c.c
 
 task_list_x_SOURCES = task_list.c ../tests/tests.c
 
