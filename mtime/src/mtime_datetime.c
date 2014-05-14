@@ -17,7 +17,6 @@
 
 #include "mtime_calendar.h"
 #include "mtime_julianDay.h"
-#include "mtime_timedelta.h"
 #include "mtime_date.h"
 #include "mtime_time.h"
 #include "mtime_iso8601.h"
@@ -164,80 +163,6 @@ deallocateDateTime(struct _datetime* dt)
 
 
 /**
- * @brief Get the TimeDelta between two DateTimes dt1 and dt2 as (dt1-dt2).
- *
- * Routine getTimeDeltaFromDateTime 'substracts' two DateTime's and returns the TimeDelta between
- * them. Each datetime is converted to an equivalent Julian Date. Substraction is then performed
- * on Julian axis. The "Julian delta" is finally converted back to normal calendar delta. 
- * 
- * This routine handles all supported Calendar types; i.e. the translation from Calendar date 
- * to Julian date and conversion from Julian Delta to normal TimeDetla is Calendar-type dependent. 
- * For eg. for Calendar type Gregorian, the TimeDelta between 2001-02-01T00:00:00.000 and 
- * 2001-01-01T00:00:00.000 will be 1 month. Similarly, for Calendar of type 360-Day-Calendar, 
- * the TimeDelta will be 1 month. It must be noted however, that the two dates differ by 31 and 
- * 30 days respectively. 
- *
- * @param  dt1
- *         A pointer to struct _datetime. 
- *
- * @param  dt2
- *         A pointer to struct _datetime.
- *
- * @param  td_return
- *         A pointer to struct _timedelta. Copy the result of (dt1 - dt2) in td_return.
- *
- * @return td_return
- *	  A pointer to TimeDelta containing the result of substraction.
- */
-
-struct _timedelta*
-getTimeDeltaFromDateTime(struct _datetime* dt1, struct _datetime* dt2, struct _timedelta* td_return)
-{
-  if ((dt1 != NULL )&& (dt2 != NULL) && (td_return != NULL) ){
- 
-  /* Convert dt1 to Julian. */
-  struct _julianday* jd1 = newJulianDay(0, 0);
-  if (jd1 == NULL)
-    return NULL;
-  jd1 = date2julian(dt1, jd1);
-
-  /* Convert dt2 to Julian. */
-  struct _julianday* jd2 = newJulianDay(0, 0);
-  if (jd2 == NULL)
-    {
-      deallocateJulianDay(jd1);
-      return NULL;
-    }
-  jd2 = date2julian(dt2, jd2);
-
-  /* Calculat Delta on Julian axis. "RULE: A - B = Delta". If A > B, Delta is positive. */
-  struct _juliandelta* jd = newJulianDelta('+', 0, 0);
-  if (jd == NULL)
-    {
-      deallocateJulianDay(jd1);
-      deallocateJulianDay(jd2);
-      return NULL;
-    }
-
-  /* Substract the 2 dates on julian axis. */
-  jd = substractJulianDay(jd1, jd2, jd);
-
-  /* Convert Julian-delta to TimeDelta. */
-  td_return = julianDeltaToTimeDelta(jd, dt1, td_return);
-
-  /* Cleanup. */
-  deallocateJulianDay(jd1);
-  deallocateJulianDay(jd2);
-  deallocateJulianDelta(jd);
-
-  return td_return;
-}
-else
-  return NULL;
-}
-
-
-/**
  * @brief Compare two datetimes and return (dt1 > dt2) OR (dt1 = dt2) OR (dt1 < dt2).
  *
  * @param  dt1
@@ -380,6 +305,27 @@ replaceDatetime(struct _datetime* dtsrc, struct _datetime* dtdest)
 }
 else
   return NULL;
+}
+
+
+/*! \cond PRIVATE */
+/* Internal function. Test is year is a leap year. */
+
+bool
+testYearIsLeapYear(int64_t year)
+{
+  bool flag = false;
+
+  if (!(year % 400))
+    flag = true;
+  else if (!(year % 100))
+    flag = false;
+  else if (!(year % 4))
+    flag = true;
+  else
+    flag = false;
+
+  return flag;
 }
 
 

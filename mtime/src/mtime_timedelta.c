@@ -371,28 +371,6 @@ else
 }
 
 
-/*! \cond PRIVATE */
-/* Internal function. Test is year is a leap year. */
-
-bool
-testYearIsLeapYear(int64_t year)
-{
-  bool flag = false;
-
-  if (!(year % 400))
-    flag = true;
-  else if (!(year % 100))
-    flag = false;
-  else if (!(year % 4))
-    flag = true;
-  else
-    flag = false;
-
-  return flag;
-}
-
-
-
 static 
 struct _juliandelta*
 localTimeDeltaToJulianDelta_NonStandardTimeDelta(struct _timedelta* td, struct _datetime* base_dt, struct _juliandelta* jd_return)
@@ -807,7 +785,7 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
           td_return->sign = '-';
 
           /* No of days in the final year */
-          int64_t delta_final_year;
+          int64_t delta_final_year = 0;
           int64_t days = (-1)*jd->day;
           /* Set counter to base year and then jump forward to get to the final year.
            For each loop forward, increment year by 1.
@@ -897,7 +875,7 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
           td_return->sign = '+';
 
           /* No days in the final year. */
-          int64_t delta_final_year;
+          int64_t delta_final_year = 0;
           int64_t days = jd->day;
           /* Set counter to base year and then loop back to get to the final year.
            For each loop back, increment year by 1.
@@ -1119,12 +1097,12 @@ getTimeDeltaFromDate(struct _date* d1, struct _date* d2, struct _timedelta* td_r
   if ((d1 != NULL )&& (d2 != NULL) && (td_return != NULL) ){
 
   /* Convert Date to datetime and resuse the DateTime interface to calculate time delta. */
-  struct _datetime *dt1 = newDateTime("0-01-01T00:00:00.000");
+  struct _datetime *dt1 = newDateTime(initDummyDTString);
   if (dt1 == NULL)
     return NULL;
   dt1 = convertDateToDateTime(d1, dt1);
 
-  struct _datetime *dt2 = newDateTime("0-01-01T00:00:00.000");
+  struct _datetime *dt2 = newDateTime(initDummyDTString);
   if ( dt2 == NULL )
     {
       deallocateDateTime(dt1);
@@ -1138,6 +1116,80 @@ getTimeDeltaFromDate(struct _date* d1, struct _date* d2, struct _timedelta* td_r
   /* Cleanup. */
   deallocateDateTime(dt1);
   deallocateDateTime(dt2);
+
+  return td_return;
+}
+else
+  return NULL;
+}
+
+
+/**
+ * @brief Get the TimeDelta between two DateTimes dt1 and dt2 as (dt1-dt2).
+ *
+ * Routine getTimeDeltaFromDateTime 'substracts' two DateTime's and returns the TimeDelta between
+ * them. Each datetime is converted to an equivalent Julian Date. Substraction is then performed
+ * on Julian axis. The "Julian delta" is finally converted back to normal calendar delta. 
+ * 
+ * This routine handles all supported Calendar types; i.e. the translation from Calendar date 
+ * to Julian date and conversion from Julian Delta to normal TimeDetla is Calendar-type dependent. 
+ * For eg. for Calendar type Gregorian, the TimeDelta between 2001-02-01T00:00:00.000 and 
+ * 2001-01-01T00:00:00.000 will be 1 month. Similarly, for Calendar of type 360-Day-Calendar, 
+ * the TimeDelta will be 1 month. It must be noted however, that the two dates differ by 31 and 
+ * 30 days respectively. 
+ *
+ * @param  dt1
+ *         A pointer to struct _datetime. 
+ *
+ * @param  dt2
+ *         A pointer to struct _datetime.
+ *
+ * @param  td_return
+ *         A pointer to struct _timedelta. Copy the result of (dt1 - dt2) in td_return.
+ *
+ * @return td_return
+ *	  A pointer to TimeDelta containing the result of substraction.
+ */
+
+struct _timedelta*
+getTimeDeltaFromDateTime(struct _datetime* dt1, struct _datetime* dt2, struct _timedelta* td_return)
+{
+  if ((dt1 != NULL )&& (dt2 != NULL) && (td_return != NULL) ){
+ 
+  /* Convert dt1 to Julian. */
+  struct _julianday* jd1 = newJulianDay(0, 0);
+  if (jd1 == NULL)
+    return NULL;
+  jd1 = date2julian(dt1, jd1);
+
+  /* Convert dt2 to Julian. */
+  struct _julianday* jd2 = newJulianDay(0, 0);
+  if (jd2 == NULL)
+    {
+      deallocateJulianDay(jd1);
+      return NULL;
+    }
+  jd2 = date2julian(dt2, jd2);
+
+  /* Calculat Delta on Julian axis. "RULE: A - B = Delta". If A > B, Delta is positive. */
+  struct _juliandelta* jd = newJulianDelta('+', 0, 0);
+  if (jd == NULL)
+    {
+      deallocateJulianDay(jd1);
+      deallocateJulianDay(jd2);
+      return NULL;
+    }
+
+  /* Substract the 2 dates on julian axis. */
+  jd = substractJulianDay(jd1, jd2, jd);
+
+  /* Convert Julian-delta to TimeDelta. */
+  td_return = julianDeltaToTimeDelta(jd, dt1, td_return);
+
+  /* Cleanup. */
+  deallocateJulianDay(jd1);
+  deallocateJulianDay(jd2);
+  deallocateJulianDelta(jd);
 
   return td_return;
 }
@@ -1318,13 +1370,13 @@ addTimeDeltaToDate(struct _date* d, struct _timedelta* td, struct _date* d_retur
   if ((d != NULL )&& (td != NULL) && (d_return != NULL) ){
 
   /* Convert Date to Datetime and reuse the DateTime interface for Calculating the sum.*/
-  struct _datetime *dt = newDateTime("0-01-01T00:00:00.000");
+  struct _datetime *dt = newDateTime(initDummyDTString);
   if ( dt == NULL )
     return NULL;
 
   dt = convertDateToDateTime(d, dt);
 
-  struct _datetime *dt_return = newDateTime("0-01-01T00:00:00.000");
+  struct _datetime *dt_return = newDateTime(initDummyDTString);
   if ( dt_return == NULL )
   {
     deallocateDateTime(dt);
@@ -1460,7 +1512,7 @@ moduloTimeDeltaFromDateTime(struct _datetime* start_dt, struct _timedelta* times
 {
   if ((start_dt != NULL )&& (timestep != NULL) && (current_dt != NULL) && (modulo_td != NULL) ){
 
-  struct _datetime* dt_tmp = newDateTime("0-01-01T00:00:00.000");
+  struct _datetime* dt_tmp = newDateTime(initDummyDTString);
   if ( dt_tmp == NULL )
     return NULL;
 
@@ -1693,8 +1745,8 @@ getPTStringFromMS(int64_t _ms, char* PTstr)
      jd = newJulianDelta('-', 0, _ms);
 
    /* Create dummy variables for julianDeltaToTimeDelta() */
-   struct _datetime* dumm_base_dt 	= newDateTime("0-01-01T00:00:00.000");
-   struct _timedelta* dummy_td_return	= newTimeDelta("PT00.000S");
+   struct _datetime* dumm_base_dt 	= newDateTime(initDummyDTString);
+   struct _timedelta* dummy_td_return	= newTimeDelta(initDummyTDString);
    
    /* Get the translated TimeDelta and return the corresponding string. */
    PTstr = timedeltaToString(julianDeltaToTimeDelta(jd, dumm_base_dt, dummy_td_return), PTstr);

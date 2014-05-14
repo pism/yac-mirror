@@ -137,11 +137,6 @@ getPTStringFromMinutes(int64_t _m, char* PTstr);
 char*
 getPTStringFromHours(int64_t _h, char* PTstr);
 
-/*! \cond PRIVATE */
-bool
-testYearIsLeapYear(int64_t year);
-/*! \endcond */
-
 /**
  * @}
  */

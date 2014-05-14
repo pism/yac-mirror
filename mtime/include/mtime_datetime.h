@@ -18,6 +18,7 @@
 #define _MTIME_DATETIME_H
 
 #include <stdint.h>
+#include <stdbool.h>
 
 #include "mtime_date.h"
 #include "mtime_time.h"
@@ -73,6 +74,11 @@ getNoOfDaysInMonthDateTime(struct _datetime* dt);
 
 int
 getNoOfDaysInYearDateTime(struct _datetime* dt);
+
+/*! \cond PRIVATE */
+bool
+testYearIsLeapYear(int64_t year);
+/*! \endcond */
 
 int
 getDayOfYearFromDateTime(struct _datetime* currentdt);
