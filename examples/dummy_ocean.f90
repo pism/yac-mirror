@@ -138,7 +138,7 @@ PROGRAM dummy_ocean
 
   DO i = 1, nbr_cells
      glb_index(i) = i
-     owner_local(i) = 0
+     owner_local(i) = -1
   ENDDO
 
   CALL yac_fdef_index_location (   &

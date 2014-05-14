@@ -1360,7 +1360,7 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
   // 2nd part
   //
-  // once all patch cells have been received by comm_recv_callback_patch_cells
+  // once all patch cells have been received by recv_callback_patch_cells
   // the patch cell list shall be complete.
   // now we can check whether the source cell information is complete for the
   // target cells. The master ranks send back a list of target cells, which can
@@ -1881,7 +1881,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   // do_search_interpolation_method_patch_continue here in order for it to not
   // interfere with a call to do_search_final_patch from recv_callback_accepts
   if (num_receives == 0)
-     do_search_interpolation_method_patch_continue ( user_data, method_patch->allow_extrapolation );
+    do_search_interpolation_method_patch_continue(
+      user_data, method_patch->allow_extrapolation );
 
   // fill send buffer
 
