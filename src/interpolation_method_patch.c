@@ -1764,24 +1764,24 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
     if (source_target_relation->num_other_src_ranks > 0) {
 
-       for (unsigned i=0; i < source_target_relation->num_other_src_ranks; ++i)
-          weight_provenance[n].master_rank =
-                MIN(weight_provenance[n].master_rank,
-                    translate_rank(source_target_relation->other_src_ranks[i],
-                                   global_to_domain_ranks));
+      for (unsigned i=0; i < source_target_relation->num_other_src_ranks; ++i)
+        weight_provenance[n].master_rank =
+          MIN(weight_provenance[n].master_rank,
+              translate_rank(source_target_relation->other_src_ranks[i],
+                             global_to_domain_ranks));
 
-       if ( domain_comm_rank == weight_provenance[n].master_rank ) {
+      if ( domain_comm_rank == weight_provenance[n].master_rank ) {
 
-          weight_provenance[n].servant_ranks =
-                malloc ( source_target_relation->num_other_src_ranks *
-                      sizeof(*(weight_provenance[n].servant_ranks)) );
+        weight_provenance[n].servant_ranks =
+          malloc ( source_target_relation->num_other_src_ranks *
+                   sizeof(*(weight_provenance[n].servant_ranks)) );
 
-          for (unsigned i = 0; i < source_target_relation->num_other_src_ranks;
-               ++i)
-             weight_provenance[n].servant_ranks[i] =
-                   translate_rank(source_target_relation->other_src_ranks[i],
-                                  global_to_domain_ranks);
-       }
+        for (unsigned i = 0; i < source_target_relation->num_other_src_ranks;
+             ++i)
+          weight_provenance[n].servant_ranks[i] =
+            translate_rank(source_target_relation->other_src_ranks[i],
+                           global_to_domain_ranks);
+      }
     }
   } // for ( n = 0; n < num_cells; ++n )
 
