@@ -1342,7 +1342,7 @@ static int compare_overlaps(const void * a, const void * b) {
 
    int ret = w_a->global_cell_id - w_b->global_cell_id;
 
-   if (ret == 0) ret = w_b->local_cell_id - w_a->local_cell_id;
+   if (ret == 0) ret = w_a->local_cell_id - w_b->local_cell_id;
 
    return ret;
 }
@@ -1354,7 +1354,7 @@ static int compare_temp_overlaps(const void * a, const void * b) {
 
    int ret = w_a->global_cell_id - w_b->global_cell_id;
 
-   if (ret == 0) ret = w_b->rank - w_a->rank;
+   if (ret == 0) ret = w_a->rank - w_b->rank;
    return ret;
 }
 
