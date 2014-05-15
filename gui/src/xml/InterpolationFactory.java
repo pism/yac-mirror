@@ -10,7 +10,6 @@ import xml.Interpolation.Check;
 import xml.Interpolation.Conservative;
 import xml.Interpolation.FixedValue;
 import xml.Interpolation.IndexBased;
-import xml.Interpolation.MaskHandling;
 import xml.Interpolation.NNearestNeighbor;
 import xml.Interpolation.Normalisation;
 import xml.Interpolation.PatchRecovery;
@@ -67,15 +66,10 @@ public class InterpolationFactory {
 			checkAttributesSize(attributes, 1);
 			String[] attribute = attributes.get(0);
 			checkAttributeLength(attribute);
-			checkAttributeName(attribute, Dom.Attribute.MASK_HANDLING);
-			String maskHandlingValue = attribute[1];
-			if (!MaskHandling.isValidString(maskHandlingValue)) {
-				throw new IllegalArgumentException(
-						"maskHandling String invalid");
-			}
-			MaskHandling maskHandling = MaskHandling.objectFromString(
-					maskHandlingValue);
-			return new Average(maskHandling);
+			checkAttributeName(attribute, Dom.Attribute.PARTIAL_COVERAGE);
+			boolean partialCoverage = Boolean.parseBoolean(attribute[1]);
+			
+			return new Average(partialCoverage);
 		} catch (IllegalArgumentException e) {
 			throw new Error(e);
 		}
@@ -97,6 +91,9 @@ public class InterpolationFactory {
 		}
 	}
 	
+	//TODO: Due to the order of element attributes is not specified by XML standard
+	// we DO NOT have to assume proper order of attributes in coming list
+	// HUGE refactoring of all methods is needed
 	private static Conservative createConservative(List<String[]> attributes) {
 		try {
 			checkAttributesSize(attributes, 3);
@@ -114,7 +111,7 @@ public class InterpolationFactory {
 			checkAttributeName(attribute3, Dom.Attribute.NORMALISATION);
 			
 			boolean enforcedConservation = Boolean.parseBoolean(attribute1[1]);
-			boolean partialCoverage = Boolean.parseBoolean(attribute1[1]);
+			boolean partialCoverage = Boolean.parseBoolean(attribute2[1]);
 			
 			if (!Normalisation.isValidString(attribute3[1])) {
 				throw new IllegalArgumentException("Normalisation String invalid");

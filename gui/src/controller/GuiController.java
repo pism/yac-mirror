@@ -411,10 +411,10 @@ public class GuiController {
 		}
 	}
 	
-	public void setCouplingData(Connection connection,
+	public void setCouplingData(Connection connection, boolean useSourceMask, 
 			List<AbstractInterpolation> interpolations) {
 		fileStatus.edit();
-		model.setCouplingData(connection, interpolations);
+		model.setCouplingData(connection, useSourceMask, interpolations);
 	}
 	
 	public void setCouplingData(Connection connection, Timestep timestep) {

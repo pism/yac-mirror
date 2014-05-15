@@ -67,8 +67,6 @@ public class Interpolation {
 			return true;
 		}
 	}
-
-	
 	
 	public static class Bilinear extends AbstractInterpolation {		
 		public Bilinear() {
@@ -97,24 +95,26 @@ public class Interpolation {
 	}
 	
 	public static class Average extends AbstractInterpolation {
-		private MaskHandling maskHandling;		
-		public Average(MaskHandling maskHandling) {
+		private boolean partialCoverage;		
+		public Average(boolean partialCoverage) {
 			nrOfAttributes = 1;
 			method = InterpolationMethod.AVERAGE;
-			this.maskHandling = maskHandling;
+			this.partialCoverage = partialCoverage;
 		}
-		public MaskHandling getMaskHandling() {
-			return maskHandling;
+		
+		public boolean getPartialCoverage() {
+			return partialCoverage;
 		}
+		
 		public String getAttributeName(int index) {
 			if (index == 0) {
-				return Dom.Attribute.MASK_HANDLING;
+				return Dom.Attribute.PARTIAL_COVERAGE;
 			}
 			return null;
 		}
 		public String getAttributeValue(int index) {
 			if (index == 0) {
-				return maskHandling.toString();
+				return String.valueOf(partialCoverage);
 			}
 			return null;
 		}

@@ -80,7 +80,7 @@ public class Default {
 		case BICUBIC:
 			break;
 		case AVERAGE:
-			attribute1 = new String[] { Dom.Attribute.MASK_HANDLING, INTERPOLATION_ATTR_MASK_HANDLING };
+			attribute1 = new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE};
 			attributes = new ArrayList<String[]>();
 			attributes.add(attribute1);
 			break;

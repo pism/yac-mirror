@@ -28,6 +28,9 @@ public class TransientCouple {
 	/** first or second component: {1,2} */
 	private int interpolationDoneBy;
 	
+	/** use source mask: {true, false} */
+	private boolean useSourceMask;
+	
 	/** Interpolation sequence */
 	private List<AbstractInterpolation> interpolations;
 	
@@ -56,7 +59,7 @@ public class TransientCouple {
 	 */
 	public TransientCouple(int transientId, int sourceComponentRef,
 			int sourceTransientGridRefId, int targetTransienGridtRefId,
-			Timestep timestep, int interpolationDoneBy,
+			Timestep timestep, int interpolationDoneBy, boolean useSourceMask,
 			List<AbstractInterpolation> interpolations, Double maskValue,
 			DebugMode debugMode, boolean enforceWriteRestart) {
 		
@@ -78,6 +81,7 @@ public class TransientCouple {
 		} else {
 			throw new IllegalArgumentException("interpolationDoneBy must be 1 or 2");
 		}		
+		this.useSourceMask = useSourceMask;
 		this.interpolations = interpolations;
 		this.maskValue = maskValue;
 		this.debugMode = debugMode;
@@ -115,6 +119,14 @@ public class TransientCouple {
 	public int getInterpolationDoneBy() {
 		return interpolationDoneBy;
 	}
+	
+	public boolean getUseSourceMask() {
+		return useSourceMask;
+	}
+	
+	public void setUseSourceMask(boolean useSourceMask) {
+		this.useSourceMask = useSourceMask;
+	}
 
 	public List<AbstractInterpolation> getInterpolations() {
 		return interpolations;
@@ -149,7 +161,7 @@ public class TransientCouple {
 	}
 
 	/* (non-Javadoc)
-	 * @see java.lang.Object#hashCode()
+	 * @see java.lang.Object#hashCode()			//TODO: check hash code and equals method for new parameter useSourceMask
 	 */
 	@Override
 	public int hashCode() {

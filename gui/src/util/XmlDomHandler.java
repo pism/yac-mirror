@@ -167,8 +167,7 @@ public class XmlDomHandler {
 	 */
 	public Coupling buildCoupling() throws XmlDomHandlerException {
 		if (schema != Schema.COUPLING) {
-			String message = "DOM does not hold xml validating to " +
-					"coupling.xsd.";
+			String message = "DOM does not hold xml validating to coupling.xsd.";
 			ConsoleErrorHandler.error(message);
 			throw new XmlDomHandlerException(message);
 		}
@@ -218,22 +217,18 @@ public class XmlDomHandler {
 				transientsElement = candidate;
 			}
 		}
-		NodeList transientNodes = transientsElement
-				.getElementsByTagName(Dom.TRANSIENT);
+		NodeList transientNodes = transientsElement.getElementsByTagName(Dom.TRANSIENT);
 		Map<Integer, Transient> transients = new HashMap<Integer, Transient>();
 		for (int i = 0; i < transientNodes.getLength(); i++) {
 			Element transientElement = (Element) transientNodes.item(i);
-			int id = Integer.parseInt(transientElement
-					.getAttribute(Dom.Attribute.ID));
-			String transientStandardName = transientElement
-					.getAttribute(Dom.Attribute.TRANSIENT_STANDARD_NAME);
+			int id = Integer.parseInt(transientElement.getAttribute(Dom.Attribute.ID));
+			String transientStandardName = transientElement.getAttribute(Dom.Attribute.TRANSIENT_STANDARD_NAME);
 			Transient transient_ = new Transient(id, transientStandardName);
 			transients.put(id, transient_);
 		}
 
 		// <grids>
-		Element gridsElement = (Element) dom.getElementsByTagName(Dom.GRIDS)
-				.item(0);
+		Element gridsElement = (Element) dom.getElementsByTagName(Dom.GRIDS).item(0);
 		NodeList gridNodes = gridsElement.getElementsByTagName(Dom.GRID);
 		Map<Integer, Grid> grids = new HashMap<Integer, Grid>();
 		for (int i = 0; i < gridNodes.getLength(); i++) {
@@ -323,7 +318,9 @@ public class XmlDomHandler {
 				Element interpolationRequirementsElement = (Element) transientCoupleElement
 						.getElementsByTagName(Dom.INTERPOLATION_REQUIREMENTS).item(0);
 				int interpolationDoneBy = Integer.parseInt(interpolationRequirementsElement
-								.getAttribute(Dom.Attribute.INTERPOLATION_DONE_BY));
+						.getAttribute(Dom.Attribute.INTERPOLATION_DONE_BY));
+				boolean useSourceMask = Boolean.parseBoolean(interpolationRequirementsElement
+						.getAttribute(Dom.Attribute.USE_SOURCE_MASK));
 
 				// <interpolation>
 				List<AbstractInterpolation> interpolations = new ArrayList<AbstractInterpolation>();
@@ -363,52 +360,40 @@ public class XmlDomHandler {
 				Double maskValue = null;
 				// mask_value is optional, so it can stay null
 				if (maskValueElement != null) {
-					maskValue = Double.parseDouble(maskValueElement
-							.getTextContent());
+					maskValue = Double.parseDouble(maskValueElement.getTextContent());
 				}
 
 				// <debug_mode>
 				Element debugModeElement = (Element) transientCoupleElement
 						.getElementsByTagName(Dom.DEBUG_MODE).item(0);
-				boolean atSourceBeforeInterpolation = Boolean
-						.parseBoolean(debugModeElement
-								.getAttribute(Dom.Attribute
-										.AT_SOURCE_BEFORE_INTERPOLATION));
-				boolean atSourceAfterInterpolation = Boolean
-						.parseBoolean(debugModeElement
-								.getAttribute(Dom.Attribute
-										.AT_SOURCE_AFTER_INTERPOLATION));
+				boolean atSourceBeforeInterpolation = Boolean.parseBoolean(debugModeElement
+								.getAttribute(Dom.Attribute.AT_SOURCE_BEFORE_INTERPOLATION));
+				boolean atSourceAfterInterpolation = Boolean.parseBoolean(debugModeElement
+								.getAttribute(Dom.Attribute.AT_SOURCE_AFTER_INTERPOLATION));
 				boolean atTarget = Boolean.parseBoolean(debugModeElement
 						.getAttribute(Dom.Attribute.AT_TARGET));
-				DebugMode debugMode = new DebugMode(
-						atSourceBeforeInterpolation,
+				DebugMode debugMode = new DebugMode(atSourceBeforeInterpolation,
 						atSourceAfterInterpolation, atTarget);
 
 				// <enforce_write_restart>
-				Element enforceWriteRestartElement = 
-						(Element) transientCoupleElement
-						.getElementsByTagName(Dom.ENFORCE_WRITE_RESTART)
-						.item(0);
-				boolean enforceWriteRestart = Boolean
-						.parseBoolean(enforceWriteRestartElement
+				Element enforceWriteRestartElement = (Element) transientCoupleElement
+						.getElementsByTagName(Dom.ENFORCE_WRITE_RESTART).item(0);
+				boolean enforceWriteRestart = Boolean.parseBoolean(enforceWriteRestartElement
 								.getTextContent());
 
 				TransientCouple transientCouple = new TransientCouple(
 						transientId, sourceComponentRef,
 						sourceTransientGridRef, targetTransientGridRef,
-						timestep, interpolationDoneBy, interpolations,
+						timestep, interpolationDoneBy, useSourceMask, interpolations,
 						maskValue, debugMode, enforceWriteRestart);
 				transientCouples.add(transientCouple);
 			}
 
-			Couple couple = new Couple(component1Id, component2Id,
-					transientCouples);
-			couples.put(LittleHelper.createCoupleId(component1Id, component2Id), 
-					couple);
+			Couple couple = new Couple(component1Id, component2Id, transientCouples);
+			couples.put(Helper.createCoupleId(component1Id, component2Id), couple);
 		}
 
-		Coupling coupling = new Coupling(components, transients, grids, dates,
-				timestepUnit, couples);
+		Coupling coupling = new Coupling(components, transients, grids, dates, timestepUnit, couples);
 		return coupling;
 	}
 
@@ -420,8 +405,8 @@ public class XmlDomHandler {
 	 * @param coupling		the Coupling to write to File
 	 * @throws XmlDomHandlerException if destination is null
 	 */
-	public static void writeCouplingToFile(File destination, 
-			Coupling coupling) throws XmlDomHandlerException {
+	public static void writeCouplingToFile(File destination, Coupling coupling)
+			throws XmlDomHandlerException {
 
 		if (destination == null) {
 			String message = "File destination is null.";
@@ -461,7 +446,7 @@ public class XmlDomHandler {
 
 			// <component>
 			List<Component> components = new ArrayList<Component>(coupling.getComponents().values());
-			LittleHelper.sortByComponentId(components);
+			Helper.sortByComponentId(components);
 			for (Component component : components) {
 				Element componentElement = doc.createElement(Dom.COMPONENT);
 				componentsElement.appendChild(componentElement);
@@ -494,7 +479,7 @@ public class XmlDomHandler {
 				Map<Integer, TransientGridRef> transientGridRefs = component.getTransientGridRefs();
 				List<TransientGridRef> transientGridRefList = new ArrayList<TransientGridRef>(
 						transientGridRefs.values());
-				LittleHelper.sortByTransientRef(transientGridRefList);
+				Helper.sortByTransientRef(transientGridRefList);
 				
 				for (TransientGridRef transientGridRef : transientGridRefList) {
 					Element transientGridRefElement = doc.createElement(Dom.TRANSIENT_GRID_REF);
@@ -625,6 +610,9 @@ public class XmlDomHandler {
 					int interpolationDoneBy = transientCouple.getInterpolationDoneBy();
 					interpolationRequirementsElement.setAttribute(Dom.Attribute.INTERPOLATION_DONE_BY,
 							String.valueOf(interpolationDoneBy));
+					interpolationRequirementsElement.setAttribute(Dom.Attribute.USE_SOURCE_MASK,
+							String.valueOf(transientCouple.getUseSourceMask()));
+					
 					List<AbstractInterpolation> interpolations = transientCouple
 							.getInterpolations();
 					

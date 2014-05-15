@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import util.Default;
-import util.LittleHelper;
+import util.Helper;
 
 /**
  * Java representation of &lt;coupling&gt; element.
@@ -101,8 +101,7 @@ public class Coupling {
 	public void addCouple(Couple couple) {
 		int component1Id = couple.getComponent1Id();
 		int component2Id = couple.getComponent2Id();
-		couples.put(LittleHelper.createCoupleId(component1Id, component2Id),
-				couple);
+		couples.put(Helper.createCoupleId(component1Id, component2Id), couple);
 	}
 
 	public Map<Integer, Component> getComponents() {

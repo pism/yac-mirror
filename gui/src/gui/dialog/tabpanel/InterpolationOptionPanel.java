@@ -10,24 +10,22 @@ import java.util.Map;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
-import javax.swing.JComponent;
 import javax.swing.border.EmptyBorder;
 
 import util.Default;
-import xml.Interpolation;
+import xml.Interpolation.AbstractInterpolation;
 import xml.Interpolation.Average;
 import xml.Interpolation.Conservative;
 import xml.Interpolation.FixedValue;
-import xml.Interpolation.MaskHandling;
 import xml.Interpolation.NNearestNeighbor;
 import xml.Interpolation.Normalisation;
 import xml.Interpolation.PatchRecovery;
 import xml.InterpolationMethod;
-import xml.Interpolation.AbstractInterpolation;
 
 public class InterpolationOptionPanel extends JPanel {
 
@@ -37,7 +35,8 @@ public class InterpolationOptionPanel extends JPanel {
 	private static final String OPTION = "Option ";
 	
 	//for average
-	private static final String LABEL_MASK_HANDLING = "mask handling: ";
+	//TODO: I had to make it this way, cause parameterComponents needs to distinguish it with partial coverage from conservative
+	private static final String LABEL_AVERAGE_PARTIAL_COVERAGE = "partial coverage (average): ";
 	
 	//for n-nearest neighbor
 	private static final String LABEL_N = "n: ";
@@ -209,14 +208,14 @@ public class InterpolationOptionPanel extends JPanel {
 		switch (method) {
 		case AVERAGE:
 			parameterPanel = new JPanel();
-			// mask handling
-			JLabel maskHandlingLabel = new JLabel(LABEL_MASK_HANDLING);
-			String[] maskHandlingValues = new String[] {Interpolation.MaskHandling.NONE.toString(),
-					Interpolation.MaskHandling.PARTIAL_AVERAGE.toString() };
-			JComboBox<String> maskHandlingComboBox = new JComboBox<String>(maskHandlingValues);
-			parameterPanel.add(maskHandlingLabel);
-			parameterPanel.add(maskHandlingComboBox);
-			parameterComponents.put(LABEL_MASK_HANDLING, maskHandlingComboBox);
+			
+			//average partial coverage
+			JPanel averagePartialCoveragePanel = new JPanel();
+			averagePartialCoveragePanel.add(new JLabel(LABEL_AVERAGE_PARTIAL_COVERAGE));
+			JCheckBox averagePartialCoverageCheckBox = new JCheckBox();
+			averagePartialCoveragePanel.add(averagePartialCoverageCheckBox);
+			parameterComponents.put(LABEL_AVERAGE_PARTIAL_COVERAGE, averagePartialCoverageCheckBox);
+			parameterPanel.add(averagePartialCoveragePanel);
 			break;
 		case N_NEAREST_NEIGHBOR:
 			parameterPanel = new JPanel();
@@ -279,8 +278,7 @@ public class InterpolationOptionPanel extends JPanel {
 			JLabel gOLabel = new JLabel(LABEL_GAUSS_ORDER);
 			JFormattedTextField gOInputField = new JFormattedTextField();
 			gOInputField.setColumns(5);
-			gOInputField.setValue(new Integer(
-					Default.INTERPOLATION_ATTR_GAUSS_ORDER));
+			gOInputField.setValue(new Integer(Default.INTERPOLATION_ATTR_GAUSS_ORDER));
 			gOInputField.setHorizontalAlignment(JTextField.RIGHT);
 			second.add(gOLabel);
 			second.add(gOInputField);
@@ -328,11 +326,9 @@ public class InterpolationOptionPanel extends JPanel {
 		// according to the method, get the parameter values
 		switch (method) {
 		case AVERAGE:
-			@SuppressWarnings("unchecked")
-			JComboBox<String> maskHandlingComboBox = (JComboBox<String>) parameterComponents.get(LABEL_MASK_HANDLING);
-			String maskHandlingValue = (String) maskHandlingComboBox.getSelectedItem();
-			MaskHandling maskHandling = MaskHandling.objectFromString(maskHandlingValue);
-			Average average = new Average(maskHandling);
+			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_AVERAGE_PARTIAL_COVERAGE);
+			boolean averagePartialCoverage = (averagePartialCoverageCheckBox.isSelected());
+			Average average = new Average(averagePartialCoverage);
 			interpolations[index] = average;			
 			break;
 		case N_NEAREST_NEIGHBOR:
@@ -376,8 +372,7 @@ public class InterpolationOptionPanel extends JPanel {
 		}
 	}
 	
-	private void updateParametersWithInterpolation(int index, 
-			AbstractInterpolation interpolation) {
+	private void updateParametersWithInterpolation(int index, AbstractInterpolation interpolation) {
 		InterpolationMethod method = interpolation.getInterpolationMethod();
 		
 		// index 0 means, no interpolation is selected: return
@@ -394,9 +389,8 @@ public class InterpolationOptionPanel extends JPanel {
 		switch (method) {
 		case AVERAGE:
 			Average average = (Average) interpolation;
-			@SuppressWarnings("unchecked")
-			JComboBox<String> maskHandlingComboBox = (JComboBox<String>) parameterComponents.get(LABEL_MASK_HANDLING);
-			maskHandlingComboBox.setSelectedItem(average.getMaskHandling().toString());		
+			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_AVERAGE_PARTIAL_COVERAGE);
+			averagePartialCoverageCheckBox.setSelected(average.getPartialCoverage());
 			break;
 		case N_NEAREST_NEIGHBOR:
 			NNearestNeighbor nnearestNeighbor = (NNearestNeighbor) interpolation;
@@ -405,8 +399,13 @@ public class InterpolationOptionPanel extends JPanel {
 			break;
 		case CONSERVATIVE:
 			Conservative conservative = (Conservative) interpolation;
+			
+			JCheckBox enforcedConsrvnCheckBox = (JCheckBox) parameterComponents.get(LABEL_ENFORCED_CONSERVATION);
+			enforcedConsrvnCheckBox.setSelected(conservative.getEnforcedConservation()); 
+			
 			JCheckBox partialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
 			partialCoverageCheckBox.setSelected(conservative.getPartialCoverage());
+			
 			@SuppressWarnings("unchecked")
 			JComboBox<String> normalisationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_NORMALISATION);
 			normalisationComboBox.setSelectedItem(conservative.getNormalisation().toString());
@@ -428,10 +427,8 @@ public class InterpolationOptionPanel extends JPanel {
 		}
 	}
 	
-	private void setPreselectedInterpolation(
-			AbstractInterpolation interpolation) {
-		int interpolationIndex = getInterpolationIndexForMethod(interpolation
-				.getInterpolationMethod());
+	private void setPreselectedInterpolation(AbstractInterpolation interpolation) {
+		int interpolationIndex = getInterpolationIndexForMethod(interpolation.getInterpolationMethod());
 		interpolations[interpolationIndex] = interpolation;
 		selectMethod(interpolation.getInterpolationMethod());
 		updateParametersWithInterpolation(interpolationIndex, interpolation);

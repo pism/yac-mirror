@@ -19,7 +19,7 @@ import org.junit.Test;
 import org.junit.rules.ExpectedException;
 
 import util.Align;
-import util.LittleHelper;
+import util.Helper;
 import util.XmlDomHandler;
 import util.XmlDomHandlerException;
 import xml.Component;
@@ -81,7 +81,7 @@ public class ModelTest extends Model {
 
 			List<TransientGridRef> transientGridRefs = new ArrayList<TransientGridRef>(
 					component.getTransientGridRefs().values());
-			transientGridRefs = LittleHelper
+			transientGridRefs = Helper
 					.sortByTransientRef(transientGridRefs);
 			assertTrue(left.transientGridRefs.equals(transientGridRefs));
 
@@ -111,7 +111,7 @@ public class ModelTest extends Model {
 
 			List<TransientGridRef> transientGridRefs = new ArrayList<TransientGridRef>(
 					component.getTransientGridRefs().values());
-			transientGridRefs = LittleHelper
+			transientGridRefs = Helper
 					.sortByTransientRef(transientGridRefs);
 			assertTrue(right.transientGridRefs.equals(transientGridRefs));
 
@@ -148,7 +148,7 @@ public class ModelTest extends Model {
 
 			List<TransientGridRef> transientGridRefs = new ArrayList<TransientGridRef>(
 					component2.getTransientGridRefs().values());
-			transientGridRefs = LittleHelper
+			transientGridRefs = Helper
 					.sortByTransientRef(transientGridRefs);
 			assertTrue(left.transientGridRefs.equals(transientGridRefs));
 
@@ -184,7 +184,7 @@ public class ModelTest extends Model {
 
 			List<TransientGridRef> transientGridRefs = new ArrayList<TransientGridRef>(
 					component2.getTransientGridRefs().values());
-			transientGridRefs = LittleHelper
+			transientGridRefs = Helper
 					.sortByTransientRef(transientGridRefs);
 			assertTrue(right.transientGridRefs.equals(transientGridRefs));
 
@@ -222,12 +222,12 @@ public class ModelTest extends Model {
 
 			List<TransientGridRef> transientGridRefs2 = new ArrayList<TransientGridRef>(
 					component2.getTransientGridRefs().values());
-			transientGridRefs2 = LittleHelper
+			transientGridRefs2 = Helper
 					.sortByTransientRef(transientGridRefs2);
 			assertTrue(right.transientGridRefs.equals(transientGridRefs2));
 			List<TransientGridRef> transientGridRefs1 = new ArrayList<TransientGridRef>(
 					component1.getTransientGridRefs().values());
-			transientGridRefs1 = LittleHelper
+			transientGridRefs1 = Helper
 					.sortByTransientRef(transientGridRefs1);
 			assertTrue(left.transientGridRefs.equals(transientGridRefs1));
 
@@ -245,22 +245,22 @@ public class ModelTest extends Model {
 			assertTrue(couplingComponentLeft.getTransientGridRefs().equals(
 					component1.getTransientGridRefs()));
 
-			List<String> transientsRight = LittleHelper
+			List<String> transientsRight = Helper
 					.getTransientStandardNames(component2.getTransients());
-			List<String> transientsLeft = LittleHelper
+			List<String> transientsLeft = Helper
 					.getTransientStandardNames(component1.getTransients());
-			assertTrue(LittleHelper.transientsContainAll(
+			assertTrue(Helper.transientsContainAll(
 					coupling.getTransients(), transientsRight));
-			assertTrue(LittleHelper.transientsContainAll(
+			assertTrue(Helper.transientsContainAll(
 					coupling.getTransients(), transientsLeft));
 
-			List<String> gridsRight = LittleHelper.getAliasNames(component2
+			List<String> gridsRight = Helper.getAliasNames(component2
 					.getGrids());
-			List<String> gridsLeft = LittleHelper.getAliasNames(component1
+			List<String> gridsLeft = Helper.getAliasNames(component1
 					.getGrids());
-			assertTrue(LittleHelper.gridsContainAll(coupling.getGrids(),
+			assertTrue(Helper.gridsContainAll(coupling.getGrids(),
 					gridsRight));
-			assertTrue(LittleHelper.gridsContainAll(coupling.getGrids(),
+			assertTrue(Helper.gridsContainAll(coupling.getGrids(),
 					gridsLeft));
 		} catch (XmlDomHandlerException e) {
 			// TODO Auto-generated catch block
@@ -288,12 +288,12 @@ public class ModelTest extends Model {
 
 			List<TransientGridRef> transientGridRefs2 = new ArrayList<TransientGridRef>(
 					component2.getTransientGridRefs().values());
-			transientGridRefs2 = LittleHelper
+			transientGridRefs2 = Helper
 					.sortByTransientRef(transientGridRefs2);
 			assertTrue(right.transientGridRefs.equals(transientGridRefs2));
 			List<TransientGridRef> transientGridRefs1 = new ArrayList<TransientGridRef>(
 					component1.getTransientGridRefs().values());
-			transientGridRefs1 = LittleHelper
+			transientGridRefs1 = Helper
 					.sortByTransientRef(transientGridRefs1);
 			assertTrue(left.transientGridRefs.equals(transientGridRefs1));
 
@@ -311,22 +311,22 @@ public class ModelTest extends Model {
 			assertTrue(couplingComponentLeft.getTransientGridRefs().equals(
 					component1.getTransientGridRefs()));
 
-			List<String> transientsRight = LittleHelper
+			List<String> transientsRight = Helper
 					.getTransientStandardNames(component2.getTransients());
-			List<String> transientsLeft = LittleHelper
+			List<String> transientsLeft = Helper
 					.getTransientStandardNames(component1.getTransients());
-			assertTrue(LittleHelper.transientsContainAll(
+			assertTrue(Helper.transientsContainAll(
 					coupling.getTransients(), transientsRight));
-			assertTrue(LittleHelper.transientsContainAll(
+			assertTrue(Helper.transientsContainAll(
 					coupling.getTransients(), transientsLeft));
 
-			List<String> gridsRight = LittleHelper.getAliasNames(component2
+			List<String> gridsRight = Helper.getAliasNames(component2
 					.getGrids());
-			List<String> gridsLeft = LittleHelper.getAliasNames(component1
+			List<String> gridsLeft = Helper.getAliasNames(component1
 					.getGrids());
-			assertTrue(LittleHelper.gridsContainAll(coupling.getGrids(),
+			assertTrue(Helper.gridsContainAll(coupling.getGrids(),
 					gridsRight));
-			assertTrue(LittleHelper.gridsContainAll(coupling.getGrids(),
+			assertTrue(Helper.gridsContainAll(coupling.getGrids(),
 					gridsLeft));
 		} catch (XmlDomHandlerException e) {
 			// TODO Auto-generated catch block
@@ -350,13 +350,13 @@ public class ModelTest extends Model {
 
 			// Coupling should have values
 			assertTrue(coupling.getComponents().containsKey(component1.getId()));
-			List<String> transientStandardNames = LittleHelper
+			List<String> transientStandardNames = Helper
 					.getTransientStandardNames(component1.getTransients());
-			assertTrue(LittleHelper.transientsContainAll(
+			assertTrue(Helper.transientsContainAll(
 					coupling.getTransients(), transientStandardNames));
-			List<String> aliasNames = LittleHelper.getAliasNames(component1
+			List<String> aliasNames = Helper.getAliasNames(component1
 					.getGrids());
-			assertTrue(LittleHelper.gridsContainAll(coupling.getGrids(),
+			assertTrue(Helper.gridsContainAll(coupling.getGrids(),
 					aliasNames));
 		} catch (XmlDomHandlerException e) {
 			// TODO Auto-generated catch block

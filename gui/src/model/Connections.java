@@ -7,6 +7,8 @@ import util.Align;
 
 public class Connections {
 
+	
+	//TODO: to think about refactoring of this class
 	private List<Connection> connections;
 
 	public Connections() {

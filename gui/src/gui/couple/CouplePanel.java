@@ -12,7 +12,7 @@ import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 
-import util.LittleHelper;
+import util.Helper;
 import controller.CoupleSelectionController;
 
 public class CouplePanel extends JPanel {
@@ -77,7 +77,7 @@ public class CouplePanel extends JPanel {
 		addRigidArea();
 		
 		// clear button
-		ImageIcon clearIcon = LittleHelper.createImageIcon("/img/cross.png");
+		ImageIcon clearIcon = Helper.createImageIcon("/img/cross.png");
 		buttonClear = new JButton(clearIcon);
 		buttonClear.setEnabled(false);
 		buttonClear.setToolTipText(TOOLTIP_CLEAR);
@@ -110,7 +110,7 @@ public class CouplePanel extends JPanel {
 		addRigidArea();
 		
 		// button "go"
-		ImageIcon goIcon = LittleHelper.createImageIcon("/img/arrow_right.png");
+		ImageIcon goIcon = Helper.createImageIcon("/img/arrow_right.png");
 		buttonGo = new JButton(goIcon);
 		buttonGo.setEnabled(false);
 		buttonGo.setToolTipText(TOOLTIP_EDIT);

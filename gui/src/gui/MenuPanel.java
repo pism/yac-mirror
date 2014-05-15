@@ -13,7 +13,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-import util.LittleHelper;
+import util.Helper;
 
 public class MenuPanel extends JPanel {
 
@@ -33,7 +33,7 @@ public class MenuPanel extends JPanel {
 		setLayout(new BorderLayout());
 		setBorder(BorderFactory.createEtchedBorder());
 		
-		ImageIcon leftButtonIcon = LittleHelper.createImageIcon(
+		ImageIcon leftButtonIcon = Helper.createImageIcon(
 				"/img/settings.png");
 		JButton settingsButton = new JButton(leftButtonIcon);
 		settingsButton.addActionListener(new ActionListener() {

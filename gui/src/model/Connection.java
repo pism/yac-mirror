@@ -37,8 +37,7 @@ public class Connection {
 	 * @throws IllegalArgumentException
 	 *             if targetAlign is not different from sourceAlign
 	 */
-	public Connection(Align sourceAlign, Align targetAlign, int sourceIndex,
-			int targetIndex) {
+	public Connection(Align sourceAlign, Align targetAlign, int sourceIndex, int targetIndex) {
 		this.sourceAlign = sourceAlign;
 		if (targetAlign != sourceAlign.getOther()) {
 			throw new IllegalArgumentException(
@@ -97,11 +96,9 @@ public class Connection {
 	public int hashCode() {
 		final int prime = 31;
 		int result = 1;
-		result = prime * result
-				+ ((sourceAlign == null) ? 0 : sourceAlign.hashCode());
+		result = prime * result + ((sourceAlign == null) ? 0 : sourceAlign.hashCode());
 		result = prime * result + sourceIndex;
-		result = prime * result
-				+ ((targetAlign == null) ? 0 : targetAlign.hashCode());
+		result = prime * result + ((targetAlign == null) ? 0 : targetAlign.hashCode());
 		result = prime * result + targetIndex;
 		return result;
 	}
