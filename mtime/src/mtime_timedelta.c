@@ -785,7 +785,7 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
           td_return->sign = '-';
 
           /* No of days in the final year */
-          int64_t delta_final_year = 0;
+          int64_t delta_final_year;
           int64_t days = (-1)*jd->day;
           /* Set counter to base year and then jump forward to get to the final year.
            For each loop forward, increment year by 1.
@@ -793,7 +793,7 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
           int64_t j = base_dt->date.year;
           /* Initialize to 0. */
           td_return->year = 0;
-          while (days >= 0)
+          do
             {
 
               /* Loop over and get to the final year by substracting 366/365 days depending
@@ -822,7 +822,7 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
                 }
               td_return->year++;
               j++;
-            }
+            }while (days >= 0);
           /* The loop ran one time too much. */
           if (days < 0)
             {
@@ -875,7 +875,7 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
           td_return->sign = '+';
 
           /* No days in the final year. */
-          int64_t delta_final_year = 0;
+          int64_t delta_final_year;
           int64_t days = jd->day;
           /* Set counter to base year and then loop back to get to the final year.
            For each loop back, increment year by 1.
@@ -883,7 +883,7 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
           int64_t j = base_dt->date.year;
           /* Initialize. */
           td_return->year = 0;
-          while (days >= 0)
+          do
             {
               /* Loop over and get the year by substracting 366/365 days depending
                on leap/non-leap year. For each substraction, increment year by 1.  
@@ -912,7 +912,7 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
 
               td_return->year++;
               j--;
-            }
+            }while (days >= 0);
           /* The loop ran one time too much. */
           if (days < 0)
             {
