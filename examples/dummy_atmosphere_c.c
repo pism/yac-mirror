@@ -11,324 +11,325 @@
 
 int main () {
 
-//#define send_bundles
+  //#define send_bundles
 
-	const char * fieldName[] = {
-			"TAUX",    // bundled field containing two components
-			"TAUY",    // bundled field containing two components
-			"SFWFLX",  // bundled field containing three components
-			"SFTEMP",
-			"THFLX",   // bundled field containing four components
-			"ICEATM",  // bundled field containing four components
-			"SST",
-			"OCEANU",
-			"OCEANV",
-			"ICEOCE" }; // bundled field containing four components
+  const char * fieldName[] = { "TAUX",    // bundled field containing two components
+                               "TAUY",    // bundled field containing two components
+                               "SFWFLX",  // bundled field containing three components
+                               "SFTEMP",
+                               "THFLX",   // bundled field containing four components
+                               "ICEATM",  // bundled field containing four components
+                               "SST",
+                               "OCEANU",
+                               "OCEANV",
+                               "ICEOCE" }; // bundled field containing four components
 
-	char * xml_filename = "coupling_aquaplanet.xml";
-	char * xsd_filename = "coupling.xsd";
+  char * xml_filename = "coupling_aquaplanet.xml";
+  char * xsd_filename = "coupling.xsd";
 
-	char * comp_name = "dummy_atmosphere";
-	char * grid_name = "grid1";
+  char * comp_name = "dummy_atmosphere";
+  char * grid_name = "grid1";
 
-	const int no_of_fields = 10;
+  const int no_of_fields = 10;
 
-	const int nbr_subdomain_ids = NBR_SUBDOMAIN_IDS;
+  const int nbr_subdomain_ids = NBR_SUBDOMAIN_IDS;
 
-	const int nbr_cells = NBR_CELLS;
-	const int nbr_vertices = NBR_VERTICES;
-	int nbr_vertices_per_cell[NBR_CELLS];
+  const int nbr_cells = NBR_CELLS;
+  const int nbr_vertices = NBR_VERTICES;
+  int nbr_vertices_per_cell[NBR_CELLS];
 
-	int i, info, ierror;
-	int comp_id;
-	int comp_ids[1];
+  int i, info, ierror;
+  int comp_id;
+  int comp_ids[1];
 
-	int cell_point_ids[1];
-	int cell_mask_ids[1];
+  int cell_point_ids[1];
+  int cell_mask_ids[1];
 
-	int domain_id;
-	int subdomain_id;
-	int subdomain_ids[NBR_SUBDOMAIN_IDS];
+  int domain_id;
+  int subdomain_id;
+  int subdomain_ids[NBR_SUBDOMAIN_IDS];
 
-	int nbr_fields;
-	int global_index[NBR_CELLS];
-	int owner_local[NBR_CELLS];
+  int nbr_fields;
+  int global_index[NBR_CELLS];
+  int owner_local[NBR_CELLS];
 
-	double * buffer;
-	double * buffer_lon;
-	double * buffer_lat;
-	int * cell_to_vertex;
+  double * buffer;
+  double * buffer_lon;
+  double * buffer_lat;
+  int * cell_to_vertex;
 
-	int * cell_mask;
-	int * field_id;
+  int * cell_mask;
+  int * field_id;
 
-	MPI_Comm local_comm;
-	int size, rank;
+  MPI_Comm local_comm;
+  int size, rank;
 
-	MPI_Init (0, NULL);
+  MPI_Init (0, NULL);
 
-	// Initialise the coupler
-	yac_cinit ( xml_filename, xsd_filename );
+  // Initialise the coupler
+  yac_cinit ( xml_filename, xsd_filename );
 
-	// Inform the coupler about what we are
-	yac_cdef_comp ( comp_name, &comp_id );
-	comp_ids[0] = comp_id;
+  // Inform the coupler about what we are
+  yac_cdef_comp ( comp_name, &comp_id );
+  comp_ids[0] = comp_id;
 
-	yac_cget_localcomm ( &local_comm, comp_id );
+  yac_cget_localcomm ( &local_comm, comp_id );
 
-	MPI_Comm_rank ( local_comm, &rank );
-	MPI_Comm_size ( local_comm, &size );
+  MPI_Comm_rank ( local_comm, &rank );
+  MPI_Comm_size ( local_comm, &size );
 
-	printf ("string length of comp_name is %d \n", (int) strlen(comp_name) );
+  int lenstr = (int) strlen(comp_name);
+  yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierror );
 
-	int output_mode = 1;
-	int lenstr = (int) strlen(comp_name);
-	yac_redirstdout ( comp_name, &lenstr, &output_mode, &rank, &size, &ierror );
+  printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
-	printf (" %s rank %d : local size %d \n", comp_name, rank, size );
+  // Announce one subdomain (patch) to the coupler
+  yac_cdef_subdomain ( comp_id, grid_name, &subdomain_id );
 
-	// Announce one subdomain (patch) to the coupler
-	yac_cdef_subdomain ( comp_id, grid_name, &subdomain_id );
+  subdomain_ids[0] = subdomain_id;
 
-	subdomain_ids[0] = subdomain_id;
+  buffer_lon = malloc ( nbr_vertices * sizeof(*buffer_lon) );
+  buffer_lat = malloc ( nbr_vertices * sizeof(*buffer_lat) );
+  cell_to_vertex = malloc ( 3 * nbr_cells * sizeof(*cell_to_vertex) );
 
-	buffer_lon = malloc ( nbr_vertices * sizeof(*buffer_lon) );
-	buffer_lat = malloc ( nbr_vertices * sizeof(*buffer_lat) );
-	cell_to_vertex = malloc ( 3 * nbr_cells * sizeof(*cell_to_vertex) );
+  /* Define vertices
 
-	/* Define vertices
+               0
+              / \
+             / o \
+            /     \
+           1-------2   Eq.
+            \     /
+             \ o /
+              \ /
+               3
 
-         0
-        / \
-       / o \
-      /     \
-     1-------2   Eq.
-      \     /
-       \ o /
-        \ /
-         3
+  */
 
-	 */
+  buffer_lon[0] =  0.0; buffer_lat[0] =  1.0;
+  buffer_lon[1] = -1.0; buffer_lat[1] =  0.0;
+  buffer_lon[2] =  1.0; buffer_lat[2] =  0.0;
+  buffer_lon[3] =  0.0; buffer_lat[3] = -1.0;
 
-	buffer_lon[0] =  0.0; buffer_lat[0] =  1.0;
-	buffer_lon[1] = -1.0; buffer_lat[1] =  0.0;
-	buffer_lon[2] =  1.0; buffer_lat[2] =  0.0;
-	buffer_lon[3] =  0.0; buffer_lat[3] = -1.0;
+  // Connectivity
 
-	// Connectivity
-	cell_to_vertex[0] = 0; cell_to_vertex[1] = 1; cell_to_vertex[2] = 2; // cell 1
-	cell_to_vertex[3] = 1; cell_to_vertex[4] = 3; cell_to_vertex[5] = 2; // cell 2
+  cell_to_vertex[0] = 0; cell_to_vertex[1] = 1; cell_to_vertex[2] = 2; // cell 1
+  cell_to_vertex[3] = 1; cell_to_vertex[4] = 3; cell_to_vertex[5] = 2; // cell 2
 
-	for ( i = 0; i < nbr_cells; ++i ) nbr_vertices_per_cell[i] = 3;
+  for ( i = 0; i < nbr_cells; ++i ) nbr_vertices_per_cell[i] = 3;
 
-	// Description of elements, here as unstructured grid
-	yac_cdef_elements_unstruct (
-			subdomain_id,
-			nbr_vertices,
-			nbr_cells,
-			nbr_vertices_per_cell,
-			buffer_lon,
-			buffer_lat,
-			cell_to_vertex );
+  // Description of elements, here as unstructured grid
 
-	// Center points in cells (needed e.g. for patch recovery and nearest neighbour)
+  yac_cdef_elements_unstruct ( subdomain_id,
+                               nbr_vertices,
+                               nbr_cells,
+                               nbr_vertices_per_cell,
+                               buffer_lon,
+                               buffer_lat,
+                               cell_to_vertex );
 
-	buffer_lon[0] = 0.0; buffer_lat[0] =  0.5;
-	buffer_lon[1] = 0.0; buffer_lat[1] = -0.5;
+  // Center points in cells (needed e.g. for patch recovery and nearest neighbour)
 
-	yac_cdef_points_unstruct (
-			subdomain_id,
-			nbr_cells,
-			CELL,
-			buffer_lon,
-			buffer_lat,
-			&cell_point_ids[0] );
+  buffer_lon[0] = 0.0; buffer_lat[0] =  0.5;
+  buffer_lon[1] = 0.0; buffer_lat[1] = -0.5;
 
-	free ( buffer_lon );
-	free ( buffer_lat );
+  yac_cdef_points_unstruct ( subdomain_id,
+                             nbr_cells,
+                             CELL,
+                             buffer_lon,
+                             buffer_lat,
+                             &cell_point_ids[0] );
 
-	// Decomposition information
+  free ( buffer_lon );
+  free ( buffer_lat );
 
-	for ( i = 0; i < nbr_cells; ++i ) {
-		global_index[i] = i;
-		owner_local[i] = -1;
-	}
+  // Decomposition information
 
-	yac_cdef_index_location (
-			subdomain_id,
-			nbr_cells,
-			CELL,
-			global_index,
-			owner_local );
+  for ( i = 0; i < nbr_cells; ++i ) {
+    global_index[i] = i;
+    owner_local[i] = -1;
+  }
 
-	// Connect subdomains
-	yac_cconnect_subdomains (
-			comp_id,
-			nbr_subdomain_ids,
-			subdomain_ids,
-			&domain_id );
+  yac_cdef_index_location ( subdomain_id,
+                            nbr_cells,
+                            CELL,
+                            global_index,
+                            owner_local );
 
-	// Mask generation
-	cell_mask = malloc (nbr_cells * sizeof(*cell_mask));
+  // Connect subdomains
+  yac_cconnect_subdomains ( comp_id,
+                            nbr_subdomain_ids,
+                            subdomain_ids,
+                            &domain_id );
 
-	for ( i = 0; i < nbr_cells; ++i )
-		cell_mask[i] = 0;
+  // Mask generation
 
-	yac_cdef_mask (
-			cell_mask,
-			cell_point_ids[0],
-			&cell_mask_ids[0] );
+  cell_mask = malloc (nbr_cells * sizeof(*cell_mask));
 
-	free (cell_mask);
+  for ( i = 0; i < nbr_cells; ++i )
+    cell_mask[i] = 0;
 
-	field_id = malloc ( no_of_fields * sizeof(*field_id));
+  yac_cdef_mask ( cell_mask,
+                  cell_point_ids[0],
+                  &cell_mask_ids[0] );
 
-	for ( i = 0; i < no_of_fields; ++i )
-		yac_cdef_field (
-				fieldName[i],
-				comp_id,
-				domain_id,
-				cell_point_ids,
-				cell_mask_ids,
-				1,
-				&field_id[i] );
+  free (cell_mask);
 
-	yac_csearch ( 1, comp_ids, no_of_fields, field_id, &ierror );
+  field_id = malloc ( no_of_fields * sizeof(*field_id));
 
-	free ( field_id );
+  for ( i = 0; i < no_of_fields; ++i )
+    yac_cdef_field ( fieldName[i],
+                     comp_id,
+                     domain_id,
+                     cell_point_ids,
+                     cell_mask_ids,
+                     1,
+                     &field_id[i] );
 
-	// Data exchange
+  yac_csearch ( 1, comp_ids, no_of_fields, field_id, &ierror );
 
-	buffer = malloc (5 * nbr_cells * sizeof (*buffer));
+  free ( field_id );
 
-	/* field_id[0] represents "TAUX"   wind stress component
-       field_id[1] represents "TAUY"   wind stress component
-       field_id[2] represents "SFWFLX" surface fresh water flux
-       field_id[3] represents "SFTEMP" surface temperature
-       field_id[4] represents "THFLX"  total heat flux
-       field_id[5] represents "ICEATM" ice temperatures and melt potential
+  // Data exchange
 
-       field_id[6] represents "SST"    sea surface temperature
-       field_id[7] represents "OCEANU" u component of ocean surface current
-       field_id[8] represents "OCEANV" v component of ocean surface current
-       field_id[9]represents "ICEOCE" ice thickness, concentration and temperatures
-	 */
+  buffer = malloc (5 * nbr_cells * sizeof (*buffer));
 
-	yac_cget_nbr_fields ( &nbr_fields );
-	field_id = malloc ( nbr_fields * sizeof(*field_id));
+  /* field_id[0] represents "TAUX"   wind stress component
+     field_id[1] represents "TAUY"   wind stress component
+     field_id[2] represents "SFWFLX" surface fresh water flux
+     field_id[3] represents "SFTEMP" surface temperature
+     field_id[4] represents "THFLX"  total heat flux
+     field_id[5] represents "ICEATM" ice temperatures and melt potential
 
-	yac_cget_field_ids ( nbr_fields, field_id );
+     field_id[6] represents "SST"    sea surface temperature
+     field_id[7] represents "OCEANU" u component of ocean surface current
+     field_id[8] represents "OCEANV" v component of ocean surface current
+     field_id[9]represents "ICEOCE" ice thickness, concentration and temperatures
+  */
 
-	// Send fields to ocean
-	// --------------------
+  yac_cget_nbr_fields ( &nbr_fields );
+  field_id = malloc ( nbr_fields * sizeof(*field_id));
 
-	double *point_set_data[1];
-	double **send_buffer[1] = {point_set_data};
+  yac_cget_field_ids ( nbr_fields, field_id );
 
-	// meridional wind stress
-	for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 10.1;
-	for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 10.2;
-	point_set_data[0] = buffer;
+  // Send fields to ocean
+  // --------------------
+
+  double *point_set_data[1];
+  double **send_buffer[1] = {point_set_data};
+
+  // meridional wind stress
+  for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 10.1;
+  for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 10.2;
+  point_set_data[0] = buffer;
 #ifdef send_bundles
-	yac_cput ( field_id[0], nbr_cells, 2, send_buffer, &info, &ierror );
-	if ( info > 0 ) printf ( "atmosphere CPL TAUX 1 %f \n", buffer[0*nbr_cells+0]);
-	if ( info > 0 ) printf ( "atmosphere CPL TAUX 2 %f \n", buffer[1*nbr_cells+0]);
+  yac_cput ( field_id[0], nbr_cells, 2, send_buffer, &info, &ierror );
+  if ( info > 0 ) printf ( "atmosphere CPL TAUX 1 %f \n", buffer[0*nbr_cells+0]);
+  if ( info > 0 ) printf ( "atmosphere CPL TAUX 2 %f \n", buffer[1*nbr_cells+0]);
 #else
-	yac_cput ( field_id[0], nbr_cells, 1, send_buffer, &info, &ierror );
-	if ( info > 0 ) printf ( "atmosphere CPL TAUX 1 %f \n", buffer[0*nbr_cells+0]);
+  yac_cput ( field_id[0], nbr_cells, 1, send_buffer, &info, &ierror );
+  if ( info > 0 ) printf ( "atmosphere CPL TAUX 1 %f \n", buffer[0*nbr_cells+0]);
 #endif
 
-	// zonal  wind stress
-	for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 20.1;
-	for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 20.2;
-	point_set_data[0] = buffer;
+  // zonal  wind stress
+  for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 20.1;
+  for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 20.2;
+  point_set_data[0] = buffer;
 #ifdef send_bundles
-	yac_cput ( field_id[1], nbr_cells, 2, send_buffer, &info, &ierror );
-	if ( info > 0 ) printf ( "atmosphere CPL TAUY 1 %f \n", buffer[0*nbr_cells+0]);
-	if ( info > 0 ) printf ( "atmosphere CPL TAUY 2 %f \n", buffer[1*nbr_cells+0]);
+  yac_cput ( field_id[1], nbr_cells, 2, send_buffer, &info, &ierror );
+  if ( info > 0 ) printf ( "atmosphere CPL TAUY 1 %f \n", buffer[0*nbr_cells+0]);
+  if ( info > 0 ) printf ( "atmosphere CPL TAUY 2 %f \n", buffer[1*nbr_cells+0]);
 #else
-	yac_cput ( field_id[1], nbr_cells, 1, send_buffer, &info, &ierror );
-	if ( info > 0 ) printf ( "atmosphere CPL TAUY 1 %f \n", buffer[0*nbr_cells+0]);
+  yac_cput ( field_id[1], nbr_cells, 1, send_buffer, &info, &ierror );
+  if ( info > 0 ) printf ( "atmosphere CPL TAUY 1 %f \n", buffer[0*nbr_cells+0]);
 #endif
 
-	// surface fresh water flux
-	for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 30.1;
-	for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 30.2;
-	for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 30.3;
-	point_set_data[0] = buffer;
+  // surface fresh water flux
+  for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 30.1;
+  for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 30.2;
+  for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 30.3;
+  point_set_data[0] = buffer;
 #ifdef send_bundles
-	yac_cput ( field_id[2], nbr_cells, 3, send_buffer, &info, &ierror );
+  yac_cput ( field_id[2], nbr_cells, 3, send_buffer, &info, &ierror );
 #else
-	yac_cput ( field_id[2], nbr_cells, 1, send_buffer, &info, &ierror );
+  yac_cput ( field_id[2], nbr_cells, 1, send_buffer, &info, &ierror );
 #endif
 
-	// surface temperature
-	for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 40.1;
-	point_set_data[0] = buffer;
-	yac_cput ( field_id[3], nbr_cells, 1, send_buffer, &info, &ierror );
+  // surface temperature
 
-	// total heat flux
-	for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 50.1;
-	for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 50.2;
-	for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 50.3;
-	for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 50.4;
-	point_set_data[0] = buffer;
+  for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 40.1;
+  point_set_data[0] = buffer;
+
+  yac_cput ( field_id[3], nbr_cells, 1, send_buffer, &info, &ierror );
+
+  // total heat flux
+
+  for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 50.1;
+  for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 50.2;
+  for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 50.3;
+  for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 50.4;
+
+  point_set_data[0] = buffer;
 #ifdef send_bundles
-	yac_cput ( field_id[4], nbr_cells, 4, send_buffer, &info, &ierror );
+  yac_cput ( field_id[4], nbr_cells, 4, send_buffer, &info, &ierror );
 #else
-	yac_cput ( field_id[4], nbr_cells, 1, send_buffer, &info, &ierror );
+  yac_cput ( field_id[4], nbr_cells, 1, send_buffer, &info, &ierror );
 #endif
 
-	// ice temperatures and melt potential
-	for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 60.1;
-	for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 60.2;
-	for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 60.3;
-	for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 60.4;
-	point_set_data[0] = buffer;
+  // ice temperatures and melt potential
+
+  for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 60.1;
+  for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 60.2;
+  for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 60.3;
+  for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 60.4;
+  point_set_data[0] = buffer;
 #ifdef send_bundles
-	yac_cput ( field_id[5], nbr_cells, 4, send_buffer, &info, &ierror );
+  yac_cput ( field_id[5], nbr_cells, 4, send_buffer, &info, &ierror );
 #else
-	yac_cput ( field_id[5], nbr_cells, 1, send_buffer, &info, &ierror );
+  yac_cput ( field_id[5], nbr_cells, 1, send_buffer, &info, &ierror );
 #endif
 
-	//
-	// Receive fields from ocean
-	// -------------------------
+  //
+  // Receive fields from ocean
+  // -------------------------
 
-	// SST
-	yac_cget ( field_id[6], nbr_cells, 1, &buffer, &info, &ierror );
-	if ( info > 0 ) printf ( "atmosphere CPL SST %f \n", buffer[0] );
+  // SST
 
-	// zonal velocity
-	yac_cget ( field_id[7], nbr_cells, 1, &buffer, &info, &ierror );
-	if ( info > 0 ) printf ( "atmosphere CPL OCEANU %f \n", buffer[0] );
+  yac_cget ( field_id[6], nbr_cells, 1, &buffer, &info, &ierror );
+  if ( info > 0 ) printf ( "atmosphere CPL SST %f \n", buffer[0] );
 
-	// meridional velocity
-	yac_cget ( field_id[8], nbr_cells, 1, &buffer, &info, &ierror );
-	if ( info > 0 ) printf ( "atmosphere CPL OCEANV %f \n", buffer[0] );
+  // zonal velocity
 
-	// Ice thickness, concentration, T1 and T2
+  yac_cget ( field_id[7], nbr_cells, 1, &buffer, &info, &ierror );
+  if ( info > 0 ) printf ( "atmosphere CPL OCEANU %f \n", buffer[0] );
+
+  // meridional velocity
+
+  yac_cget ( field_id[8], nbr_cells, 1, &buffer, &info, &ierror );
+  if ( info > 0 ) printf ( "atmosphere CPL OCEANV %f \n", buffer[0] );
+
+  // Ice thickness, concentration, T1 and T2
 #ifdef send_bundles
-	yac_cget ( field_id[9], nbr_cells, 5, &buffer, &info, &ierror );
+  yac_cget ( field_id[9], nbr_cells, 5, &buffer, &info, &ierror );
 #else
-	yac_cget ( field_id[9], nbr_cells, 1, &buffer, &info, &ierror );
+  yac_cget ( field_id[9], nbr_cells, 1, &buffer, &info, &ierror );
 #endif
-	if ( info > 0 ) {
-		printf ( "atmosphere CPL ice 1 %f \n", buffer[0*nbr_cells+0] );
+  if ( info > 0 ) {
+    printf ( "atmosphere CPL ice 1 %f \n", buffer[0*nbr_cells+0] );
 #ifdef send_bundles
-		printf ( "atmosphere CPL ice 2 %f \n", buffer[1*nbr_cells+0] );
-		printf ( "atmosphere CPL ice 3 %f \n", buffer[2*nbr_cells+0] );
-		printf ( "atmosphere CPL ice 4 %f \n", buffer[3*nbr_cells+0] );
-		printf ( "atmosphere CPL ice 5 %f \n", buffer[4*nbr_cells+0] );
+    printf ( "atmosphere CPL ice 2 %f \n", buffer[1*nbr_cells+0] );
+    printf ( "atmosphere CPL ice 3 %f \n", buffer[2*nbr_cells+0] );
+    printf ( "atmosphere CPL ice 4 %f \n", buffer[3*nbr_cells+0] );
+    printf ( "atmosphere CPL ice 5 %f \n", buffer[4*nbr_cells+0] );
 #endif
-	}
+  }
 
-	free (buffer);
-	free (field_id);
+  free (buffer);
+  free (field_id);
 
-	yac_cfinalize ();
+  yac_cfinalize ();
 
-	MPI_Finalize ();
+  MPI_Finalize ();
 
-	return 0;
+  return 0;
 }

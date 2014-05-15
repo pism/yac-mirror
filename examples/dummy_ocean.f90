@@ -7,7 +7,8 @@ PROGRAM dummy_ocean
        &                      yac_fdef_elements, yac_fdef_points,          &
        &                      yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
        &                      yac_ffinalize, yac_fput, yac_fget,           &
-       &                      yac_fget_nbr_fields, yac_fget_field_ids
+       &                      yac_fget_nbr_fields, yac_fget_field_ids,     &
+       &                      yac_redirstdout
 
   IMPLICIT NONE
 
@@ -55,7 +56,7 @@ PROGRAM dummy_ocean
   INTEGER, ALLOCATABLE  :: cell_mask(:)
   INTEGER, ALLOCATABLE  :: field_id(:)
 
-  INTEGER :: local_comm, size, rank
+  INTEGER :: local_comm, npes, rank
 
   CALL mpi_init (ierror)
 
@@ -72,9 +73,12 @@ PROGRAM dummy_ocean
   CALL yac_fget_localcomm ( local_comm, comp_id )
 
   CALL mpi_comm_rank ( local_comm, rank, ierror )
-  CALL mpi_comm_size ( local_comm, size, ierror )
+  CALL mpi_comm_size ( local_comm, npes, ierror )
 
-  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", size
+  i = LEN_TRIM(comp_name)
+  CALL yac_redirstdout ( TRIM(comp_name), i, 1, rank, npes, ierror )
+
+  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
   ! Announce one subdomain (patch) to the coupler
   grid_name = "grid1"
@@ -224,17 +228,20 @@ PROGRAM dummy_ocean
   ! SST
   buffer(:,1) = 110.0_wp
   CALL yac_fput ( field_id(7), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) WRITE ( 6 , * ) "ocean CPL SST", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+  IF ( info > 0 ) &
+       WRITE ( 6 , * ) "ocean CPL SST", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! zonal velocity
   buffer(:,1) = 120.0_wp
   CALL yac_fput ( field_id(8), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) WRITE ( 6 , * ) "ocean CPL U", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+  IF ( info > 0 ) &
+       WRITE ( 6 , * ) "ocean CPL U", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! meridional velocity
   buffer(:,1) = 130.0_wp
   CALL yac_fput ( field_id(9), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) WRITE ( 6 , * ) "ocean CPL V", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+  IF ( info > 0 ) &
+       WRITE ( 6 , * ) "ocean CPL V", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! Ice thickness, concentration, T1 and T2
   buffer(:,1) = 140.1_wp

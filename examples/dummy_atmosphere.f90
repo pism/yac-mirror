@@ -8,7 +8,8 @@ PROGRAM dummy_atmosphere
        &                      yac_fdef_elements, yac_fdef_points,          &
        &                      yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
        &                      yac_ffinalize, yac_fput, yac_fget,           &
-       &                      yac_fget_nbr_fields, yac_fget_field_ids
+       &                      yac_fget_nbr_fields, yac_fget_field_ids,     &
+       &                      yac_redirstdout
 
   IMPLICIT NONE
 
@@ -56,7 +57,7 @@ PROGRAM dummy_atmosphere
   INTEGER, ALLOCATABLE  :: cell_mask(:)
   INTEGER, ALLOCATABLE  :: field_id(:)
 
-  INTEGER :: local_comm, size, rank
+  INTEGER :: local_comm, npes, rank
 
   CALL mpi_init (ierror)
 
@@ -73,9 +74,12 @@ PROGRAM dummy_atmosphere
   CALL yac_fget_localcomm ( local_comm, comp_id )
 
   CALL mpi_comm_rank ( local_comm, rank, ierror )
-  CALL mpi_comm_size ( local_comm, size, ierror )
+  CALL mpi_comm_size ( local_comm, npes, ierror )
 
-  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", size
+  i = LEN_TRIM(comp_name)
+  CALL yac_redirstdout ( TRIM(comp_name), i, 1, rank, npes, ierror )
+
+  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
   ! Announce one subdomain (patch) to the coupler
   grid_name = "grid1"
@@ -227,11 +231,13 @@ PROGRAM dummy_atmosphere
   buffer(:,2) = 10.2_wp
 #ifdef send_bundles
   CALL yac_fput ( field_id(1), nbr_cells, 2, 1, 1, buffer(1:nbr_cells,1:2), info, ierror )
-  IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUX 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+  IF ( info > 0 ) &
+       WRITE ( 6 , * ) "atmosphere CPL TAUX 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
   IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUX 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
 #else
   CALL yac_fput ( field_id(1), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUX 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+  IF ( info > 0 ) &
+       WRITE ( 6 , * ) "atmosphere CPL TAUX 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 #endif
 
   ! zonal  wind stress
@@ -239,11 +245,14 @@ PROGRAM dummy_atmosphere
   buffer(:,2) = 20.2_wp
 #ifdef send_bundles
   CALL yac_fput ( field_id(2), nbr_cells, 2, 1, 1, buffer(1:nbr_cells,1:2), info, ierror )
-  IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUY 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
-  IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUY 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
+  IF ( info > 0 ) &
+       WRITE ( 6 , * ) "atmosphere CPL TAUY 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+  IF ( info > 0 ) &
+       WRITE ( 6 , * ) "atmosphere CPL TAUY 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
 #else
   CALL yac_fput ( field_id(2), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUY 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+  IF ( info > 0 ) &
+       WRITE ( 6 , * ) "atmosphere CPL TAUY 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 #endif
 
   ! surface fresh water flux
@@ -288,21 +297,18 @@ PROGRAM dummy_atmosphere
 
   ! SST
   CALL yac_fget ( field_id(7), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) THEN
+  IF ( info > 0 ) &
      WRITE ( 6 , * ) "atmosphere CPL SST", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
-  ENDIF
 
   ! zonal velocity
   CALL yac_fget ( field_id(8), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) THEN
+  IF ( info > 0 ) &
      WRITE ( 6 , * ) "atmosphere CPL OCEANU", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
-  ENDIF
 
   ! meridional velocity
   CALL yac_fget ( field_id(9), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) THEN
+  IF ( info > 0 ) &
      WRITE ( 6 , * ) "atmosphere CPL OCEANV", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
-  ENDIF
 
   ! Ice thickness, concentration, T1 and T2
 #ifdef send_bundles
