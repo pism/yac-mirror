@@ -1279,10 +1279,10 @@ module mo_yac_interface
        use, intrinsic :: iso_c_binding
 
        character ( kind=c_char ), dimension(*) :: filestem
-       integer ( kind=c_int )                  :: lenstr
-       integer ( kind=c_int )                  :: parallel
-       integer ( kind=c_int )                  :: my_pe
-       integer ( kind=c_int )                  :: npes
+       integer ( kind=c_int ), value           :: lenstr
+       integer ( kind=c_int ), value           :: parallel
+       integer ( kind=c_int ), value           :: my_pe
+       integer ( kind=c_int ), value           :: npes
        integer ( kind=c_int )                  :: ierror
 
      end subroutine yac_redirstdout

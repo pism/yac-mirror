@@ -454,10 +454,10 @@ FCALLSCSUB2 ( yac_cget_field_ids, YAC_CGET_FIELD_IDS, yac_cget_field_ids, INT, P
 
 */
 
-void yac_redirstdout ( char *filestem, int *lenstr,
-                       int *parallel, int *my_pe,
-                       int *npes, int *ierror );
+void yac_redirstdout ( char *filestem, int lenstr,
+                       int parallel, int my_pe,
+                       int npes, int *ierror );
 
 #ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB6 ( yac_redirstdout, YAC_REDIRSTDOUT, yac_redirstdout, STRING, PINT, PINT, PINT, PINT, PINT )
+FCALLSCSUB6 ( yac_redirstdout, YAC_REDIRSTDOUT, yac_redirstdout, STRING, INT, INT, INT, INT, PINT )
 #endif

@@ -64,83 +64,82 @@
                              = 1 : error in malloc
  */
 
-void yac_redirstdout (
-		char *filestem, int *lenstr,
-		int *parallel, int *my_pe,
-		int *npes, int *ierror ) {
+void yac_redirstdout ( char *filestem, int lenstr,
+                       int parallel, int my_pe,
+                       int npes, int *ierror ) {
 
-	size_t len_alloc = *lenstr;
+        size_t len_alloc = lenstr;
 
-	register int n_digits, num;
-	register int redirect = 1;
+        register int n_digits, num;
+        register int redirect = 1;
 
-	char *sname, *ename;
-	register char *p_err, *p_std;
+        char *sname, *ename;
+        register char *p_err, *p_std;
 
-	ASSERT (*lenstr > 0)
-	ASSERT (*my_pe  >= 0)
+        ASSERT (lenstr > 0)
+        ASSERT (my_pe  >= 0)
 
-	*ierror = 0;
+        *ierror = 0;
 
-	/* get number of digits in rank */
+        /* get number of digits in rank */
 
-	num = (*npes > 0) ? *npes : 1;
-	n_digits = (int) (log10((double)(num) + (double) 0.5)) + 1;
-	ASSERT (n_digits > 0)
+        num = (npes > 0) ? npes : 1;
+        n_digits = (int) (log10((double)(num) + (double) 0.5)) + 1;
+        ASSERT (n_digits > 0)
 
-	/* allocate file names */
+        /* allocate file names */
 
 #define NUMBER_OF_EXTENSIONS 2
 #define LENGTH_OF_ERR 3
 
-	len_alloc += n_digits + NUMBER_OF_EXTENSIONS + LENGTH_OF_ERR + 1;
+        len_alloc += n_digits + NUMBER_OF_EXTENSIONS + LENGTH_OF_ERR + 1;
 
-	sname = (char *) malloc (len_alloc);
-	ename = (char *) malloc (len_alloc);
+        sname = (char *) malloc (len_alloc);
+        ename = (char *) malloc (len_alloc);
 
-	if (!sname || !ename) {
-		fprintf (stderr, "PSMILe_redirstdout: Cannot allocate memory. %d bytes\n", (int) len_alloc);
-		*ierror = 1;
-		return;
-	}
+        if (!sname || !ename) {
+                fprintf (stderr, "PSMILe_redirstdout: Cannot allocate memory. %d bytes\n", (int) len_alloc);
+                *ierror = 1;
+                return;
+        }
 
-	/* copy base name to standard output and standard error file name */
+        /* copy base name to standard output and standard error file name */
 
-	memcpy (sname, filestem, (size_t) *lenstr);
-	memcpy (ename, filestem, (size_t) *lenstr);
+        memcpy (sname, filestem, (size_t) lenstr);
+        memcpy (ename, filestem, (size_t) lenstr);
 
-	p_std = sname + (size_t) *lenstr;
-	p_err = ename + (size_t) *lenstr;
+        p_std = sname + (size_t) lenstr;
+        p_err = ename + (size_t) lenstr;
 
-	if(* parallel == 1) {
+        if (parallel == 1) {
 
-		/* all processes write into their own file */
+                /* all processes write into their own file */
 
-		sprintf (p_std, ".%0*d",     n_digits, *my_pe);
-		sprintf (p_err, ".err.%0*d", n_digits, *my_pe);
-	}
+                sprintf (p_std, ".%0*d",     n_digits, my_pe);
+                sprintf (p_err, ".err.%0*d", n_digits, my_pe);
+        }
 
-	else {
+        else {
 
-		/* only local root redirects stdout */
+                /* only local root redirects stdout */
 
-		redirect = (*my_pe == 0);
+                redirect = (my_pe == 0);
 
-		if( redirect ) {
-			sprintf (p_std, ".log");
-			sprintf (p_err, ".err");
-		}
-	}
+                if( redirect ) {
+                        sprintf (p_std, ".log");
+                        sprintf (p_err, ".err");
+                }
+        }
 
-	/* redirect stdout/stderr */
+        /* redirect stdout/stderr */
 
-	if (redirect) {
-		freopen (sname, "w", stdout);
-		freopen (ename, "w", stderr);
-	}
+        if (redirect) {
+                freopen (sname, "w", stdout);
+                freopen (ename, "w", stderr);
+        }
 
-	/* free file names */
+        /* free file names */
 
-	free (ename);
-	free (sname);
+        free (ename);
+        free (sname);
 }
