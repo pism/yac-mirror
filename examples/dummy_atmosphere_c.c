@@ -28,7 +28,7 @@ int main () {
   char * xsd_filename = "coupling.xsd";
 
   char * comp_name = "dummy_atmosphere";
-  char * grid_name = "grid1";
+  char * grid_name = "dummy_atmosphere_grid";
 
   const int no_of_fields = 10;
 

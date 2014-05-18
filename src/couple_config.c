@@ -170,6 +170,8 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
 
   int use_source_mask = 1; // default
 
+  // use_source_mask is currently required. If the xml validates
+  // against the xsd this check is not required.
   if (yac_xml_use_source_mask_is_set(couple_idx, transient_idx))
     use_source_mask = yac_xml_get_use_source_mask(couple_idx, transient_idx);
 

@@ -242,7 +242,6 @@
             <xs:restriction base="xs:string">
               <xs:enumeration value="DESTAREA" />
               <xs:enumeration value="FRACAREA" />
-              <xs:enumeration value="c" />
             </xs:restriction>
           </xs:simpleType>
         </xs:attribute>
@@ -255,6 +254,7 @@
     </xs:element>
   </xs:sequence>
   <xs:attribute name="interpolation_done_by" type="component_local_id_type" use="required" />
+  <xs:attribute name="use_source_mask" type="xs:boolean" use="required" />
 </xs:complexType>
 
 <xs:simpleType name="component_local_id_type">

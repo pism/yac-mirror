@@ -9,24 +9,24 @@
         <components>
                 <component id="1"> 
                         <name>dummy_atmosphere</name>
-                        <model>dummy</model>
+                        <model>ICON</model>
                         <simulated>atmosphere</simulated>
                         <transient_grid_refs>
-                                <transient_grid_ref id="1" transient_ref="1" grid_ref="1" />
-                                <transient_grid_ref id="2" transient_ref="2" grid_ref="1" />
-                                <transient_grid_ref id="3" transient_ref="3" grid_ref="1" />
-                                <transient_grid_ref id="4" transient_ref="4" grid_ref="1" />
-                                <transient_grid_ref id="5" transient_ref="5" grid_ref="1" />
-                                <transient_grid_ref id="6" transient_ref="6" grid_ref="1" />
-                                <transient_grid_ref id="7" transient_ref="7" grid_ref="1" />
-                                <transient_grid_ref id="8" transient_ref="8" grid_ref="1" />
-                                <transient_grid_ref id="9" transient_ref="9" grid_ref="1" />
-                                <transient_grid_ref id="10" transient_ref="10" grid_ref="1" />
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="2" />
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="2" />
+                                <transient_grid_ref id="3" transient_ref="3" grid_ref="2" />
+                                <transient_grid_ref id="4" transient_ref="4" grid_ref="2" />
+                                <transient_grid_ref id="5" transient_ref="5" grid_ref="2" />
+                                <transient_grid_ref id="6" transient_ref="6" grid_ref="2" />
+                                <transient_grid_ref id="7" transient_ref="7" grid_ref="2" />
+                                <transient_grid_ref id="8" transient_ref="8" grid_ref="2" />
+                                <transient_grid_ref id="9" transient_ref="9" grid_ref="2" />
+                                <transient_grid_ref id="10" transient_ref="10" grid_ref="2" />
                         </transient_grid_refs>
                 </component>
                 <component id="2">
                         <name>dummy_ocean</name>
-                        <model>dummy</model>
+                        <model>ICON</model>
                         <simulated>ocean</simulated>
                         <transient_grid_refs>
                                 <transient_grid_ref id="1" transient_ref="1" grid_ref="1" />
@@ -57,7 +57,8 @@
         </transients>
         
         <grids>
-                <grid id="1" alias_name="grid1" />
+                <grid id="1" alias_name="dummy_ocean_grid" />
+                <grid id="2" alias_name="dummy_atmosphere_grid" />
         </grids>
         
         <dates>
@@ -82,11 +83,11 @@
                                 <timestep>
                                         <source>600</source>
                                         <target>3600</target>
-                                        <coupling_period operation="none">3600</coupling_period>
+                                        <coupling_period operation="accumulate">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1">
+                                        interpolation_done_by="1" use_source_mask="true">
                                         <interpolation method="patch_recovery"
                                                 polynomial_order="3"
                                                 gauss_order="7"
@@ -109,11 +110,11 @@
                                 <timestep>
                                         <source>600</source>
                                         <target>3600</target>
-                                        <coupling_period operation="none">3600</coupling_period>
+                                        <coupling_period operation="accumulate">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1">
+                                        interpolation_done_by="1" use_source_mask="true">
                                         <interpolation method="patch_recovery"
                                                 polynomial_order="3"
                                                 gauss_order="7"
@@ -135,11 +136,11 @@
                                 <timestep>
                                         <source>600</source>
                                         <target>3600</target>
-                                        <coupling_period operation="none">3600</coupling_period>
+                                        <coupling_period operation="accumulate">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1">
+                                        interpolation_done_by="1" use_source_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
@@ -160,11 +161,11 @@
                                 <timestep>
                                         <source>600</source>
                                         <target>3600</target>
-                                        <coupling_period operation="none">3600</coupling_period>
+                                        <coupling_period operation="accumulate">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1">
+                                        interpolation_done_by="1" use_source_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
@@ -185,11 +186,11 @@
                                 <timestep>
                                         <source>600</source>
                                         <target>3600</target>
-                                        <coupling_period operation="none">3600</coupling_period>
+                                        <coupling_period operation="accumulate">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1">
+                                        interpolation_done_by="1" use_source_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
@@ -210,11 +211,11 @@
                                 <timestep>
                                         <source>600</source>
                                         <target>3600</target>
-                                        <coupling_period operation="none">3600</coupling_period>
+                                        <coupling_period operation="accumulate">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1">
+                                        interpolation_done_by="1" use_source_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
@@ -237,11 +238,15 @@
                                 <timestep>
                                         <source>3600</source>
                                         <target>600</target>
-                                        <coupling_period operation="none">3600</coupling_period>
+                                        <coupling_period operation="accumulate">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2">
+                                        interpolation_done_by="2" use_source_mask="true">
+                                        <interpolation method="conservative"
+                                                enforced_conservation="true"
+                                                partial_coverage="false"
+                                                normalisation="FRACAREA" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
                                 <mask_value>999.0</mask_value>
@@ -259,11 +264,11 @@
                                 <timestep>
                                         <source>3600</source>
                                         <target>600</target>
-                                        <coupling_period operation="none">3600</coupling_period>
+                                        <coupling_period operation="accumulate">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2">
+                                        interpolation_done_by="2" use_source_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
@@ -284,11 +289,11 @@
                                 <timestep>
                                         <source>3600</source>
                                         <target>600</target>
-                                        <coupling_period operation="none">3600</coupling_period>
+                                        <coupling_period operation="accumulate">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2">
+                                        interpolation_done_by="2" use_source_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
@@ -310,11 +315,11 @@
                                 <timestep>
                                         <source>3600</source>
                                         <target>600</target>
-                                        <coupling_period operation="none">3600</coupling_period>
+                                        <coupling_period operation="accumulate">3600</coupling_period>
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2">
+                                        interpolation_done_by="2" use_source_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"

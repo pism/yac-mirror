@@ -81,7 +81,7 @@ PROGRAM dummy_ocean
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
   ! Announce one subdomain (patch) to the coupler
-  grid_name = "grid1"
+  grid_name = "dummy_ocean_grid"
   CALL yac_fdef_subdomain ( comp_id, grid_name, subdomain_id )
 
   subdomain_ids(1) = subdomain_id

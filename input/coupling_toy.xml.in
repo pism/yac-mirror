@@ -64,7 +64,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1">
+                                        interpolation_done_by="1" use_source_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
@@ -88,7 +88,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1">
+                                        interpolation_done_by="1" use_source_mask="true">
                                         <interpolation method="patch_recovery"
                                                 polynomial_order="3"
                                                 gauss_order="7"
@@ -112,7 +112,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1">
+                                        interpolation_done_by="1" use_source_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
@@ -136,7 +136,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1">
+                                        interpolation_done_by="1" use_source_mask="true">
                                         <interpolation method="patch_recovery"
                                                 polynomial_order="3"
                                                 gauss_order="7"
