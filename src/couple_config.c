@@ -616,9 +616,19 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
       get_local_domain_(local_domain_name, num_fields, coupling_fields),
       get_local_domain_(remote_domain_name, num_fields, coupling_fields)};
 
-    if (local_domains[0] == NULL && local_domains[1] == NULL)
+    if (local_domains[0] == NULL && local_domains[1] == NULL) {
+      fprintf ( stderr, "Search for domain name %s in the following list failed.\n",
+                local_domain_name, remote_domain_name );
+      for (unsigned i = 0; i < num_fields; ++i) {
+        struct domain * domain = get_coupling_field_domain(coupling_fields[i]);
+        fprintf ( stderr, "- Field %d domain name: %s\n", i, get_domain_name(domain) );
+      }
+      fprintf ( stderr, "The domain name was generated from component and grid name.\n");
+      fprintf ( stderr, "Thus, either your domain name or grid name is inconsistent.\n");
+
       abort_message("ERROR: could not find matching local domain\n",
                     __FILE__, __LINE__);
+    }
 
     for (int i = 0; i < 2; ++i) {
 
@@ -759,7 +769,7 @@ void generate_component_pairs(unsigned num_components,
                             coupling_fields);
     }
   }
-  
+
   free(global_component_ids);
 
   couple_config.component_pairs =
