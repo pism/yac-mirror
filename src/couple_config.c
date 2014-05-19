@@ -617,7 +617,7 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
       get_local_domain_(remote_domain_name, num_fields, coupling_fields)};
 
     if (local_domains[0] == NULL && local_domains[1] == NULL) {
-      fprintf ( stderr, "Search for domain name %s in the following list failed.\n",
+      fprintf ( stderr, "Search for domain name %s or %s in the following list failed.\n",
                 local_domain_name, remote_domain_name );
       for (unsigned i = 0; i < num_fields; ++i) {
         struct domain * domain = get_coupling_field_domain(coupling_fields[i]);
