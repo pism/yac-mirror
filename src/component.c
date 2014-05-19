@@ -33,13 +33,11 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include "utils.h"
 #include "component.h"
 #include "yacpar.h"
 #include "xml/config_xml.h"
 #include "communicator_local.h"
-#ifndef USE_XML2
-#include "utils.h"
-#endif
 
 // general component struct
 struct component {
@@ -65,6 +63,11 @@ struct component * component_new(char const * name) {
 
 #ifdef USE_XML2
    comp->global_comp_id = yac_xml_get_component_id_by_component_name (name);
+
+   if ( (int) comp->global_comp_id == -1 ) {
+     fprintf (stderr, "Check def_comp call and xml file for %s!\n", name);
+     abort_message ( "ERROR: mismatch in component name", __FILE__, __LINE__ );
+   }
 #else
    comp->global_comp_id = hash(name);
 #endif
