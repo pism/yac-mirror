@@ -3,7 +3,7 @@ AC_INIT([yac],[0.0.1],[hanke@dkrz.de])
 AC_CONFIG_SRCDIR([src/grid.c])
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
-AM_INIT_AUTOMAKE([1.10.1 foreign])
+AM_INIT_AUTOMAKE([1.10.1 foreign subdir-objects])
 AM_MAINTAINER_MODE
 AC_CONFIG_HEADER([include/config.h])
 
