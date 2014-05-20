@@ -1262,34 +1262,35 @@ module mo_yac_interface
 
   end interface
 
+#endif
+
+  ! ---------------------------------------------------------------------
+
   interface
 
-     subroutine yac_abort_message ( text, file, line ) bind(c)
+     subroutine yac_fget_field_name_by_id ( field_id, field_name )
 
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
+       import :: YAC_MAX_CHARLEN
 
-       character ( kind=c_char ), dimension(*) :: text       !< [IN] error message
-       character ( kind=c_char ), dimension(*) :: file       !< [IN] error message
-       integer ( kind=c_int ), value           :: line       !< [IN] line number
+       integer, intent (in)                           :: field_id
+       character(len=YAC_MAX_CHARLEN), intent (inout) :: field_name
 
-     end subroutine yac_abort_message
+     end subroutine yac_fget_field_name_by_id
 
   end interface
 
+#ifndef __WITHOUT_ISO_C_BINDING
+
   interface
 
-     subroutine yac_redirstdout ( filestem, lenstr, parallel, my_pe, npes, ierror ) bind(c)
+     subroutine yac_cget_field_name_by_id ( field_id, field_name ) bind(c)
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
-       character ( kind=c_char ), dimension(*) :: filestem
-       integer ( kind=c_int ), value           :: lenstr
-       integer ( kind=c_int ), value           :: parallel
-       integer ( kind=c_int ), value           :: my_pe
-       integer ( kind=c_int ), value           :: npes
-       integer ( kind=c_int )                  :: ierror
+       integer ( kind=c_int ), value          :: field_id    !< [IN]  number of components
+       character ( kind=c_char), dimension(*) :: field_name  !< [OUT] list of field IDS
 
-     end subroutine yac_redirstdout
+     end subroutine yac_cget_field_name_by_id
 
   end interface
 
@@ -1400,6 +1401,43 @@ module mo_yac_interface
      end subroutine yac_cget_coupling_timestep_name
 
    end interface
+
+#endif
+
+  ! ---------------------------------------------------------------------
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  interface
+
+     subroutine yac_abort_message ( text, file, line ) bind(c)
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char ), dimension(*) :: text       !< [IN] error message
+       character ( kind=c_char ), dimension(*) :: file       !< [IN] error message
+       integer ( kind=c_int ), value           :: line       !< [IN] line number
+
+     end subroutine yac_abort_message
+
+  end interface
+
+  interface
+
+     subroutine yac_redirstdout ( filestem, lenstr, parallel, my_pe, npes, ierror ) bind(c)
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char ), dimension(*) :: filestem
+       integer ( kind=c_int ), value           :: lenstr
+       integer ( kind=c_int ), value           :: parallel
+       integer ( kind=c_int ), value           :: my_pe
+       integer ( kind=c_int ), value           :: npes
+       integer ( kind=c_int )                  :: ierror
+
+     end subroutine yac_redirstdout
+
+  end interface
 
 #endif
 

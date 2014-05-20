@@ -1074,6 +1074,24 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cget_field_name_by_id ( int field_id,
+		                         char *field_name ) {
+
+  struct coupling_field * field;
+  field = unique_id_to_pointer(field_id);
+  strcpy(field_name,get_coupling_field_name(field));
+
+  /* if ( get_coupling_field_exchange_type(field) == SOURCE )
+     else if ( get_coupling_field_exchange_type(field) == TARGET )
+     else;
+  */
+
+
+  return;
+}
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cget_coupling_timestep_name ( const char * field_name,
 		                               char *timestep_string ) {
 

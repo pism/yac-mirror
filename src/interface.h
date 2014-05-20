@@ -416,7 +416,9 @@ void yac_csearch ( int nbr_comps,
 FCALLSCSUB5 ( yac_csearch, YAC_CSEARCH, yac_csearch, INT, INTV, INT, INTV, PINT )
 #endif
 
-/* -------------------------------------------------------------------------------- */
+/* --------------------------------------------------------------------------------
+           query routines
+   -------------------------------------------------------------------------------- */
 
 /** query routine for number of coupling fields defined
 
@@ -447,9 +449,24 @@ FCALLSCSUB2 ( yac_cget_field_ids, YAC_CGET_FIELD_IDS, yac_cget_field_ids, INT, P
 
 /* ---------------------------------------------------------------------- */
 
+/** query routine to get the field name for a given ID
+
+     \param field_id           - ID as provided by yac_cdef_field
+     \param field_name         - field name that has been given to yac_cdef_field
+
+*/
+
+void yac_cget_field_name_by_id ( int field_id, char *field_name );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_field_name_by_id, YAC_CGET_FIELD_NAME_BY_ID, yac_cget_field_name_by_id, INT, STRING )
+#endif
+
+/* ---------------------------------------------------------------------- */
+
 /** query routine to get coupling interval for a given field name
 
-     \param field_name         - field name as set in the xml file
+     \param field_name         - field name as set in yac_cdef_field
      \param timestep_string    - coupling time step as iso8601 string
 
 */
@@ -509,7 +526,9 @@ void yac_cget_model_timestep_id ( int field_id,
 FCALLSCSUB2 ( yac_cget_model_timestep_id, YAC_CGET_MODEL_TIMESTEP_ID, yac_cget_model_timestep_id, INT, STRING )
 #endif
 
-/* -------------------------------------------------------------------------------- */
+/* --------------------------------------------------------------------------------
+           auxiliary routines
+   -------------------------------------------------------------------------------- */
 
 /** auxiliary routine
 

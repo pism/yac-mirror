@@ -1016,6 +1016,28 @@ end subroutine yac_fget_field_ids
 
 ! ---------------------------------------------------------------------
 
+subroutine yac_fget_field_name_by_id ( field_id, field_name )
+
+   use mo_yac_interface, dummy => yac_fget_field_name_by_id
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   integer, intent (in)                            :: field_id
+   character (len=YAC_MAX_CHARLEN), intent (inout) :: field_name
+
+   integer :: i
+
+   call yac_cget_field_name_by_id ( field_id, field_name )
+
+   do i = 1, len(field_name)
+      if (field_name(i:i) == c_null_char) exit
+   end do
+
+   field_name(i:len(field_name)) = ' '
+
+end subroutine yac_fget_field_name_by_id
+
+! ---------------------------------------------------------------------
+
 subroutine yac_fget_model_timestep_id ( field_id, string )
 
    use mo_yac_interface, dummy => yac_fget_model_timestep_id
@@ -1023,7 +1045,6 @@ subroutine yac_fget_model_timestep_id ( field_id, string )
 
    integer, intent (in)                            :: field_id
    character (len=YAC_MAX_CHARLEN), intent (inout) :: string
-
 
    call yac_cget_model_timestep_id ( field_id, string )
 
