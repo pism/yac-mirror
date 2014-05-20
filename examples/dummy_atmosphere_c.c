@@ -188,6 +188,22 @@ int main () {
 
   yac_csearch ( 1, comp_ids, no_of_fields, field_id, &ierror );
 
+  // these queries can only be fulfilled once the search has been completed.
+
+  char * timestep_string;
+  timestep_string = (char *) calloc ( 132, sizeof(timestep_string));
+
+  for ( i = 0; i < no_of_fields; ++i ) {
+    yac_cget_model_timestep_id ( field_id[i], timestep_string );
+    printf ( "Field ID %d: model step %s \n", field_id[i], timestep_string);
+  }
+
+  for ( i = 0; i < no_of_fields; ++i ) {
+    yac_cget_coupling_timestep_name ( fieldName[i], timestep_string );
+    printf ( "Field Name %s: coupling step: %s \n", fieldName[i], timestep_string);
+  }
+  free (timestep_string);
+
   free ( field_id );
 
   // Data exchange

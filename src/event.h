@@ -141,4 +141,16 @@ int get_event_lag ( int event_id );
  */
 int get_event_time_operation ( int event_id );
 
+/**
+ * Get the coupling time step for an event
+ * @param[in]  event_id            event handle
+ */
+char * get_event_coupling_timestep ( int event_id );
+
+/**
+ * Get the model time step for an event
+ * @param[in]  event_id            event handle
+ */
+char * get_event_model_timestep ( int event_id );
+
 #endif

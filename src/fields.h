@@ -179,7 +179,7 @@ get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
  * @param[in] put_idx    index of the put operation
  * @param[in] init_value value that is to be used for the initialisation of the
  *                       send field accumulator
- * @return initialsed send field accumulator of specified put operation
+ * @return initialised send field accumulator of specified put operation
  * @remarks calling this routine for a coupling field that
  *          has a different exchange type than SOURCE yields
  *          undefined results

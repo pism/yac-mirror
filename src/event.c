@@ -281,7 +281,7 @@ int get_event_lag ( int event_id ) {
 
   struct event * event;
 
-  /* Get the event form the handle */
+  /* Get the event from the handle */
 
   event = unique_id_to_pointer(event_id);
 
@@ -294,9 +294,45 @@ int get_event_time_operation ( int event_id ) {
 
   struct event * event;
 
-  /* Get the event form the handle */
+  /* Get the event from the handle */
 
   event = unique_id_to_pointer(event_id);
 
   return event->time_operation;
 }
+
+/* ---------------------------------------------------------------------- */
+
+char * get_event_coupling_timestep ( int event_id ) {
+
+  char timedelta_str[MAX_TIMEDELTA_STR_LEN];
+
+  struct event * event;
+
+  /* Get the event from the handle */
+
+  event = unique_id_to_pointer(event_id);
+
+  timedeltaToString(event->coupling_time_step,timedelta_str);
+
+  return timedelta_str;
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+char * get_event_model_timestep ( int event_id ) {
+
+  char timedelta_str[MAX_TIMEDELTA_STR_LEN];
+
+  struct event * event;
+
+  /* Get the event from the handle */
+
+  event = unique_id_to_pointer(event_id);
+
+  timedeltaToString(event->model_time_step,timedelta_str);
+
+  return timedelta_str;
+}
+

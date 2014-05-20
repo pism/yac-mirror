@@ -88,7 +88,7 @@
 */
 
      void yac_cdef_comp ( const char * comp_name,
-                           int * comp_id );
+                          int * comp_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
      FCALLSCSUB2 ( yac_cdef_comp, YAC_CDEF_COMP, yac_cdef_comp, STRING, PINT )
@@ -443,6 +443,70 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids );
 
 #ifdef __WITHOUT_ISO_C_BINDING
 FCALLSCSUB2 ( yac_cget_field_ids, YAC_CGET_FIELD_IDS, yac_cget_field_ids, INT, PINT )
+#endif
+
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get coupling interval for a given field name
+
+     \param field_name         - field name as set in the xml file
+     \param timestep_string    - coupling time step as iso8601 string
+
+*/
+
+void yac_cget_coupling_timestep_name ( const char * field_name,
+		                               char *timestep_string );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_coupling_timestep_name, YAC_CGET_COUPLING_TIMESTEP_NAME, yac_cget_coupling_timestep_name, STRING, STRING )
+#endif
+
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get coupling interval for a given field id
+
+     \param field_id           - field ID (as representative for a field name)
+     \param timestep_string    - coupling time step as iso8601 string
+
+*/
+
+void yac_cget_coupling_timestep_id ( const int field_id,
+		                             char *timestep_string );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_coupling_timestep_id, YAC_CGET_COUPLING_TIMESTEP_ID, yac_cget_coupling_timestep_id, INT, STRING )
+#endif
+
+/* -------------------------------------------------------------------------------- */
+
+/** query routine to get model time step for a given field name
+
+     \param field_id           - field ID (as representative for a field name)
+     \param timestep_string    - model time step as iso8601 string
+
+*/
+
+void yac_cget_model_timestep_name ( const char * field_name,
+	  		                        char *timestep_string );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_model_timestep_name, YAC_CGET_MODEL_TIMESTEP_NAME, yac_cget_model_timestep_name, STRING, STRING )
+#endif
+
+/* -------------------------------------------------------------------------------- */
+
+/** query routine to get model time step for a given field id
+
+     \param field_id           - field ID (as representative for a field name)
+     \param timestep_string    - model time step as iso8601 string
+
+*/
+
+void yac_cget_model_timestep_id ( int field_id,
+  		                          char *timestep_string );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_model_timestep_id, YAC_CGET_MODEL_TIMESTEP_ID, yac_cget_model_timestep_id, INT, STRING )
 #endif
 
 /* -------------------------------------------------------------------------------- */
