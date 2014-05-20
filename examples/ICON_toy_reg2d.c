@@ -308,7 +308,7 @@ int main () {
 #endif
 
   for ( int i = 0; i < 8; i++ )
-    yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i/3], NULL, 1, &field_ids[i] );
+    yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[(i/3)&1], NULL, 1, &field_ids[i] );
 
   toc=MPI_Wtime();
   time = toc-tic;
