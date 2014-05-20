@@ -26,6 +26,11 @@
 !!
 !!  - yac_fget_nbr_fields
 !!  - yac_fget_field_ids
+!!  - yac_fget_model-timestep
+!!  - yac_fget_coupling_timestep
+!!
+!!  - yac_abort_message
+!!  - yac_redirstdout
 !!
 !! @version 1.0
 !! @author Moritz Hanke <hanke@dkrz.de>
@@ -125,7 +130,7 @@ module mo_yac_interface
 
   interface
      subroutine yac_cinit ( xml_filename, schema_filename ) bind( c )
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_char
 
        character ( kind=c_char), dimension(*) :: xml_filename
        character ( kind=c_char), dimension(*) :: schema_filename
@@ -142,7 +147,6 @@ module mo_yac_interface
 
   interface
      subroutine yac_cfinalize () bind( c )
-       use, intrinsic :: iso_c_binding
      end subroutine yac_cfinalize
   end interface
 
@@ -178,7 +182,7 @@ module mo_yac_interface
   interface
 
      subroutine yac_cdef_comp ( comp_name, comp_id ) bind( c )
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
 
        character ( kind=c_char), dimension(*) :: comp_name
        integer   ( kind=c_int )               :: comp_id
@@ -225,7 +229,7 @@ module mo_yac_interface
   interface
 
      subroutine yac_cdef_subdomain ( comp_id, grid_name, subdomain_id ) bind( c )
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
 
        integer   ( kind=c_int ), value         :: comp_id
        character ( kind=c_char ), dimension(*) :: grid_name
@@ -273,7 +277,7 @@ module mo_yac_interface
                                           nbr_subdomain_ids, &
                                           subdomain_ids,     &
                                           domain_id ) bind( c )
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ), value        :: comp_id
        integer ( kind=c_int ), value        :: nbr_subdomain_ids
@@ -434,7 +438,7 @@ module mo_yac_interface
                                           x_vertices,   &
                                           y_vertices ) bind( c )
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
 
        integer ( kind=c_int    ), value :: subdomain_id
        integer ( kind=c_int    )        :: nbr_vertices(2)
@@ -463,7 +467,7 @@ module mo_yac_interface
                                              y_vertices,            &
                                              cell_to_vertex ) bind( c )
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
 
        integer ( kind=c_int    ), value :: subdomain_id
        integer ( kind=c_int    ), value :: nbr_vertices
@@ -581,7 +585,7 @@ module mo_yac_interface
                                         y_points,     &
                                         point_id ) bind(c)
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
 
        integer ( kind=c_int ), value :: subdomain_id
        integer ( kind=c_int )        :: nbr_points(2)
@@ -611,7 +615,7 @@ module mo_yac_interface
                                            y_points,     &
                                            point_id ) bind(c)
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
 
        integer (kind=c_int), value :: subdomain_id
        integer (kind=c_int), value :: nbr_points
@@ -676,7 +680,7 @@ module mo_yac_interface
                                 points_id,    &
                                 mask_id ) bind(c)
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int )        :: mask(*)
        integer ( kind=c_int ), value :: points_id
@@ -728,7 +732,7 @@ module mo_yac_interface
                                               nbr_entries,     &
                                               point_connectivity ) bind(c)
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ), value :: point_id
        integer ( kind=c_int ), value :: nbr_points
@@ -782,7 +786,7 @@ module mo_yac_interface
                                           global_index,        &
                                           global_index_rank ) bind(c)
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ), value :: subdomain_id
        integer ( kind=c_int ), value :: nbr_entries
@@ -844,7 +848,7 @@ module mo_yac_interface
                                  num_points_per_subdomain, &
                                  field_id ) bind(c)
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
 
        character ( kind=c_char ), dimension(*) :: field_name       !< [IN] short name of the field
        integer ( kind=c_int ), value :: component_id               !< [IN] component identifier
@@ -973,7 +977,7 @@ module mo_yac_interface
                             info,             &
                             ierror ) bind(c)
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
 
        integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
        integer ( kind=c_int ), value :: nbr_hor_points      !< [IN] number of horizontal points
@@ -1097,7 +1101,7 @@ module mo_yac_interface
                             info,             &
                             ierror ) bind(c)
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int, c_double
 
        integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
        integer ( kind=c_int ), value :: nbr_hor_points      !< [IN] number of horizontal points
@@ -1141,7 +1145,7 @@ module mo_yac_interface
 
      subroutine get_localcomm ( local_communicator, comp_id ) bind(c)
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ) :: local_communicator
        integer ( kind=c_int ), value :: comp_id
@@ -1184,7 +1188,7 @@ module mo_yac_interface
 
      subroutine yac_csearch ( nbr_comps, comp_ids,  nbr_fields, field_ids, ierror ) bind(c)
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ), value :: nbr_comps            !< [IN]  number of components
        integer ( kind=c_int )        :: comp_ids(nbr_comps)  !< [IN]  list of component IDs 
@@ -1220,7 +1224,7 @@ module mo_yac_interface
 
      subroutine yac_cget_nbr_fields ( nbr_fields ) bind(c)
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int )        :: nbr_fields           !< [OUT]  number of components
 
@@ -1249,7 +1253,7 @@ module mo_yac_interface
 
      subroutine yac_cget_field_ids ( nbr_fields, field_ids ) bind(c)
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ), value :: nbr_fields            !< [IN]  number of components
        integer ( kind=c_int )        :: field_ids(nbr_fields) !< [OUT] list of field IDS
@@ -1262,7 +1266,7 @@ module mo_yac_interface
 
      subroutine yac_abort_message ( text, file, line ) bind(c)
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
 
        character ( kind=c_char ), dimension(*) :: text       !< [IN] error message
        character ( kind=c_char ), dimension(*) :: file       !< [IN] error message
@@ -1276,7 +1280,7 @@ module mo_yac_interface
 
      subroutine yac_redirstdout ( filestem, lenstr, parallel, my_pe, npes, ierror ) bind(c)
 
-       use, intrinsic :: iso_c_binding
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
 
        character ( kind=c_char ), dimension(*) :: filestem
        integer ( kind=c_int ), value           :: lenstr
@@ -1288,6 +1292,114 @@ module mo_yac_interface
      end subroutine yac_redirstdout
 
   end interface
+
+#endif
+
+  ! ---------------------------------------------------------------------
+
+  interface yac_fget_model_timestep
+
+     subroutine yac_fget_model_timestep_id ( field_id, string )
+
+       import :: YAC_MAX_CHARLEN
+
+       integer, intent (in)                           :: field_id
+       character(len=YAC_MAX_CHARLEN), intent (inout) :: string
+
+     end subroutine yac_fget_model_timestep_id
+
+     ! ----------------------------------------------------------
+
+     subroutine yac_fget_model_timestep_name ( field_name, string )
+
+       import :: YAC_MAX_CHARLEN
+
+       character(len=YAC_MAX_CHARLEN), intent (in)    :: field_name
+       character(len=YAC_MAX_CHARLEN), intent (inout) :: string
+
+     end subroutine yac_fget_model_timestep_name
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  interface
+
+     subroutine yac_cget_model_timestep_id ( field_id, string ) bind(c)
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer ( kind=c_int ), value          :: field_id    !< [IN] component identifier
+       character ( kind=c_char), dimension(*) :: string      !< [OUT] short name of the field
+
+     end subroutine yac_cget_model_timestep_id
+
+     ! ----------------------------------------------------------
+
+     subroutine yac_cget_model_timestep_name ( field_name, string ) bind(c)
+
+       use, intrinsic :: iso_c_binding, only : c_char
+
+       character ( kind=c_char), dimension(*) :: field_name  !< [IN] component identifier
+       character ( kind=c_char), dimension(*) :: string      !< [OUT] short name of the field
+
+     end subroutine yac_cget_model_timestep_name
+
+   end interface
+
+#endif
+
+  ! ---------------------------------------------------------------------
+
+  interface yac_fget_coupling_timestep
+
+     subroutine yac_fget_coupling_timestep_id ( field_id, string )
+
+       import :: YAC_MAX_CHARLEN
+
+       integer, intent (in)                           :: field_id
+       character(len=YAC_MAX_CHARLEN), intent (inout) :: string
+
+     end subroutine yac_fget_coupling_timestep_id
+
+     ! ----------------------------------------------------------
+
+     subroutine yac_fget_coupling_timestep_name ( field_name, string )
+
+       import :: YAC_MAX_CHARLEN
+
+       character(len=YAC_MAX_CHARLEN), intent (in)    :: field_name
+       character(len=YAC_MAX_CHARLEN), intent (inout) :: string
+
+     end subroutine yac_fget_coupling_timestep_name
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  interface
+
+     subroutine yac_cget_coupling_timestep_id ( field_id, string ) bind(c)
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer ( kind=c_int ), value          :: field_id    !< [IN] component identifier
+       character ( kind=c_char), dimension(*) :: string      !< [OUT] short name of the field
+
+     end subroutine yac_cget_coupling_timestep_id
+
+     ! ----------------------------------------------------------
+
+     subroutine yac_cget_coupling_timestep_name ( field_name, string ) bind(c)
+
+       use, intrinsic :: iso_c_binding, only : c_char
+
+       character ( kind=c_char), dimension(*) :: field_name  !< [IN] component identifier
+       character ( kind=c_char), dimension(*) :: string      !< [OUT] short name of the field
+
+     end subroutine yac_cget_coupling_timestep_name
+
+   end interface
 
 #endif
 

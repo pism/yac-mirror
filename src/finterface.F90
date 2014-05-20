@@ -73,7 +73,7 @@
 subroutine yac_finit ( xml_filename, schema_filename )
 
 #ifndef __WITHOUT_ISO_C_BINDING
-  use, intrinsic :: iso_c_binding
+  use, intrinsic :: iso_c_binding, only : c_null_char
 #endif
   use mo_yac_interface, dummy => yac_finit
 
@@ -104,7 +104,7 @@ end subroutine yac_ffinalize
 subroutine yac_fdef_comp ( comp_name, comp_id )
 
 #ifndef __WITHOUT_ISO_C_BINDING
-  use, intrinsic :: iso_c_binding
+  use, intrinsic :: iso_c_binding, only : c_null_char
 #endif
   use mo_yac_interface, dummy => yac_fdef_comp
 
@@ -123,7 +123,7 @@ end subroutine yac_fdef_comp
 subroutine yac_fdef_subdomain ( comp_id, grid_name, subdomain_id )
 
 #ifndef __WITHOUT_ISO_C_BINDING
-  use, intrinsic :: iso_c_binding
+  use, intrinsic :: iso_c_binding, only : c_null_char
 #endif
   use mo_yac_interface, dummy => yac_fdef_subdomain
 
@@ -614,7 +614,7 @@ subroutine yac_fdef_field ( field_name,               &
                             field_id )
 
 #ifndef __WITHOUT_ISO_C_BINDING
-  use, intrinsic :: iso_c_binding
+  use, intrinsic :: iso_c_binding, only : c_null_char
 #endif
   use mo_yac_interface, dummy => yac_fdef_field
 
@@ -1013,3 +1013,89 @@ subroutine yac_fget_field_ids ( nbr_fields, field_ids )
    call yac_cget_field_ids ( nbr_fields, field_ids )
 
 end subroutine yac_fget_field_ids
+
+! ---------------------------------------------------------------------
+
+subroutine yac_fget_model_timestep_id ( field_id, string )
+
+   use mo_yac_interface, dummy => yac_fget_model_timestep_id
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   integer, intent (in)                            :: field_id
+   character (len=YAC_MAX_CHARLEN), intent (inout) :: string
+
+
+   call yac_cget_model_timestep_id ( field_id, string )
+
+   do i = 1, len(string)
+      if (string(i:i) == c_null_char) exit
+   end do
+
+   string(i:len(string)) = ' '
+
+end subroutine yac_fget_model_timestep_id
+
+! ---------------------------------------------------------------------
+
+subroutine yac_fget_model_timestep_name ( field_name, string )
+
+   use mo_yac_interface, dummy => yac_fget_model_timestep_name
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name
+   character (len=YAC_MAX_CHARLEN), intent (inout) :: string
+
+   call yac_cget_model_timestep_name &
+                     ( TRIM(field_name) // c_null_char, string )
+
+   do i = 1, len(string)
+      if (string(i:i) == c_null_char) exit
+   end do
+
+   string(i:len(string)) = ' '
+
+end subroutine yac_fget_model_timestep_name
+
+! ---------------------------------------------------------------------
+
+subroutine yac_fget_coupling_timestep_id ( field_id, string )
+
+   use mo_yac_interface, dummy => yac_fget_coupling_timestep_id
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   integer, intent (in)                            :: field_id
+   character (len=YAC_MAX_CHARLEN), intent (inout) :: string
+
+
+   call yac_cget_coupling_timestep_id ( field_id, string )
+
+   do i = 1, len(string)
+      if (string(i:i) == c_null_char) exit
+   end do
+
+   string(i:len(string)) = ' '
+
+end subroutine yac_fget_coupling_timestep_id
+
+! ---------------------------------------------------------------------
+
+subroutine yac_fget_coupling_timestep_name ( field_name, string )
+
+   use mo_yac_interface, dummy => yac_fget_coupling_timestep_name
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name
+   character (len=YAC_MAX_CHARLEN), intent (inout) :: string
+
+   call yac_cget_coupling_timestep_name &
+                     ( TRIM(field_name) // c_null_char, string )
+
+   do i = 1, len(string)
+      if (string(i:i) == c_null_char) exit
+   end do
+
+   string(i:len(string)) = ' '
+
+end subroutine yac_fget_coupling_timestep_name
+
+! ---------------------------------------------------------------------

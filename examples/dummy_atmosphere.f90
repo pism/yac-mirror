@@ -9,6 +9,8 @@ PROGRAM dummy_atmosphere
        &                      yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
        &                      yac_ffinalize, yac_fput, yac_fget,           &
        &                      yac_fget_nbr_fields, yac_fget_field_ids,     &
+       &                      yac_fget_model_timestep,                     &
+       &                      yac_fget_coupling_timestep,                  &
        &                      yac_redirstdout
 
   IMPLICIT NONE
@@ -34,6 +36,7 @@ PROGRAM dummy_atmosphere
   CHARACTER(LEN=max_char_length) :: xsd_filename
   CHARACTER(LEN=max_char_length) :: grid_name
   CHARACTER(LEN=max_char_length) :: comp_name
+  CHARACTER(LEN=max_char_length) :: timestep_string
 
   INTEGER :: i, info, ierror
   INTEGER :: comp_id
@@ -199,6 +202,17 @@ PROGRAM dummy_atmosphere
   ENDDO
 
   CALL yac_fsearch ( 1, comp_ids, no_of_fields, field_id, ierror )
+
+  DO i = 1, no_of_fields
+    CALL yac_fget_model_timestep ( field_id(i), &
+                                   timestep_string )
+    WRITE ( 6 , * ) "Field ID ", field_id(i), TRIM(timestep_string)
+  ENDDO
+
+  DO i = 1, no_of_fields
+    CALL yac_fget_coupling_timestep ( field_name(i), timestep_string )
+    WRITE ( 6 , * ) "Field Name ", TRIM(field_name(i)), " ", TRIM(timestep_string)
+  ENDDO
 
   DEALLOCATE(field_id)
 
