@@ -30,6 +30,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "utils.h"
 #include "event.h"
 
@@ -192,7 +193,6 @@ void event_update ( int event_id ) {
    }
 
    event->currentdate = addTimeDeltaToDateTime ( event->currentdate, event->model_time_step, event->currentdate );
-
 }
 
 /* ---------------------------------------------------------------------- */
@@ -303,9 +303,9 @@ int get_event_time_operation ( int event_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-char * get_event_coupling_timestep ( int event_id ) {
+char * get_event_coupling_timestep ( int event_id, char * timedelta_str ) {
 
-  char timedelta_str[MAX_TIMEDELTA_STR_LEN];
+  memset(timedelta_str,'\0',MAX_TIMEDELTA_STR_LEN);
 
   struct event * event;
 
@@ -321,9 +321,9 @@ char * get_event_coupling_timestep ( int event_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-char * get_event_model_timestep ( int event_id ) {
+char * get_event_model_timestep ( int event_id, char * timedelta_str ) {
 
-  char timedelta_str[MAX_TIMEDELTA_STR_LEN];
+  memset(timedelta_str,'\0',MAX_TIMEDELTA_STR_LEN);
 
   struct event * event;
 

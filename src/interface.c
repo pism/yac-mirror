@@ -1172,8 +1172,10 @@ void yac_cget_coupling_timestep_id ( int field_id,
   else if ( role == TARGET )
     event_id = get_coupling_field_get_op_event_id(field);
 
+  char my_string[MAX_TIMEDELTA_STR_LEN];
+
   if ( role == SOURCE || role == TARGET )
-    strcpy(timestep_string,get_event_coupling_timestep(event_id));
+    strcpy(timestep_string,get_event_coupling_timestep(event_id,my_string));
 
   return;
 }
@@ -1211,8 +1213,10 @@ void yac_cget_model_timestep_id ( int field_id,
  else if ( role == TARGET )
    event_id = get_coupling_field_get_op_event_id(field);
 
+ char my_string[MAX_TIMEDELTA_STR_LEN];
+
  if ( role == SOURCE || role == TARGET )
-   strcpy(timestep_string,get_event_coupling_timestep(event_id));
+   strcpy(timestep_string,get_event_model_timestep(event_id,my_string));
 
  return;
 }

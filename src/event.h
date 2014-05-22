@@ -144,13 +144,15 @@ int get_event_time_operation ( int event_id );
 /**
  * Get the coupling time step for an event
  * @param[in]  event_id            event handle
+ * @param[in]  timedelta_str       string memory
  */
-char * get_event_coupling_timestep ( int event_id );
+char * get_event_coupling_timestep ( int event_id, char * timedelta_str );
 
 /**
  * Get the model time step for an event
  * @param[in]  event_id            event handle
+ * @param[in]  timedelta_str       string memory
  */
-char * get_event_model_timestep ( int event_id );
+char * get_event_model_timestep ( int event_id, char * timedelta_str );
 
 #endif
