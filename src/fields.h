@@ -46,9 +46,9 @@
 // general coupling field struct
 
 enum field_exchange_type {
-  NOTHING,
-  SOURCE,
-  TARGET,
+  NOTHING = 0,
+  SOURCE  = 1,
+  TARGET  = 2,
 };
 
 // forward declaration
