@@ -11,7 +11,10 @@ PROGRAM dummy_atmosphere
        &                      yac_fget_nbr_fields, yac_fget_field_ids,     &
        &                      yac_fget_model_timestep,                     &
        &                      yac_fget_coupling_timestep,                  &
-       &                      yac_redirstdout
+       &                      yac_fget_role_of_field,                      &
+       &                      yac_fget_field_name_from_id,                 &
+       &                      yac_fget_field_id_from_name,                 &
+       &                      yac_redirstdout, yac_abort_message
 
   IMPLICIT NONE
 
@@ -31,6 +34,7 @@ PROGRAM dummy_atmosphere
   INTEGER, PARAMETER :: nbr_cells = 2
   INTEGER, PARAMETER :: nbr_vertices = 4
 
+  CHARACTER(LEN=max_char_length) :: dummy_name
   CHARACTER(LEN=max_char_length) :: field_name(no_of_fields)
   CHARACTER(LEN=max_char_length) :: xml_filename
   CHARACTER(LEN=max_char_length) :: xsd_filename
@@ -38,6 +42,7 @@ PROGRAM dummy_atmosphere
   CHARACTER(LEN=max_char_length) :: comp_name
   CHARACTER(LEN=max_char_length) :: timestep_string
 
+  INTEGER :: id, role
   INTEGER :: i, info, ierror
   INTEGER :: comp_id
   INTEGER :: comp_ids(1)
@@ -203,17 +208,6 @@ PROGRAM dummy_atmosphere
 
   CALL yac_fsearch ( 1, comp_ids, no_of_fields, field_id, ierror )
 
-  DO i = 1, no_of_fields
-    CALL yac_fget_model_timestep ( field_id(i), &
-                                   timestep_string )
-    WRITE ( 6 , * ) "Field ID ", field_id(i), TRIM(timestep_string)
-  ENDDO
-
-  DO i = 1, no_of_fields
-    CALL yac_fget_coupling_timestep ( field_name(i), timestep_string )
-    WRITE ( 6 , * ) "Field Name ", TRIM(field_name(i)), " ", TRIM(timestep_string)
-  ENDDO
-
   DEALLOCATE(field_id)
 
   ! Data exchange
@@ -233,11 +227,43 @@ PROGRAM dummy_atmosphere
   !   field_id(9) represents "OCEANV" v component of ocean surface current
   !   field_id(10)represents "ICEOCE" ice thickness, concentration and temperatures
   !
+  !   Get some info back from the xml files
+  !
   CALL yac_fget_nbr_fields ( nbr_fields )
   ALLOCATE(field_id(nbr_fields))
   CALL yac_fget_field_ids ( nbr_fields, field_id )
+
+  DO i = 1, nbr_fields
+    CALL yac_fget_model_timestep ( field_id(i), &
+                                   timestep_string )
+    WRITE ( 6 , * ) "Field ID ", field_id(i), TRIM(timestep_string)
+  ENDDO
+
+  DO i = 1, nbr_fields
+    CALL yac_fget_coupling_timestep ( field_name(i), timestep_string )
+    WRITE ( 6 , * ) "Field Name ", TRIM(field_name(i)), " ", TRIM(timestep_string)
+  ENDDO
+
+  DO i = 1, nbr_fields
+    CALL yac_fget_field_id_from_name ( field_name(i), id )
+    IF ( id .NE. field_id(i) ) &
+      CALL yac_abort_message ( "field IDs do not match", __FILE__ , __LINE__ )
+  ENDDO
+
+  DO i = 1, nbr_fields
+    CALL yac_fget_role_of_field ( field_id(i), role )
+    CALL yac_fget_field_name_from_id ( field_id(i), dummy_name )
+    WRITE ( 6 , * ) "Requested role for ", TRIM(dummy_name) , " is ", role
+  ENDDO
+
+  DO i = 1, nbr_fields
+    CALL yac_fget_role_of_field ( field_name(i), role )
+    CALL yac_fget_field_id_from_name ( field_name(i), id )
+    WRITE ( 6 , * ) "Requested role for ID ", id , " is ", role
+  ENDDO
+
   !
-  ! Send fields to ocean
+  ! Send fields to oceanid
   ! --------------------
 
   ! meridional wind stress

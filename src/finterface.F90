@@ -1055,11 +1055,12 @@ end subroutine yac_fget_role_of_field_by_id
 subroutine yac_fget_role_of_field_by_name ( field_name, role )
 
    use mo_yac_interface, dummy => yac_fget_role_of_field_by_name
+   use, intrinsic :: iso_c_binding, only: c_null_char
 
    character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name
    integer, intent (out)                           :: role
 
-   call yac_cget_role_of_field_by_name ( field_name, role )
+   call yac_cget_role_of_field_by_name ( TRIM(field_name) // c_null_char, role )
 
 end subroutine yac_fget_role_of_field_by_name
 

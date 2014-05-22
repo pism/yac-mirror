@@ -1288,7 +1288,7 @@ module mo_yac_interface
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
        character ( kind=c_char), dimension(*) :: field_name  !< [IN]  field name
-       integer ( kind=c_int ), value          :: field_id    !< [OUT] field ID
+       integer ( kind=c_int )                 :: field_id    !< [OUT] field ID
 
      end subroutine yac_cget_field_id_from_name
 
@@ -1345,8 +1345,8 @@ module mo_yac_interface
 
       import :: YAC_MAX_CHARLEN
 
-        character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name
-        integer, intent (out)                           :: role
+      character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name
+      integer, intent (out)                           :: role
 
      end subroutine yac_fget_role_of_field_by_name
 
