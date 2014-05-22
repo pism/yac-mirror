@@ -18,10 +18,21 @@
    - \ref yac_cput
    - \ref yac_cget
    - \ref yac_cfinalize
-
+   - \ref yac_cget_nbr_fields
+   - \ref yac_cget_field_ids
+   - \ref yac_cget_field_id_from_name
+   - \ref yac_cget_field_name_from_id
+   - \ref yac_cget_role_of_field_by_id
+   - \ref yac_cget_role_of_field_by_name
+   - \ref yac_cget_coupling_timestep_id
+   - \ref yac_cget_coupling_timestep_name
+   - \ref yac_cget_model_timestep_id
+   - \ref yac_cget_model_timestep_name
+   - \ref yac_redirstdout
+   - \ref yac_abort_message
 \todo
-        - revise yac_cdef_point_connectivity
-        - revise yac_cdef_cell_mask and yac_cdef_point_mask
+   - revise yac_cdef_point_connectivity
+   - revise yac_cdef_cell_mask and yac_cdef_point_mask
 
 \section CInit The Initialisation Phase
 
