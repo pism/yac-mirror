@@ -1268,14 +1268,14 @@ module mo_yac_interface
 
   interface
 
-     subroutine yac_fget_field_name_by_id ( field_id, field_name )
+     subroutine yac_fget_field_id_from_name ( field_name, field_id )
 
        import :: YAC_MAX_CHARLEN
 
-       integer, intent (in)                           :: field_id
-       character(len=YAC_MAX_CHARLEN), intent (inout) :: field_name
+       character(len=YAC_MAX_CHARLEN), intent (in) :: field_name
+       integer, intent (out)                       :: field_id
 
-     end subroutine yac_fget_field_name_by_id
+     end subroutine yac_fget_field_id_from_name
 
   end interface
 
@@ -1283,20 +1283,104 @@ module mo_yac_interface
 
   interface
 
-     subroutine yac_cget_field_name_by_id ( field_id, field_name ) bind(c)
+     subroutine yac_cget_field_id_from_name ( field_name, field_id ) bind(c)
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
-       integer ( kind=c_int ), value          :: field_id    !< [IN]  number of components
-       character ( kind=c_char), dimension(*) :: field_name  !< [OUT] list of field IDS
+       character ( kind=c_char), dimension(*) :: field_name  !< [IN]  field name
+       integer ( kind=c_int ), value          :: field_id    !< [OUT] field ID
 
-     end subroutine yac_cget_field_name_by_id
+     end subroutine yac_cget_field_id_from_name
 
   end interface
 
 #endif
 
   ! ---------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fget_field_name_from_id ( field_id, field_name )
+
+       import :: YAC_MAX_CHARLEN
+
+       integer, intent (in)                           :: field_id
+       character(len=YAC_MAX_CHARLEN), intent (inout) :: field_name
+
+     end subroutine yac_fget_field_name_from_id
+
+  end interface
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  interface
+
+     subroutine yac_cget_field_name_from_id ( field_id, field_name ) bind(c)
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer ( kind=c_int ), value          :: field_id    !< [IN]  field ID
+       character ( kind=c_char), dimension(*) :: field_name  !< [OUT] field name
+
+     end subroutine yac_cget_field_name_from_id
+
+  end interface
+
+#endif
+
+  ! ---------------------------------------------------------------------
+
+  interface yac_fget_role_of_field
+
+    subroutine yac_fget_role_of_field_by_id ( field_id, role )
+
+      import :: YAC_MAX_CHARLEN
+
+      integer, intent (in)  :: field_id
+      integer, intent (out) :: role
+
+    end subroutine yac_fget_role_of_field_by_id
+
+    subroutine yac_fget_role_of_field_by_name ( field_name, role )
+
+      import :: YAC_MAX_CHARLEN
+
+        character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name
+        integer, intent (out)                           :: role
+
+     end subroutine yac_fget_role_of_field_by_name
+
+  end interface yac_fget_role_of_field
+
+#ifndef __WITHOUT_ISO_C_BINDING
+
+  interface
+
+    subroutine yac_cget_role_of_field_by_id ( field_id, role ) bind(c)
+
+      use, intrinsic :: iso_c_binding, only : c_int
+
+      integer ( kind=c_int ), value  :: field_id    !< [IN]  field ID
+      integer ( kind=c_int)          :: role        !< [OUT] nothing (0) | put (1) | get (2)
+
+    end subroutine yac_cget_role_of_field_by_id
+
+  ! ----------------------------------------------------------
+
+    subroutine yac_cget_role_of_field_by_name ( field_name, role ) bind(c)
+
+      use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+      character ( kind=c_char), dimension(*) :: field_name !< [IN]  field name
+      integer ( kind=c_int)                  :: role       !< [OUT] nothing (0) | put (1) | get (2)
+
+    end subroutine yac_cget_role_of_field_by_name
+
+  end interface
+
+#endif
+
+! ---------------------------------------------------------------------
 
   interface yac_fget_model_timestep
 
@@ -1330,8 +1414,8 @@ module mo_yac_interface
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
-       integer ( kind=c_int ), value          :: field_id    !< [IN] component identifier
-       character ( kind=c_char), dimension(*) :: string      !< [OUT] short name of the field
+       integer ( kind=c_int ), value          :: field_id    !< [IN] field identifier
+       character ( kind=c_char), dimension(*) :: string      !< [OUT] iso time interval
 
      end subroutine yac_cget_model_timestep_id
 
@@ -1341,8 +1425,8 @@ module mo_yac_interface
 
        use, intrinsic :: iso_c_binding, only : c_char
 
-       character ( kind=c_char), dimension(*) :: field_name  !< [IN] component identifier
-       character ( kind=c_char), dimension(*) :: string      !< [OUT] short name of the field
+       character ( kind=c_char), dimension(*) :: field_name  !< [IN] short name of the field
+       character ( kind=c_char), dimension(*) :: string      !< [OUT] iso time interval
 
      end subroutine yac_cget_model_timestep_name
 
@@ -1384,8 +1468,8 @@ module mo_yac_interface
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
-       integer ( kind=c_int ), value          :: field_id    !< [IN] component identifier
-       character ( kind=c_char), dimension(*) :: string      !< [OUT] short name of the field
+       integer ( kind=c_int ), value          :: field_id    !< [IN] field identifier
+       character ( kind=c_char), dimension(*) :: string      !< [OUT] iso time interval
 
      end subroutine yac_cget_coupling_timestep_id
 
@@ -1395,8 +1479,8 @@ module mo_yac_interface
 
        use, intrinsic :: iso_c_binding, only : c_char
 
-       character ( kind=c_char), dimension(*) :: field_name  !< [IN] component identifier
-       character ( kind=c_char), dimension(*) :: string      !< [OUT] short name of the field
+       character ( kind=c_char), dimension(*) :: field_name  !< [IN] short name of the field
+       character ( kind=c_char), dimension(*) :: string      !< [OUT] iso time interval
 
      end subroutine yac_cget_coupling_timestep_name
 

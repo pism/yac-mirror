@@ -451,15 +451,60 @@ FCALLSCSUB2 ( yac_cget_field_ids, YAC_CGET_FIELD_IDS, yac_cget_field_ids, INT, P
 
 /** query routine to get the field name for a given ID
 
+     \param field_name         - field name that has been given to yac_cdef_field
+     \param field_id           - ID as it has been provided by yac_cdef_field
+
+*/
+
+void yac_cget_field_id_from_name ( const char *field_name, int *field_id );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_field_name_by_id, YAC_CGET_FIELD_NAME_BY_ID, yac_cget_field_name_by_id, STRING, PINT )
+#endif
+
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get the field name for a given ID
+
      \param field_id           - ID as provided by yac_cdef_field
      \param field_name         - field name that has been given to yac_cdef_field
 
 */
 
-void yac_cget_field_name_by_id ( int field_id, char *field_name );
+void yac_cget_field_name_from_id ( int field_id, char *field_name );
 
 #ifdef __WITHOUT_ISO_C_BINDING
 FCALLSCSUB2 ( yac_cget_field_name_by_id, YAC_CGET_FIELD_NAME_BY_ID, yac_cget_field_name_by_id, INT, STRING )
+#endif
+
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get the requested send/recv operation for a given field ID
+
+     \param field_name         - field name as provided by yac_cdef_field
+     \param role               - NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+
+*/
+
+void yac_cget_role_of_field_by_name ( char * field_name, int *role );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_role_of_field_by_name, YAC_CGET_ROLE_OF_FIELD_BY_NAME, yac_cget_role_of_field_by_name, STRING, PINT )
+#endif
+
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get the requested send/recv operation for a given field ID
+
+     \param field_id           - ID as provided by yac_cdef_field
+     \param role               - NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+
+*/
+
+void yac_cget_role_of_field_by_id ( int field_id, int *role );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_role_of_field_by_id, YAC_CGET_ROLE_OF_FIELD_BY_ID, yac_cget_role_of_field_by_id, INT, PINT )
 #endif
 
 /* ---------------------------------------------------------------------- */

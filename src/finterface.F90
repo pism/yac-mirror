@@ -19,9 +19,13 @@
 !!
 !! @par Fortran User API
 !!
+!! Initialisation
+!!
 !! - \ref yac_finit
 !! - \ref yac_ffinalize
 !! - \ref yac_fget_localcomm
+!!
+!! Definition
 !!
 !! - \ref yac_fdef_comp
 !! - \ref yac_fdef_subdomain
@@ -32,10 +36,30 @@
 !! - \ref yac_fdef_point_connectivity
 !! - \ref yac_fdef_index_location
 !!
+!! End of definition and search
+!!
 !! - \ref yac_fsearch
+!!
+!! Data exchange
 !!
 !! - \ref mo_yac_interface::yac_fput "yac_fput (*)"
 !! - \ref mo_yac_interface::yac_fget "yac_fget (*)"
+!!
+!! Query routines
+!!
+!! - \ref yac_fget_field_ids
+!! - \ref yac_fget_nbr_fields
+!! - \ref yac_fget_field_id_from_name
+!! - \ref yac_fget_field_name_from_id
+!!
+!! - \ref mo_yac_interface::yac_fget_role_of_field "yac_fget_role_of_field (*)"
+!! - \ref mo_yac_interface::yac_fget_model_timestep "yac_fget_model_timestep (*)"
+!! - \ref mo_yac_interface::yac_fget_coupling_timestep "yac_fget_coupling_timestep (*)"
+!!
+!! Auxillary routines
+!!
+!! - \ref yac_abort_message
+!! - \ref yac_redirstdout
 !!
 !! For a detailed description of the Fortran interface please see mo_yac_interface.F90.
 !! Functions marked with (*) are overloaded with respect to the data type.
@@ -1013,12 +1037,37 @@ subroutine yac_fget_field_ids ( nbr_fields, field_ids )
    call yac_cget_field_ids ( nbr_fields, field_ids )
 
 end subroutine yac_fget_field_ids
+! ---------------------------------------------------------------------
+
+subroutine yac_fget_role_of_field_by_id ( field_id, role )
+
+   use mo_yac_interface, dummy => yac_fget_role_of_field_by_id
+
+   integer, intent (in)  :: field_id
+   integer, intent (out) :: role
+
+   call yac_cget_role_of_field_by_id ( field_id, role )
+
+end subroutine yac_fget_role_of_field_by_id
 
 ! ---------------------------------------------------------------------
 
-subroutine yac_fget_field_name_by_id ( field_id, field_name )
+subroutine yac_fget_role_of_field_by_name ( field_name, role )
 
-   use mo_yac_interface, dummy => yac_fget_field_name_by_id
+   use mo_yac_interface, dummy => yac_fget_role_of_field_by_name
+
+   character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name
+   integer, intent (out)                           :: role
+
+   call yac_cget_role_of_field_by_name ( field_name, role )
+
+end subroutine yac_fget_role_of_field_by_name
+
+! ---------------------------------------------------------------------
+
+subroutine yac_fget_field_name_from_id ( field_id, field_name )
+
+   use mo_yac_interface, dummy => yac_fget_field_name_from_id
    use, intrinsic :: iso_c_binding, only: c_null_char
 
    integer, intent (in)                            :: field_id
@@ -1026,7 +1075,7 @@ subroutine yac_fget_field_name_by_id ( field_id, field_name )
 
    integer :: i
 
-   call yac_cget_field_name_by_id ( field_id, field_name )
+   call yac_cget_field_name_from_id ( field_id, field_name )
 
    do i = 1, len(field_name)
       if (field_name(i:i) == c_null_char) exit
@@ -1034,7 +1083,22 @@ subroutine yac_fget_field_name_by_id ( field_id, field_name )
 
    field_name(i:len(field_name)) = ' '
 
-end subroutine yac_fget_field_name_by_id
+end subroutine yac_fget_field_name_from_id
+
+! ---------------------------------------------------------------------
+
+subroutine yac_fget_field_id_from_name ( field_name, field_id )
+
+   use mo_yac_interface, dummy => yac_fget_field_id_from_name
+   use, intrinsic :: iso_c_binding, only: c_null_char
+
+   character (len=YAC_MAX_CHARLEN), intent (in) :: field_name
+   integer, intent (out)                        :: field_id
+
+   call yac_cget_field_id_from_name &
+                     ( TRIM(field_name) // c_null_char, field_id )
+
+end subroutine yac_fget_field_id_from_name
 
 ! ---------------------------------------------------------------------
 

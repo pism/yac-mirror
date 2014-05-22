@@ -84,6 +84,8 @@ int nbr_defined_fields = 0;
 int current_field_id_size = 0;
 int *list_of_field_ids;
 
+/* ---------------------------------------------------------------------- */
+
 void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
   yac_init ( xml_filename, schema_filename );
   return;
@@ -1074,18 +1076,65 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cget_field_name_by_id ( int field_id,
-		                         char *field_name ) {
+void yac_cget_field_id_from_name ( const char *field_name,
+		                           int *field_id ) {
+
+  int i;
+
+  for ( i = 0; i < nbr_defined_fields; ++i ) {
+	struct coupling_field * field = unique_id_to_pointer(list_of_field_ids[i]);
+    if ( !strcmp(get_coupling_field_name(field),field_name) ) {
+      *field_id = list_of_field_ids[i];
+      break;
+    }
+  }
+
+  if ( i == nbr_defined_fields )
+    abort_message ( "ERROR: no matching field name!", __FILE__, __LINE__ );
+
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_field_name_from_id ( int field_id,
+		                           char *field_name ) {
 
   struct coupling_field * field;
   field = unique_id_to_pointer(field_id);
+
+  if ( field == NULL )
+    abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+
   strcpy(field_name,get_coupling_field_name(field));
 
-  /* if ( get_coupling_field_exchange_type(field) == SOURCE )
-     else if ( get_coupling_field_exchange_type(field) == TARGET )
-     else;
-  */
+  return;
+}
 
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_role_of_field_by_id ( int field_id, int *role ) {
+
+  struct coupling_field * field;
+  field = unique_id_to_pointer(field_id);
+
+  if ( field == NULL )
+    abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+
+  *role = get_coupling_field_exchange_type(field);
+
+  return;
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_role_of_field_by_name ( char *field_name, int *role ) {
+
+  int field_id;
+  yac_cget_field_id_from_name ( field_name, &field_id );
+
+  struct coupling_field * field;
+  field = unique_id_to_pointer(field_id);
+  *role = get_coupling_field_exchange_type(field);
 
   return;
 }
@@ -1094,20 +1143,8 @@ void yac_cget_field_name_by_id ( int field_id,
 
 void yac_cget_coupling_timestep_name ( const char * field_name,
 		                               char *timestep_string ) {
-
-  int i, field_id;
-
-  for ( i = 0; i < nbr_defined_fields; ++i ) {
-	struct coupling_field * field = unique_id_to_pointer(list_of_field_ids[i]);
-    if ( !strcmp(get_coupling_field_name(field),field_name) ) {
-      field_id = list_of_field_ids[i];
-      break;
-    }
-  }
-
-  if ( i == nbr_defined_fields )
-    abort_message ( "ERROR: no matching field name!", __FILE__, __LINE__ );
-
+  int field_id;
+  yac_cget_field_id_from_name ( field_name, &field_id );
   yac_cget_coupling_timestep_id ( field_id, timestep_string );
 
   return;
@@ -1122,18 +1159,21 @@ void yac_cget_coupling_timestep_id ( int field_id,
   field = unique_id_to_pointer(field_id);
   int event_id;
 
-  if ( get_coupling_field_exchange_type(field) == SOURCE )
+  if ( field == NULL )
+	abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+
+  int role = get_coupling_field_exchange_type(field);
+
+  if ( role == SOURCE )
     for (unsigned put_idx = 0; put_idx < get_coupling_field_num_puts(field);
          ++put_idx)
       event_id = get_coupling_field_put_op_event_id(field, put_idx);
 
-  else if ( get_coupling_field_exchange_type(field) == TARGET )
+  else if ( role == TARGET )
     event_id = get_coupling_field_get_op_event_id(field);
 
-  else
-    abort_message ( "ERROR: Field is neither SOURCE nor TARGET.", __FILE__, __LINE__ );
-
-  strcpy(timestep_string,get_event_coupling_timestep(event_id));
+  if ( role == SOURCE || role == TARGET )
+    strcpy(timestep_string,get_event_coupling_timestep(event_id));
 
   return;
 }
@@ -1142,20 +1182,8 @@ void yac_cget_coupling_timestep_id ( int field_id,
 
 void yac_cget_model_timestep_name ( const char * field_name,
 		                            char *timestep_string ) {
-
-  int i, field_id;
-
-  for ( i = 0; i < nbr_defined_fields; ++i ) {
-	struct coupling_field * field = unique_id_to_pointer(list_of_field_ids[i]);
-    if ( !strcmp(get_coupling_field_name(field),field_name) ) {
-      field_id = list_of_field_ids[i];
-      break;
-    }
-  }
-
-  if ( i == nbr_defined_fields )
-    abort_message ( "ERROR: no matching field name!", __FILE__, __LINE__ );
-
+  int field_id;
+  yac_cget_field_id_from_name ( field_name, &field_id );
   yac_cget_model_timestep_id ( field_id, timestep_string );
 
   return;
@@ -1170,18 +1198,21 @@ void yac_cget_model_timestep_id ( int field_id,
  field = unique_id_to_pointer(field_id);
  int event_id;
 
- if ( get_coupling_field_exchange_type(field) == SOURCE )
+ if ( field == NULL )
+	abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+
+ int role = get_coupling_field_exchange_type(field);
+
+ if ( role == SOURCE )
    for (unsigned put_idx = 0; put_idx < get_coupling_field_num_puts(field);
       ++put_idx)
 	     event_id = get_coupling_field_put_op_event_id(field, put_idx);
 
- else if ( get_coupling_field_exchange_type(field) == TARGET )
+ else if ( role == TARGET )
    event_id = get_coupling_field_get_op_event_id(field);
 
- else
-   abort_message ( "ERROR: Field is neither SOURCE nor TARGET.", __FILE__, __LINE__ );
-
- strcpy(timestep_string,get_event_model_timestep(event_id));
+ if ( role == SOURCE || role == TARGET )
+   strcpy(timestep_string,get_event_coupling_timestep(event_id));
 
  return;
 }
