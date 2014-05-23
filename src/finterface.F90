@@ -588,12 +588,12 @@ subroutine yac_fdef_point_connectivity ( point_id,            &
   ! This will help to construct the OASIS4 method grid in case where
   ! points are located on points rather than centers of an element.
 
-  integer, intent (in) :: point_id
+  integer, intent (in) :: point_id                    !< [IN] point set indentifier
   integer, intent (in) :: nbr_points
-  integer, intent (in) :: nbr_connections(nbr_points) ! number of connections
-                                                      ! for each point
+  integer, intent (in) :: nbr_connections(nbr_points) !< [IN] number of connections
+                                                      !<      for each point
   integer, intent (in) :: nbr_entries
-  integer, intent (in) :: point_connectivity(nbr_entries)
+  integer, intent (in) :: point_connectivity(nbr_entries) !< [IN] connectivity for points
 
   call yac_cdef_point_connectivity ( point_id,            &
                                      nbr_points,          &
@@ -990,8 +990,8 @@ subroutine yac_fget_localcomm ( local_communicator, comp_id )
 
    use mo_yac_interface, dummy => yac_fget_localcomm
 
-   integer, intent (out) :: local_communicator
-   integer, intent (in)  :: comp_id
+   integer, intent (out) :: local_communicator !< [OUT] component MPI communicator
+   integer, intent (in)  :: comp_id            !< [IN] component identifier
 
    call get_localcomm ( local_communicator, comp_id )
 
