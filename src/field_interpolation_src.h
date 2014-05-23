@@ -1,0 +1,55 @@
+/**
+ * @file field_interpolation_src.h
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
+#ifndef FIELD_INTERPOLATION_SRC_H
+#define FIELD_INTERPOLATION_SRC_H
+
+#include "field_interpolation.h"
+
+/**
+ * constructor for a field_interpolation on the source side
+ * @param[in] field            field to be used in the interpolation
+ * @param[in] search           global search used as the basis for the interpolation
+ * @param[in] other_field_name name of the source field
+ * @param[in] methods          interpolation method stack that is to be used for the interpolation
+ * @return field interpolation object
+ *
+ * @remarks The interpolation starts by applying the first entry in methods to the points
+ *          that are to be interpolated. All points that could not be interpolated are
+ *          are passed to next interpolation in methods. This is done recursively until
+ *          until the last entry in methods is reached.
+ * @remarks the last entry in methods has to be NULL
+ */
+struct field_interpolation *
+new_field_interpolation_src(struct coupling_field * field,
+                            struct global_search * search,
+                            const char * other_field_name,
+                            struct interpolation_method ** methods);
+
+#endif // FIELD_INTERPOLATION_SRC_H

@@ -1,0 +1,63 @@
+/**
+ * @file interpolation_enum.h
+ *
+ * @copyright Copyright  (C)  2013 Rene Redler <rene.redler@mpimet.mpg.de>
+ *                                 Teresa Holfeld <teresa.holfeld@zmaw.de>
+ *
+ * @version 1.0
+ * @author Rene Redler <rene.redler@mpimet.mpg.de>
+ *         Teresa Holfeld <teresa.holfeld@zmaw.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Rene Redler <rene.redler@mpimet.mpg.de>
+ *             Teresa Holfeld <teresa.holfeld@zmaw.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
+#ifndef INTERPOLATION_ENUM_H_
+#define INTERPOLATION_ENUM_H_
+
+enum interpolation_list {
+   BILINEAR           = 0,
+   BICUBIC            = 1,
+   AVERAGE            = 2,
+   N_NEAREST_NEIGHBOR = 3,
+   CONSERVATIVE       = 4,
+   INDEX_BASED        = 5,
+   PATCH_RECOVERY     = 6,
+   FIXED_VALUE        = 7,
+   USER_DEFINED       = 8,
+   CHECK              = 9
+};
+
+char * interpolation_enum_to_string(const enum interpolation_list interpolation);
+
+char * interpolation_int_to_string(const int interpolation);
+
+enum interpolation_list interpolation_enum_from_string(const char * interpolation);
+
+/**
+ * Verifies if interpolation string matches one of the given interpolation
+ * methods in enum.
+ *
+ * @return the interpolation string, or "user_defined" if string doesn't match
+ */
+char * verified_interpolation(const char * interpolation);
+
+#endif /* INTERPOLATION_ENUM_H_ */

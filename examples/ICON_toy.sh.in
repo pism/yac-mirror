@@ -1,0 +1,3 @@
+#! @SHELL@
+
+@MPI_LAUNCH@ -n 2 ./ICON_toy_reg2d.x : -n 3 ./ICON_toy_unstruct.x : -n 3 ./ICON_toy_unstruct_2.x

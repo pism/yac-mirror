@@ -1,0 +1,206 @@
+AC_PREREQ([2.61])
+AC_INIT([yac],[0.0.1],[hanke@dkrz.de])
+AC_CONFIG_SRCDIR([src/grid.c])
+AC_CONFIG_AUX_DIR([config])
+AC_CONFIG_MACRO_DIR([m4])
+AM_INIT_AUTOMAKE([1.10.1 foreign subdir-objects])
+AM_MAINTAINER_MODE
+AC_CONFIG_HEADER([include/config.h])
+
+# tests for programs and corresponding features
+AC_PROG_CC
+AC_PROG_CC_C99
+AC_C_RESTRICT
+AC_HEADER_STDC
+AC_PROG_FC
+AC_FC_SRCEXT([F90])
+AC_LANG_PUSH([Fortran])
+AC_PROG_FPP
+AC_LANG_POP([Fortran])
+ACX_FORTRAN_CHECK_MODULE([ISO_C_BINDING], [integer(c_int) :: a])
+AM_CONDITIONAL([use_iso_c_fortran],
+  [test x"$acx_cv_fortran_have_module_ISO_C_BINDING" = xyes])
+AS_IF([test x"$acx_cv_fortran_have_module_ISO_C_BINDING" != xyes],
+  [AC_DEFINE([__WITHOUT_ISO_C_BINDING],,[Fortran ISO C module is working])])
+AC_PROG_RANLIB
+
+# MPI check
+AC_ARG_ENABLE([MPI],
+  [AC_HELP_STRING([--enable-MPI],dnl
+   [compile for and use MPI environment @<:@default: auto@:>@])],
+   [AS_IF([test x"$enable_MPI" != no],
+      [force_enable_MPI=yes])])
+AS_IF([test x"$enable_MPI" = xno],
+  [MPI_LIB=""],
+  [enable_MPI=yes
+   ACX_FORTRAN_PACKAGE([MPI], [mpif.h],,,dnl
+     [AC_MSG_WARN([Required include mpif.h not found or not compilable.])
+      enable_MPI=no],[mpi_waitall],dnl
+[mpi mpi_f90 mpi_f77 mpich],[[-lmpi_f77 -lmpi],[-lmpi]],,dnl
+     [AC_MSG_WARN([Cannot link Fortran MPI programs.])
+      enable_MPI=no],[])
+   ACX_C_PACKAGE([MPI],[mpi.h],,,dnl
+     [AC_MSG_WARN([Required header mpi.h not found or not compilable.])
+      enable_MPI=no],[MPI_Waitall],[mpi mpich],,,dnl
+     [AC_MSG_WARN([Cannot link C MPI programs.])
+      enable_MPI=no])
+  ])
+AS_IF([test x"$enable_MPI" = xyes],
+  [AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])
+   AC_CHECK_PROGS([MPI_LAUNCH],[mpirun mpiexec],[])
+   AS_IF([test x$MPI_LAUNCH = x],
+     [AC_MSG_FAILURE([MPI launcher (MPI_LAUNCH) not found])])
+   AC_SUBST([HAVE_MPI],[1])],
+  [MPI_LAUNCH="`pwd`/util/serialrun"
+   AC_SUBST([MPI_LAUNCH])
+   AC_SUBST([HAVE_MPI],[0])])
+AM_CONDITIONAL([USE_MPI],
+  [test x"$enable_MPI" = xyes])
+
+dnl ######################################################################
+dnl Checks for NETCDF.
+dnl ######################################################################
+dnl   NetCDF might use HDF5 on some platforms, which in turn might
+dnl   require szip and almost definitely requires zlib
+dnl ----------------------------------------------------------------------
+dnl   test for ZLIB compression library
+dnl
+ACX_C_PACKAGE([zlib],[zlib.h],,,
+  [AC_MSG_NOTICE([zlib library header not found, zlib compression not supported])],[deflate],[z],,,dnl
+  [AC_MSG_NOTICE([cannot link zlib library, zlib compression not supported])])
+AS_IF([test $have_zlib_c_bindings = no],
+  [ASX_VAR_UNSET([ZLIB_C_INCLUDE])
+   ASX_VAR_UNSET([ZLIB_C_LIB])])
+dnl ----------------------------------------------------------------------
+dnl   test for SZIP compression library
+dnl
+ACX_C_PACKAGE([szip],[szlib.h],[#ifdef STDC_HEADERS
+#include <stdlib.h>
+#endif],,
+  [AC_MSG_NOTICE([szip library header not found, szip compression not supported])],[SZ_Decompress],[sz],,,dnl
+  [AC_MSG_NOTICE([cannot link szip library, szip compression not supported])])
+AS_IF([test $have_szip_c_bindings = no],
+  [ASX_VAR_UNSET([SZIP_C_INCLUDE])
+   ASX_VAR_UNSET([SZIP_C_LIB])])
+dnl
+dnl ----------------------------------------------------------------------
+dnl   test for HDF5 file format library, netCDF 4.x usually requires it
+dnl
+AC_ARG_ENABLE([hdf5],
+  [AC_HELP_STRING([--disable-hdf5],dnl
+     [disable checks for HDF5 library @<:@default: auto@:>@])],,
+  [enable_hdf5=auto])
+
+AS_IF([test x"$enable_hdf5" != xno],
+  [ACX_C_PACKAGE([hdf5],[hdf5.h],,ACX_M4_GENERATE_SUBSETS([[$SZIP_C_INCLUDE],[$ZLIB_C_INCLUDE],[$MPI_C_INCLUDE]],[ ]),dnl
+     [AC_MSG_NOTICE([HDF5 library header not found, will not support netCDF 4.x])],[H5open],[hdf5],ACX_M4_GENERATE_SUBSETS([[$SZIP_C_LIB],[$ZLIB_C_LIB],[$LIBM]],[ ]),,dnl
+     [AC_MSG_NOTICE([cannot link HDF5 library])])
+   AS_IF([test $have_hdf5_c_bindings = yes],dnl
+     [AC_DEFINE([HAVE_LIBHDF5],[1],[HDF 5 library is present if defined to 1])],dnl
+     [ASX_VAR_UNSET([HDF5_C_INCLUDE])
+      ASX_VAR_UNSET([HDF5_C_LIB])
+      AS_IF([test x"$enable_hdf5" = xyes],
+        [AC_MSG_FAILURE([Requested package HDF5 unavailable.])])
+     ])
+  ])
+dnl
+dnl ----------------------------------------------------------------------
+dnl   test for curl library, possibly needed by netCDF DAP
+dnl
+ACX_C_PACKAGE([curl],[curl/curl.h],,,
+  [AC_MSG_NOTICE([curl library header not found, netCDF remote protocols might be unsupported])],
+  [curl_easy_init],[curl],,,
+  [AC_MSG_NOTICE([cannot link curl library, netCDF remote protocols might be unsupported])])
+AS_IF([test $have_curl_c_bindings = no],
+  [ASX_VAR_UNSET([CURL_C_INCLUDE])
+   ASX_VAR_UNSET([CURL_C_LIB])])
+dnl
+dnl ----------------------------------------------------------------------
+dnl   test for netCDF file format library
+dnl
+AC_ARG_ENABLE([netcdf],
+  [AC_HELP_STRING([--disable-netcdf],
+     [disable checks for netCDF library @<:@default: auto@:>@])],,
+  [enable_netcdf=auto])
+AS_IF([test x"$enable_netcdf" != xno],
+  [ACX_C_PACKAGE([NetCDF],[netcdf.h],,,
+    [AC_MSG_NOTICE([Include netcdf.h not found or not compilable.])],
+    [nc_open],[netcdf],ACX_M4_GENERATE_SUBSETS([[$CURL_C_LIB],[-lhdf5_hl],[$HDF5_C_LIB]],[ ]),,dnl
+    [AC_MSG_NOTICE([Cannot link with NetCDF library.])],[])
+   AS_IF([test x$have_NetCDF_c_bindings = xyes],
+     [AC_DEFINE([HAVE_C_NETCDF],[1],[netCDF C bindings present if defined to 1])],dnl
+     [ASX_VAR_UNSET([NETCDF_C_INCLUDE])
+      ASX_VAR_UNSET([NETCDF_C_LIB])
+      AS_IF([test x"$enable_netcdf" = xyes],
+        [AC_MSG_FAILURE([Requested package NetCDF unavailable.])])
+     ])
+  ])
+AM_CONDITIONAL([USE_C_NETCDF],[test x"$have_NetCDF_c_bindings" = xyes])
+
+dnl
+dnl ----------------------------------------------------------------------
+dnl   test for XML library
+dnl
+ACX_C_PACKAGE([xml2],[libxml/xmlversion.h],,,
+  [AC_MSG_NOTICE([xml2 library header not found])],[xmlReadFile],[xml2],,,dnl
+  [AC_MSG_NOTICE([cannot link xml2 library])])
+AM_CONDITIONAL([USE_C_XML2],[test x$have_xml2_c_bindings = xyes])
+AS_IF([test x"$have_xml2_c_bindings" = xyes],
+  [AC_DEFINE([USE_XML2],[1],[enable library parts making use of xml2])])
+
+dnl
+dnl ----------------------------------------------------------------------
+dnl   test for LAPACK library functions LAPACKE_dgels/dgels
+dnl
+ACX_C_PACKAGE([lapack],[lapacke.h],,,,[LAPACKE_dgels_work],[lapacke lapack essl],
+  [[-llapack],[-lessl]],,
+  [AC_MSG_NOTICE([cannot link LAPACK library with C interface])])
+AS_IF([test x"$have_lapack_c_bindings" = xyes],
+  [AC_DEFINE([HAVE_LAPACKE],[1],[Make direct use of LAPACK C interface])],
+  [ACX_FORTRAN_PACKAGE([lapack],,,,,
+     [dgels],[lapack essl],,,
+     [AC_MSG_FAILURE([LAPACK function dgels is required but dnl
+neither C nor Fortran version can be linked.])])
+   LAPACK_C_LIB=$LAPACK_FC_LIB])
+
+dnl
+dnl check whether cfortran.h works
+dnl
+ACX_FIND_CFORTRAN_DEF
+ACX_XLF_QEXTNAME_ADD_APPENDUS
+ACX_CHECK_CFORTRAN([$srcdir/src])
+
+# output
+AC_CONFIG_FILES([tests/test_mpi_communicator.sh         \
+	tests/test_mpi_direct_data_exchange_coll.sh		    \
+	tests/test_interpolation_method_parallel.sh		    \
+	tests/test_interpolation_method_conserv_parallel.sh	\
+	tests/test_interpolation_method_patch_parallel.sh	\
+	tests/test_interpolation_method_nnn_parallel.sh		\
+	tests/test_field_interpolation_parallel.sh		    \
+	tests/test_field_interpolation_parallel2.sh		    \
+	tests/test_field_interpolation_parallel3.sh		    \
+	tests/test_field_interpolation_parallel4.sh		    \
+	tests/test_couple_config_parallel.sh			    \
+	examples/ICON_toy.sh					            \
+	util/serialrun],[chmod a+x "$ac_file"])
+AC_CONFIG_FILES([input/coupling.xml 		    \
+	input/coupling.xsd					        \
+	input/couple_config_test_1.xml				\
+	input/couple_config_test_2.xml				\
+	input/couple_config_test_3.xml				\
+	input/couple_config_test_4.xml				\
+	input/couple_config_test_5.xml				\
+	input/coupling_toy.xml				        \
+	input/coupling_aquaplanet.xml              \
+	input/coupling_icon.xml],[as_dir=examples; as_fn_mkdir_p examples
+as_dir=tests; as_fn_mkdir_p
+ln -s -f ../"$ac_file" examples/
+ln -s -f ../"$ac_file" tests/])
+AC_CONFIG_FILES([Makefile src/Makefile mtime/Makefile contrib/Makefile tests/Makefile perf/Makefile \
+                 examples/Makefile])
+AC_CONFIG_LINKS([examples/GR30_lsm.nc:grids/GR30_lsm.nc  \
+    examples/iconR2B03-grid.nc:grids/iconR2B03-grid.nc   \
+    tests/iconR2B00-grid.nc:grids/iconR2B00-grid.nc      \
+    tests/GR30_lsm.nc:grids/GR30_lsm.nc ])
+AC_OUTPUT
