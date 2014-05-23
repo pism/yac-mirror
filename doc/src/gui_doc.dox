@@ -1,0 +1,25 @@
+/**
+ * \page gui_doc Description of how to build and run the Java GUI
+ *
+ * The folder "gui" contains a Java project for the graphical user interface
+ * that lets a user do the coupling configuration with some mouse clicks.
+ * To have a look at the current state of the GUI, you can compile and run the
+ * Java project:
+ *
+ * \li Navigate to the folder "gui"
+ * \li Build the Java project:
+ *
+ * \code
+ * javac -d bin -sourcepath src -cp src/*/*.java
+ * \endcode
+ *
+ * \li Run the main class:
+ *
+ * \code
+ * java -cp bin gui/CouplingGui
+ * \endcode
+ *
+ * These commands should build and run the project without errors. If everything
+ * works as expected, a Java Swing panel should show up.
+ *
+ */

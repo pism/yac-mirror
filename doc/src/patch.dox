@@ -1,0 +1,244 @@
+/**
+ * \page patch Patch Recovery in YAC
+
+\tableofcontents
+
+\author Hendryk Bockelmann<sup>1</sup>
+\author Moritz Hanke<sup>1</sup>
+\author Ren&eacute; Redler<sup>2</sup>
+
+1) Deutsches Klimarechenzentrum Hamburg\n
+2) Max-Planck-Institut f&uuml;r Meteorologie Hamburg
+
+\section concept Concept
+
+The wind stress enters the Navier-Stokes equations of ocean models via
+the curl (rotation) operator. If wind stress is interpolated using
+some linear interpolation technique like the bilinear method this can
+lead to a piece-wise constant force seen by the ocean, resulting in
+visible artefacts of the resulting circulation. For the interpolation
+of wind stress we are therefore interested in a higher order
+interpolation methods, and for block-structured grids based on
+quadrilaterals the bicubic interpolation is the preferred choice. For
+triangular grids these types of interpolation are not defined, and
+alternative solutions are needed.
+
+One way to solve this problem is to select a certain number of cells
+on the target grid which are connected and grouped around a center
+cell in which the target point is located. Following the underlying
+concept inherited from the theory of superconvergent patch recovery.
+If the patches are defined appropriately the local patches overlap and
+thus do the polynomials<sup>1</sup>, we apply a polynomial fit over
+this patch (preferable a quadratic or cubic polynomial).
+
+In the theory of superconvergent patch recovery Gauss integration
+points within the source triangles of the patch are used as supporting
+points for the polynomial fit. Thus, for each patch we first have to
+determine the Gauss integration points in each triangle using an
+affine remapping. In a second step we apply the polynomial fit which
+then gives us the interpolation weights. For so-called P0 elements
+(constant function value over the element) we end up with one weight
+per source cell.
+
+\section remapping Affine remapping
+
+Gauss integration points are provided for the unit triangle with
+corners (0,0), (0,1), (1,0) on the x-y plane. These points have to
+projected onto the sphere in 3D. To derive an affine remapping into 3D
+we need 4 points to set up the appropriate transformation matrix. We
+use the unit tetrahedron with its vertices located at (0,0,0), (1,0,0),
+(0,1,0) and (0,0,1). This enables us to transform any point within
+the tetrahedron into any other tetrahedron. The target tetrahedron is
+chosen such that one of its faces is build by the triangle on the
+sphere (our source cell), for the fourth point we choose the origin of
+the coordinate system (0,0,0).
+
+\f{equation}{
+\label{equ_1}
+  {\bf A} \cdot \vec x + \vec t = \vec x^{'}
+\f}
+
+With \f$n = {0, 1, 2}\f$
+
+\f{equation}{
+\label{equ_2}
+\begin{pmatrix}
+A_{11} & A_{12} & A_{13} \\
+A_{21} & A_{22} & A_{23} \\
+A_{31} & A_{32} & A_{33}\end{pmatrix} \cdot
+\begin{pmatrix}x_1^{(n)} \\ x_2^{(n)} \\ x_3^{(n)}\end{pmatrix} +
+\begin{pmatrix}t_1 \\ t_2 \\ t_3\end{pmatrix} =
+\begin{pmatrix}x_1^{'} \\ x_2^{'} \\ x_3^{'}\end{pmatrix}
+\f}
+
+and
+
+\f{equation}{
+\label{equ_3}
+\vec x^{(1)} = \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix};\\
+\vec x^{(2)} = \begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix};\\
+\vec x^{(3)} = \begin{pmatrix} 0 \\ 0 \\ 1 \end{pmatrix};\\
+\f}
+
+Now we denote the four vertices of the tetraheder into which we would
+like to transform from the unit tetraheder as \f$\vec a\f$, \f$\vec b\f$,
+\f$\vec c\f$, and \f$\vec d\f$. Inserting these into the above system (with
+\f$\vec t\f$ = \f$\vec d\f$ and \f$\vec c\f$ = (0,0,0) we get the transformation
+matrix
+
+\f{equation}{
+\label{equ_4}
+{\bf A} =
+\begin{pmatrix}
+a_x - d_x & b_x - d_x & -d_x \\
+a_y - d_y & b_y - d_y & -d_y \\
+a_z - d_z & b_z - d_z & -d_z \\
+\end{pmatrix}
+\f}
+
+\section weights Getting the weights
+
+\f$np\f$ number of Gauss integration points in the patch \n
+\f$nc\f$ number of source cells in the patch \n
+\f$a\f$  polynomial coefficients \n
+\f$P\f$  variables of the polynomial \n
+\f$f\f$  function value (temperature, wind stress, ... ) at some point in the patch
+
+Thus a polynomial representation of f with N coefficients can be written as
+
+\f$f(x,y,z) = \sum_{i=1}^{N} P_i(x,y,z) \cdot a_i\f$, or in short \f$f = \vec P \cdot \vec a\f$
+
+We can now write down such a polynomial representation for each point in the
+patch and solve for the unknowns $\vec a$. Usually the resulting system of
+equations is over- or underdetermined, which leads us to solve the related least-square problem:
+
+\f{equation}{
+\label{equ_5}
+\sum_{n=1}^{np} ( \vec f(x_n,y_n,z_n) - \vec P_n \cdot \vec a )^2 =  \| \vec f - {\bf P} \vec a \|^2 = min
+\f}
+
+Here, \f$\vec P_n\f$ denotes the vector of polynomial terms evaluated at a
+point \f$(x_n,y_n,z_n)\f$, and \f$\bf P\f$ is the matrix where each row
+corresponds to the vectors \f$\vec P_n\f$.  Hence, we search for a set of
+polynomial coefficients that minimizes the difference between the
+ansatz polynomial and the solution. With \f${\bf P}^T\f$ being the
+transposed of \f${\bf P}\f$ we now aim for solving the first order
+necessary optimality condition for Eq. 5 which is
+
+\f{equation}{
+\label{equ_6}
+{\bf P}^T {\bf P} \vec a - {\bf P}^T \vec f = 0
+\f}
+
+With \f${\bf M} := {\bf P}^T {\bf P}\f$ and \f$b := {\bf P}^T f\f$ equation
+6 can be rewritten as
+
+\f{equation}{
+\label{equ_7}
+\Rightarrow {\bf M} \vec a - \vec b = 0
+\f}
+
+The function value at the target location is obtained from
+
+\f{equation}{
+\label{equ_8}
+f_t = \vec P_t \cdot \vec a
+\f}
+
+We solve equation 7 for \f$\vec a\f$ and replace \f$\vec a\f$ in
+equation 8
+
+\f{equation}{
+\label{equ_9}
+\Rightarrow f_t = \vec P_t \cdot {\bf M}^{-1} \cdot \vec b
+\f}
+
+By replacing \f${\bf M}\f$ and \f$\vec b\f$ we obtain the final form
+
+\f{equation}{
+\label{equ_10}
+\Rightarrow f_t = \vec P_t \cdot ({\bf P}^T {\bf P})^{-1} {\bf P}^T \vec f
+\f}
+
+The weights w can be calculated as
+
+\f{equation}{
+\label{equ_11}
+\vec w = \vec P_t \cdot ({\bf P}^T {\bf P})^{-1} {\bf P}^T
+\f}
+
+which is now independent from \f$\vec a\f$ and only depends on the
+geometry of the problem.
+The matrix \f$\bf M = \bf P^T \bf P\f$ is of size \f$N\times N\f$ (which is the number of polynomial terms chosen for the interpolation) and can therefore easily be inverted by direct methods.
+In this notation \f$\vec w\f$ has the same number
+of elements as \f$\vec f\f$, the function values at the \f$np\f$ Gauss
+integration points. The value \f$f_t\f$ at the target location within the
+patch can then be obtained from
+
+
+
+\f{equation}{
+\label{equ_12}
+f_t = \sum_{n=1}^{np} w_n \cdot f_n
+\f}
+
+As for P0 elements the function values at the integration points are
+constant within a cell the sum can be split, the piece-wise constant
+\f$f_n\f$ can be taken out of the partial sum, and with \f$f_n^{'}\f$, the
+function values of the \f$nc\f$ cells we end up with
+
+\f{equation}{
+\label{equ_13}
+f_t = \sum_{n=1}^{nc} w_n^{'} \cdot f_n^{'}
+\f}
+
+Thus, the \f$w_n^{'}\f$ can be calculated in advance based on the
+geometry, and the \f$f_t\f$ can be updated whenever the \f$f_n^{'}\f$ change
+e.g. in the time loop as a simple scalar product between two vectors.
+
+In order to get the coefficients for \f$f_t\f$ we take the location
+of the target as our reference location. In this way all polynomial coefficients
+of \f$f_t\f$ are zero except of the constant of the zero-order polynomial
+which is 1. Some operations become obsolete, and the equations get
+more simple and less time consuming, Eq. 11 reduces to
+
+\f{equation}{
+\label{equ_14}
+\vec w = ({\bf P}^T {\bf P})^{-1} {\bf P}^T
+\f}
+
+Compared to the full set of equations
+we gain a factor of 3 to 4. However, we loose the advantage of applying
+the same set of polynomial coefficients for all target points that
+fall into the same source cell around which the respective patch is constructed.
+
+For the patch recovery interpolation as it is implemented in YAC the
+user is free to chose the order of the polynomial between 0 and 3. The
+number of Gauss integration points per element can be selected via
+the Gauss order. An order of 1 corresponds to 1 integration point
+in a triangle (and the number of edges integration points for any other cell type).
+At maximum a Gauss order of 7 can be selected which corresponds to 13 
+integration points in a triangle (and 13 times the number of edges integration points
+for any other cell type).
+
+Per default the patch is made up of all source cells overlapping a particular
+target cell. The patch can be extended by one additional row of cells
+around the original patch by selecting patch_extent.
+
+In the neighbourhood of masked source cell it can happen that a patch is
+constructed while the target point itself is located over a masked
+source cell. Even though masked source cell will not contribute to the
+calculation of weights the user can enforce to obtain a (hiopefully) reasonable
+value for those target points by selecting allow_extrapolation. In this case
+the polynomial fit obtained for this patch will be applied. However,
+this may lead to unreasonable low or high values. Another alternative
+for the user would be to specify e.g. a nearest neighbour interpolation
+as a fallback method for patch recovery in the xml file.
+
+
+1) O.C. Zienkiewicz and J.Z. Zhu, The Superconvergent Patch Recovery
+and a Posteriori Error Estimates. Part 1: The Recovery Technique,
+International Journal for Numerical Methods in Engineering, Vol. 33,
+1331--1364, 1992}
+
+ */

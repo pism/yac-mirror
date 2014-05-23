@@ -1,0 +1,102 @@
+package xml;
+
+/**
+ * String constants for &lt;coupling&gt; and &lt;component&gt; xml Java 
+ * representations.<br>
+ *
+ * Element names and attribtue names according to coupling.xsd and 
+ * component.xsd.
+ */
+public class Dom {
+	
+	public static final String COUPLING = "coupling";
+	public static final String COMPONENTS = "components";
+	public static final String TRANSIENTS = "transients";
+	public static final String TRANSIENT_GRID_REFS = "transient_grid_refs";
+	public static final String GRIDS = "grids";
+	public static final String DATES = "dates";
+	public static final String START_DATE = "start_date";
+	public static final String END_DATE = "end_date";
+	public static final String CALENDAR = "calendar";
+	public static final String TIMESTEP_UNIT = "timestep_unit";
+	public static final String COUPLES = "couples";
+	public static final String COMPONENT = "component";
+	public static final String ID = "id";
+	public static final String NAME = "name";
+	public static final String MODEL = "model";
+	public static final String SIMULATED = "simulated";
+	public static final String TIMESTEP = "timestep";
+	public static final String TRANSIENT = "transient";
+	public static final String TRANSIENT_GRID_REF = "transient_grid_ref";
+	public static final String GRID = "grid";
+	public static final String COUPLE = "couple";
+	public static final String COMPONENT1 = "component1";
+	public static final String COMPONENT2 = "component2";
+	public static final String TRANSIENT_COUPLE = "transient_couple";
+	public static final String SOURCE = "source";
+	public static final String TARGET = "target";
+	public static final String COUPLING_PERIOD = "coupling_period";
+	public static final String LAG = "lag";
+	public static final String INTERPOLATION_REQUIREMENTS = "interpolation_requirements";
+	public static final String INTERPOLATION = "interpolation";
+	public static final String MASK_VALUE = "mask_value";
+	public static final String DEBUG_MODE = "debug_mode";
+	public static final String ENFORCE_WRITE_RESTART = "enforce_write_restart";
+	
+	public class Attribute {
+		public static final String XMLNS = "xmlns";
+		public static final String XMLNS_XSI = "xmlns:xsi";
+		public static final String XSI_SCHEMALOCATION = "xsi:schemaLocation";
+		public static final String ID = "id";
+		public static final String TRANSIENT_REF = "transient_ref";
+		public static final String GRID_REF = "grid_ref";
+		public static final String TRANSIENT_STANDARD_NAME = "transient_standard_name";
+		public static final String ALIAS_NAME = "alias_name";
+		public static final String COMPONENT_ID = "component_id";
+		public static final String TRANSIENT_ID = "transient_id";
+		public static final String COMPONENT_REF = "component_ref";
+		public static final String TRANSIENT_GRID_REF = "transient_grid_ref";
+		public static final String OPERATION = "operation";
+		public static final String INTERPOLATION_DONE_BY = "interpolation_done_by";
+		public static final String METHOD = "method";
+		public static final String MASK_HANDLING = "mask_handling";
+		public static final String N = "n";
+		public static final String ENFORCED_CONSERVATION = "enforced_conservation";
+		public static final String PARTIAL_COVERAGE = "partial_coverage";
+		public static final String POLYNOMIAL_ORDER = "polynomial_order";
+		public static final String GAUSS_ORDER = "gauss_order";
+		public static final String USER_VALUE = "user_value";		
+		public static final String AT_SOURCE_BEFORE_INTERPOLATION = "at_source_before_interpolation";
+		public static final String AT_SOURCE_AFTER_INTERPOLATION = "at_source_after_interpolation";
+		public static final String AT_TARGET = "at_target";
+	}
+	
+	public class Value {
+		// TODO change to own namespace
+		public static final String XMLNS = "http://www.w3schools.com"; 
+		public static final String XMLNS_XSI = "http://www.w3.org/2001/XMLSchema-instance";
+		public static final String XSI_SCHEMALOCATION = "http://www.w3schools.com coupling.xsd";
+		public static final String NONE = "none";
+		public static final String PARTIAL_AVERAGE = "partial_average";
+		// TODO the following 3 are dummies for partial_coverage
+		public static final String A = "a";
+		public static final String B = "b";
+		public static final String C = "c";
+	}
+	
+//	public class Default {
+//		public static final String TIMESTEP = "10";
+//		public static final String TIMESTEP_UNIT = Default.TIMESTEP_UNIT.toString();
+//		public static final String LAG = "60";
+//		public static final String COUPLING_PERIOD = "60";
+//		public static final String COUPLING_OPERATION = "average";
+//	}
+	
+	/**
+	 * Dom can either satisfy coupling.xsd or component.xsd.
+	 */
+	public enum Schema {
+		COUPLING, COMPONENT
+	}
+
+}
