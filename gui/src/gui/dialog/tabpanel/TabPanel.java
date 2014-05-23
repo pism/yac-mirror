@@ -1,0 +1,98 @@
+package gui.dialog.tabpanel;
+
+import gui.dialog.collector.Collector;
+
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.border.EmptyBorder;
+
+import model.Connection;
+import model.Model.DataCollection;
+
+public abstract class TabPanel extends JPanel implements TabPanelInterface {
+
+	private static final long serialVersionUID = 2049961763853894034L;
+	
+	protected Collector collector;
+	
+	protected Connection connection;
+	protected String transientStandardName;
+	protected String grid1;
+	protected String grid2;
+	protected String grids;
+	protected DataCollection collection;
+	
+	public interface WindowSizeListener {
+		public void updateWindowSize();
+	}
+	
+	protected WindowSizeListener listener;
+
+	public TabPanel(Collector collector, Connection connection,
+			WindowSizeListener listener, String transientStandardName,
+			String grid1, String grid2, DataCollection collection) {
+		this.collector = collector;
+		this.connection = connection;
+		this.listener = listener;
+		this.transientStandardName = transientStandardName;
+		this.grid1 = grid1;
+		this.grid2 = grid2;
+		this.grids = grid1 + " --> " + grid2;
+		this.collection = collection;
+	}
+	
+	@Override
+	public final void onCollect() {
+		collect();
+	}
+	
+	protected abstract void collect();
+	
+	protected abstract void createLayout();
+	
+	protected JPanel createBottomPanel() {
+		JPanel bottom = new JPanel();
+		final JButton button = new JButton("Save");
+		button.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent event) {
+				saveButtonActionPerformed();
+			}
+		});
+		bottom.add(button);
+		return bottom;
+	}
+	
+	protected void saveButtonActionPerformed() {
+		collector.collectAll();
+	}
+	
+	protected JPanel createHeadlinePanel(String title) {
+		JPanel headlinePanel = new JPanel();
+		headlinePanel.setLayout(new BoxLayout(headlinePanel,
+				BoxLayout.PAGE_AXIS));
+		headlinePanel.setBorder(new EmptyBorder(5, 5, 5, 5));
+		JLabel label = new JLabel(title + " for transient \n'"
+				+ transientStandardName + "'");
+		JLabel gridsLabel = new JLabel("with grids " + grids);
+		headlinePanel.add(label);
+		headlinePanel.add(gridsLabel);
+		return headlinePanel;
+	}	
+	
+	protected static JPanel createCenterPanel() {
+		JPanel centerPanel = new JPanel();
+		centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.PAGE_AXIS));
+		centerPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
+		return centerPanel;
+	}
+	
+	protected void pack() {
+		listener.updateWindowSize();
+	}
+}

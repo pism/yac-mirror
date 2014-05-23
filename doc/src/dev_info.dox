@@ -1,0 +1,13 @@
+/**
+ * \page dev_tips Tips'n'Tricks for developers
+
+\tableofcontents
+
+\section dev_tips_debug Debugging tips
+
+\subsection dev_tips_debug_tests Tests
+
+- placing \code #define VERBOSE \endcode above the \code #include "tests.h" \endcode
+  in the tests will print the string passed to the \code PUT_ERR() \endcode macro
+  when the respective error occures
+ */
