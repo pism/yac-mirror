@@ -151,9 +151,9 @@ subroutine yac_fdef_subdomain ( comp_id, grid_name, subdomain_id )
 #endif
   use mo_yac_interface, dummy => yac_fdef_subdomain
 
-  integer, intent(in)                        :: comp_id
-  character(len=YAC_MAX_CHARLEN), intent(in) :: grid_name
-  integer, intent(out)                       :: subdomain_id
+  integer, intent(in)                        :: comp_id      !< [IN]  component identifier
+  character(len=YAC_MAX_CHARLEN), intent(in) :: grid_name    !< [IN]  grid name
+  integer, intent(out)                       :: subdomain_id !< [OUT] returned handle to the subdomain
 
 #ifndef __WITHOUT_ISO_C_BINDING
   call yac_cdef_subdomain ( comp_id,                        &
@@ -175,10 +175,10 @@ subroutine yac_fconnect_subdomains ( comp_id, nbr_subdomain_ids, subdomain_ids, 
 
   use mo_yac_interface, dummy => yac_fconnect_subdomains
 
-  integer, intent(in)  :: comp_id
-  integer, intent(in)  :: nbr_subdomain_ids
-  integer, intent(in)  :: subdomain_ids(nbr_subdomain_ids)
-  integer, intent(out) :: domain_id
+  integer, intent(in)  :: comp_id                          !< [IN] component identifier
+  integer, intent(in)  :: nbr_subdomain_ids                !< [IN] number of subdomains
+  integer, intent(in)  :: subdomain_ids(nbr_subdomain_ids) !< [IN] list of subdomain identifier
+  integer, intent(out) :: domain_id                        !< [OUT] returned handle to the domain
 
   call yac_cconnect_subdomains ( comp_id,            &
                                  nbr_subdomain_ids,  &
@@ -1003,11 +1003,11 @@ subroutine yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
 
    use mo_yac_interface, dummy => yac_fsearch
 
-   integer, intent (in)  :: nbr_comps
-   integer, intent (in)  :: comp_ids(nbr_comps)
-   integer, intent (in)  :: nbr_fields
-   integer, intent (in)  :: field_ids(nbr_fields)
-   integer, intent (out) :: ierror
+   integer, intent (in)  :: nbr_comps             !< [IN] number of components
+   integer, intent (in)  :: comp_ids(nbr_comps)   !< [IN] list of components IDs
+   integer, intent (in)  :: nbr_fields            !< [IN] number of coupling fields
+   integer, intent (in)  :: field_ids(nbr_fields) !< [IN] list of field IDs
+   integer, intent (out) :: ierror                !< [OUT] returned error
 
    call yac_csearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
 
@@ -1019,7 +1019,7 @@ subroutine yac_fget_nbr_fields ( nbr_fields )
 
    use mo_yac_interface, dummy => yac_fget_nbr_fields
 
-   integer, intent (out) :: nbr_fields
+   integer, intent (out) :: nbr_fields !< [OUT] number of coupling fields
 
    call yac_cget_nbr_fields ( nbr_fields )
 
@@ -1031,8 +1031,8 @@ subroutine yac_fget_field_ids ( nbr_fields, field_ids )
 
    use mo_yac_interface, dummy => yac_fget_field_ids
 
-   integer, intent (in)  :: nbr_fields
-   integer, intent (out) :: field_ids(nbr_fields)
+   integer, intent (in)  :: nbr_fields            !< [IN] number of coupling fields
+   integer, intent (out) :: field_ids(nbr_fields) !< [OUT] list of field IDs
 
    call yac_cget_field_ids ( nbr_fields, field_ids )
 
@@ -1043,8 +1043,9 @@ subroutine yac_fget_role_of_field_by_id ( field_id, role )
 
    use mo_yac_interface, dummy => yac_fget_role_of_field_by_id
 
-   integer, intent (in)  :: field_id
-   integer, intent (out) :: role
+   integer, intent (in)  :: field_id  !< [IN]  field identifier
+   integer, intent (out) :: role      !< [OUT] role for this field
+                                      !<       NOTHING (0) | SOURCE (1) | TARGET (2)
 
    call yac_cget_role_of_field_by_id ( field_id, role )
 
@@ -1057,8 +1058,9 @@ subroutine yac_fget_role_of_field_by_name ( field_name, role )
    use mo_yac_interface, dummy => yac_fget_role_of_field_by_name
    use, intrinsic :: iso_c_binding, only: c_null_char
 
-   character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name
-   integer, intent (out)                           :: role
+   character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name !< [IN] field name
+   integer, intent (out)                           :: role       !< [OUT] role for this field
+                                                                 !<       NOTHING (0) | SOURCE (1) | TARGET (2)
 
    call yac_cget_role_of_field_by_name ( TRIM(field_name) // c_null_char, role )
 
@@ -1071,8 +1073,8 @@ subroutine yac_fget_field_name_from_id ( field_id, field_name )
    use mo_yac_interface, dummy => yac_fget_field_name_from_id
    use, intrinsic :: iso_c_binding, only: c_null_char
 
-   integer, intent (in)                            :: field_id
-   character (len=YAC_MAX_CHARLEN), intent (inout) :: field_name
+   integer, intent (in)                            :: field_id   !< [IN]  field identifier
+   character (len=YAC_MAX_CHARLEN), intent (inout) :: field_name !< [OUT] field name
 
    integer :: i
 
@@ -1093,8 +1095,8 @@ subroutine yac_fget_field_id_from_name ( field_name, field_id )
    use mo_yac_interface, dummy => yac_fget_field_id_from_name
    use, intrinsic :: iso_c_binding, only: c_null_char
 
-   character (len=YAC_MAX_CHARLEN), intent (in) :: field_name
-   integer, intent (out)                        :: field_id
+   character (len=YAC_MAX_CHARLEN), intent (in) :: field_name !< [IN] field name
+   integer, intent (out)                        :: field_id   !< [OUT]  field identifier
 
    call yac_cget_field_id_from_name &
                      ( TRIM(field_name) // c_null_char, field_id )
@@ -1108,8 +1110,8 @@ subroutine yac_fget_model_timestep_id ( field_id, string )
    use mo_yac_interface, dummy => yac_fget_model_timestep_id
    use, intrinsic :: iso_c_binding, only: c_null_char
 
-   integer, intent (in)                            :: field_id
-   character (len=YAC_MAX_CHARLEN), intent (inout) :: string
+   integer, intent (in)                            :: field_id !< [IN]  field identifier
+   character (len=YAC_MAX_CHARLEN), intent (inout) :: string   !< [OUT] timestep in iso format
 
    call yac_cget_model_timestep_id ( field_id, string )
 
@@ -1128,8 +1130,8 @@ subroutine yac_fget_model_timestep_name ( field_name, string )
    use mo_yac_interface, dummy => yac_fget_model_timestep_name
    use, intrinsic :: iso_c_binding, only: c_null_char
 
-   character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name
-   character (len=YAC_MAX_CHARLEN), intent (inout) :: string
+   character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name !< [IN] field name
+   character (len=YAC_MAX_CHARLEN), intent (inout) :: string     !< [OUT] timestep in iso format
 
    call yac_cget_model_timestep_name &
                      ( TRIM(field_name) // c_null_char, string )
@@ -1149,8 +1151,8 @@ subroutine yac_fget_coupling_timestep_id ( field_id, string )
    use mo_yac_interface, dummy => yac_fget_coupling_timestep_id
    use, intrinsic :: iso_c_binding, only: c_null_char
 
-   integer, intent (in)                            :: field_id
-   character (len=YAC_MAX_CHARLEN), intent (inout) :: string
+   integer, intent (in)                            :: field_id !< [IN]  field identifier
+   character (len=YAC_MAX_CHARLEN), intent (inout) :: string   !< [OUT] timestep in iso format
 
 
    call yac_cget_coupling_timestep_id ( field_id, string )
@@ -1170,8 +1172,8 @@ subroutine yac_fget_coupling_timestep_name ( field_name, string )
    use mo_yac_interface, dummy => yac_fget_coupling_timestep_name
    use, intrinsic :: iso_c_binding, only: c_null_char
 
-   character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name
-   character (len=YAC_MAX_CHARLEN), intent (inout) :: string
+   character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name !< [IN] field name
+   character (len=YAC_MAX_CHARLEN), intent (inout) :: string     !< [OUT] timestep in iso format
 
    call yac_cget_coupling_timestep_name &
                      ( TRIM(field_name) // c_null_char, string )
