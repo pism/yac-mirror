@@ -990,8 +990,8 @@ subroutine yac_fget_localcomm ( local_communicator, comp_id )
 
    use mo_yac_interface, dummy => yac_fget_localcomm
 
-   integer, intent (out) :: local_communicator
-   integer, intent (in)  :: comp_id
+   integer, intent (out) :: local_communicator !< [OUT] component MPI communicator
+   integer, intent (in)  :: comp_id            !< [IN] component identifier
 
    call get_localcomm ( local_communicator, comp_id )
 
