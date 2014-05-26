@@ -560,10 +560,12 @@ subroutine yac_fdef_imask ( mask_size, &
 
   use mo_yac_interface, dummy => yac_fdef_imask
 
-  integer, intent(in)  :: mask_size
-  integer, intent(in)  :: imask(mask_size)
-  integer, intent(in)  :: points_id
-  integer, intent(out) :: mask_id
+  integer, intent(in)  :: mask_size        !< [IN] size of mask
+  integer, intent(in)  :: imask(mask_size) !< [IN] integer mask
+                                           !< 0 false, mask is not set
+                                           !< 1 true, mask is set
+  integer, intent(in)  :: points_id        !< [IN] point set indentifier
+  integer, intent(out) :: mask_id          !< [OUT] handle to mask
 
   call yac_cdef_mask ( imask,     &
                        points_id, &
@@ -589,7 +591,7 @@ subroutine yac_fdef_point_connectivity ( point_id,            &
   ! points are located on points rather than centers of an element.
 
   integer, intent (in) :: point_id                    !< [IN] point set indentifier
-  integer, intent (in) :: nbr_points
+  integer, intent (in) :: nbr_points                  !< [IN] local number of points in set
   integer, intent (in) :: nbr_connections(nbr_points) !< [IN] number of connections
                                                       !<      for each point
   integer, intent (in) :: nbr_entries
