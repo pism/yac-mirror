@@ -92,8 +92,8 @@ public class Default {
 		case CONSERVATIVE:
 			attributes = new ArrayList<String[]>();
 			attributes.add(new String[] {Dom.Attribute.ENFORCED_CONSERVATION, INTERPOLATION_ATTR_ENFORCED_CONSERVATION});
-			attributes.add(new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE});
 			attributes.add(new String[] {Dom.Attribute.NORMALISATION, INTERPOLATION_ATTR_NORMALISATION});
+			attributes.add(new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE});
 			break;
 		case INDEX_BASED:
 			break;

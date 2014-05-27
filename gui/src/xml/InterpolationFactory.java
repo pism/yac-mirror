@@ -18,7 +18,7 @@ import xml.Interpolation.UserDefined;
 public class InterpolationFactory {
 	
 	
-	//TODO: refactor not sufficient mothods
+	//TODO: refactor not sufficient methods
 	//TODO: why do we throw Errors not Exceptions?
 	
 	public static AbstractInterpolation createInterpolation(String method, List<String[]> attributes) {
@@ -94,6 +94,8 @@ public class InterpolationFactory {
 	//TODO: Due to the order of element attributes is not specified by XML standard
 	// we DO NOT have to assume proper order of attributes in coming list
 	// HUGE refactoring of all methods is needed
+	
+	//FIXME hot fix was made to check them in proper order, fix it later
 	private static Conservative createConservative(List<String[]> attributes) {
 		try {
 			checkAttributesSize(attributes, 3);
@@ -102,11 +104,11 @@ public class InterpolationFactory {
 			checkAttributeLength(attribute1);
 			checkAttributeName(attribute1, Dom.Attribute.ENFORCED_CONSERVATION);
 			
-			String[] attribute2 = attributes.get(1);
+			String[] attribute2 = attributes.get(2);
 			checkAttributeLength(attribute2);
 			checkAttributeName(attribute2, Dom.Attribute.PARTIAL_COVERAGE);
 			
-			String[] attribute3 = attributes.get(2);
+			String[] attribute3 = attributes.get(1);
 			checkAttributeLength(attribute3);
 			checkAttributeName(attribute3, Dom.Attribute.NORMALISATION);
 			
