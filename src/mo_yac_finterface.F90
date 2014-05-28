@@ -1,5 +1,5 @@
 !>
-!! @file mo_yac_interface.F90
+!! @file mo_yac_finterface.F90
 !! @brief Implementation of the YAC Fortran user interface description
 !!
 !! @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
@@ -61,7 +61,7 @@
 ! along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
 !
 
-module mo_yac_interface
+module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
@@ -1527,4 +1527,4 @@ module mo_yac_interface
 
 #endif
 
-end module mo_yac_interface
+end module mo_yac_finterface

@@ -1,5 +1,5 @@
 test_PROGRAMS_ =							\
-	test_area.x                                                     \
+	test_area.x                             \
 	test_bsend.x							\
 	test_bisection.x						\
 	test_cell_bnd_circle.x						\

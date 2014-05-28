@@ -81,7 +81,6 @@ libyac_a_SOURCES =                              \
         field_interpolation_tgt.c               \
         field_interpolation_tgt.h               \
         find_overlapping_cells.c                \
-        finterface.F90                          \
         geometry_tools.c                        \
         global_search.c                         \
         global_search.h                         \
@@ -124,7 +123,7 @@ libyac_a_SOURCES =                              \
         mask.c                                  \
         mask.h                                  \
         mergesort.c                             \
-        mo_yac_interface.F90                    \
+        mo_yac_finterface.F90                   \
         patch_recovery.c                        \
         patch_recovery.h                        \
         points.c                                \
@@ -135,6 +134,7 @@ libyac_a_SOURCES =                              \
         utils.c                                 \
         utils.h                                 \
         yac_init.c                              \
+        yac_finterface.F90                      \
         yac_finalize.c                          \
         yac_redirstdout.c                       \
         yac_send.c                              \
@@ -156,4 +156,4 @@ AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI $(MPI_FC_INCLUDE)
 AM_CFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
 endif
 
-finterface.$(OBJEXT): mo_yac_interface.$(OBJEXT)
+yac_finterface.$(OBJEXT): mo_yac_finterface.$(OBJEXT)
