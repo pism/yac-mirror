@@ -381,8 +381,10 @@ int gcxlatc (struct edge edge_a, struct edge edge_b,
  * compute the intersection points of a great circles
  * and a circle of latitude \n
  * based on http://geospatialmethods.org/spheres/GCIntersect.html
- * @param[in] edge_a edge defining a great circle
- * @param[in] edge_b edge defining a circle of latitude
+ * @param[in] a first point of edge on a great circle
+ * @param[in] b second point of edge on a great circle
+ * @param[in] c first point of edge on a circle of latitude
+ * @param[in] d second point of edge on a circle of latitude
  * @param[out] p intersection point
  * @param[out] q intersection point
  * @return  0 if the intersection points are neither on edge a or b \n
@@ -685,9 +687,9 @@ static inline int points_are_identically(double * a, double * b) {
 
    double dot_product = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 
-   // if the angle is bigger than ~0.81°
+   // if the angle is bigger than ~0.81 degree
    // (in this range the acos is still rather accurate)
-   if (dot_product < 0.9999) // (acos(0.9999) = ~0.81°)
+   if (dot_product < 0.9999) // (acos(0.9999) = ~0.81 degree)
 
       return 0;
 

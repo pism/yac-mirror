@@ -591,10 +591,10 @@ subroutine yac_fdef_point_connectivity ( point_id,            &
   ! points are located on points rather than centers of an element.
 
   integer, intent (in) :: point_id                    !< [IN] point set indentifier
-  integer, intent (in) :: nbr_points                  !< [IN] local number of points in set
+  integer, intent (in) :: nbr_points                  !< [IN] size of nbr_connections
   integer, intent (in) :: nbr_connections(nbr_points) !< [IN] number of connections
                                                       !<      for each point
-  integer, intent (in) :: nbr_entries
+  integer, intent (in) :: nbr_entries                 !< [IN] size of point_connectivity
   integer, intent (in) :: point_connectivity(nbr_entries) !< [IN] connectivity for points
 
   call yac_cdef_point_connectivity ( point_id,            &

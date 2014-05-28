@@ -543,7 +543,7 @@ FCALLSCSUB2 ( yac_cget_coupling_timestep_id, YAC_CGET_COUPLING_TIMESTEP_ID, yac_
 
 /** query routine to get model time step for a given field name
 
-     \param field_id           - field ID (as representative for a field name)
+     \param field_name         - field name as set in yac_cdef_field
      \param timestep_string    - model time step as iso8601 string
 
 */
@@ -577,9 +577,17 @@ FCALLSCSUB2 ( yac_cget_model_timestep_id, YAC_CGET_MODEL_TIMESTEP_ID, yac_cget_m
 
 /** auxiliary routine
 
-     \param nbr_fields         - number of fields defined on the calling process
-     \param field_ids          - list of delivered field IDs
-
+ * @param  filestem   basename of stdout/stderr files
+ * @param  lenstr     significant length (without \0) of "filestem"
+ * @param  parallel   flag for direction of output
+                             parallel = 1 : Create single output files for each process
+                             otherwise    : Create output files only for process 0.
+                                           The output of other processes is not redirected.
+ * @param  my_pe      local rank
+ * @param  npes       total number of processes in set
+ * @param  ierror     return code
+                             = 0 : no error
+                             = 1 : error in malloc
 */
 
 void yac_redirstdout ( char *filestem, int lenstr,

@@ -76,7 +76,8 @@ struct sphere_part_node * get_sphere_part_tree(struct grid_search * search);
  * \file sphere_part.h
  * \brief algorithm for searching cells and points on a grid
  *
- * \ref search_init_ generates a tree structure, which makes it easy to look for cells and points. A documentation of the respective algorithm can be found at \ref sphere_part_docu.
+ * \ref init_sphere_part_node generates a tree structure, which makes it easy to look for cells and points.
+ * A documentation of the respective algorithm can be found at \ref sphere_part_docu.
  */
  
 /**
@@ -102,7 +103,7 @@ struct sphere_part_node * get_sphere_part_tree(struct grid_search * search);
  *       - Ui = recurspart(U, norm(L)) if |U| > threshold t else Ui = list(U)
  * -# return node(list(I), Ti, Ui, L, alpha=angle over L containing I)
  *
- * \subsection recuspart_observ_sec Oberservations
+ * \subsection recuspart_observ_sec Observations
  * - I, T, U and form a partition of S
  * - first L is orthogonal to equator, i.e. a longitude circle
  * - initial call: recurspart(S, (0,0,1), t)
@@ -123,7 +124,7 @@ struct sphere_part_node * get_sphere_part_tree(struct grid_search * search);
  *       - P = P united search(n.Ui, p)
  * -# return P
  *
- * \subsection search_observ_sec Oberservations
+ * \subsection search_observ_sec Observations
  * - returns list of matching polygons
  */
 
