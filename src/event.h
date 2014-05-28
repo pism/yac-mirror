@@ -95,11 +95,12 @@ void event_init ( int * event_id );
   * @param[in]  event_id            event handle
   * @param[in]  model_time_step     model time step
   * @param[in]  coupling_time_step  coupling period
-  * @param[in]  time_unit_type      unit of coupling period and model time step
+  * @param[in]  time_unit           unit of coupling period and model time step
   * @param[in]  lag                 time lag (in model time steps)
   * @param[in]  time_operation      online processing of coupling fields /average/accumulate/instant
   * @param[in]  start_date          start date of the job
   * @param[in]  stop_date           end date of the job
+  * @param[in]  offset              offset to the start_date for starting the time axis
   */
 void event_add ( int event_id,
                  int model_time_step,
