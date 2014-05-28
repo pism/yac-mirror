@@ -1115,6 +1115,8 @@ subroutine yac_fget_model_timestep_id ( field_id, string )
    integer, intent (in)                            :: field_id !< [IN]  field identifier
    character (len=YAC_MAX_CHARLEN), intent (inout) :: string   !< [OUT] timestep in iso format
 
+   integer :: i
+
    call yac_cget_model_timestep_id ( field_id, string )
 
    do i = 1, len(string)
@@ -1134,6 +1136,8 @@ subroutine yac_fget_model_timestep_name ( field_name, string )
 
    character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name !< [IN] field name
    character (len=YAC_MAX_CHARLEN), intent (inout) :: string     !< [OUT] timestep in iso format
+
+   integer :: i
 
    call yac_cget_model_timestep_name &
                      ( TRIM(field_name) // c_null_char, string )
@@ -1156,6 +1160,7 @@ subroutine yac_fget_coupling_timestep_id ( field_id, string )
    integer, intent (in)                            :: field_id !< [IN]  field identifier
    character (len=YAC_MAX_CHARLEN), intent (inout) :: string   !< [OUT] timestep in iso format
 
+   integer :: i
 
    call yac_cget_coupling_timestep_id ( field_id, string )
 
@@ -1176,6 +1181,8 @@ subroutine yac_fget_coupling_timestep_name ( field_name, string )
 
    character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name !< [IN] field name
    character (len=YAC_MAX_CHARLEN), intent (inout) :: string     !< [OUT] timestep in iso format
+
+   integer :: i
 
    call yac_cget_coupling_timestep_name &
                      ( TRIM(field_name) // c_null_char, string )
