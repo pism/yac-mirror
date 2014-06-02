@@ -144,6 +144,11 @@ void event_add ( int event_id,
 
   };
 
+  calendarType set_calender = getCalendarType ();
+
+  if ( set_calender == CALENDAR_NOT_SET )
+	 abort_message("ERROR: Calender is not set.\n",  __FILE__, __LINE__);
+
   event->startdate = newDateTime(startdate);
   if ( event->startdate == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
 

@@ -21,10 +21,6 @@
 
 #include "mtime_calendar.h"
 
-///provides a string length for toString
-#define MAX_TIMEDELTA_STR_LEN 32
-
-extern const char initDummyTDString[];
 
 struct _datetime;
 struct _date;

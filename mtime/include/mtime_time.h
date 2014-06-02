@@ -18,9 +18,6 @@
 
 #include <stdint.h>
 
-///provides a string length for toString
-#define MAX_TIME_STR_LEN 32
-
 
 /**
  * @struct _time

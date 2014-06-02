@@ -22,8 +22,6 @@
 #include "mtime_calendar365day.h"
 #include "mtime_calendar360day.h"
 
-struct _datetime;
-struct _julianday;
 
 /* Used as dummy string to init data-structures in the lib. */
 //WARNING: DO NOT EDIT THESE STRINGS (unless you know what you are doing ofcourse). This will break the lib.

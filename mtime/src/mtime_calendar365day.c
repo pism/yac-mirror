@@ -8,18 +8,15 @@
  *
  * @note Calendar-with-365-days has a non-leap year characteristic and has 365 days in a calendar year. 
  * Number of days in 12 months is assumed to be: {  31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }.
- * Julian Day (0,0) corresponds to Calendar-with-365-day's day 0-01-01T12:00:00.000Z.
+ * Julian Day (0,0) corresponds to Calendar-with-365-day's day 0-01-01T12:00:00.000.
  */
 
 #include <stdint.h>
 #include <stddef.h>
 
-#include "mtime_calendar.h"
 #include "mtime_calendar365day.h"
 #include "mtime_julianDay.h"
 #include "mtime_datetime.h"
-#include "mtime_date.h"
-#include "mtime_time.h"
 
 
 /**
