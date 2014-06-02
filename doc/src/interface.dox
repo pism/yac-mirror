@@ -437,26 +437,26 @@ call to yac_cfinalize.
 
 
 /**
- * \page FortranInterface The Fortran interface (\ref finterface.F90 and \ref mo_yac_interface.F90)
+ * \page FortranInterface The Fortran interface (\ref yac_finterface.F90 and \ref mo_yac_finterface.F90)
    \tableofcontents
    - \ref yac_finit
    - \ref yac_fdef_comp
    - \ref yac_fget_localcomm
    - \ref yac_fdef_subdomain
    - \ref yac_fconnect_subdomains
-   - \ref mo_yac_interface::yac_fdef_points "yac_fdef_points (*)"
+   - \ref mo_yac_yac_finter::yac_fdef_points "yac_fdef_points (*)"
    - \ref yac_fdef_point_connectivity
-   - \ref mo_yac_interface::yac_fdef_elements "yac_fdef_elements (*)"
-   - \ref mo_yac_interface::yac_fdef_mask "yac_fdef_mask (*)"
+   - \ref mo_yac_finterface::yac_fdef_elements "yac_fdef_elements (*)"
+   - \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"
    - \ref yac_fdef_field
    - \ref yac_fget_nbr_fields
    - \ref yac_fget_field_ids
    - \ref yac_fsearch
-   - \ref mo_yac_interface::yac_fput "yac_fput (*)"
-   - \ref mo_yac_interface::yac_fget "yac_fget (*)"
+   - \ref mo_yac_finterface::yac_fput "yac_fput (*)"
+   - \ref mo_yac_finterface::yac_fget "yac_fget (*)"
    - \ref yac_ffinalize
 
-\remark Functions marked with (*) are overloaded with respect to the data type. See \ref mo_yac_interface.F90 for details.
+\remark Functions marked with (*) are overloaded with respect to the data type. See \ref mo_yac_finterface.F90 for details.
 
 \todo
         - revise yac_fdef_point_connectivity

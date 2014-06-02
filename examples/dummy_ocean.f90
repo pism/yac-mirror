@@ -2,13 +2,13 @@ PROGRAM dummy_ocean
 !rr #define send_bundles
   USE mpi
 
-  USE mo_yac_interface, ONLY: yac_finit, yac_fdef_comp,                    &
-       &                      yac_fdef_subdomain, yac_fconnect_subdomains, &
-       &                      yac_fdef_elements, yac_fdef_points,          &
-       &                      yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
-       &                      yac_ffinalize, yac_fput, yac_fget,           &
-       &                      yac_fget_nbr_fields, yac_fget_field_ids,     &
-       &                      yac_redirstdout
+  USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp,                    &
+       &                       yac_fdef_subdomain, yac_fconnect_subdomains, &
+       &                       yac_fdef_elements, yac_fdef_points,          &
+       &                       yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
+       &                       yac_ffinalize, yac_fput, yac_fget,           &
+       &                       yac_fget_nbr_fields, yac_fget_field_ids,     &
+       &                       yac_redirstdout
 
   IMPLICIT NONE
 

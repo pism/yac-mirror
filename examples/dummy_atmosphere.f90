@@ -3,18 +3,18 @@ PROGRAM dummy_atmosphere
 
   USE mpi
 
-  USE mo_yac_interface, ONLY: yac_finit, yac_fdef_comp,                    &
-       &                      yac_fdef_subdomain, yac_fconnect_subdomains, &
-       &                      yac_fdef_elements, yac_fdef_points,          &
-       &                      yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
-       &                      yac_ffinalize, yac_fput, yac_fget,           &
-       &                      yac_fget_nbr_fields, yac_fget_field_ids,     &
-       &                      yac_fget_model_timestep,                     &
-       &                      yac_fget_coupling_timestep,                  &
-       &                      yac_fget_role_of_field,                      &
-       &                      yac_fget_field_name_from_id,                 &
-       &                      yac_fget_field_id_from_name,                 &
-       &                      yac_redirstdout, yac_abort_message
+  USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp,                    &
+       &                       yac_fdef_subdomain, yac_fconnect_subdomains, &
+       &                       yac_fdef_elements, yac_fdef_points,          &
+       &                       yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
+       &                       yac_ffinalize, yac_fput, yac_fget,           &
+       &                       yac_fget_nbr_fields, yac_fget_field_ids,     &
+       &                       yac_fget_model_timestep,                     &
+       &                       yac_fget_coupling_timestep,                  &
+       &                       yac_fget_role_of_field,                      &
+       &                       yac_fget_field_name_from_id,                 &
+       &                       yac_fget_field_id_from_name,                 &
+       &                       yac_redirstdout, yac_abort_message
 
   IMPLICIT NONE
 
