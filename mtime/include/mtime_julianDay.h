@@ -18,9 +18,6 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-/// provides a string length for toString.
-#define MAX_JULIANDAY_STR_LEN 32
-
 
 /**
  * @struct _julianday

@@ -58,8 +58,8 @@
 	</grids>
 	
 	<dates>
-		<start_date>2008-03-09 16:05:07Z</start_date>
-		<end_date>2008-03-10 16:05:07Z</end_date>
+		<start_date>2008-03-09T16:05:07</start_date>
+		<end_date>2008-03-10T16:05:07</end_date>
 		<calendar>proleptic-gregorian</calendar>
 	</dates>
 	<timestep_unit>second</timestep_unit>

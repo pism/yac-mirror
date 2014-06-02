@@ -7,18 +7,15 @@
  * @date March 2013
  *
  * @note Calendar-with-360-days has 30 days in 'every' month and hence 360 days in every calendar year. 
- *       Also, Julian Day (0,0) corresponds to Calendar-with-360-day's day 0-01-01T12:00:00.000Z.
+ *       Also, Julian Day (0,0) corresponds to Calendar-with-360-day's day 0-01-01T12:00:00.000.
  */
 
 #include <stdint.h>
 #include <stddef.h>
 
 #include "mtime_calendar360day.h"
-#include "mtime_calendar.h"
 #include "mtime_julianDay.h"
 #include "mtime_datetime.h"
-#include "mtime_date.h"
-#include "mtime_time.h"
 
 
 /**
