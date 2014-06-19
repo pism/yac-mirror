@@ -77,6 +77,7 @@ struct transient {
   struct coupling_field * field;
   enum transient_type type;
   unsigned points_idx;
+  unsigned collection_size;
 
   struct field_interpolation * interpolation;
 
@@ -403,6 +404,9 @@ void generate_transient(struct domain_pair_couple * domain_pair,
     yac_xml_get_transient_standard_name_by_transient_id(
       yac_xml_get_transient_couple_transient_id(couple_idx, transient_idx));
 
+  unsigned collection_size = 1;
+  // unsigned collection_size = yac_xml_get_transient_collections_size ( couple_idx, transient_idx );
+
   curr_transient->field = NULL;
 
   for (int i = 0; i < num_fields; ++i) {
@@ -424,6 +428,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   curr_transient->transient_idx = transient_idx;
   curr_transient->type = type;
   curr_transient->points_idx = 0; //!< \todo get points_idx from somewhere (XML?)
+  curr_transient->collection_size = collection_size;
   curr_transient->interpolation_method_stack = NULL;
   curr_transient->interpolation = NULL;
 
