@@ -758,6 +758,9 @@ void yac_cget ( int const field_id,
 
   cpl_field = unique_id_to_pointer(field_id);
 
+  if ( collection_size != get_coupling_field_collection_size(cpl_field) )
+	    abort_message ( "ERROR: collection size does not match with xml.", __FILE__, __LINE__ );
+
   if (get_coupling_field_exchange_type(cpl_field) != TARGET)
     return;
 
@@ -882,6 +885,9 @@ void yac_cput ( int const field_id,
   static int end_of_run = 0;
 
   cpl_field = unique_id_to_pointer(field_id);
+
+  if ( collection_size != get_coupling_field_collection_size(cpl_field) )
+	    abort_message ( "ERROR: collection size does not match with xml.", __FILE__, __LINE__ );
 
   int num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
   int num_pointsets = get_coupling_field_num_pointsets(cpl_field);

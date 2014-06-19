@@ -56,6 +56,7 @@ struct coupling_field {
   struct points *** points; //!< dimensions [subdomain idx][point set idx]
   struct mask *** masks;    //!< dimensions [subdomain idx][point set idx]
   unsigned num_pointsets;   //!< number of point indices
+  unsigned collection_size; //!< number of vertical levels or bundles
 
   // data exchange
 
@@ -127,6 +128,16 @@ coupling_field_new(char * field_name, const int local_comp_id,
 unsigned get_coupling_field_num_pointsets(struct coupling_field * field) {
 
    return field->num_pointsets;
+}
+
+unsigned get_coupling_field_collection_size(struct coupling_field * field) {
+
+   return field->collection_size;
+}
+
+void set_coupling_field_collection_size(struct coupling_field * field, unsigned collection_size ) {
+
+   field->collection_size = collection_size;
 }
 
 const char * get_coupling_field_name(struct coupling_field * field) {
