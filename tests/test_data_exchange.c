@@ -176,7 +176,7 @@ int main(void) {
                      PUT_ERR("error in data exchange\n");
       }
 
-      { // test bundled data exchange (2 fileds per bundle) ("-1" are dummy values)
+      { // test bundled data exchange (2 fields per collection) ("-1" are dummy values)
          double send_data[3][2][2][9] = {{{{ 0, 1, 2, 3,-1,-1,-1,-1,-1},
                                            { 0,-1,-1,-1,-1,-1, 6, 7, 8}},
                                           {{10,11,12,13,-1,-1,-1,-1,-1},
@@ -212,20 +212,20 @@ int main(void) {
                   domain_recv_data[i][j][k] = send_data[i][j][k];
                }
 
-         double ** bundle_send_data[3][2];
-         double ** bundle_recv_data[3][2];
+         double ** collection_send_data[3][2];
+         double ** collection_recv_data[3][2];
 
          for (i = 0; i < 3; ++i) // processes
             for (j = 0; j < 2; ++j) { // fields
-               bundle_send_data[i][j] = domain_send_data[i][j];
-               bundle_recv_data[i][j] = domain_recv_data[i][j];
+               collection_send_data[i][j] = domain_send_data[i][j];
+               collection_recv_data[i][j] = domain_recv_data[i][j];
             }
 
          for (i = 0; i < 3; ++i)
-            exchange_data_bundle_get_async(exchange[i], 2, bundle_recv_data[i]);
+            exchange_data_collection_get_async(exchange[i], 2, collection_recv_data[i]);
 
          for (i = 0; i < 3; ++i)
-            exchange_data_bundle_put(exchange[i], 2, bundle_send_data[i]);
+            exchange_data_collection_put(exchange[i], 2, collection_send_data[i]);
 
          for (i = 0; i < 3; ++i)
             exchange_data_sync(exchange[i]);
@@ -234,7 +234,7 @@ int main(void) {
             for (j = 0; j < 2; ++j) // field
                for (k = 0; k < 2; ++k) // subdomain
                   for (l = 0; l < 9; ++l) // element
-                     if (bundle_recv_data[i][j][k][l] != l + j * 10)
+                     if (collection_recv_data[i][j][k][l] != l + j * 10)
                         PUT_ERR("error in data exchange\n");
       }
 

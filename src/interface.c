@@ -701,7 +701,7 @@ void yac_cdef_field ( char const * name,
 
 void yac_cget_ ( int const field_id,
                  int const nbr_hor_points,
-                 int const nbr_vrt_bundles,
+                 int const collection_size,
                  double *recv_field,  // recv_field[nSubdomains][Points]
                  int    *info,
                  int    *ierr ) {
@@ -733,7 +733,7 @@ void yac_cget_ ( int const field_id,
     offset += num_points;
   }
 
-  yac_cget ( field_id, nbr_hor_points, nbr_vrt_bundles, recv_field_, info, ierr );
+  yac_cget ( field_id, nbr_hor_points, collection_size, recv_field_, info, ierr );
 
   free(recv_field_);
 }
@@ -742,7 +742,7 @@ void yac_cget_ ( int const field_id,
 
 void yac_cget ( int const field_id,
                 int const nbr_hor_points,
-                int const nbr_vrt_bundles,
+                int const collection_size,
                 double **recv_field,  // recv_field[nSubdomains][Points]
                 int    *info,
                 int    *ierr ) {
@@ -799,7 +799,7 @@ void yac_cget ( int const field_id,
  
 void yac_cput_ ( int const field_id,
                  int const nbr_hor_points,
-                 int const nbr_vrt_bundles,
+                 int const collection_size,
                  double *send_field,   // send_field[nSubdomains][nPointSets][Points]
                  int    *info,
                  int    *ierr ) {
@@ -847,7 +847,7 @@ void yac_cput_ ( int const field_id,
      to pass the pointer. Upon return the real data should have been saved by
      the comm_bsend of the MPI if not already communicated to the remote process */
 
-  yac_cput ( field_id, nbr_hor_points, nbr_vrt_bundles, send_field_, info, ierr );
+  yac_cput ( field_id, nbr_hor_points, collection_size, send_field_, info, ierr );
 
   for (i = 0; i < num_subdomains; ++i)
     free(send_field_[i]);
@@ -860,7 +860,7 @@ void yac_cput_ ( int const field_id,
 
 void yac_cput ( int const field_id,
                 int const nbr_hor_points,
-                int const nbr_vrt_bundles,
+                int const collection_size,
                 double ***send_field,   // send_field[nSubdomains][nPointSets][Points]
                 int    *info,
                 int    *ierr ) {
