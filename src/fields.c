@@ -89,8 +89,9 @@ coupling_field_new(char * field_name, const int local_comp_id,
    component = unique_id_to_pointer(local_comp_id);
 
    if ( component != NULL ) 
-   cpl_field->global_comp_id  = component_get_global_id(component);
-   else cpl_field->global_comp_id = -1;
+       cpl_field->global_comp_id  = component_get_global_id(component);
+   else
+       cpl_field->global_comp_id = -1;
 
    cpl_field->name            = field_name;
    cpl_field->local_comp_id   = local_comp_id;
@@ -98,8 +99,8 @@ coupling_field_new(char * field_name, const int local_comp_id,
    cpl_field->points          = points;
    cpl_field->masks           = masks;
    cpl_field->num_pointsets   = num_pointsets;
-
-   cpl_field->exchange_type = NOTHING;
+   cpl_field->collection_size = 0;
+   cpl_field->exchange_type   = NOTHING;
 
    if ((num_pointsets != 0) && (points == NULL))
       abort_message("ERROR: num_pointsets > 0 but not point sets provided",

@@ -421,7 +421,12 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   }
 
   unsigned collection_size = 1;
-  // unsigned collection_size = yac_xml_get_transient_collections_size ( couple_idx, transient_idx );
+
+  /*
+   *  \todo
+   *   - unsigned collection_size = yac_xml_get_transient_collection_size ( couple_idx, transient_idx );
+   *
+   */
 
   set_coupling_field_collection_size ( curr_transient->field , collection_size );
 
