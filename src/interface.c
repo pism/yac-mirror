@@ -824,7 +824,7 @@ void yac_cput_ ( int const field_id,
 
   num_points = malloc(num_pointsets * sizeof(*num_points));
 
-  /* we assume that the data comming from Fortran have the same size for each subdomain */
+  /* we assume that the data coming from Fortran have the same size for each subdomain */
 
   struct points *** points = get_coupling_field_pointsets(cpl_field);
 
@@ -868,11 +868,6 @@ void yac_cput ( int const field_id,
                 int    *info,
                 int    *ierr ) {
 
-  /** 
-   *  \todo
-   *       - implement restart handling
-   **/
-
   struct coupling_field *cpl_field;
 
   *info = 0;
@@ -896,16 +891,10 @@ void yac_cput ( int const field_id,
   if (get_coupling_field_exchange_type(cpl_field) != SOURCE)
     return;
 
+  struct points *** points = get_coupling_field_pointsets(cpl_field);
+
   for (unsigned put_idx = 0; put_idx < get_coupling_field_num_puts(cpl_field);
        ++put_idx) {
-
-    struct field_interpolation * interpolation =
-      get_coupling_field_put_op_interpolation(cpl_field, put_idx);
-    double *** send_field_acc =
-      get_coupling_field_put_op_send_field_acc(cpl_field, put_idx);
-    struct points *** points = get_coupling_field_pointsets(cpl_field);
-    int time_accumulation_count =
-      get_coupling_field_put_op_time_accumulation_count(cpl_field, put_idx);
 
     /* ------------------------------------------------------------------
        Check for restart and coupling events
@@ -929,6 +918,24 @@ void yac_cput ( int const field_id,
 
     if ( action == NONE ) return;
 
+    /* ------------------------------------------------------------------
+       If it is time for restart, set appropriate flags and return
+       ------------------------------------------------------------------ */
+
+    if ( action == RESTART ) {
+
+    	*info = RESTART;
+    	*ierr = 0;
+
+    	if ( num_points != NULL ) free(num_points);
+
+    	return;
+    }
+
+    /* ------------------------------------------------------------------
+       Prepare the sending of interpolated fields
+       ------------------------------------------------------------------ */
+
     if (num_points == NULL) {
 
       num_points = malloc(num_subdomains * num_pointsets * sizeof(*num_points));
@@ -940,23 +947,12 @@ void yac_cput ( int const field_id,
       }
     }
 
-    /* --------------------------------------------------------------------
-       If it is time for restart, set appropriate flags and return
-       -------------------------------------------------------------------- */
+    struct field_interpolation * interpolation =
+    		get_coupling_field_put_op_interpolation(cpl_field, put_idx);
 
-       if ( action == RESTART ) {
-
-          *info = RESTART;
-          *ierr = 0;
-
-          free(num_points);
-
-          return;
-       }
-
-    /* --------------------------------------------------------------------
+    /* ------------------------------------------------------------------
        First deal with instant sends
-       -------------------------------------------------------------------- */
+       ------------------------------------------------------------------ */
 
     if ( get_event_time_operation(event_id) == INSTANT ) {
 
@@ -972,11 +968,17 @@ void yac_cput ( int const field_id,
       return;
     }
 
-  /* --------------------------------------------------------------------
-     Accumulation & Averaging
-     -------------------------------------------------------------------- */
+    /* ------------------------------------------------------------------
+       Accumulation & Averaging
+       ------------------------------------------------------------------ */
 
     /* accumulate data */
+
+    double *** send_field_acc =
+      get_coupling_field_put_op_send_field_acc(cpl_field, put_idx);
+
+    int time_accumulation_count =
+      get_coupling_field_put_op_time_accumulation_count(cpl_field, put_idx);
 
     time_accumulation_count++;
 
