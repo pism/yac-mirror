@@ -45,9 +45,6 @@ configure FC=xlf95_r CC=xlc_r CFLAGS="-g -DANSI_C" \
 --with-xml2-lib=/sw/aix61/libxml2-2.7.8/lib
 \endcode
 
-\todo
- - replace lapack with essl on blizzard
-
 \section MPI-Met MPI-Met PC cluster Debian 5.0 (lenny)
 
 \code

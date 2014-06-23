@@ -31,8 +31,7 @@
    - \ref yac_redirstdout
    - \ref yac_abort_message
 \todo
-   - revise yac_cdef_point_connectivity
-   - revise yac_cdef_cell_mask and yac_cdef_point_mask
+   - revise \ref yac_cdef_point_connectivity
 
 \section CInit The Initialisation Phase
 
@@ -459,8 +458,7 @@ call to yac_cfinalize.
 \remark Functions marked with (*) are overloaded with respect to the data type. See \ref mo_yac_finterface.F90 for details.
 
 \todo
-        - revise yac_fdef_point_connectivity
-        - revise yac_fdef_cell_mask and yac_fdef_point_mask
+   - revise \ref yac_fdef_point_connectivity
 
 \section FortranInit The Initialisation Phase
 

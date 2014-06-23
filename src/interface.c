@@ -746,10 +746,6 @@ void yac_cget ( int const field_id,
                 double **recv_field,  // recv_field[nSubdomains][Points]
                 int    *info,
                 int    *ierr ) {
-  /** 
-   *  \todo
-   *       - implement restart handling
-   **/
 
   struct coupling_field *cpl_field;
 
