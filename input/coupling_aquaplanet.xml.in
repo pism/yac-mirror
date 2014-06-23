@@ -41,6 +41,14 @@
                                 <transient_grid_ref id="10" transient_ref="10" grid_ref="1" />
                         </transient_grid_refs>
                 </component>
+                <component id="3">
+                        <name>dummy_io</name>
+                        <model>ICON</model>
+                        <simulated>ocean</simulated>
+                        <transient_grid_refs>
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="1" />
+                        </transient_grid_refs>
+                </component>
         </components>
         
         <transients>
