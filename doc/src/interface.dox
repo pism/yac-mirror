@@ -37,7 +37,10 @@
 
 
 \code
-  yac_cinit ( );
+  char * xml_filename = "coupling_aquaplanet.xml";
+  char * xsd_filename = "coupling.xsd";
+
+  yac_cinit ( xml_filename, xsd_filename );
 \endcode
 
 
@@ -50,7 +53,9 @@
 
   comp_ids = malloc ( nbr_comps * sizeof (*comp_ids) );
 
-  yac_cdef_comp_dummy ( "ICON-ocean", &comp_ids[0] );
+  char * comp_name = "dummy_atmosphere";
+
+  yac_cdef_comp_dummy ( comp_name, &comp_ids[0] );
 
 \endcode
 
@@ -70,10 +75,21 @@ retrieved for each component identified by its local comp ID.
    yac_cget_localcomm ( &local_communicator, comp_id );
 \endcode
 
+Now, we have the possibility to redirect the standard out and standard error output
+
+\code
+  MPI_Comm_rank ( local_communicator, &rank );
+  MPI_Comm_size ( local_communicator, &size );
+
+  int lenstr = (int) strlen(comp_name);
+  yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierror );
+\endcode
+
+
 
 \subsection CDefDomain Domain Definition
 
-For each component an arbitray number of grid can be defined. Each
+For each component an arbitray number of grids can be defined. Each
 grid is identified be a unique name and can be composed of different
 subdomains. First, the subdomains have to be defined for a particular
 grid
@@ -87,28 +103,18 @@ grid
 
   grid_name = "CellGrid";
 
-  for ( i = 0; i < nbr_subdomains; i++ ) {
+  for ( i = 0; i < nbr_subdomains; i++ )
      yac_cdef_subdomain ( comp_id,
                           grid_name,
                           &subdomain_ids[i] );
-  }
 \endcode
 
-Next, the subdomains have to be grouped together to form the local domain
-
-\code
-  int domain_id;
-
-  yac_cconnect_subdomains ( nbr_subdomains,
-                            subdomain_ids,
-                            &domain_id );
-\endcode
 
 
 \subsection CDefElements Element Definition
 
 For each subdomain with subdomain_id the geographical information
-about the elements (or cells) need to be provided. The geographical
+about the elements (or cells) needs to be provided. The geographical
 positions of the vertices have to be provided in a simple list,
 x_vertices(n) and y_vertices(n) contain the longitude and latitude of
 vertex n. For each cell information has to be provied about the
@@ -190,20 +196,39 @@ or for points on unstructured grids
                              &point_id );
 \endcode
 
-The connectivity is specified using
+
+The decomposition information is set. In this example, glb_index contains
+the global cell index. If the ith cell is halo cell owner_local will store
+the MPI rank of the owner of this particular cell. All cell which belong
+to the calling process are flag with -1.  
 
 \code
-  yac_cdef_point_connectivity ( point_id,
-                                nbr_points,
-                                nbr_connections,
-                                nbr_entries,
-                                point_connectivity );
+  for ( i = 0; i < nbr_cells; ++i ) {
+    global_index[i] = i;
+    owner_local[i] = -1;
+  }
+
+  yac_cdef_index_location ( subdomain_id,
+                            nbr_cells,
+                            CELL,
+                            global_index,
+                            owner_local );
+\endcode
+
+Next, the subdomains have to be grouped together to form the local domain
+
+\code
+  int domain_id;
+
+  yac_cconnect_subdomains ( nbr_subdomains,
+                            subdomain_ids,
+                            &domain_id );
 \endcode
 
 
 \subsection CDefMask Definition of Masks
 
-In order to mask out e certain set of points or cells to subroutine
+In order to mask out a certain set of points or cells two subroutine
 calls are available. The mask should have the same size as the number
 of points of cells and thus flag each point or cell as either
 .true. ( 1 ) or .false. ( 0 ) with the implication that only "true"
@@ -252,7 +277,7 @@ points or cells are considered.
 Assuming that all five fields have to be defined for all subdomains this looks like
 
 \code
-  for ( n = 0; n < nbr_fields; n++
+  for ( n = 0; n < nbr_fields; n++ )
     yac_cdef_field ( field_name[n],
                      comp_id,
                      domain_id,
@@ -261,7 +286,7 @@ Assuming that all five fields have to be defined for all subdomains this looks l
                      &field_id[n] );
 \endcode
 
-To later obtain the total number of defined fields at a different place to functions
+To later obtain the total number of defined fields at a different place two functions
 are provided
 
 \code
@@ -278,8 +303,9 @@ are provided
   ...
 
   free ( defined_field_ids );
-
 \endcode
+
+
 
 \section CSearch End of Definition - Start of Search
 
@@ -323,10 +349,10 @@ reuse the send_field buffer for a next message.
 \code
   int m,n;
 
-  int const nbr_hor_points = 512;
-  int const nbr_bundles    =   4;
-  int const nbr_pointssets =   1; // actually, the number of point sets
-  int const nbr_subdomains =   2; // actually, the number of sub_domain_ids
+  int const nbr_hor_points  = 512;
+  int const collection_size =   4;
+  int const nbr_pointssets  =   1; // actually, the number of point sets
+  int const nbr_subdomains  =   2; // actually, the number of sub_domain_ids
 
   int *num_points;
 
@@ -340,7 +366,7 @@ reuse the send_field buffer for a next message.
   /* we assume that the data comming from Fortran have the same size for each subdomain */
 
   for ( j = 0; j < num_pointsets; j++ ) {
-    num_points[j] = nbr_hor_points * nbr_bundles;
+    num_points[j] = nbr_hor_points * collection_size;
   }
 
   /* Unlike in Fortran, the number of points can be different for each subdomain. Here
@@ -361,8 +387,8 @@ reuse the send_field buffer for a next message.
   }
 
   for ( m = 0; m < nbr_hor_points; m++ ) {
-    for ( n = 0; n < nbr_bundles; n++ ) {
-       send_field[m*nbr_bundles+m] = ... ;
+    for ( n = 0; n < collection_size; n++ ) {
+       send_field[m*collection_size+m] = ... ;
     }
   }
 
@@ -370,12 +396,11 @@ reuse the send_field buffer for a next message.
 
   call_yac_cput ( field_id,
                   nbr_hor_points,
-                  nbr_bundles,
+                  collection_size,
                   send_field,
                   ierror );
 
   free(num_points);
-
 \endcode
 
 The receiving is implemented using so-called blocking MPI
@@ -383,21 +408,21 @@ functions. Thus, yac_cput will only return if a message has been
 received.
 
 \code
-  int const nbr_hor_points = 1024;
-  int const nbr_bundles    =    3;
-  int const nbr_subdomains =    2; // actually, the number of sub_domain_ids
+  int const nbr_hor_points  = 1024;
+  int const collection_size =    3;
+  int const nbr_subdomains  =    2; // actually, the number of sub_domain_ids
 
   int field_id;
   int info;
   int ierror;
 
-  double recv_field[nbr_hor_points*nbr_bundles]
+  double recv_field[nbr_hor_points*collection_size]
 
   num_subdomains = get_num_subdomains(cpl_field->domain);
 
   /* For simplicity we assume that the data have the same size for each subdomain */
 
-  int num_points = nbr_hor_points * nbr_bundles;
+  int num_points = nbr_hor_points * collection_size;
 
   recv_field_ = malloc(num_subdomains * sizeof(*recv_field_));
 
@@ -410,11 +435,10 @@ received.
 
   call yac_cget ( field_id,
                   nbr_hor_points,
-                  nbr_bundles,
+                  collection_size,
                   recv_field,
                   &info,
                   &ierror );
-
 \endcode
 
 
@@ -464,7 +488,14 @@ call to yac_cfinalize.
 
 
 \code
-  call yac_finit ( )
+  INTEGER, PARAMETER :: max_char_length = 132
+
+  CHARACTER(LEN=max_char_length) :: xml_filename
+  CHARACTER(LEN=max_char_length) :: xsd_filename
+  ...
+  xml_filename = "coupling_aquaplanet.xml"
+  xsd_filename = "coupling.xsd"
+  CALL yac_finit ( xml_filename, xsd_filename )
 \endcode
 
 
@@ -474,11 +505,11 @@ call to yac_cfinalize.
 \subsection FDefComp Component Definition
 
 \code
-  integer                        :: comp_id
-  character(len=YAC_MAX_CHARLEN) :: comp_name
+  INTEGER                        :: comp_id
+  CHARACTER(LEN=max_char_length) :: comp_name
 
   comp_name = 'Ocean'
-  call yac_fdef_comp ( comp_name,  &                 ! [IN]
+  CALL yac_fdef_comp ( comp_name,  &                 ! [IN]
                        comp_id )                     ! [OUT]
 \endcode
 
@@ -491,13 +522,24 @@ Once, all components have been defined, a local communicator can be
 retrieved for each component identified by its local comp ID.
 
 \code
-   integer                       :: comp_id
-   integer                       :: local_communicator
+   INTEGER                       :: comp_id
+   INTEGER                       :: local_communicator
 
-   call yac_fget_localcomm ( local_communicator,  &  ! [OUT]
+   CALL yac_fget_localcomm ( local_communicator,  &  ! [OUT]
                              comp_id )               ! [IN]
 \endcode
 
+Now, we have the possibility to redirect the standard out and standard error output
+
+\code
+  INTEGER :: i, local_comm, npes, rank, ierror
+  ...
+  CALL mpi_comm_rank ( local_comm, rank, ierror )
+  CALL mpi_comm_size ( local_comm, npes, ierror )
+
+  i = LEN_TRIM(comp_name)
+  CALL yac_redirstdout ( TRIM(comp_name), i, 1, rank, npes, ierror )
+\endcode
 
 \subsection FDefDomain Domain Definition
 
@@ -507,25 +549,17 @@ subdomains. First, the subdomains have to be defined for a particular
 grid
 
 \code
-  integer, paramter              :: nbr_subdomains = ...
-  integer                        :: subdomain_ids(nbr_subdomains)
-  character(len=YAC_MAX_CHARLEN) :: grid_name
+  INTEGER, PARAMETER             :: nbr_subdomains = ...
+  INTEGER                        :: subdomain_ids(nbr_subdomains)
+  CHARACTER(LEN=max_char_length) :: grid_name
 
   grid_name = 'CellGrid'
 
-  do i = 1, nbr_subdomains
-     call yac_fdef_subdomain ( comp_id,    &         ! [IN]
+  DO i = 1, nbr_subdomains
+     CALL yac_fdef_subdomain ( comp_id,    &         ! [IN]
                                grid_name,  &         ! [IN]
                                subdomain_ids(i) )    ! [OUT]
-  enddo
-\endcode
-
-Next, the subdomains have to be grouped together to form the local domain
-
-\code
-  call yac_fconnect_subdomains ( nbr_subdomains,     ! [IN]
-                                 subdomain_ids,      ! [IN]
-                                 domain_id )         ! [OUT]
+  ENDDO
 \endcode
 
 
@@ -533,7 +567,7 @@ Next, the subdomains have to be grouped together to form the local domain
 \subsection FDefElements Element Definition
 
 For each subdomain with subdomain_id the geographical information
-about the elements (or cells) need to be provided. The geographical
+about the elements (or cells) needs to be provided. The geographical
 positions of the vertices have to be provided in a simple list,
 x_vertices(n) and y_vertices(n) contain the longitude and latitude of
 vertex n. For each cell information has to be provied about the
@@ -541,17 +575,17 @@ connectivity, i.e. which vertices have to be taken to form a
 particular cell.
 
 \code
-  integer, parameter :: nbr_vertices = 20
-  integer, parameter :: nbr_cells    = 5
+  INTEGER, PARAMETER :: nbr_vertices = 20
+  INTEGER, PARAMETER :: nbr_cells    = 5
 
-  integer            :: subdomain_id
-  integer            :: nbr_vertices_per_cell(nbr_cells)
-  integer            :: cell_to_vertex(nbr_cells,nbr_vertices)
+  INTEGER            :: subdomain_id
+  INTEGER            :: nbr_vertices_per_cell(nbr_cells)
+  INTEGER            :: cell_to_vertex(nbr_cells,nbr_vertices)
 
-  double precision   :: x_vertices(nbr_vertices)
-  double precision   :: y_vertices(nbr_vertices)
+  DOUBLE PRECISION   :: x_vertices(nbr_vertices)
+  DOUBLE PRECISION   :: y_vertices(nbr_vertices)
 
-  call yac_fdef_elements ( subdomain_id,          &
+  CALL yac_fdef_elements ( subdomain_id,          &
                            nbr_vertices,          &
                            nbr_cells,             &
                            nbr_vertices_per_cell, &
@@ -568,52 +602,73 @@ define sets of points for each subdomain. Here we specify points at
 some location inside of a cell (location = 0, see \ref points.h)
 
 \code
-  integer, parameter :: nbr_points = 5
+  INTEGER, PARAMETER :: nbr_points = 5
 
-  integer            :: location
-  integer            :: point_id
+  INTEGER, PARAMETER :: CELL = 0
+  INTEGER            :: point_id
 
-  double precision   :: x_points(nbr_points)
-  double precision   :: y_points(nbr_points)
+  DOUBLE PRECISION   :: x_points(nbr_points)
+  DOUBLE PRECISION   :: y_points(nbr_points)
 
-  call yac_fdef_points ( subdomain_id, &       ! [IN]
+  CALL yac_fdef_points ( subdomain_id, &       ! [IN]
                          nbr_points,   &       ! [IN]
-                         location,     &       ! [IN]
+                         CELL,         &       ! [IN]
                          x_points,     &       ! [IN]
                          y_points,     &       ! [IN]
                          point_id )            ! [OUT]
 \endcode
 
-The connectivity is specified using
+
+
+The decomposition information is set. In this example, glb_index contains
+the global cell index. If the ith cell is halo cell owner_local will store
+the MPI rank of the owner of this particular cell. All cell which belong
+to the calling process are flag with -1.  
 
 \code
-  call yac_fdef_point_connectivity ( point_id,            & ! [IN]
-                                     nbr_points,          & ! [IN]
-                                     nbr_connections,     & ! [IN]
-                                     nbr_entries,         & ! [IN]
-                                     point_connectivity )   ! [IN]
+  DO i = 1, nbr_cells
+     glb_index(i) = i
+     owner_local(i) = -1
+  ENDDO
+
+  CALL yac_fdef_index_location (   &
+       & subdomain_id,             &
+       & nbr_cells,                &
+       & CELL,                     &
+       & glb_index,                &
+       & owner_local )
+\endcode
+
+
+
+Next, the subdomains have to be grouped together to form the local domain
+
+\code
+  CALL yac_fconnect_subdomains ( nbr_subdomains,     ! [IN]
+                                 subdomain_ids,      ! [IN]
+                                 domain_id )         ! [OUT]
 \endcode
 
 
 \subsection FDefMask Definition of Masks
 
-In order to mask out e certain set of points or cells to subroutine
+In order to mask out a certain set of points or cells two subroutine
 calls are available. The mask should have the same size as the number
 of points of cells and thus flag each point or cell as either
 .true. or .false.
 
 \code
-  integer            :: nbr_points
-  integer            :: nbr_cells
+  INTEGER            :: nbr_points
+  INTEGER            :: nbr_cells
   logical            :: cell_lmask(nbr_cells)
   logical            :: point_lmask(nbr_points)
-  integer            :: mask_id
+  INTEGER            :: mask_id
 
-  call yac_fdef_cell_mask ( nbr_cells,    &    ! [IN]
+  CALL yac_fdef_cell_mask ( nbr_cells,    &    ! [IN]
                             cell_lmask,   &    ! [IN]
                             mask_id )          ! [OUT]
 
-  call yac_fdef_point_mask( nbr_points,   &    ! [IN]
+  CALL yac_fdef_point_mask( nbr_points,   &    ! [IN]
                             point_lmask,  &    ! [IN]
                             mask_id )          ! [OUT]
 \endcode
@@ -623,7 +678,7 @@ of points of cells and thus flag each point or cell as either
 \subsection FDefFields Definition of Coupling Fields
 
 \code
-  call yac_fdef_field ( field_name,               &    ! [IN]
+  CALL yac_fdef_field ( field_name,               &    ! [IN]
                         comp_id,                  &    ! [IN]
                         domain_id,                &    ! [IN]
                         point_ids,                &    ! [IN]
@@ -640,13 +695,13 @@ Once all components, grids and fields are defined the search is invoked
 by
 
 \code
-  integer, parameter :: nbr_comps = ..
-  integer            :: comp_ids(nbr_comps)
-  integer, parameter :: nbr_fields = ...
-  integer            :: field_ids(nbr_fields)
-  integer            :: ierror
+  INTEGER, PARAMETER :: nbr_comps = ...
+  INTEGER            :: comp_ids(nbr_comps)
+  INTEGER, PARAMETER :: nbr_fields = ...
+  INTEGER            :: field_ids(nbr_fields)
+  INTEGER            :: ierror
 
-  call yac_fsearch ( nbr_comps,           &    ! [IN]
+  CALL yac_fsearch ( nbr_comps,           &    ! [IN]
                      comp_ids,            &    ! [IN]
                      nbr_fields,          &    ! [IN]
                      field_ids,           &    ! [IN]
@@ -661,30 +716,33 @@ returned by yac_fdef_field.
 
 \section FExchange Data Exchange
 
-The function for sending and receiving data are overloaded w.r.t. the
+The functions for sending and receiving data are overloaded w.r.t. the
 data type of the send and receive fields. Thus, send_field and
 recv_field can be either of type REAL or DOUBLE PRECISION.
 
 The sending is implemented using non-blocking MPI function calls. Thus,
 the routine returns even if the data have not been transfered to the
-receiver.  The data are buffered internally and the user is free to
+receiver. The data are buffered internally and the user is free to
 reuse the send_field buffer for a next message.
 
 \code
-  integer, parameter :: nbr_hor_points = 512
-  integer, parameter :: nbr_bundles    =   4
-  integer, parameter :: nbr_pointsets  =   1
-  integer, parameter :: nbr_subdomains =   2
+  INTEGER, PARAMETER :: nbr_hor_points  = 512
+  INTEGER, PARAMETER :: collection_size =   4
+  INTEGER, PARAMETER :: nbr_pointsets   =   1
+  INTEGER, PARAMETER :: nbr_subdomains  =   2
 
-  integer :: field_id
-  integer :: ierror
+  INTEGER :: field_id
+  INTEGER :: ierror
 
-  double precision send_field(nbr_hor_points,nbr_bundles, nbr_pointssets, nbr_subdomains)
+  DOUBLE PRECISION send_field(nbr_hor_points,collection_size, nbr_pointssets, nbr_subdomains)
 
-  call_yac_fput ( field_id,         &    ! [IN]
+  CALL_yac_fput ( field_id,         &    ! [IN]
                   nbr_hor_points,   &    ! [IN]
-                  nbr_bundles,      &    ! [IN]
+                  collection_size,  &    ! [IN]
+                  nbr_pointsets,    &    ! [IN]
+                  nbr_subdomains,   &    ! [IN]
                   send_field,       &    ! [IN]
+                  info,             &    ! [OUT]
                   ierror )               ! [OUT]
 \endcode
 
@@ -693,19 +751,21 @@ functions. Thus, yac_fput will only return if a message has been
 received.
 
 \code
-  integer, parameter :: nbr_hor_points = 1024
-  integer, parameter :: nbr_bundles    =    3
-  integer, parameter :: nbr_subdomains =    2
+  INTEGER, PARAMETER :: nbr_hor_points  = 1024
+  INTEGER, PARAMETER :: collection_size =    3
+  INTEGER, PARAMETER :: nbr_subdomains  =    2
 
-  integer :: field_id
-  integer :: info
-  integer :: ierror
+  INTEGER :: field_id
+  INTEGER :: info
+  INTEGER :: ierror
 
-  double precision recv_field(nbr_hor_points, nbr_bundles, nbr_subdomains)
+  DOUBLE PRECISION recv_field(nbr_hor_points, collection_size, nbr_subdomains)
 
-  call yac_fget ( field_id,         &    ! [IN]
+  CALL yac_fget ( field_id,         &    ! [IN]
                   nbr_hor_points,   &    ! [IN]
-                  nbr_bundles,      &    ! [IN]
+                  collection_size,  &    ! [IN]
+                  nbr_pointsets,    &    ! [IN]
+                  nbr_subdomains,   &    ! [IN]
                   recv_field,       &    ! [OUT]
                   info,             &    ! [OUT]
                   ierror )               ! [OUT]
@@ -718,7 +778,7 @@ received.
 The coupling has to be terminated by
 
 \code
-  call yac_ffinalize ( )
+  CALL yac_ffinalize ( )
 \endcode
 
 In case MPI_Init has been called by yac_finit, MPI_Finalize will be
