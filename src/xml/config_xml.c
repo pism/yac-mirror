@@ -54,6 +54,7 @@ static const char TRANSIENT[] = "transient";
 static const char TRANSIENT_GRID_REFS[] = "transient_grid_refs";
 static const char TRANSIENT_GRID_REF[] = "transient_grid_ref";
 static const char TRANSIENT_REF[] = "transient_ref";
+static const char COLLECTION_SIZE[] = "collection_size";
 static const char GRID_REF[] = "grid_ref";
 static const char COUPLES[] = "couples";
 static const char COUPLE[] = "couple";
@@ -1580,6 +1581,31 @@ int yac_xml_enforce_write_restart(const int couple_index,
    }
    return 0; // false
 }
+
+int yac_xml_get_transient_collections_size(const int component_id, const int transient_grid_ref_id) {
+
+	check_init(__LINE__);
+
+	xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
+	xmlNodePtr component_node = get_child_element_by_id_attribute(
+			components_node, component_id);
+	check_component_id(component_node, component_id, __LINE__);
+
+	xmlNodePtr transient_grid_refs_node = get_node_by_name(component_node,
+			TRANSIENT_GRID_REFS);
+	xmlNodePtr transient_grid_ref_node = get_child_element_by_id_attribute(
+			transient_grid_refs_node, transient_grid_ref_id);
+	check_transient_grid_ref_id(transient_grid_ref_node, transient_grid_ref_id,
+			__LINE__);
+
+	char * size_value = (char *) xmlGetProp(transient_grid_ref_node,
+	         (const xmlChar *) COLLECTION_SIZE);
+	check_numeric_value(size_value, __LINE__);
+	int collection_size = atoi(size_value);
+	xmlFree(size_value);
+	return collection_size;
+}
+
 
 //* help function implementations *********************************************/
 

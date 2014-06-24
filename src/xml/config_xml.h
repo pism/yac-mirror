@@ -1390,4 +1390,20 @@ int yac_xml_debug_mode_at_target(const int couple_index,
 int yac_xml_enforce_write_restart(const int couple_index,
       const int transient_couple_index);
 
+/**
+ * Gets the collection size of specific transient_grid_ref referenced by transient_grid_ref_id in
+ * component with given ID.
+ *
+ * Value of component_id can be retrieved by e.g. \ref yac_xml_get_component_id.
+ *
+ * Value of transient_grid_ref_id can be retrieved by e.g.
+ * \ref yac_xml_get_transient_grid_ref_id.
+ *
+ * @param component_id           ID specifying a \<component\> element
+ * @param transient_grid_ref_id  ID specifying a \<transient_grid_ref\> element
+ * @returns value of parameter "collection_size" in \<transient_grid_ref\> element
+ */
+int yac_xml_get_transient_collections_size(const int component_id, const int transient_grid_ref_id);
+
+
 #endif /* CONFIG_XML_H */
