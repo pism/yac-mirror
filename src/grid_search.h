@@ -88,9 +88,9 @@ void do_cell_search (struct grid_search * search, struct grid * grid_data,
  * overlapping source cells
  * @param[in]        search     grid search object
  * @param[in]        grid_cell  grid cell for which the search is to conducted
- * @param[out]    *  n_cells    number of overlapping source cells
- * @param[in,out] *  cells_size number of elements that can be stored in *cells
- * @param[in,out] ** cells      indices of overlapping source cells
+ * @param[out]       n_cells    number of overlapping source cells
+ * @param[in,out]    cells_size number of elements that can be stored in *cells
+ * @param[in,out]    cells      indices of overlapping source cells
  * @remarks the user is responsible to free the memory associated to *cells
  * @remarks *cells has to be either NULL or a pointer that was returned by
  *          C-standard memory allocation routine \n in case *cells is not NULL
@@ -183,9 +183,9 @@ void do_point_search_p3 (struct grid_search * search, double * x_coordinates,
  * @param[in]        search       grid search object
  * @param[in]        x_coordinate x coordinate of the target point
  * @param[in]        y_coordinate y coordinate of the target point
- * @param[out]    *  n_points     number of source points
- * @param[in,out] *  points_size  number of elements that can be stored in *points
- * @param[in,out] ** points       indices of corners of source cell into which the 
+ * @param[out]       n_points     number of source points
+ * @param[in,out]    points_size  number of elements that can be stored in *points
+ * @param[in,out]    points       indices of corners of source cell into which the
  * @remarks the user is responsible to free the memory associated to *cells
  * @remarks *cells has to be either NULL or a pointer that was returned by
  *          C-standard memory allocation routine \n in case *cells is not NULL

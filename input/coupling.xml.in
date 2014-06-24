@@ -66,8 +66,8 @@
 	</grids>
 	
 	<dates>
-		<start_date>2008-03-09 16:05:07Z</start_date>
-		<end_date>2008-03-10 16:05:07Z</end_date>
+		<start_date>2008-03-09T16:05:07</start_date>
+		<end_date>2008-03-10T16:05:07</end_date>
 		<calendar>proleptic-gregorian</calendar>
 	</dates>
 	<timestep_unit>second</timestep_unit>
@@ -88,7 +88,7 @@
 					<lag>60</lag>
 				</timestep>				
 				<interpolation_requirements
-					interpolation_done_by="1">
+					interpolation_done_by="1" use_source_mask="true">
 					<interpolation method="bilinear"/>
 					<interpolation method="bicubic"/>
 				</interpolation_requirements>
@@ -109,7 +109,7 @@
 					<lag>30</lag>
 				</timestep>				
 				<interpolation_requirements
-					interpolation_done_by="2">
+					interpolation_done_by="2" use_source_mask="false">
 					<interpolation method="average"
 						mask_handling="partial_average"/>
 					<interpolation method="n-nearest_neighbor" 

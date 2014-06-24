@@ -18,15 +18,11 @@
 #define _MTIME_DATETIME_H
 
 #include <stdint.h>
+#include <stdbool.h>
 
 #include "mtime_date.h"
 #include "mtime_time.h"
-#include "mtime_calendar.h"
 
-///provides a string length for toString.
-#define MAX_DATETIME_STR_LEN 32
-
-extern const char initDummyDTString[];
 
 
 /**
@@ -73,6 +69,17 @@ getNoOfDaysInMonthDateTime(struct _datetime* dt);
 
 int
 getNoOfDaysInYearDateTime(struct _datetime* dt);
+
+/*! \cond PRIVATE */
+bool
+testYearIsLeapYear(int64_t year);
+
+struct _datetime *
+convertDateToDateTime(struct _date* d, struct _datetime* dt_return);
+
+struct _date *
+convertDateTimeToDate(struct _datetime* dt, struct _date* d_return);
+/*! \endcond */
 
 int
 getDayOfYearFromDateTime(struct _datetime* currentdt);

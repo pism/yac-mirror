@@ -31,34 +31,32 @@ typedef enum
 
 struct iso8601_duration
 {
-  bool flag_std_form;
-  char sign;
-  int64_t year;
-  int month;
-  int day;
-  int hour;
-  int minute;
-  int second;
-  int ms;
+  bool 		flag_std_form;
+  char 		sign;
+  int64_t 	year;
+  int 		month;
+  int 		day;
+  int 		hour;
+  int 		minute;
+  int 		second;
+  int 		ms;
 };
 
 struct iso8601_datetime
 {
   /* Year can be positive or negative. */
-  char sign_of_year;
-  int64_t year;
-  int month;
-  int day;
-  int hour;
-  int minute;
-  int second;
-  int ms;
-  char timeZoneOffSet;
+  char 		sign_of_year;
+  int64_t 	year;
+  int 		month;
+  int 		day;
+  int 		hour;
+  int 		minute;
+  int 		second;
+  int 		ms;
 };
 
 struct iso8601_datetime*
-new_iso8601_datetime(char _sign_of_year, int64_t _year, int _month, int _day, int _hour, int _minute, int _second, int _ms,
-    char _timeZoneOffSet);
+new_iso8601_datetime(char _sign_of_year, int64_t _year, int _month, int _day, int _hour, int _minute, int _second, int _ms);
 
 void
 deallocate_iso8601_datetime(struct iso8601_datetime* iso8601_datetimeObj);

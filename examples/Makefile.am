@@ -8,6 +8,12 @@ noinst_PROGRAMS =         \
 	toy_icon_ocn.x        \
 	toy_icon_atm.x        \
 	toy_mpiom_ocn.x       \
+	dummy_atmosphere.x    \
+	dummy_io.x            \
+	dummy_ocean.x         \
+	dummy_atmosphere_c.x  \
+	dummy_io_c.x          \
+	dummy_ocean_c.x       \
 	task_list.x           \
 	config_xml_example.x  \
 	explore_patch_recovery.x
@@ -16,6 +22,16 @@ AM_CFLAGS = $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)
 
 if USE_MPI
 AM_CFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
+endif
+
+AM_FCFLAGS = -I../src $(MPI_FC_INCLUDE)
+
+if ! use_iso_c_fortran
+AM_FCFLAGS += $(FPP_DEFOPT)__WITHOUT_ISO_C_BINDING
+endif
+
+if USE_MPI
+AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
 endif
 
 LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB)
@@ -38,6 +54,18 @@ toy_icon_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_L
 
 toy_mpiom_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
 
+dummy_atmosphere_x_LDADD = $(LDADD) 
+
+dummy_io_x_LDADD = $(LDADD) 
+
+dummy_ocean_x_LDADD = $(LDADD) 
+
+dummy_atmosphere_c_x_LDADD = $(LDADD) 
+
+dummy_io_c_x_LDADD = $(LDADD) 
+
+dummy_ocean_c_x_LDADD = $(LDADD) 
+
 task_list_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
 explore_patch_recovery_x_LDADD = $(LDADD)
@@ -59,6 +87,18 @@ toy_icon_atm_x_SOURCES = toy_icon_atm.c toy_common.c
 toy_icon_ocn_x_SOURCES = toy_icon_ocn.c toy_common.c
 
 toy_mpiom_ocn_x_SOURCES = toy_mpiom_ocn.c toy_common.c
+
+dummy_atmosphere_x_SOURCES = dummy_atmosphere.f90
+
+dummy_ocean_x_SOURCES = dummy_ocean.f90
+
+dummy_io_x_SOURCES = dummy_io.f90
+
+dummy_atmosphere_c_x_SOURCES = dummy_atmosphere_c.c
+
+dummy_io_c_x_SOURCES = dummy_io_c.c
+
+dummy_ocean_c_x_SOURCES = dummy_ocean_c.c
 
 task_list_x_SOURCES = task_list.c ../tests/tests.c
 

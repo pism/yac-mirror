@@ -197,6 +197,22 @@ unsigned get_lowest_local_domain_rank(struct global_search * search);
 unsigned get_lowest_remote_domain_rank(struct global_search * search);
 
 /**
+ * gets number of processes in the remote %domain within the search
+ * %communicator
+ * @param[in] search
+ * @return number of processes in the remote domain
+ */
+unsigned get_num_remote_domain_ranks(struct global_search * search);
+
+/**
+ * gets ranks of processes of the remote %domain within the search
+ * %communicator
+ * @param[in] search
+ * @return ranks of the remote domain processes
+ */
+unsigned const * get_remote_domain_ranks(struct global_search * search);
+
+/**
  * get the name of the local domain
  * @param[in] search
  * @return name of the local domain

@@ -21,10 +21,6 @@
 
 #include "mtime_calendar.h"
 
-///provides a string length for toString
-#define MAX_TIMEDELTA_STR_LEN 32
-
-extern const char initDummyTDString[];
 
 struct _datetime;
 struct _date;
@@ -126,15 +122,16 @@ char*
 getPTStringFromSeconds(int64_t _s, char* PTstr);
 
 char*
+getPTStringFromSecondsFloat(float _s, char* PTstr);
+
+char*
+getPTStringFromSecondsDouble(double _s, char* PTstr);
+
+char*
 getPTStringFromMinutes(int64_t _m, char* PTstr);
 
 char*
 getPTStringFromHours(int64_t _h, char* PTstr);
-
-/*! \cond PRIVATE */
-bool
-testYearIsLeapYear(int64_t year);
-/*! \endcond */
 
 /**
  * @}

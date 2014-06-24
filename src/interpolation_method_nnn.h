@@ -64,12 +64,12 @@ new_interpolation_method_nnn(struct global_search * search,
 
 /**
  * constructor for a interpolation method of type interpolation_method_nnn
- * @param[in] search        global search object that is to be used for the interpolation
- * @param[in] field         sourcefield that is to be used for the interpolation
- * @param[in] n             number of nearest neighbours per target point
- * @param[in] points_idx    which points set of the domain is to be used for the
- *                          interpolation
- * @param[in] mask_handling specifies how to handle masked source points
+ * @param[in] search          global search object that is to be used for the interpolation
+ * @param[in] field           sourcefield that is to be used for the interpolation
+ * @param[in] n               number of nearest neighbours per target point
+ * @param[in] points_idx      which points set of the domain is to be used for the
+ *                            interpolation
+ * @param[in] use_source_mask specifies how to handle masked source points
  *
  * \remarks all subdomains need to have a halo of at least one cell in order to
  *          be able to do interpolation across process boundaries

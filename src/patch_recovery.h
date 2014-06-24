@@ -175,7 +175,7 @@ void reference_to_xyz_triangle ( unsigned num_points, struct xyz_triangle triang
   *  and are transformed to points X in the model element (defined by triangle_nodes)
   *  using an affine mapping.
   *
-  *   r = A⁻1 ( x -c )
+  *   r = A^-1 ( x -c )
   *
   *  see e.g.
   *
@@ -252,7 +252,7 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
   *  For doing this the polygon is split into triangles consisting of two adjacent vertices
   *  of the polygon an the barycenter of the vertices.
   *
-  *  @param[in]  gauss_order          gauss_order
+  *  @param[in]  num_gauss_points     number of Gauss points in the polygon
   *  @param[in]  polygon              containing the xyz vertex coordinates of the target polygon
   *  @param[in]  reference_location   Gauss quadrature points of the reference triangle
   *  @param[out] transformed_location transformed Gauss quadrature points

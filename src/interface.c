@@ -84,12 +84,14 @@ int nbr_defined_fields = 0;
 int current_field_id_size = 0;
 int *list_of_field_ids;
 
+/* ---------------------------------------------------------------------- */
+
 void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
   yac_init ( xml_filename, schema_filename );
   return;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cfinalize () {
 
@@ -115,7 +117,7 @@ void yac_cfinalize () {
   return;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 #ifdef USE_MPI
 
@@ -164,7 +166,7 @@ void yac_cget_localcomm ( int * comm, int comp_id ) {
 
 #endif
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 
@@ -173,7 +175,7 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
   *comp_id = pointer_to_unique_id(component);
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cdef_subdomain ( int const comp_id,
                           char const * subdomain_name,
@@ -209,7 +211,7 @@ void yac_cdef_subdomain ( int const comp_id,
   return;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cconnect_subdomains ( int const comp_id,
                                int const nbr_subdomain_ids,
@@ -287,7 +289,7 @@ void yac_cconnect_subdomains ( int const comp_id,
   return;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cdef_points_reg2d ( int const subdomain_id,
                              int const *nbr_points,
@@ -344,7 +346,7 @@ void yac_cdef_points_reg2d ( int const subdomain_id,
   return;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cdef_points_unstruct ( int const subdomain_id,
                                 int const nbr_points,
@@ -401,7 +403,7 @@ void yac_cdef_points_unstruct ( int const subdomain_id,
   return;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cdef_elements_unstruct ( int const subdomain_id,
                                   int const nbr_vertices,
@@ -477,7 +479,7 @@ void yac_cdef_elements_unstruct ( int const subdomain_id,
   return;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cdef_elements_reg2d ( int const subdomain_id,
                                int const nbr_vertices[2],
@@ -527,7 +529,7 @@ void yac_cdef_elements_reg2d ( int const subdomain_id,
   return;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cdef_mask ( int const * mask_data,
                      int points_id,
@@ -546,7 +548,7 @@ void yac_cdef_mask ( int const * mask_data,
   return;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cdef_point_connectivity ( int const point_id,
                                    int const nbr_points,
@@ -557,7 +559,7 @@ void yac_cdef_point_connectivity ( int const point_id,
   return;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cdef_index_location ( int const subdomain_id,
                                int const nbr_entries,
@@ -632,7 +634,7 @@ void yac_cdef_index_location ( int const subdomain_id,
   return;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cdef_field ( char const * name,
                       int const component_id,
@@ -695,11 +697,11 @@ void yac_cdef_field ( char const * name,
   list_of_field_ids[nbr_defined_fields-1] = *field_id;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cget_ ( int const field_id,
                  int const nbr_hor_points,
-                 int const nbr_vrt_bundles,
+                 int const collection_size,
                  double *recv_field,  // recv_field[nSubdomains][Points]
                  int    *info,
                  int    *ierr ) {
@@ -731,23 +733,19 @@ void yac_cget_ ( int const field_id,
     offset += num_points;
   }
 
-  yac_cget ( field_id, nbr_hor_points, nbr_vrt_bundles, recv_field_, info, ierr );
+  yac_cget ( field_id, nbr_hor_points, collection_size, recv_field_, info, ierr );
 
   free(recv_field_);
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cget ( int const field_id,
                 int const nbr_hor_points,
-                int const nbr_vrt_bundles,
+                int const collection_size,
                 double **recv_field,  // recv_field[nSubdomains][Points]
                 int    *info,
                 int    *ierr ) {
-  /** 
-   *  \todo
-   *       - implement restart handling
-   **/
 
   struct coupling_field *cpl_field;
 
@@ -755,6 +753,9 @@ void yac_cget ( int const field_id,
   *info = 0;
 
   cpl_field = unique_id_to_pointer(field_id);
+
+  if ( collection_size != get_coupling_field_collection_size(cpl_field) )
+	    abort_message ( "ERROR: collection size does not match with xml.", __FILE__, __LINE__ );
 
   if (get_coupling_field_exchange_type(cpl_field) != TARGET)
     return;
@@ -792,12 +793,12 @@ void yac_cget ( int const field_id,
   return;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
  
 void yac_cput_ ( int const field_id,
                  int const nbr_hor_points,
-                 int const nbr_vrt_bundles,
+                 int const collection_size,
                  double *send_field,   // send_field[nSubdomains][nPointSets][Points]
                  int    *info,
                  int    *ierr ) {
@@ -819,7 +820,7 @@ void yac_cput_ ( int const field_id,
 
   num_points = malloc(num_pointsets * sizeof(*num_points));
 
-  /* we assume that the data comming from Fortran have the same size for each subdomain */
+  /* we assume that the data coming from Fortran have the same size for each subdomain */
 
   struct points *** points = get_coupling_field_pointsets(cpl_field);
 
@@ -845,7 +846,7 @@ void yac_cput_ ( int const field_id,
      to pass the pointer. Upon return the real data should have been saved by
      the comm_bsend of the MPI if not already communicated to the remote process */
 
-  yac_cput ( field_id, nbr_hor_points, nbr_vrt_bundles, send_field_, info, ierr );
+  yac_cput ( field_id, nbr_hor_points, collection_size, send_field_, info, ierr );
 
   for (i = 0; i < num_subdomains; ++i)
     free(send_field_[i]);
@@ -854,19 +855,14 @@ void yac_cput_ ( int const field_id,
   free(num_points);
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cput ( int const field_id,
                 int const nbr_hor_points,
-                int const nbr_vrt_bundles,
+                int const collection_size,
                 double ***send_field,   // send_field[nSubdomains][nPointSets][Points]
                 int    *info,
                 int    *ierr ) {
-
-  /** 
-   *  \todo
-   *       - implement restart handling
-   **/
 
   struct coupling_field *cpl_field;
 
@@ -881,6 +877,9 @@ void yac_cput ( int const field_id,
 
   cpl_field = unique_id_to_pointer(field_id);
 
+  if ( collection_size != get_coupling_field_collection_size(cpl_field) )
+	    abort_message ( "ERROR: collection size does not match with xml.", __FILE__, __LINE__ );
+
   int num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
   int num_pointsets = get_coupling_field_num_pointsets(cpl_field);
   int * num_points = NULL;
@@ -888,38 +887,50 @@ void yac_cput ( int const field_id,
   if (get_coupling_field_exchange_type(cpl_field) != SOURCE)
     return;
 
+  struct points *** points = get_coupling_field_pointsets(cpl_field);
+
   for (unsigned put_idx = 0; put_idx < get_coupling_field_num_puts(cpl_field);
        ++put_idx) {
 
-    struct field_interpolation * interpolation =
-      get_coupling_field_put_op_interpolation(cpl_field, put_idx);
-    double *** send_field_acc =
-      get_coupling_field_put_op_send_field_acc(cpl_field, put_idx);
-    struct points *** points = get_coupling_field_pointsets(cpl_field);
-    int time_accumulation_count =
-      get_coupling_field_put_op_time_accumulation_count(cpl_field, put_idx);
-
-    /* --------------------------------------------------------------------
+    /* ------------------------------------------------------------------
        Check for restart and coupling events
-       -------------------------------------------------------------------- */
+       ------------------------------------------------------------------ */
 
     int event_id = get_coupling_field_put_op_event_id(cpl_field, put_idx);
 
-    action = event_check   ( event_id );
+    action = event_check ( event_id );
 
-    /* --------------------------------------------------------------------
+    /* ------------------------------------------------------------------
        add one model time step (as provided in coupling.xml) to the current event date
-       -------------------------------------------------------------------- */
+       ------------------------------------------------------------------ */
 
     event_update ( event_id );
 
-    /* --------------------------------------------------------------------
+    /* ------------------------------------------------------------------
        start actions
-       -------------------------------------------------------------------- */
+       ------------------------------------------------------------------ */
 
     lag    = get_event_lag ( event_id );
 
     if ( action == NONE ) return;
+
+    /* ------------------------------------------------------------------
+       If it is time for restart, set appropriate flags and return
+       ------------------------------------------------------------------ */
+
+    if ( action == RESTART ) {
+
+    	*info = RESTART;
+    	*ierr = 0;
+
+    	if ( num_points != NULL ) free(num_points);
+
+    	return;
+    }
+
+    /* ------------------------------------------------------------------
+       Prepare the sending of interpolated fields
+       ------------------------------------------------------------------ */
 
     if (num_points == NULL) {
 
@@ -932,21 +943,12 @@ void yac_cput ( int const field_id,
       }
     }
 
-    /* --------------------------------------------------------------------
-       If it is time for restart, set appropriate flags and return
-       -------------------------------------------------------------------- */
+    struct field_interpolation * interpolation =
+    		get_coupling_field_put_op_interpolation(cpl_field, put_idx);
 
-       if ( action == RESTART ) {
-
-          *info = RESTART;
-          *ierr = 0;
-
-          return;
-       }
-
-    /* --------------------------------------------------------------------
+    /* ------------------------------------------------------------------
        First deal with instant sends
-       -------------------------------------------------------------------- */
+       ------------------------------------------------------------------ */
 
     if ( get_event_time_operation(event_id) == INSTANT ) {
 
@@ -957,14 +959,22 @@ void yac_cput ( int const field_id,
       *info = COUPLING;
       *ierr = 0;
 
+      free(num_points);
+
       return;
     }
 
-  /* --------------------------------------------------------------------
-     Accumulation & Averaging
-     -------------------------------------------------------------------- */
+    /* ------------------------------------------------------------------
+       Accumulation & Averaging
+       ------------------------------------------------------------------ */
 
     /* accumulate data */
+
+    double *** send_field_acc =
+      get_coupling_field_put_op_send_field_acc(cpl_field, put_idx);
+
+    int time_accumulation_count =
+      get_coupling_field_put_op_time_accumulation_count(cpl_field, put_idx);
 
     time_accumulation_count++;
 
@@ -1025,7 +1035,7 @@ void yac_cput ( int const field_id,
   return;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_csearch ( int nbr_comps,
                    int * comp_ids,
@@ -1049,19 +1059,170 @@ void yac_csearch ( int nbr_comps,
   *ierror = 0;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ----------------------------------------------------------------------
+                   query functions
+   ----------------------------------------------------------------------*/
 
 void yac_cget_nbr_fields ( int *nbr_fields ) {
   *nbr_fields = nbr_defined_fields;
   return;
 }
 
-/* -------------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------- */
 
 void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
   if ( nbr_fields != nbr_defined_fields )
     abort_message ( "ERROR: nbr of fields does not match.", __FILE__, __LINE__ );
-  field_ids = malloc(nbr_fields * sizeof(*field_ids));
-  memcpy ( field_ids, list_of_field_ids, nbr_defined_fields );
+  for ( int i = 0; i < nbr_defined_fields; ++i )
+    field_ids[i] = list_of_field_ids[i];
   return;
 }
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_field_id_from_name ( const char *field_name,
+		                           int *field_id ) {
+
+  int i;
+
+  for ( i = 0; i < nbr_defined_fields; ++i ) {
+	struct coupling_field * field = unique_id_to_pointer(list_of_field_ids[i]);
+    if ( !strcmp(get_coupling_field_name(field),field_name) ) {
+      *field_id = list_of_field_ids[i];
+      break;
+    }
+  }
+
+  if ( i == nbr_defined_fields )
+    abort_message ( "ERROR: no matching field name!", __FILE__, __LINE__ );
+
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_field_name_from_id ( int field_id,
+		                           char *field_name ) {
+
+  struct coupling_field * field;
+  field = unique_id_to_pointer(field_id);
+
+  if ( field == NULL )
+    abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+
+  strcpy(field_name,get_coupling_field_name(field));
+
+  return;
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_role_of_field_by_id ( int field_id, int *role ) {
+
+  struct coupling_field * field;
+  field = unique_id_to_pointer(field_id);
+
+  if ( field == NULL )
+    abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+
+  *role = get_coupling_field_exchange_type(field);
+
+  return;
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_role_of_field_by_name ( char *field_name, int *role ) {
+
+  int field_id;
+  yac_cget_field_id_from_name ( field_name, &field_id );
+
+  struct coupling_field * field;
+  field = unique_id_to_pointer(field_id);
+  *role = get_coupling_field_exchange_type(field);
+
+  return;
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_coupling_timestep_name ( const char * field_name,
+		                               char *timestep_string ) {
+  int field_id;
+  yac_cget_field_id_from_name ( field_name, &field_id );
+  yac_cget_coupling_timestep_id ( field_id, timestep_string );
+
+  return;
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_coupling_timestep_id ( int field_id,
+		                             char *timestep_string ) {
+
+  struct coupling_field * field;
+  field = unique_id_to_pointer(field_id);
+  int event_id;
+
+  if ( field == NULL )
+	abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+
+  int role = get_coupling_field_exchange_type(field);
+
+  if ( role == SOURCE )
+    for (unsigned put_idx = 0; put_idx < get_coupling_field_num_puts(field);
+         ++put_idx)
+      event_id = get_coupling_field_put_op_event_id(field, put_idx);
+
+  else if ( role == TARGET )
+    event_id = get_coupling_field_get_op_event_id(field);
+
+  char my_string[MAX_TIMEDELTA_STR_LEN];
+
+  if ( role == SOURCE || role == TARGET )
+    strcpy(timestep_string,get_event_coupling_timestep(event_id,my_string));
+
+  return;
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_model_timestep_name ( const char * field_name,
+		                            char *timestep_string ) {
+  int field_id;
+  yac_cget_field_id_from_name ( field_name, &field_id );
+  yac_cget_model_timestep_id ( field_id, timestep_string );
+
+  return;
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_model_timestep_id ( int field_id,
+  		                          char *timestep_string ) {
+
+ struct coupling_field * field;
+ field = unique_id_to_pointer(field_id);
+ int event_id;
+
+ if ( field == NULL )
+	abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+
+ int role = get_coupling_field_exchange_type(field);
+
+ if ( role == SOURCE )
+   for (unsigned put_idx = 0; put_idx < get_coupling_field_num_puts(field);
+      ++put_idx)
+	     event_id = get_coupling_field_put_op_event_id(field, put_idx);
+
+ else if ( role == TARGET )
+   event_id = get_coupling_field_get_op_event_id(field);
+
+ char my_string[MAX_TIMEDELTA_STR_LEN];
+
+ if ( role == SOURCE || role == TARGET )
+   strcpy(timestep_string,get_event_model_timestep(event_id,my_string));
+
+ return;
+}
+
+

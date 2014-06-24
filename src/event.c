@@ -30,6 +30,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include "utils.h"
 #include "event.h"
 
@@ -143,6 +144,11 @@ void event_add ( int event_id,
 
   };
 
+  calendarType set_calender = getCalendarType ();
+
+  if ( set_calender == CALENDAR_NOT_SET )
+	 abort_message("ERROR: Calender is not set.\n",  __FILE__, __LINE__);
+
   event->startdate = newDateTime(startdate);
   if ( event->startdate == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
 
@@ -192,7 +198,6 @@ void event_update ( int event_id ) {
    }
 
    event->currentdate = addTimeDeltaToDateTime ( event->currentdate, event->model_time_step, event->currentdate );
-
 }
 
 /* ---------------------------------------------------------------------- */
@@ -281,7 +286,7 @@ int get_event_lag ( int event_id ) {
 
   struct event * event;
 
-  /* Get the event form the handle */
+  /* Get the event from the handle */
 
   event = unique_id_to_pointer(event_id);
 
@@ -294,9 +299,45 @@ int get_event_time_operation ( int event_id ) {
 
   struct event * event;
 
-  /* Get the event form the handle */
+  /* Get the event from the handle */
 
   event = unique_id_to_pointer(event_id);
 
   return event->time_operation;
 }
+
+/* ---------------------------------------------------------------------- */
+
+char * get_event_coupling_timestep ( int event_id, char * timedelta_str ) {
+
+  memset(timedelta_str,'\0',MAX_TIMEDELTA_STR_LEN);
+
+  struct event * event;
+
+  /* Get the event from the handle */
+
+  event = unique_id_to_pointer(event_id);
+
+  timedeltaToString(event->coupling_time_step,timedelta_str);
+
+  return timedelta_str;
+}
+
+
+/* ---------------------------------------------------------------------- */
+
+char * get_event_model_timestep ( int event_id, char * timedelta_str ) {
+
+  memset(timedelta_str,'\0',MAX_TIMEDELTA_STR_LEN);
+
+  struct event * event;
+
+  /* Get the event from the handle */
+
+  event = unique_id_to_pointer(event_id);
+
+  timedeltaToString(event->model_time_step,timedelta_str);
+
+  return timedelta_str;
+}
+

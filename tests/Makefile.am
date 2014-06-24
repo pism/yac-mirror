@@ -1,85 +1,88 @@
-test_PROGRAMS_ =							\
-	test_area.x                                                     \
-	test_bsend.x							\
-	test_bisection.x						\
-	test_cell_bnd_circle.x						\
-	test_cell_search.x						\
-	test_clipping.x							\
-	test_communicator_local.x					\
-	test_communicator_mpi.x						\
-	test_data_exchange.x						\
-	test_data_exchange_direct.x					\
-	test_data_exchange_direct_coll.x				\
-	test_def_elements.x						\
-	test_def_grid.x							\
-	test_def_points.x						\
-	test_dep_list.x							\
-	test_domain.x							\
-	test_events.x							\
-	test_field_interpolation.x					\
-	test_find_overlap.x						\
-	test_gcxgc.x							\
-	test_gcxlatc.x							\
-	test_loncxlatc.x						\
-	test_latcxlatc.x						\
-	test_loncxlonc.x						\
-	test_geometry.x							\
-	test_global_search.x						\
-	test_grid.x							\
-	test_grid_bnd_circle.x						\
-	test_init_final.x						\
-	test_interpolation_method.x					\
-	test_interpolation_method_avg.x					\
-	test_interpolation_method_conserv.x				\
-	test_interpolation_method_patch.x				\
-	test_interpolation_method_nnn.x					\
-	test_interpolation_plan.x					\
-	test_interval_tree.x						\
-	test_mask.x							\
-	test_check_overlap.x						\
-	test_patch_recovery.x						\
-	test_partial_areas.x						\
-	test_point_in_cell.x						\
-	test_point_search.x						\
-	test_points.x							\
-	test_polecover.x						\
-	test_quicksort.x						\
-	test_sphere_part.x						\
-	test_mergesort.x
+test_PROGRAMS_ =                                    \
+        test_area.x                                 \
+        test_bsend.x                                \
+        test_bisection.x                            \
+        test_cell_bnd_circle.x                      \
+        test_cell_search.x                          \
+        test_clipping.x                             \
+        test_communicator_local.x                   \
+        test_communicator_mpi.x                     \
+        test_config_xml.x                           \
+        test_data_exchange.x                        \
+        test_data_exchange_direct.x                 \
+        test_data_exchange_direct_coll.x            \
+        test_def_elements.x                         \
+        test_def_grid.x                             \
+        test_def_points.x                           \
+        test_dep_list.x                             \
+        test_domain.x                               \
+        test_events.x                               \
+        test_field_interpolation.x                  \
+        test_find_overlap.x                         \
+        test_gcxgc.x                                \
+        test_gcxlatc.x                              \
+        test_loncxlatc.x                            \
+        test_latcxlatc.x                            \
+        test_loncxlonc.x                            \
+        test_geometry.x                             \
+        test_global_search.x                        \
+        test_grid.x                                 \
+        test_grid_bnd_circle.x                      \
+        test_init_final.x                           \
+        test_interpolation_method.x                 \
+        test_interpolation_method_avg.x             \
+        test_interpolation_method_conserv.x         \
+        test_interpolation_method_patch.x           \
+        test_interpolation_method_nnn.x             \
+        test_interpolation_plan.x                   \
+        test_interval_tree.x                        \
+        test_mask.x                                 \
+        test_check_overlap.x                        \
+        test_patch_recovery.x                       \
+        test_partial_areas.x                        \
+        test_point_in_cell.x                        \
+        test_point_search.x                         \
+        test_points.x                               \
+        test_polecover.x                            \
+        test_quicksort.x                            \
+        test_sphere_part.x                          \
+        test_mergesort.x
 
 if USE_C_NETCDF
 test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x
 endif
 
-test_SCRIPTS_ = 							\
-	test_interpolation_method_parallel.sh				\
-	test_field_interpolation_parallel.sh				\
-	test_field_interpolation_parallel2.sh				\
-	test_field_interpolation_parallel3.sh				\
-	test_field_interpolation_parallel4.sh				\
-	test_mpi_communicator.sh 					\
-	test_mpi_direct_data_exchange_coll.sh				\
-	test_interpolation_method_conserv_parallel.sh			\
-	test_interpolation_method_patch_parallel.sh			\
-	test_interpolation_method_nnn_parallel.sh			\
-	test_couple_config_parallel.sh
+test_SCRIPTS_ =                                        \
+        test_interpolation_method_parallel.sh          \
+        test_field_interpolation_parallel.sh           \
+        test_field_interpolation_parallel2.sh          \
+        test_field_interpolation_parallel3.sh          \
+        test_field_interpolation_parallel4.sh          \
+        test_mpi_communicator.sh                       \
+        test_mpi_direct_data_exchange_coll.sh          \
+        test_interpolation_method_conserv_parallel.sh  \
+        test_interpolation_method_patch_parallel.sh    \
+        test_interpolation_method_nnn_parallel.sh      \
+        test_couple_config_parallel.sh
 
-noinst_PROGRAMS = $(test_PROGRAMS_)					\
-	test_interpolation_method_parallel.x				\
-	test_field_interpolation_parallel.x				\
-	test_field_interpolation_parallel2.x				\
-	test_field_interpolation_parallel3.x				\
-	test_field_interpolation_parallel4.x				\
-	test_interpolation_method_conserv_parallel.x			\
-	test_interpolation_method_patch_parallel.x			\
-	test_interpolation_method_nnn_parallel.x			\
-	test_couple_config.x
+noinst_PROGRAMS = $(test_PROGRAMS_)                    \
+        test_interpolation_method_parallel.x           \
+        test_field_interpolation_parallel.x            \
+        test_field_interpolation_parallel2.x           \
+        test_field_interpolation_parallel3.x           \
+        test_field_interpolation_parallel4.x           \
+        test_interpolation_method_conserv_parallel.x   \
+        test_interpolation_method_patch_parallel.x     \
+        test_interpolation_method_nnn_parallel.x       \
+        test_couple_config.x
 
 test_area_x_SOURCES = test_area.c tests.c
 
 test_patch_recovery_x_SOURCES = test_patch_recovery.c tests.c
 
 test_clipping_x_SOURCES = test_clipping.c tests.c
+
+test_config_xml_x_SOURCES = test_config_xml.c tests.c
 
 test_partial_areas_x_SOURCES = test_partial_areas.c tests.c
 
@@ -195,7 +198,8 @@ test_find_overlap_x_SOURCES = test_find_overlap.c tests.c
 test_mergesort_x_SOURCES = test_mergesort.c tests.c
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
-	-I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include
+            -I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) \
+            -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include
 
 LDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_C_LIB) $(XML2_C_LIB) -lm $(LAPACK_C_LIB)
 

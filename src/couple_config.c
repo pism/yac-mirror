@@ -170,6 +170,8 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
 
   int use_source_mask = 1; // default
 
+  // use_source_mask is currently required. If the xml validates
+  // against the xsd this check is not required.
   if (yac_xml_use_source_mask_is_set(couple_idx, transient_idx))
     use_source_mask = yac_xml_get_use_source_mask(couple_idx, transient_idx);
 
@@ -418,6 +420,16 @@ void generate_transient(struct domain_pair_couple * domain_pair,
                   __FILE__, __LINE__);
   }
 
+  unsigned collection_size = 1;
+
+  /*
+   *  \todo
+   *   - unsigned collection_size = yac_xml_get_transient_collection_size ( couple_idx, transient_idx );
+   *
+   */
+
+  set_coupling_field_collection_size ( curr_transient->field , collection_size );
+
   curr_transient->couple_idx = couple_idx;
   curr_transient->transient_idx = transient_idx;
   curr_transient->type = type;
@@ -471,11 +483,17 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 
   // generate an event
 
+  int period = yac_xml_get_coupling_period(couple_idx, transient_idx);
+  int timestep;
+
+  if ( curr_transient->type == SRC )
+      timestep = yac_xml_get_source_timestep(couple_idx, transient_idx);
+  else
+      timestep = yac_xml_get_target_timestep(couple_idx, transient_idx);
+
   event_init(&(curr_transient->event_id));
-  event_add(curr_transient->event_id,
-            yac_xml_get_source_timestep(couple_idx, transient_idx),
-            yac_xml_get_coupling_period(couple_idx, transient_idx),
-            time_unit,
+
+  event_add(curr_transient->event_id, timestep, period, time_unit,
             yac_xml_get_coupling_lag(couple_idx, transient_idx),
             reduction_operation,
             yac_xml_get_start_date(), yac_xml_get_end_date(), NULL );
@@ -608,9 +626,19 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
       get_local_domain_(local_domain_name, num_fields, coupling_fields),
       get_local_domain_(remote_domain_name, num_fields, coupling_fields)};
 
-    if (local_domains[0] == NULL && local_domains[1] == NULL)
+    if (local_domains[0] == NULL && local_domains[1] == NULL) {
+      fprintf ( stderr, "Search for domain name %s or %s in the following list failed.\n",
+                local_domain_name, remote_domain_name );
+      for (unsigned i = 0; i < num_fields; ++i) {
+        struct domain * domain = get_coupling_field_domain(coupling_fields[i]);
+        fprintf ( stderr, "- Field %d domain name: %s\n", i, get_domain_name(domain) );
+      }
+      fprintf ( stderr, "The domain name was generated from component and grid name.\n");
+      fprintf ( stderr, "Thus, either your domain name or grid name is inconsistent.\n");
+
       abort_message("ERROR: could not find matching local domain\n",
                     __FILE__, __LINE__);
+    }
 
     for (int i = 0; i < 2; ++i) {
 
@@ -751,7 +779,7 @@ void generate_component_pairs(unsigned num_components,
                             coupling_fields);
     }
   }
-  
+
   free(global_component_ids);
 
   couple_config.component_pairs =

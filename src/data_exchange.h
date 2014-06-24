@@ -17,12 +17,12 @@
  * The dimensions are usually used as follows: \n
  *    data[subdomain index][data point index]
  *
- * A bundled 2D data exchange is done via the following routines (the exchange is performed identically for each element of the bundle):
- * - \ref exchange_data_bundle_put
- * - \ref exchange_data_bundle_get
- * - \ref exchange_data_bundle_get_async
+ * A bundled 2D data exchange is done via the following routines (the exchange is performed identically for each element of the collection):
+ * - \ref exchange_data_collection_put
+ * - \ref exchange_data_collection_get
+ * - \ref exchange_data_collection_get_async
  * The dimensions are usually used as follows: \n
- *    data[bundle index][subdomain index][data point index]
+ *    data[collection index][subdomain index][data point index]
  *
  * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
@@ -158,33 +158,33 @@ void exchange_data_get_async(struct data_exchange exchange, double ** data);
  * sends data asynchronously
  *
  * @param[in] exchange data_exchange that defines to which processes which data needs to be sent
- * @param[in] bundle_size size of the bundle
+ * @param[in] collection_size size of the collection
  * @param[in] data the data which is to be sent
  */
-void exchange_data_bundle_put(struct data_exchange exchange, unsigned bundle_size, double *** data);
+void exchange_data_collection_put(struct data_exchange exchange, unsigned collection_size, double *** data);
 
 /**
  * receives data (routine is blocks until all data is received)
  *
  * @param[in] exchange data_exchange that defines to which processes which data needs to be sent
- * @param[in] bundle_size size of the bundle
+ * @param[in] collection_size size of the collection
  * @param[out] data arrays into which the received data is to be written
  */
-void exchange_data_bundle_get(struct data_exchange exchange, unsigned bundle_size, double *** data);
+void exchange_data_collection_get(struct data_exchange exchange, unsigned collection_size, double *** data);
 
 /**
  * receives data asynchronously \n
  * a call to \ref exchange_data_sync is required, to ensure that all data is received
  *
  * @param[in] exchange data_exchange that defines to which processes which data needs to be sent
- * @param[in] bundle_size size of the bundle
+ * @param[in] collection_size size of the collection
  * @param[out] data arrays into which the received data is to be written
  */
-void exchange_data_bundle_get_async(struct data_exchange exchange, unsigned bundle_size, double *** data);
+void exchange_data_collection_get_async(struct data_exchange exchange, unsigned collection_size, double *** data);
 
 /**
  * blocks until all previous asynchronous receives initiated \ref exchange_data_get_async
- * and \ref exchange_data_bundle_get_async are completed.
+ * and \ref exchange_data_collection_get_async are completed.
  *
  * @param[in] exchange data_exchange object
  */

@@ -48,6 +48,14 @@
 #include "math.h"
 #include "grid_cell.h"
 
+#ifndef  M_PI
+#define  M_PI        3.14159265358979323846264338327950288  /* pi */
+#endif
+
+#ifndef  M_PI_2
+#define  M_PI_2      1.57079632679489661923132169163975144  /* pi/2 */
+#endif
+
 #define EARTH_RADIUS 6371.2290
 
 static double const EarthRadius  = EARTH_RADIUS;
@@ -132,6 +140,7 @@ void get_grid_cell (struct grid * grid, unsigned cell_index,
  * @param[in] grid
  * @param[in] cell_index local cell index of the requested cell
  * @param[out] cell requested cell (grid_cell object has be initialised once before)
+ * @param[out] bnd_circle bounding circle of input cell
  * @see init_grid_cell
  */
 void get_grid_cell2 (struct grid * grid, unsigned cell_index, 

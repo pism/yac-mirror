@@ -18,14 +18,31 @@
 
 #include"mtime_time.h"
 
+#include "mtime_calendar.h"
 #include"mtime_iso8601.h"
-#include"mtime_datetime.h"
 
 /* Upto MilliSecond resolution supported. */
 
 
 /**
  * @brief Construct new Time using an ISO 8601 conforming string.
+ *
+ *
+ *         Strings of the following form are valid:
+ *      
+ *         Extended Format:
+ *			HH:MM:SS.SSS < .SSS can be of length 1-3>
+ *			HH:MM:SS
+ *			HH:MM
+ *			HH
+ *         
+ *         Basic Format:
+ *			HHMMSS.SSS  < .SSS can be of length 1-3>
+ *			HHMMSS
+ *			HHMM
+ *			HH		
+ *
+ *         In essence, strings follow the guidelines in ISO8601 standard (but do not support all formats).
  *
  * @param  ts
  *         A pointer to char. The string contains parameters with which Time is created.
@@ -37,17 +54,21 @@
 struct _time*
 newTime(const char* ts)
 {
-  if ((ts != NULL) && (getCalendarType()))
+  if ((ts != NULL) && (getCalendarType() && (strlen(ts) != 0)))
     {
       /* Convert ts to dts by appending dummy Date 0-01-01 for testing with verify_string_datetime(). */
       char* dts = (char*)calloc(MAX_DATETIME_STR_LEN,sizeof(char));
       if (dts == NULL )
         return NULL;
 
-      strcpy(dts, "0-01-01");
+      if (strstr(ts,":")) /* Extended Format.  */
+        strcpy(dts, "0000-01-01T");
+      else		  /* Basic Format.     */
+        strcpy(dts, "00000101T");
+
       strncat(dts, ts, MAX_DATETIME_STR_LEN - 8);
 
-      struct iso8601_datetime* isoDt = new_iso8601_datetime('+', 0, 0, 0, 0, 0, 0, 0, 'Z');
+      struct iso8601_datetime* isoDt = new_iso8601_datetime('+', 0, 0, 0, 0, 0, 0, 0);
       if (isoDt == NULL )
         {
           free(dts);
@@ -220,7 +241,7 @@ timeToString(struct _time* t, char* toStr)
   {
     memset(toStr,'\0',MAX_TIME_STR_LEN);
 
-    snprintf(toStr,MAX_TIME_STR_LEN,"%02d:%02d:%02d.%03dZ", t->hour, t->minute, t->second, t->ms);
+    snprintf(toStr,MAX_TIME_STR_LEN,"%02d:%02d:%02d.%03d", t->hour, t->minute, t->second, t->ms);
 
     return toStr;
   }

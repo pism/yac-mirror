@@ -59,7 +59,11 @@
 
 ///provides a string length for toString.
 #define MAX_CALENDAR_STR_LEN 			32
-
+#define MAX_DATETIME_STR_LEN 			32
+#define MAX_DATE_STR_LEN 			32
+#define MAX_TIME_STR_LEN 			32
+#define MAX_TIMEDELTA_STR_LEN 			32
+#define MAX_JULIANDAY_STR_LEN 			32
 
 struct _datetime;
 struct _julianday;

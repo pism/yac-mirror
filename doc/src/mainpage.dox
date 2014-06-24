@@ -104,32 +104,54 @@ the <em>cfortran.h</em> or, as an option, via the ISO-C standard.</p>
         \ref yac_cput                    <br />
         \ref yac_cget                    <br />
         \ref yac_cfinalize               <br />
+        \ref yac_cget_nbr_fields             <br />
+        \ref yac_cget_field_ids              <br />
+        \ref yac_cget_field_id_from_name     <br />
+        \ref yac_cget_field_name_from_id     <br />
+        \ref yac_cget_role_of_field_by_id    <br />
+        \ref yac_cget_role_of_field_by_name  <br />
+        \ref yac_cget_coupling_timestep_id   <br />
+        \ref yac_cget_coupling_timestep_name <br />
+        \ref yac_cget_model_timestep_id      <br />
+        \ref yac_cget_model_timestep_name    <br />
+        \ref yac_redirstdout                 <br />
+        \ref yac_abort_message               <br />
    </dd>
 </dl>
 
 <dl>
-   <dt style="text-decoration: underline;">Fortran User Interface in finterface.F90 and mo_yac_interface.F90</dt>
+   <dt style="text-decoration: underline;">Fortran User Interface in yac_finterface.F90 and mo_yac_finterface.F90</dt>
    <dd>
         \ref yac_finit                                                         <br />
         \ref yac_fget_localcomm                                                <br />
         \ref yac_fdef_subdomain                                                <br />
         \ref yac_fconnect_subdomains                                           <br />
-        \ref mo_yac_interface::yac_fdef_points "yac_fdef_points (*)"           <br />
+        \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)"          <br />
         \ref yac_fdef_point_connectivity                                       <br />
-        \ref mo_yac_interface::yac_fdef_elements "yac_fdef_elements (*)"       <br />
-        \ref mo_yac_interface::yac_fdef_mask "yac_fdef_mask (*)"               <br />
+        \ref mo_yac_finterface::yac_fdef_elements "yac_fdef_elements (*)"      <br />
+        \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"              <br />
         \ref yac_fdef_index_location                                           <br />
         \ref yac_fdef_field                                                    <br />
         \ref yac_fget_nbr_fields                                               <br />
         \ref yac_fget_field_ids                                                <br />
         \ref yac_fsearch                                                       <br />
-        \ref mo_yac_interface::yac_fput "yac_fput (*)"                         <br />
-        \ref mo_yac_interface::yac_fget "yac_fget (*)"                         <br />
+        \ref mo_yac_finterface::yac_fput "yac_fput (*)"                        <br />
+        \ref mo_yac_finterface::yac_fget "yac_fget (*)"                        <br />
         \ref yac_ffinalize                                                     <br />
+        \ref yac_fget_field_ids                                                <br />
+        \ref yac_fget_nbr_fields                                               <br />
+        \ref yac_fget_field_id_from_name                                       <br />
+        \ref yac_fget_field_name_from_id                                       <br />
+        \ref mo_yac_finterface::yac_fget_role_of_field "yac_fget_role_of_field (*)"         <br />
+        \ref mo_yac_finterface::yac_fget_model_timestep "yac_fget_model_timestep (*)"       <br />
+        \ref mo_yac_finterface::yac_fget_coupling_timestep "yac_fget_coupling_timestep (*)" <br />
+        \ref yac_abort_message                                                 <br />
+        \ref yac_redirstdout                                                   <br />
    </dd>
 </dl>
 
-Functions marked with (*) are overloaded with respect to the data type. See \ref mo_yac_interface.F90 for details.
+Functions marked with (*) are overloaded with respect to the data type. See
+\ref mo_yac_finterface.F90 for details.
 
 The user interface is detailed in the Doxygen documentation which is not repeated here.
 Rather we provide a brief explanation of the vocabulary that we use in the code which

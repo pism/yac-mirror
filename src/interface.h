@@ -5,7 +5,7 @@
  * ... currently with support of a Fortran user interface via \ref cfortran.h
  *
  * For a detailed description of the Fortran interface please see
- * \ref mo_yac_interface.F90 and \ref finterface.F90 
+ * \ref mo_yac_finterface.F90 and \ref yac_finterface.F90
  *
  * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
@@ -88,7 +88,7 @@
 */
 
      void yac_cdef_comp ( const char * comp_name,
-                           int * comp_id );
+                          int * comp_id );
 
 #ifdef __WITHOUT_ISO_C_BINDING
      FCALLSCSUB2 ( yac_cdef_comp, YAC_CDEF_COMP, yac_cdef_comp, STRING, PINT )
@@ -342,14 +342,14 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 
      \param field_id           - 
      \param nbr_hor_points     - 
-     \param nbr_vrt_bundles    - 
+     \param collection_size    -
      \param recv_field_        - receive buffer
      \param info               - returned info argument indicating the action performed
      \param ierror             - returned error
 */
      void yac_cget_ ( int const field_id,
                       int const nbr_hor_points,
-                      int const nbr_vrt_bundles,
+                      int const collection_size,
                       double *recv_field_,
                       int    *info,
                       int    *ierror );
@@ -360,7 +360,7 @@ FCALLSCSUB6 ( yac_cget_, YAC_CGET_, yac_cget_, INT, INT, INT, DOUBLEV, PINT, PIN
 
      void yac_cget ( int const field_id,
                      int const nbr_hor_points,
-                     int const nbr_vrt_bundles,
+                     int const collection_size,
                      double **recv_field,
                      int    *info,
                      int    *ierror );
@@ -371,18 +371,18 @@ FCALLSCSUB6 ( yac_cget_, YAC_CGET_, yac_cget_, INT, INT, INT, DOUBLEV, PINT, PIN
 
      \param field_id           - 
      \param nbr_hor_points     - 
-     \param nbr_vrt_bundles    - 
+     \param collection_size    -
      \param send_field_        - send buffer
      \param info               - returned info
      \param ierror             - returned error
 */
 
      void yac_cput_ ( int const field_id,
-		      int const nbr_hor_points,
-		      int const nbr_vrt_bundles,
-		      double *send_field_,
-            int    *info,
-		      int    *ierror );
+                      int const nbr_hor_points,
+                      int const collection_size,
+                      double *send_field_,
+                      int    *info,
+                      int    *ierror );
 
 #ifdef __WITHOUT_ISO_C_BINDING
 FCALLSCSUB5 ( yac_cput_, YAC_CPUT_, yac_cput_, INT, INT, INT, DOUBLEV, PINT, PINT )
@@ -390,7 +390,7 @@ FCALLSCSUB5 ( yac_cput_, YAC_CPUT_, yac_cput_, INT, INT, INT, DOUBLEV, PINT, PIN
 
      void yac_cput ( int const field_id,
                      int const nbr_hor_points,
-                     int const nbr_vrt_bundles,
+                     int const collection_size,
                      double *** const send_field,
                      int *info,
                      int *ierror );
@@ -416,9 +416,11 @@ void yac_csearch ( int nbr_comps,
 FCALLSCSUB5 ( yac_csearch, YAC_CSEARCH, yac_csearch, INT, INTV, INT, INTV, PINT )
 #endif
 
-/* -------------------------------------------------------------------------------- */
+/* --------------------------------------------------------------------------------
+           query routines
+   -------------------------------------------------------------------------------- */
 
-/** query routines
+/** query routine for number of coupling fields defined
 
      \param nbr_fields         - number of fields defined on the calling process
 
@@ -432,7 +434,7 @@ FCALLSCSUB1 ( yac_cget_nbr_fields, YAC_CGET_NBR_FIELDS, yac_cget_nbr_fields, PIN
 
 /* -------------------------------------------------------------------------------- */
 
-/** query routines
+/** query routine to get the list of field IDs for defined fields
 
      \param nbr_fields         - number of fields defined on the calling process
      \param field_ids          - list of delivered field IDs
@@ -445,3 +447,153 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids );
 FCALLSCSUB2 ( yac_cget_field_ids, YAC_CGET_FIELD_IDS, yac_cget_field_ids, INT, PINT )
 #endif
 
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get the field name for a given ID
+
+     \param field_name         - field name that has been given to yac_cdef_field
+     \param field_id           - ID as it has been provided by yac_cdef_field
+
+*/
+
+void yac_cget_field_id_from_name ( const char *field_name, int *field_id );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_field_name_by_id, YAC_CGET_FIELD_NAME_BY_ID, yac_cget_field_name_by_id, STRING, PINT )
+#endif
+
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get the field name for a given ID
+
+     \param field_id           - ID as provided by yac_cdef_field
+     \param field_name         - field name that has been given to yac_cdef_field
+
+*/
+
+void yac_cget_field_name_from_id ( int field_id, char *field_name );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_field_name_by_id, YAC_CGET_FIELD_NAME_BY_ID, yac_cget_field_name_by_id, INT, STRING )
+#endif
+
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get the requested send/recv operation for a given field ID
+
+     \param field_name         - field name as provided by yac_cdef_field
+     \param role               - NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+
+*/
+
+void yac_cget_role_of_field_by_name ( char * field_name, int *role );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_role_of_field_by_name, YAC_CGET_ROLE_OF_FIELD_BY_NAME, yac_cget_role_of_field_by_name, STRING, PINT )
+#endif
+
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get the requested send/recv operation for a given field ID
+
+     \param field_id           - ID as provided by yac_cdef_field
+     \param role               - NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+
+*/
+
+void yac_cget_role_of_field_by_id ( int field_id, int *role );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_role_of_field_by_id, YAC_CGET_ROLE_OF_FIELD_BY_ID, yac_cget_role_of_field_by_id, INT, PINT )
+#endif
+
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get coupling interval for a given field name
+
+     \param field_name         - field name as set in yac_cdef_field
+     \param timestep_string    - coupling time step as iso8601 string
+
+*/
+
+void yac_cget_coupling_timestep_name ( const char * field_name,
+		                               char *timestep_string );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_coupling_timestep_name, YAC_CGET_COUPLING_TIMESTEP_NAME, yac_cget_coupling_timestep_name, STRING, STRING )
+#endif
+
+/* ---------------------------------------------------------------------- */
+
+/** query routine to get coupling interval for a given field id
+
+     \param field_id           - field ID (as representative for a field name)
+     \param timestep_string    - coupling time step as iso8601 string
+
+*/
+
+void yac_cget_coupling_timestep_id ( const int field_id,
+		                             char *timestep_string );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_coupling_timestep_id, YAC_CGET_COUPLING_TIMESTEP_ID, yac_cget_coupling_timestep_id, INT, STRING )
+#endif
+
+/* -------------------------------------------------------------------------------- */
+
+/** query routine to get model time step for a given field name
+
+     \param field_name         - field name as set in yac_cdef_field
+     \param timestep_string    - model time step as iso8601 string
+
+*/
+
+void yac_cget_model_timestep_name ( const char * field_name,
+	  		                        char *timestep_string );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_model_timestep_name, YAC_CGET_MODEL_TIMESTEP_NAME, yac_cget_model_timestep_name, STRING, STRING )
+#endif
+
+/* -------------------------------------------------------------------------------- */
+
+/** query routine to get model time step for a given field id
+
+     \param field_id           - field ID (as representative for a field name)
+     \param timestep_string    - model time step as iso8601 string
+
+*/
+
+void yac_cget_model_timestep_id ( int field_id,
+  		                          char *timestep_string );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB2 ( yac_cget_model_timestep_id, YAC_CGET_MODEL_TIMESTEP_ID, yac_cget_model_timestep_id, INT, STRING )
+#endif
+
+/* --------------------------------------------------------------------------------
+           auxiliary routines
+   -------------------------------------------------------------------------------- */
+
+/** auxiliary routine
+
+ * @param  filestem   basename of stdout/stderr files
+ * @param  lenstr     significant length (without \0) of "filestem"
+ * @param  parallel   flag for direction of output
+                             parallel = 1 : Create single output files for each process
+                             otherwise    : Create output files only for process 0.
+                                           The output of other processes is not redirected.
+ * @param  my_pe      local rank
+ * @param  npes       total number of processes in set
+ * @param  ierror     return code
+                             = 0 : no error
+                             = 1 : error in malloc
+*/
+
+void yac_redirstdout ( char *filestem, int lenstr,
+                       int parallel, int my_pe,
+                       int npes, int *ierror );
+
+#ifdef __WITHOUT_ISO_C_BINDING
+FCALLSCSUB6 ( yac_redirstdout, YAC_REDIRSTDOUT, yac_redirstdout, STRING, INT, INT, INT, INT, PINT )
+#endif

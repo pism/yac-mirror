@@ -3,7 +3,7 @@ AC_INIT([yac],[0.0.1],[hanke@dkrz.de])
 AC_CONFIG_SRCDIR([src/grid.c])
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
-AM_INIT_AUTOMAKE([1.10.1 foreign])
+AM_INIT_AUTOMAKE([1.10.1 foreign subdir-objects])
 AM_MAINTAINER_MODE
 AC_CONFIG_HEADER([include/config.h])
 
@@ -191,7 +191,8 @@ AC_CONFIG_FILES([input/coupling.xml 		    \
 	input/couple_config_test_3.xml				\
 	input/couple_config_test_4.xml				\
 	input/couple_config_test_5.xml				\
-	input/coupling_toy.xml				    \
+	input/coupling_toy.xml				        \
+	input/coupling_aquaplanet.xml              \
 	input/coupling_icon.xml],[as_dir=examples; as_fn_mkdir_p examples
 as_dir=tests; as_fn_mkdir_p
 ln -s -f ../"$ac_file" examples/

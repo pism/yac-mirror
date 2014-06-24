@@ -1291,7 +1291,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
       unsigned points_idx = method_conserv->points_idx;
 
       int use_mask = method_conserv->use_source_mask &&
-    		         (masks != NULL) && (masks[src_subdomain_idx] != NULL) &&
+                     (masks != NULL) && (masks[src_subdomain_idx] != NULL) &&
                      (masks[src_subdomain_idx][points_idx] != NULL);
 
       for ( j = 0; j < num_overlapping_src_cells; ++j ) {

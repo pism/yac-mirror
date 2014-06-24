@@ -17,12 +17,6 @@
 #include <time.h>
 
 #include "mtime_date.h"
-
-#include "mtime_julianDay.h"
-#include "mtime_time.h"
-#include "mtime_calendar.h"
-#include "mtime_timedelta.h"
-#include "mtime_datetime.h"
 #include "mtime_iso8601.h"
 
 /* MIN allowed year : -2147483648
@@ -32,11 +26,26 @@
 /**
  * @brief Construct new Date using an ISO 8601 conforming string. 
  *
- * MAX allowed year = 2147483647 and MIN allowed year = -2147483648.
+ * 	  MAX allowed year = 2147483647 and MIN allowed year = -2147483648.
  *
  * @param  ds
  *         A pointer to char. The string should contain parameters with which Date object is to be created.
  *	   A string literal can be accepted.
+ * 
+ *         Strings of the following form are valid:
+ *      
+ *         Extended Format:
+ *              +/-([Y]+)-MM-DD  <[Y]+ stands for year can be of any char length (>= 1) 
+ *                                                      but must be in range: [MIN allowed year, MAX allowed year]. Sign can be +/- or '' aliasing +>
+ *              +/-([Y]+)-MM
+ *         
+ *         Basic Format:
+ *              +/-YYYYMMDD     < Note that Year is 4 char long. Sign can be +/- or '' aliasing +>
+ *   
+ *
+ *         In essence, strings follow the guidelines in ISO8601 standard (but do not support all formats).
+ *
+ *
  * @return d
  *         A pointer to an initialized date object. 
  */
@@ -47,7 +56,7 @@ newDate(const char* ds)
   if ((ds != NULL) && (getCalendarType()))
     {
       /* Intialize a dummy ISO8601 object. */
-      struct iso8601_datetime* isoDt = new_iso8601_datetime('+', 0, 0, 0, 0, 0, 0, 0, 'Z');
+      struct iso8601_datetime* isoDt = new_iso8601_datetime('+', 0, 0, 0, 0, 0, 0, 0);
       if (isoDt == NULL)
         return NULL ;
 
@@ -154,85 +163,6 @@ deallocateDate(struct _date* d)
     }
 }
 
-
-/*
- * NOTE: Internal and not doxyfied.
- *
- * @brief Copy the contents of Date into a DateTime object.
- * 
- * Routine convertDateToDateTime copies the contents of date object into a datetime object 
- * and sets the time parameters to 0. For e.g A date 1999-12-01 can be copied into a DateTime
- * object resulting in 1999-12-01T00:00:00.000. This function can be used by Date objects
- * to get an equivalent DateTime object and then call routines supporting DateTime.
- *
- * @param  d
- *         A pointer to struct _date. Copy "FROM" date object.
- *
- * @param  dt_return
- *         A pointer to struct _datetime. Copy "TO" datetime object.
- *
- * @return dt_return
- *         A pointer to the copied datetime object.
- */
-
-struct _datetime *
-convertDateToDateTime(struct _date* d, struct _datetime* dt_return)
-{
-  if ((d != NULL) && (dt_return != NULL)){
-
-    dt_return->date.year 	= d->year;
-    dt_return->date.month 	= d->month;
-    dt_return->date.day 	= d->day;
-
-    /* Add dummy time. */
-    dt_return->time.hour 	= 0;
-    dt_return->time.minute 	= 0;
-    dt_return->time.second 	= 0;
-    dt_return->time.ms 		= 0;
-
-    return dt_return;
-  }
-  else
-    return NULL;
-}
-
-/*
- * Note: Internal and not doxyfied. 
- *
- * @brief Copy the contents of DateTime into a Date object.
- *
- * Routine convertDateTimeToDate copies the date elements of DateTime object(Year,Month,Day)
- * into a Date object and discards the time elements (Hour, minute, second, ms). For e.g 
- * A DateTime 1999-12-01T00:00:00.000 can be converted into a Date Object resulting in 
- * 1999-12-01. (This function is used to 'go-back-to' Date format! Date objects, which convert
- * to DateTime using the routine convertDateToDateTime can return to the original Date
- * format after relevant processing on the meta-DateTime object.)
- *
- * @param  dt
- *         A pointer to struct _datetime. Copy "FROM" datetime object.
- *
- * @param  d_return
- *         A pointer to struct _date. Copy "TO" date object.
- *
- * @return d_return
- *         A pointer to the copied date object.
- */
-
-struct _date *
-convertDateTimeToDate(struct _datetime* dt, struct _date* d_return)
-{
-  if ((dt != NULL) && (d_return != NULL)){
-
-    /* Copy Date elements. Discard Time elements. */
-    d_return->year = dt->date.year;
-    d_return->month = dt->date.month;
-    d_return->day = dt->date.day;
-
-    return d_return;
-  }
-  else
-    return NULL;
-}
 
 
 /**
@@ -381,7 +311,11 @@ dateToBasicString(struct _date* d, char* toStr)
   if ((d != NULL )&& ( toStr!=NULL ) ){
 
     memset(toStr,'\0',MAX_DATE_STR_LEN);
-    snprintf(toStr,MAX_DATE_STR_LEN,"%04d%02d%02d", (int)d->year, d->month, d->day); //TODO on LUIS: Should we block if year is >  9999 ?
+
+    if (d->year < 0)
+      snprintf(toStr,MAX_DATE_STR_LEN,"% 05d%02d%02d", (int)d->year, d->month, d->day); //TODO on LUIS: Should we block if year is >  9999 ?
+    else
+      snprintf(toStr,MAX_DATE_STR_LEN,"%04d%02d%02d", (int)d->year, d->month, d->day);
 
     return toStr;
   }

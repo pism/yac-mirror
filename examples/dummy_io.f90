@@ -1,0 +1,54 @@
+PROGRAM dummy_io
+
+  USE mpi
+
+  USE mo_yac_finterface, ONLY: yac_finit, yac_fget_localcomm, &
+       &                       yac_ffinalize, yac_redirstdout
+
+  IMPLICIT NONE
+
+  INTEGER, PARAMETER :: pd =  12
+  INTEGER, PARAMETER :: rd = 307
+
+  INTEGER, PARAMETER :: dp = SELECTED_REAL_KIND(pd,rd) !< double precision
+  INTEGER, PARAMETER :: wp = dp                        !< selected working precision
+
+  INTEGER, PARAMETER :: max_char_length = 132
+
+  CHARACTER(LEN=max_char_length) :: xml_filename
+  CHARACTER(LEN=max_char_length) :: xsd_filename
+  CHARACTER(LEN=max_char_length) :: comp_name
+
+  INTEGER :: i, info, ierror
+  INTEGER :: comp_id
+
+  INTEGER :: local_comm, npes, rank
+
+  CALL mpi_init (ierror)
+
+  ! Initialise the coupler
+  xml_filename = "coupling_aquaplanet.xml"
+  xsd_filename = "coupling.xsd"
+  CALL yac_finit ( xml_filename, xsd_filename )
+
+  ! Inform the coupler about what we are
+  comp_name = "dummy_io"
+  CALL yac_fdef_comp ( comp_name, comp_id )
+
+  CALL yac_fget_localcomm ( local_comm, comp_id )
+
+  CALL mpi_comm_rank ( local_comm, rank, ierror )
+  CALL mpi_comm_size ( local_comm, npes, ierror )
+
+  i = LEN_TRIM(comp_name)
+  CALL yac_redirstdout ( TRIM(comp_name), i, 1, rank, npes, ierror )
+
+  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
+
+  CALL yac_fsearch ( 1, comp_id, 0, 0, ierror )
+
+  CALL yac_ffinalize
+
+  CALL mpi_finalize (ierror)
+
+END PROGRAM dummy_io
