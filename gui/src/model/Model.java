@@ -324,6 +324,15 @@ public class Model {
 		}
 		return gridNames;
 	}
+	
+	public List<Integer> getCollectionSizeArray(Align align) {
+		List<Integer> colSizeArray = new ArrayList<Integer>();
+		for (TransientGridRef gridRef : getHalf(align).transientGridRefs) {
+			int collectionSize = gridRef.getCollectionSize();
+			colSizeArray.add(collectionSize);
+		}
+		return colSizeArray;
+	}
 
 	/**
 	 * Checks if the Transient at index is referenced more than once in the

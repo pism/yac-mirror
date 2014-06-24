@@ -170,11 +170,11 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			// <transient_grid_refs>
 			Map<Integer, TransientGridRef> transientGridRefs = 
 					new HashMap<Integer, TransientGridRef>();
-			transientGridRefs.put(1, new TransientGridRef(1, 1, 1));
-			transientGridRefs.put(2, new TransientGridRef(2, 2, 1));
-			transientGridRefs.put(3, new TransientGridRef(3, 3, 2));
-			transientGridRefs.put(4, new TransientGridRef(4, 4, 2));
-			transientGridRefs.put(5, new TransientGridRef(5, 4, 1));
+			transientGridRefs.put(1, new TransientGridRef(1, 1, 1, 2));
+			transientGridRefs.put(2, new TransientGridRef(2, 2, 1, 2));
+			transientGridRefs.put(3, new TransientGridRef(3, 3, 2, 2));
+			transientGridRefs.put(4, new TransientGridRef(4, 4, 2, 2));
+			transientGridRefs.put(5, new TransientGridRef(5, 4, 1, 2));
 			assertEquals(component.getTransientGridRefs(), transientGridRefs);
 
 			// <transients>
@@ -230,11 +230,11 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertEquals(component1.getSimulated(), "ocean");
 			Map<Integer, TransientGridRef> transientGridRefs = 
 					new HashMap<Integer, TransientGridRef>();
-			transientGridRefs.put(1, new TransientGridRef(1, 1, 1));
-			transientGridRefs.put(2, new TransientGridRef(2, 1, 2));
-			transientGridRefs.put(3, new TransientGridRef(3, 3, 3));
-			transientGridRefs.put(4, new TransientGridRef(4, 4, 4));
-			transientGridRefs.put(5, new TransientGridRef(5, 5, 5));
+			transientGridRefs.put(1, new TransientGridRef(1, 1, 1, 2));
+			transientGridRefs.put(2, new TransientGridRef(2, 1, 2, 2));
+			transientGridRefs.put(3, new TransientGridRef(3, 3, 3, 2));
+			transientGridRefs.put(4, new TransientGridRef(4, 4, 4, 2));
+			transientGridRefs.put(5, new TransientGridRef(5, 5, 5, 2));
 			assertEquals(component1.getTransientGridRefs(), transientGridRefs);
 			assertNull(component1.getTransients());
 			assertNull(component1.getGrids());
@@ -246,11 +246,11 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertTrue(component2.getModel().equals("..."));
 			assertTrue(component2.getSimulated().equals("atmosphere"));
 			transientGridRefs.clear();
-			transientGridRefs.put(1, new TransientGridRef(1, 1, 2));
-			transientGridRefs.put(2, new TransientGridRef(2, 2, 2));
-			transientGridRefs.put(3, new TransientGridRef(3, 3, 2));
-			transientGridRefs.put(4, new TransientGridRef(4, 4, 6));
-			transientGridRefs.put(5, new TransientGridRef(5, 5, 6));
+			transientGridRefs.put(1, new TransientGridRef(1, 1, 2, 2));
+			transientGridRefs.put(2, new TransientGridRef(2, 2, 2, 2));
+			transientGridRefs.put(3, new TransientGridRef(3, 3, 2, 2));
+			transientGridRefs.put(4, new TransientGridRef(4, 4, 6, 2));
+			transientGridRefs.put(5, new TransientGridRef(5, 5, 6, 2));
 			assertEquals(component2.getTransientGridRefs(), transientGridRefs);
 			assertNull(component2.getTransients());
 			assertNull(component2.getGrids());
@@ -262,10 +262,10 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertTrue(component3.getModel().equals("..."));
 			assertTrue(component3.getSimulated().equals("atmosphere"));
 			transientGridRefs.clear();
-			transientGridRefs.put(1, new TransientGridRef(1, 6, 2));
-			transientGridRefs.put(2, new TransientGridRef(2, 7, 2));
-			transientGridRefs.put(3, new TransientGridRef(3, 8, 2));
-			transientGridRefs.put(4, new TransientGridRef(4, 9, 6));
+			transientGridRefs.put(1, new TransientGridRef(1, 6, 2, 2));
+			transientGridRefs.put(2, new TransientGridRef(2, 7, 2, 2));
+			transientGridRefs.put(3, new TransientGridRef(3, 8, 2, 2));
+			transientGridRefs.put(4, new TransientGridRef(4, 9, 6, 2));
 			assertEquals(component3.getTransientGridRefs(), transientGridRefs);
 			assertNull(component3.getTransients());
 			assertNull(component3.getGrids());

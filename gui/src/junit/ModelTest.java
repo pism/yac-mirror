@@ -39,13 +39,13 @@ public class ModelTest extends Model {
 
 	// values to be expected
 	List<TransientGridRef> transientGridRefLeft = Arrays.asList(
-			new TransientGridRef(1, 1, 1), new TransientGridRef(2, 1, 2),
-			new TransientGridRef(3, 3, 3), new TransientGridRef(4, 4, 4),
-			new TransientGridRef(5, 5, 5));
+			new TransientGridRef(1, 1, 1, 2), new TransientGridRef(2, 1, 2, 2),
+			new TransientGridRef(3, 3, 3, 2), new TransientGridRef(4, 4, 4, 2),
+			new TransientGridRef(5, 5, 5, 2));
 	List<TransientGridRef> transientGridRefRight = Arrays.asList(
-			new TransientGridRef(1, 1, 2), new TransientGridRef(2, 2, 2),
-			new TransientGridRef(3, 3, 2), new TransientGridRef(4, 4, 6),
-			new TransientGridRef(5, 5, 6));
+			new TransientGridRef(1, 1, 2, 2), new TransientGridRef(2, 2, 2, 2),
+			new TransientGridRef(3, 3, 2, 2), new TransientGridRef(4, 4, 6, 2),
+			new TransientGridRef(5, 5, 6, 2));
 
 	/** Component validating to component.xsd */
 	private Component dummyComponent;

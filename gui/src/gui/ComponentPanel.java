@@ -70,17 +70,24 @@ public class ComponentPanel extends JPanel {
 		return (hasDefaultTitle && transientPanels.isEmpty());
 	}
 
-	public void loadTransientPanels(List<String> transientStandardNames,
-			List<String> gridNames) {
+	/**
+	 * 
+	 * TODO: refactoring: better to pass transient_grid_refs objects 
+	 * 
+	 * @param transientStandardNames
+	 * @param gridNames
+	 */
+	public void loadTransientPanels(List<String> transientStandardNames, List<String> gridNames,
+			List<Integer> collectionSizes) {
 		transientPanels.clear();
-		if (transientStandardNames.size() != gridNames.size()) {
-			ConsoleErrorHandler
-					.error("Lists transientStandardNames and gridNames are expected to be of equal size.");
+		if (transientStandardNames.size() != gridNames.size()
+				|| gridNames.size() != collectionSizes.size()) {
+			ConsoleErrorHandler.error("Lists transientStandardNames, gridNames and collectionSizes are expected to be of equal size.");
 			return;
 		}
 		for (int i = 0; i < transientStandardNames.size(); i++) {
-			TransientPanel panel = new TransientPanel(align, i,
-					transientStandardNames.get(i), gridNames.get(i));
+			TransientPanel panel = new TransientPanel(align, i, transientStandardNames.get(i), 
+					gridNames.get(i), collectionSizes.get(i));
 			transientPanels.put(i, panel);
 		}
 	}
@@ -123,12 +130,9 @@ public class ComponentPanel extends JPanel {
 		transientPanels.get(index).setChecked(checked);
 	}
 	
-	public Point getCheckBoxPosition(int index, 
-			ConnectionsGlassPane glassPane) {
-		Point positionOnSource = transientPanels.get(index)
-				.getCheckBoxPosition();
-		return getPointOnGlassPane(glassPane, transientPanels.get(index),
-				positionOnSource);
+	public Point getCheckBoxPosition(int index, ConnectionsGlassPane glassPane) {
+		Point positionOnSource = transientPanels.get(index).getCheckBoxPosition();
+		return getPointOnGlassPane(glassPane, transientPanels.get(index), positionOnSource);
 	}
 	
 	private static Point getPointOnGlassPane(ConnectionsGlassPane glassPane, 

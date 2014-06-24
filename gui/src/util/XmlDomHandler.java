@@ -126,7 +126,8 @@ public class XmlDomHandler {
 			int tr_id = Integer.parseInt(transientRefElement.getAttribute(Dom.Attribute.ID));
 			int idRef = Integer.parseInt(transientRefElement.getAttribute(Dom.Attribute.TRANSIENT_REF));
 			int usesGrid = Integer.parseInt(transientRefElement.getAttribute(Dom.Attribute.GRID_REF));
-			TransientGridRef transientGridRef = new TransientGridRef(tr_id, idRef, usesGrid);
+			int collectionSize = Integer.parseInt(transientRefElement.getAttribute(Dom.Attribute.COLLECTION_SIZE));
+			TransientGridRef transientGridRef = new TransientGridRef(tr_id, idRef, usesGrid, collectionSize);
 			transientGridRefs.put(tr_id, transientGridRef);
 		}
 
@@ -191,6 +192,8 @@ public class XmlDomHandler {
 			String simulated = componentElement.getElementsByTagName(Dom.SIMULATED).item(0)
 					.getTextContent();
 
+			//FIXME: copy-paste of reading "transient_grid_refs": here and buildComponent(); 
+			
 			// <transient_grid_refs>
 			NodeList transientNodes = componentElement.getElementsByTagName(Dom.TRANSIENT_GRID_REF);
 			Map<Integer, TransientGridRef> transientGridRefs = new HashMap<Integer, TransientGridRef>();
@@ -199,7 +202,8 @@ public class XmlDomHandler {
 				int tr_id = Integer.parseInt(transientRefElement.getAttribute(Dom.Attribute.ID));
 				int transientRef = Integer.parseInt(transientRefElement.getAttribute(Dom.Attribute.TRANSIENT_REF));
 				int gridRef = Integer.parseInt(transientRefElement.getAttribute(Dom.Attribute.GRID_REF));
-				TransientGridRef transientGridRef = new TransientGridRef(tr_id, transientRef, gridRef);
+				int collectionSize = Integer.parseInt(transientRefElement.getAttribute(Dom.Attribute.COLLECTION_SIZE));
+				TransientGridRef transientGridRef = new TransientGridRef(tr_id, transientRef, gridRef, collectionSize);
 				transientGridRefs.put(tr_id, transientGridRef);
 			}
 
@@ -476,6 +480,7 @@ public class XmlDomHandler {
 				// <transient_grid_refs>
 				Element transientGridRefsElement = doc.createElement(Dom.TRANSIENT_GRID_REFS);
 				componentElement.appendChild(transientGridRefsElement);
+				
 				Map<Integer, TransientGridRef> transientGridRefs = component.getTransientGridRefs();
 				List<TransientGridRef> transientGridRefList = new ArrayList<TransientGridRef>(
 						transientGridRefs.values());
@@ -484,13 +489,19 @@ public class XmlDomHandler {
 				for (TransientGridRef transientGridRef : transientGridRefList) {
 					Element transientGridRefElement = doc.createElement(Dom.TRANSIENT_GRID_REF);
 					transientGridRefsElement.appendChild(transientGridRefElement);
+					
 					int tgrId = transientGridRef.getId();
 					transientGridRefElement.setAttribute(Dom.Attribute.ID, String.valueOf(tgrId));
+					
 					int transientRef = transientGridRef.getTransientRef();
 					transientGridRefElement.setAttribute(Dom.Attribute.TRANSIENT_REF,
 							String.valueOf(transientRef));
+					
 					int gridRef = transientGridRef.getGridRef();
 					transientGridRefElement.setAttribute(Dom.Attribute.GRID_REF, String.valueOf(gridRef));
+					
+					int collectionSize = transientGridRef.getCollectionSize();
+					transientGridRefElement.setAttribute(Dom.Attribute.COLLECTION_SIZE, String.valueOf(collectionSize));
 				}
 			}
 

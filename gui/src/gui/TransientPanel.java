@@ -32,6 +32,7 @@ public class TransientPanel extends JPanel implements ActionListener {
 	private static final Color TRANSIENT_BACKGROUND = Color.white;
 	private static final int TRANSIENT_GAP = 5;
 	private static final String GRID_LABEL_PREFIX = "Grid: ";
+	private static final String COLL_SIZE_PREFIX = "collect. size: ";
 
 	private JCheckBox checkBox;
 
@@ -39,8 +40,8 @@ public class TransientPanel extends JPanel implements ActionListener {
 	private int index;
 	private GuiController guiController;
 
-	public TransientPanel(Align align, int index, String transientStandardName,
-			String gridName) {
+	public TransientPanel(Align align, int index, String transientStandardName, String gridName,
+			Integer collectionSize) {
 
 		// init members
 		this.index = index;
@@ -63,13 +64,16 @@ public class TransientPanel extends JPanel implements ActionListener {
 		
 		// label: grid name
 		JLabel gridLabel = new JLabel(GRID_LABEL_PREFIX + gridName);
-		gridLabel.setBorder(BorderFactory.createEmptyBorder(0, TRANSIENT_GAP,
-				0, TRANSIENT_GAP));
+		gridLabel.setBorder(BorderFactory.createEmptyBorder(0, TRANSIENT_GAP, 0, TRANSIENT_GAP));
 		
 		// checkbox
 		checkBox = new JCheckBox();
 		checkBox.setBackground(TRANSIENT_BACKGROUND);
 		checkBox.setEnabled(false);
+		
+		//collection_size
+		JLabel collSizeLabel = new JLabel(COLL_SIZE_PREFIX + collectionSize);
+		collSizeLabel.setBorder(BorderFactory.createEmptyBorder(0, TRANSIENT_GAP, 0, TRANSIENT_GAP));
 		
 		// arrange: left side
 		if (align.isLeft()) {
@@ -95,6 +99,13 @@ public class TransientPanel extends JPanel implements ActionListener {
 			c.gridx = 0;
 			c.gridy = 1;
 			basePanel.add(gridLabel, c);
+			
+			//collection_size
+			c.anchor = GridBagConstraints.LINE_START;
+			c.weightx = 1;
+			c.gridx = 0;
+			c.gridy = 2;
+			basePanel.add(collSizeLabel, c);
 		} 
 		
 		// arrange: right side
@@ -121,6 +132,13 @@ public class TransientPanel extends JPanel implements ActionListener {
 			c.gridx = 1;
 			c.gridy = 1;
 			basePanel.add(gridLabel, c);
+			
+			//collection_size
+			c.anchor = GridBagConstraints.LINE_START;
+			c.weightx = 1;
+			c.gridx = 1;
+			c.gridy = 2;
+			basePanel.add(collSizeLabel, c);
 		}
 
 		add(basePanel);
@@ -142,8 +160,7 @@ public class TransientPanel extends JPanel implements ActionListener {
 	@Deprecated
 	public void expand() {
 		JPanel expandingPanel = new JPanel();
-		expandingPanel.setLayout(new BoxLayout(expandingPanel,
-				BoxLayout.LINE_AXIS));
+		expandingPanel.setLayout(new BoxLayout(expandingPanel, BoxLayout.LINE_AXIS));
 		expandingPanel.setBackground(TRANSIENT_BACKGROUND);
 		JCheckBox checkBox = new JCheckBox();
 		checkBox.setBackground(TRANSIENT_BACKGROUND);

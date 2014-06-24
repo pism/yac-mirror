@@ -50,6 +50,7 @@ public class Dom {
 		public static final String ID = "id";
 		public static final String TRANSIENT_REF = "transient_ref";
 		public static final String GRID_REF = "grid_ref";
+		public static final String COLLECTION_SIZE = "collection_size";
 		public static final String TRANSIENT_STANDARD_NAME = "transient_standard_name";
 		public static final String ALIAS_NAME = "alias_name";
 		public static final String COMPONENT_ID = "component_id";

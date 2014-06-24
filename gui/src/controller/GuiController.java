@@ -220,8 +220,7 @@ public class GuiController {
 		}
 
 		if (componentFile == null) {
-			componentFile = XmlFileChooser
-					.chooseFileOpen(gui.getContentPanel());
+			componentFile = XmlFileChooser.chooseFileOpen(gui.getContentPanel());
 		}
 		// if file choosing dialog has been canceled by the user
 		if (componentFile == null) {
@@ -230,8 +229,7 @@ public class GuiController {
 
 		Component component;
 		try {
-			XmlDomHandler domHandler = new XmlDomHandler(
-					componentFile.getPath());
+			XmlDomHandler domHandler = new XmlDomHandler(componentFile.getPath());
 			component = domHandler.buildComponent();
 		} catch (XmlDomHandlerException e) {
 			ConsoleErrorHandler.error(e.getMessage());
@@ -338,8 +336,7 @@ public class GuiController {
 		// if target checkbox for couple
 		if (model.hasLastSelectedTransient(align.getOther())) {
 			Align sourceAlign = align.getOther(); // from there to here
-			int sourceIndex = model
-					.getLastSelectedTransientPanelIndex(sourceAlign);
+			int sourceIndex = model.getLastSelectedTransientPanelIndex(sourceAlign);
 			model.setConnection(sourceAlign, sourceIndex, index);
 			drawArrow(sourceAlign, align, sourceIndex, index);
 			resetLastSelectedTransientPanelIndices();
@@ -349,8 +346,7 @@ public class GuiController {
 		// if source checkbox
 		else {
 			// disable all but the ones with the same transient standard name
-			String transientStandardName = model.getTransientStandardName(
-					align, index);
+			String transientStandardName = model.getTransientStandardName(align, index);
 			disableAllCheckBoxesBut(align.getOther(), transientStandardName);
 			disableAllCheckBoxesBut(align, index);
 		}
@@ -486,9 +482,8 @@ public class GuiController {
 	private void updateGuiWithComponent(Align align) {
 		ComponentPanel componentPanel = gui.getComponentPanel(align);
 		componentPanel.setButtonTitle(model.getComponentName(align));
-		componentPanel.loadTransientPanels(
-				model.getTransientStandardNames(align),
-				model.getGridNames(align));
+		componentPanel.loadTransientPanels(model.getTransientStandardNames(align), 
+				model.getGridNames(align), model.getCollectionSizeArray(align));
 		componentPanel.repaint();
 	}
 
@@ -498,12 +493,10 @@ public class GuiController {
 		ComponentPanel componentPanelRight = gui.getComponentPanel(Align.RIGHT);
 		componentPanelLeft.setButtonTitle(model.getComponentName(Align.LEFT));
 		componentPanelRight.setButtonTitle(model.getComponentName(Align.RIGHT));
-		componentPanelLeft.loadTransientPanels(
-				model.getTransientStandardNames(Align.LEFT),
-				model.getGridNames(Align.LEFT));
-		componentPanelRight.loadTransientPanels(
-				model.getTransientStandardNames(Align.RIGHT),
-				model.getGridNames(Align.RIGHT));
+		componentPanelLeft.loadTransientPanels(model.getTransientStandardNames(Align.LEFT),
+				model.getGridNames(Align.LEFT), model.getCollectionSizeArray(Align.LEFT));
+		componentPanelRight.loadTransientPanels(model.getTransientStandardNames(Align.RIGHT),
+				model.getGridNames(Align.RIGHT), model.getCollectionSizeArray(Align.RIGHT));
 		componentPanelLeft.doLayout();
 		componentPanelRight.doLayout();
 		componentPanelLeft.repaint();
@@ -586,11 +579,9 @@ public class GuiController {
 	 *            LEFT or RIGHT
 	 * @param transientStandardName
 	 */
-	private void disableAllCheckBoxesBut(Align align,
-			String transientStandardName) {
+	private void disableAllCheckBoxesBut(Align align, String transientStandardName) {
 		for (int i = 0; i < model.getSize(align); i++) {
-			if (model.getTransientStandardName(align, i).equals(
-					transientStandardName)
+			if (model.getTransientStandardName(align, i).equals(transientStandardName)
 					&& !model.isConnected(align, i)) {
 				gui.getComponentPanel(align).setCheckBoxEnabled(i, true);
 			} else {
