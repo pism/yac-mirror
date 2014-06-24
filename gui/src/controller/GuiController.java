@@ -345,9 +345,10 @@ public class GuiController {
 
 		// if source checkbox
 		else {
-			// disable all but the ones with the same transient standard name
+			// disable all but the ones with the same transient standard name and the same col. size
 			String transientStandardName = model.getTransientStandardName(align, index);
-			disableAllCheckBoxesBut(align.getOther(), transientStandardName);
+			int collectionSize = model.getCollectionSize(align, index);
+			disableAllCheckBoxesBut(align.getOther(), transientStandardName, collectionSize);
 			disableAllCheckBoxesBut(align, index);
 		}
 
@@ -573,15 +574,17 @@ public class GuiController {
 
 	/**
 	 * Disables all CheckBoxes on side align but the ones that have the given
-	 * transient standard name.
+	 * transient standard name and collectionSize
 	 * 
 	 * @param align
 	 *            LEFT or RIGHT
 	 * @param transientStandardName
 	 */
-	private void disableAllCheckBoxesBut(Align align, String transientStandardName) {
+	private void disableAllCheckBoxesBut(Align align, String transientStandardName,
+			int collectionSize) {
 		for (int i = 0; i < model.getSize(align); i++) {
 			if (model.getTransientStandardName(align, i).equals(transientStandardName)
+					&& model.getCollectionSize(align, i) == collectionSize
 					&& !model.isConnected(align, i)) {
 				gui.getComponentPanel(align).setCheckBoxEnabled(i, true);
 			} else {

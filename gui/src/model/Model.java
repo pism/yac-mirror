@@ -395,7 +395,23 @@ public class Model {
 		int gridId = getHalf(align).transientGridRefs.get(index).getGridRef();
 		return coupling.getGrids().get(gridId).getAliasName();
 	}
-
+	
+	/**
+	 * Gets collection size parameter of TransientGridRef
+	 * at given index at given half.
+	 * 
+	 * @param align
+	 *            which half (LEFT or RIGHT)
+	 * @param index
+	 *            position in TransientGridRefs
+	 * @return collection size
+	 */
+	public int getCollectionSize(Align align, int index) {
+		checkIndex(align, index);
+		int collectionSize = getHalf(align).transientGridRefs.get(index).getCollectionSize();
+		return collectionSize;
+	}
+	
 	/**
 	 * Gets list of TransientGridRefs of given half. The list is sorted by
 	 * transient standard names of references Transients.
