@@ -776,7 +776,7 @@ SUBROUTINE dummy_io (result )
 
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
-  CALL yac_fsearch ( 1, comp_id, 0, 0, ierror )
+  CALL yac_fsearch ( 1, (/comp_id/), 0, (/0/), ierror )
 
   CALL yac_ffinalize
 

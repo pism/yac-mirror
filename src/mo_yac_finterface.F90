@@ -1048,9 +1048,9 @@ module mo_yac_finterface
      subroutine yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
 
        integer, intent (in)  :: nbr_comps             !< [IN]  number of components
-       integer, intent (in)  :: comp_ids(nbr_comps)   !< [IN]  list of component IDs 
+       integer, intent (in)  :: comp_ids(nbr_comps)   !< [IN]  list of component IDs
        integer, intent (in)  :: nbr_fields            !< [IN]  number of fields
-       integer, intent (in)  :: field_ids(nbr_fields) !< [IN]  list of field IDs 
+       integer, intent (in)  :: field_ids(nbr_fields) !< [IN]  list of field IDs
        integer, intent (out) :: ierror                !< [OUT] returned error handler
 
      end subroutine yac_fsearch
@@ -1066,9 +1066,9 @@ module mo_yac_finterface
        use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ), value :: nbr_comps            !< [IN]  number of components
-       integer ( kind=c_int )        :: comp_ids(nbr_comps)  !< [IN]  list of component IDs 
+       integer ( kind=c_int )        :: comp_ids(nbr_comps)  !< [IN]  list of component IDs
        integer ( kind=c_int ), value :: nbr_fields           !< [IN]  number of fields
-       integer ( kind=c_int )        :: field_ids(nbr_comps) !< [IN]  list of field IDs 
+       integer ( kind=c_int )        :: field_ids(nbr_comps) !< [IN]  list of field IDs
        integer ( kind=c_int )        :: ierror               !< [OUT] returned error handler
 
      end subroutine yac_csearch

@@ -195,7 +195,7 @@ subroutine yac_fdef_points_reg2d_r4 ( subdomain_id,  &
 
   call yac_cdef_points_reg2d ( subdomain_id, &
                                nbr_points,   &
-                               location,     & 
+                               location,     &
                                x_points,     &
                                y_points,     &
                                point_id )
@@ -606,7 +606,7 @@ subroutine yac_fdef_index_location ( subdomain_id,        &
                                  location,            &
                                  global_index,        &
                                  global_index_rank )
- 
+
 end subroutine yac_fdef_index_location
 
 ! ----------------------------- def_field -------------------------------
