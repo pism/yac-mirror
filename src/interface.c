@@ -802,7 +802,7 @@ void yac_cget ( int const field_id,
   cpl_field = unique_id_to_pointer(field_id);
 
   if ( collection_size != get_coupling_field_collection_size(cpl_field) )
-	    abort_message ( "ERROR: collection size does not match with xml.", __FILE__, __LINE__ );
+       abort_message ( "ERROR: collection size does not match with xml.", __FILE__, __LINE__ );
 
   if (get_coupling_field_exchange_type(cpl_field) != TARGET)
     return;
@@ -1026,12 +1026,12 @@ void yac_cput ( int const field_id,
 
     if ( action == RESTART ) {
 
-    	*info = RESTART;
-    	*ierr = 0;
+      *info = RESTART;
+      *ierr = 0;
 
-    	if ( num_points != NULL ) free(num_points);
+      if ( num_points != NULL ) free(num_points);
 
-    	return;
+      return;
     }
 
     /* ------------------------------------------------------------------
@@ -1050,7 +1050,7 @@ void yac_cput ( int const field_id,
     }
 
     struct field_interpolation * interpolation =
-    		get_coupling_field_put_op_interpolation(cpl_field, put_idx);
+      get_coupling_field_put_op_interpolation(cpl_field, put_idx);
 
     /* ------------------------------------------------------------------
        First deal with instant sends
@@ -1187,12 +1187,12 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_field_id_from_name ( const char *field_name,
-		                           int *field_id ) {
+                                   int *field_id ) {
 
   int i;
 
   for ( i = 0; i < nbr_defined_fields; ++i ) {
-	struct coupling_field * field = unique_id_to_pointer(list_of_field_ids[i]);
+    struct coupling_field * field = unique_id_to_pointer(list_of_field_ids[i]);
     if ( !strcmp(get_coupling_field_name(field),field_name) ) {
       *field_id = list_of_field_ids[i];
       break;
@@ -1207,7 +1207,7 @@ void yac_cget_field_id_from_name ( const char *field_name,
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_field_name_from_id ( int field_id,
-		                           char *field_name ) {
+                                   char *field_name ) {
 
   struct coupling_field * field;
   field = unique_id_to_pointer(field_id);
@@ -1252,7 +1252,7 @@ void yac_cget_role_of_field_by_name ( char *field_name, int *role ) {
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_coupling_timestep_name ( const char * field_name,
-		                               char *timestep_string ) {
+                                       char *timestep_string ) {
   int field_id;
   yac_cget_field_id_from_name ( field_name, &field_id );
   yac_cget_coupling_timestep_id ( field_id, timestep_string );
@@ -1263,14 +1263,14 @@ void yac_cget_coupling_timestep_name ( const char * field_name,
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_coupling_timestep_id ( int field_id,
-		                             char *timestep_string ) {
+                                     char *timestep_string ) {
 
   struct coupling_field * field;
   field = unique_id_to_pointer(field_id);
   int event_id;
 
   if ( field == NULL )
-	abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+    abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
 
   int role = get_coupling_field_exchange_type(field);
 
@@ -1293,7 +1293,7 @@ void yac_cget_coupling_timestep_id ( int field_id,
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_model_timestep_name ( const char * field_name,
-		                            char *timestep_string ) {
+                                    char *timestep_string ) {
   int field_id;
   yac_cget_field_id_from_name ( field_name, &field_id );
   yac_cget_model_timestep_id ( field_id, timestep_string );
@@ -1304,31 +1304,31 @@ void yac_cget_model_timestep_name ( const char * field_name,
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_model_timestep_id ( int field_id,
-  		                          char *timestep_string ) {
+                                  char *timestep_string ) {
 
- struct coupling_field * field;
- field = unique_id_to_pointer(field_id);
- int event_id;
+  struct coupling_field * field;
+  field = unique_id_to_pointer(field_id);
+  int event_id;
 
- if ( field == NULL )
-	abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+  if ( field == NULL )
+    abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
 
- int role = get_coupling_field_exchange_type(field);
+  int role = get_coupling_field_exchange_type(field);
 
- if ( role == SOURCE )
-   for (unsigned put_idx = 0; put_idx < get_coupling_field_num_puts(field);
-      ++put_idx)
-	     event_id = get_coupling_field_put_op_event_id(field, put_idx);
+  if ( role == SOURCE )
+    for (unsigned put_idx = 0; put_idx < get_coupling_field_num_puts(field);
+         ++put_idx)
+      event_id = get_coupling_field_put_op_event_id(field, put_idx);
 
- else if ( role == TARGET )
-   event_id = get_coupling_field_get_op_event_id(field);
+  else if ( role == TARGET )
+    event_id = get_coupling_field_get_op_event_id(field);
 
- char my_string[MAX_TIMEDELTA_STR_LEN];
+  char my_string[MAX_TIMEDELTA_STR_LEN];
 
- if ( role == SOURCE || role == TARGET )
-   strcpy(timestep_string,get_event_model_timestep(event_id,my_string));
+  if ( role == SOURCE || role == TARGET )
+    strcpy(timestep_string,get_event_model_timestep(event_id,my_string));
 
- return;
+  return;
 }
 
 
