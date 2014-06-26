@@ -683,6 +683,60 @@ subroutine yac_fput_r4 ( field_id,         &
 
 end subroutine yac_fput_r4
 
+subroutine yac_fput_r4_ptr ( field_id,         &
+     &                       collection_size,  &
+     &                       nbr_pointsets,    &
+     &                       nbr_subdomains,   &
+     &                       send_field,       &
+     &                       info,             &
+     &                       ierror )
+
+  use mo_yac_finterface, dummy => yac_fput_r4_ptr
+  use mo_yac_finterface, only : yac_r4_ptr, yac_r8_ptr, yac_fput_r8_ptr
+
+  integer, intent (in)     :: field_id        !< [IN] field identifier
+  integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
+  integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
+  integer, intent (in)     :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids
+                                              !<      from corresponding
+                                              !<      yac_fconnect_subdomains call
+  type(yac_r4_ptr), intent (in) :: send_field(nbr_pointsets, nbr_subdomains, &
+    &                                         collection_size)
+                                              !< [IN] returned field
+  integer, intent (out)    :: info            !< [OUT] returned info
+  integer, intent (out)    :: ierror          !< [OUT] returned error
+
+  integer :: i, j, k
+  type(yac_r8_ptr) :: send_field_r8(nbr_pointsets, nbr_subdomains, &
+    &                               collection_size)
+
+  do i = 1, collection_size
+    do j = 1, nbr_subdomains
+      do k = 1, nbr_pointsets
+        allocate(send_field_r8(k, j, i)%p(SIZE(send_field(k, j, i)%p)))
+        send_field_r8(k, j, i)%p = dble(send_field(k, j, i)%p)
+      end do
+    end do
+  end do
+
+  call yac_fput_r8_ptr ( field_id,         &
+     &                   collection_size,  &
+     &                   nbr_pointsets,    &
+     &                   nbr_subdomains,   &
+     &                   send_field_r8,    &
+     &                   info,             &
+     &                   ierror )
+
+  do i = 1, collection_size
+    do j = 1, nbr_subdomains
+      do k = 1, nbr_pointsets
+        deallocate(send_field_r8(k, j, i)%p)
+      end do
+    end do
+  end do
+
+end subroutine yac_fput_r4_ptr
+
 subroutine yac_fput_single_domain_r4 ( field_id,         &
      &                                 nbr_hor_points,   &
      &                                 collection_size,  &
@@ -758,6 +812,50 @@ subroutine yac_fput_r8 ( field_id,         &
      &             ierror )
 
 end subroutine yac_fput_r8
+
+subroutine yac_fput_r8_ptr ( field_id,         &
+     &                       collection_size,  &
+     &                       nbr_pointsets,    &
+     &                       nbr_subdomains,   &
+     &                       send_field,       &
+     &                       info,             &
+     &                       ierror )
+
+  use mo_yac_finterface, dummy => yac_fput_r8_ptr
+  use mo_yac_finterface, only: yac_r8_ptr
+  use iso_c_binding, only: c_ptr, c_loc
+
+  integer, intent (in)     :: field_id        !< [IN] field identifier
+  integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
+  integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
+  integer, intent (in)     :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids
+                                              !<      from corresponding
+                                              !<      yac_fconnect_subdomains call
+  type(yac_r8_ptr), intent (in) :: send_field(nbr_pointsets, nbr_subdomains, &
+    &                                         collection_size)
+                                              !< [IN] returned field
+  integer, intent (out)    :: info            !< [OUT] returned info
+  integer, intent (out)    :: ierror          !< [OUT] returned error
+
+  integer :: i, j, k
+  type(c_ptr) :: send_field_(nbr_pointsets, nbr_subdomains, collection_size)
+
+  do i = 1, collection_size
+    do j = 1, nbr_subdomains
+      do k = 1, nbr_pointsets
+
+        send_field_(k, j, i) = c_loc(send_field(k, j, i)%p(1))
+      end do
+    end do
+  end do
+
+  call yac_cput_ptr_ ( field_id,         &
+     &                 collection_size,  &
+     &                 send_field_,      &
+     &                 info,             &
+     &                 ierror )
+
+end subroutine yac_fput_r8_ptr
 
 subroutine yac_fput_single_domain_r8 ( field_id,         &
      &                                 nbr_hor_points,   &

@@ -85,6 +85,20 @@ module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
+  !!   pointer data types
+  !!
+  !----------------------------------------------------------------------
+
+  type yac_r4_ptr
+    real, pointer :: p(:)
+  end type yac_r4_ptr
+
+  type yac_r8_ptr
+    double precision, pointer :: p(:)
+  end type yac_r8_ptr
+
+  !----------------------------------------------------------------------
+  !>
   !!   Fortran2C interface for yac collective routines
   !!
   !----------------------------------------------------------------------
@@ -798,6 +812,30 @@ module mo_yac_finterface
 
      end subroutine yac_fput_r4
 
+     subroutine yac_fput_r4_ptr ( field_id,         &
+          &                       collection_size,  &
+          &                       nbr_pointsets,    &
+          &                       nbr_subdomains,   &
+          &                       send_field,       &
+          &                       info,             &
+          &                       ierror )
+
+       import :: yac_r4_ptr
+
+       integer, intent (in)     :: field_id        !< [IN] field identifier
+       integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
+       integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
+       integer, intent (in)     :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids
+                                                   !<      from corresponding
+                                                   !<      yac_fconnect_subdomains call
+       type(yac_r4_ptr), intent (in) :: send_field(nbr_pointsets, nbr_subdomains, &
+         &                                         collection_size)
+                                                   !< [IN] returned field
+       integer, intent (out)    :: info            !< [OUT] returned info
+       integer, intent (out)    :: ierror          !< [OUT] returned error
+
+     end subroutine yac_fput_r4_ptr
+
      subroutine yac_fput_single_domain_r4 ( field_id,         &
                                             nbr_hor_points,   &
                                             collection_size,  &
@@ -840,6 +878,30 @@ module mo_yac_finterface
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fput_r8
+
+     subroutine yac_fput_r8_ptr ( field_id,         &
+          &                       collection_size,  &
+          &                       nbr_pointsets,    &
+          &                       nbr_subdomains,   &
+          &                       send_field,       &
+          &                       info,             &
+          &                       ierror )
+
+         import :: yac_r8_ptr
+
+         integer, intent (in)     :: field_id        !< [IN] field identifier
+         integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
+         integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
+         integer, intent (in)     :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids
+                                                     !<      from corresponding
+                                                     !<      yac_fconnect_subdomains call
+         type(yac_r8_ptr), intent (in) :: send_field(nbr_pointsets, nbr_subdomains, &
+           &                                         collection_size)
+                                                     !< [IN] returned field
+         integer, intent (out)    :: info            !< [OUT] returned info
+         integer, intent (out)    :: ierror          !< [OUT] returned error
+
+     end subroutine yac_fput_r8_ptr
 
      subroutine yac_fput_single_domain_r8 ( field_id,         &
                                             nbr_hor_points,   &
