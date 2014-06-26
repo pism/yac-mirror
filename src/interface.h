@@ -317,7 +317,6 @@
                       int    *ierror );
 
      void yac_cput ( int const field_id,
-                     int const nbr_hor_points,
                      int const collection_size,
                      double *** const send_field,
                      int *info,

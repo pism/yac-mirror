@@ -846,7 +846,7 @@ void yac_cput_ ( int const field_id,
      to pass the pointer. Upon return the real data should have been saved by
      the comm_bsend of the MPI if not already communicated to the remote process */
 
-  yac_cput ( field_id, nbr_hor_points, collection_size, send_field_, info, ierr );
+  yac_cput ( field_id, collection_size, send_field_, info, ierr );
 
   for (i = 0; i < num_subdomains; ++i)
     free(send_field_[i]);
@@ -858,7 +858,6 @@ void yac_cput_ ( int const field_id,
 /* ---------------------------------------------------------------------- */
 
 void yac_cput ( int const field_id,
-                int const nbr_hor_points,
                 int const collection_size,
                 double ***send_field,   // send_field[nSubdomains][nPointSets][Points]
                 int    *info,
@@ -878,7 +877,7 @@ void yac_cput ( int const field_id,
   cpl_field = unique_id_to_pointer(field_id);
 
   if ( collection_size != get_coupling_field_collection_size(cpl_field) )
-	    abort_message ( "ERROR: collection size does not match with xml.", __FILE__, __LINE__ );
+    abort_message ( "ERROR: collection size does not match with xml.", __FILE__, __LINE__ );
 
   int num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
   int num_pointsets = get_coupling_field_num_pointsets(cpl_field);

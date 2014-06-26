@@ -323,11 +323,11 @@ int dummy_atmosphere () {
   for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 10.2;
   point_set_data[0] = buffer;
 #ifdef send_bundles
-  yac_cput ( field_id[0], nbr_cells, 2, send_buffer, &info, &ierror );
+  yac_cput ( field_id[0], 2, send_buffer, &info, &ierror );
   if ( info > 0 ) printf ( "atmosphere CPL TAUX 1 %f \n", buffer[0*nbr_cells+0]);
   if ( info > 0 ) printf ( "atmosphere CPL TAUX 2 %f \n", buffer[1*nbr_cells+0]);
 #else
-  yac_cput ( field_id[0], nbr_cells, 1, send_buffer, &info, &ierror );
+  yac_cput ( field_id[0], 1, send_buffer, &info, &ierror );
   if ( info > 0 ) printf ( "atmosphere CPL TAUX 1 %f \n", buffer[0*nbr_cells+0]);
 #endif
 
@@ -336,11 +336,11 @@ int dummy_atmosphere () {
   for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 20.2;
   point_set_data[0] = buffer;
 #ifdef send_bundles
-  yac_cput ( field_id[1], nbr_cells, 2, send_buffer, &info, &ierror );
+  yac_cput ( field_id[1], 2, send_buffer, &info, &ierror );
   if ( info > 0 ) printf ( "atmosphere CPL TAUY 1 %f \n", buffer[0*nbr_cells+0]);
   if ( info > 0 ) printf ( "atmosphere CPL TAUY 2 %f \n", buffer[1*nbr_cells+0]);
 #else
-  yac_cput ( field_id[1], nbr_cells, 1, send_buffer, &info, &ierror );
+  yac_cput ( field_id[1], 1, send_buffer, &info, &ierror );
   if ( info > 0 ) printf ( "atmosphere CPL TAUY 1 %f \n", buffer[0*nbr_cells+0]);
 #endif
 
@@ -350,9 +350,9 @@ int dummy_atmosphere () {
   for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 30.3;
   point_set_data[0] = buffer;
 #ifdef send_bundles
-  yac_cput ( field_id[2], nbr_cells, 3, send_buffer, &info, &ierror );
+  yac_cput ( field_id[2], 3, send_buffer, &info, &ierror );
 #else
-  yac_cput ( field_id[2], nbr_cells, 1, send_buffer, &info, &ierror );
+  yac_cput ( field_id[2], 1, send_buffer, &info, &ierror );
 #endif
 
   // surface temperature
@@ -360,7 +360,7 @@ int dummy_atmosphere () {
   for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 40.1;
   point_set_data[0] = buffer;
 
-  yac_cput ( field_id[3], nbr_cells, 1, send_buffer, &info, &ierror );
+  yac_cput ( field_id[3], 1, send_buffer, &info, &ierror );
 
   // total heat flux
 
@@ -371,9 +371,9 @@ int dummy_atmosphere () {
 
   point_set_data[0] = buffer;
 #ifdef send_bundles
-  yac_cput ( field_id[4], nbr_cells, 4, send_buffer, &info, &ierror );
+  yac_cput ( field_id[4], 4, send_buffer, &info, &ierror );
 #else
-  yac_cput ( field_id[4], nbr_cells, 1, send_buffer, &info, &ierror );
+  yac_cput ( field_id[4], 1, send_buffer, &info, &ierror );
 #endif
 
   // ice temperatures and melt potential
@@ -384,9 +384,9 @@ int dummy_atmosphere () {
   for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 60.4;
   point_set_data[0] = buffer;
 #ifdef send_bundles
-  yac_cput ( field_id[5], nbr_cells, 4, send_buffer, &info, &ierror );
+  yac_cput ( field_id[5], 4, send_buffer, &info, &ierror );
 #else
-  yac_cput ( field_id[5], nbr_cells, 1, send_buffer, &info, &ierror );
+  yac_cput ( field_id[5], 1, send_buffer, &info, &ierror );
 #endif
 
   //
@@ -601,7 +601,7 @@ int dummy_ocean () {
   for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 110.1;
   point_set_data[0] = buffer;
 
-  yac_cput ( field_id[6], nbr_cells, 1, send_buffer, &info, &ierror );
+  yac_cput ( field_id[6], 1, send_buffer, &info, &ierror );
   if ( info > 0 ) printf ( "ocean CPL SST %f \n", buffer[0*nbr_cells+0]);
 
   // zonal velocity
@@ -609,7 +609,7 @@ int dummy_ocean () {
   for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 120.1;
   point_set_data[0] = buffer;
 
-  yac_cput ( field_id[7], nbr_cells, 1, send_buffer, &info, &ierror );
+  yac_cput ( field_id[7], 1, send_buffer, &info, &ierror );
   if ( info > 0 ) printf ( "ocean CPL U %f \n", buffer[0*nbr_cells+0]);
 
   // meridional velocity
@@ -617,7 +617,7 @@ int dummy_ocean () {
   for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 130.1;
   point_set_data[0] = buffer;
 
-  yac_cput ( field_id[8], nbr_cells, 1, send_buffer, &info, &ierror );
+  yac_cput ( field_id[8], 1, send_buffer, &info, &ierror );
   if ( info > 0 ) printf ( "ocean CPL V %f \n", buffer[0*nbr_cells+0]);
 
   // Ice thickness, concentration, T1 and T2
@@ -629,9 +629,9 @@ int dummy_ocean () {
   for ( i = 0; i < nbr_cells; ++i ) buffer[4*nbr_cells+i] = 140.5;
   point_set_data[0] = buffer;
 #ifdef send_bundles
-  yac_cput ( field_id[9], nbr_cells, 5, send_buffer, &info, &ierror );
+  yac_cput ( field_id[9], 5, send_buffer, &info, &ierror );
 #else
-  yac_cput ( field_id[9], nbr_cells, 1, send_buffer, &info, &ierror );
+  yac_cput ( field_id[9], 1, send_buffer, &info, &ierror );
 #endif
   if ( info > 0 ) {
     if ( info > 0 ) printf ( "ocean CPL ice 1 %f \n", buffer[0*nbr_cells+0]);
