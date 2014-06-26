@@ -147,10 +147,6 @@ AM_FCFLAGS = -I$(srcdir)/../src/xml
 
 AM_CFLAGS = -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include $(XML2_C_INCLUDE)
 
-if ! use_iso_c_fortran
-AM_FCFLAGS += $(FPP_DEFOPT)__WITHOUT_ISO_C_BINDING
-endif
-
 if USE_MPI
 AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI $(MPI_FC_INCLUDE)
 AM_CFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)

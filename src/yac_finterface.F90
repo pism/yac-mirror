@@ -96,20 +96,14 @@
 
 subroutine yac_finit ( xml_filename, schema_filename )
 
-#ifndef __WITHOUT_ISO_C_BINDING
   use, intrinsic :: iso_c_binding, only : c_null_char
-#endif
   use mo_yac_finterface, dummy => yac_finit
 
   character(len=YAC_MAX_CHARLEN), intent(in) :: xml_filename
   character(len=YAC_MAX_CHARLEN), intent(in) :: schema_filename
 
-#ifndef __WITHOUT_ISO_C_BINDING
   call yac_cinit ( TRIM(xml_filename)    // c_null_char, &
                    TRIM(schema_filename) // c_null_char )
-#else
-  call yac_cinit ( TRIM(xml_filename), TRIM(schema_filename) )
-#endif
 
 end subroutine yac_finit
 
@@ -127,44 +121,30 @@ end subroutine yac_ffinalize
 
 subroutine yac_fdef_comp ( comp_name, comp_id )
 
-#ifndef __WITHOUT_ISO_C_BINDING
   use, intrinsic :: iso_c_binding, only : c_null_char
-#endif
   use mo_yac_finterface, dummy => yac_fdef_comp
 
   character(len=YAC_MAX_CHARLEN), intent(in) :: comp_name  !< [IN]  component name
   integer, intent(out)                       :: comp_id    !< [OUT] returned handle to the component
 
-#ifndef __WITHOUT_ISO_C_BINDING
   call yac_cdef_comp ( TRIM(comp_name) // c_null_char, comp_id )
-#else
-  call yac_cdef_comp ( TRIM(comp_name), comp_id )
-#endif
+
 end subroutine yac_fdef_comp
 
 ! ------------------------ def_subdomain ------------------------------------
 
 subroutine yac_fdef_subdomain ( comp_id, grid_name, subdomain_id )
 
-#ifndef __WITHOUT_ISO_C_BINDING
   use, intrinsic :: iso_c_binding, only : c_null_char
-#endif
   use mo_yac_finterface, dummy => yac_fdef_subdomain
 
   integer, intent(in)                        :: comp_id      !< [IN]  component identifier
   character(len=YAC_MAX_CHARLEN), intent(in) :: grid_name    !< [IN]  grid name
   integer, intent(out)                       :: subdomain_id !< [OUT] returned handle to the subdomain
 
-#ifndef __WITHOUT_ISO_C_BINDING
   call yac_cdef_subdomain ( comp_id,                        &
                             TRIM(grid_name) // c_null_char, &
                             subdomain_id )
-#else
-  call yac_cdef_subdomain ( comp_id,         &
-                            TRIM(grid_name), &
-                            subdomain_id )
-#endif
-
 
 end subroutine yac_fdef_subdomain
 
@@ -639,9 +619,7 @@ subroutine yac_fdef_field ( field_name,               &
                             num_points_per_subdomain, &
                             field_id )
 
-#ifndef __WITHOUT_ISO_C_BINDING
   use, intrinsic :: iso_c_binding, only : c_null_char
-#endif
   use mo_yac_finterface, dummy => yac_fdef_field
 
   !
@@ -655,7 +633,6 @@ subroutine yac_fdef_field ( field_name,               &
   integer, intent (in)  :: num_points_per_subdomain !< [IN] number of pointsets per subdomain
   integer, intent (out) :: field_id                 !< [OUT] returned field handle
 
-#ifndef __WITHOUT_ISO_C_BINDING
   call yac_cdef_field ( TRIM(field_name) // c_null_char, &
                         component_id,                    &
                         domain_id,                       &
@@ -663,16 +640,6 @@ subroutine yac_fdef_field ( field_name,               &
                         mask_ids,                        &
                         num_points_per_subdomain,        &
                         field_id )
-#else
-  call yac_cdef_field ( TRIM(field_name),         &
-                        component_id,             &
-                        domain_id,                &
-                        point_ids,                &
-                        mask_ids,                 &
-                        num_points_per_subdomain, &
-                        field_id )
-
-#endif
 
 end subroutine yac_fdef_field
 

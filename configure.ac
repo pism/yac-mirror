@@ -21,7 +21,7 @@ ACX_FORTRAN_CHECK_MODULE([ISO_C_BINDING], [integer(c_int) :: a])
 AM_CONDITIONAL([use_iso_c_fortran],
   [test x"$acx_cv_fortran_have_module_ISO_C_BINDING" = xyes])
 AS_IF([test x"$acx_cv_fortran_have_module_ISO_C_BINDING" != xyes],
-  [AC_DEFINE([__WITHOUT_ISO_C_BINDING],,[Fortran ISO C module is working])])
+  [AC_MSG_FAILURE([ISO_C_BINDING is not supported by the chosen Fortran compiler!])])
 AC_PROG_RANLIB
 
 # MPI check
@@ -164,7 +164,7 @@ neither C nor Fortran version can be linked.])])
    LAPACK_C_LIB=$LAPACK_FC_LIB])
 
 dnl
-dnl check whether cfortran.h works
+dnl check whether cfortran.h works, still required if lapacke is not available.
 dnl
 ACX_FIND_CFORTRAN_DEF
 ACX_XLF_QEXTNAME_ADD_APPENDUS

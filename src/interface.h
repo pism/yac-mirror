@@ -2,8 +2,6 @@
  * @file interface.h
  * @brief C User Interface
  *
- * ... currently with support of a Fortran user interface via \ref cfortran.h
- *
  * For a detailed description of the Fortran interface please see
  * \ref mo_yac_finterface.F90 and \ref yac_finterface.F90
  *
@@ -46,10 +44,6 @@
 #ifdef USE_MPI
 #include <mpi.h>
 #endif
-#ifdef __WITHOUT_ISO_C_BINDING
-#include "cfortran.h"
-#endif
-
 
 /* -----------------------------------------------------------------------------
 
@@ -63,10 +57,6 @@
      void yac_init ( const char * xml_filename, const char * schema_filename ) ;
      void yac_cinit ( const char * xml_filename, const char * schema_filename );
 
-#ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB2 ( yac_init, YAC_INIT, yac_init, STRING, STRING )
-#endif
-
 /* -------------------------------------------------------------------------------- */
 
 /** Finalisation
@@ -74,10 +64,6 @@
 */
      void yac_finalize ();
      void yac_cfinalize ();
-
-#ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB0 ( yac_finalize, YAC_FINALIZE, yac_finalize )
-#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -89,10 +75,6 @@
 
      void yac_cdef_comp ( const char * comp_name,
                           int * comp_id );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB2 ( yac_cdef_comp, YAC_CDEF_COMP, yac_cdef_comp, STRING, PINT )
-#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -106,10 +88,6 @@
      void get_localcomm ( MPI_Fint *local_communicator, int comp_id );
 #else
      void get_localcomm ( int *local_communicator, int comp_id );
-#endif
-
-#ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB2 ( get_localcomm, GET_LOCALCOMM, get_localcomm, PINT, INT )
 #endif
 
 #ifdef USE_MPI
@@ -131,12 +109,6 @@
                                const char * subdomain_name,
                                int * subdomain_id );
 
-#ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB3 ( yac_cdef_subdomain, YAC_CDEF_SUBDOMAIN, yac_cdef_subdomain, INT, STRING, PINT )
-#endif
-
-
-
 /* -------------------------------------------------------------------------------- */
 
 /** Connect grid elements
@@ -151,11 +123,6 @@
                                     int const nbr_subdomain_ids,
                                     int const *subdomain_ids,
                                     int * domain_id );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB4 ( yac_cconnect_subdomains, YAC_CCONNECT_SUBDOMAINS, yac_cconnect_subdomains, INT, INT, INTV, PINT )
-#endif
-
 
 /* -------------------------------------------------------------------------------- */
 
@@ -175,11 +142,9 @@ FCALLSCSUB4 ( yac_cconnect_subdomains, YAC_CCONNECT_SUBDOMAINS, yac_cconnect_sub
                                   double const *x_points,
                                   double const *y_points,
                                   int *point_id );
-#ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB6 ( yac_cdef_points_reg2d, YAC_CDEF_POINTS_REG2D, yac_cdef_points_reg2d, INT, INTV, INT, DOUBLEV, DOUBLEV, PINT )
-#endif
 
 /* -------------------------------------------------------------------------------- */
+
 /** Definition of a set of points for 2D unstructured grids.
 
      \param subdomain_id - handle to the grid struct (returned from yac_cdef_subdomain)
@@ -196,10 +161,6 @@ FCALLSCSUB4 ( yac_cconnect_subdomains, YAC_CCONNECT_SUBDOMAINS, yac_cconnect_sub
                                      double const *x_points,
                                      double const *y_points,
                                      int *point_id );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB6 ( yac_cdef_points_unstruct, YAC_CDEF_POINTS_UNSTRUCT, yac_cdef_points_unstruct, INT, INT, INT, DOUBLEV, DOUBLEV, PINT )
-#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -222,9 +183,6 @@ FCALLSCSUB4 ( yac_cconnect_subdomains, YAC_CCONNECT_SUBDOMAINS, yac_cconnect_sub
                                        double *x_vertices,
                                        double *y_vertices,
                                        int *cell_to_vertex_in );
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB7 ( yac_cdef_elements_unstruct, YAC_CDEF_ELEMENTS_UNSTRUCT, yac_cdef_elements_unstruct, INT, INT, INT, INTV, DOUBLEV, DOUBLEV, INTV )
-#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -243,10 +201,6 @@ FCALLSCSUB7 ( yac_cdef_elements_unstruct, YAC_CDEF_ELEMENTS_UNSTRUCT, yac_cdef_e
                                     double *x_vertices,
                                     double *y_vertices );
 
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_elements_reg2d, INT, INTV, INTV, DOUBLEV, DOUBLEV )
-#endif
-
 /* -------------------------------------------------------------------------------- */
 
 /** Definition of the mask
@@ -259,10 +213,6 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
      void yac_cdef_mask ( int const * mask,
                           int points_id,
                           int * mask_id );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-    FCALLSCSUB4 ( yac_cdef_mask, YAC_CDEF_MASK, yac_cdef_mask, INTV, INT, PINT )
-#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -280,10 +230,6 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
                                         int const * nbr_connections,
                                         int const nbr_entries,
                                         int const * point_connectivity );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB5 ( yac_cdef_point_connectivity, YAC_CDEF_POINT_CONNECTIVITY, yac_cdef_point_connectivity, INT, INT, INTV, INT, INTV )
-#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -303,12 +249,6 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
                                     int const location,
                                     int const * global_index,
                                     int const * global_index_rank);
-
-#ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB5 ( yac_cdef_index_location, YAC_CDEF_INDEX_LOCATION, yac_cdef_index_location, INT, INT, INT, INTV, INTV )
-#endif
-
-
 
 /* -------------------------------------------------------------------------------- */
 
@@ -332,10 +272,6 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
                              int const num_pointsets,
                              int * field_id );
 
-#ifdef __WITHOUT_ISO_C_BINDING
-     FCALLSCSUB6 ( yac_cdef_field, YAC_CDEF_FIELD, yac_cdef_field, STRING, INT, INT, INTV, INTV, INT, PINT )
-#endif
-
 /* -------------------------------------------------------------------------------- */
 
 /** Receiving of the coupling fields
@@ -353,10 +289,6 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
                       double *recv_field_,
                       int    *info,
                       int    *ierror );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB6 ( yac_cget_, YAC_CGET_, yac_cget_, INT, INT, INT, DOUBLEV, PINT, PINT )
-#endif
 
      void yac_cget ( int const field_id,
                      int const nbr_hor_points,
@@ -384,10 +316,6 @@ FCALLSCSUB6 ( yac_cget_, YAC_CGET_, yac_cget_, INT, INT, INT, DOUBLEV, PINT, PIN
                       int    *info,
                       int    *ierror );
 
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB5 ( yac_cput_, YAC_CPUT_, yac_cput_, INT, INT, INT, DOUBLEV, PINT, PINT )
-#endif
-
      void yac_cput ( int const field_id,
                      int const nbr_hor_points,
                      int const collection_size,
@@ -412,10 +340,6 @@ void yac_csearch ( int nbr_comps,
                    int * field_ids,
                    int * ierror );
 
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB5 ( yac_csearch, YAC_CSEARCH, yac_csearch, INT, INTV, INT, INTV, PINT )
-#endif
-
 /* --------------------------------------------------------------------------------
            query routines
    -------------------------------------------------------------------------------- */
@@ -428,10 +352,6 @@ FCALLSCSUB5 ( yac_csearch, YAC_CSEARCH, yac_csearch, INT, INTV, INT, INTV, PINT 
 
 void yac_cget_nbr_fields ( int *nbr_fields );
 
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB1 ( yac_cget_nbr_fields, YAC_CGET_NBR_FIELDS, yac_cget_nbr_fields, PINT )
-#endif
-
 /* -------------------------------------------------------------------------------- */
 
 /** query routine to get the list of field IDs for defined fields
@@ -442,10 +362,6 @@ FCALLSCSUB1 ( yac_cget_nbr_fields, YAC_CGET_NBR_FIELDS, yac_cget_nbr_fields, PIN
 */
 
 void yac_cget_field_ids ( int nbr_fields, int *field_ids );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB2 ( yac_cget_field_ids, YAC_CGET_FIELD_IDS, yac_cget_field_ids, INT, PINT )
-#endif
 
 /* ---------------------------------------------------------------------- */
 
@@ -458,10 +374,6 @@ FCALLSCSUB2 ( yac_cget_field_ids, YAC_CGET_FIELD_IDS, yac_cget_field_ids, INT, P
 
 void yac_cget_field_id_from_name ( const char *field_name, int *field_id );
 
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB2 ( yac_cget_field_name_by_id, YAC_CGET_FIELD_NAME_BY_ID, yac_cget_field_name_by_id, STRING, PINT )
-#endif
-
 /* ---------------------------------------------------------------------- */
 
 /** query routine to get the field name for a given ID
@@ -472,10 +384,6 @@ FCALLSCSUB2 ( yac_cget_field_name_by_id, YAC_CGET_FIELD_NAME_BY_ID, yac_cget_fie
 */
 
 void yac_cget_field_name_from_id ( int field_id, char *field_name );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB2 ( yac_cget_field_name_by_id, YAC_CGET_FIELD_NAME_BY_ID, yac_cget_field_name_by_id, INT, STRING )
-#endif
 
 /* ---------------------------------------------------------------------- */
 
@@ -488,10 +396,6 @@ FCALLSCSUB2 ( yac_cget_field_name_by_id, YAC_CGET_FIELD_NAME_BY_ID, yac_cget_fie
 
 void yac_cget_role_of_field_by_name ( char * field_name, int *role );
 
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB2 ( yac_cget_role_of_field_by_name, YAC_CGET_ROLE_OF_FIELD_BY_NAME, yac_cget_role_of_field_by_name, STRING, PINT )
-#endif
-
 /* ---------------------------------------------------------------------- */
 
 /** query routine to get the requested send/recv operation for a given field ID
@@ -502,10 +406,6 @@ FCALLSCSUB2 ( yac_cget_role_of_field_by_name, YAC_CGET_ROLE_OF_FIELD_BY_NAME, ya
 */
 
 void yac_cget_role_of_field_by_id ( int field_id, int *role );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB2 ( yac_cget_role_of_field_by_id, YAC_CGET_ROLE_OF_FIELD_BY_ID, yac_cget_role_of_field_by_id, INT, PINT )
-#endif
 
 /* ---------------------------------------------------------------------- */
 
@@ -519,10 +419,6 @@ FCALLSCSUB2 ( yac_cget_role_of_field_by_id, YAC_CGET_ROLE_OF_FIELD_BY_ID, yac_cg
 void yac_cget_coupling_timestep_name ( const char * field_name,
 		                               char *timestep_string );
 
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB2 ( yac_cget_coupling_timestep_name, YAC_CGET_COUPLING_TIMESTEP_NAME, yac_cget_coupling_timestep_name, STRING, STRING )
-#endif
-
 /* ---------------------------------------------------------------------- */
 
 /** query routine to get coupling interval for a given field id
@@ -534,10 +430,6 @@ FCALLSCSUB2 ( yac_cget_coupling_timestep_name, YAC_CGET_COUPLING_TIMESTEP_NAME, 
 
 void yac_cget_coupling_timestep_id ( const int field_id,
 		                             char *timestep_string );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB2 ( yac_cget_coupling_timestep_id, YAC_CGET_COUPLING_TIMESTEP_ID, yac_cget_coupling_timestep_id, INT, STRING )
-#endif
 
 /* -------------------------------------------------------------------------------- */
 
@@ -551,10 +443,6 @@ FCALLSCSUB2 ( yac_cget_coupling_timestep_id, YAC_CGET_COUPLING_TIMESTEP_ID, yac_
 void yac_cget_model_timestep_name ( const char * field_name,
 	  		                        char *timestep_string );
 
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB2 ( yac_cget_model_timestep_name, YAC_CGET_MODEL_TIMESTEP_NAME, yac_cget_model_timestep_name, STRING, STRING )
-#endif
-
 /* -------------------------------------------------------------------------------- */
 
 /** query routine to get model time step for a given field id
@@ -566,10 +454,6 @@ FCALLSCSUB2 ( yac_cget_model_timestep_name, YAC_CGET_MODEL_TIMESTEP_NAME, yac_cg
 
 void yac_cget_model_timestep_id ( int field_id,
   		                          char *timestep_string );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB2 ( yac_cget_model_timestep_id, YAC_CGET_MODEL_TIMESTEP_ID, yac_cget_model_timestep_id, INT, STRING )
-#endif
 
 /* --------------------------------------------------------------------------------
            auxiliary routines
@@ -593,7 +477,3 @@ FCALLSCSUB2 ( yac_cget_model_timestep_id, YAC_CGET_MODEL_TIMESTEP_ID, yac_cget_m
 void yac_redirstdout ( char *filestem, int lenstr,
                        int parallel, int my_pe,
                        int npes, int *ierror );
-
-#ifdef __WITHOUT_ISO_C_BINDING
-FCALLSCSUB6 ( yac_redirstdout, YAC_REDIRSTDOUT, yac_redirstdout, STRING, INT, INT, INT, INT, PINT )
-#endif
