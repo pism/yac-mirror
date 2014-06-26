@@ -789,7 +789,10 @@ module mo_yac_finterface
        integer, intent (in)          :: nbr_pointsets   !< [IN] number of point sets
        integer, intent (in)          :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids from corresponding
                                                         !! yac_fconnect_subdomains call
-       real, intent (in)             :: send_field(nbr_hor_points, collection_size, nbr_pointsets, nbr_subdomains) !< [IN] returned field
+       real, intent (in)             :: send_field(nbr_hor_points, &
+         &                                         collection_size, &
+         &                                         nbr_pointsets, &
+         &                                         nbr_subdomains) !< [IN] returned field
        integer, intent (out)         :: info            !< [OUT] returned info argument
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
