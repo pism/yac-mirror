@@ -740,6 +740,54 @@ void yac_cget_ ( int const field_id,
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cget_ptr_ ( int const field_id,
+                     int const collection_size,
+                     double ** recv_field,  // recv_field[collection_size *
+                                            //            nSubdomains][Points]
+                     int    *info,
+                     int    *ierr ) {
+
+  /* Needed to transfer from Fortran data structure to C */
+
+  struct coupling_field *cpl_field;
+
+  double ***recv_field_;
+
+  int num_subdomains;
+
+  if (collection_size != 1)
+    abort_message ( "ERROR: collection size != 1 is not yet supported.",
+                    __FILE__, __LINE__ );
+
+  cpl_field = unique_id_to_pointer(field_id);
+
+  num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
+
+  /* we assume that the data coming from Fortran have the same size for each subdomain */
+
+  recv_field_ = malloc(collection_size * sizeof(*recv_field));
+
+  for (unsigned i = 0; i < collection_size; ++i) {
+
+   recv_field_[i] = malloc(num_subdomains * sizeof(**recv_field_));
+
+    for (unsigned j = 0; j < num_subdomains; ++j) {
+
+      recv_field_[i][j] = *recv_field;
+      ++recv_field;
+    }
+  }
+
+
+  yac_cget ( field_id, collection_size, recv_field_[0], info, ierr );
+
+  for (unsigned i = 0; i < collection_size; ++i)
+    free(recv_field_[i]);
+  free(recv_field_);
+}
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cget ( int const field_id,
                 int const collection_size,
                 double **recv_field,  // recv_field[nSubdomains][Points]

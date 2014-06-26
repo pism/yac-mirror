@@ -1087,6 +1087,26 @@ module mo_yac_finterface
 
   end interface
 
+  interface
+
+     subroutine yac_cget_ptr_ ( field_id,         &
+                                collection_size,  &
+                                recv_field,       &
+                                info,             &
+                                ierror ) bind(c)
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
+       integer ( kind=c_int ), value :: collection_size     !< [IN] collection size
+       type(c_ptr)                   :: recv_field(*)       !< [OUT] returned field
+       integer ( kind=c_int )        :: info                !< [OUT] returned info
+       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+
+     end subroutine yac_cget_ptr_
+
+  end interface
+
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for getting back a local MPI communicator
