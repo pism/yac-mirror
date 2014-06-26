@@ -408,10 +408,10 @@ int main () {
   point_set_data[0] = corner_out_point_data;
   yac_cput(field_ids[3], 1, domain_data, &info, &err);
 
-  yac_cget(field_ids[1], 1, 1, &cell_in_unstruct_point_data, &info, &err);
-  yac_cget(field_ids[2], 1, 1, &cell_in_unstruct_2_point_data, &info, &err);
-  yac_cget(field_ids[4], 1, 1, &corner_in_unstruct_point_data, &info, &err);
-  yac_cget(field_ids[5], 1, 1, &corner_in_unstruct_2_point_data, &info, &err);
+  yac_cget(field_ids[1], 1, &cell_in_unstruct_point_data, &info, &err);
+  yac_cget(field_ids[2], 1, &cell_in_unstruct_2_point_data, &info, &err);
+  yac_cget(field_ids[4], 1, &corner_in_unstruct_point_data, &info, &err);
+  yac_cget(field_ids[5], 1, &corner_in_unstruct_2_point_data, &info, &err);
 
   toc=MPI_Wtime();
   time = toc-tic;

@@ -1078,7 +1078,7 @@ module mo_yac_finterface
 
        integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
        integer ( kind=c_int ), value :: nbr_hor_points      !< [IN] number of horizontal points
-       integer ( kind=c_int ), value :: collection_size     !< [IN] number of vertical level or bundles
+       integer ( kind=c_int ), value :: collection_size     !< [IN] collection size
        real    ( kind=c_double )     :: recv_field(*)       !< [OUT] returned field
        integer ( kind=c_int )        :: info                !< [OUT] returned info
        integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler

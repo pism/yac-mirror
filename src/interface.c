@@ -733,7 +733,7 @@ void yac_cget_ ( int const field_id,
     offset += num_points;
   }
 
-  yac_cget ( field_id, nbr_hor_points, collection_size, recv_field_, info, ierr );
+  yac_cget ( field_id, collection_size, recv_field_, info, ierr );
 
   free(recv_field_);
 }
@@ -741,7 +741,6 @@ void yac_cget_ ( int const field_id,
 /* ---------------------------------------------------------------------- */
 
 void yac_cget ( int const field_id,
-                int const nbr_hor_points,
                 int const collection_size,
                 double **recv_field,  // recv_field[nSubdomains][Points]
                 int    *info,

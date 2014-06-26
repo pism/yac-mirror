@@ -270,40 +270,40 @@ int main () {
 
   // zonal wind stress
 #ifdef send_bundles
-  yac_cget ( field_id[0], nbr_cells, 2, &buffer, &info, &ierror );
+  yac_cget ( field_id[0], 2, &buffer, &info, &ierror );
 #else
-  yac_cget ( field_id[0], nbr_cells, 1, &buffer, &info, &ierror );
+  yac_cget ( field_id[0], 1, &buffer, &info, &ierror );
 #endif
 
   // meridional wind stress
 #ifdef send_bundles
-  yac_cget ( field_id[1], nbr_cells, 2, &buffer, &info, &ierror );
+  yac_cget ( field_id[1], 2, &buffer, &info, &ierror );
 #else
-  yac_cget ( field_id[1], nbr_cells, 1, &buffer, &info, &ierror );
+  yac_cget ( field_id[1], 1, &buffer, &info, &ierror );
 #endif
 
   // freshwater flux
 #ifdef send_bundles
-  yac_cget ( field_id[2], nbr_cells, 3, &buffer, &info, &ierror );
+  yac_cget ( field_id[2], 3, &buffer, &info, &ierror );
 #else
-  yac_cget ( field_id[2], nbr_cells, 1, &buffer, &info, &ierror );
+  yac_cget ( field_id[2], 1, &buffer, &info, &ierror );
 #endif
 
   // surface air temperature
-  yac_cget ( field_id[3], nbr_cells, 1, &buffer, &info, &ierror );
+  yac_cget ( field_id[3], 1, &buffer, &info, &ierror );
 
   // total heat flux - 4 parts - record 5
 #ifdef send_bundles
-  yac_cget ( field_id[4], nbr_cells, 4, &buffer, &info, &ierror );
+  yac_cget ( field_id[4], 4, &buffer, &info, &ierror );
 #else
-  yac_cget ( field_id[4], nbr_cells, 1, &buffer, &info, &ierror );
+  yac_cget ( field_id[4], 1, &buffer, &info, &ierror );
 #endif
 
   // ice parameter
 #ifdef send_bundles
-  yac_cget ( field_id[5], nbr_cells, 4, &buffer, &info, &ierror );
+  yac_cget ( field_id[5], 4, &buffer, &info, &ierror );
 #else
-  yac_cget ( field_id[5], nbr_cells, 1, &buffer, &info, &ierror );
+  yac_cget ( field_id[5], 1, &buffer, &info, &ierror );
 #endif
   free (buffer);
   free (field_id);

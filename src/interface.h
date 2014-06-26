@@ -291,7 +291,6 @@
                       int    *ierror );
 
      void yac_cget ( int const field_id,
-                     int const nbr_hor_points,
                      int const collection_size,
                      double **recv_field,
                      int    *info,

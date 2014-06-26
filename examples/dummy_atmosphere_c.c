@@ -311,24 +311,24 @@ int main () {
 
   // SST
 
-  yac_cget ( field_id[6], nbr_cells, 1, &buffer, &info, &ierror );
+  yac_cget ( field_id[6], 1, &buffer, &info, &ierror );
   if ( info > 0 ) printf ( "atmosphere CPL SST %f \n", buffer[0] );
 
   // zonal velocity
 
-  yac_cget ( field_id[7], nbr_cells, 1, &buffer, &info, &ierror );
+  yac_cget ( field_id[7], 1, &buffer, &info, &ierror );
   if ( info > 0 ) printf ( "atmosphere CPL OCEANU %f \n", buffer[0] );
 
   // meridional velocity
 
-  yac_cget ( field_id[8], nbr_cells, 1, &buffer, &info, &ierror );
+  yac_cget ( field_id[8], 1, &buffer, &info, &ierror );
   if ( info > 0 ) printf ( "atmosphere CPL OCEANV %f \n", buffer[0] );
 
   // Ice thickness, concentration, T1 and T2
 #ifdef send_bundles
-  yac_cget ( field_id[9], nbr_cells, 5, &buffer, &info, &ierror );
+  yac_cget ( field_id[9], 5, &buffer, &info, &ierror );
 #else
-  yac_cget ( field_id[9], nbr_cells, 1, &buffer, &info, &ierror );
+  yac_cget ( field_id[9], 1, &buffer, &info, &ierror );
 #endif
   if ( info > 0 ) {
     printf ( "atmosphere CPL ice 1 %f \n", buffer[0*nbr_cells+0] );
