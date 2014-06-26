@@ -843,7 +843,6 @@ subroutine yac_fput_r8_ptr ( field_id,         &
   do i = 1, collection_size
     do j = 1, nbr_subdomains
       do k = 1, nbr_pointsets
-
         send_field_(k, j, i) = c_loc(send_field(k, j, i)%p(1))
       end do
     end do
@@ -936,6 +935,60 @@ subroutine yac_fget_r4 ( field_id,         &
 
 end subroutine yac_fget_r4
 
+
+
+subroutine yac_fget_r4_ptr ( field_id,         &
+  &                          collection_size,  &
+  &                          nbr_pointsets,    &
+  &                          nbr_subdomains,   &
+  &                          recv_field,       &
+  &                          info,             &
+  &                          ierror )
+
+  use mo_yac_finterface, dummy => yac_fget_r4_ptr
+  use mo_yac_finterface, only : yac_r4_ptr, yac_r8_ptr
+
+  integer, intent (in)  :: field_id        !< [IN] field identifier
+  integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
+  integer, intent (in)  :: nbr_pointsets   !< [IN] number of point sets
+  integer, intent (in)  :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+  type(yac_r4_ptr)      :: recv_field(nbr_pointsets, &
+    &                                 nbr_subdomains, &
+    &                                 collection_size) !< [OUT] returned field
+  integer, intent (out) :: info            !< [OUT] returned info
+  integer, intent (out) :: ierror          !< [OUT] returned error handler
+
+  integer :: i, j, k
+  type(yac_r8_ptr) :: recv_field_r8(nbr_pointsets, nbr_subdomains, &
+    &                               collection_size)
+
+  do i = 1, collection_size
+    do j = 1, nbr_subdomains
+      do k = 1, nbr_pointsets
+        allocate(recv_field_r8(k, j, i)%p(SIZE(recv_field(k, j, i)%p)))
+        recv_field_r8(k, j, i)%p = dble(recv_field(k, j, i)%p)
+      end do
+    end do
+  end do
+
+  call yac_fget_r8_ptr ( field_id,         &
+     &                   collection_size,  &
+     &                   nbr_pointsets,    &
+     &                   nbr_subdomains,   &
+     &                   recv_field_r8,    &
+     &                   info,             &
+     &                   ierror )
+
+  do i = 1, collection_size
+    do j = 1, nbr_subdomains
+      do k = 1, nbr_pointsets
+        deallocate(recv_field_r8(k, j, i)%p)
+      end do
+    end do
+  end do
+
+end subroutine yac_fget_r4_ptr
+
 subroutine yac_fget_single_domain_r4 ( field_id,         &
      &                                 nbr_hor_points,   &
      &                                 collection_size,  &
@@ -1012,6 +1065,47 @@ subroutine yac_fget_r8 ( field_id,         &
      &             ierror )
 
 end subroutine yac_fget_r8
+
+subroutine yac_fget_r8_ptr ( field_id,         &
+                             collection_size,  &
+                             nbr_pointsets,    &
+                             nbr_subdomains,   &
+                             recv_field,       &
+                             info,             &
+                             ierror )
+
+  use mo_yac_finterface, dummy => yac_fget_r8_ptr
+  use mo_yac_finterface, only : yac_r8_ptr
+  use iso_c_binding, only: c_ptr, c_loc
+
+  integer, intent (in)  :: field_id        !< [IN] field identifier
+  integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
+  integer, intent (in)  :: nbr_pointsets   !< [IN] number of point sets
+  integer, intent (in)  :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+  type(yac_r8_ptr)      :: recv_field(nbr_pointsets, &
+    &                                 nbr_subdomains, &
+    &                                 collection_size) !< [OUT] returned field
+  integer, intent (out) :: info            !< [OUT] returned info
+  integer, intent (out) :: ierror          !< [OUT] returned error handler
+
+  integer :: i, j, k
+  type(c_ptr) :: recv_field_(nbr_pointsets, nbr_subdomains, collection_size)
+
+  do i = 1, collection_size
+    do j = 1, nbr_subdomains
+      do k = 1, nbr_pointsets
+        recv_field_(k, j, i) = c_loc(recv_field(k, j, i)%p(1))
+      end do
+    end do
+  end do
+
+  call yac_cget_ptr_ ( field_id,         &
+     &                 collection_size,  &
+     &                 recv_field_,      &
+     &                 info,             &
+     &                 ierror )
+
+end subroutine yac_fget_r8_ptr
 
 subroutine yac_fget_single_domain_r8 ( field_id,         &
      &                                 nbr_hor_points,   &
